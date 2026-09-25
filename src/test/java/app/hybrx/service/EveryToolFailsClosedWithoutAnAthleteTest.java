@@ -41,7 +41,8 @@ class EveryToolFailsClosedWithoutAnAthleteTest {
 
     private final CoachTools tools = mock(CoachTools.class);
     private final CoachOperations operations = mock(CoachOperations.class);
-    private final AiCoachToolCatalog catalog = new AiCoachToolCatalog(tools, operations);
+    private final CoachLongView longView = mock(CoachLongView.class);
+    private final AiCoachToolCatalog catalog = new AiCoachToolCatalog(tools, operations, longView);
 
     @Test
     @DisplayName("ogni @Tool rifiuta un contesto vuoto, e nessuno raggiunge il servizio sotto")
@@ -80,7 +81,7 @@ class EveryToolFailsClosedWithoutAnAthleteTest {
                 .as("il catalogo deve esporre gli strumenti, o questo test non ha guardato nulla")
                 .isGreaterThanOrEqualTo(10);
         // E il rifiuto arriva prima del delegato: nessuna query è stata preparata per nessuno.
-        verifyNoInteractions(tools, operations);
+        verifyNoInteractions(tools, operations, longView);
     }
 
     /** Valori qualsiasi per i parametri del modello: quello che conta è il contesto. */

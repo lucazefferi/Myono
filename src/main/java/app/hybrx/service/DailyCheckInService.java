@@ -75,13 +75,25 @@ public class DailyCheckInService {
      */
     @Transactional(readOnly = true)
     public DailyCheckInTrendView history(UUID userId, int requestedDays) {
-        int days = requestedDays == 7 || requestedDays == 90 ? requestedDays : 30;
+        int days = allowedRange(requestedDays);
+        return DailyCheckInTrendView.of(days, athleteClock.wakingDay(userId), days(userId, days));
+    }
+
+    /**
+     * The check-ins of the last 7, 30 or 90 days, one per day: what the page draws, and what the
+     * coach reads when a question is about how the weeks have gone (contesto del coach, passo 3).
+     */
+    @Transactional(readOnly = true)
+    public List<DailyCheckInView> days(UUID userId, int requestedDays) {
         var endDate = athleteClock.wakingDay(userId);
-        var startDate = endDate.minusDays(days - 1L);
-        List<DailyCheckInView> rows = checkIns.findHistory(userId, startDate, endDate).stream()
+        var startDate = endDate.minusDays(allowedRange(requestedDays) - 1L);
+        return checkIns.findHistory(userId, startDate, endDate).stream()
                 .map(this::viewOf)
                 .toList();
-        return DailyCheckInTrendView.of(days, endDate, rows);
+    }
+
+    private static int allowedRange(int requestedDays) {
+        return requestedDays == 7 || requestedDays == 90 ? requestedDays : 30;
     }
 
     /** Returns the latest record only while its server update time is strictly under 48 hours old. */

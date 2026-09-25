@@ -282,6 +282,26 @@ vuoto il server scrive *«Guarda questa foto e dimmi cosa ne pensi.»* (`chat.ph
 con la regola dei record: solo la corsa, o una gara senza disciplina. Prima leggeva solo gli
 allenamenti, e il coach commentava un migliore che nei record non era il migliore.
 
+**Cosa vede il coach della chat, e dove (25/09).** Nel prompt c'è un ritratto di adesso, con un tetto
+a ogni pezzo: il profilo, gli obiettivi, le note aperte (al più 60), gli infortuni aperti (al più 12),
+il check-up delle ultime 48 ore, il cibo di oggi, la tendenza del peso, sonno e passi della settimana,
+le ultime cinque sedute e otto settimane di volume, la settimana in programma, le date segnate da 60
+giorni fa a 180 avanti, e gli ultimi 20 messaggi della conversazione. Il resto il coach lo va a
+prendere con uno strumento, solo quando la domanda lo chiede: allenamenti più vecchi e confronti fra
+periodi, la palestra, il cibo dei sette giorni, le sedute in agenda, la memoria. Dal 25/09 anche la
+**storia lunga** (`CoachLongView`), che prima non arrivava per nessuna strada:
+- **i record** per area e **le ultime dieci gare** con il risultato ufficiale;
+- **i check-up** di 7, 30 o 90 giorni, uno per giorno;
+- **gli infortuni** dal più recente, anche quelli guariti, con il giorno in cui sono guariti;
+- **le pesate** degli ultimi quattro mesi, una per una;
+- **il blocco di preparazione**: la gara, le settimane con la fase, quella di oggi, e quello che
+  l'atleta ha detto delle settimane passate.
+
+Ogni strumento legge con i servizi che servono le pagine, quindi il coach e la pagina dicono la stessa
+cosa, e ognuno ha un tetto. Resta fuori, di proposito: i campioni al secondo di un allenamento (la
+telemetria), gli id dei fornitori, le conversazioni vecchie (diventano note ogni notte), e i carichi
+serie per serie della palestra oltre ai conteggi.
+
 ## 7. Scrivere nell'app: sempre in due tempi
 
 Settimana, schede, obiettivi, peso obiettivo, discipline e sedute singole: il modello **propone**, il
@@ -343,6 +363,7 @@ quest'ordine.
 | Tetti di costo | `AiBudgetGuard` | `AiBudgetGuardTest`, `ReadingANoteIsNotAQuestionTest` e le altre |
 | La chat comincia uguale per tutti, per la cache | `CoachPrompt.rules`, `ChatService` | `TheChatPromptStartsTheSameForEveryoneTest` |
 | Quanto era in cache, per chiamata | `AiBudgetGuard.recordSpend`, `BoundedToolRounds` | `TheLedgerKnowsWhatWasCachedTest` |
+| La storia lunga, solo quella dell'atleta e con un tetto | `CoachLongView`, `ProgrammeFeedbackRepository.findForTheCoach` | `TheCoachSeesTheLongViewTest`, `AProgrammesFeedbackIsReadByItsOwnerIT`, `EveryToolFailsClosedWithoutAnAthleteTest` |
 
 **Per cambiare una regola:** si cambia il testo in `SecureCoachPrompt` (non in una copia), si
 aggiorna questo file nello stesso commit, e si rifanno a mano i casi della §10 segnati

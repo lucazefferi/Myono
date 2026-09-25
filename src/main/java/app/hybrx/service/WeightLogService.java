@@ -163,6 +163,20 @@ public class WeightLogService {
     /** Every reading in the chart's window, oldest first, capped so the dots stay readable. */
     @Transactional(readOnly = true)
     public WeightChart history(UUID userId) {
+        List<WeightEntry> oldestFirst = readingsOnChart(userId);
+        return WeightChart.of(
+                oldestFirst.stream().map(WeightEntry::getWeighedOn).toList(),
+                oldestFirst.stream().map(WeightEntry::getWeightKg).toList(),
+                targetOf(userId));
+    }
+
+    /**
+     * The readings the chart draws: the last {@value #DAYS_ON_CHART} days, at most
+     * {@value #MOST_POINTS} of them, oldest first. The coach reads the same ones (contesto del
+     * coach, passo 3), so the page and the answer talk about the same weigh-ins.
+     */
+    @Transactional(readOnly = true)
+    public List<WeightEntry> readingsOnChart(UUID userId) {
         List<WeightEntry> found =
                 entries.findByKeyUserIdAndKeyWeighedOnGreaterThanEqualOrderByKeyWeighedOnDesc(
                         userId, clock.today(userId).minusDays(DAYS_ON_CHART));
@@ -171,10 +185,7 @@ public class WeightLogService {
 
         List<WeightEntry> oldestFirst = new ArrayList<>(newestFirst);
         oldestFirst.sort(Comparator.comparing(WeightEntry::getWeighedOn));
-        return WeightChart.of(
-                oldestFirst.stream().map(WeightEntry::getWeighedOn).toList(),
-                oldestFirst.stream().map(WeightEntry::getWeightKg).toList(),
-                targetOf(userId));
+        return oldestFirst;
     }
 
     /*

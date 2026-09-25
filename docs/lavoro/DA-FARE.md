@@ -871,8 +871,8 @@ domanda di un revisore («per quanto tenete il battito?») costa una ricerca inv
 ## 19. Il contesto del coach: il ritratto dell'atleta, e la prova di qualità
 
 **Stato:** in lista il 25/09. Dall'analisi del contesto del coach Luca ha deciso *«fai 1 e 2 subito,
-poi il 3»*: la misura della cache e l'ordine del prompt sono fatti (`docs/DECISIONI.md`, 25/09 (7)),
-gli strumenti che mancavano sono il passo 3. Questi sono il 4 e il 5, che l'analisi consigliava di
+poi il 3»*: la misura della cache, l'ordine del prompt e gli strumenti che mancavano sono fatti
+(`docs/DECISIONI.md`, 25/09 (7) e (8)). Questi sono il 4 e il 5, che l'analisi consigliava di
 tenere in lista **finché i numeri del passo 1 non dicono quanto valgono**.
 
 **Passo 4: un ritratto dell'atleta, compresso.** Al massimo 1.500 caratteri, riscritti una volta a

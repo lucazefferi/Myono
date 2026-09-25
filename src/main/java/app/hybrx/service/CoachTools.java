@@ -490,7 +490,7 @@ public class CoachTools {
      *     properly prepared request. Failing loudly is the only safe response: continuing would
      *     mean running a query with no idea whose data it touches
      */
-    private UUID userIdFrom(ToolContext context) {
+    static UUID userIdFrom(ToolContext context) {
         Object userId = context == null ? null : context.getContext().get(USER_ID_KEY);
         if (!(userId instanceof UUID id)) {
             throw new IllegalStateException("Tool executed without an athlete in the context");

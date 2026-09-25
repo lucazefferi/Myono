@@ -101,6 +101,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (4) — Il controllo delle risposte: due banchi chiusi, e quanto regge su uno mai visto
 - 2026-09-25 (6) — La passata di fine giornata: le correzioni del mattino riviste da fuori
 - 2026-09-25 (7) — Il contesto del coach, passi 1 e 2: sapere quanto la cache risparmia, e darle il prompt nell'ordine giusto
+- 2026-09-25 (8) — Il contesto del coach, passo 3: la storia lunga, quando la domanda la chiede
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -19600,3 +19601,50 @@ una regola, quelle sulla salute meno di tutte*.
   i dati dell'atleta, poi la domanda). Mettere i dati prima della conversazione allungherebbe la parte
   in cache fra due domande della stessa conversazione, ma li allontanerebbe dalla domanda, e questo
   cambia come il modello li usa: non si fa senza la prova di qualità (passo 5, in lista).
+
+## 2026-09-25 (8) — Il contesto del coach, passo 3: la storia lunga, quando la domanda la chiede
+
+Deciso da Luca il 25/09: *«fai 1 e 2 subito, poi il 3»*. Chiesto il giorno prima: *«il coach deve
+poter vedere tutto dello user»*, senza che il conto cresca con i mesi dell'atleta.
+
+**Cosa mancava.** Prima di scrivere l'inventario tabella per tabella (un subagente in sola lettura,
+riletto da me): il prompt porta un ritratto di adesso con un tetto a ogni pezzo, e venti strumenti
+vanno a prendere il resto. Cinque cose però non arrivavano al coach per nessuna strada:
+- i **record** e i **risultati delle gare** (se non dentro la progressione della corsa);
+- i **check-up** prima dell'ultimo;
+- gli **infortuni guariti**;
+- le **pesate** una per una (arrivava la tendenza);
+- il **blocco di preparazione**, e il feedback settimanale dell'atleta, che si scriveva e basta
+  anche se V83 prometteva che il coach lo legge.
+
+*«Sono più in forma di quando ho corso la mezza a marzo?»* non aveva una risposta con i numeri.
+
+**Cosa c'è adesso.** Cinque strumenti di sola lettura in `CoachLongView`:
+`getRecordsAndRaces`, `getCheckInHistory` (7, 30 o 90 giorni), `getInjuryHistory`,
+`getWeightHistory`, `getPreparationBlock`.
+- **Leggono con i servizi che servono le pagine**: coach e pagina dicono la stessa cosa, e le poche
+  estrazioni fatte (`DailyCheckInService.days`, `WeightLogService.readingsOnChart`) servono sia la
+  pagina sia il coach.
+- **Hanno un tetto ciascuno**: venti record per area, dieci gare, le pesate del grafico, le note
+  accorciate a 240 caratteri.
+- **Si pagano solo quando il modello li chiama.** Le loro descrizioni viaggiano con ogni domanda, ma
+  nella parte fissa che la cache serve (passo 2).
+- **Il blocco operativo delle regole** dice in due righe che esistono.
+
+**Tre cose trovate strada facendo.**
+- **Il feedback del blocco non ha un `user_id`**, il proprietario è quello del ciclo. La lettura
+  nuova (`ProgrammeFeedbackRepository.findForTheCoach`) ha la proprietà dentro la query, come ogni
+  altra lettura. `AProgrammesFeedbackIsReadByItsOwnerIT` è verde sul PostgreSQL del banco, e rossa
+  togliendo la condizione.
+- **Il servizio dei check-up scrive note con il modello**, e il modello ha bisogno degli strumenti:
+  un cerchio fra i bean, e l'applicazione non parte. `TheBeansHaveNoCycleTest` l'ha preso prima del
+  deploy; lo si legge per nome (`ObjectProvider`), come `CoachOperations`.
+- **I getter del feedback erano stati tolti come codice morto** (giri 5 e 6): non li leggeva nessuno,
+  ed era esattamente il difetto. Tornano i tre che il coach legge.
+
+**Lasciato fuori, di proposito.**
+- **La telemetria al secondo**: milioni di punti, e ogni domanda che la chiede ha già una risposta
+  nei riepiloghi.
+- **I carichi serie per serie della palestra** oltre ai conteggi: il prossimo candidato, se le
+  domande sui carichi lo chiedono.
+- **Le conversazioni vecchie**: diventano note ogni notte, ed è la memoria che il coach già cerca.

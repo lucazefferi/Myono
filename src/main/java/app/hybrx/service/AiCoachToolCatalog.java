@@ -26,10 +26,12 @@ public class AiCoachToolCatalog {
 
     private final CoachTools tools;
     private final CoachOperations operations;
+    private final CoachLongView longView;
 
-    public AiCoachToolCatalog(CoachTools tools, CoachOperations operations) {
+    public AiCoachToolCatalog(CoachTools tools, CoachOperations operations, CoachLongView longView) {
         this.tools = tools;
         this.operations = operations;
+        this.longView = longView;
     }
 
     @Tool(description = "Today's workouts for the athlete, with running cadence and stride where "
@@ -137,6 +139,52 @@ public class AiCoachToolCatalog {
     public Map<String, Object> getGymPlans(ToolContext context) {
         requireAthlete(context);
         return operations.getGymPlans(context);
+    }
+
+    // The long view (contesto del coach, passo 3, 25/09): what the prompt does not carry and no other
+    // tool reads. Each answers for the athlete in the context only, with a ceiling; see CoachLongView.
+
+    @Tool(description = "The athlete's personal records by area (run distances, gym lifts, Hyrox, "
+            + "swim) and their last ten past races and tests with the official result. Use for "
+            + "questions about progress, form compared with a past race, or what a target time "
+            + "should be.")
+    public Map<String, Object> getRecordsAndRaces(ToolContext context) {
+        requireAthlete(context);
+        return longView.getRecordsAndRaces(context);
+    }
+
+    @Tool(description = "The athlete's daily check-ups over the last 7, 30 or 90 days: sleep, "
+            + "fatigue, soreness and where, stress, motivation, and their own words. Only the "
+            + "latest is in the base context; use this for how the weeks have gone.")
+    public Map<String, Object> getCheckInHistory(
+            @ToolParam(description = "7, 30 or 90") int days,
+            ToolContext context) {
+        requireAthlete(context);
+        return longView.getCheckInHistory(days, context);
+    }
+
+    @Tool(description = "The athlete's injuries, newest first, including the healed ones with the "
+            + "day they healed. Only the open ones are in the base context; use this when a past "
+            + "injury could matter or keeps coming back.")
+    public Map<String, Object> getInjuryHistory(ToolContext context) {
+        requireAthlete(context);
+        return longView.getInjuryHistory(context);
+    }
+
+    @Tool(description = "The athlete's weigh-ins over the last four months, one by one. The base "
+            + "context has only the trend; use this when the question is about how their weight "
+            + "has moved.")
+    public Map<String, Object> getWeightHistory(ToolContext context) {
+        requireAthlete(context);
+        return longView.getWeightHistory(context);
+    }
+
+    @Tool(description = "The athlete's open preparation block towards a race: the goal, the race "
+            + "date, every week with its phase and deload, the current week, and what the athlete "
+            + "said about past weeks. Use for questions about their programme or where they are in it.")
+    public Map<String, Object> getPreparationBlock(ToolContext context) {
+        requireAthlete(context);
+        return longView.getPreparationBlock(context);
     }
 
     @Tool(description = "Generate a seven-day training proposal from the athlete's full app "

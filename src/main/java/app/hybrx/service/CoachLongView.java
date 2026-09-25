@@ -1,0 +1,224 @@
+package app.hybrx.service;
+
+import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.ai.chat.model.ToolContext;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Service;
+
+import app.hybrx.dto.AthleteEventView;
+import app.hybrx.dto.CycleWeek;
+import app.hybrx.dto.RecordRow;
+import app.hybrx.dto.ResultView;
+import app.hybrx.model.AthleteInjury;
+import app.hybrx.model.MacroCycle;
+import app.hybrx.repository.ProgrammeFeedbackRepository;
+
+/**
+ * La storia lunga dell'atleta, per il coach, quando la domanda la chiede.
+ *
+ * <p>Contesto del coach, passo 3, deciso il 25/09 (<i>«il coach deve poter vedere tutto dello user»</i>).
+ * Il prompt porta un ritratto di adesso, piccolo e con dei tetti; il resto il coach lo va a prendere
+ * con uno strumento. Cinque cose non le poteva prendere da nessuna parte: i record e le gare passate
+ * con il loro tempo, i check-up delle settimane (vedeva solo l'ultimo), gli infortuni chiusi, le
+ * pesate una per una (vedeva la tendenza), e il blocco di preparazione con quello che l'atleta ne ha
+ * detto. «Sono più in forma di quando ho corso la mezza a marzo?» non aveva una risposta con i numeri.
+ *
+ * <p>Ogni metodo legge con i servizi che già servono le pagine - la stessa risposta che vede
+ * l'atleta - e chiede solo l'atleta del contesto. Ogni risposta ha un tetto: uno strumento si paga
+ * solo quando il modello lo chiama, ma allora si paga tutto quello che restituisce. Il testo scritto
+ * dall'atleta (le note, il feedback) arriva al modello senza il nome dei farmaci, come ogni risposta
+ * di uno strumento ({@link BoundedToolRounds}).
+ */
+@Service
+public class CoachLongView {
+
+    /** Record per area: le distanze canoniche della corsa sono una decina, gli esercizi di più. */
+    static final int MOST_RECORDS_PER_AREA = 20;
+
+    /** Gare passate: le ultime dieci bastano a una domanda sulla forma, e il totale dice se ce ne sono altre. */
+    static final int MOST_RACES = 10;
+
+    /** Quanto di una nota dell'atleta: il senso, non il testo intero, come per gli infortuni aperti. */
+    static final int MOST_NOTE_CHARS = OpenInjuries.NOTE_CHARS;
+
+    private final HistoryAndRecordsService history;
+    private final AthleteEventService events;
+    private final AthleteResultService results;
+    /**
+     * Per nome e non per riferimento: il servizio dei check-up scrive le note che l'atleta vi lascia
+     * con il modello ({@code SelfReportNotes}), il modello ha bisogno degli strumenti, e gli strumenti
+     * di questa classe - un cerchio, e l'applicazione non parte ({@code TheBeansHaveNoCycleTest}).
+     */
+    private final ObjectProvider<DailyCheckInService> checkIns;
+    private final WeightLogService weights;
+    private final MacroCycleService cycles;
+    private final ProgrammeFeedbackRepository feedback;
+    private final AthleteClock clock;
+
+    public CoachLongView(HistoryAndRecordsService history, AthleteEventService events,
+            AthleteResultService results, ObjectProvider<DailyCheckInService> checkIns, WeightLogService weights,
+            MacroCycleService cycles, ProgrammeFeedbackRepository feedback, AthleteClock clock) {
+        this.history = history;
+        this.events = events;
+        this.results = results;
+        this.checkIns = checkIns;
+        this.weights = weights;
+        this.cycles = cycles;
+        this.feedback = feedback;
+        this.clock = clock;
+    }
+
+    /** I record per area, come li mostra la pagina, e le ultime gare concluse con il loro risultato. */
+    public Map<String, Object> getRecordsAndRaces(ToolContext context) {
+        UUID userId = CoachTools.userIdFrom(context);
+
+        Map<String, Object> records = new LinkedHashMap<>();
+        history.records(userId, clock.zoneOf(userId)).forEach((area, rows) -> records.put(area.id(),
+                rows.stream().limit(MOST_RECORDS_PER_AREA).map(CoachLongView::record).toList()));
+
+        List<AthleteEventView> races = events.pastRaces(userId, 0, MOST_RACES);
+        Map<UUID, ResultView> resultOf = results.byEvent(userId,
+                races.stream().map(AthleteEventView::id).toList());
+        List<Map<String, Object>> pastRaces = races.stream()
+                .map(race -> race(race, resultOf.get(race.id())))
+                .toList();
+
+        return Map.of("records", records, "pastRaces", pastRaces,
+                "pastRacesInTotal", events.pastRaceCount(userId));
+    }
+
+    /** I check-up degli ultimi 7, 30 o 90 giorni, uno per giorno, dal più vecchio. */
+    public Map<String, Object> getCheckInHistory(int days, ToolContext context) {
+        UUID userId = CoachTools.userIdFrom(context);
+        List<Map<String, Object>> rows = checkIns.getObject().days(userId, days).stream()
+                .map(day -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("date", day.day().toString());
+                    row.put("sleep", day.sleepQuality());
+                    row.put("fatigue", day.fatigueLevel());
+                    row.put("soreness", day.sorenessLevel());
+                    row.put("stress", day.stressLevel());
+                    row.put("motivation", day.motivationLevel());
+                    if (!day.sorenessAreas().isEmpty()) {
+                        row.put("soreAreas", day.sorenessAreas().stream().map(Enum::name).toList());
+                    }
+                    putNote(row, "feedback", day.feedback());
+                    return row;
+                })
+                .toList();
+        return Map.of("scale", "1 to 5; for fatigue, soreness and stress 5 is the worst", "days", rows);
+    }
+
+    /** Gli infortuni dal più recente, anche quelli chiusi, e quanti sono in tutto. */
+    public Map<String, Object> getInjuryHistory(ToolContext context) {
+        UUID userId = CoachTools.userIdFrom(context);
+        List<Map<String, Object>> injuries = history.injuries(userId, 0).stream()
+                .map(CoachLongView::injury)
+                .toList();
+        return Map.of("injuries", injuries, "inTotal", history.injuryCount(userId));
+    }
+
+    /** Le pesate che disegna la pagina del peso: gli ultimi quattro mesi, dalla più vecchia. */
+    public Map<String, Object> getWeightHistory(ToolContext context) {
+        UUID userId = CoachTools.userIdFrom(context);
+        List<Map<String, Object>> readings = weights.readingsOnChart(userId).stream()
+                .map(entry -> Map.<String, Object>of("date", entry.getWeighedOn().toString(),
+                        "kg", entry.getWeightKg()))
+                .toList();
+        return Map.of("readings", readings);
+    }
+
+    /**
+     * Il blocco di preparazione aperto: verso quale gara, le settimane con la loro fase, quella di
+     * oggi, e quello che l'atleta ha detto delle settimane passate.
+     */
+    public Map<String, Object> getPreparationBlock(ToolContext context) {
+        UUID userId = CoachTools.userIdFrom(context);
+        MacroCycle cycle = cycles.current(userId).orElse(null);
+        if (cycle == null) {
+            return Map.of("active", false);
+        }
+        LocalDate today = clock.today(userId);
+        List<CycleWeek> weeks = cycles.blockFor(userId);
+
+        Map<String, Object> block = new LinkedHashMap<>();
+        block.put("active", true);
+        block.put("goal", cycle.getGoal().name());
+        block.put("startedOn", cycle.getStartedOn().toString());
+        block.put("raceOn", cycle.getRaceOn().toString());
+        weeks.stream()
+                .filter(week -> !today.isBefore(week.monday()) && !today.isAfter(week.sunday()))
+                .findFirst()
+                .ifPresent(week -> block.put("currentWeek", week.number()));
+        block.put("weeks", weeks.stream()
+                .map(week -> Map.<String, Object>of("week", week.number(), "phase", week.phase().name(),
+                        "deload", week.deload(), "monday", week.monday().toString()))
+                .toList());
+        block.put("athleteFeedback", feedback.findForTheCoach(userId, cycle.getId()).stream()
+                .map(said -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("week", (int) said.getWeekNumber());
+                    row.put("asked", said.getAdjustment().name());
+                    putNote(row, "note", said.getNote());
+                    return row;
+                })
+                .toList());
+        return block;
+    }
+
+    private static Map<String, Object> record(RecordRow row) {
+        Map<String, Object> record = new LinkedHashMap<>();
+        record.put("name", row.name());
+        record.put("value", row.value());
+        if (row.when() != null) {
+            record.put("date", row.when().toString());
+        }
+        record.put("source", row.source());
+        return record;
+    }
+
+    private static Map<String, Object> race(AthleteEventView race, ResultView result) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("date", race.eventOn().toString());
+        row.put("kind", race.kind().name());
+        row.put("title", race.title());
+        if (race.sport() != null) {
+            row.put("sport", race.sport().name());
+        }
+        if (result != null) {
+            Map<String, Object> outcome = new LinkedHashMap<>();
+            outcome.put("time", result.durationAsWritten());
+            if (result.distanceKm() != null) {
+                outcome.put("distanceKm", result.distanceKm());
+            }
+            if (result.averageHeartRate() != null) {
+                outcome.put("averageHeartRate", result.averageHeartRate());
+            }
+            putNote(outcome, "note", result.note());
+            row.put("result", outcome);
+        }
+        return row;
+    }
+
+    private static Map<String, Object> injury(AthleteInjury injury) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("name", injury.getName());
+        row.put("startedOn", injury.getStartedOn().toString());
+        row.put("resolvedOn", injury.getResolvedOn() == null ? "still open" : injury.getResolvedOn().toString());
+        putNote(row, "note", injury.getNote());
+        return row;
+    }
+
+    /** Una nota dell'atleta, accorciata, e niente chiave quando non l'ha scritta. */
+    private static void putNote(Map<String, Object> row, String key, String note) {
+        if (note != null && !note.isBlank()) {
+            String clean = note.strip();
+            row.put(key, clean.length() > MOST_NOTE_CHARS ? clean.substring(0, MOST_NOTE_CHARS) : clean);
+        }
+    }
+}

@@ -3629,7 +3629,7 @@ della potatura**, che si fa in un lotto suo, compilando pulito.
 
 **Da decidere prima di potare**, perché non sono codice morto ma funzioni spente o promesse:
 S-058 (i banner), S-059 (gli infortuni), la tabella `macro_cycle_feedback` che si scrive e non si
-legge (V83 promette che il coach la legge), le colonne scritte e mai lette
+legge (V83 promette che il coach la legge; *25/09: la legge, `CoachLongView.getPreparationBlock`*), le colonne scritte e mai lette
 (`macro_cycles.target_time_seconds`, `planned_sessions.skip_reason`, i token in `chat_messages`,
 doppioni di `ai_calls`, `users.intake_updated_at`), i campi `observedAt` delle API salute che il
 client non legge.

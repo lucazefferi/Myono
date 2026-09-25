@@ -20,6 +20,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import app.hybrx.service.CoachClient;
+import app.hybrx.service.CoachLongView;
 import app.hybrx.service.AiCoachToolCatalog;
 import app.hybrx.service.CoachOperations;
 import app.hybrx.service.CoachTools;
@@ -113,8 +114,14 @@ class AiConfigTest {
         }
 
         @Bean
-        AiCoachToolCatalog coachToolCatalog(CoachTools coachTools, CoachOperations coachOperations) {
-            return new AiCoachToolCatalog(coachTools, coachOperations);
+        CoachLongView coachLongView() {
+            return mock(CoachLongView.class);
+        }
+
+        @Bean
+        AiCoachToolCatalog coachToolCatalog(CoachTools coachTools, CoachOperations coachOperations,
+                CoachLongView coachLongView) {
+            return new AiCoachToolCatalog(coachTools, coachOperations, coachLongView);
         }
     }
 }

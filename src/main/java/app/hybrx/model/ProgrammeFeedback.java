@@ -56,4 +56,17 @@ public class ProgrammeFeedback {
         this.adjustment = adjustment;
         this.note = note;
     }
+
+    // Letti dal coach dal 25/09 (CoachLongView): tolti come codice morto quando nessuno li leggeva.
+    public short getWeekNumber() {
+        return weekNumber;
+    }
+
+    public ProgrammeAdjustment getAdjustment() {
+        return adjustment;
+    }
+
+    public String getNote() {
+        return note;
+    }
 }

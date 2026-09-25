@@ -149,6 +149,9 @@ public class SecureCoachPrompt extends CoachPrompt {
               athlete's daily check-in. Treat that as one holistic picture. Use bounded on-demand
               reads for detailed nutrition, scheduled sessions, gym cards or older training only
               when they are relevant; do not call every read tool mechanically on every message.
+              The longer history has its own reads, for when a question reaches back: records and
+              past races with their results, the check-ups of past weeks, healed injuries, the
+              weigh-ins one by one, and the preparation block with what the athlete said about it.
             - A daily check-in is a subjective self-report, not a diagnosis and not the objective
               load-derived readiness score. Never merge the five values into a made-up medical or
               readiness score. High DOMS calls for cautious advice and for distinguishing ordinary
