@@ -911,6 +911,34 @@ settimana). **I dati arrivano al più a dodici mesi**: è la conservazione decis
 **Se non si fa.** Passi e sonno restano numeri di questa settimana e una media, e le tendenze di un
 anno non si vedono da nessuna parte.
 
+## 21. Gli orari consigliati degli allenamenti
+
+**Stato:** in lista il 25/09, deciso da Luca (*«mettilo in lista»*). Le regole sono di Davide:
+- corsa e palestra nello stesso giorno: almeno 6 ore fra le due;
+- il lungo va in un orario libero lungo almeno la durata prevista più mezz'ora;
+- dopo un turno di notte, almeno 8 ore prima di una seduta dura;
+- nessuna seduta dura che finisca dopo le 22;
+- gli ultimi due valori (le 8 ore e le 22) li può cambiare l'atleta.
+
+**Cosa c'è oggi, e cosa manca.** L'ora di una seduta (`planned_sessions.planned_at`) c'è solo se
+l'atleta la scrive a mano: il programma, il coach e il riordino della settimana (`WeekRearranger`) la
+lasciano vuota, e ragionano per giorno, non per ora. Il lungo ha la distanza e non la durata. Non
+esiste un posto in cui l'atleta dica i suoi orari liberi o i turni di notte: oggi sono solo note a
+parole.
+
+**Le due strade.**
+- **A, circa mezza giornata:** le regole dove l'ora c'è già. Corsa e palestra a meno di 6 ore nello
+  stesso giorno, o una seduta dura che finisce dopo le 22 (ora che l'atleta può cambiare): un avviso
+  sulla seduta, e la regola nelle istruzioni del coach. Non copre il turno di notte né la finestra
+  del lungo.
+- **B, più giorni:** una pagina «I miei orari» con le finestre libere per giorno e i turni di notte;
+  l'app propone l'ora di ogni seduta con le quattro regole, e il lungo si colloca per durata stimata
+  dal passo più mezz'ora. Sono dati nuovi da conservare, con la loro risposta a «chi cancella e
+  quando».
+
+**Se non si fa.** Le regole restano fuori dall'app: un atleta può pianificare palestra alle 18 e
+corsa alle 20, o una seduta dura alle 22, senza che niente lo dica.
+
 ---
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
@@ -941,6 +969,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§18** | La documentazione funzionale e tecnica, a 360 gradi | flussi, modello e finestre di contesto, conservazione, sicurezza, costi, GDPR; con esempi facili, aggiornata a ogni commit | il resto a posto | in lista (25/09) |
 | **§19** | Il contesto del coach: ritratto dell'atleta e prova di qualità | un ritratto compresso riscritto a settimana (passo 4); trenta situazioni vere sul modello prima di ogni cambio del prompt (passo 5) | una settimana di numeri della cache (V117) | in lista (25/09) |
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
+| **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
