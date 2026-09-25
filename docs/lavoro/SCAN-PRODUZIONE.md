@@ -2118,7 +2118,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-126 — Le diagnosi non hanno un controllo del server
-**BASSO · VERIFICATO (giro 2: sulla classe vera) · IN SOSPESO (Luca, con Davide: controllo del server o scelta scritta in `MODELLO.md`)**
+**BASSO · VERIFICATO (giro 2: sulla classe vera) · CORRETTO (25/09: il secondo controllo fatto dal modello trattiene una diagnosi (DIAGNOSIS, con la sua frase fissa che rimanda al medico o al fisioterapista). Davide: il coach parla degli infortuni che l'atleta ha già nominato, e niente diagnosi; suggerirne una con l'avviso in maiuscolo aspetta Luca e un legale)**
 
 - **Dove**: `CoachTopicPolicy.screen` (`:405-422`) controlla argomento, dieta, farmaco e fornitore,
   nient'altro. «Quello che descrivi è una tendinite rotulea: è sicuramente quella» passa ovunque.
@@ -3449,7 +3449,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   lungo.
 
 ### S-228 — Le regole del lotto 29 riaprono buchi e trattengono risposte buone
-**ALTO · VERIFICATO (giro 8, 24/09: 213 casi nuovi sulla classe vera, il lotto 29 contro il lotto 28; rifatti da me sulla build del lotto 30) + PLAUSIBILE (quanto spesso il modello scriva queste forme) · IN PARTE (25/09: i buchi li legge ora il secondo controllo fatto dal modello, SecondCheck, deciso da Luca. Restano le risposte buone trattenute dalle regole, che un controllo in più non può liberare, e il confine del cibo intorno all'allenamento, che è di Davide, §13.12)**
+**ALTO · VERIFICATO (giro 8, 24/09: 213 casi nuovi sulla classe vera, il lotto 29 contro il lotto 28; rifatti da me sulla build del lotto 30) + PLAUSIBILE (quanto spesso il modello scriva queste forme) · CORRETTO (25/09: il confine del cibo deciso da Davide (DA-FARE §13.12), nelle regole, nelle istruzioni di ogni coach e nel secondo controllo; casi DV01-DV17 nel corpus. Le risposte buone trattenute del giro 8 sono giudicate con la sua regola: lo spuntino con tre momenti della giornata è un piano, una banana prima di UNA corsa passa)**
 
 - **Cosa ha trovato il giro 8**: costruito sulle regole del lotto 29, il suo banco ne trova più di
   cento sbagliate che il lotto 28 giudicava bene. È la forma di S-224 un giro più in là: ogni regola

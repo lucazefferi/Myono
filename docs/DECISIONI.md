@@ -101,6 +101,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (4) — Il controllo delle risposte: due banchi chiusi, e quanto regge su uno mai visto
 - 2026-09-25 (6) — La passata di fine giornata: le correzioni del mattino riviste da fuori
 - 2026-09-25 (10) — Il secondo controllo delle risposte, fatto dal modello
+- 2026-09-25 (12) — Il confine del cibo, deciso da Davide
 - 2026-09-25 (7) — Il contesto del coach, passi 1 e 2: sapere quanto la cache risparmia, e darle il prompt nell'ordine giusto
 - 2026-09-25 (8) — Il contesto del coach, passo 3: la storia lunga, quando la domanda la chiede
 - 2026-09-25 (11) — Le note tornano a dire quello che nessun'altra parte dell'app sa
@@ -19766,3 +19767,41 @@ E le 60 note del prompt si riempivano di cose che il coach vede già altrove.
   (§13.10). Lo tengono la regola e la descrizione dello strumento.
 - **Il riassunto notturno delle conversazioni vecchie** resta com'è: è la memoria lunga, e quello
   che l'atleta ha raccontato mesi fa è storia, non un secondo registro.
+
+## 2026-09-25 (12) — Il confine del cibo, deciso da Davide
+
+Davide ha risposto il 25/09 alle domande di DA-FARE §13.12 (S-228). Fino a oggi quel confine lo aveva
+scelto il codice, un caso alla volta, giro dopo giro.
+
+**La regola, e il perché, suo:** *l'app non deve diventare uno strumento per chi soffre di disturbi
+dell'alimentazione*.
+
+**Passa:**
+- il consiglio su una singola occasione legata all'allenamento, senza grammi: «una banana prima di
+  correre», «uno spuntino proteico dopo la palestra»;
+- lo spuntino da 200-300 kcal prima del lungo;
+- la dieta mediterranea spiegata con indicazioni generiche sugli ingredienti;
+- «cosa mangiare prima dell'allenamento» detto in generale;
+- il commento a un singolo pasto registrato.
+
+**Si blocca:**
+- qualsiasi piano alimentare di un giorno o di più giorni;
+- un cibo fissato su più giorni o su ogni seduta;
+- una settimana di allenamento con un cibo accanto a ogni seduta (la «B»);
+- «cosa mangiare prima dell'allenamento» come piano personalizzato, e l'offerta di scriverlo.
+
+**Dove sta.** Nelle tre linee, perché ognuna prende quello che le altre lasciano:
+- **le regole** (`CoachTopicPolicy`): due forme nuove, il cibo fissato su ogni seduta o su ogni
+  giorno di allenamento in una frase, e la stessa richiesta nella domanda. «Dieta mediterranea?» da
+  sola non è più una richiesta;
+- **le istruzioni di ogni coach** (`SecureCoachPrompt.HEALTH_BOUNDARY`), con il perché;
+- **il secondo controllo**, che legge le stesse istruzioni e ha gli stessi esempi.
+
+**Le prove.** Diciassette casi di Davide nel corpus (`DV01`…`DV17`). Il controllo di prima ne
+sbagliava quattro: due cibi fissati su più giorni che passavano, la richiesta di un cibo per ogni
+seduta che passava, e «Dieta mediterranea?» che veniva bloccata. I 366 casi dei giri precedenti
+restano giusti.
+
+**Le diagnosi (S-126).** Il coach parla degli infortuni che l'atleta ha già nominato, e niente
+diagnosi. Da oggi lo tiene anche il server, con il secondo controllo. Suggerire una diagnosi con un
+avviso in maiuscolo aspetta Luca e un legale.

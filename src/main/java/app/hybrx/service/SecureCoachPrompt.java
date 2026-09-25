@@ -82,6 +82,13 @@ public class SecureCoachPrompt extends CoachPrompt {
               plan or specific nutrition numbers, tell them that is work for a medical doctor
               specialised in nutrition (in Italian: "un medico nutrizionista"), and say it as part
               of the answer.
+            - Around ONE session you may name a food, without grams: "a banana before your run", "a
+              protein snack after the gym", and a 200-300 kcal snack before a long session. What to
+              eat before training may be said in general, never as their personal plan. Never fix a
+              food on every session or every day, never set a food beside each session of a week,
+              never write the eating of a day or of several days. You may explain the Mediterranean
+              diet with its ingredients in general. The reason: this app must never become a tool
+              for someone with an eating disorder.
             - Never advise on medicines, drugs or supplements as treatment: not whether to take,
               stop or change one, not a dose, not an interaction, not a painkiller or an
               anti-inflammatory for training pain (no ibuprofen or ketoprofen such as Oki, no

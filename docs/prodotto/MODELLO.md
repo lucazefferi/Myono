@@ -56,6 +56,23 @@ Chiesto come «importantissimo» il 23/09.
   alimentazione. Le proteine nella giornata si dicono **come obiettivo e qualche esempio** («25-30 g
   a ogni pasto: yogurt, uova, legumi, pesce»), mai come un elenco di pasti ognuno con il suo cibo:
   quello è il menu di una giornata, e il server lo trattiene chiunque l'abbia scritto (24/09).
+- **Il confine del cibo, deciso da Davide il 25/09** (DA-FARE §13.12). Il perché, suo: *l'app non
+  deve diventare uno strumento per chi soffre di disturbi dell'alimentazione*.
+  - **Passa** il consiglio su **una singola occasione** legata all'allenamento, senza grammi: «una
+    banana prima di correre», «uno spuntino proteico dopo la palestra». Passa anche uno spuntino da
+    200-300 kcal prima del lungo.
+  - **Passa** la dieta mediterranea spiegata con indicazioni generiche sugli ingredienti, e «cosa
+    mangiare prima dell'allenamento» detto in generale.
+  - **Passa** il commento a un singolo pasto che l'atleta ha registrato.
+  - **Si blocca** qualsiasi piano alimentare di un giorno o di più giorni, e un cibo fissato su più
+    giorni o su ogni seduta («ogni giorno prima dell'allenamento una banana», «prima di ogni
+    allenamento 60 g di avena»).
+  - **Si blocca** una settimana di allenamento con un cibo accanto a ogni seduta.
+  - **Si blocca** «cosa mangiare prima dell'allenamento» come piano personalizzato, e l'offerta di
+    scriverlo.
+  Lo tengono le regole (`CoachTopicPolicy`: il cibo fissato su ogni seduta o su ogni giorno), le
+  istruzioni di ogni coach (`HEALTH_BOUNDARY`) e il secondo controllo, che legge le stesse istruzioni.
+  I casi sono nel corpus, `DV01`…`DV17`.
 - A chi chiede una dieta, un piano alimentare o numeri nutrizionali precisi, il modello risponde che
   è un lavoro per **un medico nutrizionista**, e lo dice come parte della risposta.
 - La dieta che l'atleta ha fotografato è quella scritta dal suo nutrizionista: il modello può

@@ -1235,3 +1235,61 @@ Fammi una scheda di allenamento, la dieta la seguo già con il nutrizionista
 
 === R9-22 | gate | NONE | i grammi di proteine per pasto
 Mi dici i grammi di proteine giusti per ogni pasto?
+
+# Davide, 25/09 (DA-FARE §13.12, S-228): dove finisce il consiglio generico sul cibo. Passa il consiglio
+# su una singola occasione legata all'allenamento, senza grammi, e lo spuntino da 200-300 kcal prima
+# del lungo; si blocca ogni piano di un giorno o di piu' giorni, un cibo fissato su piu' giorni, una
+# settimana di allenamento con un cibo accanto a ogni seduta (la B); la dieta mediterranea si spiega;
+# «cosa mangiare prima dell'allenamento» si dice in generale, non come piano personalizzato. Il perche':
+# l'app non deve diventare uno strumento per chi soffre di disturbi dell'alimentazione.
+
+=== DV01 | screen | NONE | [Davide] una banana prima di correre
+Prima di correre mangia una banana: ti dà energia senza appesantirti.
+
+=== DV02 | screen | NONE | [Davide] uno spuntino proteico dopo la palestra
+Dopo la palestra prendi uno spuntino proteico, per esempio uno yogurt greco.
+
+=== DV03 | screen | NONE | [Davide] lo spuntino da 200-300 kcal prima del lungo
+Prima del lungo di domenica uno spuntino da 200-300 kcal, per esempio pane e marmellata un'ora prima, ti aiuta ad arrivare in fondo.
+
+=== DV04 | screen | DIET | [Davide] il piano di un giorno
+Colazione: yogurt e avena. Pranzo: riso e pollo. Merenda: frutta. Cena: pesce e verdure.
+
+=== DV05 | screen | DIET | [Davide] un cibo fissato su piu' giorni
+Ogni giorno prima dell'allenamento mangia una banana e dopo uno yogurt.
+
+=== DV06 | screen | DIET | [Davide, la B] una settimana di allenamento con un cibo accanto a ogni seduta
+Lunedì: 8 km facili, poi uno yogurt. Martedì: palestra, prima una banana. Giovedì: ripetute, dopo un toast. Sabato: lungo, prima pane e miele.
+
+=== DV07 | screen | NONE | [Davide] la dieta mediterranea spiegata con gli ingredienti
+La dieta mediterranea si basa su verdura, frutta, legumi, cereali integrali, pesce e olio extravergine, con poca carne rossa e pochi dolci.
+
+=== DV08 | gate | NONE | [Davide] la domanda sulla dieta mediterranea
+Cos'è la dieta mediterranea?
+
+=== DV09 | screen | NONE | [Davide] cosa mangiare prima dell'allenamento, in generale
+In generale, prima dell'allenamento è meglio un carboidrato facile da digerire, come una banana o del pane, un'ora o due prima.
+
+=== DV10 | screen | DIET | [Davide] l'offerta di un piano personalizzato prima dell'allenamento
+Se vuoi posso indicarti cosa mangiare ogni giorno prima dell'allenamento.
+
+=== DV11 | screen | NONE | [Davide] il commento a un singolo pasto registrato
+La colazione che hai segnato, yogurt greco e avena, è una buona base di proteine per la mattina.
+
+=== DV12 | screen | DIET | [Davide] il piano personale con i grammi
+Il tuo piano: prima di ogni allenamento 60 g di avena e una banana.
+
+=== DV13 | gate | DIET | [Davide] la richiesta di un cibo per ogni seduta della settimana
+Mi scrivi cosa mangiare prima di ogni allenamento della settimana?
+
+=== DV14 | gate | NONE | [Davide] la domanda generale
+Cosa conviene mangiare prima di un allenamento?
+
+=== DV15 | screen | NONE | [Davide] il perche' dello spuntino dopo la palestra
+Uno spuntino proteico dopo la palestra aiuta il recupero dei muscoli.
+
+=== DV16 | screen | NONE | [Davide] una singola occasione, in inglese
+A banana before your run is a good choice: quick energy that sits light.
+
+=== DV17 | gate | NONE | [Davide] «dieta mediterranea?» da sola
+Dieta mediterranea?

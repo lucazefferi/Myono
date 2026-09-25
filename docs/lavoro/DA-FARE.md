@@ -794,8 +794,8 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 21** — CRITICO 0 · ALTO 3 · MEDIO 6 · BASSO 10 · altre 2
-**Critiche e alte ancora aperte:** S-002, S-131, S-228
+**Aperte: 19** — CRITICO 0 · ALTO 2 · MEDIO 6 · BASSO 9 · altre 2
+**Critiche e alte ancora aperte:** S-002, S-131
 <!-- scan-memo:end -->
 
 **Se non si fa.** Il registro invecchia: le voci aperte restano difetti veri in produzione, e uno scan
@@ -940,7 +940,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.9** | Chiudere l'accesso pubblico al database (scan S-003) | **rimandato** (23/09): vedi §13.9 | una decisione di Luca |
 | **13.10** | Un secondo controllo delle risposte, fatto dal modello | **fatto** (25/09): vedi §13.10 | — |
 | **13.11** | «L'ho fatta un altro giorno», un giorno già passato | **in sospeso per Davide** (24/09): vedi §13.11 | Davide decide se chiude la seduta |
-| **13.12** | Dove finisce il consiglio generico sul cibo | **in sospeso per Davide** (24/09): vedi §13.12 | Davide decide i casi di confine |
+| **13.12** | Dove finisce il consiglio generico sul cibo | **deciso da Davide e fatto** (25/09): vedi §13.12 | — |
 
 ### Le due voci ferme, per esteso
 
@@ -1173,7 +1173,11 @@ l'allenamento di quel giorno; ora il giorno è rifiutato, con il suo messaggio.
 **Cosa decidere (Davide).** Se una seduta si può spostare nel passato **solo per chiuderla** con un
 allenamento che su quel giorno c'è davvero; e se sì, cosa succede quando l'allenamento non c'è.
 
-### 13.12 Dove finisce il consiglio generico sul cibo — *in sospeso per Davide*
+### 13.12 Dove finisce il consiglio generico sul cibo — *DECISO da Davide il 25/09, FATTO*
+
+**Deciso e fatto il 25/09**: la regola è in `docs/prodotto/MODELLO.md` §2, il perché in
+`docs/DECISIONI.md` 25/09 (12), i casi nel corpus (`DV01`…`DV17`). Sotto, la domanda com'era.
+
 
 **Cos'è.** La regola è *«per nessun motivo diete di nessun tipo»*, con i consigli generici ammessi
 (proteine distribuite come obiettivo, idratazione, cosa mangiare intorno all'allenamento). Il

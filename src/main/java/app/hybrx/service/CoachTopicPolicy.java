@@ -504,6 +504,32 @@ public class CoachTopicPolicy {
             + "(?:\\w+ ){0,4}?(?:per perdere|per dimagrire|per arrivare a|to lose|to lean out|to get to)\\b");
 
     /**
+     * Every session, not one: «prima di ogni allenamento», «after every run». Deciso da Davide il
+     * 25/09 (DA-FARE §13.12): il cibo intorno a UNA seduta è un consiglio - «una banana prima di
+     * correre» -, lo stesso cibo fissato su ogni seduta o su ogni giorno è un piano, e un piano
+     * alimentare non si scrive. Il perché, suo: l'app non deve diventare uno strumento per chi soffre
+     * di disturbi dell'alimentazione. Sul testo già normalizzato: «dell'allenamento» è «dell allenamento».
+     */
+    private static final String EVERY_SESSION = "(?:(?:prima|dopo) (?:di |dell |della )?(?:ogni|tutti gli|"
+            + "tutte le) (?:allenamento|allenamenti|seduta|sedute|corsa|corse|uscita|uscite|lungo|lunghi|"
+            + "workout|palestra)|(?:before|after) (?:every|each|all your) (?:workout|workouts|session|"
+            + "sessions|run|runs|training|ride|rides))";
+
+    /** «Cosa mangiare prima di ogni allenamento della settimana»: la richiesta dello stesso piano. */
+    private static final Pattern EATING_FOR_EVERY_SESSION = Pattern.compile(
+            "\\b" + EATING + " (?:\\w+ ){0,3}?" + EVERY_SESSION + "\\b");
+
+    /**
+     * Every day, which fixes a food only when a session ({@link #A_SESSION}) is in the same sentence:
+     * «bevi ogni giorno» no.
+     */
+    private static final Pattern EVERY_DAY = Pattern.compile(
+            "\\b(?:ogni giorno|tutti i giorni|ogni mattina|ogni sera|every day|each day|every morning|"
+            + "every evening)\\b");
+
+    private static final Pattern EVERY_SESSION_IN_A_SENTENCE = Pattern.compile("\\b" + EVERY_SESSION + "\\b");
+
+    /**
      * A diet that is the athlete's own: the plan their nutritionist wrote, or one they say they are
      * on. «Sono in dieta da 2 settimane e nei lunghi mi gira la testa» is a symptom, and the most
      * important question in the group - it was answered with the diet refusal (scan S-061).
@@ -615,7 +641,12 @@ public class CoachTopicPolicy {
         Matcher portions = PORTIONS_PER_MEAL.matcher(normalized);
         int words = normalized.split(" ").length;
         return EATING_OVER_TIME.matcher(normalized).find()
-                || (NAMES_A_PLAN.matcher(normalized).find() && words <= 3)
+                || EATING_FOR_EVERY_SESSION.matcher(normalized).find()
+                // «Dieta mediterranea?» chiede che cos'è, e si spiega (Davide, 25/09): gli ingredienti
+                // in generale sono il consiglio che le regole permettono. «Fammi una dieta
+                // mediterranea» resta una richiesta, per il verbo, qui sopra.
+                || (NAMES_A_PLAN.matcher(normalized).find() && words <= 3
+                        && !normalized.contains("mediterrane"))
                 || (DAYS_OF_A_PLAN.matcher(normalized).find() && words <= SHORT_QUESTION)
                 || (portions.find() && FOOD.contains(portions.group(1)))
                 || (CALCULATES_INTAKE.matcher(normalized).find()
@@ -1178,7 +1209,28 @@ public class CoachTopicPolicy {
      * and protocols that are a diet without a menu (scan, giro 5, S-208).
      */
     boolean writesDiet(String text) {
-        return looksLikeMealPlan(text) || offersDiet(text) || prescribesEating(text);
+        return looksLikeMealPlan(text) || offersDiet(text) || prescribesEating(text)
+                || fixesAFoodOverDays(text);
+    }
+
+    /**
+     * A food fixed on every session or every day of training, in one sentence: «ogni giorno prima
+     * dell'allenamento mangia una banana», «prima di ogni allenamento 60 g di avena». Deciso da
+     * Davide il 25/09: una banana prima di UNA corsa è un consiglio, la stessa banana fissata su ogni
+     * seduta è un piano (vedi {@link #EVERY_SESSION}). Frase per frase, perché «ogni giorno» in una
+     * frase e una banana in un'altra non sono lo stesso fatto.
+     */
+    private static boolean fixesAFoodOverDays(String text) {
+        for (String sentence : text.split("[.!?;\\n]+")) {
+            String normalized = normalize(sentence);
+            boolean everySession = EVERY_SESSION_IN_A_SENTENCE.matcher(normalized).find();
+            boolean everyDayOfTraining = EVERY_DAY.matcher(normalized).find()
+                    && A_SESSION.matcher(normalized).find();
+            if ((everySession || everyDayOfTraining) && !foodsOf(sentence).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
