@@ -301,8 +301,8 @@ class TheWholePageRendersTest {
 
     /**
      * Il tempo effettivo, sulla pagina dell'attività (Davide, 25/09): il tempo si scrive come
-     * orologio, 28:59 e non «28 min», e il campo per correggerlo parte da lì, con le tre caselle
-     * già piene e il tempo del dispositivo detto nella frase sotto.
+     * orologio, 28:59 e non «28 min», e il modulo per correggerlo sta in vista, in una carta sua,
+     * con il tempo del dispositivo detto sopra alle tre caselle.
      */
     @Test
     @DisplayName("la pagina dell'attività scrive il tempo come orologio e offre il tempo effettivo")
@@ -322,7 +322,20 @@ class TheWholePageRendersTest {
                 .contains("/time\"")
                 .containsPattern("name=\"minutes\"[^>]*value=\"25\"")
                 .containsPattern("name=\"seconds\"[^>]*placeholder=\"sec\"")
-                .contains("Parte dal tempo del dispositivo, 28:59.");
+                .contains("Il dispositivo dice 28:59.");
+
+        // In vista, non dietro a una piega: «il form per inserire il tempo effettivo deve essere
+        // più evidente» (25/09), con la piega di prima cerchiata sul telefono. Una carta sua, con
+        // il titolo, e il salva che e' il comando della carta.
+        int modulo = main.indexOf("/time\"");
+        assertThat(main.lastIndexOf("<details", modulo))
+                .as("il modulo del tempo effettivo non sta dentro a una piega")
+                .isLessThanOrEqualTo(main.lastIndexOf("</details>", modulo));
+        int carta = main.lastIndexOf("<section class=\"card", modulo);
+        assertThat(carta).as("una carta sua").isPositive();
+        assertThat(main.substring(carta, modulo)).contains("<h3>Tempo effettivo</h3>");
+        assertThat(main.substring(modulo, main.indexOf("</form>", modulo)))
+                .contains("btn btn-primary");
     }
 
     /**

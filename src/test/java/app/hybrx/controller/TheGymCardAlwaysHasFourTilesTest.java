@@ -151,7 +151,8 @@ class TheGymCardAlwaysHasFourTilesTest {
         });
     }
 
-    private static String render(LastSessionCard block) {
+    /** Un blocco della carta, reso come lo rende la home; lo usa anche {@link TheWorkoutSaysWhereItsDetailsAreTest}. */
+    static String render(LastSessionCard block) {
         return process("fragments/last-session", "sessionBlock", context -> {
             context.setVariable("block", block);
             context.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));

@@ -20033,6 +20033,21 @@ c'è.
   prima. Si riscrive alla prossima lettura.
 - **I grafici secondo per secondo**: sono i campioni dell'orologio, e non c'è niente da correggere.
 
+**Il tempo effettivo si vede, e ci si arriva dalla home.** Nella prima versione era una piega
+dentro alla carta dei numeri - «Tempo effettivo 28:59» e una freccina - e sul telefono si leggeva
+come un altro numero, non come un posto dove scrivere: *«il form per inserire il tempo effettivo
+deve essere più evidente»*, con la piega cerchiata. Adesso è una carta sua, subito sotto ai numeri:
+il titolo, una frase che dice a cosa serve e il tempo del dispositivo, le tre caselle, cosa cambia,
+e il salva pieno. La ragione della piega - per quasi ogni attività il tempo è già giusto, e un
+modulo aperto fa della pagina un modulo - ha perso contro il fatto che non la si trovava. E sulla
+carta dell'ultima sessione, accanto a data e ora di ogni allenamento, c'è **«Vedi dettagli
+attività»**, piccolo e nell'accento, con la voce delle pieghe di solo testo delle carte: il nome
+portava già al dettaglio, *«ma non è intuitivo»* - un titolo non si legge come una porta. Porta alla
+pagina e non al modulo, perché dice «dettagli»; il modulo è la seconda carta. Prove:
+`TheWorkoutSaysWhereItsDetailsAreTest` (la carta resa, la scritta sulla riga della data) e
+`TheWholePageRendersTest.theEffectiveTimeIsOffered` (fuori da ogni piega, in una carta sua, il salva
+pieno), rosse prima; guardate a 360 e 320 px nei due temi.
+
 **Le caselle di durata hanno l'unità dentro, come segnaposto.** Chiesto da Luca sulla prima
 versione, con le lettere h, m, s barrate: *«togli le lettere esterne e mettile dentro i campi, in
 grigio … Applica la stessa logica e grafica a tutti gli altri campi in cui si inseriscono intervalli

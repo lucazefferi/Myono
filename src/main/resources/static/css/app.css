@@ -1463,6 +1463,12 @@ input[type="file"] {
   font-size: 13px;
 }
 .attribution .muted { font-size: 13px; }
+/* Il tempo effettivo, nella sua carta sotto ai numeri dell'attivita': il titolo, a cosa serve, le
+   tre caselle, cosa cambia, il salva. Le caselle si staccano dalla frase sopra, e il salva - che
+   da checkin.css arriva senza margine, perche' nel foglio sta nella barra in fondo - dalla riga
+   sotto. */
+.effective-time .record-hms { margin-top: 14px; }
+.effective-time .checkin-submit { margin-top: 14px; }
 
 /* ---------- Strava card ----------
    Grouped rather than a single column of paragraphs: facts, then actions, then
@@ -8112,8 +8118,31 @@ input, select, textarea { color-scheme: inherit; }
 .last-session-when {
   font-size: 13px;
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 7px;
   align-items: baseline;
+}
+/* "Vedi dettagli attivita'": la porta al dettaglio detta a parole, accanto alla data. Il nome qui
+   sopra ci porta gia', ma un titolo non si legge come una porta - "non e' intuitivo" (25/09).
+   Piccola e nell'accento, con la voce dei comandi di solo testo delle carte (condensato maiuscolo,
+   come "Leggi tutto" e "Altri 2"). Sulla carta piu' stretta va a capo sotto alla data invece di
+   spingerla. Il bersaglio e' alto 44 pixel senza alzare la riga: il padding lo allarga, il margine
+   negativo lo restituisce. */
+.last-session-open {
+  margin: -12px 0;
+  padding: 12px 0;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--accent-text);
+}
+.last-session-open:hover,
+.last-session-open:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-underline-offset: 3px;
 }
 .metric-grid {
   list-style: none;

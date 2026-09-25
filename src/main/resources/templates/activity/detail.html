@@ -60,50 +60,49 @@
             </div>
         </div>
 
-        <!--/*
-          Il tempo effettivo: quello che l'atleta scrive quando anche il tempo in movimento e'
-          sbagliato - il timer non fermato nei riposi, la pausa automatica spenta. Davide, 25/09.
-          Parte dal tempo di lavoro; cambia solo passo e carico, non le calorie; vuoto torna al tempo
-          del dispositivo. Piegato: per quasi ogni attivita' il tempo e' gia' giusto, e un modulo
-          aperto sopra ai grafici farebbe della pagina un modulo.
-        */-->
-        <details class="session-when" th:if="${activity.durationSeconds() != null}">
-            <!--/* La stessa piega di "quando si e' svolto" nel tracker, per classi e non per
-                 somiglianza: l'etichetta, il segno in fondo, e sotto il tempo di adesso. */-->
-            <summary>
-                <span class="session-when-open">
-                    <span class="session-when-label" th:text="#{activity.time.label}">Effective time</span>
-                    <span class="session-detail-mark" aria-hidden="true"></span>
-                    <span class="session-when-value" th:text="${activity.timeAsWritten()}">28:59</span>
-                </span>
-            </summary>
-            <form method="post" th:action="@{'/activities/' + ${activity.id()} + '/time'}">
-                <!--/* Vuote finche' non c'e' un tempo effettivo, con dentro in grigio h, min, sec; il
-                     tempo del dispositivo, da cui si parte, lo dice la riga sotto, e salvare senza
-                     scrivere niente e' tenerlo. */-->
-                <div class="record-hms">
-                    <span th:replace="~{fragments/time-box :: box('hours', 'activity-time-h', #{unit.hours}, ${activity.hoursPart()}, #{records.field.hours}, 24)}"></span>
-                    <span th:replace="~{fragments/time-box :: box('minutes', null, #{unit.minutes}, ${activity.minutesPart()}, #{records.field.minutes}, 59)}"></span>
-                    <span th:replace="~{fragments/time-box :: box('seconds', null, #{unit.seconds}, ${activity.secondsPart()}, #{records.field.seconds}, 59)}"></span>
-                </div>
-                <p class="muted session-when-hint"
-                   th:text="#{activity.time.hint(${activity.recordedAsWritten()})}">
-                    It starts from the device's time, 28:59. It changes only the pace and the load.
-                </p>
-                <button class="btn btn-secondary checkin-submit" type="submit" data-sheet-save
-                        th:attr="data-saving-label=#{records.saving}">
-                    <span data-sheet-save-label th:text="#{activity.time.save}">Save the time</span>
-                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
-                </button>
-            </form>
-        </details>
-
         <p class="attribution" th:if="${activity.isFromStrava()}">
             <a th:href="${activity.stravaUrl()}" target="_blank" rel="noopener noreferrer"
                th:text="#{strava.viewOn}">View on Strava</a>
             <span class="muted" th:text="#{strava.poweredBy}">Powered by Strava</span>
         </p>
     </div>
+
+    <!--/*
+      Il tempo effettivo: quello che l'atleta scrive quando anche il tempo in movimento e'
+      sbagliato - il timer non fermato nei riposi, la pausa automatica spenta. Davide, 25/09.
+      Parte dal tempo del dispositivo; cambia solo passo e carico, non le calorie; vuoto torna al
+      tempo del dispositivo.
+
+      IN VISTA, IN UNA CARTA SUA, subito sotto ai numeri. Era una piega dentro alla carta dei numeri
+      - "tempo effettivo 28:59" e una freccina - e sul telefono si leggeva come un altro numero, non
+      come un posto dove scrivere: "il form per inserire il tempo effettivo deve essere piu'
+      evidente" (25/09), con la piega cerchiata. Adesso ha un titolo, dice a cosa serve, e il salva
+      e' il comando pieno della carta. Dalla home ci porta "Vedi dettagli attivita'".
+    */-->
+    <section class="card effective-time" th:if="${activity.durationSeconds() != null}">
+        <h3 th:text="#{activity.time.label}">Effective time</h3>
+        <p class="muted" th:text="#{activity.time.lead(${activity.recordedAsWritten()})}">
+            Did the timer keep running through the rests? Write the real time. The device says 28:59.
+        </p>
+        <form method="post" th:action="@{'/activities/' + ${activity.id()} + '/time'}">
+            <!--/* Vuote finche' non c'e' un tempo effettivo, con dentro in grigio h, min, sec; il
+                 tempo del dispositivo, da cui si parte, lo dice la riga sopra, e salvare senza
+                 scrivere niente e' tenerlo. */-->
+            <div class="record-hms">
+                <span th:replace="~{fragments/time-box :: box('hours', 'activity-time-h', #{unit.hours}, ${activity.hoursPart()}, #{records.field.hours}, 24)}"></span>
+                <span th:replace="~{fragments/time-box :: box('minutes', null, #{unit.minutes}, ${activity.minutesPart()}, #{records.field.minutes}, 59)}"></span>
+                <span th:replace="~{fragments/time-box :: box('seconds', null, #{unit.seconds}, ${activity.secondsPart()}, #{records.field.seconds}, 59)}"></span>
+            </div>
+            <p class="muted session-when-hint" th:text="#{activity.time.hint}">
+                It changes only the pace and the training load; the calories stay as they are.
+            </p>
+            <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                    th:attr="data-saving-label=#{records.saving}">
+                <span data-sheet-save-label th:text="#{activity.time.save}">Save the time</span>
+                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+            </button>
+        </form>
+    </section>
 
     <div class="card" th:if="${!hasDetailedData}">
         <h3 th:text="#{activity.detail.charts}">Charts</h3>

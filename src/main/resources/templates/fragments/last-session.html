@@ -216,6 +216,14 @@
             <span class="last-session-day"
                   th:text="${when.format(block.activity().startTime(), 'd MMM')}">14 set</span>
             <span th:text="${when.format(block.activity().startTime(), 'HH:mm')}">07:12</span>
+            <!--/* LA PORTA DETTA A PAROLE. Il nome qui sopra porta gia' al dettaglio, ma un titolo
+                 non si legge come una porta: "l'attivita' si apre cliccando il nome ma non e'
+                 intuitivo, aggiungi una scritta piccola in colore accento 'vedi dettagli
+                 attivita''" (25/09), segnata col dito accanto alla data. Stessa pagina del nome:
+                 li' ci sono i dettagli e il modulo del tempo effettivo. */-->
+            <a class="last-session-open"
+               th:href="@{'/activities/' + ${block.activity().id()}}"
+               th:text="#{lastSession.details}">See activity details</a>
         </span>
     </div>
 

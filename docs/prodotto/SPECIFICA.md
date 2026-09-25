@@ -333,12 +333,16 @@ informativo senza vendor lock-in.
 ### RF-08 — Dettaglio attività
 
 - **[v4.11] (2026-09-25)** Il tempo si scrive come orologio (28:59), ed è il tempo di lavoro
-  (RF-07); sotto le metriche, piegato, il **tempo effettivo**: tre caselle con dentro, in grigio,
-  h, min e sec (vuote finché l'atleta non ha scritto un tempo suo; la cifra scritta prende il posto
-  dell'unità), il tempo del dispositivo detto nella frase sotto, e il salva. Un tempo scritto
-  dall'atleta cambia il nome della metrica in «Tempo effettivo». Ogni campo in cui si scrive una
-  durata - record, gare e risultati, attività a mano, durata della seduta, sedute pianificate - ha
-  la sua unità dentro allo stesso modo, e nessuna lettera accanto.
+  (RF-07); sotto la carta delle metriche, in una carta sua e in vista, il **tempo effettivo**: il
+  titolo, una frase che dice a cosa serve e il tempo del dispositivo, tre caselle con dentro, in
+  grigio, h, min e sec (vuote finché l'atleta non ha scritto un tempo suo; la cifra scritta prende
+  il posto dell'unità), cosa cambia, e il salva pieno. Un tempo scritto dall'atleta cambia il nome
+  della metrica in «Tempo effettivo». Ogni campo in cui si scrive una durata - record, gare e
+  risultati, attività a mano, durata della seduta, sedute pianificate - ha la sua unità dentro allo
+  stesso modo, e nessuna lettera accanto.
+  > **[v4.12] (2026-09-25)** Il tempo effettivo era piegato dentro alla carta delle metriche
+  > («Tempo effettivo 28:59» e una freccina) e sul telefono si leggeva come un altro numero, non come
+  > un posto dove scrivere: *«il form per inserire il tempo effettivo deve essere più evidente»*.
 - Header con metriche di sintesi; grafici temporali (Chart.js) per FC, passo/velocità,
   potenza, cadenza e quota, ove presenti nel file.
   > **[v4.8] (2026-09-24)** Promesso qui dall'inizio, disegnato solo da oggi: i grafici erano FC,
@@ -569,6 +573,9 @@ informativo senza vendor lock-in.
   > del titolo.
 - **[v3.6] (2026-09-22) Il nome della disciplina sulla carta dell'ultima sessione apre
   `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
+  > **[v4.12] (2026-09-25)** E accanto alla data e all'ora di ogni allenamento della carta c'è
+  > **«Vedi dettagli attività»**, piccolo e nel colore dell'accento, che porta alla stessa pagina
+  > (dove c'è anche il tempo effettivo): *«si apre cliccando il nome ma non è intuitivo»*.
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.
