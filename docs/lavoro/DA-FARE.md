@@ -768,6 +768,11 @@ falsificati). Voce di lavoro: S-021.
 
 **Se non si fa.** S-012 e S-013 vanno corretti nel codice che resta, e il codice resta da mantenere.
 
+**I grafici da Strava: no (25/09).** Da Strava arriva solo il riepilogo, e i valori secondo per
+secondo si potrebbero scaricare con una chiamata in più per attività, sulla quota condivisa. Deciso
+da Luca di non farlo: *«per ora lascia perdere Strava tanto lo toglieremo»*. I grafici dal telefono
+sono la §22.
+
 ## 16. Memo per Luca: chiudere lo scan di produzione, e poi rifarlo
 
 **Chiesto così, il 23/09:** *«Production Scan ovviamente deve essere poi sistemato tutto e rifatto lo
@@ -939,13 +944,60 @@ parole.
 **Se non si fa.** Le regole restano fuori dall'app: un atleta può pianificare palestra alle 18 e
 corsa alle 20, o una seduta dura alle 22, senza che niente lo dica.
 
+## 22. I grafici dal telefono: Apple Salute e Health Connect
+
+**Stato:** in lista il 25/09, deciso da Luca: *«sia Strava che Google che Apple devono importare i
+grafici»*, e poi *«per ora lascia perdere Strava tanto lo toglieremo, teniamo a mente Apple e
+Google»*.
+
+**Da dove viene.** Guardando la corsa di oggi, arrivata da Strava: *«l'attività è di oggi, perché dice
+che i grafici non sono disponibili?»*. I grafici si disegnano dai valori secondo per secondo
+(`telemetry_samples`), e oggi li scrive solo il caricamento di un file `.FIT` (`FitImportService`).
+Strava manda il riepilogo (`OPERAZIONI.md` §9.4); il telefono manda totali e medie di ogni
+allenamento.
+
+**Cosa c'è già.**
+- **Android** (`HybrxHealthPlugin.kt`): il permesso di leggere battito, potenza e cadenza (passi e
+  pedalata) c'è già, ma per ogni sessione si chiede solo l'aggregato - medie, massimi, totali.
+- **iPhone** (`HybrxHealthPlugin.swift`): il permesso per battito, potenza di corsa (iOS 16), potenza
+  e cadenza in bici (iOS 17) c'è già, e si leggono solo le statistiche dell'allenamento.
+- **Il server** (`HealthWorkoutService`) salva il riepilogo. I grafici leggono `telemetry_samples`,
+  la stessa tabella dei `.FIT`, tenuta 13 mesi (V5).
+
+**Cosa serve.**
+- Nei due plugin, leggere le serie dentro l'intervallo di ogni allenamento e non solo l'aggregato, e
+  mandarle al server.
+- Il passo vuole un permesso nuovo, la velocità (`SpeedRecord` su Android, `runningSpeed` su iPhone da
+  iOS 16): l'atleta rivede la schermata dei permessi.
+- Sul server, un invio nuovo con i campioni di un allenamento, con i tetti controllati dal server
+  (quanti punti, quanto pesa, dentro all'intervallo dell'allenamento), scritti in
+  `telemetry_samples` come quelli del `.FIT`. **Un allenamento arrivato anche come `.FIT` non deve
+  avere i campioni due volte**: il `.FIT` li aggiunge all'allenamento che il telefono ha già creato
+  (`FitImportService.importJob`), e i campioni scritti due volte sono già costati una volta - il
+  24/09, lo stesso `.FIT` riletto a un nuovo tentativo contava ogni secondo due volte nei grafici e
+  nel tempo per zona.
+- Una versione nuova dell'app su Play Store e App Store (con la revisione di Apple), e le prove del
+  protocollo in `mobile/tests`.
+
+**Lasciato fuori, di proposito.**
+- **La quota**: dal telefono vorrebbe il percorso GPS (`ExerciseRoute`, `HKWorkoutRoute`), cioè la
+  posizione - il motivo per cui i `.FIT` si buttano dopo l'import (§13.3) e la mappa è ferma (§13.2).
+- **Strava**: niente grafici da Strava, perché Strava va tolto (§15).
+
+**Da decidere prima.** Quanti punti per allenamento: un'ora al secondo sono 3.600 righe, e i grafici
+ne disegnano al più 1.200 (`TelemetryQueryService.MAX_POINTS`), quindi il telefono può mandarne meno.
+E se leggere anche gli allenamenti già importati o solo quelli nuovi.
+
+**Se non si fa.** Chi si allena con l'orologio collegato al telefono, o con Strava, vede i grafici
+solo caricando a mano il `.FIT`.
+
 ---
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quelle del 25/09 la §18 e la §19.
+ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quelle del 25/09 dalla §18 alla §22.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -970,6 +1022,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§19** | Il contesto del coach: ritratto dell'atleta e prova di qualità | un ritratto compresso riscritto a settimana (passo 4); trenta situazioni vere sul modello prima di ogni cambio del prompt (passo 5) | una settimana di numeri della cache (V117) | in lista (25/09) |
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
+| **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. Senza la quota, che vorrebbe il GPS, e senza Strava (§15) | una versione nuova dell'app | in lista (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
