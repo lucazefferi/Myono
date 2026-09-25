@@ -62,6 +62,11 @@ class TheNutritionCardWarnsWhenTargetsDisagreeTest {
     }
 
     private static String render(NutritionDay.Targets targets) throws Exception {
+        return render(model(targets));
+    }
+
+    /** The card, rendered from a model: also {@code TheCalorieBarFollowsTheBigFigureTest}'s. */
+    static String render(Map<String, Object> model) throws Exception {
         MockServletContext servletContext = new MockServletContext();
         GenericWebApplicationContext spring = new GenericWebApplicationContext(servletContext);
         spring.refresh();
@@ -93,7 +98,7 @@ class TheNutritionCardWarnsWhenTargetsDisagreeTest {
         View view = views.resolveViewName("fragments/nutrition-card :: nutritionCard", Locale.ITALIAN);
         MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
         MockHttpServletResponse response = new MockHttpServletResponse();
-        view.render(model(targets), request, response);
+        view.render(model, request, response);
         return response.getContentAsString();
     }
 

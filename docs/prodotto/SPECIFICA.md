@@ -494,6 +494,15 @@ informativo senza vendor lock-in.
   > dalle 03:00 alle **04:00**: proposto da Davide, confermato da Luca il 25/09.
 - Consiglio del mattino riscritto alla prima visita dopo le 05:00; storico di sette giorni con i
   macro; correzione di una voce senza spendere una nuova stima quando le parole sono già note.
+- **Quattro barre sull'obiettivo del giorno**: le calorie e i tre macronutrienti, ognuna con il suo
+  numero («521 / 2300 kcal», «120 / 300 g»). Nessuna barra prima del primo pasto del giorno.
+  > **[v4.15] (2026-09-25)** Erano tre, i soli macronutrienti. **La barra delle calorie** è nuova, sopra
+  > le altre (Davide): misura il **netto** - mangiate meno le attive dell'allenamento, lo stesso numero
+  > di «Calorie effettive» - sull'obiettivo; un netto negativo è una barra vuota, e senza obiettivo
+  > (niente peso sul profilo) la riga non c'è. Prende il colore del tema; i carboidrati, che lo avevano,
+  > passano a un verde fisso come proteine e grassi. **Oltre l'obiettivo, per tutte e quattro,** la
+  > barra resta piena e il numero diventa arancione; prima restava grigio (`docs/DECISIONI.md`,
+  > 2026-09-25 (21)).
 
 ### RF-14 — Schede di palestra e tracker
 

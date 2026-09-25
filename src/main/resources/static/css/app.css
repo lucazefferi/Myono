@@ -445,6 +445,11 @@
      altri due perche' un colore semantico che vive in un solo punto del foglio e' un colore che il
      prossimo reinventa leggermente diverso. */
   --warn: #f0b429;
+  /* Oltre l'obiettivo: il numero di una barra del monitor nutrizionale che l'ha passato, per tutte e
+     quattro - "il numero cambia colore, arancione" (Davide, 25/09). Non --warn: quell'ambra e' quasi
+     il giallo dei grassi (a 4 di distanza percepita), e sulla loro riga il numero passato si
+     leggerebbe come il colore della riga. Questo sta a 15. */
+  --over: #ff7f2a;
 
   /* Da 22 e 16 a 18 e 13: carte meno bombate. Con il bagliore ridotto e le etichette strette e'
      la terza cosa che stacca l'aria "generata" - un raggio molto largo su ogni riquadro fa sembrare
@@ -738,6 +743,8 @@
   --ok: #1a7f37;
   /* Piu' scuro del gemello notturno: su fondo chiaro un ambra brillante non si legge. */
   --warn: #a35c00;
+  /* Lo stesso: un arancione acceso su bianco, a 12px, non si legge. 5,2 a 1 sul bianco. */
+  --over: #c2410c;
 
 }
 
@@ -8285,11 +8292,18 @@ input, select, textarea { color-scheme: inherit; }
 
 
 /* ---------- nutrition monitor ----------
-   The one place in the application where an icon is not monochrome. Carbohydrate, protein,
-   fat and hydration are four quantities read at a glance, and a colour tells them apart
-   faster than a word does. Defined here and nowhere else: the template carries a class per
-   row and names no colour at all. */
-.macro-carbs  { --macro: var(--accent); }
+   The one place in the application where an icon is not monochrome. Calories, carbohydrate,
+   protein and fat are four quantities read at a glance, and a colour tells them apart faster than
+   a word does. Defined here and nowhere else: the template carries a class per row and names no
+   colour at all.
+
+   LE CALORIE PRENDONO IL TEMA, i carboidrati un verde fisso (Davide, 25/09). La barra delle calorie
+   segue la cifra grande, che e' dell'accento; i carboidrati lo erano, e sopra di loro due barre
+   dello stesso colore si sarebbero lette come una. Il verde e' scuro apposta: e' quello che resta
+   piu' lontano da tutti e sette gli accenti - 25 di distanza percepita dal verde del tema verde, 20
+   dal ghiaccio, il minimo - e da proteine e grassi. */
+.macro-kcal    { --macro: var(--accent); }
+.macro-carbs   { --macro: #16a34a; }
 .macro-protein { --macro: #2ee6ff; }
 .macro-fat     { --macro: #ffc233; }
 
@@ -8532,6 +8546,9 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--mut);
   font-variant-numeric: tabular-nums;
 }
+/* Il numero oltre l'obiettivo, in tutte e quattro le righe: la barra e' gia' piena e non puo' dirlo
+   da sola. Il numero e basta, non "/ 2300 kcal": e' lui ad aver passato il segno. */
+.macro-amount .macro-over { color: var(--over); }
 .macro-track {
   grid-column: 1 / -1;
   height: 4px;

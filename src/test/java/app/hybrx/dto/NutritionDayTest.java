@@ -69,6 +69,9 @@ class NutritionDayTest {
         assertThat(NutritionDay.percent(3600, 2400)).isEqualTo(100);
         assertThat(NutritionDay.percent(1200, 2400)).isEqualTo(50);
         assertThat(NutritionDay.percent(0, 2400)).isZero();
+        // The calories net of a run before breakfast: an empty bar, not a class fill--15 that does
+        // not exist and leaves the bar at its natural width, full.
+        assertThat(NutritionDay.percent(-389, 2300)).isZero();
     }
 
     /** With no target there is nothing to be a percentage of, so the bar stays empty. */
