@@ -1,0 +1,42 @@
+<!-- Caricare i file .FIT: un'area grande da toccare (o su cui trascinare, dal computer) e sotto gli
+     ultimi caricamenti, una riga per file con lo stato a destra. Oggi è un campo file del browser
+     («Choose files · No file chosen», in inglese) con un bottone Carica sotto, e un secondo riquadro
+     che da vuoto dice solo «Nessun import ancora». Qui scegliere i file è già caricarli. -->
+<style>
+.mm-s26-drop { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 20px 22px; border-radius: 22px; border: 1.5px dashed color-mix(in srgb, var(--accent-text) 60%, transparent); background: linear-gradient(160deg, var(--accent-soft), transparent 70%); }
+.mm-s26-drop .mm-ico { width: 60px; height: 60px; flex-basis: 60px; border-radius: 18px; margin-bottom: 14px; }
+.mm-s26-drop .mm-ico svg { width: 28px; height: 28px; }
+.mm-s26-drop h2 { margin: 0; font-size: 20px; }
+.mm-s26-drop p { margin: 6px 0 18px; font-size: 14px; line-height: 1.45; color: var(--mut); }
+.mm-s26-drop .btn { width: auto; min-height: 50px; margin: 0; padding: 0 26px; }
+.mm-s26-help { display: flex; gap: 8px; margin: 12px 6px 0; font-size: 13px; line-height: 1.45; color: var(--mut); }
+.mm-s26-help svg { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 2px; color: var(--accent-text); }
+.mm-ico.mm-s26-run { color: var(--sport-running); background: color-mix(in srgb, var(--sport-running) 13%, transparent); }
+.mm-ico.mm-s26-bad { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.mm-row .mm-chip.mm-s26-busy .mm-dot { box-shadow: 0 0 0 3px var(--accent-soft); }
+</style>
+<div class="mm-phone">
+{{top}}
+<header class="mm-head"><div class="mm-head-text"><p class="mm-eyebrow">Importa attività</p><h1 class="mm-h1">File .FIT</h1><p class="mm-sub">Dall'orologio o dal ciclocomputer.</p></div>
+<div class="mm-actions"><span class="mm-round is-quiet">{{i:info}}</span></div></header>
+
+<section class="mm-sec"><div class="mm-s26-drop">
+  <span class="mm-ico">{{i:upload}}</span>
+  <h2>Scegli i file da caricare</h2>
+  <p>Fino a 20 per volta. Dal computer puoi<br>anche trascinarli qui.</p>
+  <a class="btn btn-primary" href="#">{{i:upload}}&nbsp; Scegli i file .FIT</a>
+</div>
+<p class="mm-s26-help">{{i:shield}}<span>Si leggono anche se esci dalla pagina, e ogni file si cancella appena letto.</span></p></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Ultimi caricamenti</h2><span class="mm-mut">oggi, 16:02</span></div>
+<div class="card mm-list">
+  <div class="mm-row"><span class="mm-ico is-plain">{{i:doc}}</span><div class="mm-txt"><p class="mm-t">corsa_1009.fit</p><p class="mm-s">Si sta leggendo…</p></div><span class="mm-chip is-on mm-s26-busy"><span class="mm-dot"></span>In lettura</span></div>
+  <div class="mm-row"><span class="mm-ico is-plain">{{i:doc}}</span><div class="mm-txt"><p class="mm-t">lungo_1209.fit</p><p class="mm-s">Dopo quello sopra</p></div><span class="mm-chip">In coda</span></div>
+  <a class="mm-row" href="#"><span class="mm-ico mm-s26-run">{{i:sport-running}}</span><div class="mm-txt"><p class="mm-t">rip_2209.fit</p><p class="mm-s">Ripetute 6x800 · 7,0 km</p></div><span class="mm-chip is-ok">Importata</span></a>
+  <div class="mm-row"><span class="mm-ico is-plain">{{i:doc}}</span><div class="mm-txt"><p class="mm-t">rip_2209 (1).fit</p><p class="mm-s">Già importato, saltato</p></div><span class="mm-chip">Duplicato</span></div>
+  <div class="mm-row"><span class="mm-ico mm-s26-bad">{{i:info}}</span><div class="mm-txt"><p class="mm-t">export.fit</p><p class="mm-s">File danneggiato</p></div><span class="mm-chip is-warn">Non riuscita</span></div>
+  <a class="mm-row" href="#"><span class="mm-ico mm-s26-run">{{i:sport-running}}</span><div class="mm-txt"><p class="mm-t">soglia_1509.fit</p><p class="mm-s">Soglia 3x2 km · 6,5 km</p></div><span class="mm-chip is-ok">Importata</span></a>
+</div>
+<p class="mm-help" style="margin:10px 4px 0">Tocca un file importato per aprire l'attività, con i suoi grafici.</p></section>
+{{bar}}
+</div>

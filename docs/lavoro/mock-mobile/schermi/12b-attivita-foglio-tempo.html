@@ -1,0 +1,39 @@
+<!-- Il foglio del tempo effettivo, che si apre dalla riga della corsa: tre caselle grandi (ore,
+     minuti, secondi), la riga che dice da dove si parte e quella che dice cosa cambia. Oggi è una
+     carta sempre aperta nella pagina, con il suo bottone pieno. -->
+<style>
+.mm-s12b-lead { margin: 0 0 16px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.mm-s12b-lead b { font-variant-numeric: tabular-nums; }
+.mm-s12b-hms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mm-s12b-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 92px; border-radius: 18px; border: 1px solid var(--line-soft); background: var(--field); }
+.mm-s12b-box b { font-size: 36px; line-height: 1; font-variant-numeric: tabular-nums; }
+.mm-s12b-box span { font-family: var(--cond); font-size: 11px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
+.mm-s12b-box.is-on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.mm-s12b-box.is-on span { color: var(--accent-text); }
+.mm-s12b-then { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); font-size: 14.5px; }
+.mm-s12b-then svg { width: 18px; height: 18px; color: var(--accent-text); flex: 0 0 auto; }
+.mm-s12b-then b { font-variant-numeric: tabular-nums; }
+.mm-s12b-then s { color: var(--mut); }
+</style>
+<div class="mm-phone is-sheet">
+<div class="mm-under">{{top}}
+  <header class="mm-head"><div class="mm-head-text"><p class="mm-eyebrow">Corsa · gio 24 settembre, 09:10</p><h1 class="mm-h1">Corsa facile</h1></div></header>
+  <section class="mm-sec"><div class="card" style="height:220px"><p class="mm-caps">Distanza</p><p class="mm-big" style="font-size:58px">8,0</p></div></section>
+</div>
+<div class="mm-scrim"></div>
+<div class="mm-sheet">
+  <div class="mm-grab"></div>
+  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Corsa facile</p><h2>Tempo effettivo</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
+  <div class="mm-sheet-body">
+    <p class="mm-s12b-lead">Il timer non si è fermato nei riposi? Scrivi il tempo vero. L'orologio dice <b>49:00</b>.</p>
+    <div class="mm-s12b-hms">
+      <div class="mm-s12b-box"><b>0</b><span>ore</span></div>
+      <div class="mm-s12b-box is-on"><b>46</b><span>minuti</span></div>
+      <div class="mm-s12b-box"><b>30</b><span>secondi</span></div>
+    </div>
+    <div class="mm-s12b-then">{{i:pace}}<span>Il passo diventa <b>5:56 /km</b> <s>6:15</s></span></div>
+    <p class="mm-help">Cambia solo il passo e il carico di allenamento: le calorie restano quelle. Lascia vuoto per tornare al tempo dell'orologio.</p>
+  </div>
+  <div class="mm-sheet-foot"><a class="btn btn-primary checkin-submit" href="#">Salva il tempo</a></div>
+</div>
+</div>

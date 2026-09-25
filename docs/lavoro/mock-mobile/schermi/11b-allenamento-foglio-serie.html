@@ -1,0 +1,34 @@
+<!-- Il foglio che si apre toccando i numeri di una serie: ripetizioni e chili con − e +, niente
+     tastiera in mano con il gesso sulle dita; il recupero fra pochi valori; la nota dell'esercizio.
+     Il piano resta scritto sotto a ogni numero, perché «diverso dal piano» è quello che il coach legge. -->
+<style>
+.mm-s11b-note { width: 100%; min-height: 84px; resize: none; }
+.mm-s11b-was { color: var(--accent-text); font-weight: 600; }
+</style>
+<div class="mm-phone is-sheet">
+<div class="mm-under">{{top}}
+  <div style="padding:10px 16px 14px;border-bottom:1px solid var(--line)">
+    <p class="mm-eyebrow">In corso</p><p style="margin:0;font-size:18px;font-weight:700">Forza B — tirata</p>
+    <div class="mm-spread" style="margin-top:10px"><b style="font-size:46px;line-height:.95">0:24:50</b><b style="font-size:26px">3 / 15</b></div>
+  </div>
+</div>
+<div class="mm-scrim"></div>
+<div class="mm-sheet">
+  <div class="mm-grab"></div>
+  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Stacco rumeno</p><h2>Serie 1 di 3</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
+  <div class="mm-sheet-body">
+    <div class="mm-field"><label>Ripetizioni</label>
+      <div class="mm-stepper"><span class="mm-round">−</span><b>8<small>rip</small></b><span class="mm-round">{{i:plus}}</span></div>
+      <p class="mm-help">Il piano dice 8.</p></div>
+    <div class="mm-field"><label>Carico</label>
+      <div class="mm-stepper"><span class="mm-round">−</span><b>52,5<small>kg</small></b><span class="mm-round">{{i:plus}}</span></div>
+      <p class="mm-help"><span class="mm-s11b-was">+2,5 sul piano</span> (50 kg). I tasti vanno di 2,5 kg.</p></div>
+    <div class="mm-field"><label>Recupero dopo questa serie</label>
+      <div class="mm-pills c5"><span class="mm-pill">60″</span><span class="mm-pill">75″</span><span class="mm-pill is-on">90″</span><span class="mm-pill">2′</span><span class="mm-pill">3′</span></div></div>
+    <div class="mm-field"><label>Nota dell'esercizio</label>
+      <textarea class="mm-s11b-note" rows="3" placeholder="Come è andata?"></textarea>
+      <p class="mm-help">La legge anche il coach.</p></div>
+  </div>
+  <div class="mm-sheet-foot"><a class="btn btn-primary checkin-submit" href="#">Salva</a></div>
+</div>
+</div>

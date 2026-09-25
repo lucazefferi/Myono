@@ -1,0 +1,46 @@
+<!-- Lo storico: le righe di oggi, che sono il modello, senza il paragrafo in testa. Le righe si
+     raggruppano per settimana con un'intestazione piccola che fa il conto; il filtro sceglie la
+     disciplina; l'allenamento ancora aperto è la riga viva in cima, con il suo timer. Condividi ed
+     elimina escono dalla riga e vanno nella pagina che si apre toccandola. -->
+<style>
+.mm-s09-seg { margin: 18px 16px 0; }
+.mm-s09-wh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 8px; }
+.mm-s09-wh .mm-caps { color: var(--ink-2); }
+.mm-s09-sum { font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.mm-s09-sp[data-sport="running"] { color: var(--sport-running); background: color-mix(in srgb, var(--sport-running) 13%, transparent); }
+.mm-s09-sp[data-sport="strength"] { color: var(--sport-strength); background: color-mix(in srgb, var(--sport-strength) 14%, transparent); }
+.mm-s09-more { display: flex; justify-content: space-between; align-items: center; margin: 14px 6px 0; font-size: 13.5px; color: var(--mut); }
+.mm-s09-more a { display: inline-flex; align-items: center; gap: 2px; }
+.mm-s09-more svg { width: 16px; height: 16px; }
+.mm-s09-live .mm-t { font-size: 16px; color: var(--ink); font-weight: 600; }
+.mm-s09-live .mm-s { color: var(--accent-text); }
+.mm-phone .mm-sec.mm-s09-week { margin-top: 22px; }
+</style>
+<div class="mm-phone">
+{{top}}
+<header class="mm-head"><div class="mm-head-text"><p class="mm-eyebrow">Storico</p><h1 class="mm-h1">Allenamenti</h1><p class="mm-sub">Corse e palestra, dal più recente.</p></div>
+<div class="mm-actions"><span class="mm-round">{{i:plus}}</span></div></header>
+
+<div class="mm-seg mm-s09-seg"><span class="is-on">Tutto</span><span>Corsa</span><span>Palestra</span></div>
+
+<a class="mm-live mm-s09-live" href="#"><span class="mm-pulse"></span><div class="mm-txt"><p class="mm-t">Forza B — tirata</p><p class="mm-s">Ancora aperto · 3 / 15 serie</p></div><b>0:24:50</b><span class="mm-chev">{{i:chev-right}}</span></a>
+
+<section class="mm-sec mm-s09-week"><div class="mm-s09-wh"><span class="mm-caps">Questa settimana</span><span class="mm-s09-sum">2 corse · 15 km</span></div>
+<div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico mm-s09-sp" data-sport="running">{{i:sport-running}}</span><div class="mm-txt"><p class="mm-t">Corsa facile</p><p class="mm-s">Gio 24 · 09:10 · 6:15 al km</p></div><span class="mm-v">8,0<small>km</small></span><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico mm-s09-sp" data-sport="strength">{{i:sport-strength}}</span><div class="mm-txt"><p class="mm-t">Forza A — spinta</p><p class="mm-s">Mer 23 · 15 serie su 15</p></div><span class="mm-v">55<small>min</small></span><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico mm-s09-sp" data-sport="strength">{{i:sport-strength}}</span><div class="mm-txt"><p class="mm-t">Forza A</p><p class="mm-s">Mer 23 · dall'orologio</p></div><span class="mm-v">50<small>min</small></span><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico mm-s09-sp" data-sport="running">{{i:sport-running}}</span><div class="mm-txt"><p class="mm-t">Ripetute 6x800</p><p class="mm-s">Mar 22 · 09:10 · 5:32 al km</p></div><span class="mm-v">7,0<small>km</small></span><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+
+<section class="mm-sec mm-s09-week"><div class="mm-s09-wh"><span class="mm-caps">Settimana scorsa</span><span class="mm-s09-sum">3 corse · 30 km</span></div>
+<div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico mm-s09-sp" data-sport="strength">{{i:sport-strength}}</span><div class="mm-txt"><p class="mm-t">Forza A — spinta</p><p class="mm-s">Dom 20 · 15 serie su 15</p></div><span class="mm-v">55<small>min</small></span><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico mm-s09-sp" data-sport="strength">{{i:sport-strength}}</span><div class="mm-txt"><p class="mm-t">Forza A</p><p class="mm-s">Dom 20 · dall'orologio</p></div><span class="mm-v">50<small>min</small></span><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico mm-s09-sp" data-sport="running">{{i:sport-running}}</span><div class="mm-txt"><p class="mm-t">Lungo</p><p class="mm-s">Sab 19 · 09:10 · 6:05 al km</p></div><span class="mm-v">16,0<small>km</small></span><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico mm-s09-sp" data-sport="running">{{i:sport-running}}</span><div class="mm-txt"><p class="mm-t">Corsa facile</p><p class="mm-s">Gio 17 · 09:10 · 6:18 al km</p></div><span class="mm-v">7,5<small>km</small></span><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico mm-s09-sp" data-sport="running">{{i:sport-running}}</span><div class="mm-txt"><p class="mm-t">Soglia 3x2 km</p><p class="mm-s">Mar 15 · 09:10 · 5:10 al km</p></div><span class="mm-v">6,5<small>km</small></span><span class="mm-chev">{{i:chev-right}}</span></a>
+</div>
+<p class="mm-s09-more"><span>17 allenamenti in tutto</span><a class="mm-link" href="#">Più vecchi{{i:chev-right}}</a></p></section>
+{{bar}}
+</div>

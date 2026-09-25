@@ -1,0 +1,48 @@
+<!-- Una corsa: il nome che le ha dato l'atleta, e sotto i numeri grandi - la distanza per prima, poi
+     durata, passo e battito. Il tempo effettivo non è più una carta con tre caselle e un bottone pieno
+     in mezzo alla pagina: è una riga, con il tempo a destra, che apre il foglio. I grafici vuoti si
+     dicono in una riga e portano dove si riempiono; «Elimina attività» esce dalla vista e va nel ⋯. -->
+<style>
+.mm-s12-hero { padding: 18px 0 0; }
+.mm-s12-main { padding: 0 18px 16px; }
+.mm-s12-main .mm-big { font-size: 58px; letter-spacing: -1px; }
+.mm-s12-main .mm-big small { font-size: 20px; font-weight: 500; color: var(--mut); margin-left: 4px; letter-spacing: 0; }
+.mm-s12-cells { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-soft); }
+.mm-s12-cells > div { padding: 13px 14px 15px 18px; }
+.mm-s12-cells > div + div { border-left: 1px solid var(--line-soft); }
+.mm-s12-cells b { display: block; margin-top: 6px; font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }
+.mm-s12-cells b small { font-size: 12px; font-weight: 500; color: var(--mut); margin-left: 2px; }
+.mm-s12-cells span.mm-s { margin-top: 5px; }
+.mm-s12-z4 { color: var(--warn); }
+.mm-s12-go { flex: 0 0 auto; width: auto; margin: 0; min-height: 40px; padding: 0 16px; font-size: 14px; }
+</style>
+<div class="mm-phone">
+{{top}}
+<a class="mm-back" href="#">{{i:chev-left}}Allenamenti</a>
+<header class="mm-head" style="padding-top:4px"><div class="mm-head-text"><p class="mm-eyebrow">Corsa · gio 24 settembre, 09:10</p><h1 class="mm-h1">Corsa facile</h1></div>
+<div class="mm-actions"><span class="mm-round">{{i:share}}</span><span class="mm-round is-quiet">{{i:more}}</span></div></header>
+<div class="mm-facts"><span class="mm-chip"><span class="mm-dot" style="color:var(--sport-running)"></span>Corsa</span><span class="mm-chip">Da Strava</span></div>
+
+<section class="mm-sec"><div class="card mm-s12-hero">
+  <div class="mm-s12-main"><p class="mm-caps">Distanza</p><p class="mm-big" style="margin:6px 0 0">8,0<small>km</small></p></div>
+  <div class="mm-s12-cells">
+    <div><p class="mm-caps">Durata</p><b>49:00</b><span class="mm-s">dall'orologio</span></div>
+    <div><p class="mm-caps">Passo</p><b>6:15<small>/km</small></b><span class="mm-s">medio</span></div>
+    <div><p class="mm-caps">FC media</p><b>151<small>bpm</small></b><span class="mm-s mm-s12-z4">zona 4</span></div>
+  </div>
+</div></section>
+
+<section class="mm-sec"><div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:clock}}</span><div class="mm-txt"><p class="mm-t">Tempo effettivo</p><p class="mm-s">Timer acceso nei riposi?</p></div><span class="mm-v is-soft">49:00</span><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Grafici</h2></div>
+<div class="card mm-list">
+  <div class="mm-row"><span class="mm-ico is-plain"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="m4 15 4-5 4 3 4-7 4 5"/></svg></span><div class="mm-txt"><p class="mm-t">In arrivo da Strava</p><p class="mm-s">Riapri la pagina fra un minuto</p></div><span class="mm-chip is-on">In arrivo</span></div>
+</div></section>
+
+<section class="mm-sec"><div class="card mm-list">
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:globe}}</span><div class="mm-txt"><p class="mm-t">Vedi su Strava</p><p class="mm-s">Powered by Strava</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+{{bar}}
+</div>
