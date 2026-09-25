@@ -120,3 +120,4 @@ V116__the_consent_says_which_text.sql 1200251684
 V117__what_the_provider_had_cached.sql 1548243096
 V118__a_forgotten_workout_closes_itself.sql 2069206200
 V119__the_effective_time.sql 76385543
+V120__activity_laps.sql 1870352428

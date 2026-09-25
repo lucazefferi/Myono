@@ -136,6 +136,48 @@
         </p>
     </div>
 
+    <!--/*
+      ---------- i lap ----------
+
+      "Hybrx non mostra i lap nei dettagli attivita', aggiungere" (Luca, 25/09), con la tabella di
+      Garmin accanto: Lap, Tempo, Distanza, Passo medio, e il totale in fondo. I lap li ha segnati
+      l'orologio - a mano, o da solo ogni chilometro - e arrivano dal .FIT o da Strava
+      (activity_laps). I conti, totale compreso, li fa ActivityLaps: qui si scrivono e basta.
+      Senza lap la carta non c'e': una schermata che dice "nessun lap" a ogni corsa scritta a mano
+      direbbe una cosa che non manca.
+    */-->
+    <section class="card lap-card" th:unless="${laps == null or laps.isEmpty()}">
+        <h3 th:text="#{activity.laps}">Laps</h3>
+        <table class="lap-table">
+            <thead>
+                <tr>
+                    <th scope="col" th:text="#{activity.laps.lap}">Lap</th>
+                    <th scope="col" th:text="#{activity.laps.time}">Time</th>
+                    <th scope="col"><span th:text="#{activity.laps.distance}">Distance</span>
+                        <span class="lap-unit">km</span></th>
+                    <th scope="col"><span th:text="#{activity.laps.pace}">Avg pace</span>
+                        <span class="lap-unit">min/km</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="lap : ${laps.laps()}">
+                    <td th:text="${lap.index()}">1</td>
+                    <td th:text="${laps.time(lap)}">5:17.7</td>
+                    <td th:text="${laps.km(lap, #locale)}">1,00</td>
+                    <td th:text="${laps.pace(lap)}">5:18</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" th:text="#{activity.laps.total}">Total</th>
+                    <td th:text="${laps.totalTime()}">28:58.6</td>
+                    <td th:text="${laps.totalKm(#locale)}">6,01</td>
+                    <td th:text="${laps.totalPace()}">4:49</td>
+                </tr>
+            </tfoot>
+        </table>
+    </section>
+
     <div class="card" th:if="${!activity.heartRateZones().isEmpty()}">
         <h3 th:text="#{activity.detail.zones}">Heart rate zones</h3>
         <ul class="zone-list">

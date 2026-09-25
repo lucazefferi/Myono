@@ -202,6 +202,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 (5) — La settimana si riorganizza tutta insieme, e il calendario lo calcola Java
 - 2026-09-24 (40) — Potenza e cadenza sulla pagina dell'allenamento; quello che arriva dopo riempie i buchi
 - 2026-09-25 (22) — Una seduta di palestra finita si legge in «Cosa hai fatto», e nient'altro
+- 2026-09-25 (24) — I lap dell'orologio nel dettaglio dell'attività
 
 ### Nutrizione, peso, check-up e salute
 
@@ -20357,3 +20358,45 @@ loro, è una riga per famiglia.
 **La regola del 18/09 non vale più**: `src/main/resources/CLAUDE.md` dice adesso il contrario, e
 `ButtonDominoStyleTest` chiede il fianco invece di vietarlo (rossa sul foglio di prima). Visti in
 Chromium a 360 px, tema scuro e chiaro: pieno, secondario, link-bottone, distruttivo, piccolo.
+
+## 2026-09-25 (24) — I lap dell'orologio nel dettaglio dell'attività
+
+**Da dove viene.** Luca, con la tabella dei lap di Garmin accanto: *«Hybrx non mostra i lap nei
+dettagli attività, aggiungere»*. Non li mostrava perché non li teneva: né il `.FIT` né Strava
+scrivevano i lap da nessuna parte.
+
+**Cosa fa adesso.** Una tabella nuova, `activity_laps` (V120): l'indice del lap, il tempo con i
+decimi, la distanza. La pagina dell'attività ha una carta «Lap» come quella di Garmin - Lap, Tempo,
+Distanza, Passo medio, e il totale - con i conti in `ActivityLaps` e non nel template. Il passo di un
+lap è il suo tempo diviso la sua distanza, come lo calcola Garmin; il totale è la somma, e il suo
+passo il tempo totale sulla distanza totale (28:58 su 6,01 km, 4:49).
+
+**Da dove arrivano.**
+- **`.FIT`**: i messaggi `lap` del file, letti con il resto (`GarminFitParser`).
+- **Strava, import nuovo**: i `laps` del dettaglio dell'attività, che l'import scarica già. Nessuna
+  chiamata in più.
+- **Strava, allenamenti importati prima di oggi**: la loro pagina, la prima volta che si apre senza
+  lap, mette in coda una riga `laps` (la stessa coda dei grafici, `StravaCharts`); il poller scarica
+  il dettaglio e scrive i lap, che si vedono alla visita dopo. Una chiamata, solo per gli
+  allenamenti che qualcuno apre. La pagina non dice che stanno arrivando: se Strava non ne ha, non è
+  una cosa che manca.
+
+**Le regole.** Vince la prima fonte, come per le serie secondo per secondo: un `.FIT` dopo Strava, o
+Strava dopo un `.FIT`, trova i lap già scritti, sotto lo stesso lucchetto per allenamento. Si tengono
+i lap con un tempo, al più 500 (un maratoneta in lap automatici ne fa 43), rinumerati da 1; una
+distanza impossibile diventa assente, il lap resta. L'atleta è nella query di lettura.
+
+**Chi cancella, e quando.** Nessuna pulizia: sono la storia dell'atleta. Vanno via con l'attività
+(`ON DELETE CASCADE` sulla chiave `(user_id, activity_id)`) e quindi con l'account.
+
+**Cosa non si è fatto.** Un `.FIT` già caricato prima di oggi non si rilegge: il file è stato buttato
+dopo l'import, e ricaricarlo è riconosciuto come lo stesso file. Per averne i lap bisogna che la
+stessa corsa arrivi da Strava. I lap non sono nell'export dei dati, come non ci sono i campioni
+secondo per secondo; e il coach non li legge ancora.
+
+**Le prove.** `AFitFileKeepsItsLapsTest` (un file scritto con l'SDK, tre lap coi decimi),
+`TheLapTableReadsLikeGarminTest` (i numeri della schermata di Garmin, i secondi interi di Strava, cosa
+si tiene), `StravaSyncServiceTest.anImportKeepsItsLaps`, `StravaChartsTest` (la pagina chiede una
+volta, il poller scrive, il 404), `TheWholePageRendersTest.theLapsAreATable`. `TheLapsAreWrittenOnceIT`
+sul banco PostgreSQL: la migrazione, una serie sola, l'atleta nella query (rossa togliendolo), la
+cascata. Vista in Chromium a 360 px, scuro e chiaro.

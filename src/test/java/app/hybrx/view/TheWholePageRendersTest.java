@@ -364,6 +364,38 @@ class TheWholePageRendersTest {
     }
 
     /**
+     * I lap, come nella tabella di Garmin: <i>«Hybrx non mostra i lap nei dettagli attività,
+     * aggiungere»</i> (Luca, 25/09). Resa, con le intestazioni, una riga per lap e il totale; e senza
+     * lap la carta non c'è.
+     */
+    @Test
+    @DisplayName("i lap: Lap, Tempo, Distanza, Passo medio, e il totale; senza lap nessuna carta")
+    void theLapsAreATable() {
+        java.util.function.Function<app.hybrx.dto.ActivityLaps, String> page = laps -> render("activity/detail", context -> {
+            context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
+                    java.time.Instant.parse("2026-09-25T09:35:00Z"), "RUNNING", 628, 2007.5,
+                            313.0, 158, null, null, null, List.of(),
+                    "FIT_UPLOAD", null, 628, false));
+            context.setVariable("hasDetailedData", false);
+            context.setVariable("laps", laps);
+            context.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        });
+
+        String main = page.apply(new app.hybrx.dto.ActivityLaps(List.of(
+                new app.hybrx.dto.ActivityLap(1, 317.7, 1000.0),
+                new app.hybrx.dto.ActivityLap(2, 309.8, 1000.0),
+                new app.hybrx.dto.ActivityLap(3, 1.5, 7.5))));
+
+        int card = main.indexOf("lap-card");
+        assertThat(card).as("la carta dei lap c'è").isPositive();
+        String table = main.substring(card, main.indexOf("</table>", card));
+        assertThat(table).contains("Passo medio").contains("min/km")
+                .contains("<td>5:17.7</td>").contains("<td>1,00</td>").contains("<td>5:18</td>")
+                .contains("Totale").contains("<td>10:29.0</td>").contains("<td>2,01</td>");
+        assertThat(page.apply(new app.hybrx.dto.ActivityLaps(List.of()))).doesNotContain("lap-card");
+    }
+
+    /**
      * Un allenamento di Strava senza grafici li ha chiesti a Strava: la carta dice che stanno
      * arrivando, o che Strava non li ha - non la frase «per ora non importiamo tramite
      * sincronizzazione», che per Strava non è più vera.

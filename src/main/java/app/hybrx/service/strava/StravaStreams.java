@@ -6,10 +6,12 @@ import java.util.List;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import app.hybrx.dto.ActivityLap;
 import app.hybrx.dto.ParsedSample;
 
 /**
- * Strava's streams, turned into the readings of a workout - the same readings a {@code .FIT} gives.
+ * Strava's streams, turned into the readings of a workout - the same readings a {@code .FIT} gives -
+ * and its laps, turned into the rows of the lap table ({@link #lapsOf}).
  *
  * <p>Asked for on 25/09: <i>«se strava manda dati telemetrici prendili assolutamente»</i>, <i>«quanti
  * più dati possibili»</i>. Strava serves them with one call per activity, one list per quantity, all
@@ -81,6 +83,26 @@ final class StravaStreams {
     private static Integer whole(JsonNode values, int index) {
         JsonNode value = values.path(index);
         return value.isNumber() ? (int) Math.round(value.asDouble()) : null;
+    }
+
+    /**
+     * The laps of an activity, from its detail ({@code GET /activities/{id}}): the watch's own table,
+     * «Hybrx non mostra i lap» (25/09). Strava gives each lap's elapsed time in whole seconds and its
+     * distance in metres; a lap without a time is not one. Empty when the activity has none - one
+     * typed in on Strava's site.
+     */
+    static List<ActivityLap> lapsOf(JsonNode activity) {
+        List<ActivityLap> laps = new ArrayList<>();
+        for (JsonNode lap : activity.path("laps")) {
+            JsonNode elapsed = lap.path("elapsed_time");
+            if (!elapsed.isNumber()) {
+                continue;
+            }
+            JsonNode distance = lap.path("distance");
+            laps.add(new ActivityLap(laps.size() + 1, elapsed.asDouble(),
+                    distance.isNumber() ? distance.asDouble() : null));
+        }
+        return laps;
     }
 
     private static Float decimal(JsonNode values, int index) {

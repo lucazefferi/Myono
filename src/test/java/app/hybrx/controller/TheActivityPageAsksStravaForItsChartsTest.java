@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
 
 import app.hybrx.dto.ActivityDetail;
+import app.hybrx.dto.ActivityLaps;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.ActivityQueryService;
@@ -48,6 +49,7 @@ class TheActivityPageAsksStravaForItsChartsTest {
                 Instant.parse("2026-09-25T09:35:00Z"), "RUNNING", 1739, 6010.0, 289.3, 158, null, null,
                 null, List.of(), "STRAVA", "15893022411", 1739, false));
         when(telemetry.hasDetailedData(id, athlete)).thenReturn(samples);
+        when(queries.laps(id, athlete)).thenReturn(new ActivityLaps(List.of()));
         when(strava.askFor(any(), any())).thenReturn(StravaCharts.Asked.COMING);
         ExtendedModelMap model = new ExtendedModelMap();
         new ActivityController(queries, mock(ActivityService.class), mock(DashboardService.class),

@@ -380,6 +380,11 @@ informativo senza vendor lock-in.
   > 60:00. **Il valore di un punto compare solo toccandolo**, uno alla volta: un tocco altrove lo
   > chiude, e un dito che scorre la pagina non ne apre nessuno - prima ogni grafico attraversato
   > scorrendo teneva la sua etichetta (`docs/DECISIONI.md`, 2026-09-25 (20)).
+- **[v4.18] (2026-09-25) I lap**, come nella tabella di Garmin: Lap, Tempo (coi decimi quando la
+  fonte li ha), Distanza, Passo medio, e il totale. Li ha segnati l'orologio - a mano o ogni
+  chilometro - e arrivano dal `.FIT` e da Strava; un allenamento importato da Strava prima di oggi li
+  chiede la prima volta che si apre, e si vedono alla visita dopo. Senza lap la carta non c'è
+  (`docs/DECISIONI.md`, 2026-09-25 (24)).
 - Le serie sono servite da `GET /api/activities/{id}/telemetry` già **decimate lato
   server** a ~1.200 punti per serie (§8.6): il browser non riceve mai decine di
   migliaia di punti.
@@ -1455,6 +1460,7 @@ Sintesi delle entità:
 |---|---|---|
 | `users` | Account e profilo atleta | UNIQUE su `lower(email)`; `health_consent_at` traccia il consenso art. 9 |
 | `activities` | Riepilogo di una sessione | UNIQUE `(user_id, source, external_id)` per l'idempotenza; indice `(user_id, start_time DESC)` |
+| `activity_laps` | I lap di un'attività, come li segna l'orologio | **[v4.18]** PK `(activity_id, lap_index)`; FK `(user_id, activity_id)` in `CASCADE`; tempo coi decimi; vince la prima fonte |
 | `import_jobs` | Coda di lavoro degli upload | UNIQUE `(user_id, file_sha256)`; indice parziale sui `PENDING` |
 | `telemetry_samples` | Hypertable TimescaleDB | Chunk da 7 giorni, compressione dopo 30 |
 | `ai_memory` | Memoria semantica (pgvector) | Metrica coseno, ricerca esatta per atleta (l'HNSW è tolto in V108, §6.4) |

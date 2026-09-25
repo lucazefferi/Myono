@@ -63,7 +63,8 @@ class PowerAndCadenceReachTheWorkoutPageTest {
                 null, null, null, null, null, false));
         return new ActivityQueryService(mock(ActivityQueryRepository.class),
                 mock(TelemetryQueryRepository.class), activities, users,
-                mock(HeartRateZoneCalculator.class)).detail(WORKOUT, ATHLETE);
+                mock(HeartRateZoneCalculator.class), mock(app.hybrx.repository.ActivityLapRepository.class))
+                .detail(WORKOUT, ATHLETE);
     }
 
     @Test

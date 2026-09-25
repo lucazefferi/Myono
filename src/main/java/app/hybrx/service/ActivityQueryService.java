@@ -8,10 +8,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.ActivityDetail;
+import app.hybrx.dto.ActivityLaps;
 import app.hybrx.dto.ActivityFilter;
 import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.model.Activity;
+import app.hybrx.repository.ActivityLapRepository;
 import app.hybrx.repository.ActivityQueryRepository;
 import app.hybrx.repository.TelemetryQueryRepository;
 import app.hybrx.security.CurrentUser;
@@ -35,12 +37,16 @@ public class ActivityQueryService {
     private final UserService users;
     private final HeartRateZoneCalculator heartRateZones;
 
+    private final ActivityLapRepository laps;
+
     public ActivityQueryService(
             ActivityQueryRepository activityQueries,
             TelemetryQueryRepository telemetryQueries,
             ActivityService activities,
             UserService users,
-            HeartRateZoneCalculator heartRateZones) {
+            HeartRateZoneCalculator heartRateZones,
+            ActivityLapRepository laps) {
+        this.laps = laps;
         this.activityQueries = activityQueries;
         this.telemetryQueries = telemetryQueries;
         this.activities = activities;
@@ -122,5 +128,14 @@ public class ActivityQueryService {
 
     private Integer toInt(Short value) {
         return value == null ? null : value.intValue();
+    }
+
+    /**
+     * The laps of one of this athlete's workouts, as the page reads them: empty for one with none,
+     * and for one that is not theirs - the athlete is in the query ({@link ActivityLapRepository}).
+     */
+    @Transactional(readOnly = true)
+    public ActivityLaps laps(UUID activityId, UUID userId) {
+        return new ActivityLaps(laps.find(activityId, userId));
     }
 }

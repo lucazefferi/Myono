@@ -16,6 +16,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import app.hybrx.dto.ActivityDetail;
 import app.hybrx.dto.StravaConnection;
 import app.hybrx.model.Activity;
+import app.hybrx.repository.ActivityLapRepository;
 import app.hybrx.repository.ActivityRepository;
 import app.hybrx.repository.ActivitySourceRepository;
 import app.hybrx.repository.StravaConnectionRepository;
@@ -25,7 +26,9 @@ import app.hybrx.service.TelemetryIntake;
 
 /**
  * The charts of a Strava workout: its second-by-second streams, asked of Strava and handed to the
- * one door every series comes in by ({@link TelemetryIntake}).
+ * one door every series comes in by ({@link TelemetryIntake}) - and, since 25/09, the laps of a
+ * workout imported before they were read ({@link #askForLaps}, {@link #fetchLaps}), through the same
+ * queue.
  *
  * <p>Asked for on 25/09, over a run that had arrived from Strava that morning without charts: <i>«se
  * strava manda dati telemetrici prendili assolutamente»</i>. Until then a Strava import stored the
@@ -53,6 +56,12 @@ public class StravaCharts {
     /** The queue's name for "fetch this workout's streams", beside Strava's own aspect names. */
     static final String STREAMS = "streams";
 
+    /**
+     * And for "fetch this workout's laps": for a workout imported before the laps were read (25/09).
+     * A new import takes them from the detail it already downloads, with no call of its own.
+     */
+    static final String LAPS = "laps";
+
     private static final String SOURCE = "STRAVA";
 
     /** What the page of a Strava workout without charts can say about them. */
@@ -70,18 +79,19 @@ public class StravaCharts {
     private final StravaClient client;
     private final TelemetryIntake intake;
     private final DashboardService dashboard;
+    private final ActivityLapRepository laps;
     private final Clock clock;
 
     @Autowired
     public StravaCharts(StravaEventQueue queue, StravaConnectionRepository connections,
             ActivitySourceRepository sources, ActivityRepository activities, StravaClient client,
-            TelemetryIntake intake, DashboardService dashboard) {
-        this(queue, connections, sources, activities, client, intake, dashboard, Clock.systemUTC());
+            TelemetryIntake intake, DashboardService dashboard, ActivityLapRepository laps) {
+        this(queue, connections, sources, activities, client, intake, dashboard, laps, Clock.systemUTC());
     }
 
     StravaCharts(StravaEventQueue queue, StravaConnectionRepository connections,
             ActivitySourceRepository sources, ActivityRepository activities, StravaClient client,
-            TelemetryIntake intake, DashboardService dashboard, Clock clock) {
+            TelemetryIntake intake, DashboardService dashboard, ActivityLapRepository laps, Clock clock) {
         this.queue = queue;
         this.connections = connections;
         this.sources = sources;
@@ -89,6 +99,7 @@ public class StravaCharts {
         this.client = client;
         this.intake = intake;
         this.dashboard = dashboard;
+        this.laps = laps;
         this.clock = clock;
     }
 
@@ -184,8 +195,62 @@ public class StravaCharts {
         };
     }
 
+    /**
+     * From the poller: fetches one workout's detail and keeps its laps, for a workout imported
+     * before the laps were read. Nothing is fetched for one that is gone or has its laps already; a
+     * 404 is an answer (the workout is gone from Strava), anything else is thrown for a retry.
+     */
+    void fetchLaps(StravaConnection connection, Supplier<String> token, long objectId) {
+        UUID userId = connection.userId();
+        Optional<UUID> found = sources.findActivityId(userId, SOURCE, Long.toString(objectId));
+        if (found.isEmpty() || laps.hasLaps(found.get(), userId)) {
+            return;
+        }
+        JsonNode detail;
+        try {
+            detail = client.activity(token.get(), objectId);
+        } catch (HttpClientErrorException.NotFound gone) {
+            return;
+        }
+        int written = laps.writeIfNone(userId, found.get(), StravaStreams.lapsOf(detail));
+        log.info("Strava laps for activity {}: {}", found.get(), written);
+    }
+
+    /**
+     * From the page of a Strava workout without laps: asks for them once, through the queue. A
+     * request that failed its attempts is asked again; one that was done and brought none (a workout
+     * typed in on Strava) is left alone. The page says nothing about it: the laps are there the next
+     * time it opens, or they are not a thing this workout has.
+     */
+    public void askForLaps(UUID userId, ActivityDetail activity) {
+        if (!activity.isFromStrava() || laps.hasLaps(activity.id(), userId)) {
+            return;
+        }
+        StravaConnection connection = connections.findForUser(userId).orElse(null);
+        if (connection == null) {
+            return;
+        }
+        long objectId;
+        try {
+            objectId = Long.parseLong(activity.externalId());
+        } catch (NumberFormatException notAStravaId) {
+            return;
+        }
+        String key = key(connection.athleteId(), objectId, LAPS);
+        Optional<String> status = queue.statusOf(key);
+        if (status.isEmpty()) {
+            queue.enqueue(key, connection.athleteId(), objectId, LAPS);
+        } else if ("FAILED".equals(status.get())) {
+            queue.rearm(key);
+        }
+    }
+
     /** One row per workout, however many times it is asked for: the queue deduplicates on this. */
     private static String key(long athleteId, long objectId) {
-        return StravaSyncService.sha256(athleteId + ":" + objectId + ":" + STREAMS);
+        return key(athleteId, objectId, STREAMS);
+    }
+
+    private static String key(long athleteId, long objectId, String what) {
+        return StravaSyncService.sha256(athleteId + ":" + objectId + ":" + what);
     }
 }

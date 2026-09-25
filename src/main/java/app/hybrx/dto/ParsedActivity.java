@@ -26,6 +26,8 @@ import java.util.List;
  * @param elevationGainM  total ascent
  * @param calories        energy expenditure as reported by the device
  * @param samples         the per-second telemetry; may be empty for a summary-only file
+ * @param laps            the laps the watch marked, by hand or every kilometre, in order; may be
+ *                        empty
  */
 public record ParsedActivity(
         Instant startTime,
@@ -40,7 +42,8 @@ public record ParsedActivity(
         Integer avgCadence,
         Double elevationGainM,
         Integer calories,
-        List<ParsedSample> samples) {
+        List<ParsedSample> samples,
+        List<ActivityLap> laps) {
 
     /**
      * Average pace derived from distance and moving time, in seconds per kilometre.
