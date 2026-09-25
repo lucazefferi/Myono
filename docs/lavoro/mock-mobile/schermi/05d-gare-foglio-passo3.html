@@ -1,13 +1,25 @@
-<!-- Passo 3 di 3, «Da dove parti»: il passo al km e la settimana più alta con − e + (niente tastiera
-     per un numero che si sposta di poco), che fare della settimana già scritta, e in fondo il
-     riassunto di tutto il foglio sopra al bottone che costruisce. «Riscrivila» è accesa: la settimana
-     in corso diventa la prima, per questo le settimane sono tredici (come nella pagina del programma). -->
+<!-- Passo 3 di 3, «Da dove parti»: il passo al km e la settimana più alta, che fare della settimana già
+     scritta, e in fondo il riassunto del foglio sopra al bottone che costruisce.
+     IL PASSO E I CHILOMETRI SONO I CAMPI DI OGGI, VUOTI: due caselle minuti : secondi
+     (.programme-pace, paceMin e paceSec) e una casella per i chilometri, con i segnaposto 4, 45 e 28.
+     Non − e + già scritti: «non detto» vuol dire che il generatore usa il suo ripiego, e un valore
+     già scritto verrebbe mandato sempre, anche da chi non l'ha mai guardato.
+     IL RIASSUNTO NON DICE QUANTE SETTIMANE. Le conta il server quando apre il programma
+     (MacroCycleService.open: da oggi o da lunedì, e il ripiego se la partenza cade dopo la gara), e
+     ripeterle qui vorrebbe dire scrivere la stessa regola una seconda volta in JavaScript. Dice solo
+     quello che il foglio sa già: la gara, il giorno, quante volte, i giorni no.
+     «Riscrivila / Parti da lunedì» c'è solo se la settimana ha già delle sedute, come oggi. -->
 <style>
-.mm-sheet-foot .btn.btn-secondary { width: auto; }
 .mm-s05d-recap { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--accent-line); background: var(--accent-soft); }
-.mm-s05d-recap .mm-t { font-weight: 600; font-size: 15.5px; }
-.mm-sheet .mm-stepper { padding: 6px; }
-.mm-sheet .mm-stepper b { font-size: 30px; }
+/* Il nome lo scrive l'atleta: va a capo invece di finire nei puntini, perché qui si controlla. */
+.mm-s05d-recap .mm-t { font-weight: 600; font-size: 15.5px; white-space: normal; }
+/* Larghe quanto in app.css (.programme-pace input, 82): la regola del kit sui campi del foglio
+   (.mm-field input, tutta la riga) le allargava. */
+.mm-field .mm-s05d-box input { width: 82px; }
+.mm-s05d-box > span:not(.programme-pace-sep) { font-size: 15px; color: var(--mut); }
+/* In accento come .programme-start legend: è la sola domanda che compare a sorpresa, solo quando
+   c'è qualcosa in calendario da perdere, e va letta invece che saltata. */
+.mm-s05d-start > label { color: var(--accent-text); }
 </style>
 <div class="mm-phone is-sheet">
 <div class="mm-under">{{top}}<header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Gare, eventi e obiettivi</h1></div></header></div>
@@ -18,15 +30,15 @@
   <div class="mm-steps"><span class="on"></span><span class="on"></span><span class="on"></span></div>
   <div class="mm-sheet-body">
     <div class="mm-field"><label>Passo sul chilometro secco</label>
-      <div class="mm-stepper"><span class="mm-round">−</span><b>4:45<small>/km</small></b><span class="mm-round">{{i:plus}}</span></div>
-      <p class="mm-help">Un chilometro in piano, al massimo. Gli altri passi escono da qui.</p></div>
+      <div class="programme-pace mm-s05d-box"><input type="number" inputmode="numeric" placeholder="4" aria-label="Minuti"><span class="programme-pace-sep" aria-hidden="true">:</span><input type="number" inputmode="numeric" placeholder="45" aria-label="Secondi"></div>
+      <p class="mm-help">Quanto ci metti a fare un chilometro in piano, al massimo. Tutti gli altri passi del programma escono da questo.</p></div>
     <div class="mm-field"><label>La tua settimana più alta</label>
-      <div class="mm-stepper"><span class="mm-round">−</span><b>30<small>km</small></b><span class="mm-round">{{i:plus}}</span></div>
-      <p class="mm-help">Dell'ultimo mese: così la prima settimana non è un'impennata.</p></div>
-    <div class="mm-field"><label>Questa settimana ha già delle sedute</label>
+      <div class="programme-pace mm-s05d-box"><input type="text" inputmode="decimal" placeholder="28"><span>km</span></div>
+      <p class="mm-help">I chilometri della tua settimana più carica dell'ultimo mese, così la prima settimana non è un'impennata.</p></div>
+    <div class="mm-field mm-s05d-start"><label>Questa settimana ha già delle sedute</label>
       <div class="mm-pills c2"><span class="mm-pill is-on">Riscrivila</span><span class="mm-pill">Parti da lunedì</span></div></div>
-    <div class="mm-s05d-recap"><span class="mm-ico">{{i:check}}</span><div class="mm-txt"><p class="mm-t">13 settimane, fino al 20 dicembre</p><p class="mm-s">5 allenamenti a settimana · mai il mercoledì</p></div></div>
+    <div class="mm-s05d-recap"><span class="mm-ico">{{i:check}}</span><div class="mm-txt"><p class="mm-t">Maratona di Verona</p><p class="mm-s">20 dicembre · 5 allenamenti · mai il mercoledì</p></div></div>
   </div>
-  <div class="mm-sheet-foot"><a class="btn btn-secondary" href="#">Indietro</a><a class="btn btn-primary" href="#">Costruisci il programma</a></div>
+  <div class="mm-sheet-foot"><button class="btn btn-secondary" type="button">Indietro</button><button class="btn btn-primary" type="button">Costruisci il programma</button></div>
 </div>
 </div>

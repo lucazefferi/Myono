@@ -1,41 +1,51 @@
-<!-- Un allenamento finito: prima com'è andato - quattro numeri - poi gli esercizi, una riga l'uno con
-     il fatto e, sotto, il piano quando è diverso. La nota e il coach in fondo. Oggi la stessa pagina
-     ripete due volte gli esercizi (il riepilogo a pastiglie, poi una carta per esercizio con la
-     griglia 0-1-2) e chiude con «Elimina questo allenamento» in vista: qui elimina sta nel ⋯. -->
+<!-- Un allenamento finito: prima com'è andato - quattro numeri - poi «Cosa hai fatto», che dal 25/09
+     (e9b0d23) è l'unico racconto degli esercizi: le carte con la griglia delle serie a seduta finita
+     non ci sono più. Un esercizio per riga con le serie spuntate e il massimo; sotto, la nota e il
+     commento del coach solo dove ci sono, e «Trend carichi» per tutti, con il segno solo se il carico
+     è cambiato. Il coach non si chiede esercizio per esercizio: resta la domanda sulla seduta intera.
+     Oggi «Elimina questo allenamento» sta in vista in fondo alla pagina: qui sta nel ⋯, con «Quando si
+     è svolto» (session.when), che oggi è una piega sotto al contatore. Nessun «Apri la scheda»: la
+     seduta di oggi non porta alla sua scheda. -->
 <style>
-.mm-s10-up, .mm-v small.mm-s10-up { color: var(--accent-text); font-weight: 600; }
-.mm-s10-note { display: flex; gap: 12px; align-items: flex-start; }
-.mm-s10-note p { margin: 0; font-size: 15px; line-height: 1.45; }
-.mm-s10-note .mm-caps { display: block; margin-bottom: 4px; }
+.mm-s10-ex + .mm-s10-ex { border-top: 1px solid var(--line-soft); }
+.mm-s10-more { display: grid; justify-items: start; gap: 8px; padding: 0 16px 14px 68px; font-size: 13px; line-height: 1.4; color: var(--mut); }
+.mm-s10-more > :not(.mm-tool) svg { width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; color: var(--accent-text); }
+.mm-s10-ask > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink); }
 </style>
 <div class="mm-phone">
 {{top}}
 <a class="mm-back" href="#">{{i:chev-left}}Allenamenti</a>
 <header class="mm-head" style="padding-top:4px"><div class="mm-head-text"><p class="mm-eyebrow">Mer 23 settembre · 20:30</p><h1 class="mm-h1">Forza A — spinta</h1></div>
 <div class="mm-actions"><span class="mm-round">{{i:share}}</span><span class="mm-round is-quiet">{{i:more}}</span></div></header>
-<div class="mm-facts"><span class="mm-chip is-ok">{{i:check}}Terminato</span><span class="mm-chip is-on">{{i:gym}}Apri la scheda</span></div>
+<div class="mm-facts"><span class="mm-chip is-ok">{{i:check}}Terminato</span></div>
 
 <section class="mm-sec"><div class="mm-tiles">
   <div class="card"><p class="mm-tile-l">{{i:clock}}Durata</p><p class="mm-tile-n">55<small>min</small></p><p class="mm-tile-s">dalle 20:30 alle 21:25</p></div>
   <div class="card"><p class="mm-tile-l">{{i:check}}Serie</p><p class="mm-tile-n">15<small>/ 15</small></p><div class="mm-meter"><i style="width:100%"></i></div></div>
-  <div class="card"><p class="mm-tile-l">{{i:load}}Volume</p><p class="mm-tile-n">3.690<small>kg</small></p><p class="mm-tile-s"><span class="mm-s10-up">+120 kg</span> sul 20/09</p></div>
+  <div class="card"><p class="mm-tile-l">{{i:load}}Volume</p><p class="mm-tile-n">3.670<small>kg</small></p><p class="mm-tile-s"><b class="mm-acc">+100 kg</b> sul 20/09</p></div>
   <div class="card"><p class="mm-tile-l">{{i:raise}}Carichi</p><p class="mm-tile-n">2<small>saliti</small></p><p class="mm-tile-s">squat e panca, +2,5 kg</p></div>
 </div></section>
 
-<section class="mm-sec"><div class="mm-sec-h"><h2>Esercizi</h2></div>
+<section class="mm-sec"><div class="mm-sec-h"><h2>Cosa hai fatto</h2></div>
 <div class="card mm-list">
-  <a class="mm-row" href="#"><span class="mm-ico is-num">1</span><div class="mm-txt"><p class="mm-t">Squat</p><p class="mm-s">3 × 8 · il piano diceva 60 kg</p></div><span class="mm-v">62,5<small class="mm-s10-up">kg +2,5</small></span></a>
-  <a class="mm-row" href="#"><span class="mm-ico is-num">2</span><div class="mm-txt"><p class="mm-t">Panca piana</p><p class="mm-s">3 × 8 · il piano diceva 40 kg</p></div><span class="mm-v">42,5<small class="mm-s10-up">kg +2,5</small></span></a>
-  <a class="mm-row" href="#"><span class="mm-ico is-num">3</span><div class="mm-txt"><p class="mm-t">Affondi con manubri</p><p class="mm-s">3 × 10 · come da piano</p></div><span class="mm-v">14<small>kg</small></span></a>
-  <a class="mm-row" href="#"><span class="mm-ico is-num">4</span><div class="mm-txt"><p class="mm-t">Military press</p><p class="mm-s">3 × 10 · come da piano</p></div><span class="mm-v">25<small>kg</small></span></a>
-  <a class="mm-row" href="#"><span class="mm-ico is-num">5</span><div class="mm-txt"><p class="mm-t">Plank</p><p class="mm-s">3 × 45″ · come da piano</p></div><span class="mm-v is-soft">corpo</span></a>
-</div>
-<p class="mm-help" style="margin:10px 4px 0">Tocca un esercizio per le serie una per una e il trend dei carichi.</p></section>
+  <div class="mm-s10-ex"><div class="mm-row"><span class="mm-ico is-num">1</span><div class="mm-txt"><p class="mm-t">Squat</p><p class="mm-s">8 × 60 · 8 × 62,5 · 8 × 62,5</p></div><span class="mm-v">62,5<small>kg</small></span></div>
+    <div class="mm-s10-more"><span>Ultima serie lenta a uscire dalla buca.</span><span>{{i:sparkle}}Carico giusto: la velocità cala solo nell'ultima serie. Tieni 62,5 ancora una volta prima di salire.</span>
+    <span class="mm-tool">Trend carichi<span class="is-up">{{i:trend-up}}</span>{{i:chev-right}}</span></div></div>
+  <div class="mm-s10-ex"><div class="mm-row"><span class="mm-ico is-num">2</span><div class="mm-txt"><p class="mm-t">Panca piana</p><p class="mm-s">3 × 8</p></div><span class="mm-v">42,5<small>kg</small></span></div>
+    <div class="mm-s10-more"><span class="mm-tool">Trend carichi<span class="is-up">{{i:trend-up}}</span>{{i:chev-right}}</span></div></div>
+  <div class="mm-s10-ex"><div class="mm-row"><span class="mm-ico is-num">3</span><div class="mm-txt"><p class="mm-t">Affondi con manubri</p><p class="mm-s">3 × 10</p></div><span class="mm-v">14<small>kg</small></span></div>
+    <div class="mm-s10-more"><span class="mm-tool">Trend carichi{{i:chev-right}}</span></div></div>
+  <div class="mm-s10-ex"><div class="mm-row"><span class="mm-ico is-num">4</span><div class="mm-txt"><p class="mm-t">Military press</p><p class="mm-s">3 × 10</p></div><span class="mm-v">25<small>kg</small></span></div>
+    <div class="mm-s10-more"><span class="mm-tool">Trend carichi{{i:chev-right}}</span></div></div>
+  <div class="mm-s10-ex"><div class="mm-row"><span class="mm-ico is-num">5</span><div class="mm-txt"><p class="mm-t">Plank</p><p class="mm-s">3 × 45″</p></div></div>
+    <div class="mm-s10-more"><span class="mm-tool">Trend carichi{{i:chev-right}}</span></div></div>
+</div></section>
 
-<section class="mm-sec"><div class="card mm-s10-note"><span class="mm-ico is-plain">{{i:note}}</span><div class="mm-txt"><span class="mm-caps">La tua nota</span><p>Buona sensazione, squat più fluido.</p></div></div></section>
+<section class="mm-sec"><div class="card mm-note"><span class="mm-ico is-plain">{{i:note}}</span><div class="mm-txt"><span class="mm-caps">Nota della sessione</span><p>Buona sensazione, squat più fluido.</p></div></div></section>
 
-<section class="mm-sec"><div class="mm-sec-h"><h2>Il coach</h2></div>
+<section class="mm-sec"><div class="mm-sec-h"><h2>Riepilogo del coach</h2></div>
 <div class="card"><div class="mm-note"><span class="mm-ico">{{i:sparkle}}</span><p>Squat e panca salgono di 2,5 kg con tutte le serie pulite. La prossima volta tieni 62,5 sullo squat e sali solo se l'ultima serie resta a 8.</p></div>
-<div class="mm-ask"><span>Com'è andato l'allenamento?</span><span class="mm-round">{{i:send}}</span></div></div></section>
+<p class="mm-caps mm-mt20">Chiedi al coach</p>
+<div class="mm-ask mm-s10-ask mm-mt8"><span>Come è andato il mio allenamento «Forza A — spinta» oggi?</span><button class="mm-round" type="button">{{i:send}}</button></div></div></section>
 {{bar}}
 </div>

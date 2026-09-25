@@ -1,7 +1,19 @@
 <!-- Passo 2 di 3, «Il programma»: per quale gara, quanti allenamenti a settimana, e i giorni in cui non
-     puoi - sette colonne uguali, una per giorno, invece di pastiglie che vanno a capo. -->
+     puoi. Le parole sono quelle del modulo di oggi (training/programme.html, programme.setup.*).
+     LE DUE FILE SEGUONO LE DECISIONI DI app.css. Da 2 a 7 sono sei in fila, strette come
+     .programme-days-choice .programme-pill (44 di larghezza), perché «sei più una» farebbe sembrare
+     il 7 un'altra domanda. I giorni sono quattro più tre, come .programme-days-off: sette in fila a
+     360 punti scendono sotto i 44, e «quattro più tre sembra una scelta». Le tre gare stanno larghe
+     quanto la loro parola, scritte come le scrive .programme-goal (minuscole, nel carattere del
+     testo), e vanno a capo come .programme-goals se non ci stanno: «Mezza maratona» non entra in un
+     terzo di riga. -->
 <style>
-.mm-sheet-foot .btn.btn-secondary { width: auto; }
+.mm-s05c-goals { display: flex; flex-wrap: wrap; gap: 8px; }
+/* In minuscolo e nel carattere del testo, come .programme-goal: sono nomi di gare, non etichette. */
+.mm-s05c-goals > .mm-pill { flex: 1 1 auto; padding: 0 12px; font-family: var(--sans); font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.mm-s05c-off { grid-template-columns: repeat(4, 1fr); }
+.mm-s05c-next { margin-top: 22px; }
+.mm-s05c-then { margin-top: 18px; }
 </style>
 <div class="mm-phone is-sheet">
 <div class="mm-under">{{top}}<header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Gare, eventi e obiettivi</h1><p class="mm-sub">Le tue date, e la strada per arrivarci.</p></div></header></div>
@@ -12,14 +24,13 @@
   <div class="mm-steps"><span class="on"></span><span class="on"></span><span></span></div>
   <div class="mm-sheet-body">
     <div class="mm-field"><label>Per quale gara</label>
-      <div class="mm-pills c3"><span class="mm-pill is-on">Maratona</span><span class="mm-pill">Mezza</span><span class="mm-pill">Hyrox</span></div></div>
-    <div class="mm-field" style="margin-top:22px"><label>Allenamenti a settimana</label>
+      <div class="mm-s05c-goals"><span class="mm-pill is-on">Maratona</span><span class="mm-pill">Mezza maratona</span><span class="mm-pill">Hyrox</span></div></div>
+    <div class="mm-field mm-s05c-next"><label>Quanti allenamenti a settimana?</label>
       <div class="mm-pills c6"><span class="mm-pill">2</span><span class="mm-pill">3</span><span class="mm-pill">4</span><span class="mm-pill is-on">5</span><span class="mm-pill">6</span><span class="mm-pill">7</span></div></div>
-    <div class="mm-field" style="margin-top:22px"><label>Giorni in cui non puoi</label>
-      <div class="mm-pills c7"><span class="mm-pill">Lun</span><span class="mm-pill">Mar</span><span class="mm-pill is-on">Mer</span><span class="mm-pill">Gio</span><span class="mm-pill">Ven</span><span class="mm-pill">Sab</span><span class="mm-pill">Dom</span></div>
-      <p class="mm-help">Tocca tutti quelli che servono, anche nessuno.</p></div>
-    <p class="mm-help" style="margin-top:18px">Al passo 3: il tuo passo al chilometro e la tua settimana più alta, poi il programma.</p>
+    <div class="mm-field mm-s05c-next"><label>I giorni in cui non puoi allenarti</label>
+      <div class="mm-pills mm-s05c-off"><span class="mm-pill">Lun</span><span class="mm-pill">Mar</span><span class="mm-pill is-on">Mer</span><span class="mm-pill">Gio</span><span class="mm-pill">Ven</span><span class="mm-pill">Sab</span><span class="mm-pill">Dom</span></div></div>
+    <p class="mm-help mm-s05c-then">Al passo 3: il tuo passo al chilometro e la tua settimana più alta, poi il programma.</p>
   </div>
-  <div class="mm-sheet-foot"><a class="btn btn-secondary" href="#">Indietro</a><a class="btn btn-primary" href="#">Avanti</a></div>
+  <div class="mm-sheet-foot"><button class="btn btn-secondary" type="button">Indietro</button><button class="btn btn-primary" type="button">Avanti</button></div>
 </div>
 </div>

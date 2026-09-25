@@ -2,7 +2,11 @@
      si apre questa pagina. Sotto, un controllo a segmenti al posto delle tre carte da aprire
      (Corsa · Palestra · Hyrox): si guarda un'area alla volta. Ogni record è una riga: la distanza
      nella tessera a sinistra, il giorno e da dove viene sotto al nome, il tempo grande a destra.
-     Il + in alto aggiunge un record a mano; il tocco sulla riga lo corregge o lo toglie. -->
+     Il + in alto aggiunge un record a mano; il tocco sulla riga lo corregge o lo toglie.
+     Dove un tempo non c'è, la colonna di destra lo dice («Non ancora»): mai un trattino.
+     Due cose l'app oggi non le fa, e sono funzioni nuove da decidere: il record più recente in
+     evidenza con lo scarto dal precedente (del precedente non tiene traccia), e la riga di una
+     distanza che manca (HistoryAndRecordsService.runRows salta le distanze senza record). -->
 <style>
   .mm-s21-hero { display: flex; align-items: center; gap: 14px; border-color: var(--accent-line); background: linear-gradient(125deg, var(--accent-soft), transparent 70%), var(--metal-face); }
   .mm-s21-hero .mm-ico { flex-basis: 48px; width: 48px; height: 48px; border-radius: 14px; }
@@ -14,11 +18,13 @@
   .mm-s21-seg > span { display: flex; align-items: center; justify-content: center; }
   .mm-s21-seg > span b { font-weight: 500; margin-left: 5px; opacity: .7; }
   .mm-s21-list .mm-v { font-size: 19px; }
+  /* «Non ancora» è una parola, non un tempo: resta piccola come il valore quieto del kit. */
+  .mm-s21-list .mm-v.is-soft { font-size: 14px; }
   .mm-s21-help { margin: 10px 4px 0; }
 </style>
 <div class="mm-phone">
 {{top}}
-<header class="mm-head"><div class="mm-head-text"><p class="mm-eyebrow">Storico</p><h1 class="mm-h1">Record</h1><p class="mm-sub">Dai tuoi allenamenti, più quelli che aggiungi tu.</p></div>
+<header class="mm-head"><div class="mm-head-text"><p class="mm-eyebrow">Storico</p><h1 class="mm-h1">Record</h1><p class="mm-sub">Calcolati da quello che hai fatto, più quello che aggiungi a mano.</p></div>
 <div class="mm-actions"><span class="mm-round">{{i:plus}}</span></div></header>
 
 <section class="mm-sec"><a class="card mm-s21-hero" href="#" style="text-decoration:none;color:inherit">
@@ -34,7 +40,7 @@
   <a class="mm-row" href="#"><span class="mm-ico is-date"><b>5</b><span>km</span></span><div class="mm-txt"><p class="mm-t">5 km</p><p class="mm-s">26 luglio · rilevato</p></div><span class="mm-v">23:15<small>4:39 al km</small></span></a>
   <a class="mm-row" href="#"><span class="mm-ico is-date"><b>10</b><span>km</span></span><div class="mm-txt"><p class="mm-t">10 km</p><p class="mm-s">22 giugno · tempo di gara</p></div><span class="mm-v">49:10<small>4:55 al km</small></span></a>
   <a class="mm-row" href="#"><span class="mm-ico is-date"><b>21</b><span>km</span></span><div class="mm-txt"><p class="mm-t">Mezza maratona</p><p class="mm-s">22 agosto · tempo di gara</p></div><span class="mm-v">1:47:00<small>5:04 al km</small></span></a>
-  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>42</b><span>km</span></span><div class="mm-txt"><p class="mm-t">Maratona</p><p class="mm-s">La prima: Verona, il 20 dicembre</p></div><span class="mm-v is-soft">—</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>42</b><span>km</span></span><div class="mm-txt"><p class="mm-t">Maratona</p><p class="mm-s">La prima: Verona, il 20 dicembre</p></div><span class="mm-v is-soft">Non ancora</span></a>
 </div>
 <p class="mm-help mm-s21-help">Vale il più veloce, da dove arriva. Tocca per correggerlo.</p></section>
 {{bar}}

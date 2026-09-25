@@ -1,51 +1,56 @@
 <!-- L'alimentazione: la pagina «Scheda alimentare» e il «Monitor nutrizionale» della home diventano
-     una pagina sola. In cima quanto hai mangiato oggi (l'anello delle calorie e i tre macro), poi il
-     parere del coach, poi i pasti una riga l'uno, e il + per aggiungerne uno a parole o con una foto.
-     Il piano alimentare resta quello del nutrizionista: si fotografa o si carica, Hybrx non lo scrive. -->
+     una pagina sola. In cima quanto hai mangiato oggi, con le parole e l'ordine della carta vera
+     (fragments/nutrition-card.html): la cifra delle calorie assunte con l'obiettivo accanto, poi
+     quattro barre - Calorie (il netto, nel colore del tema) e i tre macro nei loro colori, che dà
+     app.css attraverso .macro-kcal, .macro-carbs, .macro-protein e .macro-fat. Poi il parere del
+     coach con «Come sto andando finora?», i pasti una riga l'uno, e il + per aggiungerne uno a parole
+     o con una foto. Il piano alimentare resta quello del nutrizionista: si fotografa o si carica,
+     Hybrx non lo scrive.
+     Gli stati che qui non si disegnano, e come sono nell'app:
+     - oltre l'obiettivo la barra resta piena e diventa arancione (--over) solo il numero;
+     - senza peso sul profilo la riga Calorie non c'è;
+     - prima del primo pasto ci sono i numeri senza barre;
+     - con un allenamento la cifra diventa «Calorie effettive», con sotto «Calorie assunte» e
+       «Allenamento (attive)».
+     Da decidere (DECISIONI 2026-09-25 (21)): nel tema tiffany, quello in cui è reso il mock, calorie
+     e proteine hanno lo stesso colore. -->
 <style>
-  .mm-s15-today { display: flex; align-items: center; gap: 18px; }
-  .mm-s15-today .mm-ring { width: 124px; height: 124px; flex: 0 0 124px; }
-  .mm-s15-today .mm-ring-n b { font-size: 26px; }
-  .mm-s15-today .mm-ring-n span { margin-top: 3px; font-size: 12px; }
-  .mm-s15-macros { flex: 1; min-width: 0; display: grid; gap: 12px; }
-  .mm-s15-macro .mm-spread { font-size: 13.5px; }
-  .mm-s15-macro .mm-spread span:last-child { color: var(--mut); font-variant-numeric: tabular-nums; }
+  /* Il «?» è un carattere e non un'icona: senza il cerchio di prima, a 16px spariva accanto al +. */
+  .mm-s15-q { font-size: 21px; font-weight: 600; }
+  .mm-s15-kcal { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; }
+  .mm-s15-kcal > span:first-child { font-size: 16px; font-weight: 600; }
+  .mm-s15-kcal b { font-size: 30px; font-weight: 700; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+  .mm-s15-kcal small { margin-left: 4px; font-size: 13px; color: var(--mut); }
+  .mm-s15-macros { display: grid; gap: 12px; margin-top: 16px; }
+  .mm-s15-macro .mm-spread { margin: 0; font-size: 13.5px; }
+  .mm-s15-macro .mm-spread > span:first-child { display: flex; align-items: center; gap: 8px; }
+  .mm-s15-macro .mm-spread > span:last-child { color: var(--mut); font-variant-numeric: tabular-nums; }
   .mm-s15-macro .mm-spread b { color: var(--ink); font-weight: 600; }
   .mm-s15-macro .mm-meter { margin-top: 6px; height: 6px; }
-  .mm-s15-sums { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); text-align: center; }
-  .mm-s15-sums div + div { border-left: 1px solid var(--line-soft); }
-  .mm-s15-sums b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
-  .mm-s15-sums span { font-size: 12px; color: var(--mut); }
-  .mm-s15-q { color: var(--ink-2); }
-  .mm-s15-q > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mm-s15-q small { font-size: 12px; color: var(--mut2); white-space: nowrap; }
+  /* Il costo sotto al bottone, come .box-ask-cost: accanto, il bottone andava a capo. */
+  .mm-s15-assess { margin-top: 14px; }
+  .mm-s15-assess .btn { white-space: nowrap; }
+  .mm-s15-assess small { display: block; margin: 8px 2px 0; font-size: 12.5px; color: var(--mut); }
   .mm-s15-plan .btn { width: 100%; margin: 14px 0 0; min-height: 48px; }
 </style>
 <div class="mm-phone">
 {{top}}
 <header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Alimentazione</h1><p class="mm-sub">Oggi, venerdì 25 settembre.</p></div>
-<div class="mm-actions"><span class="mm-round is-quiet">?</span><span class="mm-round">{{i:plus}}</span></div></header>
+<div class="mm-actions"><span class="mm-round is-quiet mm-s15-q">?</span><span class="mm-round">{{i:plus}}</span></div></header>
 
 <section class="mm-sec"><div class="card">
-  <div class="mm-s15-today">
-    <div class="mm-ring"><svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="val" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="157.5 327"/></svg>
-      <div class="mm-ring-n"><b>1.060</b><span>kcal mangiate</span></div></div>
-    <div class="mm-s15-macros">
-      <div class="mm-s15-macro"><p class="mm-spread mm-mt0" style="margin:0"><span>Carboidrati</span><span><b>135</b> / 280 g</span></p><div class="mm-meter"><i style="width:48%"></i></div></div>
-      <div class="mm-s15-macro"><p class="mm-spread" style="margin:0"><span>Proteine</span><span><b>73</b> / 120 g</span></p><div class="mm-meter"><i style="width:61%"></i></div></div>
-      <div class="mm-s15-macro"><p class="mm-spread" style="margin:0"><span>Grassi</span><span><b>23</b> / 65 g</span></p><div class="mm-meter"><i style="width:35%"></i></div></div>
-    </div>
-  </div>
-  <div class="mm-s15-sums">
-    <div><b>2.200</b><span>obiettivo</span></div>
-    <div><b>0</b><span>allenamento</span></div>
-    <div><b class="mm-acc">1.140</b><span>restano</span></div>
+  <p class="mm-s15-kcal"><span>Calorie assunte</span><span><b>1.060</b><small>/ 2.200 kcal</small></span></p>
+  <div class="mm-s15-macros">
+    <div class="mm-s15-macro macro-kcal"><p class="mm-spread"><span><span class="macro-icon"></span>Calorie</span><span><b>1.060</b> / 2.200 kcal</span></p><div class="mm-meter"><i style="width:48%"></i></div></div>
+    <div class="mm-s15-macro macro-carbs"><p class="mm-spread"><span><span class="macro-icon"></span>Carboidrati</span><span><b>135</b> / 280 g</span></p><div class="mm-meter"><i style="width:48%"></i></div></div>
+    <div class="mm-s15-macro macro-protein"><p class="mm-spread"><span><span class="macro-icon"></span>Proteine</span><span><b>73</b> / 120 g</span></p><div class="mm-meter"><i style="width:61%"></i></div></div>
+    <div class="mm-s15-macro macro-fat"><p class="mm-spread"><span><span class="macro-icon"></span>Grassi</span><span><b>23</b> / 65 g</span></p><div class="mm-meter"><i style="width:35%"></i></div></div>
   </div>
 </div></section>
 
 <section class="mm-sec"><div class="card">
   <div class="mm-note"><span class="mm-ico">{{i:sparkle}}</span><p>Ieri hai chiuso vicino all'obiettivo. Oggi le proteine sono un po' indietro.</p></div>
-  <div class="mm-ask mm-s15-q"><span>Come sto andando finora?</span><small>1 interazione</small><span class="mm-round">{{i:send}}</span></div>
+  <div class="mm-s15-assess"><button class="btn btn-secondary btn-small" type="button">Come sto andando finora?</button><small>usa una interazione AI</small></div>
 </div></section>
 
 <section class="mm-sec"><div class="mm-sec-h"><h2>I pasti di oggi</h2><a href="#">Aggiungi</a></div>
@@ -64,7 +69,7 @@
 
 <section class="mm-sec"><div class="card mm-list">
   <a class="mm-row" href="#"><span class="mm-ico is-plain">{{i:calendar}}</span><div class="mm-txt"><p class="mm-t">I 7 giorni precedenti</p><p class="mm-s">Ieri 2.150 kcal · mercoledì 1.980</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
-  <a class="mm-row" href="#"><span class="mm-ico is-plain">{{i:target}}</span><div class="mm-txt"><p class="mm-t">I tuoi obiettivi del giorno</p><p class="mm-s">Calcolati da peso, altezza ed età</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-plain">{{i:target}}</span><div class="mm-txt"><p class="mm-t">Imposta i miei obiettivi</p><p class="mm-s">Calcolati da peso, altezza ed età</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
 </div></section>
 {{bar}}
 </div>

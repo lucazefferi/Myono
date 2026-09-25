@@ -2,8 +2,10 @@
      scorre: il timer, le serie fatte e la barra. Sotto, gli esercizi nell'ordine della scheda: quello
      di adesso è aperto con le serie grandi (ripetizioni × chili e la spunta), gli altri sono righe con
      il loro conto. Il recupero parte da solo alla spunta e compare dentro all'esercizio, dove si
-     guarda; «Termina» è l'unico bottone pieno. Nota della seduta, coach, data e durata: righe che
-     aprono un foglio, invece di tre moduli in fondo alla pagina. -->
+     guarda; «Termina» è l'unico bottone pieno. +30s, Salta e le spunte sono bottoni veri, con la
+     tessera da 4px di app.css; Nota, Trend carichi e Coach sono voci di menu piatte (.mm-tool), e
+     «Trend carichi» ha il segno solo se il carico è cambiato, come nella 10. Nota della sessione,
+     coach, data e durata: righe che aprono un foglio, invece di tre moduli in fondo alla pagina. -->
 <style>
 .mm-s11-top { position: sticky; top: 0; z-index: 6; padding: 10px 16px 14px; border-bottom: 1px solid var(--line); background: var(--bg); box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .55); }
 .mm-s11-bar { display: flex; align-items: center; gap: 10px; }
@@ -37,7 +39,7 @@
 .mm-s11-rest .mm-caps { font-size: 10.5px; color: var(--accent-text); }
 .mm-s11-rest b small { font-size: 13px; font-weight: 500; color: var(--mut); }
 .mm-s11-rest b { display: block; white-space: nowrap; font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.mm-s11-pill { display: inline-grid; place-items: center; height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.mm-s11-rest .btn { flex: 0 0 auto; width: auto; min-width: 64px; min-height: 36px; margin: 0; padding: 0 10px; font-size: 12.5px; letter-spacing: .4px; white-space: nowrap; }
 
 .mm-s11-sets { display: grid; gap: 8px; padding: 0 14px; }
 .mm-s11-set { display: grid; grid-template-columns: 28px 1fr 1fr 56px; gap: 8px; align-items: center; }
@@ -47,16 +49,17 @@
 .mm-s11-box { display: flex; align-items: baseline; justify-content: center; gap: 4px; height: 56px; padding-top: 12px; border-radius: 15px; border: 1px solid var(--line); background: var(--field); }
 .mm-s11-box b { font-size: 25px; line-height: 1; font-variant-numeric: tabular-nums; }
 .mm-s11-box small { font-size: 12.5px; color: var(--mut); }
-.mm-s11-tick { display: grid; place-items: center; height: 56px; border-radius: 15px; border: 1px solid var(--line); color: var(--mut2); }
+.mm-s11-tick { display: grid; place-items: center; width: 100%; height: 56px; padding: 0; border-radius: 15px; border: 1px solid var(--line); color: var(--mut2); }
 .mm-s11-tick svg { width: 24px; height: 24px; }
 .mm-s11-set.is-next .mm-s11-n { border-color: var(--accent-line); color: var(--accent-text); }
 .mm-s11-set.is-next .mm-s11-box { border-color: var(--accent-line); }
 .mm-s11-set.is-next .mm-s11-tick { border: 2px solid var(--accent); color: var(--accent-text); }
 .mm-s11-tools { display: flex; gap: 8px; padding: 14px 14px 0; }
-.mm-s11-tool { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); white-space: nowrap; }
-.mm-s11-tool svg { width: 16px; height: 16px; color: var(--accent-text); }
-.mm-s11-raise { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 13px; font-weight: 600; }
-.mm-s11-raise svg { width: 14px; height: 14px; }
+/* Il segno «il coach ha alzato il carico», come .coach-raise-badge: freccia e «+» nell'accento,
+   accanto al nome e senza niente dietro. Era una pastiglia piena con «+2,5» nella colonna del conto,
+   che toglieva al Rematore il suo «0 / 3». Di quanto, lo dice l'esercizio aperto (session.raise.ask). */
+.mm-s11-raise { display: inline-flex; align-items: center; gap: 1px; margin-left: 6px; vertical-align: -2px; line-height: 1; color: var(--accent-text); font-size: 12px; font-weight: 800; }
+.mm-s11-raise svg { display: block; width: 17px; height: 17px; }
 .mm-ico.mm-s11-add { background: transparent; border: 1.5px dashed var(--accent-line); }
 </style>
 <div class="mm-phone has-cta">
@@ -78,19 +81,19 @@
     <div class="mm-s11-rest">
       <svg class="mm-s11-ring" viewBox="0 0 40 40"><circle class="trk" cx="20" cy="20" r="16" fill="none" stroke-width="4"/><circle class="val" cx="20" cy="20" r="16" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="54 101"/></svg>
       <div class="mm-txt"><p class="mm-caps">Recupero</p><b>0:48<small> di 1:30</small></b></div>
-      <span class="mm-s11-pill">+30s</span><span class="mm-s11-pill">Salta</span>
+      <button class="btn btn-quiet" type="button">+30s</button><button class="btn" type="button">Salta</button>
     </div>
     <div class="mm-s11-h"><span></span><span>Ripetizioni</span><span>Carico</span><span>Fatta</span></div>
     <div class="mm-s11-sets">
-      <div class="mm-s11-set is-next"><span class="mm-s11-n">1</span><span class="mm-s11-box"><b>8</b><small>rip</small></span><span class="mm-s11-box"><b>50</b><small>kg</small></span><span class="mm-s11-tick">{{i:check}}</span></div>
-      <div class="mm-s11-set"><span class="mm-s11-n">2</span><span class="mm-s11-box"><b>8</b><small>rip</small></span><span class="mm-s11-box"><b>50</b><small>kg</small></span><span class="mm-s11-tick">{{i:check}}</span></div>
-      <div class="mm-s11-set"><span class="mm-s11-n">3</span><span class="mm-s11-box"><b>8</b><small>rip</small></span><span class="mm-s11-box"><b>50</b><small>kg</small></span><span class="mm-s11-tick">{{i:check}}</span></div>
+      <div class="mm-s11-set is-next"><span class="mm-s11-n">1</span><span class="mm-s11-box"><b>8</b><small>rip</small></span><span class="mm-s11-box"><b>50</b><small>kg</small></span><button class="mm-s11-tick" type="button">{{i:check}}</button></div>
+      <div class="mm-s11-set"><span class="mm-s11-n">2</span><span class="mm-s11-box"><b>8</b><small>rip</small></span><span class="mm-s11-box"><b>50</b><small>kg</small></span><button class="mm-s11-tick" type="button">{{i:check}}</button></div>
+      <div class="mm-s11-set"><span class="mm-s11-n">3</span><span class="mm-s11-box"><b>8</b><small>rip</small></span><span class="mm-s11-box"><b>50</b><small>kg</small></span><button class="mm-s11-tick" type="button">{{i:check}}</button></div>
     </div>
-    <div class="mm-s11-tools"><span class="mm-s11-tool">{{i:note}}Nota</span><span class="mm-s11-tool">{{i:trend-up}}Trend carichi</span><span class="mm-s11-tool">{{i:sparkle}}Coach</span></div>
+    <div class="mm-s11-tools"><span class="mm-tool">{{i:note}}Nota</span><span class="mm-tool">Trend carichi{{i:chev-right}}</span><span class="mm-tool">{{i:sparkle}}Coach</span></div>
   </div>
 
   <div class="card mm-list">
-    <a class="mm-row is-tight" href="#"><span class="mm-ico is-num">3</span><div class="mm-txt"><p class="mm-t">Rematore</p><p class="mm-s">3 × 10 · 40 kg · bilanciere</p></div><span class="mm-s11-raise">{{i:raise}}+2,5</span><span class="mm-chev">{{i:chev-down}}</span></a>
+    <a class="mm-row is-tight" href="#"><span class="mm-ico is-num">3</span><div class="mm-txt"><p class="mm-t">Rematore<span class="mm-s11-raise" title="Il coach ha alzato il carico di 2,5 kg">{{i:raise}}+</span></p><p class="mm-s">3 × 10 · 40 kg · bilanciere</p></div><span class="mm-s11-frac">0 / 3</span><span class="mm-chev">{{i:chev-down}}</span></a>
     <a class="mm-row is-tight" href="#"><span class="mm-ico is-num">4</span><div class="mm-txt"><p class="mm-t">Lat machine</p><p class="mm-s">3 × 10 · 35 kg</p></div><span class="mm-s11-frac">0 / 3</span><span class="mm-chev">{{i:chev-down}}</span></a>
     <a class="mm-row is-tight" href="#"><span class="mm-ico is-num">5</span><div class="mm-txt"><p class="mm-t">Plank</p><p class="mm-s">3 × 45″ · corpo libero</p></div><span class="mm-s11-frac">0 / 3</span><span class="mm-chev">{{i:chev-down}}</span></a>
     <a class="mm-row is-tight" href="#"><span class="mm-ico mm-s11-add">{{i:plus}}</span><div class="mm-txt"><p class="mm-t mm-acc">Aggiungi un esercizio</p><p class="mm-s">Alla fine scegli se tenerlo</p></div></a>
@@ -99,8 +102,8 @@
 
 <section class="mm-sec"><div class="mm-sec-h"><h2>La seduta</h2></div>
 <div class="card mm-list">
-  <a class="mm-row is-tight" href="#"><span class="mm-ico">{{i:note}}</span><div class="mm-txt"><p class="mm-t">Nota della seduta</p><p class="mm-s">C'è qualcosa da ricordare di oggi?</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
-  <a class="mm-row is-tight" href="#"><span class="mm-ico">{{i:chat}}</span><div class="mm-txt"><p class="mm-t">Chiedi al coach</p><p class="mm-s">Com'è andato «Forza B» oggi?</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row is-tight" href="#"><span class="mm-ico">{{i:note}}</span><div class="mm-txt"><p class="mm-t">Nota della sessione</p><p class="mm-s">C'è qualcosa da ricordare di oggi?</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row is-tight" href="#"><span class="mm-ico">{{i:chat}}</span><div class="mm-txt"><p class="mm-t">Chiedi al coach</p><p class="mm-s">Come è andato il mio allenamento «Forza B — tirata» oggi?</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
   <a class="mm-row is-tight" href="#"><span class="mm-ico">{{i:calendar}}</span><div class="mm-txt"><p class="mm-t">Quando e quanto</p><p class="mm-s">Oggi 17:41 · la durata la dà il timer</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
 </div></section>
 

@@ -3,7 +3,7 @@
      tocco, come un interruttore. Sotto, le note che il coach ricorda e l'uso AI di oggi, che prima
      stava nel menu. -->
 <style>
-  .mm-s22-what { margin: 12px 4px 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+  .mm-s22-what { margin: 12px 4px 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
   .mm-s22-what b { color: var(--accent-text); font-weight: 600; }
   .mm-s22-use { display: grid; gap: 16px; }
   .mm-s22-use .mm-spread { margin: 0; font-size: 15px; }
@@ -19,13 +19,13 @@
 <section class="mm-sec"><div class="mm-sec-h"><h2>Allenamento</h2></div>
 <div class="card">
   <div class="mm-seg"><span>Easy</span><span class="is-on">Bilanciato</span><span>Severo</span></div>
-  <p class="mm-s22-what">Diretto e pratico, per chi si allena con regolarità.</p>
+  <p class="mm-s22-what">Diretto e pratico, come un coach parla a chi si allena con regolarità.</p>
 </div></section>
 
 <section class="mm-sec"><div class="mm-sec-h"><h2>Alimentazione</h2></div>
 <div class="card">
   <div class="mm-seg"><span>Easy</span><span class="is-on">Bilanciato</span><span>Severo</span></div>
-  <p class="mm-s22-what">Ti dice lo scarto sui tuoi obiettivi e si ferma lì.</p>
+  <p class="mm-s22-what">Ti dice lo scarto rispetto ai tuoi obiettivi e si ferma lì.</p>
 </div></section>
 
 <section class="mm-sec"><div class="card mm-note"><span class="mm-ico is-plain">{{i:shield}}</span>
@@ -38,8 +38,8 @@
 
 <section class="mm-sec"><div class="mm-sec-h"><h2>Uso di oggi</h2></div>
 <div class="card mm-s22-use">
-  <div><p class="mm-spread"><span>Le tue domande</span><span>0% utilizzato</span></p><div class="mm-meter"><i style="width:0"></i></div></div>
-  <div><p class="mm-spread"><span>Commenti del coach</span><span>0% utilizzato</span></p><div class="mm-meter"><i style="width:0"></i></div></div>
+  <div><p class="mm-spread"><span>Le tue domande</span><span>30% utilizzato</span></p><div class="mm-meter"><i style="width:30%"></i></div></div>
+  <div><p class="mm-spread"><span>Commenti del coach</span><span>10% utilizzato</span></p><div class="mm-meter"><i style="width:10%"></i></div></div>
 </div>
 <p class="mm-help" style="margin:10px 4px 0">Due riserve separate, che si riazzerano entro 24 ore dalla prima domanda della giornata.</p></section>
 {{bar}}

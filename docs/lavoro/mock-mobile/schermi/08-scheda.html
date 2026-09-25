@@ -1,11 +1,22 @@
 <!-- Una scheda: gli esercizi in una riga l'uno ("3 × 8 · 60 kg"), niente tabelle con 0-1-2 e "60.00".
-     Modifica ed elimina stanno nella penna e nel ⋯; l'unico bottone pieno è quello che si usa: Inizia. -->
+     Modifica ed elimina stanno nella penna e nel ⋯; l'unico bottone pieno è quello che si usa, «Esegui
+     scheda» (plan.execute), la parola di oggi. Sotto il titolo il conto che la pagina vera scrive già,
+     esercizi e serie; niente durata stimata né data dell'ultima volta, che oggi non ci sono.
+     Sotto ogni esercizio le voci di oggi (plan-builder.html): «Come si esegue» dove l'esercizio ha una
+     nota, e «Trend carichi» per tutti, la stessa voce della 10 e della 11 (.mm-tool), con il segno
+     solo se il carico è cambiato. Le righe non sono collegamenti: il trend si apre dalla sua voce. -->
+<style>
+.mm-s08-ex + .mm-s08-ex { border-top: 1px solid var(--line-soft); }
+/* Una voce sotto l'altra, come nella 10: affiancate «Come si esegue» e «Trend carichi» non ci stanno. */
+.mm-s08-more { display: grid; justify-items: start; gap: 8px; padding: 0 16px 14px 68px; }
+.mm-s08-ex > .mm-row { padding-bottom: 8px; }
+</style>
 <div class="mm-phone has-cta">
 {{top}}
 <a class="mm-back" href="#">{{i:chev-left}}Schede</a>
 <header class="mm-head" style="padding-top:4px"><div class="mm-head-text"><p class="mm-eyebrow">Scheda palestra</p><h1 class="mm-h1">Forza A — spinta</h1></div>
 <div class="mm-actions"><span class="mm-round">{{i:edit}}</span><span class="mm-round is-quiet">{{i:more}}</span></div></header>
-<div class="mm-facts"><span class="mm-chip">5 esercizi</span><span class="mm-chip">~ 55 min</span><span class="mm-chip">Ultima: mer 23/09</span></div>
+<div class="mm-facts"><span class="mm-chip">5 esercizi</span><span class="mm-chip">15 serie</span></div>
 
 <section class="mm-sec"><div class="card mm-list">
   <a class="mm-row" href="#"><span class="mm-ico">{{i:sparkle}}</span><div class="mm-txt"><p class="mm-t">Perché questa scheda</p><p class="mm-s">Spinta e gambe, per la base dell'Hyrox</p></div><span class="mm-chev">{{i:chev-down}}</span></a>
@@ -13,15 +24,19 @@
 
 <section class="mm-sec"><div class="mm-sec-h"><h2>Esercizi</h2></div>
 <div class="card mm-list">
-  <a class="mm-row" href="#"><span class="mm-ico is-num">1</span><div class="mm-txt"><p class="mm-t">Squat</p><p class="mm-s">3 × 8 · recupero 90″</p></div><span class="mm-v">60<small>kg ↑</small></span></a>
-  <a class="mm-row" href="#"><span class="mm-ico is-num">2</span><div class="mm-txt"><p class="mm-t">Panca piana</p><p class="mm-s">3 × 8 · recupero 90″</p></div><span class="mm-v">40<small>kg ↑</small></span></a>
-  <a class="mm-row" href="#"><span class="mm-ico is-num">3</span><div class="mm-txt"><p class="mm-t">Affondi con manubri</p><p class="mm-s">3 × 10 · recupero 90″</p></div><span class="mm-v">14<small>kg</small></span></a>
-  <a class="mm-row" href="#"><span class="mm-ico is-num">4</span><div class="mm-txt"><p class="mm-t">Military press</p><p class="mm-s">3 × 10 · recupero 90″</p></div><span class="mm-v">25<small>kg</small></span></a>
-  <a class="mm-row" href="#"><span class="mm-ico is-num">5</span><div class="mm-txt"><p class="mm-t">Plank</p><p class="mm-s">3 × 45″ · recupero 90″</p></div><span class="mm-v is-soft">corpo</span></a>
-</div>
-<p class="mm-help" style="margin:10px 4px 0">Tocca un esercizio per vedere come sono andati i carichi.</p></section>
+  <div class="mm-s08-ex"><div class="mm-row"><span class="mm-ico is-num">1</span><div class="mm-txt"><p class="mm-t">Squat</p><p class="mm-s">3 × 8 · recupero 90″</p></div><span class="mm-v">60<small>kg</small></span></div>
+    <div class="mm-s08-more"><span class="mm-tool">{{i:info}}Come si esegue</span><span class="mm-tool">Trend carichi<span class="is-up">{{i:trend-up}}</span>{{i:chev-right}}</span></div></div>
+  <div class="mm-s08-ex"><div class="mm-row"><span class="mm-ico is-num">2</span><div class="mm-txt"><p class="mm-t">Panca piana</p><p class="mm-s">3 × 8 · recupero 90″</p></div><span class="mm-v">40<small>kg</small></span></div>
+    <div class="mm-s08-more"><span class="mm-tool">Trend carichi<span class="is-up">{{i:trend-up}}</span>{{i:chev-right}}</span></div></div>
+  <div class="mm-s08-ex"><div class="mm-row"><span class="mm-ico is-num">3</span><div class="mm-txt"><p class="mm-t">Affondi con manubri</p><p class="mm-s">3 × 10 · recupero 90″</p></div><span class="mm-v">14<small>kg</small></span></div>
+    <div class="mm-s08-more"><span class="mm-tool">Trend carichi{{i:chev-right}}</span></div></div>
+  <div class="mm-s08-ex"><div class="mm-row"><span class="mm-ico is-num">4</span><div class="mm-txt"><p class="mm-t">Military press</p><p class="mm-s">3 × 10 · recupero 90″</p></div><span class="mm-v">25<small>kg</small></span></div>
+    <div class="mm-s08-more"><span class="mm-tool">Trend carichi{{i:chev-right}}</span></div></div>
+  <div class="mm-s08-ex"><div class="mm-row"><span class="mm-ico is-num">5</span><div class="mm-txt"><p class="mm-t">Plank</p><p class="mm-s">3 × 45″ · recupero 90″</p></div></div>
+    <div class="mm-s08-more"><span class="mm-tool">Trend carichi{{i:chev-right}}</span></div></div>
+</div></section>
 
 <div class="mm-cta-fade"></div>
-<div class="mm-cta"><a class="btn btn-primary" href="#">{{i:play}}&nbsp; Inizia l'allenamento</a></div>
+<div class="mm-cta"><button class="btn btn-primary" type="button">{{i:play}}&nbsp; Esegui scheda</button></div>
 {{bar}}
 </div>

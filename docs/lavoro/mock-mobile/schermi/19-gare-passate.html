@@ -2,9 +2,13 @@
      il nome, il tempo a destra. Dove il tempo manca la riga non dice "SENZA TEMPO": chiede
      "Com'è andata?", che è la cosa da fare. Il tocco apre il foglio con il risultato (e, in fondo,
      Elimina); il + segna una gara già corsa. Prima: una carta di istruzioni, una tessera con la X
-     rossa in vista, e "AGGIUNGI UNA GARA, EVENTO O OBIETTIVO" a tutta riga. -->
+     rossa in vista, e "AGGIUNGI UNA GARA, EVENTO O OBIETTIVO" a tutta riga.
+     A destra solo quello che il risultato ha (result.field.*: il tempo, la distanza, la frequenza
+     media, il dislivello); il passo sotto è il tempo diviso la distanza, e dove la distanza non c'è
+     (l'Hyrox) il tempo resta da solo. Sotto al nome, «Gara» o «Test» come nell'app. -->
 <style>
-  .mm-s19-ask { height: 30px; padding: 0 12px; font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  /* Misure e bordo li dà il kit (.mm-row > .mm-chip): qui solo la voce, che è una domanda e non un'etichetta. */
+  .mm-s19-ask { font-family: var(--sans); font-weight: 600; letter-spacing: 0; text-transform: none; }
   .mm-s19-ask svg { width: 14px; height: 14px; }
   .mm-s19-help { margin: 10px 4px 0; }
 </style>
@@ -15,14 +19,14 @@
 
 <section class="mm-sec"><div class="mm-sec-h"><h2>2026</h2><span class="mm-mut">4 gare e test</span></div>
 <div class="card mm-list">
-  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>20</b><span>set</span></span><div class="mm-txt"><p class="mm-t">Test dei 5 km</p><p class="mm-s">Test · in pista</p></div><span class="mm-chip is-on mm-s19-ask">{{i:edit}}Com'è andata?</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>20</b><span>set</span></span><div class="mm-txt"><p class="mm-t">Test dei 5 km</p><p class="mm-s">Test · 5 giorni fa</p></div><span class="mm-chip is-on mm-s19-ask">{{i:edit}}Com'è andata?</span></a>
   <a class="mm-row" href="#"><span class="mm-ico is-date"><b>22</b><span>ago</span></span><div class="mm-txt"><p class="mm-t">Mezza di Bergamo</p><p class="mm-s">Gara · 21,1 km</p></div><span class="mm-v">1:47:00<small>5:04 al km</small></span></a>
   <a class="mm-row" href="#"><span class="mm-ico is-date"><b>22</b><span>giu</span></span><div class="mm-txt"><p class="mm-t">10 km di Monza</p><p class="mm-s">Gara · 10 km</p></div><span class="mm-v">49:10<small>4:55 al km</small></span></a>
-  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>8</b><span>mar</span></span><div class="mm-txt"><p class="mm-t">Hyrox Torino</p><p class="mm-s">Gara · Open donne</p></div><span class="mm-v">1:31:00<small>8 stazioni</small></span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>8</b><span>mar</span></span><div class="mm-txt"><p class="mm-t">Hyrox Torino</p><p class="mm-s">Gara</p></div><span class="mm-v">1:31:00</span></a>
 </div>
 <p class="mm-help mm-s19-help">Tocca una gara per scrivere o correggere com'è andata.</p></section>
 
-<section class="mm-sec"><div class="mm-sec-h"><h2>2025</h2><span class="mm-mut">1 gara</span></div>
+<section class="mm-sec"><div class="mm-sec-h"><h2>2025</h2><span class="mm-mut">1 gara o test</span></div>
 <div class="card mm-list">
   <a class="mm-row" href="#"><span class="mm-ico is-date"><b>19</b><span>ott</span></span><div class="mm-txt"><p class="mm-t">Mezza di Cremona</p><p class="mm-s">Gara · 21,1 km</p></div><span class="mm-v">1:52:40<small>5:20 al km</small></span></a>
 </div></section>

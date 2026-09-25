@@ -2,7 +2,10 @@
      con il bordo caldo e i giorni contati: è l'unico che il coach sta guardando, e deve vedersi.
      Quelli passati scendono sotto, righe quiete con la durata. Il + in alto apre il foglio vuoto;
      il tocco su una riga apre il foglio con "È passato" (e con Elimina, in fondo). Prima: due
-     tessere uguali con "ANCORA APERTO" e "GUARITO" in maiuscolo, e la X rossa sempre in vista. -->
+     tessere uguali con "ANCORA APERTO" e "GUARITO" in maiuscolo, e la X rossa sempre in vista.
+     Il foglio della riga è quello di oggi: «Guarito il» e «Segna risolto» (o «No, è ancora aperto»).
+     La riga del coach sotto a quello aperto oggi non c'è: l'app ne tiene conto nelle risposte ma non
+     scrive niente qui, e scriverlo è una chiamata al modello. È una funzione nuova, da decidere. -->
 <style>
   .mm-s20-open.card { border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
   .mm-s20-open .mm-ico { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
@@ -23,7 +26,7 @@
   <a class="mm-row" href="#"><span class="mm-ico">{{i:bandage}}</span><div class="mm-txt"><p class="mm-t">Fastidio al ginocchio destro</p><p class="mm-s">Dal 13 settembre · sulle scale</p></div><span class="mm-v">12<small>giorni</small></span></a>
   <div class="mm-s20-coach">{{i:sparkle}}<span>Per ora corse facili, niente discese.</span></div>
 </div>
-<p class="mm-help mm-s20-help">Tocca per segnarlo come passato, o per correggerlo.</p></section>
+<p class="mm-help mm-s20-help">Tocca per segnarlo risolto, con il giorno, o per toglierlo.</p></section>
 
 <section class="mm-sec"><div class="mm-sec-h"><h2>Passati</h2><span class="mm-mut">1 infortunio</span></div>
 <div class="card mm-list mm-s20-past">

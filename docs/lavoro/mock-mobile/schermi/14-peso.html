@@ -1,8 +1,17 @@
 <!-- Il peso: prima la direzione (dove sei, di quanto è cambiato, quanto manca), poi il disegno, poi le
      pesate una per riga. Il modulo «Pesati» non sta più in mezzo alla pagina: è il bottone fermo in
-     basso, e apre il foglio. Il promemoria, che era la prima tendina della pagina, è un interruttore
-     in fondo, insieme al peso obiettivo. -->
+     basso, e apre il foglio. Il promemoria, che era la prima tendina della pagina, è una riga in
+     fondo, insieme al peso obiettivo: non è un sì/no ma i giorni della settimana
+     (.weight-reminder-days, «lascia tutti i giorni vuoti per disattivare»), quindi la riga dice i
+     giorni scelti, o «Spento», e la freccia apre il foglio dei giorni.
+     L'obiettivo è la frase dell'app (weight.trend.target, «Obiettivo 60,0 kg — mancano 2,0 kg»),
+     senza una barra: l'app non sa da che peso si è partiti, e una barra «partita da 64,0» si
+     inventerebbe il punto di partenza. Nuovo: le pesate come righe, con la differenza dalla
+     precedente; oggi le pesate si vedono solo come punti del grafico, e una pagina «tutte le pesate»
+     non c'è. -->
 <style>
+  /* Il «?» è un carattere e non un'icona: senza il cerchio di prima, a 16px spariva. */
+  .mm-s14-q { font-size: 21px; font-weight: 600; }
   .mm-s14-now { display: flex; align-items: baseline; gap: 6px; margin: 8px 0 0; }
   .mm-s14-now .mm-big { font-size: 52px; letter-spacing: -.5px; }
   .mm-s14-now span { font-size: 18px; color: var(--mut); }
@@ -12,7 +21,6 @@
   .mm-s14-delta b { color: var(--accent-text); font-weight: 600; }
   .mm-s14-goal { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
   .mm-s14-goal .mm-spread { margin: 0; font-size: 15px; }
-  .mm-s14-goal .mm-meter { height: 8px; }
   .mm-s14-chart { display: block; width: 100%; height: auto; margin-top: 4px; }
   .mm-s14-chart .grid { stroke: var(--line); stroke-width: 1; }
   .mm-s14-chart .lab { fill: var(--mut2); font-size: 11px; font-family: var(--sans); }
@@ -31,7 +39,7 @@
 {{top}}
 <a class="mm-back" href="#">{{i:chev-left}}Home</a>
 <header class="mm-head" style="padding-top:4px"><div class="mm-head-text"><h1 class="mm-h1">Peso</h1><p class="mm-sub">Una pesata al giorno, sempre alla stessa ora.</p></div>
-<div class="mm-actions"><span class="mm-round is-quiet">?</span></div></header>
+<div class="mm-actions"><span class="mm-round is-quiet mm-s14-q">?</span></div></header>
 
 <section class="mm-sec"><div class="card">
   <p class="mm-caps">Oggi · venerdì 25/09</p>
@@ -42,8 +50,6 @@
   </div>
   <div class="mm-s14-goal">
     <p class="mm-spread"><span>Obiettivo <b>60,0 kg</b></span><span class="mm-acc">mancano 2,0 kg</span></p>
-    <div class="mm-meter"><i style="width:50%"></i></div>
-    <p class="mm-tile-s mm-spread"><span>Partita da 64,0 kg il 24/07</span><span>metà strada</span></p>
   </div>
 </div></section>
 
@@ -64,7 +70,7 @@
   <p class="mm-s14-span"><span>24/07</span><span>25/09</span></p>
 </div></section>
 
-<section class="mm-sec"><div class="mm-sec-h"><h2>Le pesate</h2><a href="#">Tutte</a></div>
+<section class="mm-sec"><div class="mm-sec-h"><h2>Le pesate</h2></div>
 <div class="card mm-list">
   <div class="mm-row is-tight"><span class="mm-ico is-date"><b>25</b><span>set</span></span><div class="mm-txt"><p class="mm-t">62,0 kg</p><p class="mm-s">Oggi</p></div><span class="mm-s14-down">{{i:trend-down}}0,2</span></div>
   <div class="mm-row is-tight"><span class="mm-ico is-date"><b>18</b><span>set</span></span><div class="mm-txt"><p class="mm-t">62,2 kg</p><p class="mm-s">Venerdì scorso</p></div><span class="mm-s14-down">{{i:trend-down}}0,3</span></div>
@@ -75,7 +81,7 @@
 <section class="mm-sec"><div class="mm-sec-h"><h2>Impostazioni</h2></div>
 <div class="card mm-list">
   <a class="mm-row" href="#"><span class="mm-ico">{{i:target}}</span><div class="mm-txt"><p class="mm-t">Peso obiettivo</p><p class="mm-s">Si cambia negli obiettivi</p></div><span class="mm-v is-soft">60,0 kg</span><span class="mm-chev">{{i:chev-right}}</span></a>
-  <a class="mm-row" href="#"><span class="mm-ico">{{i:bell}}</span><div class="mm-txt"><p class="mm-t">Promemoria in Home</p><p class="mm-s">Ogni lunedì</p></div><span class="mm-switch is-on"></span></a>
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:bell}}</span><div class="mm-txt"><p class="mm-t">Promemoria in Home</p><p class="mm-s">Un avviso nei giorni che scegli</p></div><span class="mm-v is-soft">Il lunedì</span><span class="mm-chev">{{i:chev-right}}</span></a>
 </div></section>
 
 <div class="mm-cta-fade"></div>

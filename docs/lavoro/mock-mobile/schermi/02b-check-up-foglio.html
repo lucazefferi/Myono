@@ -1,30 +1,51 @@
 <!-- Il foglio del check-up, una domanda per passo: oggi le cinque stanno tutte in una colonna lunga,
-     con i tasti da 1 a 5 piccoli e le aree dei DOMS in fondo. Qui il passo 3 di 5: cinque tasti
-     grandi, i due estremi scritti sotto, e le aree del corpo in tre righe da tre. -->
+     con i tasti da 1 a 5 piccoli e le aree dei DOMS in fondo. Qui il passo 3 di 5: le cinque scelte
+     grandi, i due estremi scritti sotto, e le aree del corpo sotto il filo tratteggiato.
+     I valori sono le scelte vere del check-up (label.checkin-choice con il suo radio, piatte: non
+     sono bottoni), e il colore lo dà il significato, non il numero - .checkin-scale con
+     data-direction: qui «negative», perché più indolenzimento è peggio, e il 2 scelto è verde.
+     Le aree sono label.checkin-area-chip, e compaiono solo da 2 in su, come nell'app. -->
 <style>
-.mm-s02b-ends { margin: 9px 4px 0; font-size: 13px; color: var(--mut); }
 .mm-s02b-q { margin: 0; font-size: 15px; line-height: 1.4; color: var(--mut); }
-.mm-s02b-areas .mm-pill { min-height: 44px; }
-.mm-sheet-foot .btn.btn-secondary { width: auto; }
+/* Una domanda per passo lascia lo spazio per scelte più grandi: solo misure, il resto è di checkin.css.
+   Il margine a zero perché le scelte sono <label>, e la regola globale `label` di app.css (16px sopra,
+   8 sotto) le stacca dalla domanda e allarga le righe delle aree: nell'app è lo spazio vuoto sopra
+   ogni fila da 1 a 5. */
+.mm-s02b .checkin-choice, .mm-s02b .checkin-area-chip { margin: 0; }
+.mm-s02b .checkin-choice-face { min-height: 60px; font-size: 22px; }
 </style>
 <div class="mm-phone is-sheet">
 <div class="mm-under">{{top}}<header class="mm-head"><div class="mm-head-text"><p class="mm-eyebrow">Venerdì 25 settembre</p><h1 class="mm-h1">Check-up</h1></div></header></div>
 <div class="mm-scrim"></div>
 <div class="mm-sheet">
   <div class="mm-grab"></div>
-  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Check-up · 3 di 5</p><h2>Indolenzimento</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
+  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Check-up · 3 di 5</p><h2>Indolenzimento muscolare / DOMS</h2></div><span class="mm-round">{{i:x}}</span></header>
   <div class="mm-steps"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></div>
-  <div class="mm-sheet-body">
-    <p class="mm-s02b-q">Il normale indolenzimento dopo l'allenamento (DOMS). Quanto lo senti, oggi?</p>
-    <div class="mm-pills c5 mm-mt16"><span class="mm-pill is-big">1</span><span class="mm-pill is-big is-on">2</span><span class="mm-pill is-big">3</span><span class="mm-pill is-big">4</span><span class="mm-pill is-big">5</span></div>
-    <div class="mm-spread mm-s02b-ends"><span>Nessuno</span><span>Molto forte</span></div>
-    <div class="mm-field mm-s02b-areas" style="margin-top:24px"><label>Dove? Facoltativo</label>
-      <div class="mm-pills c3">
-        <span class="mm-pill">Collo</span><span class="mm-pill">Spalle</span><span class="mm-pill">Schiena</span>
-        <span class="mm-pill">Petto</span><span class="mm-pill">Braccia</span><span class="mm-pill">Core</span>
-        <span class="mm-pill">Glutei</span><span class="mm-pill is-on">Gambe</span><span class="mm-pill is-on">Polpacci</span>
-      </div></div>
+  <div class="mm-sheet-body mm-s02b">
+    <p class="mm-s02b-q">Normale indolenzimento post-allenamento</p>
+    <div class="checkin-scale mm-mt16" data-direction="negative">
+      <label class="checkin-choice"><input type="radio" name="sorenessLevel" value="1"><span class="checkin-choice-face">1</span></label>
+      <label class="checkin-choice"><input type="radio" name="sorenessLevel" value="2" checked><span class="checkin-choice-face">2</span></label>
+      <label class="checkin-choice"><input type="radio" name="sorenessLevel" value="3"><span class="checkin-choice-face">3</span></label>
+      <label class="checkin-choice"><input type="radio" name="sorenessLevel" value="4"><span class="checkin-choice-face">4</span></label>
+      <label class="checkin-choice"><input type="radio" name="sorenessLevel" value="5"><span class="checkin-choice-face">5</span></label>
+    </div>
+    <div class="checkin-scale-ends"><span>Nessuno</span><span>Molto forte</span></div>
+    <div class="checkin-doms-areas">
+      <p>Dove senti i DOMS? Facoltativo.</p>
+      <div class="checkin-area-chips">
+        <label class="checkin-area-chip"><input type="checkbox" name="sorenessAreas"><span>Collo</span></label>
+        <label class="checkin-area-chip"><input type="checkbox" name="sorenessAreas"><span>Spalle</span></label>
+        <label class="checkin-area-chip"><input type="checkbox" name="sorenessAreas"><span>Schiena</span></label>
+        <label class="checkin-area-chip"><input type="checkbox" name="sorenessAreas"><span>Petto</span></label>
+        <label class="checkin-area-chip"><input type="checkbox" name="sorenessAreas"><span>Braccia</span></label>
+        <label class="checkin-area-chip"><input type="checkbox" name="sorenessAreas"><span>Core</span></label>
+        <label class="checkin-area-chip"><input type="checkbox" name="sorenessAreas"><span>Glutei</span></label>
+        <label class="checkin-area-chip"><input type="checkbox" name="sorenessAreas" checked><span>Gambe</span></label>
+        <label class="checkin-area-chip"><input type="checkbox" name="sorenessAreas" checked><span>Polpacci</span></label>
+      </div>
+    </div>
   </div>
-  <div class="mm-sheet-foot"><a class="btn btn-secondary" href="#">Indietro</a><a class="btn btn-primary" href="#">Avanti</a></div>
+  <div class="mm-sheet-foot"><button class="btn btn-secondary" type="button">Indietro</button><button class="btn btn-primary" type="button">Avanti</button></div>
 </div>
 </div>

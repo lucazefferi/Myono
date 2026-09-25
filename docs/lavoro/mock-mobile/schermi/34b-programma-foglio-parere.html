@@ -1,8 +1,16 @@
 <!-- Il foglio del parere sulla settimana, aperto dalla riga «Come ti sembra questa settimana?»: le
-     quattro risposte in due righe da due, uguali, e il campo «Altro?» facoltativo. Invia riscrive
-     tutto il programma, subito (senza una chiamata al modello: è un conto rifatto). -->
+     quattro correzioni in due righe da due, uguali, e il campo «Altro?».
+     LE QUATTRO SONO BOTTONI CHE SPEDISCONO, come in training/programme.html: un tocco su «Troppo»
+     riscrive tutto il programma, subito (senza una chiamata al modello: è un conto rifatto), e porta
+     con sé la nota se c'è. Non sono pastiglie da scegliere prima di Invia: una scelta in attesa di
+     conferma sarebbe un secondo tocco che l'app oggi non chiede. «Invia» manda la nota da sola
+     (NOTE_ONLY). -->
 <style>
-.mm-s34b-pills .mm-pill { min-height: 54px; }
+.mm-s34b-lead { margin: 0 0 16px; font-size: 14.5px; }
+/* Due per riga e alti per il pollice; la materia (fondo, fianco, ombra) resta quella di app.css. */
+.mm-s34b-adj { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mm-s34b-adj .btn { margin: 0; min-height: 52px; padding: 0 8px; }
+.mm-s34b-text { margin-top: 22px; }
 .mm-s34b-text textarea { min-height: 96px; resize: none; }
 </style>
 <div class="mm-phone is-sheet">
@@ -10,11 +18,11 @@
 <div class="mm-scrim"></div>
 <div class="mm-sheet">
   <div class="mm-grab"></div>
-  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Settimana 1 di 13</p><h2>Come ti sembra?</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
+  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Settimana 1 di 13</p><h2>Come ti sembra questa settimana?</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
   <div class="mm-sheet-body">
-    <p class="mm-help" style="margin:0 0 16px;font-size:14.5px">Dillo qui e il programma si riscrive tutto, subito.</p>
-    <div class="mm-pills c2 mm-s34b-pills"><span class="mm-pill">Troppo</span><span class="mm-pill">Troppo poco</span><span class="mm-pill is-on">Un giorno in meno</span><span class="mm-pill">Un giorno in più</span></div>
-    <div class="mm-field mm-s34b-text" style="margin-top:22px"><label>Altro? Facoltativo</label>
+    <p class="mm-help mm-s34b-lead">Dillo qui e il programma si riscrive tutto, subito.</p>
+    <div class="mm-s34b-adj"><button type="button" class="btn btn-secondary">Troppo</button><button type="button" class="btn btn-secondary">Troppo poco</button><button type="button" class="btn btn-secondary">Un giorno in meno</button><button type="button" class="btn btn-secondary">Un giorno in più</button></div>
+    <div class="mm-field mm-s34b-text"><label>Altro?</label>
       <textarea placeholder="Il giovedì ho il turno di notte"></textarea></div>
   </div>
   <div class="mm-sheet-foot"><a class="btn btn-primary" href="#">{{i:send}}&nbsp; Invia</a></div>

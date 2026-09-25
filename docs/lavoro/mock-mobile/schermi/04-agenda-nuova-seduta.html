@@ -1,15 +1,21 @@
 <!-- «Programma una settimana» (/programmazione) oggi è una pagina con un modulo lungo: giorno e ora
      con il selettore del telefono, disciplina a tendina, chilometri, durata, scheda, nota. Qui è il
      foglio «Nuova seduta» che si apre dal + dell'agenda, a due passi: prima che cosa e quando, con
-     tasti grandi (le tre discipline che si programmano, i sette giorni, l'ora); poi i numeri. -->
+     tasti grandi (le tre discipline che si programmano, i giorni della settimana, l'ora); poi i
+     numeri, la scheda (solo se ce n'è una) e la nota.
+     I GIORNI SONO QUATTRO PIÙ TRE, come .programme-days-off in app.css: sette in fila a 360 punti
+     scendono sotto i 44 di larghezza, e «sei più una sembra un difetto, quattro più tre sembra una
+     scelta». Tutti e sette si toccano, anche quelli già passati: il server accetta un giorno fino a
+     31 indietro e 366 avanti (PlannedSessionService.parse), e una seduta scritta su un giorno già
+     fatto si chiude da sola. «Un altro giorno» apre il calendario del telefono, cioè il campo data
+     di oggi, per tutto quello che sta fuori da questa settimana. -->
 <style>
 .mm-s04-sport .mm-pill { min-height: 76px; gap: 6px; padding-top: 10px; padding-bottom: 8px; border-radius: 18px; align-content: center; }
 .mm-s04-sport .mm-pill svg { width: 26px; height: 26px; }
-.mm-s04-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-.mm-s04-days > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; border-radius: 16px; border: 1px solid var(--line-soft); background: var(--metal-face); }
+.mm-s04-days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mm-s04-days > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; border-radius: 16px; border: 1px solid var(--line-soft); --solid: var(--field); background: var(--metal-face); }
 .mm-s04-days i { font-style: normal; font-family: var(--cond); font-size: 10.5px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
 .mm-s04-days b { font-size: 18px; line-height: 1; font-variant-numeric: tabular-nums; }
-.mm-s04-days .is-off { opacity: .35; background: transparent; }
 .mm-s04-days .is-on { border-color: var(--accent-line); background: var(--accent-soft); }
 .mm-s04-days .is-on i, .mm-s04-days .is-on b { color: var(--accent-text); }
 .mm-s04-lab { display: flex; justify-content: space-between; align-items: baseline; }
@@ -23,7 +29,7 @@
 <div class="mm-scrim"></div>
 <div class="mm-sheet">
   <div class="mm-grab"></div>
-  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Passo 1 di 2</p><h2>Nuova seduta</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
+  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Passo 1 di 2</p><h2>Nuova seduta</h2></div><span class="mm-round">{{i:x}}</span></header>
   <div class="mm-steps"><span class="on"></span><span></span></div>
   <div class="mm-sheet-body">
     <div class="mm-field"><label>Disciplina</label>
@@ -32,20 +38,20 @@
         <span class="mm-pill is-on">{{i:sport-walking}}Camminata</span>
         <span class="mm-pill">{{i:sport-strength}}Palestra</span>
       </div></div>
-    <div class="mm-field"><div class="mm-s04-lab"><span class="mm-label">Giorno</span><a class="mm-link" href="#">Settimana prossima ›</a></div>
+    <div class="mm-field"><div class="mm-s04-lab"><span class="mm-label">Giorno</span><a class="mm-link" href="#">Un altro giorno ›</a></div>
       <div class="mm-s04-days">
-        <span class="is-off"><i>Lun</i><b>21</b></span>
-        <span class="is-off"><i>Mar</i><b>22</b></span>
-        <span class="is-off"><i>Mer</i><b>23</b></span>
-        <span class="is-off"><i>Gio</i><b>24</b></span>
+        <span><i>Lun</i><b>21</b></span>
+        <span><i>Mar</i><b>22</b></span>
+        <span><i>Mer</i><b>23</b></span>
+        <span><i>Gio</i><b>24</b></span>
         <span class="is-on"><i>Oggi</i><b>25</b></span>
         <span><i>Sab</i><b>26</b></span>
         <span><i>Dom</i><b>27</b></span>
       </div></div>
     <div class="mm-field"><label>Ora</label>
       <div class="mm-s04-time"><input type="text" value="18:30" readonly>{{i:clock}}</div>
-      <p class="mm-help">Facoltativa. Al passo 2: chilometri, durata e una nota.</p></div>
+      <p class="mm-help">Facoltativa. Al passo 2: chilometri, durata, la scheda e una nota.</p></div>
   </div>
-  <div class="mm-sheet-foot"><a class="btn btn-primary" href="#">Avanti</a></div>
+  <div class="mm-sheet-foot"><button class="btn btn-primary" type="button">Avanti</button></div>
 </div>
 </div>

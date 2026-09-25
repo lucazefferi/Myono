@@ -1,6 +1,9 @@
 <!-- Il menu: da cassetto di undici voci maiuscole con i sottomenu da aprire, a una pagina di riquadri
      a icone, raggruppati per la domanda che uno si fa arrivando qui. Ogni destinazione del cassetto
-     c'è ancora; l'uso di oggi del coach è una riga sola, sotto ai riquadri del coach. -->
+     c'è ancora. Il nome è quello del menu di oggi, tranne dove il mock dà alla pagina un titolo più
+     corto (Check-up, Agenda, Alimentazione, Peso, Infortuni, Allenamenti, Gare e test, Record: i titoli
+     delle loro schermate), e «In corso», che con un allenamento aperto sta al posto di «Inizia un
+     allenamento»; «Uso di oggi» (ai.left.*) è una striscia sola, sotto ai riquadri del coach. -->
 <style>
 .mm-s00-me { display: flex; align-items: center; gap: 14px; padding: 20px 16px 4px; color: inherit; text-decoration: none; }
 .mm-s00-me .mm-avatar { width: 58px; height: 58px; flex-basis: 58px; font-size: 25px; }
@@ -15,12 +18,16 @@
 .mm-s00-grid .is-live { border-color: var(--accent-line); background: linear-gradient(160deg, var(--accent-soft), transparent 70%), var(--metal-face); }
 .mm-s00-dot { position: absolute; top: 11px; right: 11px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .mm-s00-dot.is-warn { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 18%, transparent); }
-.mm-s00-use { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 10px 8px 11px 16px; border-radius: 16px; border: 1px solid var(--line-soft); background: var(--field); }
-.mm-s00-use > div { flex: 1 1 0; min-width: 0; }
+/* «Uso di oggi» (ai.left.*): le due riserve del coach con le parole del menu di oggi. La percentuale è
+   quella usata, e lo dice l'intestazione; il ? apre ai.left.body, come la piega dell'app. */
+.mm-s00-use { margin-top: 10px; padding: 4px 8px 12px 16px; border-radius: 16px; border: 1px solid var(--line-soft); background: var(--field); }
+.mm-s00-use-h { display: flex; align-items: center; justify-content: space-between; }
+.mm-s00-use-m { display: flex; gap: 14px; padding-right: 8px; }
+.mm-s00-use-m > div { flex: 1 1 0; min-width: 0; }
 .mm-s00-use p { display: flex; justify-content: space-between; gap: 6px; margin: 0; font-size: 12.5px; color: var(--mut); white-space: nowrap; }
 .mm-s00-use p b { color: var(--ink); font-size: 13px; font-variant-numeric: tabular-nums; }
 .mm-s00-use .mm-meter { margin-top: 7px; height: 4px; }
-.mm-s00-use .mm-round { width: 32px; height: 32px; flex: 0 0 32px; font-size: 15px; font-weight: 600; }
+.mm-s00-use .mm-round { width: 36px; height: 36px; flex: 0 0 36px; font-size: 15px; font-weight: 600; }
 </style>
 <div class="mm-phone">
 {{top}}
@@ -39,11 +46,11 @@
 
 <section class="mm-sec"><div class="mm-sec-h"><h2>Allenamento</h2></div>
 <div class="mm-s00-grid">
-  <a class="card" href="#"><span class="mm-ico">{{i:flag}}</span><b>Gare ed eventi</b></a>
-  <a class="card" href="#"><span class="mm-ico">{{i:ai}}</span><b>Settimana AI</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:flag}}</span><b>Gare, eventi e obiettivi</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:ai}}</span><b>Programma una settimana</b></a>
   <a class="card" href="#"><span class="mm-ico">{{i:target}}</span><b>Discipline</b></a>
-  <a class="card" href="#"><span class="mm-ico">{{i:gym}}</span><b>Schede</b></a>
-  <a class="card" href="#"><span class="mm-ico">{{i:plus}}</span><b>Nuova scheda</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:gym}}</span><b>Le tue schede</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:plus}}</span><b>Crea una scheda</b></a>
   <a class="card is-live" href="#"><span class="mm-ico">{{i:play}}</span><b>In corso<small>0:24:50</small></b></a>
 </div></section>
 
@@ -61,9 +68,11 @@
   <a class="card" href="#"><span class="mm-ico">{{i:note}}</span><b>Note AI</b></a>
 </div>
 <div class="mm-s00-use">
-  <div><p><span>Domande oggi</span><b>30%</b></p><div class="mm-meter"><i style="width:30%"></i></div></div>
-  <div><p><span>Commenti oggi</span><b>10%</b></p><div class="mm-meter"><i style="width:10%"></i></div></div>
-  <span class="mm-round is-quiet">?</span>
+  <div class="mm-s00-use-h"><span class="mm-caps">Uso di oggi</span><span class="mm-round is-quiet">?</span></div>
+  <div class="mm-s00-use-m">
+    <div><p><span>Le tue domande</span><b>30%</b></p><div class="mm-meter"><i style="width:30%"></i></div></div>
+    <div><p><span>Commenti del coach</span><b>10%</b></p><div class="mm-meter"><i style="width:10%"></i></div></div>
+  </div>
 </div></section>
 
 <section class="mm-sec"><div class="mm-sec-h"><h2>Storico</h2></div>
@@ -78,8 +87,8 @@
   <a class="mm-row is-tight" href="#"><span class="mm-ico">{{i:sparkle}}</span><div class="mm-txt"><p class="mm-t">Completa la configurazione</p></div><span class="mm-chip is-on">2 passi</span></a>
   <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:sync}}</span><div class="mm-txt"><p class="mm-t">Sincronizzazioni</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
   <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:upload}}</span><div class="mm-txt"><p class="mm-t">Carica file .FIT</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
-  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:shield}}</span><div class="mm-txt"><p class="mm-t">I tuoi dati e l'abbonamento</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
-  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:grid}}</span><div class="mm-txt"><p class="mm-t">Metti Hybrx nella Home</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:shield}}</span><div class="mm-txt"><p class="mm-t">I tuoi dati e abbonamento</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:grid}}</span><div class="mm-txt"><p class="mm-t">Metti Hybrx nella schermata Home</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
   <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:globe}}</span><div class="mm-txt"><p class="mm-t">Lingua</p></div><span class="mm-v is-soft">Italiano</span><span class="mm-chev">{{i:chev-right}}</span></a>
   <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:logout}}</span><div class="mm-txt"><p class="mm-t">Esci</p></div></a>
 </div></section>

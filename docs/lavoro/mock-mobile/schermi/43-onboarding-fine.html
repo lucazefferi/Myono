@@ -30,8 +30,10 @@
   .mm-s43-spark { position: absolute; color: var(--accent-text); opacity: .75; }
   .mm-s43-spark svg { width: 16px; height: 16px; }
   .mm-s43-week.card { display: flex; align-items: center; gap: 12px; border-color: var(--accent-line); background: linear-gradient(125deg, var(--accent-soft), transparent 70%), var(--metal-face); padding: 14px 16px; text-decoration: none; color: inherit; }
-  .mm-s43-ok { flex: 0 0 24px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); }
-  .mm-s43-ok svg { width: 14px; height: 14px; }
+  /* La spunta è un segno: piatta, nel colore dell'accento, senza bollo dietro (come .mm-round). */
+  .mm-s43-ok { flex: 0 0 24px; display: grid; place-items: center; width: 24px; height: 24px; color: var(--accent-text); }
+  .mm-s43-ok svg { width: 19px; height: 19px; }
+  .mm-s4-note a { color: var(--accent-text); text-decoration: none; }
 </style>
 <div class="mm-phone no-bar mm-s4">
 <div class="mm-s4-top"><img class="logo-mark" src="/img/hybrx-mark.png" width="1800" height="475" alt="Hybrx"><span class="mm-s4-count">Fatto</span></div>
@@ -67,7 +69,7 @@
   <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:target}}</span><div class="mm-txt"><p class="mm-t">Misure</p><p class="mm-s">Servono per la massa grassa</p></div><span class="mm-link">Fallo ora</span></a>
   <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:photo}}</span><div class="mm-txt"><p class="mm-t">Foto</p><p class="mm-s">Non cambia i conti</p></div><span class="mm-link">Fallo ora</span></a>
 </div></section>
-<p class="mm-s4-note">{{i:info}}Niente è definitivo: tutto si cambia dal profilo.</p>
+<p class="mm-s4-note">{{i:info}}<span>Niente di questo è definitivo: puoi modificarlo quando vuoi. <a href="#">Nel tuo profilo.</a></span></p>
 
 <div class="mm-s4-foot"><a class="btn btn-primary" href="#">Vai alla home</a></div>
 </div>

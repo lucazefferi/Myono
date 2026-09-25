@@ -1,7 +1,21 @@
 <!-- La home: cosa c'è da fare oggi, com'è la settimana, tre numeri. Tutto il resto è a un tocco. -->
+<style>
+  /* Il testo del campo è chat.ask.placeholder, come nel box della home: in un campo vero sta su una
+     riga sola, e qui andava a capo. */
+  .mm-s01-ask > span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* L'invio è un <button>, quindi ha il fianco da 4px in basso a destra: con i 6px di .mm-ask il fianco
+     toccava il bordo del campo. Più aria a destra, e la tessera su di 2px, così è la faccia a stare
+     in mezzo e non faccia più fianco. */
+  .mm-s01-ask { padding-right: 10px; }
+  .mm-s01-ask .mm-round { position: relative; top: -2px; }
+  /* L'avviso è setup.banner.incomplete con il suo comando (setup.banner.action.profile): la frase
+     intera, e il comando in coda alla frase. */
+  .mm-s01-nudge { align-items: flex-start; }
+  .mm-s01-nudge p { padding-top: 2px; }
+</style>
 <div class="mm-phone">
 {{top}}
-<div class="mm-nudge"><p>Completa il profilo: mancano ancora <b>gli obiettivi</b>.</p><a class="mm-link" href="#">Apri</a><span class="mm-round">{{i:x}}</span></div>
+<div class="mm-nudge mm-s01-nudge"><p>Il tuo profilo è incompleto: Hybrx ti sta allenando a intuito. Aggiungi peso, altezza e obiettivi. <a class="mm-link" href="#">Apri il profilo</a></p><span class="mm-round">{{i:x}}</span></div>
 
 <header class="mm-head"><div class="mm-head-text">
   <p class="mm-eyebrow">Venerdì 25 settembre</p>
@@ -50,7 +64,7 @@
 
 <section class="mm-sec"><div class="mm-sec-h"><h2>Il coach</h2></div>
 <div class="card"><div class="mm-note"><span class="mm-ico">{{i:sparkle}}</span><p>Il lungo di sabato è andato bene: a parità di battito il passo è sceso di 8 secondi al chilometro.</p></div>
-<div class="mm-ask"><span>Chiedi qualcosa al coach…</span><span class="mm-round">{{i:send}}</span></div></div></section>
+<div class="mm-ask mm-s01-ask"><span>Chiedi degli allenamenti, delle tendenze o dei dati</span><button class="mm-round" type="button">{{i:send}}</button></div></div></section>
 
 <section class="mm-sec"><div class="mm-sec-h"><h2>Ultima attività</h2><a href="#">Tutte</a></div>
 <div class="card mm-list"><a class="mm-row" href="#"><span class="mm-ico">{{i:sport-running}}</span><div class="mm-txt"><p class="mm-t">Corsa facile</p><p class="mm-s">Ieri, 09:10 · 6:15 al km</p></div><span class="mm-v">8,0<small>km</small></span><span class="mm-chev">{{i:chev-right}}</span></a></div></section>

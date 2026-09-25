@@ -1,5 +1,17 @@
 <!-- Il foglio «Fissa una gara o un evento», passo 1 di 3: prima che cos'è (decide se si continua con il
-     programma o se si fissa la data e basta), poi il giorno e il nome nel riquadro accento. -->
+     programma o se si fissa la data e basta), poi il giorno e il nome nel riquadro accento.
+     TIENE TUTTO QUELLO CHE HA OGGI IL FOGLIO «Aggiungi una gara, evento o obiettivo»
+     (fragments/athlete-events.html), che questo foglio sostituisce: sotto al nome, nella piega
+     «Altri dettagli» chiusa, ci sono la disciplina (gara, test e rientro), l'ora di partenza e la
+     durata prevista (gara e test) e la nota, con le parole e i campi di oggi. Sono tutti facoltativi,
+     ed è la ragione per cui possono stare in una piega chiusa: un campo obbligatorio, o con min e max,
+     dentro a un <details> chiuso blocca l'invio senza dire niente (src/main/resources/templates/CLAUDE.md). Le caselle
+     della durata hanno un tetto (24 h, 1440 min): la piega si apre da sola se l'invio le rifiuta.
+     DUE COMANDI PER GARA E TEST. «Salva la data» la segna e basta, con la parola e il gesto di oggi
+     (event.submit, POST /events): l'offerta del programma arriva dopo, fuori dal foglio. «Avanti»
+     porta ai passi 2 e 3. Rientro, intervento e altro hanno un comando solo, «Fissa la data». A
+     generatore spento, o con un programma già aperto, i passi 2 e 3 non ci sono e il piede è quello
+     di rientro e intervento. -->
 <style>
 .mm-s05b-kinds { grid-template-columns: repeat(6, 1fr); }
 .mm-s05b-kinds > :nth-child(-n+3) { grid-column: span 2; }
@@ -10,6 +22,11 @@
 .mm-s05b-box .mm-field:first-of-type { margin-top: 0; }
 .mm-s05b-in { position: relative; }
 .mm-s05b-in svg { position: absolute; right: 18px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--mut); }
+/* La piega di casa (.card-fold: etichetta in accento a destra, la freccina), e a sinistra cosa c'è
+   dentro, in una frase: chiusa deve comunque dire che la disciplina e l'ora non sono sparite. */
+.mm-s05b-fold { margin-top: 6px; }
+.mm-s05b-fold > summary .mm-s05b-what { order: -1; margin-right: auto; font-family: var(--sans); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--mut); }
+.mm-s05b-note { margin-top: 12px; }
 </style>
 <div class="mm-phone is-sheet">
 <div class="mm-under">{{top}}<header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Gare, eventi e obiettivi</h1><p class="mm-sub">Le tue date, e la strada per arrivarci.</p></div></header></div>
@@ -29,8 +46,18 @@
       <div class="mm-field"><label>Come la chiami?</label>
         <input type="text" value="Maratona di Verona" readonly></div>
     </div>
-    <p class="mm-help" style="margin-top:14px">Una gara o un test continuano con il programma. Rientro, intervento e altro finiscono qui: «Fissa la data».</p>
+    <details class="card-fold mm-s05b-fold">
+      <summary><span class="mm-s05b-what">Disciplina, ora, durata, nota</span><span>Altri dettagli</span><span class="session-detail-mark" aria-hidden="true"></span></summary>
+      <!-- Chiusa nell'immagine; dentro, i campi di oggi di athlete-events.html. -->
+      <div class="mm-field"><label>Di quale disciplina?</label>
+        <select><option>Nessuna in particolare</option><option selected>Corsa</option><option>Palestra</option><option>Camminata</option><option>Trail e trekking</option><option>Nuoto</option></select></div>
+      <div class="mm-field"><label>A che ora parti (facoltativo)</label><input type="time"></div>
+      <div class="mm-field"><label>Quanto pensi che duri (facoltativo)</label>
+        <div class="record-hms"><input class="time-box" type="number" placeholder="h"><input class="time-box" type="number" placeholder="min"></div></div>
+      <div class="mm-field"><label>Vuoi aggiungere qualcosa? Facoltativo.</label><textarea rows="2"></textarea></div>
+    </details>
+    <p class="mm-help mm-s05b-note">«Salva la data» la segna senza programma: te lo offriamo dopo. Rientro, intervento e altro hanno solo «Fissa la data».</p>
   </div>
-  <div class="mm-sheet-foot"><a class="btn btn-primary" href="#">Avanti</a></div>
+  <div class="mm-sheet-foot"><button class="btn btn-secondary" type="button">Salva la data</button><button class="btn btn-primary" type="button">Avanti</button></div>
 </div>
 </div>

@@ -1,21 +1,35 @@
-<!-- Le schede palestra: un elenco, e il + in alto per una nuova. Niente paragrafo di spiegazione. -->
+<!-- Le schede palestra: un elenco, e il + in alto per una nuova. Niente paragrafo di spiegazione: del
+     paragrafo di oggi (plan.intro) resta un pezzo della sua ultima frase, come riga sotto al titolo.
+     Le righe dicono quello che dice la libreria vera - il nome, esercizi e serie (plan.exerciseSets) -
+     e tengono a sinistra la presa per riordinarle (.plan-grip, la stessa della scheda): «deve essere
+     sempre presente anche quando c'è solo una scheda». «Esegui scheda» non sta sulla riga ma nella
+     scheda (08), fermo sopra la barra.
+     «Me la scrive Hybrx» porta dritto alla strada del coach del foglio «Nuova scheda» (07).
+     Gli ultimi allenamenti sono le righe dello storico (09): per la palestra la cifra sono le serie. -->
+<style>
+/* A sinistra, come nella libreria vera («metti a sinistra l'icona per spostare»): app.css la manda in
+   fondo alla riga (order: 9), e il margine la riporta al bordo della tessera. */
+.mm-s06-list .plan-grip { order: -1; margin: 0 -6px 0 -8px; }
+</style>
 <div class="mm-phone">
 {{top}}
-<header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Schede</h1><p class="mm-sub">Le tue schede della palestra.</p></div>
+<header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Schede palestra</h1><p class="mm-sub">Quello che hai in programma.</p></div>
 <div class="mm-actions"><span class="mm-round">{{i:plus}}</span></div></header>
 
 <section class="mm-sec">
-<div class="card mm-list">
-  <a class="mm-row" href="#"><span class="mm-ico">{{i:gym}}</span><div class="mm-txt"><p class="mm-t">Forza A — spinta</p><p class="mm-s">5 esercizi · l'ultima volta mercoledì</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
-  <a class="mm-row" href="#"><span class="mm-ico">{{i:gym}}</span><div class="mm-txt"><p class="mm-t">Forza B — tirata</p><p class="mm-s">5 esercizi · in corso adesso</p></div><span class="mm-chip is-on"><span class="mm-dot"></span>In corso</span></a>
+<div class="card mm-list mm-s06-list">
+  <a class="mm-row" href="#"><span class="plan-grip" aria-hidden="true"></span><span class="mm-ico">{{i:gym}}</span><div class="mm-txt"><p class="mm-t">Forza A — spinta</p><p class="mm-s">5 esercizi · 15 serie</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="plan-grip" aria-hidden="true"></span><span class="mm-ico">{{i:gym}}</span><div class="mm-txt"><p class="mm-t">Forza B — tirata</p><p class="mm-s">5 esercizi · 15 serie</p></div><span class="mm-chip is-on"><span class="mm-dot"></span>In corso</span></a>
 </div></section>
 
-<section class="mm-sec"><div class="card mm-note"><span class="mm-ico">{{i:sparkle}}</span><div class="mm-txt"><p class="mm-t">Fattene preparare una</p><p class="mm-s">Il coach la scrive sui tuoi obiettivi e sui tuoi giorni.</p></div><span class="mm-chev">{{i:chev-right}}</span></div></section>
+<section class="mm-sec"><div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:sparkle}}</span><div class="mm-txt"><p class="mm-t">Me la scrive Hybrx</p><p class="mm-s">Te ne propone una dai tuoi obiettivi</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
 
 <section class="mm-sec"><div class="mm-sec-h"><h2>Gli ultimi allenamenti</h2><a href="#">Tutti</a></div>
 <div class="card mm-list">
-  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>23</b><span>set</span></span><div class="mm-txt"><p class="mm-t">Forza A — spinta</p><p class="mm-s">55 min · 15 serie su 15</p></div><span class="mm-v">+2,5<small>kg squat</small></span></a>
-  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>20</b><span>set</span></span><div class="mm-txt"><p class="mm-t">Forza A — spinta</p><p class="mm-s">55 min · 15 serie su 15</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>23</b><span>set</span></span><div class="mm-txt"><p class="mm-t">Forza A — spinta</p><p class="mm-s">20:30 · 55 min</p></div><span class="mm-v">15 / 15<small>serie</small></span><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>20</b><span>set</span></span><div class="mm-txt"><p class="mm-t">Forza A — spinta</p><p class="mm-s">18:10 · 55 min</p></div><span class="mm-v">15 / 15<small>serie</small></span><span class="mm-chev">{{i:chev-right}}</span></a>
 </div></section>
 {{bar}}
 </div>

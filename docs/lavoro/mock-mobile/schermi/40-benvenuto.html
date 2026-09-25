@@ -4,7 +4,11 @@
      Le barre in alto sono le nove domande, ancora vuote: il benvenuto e la fine non si contano,
      come oggi, perché un numero di passo su una schermata senza domande allunga la strada.
      Niente "Più tardi": dalla configurazione non si esce a metà (DECISIONI, 30/08); le domande
-     facoltative si saltano una per una con "Lo inserisco dopo". -->
+     facoltative si saltano una per una con "Lo inserisco dopo".
+     Le tre righe seguono l'ordine vero di OnboardingStep: il corpo, le misure e le discipline; poi
+     obiettivi, scheda e la settimana proposta; poi note, foto e sincronizzazione, che vengono DOPO
+     la settimana. Il bottone e la nota in fondo hanno le parole dell'app (onboarding.welcome.start,
+     onboarding.editable e .where). -->
 <style>
   /* ---- il guscio della configurazione, uguale in 40-43 ---- */
   .mm-s4.mm-phone { padding-bottom: 124px; }
@@ -18,7 +22,6 @@
   .mm-s4-prog span.skip { background: repeating-linear-gradient(90deg, var(--accent-line) 0 5px, transparent 5px 8px); }
   .mm-s4-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; gap: 10px; padding: 30px 16px 26px; background: linear-gradient(to bottom, transparent, var(--bg) 36%); }
   .mm-s4-foot .btn { margin: 0; min-height: 54px; font-size: 16px; }
-  .mm-s4-foot .btn-secondary { flex: 0 0 auto; width: auto; padding: 0 22px; }
   .mm-s4-note { display: flex; align-items: center; gap: 10px; margin: 16px 20px 0; font-size: 13.5px; color: var(--mut); }
   .mm-s4-note svg { flex: 0 0 18px; width: 18px; height: 18px; color: var(--accent-text); }
 
@@ -42,10 +45,10 @@
 
 <section class="mm-sec" style="margin-top:20px"><div class="card mm-list">
   <div class="mm-row is-tight"><span class="mm-ico is-num">1</span><div class="mm-txt"><p class="mm-t">Chi sei e cosa alleni</p><p class="mm-s">Le sole due domande obbligatorie</p></div></div>
-  <div class="mm-row is-tight"><span class="mm-ico is-num">2</span><div class="mm-txt"><p class="mm-t">Obiettivi, scheda e note</p><p class="mm-s">Se vuoi: si possono lasciare a dopo</p></div></div>
-  <div class="mm-row is-tight"><span class="mm-ico is-num">3</span><div class="mm-txt"><p class="mm-t">La tua prima settimana</p><p class="mm-s">Proposta dal coach, approvata da te</p></div></div>
+  <div class="mm-row is-tight"><span class="mm-ico is-num">2</span><div class="mm-txt"><p class="mm-t">Obiettivi, scheda e settimana</p><p class="mm-s">Proposta dal coach, approvata da te</p></div></div>
+  <div class="mm-row is-tight"><span class="mm-ico is-num">3</span><div class="mm-txt"><p class="mm-t">Note, foto e sincronizzazione</p><p class="mm-s">Se vuoi: si possono lasciare a dopo</p></div></div>
 </div></section>
-<p class="mm-s4-note">{{i:info}}Niente è definitivo: tutto si cambia dal profilo.</p>
+<p class="mm-s4-note">{{i:info}}<span>Niente di questo è definitivo: puoi modificarlo quando vuoi. Nel tuo profilo.</span></p>
 
-<div class="mm-s4-foot"><a class="btn btn-primary" href="#">Cominciamo</a></div>
+<div class="mm-s4-foot"><a class="btn btn-primary" href="#">Iniziamo</a></div>
 </div>

@@ -1,14 +1,19 @@
-<!-- Il foglio del +: un pasto si scrive o si fotografa, e il controllo a segmenti sceglie fra i due
-     invece di due campi uno sotto l'altro. I numeri sono una stima del coach; chi li sa già (dall'etichetta,
-     da una bilancia che li calcola) li scrive sotto, e la stima non serve. -->
+<!-- Il foglio del + (nutrition.log.*: «Registra un pasto», e «Registra» per mandarlo): un pasto si
+     scrive o si fotografa, e il controllo a segmenti sceglie fra i due invece di due campi uno sotto
+     l'altro. I numeri sono una stima del coach; chi li sa già (dall'etichetta, da una bilancia che li
+     calcola) li scrive sotto, e la stima non serve. I numeri scritti a mano sono «Nuovo» in
+     SCHERMATE.md: oggi un pasto si corregge solo riscrivendone le parole. -->
 <style>
-  .mm-s15b-macros { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 8px; }
-  .mm-s15b-macros label { display: block; margin: 0 0 6px; font-family: var(--sans); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; text-align: center; color: var(--mut); }
-  .mm-s15b-macros input { padding: 11px 10px; text-align: center; }
+  .mm-s15b-macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mm-s15b-macros label { display: block; margin: 0 0 6px; font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; text-align: center; color: var(--mut); white-space: nowrap; }
+  /* Senza le frecce del campo numerico: Chromium tiene loro il posto a destra anche nascoste, e
+     «kcal» e «g» uscivano spostati a sinistra del centro. */
+  .mm-s15b-macros input { padding: 11px 6px; text-align: center; appearance: textfield; }
+  .mm-s15b-macros input::-webkit-inner-spin-button { appearance: none; margin: 0; }
   .mm-s15b-opt { font-family: var(--sans); font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--mut2); margin-left: 6px; }
-  .mm-sheet .mm-seg { margin-bottom: 18px; }
-  .mm-sheet .mm-seg > span { gap: 6px; display: flex; align-items: center; justify-content: center; }
-  .mm-sheet .mm-seg svg { width: 17px; height: 17px; }
+  .mm-s15b-seg { margin-bottom: 18px; }
+  .mm-s15b-seg > span { gap: 6px; display: flex; align-items: center; justify-content: center; }
+  .mm-s15b-seg svg { width: 17px; height: 17px; }
 </style>
 <div class="mm-phone is-sheet">
 <div class="mm-under">{{top}}<header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Alimentazione</h1><p class="mm-sub">Oggi, venerdì 25 settembre.</p></div></header>
@@ -16,21 +21,21 @@
 <div class="mm-scrim"></div>
 <div class="mm-sheet">
   <div class="mm-grab"></div>
-  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Oggi · 16:40</p><h2>Aggiungi un pasto</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
+  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Oggi · 16:40</p><h2>Registra un pasto</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
   <div class="mm-sheet-body">
-    <div class="mm-seg"><span class="is-on">{{i:edit}}Scrivi</span><span>{{i:camera}}Fotografa</span></div>
+    <div class="mm-seg mm-s15b-seg"><span class="is-on">{{i:edit}}Scrivi</span><span>{{i:camera}}Fotografa</span></div>
     <div class="mm-field"><label>Cosa hai mangiato?</label>
       <textarea rows="3" placeholder="Es. 60 g di orzo, 150 g di pollo e un'insalata"></textarea>
       <p class="mm-help">Con le quantità, anche a occhio. Più cose in una riga sola costano una volta.</p></div>
     <div class="mm-field"><label>I numeri, se li sai <span class="mm-s15b-opt">facoltativo</span></label>
       <div class="mm-s15b-macros">
         <div><label>Calorie</label><input type="number" placeholder="kcal"></div>
-        <div><label>Carbo</label><input type="number" placeholder="g"></div>
-        <div><label>Prot</label><input type="number" placeholder="g"></div>
+        <div><label>Carboidrati</label><input type="number" placeholder="g"></div>
+        <div><label>Proteine</label><input type="number" placeholder="g"></div>
         <div><label>Grassi</label><input type="number" placeholder="g"></div>
       </div>
-      <p class="mm-help">Lasciali vuoti e li stima il coach: usa un'interazione AI.</p></div>
+      <p class="mm-help">Lasciali vuoti e li stima il coach: usa una interazione AI.</p></div>
   </div>
-  <div class="mm-sheet-foot"><a class="btn btn-primary checkin-submit" href="#">Salva</a></div>
+  <div class="mm-sheet-foot"><button class="btn btn-primary checkin-submit" type="button">Registra</button></div>
 </div>
 </div>

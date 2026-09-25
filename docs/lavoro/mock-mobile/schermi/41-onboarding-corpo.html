@@ -4,7 +4,10 @@
      misurano - peso, altezza con − e +, il sesso a pastiglie. Nome e data di nascita arrivano dalla
      registrazione e si vedono in una riga sola. Che atleta sei, stile di vita e FC massima sono la
      schermata dopo, nello stesso passo (la barra non avanza), e sono facoltative.
-     Sotto, fermi: Indietro e Avanti. -->
+     Sotto, fermo, solo Avanti: è la prima domanda, e come oggi non ha un passo prima (il benvenuto
+     non chiede niente, OnboardingService.previousBefore lo salta) né «Lo inserisco dopo», perché è
+     obbligatoria. Titolo, riga sotto e nota sul sesso sono le parole di onboarding.body.* e
+     profile.sexHint. -->
 <style>
   /* ---- il guscio della configurazione, uguale in 40-43 ---- */
   .mm-s4.mm-phone { padding-bottom: 124px; }
@@ -18,7 +21,6 @@
   .mm-s4-prog span.skip { background: repeating-linear-gradient(90deg, var(--accent-line) 0 5px, transparent 5px 8px); }
   .mm-s4-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; gap: 10px; padding: 30px 16px 26px; background: linear-gradient(to bottom, transparent, var(--bg) 36%); }
   .mm-s4-foot .btn { margin: 0; min-height: 54px; font-size: 16px; }
-  .mm-s4-foot .btn-secondary { flex: 0 0 auto; width: auto; padding: 0 22px; }
 
   /* ---- solo il corpo ---- */
   .mm-s41-body { margin: 22px 16px 0; }
@@ -30,7 +32,7 @@
 <div class="mm-s4-top"><img class="logo-mark" src="/img/hybrx-mark.png" width="1800" height="475" alt="Hybrx"><span class="mm-s4-count">Passo 1 di 9</span></div>
 <div class="mm-s4-prog"><span class="now"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 
-<header class="mm-head"><div class="mm-head-text"><p class="mm-eyebrow">Tu · obbligatoria</p><h1 class="mm-h1">Il tuo corpo</h1><p class="mm-sub">Servono per le calorie e per le formule.</p></div></header>
+<header class="mm-head"><div class="mm-head-text"><p class="mm-eyebrow">Tu · obbligatoria</p><h1 class="mm-h1">Parlami di te</h1><p class="mm-sub">Peso e altezza danno le calorie; la data di nascita dà le zone cardiache.</p></div></header>
 
 <section class="mm-sec" style="margin-top:18px"><div class="card mm-list">
   <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:person}}</span><div class="mm-txt"><p class="mm-t">Giulia Rossi</p><p class="mm-s">Nata il 14/03/1993 · dalla registrazione</p></div><span class="mm-chev">{{i:edit}}</span></a>
@@ -38,13 +40,13 @@
 
 <div class="mm-s41-body">
   <div class="mm-field"><label>Peso</label>
-    <div class="mm-stepper"><span class="mm-round">−</span><b>62,0<small>kg</small></b><span class="mm-round">{{i:plus}}</span></div></div>
+    <div class="mm-stepper"><span class="mm-round">{{i:minus}}</span><b>62,0<small>kg</small></b><span class="mm-round">{{i:plus}}</span></div></div>
   <div class="mm-field"><label>Altezza</label>
-    <div class="mm-stepper"><span class="mm-round">−</span><b>168<small>cm</small></b><span class="mm-round">{{i:plus}}</span></div></div>
+    <div class="mm-stepper"><span class="mm-round">{{i:minus}}</span><b>168<small>cm</small></b><span class="mm-round">{{i:plus}}</span></div></div>
   <div class="mm-field"><label>Sesso</label>
     <div class="mm-pills c2"><span class="mm-pill is-on">Donna</span><span class="mm-pill">Uomo</span></div>
-    <p class="mm-help">Solo per le formule: metabolismo e massa grassa.</p></div>
+    <p class="mm-help">Serve solo alle formule: metabolismo basale e stima della massa grassa sono equazioni diverse per uomo e donna.</p></div>
 </div>
 
-<div class="mm-s4-foot"><a class="btn btn-secondary" href="#">Indietro</a><a class="btn btn-primary" href="#">Avanti</a></div>
+<div class="mm-s4-foot"><a class="btn btn-primary" href="#">Avanti</a></div>
 </div>

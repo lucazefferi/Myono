@@ -1,6 +1,9 @@
 <!-- Una scheda nuova: non più una pagina con una carta e un modulo dentro, ma il foglio che si apre dal
-     + di «Schede». Il primo passo sceglie la strada, e le strade sono tre: oggi la foto sta in un'altra
-     pagina (Importa una scheda, in fondo all'elenco), e chi non la conosce non la trova. -->
+     + di «Schede palestra». Il primo passo sceglie la strada, e le strade sono tre: oggi la foto sta in
+     un'altra piega (Importa una scheda, sotto a «Crea una nuova scheda»), e chi non la conosce non la
+     trova. Le parole sono quelle del modulo di oggi (plan.createWizard.*): «Me la scrive Hybrx» e «La
+     scrivo io»; sotto, quando la strada è Hybrx, la riga del costo, che oggi sta sopra a «Proponimi una
+     scheda». La foto tiene la regola di oggi: un giorno di allenamento alla volta (plan.scan.oneDay). -->
 <style>
 .mm-s07-choices { display: grid; gap: 10px; }
 .mm-s07-choice { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--field); }
@@ -14,27 +17,27 @@
 </style>
 <div class="mm-phone is-sheet">
 <div class="mm-under">{{top}}
-  <header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Schede</h1><p class="mm-sub">Le tue schede della palestra.</p></div>
+  <header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Schede palestra</h1><p class="mm-sub">Quello che hai in programma.</p></div>
   <div class="mm-actions"><span class="mm-round">{{i:plus}}</span></div></header>
   <section class="mm-sec"><div class="card mm-list">
-    <div class="mm-row"><span class="mm-ico">{{i:gym}}</span><div class="mm-txt"><p class="mm-t">Forza A — spinta</p><p class="mm-s">5 esercizi · l'ultima volta mercoledì</p></div></div>
-    <div class="mm-row"><span class="mm-ico">{{i:gym}}</span><div class="mm-txt"><p class="mm-t">Forza B — tirata</p><p class="mm-s">5 esercizi · in corso adesso</p></div></div>
+    <div class="mm-row"><span class="mm-ico">{{i:gym}}</span><div class="mm-txt"><p class="mm-t">Forza A — spinta</p><p class="mm-s">5 esercizi · 15 serie</p></div></div>
+    <div class="mm-row"><span class="mm-ico">{{i:gym}}</span><div class="mm-txt"><p class="mm-t">Forza B — tirata</p><p class="mm-s">5 esercizi · 15 serie</p></div></div>
   </div></section>
 </div>
 <div class="mm-scrim"></div>
 <div class="mm-sheet">
   <div class="mm-grab"></div>
-  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Schede</p><h2>Nuova scheda</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
+  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Nuova scheda</p><h2>Crea una nuova scheda</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
   <div class="mm-steps"><span class="on"></span><span></span><span></span></div>
   <div class="mm-sheet-body">
-    <div class="mm-field"><label>Come la vuoi fare?</label>
+    <div class="mm-field"><label>Come vuoi farla?</label>
       <div class="mm-s07-choices">
-        <div class="mm-s07-choice is-on"><span class="mm-ico">{{i:sparkle}}</span><div class="mm-txt"><p class="mm-t">Me la prepara il coach</p><p class="mm-s">Dai tuoi obiettivi, e la correggi</p></div><span class="mm-s07-radio"></span></div>
-        <div class="mm-s07-choice"><span class="mm-ico">{{i:edit}}</span><div class="mm-txt"><p class="mm-t">La scrivo io</p><p class="mm-s">Esercizi, serie e carichi, a mano</p></div><span class="mm-s07-radio"></span></div>
-        <div class="mm-s07-choice"><span class="mm-ico">{{i:camera}}</span><div class="mm-txt"><p class="mm-t">Fotografa una scheda</p><p class="mm-s">Carta o screenshot che hai già</p></div><span class="mm-s07-radio"></span></div>
+        <div class="mm-s07-choice is-on"><span class="mm-ico">{{i:sparkle}}</span><div class="mm-txt"><p class="mm-t">Me la scrive Hybrx</p><p class="mm-s">Te ne propone una dai tuoi obiettivi</p></div><span class="mm-s07-radio"></span></div>
+        <div class="mm-s07-choice"><span class="mm-ico">{{i:edit}}</span><div class="mm-txt"><p class="mm-t">La scrivo io</p><p class="mm-s">Esercizio per esercizio, a mano</p></div><span class="mm-s07-radio"></span></div>
+        <div class="mm-s07-choice"><span class="mm-ico">{{i:camera}}</span><div class="mm-txt"><p class="mm-t">Fotografa una scheda</p><p class="mm-s">Foto o screenshot, un giorno alla volta</p></div><span class="mm-s07-radio"></span></div>
       </div>
-      <p class="mm-help">Tre domande, poi la proposta: niente viene creato finché non premi «Crea scheda». I carichi li metti tu alla prima seduta.</p></div>
+      <p class="mm-help">Una interazione di quelle di oggi. I carichi restano da mettere a te: nessuno sa quanto sollevi.</p></div>
   </div>
-  <div class="mm-sheet-foot"><a class="btn btn-primary checkin-submit" href="#">Avanti</a></div>
+  <div class="mm-sheet-foot"><button class="btn btn-primary checkin-submit" type="button">Avanti</button></div>
 </div>
 </div>
