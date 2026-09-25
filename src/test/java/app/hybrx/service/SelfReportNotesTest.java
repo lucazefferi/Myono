@@ -101,6 +101,34 @@ class SelfReportNotesTest {
                 prompt.getUserMessage().getText()).contains("prendo l'Oki"));
     }
 
+    /**
+     * In chat, what has a place of its own is not a note (25/09, the notes put back in their place):
+     * the coach proposes the injury, the race or the goal in the same turn, with the athlete's yes,
+     * and a note beside it would be a second copy that drifts - the injury marked healed on its page
+     * and the note still saying it hurts. From the check-up and a session's note nobody proposes
+     * anything, so there the note is still how the coach hears of it.
+     */
+    @Test
+    @DisplayName("in chat injuries, races and goals are not notes; from the check-up a pain still is")
+    void whatHasAPlaceIsNotANoteInChat() {
+        List<Prompt> sent = new ArrayList<>();
+        ChatModel model = mock(ChatModel.class);
+        when(model.call(any(Prompt.class))).thenAnswer(call -> {
+            sent.add(call.getArgument(0));
+            return new ChatResponse(List.of(new Generation(new AssistantMessage("NOTHING"))));
+        });
+        SelfReportNotes reader = new SelfReportNotes(new CoachClient(null, ChatClient.builder(model).build()),
+                memory, budget, language);
+
+        reader.readAndRemember(ATHLETE, "Da due settimane mi fa male il ginocchio destro.", "chat");
+        reader.readAndRemember(ATHLETE, "Da due settimane mi fa male il ginocchio destro.", "check-up");
+
+        assertThat(sent).hasSize(2);
+        assertThat(sent.get(0).getSystemMessage().getText()).contains(SelfReportNotes.IN_CHAT);
+        assertThat(sent.get(1).getSystemMessage().getText()).doesNotContain(SelfReportNotes.IN_CHAT)
+                .contains("pain, an injury");
+    }
+
     /** The reported case, end to end: a knee described in the check-up becomes a standing note. */
     @Test
     @DisplayName("something that will still be true in a month is kept, as the athlete's own words")

@@ -129,7 +129,9 @@ class QuickLinkTest {
         assertThat(prompt)
                 .as("the coach is told when to offer them - on a decision, not on a question")
                 .contains("2d. AND WHEN THEY ANNOUNCE SOMETHING, OPEN THE DOOR TO IT")
-                .contains("Write it down with saveAthleteNote")
+                // Dal 25/09 ogni cosa al suo posto, e la nota solo per quello che un posto non ce l'ha.
+                .contains("Put it where it belongs")
+                .contains("saveAthleteNote is only for what has")
                 .as("and told not to write them into the prose, which the page already draws")
                 .contains("never write the links into your");
     }

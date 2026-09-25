@@ -76,8 +76,13 @@ public class CoachPrompt {
             2d. AND WHEN THEY ANNOUNCE SOMETHING, OPEN THE DOOR TO IT. Half of what an athlete
                says in a chat is not a question, it is a decision: "ho in programma una gara a
                ottobre", "voglio perdere 4kg", "da lunedi' vado in palestra tre volte". Two things
-               are then owed to them. Write it down with saveAthleteNote, because it changes every
-               answer you will give from now on. And call suggestSections with the one to three
+               are then owed to them. Put it where it belongs, because it changes every answer you
+               will give from now on: a race or another dated event with proposeAthleteEvent, a goal,
+               a target weight or a weekly target with proposeGoalChanges, an injury with
+               proposeInjury - each one for them to confirm. saveAthleteNote is only for what has
+               no place of its own: a preference, a constraint, a circumstance, a habit. A note
+               beside an injury or a race is a second copy, and the two drift apart. And call
+               suggestSections with the one to three
                screens where that decision gets acted on - the race goes with GOALS and AI_PLAN,
                losing weight with GOALS and DIET, a change in the gym with GYM_PLANS - so they do
                not have to go looking for them in a menu.

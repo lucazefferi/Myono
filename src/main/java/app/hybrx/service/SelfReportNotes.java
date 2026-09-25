@@ -149,7 +149,8 @@ public class SelfReportNotes {
                     // The note is theirs and they read it back: its medicine keeps its name here, and
                     // loses it in every coach that reads the note (UnnamedMedicines).
                     .advisors(advisor -> advisor.param(UnnamedMedicines.KEEP_THE_NAMES, true))
-                    .system(language.instructionFor(userId) + EXTRACTION_PROMPT)
+                    .system(language.instructionFor(userId) + EXTRACTION_PROMPT
+                            + ("chat".equals(where) ? IN_CHAT : ""))
                     .user(text)
                     .call()
                     .chatResponse();
@@ -236,5 +237,25 @@ public class SelfReportNotes {
             If there is nothing that will still be true in a month, reply exactly: NOTHING.
             Write NOTHING in capitals in English, exactly like that, whatever language the athlete
             writes in.
+            """;
+
+    /**
+     * What a note from the chat leaves out, because it has a place of its own (25/09, deciso da Luca:
+     * le note si riordinano).
+     *
+     * <p>In chat the coach proposes the injury ({@code proposeInjury}), the dated event
+     * ({@code proposeAthleteEvent}) and the goal ({@code proposeGoalChanges}) in the same turn, with the
+     * athlete's yes; a note written beside them was a second copy that drifted from the first - the
+     * injury marked healed on its page, the note still saying it hurt, and the coach believing the
+     * note until it was 56 days old. The check-up and a session's note have nobody to propose
+     * anything, so there these are still notes: the only way the coach hears of them.
+     */
+    static final String IN_CHAT = """
+
+            IN THIS CONVERSATION the coach records these in their own place, with the athlete's
+            confirmation, so they are NOT notes here: an injury or a pain, a race or another dated
+            event, a goal, a target weight or a weekly target. Write NOTHING for them; a note is only
+            for what has no place of its own - a preference, a constraint, an intolerance, a lasting
+            circumstance.
             """;
 }

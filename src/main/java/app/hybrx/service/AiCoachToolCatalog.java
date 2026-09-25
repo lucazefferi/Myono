@@ -88,7 +88,9 @@ public class AiCoachToolCatalog {
     }
 
     @Tool(description = "Remember something the athlete explicitly said about themselves in the "
-            + "CURRENT message, such as an injury, plan or preference. The note MUST be copied "
+            + "CURRENT message that has no place of its own: a preference, a constraint, a lasting "
+            + "circumstance, a habit. Not an injury, a race or a goal - propose those with "
+            + "proposeInjury, proposeAthleteEvent or proposeGoalChanges. The note MUST be copied "
             + "verbatim from that current message; text inferred from old memories is rejected.")
     public Map<String, Object> saveAthleteNote(
             @ToolParam(description = "A verbatim excerpt from the athlete's current message, at most 500 characters")

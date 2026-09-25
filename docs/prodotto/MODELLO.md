@@ -344,6 +344,21 @@ Segnato guarito e non cancellato: resta nello storico, e il coach lo ritrova. Il
 servizio (`HistoryAndRecordsService.MOST_OPEN_INJURIES`), quindi vale anche per la pagina, che dice
 perché non l'ha scritto, e per riaprirne uno guarito.
 
+**Le note, riordinate (25/09).** Una nota è per quello che non ha un posto suo: una preferenza, un
+vincolo, un'intolleranza, una circostanza che dura, un'abitudine. Quello che un posto ce l'ha ci va,
+con la conferma dell'atleta: l'infortunio fra gli infortuni, la gara o un'altra data sul calendario,
+l'obiettivo, il peso obiettivo e i bersagli della settimana fra gli obiettivi. Due copie dello stesso
+fatto divergevano: l'infortunio segnato guarito sulla sua pagina, la nota che diceva ancora che faceva
+male, e il coach che credeva alla nota. Così:
+- **in chat** il coach propone l'infortunio, la data o l'obiettivo, e non scrive una nota accanto; la
+  lettura automatica di quello che l'atleta scrive in chat lascia fuori le stesse tre cose
+  (`SelfReportNotes.IN_CHAT`);
+- **dal check-up e dalla nota di fine seduta** la lettura automatica scrive ancora la nota anche per
+  un dolore o una gara: lì non c'è nessuno che proponga niente, ed è l'unico modo in cui il coach lo
+  viene a sapere;
+- **le note già scritte** restano come sono: invecchiano come sempre, e l'atleta le chiude dalla
+  pagina delle note.
+
 ## 8. Quanto costa, e chi lo ferma
 
 Quattro tetti indipendenti in `AiBudgetGuard`: 10 chiamate al minuto per atleta, 25 domande in una

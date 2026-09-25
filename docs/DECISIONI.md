@@ -103,6 +103,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (10) — Il secondo controllo delle risposte, fatto dal modello
 - 2026-09-25 (7) — Il contesto del coach, passi 1 e 2: sapere quanto la cache risparmia, e darle il prompt nell'ordine giusto
 - 2026-09-25 (8) — Il contesto del coach, passo 3: la storia lunga, quando la domanda la chiede
+- 2026-09-25 (11) — Le note tornano a dire quello che nessun'altra parte dell'app sa
 - 2026-09-25 (9) — Al più dieci infortuni aperti, e il coach chiede quale è guarito
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
@@ -19733,3 +19734,35 @@ parola per parola, così la regola resta una - e risponde con una parola: `OK`, 
   quello che fa male.
 - **Le risposte buone trattenute dalle regole** (S-228) restano: un controllo in più può solo
   trattenere, non liberare.
+
+## 2026-09-25 (11) — Le note tornano a dire quello che nessun'altra parte dell'app sa
+
+Deciso da Luca il 25/09 (*«Riordina le note adesso»*), dopo la domanda *«hanno ancora senso le note
+AI?»*. Sì, ma per meno cose di quelle che scrivevano.
+
+**Prima.** Un dolore, una gara o un obiettivo raccontati in chat diventavano una nota: la scriveva la
+lettura automatica di ogni messaggio (`SelfReportNotes`), e la regola 2d del coach gli chiedeva di
+scriverla anche lui. Ma infortuni, date e obiettivi hanno ormai un posto loro, con una pagina e una
+data. Due copie dello stesso fatto divergevano: l'infortunio segnato guarito sulla sua pagina, la nota
+che diceva ancora che faceva male, e il coach che la trattava da vera finché non compiva 56 giorni.
+E le 60 note del prompt si riempivano di cose che il coach vede già altrove.
+
+**Adesso.**
+- **In chat** il coach mette ogni cosa al suo posto, sempre con la conferma dell'atleta:
+  `proposeInjury`, `proposeAthleteEvent`, `proposeGoalChanges`. `saveAthleteNote` resta per quello
+  che non ha un posto: preferenze, vincoli, circostanze, abitudini (regola 2d e la descrizione dello
+  strumento).
+- **La lettura automatica della chat** lascia fuori le stesse tre cose (`SelfReportNotes.IN_CHAT`).
+- **Dal check-up e dalla nota di fine seduta** le scrive ancora. Lì non c'è un coach che proponga
+  niente, e la nota è l'unico modo in cui un dolore scritto la sera arriva al coach
+  (`SelfReportNotesTest`, le due fonti a confronto).
+
+**Non fatto, di proposito.**
+- **Le note già scritte non si toccano.** Nessuna cancellazione e nessuna conversione in infortuni o
+  date: sarebbe il modello a decidere che cosa una nota vecchia volesse dire, sui dati di salute
+  dell'atleta, senza chiederglielo.
+- **Il server non rifiuta una nota su un infortunio** scritta dal coach: distinguere a parole «male
+  al ginocchio» da «preferisce non correre in discesa» è lo stesso inseguimento dell'elenco di forme
+  (§13.10). Lo tengono la regola e la descrizione dello strumento.
+- **Il riassunto notturno delle conversazioni vecchie** resta com'è: è la memoria lunga, e quello
+  che l'atleta ha raccontato mesi fa è storia, non un secondo registro.
