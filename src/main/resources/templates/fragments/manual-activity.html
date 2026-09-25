@@ -176,19 +176,9 @@
               un modulo che non parte e non dice perche' - la trappola scritta in CLAUDE.md.
             */-->
             <p class="manual-field-label" th:text="#{manual.field.duration}">Duration</p>
-            <div class="manual-distance">
-                <span class="manual-wheel">
-                    <input id="manual-h" name="durationH" type="number" min="0" max="12"
-                           inputmode="numeric" autocomplete="off" placeholder="0"
-                           th:attr="aria-label=#{manual.field.duration.hours}">
-                    <span class="manual-wheel-unit" th:text="#{unit.hours}">h</span>
-                </span>
-                <span class="manual-wheel">
-                    <input id="manual-min" name="durationMin" type="number" min="0" max="720"
-                           inputmode="numeric" autocomplete="off" placeholder="45"
-                           th:attr="aria-label=#{manual.field.duration.minutes}">
-                    <span class="manual-wheel-unit" th:text="#{unit.minutes}">min</span>
-                </span>
+            <div class="record-hms">
+                <span th:replace="~{fragments/time-box :: box('durationH', 'manual-h', #{unit.hours}, null, #{manual.field.duration.hours}, 12)}"></span>
+                <span th:replace="~{fragments/time-box :: box('durationMin', 'manual-min', #{unit.minutes}, null, #{manual.field.duration.minutes}, 720)}"></span>
             </div>
 
             <p class="manual-entry-note" th:text="#{manual.one-at-a-time}">

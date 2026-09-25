@@ -54,17 +54,21 @@ public record ActivityDetail(
         return clock(recordedSeconds);
     }
 
-    /** The three boxes of the effective-time field, filled with the working time. */
+    /**
+     * The three boxes of the effective-time field: the athlete's own time when there is one, empty
+     * otherwise - the boxes then show their unit in grey, and saving them empty keeps the device's
+     * time, which the hint under them spells out.
+     */
     public Integer hoursPart() {
-        return durationSeconds == null ? null : durationSeconds / 3600;
+        return effective ? durationSeconds / 3600 : null;
     }
 
     public Integer minutesPart() {
-        return durationSeconds == null ? null : durationSeconds % 3600 / 60;
+        return effective ? durationSeconds % 3600 / 60 : null;
     }
 
     public Integer secondsPart() {
-        return durationSeconds == null ? null : durationSeconds % 60;
+        return effective ? durationSeconds % 60 : null;
     }
 
     private static String clock(Integer seconds) {

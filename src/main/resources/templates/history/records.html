@@ -162,21 +162,9 @@
                                     <label th:for="${foglio} + '-h'"
                                            th:text="#{records.field.time}">Your time</label>
                                     <div class="record-hms">
-                                        <input name="hours" type="number" min="0" max="24"
-                                               inputmode="numeric" th:id="${foglio} + '-h'"
-                                               th:value="${row.hasMine()} ? ${row.mine().hours()} : null"
-                                               th:attr="aria-label=#{records.field.hours}">
-                                        <span aria-hidden="true">h</span>
-                                        <input name="minutes" type="number" min="0" max="59"
-                                               inputmode="numeric"
-                                               th:value="${row.hasMine()} ? ${row.mine().minutes()} : null"
-                                               th:attr="aria-label=#{records.field.minutes}">
-                                        <span aria-hidden="true">m</span>
-                                        <input name="seconds" type="number" min="0" max="59"
-                                               inputmode="numeric"
-                                               th:value="${row.hasMine()} ? ${row.mine().seconds()} : null"
-                                               th:attr="aria-label=#{records.field.seconds}">
-                                        <span aria-hidden="true">s</span>
+                                        <span th:replace="~{fragments/time-box :: box('hours', ${foglio} + '-h', #{unit.hours}, ${row.hasMine()} ? ${row.mine().hours()} : null, #{records.field.hours}, 24)}"></span>
+                                        <span th:replace="~{fragments/time-box :: box('minutes', null, #{unit.minutes}, ${row.hasMine()} ? ${row.mine().minutes()} : null, #{records.field.minutes}, 59)}"></span>
+                                        <span th:replace="~{fragments/time-box :: box('seconds', null, #{unit.seconds}, ${row.hasMine()} ? ${row.mine().seconds()} : null, #{records.field.seconds}, 59)}"></span>
                                     </div>
                                 </th:block>
                                 <th:block th:unless="${area.measure().name() == 'TIME'}">
@@ -361,15 +349,9 @@
                 <div data-record-measure="time">
                     <label for="rec-h" th:text="#{records.field.time}">Your time</label>
                     <div class="record-hms">
-                        <input id="rec-h" name="hours" type="number" min="0" max="24"
-                               inputmode="numeric" th:attr="aria-label=#{records.field.hours}">
-                        <span aria-hidden="true">h</span>
-                        <input name="minutes" type="number" min="0" max="59"
-                               inputmode="numeric" th:attr="aria-label=#{records.field.minutes}">
-                        <span aria-hidden="true">m</span>
-                        <input name="seconds" type="number" min="0" max="59"
-                               inputmode="numeric" th:attr="aria-label=#{records.field.seconds}">
-                        <span aria-hidden="true">s</span>
+                        <span th:replace="~{fragments/time-box :: box('hours', 'rec-h', #{unit.hours}, null, #{records.field.hours}, 24)}"></span>
+                        <span th:replace="~{fragments/time-box :: box('minutes', null, #{unit.minutes}, null, #{records.field.minutes}, 59)}"></span>
+                        <span th:replace="~{fragments/time-box :: box('seconds', null, #{unit.seconds}, null, #{records.field.seconds}, 59)}"></span>
                     </div>
                 </div>
 

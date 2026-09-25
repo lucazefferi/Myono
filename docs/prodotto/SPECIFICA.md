@@ -333,9 +333,12 @@ informativo senza vendor lock-in.
 ### RF-08 — Dettaglio attività
 
 - **[v4.11] (2026-09-25)** Il tempo si scrive come orologio (28:59), ed è il tempo di lavoro
-  (RF-07); sotto le metriche, piegato, il **tempo effettivo**: ore, minuti e secondi già pieni,
-  il tempo del dispositivo detto nella frase sotto, e il salva. Un tempo scritto dall'atleta cambia
-  il nome della metrica in «Tempo effettivo».
+  (RF-07); sotto le metriche, piegato, il **tempo effettivo**: tre caselle con dentro, in grigio,
+  h, min e sec (vuote finché l'atleta non ha scritto un tempo suo; la cifra scritta prende il posto
+  dell'unità), il tempo del dispositivo detto nella frase sotto, e il salva. Un tempo scritto
+  dall'atleta cambia il nome della metrica in «Tempo effettivo». Ogni campo in cui si scrive una
+  durata - record, gare e risultati, attività a mano, durata della seduta, sedute pianificate - ha
+  la sua unità dentro allo stesso modo, e nessuna lettera accanto.
 - Header con metriche di sintesi; grafici temporali (Chart.js) per FC, passo/velocità,
   potenza, cadenza e quota, ove presenti nel file.
   > **[v4.8] (2026-09-24)** Promesso qui dall'inizio, disegnato solo da oggi: i grafici erano FC,

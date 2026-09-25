@@ -45,7 +45,8 @@ class TheStatedDurationSitsUnderTheDateTest {
 
         assertThat(html).contains("/duration\"")
                 .containsPattern("name=\"minutes\"[^>]*value=\"60\"")
-                .contains("Quanto è durato (minuti)")
+                .contains("Quanto è durato")
+                .containsPattern("name=\"minutes\"[^>]*placeholder=\"min\"")
                 .as("e la riga sotto l'orologio non dice piu' che e' lui la durata registrata")
                 .contains("Verrà registrata la durata che hai scritto: 60 minuti.")
                 .doesNotContain("la durata che verra' registrata");

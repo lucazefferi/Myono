@@ -94,9 +94,11 @@
                         <span class="planned-field">
                             <label th:for="'min-' + ${entry.id()}"
                                    th:text="#{planned.field.duration}">Minutes</label>
-                            <input type="text" th:id="'min-' + ${entry.id()}" name="durationMin"
-                                   inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN}"
-                                   th:value="${entry.durationMin()}">
+                            <!--/* Il tetto calcolato qui: T(...) negli argomenti di un frammento e' vietato. */-->
+                            <th:block th:with="durationMax=${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN}">
+                                <span th:replace="~{fragments/time-box :: textBox('durationMin', 'min-' + ${entry.id()},
+                                        #{unit.minutes}, ${entry.durationMin()}, ${durationMax})}"></span>
+                            </th:block>
                         </span>
                     </div>
                     <span class="planned-field" th:if="${!#lists.isEmpty(plans)}">

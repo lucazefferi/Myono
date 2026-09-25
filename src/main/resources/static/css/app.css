@@ -15557,22 +15557,24 @@ button.session-share {
    "Con discipline di velocita' deve chiedere il tuo tempo e tre sezioni apposite h:m:s." Tre
    caselle non hanno un formato da indovinare: in una sola, "42:07" e "1:42" sono due cose diverse
    a seconda di come le si legge, e chi le scrive non sa quale delle due il server capira'.
-   Le lettere fra una e l'altra sono decorazione - l'etichetta vera di ogni casella e' il suo
-   aria-label, perche' una "h" letta ad alta voce non dice "ore". */
+   L'unita' di ogni casella e' il suo segnaposto (fragments/time-box): "h, min, sec non a destra
+   ma dentro", e la cifra scritta la sostituisce. L'etichetta vera e' l'aria-label, perche' una
+   "h" letta ad alta voce non dice "ore". */
 .record-hms {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 .record-hms input { flex: 1 1 0; min-width: 0; text-align: center; }
-.record-hms > span {
-  flex: 0 0 auto;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--mut);
+/* Le frecce del campo numerico, su un desktop, coprono la meta' destra di un segnaposto centrato:
+   "min" diventa "m". Come per input.session-box. */
+.time-box::-webkit-outer-spin-button,
+.time-box::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
 }
+.time-box { appearance: textfield; }
 
 /* ---------- lo storico degli infortuni ----------
 

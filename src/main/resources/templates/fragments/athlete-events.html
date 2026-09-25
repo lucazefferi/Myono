@@ -183,12 +183,8 @@
                  accetta secondi e poi li butta e' una bugia. */-->
             <label for="event-minutes" th:text="#{event.field.expectedMinutes}">How long</label>
             <div class="record-hms">
-                <input id="event-hours" name="expectedHours" type="number" inputmode="numeric"
-                       min="0" max="24" th:attr="aria-label=#{records.field.hours}">
-                <span aria-hidden="true">h</span>
-                <input id="event-minutes" name="expectedMinutes" type="number" inputmode="numeric"
-                       min="0" max="1440" th:attr="aria-label=#{records.field.minutes}">
-                <span aria-hidden="true">m</span>
+                <span th:replace="~{fragments/time-box :: box('expectedHours', 'event-hours', #{unit.hours}, null, #{records.field.hours}, 24)}"></span>
+                <span th:replace="~{fragments/time-box :: box('expectedMinutes', 'event-minutes', #{unit.minutes}, null, #{records.field.minutes}, 1440)}"></span>
             </div>
             </div>
 
@@ -301,16 +297,8 @@
                                    th:value="${event.startsAt()}">
                             <label th:for="${idPrefix} + 'minutes'" th:text="#{event.field.expectedMinutes}">How long</label>
                             <div class="record-hms">
-                                <input th:id="${idPrefix} + 'hours'" name="expectedHours" type="number"
-                                       inputmode="numeric" min="0" max="24"
-                                       th:value="${event.expectedHoursPart()}"
-                                       th:attr="aria-label=#{records.field.hours}">
-                                <span aria-hidden="true">h</span>
-                                <input th:id="${idPrefix} + 'minutes'" name="expectedMinutes" type="number"
-                                       inputmode="numeric" min="0" max="1440"
-                                       th:value="${event.expectedMinutesPart()}"
-                                       th:attr="aria-label=#{records.field.minutes}">
-                                <span aria-hidden="true">m</span>
+                                <span th:replace="~{fragments/time-box :: box('expectedHours', ${idPrefix} + 'hours', #{unit.hours}, ${event.expectedHoursPart()}, #{records.field.hours}, 24)}"></span>
+                                <span th:replace="~{fragments/time-box :: box('expectedMinutes', ${idPrefix} + 'minutes', #{unit.minutes}, ${event.expectedMinutesPart()}, #{records.field.minutes}, 1440)}"></span>
                             </div>
                         </div>
 
@@ -410,19 +398,9 @@
          questo modulo si compila la sera di una gara - chi viene respinto non riprova. */-->
     <label th:for="'res-h-' + ${event.id()}" th:text="#{result.field.duration}">Time</label>
     <div class="record-hms">
-        <input name="hours" type="number" min="0" max="24" inputmode="numeric"
-               th:id="'res-h-' + ${event.id()}"
-               th:value="${result != null} ? ${result.hours()} : null"
-               th:attr="aria-label=#{records.field.hours}">
-        <span aria-hidden="true">h</span>
-        <input name="minutes" type="number" min="0" max="59" inputmode="numeric"
-               th:value="${result != null} ? ${result.minutes()} : null"
-               th:attr="aria-label=#{records.field.minutes}">
-        <span aria-hidden="true">m</span>
-        <input name="seconds" type="number" min="0" max="59" inputmode="numeric"
-               th:value="${result != null} ? ${result.seconds()} : null"
-               th:attr="aria-label=#{records.field.seconds}">
-        <span aria-hidden="true">s</span>
+        <span th:replace="~{fragments/time-box :: box('hours', 'res-h-' + ${event.id()}, #{unit.hours}, ${result != null} ? ${result.hours()} : null, #{records.field.hours}, 24)}"></span>
+        <span th:replace="~{fragments/time-box :: box('minutes', null, #{unit.minutes}, ${result != null} ? ${result.minutes()} : null, #{records.field.minutes}, 59)}"></span>
+        <span th:replace="~{fragments/time-box :: box('seconds', null, #{unit.seconds}, ${result != null} ? ${result.seconds()} : null, #{records.field.seconds}, 59)}"></span>
     </div>
 
     <label th:for="'res-km-' + ${event.id()}" th:text="#{result.field.distance}">Distance</label>

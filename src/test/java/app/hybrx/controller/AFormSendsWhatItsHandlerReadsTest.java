@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -46,6 +47,12 @@ class AFormSendsWhatItsHandlerReadsTest {
     private static final Pattern FIELD = Pattern.compile("(?<![\\w:-])name=\"([^\"]+)\"");
 
     /**
+     * Una casella di durata, che il frammento {@code fragments/time-box} scrive con il nome dato come
+     * primo argomento: nel sorgente della pagina il suo {@code name=} non c'e'.
+     */
+    private static final Pattern DURATION_BOX = Pattern.compile("time-box :: (?:box|textBox)\\('([^']+)'");
+
+    /**
      * Un modulo e il metodo a cui manda.
      *
      * @param formTag un pezzo del tag {@code <form>} che lo distingue nel file, o null per tutti i
@@ -75,7 +82,8 @@ class AFormSendsWhatItsHandlerReadsTest {
         String template = Files.readString(Path.of("src/main/resources/templates", pair.template()),
                 StandardCharsets.UTF_8);
         String form = pair.formTag() == null ? template : formAround(template, pair.formTag());
-        Set<String> sent = FIELD.matcher(form).results()
+        Set<String> sent = Stream.concat(FIELD.matcher(form).results(),
+                        DURATION_BOX.matcher(form).results())
                 .map(found -> found.group(1))
                 .collect(Collectors.toSet());
 
@@ -119,5 +127,9 @@ class AFormSendsWhatItsHandlerReadsTest {
                 "<input type=\"hidden\" name=\"area\"><div data-name=\"note\"><input name=\"value\">");
         assertThat(found.results().map(one -> one.group(1)).toList())
                 .containsExactly("area", "value");
+        assertThat(DURATION_BOX.matcher(
+                "<span th:replace=\"~{fragments/time-box :: box('hours', null, #{unit.hours}, null, #{x}, 24)}\">")
+                .results().map(one -> one.group(1)).toList())
+                .containsExactly("hours");
     }
 }

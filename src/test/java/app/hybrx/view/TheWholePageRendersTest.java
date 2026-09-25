@@ -321,6 +321,7 @@ class TheWholePageRendersTest {
         assertThat(main).contains("Tempo effettivo").contains("25:00")
                 .contains("/time\"")
                 .containsPattern("name=\"minutes\"[^>]*value=\"25\"")
+                .containsPattern("name=\"seconds\"[^>]*placeholder=\"sec\"")
                 .contains("Parte dal tempo del dispositivo, 28:59.");
     }
 

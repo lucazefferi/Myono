@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!--
+  Una casella di durata: l'unita' e' il suo segnaposto.
+
+  Chiesto il 25/09, con le lettere h, m, s barrate sulla pagina dell'attivita': "togli le lettere
+  esterne e mettile dentro i campi, in grigio", e poi, davanti a un'unita' messa accanto al numero:
+  "h, min, sec non a destra ma dentro! E quando clicco e scrivo, la cifra che sto immettendo
+  sostituisce h, min, sec nel rispettivo campo". E' il segnaposto del browser, grigio come ogni
+  segnaposto dell'applicazione (input::placeholder): niente sovrapposto, niente script.
+
+  Un frammento e non una forma da ricopiare: ogni campo in cui si scrive un intervallo di tempo
+  viene da qui (EveryDurationFieldCarriesItsUnitInsideTest), cosi' la prossima modifica si fa una
+  volta.
+
+  name, id: del campo; id puo' essere null. unit: la parola dentro - h, min, sec. value: il valore
+  che c'e', o null. label: il nome letto ad alta voce, perche' "h" letta da uno screen reader non
+  dice "ore". max: il tetto della casella.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<input th:fragment="box(name, id, unit, value, label, max)" class="time-box"
+       type="number" inputmode="numeric" min="0" autocomplete="off"
+       th:name="${name}" th:id="${id}" th:max="${max}"
+       th:value="${value}" th:placeholder="${unit}"
+       th:attr="aria-label=${label}">
+
+<!--/* La stessa casella per un campo che il server legge come testo, con il suo limite da
+     TextLimits passato dal chiamante: i minuti di una seduta pianificata, che hanno gia' la loro
+     etichetta accanto. */-->
+<input th:fragment="textBox(name, id, unit, value, max)" class="time-box"
+       type="text" inputmode="numeric" autocomplete="off"
+       th:name="${name}" th:id="${id}" th:maxlength="${max}"
+       th:value="${value}" th:placeholder="${unit}">
+</body>
+</html>

@@ -78,19 +78,13 @@
                 </span>
             </summary>
             <form method="post" th:action="@{'/activities/' + ${activity.id()} + '/time'}">
+                <!--/* Vuote finche' non c'e' un tempo effettivo, con dentro in grigio h, min, sec; il
+                     tempo del dispositivo, da cui si parte, lo dice la riga sotto, e salvare senza
+                     scrivere niente e' tenerlo. */-->
                 <div class="record-hms">
-                    <input id="activity-time-h" name="hours" type="number" min="0" max="24"
-                           inputmode="numeric" th:value="${activity.hoursPart()}"
-                           th:attr="aria-label=#{records.field.hours}">
-                    <span aria-hidden="true">h</span>
-                    <input name="minutes" type="number" min="0" max="59" inputmode="numeric"
-                           th:value="${activity.minutesPart()}"
-                           th:attr="aria-label=#{records.field.minutes}">
-                    <span aria-hidden="true">m</span>
-                    <input name="seconds" type="number" min="0" max="59" inputmode="numeric"
-                           th:value="${activity.secondsPart()}"
-                           th:attr="aria-label=#{records.field.seconds}">
-                    <span aria-hidden="true">s</span>
+                    <span th:replace="~{fragments/time-box :: box('hours', 'activity-time-h', #{unit.hours}, ${activity.hoursPart()}, #{records.field.hours}, 24)}"></span>
+                    <span th:replace="~{fragments/time-box :: box('minutes', null, #{unit.minutes}, ${activity.minutesPart()}, #{records.field.minutes}, 59)}"></span>
+                    <span th:replace="~{fragments/time-box :: box('seconds', null, #{unit.seconds}, ${activity.secondsPart()}, #{records.field.seconds}, 59)}"></span>
                 </div>
                 <p class="muted session-when-hint"
                    th:text="#{activity.time.hint(${activity.recordedAsWritten()})}">

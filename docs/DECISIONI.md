@@ -20033,6 +20033,21 @@ c'è.
   prima. Si riscrive alla prossima lettura.
 - **I grafici secondo per secondo**: sono i campioni dell'orologio, e non c'è niente da correggere.
 
+**Le caselle di durata hanno l'unità dentro, come segnaposto.** Chiesto da Luca sulla prima
+versione, con le lettere h, m, s barrate: *«togli le lettere esterne e mettile dentro i campi, in
+grigio … Applica la stessa logica e grafica a tutti gli altri campi in cui si inseriscono intervalli
+di tempo»*; e sulla seconda, che le aveva messe dentro ma accanto al numero: *«h, min, sec non a
+destra ma dentro! E quando clicco e scrivo, la cifra che sto immettendo sostituisce h, min, sec»*.
+È il segnaposto del browser, grigio come ogni segnaposto (`input::placeholder`): niente di
+sovrapposto e nessuno script. Ogni casella viene da `fragments/time-box` (`box` per i numeri,
+`textBox` per i minuti delle sedute pianificate, che il server legge come testo con il limite di
+`TextLimits`), e `EveryDurationFieldCarriesItsUnitInsideTest` rifiuta una casella di durata scritta
+a mano in una pagina. Di conseguenza le caselle del tempo effettivo sono **vuote** finché l'atleta
+non ne ha scritto uno: pieni col tempo del dispositivo, l'unità non si vedrebbe mai; il tempo da cui
+si parte lo dice la frase sotto, e salvare vuoto è tenerlo. I segnaposto numerici di prima («0»,
+«45», «60») sono andati: dicevano un esempio, non cosa si scrive. Le frecce del campo numerico sono
+tolte su queste caselle, perché su un desktop coprivano mezzo segnaposto centrato.
+
 **Le prove del tempo effettivo.** `TheEffectiveTimeTest` (passo e carico sì, calorie no; lo stesso
 tempo di Garmin; vuoto torna al fornitore; fuori limite; l'attività di un altro; la ricostruzione),
 viste fallire con tre mutazioni del servizio; `AnEffectiveTimeSurvivesTheNextImportIT` sul banco
