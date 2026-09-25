@@ -59,8 +59,9 @@ public class ActivityController {
     public String detail(@PathVariable UUID id, Model model) {
         CurrentUser user = currentUserProvider.get();
         model.addAttribute("activity", activityQueries.detail(id, user.id()));
-        // Charts only make sense while the samples behind them exist; past the retention window
-        // they do not, and the page says so rather than showing an empty card.
+        // Charts only make sense while the samples behind them exist, and they often do not: a sync
+        // (Strava, the phone) brings the summary only, and past the retention window a .FIT's samples
+        // are gone. The page says so rather than showing an empty card.
         model.addAttribute("hasDetailedData", telemetryQueries.hasDetailedData(id, user.id()));
         return "activity/detail";
     }

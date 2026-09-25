@@ -356,6 +356,11 @@ informativo senza vendor lock-in.
   > vengono dai `.FIT`; Strava e i telefoni portano la media e il massimo, e quando arrivano dopo -
   > un'altra sorgente, o il telefono che rilegge la stessa seduta - riempiono quello che manca
   > senza riscrivere quello che c'è (`docs/DECISIONI.md`, 2026-09-24 (40)).
+  >
+  > **[v4.12] (2026-09-25)** Senza valori secondo per secondo, la carta dei grafici dice a tutte le
+  > attività: *«Per ora non importiamo i grafici tramite sincronizzazione, ma solo tramite file .FIT:
+  > a breve implementeremo l'importazione automatica dei grafici!»*. Prima diceva «non sono più
+  > conservati» anche a una corsa arrivata da Strava la mattina stessa.
 - Le serie sono servite da `GET /api/activities/{id}/telemetry` già **decimate lato
   server** a ~1.200 punti per serie (§8.6): il browser non riceve mai decine di
   migliaia di punti.

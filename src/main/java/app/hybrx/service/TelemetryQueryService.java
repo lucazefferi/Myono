@@ -73,10 +73,11 @@ public class TelemetryQueryService {
     /**
      * Whether the second-by-second detail for this activity is still stored.
      *
-     * <p>False for anything older than the retention window (migration V5). The page uses it to
-     * explain the absence instead of drawing an empty chart card. (It used to say "and to point the
-     * athlete at their export, where the original .FIT still holds every reading": there is no
-     * export, and the .FIT is thrown away once imported.)
+     * <p>False for anything older than the retention window (migration V5), and for anything that
+     * never had samples: only a {@code .FIT} upload writes them, while a sync (Strava, the phone)
+     * brings the summary alone. The page uses it to explain the absence instead of drawing an empty
+     * chart card. (It used to say "and to point the athlete at their export, where the original .FIT
+     * still holds every reading": there is no export, and the .FIT is thrown away once imported.)
      *
      * <p>Deliberately not cached: it is one indexed EXISTS, and a cached "yes" that outlived the
      * retention job would promise a chart the page cannot draw.

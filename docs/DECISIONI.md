@@ -20061,6 +20061,18 @@ prima di «Elimina»; la tessera da 4px e il triangolo nel foglio) e
 `TheWholePageRendersTest.theEffectiveTimeIsOffered` (fuori da ogni piega, in una carta sua, il salva
 pieno), rosse prima; guardate con il carattere vero a 320, 360 e 393 px nei due temi.
 
+**Senza grafici, la pagina dice che per ora arrivano solo dai `.FIT`.** *«L'attività è di oggi perché
+dice che i grafici non sono disponibili?»*: la carta dei grafici diceva a tutte le attività senza
+campioni «i valori secondo per secondo di questa seduta non sono più conservati», vero solo per un
+`.FIT` più vecchio dei tredici mesi. La corsa del mattino veniva da Strava, e la sincronizzazione
+(Strava, il telefono) porta solo il riepilogo: il dettaglio non era mai arrivato. La frase adesso è
+quella di Luca, *«per ora non importiamo i grafici tramite sincronizzazione ma solo tramite file .fit,
+ma a breve implementeremo l'importazione automatica dei grafici!»*, **per tutte**, anche per un `.FIT`
+scaduto, a cui non è precisa: *«sostituisci tutti con la frase che ho scritto, penseremo dopo ai file
+fit, non è prioritario»*. Il commento del controller e il javadoc di `hasDetailedData`, che davano
+come sola ragione i tredici mesi, dicono anche l'altra. Prova: `TheWholePageRendersTest.theMissingChartsSayWhy`,
+rossa prima.
+
 **Le caselle di durata hanno l'unità dentro, come segnaposto.** Chiesto da Luca sulla prima
 versione, con le lettere h, m, s barrate: *«togli le lettere esterne e mettile dentro i campi, in
 grigio … Applica la stessa logica e grafica a tutti gli altri campi in cui si inseriscono intervalli

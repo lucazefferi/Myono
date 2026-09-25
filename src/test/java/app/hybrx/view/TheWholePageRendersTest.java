@@ -339,6 +339,31 @@ class TheWholePageRendersTest {
     }
 
     /**
+     * Un'attività senza grafici dice perché non ci sono. <i>«L'attività è di oggi perché dice che i
+     * grafici non sono disponibili?»</i> (25/09): diceva «i valori secondo per secondo di questa seduta
+     * non sono più conservati» anche a una corsa arrivata da Strava la mattina stessa, che il
+     * dettaglio non l'aveva mai avuto. La frase nuova è di Luca, per tutte: <i>«sostituisci tutti con
+     * la frase che ho scritto»</i>.
+     */
+    @Test
+    @DisplayName("senza grafici la pagina dice che per ora arrivano solo dai file .FIT")
+    void theMissingChartsSayWhy() {
+        String main = render("activity/detail", context -> {
+            context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
+                    java.time.Instant.parse("2026-09-25T09:35:00Z"), "RUNNING", 1739, 6010.0,
+                            289.3, 158, null, null, null, List.of(),
+                    "STRAVA", "123", 1739, false));
+            context.setVariable("hasDetailedData", false);
+            context.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        });
+
+        assertThat(main)
+                .contains("Per ora non importiamo i grafici tramite sincronizzazione, ma solo tramite"
+                        + " file .FIT: a breve implementeremo l&#39;importazione automatica dei grafici!")
+                .doesNotContain("non sono più conservati");
+    }
+
+    /**
      * Sotto ai grafici, fino a quando restano: il file caricato si butta dopo l'import, quindi i
      * campioni nel database sono l'unica copia del dettaglio, e spariscono dopo 13 mesi. Chiesto il
      * 23/09: <i>«specifica che i valori telemetrici sono disponibili per 13 mesi»</i>.
