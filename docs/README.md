@@ -66,7 +66,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 | [`2026-09-17-cambio-nome-hybrx.md`](archivio/2026-09-17-cambio-nome-hybrx.md) | la checklist del cambio nome | `OPERAZIONI.md` |
 | [`2026-09-20-revisione-sicurezza.md`](archivio/2026-09-20-revisione-sicurezza.md) | la revisione di sicurezza del 20/09 | `SCAN-PRODUZIONE.md` |
 | [`2026-09-22-audit-sicurezza.md`](archivio/2026-09-22-audit-sicurezza.md) | l'audit di sicurezza del 22/09 | `SCAN-PRODUZIONE.md` |
-| [`2026-09-25-pagine-prima-del-mock.md`](archivio/2026-09-25-pagine-prima-del-mock.md) | ogni pagina dell'applicazione il 25/09, in tutti e due i temi, prima del mock mobile (il codice ha il tag `backup-pagine-2026-09-25`) | l'applicazione |
+| [`2026-09-25-pagine-prima-del-mock.md`](archivio/2026-09-25-pagine-prima-del-mock.md) | ogni pagina dell'applicazione il 25/09, in tutti e due i temi, prima del mock mobile (il codice è il commit `fececa7` di `main`) | l'applicazione |
 
 ## I nomi
 

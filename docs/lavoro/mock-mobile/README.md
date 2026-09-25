@@ -11,7 +11,7 @@ esperienza gestionale e più esperienza mobile»*.
 - **Com'era prima** è fotografato in
   [`docs/archivio/2026-09-25-pagine-prima-del-mock.md`](../../archivio/2026-09-25-pagine-prima-del-mock.md),
   pagina per pagina, dall'applicazione vera avviata con un'atleta di prova. Il codice di quel giorno
-  ha il tag git `backup-pagine-2026-09-25`.
+  è il commit `fececa7` di `main`.
 - **La decisione** di partire da qui è in [`DA-FARE.md`](../DA-FARE.md) §23.
 
 ## Da dove viene

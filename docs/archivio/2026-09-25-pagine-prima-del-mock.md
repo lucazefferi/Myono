@@ -4,9 +4,10 @@
 > stato disegnato il mock mobile, per poterla ritrovare se il mock diventa codice. Lo stato vero è
 > l'applicazione; la proposta è in `docs/lavoro/mock-mobile/README.md`.
 
-**Il codice di queste pagine** ha il tag git `backup-pagine-2026-09-25` (commit `fececa7`): per
-rivedere un template com'era si fa `git show backup-pagine-2026-09-25:src/main/resources/templates/…`,
-per tornarci si parte da lì. Da quel commit a quando è stato scritto questo file, su `main` sono
+**Il codice di queste pagine** è il commit `fececa7` di `main`, che la storia tiene per sempre: per
+rivedere un template com'era si fa `git show fececa7:src/main/resources/templates/…`, per tornarci si
+parte da lì. (Un tag git con un nome, `backup-pagine-2026-09-25`, non si è potuto spingere dalla
+sessione che ha scritto questo file: si può aggiungere a mano, sullo stesso commit.) Da quel commit a quando è stato scritto questo file, su `main` sono
 cambiati solo i grafici della pagina di un'attività, che nelle fotografie non compaiono (l'attività di
 prova non ha tracciato).
 

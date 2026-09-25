@@ -1013,7 +1013,7 @@ foglio «Aggiungi una gara, evento o obiettivo», quindi di moduli per una data 
 **Il mock completo** è in `docs/lavoro/mock-mobile/`: le regole del disegno e cosa si tiene e cosa
 si cambia nel `README.md`, ogni schermata in `SCHERMATE.md`, le immagini in `img/`. Com'erano le
 pagine prima è fotografato in `docs/archivio/2026-09-25-pagine-prima-del-mock.md`, e il loro codice
-ha il tag git `backup-pagine-2026-09-25`.
+è il commit `fececa7` di `main`.
 
 **Come si farebbe.** Una pagina alla volta, non tutto insieme: ogni pagina è un commit con la sua
 prova e il suo controllo a occhio nei due temi (skill `controllo-ui`), perché riscrivere trenta
