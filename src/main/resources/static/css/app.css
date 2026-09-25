@@ -6004,6 +6004,12 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   background-clip: content-box;
   background-origin: content-box;
 }
+/* Solo il pallino, senza il disco. La faccia metallica di tutti i bottoni (la regola su button[class] e la sua
+   ombra) disegnava un disco scuro di 44 pixel dietro a ogni pallino, e i dischi si toccavano: una
+   fila di bottoni tondi invece di una fila di colori. Il 25/09: "togli il bordo ai colori, lascia
+   solo i pallini colorati, che devono avere il loro margine di distanza fra di loro". La distanza e'
+   il bersaglio da 44 che resta, invisibile: 26 pixel fra un pallino e l'altro. */
+.appearance-panel button.swatch { box-shadow: none; }
 /* The ring on the active one is drawn around the core rather than the padding, or it would circle
    the whole 44px target. */
 .appearance-panel button.swatch.is-current { box-shadow: none; }
