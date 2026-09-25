@@ -20059,6 +20059,16 @@ da 360; il triangolino è disegnato coi bordi e non è un carattere, che cambier
 carattere tipografico. Porta alla pagina e non al modulo, perché dice «dettagli»; il modulo è la
 seconda carta.
 
+*Corretto la sera stessa*: per una seduta di palestra fatta nell'app il bottone, e il nome sopra,
+portavano alla riga compagna in `activities` - la durata e il badge «Palestra», nient'altro - mentre
+lo storico apre la pagina della seduta con tutti gli esercizi: *«cliccando "vedi dettagli attività"
+deve mostrare le stesse informazioni di storico»*. La porta adesso è una sola regola,
+`LastSessionCard.detailsHref`, che fa quello che fa `HistoryRow.href`: `/sessions/{id}` quando
+dietro c'è una seduta fatta qui, `/activities/{id}` per il resto (prova:
+`TheWorkoutSaysWhereItsDetailsAreTest.aGymSessionOpensItsSessionPage`, rossa prima). Non toccato:
+chi apre `/activities/{id}` di una seduta di palestra per un'altra strada vede ancora la pagina
+scarna.
+
 Prove: `TheWorkoutSaysWhereItsDetailsAreTest` (la carta resa: il bottone fra il titolo e la data,
 prima di «Elimina»; la tessera da 4px e il triangolo nel foglio) e
 `TheWholePageRendersTest.theEffectiveTimeIsOffered` (fuori da ogni piega, in una carta sua, il salva

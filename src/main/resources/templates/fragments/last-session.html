@@ -120,11 +120,13 @@
                  schermata che l'atleta apre per cercare, non per continuare quello che sta
                  guardando.
 
-                 /activities/{id} anche per una seduta di palestra: finire un allenamento scrive
-                 una riga compagna in activities, quindi qui l'id e' sempre un id di attivita' - e'
-                 lo stesso id con cui la cartolina e l'elimina qui accanto gia' lavorano. */-->
+                 La pagina e' quella che apre lo storico (LastSessionCard.detailsHref): una seduta
+                 di palestra fatta qui va a /sessions/{id}, con le serie; il resto a
+                 /activities/{id}. Portava tutto a /activities/{id}, e per la palestra la riga
+                 compagna ha la durata e basta (Luca, 25/09). La cartolina e l'elimina qui accanto
+                 lavorano invece sull'id dell'attivita', che e' quello che toccano. */-->
             <h3><a class="session-title-link"
-                   th:href="@{'/activities/' + ${block.activity().id()}}"
+                   th:href="@{${block.detailsHref()}}"
                    th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</a></h3>
 
             <!--/*
@@ -196,11 +198,12 @@
           e' intuitivo" (25/09). Prima era una scritta accanto alla data; sul telefono una freccia
           l'ha portata qui, nello spazio vuoto sotto al nome - "spostalo qua sotto" - e l'ha voluta
           bottone, una tessera come le caselle qui sotto, col triangolino a destra. Stessa pagina
-          del nome: li' ci sono i dettagli e il modulo del tempo effettivo.
+          del nome e dello storico: per un allenamento importato i dettagli e il modulo del tempo
+          effettivo, per una seduta di palestra le serie fatte.
         */-->
         <div class="last-session-actions">
             <a class="last-session-open"
-               th:href="@{'/activities/' + ${block.activity().id()}}"
+               th:href="@{${block.detailsHref()}}"
                th:text="#{lastSession.details}">See activity details</a>
             <form class="session-delete" method="post"
                   th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"

@@ -605,12 +605,19 @@ informativo senza vendor lock-in.
   > piace tanto»*. Il tono non aggiunge un simbolo da imparare e non è un oggetto in più nella riga
   > del titolo.
 - **[v3.6] (2026-09-22) Il nome della disciplina sulla carta dell'ultima sessione apre
-  `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
+  la pagina dell'allenamento, la stessa dello storico**: `/sessions/{id}` per una seduta di
+  palestra fatta nell'app, `/activities/{id}` per il resto. La carta parlava di un allenamento e non
+  portava da nessuna parte.
   > **[v4.12] (2026-09-25)** E sotto al nome di ogni allenamento della carta, sulla riga di
   > «Elimina» e a sinistra, c'è il bottone **«Vedi dettagli attività ▸»**, che porta alla stessa
   > pagina (dove c'è anche il tempo effettivo): *«si apre cliccando il nome ma non è intuitivo»*. È
   > una tessera come le caselle della carta, con 4px di spessore, e il triangolino a destra dopo il
   > testo. Era nato come scritta accanto alla data, ed è diventato bottone lo stesso giorno.
+  >
+  > **[v4.16] (2026-09-25)** Il nome e il bottone portavano tutti e due a `/activities/{id}` anche
+  > per una seduta di palestra, dove c'erano solo la durata e il badge «Palestra»: *«da storico mi fa
+  > correttamente vedere tutti gli esercizi fatti»*. Adesso portano dove porta lo storico - la
+  > pagina della seduta, con le serie - e `/activities/{id}` resta per gli allenamenti importati.
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.
