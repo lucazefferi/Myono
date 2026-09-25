@@ -860,11 +860,48 @@ correzione, su dati sanitari.
 
 ---
 
+## 18. La documentazione funzionale e tecnica, a 360 gradi
+
+**Stato:** messa in lista il 25/09, da fare **quando il resto è a posto** - chiesto così: *«aggiungi
+nel da fare quando sarà tutto a puntino, una dettagliata documentazione funzionale e tecnica»*.
+
+**Cosa sarebbe.** Un manuale di come funziona Hybrx, per chi arriva nuovo - un socio, uno sviluppatore,
+un revisore, un'autorità - scritto per essere capito senza aver letto il codice, e con esempi facili
+(un atleta che si registra, carica una corsa, chiede al coach, cancella l'account). Dentro:
+- **i flussi**, uno per uno, dall'inizio alla fine: registrazione e consenso, onboarding, importazione
+  (`.FIT`, telefono, Strava), il piano e la settimana, la seduta in palestra, la nutrizione e il peso,
+  il check-up, la cancellazione e l'export;
+- **il modello**: cosa gli si manda e perché, le finestre di contesto (quanto entra nel prompt, cosa si
+  riassume, cosa si recupera dalla memoria), i controlli del server su domande e risposte, i tetti e
+  quanto costa una chiamata;
+- **la conservazione dei dati**: per ogni tabella, cosa tiene, per quanto, chi la cancella e quando
+  (le pulizie notturne, i file buttati, i registri che scadono);
+- **la sicurezza**: chi vede cosa, sessioni e cookie, limiti per rete e per atleta, segreti, CSP;
+- **le prestazioni e i costi**: quante query costa una pagina, quanto costa un atleta al mese, dove
+  sono le soglie e cosa fare quando si superano;
+- **il GDPR**: basi giuridiche, consensi e loro versione, diritti dell'atleta e come si esercitano.
+
+**Come.** Un file per area in `docs/manuale/`, con un indice, e ogni fatto con il puntatore al codice
+o alla prova che lo tiene vero: un manuale che dice cose che nessuna prova controlla invecchia in
+silenzio, ed è il difetto che ha fatto nascere la regola in cima a `CLAUDE.md`. Non ricopia
+`docs/DECISIONI.md` (il perché) né `OPERAZIONI.md` (cosa fa chi gestisce Railway): li cita.
+
+**E dopo.** Si aggiorna **a ogni commit che cambia quello che descrive**, come il resto della
+documentazione: la riga va nella tabella «dove va cosa» del `CLAUDE.md` in radice il giorno che il
+manuale esiste. La costante del progetto - sicurezza, costi, prestazioni e GDPR - è il filo che lo
+tiene insieme.
+
+**Se non si fa.** Il sapere su come funziona l'app resta sparso fra quaranta documenti e un registro
+delle decisioni di ventimila righe: chi arriva nuovo lo ricostruisce leggendo il codice, e ogni
+domanda di un revisore («per quanto tenete il battito?») costa una ricerca invece di una pagina.
+
+---
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17.
+ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quella del 25/09 la §18.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -885,6 +922,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
+| **§18** | La documentazione funzionale e tecnica, a 360 gradi | flussi, modello e finestre di contesto, conservazione, sicurezza, costi, GDPR; con esempi facili, aggiornata a ogni commit | il resto a posto | in lista (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
