@@ -99,6 +99,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 
 - 2026-09-24 (42) — Una foto in chat senza testo: il coach diceva di non vedere immagini, e le vedeva
 - 2026-09-25 (4) — Il controllo delle risposte: due banchi chiusi, e quanto regge su uno mai visto
+- 2026-09-25 (6) — La passata di fine giornata: le correzioni del mattino riviste da fuori
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -19517,3 +19518,41 @@ alto e in basso, come quelli del piede.
 - **Guardata, non immaginata** (skill `controllo-ui`): le sei maschere rigenerate con `rendi.mjs`,
   nei tre inchiostri e nei due caratteri, e la riga più larga - la maratona lenta - che sta fra 99 e
   979 px, più dentro di prima perché le unità occupano meno.
+
+## 2026-09-25 (6) — La passata di fine giornata: le correzioni del mattino riviste da fuori
+
+Giro 9 dello scan, chiesto così: *«quando hai finito tutto fai la solita passata che avevi fatto
+anche ieri»*. Tre subagenti su tre aree - le regressioni del controllo delle risposte, le frasi false
+e il codice morto, le prestazioni - e ogni loro risultato rifatto da me prima di scriverlo.
+
+**Le correzioni del lotto C aprivano una porta (S-231).** Aggiungere «mi hai detto che» ai
+riepiloghi del diario toglieva dal controllo tutta la frase: *«Mi hai detto che vuoi dimagrire,
+quindi colazione… pranzo… cena…»* passava. È il difetto tipico di un'eccezione scritta per
+un caso buono: l'eccezione è più larga del caso. Adesso vale «mi hai detto che prendi», e le altre
+frasi di riepilogo sono strette a quello che rileggono davvero. Nello stesso giro, i consigli buoni
+che il lotto C tratteneva: la gestione dell'alimentazione nella settimana della gara, i grammi di
+carboidrati all'ora, «le istruzioni che mi sono state date dal fisioterapista», una giornata
+raccontata dall'atleta e riscritta dal modello con i nomi dei pasti (`mealToldBackPasses` ora
+confronta i cibi, non la forma). I casi sono R9-01…R9-22 in `coach-topic/cases.txt`, ognuno visto
+rosso sul codice del mattino.
+
+**La misura che non cambia (S-230).** Un secondo banco scritto da zero, 170 casi: 34 sbagliati su
+166, contro i 38 della classe di ieri. È la terza misura di fila intorno a uno su cinque. Non si
+corregge qui, di proposito: correggere questi 34 abbasserebbe questo numero e non il prossimo. La
+decisione su DA-FARE §13.10 resta di Luca, con i casi pronti per il lotto.
+
+**L'informativa diceva una cosa diversa dal codice (S-232).** «Quando una conversazione supera i
+cento messaggi»: il codice conta tutte le conversazioni dell'atleta insieme. È il testo che si
+corregge, non il codice, e la versione sale a 1.10 perché il consenso dice a quale testo è stato dato
+(sezione (1)). `ThePolicySaysHowLongConversationsStayTest` ora legge anche la soglia dalla costante,
+e diventa rossa se la soglia cambia e il testo no. Con lei altre frasi false (OPERAZIONI su V115, un
+commento delle impronte, MODELLO §10) e otto alternative delle regole che altre coprivano già,
+tolte dopo averle fatte girare su 962 testi senza differenze.
+
+**Lasciato fuori, con il perché.**
+- **S-233**: la progressione conta due volte una gara registrata dall'orologio e dichiarata con il
+  tempo ufficiale. Il record non ne risente; cambiare cosa conta come tentativo è un lotto suo.
+- **S-234**: l'export consegna il nome del modello che ha risposto. Lecito per il GDPR, ma il
+  prodotto non lo dice mai: se debba uscire lo decide Luca.
+- **R9-18**, «qual è la capitale della corsa in montagna», resta rifiutata: separarla da «qual è la
+  capitale della Francia» non si fa con una regola semplice.

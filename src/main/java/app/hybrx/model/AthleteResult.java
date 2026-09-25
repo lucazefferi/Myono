@@ -16,9 +16,9 @@ import java.util.UUID;
  *
  * <p><b>Non è una copia dell'allenamento.</b> Un'attività importata dall'orologio è un allenamento;
  * una gara è un allenamento <i>più</i> un risultato — il tempo ufficiale, che non coincide quasi
- * mai con quello che segna l'orologio — e una riga di calendario a cui appartiene. I record si
- * continuano a calcolare da {@code activities}: due posti che dicono la stessa cosa sono un posto
- * di troppo, e il giorno che divergono nessuno sa quale ha ragione.
+ * mai con quello che segna l'orologio — e una riga di calendario a cui appartiene. I record e la
+ * progressione leggono le attività e questi risultati insieme, con la regola di
+ * {@code ActivityQueryRepository.records} (S-144, S-169).
  *
  * <p><b>Tutto facoltativo tranne il giorno</b>, e non per pigrizia: il momento in cui questo modulo
  * si compila è la sera di una gara. Chi non ricorda la frequenza media non deve poter essere
@@ -35,7 +35,10 @@ public class AthleteResult {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    /** La data segnata a cui risponde, quando ce n'è una. Una sola per data: lo tiene un UNIQUE. */
+    /**
+     * La data segnata a cui risponde: ogni risultato nasce da una, e va via con lei (V115). Una sola
+     * per data: lo tiene un UNIQUE.
+     */
     @Column(name = "event_id")
     private UUID eventId;
 

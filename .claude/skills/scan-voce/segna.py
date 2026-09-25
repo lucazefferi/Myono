@@ -28,7 +28,10 @@ def mark(text, sid, note):
     if note.startswith('='):
         new = note[1:]
     else:
-        keep = [p for p in status.split(' · ') if not p.startswith(('APERTO', 'CORRETTO'))]
+        # Una voce corretta non aspetta piu' nessuno: via anche IN SOSPESO e IN PARTE, o la riga
+        # direbbe insieme «aspetta Luca» e «corretta» (S-198, giro 9).
+        keep = [p for p in status.split(' · ')
+                if not p.startswith(('APERTO', 'CORRETTO', 'IN SOSPESO', 'IN PARTE'))]
         new = ' · '.join(keep) + ' · CORRETTO (' + note + ')'
     return text[:entry.start(2)] + new + text[entry.end(2):]
 

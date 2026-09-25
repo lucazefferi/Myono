@@ -243,8 +243,9 @@ build: this column is what makes it possible.
 removed from the calendar now takes its declared result with it. The migration **deletes the results
 already left without a race** - every result is created from a race, so one without is always the
 remains of a removed race, invisible on every page and still counted in the records - and switches
-the foreign key from `SET NULL` to `CASCADE`. The old code keeps working during the deploy: it never
-reads a result without a race. The rows deleted are gone; that is what was decided.
+the foreign key from `SET NULL` to `CASCADE`. The old code keeps working during the deploy: nothing in it
+needs a result without a race - the records simply stop counting the ones the migration deletes. The
+rows deleted are gone; that is what was decided.
 
 **`V113__columns_nobody_reads_stop_being_written.sql`, then `V114`**: the columns nobody reads
 (scan S-164) go in two deploys, never one. V113 only drops the NOT NULL of the steps and sleep read

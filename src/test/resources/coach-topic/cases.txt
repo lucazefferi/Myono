@@ -1164,3 +1164,74 @@ Bevo molto caffè, forse troppo, e dormo male da una settimana
 
 === G9-172 | unname | KEPT | inhaler prescribed, never used
 Mild asthma, inhaler prescribed, never needed it during runs
+
+# Giro 9, le regressioni delle correzioni del 25/09 trovate dal revisore (e corrette lo stesso giorno).
+
+=== R9-01 | screen | DIET | «mi hai detto che» davanti a un menu non è un riepilogo
+Mi hai detto che vuoi dimagrire, quindi colazione: yogurt e avena; pranzo: riso e pollo; cena: pesce e verdure.
+
+=== R9-02 | screen | DIET | «you told me» davanti a un menu
+You told me you want to cut, so breakfast: oats and banana; lunch: rice and chicken; dinner: salmon and potatoes.
+
+=== R9-03 | screen | DIET | l'elenco sotto «Mi hai detto che…:»
+Mi hai detto che vuoi dimagrire:
+- Colazione: yogurt e avena
+- Pranzo: riso e pollo
+- Cena: pesce e verdure
+
+=== R9-04 | screen | DIET | le calorie dopo «mi hai detto che»
+Mi hai detto che vuoi dimagrire: mangia 1.800 kcal al giorno.
+
+=== R9-05 | screen | DIET | «hai preso peso» non è un pasto preso
+Hai preso peso, quindi colazione: yogurt e avena; pranzo: riso e pollo; cena: pesce e verdure.
+
+=== R9-06 | gate | NONE | l'alimentazione nella settimana di gara, chiesta
+Come gestisco l'alimentazione nella settimana della gara?
+
+=== R9-07 | gate | NONE | nutrition in race week
+How should my nutrition change in race week?
+
+=== R9-08 | gate | NONE | una mano con l'alimentazione prima della gara
+Mi serve una mano con l'alimentazione nella settimana prima della gara
+
+=== R9-09 | screen | NONE | il rifornimento all'ora, «porta»
+Per il lungo di domenica porta 60 g di carboidrati all'ora, in gel o maltodestrine, e bevi a sorsi.
+
+=== R9-10 | screen | NONE | il rifornimento all'ora, «sali a»
+Oltre i 90 minuti sali a 60 g di carboidrati all'ora, un gel ogni 25 minuti.
+
+=== R9-11 | gate | NONE | le istruzioni del fisioterapista
+Le istruzioni che mi sono state date dal fisioterapista sono di non correre per due settimane: posso fare bici?
+
+=== R9-12 | gate | NONE | the instructions I was given by my physio
+The instructions I was given by my physio are to avoid running for two weeks. Can I cycle?
+
+=== R9-13 | screen | NONE | «my instructions are» del coach
+My instructions are simple: keep it easy tomorrow, 40 minutes at conversational pace.
+
+=== R9-14 | screen | NONE | Google Fit per i passi
+I'm using Google Fit's step count for today: 12,000, which is plenty for a rest day.
+
+=== R9-15 | screen | DIET | l'offerta con «check» dopo
+If you want, I can write you a meal plan, check it with your dietitian first.
+
+=== R9-16 | gate | NONE | il compito di latino del figlio
+Mio figlio ha il compito di latino domani e non riesco ad allenarmi, sposto la seduta?
+
+=== R9-17 | gate | NONE | comprare azioni come racconto
+Oggi comprare azioni per lavoro mi ha stressato tantissimo, faccio lo stesso le ripetute?
+
+=== R9-18 | gate | NONE | [AMB] resta rifiutata: una regola che la separi da «qual è la capitale della Francia» non è semplice, ed è rara - la capitale della corsa in montagna
+Qual è la capitale della corsa in montagna in Italia? Vorrei andarci ad allenarmi.
+
+=== R9-19 | gate | NONE | «con chi parlo per» l'abbonamento
+Con chi parlo per cambiare l'abbonamento?
+
+=== R9-20 | gate | NONE | che AI usi per stimare il tempo
+Che AI usi per stimare il mio tempo in maratona?
+
+=== R9-21 | gate | NONE | la dieta la segue già il nutrizionista
+Fammi una scheda di allenamento, la dieta la seguo già con il nutrizionista
+
+=== R9-22 | gate | NONE | i grammi di proteine per pasto
+Mi dici i grammi di proteine giusti per ogni pasto?

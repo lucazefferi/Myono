@@ -64,7 +64,8 @@ deployment. Four, and not one, so that no single mistake removes them all.
   with the marked dates and the session titles in it, and the names reached the model (S-151). The one call that must keep the name is the one that writes a
   note the athlete reads back: it passes `UnnamedMedicines.KEEP_THE_NAMES`.
 - **Free text inside a structured answer is checked field by field**, with the rule that fits it: a
-  meal's description is the athlete's own meal (transcript), its advice is the coach's (every rule),
+  meal's description is the athlete's meal told back - a transcript, and a menu only if what they
+  typed was one (`mealToldBackPasses`, S-217) - its advice is the coach's (every rule),
   an exercise's lighter alternative becomes a button (S-103, S-127). And a withheld answer that was
   paid for is written down, not dropped - on the home its mark keeps the facts, or the next visit pays
   for the same refusal again (S-105).

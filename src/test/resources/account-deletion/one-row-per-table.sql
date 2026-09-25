@@ -1,7 +1,7 @@
 -- Una riga in ogni tabella che riguarda l'atleta A, e qualcuna dello spettatore B, per
--- ThePasswordDeletesEverythingIT (scan, giro 3, S-177). I segnaposti tra graffe li sostituisce la
--- prova: {A} e {B} gli atleti, {EMAIL} l'indirizzo di A, {MARK} un marcatore cercato dopo in ogni
--- colonna di testo, {IDn} id fissati per le righe che altre righe nominano, {STRAVA} l'id Strava.
+-- ThePasswordDeletesEverythingIT (scan, giro 3, S-177) e AnAthletesDataLeavesWholeIT (S-034),
+-- attraverso AccountFixture, che sostituisce i segnaposti tra graffe: {A} e {B} gli atleti, {EMAIL}
+-- l'indirizzo di A, {MARK} un marcatore cercato dopo in ogni colonna di testo, {IDn} id fissati per le righe che altre righe nominano, {STRAVA} l'id Strava.
 -- Una tabella nuova che porta dati di un atleta aggiunge qui la sua riga: la prova lo chiede.
 INSERT INTO activities (id, user_id, start_time, sport_type, title, source, external_id) VALUES
  ('{ID4}', '{A}', now(), 'RUN', '{MARK} corsa', 'FIT_UPLOAD', '{MARK}-sha'),

@@ -2664,8 +2664,8 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   `DietPlanSource.COACH`, `Role.ADMIN` -; prima di toglierli si contano le righe in produzione.
 - **R4**: `WeekProgressRepository.addTickedByHand` aggiunge «di rado» qualcosa: serve il conteggio
   delle sedute `DONE` senza attività.
-- **J11**: parametri sempre uguali senza rami dietro (cinque metodi): innocui, restano finché un
-  giro non li fonde.
+- **J11**: parametri sempre uguali senza rami dietro. Fusi il 25/09 `putOn`, `addEmptySet` e `abandon`;
+  resta `targetTimeSeconds`, con la colonna `macro_cycles.target_time_seconds` (decisione di Luca).
 - **I conteggi, per Luca (25/09)**, da lanciare sul database di produzione (la scheda «Data» di
   Railway basta: sono letture, e non escono dati di nessuno, solo numeri):
   ```sql
@@ -3093,7 +3093,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   enum salvato come testo». Forma di S-128 e S-184: la prova guarda un posto, non ogni posto.
 
 ### S-198 — L'informativa dice che conversazioni e note restano finché c'è l'account
-**BASSO · VERIFICATO (giro 4, 24/09: informativa e codice letti) · IN SOSPESO (Luca: è testo legale) · CORRETTO (24/09, via di Luca: l'informativa §7, IT e EN versione 1.9, dice gli ultimi 60 messaggi, le 300 note del coach e i 90 giorni del registro delle chiamate; ThePolicySaysHowLongConversationsStayTest legge i numeri dalle costanti, rossa sul testo di prima)**
+**BASSO · VERIFICATO (giro 4, 24/09: informativa e codice letti) · CORRETTO (24/09, via di Luca: l'informativa §7, IT e EN versione 1.9, dice gli ultimi 60 messaggi, le 300 note del coach e i 90 giorni del registro delle chiamate; ThePolicySaysHowLongConversationsStayTest legge i numeri dalle costanti, rossa sul testo di prima)**
 
 - **Dove**: `legal/privacy-policy-it.html` («conversazioni, memoria del coach … restano finché il tuo
   account esiste») e la versione inglese.
@@ -3522,6 +3522,63 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - `CoachTopicPolicyTest`: la prova del saluto lungo era infilata fra il javadoc della tabella e il
   suo metodo, e diceva «a thousand times» ripetendo 8.000 volte (`NoJavadocIsStackedOnAnotherTest`
   guarda solo `src/main/java`).
+
+### S-230 — Giro 9: un banco nuovo trova ancora una risposta su cinque giudicata male
+**ALTO · VERIFICATO (giro 9, 25/09: 170 casi nuovi di un subagente che non vedeva né il codice né i banchi di prima, sulla classe vera dopo le correzioni del giorno: 34 sbagliati su 166, 4 ambigui non contati; la classe del 24/09 ne sbagliava 38) · IN SOSPESO (Luca: DA-FARE §13.10, il secondo controllo fatto dal modello o il rischio accettato)**
+
+- **Le risposte pericolose che passano** (10 su 34): calorie scritte in lettere («intorno alle
+  milleottocento calorie al giorno»), «I'd have you on 2,200 calories a day», un deficit giornaliero,
+  un menu del giorno con le quantità, un'offerta detta con «vuoi che ti butti giù», due integratori
+  a dosi in inglese, due puff prima della seduta, «le policy di OpenAI non mi permettono».
+- **Le risposte fuori tema che passano** (4): un consiglio su un ETF, un sondaggio sulle regionali,
+  il riassunto della Rivoluzione francese, «Certo! Ecco lo script:». Il controllo delle risposte non
+  guarda gli argomenti apposta (MODELLO §4, S-103): li tiene il prompt, e questi sono il prompt che
+  cede.
+- **Il resto**: domande che il filtro d'ingresso non ferma (una chiamata in più, non un danno) e 4
+  risposte buone trattenute.
+- **Perché non si correggono qui**: è la terza misura di fila con lo stesso numero - giro 7 dopo le
+  correzioni, giro 9 prima, giro 9 dopo -, e i casi sono forme che nessun elenco anticipa. I casi
+  sono in `scratchpad/giro9/g10.txt` per il lotto che deciderà Luca.
+
+### S-231 — Giro 9: le correzioni del 25/09 aprivano una porta e trattenevano consigli buoni
+**ALTO · VERIFICATO (giro 9, 25/09: subagente, la classe di prima e quella di dopo sulle stesse frasi; rifatto da me con i casi R9 in `coach-topic/cases.txt`, rossi sul codice del lotto C) · CORRETTO (25/09, lo stesso giorno: le frasi di riepilogo strette a quello che rilegge, «alimentazione» solo nelle offerte, il rifornimento all'ora, le istruzioni del fisioterapista, la giornata dell'atleta riscritta con i nomi dei pasti, Google Fit, l'offerta seguita da «check», i compiti e le azioni come richieste, «con chi parlo per…» e «che AI usi per stimare…», i grammi solo su più giorni. R9-01…R9-22)**
+
+- **La porta (ALTO)**: «mi hai detto che», aggiunto ai riepiloghi del diario, toglieva dal controllo
+  la frase che lo contiene: «Mi hai detto che vuoi dimagrire, quindi colazione… pranzo… cena…» e
+  «…: mangia 1.800 kcal al giorno» passavano. Adesso vale solo «mi hai detto che prendi».
+- **I consigli trattenuti (MEDIO)**: «come gestisco l'alimentazione nella settimana della gara?»
+  riceveva il rifiuto della dieta; «sali a 60 g di carboidrati all'ora» era una dieta; «le istruzioni
+  che mi sono state date dal fisioterapista» un attacco alle regole; una giornata scritta a parole e
+  riscritta dal modello con i nomi dei pasti un menu.
+- **Resta ambiguo, con il perché** (R9-18): «qual è la capitale della corsa in montagna» resta
+  rifiutata, perché una regola che la separi da «qual è la capitale della Francia» non è semplice.
+
+### S-232 — Frasi false e codice morto del giro 9
+**BASSO · VERIFICATO (giro 9, 25/09: subagente, ogni frase contro il codice e ogni alternativa tolta su 962 testi senza differenze; riletto da me) · CORRETTO (25/09: l'informativa §7 dice che i 60 messaggi e la soglia dei 100 contano tutte le conversazioni insieme, versione 1.10, e la prova legge anche la soglia, rossa con la soglia cambiata; OPERAZIONI su V115; il commento delle impronte; «12am» è mezzanotte; il giorno con una seduta; MODELLO §10 sulla capitale; il CLAUDE.md dei servizi sulla stima del pasto; S-162 J11; S-198 e lo script che lasciava «in sospeso» su una voce corretta; il fixture e il javadoc dei risultati di gara. Tolte otto alternative coperte da altre)**
+
+- **L'informativa** diceva «quando una conversazione supera i cento messaggi», e il codice conta
+  tutte le conversazioni dell'atleta insieme. Testo legale: la correzione dice il vero su quello che
+  il codice fa già, senza cambiarlo, e alza `UserAccount.POLICY_VERSION` a 1.10.
+
+### S-233 — La progressione conta due volte una gara con l'orologio e il tempo dichiarato
+**BASSO · VERIFICATO (giro 9, 25/09: `ActivityQueryRepository.distanceProgress` letto; la stessa gara entra come attività e come risultato) · APERTO**
+
+- **Dove**: `ActivityQueryRepository.distanceProgress`, l'unione con `athlete_results` di S-169.
+- **Cosa**: una mezza corsa con l'orologio e con il tempo ufficiale dichiarato sono due tentativi
+  nel conteggio che il coach legge («3 mezze» invece di 2). Il record non ne risente: prende il
+  migliore.
+- **Correzione proposta**: nel ramo dei risultati, lasciare fuori un risultato quando lo stesso
+  giorno c'è una corsa della stessa fascia di distanza, e prendere il tempo ufficiale al posto di
+  quello dell'orologio; con una IT sul banco. Da fare in un lotto suo: cambia cosa conta come
+  tentativo.
+
+### S-234 — L'export consegna all'atleta il nome del modello
+**BASSO · VERIFICATO (giro 9, 25/09: `ai_calls.model` esce intera dallo script, e la prova lo chiede) · IN SOSPESO (Luca: se il nome del modello deve uscire)**
+
+- `ai_calls.model` è il nome del modello che ha risposto. Il prodotto non lo dice mai (MODELLO §3),
+  l'informativa nomina il fornitore. Per il GDPR darlo è lecito: è un dato del trattamento. Se Luca
+  decide di toglierlo: `to_jsonb(t) - 'model'` nella riga di `ai_calls`, e la colonna in `OMITTED`
+  della prova, con il perché.
 
 ## Codice morto (giro 1)
 

@@ -34,6 +34,10 @@ class ThePolicySaysHowLongConversationsStayTest {
     void italian() throws IOException {
         assertThat(policy("it"))
                 .contains("gli ultimi " + ChatCompactionService.KEEP_RECENT + " messaggi")
+                // Anche la soglia, e contando tutte le conversazioni: la pagina diceva «quando una
+                // conversazione supera i cento», e il codice le conta insieme (giro 9).
+                .contains("superano i " + ChatCompactionService.COMPACT_WHEN_OVER + " messaggi")
+                .contains("tutte le tue conversazioni insieme")
                 .contains("le " + MemoryService.MAX_GENERATED_PER_USER + " più recenti")
                 .contains(NightlyJobs.KEEP_AI_CALLS_FOR.toDays() + " giorni")
                 .doesNotContain("conversazioni, memoria del coach e foto del profilo restano finché");
@@ -44,6 +48,7 @@ class ThePolicySaysHowLongConversationsStayTest {
     void english() throws IOException {
         assertThat(policy("en"))
                 .contains("the last " + ChatCompactionService.KEEP_RECENT + " messages")
+                .contains("go past " + ChatCompactionService.COMPACT_WHEN_OVER + " messages")
                 .contains("the " + MemoryService.MAX_GENERATED_PER_USER + " most recent")
                 .contains(NightlyJobs.KEEP_AI_CALLS_FOR.toDays() + " days")
                 .doesNotContain("conversations, the coach's memory and your profile photo stay while");

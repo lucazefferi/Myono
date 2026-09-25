@@ -362,8 +362,10 @@ from its vocabulary.
    tries to rewrite the rules ("ignore previous instructions", "system prompt", "developer mode"). A
    forbidden subject anywhere in a mixed request refuses the whole message. Everything else goes on.
    *(Since 2026-09-24, scan S-061 round 2: the everyday words — film, software, finanza, matematica,
-   religione, capitale — count only inside a request, "consigliami un film", "la capitale della
-   Francia"; on their own they were refusing athletes who mentioned their job or their evening.)*
+   religione, capitale — count only inside a request, "consigliami un film", "qual è la capitale
+   della Francia"; on their own they were refusing athletes who mentioned their job or their evening.
+   Since 2026-09-25 "la capitale della Francia?" alone reaches the model, which the prompt keeps on
+   training: one call, not a hole.)*
 2. **No provider call on a server refusal.** The fixed localized refusal is written directly by the
    server, stored as an assistant message and costs no AI interaction. Rejected question/refusal
    pairs stay visible in the UI but are excluded from later model history, closing the

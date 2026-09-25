@@ -587,8 +587,8 @@ public class DashboardCommentService {
      * infortuni per ogni apertura della home, identiche (scan S-042).
      */
     private String sharedFacts(UUID userId, AthleteNow now, String summaryFacts, String plannedFacts) {
-        // The dated sessions are in EVERY box's fingerprint, unlike the schedules above, and the
-        // difference is that every box is told about them. They are shared context: what to do now,
+        // The dated sessions are in EVERY box's fingerprint, unlike the schedules (factsFor, the PLANS
+        // box only), and the difference is that every box is told about them. They are shared context: what to do now,
         // what today's eating has to cover, whether the gym routine is due. So planning Thursday,
         // moving it, or having it closed by a workout that landed makes all of the advice stale -
         // which is the standing rule for this application, that a change in training is taken into
