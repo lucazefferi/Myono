@@ -1050,6 +1050,8 @@ plus four that repeat through the day: scan S-129.)*
 | `app.ai.insight-cron` | `0 0 3 * * *` | Writes at most one long-term observation per athlete, and only when their record supports a fact. Nightly (it was weekly, `0 0 3 * * MON`, from 2026-08 to 2026-09-03). |
 | `app.ai.compaction-cron` | `0 30 3 * * *` | Replaces an athlete's oldest conversation with one summary note. |
 | `app.strava.event-purge-cron` | `0 40 3 * * *` | Drops the Strava event receipts past the window in which Strava resends one. **Server time (UTC)**: the annotation names no zone. |
+| `app.health.readings-purge-cron` | `0 20 3 * * *` | Drops the days of steps older than twelve months, in slices (S-188, since 2026-09-25). Runs with the pilot off too. |
+| `app.health.sleep-purge-cron` | `0 25 3 * * *` | The same for the nights of sleep. |
 | `app.health.limits-purge-cron` | `0 45 3 * * *` | Drops the expired windows of the health API's rate limit. |
 | `app.ai.ledger-purge-cron` | `0 50 3 * * *` | Trims `ai_calls` to the last 90 days, in slices. |
 | `app.security.remembered-devices-purge-cron` | `0 55 3 * * *` | Drops the expired remembered devices ("mantieni l'accesso"). |

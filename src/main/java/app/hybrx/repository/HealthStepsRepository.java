@@ -94,4 +94,15 @@ public class HealthStepsRepository {
     public void deleteForUser(UUID userId) {
         jdbc.update("DELETE FROM health_daily_steps WHERE user_id = ?", userId);
     }
+
+    /**
+     * Removes at most {@code limit} days older than {@code oldestKept}, whoever they belong to. A
+     * slice: the caller loops ({@code SlicedPurge}). S-188: steps are kept twelve months.
+     */
+    public int deleteBefore(LocalDate oldestKept, int limit) {
+        return jdbc.update("""
+                DELETE FROM health_daily_steps WHERE ctid IN (
+                    SELECT ctid FROM health_daily_steps WHERE day < ? LIMIT ?)
+                """, oldestKept, limit);
+    }
 }

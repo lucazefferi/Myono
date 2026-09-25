@@ -53,6 +53,34 @@ public class HealthStepsService {
     public List<HealthStepsView> recent(UUID userId) { return repository.recent(userId); }
 
     /**
+     * How long steps and sleep are kept: twelve months, and what is older goes by itself. Davide,
+     * 25/09 (S-188). Before, the pages read the last fourteen rows and every other row stayed
+     * forever with nobody reading it - 365 a year per athlete, and sleep is health data.
+     */
+    public static final java.time.Period KEPT_FOR = java.time.Period.ofMonths(12);
+
+    /** The oldest day kept, in the zone the nightly jobs run in: a day either way changes nothing. */
+    static LocalDate oldestKept() {
+        return LocalDate.now(java.time.ZoneId.of("Europe/Rome")).minus(KEPT_FOR);
+    }
+
+    /**
+     * Drops the days of steps older than {@link #KEPT_FOR}, in slices, whether or not the pilot is
+     * on: an athlete who synced before it was closed still has rows. Here because this class owns
+     * the table, like {@code HealthRateLimiter} its windows.
+     */
+    @org.springframework.scheduling.annotation.Scheduled(
+            cron = "${app.health.readings-purge-cron:0 20 3 * * *}", zone = "Europe/Rome")
+    public void purgeOld() {
+        LocalDate oldest = oldestKept();
+        int gone = app.hybrx.util.SlicedPurge.run(limit -> repository.deleteBefore(oldest, limit)).removed();
+        if (gone > 0) {
+            org.slf4j.LoggerFactory.getLogger(HealthStepsService.class)
+                    .info("Purged {} days of steps older than {}", gone, oldest);
+        }
+    }
+
+    /**
      * Le stesse letture per il coach, vuote a pilota spento e finché l'atleta non ha detto sì al
      * testo che dice che vanno al coach (S-130: quello di prima diceva il contrario).
      *

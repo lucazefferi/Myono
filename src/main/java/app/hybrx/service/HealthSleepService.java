@@ -3,6 +3,7 @@ package app.hybrx.service;
 import app.hybrx.dto.HealthReadWindow;
 import app.hybrx.dto.HealthSleepUpload;
 import app.hybrx.dto.HealthSleepView;
+import app.hybrx.dto.SleepAverage;
 import app.hybrx.repository.HealthConsentRepository;
 import app.hybrx.repository.HealthSleepRepository;
 import java.time.Instant;
@@ -58,6 +59,33 @@ public class HealthSleepService {
 
     @Transactional(readOnly = true)
     public List<HealthSleepView> recent(UUID userId) { return repository.recent(userId); }
+
+    /**
+     * The average night over the twelve months kept, for the Connections page: Davide, 25/09
+     * (S-188), «si mostra la media del sonno sui 12 mesi». Empty with the pilot off, like
+     * {@link #latest}.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<SleepAverage> yearAverage(UUID userId) {
+        return enabled ? repository.averageSince(userId, HealthStepsService.oldestKept())
+                : java.util.Optional.empty();
+    }
+
+    /**
+     * Drops the nights older than {@link HealthStepsService#KEPT_FOR}, the same twelve months as the
+     * steps, in slices and whether or not the pilot is on. Five minutes after the steps, so the two
+     * never share a moment of the night.
+     */
+    @org.springframework.scheduling.annotation.Scheduled(
+            cron = "${app.health.sleep-purge-cron:0 25 3 * * *}", zone = "Europe/Rome")
+    public void purgeOld() {
+        LocalDate oldest = HealthStepsService.oldestKept();
+        int gone = app.hybrx.util.SlicedPurge.run(limit -> repository.deleteBefore(oldest, limit)).removed();
+        if (gone > 0) {
+            org.slf4j.LoggerFactory.getLogger(HealthSleepService.class)
+                    .info("Purged {} nights of sleep older than {}", gone, oldest);
+        }
+    }
 
     /**
      * Le stesse letture per il coach, vuote a pilota spento e finché l'atleta non ha detto sì al

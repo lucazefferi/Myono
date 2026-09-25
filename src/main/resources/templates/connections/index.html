@@ -257,6 +257,13 @@
               nella prontezza, nel carico né nel coach, ed è una decisione, non una dimenticanza.
             */-->
             <div data-health-sleep-saved hidden>
+                <!--/* La media dei dodici mesi che si tengono, con quante notti la fanno (Davide, 25/09,
+                     S-188). Scritta dal server: la tabella sotto la disegna lo script con le ultime
+                     notti, e la media di un anno non e' una cosa da chiedere a lui. */-->
+                <p class="health-sleep-average" th:if="${sleepAverage != null}"
+                   th:text="#{health.sleep.average(${sleepAverage.hours()}, ${sleepAverage.minutesPastTheHour()}, ${sleepAverage.nights()})}">
+                    Last 12 months: 7 h 12 min a night on average, over 200 nights.
+                </p>
                 <div class="table-wrap">
                     <table>
                         <caption th:text="#{health.sleep.history}">Recent nights, separated by source</caption>

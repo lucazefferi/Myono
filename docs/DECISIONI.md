@@ -219,6 +219,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 — Corsa, camminata ed escursione: le calorie dalla strada fatta
 - 2026-09-25 (13) — Calorie e macronutrienti scritti a mano tengono insieme, decisi da Davide
 - 2026-09-25 (14) — Le sedute dimenticate si chiudono da sole, e il monitor conta l'allenamento dal confine dei pasti
+- 2026-09-25 (15) — Passi e sonno si tengono dodici mesi, e il sonno ha la sua media
 
 ### Interfaccia e marchio
 
@@ -19876,3 +19877,34 @@ in attesa di Davide (DA-FARE §13.5):
   serie.
 - `AthleteClockTest` e `DailyEnergyServiceTest` per il confine, rossa prima della correzione.
 - `TheStatedDurationSitsUnderTheDateTest` rende il tracker; guardato a 360 px nei due temi.
+
+## 2026-09-25 (15) — Passi e sonno si tengono dodici mesi, e il sonno ha la sua media
+
+**Cosa non andava (S-188).** Le pagine leggevano le ultime 14 righe di passi e di sonno, e tutte le
+altre restavano per sempre senza lettori: 365 righe l'anno per atleta, e il sonno è un dato
+sanitario (art. 9). L'informativa diceva che restavano finché l'atleta le cancellava: dichiarato, ma
+senza nessun uso.
+
+**La regola di Davide, 25/09.** Passi e sonno si tengono **12 mesi**, e quello che è più vecchio si
+cancella da solo. Il sonno si mostra come **media dei 12 mesi**. La sezione «Analitica» va in lista
+(DA-FARE §20).
+
+**Dove sta.**
+- Due pulizie notturne a fette, ognuna nella classe che possiede la sua tabella, come
+  `HealthRateLimiter`: `HealthStepsService.purgeOld` (03:20) e `HealthSleepService.purgeOld` (03:25),
+  con la stessa durata (`HealthStepsService.KEPT_FOR`). Girano anche a pilota spento: chi ha
+  sincronizzato prima che il pilota venisse chiuso ha ancora le sue righe.
+- La media in Connessioni, sopra alle notti, con quante notti la fanno
+  (`HealthSleepRepository.averageSince`). Una lettura sola per notte, la più recente: chi ha due
+  telefoni che leggono la stessa notte non la conta due volte.
+- **L'informativa sale a 1.11**, in italiano e in inglese: il §3 e il §7 dicono i dodici mesi. Il
+  consenso già dato non si chiede di nuovo: la versione registra a quale testo ha detto sì chi si
+  iscrive da oggi, e il testo nuovo tiene meno dati, non di più.
+
+**Cosa non si fa, e perché.** Nessun indice nuovo su `day`: la pulizia gira una volta a notte su una
+tabella di 365 righe per atleta, e un indice in più costa a ogni lettura dal telefono per risparmiare
+una scansione alle tre di notte.
+
+**Le prove.** `StepsAndSleepAreKeptTwelveMonthsTest` (le due pulizie e la media a pilota spento);
+`StepsAndSleepOlderThanAYearGoIT` sul banco PostgreSQL (le fette, e la media con due fonti), vista
+fallire togliendo la notte unica; `AvailableInTheAppTest` rende la riga della media.

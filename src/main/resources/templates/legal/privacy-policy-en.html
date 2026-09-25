@@ -43,7 +43,7 @@
             long we keep it and what you can ask us for at any time. It is written to be read, not to be
             ticked.
         </p>
-        <p class="lp-legal__updated">Last updated: 25 September 2026 · version 1.10</p>
+        <p class="lp-legal__updated">Last updated: 25 September 2026 · version 1.11</p>
 
         <section>
             <h2>1. Who handles your data</h2>
@@ -129,7 +129,9 @@
                 consented the reading runs again by itself when you open the application, at most once
                 every fifteen minutes, as well as whenever you ask for it: it always happens with the
                 application open and in the foreground, and there is no background sync and nothing is
-                read while the application is closed. Imports remain until you erase the relevant source
+                read while the application is closed. Steps and sleep are kept for twelve months, and older
+                ones are deleted by themselves every night; imported workouts are activities, and stay like
+                the others. Within the twelve months imports remain until you erase the relevant source
                 in Connections, reset your data or delete your account; erasing a source also withdraws
                 its consent, and the next reading asks you again. Revoking phone permission stops future
                 reads but does not delete previous imports.
@@ -296,6 +298,8 @@
                 <li><strong>The log of requests to the AI coach: 90 days.</strong> For each request we
                     keep who made it, for which feature, when and how many tokens it cost, without the
                     text: it enforces the usage limits and keeps the spending in check.</li>
+                <li><strong>Steps and sleep read from your phone: 12 months.</strong> Every night the ones
+                    older than twelve months are deleted automatically.</li>
                 <li><strong>Second-by-second telemetry: 13 months.</strong> The detail of the beats and
                     paces of each single workout is deleted automatically after thirteen months. Activity
                     summaries stay.</li>

@@ -788,6 +788,9 @@ informativo senza vendor lock-in.
   > al testo di prima chiesto di nuovo, come promette il §12 dell'informativa.
   Storico dei passi e delle notti per fonte; **una sola cancellazione** — passi e allenamenti, tutti e due i
   provider — resa dal server e quindi raggiungibile anche dal browser.
+  > **[v4.10] (2026-09-25)** Passi e sonno si tengono **dodici mesi**, e i più vecchi si cancellano
+  > da soli ogni notte (Davide, S-188); sopra alle notti c'è la **media del sonno dei dodici mesi**,
+  > con quante notti la fanno. Informativa 1.11.
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella

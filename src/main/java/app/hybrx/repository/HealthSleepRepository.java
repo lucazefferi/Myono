@@ -2,6 +2,7 @@ package app.hybrx.repository;
 
 import app.hybrx.dto.HealthSleepUpload;
 import app.hybrx.dto.HealthSleepView;
+import app.hybrx.dto.SleepAverage;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -81,6 +82,35 @@ public class HealthSleepRepository {
 
     public void deleteForUser(UUID userId) {
         jdbc.update("DELETE FROM health_sleep_nights WHERE user_id = ?", userId);
+    }
+
+    /**
+     * Removes at most {@code limit} nights older than {@code oldestKept}, whoever they belong to. A
+     * slice: the caller loops ({@code SlicedPurge}). S-188: sleep is kept twelve months.
+     */
+    public int deleteBefore(LocalDate oldestKept, int limit) {
+        return jdbc.update("""
+                DELETE FROM health_sleep_nights WHERE ctid IN (
+                    SELECT ctid FROM health_sleep_nights WHERE day < ? LIMIT ?)
+                """, oldestKept, limit);
+    }
+
+    /**
+     * The average night since {@code since}, empty when there is none.
+     *
+     * <p>One reading per night, the latest: an athlete whose two phones both read Tuesday night
+     * would otherwise have that night counted twice. On the index the table was born with.
+     */
+    public java.util.Optional<SleepAverage> averageSince(UUID userId, LocalDate since) {
+        return jdbc.query("""
+                SELECT COUNT(*)::int AS nights, ROUND(AVG(minutes_asleep))::int AS minutes
+                FROM (SELECT DISTINCT ON (day) minutes_asleep
+                        FROM health_sleep_nights
+                       WHERE user_id = ? AND day >= ?
+                       ORDER BY day, observed_at DESC) night
+                """, (row, index) -> row.getInt("nights") == 0 ? null
+                        : new SleepAverage(row.getInt("minutes"), row.getInt("nights")),
+                userId, since).stream().filter(java.util.Objects::nonNull).findFirst();
     }
 
     private static HealthSleepView read(java.sql.ResultSet row, int index) throws java.sql.SQLException {

@@ -202,6 +202,27 @@ class AvailableInTheAppTest {
     }
 
     /**
+     * La media del sonno sui dodici mesi che si tengono, con quante notti la fanno (S-188, Davide
+     * 25/09), e niente quando non ce n'è una.
+     */
+    @Test
+    @DisplayName("la media del sonno dei dodici mesi sta sopra alle notti")
+    void theSleepAverageSitsAboveTheNights() {
+        String page = render(context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", false);
+            context.setVariable("sleepAverage", new app.hybrx.dto.SleepAverage(432, 200));
+        });
+        assertThat(page).contains("Ultimi 12 mesi: in media 7 h 12 min a notte, su 200 notti.");
+
+        String without = render(context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", false);
+        });
+        assertThat(without).doesNotContain("health-sleep-average");
+    }
+
+    /**
      * Il pallino dice se quello che si vede è di oggi, e dice solo quello.
      *
      * <p>Verde per una lettura di oggi, ambra per una più vecchia, spento per nessuna. Reso, perché

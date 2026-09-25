@@ -794,7 +794,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 17** — CRITICO 0 · ALTO 2 · MEDIO 5 · BASSO 8 · altre 2
+**Aperte: 16** — CRITICO 0 · ALTO 2 · MEDIO 5 · BASSO 7 · altre 2
 **Critiche e alte ancora aperte:** S-002, S-131
 <!-- scan-memo:end -->
 
@@ -894,6 +894,23 @@ strumento, quindi una domanda generica («come sto andando rispetto all'anno sco
 risposta dai soli dati recenti. Il passo 5: ogni cambio del prompt si pubblica senza sapere se le
 risposte sono migliorate o peggiorate.
 
+## 20. La sezione «Analitica»
+
+**Stato:** in lista il 25/09, deciso da Davide con la conservazione di passi e sonno (S-188): *«la
+sezione "Analitica" va messa in lista come funzionalità nuova»*.
+
+**Cos'è.** Una pagina per le tendenze lunghe, che oggi non hanno un posto: passi e sonno si vedono
+come ultime notti e ultimi giorni, e da oggi il sonno ha una media dei dodici mesi in Connessioni. Le
+tendenze di un anno - il sonno che cala nelle settimane di carico, i passi che crescono in scarico,
+il peso accanto al volume - chiedono una pagina loro.
+
+**Da decidere prima di scriverla.** Cosa mostra, e con quali grafici; se è per tutti o per chi ha
+il telefono collegato; se il coach la legge (oggi passi e sonno gli arrivano solo per l'ultima
+settimana). **I dati arrivano al più a dodici mesi**: è la conservazione decisa per passi e sonno.
+
+**Se non si fa.** Passi e sonno restano numeri di questa settimana e una media, e le tendenze di un
+anno non si vedono da nessuna parte.
+
 ---
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
@@ -923,6 +940,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
 | **§18** | La documentazione funzionale e tecnica, a 360 gradi | flussi, modello e finestre di contesto, conservazione, sicurezza, costi, GDPR; con esempi facili, aggiornata a ogni commit | il resto a posto | in lista (25/09) |
 | **§19** | Il contesto del coach: ritratto dell'atleta e prova di qualità | un ritratto compresso riscritto a settimana (passo 4); trenta situazioni vere sul modello prima di ogni cambio del prompt (passo 5) | una settimana di numeri della cache (V117) | in lista (25/09) |
+| **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

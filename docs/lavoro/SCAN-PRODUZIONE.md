@@ -2983,7 +2983,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   messaggio.
 
 ### S-188 — Passi e sonno: si leggono le ultime 14 righe, le altre restano senza lettori
-**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · APERTO (decisione di Luca e Davide)**
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · CORRETTO (25/09, regola di Davide: passi e sonno si tengono dodici mesi, i più vecchi si cancellano ogni notte a fette (`HealthStepsService.purgeOld`, `HealthSleepService.purgeOld`); la media del sonno dei dodici mesi in Connessioni; informativa 1.11. `StepsAndSleepAreKeptTwelveMonthsTest`, `StepsAndSleepOlderThanAYearGoIT`, vista fallire)**
 
 - **Scenario**: 365 notti l'anno per atleta, lette solo le ultime due settimane; il sonno è un dato
   dell'art. 9. L'informativa dice che restano finché si cancellano, quindi è dichiarato, ma niente le

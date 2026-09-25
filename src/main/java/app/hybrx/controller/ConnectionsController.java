@@ -33,11 +33,14 @@ public class ConnectionsController {
     private final CurrentAthlete athlete;
     private final app.hybrx.service.HealthConsentService healthConsent;
     private final app.hybrx.security.CurrentUserProvider currentUser;
+    private final app.hybrx.service.HealthSleepService sleep;
 
     public ConnectionsController(StravaProperties stravaProperties,
             StravaSubscription stravaSubscription, CurrentAthlete athlete,
             app.hybrx.service.HealthConsentService healthConsent,
-            app.hybrx.security.CurrentUserProvider currentUser) {
+            app.hybrx.security.CurrentUserProvider currentUser,
+            app.hybrx.service.HealthSleepService sleep) {
+        this.sleep = sleep;
         this.stravaProperties = stravaProperties;
         this.stravaSubscription = stravaSubscription;
         this.athlete = athlete;
@@ -53,6 +56,10 @@ public class ConnectionsController {
         // lo dice e il paragone che fa la sincronizzazione all'apertura - senza, rileggerebbe a
         // ogni apertura: gratis per noi, non per la batteria di chi ci sta davanti.
         model.addAttribute("healthConsent", healthConsent.state(currentUser.get().id()));
+        // La media del sonno sui dodici mesi che si tengono (Davide, 25/09, S-188): una query sola,
+        // e niente a pilota spento. Scritta dal server sopra alla tabella delle notti, che invece
+        // disegna lo script.
+        model.addAttribute("sleepAverage", sleep.yearAverage(currentUser.get().id()).orElse(null));
         model.addAttribute("stravaEnabled", stravaProperties.enabled());
         model.addAttribute("stravaConnection", athlete.stravaConnection());
         // Whether Strava is pushing, which otherwise only the server log knows. An athlete whose
