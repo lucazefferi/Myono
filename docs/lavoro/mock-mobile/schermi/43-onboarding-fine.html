@@ -1,0 +1,73 @@
+<!-- La fine della configurazione (/welcome/done). Prima: "Sei a posto", poi sette etichette
+     maiuscole con una frase e un "FALLO ORA" ciascuna, e "Vai alla dashboard". Adesso: un cerchio
+     pieno che festeggia, la prima settimana in evidenza (è il premio di tutta la strada), cosa è
+     stato impostato come righe con la spunta, e le due cose saltate con "Fallo ora" - senza farne
+     una lista di compiti. Un bottone solo, fermo in basso.
+     Oggi, quando il coach ha proposto la settimana, il bottone porta lì ("Mostrami la settimana");
+     qui porta alla home, e la settimana ha la sua riga in cima. -->
+<style>
+  /* ---- il guscio della configurazione, uguale in 40-43 ---- */
+  .mm-s4.mm-phone { padding-bottom: 124px; }
+  .mm-s4-top { display: flex; align-items: center; justify-content: space-between; padding: 20px 16px 0; }
+  .mm-s4-top .logo-mark { height: 26px; width: auto; }
+  .mm-s4-count { font-family: var(--cond); font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
+  .mm-s4-prog { display: flex; gap: 5px; margin: 16px 16px 0; }
+  .mm-s4-prog span { flex: 1; height: 5px; border-radius: 5px; background: var(--track); }
+  .mm-s4-prog span.done, .mm-s4-prog span.now { background: var(--accent); }
+  .mm-s4-prog span.now { box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .mm-s4-prog span.skip { background: repeating-linear-gradient(90deg, var(--accent-line) 0 5px, transparent 5px 8px); }
+  .mm-s4-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; gap: 10px; padding: 30px 16px 26px; background: linear-gradient(to bottom, transparent, var(--bg) 36%); }
+  .mm-s4-foot .btn { margin: 0; min-height: 54px; font-size: 16px; }
+  .mm-s4-note { display: flex; align-items: center; gap: 10px; margin: 16px 20px 0; font-size: 13.5px; color: var(--mut); }
+  .mm-s4-note svg { flex: 0 0 18px; width: 18px; height: 18px; color: var(--accent-text); }
+
+  /* ---- solo la fine ---- */
+  .mm-s43-hero { position: relative; display: flex; flex-direction: column; align-items: center; margin: 30px 16px 0; text-align: center; }
+  .mm-s43-hero .mm-ring { width: 116px; height: 116px; flex-basis: 116px; }
+  .mm-s43-hero .mm-ring-n svg { width: 46px; height: 46px; color: var(--accent-text); transform: none; }
+  .mm-s43-hero h1 { margin: 18px 0 0; }
+  .mm-s43-hero .mm-sub { max-width: 300px; }
+  .mm-s43-spark { position: absolute; color: var(--accent-text); opacity: .75; }
+  .mm-s43-spark svg { width: 16px; height: 16px; }
+  .mm-s43-week.card { display: flex; align-items: center; gap: 12px; border-color: var(--accent-line); background: linear-gradient(125deg, var(--accent-soft), transparent 70%), var(--metal-face); padding: 14px 16px; text-decoration: none; color: inherit; }
+  .mm-s43-ok { flex: 0 0 24px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); }
+  .mm-s43-ok svg { width: 14px; height: 14px; }
+</style>
+<div class="mm-phone no-bar mm-s4">
+<div class="mm-s4-top"><img class="logo-mark" src="/img/hybrx-mark.png" width="1800" height="475" alt="Hybrx"><span class="mm-s4-count">Fatto</span></div>
+<div class="mm-s4-prog"><span class="done"></span><span class="skip"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="skip"></span><span class="done"></span></div>
+
+<div class="mm-s43-hero">
+  <span class="mm-s43-spark" style="left:78px;top:14px">{{i:sparkle}}</span>
+  <span class="mm-s43-spark" style="right:84px;top:62px">{{i:sparkle}}</span>
+  <div class="mm-ring"><svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="52" fill="none" stroke-width="9"/><circle class="val" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="327 327"/></svg>
+    <div class="mm-ring-n">{{i:check}}</div></div>
+  <h1 class="mm-h1">Tutto pronto, Giulia</h1>
+  <p class="mm-sub">Ora il coach ti risponde con i tuoi numeri, non con consigli generici.</p>
+</div>
+
+<section class="mm-sec"><a class="card mm-s43-week" href="#">
+  <span class="mm-ico">{{i:calendar}}</span>
+  <div class="mm-txt"><p class="mm-t">La tua prima settimana</p><p class="mm-s">5 sedute, da approvare una per una</p></div>
+  <span class="mm-chev">{{i:chev-right}}</span>
+</a></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Cosa hai impostato</h2></div>
+<div class="card mm-list">
+  <div class="mm-row is-tight"><span class="mm-ico">{{i:person}}</span><div class="mm-txt"><p class="mm-t">Il tuo corpo</p><p class="mm-s">62 kg · 168 cm · donna</p></div><span class="mm-s43-ok">{{i:check}}</span></div>
+  <div class="mm-row is-tight"><span class="mm-ico">{{i:sport-running}}</span><div class="mm-txt"><p class="mm-t">Allenamento</p><p class="mm-s">Corsa 3 volte, palestra 2</p></div><span class="mm-s43-ok">{{i:check}}</span></div>
+  <div class="mm-row is-tight"><span class="mm-ico">{{i:flag}}</span><div class="mm-txt"><p class="mm-t">Obiettivi</p><p class="mm-s">Hyrox Milano, Maratona di Verona</p></div><span class="mm-s43-ok">{{i:check}}</span></div>
+  <div class="mm-row is-tight"><span class="mm-ico">{{i:gym}}</span><div class="mm-txt"><p class="mm-t">Scheda palestra</p><p class="mm-s">Forza A e Forza B</p></div><span class="mm-s43-ok">{{i:check}}</span></div>
+  <div class="mm-row is-tight"><span class="mm-ico">{{i:note}}</span><div class="mm-txt"><p class="mm-t">Note per il coach</p><p class="mm-s">Ginocchio destro, sulle scale</p></div><span class="mm-s43-ok">{{i:check}}</span></div>
+  <div class="mm-row is-tight"><span class="mm-ico">{{i:sync}}</span><div class="mm-txt"><p class="mm-t">Sincronizzazione</p><p class="mm-s">Salute del telefono</p></div><span class="mm-s43-ok">{{i:check}}</span></div>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Lasciate per dopo</h2></div>
+<div class="card mm-list">
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:target}}</span><div class="mm-txt"><p class="mm-t">Misure</p><p class="mm-s">Servono per la massa grassa</p></div><span class="mm-link">Fallo ora</span></a>
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:photo}}</span><div class="mm-txt"><p class="mm-t">Foto</p><p class="mm-s">Non cambia i conti</p></div><span class="mm-link">Fallo ora</span></a>
+</div></section>
+<p class="mm-s4-note">{{i:info}}Niente è definitivo: tutto si cambia dal profilo.</p>
+
+<div class="mm-s4-foot"><a class="btn btn-primary" href="#">Vai alla home</a></div>
+</div>

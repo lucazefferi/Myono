@@ -1,0 +1,51 @@
+<!-- Il benvenuto della configurazione guidata (/welcome), a schermo intero: niente testata, niente
+     barra. Prima: una carta lunga due schermate con sette etichette maiuscole e una frase ciascuna.
+     Adesso: tre righe di cosa succede, e un bottone solo, fermo in basso.
+     Le barre in alto sono le nove domande, ancora vuote: il benvenuto e la fine non si contano,
+     come oggi, perché un numero di passo su una schermata senza domande allunga la strada.
+     Niente "Più tardi": dalla configurazione non si esce a metà (DECISIONI, 30/08); le domande
+     facoltative si saltano una per una con "Lo inserisco dopo". -->
+<style>
+  /* ---- il guscio della configurazione, uguale in 40-43 ---- */
+  .mm-s4.mm-phone { padding-bottom: 124px; }
+  .mm-s4-top { display: flex; align-items: center; justify-content: space-between; padding: 20px 16px 0; }
+  .mm-s4-top .logo-mark { height: 26px; width: auto; }
+  .mm-s4-count { font-family: var(--cond); font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
+  .mm-s4-prog { display: flex; gap: 5px; margin: 16px 16px 0; }
+  .mm-s4-prog span { flex: 1; height: 5px; border-radius: 5px; background: var(--track); }
+  .mm-s4-prog span.done, .mm-s4-prog span.now { background: var(--accent); }
+  .mm-s4-prog span.now { box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .mm-s4-prog span.skip { background: repeating-linear-gradient(90deg, var(--accent-line) 0 5px, transparent 5px 8px); }
+  .mm-s4-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; gap: 10px; padding: 30px 16px 26px; background: linear-gradient(to bottom, transparent, var(--bg) 36%); }
+  .mm-s4-foot .btn { margin: 0; min-height: 54px; font-size: 16px; }
+  .mm-s4-foot .btn-secondary { flex: 0 0 auto; width: auto; padding: 0 22px; }
+  .mm-s4-note { display: flex; align-items: center; gap: 10px; margin: 16px 20px 0; font-size: 13.5px; color: var(--mut); }
+  .mm-s4-note svg { flex: 0 0 18px; width: 18px; height: 18px; color: var(--accent-text); }
+
+  /* ---- solo il benvenuto ---- */
+  .mm-s40-cap { margin: 10px 16px 0; font-size: 13px; color: var(--mut); }
+  .mm-s40-art { display: flex; justify-content: center; align-items: center; margin: 34px 0 6px; }
+  .mm-s40-art > span { display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--accent-line); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); color: var(--accent-text); }
+  .mm-s40-art > span svg { width: 26px; height: 26px; }
+  .mm-s40-art .s { width: 62px; height: 62px; }
+  .mm-s40-art .b { position: relative; z-index: 1; width: 108px; height: 108px; margin: 0 -12px; box-shadow: 0 0 0 7px var(--bg), 0 0 36px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .mm-s40-art .b svg { width: 46px; height: 46px; }
+</style>
+<div class="mm-phone no-bar mm-s4">
+<div class="mm-s4-top"><img class="logo-mark" src="/img/hybrx-mark.png" width="1800" height="475" alt="Hybrx"><span class="mm-s4-count">9 domande</span></div>
+<div class="mm-s4-prog"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<p class="mm-s40-cap">Circa cinque minuti, e solo due sono obbligatorie.</p>
+
+<div class="mm-s40-art" aria-hidden="true"><span class="s">{{i:sport-running}}</span><span class="b">{{i:sparkle}}</span><span class="s">{{i:gym}}</span></div>
+
+<header class="mm-head"><div class="mm-head-text"><p class="mm-eyebrow">Prima di cominciare</p><h1 class="mm-h1">Ciao Giulia,<br>partiamo da te</h1><p class="mm-sub">Alla fine il coach ti propone la tua prima settimana.</p></div></header>
+
+<section class="mm-sec" style="margin-top:20px"><div class="card mm-list">
+  <div class="mm-row is-tight"><span class="mm-ico is-num">1</span><div class="mm-txt"><p class="mm-t">Chi sei e cosa alleni</p><p class="mm-s">Le sole due domande obbligatorie</p></div></div>
+  <div class="mm-row is-tight"><span class="mm-ico is-num">2</span><div class="mm-txt"><p class="mm-t">Obiettivi, scheda e note</p><p class="mm-s">Se vuoi: si possono lasciare a dopo</p></div></div>
+  <div class="mm-row is-tight"><span class="mm-ico is-num">3</span><div class="mm-txt"><p class="mm-t">La tua prima settimana</p><p class="mm-s">Proposta dal coach, approvata da te</p></div></div>
+</div></section>
+<p class="mm-s4-note">{{i:info}}Niente è definitivo: tutto si cambia dal profilo.</p>
+
+<div class="mm-s4-foot"><a class="btn btn-primary" href="#">Cominciamo</a></div>
+</div>

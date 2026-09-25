@@ -1,0 +1,42 @@
+<!-- I tuoi dati e l'abbonamento (/privacy), aperta dal profilo. Prima: un collegamento all'informativa
+     e, subito sotto, il modulo con la password e il bottone rosso "Elimina il mio account" in
+     vista. Adesso: righe per quello che si può fare con i propri dati; l'abbonamento come una
+     tessera che dice chiaro "In arrivo" - Hybrx è gratuita e l'abbonamento è un segnaposto, quindi
+     niente prezzo, niente bottone che sembri pagare. Elimina l'account in fondo, in rosso: il tocco
+     apre il foglio con la password e la conferma, come oggi.
+     La copia dei dati non si scarica: oggi si chiede per email e la prepara una persona
+     (scripts/export-athlete.sql, entro un mese). La riga dice questo, non promette un download. -->
+<style>
+  .mm-s28-soon.card { border: 1px dashed var(--line); background: var(--field); box-shadow: none; }
+  .mm-s28-soon h3 { margin: 12px 0 0; font-size: 19px; }
+  .mm-s28-soon p { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--mut); }
+  .mm-s28-plan { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 15px; }
+  .mm-s28-plan b { font-weight: 600; }
+  .mm-s28-help { margin: 10px 4px 0; }
+</style>
+<div class="mm-phone">
+{{top}}
+<a class="mm-back" href="#">{{i:chev-left}}Profilo</a>
+<header class="mm-head" style="padding-top:4px"><div class="mm-head-text"><h1 class="mm-h1">I tuoi dati</h1><p class="mm-sub">Sono tuoi: puoi averne una copia o cancellarli.</p></div></header>
+
+<section class="mm-sec"><div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:doc}}</span><div class="mm-txt"><p class="mm-t">Chiedi una copia dei tuoi dati</p><p class="mm-s">Te la mandiamo per email, entro un mese</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:check}}</span><div class="mm-txt"><p class="mm-t">Consensi</p><p class="mm-s">Privacy e dati di salute</p></div><span class="mm-chip is-ok">Attivi</span><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-plain">{{i:shield}}</span><div class="mm-txt"><p class="mm-t">Informativa privacy</p><p class="mm-s">Cosa teniamo, per quanto e perché</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-plain">{{i:note}}</span><div class="mm-txt"><p class="mm-t">Termini di servizio</p><p class="mm-s">Le regole, in parole semplici</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Abbonamento</h2></div>
+<div class="card mm-s28-soon">
+  <div class="mm-spread"><span class="mm-ico is-plain">{{i:star}}</span><span class="mm-chip">In arrivo</span></div>
+  <h3>Oggi Hybrx è gratuita</h3>
+  <p>Non si paga niente e non ti chiediamo una carta. Se un giorno ci sarà un prezzo, lo diremo prima: nessun addebito a sorpresa.</p>
+  <div class="mm-s28-plan"><span class="mm-mut">Il tuo piano</span><b>Gratuito</b></div>
+</div></section>
+
+<section class="mm-sec"><div class="card mm-list">
+  <a class="mm-row is-tight is-danger" href="#"><span class="mm-ico">{{i:trash}}</span><div class="mm-txt"><p class="mm-t">Elimina l'account</p><p class="mm-s">Chiede la password, poi la conferma</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+</div>
+<p class="mm-help mm-s28-help">Toglie per sempre attività, memoria del coach e file caricati.</p></section>
+{{bar}}
+</div>

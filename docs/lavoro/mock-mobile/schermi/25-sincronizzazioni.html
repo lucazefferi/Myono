@@ -1,0 +1,55 @@
+<!-- Le sincronizzazioni (/connections). Prima: due tabelle di dati grezzi, lunghe tre schermate
+     (data, sorgente, passi, fuso orario; risveglio, sorgente, dormito, fuso orario), con "2026-09-25"
+     che va a capo. Adesso: le sorgenti come righe con lo stato a destra; quello che il telefono ha
+     letto come due numeri con la loro serie di 21 giorni; il dato grezzo dietro a "Vedi i dati
+     letti". Il file .FIT resta la via a mano. Cancellare sta in fondo, in rosso, con la conferma.
+     Il segno tondo in alto è "Sincronizza ora". Strava qui è "non collegato"; sul server dove non è
+     configurato la riga dice "Non attivo su questo server" e non ha il Collega. -->
+<style>
+  .mm-s25-spark { display: flex; align-items: flex-end; gap: 2px; height: 34px; margin-top: 12px; }
+  .mm-s25-spark i { flex: 1 1 0; min-width: 0; border-radius: 2px 2px 1px 1px; background: var(--accent-text); opacity: .38; }
+  .mm-s25-spark i:last-child { opacity: 1; }
+  .mm-s25-axis { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: 11px; color: var(--mut); }
+  .mm-s25-tiles .mm-tile-s { margin-top: 5px; }
+  .mm-s25-strava { font-weight: 700; font-size: 17px; }
+  .mm-s25-priv { display: flex; gap: 12px; align-items: flex-start; margin: 14px 4px 0; font-size: 13px; line-height: 1.45; color: var(--mut); }
+  .mm-s25-priv svg { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; color: var(--accent-text); }
+  .mm-s25-priv a { color: var(--accent-text); text-decoration: none; white-space: nowrap; }
+</style>
+<div class="mm-phone">
+{{top}}
+<header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Sincronizzazioni</h1><p class="mm-sub">Da dove arrivano i tuoi allenamenti.</p></div>
+<div class="mm-actions"><span class="mm-round">{{i:sync}}</span></div></header>
+
+<section class="mm-sec"><div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:heart}}</span><div class="mm-txt"><p class="mm-t">Salute del telefono</p><p class="mm-s">Letto oggi alle 07:42</p></div><span class="mm-chip is-ok"><span class="mm-dot"></span>Aggiornato</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-plain"><span class="mm-s25-strava">S</span></span><div class="mm-txt"><p class="mm-t">Strava</p><p class="mm-s">Non collegato</p></div><span class="mm-link">Collega</span></a>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Dal telefono</h2><span class="mm-mut">ultimi 21 giorni</span></div>
+<div class="mm-tiles mm-s25-tiles">
+  <div class="card"><p class="mm-tile-l">{{i:steps}}Passi</p><p class="mm-tile-n">9.500</p><p class="mm-tile-s">media al giorno</p>
+    <div class="mm-s25-spark" aria-hidden="true"><i style="height:64%"></i><i style="height:86%"></i><i style="height:75%"></i><i style="height:48%"></i><i style="height:92%"></i><i style="height:80%"></i><i style="height:58%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:67%"></i><i style="height:78%"></i><i style="height:56%"></i><i style="height:73%"></i><i style="height:90%"></i><i style="height:68%"></i><i style="height:56%"></i><i style="height:95%"></i><i style="height:76%"></i><i style="height:81%"></i><i style="height:62%"></i><i style="height:47%"></i></div>
+    <p class="mm-s25-axis"><span>5 set</span><span>oggi 6.200</span></p></div>
+  <div class="card"><p class="mm-tile-l">{{i:sleep}}Sonno</p><p class="mm-tile-n">7h 00<small>m</small></p><p class="mm-tile-s">media a notte</p>
+    <div class="mm-s25-spark" aria-hidden="true"><i style="height:92%"></i><i style="height:84%"></i><i style="height:100%"></i><i style="height:92%"></i><i style="height:84%"></i><i style="height:100%"></i><i style="height:92%"></i><i style="height:84%"></i><i style="height:100%"></i><i style="height:91%"></i><i style="height:84%"></i><i style="height:99%"></i><i style="height:91%"></i><i style="height:84%"></i><i style="height:99%"></i><i style="height:91%"></i><i style="height:98%"></i><i style="height:91%"></i><i style="height:100%"></i><i style="height:88%"></i><i style="height:83%"></i></div>
+    <p class="mm-s25-axis"><span>5 set</span><span>stanotte 6h 20m</span></p></div>
+</div>
+<div class="card mm-list mm-mt12">
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:grid}}</span><div class="mm-txt"><p class="mm-t">Vedi i dati letti</p><p class="mm-s">Giorno per giorno, per sorgente</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:session}}</span><div class="mm-txt"><p class="mm-t">Allenamenti dal telefono</p><p class="mm-s">Diventano attività: li trovi lì</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>A mano</h2></div>
+<div class="card mm-list">
+  <a class="mm-row is-tight" href="#"><span class="mm-ico">{{i:upload}}</span><div class="mm-txt"><p class="mm-t">Carica file .FIT a mano</p><p class="mm-s">Da orologio o ciclocomputer</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+
+<section class="mm-sec">
+<div class="card mm-list">
+  <a class="mm-row is-tight is-danger" href="#"><span class="mm-ico">{{i:trash}}</span><div class="mm-txt"><p class="mm-t">Elimina i dati importati</p><p class="mm-s">Passi, notti e allenamenti dal telefono</p></div></a>
+</div>
+<p class="mm-s25-priv">{{i:shield}}<span>I dati di salute restano tuoi e si leggono solo nell'app. I permessi si cambiano nelle impostazioni del telefono. <a href="#">Come li usiamo</a></span></p>
+</section>
+{{bar}}
+</div>

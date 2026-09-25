@@ -1,0 +1,33 @@
+<!-- Lo storico degli infortuni (/storico/infortuni). Quello aperto sta in cima, in una tessera sua
+     con il bordo caldo e i giorni contati: è l'unico che il coach sta guardando, e deve vedersi.
+     Quelli passati scendono sotto, righe quiete con la durata. Il + in alto apre il foglio vuoto;
+     il tocco su una riga apre il foglio con "È passato" (e con Elimina, in fondo). Prima: due
+     tessere uguali con "ANCORA APERTO" e "GUARITO" in maiuscolo, e la X rossa sempre in vista. -->
+<style>
+  .mm-s20-open.card { border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
+  .mm-s20-open .mm-ico { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+  .mm-s20-open .mm-v { color: var(--warn); }
+  .mm-s20-open .mm-v small { color: var(--mut); }
+  .mm-s20-coach { display: flex; align-items: center; gap: 10px; margin: 2px 16px 8px; padding: 10px 12px; border-radius: 12px; background: var(--field); font-size: 13.5px; line-height: 1.35; color: var(--ink-2); }
+  .mm-s20-coach svg { flex: 0 0 18px; width: 18px; height: 18px; color: var(--accent-text); }
+  .mm-s20-past .mm-t { color: var(--ink-2); }
+  .mm-s20-help { margin: 10px 4px 0; }
+</style>
+<div class="mm-phone">
+{{top}}
+<header class="mm-head"><div class="mm-head-text"><p class="mm-eyebrow">Storico</p><h1 class="mm-h1">Infortuni</h1><p class="mm-sub">Finché uno è aperto, il coach ne tiene conto.</p></div>
+<div class="mm-actions"><span class="mm-round">{{i:plus}}</span></div></header>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Aperto</h2></div>
+<div class="card mm-list mm-s20-open">
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:bandage}}</span><div class="mm-txt"><p class="mm-t">Fastidio al ginocchio destro</p><p class="mm-s">Dal 13 settembre · sulle scale</p></div><span class="mm-v">12<small>giorni</small></span></a>
+  <div class="mm-s20-coach">{{i:sparkle}}<span>Per ora corse facili, niente discese.</span></div>
+</div>
+<p class="mm-help mm-s20-help">Tocca per segnarlo come passato, o per correggerlo.</p></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Passati</h2><span class="mm-mut">1 infortunio</span></div>
+<div class="card mm-list mm-s20-past">
+  <a class="mm-row" href="#"><span class="mm-ico is-plain">{{i:check}}</span><div class="mm-txt"><p class="mm-t">Fascite plantare sinistra</p><p class="mm-s">28 maggio → 17 luglio</p></div><span class="mm-v is-soft">50 giorni</span><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+{{bar}}
+</div>

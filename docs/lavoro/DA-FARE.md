@@ -1027,6 +1027,10 @@ che è la pagina dove il guadagno si vede di più (da circa 4.800 punti di altez
 - **Cosa si toglie dalla home**: nel mock restano oggi, la settimana, quattro numeri, il coach e
   l'ultima attività; il monitor nutrizionale, il volume settimanale e i «sette giorni» passano alle
   loro pagine.
+- **Le funzioni nuove** che il mock disegna (segnate «Nuovo» in `SCHERMATE.md`): una per una, e
+  nessuna di rimbalzo con il ridisegno.
+- **«Termina allenamento» in basso** nel tracker, contro lo spostamento in alto chiesto da Davide: il
+  mock lo rende possibile mettendo il recupero dentro l'esercizio. Si decide con lui.
 
 **Se non si fa.** L'applicazione resta com'è: funziona, ma ogni pagina si apre con un paragrafo di
 istruzioni, i moduli stanno dentro le pagine, e la home si scorre per quindici riquadri.

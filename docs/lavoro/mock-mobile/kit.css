@@ -120,7 +120,8 @@ body.mm { background: var(--bg); color: var(--ink); }
 .mm-sheet-body { padding: 16px 20px 8px; }
 .mm-sheet-foot { display: flex; gap: 10px; padding: 12px 20px 26px; border-top: 1px solid var(--line); }
 .mm-sheet-foot .btn { flex: 1; min-height: 52px; margin: 0; }
-.mm-sheet-foot .btn.btn-secondary, .mm-sheet-foot .btn.is-back { flex: 0 0 auto; padding: 0 22px; }
+/* app.css dà a .btn tutta la larghezza: con due bottoni nel piede, «Indietro» spingeva «Avanti» fuori. */
+.mm-sheet-foot .btn.btn-secondary, .mm-sheet-foot .btn.is-back { flex: 0 0 auto; width: auto; padding: 0 22px; }
 
 /* I campi nel foglio: etichetta sopra, un respiro fra le domande. */
 .mm-field { margin-top: 18px; }
@@ -145,7 +146,7 @@ body.mm { background: var(--bg); color: var(--ink); }
 
 /* ---------- il cerchio della condizione, riusato ---------- */
 .mm-ring { position: relative; width: 132px; height: 132px; flex: 0 0 132px; }
-.mm-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.mm-ring > svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .mm-ring .trk { stroke: var(--track); }
 .mm-ring .val { stroke: var(--accent); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 55%, transparent)); }
 .mm-ring-n { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }

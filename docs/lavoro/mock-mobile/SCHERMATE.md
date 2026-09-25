@@ -4,11 +4,25 @@ Ogni riga è una schermata di `schermi/`, con la pagina dell'applicazione che ri
 Le immagini sono in `img/`, con lo stesso nome e `-scuro.jpg` / `-chiaro.jpg`. Com'era la pagina prima
 è nell'archivio del 25/09 ([`2026-09-25-pagine-prima-del-mock.md`](../../archivio/2026-09-25-pagine-prima-del-mock.md)).
 
+Sono 47 schermate, 94 immagini. Dove il mock **aggiunge** qualcosa che l'applicazione oggi non fa, la
+riga lo dice in grassetto («Nuovo»), e dove va contro una decisione già presa, anche («Da decidere»):
+sono le cose da scegliere prima di portare una pagina nel codice.
+
 Quando una pagina passa nel codice, la sua riga lo dice qui, con la data.
 
 | Schermata | Pagina | Cosa cambia |
 |---|---|---|
+| `00-menu` | il menu (cassetto) | Il cassetto con undici voci maiuscole e sottomenu diventa una pagina di riquadri a icone, in gruppi: oggi, allenamento, corpo e cibo, il coach, storico; l'account come righe. «Uso di oggi» è una striscia sotto al coach. Ci sono tutte le destinazioni di oggi. **Da decidere**: pagina o cassetto con gli stessi gruppi |
 | `01-home` | `/dashboard` | Da quindici riquadri a sei: il timer se c'è un allenamento in corso, la condizione con una frase e il check-up, «Oggi» come elenco, la settimana a sette caselle, quattro numeri, il coach con il suo campo, l'ultima attività. L'invito a completare il profilo è uno e si chiude |
+| `02-check-up` | `/check-up` | Una carta per oggi (da fare, i cinque valori ancora vuoti) e un bottone solo; i cinque grafici a punti diventano cinque righe in una carta, con la linea dei 30 giorni e il valore di ieri grande. Restano 7 / 30 / 90 giorni |
+| `02b-check-up-foglio` | `/check-up` | Il foglio del check-up, una domanda per passo (qui il 3 di 5, l'indolenzimento): cinque bottoni grandi da 1 a 5, le nove zone del corpo a pastiglie |
+| `03-agenda` | `/planned` | «Agenda», senza il paragrafo: la settimana a sette caselle con le date e le frecce, le sedute come righe con la data e lo stato (fatta, oggi), gli allenamenti fuori programma come righe senza i bottoni «Elimina», «Come organizzi la settimana» e «Chiedi una settimana a Hybrx» come righe, il mese sotto. Il `+` in alto |
+| `03b-agenda-foglio-seduta` | `/planned` | Il foglio di una seduta: tre numeri, la nota, Sposta / Salta / Modifica come tre riquadri, «Elimina la seduta» in rosso in fondo |
+| `04-agenda-nuova-seduta` | `/programmazione` | Il modulo «Programma una settimana» diventa il foglio «Nuova seduta» a due passi: la disciplina con le icone (solo quelle che si possono programmare), il giorno a sette bottoni, l'ora facoltativa; al secondo passo chilometri, durata e nota |
+| `05-gare` | `/programma` senza programma | **La proposta C**: le date come righe (anche la gara passata, con «Com'è andata?»), i piani con «in corso», e un bottone solo, «Fissa una gara o un evento» |
+| `05b-gare-foglio-passo1` | `/programma` | Passo 1 di 3, «Cosa e quando»: che cos'è **per primo**, a pastiglie; poi il giorno e il nome nella scatola dell'accento. Rientro, intervento e altro finiscono qui |
+| `05c-gare-foglio-passo2` | `/programma` | Passo 2 di 3, «Il programma»: per quale gara, allenamenti a settimana da 2 a 7, i giorni in cui non puoi in sette colonne uguali |
+| `05d-gare-foglio-passo3` | `/programma` | Passo 3 di 3, «Da dove parti»: il passo e la settimana più alta con − e +, riscrivila o parti da lunedì, il riepilogo («13 settimane, fino al 20 dicembre · 5 allenamenti · mai il mercoledì») sopra «Costruisci il programma» |
 | `06-schede` | `/plans` | Titolo e `+`; le schede come righe, «in corso» come segno; «fattene preparare una» come riga; gli ultimi allenamenti sotto |
 | `07-scheda-nuova` | `/plans/new` | Diventa un foglio che si apre dal `+` di Schede, a tre passi: il primo sceglie la strada con tre carte grandi (me la prepara il coach, la scrivo io, fotografa una scheda). «Fotografa» è l'importazione che oggi sta solo nell'elenco delle schede |
 | `08-scheda` | `/plans/{id}` | Una riga per esercizio («3 × 8 · recupero 90″», a destra 60 kg) invece di una tabella per esercizio; modifica ed elimina nella penna e nel `⋯`; «Inizia l'allenamento» fermo sopra la barra |
@@ -27,8 +41,22 @@ Quando una pagina passa nel codice, la sua riga lo dice qui, con la data.
 | `22-coach` | `/coach` | Da sei riquadri in maiuscolo a due controlli a segmenti, con una riga sotto; si salva al tocco. Qui arriva anche «Uso di oggi», che oggi sta in cima al menu |
 | `23-chat` | `/chat` | La conversazione a tutta pagina con le bolle vere, la proposta del coach con la conferma, tre domande suggerite e il campo fermo sopra la barra |
 | `24-note-ai` | `/memory` | Una riga di spiegazione, le note attive come righe (cosa, da dove viene, quando) con il `⋯` per correggerle o dimenticarle, le note chiuse sotto, barrate |
+| `19-gare-passate` | `/storico/gare` | Senza la carta di istruzioni e senza la X rossa: il `+` in alto, le gare per anno come righe con il tempo e il passo a destra; senza risultato, il segno «Com'è andata?». In fondo, «In programma» porta all'Agenda. Eliminare sta nel foglio del risultato |
+| `20-infortuni` | `/storico/infortuni` | L'infortunio aperto in cima, in evidenza, con i giorni e una riga del coach; i passati sotto, più quieti, con la durata. Il `+` in alto |
+| `20b-infortuni-foglio` | `/storico/infortuni` | Il foglio per un infortunio nuovo: che cos'è, dal giorno, una nota, «È già passato» e la data. **Nuovo**: oggi la data di guarigione si scrive dopo, non quando lo si aggiunge |
+| `21-record` | `/storico/record` | Il record più recente in evidenza, poi Corsa / Palestra / Hyrox a segmenti con il conto; ogni record una riga con la distanza a sinistra e il tempo e il passo a destra; la maratona, che manca, dice qual è la prima |
+| `25-sincronizzazioni` | `/connections` | Via le tabelle di dati grezzi: le fonti come righe con lo stato (salute del telefono aggiornata, Strava da collegare), passi e sonno in due riquadri con le barre dei 21 giorni, il dato grezzo dietro a «Vedi i dati letti», «Elimina i dati importati» in rosso in fondo |
 | `26-importa` | `/import` | Un'area grande da toccare o su cui trascinare, la riga che dice che il file si cancella appena letto, gli ultimi caricamenti come righe con lo stato (in lettura, in coda, importata, duplicato, non riuscita). **Nuovo**: scegliere i file li carica, senza un secondo bottone |
 | `27-profilo` | `/profile` | Da modulo lungo tre schermate a righe come le impostazioni del telefono, con il valore a destra: il corpo, come ti alleni, l'app, l'account. «Ricomincia da zero» in rosso, in fondo |
 | `27b-profilo-foglio-corpo` | `/profile` | Il foglio che si apre toccando «Peso e altezza»: due valori con − e +, il sesso a pastiglie, Salva fermo in fondo |
+| `28-dati-e-abbonamento` | `/privacy` | Righe: chiedi una copia dei tuoi dati (oggi si chiede e arriva per email, non si scarica), consensi, informativa, termini. L'abbonamento è una carta tratteggiata «In arrivo», «Oggi Hybrx è gratuita», senza prezzo e senza bottone: non deve sembrare che funzioni. «Elimina l'account» in rosso in fondo |
+| `30-non-trovata` | 404 | Un «404» grande e sbiadito, una frase, «Torna alla home»; la testata e la barra restano, così non si resta chiusi fuori |
+| `34-programma` | `/programma` con un programma aperto | Le tredici settimane come una fila da sfogliare, con una barra per i chilometri (carico, scarico, gara); la settimana aperta come sette righe; «Come ti sembra?» come riga che apre il foglio; elimina e chiudi nel `⋯`; «Porta il programma nel calendario» fermo sopra la barra. Precedente e Successiva spariscono: la fila fa lo stesso |
+| `34b-programma-foglio-parere` | `/programma` | Il foglio del parere: le quattro risposte in due righe, «Altro?» facoltativo, Invia |
+| `40-benvenuto` | `/welcome` | A tutto schermo, la barra dei passi in alto, «Ciao Giulia, partiamo da te», tre righe su cosa succede, «Cominciamo» fermo in fondo. Niente «Più tardi»: è stato tolto di proposito il 30/08 (`DECISIONI.md`, «Dalla configurazione non si esce più a metà») |
+| `41-onboarding-corpo` | `/welcome/body` | «Passo 1 di 9» (il benvenuto e la fine non si contano, come oggi): peso e altezza con − e +, il sesso a pastiglie, nome e nascita come riga già presa dalla registrazione; Indietro e Avanti fermi in fondo. Che atleta sei, stile di vita e FC massima su una seconda schermata dello stesso passo |
+| `42-onboarding-sport` | `/welcome/sports` | Le cinque discipline come riquadri con l'icona; per quelle scelte, quante volte a settimana a pastiglie e i chilometri con − e +; il livello (anni, passo, massimali) come riga facoltativa |
+| `43-onboarding-fine` | `/welcome/done` | L'anello pieno con la spunta, «Tutto pronto, Giulia», la prima settimana in evidenza, cosa hai impostato con le spunte, cosa hai lasciato per dopo con «Fallo ora». «Vai alla home» fermo in fondo |
+| `50-accesso` | `/login` | Il marchio, «Ciao di nuovo» (la pagina non sa chi sta entrando, quindi niente «Bentornata»), email e password, «Mantieni l'accesso» come interruttore con il perché, «Accedi» grande. Gli avvisi di oggi (account in attesa, troppi tentativi…) restano, uno alla volta sopra i campi |
+| `51-registrazione` | `/register` | La nota della beta chiusa **prima** dei campi («Attiviamo gli account a mano: ti scriviamo noi»), i campi di oggi, password e ripetila affiancate, il colore, i due consensi separati (informativa e dati di salute, art. 9) |
 
-*Le altre pagine sono in lavorazione in questo stesso giro.*

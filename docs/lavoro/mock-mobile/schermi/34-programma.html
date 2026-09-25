@@ -1,0 +1,72 @@
+<!-- Il programma aperto (/programma con un piano): la gara in testa, le tredici settimane in una fila
+     che si sfoglia di lato (il numero, una barretta alta quanto i km, il contorno per lo scarico), la
+     settimana aperta a righe, e un bottone solo, «Porta il programma nel calendario».
+     Oggi il parere «Come ti sembra questa settimana?» è un riquadro con quattro pastiglie e un campo
+     di testo: qui è una riga che apre il foglio. «Elimina il piano» e «Chiudi questo programma» stanno
+     nel ⋯; «Precedente / Successiva» non servono più, c'è la fila. -->
+<style>
+.mm-s34-strip { gap: 8px; padding-top: 2px; }
+.mm-s34-wk { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; width: 46px; height: 86px; padding: 8px 0 9px; border-radius: 14px; border: 1px solid var(--line-soft); background: var(--field); color: inherit; text-decoration: none; }
+.mm-s34-wk i { display: block; width: 14px; border-radius: 4px; background: color-mix(in srgb, var(--accent-text) 55%, transparent); }
+.mm-s34-wk.is-down i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent-text); }
+.mm-s34-wk.is-race svg { width: 18px; height: 18px; margin-bottom: 2px; color: var(--accent-text); }
+.mm-s34-wk b { font-size: 15px; line-height: 1; font-variant-numeric: tabular-nums; }
+.mm-s34-wk.is-on { border-color: var(--accent-line); background: var(--accent-soft); }
+.mm-s34-wk.is-on i { background: var(--accent-text); }
+.mm-s34-wk.is-on b { color: var(--accent-text); }
+.mm-s34-legend { display: flex; gap: 16px; margin: 10px 2px 0; font-size: 12.5px; color: var(--mut); }
+.mm-s34-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.mm-s34-legend i { width: 10px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--accent-text) 55%, transparent); }
+.mm-s34-legend svg { width: 14px; height: 14px; color: var(--accent-text); }
+.mm-s34-legend i.is-down { background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent-text); }
+.mm-s34-rest .mm-t { color: var(--mut); }
+.mm-s34-rest .mm-ico.is-date { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.mm-s34-today .mm-ico.is-date { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line); }
+.mm-s34-today .mm-ico.is-date b, .mm-s34-today .mm-ico.is-date span { color: var(--accent-text); }
+</style>
+<div class="mm-phone has-cta">
+{{top}}
+<a class="mm-back" href="#">{{i:chev-left}}Gare ed eventi</a>
+<header class="mm-head" style="padding-top:4px"><div class="mm-head-text"><p class="mm-eyebrow">Maratona di Verona · 20 dicembre</p><h1 class="mm-h1">Maratona</h1></div>
+<div class="mm-actions"><span class="mm-round is-quiet">{{i:more}}</span></div></header>
+<div class="mm-facts"><span class="mm-chip is-on"><span class="mm-dot"></span>In corso</span><span class="mm-chip">Mai il mercoledì</span></div>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>13 settimane</h2><span class="mm-mut">km a settimana</span></div>
+<div class="mm-hscroll mm-s34-strip">
+  <a class="mm-s34-wk is-on" href="#"><i style="height:26px"></i><b>1</b></a>
+  <a class="mm-s34-wk" href="#"><i style="height:29px"></i><b>2</b></a>
+  <a class="mm-s34-wk is-down" href="#"><i style="height:24px"></i><b>3</b></a>
+  <a class="mm-s34-wk" href="#"><i style="height:32px"></i><b>4</b></a>
+  <a class="mm-s34-wk" href="#"><i style="height:34px"></i><b>5</b></a>
+  <a class="mm-s34-wk" href="#"><i style="height:37px"></i><b>6</b></a>
+  <a class="mm-s34-wk is-down" href="#"><i style="height:30px"></i><b>7</b></a>
+  <a class="mm-s34-wk" href="#"><i style="height:40px"></i><b>8</b></a>
+  <a class="mm-s34-wk" href="#"><i style="height:43px"></i><b>9</b></a>
+  <a class="mm-s34-wk" href="#"><i style="height:46px"></i><b>10</b></a>
+  <a class="mm-s34-wk is-down" href="#"><i style="height:36px"></i><b>11</b></a>
+  <a class="mm-s34-wk is-down" href="#"><i style="height:32px"></i><b>12</b></a>
+  <a class="mm-s34-wk is-race" href="#">{{i:flag}}<b>13</b></a>
+</div>
+<div class="mm-s34-legend"><span><i></i>Carico</span><span><i class="is-down"></i>Scarico</span><span>{{i:flag}}Gara</span></div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Settimana 1 di 13</h2><span class="mm-mut">33 km · 5 sedute</span></div>
+<p class="mm-sub" style="margin:-4px 2px 12px">Costruzione della base · 21 – 27 settembre</p>
+<div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>21</b><span>lun</span></span><div class="mm-txt"><p class="mm-t">Ripetute</p><p class="mm-s">4 × 1.000 m @ 5:15 · rec 90″</p></div><span class="mm-v">8<small>km</small></span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>22</b><span>mar</span></span><div class="mm-txt"><p class="mm-t">Fondo lento</p><p class="mm-s">@ 6:25 al km</p></div><span class="mm-v">7<small>km</small></span></a>
+  <div class="mm-row mm-s34-rest"><span class="mm-ico is-date"><b>23</b><span>mer</span></span><div class="mm-txt"><p class="mm-t">Riposo</p><p class="mm-s">Il mercoledì non puoi</p></div></div>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>24</b><span>gio</span></span><div class="mm-txt"><p class="mm-t">Forza</p><p class="mm-s">In palestra</p></div><span class="mm-v">45<small>min</small></span></a>
+  <a class="mm-row mm-s34-today" href="#"><span class="mm-ico is-date"><b>25</b><span>ven</span></span><div class="mm-txt"><p class="mm-t">Fondo lento</p><p class="mm-s">Oggi · @ 6:25 al km</p></div><span class="mm-v">7<small>km</small></span></a>
+  <div class="mm-row mm-s34-rest"><span class="mm-ico is-date"><b>26</b><span>sab</span></span><div class="mm-txt"><p class="mm-t">Riposo</p><p class="mm-s">Gambe fresche per il lungo</p></div></div>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>27</b><span>dom</span></span><div class="mm-txt"><p class="mm-t">Lungo</p><p class="mm-s">@ 6:15 al km</p></div><span class="mm-v">11<small>km</small></span></a>
+</div>
+<p class="mm-help" style="margin:10px 4px 0">Nel calendario ogni seduta si sposta come le altre, dall'Agenda.</p></section>
+
+<section class="mm-sec"><div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:chat}}</span><div class="mm-txt"><p class="mm-t">Come ti sembra questa settimana?</p><p class="mm-s">Dillo e il programma si riscrive, subito</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+
+<div class="mm-cta-fade"></div>
+<div class="mm-cta"><a class="btn btn-primary" href="#">{{i:calendar}}&nbsp; Porta il programma nel calendario</a></div>
+{{bar}}
+</div>

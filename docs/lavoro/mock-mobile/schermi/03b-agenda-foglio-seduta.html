@@ -1,0 +1,42 @@
+<!-- Il foglio che si apre toccando una seduta in agenda. Oggi la seduta si apre dentro la pagina con
+     «Salta» e «Elimina» affiancati, grandi uguali, e «Modifica» nascosto sotto: qui i tre numeri
+     della seduta, le tre azioni di tutti i giorni in fila, e l'eliminazione in fondo, in rosso. -->
+<style>
+.mm-s03b-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mm-s03b-facts .mm-tile-l { letter-spacing: .8px; white-space: nowrap; }
+.mm-s03b-facts > div { padding: 12px 10px 11px; border-radius: 16px; border: 1px solid var(--line-soft); background: var(--field); }
+.mm-s03b-facts b { display: block; margin-top: 6px; font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }
+.mm-s03b-facts b small { font-size: 12.5px; font-weight: 500; color: var(--mut); margin-left: 2px; }
+.mm-s03b-note { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14.5px; color: var(--ink-2); }
+.mm-s03b-note svg { width: 18px; height: 18px; color: var(--mut); flex: 0 0 auto; }
+.mm-s03b-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px; }
+.mm-s03b-acts > a { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px 12px; border-radius: 18px; border: 1px solid var(--line-soft); background: var(--metal-face); color: var(--ink); text-decoration: none; font-size: 14.5px; font-weight: 500; }
+.mm-s03b-acts .mm-ico { width: 42px; height: 42px; flex: 0 0 auto; }
+.mm-s03b-danger { margin: 18px -20px 0; padding: 4px 4px 14px; border-top: 1px solid var(--line); }
+.mm-s03b-danger .mm-row { min-height: 56px; padding: 8px 20px; }
+</style>
+<div class="mm-phone is-sheet">
+<div class="mm-under">{{top}}<header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Agenda</h1><p class="mm-sub">3 di 5 sedute fatte, questa settimana.</p></div></header></div>
+<div class="mm-scrim"></div>
+<div class="mm-sheet">
+  <div class="mm-grab"></div>
+  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Domenica 27 settembre · 08:00</p><h2>Lungo lento</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
+  <div class="mm-sheet-body">
+    <div class="mm-s03b-facts">
+      <div><p class="mm-tile-l">{{i:distance}}Distanza</p><b>18<small>km</small></b></div>
+      <div><p class="mm-tile-l">{{i:clock}}Durata</p><b>1:50<small>h</small></b></div>
+      <div><p class="mm-tile-l">{{i:pace}}Passo</p><b>6:15<small>/km</small></b></div>
+    </div>
+    <p class="mm-s03b-note">{{i:note}}Porta due gel e l'acqua.</p>
+
+    <div class="mm-s03b-acts">
+      <a href="#"><span class="mm-ico">{{i:swap}}</span>Sposta</a>
+      <a href="#"><span class="mm-ico">{{i:x}}</span>Salta</a>
+      <a href="#"><span class="mm-ico">{{i:edit}}</span>Modifica</a>
+    </div>
+    <p class="mm-help" style="margin-top:10px">Se la sposti o la salti, il coach riordina il resto della settimana: mai due giorni duri di fila.</p>
+
+    <div class="mm-s03b-danger"><a class="mm-row is-danger" href="#"><span class="mm-ico">{{i:trash}}</span><div class="mm-txt"><p class="mm-t">Elimina la seduta</p><p class="mm-s">Ti chiede conferma: non si annulla</p></div></a></div>
+  </div>
+</div>
+</div>

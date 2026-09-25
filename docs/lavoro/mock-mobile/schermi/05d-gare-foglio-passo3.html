@@ -1,0 +1,32 @@
+<!-- Passo 3 di 3, «Da dove parti»: il passo al km e la settimana più alta con − e + (niente tastiera
+     per un numero che si sposta di poco), che fare della settimana già scritta, e in fondo il
+     riassunto di tutto il foglio sopra al bottone che costruisce. «Riscrivila» è accesa: la settimana
+     in corso diventa la prima, per questo le settimane sono tredici (come nella pagina del programma). -->
+<style>
+.mm-sheet-foot .btn.btn-secondary { width: auto; }
+.mm-s05d-recap { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--accent-line); background: var(--accent-soft); }
+.mm-s05d-recap .mm-t { font-weight: 600; font-size: 15.5px; }
+.mm-sheet .mm-stepper { padding: 6px; }
+.mm-sheet .mm-stepper b { font-size: 30px; }
+</style>
+<div class="mm-phone is-sheet">
+<div class="mm-under">{{top}}<header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Gare, eventi e obiettivi</h1></div></header></div>
+<div class="mm-scrim"></div>
+<div class="mm-sheet">
+  <div class="mm-grab"></div>
+  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Passo 3 di 3 · Maratona di Verona</p><h2>Da dove parti</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
+  <div class="mm-steps"><span class="on"></span><span class="on"></span><span class="on"></span></div>
+  <div class="mm-sheet-body">
+    <div class="mm-field"><label>Passo sul chilometro secco</label>
+      <div class="mm-stepper"><span class="mm-round">−</span><b>4:45<small>/km</small></b><span class="mm-round">{{i:plus}}</span></div>
+      <p class="mm-help">Un chilometro in piano, al massimo. Gli altri passi escono da qui.</p></div>
+    <div class="mm-field"><label>La tua settimana più alta</label>
+      <div class="mm-stepper"><span class="mm-round">−</span><b>30<small>km</small></b><span class="mm-round">{{i:plus}}</span></div>
+      <p class="mm-help">Dell'ultimo mese: così la prima settimana non è un'impennata.</p></div>
+    <div class="mm-field"><label>Questa settimana ha già delle sedute</label>
+      <div class="mm-pills c2"><span class="mm-pill is-on">Riscrivila</span><span class="mm-pill">Parti da lunedì</span></div></div>
+    <div class="mm-s05d-recap"><span class="mm-ico">{{i:check}}</span><div class="mm-txt"><p class="mm-t">13 settimane, fino al 20 dicembre</p><p class="mm-s">5 allenamenti a settimana · mai il mercoledì</p></div></div>
+  </div>
+  <div class="mm-sheet-foot"><a class="btn btn-secondary" href="#">Indietro</a><a class="btn btn-primary" href="#">Costruisci il programma</a></div>
+</div>
+</div>

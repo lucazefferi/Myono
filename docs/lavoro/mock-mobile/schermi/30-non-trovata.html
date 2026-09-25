@@ -1,0 +1,28 @@
+<!-- La pagina che non c'è (404). Prima: il marchio grande, "Non trovato", "Questa pagina o risorsa non
+     esiste." e un bottone grigio "Torna alla dashboard", in una carta. Adesso la regola della
+     schermata vuota: un segno, una frase, un bottone che porta dove si riparte. La barra in basso
+     resta, così chi è dentro l'app non si trova in un vicolo. -->
+<style>
+  .mm-s30 { position: relative; margin: 96px 16px 0; text-align: center; }
+  .mm-s30-num { margin: 0; font-size: 116px; font-weight: 800; line-height: 1; letter-spacing: -1px; color: color-mix(in srgb, var(--accent-text) 16%, transparent); }
+  .mm-s30 .mm-ico { margin: -34px auto 0; width: 64px; height: 64px; border-radius: 20px; position: relative; background: var(--bg); box-shadow: inset 0 0 0 1px var(--accent-line), 0 0 0 8px var(--bg); }
+  .mm-s30 .mm-ico::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent-soft); }
+  .mm-s30 .mm-ico svg { position: relative; width: 30px; height: 30px; }
+  .mm-s30 h1 { margin: 22px 0 0; font-size: 26px; font-weight: 700; }
+  .mm-s30 p.mm-s30-line { margin: 8px auto 0; max-width: 330px; font-size: 15px; line-height: 1.45; color: var(--mut); }
+  .mm-s30 .btn { margin-top: 26px; min-height: 54px; font-size: 16px; }
+  .mm-s30 .btn svg { width: 20px; height: 20px; }
+  .mm-s30-alt { display: inline-block; margin-top: 18px; }
+</style>
+<div class="mm-phone">
+{{top}}
+<section class="mm-s30">
+  <p class="mm-s30-num" aria-hidden="true">404</p>
+  <span class="mm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></svg></span>
+  <h1>Qui non c'è niente</h1>
+  <p class="mm-s30-line">Questa pagina non esiste, o è stata spostata.</p>
+  <a class="btn btn-primary" href="#">{{i:home}}&nbsp;Torna alla home</a>
+  <a class="mm-link mm-s30-alt" href="#">Oppure apri il menu</a>
+</section>
+{{bar}}
+</div>

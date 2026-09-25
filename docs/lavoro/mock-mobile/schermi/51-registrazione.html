@@ -1,0 +1,66 @@
+<!-- La registrazione (/register), nello stile dell'accesso. Prima: una carta lunga con i campi in
+     fila, i pallini del colore e due caselle quadrate; che l'account va attivato a mano lo si
+     scopriva solo dopo, al primo accesso. Adesso lo si dice prima, in cima: Hybrx è in beta chiusa
+     e gli account si attivano a mano. I campi sono gli stessi di oggi (nome, email, nascita con i
+     16 anni, password e conferma, il colore), e i due consensi restano separati e non spuntati da
+     soli - quello sui dati di salute è l'art. 9 e non si mette insieme all'informativa.
+     Nel disegno sono già compilati e spuntati, per far vedere il bottone attivo. -->
+<style>
+  .mm-s5 { padding: 0 20px; }
+  .mm-s5-logo { display: flex; justify-content: center; padding-top: 34px; }
+  .mm-s5-logo .logo-mark { height: 34px; width: auto; }
+  .mm-s5 .mm-h1 { margin-top: 30px; }
+  .mm-s5-beta { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; padding: 14px; border-radius: 16px; border: 1px solid var(--accent-line); background: var(--accent-soft); }
+  .mm-s5-beta .mm-ico { flex-basis: 36px; width: 36px; height: 36px; border-radius: 11px; background: var(--accent-soft); }
+  .mm-s5-beta .mm-ico svg { width: 19px; height: 19px; }
+  .mm-s5-beta p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+  .mm-s5-beta b { display: block; margin-bottom: 2px; font-size: 15px; color: var(--ink); }
+  .mm-s5-form { margin-top: 24px; }
+  .mm-s5-form .mm-field { margin-top: 18px; }
+  .mm-s5-form .mm-field:first-child { margin-top: 0; }
+  .mm-s5-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mm-s5-pw { height: 51px; font-size: 12px !important; letter-spacing: 3px; }
+  .mm-s5-date { position: relative; }
+  .mm-s5-date svg { position: absolute; right: 16px; top: 50%; width: 19px; height: 19px; margin-top: -9.5px; color: var(--mut); }
+  .mm-s5-sw { display: flex; gap: 12px; }
+  .mm-s5-sw i { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); }
+  .mm-s5-sw i.on { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink-2); }
+  .mm-s5-ok { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; }
+  .mm-s5-box { flex: 0 0 24px; display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px; border-radius: 7px; background: var(--accent); color: var(--on-accent); }
+  .mm-s5-box svg { width: 15px; height: 15px; }
+  .mm-s5-ok p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+  .mm-s5-ok p small { display: block; margin-top: 2px; font-size: 13px; color: var(--mut); }
+  .mm-s5-ok a { color: var(--accent-text); text-decoration: none; font-weight: 600; }
+  .mm-s5 .btn-primary { margin-top: 26px; min-height: 56px; font-size: 16.5px; }
+  .mm-s5-alt { margin: 20px 0 0; text-align: center; font-size: 15px; color: var(--mut); }
+  .mm-s5-alt a { color: var(--accent-text); text-decoration: none; font-weight: 600; }
+</style>
+<div class="mm-phone no-bar mm-s5">
+<div class="mm-s5-logo"><img class="logo-mark" src="/img/hybrx-mark.png" width="1800" height="475" alt="Hybrx"></div>
+
+<h1 class="mm-h1">Crea il tuo account</h1>
+<p class="mm-sub">Due minuti. Poi ti guidiamo noi, un passo alla volta.</p>
+
+<div class="mm-s5-beta"><span class="mm-ico">{{i:clock}}</span><p><b>Siamo in beta chiusa</b>Attiviamo gli account a mano: ti scriviamo noi quando puoi entrare.</p></div>
+
+<div class="mm-s5-form">
+  <div class="mm-field"><label>Nome</label><input type="text" value="Giulia Rossi"></div>
+  <div class="mm-field"><label>Email</label><input type="email" value="giulia@example.com"></div>
+  <div class="mm-field"><label>Data di nascita</label><div class="mm-s5-date"><input type="text" value="14/03/1993">{{i:calendar}}</div>
+    <p class="mm-help">Almeno 16 anni. Serve per le zone cardiache e le calorie.</p></div>
+  <div class="mm-field mm-s5-two">
+    <div><label class="mm-label">Password</label><input class="mm-s5-pw" type="text" value="●●●●●●●●●"></div>
+    <div><label class="mm-label">Ripetila</label><input class="mm-s5-pw" type="text" value="●●●●●●●●●"></div>
+  </div>
+  <p class="mm-help">Almeno 10 caratteri: una frase lunga va benissimo.</p>
+  <div class="mm-field"><label>Il tuo colore</label>
+    <div class="mm-s5-sw"><i style="background:#ff009f"></i><i style="background:#2bff88"></i><i style="background:#ff7a1a"></i><i class="on" style="background:#2ee6df"></i><i style="background:#d7ff2e"></i><i style="background:#4fe3b0"></i><i style="background:linear-gradient(135deg,#16161c 50%,#ffffff 50%)"></i></div>
+    <p class="mm-help">Si cambia quando vuoi, dalla barra in alto.</p></div>
+</div>
+
+<div class="mm-s5-ok mm-mt20"><span class="mm-s5-box">{{i:check}}</span><p>Accetto l'informativa privacy. <a href="#">Leggila</a></p></div>
+<div class="mm-s5-ok"><span class="mm-s5-box">{{i:check}}</span><p>Acconsento al trattamento dei miei dati di salute (art. 9 GDPR).<small>Servono al coach per consigliarti. Restano tuoi, e li cancelli quando vuoi.</small></p></div>
+
+<a class="btn btn-primary" href="#">Crea l'account</a>
+<p class="mm-s5-alt">Hai già un account? <a href="#">Accedi</a></p>
+</div>

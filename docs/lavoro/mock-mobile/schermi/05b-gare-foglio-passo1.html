@@ -1,0 +1,36 @@
+<!-- Il foglio «Fissa una gara o un evento», passo 1 di 3: prima che cos'è (decide se si continua con il
+     programma o se si fissa la data e basta), poi il giorno e il nome nel riquadro accento. -->
+<style>
+.mm-s05b-kinds { grid-template-columns: repeat(6, 1fr); }
+.mm-s05b-kinds > :nth-child(-n+3) { grid-column: span 2; }
+.mm-s05b-kinds > :nth-child(n+4) { grid-column: span 3; }
+.mm-s05b-box { margin-top: 20px; padding: 14px 14px 16px; border-radius: 20px; border: 1px solid var(--accent-line); background: var(--accent-soft); }
+.mm-s05b-box > .mm-caps { margin: 0 0 12px; color: var(--accent-text); }
+.mm-s05b-box .mm-field { margin-top: 14px; }
+.mm-s05b-box .mm-field:first-of-type { margin-top: 0; }
+.mm-s05b-in { position: relative; }
+.mm-s05b-in svg { position: absolute; right: 18px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--mut); }
+</style>
+<div class="mm-phone is-sheet">
+<div class="mm-under">{{top}}<header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Gare, eventi e obiettivi</h1><p class="mm-sub">Le tue date, e la strada per arrivarci.</p></div></header></div>
+<div class="mm-scrim"></div>
+<div class="mm-sheet">
+  <div class="mm-grab"></div>
+  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Passo 1 di 3</p><h2>Cosa e quando</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
+  <div class="mm-steps"><span class="on"></span><span></span><span></span></div>
+  <div class="mm-sheet-body">
+    <div class="mm-field"><label>Che cos'è</label>
+      <div class="mm-pills mm-s05b-kinds"><span class="mm-pill is-on">Gara</span><span class="mm-pill">Test</span><span class="mm-pill">Rientro</span><span class="mm-pill">Intervento</span><span class="mm-pill">Altro</span></div></div>
+    <div class="mm-s05b-box">
+      <p class="mm-caps">La data che fissi</p>
+      <div class="mm-field"><label>Il giorno</label>
+        <div class="mm-s05b-in"><input type="text" value="Domenica 20 dicembre 2026" readonly>{{i:calendar}}</div>
+        <p class="mm-help">Fra dodici settimane, se non la sposti.</p></div>
+      <div class="mm-field"><label>Come la chiami?</label>
+        <input type="text" value="Maratona di Verona" readonly></div>
+    </div>
+    <p class="mm-help" style="margin-top:14px">Una gara o un test continuano con il programma. Rientro, intervento e altro finiscono qui: «Fissa la data».</p>
+  </div>
+  <div class="mm-sheet-foot"><a class="btn btn-primary" href="#">Avanti</a></div>
+</div>
+</div>

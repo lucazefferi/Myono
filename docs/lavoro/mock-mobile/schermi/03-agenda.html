@@ -1,0 +1,108 @@
+<!-- L'agenda (/planned, «Attività programmate»). Restano la settimana a sette caselle e il calendario
+     del mese, che funzionano. Va via il paragrafo d'istruzioni in testa; «Come organizzi la
+     settimana» da bottone a tutta riga diventa una riga; le sedute sono righe, una per giorno; gli
+     allenamenti fuori programma sono righe senza il bottone «Elimina» (sta nel ⋯ dell'attività).
+     Il + in alto apre il foglio «Nuova seduta»; un tocco su una seduta apre il foglio con le azioni. -->
+<style>
+.mm-s03-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px -6px 14px; }
+.mm-s03-nav .week-nav { position: static; width: 36px; height: 36px; }
+.mm-s03-nav .week-nav svg { width: 20px; height: 20px; }
+.mm-s03-nav > div { text-align: center; }
+.mm-s03-nav p { margin: 3px 0 0; font-size: 13px; color: var(--mut); }
+.mm-s03-wk .mm-day { gap: 4px; }
+.mm-s03-wk .mm-day em { font-style: normal; font-size: 15px; font-weight: 600; line-height: 1; margin-bottom: 3px; }
+.mm-s03-wk .mm-day.is-today em { color: var(--accent-text); }
+.mm-s03-wk .mm-day.is-past:not(.is-done) em { color: var(--mut2); }
+.mm-s03-month .agenda-month-nav { margin-bottom: 10px; }
+.mm-s03-month .agenda-month-nav .week-nav svg { width: 20px; height: 20px; }
+.mm-s03-month .agenda-month { margin-top: 0; }
+</style>
+<div class="mm-phone">
+{{top}}
+<header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Agenda</h1><p class="mm-sub">3 di 5 sedute fatte, questa settimana.</p></div>
+<div class="mm-actions"><span class="mm-round">{{i:plus}}</span></div></header>
+
+<section class="mm-sec"><div class="card">
+  <div class="mm-s03-nav">
+    <a class="week-nav" href="#">{{i:chev-left}}</a>
+    <div><span class="mm-chip is-on">Questa settimana</span><p>21 – 27 settembre</p></div>
+    <a class="week-nav" href="#">{{i:chev-right}}</a>
+  </div>
+  <div class="mm-week mm-s03-wk">
+    <div class="mm-day is-done"><span>Lun</span><em>21</em><b>{{i:sport-running}}</b></div>
+    <div class="mm-day is-done"><span>Mar</span><em>22</em><b>{{i:gym}}</b></div>
+    <div class="mm-day is-done"><span>Mer</span><em>23</em><b>{{i:sport-running}}</b></div>
+    <div class="mm-day is-rest is-past"><span>Gio</span><em>24</em><b></b></div>
+    <div class="mm-day is-today"><span>Ven</span><em>25</em><b>{{i:sport-running}}</b></div>
+    <div class="mm-day"><span>Sab</span><em>26</em><b>{{i:gym}}</b></div>
+    <div class="mm-day"><span>Dom</span><em>27</em><b>{{i:sport-running}}</b></div>
+  </div>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Le sedute</h2><span class="mm-mut">31 di 50 km</span></div>
+<div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>21</b><span>lun</span></span><div class="mm-txt"><p class="mm-t">Fondo lento</p><p class="mm-s">Corsa · 6 km</p></div><span class="mm-chip is-ok">{{i:check}}Fatta</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>22</b><span>mar</span></span><div class="mm-txt"><p class="mm-t">Forza A — spinta</p><p class="mm-s">Palestra · 55 min</p></div><span class="mm-chip is-ok">{{i:check}}Fatta</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>23</b><span>mer</span></span><div class="mm-txt"><p class="mm-t">Ripetute</p><p class="mm-s">Corsa · 7 km</p></div><span class="mm-chip is-ok">{{i:check}}Fatta</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date" style="background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)"><b>25</b><span>ven</span></span><div class="mm-txt"><p class="mm-t">Corsa facile</p><p class="mm-s">8 km · 45 min · alle 07:00</p></div><span class="mm-chip is-on">Oggi</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>26</b><span>sab</span></span><div class="mm-txt"><p class="mm-t">Forza B — tirata</p><p class="mm-s">Palestra · 50 min</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>27</b><span>dom</span></span><div class="mm-txt"><p class="mm-t">Lungo lento</p><p class="mm-s">18 km · 1h 50′ · alle 08:00</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Fuori programma</h2></div>
+<div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:sport-running}}</span><div class="mm-txt"><p class="mm-t">Corsa facile</p><p class="mm-s">Gio 24/09 · 6:15 al km</p></div><span class="mm-v">8,0<small>km</small></span><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+
+<section class="mm-sec"><div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:swap}}</span><div class="mm-txt"><p class="mm-t">Come organizzi la settimana</p><p class="mm-s">Corsa e palestra: dal tuo storico</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:ai}}</span><div class="mm-txt"><p class="mm-t">Chiedi una settimana a Hybrx</p><p class="mm-s">Niente entra finché non accetti</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+
+<section class="mm-sec"><div class="card mm-s03-month"><div class="agenda-month">
+  <div class="agenda-month-nav">
+    <a class="week-nav" href="#">{{i:chev-left}}</a>
+    <h3 class="agenda-month-h">Settembre 2026</h3>
+    <a class="week-nav" href="#">{{i:chev-right}}</a>
+  </div>
+  <ol class="agenda-month-grid">
+<li class="agenda-month-weekday">L</li><li class="agenda-month-weekday">M</li><li class="agenda-month-weekday">M</li><li class="agenda-month-weekday">G</li><li class="agenda-month-weekday">V</li><li class="agenda-month-weekday">S</li><li class="agenda-month-weekday">D</li>
+<li class="agenda-month-cell agenda-month-out"><span><span class="agenda-month-num">31</span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">1</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="strength"><svg class="ico"><use href="/mock/icone.svg#i-sport-strength"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">2</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past"><span><span class="agenda-month-num">3</span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">4</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">5</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="strength"><svg class="ico"><use href="/mock/icone.svg#i-sport-strength"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">6</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">7</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">8</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="strength"><svg class="ico"><use href="/mock/icone.svg#i-sport-strength"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">9</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past"><span><span class="agenda-month-num">10</span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">11</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">12</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="strength"><svg class="ico"><use href="/mock/icone.svg#i-sport-strength"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">13</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">14</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">15</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="strength"><svg class="ico"><use href="/mock/icone.svg#i-sport-strength"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">16</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past"><span><span class="agenda-month-num">17</span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">18</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">19</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">20</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="strength"><svg class="ico"><use href="/mock/icone.svg#i-sport-strength"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">21</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">22</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="strength"><svg class="ico"><use href="/mock/icone.svg#i-sport-strength"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past agenda-month-busy"><span><span class="agenda-month-num">23</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></span></li>
+<li class="agenda-month-cell agenda-month-past"><span><span class="agenda-month-num">24</span></span></li>
+<li class="agenda-month-cell agenda-month-today agenda-month-busy"><a href="#"><span class="agenda-month-num">25</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></a></li>
+<li class="agenda-month-cell agenda-month-busy"><a href="#"><span class="agenda-month-num">26</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="strength"><svg class="ico"><use href="/mock/icone.svg#i-sport-strength"/></svg></span></span></a></li>
+<li class="agenda-month-cell agenda-month-busy"><a href="#"><span class="agenda-month-num">27</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></a></li>
+<li class="agenda-month-cell agenda-month-busy"><a href="#"><span class="agenda-month-num">28</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></a></li>
+<li class="agenda-month-cell agenda-month-busy"><a href="#"><span class="agenda-month-num">29</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="strength"><svg class="ico"><use href="/mock/icone.svg#i-sport-strength"/></svg></span></span></a></li>
+<li class="agenda-month-cell agenda-month-busy"><a href="#"><span class="agenda-month-num">30</span><span class="agenda-month-sports"><span class="sport-ink agenda-month-sport" data-sport="running"><svg class="ico"><use href="/mock/icone.svg#i-sport-running"/></svg></span></span></a></li>
+<li class="agenda-month-cell agenda-month-out"><span><span class="agenda-month-num">1</span></span></li>
+<li class="agenda-month-cell agenda-month-out"><span><span class="agenda-month-num">2</span></span></li>
+<li class="agenda-month-cell agenda-month-out"><span><span class="agenda-month-num">3</span></span></li>
+<li class="agenda-month-cell agenda-month-out"><span><span class="agenda-month-num">4</span></span></li>
+  </ol>
+</div></div></section>
+{{bar}}
+</div>

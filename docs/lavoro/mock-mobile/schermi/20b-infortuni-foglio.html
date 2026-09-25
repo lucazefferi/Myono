@@ -1,0 +1,33 @@
+<!-- Il foglio che si apre dal + degli infortuni: quattro cose, una sotto l'altra, e il Salva fermo
+     in fondo. "È già passato" serve a segnarne uno vecchio in un colpo solo: acceso, chiede il
+     giorno. (Oggi il foglio di aggiunta ha nome, data e nota; la guarigione si segna dopo, dal
+     foglio della riga. Qui le due cose stanno insieme.) Disegnato acceso, per far vedere la data. -->
+<style>
+  .mm-s20b-date { position: relative; }
+  .mm-s20b-date svg { position: absolute; right: 16px; top: 50%; width: 19px; height: 19px; margin-top: -9.5px; color: var(--mut); pointer-events: none; }
+  .mm-s20b-sw { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line-soft); background: var(--field); }
+  .mm-s20b-sw .mm-txt .mm-t { font-size: 15.5px; }
+  .mm-s20b-sheet textarea { min-height: 76px; resize: none; }
+  .mm-s20b-sheet .mm-sheet-body { padding-top: 14px; }
+</style>
+<div class="mm-phone is-sheet">
+<div class="mm-under">{{top}}<header class="mm-head"><div class="mm-head-text"><p class="mm-eyebrow">Storico</p><h1 class="mm-h1">Infortuni</h1></div></header></div>
+<div class="mm-scrim"></div>
+<div class="mm-sheet mm-s20b-sheet">
+  <div class="mm-grab"></div>
+  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Nuovo</p><h2>Infortunio o fastidio</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
+  <div class="mm-sheet-body">
+    <div class="mm-field"><label>Che cos'è</label>
+      <input type="text" value="Distorsione alla caviglia sinistra">
+      <p class="mm-help">Un nome breve: soleo destro, spalla, caviglia…</p></div>
+    <div class="mm-field"><label>Dal giorno</label>
+      <div class="mm-s20b-date"><input type="text" value="Lunedì 2 febbraio 2026">{{i:calendar}}</div></div>
+    <div class="mm-field"><label>Una nota · facoltativa</label>
+      <textarea rows="2">Storta sul trail, in discesa.</textarea></div>
+    <div class="mm-s20b-sw"><div class="mm-txt"><p class="mm-t">È già passato</p><p class="mm-s">Per segnarne uno vecchio, già guarito</p></div><span class="mm-switch is-on"></span></div>
+    <div class="mm-field"><label>Passato il</label>
+      <div class="mm-s20b-date"><input type="text" value="Venerdì 20 febbraio 2026">{{i:calendar}}</div></div>
+  </div>
+  <div class="mm-sheet-foot"><a class="btn btn-primary checkin-submit" href="#">Salva</a></div>
+</div>
+</div>

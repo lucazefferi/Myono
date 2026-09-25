@@ -1,0 +1,87 @@
+<!-- Il menu: da cassetto di undici voci maiuscole con i sottomenu da aprire, a una pagina di riquadri
+     a icone, raggruppati per la domanda che uno si fa arrivando qui. Ogni destinazione del cassetto
+     c'è ancora; l'uso di oggi del coach è una riga sola, sotto ai riquadri del coach. -->
+<style>
+.mm-s00-me { display: flex; align-items: center; gap: 14px; padding: 20px 16px 4px; color: inherit; text-decoration: none; }
+.mm-s00-me .mm-avatar { width: 58px; height: 58px; flex-basis: 58px; font-size: 25px; }
+.mm-s00-me .mm-h1 { font-size: 27px; }
+.mm-s00-me .mm-sub { margin-top: 3px; }
+.mm-s00-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mm-s00-grid > .card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 9px; min-height: 104px; margin: 0; padding: 15px 6px 12px; text-align: center; color: inherit; text-decoration: none; }
+.mm-s00-grid .mm-ico { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; }
+.mm-s00-grid .mm-ico svg { width: 22px; height: 22px; }
+.mm-s00-grid b { font-size: 14px; font-weight: 500; line-height: 1.2; }
+.mm-s00-grid small { display: block; margin-top: 1px; font-size: 13px; font-weight: 600; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.mm-s00-grid .is-live { border-color: var(--accent-line); background: linear-gradient(160deg, var(--accent-soft), transparent 70%), var(--metal-face); }
+.mm-s00-dot { position: absolute; top: 11px; right: 11px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.mm-s00-dot.is-warn { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 18%, transparent); }
+.mm-s00-use { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 10px 8px 11px 16px; border-radius: 16px; border: 1px solid var(--line-soft); background: var(--field); }
+.mm-s00-use > div { flex: 1 1 0; min-width: 0; }
+.mm-s00-use p { display: flex; justify-content: space-between; gap: 6px; margin: 0; font-size: 12.5px; color: var(--mut); white-space: nowrap; }
+.mm-s00-use p b { color: var(--ink); font-size: 13px; font-variant-numeric: tabular-nums; }
+.mm-s00-use .mm-meter { margin-top: 7px; height: 4px; }
+.mm-s00-use .mm-round { width: 32px; height: 32px; flex: 0 0 32px; font-size: 15px; font-weight: 600; }
+</style>
+<div class="mm-phone">
+{{top}}
+<a class="mm-s00-me" href="#">
+  <span class="mm-avatar">G</span>
+  <div class="mm-txt"><h1 class="mm-h1">Giulia Rossi</h1><p class="mm-sub">Il tuo profilo</p></div>
+  <span class="mm-chev">{{i:chev-right}}</span>
+</a>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Oggi</h2></div>
+<div class="mm-s00-grid">
+  <a class="card" href="#"><span class="mm-ico">{{i:home}}</span><b>Home</b></a>
+  <a class="card" href="#"><span class="mm-s00-dot"></span><span class="mm-ico">{{i:heart}}</span><b>Check-up</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:calendar}}</span><b>Agenda</b></a>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Allenamento</h2></div>
+<div class="mm-s00-grid">
+  <a class="card" href="#"><span class="mm-ico">{{i:flag}}</span><b>Gare ed eventi</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:ai}}</span><b>Settimana AI</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:target}}</span><b>Discipline</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:gym}}</span><b>Schede</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:plus}}</span><b>Nuova scheda</b></a>
+  <a class="card is-live" href="#"><span class="mm-ico">{{i:play}}</span><b>In corso<small>0:24:50</small></b></a>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Corpo e cibo</h2></div>
+<div class="mm-s00-grid">
+  <a class="card" href="#"><span class="mm-ico">{{i:nutrition}}</span><b>Alimentazione</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:scale}}</span><b>Peso</b></a>
+  <a class="card" href="#"><span class="mm-s00-dot is-warn"></span><span class="mm-ico">{{i:bandage}}</span><b>Infortuni</b></a>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Il coach</h2></div>
+<div class="mm-s00-grid">
+  <a class="card" href="#"><span class="mm-ico">{{i:chat}}</span><b>Parla con Hybrx</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:volume}}</span><b>Tono del coach</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:note}}</span><b>Note AI</b></a>
+</div>
+<div class="mm-s00-use">
+  <div><p><span>Domande oggi</span><b>30%</b></p><div class="mm-meter"><i style="width:30%"></i></div></div>
+  <div><p><span>Commenti oggi</span><b>10%</b></p><div class="mm-meter"><i style="width:10%"></i></div></div>
+  <span class="mm-round is-quiet">?</span>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Storico</h2></div>
+<div class="mm-s00-grid">
+  <a class="card" href="#"><span class="mm-ico">{{i:session}}</span><b>Allenamenti</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:trophy}}</span><b>Gare e test</b></a>
+  <a class="card" href="#"><span class="mm-ico">{{i:star}}</span><b>Record</b></a>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Account</h2></div>
+<div class="card mm-list">
+  <a class="mm-row is-tight" href="#"><span class="mm-ico">{{i:sparkle}}</span><div class="mm-txt"><p class="mm-t">Completa la configurazione</p></div><span class="mm-chip is-on">2 passi</span></a>
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:sync}}</span><div class="mm-txt"><p class="mm-t">Sincronizzazioni</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:upload}}</span><div class="mm-txt"><p class="mm-t">Carica file .FIT</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:shield}}</span><div class="mm-txt"><p class="mm-t">I tuoi dati e l'abbonamento</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:grid}}</span><div class="mm-txt"><p class="mm-t">Metti Hybrx nella Home</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:globe}}</span><div class="mm-txt"><p class="mm-t">Lingua</p></div><span class="mm-v is-soft">Italiano</span><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:logout}}</span><div class="mm-txt"><p class="mm-t">Esci</p></div></a>
+</div></section>
+{{bar}}
+</div>

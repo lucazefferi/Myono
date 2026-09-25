@@ -1,0 +1,41 @@
+<!-- I record (/storico/record). In cima l'ultimo record battuto, da festeggiare: è la ragione per cui
+     si apre questa pagina. Sotto, un controllo a segmenti al posto delle tre carte da aprire
+     (Corsa · Palestra · Hyrox): si guarda un'area alla volta. Ogni record è una riga: la distanza
+     nella tessera a sinistra, il giorno e da dove viene sotto al nome, il tempo grande a destra.
+     Il + in alto aggiunge un record a mano; il tocco sulla riga lo corregge o lo toglie. -->
+<style>
+  .mm-s21-hero { display: flex; align-items: center; gap: 14px; border-color: var(--accent-line); background: linear-gradient(125deg, var(--accent-soft), transparent 70%), var(--metal-face); }
+  .mm-s21-hero .mm-ico { flex-basis: 48px; width: 48px; height: 48px; border-radius: 14px; }
+  .mm-s21-hero .mm-ico svg { width: 24px; height: 24px; }
+  .mm-s21-hero .mm-s21-name { margin: 4px 0 0; font-size: 20px; font-weight: 700; line-height: 1.15; }
+  .mm-s21-big { flex: 0 0 auto; font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .mm-s21-big small { font-size: 14px; font-weight: 500; color: var(--mut); margin-left: 2px; }
+  .mm-s21-when { display: flex; align-items: center; gap: 8px; }
+  .mm-s21-seg > span { display: flex; align-items: center; justify-content: center; }
+  .mm-s21-seg > span b { font-weight: 500; margin-left: 5px; opacity: .7; }
+  .mm-s21-list .mm-v { font-size: 19px; }
+  .mm-s21-help { margin: 10px 4px 0; }
+</style>
+<div class="mm-phone">
+{{top}}
+<header class="mm-head"><div class="mm-head-text"><p class="mm-eyebrow">Storico</p><h1 class="mm-h1">Record</h1><p class="mm-sub">Dai tuoi allenamenti, più quelli che aggiungi tu.</p></div>
+<div class="mm-actions"><span class="mm-round">{{i:plus}}</span></div></header>
+
+<section class="mm-sec"><a class="card mm-s21-hero" href="#" style="text-decoration:none;color:inherit">
+  <span class="mm-ico">{{i:trophy}}</span>
+  <div class="mm-txt"><p class="mm-s21-when"><span class="mm-chip is-on">Nuovo</span><span class="mm-caps">Mer 23/09</span></p>
+    <p class="mm-s21-name">Squat</p><p class="mm-s">+2,5 kg · in Forza A</p></div>
+  <span class="mm-s21-big">62,5<small>kg</small></span>
+</a></section>
+
+<section class="mm-sec">
+<div class="mm-seg mm-s21-seg"><span class="is-on">Corsa<b>3</b></span><span>Palestra<b>2</b></span><span>Hyrox<b>1</b></span></div>
+<div class="card mm-list mm-s21-list mm-mt12">
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>5</b><span>km</span></span><div class="mm-txt"><p class="mm-t">5 km</p><p class="mm-s">26 luglio · rilevato</p></div><span class="mm-v">23:15<small>4:39 al km</small></span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>10</b><span>km</span></span><div class="mm-txt"><p class="mm-t">10 km</p><p class="mm-s">22 giugno · tempo di gara</p></div><span class="mm-v">49:10<small>4:55 al km</small></span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>21</b><span>km</span></span><div class="mm-txt"><p class="mm-t">Mezza maratona</p><p class="mm-s">22 agosto · tempo di gara</p></div><span class="mm-v">1:47:00<small>5:04 al km</small></span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-date"><b>42</b><span>km</span></span><div class="mm-txt"><p class="mm-t">Maratona</p><p class="mm-s">La prima: Verona, il 20 dicembre</p></div><span class="mm-v is-soft">—</span></a>
+</div>
+<p class="mm-help mm-s21-help">Vale il più veloce, da dove arriva. Tocca per correggerlo.</p></section>
+{{bar}}
+</div>

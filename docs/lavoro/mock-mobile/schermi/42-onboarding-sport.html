@@ -1,0 +1,80 @@
+<!-- La domanda dell'allenamento (/welcome/sports): cosa pratichi, e quanto. Prima: cinque righe con
+     una casella da spuntare e due campi numerici vuoti ciascuna (sedute / settimana, km / settimana),
+     tutti visibili anche per gli sport non scelti, più il livello appeso sotto. Adesso: cinque
+     tessere con l'icona da toccare; per quelle scelte, una fila di pastiglie da 1 a 7 e, dove conta,
+     i chilometri con − e +. Il livello (anni, passo, massimali) resta, facoltativo, dietro a una
+     riga che apre il suo foglio. La barra: Tu fatto, Misure saltate (tratteggio), questa. -->
+<style>
+  /* ---- il guscio della configurazione, uguale in 40-43 ---- */
+  .mm-s4.mm-phone { padding-bottom: 124px; }
+  .mm-s4-top { display: flex; align-items: center; justify-content: space-between; padding: 20px 16px 0; }
+  .mm-s4-top .logo-mark { height: 26px; width: auto; }
+  .mm-s4-count { font-family: var(--cond); font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
+  .mm-s4-prog { display: flex; gap: 5px; margin: 16px 16px 0; }
+  .mm-s4-prog span { flex: 1; height: 5px; border-radius: 5px; background: var(--track); }
+  .mm-s4-prog span.done, .mm-s4-prog span.now { background: var(--accent); }
+  .mm-s4-prog span.now { box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .mm-s4-prog span.skip { background: repeating-linear-gradient(90deg, var(--accent-line) 0 5px, transparent 5px 8px); }
+  .mm-s4-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; gap: 10px; padding: 30px 16px 26px; background: linear-gradient(to bottom, transparent, var(--bg) 36%); }
+  .mm-s4-foot .btn { margin: 0; min-height: 54px; font-size: 16px; }
+  .mm-s4-foot .btn-secondary { flex: 0 0 auto; width: auto; padding: 0 22px; }
+
+  /* ---- le tessere delle discipline: tre sopra, due centrate sotto ---- */
+  .mm-s42-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .mm-s42-t { grid-column: span 2; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; height: 96px; border-radius: 18px; border: 1px solid var(--line-soft); --solid: var(--field); background: var(--metal-face); font-size: 13.5px; color: var(--ink-2); white-space: nowrap; }
+  .mm-s42-t svg { width: 28px; height: 28px; color: var(--mut); }
+  .mm-s42-t.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+  .mm-s42-t.is-on svg { color: var(--accent-text); }
+  .mm-s42-t .ok { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+  .mm-s42-t .ok svg { width: 12px; height: 12px; color: inherit; }
+  .mm-s42-grid > .mm-s42-t:nth-child(4) { grid-column: 2 / span 2; }
+  .mm-s42-grid > .mm-s42-t:nth-child(5) { grid-column: 4 / span 2; }
+
+  /* ---- quante volte: una tessera per disciplina scelta ---- */
+  .mm-s42-f.card { padding: 14px 14px 14px; }
+  .mm-s42-f + .mm-s42-f { margin-top: 12px; }
+  .mm-s42-fh { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .mm-s42-fh .mm-ico { flex-basis: 34px; width: 34px; height: 34px; border-radius: 10px; }
+  .mm-s42-fh .mm-ico svg { width: 18px; height: 18px; }
+  .mm-s42-fh .mm-t { flex: 1; font-weight: 600; }
+  .mm-s42-fh .mm-v { min-width: 0; font-size: 14px; }
+  .mm-s42-f .mm-pill { min-height: 40px; font-size: 15px; letter-spacing: 0; }
+  .mm-s42-km { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+  .mm-s42-km > span { font-size: 14px; color: var(--mut); }
+  .mm-s42-mini { display: flex; align-items: center; gap: 12px; }
+  .mm-s42-mini .mm-round { width: 36px; height: 36px; font-size: 18px; }
+  .mm-s42-mini .mm-round svg { width: 17px; height: 17px; }
+  .mm-s42-mini b { min-width: 64px; text-align: center; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .mm-s42-mini b small { font-size: 13px; font-weight: 500; color: var(--mut); margin-left: 2px; }
+</style>
+<div class="mm-phone no-bar mm-s4">
+<div class="mm-s4-top"><img class="logo-mark" src="/img/hybrx-mark.png" width="1800" height="475" alt="Hybrx"><span class="mm-s4-count">Passo 3 di 9</span></div>
+<div class="mm-s4-prog"><span class="done"></span><span class="skip"></span><span class="now"></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+<header class="mm-head"><div class="mm-head-text"><p class="mm-eyebrow">Allenamento · obbligatoria</p><h1 class="mm-h1">Cosa pratichi?</h1><p class="mm-sub">Scegline almeno uno: è il metro di ogni percentuale.</p></div></header>
+
+<section class="mm-sec" style="margin-top:20px"><div class="mm-s42-grid">
+  <span class="mm-s42-t is-on"><span class="ok">{{i:check}}</span>{{i:sport-running}}Corsa</span>
+  <span class="mm-s42-t is-on"><span class="ok">{{i:check}}</span>{{i:sport-strength}}Palestra</span>
+  <span class="mm-s42-t">{{i:sport-walking}}Camminata</span>
+  <span class="mm-s42-t">{{i:sport-hiking}}Trail e trekking</span>
+  <span class="mm-s42-t">{{i:sport-swimming}}Nuoto</span>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Quante volte a settimana</h2></div>
+<div class="card mm-s42-f">
+  <div class="mm-s42-fh"><span class="mm-ico">{{i:sport-running}}</span><p class="mm-t">Corsa</p><span class="mm-v is-soft">3 sedute</span></div>
+  <div class="mm-pills c7"><span class="mm-pill">1</span><span class="mm-pill">2</span><span class="mm-pill is-on">3</span><span class="mm-pill">4</span><span class="mm-pill">5</span><span class="mm-pill">6</span><span class="mm-pill">7</span></div>
+  <div class="mm-s42-km"><span>E circa, in chilometri</span><div class="mm-s42-mini"><span class="mm-round">−</span><b>30<small>km</small></b><span class="mm-round">{{i:plus}}</span></div></div>
+</div>
+<div class="card mm-s42-f">
+  <div class="mm-s42-fh"><span class="mm-ico">{{i:sport-strength}}</span><p class="mm-t">Palestra</p><span class="mm-v is-soft">2 sedute</span></div>
+  <div class="mm-pills c7"><span class="mm-pill">1</span><span class="mm-pill is-on">2</span><span class="mm-pill">3</span><span class="mm-pill">4</span><span class="mm-pill">5</span><span class="mm-pill">6</span><span class="mm-pill">7</span></div>
+</div></section>
+
+<section class="mm-sec"><div class="card mm-list">
+  <a class="mm-row is-tight" href="#"><span class="mm-ico is-plain">{{i:load}}</span><div class="mm-txt"><p class="mm-t">Il tuo livello</p><p class="mm-s">Facoltativo · anni, passo, massimali</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+
+<div class="mm-s4-foot"><a class="btn btn-secondary" href="#">Indietro</a><a class="btn btn-primary" href="#">Avanti</a></div>
+</div>

@@ -1,0 +1,42 @@
+<!-- L'accesso (/login): niente testata, niente barra. Prima: il marchio, una carta con "Bentornato",
+     due campi, una casella quadrata "Mantieni l'accesso", il bottone rosa, e sotto il piè di pagina
+     della vetrina. Adesso: il marchio in alto, un saluto neutro (la pagina non sa ancora chi sei, e
+     "Bentornata/o" sbaglia metà delle volte), i due campi, l'interruttore con il suo perché, un
+     bottone grande. La lingua in fondo, piccola. Gli avvisi che oggi compaiono qui (account in
+     attesa di attivazione, sessione scaduta, troppi tentativi, account eliminato) restano: uno alla
+     volta, sopra ai campi. Non c'è "password dimenticata": oggi non esiste, e il mock non la inventa. -->
+<style>
+  .mm-s5 { padding: 0 20px; }
+  .mm-s5-logo { display: flex; justify-content: center; padding-top: 76px; }
+  .mm-s5-logo .logo-mark { height: 42px; width: auto; }
+  .mm-s5 .mm-h1 { margin-top: 52px; }
+  .mm-s5-form { margin-top: 28px; }
+  .mm-s5-form .mm-field { margin-top: 18px; }
+  .mm-s5-form .mm-field:first-child { margin-top: 0; }
+  .mm-s5-pw { height: 51px; font-size: 12px !important; letter-spacing: 3px; }
+  .mm-s5-keep { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line-soft); background: var(--field); }
+  .mm-s5-keep .mm-t { font-size: 15.5px; }
+  .mm-s5 .btn-primary { margin-top: 24px; min-height: 56px; font-size: 16.5px; }
+  .mm-s5-alt { margin: 22px 0 0; text-align: center; font-size: 15px; color: var(--mut); }
+  .mm-s5-alt a { color: var(--accent-text); text-decoration: none; font-weight: 600; }
+  .mm-s5-lang { position: absolute; left: 0; right: 0; bottom: 30px; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 13.5px; color: var(--mut); }
+  .mm-s5-lang svg { width: 16px; height: 16px; }
+  .mm-s5-lang b { font-weight: 600; color: var(--ink-2); }
+</style>
+<div class="mm-phone no-bar mm-s5">
+<div class="mm-s5-logo"><img class="logo-mark" src="/img/hybrx-mark.png" width="1800" height="475" alt="Hybrx"></div>
+
+<h1 class="mm-h1">Ciao di nuovo</h1>
+<p class="mm-sub">Accedi per vedere la tua settimana.</p>
+
+<div class="mm-s5-form">
+  <div class="mm-field"><label>Email</label><input type="email" value="giulia@example.com"></div>
+  <div class="mm-field"><label>Password</label><input class="mm-s5-pw" type="text" value="●●●●●●●●●●●●"></div>
+  <div class="mm-s5-keep"><div class="mm-txt"><p class="mm-t">Mantieni l'accesso</p><p class="mm-s">Resti dentro anche dopo un aggiornamento</p></div><span class="mm-switch is-on"></span></div>
+  <a class="btn btn-primary" href="#">Accedi</a>
+</div>
+
+<p class="mm-s5-alt">Non hai un account? <a href="#">Registrati</a></p>
+
+<p class="mm-s5-lang">{{i:globe}}<b>Italiano</b><span>·</span><span>English</span></p>
+</div>

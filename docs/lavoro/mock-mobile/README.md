@@ -82,11 +82,28 @@ L'elenco completo, con cosa cambia in ognuna, è [`SCHERMATE.md`](SCHERMATE.md).
 
 - **Il menu come pagina o come foglio.** Il mock lo disegna come pagina di riquadri; tenerlo come
   cassetto laterale, con gli stessi gruppi, è una scelta di Luca.
+- **Le funzioni che il mock aggiunge.** In qualche pagina il disegno porta una cosa che oggi non c'è:
+  il filtro e i totali della settimana nello storico, il volume di una seduta, i numeri di un pasto
+  scritti a mano, la data di guarigione già quando si aggiunge un infortunio, il recupero a valori
+  fissi. [`SCHERMATE.md`](SCHERMATE.md) le segna con **Nuovo**: ognuna si decide per conto suo, e
+  nessuna viene insieme al ridisegno senza che qualcuno l'abbia chiesta.
+- **«Termina allenamento» in basso.** Davide l'aveva fatto spostare in alto, perché in basso si
+  sommava alla pastiglia del recupero e alla barra; il mock mette il recupero dentro l'esercizio e
+  riporta «Termina» sopra la barra. Va deciso con lui.
 - **La vetrina pubblica** (`/`) non è ridisegnata: è una pagina di presentazione, non l'applicazione.
   Le pagine legali restano testo.
 - **Quanto costa.** Il mock non tocca il server: i dati sono gli stessi di oggi. Ma portarlo nel codice
   vuol dire rifare quasi tutti i template e buona parte di `app.css`, e va fatto **una pagina alla
   volta**, ognuna con la sua prova e il suo controllo a occhio.
+
+## Il kit, e gli stili di una pagina sola
+
+`kit.css` ha le forme che servono a più pagine. Dove una schermata aveva bisogno di qualcosa di suo,
+ha un blocco `<style>` in testa con le classi che cominciano dal suo numero (`.mm-s11-…` è il
+tracker). Alcune di queste si ripetono fra pagine diverse e andrebbero nel kit prima di diventare
+codice: i riquadri da scegliere con la spunta (obiettivi, discipline, menu), la testata e la barra dei
+passi dell'onboarding, il numero grande con tre valori sotto (le attività), la casella con un'icona in
+coda (date e ore), il segno con la freccia (le variazioni di peso).
 
 ## Come si rigenera
 
