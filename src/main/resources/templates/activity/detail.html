@@ -8,6 +8,9 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/sessions})}">Back.</div>
 
+    <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
+    <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Refused.</div>
+
     <div class="card">
         <div class="detail-head">
             <h1 class="page-title" th:text="#{'sport.' + ${#strings.toLowerCase(activity.sportType())}}">Running</h1>
@@ -21,10 +24,13 @@
                 <span class="metric-value"
                       th:text="${#numbers.formatDecimal(activity.distanceMeters() / 1000.0, 1, 2)} + ' km'">6.00 km</span>
             </div>
+            <!--/* Il tempo di lavoro (ActivityTime): quello in movimento, o quello effettivo, scritto dall'atleta.
+                 Scritto come orologio e non in minuti: "Garmin legge effettivi 28 min", e 28:59 e' il
+                 numero che Davide confronta con quello dell'orologio. */-->
             <div class="metric" th:if="${activity.durationSeconds() != null}">
-                <span class="metric-label" th:text="#{metric.duration}">Duration</span>
-                <span class="metric-value"
-                      th:text="${#numbers.formatInteger(activity.durationSeconds() / 60, 1)} + ' min'">30 min</span>
+                <span class="metric-label"
+                      th:text="${activity.effective()} ? #{metric.duration.effective} : #{metric.duration}">Duration</span>
+                <span class="metric-value" th:text="${activity.timeAsWritten()}">28:59</span>
             </div>
             <!--/* Il passo lo scrive Java (Pace), come in ogni altra pagina. Era un'espressione qui, con
                  un apostrofo scritto tre volte, che Thymeleaf non sa leggere: la pagina si fermava a
@@ -53,6 +59,50 @@
                       th:text="${activity.cadenceAsRead()} + ' ' + #{${activity.cadenceUnitKey()}}">176 spm</span>
             </div>
         </div>
+
+        <!--/*
+          Il tempo effettivo: quello che l'atleta scrive quando anche il tempo in movimento e'
+          sbagliato - il timer non fermato nei riposi, la pausa automatica spenta. Davide, 25/09.
+          Parte dal tempo di lavoro; cambia solo passo e carico, non le calorie; vuoto torna al tempo
+          del dispositivo. Piegato: per quasi ogni attivita' il tempo e' gia' giusto, e un modulo
+          aperto sopra ai grafici farebbe della pagina un modulo.
+        */-->
+        <details class="session-when" th:if="${activity.durationSeconds() != null}">
+            <!--/* La stessa piega di "quando si e' svolto" nel tracker, per classi e non per
+                 somiglianza: l'etichetta, il segno in fondo, e sotto il tempo di adesso. */-->
+            <summary>
+                <span class="session-when-open">
+                    <span class="session-when-label" th:text="#{activity.time.label}">Effective time</span>
+                    <span class="session-detail-mark" aria-hidden="true"></span>
+                    <span class="session-when-value" th:text="${activity.timeAsWritten()}">28:59</span>
+                </span>
+            </summary>
+            <form method="post" th:action="@{'/activities/' + ${activity.id()} + '/time'}">
+                <div class="record-hms">
+                    <input id="activity-time-h" name="hours" type="number" min="0" max="24"
+                           inputmode="numeric" th:value="${activity.hoursPart()}"
+                           th:attr="aria-label=#{records.field.hours}">
+                    <span aria-hidden="true">h</span>
+                    <input name="minutes" type="number" min="0" max="59" inputmode="numeric"
+                           th:value="${activity.minutesPart()}"
+                           th:attr="aria-label=#{records.field.minutes}">
+                    <span aria-hidden="true">m</span>
+                    <input name="seconds" type="number" min="0" max="59" inputmode="numeric"
+                           th:value="${activity.secondsPart()}"
+                           th:attr="aria-label=#{records.field.seconds}">
+                    <span aria-hidden="true">s</span>
+                </div>
+                <p class="muted session-when-hint"
+                   th:text="#{activity.time.hint(${activity.recordedAsWritten()})}">
+                    It starts from the device's time, 28:59. It changes only the pace and the load.
+                </p>
+                <button class="btn btn-secondary checkin-submit" type="submit" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{activity.time.save}">Save the time</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </form>
+        </details>
 
         <p class="attribution" th:if="${activity.isFromStrava()}">
             <a th:href="${activity.stravaUrl()}" target="_blank" rel="noopener noreferrer"

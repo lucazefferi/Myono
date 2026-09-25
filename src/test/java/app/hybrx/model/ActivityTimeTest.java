@@ -20,10 +20,13 @@ class ActivityTimeTest {
     @Test
     @DisplayName("the moving time when there is one, the elapsed one when it is missing or zero")
     void theMovingTimeFirst() {
-        assertThat(ActivityTime.workSeconds(1739, 2183)).isEqualTo(1739);
-        assertThat(ActivityTime.workSeconds(null, 2183)).isEqualTo(2183);
-        assertThat(ActivityTime.workSeconds(0, 2183)).isEqualTo(2183);
-        assertThat(ActivityTime.workSeconds(null, null)).isNull();
+        assertThat(ActivityTime.workSeconds(null, 1739, 2183)).isEqualTo(1739);
+        assertThat(ActivityTime.workSeconds(null, null, 2183)).isEqualTo(2183);
+        assertThat(ActivityTime.workSeconds(null, 0, 2183)).isEqualTo(2183);
+        assertThat(ActivityTime.workSeconds(null, null, null)).isNull();
+        assertThat(ActivityTime.workSeconds(1500, 1739, 2183))
+                .as("the athlete's effective time wins over both")
+                .isEqualTo(1500);
     }
 
     @Test
@@ -39,7 +42,9 @@ class ActivityTimeTest {
     @Test
     @DisplayName("and the same rule in SQL, for the queries")
     void theSameRuleInSql() {
-        assertThat(ActivityTime.sql("a")).isEqualTo("COALESCE(NULLIF(a.moving_time_s, 0), a.duration_s)");
-        assertThat(ActivityTime.sql(null)).isEqualTo("COALESCE(NULLIF(moving_time_s, 0), duration_s)");
+        assertThat(ActivityTime.sql("a"))
+                .isEqualTo("COALESCE(a.effective_time_s, NULLIF(a.moving_time_s, 0), a.duration_s)");
+        assertThat(ActivityTime.sql(null))
+                .isEqualTo("COALESCE(effective_time_s, NULLIF(moving_time_s, 0), duration_s)");
     }
 }

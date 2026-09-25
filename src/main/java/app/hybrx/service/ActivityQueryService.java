@@ -90,7 +90,9 @@ public class ActivityQueryService {
                 toInt(activity.getAvgCadence()),
                 zonesFor(activity, userId),
                 activity.getSource(),
-                activity.getExternalId());
+                activity.getExternalId(),
+                activity.getRecordedWorkSeconds(),
+                activity.getEffectiveTimeSeconds() != null);
     }
 
     /**

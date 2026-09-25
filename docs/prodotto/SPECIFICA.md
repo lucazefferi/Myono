@@ -320,11 +320,22 @@ informativo senza vendor lock-in.
   > storico, home, coach, minuti della seduta chiusa, record per distanza - vale il secondo, il
   > trascorso solo se manca (`ActivityTime`). Il passo e il carico lo usavano già. Segnalato da
   > Davide con una ripetuta: 36:23 di tempo accanto a un passo da 28:59.
+  >
+  > E quando anche il tempo in movimento è sbagliato - il timer non fermato nei riposi, la pausa
+  > automatica spenta - c'è il **tempo effettivo**: l'atleta lo scrive dalla pagina dell'attività
+  > (RF-08), parte dal tempo in movimento, e vince su tutti i lettori qui sopra. Cambia **solo passo
+  > e carico di allenamento**; le calorie restano quelle che erano. Lo stesso tempo del dispositivo
+  > lascia il passo identico; vuoto torna al tempo del dispositivo. Più di zero e non oltre il
+  > trascorso. Resta al nuovo invio dello stesso allenamento: è una colonna sua (V119).
 - Eliminazione di un'attività (con conferma): rimuove attività, telemetria associata
   e invalida le cache.
 
 ### RF-08 — Dettaglio attività
 
+- **[v4.11] (2026-09-25)** Il tempo si scrive come orologio (28:59), ed è il tempo di lavoro
+  (RF-07); sotto le metriche, piegato, il **tempo effettivo**: ore, minuti e secondi già pieni,
+  il tempo del dispositivo detto nella frase sotto, e il salva. Un tempo scritto dall'atleta cambia
+  il nome della metrica in «Tempo effettivo».
 - Header con metriche di sintesi; grafici temporali (Chart.js) per FC, passo/velocità,
   potenza, cadenza e quota, ove presenti nel file.
   > **[v4.8] (2026-09-24)** Promesso qui dall'inizio, disegnato solo da oggi: i grafici erano FC,

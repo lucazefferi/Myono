@@ -100,6 +100,13 @@ public class Activity {
     @Column(name = "moving_time_s")
     private Integer movingTimeSeconds;
 
+    /**
+     * The time the athlete wrote, for when even the moving time is wrong (V119); null means the
+     * provider's. Never written by an import: a resend would otherwise erase the correction.
+     */
+    @Column(name = "effective_time_s")
+    private Integer effectiveTimeSeconds;
+
     @Column(name = "distance_m", precision = 10, scale = 1)
     private BigDecimal distanceMeters;
 
@@ -236,7 +243,20 @@ public class Activity {
 
     /** The time the workout took to do, by {@link ActivityTime}: what every time on screen shows. */
     public Integer getWorkSeconds() {
-        return ActivityTime.workSeconds(movingTimeSeconds, durationSeconds);
+        return ActivityTime.workSeconds(effectiveTimeSeconds, movingTimeSeconds, durationSeconds);
+    }
+
+    /** The provider's working time, without the athlete's correction: where the correction starts. */
+    public Integer getRecordedWorkSeconds() {
+        return ActivityTime.workSeconds(null, movingTimeSeconds, durationSeconds);
+    }
+
+    public Integer getEffectiveTimeSeconds() {
+        return effectiveTimeSeconds;
+    }
+
+    public void setEffectiveTimeSeconds(Integer effectiveTimeSeconds) {
+        this.effectiveTimeSeconds = effectiveTimeSeconds;
     }
 
     public void setMovingTimeSeconds(Integer movingTimeSeconds) {

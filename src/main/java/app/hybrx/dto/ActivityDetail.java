@@ -14,6 +14,11 @@ import java.util.UUID;
  * @param avgCadence     as stored: per leg for anything on foot ({@link Cadence}); the page prints
  *                       {@link #cadenceAsRead()}
  * @param heartRateZones time spent in each intensity band; empty when the session has no heart-rate data
+ * @param durationSeconds the working time ({@code ActivityTime}): the athlete's effective time when
+ *                       they wrote one, else the moving time, else the elapsed one
+ * @param recordedSeconds the device's own working time, without the athlete's correction - where the
+ *                       "tempo effettivo" field starts, and what an empty field goes back to
+ * @param effective      whether {@code durationSeconds} is the athlete's own
  */
 public record ActivityDetail(
         UUID id,
@@ -28,7 +33,9 @@ public record ActivityDetail(
         Integer avgCadence,
         List<HeartRateZone> heartRateZones,
         String source,
-        String externalId) {
+        String externalId,
+        Integer recordedSeconds,
+        boolean effective) {
 
     /**
      * How long the second-by-second samples are kept: thirteen months, then TimescaleDB drops them
@@ -36,6 +43,39 @@ public record ActivityDetail(
      * two in step.
      */
     public static final int TELEMETRY_KEPT_MONTHS = 13;
+
+    /** The working time as the page writes it, "28:59" or "1:05:12". */
+    public String timeAsWritten() {
+        return clock(durationSeconds);
+    }
+
+    /** The device's own time, the same way: what the effective-time field says it started from. */
+    public String recordedAsWritten() {
+        return clock(recordedSeconds);
+    }
+
+    /** The three boxes of the effective-time field, filled with the working time. */
+    public Integer hoursPart() {
+        return durationSeconds == null ? null : durationSeconds / 3600;
+    }
+
+    public Integer minutesPart() {
+        return durationSeconds == null ? null : durationSeconds % 3600 / 60;
+    }
+
+    public Integer secondsPart() {
+        return durationSeconds == null ? null : durationSeconds % 60;
+    }
+
+    private static String clock(Integer seconds) {
+        if (seconds == null) {
+            return "";
+        }
+        int h = seconds / 3600;
+        int m = seconds % 3600 / 60;
+        int s = seconds % 60;
+        return h > 0 ? String.format("%d:%02d:%02d", h, m, s) : String.format("%d:%02d", m, s);
+    }
 
     /**
      * The day the charts of this session stop being available, printed under them.

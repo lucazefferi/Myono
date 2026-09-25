@@ -27,6 +27,7 @@ import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,16 +57,26 @@ public class ActivityService {
      * e che nessuno poi riesce piu' a leggere.
      */
     private final WorkoutSessionRepository sessions;
+    private final TrainingLoadCalculator trainingLoad;
+    /**
+     * Per nome e non per riferimento: la FC massima del profilo serve solo a ricalcolare il carico
+     * di un tempo effettivo, e il servizio degli utenti arriva, attraverso la home, a chi legge le
+     * attività ({@code TheBeansHaveNoCycleTest}).
+     */
+    private final ObjectProvider<UserService> users;
 
     public ActivityService(ActivityRepository activities, ActivitySourceRepository sources,
             IdGenerator idGenerator, DuplicateWorkoutMerge merge, ApplicationEventPublisher events,
-            WorkoutSessionRepository sessions) {
+            WorkoutSessionRepository sessions, TrainingLoadCalculator trainingLoad,
+            ObjectProvider<UserService> users) {
         this.activities = activities;
         this.sources = sources;
         this.idGenerator = idGenerator;
         this.merge = merge;
         this.events = events;
         this.sessions = sessions;
+        this.trainingLoad = trainingLoad;
+        this.users = users;
     }
 
     /**
@@ -204,6 +215,102 @@ public class ActivityService {
     }
 
     public enum WriteDisposition { CREATED, MERGED, REPLAYED }
+
+    /** What {@link #setEffectiveTime} did: saved a time, went back to the provider's, or refused it. */
+    public enum TimeCorrection { SAVED, CLEARED, OUT_OF_RANGE }
+
+    /**
+     * The effective time, for when even the moving time is wrong.
+     *
+     * <p>Davide, 25/09: <i>«Ho stoppato il timer nei riposi tra ripetute. Garmin legge effettivi 28
+     * min ma app prende il tempo totale»</i> - and with the timer left running, or auto-pause off,
+     * the moving time is wrong too, and only the athlete knows the right one. His decisions:
+     * <ul>
+     *   <li>it starts from the moving time, and writing that same time changes nothing - the pace
+     *       stays identical, because nothing is stored ({@link TimeCorrection#CLEARED});</li>
+     *   <li>it changes the pace and the training load, and nothing else: the calories stay what they
+     *       were, measured by the watch or estimated at import;</li>
+     *   <li>an empty value goes back to the provider's pace and load, from its own observation.</li>
+     * </ul>
+     *
+     * <p>A column of its own ({@code effective_time_s}, V119), never a rewrite of the provider's
+     * {@code moving_time_s}: the import updates the two times of its observation on every resend,
+     * and the correction would vanish with the next one. Checked here: more than zero and no more
+     * than the elapsed time; and found by id and athlete together, so somebody else's is not there.
+     *
+     * @param seconds the effective time, or null to go back to the provider's
+     * @throws app.hybrx.exception.NotFoundException when no such activity exists for this athlete
+     */
+    @Transactional
+    public TimeCorrection setEffectiveTime(UUID userId, UUID activityId, Integer seconds) {
+        Activity activity = requireOwned(activityId, userId);
+        Integer ceiling = activity.getDurationSeconds() != null
+                ? activity.getDurationSeconds() : activity.getMovingTimeSeconds();
+        if (seconds != null && (seconds <= 0 || ceiling == null || seconds > ceiling)) {
+            return TimeCorrection.OUT_OF_RANGE;
+        }
+        if (seconds == null || seconds.equals(activity.getRecordedWorkSeconds())) {
+            if (activity.getEffectiveTimeSeconds() != null) {
+                activity.setEffectiveTimeSeconds(null);
+                restoreTheProvidersPaceAndLoad(userId, activity);
+                changed(userId, activity);
+            }
+            return TimeCorrection.CLEARED;
+        }
+        activity.setEffectiveTimeSeconds(seconds);
+        applyTheEffectiveTime(userId, activity);
+        changed(userId, activity);
+        return TimeCorrection.SAVED;
+    }
+
+    private void changed(UUID userId, Activity activity) {
+        // The grade described the old pace; the same reason the rebuild drops it.
+        activity.setEffectiveness(null);
+        activities.save(activity);
+        events.publishEvent(new ActivityChangedEvent(userId, activity.getId()));
+    }
+
+    /**
+     * Pace and load from the effective time. The pace is the time over the distance; the load is
+     * {@link TrainingLoadCalculator#calculate} with the average heart rate on file and the same
+     * maximum the importers use - the profile's, or the session's own peak when it went higher.
+     * The calories are not touched: Davide's decision.
+     */
+    private void applyTheEffectiveTime(UUID userId, Activity activity) {
+        int seconds = activity.getEffectiveTimeSeconds();
+        if (activity.getDistanceMeters() != null && activity.getDistanceMeters().signum() > 0) {
+            activity.setAvgPaceSecondsPerKm(BigDecimal.valueOf(seconds * 1000.0)
+                    .divide(activity.getDistanceMeters(), 1, RoundingMode.HALF_UP));
+        }
+        Integer avgHr = activity.getAvgHr() == null ? null : activity.getAvgHr().intValue();
+        Integer maxHr = users.getObject().getProfile(userId).effectiveMaxHr();
+        if (maxHr == null || (activity.getMaxHr() != null && activity.getMaxHr() > maxHr)) {
+            maxHr = activity.getMaxHr() == null ? null : activity.getMaxHr().intValue();
+        }
+        Double load = trainingLoad.calculate(seconds, avgHr, maxHr, null);
+        if (load != null) {
+            activity.setTrainingLoad(scale(load, 1));
+        }
+    }
+
+    /**
+     * Back to the provider's pace and load, from the observations on file - the same first-found rule
+     * the rebuild uses. With none (a row older than the sources), computed again from its own time.
+     */
+    private void restoreTheProvidersPaceAndLoad(UUID userId, Activity activity) {
+        List<StoredSource> observed = sources.findForActivity(userId, activity.getId());
+        if (!observed.isEmpty()) {
+            activity.setAvgPaceSecondsPerKm(scale(first(observed, NewActivity::avgPaceSecondsPerKm), 1));
+            activity.setTrainingLoad(scale(first(observed, NewActivity::trainingLoad), 1));
+            return;
+        }
+        Integer seconds = activity.getRecordedWorkSeconds();
+        if (seconds != null && activity.getDistanceMeters() != null
+                && activity.getDistanceMeters().signum() > 0) {
+            activity.setAvgPaceSecondsPerKm(BigDecimal.valueOf(seconds * 1000.0)
+                    .divide(activity.getDistanceMeters(), 1, RoundingMode.HALF_UP));
+        }
+    }
 
     public record WriteResult(UUID activityId, WriteDisposition disposition) {}
 
@@ -402,6 +509,11 @@ public class ActivityService {
         activity.setElevationGainMeters(scale(first(remaining, NewActivity::elevationGainMeters), 1));
         activity.setCalories(first(remaining, NewActivity::calories));
         activity.setTrainingLoad(scale(first(remaining, NewActivity::trainingLoad), 1));
+        // The athlete's effective time is theirs, not a source's: the pace and load it gave win
+        // over the ones just rebuilt from the observations.
+        if (activity.getEffectiveTimeSeconds() != null) {
+            applyTheEffectiveTime(userId, activity);
+        }
         // The grade described the old metric set. Keeping it after those inputs changed would make
         // the coach display a historical judgement as if it had evaluated the rebuilt workout.
         activity.setEffectiveness(null);

@@ -289,7 +289,7 @@ class TheWholePageRendersTest {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
                     java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 10000.0,
                             300.0, 150, null, null, null, List.of(),
-                    "FIT_UPLOAD", null));
+                    "FIT_UPLOAD", null, 3000, false));
             context.setVariable("hasDetailedData", false);
             // Il costruttore vero è package-private di proposito: basta il pezzo che il template usa.
             context.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
@@ -297,6 +297,31 @@ class TheWholePageRendersTest {
 
         assertThat(main).as("il passo, scritto come nel resto dell'applicazione").contains("5:00 /km");
         assertThat(main).as("e la pagina arriva in fondo").contains("/delete");
+    }
+
+    /**
+     * Il tempo effettivo, sulla pagina dell'attività (Davide, 25/09): il tempo si scrive come
+     * orologio, 28:59 e non «28 min», e il campo per correggerlo parte da lì, con le tre caselle
+     * già piene e il tempo del dispositivo detto nella frase sotto.
+     */
+    @Test
+    @DisplayName("la pagina dell'attività scrive il tempo come orologio e offre il tempo effettivo")
+    void theEffectiveTimeIsOffered() throws Exception {
+        String main = render("activity/detail", context -> {
+            context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
+                    java.time.Instant.parse("2026-09-25T06:00:00Z"), "RUNNING", 1500, 6000.0,
+                            250.0, 160, null, null, null, List.of(),
+                    "STRAVA", "123", 1739, true));
+            context.setVariable("hasDetailedData", false);
+            context.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        });
+        java.nio.file.Files.createDirectories(java.nio.file.Path.of("target/attivita"));
+        java.nio.file.Files.writeString(java.nio.file.Path.of("target/attivita/tempo.html"), main);
+
+        assertThat(main).contains("Tempo effettivo").contains("25:00")
+                .contains("/time\"")
+                .containsPattern("name=\"minutes\"[^>]*value=\"25\"")
+                .contains("Parte dal tempo del dispositivo, 28:59.");
     }
 
     /**
@@ -311,7 +336,7 @@ class TheWholePageRendersTest {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
                     java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 10000.0,
                             300.0, 150, null, null, null, List.of(),
-                    "FIT_UPLOAD", null));
+                    "FIT_UPLOAD", null, 3000, false));
             context.setVariable("hasDetailedData", true);
             context.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
         });
@@ -331,7 +356,7 @@ class TheWholePageRendersTest {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
                     java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 10000.0,
                             300.0, 150, 250, 410, 88, List.of(),
-                    "FIT_UPLOAD", null));
+                    "FIT_UPLOAD", null, 3000, false));
             context.setVariable("hasDetailedData", true);
             context.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
         });

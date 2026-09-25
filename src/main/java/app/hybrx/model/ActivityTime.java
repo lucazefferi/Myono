@@ -21,10 +21,19 @@ public final class ActivityTime {
     }
 
     /**
-     * The moving time when there is one, the elapsed time otherwise. A moving time of zero is a
-     * provider that did not fill it in, not a workout that lasted nothing.
+     * The effective time when they wrote one, else the moving time, else the elapsed
+     * time. A moving time of zero is a provider that did not fill it in, not a workout that lasted
+     * nothing.
+     *
+     * <p>The effective time is the athlete's own correction (V119) for when even the moving time is
+     * wrong: the timer left running through the rests, auto-pause switched off. It wins wherever this
+     * rule is read, which is everywhere a working time is shown.
      */
-    public static Integer workSeconds(Integer movingSeconds, Integer elapsedSeconds) {
+    public static Integer workSeconds(Integer effectiveSeconds, Integer movingSeconds,
+            Integer elapsedSeconds) {
+        if (effectiveSeconds != null && effectiveSeconds > 0) {
+            return effectiveSeconds;
+        }
         return movingSeconds != null && movingSeconds > 0 ? movingSeconds : elapsedSeconds;
     }
 
@@ -35,6 +44,7 @@ public final class ActivityTime {
      */
     public static String sql(String alias) {
         String prefix = alias == null ? "" : alias + ".";
-        return "COALESCE(NULLIF(" + prefix + "moving_time_s, 0), " + prefix + "duration_s)";
+        return "COALESCE(" + prefix + "effective_time_s, NULLIF(" + prefix + "moving_time_s, 0), "
+                + prefix + "duration_s)";
     }
 }

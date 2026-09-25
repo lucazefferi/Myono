@@ -90,4 +90,16 @@ class TheWorkingTimeIsReadFromTheDatabaseIT extends DatabaseIntegrationTestBase 
                 .singleElement()
                 .satisfies(progress -> assertThat(progress.bestSeconds()).isEqualTo(1300));
     }
+
+    /** The athlete's own time wins over both, in every query, by the same rule. */
+    @Test
+    @DisplayName("a effective time, written by the athlete, wins over the moving one")
+    void theEffectiveTimeWins() {
+        UUID repeats = run(Instant.parse("2026-09-25T06:00:00Z"), 6000, ELAPSED, MOVING);
+        jdbc.update("UPDATE activities SET effective_time_s = 1500 WHERE id = ?", repeats);
+
+        assertThat(story.find(repeats, athlete).orElseThrow().durationSeconds()).isEqualTo(1500);
+        assertThat(activities.findNewest(athlete, ActivityFilter.none(), 5).get(0).durationSeconds())
+                .isEqualTo(1500);
+    }
 }

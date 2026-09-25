@@ -66,6 +66,50 @@ public class ActivityController {
     }
 
     /**
+     * The effective time, from the activity page (Davide, 25/09).
+     *
+     * <p>Three boxes - hours, minutes, seconds - and all three empty is going back to the device's
+     * time. Checked here as well as in the page: the boxes' own ranges (the browser's are a
+     * suggestion), and then {@link ActivityService#setEffectiveTime} for more than zero and no more than
+     * the elapsed time, on this athlete's activity only.
+     */
+    @PostMapping("/activities/{id}/time")
+    public String setEffectiveTime(@PathVariable UUID id,
+            @RequestParam(name = "hours", required = false) Integer hours,
+            @RequestParam(name = "minutes", required = false) Integer minutes,
+            @RequestParam(name = "seconds", required = false) Integer seconds,
+            RedirectAttributes redirectAttributes) {
+        CurrentUser user = currentUserProvider.get();
+        Integer total = totalOf(hours, minutes, seconds);
+        boolean boxesInRange = inRange(hours, 0, 24) && inRange(minutes, 0, 59) && inRange(seconds, 0, 59);
+        ActivityService.TimeCorrection result = !boxesInRange
+                ? ActivityService.TimeCorrection.OUT_OF_RANGE
+                : activities.setEffectiveTime(user.id(), id, total);
+        if (result == ActivityService.TimeCorrection.OUT_OF_RANGE) {
+            redirectAttributes.addFlashAttribute("errorKey", "activity.time.refused");
+        } else {
+            // The pace and the load moved: every figure built on them is stale.
+            dashboard.invalidate(user.id());
+            redirectAttributes.addFlashAttribute("successKey",
+                    result == ActivityService.TimeCorrection.SAVED ? "activity.time.saved" : "activity.time.cleared");
+        }
+        return "redirect:/activities/" + id;
+    }
+
+    /** Null when all three boxes are empty: the athlete handing the time back to the device. */
+    static Integer totalOf(Integer hours, Integer minutes, Integer seconds) {
+        if (hours == null && minutes == null && seconds == null) {
+            return null;
+        }
+        return (hours == null ? 0 : hours) * 3600 + (minutes == null ? 0 : minutes) * 60
+                + (seconds == null ? 0 : seconds);
+    }
+
+    private static boolean inRange(Integer value, int min, int max) {
+        return value == null || (value >= min && value <= max);
+    }
+
+    /**
      * Deletes a workout, its telemetry (through the schema's cascade) and the cached figures
      * built from it.
      *

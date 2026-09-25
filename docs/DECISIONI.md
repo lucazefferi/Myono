@@ -222,7 +222,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (15) — Passi e sonno si tengono dodici mesi, e il sonno ha la sua media
 - 2026-09-25 (16) — La giornata alimentare finisce alle 04:00
 - 2026-09-25 (17) — La stima del pasto non si butta per colpa del suo commento
-- 2026-09-25 (18) — Il tempo di un'attività è quello in movimento
+- 2026-09-25 (18) — Il tempo di un'attività è quello in movimento, o quello effettivo, scritto dall'atleta
 
 ### Interfaccia e marchio
 
@@ -19964,7 +19964,7 @@ Confermato da Luca dopo il deploy, lo stesso giorno: *«stima pasti foto funzion
 `TheModelsFreeTextIsCheckedTest.theAdviceGetsEveryRuleAndTheMealStays`, rosse prima della
 correzione.
 
-## 2026-09-25 (18) — Il tempo di un'attività è quello in movimento
+## 2026-09-25 (18) — Il tempo di un'attività è quello in movimento, o quello effettivo, scritto dall'atleta
 
 **Cosa non andava.** Davide, 25/09, con la foto di una ripetuta: *«Ho stoppato il timer nei riposi
 tra ripetute. Garmin legge effettivi 28 min ma app prende il tempo totale»*. La card da condividere
@@ -20003,3 +20003,39 @@ in ogni query. La leggono, uno per uno:
 chiusa) e `WorkoutEffectivenessServiceTest.theCoachReadsTheMovingTime`, rosse prima;
 `TheWorkingTimeIsReadFromTheDatabaseIT` sul banco PostgreSQL con la ripetuta di Davide (36:23
 trascorsi, 28:59 in movimento), rossa prima: card, recenti, storico, falcata e record.
+
+**Il tempo effettivo** (il nome è di Luca: *«tempo effettivo, non tempo considerato»*). Quando anche il tempo in movimento è sbagliato - il timer non fermato nei
+riposi, la pausa automatica spenta - lo scrive l'atleta dalla pagina dell'attività. Decisioni di
+Davide:
+- parte dal tempo in movimento, e scrivere lo stesso tempo del dispositivo lascia il passo
+  identico: non si salva niente;
+- cambia **solo passo e carico** di allenamento. Il carico si ricalcola con
+  `TrainingLoadCalculator.calculate`, la FC media salvata e la stessa FC massima degli import (quella
+  del profilo, o il picco della seduta se è più alto);
+- vuoto torna al tempo del dispositivo: passo e carico tornano quelli dell'osservazione del
+  fornitore.
+
+**Una colonna sua, e perché.** `activities.effective_time_s` (V119), nullable, e non una riscrittura
+di `moving_time_s`: l'import aggiorna i due tempi della sua osservazione a ogni nuovo invio
+(`ActivitySourceRepository.record`, ON CONFLICT DO UPDATE) e Strava rimanda le attività, quindi la
+correzione sparirebbe al primo rinvio. Il tempo effettivo vince su tutti i lettori qui sopra perché
+è la stessa regola (`ActivityTime`), e vince anche sulla ricostruzione di un'attività dalle fonti che
+restano, quando se ne toglie una.
+
+**Controllato dal server.** Più di zero e non oltre il trascorso; le tre caselle nei loro limiti (il
+browser ne dà solo un suggerimento); l'attività si trova per id e per atleta, quella di un altro non
+c'è.
+
+**Cosa non si ricalcola, e perché.**
+- **Le calorie**: sono quelle misurate dall'orologio o stimate all'import, e Davide ha deciso che in
+  tutti e due i casi non si toccano.
+- **Il voto della seduta** si toglie, come quando si ricostruisce un'attività: descriveva il passo di
+  prima. Si riscrive alla prossima lettura.
+- **I grafici secondo per secondo**: sono i campioni dell'orologio, e non c'è niente da correggere.
+
+**Le prove del tempo effettivo.** `TheEffectiveTimeTest` (passo e carico sì, calorie no; lo stesso
+tempo di Garmin; vuoto torna al fornitore; fuori limite; l'attività di un altro; la ricostruzione),
+viste fallire con tre mutazioni del servizio; `AnEffectiveTimeSurvivesTheNextImportIT` sul banco
+PostgreSQL, un nuovo invio con lo stesso id esterno e un tempo in movimento diverso;
+`TheEffectiveTimeFormTest` (le caselle); `TheWholePageRendersTest.theEffectiveTimeIsOffered`; la
+pagina guardata a 360 px nei due temi.
