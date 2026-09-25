@@ -5,6 +5,7 @@ import app.hybrx.dto.NewActivity;
 import app.hybrx.dto.StravaConnection;
 import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.model.SportType;
+import app.hybrx.repository.ActivityLapRepository;
 import app.hybrx.repository.ActivityRepository;
 import app.hybrx.repository.StravaConnectionRepository;
 import app.hybrx.repository.StravaEventQueue;
@@ -56,6 +57,7 @@ public class StravaSyncService {
     private final DashboardService dashboard;
     private final TransactionTemplate transactions;
     private final StravaCharts charts;
+    private final ActivityLapRepository laps;
 
     public StravaSyncService(StravaConnectionRepository connections, StravaEventQueue queue,
             ActivityRepository activities,
@@ -63,7 +65,7 @@ public class StravaSyncService {
             @Qualifier(ImportExecutorConfig.STRAVA_SYNC_EXECUTOR_BEAN) Executor executor,
             TrainingLoadCalculator trainingLoad,
             UserService users, ApplicationEventPublisher events, DashboardService dashboard,
-            TransactionTemplate transactions, StravaCharts charts) {
+            TransactionTemplate transactions, StravaCharts charts, ActivityLapRepository laps) {
         this.connections = connections;
         this.queue = queue;
         this.activities = activities;
@@ -78,6 +80,7 @@ public class StravaSyncService {
         this.dashboard = dashboard;
         this.transactions = transactions;
         this.charts = charts;
+        this.laps = laps;
     }
 
     public StravaConnection connection(UUID userId) {
@@ -203,6 +206,10 @@ public class StravaSyncService {
         if (StravaCharts.STREAMS.equals(aspectType)) {
             // The token only if a call is going to be made: getting one may be a call itself.
             charts.fetch(connection, () -> validAccessToken(connection), objectId);
+            return;
+        }
+        if (StravaCharts.LAPS.equals(aspectType)) {
+            charts.fetchLaps(connection, () -> validAccessToken(connection), objectId);
             return;
         }
         if ("delete".equals(aspectType)) {
@@ -402,6 +409,8 @@ public class StravaSyncService {
             events.publishEvent(new ActivityImportedEvent(userId, created));
             // And its charts: Strava's streams, queued for the poller (StravaCharts).
             charts.askAfterImport(userId, expectedAthleteId, json.path("id").asLong(), created);
+            // And its laps, which are in the detail already here: no call of their own (25/09).
+            laps.writeIfNone(userId, created, SOURCE, StravaStreams.lapsOf(json));
         } catch (DataIntegrityViolationException duplicate) {
             log.debug("Strava activity {} was already imported for user {}", externalId, userId);
         }

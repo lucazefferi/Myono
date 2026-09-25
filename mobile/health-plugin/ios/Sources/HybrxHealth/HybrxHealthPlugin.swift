@@ -394,16 +394,20 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                 guard error == nil else { self.cancelRead("READ_FAILED"); return }
                 let all = samples as? [HKWorkout] ?? []
                 let considered = all.prefix(500)
-                let workouts = considered.compactMap {
-                    self.workoutRow($0, inside: window)
+                let read = considered.compactMap { workout -> (HKWorkout, JSObject)? in
+                    guard let row = self.workoutRow(workout, inside: window) else { return nil }
+                    return (workout, row)
                 }
                 // Cominciate dentro la finestra ma non ancora finite: si contano e non si
                 // importano, come su Android. Il predicato e' .strictStartDate, quindi l'inizio e'
                 // gia' dentro per costruzione e resta da guardare solo la fine.
                 let unfinished = considered.filter { $0.endDate > window.end }.count
-                self.finish(call, ["version": 1, "provider": "HEALTHKIT",
-                                   "workouts": workouts, "truncated": all.count > 500,
-                                   "skipped": unfinished])
+                let truncated = all.count > 500
+                self.withLaps(read, call: call) { [weak self] workouts in
+                    self?.finish(call, ["version": 1, "provider": "HEALTHKIT",
+                                        "workouts": workouts, "truncated": truncated,
+                                        "skipped": unfinished])
+                }
             }
         }
         queries.append(query)
@@ -463,6 +467,113 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             if value.isFinite, value >= 0, value <= 100_000 { row["elevationGainMeters"] = value }
         }
         return row
+    }
+
+    // MARK: - I lap
+
+    /// Una distanza da chiedere a HealthKit: il lap `lap` dell'allenamento in posizione `row`.
+    private struct LapQuery {
+        let row: Int
+        let lap: Int
+        let workout: HKWorkout
+        let interval: DateInterval
+        let type: HKQuantityType
+    }
+
+    /// Quante statistiche si chiedono al piu' in una lettura: oltre, i lap arrivano senza distanza e
+    /// la lettura resta dentro al suo tempo. Seicento sono un mese di corse con dieci lap l'una.
+    private let mostLapQueries = 600
+
+    /// I lap dell'allenamento, come li ha scritti l'app (Luca, 25/09: «I lap servono assolutamente
+    /// anche con healthkit e connect»). HealthKit li tiene come eventi dell'allenamento: i `.lap`, e
+    /// quando non ce ne sono i `.segment`. Si tengono quelli dentro all'allenamento, in ordine e senza
+    /// sovrapposizioni, al piu' 500 come sul server.
+    private func lapIntervals(_ workout: HKWorkout) -> [DateInterval] {
+        let events = workout.workoutEvents ?? []
+        let laps = intervals(of: events.filter { $0.type == .lap }, in: workout)
+        return laps.isEmpty ? intervals(of: events.filter { $0.type == .segment }, in: workout) : laps
+    }
+
+    /// Gli intervalli di una serie di eventi. Un'app scrive un lap come un intervallo; un'altra come
+    /// un segno senza durata, e allora il lap e' il tratto fra un segno e il successivo, dall'inizio
+    /// alla fine dell'allenamento.
+    private func intervals(of events: [HKWorkoutEvent], in workout: HKWorkout) -> [DateInterval] {
+        var spans = events.map { $0.dateInterval }.filter { $0.duration > 0 }
+        if spans.isEmpty, !events.isEmpty {
+            let marks = events.map { $0.dateInterval.start }
+                .filter { $0 > workout.startDate && $0 < workout.endDate }.sorted()
+            let bounds = [workout.startDate] + marks + [workout.endDate]
+            spans = zip(bounds, bounds.dropFirst()).map { DateInterval(start: $0, end: $1) }
+        }
+        var kept: [DateInterval] = []
+        for span in spans.sorted(by: { $0.start < $1.start }) {
+            if kept.count == 500 { break }
+            guard span.duration > 0, span.duration <= 86_400,
+                  span.start >= workout.startDate, span.end <= workout.endDate else { continue }
+            if let last = kept.last, span.start < last.end { continue }
+            kept.append(span)
+        }
+        return kept
+    }
+
+    /// La distanza che conta per lo sport: quella che l'allenamento ha registrato.
+    private func distanceType(_ activity: HKWorkoutActivityType) -> HKQuantityType? {
+        switch activity {
+        case .running, .walking, .hiking:
+            return HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning)
+        case .cycling: return HKQuantityType.quantityType(forIdentifier: .distanceCycling)
+        case .swimming: return HKQuantityType.quantityType(forIdentifier: .distanceSwimming)
+        default: return nil
+        }
+    }
+
+    /// Mette i lap nelle righe: il tempo dall'evento, la distanza da una statistica per lap, sulle
+    /// registrazioni legate all'allenamento. Una distanza che non si legge lascia il lap senza: un lap
+    /// senza distanza vale piu' di un allenamento non letto.
+    private func withLaps(_ read: [(HKWorkout, JSObject)], call: CAPPluginCall,
+                          done: @escaping ([JSObject]) -> Void) {
+        var laps: [[JSObject]] = []
+        var jobs: [LapQuery] = []
+        for (row, item) in read.enumerated() {
+            let intervals = lapIntervals(item.0)
+            laps.append(intervals.map { interval -> JSObject in ["elapsedSeconds": interval.duration] })
+            guard let type = distanceType(item.0.workoutActivityType) else { continue }
+            for (lap, interval) in intervals.enumerated() where jobs.count < mostLapQueries {
+                jobs.append(LapQuery(row: row, lap: lap, workout: item.0, interval: interval, type: type))
+            }
+        }
+        readLapDistance(jobs, index: 0, laps: laps, call: call) { measured in
+            var rows = read.map { $0.1 }
+            for row in rows.indices where !measured[row].isEmpty { rows[row]["laps"] = measured[row] }
+            done(rows)
+        }
+    }
+
+    /// Una statistica alla volta, come i passi (`readNext`): la catena si ferma se la lettura e'
+    /// stata annullata.
+    private func readLapDistance(_ jobs: [LapQuery], index: Int, laps: [[JSObject]],
+                                 call: CAPPluginCall, done: @escaping ([[JSObject]]) -> Void) {
+        guard pending === call else { return }
+        guard index < jobs.count else { done(laps); return }
+        let job = jobs[index]
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForObjects(from: job.workout),
+            HKQuery.predicateForSamples(withStart: job.interval.start, end: job.interval.end, options: [])
+        ])
+        let query = HKStatisticsQuery(quantityType: job.type, quantitySamplePredicate: predicate,
+                                      options: .cumulativeSum) { [weak self] _, statistics, _ in
+            DispatchQueue.main.async {
+                guard let self = self, self.pending === call else { return }
+                var updated = laps
+                if let meters = statistics?.sumQuantity()?.doubleValue(for: .meter()),
+                   meters.isFinite, meters >= 0, meters <= 1_000_000 {
+                    updated[job.row][job.lap]["distanceMeters"] = meters
+                }
+                self.readLapDistance(jobs, index: index + 1, laps: updated, call: call, done: done)
+            }
+        }
+        queries.append(query)
+        store.execute(query)
     }
 
     private func boundedInt(_ value: Double?, _ minimum: Double, _ maximum: Double) -> Int? {

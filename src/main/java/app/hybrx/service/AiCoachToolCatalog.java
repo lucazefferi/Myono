@@ -35,7 +35,8 @@ public class AiCoachToolCatalog {
     }
 
     @Tool(description = "Today's workouts for the athlete, with running cadence and stride where "
-            + "the device recorded them. Returns an empty list if they have not trained today.")
+            + "the device recorded them, and their laps when the watch marked more than one. "
+            + "Returns an empty list if they have not trained today.")
     public Map<String, Object> getTodayWorkout(ToolContext context) {
         requireAthlete(context);
         return tools.getTodayWorkout(context);
@@ -44,13 +45,26 @@ public class AiCoachToolCatalog {
     @Tool(description = "The athlete's most recent workouts, newest first. Use to answer questions "
             + "about recent training, including running form: each running workout carries "
             + "cadenceStepsPerMinute (both feet) and strideLengthMetres where the device recorded "
-            + "them. Ground contact time and vertical oscillation are NOT available from any source "
+            + "them, and lapCount when the watch marked laps (read them with getWorkoutLaps). "
+            + "Ground contact time and vertical oscillation are NOT available from any source "
             + "this application reads - say so plainly if asked.")
     public Map<String, Object> getRecentWorkouts(
             @ToolParam(description = "How many workouts to return, 1 to 10") int limit,
             ToolContext context) {
         requireAthlete(context);
         return tools.getRecentWorkouts(limit, context);
+    }
+
+    @Tool(description = "The laps of the athlete's workouts on one day, in their own time zone: the "
+            + "time, distance and pace of each lap as the watch marked it, and the fastest and the "
+            + "slowest full lap, already computed. Use for questions about how a past session went "
+            + "lap by lap - intervals, pacing, a fade at the end. Today's workouts already carry "
+            + "their laps in getTodayWorkout; getRecentWorkouts says how many laps each one has.")
+    public Map<String, Object> getWorkoutLaps(
+            @ToolParam(description = "The day, as yyyy-MM-dd") String date,
+            ToolContext context) {
+        requireAthlete(context);
+        return tools.getWorkoutLaps(date, context);
     }
 
     @Tool(description = "Compare the last N days of training with the N days before that: every "

@@ -232,14 +232,7 @@ public class ActivitySourceRepository {
         if (hasAnySource(activity.getUserId(), activity.getId())) {
             return;
         }
-        NewActivity source = new NewActivity(
-                activity.getStartTime(), activity.getSportType(), activity.getDurationSeconds(),
-                activity.getMovingTimeSeconds(), number(activity.getDistanceMeters()),
-                integer(activity.getAvgHr()), integer(activity.getMaxHr()),
-                number(activity.getAvgPaceSecondsPerKm()), integer(activity.getAvgPowerWatts()),
-                integer(activity.getMaxPowerWatts()), integer(activity.getAvgCadence()),
-                number(activity.getElevationGainMeters()), activity.getCalories(),
-                number(activity.getTrainingLoad()), activity.getExternalId(), activity.getSource());
+        NewActivity source = NewActivity.of(activity);
         try {
             record(activity.getUserId(), activity.getId(), source, activity.getTitle());
         } catch (DataIntegrityViolationException concurrentInsert) {
@@ -377,13 +370,6 @@ public class ActivitySourceRepository {
         return value == null ? null : Timestamp.from(value);
     }
 
-    private static Double number(java.math.BigDecimal value) {
-        return value == null ? null : value.doubleValue();
-    }
-
-    private static Integer integer(Short value) {
-        return value == null ? null : value.intValue();
-    }
 
     /** One provider's observation, with the workout it belongs to. */
     public record Observed(UUID activityId, NewActivity activity) {

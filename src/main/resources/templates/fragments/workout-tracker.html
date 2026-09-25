@@ -198,8 +198,9 @@
       Only on a finished workout, and only the exercises that were actually trained - a recap that
       lists what was skipped is the plan again, and the plan is above.
 
-      First on the page, because on a finished workout this is what the athlete opened it for. The
-      per-exercise cards below keep the full detail, ticks and misses included.
+      First on the page, because on a finished workout this is what the athlete opened it for - and
+      since 25/09 the only account of the exercises: the per-exercise cards are not drawn once the
+      workout is finished, and each exercise here carries its load trend and the coach's comment.
 
       The top set is quoted per exercise because that is how a session is remembered - "panca, 3 per
       8 a 60" - and it is what says at a glance whether the load went up.
@@ -233,6 +234,11 @@
                 <!--/* The athlete's own note, so the recap carries why as well as what. */-->
                 <p class="recap-note muted" th:if="${exercise.note() != null}"
                    th:text="${exercise.note()}">Felt strong today.</p>
+                <!--/* Il commento del coach gia' scritto su questo esercizio resta leggibile: e'
+                     stato pagato, e nessun'altra parte della pagina lo dice. */-->
+                <div class="ai-feedback-body recap-coach" th:if="${exercise.aiFeedback() != null}"
+                     th:utext="${exercise.aiFeedback()}">Coach's comment.</div>
+                <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
             </li>
         </ul>
     </section>
@@ -312,9 +318,15 @@
     <!--/* Il primo esercizio, piu' quello appena creato: "e la card deve essere aperta". Quale sia
          lo dice il server (openExerciseId), non lo script, quindi vale anche senza JavaScript -
          dove la risposta e' un redirect con l'ancora su quella stessa carta. */-->
+    <!--/* SOLO DURANTE LA SEDUTA. A seduta finita la pagina e' «Cosa hai fatto», e le carte degli
+         esercizi sotto ripetevano le stesse serie in una tabella: "deve mostrare solo cosa hai
+         fatto, non deve ripetere lo stesso form che e' presente durante l'esecuzione" (Luca,
+         25/09). Il trend e il commento del coach di ogni esercizio sono passati nel riepilogo. */-->
+    <th:block th:unless="${workout.isFinished()}">
     <th:block th:each="exercise, ex : ${workout.exercises()}"
               th:with="cardOpen=${ex.first or (openExerciseId != null and openExerciseId == exercise.id())}">
         <th:block th:replace="~{fragments/workout-tracker :: exerciseCard}"></th:block>
+    </th:block>
     </th:block>
 
     <!--/*
@@ -587,6 +599,27 @@
   La conferma sta sul MODULO e non sul bottone: la finestra la apre l'invio, e un data-confirm sul
   modulo vale per qualunque cosa lo faccia partire - compreso l'invio da tastiera.
 */-->
+<!--/*
+  La voce che apre il trend carichi di un esercizio: sulla carta della seduta in corso e, a seduta
+  finita, sotto a ogni esercizio di «Cosa hai fatto» - "deve mantenere il tasto del trend come
+  durante l'esecuzione" (25/09). Un frammento solo, perche' due copie della stessa voce si
+  allontanano alla prima modifica. Legge workout e trends dal modello della pagina.
+*/-->
+<button th:fragment="trendEntry(exercise)" class="session-trend-entry" type="button"
+        th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/'
+                     + ${exercise.id()} + '/trend'}"
+        hx-target="#trend-slot" hx-swap="innerHTML">
+    <span class="microlbl" th:text="#{trend.open}">Load trend</span>
+    <!--/* Il segno dell'andamento, se c'e' un cambiamento da segnalare: verde in
+         salita, rosso in discesa, niente se il carico e' fermo o se l'esercizio non ha
+         ancora due sedute. A decidere e' il frammento, che e' l'unico posto in cui quella
+         condizione e' scritta. */-->
+    <th:block th:with="andamento=${trends?.get(exercise.id())}">
+        <span th:replace="~{fragments/load-trend :: badge(${andamento})}"></span>
+    </th:block>
+    <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
+</button>
+
 <form th:fragment="deleteWorkout(extraClass, label)" th:class="${extraClass}"
       th:action="@{'/sessions/' + ${workout.id()} + '/delete'}" method="post"
       th:attr="data-confirm=#{history.deleteConfirm}">
@@ -1056,20 +1089,7 @@
           riga la funzione sembrava non esistere invece che non avere ancora dati da mostrare: e'
           il foglio a dire cosa manca, che e' un'informazione, mentre l'assenza non dice niente.
         */-->
-        <button class="session-trend-entry" type="button"
-                th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/'
-                             + ${exercise.id()} + '/trend'}"
-                hx-target="#trend-slot" hx-swap="innerHTML">
-            <span class="microlbl" th:text="#{trend.open}">Load trend</span>
-            <!--/* Il segno dell'andamento, se c'e' un cambiamento da segnalare: verde in
-                 salita, rosso in discesa, niente se il carico e' fermo o se l'esercizio non ha
-                 ancora due sedute. A decidere e' il frammento, che e' l'unico posto in cui quella
-                 condizione e' scritta. */-->
-            <th:block th:with="andamento=${trends?.get(exercise.id())}">
-                <span th:replace="~{fragments/load-trend :: badge(${andamento})}"></span>
-            </th:block>
-            <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
-        </button>
+        <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
 
         <!--/*
           ---------- la nota di questo esercizio ----------

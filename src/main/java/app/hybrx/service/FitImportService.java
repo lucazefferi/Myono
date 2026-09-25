@@ -9,6 +9,7 @@ import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.exception.FitParsingException;
 import app.hybrx.model.Activity;
 import app.hybrx.model.ImportJob;
+import app.hybrx.repository.ActivityLapRepository;
 import app.hybrx.service.fit.FitParser;
 
 import java.nio.file.Path;
@@ -43,6 +44,7 @@ public class FitImportService {
     private final UserService users;
     private final ImportMetrics metrics;
     private final ApplicationEventPublisher events;
+    private final ActivityLapRepository laps;
 
     public FitImportService(
             FitParser parser,
@@ -52,7 +54,8 @@ public class FitImportService {
             TrainingLoadCalculator trainingLoad,
             UserService users,
             ImportMetrics metrics,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events,
+            ActivityLapRepository laps) {
         this.parser = parser;
         this.storage = storage;
         this.activities = activities;
@@ -61,6 +64,7 @@ public class FitImportService {
         this.users = users;
         this.metrics = metrics;
         this.events = events;
+        this.laps = laps;
     }
 
     /**
@@ -97,6 +101,9 @@ public class FitImportService {
         int written = intake.accept(job.getUserId(), activityId, parsed.startTime(),
                 parsed.durationSeconds(), parsed.samples()).written();
         metrics.recordSamplesInserted(written);
+        // And its laps, the watch's own table («Hybrx non mostra i lap», 25/09). The first source
+        // wins here too: a workout that came from Strava with its laps keeps them.
+        laps.writeIfNone(job.getUserId(), activityId, Activity.SOURCE_FIT_UPLOAD, parsed.laps());
 
         log.info("Imported activity {} with {} samples for user {}", activityId, written, job.getUserId());
 

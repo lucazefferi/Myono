@@ -21,12 +21,14 @@ Tre cose la fanno funzionare, e ognuna saltata la spegne senza rompere niente:
   basso; un primo gradino piu' chiaro di li' e' un filo di luce fra la tessera e il proprio
   spessore, cioe' il contrario di uno spessore.
 
-**I bottoni no.** Un comando e' una superficie sola: faccia metallica e ombra, nessun gradino
-(`ButtonDominoStyleTest` lo tiene). La tessera dice "questo e' un oggetto"; un bottone dice "premimi",
-e sono due frasi diverse. **Un'eccezione, chiesta e voluta**: «Vedi dettagli attivita'» sulla carta
-dell'ultima sessione e' una tessera con i 4px (*«rendilo in bottone, tessera mosaico effetto
-metallico, 4px di spessore»*, 25/09) - non va "sistemata" come gli altri; allargarla ad altri
-bottoni e' una decisione di Luca.
+**E dal 25/09 anche i bottoni.** Tutti, pieni nell'accento compresi, hanno la stessa tessera: faccia
+metallica, filo di luce, fianco da quattro pixel (`--lift-edge`, calcolato dal `--solid` del
+bottone) e nessun movimento alla pressione. Dal 18/09 era il contrario - *"una pila di tessere una
+dietro l'altra"* - poi «Vedi dettagli attivita'» e' nato tessera (*«tessera mosaico effetto
+metallico, 4px di spessore»*) e Luca l'ha estesa a tutti i bottoni. La regola sta una volta sola, in
+`button[class], .btn` in fondo al foglio, e `ButtonDominoStyleTest` la tiene. Restano piatti di
+proposito i segni (`+`, `×`, la penna: `.orb-x`), le voci di menu come «Trend carichi» e i chip di
+scelta: non sono bottoni da premere ma segni e scelte.
 
 `DominoTileStyleTest` tiene i numeri — quattro gradini, l'ultimo a `4px 4px`, in tutti e due i temi —
 ma i numeri giusti li decide solo il rendering: **questa e' una regola che si verifica guardandola**,

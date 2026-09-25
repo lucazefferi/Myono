@@ -49,6 +49,7 @@ class StravaSyncServiceTest {
     private final StravaClient client = mock(StravaClient.class);
     private final DashboardService dashboard = mock(DashboardService.class);
     private final StravaCharts charts = mock(StravaCharts.class);
+    private final app.hybrx.repository.ActivityLapRepository laps = mock(app.hybrx.repository.ActivityLapRepository.class);
     private final UserService users = mock(UserService.class);
 
     private StravaSyncService service;
@@ -59,7 +60,7 @@ class StravaSyncServiceTest {
         service = new StravaSyncService(connections, queue, mock(ActivityRepository.class), activityService,
                 client, mock(TokenCipher.class), mock(IdGenerator.class), Runnable::run,
                 mock(TrainingLoadCalculator.class), users,
-                mock(ApplicationEventPublisher.class), dashboard, directTransactions(), charts);
+                mock(ApplicationEventPublisher.class), dashboard, directTransactions(), charts, laps);
 
         when(connections.findByAthleteId(ATHLETE)).thenReturn(Optional.of(connection()));
         when(queue.enqueue(anyString(), anyLong(), anyLong(), anyString())).thenReturn(true);
@@ -113,6 +114,27 @@ class StravaSyncServiceTest {
         service.importQueued(ATHLETE, 12345, "create");
 
         verify(charts).askAfterImport(USER, ATHLETE, 12345L, created);
+    }
+
+    /** The laps are in the detail the import downloads already: written with no call of their own. */
+    @Test
+    @DisplayName("an imported workout keeps its laps, from the detail already downloaded")
+    void anImportKeepsItsLaps() throws Exception {
+        UUID created = UUID.randomUUID();
+        when(users.getProfile(USER)).thenReturn(mock(app.hybrx.dto.AthleteProfile.class));
+        when(client.activity(any(), eq(12345L))).thenReturn(
+                com.fasterxml.jackson.databind.json.JsonMapper.builder().build().readTree("""
+                        {"id":12345,"athlete":{"id":777},"start_date":"2026-09-25T09:35:00Z",
+                         "sport_type":"Run","elapsed_time":628,"moving_time":628,"distance":2000.0,
+                         "laps":[{"lap_index":1,"elapsed_time":318,"distance":1000.0},
+                                 {"lap_index":2,"elapsed_time":310,"distance":1000.0}]}
+                        """));
+        when(activityService.create(eq(USER), any())).thenReturn(created);
+
+        service.importQueued(ATHLETE, 12345, "create");
+
+        verify(laps).writeIfNone(USER, created, "STRAVA", java.util.List.of(
+                new app.hybrx.dto.ActivityLap(1, 318, 1000.0), new app.hybrx.dto.ActivityLap(2, 310, 1000.0)));
     }
 
     /**

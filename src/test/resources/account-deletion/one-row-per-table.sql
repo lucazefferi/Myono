@@ -10,6 +10,9 @@ INSERT INTO activities (id, user_id, start_time, sport_type, title, source, exte
 INSERT INTO activity_sources (id, user_id, activity_id, provider, start_time, sport_type, data_quality, title) VALUES
  (gen_random_uuid(), '{A}', '{ID4}', 'FIT_UPLOAD', now(), 'RUN', 50, '{MARK} sorgente');
 INSERT INTO telemetry_samples (time, activity_id, user_id, hr) VALUES (now(), '{ID4}', '{A}', 150);
+INSERT INTO activity_laps (user_id, activity_id, lap_index, elapsed_s, distance_m, source) VALUES
+ ('{A}', '{ID4}', 1, 317.7, 1000, 'FIT_UPLOAD'),
+ ('{B}', '{ID6}', 1, 300.0, 1000, 'FIT_UPLOAD');
 INSERT INTO import_jobs (id, user_id, original_filename, stored_path, file_sha256, activity_id) VALUES
  (gen_random_uuid(), '{A}', '{MARK}_mario_rossi.fit', 'aaaaaaaa/x.fit', '{MARK}-sha', '{ID4}');
 INSERT INTO ai_calls (id, user_id, feature) VALUES (gen_random_uuid(), '{A}', 'chat');

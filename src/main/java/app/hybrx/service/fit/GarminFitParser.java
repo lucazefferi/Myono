@@ -124,7 +124,8 @@ public class GarminFitParser implements FitParser {
                 toInt(session.getAvgCadence()),
                 toDouble(session.getTotalAscent()),
                 session.getTotalCalories(),
-                collected.samples);
+                collected.samples,
+                collected.laps);
     }
 
     /**
@@ -142,6 +143,7 @@ public class GarminFitParser implements FitParser {
             MesgBroadcaster broadcaster = new MesgBroadcaster(decode);
             broadcaster.addListener((com.garmin.fit.SessionMesgListener) collector::onSession);
             broadcaster.addListener((com.garmin.fit.RecordMesgListener) collector::onRecord);
+            broadcaster.addListener((com.garmin.fit.LapMesgListener) collector::onLap);
             broadcaster.run(in);
             return collector;
         } catch (FitRuntimeException e) {
@@ -180,6 +182,7 @@ public class GarminFitParser implements FitParser {
 
         private final int cap;
         private final List<ParsedSample> samples = new ArrayList<>();
+        private final List<app.hybrx.dto.ActivityLap> laps = new ArrayList<>();
         private SessionMesg session;
         private int sessionsSeen;
 
@@ -217,6 +220,20 @@ public class GarminFitParser implements FitParser {
                     toInt(record.getCadence()),
                     firstNonNull(record.getEnhancedAltitude(), record.getAltitude()),
                     record.getDistance()));
+        }
+
+        /**
+         * A lap, as the watch marked it: its time with the tenths and its distance. Kept in the
+         * order they arrive, which is the order they were run; a lap without a time is not one.
+         * Past {@link app.hybrx.dto.ActivityLap#MOST_LAPS} the rest are ignored, not refused: the
+         * workout is still a workout.
+         */
+        void onLap(com.garmin.fit.LapMesg lap) {
+            Float elapsed = lap.getTotalElapsedTime();
+            if (elapsed == null || laps.size() >= app.hybrx.dto.ActivityLap.MOST_LAPS) {
+                return;
+            }
+            laps.add(new app.hybrx.dto.ActivityLap(laps.size() + 1, elapsed, toDouble(lap.getTotalDistance())));
         }
 
         SessionMesg firstSession(Path file) {

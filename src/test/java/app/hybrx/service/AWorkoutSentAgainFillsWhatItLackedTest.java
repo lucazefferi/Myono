@@ -53,7 +53,8 @@ class AWorkoutSentAgainFillsWhatItLackedTest {
         events = mock(ApplicationEventPublisher.class);
         service = new ActivityService(activities, sources, mock(IdGenerator.class),
                 mock(DuplicateWorkoutMerge.class), events,
-                mock(app.hybrx.repository.WorkoutSessionRepository.class), new TrainingLoadCalculator(), null);
+                mock(app.hybrx.repository.WorkoutSessionRepository.class), new TrainingLoadCalculator(), null,
+                mock(app.hybrx.repository.ActivityLapRepository.class));
     }
 
     /** La corsa come il telefono la manda: battito sempre, potenza e cadenza se ci sono. */

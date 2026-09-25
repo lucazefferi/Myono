@@ -60,8 +60,9 @@ class StravaChartsTest {
     private final StravaClient client = mock(StravaClient.class);
     private final TelemetryIntake intake = mock(TelemetryIntake.class);
     private final DashboardService dashboard = mock(DashboardService.class);
+    private final app.hybrx.repository.ActivityLapRepository laps = mock(app.hybrx.repository.ActivityLapRepository.class);
     private final StravaCharts charts = new StravaCharts(queue, connections, sources, activities,
-            client, intake, dashboard, Clock.fixed(NOW, ZoneOffset.UTC));
+            client, intake, dashboard, laps, Clock.fixed(NOW, ZoneOffset.UTC));
 
     private static StravaConnection connection() {
         return new StravaConnection(UUID.randomUUID(), USER, ATHLETE, "cipher", "cipher",
@@ -179,5 +180,45 @@ class StravaChartsTest {
         assertThat(charts.askFor(USER, fromStrava(THIS_MORNING))).isNull();
 
         verifyNoInteractions(queue);
+    }
+
+    /**
+     * I lap (25/09, «Hybrx non mostra i lap»): un allenamento importato prima che si leggessero li
+     * chiede dalla pagina, una volta, e il poller li prende dal dettaglio dell'attività.
+     */
+    @Test
+    @DisplayName("lap: la pagina li chiede una volta; con i lap gia' scritti non chiede niente")
+    void thePageAsksForTheLapsOnce() {
+        when(connections.findForUser(USER)).thenReturn(Optional.of(connection()));
+        when(queue.statusOf(anyString())).thenReturn(Optional.empty());
+
+        charts.askForLaps(USER, fromStrava(THIS_MORNING));
+        verify(queue).enqueue(anyString(), eq(ATHLETE), eq(OBJECT), eq(StravaCharts.LAPS));
+
+        when(laps.hasLaps(WORKOUT, USER)).thenReturn(true);
+        charts.askForLaps(USER, fromStrava(THIS_MORNING));
+        verify(queue).enqueue(anyString(), anyLong(), anyLong(), anyString());
+    }
+
+    @Test
+    @DisplayName("lap: il poller scarica il dettaglio e scrive i suoi lap; un 404 non e' un errore")
+    void thePollerKeepsTheLaps() throws Exception {
+        when(sources.findActivityId(USER, "STRAVA", Long.toString(OBJECT))).thenReturn(Optional.of(WORKOUT));
+        when(client.activity("token", OBJECT)).thenReturn(JsonMapper.builder().build().readTree("""
+                {"id": 15893022411, "laps": [
+                  {"lap_index": 1, "elapsed_time": 318, "distance": 1000.0},
+                  {"lap_index": 2, "elapsed_time": 310, "distance": 1000.0},
+                  {"lap_index": 3, "distance": 5.0}
+                ]}
+                """));
+
+        charts.fetchLaps(connection(), () -> "token", OBJECT);
+
+        verify(laps).writeIfNone(USER, WORKOUT, "STRAVA", List.of(
+                new app.hybrx.dto.ActivityLap(1, 318, 1000.0), new app.hybrx.dto.ActivityLap(2, 310, 1000.0)));
+
+        when(client.activity("token", OBJECT)).thenThrow(
+                HttpClientErrorException.create(HttpStatus.NOT_FOUND, "Not Found", null, null, null));
+        charts.fetchLaps(connection(), () -> "token", OBJECT);
     }
 }

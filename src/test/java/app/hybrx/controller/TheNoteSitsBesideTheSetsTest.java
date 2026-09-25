@@ -98,7 +98,8 @@ class TheNoteSitsBesideTheSetsTest {
                 .contains("class=\"note-saved\" hidden");
     }
 
-    private static String render() {
+    /** The tracker rendered in Italian around one workout: also {@code AFinishedWorkoutIsItsRecapTest}'s. */
+    static String render(WorkoutSessionView workout) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -129,7 +130,13 @@ class TheNoteSitsBesideTheSetsTest {
                 ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
                 new ThymeleafEvaluationContext(spring, null));
         context.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));
+        context.setVariable("workout", workout);
+        context.setVariable("trends", java.util.Map.of());
+        return ((TemplateEngine) engine).process("fragments/workout-tracker",
+                java.util.Set.of("tracker"), context);
+    }
 
+    private static String render() {
         List<WorkoutSetLogView> sets = List.of(
                 new WorkoutSetLogView(UUID.randomUUID(), (short) 1, "8", null, (short) 90,
                         "8", null, (short) 90, true),
@@ -140,10 +147,8 @@ class TheNoteSitsBesideTheSetsTest {
                 false, null, false, sets);
         WorkoutExerciseLogView two = new WorkoutExerciseLogView(UUID.randomUUID(),
                 "Piegamenti sulle braccia", null, null, false, null, false, sets);
-        context.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), "Push Day",
+        return render(new WorkoutSessionView(UUID.randomUUID(), "Push Day",
                 Instant.parse("2026-09-20T17:00:00Z"), null, null, null, false,
                 List.of(one, two), null));
-        return ((TemplateEngine) engine).process("fragments/workout-tracker",
-                java.util.Set.of("tracker"), context);
     }
 }

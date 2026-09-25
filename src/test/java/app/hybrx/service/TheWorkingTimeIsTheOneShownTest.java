@@ -51,7 +51,8 @@ class TheWorkingTimeIsTheOneShownTest {
         when(telemetry.secondsPerHeartRateZone(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any())).thenReturn(new int[5]);
         ActivityQueryService queries = new ActivityQueryService(mock(ActivityQueryRepository.class),
-                telemetry, activities, users, new HeartRateZoneCalculator());
+                telemetry, activities, users, new HeartRateZoneCalculator(),
+                mock(app.hybrx.repository.ActivityLapRepository.class));
 
         assertThat(queries.detail(run.getId(), ATHLETE).durationSeconds()).isEqualTo(1739);
     }

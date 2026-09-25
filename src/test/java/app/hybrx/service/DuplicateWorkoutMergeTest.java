@@ -38,6 +38,7 @@ class DuplicateWorkoutMergeTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final Instant EIGHT_AM = Instant.parse("2026-08-04T08:00:00Z");
+    private static final Instant SEVEN_AM = Instant.parse("2026-09-25T07:00:00Z");
 
     private ActivityRepository activities;
     private ActivitySourceRepository sources;
@@ -234,6 +235,136 @@ class DuplicateWorkoutMergeTest {
         assertThat(recorded.getCalories()).isEqualTo(612);
     }
 
+    // ---------- one phone, many apps ----------
+
+    /**
+     * Luca, 25/09: <i>«se la persona che usa Health Connect o Health Kit collega più applicazioni a
+     * scrivere su quel database condiviso, quali dati va a prendere? Va a prenderli tutti? Quindi poi
+     * duplica gli allenamenti?»</i> Sì: Garmin Connect e l'app di Strava scrivono la stessa corsa in
+     * Health Connect, il telefono le consegna tutte e due, e la regola «la stessa fonte non è mai un
+     * doppione» - giusta per Strava - ne faceva due allenamenti.
+     */
+    @Test
+    @DisplayName("la stessa corsa scritta da due app in Health Connect e' un allenamento solo")
+    void twoAppsInHealthConnectAreOneRun() {
+        Activity garmin = phoneRun("HEALTH_CONNECT", "hc-garmin", SEVEN_AM, 2700, 8_000);
+        onFile(garmin);
+
+        UUID survivor = merge.mergeInto(ATHLETE,
+                phoneSession("HEALTH_CONNECT", "hc-strava", SEVEN_AM.plusSeconds(120), 2590, 7_950));
+
+        assertThat(survivor).isEqualTo(garmin.getId());
+        assertThat(garmin.getAvgPowerWatts()).as("la potenza che la prima non aveva").isEqualTo((short) 250);
+    }
+
+    @Test
+    @DisplayName("e lo stesso per HealthKit")
+    void twoAppsInHealthKitAreOneRun() {
+        Activity watch = phoneRun("HEALTHKIT", "hk-watch", SEVEN_AM, 2700, 8_000);
+        onFile(watch);
+
+        assertThat(merge.mergeInto(ATHLETE,
+                phoneSession("HEALTHKIT", "hk-strava", SEVEN_AM.plusSeconds(120), 2590, 7_950)))
+                .isEqualTo(watch.getId());
+    }
+
+    /**
+     * Il caso vero di chi ha anche Strava collegato: la corsa di Strava ha gia' l'osservazione di
+     * Health Connect scritta da Garmin, e la seconda app di Health Connect trova quella corsa.
+     */
+    @Test
+    @DisplayName("una seconda app del telefono trova anche la corsa di Strava che il telefono aveva gia' visto")
+    void aSecondPhoneAppFindsTheStravaRunThePhoneAlreadySaw() {
+        Activity fromStrava = strava(SEVEN_AM, 8_000);
+        onFile(fromStrava);
+        when(sources.existsProvider(ATHLETE, fromStrava.getId(), "HEALTH_CONNECT")).thenReturn(true);
+
+        assertThat(merge.mergeInto(ATHLETE,
+                phoneSession("HEALTH_CONNECT", "hc-second", SEVEN_AM.plusSeconds(60), 2650, 7_950)))
+                .isEqualTo(fromStrava.getId());
+    }
+
+    /**
+     * Due corse vere nello stesso giorno non si sovrappongono mai: una persona non corre due volte
+     * nello stesso minuto. E' la prova che tiene la sovrapposizione nella regola - senza, un
+     * riscaldamento e la corsa che parte due minuti dopo diventerebbero una.
+     */
+    @Test
+    @DisplayName("due corse vere dallo stesso telefono, una dopo l'altra, restano due")
+    void twoRealRunsFromOnePhoneStayTwo() {
+        onFile(phoneRun("HEALTH_CONNECT", "hc-warmup", SEVEN_AM, 600, 2_000));
+
+        assertThat(merge.mergeInto(ATHLETE,
+                phoneSession("HEALTH_CONNECT", "hc-run", SEVEN_AM.plusSeconds(12 * 60), 600, 2_000)))
+                .isNull();
+        verify(activities, never()).save(any());
+    }
+
+    /**
+     * La soglia: l'80% della piu' corta. Venti minuti spostati di cinque ai due capi si
+     * sovrappongono per il 75%, e restano due.
+     */
+    @Test
+    @DisplayName("sovrapposte per meno dell'80% della piu' corta restano due")
+    void lessThanEightyPercentStaysTwo() {
+        onFile(phoneRun("HEALTH_CONNECT", "hc-a", SEVEN_AM, 1200, 4_000));
+
+        assertThat(merge.mergeInto(ATHLETE,
+                phoneSession("HEALTH_CONNECT", "hc-b", SEVEN_AM.plusSeconds(300), 1200, 4_000)))
+                .isNull();
+    }
+
+    /**
+     * Una per fonte per allenamento: il database lo impone ({@code uq_activity_sources_activity_provider})
+     * e cancellazione e ricostruzione ci si reggono. La seconda app non ha un'osservazione sua.
+     */
+    @Test
+    @DisplayName("la seconda app non ha un'osservazione sua, e le calorie misurate restano quelle")
+    void theSecondAppHasNoObservationOfItsOwn() {
+        Activity garmin = phoneRun("HEALTH_CONNECT", "hc-garmin", SEVEN_AM, 2700, 8_000);
+        onFile(garmin);
+
+        DuplicateWorkoutMerge.Merged merged = merge.merge(ATHLETE,
+                phoneSession("HEALTH_CONNECT", "hc-strava", SEVEN_AM.plusSeconds(120), 2590, 7_950));
+
+        assertThat(merged.observed()).isFalse();
+        assertThat(merged.changed()).as("ha portato la potenza").isTrue();
+        verify(sources, never()).record(any(), any(), any());
+        verify(sources, never()).record(any(), any(), any(), any());
+        verify(activities).save(garmin);
+        assertThat(garmin.getCalories())
+                .as("due misure non si danno il cambio: restano le prime")
+                .isEqualTo(600);
+    }
+
+    /** Il telefono rilegge trenta giorni a ogni sincronizzazione: la seconda app torna ogni volta. */
+    @Test
+    @DisplayName("la seconda app rimandata uguale non scrive niente")
+    void theSecondAppSentAgainWritesNothing() {
+        Activity garmin = phoneRun("HEALTH_CONNECT", "hc-garmin", SEVEN_AM, 2700, 8_000);
+        onFile(garmin);
+        NewActivity again = phoneSession("HEALTH_CONNECT", "hc-strava", SEVEN_AM.plusSeconds(120), 2590, 7_950);
+        merge.merge(ATHLETE, again);
+        org.mockito.Mockito.clearInvocations(activities);
+
+        DuplicateWorkoutMerge.Merged merged = merge.merge(ATHLETE, again);
+
+        assertThat(merged.activityId()).isEqualTo(garmin.getId());
+        assertThat(merged.changed()).isFalse();
+        verify(activities, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("due attivita' di Strava a dieci minuti restano due: per Strava non cambia niente")
+    void twoStravaRunsTenMinutesApartStayTwo() {
+        onFile(strava(SEVEN_AM, 8_000));
+
+        assertThat(merge.mergeInto(ATHLETE,
+                new NewActivity(SEVEN_AM.plusSeconds(600), SportType.RUNNING.id(), 2700, 2650, 8_000.0,
+                        141, 167, null, null, null, null, null, 612, null, "strava-992", "strava")))
+                .isNull();
+    }
+
     // ---------- fixtures ----------
 
     /**
@@ -302,6 +433,24 @@ class DuplicateWorkoutMergeTest {
         return new NewActivity(typedAt, SportType.RUNNING.id(), 2700, 2700, (double) metres,
                 null, null, null, null, null, null, null, 500, null,
                 UUID.randomUUID().toString(), Activity.SOURCE_MANUAL);
+    }
+
+    /** Una corsa gia' salvata da un telefono: il suo inizio, la sua durata, la sua distanza. */
+    private static Activity phoneRun(String provider, String id, Instant start, int seconds, int metres) {
+        Activity activity = new Activity(UUID.randomUUID(), ATHLETE, start, SportType.RUNNING.id());
+        activity.setSource(provider);
+        activity.setExternalId(id);
+        activity.setDurationSeconds(seconds);
+        activity.setDistanceMeters(new java.math.BigDecimal(metres));
+        activity.setCalories(600);
+        return activity;
+    }
+
+    /** La stessa corsa come la scrive un'altra app nello stesso telefono, con la potenza. */
+    private static NewActivity phoneSession(String provider, String id, Instant start, int seconds,
+            int metres) {
+        return new NewActivity(start, SportType.RUNNING.id(), seconds, seconds - 60, (double) metres,
+                150, 172, null, 250, 480, null, null, 640, null, id, provider);
     }
 
     private static NewActivity stravaRun(Instant start, int metres) {

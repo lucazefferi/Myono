@@ -41,6 +41,7 @@ class HealthWorkoutServiceTest {
     private HealthWorkoutService service;
     private ApplicationEventPublisher events;
     private app.hybrx.repository.HealthConsentRepository consents;
+    private app.hybrx.repository.ActivityLapRepository laps;
 
     @BeforeEach
     void setUp() {
@@ -55,7 +56,8 @@ class HealthWorkoutServiceTest {
                 .thenReturn(new WriteResult(ACTIVITY, WriteDisposition.CREATED));
         events = mock(ApplicationEventPublisher.class);
         consents = mock(app.hybrx.repository.HealthConsentRepository.class);
-        service = new HealthWorkoutService(activities, load, users, events, consents);
+        laps = mock(app.hybrx.repository.ActivityLapRepository.class);
+        service = new HealthWorkoutService(activities, load, users, events, consents, laps);
     }
 
     @Test
@@ -109,7 +111,7 @@ class HealthWorkoutServiceTest {
     void aDistanceByAccidentIsNotAPace() {
         var yoga = new HealthWorkoutUpload.Workout("yoga-1", "Yoga",
                 NOW.minusSeconds(1800), NOW, "YOGA", null, 10d, null, null,
-                null, null, null, 100_000d, 120);
+                null, null, null, 100_000d, 120, null);
 
         service.save(USER, upload(List.of(yoga)), window());
 
@@ -172,7 +174,7 @@ class HealthWorkoutServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
         var impossible = new HealthWorkoutUpload.Workout("bad", null,
                 NOW.minusSeconds(60), NOW, "RUNNING", 61, null, null, null,
-                null, null, null, null, null);
+                null, null, null, null, null, null);
         assertThatThrownBy(() -> service.save(USER, upload(List.of(impossible)), window()))
                 .isInstanceOf(IllegalArgumentException.class);
     }
@@ -225,6 +227,74 @@ class HealthWorkoutServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    // ---------- i lap ----------
+
+    /**
+     * Luca, 25/09: <i>«I lap servono assolutamente anche con healthkit e connect»</i>. Il telefono li
+     * manda con l'allenamento, e arrivano alla sua tabella con la loro fonte, perché «cancella i dati
+     * del telefono» deve poterli togliere.
+     */
+    @Test
+    @DisplayName("i lap del telefono arrivano all'allenamento, con la loro fonte")
+    void thePhonesLapsReachTheWorkout() {
+        service.save(USER, upload(List.of(withLaps(workout("laps", NOW.minusSeconds(3600), NOW),
+                new HealthWorkoutUpload.Lap(317.7, 1000d), new HealthWorkoutUpload.Lap(309.8, null)))),
+                window());
+
+        verify(laps).writeIfNone(USER, ACTIVITY, "HEALTHKIT", List.of(
+                new app.hybrx.dto.ActivityLap(1, 317.7, 1000d), new app.hybrx.dto.ActivityLap(2, 309.8, null)));
+    }
+
+    /**
+     * L'app nuova rilegge i trenta giorni: un allenamento arrivato prima, senza lap, li prende adesso.
+     */
+    @Test
+    @DisplayName("un allenamento già arrivato prende i lap quando il telefono li manda")
+    void aWorkoutAlreadyHereGetsItsLaps() {
+        when(activities.alreadyObserved(eq(USER), eq("HEALTHKIT"), any()))
+                .thenReturn(java.util.Map.of("late-power", known()));
+
+        service.save(USER, upload(List.of(withLaps(workout("late-power", NOW.minusSeconds(3600), NOW),
+                new HealthWorkoutUpload.Lap(600d, 2000d)))), window());
+
+        verify(laps).writeIfNone(eq(USER), eq(ACTIVITY), eq("HEALTHKIT"), any());
+    }
+
+    /**
+     * Vince la prima fonte, e il telefono rilegge ogni volta: chi ha già i suoi lap non si tocca, con
+     * una query per sincronizzazione e non un lucchetto per allenamento.
+     */
+    @Test
+    @DisplayName("un allenamento che ha già i suoi lap non si riscrive; senza lap non si chiede niente")
+    void lapsAlreadyThereAreLeftAlone() {
+        service.save(USER, upload(List.of(workout("no-laps", NOW.minusSeconds(3600), NOW))), window());
+        verify(laps, org.mockito.Mockito.never()).withLaps(any(), any());
+
+        when(laps.withLaps(eq(USER), any())).thenReturn(java.util.Set.of(ACTIVITY));
+        service.save(USER, upload(List.of(withLaps(workout("again", NOW.minusSeconds(3600), NOW),
+                new HealthWorkoutUpload.Lap(600d, 2000d)))), window());
+
+        verify(laps, org.mockito.Mockito.never()).writeIfNone(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("lap più lunghi dell'allenamento sono una contraddizione")
+    void lapsLongerThanTheWorkoutAreRefused() {
+        var twice = withLaps(workout("twice", NOW.minusSeconds(3600), NOW),
+                new HealthWorkoutUpload.Lap(2000d, null), new HealthWorkoutUpload.Lap(2000d, null));
+
+        assertThatThrownBy(() -> service.save(USER, upload(List.of(twice)), window()))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private static HealthWorkoutUpload.Workout withLaps(HealthWorkoutUpload.Workout w,
+            HealthWorkoutUpload.Lap... laps) {
+        return new HealthWorkoutUpload.Workout(w.externalId(), w.title(), w.startTime(), w.endTime(),
+                w.sportType(), w.movingTimeSeconds(), w.distanceMeters(), w.averageHeartRate(),
+                w.maxHeartRate(), w.averagePowerWatts(), w.maxPowerWatts(), w.averageCadenceSpm(),
+                w.elevationGainMeters(), w.calories(), List.of(laps));
+    }
+
     private HealthWorkoutUpload upload(List<HealthWorkoutUpload.Workout> workouts) {
         return new HealthWorkoutUpload("ticket", true, "HEALTHKIT", workouts);
     }
@@ -236,7 +306,7 @@ class HealthWorkoutServiceTest {
     private HealthWorkoutUpload.Workout workout(String id, Instant start, Instant end) {
         return new HealthWorkoutUpload.Workout(id, "Morning Run",
                 start, end, "RUNNING", 3500, 10_000d, 145, 171,
-                245, 510, 176d, 52d, 620);
+                245, 510, 176d, 52d, 620, null);
     }
 
     private AthleteProfile profile() {

@@ -27,6 +27,24 @@ public record CalorieBalance(int intakeKcal, int burnedKcal) {
     }
 
     /**
+     * La barra delle calorie nel monitor: il netto sull'obiettivo del giorno, sopra le tre dei
+     * macronutrienti (Davide, 25/09).
+     *
+     * <p>Il netto e non il mangiato, perché la barra segue la cifra grande: 910 mangiate e 389 spese
+     * su 2300 sono 521 / 2300, il 23%. Senza allenamento il netto è il mangiato, e la barra è la
+     * stessa. Un netto negativo - allenamento prima del primo pasto - è una barra vuota, mai una
+     * larghezza negativa, mentre il numero accanto resta negativo come quello grande. Oltre
+     * l'obiettivo la barra resta piena e il numero cambia colore, come per i macronutrienti
+     * ({@link NutritionDay.Bar}).
+     *
+     * @param targetKcal l'obiettivo di calorie del giorno
+     * @return null senza obiettivo - un profilo senza peso - e la carta non disegna la riga
+     */
+    public NutritionDay.Bar netBar(Integer targetKcal) {
+        return targetKcal == null ? null : NutritionDay.Bar.of(netKcal(), targetKcal);
+    }
+
+    /**
      * Se oggi c'è stato un allenamento con un costo.
      *
      * <p>È quello che decide fra le due forme della carta: senza spesa il riquadro resta esattamente

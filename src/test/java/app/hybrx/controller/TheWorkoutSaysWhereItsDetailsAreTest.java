@@ -62,14 +62,38 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
     }
 
     /**
+     * Una seduta di palestra fatta qui porta alla pagina della seduta, quella dello storico.
+     *
+     * <p>Luca, 25/09, con le due schermate accanto: <i>«Palestra no, se clicco "vedi dettagli
+     * attività" mi fa vedere solo un badge "palestra" e modificare la durata, mentre da storico mi fa
+     * correttamente vedere tutti gli esercizi fatti»</i>. La carta portava alla riga compagna in
+     * {@code activities}, che per una seduta di palestra ha la durata e nient'altro; lo storico porta
+     * a {@code /sessions/{id}}, con le serie. Stessa porta per il nome e per il bottone.
+     */
+    @Test
+    @DisplayName("una seduta di palestra fatta qui apre la pagina della seduta, come dallo storico")
+    void aGymSessionOpensItsSessionPage() {
+        UUID session = UUID.randomUUID();
+        ActivitySummary gym = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-09-25T16:55:00Z"),
+                SportType.STRENGTH.id(), "Metabolico", 99, null, null, null, null, null, null, null, 40,
+                "IN_APP", session, null);
+
+        String html = TheGymCardAlwaysHasFourTilesTest.render(new LastSessionCard(gym, null, WorkoutRating.none(), 2970));
+
+        assertThat(html).containsPattern("<a class=\"last-session-open\"\\s+href=\"/sessions/" + session + "\">")
+                .containsPattern("<a class=\"session-title-link\"\\s+href=\"/sessions/" + session + "\">")
+                .doesNotContain("href=\"/activities/" + gym.id() + "\"");
+    }
+
+    /**
      * E la porta è un bottone, fatto come le tessere della carta: <i>«rendilo in bottone, tessera
      * mosaico effetto metallico, 4px di spessore luci e ombre realistiche»</i>, con <i>«un piccolo
      * triangolino con vertice verso destra nella parte destra del bottone, dopo il testo»</i>
      * (25/09).
      *
-     * <p>È l'eccezione, chiesta, alla regola dei bottoni ({@code ButtonDominoStyleTest}: un comando
-     * è una superficie sola, senza gradino). Qui si tiene la forma; se è quella giusta lo dice il
-     * rendering, guardato nei due temi.
+     * <p>Era nata come eccezione alla regola dei bottoni piatti, e lo stesso giorno è diventata la
+     * regola di tutti ({@code ButtonDominoStyleTest}). Qui si tiene la sua forma; se è quella giusta
+     * lo dice il rendering, guardato nei due temi.
      */
     @Test
     @DisplayName("e la porta e' una tessera da 4px con il triangolino a destra")

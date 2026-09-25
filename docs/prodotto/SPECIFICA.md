@@ -380,6 +380,15 @@ informativo senza vendor lock-in.
   > 60:00. **Il valore di un punto compare solo toccandolo**, uno alla volta: un tocco altrove lo
   > chiude, e un dito che scorre la pagina non ne apre nessuno - prima ogni grafico attraversato
   > scorrendo teneva la sua etichetta (`docs/DECISIONI.md`, 2026-09-25 (20)).
+- **[v4.18] (2026-09-25) I lap**, come nella tabella di Garmin: Lap, Tempo (coi decimi quando la
+  fonte li ha), Distanza, Passo medio, e il totale. Li ha segnati l'orologio - a mano o ogni
+  chilometro - e arrivano dal `.FIT` e da Strava; un allenamento importato da Strava prima di oggi li
+  chiede la prima volta che si apre, e si vedono alla visita dopo. Senza lap la carta non c'è
+  (`docs/DECISIONI.md`, 2026-09-25 (24)).
+  > **[v4.19] (2026-09-25)** Arrivano anche dal telefono, Apple Salute e Health Connect, con l'app
+  > nuova: il tempo e la distanza di ogni lap che l'app ha segnato. Vince la prima fonte, e
+  > «cancella i dati del telefono» toglie i lap del telefono anche da un allenamento che resta con
+  > Strava (`docs/DECISIONI.md`, 2026-09-25 (26)).
 - Le serie sono servite da `GET /api/activities/{id}/telemetry` già **decimate lato
   server** a ~1.200 punti per serie (§8.6): il browser non riceve mai decine di
   migliaia di punti.
@@ -494,10 +503,29 @@ informativo senza vendor lock-in.
   > dalle 03:00 alle **04:00**: proposto da Davide, confermato da Luca il 25/09.
 - Consiglio del mattino riscritto alla prima visita dopo le 05:00; storico di sette giorni con i
   macro; correzione di una voce senza spendere una nuova stima quando le parole sono già note.
+- **Quattro barre sull'obiettivo del giorno**: le calorie e i tre macronutrienti, ognuna con il suo
+  numero («521 / 2300 kcal», «120 / 300 g»). Nessuna barra prima del primo pasto del giorno.
+  > **[v4.15] (2026-09-25)** Erano tre, i soli macronutrienti. **La barra delle calorie** è nuova, sopra
+  > le altre (Davide): misura il **netto** - mangiate meno le attive dell'allenamento, lo stesso numero
+  > di «Calorie effettive» - sull'obiettivo; un netto negativo è una barra vuota, e senza obiettivo
+  > (niente peso sul profilo) la riga non c'è. Prende il colore del tema; i carboidrati, che lo avevano,
+  > passano a un verde fisso come proteine e grassi. **Oltre l'obiettivo, per tutte e quattro,** la
+  > barra resta piena e il numero diventa arancione; prima restava grigio (`docs/DECISIONI.md`,
+  > 2026-09-25 (21)).
 
 ### RF-14 — Schede di palestra e tracker
 
 - Schede con esercizi, serie, ripetizioni, carichi e recuperi; una scheda è un piano, mai uno storico.
+- **Una seduta finita si legge in «Cosa hai fatto»**: per ogni esercizio fatto le serie spuntate
+  («12 × 67,5 kg»), il carico più alto, la nota, il commento del coach se era stato chiesto, e la voce
+  «Trend carichi» che apre il foglio dell'andamento.
+  > **[v4.17] (2026-09-25)** Sotto al riepilogo c'erano anche le carte degli esercizi della seduta
+  > in corso, con le stesse serie in una tabella: *«non deve ripetere lo stesso form che è presente
+  > durante l'esecuzione, è una ripetizione di informazioni. Deve mantenere però il tasto del
+  > trend»*. Le carte ci sono solo mentre la seduta è in corso; a seduta finita il trend e il
+  > commento del coach stanno nel riepilogo, e il coach non si chiede più esercizio per esercizio
+  > (resta il commento della seduta intera). Ci si arriva dallo storico e da «Vedi dettagli
+  > attività» sulla home.
 - **Scansione di una scheda da fotografia** (fino a dieci immagini in una richiesta, che conta come
   una sola interazione) e **scrittura assistita** di una scheda a partire dalle discipline dichiarate.
 - **[v1.5] (2026-09-20) La creazione guidata ha due passi, non tre.** Il primo chiede come farla
@@ -596,12 +624,19 @@ informativo senza vendor lock-in.
   > piace tanto»*. Il tono non aggiunge un simbolo da imparare e non è un oggetto in più nella riga
   > del titolo.
 - **[v3.6] (2026-09-22) Il nome della disciplina sulla carta dell'ultima sessione apre
-  `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
+  la pagina dell'allenamento, la stessa dello storico**: `/sessions/{id}` per una seduta di
+  palestra fatta nell'app, `/activities/{id}` per il resto. La carta parlava di un allenamento e non
+  portava da nessuna parte.
   > **[v4.12] (2026-09-25)** E sotto al nome di ogni allenamento della carta, sulla riga di
   > «Elimina» e a sinistra, c'è il bottone **«Vedi dettagli attività ▸»**, che porta alla stessa
   > pagina (dove c'è anche il tempo effettivo): *«si apre cliccando il nome ma non è intuitivo»*. È
   > una tessera come le caselle della carta, con 4px di spessore, e il triangolino a destra dopo il
   > testo. Era nato come scritta accanto alla data, ed è diventato bottone lo stesso giorno.
+  >
+  > **[v4.16] (2026-09-25)** Il nome e il bottone portavano tutti e due a `/activities/{id}` anche
+  > per una seduta di palestra, dove c'erano solo la durata e il badge «Palestra»: *«da storico mi fa
+  > correttamente vedere tutti gli esercizi fatti»*. Adesso portano dove porta lo storico - la
+  > pagina della seduta, con le serie - e `/activities/{id}` resta per gli allenamenti importati.
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.
@@ -1429,6 +1464,7 @@ Sintesi delle entità:
 |---|---|---|
 | `users` | Account e profilo atleta | UNIQUE su `lower(email)`; `health_consent_at` traccia il consenso art. 9 |
 | `activities` | Riepilogo di una sessione | UNIQUE `(user_id, source, external_id)` per l'idempotenza; indice `(user_id, start_time DESC)` |
+| `activity_laps` | I lap di un'attività, come li segna l'orologio | **[v4.18]** PK `(activity_id, lap_index)`; FK `(user_id, activity_id)` in `CASCADE`; tempo coi decimi; vince la prima fonte. **[v4.19]** `source` (V121): la fonte che li ha portati, e toglierla li toglie |
 | `import_jobs` | Coda di lavoro degli upload | UNIQUE `(user_id, file_sha256)`; indice parziale sui `PENDING` |
 | `telemetry_samples` | Hypertable TimescaleDB | Chunk da 7 giorni, compressione dopo 30 |
 | `ai_memory` | Memoria semantica (pgvector) | Metrica coseno, ricerca esatta per atleta (l'HNSW è tolto in V108, §6.4) |
@@ -2025,8 +2061,9 @@ con quei nomi — e cinque sono nate dopo.
 
 | Tool | Parametri | Ritorna | Fonte dati |
 |---|---|---|---|
-| `getTodayWorkout()` | — | Attività di oggi, con cadenza e ampiezza dove ci sono | activities |
-| `getRecentWorkouts(limit)` | limit ≤ 10 | Lista sintetica delle ultime attività | activities |
+| `getTodayWorkout()` | — | Attività di oggi, con cadenza e ampiezza dove ci sono, e i lap **[v4.20]** | activities, activity_laps |
+| `getRecentWorkouts(limit)` | limit ≤ 10 | Lista sintetica delle ultime attività, con `lapCount` **[v4.20]** | activities, activity_laps |
+| `getWorkoutLaps(date)` **[v4.20]** | `yyyy-MM-dd` | Gli allenamenti di quel giorno con i loro lap: tempo, km e passo di ognuno, il più veloce e il più lento | activities, activity_laps |
 | `comparePeriods(days)` | 7 ≤ days ≤ 90 | Ultimi N giorni contro gli N precedenti: tutti gli allenamenti, una riga per disciplina, il passo della corsa confrontato da solo | activities |
 | `getTrainingLoad()` | — | Quanto è pesata la settimana, in percentuale dell'abituale | activities |
 | `getWeeklyVolumes()` | — | Volume settimanale delle ultime settimane, per il trend | daily_activity_stats |
@@ -2035,6 +2072,10 @@ con quei nomi — e cinque sono nate dopo.
 | `searchTrainingMemory(query)` | testo | Ricordi rilevanti con date | ai_memory (RAG) |
 | `saveAthleteNote(note)` | testo ≤ 500 char | Conferma | ai_memory (CHAT_NOTE) |
 | `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |
+
+> **[v4.20] (2026-09-25)** Il coach legge i lap: con i due strumenti di sopra in chat, e sotto alle
+> sedute di oggi nella carta dell'ultima seduta della home. Il testo lo scrive `LapsForTheCoach`, con i
+> conti già fatti (`docs/DECISIONI.md`, 2026-09-25 (27)).
 
 > **[v1.4] (2026-09-24)** `comparePeriods` sommava in Java la prima pagina di venti righe e faceva la
 > media dei passi di tutte le discipline: ora conta nel database tutti gli allenamenti dei due

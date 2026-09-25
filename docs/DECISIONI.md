@@ -101,6 +101,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (4) — Il controllo delle risposte: due banchi chiusi, e quanto regge su uno mai visto
 - 2026-09-25 (6) — La passata di fine giornata: le correzioni del mattino riviste da fuori
 - 2026-09-25 (10) — Il secondo controllo delle risposte, fatto dal modello
+- 2026-09-25 (27) — Il coach legge i lap
 - 2026-09-25 (12) — Il confine del cibo, deciso da Davide
 - 2026-09-25 (7) — Il contesto del coach, passi 1 e 2: sapere quanto la cache risparmia, e darle il prompt nell'ordine giusto
 - 2026-09-25 (8) — Il contesto del coach, passo 3: la storia lunga, quando la domanda la chiede
@@ -201,6 +202,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 (4) — Una seduta di ripetute dice che i suoi chilometri sono il totale
 - 2026-09-23 (5) — La settimana si riorganizza tutta insieme, e il calendario lo calcola Java
 - 2026-09-24 (40) — Potenza e cadenza sulla pagina dell'allenamento; quello che arriva dopo riempie i buchi
+- 2026-09-25 (22) — Una seduta di palestra finita si legge in «Cosa hai fatto», e nient'altro
+- 2026-09-25 (24) — I lap dell'orologio nel dettaglio dell'attività
 
 ### Nutrizione, peso, check-up e salute
 
@@ -223,6 +226,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (16) — La giornata alimentare finisce alle 04:00
 - 2026-09-25 (17) — La stima del pasto non si butta per colpa del suo commento
 - 2026-09-25 (18) — Il tempo di un'attività è quello in movimento, o quello effettivo, scritto dall'atleta
+- 2026-09-25 (21) — La barra delle calorie: il netto sull'obiettivo, e un numero arancione oltre il 100%
 
 ### Interfaccia e marchio
 
@@ -295,6 +299,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 — I tre avvisi della home tornano
 - 2026-09-25 (5) — La cartolina: l'unità più piccola delle cifre, e i filetti fra le colonne
 - 2026-09-25 (20) — I grafici: un valore dove lo tocchi, e il passo in minuti su una scala che segue la corsa
+- 2026-09-25 (23) — Ogni bottone è una tessera da quattro pixel
 
 ### Mobile e integrazioni
 
@@ -319,6 +324,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-22 — La salute ha la riga di Strava, e il monitor la freccina di tutti
 - 2026-09-24 (10) — Giro 2 dello scan, lotto 5: il pilota firmato, e cosa la pagina non può chiamare
 - 2026-09-25 (19) — I grafici arrivano anche da Strava, e ogni serie entra da una porta sola
+- 2026-09-25 (25) — Due app nello stesso telefono sono un allenamento solo
+- 2026-09-25 (26) — I lap arrivano anche dal telefono
 
 ### Sicurezza, dati e produzione
 
@@ -20058,6 +20065,16 @@ da 360; il triangolino è disegnato coi bordi e non è un carattere, che cambier
 carattere tipografico. Porta alla pagina e non al modulo, perché dice «dettagli»; il modulo è la
 seconda carta.
 
+*Corretto la sera stessa*: per una seduta di palestra fatta nell'app il bottone, e il nome sopra,
+portavano alla riga compagna in `activities` - la durata e il badge «Palestra», nient'altro - mentre
+lo storico apre la pagina della seduta con tutti gli esercizi: *«cliccando "vedi dettagli attività"
+deve mostrare le stesse informazioni di storico»*. La porta adesso è una sola regola,
+`LastSessionCard.detailsHref`, che fa quello che fa `HistoryRow.href`: `/sessions/{id}` quando
+dietro c'è una seduta fatta qui, `/activities/{id}` per il resto (prova:
+`TheWorkoutSaysWhereItsDetailsAreTest.aGymSessionOpensItsSessionPage`, rossa prima). Non toccato:
+chi apre `/activities/{id}` di una seduta di palestra per un'altra strada vede ancora la pagina
+scarna.
+
 Prove: `TheWorkoutSaysWhereItsDetailsAreTest` (la carta resa: il bottone fra il titolo e la data,
 prima di «Elimina»; la tessera da 4px e il triangolo nel foglio) e
 `TheWholePageRendersTest.theEffectiveTimeIsOffered` (fuori da ogni piega, in una carta sua, il salva
@@ -20226,3 +20243,335 @@ chiudeva, il passo diceva «319.42» con tacche «0 500 1,000». Dopo: niente al
 `AStandingSecondIsNotAPaceTest` chiama il servizio vero - 59:31 diventa un buco, 15:00 esatti restano
 e 15:01 no, la potenza non si tocca - ed era rossa prima. `AChartSpeaksWhereTouchedTest` tiene i fatti
 del sorgente dello script, rossa sulla versione di prima.
+
+## 2026-09-25 (21) — La barra delle calorie: il netto sull'obiettivo, e un numero arancione oltre il 100%
+
+**Da dove viene.** Davide, su una schermata del monitor nutrizionale: *«aggiungere qua una barra
+(colore magenta direi) con tracking delle calorie sul target come i macro»*. Le decisioni sono sue,
+lo stesso giorno: cosa misura, di che colore, e cosa succede oltre il 100%.
+
+**Cosa misura: il netto, perché segue la cifra grande.** Mangiate meno le attive dell'allenamento,
+lo stesso numero di «Calorie effettive», sull'obiettivo di calorie: 910 mangiate e 389 spese su 2300
+sono «521 / 2300 kcal», il 23%. Senza allenamento il netto è il mangiato, e la barra è la stessa
+senza un caso a parte. Il conto è un metodo accanto a `netKcal()` (`CalorieBalance.netBar`), non
+un'espressione nel template. **Un netto negativo** - un allenamento prima del primo pasto - **è una
+barra vuota**, mentre il numero accanto resta negativo come quello grande. Non era solo una scelta:
+`NutritionDay.percent` tagliava a 100 e non a zero, quindi -389 su 2300 diventava la classe
+`fill--15`, che non esiste, e la barra sarebbe stata disegnata alla sua larghezza naturale, piena.
+Senza obiettivo (niente peso sul profilo) la riga non c'è. Prima del primo pasto del giorno c'è il
+numero ma non la barra, come per i macronutrienti.
+
+**Il colore: le calorie prendono il tema, i carboidrati un verde fisso.** La barra delle calorie è
+dell'accento, come la cifra grande: magenta nel tema magenta, come chiedeva Davide, e verde nel tema
+verde. I carboidrati avevano l'accento: sotto la barra delle calorie due barre dello stesso colore si
+sarebbero lette come una, quindi passano a un verde fisso come proteine e grassi. Il verde (#16a34a)
+è scelto col calcolo, non a occhio: fra i verdi provati è quello che resta più lontano da tutti e
+sette gli accenti (25 di distanza percepita dal verde del tema verde, 20 dal ghiaccio, che è il
+minimo; la soglia sotto cui due colori non si distinguono è 15) e da proteine e grassi (27 e 28).
+Ogni barra ha comunque il suo nome scritto accanto, quindi il colore non è mai l'unico segno.
+
+**Oltre il 100%, per tutte e quattro: barra piena, numero arancione.** Prima la barra di un
+macronutriente si fermava piena e il numero restava grigio: sopra l'obiettivo e sull'obiettivo si
+leggevano uguali. La regola è una sola per le quattro barre, `NutritionDay.Bar` (quanto è piena, a
+passi del 5%, e se il numero ha passato l'obiettivo), e il template la legge soltanto. «Oltre» vuol
+dire più dell'obiettivo: 2300 su 2300 è centrato. L'arancione è un token, `--over` (#ff7f2a scuro,
+#c2410c chiaro, 5,2:1 sul bianco), e non `--warn`: quell'ambra dista 4 dal giallo dei grassi, e sulla
+loro riga il numero passato si sarebbe letto come il colore della riga.
+
+**La «linea arancione sopra i carboidrati».** Era stata vista nella schermata di Davide e non trovata
+nel codice. Non c'è: la carta resa nel tema verde e in quello magenta, chiaro e scuro, con e senza
+allenamento, con l'avviso degli obiettivi che non tornano, non disegna niente di arancione in quel
+punto (l'avviso è del colore del tema). Con ogni probabilità è il segno fatto a mano sulla schermata
+per dire «qua»: le schermate mandate lo stesso giorno hanno i segni proprio in arancione. La barra
+delle calorie sta esattamente lì.
+
+**Cosa non si è fatto, da decidere.**
+- **Tema tiffany e tema ghiaccio**: la barra delle calorie (l'accento, #2ee6df e #4fe3b0) e le
+  proteine (#2ee6ff) distano 4,6 e 10,8, sotto la soglia di 15: nel tiffany sono lo stesso colore.
+  Non è nuovo - prima la stessa coppia erano carboidrati e proteine, perché i carboidrati avevano
+  l'accento - ma adesso si vede di più, una riga sopra l'altra. Da decidere con Davide: per esempio
+  le proteine in un altro colore fisso, o in quei due temi la barra delle calorie nel secondo colore
+  del tema.
+- **Tema verde**: calorie e carboidrati sono due verdi, uno fluo e uno scuro. Si distinguono (25 di
+  distanza), ma sono due verdi: se Davide li vuole di famiglie diverse, i carboidrati cambiano
+  colore per tutti.
+- **Tema arancione**: il numero oltre l'obiettivo ha quasi il colore del tema.
+- Lo storico dei sette giorni scrive «250 C» nei colori delle barre, e sul chiaro proteine e grassi
+  si leggono poco (sotto 2:1): era così anche prima, e il verde nuovo dei carboidrati è più leggibile
+  dell'accento.
+
+**Le prove.** `TheCalorieBarFollowsTheBigFigureTest`: il netto sull'obiettivo (l'esempio di Davide,
+negativo, zero, metà, esatto, oltre, senza obiettivo), un macronutriente oltre l'obiettivo con il
+numero arancione nella carta resa, la riga sopra i carboidrati e assente senza obiettivo, e **la
+carta che torna dal controller dei pasti vero dopo un pasto registrato**, con `NutritionCardModel`
+vero: la carta la disegnano due controller, e un pezzo messo su uno solo sparisce al primo scambio.
+`NutritionDayTest` con il netto negativo. Quattro mutazioni, ognuna rossa: senza il taglio a zero,
+«oltre» scritto come «almeno», senza la riga nel template, senza la classe sui macronutrienti. Viste
+in Chromium a 360 px nei temi verde e magenta, chiaro e scuro, con l'esempio di Davide e con un
+giorno oltre l'obiettivo.
+
+## 2026-09-25 (22) — Una seduta di palestra finita si legge in «Cosa hai fatto», e nient'altro
+
+**Da dove viene.** Luca, con il riepilogo di una seduta cerchiato sul telefono: *«per la palestra
+deve mostrare solo cosa hai fatto come cerchiato, non deve ripetere lo stesso form che è presente
+durante l'esecuzione, è una ripetizione di informazioni. Deve mantenere però il tasto del trend
+come durante l'esecuzione»*. Sotto a «Cosa hai fatto» la pagina della seduta finita disegnava le
+carte degli esercizi della seduta in corso, in sola lettura: le stesse serie una seconda volta, in
+tabella. La stessa pagina si apre dallo storico e, da oggi, da «Vedi dettagli attività» sulla home.
+
+**Cosa fa adesso.** A seduta finita le carte degli esercizi non si disegnano più: resta il
+riepilogo, e ogni esercizio porta sotto le sue serie la voce **«Trend carichi»**, la stessa della
+seduta in corso. È un frammento solo (`workout-tracker :: trendEntry`) usato dai due posti, perché
+due copie della stessa voce si allontanano alla prima modifica. Anche **il commento del coach già
+scritto su un esercizio** passa nel riepilogo: è stato pagato, e nessun'altra parte della pagina lo
+dice.
+
+**Cosa non c'è più, di proposito.** Il bottone «Chiedi al coach» esercizio per esercizio, a seduta
+finita: stava nella carta che non si disegna più. Resta il commento della seduta intera in fondo alla
+pagina. Il trattino sulle serie non fatte non si vede più, perché il riepilogo elenca solo le serie
+spuntate: il coach le legge comunque dal prompt, che non passa di qui.
+
+**Cosa non si è toccato.** La carta dell'esercizio conserva i suoi rami «seduta finita»: la
+restituiscono anche le azioni su un singolo esercizio (`answerWithCard`), qualunque sia lo stato
+della seduta.
+
+**Le prove.** `AFinishedWorkoutIsItsRecapTest` rende il tracker: finita, il riepilogo con le serie,
+il trend e il commento del coach, e nessuna carta; in corso, le carte con il loro trend. Rossa sul
+template di prima. Vista in Chromium a 360 px, scuro e chiaro.
+
+## 2026-09-25 (23) — Ogni bottone è una tessera da quattro pixel
+
+**Da dove viene.** La tessera metallica da 4px era nata la mattina per un bottone solo, «Vedi
+dettagli attività», come eccezione dichiarata alla regola del 18/09 (*«I bottoni non hanno più
+l'effetto domino»*: i quattro gradini li facevano sembrare *«una pila di tessere»*). La sera Luca ha
+chiesto di estenderla: alla domanda «a quali bottoni?» ha scelto **tutti**, anche i pieni
+nell'accento, e subito.
+
+**Cosa fa adesso.** La regola comune a tutti i bottoni (`button[class], .btn` in fondo al foglio)
+aggiunge `--lift-edge` al filo di luce e all'ombra, anche alla pressione, che resta senza movimento.
+Il fianco si calcola dal `--solid` di ogni bottone, quindi non serve un colore per tipo: scuro sotto
+uno metallico, accento scurito sotto «Salva», rosso spento sotto «Elimina». La rampa del tema chiaro è
+già più corta, e il fianco non pesa più della faccia.
+
+**Cosa resta piatto, di proposito.** I segni (`+`, `×`, la penna: `.orb-x`), le voci di menu come
+«Trend carichi», i chip di scelta e gli step dei programmi: sono segni e scelte, non comandi da
+premere, e hanno regole loro che annullano la materia dei bottoni. Se Luca li vuole tessere anche
+loro, è una riga per famiglia.
+
+**La regola del 18/09 non vale più**: `src/main/resources/CLAUDE.md` dice adesso il contrario, e
+`ButtonDominoStyleTest` chiede il fianco invece di vietarlo (rossa sul foglio di prima). Visti in
+Chromium a 360 px, tema scuro e chiaro: pieno, secondario, link-bottone, distruttivo, piccolo.
+
+## 2026-09-25 (24) — I lap dell'orologio nel dettaglio dell'attività
+
+**Da dove viene.** Luca, con la tabella dei lap di Garmin accanto: *«Hybrx non mostra i lap nei
+dettagli attività, aggiungere»*. Non li mostrava perché non li teneva: né il `.FIT` né Strava
+scrivevano i lap da nessuna parte.
+
+**Cosa fa adesso.** Una tabella nuova, `activity_laps` (V120): l'indice del lap, il tempo con i
+decimi, la distanza. La pagina dell'attività ha una carta «Lap» come quella di Garmin - Lap, Tempo,
+Distanza, Passo medio, e il totale - con i conti in `ActivityLaps` e non nel template. Il passo di un
+lap è il suo tempo diviso la sua distanza, come lo calcola Garmin; il totale è la somma, e il suo
+passo il tempo totale sulla distanza totale (28:58 su 6,01 km, 4:49).
+
+**Da dove arrivano.**
+- **`.FIT`**: i messaggi `lap` del file, letti con il resto (`GarminFitParser`).
+- **Strava, import nuovo**: i `laps` del dettaglio dell'attività, che l'import scarica già. Nessuna
+  chiamata in più.
+- **Strava, allenamenti importati prima di oggi**: la loro pagina, la prima volta che si apre senza
+  lap, mette in coda una riga `laps` (la stessa coda dei grafici, `StravaCharts`); il poller scarica
+  il dettaglio e scrive i lap, che si vedono alla visita dopo. Una chiamata, solo per gli
+  allenamenti che qualcuno apre. La pagina non dice che stanno arrivando: se Strava non ne ha, non è
+  una cosa che manca.
+
+**Le regole.** Vince la prima fonte, come per le serie secondo per secondo: un `.FIT` dopo Strava, o
+Strava dopo un `.FIT`, trova i lap già scritti, sotto lo stesso lucchetto per allenamento. Si tengono
+i lap con un tempo, al più 500 (un maratoneta in lap automatici ne fa 43), rinumerati da 1; una
+distanza impossibile diventa assente, il lap resta. L'atleta è nella query di lettura.
+
+**Chi cancella, e quando.** Nessuna pulizia: sono la storia dell'atleta. Vanno via con l'attività
+(`ON DELETE CASCADE` sulla chiave `(user_id, activity_id)`) e quindi con l'account.
+
+**Cosa non si è fatto.** Un `.FIT` già caricato prima di oggi non si rilegge: il file è stato buttato
+dopo l'import, e ricaricarlo è riconosciuto come lo stesso file. Per averne i lap bisogna che la
+stessa corsa arrivi da Strava. I lap non sono nell'export dei dati, come non ci sono i campioni
+secondo per secondo; e il coach non li legge ancora.
+
+> **Corretto il 25/09, sera.** La frase sull'export era falsa due volte. I campioni secondo per
+> secondo nell'export ci sono (`scripts/export-athlete.sql`); e i lap mancavano non per scelta ma per
+> dimenticanza, che `AnAthletesDataLeavesWholeIT` e `ThePasswordDeletesEverythingIT` avrebbero detto
+> subito - una tabella nuova con uno `user_id` va nello script e nel fixture - se la CI fosse girata e
+> se le avessi eseguite sul banco. Rosse da questo commit fino alla correzione, che aggiunge
+> `activity_laps` allo script e una riga al fixture.
+
+**Le prove.** `AFitFileKeepsItsLapsTest` (un file scritto con l'SDK, tre lap coi decimi),
+`TheLapTableReadsLikeGarminTest` (i numeri della schermata di Garmin, i secondi interi di Strava, cosa
+si tiene), `StravaSyncServiceTest.anImportKeepsItsLaps`, `StravaChartsTest` (la pagina chiede una
+volta, il poller scrive, il 404), `TheWholePageRendersTest.theLapsAreATable`. `TheLapsAreWrittenOnceIT`
+sul banco PostgreSQL: la migrazione, una serie sola, l'atleta nella query (rossa togliendolo), la
+cascata. Vista in Chromium a 360 px, scuro e chiaro.
+
+## 2026-09-25 (25) — Due app nello stesso telefono sono un allenamento solo
+
+**Da dove viene.** Luca: *«se la persona che usa Health Connect o Health Kit collega più
+applicazioni a scrivere su quel database condiviso, quali dati va a prendere? Va a prenderli tutti?
+Quindi poi duplica gli allenamenti?»*. Sì, e sì. Il telefono consegna tutte le sessioni dei trenta
+giorni, da qualunque app; Garmin Connect e l'app di Strava che scrivono la stessa corsa in Health
+Connect arrivano come due sessioni della stessa fonte, `HEALTH_CONNECT`. `DuplicateWorkoutMerge`
+non guardava mai come doppione un'attività della stessa fonte - giusto per Strava, dove due attività
+sono due attività - e ne faceva due righe in `activities`. La settimana contava doppio: sedute,
+chilometri, carico, e con loro il rapporto acuto/cronico, l'anello della prontezza e il prompt del
+coach. Il conteggio delle sedute pianificate no, perché conta i giorni.
+
+**La regola, solo per `HEALTH_CONNECT` e `HEALTHKIT`.** Due sessioni della stessa fonte telefono
+sono lo stesso allenamento se hanno lo stesso sport, l'inizio entro venti minuti, durata e distanza
+compatibili (le soglie di sempre) **e si sovrappongono per almeno l'80% della più corta**: inizio e
+fine, non solo l'inizio. Due corse vere in un giorno non si sovrappongono mai, e restano due. Per
+Strava, il `.FIT`, le attività scritte a mano e le sedute fatte qui non cambia niente. Quale app ha
+scritto la sessione non si legge (S-164), e non serve: basta il tempo.
+
+**L'80% regge nei casi di prova.** Garmin e Strava a due minuti: 99%. Riscaldamento e corsa due
+minuti dopo: 0%. Venti minuti spostati di cinque ai due capi: 75%, e restano due - è il caso
+ambiguo, e nel dubbio due righe si vedono e si cancellano, una fusione sbagliata no.
+
+**La seconda sessione non ha un'osservazione sua (scelta b).** La sessione arricchisce l'allenamento
+già salvato con quello che non aveva - la potenza, la cadenza - e basta. A ogni sincronizzazione si
+ritrova e si riunisce; se non porta niente di nuovo non scrive niente e non annuncia niente
+(`REPLAYED`, come un id già visto). Solo i buchi, calorie comprese: due misure che si danno il
+cambio riscriverebbero la riga a ogni sincronizzazione.
+
+Perché non la (a), un'osservazione marcata «doppione di» con l'indice
+`uq_activity_sources_activity_provider` (V89) rilassato per quelle righe: una migrazione su una
+tabella popolata, e soprattutto ogni lettura di `activity_sources` - la ricostruzione, il conteggio
+del tetto per provider, la seduta dietro a un allenamento, l'export - da rivedere perché sapesse
+ignorare le righe marcate. Una regola applicata a tutte le letture meno una è quella che un atleta
+trova. Con la (b) nessuna lettura cambia: il vincolo resta com'è, e «cancella i dati del telefono»
+toglie le osservazioni del telefono e ricostruisce dalle altre, quindi della seconda sessione non
+resta niente e una corsa che aveva anche Strava torna con i numeri di Strava.
+
+**Il prezzo della (b).** La seconda sessione non è mai «già vista»: a ogni sincronizzazione rifà la
+ricerca del doppione, una query per sessione più una per candidato (oggi la fa solo una sessione
+nuova). Con due app e un mese di corse sono qualche decina di letture per indice a sincronizzazione.
+E se la prima sessione sparisce dal telefono, la seconda alla sincronizzazione dopo diventa
+l'allenamento: è ancora nel telefono, ed è giusto.
+
+**Cosa resta fuori.** I doppioni già salvati: questo commit impedisce i nuovi e non tocca quelli di
+prima. Contarli richiede una lettura del database di produzione che da questa sessione non si è
+potuta fare (l'agente di Railway ha finito le chiamate, e le credenziali non passano dalla chat): la
+query, provata sul banco, e la proposta di pulizia sono in `OPERAZIONI.md`, «Duplicate workouts», e
+la decisione è di Luca.
+
+**Le prove.** `DuplicateWorkoutMergeTest`: la stessa corsa da due app in Health Connect e in
+HealthKit è una, anche dentro una corsa di Strava che il telefono aveva già visto; due corse vere dallo
+stesso telefono restano due; sotto l'80% restano due; due attività di Strava a dieci minuti restano
+due; la seconda app non ha un'osservazione e non riscrive le calorie; rimandata uguale non scrive
+niente. Tolte una per volta la sovrapposizione, il solo-buchi, il «niente di nuovo» e il telefono
+fra le fonti condivise, ognuna va rossa. `ActivityServiceSourcesTest`: nessuna osservazione, e
+`REPLAYED` quando non porta niente. `OnePhoneTwoAppsIsOneWorkoutIT` sul PostgreSQL vero: due app, un
+allenamento e un'osservazione; la sincronizzazione dopo senza righe nuove, senza eventi e senza
+toccare `updated_at`; cancellato il telefono non resta niente, e con Strava resta la corsa di Strava
+senza la potenza del telefono. Sul codice di prima è rossa (due allenamenti), e scrivendo
+l'osservazione della seconda app finisce sull'indice di V89.
+
+## 2026-09-25 (26) — I lap arrivano anche dal telefono
+
+**Da dove viene.** Luca, dopo aver letto che dal telefono i lap non arrivano: *«I lap servono
+assolutamente anche con healthkit e connect»*, e alla scelta fra fare anche i plugin senza poterli
+compilare (A) o solo server e pagina (B): *«Fai A»*.
+
+**Cosa fa adesso.** Ogni allenamento che il telefono manda porta i suoi lap: per ognuno il tempo e,
+quando c'è, la distanza. Arrivano alla stessa tabella di quelli del `.FIT` e di Strava, e la pagina
+dell'attività li mostra allo stesso modo.
+- **Android**: i lap della sessione di Health Connect, che non chiedono un permesso loro. La distanza
+  è la lunghezza del lap; se l'app non l'ha scritta, la distanza registrata dalla stessa app durante
+  il lap, con una lettura sola per sessione.
+- **iPhone**: gli eventi `.lap` dell'allenamento, o i `.segment` se non ce ne sono; un'app che segna
+  i lap come istanti ha i lap ricostruiti fra un segno e l'altro. La distanza è una statistica di
+  HealthKit per lap, al più 600 per lettura.
+- **La pagina** tiene due campi e lascia fuori una lista di lap che non torna, senza perdere
+  l'allenamento; divide gli invii anche per peso, perché cento allenamenti con i lap possono superare
+  i 64 KiB che il server accetta.
+- **Il server** rifà gli stessi controlli, scrive i lap di chi non ne ha (vince la prima fonte) con
+  una query sola per lotto, e anche per una seconda app dello stesso telefono unita all'allenamento
+  (2026-09-25 (25)).
+
+**La fonte dei lap (V121).** «Cancella i dati del telefono» deve togliere anche i lap del telefono da
+una corsa che resta perché Strava l'aveva vista, e senza sapere da dove viene un lap non si può: una
+colonna `source`, e togliere una fonte - il telefono, Strava scollegato, un'attività cancellata da
+Strava - toglie i suoi lap. Nullable e senza riscrivere la tabella: le righe scritte fra V120 e V121,
+poche ore di `.FIT` e Strava, restano senza fonte, e nessuna cancellazione per fonte le tocca.
+
+**L'informativa passa alla 1.12**: fra i campi letti dal telefono ci sono i lap, solo tempo e distanza.
+Non si chiede di nuovo il consenso: sono dati dello stesso allenamento che si leggeva già, e la
+versione conta per gli account nuovi.
+
+**Cosa non si è verificato, e va detto.** Il codice nativo non è mai stato compilato: qui non c'è l'SDK
+di Android (lo scaricamento è bloccato) né Swift, e la CI mobile non girava. Il Kotlin è passato dal
+compilatore Kotlin senza errori di sintassi - controllato mettendone uno apposta, che viene visto -
+ma non contro le librerie vere; lo Swift non è stato controllato per niente, solo riletto contro le
+API. Prima di un'app nuova: la CI mobile li compila, e un allenamento con i lap per piattaforma si
+guarda sulla sua pagina. Finché non esce l'app nuova non cambia niente per nessuno: quella installata
+non manda lap.
+
+**Cosa resta fuori.** Un'app che non scrive i lap in Health Connect o in HealthKit non ne ha, e non si
+inventano. Su iPhone un'app che non lega le sue registrazioni all'allenamento dà lap senza distanza. Il
+coach non li legge, come quelli del `.FIT`. (Nell'export ci sono, con la correzione della sera: vedi la
+nota in 2026-09-25 (24). E il coach li legge dal 2026-09-25 (27).)
+
+**Le prove.** `HealthWorkoutServiceTest`: i lap arrivano con la fonte; un allenamento già arrivato li
+prende dopo; chi li ha già non si riscrive; più lunghi dell'allenamento sono una contraddizione.
+`ActivityServiceSourcesTest`: togliere una fonte toglie i suoi lap. `AnInvalidHealthUploadIsRefusedNotBrokenTest`:
+il JSON dei lap passa dalla validazione vera, e una stringa, uno zero, 501 lap sono un rifiuto.
+`OnePhoneTwoAppsIsOneWorkoutIT` sul banco PostgreSQL: i lap della seconda app, nessuna riscrittura alla
+sincronizzazione dopo, e cancellato il telefono spariscono anche dalla corsa di Strava che resta.
+`protocol.test.mjs`: i lap passano con i soli due campi, una lista sbagliata resta fuori, gli invii
+stanno nei 64 KiB. `security-boundary.test.mjs`: i due plugin mandano i nomi che la pagina legge. Ogni
+difesa tolta una alla volta - chi li ha già, la somma, la cancellazione per fonte, i lap di un
+allenamento già arrivato, i limiti del DTO, la somma e il peso nella pagina - fa andare rossa la sua
+prova.
+
+## 2026-09-25 (27) — Il coach legge i lap
+
+**Da dove viene.** Luca, mentre sistemavo l'export dei lap: *«E il coach deve leggerli»*. Fino a
+qui i lap stavano sulla pagina dell'attività e basta: il coach vedeva di una corsa la distanza, il
+tempo e il passo medio, e una seduta di ripetute letta dal passo medio è una corsa lenta.
+
+**Cosa legge adesso, e dove.**
+- **In chat**: `getTodayWorkout` porta i lap degli allenamenti di oggi; `getRecentWorkouts` dice
+  quanti lap ha ognuno (`lapCount`) senza elencarli; `getWorkoutLaps(date)`, strumento nuovo, legge i
+  lap degli allenamenti di un giorno, nel fuso dell'atleta - per «com'è andata la corsa di martedì?».
+  Una data che non si capisce è un errore da ridire al modello, non un giorno indovinato.
+- **Nella home**, la carta dell'ultima seduta: sotto alle sedute di oggi, o alla più recente quando oggi
+  non ce ne sono. Le sedute dei giorni prima restano senza: sono il contesto, e i loro lap sarebbero
+  righe pagate a ogni rigenerazione della carta per sedute di cui non parla.
+
+**Come glieli si scrive** (`LapsForTheCoach`, una classe e non un metodo privato in ognuno dei due
+coach): per ogni lap il tempo, i chilometri e il passo, già calcolati, con la frase che vieta di
+dividere un tempo per una distanza - la stessa che sta accanto al passo della seduta dal giorno in cui
+il coach ha scritto 5:11 per una gara corsa a 4:49. E il più veloce e il più lento, scelti fra i lap
+**interi**, lunghi almeno un quinto del più lungo: il moncone da dieci metri in fondo alla corsa di
+Garmin va a 2:30 al chilometro, e un coach che lo chiama il lap più veloce ha letto male. Il moncone
+non ha nemmeno un passo da citare. Un lap solo è l'allenamento intero e non si scrive. Al più trenta
+lap, e quanti ne restano fuori: un'ultra in lap automatici sono cinquanta righe, e ogni token si paga.
+
+**Quanto costa.** Una corsa con dieci lap sono una decina di righe in più nella carta dell'ultima
+seduta, solo quando la carta si rigenera; in chat i lap arrivano solo quando la domanda li chiede, o
+con l'allenamento di oggi. Una query sola per i lap di più allenamenti (`ActivityLapRepository.findAll`),
+con l'atleta nella query.
+
+**Cosa resta fuori.** Il giudizio di una parola sull'ultima seduta (`WorkoutEffectivenessService`)
+non li legge: confronta la seduta con le otto precedenti della stessa disciplina, e i lap di una sola
+non cambiano quel confronto. Il prompt della chat resta com'era - le ultime cinque sedute senza lap -
+perché i lap si chiedono con uno strumento. E la carta dell'ultima seduta si rigenera quando cambiano i
+fatti che conosce: dei lap arrivati dopo (Strava che li scarica alla prima visita, il telefono) si
+accorge alla rigenerazione successiva, non subito.
+
+**Le prove.** `TheCoachReadsTheLapsTest`: le righe con i conti fatti sulla tabella di Garmin, il più
+veloce e il più lento senza il moncone, un lap solo che non si scrive, il tetto a trenta, la stessa
+lettura in campi per lo strumento; gli strumenti della chat (oggi con i lap, i recenti con il conto, il
+giorno nel fuso dell'atleta e la data sbagliata); la carta della home con i lap sotto alla seduta, le
+sedute di prima senza, e il ramo che li chiede così. Viste rosse prima del codice.
+`TheLapsAreWrittenOnceIT` sul banco PostgreSQL: la query di più allenamenti, solo dell'atleta (rossa
+togliendolo dalla query). Due prove che
+leggevano il sorgente - la frase sul tempo di contatto al suolo, la carta con fuso e data - seguono il
+codice nuovo e tengono la stessa garanzia.

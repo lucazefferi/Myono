@@ -220,9 +220,9 @@ class LastSessionLayoutTest {
      * passava dallo storico, cioè da una schermata che si apre per cercare, non per continuare
      * quello che si sta già guardando.
      *
-     * <p>Lo stesso id con cui la cartolina e l'elimina lavorano già: finire un allenamento scrive
-     * una riga compagna in {@code activities}, quindi anche una seduta di palestra ha il suo
-     * {@code /activities/{id}}.
+     * <p>Dove porta lo decide la carta ({@code LastSessionCard.detailsHref}), come lo storico: la
+     * pagina della seduta per la palestra fatta qui, il dettaglio dell'attività per il resto
+     * ({@code TheWorkoutSaysWhereItsDetailsAreTest} la rende).
      */
     @Test
     @DisplayName("il nome della disciplina e' un link al dettaglio")
@@ -237,7 +237,7 @@ class LastSessionLayoutTest {
         int apertura = card.lastIndexOf("<a ", titolo);
         assertThat(apertura).as("il nome sta dentro a un collegamento").isGreaterThan(0);
         assertThat(card.substring(apertura, titolo))
-                .contains("th:href=\"@{'/activities/' + ${block.activity().id()}}\"")
+                .contains("th:href=\"@{${block.detailsHref()}}\"")
                 .as("e dentro alla riga del titolo, non da un'altra parte")
                 .doesNotContain("</h3>");
 

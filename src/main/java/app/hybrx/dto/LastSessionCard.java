@@ -25,6 +25,23 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
         Integer volumeKg) {
 
     /**
+     * Dove portano il nome e «Vedi dettagli attività»: la pagina che lo storico apre per lo stesso
+     * allenamento.
+     *
+     * <p>Una seduta fatta qui ha la sua pagina, {@code /sessions/{id}}, con le serie, le note e
+     * l'analisi del coach; la sua riga compagna in {@code activities} ha la durata e nient'altro.
+     * La carta portava lì anche la palestra: <i>«mi fa vedere solo un badge "palestra" e modificare la
+     * durata, mentre da storico mi fa correttamente vedere tutti gli esercizi fatti»</i> (Luca,
+     * 25/09). Un allenamento importato va al dettaglio dell'attività, come nello storico
+     * ({@link HistoryRow#href()}).
+     */
+    public String detailsHref() {
+        return activity.inAppSessionId() != null
+                ? "/sessions/" + activity.inAppSessionId()
+                : "/activities/" + activity.id();
+    }
+
+    /**
      * L'icona di questo blocco: la sagoma della disciplina.
      *
      * <p><i>"Anche qui devi usare icone in base alla disciplina e devono essere colorate."</i> La

@@ -65,7 +65,8 @@ class TheEffectiveTimeTest {
         when(theUsers.getObject()).thenReturn(users);
         service = new ActivityService(activities, sources, mock(IdGenerator.class),
                 mock(DuplicateWorkoutMerge.class), mock(ApplicationEventPublisher.class),
-                mock(app.hybrx.repository.WorkoutSessionRepository.class), calculator, theUsers);
+                mock(app.hybrx.repository.WorkoutSessionRepository.class), calculator, theUsers,
+                mock(app.hybrx.repository.ActivityLapRepository.class));
 
         run = new Activity(UUID.randomUUID(), ATHLETE, Instant.parse("2026-09-25T06:00:00Z"), "RUNNING");
         run.setSource("STRAVA");

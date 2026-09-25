@@ -136,10 +136,16 @@ class FigureStyleTest {
                 .contains("<b data-countup th:text=\"${summary.weekPercent()} + '%'\">")
                 .as("and what today's training burned")
                 .contains("<b data-countup th:text=\"${energy.trainedKcal()}\">");
-        assertThat(Files.readString(NUTRITION, StandardCharsets.UTF_8))
+        // The span may carry other attributes - since 25/09 the class that turns the number orange
+        // past its target - so the counter is found by its two attributes, not by the tag whole.
+        String nutrition = Files.readString(NUTRITION, StandardCharsets.UTF_8);
+        assertThat(nutrition)
                 .as("the amount eaten of each macro - the target beside it is a limit, and a still "
                         + "number next to a moving one is what makes the moving one readable")
-                .contains("<span data-countup th:text=\"${macro.rounded()}\">");
+                .containsPattern("<span data-countup\\b[^>]*th:text=\"\\$\\{macro\\.rounded\\(\\)\\}\">");
+        assertThat(nutrition)
+                .as("and the calories on their own bar, the same net as the big figure")
+                .containsPattern("<span data-countup\\b[^>]*th:text=\"\\$\\{nutritionBalance\\.netKcal\\(\\)\\}\">");
     }
 
     /**

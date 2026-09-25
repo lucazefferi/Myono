@@ -1,17 +1,25 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.ActivityLap;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.Cadence;
 import app.hybrx.dto.HealthWorkoutUpload;
 import app.hybrx.dto.HealthWorkoutWindow;
 import app.hybrx.dto.NewActivity;
 import app.hybrx.event.ActivityChangedEvent;
+import app.hybrx.repository.ActivityLapRepository;
 import app.hybrx.repository.HealthConsentRepository;
 import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.service.ActivityService.WriteDisposition;
 import app.hybrx.model.SportType;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -42,14 +50,17 @@ public class HealthWorkoutService {
     private final UserService users;
     private final ApplicationEventPublisher events;
     private final HealthConsentRepository consents;
+    private final ActivityLapRepository laps;
 
     public HealthWorkoutService(ActivityService activities, TrainingLoadCalculator trainingLoad,
-            UserService users, ApplicationEventPublisher events, HealthConsentRepository consents) {
+            UserService users, ApplicationEventPublisher events, HealthConsentRepository consents,
+            ActivityLapRepository laps) {
         this.activities = activities;
         this.trainingLoad = trainingLoad;
         this.users = users;
         this.events = events;
         this.consents = consents;
+        this.laps = laps;
     }
 
     @Transactional
@@ -67,6 +78,7 @@ public class HealthWorkoutService {
         }
         var known = activities.alreadyObserved(userId, upload.provider(), seen);
         AthleteProfile profile = users.getProfile(userId);
+        Map<UUID, List<ActivityLap>> lapsByWorkout = new LinkedHashMap<>();
         for (var workout : upload.workouts()) {
             NewActivity normalized = normalize(upload.provider(), workout, profile);
             var before = known.get(workout.externalId());
@@ -77,6 +89,7 @@ public class HealthWorkoutService {
                 if (activities.fillGaps(userId, before, normalized)) {
                     events.publishEvent(new ActivityChangedEvent(userId, before.activityId()));
                 }
+                lapsOf(workout).ifPresent(laps -> lapsByWorkout.putIfAbsent(before.activityId(), laps));
                 continue;
             }
             var written = activities.createKnownNewWithResult(userId, normalized, workout.title());
@@ -85,8 +98,47 @@ public class HealthWorkoutService {
             } else if (written.disposition() == WriteDisposition.MERGED) {
                 events.publishEvent(new ActivityChangedEvent(userId, written.activityId()));
             }
+            // Anche per una seconda app dello stesso telefono, riunita all'allenamento: se lui non ne
+            // ha, i suoi lap sono quelli che ci sono (vince la prima fonte, e nel lotto la prima app).
+            lapsOf(workout).ifPresent(laps -> lapsByWorkout.putIfAbsent(written.activityId(), laps));
         }
+        writeLaps(userId, upload.provider(), lapsByWorkout);
         return upload.workouts().size();
+    }
+
+    /**
+     * I lap che il telefono ha mandato, sugli allenamenti che non ne hanno ancora.
+     *
+     * <p>Luca, 25/09: <i>«I lap servono assolutamente anche con healthkit e connect»</i>. Vince la
+     * prima fonte, come per il {@code .FIT} e Strava; e il telefono rilegge trenta giorni a ogni
+     * sincronizzazione, quindi chi li ha già si trova con una query sola per tutto il lotto, e non si
+     * prende un lucchetto per ognuno. Nessun evento: i lap si leggono solo nella pagina dell'attività,
+     * e nessun totale della settimana li conta.
+     */
+    private void writeLaps(UUID userId, String provider, Map<UUID, List<ActivityLap>> lapsByWorkout) {
+        if (lapsByWorkout.isEmpty()) {
+            return;
+        }
+        Set<UUID> already = laps.withLaps(userId, lapsByWorkout.keySet());
+        lapsByWorkout.forEach((activityId, workoutLaps) -> {
+            if (!already.contains(activityId)) {
+                laps.writeIfNone(userId, activityId, provider, workoutLaps);
+            }
+        });
+    }
+
+    private static Optional<List<ActivityLap>> lapsOf(HealthWorkoutUpload.Workout workout) {
+        if (workout.laps() == null || workout.laps().isEmpty()) {
+            return Optional.empty();
+        }
+        List<ActivityLap> laps = new ArrayList<>();
+        for (var lap : workout.laps()) {
+            // La validazione del corpo li esclude già; il tempo è un double, e un null qui sarebbe un 500.
+            if (lap != null && lap.elapsedSeconds() != null) {
+                laps.add(new ActivityLap(laps.size() + 1, lap.elapsedSeconds(), lap.distanceMeters()));
+            }
+        }
+        return Optional.of(laps);
     }
 
     /**
@@ -130,9 +182,20 @@ public class HealthWorkoutService {
                 || workout.averageHeartRate() != null && workout.maxHeartRate() != null
                         && workout.averageHeartRate() > workout.maxHeartRate()
                 || workout.averagePowerWatts() != null && workout.maxPowerWatts() != null
-                        && workout.averagePowerWatts() > workout.maxPowerWatts()) {
+                        && workout.averagePowerWatts() > workout.maxPowerWatts()
+                || lapSeconds(workout) > elapsed + 1) {
             throw new IllegalArgumentException("Contradictory health workout metrics");
         }
+    }
+
+    /**
+     * Quanto durano i lap, tutti insieme: non più dell'allenamento, con un secondo per gli
+     * arrotondamenti. La pagina toglie i lap che non tornano prima di mandarli ({@code health-sync.js}).
+     */
+    private static double lapSeconds(HealthWorkoutUpload.Workout workout) {
+        return workout.laps() == null ? 0 : workout.laps().stream()
+                .filter(lap -> lap != null && lap.elapsedSeconds() != null)
+                .mapToDouble(HealthWorkoutUpload.Lap::elapsedSeconds).sum();
     }
 
     private NewActivity normalize(String provider, HealthWorkoutUpload.Workout workout,

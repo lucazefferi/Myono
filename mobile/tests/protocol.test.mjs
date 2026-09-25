@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { validateResult, validateWorkoutResult, validateSleepResult, withTimeout, dueForAutoSync,
-  stamped, AUTO_WINDOW_MS } = require('../../src/main/resources/static/js/health-sync.js');
+  stamped, AUTO_WINDOW_MS, workoutBatches } = require('../../src/main/resources/static/js/health-sync.js');
 const windows = [{ date: '2026-09-14' }, { date: '2026-09-15' }];
 
 test('missing HealthKit read access is not turned into a zero step count', () => {
@@ -164,4 +164,55 @@ test('rifiuta versioni, sorgenti, notti ripetute, date non chieste e durate impo
   for (const value of bad) {
     assert.throws(() => validateSleepResult(value, 'HEALTHKIT', nightWindows));
   }
+});
+
+// ---------------------------------------------------------------------------
+// I lap dal telefono.
+//
+// Luca, 25/09: «I lap servono assolutamente anche con healthkit e connect». Il plugin li manda con
+// l'allenamento; la pagina tiene solo i due campi che il server conosce, e una lista che non torna la
+// lascia fuori intera senza perdere l'allenamento: un lap sbagliato non vale un allenamento perso.
+
+const laps = [{ elapsedSeconds: 317.7, distanceMeters: 1000 }, { elapsedSeconds: 309.8 }];
+
+test('i lap passano, con i soli campi che il server conosce', () => {
+  const input = { version: 1, provider: 'HEALTH_CONNECT', workouts: [{ ...workout,
+    laps: laps.map(lap => ({ ...lap, startTime: '2026-09-14T10:00:00Z', heartRate: 150 })) }] };
+  assert.deepEqual(validateWorkoutResult(input, 'HEALTH_CONNECT', workoutWindow), [{ ...workout, laps }]);
+});
+
+test('una lista di lap che non torna resta fuori, e l\'allenamento entra lo stesso', () => {
+  const bad = [
+    'non una lista', [], [null], [{ elapsedSeconds: '317.7' }], [{ elapsedSeconds: 0 }],
+    [{ elapsedSeconds: 60, distanceMeters: -1 }], [{ distanceMeters: 1000 }],
+    Array.from({ length: 501 }, () => ({ elapsedSeconds: 1 })),
+    // Più lunghi dell'allenamento (45 minuti): due lap da mezz'ora non ci stanno.
+    [{ elapsedSeconds: 1800 }, { elapsedSeconds: 1800 }]
+  ];
+  for (const one of bad) {
+    const read = validateWorkoutResult({ version: 1, provider: 'HEALTHKIT',
+      workouts: [{ ...workout, laps: one }] }, 'HEALTHKIT', workoutWindow);
+    assert.deepEqual(read, [workout], JSON.stringify(one).slice(0, 60));
+  }
+});
+
+// Un invio sta sotto i 64 KiB del server (HealthRequestFilter.MAX_WORKOUT_BYTES) e sotto i cento
+// allenamenti: con i lap, cento riepiloghi possono non starci più.
+test('gli invii si dividono per numero e per peso, nell\'ordine', () => {
+  const many = Array.from({ length: 250 }, (_, i) => ({ externalId: 'w' + i }));
+  const byCount = workoutBatches(many);
+  assert.deepEqual(byCount.map(b => b.length), [100, 100, 50]);
+  assert.deepEqual(byCount.flat(), many);
+
+  const lapsOfAMarathon = Array.from({ length: 43 }, () => ({ elapsedSeconds: 299.9, distanceMeters: 1000 }));
+  const heavy = Array.from({ length: 100 }, (_, i) => ({ ...workout, externalId: 'm' + i,
+    title: 'Maratona è già finita', laps: lapsOfAMarathon }));
+  const byWeight = workoutBatches(heavy);
+  assert.ok(byWeight.length > 1, 'cento maratone con i lap non stanno in un invio');
+  for (const batch of byWeight) {
+    const body = JSON.stringify({ ticket: 'x'.repeat(36), consent: true, provider: 'HEALTH_CONNECT',
+      workouts: batch });
+    assert.ok(new TextEncoder().encode(body).length <= 65536, 'un invio sta nei 64 KiB');
+  }
+  assert.deepEqual(byWeight.flat(), heavy);
 });

@@ -365,7 +365,7 @@ again - see the consent paragraph above.
    fields rather than fabricated zeros.
 3. Each result contains the provider record ID, start/end, normalized sport and
    the available summary metrics: active duration, distance, average/max heart rate, average/max
-   power, cadence, elevation and calories. On iOS 15 the deprecated workout totals still provide
+   power, cadence, elevation and calories - and, since 2026-09-25, the laps (point 7). On iOS 15 the deprecated workout totals still provide
    distance/calories; associated statistics require iOS 16+, and cycling power/cadence iOS 17+.
 4. JavaScript validates provider/version, uniqueness, the ticket window, duration and every
    type/range, then copies only known fields. Since 2026-09-24 the plugins no longer read the source
@@ -389,6 +389,47 @@ again - see the consent paragraph above.
    native cache exists. Imported workouts become ordinary activities, so they appear with the
    athlete's other activities and not in the steps table on Connections; the card says so, because
    a table headed "recent daily totals" was read as "everything that was imported".
+
+6. **One phone is many apps, and one run written by two of them is one workout** (since
+   2026-09-25). Health Connect and HealthKit are shared stores: Garmin Connect and the Strava app can
+   both write the same run, and the reader hands over both, under the same provider. Asked as
+   *«Va a prenderli tutti? Quindi poi duplica gli allenamenti?»* - it did: a source was never its own
+   duplicate, which is right for Strava and wrong here. For these two providers only, two sessions
+   are one workout when sport, start (twenty minutes), duration and distance agree as for any merge
+   **and they overlap for at least 80% of the shorter one** - start and end, so two real runs on one
+   day, which never overlap, stay two. Which app wrote a session is still not read (point 4): the
+   times are enough. The second session gets **no observation of its own** - the database keeps one
+   per provider per workout, and erasure and rebuilding rely on it - it fills what the workout lacked
+   (power, cadence; never the calories it already has) and nothing else. It is not "already seen",
+   so every sync matches it again, and when it brings nothing new it writes nothing and publishes no
+   event. Erasure removes the phone's observations and rebuilds from the rest, so nothing of it stays
+   (`DuplicateWorkoutMerge`, `OnePhoneTwoAppsIsOneWorkoutIT`; the reasoning in `docs/DECISIONI.md`,
+   2026-09-25 (25)). Duplicates stored before that date are not touched: `OPERAZIONI.md`,
+   «Duplicate workouts».
+
+7. **The laps, since 2026-09-25.** Asked as *«I lap servono assolutamente anche con healthkit e
+   connect»*. Each workout carries `laps: [{elapsedSeconds, distanceMeters?}]`, in order, at most 500
+   (as `ActivityLap.MOST_LAPS` on the server):
+   - **Android** reads `ExerciseSessionRecord.laps`, which needs no permission of its own. A lap's
+     distance is its `length`; when the app did not write one, the distance recorded by the same app
+     during the lap, from **one** read of the session's `DistanceRecord`s apportioned by overlap -
+     never one query per lap. If that read fails the laps arrive without distance.
+   - **iOS** reads the workout's `.lap` events, or its `.segment` events when there are none. An app
+     that writes laps as instant markers gets laps rebuilt between one marker and the next. Each
+     lap's distance is an `HKStatisticsQuery` on the samples associated with the workout, one at a
+     time like the steps, at most 600 per reading; beyond, or when an app does not associate its
+     samples with the workout, the lap has no distance.
+   - **The page** (`health-sync.js`) keeps the two fields and drops a lap list that does not add up
+     - over 500, a non-numeric or zero time, a negative distance, or longer than the workout - while
+     keeping the workout. It sends by weight as well as count: a request stays under 60,000 bytes and
+     100 workouts, because 64 KiB is the server's cap and a hundred workouts with laps may not fit.
+   - **The server** checks the same bounds, writes the laps of a workout that has none (the first
+     source wins, as for the `.FIT` and Strava) with one query for the whole batch, and records their
+     source (V121). Erasure removes the phone's laps from a workout that stays because Strava saw it.
+   **The native half has never been compiled** (25/09): this container has no Android SDK and no
+   Swift, and the mobile CI was not running. The Kotlin was syntax-checked with the Kotlin compiler;
+   the Swift was not checked at all. Compile both and try one watch per platform before a pilot build
+   (`OPERAZIONI.md` §9bis).
 
 **Erasure is one command.** `DELETE /api/health/imports` removes the step rows and every workout
 observation from both phone providers, rebuilds shared canonical activities from the sources that

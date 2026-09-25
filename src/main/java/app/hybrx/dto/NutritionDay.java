@@ -116,18 +116,41 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
      * How full a bar should be, 0 to 100.
      *
      * <p>Capped at 100 rather than allowed to overflow: a bar wider than its track is a rendering
-     * bug, and the number beside it already says the athlete went over. Zero when there is no target,
-     * so a bar with nothing to measure against stays empty instead of looking complete.
+     * bug, and the number beside it already says the athlete went over. And never below zero: the
+     * calories net of training are negative after a run before breakfast, and a class
+     * {@code fill--15} does not exist - the bar would have been drawn at its natural width, full.
+     * Zero when there is no target, so a bar with nothing to measure against stays empty instead of
+     * looking complete.
      */
     public static int percent(Number amount, Integer target) {
         if (target == null || target <= 0 || amount == null) {
             return 0;
         }
-        return (int) Math.min(100, Math.round(amount.doubleValue() * 100.0 / target));
+        return (int) Math.max(0, Math.min(100, Math.round(amount.doubleValue() * 100.0 / target)));
     }
 
     /**
-     * The three bars, in the order the card draws them, so the template holds no list of its own.
+     * One bar of the monitor and the number beside it. The calories and the three macronutrients
+     * all read it from here, because the rule is one (Davide, 25/09): past the target the bar stays
+     * full and the number changes colour.
+     *
+     * @param fill how full, 0 to 100 in steps of five: the {@code fill-N} class of the stylesheet,
+     *             because the CSP blocks a width written into the page
+     * @param over the number is past the target - more than it, not equal: 2300 of 2300 is on it
+     */
+    public record Bar(int fill, boolean over) {
+
+        /** A quantity against its target; empty and never over when there is no target. */
+        public static Bar of(Number amount, Integer target) {
+            boolean over = target != null && target > 0 && amount != null
+                    && amount.doubleValue() > target;
+            return new Bar(percent(amount, target) / 5 * 5, over);
+        }
+    }
+
+    /**
+     * The three macronutrient bars, in the order the card draws them under the calories' own
+     * ({@link CalorieBalance#netBar}), so the template holds no list of its own.
      *
      * <p><b>There were four, and hydration is gone from the monitor.</b> It was the only bar
      * measuring something this application cannot see: kilocalories, carbohydrate, protein and fat
@@ -155,8 +178,8 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
      */
     public record Macro(String id, Number amount, Integer target, String unit) {
 
-        public int percent() {
-            return NutritionDay.percent(amount, target);
+        public Bar bar() {
+            return Bar.of(amount, target);
         }
 
         /** Rounded for display: nobody logs a third of a gram. */

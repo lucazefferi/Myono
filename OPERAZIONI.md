@@ -1112,12 +1112,70 @@ Nothing to configure. Two things worth knowing when reading the data:
 - Only recordings of the *same* workout are merged: same sport, different sources, twenty minutes
   apart at most. Two workouts of one sport on one day are never folded together — they are two
   workouts. Merges are logged: `Merged an incoming MANUAL workout into activity <id> for user <id>`.
+- **Except one phone, which is many apps** (since 2026-09-25). Two sessions from the same
+  `HEALTH_CONNECT` or `HEALTHKIT` are one workout when they also overlap for 80% of the shorter one —
+  Garmin Connect and the Strava app writing the same run. The second gets no `activity_sources` row
+  (one per provider per workout, V89) and only fills gaps; it is logged as `Folded a second
+  HEALTH_CONNECT recording into activity <id> for user <id>: one phone, two apps`, once, and then
+  silently at every sync that brings nothing new. No migration, nothing to configure.
 - A weekly target of "three runs" is measured over the **days** the athlete ran, not the rows in
   `activities`, so two runs on a Tuesday are one session against the plan and two entries in the
   history. Both weekly queries do this and `WeeklySessionsAreDaysTest` keeps them in step.
 
 Historical duplicates already in the table are **not** cleaned up by this — it only prevents new
 ones. An athlete who sees a week overstated has to delete the extra activity from their history.
+
+**The phone's duplicates stored before 2026-09-25: a decision for Luca.** Not counted yet: the count
+needs a read of the production database that the session writing this could not make (the Railway
+agent was out of calls, and the credentials do not go through a chat). The query below is read-only,
+returns one number per athlete and nothing else - no id, no date, no figure - and was checked on a
+test database: the second app's copy counts, two real runs on one day do not, a Strava activity does
+not.
+
+```sql
+BEGIN TRANSACTION READ ONLY;
+WITH doppioni AS (
+  SELECT DISTINCT b.user_id, b.id
+    FROM activities b
+    JOIN activities a
+      ON a.user_id = b.user_id AND a.id <> b.id
+     AND a.sport_type = b.sport_type
+     AND abs(extract(epoch FROM a.start_time - b.start_time)) <= 1200
+   WHERE upper(b.source) IN ('HEALTH_CONNECT', 'HEALTHKIT')
+     AND (upper(a.source) = upper(b.source)
+          OR EXISTS (SELECT 1 FROM activity_sources s
+                      WHERE s.user_id = a.user_id AND s.activity_id = a.id
+                        AND s.provider = upper(b.source)))
+     -- fra due righe del telefono, il doppione e' la seconda
+     AND NOT (upper(a.source) = upper(b.source) AND (a.start_time, a.id) > (b.start_time, b.id))
+     AND a.duration_s > 0 AND b.duration_s > 0
+     AND extract(epoch FROM least(a.start_time + make_interval(secs => a.duration_s),
+                                  b.start_time + make_interval(secs => b.duration_s))
+                          - greatest(a.start_time, b.start_time))
+         >= 0.8 * least(a.duration_s, b.duration_s)
+     AND abs(a.duration_s - b.duration_s) <= greatest(300, 0.25 * greatest(a.duration_s, b.duration_s))
+     AND (a.distance_m IS NULL OR b.distance_m IS NULL OR a.distance_m <= 0 OR b.distance_m <= 0
+          OR abs(a.distance_m - b.distance_m) <= greatest(500, 0.15 * greatest(a.distance_m, b.distance_m)))
+)
+SELECT row_number() OVER (ORDER BY count(*) DESC) AS atleta, count(*) AS doppioni
+  FROM doppioni GROUP BY user_id ORDER BY doppioni DESC;
+ROLLBACK;
+```
+
+The proposed clean-up, if the number is not zero - **deleting data is Luca's decision, not a step
+to run**:
+
+1. **Through the application, not with a `DELETE`.** Deleting one of these rows by hand skips
+   `ActivityRemovedEvent`: the planned session it ticked off would stay `DONE`, and the dashboard
+   cache would keep counting it. `ActivityService.delete` does both, and the gym session behind it.
+2. **Delete the duplicate, not the original**: the row the query returns (`b`, the later of two
+   phone rows, or the phone row beside a Strava one). What it alone knew - the power from the
+   second app - comes back by itself at the next sync, as long as the session is still inside the
+   phone's thirty days: it is no longer "already seen", and the new rule folds it into the original.
+3. With a handful of athletes, the simplest path is telling them which days to delete from their
+   history. With more, a one-off operator job that calls `ActivityService.delete` for those ids,
+   written and tested like any change - never a Flyway migration, which is forever and cannot
+   publish an event.
 
 ### Notes written from what the athlete types
 
@@ -1305,6 +1363,15 @@ activity and provider; V90 creates the shared rate-limit table; V91 gives that t
 to `users` and creates `health_consents`; V92 adds `last_read_at` to `health_consents`; V93
 creates `health_sleep_nights`; V94 widens the consent-scope constraint on `health_consents` to
 accept `'sleep'`.
+
+**Laps from the phone (2026-09-25) need a new app, and the native code has not been compiled yet.**
+Deploying this repository adds V121 (a nullable `source` column on `activity_laps`: an `ALTER TABLE
+... ADD COLUMN` without default, no rewrite, no backfill) and the server side; the laps arrive only
+from a pilot built after it. The Kotlin and Swift for them were written where neither compiler was
+available: before publishing a pilot, the `mobile` workflow must compile both, and one workout with
+laps per platform must be seen on its activity page. Until then nothing changes for anyone: the
+installed apps send no laps. Details in [docs/prodotto/APP-MOBILE.md](docs/prodotto/APP-MOBILE.md),
+Workouts, point 7.
 
 **The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
 the plugin manifest, and Health Connect never grants a permission an app does not declare, so every

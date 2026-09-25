@@ -5,10 +5,10 @@
   A fragment because logging and deleting both answer twice - the card alone for HTMX, swapped in
   place, and a redirect for a plain form post - and both have to render the same thing.
 
-  The four macro colours are the one place in the application where an icon is not monochrome.
-  Carbohydrate, protein, fat and hydration are four quantities read at a glance, and a colour tells
-  them apart faster than a label does. Each row carries only a class - .macro-carbs and friends - so
-  the colours live in the stylesheet and this template names none of them.
+  The four bar colours are the one place in the application where an icon is not monochrome.
+  Calories, carbohydrate, protein and fat are four quantities read at a glance, and a colour tells
+  them apart faster than a label does. Each row carries only a class - .macro-kcal, .macro-carbs and
+  friends - so the colours live in the stylesheet and this template names none of them.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -206,10 +206,38 @@
         Your calorie target is 2000 kcal but your macros add up to 2744 kcal.
     </p>
 
-    <!--/* data-when-seen: le quattro barre crescono da sinistra quando la lista entra nello
-         schermo, mai prima. La larghezza resta quella della classe fill-N; l'animazione va da zero
-         a quella, quindi senza script la barra e' semplicemente piena. */-->
+    <!--/* data-when-seen: le quattro barre - le calorie e i tre macronutrienti - crescono da
+         sinistra quando la lista entra nello schermo, mai prima. La larghezza resta quella della
+         classe fill-N; l'animazione va da zero a quella, quindi senza script la barra e'
+         semplicemente piena.
+
+         OLTRE L'OBIETTIVO la barra resta piena e il numero diventa arancione (macro-over), per tutte
+         e quattro: la regola e' una, NutritionDay.Bar, e qui si legge soltanto (Davide, 25/09). */-->
     <ul class="macro-list" data-when-seen>
+        <!--/*
+          LE CALORIE, sopra le tre dei macronutrienti: "aggiungere qua una barra con tracking delle
+          calorie sul target come i macro" (Davide, 25/09). Il numero e' il netto, lo stesso della
+          cifra grande - mangiate meno spese in allenamento - e la barra ne segue il conto
+          (CalorieBalance.netBar). Senza obiettivo, cioe' senza peso sul profilo, la riga non c'e':
+          non c'e' niente di onesto con cui misurare, e "521 kcal" da solo ripeterebbe la cifra grande.
+        */-->
+        <th:block th:with="kcalBar=${nutritionBalance.netBar(nutrition.targets().kcal())}">
+            <li class="macro macro-kcal" th:if="${kcalBar != null}">
+                <span class="macro-icon" aria-hidden="true"></span>
+                <span class="macro-name">
+                    <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
+                    <span th:text="#{nutrition.bar.kcal}">Calories</span>
+                </span>
+                <span class="macro-amount">
+                    <span data-countup th:classappend="${kcalBar.over()} ? 'macro-over'"
+                          th:text="${nutritionBalance.netKcal()}">0</span>
+                    <span th:text="' / ' + ${nutrition.targets().kcal()} + ' kcal'"> / 2300 kcal</span>
+                </span>
+                <span class="macro-track" th:if="${nutrition.totalKcal() > 0}">
+                    <span class="macro-fill" th:classappend="'fill-' + ${kcalBar.fill()}"></span>
+                </span>
+            </li>
+        </th:block>
         <li th:each="macro : ${nutrition.macros()}" class="macro"
             th:classappend="'macro-' + ${macro.id()}">
             <span class="macro-icon" aria-hidden="true"></span>
@@ -221,7 +249,8 @@
                 <!--/* Solo la quantita' assunta sale: il bersaglio accanto e' un limite, non un
                      progresso, e un numero fermo di fianco a uno che corre e' cio' che rende
                      leggibile il secondo. */-->
-                <span data-countup th:text="${macro.rounded()}">0</span>
+                <span data-countup th:classappend="${macro.bar().over()} ? 'macro-over'"
+                      th:text="${macro.rounded()}">0</span>
                 <span th:if="${macro.target() != null}"
                       th:text="' / ' + ${macro.target()} + ' ' + ${macro.unit()}"> / 300 g</span>
                 <span th:if="${macro.target() == null}" th:text="' ' + ${macro.unit()}"> g</span>
@@ -238,8 +267,7 @@
               worth reading; the bars are the progress, and there is none yet.
             */-->
             <span class="macro-track" th:if="${nutrition.totalKcal() > 0}">
-                <span class="macro-fill"
-                      th:classappend="'fill-' + ${macro.percent() / 5 * 5}"></span>
+                <span class="macro-fill" th:classappend="'fill-' + ${macro.bar().fill()}"></span>
             </span>
         </li>
     </ul>

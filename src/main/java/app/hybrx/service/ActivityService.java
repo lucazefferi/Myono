@@ -7,6 +7,7 @@ import app.hybrx.exception.NotFoundException;
 import app.hybrx.event.ActivityChangedEvent;
 import app.hybrx.event.ActivityRemovedEvent;
 import app.hybrx.model.Activity;
+import app.hybrx.repository.ActivityLapRepository;
 import app.hybrx.repository.ActivityRepository;
 import app.hybrx.repository.ActivitySourceRepository;
 import app.hybrx.repository.ActivitySourceRepository.Observed;
@@ -64,11 +65,13 @@ public class ActivityService {
      * attività ({@code TheBeansHaveNoCycleTest}).
      */
     private final ObjectProvider<UserService> users;
+    /** I lap, per un motivo solo: togliere una fonte toglie anche i lap che ha portato (V121). */
+    private final ActivityLapRepository laps;
 
     public ActivityService(ActivityRepository activities, ActivitySourceRepository sources,
             IdGenerator idGenerator, DuplicateWorkoutMerge merge, ApplicationEventPublisher events,
             WorkoutSessionRepository sessions, TrainingLoadCalculator trainingLoad,
-            ObjectProvider<UserService> users) {
+            ObjectProvider<UserService> users, ActivityLapRepository laps) {
         this.activities = activities;
         this.sources = sources;
         this.idGenerator = idGenerator;
@@ -77,6 +80,7 @@ public class ActivityService {
         this.sessions = sessions;
         this.trainingLoad = trainingLoad;
         this.users = users;
+        this.laps = laps;
     }
 
     /**
@@ -122,14 +126,21 @@ public class ActivityService {
         // The same workout can reach us twice: finished in the application, then synced from a
         // provider that also recorded it. Merging here rather than filtering on every read is what
         // keeps the week's totals honest without touching fourteen queries - see DuplicateWorkoutMerge.
-        UUID merged = merge.mergeInto(userId, source);
+        DuplicateWorkoutMerge.Merged merged = merge.merge(userId, source);
+        if (merged != null && !merged.observed()) {
+            // Una seconda app dello stesso telefono: nessuna osservazione sua (una per fonte per
+            // allenamento, V89), e rimandata uguale a ogni sincronizzazione non e' una novita' da
+            // annunciare - REPLAYED, come un id gia' visto.
+            return new WriteResult(merged.activityId(),
+                    merged.changed() ? WriteDisposition.MERGED : WriteDisposition.REPLAYED);
+        }
         if (merged != null) {
             // DuplicateWorkoutMerge records the metrics as part of choosing the canonical row; this
             // idempotent refresh attaches the title, which generic FIT/Strava inputs do not carry.
-            sources.record(userId, merged, source, title);
+            sources.record(userId, merged.activityId(), source, title);
             // The importer attaches telemetry to whatever id comes back, so it lands on the surviving
             // activity and the merged workout keeps its detail.
-            return new WriteResult(merged, WriteDisposition.MERGED);
+            return new WriteResult(merged.activityId(), WriteDisposition.MERGED);
         }
 
         Activity activity = new Activity(
@@ -214,6 +225,10 @@ public class ActivityService {
         return true;
     }
 
+    /**
+     * What a write did to the history. {@code REPLAYED}: nothing new - an id already on file, or a
+     * second app on the same phone sent again with nothing the workout lacks. No business event.
+     */
     public enum WriteDisposition { CREATED, MERGED, REPLAYED }
 
     /** What {@link #setEffectiveTime} did: saved a time, went back to the provider's, or refused it. */
@@ -381,6 +396,9 @@ public class ActivityService {
     @Transactional
     public long deleteAllFromSource(UUID userId, String source) {
         sources.lockProvider(userId, source);
+        // I lap che questa fonte ha portato, anche sugli allenamenti che restano perché un'altra
+        // fonte li ha visti (V121). Una istruzione, qualunque sia la storia.
+        laps.deleteFrom(userId, source);
         List<UUID> affected = sources.deleteProvider(userId, source);
         List<UUID> alone = sources.unobserved(userId, affected);
         // A slice at a time: each id is a bind parameter, a statement carries at most 65,535, and a
@@ -414,6 +432,7 @@ public class ActivityService {
     public boolean deleteFromSource(UUID userId, String source, String externalId) {
         var affected = sources.deleteOne(userId, source, externalId);
         if (affected.isPresent()) {
+            laps.deleteFrom(userId, affected.get(), source);
             reconcileAfterSourceRemoval(userId, affected.get());
             log.info("Removed {} observation {} for user {}", source, externalId, userId);
             return true;

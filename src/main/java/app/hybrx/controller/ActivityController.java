@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.hybrx.dto.ActivityDetail;
+import app.hybrx.dto.ActivityLaps;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.ActivityQueryService;
@@ -74,6 +75,13 @@ public class ActivityController {
             // A Strava workout asks Strava for them - once, through the queue (StravaCharts) - and
             // the page says they are on their way, or that Strava had none.
             model.addAttribute("chartsFromStrava", stravaCharts.askFor(user.id(), activity));
+        }
+        // The watch's lap table (25/09). Read after the ownership check above, and with the athlete
+        // in the query too. A Strava workout imported before the laps were read asks for them once.
+        ActivityLaps lapTable = activityQueries.laps(id, user.id());
+        model.addAttribute("laps", lapTable);
+        if (lapTable.isEmpty()) {
+            stravaCharts.askForLaps(user.id(), activity);
         }
         return "activity/detail";
     }

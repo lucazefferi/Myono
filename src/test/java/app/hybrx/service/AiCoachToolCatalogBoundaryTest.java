@@ -54,6 +54,7 @@ class AiCoachToolCatalogBoundaryTest {
         assertThat(exposed).containsExactlyInAnyOrder(
                 "getTodayWorkout",
                 "getRecentWorkouts",
+                "getWorkoutLaps",
                 "comparePeriods",
                 "getTrainingLoad",
                 "getWeeklyVolumes",
