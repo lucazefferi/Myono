@@ -60,7 +60,7 @@ public class DailyEnergyService {
     public DailyEnergy today(UUID userId, AthleteProfile profile, boolean deviceConnected) {
         // Dall'inizio della giornata alimentare e non da mezzanotte (Davide, 25/09, S-080): questa
         // spesa si toglie dai pasti, e i pasti contano da quell'ora. Da mezzanotte, fra le 00:00 e
-        // le 03:00 il monitor metteva i pasti di un giorno contro l'allenamento di un altro.
+        // le 03:00 (oggi le 04:00) il monitor metteva i pasti di un giorno contro l'allenamento di un altro.
         Instant dayBegan = clock.startOfDayOfEating(profile);
 
         // Each of today's workouts, priced by the provider where the provider said, and by us where

@@ -869,7 +869,7 @@ public class PlannedSessionService {
      *
      * <p><b>The day is the waking day, not the date.</b> Asked for by Davide — "aggiornamento alle
      * 05:00 così evitiamo problema orario utc" — and it is the same reason the eating counter turns
-     * after midnight too, at three ({@link AthleteClock#DAY_OF_EATING_BEGINS}): somebody looking at
+     * after midnight too, at four ({@link AthleteClock#DAY_OF_EATING_BEGINS}): somebody looking at
      * their phone at half past midnight on a Sunday night has not started Monday, and telling them
      * their week is over is telling them something they can see is untrue.
      * {@link AthleteClock#wakingDay} is where that hour lives, in the athlete's own zone, which is

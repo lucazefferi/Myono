@@ -100,7 +100,7 @@ class NutritionCardTest {
     /**
      * The day boundary is still explained, now that the day's name has gone from the card.
      *
-     * <p>A day of eating runs 03:00 to 03:00, so at one in the morning this card correctly shows
+     * <p>A day of eating runs 04:00 to 04:00, so at one in the morning this card correctly shows
      * what the athlete would call yesterday — and that is indistinguishable from a counter that
      * failed to reset. It used to be answered by the weekday printed above the figures; that line
      * was removed on request ("togli il giorno della settimana dal box"), so the fact lives in the
@@ -114,7 +114,7 @@ class NutritionCardTest {
     @DisplayName("the day a meal belongs to is still explained somewhere")
     void theDayBoundaryIsExplained() throws IOException {
         assertThat(read(CARD))
-                .as("the explainer that carries the 03:00 boundary is on the card")
+                .as("the explainer that carries the 04:00 boundary is on the card")
                 .contains("#{explain.nutrition.day}");
 
         for (String bundle : new String[] {"messages.properties", "messages_it.properties"}) {
@@ -125,7 +125,7 @@ class NutritionCardTest {
             }
             assertThat(messages.getProperty("explain.nutrition.day"))
                     .as("%s no longer says when the eating day starts", bundle)
-                    .contains("03:00");
+                    .contains("04:00");
             assertThat(messages.getProperty("explain.nutrition.day"))
                     .as("%s still points at a weekday line that is no longer drawn", bundle)
                     .doesNotContain("above the counter")

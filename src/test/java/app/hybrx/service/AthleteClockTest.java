@@ -158,7 +158,7 @@ class AthleteClockTest {
 
     /**
      * S-080, Davide 25/09: la giornata alimentare vale «per i pasti e per l'allenamento». Il monitor
-     * contava l'allenamento da mezzanotte e i pasti dalle 03:00, quindi fra le 00:00 e le 03:00
+     * contava l'allenamento da mezzanotte e i pasti dalle 03:00 (dalle 04:00 dal 25/09), quindi fra le 00:00 e quell'ora
      * metteva i pasti di un giorno contro l'allenamento di un altro.
      */
     @Test
@@ -167,8 +167,10 @@ class AthleteClockTest {
         ZoneId rome = ZoneId.of("Europe/Rome");
 
         assertThat(AthleteClock.startOfDayOfEatingAt(ZonedDateTime.of(2026, 9, 26, 1, 30, 0, 0, rome)))
-                .isEqualTo(ZonedDateTime.of(2026, 9, 25, 3, 0, 0, 0, rome).toInstant());
+                .isEqualTo(ZonedDateTime.of(2026, 9, 25, 4, 0, 0, 0, rome).toInstant());
+        assertThat(AthleteClock.startOfDayOfEatingAt(ZonedDateTime.of(2026, 9, 26, 3, 30, 0, 0, rome)))
+                .isEqualTo(ZonedDateTime.of(2026, 9, 25, 4, 0, 0, 0, rome).toInstant());
         assertThat(AthleteClock.startOfDayOfEatingAt(ZonedDateTime.of(2026, 9, 26, 10, 0, 0, 0, rome)))
-                .isEqualTo(ZonedDateTime.of(2026, 9, 26, 3, 0, 0, 0, rome).toInstant());
+                .isEqualTo(ZonedDateTime.of(2026, 9, 26, 4, 0, 0, 0, rome).toInstant());
     }
 }

@@ -980,7 +980,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **§16** | Chiudere lo scan di produzione, poi rifarlo *(memo per Luca)* | tutte le voci aperte di `docs/lavoro/SCAN-PRODUZIONE.md`, a lotti; poi il giro 2 da capo. I numeri aggiornati sono nella §16 | le voci medie nell'ordine scelto da Luca; S-006 con una settimana di dati dopo il 24/09 | da fare |
 | **13.3** | I file `.FIT` | si buttano appena importati: niente volume, niente traccia GPS conservata | **fatto** (23/09) |
 | **13.4** | La lettura degli esercizi chiesta da una pagina, una volta ogni mezz'ora | **in sospeso per Davide** (23/09): vedi §13.4 | Davide decide se accorciarla |
-| **13.5** | Tre margini del modello calorico (scan S-080) | **fatto** (25/09), tranne l'ora | Luca conferma il confine alle 04:00 |
+| **13.5** | Tre margini del modello calorico (scan S-080) | **fatto** (25/09), confine alle 04:00 compreso | — |
 | **13.6** | Obiettivo calorico scritto a mano e macro (scan S-078) | **fatto** (25/09) | resta una domanda per Davide: le soglie anche sulla stima? |
 | **13.7** | Controllare ogni tanto quanto costa aprire la home (scan S-042) | **promemoria** (23/09): vedi §13.7 | a ogni crescita degli atleti, e quando la soglia va rossa |
 | **13.8** | Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) | **da fare** (23/09): vedi §13.8 | l'account del fornitore email e il DNS di `hybrx.it` |
@@ -1048,7 +1048,7 @@ scheda con un esercizio che il modello non riesce a classificare ripartirebbe da
 esercizi. Lasciata in sospeso il 23/09 perché la decide Davide. **Se non si decide** resta com'è, che è
 la scelta prudente sul conto.
 
-### 13.5 Tre margini del modello calorico (scan S-080) — *fatto il 25/09, tranne l'ora*
+### 13.5 Tre margini del modello calorico (scan S-080) — *fatto il 25/09*
 
 **Cos'era.** Una seduta dimenticata aperta 14 ore scriveva «Calorie totali 1475»; una scritta dopo in
 tre minuti valeva 78 kcal invece di circa 236; fra le 00:00 e le 03:00 il monitor metteva i pasti di
@@ -1059,9 +1059,8 @@ un giorno contro l'allenamento di un altro.
 spuntate si cancella; per una seduta scritta dopo l'atleta scrive la durata; pasti e allenamento
 contano dallo stesso confine.
 
-**Resta una cosa, per Luca.** Davide propone che la giornata alimentare finisca alle **04:00** e non
-alle 03:00. Cambia il codice (`AthleteClock.DAY_OF_EATING_BEGINS`) e due testi dell'app. **Se non si
-decide**, resta alle 03:00.
+**E l'ora.** Davide ha proposto che la giornata alimentare finisca alle **04:00** e non alle 03:00, e
+Luca l'ha confermato lo stesso giorno: fatto (`docs/DECISIONI.md`, «2026-09-25 (16)»).
 
 ### 13.6 Obiettivo calorico scritto a mano: carboidrati e grassi (scan S-078) — *fatto il 25/09*
 

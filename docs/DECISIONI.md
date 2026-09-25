@@ -220,6 +220,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (13) — Calorie e macronutrienti scritti a mano tengono insieme, decisi da Davide
 - 2026-09-25 (14) — Le sedute dimenticate si chiudono da sole, e il monitor conta l'allenamento dal confine dei pasti
 - 2026-09-25 (15) — Passi e sonno si tengono dodici mesi, e il sonno ha la sua media
+- 2026-09-25 (16) — La giornata alimentare finisce alle 04:00
 
 ### Interfaccia e marchio
 
@@ -19866,7 +19867,7 @@ in attesa di Davide (DA-FARE §13.5):
 - **La durata scritta si cambia solo a seduta aperta.** Dopo, la seduta è già nello storico, e lo
   storico non sa ancora correggere durata e calorie di una riga già scritta: sarebbe un pezzo nuovo.
 - **Il confine resta alle 03:00.** Davide propone le 04:00: è una decisione di Luca, e finché non
-  arriva resta com'è.
+  arriva resta com'è. *(Confermata da Luca lo stesso giorno: vedi «2026-09-25 (16)».)*
 - **Il passaggio del deploy**: V118 segna «adesso» sulle serie già spuntate delle sedute aperte, così
   chi si sta allenando durante il deploy ha due ore da lì e non viene chiuso all'ora d'inizio.
 
@@ -19908,3 +19909,21 @@ una scansione alle tre di notte.
 **Le prove.** `StepsAndSleepAreKeptTwelveMonthsTest` (le due pulizie e la media a pilota spento);
 `StepsAndSleepOlderThanAYearGoIT` sul banco PostgreSQL (le fette, e la media con due fonti), vista
 fallire togliendo la notte unica; `AvailableInTheAppTest` rende la riga della media.
+
+## 2026-09-25 (16) — La giornata alimentare finisce alle 04:00
+
+**La decisione.** Davide, 25/09: *«finisce alle 04:00 ora locale, per i pasti e per l'allenamento»*;
+confermata da Luca lo stesso giorno (*«giornata alimentare alle 4, ok»*). Era alle 03:00 dal
+settembre, e prima ancora alle 05:00.
+
+**Dove sta.** Una costante sola, `AthleteClock.DAY_OF_EATING_BEGINS`: la leggono i pasti, il monitor
+(anche per l'allenamento che toglie, dalla sezione (14)) e il consiglio del mattino della carta del
+cibo. Cambiano con lei i due testi del «?» della carta e la riga del prompt che dice al coach come
+gira la giornata.
+
+**Cosa succede al deploy.** Niente da migrare: un pasto è salvato con la sua data, e la data non si
+ricalcola. Fra le 03:00 e le 04:00 un pasto va da oggi sotto la sera prima, come prima succedeva fra
+mezzanotte e le 03:00. La giornata dell'atleta (il riepilogo della settimana) resta alle 05:00.
+
+**Le prove.** `StoredAdviceTest.theBoundaryIsFourInTheMorning` (03:30 è ancora ieri, 04:00 è oggi),
+`AthleteClockTest`, `EatingPromptTest`, `NutritionCardTest`: rosse con la costante alle 03:00.

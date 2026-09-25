@@ -93,7 +93,7 @@ public class NutritionService {
      *
      * <p>This read {@code clock.today}, and everything that writes here has always used
      * {@code clock.dayOfEating}. The two agree for nineteen hours a day and disagree for five: from
-     * local midnight to 03:00 a meal is filed under the evening it belongs to - yesterday's date -
+     * local midnight to the boundary (04:00 since 25/09) a meal is filed under the evening it belongs to - yesterday's date -
      * and the card was asking for today's. So between midnight and five the counters stayed at zero
      * while the meal was safely in the database, and the coach's line about it appeared underneath,
      * because that comes back from the estimate rather than from the day.

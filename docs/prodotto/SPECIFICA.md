@@ -437,13 +437,13 @@ informativo senza vendor lock-in.
   > resto va a carboidrati e grassi nella proporzione della stima, mai sotto 3 g/kg di carboidrati e
   > 0,8 g/kg di grassi; senza calorie scritte l'obiettivo di calorie segue i macro. Se calorie e macro
   > scritti a mano differiscono di oltre 100 kcal la carta lo dice, e il cibo si misura sulle calorie.
-- **La giornata alimentare gira alle 03:00 locali**, non a mezzanotte: il piatto finito a mezzanotte
+- **La giornata alimentare gira alle 04:00 locali**, non a mezzanotte: il piatto finito a mezzanotte
   e mezza appartiene alla sera che si sta ancora vivendo. Tutto ciò che scrive e tutto ciò che legge
   un pasto usa lo stesso confine.
   > **[v4.10] (2026-09-25)** E l'allenamento che il monitor toglie dai pasti si conta dallo stesso
   > confine, non da mezzanotte (Davide, S-080: «per i pasti e per l'allenamento»): fra le 00:00 e le
-  > 03:00 il monitor metteva i pasti di un giorno contro l'allenamento di un altro. Davide propone di
-  > spostare il confine alle 04:00: aspetta la conferma di Luca.
+  > 03:00 il monitor metteva i pasti di un giorno contro l'allenamento di un altro. E il confine passa
+  > dalle 03:00 alle **04:00**: proposto da Davide, confermato da Luca il 25/09.
 - Consiglio del mattino riscritto alla prima visita dopo le 05:00; storico di sette giorni con i
   macro; correzione di una voce senza spendere una nuova stima quando le parole sono già note.
 

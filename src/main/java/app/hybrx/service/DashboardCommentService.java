@@ -48,7 +48,7 @@ import app.hybrx.repository.UserGoalRepository;
  * finished is worth reading when you finish it; "once a day, whenever you happen to open the
  * dashboard" is an arbitrary moment. Each box says when its answer goes out of date ({@link
  * DashboardBox.Refresh}): the last session and the schedules when something happens, the seven-day
- * load once a day, and the eating card when the day of eating turns at 03:00 — which is meant to
+ * load once a day, and the eating card when the day of eating turns at 04:00 — which is meant to
  * make the morning's food advice appear without a scheduled job and without a button (and today
  * mostly does not: production scan S-085). The eight-week volume chart writes nothing unasked. On
  * top of that, every box that writes unasked, bar the eating card, is rewritten when the facts it
@@ -458,9 +458,9 @@ public class DashboardCommentService {
      * writes for the day.
      *
      * <p>The eating card is here now, and it is the whole of the morning advice. It is dated by the
-     * day of eating, so at 03:00 what is on file stops being about the current day, this method says
+     * day of eating, so at 04:00 what is on file stops being about the current day, this method says
      * so, and the first athlete to open the dashboard after that has it written. No scheduled job, and
-     * nothing at all spent for somebody who does not open the application that day — which a 03:00
+     * nothing at all spent for somebody who does not open the application that day — which a 04:00
      * cron over every account would have spent on all of them.
      */
     public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary) {
@@ -508,7 +508,7 @@ public class DashboardCommentService {
      *
      * <p>Both come off one zone lookup. Asking the clock per box would be five reads of the same
      * account row to answer a question with two possible answers, and — worse — five chances for the
-     * page to straddle 03:00 mid-render and disagree with itself about which day the eating card is
+     * page to straddle 04:00 mid-render and disagree with itself about which day the eating card is
      * showing.
      */
     private record Days(LocalDate calendar, LocalDate eating) {
@@ -1064,7 +1064,7 @@ public class DashboardCommentService {
                 // branching in Java, keeps one prompt to maintain and one voice to read.
                 //
                 text.append("- The day being discussed is ").append(today.day())
-                        .append(", and a day of eating here runs from 03:00 to 03:00.\n");
+                        .append(", and a day of eating here runs from 04:00 to 04:00.\n");
                 text.append("- Eaten so far today: ").append(today.totalKcal()).append(" kcal, ")
                         .append(today.totalProteinG()).append(" g protein, ")
                         .append(today.totalCarbsG()).append(" g carbohydrate, ")

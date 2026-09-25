@@ -34,7 +34,7 @@ import app.hybrx.repository.UserAccountRepository;
  * two numbers on the same screen come to disagree about which day it is.
  *
  * <p>Two boundaries, not one, and both live here for that reason. The calendar day turns at local
- * midnight and dates almost everything. A day of <em>eating</em> turns at 03:00, because the plate
+ * midnight and dates almost everything. A day of <em>eating</em> turns at 04:00, because the plate
  * somebody finishes at half past midnight belongs to the evening they are still having — see
  * {@link #dayOfEating}. Keeping the second one in this class is what stops it being reimplemented as
  * "today minus a few hours" somewhere further down.
@@ -137,15 +137,18 @@ public class AthleteClock {
      * asked to talk about has to be the same day the counter is showing, or the two disagree on the
      * one screen they share.
      *
-     * <p>Three and not five, chosen by Davide: "il monitor deve mostrare i dati del giorno precedente
-     * fino alle 5 — modifichiamo orario di aggiornamento alle 03:00 ora locale". Both hours are after
-     * the latest realistic meal and before the earliest realistic breakfast; what separates them is
-     * who is inconvenienced by being on the wrong side. At five, somebody up early sees a card still
-     * counting last night against yesterday's targets for the first hour of their morning. At three,
-     * a plate finished at 02:30 is still yesterday's — which covers a late dinner and a night out —
-     * and the counter has turned over before anybody is eating breakfast.
+     * <p>Four, chosen by Davide on 25/09 and confirmed by Luca: «finisce alle 04:00 ora locale, per i
+     * pasti e per l'allenamento» (scan S-080). It was five, then three ("il monitor deve mostrare i
+     * dati del giorno precedente fino alle 5 — modifichiamo orario di aggiornamento alle 03:00 ora
+     * locale"). All three hours are after the latest realistic meal and before the earliest realistic
+     * breakfast; what separates them is who is inconvenienced by being on the wrong side. At five,
+     * somebody up early sees a card still counting last night against yesterday's targets for the
+     * first hour of their morning. At four, a plate finished at 03:30 is still yesterday's — a night
+     * out that ends late — and the counter has turned over before anybody is eating breakfast. It
+     * holds for training too: the monitor takes off it the training since the same hour
+     * ({@link #startOfDayOfEating}).
      */
-    public static final LocalTime DAY_OF_EATING_BEGINS = LocalTime.of(3, 0);
+    public static final LocalTime DAY_OF_EATING_BEGINS = LocalTime.of(4, 0);
 
     /**
      * When the athlete's own day begins: five in the morning, where they are.
@@ -191,7 +194,7 @@ public class AthleteClock {
      * The day the athlete considers themselves to be in, which is not the same as the date.
      *
      * <p>A different decision from the day of eating, which is why it is a different method rather
-     * than a second caller of that one - and, since that boundary moved to 03:00, a different hour
+     * than a second caller of that one - and, since that boundary moved to 04:00, a different hour
      * as well. What they share is the observation that a
      * calendar date turns at an hour when people are awake and in the middle of an evening: somebody
      * looking at their phone at half past midnight on a Sunday night has not started Monday, whatever
@@ -244,7 +247,7 @@ public class AthleteClock {
      *
      * <p>For the training the nutrition monitor takes off what was eaten. Davide, 25/09 (S-080): the
      * day of eating holds «per i pasti e per l'allenamento». The monitor counted training from
-     * midnight and meals from 03:00, so between 00:00 and 03:00 it set one day's meals against
+     * midnight and meals from the boundary, so in between it set one day's meals against
      * another day's training.
      */
     public Instant startOfDayOfEating(AthleteProfile profile) {

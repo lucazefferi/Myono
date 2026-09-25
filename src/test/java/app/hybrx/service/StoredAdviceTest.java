@@ -38,7 +38,7 @@ import app.hybrx.repository.UserGoalRepository;
  * the way out of the service: three controllers read through this one method, and a rule applied in
  * two of the three is the version an athlete finds.
  *
- * <p>The day the eating card is measured against is the day of eating, which begins at 03:00 — so
+ * <p>The day the eating card is measured against is the day of eating, which begins at 04:00 — so
  * these tests also pin the boundary itself, and the fact that both boundaries come off a single
  * reading of the athlete's zone.
  */
@@ -99,19 +99,20 @@ class StoredAdviceTest {
     /**
      * The boundary itself, at the hours it matters, through the real arithmetic.
      *
-     * <p>02:30 is still the day before's eating — somebody finishing a late dinner has not started
-     * tomorrow — and 03:30 is not. These are the only interesting cases the rule has, and the reason
+     * <p>03:30 is still the day before's eating — somebody finishing a late night has not started
+     * tomorrow — and 04:30 is not. These are the only interesting cases the rule has, and the reason
      * {@code dayOfEatingAt} is a function of a named moment rather than of {@code now()}: mixed with
      * the wall clock, the one case the boundary exists for could only be asserted by running the
-     * suite at half past two in the morning.
+     * suite at half past three in the morning.
      *
-     * <p>Three and not five since Davide moved it: "modifichiamo orario di aggiornamento alle 03:00
-     * ora locale". 04:30, which used to be yesterday, is now firmly the new day — kept here as its
-     * own assertion, because it is the hour the change is actually about.
+     * <p>Four since 25/09: Davide, «finisce alle 04:00 ora locale, per i pasti e per l'allenamento»,
+     * confirmed by Luca. It was five, then three ("modifichiamo orario di aggiornamento alle 03:00 ora
+     * locale"); 03:30, which was the new day at three, is yesterday again - kept here as its own
+     * assertion, because it is the hour the change is about.
      */
     @Test
-    @DisplayName("half past two in the morning still belongs to yesterday's eating")
-    void theBoundaryIsThreeInTheMorning() {
+    @DisplayName("half past three in the morning still belongs to yesterday's eating")
+    void theBoundaryIsFourInTheMorning() {
         ZoneId rome = ZoneId.of("Europe/Rome");
 
         assertThat(AthleteClock.dayOfEatingAt(
@@ -120,15 +121,15 @@ class StoredAdviceTest {
                 .isEqualTo(LocalDate.of(2026, 8, 3));
         assertThat(AthleteClock.dayOfEatingAt(
                         LocalDate.of(2026, 8, 4).atTime(3, 30).atZone(rome)))
-                .as("breakfast starts the new one")
-                .isEqualTo(LocalDate.of(2026, 8, 4));
+                .as("03:30 was the new day at three, and is yesterday at four")
+                .isEqualTo(LocalDate.of(2026, 8, 3));
         assertThat(AthleteClock.dayOfEatingAt(
-                        LocalDate.of(2026, 8, 4).atTime(3, 0).atZone(rome)))
-                .as("03:00 exactly is the new day, not the old one")
+                        LocalDate.of(2026, 8, 4).atTime(4, 0).atZone(rome)))
+                .as("04:00 exactly is the new day, not the old one")
                 .isEqualTo(LocalDate.of(2026, 8, 4));
         assertThat(AthleteClock.dayOfEatingAt(
                         LocalDate.of(2026, 8, 4).atTime(4, 30).atZone(rome)))
-                .as("04:30 used to be yesterday and is the reason the hour moved")
+                .as("breakfast starts the new one")
                 .isEqualTo(LocalDate.of(2026, 8, 4));
     }
 
@@ -137,11 +138,11 @@ class StoredAdviceTest {
      *
      * <p>They shared a constant until now, so this is what says they no longer do: the week's wrap-up
      * still turns at 05:00, which is the hour Davide named for it — "aggiornamento alle 05:00 così
-     * evitiamo problema orario utc" — while the eating counter turns two hours earlier. Without an
+     * evitiamo problema orario utc" — while the eating counter turns an hour earlier. Without an
      * assertion here, moving one of them again silently moves the other back.
      */
     @Test
-    @DisplayName("the eating day turns at 03:00 and the athlete's own day still at 05:00")
+    @DisplayName("the eating day turns at 04:00 and the athlete's own day still at 05:00")
     void theTwoBoundariesAreSeparate() {
         ZoneId rome = ZoneId.of("Europe/Rome");
         var fourThirty = LocalDate.of(2026, 8, 4).atTime(4, 30).atZone(rome);
@@ -188,7 +189,7 @@ class StoredAdviceTest {
      *
      * <p>Both boundaries come off <b>one</b> reading of the clock, which is the point of the
      * assertion: asking per box would be five reads of the same row and — worse — a page that
-     * straddles 03:00 mid-render, showing a counter for one day under advice about another.
+     * straddles 04:00 mid-render, showing a counter for one day under advice about another.
      *
      * <p>L'asserzione e' passata da {@code zoneOf} a {@code now} quando la lettura si e' unificata.
      * E' lo stesso controllo, sul metodo che adesso porta sia il fuso sia le due date: il valore

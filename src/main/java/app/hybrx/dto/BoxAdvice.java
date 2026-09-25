@@ -78,7 +78,7 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
             // some boxes quietly disregard is a trap: V26 marked everything stale after the rules
             // changed, this box alone ignored it, and nobody would have known why.
             // For the eating card, "today" is the day of eating rather than the calendar day, so
-            // this is what makes the morning advice happen: at 03:00 the stored day stops being the
+            // this is what makes the morning advice happen: at 04:00 the stored day stops being the
             // current one and the box becomes something the page fetches.
             case DAILY -> stale || !day.equals(today);
             // No unprompted advice at all. The athlete can still ask a question under the box.
