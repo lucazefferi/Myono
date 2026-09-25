@@ -229,6 +229,29 @@ class WorkoutEffectivenessServiceTest {
     }
 
     /** 6 km at 6:32/km, which is the run on the athlete's own screenshot. */
+    /**
+     * Il tempo che il coach legge è quello in movimento, non il trascorso con le pause.
+     *
+     * <p>Davide, 25/09, con una ripetuta: «ho stoppato il timer nei riposi tra ripetute. Garmin legge
+     * effettivi 28 min ma app prende il tempo totale». Il passo era già sul tempo in movimento, la
+     * durata no: il coach leggeva 36 minuti accanto a un passo da 28.
+     */
+    @Test
+    @DisplayName("the coach reads the moving time, not the elapsed one with the rests")
+    void theCoachReadsTheMovingTime() {
+        Activity run = givenTheRun();
+        run.setDurationSeconds(2183);
+        run.setMovingTimeSeconds(1739);
+        givenEarlierRuns(3);
+        givenTheCoachAnswers("GOOD");
+
+        service.grade(ATHLETE, WORKOUT);
+
+        ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);
+        verify(coach).askForAdvice(eq(ATHLETE), anyString(), anyString(), context.capture(), any());
+        assertThat(context.getValue()).contains("- Duration: 28 minutes").doesNotContain("36 minutes");
+    }
+
     private Activity givenTheRun() {
         Activity run = new Activity(WORKOUT, ATHLETE, WHEN, SportType.RUNNING.id());
         run.setDistanceMeters(new BigDecimal("6000.0"));

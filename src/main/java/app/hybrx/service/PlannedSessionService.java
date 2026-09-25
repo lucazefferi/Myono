@@ -1046,8 +1046,8 @@ public class PlannedSessionService {
         static RecordedActivity of(Activity activity) {
             Integer metres = activity.getDistanceMeters() == null ? null
                     : activity.getDistanceMeters().intValue();
-            Integer minutes = activity.getDurationSeconds() == null ? null
-                    : Math.round(activity.getDurationSeconds() / 60f);
+            Integer minutes = activity.getWorkSeconds() == null ? null
+                    : Math.round(activity.getWorkSeconds() / 60f);
             return new RecordedActivity(activity.getId(),
                     SportType.normalize(activity.getSportType()).name()
                             .toLowerCase(java.util.Locale.ROOT),
@@ -1720,13 +1720,15 @@ public class PlannedSessionService {
                 .divide(BigDecimal.valueOf(1000), 1, java.math.RoundingMode.HALF_UP);
     }
 
-    /** The recorded length in whole minutes, rounded, or null when the workout carries none. */
-    private static Integer minutesOf(Activity workout) {
-        if (workout == null || workout.getDurationSeconds() == null
-                || workout.getDurationSeconds() <= 0) {
+    /**
+     * The working length in whole minutes, rounded, or null when the workout carries none: the
+     * moving time, not the elapsed one with the rests ({@link app.hybrx.model.ActivityTime}).
+     */
+    static Integer minutesOf(Activity workout) {
+        if (workout == null || workout.getWorkSeconds() == null || workout.getWorkSeconds() <= 0) {
             return null;
         }
-        return Math.round(workout.getDurationSeconds() / 60f);
+        return Math.round(workout.getWorkSeconds() / 60f);
     }
 
     /** A form that has been believed, or the reason it was not. */

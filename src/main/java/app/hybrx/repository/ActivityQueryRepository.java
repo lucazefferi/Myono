@@ -1,5 +1,7 @@
 package app.hybrx.repository;
 
+import app.hybrx.model.ActivityTime;
+
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -485,12 +487,12 @@ public class ActivityQueryRepository {
      */
     public List<RunningForm> recentRunningForm(UUID userId, int sessions) {
         return jdbc.query("""
-                SELECT start_time, avg_cadence, distance_m, duration_s
+                SELECT start_time, avg_cadence, distance_m, %s AS duration_s
                 FROM activities
                 WHERE user_id = ? AND sport_type = ? AND avg_cadence IS NOT NULL AND avg_cadence > 0
                 ORDER BY start_time DESC
                 LIMIT ?
-                """,
+                """.formatted(ActivityTime.sql(null)),
                 (rs, row) -> new RunningForm(
                         rs.getTimestamp("start_time").toInstant(),
                         rs.getInt("avg_cadence"),
@@ -546,7 +548,7 @@ public class ActivityQueryRepository {
         Map<UUID, String> bests = new LinkedHashMap<>();
         jdbc.query("""
                 WITH bucketed AS (
-                    SELECT a.id, a.sport_type, a.duration_s,
+                    SELECT a.id, a.sport_type, %1$s AS duration_s,
                            CASE WHEN a.distance_m BETWEEN 4950  AND 5500  THEN '5k'
                                 WHEN a.distance_m BETWEEN 9900  AND 10900 THEN '10k'
                                 WHEN a.distance_m BETWEEN 20890 AND 22000 THEN 'half'
@@ -555,8 +557,7 @@ public class ActivityQueryRepository {
                       FROM activities a
                      WHERE a.user_id = ?
                        AND a.distance_m IS NOT NULL
-                       AND a.duration_s IS NOT NULL
-                       AND a.duration_s > 0
+                       AND %1$s > 0
                 ), ranked AS (
                     SELECT id, bucket,
                            row_number() OVER (
@@ -566,7 +567,7 @@ public class ActivityQueryRepository {
                      WHERE bucket IS NOT NULL
                 )
                 SELECT id, bucket FROM ranked WHERE place = 1 AND attempts >= 2
-                """,
+                """.formatted(ActivityTime.sql("a")),
                 rs -> {
                     bests.put(rs.getObject("id", UUID.class), rs.getString("bucket"));
                 },
@@ -698,12 +699,11 @@ public class ActivityQueryRepository {
         List<app.hybrx.dto.DistanceProgress> rows = new ArrayList<>();
         jdbc.query("""
                 WITH every_effort AS (
-                    SELECT a.sport_type, a.duration_s, a.start_time, a.id, a.distance_m
+                    SELECT a.sport_type, %1$s AS duration_s, a.start_time, a.id, a.distance_m
                       FROM activities a
                      WHERE a.user_id = ?
                        AND a.distance_m IS NOT NULL
-                       AND a.duration_s IS NOT NULL
-                       AND a.duration_s > 0
+                       AND %1$s > 0
                     UNION ALL
                     -- I tempi di gara dichiarati, come in records(): solo una corsa, o una gara
                     -- senza disciplina (S-144). Il giorno diventa la mezzanotte dell'atleta, cosi'
@@ -735,7 +735,7 @@ public class ActivityQueryRepository {
                   FROM bucketed
                  WHERE bucket IS NOT NULL
                  GROUP BY sport_type, bucket
-                """,
+                """.formatted(ActivityTime.sql("a")),
                 (java.sql.ResultSet rs) -> {
                     rows.add(new app.hybrx.dto.DistanceProgress(
                             rs.getString("bucket"),
@@ -825,7 +825,8 @@ public class ActivityQueryRepository {
      * second one impossible rather than merely unlikely.
      */
     private static final String SUMMARY_COLUMNS = """
-            id, start_time, sport_type, title, duration_s, distance_m,
+            id, start_time, sport_type, title, """ + ActivityTime.sql(null) + """
+             AS duration_s, distance_m,
             avg_pace_s_km, avg_hr, max_hr, training_load, avg_cadence, avg_power_w,
             calories, source, effectiveness,
             """ + ActivitySourceRepository.SESSION_BEHIND_A + " AS in_app_session";

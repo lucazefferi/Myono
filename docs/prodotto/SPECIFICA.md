@@ -314,6 +314,12 @@ informativo senza vendor lock-in.
   sport e intervallo di date.
 - Colonne: data/ora, sport, distanza, durata, passo/velocità media, FC media e max,
   training load, calorie.
+  > **[v4.11] (2026-09-25)** **La durata è il tempo in movimento**, non il trascorso: ogni attività
+  > porta tutti e due (`duration_s` con le pause, `moving_time_s` del timer - il «Tempo totale» di
+  > Garmin), e ovunque si mostra un tempo di lavoro - pagina dell'attività, card da condividere,
+  > storico, home, coach, minuti della seduta chiusa, record per distanza - vale il secondo, il
+  > trascorso solo se manca (`ActivityTime`). Il passo e il carico lo usavano già. Segnalato da
+  > Davide con una ripetuta: 36:23 di tempo accanto a un passo da 28:59.
 - Eliminazione di un'attività (con conferma): rimuove attività, telemetria associata
   e invalida le cache.
 

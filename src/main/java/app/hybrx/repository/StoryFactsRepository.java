@@ -69,7 +69,7 @@ public class StoryFactsRepository {
     private static final String ONE = """
             SELECT (%1$s) IS NOT NULL AS gym,
                    a.distance_m,
-                   a.duration_s,
+                   %2$s AS duration_s,
                    a.avg_pace_s_km,
                    CASE WHEN a.source = 'IN_APP' THEN NULL ELSE a.avg_hr END AS avg_hr,
                    a.calories,
@@ -91,7 +91,7 @@ public class StoryFactsRepository {
               FROM activities a
              WHERE a.user_id = ?
                AND (a.id = ? OR %1$s = ?)
-            """.formatted(ActivitySourceRepository.SESSION_BEHIND_A);
+            """.formatted(ActivitySourceRepository.SESSION_BEHIND_A, app.hybrx.model.ActivityTime.sql("a"));
 
     private final JdbcTemplate jdbc;
 

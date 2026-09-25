@@ -94,12 +94,12 @@ public class TrainingHistoryRepository {
                            a.title AS label,
                            a.sport_type AS sport,
                            (a.distance_m / 1000.0) AS distance_km,
-                           (a.duration_s / 60) AS duration_min,
+                           (%1$s / 60) AS duration_min,
                            a.avg_pace_s_km AS pace_s_km,
                            false AS in_progress
                       FROM activities a
                      WHERE a.user_id = ?
-                       AND NOT EXISTS (%s)
+                       AND NOT EXISTS (%2$s)
                 ) history
                 ORDER BY started_at DESC, id DESC
                 LIMIT ? OFFSET ?
@@ -117,7 +117,7 @@ public class TrainingHistoryRepository {
                      WHERE p.kind = 'GYM' AND n.session_id = p.id
               ) sets ON true
              ORDER BY p.started_at DESC, p.id DESC
-            """.formatted(HAS_A_SESSION_BEHIND_IT);
+            """.formatted(app.hybrx.model.ActivityTime.sql("a"), HAS_A_SESSION_BEHIND_IT);
 
     private static final String COUNT = """
             SELECT (SELECT count(*) FROM workout_sessions WHERE user_id = ?)

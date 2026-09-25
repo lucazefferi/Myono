@@ -222,6 +222,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (15) — Passi e sonno si tengono dodici mesi, e il sonno ha la sua media
 - 2026-09-25 (16) — La giornata alimentare finisce alle 04:00
 - 2026-09-25 (17) — La stima del pasto non si butta per colpa del suo commento
+- 2026-09-25 (18) — Il tempo di un'attività è quello in movimento
 
 ### Interfaccia e marchio
 
@@ -19962,3 +19963,43 @@ Confermato da Luca dopo il deploy, lo stesso giorno: *«stima pasti foto funzion
 **Le prove.** `SecondCheckTest.aMealCommentComesWithWhatItIs` e
 `TheModelsFreeTextIsCheckedTest.theAdviceGetsEveryRuleAndTheMealStays`, rosse prima della
 correzione.
+
+## 2026-09-25 (18) — Il tempo di un'attività è quello in movimento
+
+**Cosa non andava.** Davide, 25/09, con la foto di una ripetuta: *«Ho stoppato il timer nei riposi
+tra ripetute. Garmin legge effettivi 28 min ma app prende il tempo totale»*. La card da condividere
+mostrava TEMPO 36:23 accanto a PASSO 4:50/km: su 6 km il passo è 28:59, il tempo no.
+
+**Perché.** Ogni attività porta due tempi: `duration_s`, il trascorso dal via allo stop con tutte le
+pause, e `moving_time_s`, quello del timer (il «Tempo totale» di Garmin, il «Moving time» di Strava).
+Il passo e il carico usavano già il secondo (`StravaSyncService.computeTrainingLoad`, le somme di
+`ActivityQueryRepository`); chi mostra un tempo leggeva il primo.
+
+**Una regola sola.** `ActivityTime`: il tempo in movimento, il trascorso solo se manca o è zero, in
+Java (`Activity.getWorkSeconds`) e in SQL (`ActivityTime.sql`), invece di un COALESCE scritto a mano
+in ogni query. La leggono, uno per uno:
+- la card da condividere (`StoryFactsRepository`);
+- la pagina dell'attività (`ActivityQueryService.detail`);
+- il prompt che dà il voto a una seduta (`WorkoutEffectivenessService`);
+- i minuti della seduta pianificata chiusa da quell'allenamento (`PlannedSessionService`);
+- l'elenco dei recenti (`ActivitySummary`, dalla lista di colonne condivisa), e con lui la home, la
+  carta dell'ultima seduta, i riquadri del coach, la chat, gli strumenti del coach e il costo di una
+  seduta senza battito nella prontezza;
+- lo storico (`TrainingHistoryRepository`);
+- la falcata, che è distanza su passi per tempo (`recentRunningForm`);
+- i record per distanza e la loro storia (`personalBests`, `distanceProgress`): un 5 km con il timer
+  fermo a un semaforo si misura sullo stesso tempo su cui si misura il suo passo.
+
+**Chi resta sul trascorso, e perché.**
+- `DuplicateWorkoutMerge` riconosce due registrazioni dello stesso allenamento dalla durata: lì
+  conta quanto è durata la registrazione, pause comprese, uguale su tutti e due i dispositivi.
+- Gli import (FIT, Strava, telefono, a mano) scrivono i due tempi come arrivano; la finestra con cui
+  un `.FIT` cerca la sua seduta è il trascorso, perché è l'orologio.
+- Le calorie di oggi (`DailyEnergyService`) hanno già il loro conto sul tempo in movimento
+  (`energySince`), e le calorie di un'attività sono quelle dell'orologio o della stima fatta
+  all'import: nessuna delle due si ricalcola qui.
+
+**Le prove.** `ActivityTimeTest` (la regola); `TheWorkingTimeIsTheOneShownTest` (pagina e seduta
+chiusa) e `WorkoutEffectivenessServiceTest.theCoachReadsTheMovingTime`, rosse prima;
+`TheWorkingTimeIsReadFromTheDatabaseIT` sul banco PostgreSQL con la ripetuta di Davide (36:23
+trascorsi, 28:59 in movimento), rossa prima: card, recenti, storico, falcata e record.

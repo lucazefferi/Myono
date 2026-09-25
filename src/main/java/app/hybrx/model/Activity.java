@@ -234,6 +234,11 @@ public class Activity {
         return movingTimeSeconds;
     }
 
+    /** The time the workout took to do, by {@link ActivityTime}: what every time on screen shows. */
+    public Integer getWorkSeconds() {
+        return ActivityTime.workSeconds(movingTimeSeconds, durationSeconds);
+    }
+
     public void setMovingTimeSeconds(Integer movingTimeSeconds) {
         this.movingTimeSeconds = movingTimeSeconds;
     }

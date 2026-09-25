@@ -252,8 +252,8 @@ public class WorkoutEffectivenessService {
     private void appendWorkout(StringBuilder text, UUID userId, Activity workout) {
         text.append("- Sport: ").append(workout.getSportType()).append('\n');
         text.append("- When: ").append(onDay(userId, workout.getStartTime())).append('\n');
-        if (workout.getDurationSeconds() != null) {
-            text.append("- Duration: ").append(workout.getDurationSeconds() / 60)
+        if (workout.getWorkSeconds() != null) {
+            text.append("- Duration: ").append(workout.getWorkSeconds() / 60)
                     .append(" minutes\n");
         }
         if (workout.getDistanceMeters() != null

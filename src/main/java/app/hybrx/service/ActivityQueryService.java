@@ -80,7 +80,8 @@ public class ActivityQueryService {
                 activity.getId(),
                 activity.getStartTime(),
                 activity.getSportType(),
-                activity.getDurationSeconds(),
+                // Il tempo di lavoro, non il trascorso con le pause (ActivityTime).
+                activity.getWorkSeconds(),
                 toDouble(activity.getDistanceMeters()),
                 toDouble(activity.getAvgPaceSecondsPerKm()),
                 toInt(activity.getAvgHr()),
