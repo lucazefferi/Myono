@@ -2026,7 +2026,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-119 — Tetti, limitatore e sessioni valgono solo con un'istanza
-**BASSO · VERIFICATO (giro 2: codice letto) · IN SOSPESO (Luca: si tiene così finché l'istanza è una? La riga di quota nel database è in `DA-FARE.md` §4.2)**
+**BASSO · VERIFICATO (giro 2: codice letto) · NON CORREGGO (Luca, 24/09, con il via alle proposte: si tiene così finché l'istanza è una; la condizione è scritta in `OPERAZIONI.md` - «One, and it has to stay one» - e la voce si riapre il giorno in cui si parla di una seconda replica; la quota nel database resta in `DA-FARE.md` §4.2)**
 
 - **Dove**: `AiBudgetGuard.java:102-106` (il lucchetto per atleta è in memoria), `RateLimiter` (secchi
   in memoria), le sessioni in memoria (`OPERAZIONI.md` §12). Il residuo di M-7, aperto per scelta, che
@@ -2760,7 +2760,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: una seduta fatta non si sposta (il bottone non c'è e il server rifiuta).
 
 ### S-169 — Il coach non vede i tempi di gara dichiarati
-**BASSO · VERIFICATO (giro 3, 24/09: `records` dà 42:00 dichiarato, `distanceProgress` 43:30) · APERTO (decisione di prodotto)**
+**BASSO · VERIFICATO (giro 3, 24/09: `records` dà 42:00 dichiarato, `distanceProgress` 43:30) · CORRETTO (24/09, via di Luca: distanceProgress legge anche athlete_results con la regola di records (solo corsa o senza disciplina); TheCoachSeesTheDeclaredRaceTimeIT sul banco, rossa sulla query di prima. MODELLO §6)**
 
 - **Dove**: `ActivityQueryRepository.records` unisce attività e `athlete_results`; `distanceProgress`,
   l'unica progressione che arriva al prompt, legge solo `activities`.
@@ -2822,7 +2822,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   detto in `OPERAZIONI.md` e nell'informativa; o la conferma via email, che chiude anche S-026.
 
 ### S-176 — Togliere una gara lascia il suo risultato, invisibile e ancora nei record
-**BASSO · VERIFICATO (giro 3, 24/09: SQL su PostgreSQL, il risultato resta con la nota e conta nei record) · APERTO (decisione)**
+**BASSO · VERIFICATO (giro 3, 24/09: SQL su PostgreSQL, il risultato resta con la nota e conta nei record) · CORRETTO (24/09, deciso da Luca: il risultato va via con la gara. V115 porta il legame a ON DELETE CASCADE e toglie i risultati già rimasti senza gara; ARaceTakesItsResultWithItIT sul banco, rossa senza V115)**
 
 - **Dove**: `athlete_results.event_id … ON DELETE SET NULL` (V99, voluto: «cancellare una gara dal
   calendario non può cancellare il tempo»); nessuna pagina mostra un risultato senza gara, e nessun
@@ -3082,7 +3082,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   enum salvato come testo». Forma di S-128 e S-184: la prova guarda un posto, non ogni posto.
 
 ### S-198 — L'informativa dice che conversazioni e note restano finché c'è l'account
-**BASSO · VERIFICATO (giro 4, 24/09: informativa e codice letti) · IN SOSPESO (Luca: è testo legale)**
+**BASSO · VERIFICATO (giro 4, 24/09: informativa e codice letti) · IN SOSPESO (Luca: è testo legale) · CORRETTO (24/09, via di Luca: l'informativa §7, IT e EN versione 1.9, dice gli ultimi 60 messaggi, le 300 note del coach e i 90 giorni del registro delle chiamate; ThePolicySaysHowLongConversationsStayTest legge i numeri dalle costanti, rossa sul testo di prima)**
 
 - **Dove**: `legal/privacy-policy-it.html` («conversazioni, memoria del coach … restano finché il tuo
   account esiste») e la versione inglese.

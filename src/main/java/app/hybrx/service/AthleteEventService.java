@@ -293,6 +293,10 @@ public class AthleteEventService {
      * calendario sparisce. Togliere anche quella vorrebbe dire cercarla per contenuto e cancellarla,
      * cioe' costruire un legame fra due cose che vivono per conto loro. Se la nota non serve piu',
      * l'elenco delle note ha il suo "dimentica".
+     *
+     * <p><b>Il risultato no: va via con la gara</b> (V115, scan S-176). Un tempo senza gara non lo
+     * mostra nessuna pagina, e restava nei record senza che l'atleta potesse vederlo o toglierlo. Lo
+     * fa il database, così vale per ogni strada che toglie una gara.
      */
     @Transactional
     public boolean remove(UUID userId, UUID eventId) {

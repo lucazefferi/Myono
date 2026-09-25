@@ -87,7 +87,7 @@ public class MemoryService {
      * one bounds what the application writes, and leaving room between them means an athlete's own
      * notes are never crowded out by a year of nightly insights.
      */
-    private static final int MAX_GENERATED_PER_USER = 300;
+    static final int MAX_GENERATED_PER_USER = 300;
 
     /**
      * How many notes an athlete may write by hand.

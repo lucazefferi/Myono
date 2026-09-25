@@ -259,6 +259,11 @@ vuoto il server scrive *«Guarda questa foto e dimmi cosa ne pensi.»* (`chat.ph
 - **Il check-up del giorno** è quello che l'atleta dice di sé: conta per le decisioni di oggi, non
   diventa mai un punteggio medico inventato.
 
+**I tempi di gara dichiarati** (24/09, scan S-169). La progressione per distanza che arriva al coach
+(la prima volta, la migliore, l'ultima) conta anche i tempi che l'atleta ha scritto per le sue gare,
+con la regola dei record: solo la corsa, o una gara senza disciplina. Prima leggeva solo gli
+allenamenti, e il coach commentava un migliore che nei record non era il migliore.
+
 ## 7. Scrivere nell'app: sempre in due tempi
 
 Settimana, schede, obiettivi, peso obiettivo, discipline e sedute singole: il modello **propone**, il

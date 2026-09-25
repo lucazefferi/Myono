@@ -687,6 +687,9 @@ public class ActivityQueryRepository {
      * <p>Partizionata per disciplina, per la stessa ragione della coccarda: il miglior 10 km della
      * vita in bici non e' un record di corsa.
      *
+     * <p><b>E i tempi di gara dichiarati</b>, con la regola di {@link #records}: i record davano
+     * 42:00 sui 10 km, questa 43:30, e il coach commentava un migliore che non lo era (scan S-169).
+     *
      * <p>Una interrogazione sola sull'intero account. Le aggregazioni ordinate fanno il lavoro nel
      * database: {@code array_agg(... ORDER BY ...)} prende il primo e l'ultimo per data e il piu'
      * veloce per durata, senza tre passaggi separati sulle stesse righe.
@@ -694,18 +697,32 @@ public class ActivityQueryRepository {
     public List<app.hybrx.dto.DistanceProgress> distanceProgress(UUID userId, java.time.ZoneId zone) {
         List<app.hybrx.dto.DistanceProgress> rows = new ArrayList<>();
         jdbc.query("""
-                WITH bucketed AS (
-                    SELECT a.sport_type, a.duration_s, a.start_time, a.id,
-                           CASE WHEN a.distance_m BETWEEN 4950  AND 5500  THEN '5k'
-                                WHEN a.distance_m BETWEEN 9900  AND 10900 THEN '10k'
-                                WHEN a.distance_m BETWEEN 20890 AND 22000 THEN 'half'
-                                WHEN a.distance_m BETWEEN 41770 AND 43500 THEN 'marathon'
-                           END AS bucket
+                WITH every_effort AS (
+                    SELECT a.sport_type, a.duration_s, a.start_time, a.id, a.distance_m
                       FROM activities a
                      WHERE a.user_id = ?
                        AND a.distance_m IS NOT NULL
                        AND a.duration_s IS NOT NULL
                        AND a.duration_s > 0
+                    UNION ALL
+                    -- I tempi di gara dichiarati, come in records(): solo una corsa, o una gara
+                    -- senza disciplina (S-144). Il giorno diventa la mezzanotte dell'atleta, cosi'
+                    -- torna lo stesso giorno quando si rilegge nel suo fuso (scan S-169).
+                    SELECT 'RUNNING', r.duration_s, r.happened_on::timestamp AT TIME ZONE ?, r.id,
+                           r.distance_m
+                      FROM athlete_results r
+                     WHERE r.user_id = ?
+                       AND r.distance_m IS NOT NULL
+                       AND r.duration_s > 0
+                       AND (r.sport IS NULL OR r.sport = 'RUNNING')
+                ), bucketed AS (
+                    SELECT sport_type, duration_s, start_time, id,
+                           CASE WHEN distance_m BETWEEN 4950  AND 5500  THEN '5k'
+                                WHEN distance_m BETWEEN 9900  AND 10900 THEN '10k'
+                                WHEN distance_m BETWEEN 20890 AND 22000 THEN 'half'
+                                WHEN distance_m BETWEEN 41770 AND 43500 THEN 'marathon'
+                           END AS bucket
+                      FROM every_effort
                 )
                 SELECT sport_type, bucket,
                        count(*)::int                                        AS attempts,
@@ -732,7 +749,7 @@ public class ActivityQueryRepository {
                             rs.getInt("best_s"),
                             rs.getTimestamp("latest_on").toInstant().atZone(zone).toLocalDate(),
                             rs.getInt("latest_s")));
-                }, userId);
+                }, userId, zone.getId(), userId);
         return rows;
     }
 

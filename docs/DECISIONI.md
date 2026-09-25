@@ -333,6 +333,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (11) — Giro 2 dello scan, lotto 6a: quello che Dependabot non vedeva, e le frasi false
 - 2026-09-24 (17) — Giro 3 dello scan, lotto 12: gli sconosciuti contati per rete, e la scheda che perdeva il tredicesimo
 - 2026-09-24 (41) — Un atleta non prende tutti i posti del modello, e una visita non apre una sessione senza limite
+- 2026-09-24 (43) — Quattro voci dello scan chiuse sul via di Luca: l'informativa dice quanto teniamo, la gara porta via il suo tempo, il coach vede i tempi dichiarati
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -19339,3 +19340,30 @@ pensi.». `TheCoachKnowsItSeesPhotosTest`, rossa sul codice di prima.
 
 **Cosa non si prova qui.** Che gpt-4o-mini obbedisca: la chiave del fornitore non è in questo
 ambiente. Si riprova dal telefono dopo il deploy, in una conversazione nuova.
+
+## 2026-09-24 (43) — Quattro voci dello scan chiuse sul via di Luca: l'informativa dice quanto teniamo, la gara porta via il suo tempo, il coach vede i tempi dichiarati
+
+Il via è di Luca, la sera del 24/09, sulle proposte che gli avevo scritto voce per voce (*«ok su tutte
+le voci del report mancanti»*, con tre eccezioni: niente migrazione a Spring Boot 4, niente lapide
+per gli allenamenti cancellati, e le voci di Davide aperte).
+
+- **S-198, l'informativa.** Diceva che conversazioni e memoria del coach «restano finché il tuo
+  account esiste», e il codice ne cancella ogni notte. Adesso il §7, versione 1.9, dice gli ultimi 60
+  messaggi di una conversazione (oltre i cento i più vecchi diventano una nota), le 300 note più
+  recenti scritte dal coach, e i 90 giorni del registro delle chiamate al modello, che non era
+  nominato. `ThePolicySaysHowLongConversationsStayTest` legge i tre numeri dalle costanti del codice:
+  una soglia che cambia fa diventare rossa la prova invece di far mentire la pagina.
+- **S-176, il risultato di una gara tolta.** V99 teneva il tempo senza gara (`SET NULL`); nessuna pagina
+  lo mostrava, l'atleta non poteva toglierlo, e contava nei record. V115 lo porta via con la gara
+  (`CASCADE`) e cancella quelli già rimasti orfani: ogni risultato nasce da una gara, quindi uno
+  senza gara è sempre il resto di una gara tolta. `ARaceTakesItsResultWithItIT`.
+- **S-169, i tempi dichiarati al coach.** I record contavano i tempi di gara scritti dall'atleta, la
+  progressione che arriva al prompt no: 42:00 da una parte, 43:30 dall'altra. Adesso tutte e due con
+  la stessa regola (solo corsa, o gara senza disciplina). `TheCoachSeesTheDeclaredRaceTimeIT`.
+- **S-119, un'istanza sola.** Chiusa come scelta: `OPERAZIONI.md` dice già «One, and it has to stay
+  one», e la voce si riapre il giorno in cui si parla di una seconda replica.
+
+**Ferma, e perché: S-175.** La proposta era cancellare gli account mai attivati dopo 30 giorni. Ma
+nella beta chiusa «mai attivato» vuol dire anche «in lista d'attesa di Luca», che li attiva a mano:
+la cancellazione toglierebbe persone che aspettano lui, e non si annulla. Non gliel'avevo detto
+quando l'ha approvata, quindi la voce resta aperta e la domanda torna a lui.

@@ -208,6 +208,13 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V115__a_race_takes_its_result_with_it.sql`** (scan S-176, decided by Luca on 2026-09-24): a race
+removed from the calendar now takes its declared result with it. The migration **deletes the results
+already left without a race** - every result is created from a race, so one without is always the
+remains of a removed race, invisible on every page and still counted in the records - and switches
+the foreign key from `SET NULL` to `CASCADE`. The old code keeps working during the deploy: it never
+reads a result without a race. The rows deleted are gone; that is what was decided.
+
 **`V113__columns_nobody_reads_stop_being_written.sql`, then `V114`**: the columns nobody reads
 (scan S-164) go in two deploys, never one. V113 only drops the NOT NULL of the steps and sleep read
 windows, and ships with the code that stops using all ten columns. **V114, with the `DROP`s, goes out
@@ -884,7 +891,8 @@ be confirmed on the first week of metrics after the change (at rest under 0.8 GB
 2.5 GB); one replica and a database with real history land around $60–80 a month at that size. **One, and it
 has to stay one** until the per-athlete limits move to the database: the rate limiter, the
 concurrency slots and the per-athlete lock of the AI caps all live in memory, and a second replica
-would double every one of them (scan S-036). It is mostly
+would double every one of them (scan S-036; S-119 is closed on this sentence, and reopens the day
+somebody talks about a second replica). It is mostly
 a fixed cost — the JVM, Tomcat, a connection pool fixed at 10 and bounded caches do not grow with the
 number of athletes. **What grows per athlete is the provider bill, and it is not on the Railway
 invoice.** Anyone reading the Railway dashboard to understand the cost of growth is reading the

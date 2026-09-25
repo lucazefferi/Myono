@@ -49,7 +49,7 @@ public class ChatCompactionService {
      * are stored, everything older than the latest sixty is what the nightly run replaces with a
      * note. Counted per athlete across every thread, not per thread.
      */
-    private static final int KEEP_RECENT = 60;
+    static final int KEEP_RECENT = 60;
 
     /**
      * Below this many stored messages, nothing happens.

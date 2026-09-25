@@ -86,7 +86,7 @@ public class NightlyJobs {
     private static final Duration PAUSE_BETWEEN_CALLS = Duration.ofSeconds(2);
 
     /** How much of the AI ledger is kept. Every cap is daily; this window is for billing questions. */
-    private static final Duration KEEP_AI_CALLS_FOR = Duration.ofDays(90);
+    static final Duration KEEP_AI_CALLS_FOR = Duration.ofDays(90);
 
     private final UserActivitySummaryRepository activeUsers;
     private final DashboardService dashboard;
