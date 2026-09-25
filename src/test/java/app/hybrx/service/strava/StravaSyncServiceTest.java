@@ -48,6 +48,8 @@ class StravaSyncServiceTest {
     private final ActivityService activityService = mock(ActivityService.class);
     private final StravaClient client = mock(StravaClient.class);
     private final DashboardService dashboard = mock(DashboardService.class);
+    private final StravaCharts charts = mock(StravaCharts.class);
+    private final UserService users = mock(UserService.class);
 
     private StravaSyncService service;
 
@@ -56,8 +58,8 @@ class StravaSyncServiceTest {
         // Runs submitted work on the calling thread, so an asynchronous import is observable here.
         service = new StravaSyncService(connections, queue, mock(ActivityRepository.class), activityService,
                 client, mock(TokenCipher.class), mock(IdGenerator.class), Runnable::run,
-                mock(TrainingLoadCalculator.class), mock(UserService.class),
-                mock(ApplicationEventPublisher.class), dashboard, directTransactions());
+                mock(TrainingLoadCalculator.class), users,
+                mock(ApplicationEventPublisher.class), dashboard, directTransactions(), charts);
 
         when(connections.findByAthleteId(ATHLETE)).thenReturn(Optional.of(connection()));
         when(queue.enqueue(anyString(), anyLong(), anyLong(), anyString())).thenReturn(true);
@@ -76,6 +78,41 @@ class StravaSyncServiceTest {
             return callback.doInTransaction(new SimpleTransactionStatus());
         });
         return template;
+    }
+
+    /**
+     * The charts of a workout travel in the same queue as its import (25/09): a {@code streams} row
+     * is the charts' business, and must not become a second import of the workout.
+     */
+    @Test
+    @DisplayName("a queued streams row fetches the charts, and imports nothing")
+    void aStreamsRowFetchesTheCharts() {
+        service.importQueued(ATHLETE, 12345, StravaCharts.STREAMS);
+
+        verify(charts).fetch(any(), any(), eq(12345L));
+        verifyNoInteractions(client);
+        verify(activityService, never()).create(any(), any());
+    }
+
+    /**
+     * A workout imported from Strava asks for its charts in the same breath: without it, only the
+     * workouts somebody opens would ever get them.
+     */
+    @Test
+    @DisplayName("an imported workout asks for its charts")
+    void anImportAsksForTheCharts() throws Exception {
+        UUID created = UUID.randomUUID();
+        when(users.getProfile(USER)).thenReturn(mock(app.hybrx.dto.AthleteProfile.class));
+        when(client.activity(any(), eq(12345L))).thenReturn(
+                com.fasterxml.jackson.databind.json.JsonMapper.builder().build().readTree("""
+                        {"id":12345,"athlete":{"id":777},"start_date":"2026-09-25T09:35:00Z",
+                         "sport_type":"Run","elapsed_time":2183,"moving_time":1739,"distance":6010.0}
+                        """));
+        when(activityService.create(eq(USER), any())).thenReturn(created);
+
+        service.importQueued(ATHLETE, 12345, "create");
+
+        verify(charts).askAfterImport(USER, ATHLETE, 12345L, created);
     }
 
     /**

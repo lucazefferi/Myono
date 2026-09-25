@@ -1264,8 +1264,21 @@ Before public use with real athletes:
 - keep a reachable `SUPPORT_EMAIL`;
 - confirm OAuth callback-domain settings match the deployed public hostname.
 
-Strava imports currently store activity summaries; this integration does not provide the original
-`.FIT` file or per-second streams. Manual `.FIT` upload remains the higher-fidelity path.
+Strava imports store the activity summary and, since 25/09, its **per-second streams** (time,
+distance, altitude, speed, heart rate, cadence, power - never the position), written through the
+same door as a `.FIT` (`TelemetryIntake`). What to know when running it:
+
+- **One more Strava read per workout.** The streams are a row in `provider_events` with
+  `event_type = 'streams'`, worked by the same poller as the imports, with the same wait on a 429.
+  Strava's limit (a hundred reads every fifteen minutes for the whole application) now covers two
+  reads per new workout instead of one.
+- **Workouts imported before 25/09** get their streams when the athlete opens them: the page queues
+  one row and says the charts are on their way. There is no sweep over history, on purpose.
+- **What to watch.** `Strava streams for activity <id>: WRITTEN (<n> samples)` in the logs; rows with
+  `event_type = 'streams'` stuck in `FAILED` mean Strava kept refusing (usually 429). A failed row is
+  asked again when the athlete reopens the page.
+- **Not imported yet:** temperature and grade (they need a migration on the TimescaleDB telemetry
+  table, to be run by the CI first) and the ground-contact time, which Strava does not expose.
 
 ---
 

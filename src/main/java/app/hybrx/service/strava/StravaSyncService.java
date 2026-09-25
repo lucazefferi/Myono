@@ -55,6 +55,7 @@ public class StravaSyncService {
     private final ApplicationEventPublisher events;
     private final DashboardService dashboard;
     private final TransactionTemplate transactions;
+    private final StravaCharts charts;
 
     public StravaSyncService(StravaConnectionRepository connections, StravaEventQueue queue,
             ActivityRepository activities,
@@ -62,7 +63,7 @@ public class StravaSyncService {
             @Qualifier(ImportExecutorConfig.STRAVA_SYNC_EXECUTOR_BEAN) Executor executor,
             TrainingLoadCalculator trainingLoad,
             UserService users, ApplicationEventPublisher events, DashboardService dashboard,
-            TransactionTemplate transactions) {
+            TransactionTemplate transactions, StravaCharts charts) {
         this.connections = connections;
         this.queue = queue;
         this.activities = activities;
@@ -76,6 +77,7 @@ public class StravaSyncService {
         this.events = events;
         this.dashboard = dashboard;
         this.transactions = transactions;
+        this.charts = charts;
     }
 
     public StravaConnection connection(UUID userId) {
@@ -196,6 +198,11 @@ public class StravaSyncService {
                 .orElseThrow(() -> new IllegalStateException("no Strava connection for this athlete"));
         if (DEAUTHORIZE.equals(aspectType)) {
             forgetIfRevoked(connection);
+            return;
+        }
+        if (StravaCharts.STREAMS.equals(aspectType)) {
+            // The token only if a call is going to be made: getting one may be a call itself.
+            charts.fetch(connection, () -> validAccessToken(connection), objectId);
             return;
         }
         if ("delete".equals(aspectType)) {
@@ -393,6 +400,8 @@ public class StravaSyncService {
             // workouts the dashboard went on ignoring for up to fifteen minutes: the activity list
             // grew, every figure above it stayed on yesterday's numbers.
             events.publishEvent(new ActivityImportedEvent(userId, created));
+            // And its charts: Strava's streams, queued for the poller (StravaCharts).
+            charts.askAfterImport(userId, expectedAthleteId, json.path("id").asLong(), created);
         } catch (DataIntegrityViolationException duplicate) {
             log.debug("Strava activity {} was already imported for user {}", externalId, userId);
         }
@@ -439,7 +448,8 @@ public class StravaSyncService {
         return json.hasNonNull(field) ? json.get(field).asDouble() : null;
     }
 
-    private String sha256(String value) {
+    /** The queue's deduplication keys: sixty-four characters whatever goes in. */
+    static String sha256(String value) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                     .digest(value.getBytes(StandardCharsets.UTF_8)));

@@ -123,6 +123,12 @@ reason, and that the value is derived from the two texts rather than written dow
 
 ## Il dominio
 
+**Ogni serie secondo per secondo entra da `TelemetryIntake`.** Il `.FIT`, Strava, e domani il telefono
+(DA-FARE §22): una porta sola, con le stesse regole - dentro all'allenamento, al più 3.600 punti,
+niente valori impossibili, una serie sola per allenamento (vince la prima arrivata, sotto un
+lucchetto), e solo la dinamica dell'allenamento, mai la posizione. Chiamare `TelemetryBatchWriter`
+da un'altra parte è saltare le regole: `EverySeriesComesThroughTheIntakeTest` lo rifiuta.
+
 **Una settimana la calcola Java, e si cambia tutta insieme.** Quando più di una seduta si muove -
 un giorno che salta, una seduta chiesta su un giorno occupato - il coach non concatena mosse
 singole: passa a `WeekRearranger` cosa è successo, e il calendario esce da lì, con le regole dello

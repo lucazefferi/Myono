@@ -22,7 +22,6 @@ import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.ParsedActivity;
 import app.hybrx.dto.ParsedSample;
 import app.hybrx.model.ImportJob;
-import app.hybrx.repository.TelemetryBatchWriter;
 import app.hybrx.service.ActivityService.WriteDisposition;
 import app.hybrx.service.ActivityService.WriteResult;
 import app.hybrx.service.fit.FitParser;
@@ -35,7 +34,9 @@ import app.hybrx.service.fit.FitParser;
  * coda e il file si rilegge. L'allenamento c'è già e si riconosce (lo stesso file, lo stesso
  * {@code external_id}), ma i campioni si scrivevano di nuovo sopra ai primi: ogni secondo due
  * volte, nei grafici e nel tempo per zona. Un allenamento che si FONDE con un altro invece li
- * scrive: è il caso del file che arriva dopo Strava, e i grafici vanno sull'allenamento che resta.
+ * porta all'ingresso delle serie ({@link TelemetryIntake}): è il caso del file che arriva dopo
+ * Strava, e i grafici vanno sull'allenamento che resta - se non ha già una serie sua, perché dal
+ * 25/09 vince la prima arrivata.
  */
 class AFitFileReadTwiceKeepsOneSetOfSamplesTest {
 
@@ -44,7 +45,7 @@ class AFitFileReadTwiceKeepsOneSetOfSamplesTest {
     private static final Instant START = Instant.parse("2026-09-22T06:30:00Z");
 
     private ActivityService activities;
-    private TelemetryBatchWriter samples;
+    private TelemetryIntake samples;
     private ApplicationEventPublisher events;
     private FitImportService importer;
     private final ImportJob job = new ImportJob(UUID.randomUUID(), ATHLETE, "corsa.fit", "u/corsa.fit", "sha");
@@ -62,7 +63,9 @@ class AFitFileReadTwiceKeepsOneSetOfSamplesTest {
         UserService users = mock(UserService.class);
         when(users.getProfile(ATHLETE)).thenReturn(mock(AthleteProfile.class));
         activities = mock(ActivityService.class);
-        samples = mock(TelemetryBatchWriter.class);
+        samples = mock(TelemetryIntake.class);
+        when(samples.accept(any(), any(), any(), any(), any()))
+                .thenReturn(new TelemetryIntake.Result(TelemetryIntake.Outcome.WRITTEN, 2));
         events = mock(ApplicationEventPublisher.class);
         importer = new FitImportService(parser, storage, activities, samples,
                 mock(TrainingLoadCalculator.class), users, mock(ImportMetrics.class), events);
@@ -80,7 +83,7 @@ class AFitFileReadTwiceKeepsOneSetOfSamplesTest {
 
         assertThat(importer.importJob(job)).isEqualTo(WORKOUT);
 
-        verify(samples, never()).write(any(), any(), any());
+        verify(samples, never()).accept(any(), any(), any(), any(), any());
         verify(events, never()).publishEvent(any());
     }
 
@@ -91,7 +94,7 @@ class AFitFileReadTwiceKeepsOneSetOfSamplesTest {
 
         importer.importJob(job);
 
-        verify(samples).write(eq(WORKOUT), eq(ATHLETE), any());
+        verify(samples).accept(eq(ATHLETE), eq(WORKOUT), any(), any(), any());
     }
 
     @Test
@@ -101,6 +104,6 @@ class AFitFileReadTwiceKeepsOneSetOfSamplesTest {
 
         importer.importJob(job);
 
-        verify(samples).write(eq(WORKOUT), eq(ATHLETE), any());
+        verify(samples).accept(eq(ATHLETE), eq(WORKOUT), any(), any(), any());
     }
 }

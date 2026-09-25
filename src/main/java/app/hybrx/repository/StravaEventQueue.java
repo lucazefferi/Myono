@@ -6,6 +6,7 @@ import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -89,6 +90,32 @@ public class StravaEventQueue {
                         LIMIT ?)
                 RETURNING dedup_key, provider_user_id, external_object_id, event_type, attempts
                 """, this::map, batch);
+    }
+
+    /**
+     * Where one row stands - {@code PENDING}, {@code DONE} or {@code FAILED} - or empty when there is
+     * none, never queued or already purged.
+     *
+     * <p>Read by the page of a Strava workout without charts ({@code StravaCharts.askFor}), to say
+     * whether they are on their way or Strava had none.
+     */
+    public Optional<String> statusOf(String dedupKey) {
+        return jdbc.query("SELECT status FROM provider_events WHERE dedup_key = ?",
+                (rs, row) -> rs.getString(1), dedupKey).stream().findFirst();
+    }
+
+    /**
+     * A row that ran out of attempts, worked again from the start.
+     *
+     * <p>Only a {@code FAILED} one: a row still pending is already coming, and a finished one is a
+     * receipt. Asked for by an athlete opening the page it was for - the moment worth one more try.
+     */
+    public void rearm(String dedupKey) {
+        jdbc.update("""
+                UPDATE provider_events
+                   SET status = 'PENDING', attempts = 0, next_attempt_at = now(), last_error = NULL
+                 WHERE dedup_key = ? AND status = 'FAILED'
+                """, dedupKey);
     }
 
     /** Imported: the row stays as the receipt it also is, so a late retry is still a duplicate. */

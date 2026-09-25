@@ -19,6 +19,7 @@ import app.hybrx.service.ActivityQueryService;
 import app.hybrx.service.ActivityService;
 import app.hybrx.service.DashboardService;
 import app.hybrx.service.TelemetryQueryService;
+import app.hybrx.service.strava.StravaCharts;
 
 /**
  * Il modulo del tempo effettivo: tre caselle, tutte vuote è tornare al tempo del dispositivo, e i
@@ -35,7 +36,7 @@ class TheEffectiveTimeFormTest {
         CurrentUserProvider users = mock(CurrentUserProvider.class);
         when(users.get()).thenReturn(new CurrentUser(athlete, "a@example.com", "A", null));
         return new ActivityController(mock(ActivityQueryService.class), activities, dashboard,
-                mock(TelemetryQueryService.class), users);
+                mock(TelemetryQueryService.class), users, mock(StravaCharts.class));
     }
 
     @Test

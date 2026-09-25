@@ -364,6 +364,34 @@ class TheWholePageRendersTest {
     }
 
     /**
+     * Un allenamento di Strava senza grafici li ha chiesti a Strava: la carta dice che stanno
+     * arrivando, o che Strava non li ha - non la frase «per ora non importiamo tramite
+     * sincronizzazione», che per Strava non è più vera.
+     */
+    @Test
+    @DisplayName("un allenamento di Strava senza grafici dice che arrivano, o che Strava non li ha")
+    void aStravaWorkoutSaysWhereItsChartsAre() {
+        assertThat(renderAsked(app.hybrx.service.strava.StravaCharts.Asked.COMING))
+                .contains("I grafici stanno arrivando da Strava")
+                .doesNotContain("tramite sincronizzazione");
+        assertThat(renderAsked(app.hybrx.service.strava.StravaCharts.Asked.NONE))
+                .contains("Strava non ha i valori secondo per secondo di questa attività.")
+                .doesNotContain("tramite sincronizzazione");
+    }
+
+    private static String renderAsked(app.hybrx.service.strava.StravaCharts.Asked asked) {
+        return render("activity/detail", context -> {
+            context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
+                    java.time.Instant.parse("2026-09-25T09:35:00Z"), "RUNNING", 1739, 6010.0,
+                            289.3, 158, null, null, null, List.of(),
+                    "STRAVA", "123", 1739, false));
+            context.setVariable("hasDetailedData", false);
+            context.setVariable("chartsFromStrava", asked);
+            context.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        });
+    }
+
+    /**
      * Sotto ai grafici, fino a quando restano: il file caricato si butta dopo l'import, quindi i
      * campioni nel database sono l'unica copia del dettaglio, e spariscono dopo 13 mesi. Chiesto il
      * 23/09: <i>«specifica che i valori telemetrici sono disponibili per 13 mesi»</i>.

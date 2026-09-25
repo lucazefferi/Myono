@@ -1,0 +1,183 @@
+package app.hybrx.service;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.hybrx.dto.ParsedSample;
+import app.hybrx.repository.TelemetryBatchWriter;
+import app.hybrx.repository.TelemetryQueryRepository;
+
+/**
+ * La porta da cui entrano le serie secondo per secondo di un allenamento, qualunque cosa le porti:
+ * un file {@code .FIT}, Strava, e domani il telefono ({@code docs/lavoro/DA-FARE.md} §22).
+ *
+ * <p>Chiesto il 25/09: i grafici da Strava, <i>«quanti più dati possibili»</i>, e <i>«predisponi il
+ * codice in modo che in futuro [...] importeremo quanti più dati possibili anche tramite Apple e
+ * Google»</i>. Una porta sola perché le regole sono le stesse per tutte le fonti, e una seconda copia
+ * è quella che se ne dimentica una ({@code EverySeriesComesThroughTheIntakeTest}):
+ * <ul>
+ *   <li><b>dentro all'allenamento</b>: una lettura datata fuori dalla sua sessione, più un minuto, non
+ *       è sua - un orologio rotto, o qualcuno che riempie il disco;</li>
+ *   <li><b>al più {@link #MOST_SAMPLES_KEPT}</b>, diradate in modo uniforme tenendo la prima e
+ *       l'ultima: mezzo milione di letture da un file valido riempivano il volume del database
+ *       (scan S-088);</li>
+ *   <li><b>un valore impossibile si toglie</b>, lui e non la lettura: 255 battiti è il segnaposto di
+ *       una fascia che ha perso il contatto, non un battito;</li>
+ *   <li><b>le serie di un allenamento si scrivono una volta</b>: vince la prima fonte arrivata. Un
+ *       {@code .FIT} che arriva dopo Strava, o Strava dopo un {@code .FIT}, troverebbe i suoi secondi
+ *       già scritti, e ogni secondo conterebbe due volte nei grafici e nel tempo per zona - è
+ *       successo il 24/09, con lo stesso file riletto.</li>
+ * </ul>
+ *
+ * <p><b>Solo la dinamica dell'allenamento</b>: battito, velocità e passo, potenza, cadenza, quota,
+ * distanza. <i>«Dati esclusivamente relativi alla dinamica degli allenamenti, prestazioni, frequenze
+ * cardiache e quanto ne consegue, non i dati dell'utente»</i> (Luca, 25/09). {@link ParsedSample}
+ * non ha la posizione né niente della persona, quindi il percorso GPS non può entrare da qui: non c'è
+ * un campo dove metterlo.
+ */
+@Service
+public class TelemetryIntake {
+
+    /**
+     * At most this many samples of one workout are stored.
+     *
+     * <p>Three times the points a chart draws ({@link TelemetryQueryService#MAX_POINTS}), which is
+     * also every second of an hour: a longer session keeps a reading every few seconds, and the
+     * heart-rate zones count the seconds between readings rather than the readings, so they stay
+     * right.
+     */
+    public static final int MOST_SAMPLES_KEPT = 3_600;
+
+    /** How far outside its own session a reading may sit and still be the session's. */
+    private static final Duration SESSION_MARGIN = Duration.ofMinutes(1);
+
+    /** What happened to a series handed in. */
+    public enum Outcome {
+        /** Written: the workout had no series, and now it has this one. */
+        WRITTEN,
+        /** The workout already had its series, from this source or another: nothing written. */
+        ALREADY_THERE,
+        /** Nothing left once the readings outside the workout and the empty ones were dropped. */
+        NOTHING_USABLE
+    }
+
+    /** The outcome, and how many rows it wrote. */
+    public record Result(Outcome outcome, int written) {
+    }
+
+    private final TelemetryQueryRepository telemetry;
+    private final TelemetryBatchWriter writer;
+    private final TelemetryQueryService charts;
+
+    public TelemetryIntake(TelemetryQueryRepository telemetry, TelemetryBatchWriter writer,
+            TelemetryQueryService charts) {
+        this.telemetry = telemetry;
+        this.writer = writer;
+        this.charts = charts;
+    }
+
+    /**
+     * Whether this workout still has no series: asked before spending a provider's quota on one.
+     */
+    public boolean needsSeries(UUID userId, UUID activityId) {
+        return !telemetry.hasSamples(activityId, userId);
+    }
+
+    /**
+     * Takes the series of one workout, once.
+     *
+     * <p>In the caller's transaction when there is one - a {@code .FIT} commits its workout and its
+     * samples together - and in one of its own otherwise. The workout is locked before the question
+     * "has it a series already?": two sources at the same moment - a {@code .FIT} uploaded while
+     * Strava's series are arriving - would otherwise both hear "no" and both write.
+     *
+     * @param start           when the workout began: readings before it, less a minute, are dropped
+     * @param durationSeconds how long it lasted, pauses included; null keeps every reading after the
+     *     start
+     */
+    @Transactional
+    public Result accept(UUID userId, UUID activityId, Instant start, Integer durationSeconds,
+            List<ParsedSample> samples) {
+        writer.lock(activityId);
+        if (telemetry.hasSamples(activityId, userId)) {
+            return new Result(Outcome.ALREADY_THERE, 0);
+        }
+        List<ParsedSample> kept = samplesToKeep(start, durationSeconds, samples);
+        if (kept.isEmpty()) {
+            return new Result(Outcome.NOTHING_USABLE, 0);
+        }
+        int written = writer.write(activityId, userId, kept);
+        // A chart asked for before the series existed would otherwise stay empty in the cache.
+        charts.forget(userId, activityId);
+        return new Result(Outcome.WRITTEN, written);
+    }
+
+    /**
+     * The readings a workout keeps: plausible, in order, inside its own session, at most
+     * {@link #MOST_SAMPLES_KEPT}, thinned evenly with the first and the last always kept.
+     */
+    static List<ParsedSample> samplesToKeep(Instant start, Integer durationSeconds,
+            List<ParsedSample> samples) {
+        Instant from = start == null ? null : start.minus(SESSION_MARGIN);
+        Instant to = start == null || durationSeconds == null
+                ? null : start.plusSeconds(durationSeconds).plus(SESSION_MARGIN);
+        List<ParsedSample> inside = samples.stream()
+                .filter(Objects::nonNull)
+                .filter(sample -> sample.time() != null)
+                .filter(sample -> from == null || !sample.time().isBefore(from))
+                .filter(sample -> to == null || !sample.time().isAfter(to))
+                .map(TelemetryIntake::plausible)
+                .filter(Objects::nonNull)
+                .sorted(Comparator.comparing(ParsedSample::time))
+                .toList();
+        if (inside.size() <= MOST_SAMPLES_KEPT) {
+            return inside;
+        }
+        // Every step-th reading up to the last, which is kept apart: at most MOST_SAMPLES_KEPT.
+        int step = Math.ceilDiv(inside.size() - 1, MOST_SAMPLES_KEPT - 1);
+        List<ParsedSample> kept = new ArrayList<>(MOST_SAMPLES_KEPT);
+        for (int i = 0; i < inside.size() - 1; i += step) {
+            kept.add(inside.get(i));
+        }
+        kept.add(inside.get(inside.size() - 1));
+        return kept;
+    }
+
+    /**
+     * The reading with every impossible value taken out, or null when nothing is left.
+     *
+     * <p>Wide on purpose: the limits keep out what no body and no bicycle does - a heartbeat of 255
+     * or of zero, a negative power, a runner at a hundred and fifty kilometres an hour - not what a
+     * good athlete does on a good day. The pace follows the speed it comes from.
+     */
+    static ParsedSample plausible(ParsedSample sample) {
+        Integer heartRate = within(sample.heartRate(), 25, 250);
+        Float speed = within(sample.speedMs(), 0f, 40f);
+        Float pace = speed == null && sample.speedMs() != null ? null : within(sample.paceSecKm(), 60f, 3_600f);
+        Integer power = within(sample.powerWatts(), 0, 3_000);
+        Integer cadence = within(sample.cadence(), 0, 300);
+        Float altitude = within(sample.altitudeM(), -500f, 9_000f);
+        Float distance = within(sample.distanceM(), 0f, 1_000_000f);
+        if (heartRate == null && speed == null && pace == null && power == null && cadence == null
+                && altitude == null && distance == null) {
+            return null;
+        }
+        return new ParsedSample(sample.time(), heartRate, speed, pace, power, cadence, altitude, distance);
+    }
+
+    private static Integer within(Integer value, int low, int high) {
+        return value == null || value < low || value > high ? null : value;
+    }
+
+    private static Float within(Float value, float low, float high) {
+        return value == null || value.isNaN() || value < low || value > high ? null : value;
+    }
+}

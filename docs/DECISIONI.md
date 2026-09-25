@@ -317,6 +317,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-21 — Un pacchetto iOS non firmato, e la correzione di una cosa che avevo detto sbagliata
 - 2026-09-22 — La salute ha la riga di Strava, e il monitor la freccina di tutti
 - 2026-09-24 (10) — Giro 2 dello scan, lotto 5: il pilota firmato, e cosa la pagina non può chiamare
+- 2026-09-25 (19) — I grafici arrivano anche da Strava, e ogni serie entra da una porta sola
 
 ### Sicurezza, dati e produzione
 
@@ -20094,3 +20095,77 @@ viste fallire con tre mutazioni del servizio; `AnEffectiveTimeSurvivesTheNextImp
 PostgreSQL, un nuovo invio con lo stesso id esterno e un tempo in movimento diverso;
 `TheEffectiveTimeFormTest` (le caselle); `TheWholePageRendersTest.theEffectiveTimeIsOffered`; la
 pagina guardata a 360 px nei due temi.
+
+## 2026-09-25 (19) — I grafici arrivano anche da Strava, e ogni serie entra da una porta sola
+
+**Da dove viene.** La corsa del mattino, arrivata da Strava: *«l'attività è di oggi perché dice che
+i grafici non sono disponibili?»*. Un import da Strava salvava solo il riepilogo; i valori secondo
+per secondo li scriveva solo il caricamento di un `.FIT`. Luca, lo stesso pomeriggio: prima *«per ora
+lascia perdere Strava tanto lo toglieremo»*, poi *«se strava manda dati telemetrici prendili
+assolutamente»*, *«quanti più dati possibili Strava riesce a pescare, noi li dobbiamo importare»*, e
+*«predisponi il codice in modo che in futuro [...] importeremo quanti più dati possibili anche
+tramite Apple e Google, dati esclusivamente relativi alla dinamica degli allenamenti [...], non i
+dati dell'utente»*.
+
+**Cosa si prende da Strava.** I suoi flussi, con una chiamata per attività: tempo, distanza, quota,
+velocità (e il passo da lei), battito, cadenza, potenza (`StravaStreams`). Sono tutti quelli che
+hanno già una colonna in `telemetry_samples`, e i grafici che c'erano li disegnano senza cambiare
+niente.
+
+**Cosa no, e perché.**
+- **La posizione** (`latlng`): il dato più sensibile che l'app potrebbe tenere, e non ne tiene
+  nessuno (DA-FARE §13.2). Non si chiede nemmeno.
+- **Temperatura e pendenza** (`temp`, `grade_smooth`): Strava le ha, ma vogliono due colonne nuove
+  sulla tabella dei campioni, che è di TimescaleDB e compressa. Il banco locale gira senza
+  TimescaleDB e la CI oggi non parte: una migrazione che fallisce ferma l'avvio dell'applicazione, e
+  questa non si potrebbe provare prima della produzione. Si fanno quando la CI la può eseguire.
+- **Il tempo di contatto col suolo**, chiesto insieme agli altri: Strava non lo dà. Le «dinamiche di
+  corsa» di Garmin viaggiano solo nel `.FIT`, e oggi il `.FIT` non le legge.
+
+**Come arrivano: dalla coda, mai dentro a una richiesta.** Una chiamata in più per allenamento,
+sulla quota che l'applicazione divide fra tutti gli atleti (cento letture ogni quindici minuti,
+scan S-021). Quindi è una riga della coda che il webhook riempie già (`event_type = 'streams'`),
+lavorata dal poller con il suo passo, la sua attesa sui 429 e i suoi tentativi (`StravaCharts`):
+- dopo l'import di un allenamento nuovo, se non ha già una serie (un `.FIT` caricato prima);
+- per gli allenamenti importati prima di oggi, dalla loro pagina: la prima volta che si apre la
+  chiede, e la carta dice *«I grafici stanno arrivando da Strava: riapri la pagina fra un minuto»*;
+  quando Strava non ne ha (un allenamento scritto a mano sul suo sito), *«Strava non ha i valori
+  secondo per secondo di questa attività»*. Non una passata su tutti gli allenamenti di Strava:
+  spenderebbe settimane di quota su allenamenti che nessuno apre, davanti a quelli appena finiti.
+  Una richiesta fallita si riarma quando l'atleta riapre la pagina. Oltre i tredici mesi non si
+  chiede niente: la conservazione toglierebbe i campioni appena scritti.
+
+Dopo la scrittura si svuotano la cache dei grafici e quella della home, e **non** si ripubblica
+l'evento dell'import: fra i suoi ascoltatori c'è il consiglio del coach, che si riscriverebbe (e si
+pagherebbe) per un allenamento che conosce già.
+
+**Una porta sola per le serie** (`TelemetryIntake`), per il `.FIT`, per Strava e domani per il
+telefono. Le regole che il `.FIT` aveva per conto suo valgono per tutti: le letture dentro
+all'allenamento (più un minuto), al più 3.600 diradate in modo uniforme (scan S-088), un valore
+impossibile tolto e la lettura tenuta (255 battiti è il segnaposto di una fascia che ha perso il
+contatto). E una regola nuova: **le serie di un allenamento si scrivono una volta, vince la prima
+arrivata**. Un `.FIT` caricato dopo Strava, o Strava dopo un `.FIT`, avrebbe contato ogni secondo
+due volte nei grafici e nel tempo per zona, come il 24/09 con lo stesso file riletto. La domanda «ha
+già una serie?» e la scrittura stanno sotto un lucchetto per allenamento (advisory lock di
+PostgreSQL, dentro la transazione), perché due fonti nello stesso istante sentirebbero tutte e due
+«no». `ParsedSample` non ha la posizione né niente della persona: il GPS non può entrare di lì perché
+non c'è un campo dove metterlo. `EverySeriesComesThroughTheIntakeTest` rifiuta chi scrive campioni
+passando di lato.
+
+**Cosa cambia per il telefono.** La decisione del 19/09 (*«I reader nativi importano riepiloghi, non
+una seconda telemetria»*) resta com'è nel codice del telefono; la direzione adesso è la §22 di
+`docs/lavoro/DA-FARE.md`, e la metà del server - la porta - c'è già.
+
+**La frase della carta senza grafici.** Per un allenamento di Strava non vale più *«per ora non
+importiamo i grafici tramite sincronizzazione»*: dice che arrivano, o che Strava non li ha. Per il
+telefono, un allenamento scritto a mano o un `.FIT` scaduto resta la frase di Luca.
+
+**Le prove.** `TelemetryIntakeTest` (una serie sola, il lucchetto prima della domanda, i valori
+impossibili, la finestra, il taglio), `StravaStreamsTest`, `StravaChartsTest` (dopo l'import, il
+poller, la pagina, il 404), `StravaSyncServiceTest` (la riga «streams» va ai grafici; l'import li
+chiede), `TheActivityPageAsksStravaForItsChartsTest` (il controller vero),
+`TheWholePageRendersTest.aStravaWorkoutSaysWhereItsChartsAre`, `EverySeriesComesThroughTheIntakeTest`;
+sette mutazioni, ognuna rossa. `TheStravaChartsLandOnceIT` sul banco PostgreSQL: la pagina chiede
+una volta, il poller scarica una volta, i grafici si leggono, il riarmo e lo stato della coda. Non
+provato contro Strava vero: qui non c'è un collegamento.
+

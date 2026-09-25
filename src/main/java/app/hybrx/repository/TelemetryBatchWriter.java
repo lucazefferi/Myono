@@ -51,6 +51,19 @@ public class TelemetryBatchWriter {
     }
 
     /**
+     * Holds the series of one workout for the rest of the transaction: one writer at a time.
+     *
+     * <p>A transaction-scoped advisory lock, keyed on the workout: released by the commit or the
+     * rollback, never by hand. What it serialises is {@code TelemetryIntake}'s "has it a series
+     * already?" followed by the write - two sources at the same moment would otherwise both hear no.
+     * Two workouts that happen to fold onto the same key only wait for each other.
+     */
+    public void lock(UUID activityId) {
+        jdbcTemplate.query("SELECT pg_advisory_xact_lock(?)", resultSet -> null,
+                activityId.getMostSignificantBits() ^ activityId.getLeastSignificantBits());
+    }
+
+    /**
      * Writes every sample of one activity.
      *
      * <p>Runs in the caller's transaction, so telemetry and the activity row commit together: a

@@ -37,7 +37,7 @@ public class UploadService {
      *
      * <p>The hourly limit of the upload page bounded the requests, not the disk: ten requests of
      * twenty files an hour were enough to fill the database volume (scan S-088). With at most
-     * {@link FitImportService#MOST_SAMPLES_KEPT} readings kept per file, sixty files are some tens of
+     * {@link TelemetryIntake#MOST_SAMPLES_KEPT} readings kept per file, sixty files are some tens of
      * megabytes on the worst day of the worst athlete - and a year of history imported in a week.
      */
     static final int FILES_PER_DAY = 60;

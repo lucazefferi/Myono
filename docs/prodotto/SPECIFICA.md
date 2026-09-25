@@ -361,6 +361,16 @@ informativo senza vendor lock-in.
   > attività: *«Per ora non importiamo i grafici tramite sincronizzazione, ma solo tramite file .FIT:
   > a breve implementeremo l'importazione automatica dei grafici!»*. Prima diceva «non sono più
   > conservati» anche a una corsa arrivata da Strava la mattina stessa.
+  >
+  > **[v4.13] (2026-09-25)** **I grafici arrivano anche da Strava**: dopo l'import di un allenamento
+  > si scaricano i suoi flussi - tempo, distanza, quota, velocità e passo, battito, cadenza, potenza;
+  > mai la posizione - una volta sola, dalla coda di Strava. Un allenamento importato prima li chiede
+  > la prima volta che si apre, e la carta dice *«I grafici stanno arrivando da Strava: riapri la
+  > pagina fra un minuto»*, o *«Strava non ha i valori secondo per secondo di questa attività»*. La
+  > frase «per ora non importiamo...» resta per il telefono, un allenamento scritto a mano e un
+  > `.FIT` scaduto. Le serie di un allenamento si scrivono una volta sola, da qualunque fonte: vince
+  > la prima arrivata. Temperatura, pendenza e tempo di contatto col suolo non ancora
+  > (`docs/DECISIONI.md`, 2026-09-25 (19)).
 - Le serie sono servite da `GET /api/activities/{id}/telemetry` già **decimate lato
   server** a ~1.200 punti per serie (§8.6): il browser non riceve mai decine di
   migliaia di punti.

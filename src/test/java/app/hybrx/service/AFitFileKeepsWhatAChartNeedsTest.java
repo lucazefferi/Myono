@@ -2,7 +2,6 @@ package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import app.hybrx.dto.ParsedActivity;
 import app.hybrx.dto.ParsedSample;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -16,8 +15,9 @@ import org.junit.jupiter.api.Test;
  * <p><b>Scan S-088.</b> Un file valido da 2,86 MiB, scritto con l'SDK Garmin, portava mezzo milione di
  * letture, e l'import le scriveva tutte: una richiesta da venti file riempiva il volume del database e
  * l'applicazione si fermava per tutti. Ora un'attività tiene al massimo
- * {@link FitImportService#MOST_SAMPLES_KEPT} letture, diradate in modo uniforme, e solo quelle dentro
- * la sua sessione.
+ * {@link TelemetryIntake#MOST_SAMPLES_KEPT} letture, diradate in modo uniforme, e solo quelle dentro
+ * la sua sessione. Dal 25/09 la regola sta nell'ingresso delle serie ({@link TelemetryIntake}) e
+ * vale per ogni fonte, Strava e domani il telefono; il caso da cui è nata resta questo.
  */
 class AFitFileKeepsWhatAChartNeedsTest {
 
@@ -27,9 +27,8 @@ class AFitFileKeepsWhatAChartNeedsTest {
         return new ParsedSample(time, 140, null, null, null, null, null, null);
     }
 
-    private static ParsedActivity session(int durationSeconds, List<ParsedSample> samples) {
-        return new ParsedActivity(START, "RUNNING", durationSeconds, durationSeconds, null, null,
-                null, null, null, null, null, null, samples);
+    private static List<ParsedSample> kept(int durationSeconds, List<ParsedSample> samples) {
+        return TelemetryIntake.samplesToKeep(START, durationSeconds, samples);
     }
 
     @Test
@@ -40,12 +39,12 @@ class AFitFileKeepsWhatAChartNeedsTest {
             samples.add(at(START.plusSeconds(second)));
         }
 
-        List<ParsedSample> kept = FitImportService.samplesToKeep(session(499_999, samples));
+        List<ParsedSample> kept = kept(499_999, samples);
 
-        assertThat(kept).hasSizeLessThanOrEqualTo(FitImportService.MOST_SAMPLES_KEPT)
-                .hasSizeGreaterThan(FitImportService.MOST_SAMPLES_KEPT - 2);
-        assertThat(kept.get(0)).isSameAs(samples.get(0));
-        assertThat(kept.get(kept.size() - 1)).isSameAs(samples.get(samples.size() - 1));
+        assertThat(kept).hasSizeLessThanOrEqualTo(TelemetryIntake.MOST_SAMPLES_KEPT)
+                .hasSizeGreaterThan(TelemetryIntake.MOST_SAMPLES_KEPT - 2);
+        assertThat(kept.get(0)).isEqualTo(samples.get(0));
+        assertThat(kept.get(kept.size() - 1)).isEqualTo(samples.get(samples.size() - 1));
     }
 
     @Test
@@ -58,7 +57,7 @@ class AFitFileKeepsWhatAChartNeedsTest {
         samples.add(at(START.plusSeconds(10L * 365 * 24 * 3600)));
         samples.add(at(START.minusSeconds(3600)));
 
-        List<ParsedSample> kept = FitImportService.samplesToKeep(session(600, samples));
+        List<ParsedSample> kept = kept(600, samples);
 
         assertThat(kept).hasSize(600).allSatisfy(sample ->
                 assertThat(sample.time()).isBetween(START, START.plusSeconds(600)));
@@ -72,6 +71,6 @@ class AFitFileKeepsWhatAChartNeedsTest {
             samples.add(at(START.plusSeconds(second)));
         }
 
-        assertThat(FitImportService.samplesToKeep(session(1800, samples))).isEqualTo(samples);
+        assertThat(kept(1800, samples)).isEqualTo(samples);
     }
 }

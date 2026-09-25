@@ -49,6 +49,22 @@ public class StravaClient {
     }
 
     /**
+     * One activity's streams: its second-by-second series, keyed by type ({@link StravaStreams}).
+     *
+     * <p>A 404 when Strava has none - a workout typed in on its site - which the caller treats as an
+     * answer rather than a failure.
+     */
+    public JsonNode streams(String accessToken, long id) {
+        return http.get()
+                .uri(uri -> uri.path("/api/v3/activities/{id}/streams")
+                        .queryParam("keys", StravaStreams.KEYS)
+                        .queryParam("key_by_type", true)
+                        .build(id))
+                .header("Authorization", "Bearer " + accessToken)
+                .retrieve().body(JsonNode.class);
+    }
+
+    /**
      * Tells Strava to forget this authorization.
      *
      * <p>{@code /oauth/revoke} rather than {@code /oauth/deauthorize}: since 1 June 2026 revoke is

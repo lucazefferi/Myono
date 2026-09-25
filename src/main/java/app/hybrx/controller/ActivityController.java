@@ -10,12 +10,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.hybrx.dto.ActivityDetail;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.ActivityQueryService;
 import app.hybrx.service.TelemetryQueryService;
 import app.hybrx.service.ActivityService;
 import app.hybrx.service.DashboardService;
+import app.hybrx.service.strava.StravaCharts;
 
 /**
  * Activity detail and deletion (RF-08).
@@ -41,28 +43,38 @@ public class ActivityController {
     private final DashboardService dashboard;
     private final TelemetryQueryService telemetryQueries;
     private final CurrentUserProvider currentUserProvider;
+    private final StravaCharts stravaCharts;
 
     public ActivityController(
             ActivityQueryService activityQueries,
             ActivityService activities,
             DashboardService dashboard,
             TelemetryQueryService telemetryQueries,
-            CurrentUserProvider currentUserProvider) {
+            CurrentUserProvider currentUserProvider,
+            StravaCharts stravaCharts) {
         this.activityQueries = activityQueries;
         this.activities = activities;
         this.dashboard = dashboard;
         this.telemetryQueries = telemetryQueries;
         this.currentUserProvider = currentUserProvider;
+        this.stravaCharts = stravaCharts;
     }
 
     @GetMapping("/activities/{id}")
     public String detail(@PathVariable UUID id, Model model) {
         CurrentUser user = currentUserProvider.get();
-        model.addAttribute("activity", activityQueries.detail(id, user.id()));
-        // Charts only make sense while the samples behind them exist, and they often do not: a sync
-        // (Strava, the phone) brings the summary only, and past the retention window a .FIT's samples
-        // are gone. The page says so rather than showing an empty card.
-        model.addAttribute("hasDetailedData", telemetryQueries.hasDetailedData(id, user.id()));
+        ActivityDetail activity = activityQueries.detail(id, user.id());
+        model.addAttribute("activity", activity);
+        // Charts only make sense while the samples behind them exist, and they often do not: the
+        // phone brings the summary only, and past the retention window a .FIT's samples are gone.
+        // The page says so rather than showing an empty card.
+        boolean detailed = telemetryQueries.hasDetailedData(id, user.id());
+        model.addAttribute("hasDetailedData", detailed);
+        if (!detailed) {
+            // A Strava workout asks Strava for them - once, through the queue (StravaCharts) - and
+            // the page says they are on their way, or that Strava had none.
+            model.addAttribute("chartsFromStrava", stravaCharts.askFor(user.id(), activity));
+        }
         return "activity/detail";
     }
 
