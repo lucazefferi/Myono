@@ -102,6 +102,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (6) — La passata di fine giornata: le correzioni del mattino riviste da fuori
 - 2026-09-25 (7) — Il contesto del coach, passi 1 e 2: sapere quanto la cache risparmia, e darle il prompt nell'ordine giusto
 - 2026-09-25 (8) — Il contesto del coach, passo 3: la storia lunga, quando la domanda la chiede
+- 2026-09-25 (9) — Al più dieci infortuni aperti, e il coach chiede quale è guarito
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -19648,3 +19649,36 @@ vanno a prendere il resto. Cinque cose però non arrivavano al coach per nessuna
 - **I carichi serie per serie della palestra** oltre ai conteggi: il prossimo candidato, se le
   domande sui carichi lo chiedono.
 - **Le conversazioni vecchie**: diventano note ogni notte, ed è la memoria che il coach già cerca.
+
+## 2026-09-25 (9) — Al più dieci infortuni aperti, e il coach chiede quale è guarito
+
+Deciso da Luca il 25/09: *«Massimo 10 infortuni aperti, poi ti dice che non [puoi]. […] anche il
+modello se trova un infortunio da inserire ma la persona ha già 10 deve chiedere quale cancellare
+tramite chat»*. Poi, sulla domanda se cancellare o segnare guarito: guarito, perché resta nello
+storico.
+
+**Prima.** Gli infortuni aperti non avevano un tetto, e la home e ogni coach li leggevano tutti a ogni
+richiesta (scan S-237). E il modello non poteva segnarne uno: un dolore raccontato in chat diventava
+una nota, che poi divergeva dall'infortunio segnato a mano sulla pagina.
+
+**Adesso.**
+- **Il tetto sta nel servizio** (`HistoryAndRecordsService.MOST_OPEN_INJURIES = 10`), non nella
+  pagina: vale per la pagina, per il coach e per ogni strada che verrà. Vale anche per **riaprirne
+  uno guarito**, che è un altro modo di averne uno aperto in più. La pagina dice perché non l'ha
+  scritto.
+- **Il coach propone l'infortunio** (`proposeInjury`), con la conferma dell'atleta come ogni altra
+  cosa che scrive. Con dieci aperti lo strumento non propone niente: li elenca, e il coach chiede
+  quale è guarito. Detto quale, **una proposta sola** lo segna guarito da oggi e aggiunge il nuovo,
+  così l'atleta conferma una volta. Tutto ricontrollato al sì: fra la proposta e la conferma
+  l'atleta può averne aggiunti dalla pagina.
+- **Le regole del coach** dicono di proporre l'infortunio per un dolore che dura, e di non farlo per
+  l'indolenzimento dopo una seduta.
+
+**Non fatto, di proposito.**
+- **Il lucchetto:** due richieste nello stesso istante possono passare il tetto di uno. Un
+  undicesimo scritto con due dita insieme non vale un lucchetto sull'atleta.
+- **L'estrazione delle note dai check-up e dalla chat** scrive ancora «dolore al ginocchio» come
+  nota. Portarla sugli infortuni è la parte del riordino delle note (gare, obiettivi, infortuni) che
+  aspetta il suo «adesso o in lista».
+- **Gli atleti che ne hanno già più di dieci aperti** non perdono niente: il tetto ferma solo i
+  nuovi.

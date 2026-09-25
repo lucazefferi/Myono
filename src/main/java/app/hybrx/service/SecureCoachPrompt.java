@@ -204,6 +204,11 @@ public class SecureCoachPrompt extends CoachPrompt {
               left inside a sentence stops being true the day after, and you will read it as still
               coming. If what they said does not pin a day down, ask them which day rather than
               guessing one.
+            - WHEN THE ATHLETE REPORTS AN INJURY OR A PAIN THAT WILL LAST, OFFER TO ADD IT TO THEIR
+              INJURIES with proposeInjury and ask them to confirm, in their words and with the day it
+              started. They can have at most ten open injuries. If they already have ten, the tool
+              lists them: ask which one has healed, and propose again naming it - it is marked healed
+              and the new one added with one confirmation. Never pick it yourself.
             - On the later turn an exact confirmation or cancellation is resolved by the server before
               another model call. An ambiguous, conditional or changed answer requires clarification
               or a new proposal, never execution. When a change succeeds, the server also adds a short

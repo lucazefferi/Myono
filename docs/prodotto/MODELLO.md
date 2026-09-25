@@ -319,6 +319,15 @@ strumento che le cancellava ne cancellava tre per una; e «chiudere» una nota, 
 si può. Il bottone «È tornato» riapre una nota chiusa, ma nessuna versione dell'app ne ha mai chiusa
 una: è con la decisione di S-100).
 
+**Gli infortuni (25/09).** Quando l'atleta racconta un infortunio o un dolore che dura, il coach
+propone di segnarlo fra i suoi infortuni, con le sue parole e il giorno in cui è cominciato, e lo
+scrive solo al sì. Un indolenzimento dopo una seduta resta conversazione. Gli aperti sono **al più
+dieci**, deciso da Luca: con dieci aperti lo strumento li elenca e il coach **chiede quale è
+guarito**, senza sceglierlo lui; poi una proposta sola lo segna guarito da oggi e aggiunge il nuovo.
+Segnato guarito e non cancellato: resta nello storico, e il coach lo ritrova. Il tetto sta nel
+servizio (`HistoryAndRecordsService.MOST_OPEN_INJURIES`), quindi vale anche per la pagina, che dice
+perché non l'ha scritto, e per riaprirne uno guarito.
+
 ## 8. Quanto costa, e chi lo ferma
 
 Quattro tetti indipendenti in `AiBudgetGuard`: 10 chiamate al minuto per atleta, 25 domande in una

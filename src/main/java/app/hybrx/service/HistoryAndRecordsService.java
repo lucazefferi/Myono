@@ -466,10 +466,29 @@ public class HistoryAndRecordsService {
         return injuries.findByUserIdAndResolvedOnIsNullOrderByStartedOnDesc(userId);
     }
 
+    /**
+     * Quanti infortuni aperti può avere un atleta. Deciso da Luca il 25/09: <i>«Massimo 10
+     * infortuni aperti, poi ti dice che non puoi»</i>. Quelli guariti non contano: restano nello
+     * storico. Senza un tetto la home e ogni coach li leggevano tutti a ogni richiesta (scan S-237).
+     */
+    public static final int MOST_OPEN_INJURIES = 10;
+
+    /** Vero finché ne ha meno di {@value #MOST_OPEN_INJURIES} aperti. */
+    @Transactional(readOnly = true)
+    public boolean hasRoomForAnOpenInjury(UUID userId) {
+        return injuries.countByUserIdAndResolvedOnIsNull(userId) < MOST_OPEN_INJURIES;
+    }
+
+    /**
+     * Ne scrive uno nuovo, aperto - o niente, quando il nome o la data mancano o quando ne ha già
+     * {@value #MOST_OPEN_INJURIES} aperti. Il tetto sta qui e non nella pagina, così vale per il
+     * coach e per ogni strada che verrà. Due richieste nello stesso istante possono passarlo di uno:
+     * un undicesimo scritto con due dita contemporaneamente non vale un lucchetto.
+     */
     @Transactional
     public java.util.Optional<UUID> hurt(UUID userId, String name, LocalDate startedOn,
             String note) {
-        if (name == null || name.isBlank() || startedOn == null) {
+        if (name == null || name.isBlank() || startedOn == null || !hasRoomForAnOpenInjury(userId)) {
             return java.util.Optional.empty();
         }
         // Tagliati come li taglia la pagina (TextLimits): senza, una richiesta scritta a mano
@@ -486,11 +505,17 @@ public class HistoryAndRecordsService {
      *
      * <p>Riaprirlo deve essere possibile: una spunta messa con il pollice su un infortunio che non
      * è passato è un errore normale, e un'applicazione che non lo lascia disfare costringe a
-     * cancellare e riscrivere tutto.
+     * cancellare e riscrivere tutto. Ma riaprirne uno è averne uno aperto in più, quindi con
+     * {@value #MOST_OPEN_INJURIES} già aperti non si riapre.
+     *
+     * @return falso quando non è suo, o quando riaprirlo passerebbe il tetto
      */
     @Transactional
     public boolean healed(UUID userId, UUID injuryId, LocalDate when) {
         return injuries.findByIdAndUserId(injuryId, userId).map(injury -> {
+            if (when == null && injury.isResolved() && !hasRoomForAnOpenInjury(userId)) {
+                return false;
+            }
             injury.resolvedOn(when);
             return true;
         }).orElse(false);

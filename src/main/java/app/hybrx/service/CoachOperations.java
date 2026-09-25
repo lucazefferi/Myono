@@ -29,6 +29,7 @@ import app.hybrx.dto.NutritionDay;
 import app.hybrx.dto.OpenSessions;
 import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.dto.WrittenDiet;
+import app.hybrx.model.AthleteInjury;
 import app.hybrx.model.AthleteGoal;
 import app.hybrx.model.ChatConversation;
 import app.hybrx.model.EventKind;
@@ -58,6 +59,9 @@ public class CoachOperations {
     private static final String EVENT_CREATE = "EVENT_CREATE";
     /** Quello che resta della settimana, riorganizzato tutto insieme (vedi {@link WeekRearranger}). */
     private static final String WEEK_REARRANGE = "WEEK_REARRANGE";
+
+    /** Un infortunio nuovo, e quello da segnare guarito quando ne ha già dieci aperti. */
+    private static final String INJURY_CREATE = "INJURY_CREATE";
 
     /** Per quanto si può tornare indietro da una riorganizzazione: la settimana dopo è un'altra. */
     private static final java.time.Duration UNDO_LIFETIME = java.time.Duration.ofDays(7);
@@ -89,6 +93,7 @@ public class CoachOperations {
     private final AthleteEventService events;
     /** What checks a date the model proposes before the athlete says yes to it. */
     private final CoachTopicPolicy topicPolicy;
+    private final HistoryAndRecordsService history;
     private final WeekRearrangementService rearrangements;
 
     /**
@@ -103,8 +108,9 @@ public class CoachOperations {
             ObjectProvider<GymPlanWriter> gymWriters, ObjectMapper json,
             AthleteLanguage language, MessageSource messages, AthleteClock clock,
             AthleteEventService events, WeekRearrangementService rearrangements,
-            CoachTopicPolicy topicPolicy) {
+            CoachTopicPolicy topicPolicy, HistoryAndRecordsService history) {
         this.topicPolicy = topicPolicy;
+        this.history = history;
         this.conversations = conversations;
         this.pending = pending;
         this.users = users;
@@ -464,6 +470,78 @@ public class CoachOperations {
                 eventSummary(what, day, name, theirNote, locale));
     }
 
+    /**
+     * Propone di segnare un infortunio fra quelli dell'atleta, da confermare con un sì.
+     *
+     * <p>Deciso il 25/09: il coach che sente di un dolore che dura propone l'infortunio, con la
+     * conferma dell'atleta come ogni altra cosa che scrive. E al più dieci aperti (<i>«se la persona
+     * ha già 10 deve chiedere quale cancellare tramite chat»</i>): senza {@code healInjuryId} e con
+     * dieci aperti non si propone niente, lo strumento restituisce l'elenco e il coach chiede quale è
+     * guarito. Con l'id di uno dei suoi aperti la proposta è una sola - quello guarito da oggi, questo
+     * nuovo - e una conferma sola le applica tutte e due. Segnato guarito e non cancellato, deciso lo
+     * stesso giorno: resta nello storico, e il coach lo ritrova.
+     *
+     * @param name come lo chiama l'atleta
+     * @param isoStartedOn da quando, YYYY-MM-DD, oggi o prima
+     * @param note quello che ha aggiunto, o null
+     * @param healInjuryId uno dei suoi infortuni aperti da segnare guarito, o null
+     */
+    public Map<String, Object> proposeInjury(String name, String isoStartedOn, String note,
+            String healInjuryId, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        Locale locale = localeFor(userId);
+
+        LocalDate since = isoStartedOn == null ? null : parseDate(isoStartedOn);
+        if (since == null) {
+            return Map.of("status", "rejected", "reason", "start_day_required");
+        }
+        if (since.isAfter(clock.today(userId))) {
+            return Map.of("status", "rejected", "reason", "day_in_the_future");
+        }
+        if (name == null || name.isBlank()) {
+            return Map.of("status", "rejected", "reason", "name_required");
+        }
+        String what = name.strip();
+        String theirNote = note == null || note.isBlank() ? null : note.strip();
+        // Come per le date segnate: nome e nota li scrive il modello e vanno in ogni prompt, quindi
+        // quello che il controllo non mostrerebbe non si propone (S-127).
+        if (!topicPolicy.passes(theirNote == null ? what : what + "\n" + theirNote, "injury")) {
+            return Map.of("status", "rejected", "reason", "not_allowed");
+        }
+
+        AthleteInjury toHeal = null;
+        if (healInjuryId != null && !healInjuryId.isBlank()) {
+            toHeal = history.openInjuries(userId).stream()
+                    .filter(open -> open.getId().toString().equals(healInjuryId.strip()))
+                    .findFirst().orElse(null);
+            if (toHeal == null) {
+                return Map.of("status", "rejected", "reason", "injury_not_open");
+            }
+        } else if (!history.hasRoomForAnOpenInjury(userId)) {
+            return Map.of("status", "rejected", "reason", "too_many_open_injuries",
+                    "most", HistoryAndRecordsService.MOST_OPEN_INJURIES,
+                    "openInjuries", history.openInjuries(userId).stream()
+                            .map(open -> Map.of("injuryId", open.getId().toString(),
+                                    "name", open.getName(), "since", open.getStartedOn().toString()))
+                            .toList(),
+                    "whatToDo", "Tell the athlete they already have the most open injuries, list "
+                            + "these by name, and ask which one has healed. Then propose again with "
+                            + "its injuryId as healInjuryId. Never choose one yourself.");
+        }
+
+        var payload = new InjuryPayload(what, since.toString(), theirNote,
+                toHeal == null ? null : toHeal.getId());
+        String summary = message(locale, "chat.action.summary.injuryCreate", what, fullDay(since, locale));
+        if (theirNote != null) {
+            summary += " " + message(locale, "chat.action.summary.eventNote", theirNote);
+        }
+        if (toHeal != null) {
+            summary = message(locale, "chat.action.summary.injuryHeal", toHeal.getName()) + " " + summary;
+        }
+        return storePending(userId, conversationId, INJURY_CREATE, payload, summary);
+    }
+
     /** Classifies only a complete, unambiguous decision; everything else remains conversation. */
     PendingDecision pendingDecision(String currentMessage) {
         String normalized = normalizeDecision(currentMessage);
@@ -511,6 +589,7 @@ public class CoachOperations {
                     applyWeekSessionEdit(userId, conversation.getPendingActionPayload());
                 case EVENT_CREATE ->
                     applyAthleteEvent(userId, conversation.getPendingActionPayload());
+                case INJURY_CREATE -> applyInjury(userId, conversation.getPendingActionPayload());
                 case WEEK_REARRANGE ->
                     applyRearrangement(userId, conversation, conversation.getPendingActionPayload(),
                             now);
@@ -1122,6 +1201,34 @@ public class CoachOperations {
      * un tipo che un giorno si rilegge sbagliato. Una stringa ISO si rilegge in un modo solo.
      */
     public record AthleteEventPayload(String isoDay, EventKind kind, String title, String note) {
+    }
+
+    /** L'infortunio proposto, e quello da segnare guarito quando ne aveva già dieci aperti. */
+    public record InjuryPayload(String name, String isoStartedOn, String note, UUID healInjuryId) {
+    }
+
+    /**
+     * Segna guarito da oggi quello che l'atleta ha indicato, se c'era, e scrive il nuovo. Tutto
+     * ricontrollato adesso: fra la proposta e il sì l'atleta può averne aggiunti dalla pagina.
+     */
+    private Map<String, Object> applyInjury(UUID userId, String document) throws JsonProcessingException {
+        InjuryPayload payload = json.readValue(document, InjuryPayload.class);
+        LocalDate since = payload.isoStartedOn() == null ? null : parseDate(payload.isoStartedOn());
+        if (since == null) {
+            return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        }
+        if (payload.healInjuryId() != null) {
+            boolean stillOpen = history.openInjuries(userId).stream()
+                    .anyMatch(open -> open.getId().equals(payload.healInjuryId()));
+            if (!stillOpen || !history.healed(userId, payload.healInjuryId(), clock.today(userId))) {
+                return Map.of("status", "not_applied", "reason", "injury_not_open");
+            }
+        } else if (!history.hasRoomForAnOpenInjury(userId)) {
+            return Map.of("status", "not_applied", "reason", "too_many_open_injuries");
+        }
+        return history.hurt(userId, payload.name(), since, payload.note()).isPresent()
+                ? Map.of("status", "applied", "action", "injury_created")
+                : Map.of("status", "not_applied", "reason", "too_many_open_injuries");
     }
 
     /** Scrive la data proposta, e solo quella: nessun campo arriva dal turno che conferma. */

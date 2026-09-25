@@ -322,6 +322,28 @@ public class AiCoachToolCatalog {
         return operations.proposeAthleteEvent(isoDate, kind, title, note, context);
     }
 
+    @Tool(description = "Propose adding ONE injury to the athlete's injuries, for the athlete to "
+            + "confirm; never saved by this call. Use it when they report pain, an injury or a "
+            + "physical limitation that will last - not soreness after one session. name is what "
+            + "THEY call it; isoStartedOn is the day it started (YYYY-MM-DD, today or earlier; today "
+            + "if they did not say). They can have at most ten open injuries: if they already have "
+            + "ten, this returns them, and you must ask which one has healed and call this again "
+            + "with its injuryId as healInjuryId - that one is marked healed and the new one added "
+            + "with a single confirmation. Never choose it yourself. After proposing, show the "
+            + "returned summary and ask them to confirm.")
+    public Map<String, Object> proposeInjury(
+            @ToolParam(description = "What the athlete calls it, in their own words") String name,
+            @ToolParam(description = "The day it started, YYYY-MM-DD, today or earlier") String isoStartedOn,
+            @ToolParam(description = "Anything they added about it, or null", required = false)
+            String note,
+            @ToolParam(description = "The injuryId of an open injury the athlete said has healed, "
+                    + "only when they already have ten open; otherwise null", required = false)
+            String healInjuryId,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.proposeInjury(name, isoStartedOn, note, healInjuryId, context);
+    }
+
     @Tool(description = "Offer the athlete a shortcut to the screens where what they just said is "
             + "acted on - use it when they state a plan, a target or a change rather than ask a "
             + "question, and name one to three of: GOALS (what they are training for, races, "

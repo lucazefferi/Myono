@@ -50,6 +50,7 @@ class CoachOperationsTest {
     private PlannedSessionService planned;
     private AthleteClock clock;
     private AthleteEventService events;
+    private HistoryAndRecordsService history;
     private CoachOperations operations;
     private ChatConversation conversation;
 
@@ -58,6 +59,7 @@ class CoachOperationsTest {
     void setUp() {
         conversations = mock(ChatRepository.class);
         events = mock(AthleteEventService.class);
+        history = mock(HistoryAndRecordsService.class);
         users = mock(UserService.class);
         gymWriter = mock(GymPlanWriter.class);
         weekWriter = mock(PlanProposalService.class);
@@ -98,7 +100,7 @@ class CoachOperationsTest {
                 messageSource,
                 clock,
                 events,
-                mock(WeekRearrangementService.class), new CoachTopicPolicy());
+                mock(WeekRearrangementService.class), new CoachTopicPolicy(), history);
     }
 
     private ToolContext context(String currentMessage) {
@@ -493,5 +495,100 @@ class CoachOperationsTest {
                 .containsEntry("reason", "not_allowed");
         assertThat(conversation.getPendingActionType()).isNull();
         verify(events, never()).add(any(), any(), any(), any(), any(), any());
+    }
+
+    // ---------- gli infortuni (25/09: «Massimo 10 infortuni aperti … il modello deve chiedere quale») ----------
+
+    /** Un infortunio raccontato in chat si propone, e si scrive solo al sì dell'atleta. */
+    @Test
+    @DisplayName("un infortunio raccontato in chat si propone, e si scrive solo alla conferma")
+    void anInjuryIsProposedNotWritten() {
+        when(history.hasRoomForAnOpenInjury(athlete)).thenReturn(true);
+        java.time.LocalDate since = TODAY.minusDays(2);
+
+        Map<String, Object> proposed = operations.proposeInjury("Ginocchio destro", since.toString(),
+                "fa male in discesa", null, context("da due giorni mi fa male il ginocchio destro in discesa"));
+
+        assertThat(proposed).containsEntry("status", "confirmation_required");
+        assertThat(proposed.get("summary").toString()).contains("Ginocchio destro");
+        verify(history, never()).hurt(any(), any(), any(), any());
+
+        when(history.hurt(any(), any(), any(), any())).thenReturn(java.util.Optional.of(java.util.UUID.randomUUID()));
+        Map<String, Object> applied = operations.confirmPendingChange(context("Sì"));
+
+        assertThat(applied).containsEntry("status", "applied").containsEntry("action", "injury_created");
+        verify(history).hurt(athlete, "Ginocchio destro", since, "fa male in discesa");
+    }
+
+    /**
+     * Con dieci aperti non si propone: lo strumento li elenca, e il coach chiede quale è guarito.
+     * «Deve chiedere quale cancellare tramite chat» - segnato guarito e non cancellato, deciso lo
+     * stesso giorno: resta nello storico.
+     */
+    @Test
+    @DisplayName("con dieci aperti il coach riceve l'elenco e deve chiedere quale è guarito")
+    void atTenTheCoachMustAsk() {
+        when(history.hasRoomForAnOpenInjury(athlete)).thenReturn(false);
+        AthleteInjuryFixture open = new AthleteInjuryFixture(athlete, "Polpaccio sinistro");
+        when(history.openInjuries(athlete)).thenReturn(List.of(open.injury()));
+
+        Map<String, Object> refused = operations.proposeInjury("Ginocchio destro", TODAY.toString(),
+                null, null, context("mi fa male il ginocchio"));
+
+        assertThat(refused).containsEntry("status", "rejected")
+                .containsEntry("reason", "too_many_open_injuries");
+        assertThat(refused.get("openInjuries").toString()).contains("Polpaccio sinistro");
+        assertThat(conversation.getPendingActionType()).isNull();
+    }
+
+    @Test
+    @DisplayName("nominato quello guarito, una conferma sola lo segna guarito e aggiunge il nuovo")
+    void oneHealedOneAdded() {
+        when(history.hasRoomForAnOpenInjury(athlete)).thenReturn(false);
+        AthleteInjuryFixture calf = new AthleteInjuryFixture(athlete, "Polpaccio sinistro");
+        when(history.openInjuries(athlete)).thenReturn(List.of(calf.injury()));
+
+        Map<String, Object> proposed = operations.proposeInjury("Ginocchio destro", TODAY.toString(),
+                null, calf.injury().getId().toString(), context("il polpaccio è passato"));
+
+        assertThat(proposed).containsEntry("status", "confirmation_required");
+        assertThat(proposed.get("summary").toString()).contains("Polpaccio sinistro").contains("Ginocchio destro");
+
+        when(history.healed(athlete, calf.injury().getId(), TODAY)).thenReturn(true);
+        when(history.hurt(any(), any(), any(), any())).thenReturn(java.util.Optional.of(java.util.UUID.randomUUID()));
+        assertThat(operations.confirmPendingChange(context("sì")))
+                .containsEntry("status", "applied").containsEntry("action", "injury_created");
+        verify(history).healed(athlete, calf.injury().getId(), TODAY);
+        verify(history).hurt(athlete, "Ginocchio destro", TODAY, null);
+    }
+
+    @Test
+    @DisplayName("un id che non è un suo infortunio aperto non si propone")
+    void aStrangersInjuryIsNotHealed() {
+        when(history.hasRoomForAnOpenInjury(athlete)).thenReturn(false);
+        when(history.openInjuries(athlete)).thenReturn(List.of());
+
+        Map<String, Object> refused = operations.proposeInjury("Ginocchio destro", TODAY.toString(),
+                null, java.util.UUID.randomUUID().toString(), context("mi fa male il ginocchio"));
+
+        assertThat(refused).containsEntry("status", "rejected").containsEntry("reason", "injury_not_open");
+        assertThat(conversation.getPendingActionType()).isNull();
+    }
+
+    /** Un infortunio che comincia domani non è un infortunio. */
+    @Test
+    @DisplayName("un inizio nel futuro non si propone")
+    void aFutureStartIsRefused() {
+        when(history.hasRoomForAnOpenInjury(athlete)).thenReturn(true);
+
+        assertThat(operations.proposeInjury("Ginocchio", TODAY.plusDays(1).toString(), null, null,
+                context("ginocchio"))).containsEntry("reason", "day_in_the_future");
+    }
+
+    /** Un infortunio aperto di un atleta, per le prove: l'entità vera, con un id suo. */
+    private record AthleteInjuryFixture(app.hybrx.model.AthleteInjury injury) {
+        AthleteInjuryFixture(java.util.UUID athlete, String name) {
+            this(new app.hybrx.model.AthleteInjury(athlete, name, java.time.LocalDate.of(2026, 8, 1), null));
+        }
     }
 }

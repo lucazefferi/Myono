@@ -28,6 +28,9 @@ public interface AthleteInjuryRepository extends JpaRepository<AthleteInjury, UU
      */
     long countByUserId(UUID userId);
 
+    /** Quanti ne ha ancora aperti: è il numero che il tetto dei dieci confronta. */
+    long countByUserIdAndResolvedOnIsNull(UUID userId);
+
     Optional<AthleteInjury> findByIdAndUserId(UUID id, UUID userId);
 
     /**

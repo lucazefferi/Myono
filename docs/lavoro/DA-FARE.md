@@ -794,7 +794,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 24** — CRITICO 0 · ALTO 5 · MEDIO 6 · BASSO 11 · altre 2
+**Aperte: 23** — CRITICO 0 · ALTO 5 · MEDIO 6 · BASSO 10 · altre 2
 **Critiche e alte ancora aperte:** S-002, S-131, S-223, S-228, S-230
 <!-- scan-memo:end -->
 

@@ -30,6 +30,10 @@
         <p class="muted" th:text="#{injuries.page.intro}">
             What hurt, since when, and whether it has passed.
         </p>
+        <!--/* Dieci aperti al più (25/09): quando un undicesimo non entra, la pagina dice perché. */-->
+        <p class="alert alert-error" th:if="${injuryError}" th:text="#{${injuryError}}">
+            You already have ten open injuries.
+        </p>
     </div>
 
     <div class="card" th:if="${!#lists.isEmpty(injuries)}">

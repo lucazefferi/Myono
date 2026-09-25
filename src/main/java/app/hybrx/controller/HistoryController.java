@@ -195,12 +195,22 @@ public class HistoryController {
         return "history/injuries";
     }
 
+    /**
+     * Ne scrive uno nuovo. Con {@value HistoryAndRecordsService#MOST_OPEN_INJURIES} già aperti la
+     * pagina dice perché non l'ha scritto, invece di tornare come se niente fosse.
+     */
     @PostMapping("/storico/infortuni")
     public String hurt(@RequestParam(required = false) String name,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startedOn,
-            @RequestParam(required = false) String note) {
-        history.hurt(currentUser.get().id(), name, startedOn, note);
+            @RequestParam(required = false) String note,
+            org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        if (!history.hasRoomForAnOpenInjury(userId)) {
+            redirect.addFlashAttribute("injuryError", "injuries.error.full");
+        } else {
+            history.hurt(userId, name, startedOn, note);
+        }
         return "redirect:/storico/infortuni";
     }
 
@@ -220,10 +230,15 @@ public class HistoryController {
     public String healed(@PathVariable UUID injuryId,
             @RequestParam(required = false) String resolved,
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate resolvedOn) {
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate resolvedOn,
+            org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
         boolean ticked = resolved != null;
-        history.healed(currentUser.get().id(), injuryId,
+        boolean done = history.healed(currentUser.get().id(), injuryId,
                 ticked ? (resolvedOn == null ? athlete.now().today() : resolvedOn) : null);
+        if (!done && !ticked) {
+            // Riaprirlo avrebbe passato i dieci aperti: lo si dice, come per uno nuovo.
+            redirect.addFlashAttribute("injuryError", "injuries.error.full");
+        }
         return "redirect:/storico/infortuni";
     }
 

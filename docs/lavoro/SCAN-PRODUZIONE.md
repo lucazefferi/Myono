@@ -3599,7 +3599,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   al secondo finiva nella memoria di chi lo lancia. Nessun danno per l'app: lo script si lancia a mano.
 
 ### S-237 — Gli infortuni aperti si leggono tutti, e non hanno un tetto
-**BASSO · PLAUSIBILE (giro 9, 25/09: il codice letto; l'effetto non misurato con dati veri) · APERTO**
+**BASSO · PLAUSIBILE (giro 9, 25/09: il codice letto; l'effetto non misurato con dati veri) · CORRETTO (25/09, deciso da Luca: al più 10 infortuni aperti. Il tetto sta in HistoryAndRecordsService, quindi vale per la pagina, per il coach e per riaprirne uno guarito; la pagina dice perché non l'ha scritto. Il coach propone l'infortunio con la conferma dell'atleta, e con dieci aperti chiede quale è guarito: segnato guarito, non cancellato. TenOpenInjuriesAtMostTest, CoachOperationsTest, OnlyOpenInjuriesCountIT sul banco)**
 
 - **Dove**: `AthleteInjuryRepository.findByUserIdAndResolvedOnIsNullOrderByStartedOnDesc`, senza
   limite, letto da `OpenInjuries.fingerprint` a ogni apertura della home e dai coach, che ne usano 12

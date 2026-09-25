@@ -109,7 +109,7 @@ class TheWeekIsRearrangedAsAWholeTest {
                 mock(ObjectProvider.class), mock(DietPlanStore.class), mock(PlannedSessionService.class),
                 mock(TrainingPlanService.class), mock(ObjectProvider.class), mock(ObjectProvider.class),
                 new ObjectMapper(), language, messages, clock, mock(AthleteEventService.class),
-                rearrangements, new CoachTopicPolicy());
+                rearrangements, new CoachTopicPolicy(), mock(HistoryAndRecordsService.class));
     }
 
     private static ToolContext context(String message) {
