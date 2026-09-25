@@ -640,14 +640,9 @@
         interaction: { mode: 'index', intersect: false },
         scales: {
           x: { ticks: { maxTicksLimit: 6, color: muted }, grid: { display: false } },
-          // stepSize is the unit Chart.js multiplies: the pace steps by whole minutes - 1, 2, 5 or
-          // 10 - not by 500 seconds, which would read 8:20 and 16:40. With a stepSize Chart.js
-          // also drops its own cap of eleven ticks - one a minute, six in seven hidden, 4:00 11:00
-          // 18:00 on the bench - so the cap is written here.
-          y: {
-            ticks: asRead ? { color: muted, stepSize: 60, maxTicksLimit: 11, callback: asRead } : { color: muted },
-            grid: { color: line },
-          },
+          y: config.minutes
+            ? paceAxis(series.values, muted, line, asRead)
+            : { ticks: { color: muted }, grid: { color: line } },
         },
         plugins: {
           legend: { labels: { color: ink } },
@@ -655,6 +650,37 @@
         },
       },
     });
+  }
+
+  /**
+   * The pace axis follows the run, fastest at the top as on a watch: from half a minute under its
+   * fastest pace to half a minute over its slowest, on the half minute. «Ottimizzato ogni volta per
+   * partire da poco sotto al minimo e arrivare a poco sopra al massimo» (25/09): 4:00-6:00 reads on
+   * 3:30-6:30, 6:00-7:00 on 5:30-7:30. A second standing in a recovery no longer stretches it to
+   * 60:00: paces slower than 15 min/km arrive as gaps (TelemetryQueryService).
+   */
+  function paceAxis(values, muted, line, asRead) {
+    const moving = values.filter((v) => v !== null);
+    const bounds = moving.length === 0 ? {} : {
+      min: Math.max(0, Math.floor((Math.min(...moving) - 30) / 30) * 30),
+      max: Math.ceil((Math.max(...moving) + 30) / 30) * 30,
+    };
+    return {
+      reverse: true,
+      ...bounds,
+      // Round paces, at most seven: every half minute, minute, two or five. Given the bounds,
+      // Chart.js divides the range evenly instead: 3:30-10:00 came out as 3:30 5:40 7:50 10:00.
+      afterBuildTicks: (scale) => {
+        const step = [30, 60, 120, 300].find((s) => (scale.max - scale.min) / s <= 6) || 600;
+        const ticks = [];
+        for (let pace = Math.ceil(scale.min / step) * step; pace <= scale.max; pace += step) {
+          ticks.push({ value: pace });
+        }
+        scale.ticks = ticks;
+      },
+      ticks: { color: muted, callback: asRead },
+      grid: { color: line },
+    };
   }
 
   /** Whole seconds as m:ss - the time since the start, and the pace: what a runner reads off a watch. */

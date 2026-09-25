@@ -35,6 +35,12 @@ public class TelemetryQueryService {
      */
     public static final int MAX_POINTS = 1_200;
 
+    /**
+     * The slowest pace a chart draws, 15 min/km: slower is standing, not moving - <i>«range del
+     * passo da 0 min/km a 15 min/km»</i> (25/09).
+     */
+    static final double SLOWEST_PACE_S_KM = 15 * 60;
+
     private final TelemetryQueryRepository telemetry;
     private final ActivityService activities;
     private final CacheManager caches;
@@ -74,9 +80,9 @@ public class TelemetryQueryService {
      * Whether the second-by-second detail for this activity is still stored.
      *
      * <p>False for anything older than the retention window (migration V5), and for anything that
-     * never had samples: only a {@code .FIT} upload writes them, while a sync (Strava, the phone)
-     * brings the summary alone. The page uses it to explain the absence instead of drawing an empty
-     * chart card. (It used to say "and to point the athlete at their export, where the original .FIT
+     * never had samples: a {@code .FIT} upload and Strava's streams write them ({@link TelemetryIntake}),
+     * while the phone brings the summary alone. The page uses it to explain the absence instead of
+     * drawing an empty chart card. (It used to say "and to point the athlete at their export, where the original .FIT
      * still holds every reading": there is no export, and the .FIT is thrown away once imported.)
      *
      * <p>Deliberately not cached: it is one indexed EXISTS, and a cached "yes" that outlived the
@@ -120,6 +126,9 @@ public class TelemetryQueryService {
         var activity = activities.requireOwned(activityId, userId);
 
         List<TelemetryQueryRepository.Sample> samples = telemetry.readSeries(activityId, userId, metric);
+        if (metric == TelemetryMetric.PACE) {
+            samples = withoutStandingPaces(samples);
+        }
         List<TelemetryQueryRepository.Sample> thinned = Downsampler.largestTriangleThreeBuckets(
                 samples,
                 MAX_POINTS,
@@ -139,5 +148,28 @@ public class TelemetryQueryService {
         }
         String unit = sport == null ? metric.unit() : Cadence.unitFor(sport).code();
         return new TelemetrySeries(metric.column(), unit, offsets, values);
+    }
+
+    /**
+     * The pace with every second slower than {@link #SLOWEST_PACE_S_KM} turned into a gap, the way a
+     * second standing still already is.
+     *
+     * <p>A run with repeats, 25/09: in one recovery the line climbed to 60:00 and the run was
+     * flattened at the foot of the chart - <i>«i picchi di questo tipo che incasinano il grafico vanno
+     * ignorati, non so da dove esca visto che garmin non lo ha rilevato»</i>. Standing, the watch had
+     * written about three tenths of a metre a second instead of zero, and a pace is a thousand divided
+     * by the speed: 59:31. Under a tenth no pace is computed (the gap of the other recoveries); over it
+     * one is, and the check on impossible values lets through up to an hour a kilometre.
+     *
+     * <p>Here and not when the samples are written: the runs already stored have their spikes too,
+     * and nothing but the chart reads the pace second by second. Before the thinning, which would
+     * otherwise keep the spike as the most striking point of its stretch.
+     */
+    static List<TelemetryQueryRepository.Sample> withoutStandingPaces(List<TelemetryQueryRepository.Sample> samples) {
+        return samples.stream()
+                .map(sample -> sample.value() != null && sample.value() > SLOWEST_PACE_S_KM
+                        ? new TelemetryQueryRepository.Sample(sample.offsetSeconds(), null)
+                        : sample)
+                .toList();
     }
 }

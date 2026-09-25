@@ -294,7 +294,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 — Il menu laterale torna com'era, con la foto del profilo
 - 2026-09-23 — I tre avvisi della home tornano
 - 2026-09-25 (5) — La cartolina: l'unità più piccola delle cifre, e i filetti fra le colonne
-- 2026-09-25 (20) — I grafici: un valore dove lo tocchi, e il passo in minuti
+- 2026-09-25 (20) — I grafici: un valore dove lo tocchi, e il passo in minuti su una scala che segue la corsa
 
 ### Mobile e integrazioni
 
@@ -20171,38 +20171,58 @@ una volta, il poller scarica una volta, i grafici si leggono, il riarmo e lo sta
 provato contro Strava vero: qui non c'è un collegamento.
 
 
-## 2026-09-25 (20) — I grafici: un valore dove lo tocchi, e il passo in minuti
+## 2026-09-25 (20) — I grafici: un valore dove lo tocchi, e il passo in minuti su una scala che segue la corsa
 
-**Da dove viene.** Due schermate del telefono, sulla corsa del pomeriggio: *«il passo dev'essere
-min/km non s/km»*, sopra a un'etichetta «Passo (s/km): 335,57», e *«queste scritte non devono
-apparire di default ma solo quando utente clicca un punto»*, sopra a tre etichette aperte su tre
-grafici che nessuno aveva toccato.
+**Da dove viene.** Quattro schermate del telefono, sulla corsa a ripetute del pomeriggio: *«il passo
+dev'essere min/km non s/km»*, sopra a «Passo (s/km): 335,57»; *«queste scritte non devono apparire
+di default ma solo quando utente clicca un punto»*, sopra a tre etichette aperte su tre grafici che
+nessuno aveva toccato; poi, con accanto il grafico del passo di Strava, *«range del passo da 0 min/km
+a 15 min/km ma grafico deve essere ottimizzato ogni volta per partire da poco sotto al minimo e
+arrivare a poco sopra al massimo»* - minimo 4:00 e massimo 6:00 su un asse da 3:30 a 6:30, minimo
+6:00 e massimo 7:00 da 5:30 a 7:30; e sopra a una linea salita a 60:00 in un recupero, *«i picchi di
+questo tipo che incasinano il grafico vanno ignorati, non so da dove esca visto che garmin non lo ha
+rilevato»*.
 
-**Perché si aprivano da sole.** Chart.js di serie ascolta anche `touchstart` e `touchmove`: un dito
-che scorre la pagina passando sopra a un grafico, per lui, chiede un valore. E fuori dal suo disegno
-un grafico non toglie l'ultima etichetta, quindi ogni grafico attraversato scorrendo ne restava con
-una. Sul computer non si vedeva, perché il mouse che esce la chiude.
+**Perché le etichette si aprivano da sole.** Chart.js di serie ascolta anche `touchstart` e
+`touchmove`: un dito che scorre la pagina passando sopra a un grafico, per lui, chiede un valore. E
+fuori dal suo disegno un grafico non toglie l'ultima etichetta, quindi ogni grafico attraversato
+scorrendo ne restava con una. Sul computer non si vedeva, perché il mouse che esce la chiude.
 
-**Cosa fa adesso.** I grafici ascoltano solo il tocco (`events: ['click']`: un tocco è un click, uno
-scorrimento no), e un tocco altrove - un altro grafico, la pagina - chiude quello aperto: un valore
-alla volta. Sul computer lo stesso: il valore si vede cliccando, non passando sopra, come è stato
-chiesto.
+**Cosa fanno adesso.** I grafici ascoltano solo il tocco (`events: ['click']`: un tocco è un click,
+uno scorrimento no), e un tocco altrove - un altro grafico, la pagina - chiude quello aperto: un
+valore alla volta. Sul computer lo stesso: il valore si vede cliccando, non passando sopra, come è
+stato chiesto.
 
-**Il passo** resta salvato in secondi al chilometro (`pace_s_km`), e diventa m:ss dove si disegna:
-le tacche dell'asse e l'etichetta del punto. Le tacche vanno a minuti interi (`stepSize: 60`), perché
-a 500 secondi si leggerebbero 8:20 e 16:40. Con uno `stepSize`, però, Chart.js smette di applicare il
-suo tetto di undici tacche: ne disegnava una al minuto e ne nascondeva sei su sette (4:00, 11:00,
-18:00 sul banco). Il tetto quindi si scrive (`maxTicksLimit: 11`).
+**Il passo in minuti.** Resta salvato in secondi al chilometro (`pace_s_km`), e diventa m:ss dove si
+disegna: le tacche dell'asse e l'etichetta del punto.
 
-**Cosa non si è fatto.** Quando ci si ferma il passo fa un picco - 58 minuti al chilometro a un
-semaforo - che allunga l'asse fino a 60:00 e schiaccia la corsa in basso, in s/km come in min/km.
-Tagliare l'asse, o mettere il passo veloce in alto come fanno gli orologi, è una proposta e non una
-correzione: aspetta la decisione.
+**La scala segue la corsa.** Da mezzo minuto sotto il passo più veloce a mezzo minuto sopra il più
+lento, arrotondati al mezzo minuto: i due esempi tornano, 3:30-6:30 e 5:30-7:30. Il passo veloce sta
+in alto, come nel grafico di Strava mandato per esempio e come sugli orologi. Le tacche le sceglie lo
+script - ogni mezzo minuto, minuto, due o cinque minuti, al più sette - perché, dati i limiti,
+Chart.js divide l'intervallo in parti uguali: 3:30-10:00 usciva 3:30 5:40 7:50 10:00, e 6:00-15:00
+con tacche a 12:45 e 10:30.
 
-**Le prove.** Un banco in Chromium con un dito vero (`Input.dispatchTouchEvent`, via CDP) su tre
-grafici con due soste, prima sulla versione rotta: lo scorrimento lasciava aperta l'etichetta del
-battito, un tocco fuori non la chiudeva, il passo diceva «319.42» con tacche «0 500 1,000». Poi sulla
-correzione: niente allo scorrimento, «Passo (min/km): 5:19» al tocco, un'etichetta sola, tacche da
-0:00 a 60:00, e 4:00 5:00 6:00 su una corsa senza soste; tema scuro e chiaro.
-`AChartSpeaksWhereTouchedTest` tiene i fatti del sorgente, e sulla versione di prima è rossa in tutte
-e quattro le prove.
+**Da dove veniva il picco, e perché si ignora lì.** In quel recupero l'atleta era fermo (la potenza
+a zero), e l'orologio per un secondo ha scritto circa tre decimi di metro al secondo invece di zero.
+Il passo è mille diviso la velocità: 59:31. Sotto un decimo di metro al secondo il passo non si
+calcola - sono i buchi degli altri recuperi - sopra sì, e il controllo dei valori impossibili lo
+lasciava passare fino a un'ora al chilometro. Adesso, nella serie del grafico, un passo più lento di
+15 min/km è un buco come un secondo da fermi (`TelemetryQueryService`), prima del diradamento, che
+altrimenti lo terrebbe come il punto più vistoso del suo tratto. Nel grafico e non quando i campioni
+si scrivono: le corse già salvate hanno i loro picchi, e il passo secondo per secondo lo legge solo il
+grafico. Con quale regola Garmin non lo mostri non lo sappiamo; il risultato è lo stesso.
+
+**Cosa non si è fatto.** La soglia dei 15 min/km vale per ogni sport, come chiesta: un'escursione in
+salita più lenta di così perde il passo in quei tratti (la velocità resta). Se camminata ed
+escursione ne vogliono un'altra, è una riga da decidere.
+
+**Le prove.** Un banco in Chromium con un dito vero (`Input.dispatchTouchEvent`, via CDP), prima
+sulla versione rotta: lo scorrimento lasciava aperta l'etichetta del battito, un tocco fuori non la
+chiudeva, il passo diceva «319.42» con tacche «0 500 1,000». Dopo: niente allo scorrimento, «Passo
+(min/km): 5:12» al tocco, un'etichetta sola. L'asse letto dal grafico vero su sei corse finte: prima
+0:00-60:00 su tutte; dopo 3:30-6:30 e 5:30-7:30 (i due esempi), 3:30-10:00 con tacche 4:00 6:00 8:00
+10:00, 6:00-15:00, e 4:00-6:30 su quella con due soste; tema scuro e chiaro.
+`AStandingSecondIsNotAPaceTest` chiama il servizio vero - 59:31 diventa un buco, 15:00 esatti restano
+e 15:01 no, la potenza non si tocca - ed era rossa prima. `AChartSpeaksWhereTouchedTest` tiene i fatti
+del sorgente dello script, rossa sulla versione di prima.

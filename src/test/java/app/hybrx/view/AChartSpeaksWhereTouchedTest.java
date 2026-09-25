@@ -72,8 +72,23 @@ class AChartSpeaksWhereTouchedTest {
         assertThat(pace.group()).contains("minutes: true");
         assertThat(code).as("le tacche dell'asse").contains("callback: asRead");
         assertThat(code).as("l'etichetta del punto toccato").contains("${asRead(item.parsed.y)}");
-        assertThat(code).as("un passo al minuto, non a 500 secondi, e il tetto delle tacche che stepSize toglie")
-                .contains("stepSize: 60, maxTicksLimit: 11");
+    }
+
+    /**
+     * La scala segue la corsa: mezzo minuto sotto il passo più veloce e sopra il più lento, sul mezzo
+     * minuto, il veloce in alto, e tacche tonde. I due esempi di Luca - 4:00-6:00 su 3:30-6:30,
+     * 6:00-7:00 su 5:30-7:30 - si sono letti dal grafico vero in Chromium; qui i pezzi che li fanno.
+     */
+    @Test
+    @DisplayName("l'asse del passo va da mezzo minuto sotto il minimo a mezzo minuto sopra il massimo")
+    void thePaceAxisFollowsTheRun() throws IOException {
+        String code = theChartsCode();
+
+        assertThat(code).contains("y: config.minutes");
+        assertThat(code).contains("reverse: true");
+        assertThat(code).contains("Math.floor((Math.min(...moving) - 30) / 30) * 30");
+        assertThat(code).contains("Math.ceil((Math.max(...moving) + 30) / 30) * 30");
+        assertThat(code).as("tacche tonde: le sceglie lo script, non Chart.js").contains("afterBuildTicks");
     }
 
     @Test
