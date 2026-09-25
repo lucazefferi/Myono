@@ -1,0 +1,215 @@
+/* ==========================================================================
+   Il kit del mock mobile, sopra al foglio di stile vero (app.css).
+
+   Non è il foglio di stile dell'applicazione e non ci finisce: è il disegno di come potrebbe
+   diventare. Ogni regola qui sotto ripete una regola della proposta, scritta in README.md.
+   Le superfici restano quelle di casa: la tessera di domino (.card), l'accento dell'atleta, i due
+   temi, Jost. Quello che cambia è come la pagina è organizzata, non di che materia è fatta.
+   ========================================================================== */
+
+body.mm { background: var(--bg); color: var(--ink); }
+
+/* Il telefono: 390 di larghezza, e la barra in basso sempre in fondo all'immagine. */
+.mm-phone { position: relative; width: 390px; min-height: 844px; margin: 0 auto; padding-bottom: 112px; overflow-x: hidden; }
+.mm-phone.no-bar { padding-bottom: 32px; }
+
+
+/* ---------- la testata di pagina: titolo grande, una riga, al massimo due segni tondi ---------- */
+.mm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 18px 16px 4px; }
+.mm-head-text { min-width: 0; }
+.mm-back { display: inline-flex; align-items: center; gap: 2px; margin: 10px 0 0 10px; padding: 6px; color: var(--mut); font-size: 14px; text-decoration: none; }
+.mm-back svg { width: 18px; height: 18px; }
+.mm-eyebrow { margin: 0 0 4px; font-family: var(--cond); font-size: 11.5px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent-text); }
+.mm-h1 { margin: 0; font-size: 31px; line-height: 1.08; font-weight: 700; letter-spacing: -.2px; }
+.mm-sub { margin: 6px 0 0; font-size: 14.5px; line-height: 1.4; color: var(--mut); }
+.mm-actions { display: flex; gap: 8px; flex: 0 0 auto; padding-bottom: 2px; }
+
+/* I segni tondi: + penna ⋯ ?, puliti nel colore dell'accento, mai un bollo pieno. */
+.mm-round { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--field); color: var(--accent-text); }
+.mm-round svg { width: 20px; height: 20px; }
+.mm-round.is-quiet { color: var(--mut); }
+
+/* ---------- le sezioni ---------- */
+.mm-sec { margin: 26px 16px 0; }
+.mm-sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 2px 10px; }
+.mm-sec-h h2 { margin: 0; font-size: 19px; font-weight: 700; }
+.mm-sec-h a, .mm-link { color: var(--accent-text); font-size: 14px; text-decoration: none; white-space: nowrap; }
+.mm-sec > .card:first-of-type, .mm-sec > .mm-list:first-of-type { margin-top: 0; }
+
+/* ---------- l'elenco: UNA tessera, righe con un filo, tutte alte uguale ---------- */
+.mm-list { padding: 4px 0; }
+.mm-list.card { padding: 4px 0; }
+.mm-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; color: inherit; text-decoration: none; }
+.mm-row + .mm-row { border-top: 1px solid var(--line-soft); }
+.mm-row.is-tight { min-height: 54px; }
+.mm-ico { flex: 0 0 40px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); }
+.mm-ico svg { width: 21px; height: 21px; }
+.mm-ico.is-plain { background: var(--field); color: var(--mut); }
+.mm-ico.is-date { display: flex; flex-direction: column; justify-content: center; gap: 1px; background: var(--field); color: var(--ink); line-height: 1; }
+.mm-ico.is-date b { font-size: 16px; }
+.mm-ico.is-date span { font-family: var(--cond); font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
+.mm-txt { flex: 1 1 0; min-width: 0; }
+.mm-t { margin: 0; font-size: 16px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-s { margin: 3px 0 0; font-size: 13px; line-height: 1.3; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-v { flex: 0 0 auto; min-width: 56px; text-align: right; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mm-v small { display: block; font-size: 11.5px; font-weight: 400; color: var(--mut); }
+.mm-chev { flex: 0 0 18px; color: var(--mut2); }
+.mm-chev svg { width: 18px; height: 18px; display: block; }
+.mm-row .mm-chip { flex: 0 0 auto; }
+
+/* ---------- i numeri: riquadri piccoli, numero grande, parola piccola ---------- */
+.mm-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mm-tiles > .card { margin-top: 0; padding: 14px 14px 13px; }
+.mm-tile-l { display: flex; align-items: center; gap: 6px; margin: 0; font-family: var(--cond); font-size: 11px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
+.mm-tile-l svg { width: 15px; height: 15px; color: var(--accent-text); }
+.mm-tile-n { margin: 8px 0 0; font-size: 26px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.mm-tile-n small { font-size: 13px; font-weight: 500; color: var(--mut); margin-left: 2px; }
+.mm-tile-s { margin: 6px 0 0; font-size: 12.5px; color: var(--mut); }
+.mm-meter { height: 5px; margin-top: 10px; border-radius: 5px; background: var(--track); overflow: hidden; }
+.mm-meter > i { display: block; height: 100%; border-radius: 5px; background: var(--accent); }
+
+/* Una fila che si sfoglia con il pollice, invece di una colonna che si allunga. */
+.mm-hscroll { display: flex; gap: 12px; overflow-x: auto; padding: 0 16px 6px; margin: 0 -16px; scrollbar-width: none; }
+.mm-hscroll > * { flex: 0 0 auto; }
+
+/* ---------- piccoli segni di stato ---------- */
+.mm-chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); font-family: var(--cond); font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); white-space: nowrap; }
+.mm-chip.is-on { border-color: var(--accent-line); color: var(--accent-text); }
+.mm-chip.is-warn { border-color: color-mix(in srgb, var(--warn) 55%, transparent); color: var(--warn); }
+.mm-chip.is-ok { border-color: color-mix(in srgb, var(--ok) 50%, transparent); color: var(--ok); }
+.mm-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+/* ---------- l'azione principale: una sola, sempre sopra la barra, dove arriva il pollice ---------- */
+.mm-cta { position: absolute; left: 16px; right: 16px; bottom: 100px; z-index: 5; }
+.mm-cta .btn { width: 100%; min-height: 54px; margin: 0; font-size: 16px; }
+.mm-phone.has-cta { padding-bottom: 184px; }
+.mm-cta-fade { position: absolute; left: 0; right: 0; bottom: 84px; height: 110px; z-index: 4; background: linear-gradient(to bottom, transparent, var(--bg) 55%); pointer-events: none; }
+
+/* ---------- il riquadro che dice una cosa sola (avviso, coach, stato vuoto) ---------- */
+.mm-note { display: flex; gap: 12px; align-items: flex-start; }
+.mm-note p { margin: 0; font-size: 14.5px; line-height: 1.45; }
+.mm-note .mm-s { white-space: normal; }
+.mm-empty { padding: 26px 20px 22px; text-align: center; }
+.mm-empty .mm-ico { margin: 0 auto 12px; width: 52px; height: 52px; border-radius: 16px; }
+.mm-empty .mm-ico svg { width: 26px; height: 26px; }
+.mm-empty h3 { margin: 0; font-size: 18px; }
+.mm-empty p { margin: 6px auto 16px; max-width: 280px; font-size: 14px; line-height: 1.45; color: var(--mut); }
+
+/* ---------- il controllo a segmenti (7 · 30 · 90 giorni; Easy · Bilanciato · Severo) ---------- */
+.mm-seg { display: flex; padding: 4px; gap: 4px; border-radius: 999px; background: var(--field); border: 1px solid var(--line-soft); }
+.mm-seg > span { flex: 1; display: grid; place-items: center; height: 36px; border-radius: 999px; font-size: 14px; color: var(--mut); }
+.mm-seg > span.is-on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-line); font-weight: 600; }
+
+/* L'interruttore, per le impostazioni sì/no. */
+.mm-switch { flex: 0 0 auto; position: relative; width: 48px; height: 28px; border-radius: 999px; background: var(--track); border: 1px solid var(--line); }
+.mm-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--mut); }
+.mm-switch.is-on { background: var(--accent-soft); border-color: var(--accent-line); }
+.mm-switch.is-on::after { left: 23px; background: var(--accent); }
+
+/* ---------- il foglio dal basso, disegnato fermo per il mock ---------- */
+.mm-phone.is-sheet { background: var(--bg); padding-bottom: 0; }
+.mm-under { opacity: .35; filter: saturate(.6); pointer-events: none; }
+.mm-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
+.mm-sheet { position: absolute; left: 0; right: 0; bottom: 0; border: 1px solid var(--line); border-bottom: 0; border-radius: 24px 24px 0 0; background: var(--panel); box-shadow: 0 -24px 64px rgba(0, 0, 0, .42); }
+.mm-grab { width: 40px; height: 5px; margin: 8px auto 0; border-radius: 5px; background: var(--line); }
+.mm-sheet .checkin-dialog-head { padding: 12px 20px 12px; }
+.mm-sheet .checkin-dialog-head h2 { font-size: 24px; }
+.mm-steps { display: flex; gap: 6px; margin: 12px 20px 0; }
+.mm-steps span { flex: 1; height: 4px; border-radius: 4px; background: var(--line); }
+.mm-steps span.on { background: var(--accent); }
+.mm-sheet-body { padding: 16px 20px 8px; }
+.mm-sheet-foot { display: flex; gap: 10px; padding: 12px 20px 26px; border-top: 1px solid var(--line); }
+.mm-sheet-foot .btn { flex: 1; min-height: 52px; margin: 0; }
+.mm-sheet-foot .btn.btn-secondary, .mm-sheet-foot .btn.is-back { flex: 0 0 auto; padding: 0 22px; }
+
+/* I campi nel foglio: etichetta sopra, un respiro fra le domande. */
+.mm-field { margin-top: 18px; }
+.mm-field:first-child { margin-top: 0; }
+.mm-field > label, .mm-label { display: block; margin: 0 0 8px; font-family: var(--cond); font-size: 11.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
+.mm-field input, .mm-field select, .mm-field textarea { width: 100%; }
+.mm-help { margin: 7px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--mut); }
+.mm-pills { display: grid; gap: 8px; }
+.mm-pills.c2 { grid-template-columns: repeat(2, 1fr); }
+.mm-pills.c3 { grid-template-columns: repeat(3, 1fr); }
+.mm-pills.c5 { grid-template-columns: repeat(5, 1fr); }
+.mm-pills.c6 { grid-template-columns: repeat(6, 1fr); }
+.mm-pills.c7 { grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.mm-pill { display: grid; place-items: center; min-height: 46px; padding: 0 4px; border-radius: 999px; border: 1px solid var(--line-soft); --solid: var(--field); background: var(--metal-face); font-family: var(--cond); font-size: 12.5px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+.mm-pill.is-on { border-color: var(--accent-line); color: var(--accent-text); }
+.mm-pill.is-big { min-height: 64px; border-radius: 16px; font-size: 22px; letter-spacing: 0; text-transform: none; font-family: var(--sans); }
+
+/* Un valore grande da regolare con − e +, al posto di un campo numerico da tastiera. */
+.mm-stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px; border-radius: 20px; border: 1px solid var(--line-soft); background: var(--field); }
+.mm-stepper b { font-size: 34px; font-variant-numeric: tabular-nums; }
+.mm-stepper b small { font-size: 15px; color: var(--mut); font-weight: 500; margin-left: 3px; }
+
+/* ---------- il cerchio della condizione, riusato ---------- */
+.mm-ring { position: relative; width: 132px; height: 132px; flex: 0 0 132px; }
+.mm-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.mm-ring .trk { stroke: var(--track); }
+.mm-ring .val { stroke: var(--accent); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 55%, transparent)); }
+.mm-ring-n { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.mm-ring-n b { font-size: 40px; line-height: 1; }
+.mm-ring-n span { font-size: 12px; color: var(--mut); }
+
+/* Piccole utilità, per non scrivere stile in linea dappertutto. */
+.mm-row-flex { display: flex; align-items: center; gap: 10px; }
+.mm-spread { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mm-mut { color: var(--mut); }
+.mm-acc { color: var(--accent-text); }
+.mm-danger { color: var(--danger); }
+.mm-big { font-size: 42px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.mm-mt0 { margin-top: 0 !important; }
+.mm-mt8 { margin-top: 8px !important; }
+.mm-mt12 { margin-top: 12px !important; }
+.mm-mt16 { margin-top: 16px !important; }
+.mm-mt20 { margin-top: 20px !important; }
+.mm-pad0 { padding: 0 !important; }
+.mm-caps { font-family: var(--cond); font-size: 11.5px; font-weight: 600; letter-spacing: 1.3px; text-transform: uppercase; color: var(--mut); }
+.mm-w100 { width: 100%; }
+svg.i { width: 20px; height: 20px; }
+
+/* ---------- la settimana in una riga: sette giorni, un segno per giorno ---------- */
+.mm-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.mm-day { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0 9px; border-radius: 14px; border: 1px solid transparent; }
+.mm-day > span { font-family: var(--cond); font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
+.mm-day > b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); color: var(--mut); position: relative; }
+.mm-day > b svg { width: 18px; height: 18px; }
+.mm-day.is-done > b { border-color: transparent; background: var(--accent-soft); color: var(--accent-text); }
+.mm-day.is-done > b::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+.mm-day.is-today { border-color: var(--accent-line); background: var(--accent-soft); }
+.mm-day.is-today > span { color: var(--accent-text); }
+.mm-day.is-rest > b { border-style: dashed; }
+.mm-day.is-race > b { border-color: var(--accent-line); color: var(--accent-text); }
+
+/* ---------- l'invito che si chiude: uno solo, in home, mai ripetuto su ogni pagina ---------- */
+.mm-nudge { display: flex; align-items: center; gap: 10px; margin: 12px 16px 0; padding: 10px 10px 10px 14px; border-radius: 14px; border: 1px solid var(--accent-line); background: var(--accent-soft); font-size: 14px; }
+.mm-nudge p { flex: 1; margin: 0; line-height: 1.35; }
+.mm-nudge .mm-round { width: 32px; height: 32px; border: 0; background: transparent; color: var(--mut); }
+
+/* ---------- la condizione, in testa alla home ---------- */
+.mm-hero { display: flex; align-items: center; gap: 18px; }
+.mm-hero h2 { margin: 0; font-size: 22px; }
+.mm-hero p { margin: 6px 0 12px; font-size: 14px; line-height: 1.45; color: var(--mut); }
+
+/* ---------- l'allenamento in corso: il timer vivo, sempre in cima ---------- */
+.mm-live { display: flex; align-items: center; gap: 12px; margin: 14px 16px 0; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--accent-line); background: linear-gradient(120deg, var(--accent-soft), transparent); text-decoration: none; color: inherit; }
+.mm-live .mm-t { font-size: 14px; color: var(--mut); }
+.mm-live b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.mm-pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+
+/* ---------- il campo del coach, in fondo a un riquadro ---------- */
+.mm-ask { display: flex; align-items: center; gap: 10px; height: 48px; margin-top: 14px; padding: 0 6px 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); color: var(--mut2); font-size: 15px; }
+.mm-ask > span:first-child { flex: 1; }
+.mm-ask .mm-round { width: 36px; height: 36px; }
+
+/* Il numero d'ordine di un esercizio, al posto dell'icona. */
+.mm-ico.is-num { background: var(--field); color: var(--ink); font-weight: 700; font-size: 16px; }
+/* Il riassunto in una riga sotto al titolo: tre fatti, separati da un punto. */
+.mm-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 16px 0; }
+/* L'avatar grande del profilo. */
+.mm-avatar { display: grid; place-items: center; width: 72px; height: 72px; flex: 0 0 72px; border-radius: 50%; border: 2px solid var(--accent-line); background: var(--accent-soft); color: var(--accent-text); font-size: 30px; font-weight: 700; }
+.mm-swatch { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.mm-row.is-danger .mm-t { color: var(--danger); }
+.mm-row.is-danger .mm-ico { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+.mm-v.is-soft { font-weight: 400; color: var(--mut); font-size: 15px; }

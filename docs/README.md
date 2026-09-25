@@ -48,6 +48,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 |---|---|---|
 | [`DA-FARE.md`](lavoro/DA-FARE.md) | l'unica lista di quello che è deciso e non ancora fatto; in fondo la tabella promemoria e il memo dello scan | quando si decide con Luca; una voce esce quando è fatta, e il perché va in `DECISIONI.md` |
 | [`SCAN-PRODUZIONE.md`](lavoro/SCAN-PRODUZIONE.md) | i difetti trovati dallo scan di produzione, voce per voce, con lo stato | a ogni giro dello scan, e nel commit che chiude una voce (insieme al memo in `DA-FARE.md`) |
+| [`mock-mobile/`](lavoro/mock-mobile/README.md) | la proposta del 25/09 per un'applicazione più da telefono: le regole del disegno, cosa si tiene e cosa si cambia, e le schermate di tutte le pagine ([`SCHERMATE.md`](lavoro/mock-mobile/SCHERMATE.md)). Non è codice: è il mock della §23 di `DA-FARE.md` | quando la proposta cambia; quando una pagina passa nel codice, la sua riga di `SCHERMATE.md` lo dice |
 
 **Le decisioni** — registro
 
@@ -65,6 +66,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 | [`2026-09-17-cambio-nome-hybrx.md`](archivio/2026-09-17-cambio-nome-hybrx.md) | la checklist del cambio nome | `OPERAZIONI.md` |
 | [`2026-09-20-revisione-sicurezza.md`](archivio/2026-09-20-revisione-sicurezza.md) | la revisione di sicurezza del 20/09 | `SCAN-PRODUZIONE.md` |
 | [`2026-09-22-audit-sicurezza.md`](archivio/2026-09-22-audit-sicurezza.md) | l'audit di sicurezza del 22/09 | `SCAN-PRODUZIONE.md` |
+| [`2026-09-25-pagine-prima-del-mock.md`](archivio/2026-09-25-pagine-prima-del-mock.md) | ogni pagina dell'applicazione il 25/09, in tutti e due i temi, prima del mock mobile (il codice ha il tag `backup-pagine-2026-09-25`) | l'applicazione |
 
 ## I nomi
 

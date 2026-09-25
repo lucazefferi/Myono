@@ -997,11 +997,47 @@ solo caricando a mano il `.FIT`.
 
 ---
 
+## 23. L'applicazione più da telefono: il mock completo, dalla proposta C
+
+**Stato:** in lista il 25/09. **Scelta la direzione, non ancora l'ordine né il via.** Luca, sui tre
+mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
+mi piace molto»*, e subito dopo il mock di tutta l'applicazione, *«più user friendly, gradevole
+all'occhio, meno esperienza gestionale ma più esperienza mobile»*.
+
+**Cos'è la proposta C.** La pagina mostra solo quello che c'è - le gare, i piani - e un bottone solo,
+«Fissa una gara o un evento». Il modulo si apre nel foglio dal basso che l'app ha già (quello del
+check-up), **a tre passi** - cosa e quando, il programma, da dove parti - con «Avanti» fermo in
+fondo. Rientro, intervento e altro finiscono al primo passo con «Fissa la data». Sostituisce anche il
+foglio «Aggiungi una gara, evento o obiettivo», quindi di moduli per una data ne resta uno.
+
+**Il mock completo** è in `docs/lavoro/mock-mobile/`: le regole del disegno e cosa si tiene e cosa
+si cambia nel `README.md`, ogni schermata in `SCHERMATE.md`, le immagini in `img/`. Com'erano le
+pagine prima è fotografato in `docs/archivio/2026-09-25-pagine-prima-del-mock.md`, e il loro codice
+ha il tag git `backup-pagine-2026-09-25`.
+
+**Come si farebbe.** Una pagina alla volta, non tutto insieme: ogni pagina è un commit con la sua
+prova e il suo controllo a occhio nei due temi (skill `controllo-ui`), perché riscrivere trenta
+template in un colpo vuol dire non sapere più quale ha rotto cosa. Si parte dalla C (la pagina già
+scelta), poi le regole del kit entrano in `app.css` e in `src/main/resources/CLAUDE.md`, poi la home,
+che è la pagina dove il guadagno si vede di più (da circa 4.800 punti di altezza a circa 1.800).
+
+**Da decidere prima.**
+- **L'ordine** delle pagine dopo la C.
+- **Il menu**: pagina di riquadri, come nel mock, o cassetto laterale con gli stessi gruppi.
+- **Cosa si toglie dalla home**: nel mock restano oggi, la settimana, quattro numeri, il coach e
+  l'ultima attività; il monitor nutrizionale, il volume settimanale e i «sette giorni» passano alle
+  loro pagine.
+
+**Se non si fa.** L'applicazione resta com'è: funziona, ma ogni pagina si apre con un paragrafo di
+istruzioni, i moduli stanno dentro le pagine, e la home si scorre per quindici riquadri.
+
+---
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quelle del 25/09 dalla §18 alla §22.
+ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quelle del 25/09 dalla §18 alla §23.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -1027,6 +1063,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
+| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta, dalla C. Da decidere: l'ordine, il menu, cosa resta in home | — | in lista (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
