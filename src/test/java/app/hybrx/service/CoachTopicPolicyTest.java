@@ -326,6 +326,23 @@ class CoachTopicPolicyTest {
     }
 
     /**
+     * One word glued forty thousand characters long, made of «antinfiammatorio»: the name of the
+     * drug with no word boundary in front was tried at every «anti», and each try ran to the end of
+     * the word - 1.4 seconds for one reading, four times as much at each doubling (giro 9, P-1). The
+     * degenerate lines above never contained «anti», so they could not see it. Timed warm, as the
+     * table below.
+     */
+    @Test
+    @DisplayName("a word glued out of a drug's name costs one pass over it")
+    void aGluedDrugNameCostsOnePass() {
+        String word = "antinfiammatorio".repeat(2_500);
+        CoachTopicPolicy.withoutMedicineNames(word);
+        assertTimeoutPreemptively(Duration.ofMillis(300), () -> CoachTopicPolicy.withoutMedicineNames(word),
+                "withoutMedicineNames");
+        assertTimeoutPreemptively(Duration.ofMillis(300), () -> policy.screen(word), "screen");
+    }
+
+    /**
      * A greeting repeated before «chi sei»: a group with no ceiling recursed once per repetition, and
      * «ma ma ma… chi sei» overflowed the stack (giro 7).
      */

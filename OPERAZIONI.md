@@ -78,7 +78,10 @@ psql "$DATABASE_URL" -X -At -v ON_ERROR_STOP=1 -v FETCH_COUNT=2000 \
   is exported), the remembered devices and Strava's delivery receipts. `AnAthletesDataLeavesWholeIT`
   runs the script against a real database and fails when a new table is not in it.
 - A year of per-second heart rate is millions of lines: expect tens to hundreds of MB. It reads one
-  athlete's rows by index; run it outside the evening peak all the same.
+  athlete's rows by index; run it outside the evening peak all the same. `FETCH_COUNT` keeps psql at
+  about 10 MB whatever the size: keep it on the command line (without it, a million lines held 248 MB
+  of the laptop's memory, and so did the script until 25/09, which began with `WITH` and made psql
+  ignore it: S-236).
 - The file is health data. Send it compressed and password-protected, give the password through
   another channel, and delete the local copy once sent.
 

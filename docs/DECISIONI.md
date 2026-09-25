@@ -19549,7 +19549,17 @@ e diventa rossa se la soglia cambia e il testo no. Con lei altre frasi false (OP
 commento delle impronte, MODELLO §10) e otto alternative delle regole che altre coprivano già,
 tolte dopo averle fatte girare su 962 testi senza differenze.
 
+**Le prestazioni (S-235, S-236).** Ogni regola della classe misurata a quattro lunghezze: una sola
+cresceva con il quadrato, il nome di un antinfiammatorio senza un confine di parola davanti, su una
+parola incollata di «anti» ripetuti. Un `\b`, e una prova sulla parola che le righe degeneri di
+prima non contenevano. E l'export dei dati di un atleta cominciava con `WITH`: psql legge a pezzi
+solo una query che comincia con `SELECT`, e un milione di righe teneva 248 MB invece di 10. Lo
+script diceva di leggere a pezzi e non lo faceva; ora lo fa, e `TheExportIsReadInPiecesTest` lo
+tiene così.
+
 **Lasciato fuori, con il perché.**
+- **S-237**: gli infortuni aperti non hanno un tetto, e la home li legge tutti. Colpisce solo chi ne
+  apre migliaia; la cifra del tetto è una regola del prodotto.
 - **S-233**: la progressione conta due volte una gara registrata dall'orologio e dichiarata con il
   tempo ufficiale. Il record non ne risente; cambiare cosa conta come tentativo è un lotto suo.
 - **S-234**: l'export consegna il nome del modello che ha risposto. Lecito per il GDPR, ma il

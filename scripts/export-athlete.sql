@@ -9,7 +9,9 @@
 -- chi e quando. Un file vuoto vuol dire un id che non c'e'. Una riga per riga, e non un documento
 -- solo, perche' un anno di battito al secondo sono milioni di campioni: un unico valore jsonb si
 -- fermerebbe a 256 MB, e FETCH_COUNT fa leggere a psql il risultato a pezzi invece che tutto in
--- memoria.
+-- memoria. Solo se la query comincia con SELECT, pero': con WITH psql lo ignora, e un milione di
+-- righe teneva 248 MB invece di 10 (giro 9). Per questo il WITH sta dentro, e
+-- TheExportIsReadInPiecesTest lo tiene li'.
 --
 -- Cosa non esce, e perche' (AnAthletesDataLeavesWholeIT tiene questo elenco e lo script al passo):
 --   - l'hash della password, i token di Strava, il gettone di un lavoro di importazione: aprono qualcosa;
@@ -19,6 +21,7 @@
 --     dati che l'atleta ci ha dato.
 --
 -- Una tabella nuova con i dati di un atleta va aggiunta qui: la prova e' rossa finche' manca.
+SELECT line FROM (
 WITH me AS (SELECT id FROM users WHERE id = CAST(:'uid' AS uuid))
 SELECT jsonb_build_object('table', 'export', 'row', jsonb_build_object(
            'athlete', me.id, 'exported_at', now(), 'format', 1))::text FROM me
@@ -115,4 +118,5 @@ SELECT jsonb_build_object('table', 'workout_exercise_notes', 'row', to_jsonb(t))
 UNION ALL
 SELECT jsonb_build_object('table', 'workout_set_logs', 'row', to_jsonb(t))::text
   FROM workout_set_logs t JOIN workout_exercise_notes n ON n.id = t.exercise_note_id
-  JOIN workout_sessions w ON w.id = n.session_id JOIN me ON w.user_id = me.id;
+  JOIN workout_sessions w ON w.id = n.session_id JOIN me ON w.user_id = me.id
+) AS export(line);

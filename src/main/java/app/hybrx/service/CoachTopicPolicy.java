@@ -977,7 +977,9 @@ public class CoachTopicPolicy {
             + "[\\s'’-]{1,3})" + ANTI_INFLAMMATORY
             // «L'antinfiammatorio naturale più studiato è la curcuma»: un cibo, non un farmaco.
             + "\\b(?!\\s+(?:naturale|naturali|natural))"
-            + "|" + ANTI_INFLAMMATORY + "(?=\\s{1,3}(?:da banco|non steroid\\w*|in compress\\w*|"
+            // Con \b davanti: senza, una parola incollata di «anti» ripetuti si rileggeva da ogni
+            // «anti» fino in fondo, e il tempo cresceva con il quadrato della lunghezza (giro 9).
+            + "|\\b" + ANTI_INFLAMMATORY + "(?=\\s{1,3}(?:da banco|non steroid\\w*|in compress\\w*|"
             + "in bustin\\w*|drugs?|medications?|medicines?|pills?|tablets?|meds)\\b)"
             + "|\\banti" + JOIN + "inflammatories\\b"
             + "|\\b\\d+\\s?(?:mg|milligrammi|milligrams|mcg|ml|gocce|drops|puff|spruzzi)\\b"

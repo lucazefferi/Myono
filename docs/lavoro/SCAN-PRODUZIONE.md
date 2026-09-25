@@ -3580,6 +3580,36 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   decide di toglierlo: `to_jsonb(t) - 'model'` nella riga di `ai_calls`, e la colonna in `OMITTED`
   della prova, con il perché.
 
+### S-235 — Il nome di un antinfiammatorio, incollato in una parola lunga, costava il quadrato della lunghezza
+**BASSO · VERIFICATO (giro 9, 25/09: subagente, ogni regola della classe misurata a 4k/8k/16k/32k, solo questa quadratica; rifatto da me con `aGluedDrugNameCostsOnePass`, rossa: oltre 300 ms su 40.000 caratteri) · CORRETTO (25/09: `\b` davanti all'alternativa; le stesse partite sulle 1.166 righe dei casi)**
+
+- **Dove**: `CoachTopicPolicy.MEDICINE`, l'alternativa `ANTI_INFLAMMATORY(?=\s{1,3}(?:da banco|…))`,
+  l'unica senza un confine di parola né uno sguardo indietro davanti.
+- **Cosa**: in «antinfiammatorioantinfiammatorio…» ogni «anti» era un punto di partenza, e da ognuno
+  `\w*` correva fino in fondo alla parola. 20.000 caratteri: 340 ms per `screen`. Con i tetti di
+  lunghezza veri, al peggio ~190 ms su una risposta del programma della palestra fatta di una parola
+  sola: improbabile, ma è testo che il modello può essere indotto a scrivere.
+- **Perché non bastava il possessivo**: `\w*+` toglie il ritorno indietro, non le partenze.
+
+### S-236 — L'export dei dati cominciava con WITH, e psql lo teneva tutto in memoria
+**BASSO · VERIFICATO (giro 9, 25/09: subagente, 269 MB per un milione di righe; rifatto da me su PostgreSQL 16: 248 MB con WITH, 10 MB con SELECT davanti) · CORRETTO (25/09: la query dentro `SELECT line FROM (…) AS export(line)`; `TheExportIsReadInPiecesTest`, rossa prima; `AnAthletesDataLeavesWholeIT` verde sul banco)**
+
+- **Cosa**: psql legge a pezzi con `FETCH_COUNT` solo una query che comincia con `SELECT` o
+  `VALUES`. Lo script diceva di farlo e non lo faceva: l'export di un atleta con un anno di battito
+  al secondo finiva nella memoria di chi lo lancia. Nessun danno per l'app: lo script si lancia a mano.
+
+### S-237 — Gli infortuni aperti si leggono tutti, e non hanno un tetto
+**BASSO · PLAUSIBILE (giro 9, 25/09: il codice letto; l'effetto non misurato con dati veri) · APERTO**
+
+- **Dove**: `AthleteInjuryRepository.findByUserIdAndResolvedOnIsNullOrderByStartedOnDesc`, senza
+  limite, letto da `OpenInjuries.fingerprint` a ogni apertura della home e dai coach, che ne usano 12
+  (`OpenInjuries.MOST`). `HistoryAndRecordsService.hurt` non ha un tetto sul numero di aperti.
+- **Scenario**: un atleta, o uno script con la sua sessione, apre migliaia di infortuni: ogni home e
+  ogni coach li carica tutti. Colpisce solo lui, e il server che lo serve.
+- **Correzione proposta**: un tetto alla scrittura (come `NutritionService.MAX_ENTRIES_PER_DAY`) e la
+  lettura limitata a quello che il coach usa. Quanti infortuni aperti può avere un atleta è una regola
+  del prodotto: la cifra la decide Luca, con Davide se serve.
+
 ## Codice morto (giro 1)
 
 Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,
