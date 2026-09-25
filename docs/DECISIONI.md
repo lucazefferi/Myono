@@ -20039,14 +20039,27 @@ come un altro numero, non come un posto dove scrivere: *«il form per inserire i
 deve essere più evidente»*, con la piega cerchiata. Adesso è una carta sua, subito sotto ai numeri:
 il titolo, una frase che dice a cosa serve e il tempo del dispositivo, le tre caselle, cosa cambia,
 e il salva pieno. La ragione della piega - per quasi ogni attività il tempo è già giusto, e un
-modulo aperto fa della pagina un modulo - ha perso contro il fatto che non la si trovava. E sulla
-carta dell'ultima sessione, accanto a data e ora di ogni allenamento, c'è **«Vedi dettagli
-attività»**, piccolo e nell'accento, con la voce delle pieghe di solo testo delle carte: il nome
-portava già al dettaglio, *«ma non è intuitivo»* - un titolo non si legge come una porta. Porta alla
-pagina e non al modulo, perché dice «dettagli»; il modulo è la seconda carta. Prove:
-`TheWorkoutSaysWhereItsDetailsAreTest` (la carta resa, la scritta sulla riga della data) e
+modulo aperto fa della pagina un modulo - ha perso contro il fatto che non la si trovava.
+
+E sulla carta dell'ultima sessione c'è il bottone **«Vedi dettagli attività»**: il nome portava già
+al dettaglio, *«ma non è intuitivo»* - un titolo non si legge come una porta. Tre giri nello stesso
+pomeriggio, tutti di Luca: prima una scritta piccola nell'accento accanto alla data; poi *«rendilo in
+bottone, tessera mosaico effetto metallico, 4px di spessore luci e ombre realistiche»*; poi, con una
+freccia sul telefono, *«spostalo qua sotto, metti un piccolo triangolino con vertice verso destra
+nella parte destra del bottone, dopo il testo»*. Adesso sta sotto al nome, sulla riga di «Elimina»
+e a sinistra, e la data torna da sola sulla sua riga. **È un'eccezione voluta alla regola dei
+bottoni** (un comando è una superficie sola, senza gradino: `ButtonDominoStyleTest`): questo ha la
+materia delle caselle accanto - faccia metallica, filo di luce, ombra corta - con il fianco da
+quattro pixel della carta, perché quattro è il numero chiesto. Il testo ha la voce delle etichette
+delle caselle (12 pixel), la misura con cui sta su una riga accanto a «Elimina» anche su un telefono
+da 360; il triangolino è disegnato coi bordi e non è un carattere, che cambierebbe forma col
+carattere tipografico. Porta alla pagina e non al modulo, perché dice «dettagli»; il modulo è la
+seconda carta.
+
+Prove: `TheWorkoutSaysWhereItsDetailsAreTest` (la carta resa: il bottone fra il titolo e la data,
+prima di «Elimina»; la tessera da 4px e il triangolo nel foglio) e
 `TheWholePageRendersTest.theEffectiveTimeIsOffered` (fuori da ogni piega, in una carta sua, il salva
-pieno), rosse prima; guardate a 360 e 320 px nei due temi.
+pieno), rosse prima; guardate con il carattere vero a 320, 360 e 393 px nei due temi.
 
 **Le caselle di durata hanno l'unità dentro, come segnaposto.** Chiesto da Luca sulla prima
 versione, con le lettere h, m, s barrate: *«togli le lettere esterne e mettile dentro i campi, in

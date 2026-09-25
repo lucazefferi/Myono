@@ -2,6 +2,10 @@ package app.hybrx.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -22,27 +26,76 @@ import app.hybrx.model.SportType;
  * form dove poter modificare il tempo effettivo»</i>. Il nome portava già al dettaglio, ma un titolo
  * non si legge come una porta.
  *
- * <p>Reso e non letto: la domanda è se sulla carta vera, accanto alla data, c'è la scritta e porta
+ * <p>Reso e non letto: la domanda è se sulla carta vera c'è il bottone, dove l'ha messo, e porta
  * alla stessa pagina del nome.
  */
 class TheWorkoutSaysWhereItsDetailsAreTest {
 
     @Test
-    @DisplayName("accanto alla data c'e' «Vedi dettagli attività», che porta al dettaglio")
-    void theDateRowNamesTheWayIn() {
+    @DisplayName("sotto al nome, sulla riga di «Elimina», c'e' il bottone «Vedi dettagli attività»")
+    void theWayInSitsUnderTheName() {
         UUID id = UUID.randomUUID();
         String html = TheGymCardAlwaysHasFourTilesTest.render(
                 new LastSessionCard(run(id), 4, WorkoutRating.none(), null));
 
-        // Fra la riga della data e le caselle dei numeri: e' li' che l'ha segnata, accanto alla data.
-        int riga = html.indexOf("last-session-when");
-        int caselle = html.indexOf("<ul class=\"metric-grid\"", riga);
-        assertThat(riga).as("la riga della data").isPositive();
-        assertThat(html.substring(riga, caselle))
-                .as("la scritta sta nella riga della data, e porta dove porta il nome")
-                .contains("11:35")
-                .containsPattern("<a class=\"last-session-open\"\\s+href=\"/activities/" + id + "\">"
-                        + "\\s*Vedi dettagli attività\\s*</a>");
+        // Prima accanto alla data; poi, sul telefono, una freccia l'ha portato sotto al nome, nello
+        // spazio vuoto a sinistra di «Elimina»: «spostalo qua sotto». Una riga sola per i due
+        // comandi, fra il titolo e la data.
+        int titolo = html.indexOf("</h3>");
+        int riga = html.indexOf("class=\"last-session-actions\"");
+        int data = html.indexOf("last-session-when");
+        assertThat(riga).as("la riga dei comandi viene dopo il titolo e prima della data")
+                .isGreaterThan(titolo).isLessThan(data);
+        String comandi = html.substring(riga, data);
+        assertThat(comandi)
+                .as("il bottone porta dove porta il nome, e sta prima di «Elimina»")
+                .containsPattern("<a class=\"last-session-open\"\\s+href=\"/activities/" + id + "\">")
+                .contains("class=\"session-delete\"");
+        assertThat(comandi.indexOf("last-session-open"))
+                .isLessThan(comandi.indexOf("session-delete"));
+        int porta = comandi.indexOf("class=\"last-session-open\"");
+        assertThat(comandi.substring(porta, comandi.indexOf("</a>", porta)))
+                .contains("Vedi dettagli attività");
+        assertThat(html.substring(data, html.indexOf("<ul class=\"metric-grid\"", data)))
+                .as("la riga della data torna a dire solo quando")
+                .doesNotContain("last-session-open");
+    }
+
+    /**
+     * E la porta è un bottone, fatto come le tessere della carta: <i>«rendilo in bottone, tessera
+     * mosaico effetto metallico, 4px di spessore luci e ombre realistiche»</i>, con <i>«un piccolo
+     * triangolino con vertice verso destra nella parte destra del bottone, dopo il testo»</i>
+     * (25/09).
+     *
+     * <p>È l'eccezione, chiesta, alla regola dei bottoni ({@code ButtonDominoStyleTest}: un comando
+     * è una superficie sola, senza gradino). Qui si tiene la forma; se è quella giusta lo dice il
+     * rendering, guardato nei due temi.
+     */
+    @Test
+    @DisplayName("e la porta e' una tessera da 4px con il triangolino a destra")
+    void theWayInIsATile() throws IOException {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"),
+                StandardCharsets.UTF_8);
+        assertThat(rule(css, ".last-session-open {"))
+                .as("un --solid suo, altrimenti faccia e fianco leggono quello della pagina")
+                .contains("--solid:")
+                .contains("background: var(--metal-face)")
+                .as("il filo di luce, il fianco da quattro pixel (non quello da tre delle caselle)")
+                .contains("var(--edge-lit)")
+                .containsPattern("var\\(--lift-edge\\)")
+                .contains("min-height: 44px");
+        assertThat(rule(css, ".last-session-open::after {"))
+                .as("un triangolo pieno, dopo il testo, col vertice a destra: il lato sinistro pieno"
+                        + " e i due verticali trasparenti")
+                .containsPattern("border-left:\\s*\\d+px solid currentColor")
+                .contains("border-top-color: transparent")
+                .contains("border-bottom-color: transparent");
+    }
+
+    private static String rule(String css, String selector) {
+        int inizio = css.indexOf(selector);
+        assertThat(inizio).as("la regola %s", selector).isPositive();
+        return css.substring(inizio, css.indexOf('}', inizio));
     }
 
     private static ActivitySummary run(UUID id) {

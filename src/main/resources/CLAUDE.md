@@ -23,7 +23,10 @@ Tre cose la fanno funzionare, e ognuna saltata la spegne senza rompere niente:
 
 **I bottoni no.** Un comando e' una superficie sola: faccia metallica e ombra, nessun gradino
 (`ButtonDominoStyleTest` lo tiene). La tessera dice "questo e' un oggetto"; un bottone dice "premimi",
-e sono due frasi diverse.
+e sono due frasi diverse. **Un'eccezione, chiesta e voluta**: «Vedi dettagli attivita'» sulla carta
+dell'ultima sessione e' una tessera con i 4px (*«rendilo in bottone, tessera mosaico effetto
+metallico, 4px di spessore»*, 25/09) - non va "sistemata" come gli altri; allargarla ad altri
+bottoni e' una decisione di Luca.
 
 `DominoTileStyleTest` tiene i numeri — quattro gradini, l'ultimo a `4px 4px`, in tutti e due i temi —
 ma i numeri giusti li decide solo il rendering: **questa e' una regola che si verifica guardandola**,

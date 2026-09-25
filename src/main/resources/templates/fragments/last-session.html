@@ -190,13 +190,26 @@
           e' una conseguenza di come sono messi e non uno scostamento scritto a mano, che sarebbe da
           ricalcolare il giorno che il titolo o la pillola cambiano corpo.
         */-->
-        <form class="session-delete" method="post"
-              th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
-              th:attr="data-confirm=#{lastSession.deleteConfirm}">
-            <input type="hidden" name="back" value="/dashboard">
-            <button class="badge-delete" type="submit"
-                    th:text="#{lastSession.delete}">Delete</button>
-        </form>
+        <!--/*
+          E SULLA STESSA RIGA, A SINISTRA, LA PORTA AL DETTAGLIO. Il nome qui sopra porta gia' li',
+          ma un titolo non si legge come una porta: "l'attivita' si apre cliccando il nome ma non
+          e' intuitivo" (25/09). Prima era una scritta accanto alla data; sul telefono una freccia
+          l'ha portata qui, nello spazio vuoto sotto al nome - "spostalo qua sotto" - e l'ha voluta
+          bottone, una tessera come le caselle qui sotto, col triangolino a destra. Stessa pagina
+          del nome: li' ci sono i dettagli e il modulo del tempo effettivo.
+        */-->
+        <div class="last-session-actions">
+            <a class="last-session-open"
+               th:href="@{'/activities/' + ${block.activity().id()}}"
+               th:text="#{lastSession.details}">See activity details</a>
+            <form class="session-delete" method="post"
+                  th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
+                  th:attr="data-confirm=#{lastSession.deleteConfirm}">
+                <input type="hidden" name="back" value="/dashboard">
+                <button class="badge-delete" type="submit"
+                        th:text="#{lastSession.delete}">Delete</button>
+            </form>
+        </div>
         <!--/*
           LA DATA ACCANTO ALL'ORA, e prima c'era solo l'ora.
 
@@ -216,14 +229,6 @@
             <span class="last-session-day"
                   th:text="${when.format(block.activity().startTime(), 'd MMM')}">14 set</span>
             <span th:text="${when.format(block.activity().startTime(), 'HH:mm')}">07:12</span>
-            <!--/* LA PORTA DETTA A PAROLE. Il nome qui sopra porta gia' al dettaglio, ma un titolo
-                 non si legge come una porta: "l'attivita' si apre cliccando il nome ma non e'
-                 intuitivo, aggiungi una scritta piccola in colore accento 'vedi dettagli
-                 attivita''" (25/09), segnata col dito accanto alla data. Stessa pagina del nome:
-                 li' ci sono i dettagli e il modulo del tempo effettivo. */-->
-            <a class="last-session-open"
-               th:href="@{'/activities/' + ${block.activity().id()}}"
-               th:text="#{lastSession.details}">See activity details</a>
         </span>
     </div>
 

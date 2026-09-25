@@ -8106,8 +8106,15 @@ input, select, textarea { color-scheme: inherit; }
   display: inline-flex;
   align-items: center;
 }
-/* L'elimina sta sotto, a filo del badge sopra di lui. */
-.session-delete { margin: 6px 0 0; display: flex; justify-content: flex-end; }
+/* Sotto alla riga del titolo, una riga per i due comandi della seduta: a sinistra la porta al
+   dettaglio, a destra l'elimina, a filo del badge sopra di lui. */
+.last-session-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 12px;
+}
 /* La data accanto all'ora, sotto il nome della disciplina.
 
    Prima c'era solo l'ora, e il ragionamento era buono finche' la carta si legge dall'alto: la data
@@ -8118,31 +8125,67 @@ input, select, textarea { color-scheme: inherit; }
 .last-session-when {
   font-size: 13px;
   display: inline-flex;
-  flex-wrap: wrap;
   gap: 7px;
   align-items: baseline;
 }
-/* "Vedi dettagli attivita'": la porta al dettaglio detta a parole, accanto alla data. Il nome qui
-   sopra ci porta gia', ma un titolo non si legge come una porta - "non e' intuitivo" (25/09).
-   Piccola e nell'accento, con la voce dei comandi di solo testo delle carte (condensato maiuscolo,
-   come "Leggi tutto" e "Altri 2"). Sulla carta piu' stretta va a capo sotto alla data invece di
-   spingerla. Il bersaglio e' alto 44 pixel senza alzare la riga: il padding lo allarga, il margine
-   negativo lo restituisce. */
+/* "Vedi dettagli attivita'": la porta al dettaglio, sotto al nome. Il nome ci porta gia', ma un
+   titolo non si legge come una porta - "non e' intuitivo" (25/09).
+
+   UNA TESSERA, E NON UN BOTTONE DI QUESTO FOGLIO. Chiesto cosi': "rendilo in bottone, tessera
+   mosaico effetto metallico, 4px di spessore luci e ombre realistiche". E' l'eccezione voluta alla
+   regola dei bottoni (una superficie sola, senza gradino: ButtonDominoStyleTest): la materia e' quella
+   delle caselle qui sotto - la stessa faccia, il filo di luce, l'ombra corta di una cosa appoggiata
+   sulla carta - con il fianco da quattro pixel della carta e non quello da tre delle caselle, perche'
+   quattro e' il numero chiesto. La scritta e' nell'accento, con la voce delle etichette delle caselle
+   (12 pixel, maiuscolo spaziato): e' la misura con cui sta su una riga accanto a "Elimina" anche su
+   un telefono da 360; su uno piu' stretto va a capo dentro alla tessera invece di uscire dalla
+   carta. Alta 44 pixel, il bersaglio minimo di un pollice. Nessun movimento alla pressione, come
+   ogni altro comando. */
 .last-session-open {
-  margin: -12px 0;
-  padding: 12px 0;
+  --solid: var(--surface-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px 0 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--metal-face);
+  box-shadow:
+    var(--edge-lit),
+    var(--lift-edge),
+    0 1px 2px rgba(0, 0, 0, .22),
+    0 4px 8px -3px rgba(0, 0, 0, .24);
   font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: 1.4px;
+  font-size: 12px;
+  letter-spacing: 1.3px;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--accent-text);
 }
+:root[data-theme="light"] .last-session-open {
+  box-shadow:
+    var(--edge-lit),
+    var(--lift-edge),
+    0 1px 2px rgba(16, 16, 28, .06),
+    0 4px 8px -3px rgba(16, 16, 28, .07);
+}
 .last-session-open:hover,
 .last-session-open:focus-visible {
-  text-decoration: underline;
-  text-decoration-color: var(--accent-line);
-  text-underline-offset: 3px;
+  border-color: var(--accent-line);
+  text-decoration: none;
+}
+/* Il triangolino: "con vertice verso destra nella parte destra del bottone, dopo il testo". Pieno e
+   disegnato coi bordi, nel colore della scritta: un carattere come il triangolo nero cambia forma,
+   altezza e peso con il carattere tipografico, e su un telefono senza Jost non sarebbe lo stesso. */
+.last-session-open::after {
+  content: "";
+  flex: 0 0 auto;
+  border-top: 5px solid;
+  border-bottom: 5px solid;
+  border-left: 7px solid currentColor;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
 }
 .metric-grid {
   list-style: none;

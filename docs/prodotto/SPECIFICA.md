@@ -573,9 +573,11 @@ informativo senza vendor lock-in.
   > del titolo.
 - **[v3.6] (2026-09-22) Il nome della disciplina sulla carta dell'ultima sessione apre
   `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
-  > **[v4.12] (2026-09-25)** E accanto alla data e all'ora di ogni allenamento della carta c'è
-  > **«Vedi dettagli attività»**, piccolo e nel colore dell'accento, che porta alla stessa pagina
-  > (dove c'è anche il tempo effettivo): *«si apre cliccando il nome ma non è intuitivo»*.
+  > **[v4.12] (2026-09-25)** E sotto al nome di ogni allenamento della carta, sulla riga di
+  > «Elimina» e a sinistra, c'è il bottone **«Vedi dettagli attività ▸»**, che porta alla stessa
+  > pagina (dove c'è anche il tempo effettivo): *«si apre cliccando il nome ma non è intuitivo»*. È
+  > una tessera come le caselle della carta, con 4px di spessore, e il triangolino a destra dopo il
+  > testo. Era nato come scritta accanto alla data, ed è diventato bottone lo stesso giorno.
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.
