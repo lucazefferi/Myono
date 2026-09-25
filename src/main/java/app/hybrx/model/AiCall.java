@@ -51,6 +51,13 @@ public class AiCall {
     @Column(name = "output_tokens")
     private Integer outputTokens;
 
+    /**
+     * How many of the input tokens the provider already had cached, and so billed at half: the part
+     * of the prompt identical to a recent request. Null when the response does not say (V117).
+     */
+    @Column(name = "cached_input_tokens")
+    private Integer cachedInputTokens;
+
     /** Which model answered, so the history stays calculable across a change of model. */
     @Column(name = "model", length = 60)
     private String model;

@@ -207,7 +207,7 @@ public class CoachPrompt {
             """;
 
     /**
-     * The same rules, plus how direct this athlete has asked the coach to be.
+     * The rules, then how direct this athlete has asked the coach to be.
      *
      * <p>The tone is appended after the rules and never woven into them, which is the safety
      * property worth stating: everything above is identical on all three settings, and what follows
@@ -216,19 +216,34 @@ public class CoachPrompt {
      * somebody. The three texts live in {@link CoachTone} and are chosen from a closed set, so this
      * is never a free-text instruction the athlete can write into the prompt.
      *
+     * <p>And after <em>all</em> the rules, the photographs and the health boundary included, since
+     * the 25/09: the provider bills at half the start of a request identical to a recent one, and
+     * the tone used to sit in the middle, so the rules after it were shared only by athletes with the
+     * same two settings ({@code TheChatPromptStartsTheSameForEveryoneTest}).
+     *
      * @param tones the athlete's two settings; null means the middle one, which is the behaviour
      *              the application had before the setting existed
      */
     public String systemPrompt(CoachTones tones) {
         CoachTones chosen = tones == null ? CoachTones.balanced() : tones;
-        return SYSTEM_PROMPT
+        return rules()
                 + "\nHOW TO SPEAK TO THIS ATHLETE\n"
                 + chosen.coach().instruction()
                 + "\n\nWHEN THE SUBJECT IS FOOD\n"
                 + chosen.nutrition().instruction()
                 + "\nThis second tone applies only to what they eat. It does not relax rule 8: you\n"
                 + "are still not a dietitian at any setting.\n"
-                + PHOTOS;
+                + "Neither tone relaxes any rule above, the health rules least of all: a tone changes\n"
+                + "how you say things, never what you may say.\n";
+    }
+
+    /**
+     * Everything in the system prompt that is the same for every athlete: the text in front of the
+     * tone, the language and the athlete's own figures, in that order, so the start of every chat
+     * request is identical and the provider's cache can serve it.
+     */
+    public String rules() {
+        return SYSTEM_PROMPT + PHOTOS;
     }
 
     /**

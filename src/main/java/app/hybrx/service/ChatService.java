@@ -391,9 +391,9 @@ public class ChatService {
                     client, userId, conversation.getId(), turnId, history, cleaned, photos, offered);
             // The final response's usage is already the whole turn: Spring AI accumulates it across
             // the tool rounds. Adding the rounds on top counted them twice or more (scan S-052).
-            // Read anyway, so the turn's entry does not linger in the cache.
-            toolRounds.spentBy(turnId);
-            budget.recordSpend(callId, response);
+            // What the rounds add is the first one's cached tokens, which the sum drops (V117).
+            BoundedToolRounds.Spent rounds = toolRounds.spentBy(turnId);
+            budget.recordSpend(callId, response, rounds.cachedTokens());
             String answer = response.getResult().getOutput().getText();
             // The system prompt is a strong instruction, not an authorization boundary: a forbidden
             // subject, a diet, a medicine or the provider's name in the answer is not persisted or
@@ -544,15 +544,25 @@ public class ChatService {
         List<Message> modelHistory = new ArrayList<>(history);
         modelHistory.add(new UserMessage(untrustedContext));
 
-        // The athlete's chosen language, top and bottom. This used to be "reply in the language
-        // the athlete writes in", which is the wrong rule twice over: it answers a one-word
-        // English question in English to somebody using the application in Italian, and it gives
-        // the model nothing at all to go on when the question is "ok" or a number.
-        // The language, and the register that comes with it. The register sits with the tone rather
-        // than with the data: they are both instructions about voice, and reading them together is
-        // how anybody maintaining this can see that one modifies the other.
+        // The athlete's chosen language, twice: after the rules and the tone, and last. This used to
+        // be "reply in the language the athlete writes in", which is the wrong rule twice over: it
+        // answers a one-word English question in English to somebody using the application in
+        // Italian, and it gives the model nothing at all to go on when the question is "ok" or a
+        // number. The register that comes with it sits with the tone: they are both instructions
+        // about voice, and reading them together is how anybody maintaining this can see that one
+        // modifies the other.
+        //
+        // The order is the provider's cache, since the 25/09: it bills at half the start of a
+        // request identical to a recent one, so what is the same for everybody - the rules, up to
+        // the health boundary - comes first, then what is the same for this athlete's settings, then
+        // their figures. The language opened the prompt and the tone sat halfway through the rules,
+        // and the rules after it were shared only by athletes with the same settings
+        // (TheChatPromptStartsTheSameForEveryoneTest).
         var speaks = language.of(userId);
         String speak = language.instructionFor(speaks);
+        String rulesAndTone = prompt.systemPrompt(users.getCoachTones(userId));
+        String athleteFacts = weightTrend(userId) + measuredRecovery(userId, now.today()) + energyBalance(userId);
+        logThePromptsWeight(rulesAndTone, speak, athleteFacts, untrustedContext, history, question);
         return client.prompt()
                 // Il tetto della risposta, qui e non nella configurazione condivisa.
                 //
@@ -569,12 +579,10 @@ public class ChatService {
                 // tetto, non una quota: si paga quello che il modello scrive davvero, e a una
                 // domanda breve continua a rispondere breve perche' e' il prompt a chiederlo.
                 .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
-                .system(speak
-                        + prompt.systemPrompt(users.getCoachTones(userId))
+                .system(rulesAndTone
+                        + speak
                         + language.registerFor(speaks)
-                        + weightTrend(userId)
-                        + measuredRecovery(userId, now.today())
-                        + energyBalance(userId)
+                        + athleteFacts
                         + speak)
                 .messages(modelHistory)
                 // The question, with the photographs attached to it when there are any. Media on the
@@ -603,6 +611,30 @@ public class ChatService {
                         CoachTools.SECTIONS_KEY, offered))
                 .call()
                 .chatResponse();
+    }
+
+    /**
+     * How many characters each block of the chat prompt weighs, one line per question (contesto
+     * del coach, passo 1, 25/09).
+     *
+     * <p>The ledger says what a question cost and how much of it the provider had cached; this line
+     * says where the characters come from, so the next decision about the prompt - what to shorten,
+     * what to move behind a tool - is taken on numbers. Sizes only: nothing the athlete wrote, and
+     * no id. The rules are the same on every line, and are written anyway so a change to them shows
+     * in the logs the day it ships.
+     */
+    private static void logThePromptsWeight(String rulesAndTone, String language, String athleteFacts,
+            String athleteData, List<Message> history, String question) {
+        // Null-tolerant everywhere: a line of accounting must never be the reason a question fails.
+        int historyChars = history.stream().mapToInt(message -> lengthOf(message.getText())).sum();
+        log.info("Chat prompt, characters: rules and tone={} language={} athlete facts={} athlete data={}"
+                        + " history={} ({} messages) question={}",
+                lengthOf(rulesAndTone), lengthOf(language), lengthOf(athleteFacts), lengthOf(athleteData),
+                historyChars, history.size(), lengthOf(question));
+    }
+
+    private static int lengthOf(String text) {
+        return text == null ? 0 : text.length();
     }
 
     /** The last few exchanges, oldest first, as the model expects them. */

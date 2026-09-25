@@ -6,9 +6,10 @@ import org.springframework.stereotype.Service;
 import app.hybrx.dto.CoachTones;
 
 /**
- * Production prompt boundary layered over the coach prompt: what every system prompt must end with
+ * Production prompt boundary layered over the coach prompt: what the chat's rules must end with
  * - the operational rules, the ring-fence on topics, who the coach is, and the health boundary
- * last.
+ * last. After the rules come only the tone, the language and the athlete's figures
+ * ({@link CoachPrompt#systemPrompt}).
  *
  * <p>It also used to rewrite rule 2b of the base prompt, from when that rule let the model rewrite
  * or close notes. The base rule was since simplified in place, and the rewrite had matched nothing:
@@ -58,7 +59,9 @@ public class SecureCoachPrompt extends CoachPrompt {
      * {@code EveryCoachKeepsTheHealthBoundaryTest} refuses a surface that writes for the athlete
      * without it. Last of every surface's own instructions, so nothing before it can relax it; after
      * it come the athlete's register (tu or lei, the tone), the language line and, in the chat, the
-     * athlete's data with how to read them - the weight trend, what is left of their own target, the
+     * two tones the athlete chose (since the 25/09, so every chat request starts with the same text
+     * for the provider's cache; three fixed texts that say they relax nothing) and the athlete's
+     * data with how to read them - the weight trend, what is left of their own target, the
      * recovery - none of which widens what this block forbids (giri 6 e 7).
      */
     public static final String HEALTH_BOUNDARY = """
@@ -213,9 +216,14 @@ public class SecureCoachPrompt extends CoachPrompt {
               success: explain briefly and prepare a fresh proposal if useful.
             """;
 
+    /**
+     * The base rules and this class's, the health boundary last. The tone comes after it
+     * ({@link CoachPrompt#systemPrompt}), from a closed set of three texts, and says it relaxes
+     * nothing.
+     */
     @Override
-    public String systemPrompt(CoachTones tones) {
-        return secure(super.systemPrompt(tones));
+    public String rules() {
+        return secure(super.rules());
     }
 
     private static String secure(String prompt) {

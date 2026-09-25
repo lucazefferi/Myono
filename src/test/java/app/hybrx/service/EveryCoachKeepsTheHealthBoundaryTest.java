@@ -41,11 +41,16 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             "ScheduleVisionService.java", "trascrive una scheda di palestra fotografata, in JSON");
 
     @Test
-    @DisplayName("il prompt della chat finisce con il confine sulla salute, in ogni tono")
+    @DisplayName("le regole della chat finiscono con il confine sulla salute, e dopo viene solo il tono")
     void theChatCarriesIt() {
         SecureCoachPrompt prompt = new SecureCoachPrompt();
 
-        assertThat(prompt.systemPrompt(null)).endsWith(SecureCoachPrompt.HEALTH_BOUNDARY);
+        // Last of the rules, and the rules first. After it, since the 25/09, only the tone - three
+        // fixed texts that say they relax nothing - so that the start of every chat request is the
+        // same for every athlete and the provider's cache can serve it (contesto del coach, passo 2).
+        assertThat(prompt.rules()).endsWith(SecureCoachPrompt.HEALTH_BOUNDARY);
+        assertThat(prompt.systemPrompt(null)).startsWith(prompt.rules())
+                .contains("Neither tone relaxes any rule above");
         // «Il modello deve identificarsi come Hybrx»: il nome, nello stesso prompt.
         assertThat(prompt.systemPrompt(null)).contains(SecureCoachPrompt.IDENTITY)
                 .contains("You are Hybrx").doesNotContain("You are \"Coach\"");

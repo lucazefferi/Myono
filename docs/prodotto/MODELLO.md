@@ -37,6 +37,10 @@ mostra, le regole del recupero. Nessuna allarga quello che il blocco della salut
 rispetto all'obiettivo è il consiglio generico ammesso qui sotto. *(Diceva «l'ultimo blocco», poi «dopo
 vengono solo dati», poi «niente sulla salute»: i blocchi dei dati hanno istruzioni loro - scan, giri
 5, 6 e 7.)*
+In chat, dal 25/09, dopo il confine vengono anche **i due toni** scelti dall'atleta: tre testi fissi
+per tono, che dicono di non allentare nessuna regola. Prima stavano a metà delle regole; spostati
+perché tutto il testo fisso, fino al confine, sia uguale per ogni atleta e il fornitore lo serva
+dalla cache (§8).
 Chiesto come «importantissimo» il 23/09.
 
 **Diete — mai, di nessun tipo.**
@@ -308,6 +312,22 @@ il lavoro notturno prende al più il 30% del tetto di piattaforma, così la nott
 l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza
 fine.
 
+**La cache del fornitore, e l'ordine del prompt della chat (25/09).** Il fornitore fa pagare la metà
+la parte iniziale di una richiesta identica, carattere per carattere, a una di pochi minuti prima.
+Per questo la chat manda, nell'ordine:
+1. **le regole**, uguali per tutti: circa 23.000 caratteri, dal ruolo del coach al confine sulla
+   salute (`CoachPrompt.rules`);
+2. **i toni**, la **lingua** e il registro dell'atleta;
+3. **i suoi numeri** (peso, recupero, quanto resta rispetto all'obiettivo), e la lingua ancora una
+   volta in fondo;
+4. poi la conversazione, i dati dell'atleta e la domanda.
+
+Prima la lingua apriva il messaggio e i toni stavano a metà delle regole, quindi la seconda metà
+delle regole era condivisa solo fra atleti con le stesse impostazioni
+(`TheChatPromptStartsTheSameForEveryoneTest`). Quanto si risparmia davvero lo dice il registro:
+`ai_calls.cached_input_tokens` (V117), con la query in `OPERAZIONI.md`. La home era già in
+quest'ordine.
+
 ## 9. Dove sta nel codice, e cosa lo tiene
 
 | Regola | Dove | La prova che la tiene |
@@ -321,6 +341,8 @@ fine.
 | Numeri solo dai dati | `CoachPrompt`, regola 1 | le prove dei prompt in `src/test/.../service` |
 | Scritture in due tempi | `SecureCoachPrompt`, blocco operativo | le prove delle proposte e delle conferme |
 | Tetti di costo | `AiBudgetGuard` | `AiBudgetGuardTest`, `ReadingANoteIsNotAQuestionTest` e le altre |
+| La chat comincia uguale per tutti, per la cache | `CoachPrompt.rules`, `ChatService` | `TheChatPromptStartsTheSameForEveryoneTest` |
+| Quanto era in cache, per chiamata | `AiBudgetGuard.recordSpend`, `BoundedToolRounds` | `TheLedgerKnowsWhatWasCachedTest` |
 
 **Per cambiare una regola:** si cambia il testo in `SecureCoachPrompt` (non in una copia), si
 aggiorna questo file nello stesso commit, e si rifanno a mano i casi della §10 segnati

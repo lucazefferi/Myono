@@ -868,11 +868,39 @@ domanda di un revisore («per quanto tenete il battito?») costa una ricerca inv
 
 ---
 
+## 19. Il contesto del coach: il ritratto dell'atleta, e la prova di qualità
+
+**Stato:** in lista il 25/09. Dall'analisi del contesto del coach Luca ha deciso *«fai 1 e 2 subito,
+poi il 3»*: la misura della cache e l'ordine del prompt sono fatti (`docs/DECISIONI.md`, 25/09 (7)),
+gli strumenti che mancavano sono il passo 3. Questi sono il 4 e il 5, che l'analisi consigliava di
+tenere in lista **finché i numeri del passo 1 non dicono quanto valgono**.
+
+**Passo 4: un ritratto dell'atleta, compresso.** Al massimo 1.500 caratteri, riscritti una volta a
+settimana (o dopo una gara) da tutta la sua storia: come risponde ai carichi, i record, le abitudini,
+gli infortuni che tornano. Esempio: *«Regge due giorni duri di fila, al terzo il passo cala; il lungo
+lo fa la domenica; polpaccio sinistro fragile in salita (marzo e settembre)»*. Entra in ogni prompt:
+il coach ricorda mesi di storia pagando mille token. Costo stimato: circa un decimo di centesimo per
+atleta a settimana. Passa dagli stessi controlli di ogni risposta del modello, e l'atleta lo vede e lo
+corregge, come le note. Da decidere prima di scriverlo: dove si vede, e se entra nell'export.
+
+**Passo 5: una prova di qualità prima di ogni cambio del prompt.** Trenta situazioni vere (l'atleta
+infortunato, quello in scarico, quello che non ha segnato niente, la gara domani…) e le loro domande,
+fatte girare sul modello vero prima di pubblicare un cambio: pochi centesimi a giro. Oggi un cambio
+del prompt si prova solo sui controlli del server, non su come risponde il coach. È anche quello che
+serve per decidere cose come l'ordine dei messaggi dopo quello di sistema (DECISIONI, 25/09 (7)).
+
+**Se non si fa.** Il passo 4: il coach vede i dettagli recenti e la storia solo quando chiede uno
+strumento, quindi una domanda generica («come sto andando rispetto all'anno scorso?») riceve una
+risposta dai soli dati recenti. Il passo 5: ogni cambio del prompt si pubblica senza sapere se le
+risposte sono migliorate o peggiorate.
+
+---
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quella del 25/09 la §18.
+ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quelle del 25/09 la §18 e la §19.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -894,6 +922,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
 | **§18** | La documentazione funzionale e tecnica, a 360 gradi | flussi, modello e finestre di contesto, conservazione, sicurezza, costi, GDPR; con esempi facili, aggiornata a ogni commit | il resto a posto | in lista (25/09) |
+| **§19** | Il contesto del coach: ritratto dell'atleta e prova di qualità | un ritratto compresso riscritto a settimana (passo 4); trenta situazioni vere sul modello prima di ogni cambio del prompt (passo 5) | una settimana di numeri della cache (V117) | in lista (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

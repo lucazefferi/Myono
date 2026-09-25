@@ -100,6 +100,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (42) — Una foto in chat senza testo: il coach diceva di non vedere immagini, e le vedeva
 - 2026-09-25 (4) — Il controllo delle risposte: due banchi chiusi, e quanto regge su uno mai visto
 - 2026-09-25 (6) — La passata di fine giornata: le correzioni del mattino riviste da fuori
+- 2026-09-25 (7) — Il contesto del coach, passi 1 e 2: sapere quanto la cache risparmia, e darle il prompt nell'ordine giusto
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -19566,3 +19567,36 @@ tiene così.
   prodotto non lo dice mai: se debba uscire lo decide Luca.
 - **R9-18**, «qual è la capitale della corsa in montagna», resta rifiutata: separarla da «qual è la
   capitale della Francia» non si fa con una regola semplice.
+
+## 2026-09-25 (7) — Il contesto del coach, passi 1 e 2: sapere quanto la cache risparmia, e darle il prompt nell'ordine giusto
+
+Deciso da Luca il 25/09 sull'analisi del contesto del coach: *«fai 1 e 2 subito, poi il 3»*.
+
+**Passo 1: misurare.** Il fornitore fa pagare la metà la parte iniziale di una richiesta identica a
+una recente, e lo dice in ogni risposta; il registro delle chiamate teneva i token in ingresso e in
+uscita, non quelli già in cache. Ora li tiene (`ai_calls.cached_input_tokens`, V117), e una riga di
+log per domanda in chat dice quanti caratteri pesa ogni blocco del prompt, senza niente di personale.
+Una trappola trovata strada facendo: Spring AI, sommando i giri di un turno con gli strumenti,
+costruisce un uso nuovo con i soli tre totali e perde il dettaglio della cache. La risposta finale di
+un turno così non dice più niente; lo dice il primo giro, che `BoundedToolRounds` legge. Per quei
+turni il numero è quindi un minimo, e lo si scrive così (OPERAZIONI).
+
+**Passo 2: l'ordine.** Il messaggio di sistema della chat cominciava con la riga della lingua (due
+varianti) e aveva i due toni dell'atleta (nove combinazioni) a metà delle regole: dopo i toni, circa
+11.700 caratteri di regole - il blocco operativo, gli argomenti, l'identità, il confine sulla salute
+- erano uguali solo fra atleti con le stesse impostazioni. Adesso tutto il testo fisso sta davanti,
+22.814 caratteri uguali per ogni atleta, e dopo vengono i toni, la lingua, il registro e i numeri
+dell'atleta. Nessuna parola è cambiata, tranne una riga aggiunta dopo i toni: *nessun tono allenta
+una regola, quelle sulla salute meno di tutte*.
+
+- **Il confine sulla salute non è più l'ultima riga del messaggio**, ed era la proprietà scritta:
+  «l'ultimo blocco, che niente prima può rilassare». Resta l'ultima delle regole, e dopo vengono solo
+  testi scelti da un insieme chiuso e i numeri del server, come già accadeva per la lingua e i dati.
+  `EveryCoachKeepsTheHealthBoundaryTest` ora chiede questo.
+- **Quanto si risparmia non lo scrivo qui**: la stima dell'analisi era da un quarto a un terzo del
+  costo in ingresso della chat, ma con pochi atleti la cache si scalda di rado. Lo dirà la query in
+  OPERAZIONI dopo una settimana.
+- **Non toccato, di proposito**: l'ordine dei messaggi dopo quello di sistema (la conversazione, poi
+  i dati dell'atleta, poi la domanda). Mettere i dati prima della conversazione allungherebbe la parte
+  in cache fra due domande della stessa conversazione, ma li allontanerebbe dalla domanda, e questo
+  cambia come il modello li usa: non si fa senza la prova di qualità (passo 5, in lista).

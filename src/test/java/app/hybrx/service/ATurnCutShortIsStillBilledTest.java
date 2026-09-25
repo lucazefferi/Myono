@@ -54,7 +54,7 @@ class ATurnCutShortIsStillBilledTest {
         IdGenerator ids = mock(IdGenerator.class);
         when(ids.newId()).thenReturn(UUID.randomUUID(), turnId, UUID.randomUUID(), UUID.randomUUID());
         BoundedToolRounds rounds = mock(BoundedToolRounds.class);
-        when(rounds.spentBy(any())).thenReturn(new BoundedToolRounds.Spent(7, 70_000, 700));
+        when(rounds.spentBy(any())).thenReturn(new BoundedToolRounds.Spent(7, 70_000, 700, null));
         // Il primo passo della chiamata al modello: da dove esca l'interruzione non conta, conta il
         // ramo che la riceve.
         UserService users = mock(UserService.class);

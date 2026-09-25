@@ -235,6 +235,10 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V117__what_the_provider_had_cached.sql`** (contesto del coach, passo 1, 25/09): adds
+`ai_calls.cached_input_tokens`, nullable, no default - a catalogue-only change, no rewrite of the
+table. Filled from the next call on; older rows stay empty, which means "not recorded", not zero.
+
 **`V116__the_consent_says_which_text.sql`** (scan S-034): adds `users.consented_policy_version`,
 nullable and without a default, so PostgreSQL changes only the catalogue and does not rewrite the
 table. New sign-ups write it; existing accounts stay empty, and nothing reads it yet except the
@@ -979,7 +983,27 @@ writing, and they can. Embeddings and note extraction are outside all three.
 ### Reading what the AI actually costs
 
 `ai_calls` carries one row per billed call: `user_id`, `feature`, `created_at`, and — since `V74` —
-`input_tokens`, `output_tokens`, `model`.
+`input_tokens`, `output_tokens`, `model`; since `V117`, `cached_input_tokens`: how many of the input
+tokens the provider already had cached and billed at half (the start of a request identical to a
+recent one).
+
+**How much the cache already saves**, per surface, over the last week:
+
+```sql
+SELECT feature, count(*) AS calls, sum(input_tokens) AS input, sum(cached_input_tokens) AS cached,
+       round(100.0 * sum(cached_input_tokens) / nullif(sum(input_tokens), 0), 1) AS cached_pct
+FROM ai_calls
+WHERE created_at > now() - interval '7 days' AND cached_input_tokens IS NOT NULL
+GROUP BY feature ORDER BY input DESC;
+```
+
+- **For a chat turn that used tools the figure is a floor**: Spring AI, adding up the rounds, drops
+  the provider's cache detail, so the row carries the first round's. The later rounds repeat the
+  same start seconds later and are nearly all cached.
+- **Where the chat's characters come from**: one log line per question, `Chat prompt, characters:
+  rules and tone=… language=… athlete facts=… athlete data=… history=… (n messages) question=…`.
+  Sizes only, no id and nothing the athlete wrote. The rules are about 23,000 characters on every
+  line; a jump there is a prompt change, and it should match a commit.
 
 The three token columns are **nullable and stay null when the call never answered**: the row is
 written before the provider is contacted, so a failed call has spent one of the athlete's attempts

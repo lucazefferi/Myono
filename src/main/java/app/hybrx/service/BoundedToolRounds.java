@@ -52,9 +52,12 @@ public class BoundedToolRounds implements ToolCallingManager {
     /**
      * What the rounds of one turn have cost so far: the latest round's usage, which already includes
      * the rounds before it. Read when a turn ends without a final response.
+     *
+     * <p>{@code cachedTokens} is the first round's, and null until a round says it: the later rounds
+     * reach here already added up by Spring AI, which drops it ({@link AiBudgetGuard#cachedTokensOf}).
      */
-    public record Spent(int rounds, int promptTokens, int completionTokens) {
-        static final Spent NOTHING = new Spent(0, 0, 0);
+    public record Spent(int rounds, int promptTokens, int completionTokens, Integer cachedTokens) {
+        static final Spent NOTHING = new Spent(0, 0, 0, null);
     }
 
     /**
@@ -94,7 +97,8 @@ public class BoundedToolRounds implements ToolCallingManager {
         // and dozens of times for sixty (scan S-052).
         Spent now = new Spent(before.rounds() + 1,
                 usage == null ? before.promptTokens() : usage.getPromptTokens(),
-                usage == null ? before.completionTokens() : usage.getCompletionTokens());
+                usage == null ? before.completionTokens() : usage.getCompletionTokens(),
+                before.cachedTokens() != null ? before.cachedTokens() : AiBudgetGuard.cachedTokensOf(usage));
         turns.put(turnId, now);
 
         if (now.rounds() > maxRounds + 1) {

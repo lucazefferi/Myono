@@ -109,9 +109,10 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      * <p>A second step, and it has to be: the row is created before the provider is contacted - so
      * that a provider failing on every attempt still spends the athlete's attempts - and at that
      * moment there are no tokens to write. What lands here is the {@code usage} block the provider
-     * returns, plus the model that actually answered.
+     * returns - with the part of the input the provider had cached (V117) - plus the model that
+     * actually answered.
      *
-     * <p>A targeted update rather than reading the row, changing it and saving it back. Three
+     * <p>A targeted update rather than reading the row, changing it and saving it back. Four
      * columns on one row by primary key, on a path that runs after every model call: a
      * read-modify-write would be two statements and an entity held in the persistence context for
      * no reason.
@@ -125,11 +126,13 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
     @Transactional
     @Query("""
             UPDATE AiCall c
-            SET c.inputTokens = :inputTokens, c.outputTokens = :outputTokens, c.model = :model
+            SET c.inputTokens = :inputTokens, c.outputTokens = :outputTokens,
+                c.cachedInputTokens = :cachedInputTokens, c.model = :model
             WHERE c.id = :id
             """)
     int recordSpend(@Param("id") UUID id,
             @Param("inputTokens") Integer inputTokens,
             @Param("outputTokens") Integer outputTokens,
+            @Param("cachedInputTokens") Integer cachedInputTokens,
             @Param("model") String model);
 }

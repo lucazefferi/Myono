@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.openai.api.OpenAiApi;
 
 import app.hybrx.model.AiCall;
 import app.hybrx.repository.AiCallRepository;
@@ -861,6 +862,16 @@ public class AiBudgetGuard {
      * @param callId what {@link #recordCall} returned, or null when the caller has no row to fill
      */
     public void recordSpend(UUID callId, ChatResponse response) {
+        recordSpend(callId, response, null);
+    }
+
+    /**
+     * The same, for a chat turn that used tools: its final response no longer says what was cached
+     * (see {@link #cachedTokensOf}), and {@code cachedInFirstRound} is what the first round said.
+     *
+     * @param cachedInFirstRound {@link BoundedToolRounds.Spent#cachedTokens()}, or null
+     */
+    public void recordSpend(UUID callId, ChatResponse response, Integer cachedInFirstRound) {
         // One figure for the whole call. For a chat turn with tools that is still true: Spring AI
         // accumulates the usage of every round into the final response, and adding the rounds on
         // top wrote them twice (scan S-052).
@@ -872,15 +883,38 @@ public class AiBudgetGuard {
         if (usage == null && (model == null || model.isBlank())) {
             return;
         }
+        Integer cached = cachedTokensOf(usage);
         try {
             calls.recordSpend(callId,
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens(),
+                    cached != null ? cached : cachedInFirstRound,
                     model == null || model.isBlank() ? null : model);
         } catch (RuntimeException e) {
             // The answer is already on its way to the athlete; only the accounting is lost.
             log.warn("Could not record what call {} cost: {}", callId, e.toString());
         }
+    }
+
+    /**
+     * How many input tokens the provider already had cached, from the usage block it returned.
+     *
+     * <p>OpenAI says it in {@code prompt_tokens_details.cached_tokens}: the start of a request
+     * identical to a recent one, billed at half. Spring AI keeps that block only as the "native"
+     * usage of a single completion. When it adds up the rounds of a turn with tools it builds a new
+     * usage with the three totals and nothing else, so the final response of such a turn answers
+     * null here - and the first round, which {@link BoundedToolRounds} reads, is the figure left.
+     * That makes a tool turn's number a floor: the later rounds repeat the same start seconds later
+     * and are almost all cached, and they are not counted.
+     *
+     * @return the cached tokens, or null when the response does not say
+     */
+    static Integer cachedTokensOf(org.springframework.ai.chat.metadata.Usage usage) {
+        if (usage != null && usage.getNativeUsage() instanceof OpenAiApi.Usage provider
+                && provider.promptTokensDetails() != null) {
+            return provider.promptTokensDetails().cachedTokens();
+        }
+        return null;
     }
 
     /**
@@ -896,7 +930,7 @@ public class AiBudgetGuard {
             return;
         }
         try {
-            calls.recordSpend(callId, promptTokens, completionTokens, null);
+            calls.recordSpend(callId, promptTokens, completionTokens, null, null);
         } catch (RuntimeException e) {
             log.warn("Could not record what call {} cost: {}", callId, e.toString());
         }
