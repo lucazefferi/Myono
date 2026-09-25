@@ -50,7 +50,20 @@ public record HealthWorkoutUpload(
             @DecimalMin("0") @DecimalMax("100000")
             @JsonDeserialize(using = StrictDouble.class) Double elevationGainMeters,
             @Min(1) @Max(50000) @JsonDeserialize(using = StrictInteger.class)
-            Integer calories) {}
+            Integer calories,
+            // I lap come li ha scritti l'app nel telefono, in ordine (Luca, 25/09: «I lap servono
+            // assolutamente anche con healthkit e connect»). Al più quanti ne tiene la tabella.
+            @Size(max = ActivityLap.MOST_LAPS) List<@NotNull @Valid Lap> laps) {}
+
+    /**
+     * Un lap: il suo tempo, pause comprese, e la sua distanza quando l'app l'ha scritta. Gli stessi
+     * limiti di {@link ActivityLap#keep} e della pagina ({@code health-sync.js}).
+     */
+    public record Lap(
+            @NotNull @DecimalMin(value = "0", inclusive = false) @DecimalMax("86400")
+            @JsonDeserialize(using = StrictDouble.class) Double elapsedSeconds,
+            @DecimalMin("0") @DecimalMax("1000000")
+            @JsonDeserialize(using = StrictDouble.class) Double distanceMeters) {}
 
     /** Rejects Jackson's default float/string coercion for integer device measurements. */
     public static final class StrictInteger extends JsonDeserializer<Integer> {

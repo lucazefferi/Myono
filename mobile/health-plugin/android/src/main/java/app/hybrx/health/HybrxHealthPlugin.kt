@@ -12,6 +12,7 @@ import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ElevationGainedRecord
+import androidx.health.connect.client.records.ExerciseLap
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.PowerRecord
@@ -31,7 +32,13 @@ import java.time.LocalDate
 /** Foreground summaries only. No route, write, raw-sample or background API crosses the bridge. */
 @CapacitorPlugin(name = "HybrxHealth")
 class HybrxHealthPlugin : Plugin() {
-    private companion object { const val MAX_WORKOUTS = 500 }
+    private companion object {
+        const val MAX_WORKOUTS = 500
+        /** Come ActivityLap.MOST_LAPS sul server: un maratoneta in lap automatici ne fa 43. */
+        const val MAX_LAPS = 500
+        /** Un tetto alla lettura della distanza di una sessione: anche un'ultra al secondo ci sta. */
+        const val MAX_DISTANCE_RECORDS = 20_000
+    }
     private enum class ReadKind { STEPS, SLEEP, WORKOUTS, GRANT }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -489,7 +496,88 @@ class HybrxHealthPlugin : Plugin() {
         aggregate[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories
             ?.takeIf { it.isFinite() && it in 1.0..50_000.0 }
             ?.let { row.put("calories", it.toInt()) }
+        laps(client, session, granted)?.let { row.put("laps", it) }
         return row
+    }
+
+    /**
+     * I lap della sessione, come li ha scritti l'app (Luca, 25/09: «I lap servono assolutamente
+     * anche con healthkit e connect»).
+     *
+     * Health Connect li tiene dentro la sessione, senza un permesso loro. Si tengono quelli dentro
+     * alla sessione, in ordine e senza sovrapposizioni, al piu' 500 come sul server. La distanza di un
+     * lap e' la sua lunghezza; quando l'app non l'ha scritta si somma la distanza registrata nel suo
+     * intervallo, dalla stessa app, con una lettura sola per sessione - non una per lap. Se quella
+     * lettura non riesce i lap arrivano senza distanza: un lap senza distanza vale piu' di un
+     * allenamento non letto.
+     */
+    private suspend fun laps(client: HealthConnectClient, session: ExerciseSessionRecord,
+        granted: Set<String>): JSArray? {
+        val kept = mutableListOf<ExerciseLap>()
+        for (lap in session.laps.sortedBy { it.startTime }) {
+            if (kept.size == MAX_LAPS) break
+            if (lap.endTime <= lap.startTime || lap.startTime < session.startTime ||
+                lap.endTime > session.endTime) continue
+            if (kept.isNotEmpty() && lap.startTime < kept.last().endTime) continue
+            kept.add(lap)
+        }
+        if (kept.isEmpty()) return null
+        val distances = if (kept.any { it.length == null } &&
+            HealthPermission.getReadPermission(DistanceRecord::class) in granted)
+            distancesDuring(client, session) else emptyList()
+        val result = JSArray()
+        for (lap in kept) {
+            val seconds = Duration.between(lap.startTime, lap.endTime).toMillis() / 1000.0
+            if (seconds <= 0 || seconds > 86_400) continue
+            val row = JSObject().put("elapsedSeconds", seconds)
+            (lap.length?.inMeters ?: distanceWithin(distances, lap.startTime, lap.endTime))
+                ?.takeIf { it.isFinite() && it >= 0 && it <= 1_000_000 }
+                ?.let { row.put("distanceMeters", it) }
+            result.put(row)
+        }
+        return if (result.length() == 0) null else result
+    }
+
+    /** La distanza che l'app della sessione ha registrato durante la sessione, a pagine limitate. */
+    private suspend fun distancesDuring(client: HealthConnectClient,
+        session: ExerciseSessionRecord): List<DistanceRecord> = try {
+        val records = mutableListOf<DistanceRecord>()
+        var pageToken: String? = null
+        do {
+            val response = client.readRecords(ReadRecordsRequest(
+                recordType = DistanceRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(session.startTime, session.endTime),
+                dataOriginFilter = setOf(session.metadata.dataOrigin),
+                pageSize = 1000,
+                pageToken = pageToken
+            ))
+            records.addAll(response.records)
+            pageToken = response.pageToken
+        } while (pageToken != null && records.size < MAX_DISTANCE_RECORDS)
+        records
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    /**
+     * La distanza dentro a un lap: ogni registrazione conta per la parte del suo intervallo che cade
+     * nel lap. Nessuna registrazione dentro al lap vuol dire distanza sconosciuta, non zero.
+     */
+    private fun distanceWithin(records: List<DistanceRecord>, start: Instant, end: Instant): Double? {
+        var meters = 0.0
+        var found = false
+        for (record in records) {
+            val from = maxOf(record.startTime, start)
+            val to = minOf(record.endTime, end)
+            if (to <= from) continue
+            val span = Duration.between(record.startTime, record.endTime).toMillis()
+            meters += if (span <= 0) record.distance.inMeters
+                else record.distance.inMeters * Duration.between(from, to).toMillis() / span
+            found = true
+        }
+        return if (found) meters else null
     }
 
     private fun workoutMetrics(granted: Set<String>): Set<AggregateMetric<*>> = buildSet {

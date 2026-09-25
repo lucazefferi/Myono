@@ -133,7 +133,7 @@ class StravaSyncServiceTest {
 
         service.importQueued(ATHLETE, 12345, "create");
 
-        verify(laps).writeIfNone(USER, created, java.util.List.of(
+        verify(laps).writeIfNone(USER, created, "STRAVA", java.util.List.of(
                 new app.hybrx.dto.ActivityLap(1, 318, 1000.0), new app.hybrx.dto.ActivityLap(2, 310, 1000.0)));
     }
 

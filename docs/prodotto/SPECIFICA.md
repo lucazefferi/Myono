@@ -385,6 +385,10 @@ informativo senza vendor lock-in.
   chilometro - e arrivano dal `.FIT` e da Strava; un allenamento importato da Strava prima di oggi li
   chiede la prima volta che si apre, e si vedono alla visita dopo. Senza lap la carta non c'è
   (`docs/DECISIONI.md`, 2026-09-25 (24)).
+  > **[v4.19] (2026-09-25)** Arrivano anche dal telefono, Apple Salute e Health Connect, con l'app
+  > nuova: il tempo e la distanza di ogni lap che l'app ha segnato. Vince la prima fonte, e
+  > «cancella i dati del telefono» toglie i lap del telefono anche da un allenamento che resta con
+  > Strava (`docs/DECISIONI.md`, 2026-09-25 (26)).
 - Le serie sono servite da `GET /api/activities/{id}/telemetry` già **decimate lato
   server** a ~1.200 punti per serie (§8.6): il browser non riceve mai decine di
   migliaia di punti.
@@ -1460,7 +1464,7 @@ Sintesi delle entità:
 |---|---|---|
 | `users` | Account e profilo atleta | UNIQUE su `lower(email)`; `health_consent_at` traccia il consenso art. 9 |
 | `activities` | Riepilogo di una sessione | UNIQUE `(user_id, source, external_id)` per l'idempotenza; indice `(user_id, start_time DESC)` |
-| `activity_laps` | I lap di un'attività, come li segna l'orologio | **[v4.18]** PK `(activity_id, lap_index)`; FK `(user_id, activity_id)` in `CASCADE`; tempo coi decimi; vince la prima fonte |
+| `activity_laps` | I lap di un'attività, come li segna l'orologio | **[v4.18]** PK `(activity_id, lap_index)`; FK `(user_id, activity_id)` in `CASCADE`; tempo coi decimi; vince la prima fonte. **[v4.19]** `source` (V121): la fonte che li ha portati, e toglierla li toglie |
 | `import_jobs` | Coda di lavoro degli upload | UNIQUE `(user_id, file_sha256)`; indice parziale sui `PENDING` |
 | `telemetry_samples` | Hypertable TimescaleDB | Chunk da 7 giorni, compressione dopo 30 |
 | `ai_memory` | Memoria semantica (pgvector) | Metrica coseno, ricerca esatta per atleta (l'HNSW è tolto in V108, §6.4) |

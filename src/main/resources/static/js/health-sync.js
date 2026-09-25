@@ -51,6 +51,28 @@
       return typeof value === 'number' && Number.isFinite(value) &&
         (exclusive ? value > min : value >= min) && value <= max;
     }
+    // I lap che l'app ha scritto nel telefono (Luca, 25/09: «I lap servono assolutamente anche con
+    // healthkit e connect»). Gli stessi limiti del server (HealthWorkoutUpload.Lap, ActivityLap):
+    // al piu' 500, un tempo vero, una distanza non negativa, e tutti insieme non piu' lunghi
+    // dell'allenamento. Una lista che non torna resta fuori intera, e l'allenamento entra lo stesso:
+    // un lap sbagliato non vale un allenamento perso.
+    function cleanLaps(laps, elapsedMs) {
+      if (!Array.isArray(laps) || !laps.length || laps.length > 500) return undefined;
+      var total = 0;
+      var clean = [];
+      for (var i = 0; i < laps.length; i++) {
+        var lap = laps[i];
+        if (!lap || typeof lap !== 'object' || !decimal(lap.elapsedSeconds, 0, 86400, true) ||
+            lap.distanceMeters !== undefined && !decimal(lap.distanceMeters, 0, 1000000, false)) {
+          return undefined;
+        }
+        total += lap.elapsedSeconds;
+        var one = { elapsedSeconds: lap.elapsedSeconds };
+        if (lap.distanceMeters !== undefined) one.distanceMeters = lap.distanceMeters;
+        clean.push(one);
+      }
+      return total <= elapsedMs / 1000 + 1 ? clean : undefined;
+    }
     return result.workouts.map(function (workout) {
       if (!workout || typeof workout !== 'object' ||
           typeof workout.externalId !== 'string' ||
@@ -92,8 +114,35 @@
         'elevationGainMeters', 'calories'].forEach(function (key) {
         if (workout[key] !== undefined) clean[key] = workout[key];
       });
+      var laps = cleanLaps(workout.laps, end - start);
+      if (laps) clean.laps = laps;
       return clean;
     });
+  }
+
+  // Un invio sta sotto i 64 KiB che il server accetta (HealthRequestFilter.MAX_WORKOUT_BYTES) e sotto
+  // i cento allenamenti: con i lap, cento riepiloghi possono non starci piu'. Il peso si misura in
+  // byte, non in caratteri: un titolo con le lettere accentate pesa di piu' di quanto e' lungo.
+  var WORKOUTS_PER_REQUEST = 100;
+  var WORKOUT_BYTES_PER_REQUEST = 60000;
+  function workoutBatches(workouts) {
+    var encoder = new TextEncoder();
+    var result = [];
+    var current = [];
+    var bytes = 0;
+    workouts.forEach(function (workout) {
+      var weight = encoder.encode(JSON.stringify(workout)).length + 1;
+      if (current.length && (current.length === WORKOUTS_PER_REQUEST ||
+          bytes + weight > WORKOUT_BYTES_PER_REQUEST)) {
+        result.push(current);
+        current = [];
+        bytes = 0;
+      }
+      current.push(workout);
+      bytes += weight;
+    });
+    if (current.length) result.push(current);
+    return result;
   }
 
   function withTimeout(promise, milliseconds) {
@@ -150,7 +199,7 @@
     module.exports = { validateResult: validateResult, validateWorkoutResult: validateWorkoutResult,
       validateSleepResult: validateSleepResult,
       withTimeout: withTimeout, dueForAutoSync: dueForAutoSync, stamped: stamped,
-      AUTO_WINDOW_MS: AUTO_WINDOW_MS };
+      AUTO_WINDOW_MS: AUTO_WINDOW_MS, workoutBatches: workoutBatches };
     return;
   }
   // Una radice sola per due pagine: la carta delle connessioni, che ha i comandi, e un elemento
@@ -417,10 +466,11 @@
           // che arriva dal ponte: e' un numero che finisce sotto gli occhi dell'atleta.
           unfinished = Number.isSafeInteger(answer.skipped) && answer.skipped > 0 &&
             answer.skipped <= 500 ? answer.skipped : 0;
-          for (var offset = 0; offset < read.length; offset += 100) {
+          var batches = workoutBatches(read);
+          for (var b = 0; b < batches.length; b++) {
             await api('workouts', 'POST', {
               ticket: context.ticket, consent: true, provider: provider,
-              workouts: read.slice(offset, offset + 100)
+              workouts: batches[b]
             }, 60000);
           }
           workouts = read.length;

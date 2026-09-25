@@ -144,14 +144,14 @@ class HealthConsentAndCeilingTest {
                 .thenReturn(new ActivityService.WriteResult(
                         UUID.randomUUID(), ActivityService.WriteDisposition.CREATED));
         return new HealthWorkoutService(activities, load, users,
-                mock(ApplicationEventPublisher.class), consents);
+                mock(ApplicationEventPublisher.class), consents, mock(app.hybrx.repository.ActivityLapRepository.class));
     }
 
     private static HealthWorkoutUpload upload() {
         return new HealthWorkoutUpload("ticket", true, "HEALTHKIT",
                 List.of(new HealthWorkoutUpload.Workout("apple-1", "Morning Run",
                         NOW.minusSeconds(3600), NOW, "RUNNING", 3500,
-                        10_000d, 145, 171, 245, 510, 176d, 52d, 620)));
+                        10_000d, 145, 171, 245, 510, 176d, 52d, 620, null)));
     }
 
     private static HealthWorkoutWindow window() {

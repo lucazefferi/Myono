@@ -324,6 +324,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (10) — Giro 2 dello scan, lotto 5: il pilota firmato, e cosa la pagina non può chiamare
 - 2026-09-25 (19) — I grafici arrivano anche da Strava, e ogni serie entra da una porta sola
 - 2026-09-25 (25) — Due app nello stesso telefono sono un allenamento solo
+- 2026-09-25 (26) — I lap arrivano anche dal telefono
 
 ### Sicurezza, dati e produzione
 
@@ -20463,3 +20464,59 @@ allenamento e un'osservazione; la sincronizzazione dopo senza righe nuove, senza
 toccare `updated_at`; cancellato il telefono non resta niente, e con Strava resta la corsa di Strava
 senza la potenza del telefono. Sul codice di prima è rossa (due allenamenti), e scrivendo
 l'osservazione della seconda app finisce sull'indice di V89.
+
+## 2026-09-25 (26) — I lap arrivano anche dal telefono
+
+**Da dove viene.** Luca, dopo aver letto che dal telefono i lap non arrivano: *«I lap servono
+assolutamente anche con healthkit e connect»*, e alla scelta fra fare anche i plugin senza poterli
+compilare (A) o solo server e pagina (B): *«Fai A»*.
+
+**Cosa fa adesso.** Ogni allenamento che il telefono manda porta i suoi lap: per ognuno il tempo e,
+quando c'è, la distanza. Arrivano alla stessa tabella di quelli del `.FIT` e di Strava, e la pagina
+dell'attività li mostra allo stesso modo.
+- **Android**: i lap della sessione di Health Connect, che non chiedono un permesso loro. La distanza
+  è la lunghezza del lap; se l'app non l'ha scritta, la distanza registrata dalla stessa app durante
+  il lap, con una lettura sola per sessione.
+- **iPhone**: gli eventi `.lap` dell'allenamento, o i `.segment` se non ce ne sono; un'app che segna
+  i lap come istanti ha i lap ricostruiti fra un segno e l'altro. La distanza è una statistica di
+  HealthKit per lap, al più 600 per lettura.
+- **La pagina** tiene due campi e lascia fuori una lista di lap che non torna, senza perdere
+  l'allenamento; divide gli invii anche per peso, perché cento allenamenti con i lap possono superare
+  i 64 KiB che il server accetta.
+- **Il server** rifà gli stessi controlli, scrive i lap di chi non ne ha (vince la prima fonte) con
+  una query sola per lotto, e anche per una seconda app dello stesso telefono unita all'allenamento
+  (2026-09-25 (25)).
+
+**La fonte dei lap (V121).** «Cancella i dati del telefono» deve togliere anche i lap del telefono da
+una corsa che resta perché Strava l'aveva vista, e senza sapere da dove viene un lap non si può: una
+colonna `source`, e togliere una fonte - il telefono, Strava scollegato, un'attività cancellata da
+Strava - toglie i suoi lap. Nullable e senza riscrivere la tabella: le righe scritte fra V120 e V121,
+poche ore di `.FIT` e Strava, restano senza fonte, e nessuna cancellazione per fonte le tocca.
+
+**L'informativa passa alla 1.12**: fra i campi letti dal telefono ci sono i lap, solo tempo e distanza.
+Non si chiede di nuovo il consenso: sono dati dello stesso allenamento che si leggeva già, e la
+versione conta per gli account nuovi.
+
+**Cosa non si è verificato, e va detto.** Il codice nativo non è mai stato compilato: qui non c'è l'SDK
+di Android (lo scaricamento è bloccato) né Swift, e la CI mobile non girava. Il Kotlin è passato dal
+compilatore Kotlin senza errori di sintassi - controllato mettendone uno apposta, che viene visto -
+ma non contro le librerie vere; lo Swift non è stato controllato per niente, solo riletto contro le
+API. Prima di un'app nuova: la CI mobile li compila, e un allenamento con i lap per piattaforma si
+guarda sulla sua pagina. Finché non esce l'app nuova non cambia niente per nessuno: quella installata
+non manda lap.
+
+**Cosa resta fuori.** Un'app che non scrive i lap in Health Connect o in HealthKit non ne ha, e non si
+inventano. Su iPhone un'app che non lega le sue registrazioni all'allenamento dà lap senza distanza. I
+lap non sono nell'export e il coach non li legge, come quelli del `.FIT`.
+
+**Le prove.** `HealthWorkoutServiceTest`: i lap arrivano con la fonte; un allenamento già arrivato li
+prende dopo; chi li ha già non si riscrive; più lunghi dell'allenamento sono una contraddizione.
+`ActivityServiceSourcesTest`: togliere una fonte toglie i suoi lap. `AnInvalidHealthUploadIsRefusedNotBrokenTest`:
+il JSON dei lap passa dalla validazione vera, e una stringa, uno zero, 501 lap sono un rifiuto.
+`OnePhoneTwoAppsIsOneWorkoutIT` sul banco PostgreSQL: i lap della seconda app, nessuna riscrittura alla
+sincronizzazione dopo, e cancellato il telefono spariscono anche dalla corsa di Strava che resta.
+`protocol.test.mjs`: i lap passano con i soli due campi, una lista sbagliata resta fuori, gli invii
+stanno nei 64 KiB. `security-boundary.test.mjs`: i due plugin mandano i nomi che la pagina legge. Ogni
+difesa tolta una alla volta - chi li ha già, la somma, la cancellazione per fonte, i lap di un
+allenamento già arrivato, i limiti del DTO, la somma e il peso nella pagina - fa andare rossa la sua
+prova.

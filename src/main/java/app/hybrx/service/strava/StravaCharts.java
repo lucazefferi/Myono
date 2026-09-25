@@ -212,7 +212,7 @@ public class StravaCharts {
         } catch (HttpClientErrorException.NotFound gone) {
             return;
         }
-        int written = laps.writeIfNone(userId, found.get(), StravaStreams.lapsOf(detail));
+        int written = laps.writeIfNone(userId, found.get(), SOURCE, StravaStreams.lapsOf(detail));
         log.info("Strava laps for activity {}: {}", found.get(), written);
     }
 

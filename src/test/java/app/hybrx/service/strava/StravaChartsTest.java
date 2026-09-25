@@ -214,7 +214,7 @@ class StravaChartsTest {
 
         charts.fetchLaps(connection(), () -> "token", OBJECT);
 
-        verify(laps).writeIfNone(USER, WORKOUT, List.of(
+        verify(laps).writeIfNone(USER, WORKOUT, "STRAVA", List.of(
                 new app.hybrx.dto.ActivityLap(1, 318, 1000.0), new app.hybrx.dto.ActivityLap(2, 310, 1000.0)));
 
         when(client.activity("token", OBJECT)).thenThrow(

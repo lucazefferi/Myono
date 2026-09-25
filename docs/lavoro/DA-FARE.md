@@ -973,7 +973,8 @@ dovrà solo arrivarci.
 
 **Cosa serve.**
 - Nei due plugin, leggere le serie dentro l'intervallo di ogni allenamento e non solo l'aggregato, e
-  mandarle al server.
+  mandarle al server. I lap fanno già questa strada dal 25/09 (`docs/DECISIONI.md`, 2026-09-25 (26)):
+  stesso plugin, stessa app nuova, e lo stesso codice nativo da compilare prima.
 - Il passo vuole un permesso nuovo, la velocità (`SpeedRecord` su Android, `runningSpeed` su iPhone da
   iOS 16): l'atleta rivede la schermata dei permessi.
 - Sul server, un invio nuovo con i campioni di un allenamento, controllato come ogni input che

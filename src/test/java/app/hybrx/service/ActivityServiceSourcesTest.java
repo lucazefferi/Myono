@@ -38,6 +38,7 @@ class ActivityServiceSourcesTest {
     private ActivitySourceRepository sources;
     private DuplicateWorkoutMerge merge;
     private ApplicationEventPublisher events;
+    private app.hybrx.repository.ActivityLapRepository laps;
     private ActivityService service;
 
     @BeforeEach
@@ -46,10 +47,12 @@ class ActivityServiceSourcesTest {
         sources = mock(ActivitySourceRepository.class);
         merge = mock(DuplicateWorkoutMerge.class);
         events = mock(ApplicationEventPublisher.class);
+        laps = mock(app.hybrx.repository.ActivityLapRepository.class);
         IdGenerator ids = mock(IdGenerator.class);
         when(ids.newId()).thenReturn(ACTIVITY);
         service = new ActivityService(activities, sources, ids, merge, events,
-                mock(app.hybrx.repository.WorkoutSessionRepository.class), new TrainingLoadCalculator(), null);
+                mock(app.hybrx.repository.WorkoutSessionRepository.class), new TrainingLoadCalculator(), null,
+                laps);
     }
 
     /**
@@ -95,6 +98,23 @@ class ActivityServiceSourcesTest {
         assertThat(service.createKnownNewWithResult(USER, second, "Corsa").disposition())
                 .isEqualTo(WriteDisposition.MERGED);
         verify(sources, never()).record(any(), any(), any(), any());
+    }
+
+    /**
+     * I lap hanno la loro fonte (V121): togliere il telefono, o un'attività di Strava, toglie i lap
+     * che quella fonte ha portato anche da un allenamento che resta.
+     */
+    @Test
+    @DisplayName("togliere una fonte toglie anche i lap che ha portato")
+    void removingASourceRemovesItsLaps() {
+        when(sources.deleteProvider(USER, "HEALTH_CONNECT")).thenReturn(List.of());
+        when(sources.unobserved(USER, List.of())).thenReturn(List.of());
+        service.deleteAllFromSource(USER, "HEALTH_CONNECT");
+        verify(laps).deleteFrom(USER, "HEALTH_CONNECT");
+
+        when(sources.deleteOne(USER, "STRAVA", "991")).thenReturn(Optional.of(ACTIVITY));
+        service.deleteFromSource(USER, "STRAVA", "991");
+        verify(laps).deleteFrom(USER, ACTIVITY, "STRAVA");
     }
 
     @Test

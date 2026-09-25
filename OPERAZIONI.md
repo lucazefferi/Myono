@@ -1364,6 +1364,15 @@ to `users` and creates `health_consents`; V92 adds `last_read_at` to `health_con
 creates `health_sleep_nights`; V94 widens the consent-scope constraint on `health_consents` to
 accept `'sleep'`.
 
+**Laps from the phone (2026-09-25) need a new app, and the native code has not been compiled yet.**
+Deploying this repository adds V121 (a nullable `source` column on `activity_laps`: an `ALTER TABLE
+... ADD COLUMN` without default, no rewrite, no backfill) and the server side; the laps arrive only
+from a pilot built after it. The Kotlin and Swift for them were written where neither compiler was
+available: before publishing a pilot, the `mobile` workflow must compile both, and one workout with
+laps per platform must be seen on its activity page. Until then nothing changes for anyone: the
+installed apps send no laps. Details in [docs/prodotto/APP-MOBILE.md](docs/prodotto/APP-MOBILE.md),
+Workouts, point 7.
+
 **The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
 the plugin manifest, and Health Connect never grants a permission an app does not declare, so every
 sleep read on Android failed silently — the page swallows a sleep failure on purpose, so that steps

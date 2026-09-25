@@ -102,4 +102,41 @@ class AnInvalidHealthUploadIsRefusedNotBrokenTest {
 
         verify(workouts, never()).save(any(), any(), any());
     }
+
+    /**
+     * I lap dal telefono (25/09) passano dalla stessa validazione: numeri veri, non stringhe; al più
+     * 500; nessun tempo nullo e nessuna distanza negativa. Quelli buoni arrivano fino al controllo del
+     * biglietto (409 senza una lettura aperta), cioè la validazione li ha lasciati passare.
+     */
+    @Test
+    @DisplayName("i lap passano la validazione quando sono numeri veri, e sono un rifiuto quando non lo sono")
+    void lapsAreValidatedLikeEveryOtherField() throws Exception {
+        String good = "[{\"elapsedSeconds\":317.7,\"distanceMeters\":1000},{\"elapsedSeconds\":309.8}]";
+        mvc.perform(post("/api/health/workouts").contentType(MediaType.APPLICATION_JSON)
+                        .content(withLaps(good)))
+                .andExpect(status().isConflict());
+
+        String tooMany = "[" + String.join(",", java.util.Collections.nCopies(501,
+                "{\"elapsedSeconds\":1}")) + "]";
+        for (String bad : new String[] {
+                "[{\"elapsedSeconds\":\"317.7\"}]",
+                "[{\"elapsedSeconds\":0}]",
+                "[{\"distanceMeters\":1000}]",
+                "[{\"elapsedSeconds\":60,\"distanceMeters\":-1}]",
+                "[null]",
+                tooMany}) {
+            mvc.perform(post("/api/health/workouts").contentType(MediaType.APPLICATION_JSON)
+                            .content(withLaps(bad)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("INVALID_HEALTH_DATA"));
+        }
+        verify(workouts, never()).save(any(), any(), any());
+    }
+
+    private static String withLaps(String laps) {
+        return """
+                {"ticket":"t","consent":true,"provider":"HEALTH_CONNECT",
+                 "workouts":[{"externalId":"x","startTime":"2026-09-15T10:00:00Z",
+                 "endTime":"2026-09-15T11:00:00Z","sportType":"RUNNING","laps":%s}]}""".formatted(laps);
+    }
 }

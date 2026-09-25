@@ -55,7 +55,8 @@ class DeletingFromTheHomeRemovesTheWholeWorkoutTest {
         sessions = mock(WorkoutSessionRepository.class);
         service = new ActivityService(activities, sources,
                 mock(IdGenerator.class), mock(DuplicateWorkoutMerge.class),
-                mock(ApplicationEventPublisher.class), sessions, new TrainingLoadCalculator(), null);
+                mock(ApplicationEventPublisher.class), sessions, new TrainingLoadCalculator(), null,
+                mock(app.hybrx.repository.ActivityLapRepository.class));
     }
 
     /**

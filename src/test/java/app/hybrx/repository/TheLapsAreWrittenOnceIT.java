@@ -53,9 +53,9 @@ class TheLapsAreWrittenOnceIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("scritti una volta, letti in ordine coi decimi; una seconda fonte non scrive sopra")
     void writtenOnce() {
-        int first = laps.writeIfNone(athlete, workout, List.of(new ActivityLap(1, 317.7, 1000.0),
+        int first = laps.writeIfNone(athlete, workout, "FIT_UPLOAD", List.of(new ActivityLap(1, 317.7, 1000.0),
                 new ActivityLap(2, 309.8, 1000.0), new ActivityLap(3, 1.5, 7.5)));
-        int second = laps.writeIfNone(athlete, workout, List.of(new ActivityLap(1, 318, 1000.0)));
+        int second = laps.writeIfNone(athlete, workout, "FIT_UPLOAD", List.of(new ActivityLap(1, 318, 1000.0)));
 
         assertThat(first).isEqualTo(3);
         assertThat(second).isZero();
@@ -67,7 +67,7 @@ class TheLapsAreWrittenOnceIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("un altro atleta non li legge; cancellata l'attività, i lap vanno con lei")
     void ownedAndCascaded() {
-        laps.writeIfNone(athlete, workout, List.of(new ActivityLap(1, 317.7, 1000.0)));
+        laps.writeIfNone(athlete, workout, "FIT_UPLOAD", List.of(new ActivityLap(1, 317.7, 1000.0)));
 
         assertThat(laps.find(workout, other)).isEmpty();
         assertThat(laps.hasLaps(workout, other)).isFalse();

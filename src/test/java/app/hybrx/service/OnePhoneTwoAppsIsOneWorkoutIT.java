@@ -70,6 +70,11 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
                 Integer.class, athlete))
                 .as("la potenza che solo l'app di Strava aveva")
                 .isEqualTo(250);
+        assertThat(jdbc.queryForList(
+                "SELECT source || ':' || lap_index || ':' || elapsed_s FROM activity_laps WHERE user_id = ? ORDER BY lap_index",
+                String.class, athlete))
+                .as("i lap che solo l'app di Strava aveva, con la fonte che li ha portati")
+                .containsExactly("HEALTH_CONNECT:1:1300.0", "HEALTH_CONNECT:2:1290.0");
         Instant touched = jdbc.queryForObject("SELECT updated_at FROM activities WHERE user_id = ?",
                 java.sql.Timestamp.class, athlete).toInstant();
 
@@ -78,6 +83,7 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
 
         assertThat(count("activities", athlete)).isEqualTo(1);
         assertThat(count("activity_sources", athlete)).isEqualTo(1);
+        assertThat(count("activity_laps", athlete)).as("i lap non si riscrivono").isEqualTo(2);
         assertThat(events.stream(ActivityImportedEvent.class).count()
                 + events.stream(ActivityChangedEvent.class).count())
                 .as("la sincronizzazione dopo non annuncia niente")
@@ -91,6 +97,7 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
 
         assertThat(count("activities", athlete)).isZero();
         assertThat(count("activity_sources", athlete)).isZero();
+        assertThat(count("activity_laps", athlete)).isZero();
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 
@@ -108,6 +115,9 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
                 "SELECT provider FROM activity_sources WHERE user_id = ? ORDER BY provider",
                 String.class, athlete))
                 .containsExactly("HEALTH_CONNECT", "STRAVA");
+        assertThat(count("activity_laps", athlete))
+                .as("la corsa di Strava non aveva lap: prende quelli del telefono")
+                .isEqualTo(2);
 
         phone.deleteAll(athlete);
 
@@ -122,6 +132,9 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForList("SELECT provider FROM activity_sources WHERE user_id = ?",
                 String.class, athlete))
                 .containsExactly("STRAVA");
+        assertThat(count("activity_laps", athlete))
+                .as("e i lap del telefono se ne vanno con lui, anche se la corsa resta")
+                .isZero();
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 
@@ -133,13 +146,14 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
     /** Garmin Connect: la corsa, senza potenza. */
     private static HealthWorkoutUpload.Workout garmin() {
         return new HealthWorkoutUpload.Workout("hc-garmin", "Corsa", RAN, RAN.plusSeconds(2700), "RUNNING",
-                2640, 8_000.0, 150, 175, null, null, 170.0, 40.0, 500);
+                2640, 8_000.0, 150, 175, null, null, 170.0, 40.0, 500, null);
     }
 
-    /** L'app di Strava, avviata due minuti dopo: la stessa corsa, con la potenza. */
+    /** L'app di Strava, avviata due minuti dopo: la stessa corsa, con la potenza e due lap. */
     private static HealthWorkoutUpload.Workout stravaApp() {
         return new HealthWorkoutUpload.Workout("hc-strava", "Morning Run", RAN.plusSeconds(120),
-                RAN.plusSeconds(2710), "RUNNING", 2530, 7_950.0, 149, 176, 250, 480, 170.0, 38.0, 520);
+                RAN.plusSeconds(2710), "RUNNING", 2530, 7_950.0, 149, 176, 250, 480, 170.0, 38.0, 520,
+                List.of(new HealthWorkoutUpload.Lap(1300.0, 4_000.0), new HealthWorkoutUpload.Lap(1290.0, 3_950.0)));
     }
 
     private static HealthWorkoutUpload upload(HealthWorkoutUpload.Workout... workouts) {

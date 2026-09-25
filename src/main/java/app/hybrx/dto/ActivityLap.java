@@ -8,9 +8,10 @@ import java.util.Locale;
  * Un lap di un allenamento, come lo segna l'orologio: a mano, o da solo ogni chilometro.
  *
  * <p>Chiesto il 25/09, con la tabella dei lap di Garmin accanto: <i>«Hybrx non mostra i lap nei
- * dettagli attività, aggiungere»</i>. Arrivano dal {@code .FIT} (i messaggi {@code lap}) e da Strava
- * (i {@code laps} del dettaglio dell'attività, che l'import scarica già), e si salvano in
- * {@code activity_laps}.
+ * dettagli attività, aggiungere»</i>. Arrivano dal {@code .FIT} (i messaggi {@code lap}), da Strava
+ * (i {@code laps} del dettaglio dell'attività, che l'import scarica già) e dal telefono, Health
+ * Connect e HealthKit ({@code HealthWorkoutService}, dal 25/09), e si salvano in
+ * {@code activity_laps} con la loro fonte.
  *
  * @param index          da 1, nell'ordine in cui l'orologio li ha scritti
  * @param elapsedSeconds il tempo del lap, pause comprese, con i decimi quando la fonte li ha (il
