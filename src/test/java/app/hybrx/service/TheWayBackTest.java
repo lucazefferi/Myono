@@ -110,7 +110,7 @@ class TheWayBackTest {
     @Test
     @DisplayName("spegnere non cancella niente")
     void offDoesNotDelete() {
-        service(false).close(ATHLETE, CycleStatus.ABANDONED);
+        service(false).abandon(ATHLETE);
         verify(cycles, never()).delete(any());
         verify(cycles, never()).deleteAll();
     }

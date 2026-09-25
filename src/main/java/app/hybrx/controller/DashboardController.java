@@ -487,7 +487,7 @@ public class DashboardController {
         // One filler shared with NutritionController, so that this page and the fragment every action
         // on the card swaps back cannot disagree about what the card needs.
         trace.mark("plans");
-        cardModel.putOn(model, user.id(), null);
+        cardModel.putOn(model, user.id());
         trace.mark("nutrition");
 
         // Whether the dot at the foot of the page is lit. The card that used to live there - last

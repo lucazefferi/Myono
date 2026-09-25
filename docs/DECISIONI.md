@@ -336,6 +336,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (43) — Quattro voci dello scan chiuse sul via di Luca: l'informativa dice quanto teniamo, la gara porta via il suo tempo, il coach vede i tempi dichiarati
 - 2026-09-25 (1) — Un atleta può avere i suoi dati, e il consenso dice a quale testo
 - 2026-09-25 (2) — La home legge una volta quello che le serve una volta
+- 2026-09-25 (3) — Il resto della potatura: tre parametri sempre uguali, e una regola che sembrava morta
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -19428,3 +19429,25 @@ per chiave primaria, qualche decimo di millisecondo. Toglierle voleva dire passa
 attraverso una decina di metodi, cioè codice più difficile da leggere per un guadagno che non si
 vede. E niente transazione intorno a tutta la home: una transazione di sola lettura intorno a codice
 che scrive (l'apertura della finestra del conto) farebbe sparire le scritture senza errori.
+
+## 2026-09-25 (3) — Il resto della potatura: tre parametri sempre uguali, e una regola che sembrava morta
+
+Scan S-139 e S-162, sul via di Luca del 24/09 («il resto della potatura»).
+
+- **Tre metodi che ricevevano sempre lo stesso valore** hanno perso il parametro, e il nome dice
+  cosa fanno: `putOn(model, id)` per la carta della nutrizione come la disegna la home (prima
+  `putOn(model, id, null)`), `addEmptySet(id)` per la riga vuota di un esercizio aggiunto durante la
+  seduta (prima tre `null`), `abandon(id)` per il blocco di preparazione lasciato a metà (prima un
+  esito che era sempre `ABANDONED`, con due guardie per valori che nessuno passava).
+- **`.lp-legal__todo` non si toglie.** Nessuna pagina la usa, ma è tenuta apposta per il prossimo
+  spazio vuoto che un documento legale dovesse lasciare, e `PrivacyNoticeTest` lo dice: tolta, la
+  prova è diventata rossa, e l'ho rimessa. Una regola che sembra morta e ha una prova che la chiede
+  per nome è una decisione, non un avanzo.
+
+**Non fatto, di proposito.** Tutto quello che cancella dati o file che non si riprendono: le quattro
+colonne dei totali di `diet_plans` (scritte e mai lette; i numeri sono anche nel documento del
+piano), la colonna `macro_cycles.target_time_seconds` (sempre vuota), la colonna
+`athlete_records.note` (con le note scritte prima di S-143), il logo SVG con lo script che lo
+costruisce e i suoi font, e i valori di enum che il codice non produce più, che prima vanno contati
+in produzione (le query sono nella voce S-162). Sono decisioni di Luca, e la domanda è nella risposta
+di oggi.

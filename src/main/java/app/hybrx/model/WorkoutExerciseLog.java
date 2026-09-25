@@ -172,13 +172,15 @@ public class WorkoutExerciseLog {
     }
 
     /**
-     * Appends a set the schedule never asked for, written down after it was done.
+     * Appends an empty set the schedule never asked for, for the athlete to fill in.
      *
      * <p>Its planned columns stay empty, which is the whole difference: a set nobody planned has
-     * nothing to deviate from, and the tracker draws no "PIANO" beside it.
+     * nothing to deviate from, and the tracker draws no "PIANO" beside it. Empty because the only
+     * caller is an exercise added during the session, which starts with one blank row; the
+     * repetitions, the load and the rest are what the athlete types.
      */
-    public WorkoutSetLog addUnplannedSet(UUID id, String reps, BigDecimal weightKg, Short restSeconds) {
-        WorkoutSetLog set = new WorkoutSetLog(id, this, nextPosition(), reps, weightKg, restSeconds, false);
+    public WorkoutSetLog addEmptySet(UUID id) {
+        WorkoutSetLog set = new WorkoutSetLog(id, this, nextPosition(), null, null, null, false);
         sets.add(set);
         return set;
     }

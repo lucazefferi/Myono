@@ -137,19 +137,20 @@ public class MacroCycleService {
     }
 
     /**
-     * Chiude il blocco aperto.
+     * Chiude il blocco aperto come lasciato a metà: l'atleta ha smesso di prepararsi.
      *
-     * <p>L'esito lo passa chi chiama: una gara corsa e una preparazione lasciata a metà sono due
-     * fatti diversi, e leggerli insieme direbbe al coach che l'atleta ha corso gare che non ha corso.
+     * <p>{@code ABANDONED} e non {@code FINISHED}: una gara corsa e una preparazione lasciata a metà
+     * sono due fatti diversi, e leggerli insieme direbbe al coach che l'atleta ha corso gare che non
+     * ha corso. Un blocco finisce da solo quando se ne apre uno nuovo dopo la gara ({@link #open}).
      */
     @Transactional
-    public boolean close(UUID userId, CycleStatus outcome) {
-        if (userId == null || outcome == null || outcome == CycleStatus.ACTIVE) {
+    public boolean abandon(UUID userId) {
+        if (userId == null) {
             return false;
         }
         return cycles.findByUserIdAndStatus(userId, CycleStatus.ACTIVE)
                 .map(cycle -> {
-                    cycle.close(outcome);
+                    cycle.close(CycleStatus.ABANDONED);
                     return true;
                 })
                 .orElse(false);

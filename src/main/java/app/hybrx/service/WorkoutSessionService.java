@@ -428,7 +428,7 @@ public class WorkoutSessionService {
                 .map(session -> {
                     WorkoutExerciseLog added = session.addExercise(ids.newId(), null,
                             TrainingPlanService.NEW_EXERCISE_NAME);
-                    added.addUnplannedSet(ids.newId(), null, null, null);
+                    added.addEmptySet(ids.newId());
                     return added.getId();
                 });
     }

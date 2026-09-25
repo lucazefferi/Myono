@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import app.hybrx.model.CycleStatus;
 import app.hybrx.model.EventKind;
 import app.hybrx.model.ProgrammeAdjustment;
 import app.hybrx.model.RaceGoal;
@@ -469,7 +468,7 @@ public class ProgrammeController {
     /** Chiude il blocco. Abbandonato e non cancellato: resta uno storico, non una gara corsa. */
     @PostMapping("/programma/chiudi")
     public String close(RedirectAttributes redirect) {
-        cycles.close(currentUser.get().id(), CycleStatus.ABANDONED);
+        cycles.abandon(currentUser.get().id());
         redirect.addFlashAttribute("successKey", "programme.closed");
         return "redirect:/programma";
     }
