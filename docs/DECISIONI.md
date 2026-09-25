@@ -201,6 +201,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 (4) — Una seduta di ripetute dice che i suoi chilometri sono il totale
 - 2026-09-23 (5) — La settimana si riorganizza tutta insieme, e il calendario lo calcola Java
 - 2026-09-24 (40) — Potenza e cadenza sulla pagina dell'allenamento; quello che arriva dopo riempie i buchi
+- 2026-09-25 (22) — Una seduta di palestra finita si legge in «Cosa hai fatto», e nient'altro
 
 ### Nutrizione, peso, check-up e salute
 
@@ -20303,3 +20304,32 @@ vero: la carta la disegnano due controller, e un pezzo messo su uno solo sparisc
 «oltre» scritto come «almeno», senza la riga nel template, senza la classe sui macronutrienti. Viste
 in Chromium a 360 px nei temi verde e magenta, chiaro e scuro, con l'esempio di Davide e con un
 giorno oltre l'obiettivo.
+
+## 2026-09-25 (22) — Una seduta di palestra finita si legge in «Cosa hai fatto», e nient'altro
+
+**Da dove viene.** Luca, con il riepilogo di una seduta cerchiato sul telefono: *«per la palestra
+deve mostrare solo cosa hai fatto come cerchiato, non deve ripetere lo stesso form che è presente
+durante l'esecuzione, è una ripetizione di informazioni. Deve mantenere però il tasto del trend
+come durante l'esecuzione»*. Sotto a «Cosa hai fatto» la pagina della seduta finita disegnava le
+carte degli esercizi della seduta in corso, in sola lettura: le stesse serie una seconda volta, in
+tabella. La stessa pagina si apre dallo storico e, da oggi, da «Vedi dettagli attività» sulla home.
+
+**Cosa fa adesso.** A seduta finita le carte degli esercizi non si disegnano più: resta il
+riepilogo, e ogni esercizio porta sotto le sue serie la voce **«Trend carichi»**, la stessa della
+seduta in corso. È un frammento solo (`workout-tracker :: trendEntry`) usato dai due posti, perché
+due copie della stessa voce si allontanano alla prima modifica. Anche **il commento del coach già
+scritto su un esercizio** passa nel riepilogo: è stato pagato, e nessun'altra parte della pagina lo
+dice.
+
+**Cosa non c'è più, di proposito.** Il bottone «Chiedi al coach» esercizio per esercizio, a seduta
+finita: stava nella carta che non si disegna più. Resta il commento della seduta intera in fondo alla
+pagina. Il trattino sulle serie non fatte non si vede più, perché il riepilogo elenca solo le serie
+spuntate: il coach le legge comunque dal prompt, che non passa di qui.
+
+**Cosa non si è toccato.** La carta dell'esercizio conserva i suoi rami «seduta finita»: la
+restituiscono anche le azioni su un singolo esercizio (`answerWithCard`), qualunque sia lo stato
+della seduta.
+
+**Le prove.** `AFinishedWorkoutIsItsRecapTest` rende il tracker: finita, il riepilogo con le serie,
+il trend e il commento del coach, e nessuna carta; in corso, le carte con il loro trend. Rossa sul
+template di prima. Vista in Chromium a 360 px, scuro e chiaro.

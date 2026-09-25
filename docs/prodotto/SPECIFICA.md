@@ -507,6 +507,16 @@ informativo senza vendor lock-in.
 ### RF-14 — Schede di palestra e tracker
 
 - Schede con esercizi, serie, ripetizioni, carichi e recuperi; una scheda è un piano, mai uno storico.
+- **Una seduta finita si legge in «Cosa hai fatto»**: per ogni esercizio fatto le serie spuntate
+  («12 × 67,5 kg»), il carico più alto, la nota, il commento del coach se era stato chiesto, e la voce
+  «Trend carichi» che apre il foglio dell'andamento.
+  > **[v4.17] (2026-09-25)** Sotto al riepilogo c'erano anche le carte degli esercizi della seduta
+  > in corso, con le stesse serie in una tabella: *«non deve ripetere lo stesso form che è presente
+  > durante l'esecuzione, è una ripetizione di informazioni. Deve mantenere però il tasto del
+  > trend»*. Le carte ci sono solo mentre la seduta è in corso; a seduta finita il trend e il
+  > commento del coach stanno nel riepilogo, e il coach non si chiede più esercizio per esercizio
+  > (resta il commento della seduta intera). Ci si arriva dallo storico e da «Vedi dettagli
+  > attività» sulla home.
 - **Scansione di una scheda da fotografia** (fino a dieci immagini in una richiesta, che conta come
   una sola interazione) e **scrittura assistita** di una scheda a partire dalle discipline dichiarate.
 - **[v1.5] (2026-09-20) La creazione guidata ha due passi, non tre.** Il primo chiede come farla

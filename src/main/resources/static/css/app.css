@@ -13350,8 +13350,11 @@ h3.session-exercise-name {
    bottone la faccia metallica, e vale 0-1-1: tanto quanto button.session-trend-entry. A parita'
    vince chi viene dopo, e quella viene mille righe dopo - quindi la riga usciva disegnata come una
    scatola invece che come una voce di menu. Un antenato in piu' porta il conto a 0-2-1 e chiude la
-   questione. E' la trappola della specificita' gia' scritta in CLAUDE.md, vista dai bottoni. */
-.session-exercise > button.session-trend-entry {
+   questione. E' la trappola della specificita' gia' scritta in CLAUDE.md, vista dai bottoni.
+
+   E sotto a ogni esercizio di «Cosa hai fatto», a seduta finita: la stessa voce (25/09). */
+.session-exercise > button.session-trend-entry,
+.recap-exercise > button.session-trend-entry {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -13366,7 +13369,8 @@ h3.session-exercise-name {
   box-shadow: none;
   text-align: left;
 }
-.session-exercise > button.session-trend-entry .microlbl { margin: 0; }
+.session-exercise > button.session-trend-entry .microlbl,
+.recap-exercise > button.session-trend-entry .microlbl { margin: 0; }
 /*
   Il segno dell'andamento accanto alla voce: verde se e' salito, rosso se e' sceso. Se e' fermo non
   c'e' segno - la riga parla solo quando ha qualcosa da dire.
