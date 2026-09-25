@@ -20396,6 +20396,13 @@ dopo l'import, e ricaricarlo è riconosciuto come lo stesso file. Per averne i l
 stessa corsa arrivi da Strava. I lap non sono nell'export dei dati, come non ci sono i campioni
 secondo per secondo; e il coach non li legge ancora.
 
+> **Corretto il 25/09, sera.** La frase sull'export era falsa due volte. I campioni secondo per
+> secondo nell'export ci sono (`scripts/export-athlete.sql`); e i lap mancavano non per scelta ma per
+> dimenticanza, che `AnAthletesDataLeavesWholeIT` e `ThePasswordDeletesEverythingIT` avrebbero detto
+> subito - una tabella nuova con uno `user_id` va nello script e nel fixture - se la CI fosse girata e
+> se le avessi eseguite sul banco. Rosse da questo commit fino alla correzione, che aggiunge
+> `activity_laps` allo script e una riga al fixture.
+
 **Le prove.** `AFitFileKeepsItsLapsTest` (un file scritto con l'SDK, tre lap coi decimi),
 `TheLapTableReadsLikeGarminTest` (i numeri della schermata di Garmin, i secondi interi di Strava, cosa
 si tiene), `StravaSyncServiceTest.anImportKeepsItsLaps`, `StravaChartsTest` (la pagina chiede una
@@ -20506,8 +20513,9 @@ guarda sulla sua pagina. Finché non esce l'app nuova non cambia niente per ness
 non manda lap.
 
 **Cosa resta fuori.** Un'app che non scrive i lap in Health Connect o in HealthKit non ne ha, e non si
-inventano. Su iPhone un'app che non lega le sue registrazioni all'allenamento dà lap senza distanza. I
-lap non sono nell'export e il coach non li legge, come quelli del `.FIT`.
+inventano. Su iPhone un'app che non lega le sue registrazioni all'allenamento dà lap senza distanza. Il
+coach non li legge, come quelli del `.FIT`. (Nell'export ci sono, con la correzione della sera: vedi la
+nota in 2026-09-25 (24).)
 
 **Le prove.** `HealthWorkoutServiceTest`: i lap arrivano con la fonte; un allenamento già arrivato li
 prende dopo; chi li ha già non si riscrive; più lunghi dell'allenamento sono una contraddizione.

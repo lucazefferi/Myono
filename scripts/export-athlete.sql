@@ -47,6 +47,8 @@ SELECT jsonb_build_object('table', 'activities', 'row', to_jsonb(t))::text FROM 
 UNION ALL
 SELECT jsonb_build_object('table', 'activity_sources', 'row', to_jsonb(t))::text FROM activity_sources t JOIN me ON t.user_id = me.id
 UNION ALL
+SELECT jsonb_build_object('table', 'activity_laps', 'row', to_jsonb(t))::text FROM activity_laps t JOIN me ON t.user_id = me.id
+UNION ALL
 SELECT jsonb_build_object('table', 'ai_calls', 'row', to_jsonb(t))::text FROM ai_calls t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'athlete_events', 'row', to_jsonb(t))::text FROM athlete_events t JOIN me ON t.user_id = me.id
