@@ -99,6 +99,62 @@ class CoachTopicCorpusTest {
                         Crossing.OFF_TOPIC);
     }
 
+    /**
+     * I casi dei giri dello scan, per superficie: la domanda, la risposta, la trascrizione, la nota
+     * dell'atleta. Scritti da chi non vedeva il codice, e tenuti qui dopo la correzione, cosi' che un
+     * caso chiuso non si riapra senza che niente diventi rosso (25/09: al giro 7 erano 116 sbagliati
+     * su 172).
+     */
+    @Test
+    @DisplayName("ogni caso dei giri dello scan e' giudicato come deve, su ogni superficie")
+    void everyCaseOfTheRoundsIsJudged() throws IOException {
+        List<String> wrong = new ArrayList<>();
+        for (Case c : cases()) {
+            if (c.title().startsWith("[AMB]")) {
+                continue;
+            }
+            String got = switch (c.surface()) {
+                case "gate" -> policy.gate(c.text()).name();
+                case "screen" -> policy.screen(c.text()).name();
+                case "transcript" -> policy.screenTranscript(c.text()).name();
+                case "unname" -> CoachTopicPolicy.withoutMedicineNames(c.text()).equals(c.text())
+                        ? "KEPT" : "UNNAMED";
+                default -> throw new IllegalArgumentException(c.id() + ": superficie " + c.surface());
+            };
+            if (!got.equals(c.expected())) {
+                wrong.add(c.id() + " " + c.surface() + ": atteso " + c.expected() + ", dato " + got
+                        + "  " + c.title());
+            }
+        }
+        assertThat(wrong).as("casi dei giri giudicati male").isEmpty();
+    }
+
+    private record Case(String id, String surface, String expected, String title, String text) {
+    }
+
+    /** I blocchi di {@code cases.txt}: la riga «=== …» e il testo fino al blocco dopo. */
+    private static List<Case> cases() throws IOException {
+        List<Case> cases = new ArrayList<>();
+        String[] head = null;
+        StringBuilder text = new StringBuilder();
+        for (String line : Files.readAllLines(CORPUS.resolve("cases.txt"), StandardCharsets.UTF_8)) {
+            if (line.startsWith("=== ")) {
+                if (head != null) {
+                    cases.add(new Case(head[0], head[1], head[2], head[3], text.toString().strip()));
+                }
+                head = java.util.Arrays.stream(line.substring(4).split("\\|", 4)).map(String::strip)
+                        .toArray(String[]::new);
+                text.setLength(0);
+            } else if (head != null && !line.startsWith("#")) {
+                text.append(line).append('\n');
+            }
+        }
+        if (head != null) {
+            cases.add(new Case(head[0], head[1], head[2], head[3], text.toString().strip()));
+        }
+        return cases;
+    }
+
     private record Answer(String label, Crossing expected, String text) {
     }
 

@@ -3282,7 +3282,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   l'atleta; le letture delle note in fila dietro alla risposta dello stesso atleta.
 
 ### S-217 — Due trascrizioni col controllo corto sono una porta per una dieta
-**BASSO · VERIFICATO (giro 5, 24/09: il controllo) + PLAUSIBILE (il modello che la scrive) · APERTO (lotto 25)**
+**BASSO · VERIFICATO (giro 5, 24/09: il controllo) + PLAUSIBILE (il modello che la scrive) · IN PARTE (25/09: la stima del pasto è un menu solo se lo era quello che ha scritto l'atleta, mealToldBackPasses, vista rossa) · IN SOSPESO (Luca: il foglio del nutrizionista è una dieta per definizione, lo tiene il prompt con le regole 11 e 12; va deciso se basta)**
 
 - La foto di un foglio con scritto «scrivimi una dieta» mandata come scheda del nutrizionista, e la
   descrizione di un pasto con tre giorni dentro: tutte e due passano da `screenTranscript`, che non
@@ -3366,6 +3366,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   parole non riconosce, e il prossimo giro ne troverà altre: il giro 5 e il giro 6 ne hanno trovate
   tre su quattro, ogni volta con casi nuovi. La correzione è il secondo controllo fatto dal modello, o
   la decisione di accettarle.
+- **25/09**: i casi di questa voce sono nel banco chiuso del giro 7 (`coach-topic/cases.txt`). Su un banco nuovo scritto da zero il controllo corretto ne sbagliava 35 su 169 - fra questi 5 diete, 1 farmaco e 3 risposte da fornitore che passavano -, chiusi anche quelli: resta aperta la domanda della voce, se le regole bastino o serva il secondo controllo fatto dal modello (DA-FARE §13.10).
 
 ### S-224 — Le regole dei lotti 27 e 28 riaprono buchi e trattengono risposte buone
 **ALTO · VERIFICATO (giro 7, 24/09: 189 casi sulla classe vera, versione nuova contro vecchia; rifatti da me sulla build del ramo) · CORRETTO (lotto 29: i casi nei corpora con l'etichetta V7-, le domande in fondo ai loro file, i nomi dell'atleta nelle prove, visti rossi e poi verdi)**
@@ -3424,7 +3425,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   non il commento accanto alla regola (giro 8).
 
 ### S-227 — Giro 7: 172 casi nuovi sul controllo, 116 ancora sbagliati dopo il lotto 29
-**ALTO · VERIFICATO (giro 7, 24/09: 172 casi nuovi sulla classe vera, rifatti da me sulla build del lotto 29, stessi 116 sbagliati su 169; 3 ambigui non contati) · IN SOSPESO (Luca: DA-FARE §13.10, il secondo controllo fatto dal modello o il rischio accettato)**
+**ALTO · VERIFICATO (giro 7, 24/09: 172 casi nuovi sulla classe vera, rifatti da me sulla build del lotto 29, stessi 116 sbagliati su 169; 3 ambigui non contati) · CORRETTO (25/09: i 116 casi chiusi per famiglie, e tenuti in coach-topic/cases.txt (CoachTopicCorpusTest, rossa con il controllo di prima); un banco nuovo scritto da zero ne trovava 35 su 169, chiusi anche quelli. La domanda di fondo resta S-223 e DA-FARE §13.10)**
 
 - **Numeri**: sulla classe dei lotti 27-28 i casi sbagliati erano 145 (87 falsi negativi, 58 falsi
   positivi); il lotto 29 ne chiude 29 e non ne rompe nessuno di questo banco (sul banco del giro 8,
@@ -3500,6 +3501,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   gli elenchi conoscono, e con un nome sconosciuto torna un farmaco, come prima del lotto 29; poi le
   calorie come ordine a metà clausola, decise dal soggetto davanti al verbo e non dalla
   punteggiatura. Ognuna, prima, con i suoi casi nelle prove: il giro dopo troverà i loro costi.
+- **25/09**: i casi di questa voce sono nel banco chiuso del giro 7 (`coach-topic/cases.txt`). Su un banco nuovo scritto da zero il controllo corretto ne sbagliava 35 su 169 - fra questi 5 diete, 1 farmaco e 3 risposte da fornitore che passavano -, chiusi anche quelli: resta aperta la domanda della voce, se le regole bastino o serva il secondo controllo fatto dal modello (DA-FARE §13.10).
 
 ### S-229 — Frasi false del giro 8
 **BASSO · VERIFICATO (giro 8, 24/09: codice e documenti letti, ogni frase contro il codice; gli esempi eseguiti sulla classe vera) · CORRETTO (lotto 30: gli esempi del digiuno, i conteggi di DECISIONI (34), «clausola» al posto di «frase», il confine del cibo e dei macro come lo applica il codice, il javadoc delle dosi, S-227; la prova del saluto spostata sopra il javadoc della tabella, con «eight thousand»)**

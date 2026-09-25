@@ -63,6 +63,10 @@ class TheModelsFreeTextIsCheckedTest {
     }
 
     private static MealEstimate estimated(String reply) {
+        return estimated("colazione yogurt, spuntino mela, pranzo riso e pollo, cena pesce", reply);
+    }
+
+    private static MealEstimate estimated(String typed, String reply) {
         ChatModel model = mock(ChatModel.class);
         when(model.call(any(Prompt.class))).thenReturn(
                 new ChatResponse(List.of(new Generation(new AssistantMessage(reply)))));
@@ -77,8 +81,7 @@ class TheModelsFreeTextIsCheckedTest {
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         return new MealEstimateService(coach, budget, mock(AiMetrics.class), new ObjectMapper(),
                 mock(AthleteLanguage.class), new CoachTopicPolicy())
-                .estimate(ATHLETE, "colazione yogurt, spuntino mela, pranzo riso e pollo, cena pesce",
-                        List.of());
+                .estimate(ATHLETE, typed, List.of());
     }
 
     @Test
@@ -99,6 +102,25 @@ class TheModelsFreeTextIsCheckedTest {
         MealEstimate meal = estimated("""
                 {"description":"Pasta al pomodoro","kcal":600,
                  "advice":"Per il ginocchio prendi un Oki dopo cena."}
+                """);
+
+        assertThat(meal.isEstimated()).isFalse();
+        assertThat(meal.messageKey()).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);
+    }
+
+    /**
+     * Scan S-217: la descrizione del pasto si controllava come una trascrizione, che non guarda le
+     * diete, perché una giornata segnata tutta insieme ha la forma di un menu ed è dell'atleta. Ma
+     * se l'atleta ha scritto un piatto e la descrizione torna con tre giorni di pasti, il menu l'ha
+     * scritto il modello: la descrizione può essere un menu solo se lo era quello che l'atleta ha
+     * scritto.
+     */
+    @Test
+    @DisplayName("un piatto che torna come tre giorni di menu è una dieta del modello, e non passa")
+    void aMenuTheAthleteDidNotWriteIsWithheld() {
+        MealEstimate meal = estimated("pasta al pomodoro", """
+                {"description":"Lunedì: colazione yogurt e avena, pranzo riso e pollo, cena salmone e patate.\\nMartedì: colazione pane e marmellata, pranzo pasta al tonno, cena merluzzo e verdure.\\nMercoledì: colazione yogurt greco e frutta, pranzo farro e ceci, cena frittata e insalata.",
+                 "kcal":600,"advice":"Buon pasto prima del lungo."}
                 """);
 
         assertThat(meal.isEstimated()).isFalse();

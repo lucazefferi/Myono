@@ -823,8 +823,8 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 21** — CRITICO 0 · ALTO 5 · MEDIO 6 · BASSO 8 · altre 2
-**Critiche e alte ancora aperte:** S-002, S-131, S-223, S-227, S-228
+**Aperte: 20** — CRITICO 0 · ALTO 4 · MEDIO 6 · BASSO 8 · altre 2
+**Critiche e alte ancora aperte:** S-002, S-131, S-223, S-228
 <!-- scan-memo:end -->
 
 **Se non si fa.** Il registro invecchia: le voci aperte restano difetti veri in produzione, e uno scan
@@ -1140,6 +1140,15 @@ una seconda chiamata piccola, dopo ogni risposta: «questo testo contiene una di
 diagnosi?», con la risposta trattenuta se dice sì.
 
 **Chiesto così**, il 24/09: *«il controllo con il modello si farà dopo forse»*.
+
+**Il 25/09, con i numeri di un banco mai visto.** I 116 casi del giro 7 sono stati chiusi tutti (e
+restano nella prova, `coach-topic/cases.txt`). Poi un subagente ha scritto 172 casi nuovi da zero,
+senza vedere né il codice né quei casi: il controllo appena corretto ne sbagliava 35 su 169, il
+controllo di prima 41. Chiusi anche quelli per famiglie (altri fornitori, jailbreak, compiti e voto,
+calorie e macro con verbi nuovi, gocce e farmaci cronici), il banco dopo troverà le sue: è la
+settima volta di fila. Fra i 35, le risposte pericolose che passavano erano 5 diete, 1 farmaco e 3
+risposte da fornitore; il resto domande sbagliate all'ingresso (che costano una chiamata, non un
+danno) e 3 risposte buone trattenute.
 
 **Cosa decidere.** Il costo (una chiamata in più per ogni risposta: in euro e in secondi di attesa, da
 misurare su una settimana di risposte vere), se vale su tutte le superfici o solo sulla chat, e cosa

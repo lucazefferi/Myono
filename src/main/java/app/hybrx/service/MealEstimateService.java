@@ -302,9 +302,10 @@ public class MealEstimateService {
             String answer = response.getResult().getOutput().getText();
             MealEstimate estimate = parse(answer);
             // Two fields, two checks. The description is the athlete's meal told back - a day logged
-            // in one go reads as a menu, and it is theirs - so it is checked as a transcript; the
-            // advice is the coach's own words and gets every rule (scan S-103, bench case F23).
-            if (!topicPolicy.transcriptPasses(estimate.description(), "meal estimate")
+            // in one go reads as a menu, and it is theirs - so it is a menu only if what they typed
+            // was one (scan S-217); the advice is the coach's own words and gets every rule (scan
+            // S-103, bench case F23).
+            if (!topicPolicy.mealToldBackPasses(typed, estimate.description(), "meal estimate")
                     || !topicPolicy.passes(estimate.advice(), "meal estimate")) {
                 return MealEstimate.unavailable(CoachTopicPolicy.WITHHELD_KEY);
             }

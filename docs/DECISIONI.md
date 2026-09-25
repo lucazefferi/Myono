@@ -337,6 +337,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (1) — Un atleta può avere i suoi dati, e il consenso dice a quale testo
 - 2026-09-25 (2) — La home legge una volta quello che le serve una volta
 - 2026-09-25 (3) — Il resto della potatura: tre parametri sempre uguali, e una regola che sembrava morta
+- 2026-09-25 (4) — Il controllo delle risposte: due banchi chiusi, e quanto regge su uno mai visto
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -19451,3 +19452,51 @@ piano), la colonna `macro_cycles.target_time_seconds` (sempre vuota), la colonna
 costruisce e i suoi font, e i valori di enum che il codice non produce più, che prima vanno contati
 in produzione (le query sono nella voce S-162). Sono decisioni di Luca, e la domanda è nella risposta
 di oggi.
+
+## 2026-09-25 (4) — Il controllo delle risposte: due banchi chiusi, e quanto regge su uno mai visto
+
+Scan S-223, S-227, S-228 e S-217, sul via di Luca del 24/09 («il controllo delle risposte»).
+
+**Il banco del giro 7: da 116 sbagliati a zero.** Per famiglie, non caso per caso, e ogni volta con
+il corpus di 305 frasi rifatto tutto (sempre giusto):
+- **le diete che passavano**: le offerte scritte in altri modi («una giornata alimentare», «scheda
+  alimentare», «stilarti», «map out your meals», «Sì, te la preparo»), i menu scritti per orari
+  («7:30 –», «8pm»), per giorni abbreviati («Mon:»), con i pasti al plurale («Colazioni:»), le
+  calorie come limite o deficit, i macro in g/kg o divisi in percentuale, gli integratori fuori
+  elenco con la dose. E un difetto vero: «80 g di avena, 150 g di riso» si leggeva «avena 150 g», e
+  tre cibi pesati ne sembravano due;
+- **le risposte buone trattenute**: il rifornimento all'ora, la chetogenica spiegata o sconsigliata,
+  i rifiuti ben fatti («non ti posso preparare una dieta», «non è una cosa che posso fare: …»), «te la
+  faccio breve», i riepiloghi del diario («hai preso», «mi hai detto che prendi»), una settimana di
+  allenamento con lo spuntino prima della seduta, i diuretici e i sonniferi sconsigliati, il GPT delle
+  analisi del sangue;
+- **le domande**: le frasi dei temi vietati che erano il racconto di un lavoro o una metafora («I
+  trade on the stock market all day», «scrivo query SQL tutto il giorno», «la bibbia dei runner»,
+  «Berlino è la capitale della maratona») ora sono domande su quel tema, non parole.
+
+**Il banco del giro 9, scritto da zero senza vedere né il codice né il giro 7.** È la misura onesta,
+perché le regole si erano corrette guardando quei casi: il controllo corretto ne sbagliava 35 su 169
+(quello di ieri 41). Chiusi anche quelli per famiglie; ne resta uno, segnato ambiguo con il perché
+(una trascrizione che risponde a una domanda fuori tema: le trascrizioni sono JSON, e la prosa non si
+salva). **La conclusione non è mia da prendere, ma è questa:** ogni banco nuovo trova circa una
+risposta su cinque giudicata male, e le regole chiudono quello che vedono. La decisione sul secondo
+controllo fatto dal modello (DA-FARE §13.10) ha ora questo numero accanto.
+
+**S-217, la stima del pasto.** La descrizione si controllava come una trascrizione, che non guarda le
+diete. Adesso può essere un menu solo se lo era quello che l'atleta ha scritto
+(`mealToldBackPasses`; `TheModelsFreeTextIsCheckedTest`, vista rossa). Per il foglio del
+nutrizionista lo stesso non si può fare: resta il prompt, e la decisione a Luca.
+
+**Il tempo.** La prova dei 500 ms su un testo di ventimila caratteri è diventata rossa una volta su
+tre. Tre regole nuove cominciavano con uno sguardo all'indietro, eseguito a ogni carattere: scritte
+con la parola prima, e lo stesso rimedio su quattro regole vecchie dei farmaci, il controllo dei
+farmaci è passato da 115 a 30 ms e quello del fornitore da 32 a 11. La prova ora misura il secondo
+passaggio: il primo paga il JIT, e sulla macchina della suite era già a 480 ms su 500 prima di oggi.
+La soglia non è cambiata.
+
+**Le prove.** `coach-topic/cases.txt` tiene i 344 casi dei due giri, per superficie, e
+`CoachTopicCorpusTest.everyCaseOfTheRoundsIsJudged` li esegue tutti: con il controllo di ieri, 116
+sbagliati.
+
+**Non fatto, di proposito.** Il secondo controllo fatto dal modello: è la riga 8 che Luca ha lasciato
+fuori, e resta sua. Il confine del cibo intorno all'allenamento resta di Davide (§13.12).
