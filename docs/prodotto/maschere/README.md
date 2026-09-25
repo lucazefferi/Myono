@@ -27,6 +27,11 @@ si dipinge:
 | `maschera-palestra-pulito-bianco-logo-nero.png` | i due colori separati: scritte bianche, marchio e claim neri su un alone chiaro |
 | `maschera-corsa-pennello-gradiente.png` | una corsa: distanza, tempo, passo, la FC piccola e il primato |
 
+**L'unità è più piccola delle cifre, e le colonne hanno un filetto fra loro** (25/09, dal
+riferimento): «7.082 kg», «42,2 km», «6:28/km» si dipingono in due pezzi sulla stessa riga di base, e
+l'unità prende il colore con cui finiscono le cifre. Un valore senza unità - un tempo, un numero di
+serie - resta intero. La riga più larga, la maratona lenta, sta fra 99 e 979 px, dentro i margini.
+
 **Le colonne le sceglie il server, non il disegno.** `StoryCardService` decide quali figure ha
 quell'allenamento e le manda già formattate; la tela dipinge quello che riceve e non calcola niente
 (è la stessa regola per cui il passo è quello misurato e non la distanza diviso il tempo). Quindi

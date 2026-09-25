@@ -625,40 +625,11 @@ ricavarlo scorrendo le proprie serie sulla pagina.
 
 ---
 
-## 10. La maschera condivisibile con il tonnellaggio
+## 10. ~~La maschera condivisibile con il tonnellaggio~~ — fatta il 25/09
 
-**Stato:** in gran parte fatto il 22/09. La cartolina mostra il tonnellaggio, e ha il carattere a
-pennello, il marchio a pennello e i tre inchiostri del riferimento (vedi `docs/DECISIONI.md` e
-`docs/prodotto/maschere/`). Quello che resta sono i dettagli del riferimento non ancora riprodotti: il «kg»
-più piccolo delle cifre e i filetti verticali fra le colonne.
-
-**Perché.** Il tonnellaggio adesso c'è ed è misurato (ripetizioni × carico sulle serie spuntate):
-è il numero che un palestrato posta, come un runner posta il passo. *«Le informazioni devono essere
-mostrate in una nuova maschera condivisibile che aggiungeremo dopo, basata su questa che ti
-allego.»* Il riferimento è una verticale da storia: logo in alto a destra, la foto dell'atleta, e in
-basso tre colonne — **TEMPO · SERIE · TONNELLAGGIO** — su una fascia scura, con sotto la riga
-«Allenamento adattivo AI — Scopri di più su hybrx.it».
-
-**Cosa c'è già, e che va riusato invece di rifatto.** La cartolina esiste: `/story/{id}` apre il
-foglio dentro `#story-slot`, `StoryCardService` prepara le colonne **già formattate dal server** —
-il canvas dipinge e non calcola, che è la stessa regola del prompt — e le maschere si generano con
-`docs/prodotto/maschere/rendi.mjs`, che prende i pixel dalla tela invece di fotografare la
-finestra: `--window-size` è la finestra e non la pagina, e quel taglio è già costato una
-segnalazione (*«elimina questa riga dalla maschera»*, che era il fondo mancante).
-
-**Le tre cose da decidere prima.**
-
-- ~~**Quale colonna cede il posto.**~~ Deciso e fatto: le calorie, perché sono una stima da durata e
-  peso corporeo mentre il tonnellaggio è misurato.
-- ~~**Cosa fa una seduta a corpo libero.**~~ Deciso e fatto: zero chili non è una colonna, e lì
-  tornano le calorie.
-- **La foto.** Quella del riferimento è dell'atleta, e qui dentro *le fotografie si leggono e si
-  buttano*: la maschera si compone nel browser sull'immagine che l'atleta sceglie, e non si carica
-  da nessuna parte. È la regola che vale già per la cartolina di oggi, e va tenuta esattamente
-  com'è.
-
-**Se non si fa.** Il tonnellaggio resta un numero che si vede solo aprendo l'applicazione, cioè il
-contrario di quello per cui esiste una maschera.
+Gli ultimi due dettagli del riferimento, il «kg» più piccolo delle cifre e i filetti verticali fra le
+colonne, sono nella cartolina dal 25/09 (`docs/DECISIONI.md`, 2026-09-25 (5)). Resta valida, come
+per tutta la cartolina, la regola della foto: si compone nel browser e non si carica da nessuna parte.
 
 ---
 
@@ -916,7 +887,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§7** | La seduta cronometrata | stima (intervallo) · confronto scomposto · riapertura. **Il timer del recupero è fatto** | — | da fare |
 | **§8** | Obiettivi da sbloccare | traguardi cumulativi dai dati che ci sono. Il percentile solo su tabelle pubbliche | — | da fare |
 | **§9** | Il trend vede la seduta in corso | punto «in corso» nell'andamento del carico. Da decidere: sedute abbandonate, dove vale il filtro, come si disegna | — | da fare |
-| **§10** | La maschera con il tonnellaggio | quasi fatta: restano il "kg" piccolo e i filetti fra le colonne | — | quasi fatta |
+| ~~**§10**~~ | ~~La maschera con il tonnellaggio~~ | fatta il 25/09: il «kg» piccolo e i filetti fra le colonne | — | **fatta** |
 | **§11** | La frase del giorno | elenco o modello, e se guarda i dati deve guardarli tutti | — | da fare |
 | **§12** | Il paragone sotto al tonnellaggio | elenco per fasce (grande quanto serve), mai il modello a runtime. Scelta stabile, paragoni veri, profondita' per fascia | il tonnellaggio (fatto) | da fare |
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |

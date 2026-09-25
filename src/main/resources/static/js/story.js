@@ -62,6 +62,8 @@
     LABEL_TRACK: 6,
     VALUE_BASE: 1624,
     VALUE_SIZE: 60,
+    // L'unita' dopo le cifre, «kg» e «km»: piu' piccola, come sul riferimento (DA-FARE §10).
+    UNIT_SIZE: 30,
     // I tre centri cadono a 213/471/746 su 941: non sono terzi uguali, e' una riga centrata con
     // le colonne larghe quanto il loro contenuto e 88 px fra l'una e l'altra (104 qui).
     COL_GAP: 104,
@@ -635,7 +637,7 @@
       return voci.map(function (v) {
         return Math.max(
           misura(v.label, G.LABEL_SIZE * scala, 500, G.LABEL_TRACK, "etichetta"),
-          misura(v.value, G.VALUE_SIZE * scala, 700, 0, "numero"));
+          larghezzaValore(v.value, scala));
       });
     }
     function somma(l) { return l.reduce(function (a, b) { return a + b; }, 0); }
@@ -653,11 +655,11 @@
         size: G.LABEL_SIZE * scala, weight: 500, track: G.LABEL_TRACK,
         colore: "rgba(255,255,255,.82)", allinea: "center", ruolo: "etichetta", sfuma: true
       });
-      scritta(v.value, centro, G.VALUE_BASE, {
-        size: G.VALUE_SIZE * scala, weight: 700, track: 0, colore: "#fff", allinea: "center", ombra: 18,
-        ruolo: "numero", sfuma: true
-      });
+      valore(v.value, centro, scala);
       x += larghezze[i] + G.COL_GAP;
+      if (i < voci.length - 1) {
+        filettoVerticale(x - G.COL_GAP / 2, G.LABEL_BASE - G.LABEL_SIZE * scala - 12, G.VALUE_BASE + 10);
+      }
     });
 
     if (sheet.dataset.hr) {
@@ -666,6 +668,57 @@
     if (sheet.dataset.pb) {
       pastiglia();
     }
+  }
+
+  /*
+   * Una cifra e la sua unita': «4.320 kg» sono «4.320» e «kg», «6:28/km» sono «6:28» e «/km». Un
+   * valore senza unita' - un tempo, un numero di serie - resta intero.
+   */
+  function divisa(testo) {
+    var parti = /^(.*\d)(\s*)([^\d\s][^\d]*)$/.exec(testo);
+    return parti ? { cifre: parti[1], unita: parti[2] + parti[3] } : { cifre: testo, unita: "" };
+  }
+
+  function larghezzaValore(testo, scala) {
+    var d = divisa(testo);
+    return misura(d.cifre, G.VALUE_SIZE * scala, 700, 0, "numero")
+      + (d.unita ? misura(d.unita, G.UNIT_SIZE * scala, 700, 0, "numero") : 0);
+  }
+
+  /*
+   * Le cifre, e l'unita' piu' piccola sulla stessa riga di base.
+   *
+   * L'unita' prende il colore con cui finiscono le cifre: il gradiente si calcola su ogni scritta,
+   * e ripartito da capo su due lettere sembrerebbe un'altra parola.
+   */
+  function valore(testo, centro, scala) {
+    var d = divisa(testo);
+    var largheCifre = misura(d.cifre, G.VALUE_SIZE * scala, 700, 0, "numero");
+    var inizio = centro - larghezzaValore(testo, scala) / 2;
+    scritta(d.cifre, inizio, G.VALUE_BASE, {
+      size: G.VALUE_SIZE * scala, weight: 700, track: 0, colore: "#fff", allinea: "left", ombra: 18,
+      ruolo: "numero", sfuma: true
+    });
+    if (!d.unita) {
+      return;
+    }
+    var tappe = carattereScelto === "pennello" ? GRADIENTE_PENNELLO : GRADIENTE_PULITO;
+    var gradiente = inchiostro === "gradiente";
+    scritta(d.unita, inizio + largheCifre, G.VALUE_BASE, {
+      size: G.UNIT_SIZE * scala, weight: 700, track: 0, allinea: "left", ombra: 18, ruolo: "numero",
+      colore: gradiente ? "rgb(" + tappe[tappe.length - 1] + ")" : "#fff", sfuma: !gradiente
+    });
+  }
+
+  /** Un filetto verticale fra due colonne, che sfuma in alto e in basso come quelli del piede. */
+  function filettoVerticale(x, alto, basso) {
+    var tinta = inchiostro === "nero" ? NERO : "255,255,255";
+    var sfumatura = ctx.createLinearGradient(0, alto, 0, basso);
+    sfumatura.addColorStop(0, "rgba(" + tinta + ",0)");
+    sfumatura.addColorStop(0.5, "rgba(" + tinta + ",.42)");
+    sfumatura.addColorStop(1, "rgba(" + tinta + ",0)");
+    ctx.fillStyle = sfumatura;
+    ctx.fillRect(x - 0.75, alto, 1.5, basso - alto);
   }
 
   function frequenza() {

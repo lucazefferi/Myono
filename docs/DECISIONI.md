@@ -98,6 +98,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (16) — Giro 3 dello scan, lotto 11: le parole dell'atleta dove si leggono, e le note che nessuno contava
 
 - 2026-09-24 (42) — Una foto in chat senza testo: il coach diceva di non vedere immagini, e le vedeva
+- 2026-09-25 (4) — Il controllo delle risposte: due banchi chiusi, e quanto regge su uno mai visto
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -279,6 +280,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 — Il menu laterale, ridisegnato nei colori di ogni tema
 - 2026-09-23 — Il menu laterale torna com'era, con la foto del profilo
 - 2026-09-23 — I tre avvisi della home tornano
+- 2026-09-25 (5) — La cartolina: l'unità più piccola delle cifre, e i filetti fra le colonne
 
 ### Mobile e integrazioni
 
@@ -337,7 +339,6 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (1) — Un atleta può avere i suoi dati, e il consenso dice a quale testo
 - 2026-09-25 (2) — La home legge una volta quello che le serve una volta
 - 2026-09-25 (3) — Il resto della potatura: tre parametri sempre uguali, e una regola che sembrava morta
-- 2026-09-25 (4) — Il controllo delle risposte: due banchi chiusi, e quanto regge su uno mai visto
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -19500,3 +19501,19 @@ sbagliati.
 
 **Non fatto, di proposito.** Il secondo controllo fatto dal modello: è la riga 8 che Luca ha lasciato
 fuori, e resta sua. Il confine del cibo intorno all'allenamento resta di Davide (§13.12).
+
+## 2026-09-25 (5) — La cartolina: l'unità più piccola delle cifre, e i filetti fra le colonne
+
+DA-FARE §10, gli ultimi due dettagli del riferimento della maschera: il «kg» più piccolo delle cifre
+e i filetti verticali fra le colonne. `story.js` divide un valore in cifre e unità (`divisa`), dipinge
+l'unità a metà corpo sulla stessa riga di base, e fra una colonna e l'altra un filetto che sfuma in
+alto e in basso, come quelli del piede.
+
+- **Ogni unità, non solo il «kg».** Il riferimento è una seduta di palestra, ma «7.082 kg» piccolo
+  accanto a «42,2 km» grande sarebbe stata una cartolina diversa per sport. Un valore senza unità -
+  un tempo, un numero di serie - resta intero.
+- **Il colore dell'unità.** Il gradiente si calcola su ogni scritta; ripartito da capo su due lettere
+  sembrava un'altra parola. L'unità prende il colore con cui finiscono le cifre.
+- **Guardata, non immaginata** (skill `controllo-ui`): le sei maschere rigenerate con `rendi.mjs`,
+  nei tre inchiostri e nei due caratteri, e la riga più larga - la maratona lenta - che sta fra 99 e
+  979 px, più dentro di prima perché le unità occupano meno.
