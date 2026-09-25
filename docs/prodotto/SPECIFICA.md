@@ -2061,8 +2061,9 @@ con quei nomi — e cinque sono nate dopo.
 
 | Tool | Parametri | Ritorna | Fonte dati |
 |---|---|---|---|
-| `getTodayWorkout()` | — | Attività di oggi, con cadenza e ampiezza dove ci sono | activities |
-| `getRecentWorkouts(limit)` | limit ≤ 10 | Lista sintetica delle ultime attività | activities |
+| `getTodayWorkout()` | — | Attività di oggi, con cadenza e ampiezza dove ci sono, e i lap **[v4.20]** | activities, activity_laps |
+| `getRecentWorkouts(limit)` | limit ≤ 10 | Lista sintetica delle ultime attività, con `lapCount` **[v4.20]** | activities, activity_laps |
+| `getWorkoutLaps(date)` **[v4.20]** | `yyyy-MM-dd` | Gli allenamenti di quel giorno con i loro lap: tempo, km e passo di ognuno, il più veloce e il più lento | activities, activity_laps |
 | `comparePeriods(days)` | 7 ≤ days ≤ 90 | Ultimi N giorni contro gli N precedenti: tutti gli allenamenti, una riga per disciplina, il passo della corsa confrontato da solo | activities |
 | `getTrainingLoad()` | — | Quanto è pesata la settimana, in percentuale dell'abituale | activities |
 | `getWeeklyVolumes()` | — | Volume settimanale delle ultime settimane, per il trend | daily_activity_stats |
@@ -2071,6 +2072,10 @@ con quei nomi — e cinque sono nate dopo.
 | `searchTrainingMemory(query)` | testo | Ricordi rilevanti con date | ai_memory (RAG) |
 | `saveAthleteNote(note)` | testo ≤ 500 char | Conferma | ai_memory (CHAT_NOTE) |
 | `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |
+
+> **[v4.20] (2026-09-25)** Il coach legge i lap: con i due strumenti di sopra in chat, e sotto alle
+> sedute di oggi nella carta dell'ultima seduta della home. Il testo lo scrive `LapsForTheCoach`, con i
+> conti già fatti (`docs/DECISIONI.md`, 2026-09-25 (27)).
 
 > **[v1.4] (2026-09-24)** `comparePeriods` sommava in Java la prima pagina di venti righe e faceva la
 > media dei passi di tutte le discipline: ora conta nel database tutti gli allenamenti dei due

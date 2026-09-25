@@ -385,6 +385,8 @@ public class DashboardCommentService {
     private final TrainingHistoryService history;
     private final NextWorkoutService nextWorkout;
     private final PlannedSessionService planned;
+    /** I lap delle sedute di oggi, per la carta dell'ultima seduta ({@link LapsForTheCoach}). */
+    private final ActivityQueryService activityQueries;
 
     public DashboardCommentService(DashboardCommentRepository comments, OneShotCoach oneShot,
             DashboardService dashboard, NutritionService nutrition, DailyEnergyService energy,
@@ -392,8 +394,10 @@ public class DashboardCommentService {
             MemoryService memory, AthleteClock clock, UserService users,
             TrainingHistoryService history, NextWorkoutService nextWorkout,
             PlannedSessionService planned, WeightLogService weights, HealthSleepService sleepReadings, HealthStepsService stepReadings,
-            AthleteEventService athleteEvents, OpenInjuries injuries, CoachTopicPolicy topicPolicy) {
+            AthleteEventService athleteEvents, OpenInjuries injuries, CoachTopicPolicy topicPolicy,
+            ActivityQueryService activityQueries) {
         this.comments = comments;
+        this.activityQueries = activityQueries;
         this.injuries = injuries;
         this.topicPolicy = topicPolicy;
         this.oneShot = oneShot;
@@ -1021,7 +1025,7 @@ public class DashboardCommentService {
                     text.append("SECTION: everything the athlete trained today (")
                             .append(todays.size()).append(todays.size() == 1 ? " session" : " sessions")
                             .append(", newest first)\n");
-                    todays.forEach(session -> appendSession(text, session, zone, today));
+                    appendSessions(text, userId, todays, todays.size(), zone, today);
                     appendAgainstThePlan(text, userId, today);
                     // The days before it, so the reading can place today against them rather than
                     // describing it in isolation - which is the difference between a report and
@@ -1050,7 +1054,7 @@ public class DashboardCommentService {
                             .append(". Speak about it in the past, never as something they have")
                             .append(" just done, and do not ask how they feel \"after today's")
                             .append(" session\" - there was not one.\n");
-                    recent.forEach(session -> appendSession(text, session, zone, today));
+                    appendSessions(text, userId, recent, 1, zone, today);
                 }
             }
             case NUTRITION -> {
@@ -2771,6 +2775,25 @@ public class DashboardCommentService {
         text.append("- Use it. Protein after strength work and carbohydrate around long or hard")
                 .append(" running are the two that change what to eat now; say which of them")
                 .append(" applies here rather than repeating the targets.\n");
+    }
+
+    /**
+     * Le sedute, e sotto alle prime {@code withLaps} i loro lap ({@link LapsForTheCoach}).
+     *
+     * <p>Luca, 25/09: <i>«E il coach deve leggerli»</i>. Le sedute di oggi con i lap, o la più
+     * recente quando oggi non ce ne sono: quelle dei giorni prima sono il contesto, e i loro lap
+     * sarebbero righe pagate a ogni rigenerazione della carta per sedute di cui non parla. Una query
+     * sola per i lap di tutte, e l'atleta è nella query.
+     */
+    void appendSessions(StringBuilder text, UUID userId, List<ActivitySummary> sessions, int withLaps,
+            ZoneId zone, LocalDate today) {
+        List<ActivitySummary> lapped = sessions.subList(0, Math.min(withLaps, sessions.size()));
+        Map<UUID, app.hybrx.dto.ActivityLaps> laps = lapped.isEmpty() ? Map.of()
+                : activityQueries.lapsOf(userId, lapped.stream().map(ActivitySummary::id).toList());
+        for (ActivitySummary session : sessions) {
+            appendSession(text, session, zone, today);
+            text.append(LapsForTheCoach.promptLines(laps.get(session.id())));
+        }
     }
 
     void appendSession(StringBuilder text, ActivitySummary session,

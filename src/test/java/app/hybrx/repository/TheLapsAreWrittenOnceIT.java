@@ -76,4 +76,28 @@ class TheLapsAreWrittenOnceIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM activity_laps WHERE activity_id = ?",
                 Integer.class, workout)).isZero();
     }
+
+    /**
+     * I lap di più allenamenti in una query sola, per il coach (25/09): per allenamento e in ordine, e
+     * l'atleta nella query - quelli di un altro non escono nemmeno chiedendo il suo id.
+     */
+    @Test
+    @DisplayName("i lap di più allenamenti in una query, solo dell'atleta")
+    void severalAtOnceAndOnlyHis() {
+        Instant start = Instant.now().minus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS);
+        UUID his = service.createWithResult(other, new NewActivity(start, "RUNNING", 600, 600, 2000.0,
+                null, null, 300.0, null, null, null, null, null, null, "lap-other", "FIT_UPLOAD"), null)
+                .activityId();
+        laps.writeIfNone(athlete, workout, "FIT_UPLOAD", List.of(new ActivityLap(1, 317.7, 1000.0),
+                new ActivityLap(2, 309.8, 1000.0)));
+        laps.writeIfNone(other, his, "FIT_UPLOAD", List.of(new ActivityLap(1, 300, 1000.0),
+                new ActivityLap(2, 300, 1000.0)));
+
+        var mine = laps.findAll(athlete, List.of(workout, his));
+
+        assertThat(mine).containsOnlyKeys(workout);
+        assertThat(mine.get(workout)).containsExactly(new ActivityLap(1, 317.7, 1000.0),
+                new ActivityLap(2, 309.8, 1000.0));
+        assertThat(laps.findAll(athlete, List.of())).isEmpty();
+    }
 }

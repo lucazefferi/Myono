@@ -18,6 +18,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.ActivityFilter;
+import app.hybrx.dto.ActivityLaps;
 import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.Cadence;
 import app.hybrx.dto.DashboardSummary;
@@ -147,8 +148,7 @@ public class CoachTools {
                 .newest(userId, new ActivityFilter(null, today, today, zone));
 
         log.debug("Tool getTodayWorkout for user {} returned {} rows", userId, todays.size());
-        return Map.of("workouts",
-                todays.stream().map(row -> toToolShape(row, zone)).toList());
+        return Map.of("workouts", withLaps(userId, todays, zone));
     }
 
     // The description names cadence and stride on purpose. A model picks a tool by reading these
@@ -166,8 +166,55 @@ public class CoachTools {
                 .stream().limit(safeLimit).toList();
 
         java.time.ZoneId zone = clock.zoneOf(userId);
-        return Map.of("workouts",
-                recent.stream().map(row -> toToolShape(row, zone)).toList());
+        // Quanti lap, non i lap: dieci allenamenti con i loro lap sarebbero centinaia di righe a ogni
+        // domanda sull'allenamento recente. La domanda che li vuole li legge con getWorkoutLaps.
+        Map<UUID, ActivityLaps> laps = activities.lapsOf(userId,
+                recent.stream().map(ActivitySummary::id).toList());
+        return Map.of("workouts", recent.stream().map(row -> {
+            Map<String, Object> shape = toToolShape(row, zone);
+            ActivityLaps these = laps.get(row.id());
+            if (these != null && these.laps().size() > 1) {
+                shape.put("lapCount", these.laps().size());
+            }
+            return shape;
+        }).toList());
+    }
+
+    /**
+     * Gli allenamenti di un giorno, nel fuso dell'atleta, con i loro lap (Luca, 25/09: <i>«E il coach
+     * deve leggerli»</i>). Per la domanda su un allenamento che non è di oggi: «com'è andata la corsa
+     * di martedì?». La data la scrive il modello, e si legge soltanto: una che non si capisce è un
+     * errore da ridire, non un giorno indovinato.
+     */
+    public Map<String, Object> getWorkoutLaps(String date, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        LocalDate day;
+        try {
+            day = LocalDate.parse(date == null ? "" : date.strip());
+        } catch (java.time.format.DateTimeParseException notADate) {
+            return Map.of("error", "The date must be written as yyyy-MM-dd, for example 2026-09-23.");
+        }
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        List<ActivitySummary> thatDay = activities.newest(userId, new ActivityFilter(null, day, day, zone));
+        return Map.of("date", day.toString(), "workouts", withLaps(userId, thatDay, zone));
+    }
+
+    /**
+     * Gli allenamenti nella forma dello strumento, ognuno con i suoi lap quando ne ha più di uno
+     * ({@link LapsForTheCoach}); una query sola per tutti, e l'atleta è nella query.
+     */
+    private List<Map<String, Object>> withLaps(UUID userId, List<ActivitySummary> workouts,
+            java.time.ZoneId zone) {
+        Map<UUID, ActivityLaps> laps = activities.lapsOf(userId,
+                workouts.stream().map(ActivitySummary::id).toList());
+        return workouts.stream().map(row -> {
+            Map<String, Object> shape = toToolShape(row, zone);
+            Map<String, Object> these = LapsForTheCoach.toolShape(laps.get(row.id()));
+            if (!these.isEmpty()) {
+                shape.put("laps", these);
+            }
+            return shape;
+        }).toList();
     }
 
     public Map<String, Object> comparePeriods(

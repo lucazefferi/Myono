@@ -104,7 +104,9 @@ class BoxSubjectTest {
         assertThat(source)
                 .as("con il fuso e la data di oggi: l'istante da solo si legge in UTC, e la seduta"
                         + " della sera prima diventa quella di stamattina")
-                .contains("todays.forEach(session -> appendSession(text, session, zone, today));");
+                // Dal 25/09 con i loro lap (appendSessions, TheCoachReadsTheLapsTest): il fuso e la
+                // data di oggi passano ancora, ed è questo che la riga tiene.
+                .contains("appendSessions(text, userId, todays, todays.size(), zone, today);");
 
         assertThat(source)
                 .as("gli esercizi stanno nel contesto CONDIVISO: la frase sotto l'anello viene dalla"

@@ -334,10 +334,16 @@ periodi, la palestra, il cibo dei sette giorni, le sedute in agenda, la memoria.
 - **le pesate** degli ultimi quattro mesi, una per una;
 - **il blocco di preparazione**: la gara, le settimane con la fase, quella di oggi, e quello che
   l'atleta ha detto delle settimane passate.
+- **i lap** (25/09): quelli degli allenamenti di oggi arrivano con `getTodayWorkout`, gli ultimi
+  allenamenti dicono quanti ne hanno, e `getWorkoutLaps` legge quelli di un giorno. Anche la carta
+  dell'ultima seduta della home li ha, sotto alle sedute di oggi o alla più recente. Il tempo, i
+  chilometri e il passo di ogni lap, e il più veloce e il più lento fra i lap interi, li calcola Java
+  (`LapsForTheCoach`): al modello non si lascia una colonna di tempi da dividere. Al più trenta lap
+  scritti, e quanti ne restano fuori.
 
 Ogni strumento legge con i servizi che servono le pagine, quindi il coach e la pagina dicono la stessa
 cosa, e ognuno ha un tetto. Resta fuori, di proposito: i campioni al secondo di un allenamento (la
-telemetria), gli id dei fornitori, le conversazioni vecchie (diventano note ogni notte), e i carichi
+telemetria; i lap sì, dal 25/09), gli id dei fornitori, le conversazioni vecchie (diventano note ogni notte), e i carichi
 serie per serie della palestra oltre ai conteggi.
 
 ## 7. Scrivere nell'app: sempre in due tempi

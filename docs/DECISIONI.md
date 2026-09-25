@@ -101,6 +101,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (4) — Il controllo delle risposte: due banchi chiusi, e quanto regge su uno mai visto
 - 2026-09-25 (6) — La passata di fine giornata: le correzioni del mattino riviste da fuori
 - 2026-09-25 (10) — Il secondo controllo delle risposte, fatto dal modello
+- 2026-09-25 (27) — Il coach legge i lap
 - 2026-09-25 (12) — Il confine del cibo, deciso da Davide
 - 2026-09-25 (7) — Il contesto del coach, passi 1 e 2: sapere quanto la cache risparmia, e darle il prompt nell'ordine giusto
 - 2026-09-25 (8) — Il contesto del coach, passo 3: la storia lunga, quando la domanda la chiede
@@ -20515,7 +20516,7 @@ non manda lap.
 **Cosa resta fuori.** Un'app che non scrive i lap in Health Connect o in HealthKit non ne ha, e non si
 inventano. Su iPhone un'app che non lega le sue registrazioni all'allenamento dà lap senza distanza. Il
 coach non li legge, come quelli del `.FIT`. (Nell'export ci sono, con la correzione della sera: vedi la
-nota in 2026-09-25 (24).)
+nota in 2026-09-25 (24). E il coach li legge dal 2026-09-25 (27).)
 
 **Le prove.** `HealthWorkoutServiceTest`: i lap arrivano con la fonte; un allenamento già arrivato li
 prende dopo; chi li ha già non si riscrive; più lunghi dell'allenamento sono una contraddizione.
@@ -20528,3 +20529,49 @@ stanno nei 64 KiB. `security-boundary.test.mjs`: i due plugin mandano i nomi che
 difesa tolta una alla volta - chi li ha già, la somma, la cancellazione per fonte, i lap di un
 allenamento già arrivato, i limiti del DTO, la somma e il peso nella pagina - fa andare rossa la sua
 prova.
+
+## 2026-09-25 (27) — Il coach legge i lap
+
+**Da dove viene.** Luca, mentre sistemavo l'export dei lap: *«E il coach deve leggerli»*. Fino a
+qui i lap stavano sulla pagina dell'attività e basta: il coach vedeva di una corsa la distanza, il
+tempo e il passo medio, e una seduta di ripetute letta dal passo medio è una corsa lenta.
+
+**Cosa legge adesso, e dove.**
+- **In chat**: `getTodayWorkout` porta i lap degli allenamenti di oggi; `getRecentWorkouts` dice
+  quanti lap ha ognuno (`lapCount`) senza elencarli; `getWorkoutLaps(date)`, strumento nuovo, legge i
+  lap degli allenamenti di un giorno, nel fuso dell'atleta - per «com'è andata la corsa di martedì?».
+  Una data che non si capisce è un errore da ridire al modello, non un giorno indovinato.
+- **Nella home**, la carta dell'ultima seduta: sotto alle sedute di oggi, o alla più recente quando oggi
+  non ce ne sono. Le sedute dei giorni prima restano senza: sono il contesto, e i loro lap sarebbero
+  righe pagate a ogni rigenerazione della carta per sedute di cui non parla.
+
+**Come glieli si scrive** (`LapsForTheCoach`, una classe e non un metodo privato in ognuno dei due
+coach): per ogni lap il tempo, i chilometri e il passo, già calcolati, con la frase che vieta di
+dividere un tempo per una distanza - la stessa che sta accanto al passo della seduta dal giorno in cui
+il coach ha scritto 5:11 per una gara corsa a 4:49. E il più veloce e il più lento, scelti fra i lap
+**interi**, lunghi almeno un quinto del più lungo: il moncone da dieci metri in fondo alla corsa di
+Garmin va a 2:30 al chilometro, e un coach che lo chiama il lap più veloce ha letto male. Il moncone
+non ha nemmeno un passo da citare. Un lap solo è l'allenamento intero e non si scrive. Al più trenta
+lap, e quanti ne restano fuori: un'ultra in lap automatici sono cinquanta righe, e ogni token si paga.
+
+**Quanto costa.** Una corsa con dieci lap sono una decina di righe in più nella carta dell'ultima
+seduta, solo quando la carta si rigenera; in chat i lap arrivano solo quando la domanda li chiede, o
+con l'allenamento di oggi. Una query sola per i lap di più allenamenti (`ActivityLapRepository.findAll`),
+con l'atleta nella query.
+
+**Cosa resta fuori.** Il giudizio di una parola sull'ultima seduta (`WorkoutEffectivenessService`)
+non li legge: confronta la seduta con le otto precedenti della stessa disciplina, e i lap di una sola
+non cambiano quel confronto. Il prompt della chat resta com'era - le ultime cinque sedute senza lap -
+perché i lap si chiedono con uno strumento. E la carta dell'ultima seduta si rigenera quando cambiano i
+fatti che conosce: dei lap arrivati dopo (Strava che li scarica alla prima visita, il telefono) si
+accorge alla rigenerazione successiva, non subito.
+
+**Le prove.** `TheCoachReadsTheLapsTest`: le righe con i conti fatti sulla tabella di Garmin, il più
+veloce e il più lento senza il moncone, un lap solo che non si scrive, il tetto a trenta, la stessa
+lettura in campi per lo strumento; gli strumenti della chat (oggi con i lap, i recenti con il conto, il
+giorno nel fuso dell'atleta e la data sbagliata); la carta della home con i lap sotto alla seduta, le
+sedute di prima senza, e il ramo che li chiede così. Viste rosse prima del codice.
+`TheLapsAreWrittenOnceIT` sul banco PostgreSQL: la query di più allenamenti, solo dell'atleta (rossa
+togliendolo dalla query). Due prove che
+leggevano il sorgente - la frase sul tempo di contatto al suolo, la carta con fuso e data - seguono il
+codice nuovo e tengono la stessa garanzia.

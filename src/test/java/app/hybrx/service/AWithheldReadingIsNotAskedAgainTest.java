@@ -95,7 +95,8 @@ class AWithheldReadingIsNotAskedAgainTest {
                 mock(TrainingHistoryService.class), mock(NextWorkoutService.class), planned,
                 mock(WeightLogService.class), mock(HealthSleepService.class),
                 mock(HealthStepsService.class), mock(AthleteEventService.class, RETURNS_DEEP_STUBS),
-                new OpenInjuries(mock(HistoryAndRecordsService.class)), new CoachTopicPolicy());
+                new OpenInjuries(mock(HistoryAndRecordsService.class)), new CoachTopicPolicy(),
+                mock(ActivityQueryService.class));
     }
 
     private void theModelsReadingIsWithheld() {

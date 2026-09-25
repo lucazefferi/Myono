@@ -3,7 +3,9 @@ package app.hybrx.repository;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -117,6 +119,33 @@ public class ActivityLapRepository {
             return new ActivityLap(rs.getShort("lap_index"), rs.getBigDecimal("elapsed_s").doubleValue(),
                     distance == null ? null : distance.doubleValue());
         }, activityId, userId);
+    }
+
+    /**
+     * I lap di più allenamenti dell'atleta, in una query sola: il coach li legge per gli allenamenti
+     * di un giorno o per gli ultimi dieci, e una query per allenamento è il difetto di partenza.
+     */
+    public Map<UUID, List<ActivityLap>> findAll(UUID userId, Collection<UUID> activityIds) {
+        if (activityIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, List<ActivityLap>> byWorkout = new LinkedHashMap<>();
+        jdbc.query(connection -> {
+            var statement = connection.prepareStatement("""
+                    SELECT activity_id, lap_index, elapsed_s, distance_m FROM activity_laps
+                    WHERE user_id = ? AND activity_id = ANY (?)
+                    ORDER BY activity_id, lap_index
+                    """);
+            statement.setObject(1, userId);
+            statement.setArray(2, connection.createArrayOf("uuid", activityIds.toArray()));
+            return statement;
+        }, rs -> {
+            BigDecimal distance = rs.getBigDecimal("distance_m");
+            byWorkout.computeIfAbsent(rs.getObject("activity_id", UUID.class), id -> new java.util.ArrayList<>())
+                    .add(new ActivityLap(rs.getShort("lap_index"), rs.getBigDecimal("elapsed_s").doubleValue(),
+                            distance == null ? null : distance.doubleValue()));
+        });
+        return byWorkout;
     }
 
     /** Se l'allenamento ha già i suoi lap: chiesto prima di spendere una chiamata a Strava. */

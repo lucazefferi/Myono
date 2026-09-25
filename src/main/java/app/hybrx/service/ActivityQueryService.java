@@ -1,7 +1,10 @@
 package app.hybrx.service;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -137,5 +140,16 @@ public class ActivityQueryService {
     @Transactional(readOnly = true)
     public ActivityLaps laps(UUID activityId, UUID userId) {
         return new ActivityLaps(laps.find(activityId, userId));
+    }
+
+    /**
+     * I lap di più allenamenti dell'atleta, per il coach ({@link LapsForTheCoach}): una query sola, e
+     * l'atleta è nella query. Un allenamento senza lap non c'è nella mappa.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, ActivityLaps> lapsOf(UUID userId, Collection<UUID> activityIds) {
+        Map<UUID, ActivityLaps> result = new LinkedHashMap<>();
+        laps.findAll(userId, activityIds).forEach((id, rows) -> result.put(id, new ActivityLaps(rows)));
+        return result;
     }
 }
