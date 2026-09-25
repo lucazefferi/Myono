@@ -335,6 +335,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (41) — Un atleta non prende tutti i posti del modello, e una visita non apre una sessione senza limite
 - 2026-09-24 (43) — Quattro voci dello scan chiuse sul via di Luca: l'informativa dice quanto teniamo, la gara porta via il suo tempo, il coach vede i tempi dichiarati
 - 2026-09-25 (1) — Un atleta può avere i suoi dati, e il consenso dice a quale testo
+- 2026-09-25 (2) — La home legge una volta quello che le serve una volta
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -19403,3 +19404,27 @@ che la rende possibile. Non registro la versione dei termini d'uso: il modulo ch
 l'informativa, e i termini sono un collegamento, non una casella. E l'export non torna nell'app:
 finché le richieste sono poche, una procedura scritta e provata costa meno di un lavoro asincrono con
 i suoi limiti.
+
+## 2026-09-25 (2) — La home legge una volta quello che le serve una volta
+
+Scan S-042, *«una resa della home costa 60-90 query»*: misurata, 53 alla seconda apertura. Il
+25/09 ho guardato **chi** legge cosa, con una traccia su ogni istruzione (sul banco, non nel codice):
+
+- **note e infortuni, quattro volte ciascuno.** L'impronta di ogni riquadro del coach le leggeva, e
+  le impronte si calcolano una per riquadro. Adesso `sharedFacts` le legge una volta per pagina e le
+  passa a ogni riquadro: la stessa cosa che la classe faceva già per le sedute datate. L'impronta
+  che esce è la stessa stringa di prima, carattere per carattere: se cambiasse, ogni consiglio
+  salvato sembrerebbe vecchio e il giorno del rilascio la home riscriverebbe tutto, a pagamento.
+- **l'account, quattro volte nella carta della nutrizione.** Quattro servizi, quattro transazioni,
+  quattro letture della stessa riga. `NutritionCardModel` ora è una transazione sola di sola
+  lettura: la riga si legge una volta e le altre tre la trovano in mano.
+
+Da 53 a 44 istruzioni, e `TheHomeCountsItsQueriesIT` ha la soglia a 44 (vista rossa a 53 prima della
+correzione).
+
+**Non fatto, di proposito.** Restano quattro letture della riga dell'account (il conto del modello,
+il profilo della pagina, il promemoria del peso, le zone dell'ultima seduta): ognuna è una lettura
+per chiave primaria, qualche decimo di millisecondo. Toglierle voleva dire passare il profilo a mano
+attraverso una decina di metodi, cioè codice più difficile da leggere per un guadagno che non si
+vede. E niente transazione intorno a tutta la home: una transazione di sola lettura intorno a codice
+che scrive (l'apertura della finestra del conto) farebbe sparire le scritture senza errori.

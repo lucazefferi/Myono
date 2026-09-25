@@ -64,9 +64,11 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
 
         // Stampato apposta: e' il numero che si legge nel log della CI per decidere.
         System.out.println("S-042 home statements: first=" + first + " second=" + second);
-        // Misurato in CI il 23/09: first=64, second=53. La soglia e' quel numero piu' un margine per
-        // un blocco nuovo della home: chi la supera o toglie query o alza qui, dicendo perche'.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(60);
+        // Misurato in CI il 23/09: first=64, second=53, soglia a 60. Il 25/09 (S-042) note e
+        // infortuni si leggono una volta per pagina e non una per riquadro, e la carta della
+        // nutrizione legge l'account una volta invece di quattro: second=44 sul banco, e la soglia
+        // scende li'. Chi la supera o toglie query o la alza qui, dicendo perche'.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(44);
     }
 
     /** Un atleta attivo con qualche allenamento negli ultimi giorni, come la home di tutti i giorni. */

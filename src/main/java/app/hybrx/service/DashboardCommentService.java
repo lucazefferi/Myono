@@ -482,6 +482,9 @@ public class DashboardCommentService {
         // three too many: it is four chances for the page to straddle a change mid-render and give
         // two boxes different opinions about the same week.
         String plannedFacts = shortDigest(planned.fingerprint(userId));
+        // E per la stessa ragione le note e gli infortuni: erano dentro factsFor, quindi dentro il
+        // ciclo, e si leggevano quattro volte per pagina (scan S-042, otto istruzioni su 53).
+        String shared = sharedFacts(userId, now, summaryFacts, plannedFacts);
         Set<DashboardBox> pending = EnumSet.noneOf(DashboardBox.class);
         for (DashboardBox box : DashboardBox.values()) {
             if (!box.writesUnprompted()) {
@@ -489,7 +492,7 @@ public class DashboardCommentService {
             }
             LocalDate day = days.of(box);
             BoxAdvice advice = stored.get(box);
-            String facts = factsFor(userId, now, box, summaryFacts, plannedFacts);
+            String facts = factsFor(userId, box, shared);
             boolean wanted = advice == null || advice.needsRewriting(box, day, facts);
             boolean affordable = advice == null
                     || advice.writesLeftToday(day, box.maxWritesPerDay()) > 0;
@@ -576,29 +579,14 @@ public class DashboardCommentService {
                     + SecureCoachPrompt.HEALTH_BOUNDARY);
 
     /**
-     * The fingerprint for one box: the shared figures, plus whatever else that box was told.
+     * I fatti che entrano nell'impronta di ogni riquadro: il riepilogo, le sedute datate, le note, gli
+     * infortuni e la fascia del giorno.
      *
-     * <p>Reported from a screenshot: the schedules card was still recommending a programme the
-     * athlete had deleted. The shared fingerprint covers the week, readiness, the plan counters and
-     * the newest activity - everything the numbers at the top of the page are made of - and knows
-     * nothing about which schedules exist. Deleting one moved no figure, so nothing looked stale,
-     * and a sentence naming a programme that was gone sat on the card until something else happened
-     * to shift the week.
-     *
-     * <p>The rule this follows is the one that makes fingerprints work at all: <b>a box's
-     * fingerprint has to cover exactly the facts its prompt was built from.</b> So this covers what
-     * the schedules block actually states - how many schedules there are, and for the handful it
-     * names, their names and their sizes. Renaming one, editing its exercises, adding or deleting
-     * one all move it. A schedule too far down the list to be named cannot make the advice wrong by
-     * itself, but deleting it changes the count, which is in here too.
-     *
-     * <p>Only for that box. Putting this in the shared fingerprint would drag the eating card and
-     * the last-session card into a rewrite every time somebody renamed a gym programme - a
-     * completion spent on a card whose subject did not move, which is the mistake
-     * {@code StoredAdviceTest} exists to catch.
+     * <p>Letti una volta per pagina e passati a {@link #factsFor} per ogni riquadro. Erano dentro
+     * factsFor, e quindi dentro il ciclo sui riquadri: quattro letture delle note e quattro degli
+     * infortuni per ogni apertura della home, identiche (scan S-042).
      */
-    private String factsFor(UUID userId, AthleteNow now, DashboardBox box, String summaryFacts,
-            String plannedFacts) {
+    private String sharedFacts(UUID userId, AthleteNow now, String summaryFacts, String plannedFacts) {
         // The dated sessions are in EVERY box's fingerprint, unlike the schedules above, and the
         // difference is that every box is told about them. They are shared context: what to do now,
         // what today's eating has to cover, whether the gym routine is due. So planning Thursday,
@@ -623,10 +611,37 @@ public class DashboardCommentService {
         //
         // GLI INFORTUNI. Stessa ragione delle note: un infortunio segnato o chiuso cambia cosa si
         // puo' consigliare, e un consiglio scritto prima del ginocchio dolorante lo contraddice.
-        String shared = PROMPT_FINGERPRINT + "-" + summaryFacts + "-" + plannedFacts
+        return PROMPT_FINGERPRINT + "-" + summaryFacts + "-" + plannedFacts
                 + "-" + shortDigest(notesFingerprint(userId))
                 + "-" + shortDigest(injuries.fingerprint(userId))
                 + "-" + AthleteMoment.stretchOfDay(now.time());
+    }
+
+    /**
+     * The fingerprint for one box: the shared figures, plus whatever else that box was told.
+     *
+     * <p>Reported from a screenshot: the schedules card was still recommending a programme the
+     * athlete had deleted. The shared fingerprint covers the week, readiness, the plan counters and
+     * the newest activity - everything the numbers at the top of the page are made of - and knows
+     * nothing about which schedules exist. Deleting one moved no figure, so nothing looked stale,
+     * and a sentence naming a programme that was gone sat on the card until something else happened
+     * to shift the week.
+     *
+     * <p>The rule this follows is the one that makes fingerprints work at all: <b>a box's
+     * fingerprint has to cover exactly the facts its prompt was built from.</b> So this covers what
+     * the schedules block actually states - how many schedules there are, and for the handful it
+     * names, their names and their sizes. Renaming one, editing its exercises, adding or deleting
+     * one all move it. A schedule too far down the list to be named cannot make the advice wrong by
+     * itself, but deleting it changes the count, which is in here too.
+     *
+     * <p>The shared figures arrive already read ({@link #sharedFacts}), once per page.
+     *
+     * <p>Only for that box. Putting this in the shared fingerprint would drag the eating card and
+     * the last-session card into a rewrite every time somebody renamed a gym programme - a
+     * completion spent on a card whose subject did not move, which is the mistake
+     * {@code StoredAdviceTest} exists to catch.
+     */
+    private String factsFor(UUID userId, DashboardBox box, String shared) {
         if (box != DashboardBox.PLANS) {
             return storable(shared);
         }
@@ -724,8 +739,8 @@ public class DashboardCommentService {
         // di domenica, e due totali diversi per la stessa settimana a cinque minuti di distanza.
         AthleteNow now = clock.now(userId);
         LocalDate day = daysFor(now).of(box);
-        String facts = factsFor(userId, now, box, dashboard.summaryFor(userId).factsFingerprint(),
-                shortDigest(planned.fingerprint(userId)));
+        String facts = factsFor(userId, box, sharedFacts(userId, now,
+                dashboard.summaryFor(userId).factsFingerprint(), shortDigest(planned.fingerprint(userId))));
         BoxAdvice existing = comments.advice(userId).get(box);
 
         // Nothing to say that has not been said. The page asks for every pending box as it paints,

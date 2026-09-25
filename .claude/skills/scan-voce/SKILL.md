@@ -10,7 +10,7 @@ description: Una voce di docs/lavoro/SCAN-PRODUZIONE.md che cambia stato (corret
    `IN SOSPESO (per chi)` quando aspetta qualcuno, ed è aperta. Tutto il resto è aperto.
 2. **Lo script**, dalla radice del repository:
    `python3 .claude/skills/scan-voce/segna.py S-009 "nota"` segna la voce `CORRETTO (nota)` tenendo
-   gravità e verifica; una nota che comincia con `=` sostituisce la riga di stato intera. Senza
+   gravità e verifica; una nota che comincia con `=` sostituisce la riga di stato intera, e si scrive senza gli asterischi del grassetto (li mette lo script). Senza
    argomenti rigenera solo il memo. Rigenera sempre le due righe fra i marcatori `scan-memo` in
    `docs/lavoro/DA-FARE.md`.
 3. **Nello stesso commit**: la riga della voce in `OPERAZIONI.md` §6.3bis se è nella tabella prima

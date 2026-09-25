@@ -19,7 +19,9 @@ SEVERITIES = ('CRITICO', 'ALTO', 'MEDIO', 'BASSO')
 
 
 def mark(text, sid, note):
-    entry = re.search(r'^(### ' + re.escape(sid) + r' — .*\n)\*\*(.*?)\*\*', text, re.M)
+    # La riga di stato intera, fino all'ultimo ** della riga: una nota con un grassetto dentro
+    # («**Resta**: …») fermava la lettura al primo, e una nota con = ne riscriveva solo un pezzo.
+    entry = re.search(r'^(### ' + re.escape(sid) + r' — .*\n)\*\*(.*)\*\*[ \t]*$', text, re.M)
     if not entry:
         sys.exit(f'{sid}: voce non trovata nel registro')
     status = entry.group(2)
@@ -35,7 +37,7 @@ def memo_block(text):
     count = {s: 0 for s in SEVERITIES}
     count['altre'] = 0
     urgent = []
-    for sid, status in re.findall(r'^### (S-\d+) — .*?\n\*\*(.*?)\*\*', text, re.M):
+    for sid, status in re.findall(r'^### (S-\d+) — .*?\n\*\*(.*)\*\*[ \t]*$', text, re.M):
         if ' · CORRETTO' in status or ' · NON CORREGGO' in status:
             continue
         first = status.split(' ', 1)[0]

@@ -3,6 +3,7 @@ package app.hybrx.controller;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 
 import app.hybrx.dto.CalorieBalance;
@@ -22,8 +23,16 @@ import app.hybrx.service.UserService;
  *
  * <p>So the list of what the card needs lives here, once, and both callers ask for it. A new field on
  * the card is one edit, and it is impossible for the two paths to disagree.
+ *
+ * <p><b>In una transazione sola, di sola lettura.</b> Le letture della carta sono quattro servizi,
+ * e ognuno apriva la sua transazione e rileggeva l'account: quattro volte la stessa riga di
+ * {@code users} a ogni apertura della home e a ogni pasto segnato (scan S-042). Dentro una
+ * transazione sola la riga si legge la prima volta e le altre la trovano già in mano. Solo lettura
+ * perché qui non si scrive niente: i salvataggi sono finiti, nel loro servizio, prima di ridisegnare
+ * la carta.
  */
 @Component
+@Transactional(readOnly = true)
 public class NutritionCardModel {
 
     private final NutritionService nutrition;

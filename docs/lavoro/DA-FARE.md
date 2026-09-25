@@ -823,7 +823,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 22** — CRITICO 0 · ALTO 5 · MEDIO 7 · BASSO 8 · altre 2
+**Aperte: 21** — CRITICO 0 · ALTO 5 · MEDIO 6 · BASSO 8 · altre 2
 **Critiche e alte ancora aperte:** S-002, S-131, S-223, S-227, S-228
 <!-- scan-memo:end -->
 
@@ -1000,7 +1000,9 @@ non sommano al totale, sullo schermo e nel prompt dei coach.
 **Cos'è.** La home è la pagina più aperta, e ogni blocco nuovo aggiunge letture al database. Il
 23/09 è stata misurata per la prima volta su PostgreSQL vero: **64 query alla prima apertura, 53 alle
 successive**, con un atleta che ha cinque allenamenti recenti (`TheHomeCountsItsQueriesIT`, che
-stampa `S-042 home statements: first=… second=…` nel log della CI). La prova va rossa sopra **60**.
+stampa `S-042 home statements: first=… second=…` nel log della CI). Il 25/09 note e infortuni si
+leggono una volta per pagina e non una per riquadro, e la carta della nutrizione legge l'account una
+volta sola: **54 e 44** sul banco. La prova va rossa sopra **44**.
 
 **Il tempo in produzione, per confronto** (Railway, `GET /dashboard` con risposta 200, settimana
 16-23/09): **mediana 320-500 ms**, il 10% più lento **0,55-1,4 s**, e le punte (p99) fino a 2,7 s.

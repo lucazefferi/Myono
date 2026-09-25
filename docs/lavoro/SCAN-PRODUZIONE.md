@@ -825,7 +825,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-042 — Una resa della home costa 60-90 query
-**MEDIO · VERIFICATO (conteggio statico sul bytecode) + PLAUSIBILE (numero a runtime) · IN PARTE — il fuso, la lettura più ripetuta (una ventina per resa della home), si legge una volta al minuto per atleta (`AthleteClock`, cache limitata a 10.000 voci e 1 minuto, dimenticata quando il browser riporta un fuso nuovo; `TheZoneIsReadOncePerMinuteTest`, vista fallire: 20 letture invece di una). **Resta**: il profilo riletto da più servizi e una transazione per servizio; e il conteggio a runtime con un proxy sul `DataSource`, che richiede PostgreSQL e non è stato fatto**
+**MEDIO · VERIFICATO (conteggio sul banco, PostgreSQL 16) · CORRETTO (25/09: note e infortuni una volta per pagina, la carta della nutrizione in una transazione sola: 53 → 44 istruzioni, soglia di `TheHomeCountsItsQueriesIT` a 44, vista rossa prima. Il fuso era già una lettura al minuto. Restano quattro letture per chiave dell'account, lasciate di proposito: DECISIONI 2026-09-25 (2))**
 
 - **Dove**: `DashboardController.dashboard` e i servizi che chiama: 51 punti distinti che toccano un
   repository, 33 metodi `@Transactional` attraversati (una transazione ciascuno), 28 chiamate che
