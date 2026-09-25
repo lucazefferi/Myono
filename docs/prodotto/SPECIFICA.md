@@ -371,6 +371,12 @@ informativo senza vendor lock-in.
   > `.FIT` scaduto. Le serie di un allenamento si scrivono una volta sola, da qualunque fonte: vince
   > la prima arrivata. Temperatura, pendenza e tempo di contatto col suolo non ancora
   > (`docs/DECISIONI.md`, 2026-09-25 (19)).
+  >
+  > **[v4.14] (2026-09-25)** **Il passo si legge in minuti e secondi al chilometro**, «Passo
+  > (min/km)», sull'asse (tacche a minuti interi: 4:00, 5:00, 6:00) e sul punto toccato («5:36»);
+  > prima era «Passo (s/km): 335,57». **Il valore di un punto compare solo toccandolo**, uno alla
+  > volta: un tocco altrove lo chiude, e un dito che scorre la pagina non ne apre nessuno - prima ogni
+  > grafico attraversato scorrendo teneva la sua etichetta (`docs/DECISIONI.md`, 2026-09-25 (20)).
 - Le serie sono servite da `GET /api/activities/{id}/telemetry` già **decimate lato
   server** a ~1.200 punti per serie (§8.6): il browser non riceve mai decine di
   migliaia di punti.

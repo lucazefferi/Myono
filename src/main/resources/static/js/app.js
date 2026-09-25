@@ -551,7 +551,9 @@
   // since 24/09; a series the device never recorded removes its own box below.
   const charts = [
     { canvas: 'chart-hr', metric: 'hr', color: '#ff1e8e' },
-    { canvas: 'chart-pace', metric: 'pace_s_km', color: '#2ee6ff' },
+    // Seconds per kilometre in the database, minutes and seconds on the page, the way a watch says
+    // it: «il passo dev'essere min/km non s/km» (25/09), over a label reading 335,57.
+    { canvas: 'chart-pace', metric: 'pace_s_km', color: '#2ee6ff', minutes: true },
     { canvas: 'chart-power', metric: 'power_w', color: '#b06cff' },
     { canvas: 'chart-cadence', metric: 'cadence', color: '#38ff9e' },
     { canvas: 'chart-altitude', metric: 'altitude_m', color: '#ffc233' },
@@ -577,7 +579,7 @@
           canvas.closest('.chart-box').remove();
           return;
         }
-        drawChart(canvas, data, config.color);
+        drawChart(canvas, data, config);
       });
     })
     .catch(() => {
@@ -585,7 +587,20 @@
       container.querySelectorAll('.chart-box').forEach((box) => box.remove());
     });
 
-  function drawChart(canvas, series, color) {
+  // One value on the page at a time: a tap anywhere else - another chart, the page around them -
+  // takes it away. Chart.js has no such event of its own: outside its plot a chart keeps the last one.
+  document.addEventListener('click', (event) => {
+    container.querySelectorAll('canvas').forEach((canvas) => {
+      const chart = Chart.getChart(canvas);
+      if (chart && canvas !== event.target && chart.tooltip.getActiveElements().length) {
+        chart.setActiveElements([]);
+        chart.tooltip.setActiveElements([], { x: 0, y: 0 });
+        chart.update();
+      }
+    });
+  });
+
+  function drawChart(canvas, series, config) {
     // The ink of the theme the page is in, not a grey chosen for the dark one: on the light theme
     // the legend - the only name a chart has - was pale grey on white (seen on 24/09, with power and
     // cadence).
@@ -593,17 +608,19 @@
     const ink = style.getPropertyValue('--ink').trim() || '#c7cad3';
     const muted = style.getPropertyValue('--mut').trim() || '#8b8f9c';
     const line = style.getPropertyValue('--line-soft').trim() || 'rgba(255,255,255,.06)';
+    // What a value reads as, on the axis and on the point touched: the pace in minutes and seconds.
+    const asRead = config.minutes ? (value) => minutesAndSeconds(Math.round(value)) : null;
     new Chart(canvas, {
       type: 'line',
       data: {
-        labels: series.offsets.map(formatOffset),
+        labels: series.offsets.map(minutesAndSeconds),
         datasets: [
           {
             // The legend is the page's, in the page's language: the metric's column name is
             // what it said before, «power_w (W)» on an Italian page.
             label: canvas.dataset.label,
             data: series.values,
-            borderColor: color,
+            borderColor: config.color,
             borderWidth: 1.5,
             pointRadius: 0,
             tension: 0.2,
@@ -615,18 +632,33 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        // A value shows where a finger asks for it, and nowhere else. With Chart.js's default events
+        // a finger scrolling the page was a touchmove on every chart it crossed, and each one kept
+        // a label nobody had asked for: «queste scritte non devono apparire di default ma solo quando
+        // utente clicca un punto» (25/09). A tap is a click; a scroll is not.
+        events: ['click'],
         interaction: { mode: 'index', intersect: false },
         scales: {
           x: { ticks: { maxTicksLimit: 6, color: muted }, grid: { display: false } },
-          y: { ticks: { color: muted }, grid: { color: line } },
+          // stepSize is the unit Chart.js multiplies: the pace steps by whole minutes - 1, 2, 5 or
+          // 10 - not by 500 seconds, which would read 8:20 and 16:40. With a stepSize Chart.js
+          // also drops its own cap of eleven ticks - one a minute, six in seven hidden, 4:00 11:00
+          // 18:00 on the bench - so the cap is written here.
+          y: {
+            ticks: asRead ? { color: muted, stepSize: 60, maxTicksLimit: 11, callback: asRead } : { color: muted },
+            grid: { color: line },
+          },
         },
-        plugins: { legend: { labels: { color: ink } } },
+        plugins: {
+          legend: { labels: { color: ink } },
+          tooltip: asRead ? { callbacks: { label: (item) => `${item.dataset.label}: ${asRead(item.parsed.y)}` } } : {},
+        },
       },
     });
   }
 
-  /** Seconds since the start, shown as mm:ss - what a runner reads off a watch. */
-  function formatOffset(seconds) {
+  /** Whole seconds as m:ss - the time since the start, and the pace: what a runner reads off a watch. */
+  function minutesAndSeconds(seconds) {
     const minutes = Math.floor(seconds / 60);
     const rest = seconds % 60;
     return `${minutes}:${String(rest).padStart(2, '0')}`;

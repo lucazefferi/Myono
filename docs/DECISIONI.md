@@ -294,6 +294,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 — Il menu laterale torna com'era, con la foto del profilo
 - 2026-09-23 — I tre avvisi della home tornano
 - 2026-09-25 (5) — La cartolina: l'unità più piccola delle cifre, e i filetti fra le colonne
+- 2026-09-25 (20) — I grafici: un valore dove lo tocchi, e il passo in minuti
 
 ### Mobile e integrazioni
 
@@ -20169,3 +20170,39 @@ sette mutazioni, ognuna rossa. `TheStravaChartsLandOnceIT` sul banco PostgreSQL:
 una volta, il poller scarica una volta, i grafici si leggono, il riarmo e lo stato della coda. Non
 provato contro Strava vero: qui non c'è un collegamento.
 
+
+## 2026-09-25 (20) — I grafici: un valore dove lo tocchi, e il passo in minuti
+
+**Da dove viene.** Due schermate del telefono, sulla corsa del pomeriggio: *«il passo dev'essere
+min/km non s/km»*, sopra a un'etichetta «Passo (s/km): 335,57», e *«queste scritte non devono
+apparire di default ma solo quando utente clicca un punto»*, sopra a tre etichette aperte su tre
+grafici che nessuno aveva toccato.
+
+**Perché si aprivano da sole.** Chart.js di serie ascolta anche `touchstart` e `touchmove`: un dito
+che scorre la pagina passando sopra a un grafico, per lui, chiede un valore. E fuori dal suo disegno
+un grafico non toglie l'ultima etichetta, quindi ogni grafico attraversato scorrendo ne restava con
+una. Sul computer non si vedeva, perché il mouse che esce la chiude.
+
+**Cosa fa adesso.** I grafici ascoltano solo il tocco (`events: ['click']`: un tocco è un click, uno
+scorrimento no), e un tocco altrove - un altro grafico, la pagina - chiude quello aperto: un valore
+alla volta. Sul computer lo stesso: il valore si vede cliccando, non passando sopra, come è stato
+chiesto.
+
+**Il passo** resta salvato in secondi al chilometro (`pace_s_km`), e diventa m:ss dove si disegna:
+le tacche dell'asse e l'etichetta del punto. Le tacche vanno a minuti interi (`stepSize: 60`), perché
+a 500 secondi si leggerebbero 8:20 e 16:40. Con uno `stepSize`, però, Chart.js smette di applicare il
+suo tetto di undici tacche: ne disegnava una al minuto e ne nascondeva sei su sette (4:00, 11:00,
+18:00 sul banco). Il tetto quindi si scrive (`maxTicksLimit: 11`).
+
+**Cosa non si è fatto.** Quando ci si ferma il passo fa un picco - 58 minuti al chilometro a un
+semaforo - che allunga l'asse fino a 60:00 e schiaccia la corsa in basso, in s/km come in min/km.
+Tagliare l'asse, o mettere il passo veloce in alto come fanno gli orologi, è una proposta e non una
+correzione: aspetta la decisione.
+
+**Le prove.** Un banco in Chromium con un dito vero (`Input.dispatchTouchEvent`, via CDP) su tre
+grafici con due soste, prima sulla versione rotta: lo scorrimento lasciava aperta l'etichetta del
+battito, un tocco fuori non la chiudeva, il passo diceva «319.42» con tacche «0 500 1,000». Poi sulla
+correzione: niente allo scorrimento, «Passo (min/km): 5:19» al tocco, un'etichetta sola, tacche da
+0:00 a 60:00, e 4:00 5:00 6:00 su una corsa senza soste; tema scuro e chiaro.
+`AChartSpeaksWhereTouchedTest` tiene i fatti del sorgente, e sulla versione di prima è rossa in tutte
+e quattro le prove.
