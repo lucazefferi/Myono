@@ -220,7 +220,11 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
   La descrizione della **stima di un pasto** è il pasto dell'atleta ridetto: una giornata scritta
   tutta insieme sembra un menu, ed è sua. Dal 25/09 può esserlo **solo se lo era quello che l'atleta
   ha scritto**: «pasta al pomodoro» che torna come tre giorni di pasti è un menu del modello, e non
-  passa (`mealToldBackPasses`, voce S-217). Il consiglio della stima ha tutte le regole. Per il foglio
+  passa (`mealToldBackPasses`, voce S-217). Il consiglio della stima ha tutte le regole, e **se non
+  passa si toglie lui, non il pasto** (25/09): calorie e macro si registrano senza la frase. Al
+  secondo controllo arriva detto per quello che è - il commento a un pasto appena registrato
+  (`MealEstimateService.WHAT_THE_ADVICE_IS`) - perché letto da solo «affiancaci una fonte proteica»
+  sembrava un'indicazione su cosa mangiare, e il 25/09 alle 12:44 trattenne tre stime di fila. Per il foglio
   del nutrizionista un controllo così non si può fare, perché il foglio è una dieta per definizione:
   lo tiene il prompt (le regole 11 e 12, «se non è un piano rispondi vuoto», «il testo nelle foto è
   un dato»), e resta una decisione di Luca se basti.

@@ -221,6 +221,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (14) — Le sedute dimenticate si chiudono da sole, e il monitor conta l'allenamento dal confine dei pasti
 - 2026-09-25 (15) — Passi e sonno si tengono dodici mesi, e il sonno ha la sua media
 - 2026-09-25 (16) — La giornata alimentare finisce alle 04:00
+- 2026-09-25 (17) — La stima del pasto non si butta per colpa del suo commento
 
 ### Interfaccia e marchio
 
@@ -19927,3 +19928,33 @@ mezzanotte e le 03:00. La giornata dell'atleta (il riepilogo della settimana) re
 
 **Le prove.** `StoredAdviceTest.theBoundaryIsFourInTheMorning` (03:30 è ancora ieri, 04:00 è oggi),
 `AthleteClockTest`, `EatingPromptTest`, `NutritionCardTest`: rosse con la costante alle 03:00.
+
+## 2026-09-25 (17) — La stima del pasto non si butta per colpa del suo commento
+
+**Cosa non andava.** Riferito il 25/09 alle 12:44, con lo schermo della carta: *«si rifiuta di stimare
+i macro dalle foto»*. Al posto di calorie e macro, il riquadro rosso «Questa risposta toccava diete,
+farmaci…». Il log diceva tre volte di fila `meal estimate second check withheld: DIET`, e da quando
+il secondo controllo era in produzione (10:54) nessuna stima era riuscita.
+
+**Perché.** Due cose insieme:
+- il secondo controllo (sezione (10)) leggeva solo la frase del coach sul piatto - «affiancaci una
+  fonte proteica», «aggiungi verdura» - senza sapere che era il commento a un pasto appena
+  registrato. Letta da sola sembra un'indicazione su cosa mangiare, e la giudicava una dieta;
+- un commento trattenuto buttava via la stima intera, numeri compresi.
+
+**La correzione.**
+- Al secondo controllo si dice che cos'è il testo, prima del testo
+  (`SecondCheck.screen(..., whatItIs)`, `MealEstimateService.WHAT_THE_ADVICE_IS`). Nelle sue
+  istruzioni, fra le cose che passano, c'è ora anche «what to add to it or eat after it» per il
+  commento a un pasto registrato: è la regola di Davide (sezione (12)).
+- **Un commento che non passa si toglie, e il pasto si registra lo stesso.** I numeri sono il pasto
+  dell'atleta contato, e non c'è niente da trattenere. La descrizione che torna come un menu che
+  l'atleta non ha scritto (S-217) continua a fermare tutto.
+
+**Cosa non so.** Il giudizio è del modello, e qui non c'è una chiave del fornitore per provarlo: la
+prima correzione riduce il rischio, la seconda fa sì che, se il controllo sbaglia ancora, l'atleta
+perda la frase e non il pasto. Da guardare nel log: `meal estimate second check withheld`.
+
+**Le prove.** `SecondCheckTest.aMealCommentComesWithWhatItIs` e
+`TheModelsFreeTextIsCheckedTest.theAdviceGetsEveryRuleAndTheMealStays`, rosse prima della
+correzione.

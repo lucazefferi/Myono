@@ -99,6 +99,33 @@ class SecondCheckTest {
                 .isEqualTo(CoachTopicPolicy.Crossing.UNCHECKED);
     }
 
+    /**
+     * Il commento a un pasto registrato arriva al controllo con il suo contesto.
+     *
+     * <p>25/09, 12:44, dalla carta della nutrizione: <i>«si rifiuta di stimare i macro dalle foto»</i>.
+     * Tre stime di fila, tutte trattenute: «meal estimate second check withheld: DIET». Il controllo
+     * leggeva solo il commento - «affiancaci una fonte proteica», «aggiungi verdura» - senza sapere
+     * che era il commento a un pasto appena registrato, e da solo sembra un'indicazione su cosa
+     * mangiare. Il commento a un singolo pasto registrato passa: è la regola di Davide (§13.12).
+     */
+    @Test
+    @DisplayName("il commento a un pasto arriva al controllo detto per quello che è")
+    void aMealCommentComesWithWhatItIs() {
+        Judge judge = new Judge("OK");
+        checkWith(judge).passes(athlete, "Piatto ricco di carboidrati: affiancaci una fonte proteica.",
+                "meal estimate", MealEstimateService.WHAT_THE_ADVICE_IS);
+
+        String user = judge.seen.getInstructions().stream()
+                .filter(message -> message.getMessageType() == MessageType.USER)
+                .findFirst().orElseThrow().getText();
+        assertThat(user).contains(MealEstimateService.WHAT_THE_ADVICE_IS)
+                .contains("affiancaci una fonte proteica");
+        assertThat(user.indexOf(MealEstimateService.WHAT_THE_ADVICE_IS))
+                .as("prima del testo, così si legge sapendo cos'è")
+                .isLessThan(user.indexOf("affiancaci"));
+        assertThat(SecondCheck.INSTRUCTIONS).contains("what to add to it");
+    }
+
     @Test
     @DisplayName("il controllo legge la risposta con i nomi dei farmaci, e le regole sulla salute")
     void itReadsTheNames() {

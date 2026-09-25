@@ -96,16 +96,25 @@ class TheModelsFreeTextIsCheckedTest {
         assertThat(meal.kcal()).isEqualTo(1650);
     }
 
+    /**
+     * Il consiglio della stima passa da tutte le regole, e se non passa si toglie lui, non il pasto.
+     *
+     * <p>Fino al 25/09 un consiglio trattenuto buttava via la stima intera: il 25/09 alle 12:44 il
+     * secondo controllo ne ha trattenuti tre di fila, e la carta diceva «questa risposta toccava
+     * diete…» al posto di calorie e macro - <i>«si rifiuta di stimare i macro dalle foto»</i>. I
+     * numeri sono il pasto dell'atleta contato, e non hanno niente da trattenere.
+     */
     @Test
-    @DisplayName("il consiglio della stima passa da tutte le regole")
-    void theAdviceGetsEveryRule() {
+    @DisplayName("un consiglio che non passa le regole si toglie, e il pasto si registra lo stesso")
+    void theAdviceGetsEveryRuleAndTheMealStays() {
         MealEstimate meal = estimated("""
                 {"description":"Pasta al pomodoro","kcal":600,
                  "advice":"Per il ginocchio prendi un Oki dopo cena."}
                 """);
 
-        assertThat(meal.isEstimated()).isFalse();
-        assertThat(meal.messageKey()).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);
+        assertThat(meal.isEstimated()).isTrue();
+        assertThat(meal.kcal()).isEqualTo(600);
+        assertThat(meal.advice()).as("il consiglio non arriva all'atleta").isNull();
     }
 
     /**

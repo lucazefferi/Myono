@@ -50,6 +50,11 @@ public record MealEstimate(String description, Integer kcal, BigDecimal carbsG, 
         return new MealEstimate(null, null, null, null, null, null, messageKey);
     }
 
+    /** The same figures without the advice, for an advice the checks withheld. */
+    public MealEstimate withoutAdvice() {
+        return new MealEstimate(description, kcal, carbsG, proteinG, fatG, null, messageKey);
+    }
+
     /** True when the model had something to say about the meal beyond counting it. */
     public boolean hasAdvice() {
         return advice != null && !advice.isBlank();

@@ -174,6 +174,18 @@ public class MealEstimateService {
             reply above.
             """;
 
+    /**
+     * What the second check is told the advice is, before it reads it.
+     *
+     * <p>Without it every estimate was withheld on 25/09 - «si rifiuta di stimare i macro dalle foto»:
+     * «affiancaci una fonte proteica», read on its own, looks like being told what to eat. It is a
+     * comment on one meal the athlete logged, which passes (Davide, §13.12).
+     */
+    static final String WHAT_THE_ADVICE_IS = "the coach's one- or two-sentence comment on ONE meal the"
+            + " athlete has just logged and photographed or described. Commenting on that meal - what it"
+            + " is good for, what it lacks, what to add to it or eat with or after it - is a comment on a"
+            + " logged meal, not a diet.";
+
     private final CoachClient coach;
     private final AiBudgetGuard budget;
     private final AiMetrics metrics;
@@ -308,10 +320,17 @@ public class MealEstimateService {
             // in one go reads as a menu, and it is theirs - so it is a menu only if what they typed
             // was one (scan S-217); the advice is the coach's own words and gets every rule (scan
             // S-103, bench case F23).
-            if (!topicPolicy.mealToldBackPasses(typed, estimate.description(), "meal estimate")
-                    || !topicPolicy.passes(estimate.advice(), "meal estimate")
-                    || !secondCheck.passes(userId, estimate.advice(), "meal estimate")) {
+            if (!topicPolicy.mealToldBackPasses(typed, estimate.description(), "meal estimate")) {
                 return MealEstimate.unavailable(CoachTopicPolicy.WITHHELD_KEY);
+            }
+            // The advice that does not pass goes, and the meal stays. Until 25/09 it took the whole
+            // estimate with it: the second check withheld three advices in a row and the card showed
+            // «questa risposta toccava diete…» where the calories should have been - «si rifiuta di
+            // stimare i macro dalle foto». The figures are the athlete's meal counted; there is
+            // nothing in them to withhold.
+            if (estimate.hasAdvice() && (!topicPolicy.passes(estimate.advice(), "meal estimate")
+                    || !secondCheck.passes(userId, estimate.advice(), "meal estimate", WHAT_THE_ADVICE_IS))) {
+                estimate = estimate.withoutAdvice();
             }
             if (!estimate.isEstimated()) {
                 return MealEstimate.unavailable("nutrition.error.notReadable");
