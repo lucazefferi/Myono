@@ -435,7 +435,7 @@ informativo senza vendor lock-in.
   > **[v4.10] (2026-09-25)** Correggibili a mano, e da oggi tengono insieme (Davide, S-078): quello
   > che l'atleta non tocca resta stimato; se scrive solo le calorie, le proteine restano stimate e il
   > resto va a carboidrati e grassi nella proporzione della stima, mai sotto 3 g/kg di carboidrati e
-  > 0,8 g/kg di grassi; senza calorie scritte l'obiettivo di calorie segue i macro. Se calorie e macro
+  > 0,8 g/kg di grassi - soglie che valgono anche sulla stima automatica, uguali per tutti; senza calorie scritte l'obiettivo di calorie segue i macro. Se calorie e macro
   > scritti a mano differiscono di oltre 100 kcal la carta lo dice, e il cibo si misura sulle calorie.
 - **La giornata alimentare gira alle 04:00 locali**, non a mezzanotte: il piatto finito a mezzanotte
   e mezza appartiene alla sera che si sta ancora vivendo. Tutto ciò che scrive e tutto ciò che legge

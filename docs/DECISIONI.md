@@ -19829,10 +19829,13 @@ che non tornavano, sullo schermo e nel prompt dei coach. Era ferma dal 23/09 in 
   un avviso con i due numeri (`nutrition.targets.apart`), e i coach ricevono una riga che dice di
   misurare il cibo sulle calorie (`NutritionDay.Targets.APART_FOR_THE_COACH`).
 
-**Cosa non si fa, e perché.** Le soglie valgono solo dove l'applicazione ripartisce le calorie scritte
-dall'atleta, non sulla stima. Applicate alla stima, 3 g/kg e 0,8 g/kg sul peso di un atleta di 150 kg
-a dieta la portano da circa 2200 a oltre 4000 kcal. È una domanda per Davide; finché non risponde, la
-stima resta quella di prima.
+**Le soglie anche sulla stima.** Il primo giro le metteva solo dove l'applicazione ripartisce le
+calorie scritte dall'atleta, e chiedeva a Davide se valessero anche sulla stima: sul peso di un atleta
+di 150 kg a dieta la portano da circa 2200 a oltre 4000 kcal. Davide, lo stesso giorno: *«le formule
+devono essere standard per tutti»*. Quindi valgono anche in `forProfile`, e quando alzano un macro le
+calorie della stima seguono i macro. Già a 78 kg una dieta scendeva 4 g sotto i 3 g/kg di
+carboidrati: la stima passa da 2186 a 2203 kcal (`NutritionTargetsTest.aCutIsACut`,
+`theEstimateKeepsTheFloors`).
 
 **Le prove.** `NutritionTargetsTest`: cinque casi nuovi, visti fallire sul comportamento di prima.
 `TheNutritionCardWarnsWhenTargetsDisagreeTest` rende la carta e cerca l'avviso con i due numeri; senza

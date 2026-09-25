@@ -135,11 +135,21 @@ public class NutritionTargets {
         int protein = (int) Math.round(
                 weight * (cutting ? PROTEIN_G_PER_KG_CUTTING : PROTEIN_G_PER_KG));
         int fat = (int) Math.round(kcal * FAT_ENERGY_SHARE / KCAL_PER_G_FAT);
-        // Carbohydrate takes what energy is left, which is why it is computed last and floored at
-        // zero: a very light athlete on a high protein target can mathematically leave nothing over,
-        // and a negative carbohydrate target would be nonsense on a progress bar.
+        // Carbohydrate takes what energy is left, which is why it is computed last.
         int remaining = kcal - protein * KCAL_PER_G_PROTEIN - fat * KCAL_PER_G_FAT;
-        int carbs = Math.max(0, remaining / KCAL_PER_G_CARB);
+        int carbs = remaining / KCAL_PER_G_CARB;
+
+        // The floors hold here too, the same for everybody: Davide, 25/09, «le formule devono essere
+        // standard per tutti». Carbohydrate used to be floored at zero only, and a heavy athlete
+        // cutting was left with 0.7 g/kg. When a floor lifts a macro, the calories follow the macros
+        // - which for somebody of 150 kg on a cut takes the estimate from about 2200 to over 4000.
+        int carbFloor = (int) Math.ceil(MIN_CARBS_G_PER_KG * weight);
+        int fatFloor = (int) Math.ceil(MIN_FAT_G_PER_KG * weight);
+        if (carbs < carbFloor || fat < fatFloor) {
+            carbs = Math.max(carbs, carbFloor);
+            fat = Math.max(fat, fatFloor);
+            kcal = protein * KCAL_PER_G_PROTEIN + carbs * KCAL_PER_G_CARB + fat * KCAL_PER_G_FAT;
+        }
 
         return new Targets(kcal, carbs, protein, fat);
     }
@@ -155,7 +165,7 @@ public class NutritionTargets {
      *   <li>se scrive le calorie, le proteine restano stimate (dipendono dal peso) e quello che
      *       avanza va a carboidrati e grassi nella proporzione della stima - o tutto a quello dei due
      *       che non ha scritto;</li>
-     *   <li>in quella ripartizione i carboidrati non scendono sotto {@value #MIN_CARBS_G_PER_KG} g/kg
+     *   <li>nella ripartizione, come nella stima, i carboidrati non scendono sotto {@value #MIN_CARBS_G_PER_KG} g/kg
      *       e i grassi sotto {@value #MIN_FAT_G_PER_KG} g/kg, così un obiettivo basso non porta
      *       mai a zero una barra;</li>
      *   <li>senza calorie scritte l'obiettivo di calorie segue i macronutrienti: più proteine sono
@@ -165,10 +175,7 @@ public class NutritionTargets {
      *       perché da loro dipende tutto il resto.</li>
      * </ul>
      *
-     * <p>Le soglie valgono solo dove l'applicazione ripartisce le calorie scritte, non sulla stima:
-     * applicate al peso di un atleta di 150 kg a dieta, 3 g/kg di carboidrati e 0,8 g/kg di grassi
-     * portano la stima da circa 2200 a oltre 4000 kcal. Estenderle alla stima è una domanda per
-     * Davide, e finché non risponde la stima resta quella di prima.
+     * <p>Le soglie valgono anche sulla stima ({@link #forProfile}), uguali per tutti: Davide, 25/09.
      *
      * @param own the athlete's own figures, any of them null; null or empty means the estimate
      */

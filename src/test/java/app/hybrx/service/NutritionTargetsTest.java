@@ -80,7 +80,8 @@ class NutritionTargetsTest {
 
     /**
      * A very light athlete on a high protein target can mathematically leave nothing over. A
-     * negative carbohydrate target would be nonsense on a progress bar, so it floors at zero.
+     * negative carbohydrate target would be nonsense on a progress bar; since 25/09 it never goes below
+     * 3 g/kg (Davide), so never below zero either.
      */
     @Test
     @DisplayName("carbohydrate never goes negative, however the numbers fall")
@@ -175,6 +176,23 @@ class NutritionTargetsTest {
     }
 
     /**
+     * Le soglie valgono anche sulla stima: Davide, 25/09, «le formule devono essere standard per
+     * tutti». Un atleta di 150 kg a dieta scendeva a circa 0,7 g/kg di carboidrati; con le soglie la
+     * stima sale, e le calorie seguono i macro.
+     */
+    @Test
+    @DisplayName("the estimate keeps the floors too, for everybody, and its calories follow the macros")
+    void theEstimateKeepsTheFloors() {
+        var heavy = targets.forProfile(profile("150", "160", LocalDate.of(1956, 1, 1)),
+                List.of(AthleteGoal.WEIGHT_LOSS));
+
+        assertThat(heavy.carbsG()).isGreaterThanOrEqualTo(450);
+        assertThat(heavy.fatG()).isGreaterThanOrEqualTo(120);
+        assertThat(kcalOf(heavy)).isCloseTo(heavy.kcal(), org.assertj.core.data.Offset.offset(4));
+        assertThat(heavy.apart()).isFalse();
+    }
+
+    /**
      * Clearing a box has to mean "work it out for me" and not "set it to nothing" - that is the
      * state an athlete lands in the first time they change their mind.
      */
@@ -245,7 +263,12 @@ class NutritionTargetsTest {
         assertThat(cutting.kcal()).isLessThan(maintenance.kcal());
         // 15%, which is roughly half a kilo a week: a deficit is a rate, and the sustainable one is
         // small enough to keep the sessions this application exists to support.
-        assertThat(cutting.kcal()).isEqualTo(Math.round(maintenance.kcal() * 0.85f));
+        // Fifteen per cent - unless the floors lift it (Davide, 25/09, the same for everybody): at
+        // 78 kg the cut leaves 230 g of carbohydrate, under 3 g/kg, and the calories follow the
+        // macros, 2186 becoming 2203.
+        assertThat(cutting.kcal()).isGreaterThanOrEqualTo(Math.round(maintenance.kcal() * 0.85f))
+                .isLessThan(Math.round(maintenance.kcal() * 0.90f));
+        assertThat(cutting.carbsG()).isGreaterThanOrEqualTo(234);
         // And more protein, not less. Eating under maintenance is exactly when the body takes the
         // difference out of muscle unless there is enough protein for it not to.
         assertThat(cutting.proteinG()).isGreaterThan(maintenance.proteinG());

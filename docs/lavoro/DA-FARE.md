@@ -981,7 +981,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.3** | I file `.FIT` | si buttano appena importati: niente volume, niente traccia GPS conservata | **fatto** (23/09) |
 | **13.4** | La lettura degli esercizi chiesta da una pagina, una volta ogni mezz'ora | **in sospeso per Davide** (23/09): vedi §13.4 | Davide decide se accorciarla |
 | **13.5** | Tre margini del modello calorico (scan S-080) | **fatto** (25/09), confine alle 04:00 compreso | — |
-| **13.6** | Obiettivo calorico scritto a mano e macro (scan S-078) | **fatto** (25/09) | resta una domanda per Davide: le soglie anche sulla stima? |
+| **13.6** | Obiettivo calorico scritto a mano e macro (scan S-078) | **fatto** (25/09) | — |
 | **13.7** | Controllare ogni tanto quanto costa aprire la home (scan S-042) | **promemoria** (23/09): vedi §13.7 | a ogni crescita degli atleti, e quando la soglia va rossa |
 | **13.8** | Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) | **da fare** (23/09): vedi §13.8 | l'account del fornitore email e il DNS di `hybrx.it` |
 | **13.9** | Chiudere l'accesso pubblico al database (scan S-003) | **rimandato** (23/09): vedi §13.9 | una decisione di Luca |
@@ -1071,9 +1071,8 @@ sommavano 2744 kcal sotto un obiettivo di 2000.
 «2026-09-25 (13)»: proteine stimate, il resto diviso come nella stima, soglie di 3 g/kg e 0,8 g/kg,
 calorie che seguono i macro, un avviso oltre 100 kcal di differenza.
 
-**Resta una domanda per Davide.** Le soglie valgono solo dove l'app ripartisce le calorie scritte.
-Sulla stima alzerebbero di molto le calorie di un atleta pesante a dieta: 150 kg, da circa 2200 a oltre
-4000 kcal. **Se non si decide**, la stima resta quella di prima.
+**E le soglie sulla stima.** Davide ha risposto lo stesso giorno: *«le formule devono essere standard
+per tutti»*. Valgono anche sulla stima automatica, e le sue calorie seguono i macro.
 
 ### 13.7 Controllare ogni tanto quanto costa aprire la home (scan S-042) — *promemoria*
 
