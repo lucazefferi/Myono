@@ -1,0 +1,58 @@
+<!-- La chat: oggi è una carta con un campo e basta, e la conversazione le cresce dentro. Qui è la
+     conversazione a tutta pagina, come in ogni app di messaggi: i fumetti di sempre (.bubble), il campo
+     fermo in basso sopra la barra, con la foto, il microfono e l'invio, e sopra al campo tre domande
+     pronte da toccare. Le conversazioni precedenti e una nuova stanno nei due segni tondi in alto. -->
+<style>
+  .mm-phone.mm-s23 { padding-bottom: 250px; }
+  .mm-s23 .thread { margin: 14px 16px 0; gap: 10px; }
+  .mm-s23 .chat-day { gap: 10px; }
+  .mm-s23 .bubble { max-width: 86%; padding: 11px 14px 12px; }
+  .mm-s23 .bubble-text { font-size: 15.5px; line-height: 1.45; }
+  .mm-s23 .bubble-who { margin-bottom: 4px; font-size: 11.5px; }
+  .mm-s23 .bubble-links { margin-top: 9px; padding-top: 9px; }
+  .mm-s23-action { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--field); border: 1px solid var(--line-soft); font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+  .mm-s23-action b { display: block; margin-bottom: 2px; font-family: var(--cond); font-size: 11px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
+  .mm-s23-fade { position: absolute; left: 0; right: 0; bottom: 84px; height: 190px; z-index: 4; background: linear-gradient(to bottom, transparent, var(--bg) 30%); pointer-events: none; }
+  .mm-s23-sugg { position: absolute; left: 0; right: 0; bottom: 168px; z-index: 5; display: flex; gap: 8px; padding: 0 16px; overflow: hidden; }
+  .mm-s23-sugg span { flex: 0 0 auto; display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent-text); font-size: 14px; white-space: nowrap; }
+  .mm-s23-compose { position: absolute; left: 16px; right: 16px; bottom: 102px; z-index: 5; display: flex; align-items: center; gap: 6px; height: 56px; padding: 0 6px 0 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+  .mm-s23-compose > span:nth-child(2) { flex: 1; min-width: 0; padding-left: 4px; font-size: 16px; color: var(--mut2); }
+  .mm-s23-compose .mm-round { width: 42px; height: 42px; border: 0; background: transparent; }
+  .mm-s23-compose .mm-round.is-send { background: var(--accent); color: var(--on-accent); }
+</style>
+<div class="mm-phone mm-s23">
+{{top}}
+<header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Chiedi a Hybrx</h1><p class="mm-sub">Sui tuoi allenamenti, i dati, la settimana.</p></div>
+<div class="mm-actions"><span class="mm-round is-quiet">{{i:clock}}</span><span class="mm-round">{{i:plus}}</span></div></header>
+
+<div class="thread"><div class="chat-day">
+  <p class="day-sep"><span>Oggi</span></p>
+
+  <div class="bubble bubble-athlete">
+    <span class="bubble-who"><span>Tu</span><time class="bubble-time">07:52</time></span>
+    <div class="bubble-text">Il ginocchio destro mi dà ancora fastidio quando scendo le scale. Sabato riesco a fare il lungo?</div>
+  </div>
+
+  <div class="bubble bubble-coach">
+    <span class="bubble-who"><span>Hybrx</span><time class="bubble-time">07:52</time></span>
+    <div class="bubble-text">Nel check-up di stamattina il fastidio è a 3 su 10, uguale a martedì. Il lungo si può fare, ma più corto e in piano: 12 km a passo facile invece di 18.
+      <div class="mm-s23-action"><b>Riorganizzo la settimana</b>Lungo di sabato: accorciato a 12 km. Confermi?</div></div>
+  </div>
+
+  <div class="bubble bubble-athlete">
+    <span class="bubble-who"><span>Tu</span><time class="bubble-time">07:53</time></span>
+    <div class="bubble-text">Sì</div>
+  </div>
+
+  <div class="bubble bubble-coach">
+    <span class="bubble-who"><span>Hybrx</span><time class="bubble-time">07:53</time></span>
+    <div class="bubble-text">Fatto. Se durante la corsa il dolore sale, fermati; se in settimana peggiora, fallo vedere a un fisioterapista.</div>
+    <p class="bubble-links"><a class="bubble-link" href="#">Settimana</a><a class="bubble-link" href="#">Check-up</a></p>
+  </div>
+</div></div>
+
+<div class="mm-s23-fade"></div>
+<div class="mm-s23-sugg"><span>Sono pronta per l'Hyrox?</span><span>Com'è andata la settimana?</span><span>Sposta la palestra</span></div>
+<div class="mm-s23-compose"><span class="mm-round is-quiet">{{i:camera}}</span><span>Scrivi a Hybrx…</span><span class="mm-round is-quiet">{{i:mic}}</span><span class="mm-round is-send">{{i:send}}</span></div>
+{{bar}}
+</div>

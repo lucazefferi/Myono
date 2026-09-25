@@ -1,0 +1,78 @@
+<!-- Gli obiettivi: prima erano caselle di spunta in fila, dentro a tendine per disciplina, con un campo
+     numerico in mezzo. Qui sono riquadri da toccare, a gruppi, e se ne tocca più d'uno. Quello che un
+     obiettivo chiede in più (il tipo di gara Hyrox, il peso target) compare come riga sotto al suo
+     gruppo solo quando è scelto, e si modifica nel foglio. Il Salva è fermo in basso. -->
+<style>
+  .mm-s18-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .mm-s18-grid.c2 { grid-template-columns: repeat(2, 1fr); }
+  .mm-s18-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 96px; padding: 12px 11px 11px; border-radius: 16px; border: 1px solid var(--line-soft); --solid: var(--field); background: var(--metal-face); box-shadow: var(--edge-lit); }
+  .mm-s18-tile b { font-size: 14px; line-height: 1.2; font-weight: 500; color: var(--ink-2); }
+  .mm-s18-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--field); border: 1px solid var(--line-soft); color: var(--mut); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .mm-s18-ico svg { width: 20px; height: 20px; }
+  .mm-s18-tick { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); }
+  .mm-s18-tick svg { width: 14px; height: 14px; display: none; }
+  .mm-s18-tile.is-on { border-color: var(--accent-line); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--metal-face); }
+  .mm-s18-tile.is-on b { color: var(--accent-text); font-weight: 600; }
+  .mm-s18-tile.is-on .mm-s18-ico { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
+  .mm-s18-tile.is-on .mm-s18-tick { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .mm-s18-tile.is-on .mm-s18-tick svg { display: block; stroke-width: 3; }
+  .mm-s18-more { margin-top: 10px; }
+</style>
+<div class="mm-phone has-cta">
+{{top}}
+<a class="mm-back" href="#">{{i:chev-left}}Profilo</a>
+<header class="mm-head" style="padding-top:4px"><div class="mm-head-text"><h1 class="mm-h1">Obiettivi</h1><p class="mm-sub">Per cosa ti alleni: il coach li legge sempre.</p></div>
+<div class="mm-actions"><span class="mm-round is-quiet">?</span></div></header>
+<div class="mm-facts"><span class="mm-chip is-on"><span class="mm-dot"></span>2 scelti</span></div>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Cosa alleni</h2><a href="#">Modifica</a></div>
+<div class="card mm-list">
+  <a class="mm-row is-tight" href="#"><span class="mm-ico">{{i:sport-running}}</span><div class="mm-txt"><p class="mm-t">Corsa</p><p class="mm-s">3 sedute · 50 km a settimana</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row is-tight" href="#"><span class="mm-ico">{{i:sport-strength}}</span><div class="mm-txt"><p class="mm-t">Palestra</p><p class="mm-s">2 sedute a settimana</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Gare a sé</h2></div>
+<div class="mm-s18-grid">
+  <span class="mm-s18-tile is-on"><span class="mm-s18-ico">{{i:goal-kettlebell}}</span><b>HYROX</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico">{{i:goal-kettlebell}}</span><b>CrossFit</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico">{{i:flag}}</span><b>Corsa a ostacoli</b><i class="mm-s18-tick">{{i:check}}</i></span>
+</div>
+<div class="card mm-list mm-s18-more">
+  <a class="mm-row is-tight" href="#"><span class="mm-ico">{{i:goal-kettlebell}}</span><div class="mm-txt"><p class="mm-t">Tipo di gara</p><p class="mm-s">Per HYROX</p></div><span class="mm-v is-soft">Singolo</span><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Corsa</h2></div>
+<div class="mm-s18-grid">
+  <span class="mm-s18-tile"><span class="mm-s18-ico">5</span><b>5 km</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico">10</span><b>10 km</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico">21</span><b>Mezza maratona</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico">42</span><b>Maratona</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico">50+</span><b>Ultra&shy;maratona</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico">{{i:sport-running}}</span><b>Corsa libera</b><i class="mm-s18-tick">{{i:check}}</i></span>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Palestra</h2></div>
+<div class="mm-s18-grid">
+  <span class="mm-s18-tile"><span class="mm-s18-ico">{{i:gym}}</span><b>Body&shy;building</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico">{{i:sport-strength}}</span><b>Funzionale</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico">{{i:person}}</span><b>Corpo libero</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico">{{i:heart}}</span><b>Lavoro aerobico</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico">{{i:session}}</span><b>Forza e resistenza</b><i class="mm-s18-tick">{{i:check}}</i></span>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Peso</h2></div>
+<div class="mm-s18-grid c2">
+  <span class="mm-s18-tile is-on"><span class="mm-s18-ico">{{i:trend-down}}</span><b>Dimagrimento</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico">{{i:trend-up}}</span><b>Prendere peso</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg></span><b>Mantenere il peso</b><i class="mm-s18-tick">{{i:check}}</i></span>
+  <span class="mm-s18-tile"><span class="mm-s18-ico">{{i:swap}}</span><b>Ricomposizione corporea</b><i class="mm-s18-tick">{{i:check}}</i></span>
+</div>
+<div class="card mm-list mm-s18-more">
+  <a class="mm-row is-tight" href="#"><span class="mm-ico">{{i:target}}</span><div class="mm-txt"><p class="mm-t">Peso target</p><p class="mm-s">Minimo sicuro: 52,3 kg</p></div><span class="mm-v is-soft">60,0 kg</span><span class="mm-chev">{{i:chev-right}}</span></a>
+</div>
+<p class="mm-help" style="margin:12px 4px 0">Hybrx non dà consigli sanitari: per piani clinici o patologie rivolgiti a un professionista della nutrizione.</p></section>
+
+<div class="mm-cta-fade"></div>
+<div class="mm-cta"><a class="btn btn-primary" href="#">{{i:check}}&nbsp; Salva obiettivi</a></div>
+{{bar}}
+</div>

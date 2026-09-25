@@ -1,0 +1,70 @@
+<!-- L'alimentazione: la pagina «Scheda alimentare» e il «Monitor nutrizionale» della home diventano
+     una pagina sola. In cima quanto hai mangiato oggi (l'anello delle calorie e i tre macro), poi il
+     parere del coach, poi i pasti una riga l'uno, e il + per aggiungerne uno a parole o con una foto.
+     Il piano alimentare resta quello del nutrizionista: si fotografa o si carica, Hybrx non lo scrive. -->
+<style>
+  .mm-s15-today { display: flex; align-items: center; gap: 18px; }
+  .mm-s15-today .mm-ring { width: 124px; height: 124px; flex: 0 0 124px; }
+  .mm-s15-today .mm-ring-n b { font-size: 26px; }
+  .mm-s15-today .mm-ring-n span { margin-top: 3px; font-size: 12px; }
+  .mm-s15-macros { flex: 1; min-width: 0; display: grid; gap: 12px; }
+  .mm-s15-macro .mm-spread { font-size: 13.5px; }
+  .mm-s15-macro .mm-spread span:last-child { color: var(--mut); font-variant-numeric: tabular-nums; }
+  .mm-s15-macro .mm-spread b { color: var(--ink); font-weight: 600; }
+  .mm-s15-macro .mm-meter { margin-top: 6px; height: 6px; }
+  .mm-s15-sums { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); text-align: center; }
+  .mm-s15-sums div + div { border-left: 1px solid var(--line-soft); }
+  .mm-s15-sums b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .mm-s15-sums span { font-size: 12px; color: var(--mut); }
+  .mm-s15-q { color: var(--ink-2); }
+  .mm-s15-q > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mm-s15-q small { font-size: 12px; color: var(--mut2); white-space: nowrap; }
+  .mm-s15-plan .btn { width: 100%; margin: 14px 0 0; min-height: 48px; }
+</style>
+<div class="mm-phone">
+{{top}}
+<header class="mm-head"><div class="mm-head-text"><h1 class="mm-h1">Alimentazione</h1><p class="mm-sub">Oggi, venerdì 25 settembre.</p></div>
+<div class="mm-actions"><span class="mm-round is-quiet">?</span><span class="mm-round">{{i:plus}}</span></div></header>
+
+<section class="mm-sec"><div class="card">
+  <div class="mm-s15-today">
+    <div class="mm-ring"><svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="val" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="157.5 327"/></svg>
+      <div class="mm-ring-n"><b>1.060</b><span>kcal mangiate</span></div></div>
+    <div class="mm-s15-macros">
+      <div class="mm-s15-macro"><p class="mm-spread mm-mt0" style="margin:0"><span>Carboidrati</span><span><b>135</b> / 280 g</span></p><div class="mm-meter"><i style="width:48%"></i></div></div>
+      <div class="mm-s15-macro"><p class="mm-spread" style="margin:0"><span>Proteine</span><span><b>73</b> / 120 g</span></p><div class="mm-meter"><i style="width:61%"></i></div></div>
+      <div class="mm-s15-macro"><p class="mm-spread" style="margin:0"><span>Grassi</span><span><b>23</b> / 65 g</span></p><div class="mm-meter"><i style="width:35%"></i></div></div>
+    </div>
+  </div>
+  <div class="mm-s15-sums">
+    <div><b>2.200</b><span>obiettivo</span></div>
+    <div><b>0</b><span>allenamento</span></div>
+    <div><b class="mm-acc">1.140</b><span>restano</span></div>
+  </div>
+</div></section>
+
+<section class="mm-sec"><div class="card">
+  <div class="mm-note"><span class="mm-ico">{{i:sparkle}}</span><p>Ieri hai chiuso vicino all'obiettivo. Oggi le proteine sono un po' indietro.</p></div>
+  <div class="mm-ask mm-s15-q"><span>Come sto andando finora?</span><small>1 interazione</small><span class="mm-round">{{i:send}}</span></div>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>I pasti di oggi</h2><a href="#">Aggiungi</a></div>
+<div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:note}}</span><div class="mm-txt"><p class="mm-t">Yogurt greco, avena e mirtilli</p><p class="mm-s">08:01 · C 55 · P 28 · G 9</p></div><span class="mm-v">420<small>kcal</small></span></a>
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:camera}}</span><div class="mm-txt"><p class="mm-t">Riso, pollo e zucchine</p><p class="mm-s">13:10 · C 80 · P 45 · G 14</p></div><span class="mm-v">640<small>kcal</small></span></a>
+</div>
+<p class="mm-help" style="margin:10px 4px 0">Tocca un pasto per correggerlo o toglierlo. C, P, G in grammi.</p></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Il piano del nutrizionista</h2></div>
+<div class="card mm-s15-plan">
+  <div class="mm-note"><span class="mm-ico">{{i:doc}}</span><div class="mm-txt"><p class="mm-t">Non hai ancora un piano</p><p class="mm-s">Fotografa quello del tuo nutrizionista: Hybrx lo trascrive così com'è.</p></div></div>
+  <a class="btn btn-secondary" href="#">{{i:camera}}&nbsp; Fotografa o carica il piano</a>
+</div>
+<p class="mm-help" style="margin:10px 4px 0">Una dieta la scrive il nutrizionista, non Hybrx.</p></section>
+
+<section class="mm-sec"><div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico is-plain">{{i:calendar}}</span><div class="mm-txt"><p class="mm-t">I 7 giorni precedenti</p><p class="mm-s">Ieri 2.150 kcal · mercoledì 1.980</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico is-plain">{{i:target}}</span><div class="mm-txt"><p class="mm-t">I tuoi obiettivi del giorno</p><p class="mm-s">Calcolati da peso, altezza ed età</p></div><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+{{bar}}
+</div>

@@ -1,0 +1,32 @@
+<!-- Il foglio che si apre da «Registra il peso»: un numero solo, grande, con − e +, che parte
+     dall'ultima pesata. Niente tastiera per un valore che cambia di un etto; la tastiera resta a un
+     tocco sul numero. Sotto, la regola di sempre in una riga: una misura al giorno, la mattina. -->
+<style>
+  .mm-s14b-stepper { padding: 14px 12px; }
+  .mm-s14b-stepper b { font-size: 50px; letter-spacing: -.5px; }
+  .mm-s14b-stepper b small { font-size: 18px; }
+  .mm-s14b-stepper .mm-round { width: 52px; height: 52px; font-size: 26px; }
+  .mm-s14b-stepper .mm-round svg { width: 24px; height: 24px; }
+  .mm-s14b-last { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; font-size: 13.5px; color: var(--mut); }
+  .mm-s14b-last b { color: var(--ink-2); font-weight: 600; }
+</style>
+<div class="mm-phone is-sheet">
+<div class="mm-under">{{top}}<a class="mm-back" href="#">{{i:chev-left}}Home</a><header class="mm-head" style="padding-top:4px"><div class="mm-head-text"><h1 class="mm-h1">Peso</h1><p class="mm-sub">Una pesata al giorno, sempre alla stessa ora.</p></div></header>
+<section class="mm-sec"><div class="card"><p class="mm-caps">Oggi · venerdì 25/09</p><p class="mm-big" style="margin:8px 0 0;font-size:52px">62,0</p></div></section></div>
+<div class="mm-scrim"></div>
+<div class="mm-sheet">
+  <div class="mm-grab"></div>
+  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Venerdì 25 settembre</p><h2>Pesati oggi</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
+  <div class="mm-sheet-body">
+    <div class="mm-field"><label>Peso di oggi</label>
+      <div class="mm-stepper mm-s14b-stepper"><span class="mm-round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12h14"/></svg></span><b>62,0<small>kg</small></b><span class="mm-round">{{i:plus}}</span></div>
+      <p class="mm-s14b-last">Ogni tocco è un etto · venerdì scorso <b>62,2 kg</b></p>
+    </div>
+    <div class="card mm-note mm-mt20" style="padding:14px 16px">
+      <span class="mm-ico is-plain">{{i:clock}}</span>
+      <div class="mm-txt"><p class="mm-t">Meglio la mattina, a digiuno</p><p class="mm-s">Una misura al giorno: se ne salvi un'altra, sostituisce la prima.</p></div>
+    </div>
+  </div>
+  <div class="mm-sheet-foot"><a class="btn btn-primary checkin-submit" href="#">Salva</a></div>
+</div>
+</div>

@@ -1,0 +1,36 @@
+<!-- Le note AI: quello che il coach ricorda e rilegge a ogni risposta. Prima era una carta con un
+     paragrafo, l'elenco e un campo di testo in fondo; qui è un elenco di righe - la nota, da dove viene
+     e quando - con il ⋯ per correggerla o farla dimenticare, e il + in alto per aggiungerne una a parole
+     o da una foto. Le note che non sono più vere stanno sotto, spente, e si possono riaprire. -->
+<style>
+  .mm-s24-more { flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; margin-right: -6px; border-radius: 50%; color: var(--mut); }
+  .mm-s24-more svg { width: 20px; height: 20px; }
+  .mm-s24-closed .mm-t { color: var(--mut); text-decoration: line-through; text-decoration-color: var(--mut2); }
+  .mm-s24-closed .mm-ico { opacity: .6; }
+</style>
+<div class="mm-phone">
+{{top}}
+<a class="mm-back" href="#">{{i:chev-left}}Il tuo coach</a>
+<header class="mm-head" style="padding-top:4px"><div class="mm-head-text"><h1 class="mm-h1">Note AI</h1><p class="mm-sub">Quello che il coach ricorda di te.</p></div>
+<div class="mm-actions"><span class="mm-round">{{i:plus}}</span></div></header>
+
+<section class="mm-sec"><div class="card mm-note" style="padding:14px 16px"><span class="mm-ico is-plain">{{i:info}}</span>
+  <div class="mm-txt"><p class="mm-s">Le annota mentre ti alleni e parli con lui, e le rilegge a ogni risposta.</p></div></div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Attive</h2><span class="mm-mut">6</span></div>
+<div class="card mm-list">
+  <div class="mm-row"><span class="mm-ico">{{i:chat}}</span><div class="mm-txt"><p class="mm-t">Fastidio al ginocchio destro</p><p class="mm-s">Hai detto · 24/09</p></div><span class="mm-s24-more">{{i:more}}</span></div>
+  <div class="mm-row"><span class="mm-ico">{{i:flag}}</span><div class="mm-txt"><p class="mm-t">Prima Hyrox: Milano, 12 ottobre</p><p class="mm-s">Hai detto · 10/09</p></div><span class="mm-s24-more">{{i:more}}</span></div>
+  <div class="mm-row"><span class="mm-ico">{{i:sparkle}}</span><div class="mm-txt"><p class="mm-t">Corre al mattino, prima del lavoro</p><p class="mm-s">Osservato · 18/09</p></div><span class="mm-s24-more">{{i:more}}</span></div>
+  <div class="mm-row"><span class="mm-ico">{{i:sparkle}}</span><div class="mm-txt"><p class="mm-t">Corsa e palestra in giorni diversi</p><p class="mm-s">Osservato · 02/09</p></div><span class="mm-s24-more">{{i:more}}</span></div>
+  <div class="mm-row"><span class="mm-ico">{{i:sparkle}}</span><div class="mm-txt"><p class="mm-t">Il sabato è il giorno del lungo</p><p class="mm-s">Osservato · 28/08</p></div><span class="mm-s24-more">{{i:more}}</span></div>
+  <div class="mm-row"><span class="mm-ico">{{i:note}}</span><div class="mm-txt"><p class="mm-t">Il giovedì non può allenarsi</p><p class="mm-s">Hai scritto · 20/08</p></div><span class="mm-s24-more">{{i:more}}</span></div>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Non più vere</h2></div>
+<div class="card mm-list">
+  <div class="mm-row mm-s24-closed"><span class="mm-ico is-plain">{{i:bandage}}</span><div class="mm-txt"><p class="mm-t">Achille sinistro infiammato</p><p class="mm-s">Chiusa il 15/08</p></div><a class="mm-link" href="#">È tornato</a></div>
+</div>
+<p class="mm-help" style="margin:10px 4px 0">Tocca ⋯ per correggere una nota o farla dimenticare.</p></section>
+{{bar}}
+</div>

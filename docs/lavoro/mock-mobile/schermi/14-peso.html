@@ -1,0 +1,84 @@
+<!-- Il peso: prima la direzione (dove sei, di quanto è cambiato, quanto manca), poi il disegno, poi le
+     pesate una per riga. Il modulo «Pesati» non sta più in mezzo alla pagina: è il bottone fermo in
+     basso, e apre il foglio. Il promemoria, che era la prima tendina della pagina, è un interruttore
+     in fondo, insieme al peso obiettivo. -->
+<style>
+  .mm-s14-now { display: flex; align-items: baseline; gap: 6px; margin: 8px 0 0; }
+  .mm-s14-now .mm-big { font-size: 52px; letter-spacing: -.5px; }
+  .mm-s14-now span { font-size: 18px; color: var(--mut); }
+  .mm-s14-deltas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .mm-s14-delta { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 9px; border-radius: 999px; border: 1px solid var(--accent-line); background: var(--accent-soft); font-size: 13.5px; color: var(--ink-2); white-space: nowrap; }
+  .mm-s14-delta svg { width: 17px; height: 17px; color: var(--accent-text); }
+  .mm-s14-delta b { color: var(--accent-text); font-weight: 600; }
+  .mm-s14-goal { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+  .mm-s14-goal .mm-spread { margin: 0; font-size: 15px; }
+  .mm-s14-goal .mm-meter { height: 8px; }
+  .mm-s14-chart { display: block; width: 100%; height: auto; margin-top: 4px; }
+  .mm-s14-chart .grid { stroke: var(--line); stroke-width: 1; }
+  .mm-s14-chart .lab { fill: var(--mut2); font-size: 11px; font-family: var(--sans); }
+  .mm-s14-chart .target { stroke: var(--ok); stroke-width: 1.6; stroke-dasharray: 5 5; }
+  .mm-s14-chart .target-lab { fill: var(--ok); font-size: 11px; font-family: var(--sans); font-weight: 600; }
+  .mm-s14-chart .area { fill: url(#s14-fade); }
+  .mm-s14-chart .line { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; }
+  .mm-s14-chart .dots circle { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+  .mm-s14-chart .now { fill: var(--accent); }
+  .mm-s14-chart .halo { fill: var(--accent); opacity: .22; }
+  .mm-s14-span { display: flex; justify-content: space-between; margin: 2px 0 0 26px; font-size: 12.5px; color: var(--mut); }
+  .mm-s14-down { display: inline-flex; align-items: center; gap: 3px; color: var(--accent-text); }
+  .mm-s14-down svg { width: 15px; height: 15px; }
+</style>
+<div class="mm-phone has-cta">
+{{top}}
+<a class="mm-back" href="#">{{i:chev-left}}Home</a>
+<header class="mm-head" style="padding-top:4px"><div class="mm-head-text"><h1 class="mm-h1">Peso</h1><p class="mm-sub">Una pesata al giorno, sempre alla stessa ora.</p></div>
+<div class="mm-actions"><span class="mm-round is-quiet">?</span></div></header>
+
+<section class="mm-sec"><div class="card">
+  <p class="mm-caps">Oggi · venerdì 25/09</p>
+  <div class="mm-s14-now"><b class="mm-big">62,0</b><span>kg</span></div>
+  <div class="mm-s14-deltas">
+    <span class="mm-s14-delta">{{i:trend-down}}<b>0,2 kg</b> in 7 giorni</span>
+    <span class="mm-s14-delta">{{i:trend-down}}<b>1,1 kg</b> in 30 giorni</span>
+  </div>
+  <div class="mm-s14-goal">
+    <p class="mm-spread"><span>Obiettivo <b>60,0 kg</b></span><span class="mm-acc">mancano 2,0 kg</span></p>
+    <div class="mm-meter"><i style="width:50%"></i></div>
+    <p class="mm-tile-s mm-spread"><span>Partita da 64,0 kg il 24/07</span><span>metà strada</span></p>
+  </div>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Andamento</h2><span class="mm-mut">ultimi 2 mesi</span></div>
+<div class="card" style="padding:14px 14px 12px">
+  <svg class="mm-s14-chart" viewBox="0 0 320 140" role="img" aria-label="Andamento del peso">
+    <defs><linearGradient id="s14-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    <line class="grid" x1="34" x2="312" y1="25.8" y2="25.8"/><text class="lab" x="24" y="25.8" text-anchor="end" dominant-baseline="middle">64</text>
+    <line class="grid" x1="34" x2="312" y1="73" y2="73"/><text class="lab" x="24" y="73" text-anchor="end" dominant-baseline="middle">62</text>
+    <text class="lab" x="24" y="120.2" text-anchor="end" dominant-baseline="middle">60</text>
+    <line class="target" x1="34" x2="312" y1="120.2" y2="120.2"/>
+    <text class="target-lab" x="312" y="110" text-anchor="end">obiettivo 60,0</text>
+    <path class="area" d="M34 25.8 C39.1 26.2 54.3 27.0 64.4 28.2 C74.6 29.4 84.8 31.3 94.9 32.9 C105.1 34.5 115.1 36.0 125.3 37.6 C135.4 39.2 145.7 40.7 155.8 42.3 C166.0 43.9 176.0 45.0 186.2 47 C196.3 49.0 206.5 51.7 216.7 54.1 C226.8 56.5 236.9 58.8 247.1 61.2 C257.3 63.6 267.5 66.3 277.6 68.3 C287.8 70.3 302.9 72.2 308 73 L308 120.2 L34 120.2 Z"/>
+    <path class="line" d="M34 25.8 C39.1 26.2 54.3 27.0 64.4 28.2 C74.6 29.4 84.8 31.3 94.9 32.9 C105.1 34.5 115.1 36.0 125.3 37.6 C135.4 39.2 145.7 40.7 155.8 42.3 C166.0 43.9 176.0 45.0 186.2 47 C196.3 49.0 206.5 51.7 216.7 54.1 C226.8 56.5 236.9 58.8 247.1 61.2 C257.3 63.6 267.5 66.3 277.6 68.3 C287.8 70.3 302.9 72.2 308 73"/>
+    <g class="dots"><circle cx="34" cy="25.8" r="3"/><circle cx="64.4" cy="28.2" r="3"/><circle cx="94.9" cy="32.9" r="3"/><circle cx="125.3" cy="37.6" r="3"/><circle cx="155.8" cy="42.3" r="3"/><circle cx="186.2" cy="47" r="3"/><circle cx="216.7" cy="54.1" r="3"/><circle cx="247.1" cy="61.2" r="3"/><circle cx="277.6" cy="68.3" r="3"/></g>
+    <circle class="halo" cx="308" cy="73" r="9"/><circle class="now" cx="308" cy="73" r="4.5"/>
+  </svg>
+  <p class="mm-s14-span"><span>24/07</span><span>25/09</span></p>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Le pesate</h2><a href="#">Tutte</a></div>
+<div class="card mm-list">
+  <div class="mm-row is-tight"><span class="mm-ico is-date"><b>25</b><span>set</span></span><div class="mm-txt"><p class="mm-t">62,0 kg</p><p class="mm-s">Oggi</p></div><span class="mm-s14-down">{{i:trend-down}}0,2</span></div>
+  <div class="mm-row is-tight"><span class="mm-ico is-date"><b>18</b><span>set</span></span><div class="mm-txt"><p class="mm-t">62,2 kg</p><p class="mm-s">Venerdì scorso</p></div><span class="mm-s14-down">{{i:trend-down}}0,3</span></div>
+  <div class="mm-row is-tight"><span class="mm-ico is-date"><b>11</b><span>set</span></span><div class="mm-txt"><p class="mm-t">62,5 kg</p><p class="mm-s">Due settimane fa</p></div><span class="mm-s14-down">{{i:trend-down}}0,3</span></div>
+  <div class="mm-row is-tight"><span class="mm-ico is-date"><b>4</b><span>set</span></span><div class="mm-txt"><p class="mm-t">62,8 kg</p><p class="mm-s">Tre settimane fa</p></div><span class="mm-s14-down">{{i:trend-down}}0,3</span></div>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Impostazioni</h2></div>
+<div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:target}}</span><div class="mm-txt"><p class="mm-t">Peso obiettivo</p><p class="mm-s">Si cambia negli obiettivi</p></div><span class="mm-v is-soft">60,0 kg</span><span class="mm-chev">{{i:chev-right}}</span></a>
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:bell}}</span><div class="mm-txt"><p class="mm-t">Promemoria in Home</p><p class="mm-s">Ogni lunedì</p></div><span class="mm-switch is-on"></span></a>
+</div></section>
+
+<div class="mm-cta-fade"></div>
+<div class="mm-cta"><a class="btn btn-primary" href="#">{{i:scale}}&nbsp; Registra il peso</a></div>
+{{bar}}
+</div>

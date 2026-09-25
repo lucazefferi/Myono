@@ -1,0 +1,46 @@
+<!-- Il tono del coach: erano sei riquadri con frasi intere in maiuscolo e un Salva in fondo. Qui sono
+     due controlli a segmenti, con una riga sotto che dice cosa cambia il livello scelto; si salva al
+     tocco, come un interruttore. Sotto, le note che il coach ricorda e l'uso AI di oggi, che prima
+     stava nel menu. -->
+<style>
+  .mm-s22-what { margin: 12px 4px 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+  .mm-s22-what b { color: var(--accent-text); font-weight: 600; }
+  .mm-s22-use { display: grid; gap: 16px; }
+  .mm-s22-use .mm-spread { margin: 0; font-size: 15px; }
+  .mm-s22-use .mm-spread span:last-child { font-size: 13px; color: var(--mut); }
+  .mm-s22-use .mm-meter { height: 8px; }
+</style>
+<div class="mm-phone">
+{{top}}
+<a class="mm-back" href="#">{{i:chev-left}}Profilo</a>
+<header class="mm-head" style="padding-top:4px"><div class="mm-head-text"><h1 class="mm-h1">Il tuo coach</h1><p class="mm-sub">Quanto vuoi che sia diretto. Si salva al tocco.</p></div>
+<div class="mm-actions"><span class="mm-round is-quiet">?</span></div></header>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Allenamento</h2></div>
+<div class="card">
+  <div class="mm-seg"><span>Easy</span><span class="is-on">Bilanciato</span><span>Severo</span></div>
+  <p class="mm-s22-what">Diretto e pratico, per chi si allena con regolarità.</p>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Alimentazione</h2></div>
+<div class="card">
+  <div class="mm-seg"><span>Easy</span><span class="is-on">Bilanciato</span><span>Severo</span></div>
+  <p class="mm-s22-what">Ti dice lo scarto sui tuoi obiettivi e si ferma lì.</p>
+</div></section>
+
+<section class="mm-sec"><div class="card mm-note"><span class="mm-ico is-plain">{{i:shield}}</span>
+  <div class="mm-txt"><p class="mm-t">Cambia il tono, non il consiglio</p><p class="mm-s">I numeri e gli avvertimenti restano gli stessi. Hybrx non prescrive diete, e un rischio te lo dice comunque.</p></div></div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Cosa ricorda</h2></div>
+<div class="card mm-list">
+  <a class="mm-row" href="#"><span class="mm-ico">{{i:note}}</span><div class="mm-txt"><p class="mm-t">Note AI</p><p class="mm-s">Quello che sa di te</p></div><span class="mm-v is-soft">6</span><span class="mm-chev">{{i:chev-right}}</span></a>
+</div></section>
+
+<section class="mm-sec"><div class="mm-sec-h"><h2>Uso di oggi</h2></div>
+<div class="card mm-s22-use">
+  <div><p class="mm-spread"><span>Le tue domande</span><span>0% utilizzato</span></p><div class="mm-meter"><i style="width:0"></i></div></div>
+  <div><p class="mm-spread"><span>Commenti del coach</span><span>0% utilizzato</span></p><div class="mm-meter"><i style="width:0"></i></div></div>
+</div>
+<p class="mm-help" style="margin:10px 4px 0">Due riserve separate, che si riazzerano entro 24 ore dalla prima domanda della giornata.</p></section>
+{{bar}}
+</div>
