@@ -592,6 +592,7 @@ Typical Railway application variables:
 | `AI_DAILY_BOX_ADVICE_CAP` | optional dashboard-advice cap |
 | `AI_UNLIMITED_ACCOUNTS` | optional comma-separated developer/test accounts |
 | `AI_DAILY_PLATFORM_TOKEN_CAP` | The whole deployment's ceiling for a day **counted in tokens**, `0` (off) by default. **Set in production to `10000000` on 2026-09-24** (scan S-006): a fuse, to be checked against the busiest day after a week. See *A call is not a call* below. |
+| `AI_SECOND_CHECK_ENABLED` | `true` by default (25/09/2026, DA-FARE §13.10): after the rules, the model reads every answer written as advice and says whether it holds a diet, a medicine or a diagnosis. An answer it cannot give a verdict on is **withheld**, so a provider that is slow or failing for hours withholds answers too: `false` leaves the rules alone for that emergency. Not a way to save money: a check costs a tenth of an answer or less (the rules and the answer in, one word out). See *The second check* below. |
 | `AI_MAX_TOOL_ROUNDS` | How many rounds of tool calls one chat turn may ask for, `5` by default. Lower it only with a reason: the coach answers with what it has when it runs out. |
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
 | `HEALTH_SYNC_ENABLED` | `false` by default. The single switch for the native health pilot: the Connections card, `/api/health/**` and its filter all read it, and with it off every one of them answers 404. |
@@ -1017,6 +1018,26 @@ of model.
 
 The nightly purge keeps **90 days**, so that is the depth of the cost history. Raising it is one
 constant (`KEEP_AI_CALLS_FOR` in `NightlyJobs`).
+
+### The second check (since 25/09/2026)
+
+Every answer written as advice - chat, home boxes and the gym coach, the two plan writers, the meal
+estimate's advice, the nightly observation - goes through the rules and then through one more model
+call that answers with one word: `OK`, `DIET`, `MEDICINE` or `DIAGNOSIS`. Anything else, or no answer,
+withholds (`UNCHECKED`).
+
+- **In the ledger** as `check:<surface>`, with its tokens. Not counted among the athlete's 25, nor in
+  `AI_DAILY_PLATFORM_CALL_CAP` (it would halve it); the token ceiling sees it.
+- **What it withholds** is in the log (`Model answer on <surface> second check withheld: DIET`) and in
+  the metric of withheld answers, with the surface marked `second check`. A burst of `UNCHECKED` is
+  the provider, not the athletes.
+- **What it costs**, over the last week:
+
+```sql
+SELECT feature, count(*), sum(input_tokens) AS input, sum(output_tokens) AS output
+FROM ai_calls WHERE created_at > now() - interval '7 days' AND feature LIKE 'check:%'
+GROUP BY feature ORDER BY 2 DESC;
+```
 
 ### Nightly batch schedules
 

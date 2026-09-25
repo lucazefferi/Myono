@@ -123,7 +123,7 @@ class DeletingTheAccountForgetsEverythingTest {
                 mock(NutritionService.class), mock(MemoryService.class), mock(CoachClient.class),
                 mock(ChatCompactionService.class), mock(AiBudgetGuard.class),
                 mock(AthleteLanguage.class), mock(app.hybrx.repository.AiCallRepository.class),
-                devices, 30, new CoachTopicPolicy());
+                devices, 30, new CoachTopicPolicy(), SecondChecks.off());
 
         Instant before = Instant.now();
         jobs.purgeStaleRememberedDevices();

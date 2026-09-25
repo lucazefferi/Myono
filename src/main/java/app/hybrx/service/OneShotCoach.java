@@ -47,10 +47,13 @@ public class OneShotCoach {
 
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
+    private final SecondCheck secondCheck;
 
     public OneShotCoach(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
-            CoachReplyRenderer renderer, AthleteLanguage language, CoachTopicPolicy topicPolicy) {
+            CoachReplyRenderer renderer, AthleteLanguage language, CoachTopicPolicy topicPolicy,
+            SecondCheck secondCheck) {
         this.topicPolicy = topicPolicy;
+        this.secondCheck = secondCheck;
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
@@ -190,7 +193,8 @@ public class OneShotCoach {
                     usage == null ? null : usage.getCompletionTokens());
 
             // Paid for and counted above, and still not shown: see CoachTopicPolicy#screen.
-            if (!topicPolicy.passes(answer, "one-shot coach")) {
+            if (!topicPolicy.passes(answer, "one-shot coach")
+                    || !secondCheck.passes(userId, answer, "one-shot coach")) {
                 return GymCoachReply.unavailable(CoachTopicPolicy.WITHHELD_KEY);
             }
             return GymCoachReply.answered(renderer.toSafeHtml(answer));

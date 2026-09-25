@@ -77,7 +77,7 @@ class ReadingANoteIsNotAQuestionTest {
     @Test
     @DisplayName("below that ceiling the platform ceiling still decides")
     void thePlatformStillApplies() {
-        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(2000L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(2000L);
 
         assertThat(guard.reserveNoteRead(athlete, "self-report").refused()).isTrue();
     }

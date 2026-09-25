@@ -80,7 +80,7 @@ class TheModelsFreeTextIsCheckedTest {
         when(budget.reserve(any(), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         return new MealEstimateService(coach, budget, mock(AiMetrics.class), new ObjectMapper(),
-                mock(AthleteLanguage.class), new CoachTopicPolicy())
+                mock(AthleteLanguage.class), new CoachTopicPolicy(), SecondChecks.off())
                 .estimate(ATHLETE, typed, List.of());
     }
 

@@ -108,6 +108,7 @@ public class ChatService {
     private final AthleteEventService athleteEvents;
     /** Gli infortuni aperti della pagina Infortuni: vedi {@link OpenInjuries}. */
     private final OpenInjuries injuries;
+    private final SecondCheck secondCheck;
     private final PlannedSessionService planned;
 
     /**
@@ -191,9 +192,11 @@ public class ChatService {
             AthleteEventService athleteEvents,
             PlannedSessionService planned,
             BoundedToolRounds toolRounds,
-            OpenInjuries injuries) {
+            OpenInjuries injuries,
+            SecondCheck secondCheck) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.injuries = injuries;
+        this.secondCheck = secondCheck;
         this.language = language;
         this.topicPolicy = topicPolicy;
         this.energy = energy;
@@ -398,10 +401,16 @@ public class ChatService {
             // The system prompt is a strong instruction, not an authorization boundary: a forbidden
             // subject, a diet, a medicine or the provider's name in the answer is not persisted or
             // rendered, and the athlete reads the server's fixed reply instead.
+            // Then the second check, only on what the rules let through (§13.10): the model reads the
+            // answer against the health boundary. It counts its own refusals.
             CoachTopicPolicy.Crossing crossing = topicPolicy.screen(answer);
+            if (crossing != CoachTopicPolicy.Crossing.NONE) {
+                topicPolicy.recordWithheld(crossing, "chat");
+            } else {
+                crossing = secondCheck.screen(userId, answer, "chat");
+            }
             boolean rejectedOutput = crossing != CoachTopicPolicy.Crossing.NONE;
             if (rejectedOutput) {
-                topicPolicy.recordWithheld(crossing, "chat");
                 answer = topicPolicy.replyFor(crossing, language.of(userId));
                 offered.clear();
                 // A tool may have prepared a write before the final text crossed the boundary. Its

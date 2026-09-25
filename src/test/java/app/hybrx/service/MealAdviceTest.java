@@ -40,7 +40,7 @@ class MealAdviceTest {
     private static MealEstimateService parser() {
         // Only parse() is under test here and it touches none of the collaborators, which is why
         // they are nulls rather than mocks: a mock would suggest they take part.
-        return new MealEstimateService(null, null, null, new ObjectMapper(), null, new CoachTopicPolicy());
+        return new MealEstimateService(null, null, null, new ObjectMapper(), null, new CoachTopicPolicy(), SecondChecks.off());
     }
 
     @Test

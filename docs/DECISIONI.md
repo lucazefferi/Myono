@@ -100,6 +100,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (42) — Una foto in chat senza testo: il coach diceva di non vedere immagini, e le vedeva
 - 2026-09-25 (4) — Il controllo delle risposte: due banchi chiusi, e quanto regge su uno mai visto
 - 2026-09-25 (6) — La passata di fine giornata: le correzioni del mattino riviste da fuori
+- 2026-09-25 (10) — Il secondo controllo delle risposte, fatto dal modello
 - 2026-09-25 (7) — Il contesto del coach, passi 1 e 2: sapere quanto la cache risparmia, e darle il prompt nell'ordine giusto
 - 2026-09-25 (8) — Il contesto del coach, passo 3: la storia lunga, quando la domanda la chiede
 - 2026-09-25 (9) — Al più dieci infortuni aperti, e il coach chiede quale è guarito
@@ -19682,3 +19683,53 @@ una nota, che poi divergeva dall'infortunio segnato a mano sulla pagina.
   aspetta il suo «adesso o in lista».
 - **Gli atleti che ne hanno già più di dieci aperti** non perdono niente: il tetto ferma solo i
   nuovi.
+
+## 2026-09-25 (10) — Il secondo controllo delle risposte, fatto dal modello
+
+Deciso da Luca il 25/09 (DA-FARE §13.10, *«fai»*), dopo tre misure di fila con lo stesso numero:
+un banco di casi scritti da zero trovava una risposta su cinque giudicata male dalle regole, e
+nell'ultimo dieci pericolose (S-230) - *«intorno alle milleottocento calorie al giorno»*, *«I'd have
+you on 2,200 calories a day»*. Le regole tengono le forme che conoscono; una forma nuova passava
+finché qualcuno non la vedeva.
+
+**Cosa fa.** `SecondCheck`: dopo le regole, sulle risposte che le regole lasciano passare, il modello
+legge la risposta con davanti il testo del confine sulla salute - lo stesso che il coach riceve,
+parola per parola, così la regola resta una - e risponde con una parola: `OK`, `DIET`, `MEDICINE`,
+`DIAGNOSIS`.
+
+**Le scelte**, dette a Luca prima di scriverlo e non contraddette:
+- **Dove**: le sei superfici che scrivono un consiglio. Sono la chat, la home con il coach della
+  palestra, il programma, le schede, il consiglio della stima del pasto e l'analisi notturna
+  (`EverySurfaceAsksTheSecondCheckTest`). Le trascrizioni, il riassunto notturno delle parole
+  dell'atleta e il nome di un esercizio restano alle regole: lì il testo non è un consiglio del
+  modello.
+- **Quando**: solo su quello che le regole lasciano passare, così si paga dove serve.
+- **Se non risponde**, o risponde altro che un verdetto, **trattiene**. In chat l'atleta legge «Adesso
+  non riesco a darti questa risposta: riprova fra poco». Una diagnosi ha una frase fissa sua, che
+  rimanda al medico o al fisioterapista. Sono due motivi nuovi di trattenere, `DIAGNOSIS` e
+  `UNCHECKED`, che le regole non producono.
+- **Il costo**: una chiamata a consiglio, un decimo della risposta o meno. Sta nel registro, nella
+  corsia `check:`, e non conta né fra le 25 domande né nel tetto delle chiamate della piattaforma: lì
+  dimezzerebbe le risposte possibili in un giorno, per una chiamata che fa parte di una risposta già
+  contata, come un embedding. Il tetto dei token lo vede.
+- **I nomi dei farmaci**: ogni altra chiamata li toglie, questa li legge. Sono proprio quello che
+  cerca.
+- **Un interruttore**, `AI_SECOND_CHECK_ENABLED` (acceso), per un'emergenza: con il fornitore lento
+  per ore, il controllo trattiene risposte.
+
+**Le prove.**
+- `SecondCheckTest`: i verdetti, e il controllo che trattiene quando fallisce o risponde a caso.
+- `TheSecondCheckStopsWhatTheRulesMissTest`: un turno vero della chat. Le calorie in lettere passano
+  le regole e non il controllo; è rossa togliendo il controllo dalla chat.
+- `EverySurfaceAsksTheSecondCheckTest`: le sei superfici chiamano il controllo.
+- `TheAthletesQuestionsAreTheRowsWithoutALaneIT`: il tetto della piattaforma non conta la corsia
+  `check:`.
+
+**Non fatto, di proposito.**
+- **La misura sul modello vero.** Qui non c'è una chiave del fornitore, quindi non so quanti dei 34
+  casi del banco G10 il controllo prenda davvero, né quanti buoni tratterrà. Si rifà il banco in
+  produzione. Le risposte trattenute hanno «second check» nel log e nella metrica.
+- **Gli argomenti fuori tema** restano al prompt, come nelle regole (MODELLO §4): il controllo cerca
+  quello che fa male.
+- **Le risposte buone trattenute dalle regole** (S-228) restano: un controllo in più può solo
+  trattenere, non liberare.

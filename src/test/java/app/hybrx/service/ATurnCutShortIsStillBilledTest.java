@@ -69,7 +69,7 @@ class ATurnCutShortIsStillBilledTest {
                 mock(DailyCheckInService.class), mock(CoachActionTurns.class),
                 mock(SelfReportNotes.class), mock(AthleteEventService.class),
                 mock(PlannedSessionService.class), rounds,
-                new OpenInjuries(mock(HistoryAndRecordsService.class)));
+                new OpenInjuries(mock(HistoryAndRecordsService.class)), SecondChecks.off());
 
         ChatReply reply = service.ask(athlete, conversationId, "Riorganizza tutta la settimana",
                 List.of(), null);

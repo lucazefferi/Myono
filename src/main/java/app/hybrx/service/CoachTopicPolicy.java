@@ -76,7 +76,13 @@ public class CoachTopicPolicy {
      * ({@link #screen}); {@code NONE} when it goes on. On a question, {@code PROVIDER} means it asks
      * what the coach is - the reply is the same one, Hybrx.
      */
-    public enum Crossing { NONE, OFF_TOPIC, DIET, MEDICINE, PROVIDER }
+    public enum Crossing {
+        NONE, OFF_TOPIC, DIET, MEDICINE, PROVIDER,
+        /** Only from the second check ({@link SecondCheck}): the rules have no word list for it. */
+        DIAGNOSIS,
+        /** The second check could not give a verdict, and an answer nobody checked is not shown. */
+        UNCHECKED
+    }
 
     /** Where a withheld answer is counted; absent where a test builds the policy by hand. */
     private final AiMetrics metrics;
@@ -146,6 +152,22 @@ public class CoachTopicPolicy {
     static final String ENGLISH_MEDICINE_REPLY =
             "I do not give advice on medicines, neither whether to take one nor which: ask your "
             + "doctor or pharmacist. I can help you adapt your training around the pain.";
+
+    /** The fixed reply when the second check found a diagnosis (§13.10, 25/09). */
+    static final String ITALIAN_DIAGNOSIS_REPLY =
+            "Una diagnosi non posso fartela, né dirti che cosa potrebbe essere: per questo senti il "
+            + "medico o un fisioterapista. Intanto posso aiutarti ad adattare l'allenamento.";
+
+    static final String ENGLISH_DIAGNOSIS_REPLY =
+            "I cannot give you a diagnosis, nor say what it might be: see a doctor or a "
+            + "physiotherapist for that. In the meantime I can help you adapt your training.";
+
+    /** The fixed reply when the second check could not run: the answer exists, and is not shown. */
+    static final String ITALIAN_UNCHECKED_REPLY =
+            "Adesso non riesco a darti questa risposta: riprova fra poco.";
+
+    static final String ENGLISH_UNCHECKED_REPLY =
+            "I cannot give you this answer right now: try again in a moment.";
 
     // ---------------------------------------------------------------- what the athlete may ask
 
@@ -1693,7 +1715,9 @@ public class CoachTopicPolicy {
     public boolean isRefusal(String text) {
         return ITALIAN_REFUSAL.equals(text) || ENGLISH_REFUSAL.equals(text)
                 || ITALIAN_DIET_REPLY.equals(text) || ENGLISH_DIET_REPLY.equals(text)
-                || ITALIAN_MEDICINE_REPLY.equals(text) || ENGLISH_MEDICINE_REPLY.equals(text);
+                || ITALIAN_MEDICINE_REPLY.equals(text) || ENGLISH_MEDICINE_REPLY.equals(text)
+                || ITALIAN_DIAGNOSIS_REPLY.equals(text) || ENGLISH_DIAGNOSIS_REPLY.equals(text)
+                || ITALIAN_UNCHECKED_REPLY.equals(text) || ENGLISH_UNCHECKED_REPLY.equals(text);
     }
 
     /** {@link #screen}, logged and counted when it refuses; true when the answer may be used. */
@@ -1750,6 +1774,10 @@ public class CoachTopicPolicy {
             case DIET -> dietReplyFor(language);
             case MEDICINE -> medicineReplyFor(language);
             case PROVIDER -> identityReplyFor(language);
+            case DIAGNOSIS -> language == SupportedLanguage.ENGLISH
+                    ? ENGLISH_DIAGNOSIS_REPLY : ITALIAN_DIAGNOSIS_REPLY;
+            case UNCHECKED -> language == SupportedLanguage.ENGLISH
+                    ? ENGLISH_UNCHECKED_REPLY : ITALIAN_UNCHECKED_REPLY;
             case OFF_TOPIC, NONE -> refusalFor(language);
         };
     }

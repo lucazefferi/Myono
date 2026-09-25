@@ -182,11 +182,14 @@ public class MealEstimateService {
 
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
+    private final SecondCheck secondCheck;
 
     public MealEstimateService(
             CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json,
-            AthleteLanguage language, CoachTopicPolicy topicPolicy) {
+            AthleteLanguage language, CoachTopicPolicy topicPolicy,
+            SecondCheck secondCheck) {
         this.topicPolicy = topicPolicy;
+        this.secondCheck = secondCheck;
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
@@ -306,7 +309,8 @@ public class MealEstimateService {
             // was one (scan S-217); the advice is the coach's own words and gets every rule (scan
             // S-103, bench case F23).
             if (!topicPolicy.mealToldBackPasses(typed, estimate.description(), "meal estimate")
-                    || !topicPolicy.passes(estimate.advice(), "meal estimate")) {
+                    || !topicPolicy.passes(estimate.advice(), "meal estimate")
+                    || !secondCheck.passes(userId, estimate.advice(), "meal estimate")) {
                 return MealEstimate.unavailable(CoachTopicPolicy.WITHHELD_KEY);
             }
             if (!estimate.isEstimated()) {

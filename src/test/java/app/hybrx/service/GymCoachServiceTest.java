@@ -55,7 +55,7 @@ class GymCoachServiceTest {
         // metrics are exactly the things these tests are about, and mocking the class that uses
         // them would test nothing.
         service = new GymCoachService(
-                new OneShotCoach(coach, budget, metrics, new CoachReplyRenderer(), CoachLanguages.englishSpeaker(), new CoachTopicPolicy()),
+                new OneShotCoach(coach, budget, metrics, new CoachReplyRenderer(), CoachLanguages.englishSpeaker(), new CoachTopicPolicy(), SecondChecks.off()),
                 new GymCoachPrompt(), users, new OpenInjuries(mock(HistoryAndRecordsService.class)), mock(AthleteClock.class),
                 new AthleteNotes(mock(MemoryService.class)));
 

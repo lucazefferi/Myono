@@ -55,13 +55,17 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      * question it answers is about the whole deployment's spending rather than one person's. It
      * returns a number and nothing else — no ids, no rows — so it cannot leak anything about who
      * spent it.
+     *
+     * <p>Two lanes stay out, embeddings and the second check of an answer: both are parts of an
+     * answer already counted, not calls of their own ({@code AiBudgetGuard.CHECK_PREFIX}).
      */
     @Query("""
             SELECT count(c) FROM AiCall c
             WHERE c.createdAt > :since AND c.feature NOT LIKE :excludedPrefix
+              AND c.feature NOT LIKE :alsoExcluded
             """)
     long countCappedAcrossAllUsers(@Param("since") Instant since,
-            @Param("excludedPrefix") String excludedPrefix);
+            @Param("excludedPrefix") String excludedPrefix, @Param("alsoExcluded") String alsoExcluded);
 
     /**
      * Calls of one kind by everybody, for a share of the platform ceiling: the service lane may take

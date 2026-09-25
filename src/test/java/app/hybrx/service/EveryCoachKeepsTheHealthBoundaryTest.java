@@ -118,7 +118,9 @@ class EveryCoachKeepsTheHealthBoundaryTest {
     private static final Map<String, String> UNCHECKED = Map.of(
             "SelfReportNotes.java", "trascrive parole dell'atleta: «prendo l'Oki per il ginocchio»"
                     + " e' un fatto suo, e va ricordato",
-            "GoalTextReader.java", "risponde con un'etichetta da un elenco chiuso, in JSON");
+            "GoalTextReader.java", "risponde con un'etichetta da un elenco chiuso, in JSON",
+            "SecondCheck.java", "e' il controllo: risponde con una parola, OK o il motivo per"
+                    + " trattenere, che l'atleta non legge mai (SecondCheckTest)");
 
     /**
      * Chi controlla la risposta, ma non nel metodo che fa la chiamata: dove, e la prova che lo esegue.

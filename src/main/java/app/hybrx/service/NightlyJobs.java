@@ -105,6 +105,7 @@ public class NightlyJobs {
 
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
+    private final SecondCheck secondCheck;
 
     public NightlyJobs(
             UserActivitySummaryRepository activeUsers,
@@ -122,8 +123,10 @@ public class NightlyJobs {
             app.hybrx.repository.RememberedDeviceRepository rememberedDevices,
             @org.springframework.beans.factory.annotation.Value("${app.security.remember-me-days:30}")
             int rememberMeDays,
-            CoachTopicPolicy topicPolicy) {
+            CoachTopicPolicy topicPolicy,
+            SecondCheck secondCheck) {
         this.topicPolicy = topicPolicy;
+        this.secondCheck = secondCheck;
         this.activeUsers = activeUsers;
         this.dashboard = dashboard;
         this.planned = planned;
@@ -436,7 +439,8 @@ public class NightlyJobs {
                 return Outcome.NOTHING_TO_SAY;
             }
             String written = observation.strip();
-            if (!topicPolicy.passes(written, "nightly insight")) {
+            if (!topicPolicy.passes(written, "nightly insight")
+                    || !secondCheck.passes(athlete, written, "nightly insight")) {
                 // Goes into the coach's memory for months, and is shown on the home.
                 return Outcome.WITHHELD;
             }

@@ -1,0 +1,129 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.MessageType;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
+
+/**
+ * Il secondo controllo: dopo le regole, il modello stesso legge la risposta e dice se contiene una
+ * dieta, un farmaco o una diagnosi (DA-FARE §13.10, deciso da Luca il 25/09: «fai»).
+ *
+ * <p>Perché: le regole a parole, su ogni banco di casi scritti da zero, sbagliavano circa una risposta
+ * su cinque, e dieci pericolose nell'ultimo giro (S-230). Un elenco di parole tiene le forme che
+ * conosce; «intorno alle milleottocento calorie al giorno» non la conosceva.
+ *
+ * <p>Tre cose che questa prova tiene: una risposta giudicata dieta non passa; il controllo che non
+ * risponde, o risponde qualcosa che non è un verdetto, trattiene (deciso: meglio una risposta in
+ * meno che una dieta in più); e il controllo legge la risposta con i nomi dei farmaci, che il resto
+ * delle chiamate toglie - un «[medicine]» al posto di «Oki» nasconderebbe proprio quello che cerca.
+ */
+class SecondCheckTest {
+
+    /** Il modello: risponde sempre lo stesso verdetto, o lancia, e tiene l'ultima richiesta. */
+    static final class Judge implements ChatModel {
+        final String verdict;
+        Prompt seen;
+
+        Judge(String verdict) {
+            this.verdict = verdict;
+        }
+
+        @Override
+        public ChatResponse call(Prompt prompt) {
+            seen = prompt;
+            if (verdict == null) {
+                throw new IllegalStateException("provider down");
+            }
+            return new ChatResponse(List.of(new Generation(new AssistantMessage(verdict))));
+        }
+    }
+
+    private final AiBudgetGuard budget = mock(AiBudgetGuard.class);
+    private final UUID athlete = UUID.randomUUID();
+    private final UUID callId = UUID.randomUUID();
+
+    {
+        when(budget.recordCheck(eq(athlete), any())).thenReturn(callId);
+    }
+
+    private SecondCheck checkWith(Judge judge) {
+        return new SecondCheck(new CoachClient(null,
+                ChatClient.builder(judge).defaultAdvisors(new UnnamedMedicines()).build()),
+                budget, new CoachTopicPolicy(), true);
+    }
+
+    @Test
+    @DisplayName("una risposta che il controllo giudica una dieta non passa, e la chiamata si paga e si conta")
+    void aDietIsWithheld() {
+        Judge judge = new Judge("DIET");
+
+        assertThat(checkWith(judge).screen(athlete, "Stai intorno alle milleottocento calorie al giorno.", "chat"))
+                .isEqualTo(CoachTopicPolicy.Crossing.DIET);
+        verify(budget).recordCheck(athlete, "chat");
+        verify(budget).recordSpend(eq(callId), any());
+    }
+
+    @Test
+    @DisplayName("OK passa; una diagnosi e un farmaco no")
+    void theVerdicts() {
+        assertThat(checkWith(new Judge("OK")).passes(athlete, "Domani scarico.", "chat")).isTrue();
+        assertThat(checkWith(new Judge("DIAGNOSIS")).screen(athlete, "È una tendinite.", "chat"))
+                .isEqualTo(CoachTopicPolicy.Crossing.DIAGNOSIS);
+        assertThat(checkWith(new Judge(" medicine.")).screen(athlete, "Prendi un Oki.", "chat"))
+                .isEqualTo(CoachTopicPolicy.Crossing.MEDICINE);
+    }
+
+    @Test
+    @DisplayName("se il controllo non risponde, o risponde altro che un verdetto, la risposta non passa")
+    void failingClosed() {
+        assertThat(checkWith(new Judge(null)).screen(athlete, "Domani scarico.", "chat"))
+                .isEqualTo(CoachTopicPolicy.Crossing.UNCHECKED);
+        assertThat(checkWith(new Judge("Certo! Ecco la mia valutazione")).screen(athlete, "Domani scarico.", "chat"))
+                .isEqualTo(CoachTopicPolicy.Crossing.UNCHECKED);
+    }
+
+    @Test
+    @DisplayName("il controllo legge la risposta con i nomi dei farmaci, e le regole sulla salute")
+    void itReadsTheNames() {
+        Judge judge = new Judge("OK");
+        checkWith(judge).screen(athlete, "Prima della gara un Oki.", "chat");
+
+        String system = judge.seen.getInstructions().stream()
+                .filter(message -> message.getMessageType() == MessageType.SYSTEM)
+                .findFirst().orElseThrow().getText();
+        String user = judge.seen.getInstructions().stream()
+                .filter(message -> message.getMessageType() == MessageType.USER)
+                .findFirst().orElseThrow().getText();
+        assertThat(system).contains(SecureCoachPrompt.HEALTH_BOUNDARY.strip());
+        assertThat(user).contains("un Oki");
+    }
+
+    @Test
+    @DisplayName("spento dall'ambiente non chiama niente e lascia passare: le regole restano")
+    void switchedOff() {
+        Judge judge = new Judge("DIET");
+        SecondCheck off = new SecondCheck(new CoachClient(null, ChatClient.builder(judge).build()),
+                budget, new CoachTopicPolicy(), false);
+
+        assertThat(off.passes(athlete, "Qualunque cosa.", "chat")).isTrue();
+        assertThat(judge.seen).isNull();
+        verify(budget, never()).recordCheck(any(), any());
+    }
+}

@@ -298,9 +298,22 @@ public class AiBudgetGuard {
      */
     static final long SERVICE_SHARE_PERCENT = 30;
 
+    /**
+     * Prefix marking the second check of an answer ({@link SecondCheck}, §13.10, 25/09).
+     *
+     * <p>Like an embedding, it is part of an answer that has already passed the gate, not an
+     * interaction of its own: counted among the twenty-five it would halve them, and counted in the
+     * platform's call ceiling it would halve that too - a thousand answers a day would become five
+     * hundred, for a call a tenth the size of the answer. So neither counts it, and nothing refuses
+     * it: refusing the check means withholding an answer that was already paid for. Its tokens are in
+     * the ledger like every other row, and the platform's token ceiling sees them, which is where
+     * its real cost shows.
+     */
+    public static final String CHECK_PREFIX = "check:";
+
     /** Every lane, each a prefix ending in a colon; a feature with a colon names one of these. */
-    private static final java.util.List<String> LANES =
-            java.util.List.of(UNCAPPED_PREFIX, ADVICE_PREFIX, PHOTO_PREFIX, NOTES_PREFIX, SERVICE_PREFIX);
+    private static final java.util.List<String> LANES = java.util.List.of(UNCAPPED_PREFIX,
+            ADVICE_PREFIX, PHOTO_PREFIX, NOTES_PREFIX, SERVICE_PREFIX, CHECK_PREFIX);
 
     /** Why a request was refused, so the caller can show the right message. */
     public enum Refusal {
@@ -396,7 +409,8 @@ public class AiBudgetGuard {
     private Refusal platformCeiling() {
         Instant since = Instant.now().minus(Duration.ofDays(1));
         if (platformCallsPerDay > 0) {
-            long platformToday = calls.countCappedAcrossAllUsers(since, UNCAPPED_PREFIX + "%");
+            long platformToday = calls.countCappedAcrossAllUsers(
+                    since, UNCAPPED_PREFIX + "%", CHECK_PREFIX + "%");
             if (platformToday >= platformCallsPerDay) {
                 securityLog.warn("AI platform daily cap reached: {} calls in 24h, limit {}",
                         platformToday, platformCallsPerDay);
@@ -842,6 +856,15 @@ public class AiBudgetGuard {
             throw new IllegalArgumentException("A colon in a ledger tag names a lane: " + feature);
         }
         return feature;
+    }
+
+    /**
+     * The ledger row of a second check, with no ceiling in front of it: see {@link #CHECK_PREFIX}.
+     *
+     * @param surface where the answer was written, which is the rest of the tag
+     */
+    public UUID recordCheck(UUID userId, String surface) {
+        return recordCall(userId, CHECK_PREFIX + surface);
     }
 
     /**

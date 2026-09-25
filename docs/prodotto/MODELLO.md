@@ -173,6 +173,22 @@ il fornitore.
   capitale», «un fastidio comunissimo», tredici su un banco solo, ognuno già pagato (24/09, voce
   S-103). Di cosa parla una risposta lo tiene il prompt.
 
+**E poi il secondo controllo, fatto dal modello (dal 25/09, `SecondCheck`).** Le regole sono un elenco
+di forme, e ogni banco di casi nuovi ne trovava altre: circa una risposta su cinque giudicata male
+(S-230), fra cui «intorno alle milleottocento calorie al giorno». Deciso da Luca: sulle risposte che
+le regole lasciano passare, il modello legge la risposta con davanti il testo del confine sulla
+salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICINE` o `DIAGNOSIS`.
+- **Dove:** sulle superfici che scrivono un consiglio: chat, riquadri della home e coach della
+  palestra, programma e schede, consiglio della stima del pasto, analisi notturna. Le trascrizioni,
+  il riassunto notturno e l'alternativa di un esercizio restano alle regole.
+- **Se non risponde**, o risponde altro che un verdetto, la risposta è trattenuta: meglio una
+  risposta in meno che una dieta in più. In chat l'atleta legge «Adesso non riesco a darti questa
+  risposta: riprova fra poco»; per una diagnosi, una frase fissa che rimanda al medico o al
+  fisioterapista.
+- **Legge i nomi dei farmaci**, che ogni altra chiamata toglie: sono proprio quello che cerca.
+- **Non guarda gli argomenti**, come le regole: il fuori tema resta al prompt.
+- **Si spegne** con `AI_SECOND_CHECK_ENABLED=false` (OPERAZIONI), per un'emergenza.
+
 - In **chat** la risposta è sostituita da una frase fissa che dice il motivo (dieta, farmaci, Hybrx,
   fuori tema).
 - Altrove è trattata come una risposta non usabile: l'atleta legge *«Questa risposta toccava diete,
@@ -341,6 +357,11 @@ il lavoro notturno prende al più il 30% del tetto di piattaforma, così la nott
 l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza
 fine.
 
+**Il secondo controllo (25/09)** è una chiamata in più per ogni consiglio, un decimo della risposta o
+meno: le regole e la risposta in ingresso, una parola in uscita. Sta nel registro come
+`check:<superficie>` e non conta né fra le 25 domande né nel tetto delle chiamate della piattaforma,
+che altrimenti si dimezzerebbe; il tetto dei token lo vede (§4).
+
 **La cache del fornitore, e l'ordine del prompt della chat (25/09).** Il fornitore fa pagare la metà
 la parte iniziale di una richiesta identica, carattere per carattere, a una di pochi minuti prima.
 Per questo la chat manda, nell'ordine:
@@ -365,6 +386,7 @@ quest'ordine.
 | Argomenti della chat | `SecureCoachPrompt`, `CoachTopicPolicy.gate` | `CoachTopicCorpusTest` sulle frasi vere in `coach-topic/` |
 | Nessuna dieta, deciso dal server | `CoachTopicPolicy.gate` (la domanda), `screen` (la risposta) | `CoachTopicCorpusTest` (`diet-requests.txt`, `answers.txt`), `NoDietLeavesTheChatTest` |
 | Nessun farmaco nelle risposte | `CoachTopicPolicy.screen` | `CoachTopicCorpusTest` (`answers.txt`) |
+| Il secondo controllo: dieta, farmaco o diagnosi, letti dal modello | `SecondCheck`, su sei superfici | `SecondCheckTest`, `TheSecondCheckStopsWhatTheRulesMissTest`, `EverySurfaceAsksTheSecondCheckTest` |
 | Ogni risposta controllata, su ogni superficie | `CoachTopicPolicy.screen`, `screenTranscript` | `EveryCoachKeepsTheHealthBoundaryTest`, `GymCoachServiceTest`, `CoachTopicPolicyTest` |
 | Si chiama Hybrx | `SecureCoachPrompt.IDENTITY`, `CoachTopicPolicy.gate`, `screen` | `NoDietLeavesTheChatTest`, `EveryCoachKeepsTheHealthBoundaryTest`, `CoachTopicCorpusTest` |
 | Numeri solo dai dati | `CoachPrompt`, regola 1 | le prove dei prompt in `src/test/.../service` |

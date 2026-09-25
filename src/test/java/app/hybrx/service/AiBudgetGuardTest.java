@@ -173,7 +173,7 @@ class AiBudgetGuardTest {
     @DisplayName("the platform ceiling refuses an athlete who is well inside their own allowance")
     void refusesBeyondThePlatformCap() {
         when(calls.countCappedFor(any(), any(Instant.class))).thenReturn(0L);
-        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(50L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(50L);
 
         assertThat(guard.checkAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
         // Distinguishable from a personal cap where it matters: in the metric, not in the message.
@@ -255,7 +255,7 @@ class AiBudgetGuardTest {
         // Quattro commenti automatici, cioe' il tetto dell'avviso; zero interazioni sue.
         when(calls.countWithPrefixFor(any(), any(Instant.class), anyString())).thenReturn(4L);
         when(calls.countCappedFor(any(), any(Instant.class))).thenReturn(0L);
-        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(0L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(0L);
 
         assertThat(guard.adviceAllowance(athlete))
                 .as("the box comments stop")
@@ -285,7 +285,7 @@ class AiBudgetGuardTest {
     @DisplayName("below the platform ceiling nothing is refused")
     void allowsBelowThePlatformCap() {
         when(calls.countCappedFor(any(), any(Instant.class))).thenReturn(0L);
-        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(49L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(49L);
 
         assertThat(guard.checkAllowance(athlete)).isNull();
     }
@@ -366,7 +366,7 @@ class AiBudgetGuardTest {
         when(accounts.findById(founder)).thenReturn(Optional.of(account));
         // Their own allowance is irrelevant - they are exempt from it. The deployment's is not.
         when(calls.countCappedFor(any(), any(Instant.class))).thenReturn(0L);
-        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(50L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(50L);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
@@ -388,11 +388,11 @@ class AiBudgetGuardTest {
         var unlimited = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30);
         when(calls.countCappedFor(any(), any(Instant.class))).thenReturn(0L);
-        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(999_999L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(999_999L);
 
         assertThat(unlimited.checkAllowance(athlete)).isNull();
         Mockito.verify(calls, Mockito.never())
-                .countCappedAcrossAllUsers(any(Instant.class), anyString());
+                .countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString());
     }
 
     /**
@@ -409,7 +409,7 @@ class AiBudgetGuardTest {
     void thePlatformTokenCeilingRefuses() {
         when(calls.countCappedFor(any(), any(Instant.class)))
                 .thenReturn(0L);
-        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(0L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(0L);
         when(calls.sumTokensSince(any(Instant.class))).thenReturn(400_000L);
 
         var capped = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
@@ -430,7 +430,7 @@ class AiBudgetGuardTest {
     void zeroDisablesTheTokenCap() {
         when(calls.countCappedFor(any(), any(Instant.class)))
                 .thenReturn(0L);
-        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(0L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(0L);
 
         assertThat(guard.checkAllowance(athlete)).isNull();
         Mockito.verify(calls, Mockito.never()).sumTokensSince(any(Instant.class));
@@ -455,7 +455,7 @@ class AiBudgetGuardTest {
                 new java.util.concurrent.atomic.AtomicInteger();
         when(calls.countCappedFor(any(), any(Instant.class)))
                 .thenAnswer(invocation -> (long) ledger.get());
-        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(0L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(0L);
         when(calls.save(any(AiCall.class))).thenAnswer(invocation -> {
             Thread.sleep(2);
             ledger.incrementAndGet();

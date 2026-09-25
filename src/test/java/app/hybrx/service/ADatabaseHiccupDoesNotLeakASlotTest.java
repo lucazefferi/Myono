@@ -81,7 +81,7 @@ class ADatabaseHiccupDoesNotLeakASlotTest {
                 mock(org.springframework.ai.chat.client.ChatClient.class)));
         PlanProposalService proposals = new PlanProposalService(null, null, null, coach, guard,
                 new AiMetrics(new SimpleMeterRegistry()), null, clock, users, null, null, null,
-                new com.fasterxml.jackson.databind.ObjectMapper(), null, new CoachTopicPolicy());
+                new com.fasterxml.jackson.databind.ObjectMapper(), null, new CoachTopicPolicy(), SecondChecks.off());
         UUID athlete = UUID.randomUUID();
 
         for (int i = 0; i < SLOTS + 1; i++) {

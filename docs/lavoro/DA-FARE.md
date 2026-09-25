@@ -794,8 +794,8 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 23** — CRITICO 0 · ALTO 5 · MEDIO 6 · BASSO 10 · altre 2
-**Critiche e alte ancora aperte:** S-002, S-131, S-223, S-228, S-230
+**Aperte: 21** — CRITICO 0 · ALTO 3 · MEDIO 6 · BASSO 10 · altre 2
+**Critiche e alte ancora aperte:** S-002, S-131, S-228
 <!-- scan-memo:end -->
 
 **Se non si fa.** Il registro invecchia: le voci aperte restano difetti veri in produzione, e uno scan
@@ -938,7 +938,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.7** | Controllare ogni tanto quanto costa aprire la home (scan S-042) | **promemoria** (23/09): vedi §13.7 | a ogni crescita degli atleti, e quando la soglia va rossa |
 | **13.8** | Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) | **da fare** (23/09): vedi §13.8 | l'account del fornitore email e il DNS di `hybrx.it` |
 | **13.9** | Chiudere l'accesso pubblico al database (scan S-003) | **rimandato** (23/09): vedi §13.9 | una decisione di Luca |
-| **13.10** | Un secondo controllo delle risposte, fatto dal modello | **dopo, forse** (24/09): vedi §13.10 | Luca decide, con il costo misurato |
+| **13.10** | Un secondo controllo delle risposte, fatto dal modello | **fatto** (25/09): vedi §13.10 | — |
 | **13.11** | «L'ho fatta un altro giorno», un giorno già passato | **in sospeso per Davide** (24/09): vedi §13.11 | Davide decide se chiude la seduta |
 | **13.12** | Dove finisce il consiglio generico sul cibo | **in sospeso per Davide** (24/09): vedi §13.12 | Davide decide i casi di confine |
 
@@ -1122,7 +1122,11 @@ volta - un `.env` copiato, una schermata, il client sul portatile - perché i da
 aperti senza passare dall'applicazione. È la voce di sicurezza più grossa ancora aperta, e va chiusa
 prima che gli atleti siano più di un gruppo di prova.
 
-### 13.10 Un secondo controllo delle risposte, fatto dal modello — *dopo, forse*
+### 13.10 Un secondo controllo delle risposte, fatto dal modello — *FATTO il 25/09*
+
+**Fatto il 25/09**, su decisione di Luca (*«fai»*): `SecondCheck`, con le scelte scritte in
+`docs/DECISIONI.md` 25/09 (10) e in MODELLO §4. Quello che segue è la storia di come ci si è arrivati.
+
 
 **Cos'è.** Oggi ogni risposta scritta per l'atleta passa da `CoachTopicPolicy`: regole sulle parole,
 che crescono con un corpus di casi. Il giro 5 dello scan ha provato 89 casi nuovi e 70 erano giudicati
