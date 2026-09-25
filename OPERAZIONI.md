@@ -59,7 +59,31 @@ The following self-service controls remain:
 
 Removing the ZIP button does not remove an individual's legal rights. Requests for access or data
 portability are handled operationally through the contact channel stated in the privacy notice and
-within the applicable legal deadlines.
+within the applicable legal deadlines (one month, GDPR art. 12.3).
+
+**How to answer one (dal 25/09/2026, scan S-034).** `scripts/export-athlete.sql` writes everything
+of one athlete as JSON Lines, one line per database row:
+
+```
+psql "$DATABASE_URL" -X -At -v ON_ERROR_STOP=1 -v FETCH_COUNT=2000 \
+     -v uid=<athlete id> -f scripts/export-athlete.sql > export.jsonl
+```
+
+- The athlete id is `users.id`, found from the email the request came from. **Answer only to the
+  address on the account**: a request from any other address is somebody asking for another
+  person's health data.
+- An empty file means the id does not exist.
+- What stays out, and why, is written at the top of the script: the password hash, the Strava tokens,
+  the claim token of an import, the path of a `.FIT` on disk, the vector of a note (the note itself
+  is exported), the remembered devices and Strava's delivery receipts. `AnAthletesDataLeavesWholeIT`
+  runs the script against a real database and fails when a new table is not in it.
+- A year of per-second heart rate is millions of lines: expect tens to hundreds of MB. It reads one
+  athlete's rows by index; run it outside the evening peak all the same.
+- The file is health data. Send it compressed and password-protected, give the password through
+  another channel, and delete the local copy once sent.
+
+`users.consented_policy_version` says which version of the privacy notice the account accepted at
+sign-up (`V116`). Accounts created before 25/09/2026 have it empty: the version was not recorded.
 
 **Before public registration is opened**, the privacy notice must contain real controller/contact
 information. Placeholder company/contact details are not production-ready. As of 2026-08-31 the
@@ -207,6 +231,13 @@ referencing side, so each deleted row triggered a full scan of the referencing t
 real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletions with a 500,000-row
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
+
+**`V116__the_consent_says_which_text.sql`** (scan S-034): adds `users.consented_policy_version`,
+nullable and without a default, so PostgreSQL changes only the catalogue and does not rewrite the
+table. New sign-ups write it; existing accounts stay empty, and nothing reads it yet except the
+export. When the privacy notice changes, `UserAccount.POLICY_VERSION` goes up with it (a test keeps
+the two equal), and asking the athletes who consented to an older text again is a feature still to
+build: this column is what makes it possible.
 
 **`V115__a_race_takes_its_result_with_it.sql`** (scan S-176, decided by Luca on 2026-09-24): a race
 removed from the calendar now takes its declared result with it. The migration **deletes the results
@@ -1339,7 +1370,7 @@ Before public registration:
 - replace every placeholder in the EN/IT privacy notices with real controller/contact details;
 - ensure the stated support/privacy address is monitored;
 - confirm the notice accurately names the real hosting/provider setup;
-- document an operational process for access/portability requests;
+- ~~document an operational process for access/portability requests~~ - done, §1 (`scripts/export-athlete.sql`, S-034);
 - document an operational process for deletion requests that cannot be completed self-service;
 - verify retention statements match the actual scheduled cleanup/retention jobs;
 - verify third-party processing/DPA/transfer statements against the contracts and deployment actually

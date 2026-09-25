@@ -56,3 +56,15 @@ INSERT INTO workout_sessions (id, user_id, plan_id, plan_name, notes, ai_summary
 INSERT INTO workout_exercise_notes (id, session_id, plan_exercise_id, position, exercise_name, note) VALUES ('{ID3}', '{ID2}', '{ID1}', 1, '{MARK} squat', '{MARK}');
 INSERT INTO workout_set_logs (id, exercise_note_id, position, reps) VALUES (gen_random_uuid(), '{ID3}', 1, '8');
 
+-- Le tabelle figlie di B: l'export si arrampica sulle madri, e una madre sbagliata porterebbe queste
+-- righe nell'export di A (AnAthletesDataLeavesWholeIT).
+INSERT INTO training_plans (id, user_id, name, summary) VALUES ('{ID12}', '{B}', 'spettatore scheda', 'spettatore');
+INSERT INTO training_plan_exercises (id, position, name, notes, plan_id) VALUES ('{ID13}', 1, 'spettatore squat', 'spettatore', '{ID12}');
+INSERT INTO training_plan_sets (id, exercise_id, position, reps) VALUES (gen_random_uuid(), '{ID13}', 1, '5');
+INSERT INTO workout_sessions (id, user_id, plan_id, plan_name, notes, ai_summary) VALUES ('{ID14}', '{B}', '{ID12}', 'spettatore scheda', 'spettatore', 'spettatore');
+INSERT INTO workout_exercise_notes (id, session_id, plan_exercise_id, position, exercise_name, note) VALUES ('{ID15}', '{ID14}', '{ID13}', 1, 'spettatore squat', 'spettatore');
+INSERT INTO workout_set_logs (id, exercise_note_id, position, reps) VALUES (gen_random_uuid(), '{ID15}', 1, '5');
+INSERT INTO macro_cycles (id, user_id, goal, race_on, started_on) VALUES ('{ID16}', '{B}', 'HYROX', current_date+30, current_date);
+INSERT INTO macro_cycle_feedback (id, cycle_id, week_number, adjustment, note) VALUES (gen_random_uuid(), '{ID16}', 1, 'LESS_VOLUME', 'spettatore');
+INSERT INTO plan_proposals (id, user_id, rationale) VALUES ('{ID17}', '{B}', 'spettatore');
+INSERT INTO plan_proposal_sessions (id, proposal_id, position, sport_type, planned_on, note) VALUES (gen_random_uuid(), '{ID17}', 1, 'RUN', current_date, 'spettatore');

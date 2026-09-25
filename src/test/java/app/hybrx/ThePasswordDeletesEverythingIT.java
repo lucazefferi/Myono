@@ -3,9 +3,6 @@ package app.hybrx;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -64,7 +61,7 @@ class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
         // L'indirizzo e il nome con il marcatore, e una password vera: la cancellazione la chiede.
         jdbc.update("UPDATE users SET email = ?, password_hash = ?, display_name = ? WHERE id = ?",
                 email, passwords.encode("la-password"), mark, a);
-        seed(a, b, email, mark);
+        AccountFixture.seed(jdbc, a, b, email, mark);
 
         List<String> withUserId = jdbc.queryForList("""
                 SELECT table_name FROM information_schema.columns
@@ -112,22 +109,5 @@ class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
     private int countOf(String table, UUID athlete) {
         return jdbc.queryForObject("SELECT count(*) FROM \"%s\" WHERE user_id = ?".formatted(table),
                 Integer.class, athlete);
-    }
-
-    /** Il fixture, con i segnaposti sostituiti: un'istruzione per volta, come la scrive il file. */
-    private void seed(UUID a, UUID b, String email, String mark) throws IOException {
-        String sql = Files.readString(Path.of("src/test/resources/account-deletion/one-row-per-table.sql"),
-                StandardCharsets.UTF_8).replaceAll("(?m)^--.*$", "");
-        sql = sql.replace("{A}", a.toString()).replace("{B}", b.toString())
-                .replace("{EMAIL}", email).replace("{MARK}", mark)
-                .replace("{STRAVA}", Long.toString(800_000_000L + (a.hashCode() & 0xffffff)));
-        for (int i = 0; sql.contains("{ID"); i++) {
-            sql = sql.replace("{ID" + i + "}", UUID.randomUUID().toString());
-        }
-        for (String statement : sql.split(";\\s*\\n")) {
-            if (!statement.isBlank()) {
-                jdbc.execute(statement);
-            }
-        }
     }
 }

@@ -404,6 +404,10 @@ informativo senza vendor lock-in.
   > **[v4.6] (2026-09-24)** L'export ZIP **non c'è**: l'endpoint sincrono è stato tolto perché un account
   > grande teneva occupato il server, e i `.FIT` originali non si conservano più. L'accesso e la
   > portabilità passano oggi da una richiesta a mano (`OPERAZIONI.md` §1.1; scan, S-034).
+  > **[v4.9] (2026-09-25)** La richiesta a mano ha il suo strumento: `scripts/export-athlete.sql`, una
+  > riga JSON per ogni riga dei dati dell'atleta, senza password, token e vettori, provato su un
+  > database vero (`AnAthletesDataLeavesWholeIT`). E l'account registra la versione dell'informativa
+  > accettata (`users.consented_policy_version`), vuota per chi si è registrato prima (scan, S-034).
 - Cancellazione account: richiede la password, elimina in transazione tutti i dati
   (cascade a schema) e i file su storage; la sessione è invalidata. Operazione
   irreversibile, dichiarata come tale.

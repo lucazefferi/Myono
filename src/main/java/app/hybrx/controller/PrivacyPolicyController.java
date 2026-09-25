@@ -18,8 +18,12 @@ import org.springframework.web.bind.annotation.GetMapping;
  * rule, same two-file-not-two-hundred-keys reasoning.
  *
  * <p>Not to be confused with {@link PrivacyController}, which is the signed-in athlete's own data:
- * export it, or delete the account. That page is the rights being <em>exercised</em>; this one is
- * the information those rights are exercised against.
+ * the page that deletes the account. That page is the rights being <em>exercised</em>; this
+ * one is the information those rights are exercised against. The export is not a page: it is
+ * answered by hand with {@code scripts/export-athlete.sql} (scan S-034, {@code OPERAZIONI.md}).
+ *
+ * <p>The version the notice prints at the top is {@code UserAccount.POLICY_VERSION}, which every new
+ * account records as the text it consented to.
  *
  * <p>Two templates rather than one with message keys. A notice is four thousand words of prose whose
  * paragraphs have to hold together as an argument, and chopped into two hundred bundle keys it stops

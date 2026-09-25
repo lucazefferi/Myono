@@ -694,7 +694,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-034 — Diritto di accesso e portabilità senza strumento; il consenso non dice a quale testo
-**MEDIO · VERIFICATO · APERTO**
+**MEDIO · VERIFICATO · CORRETTO (25/09: `scripts/export-athlete.sql` provato da AnAthletesDataLeavesWholeIT, visto rosso su tre script rotti; `users.consented_policy_version` (V116) scritta alla registrazione; richiedere il consenso su un testo nuovo resta da costruire)**
 
 - **Dove**: l'export sincrono è stato tolto (`OPERAZIONI.md:39-53`: «gestiti operativamente tramite
   il canale di contatto»), ma nel repository non c'è né uno script né una procedura per farlo.

@@ -2,6 +2,7 @@ package app.hybrx.service;
 
 import app.hybrx.DatabaseIntegrationTestBase;
 import app.hybrx.RequiresDocker;
+import app.hybrx.model.UserAccount;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.util.RateLimiter;
 
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
@@ -41,6 +43,9 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
     @Autowired
     private RateLimiter rateLimiter;
 
+    @Autowired
+    private JdbcTemplate jdbc;
+
     @BeforeEach
     void resetState() {
         users.deleteAll();
@@ -55,6 +60,17 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
                 .andExpect(redirectedUrl("/login"));
 
         assertThat(users.existsByEmailIgnoreCase("athlete@example.com")).isTrue();
+    }
+
+    /** Scan S-034: il consenso dice a quale testo è stato dato, non solo quando. */
+    @Test
+    @DisplayName("the account records which version of the privacy notice was accepted")
+    void recordsTheAcceptedPolicyVersion() throws Exception {
+        mockMvc.perform(registration("consent@example.com"));
+
+        assertThat(jdbc.queryForObject(
+                "SELECT consented_policy_version FROM users WHERE email = 'consent@example.com'",
+                String.class)).isEqualTo(UserAccount.POLICY_VERSION);
     }
 
     @Test

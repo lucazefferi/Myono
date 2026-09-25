@@ -334,6 +334,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (17) — Giro 3 dello scan, lotto 12: gli sconosciuti contati per rete, e la scheda che perdeva il tredicesimo
 - 2026-09-24 (41) — Un atleta non prende tutti i posti del modello, e una visita non apre una sessione senza limite
 - 2026-09-24 (43) — Quattro voci dello scan chiuse sul via di Luca: l'informativa dice quanto teniamo, la gara porta via il suo tempo, il coach vede i tempi dichiarati
+- 2026-09-25 (1) — Un atleta può avere i suoi dati, e il consenso dice a quale testo
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -19367,3 +19368,38 @@ per gli allenamenti cancellati, e le voci di Davide aperte).
 nella beta chiusa «mai attivato» vuol dire anche «in lista d'attesa di Luca», che li attiva a mano:
 la cancellazione toglierebbe persone che aspettano lui, e non si annulla. Non gliel'avevo detto
 quando l'ha approvata, quindi la voce resta aperta e la domanda torna a lui.
+
+## 2026-09-25 (1) — Un atleta può avere i suoi dati, e il consenso dice a quale testo
+
+Scan S-034, sul via di Luca del 24/09. Due mancanze, dette così nel registro: *«diritto di accesso e
+portabilità senza strumento; il consenso non dice a quale testo»*.
+
+- **L'export.** Quello sincrono in un clic era stato tolto (§1.9: una richiesta sola poteva diventare
+  un lavoro senza fondo), e l'informativa rimandava al contatto; ma il giorno della richiesta si
+  sarebbero scritte a mano query su quaranta tabelle, con un mese di tempo. Adesso c'è
+  `scripts/export-athlete.sql`: un file SQL semplice, una `SELECT` per tabella, che si lancia con
+  `psql` e scrive una riga JSON per ogni riga del database (`OPERAZIONI.md` dice come, e a chi si
+  risponde). Una riga per riga e non un documento solo: un anno di battito al secondo sono milioni di
+  campioni, e un unico valore `jsonb` si ferma a 256 MB.
+- **Cosa non esce.** L'hash della password, i token di Strava, il gettone di un'importazione, il
+  percorso di un `.FIT` sul disco, il vettore di una nota (la nota esce intera), i dispositivi
+  ricordati e le ricevute di Strava. Scritto in cima allo script, con il perché.
+- **La prova.** `AnAthletesDataLeavesWholeIT` esegue lo script sul fixture di una riga per tabella
+  (lo stesso della cancellazione, ora in `AccountFixture`, con righe dello spettatore anche nelle
+  tabelle figlie) e chiede: ogni tabella c'è, ogni colonna c'è tranne quelle elencate, niente dello
+  spettatore, nessun segreto. Vista rossa su tre script rotti apposta: una tabella tolta, l'hash
+  lasciato uscire, una tabella figlia presa tutta. Il terzo all'inizio passava - le serie dello
+  spettatore sono numeri, e non c'era testo da cercare - e la prova ora controlla che la madre di
+  ogni riga figlia sia nell'export.
+- **La versione del consenso.** `users.consented_policy_version` (V116), scritta alla registrazione
+  con `UserAccount.POLICY_VERSION`; `TheConsentNamesTheTextItWasGivenToTest` la tiene uguale a quella
+  stampata in cima alle due pagine dell'informativa, `RegistrationIT` prova che la registrazione la
+  scrive. Gli account nati prima restano vuoti: la versione non si salvava, e ricavarla da una data
+  vorrebbe dire scrivere una cosa che non sappiamo.
+
+**Non fatto, di proposito.** Richiedere il consenso a chi ha accettato un testo più vecchio: è una
+funzionalità (una pagina che si mette davanti al primo accesso dopo il cambio), e la colonna è quello
+che la rende possibile. Non registro la versione dei termini d'uso: il modulo chiede di accettare
+l'informativa, e i termini sono un collegamento, non una casella. E l'export non torna nell'app:
+finché le richieste sono poche, una procedura scritta e provata costa meno di un lavoro asincrono con
+i suoi limiti.

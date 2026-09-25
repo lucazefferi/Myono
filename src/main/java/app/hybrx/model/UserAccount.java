@@ -153,6 +153,21 @@ public class UserAccount {
     private Instant healthConsentAt;
 
     /**
+     * La versione dell'informativa in vigore: quella a cui dice di sì chi si registra oggi, e quella
+     * che le due pagine scrivono in cima ({@code TheConsentNamesTheTextItWasGivenToTest} le tiene
+     * uguali). Chi cambia il testo la alza.
+     */
+    public static final String POLICY_VERSION = "1.9";
+
+    /**
+     * La versione dell'informativa accettata alla registrazione, con il consenso di
+     * {@link #healthConsentAt} (scan S-034). Vuota per gli account nati prima del 25/09/2026, quando
+     * la versione non si salvava.
+     */
+    @Column(name = "consented_policy_version", length = 8)
+    private String consentedPolicyVersion;
+
+    /**
      * Preferred UI language, stored as a tag ({@code "en"}, {@code "it"}) so the column stays
      * readable in the database and matches the CHECK constraint in the migration.
      */
@@ -293,6 +308,7 @@ public class UserAccount {
         this.passwordHash = passwordHash;
         this.displayName = displayName;
         this.healthConsentAt = healthConsentAt;
+        this.consentedPolicyVersion = POLICY_VERSION;
     }
 
     @PreUpdate
