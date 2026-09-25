@@ -24,18 +24,26 @@ class ButtonDominoStyleTest {
         return sheet.substring(start, sheet.indexOf('}', start));
     }
 
+    /**
+     * Ogni bottone è una tessera con il fianco da quattro pixel, come «Vedi dettagli attività».
+     *
+     * <p>Il 18/09 i bottoni avevano perso il gradino (<i>«una pila di tessere una dietro l'altra»</i>)
+     * e questa prova chiedeva che non tornasse. Il 25/09 Luca l'ha rovesciata: la tessera da 4px nata
+     * per «Vedi dettagli attività» va estesa a <b>tutti i bottoni</b>, anche i pieni nell'accento.
+     * Il fianco è {@code --lift-edge}, che si calcola dal {@code --solid} di ogni bottone: scuro
+     * sotto un bottone metallico, accento scurito sotto uno pieno. Alla pressione non si muove.
+     */
     @Test
-    @DisplayName("shared buttons have no stepped lift edge")
-    void sharedButtonsAreOneSurface() throws IOException {
+    @DisplayName("every shared button carries the four-pixel lift edge, pressed or not")
+    void sharedButtonsAreTiles() throws IOException {
         String sheet = css();
 
         assertThat(rule(sheet, "button[class],"))
                 .contains("var(--edge-lit)")
-                .contains("var(--shadow-card)")
-                .doesNotContain("var(--lift-edge)");
+                .contains("var(--lift-edge)")
+                .doesNotContain("var(--lift-edge-sm)");
         assertThat(rule(sheet, "button[class]:active,"))
-                .contains("var(--shadow-card)")
-                .doesNotContain("var(--lift-edge)");
+                .contains("var(--lift-edge)");
     }
 
     @Test

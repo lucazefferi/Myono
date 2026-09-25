@@ -297,6 +297,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 — I tre avvisi della home tornano
 - 2026-09-25 (5) — La cartolina: l'unità più piccola delle cifre, e i filetti fra le colonne
 - 2026-09-25 (20) — I grafici: un valore dove lo tocchi, e il passo in minuti su una scala che segue la corsa
+- 2026-09-25 (23) — Ogni bottone è una tessera da quattro pixel
 
 ### Mobile e integrazioni
 
@@ -20333,3 +20334,26 @@ della seduta.
 **Le prove.** `AFinishedWorkoutIsItsRecapTest` rende il tracker: finita, il riepilogo con le serie,
 il trend e il commento del coach, e nessuna carta; in corso, le carte con il loro trend. Rossa sul
 template di prima. Vista in Chromium a 360 px, scuro e chiaro.
+
+## 2026-09-25 (23) — Ogni bottone è una tessera da quattro pixel
+
+**Da dove viene.** La tessera metallica da 4px era nata la mattina per un bottone solo, «Vedi
+dettagli attività», come eccezione dichiarata alla regola del 18/09 (*«I bottoni non hanno più
+l'effetto domino»*: i quattro gradini li facevano sembrare *«una pila di tessere»*). La sera Luca ha
+chiesto di estenderla: alla domanda «a quali bottoni?» ha scelto **tutti**, anche i pieni
+nell'accento, e subito.
+
+**Cosa fa adesso.** La regola comune a tutti i bottoni (`button[class], .btn` in fondo al foglio)
+aggiunge `--lift-edge` al filo di luce e all'ombra, anche alla pressione, che resta senza movimento.
+Il fianco si calcola dal `--solid` di ogni bottone, quindi non serve un colore per tipo: scuro sotto
+uno metallico, accento scurito sotto «Salva», rosso spento sotto «Elimina». La rampa del tema chiaro è
+già più corta, e il fianco non pesa più della faccia.
+
+**Cosa resta piatto, di proposito.** I segni (`+`, `×`, la penna: `.orb-x`), le voci di menu come
+«Trend carichi», i chip di scelta e gli step dei programmi: sono segni e scelte, non comandi da
+premere, e hanno regole loro che annullano la materia dei bottoni. Se Luca li vuole tessere anche
+loro, è una riga per famiglia.
+
+**La regola del 18/09 non vale più**: `src/main/resources/CLAUDE.md` dice adesso il contrario, e
+`ButtonDominoStyleTest` chiede il fianco invece di vietarlo (rossa sul foglio di prima). Visti in
+Chromium a 360 px, tema scuro e chiaro: pieno, secondario, link-bottone, distruttivo, piccolo.

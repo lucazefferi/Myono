@@ -91,9 +91,9 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
      * triangolino con vertice verso destra nella parte destra del bottone, dopo il testo»</i>
      * (25/09).
      *
-     * <p>È l'eccezione, chiesta, alla regola dei bottoni ({@code ButtonDominoStyleTest}: un comando
-     * è una superficie sola, senza gradino). Qui si tiene la forma; se è quella giusta lo dice il
-     * rendering, guardato nei due temi.
+     * <p>Era nata come eccezione alla regola dei bottoni piatti, e lo stesso giorno è diventata la
+     * regola di tutti ({@code ButtonDominoStyleTest}). Qui si tiene la sua forma; se è quella giusta
+     * lo dice il rendering, guardato nei due temi.
      */
     @Test
     @DisplayName("e la porta e' una tessera da 4px con il triangolino a destra")

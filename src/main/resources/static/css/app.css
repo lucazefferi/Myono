@@ -8139,8 +8139,9 @@ input, select, textarea { color-scheme: inherit; }
    titolo non si legge come una porta - "non e' intuitivo" (25/09).
 
    UNA TESSERA, E NON UN BOTTONE DI QUESTO FOGLIO. Chiesto cosi': "rendilo in bottone, tessera
-   mosaico effetto metallico, 4px di spessore luci e ombre realistiche". E' l'eccezione voluta alla
-   regola dei bottoni (una superficie sola, senza gradino: ButtonDominoStyleTest): la materia e' quella
+   mosaico effetto metallico, 4px di spessore luci e ombre realistiche". E' nata come eccezione alla
+   regola dei bottoni, che allora erano piatti, e lo stesso giorno e' diventata la regola: ogni
+   bottone ha ora il fianco da 4px (vedi «ogni bottone e' una tessera»). La materia e' quella
    delle caselle qui sotto - la stessa faccia, il filo di luce, l'ombra corta di una cosa appoggiata
    sulla carta - con il fianco da quattro pixel della carta e non quello da tre delle caselle, perche'
    quattro e' il numero chiesto. La scritta e' nell'accento, con la voce delle etichette delle caselle
@@ -14372,14 +14373,17 @@ h3.session-exercise-name {
 
 
 /*
-  ---------- bottoni senza effetto domino ----------
+  ---------- ogni bottone e' una tessera da quattro pixel ----------
 
-  La faccia metallica resta, ma il fianco a gradini no. I quattro shadow sfalsati di --lift-edge
-  facevano sembrare il bottone una pila di tessere una dietro l'altra. Le card possono continuare
-  ad avere spessore; un comando invece deve leggere come una sola superficie.
+  Dal 18/09 al 25/09 era il contrario: niente fianco sui bottoni, perche' i quattro gradini di
+  --lift-edge li facevano sembrare "una pila di tessere". Il 25/09 la tessera da 4px e' tornata
+  per «Vedi dettagli attivita'», chiesta cosi' ("tessera mosaico effetto metallico, 4px di
+  spessore luci e ombre realistiche"), e lo stesso giorno Luca l'ha estesa a TUTTI i bottoni,
+  anche i pieni nell'accento. Il fianco si calcola dal --solid di ciascuno: scuro sotto uno
+  metallico, accento scurito sotto uno pieno, rosso spento sotto uno distruttivo.
 
-  Sui bottoni restano il filo di luce, l'ombra morbida e l'eventuale glow dell'accento. Nessun
-  gradino e nessun movimento alla pressione.
+  Restano il filo di luce, l'ombra morbida e l'eventuale glow dell'accento. Nessun movimento alla
+  pressione: il bottone resta dov'e', con il suo spessore.
 
   button[class] ha intenzionalmente piu' specificita' delle singole classi dei controlli speciali:
   anche i bottoni tondi, le frecce della chat e i comandi piccoli ricevono la stessa materia. .btn
@@ -14394,11 +14398,12 @@ button:not([class]),
   background: var(--metal-face);
   box-shadow:
     var(--edge-lit),
+    var(--lift-edge),
     var(--shadow-card),
     var(--button-glow);
 }
 
-/* Pieni nel colore dell'atleta: stessa faccia metallica, senza fianco a gradini. */
+/* Pieni nel colore dell'atleta: stessa faccia metallica, e il fianco nell'accento scurito. */
 button.btn-primary,
 .btn.btn-primary,
 button.plan-new,
@@ -14423,7 +14428,7 @@ button.badge-delete {
   --solid: color-mix(in srgb, var(--danger) 12%, var(--surface-2));
 }
 
-/* Il microfono centrale resta una tessera scura dentro la barra, ma senza il fianco a gradini.
+/* Il microfono centrale resta una tessera scura dentro la barra, con il fianco di tutti.
 
    a.mic-fab E NON .mic-fab, e il nome dell'elemento non e' decorazione: la regola che disegna il
    tasto sta millecinquecento righe piu' su, e due regole a classe secca con lo stesso nome sono
@@ -14435,12 +14440,13 @@ a.mic-fab {
   --button-glow: 0 8px 18px -8px rgba(0, 0, 0, .55);
 }
 
-/* Alla pressione il bottone resta la stessa singola superficie. */
+/* Alla pressione il bottone resta com'e', spessore compreso. */
 button[class]:active,
 button:not([class]):active,
 .btn:active {
   box-shadow:
     var(--edge-lit),
+    var(--lift-edge),
     var(--shadow-card),
     var(--button-glow);
 }
