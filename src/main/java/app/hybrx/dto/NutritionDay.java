@@ -38,12 +38,31 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
      * @param custom true when at least one of these is a figure the athlete set themselves rather
      *               than one derived from their profile - the card says so, because a number you
      *               typed and a number we guessed deserve different amounts of trust
+     * @param apart  true when the calories the athlete typed and the calories of the macros are more
+     *               than 100 kcal apart (Davide, 25/09, S-078): the card shows a warning, and the
+     *               coaches measure what was eaten against the calories
      */
     public record Targets(Integer kcal, Integer carbsG, Integer proteinG, Integer fatG,
-            boolean custom) {
+            boolean custom, boolean apart) {
+
+        /**
+         * The line every coach that reads the targets adds when they are {@link #apart}: one
+         * sentence, written once, so the chat and the home cannot say it two ways.
+         */
+        public static final String APART_FOR_THE_COACH = "- The athlete's own macro targets do not add up"
+                + " to their calorie target: measure what they eat against the calories, which the rest"
+                + " depends on, and do not recompute the macros for them.\n";
 
         public boolean exist() {
             return kcal != null;
+        }
+
+        /** What the three macro targets are worth in kcal, for the warning that names both numbers. */
+        public Integer macroKcal() {
+            if (carbsG == null || proteinG == null || fatG == null) {
+                return null;
+            }
+            return proteinG * 4 + carbsG * 4 + fatG * 9;
         }
     }
 

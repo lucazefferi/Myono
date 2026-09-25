@@ -91,23 +91,87 @@ class NutritionTargetsTest {
     }
 
     // ---------- the athlete's own ceilings ----------
+    //
+    // Le regole di Davide (25/09, S-078): quello che l'atleta non tocca resta stimato e non va mai a
+    // zero; se cambia solo le calorie le proteine restano stimate e il resto si divide fra
+    // carboidrati e grassi come nella stima; carboidrati mai sotto 3 g/kg, grassi mai sotto 0,8 g/kg;
+    // l'obiettivo di calorie segue i macronutrienti; oltre 100 kcal di differenza fra le calorie
+    // scritte e quelle dei macro, un avviso.
+
+    private static final AthleteProfile EIGHTY_KG = profile("80", "180", LocalDate.of(1990, 5, 1));
+
+    private static int kcalOf(NutritionTargets.Targets targets) {
+        return targets.proteinG() * 4 + targets.carbsG() * 4 + targets.fatG() * 9;
+    }
 
     /**
-     * The point of the whole feature: the estimate is a starting point, not a verdict. Somebody
-     * eating 2 g/kg of protein knows something about themselves the formula does not.
+     * Il difetto di S-078: con 2000 kcal scritte a mano le barre restavano quelle della stima e
+     * sommavano 2744 kcal. La carta diceva due cose che non tornavano.
      */
     @Test
-    @DisplayName("one overridden field replaces only itself")
-    void overrideReplacesOneFieldAtATime() {
-        var derived = targets.forProfile(profile("80", "180", LocalDate.of(1990, 5, 1)), List.of());
+    @DisplayName("calories alone: protein stays estimated, carbohydrate and fat share the rest as the estimate does")
+    void caloriesAloneSplitTheRestInTheEstimatesProportion() {
+        var estimate = targets.forProfile(EIGHTY_KG, List.of());
 
-        var own = new MacroTargetForm(null, 200, null, null);
-        var result = derived.overriddenBy(own);
+        var result = targets.forAthlete(EIGHTY_KG, List.of(), new MacroTargetForm(2400, null, null, null));
+
+        assertThat(result.kcal()).isEqualTo(2400);
+        assertThat(result.proteinG()).isEqualTo(estimate.proteinG());
+        assertThat(kcalOf(result)).isCloseTo(2400, org.assertj.core.data.Offset.offset(8));
+        double estimateShare = estimate.carbsG() * 4.0 / (estimate.carbsG() * 4 + estimate.fatG() * 9);
+        double share = result.carbsG() * 4.0 / (result.carbsG() * 4 + result.fatG() * 9);
+        assertThat(share).isCloseTo(estimateShare, org.assertj.core.data.Offset.offset(0.01));
+        assertThat(result.apart()).isFalse();
+    }
+
+    @Test
+    @DisplayName("carbohydrate never below 3 g/kg and fat never below 0.8 g/kg, and then the card warns")
+    void theFloorsHoldAndTheCardSaysTheSumIsApart() {
+        var result = targets.forAthlete(EIGHTY_KG, List.of(), new MacroTargetForm(1500, null, null, null));
+
+        assertThat(result.carbsG()).isGreaterThanOrEqualTo(240);
+        assertThat(result.fatG()).isGreaterThanOrEqualTo(64);
+        assertThat(result.kcal()).isEqualTo(1500);
+        assertThat(result.apart()).isTrue();
+    }
+
+    @Test
+    @DisplayName("what the athlete leaves alone never goes to zero, however little room they leave")
+    void untouchedFiguresNeverGoToZero() {
+        var result = targets.forAthlete(EIGHTY_KG, List.of(), new MacroTargetForm(800, 200, null, null));
+
+        assertThat(result.carbsG()).isGreaterThanOrEqualTo(240);
+        assertThat(result.fatG()).isGreaterThanOrEqualTo(64);
+    }
+
+    /** L'obiettivo di calorie segue i macronutrienti: più proteine sono più calorie, non meno carboidrati. */
+    @Test
+    @DisplayName("one macro typed replaces only itself, and the calorie target follows the macros")
+    void oneMacroTypedAndTheCaloriesFollow() {
+        var estimate = targets.forProfile(EIGHTY_KG, List.of());
+
+        var result = targets.forAthlete(EIGHTY_KG, List.of(), new MacroTargetForm(null, 200, null, null));
 
         assertThat(result.proteinG()).isEqualTo(200);
-        assertThat(result.kcal()).isEqualTo(derived.kcal());
-        assertThat(result.carbsG()).isEqualTo(derived.carbsG());
-        assertThat(result.fatG()).isEqualTo(derived.fatG());
+        assertThat(result.carbsG()).isEqualTo(estimate.carbsG());
+        assertThat(result.fatG()).isEqualTo(estimate.fatG());
+        assertThat(result.kcal()).isEqualTo(kcalOf(result));
+        assertThat(result.apart()).isFalse();
+    }
+
+    @Test
+    @DisplayName("calories and macros both typed: kept as written, and a warning past 100 kcal apart")
+    void bothTypedAreKeptAndWarnPastAHundred() {
+        var apart = targets.forAthlete(EIGHTY_KG, List.of(), new MacroTargetForm(2000, 150, 400, 80));
+        assertThat(apart.kcal()).isEqualTo(2000);
+        assertThat(apart.carbsG()).isEqualTo(400);
+        assertThat(apart.apart()).isTrue();
+
+        // 150*4 + 400*4 + 80*9 = 2920
+        assertThat(targets.forAthlete(EIGHTY_KG, List.of(), new MacroTargetForm(2900, 150, 400, 80)).apart())
+                .isFalse();
+        assertThat(targets.forAthlete(EIGHTY_KG, List.of(), new MacroTargetForm(2819, 150, 400, 80)).apart())
+                .isTrue();
     }
 
     /**
@@ -117,10 +181,10 @@ class NutritionTargetsTest {
     @Test
     @DisplayName("an empty override changes nothing")
     void emptyOverrideKeepsEveryDerivedFigure() {
-        var derived = targets.forProfile(profile("80", "180", LocalDate.of(1990, 5, 1)), List.of());
+        var derived = targets.forProfile(EIGHTY_KG, List.of());
 
-        assertThat(derived.overriddenBy(new MacroTargetForm())).isEqualTo(derived);
-        assertThat(derived.overriddenBy(null)).isEqualTo(derived);
+        assertThat(targets.forAthlete(EIGHTY_KG, List.of(), new MacroTargetForm())).isEqualTo(derived);
+        assertThat(targets.forAthlete(EIGHTY_KG, List.of(), null)).isEqualTo(derived);
     }
 
     /**
@@ -131,13 +195,16 @@ class NutritionTargetsTest {
     @Test
     @DisplayName("an override stands on its own when there is no estimate to override")
     void overrideWorksWithoutAProfile() {
-        var none = targets.forProfile(profile(null, "180", LocalDate.of(1990, 5, 1)), List.of());
-        assertThat(none).isEqualTo(NutritionTargets.Targets.none());
+        var noWeight = profile(null, "180", LocalDate.of(1990, 5, 1));
 
-        var result = none.overriddenBy(new MacroTargetForm(2500, null, null, null));
+        var result = targets.forAthlete(noWeight, List.of(), new MacroTargetForm(2500, null, null, null));
 
         assertThat(result.kcal()).isEqualTo(2500);
         assertThat(result.proteinG()).isNull();
+        assertThat(result.apart()).isFalse();
+        // Tre macro scritti e nessuna caloria: le calorie seguono anche qui.
+        assertThat(targets.forAthlete(noWeight, List.of(), new MacroTargetForm(null, 100, 200, 50)).kcal())
+                .isEqualTo(1650);
     }
 
     /**

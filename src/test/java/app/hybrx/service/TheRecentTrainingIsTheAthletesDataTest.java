@@ -92,7 +92,7 @@ class TheRecentTrainingIsTheAthletesDataTest {
                 new AthleteNow(ZoneId.of("Europe/Rome"), today, LocalTime.of(10, 0)));
         NutritionService nutrition = mock(NutritionService.class);
         when(nutrition.today(athlete)).thenReturn(new NutritionDay(today, List.of(),
-                new NutritionDay.Targets(null, null, null, null, false)));
+                new NutritionDay.Targets(null, null, null, null, false, false)));
         UserService users = mock(UserService.class);
         when(users.getGoalsForm(athlete)).thenReturn(new GoalsForm());
         WeightLogService weights = mock(WeightLogService.class);

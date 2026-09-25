@@ -25,7 +25,7 @@ public record NutritionHistoryDay(LocalDate day, int kcal, BigDecimal carbsG, Bi
     public static NutritionHistoryDay of(LocalDate day, List<NutritionDay.Entry> entries) {
         // No targets, so a Targets with nothing in it: this is only ever asked for its totals.
         NutritionDay totals = new NutritionDay(day, entries,
-                new NutritionDay.Targets(null, null, null, null, false));
+                new NutritionDay.Targets(null, null, null, null, false, false));
         return new NutritionHistoryDay(day, totals.totalKcal(), totals.totalCarbsG(),
                 totals.totalProteinG(), totals.totalFatG(), entries.size());
     }

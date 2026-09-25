@@ -197,6 +197,15 @@
         <a th:href="@{/profile}" th:text="#{nutrition.noTarget.link}">Open profile</a>
     </p>
 
+    <!--/* Le calorie scritte e quelle dei macro non tornano (Davide, 25/09, S-078): prima la carta
+         mostrava 2000 kcal sopra barre che ne valevano 2744 senza una parola, e sembrava un conto
+         sbagliato dell'applicazione. Un avviso che resta, non un toast, sopra le barre: e' li' che
+         si vede la differenza. Il cibo si misura sulle calorie finche' l'avviso e' acceso. */-->
+    <p class="alert alert-notice nutrition-apart" role="status" th:if="${nutrition.targets().apart()}"
+       th:text="#{nutrition.targets.apart(${nutrition.targets().kcal()}, ${nutrition.targets().macroKcal()})}">
+        Your calorie target is 2000 kcal but your macros add up to 2744 kcal.
+    </p>
+
     <!--/* data-when-seen: le quattro barre crescono da sinistra quando la lista entra nello
          schermo, mai prima. La larghezza resta quella della classe fill-N; l'animazione va da zero
          a quella, quindi senza script la barra e' semplicemente piena. */-->

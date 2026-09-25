@@ -1074,6 +1074,9 @@ public class DashboardCommentService {
                             .append(today.targets().proteinG()).append(" g protein, ")
                             .append(today.targets().carbsG()).append(" g carbohydrate, ")
                             .append(today.targets().fatG()).append(" g fat\n");
+                    if (today.targets().apart()) {
+                        text.append(NutritionDay.Targets.APART_FOR_THE_COACH);
+                    }
                 }
                 text.append("- Meals logged today: ").append(today.entries().size()).append('\n');
                 appendYesterdaysEating(text, userId, today.day());

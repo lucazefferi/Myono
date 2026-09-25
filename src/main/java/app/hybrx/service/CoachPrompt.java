@@ -651,6 +651,9 @@ public class CoachPrompt {
                     .append(today.targets().proteinG()).append(" g protein, ")
                     .append(today.targets().carbsG()).append(" g carbohydrate, ")
                     .append(today.targets().fatG()).append(" g fat\n");
+            if (today.targets().apart()) {
+                block.append(NutritionDay.Targets.APART_FOR_THE_COACH);
+            }
         }
 
         return block.toString();

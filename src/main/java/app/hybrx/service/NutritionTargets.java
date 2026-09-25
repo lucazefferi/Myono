@@ -26,11 +26,12 @@ import org.springframework.stereotype.Service;
  * not be.
  *
  * <p><b>The athlete has the last word.</b> Each of the four figures can be replaced with their own,
- * one at a time, and {@link Targets#overriddenBy} is where that happens. The estimate is a starting
+ * one at a time, and {@link #forAthlete} is where that happens. The estimate is a starting
  * point, not a verdict: somebody eating 2 g/kg of protein wants 180 g on the bar rather than the
  * 150 g this formula computes, and they know something about themselves that a formula does not. The
  * derived numbers stay derived for every field they leave alone, so correcting their weight still
- * moves everything they have not pinned.
+ * moves everything they have not pinned. How the four hold together once one of them is typed is
+ * Davide's rule of 25/09, written on {@link #forAthlete}.
  */
 @Service
 public class NutritionTargets {
@@ -68,11 +69,22 @@ public class NutritionTargets {
     /** Share of the day's energy from fat, at the lower end of the healthy range. */
     private static final double FAT_ENERGY_SHARE = 0.25;
 
-    /** Millilitres of water per kilogram per day, before accounting for sweat. */
+    /** Davide, 25/09: the carbohydrate an athlete's own calorie target never pushes below, per kg. */
+    static final double MIN_CARBS_G_PER_KG = 3.0;
 
-    private static final int KCAL_PER_G_PROTEIN = 4;
-    private static final int KCAL_PER_G_CARB = 4;
-    private static final int KCAL_PER_G_FAT = 9;
+    /** And the fat, for the same reason. */
+    static final double MIN_FAT_G_PER_KG = 0.8;
+
+    /**
+     * How far typed calories and the calories of the macros may be apart before the card says so.
+     *
+     * <p>Davide, 25/09: ±100 kcal a day. Below that it is rounding and grams typed in round numbers.
+     */
+    static final int KCAL_APART = 100;
+
+    static final int KCAL_PER_G_PROTEIN = 4;
+    static final int KCAL_PER_G_CARB = 4;
+    static final int KCAL_PER_G_FAT = 9;
 
     /**
      * The day's targets, adjusted for what the athlete has said they are training for, or
@@ -130,6 +142,78 @@ public class NutritionTargets {
         int carbs = Math.max(0, remaining / KCAL_PER_G_CARB);
 
         return new Targets(kcal, carbs, protein, fat);
+    }
+
+    /**
+     * The targets the card measures against: the estimate, with the athlete's own figures in it.
+     *
+     * <p>Le regole sono di Davide (25/09, scan S-078). Prima ogni campo scritto sostituiva solo sé
+     * stesso: con 2000 kcal scritte a mano le tre barre restavano quelle della stima e sommavano
+     * 2744 kcal, e la carta diceva due cose che non tornavano. Adesso:
+     * <ul>
+     *   <li>quello che l'atleta non tocca resta stimato;</li>
+     *   <li>se scrive le calorie, le proteine restano stimate (dipendono dal peso) e quello che
+     *       avanza va a carboidrati e grassi nella proporzione della stima - o tutto a quello dei due
+     *       che non ha scritto;</li>
+     *   <li>in quella ripartizione i carboidrati non scendono sotto {@value #MIN_CARBS_G_PER_KG} g/kg
+     *       e i grassi sotto {@value #MIN_FAT_G_PER_KG} g/kg, così un obiettivo basso non porta
+     *       mai a zero una barra;</li>
+     *   <li>senza calorie scritte l'obiettivo di calorie segue i macronutrienti: più proteine sono
+     *       più calorie, non meno carboidrati;</li>
+     *   <li>con le calorie scritte restano quelle, anche quando i macro non ci stanno dentro: è il
+     *       caso di {@link Targets#apart()}, e la carta lo dice. Il cibo si misura sulle calorie,
+     *       perché da loro dipende tutto il resto.</li>
+     * </ul>
+     *
+     * <p>Le soglie valgono solo dove l'applicazione ripartisce le calorie scritte, non sulla stima:
+     * applicate al peso di un atleta di 150 kg a dieta, 3 g/kg di carboidrati e 0,8 g/kg di grassi
+     * portano la stima da circa 2200 a oltre 4000 kcal. Estenderle alla stima è una domanda per
+     * Davide, e finché non risponde la stima resta quella di prima.
+     *
+     * @param own the athlete's own figures, any of them null; null or empty means the estimate
+     */
+    public Targets forAthlete(AthleteProfile profile, List<AthleteGoal> goals, MacroTargetForm own) {
+        Targets estimate = forProfile(profile, goals);
+        if (own == null || !own.hasAny()) {
+            return estimate;
+        }
+        Integer protein = own.getProteinG() != null ? own.getProteinG() : estimate.proteinG();
+        Integer carbs = own.getCarbsG();
+        Integer fat = own.getFatG();
+        boolean splitsTheCalories = own.getKcal() != null && estimate.kcal() != null
+                && (carbs == null || fat == null);
+        if (splitsTheCalories) {
+            int left = own.getKcal() - protein * KCAL_PER_G_PROTEIN
+                    - (carbs == null ? 0 : carbs * KCAL_PER_G_CARB)
+                    - (fat == null ? 0 : fat * KCAL_PER_G_FAT);
+            double carbShare = carbs != null ? 0 : fat != null ? 1 : shareOfCarbs(estimate);
+            double weight = profile.weightKg().doubleValue();
+            if (carbs == null) {
+                carbs = Math.max((int) Math.ceil(MIN_CARBS_G_PER_KG * weight),
+                        (int) Math.round(left * carbShare / KCAL_PER_G_CARB));
+            }
+            if (fat == null) {
+                fat = Math.max((int) Math.ceil(MIN_FAT_G_PER_KG * weight),
+                        (int) Math.round(left * (1 - carbShare) / KCAL_PER_G_FAT));
+            }
+        } else {
+            carbs = carbs != null ? carbs : estimate.carbsG();
+            fat = fat != null ? fat : estimate.fatG();
+        }
+        Integer kcal = own.getKcal();
+        if (kcal == null) {
+            kcal = protein != null && carbs != null && fat != null
+                    ? protein * KCAL_PER_G_PROTEIN + carbs * KCAL_PER_G_CARB + fat * KCAL_PER_G_FAT
+                    : estimate.kcal();
+        }
+        return new Targets(kcal, carbs, protein, fat);
+    }
+
+    /** Carbohydrate's part of the energy carbohydrate and fat share in the estimate. */
+    private static double shareOfCarbs(Targets estimate) {
+        double carbKcal = estimate.carbsG() * (double) KCAL_PER_G_CARB;
+        double both = carbKcal + estimate.fatG() * (double) KCAL_PER_G_FAT;
+        return both <= 0 ? 0.5 : carbKcal / both;
     }
 
     /**
@@ -205,23 +289,19 @@ public class NutritionTargets {
         }
 
         /**
-         * These targets with the athlete's own figures in place of the derived ones.
+         * True when the calorie target and the calories of the three macros are more than
+         * {@value NutritionTargets#KCAL_APART} kcal apart - which happens only when the athlete typed
+         * the calories, since otherwise the calories follow the macros.
          *
-         * <p>Field by field, so overriding protein alone leaves the rest derived. It also works when
-         * there was no estimate at all: an athlete with no weight on their profile who types their
-         * own energy target gets a bar for it, and null bars for everything they did not type —
-         * which is better than telling them to fill in a profile field to see a number they already
-         * know.
+         * <p>The card shows a warning then: a total of 2000 over bars worth 2744 was S-078, and
+         * without a word it reads as a fault of the application rather than two numbers of theirs.
          */
-        public Targets overriddenBy(MacroTargetForm own) {
-            if (own == null || !own.hasAny()) {
-                return this;
+        public boolean apart() {
+            if (kcal == null || carbsG == null || proteinG == null || fatG == null) {
+                return false;
             }
-            return new Targets(
-                    own.getKcal() != null ? own.getKcal() : kcal,
-                    own.getCarbsG() != null ? own.getCarbsG() : carbsG,
-                    own.getProteinG() != null ? own.getProteinG() : proteinG,
-                    own.getFatG() != null ? own.getFatG() : fatG);
+            int ofTheMacros = proteinG * KCAL_PER_G_PROTEIN + carbsG * KCAL_PER_G_CARB + fatG * KCAL_PER_G_FAT;
+            return Math.abs(kcal - ofTheMacros) > KCAL_APART;
         }
     }
 }

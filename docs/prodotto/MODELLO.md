@@ -33,7 +33,8 @@ istruzioni di ogni superficie della tabella. Dopo, in chat e sui riquadri della 
 vengono il registro (il tu o il lei e il tono), la lingua e, in chat, i blocchi dei dati dell'atleta
 con le loro istruzioni di lettura: come leggere l'andamento del peso («se si allontana
 dall'obiettivo, di' cosa cambiare»), quanto resta da mangiare rispetto all'obiettivo che l'app già
-mostra, le regole del recupero. Nessuna allarga quello che il blocco della salute vieta: il resto
+mostra (e, quando calorie e macro scritti dall'atleta non tornano, una riga che dice di misurare il
+cibo sulle calorie e di non ricalcolare i macro: Davide, 25/09, S-078), le regole del recupero. Nessuna allarga quello che il blocco della salute vieta: il resto
 rispetto all'obiettivo è il consiglio generico ammesso qui sotto. *(Diceva «l'ultimo blocco», poi «dopo
 vengono solo dati», poi «niente sulla salute»: i blocchi dei dati hanno istruzioni loro - scan, giri
 5, 6 e 7.)*

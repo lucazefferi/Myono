@@ -1274,7 +1274,7 @@ raggruppano.
   in 60 giorni; `WeightTrendPrompt.java:39` la scrive come «over the last 7 days».
 
 ### S-078 — Obiettivo calorico scritto a mano: carboidrati e grassi restano quelli della stima
-**MEDIO · VERIFICATO dal subagente (banco) · IN SOSPESO per Davide (23/09 - «78 lascia per Davide»; la domanda è in `docs/lavoro/DA-FARE.md` §13.6)**
+**MEDIO · VERIFICATO dal subagente (banco) · CORRETTO (25/09, regola di Davide: `NutritionTargets.forAthlete` ripartisce le calorie scritte fra carboidrati e grassi come nella stima, con soglie di 3 g/kg e 0,8 g/kg; le calorie seguono i macro; oltre 100 kcal di differenza la carta mostra un avviso. `NutritionTargetsTest`, `TheNutritionCardWarnsWhenTargetsDisagreeTest`, viste fallire)**
 
 - `NutritionTargets.java:234`: con 2000 kcal fissate le barre sommano 2744 kcal.
 

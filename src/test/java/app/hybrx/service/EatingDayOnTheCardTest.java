@@ -70,7 +70,7 @@ class EatingDayOnTheCardTest {
         when(users.getMacroTargets(ATHLETE)).thenReturn(new MacroTargetForm());
         when(clock.today(profile)).thenReturn(CALENDAR_DAY);
         when(clock.dayOfEating(profile)).thenReturn(DAY_OF_EATING);
-        when(targets.forProfile(any(), anyList()))
+        when(targets.forAthlete(any(), anyList(), any()))
                 .thenReturn(new NutritionTargets.Targets(2000, 278, 185, 66));
         when(entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(ATHLETE, DAY_OF_EATING))
                 .thenReturn(List.of());

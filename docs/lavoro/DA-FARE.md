@@ -794,7 +794,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 19** — CRITICO 0 · ALTO 2 · MEDIO 6 · BASSO 9 · altre 2
+**Aperte: 18** — CRITICO 0 · ALTO 2 · MEDIO 5 · BASSO 9 · altre 2
 **Critiche e alte ancora aperte:** S-002, S-131
 <!-- scan-memo:end -->
 
@@ -934,7 +934,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.3** | I file `.FIT` | si buttano appena importati: niente volume, niente traccia GPS conservata | **fatto** (23/09) |
 | **13.4** | La lettura degli esercizi chiesta da una pagina, una volta ogni mezz'ora | **in sospeso per Davide** (23/09): vedi §13.4 | Davide decide se accorciarla |
 | **13.5** | Tre margini del modello calorico (scan S-080) | **in sospeso per Davide** (23/09): vedi §13.5 | Davide decide le tre regole |
-| **13.6** | Obiettivo calorico scritto a mano e macro (scan S-078) | **in sospeso per Davide** (23/09): vedi §13.6 | Davide decide come si ripartiscono |
+| **13.6** | Obiettivo calorico scritto a mano e macro (scan S-078) | **fatto** (25/09) | resta una domanda per Davide: le soglie anche sulla stima? |
 | **13.7** | Controllare ogni tanto quanto costa aprire la home (scan S-042) | **promemoria** (23/09): vedi §13.7 | a ogni crescita degli atleti, e quando la soglia va rossa |
 | **13.8** | Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) | **da fare** (23/09): vedi §13.8 | l'account del fornitore email e il DNS di `hybrx.it` |
 | **13.9** | Chiudere l'accesso pubblico al database (scan S-003) | **rimandato** (23/09): vedi §13.9 | una decisione di Luca |
@@ -1018,20 +1018,18 @@ aperta per ore, quale durata vale per una registrata dopo, a che ora finisce la 
 Lasciata in sospeso il 23/09 perché la decide Davide (*«80 deve vedere Davide»*). **Se non si decide**
 restano com'è: tre numeri sbagliati in casi rari, sullo schermo e nel prompt dei coach.
 
-### 13.6 Obiettivo calorico scritto a mano: carboidrati e grassi (scan S-078) — *in sospeso per Davide*
+### 13.6 Obiettivo calorico scritto a mano: carboidrati e grassi (scan S-078) — *fatto il 25/09*
 
-**Cos'è.** Chi scrive a mano il proprio obiettivo di calorie (per esempio 2000 kcal) cambia solo quel
-numero: proteine, carboidrati e grassi restano quelli della stima automatica (`NutritionTargets`).
-Le tre barre dei macronutrienti, convertite in calorie, sommano allora 2744 kcal sotto un obiettivo di
-2000 - la carta dice due cose che non tornano.
+**Cos'era.** Chi scriveva a mano l'obiettivo di calorie cambiava solo quel numero, e le tre barre
+sommavano 2744 kcal sotto un obiettivo di 2000.
 
-**La proposta di partenza.** Tenere ferme le proteine (dipendono dal peso) e ripartire il resto fra
-carboidrati e grassi nella stessa proporzione della stima; chi scrive a mano anche i macro li tiene
-come li ha scritti. **La domanda per Davide** è se la ripartizione è questa o un'altra.
+**Come è andata.** Davide ha deciso il 25/09, e la regola è in `docs/DECISIONI.md`, sezione
+«2026-09-25 (13)»: proteine stimate, il resto diviso come nella stima, soglie di 3 g/kg e 0,8 g/kg,
+calorie che seguono i macro, un avviso oltre 100 kcal di differenza.
 
-**Perché è ferma.** È una regola di nutrizione, non un difetto di codice. Lasciata in sospeso il 23/09
-(*«78 lascia per Davide»*). **Se non si decide** resta com'è: con un obiettivo scritto a mano le barre
-non sommano al totale, sullo schermo e nel prompt dei coach.
+**Resta una domanda per Davide.** Le soglie valgono solo dove l'app ripartisce le calorie scritte.
+Sulla stima alzerebbero di molto le calorie di un atleta pesante a dieta: 150 kg, da circa 2200 a oltre
+4000 kcal. **Se non si decide**, la stima resta quella di prima.
 
 ### 13.7 Controllare ogni tanto quanto costa aprire la home (scan S-042) — *promemoria*
 

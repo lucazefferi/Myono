@@ -111,14 +111,14 @@ public class NutritionService {
         MacroTargetForm own = users.getMacroTargets(userId);
         var profile = users.getProfile(userId);
         LocalDate day = clock.dayOfEating(profile);
-        var targetsForDay = targets.forProfile(profile, goals.findFor(userId)).overriddenBy(own);
+        var targetsForDay = targets.forAthlete(profile, goals.findFor(userId), own);
         List<NutritionDay.Entry> rows =
                 entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(userId, day).stream()
                         .map(NutritionService::toEntry)
                         .toList();
         return new NutritionDay(day, rows, new NutritionDay.Targets(targetsForDay.kcal(),
                 targetsForDay.carbsG(), targetsForDay.proteinG(), targetsForDay.fatG(),
-                own.hasAny()));
+                own.hasAny(), targetsForDay.apart()));
     }
 
     /**
@@ -134,8 +134,7 @@ public class NutritionService {
     public List<String> evidence(UUID userId, int days) {
         var profile = users.getProfile(userId);
         LocalDate today = clock.dayOfEating(profile);
-        var effective = targets.forProfile(profile, goals.findFor(userId))
-                .overriddenBy(users.getMacroTargets(userId));
+        var effective = targets.forAthlete(profile, goals.findFor(userId), users.getMacroTargets(userId));
         return NutritionEvidence.of(
                 entries.findByUserIdAndLoggedOnBetweenOrderByLoggedOnDesc(
                         userId, today.minusDays(days - 1L), today),
@@ -154,7 +153,7 @@ public class NutritionService {
     public NutritionDay.Targets estimatedTargets(UUID userId) {
         var estimate = targets.forProfile(users.getProfile(userId), goals.findFor(userId));
         return new NutritionDay.Targets(estimate.kcal(), estimate.carbsG(), estimate.proteinG(),
-                estimate.fatG(), false);
+                estimate.fatG(), false, false);
     }
 
     /**

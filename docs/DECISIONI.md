@@ -217,6 +217,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 — La carta di palestra ha quattro riquadri fissi, e le sue calorie vengono dal lavoro
 - 2026-09-23 — Calorie totali sulla carta, attive nel monitor: lo standard di Garmin
 - 2026-09-23 — Corsa, camminata ed escursione: le calorie dalla strada fatta
+- 2026-09-25 (13) — Calorie e macronutrienti scritti a mano tengono insieme, decisi da Davide
 
 ### Interfaccia e marchio
 
@@ -19805,3 +19806,30 @@ restano giusti.
 **Le diagnosi (S-126).** Il coach parla degli infortuni che l'atleta ha già nominato, e niente
 diagnosi. Da oggi lo tiene anche il server, con il secondo controllo. Suggerire una diagnosi con un
 avviso in maiuscolo aspetta Luca e un legale.
+
+## 2026-09-25 (13) — Calorie e macronutrienti scritti a mano tengono insieme, decisi da Davide
+
+**Cosa non andava (S-078).** Ogni campo scritto a mano sostituiva solo sé stesso. Con 2000 kcal
+scritte, le tre barre restavano quelle della stima e sommavano 2744 kcal: la carta diceva due cose
+che non tornavano, sullo schermo e nel prompt dei coach. Era ferma dal 23/09 in attesa di Davide
+(DA-FARE §13.6).
+
+**La regola di Davide, 25/09** (`NutritionTargets.forAthlete`):
+- quello che l'atleta non tocca resta stimato, e non va mai a zero;
+- se cambia solo le calorie, le proteine restano stimate e il resto si divide fra carboidrati e grassi
+  nella proporzione della stima; se ha scritto uno dei due, l'altro prende quello che avanza;
+- in quella ripartizione i carboidrati non scendono sotto 3 g/kg e i grassi sotto 0,8 g/kg;
+- senza calorie scritte, l'obiettivo di calorie segue i macronutrienti: più proteine sono più
+  calorie, non meno carboidrati;
+- con le calorie scritte restano quelle. Se differiscono di oltre 100 kcal dai macro, la carta mostra
+  un avviso con i due numeri (`nutrition.targets.apart`), e i coach ricevono una riga che dice di
+  misurare il cibo sulle calorie (`NutritionDay.Targets.APART_FOR_THE_COACH`).
+
+**Cosa non si fa, e perché.** Le soglie valgono solo dove l'applicazione ripartisce le calorie scritte
+dall'atleta, non sulla stima. Applicate alla stima, 3 g/kg e 0,8 g/kg sul peso di un atleta di 150 kg
+a dieta la portano da circa 2200 a oltre 4000 kcal. È una domanda per Davide; finché non risponde, la
+stima resta quella di prima.
+
+**Le prove.** `NutritionTargetsTest`: cinque casi nuovi, visti fallire sul comportamento di prima.
+`TheNutritionCardWarnsWhenTargetsDisagreeTest` rende la carta e cerca l'avviso con i due numeri; senza
+l'avviso va rossa. Guardata a 360 px nei due temi.
