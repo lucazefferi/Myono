@@ -3,23 +3,17 @@
   The top of the dashboard: the readiness ring, the load figures it is made of,
   and the greeting.
 
-  It is a fragment rather than inline markup for one reason. When a background
-  import finishes, the job list at the bottom of the page updates itself - and
-  these numbers, which the import has just changed, did not. The athlete saw
-  "COMPLETED" while the ring above still showed yesterday's score.
-
-  The import poller now returns this fragment alongside the job list, marked
-  hx-swap-oob, on the one response where the last job finishes. HTMX swaps it in
-  by id without touching anything else. No extra request, no polling of the
-  dashboard itself, and nothing to reload by hand.
-
-  The `oob` parameter is what distinguishes the two callers: the dashboard renders
-  it plain, the poller renders it as an out-of-band swap.
+  It used to have two callers: the dashboard, and the import poller, which sent
+  it back as an out-of-band swap when the last job finished so the ring caught
+  up with the import. The job list has lived on /import alone for a while, so
+  that swap had no page to land on; it was removed on 26/09 (DECISIONI
+  2026-09-26 (1)). The file stays a fragment because the tiles it draws are
+  fragments of their own, rendered by name in the tests.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<th:block th:fragment="hero(oob, checkUp)">
+<th:block th:fragment="hero(checkUp)">
 <!--/*
   The readiness ring is the first thing on the page.
 
@@ -34,8 +28,7 @@
   starts at twelve o'clock. The offset travels as an SVG presentation
   attribute, not a style attribute, which is what lets it survive our CSP.
 */-->
-<section class="hero" id="load"
-         th:attr="hx-swap-oob=${oob} ? 'true' : null">
+<section class="hero" id="load">
 
     <!--/*
       The greeting is the page's heading, and the wordmark is gone from here.
@@ -288,12 +281,8 @@
 
         <!--/* The pending Check-up belongs immediately under the readiness state word: first the
              objective label (rested, tired, warning), then the optional subjective report. Home
-             passes the card as a slot; an import refresh preserves it by stable id without putting
-             health-adjacent values into the poll response. */-->
-        <th:block th:unless="${oob}">
-            <th:block th:insert="${checkUp}"></th:block>
-        </th:block>
-        <section id="daily-check-in" hx-preserve="true" th:if="${oob}"></section>
+             passes the card as a slot. */-->
+        <th:block th:insert="${checkUp}"></th:block>
 
 
         <!--/*

@@ -77,7 +77,7 @@ class FigureStyleTest {
                 .as("and it finishes exactly on the value it read")
                 .contains("scrivi(element, parti, parti.target);");
         assertThat(js)
-                .as("once per element: the hero is swapped in again on every import poll")
+                .as("once per element: an HTMX swap can reach a figure that was already counted")
                 .contains("element.dataset.countupDone");
     }
 

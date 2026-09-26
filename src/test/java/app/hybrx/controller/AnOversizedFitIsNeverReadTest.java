@@ -20,10 +20,6 @@ import app.hybrx.dto.UploadResult;
 import app.hybrx.model.Role;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
-import app.hybrx.service.DailyEnergyService;
-import app.hybrx.service.DashboardCommentService;
-import app.hybrx.service.DashboardService;
-import app.hybrx.service.HealthStepsService;
 import app.hybrx.service.ImportJobService;
 import app.hybrx.service.UploadService;
 import app.hybrx.util.RateLimiter;
@@ -50,9 +46,7 @@ class AnOversizedFitIsNeverReadTest {
         RateLimiter limiter = mock(RateLimiter.class);
         when(limiter.tryConsumeFor(any(), anyString(), anyLong(), any())).thenReturn(true);
         ImportController controller = new ImportController(uploads, mock(ImportJobService.class),
-                mock(DashboardService.class), users, limiter, mock(CurrentAthlete.class),
-                mock(DailyEnergyService.class), mock(HealthStepsService.class),
-                mock(DashboardCommentService.class), 10);
+                users, limiter, 10);
 
         MultipartFile huge = new MockMultipartFile("files", "enorme.fit", "application/octet-stream",
                 new byte[1]) {

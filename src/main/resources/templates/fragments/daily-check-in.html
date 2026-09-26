@@ -2,7 +2,7 @@
 <!--/* Daily check-up: five required taps, optional feedback, no health data in logs. */-->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
-<section class="card daily-checkin-card" id="daily-check-in" data-checkin-card hx-preserve="true"
+<section class="card daily-checkin-card" id="daily-check-in" data-checkin-card
          th:fragment="card"
          th:if="${standaloneCheckUp == true or dailyCheckIn == null}"
          th:classappend="${standaloneCheckUp == true} ? '' : 'daily-checkin-card--home'">

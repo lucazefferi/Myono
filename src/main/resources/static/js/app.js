@@ -3230,8 +3230,10 @@
    *   ogni fotogramma indovinando la lingua dell'atleta. Percentuali, unita' attaccate e una cifra
    *   decimale invece si contano: vedi countUp.
    *
-   * Marked done on the element, because the dashboard's hero is swapped in again when an import
-   * finishes and a number that re-animates on every background poll would be a flicker with no
+   * Marked done on the element, because the same figure can be reached twice: once on load and
+   * again by an htmx:afterSwap whose target contains it. (The dashboard's hero used to be swapped
+   * in again when an import finished; that path is gone, the guard is still what keeps any later
+   * swap from re-counting.) A number that re-animates on every swap would be a flicker with no
    * meaning.
    */
   /*

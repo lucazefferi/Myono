@@ -26,7 +26,7 @@
       Vedi DashboardController.gatherBanners: li aggiunge in coda a quelli del profilo, riletti dal
       model invece che ricalcolati.
     */-->
-    <div th:replace="~{fragments/readiness-hero :: hero(false, ~{fragments/daily-check-in :: card})}"></div>
+    <div th:replace="~{fragments/readiness-hero :: hero(~{fragments/daily-check-in :: card})}"></div>
 
     <!--/*
       L'allenamento aperto, subito sotto l'anello: che scheda e', da quanto va, e la via per tornarci

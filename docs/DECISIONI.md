@@ -301,6 +301,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (20) — I grafici: un valore dove lo tocchi, e il passo in minuti su una scala che segue la corsa
 - 2026-09-25 (23) — Ogni bottone è una tessera da quattro pixel
 - 2026-09-25 (28) — «Gare, eventi e obiettivi» è la prima pagina del mock: un bottone, un foglio a tre passi
+- 2026-09-26 (1) — L'anello della home non si rinfresca più dall'importazione: quella strada non c'era più
 
 ### Mobile e integrazioni
 
@@ -20719,3 +20720,29 @@ nome ha la riga tutta per sé; quello che si taglia, se non ci sta, è la coda d
 stato usa `--accent-text`, quindi segue le sette tavolozze e i due temi (guardato con tutte, 26/09).
 `TheProgrammePageRendersTest.thePlansRenderWithTheirNumbers` chiede la data e il conto nella riga
 piccola e i due stati a destra; vista rossa prima del template.
+
+## 2026-09-26 (1) — L'anello della home non si rinfresca più dall'importazione: quella strada non c'era più
+
+**Prima.** Quando l'ultimo job di un'importazione finiva, la risposta del polling
+(`/import/jobs-fragment`) portava con sé anche la hero della home, come scambio fuori banda
+(`hx-swap-oob`), perché la lista dei job stava sulla home e l'anello sopra di lei restava ai numeri
+di prima (2b, punto 10). Da quando la lista dei job sta solo su `/import`, però, quel ramo non aveva
+più una strada: il polling parte solo da quella pagina, e la hero si rimandava solo a una richiesta
+venuta da `/dashboard` (`showsTheHero`). Codice che nessuno eseguiva, con un costo vero: ogni
+attributo nuovo che la hero legge andava ricordato anche lì (i passi, per esempio, avevano la loro
+riga «per la ragione scritta due righe sopra»), e il piano della home ne avrebbe aggiunti altri.
+
+**Ora.** `ImportController.jobsFragment` rende la lista dei job e basta
+(`fragments/import-jobs :: jobList`); via `jobListRefresh`, `showsTheHero`, l'intestazione
+`HX-Current-URL` e i cinque collaboratori che servivano solo alla hero (il riepilogo della
+dashboard, l'energia, i passi, i commenti dei riquadri, l'atleta). La hero perde il parametro `oob`,
+il segnaposto `hx-preserve` del check-up e l'`hx-preserve` della carta del check-up, che esistevano
+per quello scambio.
+
+**Niente cambia per chi usa l'app**: su `/import` la lista si aggiorna come prima, e sulla home non
+c'è niente da aggiornare perché la lista non c'è. Il contatore dei numeri (`data-countup`) tiene la
+guardia «una volta per elemento», che adesso serve agli scambi HTMX in generale e non più al polling.
+
+**Le prove.** `AnOversizedFitIsNeverReadTest` costruisce il controller con i suoi cinque argomenti;
+`FigureStyleTest` dice la ragione nuova della guardia del contatore. Nessuna prova rendeva il ramo
+tolto: è anche per questo che nessuno se ne era accorto.
