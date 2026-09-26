@@ -87,7 +87,7 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
         when(words.getMessage(eq("programme.goal.hyrox"), any(), any(String.class),
                 any(Locale.class))).thenReturn("Hyrox");
         return sheet.sendTo(new ProgrammeController(programme, cycles, athlete, currentUser, planned,
-                events, mock(app.hybrx.service.AthleteResultService.class), words), redirect);
+                events, mock(app.hybrx.service.AthleteResultService.class), words, new app.hybrx.util.RateLimiter(), 30), redirect);
     }
 
     private void theProgrammeOpens() {
@@ -97,6 +97,12 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
 
     private static EventSheetPost race() {
         return new EventSheetPost(RACE_DAY);
+    }
+
+    /** Una gara dell'atleta gia' segnata, il giorno della gara. */
+    private static app.hybrx.dto.AthleteEventView marked(UUID id) {
+        return new app.hybrx.dto.AthleteEventView(id, RACE_DAY, EventKind.RACE, "Maratona di Verona",
+                null, SportType.RUNNING, 85, null, null);
     }
 
     @Test
@@ -176,7 +182,7 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
         UUID already = UUID.randomUUID();
         // La gara e' dell'atleta: la query con la proprieta' dentro la trova.
         when(events.view(ATHLETE, already, TODAY))
-                .thenReturn(java.util.Optional.of(mock(app.hybrx.dto.AthleteEventView.class)));
+                .thenReturn(Optional.of(marked(already)));
         theProgrammeOpens();
 
         send(race().eventId(already));
@@ -184,6 +190,27 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
         verify(events, never()).markOnce(any(), any(), any(), any(), any(), any(), any(), any());
         verify(cycles).open(eq(ATHLETE), eq(RaceGoal.HYROX), eq(RACE_DAY), any(), any(), any(),
                 any(), org.mockito.ArgumentMatchers.anyBoolean());
+    }
+
+    /**
+     * <b>Il giorno di una gara gia' segnata lo dice la sua riga, non la richiesta.</b> La data in
+     * sola lettura c'era solo nel browser: una richiesta con l'id della Maratona di Verona del 20/12
+     * e il 14 febbraio apriva dodici settimane verso il 14 febbraio, e non segnava niente perche' la
+     * gara risultava gia' segnata - cioe' un programma verso una gara che per il resto
+     * dell'applicazione non esiste, proprio quello che markOnce esiste per evitare.
+     */
+    @Test
+    @DisplayName("arrivando da una gara segnata, il programma va verso il suo giorno")
+    void theMarkedRaceDecidesTheDay() {
+        UUID already = UUID.randomUUID();
+        when(events.view(ATHLETE, already, TODAY)).thenReturn(Optional.of(marked(already)));
+        theProgrammeOpens();
+
+        send(new EventSheetPost(LocalDate.of(2027, 2, 14)).eventId(already).goal("marathon"));
+
+        verify(cycles).open(eq(ATHLETE), eq(RaceGoal.MARATHON), eq(RACE_DAY), any(), any(), any(),
+                any(), anyBoolean());
+        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any(), any(), any());
     }
 
     /**
@@ -259,7 +286,7 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
     void aRefusalFromAMarkedRaceKeepsTheRace() {
         UUID already = UUID.randomUUID();
         when(events.view(ATHLETE, already, TODAY))
-                .thenReturn(Optional.of(mock(app.hybrx.dto.AthleteEventView.class)));
+                .thenReturn(Optional.of(marked(already)));
         when(cycles.open(any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
                 .thenReturn(Optional.empty());
 
@@ -276,7 +303,7 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
     void anUnknownGoalIsAnErrorOfTheSheet() {
         UUID already = UUID.randomUUID();
         when(events.view(ATHLETE, already, TODAY))
-                .thenReturn(Optional.of(mock(app.hybrx.dto.AthleteEventView.class)));
+                .thenReturn(Optional.of(marked(already)));
 
         String where = send(race().goal("xxx").eventId(already));
 

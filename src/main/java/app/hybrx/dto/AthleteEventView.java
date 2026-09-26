@@ -100,6 +100,19 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
         return daysAway == 0;
     }
 
+    /**
+     * Si puo' costruire un programma verso questa data: una gara o un test, e non ancora passata
+     * (oggi compreso).
+     *
+     * <p>E' la regola dell'offerta «Preparala» ({@code AthleteEventController.add}), scritta qui per le
+     * due porte che ricevono l'id di una gara gia' segnata: {@code GET /programma?evento=} e
+     * {@code POST /programma/apri}. Senza la data, un {@code ?evento=} di una gara corsa apriva il
+     * foglio su un giorno che «Costruisci» rifiutava sempre, e il rifiuto rimandava allo stesso foglio.
+     */
+    public boolean canBePrepared() {
+        return kind != null && kind.deservesAPlan() && !isPast();
+    }
+
     /** Quanti giorni, sempre positivi: il verso lo dice la chiave scelta, non il numero. */
     public long days() {
         return Math.abs(daysAway);

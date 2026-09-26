@@ -1025,8 +1025,7 @@ template in un colpo vuol dire non sapere più quale ha rotto cosa. Si parte dal
 scelta), poi le regole del kit entrano in `app.css` e in `src/main/resources/CLAUDE.md`, poi la home,
 che è la pagina dove il guadagno si vede di più (da circa 4.800 punti di altezza a circa 1.800).
 
-**Da decidere prima.**
-- **L'ordine** delle pagine dopo la C.
+**Da decidere prima.** L'ordine è deciso: la home dopo la C (`mock-mobile/PIANO.md`). Restano:
 - **Il menu**: pagina di riquadri, come nel mock, o cassetto laterale con gli stessi gruppi.
 - **Cosa si toglie dalla home**: nel mock restano oggi, la settimana, quattro numeri, il coach e
   l'ultima attività; il monitor nutrizionale, il volume settimanale e i «sette giorni» passano alle
@@ -1048,11 +1047,12 @@ come secondo comando, il comando nel flusso e non fisso sopra la barra, la X sul
 (non «Elimina» nel foglio), la data in sola lettura arrivando da una gara, il riepilogo senza
 articolo, home e storico con le loro parole di oggi.
 
+**Chiuso nella verifica del primo taglio (26/09):** il limite di frequenza su `/programma/apri`, che
+ora conta nel secchio di `/events` (prima un rientro mandato lì scriveva la data senza nessun limite);
+il 500 aprendo un secondo blocco con uno già aperto; il giorno di una gara già segnata, che il server
+ora rilegge dalla riga. Il perché in `docs/DECISIONI.md`, 2026-09-25 (28).
+
 **In lista dopo il primo taglio**, ognuna con il perché e cosa succede se non si fa:
-- **Un limite di frequenza su `/programma/apri`.** `/events` ce l'ha (`app.ratelimit.events-per-hour`),
-  «Costruisci il programma» no: ogni invio apre un blocco e scrive una data. *Se non si fa:* uno
-  script con la sessione può aprire blocchi senza tetto; niente modello di mezzo, quindi niente
-  costo, ma righe senza limite.
 - **I valori scritti non tornano dopo un rifiuto.** Il foglio si riapre al passo giusto con la frase,
   ma i campi sono vuoti (o al ripiego): nome, giorni no, passo. *Se non si fa:* chi sbaglia la data
   al passo 3 riscrive tutto.
@@ -1069,10 +1069,11 @@ articolo, home e storico con le loro parole di oggi.
 - **Le parole di home e storico.** Il comando lì dice ancora «Aggiungi una gara, evento o
   obiettivo», il foglio «Fissa una gara o un evento». *Se non si fa:* due nomi per la stessa cosa,
   finché quelle pagine non passano dal mock.
-- **La riga di un piano a 360 punti.** «108 allenamenti» a destra lascia al nome e alla riga piccola
-  novanta punti: «Mezza m…», «in corso · …». Il foglio del piano ha tutto, ma la riga dice poco. Da
-  decidere: una data corta dal server, o il numero nella riga piccola e lo stato a destra come nel
-  mock. *Se non si fa:* si legge toccando.
+- **La riga di un piano, a 360 e anche a 390 punti.** Il numero a destra («0 allenamenti», «108
+  allenamenti») si prende metà riga: a 390 si legge «Mezza marato…» e «IN CORSO · 14 FE…», a 360
+  «Mezza ma…» e «IN CORSO · 1…», cioè la data sparisce. Il foglio del piano ha tutto, ma la riga
+  dice poco. Da decidere (Luca): una data corta dal server, o il numero nella riga piccola e lo stato
+  a destra come nel mock. *Se non si fa:* si legge toccando.
 
 ---
 

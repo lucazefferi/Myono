@@ -94,10 +94,17 @@ indirizzi (il secondo per `formaction`).
   script.
 - **Il server decide i passi**: quali ci sono (`planSteps`), da quale si parte
   (`data-event-step-first`), quali tipi li hanno (`data-plan-kinds`, da `EventKind.deservesAPlan()`).
-  Nessun elenco di valori scritto nello script.
-- **Il riepilogo e' l'eccezione a «il contenuto lo scrive il server»**: lo compone lo script da
-  quello che si e' appena scelto, con le frasi e i segnaposto che il server lascia sul markup
-  (`%DAY%`, non `__DAY__`: fra due trattini bassi Thymeleaf vede una sua espressione e la valuta).
+  Nessun elenco di valori scritto nello script: nemmeno i giorni della settimana, il cui nome intero
+  viaggia sulla casella (`data-day-name`, da `WeekdayChoice`).
+- **Tre testi sono l'eccezione a «il contenuto lo scrive il server»**: l'occhiello («Passo 1 di 3 ·
+  nome»), il titolo del passo e il riepilogo del passo 3. Li compone lo script dal passo e da quello
+  che si e' appena scelto, con le frasi e i segnaposto che il server lascia sul markup (`%N%`, `%OF%`,
+  `%DAY%`, `%DAYS%`, `%OFF%`; non `__N__`: fra due trattini bassi Thymeleaf vede una sua espressione e
+  la valuta). `OneSheetMarksADateAndBuildsAProgrammeTest` tiene legate le due meta'. L'occhiello conta
+  dal passo da cui si parte: arrivando da una gara e' «Passo 1 di 2».
+- **In fondo, due comandi per riga**: «Indietro» stretto quanto la sua parola, l'altro prende il
+  resto (`.event-sheet-foot`). E' l'eccezione al salva a tutta larghezza: «Costruisci il programma» a
+  360 punti non sta in mezza riga.
 
 **Il salva dice che sta salvando, e poi la spunta.** `Salvataggio…` al posto della parola e
 `.checkin-save-mark` che si scopre: `is-saving` sul bottone, in **cattura** e **senza fermare

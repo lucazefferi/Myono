@@ -29,16 +29,17 @@ class WaitingAnimationTest {
     /**
      * {@code script-src 'self'} and {@code style-src 'self'} with no unsafe-inline. An animation
      * driven by a style attribute or a script tag would be blocked in production and work perfectly
-     * in every test that does not load a browser.
+     * in every test that does not load a browser - which {@code NoTemplateCarriesInlineCodeTest}
+     * refuses for every template. What is left here is the animation's own shape.
      */
     @Test
-    @DisplayName("nothing is animated by inline style or script, which the CSP would block")
+    @DisplayName("nothing is animated by SMIL, and the wait takes the colour of its card")
     void survivesTheContentSecurityPolicy() throws IOException {
         String fragment = read(FRAGMENT);
 
-        assertThat(fragment).doesNotContain("<script").doesNotContain("style=");
-        // SMIL too: <animate> inside SVG is a different mechanism that cannot be turned off by
-        // prefers-reduced-motion, which is the next rule down.
+        // No inline style and no script: NoTemplateCarriesInlineCodeTest, for every template. Here
+        // only what that guard does not know: SMIL - <animate> inside SVG is a different mechanism
+        // that cannot be turned off by prefers-reduced-motion, which is the next rule down.
         assertThat(fragment).doesNotContain("<animate");
         assertThat(fragment)
                 .as("monochrome, so each wait inherits the colour of the card it sits in")

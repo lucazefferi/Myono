@@ -13733,26 +13733,30 @@ h3.session-exercise-name {
    decisione di disegno che conta e' quale dei tre sguardi arriva per primo - il pallino, che dice
    quanto costa la giornata. */
 
-/* Il collegamento dalla carta "La tua settimana". Una riga e non un bottone: sopra c'e' gia'
-   l'invito principale della pagina, e due inviti principali sullo stesso schermo sono nessun
-   invito. */
 /* ---------- il foglio «Fissa una gara o un evento» ----------
 
    Un modulo a passi (fragments/athlete-events :: eventSheet): ogni passo e' un fieldset che si
    dispone come il modulo, in colonna. Senza script si vedono tutti, uno sotto l'altro, e la legenda
    di ogni passo e' il suo titolo; con lo script se ne vede uno, e la legenda la legge solo lo
    screen reader - il titolo del passo lo scrive la testata del foglio. */
-.programme-setup { display: flex; flex-direction: column; gap: 6px; }
+.programme-setup,
+.event-step { display: flex; flex-direction: column; gap: 6px; }
 .programme-setup label { margin-top: 10px; }
-.event-step { min-width: 0; margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px; }
-.event-step + .event-step { margin-top: 22px; }
+.event-step { min-width: 0; margin: 0; padding: 0; border: 0; }
+/* Lo stacco fra un passo e l'altro serve solo senza script, dove i passi stanno uno sotto l'altro.
+   Con lo script se ne vede uno, ma il passo nascosto resta il fratello di quello che si vede: il
+   margine valeva lo stesso, e i passi 2 e 3 cominciavano 22 punti piu' giu' del passo 1. */
+@media (scripting: none) {
+  .event-step + .event-step { margin-top: 22px; }
+}
 .programme-goals { border: 0; padding: 0; margin: 0; }
 
 /* Il tipo, a pastiglie larghe un terzo di riga: cinque fanno tre piu' due, e le due arrivando da una
    gara (solo Gara e Test) fanno meta' riga ciascuna. Il margine a zero batte `.programme-setup
-   label`, che e' piu' specifico di `.programme-pill` e le spingeva giu' di dieci punti. */
-.programme-kinds { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.programme-kinds .programme-pill { flex: 1 1 calc((100% - 16px) / 3); min-width: 0; margin: 0; padding: 9px 6px; justify-content: center; }
+   label`, che e' piu' specifico di `.programme-pill` e le spingeva giu' di dieci punti. Il flex lo
+   prende dal gruppo delle pastiglie, piu' sotto. */
+.programme-kinds { border: 0; padding: 0; margin: 0; }
+.programme-kinds .programme-pill { flex: 1 1 calc((100% - 16px) / 3); min-width: 0; margin: 0; padding: 9px 6px; }
 
 /* ---------- la gara, in cima e in una scatola sua ----------
 
@@ -13770,20 +13774,35 @@ h3.session-exercise-name {
 
    Le etichette dentro tornano della misura delle legende degli altri riquadri: quello che cambia e'
    la cornice, non la voce. */
-.programme-when {
-  margin: 2px 0 6px;
-  padding: 12px 14px 14px;
+/* La scatola dell'accento, una volta sola: la data al passo 1 e il riepilogo al passo 3 sono la
+   stessa cosa vista all'inizio e alla fine - quello da cui esce il programma. */
+.programme-when,
+.programme-recap {
   border: 1px solid var(--accent-line);
   border-radius: var(--r-sm);
   --solid: var(--accent-soft);
   background: var(--metal-face);
 }
+.programme-when {
+  margin: 2px 0 6px;
+  padding: 12px 14px 14px;
+}
 .programme-when > legend {
   /* La legenda di questo riquadro e' un titolo e non un'etichetta: e' la sola che nomini la scatola
-     invece del campo sotto di se'. */
-  margin-bottom: 2px;
-  color: var(--accent-text);
+     invece del campo sotto di se'.
+     DENTRO LA SCATOLA, non sul bordo. Una <legend> il browser la disegna a cavallo del bordo del
+     fieldset, e qui «LA DATA CHE FISSI» usciva mezza fuori, schiacciata contro l'aiuto di sopra: la
+     prima cosa segnalata sulla schermata del 25/09. `float` la toglie da quel posto speciale e la
+     mette nel flusso, come un titolo dentro la carta; le etichette sotto ripartono a capo. */
+  float: left;
+  width: 100%;
+  margin: 0 0 10px;
 }
+/* Il colore del titolo, con un antenato in più: `.programme-setup legend`, più in basso nel foglio,
+   dà a ogni legenda del modulo il grigio delle etichette, e con lo stesso peso vinceva lui - il titolo
+   della scatola era grigio come «IL GIORNO» sotto, e si leggeva come un'etichetta in più. */
+.programme-setup .programme-when > legend { color: var(--accent-text); }
+.programme-when > legend + * { clear: left; }
 .programme-when label { margin-top: 12px; }
 .programme-when > label:first-of-type { margin-top: 6px; }
 .programme-when input { width: 100%; }
@@ -13854,6 +13873,7 @@ h3.session-exercise-name {
    La legenda tiene la riga tutta per se': in un fieldset flex Chromium la tira fuori dal flusso, ma
    dichiararlo e' cio' che la tiene sopra anche dove non lo fa. */
 .programme-goals,
+.programme-kinds,
 .programme-days-choice,
 .programme-start {
   display: flex;
@@ -14369,19 +14389,15 @@ h3.session-exercise-name {
 .event-sheet-foot > .btn { flex: 1 1 auto; width: auto; min-width: 0; min-height: 52px; margin: 0; }
 .event-sheet-foot > [data-event-back] { flex: 0 0 auto; }
 
-/* Il riepilogo sopra a «Costruisci il programma»: la scatola dell'accento, come la data al passo 1,
-   perche' e' la stessa cosa vista alla fine - quello che si sta per costruire. Il nome va a capo
-   invece di finire nei puntini: qui si controlla. */
+/* Il riepilogo sopra a «Costruisci il programma»: la scatola dell'accento e' quella della data al
+   passo 1 (con `.programme-when`, piu' su). Il nome va a capo invece di finire nei puntini: qui si
+   controlla. */
 .programme-recap {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-top: 14px;
   padding: 10px 14px;
-  border: 1px solid var(--accent-line);
-  border-radius: 16px;
-  --solid: var(--accent-soft);
-  background: var(--metal-face);
 }
 .programme-recap-mark { flex: 0 0 auto; font-size: 18px; font-weight: 700; color: var(--accent-text); }
 .programme-recap-text { min-width: 0; }

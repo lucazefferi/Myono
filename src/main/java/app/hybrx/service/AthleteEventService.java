@@ -190,7 +190,7 @@ public class AthleteEventService {
      *
      * <p>Quindi: si segna <b>sempre</b>, e si segna <b>una volta</b>. Stesso giorno e stesso nome
      * vuol dire la stessa gara, e la riga che c'è già si riusa così com'è — con la sua nota, il suo
-     * eventuale sport e il suo id, che è quello a cui il blocco si lega.
+     * eventuale sport e il suo id, che resta quello delle righe del calendario e della home.
      *
      * <p>Il confronto è sul nome ripulito e senza maiuscole: "HYROX Milano" e "Hyrox Milano" battute
      * a un mese di distanza sono la stessa gara, e due righe identiche a occhio sono esattamente ciò

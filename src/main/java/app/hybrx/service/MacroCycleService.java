@@ -127,9 +127,20 @@ public class MacroCycleService {
             start = today;
         }
 
+        /*
+          CHIUSO E SCRITTO PRIMA DI APRIRE L'ALTRO. La chiusura e' un UPDATE che resta in sospeso fino
+          al flush, e il blocco nuovo un INSERT - e Hibernate esegue gli INSERT prima degli UPDATE:
+          per un istante c'erano due blocchi ACTIVE, l'indice parziale uq_macro_cycles_one_active
+          rifiutava la transazione e la pagina era un 500. Ci si arrivava dal foglio «Fissa una gara
+          o un evento» con un doppio tocco su «Costruisci il programma», con il tasto indietro dopo
+          aver costruito, o da una seconda scheda (ASecondBlockClosesTheFirstIT).
+        */
         cycles.findByUserIdAndStatus(userId, CycleStatus.ACTIVE)
-                .ifPresent(open -> open.close(open.getRaceOn().isAfter(today)
-                        ? CycleStatus.ABANDONED : CycleStatus.FINISHED));
+                .ifPresent(open -> {
+                    open.close(open.getRaceOn().isAfter(today)
+                            ? CycleStatus.ABANDONED : CycleStatus.FINISHED);
+                    cycles.flush();
+                });
 
         MacroCycle cycle = new MacroCycle(userId, goal, start, raceOn);
         cycle.startFrom(daysPerWeek, targetTimeSeconds, baselineKmPerWeek, baselinePaceSecPerKm);

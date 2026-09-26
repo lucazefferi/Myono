@@ -20607,9 +20607,10 @@ destra, la X fuori dal bottone; toccando si apre un foglio che si legge e basta.
 **Cambiamenti da sapere.**
 - Su `/programma`, con lo script, rientro, intervento e altro passano da «Fissa la data», cioè da
   `/events` e da `add`: non dicono più «Data fissata. La trovi qui sotto», non hanno il controllo dei
-  doppioni di `markOnce`, la disciplina resta vuota se non la si sceglie, e contano nel limite di
-  frequenza di `/events`. Senza script il comando visibile è «Costruisci il programma» anche per
-  loro, e il server li segna senza programma come prima.
+  doppioni di `markOnce` e la disciplina resta vuota se non la si sceglie. Senza script i comandi
+  visibili sono due, per ogni tipo: «Fissa la data», che va a `/events`, e «Costruisci il
+  programma», che su un rientro lo segna senza programma, come prima. Tutte e due le porte contano
+  nello stesso limite di frequenza, quello di `/events` (sotto, «Dopo la verifica»).
 - La disciplina sta nella piega e si sceglierà meno spesso: su una gara segnata con «Salva la data»
   vuol dire meno icone nella settimana. Con «Costruisci» il vuoto resta la corsa, come prima.
 - Il foglio dello storico gare cambia aspetto: il tipo a pastiglie, i dettagli nella piega, il titolo
@@ -20625,20 +20626,56 @@ destra, la X fuori dal bottone; toccando si apre un foglio che si legge e basta.
   mezzo alla pagina»: adesso è il pannello per chi non ha lo script, ed è voluto.
 - Nessun alias per `raceOn` e `raceName`: li mandava solo il modulo che non c'è più.
   `TextLimits.RACE_NAME` è tolto, il nome ha il tetto di `EVENT_TITLE`.
-- Arrivando da una gara la data è in sola lettura: cambiarla non spostava la gara segnata.
-- Il riepilogo del passo 3 («20 dicembre · 5 allenamenti · mai mercoledì e venerdì») è l'unico testo
-  del foglio composto dallo script; la regola è in `src/main/resources/CLAUDE.md`.
+- Arrivando da una gara la data è in sola lettura, e il server la rilegge comunque dalla riga della
+  gara: la gara segnata è quella.
+- Tre testi del foglio li compone lo script, dalle frasi e dai segnaposto che il server lascia sul
+  markup: l'occhiello («Passo 1 di 3 · nome», con `%N%` e `%OF%`), il titolo del passo, e il
+  riepilogo del passo 3 («20 dicembre · 5 allenamenti a settimana · mai mercoledì e venerdì», con i
+  nomi dei giorni che il server mette sulle caselle; «a settimana» scritto, come in inglese: «5
+  allenamenti» da solo si leggeva come un totale). La regola è in `src/main/resources/CLAUDE.md`.
 - «0 allenamenti» e non «nessun allenamento» nella riga di un piano: la colonna di destra ha una
   larghezza sola, e a 360 punti la frase lunga lasciava al nome cinque lettere. Con lui è andato
   `PlanInTheAgenda.isEmpty()`, che nessuno chiamava e diceva il contrario.
 
 **Non fatto, di proposito.** La riga della home (`eventRow`) e la home stessa, la pagina 34 del mock,
-il comando fisso sopra la barra, i − e + del passo 3: fuori da questo taglio. Il limite di frequenza
-su `/programma/apri`; i valori scritti, che dopo un rifiuto non tornano; i dettagli della piega su una
-gara che `markOnce` riusa (si riusa così com'è, niente si fonde); gli errori di correzione e di
-risultato, che riaprono ancora il foglio d'aggiunta con la loro frase; «Preparala» con un blocco già
-aperto; la riga di un piano che a 360 punti taglia nome e data. Tutto in `DA-FARE.md` §23, con il
-perché. Senza script la X di un piano elimina senza chiedere, come ogni conferma di casa.
+il comando fisso sopra la barra, i − e + del passo 3: fuori da questo taglio. I valori scritti, che
+dopo un rifiuto non tornano; i dettagli della piega su una gara che `markOnce` riusa (si riusa così
+com'è, niente si fonde); gli errori di correzione e di risultato, che riaprono ancora il foglio
+d'aggiunta con la loro frase; «Preparala» con un blocco già aperto; la riga di un piano che taglia
+nome e data a 360 punti e anche a 390. Tutto in `DA-FARE.md` §23, con il perché. Senza script la X di
+un piano elimina senza chiedere, come ogni conferma di casa.
+
+**Dopo la verifica (26/09).** Quattro controlli sul taglio fatto - server e sicurezza, regole e
+documenti, browser, prove - e questo è quello che hanno trovato ed è stato corretto nello stesso
+lavoro:
+- **`/programma/apri` non aveva limite, ed era diventato una copia di `/events`.** Legge tutti i
+  suoi campi, e con un rientro fa la stessa scrittura: trentacinque invii di seguito sul banco hanno
+  lasciato trentacinque righe in `athlete_events`, e subito dopo `/events` rispondeva ancora, perché
+  il suo secchio nessuno l'aveva toccato. Ora conta nello stesso secchio (`events`,
+  `app.ratelimit.events-per-hour`), prima di tutto: un secchio solo per le due porte, perché due
+  sarebbero il doppio del limite.
+- **Aprire un blocco con uno già aperto era un 500.** `MacroCycleService.open` chiudeva il vecchio
+  (un UPDATE in sospeso) e salvava il nuovo (un INSERT), e Hibernate esegue gli INSERT prima: due
+  blocchi `ACTIVE` per un istante, e l'indice `uq_macro_cycles_one_active` rifiutava. Dal foglio nuovo
+  ci si arriva con un doppio tocco senza script, con il tasto indietro dopo aver costruito, o da una
+  seconda scheda. Il difetto era di prima; ora la chiusura si scrive prima dell'apertura (`flush`).
+- **La data in sola lettura era solo nel browser.** Con l'id della Maratona di Verona del 20/12 e il
+  14 febbraio nella richiesta, il blocco andava verso il 14 febbraio e non si segnava niente, perché
+  la gara risultava già segnata. Ora giorno e tipo si rileggono dalla riga della gara.
+- **Un `?evento=` di una gara già passata** apriva il foglio su una data che «Costruisci» rifiuta
+  sempre, e il rifiuto tornava allo stesso indirizzo: un giro senza uscita. Ora vale come nessuno, con
+  la regola dell'offerta (`AthleteEventView.canBePrepared`, usata anche da `/programma/apri`).
+- **Arrivando da «Preparala»** l'avviso «Programma per …» stava nel passo 1, che con lo script non si
+  vede mai: ora sta fuori dai passi, e l'occhiello conta dal passo da cui si parte («Passo 1 di 2»).
+- **Senza script** la frase «“Salva la data” la segna senza programma» parlava di un bottone che non
+  si vede: nasce nascosta e la scopre lo script. E i passi 2 e 3, con lo script, cominciavano 22
+  punti più giù del passo 1: il margine fra i passi vale solo senza script.
+- **Il riepilogo si scriveva i sette giorni** in `app.js` e chiedeva i nomi a `Intl`, contro la regola
+  appena scritta: il nome intero viaggia ora sulla casella (`WeekdayChoice.name`). E il foglio a passi
+  toglieva le frasi d'errore con una copia sua di `clear()`: ora usa quella del blocco di validazione
+  (`hybrxClearInvalid`).
+- **La guardia sulla CSP falliva aperta** su due forme di stile in linea: l'elemento `<style>` e
+  `th:styleappend`. Ora le vede, e la prova delle grafie le ha tutte e due.
 
 **Le prove.** Nuove: `NoTemplateCarriesInlineCodeTest` (stile, gestori e script in linea in ogni
 template, con la prova delle grafie; rossa con un `style` piantato), `ProgrammeSheetStepsTest` (i passi
@@ -20651,4 +20688,24 @@ otto argomenti, la riga riusata che non si riscrive), `TheKindComesFirstThenTheD
 `TheRaceComesFirstTest`: il tipo viene prima perché decide i passi), `AFormSendsWhatItsHandlerReadsTest`
 (il foglio con i due indirizzi, e il verso opposto), `EveryFormHasADoorTest` (vede anche
 `formaction`), e le prove di pagina che guardavano il modulo vecchio. Viste rosse prima del codice.
-Controllo a occhio a 360 e 390 punti, nei due temi, con e senza JavaScript, con un dito vero.
+Controllo a occhio a 360 e 390 punti, nei due temi, con e senza JavaScript, con un dito vero. Dopo la
+verifica: `ASecondBlockClosesTheFirstIT` (due blocchi di fila su PostgreSQL, rossa senza il `flush`),
+`MarkingDatesHasAPaceTest.theProgrammeDoorCountsInTheSameBucket`, in
+`TheRaceIsMarkedWhenThePlanOpensTest` il giorno preso dalla riga, in `ProgrammeSheetStepsTest` la gara
+passata e quella di oggi, in `ARientroIsFixedWithoutAProgrammeTest` il rientro che non si scrive, e in
+`OneSheetMarksADateAndBuildsAProgrammeTest` le sostituzioni di `app.js` legate ai segnaposto del
+template; tutte viste rosse prima del codice. Tolte due guardie parziali che ripetevano quella
+globale (in `LandingPageTest` e `WaitingAnimationTest`; quella di `TheHistoryAndRecordsPagesRenderTest`
+resta, perché guarda la pagina resa e non il sorgente) e le asserzioni sui piani che due prove
+facevano uguali: le tiene `TheProgrammePageRendersTest`.
+
+**E la legenda della scatola, dentro la scatola.** «LA DATA CHE FISSI» stava a cavallo del bordo del
+riquadro dell'accento, schiacciata contro l'aiuto di sopra, e grigia come le etichette dei campi: il
+primo difetto segnato sulla schermata del 25/09 da cui è partito tutto, rimasto nel foglio nuovo. Una
+`<legend>` il browser la disegna sul bordo del fieldset; `float: left` la rimette nel flusso, come un
+titolo, e il colore dell'accento torna con un antenato in più nel selettore, perché
+`.programme-setup legend` (lo stesso peso, più in basso) le dava il grigio. Visto a 360 e 390 punti
+nei due temi. Trovato solo dopo le quattro verifiche: l'app di prova locale serviva il CSS con
+l'impronta calcolata all'avvio (`spring.web.resources.chain.cache`), quindi una modifica del foglio
+di stile fatta dopo l'ultimo riavvio non si vedeva - e chi guarda lo schermo per verificare il CSS
+deve far partire l'app senza quella cache.

@@ -1158,6 +1158,13 @@
     show(field, messageFor(field));
   };
 
+  /*
+   * E il suo rovescio: toglie le frasi di un tentativo precedente, lasciando quelle del server. Il
+   * foglio a passi le toglie cambiando passo; con una copia sua di clear() sarebbe rimasto indietro
+   * il giorno in cui clear cambia.
+   */
+  window.hybrxClearInvalid = clear;
+
   document.addEventListener('submit', function (event) {
     var form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.noValidate) {
@@ -4151,9 +4158,13 @@
  * campo di un passo che l'atleta non ha mai visto. Un campo sbagliato dentro «Altri dettagli» apre
  * la piega prima di dirlo: in una piega chiusa non lo vedrebbe nessuno.
  *
- * IL RIEPILOGO del passo 3 e' l'unico testo del foglio composto qui, dalle frasi che il server
- * lascia sul markup: dipende da quello che si e' appena scelto, e il contenuto di un foglio per
- * il resto lo scrive il server (src/main/resources/CLAUDE.md).
+ * TRE TESTI DEL FOGLIO SI COMPONGONO QUI, e solo tre: l'occhiello («Passo 1 di 3 · nome», da
+ * data-step-label con %N% e %OF%), il titolo del passo (data-step-title) e il riepilogo del passo 3
+ * (data-recap, data-recap-off, e il nome intero dei giorni su ogni casella). Tutti dalle frasi e
+ * dai segnaposto che il server lascia sul markup: dipendono dal passo e da quello che si e' appena
+ * scelto, e il contenuto di un foglio per il resto lo scrive il server
+ * (src/main/resources/CLAUDE.md). L'occhiello conta i passi da quello da cui si parte: arrivando
+ * da una gara il passo 1 non c'e', e «Passo 2 di 3» direbbe che ce n'e' uno che non si vede.
  * ------------------------------------------------------------------------ */
 (function () {
   'use strict';
@@ -4207,14 +4218,6 @@
     if (bottone) bottone.hidden = !si;
   }
 
-  function togliErrori(form) {
-    form.querySelectorAll('.field-error-live').forEach(function (nota) { nota.remove(); });
-    form.querySelectorAll('[aria-invalid]').forEach(function (campo) {
-      campo.removeAttribute('aria-invalid');
-      campo.removeAttribute('aria-describedby');
-    });
-  }
-
   function mostra(form, n) {
     var totale = quanti(form);
     n = Math.max(1, Math.min(n, totale));
@@ -4230,8 +4233,10 @@
     if (occhiello && titolo) {
       if (totale > 1) {
         var qui = form.querySelector('[data-event-step="' + n + '"]');
+        // Contati da quello da cui si parte: arrivando da una gara «Passo 1 di 2».
+        var prima = Math.min(primo(form), totale) - 1;
         var testo = (occhiello.getAttribute('data-step-label') || '')
-            .replace('%N%', String(n)).replace('%OF%', String(totale));
+            .replace('%N%', String(n - prima)).replace('%OF%', String(totale - prima));
         var nome = n > 1 ? nomeDi(form) : '';
         occhiello.textContent = nome ? testo + ' · ' + nome : testo;
         occhiello.hidden = false;
@@ -4294,8 +4299,9 @@
   /**
    * Il riepilogo sopra a «Costruisci il programma»: la gara, il giorno, quante volte, i giorni no.
    * Nessun numero di settimane: le conta il server aprendo il blocco, e contarle qui vorrebbe dire
-   * scrivere la stessa regola due volte. I nomi dei giorni li da' Intl nella lingua della pagina, e
-   * l'elenco lo unisce Intl.ListFormat («mercoledì e venerdì»).
+   * scrivere la stessa regola due volte. Il giorno della gara lo scrive Intl nella lingua della
+   * pagina; i nomi dei giorni no li da' il server, uno per casella (data-day-name, da WeekdayChoice),
+   * e l'elenco lo unisce Intl.ListFormat («mercoledì e venerdì»).
    */
   function riassunto(form) {
     var box = form.querySelector('[data-programme-recap]');
@@ -4320,14 +4326,10 @@
     var riga = (box.getAttribute('data-recap') || '')
         .replace('%DAY%', giorno).replace('%DAYS%', volte ? volte.value : '');
 
-    // Il 1 gennaio 2024 e' un lunedi': da li' si contano i sette, nell'ordine di DayOfWeek.
-    var ordine = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
     var no = [];
     form.querySelectorAll('input[name="off"]:checked').forEach(function (casella) {
-      var i = ordine.indexOf(casella.value);
-      if (i >= 0) {
-        no.push(new Date(2024, 0, 1 + i).toLocaleDateString(lingua, { weekday: 'long' }));
-      }
+      var nome = casella.getAttribute('data-day-name');
+      if (nome) no.push(nome);
     });
     if (no.length) {
       var elenco = typeof Intl.ListFormat === 'function'
@@ -4348,6 +4350,11 @@
 
       // La piega nasce aperta per chi non ha lo script; qui si chiude, e la riapre la validazione.
       form.querySelectorAll('[data-event-more]').forEach(function (piega) { piega.open = false; });
+      // La frase sui due comandi del passo 1 nasce nascosta: parla di «Salva la data», che senza
+      // script non c'e'.
+      form.querySelectorAll('[data-event-kind-help]').forEach(function (frase) {
+        frase.hidden = false;
+      });
       // Il titolo del passo lo scrive la testata: la legenda resta per lo screen reader.
       form.querySelectorAll('.event-step > legend').forEach(function (legenda) {
         legenda.classList.add('sr-only');
@@ -4361,14 +4368,14 @@
         c.avanti.addEventListener('click', function () {
           var n = Number(form.dataset.eventAt) || 1;
           if (valido(form, n)) {
-            togliErrori(form);
+            window.hybrxClearInvalid(form);
             mostra(form, n + 1);
           }
         });
       }
       if (c.indietro) {
         c.indietro.addEventListener('click', function () {
-          togliErrori(form);
+          window.hybrxClearInvalid(form);
           mostra(form, (Number(form.dataset.eventAt) || 1) - 1);
         });
       }
@@ -4419,7 +4426,7 @@
     var foglio = document.getElementById(apre.getAttribute('data-sheet-open'));
     var form = foglio && foglio.querySelector('form[data-event-steps]');
     if (!form || foglio.open) return;
-    togliErrori(form);
+    window.hybrxClearInvalid(form);
     mostra(form, primo(form));
   }, true);
 

@@ -837,6 +837,9 @@ anywhere else. Reading the ledger by hand, `WHERE feature NOT LIKE '%:%'` is wha
 
 **Marking dates has a pace of its own**: `app.ratelimit.events-per-hour`, 30 per athlete (scan
 S-097). Every marked date writes a row; without a limit a script grew `athlete_events` without end.
+Since 25/09 the same bucket also counts `POST /programma/apri` - marking a date or opening a
+programme from the one sheet of «Gare, eventi e obiettivi» - so the second door does not get around
+the first.
 
 **And a note from a form has a ceiling where its embedding is born**: 30 a day per athlete
 (`AiBudgetGuard.FORM_NOTES_PER_DAY`, tagged `embed:form` in the ledger). A date marked or corrected,

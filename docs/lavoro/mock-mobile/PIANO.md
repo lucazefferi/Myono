@@ -67,7 +67,7 @@ proposta. Default decisi il 25/09 («vanno bene i default»):
 
 | # | Taglio | Schermate | Pagine e frammenti | Dipende da |
 |---|---|---|---|---|
-| 1 | **Gare, eventi e obiettivi** (in corso) | 05, 05b–05d | `training/programme.html`, `fragments/athlete-events.html`, il foglio a passi in `app.js` | — |
+| 1 | **Gare, eventi e obiettivi** (fatto) | 05, 05b–05d | `training/programme.html`, `fragments/athlete-events.html`, il foglio a passi in `app.js` | — |
 | 2 | **La home** | 01 | `dashboard/index.html` e i suoi frammenti (`readiness-hero`, `running-workout`, `next-workout`, `week-strip` con `eventRow`, `last-session`, `nutrition-card`, `plan-card`, `skip-box`), `layout.html` per l'avviso | 1 |
 | 3 | **Agenda** | 03, 03b, 04 | `training/planned.html`, `/programmazione` | 2 (la settimana a caselle) |
 | 4 | **Schede e tracker** | 06, 07, 08, 11, 11b, 10 | `plan/*`, `fragments/plan-*`, `session/index.html`, `fragments/workout-tracker.html` | 2 |
@@ -114,6 +114,6 @@ calorie, `MoreDatesOnTheCalendarTest`, `ARaceComesOffTheCalendarTest`.
 
 | # | Taglio | Stato |
 |---|---|---|
-| 1 | Gare, eventi e obiettivi | in corso (25/09) |
+| 1 | Gare, eventi e obiettivi | **fatto** (25/09): DECISIONI 2026-09-25 (28) |
 | 2 | La home | il prossimo |
 | 3–10 | il resto | da fare |

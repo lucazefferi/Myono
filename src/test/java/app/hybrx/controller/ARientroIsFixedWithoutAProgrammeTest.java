@@ -60,9 +60,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
  * dove esce anche l'elenco che lo script legge.
  *
  * <p>Dal 25/09 questa strada la prende solo chi non ha lo script: con lo script, rientro, intervento
- * e altro hanno il solo «Fissa la data», che manda il foglio a {@code POST /events}. Senza script il
- * comando visibile e' «Costruisci il programma» anche per loro, e il server deve fare la cosa giusta
- * lo stesso.
+ * e altro hanno il solo «Fissa la data», che manda il foglio a {@code POST /events}. Senza script i
+ * comandi visibili sono due, «Fissa la data» e «Costruisci il programma», per ogni tipo: chi preme il
+ * secondo su un rientro arriva qui, e il server deve fare la cosa giusta lo stesso.
  */
 class ARientroIsFixedWithoutAProgrammeTest {
 
@@ -98,7 +98,7 @@ class ARientroIsFixedWithoutAProgrammeTest {
         when(cycles.open(any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
                 .thenReturn(Optional.of(new CycleView(RaceGoal.HYROX, "13 dicembre 2026")));
         return sheet.sendTo(new ProgrammeController(programme, cycles, athlete, currentUser, planned,
-                events, mock(app.hybrx.service.AthleteResultService.class), words), redirect);
+                events, mock(app.hybrx.service.AthleteResultService.class), words, new app.hybrx.util.RateLimiter(), 30), redirect);
     }
 
     @Test
@@ -145,6 +145,33 @@ class ARientroIsFixedWithoutAProgrammeTest {
 
         verify(events).markOnce(ATHLETE, THE_DAY, EventKind.RETURN, "Rientro", "dopo il gesso",
                 SportType.SWIMMING, null, null);
+    }
+
+    /**
+     * <b>Un rientro che non si riesce a scrivere torna nel foglio</b>, con la frase del foglio di
+     * {@code /events}: e' lo stesso passo 1, e lo stesso rifiuto. Prima finiva in
+     * {@code programmeError}, un errore della pagina sopra a un foglio chiuso, e il foglio - dove si
+     * corregge - non si riapriva.
+     */
+    @Test
+    @DisplayName("un rientro che non si scrive riapre il foglio con l'errore dentro")
+    void aReturnThatCannotBeWrittenReopensTheSheet() {
+        when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "Atleta", Role.USER));
+        when(athlete.now())
+                .thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
+        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(Optional.empty());
+
+        String where = new EventSheetPost(THE_DAY).kind("RETURN").title("Rientro").sendTo(
+                new ProgrammeController(programme, cycles, athlete, currentUser, planned, events,
+                        mock(app.hybrx.service.AthleteResultService.class), words,
+                        new app.hybrx.util.RateLimiter(), 30), redirect);
+
+        assertThat(where).isEqualTo("redirect:/programma");
+        assertThat(redirect.getFlashAttributes().get("eventError"))
+                .isEqualTo("event.error.incomplete");
+        assertThat(redirect.getFlashAttributes()).doesNotContainKey("programmeError")
+                .doesNotContainKey("successKey");
     }
 
     /**

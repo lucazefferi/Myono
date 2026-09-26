@@ -1480,7 +1480,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico |
 | Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions` | La proposta vive separata finché non viene accettata |
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
-| Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento. Solo il giorno, nessuna ora: i giorni che mancano si contano in Java, non li ricava il modello |
+| Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello |
 | Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita |
 | Contabilità AI | `ai_calls` | Il registro unico su cui si contano tutti i tetti (§9.9) |
 | Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | **[v1.1]** `provider_events` è la **coda** degli eventi Strava, non più solo una ricevuta: `status`, `attempts`, `next_attempt_at` (migrazione `V55`) |
@@ -2353,11 +2353,23 @@ modifica di dipendenza+config, non di codice.
 > indirizzi con gli stessi nomi dei campi: «Salva la data» e «Fissa la data» mandano a `POST /events`,
 > «Costruisci il programma» a `POST /programma/apri`, che ora legge `eventOn`, `kind`, `title`,
 > `sport`, `startsAt`, `expectedHours`, `expectedMinutes`, `note` più i campi del programma e segna
-> la gara con tutti i dettagli (`raceOn` e `raceName` non esistono più). Il programma si apre prima
+> la gara con tutti i dettagli, su una gara nuova: una gara già segnata (lo stesso giorno e lo stesso
+> nome, o quella da cui si arriva con `?evento`) resta com'è (`raceOn` e `raceName` non esistono
+> più). Il programma si apre prima
 > di segnare la gara: un programma rifiutato non lascia una data nel calendario. Sotto il comando,
 > la carta delle gare (la riga della home, come prima) e i piani come righe con la X. Sullo storico
 > gare il foglio è lo stesso, al solo passo 1. Senza JavaScript i passi si vedono tutti e il foglio
 > aperto è un pannello sotto il comando.
+
+> **[v4.22] (2026-09-26)** **`/programma/apri` conta nel limite di `/events`, e una gara già segnata
+> decide lei il giorno.** Le due porte che scrivono una data - `POST /events` e `POST /programma/apri`
+> - consumano lo stesso secchio per atleta (`app.ratelimit.events-per-hour`); oltre il limite la frase
+> `event.error.tooFast` torna nel foglio. Con `eventId` di una gara dell'atleta, gara o test e non
+> ancora passata, il giorno e il tipo sono quelli della sua riga e non quelli della richiesta; un
+> `?evento=` di una gara già passata vale come nessuno, come uno di un rientro. Aprire un programma
+> con un blocco già aperto chiude il primo e apre il secondo (era un errore del server). Nella tabella
+> delle date segnate, qui sopra, l'ora e la durata c'erano dalla migrazione `V98`: la riga diceva
+> ancora «solo il giorno».
 
 > **[v2.9] (2026-09-22)** **Anche lo storico allenamenti è fatto di tessere.** Le righe
 > `.plan-card-*` con i comandi nell'angolo sono diventate la tessera degli altri storici: sagoma

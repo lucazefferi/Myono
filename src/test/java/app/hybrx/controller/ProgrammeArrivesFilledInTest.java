@@ -77,7 +77,7 @@ class ProgrammeArrivesFilledInTest {
         when(planned.thisWeek(ATHLETE)).thenReturn(new WeekAtAGlance(List.of()));
 
         Model model = new ExtendedModelMap();
-        new ProgrammeController(programme, cycles, athlete, currentUser, planned, events, mock(app.hybrx.service.AthleteResultService.class), words)
+        new ProgrammeController(programme, cycles, athlete, currentUser, planned, events, mock(app.hybrx.service.AthleteResultService.class), words, new app.hybrx.util.RateLimiter(), 30)
                 .page(null, evento, null, null, null, model);
         return model;
     }

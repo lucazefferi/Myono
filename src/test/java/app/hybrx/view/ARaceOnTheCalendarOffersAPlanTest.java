@@ -113,7 +113,7 @@ class ARaceOnTheCalendarOffersAPlanTest {
      * in cui diventano due giorni diversi, il giorno in cui una delle due si sposta.
      */
     @Test
-    @DisplayName("e il foglio lo rimanda indietro, così il blocco nasce legato alla gara")
+    @DisplayName("e il foglio lo rimanda indietro, così il programma va verso quella gara")
     void theFormSendsTheEventBack() throws IOException {
         String page = read(EVENTS);
 

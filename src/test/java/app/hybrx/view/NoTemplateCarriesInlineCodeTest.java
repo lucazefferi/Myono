@@ -38,9 +38,18 @@ class NoTemplateCarriesInlineCodeTest {
 
     private static final Path TEMPLATES = Path.of("src/main/resources/templates");
 
-    /** Un attributo {@code style}, anche scritto da Thymeleaf o dentro a un {@code th:attr}. */
+    /**
+     * Un attributo {@code style}, anche scritto da Thymeleaf ({@code th:style},
+     * {@code th:styleappend}, che rende {@code style="..."}) o dentro a un {@code th:attr}.
+     */
     private static final Pattern STYLE = Pattern.compile(
-            "(?<![\\w-])(?:th:|data-th-)?style\\s*=|th:attr\\s*=\\s*\"[^\"]*(?<![\\w-])style\\s*=");
+            "(?<![\\w-])(?:th:|data-th-)?style(?:append)?\\s*=|th:attr\\s*=\\s*\"[^\"]*(?<![\\w-])style\\s*=");
+
+    /**
+     * Un elemento {@code <style>}: e' stile in linea quanto un attributo, e {@code style-src 'self'} lo
+     * scarta allo stesso modo. Il pattern dell'attributo non lo vedeva, e la guardia falliva aperta.
+     */
+    private static final Pattern STYLE_TAG = Pattern.compile("<style\\b", Pattern.CASE_INSENSITIVE);
 
     /** Un gestore in linea: {@code onclick=}, {@code th:onclick=}, {@code hx-on:...}, {@code hx-on=}. */
     private static final Pattern HANDLER = Pattern.compile(
@@ -83,6 +92,10 @@ class NoTemplateCarriesInlineCodeTest {
                 "<div th:style=\"'color:red'\">",
                 "<div data-th-style=\"'x'\">",
                 "<div th:attr=\"data-x=${a}, style='color:red'\">",
+                "<div th:styleappend=\"'display:none'\">",
+                "<div data-th-styleappend=\"'x'\">",
+                "<style>.event-step{display:none}</style>",
+                "<STYLE media=\"all\">p{}</STYLE>",
                 "<button onclick=\"go()\">",
                 "<button th:onclick=\"'go()'\">",
                 "<body onload=\"x()\">",
@@ -102,7 +115,8 @@ class NoTemplateCarriesInlineCodeTest {
                 "<button data-confirm-no=\"No\" class=\"btn\">",
                 "<input name=\"onboarding\" th:attr=\"data-step-label=#{x}\">",
                 "<p class=\"session-note\">",
-                "<span th:text=\"#{event.kind.surgery}\">")) {
+                "<span th:text=\"#{event.kind.surgery}\">",
+                "<div class=\"styled\" data-styleguide=\"x\">")) {
             assertThat(offences(fine)).as(fine).isEmpty();
         }
         assertThat(withoutComments("<!-- style=\"x\" --><!--/* onclick= */--><p>"))
@@ -113,6 +127,7 @@ class NoTemplateCarriesInlineCodeTest {
     private static List<String> offences(String markup) {
         List<String> found = new ArrayList<>();
         add(found, STYLE.matcher(markup), "stile in linea");
+        add(found, STYLE_TAG.matcher(markup), "elemento style");
         add(found, HANDLER.matcher(markup), "gestore in linea");
         add(found, JAVASCRIPT_URL.matcher(markup), "javascript:");
         Matcher script = SCRIPT_TAG.matcher(markup);

@@ -65,8 +65,8 @@
   preparazione, e la decisione sta in EventKind.deservesAPlan() invece che in questo file,
   perche' la stessa domanda se la fara' la chat il giorno in cui offrira' la stessa cosa.
 
-  L'evento viaggia nel link, quindi il foglio si riapre gia' al passo 2 con la data giusta e il
-  blocco nasce legato alla riga del calendario: una gara segnata e una gara preparata sono lo stesso
+  L'evento viaggia nel link, quindi il foglio si riapre gia' al passo 2 per quella gara, e il
+  server prende il giorno dalla sua riga: una gara segnata e una gara preparata sono lo stesso
   giorno, e chiederne due volte la data e' il modo in cui diventano due giorni diversi.
 
   FUORI DAL FOGLIO: l'offerta arriva DOPO il salvataggio, cioe' quando il foglio si e' appena chiuso.
@@ -115,7 +115,8 @@
 
   ARRIVANDO DA UNA GARA (fromEvent) restano solo Gara e Test, senza nome, senza piega e senza «Salva
   la data» o «Fissa la data»: la data e' gia' segnata, e si parte dal passo 2. La data e' in sola
-  lettura, perche' cambiarla qui non spostava la gara segnata - il blocco nasce legato all'id.
+  lettura perche' la gara segnata e' quella: il server rilegge giorno e tipo dalla sua riga
+  (ProgrammeController.open), e un giorno diverso nella richiesta non conta.
 
   QUI NON C'E' UN ELENCO, e non e' una dimenticanza: l'elenco lo fa la carta che sta sopra, con la
   riga (o la tessera) di ogni gara, e il modulo di correzione se lo porta lei.
@@ -156,17 +157,22 @@
               th:attr="data-plan-kinds=${planKinds}, data-event-step-first=${fromEvent != null ? 2 : 1}">
 
             <!--/*
-              Arrivato dalla riga del calendario. L'id viaggia nascosto, cosi' il blocco nasce legato
-              alla gara che c'e' gia'. Fuori dai passi, perche' lo legge solo il programma: i campi
-              di un passo sono le domande di quel passo.
+              Arrivato dalla riga del calendario. L'id viaggia nascosto, e il server rilegge da quella
+              riga il giorno e il tipo: la gara segnata e' quella, e non se ne segna un'altra.
+              Fuori dai passi, perche' lo legge solo il programma: i campi di un passo sono le
+              domande di quel passo.
+
+              E FUORI DAI PASSI ANCHE L'AVVISO: con lo script si parte dal passo 2, e dentro al passo
+              1 l'avviso «Programma per ...» non si vedeva mai.
             */-->
-            <input type="hidden" name="eventId" th:if="${fromEvent}" th:value="${fromEvent.id()}">
+            <th:block th:if="${fromEvent}">
+                <input type="hidden" name="eventId" th:value="${fromEvent.id()}">
+                <p class="alert alert-notice"
+                   th:text="#{programme.setup.forEvent(${fromEvent.title()})}">Building for your race.</p>
+            </th:block>
 
             <fieldset class="event-step" data-event-step="1" th:attr="data-step-title=#{event.steps.what}">
                 <legend th:text="#{event.steps.what}">What and when</legend>
-
-                <p class="alert alert-notice" th:if="${fromEvent}"
-                   th:text="#{programme.setup.forEvent(${fromEvent.title()})}">Building for your race.</p>
 
                 <!--/* Cinque tipi e non una casella di testo: il tipo cambia cosa se ne fa il coach -
                      i giorni prima di una gara si scaricano, quelli prima di un intervento no - e
@@ -280,8 +286,11 @@
                     <textarea id="event-note" name="note" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_NOTE}"></textarea>
                 </details>
 
-                <!--/* Parla dei due comandi del passo 1: arrivando da una gara non ce n'e' nessuno. */-->
-                <p class="programme-help" th:if="${planSteps == true and fromEvent == null}" th:text="#{programme.setup.kind.help}">
+                <!--/* Parla dei due comandi del passo 1: arrivando da una gara non ce n'e' nessuno. E
+                     nasce nascosta, come il riepilogo: parla di «Salva la data», che senza script non
+                     si vede - li' i comandi sono «Fissa la data» e «Costruisci il programma». La
+                     scopre app.js. */-->
+                <p class="programme-help" hidden data-event-kind-help th:if="${planSteps == true and fromEvent == null}" th:text="#{programme.setup.kind.help}">
                     Save the date marks it without a programme.
                 </p>
             </fieldset>
@@ -328,7 +337,8 @@
                     <fieldset class="programme-days-off">
                         <legend th:text="#{programme.days.heading}">Days you cannot train</legend>
                         <label th:each="d : ${weekdays}" class="programme-pill">
-                            <input type="checkbox" name="off" th:value="${d.id()}">
+                            <!--/* data-day-name: il nome intero, per il riepilogo del passo 3. */-->
+                            <input type="checkbox" name="off" th:value="${d.id()}" th:attr="data-day-name=${d.name()}">
                             <span th:text="${d.label()}">Mon</span>
                         </label>
                     </fieldset>
@@ -386,10 +396,11 @@
 
                     <!--/*
                       IL RIEPILOGO, sopra al bottone che costruisce: la gara, il giorno, quante volte, i
-                      giorni no. E' L'UNICO TESTO DI QUESTO FOGLIO COMPOSTO DALLO SCRIPT (app.js), dalle
-                      due frasi che il server gli lascia qui: dipende da quello che si e' appena scelto
-                      ai passi 1 e 2, e un secondo giro di rete per scriverlo sarebbe un foglio che
-                      aspetta. NON DICE QUANTE SETTIMANE: le conta MacroCycleService.open, e ripeterle
+                      giorni no. Lo compone lo script (app.js) dalle due frasi che il server gli lascia
+                      qui e dal nome intero dei giorni sulle caselle - come l'occhiello e il titolo del
+                      passo nella testata, gli altri due testi del foglio composti da lui: dipende da
+                      quello che si e' appena scelto ai passi 1 e 2, e un secondo giro di rete per
+                      scriverlo sarebbe un foglio che aspetta. NON DICE QUANTE SETTIMANE: le conta MacroCycleService.open, e ripeterle
                       qui vorrebbe dire scrivere la stessa regola una seconda volta in JavaScript.
                       Nascosto senza script, dove non c'e' niente che lo scriva.
                     */-->

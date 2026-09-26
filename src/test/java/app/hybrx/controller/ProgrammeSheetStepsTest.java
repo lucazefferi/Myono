@@ -81,7 +81,7 @@ class ProgrammeSheetStepsTest {
 
         Model model = new ExtendedModelMap();
         new ProgrammeController(programme, mock(MacroCycleService.class), athlete, currentUser,
-                planned, events, mock(AthleteResultService.class), mock(MessageSource.class))
+                planned, events, mock(AthleteResultService.class), mock(MessageSource.class), new app.hybrx.util.RateLimiter(), 30)
                 .page(null, evento, null, null, null, model);
         return model;
     }
@@ -144,6 +144,38 @@ class ProgrammeSheetStepsTest {
 
         assertThat(model.getAttribute("fromEvent")).isNull();
         assertThat(model.getAttribute("planSteps")).isEqualTo(true);
+    }
+
+    /**
+     * <b>E nemmeno quello di una gara gia' corsa.</b> Il foglio si apriva al passo 2 con una data
+     * passata in sola lettura, «Costruisci» veniva rifiutato sempre - la data e' passata - e il
+     * rifiuto rimandava allo stesso {@code ?evento=}, cioe' allo stesso foglio con lo stesso errore:
+     * un giro senza uscita. L'offerta «Preparala» si fa solo per le gare davanti, e la regola qui e'
+     * la stessa.
+     */
+    @Test
+    @DisplayName("un ?evento= di una gara gia' passata non apre il foglio su quella gara")
+    void aPastRaceDoesNotComeWithAProgramme() {
+        UUID corsa = UUID.randomUUID();
+        when(events.view(ATHLETE, corsa, TODAY)).thenReturn(Optional.of(new AthleteEventView(
+                corsa, TODAY.minusDays(34), EventKind.RACE, "Mezza di Bergamo", null, null, -34,
+                null, null)));
+
+        Model model = page(true, false, corsa);
+
+        assertThat(model.getAttribute("fromEvent")).isNull();
+        assertThat(model.getAttribute("suggestedRace")).isNotEqualTo(TODAY.minusDays(34));
+    }
+
+    /** Una gara di oggi si prepara ancora: il giorno stesso non e' passato. */
+    @Test
+    @DisplayName("un ?evento= di una gara di oggi la porta nel foglio")
+    void aRaceTodayStillComes() {
+        UUID oggi = UUID.randomUUID();
+        when(events.view(ATHLETE, oggi, TODAY)).thenReturn(Optional.of(new AthleteEventView(
+                oggi, TODAY, EventKind.TEST, "Test dei 5000", null, null, 0, null, null)));
+
+        assertThat(page(true, false, oggi).getAttribute("fromEvent")).isNotNull();
     }
 
     @Test

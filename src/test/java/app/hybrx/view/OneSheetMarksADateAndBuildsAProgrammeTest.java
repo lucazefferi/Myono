@@ -111,7 +111,7 @@ class OneSheetMarksADateAndBuildsAProgrammeTest {
                         + " bassi, Thymeleaf li prendeva per una sua espressione e l'occhiello diceva"
                         + " «Passo N di OF»")
                 .contains("data-step-label=\"Passo %N% di %OF%\"")
-                .contains("data-recap=\"%DAY% · %DAYS% allenamenti\"")
+                .contains("data-recap=\"%DAY% · %DAYS% allenamenti a settimana\"")
                 .contains("data-recap-off=\"mai %OFF%\"");
         assertThat(count(form, "name=\"kind\"")).as("cinque pastiglie del tipo").isEqualTo(5);
         assertThat(tagAt(form, form.indexOf("data-event-more")))
@@ -119,25 +119,22 @@ class OneSheetMarksADateAndBuildsAProgrammeTest {
                         + " bloccava l'invio senza dire niente")
                 .startsWith("<details")
                 .contains(" open");
+        assertThat(tagAt(form, form.indexOf("«Salva la data» la segna senza programma")))
+                .as("la frase sui due comandi del passo 1 parla di «Salva la data», che senza script"
+                        + " non si vede: nasce nascosta, e la scopre app.js")
+                .contains("hidden");
+        assertThat(form)
+                .as("il nome intero di ogni giorno no viaggia sulla sua casella: il riepilogo lo"
+                        + " legge da li', senza un elenco dei giorni nello script")
+                .contains("value=\"WEDNESDAY\" data-day-name=\"mercoledì\"");
         assertThat(form).as("le parole vecchie del foglio se ne sono andate")
                 .doesNotContain("manual-entry-hint")
                 .doesNotContain("id=\"event-kind\"")
                 .doesNotContain("id=\"setup-kind\"");
 
-        int plans = html.indexOf("id=\"piani\"");
-        String list = html.substring(plans);
-        assertThat(list)
-                .as("i piani sono righe come quelle dello storico, con la X fuori dal bottone")
-                .contains("record-list")
-                .contains("record-tile")
-                .contains("record-erase")
-                .contains("42 allenamenti")
-                .contains("1 allenamento")
-                .contains("Sì, eliminalo")
-                .contains("No, tienilo")
-                .contains("Sei sicuro?")
-                .doesNotContain("programme-plan-list");
-        assertThat(count(list, "in corso")).as("uno solo e' quello in corso").isEqualTo(1);
+        // L'elenco dei piani lo tiene TheProgrammePageRendersTest.thePlansRenderWithTheirNumbers:
+        // due prove con le stesse asserzioni sono due liste che si allontanano.
+        assertThat(html).as("e sotto, i piani").contains("id=\"piani\"");
     }
 
     @Test
@@ -191,6 +188,10 @@ class OneSheetMarksADateAndBuildsAProgrammeTest {
                 .as("e niente nome: c'e' gia'")
                 .doesNotContain("name=\"title\"");
         assertThat(count(form, "name=\"kind\"")).as("solo gara e test").isEqualTo(2);
+        assertThat(form.indexOf("Programma per Maratona di Verona"))
+                .as("l'avviso sta fuori dai passi: lo script parte dal passo 2, e un avviso dentro al"
+                        + " passo 1 non si vedeva mai")
+                .isLessThan(form.indexOf("data-event-step=\"1\""));
         assertThat(tagAt(form, form.indexOf("id=\"event-day\"")))
                 .as("la data in sola lettura: cambiarla non spostava la gara segnata")
                 .contains("readonly");
@@ -245,6 +246,38 @@ class OneSheetMarksADateAndBuildsAProgrammeTest {
                 .doesNotContain("data-event-step=\"2\"")
                 .doesNotContain("/programma/apri")
                 .contains("data-event-mark");
+    }
+
+    /**
+     * <b>Le due meta' dei segnaposto restano legate.</b> Il template li scrive ({@code %N%},
+     * {@code %OF%}, {@code %DAY%}, {@code %DAYS%}, {@code %OFF%}) e app.js li sostituisce: se una sola
+     * delle due cambia grafia - app.js che torna a {@code '__N__'} - la suite resta verde e
+     * l'occhiello dice «Passo %N% di %OF%», che e' il difetto chiuso qui sopra dall'altro lato. E lo
+     * script compone i giorni no dal nome che il server mette sulla casella, senza un elenco suo.
+     */
+    @Test
+    @DisplayName("app.js sostituisce gli stessi segnaposto che il template scrive")
+    void theScriptReplacesThePlaceholdersTheTemplateWrites() throws java.io.IOException {
+        String script = java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/static/js/app.js"),
+                java.nio.charset.StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "")
+                .replaceAll("(?m)^\\s*//[^\n]*", "");
+        assertThat(script)
+                .contains(".replace('%N%'")
+                .contains(".replace('%OF%'")
+                .contains(".replace('%DAY%'")
+                .contains(".replace('%DAYS%'")
+                .contains(".replace('%OFF%'");
+
+        int recap = script.indexOf("function riassunto(form)");
+        assertThat(recap).as("la funzione che compone il riepilogo").isGreaterThan(0);
+        String body = script.substring(recap, script.indexOf("\n  }", recap));
+        assertThat(body)
+                .as("i nomi dei giorni li da' il server, non un elenco scritto qui")
+                .contains("data-day-name")
+                .doesNotContain("'MONDAY'")
+                .doesNotContain("weekday:");
     }
 
     private static String sheetOf(String html) {

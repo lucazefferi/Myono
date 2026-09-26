@@ -82,7 +82,9 @@ class TheKindComesFirstThenTheDayTest {
         String css = withoutCodeComments(
                 read(Path.of("src/main/resources/static/css/app.css")));
 
-        int rule = css.indexOf(".programme-when {");
+        // La scatola e' una regola sola con il riepilogo del passo 3: la stessa cosa, all'inizio e
+        // alla fine.
+        int rule = css.indexOf(".programme-when,\n.programme-recap {");
         assertThat(rule).isGreaterThan(0);
         assertThat(css.substring(rule, css.indexOf('}', rule)))
                 .contains("border: 1px solid var(--accent-line)")
@@ -139,7 +141,7 @@ class TheKindComesFirstThenTheDayTest {
                 .contains("return messages.getMessage(fallbackKey, null, fallbackKey,");
         assertThat(controller)
                 .as("con lo stesso servizio che scrive le date segnate ovunque, e una volta sola")
-                .contains("events.markOnce(currentUser.get().id(), eventOn, marked,")
+                .contains("events.markOnce(currentUser.get().id(), day, marked,")
                 .as("e il tipo e' quello scelto nel modulo, che senza scelta resta la gara")
                 .contains("kind.isBlank() ? EventKind.RACE");
     }

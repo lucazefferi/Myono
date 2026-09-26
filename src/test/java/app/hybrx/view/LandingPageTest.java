@@ -78,22 +78,6 @@ class LandingPageTest {
     }
 
     /**
-     * Nothing inline, because the policy has no 'unsafe-inline' and never will.
-     *
-     * <p>A landing page is exactly where one arrives: copied out of a template, an animation pasted
-     * from somewhere, a style attribute to nudge one margin. In the browser the rule is simply
-     * dropped and the page looks subtly wrong with an error in a console nobody has open.
-     */
-    @Test
-    @DisplayName("no inline style and no script survive on it")
-    void nothingInline() throws IOException {
-        String page = read(PAGE);
-
-        assertThat(page).doesNotContain("style=\"");
-        assertThat(page).doesNotContain("<script");
-    }
-
-    /**
      * The menu on a phone opens without JavaScript.
      *
      * <p>Same mechanism as the application's drawer, for the same two reasons: the policy forbids

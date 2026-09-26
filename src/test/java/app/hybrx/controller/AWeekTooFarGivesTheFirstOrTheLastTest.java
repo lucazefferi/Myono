@@ -83,7 +83,7 @@ class AWeekTooFarGivesTheFirstOrTheLastTest {
         Model model = new ExtendedModelMap();
         new ProgrammeController(programme, mock(MacroCycleService.class), athlete, currentUser,
                 mock(PlannedSessionService.class), mock(AthleteEventService.class),
-                mock(AthleteResultService.class), mock(MessageSource.class))
+                mock(AthleteResultService.class), mock(MessageSource.class), new app.hybrx.util.RateLimiter(), 30)
                 .page(settimana, null, null, null, null, model);
         return model;
     }

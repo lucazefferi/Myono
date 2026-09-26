@@ -59,13 +59,21 @@ public class ProgrammeController {
     private final app.hybrx.service.AthleteResultService results;
     /** Per dare un nome alla gara quando l'atleta non gliene ha dato uno: vedi open(). */
     private final org.springframework.context.MessageSource messages;
+    /** Il secchio di {@code POST /events}, lo stesso: vedi open(). */
+    private final app.hybrx.util.RateLimiter rateLimiter;
+    private final long eventsPerHour;
 
     public ProgrammeController(ProgrammeService programme, MacroCycleService cycles,
             CurrentAthlete athlete, CurrentUserProvider currentUser,
             PlannedSessionService planned, AthleteEventService events,
             app.hybrx.service.AthleteResultService results,
-            org.springframework.context.MessageSource messages) {
+            org.springframework.context.MessageSource messages,
+            app.hybrx.util.RateLimiter rateLimiter,
+            @org.springframework.beans.factory.annotation.Value("${app.ratelimit.events-per-hour:30}")
+                    long eventsPerHour) {
         this.messages = messages;
+        this.rateLimiter = rateLimiter;
+        this.eventsPerHour = eventsPerHour;
         this.programme = programme;
         this.cycles = cycles;
         this.athlete = athlete;
@@ -206,9 +214,12 @@ public class ProgrammeController {
               che l'applicazione ha appena salvato non e' solo lavoro doppio - e' il modo in cui la
               gara segnata e la gara preparata diventano due giorni diversi.
 
-              SOLO UNA GARA O UN TEST. Un ?evento= di un rientro apriva il foglio su un passo senza il
-              tipo scelto e senza un comando per fissarlo: l'offerta «Preparala» si fa solo su gara e
-              test, quindi quell'indirizzo arriva cosi' solo scritto a mano, e vale come nessuno.
+              SOLO UNA GARA O UN TEST, E NON ANCORA CORSA: AthleteEventView.canBePrepared, la regola
+              dell'offerta «Preparala». Un ?evento= di un rientro apriva il foglio su un passo senza
+              il tipo scelto e senza un comando per fissarlo; uno di una gara passata lo apriva su un
+              giorno che «Costruisci» rifiuta sempre, e il rifiuto tornava allo stesso ?evento=, cioe'
+              allo stesso foglio con lo stesso errore. L'offerta non genera nessuno dei due indirizzi,
+              quindi arrivano cosi' solo da un link vecchio o scritto a mano, e valgono come nessuno.
 
               UNA VARIABILE E UN addAttribute SOLO, e non e' pulizia. La prima stesura ne faceva due:
               la data della gara, e subito sotto il ripiego a dodici settimane - che la cancellava,
@@ -217,7 +228,7 @@ public class ProgrammeController {
               valore solo il ripiego non puo' piu' passare davanti a niente.
             */
             var race = events.view(user.id(), evento, athlete.now().today())
-                    .filter(found -> found.kind() != null && found.kind().deservesAPlan());
+                    .filter(app.hybrx.dto.AthleteEventView::canBePrepared);
             race.ifPresent(found -> model.addAttribute("fromEvent", found));
             // Dodici settimane da lunedì prossimo: è la durata che l'atleta ha nominato, e serve
             // solo a riempire il campo quando non c'è una gara da cui prenderla - la data resta sua,
@@ -273,6 +284,10 @@ public class ProgrammeController {
      * arrivava da una gara gia' segnata con {@code ?evento}, cosi' il foglio si riapre su quella gara
      * invece che vuoto. {@code programmeError} resta a {@link #deletePlan}, che e' un errore della
      * pagina.
+     *
+     * <p><b>Conta nel limite di {@code /events}</b>, nello stesso secchio: da qui si scrive la stessa
+     * riga. E arrivando da una gara gia' segnata ({@code eventId}) il giorno e il tipo sono quelli
+     * della sua riga, non quelli della richiesta.
      */
     @PostMapping("/programma/apri")
     public String open(
@@ -296,7 +311,40 @@ public class ProgrammeController {
             @RequestParam(required = false) List<String> off,
             RedirectAttributes redirect) {
 
-        if (eventOn == null) {
+        /*
+          IL LIMITE DI /events, LO STESSO SECCHIO. Questo indirizzo legge tutti i campi di /events, e
+          con un rientro, un intervento o «altro» fa la stessa scrittura - una riga in athlete_events,
+          e la sua nota verso l'embedding - senza nessun limite: trentacinque invii di seguito con la
+          sessione di un atleta lasciavano trentacinque righe, e /events rispondeva ancora perche' il
+          suo secchio nessuno l'aveva toccato. E' la crescita senza tetto di S-097 da una seconda
+          porta. Contato prima di tutto, come la', e un secchio solo per le due porte: due secchi
+          sarebbero il doppio del limite. Conta anche il programma: apre un blocco e segna una data.
+        */
+        if (!rateLimiter.tryConsumeFor(currentUser.get().id(), "events", eventsPerHour,
+                java.time.Duration.ofHours(1))) {
+            redirect.addFlashAttribute("eventError", "event.error.tooFast");
+            return "redirect:/programma";
+        }
+
+        /*
+          UNA GARA GIA' SEGNATA DICE LEI IL GIORNO E IL TIPO. L'id che arriva dalla richiesta vale
+          solo se la gara e' dell'atleta - un id altrui e' come se non fosse arrivato niente, e la
+          gara si segna (audit di sicurezza di settembre 2026, B-1) - e solo se si puo' preparare,
+          con la regola di GET /programma?evento= (AthleteEventView.canBePrepared). Il blocco l'id
+          non lo tiene piu': nessuno lo leggeva (scan S-164).
+
+          Il giorno si rilegge dalla riga e non da eventOn: la sola lettura della data era solo nel
+          browser, e una richiesta con l'id della gara del 20/12 e il 14 febbraio apriva dodici
+          settimane verso il 14 febbraio senza segnare niente - la gara risultava gia' segnata. Cioe'
+          un programma verso una gara che per il resto dell'applicazione non esiste.
+
+          Letto qui, prima dei rifiuti, perche' un rifiuto riporta il foglio sulla stessa gara.
+        */
+        var race = events.view(currentUser.get().id(), eventId, athlete.now().today())
+                .filter(app.hybrx.dto.AthleteEventView::canBePrepared);
+        LocalDate day = race.map(app.hybrx.dto.AthleteEventView::eventOn).orElse(eventOn);
+
+        if (day == null) {
             redirect.addFlashAttribute("eventError", "programme.error.incomplete");
             return "redirect:/programma";
         }
@@ -311,15 +359,16 @@ public class ProgrammeController {
           EventKind.deservesAPlan(), con la sua ragione accanto.
 
           IL SERVER DECIDE, non lo schermo. Con lo script un rientro ha il solo «Fissa la data», che
-          va a /events; senza script il comando visibile e' «Costruisci il programma» per ogni tipo,
-          e una richiesta che porta i campi del programma non deve poter aprire dodici settimane
-          verso un'operazione al menisco.
+          va a /events; senza script i comandi visibili sono due, «Fissa la data» (a /events) e
+          «Costruisci il programma» (qui), per ogni tipo, e una richiesta che porta i campi del
+          programma non deve poter aprire dodici settimane verso un'operazione al menisco.
 
           ASSENTE VUOL DIRE GARA, e non "altro" come in EventKind.from. Il foglio il tipo lo manda
           sempre - cinque pastiglie, una gia' scelta - quindi una richiesta senza il campo e' una
           richiesta scritta a mano: e mandata a questo indirizzo, chiede un programma.
         */
-        EventKind marked = kind == null || kind.isBlank() ? EventKind.RACE : EventKind.from(kind);
+        EventKind marked = race.map(app.hybrx.dto.AthleteEventView::kind)
+                .orElseGet(() -> kind == null || kind.isBlank() ? EventKind.RACE : EventKind.from(kind));
         // Una disciplina non scelta, su un tipo che ne ha una, e' la corsa: e' quello che questo
         // indirizzo ha sempre segnato, e i programmi che sa costruire sono di corsa.
         SportType discipline = marked.hasDiscipline()
@@ -333,12 +382,13 @@ public class ProgrammeController {
               Si fissa la data e basta, ed e' tutto quello che serviva: il rientro compare nel mese,
               nella striscia della settimana e in quello che il coach tiene presente, che sono
               esattamente le cose che una data segnata deve fare. E' la strada di chi non ha lo
-              script: con lo script un rientro passa da «Fissa la data» e da /events.
+              script e preme «Costruisci il programma»: con lo script un rientro passa da «Fissa la
+              data» e da /events.
 
               Si torna al recap e non in cima: la data appena fissata e' una delle righe li' dentro,
               ed e' l'unica conferma che serve.
             */
-            UUID onlyMarked = events.markOnce(currentUser.get().id(), eventOn, marked,
+            UUID onlyMarked = events.markOnce(currentUser.get().id(), day, marked,
                     nameFor(title, "event.kind." + marked.messageSuffix()), note, discipline,
                     startsAt, minutes)
                     .orElse(null);
@@ -350,13 +400,7 @@ public class ProgrammeController {
             return "redirect:/programma#gare";
         }
 
-        // L'id che arriva dalla richiesta dice solo che la gara e' gia' segnata, e vale solo se la
-        // gara e' dell'atleta: un id altrui e' come se non fosse arrivato niente, e la gara si segna
-        // (audit di sicurezza di settembre 2026, B-1). Il blocco l'id non lo tiene piu': nessuno lo
-        // leggeva (scan S-164). Letto qui, prima dei rifiuti, perche' un rifiuto riporta il foglio
-        // sulla stessa gara.
-        boolean alreadyMarked = events.view(currentUser.get().id(), eventId, athlete.now().today())
-                .isPresent();
+        boolean alreadyMarked = race.isPresent();
 
         var chosen = RaceGoal.fromId(goal);
         if (chosen.isEmpty()) {
@@ -371,7 +415,7 @@ public class ProgrammeController {
           MacroCycleService.open, e il blocco non tiene l'id della gara (S-164): aprirlo prima non
           scrive la regola una seconda volta e non perde niente.
         */
-        var opened = cycles.open(currentUser.get().id(), chosen.get(), eventOn,
+        var opened = cycles.open(currentUser.get().id(), chosen.get(), day,
                 daysPerWeek, null, number(baselineKm), pace(paceMin, paceSec),
                 "next".equals(start));
 
@@ -404,7 +448,7 @@ public class ProgrammeController {
           toglierglielo.
         */
         if (!alreadyMarked) {
-            events.markOnce(currentUser.get().id(), eventOn, marked,
+            events.markOnce(currentUser.get().id(), day, marked,
                     nameFor(title, "programme.goal." + chosen.get().messageSuffix()), note,
                     discipline, startsAt, minutes);
         }
