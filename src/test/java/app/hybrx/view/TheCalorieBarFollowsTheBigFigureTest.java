@@ -145,8 +145,8 @@ class TheCalorieBarFollowsTheBigFigureTest {
                 mock(PhotoUploadLimit.class), photos);
 
         ExtendedModelMap model = new ExtendedModelMap();
-        String view = controller.logMeal("pasta al pomodoro e pollo", null, "true", model,
-                new RedirectAttributesModelMap());
+        String view = controller.logMeal("pasta al pomodoro e pollo", null, null, "true", model,
+                new RedirectAttributesModelMap(), new org.springframework.mock.web.MockHttpServletResponse());
         model.put("when", new AvailableInTheAppTest.Clock(ZoneId.of("Europe/Rome")));
         String html = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(model);
 

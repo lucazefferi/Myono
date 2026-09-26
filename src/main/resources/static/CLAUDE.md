@@ -67,11 +67,12 @@ l'invio sul documento, in cattura; il recupero del tracker ascoltava lo stesso i
 documento e partiva sopra a una spunta rifiutata (26/09). Chi reagisce a un invio chiede
 `window.hybrxRefuses(form, submitter)`, la domanda di casa, e non se lo ricalcola.
 
-**`hidden` perde contro qualunque `display` scritto in un foglio di stile.** L'attributo vale
-`display: none` dal foglio dell'user agent, quindi una classe con `display: flex` lo vince e
-l'elemento e' sullo schermo dal primo istante, fermo su un contenuto che non vuol dire niente.
-Qualunque classe che imposta un `display` e che sta su un elemento nascosto dal server si porta la
-sua `[hidden] { display: none }`. Renderizza, quindi non va rosso niente.
+**`hidden` perdeva contro qualunque `display` scritto in un foglio di stile.** L'attributo vale
+`display: none` dal foglio dell'user agent, quindi una classe con `display: flex` lo vinceva e
+l'elemento era sullo schermo dal primo istante, fermo su un contenuto che non voleva dire niente. Per
+questo in cima ad `app.css` c'è `[hidden] { display: none !important; }`: **`hidden` vince sempre**, e una
+regola `[hidden]` per classe non serve (il taglio 6 ne ha tolta una, 26/09; qui c'era scritto di
+aggiungerla). Quella regola non si tocca: senza, tornano visibili i bottoni che uno script ha nascosto.
 
 **A rule that loses only loses the declarations the winner repeats.** Two rules of the same
 specificity on the same element: the later one wins, but only for the properties it actually names -

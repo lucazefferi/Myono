@@ -154,35 +154,40 @@ class PhotoUploadTest {
     }
 
     /**
-     * Il campo dove si scrive prende la riga, e "Analizza foto" ne prende una sua.
+     * Il campo dove si scrive prende la riga, meno la macchina fotografica.
      *
      * <p><i>"Il box di scrittura deve essere largo quanto il box totale, meno un bordo a dx uguale
      * al bordo che c'è a sx."</i> Con i quattro comandi su una riga sola il campo si stringeva a
      * una settantina di pixel — nel segnaposto ci stava "IMG_" e poi basta — e l'ultimo bottone
-     * usciva dal bordo destro della carta, che con {@code overflow-x: clip} vuol dire tagliato e
-     * nemmeno raggiungibile scorrendo.
+     * usciva dal bordo destro della carta.
      *
-     * <p>Tre cose insieme, e ognuna mancante rimette il difetto: il contenitore va a capo, il
-     * bottone occupa una riga intera, e il campo ha base zero — con base automatica parte largo
-     * quanto il proprio segnaposto e in un contenitore che va a capo manda giù anche la freccia,
-     * cioè tre comandi su tre righe.
+     * <p>Dal taglio 6 (26/09) il pasto si scrive in un foglio, e il salva e «Analizza foto» stanno nella
+     * barra in fondo, come ogni salva: sulla riga restano la macchina fotografica e il campo. Il campo ha
+     * base zero — con base automatica parte largo quanto il proprio segnaposto e spinge fuori la macchina
+     * fotografica — e la macchina fotografica non cede.
      */
     @Test
-    @DisplayName("the writing box gets the width of the card, and the analyse button its own line")
+    @DisplayName("the writing box gets the width of the sheet, less the camera, and the commands sit in the save row")
     void theWritingRowFitsTheCard() throws IOException {
         String sheet = Files.readString(
                 Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", " ");
 
+        assertThat(sheet).containsPattern("\\.meal-row-fields\\s*\\{[^}]*display:\\s*flex");
         assertThat(sheet)
-                .as("la riga del pasto deve poter andare a capo")
-                .containsPattern("\\.meal-form\\s*\\{[^}]*flex-wrap:\\s*wrap");
+                .as("la macchina fotografica non cede")
+                .containsPattern("\\.meal-photo\\s*\\{[^}]*flex:\\s*0\\s+0\\s+auto");
         assertThat(sheet)
-                .as("«Analizza foto» prende una riga intera invece di stringere il campo")
-                .containsPattern("\\.meal-analyse\\s*\\{[^}]*flex:\\s*1\\s+0\\s+100%");
-        assertThat(sheet)
-                .as("il campo parte da zero, o e' lui a mandare a capo la freccia")
+                .as("il campo parte da zero, o e' lui a spingere fuori la macchina fotografica")
+                .containsPattern("\\.meal-field\\s*\\{[^}]*flex:\\s*1\\s+1\\s+0")
                 .containsPattern("\\.meal-form input\\[type=\"text\"\\]\\s*\\{[^}]*flex:\\s*1\\s+1\\s+0");
+        String form = Files.readString(Path.of("src/main/resources/templates/fragments/nutrition-card.html"),
+                StandardCharsets.UTF_8);
+        String meal = form.substring(form.indexOf("th:fragment=\"mealSheet\""));
+        String row = meal.substring(meal.indexOf("<div class=\"checkin-save-row"));
+        assertThat(row.substring(0, row.indexOf("</div>")))
+                .as("il salva e «Analizza foto» nella barra in fondo al foglio")
+                .contains("meal-log-save").contains("meal-analyse");
     }
 
     /**

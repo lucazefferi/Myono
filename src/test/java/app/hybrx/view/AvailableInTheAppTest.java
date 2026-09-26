@@ -262,6 +262,12 @@ class AvailableInTheAppTest {
                     .ofPattern(pattern, java.util.Locale.ROOT).withZone(zone).format(moment);
         }
 
+        /** Un giorno, come lo scrive la pagina vera ({@code AthleteTimeFormat.formatDate}): in italiano. */
+        public String formatDate(java.time.LocalDate day, String pattern) {
+            return day == null ? "" : java.time.format.DateTimeFormatter
+                    .ofPattern(pattern, java.util.Locale.ITALIAN).format(day);
+        }
+
         public boolean isOn(java.time.Instant moment, java.time.LocalDate day) {
             return moment != null && day != null && moment.atZone(zone).toLocalDate().equals(day);
         }

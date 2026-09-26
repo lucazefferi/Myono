@@ -23,8 +23,6 @@ import org.junit.jupiter.api.Test;
 class DashboardShapeTest {
 
     private static final Path DASHBOARD = Path.of("src/main/resources/templates/dashboard/index.html");
-    private static final Path NUTRITION =
-            Path.of("src/main/resources/templates/fragments/nutrition-card.html");
     private static final Path LAST_SESSION =
             Path.of("src/main/resources/templates/fragments/last-session.html");
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
@@ -67,7 +65,7 @@ class DashboardShapeTest {
                 "next-workout :: nextWorkout",  // what does the week look like
                 "plan-card :: planCard",        // what am I meant to do
                 "last-session :: lastSession",  // what did I just do
-                "nutrition-card :: nutritionCard", // what have I eaten
+                "nutrition-card :: door",       // what have I eaten (the monitor is on /diet since taglio 6)
                 "id=\"days\"",                  // what has this week been
                 "id=\"volume\"",                // how has the month gone
                 "memory-card",                  // what has it noticed
@@ -162,32 +160,6 @@ class DashboardShapeTest {
                 .as("the second list of recent workouts went with the old shape")
                 .doesNotContain("recentActivities")
                 .contains("@{/sessions}");
-    }
-
-    /**
-     * Logging a meal is behind a "+", and comes back open when there is something to read.
-     *
-     * <p>The audit's item for this card is four bars and a "+". The auto-open is not decoration: the
-     * coach's sentence about the plate just logged, and any failure to read it, both arrive on the
-     * swap that logged the meal — inside this fold. A reply that lands inside something the athlete
-     * has to reopen is a reply nobody sees.
-     *
-     * <p>Since 26/09 (taglio 6, D2/D3) the fold opens for the advice and for a refusal of <em>this</em>
-     * fold ({@code nutritionSheet == 'pasto'}), not for any error: a refused target or correction opens
-     * its own fold, and the sentence is read there. The refusal coming back as typed is rendered for
-     * real in {@code ARefusedMealKeepsItsWordsTest}.
-     */
-    @Test
-    @DisplayName("the meal form is folded, and unfolds when it has an answer in it")
-    void theMealFormIsFoldedUntilItIsWanted() throws IOException {
-        String fragment = read(NUTRITION);
-
-        assertThat(fragment).contains("<details class=\"meal-log\"");
-        assertThat(fragment).contains(
-                "th:attr=\"open=${nutritionAdvice != null or nutritionSheet == 'pasto'} ? 'open' : null\"");
-        assertThat(fragment)
-                .as("the four bars stay open: they are what the card is for")
-                .contains("<ul class=\"macro-list\" data-when-seen>");
     }
 
     /**

@@ -8,27 +8,27 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
-    <div class="card">
+    <!--/* The heading outside the cards, with one true line (the mock's page 18, taglio 6, 26/09): the
+         line said the dashboard "shows the matching sections", and the goals have not switched anything
+         on for months. Under it the sentences of a save, and the discreet reminder of the profile. */-->
+    <header class="page-top">
         <h1 class="page-title" th:text="#{goals.heading}">Goals</h1>
-        <p class="muted" th:text="#{goals.intro}">
-            What you are training for. The coach reads these, and the dashboard shows the matching
-            sections.
-        </p>
+        <p class="muted" th:text="#{goals.intro}">What you train for: the coach always reads these.</p>
+    </header>
 
-        <div class="alert alert-error" th:if="${errorKey}" data-arrive-here
-             th:text="#{${errorKey}(${minimumSafeWeightKg})}">That target is too low.</div>
-        <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
+    <div class="alert alert-error" th:if="${errorKey}" data-arrive-here
+         th:text="#{${errorKey}(${minimumSafeWeightKg})}">That target is too low.</div>
+    <div class="alert alert-success" role="status" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
 
-        <!--/*
-          A discreet reminder, not a blocking one: goals are worth setting before the profile is
-          complete, and refusing to show them until it is would be the wrong order. It disappears on
-          its own once the three fields are there.
-        */-->
-        <p class="muted goals-reminder" th:if="${profileIncomplete}">
-            <span th:text="#{goals.profileReminder}">Add your height, weight and age.</span>
-            <a th:href="@{/profile}" th:text="#{goals.profileReminder.link}">Open profile</a>
-        </p>
-    </div>
+    <!--/*
+      A discreet reminder, not a blocking one: goals are worth setting before the profile is
+      complete, and refusing to show them until it is would be the wrong order. It disappears on
+      its own once the three fields are there.
+    */-->
+    <p class="muted goals-reminder" th:if="${profileIncomplete}">
+        <span th:text="#{goals.profileReminder}">Add your height, weight and age.</span>
+        <a th:href="@{/profile}" th:text="#{goals.profileReminder.link}">Open profile</a>
+    </p>
 
     <form id="goals-form" th:action="@{/goals}" th:object="${form}" method="post">
 

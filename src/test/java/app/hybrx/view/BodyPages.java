@@ -71,6 +71,17 @@ public final class BodyPages {
         return current;
     }
 
+    /** Sabato 26 settembre 2026, le 8:30 a Roma: il giorno dell'app di prova. */
+    public static final app.hybrx.dto.AthleteNow NOW = new app.hybrx.dto.AthleteNow(ZoneId.of("Europe/Rome"),
+            LocalDate.of(2026, 9, 26), java.time.LocalTime.of(8, 30));
+
+    static CurrentAthlete athlete() {
+        CurrentAthlete athlete = mock(CurrentAthlete.class);
+        when(athlete.now()).thenReturn(NOW);
+        when(athlete.profile()).thenReturn(Optional.empty());
+        return athlete;
+    }
+
     /** Il risultato di una richiesta: la vista, il modello, il redirect e il suo flash. */
     public record Answer(String view, Map<String, Object> model, String redirect,
             Map<String, Object> flash, int status) {
@@ -104,7 +115,7 @@ public final class BodyPages {
         public Weight(WeightLogService weights) {
             this.weights = weights;
             when(users.getGoalsForm(ATHLETE)).thenReturn(GoalsForm.of(List.of(), new BigDecimal("60.00")));
-            mvc = MockMvcBuilders.standaloneSetup(new WeightController(weights, users, signedIn()))
+            mvc = MockMvcBuilders.standaloneSetup(new WeightController(weights, users, signedIn(), athlete()))
                     .setConversionService(conversions()).build();
         }
 
@@ -215,6 +226,9 @@ public final class BodyPages {
                 mock(app.hybrx.service.DashboardCommentService.class);
         public final app.hybrx.controller.NutritionController controller;
         public final app.hybrx.controller.NutritionCardModel filler;
+        public final app.hybrx.controller.PhotoIntake photos = mock(app.hybrx.controller.PhotoIntake.class);
+        public final app.hybrx.service.DailyEnergyService energy = mock(app.hybrx.service.DailyEnergyService.class);
+        public final MockMvc mvc;
 
         public Food() {
             app.hybrx.dto.NutritionDay.Targets targets =
@@ -227,16 +241,15 @@ public final class BodyPages {
             when(nutrition.recentDays(ATHLETE)).thenReturn(List.of());
             when(nutrition.estimatedTargets(ATHLETE)).thenReturn(targets);
             when(users.getMacroTargets(ATHLETE)).thenReturn(new app.hybrx.dto.MacroTargetForm(null, null, null, null));
-            app.hybrx.service.DailyEnergyService energy = mock(app.hybrx.service.DailyEnergyService.class);
             when(energy.today(any(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
                     .thenReturn(new app.hybrx.dto.DailyEnergy(0, false, false));
             CurrentAthlete athlete = mock(CurrentAthlete.class);
             when(athlete.profile()).thenReturn(Optional.empty());
-            app.hybrx.controller.PhotoIntake photos = mock(app.hybrx.controller.PhotoIntake.class);
             when(photos.from(any())).thenReturn(new app.hybrx.controller.PhotoIntake.Taken(List.of(), null));
             filler = new app.hybrx.controller.NutritionCardModel(nutrition, users, energy, athlete, comments);
             controller = new app.hybrx.controller.NutritionController(nutrition, users, filler, signedIn(),
                     mock(app.hybrx.controller.PhotoUploadLimit.class), photos);
+            mvc = MockMvcBuilders.standaloneSetup(controller).build();
         }
 
         static app.hybrx.dto.NutritionDay.Entry meal(UUID id, String what, int kcal, String at) {
@@ -262,22 +275,26 @@ public final class BodyPages {
         public final app.hybrx.service.DietPlanStore store = mock(app.hybrx.service.DietPlanStore.class);
         public final MockMvc mvc;
 
+        /** La carta del cibo che la pagina porta, con i suoi servizi finti. */
+        public final Food food = new Food();
+
         public Diet() {
-            app.hybrx.service.AthleteClock clock = mock(app.hybrx.service.AthleteClock.class);
-            when(clock.zoneOf(ATHLETE)).thenReturn(ZoneId.of("Europe/Rome"));
-            when(clock.dayOfEating(ZoneId.of("Europe/Rome"))).thenReturn(LocalDate.of(2026, 9, 26));
             when(scanner.isAvailable()).thenReturn(true);
             app.hybrx.controller.DietPlanController controller = new app.hybrx.controller.DietPlanController(
-                    scanner, store, clock, signedIn(), mock(app.hybrx.controller.PhotoUploadLimit.class),
+                    scanner, store, signedIn(), athlete(), food.filler, food.comments,
+                    mock(app.hybrx.controller.PhotoUploadLimit.class),
                     mock(app.hybrx.controller.PhotoIntake.class));
             mvc = MockMvcBuilders.standaloneSetup(controller).build();
         }
 
-        public Answer get(Map<String, Object> flash) {
+        public Answer get(Map<String, Object> flash, String... params) {
             MockHttpServletRequestBuilder get = org.springframework.test.web.servlet.request
                     .MockMvcRequestBuilders.get("/diet");
             if (!flash.isEmpty()) {
                 get = get.flashAttrs(new HashMap<>(flash));
+            }
+            for (int i = 0; i + 1 < params.length; i += 2) {
+                get = get.param(params[i], params[i + 1]);
             }
             return perform(mvc, get);
         }

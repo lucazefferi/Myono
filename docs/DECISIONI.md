@@ -311,6 +311,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (4) — Le schede sono le pagine 06, 07 e 08 del mock: la libreria a righe, tre strade per una scheda nuova, la scheda che si legge con i suoi numeri e si modifica anche senza script
 - 2026-09-26 (6) — Il tracker è la pagina 11 del mock, e il riepilogo la 10: la testata con il tempo e la barra, il disco sull'esercizio, «La seduta», un segno per serie
 - 2026-09-26 (9) — Lo storico, l'attività e l'importazione sono le pagine 09, 12, 13 e 26 del mock: la testata con una riga, le righe della casa, il nome come titolo, l'area da toccare
+- 2026-09-26 (11) — Corpo e cibo sono le pagine 14, 15 e 18 del mock: il monitor del cibo va su «Alimentazione», la home tiene una porta, tutto quello che si scrive si scrive in un foglio
 
 ### Mobile e integrazioni
 
@@ -21681,7 +21682,7 @@ della pagina, E8).
 - **Nella scatola il carico si scrive come si legge**: «62,5» in italiano, come il numero del piano sopra
   (deciso il 26/09 da Claude nel ridisegno, per coerenza con il numero del piano sopra la scatola, **da
   confermare con Luca**: le decisioni del taglio dicevano «il `value` resta col punto», e la domanda è in
-  DA-FARE §23 con il suo «se non si fa»). Il campo era diventato di testo nella sezione (5) e il valore era
+  DA-FARE §23 con il suo «se non si fa»). **Confermata da Luca lo stesso giorno: *«virgola ok»*.** Il campo era diventato di testo nella sezione (5) e il valore era
   rimasto col punto; il server legge virgola e punto, quindi salvare senza toccarla non cambia il carico
   (`TheLoadInTheBoxSavesAsItWasTest`, sul servizio vero: la carta resa, i campi presi dal markup come li
   manda il browser, il salvataggio). `WorkoutSetLogView` ha un metodo solo per il carico nella scatola,
@@ -22159,7 +22160,8 @@ browser, le prove). Quello che conta per chi usa l'app:
   dove manca la X il nome avrebbe preso 44 punti, e la cifra di quella riga sarebbe finita 44 punti più in
   là di quelle delle sedute di palestra. Provato nel browser, le cifre a zig-zag: contro *«i bordi destri
   devono stampare lo stesso numero su ogni riga»*, la regola nata da *«si sputtana tutto e disallinea i
-  numeri»*. Con lo script la colonna resta di 88; è una domanda per Luca (DA-FARE §23, S5-D1).
+  numeri»*. Con lo script la colonna resta di 88; era una domanda per Luca (DA-FARE §23, S5-D1), **decisa da
+  Luca lo stesso giorno: *«Cifre allineate»*** - la colonna dei comandi resta larga uguale su ogni riga.
 - **I nomi tagliati erano più di quanti la voce ne diceva** (verifica nel browser, D2). Con i dati di prova, con
   lo script si tagliano 6 nomi su 10 a 360 (anche «Corsa facile» e «Ripetute 6x800») e 4 a 390, come prima;
   senza script, dove la colonna è la X o niente, 2 a 360 (le due «Forza A — spinta») e nessuno a 390.
@@ -22214,8 +22216,8 @@ l'eliminazione riaperto, rimessa com'era (`updated_at`, con il trigger fermo per
 provata solo con lo script, fino alla conferma e ad «Annulla». Il confronto per tabella con prima è uguale
 tranne `users`, che scrive ogni accesso (l'app riavviata chiede di rientrare).
 
-**Non fatto dopo le verifiche, di proposito**: la colonna larga quanto quello che c'è con lo script (sopra, una
-domanda per Luca). In lista, con il «se non si fa» (DA-FARE §23): senza script i cinque riquadri vuoti dei
+**Non fatto dopo le verifiche, di proposito**: la colonna larga quanto quello che c'è con lo script (sopra: era
+una domanda per Luca, che ha deciso *«Cifre allineate»*). In lista, con il «se non si fa» (DA-FARE §23): senza script i cinque riquadri vuoti dei
 grafici di una corsa; la frase dei grafici che si contraddice su una palestra da .FIT; la X dello storico che
 toglie la riga senza dire niente; «Elimina attività» senza conferma senza script; l'import di un'attività
 eliminata che resta «Importata»; il nome del file scelto senza `.fit`. L'errore htmx di `nutrition-card.html`
@@ -22332,3 +22334,129 @@ Nuovo in `src/test` il modello delle pagine `BodyPages`, con i controller veri. 
 - Il filo di Davide e l'icona della sua carta cambiano anche nel buio (`--accent-text` è l'accento pieno): la
   regola di casa per una sagoma generica e un filo sul chiaro; nel buio il colore è quello della tavolozza e
   non più il tiffany per tutte.
+
+## 2026-09-26 (11) — Corpo e cibo sono le pagine 14, 15 e 18 del mock: il monitor del cibo va su «Alimentazione», la home tiene una porta, tutto quello che si scrive si scrive in un foglio
+
+Il secondo passo del taglio 6 (DA-FARE §23, `docs/lavoro/mock-mobile/PIANO.md`), dopo i suoi difetti (la (10)).
+Il piano è quello attaccato dai due scettici, con le loro critiche accolte; dove una richiesta scritta
+contraddiceva il mock ha vinto la richiesta, e dove non c'era la scelta più conservativa, scritta come default
+da far decidere (sotto).
+
+**Prima.** Il monitor del cibo era una carta della home, piegata, con dentro quattro pieghe: il pasto, gli
+obiettivi, i sette giorni, il parere; «Cosa mangiare oggi?» portava a `/diet`, che si chiamava «Scheda
+alimentare» ed era solo il piano del nutrizionista, con la scansione in una piega come prima cosa della pagina.
+`/weight` apriva con la piega del promemoria, poi la carta «Pesati» con il campo e il salva, poi l'andamento.
+`/goals` aveva la testata dentro la carta, con una riga che diceva una cosa falsa (la (10)).
+
+**Ora.**
+- **`/diet`, «Alimentazione» (15).** La testata fuori dalle carte con una riga; «Aggiungi un pasto» pieno
+  sotto il titolo; la testata del monitor e le quattro barre **di prima, classe per classe** (le richieste
+  scritte sulla cifra, sull'obiettivo e sui colori sono tutte lì); il parere del coach in una carta sua; «I
+  pasti di oggi» come righe della casa - il segno (la macchina fotografica o la penna), il nome su una riga,
+  l'ora e la sorgente in piccolo, le calorie a destra (o «—» per una foto senza stima), la X sorella del
+  collegamento - con il più nuovo in vista e gli altri dietro «e altri N»; poi «I 7 giorni» e «Imposta i
+  miei obiettivi» come righe; e sotto «Il piano del nutrizionista», con il messaggio di Davide parola per
+  parola e «Fotografa o carica il piano», che apre il foglio della scansione. «Oggi mangi» e la scheda come
+  prima.
+- **La home (01) tiene una porta.** Al posto del monitor, nello stesso punto, una riga: «Alimentazione», e
+  sotto «Assunte 1140 / 2200» (o «Effettive» con un allenamento: **la stessa cifra della testata di `/diet`**,
+  dalla stessa classe, `NutritionDoor` accanto a `CalorieBalance`); la riga porta a `/diet`, e il `+` a destra
+  **apre il foglio del pasto sulla home**: registrare un pasto dalla home resta un gesto. Senza modello il `+`
+  non c'è e il collegamento prende la riga. Il commit che toglie il monitor dalla home è quello che lo mette su
+  `/diet`: non è mai stato da nessuna parte.
+- **Tutto quello che si scrive si scrive in un foglio dal basso** (il foglio della casa, `checkin-dialog`): un
+  pasto (`?pasto`), la correzione di uno (toccando la riga, `?correggi=id`), gli obiettivi (`?obiettivi`), i
+  sette giorni (`?settimana`), la scansione (`?scheda`), la pesata (`?pesa`), i giorni del promemoria
+  (`?promemoria`). Senza script il comando è un collegamento, il server manda il foglio aperto con la X che è
+  un collegamento, e `data-sheet-autoopen-drop` toglie il parametro.
+- **Un rifiuto torna nel foglio che l'ha fatto**, e con lo script **il foglio non si scambia**: la risposta è
+  la frase sola, ritargata nel suo posto (`HX-Retarget: #pasto-error`, `HX-Reswap: innerHTML`), così il testo
+  scritto e la foto scelta restano; il salva torna a dire «Registra» (`app.js`, sullo scambio dell'errore), e
+  la frase si porta in vista. Senza script il redirect torna alla pagina di partenza - la home o `/diet` - con
+  il foglio aperto, le parole scritte e la frase. Una foto non viaggia nel flash: il foglio dice di sceglierla
+  di nuovo. `hx-disabled-elt` su tutti e due i bottoni del pasto: un secondo tocco non paga una seconda stima.
+- **Il parere del mattino si scrive su «Alimentazione».** La prima apertura della pagina dopo le 04:00 lo
+  chiede (`DashboardCommentService.nutritionAdviceDue`: la riga salvata, il giorno di alimentazione, il tetto
+  del riquadro - niente riepilogo dell'allenamento, sedute, note e infortuni, che servono alla home), e chi non
+  la apre non lo paga (`docs/prodotto/MODELLO.md`, §8). La frase sul piatto appena registrato sta sopra ai
+  pasti, e dalla home sotto la porta.
+- **`/weight` (14, 14b).** La testata con una riga; «Registra il peso» pieno sotto il titolo, che apre «Pesati
+  oggi» (il campo di testo con la virgola della (10), l'ultima pesata, la regola della misura unica); la carta
+  di oggi con il numero grande, i due cambi come pastiglie con la freccia e l'obiettivo sotto un filo; il
+  grafico **identico**; «Impostazioni» come righe: il peso obiettivo, che porta agli obiettivi, e il promemoria,
+  che dice i giorni in corto («Spento», «Il lunedì», «Lun, Gio», «5 giorni», «Ogni giorno») e apre il suo
+  foglio. L'avviso del peso sulla home apre il foglio della pesata.
+- **`/goals` (18)**: la testata fuori dalla carta, con la riga vera; l'ordine e le pieghe restano quelli
+  chiesti da Davide.
+
+**Trovato col dito sul banco, e corretto.** Aperta «e altri N», le righe dei pasti più vecchi stavano 16 punti
+a destra del più nuovo (35 contro 51 a 360): il binario delle pieghe della casa su righe della stessa lista.
+`details.meal-more` esce dai due gruppi del binario. «Calorie assunte» e la cifra sulla porta non stavano
+insieme a 360 («CALORIE AS… 1140 / 2200»): la porta dice «Assunte» ed «Effettive». La riga del promemoria
+tagliava la sua riga piccola a 360 e 390 («UN AVVISO NEI GIORNI CHE S…») e con «Ogni giorno» anche il nome: la
+riga si chiama «Promemoria», con sotto «Un avviso in Home» (il foglio tiene «Promemoria in Home»). E due pezzi
+di codice che non servivano, trovati dalle mutazioni: la regola che dava a `hidden` la vittoria sui due salva
+del pasto (vince già `[hidden] { display: none !important }` in cima al foglio dal 24/09, e
+`src/main/resources/static/CLAUDE.md`, che diceva di aggiungerne una per classe, è corretto) e il controllo di `?correggi`
+fra i pasti di oggi nel controller (il foglio di correzione c'è solo per i pasti di oggi: il nome si confronta
+e basta). Tolti.
+
+**Le misure** (Chromium, 360 e 390, due temi, volt e mono e tiffany nel chiaro, con e senza script, un dito vero
+via CDP). Le altezze: la home da 5110 a 4654 a 360 (4645 a 390); `/weight` da 1605 a 1551 (1524); `/goals` da
+1576 a 1477 (1458); `/diet`, che ora ha il monitor, da 1001 a 1843 senza pasti e 1991 con quattro. `/diet` pesa
+11,6 kB compressi (77 kB), la home 24,5 kB. Le righe dei pasti: alte 67, il collegamento 65, la X 44 per 44
+e alta quanto la riga, i bordi destri delle calorie e di «—» allo stesso punto (276 a 360, 306 a 390), anche
+nella piega aperta; con `elementFromPoint` ogni angolo della riga apre il foglio della correzione e il bordo
+destro prende la X. La porta: il `+` 44 per 65, alto quanto la riga. Le righe delle impostazioni: gli stati allo
+stesso bordo (314 e 344), nessun nome né riga piccola tagliati con «Spento», «Ogni giorno», «5 giorni», «Lun,
+Gio». I fogli modali: salva a tutta larghezza, 326 per 52 a 360. Nessun errore in console, nessuno scorrimento
+orizzontale, nessuna violazione della CSP.
+
+**Le prove**, scritte prima del codice e viste rosse sul codice dei difetti (35 casi su 38; i tre verdi sono
+guardie, e il loro rosso l'hanno dato le mutazioni): `TheWeightPageReadsLikeTheMockTest`,
+`TheWeightSheetComesBackAsTypedTest`, `TheFoodPageHoldsTheMonitorTest`, `TheHomeKeepsADoorToFoodTest`,
+`AMealIsASheetTest`, `TheMealRowsTest`, `TheNutritionAdviceLivesOnTheFoodPageTest`, `TheGoalsPageTest`,
+`TheFoodPageTakesAFingerTest` (chiesto alla cascata, anche la piega senza binario); e dopo il codice
+`TheFoodPageAsksOnlyForItsAdviceTest` (il servizio non legge niente della home: rossa con il metodo riscritto
+sulla strada della home). Con i controller veri, per HTTP, nei modelli `BodyPages` e `HomePages`. Riscritte con
+la ragione nuova: le prove dei difetti che chiamavano le vecchie firme (`ARefusedMealKeepsItsWordsTest`,
+`ARefusedTargetComesBackAsTypedTest`, `TheCoachStaysAfterAMealTest`, `TheCalorieBarFollowsTheBigFigureTest`,
+`TheMonitorSaysWhenMealsCannotBeEstimatedTest`, i due casi di `TheHomeRendersWholeTest`), e `DashboardShapeTest`,
+`PhotoUploadTest`, `StylesheetClashTest`, `TheHomeTakesAFingerTest`, `OnboardingTargetWeightTest`; tolte con
+il loro oggetto `WeightTargetLinkTest` (il collegamento è la riga delle impostazioni, provata sulla pagina resa)
+e il segno della piega del monitor in `TheTwoSyncLinesAndTheFoldMarkTest`. **Quarantuno mutazioni** in una copia
+del lavoro, tutte rosse al secondo giro: le 24 del piano, le otto della critica del server (il riempitore che
+riscrive `boxPending`, il testo del pasto non tagliato nel flash, la forma del peso tolta, `writtenAt` al
+secondo, `updateMacroTargets` e `reweigh` prima del controllo, la frase senza modello, la home che rende di
+nuovo il parere del cibo, la porta senza `+` con un posto morto) e la IT del lucchetto con failsafe. Al primo
+giro otto erano verdi: cinque prove rinforzate, tre mutazioni senza effetto riscritte, e il codice che non
+serviva tolto (sopra).
+
+**Il banco.** L'app di prova con **una chiave finta del fornitore e l'indirizzo a `localhost:1`**: nessuna
+chiamata esce, e ogni stima fallisce come col fornitore giù. I lavori notturni del modello spenti. Scritto e
+tolto: quattro pasti di oggi inseriti a mano (le righe, la piega, il dito), una pesata «62,4» dal foglio (il
+numero grande, la riga di oggi, il peso del profilo), i tentativi dei riquadri della home nel registro dei
+costi. Un pasto registrato con il fornitore giù, con e senza script, dalla home e da `/diet`: il foglio resta
+aperto con le parole e «Non è stato possibile fare la stima adesso»; «625» e il peso obiettivo senza direzione
+respinti senza scrivere. Il parere del cibo su `/diet` ha detto «I commenti automatici di oggi finiscono qui»:
+la corsia del giorno era finita con i tentativi della home, e la carta lo dice invece di restare vuota. Alla
+fine i dati di Giulia sono quelli di prima, tabella per tabella.
+
+**Default presi, da far decidere** (DA-FARE §23, `S6-`): la porta al posto del monitor sulla home (S6-D1);
+«Alimentazione» come nome di `/diet` e «Pasti e scheda alimentare» nel cassetto (S6-D2); «Monitoraggio peso»
+resta (S6-D3); niente numeri di un pasto scritti a mano (S6-D4, Davide) né Scrivi / Fotografa (S6-D5); niente
+− e + nel foglio del peso (S6-D6) né le pesate come righe (S6-D7); «Registra il peso» nel flusso (S6-D8); gli
+obiettivi restano nelle loro discipline (S6-D9, Davide); gli obiettivi di peso senza icona (S6-D10); «e altri
+N» resta (S6-D11); niente data sotto il titolo di `/diet` (S6-D12); il messaggio di Davide intero (S6-D13, lui);
+niente macro sulla riga di un pasto (S6-D14, Davide); il monitor senza piega su `/diet` (S6-D15); il pasto
+della scheda si modifica ancora in una piega (S6-D16); il parere del cibo solo su `/diet` (S6-D17); il foglio
+del peso parte dall'ultima pesata (S6-D18); i colori delle barre con tiffany e ghiaccio, fuori da questo taglio
+(S6-D19, Davide); i pasti più vecchi senza binario (S6-D20); le parole corte della porta e della riga del
+promemoria (S6-D21).
+
+**Non fatto, di proposito.** I pareri dei riquadri senza script restano «Hybrx sta guardando…» (li chiede
+HTMX, anche sulla home); il peso con la virgola nel profilo e nell'iscrizione (tagli 9 e 10); il parere sul
+cibo arriva 4,2 secondi dopo la pagina (il ritardo con cui la home scaglionava i suoi riquadri: su `/diet` è il
+solo); la home mette ancora il riquadro del cibo fra quelli da scrivere (nessuna lettura in più e nessuna
+chiamata: non lo disegna, niente lo chiede); la chiave `hybrx.fold.nutrition` resta nei telefoni che avevano piegato il monitor. Tutto in
+DA-FARE §23, con il «se non si fa». Nessuna migrazione, nessuna variabile nuova.

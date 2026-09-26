@@ -26,8 +26,14 @@ stato “dismissed”: il prossimo giorno selezionato fa ricomparire automaticam
 
 ## UX
 
-La configurazione dei giorni è la prima card della pagina `/weight` ed è una disclosure nativa
-apribile e richiudibile; dopo il salvataggio resta aperta per mostrare immediatamente la scelta. I
-sette giorni sono chip touch da almeno 44 px e il salvataggio usa il toast verde condiviso. In Home
-il promemoria è il primo banner e collega direttamente a `/weight#weight-entry`; non può essere
-chiuso manualmente perché la sua unica condizione di completamento è la pesata odierna.
+Dal 26/09/2026 (taglio 6 del ridisegno, la schermata 14 del mock) la configurazione è **una riga di
+«Impostazioni»** in fondo a `/weight`: «Promemoria», «Un avviso in Home», e a destra i giorni scelti detti in
+corto («Spento», «Il lunedì», «Lun, Gio», «5 giorni», «Ogni giorno»: `weight.reminder.summary`). Toccando la
+riga si apre il suo foglio dal basso, con i sette giorni come chip da almeno 44 px e «Salva promemoria» in
+fondo; senza script la riga è un collegamento a `/weight?promemoria=true` e il server manda il foglio
+aperto. Dopo il salvataggio si torna a `/weight#impostazioni` con l'avviso verde, e la riga dice la scelta.
+Prima era la prima carta della pagina, una piega che restava aperta dopo il salvataggio.
+
+In Home il promemoria è il primo banner e porta a `/weight?pesa=true`, che apre il foglio «Pesati oggi»
+(prima `/weight#weight-entry`, un campo in una carta); non può essere chiuso manualmente perché la sua unica
+condizione di completamento è la pesata odierna.

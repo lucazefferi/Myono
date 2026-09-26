@@ -1,13 +1,19 @@
 <!DOCTYPE html>
 <!--
-  The written eating plan.
+  «Alimentazione»: the food of today, and the plan a nutritionist wrote (the mock's page 15, taglio 6,
+  26/09).
 
-  The nutrition monitor counts what has been eaten. This is the other half, and the one Davide asked
-  for: what to eat, as real dishes with real weights, built from the athlete's own weight, sex,
-  height, lifestyle and goals and to the same daily targets the monitor already computes from them.
+  The nutrition monitor arrived here from the home, where a door to it stays: what was eaten today against
+  the target, the coach's reading, the meals, the seven days before, the athlete's own targets - all of it
+  in fragments/nutrition-card, the container every action swaps. «Aggiungi un pasto» is under the title,
+  the page's main command in the first screen (critica della pagina, E10), and without the model a
+  sentence takes its place.
 
-  Written once, read for a fortnight. It is not edited here, and that is why it is a document rather
-  than a form: an athlete does not correct a plan, they ask for another one.
+  Under the food of today, the plan: Davide's message word for word, the command that reads a sheet from a
+  photograph (in a sheet from the bottom now, with everything the fold had: the warning that it replaces
+  the plan, the confirmation, the cost, the wait, the note, the privacy line), «Oggi mangi» and the plan
+  itself. Written once, read for a fortnight: the plan is a document, and its meals are corrected in a
+  fold under each of them.
 
   The disclaimer is on the page and not only in the plan's own notes, because the notes are written
   by a model and this sentence has to be there whatever the model wrote.
@@ -15,107 +21,82 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="#{diet.title}">Eating plan</title>
+    <title th:text="#{diet.title}">Food</title>
 </head>
 <body>
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
-    <h1 class="page-title" th:text="#{diet.title}">Eating plan</h1>
+    <!--/* The name of the page is the drawer group's and the chat's link's: «Alimentazione». It was
+         «Scheda alimentare», a page for the plan alone. No date under the title: "togli il giorno della
+         settimana dal box" (the 04:00 boundary is in the "?" of the figure). */-->
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{diet.title}">Food</h1>
+        <p class="muted" th:text="#{diet.intro}">What you eat today, and your nutritionist's plan.</p>
+    </header>
 
-    <div class="alert alert-error" th:if="${dietError}" th:text="#{${dietError}}">
-        That did not work.
-    </div>
-    <div class="alert alert-success" th:if="${dietSuccess}" th:text="#{${dietSuccess}}">
+    <div class="alert alert-success" role="status" th:if="${dietSuccess}" th:text="#{${dietSuccess}}">
         Saved.
     </div>
 
-    <!--/*
-      ---------- the sheet a professional wrote ----------
+    <!--/* The main command, in the flow under the title (the PIANO's default; the mock's round + was at
+         the top). A link to ?pasto: without a script the server sends the sheet open. */-->
+    <a class="btn btn-primary meal-new" th:if="${nutritionEstimateAvailable}"
+       th:href="@{/diet(pasto=true)} + '#pasto'" data-sheet-open="pasto"
+       th:text="#{nutrition.meals.add}">Add a meal</a>
+    <!--/* Without the model the command is not there, and this says why instead (taglio 6, D6). */-->
+    <p class="muted nutrition-unavailable" th:unless="${nutritionEstimateAvailable}"
+       th:text="#{nutrition.error.unavailable}">Estimating meals is not available on this installation.</p>
 
-      First of the two, and deliberately. Somebody paying a nutritionist already has the plan that
-      matters, on paper or as a PDF on their phone; what they lack is having it where the application
-      can see it. A plan Hybrx writes is a starting point, and this one is somebody's work - so this
-      is the door that gets offered first, and the other is underneath for people who have no sheet.
+    <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
 
-      The photographs go with the request and are gone when it ends: no file, no column, nothing to
-      delete. A picture of a document from a clinic is not something to keep on our disk.
-    */-->
-    <details class="card diet-scan-card" th:if="${dietScanAvailable}">
-        <summary class="diet-scan-summary">
-            <span th:replace="~{fragments/icons :: icon('camera')}"></span>
-            <h2 class="card-h">
-                <span th:text="#{diet.scan.heading.prefix}">Scan the plan from your</span>
-                <span class="diet-scan-heading-accent"
-                      th:text="#{diet.scan.heading.emphasis}">nutritionist</span>
-            </h2>
-            <span class="session-detail-mark" aria-hidden="true"></span>
-        </summary>
-        <div class="diet-scan-content">
+    <!--/* ---------- the plan a nutritionist wrote ---------- */-->
+    <section class="diet-plan-section" id="piano">
+        <h2 class="page-section-h" th:text="#{diet.plan.section}">Your nutritionist's plan</h2>
 
-        <p class="muted diet-lead" th:text="#{diet.scan.lead}">
-            Photograph the sheet your nutritionist gave you.
-        </p>
-        <p class="diet-replace-warning" th:if="${diet != null and diet.exists()}"
-           th:text="#{diet.scan.replaceWarning}">
-            Importing a new plan permanently replaces the current one.
-        </p>
+        <!--/*
+          ---------- why there is no button that writes one ----------
 
-        <form th:action="@{/diet/scan}" method="post" enctype="multipart/form-data"
-              data-waiting="scan-wait"
-              th:attr="data-confirm=${diet != null and diet.exists()} ? #{diet.scan.replaceConfirm} : null">
-            <!--/* A label wrapping a hidden file input, so tapping the row opens the camera with no
-                 script at all. multiple, because a plan is often two or three sides. */-->
-            <label class="btn btn-secondary" for="diet-photo" th:text="#{diet.scan.choose}">
-                Choose the pages
-            </label>
-            <input type="file" id="diet-photo" name="photo" accept="image/*" multiple hidden>
-            <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
+          There used to be one, and it was the wrong feature to have built. Decided by Davide, plainly:
+          "elimina tutta la creazione di scheda alimentare, lascia solo la sezione per caricarla o
+          fotografarla, con messaggio 'un piano alimentare è una questione seria, rivolgiti a un
+          nutrizionista per non rischiare conseguenze sulla tua salute'."
 
-            <button class="btn btn-primary" type="submit" th:text="#{diet.scan.action}">
-                Read it
-            </button>
-            <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
-            <p class="magic-fill-status waiting-wrap" id="scan-wait" hidden>
-                <th:block th:replace="~{fragments/waiting :: wait('fork', #{diet.scan.waiting})}"></th:block>
-            </p>
-        </form>
+          He is right, and the disclaimer under the old button was the argument against the button. A
+          plan built from six numbers cannot know what somebody's blood work says, what they cannot
+          digest, what they are being treated for or what they are allergic to - and the consequence of
+          being wrong about the last one is not a bad training week. Removing the generator removes the
+          exposure at the root, which no amount of wording underneath it could.
 
-        <p class="muted diet-scan-note" th:text="#{diet.scan.note}">
-            It is copied as written: nothing is corrected or added.
-        </p>
-        <p class="muted diet-scan-privacy" th:text="#{diet.scan.privacy}">
-            The original images are processed once and are not stored.
-        </p>
-        </div>
-    </details>
-
-    <!--/*
-      ---------- why there is no button that writes one ----------
-
-      There used to be one, and it was the wrong feature to have built. Decided by Davide, plainly:
-      "elimina tutta la creazione di scheda alimentare, lascia solo la sezione per caricarla o
-      fotografarla, con messaggio 'un piano alimentare è una questione seria, rivolgiti a un
-      nutrizionista per non rischiare conseguenze sulla tua salute'."
-
-      He is right, and the disclaimer under the old button was the argument against the button. A
-      plan built from six numbers cannot know what somebody's blood work says, what they cannot
-      digest, what they are being treated for or what they are allergic to - and the consequence of
-      being wrong about the last one is not a bad training week. Removing the generator removes the
-      exposure at the root, which no amount of wording underneath it could.
-
-      What stays is the half that was always sound: read the plan a professional wrote, and hold it
-      where the athlete can use it.
-    */-->
-    <section class="card diet-professional">
-        <div class="card-head">
-            <div class="card-title-row">
-                <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
-                <h2 class="card-h" th:text="#{diet.professional.heading}">Who writes a plan</h2>
+          What stays is the half that was always sound: read the plan a professional wrote, and hold it
+          where the athlete can use it.
+        */-->
+        <section class="card diet-professional">
+            <div class="card-head">
+                <div class="card-title-row">
+                    <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
+                    <h3 class="card-h" th:text="#{diet.professional.heading}">Who writes a plan</h3>
+                </div>
             </div>
-        </div>
-        <p class="diet-disclaimer" th:text="#{diet.professional.body}">
-            An eating plan is a serious matter. See a nutritionist.
+            <p class="diet-disclaimer" th:text="#{diet.professional.body}">
+                An eating plan is a serious matter. See a nutritionist.
+            </p>
+            <!--/* The one way a plan gets here: a photograph of the sheet, read and thrown away. A link to
+                 ?scheda, which opens the sheet without a script too. Without the reading, the sentence
+                 that says so, and not a command that is not there (taglio 6, D5). */-->
+            <a class="btn btn-secondary diet-scan-open" th:if="${dietScanAvailable}"
+               th:href="@{/diet(scheda=true)} + '#scheda'" data-sheet-open="scheda"
+               th:text="#{diet.scan.open}">Photograph or upload the plan</a>
+            <p class="muted diet-scan-unavailable" th:unless="${dietScanAvailable}"
+               th:text="#{diet.error.unavailable}">Reading photos is not available on this installation.</p>
+        </section>
+
+        <!--/* Due forme: la prima nomina il comando della scansione, e senza la lettura delle foto quel
+             comando non c'e' - la frase diceva «con il bottone qui sopra» sopra a niente (26/09, taglio 6,
+             D5). */-->
+        <p class="muted diet-empty" th:if="${diet == null or !diet.exists()}"
+           th:text="${dietScanAvailable} ? #{diet.empty} : #{diet.empty.noScan}">
+            No plan yet.
         </p>
     </section>
 
@@ -294,13 +275,72 @@
         </section>
     </th:block>
 
-    <!--/* Due forme: la prima nomina il comando della scansione, e senza la lettura delle foto quel
-         comando non c'e' - la frase diceva «con il bottone qui sopra» sopra a niente (26/09, taglio 6,
-         D5). */-->
-    <p class="muted diet-empty" th:if="${diet == null or !diet.exists()}"
-       th:text="${dietScanAvailable} ? #{diet.empty} : #{diet.empty.noScan}">
-        No plan yet.
-    </p>
+
+    <!--/*
+      ---------- the scan, in a sheet ----------
+
+      Everything the fold had, and nothing of what it does changed: the warning that a new plan replaces the
+      old one, the confirmation when there is one (data-confirm), the pages (multiple), the cost, the wait
+      (data-waiting), the note and the privacy line. The photographs go with the request and are gone when
+      it ends: no file, no column, nothing to delete. A picture of a document from a clinic is not
+      something to keep on our disk.
+
+      A refused scan comes back here, open (?scheda), with the sentence inside and the word that the pages
+      have to be chosen again: a file does not travel in the flash.
+    */-->
+    <dialog class="checkin-dialog" id="scheda" th:if="${dietScanAvailable}"
+            th:with="apre=${openSheet == 'scheda'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'scheda' : null, aria-label=#{diet.scan.open}">
+        <form class="checkin-form diet-scan-form" th:action="@{/diet/scan}" method="post"
+              enctype="multipart/form-data" data-waiting="scan-wait"
+              th:attr="data-confirm=${diet != null and diet.exists()} ? #{diet.scan.replaceConfirm} : null">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{diet.plan.section}">Your nutritionist's plan</p>
+                    <h2 th:text="#{diet.scan.open}">Photograph or upload the plan</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/diet} + '#piano'" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <th:block th:if="${dietScanError}">
+                    <p class="alert alert-error" data-arrive-here th:text="#{${dietScanError}}">That did not work.</p>
+                    <p class="alert alert-error" th:text="#{diet.scan.photoAgain}">The pages have to be chosen again.</p>
+                </th:block>
+                <p class="muted diet-lead" th:text="#{diet.scan.lead}">
+                    Photograph the sheet your nutritionist gave you.
+                </p>
+                <p class="diet-replace-warning" th:if="${diet != null and diet.exists()}"
+                   th:text="#{diet.scan.replaceWarning}">
+                    Importing a new plan permanently replaces the current one.
+                </p>
+                <!--/* A label wrapping a hidden file input, so tapping it opens the camera with no script
+                     at all. multiple, because a plan is often two or three sides. */-->
+                <label class="btn btn-secondary" for="diet-photo" th:text="#{diet.scan.choose}">
+                    Choose the pages
+                </label>
+                <input type="file" id="diet-photo" name="photo" accept="image/*" multiple hidden>
+                <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
+                <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
+                <p class="magic-fill-status waiting-wrap" id="scan-wait" hidden>
+                    <th:block th:replace="~{fragments/waiting :: wait('fork', #{diet.scan.waiting})}"></th:block>
+                </p>
+                <p class="muted diet-scan-note" th:text="#{diet.scan.note}">
+                    It is copied as written: nothing is corrected or added.
+                </p>
+                <p class="muted diet-scan-privacy" th:text="#{diet.scan.privacy}">
+                    The original images are processed once and are not stored.
+                </p>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{diet.scan.action}">
+                    Read it
+                </button>
+            </div>
+        </form>
+    </dialog>
 </main>
 </body>
 </html>

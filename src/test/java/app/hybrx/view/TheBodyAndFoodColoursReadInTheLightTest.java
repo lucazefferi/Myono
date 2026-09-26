@@ -64,11 +64,18 @@ class TheBodyAndFoodColoursReadInTheLightTest {
         Cascade css = Cascade.app();
         for (String pick : List.of("label.discipline-pick", "label.goal-pick")) {
             for (String icon : List.of("svg.ico", "svg.ico.ico-training", "svg.ico.ico-intake")) {
-                List<Cascade.El> shape = Cascade.chain("html", "body", "main.app-shell", "li.discipline", pick, icon);
-                assertThat(css.winner(shape, "--ico-tint", Cascade.Context.PHONE).value())
-                        .as(pick + " " + icon).isEqualTo("var(--accent-2-text)");
-                assertThat(css.winner(shape, "color", Cascade.Context.PHONE).value())
-                        .as(pick + " " + icon).startsWith("var(--ico-tint");
+                // La catena corta, e quella vera di /goals: una regola scritta dopo con un antenato in più
+                // (la piega «Cosa alleni?») vincerebbe solo lì.
+                for (List<Cascade.El> shape : List.of(
+                        Cascade.chain("html", "body", "main.app-shell", "li.discipline", pick, icon),
+                        Cascade.chain("html", "body", "main.app-shell", "form#goals-form",
+                                "details#disciplines.card.card-fold.discipline-card[open]", "ul.discipline-list",
+                                "li.discipline", pick, icon))) {
+                    assertThat(css.winner(shape, "--ico-tint", Cascade.Context.PHONE).value())
+                            .as(pick + " " + icon).isEqualTo("var(--accent-2-text)");
+                    assertThat(css.winner(shape, "color", Cascade.Context.PHONE).value())
+                            .as(pick + " " + icon).startsWith("var(--ico-tint");
+                }
             }
         }
     }

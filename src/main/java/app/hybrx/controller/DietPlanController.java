@@ -1,6 +1,8 @@
 package app.hybrx.controller;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.stereotype.Controller;
@@ -11,21 +13,39 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.DietMealTyped;
 import app.hybrx.dto.DietToday;
 import app.hybrx.dto.WrittenDiet;
+import app.hybrx.model.DashboardBox;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteClock;
+import app.hybrx.service.DashboardCommentService;
 import app.hybrx.service.DietPlanStore;
 import app.hybrx.service.DietVisionService;
 
 /**
- * The written eating plan.
+ * «Alimentazione»: the food of today, and the plan a nutritionist wrote.
  *
- * <p>A page rather than a card, because of what it holds: five meals, twenty dishes with their
- * weights, an alternative for each and a paragraph about what the plan is not. That is a page. The
- * nutrition monitor on the dashboard counts a day; this is what the day was supposed to be, and the
- * two are read at different times and for different reasons.
+ * <p>Since 26/09 (taglio 6, the mock's page 15) the nutrition monitor lives here, and the home keeps a
+ * door to it: what was eaten today against the target, the coach's reading of it, the meals, the
+ * seven days before and the athlete's own targets - and under them the written plan, which is what the
+ * day was supposed to be. It was «Scheda alimentare», a page for the plan alone, and the monitor was a
+ * card on the home; the commit that took the monitor off the home is the one that put it here, so it
+ * was never nowhere (the PIANO's rule).
+ *
+ * <p><b>The sheets the server opens.</b> Every thing written on this page is written in a sheet - a
+ * meal, the correction of one, the targets, the week, the scan - and each opens from its parameter as
+ * well as from its command ({@code ?pasto}, {@code ?correggi=id}, {@code ?obiettivi}, {@code ?settimana},
+ * {@code ?scheda}): without a script the command is a link, and the server sends the sheet open. One at
+ * a time, and a refusal's own sheet first. {@code ?correggi} names a meal: only today's meals of this
+ * athlete have a sheet on the page, and the name is only compared with their ids, so anything else -
+ * another athlete's id, yesterday's, a typo - opens nothing, and is not an error page.
+ *
+ * <p><b>The coach's reading of the food.</b> The eating box's advice is written the first time this
+ * page is opened after the day of eating turns at 04:00, not on the home any more: whoever never opens
+ * «Alimentazione» never pays for it. The page asks the service one thing, whether that box is due
+ * ({@link DashboardCommentService#nutritionAdviceDue}), without the home's summary or fingerprints.
  *
  * <p>No method takes a user id from the request: it comes from the security context every time
  * (spec §7.6).
@@ -37,33 +57,68 @@ public class DietPlanController {
     private final PhotoUploadLimit photoLimit;
     private final PhotoIntake intake;
     private final DietPlanStore store;
-    private final AthleteClock clock;
     private final CurrentUserProvider currentUser;
+    private final CurrentAthlete athlete;
+    private final NutritionCardModel cardModel;
+    private final DashboardCommentService comments;
 
-    public DietPlanController(DietVisionService scanner, DietPlanStore store, AthleteClock clock,
-            CurrentUserProvider currentUser,
+    public DietPlanController(DietVisionService scanner, DietPlanStore store,
+            CurrentUserProvider currentUser, CurrentAthlete athlete,
+            NutritionCardModel cardModel, DashboardCommentService comments,
             PhotoUploadLimit photoLimit,
             PhotoIntake intake) {
         this.photoLimit = photoLimit;
         this.intake = intake;
         this.scanner = scanner;
         this.store = store;
-        this.clock = clock;
         this.currentUser = currentUser;
+        this.athlete = athlete;
+        this.cardModel = cardModel;
+        this.comments = comments;
     }
 
     @GetMapping("/diet")
-    public String page(Model model) {
+    public String page(@RequestParam Map<String, String> asked, Model model) {
         UUID userId = currentUser.get().id();
+        // One moment for the whole page: the day of eating the card counts and the meal «Oggi mangi»
+        // marks as next must not straddle 04:00 between them (src/main/java/app/hybrx/service/CLAUDE.md, AthleteNow).
+        AthleteNow now = athlete.now();
         WrittenDiet plan = store.current(userId);
         model.addAttribute("diet", plan);
         // What to eat today, read against the athlete's own clock rather than the server's - the
         // whole point of the box is that it says which meal is next, and "next" is a local question.
-        java.time.ZoneId zone = clock.zoneOf(userId);
         model.addAttribute("dietToday", DietToday.of(plan,
-                clock.dayOfEating(zone).getDayOfWeek(), java.time.LocalTime.now(zone)));
+                AthleteClock.dayOfEatingAt(now.moment()).getDayOfWeek(), now.time()));
         model.addAttribute("dietScanAvailable", scanner.isAvailable());
+
+        // The food of the day, through the one filler the swaps use too; and the coach's reading of
+        // it, asked for as the page paints when it is due. The filler never writes boxPending: that is
+        // this page's to say, and a swapped card must not ask again (critica del server, E1).
+        cardModel.putOn(model, userId);
+        model.addAttribute("boxPending", comments.nutritionAdviceDue(userId)
+                ? EnumSet.of(DashboardBox.NUTRITION) : EnumSet.noneOf(DashboardBox.class));
+        model.addAttribute("openSheet", sheetToOpen(model, asked));
         return "diet/index";
+    }
+
+    /**
+     * Which sheet the page arrives with open, if any: a refusal's own (in the flash), else the one the
+     * address asks for. The order of the parameters is fixed here, so two of them open one sheet.
+     */
+    private static String sheetToOpen(Model model, Map<String, String> asked) {
+        if (model.getAttribute("nutritionSheet") instanceof String refused) {
+            return refused;
+        }
+        if (model.getAttribute("dietScanError") != null) {
+            return "scheda";
+        }
+        for (String sheet : List.of("pasto", "obiettivi", "settimana", "scheda")) {
+            if (asked.containsKey(sheet)) {
+                return sheet;
+            }
+        }
+        String fix = asked.get("correggi");
+        return fix == null ? null : "fix-" + fix.strip();
     }
 
     /**
@@ -80,21 +135,18 @@ public class DietPlanController {
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(currentUser.get().id(), photos)) {
-            redirect.addFlashAttribute("dietError", "photo.error.tooMany");
-            return "redirect:/diet";
+            return refusedScan("photo.error.tooMany", redirect);
         }
         PhotoIntake.Taken taken = read(photos);
         if (taken.refused()) {
-            redirect.addFlashAttribute("dietError", taken.errorKey());
-            return "redirect:/diet";
+            return refusedScan(taken.errorKey(), redirect);
         }
         String errorKey = scanner.scan(currentUser.get().id(), taken.images());
         if (errorKey != null) {
-            redirect.addFlashAttribute("dietError", errorKey);
-        } else {
-            redirect.addFlashAttribute("dietSuccess", "diet.scan.saved");
+            return refusedScan(errorKey, redirect);
         }
-        return "redirect:/diet";
+        redirect.addFlashAttribute("dietSuccess", "diet.scan.saved");
+        return "redirect:/diet#piano";
     }
 
     /**
@@ -145,6 +197,16 @@ public class DietPlanController {
             }
         }
         return which + "-" + Math.max(0, mealIndex);
+    }
+
+    /**
+     * A scan that did not go through comes back in its sheet, open, with the sentence inside it and the
+     * word that the pages have to be chosen again: a file does not travel in the flash. It was a
+     * sentence at the top of the page, over a fold that had closed again.
+     */
+    private static String refusedScan(String errorKey, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("dietScanError", errorKey);
+        return "redirect:/diet?scheda=true#scheda";
     }
 
     /**

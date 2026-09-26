@@ -590,7 +590,7 @@ Typical Railway application variables:
 | `OPENAI_API_KEY` | OpenAI provider key |
 | `SPRING_PROFILES_ACTIVE` | `prod` |
 | `SUPPORT_EMAIL` | reachable support address |
-| `AI_DAILY_BOX_ADVICE_CAP` | optional dashboard-advice cap |
+| `AI_DAILY_BOX_ADVICE_CAP` | optional dashboard-advice cap (the home's cards, and since 26/09 the food card on `/diet`) |
 | `AI_UNLIMITED_ACCOUNTS` | optional comma-separated developer/test accounts |
 | `AI_DAILY_PLATFORM_TOKEN_CAP` | The whole deployment's ceiling for a day **counted in tokens**, `0` (off) by default. **Set in production to `10000000` on 2026-09-24** (scan S-006): a fuse, to be checked against the busiest day after a week. See *A call is not a call* below. |
 | `AI_SECOND_CHECK_ENABLED` | `true` by default (25/09/2026, DA-FARE §13.10): after the rules, the model reads every answer written as advice and says whether it holds a diet, a medicine or a diagnosis. An answer it cannot give a verdict on is **withheld**, so a provider that is slow or failing for hours withholds answers too: `false` leaves the rules alone for that emergency. Not a way to save money: a check costs a tenth of an answer or less (the rules and the answer in, one word out). See *The second check* below. |
@@ -979,7 +979,11 @@ Per athlete, per day, counted in three lanes that do not borrow from each other:
 
 - **25 questions** — everything the athlete starts by typing: chat, meal estimates, gym-card and
   training-plan generation, the two nightly jobs.
-- **16 card comments** (`advice:*`) — the four dashboard cards that write on their own, max 2 each.
+- **16 card comments** (`advice:*`) — the four cards that write on their own, max 2 each: three on the
+  home and, since 26/09/2026, the food card (`advice:box-nutrition`) on «Alimentazione» (`/diet`), where
+  the food monitor moved. It is written the first time that page is opened after 04:00, no longer on the
+  first visit to the home: **expect `advice:box-nutrition` to fall** after that deploy, to the athletes who
+  open the food page. Nothing to set.
 - **5 photographs** (`photo:*`) — `photo-read`, `diet-scan`, `gym-scan`, and a chat message that
   carries images. An image is folded into the prompt as tokens and costs several times a sentence,
   so counting one as a question bounded the number of requests and not the bill.
@@ -1210,7 +1214,7 @@ production and appear to do nothing: every card still matched. There was a manua
 case, `ADVICE_GENERATION`, raised by hand; it was forgotten twice, so **there is nothing to raise
 any more.** The prompt's own text is part of the key (`PROMPT_FINGERPRINT`), so a deploy that
 rewords an instruction retires every sentence the previous one wrote, and each card is rewritten the
-next time its athlete opens the dashboard.
+next time its athlete opens the dashboard (the food card: the next time they open `/diet`).
 
 Nothing to do, and nothing to remember. A deploy that does not touch the prompt text — a rename, a
 refactor, a comment — leaves the fingerprint where it was and rewrites nothing.
@@ -1351,7 +1355,8 @@ same door as a `.FIT` (`TelemetryIntake`). What to know when running it:
 The dashboard advice is stored in `dashboard_comments` and keyed, among other things, by a
 fingerprint of the prompt text (`PROMPT_FINGERPRINT`). A deploy that changes the coach's
 instructions changes that fingerprint, so every stored sentence stops matching and is rewritten —
-**one model call per box per athlete, and only for athletes who open the dashboard.** Five boxes, so
+**one model call per box per athlete, and only for athletes who open the page it is on** (the home; the
+food card on `/diet` since 26/09). Five boxes, so
 an active athlete costs five completions once, then nothing until their own facts move.
 
 Nothing to do about it; it is the intended effect and the same cost the old hand-raised constant

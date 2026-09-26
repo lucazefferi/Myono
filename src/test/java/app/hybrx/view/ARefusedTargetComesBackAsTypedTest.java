@@ -14,8 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
-import org.springframework.ui.ExtendedModelMap;
-import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import app.hybrx.dto.MacroTargetForm;
 import app.hybrx.model.UserAccount;
@@ -30,13 +29,17 @@ import app.hybrx.service.WeightLogService;
 import app.hybrx.util.IdGenerator;
 
 /**
- * Gli obiettivi del cibo respinti tornano com'erano scritti, nella piega aperta, con la frase dentro
+ * Gli obiettivi del cibo respinti tornano com'erano scritti, nel loro foglio aperto, con la frase dentro
  * (taglio 6, D2, 26/09).
  *
  * <p><b>Prima.</b> Con lo script, 90000 kcal e 150 g di proteine: la carta tornava con 2200 e 120 - i
  * numeri del database -, la piega chiusa, e la frase in cima alla carta, 41 punti sopra lo schermo
- * (misurato sull'app di prova). Senza script la frase non arrivava affatto (D1). Il modulo respinto
- * torna com'era arrivato ({@code macroTyped}), la piega aperta, la frase sopra al bottone.
+ * (misurato sull'app di prova). Senza script la frase non arrivava affatto (D1).
+ *
+ * <p><b>Riscritta con il ridisegno</b> (lo stesso giorno): gli obiettivi sono un foglio. Con lo script
+ * un rifiuto non scambia il foglio - i numeri scritti restano - e la frase va nel suo posto
+ * ({@code #obiettivi-error}); senza, il modulo arrivato viaggia nel flash ({@code macroTyped}) e
+ * {@code /diet} riapre il foglio con quei numeri.
  *
  * <p><b>E il rifiuto non scrive</b>: guardato sull'account, perché {@code updateMacroTargets} scrive
  * per dirty checking, senza un {@code save} da contare (critica del server, E5).
@@ -44,39 +47,38 @@ import app.hybrx.util.IdGenerator;
 class ARefusedTargetComesBackAsTypedTest {
 
     @Test
-    @DisplayName("con lo script: la carta torna con 90000 e 150 nei campi, la piega aperta, la frase dentro")
-    void aRefusedTargetComesBackAsTyped() {
+    @DisplayName("con lo script: la frase nel foglio, che non si scambia")
+    void withAScriptTheSentenceGoesToTheSheet() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
         when(food.users.updateMacroTargets(eq(BodyPages.ATHLETE), any())).thenReturn("nutrition.targets.error.range");
-        ExtendedModelMap model = new ExtendedModelMap();
 
-        String view = food.controller.saveTargets(new MacroTargetForm(90000, 150, null, null), "true", model,
-                new RedirectAttributesModelMap());
-        String card = BodyPages.Food.card(view, model);
+        var answer = food.mvc.perform(MockMvcRequestBuilders.post("/nutrition/targets")
+                .param("kcal", "90000").param("proteinG", "150").header("HX-Request", "true")).andReturn();
 
-        String fold = TemplatePages.element(card, "<details class=\"macro-edit\"");
-        assertThat(fold).startsWith("<details class=\"macro-edit\" open");
-        assertThat(fold).containsPattern("<p class=\"alert alert-error\"[^>]*data-arrive-here[^>]*>Questi obiettivi");
-        assertThat(TheBodyWeightTakesACommaTest.field(fold, "kcal")).contains("value=\"90000\"");
-        assertThat(TheBodyWeightTakesACommaTest.field(fold, "proteinG")).contains("value=\"150\"");
-        assertThat(card.substring(0, card.indexOf("<details class=\"macro-edit\"")))
-                .as("e non anche in cima alla carta").doesNotContain("Questi obiettivi");
+        assertThat(answer.getResponse().getHeader("HX-Retarget")).isEqualTo("#obiettivi-error");
+        assertThat(BodyPages.Food.card(answer.getModelAndView().getViewName(), answer.getModelAndView().getModel()))
+                .contains("Questi obiettivi sono fuori");
     }
 
     @Test
-    @DisplayName("senza script: il flash porta il modulo scritto e la piega da aprire")
-    void withoutAScriptTheFlashCarriesTheForm() {
+    @DisplayName("senza script: il foglio riaperto su /diet, con 90000 e 150 nei campi e la frase dentro")
+    void withoutAScriptTheFormComesBack() {
         BodyPages.Food food = new BodyPages.Food();
         when(food.users.updateMacroTargets(eq(BodyPages.ATHLETE), any())).thenReturn("nutrition.targets.error.range");
-        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        MacroTargetForm typed = new MacroTargetForm(90000, 150, null, null);
 
-        food.controller.saveTargets(typed, null, new ExtendedModelMap(), redirect);
+        BodyPages.Answer refused = BodyPages.perform(food.mvc, MockMvcRequestBuilders.post("/nutrition/targets")
+                .param("kcal", "90000").param("proteinG", "150"));
 
-        assertThat(new java.util.HashMap<String, Object>(redirect.getFlashAttributes())).containsEntry("nutritionSheet", "obiettivi")
-                .containsEntry("macroTyped", typed);
-        assertThat(typed).as("il flash sta nella sessione: il modulo si serializza")
+        assertThat(refused.redirect()).isEqualTo("/diet?obiettivi=true#obiettivi");
+        assertThat(refused.flash()).containsEntry("nutritionSheet", "obiettivi").containsKey("macroTyped");
+        assertThat(refused.flash().get("macroTyped")).as("il flash sta nella sessione: il modulo si serializza")
                 .isInstanceOf(java.io.Serializable.class);
+        String sheet = TheWeightSheetComesBackAsTypedTest.sheet(BodyPages.render("diet/index",
+                new BodyPages.Diet().get(refused.flash(), "obiettivi", "true").model()), "obiettivi");
+        assertThat(TheWeightSheetComesBackAsTypedTest.opening(sheet)).contains("open");
+        assertThat(sheet).containsPattern("<p class=\"alert alert-error\" data-arrive-here>Questi obiettivi");
+        assertThat(TheBodyWeightTakesACommaTest.field(sheet, "kcal")).contains("value=\"90000\"");
+        assertThat(TheBodyWeightTakesACommaTest.field(sheet, "proteinG")).contains("value=\"150\"");
     }
 
     @Test

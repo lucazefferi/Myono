@@ -148,7 +148,9 @@ class StylesheetClashTest {
     void groupedSelectorsKeptTheirDeclarations() throws IOException {
         String css = Files.readString(CSS, StandardCharsets.UTF_8);
 
-        int pieghe = css.indexOf(".macro-edit > summary {");
+        // L'ultimo del gruppo, cioè quello che porta il corpo: era .macro-edit > summary, finché la piega
+        // degli obiettivi del cibo è diventata un foglio (taglio 6, 26/09) e la sua riga è uscita.
+        int pieghe = css.indexOf(".page-top .explain > summary {");
         assertThat(pieghe).as("the 44px disclosure rows still have a rule of their own").isGreaterThan(0);
         String blocco = css.substring(pieghe, css.indexOf('}', pieghe));
         assertThat(blocco)

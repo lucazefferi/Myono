@@ -410,7 +410,9 @@ public class DashboardController {
         // Today's advice under each box. Read only: a box with nothing written for today renders a
         // placeholder that asks for it once the page has painted, so the athlete never waits on a
         // provider to see their numbers, and a dashboard opened ten times in a day costs the same
-        // five completions it cost the first time.
+        // completions it cost the first time - one per box on it. The eating box is not on it any
+        // more (26/09, taglio 6): it lives on /diet with the monitor, which asks for its own advice,
+        // and nothing here draws it, so nothing here asks for it.
         //
         // The advice, and nothing else. The questions asked under a box used to be put on the model
         // here too, so every card carried its last exchange for the rest of the day: a card about
@@ -495,13 +497,16 @@ public class DashboardController {
             model.addAttribute("workoutCount", workouts.count(user.id()));
         }
 
-        // Nutrition monitor. Targets come from the profile rather than a stored setting, so the
-        // card works the day it ships and cannot disagree with a weight the athlete just corrected.
-        //
-        // One filler shared with NutritionController, so that this page and the fragment every action
-        // on the card swaps back cannot disagree about what the card needs.
+        // The door to the food of the day. The monitor lives on /diet since 26/09 (taglio 6): here one
+        // row says what the head of that page says, from the same filler, and its + opens the meal
+        // sheet right here - logging a meal from the home is not lost. With the training already read
+        // above, so today's energy is not read twice. ?pasto opens the sheet without a script, like
+        // every sheet the server sends open; a refused meal comes back to it from the flash.
         trace.mark("plans");
-        cardModel.putOn(model, user.id());
+        cardModel.putDoorOn(model, user.id(), energy.trainedKcal());
+        boolean mealAsked = request.getParameter("pasto") != null
+                || "pasto".equals(model.getAttribute("nutritionSheet"));
+        model.addAttribute("openSheet", mealAsked ? "pasto" : null);
         trace.mark("nutrition");
 
         // Whether the dot on the Strava line at the foot of the page is lit. The card that used to live there - last
@@ -553,7 +558,7 @@ public class DashboardController {
         }
         if (Boolean.TRUE.equals(model.getAttribute("weightReminderDue"))) {
             banners.add(new SetupBanner("dashboard.weightReminder",
-                    "dashboard.weightReminder.action", "/weight#weight-entry"));
+                    "dashboard.weightReminder.action", "/weight?pesa=true#pesa"));
         }
         if (Boolean.TRUE.equals(model.getAttribute("nothingChosenYet"))) {
             banners.add(new SetupBanner("dashboard.noGoals", "dashboard.noGoals.action", "/goals"));

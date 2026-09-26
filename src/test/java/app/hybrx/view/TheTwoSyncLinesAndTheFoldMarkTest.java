@@ -17,13 +17,13 @@ import org.junit.jupiter.api.Test;
  * espande il monitor nutrizionale deve essere come tutte le altre, ovvero a destra e con lo stesso
  * simbolo»</i>. Sono la stessa frase detta di due cose: un collegamento a un account collegato, e
  * una piega che si apre. Due disegni per la stessa azione sono due cose da imparare.
+ *
+ * <p>La piega del monitor nutrizionale non c'è più dal taglio 6 (26/09): il monitor è il contenuto di
+ * «Alimentazione», e sulla home resta una porta, una riga come le altre. La sua prova è uscita con lei.
  */
 class TheTwoSyncLinesAndTheFoldMarkTest {
 
     private static final Path HOME = Path.of("src/main/resources/templates/dashboard/index.html");
-    private static final Path NUTRITION =
-            Path.of("src/main/resources/templates/fragments/nutrition-card.html");
-    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
 
     private static String senzaCommenti(Path p) throws IOException {
         return Files.readString(p, StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
@@ -79,36 +79,5 @@ class TheTwoSyncLinesAndTheFoldMarkTest {
                 .as("e il valore e' lo stesso che legge la pagina Connessioni, non un secondo flag")
                 .contains("${app.health.enabled:false}")
                 .contains("model.addAttribute(\"healthEnabled\", healthEnabled)");
-    }
-
-    /**
-     * Il segno della piega del monitor nutrizionale è quello di tutte le altre, <b>nel markup</b> e
-     * in fondo alla riga.
-     *
-     * <p>Era un triangolo pieno che il foglio di stile disegnava con un {@code ::after} attaccato al
-     * titolo: quindi a sinistra, appeso alla scritta, e di un'altra forma. Il resto
-     * dell'applicazione usa {@code .session-detail-mark} — la freccina in accento — e la mette in
-     * fondo.
-     */
-    @Test
-    @DisplayName("il monitor nutrizionale porta il segno di tutte le altre pieghe, a destra")
-    void theNutritionFoldWearsTheHouseMark() throws IOException {
-        assertThat(senzaCommenti(NUTRITION))
-                .as("il segno sta nel markup, come su ogni altra piega")
-                .contains("class=\"session-detail-mark\"");
-
-        String css = Files.readString(CSS, StandardCharsets.UTF_8)
-                .replaceAll("(?s)/\\*.*?\\*/", " ");
-        assertThat(css)
-                .as("e il foglio non ne disegna piu' uno suo appeso al titolo")
-                .doesNotContain(".nutrition-accordion > summary h3::after");
-        assertThat(css)
-                .as("gira all'apertura come le altre")
-                .contains(".nutrition-accordion[open] > summary .session-detail-mark");
-        // In fondo alla riga anche quando la cifra di oggi non c'e': senza il margine automatico
-        // resterebbe appiccicato al titolo, che e' esattamente il difetto da cui si parte.
-        assertThat(css)
-                .containsPattern("\\.nutrition-accordion > summary \\.session-detail-mark \\{[^}]*"
-                        + "margin-left:\\s*auto");
     }
 }

@@ -12,8 +12,6 @@ import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.ui.ExtendedModelMap;
-import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import app.hybrx.dto.BoxAdvice;
 import app.hybrx.dto.MealLogged;
@@ -34,18 +32,16 @@ class TheCoachStaysAfterAMealTest {
 
     @Test
     @DisplayName("la carta che torna dopo un pasto ha ancora il parere del mattino, e non lo chiede di nuovo")
-    void theMorningAdviceSurvivesAMeal() {
+    void theMorningAdviceSurvivesAMeal() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
         Map<DashboardBox, BoxAdvice> stored = new EnumMap<>(DashboardBox.class);
         stored.put(DashboardBox.NUTRITION, new BoxAdvice("<p>Oggi punta sulle proteine a pranzo.</p>",
                 Instant.parse("2026-09-26T06:30:00Z"), LocalDate.of(2026, 9, 26), false, 1, "p1-x"));
         when(food.comments.stored(BodyPages.ATHLETE)).thenReturn(stored);
         when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.of(null));
-        ExtendedModelMap model = new ExtendedModelMap();
-
-        String view = food.controller.logMeal("pasta al pomodoro", null, "true", model,
-                new RedirectAttributesModelMap());
-        String card = BodyPages.Food.card(view, model);
+        var answer = food.mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .multipart("/nutrition").param("meal", "pasta al pomodoro").header("HX-Request", "true")).andReturn();
+        String card = BodyPages.Food.card(answer.getModelAndView().getViewName(), answer.getModelAndView().getModel());
 
         String coach = TemplatePages.element(card, "id=\"comment-nutrition\"");
         assertThat(coach).contains("Oggi punta sulle proteine a pranzo.");

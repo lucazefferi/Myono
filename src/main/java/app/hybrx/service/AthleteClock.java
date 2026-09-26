@@ -186,7 +186,7 @@ public class AthleteClock {
      * suite at 04:30, so the one case the boundary exists for is the one case that never gets an
      * assertion.
      */
-    static LocalDate dayOfEatingAt(ZonedDateTime moment) {
+    public static LocalDate dayOfEatingAt(ZonedDateTime moment) {
         return dayBeginningAt(moment, DAY_OF_EATING_BEGINS);
     }
 

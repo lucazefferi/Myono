@@ -1004,12 +1004,15 @@ solo caricando a mano il `.FIT`.
 home, il 26/09** (sotto anche lui), **il terzo, l'agenda, lo stesso giorno** (sotto), **e la prima metà
 del quarto, le schede (4a), lo stesso giorno** (sotto), **e la seconda metà, il tracker (4b), lo stesso
 giorno** (sotto: prima i difetti, poi il ridisegno), **e il quinto, lo storico e le attività, lo stesso
-giorno** (sotto, anche lui in due passi). Prossimo: corpo e cibo (6).
+giorno** (sotto, anche lui in due passi), **e il sesto, corpo e cibo, lo stesso giorno** (sotto, in due
+passi). Prossimo: check-up e coach (7).
 
 **Difetti di produzione corretti sul ramo, che aspettano il «push su main»** (Luca, 26/09: *«no per ora
 non portare su main»*): la spunta di una serie persa se si tocca subito dopo aver scritto il carico
 (DECISIONI 2026-09-26 (7)); «62,5» che diventa 625 nei carichi e «1,5» che diventa 15 nel recupero
-(5), (7); un carico cancellato da un valore sbagliato, nel tracker (5) e nel foglio della scheda (4);
+(5), (7); «62,5» che diventa 625 nel peso e nel peso target, e «12,5» km che diventano 125 (10); il pasto
+della scheda alimentare perso fra due modifiche nello stesso istante (10); un carico cancellato da un valore
+sbagliato, nel tracker (5) e nel foglio della scheda (4);
 «Chiedi al coach» pagato su una seduta già chiusa (5); «Esegui» su una scheda vuota (4); «Rimuovi
 esercizio» che raddoppia la pagina (5); il tempo effettivo che porta alla pagina «non trovata» (8).
 Se non si fa: ognuno resta in produzione finché il ramo non arriva su `main`. In lista il 25/09 con la
@@ -1040,8 +1043,8 @@ che è la pagina dove il guadagno si vede di più (da circa 4.800 punti di altez
 **Da decidere prima.** L'ordine è deciso: la home dopo la C (`mock-mobile/PIANO.md`). Restano:
 - **Il menu**: pagina di riquadri, come nel mock, o cassetto laterale con gli stessi gruppi.
 - ~~**Cosa si toglie dalla home**~~: con il taglio 2 non si toglie niente e non si piega niente di
-  nuovo (sotto). Il monitor nutrizionale passa a `/diet` con il taglio 6; volume e sette giorni
-  restano finché la loro pagina non c'è.
+  nuovo (sotto). Il monitor nutrizionale è passato a `/diet` con il taglio 6 (26/09), e sulla home
+  resta una porta; volume e sette giorni restano finché la loro pagina non c'è.
 - **Le funzioni nuove** che il mock disegna (segnate «Nuovo» in `SCHERMATE.md`): una per una, e
   nessuna di rimbalzo con il ridisegno.
 - **«Termina allenamento» in basso** nel tracker, contro lo spostamento in alto chiesto da Davide: il
@@ -1130,10 +1133,9 @@ la gara di oggi finita); il percorso del polling che rinfrescava l'anello, morto
 
 **In lista dopo le verifiche del secondo taglio (26/09)**, ognuna con il perché e cosa succede se non
 si fa. Le correzioni fatte sono in DECISIONI 2026-09-26 (2), «Dopo le verifiche»; queste no:
-- **L'errore htmx in console sulla home.** `nutrition-card.html` ha `hx-disabled-elt="find button"`,
-  e htmx scrive *The selector "find button" on hx-disabled-elt returned no matches!* a ogni apertura.
-  Non viene dal taglio. *Se non si fa:* un errore in console che copre quelli veri, e il bottone che
-  dovrebbe spegnersi durante l'invio non si spegne.
+- ~~**L'errore htmx in console sulla home.**~~ Chiuso con il taglio 6 (26/09, DECISIONI 2026-09-26 (11)):
+  il monitor non è più sulla home, e su `/diet` ogni modulo spegne i suoi bottoni (`find .meal-log-save,
+  find .meal-analyse`, `find .checkin-submit`, `this`); nessun errore in console, con e senza pasti.
 - **La disciplina `TRAINING` letta come vuota nel modulo di modifica.** «Hyrox Milano» nei dati di
   prova ha `TRAINING`, che non è fra le scelte del modulo: il menu dice «Nessuna in particolare», e
   salvare senza toccarlo la cambierebbe. *Se non si fa:* correggendo il nome di una gara si perde la
@@ -1316,12 +1318,9 @@ fermarsi, il perché e il «se non si fa».
 - **D12, «max 62,5 kg» o il solo numero** a destra di ogni esercizio nel riepilogo (Davide). Resta «max»:
   la parola dice quale serie è quel numero, il carico più alto e non l'ultimo né una media. *Se non si fa:*
   il riepilogo dice «MAX 62,5 KG», come adesso.
-- **La virgola nella scatola del tracker, da confermare con Luca.** Le decisioni del taglio dicevano «il
-  `value` resta col punto»; nel ridisegno Claude l'ha scritto come si legge, «62,5», per coerenza con il
-  numero del piano sopra la scatola (DECISIONI 2026-09-26 (6)). Non l'ha deciso nessuno dei due: se Luca
-  preferisce il punto, è una riga (`WorkoutSetLogView.weightForInput`). E il foglio della scheda scrive
-  ancora il punto (la voce sopra), cioè lo stesso carico in due modi in due moduli. *Se non si fa:* la
-  scatola dice «62,5» e il foglio «62.5»; il server legge tutti e due.
+- ~~**La virgola nella scatola del tracker, da confermare con Luca.**~~ **Confermata da Luca il 26/09:**
+  *«virgola ok»*. La scatola scrive il carico come si legge, «62,5», come il numero del piano sopra
+  (DECISIONI 2026-09-26 (6)). Resta il foglio della scheda, che scrive ancora il punto (la voce sopra).
 
 **In lista dopo le verifiche del tracker (4b, 26/09)**, con il perché e il «se non si fa»:
 - **Un secondo tocco sulla stessa spunta mentre la prima richiesta viaggia parte, e la rigira.**
@@ -1472,9 +1471,9 @@ i difetti della (8), un'altra cosa.
   script: il nome guadagnerebbe 44 punti su quelle righe, e la loro cifra finirebbe 44 punti più in là delle
   altre - provato, le cifre a zig-zag, contro *«i bordi destri devono stampare lo stesso numero su ogni riga»*.
   Con i dati di prova, con lo script si tagliano 6 nomi su 10 a 360 e 4 a 390 (senza script 2 e nessuno).
-  *Se non si fa* (cioè se resta così): i nomi lunghi si leggono aprendo la riga; le domande a Luca sono se
-  condividi possa passare al dettaglio (44 punti al nome su ogni riga), o se le cifre possano stare in due
-  colonne, una per le sedute con la X e una per le altre.
+  **Decisa da Luca il 26/09:** *«Cifre allineate»* - la colonna dei comandi resta larga uguale su ogni riga,
+  e le cifre stanno in una colonna sola. Non è più una decisione aperta: i nomi lunghi si leggono aprendo la
+  riga.
 - **S5-D2, la carta dei numeri del mock** (la cifra grande, tre caselle per riga). Non portata: «Tempo effettivo»
   non sta in una casella da 90 punti, e le caselle sono quelle della home. *Se non si fa:* la pagina di
   un'attività tiene le caselle due per riga.
@@ -1518,8 +1517,8 @@ i difetti della (8), un'altra cosa.
   perde la parola.
 
 **In lista dopo le verifiche dello storico (5)**, viste nel browser e fuori da quello che il taglio corregge;
-ognuna con il «se non si fa». (L'errore htmx di `nutrition-card.html` è già in lista, sopra, dal secondo
-taglio.)
+ognuna con il «se non si fa». (L'errore htmx di `nutrition-card.html`, in lista dal secondo taglio, è chiuso
+con il taglio 6.)
 - **Senza script, i cinque riquadri dei grafici di una corsa restano vuoti**: 5 tele da 210 punti (circa 1.050
   punti di vuoto) e nessuna frase (`shots/corsa-nojs-360.png` della verifica). I grafici sono uno script, e il
   loro codice è un'eccezione dichiarata del taglio. *Se non si fa:* senza script la pagina di una corsa ha un
@@ -1547,6 +1546,72 @@ ognuna con il «se non si fa». Le correzioni sono in DECISIONI 2026-09-26 (10).
   pagina d'errore; la pesata è salvata dal primo tocco.
 - **`/weight/reminders?days=FOO` risponde 404**: solo a mano (le caselle mandano i nomi dei giorni). *Se non
   si fa:* una richiesta scritta a mano riceve «Non trovato» invece di un rifiuto.
+
+**In lista dopo il ridisegno del corpo e del cibo (6, 26/09)**: le domande del taglio, con il default preso
+senza fermarsi (DECISIONI 2026-09-26 (11)), e quello che resta; ognuna con il «se non si fa». Si chiamano
+`S6-D1…S6-D21`, perché nel codice del taglio «D1…D10» sono i difetti della (10).
+- **S6-D1, la porta del cibo sulla home** (Luca). Il monitor è su `/diet`; sulla home una riga con la cifra e
+  il `+` che apre il foglio del pasto lì. Le altre strade: la casella «Calorie» fra «I tuoi numeri» (il mock
+  01), o il monitor intero su tutte e due le pagine. *Se non si fa:* resta la porta; chi guardava le quattro
+  barre dalla home le trova con un tocco in più.
+- **S6-D2, «Alimentazione»** come nome di `/diet`, e «Pasti e scheda alimentare» nel cassetto (Luca). *Se non
+  si fa:* restano questi; «Scheda alimentare» non diceva più cosa c'è nella pagina.
+- **S6-D3, «Monitoraggio peso»** resta il nome di `/weight` (il mock dice «Peso»; Luca). *Se non si fa:* il nome
+  del cassetto, come negli altri tagli.
+- **S6-D4, i numeri di un pasto scritti a mano** (15b, Nuovo; **Davide**). No: *«i macro deve poi ricalcolarli
+  lui»*. *Se non si fa:* le calorie e i macro di un pasto li stima sempre il modello.
+- **S6-D5, Scrivi / Fotografa a segmenti** nel foglio del pasto (Luca e Davide). No: il campo è uno, con la foto
+  nel segnaposto, come chiesto. *Se non si fa:* resta il campo con la macchina fotografica accanto.
+- **S6-D6, − e + da un etto** nel foglio del peso (Luca). No: un componente nuovo con uno script; il campo prende
+  la virgola. *Se non si fa:* il peso si scrive con la tastiera.
+- **S6-D7, le pesate come righe** sotto il grafico (14, Nuovo; Luca). *Se non si fa:* le pesate si vedono solo
+  nel grafico, e una pesata sbagliata di un altro giorno non si corregge da lì.
+- **S6-D8, «Registra il peso» fermo in fondo** (il mock) o nel flusso sotto il titolo (il default del PIANO,
+  preso; Luca). *Se non si fa:* resta sotto il titolo.
+- **S6-D9, gli obiettivi a riquadri e a gruppi** (18; **Davide**). No: *«lascia visualizzazione esattamente così
+  come è ora»*. *Se non si fa:* gli obiettivi restano nelle pieghe delle loro discipline.
+- **S6-D10, un'icona agli obiettivi di peso** (Luca: la richiesta «tutte le icone… e obiettivi» contro
+  l'eccezione scritta). *Se non si fa:* restano senza, come ora.
+- **S6-D11, tutti i pasti in vista** su `/diet`, senza «e altri N» (Luca, e Davide che l'aveva chiesto per la
+  home). *Se non si fa:* il più nuovo in vista e gli altri dietro un tocco.
+- **S6-D12, la data sotto il titolo di `/diet`** (15; Luca). No. *Se non si fa:* la data sta nel foglio del
+  pasto e nei sette giorni.
+- **S6-D13, il messaggio di Davide sul piano, accorciato** (15; **Davide**). No, parola per parola. *Se non si
+  fa:* la carta resta alta com'è.
+- **S6-D14, le macro sulla riga di un pasto** («C 55 · P 28 · G 9»; **Davide**). No: la riga compressa che ha
+  chiesto. *Se non si fa:* le macro di un pasto si leggono nelle barre e nella stima.
+- **S6-D15, il monitor senza piega su `/diet`** (Luca): sulla sua pagina è il contenuto. *Se non si fa:*
+  resta aperto.
+- **S6-D16, il pasto della scheda alimentare in una piega**, non in un foglio (Luca): è un documento, e il
+  foglio sarebbe un secondo cambiamento sulla scheda. *Se non si fa:* resta la piega.
+- **S6-D17, il parere del coach sul cibo solo su `/diet`** (Luca): si scrive aprendo «Alimentazione», e costa
+  meno. *Se non si fa:* resta così; chi apre solo la home non ha più il parere del mattino sul cibo.
+- **S6-D18, il foglio del peso parte dall'ultima pesata** (Luca): un «Salva» per sbaglio scrive oggi il peso di
+  ieri. *Se non si fa:* resta così, come prima e come il mock.
+- **S6-D19, le barre con tiffany e ghiaccio**, calorie e proteine dello stesso colore (DECISIONI 2026-09-25 (21),
+  **Davide**). Non in questo taglio. *Se non si fa:* con quelle due tavolozze due barre hanno lo stesso colore.
+- **S6-D20, i pasti più vecchi senza il binario delle pieghe** (Luca): aperta «e altri N», le righe restano
+  nella colonna del pasto sopra. *Se non si fa:* resta così; il binario le spostava di 16 punti.
+- **S6-D21, le parole corte**: la porta dice «Assunte» / «Effettive», e la riga del promemoria «Promemoria» con
+  sotto «Un avviso in Home» (Luca): a 360 punti quelle lunghe si tagliavano. *Se non si fa:* restano corte.
+- **Senza script, i pareri dei riquadri restano «Hybrx sta guardando…»** (anche sulla home): li chiede HTMX, e
+  il `POST` senza HTMX risponde con il frammento nudo. *Se non si fa:* senza script nessun parere automatico si
+  legge, e la frase dice che sta guardando.
+- **Il parere del cibo arriva 4,2 secondi dopo la pagina** (`loadDelay` del riquadro, pensato per scaglionare
+  i riquadri della home; su `/diet` è solo). *Se non si fa:* chi apre «Alimentazione» la prima volta del giorno
+  aspetta quattro secondi il parere.
+- **La home mette ancora il riquadro del cibo fra quelli da scrivere** (`needingAdvice`, in `boxPending`):
+  nessuna lettura in più e nessuna chiamata, perché la home non lo disegna e niente lo chiede. *Se non si fa:*
+  un elenco che dice una cosa non più vera, e chi lo legge nel codice può credere che la home paghi il parere.
+- **Lo strumento della chat che suggerisce le pagine** descrive `DIET` come «the eating plan»
+  (`AiCoachToolCatalog.suggestSections`): con il monitor la pagina ha anche i pasti di oggi. È testo che legge
+  il modello: si cambia con `docs/prodotto/MODELLO.md`. *Se non si fa:* il coach può non proporre
+  «Alimentazione» a chi parla dei pasti di oggi.
+- **La chiave `hybrx.fold.nutrition` resta nei telefoni** che avevano piegato il monitor (lo script non la
+  legge più). *Se non si fa:* una chiave morta nel browser, nessun effetto.
+- **Una foto oltre il limite del server nel foglio del pasto** risponde con l'errore prima del controller,
+  come prima e come ogni altro caricamento. *Se non si fa:* chi sceglie una foto enorme vede la pagina d'errore
+  invece della frase nel foglio.
 
 ---
 
@@ -1580,7 +1645,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
-| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b) e lo storico con le attività (5) anche (26/09)**, poi corpo e cibo (6). Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
+| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b), lo storico con le attività (5) e corpo e cibo (6) anche (26/09)**, poi check-up e coach (7). Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

@@ -96,7 +96,7 @@ proposta. Default decisi il 25/09 («vanno bene i default»):
 | 4a | **Schede** (fatto) | 06, 07, 08 | `plan/list.html`, `plan/new.html`, `plan/index.html`, `fragments/plan-create.html`, la parte in lettura e la porta del foglio di `fragments/plan-builder.html` | 2 |
 | 4b | **Tracker** (fatto) | 11, 11b, 10 | `session/index.html`, `fragments/workout-tracker.html` | 4a |
 | 5 | **Storico e attività** (fatto) | 09, 12, 12b, 12c, 13, 26 | `session/list.html`, `fragments/workout-history.html`, `activity/detail.html`, `importer/index.html`, `fragments/import-jobs.html`, `fragments/manual-activity.html` | 4 |
-| 6 | **Corpo e cibo** | 14, 14b, 15, 15b, 18 | `weight/index.html`, `diet/index.html` (con il monitor che arriva dalla home), `user/goals.html` | 2 |
+| 6 | **Corpo e cibo** (fatto) | 14, 14b, 15, 15b, 18 | `weight/index.html`, `diet/index.html` (con il monitor che arriva dalla home), `user/goals.html` | 2 |
 | 7 | **Check-up e coach** | 02, 02b, 22, 23, 24 | `check-up/index.html`, `fragments/daily-check-in.html`, `ai/coach.html`, `chat/index.html`, `ai/memory.html` | 2 |
 | 8 | **Storico e record** | 19, 20, 20b, 21 | `history/*` | 5 |
 | 9 | **Account** | 27, 27b, 25, 28, 30, 00 | `user/profile.html`, `connections/index.html`, `user/privacy.html`, `error/*`, il cassetto in `layout.html` | 2 |
@@ -125,7 +125,9 @@ piegato. L'avviso del profilo e `layout.html` non sono stati toccati.
 
 **Default per le decisioni della home**
 - **Il monitor del cibo resta in home**, aperto e com'era, finché il taglio 6 non lo porta in
-  `/diet`: toglierlo prima vorrebbe dire che per qualche giorno non sta da nessuna parte. Stessa cosa
+  `/diet`: toglierlo prima vorrebbe dire che per qualche giorno non sta da nessuna parte. **Chiuso il
+  26/09 con il taglio 6**: lo stesso commit lo toglie dalla home e lo mette su «Alimentazione», e sulla
+  home resta una porta. Stessa cosa
   per il volume settimanale e i «sette giorni»: restano finché la loro pagina non c'è, i sette giorni
   aperti e non pieghevoli (Davide), il volume piegato come prima.
 - **L'avviso del profilo** non si chiude (regola di `layout.html`).
@@ -231,8 +233,8 @@ che non pulsa, e **11b non si porta** (il foglio cambierebbe il gesto centrale).
 recupero dentro all'esercizio (D2); il foglio della serie 11b (D3); «il 2 di 5» e la serie dopo accesa
 (D4); il conto di un esercizio (D5); il disco pieno sull'esercizio aperto (D6); il punto che pulsa
 (D7); volume, confronto, «Carichi saliti», Condividi e `⋯` sulla seduta finita (D9); la spunta 56 × 56
-(D11); «max 62,5 kg» nel riepilogo (D12, Davide); la virgola nella scatola del tracker (da confermare con
-Luca).
+(D11); «max 62,5 kg» nel riepilogo (D12, Davide). La virgola nella scatola del tracker è confermata da Luca
+il 26/09: *«virgola ok»*.
 
 **Le prove che toccano il tracker**: `TheTrackerHeadTest`, `TheExerciseCardHeadTest`,
 `AFinishedWorkoutReadsTest`, `TheTrackerTakesAFingerTest`, `TheLoadInTheBoxSavesAsItWasTest` (nuove);
@@ -262,7 +264,8 @@ carta dei numeri del mock (a 360 non sta, e le caselle sono quelle della home); 
 settimana, allenamento fermo in cima, `⋯`, pastiglia della sorgente, «Quella sera», caricare appena scelti.
 
 **Default presi, da far decidere** (in DA-FARE §23; `S5-` perché «D1…D5» nel codice del taglio sono i difetti
-della (8)): i comandi sulla riga (S5-D1); la carta dei numeri (S5-D2); le righe per settimana e l'allenamento in
+della (8)): i comandi sulla riga (S5-D1, decisa da Luca il 26/09: *«Cifre allineate»*, la colonna resta larga
+uguale su ogni riga); la carta dei numeri (S5-D2); le righe per settimana e l'allenamento in
 cima (S5-D3); il foglio 12b (S5-D4); «Schede» fuori dalla testata (S5-D5); «Elimina attività» quieto e in fondo
 (S5-D6); lo storico prima dei suoi fratelli di «Storico e record» (S5-D7); il record nella riga piccola (S5-D8,
 chiusa dopo le verifiche: la corona con «Record» al posto dell'ora, e sotto il titolo della pagina).
@@ -281,6 +284,41 @@ restano «In coda». Le prove in più: `Cascade` (chi vince nel foglio di stile,
 `AFormSendsWhatItsHandlerReadsTest`, `TheWholePageRendersTest`, `EveryChartOnTheWorkoutPageIsServedTest` (le altre).
 I modelli stanno in `HistoryPages` e `ActivityPages` (in `src/test`), con i controller veri.
 
+### Il taglio 6, corpo e cibo, nel dettaglio
+
+**Cosa diventa, nel mock** (14, 14b, 15, 15b, 18): il peso di oggi grande con i due cambi, il grafico, il
+promemoria come riga, il foglio della pesata con − e +; una pagina sola per il cibo di oggi e il piano del
+nutrizionista, i pasti come righe, il foglio del pasto con Scrivi / Fotografa e i numeri a mano; gli obiettivi
+come riquadri da toccare.
+
+**Fatto il 26/09, in due passi, come il 4b e il 5.** **Prima i difetti** (`docs/DECISIONI.md`, 2026-09-26 (10)):
+il rifiuto della carta del cibo che senza script non arrivava, la virgola nel peso e nei km, il pasto della
+scheda che si perdeva (anche fra due modifiche nello stesso istante), i colori che sparivano nel chiaro, due
+frasi false. **Poi il ridisegno** (2026-09-26 (11)): il monitor su `/diet`, «Alimentazione», con la testata e le
+barre di prima, il parere, i pasti come righe e il piano del nutrizionista sotto; sulla home **una porta** con la
+cifra e il `+` che apre il foglio del pasto lì; ogni cosa che si scrive in un foglio dal basso, aperto dal
+server senza script; un rifiuto con lo script che entra nel foglio senza scambiarlo; il parere del mattino
+scritto quando si apre «Alimentazione»; `/weight` con la carta di oggi, il grafico identico e le impostazioni
+come righe; `/goals` con la testata fuori dalla carta. **Con queste differenze**, ognuna per una richiesta
+scritta o una regola: niente numeri di un pasto scritti a mano né Scrivi / Fotografa (Davide), niente − e +
+(il campo con la virgola), niente pesate come righe, niente riquadri degli obiettivi (Davide), niente macro
+sulle righe dei pasti (Davide), il messaggio di Davide intero, «Registra il peso» e «Aggiungi un pasto» nel
+flusso.
+
+**Default presi, da far decidere** (in DA-FARE §23, `S6-D1` … `S6-D21`): i più grossi sono la porta al posto del
+monitor (S6-D1, Luca) e il nome «Alimentazione» (S6-D2, Luca); quattro sono di Davide (i numeri a mano, gli
+obiettivi a riquadri, le macro sulla riga, il messaggio intero).
+
+**Le prove che toccano corpo e cibo**: `TheWeightPageReadsLikeTheMockTest`, `TheWeightSheetComesBackAsTypedTest`,
+`TheFoodPageHoldsTheMonitorTest`, `TheHomeKeepsADoorToFoodTest`, `AMealIsASheetTest`, `TheMealRowsTest`,
+`TheNutritionAdviceLivesOnTheFoodPageTest`, `TheGoalsPageTest`, `TheFoodPageTakesAFingerTest`,
+`TheFoodPageAsksOnlyForItsAdviceTest` (il ridisegno); `TheBodyWeightTakesACommaTest`,
+`ARefusedTargetComesBackAsTypedTest`, `ARefusedMealKeepsItsWordsTest`, `TheMonitorSaysWhenMealsCannotBeEstimatedTest`,
+`TheCoachStaysAfterAMealTest`, `AnEmptyDietSaysWhatIsThereTest`, `ADietMealEditComesBackAsTypedTest`,
+`AMealEditDoesNotLandOnANewerPlanTest`, `TwoDietMealEditsBothLandIT`, `TheBodyAndFoodColoursReadInTheLightTest`,
+`TheBodyPagesSayWhatIsTrueTest` (i difetti). I modelli stanno in `BodyPages` e `HomePages` (in `src/test`), con i
+controller veri.
+
 ## Cosa non fa questo piano
 
 - **Non porta su `main`.** La pull request è una decisione di Luca, dopo aver visto le pagine sul ramo.
@@ -297,5 +335,6 @@ I modelli stanno in `HistoryPages` e `ActivityPages` (in `src/test`), con i cont
 | 4a | Schede | **fatto** (26/09): DECISIONI 2026-09-26 (4) |
 | 4b | Tracker | **fatto** (26/09): DECISIONI 2026-09-26 (5), i difetti, (6), il ridisegno, e (7), la spunta persa trovata dalle verifiche |
 | 5 | Storico e attività | **fatto** (26/09): DECISIONI 2026-09-26 (8), i difetti, e (9), il ridisegno |
-| 6 | Corpo e cibo | il prossimo |
-| 7–10 | il resto | da fare |
+| 6 | Corpo e cibo | **fatto** (26/09): DECISIONI 2026-09-26 (10), i difetti, e (11), il ridisegno |
+| 7 | Check-up e coach | il prossimo |
+| 8–10 | il resto | da fare |

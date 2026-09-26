@@ -431,7 +431,7 @@ informativo senza vendor lock-in.
   ultimi 7 e 28 giorni, rapporto acuto:cronico) con il check-up, l'allenamento in corso e la
   lettura del coach; «I tuoi numeri» (la settimana contro il solito o il piano, le calorie bruciate
   in allenamento, passi, sonno); «Oggi»; la settimana con le date segnate; l'ultima seduta; la
-  nutrizione; i sette giorni; i volumi settimanali (grafico a barre); le note. [v4.23]
+  porta dell'alimentazione; i sette giorni; i volumi settimanali (grafico a barre); le note. [v4.33]
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import.
 
@@ -446,6 +446,12 @@ informativo senza vendor lock-in.
 > volume, le note e le righe dei collegamenti. Le ultime 5 attività stanno nella carta dell'ultima
 > seduta e nello storico, non in un widget a sé. Il passaggio qui sopra («Widget: carico… ultime 5
 > attività, prossimo suggerimento del coach») è corretto di conseguenza.
+
+> **[v4.33] (2026-09-26)** La nutrizione sulla home non è più il monitor: è **una porta**, una riga con
+> «Alimentazione», la cifra della testata di `/diet` («Assunte 1140 / 2200», «Effettive» quando c'è un
+> allenamento) e un `+` che apre qui il foglio del pasto. Il monitor, il parere del coach sul cibo, i
+> pasti, gli obiettivi e i sette giorni stanno su `/diet` (RF-13). Il passaggio qui sopra diceva «la
+> nutrizione».
 
 ### RF-10 — Chat AI
 
@@ -545,8 +551,9 @@ informativo senza vendor lock-in.
   > confine, non da mezzanotte (Davide, S-080: «per i pasti e per l'allenamento»): fra le 00:00 e le
   > 03:00 il monitor metteva i pasti di un giorno contro l'allenamento di un altro. E il confine passa
   > dalle 03:00 alle **04:00**: proposto da Davide, confermato da Luca il 25/09.
-- Consiglio del mattino riscritto alla prima visita dopo le 04:00; storico di sette giorni con i
-  macro; correzione di una voce senza spendere una nuova stima quando le parole sono già note.
+- Consiglio del mattino riscritto alla prima apertura di «Alimentazione» (`/diet`) dopo le 04:00;
+  storico di sette giorni con i macro; correzione di una voce senza spendere una nuova stima quando le
+  parole sono già note.
   > **[v4.32] (2026-09-26)** Diceva «dopo le 05:00»: il consiglio del mattino segue la giornata
   > alimentare, che gira alle 04:00 dal 25/09 (`AthleteClock.DAY_OF_EATING_BEGINS`). E **un rifiuto
   > della carta torna com'era scritto, nella piega che l'ha fatto**: il pasto con le sue parole, la
@@ -555,6 +562,17 @@ informativo senza vendor lock-in.
   > parere del coach resta sulla carta dopo un pasto (spariva fino al caricamento dopo). Senza il
   > modello la carta dice che la stima dei pasti non è disponibile su questa installazione, invece di
   > togliere il comando in silenzio (`docs/DECISIONI.md`, 2026-09-26 (10)).
+  > **[v4.33] (2026-09-26)** Il monitor vive su **`/diet`, «Alimentazione»** (la schermata 15 del mock):
+  > la testata e le quattro barre di prima, il parere del coach, «I pasti di oggi» come righe (il più
+  > nuovo, e «e altri N»), «I 7 giorni» e «Imposta i miei obiettivi», e sotto il piano del
+  > nutrizionista. **Tutto quello che si scrive si scrive in un foglio dal basso**: un pasto (`?pasto`),
+  > la correzione di uno (`?correggi=id`, toccando la riga), gli obiettivi (`?obiettivi`), la settimana
+  > (`?settimana`); senza script il comando è un collegamento e il foglio arriva aperto dal server. Un
+  > rifiuto torna nel foglio che l'ha fatto, con le parole scritte; con lo script il foglio non si
+  > scambia (la frase entra nel suo posto, il testo e la foto restano). Sulla home resta una porta (RF-09),
+  > il cui `+` apre lo stesso foglio sulla home. **Il consiglio del mattino si scrive la prima volta che si
+  > apre «Alimentazione» dopo le 04:00**, non più alla prima visita della home: chi non apre la pagina
+  > quel giorno non lo paga. Diceva «alla prima visita dopo le 04:00», cioè della home.
 - **Quattro barre sull'obiettivo del giorno**: le calorie e i tre macronutrienti, ognuna con il suo
   numero («521 / 2300 kcal», «120 / 300 g»). Nessuna barra prima del primo pasto del giorno.
   > **[v4.15] (2026-09-25)** Erano tre, i soli macronutrienti. **La barra delle calorie** è nuova, sopra
@@ -984,6 +1002,11 @@ informativo senza vendor lock-in.
   > Chromium in italiano perdeva la virgola: «62,5» diventava 625 e «7,5» diventava 75, salvato. Quello
   > che non si legge («abc», «٦٢», «+62») è rifiutato con una frase e torna nel campo; prima «abc» era
   > la pagina «Non trovato». La scala resta 25-400 kg.
+  > **[v4.33] (2026-09-26)** `/weight` è la schermata 14 del mock: la testata con una riga, «Registra il
+  > peso» sotto il titolo che apre il foglio «Pesati oggi» (`?pesa`), la carta di oggi con il numero
+  > grande e i due cambi (7 e 30 giorni), il grafico com'era, e «Impostazioni» come righe: il peso
+  > obiettivo (si cambia negli obiettivi) e il promemoria, con i giorni nel suo foglio (`?promemoria`).
+  > L'avviso del peso sulla home apre il foglio della pesata (`/weight?pesa=true`).
 - Scheda alimentare: trascrizione da fotografie del piano del nutrizionista. I piani settimanali sono salvati con giorni canonici e «Oggi mangi» seleziona soltanto il giorno locale dell’atleta.
   > **[v4.32] (2026-09-26)** La modifica di un pasto della scheda: un rifiuto torna nel pasto, aperto,
   > con quello che era stato scritto; due modifiche nello stesso istante restano tutte e due (la riga
@@ -991,6 +1014,10 @@ informativo senza vendor lock-in.
   > sostituita nel frattempo: il modulo porta quando è stata scritta la scheda, e il server risponde
   > «la scheda è cambiata». Senza la lettura delle foto la pagina vuota non nomina un bottone che non
   > c'è.
+  > **[v4.33] (2026-09-26)** La pagina si chiama «Alimentazione» ed è prima di tutto il cibo di oggi
+  > (RF-13); il piano del nutrizionista sta sotto, «Il piano del nutrizionista», con il messaggio di
+  > Davide e il comando della scansione, che apre il suo foglio (`?scheda`). Una scansione respinta torna
+  > nel foglio aperto con la frase, e dice che le foto vanno scelte di nuovo.
 
 ### RF-18 — Discipline e obiettivi
 
@@ -1003,6 +1030,8 @@ informativo senza vendor lock-in.
   > prima di leggere il numero; quello che non si legge (e più di 2000 km, che prima sparivano in
   > silenzio) torna sulla pagina com'era scritto, con la frase, e niente si salva - prima era un 400.
   > Un km sbagliato apre «Cosa alleni?», dove sta il campo.
+  > **[v4.33] (2026-09-26)** La testata esce dalla carta (la schermata 18 del mock), con una riga vera:
+  > «Per cosa ti alleni: il coach li legge sempre.» L'ordine e le pieghe restano quelli chiesti da Davide.
 
 ### RF-19 — Sincronizzazioni
 
@@ -2480,12 +2509,12 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/privacy-policy` | legal/privacy | Informativa, collegata da dove si dà il consenso | pubblico |
 | `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua | pubblico |
 | **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: corpo, discipline, obiettivi, foto, prima scheda | USER |
-| `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, nutrizione, sette giorni, volume, note | USER |
+| `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), sette giorni, volume, note | USER |
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
 | `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi | USER (owner) |
-| **[v1.1]** `/nutrition` | dashboard (frammento) | Pasti di oggi, obiettivi, storico di sette giorni | USER |
-| **[v1.1]** `/diet` | diet/* | Scheda alimentare scritta dal coach | USER |
+| **[v1.1]** `/nutrition` | fragments/nutrition-card | Solo `POST`: un pasto, la sua correzione e cancellazione, gli obiettivi. **[v4.33]** Risponde con il monitor di `/diet`, o con la porta della home (`back=/dashboard`); un rifiuto con script entra nel foglio (`HX-Retarget`), senza script torna alla pagina con il foglio aperto | USER |
+| **[v1.1]** `/diet` | diet/* | **[v4.33]** «Alimentazione»: il monitor di oggi (pasti, parere, obiettivi, sette giorni) e sotto il piano del nutrizionista; `?pasto`, `?correggi=id`, `?obiettivi`, `?settimana`, `?scheda` aprono i fogli. Diceva «scritta dal coach»: la scheda è quella del nutrizionista, trascritta | USER |
 | **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», e «Me la scrive Hybrx»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto | USER (owner) |
 | **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti». **[v4.31]** `?inserisci` apre il foglio «Inserisci attività manualmente» | USER (owner) |
 | **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato | USER (owner) |
@@ -2494,7 +2523,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana | USER |
 | **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta, e il foglio «Nuova seduta» (`?nuova=GIORNO` lo apre su quel giorno) | USER |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
-| **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio | USER |
+| **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio. **[v4.33]** `?pesa` apre «Pesati oggi», `?promemoria` i giorni del promemoria | USER |
 | **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti | USER |
 | `/profile` | user/profile | Dati atleta, **[v1.1]** lingua, tema, foto, cambio password | USER |
 | `/memory` | ai/memory | Ricordi del coach, cancellazione singola | USER |

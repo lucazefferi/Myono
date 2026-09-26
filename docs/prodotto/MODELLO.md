@@ -13,7 +13,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | Superficie | Cosa scrive | Dove nasce il prompt |
 |---|---|---|
 | **Chat con il coach** | risposte, proposte di modifica (settimana, schede, obiettivi) | `CoachPrompt` + `SecureCoachPrompt` |
-| **Riquadri della home** | un commento sotto ogni riquadro | `DashboardCommentService` → `OneShotCoach` |
+| **Riquadri della home** | un commento sotto ogni riquadro; dal 26/09 quello del cibo sta su `/diet` («Alimentazione») | `DashboardCommentService` → `OneShotCoach` |
 | **Coach della palestra** | commento alla seduta, voto della seduta | `GymCoachPrompt` → `OneShotCoach` |
 | **Programma di allenamento** | una settimana o un blocco di settimane | `PlanProposalService` |
 | **Schede di palestra** | una scheda con esercizi, serie e ripetizioni | `GymPlanWriter` |
@@ -405,6 +405,16 @@ aperta su una seduta chiusa altrove - un'altra scheda, la chiusura automatica - 
 commento si scriveva; adesso `WorkoutSessionService.requestExerciseFeedback` guarda la seduta prima della
 chiamata, e la pagina dice che la seduta è già chiusa. Il rifiuto del coach (il tetto, il fornitore giù)
 si legge nella carta dell'esercizio, sopra al bottone.
+
+**Il parere sul cibo si paga su «Alimentazione», non sulla home (26/09, taglio 6).** Il riquadro del cibo
+è passato dalla home a `/diet` insieme al monitor, e con lui il parere del mattino: si scrive la prima
+volta che si apre la pagina dopo le 04:00, quando la giornata alimentare gira. Chi quel giorno non la apre
+non lo paga; prima lo pagava chiunque aprisse la home. La pagina chiede al servizio una cosa sola -
+`DashboardCommentService.nutritionAdviceDue`: la riga salvata, il giorno di alimentazione, il tetto di
+scritture del riquadro - senza leggere il riepilogo dell'allenamento, le sedute, le note e gli infortuni
+che la home legge per gli altri riquadri. La corsia è la stessa dei commenti della home (non tocca le 25
+domande), e quando è finita la carta lo dice («I commenti automatici di oggi finiscono qui») invece di
+restare vuota. La frase sul piatto appena registrato resta quella della stima del pasto, sopra ai pasti.
 
 **Il secondo controllo (25/09)** è una chiamata in più per ogni consiglio, un decimo della risposta o
 meno: le regole e la risposta in ingresso, una parola in uscita. Sta nel registro come

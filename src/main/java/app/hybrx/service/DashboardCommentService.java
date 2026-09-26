@@ -423,10 +423,11 @@ public class DashboardCommentService {
      * What is on file for each box, for the page to draw. Never generates anything.
      *
      * <p>Minus anything that has outlived the day it was about — see {@link BoxAdvice#isAbout}. The
-     * filter is here, in the one method every surface reads through, rather than in the three
-     * controllers that call it: the dashboard, the import page and the fragment that comes back
-     * after a box is asked a question all have to agree about what a box is showing, and a rule
-     * applied in two of the three places is the version an athlete finds.
+     * filter is here, in the one method every surface reads through, rather than in the controllers
+     * that call it: the dashboard, the import page, the food page and its swapped card (through
+     * {@code NutritionCardModel}, since 26/09) and the fragment that comes back after a box is asked a
+     * question all have to agree about what a box is showing, and a rule applied in some of the places
+     * is the version an athlete finds.
      */
     public Map<DashboardBox, BoxAdvice> stored(UUID userId) {
         Days days = daysFor(clock.now(userId));
@@ -461,11 +462,12 @@ public class DashboardCommentService {
      * something has happened to, a box whose day or week has turned — minus any that has spent its
      * writes for the day.
      *
-     * <p>The eating card is here now, and it is the whole of the morning advice. It is dated by the
-     * day of eating, so at 04:00 what is on file stops being about the current day, this method says
-     * so, and the first athlete to open the dashboard after that has it written. No scheduled job, and
-     * nothing at all spent for somebody who does not open the application that day — which a 04:00
-     * cron over every account would have spent on all of them.
+     * <p>The eating card is in the set, and on the home nothing asks for it any more: since 26/09
+     * (taglio 6) the card lives on {@code /diet}, which asks {@link #nutritionAdviceDue} instead - at
+     * 04:00 what is on file stops being about the current day, and the first visit to that page after
+     * it has the morning advice written. No scheduled job, and nothing at all spent for somebody who does
+     * not open the page that day — which a 04:00 cron over every account would have spent on all of
+     * them.
      */
     public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary) {
         // Un istante solo per tutto il giro: la data che decide quali riquadri sono da riscrivere e
@@ -505,6 +507,28 @@ public class DashboardCommentService {
             }
         }
         return pending;
+    }
+
+    /**
+     * Whether the eating box's advice is due: what {@code /diet} asks before it paints (26/09, taglio 6).
+     *
+     * <p>The eating card left the home for «Alimentazione», and its advice went with it: it is written
+     * the first time that page is opened after the day of eating turns, and not on the home - whoever
+     * never opens the page never pays for it. For a box about one day the facts do not decide anything
+     * ({@link BoxAdvice#needsRewriting}: the day turned, rewrite; the same day, only when marked stale),
+     * so this reads the one row on file, the day of eating and the writes left - and nothing of what
+     * {@link #needingAdvice} reads for the home: no summary, no schedule, no notes, no injuries
+     * (critica del server al piano, E2). The rule is the same method, handed the fingerprint the row
+     * already has.
+     */
+    public boolean nutritionAdviceDue(UUID userId) {
+        LocalDate day = daysFor(clock.now(userId)).of(DashboardBox.NUTRITION);
+        BoxAdvice advice = comments.advice(userId).get(DashboardBox.NUTRITION);
+        if (advice == null) {
+            return true;
+        }
+        return advice.needsRewriting(DashboardBox.NUTRITION, day, advice.factsFingerprint())
+                && advice.writesLeftToday(day, DashboardBox.NUTRITION.maxWritesPerDay()) > 0;
     }
 
     /**

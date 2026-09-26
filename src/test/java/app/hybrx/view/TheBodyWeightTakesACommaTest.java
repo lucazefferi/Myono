@@ -110,6 +110,9 @@ class TheBodyWeightTakesACommaTest {
                     .isEqualByComparingTo("62.00");
             assertThat(scales.account.getWeightKg()).as("e il peso del profilo").isEqualByComparingTo("62.00");
             verify(scales.entries, never()).save(any());
+            // Il rifiuto è del controller, prima del servizio: chiamarlo con un null oggi non scrive, ma
+            // è un rifiuto che regge solo finché il servizio legge null come «manca».
+            verify(scales.service, never()).record(any(), any());
         }
     }
 
@@ -184,6 +187,12 @@ class TheBodyWeightTakesACommaTest {
         assertThat(field(page, name)).contains("value=\"12,5x\"");
         assertThat(page).as("la piega di «Cosa alleni?» si apre: il campo sbagliato è lì dentro")
                 .containsPattern("<details class=\"card card-fold discipline-card\" id=\"disciplines\"\\s+open");
+
+        // Un campo che il binding non legge e che non ha un controllo suo: il modulo a metà non si salva.
+        BodyPages.Goals half = new BodyPages.Goals();
+        BodyPages.Answer unreadable = half.post("goals[0].obstacles", "tre");
+        assertThat(unreadable.model()).containsEntry("errorKey", "goals.error.unreadable");
+        verify(half.users, never()).updateGoals(any(), any(), any());
     }
 
     @Test
@@ -209,6 +218,8 @@ class TheBodyWeightTakesACommaTest {
         final UserAccount account = new UserAccount(BodyPages.ATHLETE, "giulia@example.com", "hash", "Giulia",
                 Instant.parse("2026-07-01T08:00:00Z"));
         final BodyPages.Weight server;
+        /** Il servizio vero, spiato: un rifiuto della forma non lo chiama nemmeno. */
+        final WeightLogService service;
 
         Scales() {
             AthleteClock clock = mock(AthleteClock.class);
@@ -216,7 +227,8 @@ class TheBodyWeightTakesACommaTest {
             when(entries.findByKeyUserIdAndKeyWeighedOn(BodyPages.ATHLETE, TODAY)).thenReturn(Optional.of(today));
             account.setWeightKg(new BigDecimal("62.00"));
             when(users.findById(BodyPages.ATHLETE)).thenReturn(Optional.of(account));
-            server = new BodyPages.Weight(new WeightLogService(entries, users, clock));
+            service = org.mockito.Mockito.spy(new WeightLogService(entries, users, clock));
+            server = new BodyPages.Weight(service);
         }
     }
 

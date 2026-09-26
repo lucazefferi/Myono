@@ -51,9 +51,10 @@ class OnboardingTargetWeightTest {
                 .as("the weight page reads it back off the account, not from a copy of its own")
                 .contains("users.getGoalsForm(userId).getTargetWeightKg()");
         assertThat(read(WEIGHT_PAGE))
-                .as("and shows it, or says there is none")
+                .as("and shows it, or says there is none (the row of the settings since taglio 6: rendered in"
+                        + " TheWeightPageReadsLikeTheMockTest)")
                 .contains("${targetWeightKg != null}")
-                .contains("${targetWeightKg == null}");
+                .contains("#{weight.target.missing}");
     }
 
     @Test

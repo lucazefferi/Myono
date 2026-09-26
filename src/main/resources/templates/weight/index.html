@@ -1,15 +1,21 @@
 <!DOCTYPE html>
 <!--
-  The scales.
+  The scales: the mock's pages 14 and 14b (taglio 6, 26/09).
 
   "Peso e ricomposizione" was on Davide's list and the half he chose was the tracking. One number in
   the profile answers "what do you weigh" and throws away the only question worth asking - whether it
   is moving, which way and how fast - so this page shows the direction first and the reading second.
 
-  The chart is drawn between the lightest and the heaviest reading in the window rather than from
-  zero. Everything an adult weighs is within a few per cent of everything else they weigh, so a
-  zero-based chart is four months of identical columns: a drawing that hides the one thing it exists
-  to show. Both ends are printed beside it, so the scale is stated rather than implied.
+  The heading outside the cards with one line; «Registra il peso» full under the title (the PIANO's
+  default: the main command in the flow, not fixed at the foot as in the mock), which opens the sheet
+  «Pesati oggi» - a link to ?pesa, so without a script the server sends the sheet open; today's card with
+  the big figure, the two changes as pills and the target under a line; the chart, identical; and the
+  settings as rows in a card - the target weight, which lives in the goals ("nella pagina peso ci deve
+  essere un collegamento rapido al peso target"), and the days of the home's reminder, in their sheet.
+
+  Not brought from the mock: the readings as rows (Nuovo), − and + by a hundred grammes in the sheet (a
+  component with a script of its own: the field takes the comma), the area under the line, «ultimi 2
+  mesi» (the chart looks at 120 days and at most 40 readings: it would be false).
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -20,168 +26,67 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
-    <h1 class="page-title" th:text="#{weight.title}">Weight</h1>
+    <!--/* The drawer's name, as the other cuts kept it: «Monitoraggio peso» (the mock says «Peso»). */-->
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{weight.title}">Weight</h1>
+        <p class="muted" th:text="#{weight.intro}">One weigh-in a day, always at the same time.</p>
+    </header>
 
     <div class="alert alert-success" role="status" th:if="${weightReminderSaved}"
          th:text="#{weight.reminder.saved}">Weight reminder updated.</div>
 
-    <!--/* First task on the page, folded until the athlete chooses to configure it. The values
-         remain stable weekday enums; only their labels are translated. */-->
-    <details class="card weight-reminder-card" id="weight-reminders"
-             th:attr="open=${weightReminderSaved} ? 'open' : null">
-        <summary class="weight-reminder-summary">
-            <span class="card-h" role="heading" aria-level="2"
-                  th:text="#{weight.reminder.heading}">Home reminder</span>
-            <span class="session-detail-mark" aria-hidden="true"></span>
-        </summary>
-        <div class="weight-reminder-content">
-            <p class="muted weight-reminder-intro" th:text="#{weight.reminder.intro}">
-                Choose the days: a Home alert will remind you to log your weight.
-            </p>
-            <form class="weight-reminder-form" th:action="@{/weight/reminders}" method="post">
-                <fieldset>
-                    <legend class="sr-only" th:text="#{weight.reminder.days}">Reminder days</legend>
-                    <div class="weight-reminder-days">
-                        <label class="weight-reminder-day"
-                               th:each="day : ${T(java.time.DayOfWeek).values()}">
-                            <input type="checkbox" name="days" th:value="${day.name()}"
-                                   th:checked="${weightReminderDays.contains(day)}">
-                            <span th:text="#{'weight.reminder.day.' + ${#strings.toLowerCase(day.name())}}">
-                                Mon
-                            </span>
-                        </label>
-                    </div>
-                </fieldset>
-                <p class="muted weight-reminder-hint" th:text="#{weight.reminder.hint}">
-                    Leave every day unselected to disable the reminder.
-                </p>
-                <button class="btn btn-primary" type="submit"
-                        th:text="#{weight.reminder.save}">Save reminder</button>
-            </form>
-        </div>
-    </details>
+    <a class="btn btn-primary weight-new" th:href="@{/weight(pesa=true)} + '#pesa'" data-sheet-open="pesa"
+       th:text="#{weight.new}">Log your weight</a>
 
-    <!--/* ---------- weighing in ---------- */-->
-    <section class="card" id="weight-entry">
-        <div class="card-head">
-            <div class="card-title-row">
-                <h2 class="card-h" th:text="#{weight.log.heading}">Weigh in</h2>
-            </div>
-        </div>
+    <!--/*
+      ---------- today ----------
 
-        <!--/*
-          One field. Recording a weight is the whole reason somebody opens this page, so it is above
-          the chart and not under it: the chart is what they get for having done it.
-        */-->
-        <!--/* Un rifiuto si legge accanto al campo che l'ha fatto, e porta la pagina qui
-             (data-arrive-here): in cima alla pagina, sopra la piega dei promemoria, restava fuori
-             dallo schermo di chi aveva appena toccato Salva. */-->
-        <div class="alert alert-error" th:if="${weightError}" th:text="#{${weightError}}"
-             data-arrive-here>
-            That is not a weight.
-        </div>
-        <form class="weight-form" th:action="@{/weight}" method="post">
-            <label class="field-label" for="weightKg" th:text="#{weight.log.label}">Today</label>
-            <div class="weight-row">
-                <!--/*
-                  DI TESTO, CON LA VIRGOLA (26/09, taglio 6). Era type="number": Chromium in italiano
-                  perde la virgola scritta con la tastiera, e «62,5» diventava 625 - fermato con «Il
-                  valore deve essere <= 400», senza dire che era la virgola - mentre «7,5» diventava
-                  75 e si salvava. La forma e' quella del server (BodyWeightField.PATTERN), il title e'
-                  la sua frase, il valore si scrive come si legge («62», «62,5», non «62.00»), e dopo
-                  un rifiuto e' quello che era stato scritto.
-                */-->
-                <input type="text" id="weightKg" name="weightKg" inputmode="decimal"
-                       autocomplete="off" required
-                       th:pattern="${T(app.hybrx.dto.BodyWeightField).PATTERN}"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_WEIGHT}"
-                       th:title="#{weight.error.unreadable}"
-                       th:value="${weightTyped != null ? weightTyped
-                                 : (trend.exists() ? T(app.hybrx.dto.BodyWeightField).forInput(trend.weightKg(), #locale) : null)}"
-                       th:attr="aria-label=#{weight.log.label}">
-                <span class="weight-unit">kg</span>
-                <button class="btn btn-primary" type="submit" th:text="#{weight.log.save}">Save</button>
-            </div>
-        </form>
-        <p class="muted weight-note" th:text="#{weight.log.note}">
-            One reading a day; a second replaces the first.
-        </p>
-
-        <!--/*
-          Il collegamento rapido al peso obiettivo.
-
-          Chiesto cosi': "nella pagina peso ci deve essere un collegamento rapido al peso target".
-          Qui si viene a guardare un numero, e il numero da solo non dice se ci si sta avvicinando -
-          lo dice il confronto con dove si vuole arrivare. L'obiettivo vive negli obiettivi, dove si
-          modifica insieme a tutto il resto, quindi questa e' una riga che lo mostra e ci porta.
-
-          Senza un obiettivo la riga non sparisce, invita a sceglierne uno: questa e' l'unica pagina
-          dove ci si accorge che manca.
-
-          La stessa riga tappabile delle connessioni: alta 44 pixel, tutta cliccabile, con la
-          freccina a dire che porta altrove.
-        */-->
-        <a class="sync-line weight-target-link" th:href="@{/goals#goals-weight}">
-            <span th:if="${targetWeightKg != null}"
-                  th:text="#{weight.target.is(${#numbers.formatDecimal(targetWeightKg, 1, 1)})}">
-                Target: 72.0 kg
-            </span>
-            <span th:if="${targetWeightKg == null}" th:text="#{weight.target.none}">
-                No target weight yet
-            </span>
-            <span class="sync-go" aria-hidden="true">&#8250;</span>
-        </a>
-    </section>
-
-    <!--/* ---------- what it has been doing ---------- */-->
-    <section class="card" th:if="${trend.exists()}">
-        <div class="card-head">
-            <div class="card-title-row">
-                <h2 class="card-h" th:text="#{weight.trend.heading}">The trend</h2>
-            </div>
-        </div>
-
+      «Oggi» over a reading of today, «Ultima pesata · 25/09» over an older one: the number is the last
+      one there is, and says when it is from. The two changes as pills, the arrow and the size and the
+      span: "sceso 1,2 kg" read as a direction, and the word stays for whoever listens (the arrow is not
+      read). Under 100 g is called steady, without an arrow, because at that size it is the scales
+      talking and not the athlete. The target under a line, in the sentence of before.
+    */-->
+    <section class="card weight-today" th:if="${trend.exists()}">
+        <p class="weight-eyebrow"
+           th:text="${trend.on() == weightToday} ? #{weight.today.is} : #{weight.today.last(${trend.dayLabel()})}">Today</p>
         <p class="weight-now">
             <!--/* Con una cifra decimale, e lo script la conta come tale: il separatore che rimette
                  e' quello che trova, cosi' "78,0" non diventa "78.0" a meta' corsa. */-->
             <span class="weight-now-value" data-countup
                   th:text="${#numbers.formatDecimal(trend.weightKg(), 1, 1)}">78,0</span>
             <span class="weight-now-unit">kg</span>
-            <span class="weight-now-day" th:text="${trend.dayLabel()}">14/08</span>
         </p>
-
-        <!--/*
-          Two spans, and the word before the figure. "-1,2 kg" reads as a quantity with a typo in
-          front of it; "sceso 1,2 kg" reads as a direction, which is what it is. Under 100 g is
-          called steady, because at that size it is the scales talking and not the athlete.
-        */-->
         <ul class="weight-changes" th:if="${trend.hasTrend()}">
-            <li th:if="${trend.overWeek() != null}">
-                <span class="weight-change-span" th:text="#{weight.trend.week}">7 days</span>
-                <span class="weight-change-word"
-                      th:text="#{'weight.trend.' + ${T(app.hybrx.dto.WeightTrend).directionOf(trend.overWeek())}}">down</span>
-                <span class="weight-change-size"
-                      th:if="${T(app.hybrx.dto.WeightTrend).directionOf(trend.overWeek()) != 'steady'}"
-                      th:text="${#numbers.formatDecimal(T(app.hybrx.dto.WeightTrend).sizeOf(trend.overWeek()), 1, 1)} + ' kg'">1,2 kg</span>
-            </li>
-            <li th:if="${trend.overMonth() != null}">
-                <span class="weight-change-span" th:text="#{weight.trend.month}">30 days</span>
-                <span class="weight-change-word"
-                      th:text="#{'weight.trend.' + ${T(app.hybrx.dto.WeightTrend).directionOf(trend.overMonth())}}">down</span>
-                <span class="weight-change-size"
-                      th:if="${T(app.hybrx.dto.WeightTrend).directionOf(trend.overMonth()) != 'steady'}"
-                      th:text="${#numbers.formatDecimal(T(app.hybrx.dto.WeightTrend).sizeOf(trend.overMonth()), 1, 1)} + ' kg'">1,2 kg</span>
-            </li>
+            <th:block th:each="span : ${ {'week', 'month'} }"
+                      th:with="change=${span == 'week' ? trend.overWeek() : trend.overMonth()},
+                               way=${T(app.hybrx.dto.WeightTrend).directionOf(change)}">
+                <li class="weight-change" th:if="${change != null}"
+                    th:classappend="${way == 'steady'} ? 'weight-change-steady'">
+                    <th:block th:if="${way == 'down'}"><span th:replace="~{fragments/icons :: icon('trend-down')}"></span></th:block>
+                    <th:block th:if="${way == 'up'}"><span th:replace="~{fragments/icons :: icon('trend-up')}"></span></th:block>
+                    <span class="sr-only" th:if="${way == 'down' or way == 'up'}"
+                          th:text="#{'weight.trend.' + ${way}}">down by</span>
+                    <b th:if="${way == 'down' or way == 'up'}"
+                       th:text="${#numbers.formatDecimal(T(app.hybrx.dto.WeightTrend).sizeOf(change), 1, 1)} + ' kg'">1,2 kg</b>
+                    <b th:if="${way == 'steady'}" th:text="#{weight.trend.steady}">steady</b>
+                    <span th:text="#{'weight.trend.in.' + ${span}}">in 7 days</span>
+                </li>
+            </th:block>
         </ul>
-        <p class="muted" th:unless="${trend.hasTrend()}" th:text="#{weight.trend.tooSoon}">
+        <p class="muted weight-too-soon" th:unless="${trend.hasTrend()}" th:text="#{weight.trend.tooSoon}">
             One reading so far. Weigh in again in a few days and this becomes a direction.
         </p>
-
         <p class="weight-target" th:if="${trend.hasTarget()}"
            th:text="#{weight.trend.target(${#numbers.formatDecimal(trend.targetKg(), 1, 1)},
                      ${#numbers.formatDecimal(trend.toTarget(), 1, 1)})}">
             Target 74,0 kg — 4,0 to go
         </p>
+    </section>
+
+    <!--/* ---------- what it has been doing ---------- */-->
+    <section class="card weight-trend" th:if="${trend.exists()}">
+        <h2 class="card-h" th:text="#{weight.trend.heading}">The trend</h2>
 
         <!--/*
           Le pesate, la piu' vecchia a sinistra: un punto ciascuna e una linea che li unisce.
@@ -210,8 +115,8 @@
           al disegno a caratteri interi.
         */-->
         <!--/* data-when-seen: la linea comincia a correre quando il grafico e' inquadrato. La carta
-             sta sotto il modulo della pesata, quindi quasi sempre e' fuori schermo al caricamento -
-             senza questo l'atleta ci arriverebbe scorrendo e la troverebbe gia' disegnata. */-->
+             sta sotto la carta di oggi, quindi spesso e' fuori schermo al caricamento - senza questo
+             l'atleta ci arriverebbe scorrendo e la troverebbe gia' disegnata. */-->
         <svg class="weight-chart" th:unless="${weightHistory.isEmpty()}" data-when-seen
              th:attr="viewBox=${weightHistory.viewBox()}" role="img" focusable="false"
              th:attrappend="aria-label=#{weight.trend.heading}">
@@ -277,9 +182,162 @@
         </p>
     </section>
 
+    <!--/* Nothing yet: the command is right above, and the sentence says what the page becomes. */-->
     <p class="muted weight-empty" th:unless="${trend.exists()}" th:text="#{weight.empty}">
         Nothing recorded yet.
     </p>
+
+    <!--/*
+      ---------- the settings: two rows ----------
+
+      The target weight lives in the goals, where it is changed with everything else, so its row shows it
+      and goes there; without one it says so, and the right-hand column writes that there is nothing
+      (a blank column beside a column of numbers reads as a misalignment). The reminder was the first
+      thing on the page, a fold; it is a row now, with the days chosen said short on the right, and its
+      sheet. No signs on the left: the mock's target and bell are not among the icons, and one measure
+      per list means none for both (the agenda's link rows have none either).
+    */-->
+    <section class="weight-settings" id="impostazioni">
+        <h2 class="page-section-h" th:text="#{weight.settings}">Settings</h2>
+        <div class="card">
+            <ul class="record-list">
+                <li class="record-tile body-row">
+                    <a class="record-open" th:href="@{/goals} + '#goals-weight'">
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{weight.target.row}">Target weight</span>
+                            <span class="record-sub" th:text="${targetWeightKg != null} ? #{weight.target.sub} : #{weight.target.missing}">Changed in the goals</span>
+                        </span>
+                        <span class="record-state"
+                              th:text="${targetWeightKg != null} ? ${#numbers.formatDecimal(targetWeightKg, 1, 1)} + ' kg' : '—'">60,0 kg</span>
+                    </a>
+                </li>
+                <li class="record-tile body-row"
+                    th:with="names=${#strings.listJoin(weightReminderList.![#messages.msg('weight.reminder.day.' + #strings.toLowerCase(name()))], ', ')}">
+                    <a class="record-open" th:href="@{/weight(promemoria=true)} + '#promemoria'" data-sheet-open="promemoria">
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{weight.reminder.row}">Reminder</span>
+                            <span class="record-sub" th:text="#{weight.reminder.sub}">An alert on the home</span>
+                        </span>
+                        <span class="record-state"
+                              th:text="#{weight.reminder.summary(${weightReminderList.size()}, ${names})}">Off</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!--/*
+      ---------- «Pesati oggi» (14b) ----------
+
+      One field, of text, with the comma (BodyWeightField): in a number field Chromium in Italian lost the
+      comma typed on the keyboard, and «62,5» became 625. It starts from the last reading (the mock does
+      too: a «Salva» by mistake writes today's reading equal to the last one - a decision for Luca), and a
+      refusal comes back here with what was typed and the sentence inside. The server sends it open from
+      ?pesa or after a refusal; its X is a link to the page without the parameter, which the script drops
+      from the address (data-sheet-autoopen-drop).
+    */-->
+    <dialog class="checkin-dialog" id="pesa"
+            th:with="apre=${openSheet == 'pesa'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'pesa' : null, aria-label=#{weight.log.heading}">
+        <form class="checkin-form weight-sheet-form" th:action="@{/weight}" method="post">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="${when.formatDate(weightToday, 'EEEE d MMMM')}">Saturday 26 September</p>
+                    <h2 th:text="#{weight.log.heading}">Weigh in today</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/weight}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <p class="alert alert-error" data-arrive-here th:if="${weightError}" th:text="#{${weightError}}">
+                    That is not a weight.
+                </p>
+                <label class="field-label" for="weightKg" th:text="#{weight.log.label}">Today</label>
+                <div class="weight-sheet-row">
+                    <!--/*
+                      DI TESTO, CON LA VIRGOLA (26/09, taglio 6). Era type="number": Chromium in italiano
+                      perde la virgola scritta con la tastiera, e «62,5» diventava 625 - fermato con «Il
+                      valore deve essere <= 400», senza dire che era la virgola - mentre «7,5» diventava
+                      75 e si salvava. La forma e' quella del server (BodyWeightField.PATTERN), il title e'
+                      la sua frase, il valore si scrive come si legge («62», «62,5», non «62.00»), e dopo
+                      un rifiuto e' quello che era stato scritto.
+                    */-->
+                    <input type="text" class="weight-sheet-field" id="weightKg" name="weightKg" inputmode="decimal"
+                           autocomplete="off" required
+                           th:pattern="${T(app.hybrx.dto.BodyWeightField).PATTERN}"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_WEIGHT}"
+                           th:title="#{weight.error.unreadable}"
+                           th:value="${weightTyped != null ? weightTyped
+                                     : (trend.exists() ? T(app.hybrx.dto.BodyWeightField).forInput(trend.weightKg(), #locale) : null)}"
+                           th:attr="aria-label=#{weight.log.label}">
+                    <span class="weight-sheet-unit">kg</span>
+                </div>
+                <p class="muted weight-last" th:if="${trend.exists()}"
+                   th:text="#{weight.log.last(${trend.dayLabel()}, ${#numbers.formatDecimal(trend.weightKg(), 1, 1)})}">
+                    Last weigh-in: 25/09 · 62,0 kg
+                </p>
+                <p class="muted weight-note" th:text="#{weight.log.note}">
+                    One reading a day; a second replaces the first.
+                </p>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{weight.log.save}">Save</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <!--/* ---------- the days of the home's reminder, in their sheet ----------
+         The stable weekday enums travel; only their labels are translated. Leaving every day unticked
+         switches the reminder off, and the row says «Spento». */-->
+    <dialog class="checkin-dialog" id="promemoria"
+            th:with="apre=${openSheet == 'promemoria'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'promemoria' : null, aria-label=#{weight.reminder.heading}">
+        <form class="checkin-form weight-reminder-form" th:action="@{/weight/reminders}" method="post">
+            <header class="checkin-dialog-head">
+                <div>
+                    <h2 th:text="#{weight.reminder.heading}">Home reminder</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/weight} + '#impostazioni'" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <p class="muted weight-reminder-intro" th:text="#{weight.reminder.intro}">
+                    Choose the days: a Home alert will remind you to log your weight.
+                </p>
+                <fieldset>
+                    <legend class="sr-only" th:text="#{weight.reminder.days}">Reminder days</legend>
+                    <div class="weight-reminder-days">
+                        <label class="weight-reminder-day"
+                               th:each="day : ${T(java.time.DayOfWeek).values()}">
+                            <input type="checkbox" name="days" th:value="${day.name()}"
+                                   th:checked="${weightReminderDays.contains(day)}">
+                            <span th:text="#{'weight.reminder.day.' + ${#strings.toLowerCase(day.name())}}">
+                                Mon
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="muted weight-reminder-hint" th:text="#{weight.reminder.hint}">
+                    Leave every day unselected to disable the reminder.
+                </p>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{weight.reminder.save}">Save reminder</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
 </main>
 </body>
 </html>

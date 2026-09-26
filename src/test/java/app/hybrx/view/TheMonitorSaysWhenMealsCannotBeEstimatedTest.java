@@ -3,9 +3,11 @@ package app.hybrx.view;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
+import java.util.Map;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.ui.ExtendedModelMap;
+
 
 /**
  * Senza il modello, il monitor dice perché non si registra un pasto (taglio 6, D6, 26/09).
@@ -15,32 +17,31 @@ import org.springframework.ui.ExtendedModelMap;
  * aggiungere un pasto né una parola. La frase è quella della stima non disponibile, corretta: diceva
  * «al momento», e l'unica strada che la dà è «nessun fornitore su questa installazione»
  * ({@code MealEstimateService}).
+ *
+ * <p>Dal ridisegno (taglio 6, 26/09) il monitor sta su {@code /diet}, e il posto della frase è quello del
+ * comando che manca: sotto il titolo, dove c'è «Registra un pasto». Sulla home la porta perde il suo
+ * {@code +} ({@code TheHomeKeepsADoorToFoodTest}).
  */
 class TheMonitorSaysWhenMealsCannotBeEstimatedTest {
 
     @Test
-    @DisplayName("niente modello: una riga che lo dice, al posto del pasto")
+    @DisplayName("niente modello: una riga che lo dice, al posto del comando e del foglio del pasto")
     void theMonitorSaysSo() {
-        BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.isEstimateAvailable()).thenReturn(false);
-        ExtendedModelMap model = new ExtendedModelMap();
-        food.filler.putOn(model, BodyPages.ATHLETE);
+        BodyPages.Diet server = new BodyPages.Diet();
+        when(server.food.nutrition.isEstimateAvailable()).thenReturn(false);
 
-        String card = BodyPages.Food.card("fragments/nutrition-card :: nutritionCard", model);
+        String page = BodyPages.render("diet/index", server.get(Map.of()).model());
 
-        assertThat(card).doesNotContain("class=\"meal-log\"")
+        assertThat(page).doesNotContain("meal-new").doesNotContain("id=\"pasto\"")
                 .contains("La stima dei pasti non è disponibile su questa installazione.");
     }
 
     @Test
-    @DisplayName("con il modello, niente frase")
+    @DisplayName("con il modello, niente frase: il comando e il suo foglio")
     void withTheModelNothingIsSaid() {
-        BodyPages.Food food = new BodyPages.Food();
-        ExtendedModelMap model = new ExtendedModelMap();
-        food.filler.putOn(model, BodyPages.ATHLETE);
+        String page = BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model());
 
-        String card = BodyPages.Food.card("fragments/nutrition-card :: nutritionCard", model);
-
-        assertThat(card).contains("class=\"meal-log\"").doesNotContain("non è disponibile su questa installazione");
+        assertThat(page).contains("meal-new").contains("id=\"pasto\"")
+                .doesNotContain("non è disponibile su questa installazione");
     }
 }

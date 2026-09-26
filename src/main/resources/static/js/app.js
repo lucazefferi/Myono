@@ -1642,6 +1642,10 @@
     var analyse = form ? form.querySelector('.meal-analyse') : null;
     if (analyse) {
       analyse.hidden = names.length === 0;
+      // E «Registra» gli lascia il posto: nel foglio del pasto il salva pieno e' uno alla volta
+      // (26/09, taglio 6). Senza script resta «Registra», che manda anche la foto.
+      var send = form.querySelector('.meal-log-save');
+      if (send) send.hidden = names.length > 0;
     }
   });
 
@@ -1673,6 +1677,62 @@
     }
     file.value = '';
     file.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+})();
+
+/* ---------------------------------------------------------------------------
+ * Il cibo di oggi dopo uno scambio (26/09, taglio 6).
+ *
+ * Il pasto, la correzione e gli obiettivi si scrivono in un foglio, e HTMX risponde in due modi:
+ *
+ *  - RIFIUTATO: la sola frase, dentro al posto dell'errore di quel foglio (HX-Retarget su
+ *    #pasto-error, #fix-…-error, #obiettivi-error). Il foglio non si scambia - il testo e la foto
+ *    restano - quindi il salva direbbe «Salvataggio…» per sempre: la regola di casa lo mette al submit
+ *    e nessuno lo toglie, perche' e' pensata per moduli che navigano (critica della pagina, E1). Qui
+ *    torna com'era, con la parola del bottone (data-idle-label). E una foto rifiutata si toglie
+ *    (data-photo-again): rimandarla sarebbe rifiutata, e pagata, di nuovo - lo stesso gesto della X.
+ *  - RIUSCITO: il contenitore intero (#nutrition su /diet, #nutrition-door sulla home), e la frase del
+ *    coach sul pasto appena registrato sta sotto il titolo dei pasti, che dopo il foglio chiuso puo'
+ *    essere fuori dallo schermo (E3). data-arrive-here conta al caricamento di una pagina intera; qui
+ *    la si porta in vista dopo lo scambio, solo quella appena arrivata.
+ *
+ * L'evento arriva sugli elementi nuovi (htmx:afterSettle), quindi sul contenitore rimesso o sul posto
+ * dell'errore riempito: niente elenchi di id qui, la pagina dice quale elemento e' cosa.
+ * ------------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  function inView(said) {
+    if (said && typeof said.scrollIntoView === 'function') {
+      said.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }
+
+  document.body.addEventListener('htmx:afterSettle', function (event) {
+    var where = event.target;
+    if (!(where instanceof HTMLElement)) return;
+
+    if (/-error$/.test(where.id) && where.closest('dialog')) {
+      var form = where.closest('form');
+      if (form) {
+        form.querySelectorAll('[data-sheet-save].is-saving').forEach(function (save) {
+          save.classList.remove('is-saving');
+          save.removeAttribute('aria-busy');
+          var word = save.querySelector('[data-sheet-save-label]');
+          if (word && save.dataset.idleLabel) word.textContent = save.dataset.idleLabel;
+        });
+        if (where.querySelector('[data-photo-again]')) {
+          var clear = form.querySelector('[data-chosen-clear]');
+          if (clear) clear.click();
+        }
+      }
+      inView(where.querySelector('[data-arrive-here]'));
+      return;
+    }
+
+    if (where.id === 'nutrition' || where.id === 'nutrition-door') {
+      inView(where.querySelector('.meal-advice[data-arrive-here], .card > .alert[data-arrive-here]'));
+    }
   });
 })();
 
@@ -1883,7 +1943,8 @@
  * Cards stay how the athlete left them.
  *
  * Every fold in this application is a <details>, which means it forgets: close
- * the nutrition monitor, go to the chat, come back, and it is open again. On a
+ * a card, go to the chat, come back, and it is open again (it was the nutrition
+ * monitor on the home, a fold until 26/09). On a
  * page of six cards that is the athlete tidying the same screen every visit, and
  * it is why Davide asked for it - a card he closed should stay closed.
  *
@@ -1931,8 +1992,8 @@
     document.querySelectorAll('details[data-remember]').forEach(remember);
   }
   bind();
-  // Cards arriving later through HTMX - the nutrition monitor swaps itself after
-  // every meal - need the same treatment, and must not be bound twice.
+  // Cards arriving later through HTMX need the same treatment, and must not be
+  // bound twice.
   document.body.addEventListener('htmx:afterSwap', bind);
 })();
 

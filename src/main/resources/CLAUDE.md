@@ -107,8 +107,8 @@ mandare a capo.
   dove manca la X, il collegamento dove manca condividi (una seduta aperta, e senza script, dove condividi non
   si disegna) - con la cifra nello stesso punto su ogni riga. Una colonna larga 88 con un quadrato vuoto era
   un posto morto (misurato col dito, 26/09); una colonna che si stringe dove un comando manca da' 44 punti al
-  nome e manda la cifra di quella riga fuori colonna (provato: le cifre a zig-zag). La riga dice cosa ha
-  (`.history-no-share`, `.history-no-x`), e `TheHistoryTakesAFingerTest` fa il conto dalla cascata per i
+  nome e manda la cifra di quella riga fuori colonna (provato: le cifre a zig-zag; Luca, 26/09: *«Cifre
+  allineate»*). La riga dice cosa ha (`.history-no-share`, `.history-no-x`), e `TheHistoryTakesAFingerTest` fa il conto dalla cascata per i
   quattro tipi di riga, con e senza script. Il nome cede con i puntini (aprendo, e' il titolo della pagina);
   **la riga piccola e' in pezzi che non cedono**: il giorno e l'ora (a 360 i puntini si mangiavano i minuti),
   e **su una riga con un record la corona con «Record» al posto dell'ora**, poi il giorno se ci sta - dopo il
@@ -147,6 +147,8 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   `/plans/{id}` (`?modifica`, il foglio della scheda: la sua X e' `<a data-plan-edit-close>`, perche' il
   foglio ha il suo modulo di script, che butta la bozza chiudendo, e lo script segna come aperto il
   foglio arrivato aperto, cosi' dopo uno scambio HTMX si riapre); i
+  fogli di `/weight` (`?pesa`, `?promemoria`), di `/diet` (`?pasto`, `?correggi=id`, `?obiettivi`,
+  `?settimana`, `?scheda`) e il foglio del pasto sulla home (`/dashboard?pasto`) dal taglio 6; i
   fogli di `/programma` (`?aggiungi`, `?evento`) e del check-up (`?compila`, con `checkin.js`) non ci
   sono ancora arrivati, e sono in DA-FARE §23. Senza script la X-bottone non chiude niente
   (`checkin.css` la nasconde), quindi dove un foglio arriva aperto da un parametro la X e' un
@@ -170,13 +172,22 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   di una pagina intera con lo script, e nel tracker dopo uno scambio che mette un tracker nuovo («già
   chiuso» restava 616 punti sopra lo schermo); senza script porta in vista l'ancora del redirect, che punta
   alla frase (`WorkoutSessionController`, 26/09).
+- **E un rifiuto di un foglio, con lo script, non scambia il foglio** (taglio 6, i fogli del cibo): la
+  risposta è la frase sola, ritargata nel posto della frase dentro al foglio (`HX-Retarget: #pasto-error`,
+  `HX-Reswap: innerHTML`), così il testo scritto e la foto scelta restano dove sono; `app.js` rimette il
+  salva a riposo e porta la frase in vista. Scambiare il foglio intero con uno reso dal server butta la foto
+  (un file non torna indietro) e chiude il modale. Senza script il redirect torna alla pagina di partenza
+  (anche la home) con il foglio aperto e le parole scritte (`NutritionController.Answer`).
+- **Una piega che apre righe della stessa lista non ha il binario** («e altri N» dei pasti, 26/09): il
+  binario delle pieghe sposta il contenuto di 16 punti, e le righe dentro escono dalla colonna di quelle
+  sopra (35 contro 51 a 360). Una misura per elenco (`TheFoodPageTakesAFingerTest`).
 - **Un carico si scrive con la virgola**: il campo è di testo, con `inputmode="decimal"` e la forma del
   server come `pattern` (`SetFields.WEIGHT_PATTERN`). In un `type="number"` Chromium in italiano perde la
   virgola scritta con la tastiera, e «62,5» è 625, valido (26/09). **E il valore si scrive come si
   legge**: nella scatola del tracker «62,5» e non «62.5», sotto il «62,5» del piano (lo stesso numero
   scritto in due modi uno sopra l'altro); il server legge l'una e l'altra, quindi salvare senza toccare
   non cambia niente (`TheLoadInTheBoxSavesAsItWasTest`). La virgola nella scatola l'ha scelta Claude nel
-  ridisegno, da confermare con Luca (DA-FARE §23). Il foglio della scheda tiene ancora il punto, e gli
+  ridisegno, e Luca l'ha confermata il 26/09 (*«virgola ok»*). Il foglio della scheda tiene ancora il punto, e gli
   altri campi decimali non ci sono ancora arrivati (DA-FARE §23). **Il recupero come il carico**: di testo,
   con `SetFields.REST_PATTERN`, secondi interi (in un numerico «1,5» era 15, e «60.0» passava il browser e
   non il server). **E il tempo effettivo** (taglio 5): tre caselle di testo con la forma di

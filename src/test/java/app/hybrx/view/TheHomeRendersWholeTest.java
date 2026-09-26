@@ -322,47 +322,51 @@ class TheHomeRendersWholeTest {
     }
 
     /**
-     * <b>Senza script, un rifiuto della carta del cibo si vede, e torna com'era scritto</b> (taglio 6,
-     * D1 e D2, 26/09). «Imposta i miei obiettivi» con 90000 kcal: il controller mette la frase in flash
-     * e torna qui, e {@code NutritionCardModel.putOn} scriveva {@code null} sopra - nessun avviso, la
-     * piega chiusa, il campo con i numeri di prima. Il giro intero: il controller vero, il suo flash,
-     * la home resa con quel flash.
+     * <b>Senza script, un pasto rifiutato dalla porta della home torna sulla home, nel suo foglio</b>
+     * (taglio 6, 26/09). Dal ridisegno sulla home non c'è più il monitor ma la porta, e il suo {@code +}
+     * apre il foglio del pasto qui ({@code back=/dashboard}): un rifiuto torna nel foglio aperto con le
+     * parole scritte e la frase dentro, non su /diet e non in cima alla pagina. Il giro intero: il
+     * controller vero, il suo redirect e il suo flash, la home resa con quel flash.
      */
     @Test
-    @DisplayName("senza script, gli obiettivi del cibo rifiutati tornano sulla home com'erano scritti, con la frase nella piega")
-    void aRefusedTargetWithoutAScriptIsSaidOnTheCard() throws Exception {
-        when(users.updateMacroTargets(eq(ATHLETE), any())).thenReturn("nutrition.targets.error.range");
+    @DisplayName("senza script, un pasto rifiutato dalla home torna nel foglio della home, aperto, con le parole scritte")
+    void aRefusedMealFromTheHomeComesBackInItsSheet() throws Exception {
+        when(nutrition.isEstimateAvailable()).thenReturn(true);
+        when(nutrition.log(eq(ATHLETE), any(), any())).thenReturn(
+                new app.hybrx.dto.MealLogged("nutrition.error.unreadable", null));
         org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap redirect =
                 new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap();
 
-        String view = foodCard().saveTargets(new MacroTargetForm(90000, 150, null, null), null,
-                new ExtendedModelMap(), redirect);
-        assertThat(view).startsWith("redirect:/dashboard");
+        String view = foodCard().logMeal("un piatto di qualcosa", null, "/dashboard", null,
+                new ExtendedModelMap(), redirect, new MockHttpServletResponse());
+        assertThat(view).isEqualTo("redirect:/dashboard?pasto=true#pasto");
         String main = home(new java.util.HashMap<String, Object>(redirect.getFlashAttributes()));
 
-        String fold = TemplatePages.element(main, "<details class=\"macro-edit\"");
-        assertThat(fold).as("la piega degli obiettivi, aperta").startsWith("<details class=\"macro-edit\" open");
-        assertThat(fold).as("con la frase dentro, dove si guarda")
-                .containsPattern("<p class=\"alert alert-error[^\"]*\"[^>]*data-arrive-here[^>]*>Questi obiettivi sono fuori");
-        assertThat(TheBodyWeightTakesACommaTest.field(fold, "kcal")).contains("value=\"90000\"");
-        assertThat(TheBodyWeightTakesACommaTest.field(fold, "proteinG")).contains("value=\"150\"");
+        String sheet = TemplatePages.element(main, "<dialog class=\"checkin-dialog\" id=\"pasto\"");
+        assertThat(sheet).as("il foglio del pasto, aperto dal server").contains(" open");
+        assertThat(sheet).as("con la frase dentro, dove si guarda")
+                .containsPattern("<p class=\"alert alert-error\"[^>]*data-arrive-here");
+        assertThat(sheet).contains("value=\"un piatto di qualcosa\"");
+        assertThat(main).as("e la frase una volta sola: non anche in cima alla pagina")
+                .doesNotContain("nutrition-page");
     }
 
     @Test
-    @DisplayName("senza script, la frase del coach su un pasto appena registrato arriva sulla home")
+    @DisplayName("senza script, la frase del coach su un pasto appena registrato arriva sulla porta della home")
     void theCoachsSentenceAboutAMealReachesTheHome() throws Exception {
         when(nutrition.isEstimateAvailable()).thenReturn(true);
 
         String main = home(java.util.Map.of("nutritionAdvice", "Buon piatto: tante proteine."));
 
-        assertThat(main).contains("Buon piatto: tante proteine.");
+        assertThat(TemplatePages.element(main, "<div id=\"nutrition-door\""))
+                .contains("Buon piatto: tante proteine.");
     }
 
-    /** Il controller della carta del cibo, con lo stesso riempitore della home. */
+    /** Il controller del cibo, con lo stesso riempitore della home. */
     private app.hybrx.controller.NutritionController foodCard() {
         return new app.hybrx.controller.NutritionController(nutrition, users,
                 new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments), currentUser,
-                mock(app.hybrx.controller.PhotoUploadLimit.class), mock(app.hybrx.controller.PhotoIntake.class));
+                mock(app.hybrx.controller.PhotoUploadLimit.class), new app.hybrx.controller.PhotoIntake());
     }
 
     private String home() throws Exception {

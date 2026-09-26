@@ -7,8 +7,10 @@ import app.hybrx.dto.TextLimits;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.NutritionService;
 import app.hybrx.service.UserService;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,18 +23,28 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Logging what the athlete ate, and removing a mistake.
+ * Logging what the athlete ate, correcting it, removing a mistake, and the athlete's own targets.
  *
- * <p>Answers twice like every other action in the application: the card alone for HTMX, swapped
- * where the athlete is standing, and a redirect to the dashboard for a plain form post. Logging a
- * meal must not scroll them back to the top of the page they were reading.
+ * <p>Since 26/09 (taglio 6) the food of the day lives on {@code /diet}, «Alimentazione»; the home keeps
+ * a door to it, with the {@code +} that opens the meal sheet right there. So every answer knows where it
+ * goes back to: {@code /diet}, or the home when the meal sheet was the home's ({@code back}, read from a
+ * closed list - anything else is {@code /diet}, as the manual activity reads its own).
  *
- * <p><b>Un rifiuto torna com'era scritto, nella piega che l'ha fatto</b> (26/09, taglio 6, D2 e D3):
- * il pasto con le sue parole, la correzione con il testo nuovo, gli obiettivi con i numeri arrivati -
- * e la frase dentro quella piega, non in cima alla carta. Quale piega lo dice il metodo che risponde
- * ({@code nutritionSheet}), mai un parametro del browser; i valori scritti sono tagliati un carattere
- * oltre il loro campo prima del flash e del modello, come chiede S-201: il modulo del pasto è multipart,
- * e il tetto dei moduli lì non vale.
+ * <p>Three ways out, like every sheet of the application:
+ * <ul>
+ *   <li><b>done, with HTMX</b>: the container swapped where the athlete is standing - the whole food of
+ *       the day on {@code /diet} ({@link #CARD}), the door on the home ({@link #DOOR}) - with the coach's
+ *       sentence about the meal just logged;</li>
+ *   <li><b>refused, with HTMX</b>: the sentence alone, into the sheet that sent it
+ *       ({@code HX-Retarget} on its error slot, {@code HX-Reswap: innerHTML}). The sheet is not swapped,
+ *       so what was typed and the photo chosen stay where they are (critica della pagina, J4). Which sheet
+ *       is said by the method answering, never by the browser. A refusal about the photo says the photo
+ *       has to be chosen again, and the page drops it: sending it again would be paid again;</li>
+ *   <li><b>without HTMX</b>: a redirect to the page it came from; a refusal reopens its sheet
+ *       ({@code ?pasto}, {@code ?correggi}, {@code ?obiettivi}) with what was typed in the flash - cut one
+ *       character past its field (S-201: the meal form is multipart, and the form ceiling does not hold
+ *       there). A file cannot travel in the flash: the sheet says to choose it again.</li>
+ * </ul>
  *
  * <p>No method takes a user id from the request; it always comes from the security context, and the
  * service reaches entries only through {@code (id, userId)} (spec §7.6).
@@ -40,8 +52,28 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class NutritionController {
 
-    /** The fragment every action answers with. */
+    /** The food of the day, on {@code /diet}: what every action answers with there. */
     private static final String CARD = "fragments/nutrition-card :: nutritionCard";
+
+    /** The door on the home, with its meal sheet: what logging a meal answers with there. */
+    private static final String DOOR = "fragments/nutrition-card :: door";
+
+    /** A refusal, alone, for the error slot of the sheet that sent it. */
+    private static final String SHEET_ERROR = "fragments/nutrition-card :: sheetError";
+
+    /** The home, the one other page a meal is logged from. Anything else goes back to {@code /diet}. */
+    private static final String HOME = "/dashboard";
+
+    /** The meal sheet: its id, its parameter, and its anchor. */
+    private static final String MEAL = "pasto";
+    /** The sheet of the athlete's own ceilings. */
+    private static final String TARGETS = "obiettivi";
+    /** The correction of one row, followed by the row's id. */
+    private static final String FIX = "fix-";
+
+    /** The refusals that are about the photograph: sending the same one again would be refused again. */
+    private static final Set<String> ABOUT_THE_PHOTO = Set.of("nutrition.error.notReadable",
+            "nutrition.error.photoCap", "nutrition.error.tooManyPhotos");
 
     private final NutritionService nutrition;
     private final PhotoUploadLimit photoLimit;
@@ -69,27 +101,31 @@ public class NutritionController {
      * {@code MealEstimateService}. Reading them happens before any transaction is opened, because a
      * call to the model takes seconds and a database connection held that long is one another
      * athlete cannot have.
+     *
+     * @param back {@code /dashboard} when the sheet was the home's; anything else is {@code /diet}
      */
     @PostMapping("/nutrition")
     public String logMeal(
             @RequestParam(value = "meal", required = false) String meal,
             @RequestParam(value = "photo", required = false) List<MultipartFile> photos,
+            @RequestParam(value = "back", required = false) String back,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
-            Model model, RedirectAttributes redirect) {
+            Model model, RedirectAttributes redirect, HttpServletResponse response) {
 
         UUID userId = currentUser.get().id();
+        Answer answer = new Answer(MEAL, fromTheHome(back), sentAPhoto(photos),
+                java.util.Collections.singletonMap("mealTyped", cut(meal)), htmx, model, redirect, response);
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
-        Map<String, Object> typed = java.util.Collections.singletonMap("mealTyped", cut(meal));
         if (photoLimit.blocks(userId, photos)) {
-            return answer("photo.error.tooMany", null, MEAL, typed, htmx, model, redirect);
+            return answer.with("photo.error.tooMany", null);
         }
         PhotoIntake.Taken taken = read(photos);
         if (taken.refused()) {
-            return answer(taken.errorKey(), null, MEAL, typed, htmx, model, redirect);
+            return answer.with(taken.errorKey(), null);
         }
         MealLogged logged = nutrition.log(userId, meal, taken.images());
-        return answer(logged.errorKey(), logged.advice(), MEAL, typed, htmx, model, redirect);
+        return answer.with(logged.errorKey(), logged.advice());
     }
 
     /**
@@ -101,31 +137,32 @@ public class NutritionController {
      *
      * <p>The refusal is a range check and nothing more. This application gives no dietary advice, so
      * it has no opinion on whether 200 g of protein is wise — only on whether the athlete typed an
-     * extra zero.
+     * extra zero. A refused form comes back as it was typed ({@code macroTyped}).
      */
     @PostMapping("/nutrition/targets")
     public String saveTargets(@ModelAttribute MacroTargetForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
-            Model model, RedirectAttributes redirect) {
+            Model model, RedirectAttributes redirect, HttpServletResponse response) {
 
         String errorKey = users.updateMacroTargets(currentUser.get().id(), form);
-        return answer(errorKey, null, TARGETS, Map.of("macroTyped", form), htmx, model, redirect);
+        return new Answer(TARGETS, false, false, Map.of("macroTyped", form), htmx, model, redirect, response)
+                .with(errorKey, null);
     }
 
-    /** Removes one entry, for something logged that should not have been. */
+    /** Removes one entry, for something logged that should not have been. It has no refusal. */
     @PostMapping("/nutrition/{entryId}/delete")
     public String delete(@PathVariable UUID entryId,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
-            Model model, RedirectAttributes redirect) {
+            Model model, RedirectAttributes redirect, HttpServletResponse response) {
 
         nutrition.delete(currentUser.get().id(), entryId);
-        return answer(null, null, null, Map.of(), htmx, model, redirect);
+        return new Answer(null, false, false, Map.of(), htmx, model, redirect, response).with(null, null);
     }
 
     /**
      * Corrects what a meal was, and has the figures worked out again from it.
      *
-     * <p>The pencil beside a row. It used to take the four macronutrient totals as well and store
+     * <p>The row opens its sheet. It used to take the four macronutrient totals as well and store
      * whatever was typed, which asked the athlete for the one thing they came here to be told —
      * Davide: <i>"i macro deve poi ricalcolarli lui, se usa l'app apposta per calcolarli"</i>. Now it
      * takes the words, and the numbers follow from them.
@@ -137,12 +174,12 @@ public class NutritionController {
     @PostMapping("/nutrition/{entryId}/correct")
     public String correct(@PathVariable UUID entryId, @ModelAttribute MealCorrectionForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
-            Model model, RedirectAttributes redirect) {
+            Model model, RedirectAttributes redirect, HttpServletResponse response) {
 
         MealLogged corrected = nutrition.correct(currentUser.get().id(), entryId, form);
-        return answer(corrected.errorKey(), corrected.advice(), FIX + entryId,
+        return new Answer(FIX + entryId, false, false,
                 java.util.Collections.singletonMap("fixTyped", cut(form.getDescription())),
-                htmx, model, redirect);
+                htmx, model, redirect, response).with(corrected.errorKey(), corrected.advice());
     }
 
     /**
@@ -156,12 +193,15 @@ public class NutritionController {
         return intake.from(photos);
     }
 
-    /** The fold that logs a meal, on the card: where its refusal is read. */
-    private static final String MEAL = "pasto";
-    /** The fold of the athlete's own ceilings. */
-    private static final String TARGETS = "obiettivi";
-    /** The correction of one row, followed by the row's id. */
-    private static final String FIX = "fix-";
+    /** Whether the meal sheet was the home's: a closed list of one, like the manual activity's. */
+    private static boolean fromTheHome(String back) {
+        return HOME.equals(back);
+    }
+
+    /** Whether a file was chosen at all: an empty file input still sends one empty part. */
+    private static boolean sentAPhoto(List<MultipartFile> photos) {
+        return photos != null && photos.stream().anyMatch(photo -> photo != null && !photo.isEmpty());
+    }
 
     /**
      * What was typed into a meal or a correction, for the way back: at most one character past the
@@ -176,45 +216,98 @@ public class NutritionController {
     }
 
     /**
-     * The card in place for HTMX, a redirect to the dashboard for everyone else.
-     *
-     * @param advice the coach's sentence about the meal just logged, shown once; null everywhere
-     *               else, because saving a target or deleting a row is not a meal to have an
-     *               opinion about
-     * @param sheet  the fold whose refusal this is ({@link #MEAL}, {@link #TARGETS}, {@link #FIX} and
-     *               the row): the sentence is read there, and the fold opens
-     * @param typed  what the athlete wrote, under the name the card reads it by; it comes back only
-     *               with a refusal
+     * One answer, whatever the action: see the class comment for the three ways out. An inner class
+     * and not a record, because the swap goes through the shared filler and the signed-in athlete.
      */
-    private String answer(String errorKey, String advice, String sheet, Map<String, Object> typed,
-            String htmx, Model model, RedirectAttributes redirect) {
-        if (htmx != null) {
-            // Put on the model before the filler, which reads them and never writes over them - see
-            // NutritionCardModel. Listing the card's attributes here is what made the photo control
-            // vanish after the first swap.
-            model.addAttribute("nutritionError", errorKey);
-            model.addAttribute("nutritionAdvice", advice);
-            if (errorKey != null) {
-                model.addAttribute("nutritionSheet", sheet);
-                typed.forEach(model::addAttribute);
+    private final class Answer {
+        private final String sheet;
+        private final boolean fromHome;
+        private final boolean withPhoto;
+        private final Map<String, Object> typed;
+        private final String htmx;
+        private final Model model;
+        private final RedirectAttributes redirect;
+        private final HttpServletResponse response;
+
+        /**
+         * @param sheet     the sheet whose refusal this is ({@link #MEAL}, {@link #TARGETS}, {@link #FIX}
+         *                  and the row), or null for an action that has none (the X)
+         * @param fromHome  the meal sheet was the home's
+         * @param withPhoto a photograph was sent: it has to be chosen again after a refusal
+         * @param typed     what the athlete wrote, under the name the sheet reads it by; it comes back
+         *                  only with a refusal
+         */
+        Answer(String sheet, boolean fromHome, boolean withPhoto, Map<String, Object> typed,
+                String htmx, Model model, RedirectAttributes redirect, HttpServletResponse response) {
+            this.sheet = sheet;
+            this.fromHome = fromHome;
+            this.withPhoto = withPhoto;
+            this.typed = typed;
+            this.htmx = htmx;
+            this.model = model;
+            this.redirect = redirect;
+            this.response = response;
+        }
+
+        String with(String errorKey, String advice) {
+            if (htmx != null) {
+                return errorKey == null ? done(advice) : refusedInPlace(errorKey);
             }
-            cardModel.putOn(model, currentUser.get().id());
+            if (errorKey != null) {
+                // Survives the redirect, and lands in the model under the same names the sheet reads:
+                // the page opens it and draws what was typed.
+                redirect.addFlashAttribute("nutritionError", errorKey);
+                redirect.addFlashAttribute("nutritionSheet", sheet);
+                if (withPhoto) {
+                    redirect.addFlashAttribute("photoAgain", true);
+                }
+                typed.forEach((name, value) -> {
+                    if (value != null) {
+                        redirect.addFlashAttribute(name, value);
+                    }
+                });
+                return "redirect:" + (fromHome ? HOME : "/diet") + "?" + parameterOf(sheet) + "#" + sheet;
+            }
+            if (advice != null) {
+                redirect.addFlashAttribute("nutritionAdvice", advice);
+            }
+            if (fromHome) {
+                return "redirect:" + HOME + "#nutrition-door";
+            }
+            return MEAL.equals(sheet) ? "redirect:/diet#pasti" : "redirect:/diet#nutrition";
+        }
+
+        /**
+         * The container swapped, with everything the page draws in it. Through the shared filler, not
+         * by listing attributes here: listing them here is what made the photo control vanish after
+         * the first swap - see {@link NutritionCardModel}.
+         */
+        private String done(String advice) {
+            model.addAttribute("nutritionAdvice", advice);
+            UUID userId = currentUser.get().id();
+            if (fromHome) {
+                cardModel.putDoorOn(model, userId);
+                return DOOR;
+            }
+            cardModel.putOn(model, userId);
             return CARD;
         }
-        if (errorKey != null) {
-            // Survives the redirect, and lands in the model under the same names the swapped
-            // fragment uses - so the template has one expression, not two.
-            redirect.addFlashAttribute("nutritionError", errorKey);
-            redirect.addFlashAttribute("nutritionSheet", sheet);
-            typed.forEach((name, value) -> {
-                if (value != null) {
-                    redirect.addFlashAttribute(name, value);
-                }
-            });
+
+        private String refusedInPlace(String errorKey) {
+            model.addAttribute("nutritionError", errorKey);
+            model.addAttribute("photoAgain", withPhoto
+                    && (errorKey.startsWith("photo.") || ABOUT_THE_PHOTO.contains(errorKey)));
+            response.setHeader("HX-Retarget", "#" + sheet + "-error");
+            response.setHeader("HX-Reswap", "innerHTML");
+            return SHEET_ERROR;
         }
-        if (advice != null) {
-            redirect.addFlashAttribute("nutritionAdvice", advice);
+    }
+
+    /** The query parameter that opens a sheet from the server: {@code ?pasto}, {@code ?correggi=id}. */
+    private static String parameterOf(String sheet) {
+        if (sheet.startsWith(FIX)) {
+            return "correggi=" + sheet.substring(FIX.length());
         }
-        return "redirect:/dashboard#nutrition";
+        return sheet + "=true";
     }
 }

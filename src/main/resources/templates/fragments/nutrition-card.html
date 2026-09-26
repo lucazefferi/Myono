@@ -1,9 +1,22 @@
 <!DOCTYPE html>
 <!--
-  The nutrition monitor: today's total, four bars, and the row that logs a meal.
+  The food of the day: the monitor, the meals, the athlete's own targets, and the sheets that write them.
 
-  A fragment because logging and deleting both answer twice - the card alone for HTMX, swapped in
-  place, and a redirect for a plain form post - and both have to render the same thing.
+  Since 26/09 (taglio 6, the mock's page 15) it lives on /diet, «Alimentazione», and the home keeps a
+  door to it (the fragment `door`, at the foot of this file). The commit that took it off the home is the
+  one that put it there: the PIANO's rule, "taking it away first would mean that for a few days it is
+  nowhere".
+
+  A fragment because every action on it answers twice - the container alone for HTMX, swapped in place,
+  and a redirect for a plain form post - and both have to render the same thing. What the container
+  needs is put on the model in one place, NutritionCardModel, for the page and for every swap.
+
+  THE HEAD AND THE FOUR BARS ARE THE ONES OF BEFORE, class for class: four written requests on the head
+  (the figure on the title's line, "NUM/valore obiettivo", the invisible line in the middle, further to the
+  right) and Davide's on the bars, their colours and the orange past the target. What changed is around
+  them: no fold (on its own page the monitor is the content), no «Cosa mangiare oggi?» (it pointed at
+  the page it is now on), and every thing written here is written in a sheet from the bottom - a meal,
+  the correction of one, the targets, the week before.
 
   The four bar colours are the one place in the application where an icon is not monochrome.
   Calories, carbohydrate, protein and fat are four quantities read at a glance, and a colour tells
@@ -13,703 +26,703 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<section th:fragment="nutritionCard" class="card" id="nutrition" hx-disabled-elt="find button">
-    <!--/*
-      Open, always. It was an accordion that started closed unless there was something in it, on
-      the reasoning that this is the tallest card on the page and most visits are not about eating -
-      and the effect was that the bars and the macros, which are the whole point, were behind a tap
-      that a lot of people never made. It stays a <details> so it can still be folded away by
-      whoever wants to, but it opens with the day visible.
+<!--/*
+  The container every action swaps: no hx-disabled-elt here. It was "find button" on the card, and htmx
+  looked for a button INSIDE the card's first element and found none - an error in the console on every
+  visit, and nothing switched off while sending. Each sheet's form says what it switches off itself.
+*/-->
+<div th:fragment="nutritionCard" id="nutrition" class="nutrition-page">
+    <section class="card nutrition-today">
+        <!--/* In cima alla carta solo un rifiuto che non ha un foglio suo (la X non ne ha): quelli del
+             pasto, di una correzione e degli obiettivi si leggono dentro al foglio che li ha fatti. */-->
+        <div class="alert alert-error" data-arrive-here
+             th:if="${nutritionError != null and nutritionSheet == null}" th:text="#{${nutritionError}}">
+            That could not be read.
+        </div>
 
-      The explainer that used to sit in the heading moved inside; two nested <details> with one
-      summary each would give the athlete two triangles to guess between.
-    */-->
-    <details class="nutrition-accordion" data-remember="nutrition" open>
-        <summary>
+        <!--/*
+          ---------- tolto: il nome del giorno sopra ai numeri ----------
+
+          C'era una riga "LUNEDI'" in cima alla carta, e la sua ragione era buona: la giornata alimentare
+          va dalle 04:00 alle 04:00, quindi all'una di notte questa carta mostra - correttamente - quello
+          che l'atleta chiamerebbe ieri, e senza il giorno scritto sopra e' indistinguibile da un
+          contatore che non si e' azzerato.
+
+          Tolta su richiesta: "togli il giorno della settimana dal box". Il fatto non si perde, si
+          sposta dentro al "?" qui sotto, dove explain.nutrition.day dice per esteso quando comincia e
+          quando finisce la giornata. E' una riga in meno in cima alla carta piu' alta della pagina, e
+          il caso che difendeva - qualcuno che apre l'applicazione fra mezzanotte e le tre - e' un'ora
+          sola su ventiquattro.
+        */-->
+
+        <!--/* Con la sottrazione la riga va a capo: tre etichette e tre cifre sono larghe quanto la
+             carta, e accanto al titolo lo strizzavano su due righe con il "?" infilato in mezzo. Una
+             classe dalla pagina e non un :has() nel foglio di stile - la condizione e' gia' scritta
+             qui sotto una volta, e :has() e' una regola in piu' che decide da sola. */-->
+        <div class="nutrition-head" th:classappend="${nutritionBalance.hasBurn()} ? 'nutrition-head-split'">
+            <!--/* The explainer keeps its "?" but has no heading of its own: the page's title names the
+                 card (it was the fold's summary, when the card was a fold on the home), and two titles one
+                 under the other read as a rendering mistake. */-->
+            <details class="explain nutrition-explain">
+                <summary>
+                    <!--/*
+                      IL TITOLO E' L'ETICHETTA DEL NUMERO GRANDE, e cambia con lui: "nutrizione di oggi
+                      sparisce e viene sostituito da «calorie effettive» se c'e' consumo o «calorie
+                      assunte» se non c'e' consumo".
+
+                      Diceva "Nutrizione di oggi", che e' il nome della carta - e il nome della carta e'
+                      gia' scritto due righe piu' su, nel sommario della fisarmonica. Adesso dice che
+                      cos'e' la cifra accanto, che e' l'unica cosa che da qui non si capiva: 1509 con
+                      sopra "Nutrizione di oggi" e' un numero senza unita' di misura.
+
+                      Per questo la riga delle effettive sotto non ha etichetta: ce l'ha qui, e la
+                      stessa parola due volte a venti pixel di distanza e' il difetto che questa carta
+                      ha gia' avuto una volta, con l'occhiello che ripeteva il titolo.
+                    */-->
+                    <span class="nutrition-title" th:text="${nutritionBalance.hasBurn()}
+                            ? #{nutrition.kcal.net} : #{nutrition.kcal.intake}">Net calories</span>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                </summary>
+                <!--/* Short paragraphs rather than one: this explains what the target is and what is taken
+                     off it, a day that does not start at midnight, advice that arrives on its own, and a
+                     button that costs something. One block of prose covering all of it is a block
+                     nobody reads. */-->
+                <p class="explain-body" th:text="#{explain.nutrition}">Explanation.</p>
+                <!--/* Cosa e' l'obiettivo e cosa si toglie, perche' due numeri che si chiamano "calorie"
+                     - le totali di un orologio e le attive qui - si confrontano solo se qualcuno dice
+                     quale e' quale. */-->
+                <p class="explain-body" th:text="#{explain.nutrition.energy}">Target and training.</p>
+                <p class="explain-body" th:text="#{explain.nutrition.day}">The day runs 04:00 to 04:00.</p>
+                <p class="explain-body" th:text="#{explain.nutrition.advice}">Advice arrives in the morning.</p>
+                <p class="explain-body" th:text="#{explain.nutrition.cost}">What costs an interaction.</p>
+            </details>
             <!--/*
-              One heading, not two. The eyebrow above the title said "Monitor nutrizionale" and so
-              did the title: the same three words twice, forty pixels apart, at the top of the
-              tallest card on the page. Every other card's eyebrow says something the title does not
-              - "Prossimo allenamento" over "Cosa manca questa settimana" - and this one only ever
-              repeated itself.
+              Due forme dello stesso riquadro, e a decidere e' se oggi l'allenamento e' costato
+              qualcosa.
+
+              SENZA SPESA resta esattamente quello di prima: il totale nel colore dell'accento e il
+              bersaglio accanto in grigio - il primo e' il numero per cui si apre la carta, il secondo
+              e' cosa vuol dire. Tre righe di cui due dicono zero spiegherebbero una sottrazione che
+              non e' avvenuta.
+
+              CON UNA SPESA il numero grande diventa il netto - assunte meno consumate - e sotto ci
+              sono i due addendi, piu' piccoli e nell'inchiostro normale, cosi' si vede da dove esce.
+              Chiesto cosi': "Calorie effettive NUM colore accento (assunte - consumate), Calorie
+              assunte NUM font piu' piccolo, Calorie consumate NUM font piu' piccolo".
+
+              IL BERSAGLIO STA ACCANTO ALLA CIFRA GRANDE, in tutte e due le forme: "deve mostrare
+              NUM/valore obiettivo, come era gia' prima". Per un giro era finito sulla riga delle
+              assunte - l'obiettivo e' un tetto di quanto mangiare, calcolato dal profilo e non
+              dall'allenamento, quindi accanto a un numero da cui la corsa e' gia' stata tolta dice
+              una cosa diversa da quella che e' - ed e' stato rimesso qui su richiesta. Sulla riga
+              delle assunte non c'e' piu': scritto due volte era due volte lo stesso tetto.
+
+              LA CIFRA STA SULLA RIGA DEL TITOLO, non sotto. Per questo la griglia e' .nutrition-head
+              e non il blocco dentro: il titolo occupa la prima colonna della prima riga e la cifra la
+              seconda, quindi "Calorie effettive" e 1509 stanno sulla stessa linea di base e le tre
+              cifre restano incolonnate fra loro. Vedi CalorieBalance, dove la sottrazione e' un metodo.
             */-->
-            <span class="card-head nutrition-summary-head">
-                <span class="card-title-row">
-                    <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
-                    <h3 th:text="#{nutrition.heading}">Nutrition monitor</h3>
-                    <span class="card-head-end nutrition-collapsed"
-                          th:if="${nutrition.totalKcal() > 0}"
-                          th:text="${nutrition.totalKcal()} + ' kcal'">1 800 kcal</span>
-                    <!--/* Lo stesso segno di ogni altra piega dell'applicazione, in fondo alla riga.
-                         Qui era un triangolo pieno disegnato dal foglio subito dopo il titolo -
-                         quindi a SINISTRA, attaccato alla scritta, e di un'altra forma: due
-                         disegni per la stessa azione sono due cose da imparare. Chiesto cosi':
-                         "l'icona che espande il monitor nutrizionale deve essere come tutte le
-                         altre, a destra e con lo stesso simbolo". */-->
-                    <span class="session-detail-mark" aria-hidden="true"></span>
-                </span>
-            </span>
-        </summary>
-
-
-    <!--/* In cima alla carta solo un rifiuto che non ha una piega sua: quelli del pasto, di una
-         correzione e degli obiettivi si leggono dentro la piega che li ha fatti, aperta (26/09,
-         taglio 6, D2 e D3). In cima stava 41 punti sopra lo schermo di chi aveva appena toccato
-         "Salva obiettivi". */-->
-    <div class="alert alert-error" th:if="${nutritionError != null and nutritionSheet == null}"
-         th:text="#{${nutritionError}}">
-        That could not be read.
-    </div>
-
-    <!--/*
-      ---------- tolto: il nome del giorno sopra ai numeri ----------
-
-      C'era una riga "LUNEDI'" in cima alla carta, e la sua ragione era buona: la giornata alimentare
-      va dalle 04:00 alle 04:00, quindi all'una di notte questa carta mostra - correttamente - quello
-      che l'atleta chiamerebbe ieri, e senza il giorno scritto sopra e' indistinguibile da un
-      contatore che non si e' azzerato.
-
-      Tolta su richiesta: "togli il giorno della settimana dal box". Il fatto non si perde, si
-      sposta dentro al "?" qui sotto, dove explain.nutrition.day dice per esteso quando comincia e
-      quando finisce la giornata. E' una riga in meno in cima alla carta piu' alta della pagina, e
-      il caso che difendeva - qualcuno che apre l'applicazione fra mezzanotte e le tre - e' un'ora
-      sola su ventiquattro.
-    */-->
-
-    <a class="nutrition-plan-shortcut" th:href="@{/diet}">
-        <span class="nutrition-plan-shortcut-title"
-              th:text="#{nutrition.plan.today.title}">What should I eat today?</span>
-        <span class="nutrition-plan-shortcut-hint"
-              th:text="#{nutrition.plan.today.hint}">
-            Check what today's eating plan has in store.
-        </span>
-        <span class="nutrition-plan-shortcut-arrow" aria-hidden="true">→</span>
-    </a>
-
-    <!--/* Con la sottrazione la riga va a capo: tre etichette e tre cifre sono larghe quanto la
-         carta, e accanto al titolo lo strizzavano su due righe con il "?" infilato in mezzo. Una
-         classe dalla pagina e non un :has() nel foglio di stile - la condizione e' gia' scritta
-         qui sotto una volta, e :has() e' una regola in piu' che decide da sola. */-->
-    <div class="nutrition-head" th:classappend="${nutritionBalance.hasBurn()} ? 'nutrition-head-split'">
-        <!--/* The explainer keeps its "?" but drops its heading: the accordion's own summary already
-             names the card, and two titles one under the other read as a rendering mistake. */-->
-        <details class="explain nutrition-explain">
-            <summary>
-                <!--/*
-                  IL TITOLO E' L'ETICHETTA DEL NUMERO GRANDE, e cambia con lui: "nutrizione di oggi
-                  sparisce e viene sostituito da «calorie effettive» se c'e' consumo o «calorie
-                  assunte» se non c'e' consumo".
-
-                  Diceva "Nutrizione di oggi", che e' il nome della carta - e il nome della carta e'
-                  gia' scritto due righe piu' su, nel sommario della fisarmonica. Adesso dice che
-                  cos'e' la cifra accanto, che e' l'unica cosa che da qui non si capiva: 1509 con
-                  sopra "Nutrizione di oggi" e' un numero senza unita' di misura.
-
-                  Per questo la riga delle effettive sotto non ha etichetta: ce l'ha qui, e la
-                  stessa parola due volte a venti pixel di distanza e' il difetto che questa carta
-                  ha gia' avuto una volta, con l'occhiello che ripeteva il titolo.
-                */-->
-                <span class="nutrition-title" th:text="${nutritionBalance.hasBurn()}
-                        ? #{nutrition.kcal.net} : #{nutrition.kcal.intake}">Net calories</span>
-                <span class="explain-mark" aria-hidden="true">?</span>
-            </summary>
-            <!--/* Short paragraphs rather than one: this explains what the target is and what is taken
-                 off it, a day that does not start at midnight, advice that arrives on its own, and a
-                 button that costs something. One block of prose covering all of it is a block
-                 nobody reads. */-->
-            <p class="explain-body" th:text="#{explain.nutrition}">Explanation.</p>
-            <!--/* Cosa e' l'obiettivo e cosa si toglie, perche' due numeri che si chiamano "calorie"
-                 - le totali di un orologio e le attive qui - si confrontano solo se qualcuno dice
-                 quale e' quale. */-->
-            <p class="explain-body" th:text="#{explain.nutrition.energy}">Target and training.</p>
-            <p class="explain-body" th:text="#{explain.nutrition.day}">The day runs 04:00 to 04:00.</p>
-            <p class="explain-body" th:text="#{explain.nutrition.advice}">Advice arrives in the morning.</p>
-            <p class="explain-body" th:text="#{explain.nutrition.cost}">What costs an interaction.</p>
-        </details>
-        <!--/*
-          Due forme dello stesso riquadro, e a decidere e' se oggi l'allenamento e' costato
-          qualcosa.
-
-          SENZA SPESA resta esattamente quello di prima: il totale nel colore dell'accento e il
-          bersaglio accanto in grigio - il primo e' il numero per cui si apre la carta, il secondo
-          e' cosa vuol dire. Tre righe di cui due dicono zero spiegherebbero una sottrazione che
-          non e' avvenuta.
-
-          CON UNA SPESA il numero grande diventa il netto - assunte meno consumate - e sotto ci
-          sono i due addendi, piu' piccoli e nell'inchiostro normale, cosi' si vede da dove esce.
-          Chiesto cosi': "Calorie effettive NUM colore accento (assunte - consumate), Calorie
-          assunte NUM font piu' piccolo, Calorie consumate NUM font piu' piccolo".
-
-          IL BERSAGLIO STA ACCANTO ALLA CIFRA GRANDE, in tutte e due le forme: "deve mostrare
-          NUM/valore obiettivo, come era gia' prima". Per un giro era finito sulla riga delle
-          assunte - l'obiettivo e' un tetto di quanto mangiare, calcolato dal profilo e non
-          dall'allenamento, quindi accanto a un numero da cui la corsa e' gia' stata tolta dice
-          una cosa diversa da quella che e' - ed e' stato rimesso qui su richiesta. Sulla riga
-          delle assunte non c'e' piu': scritto due volte era due volte lo stesso tetto.
-
-          LA CIFRA STA SULLA RIGA DEL TITOLO, non sotto. Per questo la griglia e' .nutrition-head
-          e non il blocco dentro: il titolo occupa la prima colonna della prima riga e la cifra la
-          seconda, quindi "Calorie effettive" e 1509 stanno sulla stessa linea di base e le tre
-          cifre restano incolonnate fra loro. Vedi CalorieBalance, dove la sottrazione e' un metodo.
-        */-->
-        <span class="nutrition-kcal" th:unless="${nutritionBalance.hasBurn()}">
-            <span class="nutrition-kcal-value" data-countup
-                  th:text="${nutrition.totalKcal()}">0</span>
-            <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
-                  th:text="' / ' + ${nutrition.targets().kcal()} + ' KCAL'"> / 2400 KCAL</span>
-            <span class="nutrition-kcal-target" th:unless="${nutrition.targets().exist()}"
-                  th:text="' ' + #{nutrition.kcal}"> KCAL</span>
-        </span>
-
-        <span class="nutrition-kcal nutrition-kcal-split" th:if="${nutritionBalance.hasBurn()}">
-            <!--/* Il netto senza etichetta: il titolo, che e' la cella alla sua sinistra, dice
-                 gia' che cos'e'. grid-row: 1 nel foglio di stile lo porta sulla riga del titolo. */-->
-            <span class="nutrition-kcal-figure nutrition-kcal-net">
+            <span class="nutrition-kcal" th:unless="${nutritionBalance.hasBurn()}">
                 <span class="nutrition-kcal-value" data-countup
-                      th:text="${nutritionBalance.netKcal()}">0</span>
+                      th:text="${nutrition.totalKcal()}">0</span>
                 <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
-                      th:text="' / ' + ${nutrition.targets().kcal()}"> / 2400</span>
+                      th:text="' / ' + ${nutrition.targets().kcal()} + ' KCAL'"> / 2400 KCAL</span>
+                <span class="nutrition-kcal-target" th:unless="${nutrition.targets().exist()}"
+                      th:text="' ' + #{nutrition.kcal}"> KCAL</span>
             </span>
-            <!--/* DUE FIGLI PER RIGA, sempre: l'etichetta e la cifra. La riga si scioglie nella
-                 griglia (display: contents) e i suoi figli ne diventano celle, quindi un terzo
-                 figlio scalerebbe di una colonna tutto quello che viene dopo - il bersaglio sta
-                 dentro alla cifra, non accanto ad essa. */-->
-            <span class="nutrition-kcal-row">
-                <span class="nutrition-kcal-label" th:text="#{nutrition.kcal.intake}">Eaten</span>
-                <span class="nutrition-kcal-figure">
-                    <!--/* Solo la cifra: il tetto sta accanto al netto, sulla riga del titolo, e
-                         scriverlo anche qui vorrebbe dire lo stesso 2000 due volte in due
-                         centimetri. E' anche lo spazio che permette alla colonna delle cifre di
-                         stare piu' a destra. */-->
-                    <span class="nutrition-kcal-partvalue"
-                          th:text="${nutritionBalance.intakeKcal()}">0</span>
+
+            <span class="nutrition-kcal nutrition-kcal-split" th:if="${nutritionBalance.hasBurn()}">
+                <!--/* Il netto senza etichetta: il titolo, che e' la cella alla sua sinistra, dice
+                     gia' che cos'e'. grid-row: 1 nel foglio di stile lo porta sulla riga del titolo. */-->
+                <span class="nutrition-kcal-figure nutrition-kcal-net">
+                    <span class="nutrition-kcal-value" data-countup
+                          th:text="${nutritionBalance.netKcal()}">0</span>
+                    <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
+                          th:text="' / ' + ${nutrition.targets().kcal()}"> / 2400</span>
+                </span>
+                <!--/* DUE FIGLI PER RIGA, sempre: l'etichetta e la cifra. La riga si scioglie nella
+                     griglia (display: contents) e i suoi figli ne diventano celle, quindi un terzo
+                     figlio scalerebbe di una colonna tutto quello che viene dopo - il bersaglio sta
+                     dentro alla cifra, non accanto ad essa. */-->
+                <span class="nutrition-kcal-row">
+                    <span class="nutrition-kcal-label" th:text="#{nutrition.kcal.intake}">Eaten</span>
+                    <span class="nutrition-kcal-figure">
+                        <!--/* Solo la cifra: il tetto sta accanto al netto, sulla riga del titolo, e
+                             scriverlo anche qui vorrebbe dire lo stesso 2000 due volte in due
+                             centimetri. E' anche lo spazio che permette alla colonna delle cifre di
+                             stare piu' a destra. */-->
+                        <span class="nutrition-kcal-partvalue"
+                              th:text="${nutritionBalance.intakeKcal()}">0</span>
+                    </span>
+                </span>
+                <span class="nutrition-kcal-row">
+                    <span class="nutrition-kcal-label" th:text="#{nutrition.kcal.burned}">Burned</span>
+                    <span class="nutrition-kcal-figure">
+                        <span class="nutrition-kcal-partvalue"
+                              th:text="${nutritionBalance.burnedKcal()}">0</span>
+                    </span>
                 </span>
             </span>
-            <span class="nutrition-kcal-row">
-                <span class="nutrition-kcal-label" th:text="#{nutrition.kcal.burned}">Burned</span>
-                <span class="nutrition-kcal-figure">
-                    <span class="nutrition-kcal-partvalue"
-                          th:text="${nutritionBalance.burnedKcal()}">0</span>
-                </span>
-            </span>
-        </span>
-    </div>
+        </div>
 
-    <!--/* No target is a real state, not an error: without a weight on the profile there is nothing
-         honest to measure against, so the card says so once and shows the amounts anyway. */-->
-    <p class="muted nutrition-no-target" th:unless="${nutrition.targets().exist()}">
-        <span th:text="#{nutrition.noTarget}">Add your weight to see targets.</span>
-        <a th:href="@{/profile}" th:text="#{nutrition.noTarget.link}">Open profile</a>
-    </p>
+        <!--/* No target is a real state, not an error: without a weight on the profile there is nothing
+             honest to measure against, so the card says so once and shows the amounts anyway. */-->
+        <p class="muted nutrition-no-target" th:unless="${nutrition.targets().exist()}">
+            <span th:text="#{nutrition.noTarget}">Add your weight to see targets.</span>
+            <a th:href="@{/profile}" th:text="#{nutrition.noTarget.link}">Open profile</a>
+        </p>
 
-    <!--/* Le calorie scritte e quelle dei macro non tornano (Davide, 25/09, S-078): prima la carta
-         mostrava 2000 kcal sopra barre che ne valevano 2744 senza una parola, e sembrava un conto
-         sbagliato dell'applicazione. Un avviso che resta, non un toast, sopra le barre: e' li' che
-         si vede la differenza. Il cibo si misura sulle calorie finche' l'avviso e' acceso. */-->
-    <p class="alert alert-notice nutrition-apart" role="status" th:if="${nutrition.targets().apart()}"
-       th:text="#{nutrition.targets.apart(${nutrition.targets().kcal()}, ${nutrition.targets().macroKcal()})}">
-        Your calorie target is 2000 kcal but your macros add up to 2744 kcal.
-    </p>
+        <!--/* Le calorie scritte e quelle dei macro non tornano (Davide, 25/09, S-078): prima la carta
+             mostrava 2000 kcal sopra barre che ne valevano 2744 senza una parola, e sembrava un conto
+             sbagliato dell'applicazione. Un avviso che resta, non un toast, sopra le barre: e' li' che
+             si vede la differenza. Il cibo si misura sulle calorie finche' l'avviso e' acceso. */-->
+        <p class="alert alert-notice nutrition-apart" role="status" th:if="${nutrition.targets().apart()}"
+           th:text="#{nutrition.targets.apart(${nutrition.targets().kcal()}, ${nutrition.targets().macroKcal()})}">
+            Your calorie target is 2000 kcal but your macros add up to 2744 kcal.
+        </p>
 
-    <!--/* data-when-seen: le quattro barre - le calorie e i tre macronutrienti - crescono da
-         sinistra quando la lista entra nello schermo, mai prima. La larghezza resta quella della
-         classe fill-N; l'animazione va da zero a quella, quindi senza script la barra e'
-         semplicemente piena.
+        <!--/* data-when-seen: le quattro barre - le calorie e i tre macronutrienti - crescono da
+             sinistra quando la lista entra nello schermo, mai prima. La larghezza resta quella della
+             classe fill-N; l'animazione va da zero a quella, quindi senza script la barra e'
+             semplicemente piena.
 
-         OLTRE L'OBIETTIVO la barra resta piena e il numero diventa arancione (macro-over), per tutte
-         e quattro: la regola e' una, NutritionDay.Bar, e qui si legge soltanto (Davide, 25/09). */-->
-    <ul class="macro-list" data-when-seen>
-        <!--/*
-          LE CALORIE, sopra le tre dei macronutrienti: "aggiungere qua una barra con tracking delle
-          calorie sul target come i macro" (Davide, 25/09). Il numero e' il netto, lo stesso della
-          cifra grande - mangiate meno spese in allenamento - e la barra ne segue il conto
-          (CalorieBalance.netBar). Senza obiettivo, cioe' senza peso sul profilo, la riga non c'e':
-          non c'e' niente di onesto con cui misurare, e "521 kcal" da solo ripeterebbe la cifra grande.
-        */-->
-        <th:block th:with="kcalBar=${nutritionBalance.netBar(nutrition.targets().kcal())}">
-            <li class="macro macro-kcal" th:if="${kcalBar != null}">
+             OLTRE L'OBIETTIVO la barra resta piena e il numero diventa arancione (macro-over), per tutte
+             e quattro: la regola e' una, NutritionDay.Bar, e qui si legge soltanto (Davide, 25/09). */-->
+        <ul class="macro-list" data-when-seen>
+            <!--/*
+              LE CALORIE, sopra le tre dei macronutrienti: "aggiungere qua una barra con tracking delle
+              calorie sul target come i macro" (Davide, 25/09). Il numero e' il netto, lo stesso della
+              cifra grande - mangiate meno spese in allenamento - e la barra ne segue il conto
+              (CalorieBalance.netBar). Senza obiettivo, cioe' senza peso sul profilo, la riga non c'e':
+              non c'e' niente di onesto con cui misurare, e "521 kcal" da solo ripeterebbe la cifra grande.
+            */-->
+            <th:block th:with="kcalBar=${nutritionBalance.netBar(nutrition.targets().kcal())}">
+                <li class="macro macro-kcal" th:if="${kcalBar != null}">
+                    <span class="macro-icon" aria-hidden="true"></span>
+                    <span class="macro-name">
+                        <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
+                        <span th:text="#{nutrition.bar.kcal}">Calories</span>
+                    </span>
+                    <span class="macro-amount">
+                        <span data-countup th:classappend="${kcalBar.over()} ? 'macro-over'"
+                              th:text="${nutritionBalance.netKcal()}">0</span>
+                        <span th:text="' / ' + ${nutrition.targets().kcal()} + ' kcal'"> / 2300 kcal</span>
+                    </span>
+                    <span class="macro-track" th:if="${nutrition.totalKcal() > 0}">
+                        <span class="macro-fill" th:classappend="'fill-' + ${kcalBar.fill()}"></span>
+                    </span>
+                </li>
+            </th:block>
+            <li th:each="macro : ${nutrition.macros()}" class="macro"
+                th:classappend="'macro-' + ${macro.id()}">
                 <span class="macro-icon" aria-hidden="true"></span>
                 <span class="macro-name">
-                    <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
-                    <span th:text="#{nutrition.bar.kcal}">Calories</span>
+                    <span th:replace="~{fragments/icons :: icon(${macro.id()})}"></span>
+                    <span th:text="#{'nutrition.macro.' + ${macro.id()}}">Carbohydrate</span>
                 </span>
                 <span class="macro-amount">
-                    <span data-countup th:classappend="${kcalBar.over()} ? 'macro-over'"
-                          th:text="${nutritionBalance.netKcal()}">0</span>
-                    <span th:text="' / ' + ${nutrition.targets().kcal()} + ' kcal'"> / 2300 kcal</span>
+                    <!--/* Solo la quantita' assunta sale: il bersaglio accanto e' un limite, non un
+                         progresso, e un numero fermo di fianco a uno che corre e' cio' che rende
+                         leggibile il secondo. */-->
+                    <span data-countup th:classappend="${macro.bar().over()} ? 'macro-over'"
+                          th:text="${macro.rounded()}">0</span>
+                    <span th:if="${macro.target() != null}"
+                          th:text="' / ' + ${macro.target()} + ' ' + ${macro.unit()}"> / 300 g</span>
+                    <span th:if="${macro.target() == null}" th:text="' ' + ${macro.unit()}"> g</span>
                 </span>
+                <!--/*
+                  The bar's width comes from a class, not a style attribute: the CSP has no
+                  'unsafe-inline', so an inline style would be blocked and every bar would sit at zero.
+                  Twenty steps of five per cent is finer than the eye reads on a 4px bar.
+
+                  Not drawn before the first meal of the day. Four empty tracks say nothing that the
+                  four zeros above them have not already said, and this is the tallest card on the
+                  dashboard: on a morning visit it was half a screen of nought-out-of-something. The
+                  numbers stay, because "0 / 366 g" before breakfast is the day's budget and that is
+                  worth reading; the bars are the progress, and there is none yet.
+                */-->
                 <span class="macro-track" th:if="${nutrition.totalKcal() > 0}">
-                    <span class="macro-fill" th:classappend="'fill-' + ${kcalBar.fill()}"></span>
+                    <span class="macro-fill" th:classappend="'fill-' + ${macro.bar().fill()}"></span>
                 </span>
             </li>
-        </th:block>
-        <li th:each="macro : ${nutrition.macros()}" class="macro"
-            th:classappend="'macro-' + ${macro.id()}">
-            <span class="macro-icon" aria-hidden="true"></span>
-            <span class="macro-name">
-                <span th:replace="~{fragments/icons :: icon(${macro.id()})}"></span>
-                <span th:text="#{'nutrition.macro.' + ${macro.id()}}">Carbohydrate</span>
-            </span>
-            <span class="macro-amount">
-                <!--/* Solo la quantita' assunta sale: il bersaglio accanto e' un limite, non un
-                     progresso, e un numero fermo di fianco a uno che corre e' cio' che rende
-                     leggibile il secondo. */-->
-                <span data-countup th:classappend="${macro.bar().over()} ? 'macro-over'"
-                      th:text="${macro.rounded()}">0</span>
-                <span th:if="${macro.target() != null}"
-                      th:text="' / ' + ${macro.target()} + ' ' + ${macro.unit()}"> / 300 g</span>
-                <span th:if="${macro.target() == null}" th:text="' ' + ${macro.unit()}"> g</span>
-            </span>
-            <!--/*
-              The bar's width comes from a class, not a style attribute: the CSP has no
-              'unsafe-inline', so an inline style would be blocked and every bar would sit at zero.
-              Twenty steps of five per cent is finer than the eye reads on a 4px bar.
-
-              Not drawn before the first meal of the day. Four empty tracks say nothing that the
-              four zeros above them have not already said, and this is the tallest card on the
-              dashboard: on a morning visit it was half a screen of nought-out-of-something. The
-              numbers stay, because "0 / 366 g" before breakfast is the day's budget and that is
-              worth reading; the bars are the progress, and there is none yet.
-            */-->
-            <span class="macro-track" th:if="${nutrition.totalKcal() > 0}">
-                <span class="macro-fill" th:classappend="'fill-' + ${macro.bar().fill()}"></span>
-            </span>
-        </li>
-    </ul>
+        </ul>
+    </section>
 
     <!--/*
-      ---------- the athlete's own ceilings ----------
-
-      Folded into a <details> rather than shown open: the estimate is right for most people most of
-      the time, and four number boxes above the bars would make a card about today's eating look like
-      a settings page. Whoever wants 200 g of protein instead of the computed 150 opens it once.
-
-      Every box is optional, and every placeholder is the derived value - so an empty field visibly
-      means "keep working this one out", and the athlete can see the number they are replacing.
+      The coach on the food, on request and stored; written by itself the first time this page is opened
+      after the day of eating turns (DietPlanController, boxPending). A card of its own, as in the mock,
+      so the comment loses the rule it carries as the foot of a card (.nutrition-coach > .box-comment).
     */-->
-    <!--/* Aperta quando il server ha rifiutato i numeri scritti: tornano com'erano (macroTargets e'
-         il modulo arrivato, NutritionCardModel) con la frase sopra al bottone. */-->
-    <details class="macro-edit" th:attr="open=${nutritionSheet == 'obiettivi'} ? 'open' : null">
-        <summary>
-            <span th:text="#{nutrition.targets.edit}">Edit my targets</span>
-            <span class="macro-edit-custom" th:if="${nutrition.targets().custom()}"
-                  th:text="#{nutrition.targets.custom}">custom</span>
-        </summary>
-
-        <form class="macro-edit-form" th:action="@{/nutrition/targets}" method="post"
-              th:object="${macroTargets}"
-              th:hx-post="@{/nutrition/targets}" hx-target="#nutrition" hx-swap="outerHTML">
-
-            <label for="target-kcal" th:text="#{nutrition.macro.kcal}">Calories</label>
-            <input type="number" id="target-kcal" min="800" max="8000" step="10"
-                   th:field="*{kcal}"
-                   th:attr="placeholder=${nutritionEstimate.kcal()}">
-
-            <label for="target-protein" th:text="#{nutrition.macro.protein}">Protein (g)</label>
-            <input type="number" id="target-protein" min="0" max="500" step="1"
-                   th:field="*{proteinG}"
-                   th:attr="placeholder=${nutritionEstimate.proteinG()}">
-
-            <label for="target-carbs" th:text="#{nutrition.macro.carbs}">Carbohydrate (g)</label>
-            <input type="number" id="target-carbs" min="0" max="1500" step="1"
-                   th:field="*{carbsG}"
-                   th:attr="placeholder=${nutritionEstimate.carbsG()}">
-
-            <label for="target-fat" th:text="#{nutrition.macro.fat}">Fat (g)</label>
-            <input type="number" id="target-fat" min="0" max="400" step="1"
-                   th:field="*{fatG}"
-                   th:attr="placeholder=${nutritionEstimate.fatG()}">
-
-            <!--/* Rimossa la casella dell'idratazione insieme alla sua barra: "rimuovi idratazione
-                 da monitor nutrizionale". Un bersaglio che si puo' impostare e che poi non compare
-                 da nessuna parte e' peggio di nessun bersaglio - e' un numero che l'atleta crede di
-                 aver messo al lavoro. */-->
-
-            <p class="muted macro-edit-hint" th:text="#{nutrition.targets.hint}">
-                Leave a box empty to have it worked out from your profile.
-            </p>
-
-            <p class="alert alert-error" data-arrive-here th:if="${nutritionSheet == 'obiettivi'}"
-               th:text="#{${nutritionError}}">Those targets are out of range.</p>
-
-            <button class="btn btn-primary" type="submit"
-                    th:text="#{nutrition.targets.save}">Save targets</button>
-        </form>
-    </details>
+    <section class="card nutrition-coach">
+        <th:block th:replace="~{fragments/box-comment :: forBox('NUTRITION')}"></th:block>
+    </section>
 
     <!--/*
-      ---------- log a meal, behind a "+" ----------
+      ---------- the meals of today ----------
 
-      The audit's item for this card: four bars and a "+", with the logging itself out of the way
-      until it is wanted. What was here open was a camera button, a text field, a send arrow, a line
-      saying what it costs and, after a meal, the coach's sentence about it - five rows, permanently,
-      on the tallest card of the page, for a thing done three or four times a day.
+      The newest, and the rest of the day behind a control that says how many there are ("e altri 4":
+      the number is the reason to press it). Rows of the house: the sign of where the figures came from,
+      the words on one line, under them the hour and the source (Davide asked for the rows compressed:
+      no macros on them, whatever the mock drew), the calories on the right, and the X beside the link.
+      The row opens its correction sheet.
 
-      A <details> and not a real bottom sheet. The distinction the audit is drawing is "not always on
-      screen", and a disclosure gets that with no JavaScript, no dialog to trap focus in, and no
-      second behaviour when scripting is off - which matters here because the form inside posts with
-      HTMX and has to keep working without it. Styled as the row it is: a round "+" and the words.
-
-      Open by itself when there is something to say - an error to read, or the coach's sentence about
-      the plate just logged - because both arrive on the swap that logged a meal, and a reply that
-      appears inside something the athlete has to reopen is a reply nobody sees.
+      The coach's sentence about the meal just logged sits above the list, where the athlete looks after
+      the sheet closes, and the page brings it into view after the swap (app.js, data-arrive-here on
+      #nutrition). It is not stored: it is about the plate in front of them, for as long as they look.
     */-->
-    <details class="meal-log" th:if="${nutritionEstimateAvailable}"
-             th:attr="open=${nutritionAdvice != null or nutritionSheet == 'pasto'} ? 'open' : null">
-        <summary>
-            <!--/* Empty on purpose: the glyph is a "+" closed and a "−" open, and CSS is what knows
-                 which state the fold is in. */-->
-            <span class="meal-log-plus" aria-hidden="true"></span>
-            <span th:text="#{nutrition.log.heading}">Log a meal</span>
-        </summary>
-
-        <!--/* Il rifiuto del pasto, sopra al campo che lo ha fatto, e il campo con le parole scritte
-             (mealTyped, tagliato dal controller): tornava vuoto, con la frase in cima alla carta. */-->
-        <p class="alert alert-error" data-arrive-here th:if="${nutritionSheet == 'pasto'}"
-           th:text="#{${nutritionError}}">That could not be read.</p>
-
-        <!--/*
-          One row, three controls: the camera on the left, the description in the middle, send on the
-          right. hx-encoding is required for the photo to travel at all; without it HTMX would
-          url-encode the form and send the filename instead of the image.
-        */-->
-        <form class="meal-form" th:action="@{/nutrition}" method="post"
-              enctype="multipart/form-data"
-              th:hx-post="@{/nutrition}" hx-encoding="multipart/form-data"
-              hx-target="#nutrition" hx-swap="outerHTML"
-              hx-indicator="#meal-status">
-            <!--/* A label wrapping a visually-hidden file input, so tapping the square opens the
-                 camera with no script at all. */-->
-            <label class="meal-photo" for="meal-photo" th:attr="aria-label=#{nutrition.log.photo}">
-                <input type="file" id="meal-photo" name="photo" accept="image/*" multiple>
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-                     aria-hidden="true">
-                    <path d="M3 8.5A2 2 0 0 1 5 6.5h1.6l1-1.6h4.8l1 1.6H15a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                    <circle cx="10" cy="12.5" r="3"/><path d="M19 9h2M20 8v2"/>
-                </svg>
-            </label>
-
-            <!--/*
-              LA FOTO SCELTA SI VEDE QUI DENTRO, non su una riga sotto.
-
-              Chiesto cosi': "quando carico una foto questa deve apparire nel box di testo (es solo
-              codice IMG_2307)". Prima il nome del file compariva in un paragrafo sotto al modulo, e
-              a schermo erano due cose distanti: una riga vuota dove si scrive e, sotto, un nome di
-              file. Adesso la casella dice da se' che ha qualcosa dentro.
-
-              NEL SEGNAPOSTO E NON NEL VALORE, e la differenza non e' estetica: questo campo si
-              chiama "meal" e viaggia con la foto - "una riga di testo, una fotografia del piatto, o
-              tutti e due" - quindi un valore scritto qui finirebbe nel prompt del modello come se
-              l'atleta avesse detto di aver mangiato "IMG_2623". Un segnaposto si vede e non si
-              spedisce, e scrivendoci sopra sparisce, che e' esattamente il comportamento giusto per
-              chi la foto vuole anche descriverla.
-
-              data-chosen-name e' il marchio che app.js cerca: il modulo DICHIARA dove vuole che il
-              nome venga scritto, invece che lo script indovinarlo dalla forma dell'unico caso che
-              conosce. Gli altri moduli non lo portano e continuano a usare il paragrafo.
-            */-->
-            <span class="meal-field">
-                <input type="text" name="meal" th:maxlength="${T(app.hybrx.dto.TextLimits).MEAL_TEXT}" autocomplete="off" data-chosen-name
-                       th:value="${nutritionSheet == 'pasto' ? mealTyped : null}"
-                       th:attr="placeholder=#{nutrition.log.placeholder},aria-label=#{nutrition.log.placeholder},data-many=#{photo.chosen.many}">
-                <!--/*
-                  LA VIA D'USCITA DALLA FOTO, dentro alla casella che la nomina.
-
-                  "Quando carico una foto deve apparire una piccola X grigia affianco per
-                  permettermi di cancellarla nel caso cambiassi idea e volessi cambiare foto o
-                  scrivere anziche' caricare foto. Se carico piu' foto le elimina tutte."
-
-                  Senza, una foto scelta per sbaglio non si toglie: il campo del file non si
-                  svuota toccandolo - riapre la galleria - e l'unico modo di tornare a una casella
-                  vuota era ricaricare la pagina. Una X che svuota l'input le leva tutte insieme,
-                  che e' quello che fa `value = ''` su un input multiplo.
-
-                  type="button", non "submit": dentro a un modulo un bottone senza tipo spedisce,
-                  e questo spedirebbe il pasto invece di cancellare la foto.
-
-                  Nascosta finche' non c'e' niente da cancellare, e la scopre lo stesso punto di
-                  app.js che scrive il nome nel segnaposto - una sola cosa da cui dipendono tutti
-                  e tre gli effetti, invece di tre che devono restare d'accordo.
-                */-->
-                <button type="button" class="meal-photo-clear" data-chosen-clear hidden
-                        th:attr="aria-label=#{nutrition.log.photo.clear}">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
-                         stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                         aria-hidden="true">
-                        <path d="M6 6l12 12M18 6L6 18"/>
-                    </svg>
-                </button>
-            </span>
-
-            <button class="meal-send" type="submit" th:attr="aria-label=#{nutrition.log.send}">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                     aria-hidden="true">
-                    <path d="M5 12h13M12 5.5 18.5 12 12 18.5"/>
-                </svg>
-            </button>
-
-            <!--/*
-              What to do with the photograph you just chose.
-
-              Reported with a screenshot: picking a photo printed its filename and stopped there, so
-              the box looked like it had taken the picture and finished. The arrow above was the
-              submit all along - it just does not read as "now analyse this" beside an empty text
-              field nobody typed in.
-
-              Hidden until a file is picked, and shown by the same handler that prints the filename.
-              With no JavaScript it stays hidden and the arrow submits, which is exactly what
-              happened before - so this adds a way through rather than replacing the only one.
-            */-->
-            <button class="btn btn-primary meal-analyse" type="submit" hidden
-                    th:text="#{nutrition.log.analyse}">Analyse photo</button>
-        </form>
-        <p class="magic-fill-status htmx-indicator waiting-wrap" id="meal-status">
-            <th:block th:replace="~{fragments/waiting :: wait('fork', #{nutrition.log.estimating})}"></th:block>
-        </p>
-        <!--/*
-          What logging a meal costs, said where the cost is incurred.
-
-          The calories and macros are estimated by a model, so every meal added here is one of the
-          athlete's daily interactions. They are the only person who can spend that budget well, and
-          they can only do it if they know it is being spent - a limit somebody meets without warning
-          reads as the application breaking.
-
-          It says the two ways to spend less in the same breath, because a warning with no remedy is
-          just a worry: several foods on one line is one interaction instead of four, and typing
-          something already logged costs nothing at all.
-        */-->
-        <p class="muted nutrition-cost" th:text="#{nutrition.log.cost}">
-            Each meal logged uses one AI interaction.
-        </p>
-
-        <!--/*
-          What the coach made of the meal just logged.
-
-          Davide asked for an opinion after every upload, and he is right that the card needed one: a
-          plate photographed and answered with four numbers is a receipt, and nobody photographs their
-          lunch to be given a receipt.
-
-          It comes back on the same completion as the figures, so it costs no interaction of its own -
-          and it is not stored. The sentence is about the plate in front of them, read in the seconds
-          after logging it; under a meal from Tuesday it would be noise. So it appears on the swap
-          that logged the meal and is gone on the next page load, which is exactly as long as it is
-          about anything.
-
-          Directly under the form rather than beside the row, because that is where the athlete is
-          already looking when the spinner stops.
-        */-->
-        <p class="meal-advice" th:if="${nutritionAdvice}" th:text="${nutritionAdvice}">
+    <section class="nutrition-meals" id="pasti">
+        <h2 class="page-section-h" th:text="#{nutrition.meals.heading}">Today's meals</h2>
+        <p class="meal-advice" data-arrive-here th:if="${nutritionAdvice}" th:text="${nutritionAdvice}">
             Good plate: high in protein, low in fat.
         </p>
-    </details>
-    <!--/* Senza il modello il modulo del pasto non c'e', e fino al 26/09 nessuno diceva perche': i
-         numeri e le barre, e nessun modo di aggiungere un pasto (taglio 6, D6). La frase e' quella
-         della stima non disponibile, che MealEstimateService da' solo senza un fornitore. */-->
-    <p class="muted nutrition-unavailable" th:unless="${nutritionEstimateAvailable}"
-       th:text="#{nutrition.error.unavailable}">Estimating meals is not available on this installation.</p>
-
-    <!--/*
-      ---------- what was logged ----------
-
-      The newest meal, and the rest of the day behind a control that says how many there are.
-
-      Reported with a screenshot of five meals: the list is the tallest thing on the tallest card,
-      and by dinner it is a page of its own between the box that logs a meal and everything under it.
-      What somebody checks after logging is the thing they just logged; the other four are a record,
-      and a record is something you open.
-
-      "e altri 4" rather than "espandi", because the number is the reason to press it. The rows
-      themselves are one fragment used twice, so the newest meal and the older ones cannot drift
-      apart - they are the same markup with the same pencil and the same cross.
-    */-->
-    <ul class="meal-list" th:unless="${nutrition.isEmpty()}">
-        <th:block th:with="entry=${nutrition.newestEntry()}">
-            <th:block th:replace="~{fragments/nutrition-card :: mealRow}"></th:block>
-        </th:block>
-    </ul>
-
-    <details class="meal-more" th:if="${nutrition.hiddenEntries() > 0}">
-        <!--/* Due etichette, una per stato: da chiuso dice quanti pasti nasconde, da aperto dice
-             cosa succede a premerlo di nuovo. "E altri 2" su una lista gia' aperta e' il conto di
-             qualcosa che si sta gia' guardando, e non c'e' piu' niente da contare. */-->
-        <summary>
-            <span class="meal-more-open"
-                  th:text="#{nutrition.entry.more(${nutrition.hiddenEntries()})}">and 4 more</span>
-            <span class="meal-more-close" th:text="#{nutrition.entry.less}">Show less</span>
-            <span class="session-detail-mark" aria-hidden="true"></span>
-        </summary>
-        <ul class="meal-list">
-            <th:block th:each="older : ${nutrition.olderEntries()}">
-                <th:block th:with="entry=${older}">
+        <div class="card meal-card" th:unless="${nutrition.isEmpty()}">
+            <ul class="record-list meal-list">
+                <th:block th:with="entry=${nutrition.newestEntry()}">
                     <th:block th:replace="~{fragments/nutrition-card :: mealRow}"></th:block>
                 </th:block>
-            </th:block>
-        </ul>
-    </details>
-
+            </ul>
+            <details class="meal-more" th:if="${nutrition.hiddenEntries() > 0}">
+                <!--/* Due etichette, una per stato: da chiuso dice quanti pasti nasconde, da aperto dice
+                     cosa succede a premerlo di nuovo. */-->
+                <summary>
+                    <span class="meal-more-open"
+                          th:text="#{nutrition.entry.more(${nutrition.hiddenEntries()})}">and 4 more</span>
+                    <span class="meal-more-close" th:text="#{nutrition.entry.less}">Show less</span>
+                    <span class="session-detail-mark" aria-hidden="true"></span>
+                </summary>
+                <ul class="record-list meal-list">
+                    <th:block th:each="older : ${nutrition.olderEntries()}">
+                        <th:block th:with="entry=${older}">
+                            <th:block th:replace="~{fragments/nutrition-card :: mealRow}"></th:block>
+                        </th:block>
+                    </th:block>
+                </ul>
+            </details>
+        </div>
+        <!--/* Nothing yet: with the model, the command is at the top of the page; without it, the page
+             already says why there is none, and this does not name one. */-->
+        <p class="muted nutrition-meals-empty" th:if="${nutrition.isEmpty()}"
+           th:text="${nutritionEstimateAvailable} ? #{nutrition.meals.empty} : #{nutrition.meals.none}">
+            Nothing logged today.
+        </p>
+    </section>
 
     <!--/*
-      ---------- the week behind ----------
+      ---------- the week before, and the athlete's own targets: two rows ----------
 
-      Folded, because it is context rather than the thing the card is for, and because it is seven
-      rows on the tallest card of the page.
-
-      Amounts only, no targets and no bars. The targets in force today are not the ones that were in
-      force on Tuesday - a corrected weight moves them - so a percentage here would compare this
-      week's ceiling against last week's eating and call the difference progress.
+      Each opens its sheet (a link to its parameter, so without a script the server sends it open). The
+      seven days were a fold opening inside the card, and a fold inside a row breaks the two rules of the
+      row - all rows the same height, nothing in a tile wraps (critica della pagina, E9).
     */-->
-    <details class="nutrition-history" th:if="${nutritionHistory != null}">
-        <summary>
-            <span th:text="#{nutrition.history}">The last seven days</span>
-        </summary>
-        <ul class="nutrition-history-list">
-            <li th:each="past : ${nutritionHistory}" class="nutrition-history-row">
-                <span class="nutrition-history-day"
-                      th:text="${when.formatDate(past.day(), 'EEE dd/MM')}">Mon 03/08</span>
-                <span class="nutrition-history-empty" th:if="${past.isEmpty()}"
-                      th:text="#{nutrition.history.nothing}">nothing logged</span>
-                <span class="nutrition-history-figures" th:unless="${past.isEmpty()}">
-                    <span class="nutrition-history-kcal"
-                          th:text="${past.kcal()} + ' kcal'">2100 kcal</span>
-                    <span class="macro-carbs" th:text="${past.carbsG()} + ' C'">250 C</span>
-                    <span class="macro-protein" th:text="${past.proteinG()} + ' P'">150 P</span>
-                    <span class="macro-fat" th:text="${past.fatG()} + ' G'">60 G</span>
-                </span>
+    <section class="card nutrition-more">
+        <ul class="record-list">
+            <li class="record-tile body-row" th:if="${nutritionHistory != null}"
+                th:with="yesterday=${nutritionHistory.isEmpty() ? null : nutritionHistory[0]}">
+                <a class="record-open" th:href="@{/diet(settimana=true)} + '#settimana'" data-sheet-open="settimana">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{nutrition.history}">The last seven days</span>
+                        <span class="record-sub" th:if="${yesterday != null and !yesterday.isEmpty()}"
+                              th:text="#{nutrition.week.yesterday(${yesterday.kcal()})}">Yesterday 2150 kcal</span>
+                        <span class="record-sub" th:if="${yesterday == null or yesterday.isEmpty()}"
+                              th:text="#{nutrition.week.yesterdayNothing}">Nothing logged yesterday</span>
+                    </span>
+                </a>
+            </li>
+            <!--/* Three states under the name: the athlete's own, worked out from the profile, and nothing
+                 to work them out from (no weight on the profile). */-->
+            <li class="record-tile body-row">
+                <a class="record-open" th:href="@{/diet(obiettivi=true)} + '#obiettivi'" data-sheet-open="obiettivi">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{nutrition.targets.edit}">Set my targets</span>
+                        <span class="record-sub"
+                              th:text="${nutrition.targets().custom()} ? #{nutrition.targets.sub.custom}
+                                       : (${nutrition.targets().exist()} ? #{nutrition.targets.sub.estimated} : #{nutrition.targets.sub.none})">
+                            Worked out from weight, height and age</span>
+                    </span>
+                </a>
             </li>
         </ul>
-    </details>
+    </section>
 
-    <!--/* The coach on this section, on request and stored. Never generated by a page load.
-         The locals go on a wrapping block: th:replace outranks th:with on the same tag. */-->
-    <th:block th:replace="~{fragments/box-comment :: forBox('NUTRITION')}"></th:block>
-    </details>
-</section>
+    <!--/* ---------- the sheets, inside the container: a swap that went through draws them closed ---------- */-->
+    <th:block th:replace="~{fragments/nutrition-card :: mealSheet}"></th:block>
+
+    <th:block th:each="entry : ${nutrition.entries()}">
+        <th:block th:replace="~{fragments/nutrition-card :: fixSheet}"></th:block>
+    </th:block>
+
+    <!--/*
+      The athlete's own ceilings. Every box is optional, and every placeholder is the derived value - so
+      an empty field visibly means "keep working this one out", and the athlete can see the number they
+      are replacing. A refused form comes back as it was typed (macroTargets is the form that arrived,
+      NutritionCardModel), with the sentence in its slot; with a script the slot is filled in place and
+      the sheet is not swapped.
+    */-->
+    <dialog class="checkin-dialog" id="obiettivi"
+            th:with="apre=${openSheet == 'obiettivi'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'obiettivi' : null, aria-label=#{nutrition.targets.edit}">
+        <form class="checkin-form macro-edit-form" th:action="@{/nutrition/targets}" method="post"
+              th:object="${macroTargets}"
+              th:hx-post="@{/nutrition/targets}" hx-target="#nutrition" hx-swap="outerHTML"
+              hx-disabled-elt="find .checkin-submit">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{nutrition.targets.eyebrow}">Your targets</p>
+                    <h2 th:text="#{nutrition.targets.edit}">Set my targets</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/diet}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <div id="obiettivi-error">
+                    <p class="alert alert-error" data-arrive-here th:if="${nutritionSheet == 'obiettivi'}"
+                       th:text="#{${nutritionError}}">Those targets are out of range.</p>
+                </div>
+
+                <label for="target-kcal" th:text="#{nutrition.macro.kcal}">Calories</label>
+                <input type="number" id="target-kcal" min="800" max="8000" step="10"
+                       th:field="*{kcal}"
+                       th:attr="placeholder=${nutritionEstimate.kcal()}">
+
+                <label for="target-protein" th:text="#{nutrition.macro.protein}">Protein (g)</label>
+                <input type="number" id="target-protein" min="0" max="500" step="1"
+                       th:field="*{proteinG}"
+                       th:attr="placeholder=${nutritionEstimate.proteinG()}">
+
+                <label for="target-carbs" th:text="#{nutrition.macro.carbs}">Carbohydrate (g)</label>
+                <input type="number" id="target-carbs" min="0" max="1500" step="1"
+                       th:field="*{carbsG}"
+                       th:attr="placeholder=${nutritionEstimate.carbsG()}">
+
+                <label for="target-fat" th:text="#{nutrition.macro.fat}">Fat (g)</label>
+                <input type="number" id="target-fat" min="0" max="400" step="1"
+                       th:field="*{fatG}"
+                       th:attr="placeholder=${nutritionEstimate.fatG()}">
+
+                <!--/* Rimossa la casella dell'idratazione insieme alla sua barra: "rimuovi idratazione
+                     da monitor nutrizionale". */-->
+                <p class="muted macro-edit-hint" th:text="#{nutrition.targets.hint}">
+                    Leave a box empty to have it worked out from your profile.
+                </p>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving},data-idle-label=#{nutrition.targets.save}">
+                    <span data-sheet-save-label th:text="#{nutrition.targets.save}">Save targets</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <!--/*
+      The seven days before. Amounts only, no targets and no bars: the targets in force today are not the
+      ones that were in force on Tuesday - a corrected weight moves them - so a percentage here would
+      compare this week's ceiling against last week's eating and call the difference progress. The three
+      macros keep the colours they have on the bars.
+    */-->
+    <dialog class="checkin-dialog" id="settimana" th:if="${nutritionHistory != null}"
+            th:with="apre=${openSheet == 'settimana'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'settimana' : null, aria-label=#{nutrition.history}">
+        <div class="checkin-form">
+            <header class="checkin-dialog-head">
+                <div>
+                    <h2 th:text="#{nutrition.history}">The last seven days</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/diet}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <ul class="nutrition-history-list">
+                    <li th:each="past : ${nutritionHistory}" class="nutrition-history-row">
+                        <span class="nutrition-history-day"
+                              th:text="${when.formatDate(past.day(), 'EEE dd/MM')}">Mon 03/08</span>
+                        <span class="nutrition-history-empty" th:if="${past.isEmpty()}"
+                              th:text="#{nutrition.history.nothing}">nothing logged</span>
+                        <span class="nutrition-history-figures" th:unless="${past.isEmpty()}">
+                            <span class="nutrition-history-kcal"
+                                  th:text="${past.kcal()} + ' kcal'">2100 kcal</span>
+                            <span class="macro-carbs" th:text="${past.carbsG()} + ' C'">250 C</span>
+                            <span class="macro-protein" th:text="${past.proteinG()} + ' P'">150 P</span>
+                            <span class="macro-fat" th:text="${past.fatG()} + ' G'">60 G</span>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </dialog>
+</div>
 
 
 <!--/*
-  One logged meal. A fragment because the card draws it in two places - the newest entry, always
-  on screen, and the rest of the day inside the fold - and two copies of a row with a correction
-  form in it is two rows that will disagree within a month.
+  ---------- the meal sheet (15b) ----------
+
+  One field and a photograph, as before: the words of the meal, the camera beside them, the photo named
+  in the field's placeholder with its X ("quando carico una foto questa deve apparire nel box di testo",
+  "una piccola X grigia affianco"), not the mock's Scrivi/Fotografa segments, and no figures typed by hand
+  (Davide: "i macro deve poi ricalcolarli lui"). Two saves at the foot: «Registra», and «Analizza foto»,
+  which takes its place when a photo is chosen - the script shows one and hides the other, and without
+  it «Registra» sends the photo too.
+
+  Drawn on /diet, inside the container, and on the home, inside the door: a meal logged from the home
+  goes back to the home (mealBack, which NutritionController reads from a closed list). The attente
+  switches off both saves: htmx's "find" is one element, and with a photo the first one is hidden
+  (critica della pagina, E2: a second tap would be a second paid estimate).
+
+  A refusal with a script does not swap the sheet: the sentence arrives in #pasto-error, and what was
+  typed and the photo stay. Without a script the sheet comes back open with the words in the field
+  (mealTyped), and says the photo has to be chosen again.
 */-->
-<li th:fragment="mealRow" class="meal-row">
-            <!--/*
-              The meal on one line, the rest of it under.
-
-              Davide asked for the rows compressed. What was making them heavy was not the number of
-              facts but their arrangement: the description, then a second line carrying the calories,
-              the source and the time, all three in small uppercase, under every meal of the day. The
-              calories are the figure somebody scans a list of meals for, so they move up beside the
-              name where the eye already is, and the line underneath is left with the two things that
-              are context rather than content - where the numbers came from and when it was logged.
-            */-->
-            <span class="meal-row-main">
-                <span class="meal-row-line">
-                    <span class="meal-row-text" th:text="${entry.description()}">150 g pollo</span>
-                    <span class="meal-row-kcal" th:if="${entry.kcal() != null}"
-                          th:text="${entry.kcal()} + ' kcal'">420 kcal</span>
-                </span>
-                <span class="meal-row-meta">
-                    <!--/* Says where the numbers came from: an estimate off a photograph deserves
-                         more scepticism than one the athlete typed, and only they can judge. A
-                         corrected entry is read again and says where its new figures came from;
-                         MANUAL is only on rows written before corrections worked that way. */-->
-                    <span class="meal-row-source"
-                          th:text="#{'nutrition.source.' + ${entry.source().messageSuffix()}}">Photo</span>
-                    <!--/* Free. Shown because the athlete is being asked to economise on interactions,
-                         and this is the one place the application can show what that looks like. */-->
-                    <span class="meal-row-reused" th:if="${entry.reused()}"
-                          th:text="#{nutrition.entry.reused}">reused</span>
-                    <span th:text="${when.format(entry.loggedAt(), 'HH:mm')}">13:20</span>
-                </span>
-            </span>
-
-            <!--/*
-              The pencil, and then the cross.
-
-              In that order because correcting is the common act and deleting is the rare one: the
-              estimate off a photograph is usually nearly right and wrong in one number. Fixing it
-              used to mean deleting the row and logging it again, which spends a second interaction
-              to undo the first one's mistake.
-
-              A <details> so it costs no JavaScript, and one per row: the form inside is a plain form
-              with a submit button, and it works with HTMX or without it.
-            */-->
-            <span class="meal-row-actions">
-                <!--/* Aperta quando la correzione di questa riga e' stata rifiutata, con il testo
-                     scritto (fixTyped) e la frase sopra al salva: tornava chiusa, con dentro la
-                     descrizione di prima (26/09, taglio 6, D3). */-->
-                <details class="meal-edit" th:with="refused=${nutritionSheet == 'fix-' + entry.id()}"
-                         th:attr="open=${refused} ? 'open' : null">
-                    <summary th:attr="aria-label=#{nutrition.entry.edit}"
-                             th:title="#{nutrition.entry.edit}">
-                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none"
-                             stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                             stroke-linejoin="round" aria-hidden="true">
-                            <path d="M4 20h4L19 9a2.2 2.2 0 0 0-3-3L5 17z"/>
-                            <path d="M14.5 6.5 17.5 9.5"/>
+<dialog th:fragment="mealSheet" class="checkin-dialog" id="pasto" th:if="${nutritionEstimateAvailable}"
+        th:with="apre=${openSheet == 'pasto'}, refused=${nutritionSheet == 'pasto'}"
+        th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                 data-sheet-autoopen-drop=${apre} ? 'pasto' : null, aria-label=#{nutrition.log.heading}">
+    <form class="checkin-form meal-form" th:action="@{/nutrition}" method="post"
+          enctype="multipart/form-data"
+          th:hx-post="@{/nutrition}" hx-encoding="multipart/form-data"
+          th:attr="hx-target=${mealBack != null} ? '#nutrition-door' : '#nutrition'"
+          hx-swap="outerHTML" hx-disabled-elt="find .meal-log-save, find .meal-analyse"
+          hx-indicator="#meal-status">
+        <input type="hidden" name="back" th:if="${mealBack != null}" th:value="${mealBack}">
+        <header class="checkin-dialog-head">
+            <div>
+                <p class="eyebrow" th:text="#{nutrition.log.eyebrow}">Today</p>
+                <h2 th:text="#{nutrition.log.heading}">Log a meal</h2>
+            </div>
+            <a class="orb-x" data-sheet-close th:href="@{${mealBack != null ? mealBack : '/diet'}}"
+               th:attr="aria-label=#{records.edit.close}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </a>
+        </header>
+        <div class="record-sheet-body">
+            <div id="pasto-error">
+                <p class="alert alert-error" data-arrive-here th:if="${refused}"
+                   th:text="#{${nutritionError}}">That could not be read.</p>
+                <p class="alert alert-error" th:if="${refused and photoAgain == true}"
+                   th:text="#{nutrition.log.photoAgain}">The photo has to be chosen again.</p>
+            </div>
+            <!--/* One row: the camera, then the words. A label wrapping a hidden file input, so tapping
+                 the square opens the camera with no script at all; data-chosen-name is where app.js
+                 writes the photo's name - in the placeholder, never in the value, because the value
+                 travels to the model as what the athlete said they ate. */-->
+            <div class="meal-row-fields">
+                <label class="meal-photo" for="meal-photo" th:attr="aria-label=#{nutrition.log.photo}">
+                    <input type="file" id="meal-photo" name="photo" accept="image/*" multiple>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M3 8.5A2 2 0 0 1 5 6.5h1.6l1-1.6h4.8l1 1.6H15a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <circle cx="10" cy="12.5" r="3"/><path d="M19 9h2M20 8v2"/>
+                    </svg>
+                </label>
+                <span class="meal-field">
+                    <input type="text" name="meal" th:maxlength="${T(app.hybrx.dto.TextLimits).MEAL_TEXT}"
+                           autocomplete="off" data-chosen-name
+                           th:value="${refused ? mealTyped : null}"
+                           th:attr="placeholder=#{nutrition.log.placeholder},aria-label=#{nutrition.log.placeholder},data-many=#{photo.chosen.many}">
+                    <!--/* The way out of the photo, inside the box that names it; type="button", or it
+                         would send the meal instead of dropping the photo. */-->
+                    <button type="button" class="meal-photo-clear" data-chosen-clear hidden
+                            th:attr="aria-label=#{nutrition.log.photo.clear}">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
+                             stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                             aria-hidden="true">
+                            <path d="M6 6l12 12M18 6L6 18"/>
                         </svg>
-                    </summary>
-
-                    <form class="meal-edit-form"
-                          th:action="@{'/nutrition/' + ${entry.id()} + '/correct'}" method="post"
-                          th:hx-post="@{'/nutrition/' + ${entry.id()} + '/correct'}"
-                          hx-target="#nutrition" hx-swap="outerHTML">
-
-                        <!--/*
-                          The words, and nothing else.
-
-                          There were five number boxes under this one - calories, protein,
-                          carbohydrate, fat, water - and the athlete typed them by hand. Davide:
-                          "quando modifico un pasto registrato deve permettermi solo di modificare
-                          grammatura totale e testo, i macro deve poi ricalcolarli lui. Nessuna
-                          modifica da solo i macro assunti se usa l'app apposta per calcolarli."
-
-                          Nobody knows what 150 g of grilled beef is in grams of protein. Working it
-                          out is what this application is for, so asking the athlete for it was
-                          asking them for the answer they came for.
-
-                          The grammage is inside these words rather than a field of its own: a meal
-                          is routinely several foods with a weight each - "150 g di carne di manzo e
-                          100 g di hamburger di pollo" - and one total for that is not a usable
-                          number.
-
-                          A textarea and not an input, because that example is 62 characters and a
-                          one-line box on a 390px phone showed about half of it, with the end of the
-                          sentence - which is where the second food and its weight are - off the
-                          right-hand edge.
-                        */-->
-                        <label th:for="'meal-desc-' + ${entry.id()}"
-                               th:text="#{nutrition.entry.description}">What it was</label>
-                        <textarea name="description" th:maxlength="${T(app.hybrx.dto.TextLimits).MEAL_TEXT}" rows="3"
-                                  th:id="'meal-desc-' + ${entry.id()}"
-                                  th:text="${refused ? fixTyped : entry.description()}">150 g pollo</textarea>
-
-                        <p class="alert alert-error" data-arrive-here th:if="${refused}"
-                           th:text="#{${nutritionError}}">That could not be read.</p>
-
-                        <p class="muted meal-edit-hint" th:text="#{nutrition.entry.edit.hint}">
-                            The figures are worked out again from these words.
-                        </p>
-                        <button class="btn btn-primary btn-small" type="submit"
-                                th:text="#{nutrition.entry.edit.save}">Save</button>
-                    </form>
-                </details>
-
-                <!--/* Asked about like every other deletion: this row is an AI estimate the athlete
-                     cannot get back without spending another interaction on the same photograph. */-->
-                <form th:action="@{'/nutrition/' + ${entry.id()} + '/delete'}" method="post"
-                      th:hx-post="@{'/nutrition/' + ${entry.id()} + '/delete'}"
-                      th:attr="data-confirm=#{nutrition.entry.deleteConfirm}"
-                      hx-target="#nutrition" hx-swap="outerHTML">
-                    <button class="rbtn delete-x orb-x" type="submit"
-                            th:attr="aria-label=#{nutrition.entry.delete}">
-                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                     </button>
-                </form>
+                </span>
+            </div>
+            <p class="muted meal-help" th:text="#{nutrition.log.help}">With amounts, even by eye.</p>
+            <!--/* What logging a meal costs, said where it is spent - with the two ways to spend less. */-->
+            <p class="muted nutrition-cost" th:text="#{nutrition.log.cost}">
+                Each meal logged uses one AI interaction.
+            </p>
+            <p class="magic-fill-status htmx-indicator waiting-wrap" id="meal-status">
+                <th:block th:replace="~{fragments/waiting :: wait('fork', #{nutrition.log.estimating})}"></th:block>
+            </p>
+        </div>
+        <div class="checkin-save-row">
+            <button class="btn btn-primary checkin-submit meal-log-save" type="submit" data-sheet-save
+                    th:attr="data-saving-label=#{records.saving},data-idle-label=#{nutrition.log.send}">
+                <span data-sheet-save-label th:text="#{nutrition.log.send}">Log</span>
+                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+            </button>
+            <!--/* What to do with the photograph just chosen: "Analizza foto" takes the place of
+                 "Registra" once a file is picked (the same handler that prints the file's name). */-->
+            <button class="btn btn-primary checkin-submit meal-analyse" type="submit" hidden data-sheet-save
+                    th:attr="data-saving-label=#{records.saving},data-idle-label=#{nutrition.log.analyse}">
+                <span data-sheet-save-label th:text="#{nutrition.log.analyse}">Analyse photo</span>
+                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+
+<!--/*
+  ---------- the correction of one meal ----------
+
+  The words, and nothing else. There were five number boxes and the athlete typed them by hand. Davide:
+  "quando modifico un pasto registrato deve permettermi solo di modificare grammatura totale e testo, i
+  macro deve poi ricalcolarli lui. Nessuna modifica da solo i macro assunti se usa l'app apposta per
+  calcolarli." A textarea, because a meal is often several foods with a weight each and a one-line box on
+  a 390px phone showed half of it. The title is «Correggi il pasto» and the hour, not the words, which
+  are in the box right under it (critica della pagina: a 300-character title, twice).
+
+  One per meal of the day, in the markup (at most MAX_ENTRIES_PER_DAY, a few fields each): the content is
+  written by the server. A refused correction reopens with the words typed (fixTyped).
+*/-->
+<dialog th:fragment="fixSheet" class="checkin-dialog" th:id="'fix-' + ${entry.id()}"
+        th:with="apre=${openSheet == 'fix-' + entry.id()}, refused=${nutritionSheet == 'fix-' + entry.id()}"
+        th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                 data-sheet-autoopen-drop=${apre} ? 'correggi' : null, aria-label=#{nutrition.entry.edit}">
+    <form class="checkin-form meal-edit-form"
+          th:action="@{'/nutrition/' + ${entry.id()} + '/correct'}" method="post"
+          th:hx-post="@{'/nutrition/' + ${entry.id()} + '/correct'}"
+          hx-target="#nutrition" hx-swap="outerHTML" hx-disabled-elt="find .checkin-submit">
+        <header class="checkin-dialog-head">
+            <div>
+                <p class="eyebrow" th:text="${when.format(entry.loggedAt(), 'HH:mm')}">13:20</p>
+                <h2 th:text="#{nutrition.entry.edit}">Correct this meal</h2>
+            </div>
+            <a class="orb-x" data-sheet-close th:href="@{/diet} + '#pasti'" th:attr="aria-label=#{records.edit.close}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </a>
+        </header>
+        <div class="record-sheet-body">
+            <div th:id="'fix-' + ${entry.id()} + '-error'">
+                <p class="alert alert-error" data-arrive-here th:if="${refused}"
+                   th:text="#{${nutritionError}}">That could not be read.</p>
+            </div>
+            <label th:for="'meal-desc-' + ${entry.id()}"
+                   th:text="#{nutrition.entry.description}">What it was</label>
+            <textarea name="description" th:maxlength="${T(app.hybrx.dto.TextLimits).MEAL_TEXT}" rows="3"
+                      th:id="'meal-desc-' + ${entry.id()}"
+                      th:text="${refused ? fixTyped : entry.description()}">150 g pollo</textarea>
+            <p class="muted meal-edit-hint" th:text="#{nutrition.entry.edit.hint}">
+                The figures are worked out again from these words.
+            </p>
+        </div>
+        <div class="checkin-save-row">
+            <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                    th:attr="data-saving-label=#{records.saving},data-idle-label=#{nutrition.entry.edit.save}">
+                <span data-sheet-save-label th:text="#{nutrition.entry.edit.save}">Save the correction</span>
+                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+
+<!--/*
+  One logged meal: a row of the house. A fragment because the card draws it in two places - the newest,
+  always on screen, and the rest of the day inside the fold - and two copies are two rows that will
+  disagree within a month.
+
+  The row opens the correction sheet: a link to ?correggi, so without a script the server sends it open,
+  and with one the generic handler opens it (data-sheet-open). The X is the link's sibling, never inside
+  it: a form inside an interactive element is the trap already paid for.
+*/-->
+<li th:fragment="mealRow" class="record-tile meal-row">
+    <a class="record-open" th:href="@{/diet(correggi=${entry.id()})} + '#fix-' + ${entry.id()}"
+       th:attr="data-sheet-open='fix-' + ${entry.id()}">
+        <!--/* Where the figures came from: a photograph deserves more scepticism than words the athlete
+             typed, and only they can judge. */-->
+        <span class="record-ico" aria-hidden="true">
+            <th:block th:if="${entry.source().name() == 'PHOTO'}"><span th:replace="~{fragments/icons :: icon('camera')}"></span></th:block>
+            <th:block th:unless="${entry.source().name() == 'PHOTO'}"><span th:replace="~{fragments/icons :: icon('edit')}"></span></th:block>
+        </span>
+        <span class="record-head">
+            <span class="record-what" th:text="${entry.description()}">150 g pollo</span>
+            <!--/* The hour, which never gives way, then where the figures came from, and «riusato»: free,
+                 and shown because the athlete is asked to economise on interactions. */-->
+            <span class="record-sub">
+                <span th:text="${when.format(entry.loggedAt(), 'HH:mm')}">13:20</span>
+                <span class="meal-source" th:text="#{'nutrition.source.' + ${entry.source().messageSuffix()}}">Photo</span>
+                <span class="meal-source" th:if="${entry.reused()}" th:text="#{nutrition.entry.reused}">reused</span>
             </span>
-        </li>
+        </span>
+        <span class="record-time" th:if="${entry.kcal() != null}"><th:block th:text="${entry.kcal()}">420</th:block><small>kcal</small></span>
+        <span class="record-state" th:if="${entry.kcal() == null}">—</span>
+    </a>
+    <!--/* Asked about like every other deletion: this row is an AI estimate the athlete cannot get back
+         without spending another interaction on the same photograph. */-->
+    <form class="record-erase meal-erase" th:action="@{'/nutrition/' + ${entry.id()} + '/delete'}" method="post"
+          th:hx-post="@{'/nutrition/' + ${entry.id()} + '/delete'}"
+          hx-target="#nutrition" hx-swap="outerHTML" hx-disabled-elt="this">
+        <button class="rbtn delete-x orb-x" type="submit"
+                th:attr="data-confirm=#{nutrition.entry.deleteConfirm},aria-label=#{nutrition.entry.delete}">
+            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+        </button>
+    </form>
+</li>
+
+
+<!--/*
+  ---------- the door, on the home ----------
+
+  Where the monitor was, under the last session (*«Box nutrizione spostalo sotto box ultima sessione»*):
+  one row that says what the head of /diet says - the calories eaten, or the effective ones after a
+  workout, against the target - from the same day and the same balance (NutritionDoor), so the door and
+  the page cannot say two numbers. The row goes to /diet; its + opens the meal sheet right here, so
+  logging a meal from the home is not lost. Without the model there is no +, and the link takes its
+  place: no dead square (the rule of the row since taglio 5). Always here, for everybody: eating is not an
+  advanced feature.
+
+  The container a meal logged from here swaps, with the coach's sentence about it under the row.
+*/-->
+<div th:fragment="door" id="nutrition-door">
+    <section class="card nutrition-door">
+        <ul class="record-list">
+            <li class="record-tile body-row"
+                th:classappend="${nutritionDoor.estimateAvailable()} ? '' : 'nutrition-door-alone'">
+                <a class="record-open" th:href="@{/diet}">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('nutrition')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{nutrition.door.name}">Food</span>
+                        <!--/* Two pieces: the label may give way, the figure never does. */-->
+                        <span class="record-sub nutrition-door-sub">
+                            <span class="nutrition-door-label"
+                                  th:text="${nutritionDoor.net()} ? #{nutrition.door.net} : #{nutrition.door.intake}">Eaten</span>
+                            <span class="nutrition-door-figure"
+                                  th:text="${nutritionDoor.target() != null}
+                                           ? ${nutritionDoor.figure()} + ' / ' + ${nutritionDoor.target()}
+                                           : ${nutritionDoor.figure()} + ' kcal'">1060 / 2200</span>
+                        </span>
+                    </span>
+                </a>
+                <a class="orb-x nutrition-door-add" th:if="${nutritionDoor.estimateAvailable()}"
+                   th:href="@{/dashboard(pasto=true)} + '#pasto'" data-sheet-open="pasto"
+                   th:attr="aria-label=#{nutrition.log.heading}">
+                    <span class="nutrition-door-plus" aria-hidden="true">+</span>
+                </a>
+            </li>
+        </ul>
+        <p class="meal-advice" data-arrive-here th:if="${nutritionAdvice}" th:text="${nutritionAdvice}">
+            Good plate.
+        </p>
+    </section>
+    <th:block th:replace="~{fragments/nutrition-card :: mealSheet}"></th:block>
+</div>
+
+
+<!--/*
+  A refusal of a sheet, alone: what NutritionController answers to HTMX, with HX-Retarget on the sheet's
+  error slot, so the sheet is not swapped and what was typed stays. A refusal about the photo says so,
+  and data-photo-again has the page drop the file (app.js): sending it again would be refused, and paid,
+  again.
+*/-->
+<th:block th:fragment="sheetError">
+    <p class="alert alert-error" data-arrive-here th:text="#{${nutritionError}}">That could not be read.</p>
+    <p class="alert alert-error" data-photo-again th:if="${photoAgain == true}"
+       th:text="#{nutrition.log.photoAgain}">The photo has to be chosen again.</p>
+</th:block>
 
 </body>
 </html>

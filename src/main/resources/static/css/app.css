@@ -3848,9 +3848,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 */
 .card .explain > summary,
 .load-block .explain > summary,
-.page-top .explain > summary,
-.nutrition-accordion > summary,
-.macro-edit > summary {
+.page-top .explain > summary {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -8323,83 +8321,10 @@ input, select, textarea { color-scheme: inherit; }
 }
 .nutrition-no-target { margin: 8px 0 0; font-size: 12.5px; }
 
-/* ---------- nutrition as an accordion ---------- */
-/* The tallest card on the dashboard, and most visits are not about eating - so it collapses to one
-   line. The summary carries the heading and today's energy, which is the figure somebody opening the
-   app wants without expanding anything. */
-.nutrition-accordion > summary {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  cursor: pointer;
-  list-style: none;
-}
-.nutrition-accordion > summary::-webkit-details-marker { display: none; }
-/* Il segno della piega e' quello di tutte le altre - .session-detail-mark, nel markup - e sta in
-   fondo alla riga. Qui il foglio ne disegnava uno suo: un triangolo pieno appeso al titolo con un
-   ::after, quindi a sinistra e di un'altra forma. La riga sotto e' l'unica cosa che serve: la
-   rotazione all'apertura, che per le carte con .card-fold arriva da quella classe e qui no. */
-.nutrition-accordion[open] > summary .session-detail-mark {
-  transform: rotate(-135deg) translateY(3px);
-}
-/* In fondo alla riga anche quando la riga non ha altro. La cifra di oggi porta .card-head-end, che
-   ha gia' il margine automatico e spinge tutti e due a destra; ma quando non si e' mangiato niente
-   quella cifra non c'e', e senza questa riga il segno resterebbe appiccicato al titolo. */
-.nutrition-accordion > summary .session-detail-mark { margin-left: auto; }
-/* E quando la cifra c'e', il margine automatico e' il suo: due margini automatici sulla stessa riga
-   si dividono lo spazio, e la cifra finirebbe a meta' strada invece che a destra. */
-.nutrition-accordion > summary .card-head-end + .session-detail-mark { margin-left: 10px; }
-.nutrition-collapsed {
-  font-family: var(--cond);
-  font-size: 15px;
-  letter-spacing: 1px;
-  color: var(--accent-text);
-}
-/* Inside the accordion the explainer is a row, not a card heading. */
+/* Inside the head the explainer is a row, not a card heading. */
 .nutrition-explain > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 
-/* ---------- the athlete's own ceilings ---------- */
-/* Closed by default and styled like the other explainers, so the card still reads as "today's
-   eating" rather than a settings screen. The badge appears only once a figure has been overridden -
-   the athlete should be able to tell at a glance whether a bar is measuring their number or ours. */
-.macro-edit { margin-top: 14px; }
-/*
-  This is a control, so it looks like one.
-
-  It was grey uppercase 13px on a dark card - the same treatment as the section labels around it -
-  and the athlete who wanted 180 g of protein instead of the computed 160 reported that they could
-  not change it. They could: this opens four number boxes that accept up to 500 g, and have done
-  since the card was built. It simply did not read as something you could press, sitting under five
-  progress bars in the styling of a caption.
-
-  Accent text inside a bordered pill, at the same height as every other tap target. Nothing behind
-  it changed; the athlete can now see it is there.
-*/
-.macro-edit > summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  padding: 0 14px;
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  font-family: var(--cond);
-  font-size: 13px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
-.macro-edit > summary:hover { background: var(--accent-soft); }
-.macro-edit-custom {
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  padding: 1px 8px;
-  font-size: 12px;
-  letter-spacing: 1px;
-  color: var(--accent-text);
-}
-.macro-edit-form { margin-top: 12px; }
+/* ---------- the athlete's own ceilings, in their sheet ---------- */
 .macro-edit-form input { margin-bottom: 10px; }
 .macro-edit-hint { margin: 2px 0 14px; font-size: 12.5px; line-height: 1.5; }
 
@@ -8539,66 +8464,16 @@ input, select, textarea { color-scheme: inherit; }
 .fill-95 { width: 95%; }
 .fill-100 { width: 100%; }
 
-/* ---------- log a meal ----------
-   One row: camera, description, send. The camera is a label wrapping a hidden file input,
-   so tapping the square opens it with no script at all. */
 /*
-  Logging a meal, folded behind a "+".
-
-  Closed it is one row: a round plus and the words, 44px tall because that is the thumb minimum.
-  Open it is the camera, the field, the send arrow and what it costs, unchanged - the fold is the
-  only thing that changed, and the form inside still posts with HTMX or without it.
+  La riga che registra un pasto, nel suo foglio (26/09, taglio 6): la macchina fotografica e il campo.
+  Il salva e «Analizza foto» stanno nella barra in fondo al foglio, come ogni salva. Il campo prende
+  quello che resta dopo la macchina fotografica: «il box di scrittura deve essere largo quanto il box
+  totale, meno un bordo a dx uguale al bordo che c'e' a sx».
 */
-.meal-log { margin-top: 18px; }
-.meal-log > summary {
+.meal-row-fields {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  cursor: pointer;
-  list-style: none;
-  font-family: var(--cond);
-  font-size: 13px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-.meal-log > summary::-webkit-details-marker { display: none; }
-.meal-log > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* The plus turns into a minus when it is open, so the control says what pressing it does. */
-.meal-log-plus {
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid var(--accent-line);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  line-height: 0;
-  padding-bottom: 2px;
-}
-.meal-log[open] .meal-log-plus::after { content: "\2212"; }
-.meal-log:not([open]) .meal-log-plus::after { content: "+"; }
-/*
-  La riga che registra un pasto: macchina fotografica, campo, freccia - e, quando una foto e' stata
-  scelta, "Analizza foto" SOTTO, a tutta larghezza.
-
-  flex-wrap, ed e' quello che rende possibile la riga giusta: "il box di scrittura deve essere largo
-  quanto il box totale, meno un bordo a dx uguale al bordo che c'e' a sx". Con i quattro comandi su
-  una riga sola il campo si stringeva a settanta pixel - nel segnaposto ci stava "IMG_" e basta - e
-  la riga usciva dal bordo destro della carta, che con overflow-x: clip vuol dire tagliata e non
-  scorribile. Misurato in un riquadro largo 292, cioe' la carta su un telefono da 360.
-*/
-.meal-form {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
 }
 .meal-photo {
   flex: 0 0 auto;
@@ -8623,11 +8498,8 @@ input, select, textarea { color-scheme: inherit; }
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
-/* flex-basis 0 e non auto, ed e' quello che tiene i tre comandi sulla prima riga: con la base
-   automatica il campo parte largo quanto il proprio segnaposto, e in un contenitore che va a capo
-   quella larghezza manda a capo prima la freccia e poi il campo stesso - tre comandi, tre righe.
-   Da zero, il campo si prende quello che resta dopo la macchina fotografica e la freccia, che e'
-   anche la larghezza chiesta: tutto il riquadro meno un bordo per parte. */
+/* flex-basis 0 e non auto: con la base automatica il campo parte largo quanto il proprio segnaposto e
+   spinge fuori la macchina fotografica. Da zero, si prende quello che resta. */
 .meal-field { flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: center; }
 .meal-form input[type="text"] { flex: 1 1 0; min-width: 0; margin: 0; }
 /* La X sta DENTRO alla casella, all'estremo destro, e il testo le lascia il posto invece di
@@ -8668,150 +8540,11 @@ input, select, textarea { color-scheme: inherit; }
    file viene scelto, e la toglie quando viene levato; senza script il segnaposto resta quello che
    era e il modulo funziona come prima. */
 .meal-form input.has-photo::placeholder { color: var(--ink); opacity: 1; }
-.meal-send {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #12000a;
-  cursor: pointer;
-}
-.meal-send:hover { filter: brightness(1.08); }
-/*
-  "Analizza foto", su una riga sua sotto al campo.
-
-  Due giri su questo bottone, e vale la pena scriverli tutti e due perche' il secondo sembra il
-  primo al contrario e non lo e'.
-
-  E' partito a tutta larghezza SULLA STESSA RIGA (niente flex-wrap, width: 100%), e li' schiacciava
-  la macchina fotografica, il campo e la freccia contro una lastra rosa - lo screenshot che l'ha
-  fatto cambiare. E' stato quindi stretto alla larghezza della propria etichetta, "un comando in
-  piu' nella riga, non una riga nuova": giusto finche' la riga era di tre.
-
-  Di quattro non ci sta. Il campo scendeva a settanta pixel - "IMG_" e poi niente - e l'ultimo
-  bottone usciva dalla carta. Adesso la riga va a capo e il bottone prende la riga di sotto tutta
-  intera: non schiaccia niente, perche' sopra non c'e' piu' nessuno. Le due cose che sembravano in
-  conflitto lo erano solo finche' i comandi stavano per forza sulla stessa riga.
-*/
-.meal-analyse {
-  flex: 1 0 100%;
-  /* margin restated, because .btn sets a top margin written for the full-width buttons that are
-     most of them; qui la distanza dalla riga sopra la da' il gap del contenitore. */
-  margin: 0;
-  height: 44px;
-  min-height: 44px;
-  padding: 0 12px;
-  font-size: 12px;
-  letter-spacing: .8px;
-  white-space: nowrap;
-}
-
-.meal-list { list-style: none; margin: 14px 0 0; padding: 0; }
-.meal-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 0;
-  border-top: 1px solid var(--line-soft);
-}
-.meal-row-main { min-width: 0; }
-.meal-row-text { display: block; font-size: 14px; }
-/* The meal and what it cost, on one line: the name takes the room it needs, the calories sit at the
-   right where a list of them can be scanned down. */
-.meal-row-line { display: flex; align-items: baseline; gap: 10px; }
-.meal-row-line .meal-row-text { flex: 1 1 auto; min-width: 0; }
-.meal-row-kcal {
-  flex: 0 0 auto;
-  font-family: var(--cond);
-  font-size: 13px;
-  color: var(--accent-text);
-  white-space: nowrap;
-}
-/* Under it, the context. No longer uppercase: it was three uppercase items under every meal of the
-   day, which reads as three labels rather than as an aside - and uppercase is what you set a short
-   label in, not a line of running text. */
-.meal-row-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 2px;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: .4px;
-  color: var(--mut2);
-}
-.meal-row-source { color: var(--mut); }
-/* Free, and said in the accent so it reads as a small win rather than another grey label. The
-   athlete is being asked to economise on AI interactions; this is the only place the application
-   can show them what economising looked like. */
-.meal-row-reused { color: var(--accent-text); }
-
-/* The pencil and the cross, side by side. The pencil first: correcting is the common act and
-   deleting the rare one, because an estimate off a photograph is usually wrong in one number. */
-.meal-row-actions { display: flex; align-items: flex-start; gap: 2px; flex: 0 0 auto; }
-.meal-edit > summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* 44px of target around a 15px icon: this sits beside a delete button, and a mis-tap here costs
-     the athlete the entry they were trying to fix. */
-  min-width: 44px;
-  min-height: 44px;
-  color: var(--mut);
-  cursor: pointer;
-  list-style: none;
-}
-.meal-edit > summary::-webkit-details-marker { display: none; }
-.meal-edit > summary:hover { color: var(--accent-text); }
-.meal-edit[open] > summary { color: var(--accent-text); }
-/* Out of the row and across the card once open: six labelled boxes cannot live in a column beside
-   a description, and squeezing them there is how a correction form becomes unusable on a phone. */
-.meal-edit[open] {
-  position: relative;
-  z-index: 1;
-}
-.meal-edit-form {
-  position: absolute;
-  right: 0;
-  top: 44px;
-  width: min(300px, calc(100vw - 64px));
-  display: grid;
-  gap: 6px;
-  padding: 12px;
-  border: 1px solid var(--accent-line);
-  border-radius: 12px;
-  /*
-    --panel, and it used to say --card. There is no --card token in this stylesheet and there never
-    has been, so the declaration resolved to nothing and the panel was transparent: reported with a
-    screenshot of the correction form floating over the meal list, both legible and neither readable.
-    --panel is the token the other floating surfaces use, and it is opaque for exactly this reason.
-  */
-  background: var(--panel);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, .55);
-  text-align: left;
-}
-.meal-edit-form label {
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
-/* One field now, and it is a textarea: a meal reads "150 g di carne di manzo grigliata e 100 g di
-   hamburger di pollo", which a one-line box on a 390px phone showed about half of - and the half it
-   cut off was the end, where the second food and its weight are. resize: vertical because the panel
-   is absolutely positioned and a sideways drag would take the field out past its own edge. */
-.meal-edit-form input,
-.meal-edit-form textarea { width: 100%; }
+/* La textarea della correzione, nel suo foglio: una frase con due alimenti e i loro grammi. */
 .meal-edit-form textarea {
+  width: 100%;
   resize: vertical;
-  min-height: 72px;
+  min-height: 88px;
   font: inherit;
   line-height: 1.4;
 }
@@ -8828,7 +8561,7 @@ input, select, textarea { color-scheme: inherit; }
 .meal-advice {
   margin: 10px 0 0;
   padding: 8px 10px;
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--accent-text);
   border-radius: 0 8px 8px 0;
   background: var(--field);
   font-size: 13px;
@@ -8844,70 +8577,7 @@ input, select, textarea { color-scheme: inherit; }
   text-transform: uppercase;
 }
 
-/* A compact door from today's consumed totals to what the athlete planned to eat. The whole row is
-   one touch target; the second line explains the destination before navigation. */
-.nutrition-plan-shortcut {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "title arrow"
-    "hint arrow";
-  align-items: center;
-  gap: 2px 12px;
-  min-height: 56px;
-  margin: 7px 0 2px;
-  padding: 9px 12px;
-  border: 1px solid var(--accent-line);
-  border-radius: 12px;
-  background: var(--accent-soft);
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.nutrition-plan-shortcut:hover {
-  border-color: var(--accent-text);
-  text-decoration: none;
-}
-.nutrition-plan-shortcut:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-.nutrition-plan-shortcut-title {
-  grid-area: title;
-  color: var(--accent-text);
-  font-size: 14.5px;
-  font-weight: 700;
-}
-.nutrition-plan-shortcut-hint {
-  grid-area: hint;
-  color: var(--mut);
-  font-size: 11.5px;
-  line-height: 1.35;
-}
-.nutrition-plan-shortcut-arrow {
-  grid-area: arrow;
-  color: var(--accent-text);
-  font-size: 20px;
-  transition: transform 120ms ease;
-}
-.nutrition-plan-shortcut:hover .nutrition-plan-shortcut-arrow { transform: translateX(3px); }
-@media (prefers-reduced-motion: reduce) {
-  .nutrition-plan-shortcut-arrow { transition: none; }
-}
-
-/* ---------- the week behind ---------- */
-.nutrition-history { margin-top: 14px; }
-.nutrition-history > summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--mut);
-  cursor: pointer;
-}
+/* ---------- the week behind, in its sheet ---------- */
 .nutrition-history-list { list-style: none; margin: 4px 0 0; padding: 0; }
 .nutrition-history-row {
   display: flex;
@@ -9157,9 +8827,6 @@ input, select, textarea { color-scheme: inherit; }
    .box-chat-ask below is what draws the second.
 */
 
-/* The head inside a <summary> has to be a block, or the eyebrow and the title
-   sit on one line beside the disclosure triangle. */
-.nutrition-summary-head { display: block; flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
 .macro-name { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .macro-name > .ico { width: 14px; height: 14px; color: var(--mut); }
 .set-label > .ico { width: 13px; height: 13px; color: var(--ico-tint, var(--accent)); }
@@ -9718,84 +9385,13 @@ body.is-dragging-session * {
   not two. What differs is only that there can be forty columns instead of seven, so they are allowed
   to be narrow and the labels are turned to fit.
 */
-/* Il campo e la sua unita' su una riga, il pulsante sotto e largo quanto la carta.
-
-   Chiesto cosi': "il bottone peso deve essere sotto la input non di lato". Ed e' giusto anche per
-   come si usa: si scrive un numero con la tastiera aperta, e un pulsante accanto al campo finisce
-   stretto - quello che restava dopo il numero e il "kg" - proprio mentre e' l'unica cosa da premere
-   dopo. Sotto e a tutta larghezza e' un bersaglio che non si sbaglia col pollice. */
-.weight-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 8px 10px;
-}
-.weight-row input {
-  min-width: 0;
-  min-height: 44px;
-}
-.weight-row .btn {
-  grid-column: 1 / -1;
-  width: 100%;
-  margin-top: 4px;
-}
-.weight-unit { font-family: var(--cond); font-size: 13px; color: var(--mut); }
 .weight-note { margin-top: 8px; font-size: 12px; line-height: 1.5; }
-
-/* ---------- il collegamento al peso obiettivo ----------
-
-   Nasce come .sync-line - stessa forma tappabile, stessa freccina - ma qui non e' una riga di
-   servizio in fondo a una pagina: e' il numero verso cui si sta andando, sotto il numero di oggi.
-   Chiesto cosi': "deve avere un leggero margine alto e deve essere piu' colorata e leggermente piu'
-   grande".
-
-   Quindi staccata da sopra, con lo sfondo dell'accento invece del solo bordo grigio, e un filo piu'
-   alta e piu' leggibile della riga da cui eredita. Il colore viene dai token dell'accento, cosi'
-   segue la palette scelta - compresa quella bianco/nero - senza un solo valore scritto a mano.
-
-   Le due classi insieme nel selettore non sono un vezzo: .sync-line arriva piu' avanti nel foglio e
-   con una classe sola vincerebbe lei su colore, bordo e dimensioni. */
-.sync-line.weight-target-link {
-  margin-top: 14px;
-  min-height: 50px;
-  padding: 0 16px;
-  font-size: 13.5px;
-  background: var(--accent-soft);
-  border-color: var(--accent-line);
-  color: var(--accent-ink);
-}
-.sync-line.weight-target-link:hover {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
 
 .weight-now { display: flex; align-items: baseline; gap: 6px; margin: 0 0 10px; }
 .weight-now-value { font-size: 40px; font-weight: 700; color: var(--accent-text); line-height: 1; }
 .weight-now-unit { font-family: var(--cond); font-size: 14px; color: var(--mut); }
-.weight-now-day { margin-left: auto; font-family: var(--cond); font-size: 12px; color: var(--mut); }
 
-.weight-changes { list-style: none; margin: 0 0 10px; padding: 0; }
-.weight-changes li {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 14px;
-}
-.weight-changes li:last-child { border-bottom: none; }
-.weight-change-span {
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1px;
-  color: var(--mut);
-  min-width: 96px;
-}
-.weight-change-word { color: var(--txt); }
-.weight-change-size { margin-left: auto; font-weight: 600; color: var(--accent-text); }
-.weight-target { margin: 0 0 12px; font-size: 13px; color: var(--mut); }
-.weight-empty { margin-top: 12px; }
+.weight-empty { margin: 0 0 16px; }
 
 /*
   Il grafico delle pesate: punti uniti da una linea, su un asse fisso da 0 a 100 kg.
@@ -11448,7 +11044,6 @@ a.session-title-link:focus-visible {
 .card-fold > summary,
 .advice-more > summary,
 .last-session-more > summary,
-.nutrition-history > summary,
 .memory-edit > summary,
 .session-bars > summary {
   display: flex;
@@ -11474,19 +11069,16 @@ a.session-title-link:focus-visible {
 .card-fold > summary::-webkit-details-marker,
 .advice-more > summary::-webkit-details-marker,
 .last-session-more > summary::-webkit-details-marker,
-.nutrition-history > summary::-webkit-details-marker,
 .memory-edit > summary::-webkit-details-marker,
 .session-bars > summary::-webkit-details-marker { display: none; }
 .card-fold > summary:hover,
 .advice-more > summary:hover,
 .last-session-more > summary:hover,
-.nutrition-history > summary:hover,
 .memory-edit > summary:hover,
 .session-bars > summary:hover { color: var(--accent); }
 .card-fold > summary:focus-visible,
 .advice-more > summary:focus-visible,
 .last-session-more > summary:focus-visible,
-.nutrition-history > summary:focus-visible,
 .memory-edit > summary:focus-visible,
 .session-bars > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -11499,7 +11091,6 @@ a.session-title-link:focus-visible {
    dire cosa succede a premerla. */
 .advice-more > summary::after,
 .last-session-more > summary::after,
-.nutrition-history > summary::after,
 .memory-edit > summary::after,
 .session-bars > summary::after {
   content: "";
@@ -11513,12 +11104,11 @@ a.session-title-link:focus-visible {
 }
 .advice-more[open] > summary::after,
 .last-session-more[open] > summary::after,
-.nutrition-history[open] > summary::after,
 .memory-edit[open] > summary::after,
 .session-bars[open] > summary::after { transform: rotate(-135deg) translateY(3px); }
 @media (prefers-reduced-motion: reduce) {
   .advice-more > summary::after, .last-session-more > summary::after,
-  .nutrition-history > summary::after, .memory-edit > summary::after { transition: none; }
+  .memory-edit > summary::after { transition: none; }
 }
 
 /*
@@ -12462,13 +12052,17 @@ a.session-title-link:focus-visible {
 .record-tile.plan-row,
 .record-tile.plan-way,
 .record-tile.history-tile,
-.record-tile.job-row { padding: 0; gap: 0; }
+.record-tile.job-row,
+.record-tile.body-row,
+.record-tile.meal-row { padding: 0; gap: 0; }
 .home-today .record-tile > .record-open,
 .record-tile.event-row > .record-open,
 .record-tile.agenda-row > .record-open,
 .record-tile.plan-way > .record-open,
 .record-tile.history-tile > .record-open,
-.record-tile.job-row > .record-open {
+.record-tile.job-row > .record-open,
+.record-tile.body-row > .record-open,
+.record-tile.meal-row > .record-open {
   align-self: stretch;
   gap: 8px;
   padding: 12px 10px 12px 12px;
@@ -12695,7 +12289,7 @@ a.session-title-link:focus-visible {
    pollice - quindi lo stacco sopra puo' essere piccolo senza che si attacchi a niente. Dodici
    sommati ai suoi quarantaquattro lo allontanavano piu' del dovuto dalla cosa che apre. */
 :where(details.card-fold, details.advice-more, details.last-session-more,
-       details.nutrition-history, details.memory-edit, details.session-bars) { margin-top: 6px; }
+       details.memory-edit, details.session-bars) { margin-top: 6px; }
 
 /*
   Il binario dell'accento su tutto cio' che si apre.
@@ -12731,16 +12325,11 @@ a.session-title-link:focus-visible {
 */
 details.card-fold:not(.card)[open],
 details.last-session-more[open],
-details.nutrition-history[open],
 details.memory-edit[open],
 details.session-bars[open],
 details.explain[open],
-details.macro-edit[open],
 details.planned-edit[open],
 details.propose-card[open],
-details.meal-log[open],
-details.meal-more[open],
-details.meal-edit[open],
 details.diet-alt[open],
 details.danger-zone[open],
 details.session-when[open],
@@ -12751,16 +12340,11 @@ details.proposal-move-by-hand[open] {
 }
 details.card-fold:not(.card)[open] > summary,
 details.last-session-more[open] > summary,
-details.nutrition-history[open] > summary,
 details.memory-edit[open] > summary,
 details.session-bars[open] > summary,
 details.explain[open] > summary,
-details.macro-edit[open] > summary,
 details.planned-edit[open] > summary,
 details.propose-card[open] > summary,
-details.meal-log[open] > summary,
-details.meal-more[open] > summary,
-details.meal-edit[open] > summary,
 details.diet-alt[open] > summary,
 details.danger-zone[open] > summary,
 details.session-when[open] > summary,
@@ -12782,8 +12366,6 @@ details.proposal-move-by-hand[open] > summary {
   padding-left: 16px;
 }
 
-/* Il pulsante dei target nutrizionali resta appena dentro il binario quando il pannello e' aperto. */
-details.macro-edit[open] > summary { margin-left: -8px; }
 
 /*
   La spunta che conferma di aggiungere in fondo a una scheda che ha gia' degli esercizi.
@@ -12865,38 +12447,6 @@ details.macro-edit[open] > summary { margin-left: -8px; }
    il secondo dal primo e stacca l'ultimo dal saluto - e vale per tutti e tre gli avvisi della
    home, non solo per quello del peso. */
 .app-shell > .setup-banner { margin-bottom: 10px; }
-.weight-reminder-summary .card-h {
-  color: var(--accent-text);
-  text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 32%, transparent);
-}
-
-
-/* The weight schedule is the first, compact disclosure on /weight. Native <details> keeps it
-   operable without JavaScript; the arrow and focus treatment match the other app disclosures. */
-.weight-reminder-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  list-style: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.weight-reminder-summary::-webkit-details-marker { display: none; }
-.weight-reminder-summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-.weight-reminder-card[open] > .weight-reminder-summary { margin-bottom: 14px; }
-.weight-reminder-card[open] > .weight-reminder-summary .session-detail-mark {
-  transform: rotate(-135deg) translateY(3px);
-}
-.weight-reminder-content { min-width: 0; }
-@media (prefers-reduced-motion: reduce) {
-  .weight-reminder-summary .session-detail-mark { transition: none; }
-}
-
 /* A scanned weekly diet is seven closed visual blocks, never one uninterrupted meal stream. */
 .diet-plan-day + .diet-plan-day { margin-top: 18px; }
 .diet-plan-day-label {
@@ -12976,27 +12526,6 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 .diet-edit-save { width: 100%; margin-top: 12px; }
 
 
-/* The scanner is a native disclosure and deliberately has no open attribute in the template. */
-.diet-scan-summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  cursor: pointer;
-  list-style: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.diet-scan-summary::-webkit-details-marker { display: none; }
-.diet-scan-summary .card-h { flex: 1 1 auto; margin: 0; }
-.diet-scan-summary .session-detail-mark { flex: 0 0 auto; }
-.diet-scan-card[open] > .diet-scan-summary {
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line-soft);
-}
-.diet-scan-card[open] > .diet-scan-summary .session-detail-mark {
-  transform: rotate(-135deg) translateY(3px);
-}
-.diet-scan-content { padding-top: 2px; }
 .diet-edit-alternative {
   display: block;
   margin-top: 12px !important;
@@ -13008,12 +12537,6 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   resize: vertical;
 }
 
-
-/* Only the profession word carries the selected theme; the rest of the heading stays neutral. */
-.diet-scan-heading-accent {
-  color: var(--accent-text);
-  text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 42%, transparent);
-}
 
 /* ---------- Coach raised the load (progression) ----------
    La freccia accanto a un esercizio su cui il coach ha alzato il carico, and the confirm/keep prompt shown during the
@@ -14236,8 +13759,7 @@ button.btn-primary,
 button.plan-new,
 a.plan-new,
 button.plan-set-plus,
-button.chat-send,
-button.meal-send {
+button.chat-send {
   --solid: var(--accent);
   --button-glow: var(--glow-accent-strong);
 }
@@ -16008,3 +15530,199 @@ button.session-share {
 }
 /* Tolto per oggi: la carta resta, spenta come un esercizio finito, e senza serie da spuntare. */
 .session-exercise.is-left-out > .session-exercise-head { opacity: .6; }
+
+/* ---------- corpo e cibo (taglio 6, mock 14, 14b, 15, 15b e 18, 26/09) ----------
+
+   /weight, /diet con il monitor del cibo, la porta del cibo sulla home. Le righe sono quelle della casa
+   (il gruppo `.record-tile.body-row` e `.meal-row` sta nelle regole comuni, piu' su); qui solo quello che
+   hanno in piu'. Colori solo con i gettoni, e su fondo chiaro l'accento da leggere. */
+
+/* Il titolo di una sezione della pagina, fuori dalle carte: «I pasti di oggi», «Il piano del
+   nutrizionista», «Impostazioni». La misura di un titolo di carta, perche' e' lo stesso grado. */
+.page-section-h {
+  margin: 26px 0 10px;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+/* Il comando della pagina sotto il titolo, a tutta larghezza e alto quanto un pollice: «Registra il
+   peso», «Aggiungi un pasto». Un antenato nel selettore: `.btn` da sola perde contro le regole dei
+   bottoni che vengono dopo. */
+.app-shell > .weight-new,
+.app-shell > .meal-new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 16px;
+}
+.app-shell > .nutrition-unavailable { margin: 0 0 16px; }
+
+/* ---------- /weight: la carta di oggi ---------- */
+.weight-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.weight-today .weight-now-value { font-size: 44px; }
+/* I due cambi come pastiglie, che vanno a capo se non ci stanno. Il bordo e il fondo nel gemello da
+   leggere dell'accento: --accent-line e --accent-soft con volt nel chiaro sono un bordo giallo pallido
+   su bianco, e la pastiglia non si vedeva (critica della pagina, E5). */
+.weight-changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.weight-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px 0 9px;
+  border: 1px solid color-mix(in srgb, var(--accent-text) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-text) 8%, transparent);
+  font-size: 13.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.weight-change > .ico { display: block; width: 17px; height: 17px; color: var(--accent-text); }
+.weight-change > b { font-weight: 600; color: var(--accent-text); }
+.weight-change-steady { padding-left: 12px; }
+.weight-change-steady > b { color: var(--ink-2); }
+.weight-too-soon { margin: 10px 0 0; }
+.weight-target {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+/* ---------- /weight: il foglio «Pesati oggi» ---------- */
+.weight-sheet-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+/* Il numero grande, al centro: e' l'unica cosa del foglio. input + classe, per battere la regola
+   globale dei campi (la trappola di casa). Almeno 16 punti, o iOS ingrandisce la pagina. */
+input.weight-sheet-field {
+  width: 7ch;
+  min-height: 56px;
+  padding: 6px 10px;
+  font-size: 34px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.weight-sheet-unit { font-family: var(--cond); font-size: 18px; color: var(--mut); }
+.weight-last { margin: 10px 0 0; text-align: center; font-size: 13px; }
+
+/* ---------- le righe del corpo e del cibo ---------- */
+/* A destra lo stato o il numero di una riga di impostazioni: «60,0 kg», «Ogni giorno», «Spento». */
+.record-tile.body-row .record-state { min-width: 44px; max-width: 42%; }
+
+/* Il segno del cibo nelle righe nell'accento del testo: .ico-intake da' il terzo colore, e con volt nel
+   chiaro e' quasi bianco su bianco (critica della pagina, E8). La regola della casa per una sagoma
+   generica. */
+.nutrition-door .record-ico .ico,
+.meal-row .record-ico .ico { --ico-tint: var(--accent-text); color: var(--ico-tint); }
+
+/* ---------- /diet: la pagina del cibo ---------- */
+.nutrition-page > .card + .card { margin-top: 14px; }
+/* La carta del coach e' una carta sua, e il commento perde quello che porta come piede di una carta:
+   il filo e lo spazio sopra (critica della pagina, E12). Il contenitore nel selettore, non un fratello. */
+.nutrition-coach > .box-comment {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.nutrition-meals .meal-advice { margin: 0 0 12px; }
+.meal-card { padding-top: 12px; padding-bottom: 12px; }
+.nutrition-meals-empty { margin: 0; }
+.nutrition-more { margin-top: 16px; }
+
+/* La riga di un pasto: la riga piccola in pezzi - l'ora non cede, la fonte e «riusato» ci stanno
+   intere o non ci stanno - con il punto che li separa scritto sul pezzo che separa. */
+.meal-row .record-sub {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .35em;
+  height: 1.4em;
+  overflow: hidden;
+}
+.meal-row .record-sub > * { flex: none; }
+.meal-row .meal-source::before { content: "\00b7\00a0"; }
+.meal-row .record-time > small {
+  margin-left: 2px;
+  font-family: var(--cond);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mut);
+}
+/* La X alta quanto la riga e larga 44: ogni punto della riga risponde - la regola dello storico
+   (taglio 5). Il collegamento stringe il suo margine a destra, e la X prende il resto. */
+.record-tile.meal-row > .record-open { padding-right: 4px; }
+.record-tile.meal-row > .meal-erase { align-self: stretch; }
+.record-tile.meal-row > .meal-erase .orb-x {
+  width: 44px;
+  height: auto;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  margin: 0;
+}
+/* «e altri N», sotto il pasto piu' nuovo. Senza il binario delle pieghe (26/09): dentro ci sono righe della
+   stessa lista, e il binario le spostava di 16 punti a destra - i segni e i nomi fuori colonna rispetto al
+   pasto sopra, misurato a 360 (35 contro 51). Una misura per elenco. */
+.meal-card .meal-more { margin-top: 6px; }
+.meal-card .meal-more .meal-list { margin-top: 10px; }
+
+.meal-help { margin: 10px 0 0; font-size: 13px; }
+.meal-form .nutrition-cost { margin-top: 8px; }
+
+/* Il piano del nutrizionista: il comando della scansione a tutta larghezza sotto il messaggio. */
+.diet-professional .diet-scan-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 14px;
+}
+.diet-scan-unavailable { margin: 12px 0 0; }
+.diet-plan-section .diet-empty { margin: 12px 0 0; }
+
+/* ---------- la porta del cibo sulla home ---------- */
+/* La riga dice la cifra della testata di /diet in due pezzi: l'etichetta cede con i puntini, la cifra
+   non cede mai. */
+.nutrition-door-sub { display: flex; gap: .5em; }
+.nutrition-door-label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nutrition-door-figure { flex: none; color: var(--ink-2); }
+/* Il + alto quanto la riga e largo 44, fratello del collegamento: nessuna striscia morta sopra e sotto.
+   Senza modello non c'e', e il collegamento prende la riga intera con il suo margine. */
+.record-tile.body-row > .nutrition-door-add {
+  align-self: stretch;
+  width: 44px;
+  height: auto;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  margin: 0 2px 0 0;
+  color: var(--accent-text);
+}
+.nutrition-door-plus { font-size: 28px; font-weight: 300; line-height: 1; }
+.record-tile.body-row.nutrition-door-alone > .record-open { padding-right: 12px; }
+.nutrition-door .meal-advice { margin: 12px 0 0; }

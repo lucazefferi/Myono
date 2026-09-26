@@ -11,6 +11,7 @@ import org.springframework.ui.Model;
 import app.hybrx.dto.BoxAdvice;
 import app.hybrx.dto.CalorieBalance;
 import app.hybrx.dto.MacroTargetForm;
+import app.hybrx.dto.NutritionDoor;
 import app.hybrx.model.DashboardBox;
 import app.hybrx.service.DailyEnergyService;
 import app.hybrx.service.DashboardCommentService;
@@ -21,14 +22,19 @@ import app.hybrx.service.UserService;
  * Everything the nutrition card reads, put on the model in one place.
  *
  * <p>It exists because of a bug this codebase has already shipped once and would ship again. The card
- * is drawn from two controllers — the page that holds it renders it, and every action on it
- * (logging, correcting, deleting, editing targets) swaps the fragment back on its own — so an
+ * is drawn from two controllers — {@code /diet} renders it with the page (since 26/09, taglio 6: it
+ * was the home's), and every action on it (logging, correcting, deleting, editing targets) swaps the
+ * fragment back on its own — so an
  * attribute added to one and not the other produces a control that is present on load and vanishes
  * the moment the athlete uses it. That is precisely how the photo button disappeared: it was added to
  * the GET and not to the swap, and it looked like an intermittent fault rather than a missing line.
  *
  * <p>So the list of what the card needs lives here, once, and both callers ask for it. A new field on
  * the card is one edit, and it is impossible for the two paths to disagree.
+ *
+ * <p><b>And the home's door</b> ({@link #putDoorOn}): the one row the home keeps, with the figure of
+ * the head of {@code /diet}. From the same day and the same balance the card is drawn from, here, so the
+ * door and the page cannot say two numbers.
  *
  * <p><b>In una transazione sola, di sola lettura.</b> Le letture della carta sono quattro servizi,
  * e ognuno apriva la sua transazione e rileggeva l'account: quattro volte la stessa riga di
@@ -54,6 +60,26 @@ public class NutritionCardModel {
         this.dailyEnergy = dailyEnergy;
         this.athlete = athlete;
         this.comments = comments;
+    }
+
+    /**
+     * The home's door, with the training the home has already read: the home reads today's energy for
+     * its «bruciate» tile, and reading it twice would be the same query twice in one render.
+     */
+    public void putDoorOn(Model model, UUID userId, int trainedKcal) {
+        var today = nutrition.today(userId);
+        boolean estimate = nutrition.isEstimateAvailable();
+        model.addAttribute("nutritionDoor",
+                NutritionDoor.of(today, new CalorieBalance(today.totalKcal(), trainedKcal), estimate));
+        // What the meal sheet on the home reads: whether it is drawn at all, and where it goes back.
+        model.addAttribute("nutritionEstimateAvailable", estimate);
+        model.addAttribute("mealBack", "/dashboard");
+    }
+
+    /** The home's door after a meal logged from it: the swap has no training read yet. */
+    public void putDoorOn(Model model, UUID userId) {
+        putDoorOn(model, userId, dailyEnergy.today(userId, athlete.profile().orElse(null),
+                athlete.stravaConnection() != null).trainedKcal());
     }
 
     /**
