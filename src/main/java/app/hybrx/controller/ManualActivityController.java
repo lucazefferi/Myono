@@ -12,13 +12,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /**
  * Writing down a session nothing recorded.
  *
- * <p>One endpoint, because the form itself needs none: it is a {@code <details>} on the dashboard
- * that opens in place, so there is no page to fetch and nothing to render before the athlete has
- * typed anything.
+ * <p>One endpoint, because the form itself needs none: it is a bottom sheet drawn with the page that
+ * holds it - the week card on the home, and the history ({@code fragments/manual-activity}) - so
+ * there is no page to fetch and nothing to render before the athlete has typed anything.
  *
- * <p>Straight back to the dashboard afterwards, with one line saying what happened. The entry the
- * athlete just made changes the strip above the button — the day gets its tick, the weekly targets
- * move — so the page they return to is the answer to what they did.
+ * <p>Back where it was written afterwards, with the figures the session came to. The home is the
+ * default: the entry changes the strip above the button - the day gets its tick, the weekly targets
+ * move - so the page they return to is the answer to what they did. From the history the sheet says
+ * so ({@code back=/sessions}), and the new row at the top of the list is the answer there. Until
+ * 26/09 every entry went to the home, and a refusal lost what had been typed: from the history, a
+ * walk of 5 km without a duration came back on the home as «Corsa, 0 km» (cut 5, D1).
  */
 @Controller
 public class ManualActivityController {
@@ -37,6 +40,12 @@ public class ManualActivityController {
      * <p>Every field arrives as a request parameter rather than a bound object: they are all strings
      * the service parses, and a binding failure on a number the athlete typed would be an error page
      * instead of the sentence telling them what to fix.
+     *
+     * <p>A refusal goes back with the sentence and with the form as it arrived ({@code manualTyped}),
+     * so the sheet opens again as it was written - the discipline, both wheels, the hours and minutes,
+     * the muscle groups, the words.
+     *
+     * @param back the page the sheet was on, from an allow-list ({@link #returnTo})
      */
     @PostMapping("/activities/manual")
     public String record(
@@ -47,20 +56,33 @@ public class ManualActivityController {
             @RequestParam(required = false) String durationMin,
             @RequestParam(required = false) List<String> areas,
             @RequestParam(required = false) String description,
+            @RequestParam(required = false) String back,
             RedirectAttributes redirect) {
 
-        ManualActivityService.Recorded recorded = manual.record(currentUser.get().id(),
-                new ManualActivityForm(sport, distanceKm, distanceM, durationH, durationMin,
-                        areas, description));
+        ManualActivityForm form = new ManualActivityForm(sport, distanceKm, distanceM, durationH,
+                durationMin, areas, description);
+        ManualActivityService.Recorded recorded = manual.record(currentUser.get().id(), form);
 
         if (!recorded.isSaved()) {
             redirect.addFlashAttribute("manualError", recorded.errorKey());
-            return "redirect:/dashboard";
+            redirect.addFlashAttribute("manualTyped", form);
+            return "redirect:" + returnTo(back);
         }
         // What the session came to, handed straight back rather than read out of the row that was
         // just written: the athlete asked the box to answer with the average speed and the energy
         // cost, and an answer that needs another query is an answer that can disagree with itself.
         redirect.addFlashAttribute("manualSaved", recorded.effort());
-        return "redirect:/dashboard";
+        return "redirect:" + returnTo(back);
+    }
+
+    /**
+     * Where the sheet was: the history when it says so, the home otherwise.
+     *
+     * <p>An allow-list and not the parameter itself, like {@code ActivityController}'s: a redirect to
+     * whatever the request asked for is an open redirect, and {@code back=//elsewhere} would bounce
+     * the athlete off this site with their session still warm.
+     */
+    private static String returnTo(String back) {
+        return "/sessions".equals(back) ? "/sessions" : "/dashboard";
     }
 }

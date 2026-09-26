@@ -189,9 +189,13 @@ public class StravaSyncService {
     /**
      * Imports one queued event. Called by the poller, outside Strava's request.
      *
-     * <p>An update replaces rather than patches: our row holds only figures Strava computes, so
-     * dropping it and re-reading is both simpler than field-by-field merging and correct for every
-     * field at once. Nothing of the athlete's own is attached to a Strava activity.
+     * <p>An update replaces rather than patches: dropping our row and re-reading is simpler than
+     * field-by-field merging, and correct for every figure Strava computes. <b>It is not free, and
+     * this javadoc used to say it was</b> ("nothing of the athlete's own is attached to a Strava
+     * activity"): since V119 the athlete's effective time lives on the row, and the laps and the
+     * charts hang on it. An activity that only Strava observed is deleted with all of them and comes
+     * back with a new id - an open page answers 404 - and renaming it on Strava is enough. Found
+     * reading the code on 26/09 (cut 5), not changed here: in DA-FARE §23, at the top of the cut's list.
      *
      * @throws IllegalStateException when the connection is gone, so the poller can settle the row
      *     rather than retry an import that can never succeed

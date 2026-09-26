@@ -120,10 +120,15 @@ public class WorkoutSessionController {
      * three barbell sessions and reasonably concluded the runs had not been recorded. They had
      * been; they were on a page the menu did not link to. {@link TrainingHistoryService} now
      * returns both kinds in one chronological list.
+     *
+     * <p>The sheet to write one by hand is on this page too, and it says so ({@code manualBack}): its
+     * save comes back here, and a refusal comes back here with what was typed. It went to the home
+     * whatever happened (26/09, cut 5, D1).
      */
     @GetMapping("/sessions")
     public String history(@RequestParam(defaultValue = "0") int page, Model model) {
         addHistory(model, page);
+        model.addAttribute("manualBack", "/sessions");
         return "session/list";
     }
 

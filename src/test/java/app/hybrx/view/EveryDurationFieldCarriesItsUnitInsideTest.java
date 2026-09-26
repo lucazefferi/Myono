@@ -67,7 +67,10 @@ class EveryDurationFieldCarriesItsUnitInsideTest {
             boxes++;
             assertThat(inputs.group()).as("a duration box").contains("th:placeholder=\"${unit}\"");
         }
-        assertThat(boxes).as("the two boxes of the fragment").isEqualTo(2);
+        // Tre dal 26/09: la numerica, quella di testo con il limite, e quella di testo con la forma
+        // del server (il tempo effettivo, dove «5.0» in una numerica era una pagina 404). Tutte con
+        // l'unita' dentro.
+        assertThat(boxes).as("the three boxes of the fragment").isEqualTo(3);
         assertThat(box).as("no unit written beside the figure").doesNotContain("time-box-unit");
     }
 }

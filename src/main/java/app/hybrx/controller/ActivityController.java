@@ -12,6 +12,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.hybrx.dto.ActivityDetail;
 import app.hybrx.dto.ActivityLaps;
+import app.hybrx.dto.EffectiveTimeForm;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.ActivityQueryService;
@@ -90,44 +91,45 @@ public class ActivityController {
      * The effective time, from the activity page (Davide, 25/09).
      *
      * <p>Three boxes - hours, minutes, seconds - and all three empty is going back to the device's
-     * time. Checked here as well as in the page: the boxes' own ranges (the browser's are a
-     * suggestion), and then {@link ActivityService#setEffectiveTime} for more than zero and no more than
-     * the elapsed time, on this athlete's activity only.
+     * time. Read as text, in the one form the page and the server share ({@link EffectiveTimeForm}),
+     * and then {@link ActivityService#setEffectiveTime} for more than zero and no more than the elapsed
+     * time, on this athlete's activity only.
+     *
+     * <p><b>A refusal comes back to its card as it was typed</b> (26/09, cut 5, D2): the sentence in
+     * {@code timeError}, the three boxes in {@code timeTyped}, and the anchor of the card, which is
+     * where the browser without a script lands; with the script the sentence carries
+     * {@code data-arrive-here}. It used to be a flash at the top of the page, 248 points above the
+     * screen, with the boxes empty - and «5.0» in a numeric box was a 404, the controller reading
+     * integers Spring cannot convert from that. The saved time is still the notice at the top, which
+     * appears and fades wherever the page is.
      */
     @PostMapping("/activities/{id}/time")
     public String setEffectiveTime(@PathVariable UUID id,
-            @RequestParam(name = "hours", required = false) Integer hours,
-            @RequestParam(name = "minutes", required = false) Integer minutes,
-            @RequestParam(name = "seconds", required = false) Integer seconds,
+            @RequestParam(name = "hours", required = false) String hours,
+            @RequestParam(name = "minutes", required = false) String minutes,
+            @RequestParam(name = "seconds", required = false) String seconds,
             RedirectAttributes redirectAttributes) {
         CurrentUser user = currentUserProvider.get();
-        Integer total = totalOf(hours, minutes, seconds);
-        boolean boxesInRange = inRange(hours, 0, 24) && inRange(minutes, 0, 59) && inRange(seconds, 0, 59);
-        ActivityService.TimeCorrection result = !boxesInRange
-                ? ActivityService.TimeCorrection.OUT_OF_RANGE
-                : activities.setEffectiveTime(user.id(), id, total);
-        if (result == ActivityService.TimeCorrection.OUT_OF_RANGE) {
-            redirectAttributes.addFlashAttribute("errorKey", "activity.time.refused");
-        } else {
-            // The pace and the load moved: every figure built on them is stale.
-            dashboard.invalidate(user.id());
-            redirectAttributes.addFlashAttribute("successKey",
-                    result == ActivityService.TimeCorrection.SAVED ? "activity.time.saved" : "activity.time.cleared");
+        EffectiveTimeForm typed = new EffectiveTimeForm(hours, minutes, seconds);
+        if (!typed.readable()) {
+            return refuse(id, typed, "activity.time.boxes", redirectAttributes);
         }
+        ActivityService.TimeCorrection result = activities.setEffectiveTime(user.id(), id, typed.totalSeconds());
+        if (result == ActivityService.TimeCorrection.OUT_OF_RANGE) {
+            return refuse(id, typed, "activity.time.refused", redirectAttributes);
+        }
+        // The pace and the load moved: every figure built on them is stale.
+        dashboard.invalidate(user.id());
+        redirectAttributes.addFlashAttribute("successKey",
+                result == ActivityService.TimeCorrection.SAVED ? "activity.time.saved" : "activity.time.cleared");
         return "redirect:/activities/" + id;
     }
 
-    /** Null when all three boxes are empty: the athlete handing the time back to the device. */
-    static Integer totalOf(Integer hours, Integer minutes, Integer seconds) {
-        if (hours == null && minutes == null && seconds == null) {
-            return null;
-        }
-        return (hours == null ? 0 : hours) * 3600 + (minutes == null ? 0 : minutes) * 60
-                + (seconds == null ? 0 : seconds);
-    }
-
-    private static boolean inRange(Integer value, int min, int max) {
-        return value == null || (value >= min && value <= max);
+    /** Back to the card of the time, with the sentence and what was typed. */
+    private static String refuse(UUID id, EffectiveTimeForm typed, String key, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("timeError", key);
+        redirect.addFlashAttribute("timeTyped", typed);
+        return "redirect:/activities/" + id + "#tempo";
     }
 
     /**

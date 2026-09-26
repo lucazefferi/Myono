@@ -3,7 +3,13 @@
   "Inserisci attività manualmente": una seduta che nessuno ha registrato.
 
   Sta sotto la striscia della settimana perche' e' li' che si vede il buco: il giorno senza spunta
-  e' quello in cui l'atleta ha camminato mezz'ora o ha fatto pesi senza aprire il tracker.
+  e' quello in cui l'atleta ha camminato mezz'ora o ha fatto pesi senza aprire il tracker. E nello
+  storico allenamenti, dove stanno gli altri ("stesse logiche di penna X e + anche in storico
+  allenamenti"): li' il modulo dice da dove parte (manualBack), e il salvataggio torna li'.
+
+  UN INVIO RESPINTO TORNA COM'ERA SCRITTO (manualTyped, in flash): la disciplina, le due rotelle, le
+  ore e i minuti, le zone, le parole. Tornava con "Corsa, 0 km", e sulla home anche quando era
+  partito dallo storico (26/09, taglio 5, D1). Senza un rifiuto il foglio e' quello di sempre.
 
   SI APRE DAL BASSO, come tutto quello che si scrive in questa applicazione: il foglio del check-up,
   con la testata ferma, il corpo che scorre e il salva in fondo. Era un <details> che si apriva in
@@ -71,6 +77,9 @@
         th:attr="data-sheet-autoopen=${manualError != null} ? '1' : null,
                  aria-label=#{manual.open}">
     <form th:action="@{/activities/manual}" method="post" class="manual-entry-form checkin-form">
+        <!--/* Da dove parte: il controller torna li' (una lista chiusa, non l'indirizzo com'e'). La
+             home non lo manda, e senza si torna sulla home, com'era. */-->
+        <input type="hidden" name="back" th:if="${manualBack != null}" th:value="${manualBack}">
         <header class="checkin-dialog-head">
             <div>
                 <h2 th:text="#{manual.open}">Add an activity by hand</h2>
@@ -92,10 +101,14 @@
 
             <label for="manual-sport" th:text="#{manual.field.sport}">Discipline</label>
             <select id="manual-sport" name="sport" data-manual-sport required>
-                <option value="RUNNING" th:text="#{sport.running}">Running</option>
-                <option value="WALKING" th:text="#{sport.walking}">Walking</option>
-                <option value="STRENGTH" th:text="#{sport.strength}">Gym</option>
-                <option value="OTHER" th:text="#{manual.sport.other}">Something else</option>
+                <option value="RUNNING" th:text="#{sport.running}"
+                        th:selected="${manualTyped != null and manualTyped.sport() == 'RUNNING'}">Running</option>
+                <option value="WALKING" th:text="#{sport.walking}"
+                        th:selected="${manualTyped != null and manualTyped.sport() == 'WALKING'}">Walking</option>
+                <option value="STRENGTH" th:text="#{sport.strength}"
+                        th:selected="${manualTyped != null and manualTyped.sport() == 'STRENGTH'}">Gym</option>
+                <option value="OTHER" th:text="#{manual.sport.other}"
+                        th:selected="${manualTyped != null and manualTyped.sport() == 'OTHER'}">Something else</option>
             </select>
 
             <!--/*
@@ -122,7 +135,7 @@
                                 th:attr="aria-label=#{manual.field.km.whole}">
                             <option th:each="value : ${#numbers.sequence(0, 99)}"
                                     th:value="${value}" th:text="${value}"
-                                    th:selected="${value == 0}">0</option>
+                                    th:selected="${manualTyped != null ? manualTyped.choseKm(value) : value == 0}">0</option>
                         </select>
                         <span class="manual-wheel-unit" th:text="#{unit.km}">km</span>
                     </span>
@@ -131,7 +144,7 @@
                                 th:attr="aria-label=#{manual.field.km.metres}">
                             <option th:each="value : ${#numbers.sequence(0, 900, 100)}"
                                     th:value="${value}" th:text="${value}"
-                                    th:selected="${value == 0}">0</option>
+                                    th:selected="${manualTyped != null ? manualTyped.choseMetres(value) : value == 0}">0</option>
                         </select>
                         <span class="manual-wheel-unit" th:text="#{unit.metres}">m</span>
                     </span>
@@ -142,6 +155,7 @@
             <div class="manual-field" data-manual-for="OTHER">
                 <label for="manual-what" th:text="#{manual.field.description}">What did you do?</label>
                 <input id="manual-what" name="description" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).MANUAL_ACTIVITY_DESCRIPTION}"
+                       th:value="${manualTyped?.description()}"
                        autocomplete="off" th:attr="placeholder=#{manual.field.description.hint}">
             </div>
 
@@ -155,7 +169,8 @@
                 <div class="checkin-area-chips">
                     <label class="checkin-area-chip"
                            th:each="area : ${T(app.hybrx.model.SorenessArea).values()}">
-                        <input type="checkbox" name="areas" th:value="${area.name()}">
+                        <input type="checkbox" name="areas" th:value="${area.name()}"
+                               th:checked="${manualTyped != null and manualTyped.ticked(area.name())}">
                         <span th:text="${#messages.msg(area.messageKey())}">Legs</span>
                     </label>
                 </div>
@@ -177,8 +192,8 @@
             */-->
             <p class="manual-field-label" th:text="#{manual.field.duration}">Duration</p>
             <div class="record-hms">
-                <span th:replace="~{fragments/time-box :: box('durationH', 'manual-h', #{unit.hours}, null, #{manual.field.duration.hours}, 12)}"></span>
-                <span th:replace="~{fragments/time-box :: box('durationMin', 'manual-min', #{unit.minutes}, null, #{manual.field.duration.minutes}, 720)}"></span>
+                <span th:replace="~{fragments/time-box :: box('durationH', 'manual-h', #{unit.hours}, ${manualTyped?.durationH()}, #{manual.field.duration.hours}, 12)}"></span>
+                <span th:replace="~{fragments/time-box :: box('durationMin', 'manual-min', #{unit.minutes}, ${manualTyped?.durationMin()}, #{manual.field.duration.minutes}, 720)}"></span>
             </div>
 
             <p class="manual-entry-note" th:text="#{manual.one-at-a-time}">

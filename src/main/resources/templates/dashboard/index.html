@@ -62,6 +62,11 @@
     <!--/* Il check-up appena salvato: dove si atterra dopo il salvataggio, sotto la testata. */-->
     <div class="alert alert-success" role="status" th:if="${checkUpSaved}"
          th:text="#{checkin.saved}">Daily check-up saved.</div>
+    <!--/* E quello che un altro gesto della home dice tornando qui: «Attività eliminata.» dalla carta
+         dell'ultima seduta, la risposta a «perché l'hai saltato?». La home non lo disegnava, e
+         l'attività spariva senza una parola (26/09, taglio 5, D5). */-->
+    <div class="alert alert-success" role="status" th:if="${successKey}"
+         th:text="#{${successKey}}">Deleted.</div>
 
     <div th:replace="~{fragments/readiness-hero :: hero}"></div>
 

@@ -15,14 +15,49 @@ import java.util.List;
  * metri"</i> — and the reason it is better than one field is that a distance somebody remembers is
  * never more precise than that: nobody typing a run from memory means 7,4832 km.
  *
+ * <p>Dal 26/09 viaggia anche nel flash di un invio respinto, perche' il foglio torni con quello che
+ * era stato scritto (taglio 5, D1): tornava con «Corsa, 0 km», e chi correggeva solo la durata
+ * salvava una corsa da zero chilometri. Il flash sta nella sessione HTTP, e quello che ci sta si puo'
+ * serializzare, come {@link PlannedSessionForm}.
+ *
  * @param distanceKm whole kilometres, as chosen
  * @param distanceM  the remainder in metres, in steps of one hundred
+ * @param areas      the muscle groups ticked, never null: a run sends none, and a null list was a
+ *                   {@code contains} on nothing when the refused sheet was drawn again
  */
 public record ManualActivityForm(
         String sport, String distanceKm, String distanceM,
         /** Le ore, dove ce ne sono: la durata si batte in due caselle come la distanza. */
         String durationH, String durationMin,
-        List<String> areas, String description) {
+        List<String> areas, String description) implements java.io.Serializable {
+
+    public ManualActivityForm {
+        areas = areas == null ? List.of() : List.copyOf(areas);
+    }
+
+    /**
+     * Se sulla rotella dei chilometri era stato scelto questo valore.
+     *
+     * <p>Qui e non nel template: le voci della rotella sono interi, il modulo arriva con stringhe, e
+     * in SpEL {@code 5 == '5'} e' falso - il foglio tornava a 0 km anche con il valore in flash.
+     */
+    public boolean choseKm(int value) {
+        return String.valueOf(value).equals(strip(distanceKm));
+    }
+
+    /** Lo stesso per la rotella dei metri. */
+    public boolean choseMetres(int value) {
+        return String.valueOf(value).equals(strip(distanceM));
+    }
+
+    /** Se questa zona era spuntata. */
+    public boolean ticked(String area) {
+        return areas.contains(area);
+    }
+
+    private static String strip(String typed) {
+        return typed == null ? null : typed.strip();
+    }
 
     /**
      * I minuti in tutto: ore per sessanta piu' i minuti.

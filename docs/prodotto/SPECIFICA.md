@@ -343,6 +343,13 @@ informativo senza vendor lock-in.
   > **[v4.12] (2026-09-25)** Il tempo effettivo era piegato dentro alla carta delle metriche
   > («Tempo effettivo 28:59» e una freccina) e sul telefono si leggeva come un altro numero, non come
   > un posto dove scrivere: *«il form per inserire il tempo effettivo deve essere più evidente»*.
+  >
+  > **[v4.30] (2026-09-26)** Le tre caselle sono **di testo, con la forma del server** (le ore da 0 a 24, i
+  > minuti e i secondi da 0 a 59, una o due cifre: `EffectiveTimeForm`) e una frase che dice cosa scrivere.
+  > Erano numeriche, e «5.0» o «1e1» - che il browser lascia partire - aprivano la pagina «non trovata».
+  > **Un tempo respinto torna nella sua carta** (`#tempo`), con la frase e con quello che era stato scritto:
+  > prima la frase stava in cima alla pagina, fuori schermo, e le caselle tornavano vuote. «Tempo salvato»
+  > resta l'avviso che compare in cima.
 - Header con metriche di sintesi; grafici temporali (Chart.js) per FC, passo/velocità,
   potenza, cadenza e quota, ove presenti nel file.
   > **[v4.8] (2026-09-24)** Promesso qui dall'inizio, disegnato solo da oggi: i grafici erano FC,
@@ -2560,6 +2567,17 @@ modifica di dipendenza+config, non di codice.
 > **[v4.28] (2026-09-26)** **Il tracker è la schermata 11 del mock, e la seduta finita la 10** (RF-14).
 > Nessuna rotta cambia (`/sessions/{id}`, in corso e finita). Fuori dalla pagina non cambia niente: la
 > carta della home con l'allenamento aperto usa le stesse classi del contatore e resta com'era.
+
+> **[v4.30] (2026-09-26)** **Lo storico, prima del suo ridisegno: i difetti** (`docs/DECISIONI.md`,
+> 2026-09-26 (8)). «Inserisci attività manualmente» aperto dallo storico torna sullo storico (il modulo
+> manda `back=/sessions`, che il server legge da una lista chiusa; senza, la home, com'era), e **un
+> rifiuto riapre il foglio com'era scritto**, sulla home e sullo storico: la disciplina, le due rotelle,
+> la durata, le zone, le parole. **Una pagina oltre la fine** (`/sessions?page=5` con diciassette
+> allenamenti) dice «Niente in questa pagina» con il collegamento all'ultima pagina con righe, e lì porta
+> anche «Più recenti»; «Nessun allenamento registrato» vale solo senza nessun allenamento. Lo storico e la
+> home dicono **«Attività eliminata.»**. L'icona condividi, sulla riga dello storico e sulla carta
+> dell'ultima seduta, è nell'accento da leggere (`--accent-text`): nel tema chiaro, con volt o tiffany,
+> non si vedeva.
 
 > **[v2.9] (2026-09-22)** **Anche lo storico allenamenti è fatto di tessere.** Le righe
 > `.plan-card-*` con i comandi nell'angolo sono diventate la tessera degli altri storici: sagoma

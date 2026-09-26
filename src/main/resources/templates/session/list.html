@@ -30,6 +30,10 @@
         </p>
     </div>
 
+    <!--/* «Attività eliminata.»: la pagina di un'attività, eliminata, torna qui con la frase in flash,
+         e lo storico non la disegnava - l'attività spariva senza una parola (26/09, taglio 5, D5). */-->
+    <div class="alert alert-success" role="status" th:if="${successKey}" th:text="#{${successKey}}">Deleted.</div>
+
     <div class="card">
         <div th:replace="~{fragments/workout-history :: historyList}">History.</div>
     </div>

@@ -8,8 +8,9 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/sessions})}">Back.</div>
 
+    <!--/* «Tempo salvato» o «Tornato al tempo del dispositivo»: l'avviso che compare in cima e sparisce,
+         dovunque sia la pagina. Il rifiuto no: sta nella carta del tempo, qui sotto. */-->
     <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
-    <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Refused.</div>
 
     <div class="card">
         <div class="detail-head">
@@ -78,21 +79,38 @@
       come un posto dove scrivere: "il form per inserire il tempo effettivo deve essere piu'
       evidente" (25/09), con la piega cerchiata. Adesso ha un titolo, dice a cosa serve, e il salva
       e' il comando pieno della carta. Dalla home ci porta "Vedi dettagli attivita'".
+
+      UN RIFIUTO SI LEGGE QUI, con quello che era stato scritto (timeError, timeTyped). Stava in cima
+      alla pagina, e con lo script la pagina tornava al pixel di prima: la frase 248 punti sopra lo
+      schermo, e le caselle vuote (26/09, taglio 5, D2). La frase porta data-arrive-here, e senza
+      script il redirect porta all'ancora della carta (#tempo; lo scarto sotto la barra lo da'
+      section[id]).
     */-->
-    <section class="card effective-time" th:if="${activity.durationSeconds() != null}">
+    <section class="card effective-time" id="tempo" th:if="${activity.durationSeconds() != null}">
         <h3 th:text="#{activity.time.label}">Effective time</h3>
         <p class="muted" th:text="#{activity.time.lead(${activity.recordedAsWritten()})}">
             Did the timer keep running through the rests? Write the real time. The device says 28:59.
         </p>
+        <p class="alert alert-error" data-arrive-here th:if="${timeError}" th:text="#{${timeError}}">
+            That time cannot be used.
+        </p>
         <form method="post" th:action="@{'/activities/' + ${activity.id()} + '/time'}">
             <!--/* Vuote finche' non c'e' un tempo effettivo, con dentro in grigio h, min, sec; il
                  tempo del dispositivo, da cui si parte, lo dice la riga sopra, e salvare senza
-                 scrivere niente e' tenerlo. */-->
+                 scrivere niente e' tenerlo. Dopo un rifiuto, quello che era stato scritto.
+
+                 Caselle di testo con la forma del server (EffectiveTimeForm): in una casella numerica
+                 «5.0» passava il browser, e il server rispondeva 404. */-->
+            <th:block th:with="boxMax=${T(app.hybrx.dto.TextLimits).TIME_BOX},
+                               hoursForm=${T(app.hybrx.dto.EffectiveTimeForm).HOURS_PATTERN},
+                               sixtyForm=${T(app.hybrx.dto.EffectiveTimeForm).SIXTY_PATTERN},
+                               boxSays=#{activity.time.boxes}">
             <div class="record-hms">
-                <span th:replace="~{fragments/time-box :: box('hours', 'activity-time-h', #{unit.hours}, ${activity.hoursPart()}, #{records.field.hours}, 24)}"></span>
-                <span th:replace="~{fragments/time-box :: box('minutes', null, #{unit.minutes}, ${activity.minutesPart()}, #{records.field.minutes}, 59)}"></span>
-                <span th:replace="~{fragments/time-box :: box('seconds', null, #{unit.seconds}, ${activity.secondsPart()}, #{records.field.seconds}, 59)}"></span>
+                <span th:replace="~{fragments/time-box :: formBox('hours', 'activity-time-h', #{unit.hours}, ${timeTyped != null} ? ${timeTyped.hours()} : ${activity.hoursPart()}, #{records.field.hours}, ${boxMax}, ${hoursForm}, ${boxSays})}"></span>
+                <span th:replace="~{fragments/time-box :: formBox('minutes', null, #{unit.minutes}, ${timeTyped != null} ? ${timeTyped.minutes()} : ${activity.minutesPart()}, #{records.field.minutes}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>
+                <span th:replace="~{fragments/time-box :: formBox('seconds', null, #{unit.seconds}, ${timeTyped != null} ? ${timeTyped.seconds()} : ${activity.secondsPart()}, #{records.field.seconds}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>
             </div>
+            </th:block>
             <p class="muted session-when-hint" th:text="#{activity.time.hint}">
                 It changes only the pace and the training load; the calories stay as they are.
             </p>

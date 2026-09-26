@@ -1415,6 +1415,36 @@ da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche
   173 punti e ne ha 165, accanto a «Esegui»): deciso il 26/09 (toccando, il nome è intero nel titolo).
   *Se non si fa:* resta così; la domanda a Luca è se «Esegui» debba scendere nella riga piccola.
 
+**Quinto taglio (5), storico e attività: prima i difetti, fatti il 26/09.** Prima del ridisegno, ognuno
+riprodotto sull'app di prova e corretto (`docs/DECISIONI.md`, 2026-09-26 (8)): «Inserisci attività
+manualmente» dallo storico che finiva sulla home e un rifiuto che perdeva i valori; il tempo effettivo
+respinto che tornava vuoto con la frase fuori schermo, e «5.0» che apriva la pagina non trovata; l'icona
+condividi invisibile nel chiaro; una pagina dello storico oltre la fine che diceva «nessun allenamento»;
+«Attività eliminata.» che non si vedeva sullo storico e sulla home.
+
+**In lista dopo i difetti dello storico (5)**, con il perché e il «se non si fa». **La prima è da dire a
+Luca**, ed è la più grave trovata nel taglio:
+- **Un evento `update` di Strava cancella e reimporta l'attività.** Basta che l'atleta la rinomini su
+  Strava (o cambi il tipo, la descrizione): `StravaSyncService.importQueued` fa `deleteImported`, e
+  `ActivityService.reconcileAfterSourceRemoval` cancella un'attività che viene solo da Strava; il poller la
+  reimporta con un id nuovo. Il javadoc diceva *«nothing of the athlete's own is attached to a Strava
+  activity»*, falso da V119 (corretto il 26/09). `AnEffectiveTimeSurvivesTheNextImportIT` prova solo il
+  rinvio dello stesso allenamento, non l'`update`. La correzione è un aggiornamento in posto dei numeri di
+  Strava (come fa già il rinvio), con una IT che manda un `update` su un'attività con il tempo effettivo e i
+  lap. *Se non si fa:* ogni volta che un atleta rinomina un'attività su Strava perde il tempo effettivo che
+  ha scritto, i lap e i grafici; il collegamento che aveva (la home, una pagina aperta, la cartolina) porta a
+  «pagina non trovata».
+- **`Activity` senza `@DynamicUpdate`.** `ActivityService.setEffectiveTime` salva l'entità intera, e
+  `fillGaps` (un secondo invio che riempie i buchi) anche: le due transazioni sulla stessa riga nello stesso
+  istante si riscrivono a vicenda, la forma della spunta persa del 4b (`src/main/java/CLAUDE.md`). Rara (una
+  pagina, un gesto), va fatta dopo la voce sopra, con una IT che intreccia le due come
+  `ATickIsNotLostToTheFieldLeftIT`. *Se non si fa:* il tempo effettivo salvato mentre arriva lo stesso
+  allenamento da un'altra sorgente può sparire, o togliere quello che l'altra ha scritto.
+- **`/activities/manual` non ha un limite di richieste**, e ogni salvataggio pubblica
+  `ActivityImportedEvent` (chiude una seduta programmata, invecchia i commenti della home). È così da prima,
+  e il taglio non cambia la frequenza. *Se non si fa:* una richiesta ripetuta a mano scrive quante attività
+  vuole e fa lavorare gli ascolti a ogni riga.
+
 ---
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
@@ -1468,6 +1498,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.12** | Dove finisce il consiglio generico sul cibo | **deciso da Davide e fatto** (25/09): vedi §13.12 | — |
 | **13.13** | Conferma dell'email prima di entrare | **in lista** (25/09): vedi §13.13 | un fornitore email (lo stesso della §13.8) e la decisione sull'attivazione a mano |
 | **13.14** | Il passo del Totale dei lap, con lap senza distanza | **in lista** (25/09): vedi §13.14 | — |
+| **§23, taglio 5** | **Un evento `update` di Strava cancella e reimporta l'attività** (il tempo effettivo, i lap e i grafici si perdono) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico (5)» | — |
 
 ### Le due voci ferme, per esteso
 

@@ -158,7 +158,9 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   ridisegno, da confermare con Luca (DA-FARE §23). Il foglio della scheda tiene ancora il punto, e gli
   altri campi decimali non ci sono ancora arrivati (DA-FARE §23). **Il recupero come il carico**: di testo,
   con `SetFields.REST_PATTERN`, secondi interi (in un numerico «1,5» era 15, e «60.0» passava il browser e
-  non il server).
+  non il server). **E il tempo effettivo** (taglio 5): tre caselle di testo con la forma di
+  `EffectiveTimeForm` (`time-box :: formBox`); in un numerico «5.0» passava il browser, e il server, che
+  leggeva interi, rispondeva con la pagina non trovata.
 
 **Un foglio a passi e' un foglio solo, completo nel markup.** Il primo e' «Fissa una gara o un
 evento» (`fragments/athlete-events :: eventSheet`, 25/09): tre `fieldset.event-step`, un modulo, due

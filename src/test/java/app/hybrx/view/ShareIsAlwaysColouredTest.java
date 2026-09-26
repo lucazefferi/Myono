@@ -38,6 +38,14 @@ import org.junit.jupiter.api.Test;
  * <p>Il riposo e il passaggio del dito sono due domande diverse e si chiedono tutte e due:
  * {@code .orb-x:hover} pesa 0-2-0, più di quanto pesasse ciascuna delle due regole giuste, e su un
  * telefono lo stato {@code :hover} resta appiccicato dopo il tocco.
+ *
+ * <p><b>Colorata e leggibile: {@code --accent-text}, non {@code --accent}</b> (taglio 5, D3, 26/09).
+ * Nel tema chiaro l'icona non si vedeva con cinque tavolozze su sette: misurato sulla riga dello
+ * storico, volt {@code rgb(215,255,46)} e tiffany {@code rgb(46,230,223)} su {@code rgb(246,246,248)}.
+ * {@code --accent} è il colore del riempimento; un segno su fondo chiaro è {@code --accent-text}, che
+ * nel chiaro si scurisce e nel buio è lo stesso colore. La regola è una per i due bottoni, quindi
+ * cambia anche la carta dell'ultima seduta sulla home, e solo nel chiaro: <i>«l'icona condividi deve
+ * essere sempre colorata»</i> vale per tutte e due.
  */
 class ShareIsAlwaysColouredTest {
 
@@ -49,7 +57,7 @@ class ShareIsAlwaysColouredTest {
             Set.of("rbtn", "orb-x", "session-share"));
 
     @Test
-    @DisplayName("il comando condividi vince con l'accento, da fermo e sotto al dito")
+    @DisplayName("il comando condividi vince con l'accento da leggere, da fermo e sotto al dito")
     void theShareCommandKeepsTheAccent() throws IOException {
         List<Regola> regole = regoleCheAssegnanoIlColore(senzaCommenti(Files.readString(CSS,
                 StandardCharsets.UTF_8)));
@@ -63,9 +71,9 @@ class ShareIsAlwaysColouredTest {
                                 sottoIlDito ? " (hover)" : "")
                         .isNotNull();
                 assertThat(vincitrice.colore())
-                        .as("%s%s: vince «%s», che non è l'accento", bottone,
+                        .as("%s%s: vince «%s», che non è l'accento da leggere", bottone,
                                 sottoIlDito ? " (hover)" : "", vincitrice.selettore())
-                        .isEqualTo("var(--accent)");
+                        .isEqualTo("var(--accent-text)");
             }
         }
     }

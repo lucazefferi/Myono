@@ -14349,12 +14349,18 @@ button.orb-x:active {
   qualcosa, non uno che toglie, e accanto a una X che resta nell'inchiostro il colore e' l'unica
   cosa che lo dice - chiesto cosi' la prima volta: «falla dello stesso colore dell'accento scelto
   per il tema».
+
+  COLORATA E LEGGIBILE: --accent-text, non --accent (26/09, taglio 5, D3). Nel tema chiaro l'icona
+  non si vedeva con cinque tavolozze su sette: misurato, volt rgb(215,255,46) e tiffany
+  rgb(46,230,223) su rgb(246,246,248). --accent e' il colore di un riempimento; un segno su fondo
+  chiaro e' --accent-text, che nel chiaro si scurisce e nel buio e' lo stesso colore. Vale per i due
+  bottoni, quindi anche per la carta dell'ultima seduta sulla home, e solo nel chiaro.
 */
 button.orb-x.history-share,
 button.orb-x.session-share,
 button.orb-x.history-share:hover,
 button.orb-x.session-share:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* L'anello del fuoco segue il segno, tondo: sul foglio che il server manda aperto il fuoco arriva

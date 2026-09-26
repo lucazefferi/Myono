@@ -31,5 +31,16 @@
        type="text" inputmode="numeric" autocomplete="off"
        th:name="${name}" th:id="${id}" th:maxlength="${max}"
        th:value="${value}" th:placeholder="${unit}">
+
+<!--/* E una casella di testo con una forma sua, la stessa del server (pattern), e la frase che dice cosa
+     scriverci (title, che la validazione di casa mostra sotto al campo): il tempo effettivo, dal 26/09.
+     Era una casella numerica, e «5.0» o «1e1» passavano il browser e non il server - una pagina 404
+     (EffectiveTimeForm). Limite, forma e frase li legge il chiamante con th:with: negli argomenti di un
+     frammento T(...) non si puo'. */-->
+<input th:fragment="formBox(name, id, unit, value, label, max, pattern, title)" class="time-box"
+       type="text" inputmode="numeric" autocomplete="off"
+       th:name="${name}" th:id="${id}" th:maxlength="${max}" th:pattern="${pattern}"
+       th:title="${title}" th:value="${value}" th:placeholder="${unit}"
+       th:attr="aria-label=${label}">
 </body>
 </html>

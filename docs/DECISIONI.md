@@ -206,6 +206,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (24) — I lap dell'orologio nel dettaglio dell'attività
 - 2026-09-26 (5) — Il tracker non perde più un carico
 - 2026-09-26 (7) — La spunta persa: il salvataggio del campo riscriveva la serie con la spunta di prima
+- 2026-09-26 (8) — Prima dello storico, i difetti: il foglio manuale che tornava sulla home, il tempo respinto che perdeva i valori, l'icona condividi nel chiaro, la pagina che diceva zero allenamenti
 
 ### Nutrizione, peso, check-up e salute
 
@@ -21889,3 +21890,81 @@ Con lei, il salvataggio scrive solo i campi che arrivano (`SetFields.parse` part
 
 **La regola** va in `src/main/java/CLAUDE.md`: un'entità che la stessa pagina salva da due gesti ha
 `@DynamicUpdate`, perché l'uscita da un campo e il tocco accanto partono insieme.
+
+## 2026-09-26 (8) — Prima dello storico, i difetti: il foglio manuale che tornava sulla home, il tempo respinto che perdeva i valori, l'icona condividi nel chiaro, la pagina che diceva zero allenamenti
+
+Il primo passo del taglio 5 (storico, attività, importazione: DA-FARE §23, `docs/lavoro/mock-mobile/PIANO.md`):
+**prima i difetti, in un commit loro, poi il ridisegno**, come il 4b. Il piano del taglio è stato attaccato da
+due scettici (la pagina; il server, le prove e i documenti) e le loro critiche sono accolte per intero. Ogni
+difetto è riprodotto sull'app di prova (Giulia, Chromium, 360 e 390, con e senza script), visto rosso in una
+prova, corretto. Qui niente del disegno cambia.
+
+**Prima, e ora.**
+- **«Inserisci attività manualmente» dallo storico finiva sulla home, e un rifiuto perdeva i valori** (D1).
+  Da `/sessions`, il «+», Camminata, 5 km, la durata vuota, «Salva»: si arrivava su `/dashboard`, il foglio si
+  riapriva con *«Indica quanti minuti è durata…»* e diceva **Corsa, 0 km**. Chi correggeva solo la durata
+  salvava una corsa da zero chilometri. `ManualActivityController.record` rimandava sempre alla home, e il
+  foglio non aveva niente in flash. Ora il modulo dello storico dice da dove parte (`back=/sessions`, che il
+  controller legge da una lista chiusa: tutto il resto, `//altrove` compreso, è la home, com'era) e un rifiuto
+  torna con `manualTyped`, il modulo così com'è arrivato: la disciplina, le due rotelle, le ore e i minuti, le
+  zone, le parole. Vale anche sulla home, dove il foglio cambia solo dopo un rifiuto. Tre trappole che il
+  piano non vedeva e la critica del server sì: **le rotelle hanno valori interi e il modulo stringhe, e in SpEL
+  `5 == '5'` è falso** (il confronto sta nel record, `choseKm`, `choseMetres`); **una corsa rifiutata non ha
+  zone**, e un `contains` su una lista nulla era un 500 (la lista nulla diventa vuota nel record); il flash sta
+  nella sessione, quindi `ManualActivityForm` si serializza, come `PlannedSessionForm`.
+- **Il tempo effettivo respinto tornava senza i valori, con la frase fuori schermo, e «5.0» era una pagina 404**
+  (D2, e le critiche). «2 h 5 min» su una corsa da 49:00: con lo script la pagina tornava al pixel di prima e
+  la frase stava in cima, 248 punti sopra lo schermo; con o senza, le caselle tornavano vuote. E le caselle
+  erano numeriche: il browser lascia partire «5.0» e «1e1», il controller leggeva interi, Spring non li
+  converte e la risposta era *pagina non trovata*, con i valori persi - la stessa forma del recupero del 4b. Ora:
+  - la frase sta **nella carta del tempo**, con `data-arrive-here`, e il redirect porta all'ancora della carta
+    (`#tempo`), così anche senza script si arriva lì; le caselle tornano con quello che era stato scritto
+    (`timeTyped`, `EffectiveTimeForm`, serializzabile);
+  - **le caselle sono di testo, con la forma del server nel campo**: le ore da 0 a 24, i minuti e i secondi da 0
+    a 59, una o due cifre (`EffectiveTimeForm.HOURS_PATTERN`, `SIXTY_PATTERN`, `TextLimits.TIME_BOX`), e il
+    `title` che dice cosa scrivere. Quello che il campo lascia partire il server lo legge, e quello che il campo
+    ferma il server lo rifiuta con la stessa frase (*«Ore, minuti e secondi in numeri interi, senza virgola…»*),
+    anche «75» nei minuti, che prima prendeva la frase sbagliata («deve essere più di zero e non più lungo
+    dell'intera attività»). La prova lo controlla valore per valore, dal `pattern` della pagina resa alla
+    risposta del controller per HTTP;
+  - **«Tempo salvato» resta com'era**: l'avviso che compare in cima e sparisce, che si vede ovunque sia la
+    pagina. Il piano lo voleva nella carta con `data-arrive-here`, ma `.alert-success` è fisso, e l'ancora
+    avrebbe spento il ritorno al punto di prima (critica della pagina, E2). Gli avvisi di errore in cima alla
+    pagina se ne vanno: nessun gesto di questa pagina li mette più.
+- **L'icona condividi nel tema chiaro non si vedeva** con cinque tavolozze su sette (D3): la regola unica di
+  `.history-share` e `.session-share` era `var(--accent)` nudo, cioè volt `rgb(215,255,46)` e tiffany
+  `rgb(46,230,223)` su `rgb(246,246,248)`. Ora `--accent-text`: nel buio è lo stesso colore, nel chiaro si
+  scurisce. La regola è una e la richiesta anche (*«l'icona condividi deve essere sempre colorata»*), quindi
+  cambia anche la carta dell'ultima seduta sulla home, e solo nel chiaro.
+- **Una pagina dello storico oltre la fine diceva «Nessun allenamento registrato»** a chi ne ha diciassette,
+  sopra il pager che li contava (D4). Ci si arriva cancellando l'ultima riga dell'ultima pagina o a mano
+  (`/sessions?page=2`). La frase del vuoto guarda il totale; una pagina oltre la fine dice *«Niente in questa
+  pagina: gli allenamenti finiscono prima.»* con il collegamento all'ultima pagina con righe, e lì porta anche
+  «Più recenti», che da `?page=5` portava a 4, vuota anche lei.
+- **«Attività eliminata.» non si vedeva mai** (D5): la pagina di un'attività, eliminata, torna sullo storico
+  con la frase in flash, e lo storico non disegnava `successKey`; la home nemmeno («Elimina» sulla carta
+  dell'ultima seduta, e la risposta a *«perché l'hai saltato?»*, che torna lì con `planned.explained`). Ora lo
+  disegnano tutte e due, sotto la testata, con `role="status"`. L'agenda lo faceva già.
+
+**Le prove**, viste rosse sul codice di prima (tredici su ventitré, il registro del lavoro), per HTTP dove
+un valore scritto conta: `AManualActivityComesBackWhereItWasWrittenTest` (il controller vero con `MockMvc`, il
+foglio reso con il flash che il controller ha messo, sulla home e sullo storico, una corsa senza zone, una
+palestra con le zone, «Altro» con le parole escapate, e il caso senza rifiuto; `back` nel modulo dello storico e
+non in quello della home), casi nuovi in `TheEffectiveTimeFormTest` (il rifiuto nella carta con i valori,
+«5.0», «1e1», «abc», «-5» e «75» senza 404, la forma della pagina uguale a quella del server valore per valore,
+«Tempo salvato» come prima), `AnEmptyHistorySaysWhereToGoTest`, `TheHistoryRowsTest` (l'eliminazione per HTTP
+e lo storico reso con il suo flash), un caso in `TheHomeRendersWholeTest`; `ShareIsAlwaysColouredTest` chiede
+`--accent-text`. Nuovi i modelli di prova `HistoryPages` e `ActivityPages`, con i controller veri.
+
+**Non fatto, di proposito.**
+- Senza script il «+» del foglio manuale è un bottone che non fa niente, sulla home e sullo storico (è in
+  DA-FARE §23 dal secondo taglio, «I comandi morti senza script»): sullo storico lo apre il ridisegno, la
+  sezione dopo; la home resta com'è.
+- Da una pagina dopo la prima, il foglio manuale torna alla prima pagina dello storico: la riga nuova sta lì.
+- **Trovato leggendo, non di questo taglio, e il più grave: un evento `update` di Strava cancella e reimporta
+  l'attività.** Basta rinominarla su Strava: `StravaSyncService.importQueued` fa `deleteImported`, un'attività
+  che viene solo da Strava si cancella, e torna con un id nuovo - il tempo effettivo scritto dall'atleta, i
+  lap e i grafici se ne vanno, e la pagina aperta risponde 404. Il javadoc diceva *«nothing of the athlete's
+  own is attached to a Strava activity»*, falso da V119: corretto, il comportamento no. In DA-FARE §23, in
+  cima alla lista del taglio, da dire a Luca; dopo di lei `@DynamicUpdate` su `Activity` (il tempo effettivo
+  riscrive l'entità intera) e il limite di richieste su `/activities/manual`, che non ne ha.

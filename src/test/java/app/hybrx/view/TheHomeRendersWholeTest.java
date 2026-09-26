@@ -293,8 +293,31 @@ class TheHomeRendersWholeTest {
     }
 
     /** Il controller vero, poi la vista come la risolve il DispatcherServlet: solo {@code <main>}. */
+    /**
+     * <b>«Attività eliminata.» sulla home</b> (taglio 5, D5, 26/09). «Elimina» sulla carta dell'ultima
+     * seduta torna qui ({@code /dashboard#last-session}) con la frase in flash, e la home non disegnava
+     * {@code successKey}: l'attività spariva senza una parola. Lo stesso per «Perché l'hai saltato?»,
+     * che torna qui con {@code planned.explained}. Sotto la testata, come il check-up salvato.
+     */
+    @Test
+    @DisplayName("eliminata un'attivita' dalla home, la home lo dice, sotto la testata")
+    void aDeletionOnTheHomeSaysSo() throws Exception {
+        String main = home(java.util.Map.of("successKey", "activity.deleted"));
+
+        String said = main.substring(main.indexOf("</header>"), main.indexOf("readiness"));
+        assertThat(said).as("sotto la testata, prima dell'anello")
+                .containsPattern("<div class=\"alert alert-success\" role=\"status\">Attività eliminata.</div>");
+        assertThat(home()).as("e senza niente da dire, niente").doesNotContain("Attività eliminata.");
+    }
+
     private String home() throws Exception {
+        return home(java.util.Map.of());
+    }
+
+    private String home(java.util.Map<String, Object> flash) throws Exception {
         ExtendedModelMap model = new ExtendedModelMap();
+        // Il flash di un redirect: Spring lo mette nel modello prima di chiamare il controller.
+        model.addAllAttributes(flash);
         String view = controller.dashboard(model, new MockHttpServletRequest(), null);
         assertThat(view).isEqualTo("dashboard/index");
         // Quello che le advice aggiungono a ogni pagina, e che la home legge.
