@@ -369,13 +369,13 @@ class TheDatesTheyMarkedTest {
      * una mattina - un'espressione non valida ferma Thymeleaf a meta' pagina e la risposta arriva
      * troncata con stato 200 - e leggere il sorgente e' esattamente la verifica che non lo trova.
      *
-     * <p><b>Il promemoria non sta piu' qui sotto.</b> Dal 26/09 (mock 01) la prossima data e' una
-     * riga di «Oggi», in cima alla home: la striscia porta la colonna accesa, e il conto dei giorni
-     * lo dice la riga ({@code HomeTodayTest}). Anche con {@code nextEvent} nel modello, qui non
-     * deve comparire: la stessa data due volte sulla stessa schermata.
+     * <p><b>E il promemoria sta sotto le colonne</b>: <i>«elimina il commento sotto al calendario e
+     * sostituiscilo col reminder del prossimo evento salvato»</i>. Nel primo taglio del mock 01
+     * (26/09) era salito in «Oggi»; dopo le verifiche è tornato qui, dove quella frase lo voleva, con
+     * la riga nuova (la stessa di {@code /programma}).
      */
     @Test
-    @DisplayName("la colonna della gara si accende, e il promemoria sta in «Oggi», non qui")
+    @DisplayName("la colonna della gara si accende, e sotto la settimana c'e' la riga della prossima data")
     void theStripShowsTheEventAndTheReminder() {
         AthleteEventView race = event(TODAY.plusDays(2), EventKind.RACE, "Mezza di Verona");
 
@@ -386,10 +386,12 @@ class TheDatesTheyMarkedTest {
                 .contains("week-day-event")
                 .contains("week-event")
                 .contains("Mezza di Verona");
-        assertThat(html)
-                .as("e la riga della gara non c'e': l'ha presa «Oggi»")
-                .doesNotContain("event-row")
-                .doesNotContain("fra 2 giorni");
+        int dates = html.indexOf("id=\"date-segnate\"");
+        assertThat(dates).as("le date sotto la striscia").isGreaterThan(html.indexOf("week-strip"));
+        assertThat(html.substring(dates))
+                .as("con la riga della gara e quanto manca")
+                .contains("event-row")
+                .contains("fra 2 giorni");
         assertThat(html)
                 .as("nessuna chiave rimasta senza testo")
                 .doesNotContain("??");
@@ -618,37 +620,113 @@ class TheDatesTheyMarkedTest {
     }
 
     /**
-     * <b>La sera della gara «Com'e' andata?» trova il modulo.</b>
+     * <b>La sera della gara «Com'e' andata?» trova il modulo, e la riga di una gara finita parla
+     * come quella di una passata.</b>
      *
      * <p>La riga «Com'e' andata?» della home chiede il risultato dal momento in cui la gara e' finita,
      * oggi compreso ({@code RacesWaitingForAResult}), e porta a {@code /programma?risultato=}. Ma il
-     * modulo si disegnava solo sulle gare <em>passate</em>, e una gara di oggi non lo e': si
-     * arrivava sulla pagina giusta, alla riga giusta, e il modulo non c'era. Trovato il 26/09 con un
-     * dito vero, la sera di una 5 km. Adesso sulla gara di oggi il modulo c'e' quando lo si chiede;
-     * senza chiederlo la riga resta quella di una data che arriva, con «Modifica».
+     * modulo si disegnava solo sulle gare <em>passate</em>, e una gara di oggi non lo e' (trovato il
+     * 26/09 con un dito vero, la sera di una 5 km). Poi le verifiche hanno trovato il resto: aprendo
+     * {@code /programma} da se' la stessa gara diceva «Modifica» e non «senza tempo», il tempo appena
+     * scritto non si vedeva da nessuna parte, e {@code ?risultato=} apriva il modulo anche alle nove
+     * del mattino, prima della partenza. Adesso decide la fine della gara ({@code endedToday}, dal
+     * controller, con lo stesso conto di {@code AthleteEvent.endsAt}): finita, la riga e' quella di
+     * una passata - il tempo o «senza tempo», e il modulo al tocco; non ancora finita, e' una data che
+     * arriva, e il modulo del risultato non c'e' nemmeno chiedendolo.
      */
     @Test
-    @DisplayName("la sera della gara «Com'e' andata?» apre il modulo anche se la gara e' di oggi")
-    void theRaceOfTodayTakesItsResultWhenAsked() {
+    @DisplayName("la gara di oggi, finita, chiede il risultato come una passata; prima della fine no")
+    void theRaceOfTodayTakesItsResultWhenItIsOver() {
         AthleteEventView oggi = event(TODAY, EventKind.RACE, "5k del parco");
+        java.util.function.Function<java.util.function.Consumer<WebContext>, String> riga = extra ->
+                render("fragments/week-strip", "eventRow", context -> {
+                    context.setVariable("event", oggi);
+                    context.setVariable("from", "programma");
+                    context.setVariable("today", TODAY);
+                    extra.accept(context);
+                });
 
-        String chiesta = render("fragments/week-strip", "eventRow", context -> {
-            context.setVariable("event", oggi);
-            context.setVariable("from", "programma");
-            context.setVariable("today", TODAY);
+        String finita = riga.apply(context -> context.setVariable("endedToday", java.util.Set.of(oggi.id())));
+        assertThat(finita)
+                .as("finita e senza tempo: lo dice, come una passata, e non si offre da correggere")
+                .contains("senza tempo")
+                .doesNotContain("event-row-edit")
+                .doesNotContain("data-result-form");
+
+        String chiesta = riga.apply(context -> {
+            context.setVariable("endedToday", java.util.Set.of(oggi.id()));
             context.setVariable("resultOpen", oggi.id());
         });
         assertThat(chiesta).contains("data-result-form").contains("senza tempo");
 
-        String nonChiesta = render("fragments/week-strip", "eventRow", context -> {
+        String toccata = riga.apply(context -> {
+            context.setVariable("endedToday", java.util.Set.of(oggi.id()));
+            context.setVariable("eventEditing", oggi.id());
+        });
+        assertThat(toccata)
+                .as("toccata su /programma: la correzione e sotto il risultato, come su una passata")
+                .contains("data-event-form")
+                .contains("data-result-form");
+
+        String prima = riga.apply(context -> context.setVariable("resultOpen", oggi.id()));
+        assertThat(prima)
+                .as("non ancora finita: ?risultato= non apre niente, e la riga si corregge")
+                .doesNotContain("data-result-form")
+                .doesNotContain("senza tempo")
+                .contains("Modifica");
+    }
+
+    /**
+     * <b>Il tempo appena scritto si vede sulla riga</b>, la sera stessa: prima la gara di oggi
+     * restava «OGGI · MODIFICA» con il risultato gia' salvato, mentre le passate lo mostravano.
+     */
+    @Test
+    @DisplayName("scritto il tempo, la riga della gara di oggi lo mostra")
+    void theTimeJustWrittenShows() {
+        AthleteEventView oggi = event(TODAY, EventKind.RACE, "5k del parco");
+        app.hybrx.dto.ResultView tempo = new app.hybrx.dto.ResultView("21:48", null, null, null, null);
+
+        String html = render("fragments/week-strip", "eventRow", context -> {
             context.setVariable("event", oggi);
             context.setVariable("from", "programma");
             context.setVariable("today", TODAY);
+            context.setVariable("endedToday", java.util.Set.of(oggi.id()));
+            context.setVariable("results", java.util.Map.of(oggi.id(), tempo));
         });
-        assertThat(nonChiesta)
-                .as("senza chiederlo e' una data di oggi: si corregge, e il risultato non si chiede")
-                .doesNotContain("data-result-form")
-                .contains("Modifica");
+
+        assertThat(html).contains("21:48").doesNotContain("senza tempo");
+    }
+
+    /** «Preparala» non si offre per una gara di oggi: da domani in poi si', le passate mai. */
+    @Test
+    @DisplayName("una gara si prepara da domani in poi, non oggi")
+    void aRaceOfTodayIsNotPrepared() {
+        assertThat(event(TODAY.plusDays(1), EventKind.RACE, "Domani").canBePrepared()).isTrue();
+        assertThat(event(TODAY, EventKind.RACE, "Stasera").canBePrepared()).isFalse();
+        assertThat(event(TODAY.minusDays(1), EventKind.RACE, "Ieri").canBePrepared()).isFalse();
+    }
+
+    /**
+     * <b>La fine di una data segnata si conta in un posto solo</b>: la vista la chiede al conto
+     * dell'entita' ({@code AthleteEvent.endOf}), e non se ne scrive un secondo.
+     */
+    @Test
+    @DisplayName("una gara e' finita dopo l'ora e la durata; senza durata, a mezzanotte; un intervento mai")
+    void aDateEndsWhereItsEntitySays() {
+        AthleteEvent timed = new AthleteEvent(UUID.randomUUID(), TODAY, EventKind.RACE, "5k", null,
+                app.hybrx.model.SportType.RUNNING);
+        timed.planTiming(java.time.LocalTime.of(9, 0), (short) 30);
+        AthleteEventView race = AthleteEventView.of(timed, TODAY);
+        assertThat(race.hasEndedBy(TODAY.atTime(9, 29))).isFalse();
+        assertThat(race.hasEndedBy(TODAY.atTime(9, 30))).isTrue();
+        assertThat(race.hasEndedBy(null)).isFalse();
+
+        assertThat(event(TODAY, EventKind.RACE, "Senza ora").hasEndedBy(TODAY.atTime(23, 59)))
+                .as("senza ora ne' durata finisce a mezzanotte: l'avviso arriva tardi, non sbagliato")
+                .isFalse();
+        assertThat(event(TODAY, EventKind.SURGERY, "Intervento").hasEndedBy(TODAY.plusDays(1).atTime(12, 0)))
+                .as("un intervento non finisce con un risultato")
+                .isFalse();
     }
 
     /**

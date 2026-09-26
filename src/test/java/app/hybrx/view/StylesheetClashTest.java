@@ -57,8 +57,9 @@ class StylesheetClashTest {
      * clashing rule now fails the build, and removing a name from this list is how each one gets
      * retired. {@code menu-soon} was the first to go, with the style itself: the badge for a section
      * listed before it was built, which every section outgrew. {@code hero} went on 26/09: its two
-     * paddings (the second replacing the first outright) became one when the hero turned into a
-     * card with the home of mock 01, and a card needs its side padding back.
+     * paddings (the second replacing the first outright) became none when the hero turned into a
+     * card with the home of mock 01 - the card's padding is the only one, and the class itself went
+     * with its last rule.
      */
     private static final Set<String> KNOWN = Set.of(
             "app-shell", "site-footer", "job-main", "pager", "pager-position",

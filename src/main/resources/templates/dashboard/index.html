@@ -63,26 +63,7 @@
     <div class="alert alert-success" role="status" th:if="${checkUpSaved}"
          th:text="#{checkin.saved}">Daily check-up saved.</div>
 
-    <!--/*
-      I tre avvisi di questa pagina - pesati oggi, obiettivi mai scelti, settimana finita - non si
-      disegnano piu' qui. Entrano nella stessa pila di quelli della configurazione, che il telaio
-      disegna sopra a <main>, perche' per chi guarda erano sempre stati una pila sola: due gruppi in
-      due punti diversi avevano due larghezze, due passi e nessuno dei due sapeva quanti fossero in
-      tutto. Contarli e' quello che serviva per poterli piegare a "+2 espandi".
-
-      Vedi DashboardController.gatherBanners: li aggiunge in coda a quelli del profilo, riletti dal
-      model invece che ricalcolati.
-    */-->
     <div th:replace="~{fragments/readiness-hero :: hero}"></div>
-
-    <!--/*
-      L'allenamento aperto, subito sotto l'anello: che scheda e', da quanto va, e la via per tornarci
-      dentro. Davide: "in home page subito sotto l'anello deve apparire un reminder". Il mock 01 lo
-      mette sopra l'anello; resta sotto finche' Davide non decide diversamente. Uno solo, perche'
-      "Esegui" non ne fa partire un secondo finche' questo e' aperto. Non renderizza niente quando
-      non c'e' niente in corso, che sono quasi tutti i momenti della settimana.
-    */-->
-    <div th:replace="~{fragments/running-workout :: runningWorkout}"></div>
 
     <!--/*
       I numeri, subito dopo: "questa settimana e bruciate in allenamento rimettila sotto la hero".
@@ -99,11 +80,12 @@
       the shape of mock 01 wherever no written request says otherwise:
 
         heading     what day is it           the date, and hello
-        hero        can I train today       readiness, the check-up door, the coach's reading
-        running     what am I doing now     only while a workout is open
+        hero        can I train today       readiness, the check-up door, the workout in
+                                            progress (only while one is open), the coach
         numbers     what is the ring made of this week, burned, steps, sleep
-        today       what is there to do     the check-up, how the race went, the next date
-        week        what does the week hold the seven columns and the day under them
+        today       what is there to do     the check-up, how the race went
+        week        what does the week hold the seven columns, the marked dates, the day
+                                            under them
         schedules   what am I meant to do   the one card with a button that starts something
         last        what did I just do      and the coach's reading of it
         nutrition   what have I eaten       asked several times a day, all day
@@ -113,9 +95,9 @@
         sync        set up once
 
       Nothing that was on the page went away: what is folded was already folded, and the rest is
-      where it was relative to its neighbours. The race waiting for a result and the next marked
-      date moved into «Oggi» from two separate places, and the check-up became a door under the
-      state word and a row in «Oggi» - two doors, one sheet, as in the mock.
+      where it was relative to its neighbours. The race waiting for a result moved into «Oggi», the
+      next marked date stayed under the week, where Luca asked for it, and the check-up became a
+      door under the state word and a row in «Oggi» - two doors, one sheet, as in the mock.
 
       Eating is asked about several times a day and was seventh, below two charts; it sits under the
       last session. The gym schedule follows the plan it belongs to rather than sitting between two
@@ -163,9 +145,10 @@
     </section>
 
     <!--/*
-      «Oggi»: il check-up finche' non e' fatto, «Com'e' andata?» per la gara appena corsa, la
-      prossima data segnata con le altre dietro a «+ altre N». Un frammento e non markup qui dentro
-      per poterlo RENDERE in una prova (HomeTodayTest). Non si disegna quando non ha niente da dire.
+      «Oggi»: il check-up finche' non e' fatto, «Com'e' andata?» per la gara appena corsa. Un
+      frammento e non markup qui dentro per poterlo RENDERE in una prova (HomeTodayTest). Non si
+      disegna quando non ha niente da dire. Le date segnate stanno sotto la settimana, nella carta
+      qui sotto.
     */-->
     <div th:replace="~{fragments/home-today :: today}"></div>
 

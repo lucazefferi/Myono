@@ -307,13 +307,13 @@ button ignores the window. **Nothing is read while the application is closed**: 
 
 Steps are shown on Connections and, since 2026-09-21, as a tile on the home — the most recent
 imported day, with its source named and its date when it is not today. Since 2026-09-26 (mock 01)
-the tile sits in «I tuoi numeri», the section straight after the readiness ring, in a single grid
+the tile sits in «I tuoi numeri», the section straight after the readiness card, in a single grid
 that renders whenever there is any figure to show. It used to be a fragment included twice - inside
 the load grid, and again on its own when that grid was absent - because the load grid only rendered
 with training data (`summary.hasData()`), and steps come from the phone, not from training: drawing
 the tile only inside it hid it from exactly the athlete who had just imported steps and had no
-workouts yet. One grid with a condition on each tile keeps that closed. Since 2026-09-21 they also reach the coach
-(`RecoveryFacts`: the last full day and the average of the week), and so the model provider; they do
+workouts yet. One grid with a condition on each tile keeps that closed. Since 2026-09-21 they also
+reach the coach (`RecoveryFacts`: the last full day and the average of the week), and so the model provider; they do
 not feed readiness or training load, and they are never added to the training-spend figure beside
 them. Until 2026-09-24 this page, the privacy policy and the consent question all said they did not
 reach the coach (scan S-130): the texts now say they do, and a consent given to the old text is asked

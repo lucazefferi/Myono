@@ -69,6 +69,47 @@ class TheCheckUpOpensWithoutAScriptTest {
                 .contains("required");
     }
 
+    /**
+     * <b>Un salvataggio rifiutato riapre il foglio, anche senza script.</b>
+     *
+     * <p>Senza script si arriva qui da una delle due porte della home, su {@code ?compila=true}, e
+     * si salva. Se il server rifiuta (dodici all'ora, o valori manomessi) rimanda a {@code /check-up}
+     * senza {@code compila}, con l'errore in un flash: il foglio arrivava chiuso, e l'errore - che sta
+     * dentro al foglio - con lui. Con lo script lo riapriva {@code data-open-on-error}; senza, chi
+     * aveva appena premuto «Salva» non vedeva né l'errore né «salvato» (verifiche del 26/09). Il
+     * foglio delle gare fa già così ({@code eventError}).
+     */
+    @Test
+    @DisplayName("un check-up rifiutato torna con il foglio aperto e l'errore dentro")
+    void aRefusedSaveComesBackOpen() throws Exception {
+        String main = page(false, model -> model.addAttribute("checkInErrorKey", "checkin.error.tooFast"));
+
+        assertThat(sheetOf(main)).contains("open=\"open\"").contains("data-sheet-autoopen");
+        int sheet = main.indexOf("<dialog class=\"checkin-dialog\"");
+        assertThat(main.substring(sheet, main.indexOf("</dialog>", sheet)))
+                .as("e l'errore sta nel foglio aperto")
+                .contains("checkin-error");
+    }
+
+    /**
+     * <b>«Inizia il check-up» della pagina fa qualcosa anche senza script.</b> Era un
+     * {@code <button type="button">} che apriva il {@code <dialog>} solo con lo script: senza, un
+     * bottone fermo (verifiche del 26/09). Adesso è un collegamento a {@code ?compila=true}, come le
+     * due porte della home, e con lo script {@code checkin.js} lo ferma e apre il foglio sul posto.
+     */
+    @Test
+    @DisplayName("«Inizia il check-up» e' un collegamento vero alla pagina con il foglio aperto")
+    void theStartIsALinkWithoutAScript() throws Exception {
+        String main = page(false, model -> { });
+        int door = main.indexOf("checkin-open");
+        assertThat(door).as("il comando della carta c'e'").isGreaterThan(-1);
+        String tag = main.substring(main.lastIndexOf('<', door), main.indexOf('>', door));
+        assertThat(tag)
+                .startsWith("<a")
+                .contains("href=\"/check-up?compila=true\"")
+                .contains("data-checkin-open");
+    }
+
     /** Il tag d'apertura del foglio, dove stanno i due attributi di cui si parla. */
     private static String sheetOf(String main) {
         int at = main.indexOf("<dialog class=\"checkin-dialog\"");
@@ -77,6 +118,12 @@ class TheCheckUpOpensWithoutAScriptTest {
     }
 
     private static String page(boolean compila) throws Exception {
+        return page(compila, model -> { });
+    }
+
+    /** La pagina, con quello che il flash avrebbe gia' messo nel modello prima dell'handler. */
+    private static String page(boolean compila,
+            java.util.function.Consumer<ExtendedModelMap> flash) throws Exception {
         UUID athlete = UUID.randomUUID();
         CurrentUserProvider users = mock(CurrentUserProvider.class);
         when(users.get()).thenReturn(new CurrentUser(athlete, "a@example.com", "Giulia", Role.USER));
@@ -87,6 +134,7 @@ class TheCheckUpOpensWithoutAScriptTest {
                 new DailyCheckInController(checkIns, users, mock(RateLimiter.class), 12);
 
         ExtendedModelMap model = new ExtendedModelMap();
+        flash.accept(model);
         String view = controller.page("30", compila, model);
         return TheHomeRendersWholeTest.renderMain(view, model);
     }

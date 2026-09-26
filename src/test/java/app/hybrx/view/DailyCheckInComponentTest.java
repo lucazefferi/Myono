@@ -35,7 +35,13 @@ class DailyCheckInComponentTest {
                 .contains("type=\"checkbox\"").doesNotContain("type=\"number\"");
         // Il salva lo spegne lo script finche' le cinque scelte non ci sono - non il server, o il
         // foglio aperto senza script non si manderebbe (TheCheckUpOpensWithoutAScriptTest).
-        assertThat(read(SCRIPT)).contains("submit.disabled = complete !== metrics.length");
+        String script = read(SCRIPT);
+        assertThat(script).contains("submit.disabled = complete !== metrics.length");
+        // E lo fa APPENA PARTE, che e' la meta' che conta: una riga che spegne il salva e che
+        // nessuno chiama all'avvio lascerebbe il salva acceso su un foglio vuoto.
+        assertThat(script)
+                .as("syncCompletion() all'avvio, prima di riaprire il foglio su un errore")
+                .containsPattern("syncCompletion\\(\\);\\s*if \\(dialog\\.dataset\\.openOnError");
         // Il campo libero non e' piu' scritto qui: e' il frammento "tue considerazioni", che lo
         // disegna uguale ovunque l'atleta abbia qualcosa da aggiungere. Il tetto lo passa questa
         // schermata, e lo prende da TextLimits.CHECKIN_FEEDBACK: lo stesso numero che il server
@@ -108,6 +114,41 @@ class DailyCheckInComponentTest {
         assertThat(dashboard)
                 .contains("th:if=\"${checkUpSaved}\"")
                 .contains("#{checkin.saved}");
+    }
+
+    /**
+     * <b>Le porte con lo script: su tutta la pagina, e il collegamento si ferma.</b>
+     *
+     * <p>Sulla home le porte sono due, e la riga di «Oggi» sta fuori dalla pastiglia che porta il
+     * foglio: agganciate solo dentro alla carta, la riga navigava a {@code /check-up?compila=true}
+     * invece di aprire il foglio lì. E sono collegamenti veri, per chi non ha lo script: senza
+     * {@code preventDefault()} il foglio si apriva <b>e</b> la pagina se ne andava. È una proprietà
+     * del browser; finché lo script non si prova in un browser, qui si tiene come fatto sul sorgente,
+     * come {@code TheDatesTheyMarkedTest} fa per {@code app.js}.
+     */
+    @Test
+    @DisplayName("le porte del check-up si agganciano su tutta la pagina e fermano il collegamento")
+    void theDoorsAreCaughtEverywhere() throws IOException {
+        String script = read(SCRIPT).replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", "");
+        int doors = script.indexOf("document.querySelectorAll('[data-checkin-open]')");
+        assertThat(doors).as("tutte le porte della pagina, non quelle dentro alla carta").isGreaterThan(-1);
+        String handler = script.substring(doors, script.indexOf("});", doors));
+        assertThat(handler).contains("event.preventDefault()").contains("openDialog(dialog)");
+    }
+
+    /**
+     * <b>{@code ?compila=true} non resta nell'indirizzo.</b> Chiuso il foglio con la X, l'indirizzo
+     * diceva ancora {@code ?compila=true}, e ricaricando il foglio si riapriva da solo (verifiche del
+     * 26/09). Il parametro ha fatto il suo lavoro quando la pagina e' arrivata: lo script lo toglie
+     * con {@code history.replaceState}, senza ricaricare e senza toccare gli altri parametri.
+     */
+    @Test
+    @DisplayName("aperto il foglio, lo script toglie ?compila dall'indirizzo")
+    void theAskIsForgotten() throws IOException {
+        String script = read(SCRIPT).replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", "");
+        assertThat(script)
+                .contains("searchParams.delete('compila')")
+                .contains("history.replaceState(");
     }
 
     @Test

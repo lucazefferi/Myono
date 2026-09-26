@@ -150,11 +150,23 @@ class ARaceComesOffTheCalendarTest {
                 .as("la X dopo il collegamento, sua sorella")
                 .isGreaterThan(close);
 
+        // Il velo si cerca per quello che fa, non per il nome che aveva: un collegamento esteso
+        // (::after con inset: 0) su una riga, sotto qualunque nome. Cercato come
+        // ".week-next-event-open::after", un velo nuovo sotto ".event-row > .record-open::after"
+        // restava verde (verifiche del 26/09).
         String css = Files.readString(CSS, StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css)
-                .as("e il velo del vecchio riquadro non c'e' piu'")
-                .doesNotContain(".week-next-event-open::after");
+        java.util.regex.Matcher rule = java.util.regex.Pattern
+                .compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        java.util.List<String> veils = new java.util.ArrayList<>();
+        while (rule.find()) {
+            String selector = rule.group(1);
+            boolean aRow = selector.matches("(?s).*\\.(event-row|record-open|record-tile)(?![-\\w]).*");
+            if (aRow && selector.contains("::after") && rule.group(2).matches("(?s).*\\binset:\\s*0\\b.*")) {
+                veils.add(selector.strip());
+            }
+        }
+        assertThat(veils).as("e nessun velo steso sopra una riga").isEmpty();
     }
 
     /**
@@ -216,8 +228,8 @@ class ARaceComesOffTheCalendarTest {
     }
 
     /**
-     * <b>Si torna dove si è premuto.</b> Le gare si eliminano da tre posti — la riga in «Oggi»
-     * sulla home, il recap di «Gare, eventi e obiettivi» e lo storico — e rimandare sempre alla
+     * <b>Si torna dove si è premuto.</b> Le gare si eliminano da tre posti — la riga sotto la
+     * settimana sulla home, il recap di «Gare, eventi e obiettivi» e lo storico — e rimandare sempre alla
      * home vuol dire che chi stava facendo pulizia fra i piani si ritrova altrove dopo ogni riga
      * tolta.
      *
@@ -246,8 +258,8 @@ class ARaceComesOffTheCalendarTest {
         assertThat(controller)
                 .as("una pagina conosciuta per valore, non un indirizzo")
                 .contains("\"dashboard\".equals(from)")
-                .as("dalla home, all'altezza di «Oggi» e non in cima")
-                .contains("\"redirect:/dashboard#oggi\"")
+                .as("dalla home, all'altezza delle date sotto la settimana e non in cima")
+                .contains("\"redirect:/dashboard#date-segnate\"")
                 .contains("\"storico\".equals(from)")
                 .contains("\"redirect:/storico/gare\"")
                 .as("e il ripiego e' la pagina che quelle date le possiede")

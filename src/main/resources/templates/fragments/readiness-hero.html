@@ -24,15 +24,19 @@
   today?" - so it comes before the coach, before the figures it was derived
   from, and before anything they would have to scroll for. Since mock 01 it is
   a card, with the ring on the left and its words on the right: what it
-  measures, today's state, the check-up door. The coach's reading runs under
-  both, full width.
+  measures, today's state, the check-up door. The workout in progress, when
+  there is one, comes straight under the ring, and the coach's reading runs
+  under both, full width.
+
+  The id is what the tests find the card by in the rendered page, and the
+  same holds for «I tuoi numeri» (numeri) below: no link points at either.
 
   The arc is a faint full track with the coloured arc drawn over it, its
   length set by a stroke offset computed server-side. Rotated in CSS so it
   starts at twelve o'clock. The offset travels as an SVG presentation
   attribute, not a style attribute, which is what lets it survive our CSP.
 */-->
-<section class="card hero" id="load">
+<section class="card" id="load">
 
     <!--/*
       L'anello c'e' sempre, anche a vuoto.
@@ -260,6 +264,17 @@
     </div>
 
     <!--/*
+      L'allenamento aperto, SUBITO SOTTO L'ANELLO: dentro a questa carta, fra l'anello con le sue
+      parole e la lettura del coach. Davide: "in home page subito sotto l'anello deve apparire un
+      reminder". Nel primo taglio del 26/09 stava dopo la carta intera, cioe' sotto il coach, «Riprova»
+      e la riga per chiedere: con i tre avvisi in cima finiva a mille punti dall'alto, fuori dal primo
+      schermo (verifiche del 26/09). Il mock 01 lo mette sopra l'anello; resta sotto finche' Davide
+      non decide diversamente. Non rende niente quando non c'e' niente in corso, che sono quasi tutti
+      i momenti della settimana.
+    */-->
+    <th:block th:replace="~{fragments/running-workout :: runningWorkout}"></th:block>
+
+    <!--/*
       ---------- the coach's reading of all of it, where the athlete looks first ----------
 
       This was a fixed sentence per state: "you have not done any of what you set yourself yet,
@@ -298,7 +313,7 @@
   ---------- i tuoi numeri ----------
 
   Stavano in fondo all'anello, sotto il titolo «Carico di allenamento». Dal mock 01 (26/09) sono una
-  sezione loro, subito dopo l'anello e l'allenamento in corso: sono cio' di cui l'anello e' fatto -
+  sezione loro, subito dopo la carta dell'anello: sono cio' di cui l'anello e' fatto -
   una settimana al 303% del solito e' la ragione per cui il punteggio dice "rallenta" - e "questa
   settimana e bruciate in allenamento rimettila sotto la hero" e' una richiesta scritta. Separarli
   in una carta piu' in basso voleva dire che il punteggio e la sua giustificazione non stavano mai

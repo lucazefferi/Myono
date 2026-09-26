@@ -164,7 +164,9 @@ public class NutritionController {
         }
         if (errorKey != null) {
             // Survives the redirect, and lands in the model under the same name the swapped
-            // fragment uses - so the template has one expression, not two.
+            // fragment uses - so the template has one expression, not two. On the home, though,
+            // cardModel.putOn writes null over it before the page renders: a known defect, in
+            // docs/lavoro/DA-FARE.md §23 ("Il flash della nutrizione, senza script").
             redirect.addFlashAttribute("nutritionError", errorKey);
         }
         if (advice != null) {

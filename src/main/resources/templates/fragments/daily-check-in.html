@@ -71,10 +71,14 @@
         Strong soreness: favour a cautious session and distinguish DOMS from sharp pain.
     </p>
 
-    <button class="btn btn-primary checkin-open" type="button" data-checkin-open
-            th:text="${dailyCheckIn == null} ? #{checkin.start} : #{checkin.edit}">
+    <!--/* Un collegamento vero, come le due porte della home: senza script un bottone che apre un
+         <dialog> non apre niente, e «Inizia il check-up» restava fermo (verifiche del 26/09). Porta
+         a questa stessa pagina con il foglio aperto; con lo script checkin.js lo ferma e apre il
+         foglio sul posto. */-->
+    <a class="btn btn-primary checkin-open" th:href="@{/check-up(compila=true)}" data-checkin-open
+       th:text="${dailyCheckIn == null} ? #{checkin.start} : #{checkin.edit}">
         Start check-up
-    </button>
+    </a>
 
         </div>
     </details>
@@ -101,7 +105,7 @@
      th:fragment="door" th:if="${dailyCheckIn == null}">
     <a class="checkin-state" th:href="@{/check-up(compila=true)}" data-checkin-open>
         <span class="checkin-state-dot" aria-hidden="true"></span>
-        <span th:text="#{checkin.door}">Check-up · 20 s</span>
+        <span th:text="#{checkin.door}">Check-up</span>
     </a>
     <th:block th:replace="~{fragments/daily-check-in :: dialog}"></th:block>
 </div>
@@ -125,9 +129,11 @@
   Lo includono la carta di /check-up e la porta della home. Lo scambio d'indirizzo sta qui: salvato
   da /check-up si resta su /check-up, salvato dalla home si torna sulla home.
 
-  Aperto dal server quando /check-up e' chiesta con ?compila=true (le porte della home senza script):
-  `open` lo disegna come pannello nel flusso per chi non ha lo script, e `data-sheet-autoopen` lo fa
-  riaprire modale ad app.js per chi ce l'ha - lo stesso patto del foglio delle gare.
+  Aperto dal server quando /check-up e' chiesta con ?compila=true (le porte senza script) o torna
+  da un salvataggio rifiutato (checkInErrorKey, DailyCheckInController.page): `open` lo disegna come
+  pannello nel flusso per chi non ha lo script, e `data-sheet-autoopen` lo fa riaprire modale ad
+  app.js per chi ce l'ha - lo stesso patto del foglio delle gare. `data-open-on-error` resta per la
+  home, dove l'errore di un salvataggio non passa di qui: lo riapre checkin.js.
 */-->
 <dialog class="checkin-dialog" data-checkin-dialog th:fragment="dialog"
         aria-labelledby="checkin-dialog-title"

@@ -76,7 +76,7 @@ proposta. Default decisi il 25/09 («vanno bene i default»):
 | # | Taglio | Schermate | Pagine e frammenti | Dipende da |
 |---|---|---|---|---|
 | 1 | **Gare, eventi e obiettivi** (fatto) | 05, 05b–05d | `training/programme.html`, `fragments/athlete-events.html`, il foglio a passi in `app.js` | — |
-| 2 | **La home** (fatto) | 01 | `dashboard/index.html` e i suoi frammenti (`readiness-hero`, `running-workout`, `next-workout`, `week-strip` con `eventRow`, `last-session`, `nutrition-card`, `plan-card`, `skip-box`), `layout.html` per l'avviso | 1 |
+| 2 | **La home** (fatto) | 01 | `dashboard/index.html` e i suoi frammenti (`readiness-hero`, `running-workout`, `next-workout`, `week-strip` con `eventRow` e `nextDates`, `home-today`, `daily-check-in`) | 1 |
 | 3 | **Agenda** | 03, 03b, 04 | `training/planned.html`, `/programmazione` | 2 (la settimana a caselle) |
 | 4 | **Schede e tracker** | 06, 07, 08, 11, 11b, 10 | `plan/*`, `fragments/plan-*`, `session/index.html`, `fragments/workout-tracker.html` | 2 |
 | 5 | **Storico e attività** | 09, 12, 12b, 12c, 13, 26 | `session/list.html`, `fragments/workout-history.html`, `activity/detail.html`, `importer/index.html` | 4 |
@@ -93,21 +93,33 @@ decine di prove senza che nessuna pagina migliori.
 
 ### Il taglio 2, la home, nel dettaglio
 
-**Cosa diventa** (schermata 01): la condizione con il check-up; l'allenamento in corso con il suo timer;
-«Oggi» come elenco (la seduta del giorno, il check-up, la prossima gara); la settimana a sette caselle;
-quattro numeri (sonno, passi, calorie, peso); il coach con il suo campo; l'ultima attività.
+**Cosa diventa, nel mock** (schermata 01): la condizione con il check-up; l'allenamento in corso con il
+suo timer; «Oggi» come elenco (la seduta del giorno, il check-up, la prossima gara); la settimana a
+sette caselle; quattro numeri (sonno, passi, calorie, peso); il coach con il suo campo; l'ultima
+attività.
+
+**Fatto il 26/09, con queste differenze** (il dettaglio in `SCHERMATE.md`, riga 01, e in
+`docs/DECISIONI.md`, 2026-09-26 (2), con «Dopo le verifiche»): la testata con la data e il saluto;
+l'anello in una carta con cosa misura, lo stato e la pastiglia del check-up, sotto l'allenamento in
+corso e poi il coach con il suo campo; «I tuoi numeri» subito dopo (settimana, bruciate, passi, sonno:
+niente peso né calorie); «Oggi» con il check-up e «Com'è andata?» (niente seduta del giorno); la
+settimana con **la prossima data sotto la striscia**, dove la vogliono due frasi di Luca, e le altre
+dietro a «+ altre N»; e in fondo tutto come prima, con i sette giorni aperti (Davide) e il volume
+piegato. L'avviso del profilo e `layout.html` non sono stati toccati.
 
 **Default per le decisioni della home**
-- **Il monitor del cibo resta in home**, in forma compatta, finché il taglio 6 non lo porta in
+- **Il monitor del cibo resta in home**, aperto e com'era, finché il taglio 6 non lo porta in
   `/diet`: toglierlo prima vorrebbe dire che per qualche giorno non sta da nessuna parte. Stessa cosa
-  per il volume settimanale e i «sette giorni»: restano, piegati, finché la loro pagina non c'è.
+  per il volume settimanale e i «sette giorni»: restano finché la loro pagina non c'è, i sette giorni
+  aperti e non pieghevoli (Davide), il volume piegato come prima.
 - **L'avviso del profilo** non si chiude (regola di `layout.html`).
 - **`eventRow`** (la riga di una gara, condivisa con `/programma`) si ridisegna qui, in tutte e due le
   pagine insieme: «il box deve essere identico» è una richiesta di Luca.
 - **«Modifica» sulla riga della gara si leggeva male nel chiaro** con volt: usava
   `--accent-2`, che per volt è quasi bianco e nel tema chiaro non si scurisce (visto il
   26/09, c'era anche su `main`). **Chiuso** con il ridisegno di `eventRow` (26/09): la riga usa
-  `--accent-text`, e `TheHomeRowsFollowThePaletteTest` lo tiene.
+  `--accent-text`, i segni delle date sulla striscia, nell'agenda e nel mese `--accent-2-text`, e
+  `TheHomeRowsFollowThePaletteTest` lo tiene.
 - **La carta dell'ultima seduta** tiene i lap (b1406e3) e «Vedi dettagli attività» con la tessera da
   4px (eccezione voluta, `src/main/resources/CLAUDE.md`).
 

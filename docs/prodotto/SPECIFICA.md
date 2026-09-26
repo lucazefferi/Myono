@@ -397,21 +397,25 @@ informativo senza vendor lock-in.
 
 ### RF-09 — Dashboard
 
-- Widget: carico di allenamento ultimi 7 e 28 giorni (con rapporto acuto:cronico),
-  volumi settimanali (grafico a barre, 8 settimane), ultime 5 attività, prossimo
-  suggerimento del coach (ultimo insight generato).
+- Contenuto, dall'alto: la data e il saluto; la condizione fisica (un anello dal carico degli
+  ultimi 7 e 28 giorni, rapporto acuto:cronico) con il check-up, l'allenamento in corso e la
+  lettura del coach; «I tuoi numeri» (la settimana contro il solito o il piano, le calorie bruciate
+  in allenamento, passi, sonno); «Oggi»; la settimana con le date segnate; l'ultima seduta; la
+  nutrizione; i sette giorni; i volumi settimanali (grafico a barre); le note. [v4.23]
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import.
 
 > **[v4.23] (2026-09-26)** La home è la schermata 01 del mock mobile, dove le richieste scritte non
 > dicono altro. Dall'alto: la data e il saluto come testata; l'anello della condizione in una carta,
 > con accanto cosa misura, lo stato e la porta del check-up, e sotto la lettura del coach con il suo
-> campo; l'allenamento in corso; «I tuoi numeri» (questa settimana, bruciate in allenamento, passi,
-> sonno); «Oggi» (il check-up da fare, «Com'è andata?» per la gara appena corsa, la prossima data
-> segnata con «+ altre N»); la settimana con il giorno aperto sotto; e poi, come prima, «Perché hai
+> campo, e fra i due l'allenamento in corso; «I tuoi numeri» (questa settimana, bruciate in
+> allenamento, passi, sonno); «Oggi» (il check-up da fare, «Com'è andata?» per la gara appena corsa);
+> la settimana, con sotto la prossima data segnata e «+ altre N», e il giorno aperto; e poi, come
+> prima, «Perché hai
 > saltato?», le schede nei giorni di palestra, l'ultima seduta, la nutrizione, i sette giorni, il
 > volume, le note e le righe dei collegamenti. Le ultime 5 attività stanno nella carta dell'ultima
-> seduta e nello storico, non in un widget a sé.
+> seduta e nello storico, non in un widget a sé. Il passaggio qui sopra («Widget: carico… ultime 5
+> attività, prossimo suggerimento del coach») è corretto di conseguenza.
 
 ### RF-10 — Chat AI
 
@@ -987,7 +991,7 @@ informativo senza vendor lock-in.
 > allenamenti**: stava dentro alla griglia di `load-block`, che compare solo con
 > `summary.hasData()`, quindi spariva proprio per chi aveva appena importato i passi senza avere
 > attività — è un frammento incluso in due punti, il secondo negando quella condizione (dal 26/09 la
-griglia è una sola, in «I tuoi numeri», e c'è quando c'è un numero qualunque: [v4.23]). La tabella
+> griglia è una sola, in «I tuoi numeri», e c'è quando c'è un numero qualunque: [v4.23]). La tabella
 > di Connessioni resta solo dei passi, e adesso lo dice: un allenamento importato è un'attività e
 > vive dove vivono le attività.
 
@@ -1047,13 +1051,16 @@ griglia è una sola, in «I tuoi numeri», e c'è quando c'è un numero qualunqu
   cliniche né dati del sensore.
 - **Interazione:** nessuna tastiera e nessun testo libero. Ogni metrica usa una scala a cinque
   pulsanti da almeno 44 px, priva di un valore iniziale; il bottone finale rimane disabilitato finché
-  tutte e cinque le scelte non sono state effettuate. Le aree DOMS sono chip opzionali scelti da un
+  tutte e cinque le scelte non sono state effettuate (lo spegne lo script; senza script lo fermano i
+  cinque `required`, e poi il server). Le aree DOMS sono chip opzionali scelti da un
   vocabolario chiuso.
 - **Superficie:** sulla home due porte aprono lo stesso bottom sheet basato sul `<dialog>` nativo:
   una pastiglia subito sotto la parola dello stato, accanto all'anello, e una riga in «Oggi». Focus
   trap ed Escape sono quindi forniti dalla piattaforma. Dopo il salvataggio le porte spariscono e il
-  riepilogo resta su `/check-up`, la pagina dedicata. Senza JavaScript le porte portano a
-  `/check-up?compila=true`, che manda il foglio già aperto come pannello nella pagina.
+  riepilogo resta su `/check-up`, la pagina dedicata. Senza JavaScript le porte - e «Inizia il
+  check-up» della pagina dedicata - portano a `/check-up?compila=true`, che manda il foglio già
+  aperto come pannello nella pagina; un salvataggio respinto torna con il foglio aperto e l'errore
+  dentro. Con lo script `?compila=true` si toglie dall'indirizzo appena il foglio si apre.
   > **[v4.23] (2026-09-26)** Era «una card compatta sotto il readiness hero… il riepilogo resta
   > visibile nella dashboard… il menu e i link brevi della chat puntano a `/dashboard#daily-check-in`»:
   > la carta sulla home spariva già a check-up fatto, e nessun collegamento puntava a quell'ancora.
@@ -2394,15 +2401,19 @@ modifica di dipendenza+config, non di codice.
 
 > **[v4.23] (2026-09-26)** **La home è la schermata 01 del mock** (l'ordine è in RF-09). Tre cose
 > cambiano anche fuori dalla home. **La riga di una data segnata** (`week-strip :: eventRow`, sulla
-> home e su `/programma`) è una riga di elenco: la casella del giorno e del mese a sinistra, il nome,
-> sotto quanto manca (con l'anno quando non è quest'anno, e il tipo quando non è una gara), a destra
-> «Modifica» o, per una gara passata, il tempo o «senza tempo», e la X accanto. Il modulo del
-> risultato non è più sempre sotto le gare passate: arriva quando la riga si apre, cioè toccandola
-> (con la correzione) o da «Com'è andata?» (`?risultato=`). **Toccata sulla home** una data si apre
-> su `/programma` con la riga aperta (`GET /events?edit=…&from=dashboard`); tolta dalla home con la
-> X, si torna su `/dashboard#oggi`. **Il check-up** ha sulla home due porte (RF-21), e
-> `GET /check-up?compila=true` manda il foglio già aperto. Il comando delle date nella carta della
-> settimana dice «Fissa una gara o un evento».
+> home, sotto la settimana, e su `/programma`) è una riga di elenco: la casella del giorno e del mese
+> (e dell'anno, quando non è quest'anno) a sinistra, il nome, sotto quanto manca (e il tipo quando
+> non è una gara e ci sta intero) con in coda «Modifica» o, per una gara finita, il tempo o «senza
+> tempo», e a destra la X. **Finita** vuol dire passata, o di oggi con l'ora e la durata già alle
+> spalle (`AthleteEventView.hasEndedBy`): la sera della gara la riga chiede il risultato come una
+> passata, sulla home la gara non è più fra le prossime, e prima della fine `?risultato=` non apre
+> niente. Il modulo del risultato non è più sempre sotto le gare passate: arriva quando la riga si
+> apre, cioè toccandola (con la correzione) o da «Com'è andata?» (`?risultato=`). **Toccata sulla
+> home** una data si apre su `/programma` con la riga aperta (`GET /events?edit=…&from=dashboard`);
+> tolta dalla home con la X, si torna su `/dashboard#date-segnate`. **«Preparala»** si offre per una
+> gara o un test da domani in poi, non più per una di oggi. **Il check-up** ha sulla home due porte
+> (RF-21), e `GET /check-up?compila=true` manda il foglio già aperto, come un salvataggio respinto.
+> Il comando delle date nella carta della settimana dice «Fissa una gara o un evento».
 
 > **[v2.9] (2026-09-22)** **Anche lo storico allenamenti è fatto di tessere.** Le righe
 > `.plan-card-*` con i comandi nell'angolo sono diventate la tessera degli altri storici: sagoma

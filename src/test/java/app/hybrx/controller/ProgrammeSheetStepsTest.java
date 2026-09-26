@@ -167,15 +167,27 @@ class ProgrammeSheetStepsTest {
         assertThat(model.getAttribute("suggestedRace")).isNotEqualTo(TODAY.minusDays(34));
     }
 
-    /** Una gara di oggi si prepara ancora: il giorno stesso non e' passato. */
+    /**
+     * <b>Una gara di oggi non si prepara piu'.</b> Fino al 26/09 si': «il giorno stesso non e'
+     * passato». Ma dodici settimane di preparazione verso una gara che si corre stasera - o che si e'
+     * gia' corsa, come nella verifica del 26/09, dove fissare una gara di oggi gia' finita proponeva
+     * «Vuoi un programma costruito apposta? Preparala» - sono un'offerta che dice che l'applicazione
+     * non ha capito cosa e' stato scritto. La regola e' quella di AthleteEventView.canBePrepared: da
+     * domani in poi.
+     */
     @Test
-    @DisplayName("un ?evento= di una gara di oggi la porta nel foglio")
-    void aRaceTodayStillComes() {
+    @DisplayName("un ?evento= di una gara di oggi non la porta nel foglio: si prepara da domani in poi")
+    void aRaceTodayIsNotPreparedAnyMore() {
         UUID oggi = UUID.randomUUID();
         when(events.view(ATHLETE, oggi, TODAY)).thenReturn(Optional.of(new AthleteEventView(
                 oggi, TODAY, EventKind.TEST, "Test dei 5000", null, null, 0, null, null)));
 
-        assertThat(page(true, false, oggi).getAttribute("fromEvent")).isNotNull();
+        assertThat(page(true, false, oggi).getAttribute("fromEvent")).isNull();
+
+        UUID domani = UUID.randomUUID();
+        when(events.view(ATHLETE, domani, TODAY)).thenReturn(Optional.of(new AthleteEventView(
+                domani, TODAY.plusDays(1), EventKind.TEST, "Test dei 5000", null, null, 1, null, null)));
+        assertThat(page(true, false, domani).getAttribute("fromEvent")).isNotNull();
     }
 
     @Test

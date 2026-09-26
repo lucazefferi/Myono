@@ -1,6 +1,7 @@
 package app.hybrx.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -22,12 +23,19 @@ import app.hybrx.util.RateLimiter;
  *
  * <p><b>Il tocco.</b> Luca, 21/09: <i>«ora apre il form in homepage e non va bene, deve rimandare
  * alla sezione dedicata»</i>. Poi «Modifica» ha imparato a tornare dove si era premuto, e dalla
- * home questo voleva dire di nuovo il modulo sulla home, sotto la riga. Dal 26/09 la riga sta in
- * «Oggi» (mock 01) e si apre su «Gare, eventi e obiettivi», con la riga aperta sul modulo: la home
- * non ha più il modulo di correzione, e non ne riceve uno per un parametro.
+ * home questo voleva dire di nuovo il modulo sulla home, sotto la riga. Dal 26/09 (mock 01) la riga
+ * della home si apre su «Gare, eventi e obiettivi», con la riga aperta sul modulo: la home non ha
+ * più il modulo di correzione, e non ne riceve uno per un parametro.
  *
- * <p><b>La X.</b> Resta un comando della home: tolta la data si torna sulla home, e all'altezza di
- * «Oggi», non in cima — <i>«quando elimino qualcosa non deve riportarmi in cima alla schermata»</i>.
+ * <p><b>La X.</b> Resta un comando della home: tolta la data si torna sulla home, e all'altezza
+ * delle date, non in cima — <i>«quando elimino qualcosa non deve riportarmi in cima alla
+ * schermata»</i>. Dal 26/09, dopo le verifiche, le date stanno di nuovo sotto la settimana
+ * ({@code #date-segnate}, un elemento che c'è sempre: con l'ultima data tolta un'ancora che sparisce
+ * con lei riporterebbe in cima).
+ *
+ * <p><b>E «Preparala» non si offre per una gara di oggi</b>: dodici settimane di preparazione verso
+ * una gara che si corre stasera, o che si è già corsa, sono un'offerta che dice che l'applicazione
+ * non ha capito cosa è stato scritto (visto il 26/09, fissando una gara di oggi già finita).
  */
 class ARaceTappedOnTheHomeOpensOnItsPageTest {
 
@@ -65,8 +73,35 @@ class ARaceTappedOnTheHomeOpensOnItsPageTest {
     }
 
     @Test
-    @DisplayName("tolta dalla home, si torna su «Oggi» e non in cima")
-    void removedFromTheHomeItComesBackToToday() {
-        assertThat(controller().remove(race, "dashboard")).isEqualTo("redirect:/dashboard#oggi");
+    @DisplayName("tolta dalla home, si torna sulle date sotto la settimana e non in cima")
+    void removedFromTheHomeItComesBackToTheDates() {
+        assertThat(controller().remove(race, "dashboard")).isEqualTo("redirect:/dashboard#date-segnate");
+    }
+
+    @Test
+    @DisplayName("«Preparala» si offre per una gara da domani in poi, non per una di oggi")
+    void aRaceOfTodayIsNotOfferedAProgramme() {
+        java.time.LocalDate today = java.time.LocalDate.of(2026, 9, 26);
+        AthleteEventService events = mock(AthleteEventService.class);
+        when(events.add(any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(java.util.Optional.of(race));
+        CurrentUserProvider users = mock(CurrentUserProvider.class);
+        when(users.get()).thenReturn(new CurrentUser(athlete, "a@example.com", "Giulia", Role.USER));
+        CurrentAthlete now = mock(CurrentAthlete.class);
+        when(now.now()).thenReturn(new app.hybrx.dto.AthleteNow(
+                java.time.ZoneId.of("Europe/Rome"), today, java.time.LocalTime.of(21, 30)));
+        RateLimiter limiter = mock(RateLimiter.class);
+        when(limiter.tryConsumeFor(any(), any(), org.mockito.ArgumentMatchers.anyLong(), any()))
+                .thenReturn(true);
+        AthleteEventController controller = new AthleteEventController(events,
+                mock(AthleteResultService.class), users, now, limiter, 30);
+
+        RedirectAttributesModelMap tonight = new RedirectAttributesModelMap();
+        controller.add(today, "RACE", "5k del parco", null, null, null, null, null, tonight);
+        assertThat(tonight.getFlashAttributes()).doesNotContainKey("programmeOffer");
+
+        RedirectAttributesModelMap tomorrow = new RedirectAttributesModelMap();
+        controller.add(today.plusDays(1), "RACE", "5k del parco", null, null, null, null, null, tomorrow);
+        assertThat(tomorrow.getFlashAttributes()).containsKey("programmeOffer");
     }
 }

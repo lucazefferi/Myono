@@ -36,6 +36,7 @@ import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import app.hybrx.controller.CurrentAthlete;
 import app.hybrx.controller.DashboardController;
 import app.hybrx.controller.NutritionCardModel;
+import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.AthleteEventView;
 import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.DailyEnergy;
@@ -109,12 +110,13 @@ class TheHomeRendersWholeTest {
     private final NextWorkoutService nextWorkout = mock(NextWorkoutService.class);
     private final UserService users = mock(UserService.class);
 
+    private final AthleteNow now = new AthleteNow(ZoneId.of("Europe/Rome"), SATURDAY, LocalTime.of(21, 30));
+
     private DashboardController controller;
 
     @BeforeEach
     void anAthleteWhoHasJustSignedUp() {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@example.com", "Giulia", Role.USER));
-        AthleteNow now = new AthleteNow(ZoneId.of("Europe/Rome"), SATURDAY, LocalTime.of(21, 30));
         when(athlete.now()).thenReturn(now);
         when(athlete.profile()).thenReturn(Optional.empty());
         when(dashboard.summaryFor(ATHLETE)).thenReturn(new DashboardSummary(0, null, List.of(), null,
@@ -164,58 +166,125 @@ class TheHomeRendersWholeTest {
                 "dashboard-empty",         // le tre vie per cominciare
                 "id=\"oggi\"",             // quello che c'e' da fare oggi
                 "id=\"next\"",             // la settimana
+                "id=\"date-segnate\"",     // e sotto le sue colonne le date segnate
                 "id=\"sync\"");            // e in fondo le righe dei collegamenti
+        // La data c'e', ed e' quella dell'atleta: un ordine controllato con indexOf e' vero anche
+        // quando uno dei due manca (-1), e la riga della data e' sparita senza che niente andasse
+        // rosso (verifiche del 26/09).
+        String date = now.readable(org.springframework.context.i18n.LocaleContextHolder.getLocale());
+        assertThat(main)
+                .as("la data di oggi in cima, la stessa che entra nei prompt del coach")
+                .contains("<p class=\"greet-today\">" + date + "</p>");
         assertThat(main.indexOf("page-title"))
                 .as("la data e' l'occhiello, il saluto il titolo")
                 .isGreaterThan(main.indexOf("greet-today"));
 
         String hero = main.substring(main.indexOf("id=\"load\""), main.indexOf("</section>", main.indexOf("id=\"load\"")));
-        assertThat(hero.indexOf("data-checkin-open"))
-                .as("la porta del check-up e' subito sotto la parola dello stato, dentro l'anello")
-                .isGreaterThan(hero.indexOf("readiness-state"));
+        // SUBITO sotto la parola dello stato, cioe' prima della lettura del coach: «dopo» e basta
+        // era vero anche con la porta in fondo all'anello, sotto la frase del coach.
+        assertThat(hero).contains("readiness-note");
+        assertInOrder(hero, "readiness-state", "data-checkin-open", "readiness-note");
         assertThat(count(main, "data-checkin-dialog"))
                 .as("il foglio e' uno, anche se le porte sono due")
                 .isEqualTo(1);
         assertThat(count(main, "data-checkin-open"))
                 .as("la pastiglia sotto lo stato e la riga in «Oggi», come nel mock")
                 .isEqualTo(2);
+        assertThat(count(main, "<a class=\"checkin-state\" href=\"/check-up?compila=true\" data-checkin-open")
+                + count(main, "<a class=\"record-open\" href=\"/check-up?compila=true\" data-checkin-open"))
+                .as("e tutte e due sono collegamenti veri alla pagina con il foglio aperto: senza script "
+                        + "un bottone che apre un <dialog> non apre niente")
+                .isEqualTo(2);
         assertThat(count(main, "id=\"daily-check-in\"")).isEqualTo(1);
     }
 
     @Test
-    @DisplayName("chi si allena: il timer sotto l'anello, i numeri subito dopo, e la gara di oggi una volta sola")
+    @DisplayName("chi si allena: il timer dentro l'anello, i numeri subito dopo, la gara di oggi una volta sola, le date sotto la settimana")
     void theRaceOfTodayIsNamedOnce() throws Exception {
         AthleteEventView today = event(SATURDAY, "Mezza di Verona");
+        // Corsa stamattina e gia' raccontata: finita, e fra quelle che aspettano un risultato non
+        // c'e'. Non e' piu' "la prossima" (verifiche del 26/09: scritto il tempo, tornava li').
+        AthleteEvent sprint = new AthleteEvent(ATHLETE, SATURDAY, EventKind.RACE, "Sprint del mattino",
+                null, SportType.RUNNING);
+        sprint.planTiming(LocalTime.of(8, 0), (short) 60);
+        AthleteEventView morning = AthleteEventView.of(sprint, SATURDAY);
         AthleteEventView soon = event(SATURDAY.plusDays(10), "10k Milano");
         AthleteEventView later = event(SATURDAY.plusDays(40), "Maratona di Firenze");
-        when(events.forTheDashboard(ATHLETE)).thenReturn(List.of(today, soon, later));
+        when(events.forTheDashboard(ATHLETE)).thenReturn(List.of(morning, today, soon, later));
         when(waiting.waitingFor(any(), any())).thenReturn(List.of(new ResultPrompt(today.id(), today.title())));
         when(steps.latest(ATHLETE)).thenReturn(Optional.of(new HealthStepsView("HEALTH_CONNECT",
                 SATURDAY, "Europe/Rome", 8432, Instant.parse("2026-09-26T18:00:00Z"))));
         when(workouts.inProgress(ATHLETE)).thenReturn(Optional.of(
-                new RunningWorkout(UUID.randomUUID(), "Forza B", Instant.now().minusSeconds(1500), true)));
+                new RunningWorkout(UUID.randomUUID(), "Forza B", Instant.parse("2026-09-26T19:05:00Z"), true)));
 
         String main = home();
 
         assertThat(main).contains("id=\"sync\"").doesNotContain("??");
         assertInOrder(main,
                 "id=\"load\"",             // l'anello
-                "running-workout",         // subito sotto, come ha chiesto Davide
                 "id=\"numeri\"",           // e i numeri, che dall'anello non si staccano
                 "id=\"oggi\"",
-                "id=\"next\"");
+                "id=\"next\"",
+                "id=\"date-segnate\"");
+
+        // L'allenamento in corso SUBITO sotto l'anello, come ha chiesto Davide: dentro alla carta
+        // dell'anello, fra l'anello con le sue parole e la lettura del coach. Dopo la carta intera
+        // finiva sotto il coach, fuori dal primo schermo.
+        int load = main.indexOf("id=\"load\"");
+        String hero = main.substring(load, main.indexOf("</section>", load));
+        assertThat(hero).contains("running-workout");
+        assertInOrder(hero, "gauge-hero", "readiness-state", "running-workout", "readiness-note");
 
         int from = main.indexOf("id=\"oggi\"");
         String oggi = main.substring(from, main.indexOf("</section>", from));
         assertThat(count(oggi, "Mezza di Verona"))
-                .as("la sera della gara: «Com'e' andata?», e non anche la stessa gara come prossima")
+                .as("la sera della gara: «Com'e' andata?», una volta")
                 .isEqualTo(1);
         assertThat(oggi)
                 .contains("/programma?risultato=" + today.id())
-                .as("la prossima e' quella dopo, e la terza sta dietro a «+ un'altra»")
+                .as("e le date non stanno in «Oggi»")
+                .doesNotContain("event-row");
+
+        int dates = main.indexOf("id=\"date-segnate\"");
+        String under = main.substring(dates, main.indexOf("week-plans", dates));
+        assertThat(under)
+                .as("sotto la settimana la prossima e' quella dopo, e la terza sta dietro a «+ un'altra»")
                 .contains("10k Milano")
                 .contains("+ un&#39;altra")
-                .contains("Maratona di Firenze");
+                .contains("Maratona di Firenze")
+                .as("non la gara che «Com'e' andata?» sta gia' chiedendo")
+                .doesNotContain("Mezza di Verona")
+                .as("e non quella finita stamattina, gia' raccontata")
+                .doesNotContain("Sprint del mattino");
+    }
+
+    /**
+     * <b>E chi ha gia' degli allenamenti.</b> Le due prove qui sopra danno un riepilogo vuoto, quindi
+     * la meta' della pagina che dipende da {@code summary.hasData()} - i sette giorni, le caselle
+     * della settimana e delle calorie - non si rendeva mai qui; la copre anche la IT, che pero'
+     * chiede il database.
+     */
+    @Test
+    @DisplayName("chi si allena da un po': i sette giorni, aperti, e le caselle dei numeri si rendono fino in fondo")
+    void anAthleteWithHistoryGetsTheWholePage() throws Exception {
+        ActivitySummary run = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-09-25T06:30:00Z"),
+                SportType.RUNNING.id(), null, 2352, 6000.0, 392.0, 161, 174, null, null, null, null,
+                "STRAVA", null, null);
+        List<DashboardSummary.DayPoint> week = java.util.stream.IntStream.range(0, 7)
+                .mapToObj(day -> new DashboardSummary.DayPoint(SATURDAY.minusDays(6 - day), 0, List.of()))
+                .toList();
+        when(dashboard.summaryFor(ATHLETE)).thenReturn(new DashboardSummary(120, 1.0, List.of(), null,
+                List.of(run), week, DashboardSummary.PlannedWeek.none()));
+
+        String main = home();
+
+        assertThat(main).endsWith("</main>").doesNotContain("??").doesNotContain("dashboard-empty");
+        assertInOrder(main, "id=\"load\"", "id=\"numeri\"", "id=\"next\"", "id=\"days\"", "id=\"sync\"");
+        int numbers = main.indexOf("id=\"numeri\"");
+        assertThat(main.substring(numbers, main.indexOf("</section>", numbers)))
+                .as("la casella di quanto e' costato l'allenamento, dentro «I tuoi numeri»")
+                .contains("class=\"tile\"");
+        assertThat(main).contains("class=\"day-bars\"");
     }
 
     private AthleteEventView event(LocalDate day, String title) {

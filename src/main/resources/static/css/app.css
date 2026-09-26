@@ -418,6 +418,12 @@
      itself. Identical to the accent today, in both modes: the athlete asked for one colour that does
      not change, and this is the seam to pull if a neon on white turns out to be too pale to read. */
   --accent-text: var(--accent);
+  /* Il gemello di --accent-text per il secondo colore del marchio: i segni delle date segnate (il
+     pallino della striscia, la sagoma della gara, la stella del mese) sono nel secondo colore
+     perche' una data e' un'altra famiglia di cose rispetto a un allenamento. Nello scuro e' il
+     colore stesso; nel chiaro si scurisce come --accent-text, perche' con volt --accent-2 e'
+     #f2f4f7, bianco su bianco (verifiche del 26/09). */
+  --accent-2-text: var(--accent-2);
 
   /* Fluorescent means the colour bleeds past its own edge: a tight core and a wide wash.
      GRAPHICS ONLY. These went on headings, values and the brand word as a text-shadow, and a glow
@@ -737,6 +743,9 @@
     separate token from --accent.
   */
   --accent-text: var(--accent-ink);
+  /* Lo stesso per il secondo colore: a meta' con il nero. Con volt #797a7c, 4,3 a 1 sul bianco; per
+     un segno ne basta 3. */
+  --accent-2-text: color-mix(in srgb, var(--accent-2) 50%, black);
 
   --danger: #c62828;
   --danger-ink: #8c1d1d;
@@ -1048,14 +1057,16 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
    apre l'applicazione: quella e' l'anello, subito sotto. Maiuscoletto e spaziatura come le altre
    etichette della pagina, cosi' si legge come un'intestazione e non come una frase. Grigia e non
    nell'accento come nel mock: l'occhiello di una carta qui e' grigio, e un colore che dice
-   "cliccami" su una data che non si clicca le darebbe un significato suo. */
+   "cliccami" su una data che non si clicca le darebbe un significato suo. --mut2, il grigio di
+   .gauge-caption: era `var(--muted)`, un gettone che non esiste, e una `var()` senza ripiego su una
+   proprieta' ereditata vale `inherit` - la data usciva bianca come il saluto (verifiche del 26/09). */
 .greet-today {
   margin: 0 0 6px;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--mut2);
   font-variant-numeric: tabular-nums;
 }
 
@@ -7098,20 +7109,25 @@ body { overflow-x: clip; }
 }
 
 /*
-  The hero ring. Bigger than a card gauge because it is the first thing on the
-  page and carries the brand inside it, but capped against the viewport so it
-  never crowds out the greeting on a small phone.
+  The hero ring. Bigger than a card gauge because it is the first thing on the page, but capped
+  against the viewport so it never crowds out the words beside it on a small phone.
 */
 /*
   156px, down from 228.
 
   The ring is the page's one graphic and it was taking 27% of the first screen on a phone - for a
-  number that reads 100/100 for everybody who has just signed up, while the load tiles that explain
-  it sat below the fold. At 156 both rows of tiles are on the first screen with it, which is the
-  whole argument: the score and the figures it is made of belong on screen together.
+  number that reads 100/100 for everybody who has just signed up. At 156, when it was centred at the
+  top of the page, both rows of load tiles were on the first screen with it, and that was the
+  argument: the score and the figures it is made of belong on screen together.
 
-  Still the largest thing on the page by some way, and the stroke goes up as the circle comes down
-  so the arc keeps its weight rather than thinning into a hairline.
+  DAL 26/09 QUELLA RAGIONE NON BASTA PIU', e lo si scrive invece di lasciarla dire il falso. Con il
+  mock 01 l'anello sta a sinistra delle sue parole, e fra lui e «I tuoi numeri» ci sono la lettura del
+  coach e, quando c'e', l'allenamento in corso: misurato a 360 e a 390 punti senza avvisi, «I tuoi
+  numeri» comincia a 645 punti e la prima fila di caselle finisce a 892, sotto il primo schermo (800
+  e 844). Resta 156 lo stesso: un anello piu' piccolo non le porterebbe su - l'altezza e' quella del
+  coach - e uno piu' grande spingerebbe giu' la pastiglia del check-up, che deve stare sotto la
+  parola dello stato. Still the largest thing on the page by some way, and the stroke goes up as the
+  circle comes down so the arc keeps its weight rather than thinning into a hairline.
 */
 .gauge-hero { width: min(156px, 44vw); height: min(156px, 44vw); }
 
@@ -7514,6 +7530,14 @@ body { overflow-x: clip; }
    card's own opaque surface with a border, a note laid over the card and closed by the same "?".
    Opaque, not --panel: at 99% the coach's "Riprova" still showed through. */
 .readiness-state { width: 100%; }
+/* E APRENDO, LA PAROLA NON SI MUOVE. Il binario generico delle pieghe aperte (details.explain[open],
+   piu' giu': un filo dell'accento a sinistra e sedici punti di rientro) qui spostava lo stato e il
+   suo «?» di sedici punti a destra, con un filo dell'accento accanto, e a 360 punti il «?» usciva
+   dal bordo della carta (verifiche del 26/09). Il corpo di questa piega non sta sotto il titolo ma
+   sopra la carta, quindi il binario non abbraccerebbe niente: qui non c'e'. La specificita' e' quella
+   del binario piu' una classe, cosi' vince dovunque stia. */
+details.explain.readiness-state[open] { padding-left: 0; border-left: 0; }
+details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 0; }
 .readiness-state[open] > .explain-body {
   position: absolute;
   left: 0;
@@ -10485,11 +10509,11 @@ body.is-dragging-session * {
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: var(--accent-2);
+  background: var(--accent-2-text);
 }
 .agenda-day-event {
-  border-color: color-mix(in srgb, var(--accent-2) 55%, transparent);
-  --solid: color-mix(in srgb, var(--accent-2) 9%, var(--field));
+  border-color: color-mix(in srgb, var(--accent-2-text) 55%, transparent);
+  --solid: color-mix(in srgb, var(--accent-2-text) 9%, var(--field));
   background: var(--metal-face);
 }
 /* La sagoma della gara, nel colore della stella: una gara di domenica non e' una seduta programmata
@@ -10498,7 +10522,7 @@ body.is-dragging-session * {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent-2);
+  color: var(--accent-2-text);
 }
 .agenda-event-sport .ico { width: 17px; height: 17px; }
 /* Il giorno sotto il dito mentre si trascina. Il bordo non basta piu' come nella lista - a quaranta
@@ -10748,7 +10772,7 @@ body.is-dragging-session * {
    Il segno sta in alto a SINISTRA perche' in basso a destra c'e' gia' il conto delle sedute, e i
    due possono capitare sullo stesso giorno. */
 .agenda-month-event > * {
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent-2) 70%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent-2-text) 70%, transparent);
   color: var(--ink);
 }
 /* Oggi resta oggi: l'anello dell'accento vince su quello della data segnata quando cadono insieme,
@@ -10777,7 +10801,7 @@ body.is-dragging-session * {
   top: 3px;
   width: 11px;
   height: 11px;
-  color: var(--accent-2);
+  color: var(--accent-2-text);
 }
 /* ---------- le discipline in fondo alla casella, al posto del pallino col numero ----------
 
@@ -11998,8 +12022,8 @@ a.session-title-link:focus-visible {
 /* Il giorno con una data segnata ha la faccia tinta, quindi ha il fianco tinto: e' la stessa
    materia, ed e' tutto il senso dello spessore del proprio colore. */
 .week-day-event {
-  border-color: color-mix(in srgb, var(--accent-2) 55%, transparent);
-  --solid: color-mix(in srgb, var(--accent-2) 9%, var(--field));
+  border-color: color-mix(in srgb, var(--accent-2-text) 55%, transparent);
+  --solid: color-mix(in srgb, var(--accent-2-text) 9%, var(--field));
   background: var(--metal-face);
 }
 .week-event {
@@ -12009,7 +12033,7 @@ a.session-title-link:focus-visible {
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: var(--accent-2);
+  background: var(--accent-2-text);
 }
 
 /* ---------- il cerchio: la disciplina e cosa ne e' stato, in un segno solo ----------
@@ -12320,7 +12344,7 @@ a.session-title-link:focus-visible {
   align-items: center;
   justify-content: center;
   border: 1.5px solid transparent;
-  color: var(--accent-2);
+  color: var(--accent-2-text);
 }
 .week-event-sport .ico { display: block; width: var(--week-icon); height: var(--week-icon); }
 
@@ -12599,35 +12623,86 @@ a.session-title-link:focus-visible {
 /* ---------- la riga di una data segnata (home e /programma) ----------
 
    Dal 26/09 (mock 01) e' una riga di elenco come le altre (.record-tile, piu' sotto): la casella
-   del giorno a sinistra, il nome, sotto quanto manca, a destra «Modifica», in fondo la X, sorella del
-   collegamento. Era un riquadro nel colore del secondo accento, con un collegamento esteso da un
-   velo (::after, inset: 0) e la X e i moduli sopra il velo con uno z-index: tre impilamenti da
-   tenere in ordine, e uno sbagliato era un campo che non prendeva il dito ("se clicco qua non mi fa
-   scrivere, non succede nulla"). Da riga non c'e' niente da impilare.
+   del giorno a sinistra, il nome, sotto la riga piccola con in coda «Modifica» (o il risultato), a
+   destra la X, sorella del collegamento. Era un riquadro nel colore del secondo accento, con un
+   collegamento esteso da un velo (::after, inset: 0) e la X e i moduli sopra il velo con uno
+   z-index: tre impilamenti da tenere in ordine, e uno sbagliato era un campo che non prendeva il
+   dito ("se clicco qua non mi fa scrivere, non succede nulla"). Da riga non c'e' niente da impilare.
 
    Il secondo accento non c'e' piu' su testo e segni: con la tavolozza volt e' quasi bianco, e nel
    tema chiaro non si scurisce - "Modifica" e "+ altre N" erano bianco su bianco (visto il 26/09,
    c'era anche su main). Ogni colore qui e' --accent-text o un grigio del tema, che reggono le sette
    tavolozze nei due temi (TheHomeRowsFollowThePaletteTest). */
 
+/* IL BERSAGLIO E' LA TESSERA INTERA, e qui lo e' davvero: il margine interno sta sul collegamento e
+   non sulla tessera. Con i 12 punti sopra e sotto sulla tessera, il collegamento era alto 41 su una
+   riga di 67 e un dito sul bordo non apriva niente (verifiche del 26/09). Vale per le righe di
+   «Oggi» e per quelle delle date; gli altri elenchi hanno ancora il margine sulla tessera.
+
+   E 12 E 8 invece di 14 e 10: a 360 punti «Check-up giornaliero» chiedeva 160,8 punti e ne aveva
+   155 - misurato, non stimato.
+
+   `.record-tile.event-row` e non `.event-row`: le regole di .record-tile stanno mille righe piu' giu',
+   e a parita' di peso vince chi viene dopo - la riga delle date teneva il suo margine sulla tessera. */
+.home-today .record-tile,
+.record-tile.event-row { padding: 0; gap: 0; }
+.home-today .record-tile > .record-open,
+.record-tile.event-row > .record-open {
+  align-self: stretch;
+  gap: 8px;
+  padding: 12px 10px 12px 12px;
+}
+/* Sulle date la X segue il collegamento, e il suo margine basta per due. */
+.record-tile.event-row > .record-open { padding-right: 6px; }
+
 /* La riga si apre sotto se stessa - la correzione, "com'e' andata" - a tutta larghezza: e' la riga
-   che si apre, non una seconda tessera accanto. */
+   che si apre, non una seconda tessera accanto. Il margine che la tessera non ha piu' lo portano
+   loro. */
 .event-row { flex-wrap: wrap; }
 .event-row > .event-edit,
-.event-row > .result-entry { flex: 1 0 100%; margin-top: 10px; }
+.event-row > .result-entry { flex: 1 0 calc(100% - 24px); margin: 0 12px 12px; }
 
 /* Una data gia' passata resta, spenta: quello che e' successo non sparisce - una gara di domenica
    spiega le gambe di lunedi', ed e' anche l'unica riga da cui la si corregge - ma smette di essere
    una cosa verso cui puntare. Lo spegnimento sta sul COLLEGAMENTO e non sulla riga: l'opacita' si
    eredita e non si disfa, e sotto la riga aperta ci sono due moduli - "il box appare annebbiato,
    quasi non fosse interagibile". Spento e' cio' che RACCONTA la data; quello che serve a scriverci
-   sopra resta acceso. */
-.event-row-gone > .record-open { opacity: .62; }
+   sopra resta acceso. Sui FIGLI del collegamento e non sul collegamento: un'opacita' fa della scatola
+   un livello suo, dipinto sopra alla X che le sta accanto, e i sei punti del bersaglio della X che
+   stanno sopra al collegamento aprivano la riga invece di toglierla (misurato il 26/09). */
+.event-row-gone > .record-open > * { opacity: .62; }
 
-/* La riga piccola in due pezzi: quanto manca, che non cede, e il tipo, che cede con i puntini. */
-.event-row .record-sub { display: flex; gap: .35em; }
-.event-row-away { flex: 0 0 auto; }
-.event-row-kind { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* LA RIGA PICCOLA IN TRE PEZZI, e nessuno cede con i puntini.
+
+   Quanto manca e il tipo stanno in .event-row-bits, una riga sola alta quanto una riga: quanto
+   manca non cede, e il tipo o ci sta intero o va a capo in una seconda riga che non si vede. Il
+   punto che li separa lo scrive il foglio di stile sul tipo, quindi se ne va con lui: prima il tipo
+   cedeva con i puntini fino a sparire, e restava «FRA 38 GIORNI ·», con il punto che pendeva
+   (verifiche del 26/09).
+
+   In coda, allineato a destra, .event-row-end: «Modifica» sulle date che arrivano, il tempo o
+   «senza tempo» su quelle finite. Stava in una colonna sua accanto alla X, e a 360 punti al nome
+   restavano 102 punti - «Hyrox Mila…», «Mezz…». Nella riga piccola non si prende niente dal nome,
+   e la colonna di destra e' la sola X, larga uguale su ogni riga. */
+.event-row .record-sub { display: flex; align-items: baseline; gap: .8em; }
+.event-row-bits {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: .35em;
+  height: 1.4em;
+  overflow: hidden;
+}
+.event-row-away,
+.event-row-kind { flex: none; }
+.event-row-kind::before { content: "\00b7\00a0"; }
+.event-row-end { flex: none; margin-left: auto; }
+/* «Modifica» nell'accento del testo perche' e' un comando e non uno stato; «senza tempo» resta
+   grigio, come nello storico; il tempo scritto nel colore del testo, perche' e' il dato. */
+.event-row-edit { color: var(--accent-text); }
+.event-row-time { color: var(--ink); font-weight: 700; }
 
 /* Oggi: la casella del giorno nell'accento, il segno che la data e' arrivata. */
 .event-row-today .record-ico-day {
@@ -12637,41 +12712,43 @@ a.session-title-link:focus-visible {
 }
 .event-row-today .record-ico-day > span { color: inherit; }
 
-/* A destra, piccolo: «Modifica» sulle date che arrivano, il tempo o «senza tempo» sulle gare
-   passate. Nomina il gesto, non lo aggiunge - la riga si apriva al tocco e non lo diceva da nessuna
-   parte ("e una voce piccola «modifica»").
+/* LA X: il disegno e' quello di sempre, il segno da 20 punti; il bersaglio e' 44 per 44. Il margine
+   negativo tiene l'ingombro nella riga a 32 per 30, e il bottone - che non ha fondo ne' bordo, e' un
+   segno - prende il dito su un quadrato piu' largo. Era 34 per 30, sotto la misura di un dito
+   (verifiche del 26/09). L'ingombro stretto e' quello che lascia «35 GIORNI FA» e «SENZA TEMPO» sulla
+   stessa riga piccola a 360 punti: misurati, 184 punti su 186. */
+.event-row > .record-erase { align-self: stretch; padding-right: 4px; }
+.record-tile.event-row .orb-x {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  margin: -7px -6px;
+}
 
-   PIU' PICCOLO DELLO STATO DELLE ALTRE RIGHE, SENZA LA SUA LARGHEZZA MINIMA, E SU DUE RIGHE SE
-   SERVE («SENZA / TEMPO»): questa riga ha anche la casella del giorno e la X, e a 360 punti con la
-   misura dello stato al nome restavano 94 punti su una data in arrivo («Hyrox Mi…», «FRA 16 GIO…»)
-   e 70 su una passata («Mezz…», «35 GIO…») - cioe' proprio quanto manca, tagliato via. Cosi' ne
-   restano 102, e «FRA 101 GIORNI» ci sta. Due righe in una colonna stretta non alzano la riga, che
-   di righe ne ha gia' due. Misurato, non stimato.
-
-   «Modifica» nell'accento del testo perche' e' un comando e non uno stato; «senza tempo» resta
-   grigio, come nello storico. Vale per tutto «Oggi», non solo per le date: le righe della stessa
-   carta hanno la stessa colonna di destra, e «Com'e' andata?» sotto il nome di una gara a 360 punti
-   perdeva l'accento e il punto di domanda contro un «SENZA TEMPO» su una riga sola. */
-.home-today .record-state,
-.event-row .record-state {
-  min-width: 0;
-  max-width: 64px;
+/* A destra nelle righe di «Oggi»: lo stato, «Da fare» su tutte e due. Piu' piccolo dello stato delle
+   altre righe e senza la sua larghezza minima da 62, perche' a 360 punti quella misura si prendeva
+   il nome del check-up; UN MINIMO pero' ce l'ha, quanto la parola, cosi' i bordi destri cadono
+   nello stesso punto, e non va a capo. */
+.home-today .record-state {
+  min-width: 44px;
   font-size: 10px;
   letter-spacing: .4px;
-  line-height: 1.2;
-  white-space: normal;
 }
-.record-state.event-row-edit { color: var(--accent-text); }
 
 /* ---------- le date segnate dietro la prima ----------
 
    "+ altre X in caso ci siano piu' eventi o gare programmati; cliccando il + apre tutti gli eventi
    fissati uno sopra l'altro con lo stesso formato di quello in homepage."
 
-   La tendina e' la stessa dei contatori della settimana - stesso elemento, stesse classi, stesso
-   segno - quindi qui non si ridisegna niente: si dice solo dove sta. In un <li> suo nell'elenco di
-   «Oggi», allineata al bordo delle righe, e nell'accento del testo. */
-.home-today-more { margin-top: 10px; }
+   Sotto la striscia della settimana, dove stava il promemoria della prossima data ("elimina il
+   commento sotto al calendario e sostituiscilo col reminder del prossimo evento salvato"). La
+   tendina e' la stessa dei contatori della settimana - stesso elemento, stesse classi, stesso
+   segno - quindi qui non si ridisegna niente: si dice solo dove sta. In un <li> suo nell'elenco,
+   allineata al bordo delle righe, e nell'accento del testo. */
+.week-dates > .record-list { margin-top: 14px; }
+.week-dates-more { margin-top: 10px; }
 .week-more-events > summary { color: var(--accent-text); }
 .week-more-events > summary:hover { color: var(--accent-text); opacity: .8; }
 .week-more-events > .record-list { margin-top: 8px; }
@@ -15013,7 +15090,7 @@ button.session-share {
   font-size: 11.5px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--mut2);
 }
 .story-fact-value { font-weight: 700; }
 
@@ -15093,7 +15170,7 @@ button.session-share {
   font-size: 11.5px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--mut2);
 }
 /* Una <label> che non e' l'etichetta di un campo di testo: azzera il margine e il maiuscoletto
    della regola globale delle etichette, che altrimenti la fa alta e tutta in maiuscolo. */
@@ -15389,7 +15466,7 @@ button.session-share {
   min-width: 0;
   overflow-wrap: anywhere;
   line-height: 1.3;
-  color: var(--fg);
+  color: var(--ink);
   font-weight: 700;
 }
 .record-tile .record-what {

@@ -1076,11 +1076,13 @@ ora rilegge dalla riga. Il perché in `docs/DECISIONI.md`, 2026-09-25 (28).
 
 **Secondo taglio, fatto il 26/09: la home.** L'ordine del mock 01 dove le richieste scritte non dicono
 altro: la data e il saluto come testata; l'anello in una carta con accanto cosa misura, lo stato e la
-pastiglia del check-up, e sotto il coach con il suo campo; l'allenamento in corso subito sotto; «I tuoi
-numeri»; «Oggi» (il check-up, «Com'è andata?», la prossima data con «+ altre N»); la settimana; e in
-fondo tutto come prima. La riga di una gara è la stessa su `/programma`. Il perché, le misure e i
-compromessi in `docs/DECISIONI.md`, 2026-09-26 (2); il percorso del polling che rinfrescava l'anello,
-morto, tolto a parte (2026-09-26 (1)).
+pastiglia del check-up, sotto l'allenamento in corso e poi il coach con il suo campo; «I tuoi
+numeri»; «Oggi» (il check-up, «Com'è andata?»); la settimana, con sotto la prossima data e «+ altre
+N»; e in fondo tutto come prima. La riga di una gara è la stessa su `/programma`. Il perché, le misure
+e i compromessi in `docs/DECISIONI.md`, 2026-09-26 (2), con le correzioni dopo le quattro verifiche
+(«Dopo le verifiche»: la prossima data tornata sotto la settimana, la riga a 360 punti, i bersagli,
+la gara di oggi finita); il percorso del polling che rinfrescava l'anello, morto, tolto a parte
+(2026-09-26 (1)).
 
 **In lista dopo il secondo taglio**, ognuna con il perché e cosa succede se non si fa:
 - **Il flash della nutrizione, senza script.** `NutritionController.answer` mette la frase del coach
@@ -1088,9 +1090,11 @@ morto, tolto a parte (2026-09-26 (1)).
   `DashboardController` chiama `cardModel.putOn(model, id)`, che scrive `null` sopra tutti e due.
   C'era già prima del taglio; con lo script non si vede, perché la carta si scambia da sola.
   *Se non si fa:* senza script un pasto rifiutato non dice perché, e la frase su un pasto non arriva.
-- **Le frecce della settimana senza script tornano in cima.** `/dashboard?week=N` non ha l'ancora
-  `#next`, e la settimana adesso sta sotto l'anello, i numeri e «Oggi». *Se non si fa:* senza script
-  ogni freccia fa scorrere di nuovo fino alla carta.
+- **Le frecce della settimana: senza script tornano in cima, e il bersaglio è 24×22.**
+  `/dashboard?week=N` non ha l'ancora `#next`, e la settimana adesso sta sotto l'anello, i numeri e
+  «Oggi»; e le due frecce sono segni da 24 punti, sotto la misura di un dito (verifiche del 26/09).
+  C'erano già prima del taglio. *Se non si fa:* senza script ogni freccia fa scorrere di nuovo fino
+  alla carta, e col dito la freccia si manca.
 - **Tre classi per lo stato nell'accento** (`programme-plan-now`, `history-open`, e `injury-open` che
   è nell'avviso): la home non ne ha aggiunta una quarta (decisione 12). Unirle vuol dire prima dire
   che cosa significa l'accento sullo stato di una riga («in corso»? «chiede un gesto»?), per la regola
@@ -1099,16 +1103,57 @@ morto, tolto a parte (2026-09-26 (1)).
   ognuno da decidere per conto suo: **il peso e le calorie** fra i numeri (Luca; il peso è una lettura
   nuova, le calorie arrivano con il taglio 6); **la seduta di oggi in «Oggi»** (Luca; oggi la dice il
   riquadro del giorno, con le ripetute e la nota); **il coach in una carta sua** dopo i numeri (Luca;
-  oggi «un coach, un posto, in alto»); **l'allenamento in corso sopra l'anello** (Davide);
+  oggi «un coach, un posto, in alto»); **l'allenamento in corso sopra l'anello** (Davide; oggi sta
+  dentro alla carta dell'anello, subito sotto il disegno); **la prossima data in «Oggi»** (il mock;
+  dopo le verifiche è tornata sotto la settimana per due frasi di Luca: *«elimina il commento sotto
+  al calendario e sostituiscilo col reminder del prossimo evento salvato»*, *«il reminder dell'evento
+  sotto la settimana»*; se Luca la vuole in «Oggi» si sposta il frammento, `week-strip :: nextDates`);
   **i sette giorni piegati** (Davide li ha voluti aperti); **l'avviso del profilo con la X** e il
   comando in coda alla frase (Luca: oggi gli avvisi restano finché la cosa non è fatta); **la
-  correzione di una gara in un foglio dal basso** invece che sotto la riga; **la penna al posto di
-  «Modifica»** sulla riga di una gara (a 360 punti con la parola e la X il nome ha 102 punti: «Hyrox
-  Mil…»). *Se non si fa:* la home resta quella del 26/09, che fa tutto quello che faceva prima.
-- **`/check-up` senza script, arrivando dal menu.** Le porte della home portano a
-  `/check-up?compila=true`, dove il foglio arriva aperto; chi arriva dal menu senza script trova
-  ancora «Inizia il check-up», che senza script non apre niente (taglio 7). *Se non si fa:* dal
-  menu, senza script, il check-up non si compila.
+  correzione di una gara in un foglio dal basso** invece che sotto la riga; **la penna o la «›» al
+  posto di «Modifica»** sulla riga di una gara (dopo le verifiche «Modifica» sta in coda alla riga
+  piccola, e il nome ha 186 punti a 360). *Se non si fa:* la home resta quella del 26/09, che fa tutto
+  quello che faceva prima.
+- ~~**`/check-up` senza script, arrivando dal menu.**~~ Corretto dopo le verifiche del 26/09: «Inizia
+  il check-up» è un collegamento a `?compila=true`, e un salvataggio respinto torna con il foglio
+  aperto. DECISIONI 2026-09-26 (2), «Dopo le verifiche».
+
+**In lista dopo le verifiche del secondo taglio (26/09)**, ognuna con il perché e cosa succede se non
+si fa. Le correzioni fatte sono in DECISIONI 2026-09-26 (2), «Dopo le verifiche»; queste no:
+- **L'errore htmx in console sulla home.** `nutrition-card.html` ha `hx-disabled-elt="find button"`,
+  e htmx scrive *The selector "find button" on hx-disabled-elt returned no matches!* a ogni apertura.
+  Non viene dal taglio. *Se non si fa:* un errore in console che copre quelli veri, e il bottone che
+  dovrebbe spegnersi durante l'invio non si spegne.
+- **La disciplina `TRAINING` letta come vuota nel modulo di modifica.** «Hyrox Milano» nei dati di
+  prova ha `TRAINING`, che non è fra le scelte del modulo: il menu dice «Nessuna in particolare», e
+  salvare senza toccarlo la cambierebbe. *Se non si fa:* correggendo il nome di una gara si perde la
+  disciplina, in silenzio.
+- **`/dashboard?week=abc` risponde 404.** Un parametro illeggibile dovrebbe riportare alla settimana
+  di oggi. *Se non si fa:* un indirizzo sbagliato a mano è una pagina d'errore invece della home.
+- **I comandi morti senza script.** Sulla home «+ Inserisci attività manualmente» e «Condividi questo
+  allenamento», su `/programma` la riga di un piano: senza script non fanno niente. *Se non si fa:*
+  chi non ha lo script vede comandi che non rispondono (le porte del check-up, invece, adesso
+  rispondono).
+- **La X senza script cancella senza chiedere.** La conferma è quella dell'applicazione, fatta dallo
+  script (`data-confirm`); senza, la data si toglie al primo tocco. Vale per tutta l'app. *Se non si
+  fa:* senza script una data tolta per sbaglio si riscrive a mano.
+- **`AthleteResultService.record` accetta un risultato per una gara futura.** La pagina non lo offre
+  più prima della fine della gara, ma una POST scritta a mano sì: la regola va nel server (rifiutare
+  le gare che non sono ancora finite). Riguarda solo i dati dell'atleta stesso. *Se non si fa:* un
+  risultato scritto prima della gara resta, e il coach lo legge come vero.
+- **I tre avvisi in cima spingono giù la home.** Con i tre avvisi del profilo, l'anello comincia a
+  553 punti e l'allenamento in corso finisce a 830, sotto il primo schermo. È la pila degli avvisi
+  (decisione 9: in questo taglio non si tocca). *Se non si fa:* chi ha tre cose da completare vede
+  l'anello a metà schermo.
+- **Lo spazio nel foglio del check-up** fra il suggerimento e la scala 1-5 di ogni voce, circa 45
+  punti (`checkin.css`, non toccato qui). *Se non si fa:* il foglio è più lungo di una schermata di
+  quanto serve.
+- **Due gettoni che non esistono e due regole del programma nel secondo colore nudo.** `var(--card2)`
+  e `var(--txt)` (app.css, fuori dalla home) valgono `inherit`, come valeva `--muted`;
+  `EveryVarHasItsTokenTest` li tiene in un elenco che può solo accorciarsi. E
+  `.programme-chip[data-phase="deload"]` e un anello di `/programma` sono in `--accent-2` nudo, bianco
+  su bianco con volt nel chiaro. *Se non si fa:* un colore che non è quello scritto, e un'etichetta
+  che con volt nel chiaro non si legge.
 
 ---
 

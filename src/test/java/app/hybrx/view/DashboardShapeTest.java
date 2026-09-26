@@ -28,6 +28,8 @@ class DashboardShapeTest {
     private static final Path LAST_SESSION =
             Path.of("src/main/resources/templates/fragments/last-session.html");
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
+    private static final Path HERO =
+            Path.of("src/main/resources/templates/fragments/readiness-hero.html");
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
@@ -47,10 +49,10 @@ class DashboardShapeTest {
      * Resta sopra le due cronologie, che e' il punto per cui era salita.
      *
      * <p><b>Dal 26/09 la testa e' quella del mock 01</b>: la data e il saluto come testata, l'anello
-     * con il check-up sotto la parola dello stato, l'allenamento in corso subito sotto l'anello (Davide:
-     * <i>«in home page subito sotto l'anello deve apparire un reminder»</i>), i numeri subito dopo
-     * perche' dall'anello non si staccano (Luca: <i>«questa settimana e bruciate in allenamento
-     * rimettila sotto la hero»</i>), poi «Oggi» e la settimana. Da li' in giu' l'ordine di prima.
+     * con il check-up sotto la parola dello stato e l'allenamento in corso dentro alla sua carta
+     * (vedi {@link #theRunningWorkoutIsRightUnderTheRing}), i numeri subito dopo perche' dall'anello
+     * non si staccano (Luca: <i>«questa settimana e bruciate in allenamento rimettila sotto la
+     * hero»</i>), poi «Oggi» e la settimana. Da li' in giu' l'ordine di prima.
      */
     @Test
     @DisplayName("the cards run heading, readiness, today, the week, then the record newest-first")
@@ -59,8 +61,7 @@ class DashboardShapeTest {
 
         List<String> expected = List.of(
                 "class=\"page-top\"",           // what day is it, and hello
-                "readiness-hero :: hero",       // can I train today, and how do I feel
-                "running-workout :: runningWorkout", // what am I doing right now
+                "readiness-hero :: hero",       // can I train today, how do I feel, what am I doing
                 "readiness-hero :: numbers",    // what the ring is made of
                 "home-today :: today",          // what is there to do today
                 "next-workout :: nextWorkout",  // what does the week look like
@@ -79,6 +80,52 @@ class DashboardShapeTest {
             assertThat(at).as("%s comes after everything above it", marker).isGreaterThan(previous);
             previous = at;
         }
+    }
+
+    /**
+     * <b>L'allenamento in corso subito sotto l'anello</b>, e non sotto la carta intera dell'anello.
+     *
+     * <p>Davide: <i>«appena io clicco esegui scheda, in home page subito sotto l'anello deve apparire
+     * un reminder»</i>. Nel primo taglio stava dopo la carta dell'anello, che porta anche la lettura
+     * del coach, «Riprova» e la riga per chiedere: con i tre avvisi in cima il promemoria finiva a
+     * 1007 punti, fuori dal primo schermo (verifiche del 26/09). Adesso sta dentro alla carta, fra
+     * l'anello con le sue parole e il coach.
+     */
+    @Test
+    @DisplayName("l'allenamento in corso sta dentro la carta dell'anello, fra l'anello e il coach")
+    void theRunningWorkoutIsRightUnderTheRing() throws IOException {
+        String dashboard = read(DASHBOARD).replaceAll("(?s)<!--.*?-->", "");
+        assertThat(dashboard)
+                .as("non piu' una carta della home dopo l'anello")
+                .doesNotContain("running-workout :: runningWorkout");
+
+        String hero = read(HERO).replaceAll("(?s)<!--.*?-->", "");
+        hero = hero.substring(hero.indexOf("th:fragment=\"hero\""), hero.indexOf("th:fragment=\"numbers\""));
+        int ring = hero.indexOf("class=\"readiness-text\"");
+        int running = hero.indexOf("running-workout :: runningWorkout");
+        int coach = hero.indexOf("box-comment :: forBox('LOAD')");
+        assertThat(ring).isGreaterThan(-1);
+        assertThat(running).as("dentro la carta dell'anello").isGreaterThan(ring);
+        assertThat(coach).as("e il coach sotto di lui").isGreaterThan(running);
+    }
+
+    /**
+     * <b>I sette giorni restano aperti e non si piegano</b>: <i>Davide asked for this one back open
+     * and not collapsible at all</i>. Una decisione senza guardia si disfa in silenzio: una piega
+     * aggiunta si rende, funziona, e nessuno se ne accorge finché Davide non lo rivede.
+     */
+    @Test
+    @DisplayName("i sette giorni non stanno dentro una piega")
+    void theSevenDaysAreNotFolded() throws IOException {
+        String page = read(DASHBOARD).replaceAll("(?s)<!--.*?-->", "");
+        int days = page.indexOf("id=\"days\"");
+        assertThat(days).isGreaterThan(-1);
+        String card = page.substring(days, page.indexOf("</section>", days));
+        assertThat(card.indexOf("class=\"day-bars\"")).isGreaterThan(-1);
+        assertThat(card.substring(0, card.indexOf("class=\"day-bars\"")))
+                .as("nessuna piega intorno alle colonne (il «?» del titolo e' una spiegazione, non una piega)")
+                .doesNotContain("card-fold")
+                .doesNotContainPattern("<details(?![^>]*class=\"explain\")");
     }
 
     /**

@@ -119,7 +119,20 @@ public class AthleteEvent {
      * la giornata finisce a mezzanotte, che e' quello che direbbe chiunque guardando solo la data.
      */
     public java.time.LocalDateTime endsAt() {
-        if (!kind.canHaveAResult()) {
+        return endOf(kind, eventOn, startsAt, expectedMinutes);
+    }
+
+    /**
+     * Il conto di {@link #endsAt()}, dai quattro campi che lo decidono.
+     *
+     * <p>Statico perche' lo fa anche {@code AthleteEventView}, che porta gli stessi campi e non
+     * l'entita': la home e {@code /programma} chiedono se la gara di oggi e' gia' finita (dal 26/09 la
+     * riga di una gara finita chiede il risultato invece di dirsi "prossima"), e un secondo conto
+     * scritto nella vista sarebbe una fine che un giorno cade in un altro momento.
+     */
+    public static java.time.LocalDateTime endOf(EventKind kind, LocalDate eventOn,
+            java.time.LocalTime startsAt, Short expectedMinutes) {
+        if (kind == null || !kind.canHaveAResult()) {
             return null;
         }
         java.time.LocalDateTime start = eventOn.atTime(

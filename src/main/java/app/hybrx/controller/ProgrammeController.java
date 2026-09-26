@@ -169,6 +169,19 @@ public class ProgrammeController {
         // forma che arriva in produzione sembrando a posto.
         model.addAttribute("results", results.byEvent(user.id(),
                 races.stream().map(app.hybrx.dto.AthleteEventView::id).toList()));
+        /*
+          LE GARE DI OGGI GIA' FINITE, che la riga tratta come passate: il tempo o «senza tempo» e il
+          modulo del risultato al tocco. Fino al 26/09 decideva il giorno, e la sera della gara la
+          riga diceva «Modifica», il tempo appena scritto non si vedeva, e ?risultato= apriva il
+          modulo anche alle nove del mattino, prima della partenza (verifiche del 26/09). Il momento
+          e' quello di tutta la richiesta, e la fine la conta AthleteEvent.endOf - lo stesso conto
+          con cui la home comincia a chiedere «Com'e' andata?».
+        */
+        java.time.LocalDateTime moment = athlete.now().moment().toLocalDateTime();
+        model.addAttribute("endedToday", races.stream()
+                .filter(race -> race.isToday() && race.hasEndedBy(moment))
+                .map(app.hybrx.dto.AthleteEventView::id)
+                .collect(java.util.stream.Collectors.toSet()));
 
         if (open.isEmpty()) {
             /*

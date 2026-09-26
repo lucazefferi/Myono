@@ -9,6 +9,17 @@
     if (typeof dialog.close === 'function') dialog.close();
     else dialog.removeAttribute('open');
   }
+  /* ?compila=true ha fatto il suo lavoro quando la pagina e' arrivata: il server ha mandato il
+     foglio aperto. Lasciato nell'indirizzo, dopo aver chiuso il foglio con la X ricaricare lo
+     riapriva da solo (verifiche del 26/09). Via con replaceState, senza ricaricare e senza toccare
+     gli altri parametri (?range=). */
+  function forgetTheAsk() {
+    if (!window.history || typeof window.history.replaceState !== 'function') return;
+    var url = new URL(window.location.href);
+    if (!url.searchParams.has('compila')) return;
+    url.searchParams.delete('compila');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  }
   function initialise(card) {
     var dialog = card.querySelector('[data-checkin-dialog]');
     var form = card.querySelector('[data-checkin-form]');
@@ -42,9 +53,9 @@
     }
     // Le porte su tutta la pagina e non solo dentro alla carta: sulla home sono due, la pastiglia
     // sotto l'anello (che porta il foglio) e la riga in «Oggi», fuori da lei. Una carta sola per
-    // pagina, quindi nessuna porta apre il foglio sbagliato. Sulla home sono collegamenti veri a
-    // /check-up?compila=true, per chi non ha lo script: qui il collegamento si ferma e il foglio
-    // si apre sul posto.
+    // pagina, quindi nessuna porta apre il foglio sbagliato. Sono collegamenti veri a
+    // /check-up?compila=true, per chi non ha lo script - le due della home e «Inizia il check-up»
+    // su /check-up: qui il collegamento si ferma e il foglio si apre sul posto.
     document.querySelectorAll('[data-checkin-open]').forEach(function (door) {
       door.addEventListener('click', function (event) {
         event.preventDefault();
@@ -70,9 +81,11 @@
       var label = submit.querySelector('[data-checkin-save-label]');
       if (label && submit.dataset.savingLabel) label.textContent = submit.dataset.savingLabel;
     });
+    dialog.addEventListener('close', forgetTheAsk);
     syncDomsAreas();
     syncCompletion();
     if (dialog.dataset.openOnError === 'true') openDialog(dialog);
+    forgetTheAsk();
   }
   function initialiseTrendSeries(series) {
     var output = series.querySelector('[data-checkin-trend-output]');

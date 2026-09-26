@@ -22,8 +22,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Le date segnate sulla home sono tutte raggiungibili, non solo la prima (dal 26/09 in «Oggi»,
- * prima sotto la striscia della settimana).
+ * Le date segnate sulla home sono tutte raggiungibili, non solo la prima (sotto la striscia della
+ * settimana; per qualche ora del 26/09 in «Oggi», poi di nuovo qui).
  *
  * <p><b>Chiesto così:</b> <i>"+ altre X in caso ci siano più eventi o gare programmati; cliccando il
  * + apre tutti gli eventi fissati uno sopra l'altro con lo stesso formato di quello in
@@ -88,15 +88,15 @@ class MoreDatesOnTheCalendarTest {
      * modo di garantirla: due copie dello stesso markup sono due formati che fra un mese si
      * somigliano soltanto.
      *
-     * <p>Dal 26/09 le date stanno in «Oggi» ({@code fragments/home-today.html}, mock 01) e non più
-     * sotto la striscia: la riga resta una, nel file della striscia, e «Oggi» la include per la
-     * prima e per tutte le altre.
+     * <p>La riga è una, nel file della striscia ({@code eventRow}), e le date sotto la settimana
+     * ({@code nextDates}) la includono per la prima e per tutte le altre; la carta delle gare su
+     * {@code /programma} per le sue.
      */
     @Test
     @DisplayName("la riga è un frammento solo, usato dalla prima e da tutte le altre")
     void everyRowComesFromTheSameFragment() throws IOException {
         String strip = withoutMarkupComments(read(STRIP));
-        String today = withoutMarkupComments(read(TODAY_CARD));
+        String today = datesOf(strip);
 
         assertThat(strip).contains("th:fragment=\"eventRow(event, from)\"");
         // Il secondo parametro dice DA DOVE si sta premendo, cosi' togliendo una data si torna dove
@@ -109,9 +109,16 @@ class MoreDatesOnTheCalendarTest {
         assertThat(today)
                 .as("e tutte le altre")
                 .contains("~{fragments/week-strip :: eventRow(${event}, 'dashboard')}");
-        assertThat(strip)
-                .as("e la striscia non ne disegna piu' una sua")
-                .doesNotContain("eventRow(${nextEvent}");
+        assertThat(withoutMarkupComments(read(TODAY_CARD)))
+                .as("e «Oggi» non ne disegna una sua")
+                .doesNotContain("eventRow(");
+    }
+
+    /** Il frammento delle date sotto la settimana, dal suo tag d'apertura alla fine del file. */
+    private static String datesOf(String strip) {
+        int dates = strip.indexOf("th:fragment=\"nextDates\"");
+        assertThat(dates).as("le date sotto la settimana sono un frammento").isGreaterThan(-1);
+        return strip.substring(strip.lastIndexOf('<', dates));
     }
 
     /**
@@ -126,7 +133,7 @@ class MoreDatesOnTheCalendarTest {
     @DisplayName("la tendina sta accanto alla riga, non dentro")
     void theDisclosureIsBesideTheLinkNotInsideIt() throws IOException {
         String strip = withoutMarkupComments(read(STRIP));
-        String today = withoutMarkupComments(read(TODAY_CARD));
+        String today = datesOf(strip);
 
         int row = strip.indexOf("th:fragment=\"eventRow(event, from)\"");
         assertThat(row).isGreaterThan(0);
@@ -185,10 +192,10 @@ class MoreDatesOnTheCalendarTest {
      * formattatore di {@link AthleteEventView#dayLabel}: un mese scritto in due modi in due punti
      * della stessa riga sarebbero due larghezze per la stessa cosa.
      *
-     * <p><b>E l'anno solo quando non è quest'anno</b>, nella riga piccola: una gara fra otto mesi
+     * <p><b>E l'anno solo quando non è quest'anno</b>, nella casella sotto il mese: una gara fra otto mesi
      * può essere a maggio dell'anno dopo, e «12 MAG» da solo si leggerebbe come fra otto mesi o fra
-     * venti. Quest'anno invece l'anno non dice niente, e a 360 punti la riga piccola ha una ventina
-     * di lettere.
+     * venti. Quest'anno invece l'anno non dice niente. La riga che lo stampa la prova
+     * {@code HomeTodayTest.theYearIsInTheBoxWhenItIsNotThisOne}.
      */
     @Test
     @DisplayName("la casella del giorno: «12» e «OTT», e l'anno solo se non è quest'anno")

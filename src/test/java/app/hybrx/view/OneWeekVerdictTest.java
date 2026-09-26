@@ -124,17 +124,20 @@ class OneWeekVerdictTest {
                 .as("ne' le sue parti")
                 .doesNotContain("week-left-gap")
                 .doesNotContain("hasSomethingLeft");
-        // Al suo posto era andata la cosa che le sette colonne non possono dire - quanto manca alla
-        // prossima data segnata, perche' una gara puo' essere fra cinque mesi. Dal 26/09 (mock 01)
-        // quella riga sta in «Oggi», in cima alla home, e sotto la striscia non torna la frase.
+        // Al suo posto la cosa che le sette colonne non possono dire: quanto manca alla prossima
+        // data segnata, perche' una gara puo' essere fra cinque mesi - "elimina il commento sotto al
+        // calendario e sostituiscilo col reminder del prossimo evento salvato". Nel primo taglio del
+        // 26/09 era salita in «Oggi», come nel mock; dopo le verifiche e' tornata qui, dove quella
+        // frase la voleva.
+        assertThat(markup)
+                .as("al suo posto la prossima data segnata")
+                .contains("~{fragments/week-strip :: nextDates}")
+                .contains("eventRow(${nextEvent}, 'dashboard')");
         String today = Files.readString(
                 Path.of("src/main/resources/templates/fragments/home-today.html"),
                 StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", " ");
         assertThat(today)
-                .as("la prossima data segnata, in «Oggi»")
-                .contains("nextEvent");
-        assertThat(markup)
-                .as("e non piu' anche qui: la stessa data due volte sulla stessa schermata")
+                .as("e non anche in «Oggi»: la stessa data due volte sulla stessa schermata")
                 .doesNotContain("nextEvent");
     }
 

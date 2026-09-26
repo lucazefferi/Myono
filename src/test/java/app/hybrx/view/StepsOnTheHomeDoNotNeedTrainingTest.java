@@ -77,7 +77,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
      */
     @Test
     @DisplayName("i passi si vedono senza allenamenti, e una volta sola con gli allenamenti")
-    void thereIsASecondPlaceThatDrawsIt() {
+    void oneGridShowsTheStepsWithOrWithoutTraining() {
         HealthStepsView steps = new HealthStepsView("HEALTH_CONNECT", LocalDate.of(2026, 9, 21),
                 "Europe/Rome", 8432, Instant.parse("2026-09-21T18:00:00Z"));
 

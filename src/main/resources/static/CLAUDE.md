@@ -141,6 +141,14 @@ loses its padding and the text sits outside the pill. Same for `.plan-edit-field
 .plan-set-field input`, one rule further down. When a class leaves a shared selector list, check
 what the list is attached to — and give what remains its own block.
 
+**Un `var()` di un gettone che non esiste non e' un errore: e' `inherit`.** Senza ripiego, la
+dichiarazione diventa «non valida al momento del calcolo», e su una proprieta' ereditata vuol dire
+il colore del genitore. La data in cima alla home era `var(--muted)`, un nome mai dichiarato: usciva
+bianca come il saluto, mentre il commento accanto la diceva grigia (26/09). Si rende, quindi non va
+rosso niente: `EveryVarHasItsTokenTest` confronta ogni `var(--x)` con le dichiarazioni, e i
+gettoni del secondo colore da leggere su fondo chiaro sono `--accent-2-text`, come `--accent-text`
+per il primo.
+
 **A `var()` inside a custom property resolves where the property is *declared*, not where it is
 used.** `--metal-face` and the `--lift-edge*` ramps read `--solid`. Declared on `:root`, they read
 `:root`'s `--solid` and keep it after inheriting — so every per-element `--solid:` in the sheet (the

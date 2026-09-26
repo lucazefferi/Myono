@@ -146,16 +146,6 @@ public class DashboardController {
     }
 
     /**
-     * Renders the whole application.
-     *
-     * <p>Each embedded section is the same fragment its standalone route uses, so this method's
-     * job is simply to supply what those fragments expect. The dashboard figures come from one
-     * cached call; the chat thread and job list are cheap reads.
-     */
-    // Only /dashboard now: "/" is the public page, and LandingController sends an athlete who is
-    // already signed in here. Two mappings for one screen would have meant the sales page and the
-    // dashboard both claiming the root.
-    /**
      * Quante settimane avanti e indietro si puo' scorrere la striscia.
      *
      * <p>Un trimestre per parte. Oltre, la striscia non e' piu' il programma della settimana ma un
@@ -165,6 +155,17 @@ public class DashboardController {
      */
     private static final int FURTHEST_WEEK = 12;
 
+    /**
+     * Renders the home.
+     *
+     * <p>Each embedded section is the same fragment its standalone route uses, so this method's
+     * job is simply to supply what those fragments expect. The dashboard figures come from one
+     * cached call; everything else is a short read of its own, counted by
+     * {@code TheHomeCountsItsQueriesIT}.
+     */
+    // Only /dashboard now: "/" is the public page, and LandingController sends an athlete who is
+    // already signed in here. Two mappings for one screen would have meant the sales page and the
+    // dashboard both claiming the root.
     @GetMapping("/dashboard")
     public String dashboard(Model model, jakarta.servlet.http.HttpServletRequest request,
             @RequestParam(name = "week", required = false) Integer week) {
@@ -262,7 +263,7 @@ public class DashboardController {
           sottrazione con il segno opposto ed e' il segno la cosa che si perde. Il coach aveva
           chiamato "in arrivo" una gara del giorno prima, leggendo una nota che diceva "oggi".
 
-          Lette UNA VOLTA e usate due: le colonne della settimana e le righe di «Oggi». Due letture
+          Lette UNA VOLTA e usate due: le colonne della settimana e le righe sotto di lei. Due letture
           della stessa tabella nella stessa pagina sono due risposte che un giorno non coincidono.
         */
         List<AthleteEventView> marked = athleteEvents.forTheDashboard(user.id());
@@ -282,18 +283,23 @@ public class DashboardController {
         List<app.hybrx.dto.ResultPrompt> waiting = racesWaiting.waitingFor(user.id(), athlete.now());
         model.addAttribute("racesWaiting", waiting);
         /*
-          E la prossima, che in «Oggi» sta sotto a «Com'e' andata?»: SENZA le gare che quella riga
-          sta gia' chiedendo. La sera di una gara la stessa gara e' tutte e due le cose - finita e
-          ancora "oggi", che conta come prossima - e fino al 26/09 le due righe stavano in due carte
-          lontane; adesso sono una sotto l'altra nella stessa lista, e la stessa gara due volte di
-          fila si legge come un doppione. Tolta dalle prossime e non dalle colonne della settimana:
-          la gara di oggi resta segnata sul suo giorno.
+          E la prossima, che sta sotto la striscia della settimana: SENZA le gare che «Com'e'
+          andata?» sta gia' chiedendo, e senza quelle di oggi gia' finite.
+
+          La sera di una gara la stessa gara e' due cose - finita, e ancora "oggi", che conta come
+          prossima - e fino al 26/09 finiva due volte sulla stessa schermata; scritto il tempo, poi,
+          tornava fra le prossime con «oggi · Modifica», come se dovesse ancora cominciare
+          (verifiche del 26/09). Una gara finita non e' "la prossima": o aspetta il suo risultato, e
+          lo chiede «Oggi», o l'ha avuto, e sulla home non ha piu' niente da dire. Il momento e' lo
+          stesso AthleteNow di tutta la pagina; la fine la conta AthleteEvent.endOf. Tolta dalle
+          prossime e non dalle colonne della settimana: la gara di oggi resta segnata sul suo giorno.
         */
         java.util.Set<java.util.UUID> asked = waiting.stream()
                 .map(app.hybrx.dto.ResultPrompt::eventId)
                 .collect(Collectors.toSet());
+        java.time.LocalDateTime moment = athlete.now().moment().toLocalDateTime();
         List<AthleteEventView> ahead = marked.stream()
-                .filter(event -> !asked.contains(event.id()))
+                .filter(event -> !asked.contains(event.id()) && !event.hasEndedBy(moment))
                 .toList();
         // Quella verso cui si sta andando, o null. "Oggi" conta come prossima: il giorno della gara
         // e' il giorno in cui la riga serve di piu'.
@@ -434,8 +440,8 @@ public class DashboardController {
         // The condition is a planned session, not a discipline or a preference, so nothing is
         // hidden that the athlete asked to see today - and nothing is lost, because the bar is on
         // every screen.
-        // L'allenamento aperto: la riga subito sotto l'anello, con il suo orologio e la via per
-        // rientrarci. Uno solo, perche' uno solo puo' essercene - "Esegui" rifiuta di partire quando
+        // L'allenamento aperto: la riga subito sotto l'anello, dentro alla sua carta e sopra al coach
+        // (readiness-hero :: hero), con il suo orologio e la via per rientrarci. Uno solo, perche' uno solo puo' essercene - "Esegui" rifiuta di partire quando
         // ce n'e' gia' uno. Nullo quasi sempre, che e' il motivo per cui e' un controllo e non una
         // carta.
         model.addAttribute("runningWorkout", workouts.inProgress(user.id()).orElse(null));

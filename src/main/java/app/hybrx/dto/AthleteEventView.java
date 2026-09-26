@@ -123,7 +123,7 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
      *
      * <p>La casella dice giorno e mese, come il calendario del telefono. Per una data di
      * quest'anno basta; una gara a maggio dell'anno dopo, pero', con «12 MAG» da sola si leggerebbe
-     * fra otto mesi o fra venti, e allora l'anno va nella riga piccola. L'oggi dell'atleta non
+     * fra otto mesi o fra venti, e allora l'anno va nella casella, sotto il mese. L'oggi dell'atleta non
      * serve chiederlo: e' {@code eventOn} meno i giorni che mancano, contati quando la vista e'
      * nata.
      */
@@ -141,8 +141,30 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
     }
 
     /**
-     * Si puo' costruire un programma verso questa data: una gara o un test, e non ancora passata
-     * (oggi compreso).
+     * E' gia' finita in questo momento: l'ora e la durata sono passate.
+     *
+     * <p>Serve alla gara di OGGI, l'unica per cui la data non basta a dirlo. La sera della gara la
+     * home chiede «Com'e' andata?» ({@code RacesWaitingForAResult}, dalla fine della gara), e fino al
+     * 26/09 la stessa gara, con il tempo gia' scritto, tornava fra le prossime con «oggi · Modifica»;
+     * su {@code /programma} la sua riga non chiedeva il risultato finche' non diventava ieri.
+     *
+     * <p>Il conto e' quello dell'entita' ({@link AthleteEvent#endOf}), non un secondo: una fine
+     * contata in due posti e' una fine che un giorno cade in due momenti diversi.
+     *
+     * @param moment il momento dell'atleta, nel suo fuso ({@code AthleteNow.moment()}); null vuol
+     *     dire che non si sa, e allora non e' finita
+     */
+    public boolean hasEndedBy(java.time.LocalDateTime moment) {
+        java.time.LocalDateTime end = AthleteEvent.endOf(kind, eventOn, startsAt, expectedMinutes);
+        return end != null && moment != null && !end.isAfter(moment);
+    }
+
+    /**
+     * Si puo' costruire un programma verso questa data: una gara o un test, da domani in poi.
+     *
+     * <p>Non oggi: dodici settimane di preparazione verso una gara che si corre stasera - o che si e'
+     * gia' corsa, come nella verifica del 26/09 - sono un'offerta che dice che l'applicazione non ha
+     * capito cosa e' stato scritto. Era «non ancora passata, oggi compreso».
      *
      * <p>E' la regola dell'offerta «Preparala» ({@code AthleteEventController.add}), scritta qui per le
      * due porte che ricevono l'id di una gara gia' segnata: {@code GET /programma?evento=} e
@@ -150,7 +172,7 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
      * foglio su un giorno che «Costruisci» rifiutava sempre, e il rifiuto rimandava allo stesso foglio.
      */
     public boolean canBePrepared() {
-        return kind != null && kind.deservesAPlan() && !isPast();
+        return kind != null && kind.deservesAPlan() && daysAway > 0;
     }
 
     /** Quanti giorni, sempre positivi: il verso lo dice la chiave scelta, non il numero. */
@@ -161,10 +183,10 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
     /**
      * La prossima data che deve ancora arrivare, oggi compreso, o {@code null} se non ce n'e'.
      *
-     * <p>Sta qui e non nel controller perche' e' la stessa scelta in tre posti - la riga in «Oggi»
-     * sulla home (fino al 26/09 il promemoria sotto la striscia), la striscia stessa, il calendario
-     * del mese - e "la prossima" scritta tre volte e' "la prossima" che un giorno vuol dire tre cose
-     * diverse.
+     * <p>Sta qui e non nel controller perche' e' la stessa scelta in tre posti - la riga sotto la
+     * striscia sulla home, la striscia stessa, il calendario del mese - e "la prossima" scritta tre
+     * volte e' "la prossima" che un giorno vuol dire tre cose diverse. La home la chiede su una lista
+     * gia' senza le gare di oggi finite ({@link #hasEndedBy}): quelle chiedono il risultato.
      *
      * <p>Oggi conta come prossima: il giorno della gara e' il giorno in cui il promemoria serve di
      * piu', e farlo sparire la mattina stessa sarebbe la stessa perdita del verso del tempo che
@@ -184,7 +206,7 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
      * cliccando il + apre tutti gli eventi fissati uno sopra l'altro con lo stesso formato di quello
      * in homepage."</i> Il promemoria ne mostrava una sola - la prima - e chi ha una gara fra tre
      * settimane e un test fra cinque non aveva modo di saperlo senza aprire il calendario del mese.
-     * Dal 26/09 le altre stanno dietro a «+ altre N» in «Oggi», sotto la prima.
+     * Le altre stanno dietro a «+ altre N», sotto la prima, sotto la striscia della settimana.
      *
      * <p>Lo stesso filtro di {@link #nextOf}, e sta accanto a lui apposta: sono la stessa domanda -
      * "quali devono ancora arrivare" - e scritta due volte e' una domanda che un giorno da' due

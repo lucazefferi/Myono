@@ -24,20 +24,38 @@ import org.junit.jupiter.api.Test;
  * colorati»</i>: ogni colore della grafica nuova è un gettone che segue la tavolozza e il tema, e per
  * il testo e i segni è {@code --accent-text}, che nel chiaro si scurisce.
  *
+ * <p><b>E i segni delle date sulla striscia, nell'agenda e nel mese</b> (decisione 14 del piano,
+ * verifiche del 26/09): il pallino, la sagoma della gara, la stella del mese erano in
+ * {@code --accent-2} nudo, bianco su bianco con volt nel tema chiaro. Restano nel secondo colore del
+ * marchio - una data segnata è un'altra famiglia di cose rispetto a un allenamento - ma nel suo
+ * gemello da leggere, {@code --accent-2-text}, che nel chiaro si scurisce come {@code --accent-text}.
+ *
  * <p>È una proprietà del foglio di stile, quindi si legge il foglio: ogni regola il cui selettore
- * nomina una delle classi delle righe nuove, e nient'altro (la trappola dei controlli di assenza
- * scritta in {@code src/test/CLAUDE.md}: si restringe il testo alla cosa di cui si parla). Non vede
- * un colore che arriva da una regola generica: quello lo trova il controllo a occhio, con volt nel
- * tema chiaro.
+ * nomina una classe che <b>comincia</b> con uno dei nomi qui sotto, e nient'altro (la trappola dei
+ * controlli di assenza scritta in {@code src/test/CLAUDE.md}: si restringe il testo alla cosa di cui
+ * si parla). Il prefisso e non il nome esatto: la prima stesura cercava {@code .event-row} con un
+ * confine dopo, e «Modifica» stava proprio in {@code .event-row-edit} - rimesso in {@code --accent-2},
+ * restava verde. E qualunque dichiarazione, non solo {@code color:}: {@code --ico-tint:
+ * var(--accent-2)} letto da {@code color: var(--ico-tint)} passava. Non vede un colore che arriva da
+ * una regola generica: quello lo trova il controllo a occhio, con volt nel tema chiaro.
  */
 class TheHomeRowsFollowThePaletteTest {
 
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
     private static final Path CHECKIN = Path.of("src/main/resources/static/css/checkin.css");
 
-    /** Le classi delle righe e dei segni nuovi della home (taglio 2), e la tendina che le raccoglie. */
+    /**
+     * I prefissi delle classi delle righe e dei segni nuovi della home (taglio 2), della tendina che
+     * le raccoglie, e dei segni delle date sulla striscia, nell'agenda e nel mese.
+     */
     private static final List<String> NEW_ON_THE_HOME = List.of(
-            ".event-row", ".record-ico", ".week-more-events", ".checkin-door", ".readiness-text");
+            ".event-row", ".record-ico", ".record-state", ".home-today", ".week-dates",
+            ".week-more-events", ".checkin-door", ".checkin-state", ".readiness-text",
+            ".week-day-event", ".week-event", ".agenda-day-mark", ".agenda-day-event",
+            ".agenda-event", ".agenda-month-event", ".agenda-month-cell");
+
+    /** Il secondo accento nudo, in qualunque dichiarazione; il suo gemello da leggere no. */
+    private static final Pattern BARE_SECOND_ACCENT = Pattern.compile("(?<![-\\w])var\\(--accent-2\\)");
 
     @Test
     @DisplayName("nessun testo o segno delle righe nuove in --accent-2, e nessun colore scritto a mano")
@@ -48,9 +66,9 @@ class TheHomeRowsFollowThePaletteTest {
         assertThat(rules).as("le regole delle righe nuove ci sono").isNotEmpty();
 
         for (String rule : rules) {
-            assertThat(rule)
-                    .as("un colore di testo o di segno che con volt nel chiaro sparisce: " + rule)
-                    .doesNotContainPattern("(?<![-\\w])color:\\s*var\\(--accent-2\\)");
+            assertThat(BARE_SECOND_ACCENT.matcher(rule).find())
+                    .as("un colore che con volt nel chiaro sparisce: " + rule)
+                    .isFalse();
             assertThat(rule)
                     .as("un colore scritto a mano non segue ne' la tavolozza ne' il tema: " + rule)
                     .doesNotContainPattern("#[0-9a-fA-F]{3,8}\\b")
@@ -58,19 +76,45 @@ class TheHomeRowsFollowThePaletteTest {
         }
     }
 
+    /**
+     * <b>La guardia prova anche se stessa</b> ({@code src/test/CLAUDE.md}): le grafie che promette
+     * di vedere, e quelle che deve lasciar passare.
+     */
+    @Test
+    @DisplayName("la guardia vede ogni grafia del secondo accento nudo, e lascia passare il suo gemello")
+    void theGuardSeesEverySpelling() {
+        String sheet = String.join("\n",
+                ".event-row-edit { color: var(--accent-2); }",
+                ".record-ico { --ico-tint: var(--accent-2); color: var(--ico-tint); }",
+                ".record-ico-day { fill: var(--accent-2); }",
+                ".week-event { background: var(--accent-2); }",
+                ".week-day-event { border-color: color-mix(in srgb, var(--accent-2) 55%, transparent); }",
+                ".agenda-month-cell > * > .ico { stroke:var(--accent-2) }",
+                ".event-row-kind { color: var(--accent-2-text); }",
+                ".unrelated-event-row { color: var(--accent-2); }");
+        List<String> rules = rulesNaming(sheet);
+        assertThat(rules).as("le prime sette nominano un prefisso, l'ultima no").hasSize(7);
+        for (String rule : rules.subList(0, 6)) {
+            assertThat(BARE_SECOND_ACCENT.matcher(rule).find()).as(rule).isTrue();
+        }
+        assertThat(BARE_SECOND_ACCENT.matcher(rules.get(6)).find())
+                .as("il gemello da leggere passa")
+                .isFalse();
+    }
+
     /** Il foglio senza commenti: un commento che cita il difetto non e' il difetto. */
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
     }
 
-    /** Ogni regola (selettore e corpo) il cui selettore nomina una delle classi nuove. */
+    /** Ogni regola (selettore e corpo) il cui selettore nomina una classe con uno dei prefissi. */
     private static List<String> rulesNaming(String css) {
         List<String> found = new ArrayList<>();
         Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
         while (rule.find()) {
             String selector = rule.group(1);
             for (String name : NEW_ON_THE_HOME) {
-                if (Pattern.compile(Pattern.quote(name) + "(?![-\\w])").matcher(selector).find()) {
+                if (Pattern.compile(Pattern.quote(name) + "[-\\w]*").matcher(selector).find()) {
                     found.add(selector.strip() + " {" + rule.group(2) + "}");
                     break;
                 }

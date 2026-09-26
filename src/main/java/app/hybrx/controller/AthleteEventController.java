@@ -114,8 +114,10 @@ public class AthleteEventController {
           calendario la prossima volta.
         */
         /*
-          E SOLO SE DEVE ANCORA ARRIVARE. "Se inserisco una gara passata non deve trattarla come una
-          gara futura: serve solo per metterla a storico." Offrire dodici settimane di preparazione
+          E SOLO SE DEVE ANCORA ARRIVARE, da domani in poi. "Se inserisco una gara passata non deve
+          trattarla come una gara futura: serve solo per metterla a storico." E nemmeno una di oggi:
+          dodici settimane verso una gara che si corre stasera - o che si e' gia' corsa, come nella
+          verifica del 26/09 - sono la stessa offerta sbagliata (AthleteEventView.canBePrepared). Offrire dodici settimane di preparazione
           per una gara corsa due giorni fa non e' un'offerta inutile, e' un'offerta che dice che
           l'applicazione non ha capito cosa e' appena stato scritto - e chi la legge smette di
           fidarsi anche delle volte in cui ha ragione.
@@ -124,7 +126,8 @@ public class AthleteEventController {
           per chi e' a New York, una gara di "domani" e' ancora oggi. E' la regola dell'orologio letto
           una volta sola per richiesta.
         */
-        if (what != null && what.deservesAPlan() && !eventOn.isBefore(athlete.now().today())) {
+        if (what != null && what.deservesAPlan() && eventOn != null
+                && eventOn.isAfter(athlete.now().today())) {
             redirect.addFlashAttribute("programmeOffer", saved.get());
             // As the row keeps it, not as it came: the flash sits in the session (scan, giro 5).
             redirect.addFlashAttribute("programmeOfferTitle",
@@ -237,8 +240,8 @@ public class AthleteEventController {
             @RequestParam(required = false) String from) {
         events.remove(currentUser.get().id(), eventId);
         /*
-          DOVE SI TORNA E' DOVE SI E' PREMUTO. Le gare si eliminano da tre posti - la riga in «Oggi»
-          sulla home, il recap di «Gare, eventi e obiettivi» e lo storico - e rimandare sempre alla
+          DOVE SI TORNA E' DOVE SI E' PREMUTO. Le gare si eliminano da tre posti - la riga sotto la
+          settimana sulla home, il recap di «Gare, eventi e obiettivi» e lo storico - e rimandare sempre alla
           home vuol dire che chi stava facendo pulizia fra i piani si ritrova altrove dopo ogni riga
           tolta.
 
@@ -247,7 +250,9 @@ public class AthleteEventController {
           potrebbe far atterrare l'atleta dove vuole con un collegamento che sembra nostro.
 
           L'ancora e' quella dell'elenco, non la cima: "quando elimino qualcosa non deve riportarmi
-          in cima alla schermata". Sulla home e' «Oggi» (#oggi), dove la riga stava.
+          in cima alla schermata". Sulla home sono le date sotto la settimana (#date-segnate), un
+          elemento che c'e' anche quando la data tolta era l'ultima: un'ancora che sparisse con lei
+          riporterebbe in cima proprio nel caso che la frase descrive.
         */
         return backTo(from);
     }
@@ -265,7 +270,7 @@ public class AthleteEventController {
      */
     private static String backTo(String from) {
         if ("dashboard".equals(from)) {
-            return "redirect:/dashboard#oggi";
+            return "redirect:/dashboard#date-segnate";
         }
         if ("storico".equals(from)) {
             return "redirect:/storico/gare";
@@ -328,8 +333,8 @@ public class AthleteEventController {
      * {@link #backTo(String)}: dallo storico delle gare si torna nello storico, perché il modulo
      * di correzione se lo porta la riga e la riga è già lì.
      *
-     * <p><b>Tranne la home.</b> Dal 26/09 la riga della home sta in «Oggi» (mock 01) e la home non
-     * ha più il modulo: un tocco lì si apre qui, sulla pagina dedicata, con la riga aperta — la
+     * <p><b>Tranne la home.</b> Dal 26/09 la riga della home (sotto la settimana, mock 01) non ha
+     * più il modulo: un tocco lì si apre qui, sulla pagina dedicata, con la riga aperta — la
      * richiesta del 21/09, alla lettera. La X della stessa riga invece torna sulla home: è un
      * comando della home, e lo dice {@code backTo}.
      */

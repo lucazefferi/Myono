@@ -130,6 +130,29 @@ class WhatIsAheadIsRecappedTest {
     }
 
     /**
+     * <b>La gara di oggi gia' finita la riga la tratta come passata</b>: chiede il risultato, e
+     * mostra il tempo quando c'e'. A dirlo e' la fine della gara al momento della richiesta (alle 9
+     * del mattino una 5 km delle 8 da mezz'ora e' finita, una delle 10 no), non la data.
+     */
+    @Test
+    @DisplayName("le gare di oggi gia' finite sono dette alla pagina; quelle che devono ancora finire no")
+    void theRacesOverTodayAreNamed() {
+        AthleteEventView over = timed("5k delle 8", 8, 30);
+        AthleteEventView later = timed("10k delle 10", 10, 60);
+        when(events.forTheDashboard(ATHLETE)).thenReturn(List.of(over, later, race("Senza ora", 0)));
+
+        @SuppressWarnings("unchecked")
+        java.util.Set<UUID> ended = (java.util.Set<UUID>) open().getAttribute("endedToday");
+
+        assertThat(ended).containsExactly(over.id());
+    }
+
+    private AthleteEventView timed(String title, int hour, int minutes) {
+        return new AthleteEventView(UUID.randomUUID(), TODAY, EventKind.RACE, title, null,
+                SportType.RUNNING, 0, LocalTime.of(hour, 0), (short) minutes);
+    }
+
+    /**
      * <b>I piani stanno nel modello in tutti e due i rami della pagina.</b> Chi si ritrova il
      * calendario pieno di piani sovrapposti non ha un blocco aperto — i suoi piani sono tutti
      * abbandonati — quindi è esattamente il ramo del modulo quello in cui l'elenco deve esserci.

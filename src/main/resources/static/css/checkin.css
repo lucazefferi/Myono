@@ -63,10 +63,21 @@
 /* La porta del check-up sulla home (26/09, mock 01): una pastiglia subito sotto la parola dello
    stato, accanto all'anello. E' la stessa pastiglia «Da fare» che la carta della home portava nella
    sua testata, ed e' un collegamento vero (a /check-up?compila=true, per chi non ha lo script):
-   niente sottolineatura, e il bersaglio resta alto 32 punti. Il foglio e' dentro, chiuso non si
-   disegna. */
+   niente sottolineatura. Il foglio e' dentro, chiuso non si disegna.
+
+   IL DISEGNO E' ALTO 32 PUNTI, IL BERSAGLIO 46: otto punti in piu' sopra e sotto il bordo interno
+   (sette oltre il bordo) con uno pseudo-elemento trasparente, che prende il dito senza cambiare la pastiglia ne' spostare quello che
+   le sta intorno (era 100 per 32, verifiche del 26/09). */
 .checkin-door { margin-top: 6px; }
-.checkin-door > .checkin-state { text-decoration: none; }
+.checkin-door > .checkin-state { position: relative; text-decoration: none; }
+.checkin-door > .checkin-state::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+}
 
 .checkin-state {
   display: inline-flex;

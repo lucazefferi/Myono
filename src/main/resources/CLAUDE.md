@@ -52,9 +52,13 @@ mandare a capo.
   si misura invece di guardarlo: i bordi destri devono stampare lo stesso numero su ogni riga.
 - Il nome cede con `flex: 1 1 0` e `min-width: 0`. Con la base `auto` la misura di partenza e' la
   larghezza del CONTENUTO, e un nome lungo manda a capo tutto il resto.
-- **Il bersaglio e' la tessera intera**, non un'icona da venti pixel. La X sta FUORI dal bottone che
-  apre: un bottone dentro a un bottone non e' markup valido, e un `<form>` dentro a un elemento
-  interattivo e' la trappola gia' pagata con "rimuovi esercizio" che salvava l'esercizio.
+- **Il bersaglio e' la tessera intera**, non un'icona da venti pixel: il margine interno sta sul
+  collegamento e non sulla tessera, o i dodici punti sopra e sotto non prendono il dito (misurato il
+  26/09 con `elementFromPoint`: collegamento alto 41 su una riga di 67). La X sta FUORI dal bottone
+  che apre: un bottone dentro a un bottone non e' markup valido, e un `<form>` dentro a un elemento
+  interattivo e' la trappola gia' pagata con "rimuovi esercizio" che salvava l'esercizio. **La X e
+  ogni comando piccolo prendono 44 punti**, anche dove il disegno e' piu' piccolo: un margine
+  negativo o uno pseudo-elemento trasparente allargano il bersaglio senza cambiare il disegno.
 - Nella colonna di destra ci va quello che la riga ha: un numero dove c'e', lo stato dove non c'e'
   un numero (`.record-state`), e **dove non c'e' ancora niente si scrive che non c'e'** — una colonna
   vuota accanto a una colonna di numeri non si legge come "manca", si legge come un difetto di
@@ -65,8 +69,11 @@ mandare a capo.
   (26/09); lo storico ha ancora il suo segno da 22 dentro al nome, e si allinea quando passa.
 - **La riga piccola si misura a 360 punti, e se non ci sta si accorcia il contenuto**, non si lascia
   che i puntini mangino la parte che conta: quanto manca a una gara sta in un pezzo che non cede, il
-  tipo in uno che cede (`.event-row-away`, `.event-row-kind`). Con la X e un comando a destra, lo
-  stato stretto va su due righe («SENZA / TEMPO») invece di prendersi il nome.
+  tipo in uno che c'e' intero o non c'e' (`.event-row-bits`, una riga alta una riga con il resto a
+  capo, dove non si vede), e **il separatore lo scrive il foglio di stile sul pezzo che separa**,
+  cosi' se ne va con lui invece di pendere («FRA 38 GIORNI ·»). Un comando della riga («Modifica»)
+  o il suo risultato stanno in coda alla riga piccola, allineati a destra, e non in una colonna
+  accanto alla X: li' si prendevano il nome («Hyrox Mila…» a 360 punti, 26/09).
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno

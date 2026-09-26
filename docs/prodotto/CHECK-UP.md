@@ -31,14 +31,19 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
   `required` delle cinque scale, e poi il server). Le micro-interazioni durano 120–180 ms e
   usano soltanto `transform`, `opacity`, colore e ombra; `prefers-reduced-motion` le disattiva.
 - In Home, finché il check-up di oggi non è fatto, ci sono due porte che aprono lo stesso foglio
-  (dal 26/09, schermata 01 del mock): una pastiglia «Check-up · 20 s» subito sotto lo stato di
-  prontezza (“Riposato”, “Stanco”, ecc.), accanto all'anello, e una riga «Check-up giornaliero ·
-  Da fare» nella carta «Oggi». Il foglio è uno solo, dentro alla pastiglia. Dopo il salvataggio
-  tutte e due scompaiono dalla Home. Senza JavaScript sono collegamenti a `/check-up?compila=true`,
-  che manda il foglio già aperto come pannello nella pagina. La pagina `/check-up`, raggiungibile
-  dal menu e dai link brevi della chat, conserva il riepilogo e permette sempre di riaprire
-  l'editor; lo stato resta nell'angolo superiore destro della card. (Fino al 25/09 in Home c'era una
-  card compatta, espandibile e richiudibile, sotto lo stato di prontezza.)
+  (dal 26/09, schermata 01 del mock): una pastiglia «Check-up» subito sotto lo stato di prontezza
+  (“Riposato”, “Stanco”, ecc.), accanto all'anello, e una riga «Check-up giornaliero» con «5 tocchi ·
+  20 s» sotto e «Da fare» a destra, nella carta «Oggi». Il foglio è uno solo, dentro alla pastiglia.
+  Dopo il salvataggio tutte e due scompaiono dalla Home. La pastiglia è disegnata alta 32 punti e
+  prende il dito su 46. Senza JavaScript sono collegamenti a `/check-up?compila=true`, che manda il
+  foglio già aperto come pannello nella pagina; con lo script `checkin.js` ferma il collegamento,
+  apre il foglio sul posto e toglie `?compila=true` dall'indirizzo (ricaricando, il foglio non si
+  riapre da solo). La pagina `/check-up`, raggiungibile dal menu e dai link brevi della chat,
+  conserva il riepilogo e permette sempre di riaprire l'editor: anche il suo «Inizia il check-up» è
+  un collegamento a `?compila=true`, e un salvataggio respinto (troppi in un'ora, valori non validi)
+  torna con il foglio aperto e l'errore dentro, con o senza script. Lo stato resta nell'angolo
+  superiore destro della card. (Fino al 26/09 in Home c'era una card compatta, espandibile e
+  richiudibile, sotto lo stato di prontezza.)
 - Tutte le stringhe visibili sono nei bundle principali `messages.properties` e
   `messages_it.properties`. JavaScript non contiene testo utente e non richiede nuove librerie.
 

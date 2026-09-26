@@ -51,13 +51,19 @@ public class DailyCheckInController {
     /**
      * Dedicated page for reading or editing today's check-up.
      *
-     * @param compila chiesto dalle due porte della home ({@code ?compila=true}): la pagina manda il
-     *     foglio gia' aperto. Con lo script le porte aprono il foglio li' sulla home e qui non ci si
-     *     arriva; senza, un {@code <dialog>} non si apre da un bottone, e questo e' il modo in cui
-     *     le porte fanno qualcosa lo stesso - il foglio aperto dal server e' un pannello nel flusso
-     *     sotto la carta ({@code checkin.css}, {@code scripting: none}), e con lo script
-     *     {@code app.js} lo riapre modale ({@code data-sheet-autoopen}), come il foglio delle gare.
-     *     Un sì o un no: nient'altro dalla richiesta arriva al modello
+     * <p>Il foglio arriva aperto anche dopo un salvataggio rifiutato ({@code checkInErrorKey} nel
+     * flash): il rifiuto rimanda qui senza {@code compila}, e l'errore sta dentro al foglio. Con lo
+     * script lo riapriva {@code data-open-on-error}; senza, chi aveva appena premuto «Salva» non
+     * vedeva né l'errore né i valori scritti (verifiche del 26/09). Il foglio delle gare fa gia' cosi'.
+     *
+     * @param compila chiesto dalle due porte della home e da «Inizia il check-up» di questa pagina
+     *     ({@code ?compila=true}): la pagina manda il foglio gia' aperto. Con lo script le porte
+     *     aprono il foglio dove stanno e qui non ci si arriva; senza, un {@code <dialog>} non si apre
+     *     da un bottone, e questo e' il modo in cui le porte fanno qualcosa lo stesso - il foglio
+     *     aperto dal server e' un pannello nel flusso sotto la carta ({@code checkin.css},
+     *     {@code scripting: none}), e con lo script {@code app.js} lo riapre modale
+     *     ({@code data-sheet-autoopen}), come il foglio delle gare. Un sì o un no: nient'altro dalla
+     *     richiesta arriva alla pagina
      */
     @GetMapping("/check-up")
     public String page(
@@ -69,7 +75,8 @@ public class DailyCheckInController {
         model.addAttribute("dailyCheckIn", today);
         model.addAttribute("checkInHistory", checkIns.history(userId, historyRange(requestedRange)));
         model.addAttribute("standaloneCheckUp", true);
-        model.addAttribute("checkInSheetOpen", compila);
+        // Il flash e' gia' nel modello quando l'handler parte: un salvataggio rifiutato torna aperto.
+        model.addAttribute("checkInSheetOpen", compila || model.containsAttribute("checkInErrorKey"));
         if (!model.containsAttribute("checkInForm")) {
             model.addAttribute(
                     "checkInForm",
@@ -87,7 +94,10 @@ public class DailyCheckInController {
         return save(form, validation, redirect, "redirect:/check-up");
     }
 
-    /** Saves the home card, then returns home where the completed card is no longer rendered. */
+    /**
+     * Salva il foglio aperto da una delle due porte della home, e torna sulla home, dove a check-up
+     * fatto le porte spariscono.
+     */
     @PostMapping("/check-in")
     public String saveFromDashboard(
             @Valid @ModelAttribute("checkInForm") DailyCheckInForm form,

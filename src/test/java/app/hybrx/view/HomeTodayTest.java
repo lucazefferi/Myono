@@ -36,15 +36,18 @@ import app.hybrx.model.SportType;
  * «Oggi», la carta nuova della home (mock 01, taglio 2 del 26/09): quello che c'è da fare oggi,
  * come elenco.
  *
- * <p>Dentro ci sono tre cose e non quattro: il check-up finché non è fatto, «Com'è andata?» per la
- * gara appena corsa, la prossima data segnata con le altre dietro a «+ altre N». <b>La seduta di
- * oggi no</b>: resta nel riquadro del giorno sotto la settimana, che la dice con la nota, il
- * riscaldamento e il defaticamento (<i>«continua a parlare di 8 km di corsa oggi ma in realtà ho
- * previsto 4 km di ripetute»</i>), e una seconda riga che la ripetesse sarebbe la stessa seduta
- * detta due volte.
+ * <p>Dentro ci sono due cose: il check-up finché non è fatto, e «Com'è andata?» per la gara appena
+ * corsa. <b>La seduta di oggi no</b>: resta nel riquadro del giorno sotto la settimana, che la dice
+ * con la nota, il riscaldamento e il defaticamento (<i>«continua a parlare di 8 km di corsa oggi ma
+ * in realtà ho previsto 4 km di ripetute»</i>), e una seconda riga che la ripetesse sarebbe la stessa
+ * seduta detta due volte. <b>E nemmeno la prossima data</b>: stava qui nel primo taglio, come nel
+ * mock, e dopo le verifiche del 26/09 è tornata sotto la settimana, dove due richieste di Luca la
+ * volevano — <i>«elimina il commento sotto al calendario e sostituiscilo col reminder del prossimo
+ * evento salvato»</i>, <i>«il reminder dell'evento sotto la settimana»</i>. Le sue prove sono qui
+ * sotto lo stesso, rese dal frammento {@code week-strip :: nextDates}.
  *
- * <p><b>Resa e non letta</b>, perché la carta include tre frammenti da tre file diversi — la riga
- * del check-up, la riga di una gara, la tendina di «e altre 4» — e un'espressione sbagliata in uno
+ * <p><b>Resa e non letta</b>, perché le carte includono frammenti da tre file diversi — la riga del
+ * check-up, la riga di una gara, la tendina di «e altre 4» — e un'espressione sbagliata in uno
  * qualunque ferma Thymeleaf a metà pagina con stato 200. Solo il rendering lo trova.
  */
 class HomeTodayTest {
@@ -59,7 +62,7 @@ class HomeTodayTest {
         assertThat(html)
                 .as("la carta c'è, con il suo titolo")
                 .contains("id=\"oggi\"")
-                .contains("Oggi");
+                .contains("<h3>Oggi</h3>");
         assertThat(html)
                 .as("la riga apre il foglio con lo script, e senza porta a /check-up già aperto")
                 .contains("data-checkin-open")
@@ -73,12 +76,20 @@ class HomeTodayTest {
     }
 
     @Test
-    @DisplayName("fatto il check-up e senza date, la carta non c'è: una carta vuota ogni giorno si impara a saltarla")
+    @DisplayName("fatto il check-up e senza gare da raccontare, la carta non c'è: una carta vuota ogni giorno si impara a saltarla")
     void nothingToDoNoCard() {
-        String html = render(context -> context.setVariable("dailyCheckIn",
-                org.mockito.Mockito.mock(DailyCheckInView.class)));
+        AthleteEventView hyrox = on(TODAY.plusDays(16), EventKind.RACE, "Hyrox Milano");
+        String html = render(context -> {
+            context.setVariable("dailyCheckIn", org.mockito.Mockito.mock(DailyCheckInView.class));
+            context.setVariable("nextEvent", hyrox);
+            context.setVariable("upcomingEvents", List.of(hyrox));
+        });
 
-        assertThat(html).doesNotContain("id=\"oggi\"").doesNotContain("data-checkin-open");
+        assertThat(html)
+                .as("una data segnata non basta a disegnarla: le date stanno sotto la settimana")
+                .doesNotContain("id=\"oggi\"")
+                .doesNotContain("data-checkin-open")
+                .doesNotContain("Hyrox Milano");
     }
 
     @Test
@@ -93,20 +104,54 @@ class HomeTodayTest {
         assertThat(html)
                 .contains("href=\"/programma?risultato=" + race + "#gare\"")
                 .contains("Mezza di Verona")
-                .contains("Com&#39;è andata?")
-                .as("e dove non c'è ancora niente lo scrive: una colonna vuota si legge come un difetto")
-                .contains("senza tempo");
+                .contains("Com&#39;è andata?");
+        int row = html.indexOf("/programma?risultato=");
+        assertThat(html.substring(row, html.indexOf("</li>", row)))
+                .as("e a destra «Da fare», come la riga del check-up: una colonna vuota si legge come "
+                        + "un difetto, e «senza tempo» su una riga sola a 360 punti si prendeva il nome")
+                .contains(">Da fare</span>");
+        assertThat(html).as("la riga del check-up c'è").contains("data-checkin-open");
         assertThat(html.indexOf("data-checkin-open"))
                 .as("prima il check-up, poi la gara: nell'ordine del mock")
                 .isLessThan(html.indexOf("Mezza di Verona"));
     }
 
+    /**
+     * <b>Il check-up fatto sparisce dalla riga, resa.</b> Con una gara da raccontare la carta c'è, e
+     * la riga del check-up no: la condizione sta dentro al frammento della riga, e una prova che la
+     * cercava solo nel sorgente non vedeva la riga rimasta a check-up fatto.
+     */
     @Test
-    @DisplayName("la prossima data è la riga delle gare: il giorno a sinistra, «Modifica» e la X")
-    void theNextDateIsTheRaceRow() {
-        AthleteEventView hyrox = on(TODAY.plusDays(16), EventKind.RACE, "Hyrox Milano");
+    @DisplayName("fatto il check-up, con una gara da raccontare: la carta c'è, la riga del check-up no")
+    void aDoneCheckUpLeavesTheRow() {
+        UUID race = UUID.randomUUID();
         String html = render(context -> {
             context.setVariable("dailyCheckIn", org.mockito.Mockito.mock(DailyCheckInView.class));
+            context.setVariable("racesWaiting", List.of(new ResultPrompt(race, "Mezza di Verona")));
+        });
+
+        assertThat(html).contains("id=\"oggi\"").contains("Mezza di Verona");
+        assertThat(html).doesNotContain("data-checkin-open").doesNotContain("Check-up giornaliero");
+    }
+
+    @Test
+    @DisplayName("le date segnate non entrano in «Oggi»: stanno sotto la settimana")
+    void theDatesAreNotInToday() {
+        AthleteEventView hyrox = on(TODAY.plusDays(16), EventKind.RACE, "Hyrox Milano");
+        String html = render(context -> {
+            context.setVariable("dailyCheckIn", null);
+            context.setVariable("nextEvent", hyrox);
+            context.setVariable("upcomingEvents", List.of(hyrox));
+        });
+
+        assertThat(html).contains("id=\"oggi\"").doesNotContain("event-row").doesNotContain("Hyrox Milano");
+    }
+
+    @Test
+    @DisplayName("la prossima data è la riga delle gare: il giorno a sinistra, «Modifica» nella riga piccola, e la X")
+    void theNextDateIsTheRaceRow() {
+        AthleteEventView hyrox = on(TODAY.plusDays(16), EventKind.RACE, "Hyrox Milano");
+        String html = renderDates(context -> {
             context.setVariable("nextEvent", hyrox);
             context.setVariable("upcomingEvents", List.of(hyrox));
         });
@@ -119,11 +164,20 @@ class HomeTodayTest {
                 .contains("<b aria-hidden=\"true\">12</b>")
                 .contains("OTT")
                 .contains("fra 16 giorni")
-                .as("la voce che dice che la riga si tocca")
-                .contains("Modifica")
                 .as("e la X, con la sua domanda")
                 .contains("data-confirm=")
                 .contains("name=\"from\" value=\"dashboard\"");
+        int sub = html.indexOf("class=\"record-sub\"");
+        int edit = html.indexOf("event-row-edit");
+        assertThat(sub).as("la riga piccola").isGreaterThan(-1);
+        assertThat(edit)
+                .as("«Modifica» è scritta, e sta in coda alla riga piccola: non si prende la colonna del nome")
+                .isGreaterThan(sub)
+                .isLessThan(html.indexOf("</a>", sub));
+        assertThat(html.substring(edit, html.indexOf("</span>", edit))).contains("Modifica");
+        assertThat(html)
+                .as("a destra solo la X: nessuna colonna di stato su una data che arriva")
+                .doesNotContain("record-state");
         assertThat(html).as("nessuna data dietro, nessuna tendina").doesNotContain("week-more-events");
     }
 
@@ -133,8 +187,7 @@ class HomeTodayTest {
         AthleteEventView first = on(TODAY.plusDays(16), EventKind.RACE, "Hyrox Milano");
         AthleteEventView second = on(TODAY.plusDays(38), EventKind.SURGERY, "Controllo al ginocchio");
         AthleteEventView third = on(TODAY.plusDays(85), EventKind.RACE, "Maratona di Verona");
-        String html = render(context -> {
-            context.setVariable("dailyCheckIn", org.mockito.Mockito.mock(DailyCheckInView.class));
+        String html = renderDates(context -> {
             context.setVariable("nextEvent", first);
             context.setVariable("upcomingEvents", List.of(first, second, third));
         });
@@ -147,6 +200,69 @@ class HomeTodayTest {
                 .contains("Maratona di Verona")
                 .doesNotContain("Hyrox Milano");
         assertThat(html).doesNotContain("??");
+        assertThat(html)
+                .as("il tipo in un pezzo suo, senza il separatore dentro: il punto lo mette il foglio "
+                        + "di stile e sparisce con il pezzo, invece di pendere")
+                .contains(">Intervento</span>")
+                .doesNotContain("· Intervento");
+    }
+
+    /**
+     * <b>L'ancora delle date c'è sempre.</b> La X di una data sulla home torna qui
+     * ({@code /dashboard#date-segnate}): se l'ancora sparisse con l'ultima data tolta, si atterrerebbe
+     * in cima alla pagina - <i>«quando elimino qualcosa non deve riportarmi in cima»</i>.
+     */
+    @Test
+    @DisplayName("senza date segnate l'ancora a cui torna la X c'è lo stesso, e nessuna riga")
+    void theAnchorIsAlwaysThere() {
+        String html = renderDates(context -> context.setVariable("nextEvent", null));
+
+        assertThat(html).contains("id=\"date-segnate\"").doesNotContain("event-row");
+    }
+
+    /**
+     * <b>L'anno nella casella</b>, quando la data non è di quest'anno: una gara a maggio dell'anno
+     * dopo, con «12 MAG» da sola, si leggerebbe fra otto mesi o fra venti. Resa, perché l'anno era
+     * provato nel record e non nella riga che lo stampa.
+     */
+    @Test
+    @DisplayName("una data dell'anno dopo porta l'anno nella casella; una di quest'anno no")
+    void theYearIsInTheBoxWhenItIsNotThisOne() {
+        AthleteEventView may = on(TODAY.plusDays(230), EventKind.RACE, "Maratona di Praga");
+        String next = renderDates(context -> {
+            context.setVariable("nextEvent", may);
+            context.setVariable("upcomingEvents", List.of(may));
+        });
+        assertThat(boxOf(next)).contains(">2027</span>");
+
+        AthleteEventView soon = on(TODAY.plusDays(16), EventKind.RACE, "Hyrox Milano");
+        String thisYear = renderDates(context -> {
+            context.setVariable("nextEvent", soon);
+            context.setVariable("upcomingEvents", List.of(soon));
+        });
+        assertThat(boxOf(thisYear)).doesNotContain("2026");
+    }
+
+    /** <b>Il giorno della gara la casella si accende</b>, e la riga piccola dice «oggi». */
+    @Test
+    @DisplayName("la data di oggi accende la sua casella")
+    void theDayOfTheRaceLightsItsBox() {
+        AthleteEventView today = on(TODAY, EventKind.RACE, "5k del parco");
+        String html = renderDates(context -> {
+            context.setVariable("nextEvent", today);
+            context.setVariable("upcomingEvents", List.of(today));
+        });
+
+        assertThat(html)
+                .containsPattern("class=\"record-tile event-row[^\"]*(?<![-\\w])event-row-today(?![-\\w])")
+                .contains(">oggi</span>");
+    }
+
+    /** La casella del giorno, dove stanno giorno, mese e anno. */
+    private static String boxOf(String html) {
+        int box = html.indexOf("record-ico-day");
+        assertThat(box).as("la casella c'è").isGreaterThan(-1);
+        return html.substring(box, html.indexOf("record-head", box));
     }
 
     private static AthleteEventView on(LocalDate day, EventKind kind, String title) {
@@ -158,6 +274,15 @@ class HomeTodayTest {
 
     /** «Oggi», resa con addosso solo quello che le serve: il resto a null, come per chi non ha niente. */
     private static String render(Consumer<WebContext> model) {
+        return render("fragments/home-today", "today", model);
+    }
+
+    /** Le date segnate sotto la settimana, con la X che torna sulla home. */
+    private static String renderDates(Consumer<WebContext> model) {
+        return render("fragments/week-strip", "nextDates", model);
+    }
+
+    private static String render(String template, String fragment, Consumer<WebContext> model) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -185,6 +310,6 @@ class HomeTodayTest {
                 new ThymeleafEvaluationContext(spring, null));
         context.setVariable("today", TODAY);
         model.accept(context);
-        return ((TemplateEngine) engine).process("fragments/home-today", java.util.Set.of("today"), context);
+        return ((TemplateEngine) engine).process(template, java.util.Set.of(fragment), context);
     }
 }
