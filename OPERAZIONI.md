@@ -349,7 +349,8 @@ not with what a device records.
 time. Null is a real value here and not a gap to backfill: only a race, a test and a return to
 training have a discipline — an operation does not, and "something else" cannot be known — and rows
 written before the column existed stay null because nobody can guess for them. They are corrected
-from the form on the home page.
+from the row's form on «Gare, eventi e obiettivi» (`/programma`), where a tap on the home's row
+also lands.
 
 **`V77__athlete_events.sql`** adds `athlete_events` — the dates an athlete marks: a race, a timed
 test, coming back after a break, an operation. Nothing to do at deploy time: it creates an empty

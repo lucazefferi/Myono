@@ -124,10 +124,18 @@ class OneWeekVerdictTest {
                 .as("ne' le sue parti")
                 .doesNotContain("week-left-gap")
                 .doesNotContain("hasSomethingLeft");
-        assertThat(markup)
-                .as("al suo posto la cosa che le sette colonne non possono dire: una gara puo'"
-                        + " essere fra cinque mesi")
+        // Al suo posto era andata la cosa che le sette colonne non possono dire - quanto manca alla
+        // prossima data segnata, perche' una gara puo' essere fra cinque mesi. Dal 26/09 (mock 01)
+        // quella riga sta in «Oggi», in cima alla home, e sotto la striscia non torna la frase.
+        String today = Files.readString(
+                Path.of("src/main/resources/templates/fragments/home-today.html"),
+                StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", " ");
+        assertThat(today)
+                .as("la prossima data segnata, in «Oggi»")
                 .contains("nextEvent");
+        assertThat(markup)
+                .as("e non piu' anche qui: la stessa data due volte sulla stessa schermata")
+                .doesNotContain("nextEvent");
     }
 
     /** And the card below prints no second one. */

@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <!--
-  What is left of the week, directly under the ring.
+  The week: seven columns, what each day holds, and what is left of it.
+
+  It used to sit directly under the ring. Since mock 01 (26/09) the numbers the ring is made of and
+  «Oggi» come first, and this is «La settimana».
 
   This is the answer to the question people open a training app to ask, and until now the dashboard
   did not have it: it could say what happened, how the month went and what was eaten, and then the
@@ -9,7 +12,7 @@
   Facts, not advice, and the distinction is what makes the card safe to put first. "Two of your
   three sessions left" is arithmetic over what they declared and what they recorded, and it stays
   true whether or not their collarbone is dislocated. The coach's own sentence - which reads their
-  notes - is still under the cards below, where it always was.
+  notes - is in the ring card above, under the ring.
 
   Nothing here costs a completion. Subtraction is not an opinion.
 -->
@@ -28,10 +31,11 @@
 */-->
 <section th:fragment="nextWorkout" class="card next-workout" id="next">
 
+    <!--/* «La settimana», senza l'icona: come «Oggi» e le altre sezioni del mock 01, il titolo e'
+         una parola e il colore sta sulle sagome dentro alla carta. */-->
     <div class="card-head">
         <div class="card-title-row">
-            <span th:replace="~{fragments/icons :: icon('session')}"></span>
-            <h3 th:text="#{next.today.heading}">Weekly schedule</h3>
+            <h3 th:text="#{next.today.heading}">Your week</h3>
             <!--/* Il collegamento rapido al calendario del mese: "vicino alla settimana di
                  allenamento metti un collegamento rapido al calendario del mese". Le sette colonne
                  qui sotto mostrano sette giorni, e una gara puo' essere fra cinque mesi - il mese
@@ -49,7 +53,8 @@
       It sat between the ring and the two load tiles for one revision and came straight back:
       "questa settimana e bruciate in allenamento rimettila sotto la hero". Those tiles are what the
       readiness score is made of and they belong against it; the week is the next question down, and
-      this card is where it goes.
+      this card is where it goes. Since 26/09 the tiles are «I tuoi numeri», still straight after
+      the ring, and «Oggi» sits between them and this card.
     */-->
     <th:block th:replace="~{fragments/week-strip :: strip}"></th:block>
 
@@ -162,11 +167,12 @@
           di cerimonia al posto di un'azione.
 
           Stessa riga di prima a vedersi - il cerchio col piu' e la scritta - perche' cambia dove
-          porta, non cos'e'.
+          porta, non cos'e'. Dal 26/09 dice «Fissa una gara o un evento», la parola del comando che
+          apre di la' (la pagina C del mock), invece di «Aggiungi una gara, evento o obiettivo».
         */-->
         <a class="manual-entry manual-entry-open" th:href="@{/programma(aggiungi=true)} + '#evento'">
             <span class="manual-entry-plus" aria-hidden="true">+</span>
-            <span th:text="#{event.open}">Add a race, an event or a goal</span>
+            <span th:text="#{programme.setup.heading}">Mark a race or an event</span>
         </a>
     </div>
 </section>

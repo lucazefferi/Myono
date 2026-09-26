@@ -363,14 +363,19 @@ class TheDatesTheyMarkedTest {
     }
 
     /**
-     * La striscia della settimana, resa, con la data segnata addosso e il promemoria sotto.
+     * La striscia della settimana, resa, con la data segnata addosso.
      *
      * <p>Resa e non letta. Il frammento e' quello che ha gia' prodotto in questo progetto un bug da
      * una mattina - un'espressione non valida ferma Thymeleaf a meta' pagina e la risposta arriva
      * troncata con stato 200 - e leggere il sorgente e' esattamente la verifica che non lo trova.
+     *
+     * <p><b>Il promemoria non sta piu' qui sotto.</b> Dal 26/09 (mock 01) la prossima data e' una
+     * riga di «Oggi», in cima alla home: la striscia porta la colonna accesa, e il conto dei giorni
+     * lo dice la riga ({@code HomeTodayTest}). Anche con {@code nextEvent} nel modello, qui non
+     * deve comparire: la stessa data due volte sulla stessa schermata.
      */
     @Test
-    @DisplayName("la colonna della gara si accende, e sotto c'e' il promemoria")
+    @DisplayName("la colonna della gara si accende, e il promemoria sta in «Oggi», non qui")
     void theStripShowsTheEventAndTheReminder() {
         AthleteEventView race = event(TODAY.plusDays(2), EventKind.RACE, "Mezza di Verona");
 
@@ -382,22 +387,22 @@ class TheDatesTheyMarkedTest {
                 .contains("week-event")
                 .contains("Mezza di Verona");
         assertThat(html)
-                .as("e il promemoria, con i giorni contati in Java")
-                .contains("week-next-event")
-                .contains("fra 2 giorni");
+                .as("e la riga della gara non c'e': l'ha presa «Oggi»")
+                .doesNotContain("event-row")
+                .doesNotContain("fra 2 giorni");
         assertThat(html)
                 .as("nessuna chiave rimasta senza testo")
                 .doesNotContain("??");
     }
 
-    /** Senza date segnate nessuna colonna si accende e il promemoria non c'e'. */
+    /** Senza date segnate nessuna colonna si accende. */
     @Test
     @DisplayName("una settimana senza date segnate resta com'era")
     void aWeekWithNothingMarkedIsUnchanged() {
         String html = renderStrip(week(), null);
 
         assertThat(html).doesNotContain("week-day-event");
-        assertThat(html).doesNotContain("week-next-event");
+        assertThat(html).doesNotContain("event-row");
         assertThat(html)
                 .as("le sette colonne restano")
                 .contains("week-strip");
@@ -438,8 +443,8 @@ class TheDatesTheyMarkedTest {
             context.setVariable("today", TODAY);
         });
         // Il nome DENTRO all'attributo, con un confine che conta il trattino: "event-edit" sta in
-        // "week-next-event-edit", che e' la voce «Modifica» della riga - quindi un contains secco
-        // era verde anche senza modulo. Preso in pieno scrivendo questo file, ed e' la trappola
+        // "week-next-event-edit", che era la voce «Modifica» della riga fino al 26/09 - quindi un
+        // contains secco era verde anche senza modulo, e lo sarebbe di nuovo con un nome simile. Preso in pieno scrivendo questo file, ed e' la trappola
         // scritta in CLAUDE.md. L'attributo intero fra virgolette la chiudeva, ma va rosso il
         // giorno che la piega prende una seconda classe - ed e' successo. E `\b` non basta: fra il
         // trattino e la "e" un confine di parola c'e', quindi \bevent-edit\b si accende dentro a
@@ -538,7 +543,7 @@ class TheDatesTheyMarkedTest {
         assertThat(html)
                 .as("la riga c'e', ed e' spenta: una cosa da ricordare, non verso cui puntare")
                 .contains("Gara di tre settimane fa")
-                .contains("week-next-event-gone");
+                .containsPattern("class=\"[^\"]*(?<![-\\w])event-row-gone(?![-\\w])");
         // Ristretto alla frase di cui si parla, non alla pagina: un `doesNotContain("-23")` sulla
         // riga intera trovava "-23" dentro all'id della gara - "85a80c66-23a4-..." - e andava rosso
         // a seconda di che numero casuale era uscito quel giro. E' la trappola scritta in
@@ -560,6 +565,90 @@ class TheDatesTheyMarkedTest {
         assertThat(conCorrezione)
                 .containsPattern("class=\"[^\"]*(?<![-\\w])event-edit(?![-\\w])")
                 .contains("data-event-form");
+    }
+
+    /**
+     * <b>Una gara passata senza tempo lo dice, e il modulo del risultato si apre quando lo si
+     * chiede.</b>
+     *
+     * <p>Fino al 26/09 la piega «Com'e' andata?» era sempre sotto ogni gara passata — «sempre
+     * presente sulle passate» — ed era una carta dentro alla riga: con la riga diventata una tessera
+     * di elenco (mock 01) quella piega faceva le passate alte il doppio delle altre, e la regola delle
+     * righe dice <i>tutte alte uguale</i> e <i>una tessera dentro a una carta non ha una faccia sua</i>.
+     * Adesso la riga chiusa dice a destra cosa manca — <i>«senza tempo»</i>, come nello storico, perche'
+     * una colonna vuota accanto ai tempi si legge come un difetto — e il modulo arriva quando la riga si
+     * apre: da «Com'e' andata?» sulla home ({@code ?risultato=}) gia' aperto, da un tocco sulla riga
+     * accanto alla correzione. Chi si ricorda dopo un mese di scrivere il proprio tempo lo trova
+     * ancora dov'e' la gara: un tocco sulla riga.
+     */
+    @Test
+    @DisplayName("una gara passata senza tempo lo dice, e il modulo del risultato arriva quando la riga si apre")
+    void aPastRaceWithoutATimeSaysSo() {
+        AthleteEventView passata = event(TODAY.minusDays(3), EventKind.RACE, "Mezza di Bergamo");
+        java.util.function.Function<java.util.function.Consumer<WebContext>, String> riga = extra ->
+                render("fragments/week-strip", "eventRow", context -> {
+                    context.setVariable("event", passata);
+                    context.setVariable("from", "programma");
+                    context.setVariable("today", TODAY);
+                    extra.accept(context);
+                });
+
+        String chiusa = riga.apply(context -> { });
+        assertThat(chiusa)
+                .as("a destra quello che manca, come nello storico gare")
+                .contains("senza tempo")
+                .as("e nessun modulo sotto: la riga e' alta come le altre")
+                .doesNotContain("data-result-form")
+                .doesNotContain("data-event-form");
+
+        String chiesta = riga.apply(context -> context.setVariable("resultOpen", passata.id()));
+        int piega = chiesta.indexOf("result-entry");
+        assertThat(piega).as("arrivando da «Com'e' andata?» il modulo c'e'").isGreaterThan(-1);
+        String classe = chiesta.substring(chiesta.lastIndexOf("class=\"", piega), piega);
+        assertThat(classe)
+                .as("e non e' una carta dentro alla tessera: e' una piega, come la correzione")
+                .doesNotContainPattern("(?<![-\\w])card(?![-\\w])");
+        assertThat(chiesta).contains("data-result-form").contains("open=\"open\"");
+
+        String toccata = riga.apply(context -> context.setVariable("eventEditing", passata.id()));
+        assertThat(toccata)
+                .as("toccando la riga: la correzione aperta, e sotto il risultato da scrivere")
+                .contains("data-event-form")
+                .contains("data-result-form");
+    }
+
+    /**
+     * <b>La sera della gara «Com'e' andata?» trova il modulo.</b>
+     *
+     * <p>La riga «Com'e' andata?» della home chiede il risultato dal momento in cui la gara e' finita,
+     * oggi compreso ({@code RacesWaitingForAResult}), e porta a {@code /programma?risultato=}. Ma il
+     * modulo si disegnava solo sulle gare <em>passate</em>, e una gara di oggi non lo e': si
+     * arrivava sulla pagina giusta, alla riga giusta, e il modulo non c'era. Trovato il 26/09 con un
+     * dito vero, la sera di una 5 km. Adesso sulla gara di oggi il modulo c'e' quando lo si chiede;
+     * senza chiederlo la riga resta quella di una data che arriva, con «Modifica».
+     */
+    @Test
+    @DisplayName("la sera della gara «Com'e' andata?» apre il modulo anche se la gara e' di oggi")
+    void theRaceOfTodayTakesItsResultWhenAsked() {
+        AthleteEventView oggi = event(TODAY, EventKind.RACE, "5k del parco");
+
+        String chiesta = render("fragments/week-strip", "eventRow", context -> {
+            context.setVariable("event", oggi);
+            context.setVariable("from", "programma");
+            context.setVariable("today", TODAY);
+            context.setVariable("resultOpen", oggi.id());
+        });
+        assertThat(chiesta).contains("data-result-form").contains("senza tempo");
+
+        String nonChiesta = render("fragments/week-strip", "eventRow", context -> {
+            context.setVariable("event", oggi);
+            context.setVariable("from", "programma");
+            context.setVariable("today", TODAY);
+        });
+        assertThat(nonChiesta)
+                .as("senza chiederlo e' una data di oggi: si corregge, e il risultato non si chiede")
+                .doesNotContain("data-result-form")
+                .contains("Modifica");
     }
 
     /**

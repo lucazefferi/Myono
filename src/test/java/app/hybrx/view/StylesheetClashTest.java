@@ -47,9 +47,8 @@ class StylesheetClashTest {
      * The collisions that were already here when this test was written.
      *
      * <p>A ratchet, not an amnesty. Each of these is a later rule adding to or overriding an earlier
-     * one for the same element — {@code .hero} sets a padding at line 375 that a second rule
-     * replaces outright, {@code .app-shell} has its bottom padding re-stated to clear the floating
-     * bar — and every one of them is worth reading through one day. None of them is
+     * one for the same element — {@code .app-shell} has its bottom padding re-stated to clear the
+     * floating bar — and every one of them is worth reading through one day. None of them is
      * {@code .tile-warn}: none makes an element render as a different kind of thing.
      *
      * <p>They are listed rather than fixed because sweeping sixteen rules across a three-thousand
@@ -57,10 +56,12 @@ class StylesheetClashTest {
      * was asked for. What matters today is that the next one cannot arrive unnoticed: adding a
      * clashing rule now fails the build, and removing a name from this list is how each one gets
      * retired. {@code menu-soon} was the first to go, with the style itself: the badge for a section
-     * listed before it was built, which every section outgrew.
+     * listed before it was built, which every section outgrew. {@code hero} went on 26/09: its two
+     * paddings (the second replacing the first outright) became one when the hero turned into a
+     * card with the home of mock 01, and a card needs its side padding back.
      */
     private static final Set<String> KNOWN = Set.of(
-            "hero", "app-shell", "site-footer", "job-main", "pager", "pager-position",
+            "app-shell", "site-footer", "job-main", "pager", "pager-position",
             "card-top", "thread", "bubble-who", "session-set-plan", "session-set-actual",
             "metric-grid", "metric", "metric-value", "memory-add", "macro-name");
 

@@ -466,9 +466,9 @@
 <!--/*
   ---------- il modulo che corregge una data segnata ----------
 
-  Un frammento e non due copie: lo apre la riga della gara (fragments/week-strip :: eventRow) sulla
-  home e su "Gare, eventi e obiettivi", e il foglio di una gara sullo storico - "il box deve essere
-  identico", ed e' identico perche' e' lo stesso.
+  Un frammento e non due copie: lo apre la riga della gara (fragments/week-strip :: eventRow) su
+  "Gare, eventi e obiettivi" - anche quando la si tocca sulla home, dal 26/09 - e il foglio di una
+  gara sullo storico: "il box deve essere identico", ed e' identico perche' e' lo stesso.
 
   FUORI DA OGNI <main>: un th:fragment con parametri dentro al <main> che una pagina consegna al
   layout viene reso li' dov'e' con i parametri nudi, e la pagina si tronca con stato 200. Qui
@@ -584,8 +584,8 @@
 <!--/*
   ---------- com'e' andata: il modulo del risultato ----------
 
-  Aperto dall'avviso in home e dalla riga della gara, ed e' lo stesso di tutti e due perche' e' un
-  frammento solo.
+  Aperto da «Com'e' andata?» in home (arriva con ?risultato=) e dalla riga della gara, ed e' lo stesso
+  di tutti e due perche' e' un frammento solo.
 
   FUORI DA OGNI <main>, come quello della correzione qui sopra e per la stessa ragione: un
   th:fragment con parametri dentro al <main> che una pagina consegna al layout viene reso li' dov'e'
@@ -600,8 +600,12 @@
      solo - il triangolino nero accanto alla parola - e accanto gli si sommava la freccina
      dell'applicazione, cioe' due segni per lo stesso comando. Era l'unica piega della schermata
      senza una regola: "attieniti allo stile grafico e alle logiche usate nelle altre sezioni,
-     stesse icone e comandi, box espandibili e comprimibili". */-->
-<details th:fragment="resultForm(event, result, from)" class="card card-fold result-entry"
+     stesse icone e comandi, box espandibili e comprimibili".
+
+     E NON E' UNA CARTA (`card`) dal 26/09: sta dentro alla riga della gara, che e' una tessera di
+     elenco, e una tessera dentro a una carta non ha una faccia sua - ha la stessa piega della
+     correzione accanto. */-->
+<details th:fragment="resultForm(event, result, from)" class="card-fold result-entry"
          th:attr="open=${resultOpen != null and resultOpen.toString() == event.id().toString()}
                   ? 'open' : null">
     <!--/* La parola cambia con lo stato: la prima volta e' una domanda a cui rispondere, dopo e'

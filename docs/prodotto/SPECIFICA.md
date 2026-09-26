@@ -403,6 +403,16 @@ informativo senza vendor lock-in.
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import.
 
+> **[v4.23] (2026-09-26)** La home è la schermata 01 del mock mobile, dove le richieste scritte non
+> dicono altro. Dall'alto: la data e il saluto come testata; l'anello della condizione in una carta,
+> con accanto cosa misura, lo stato e la porta del check-up, e sotto la lettura del coach con il suo
+> campo; l'allenamento in corso; «I tuoi numeri» (questa settimana, bruciate in allenamento, passi,
+> sonno); «Oggi» (il check-up da fare, «Com'è andata?» per la gara appena corsa, la prossima data
+> segnata con «+ altre N»); la settimana con il giorno aperto sotto; e poi, come prima, «Perché hai
+> saltato?», le schede nei giorni di palestra, l'ultima seduta, la nutrizione, i sette giorni, il
+> volume, le note e le righe dei collegamenti. Le ultime 5 attività stanno nella carta dell'ultima
+> seduta e nello storico, non in un widget a sé.
+
 ### RF-10 — Chat AI
 
 - Interfaccia chat nella dashboard e in pagina dedicata: input testuale + pulsante di
@@ -976,7 +986,8 @@ informativo senza vendor lock-in.
 > ha» da «non li abbiamo chiesti». **La casella dei passi sulla home non dipende più dagli
 > allenamenti**: stava dentro alla griglia di `load-block`, che compare solo con
 > `summary.hasData()`, quindi spariva proprio per chi aveva appena importato i passi senza avere
-> attività — è un frammento incluso in due punti, il secondo negando quella condizione. La tabella
+> attività — è un frammento incluso in due punti, il secondo negando quella condizione (dal 26/09 la
+griglia è una sola, in «I tuoi numeri», e c'è quando c'è un numero qualunque: [v4.23]). La tabella
 > di Connessioni resta solo dei passi, e adesso lo dice: un allenamento importato è un'attività e
 > vive dove vivono le attività.
 
@@ -993,7 +1004,8 @@ informativo senza vendor lock-in.
 > server, uno per ambito acconsentito, e quindi raggiungibili anche da un browser: prima erano
 > nascosti dietro allo script e la revoca dipendeva dal dispositivo che aveva dato il consenso.
 
-> **[v1.7bis] (2026-09-21)** I passi si vedono anche sulla home, in una casella accanto all'anello:
+> **[v1.7bis] (2026-09-21)** I passi si vedono anche sulla home, in una casella accanto all'anello
+> (dal 26/09 in «I tuoi numeri», subito dopo l'anello: [v4.23]):
 > l'ultimo giorno importato, con la sorgente scritta e la data quando non è oggi. Sono **mostrati** e
 > nient'altro — non entrano nel coach, nella prontezza né nel carico, e non si sommano alla spesa
 > dell'allenamento che sta nella casella accanto. Una riga di database sull'indice della tabella,
@@ -1037,10 +1049,15 @@ informativo senza vendor lock-in.
   pulsanti da almeno 44 px, priva di un valore iniziale; il bottone finale rimane disabilitato finché
   tutte e cinque le scelte non sono state effettuate. Le aree DOMS sono chip opzionali scelti da un
   vocabolario chiuso.
-- **Superficie:** una card compatta sotto il readiness hero apre un bottom sheet basato sul
-  `<dialog>` nativo. Focus trap ed Escape sono quindi forniti dalla piattaforma; il riepilogo resta
-  visibile nella dashboard dopo il salvataggio. Il menu e i link brevi della chat puntano a
-  `/dashboard#daily-check-in`.
+- **Superficie:** sulla home due porte aprono lo stesso bottom sheet basato sul `<dialog>` nativo:
+  una pastiglia subito sotto la parola dello stato, accanto all'anello, e una riga in «Oggi». Focus
+  trap ed Escape sono quindi forniti dalla piattaforma. Dopo il salvataggio le porte spariscono e il
+  riepilogo resta su `/check-up`, la pagina dedicata. Senza JavaScript le porte portano a
+  `/check-up?compila=true`, che manda il foglio già aperto come pannello nella pagina.
+  > **[v4.23] (2026-09-26)** Era «una card compatta sotto il readiness hero… il riepilogo resta
+  > visibile nella dashboard… il menu e i link brevi della chat puntano a `/dashboard#daily-check-in`»:
+  > la carta sulla home spariva già a check-up fatto, e nessun collegamento puntava a quell'ancora.
+  > Sostituito dalle due porte del mock 01.
 - **Micro-interazioni:** tap/press da 120–150 ms, transizione colore coerente con la direzione della
   scala, apertura da 180 ms, avanzamento 0/5 e check di salvataggio. Nessuna libreria di animazione;
   `prefers-reduced-motion` rimuove animazioni e transizioni non necessarie.
@@ -1140,9 +1157,11 @@ informativo senza vendor lock-in.
 4. Un unico `INSERT ... ON CONFLICT (user_id, check_in_date) DO UPDATE` crea o corregge il dato
    odierno. I CHECK del database rifiutano livelli e bit impossibili anche se gli strati precedenti
    venissero aggirati.
-5. Il redirect torna a `/dashboard#daily-check-in`, mostra il toast verde e il nuovo riepilogo. Le
-   successive domande in chat ricevono le cinque scale con la loro direzione, senza un punteggio
-   sintetico inventato.
+5. Il redirect torna a `/dashboard` e mostra il toast verde sotto la testata; le due porte del
+   check-up spariscono, e il riepilogo si legge su `/check-up`. Le successive domande in chat
+   ricevono le cinque scale con la loro direzione, senza un punteggio sintetico inventato.
+   **[v4.23]** Diceva «torna a `/dashboard#daily-check-in`… e il nuovo riepilogo»: il redirect era
+   già `/dashboard`, e la home il riepilogo non l'ha mai mostrato dopo il salvataggio.
 
 # 3. Requisiti non funzionali
 
@@ -2278,7 +2297,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/privacy-policy` | legal/privacy | Informativa, collegata da dove si dà il consenso | pubblico |
 | `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua | pubblico |
 | **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: corpo, discipline, obiettivi, foto, prima scheda | USER |
-| `/dashboard` | dashboard/index | Condizione fisica, carico, volumi, nutrizione, prossima seduta, chat rapida | USER |
+| `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, nutrizione, sette giorni, volume, note | USER |
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
 | `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi | USER (owner) |
@@ -2335,7 +2354,9 @@ modifica di dipendenza+config, non di codice.
 > **[v2.8] (2026-09-22)** **Tutti i «+» aprono il foglio dal basso.** «Inserisci attività
 > manualmente» e «Aggiungi una gara, evento o obiettivo» erano pieghe dentro alla pagina: ora sono
 > un bottone che apre il `<dialog>` del check-up, sulla home, sullo storico allenamenti e sullo
-> storico gare. Sulla pagina del programma («Gare, eventi e obiettivi») il «+» non c'è più: lo stesso
+> storico gare. (Sulla home il secondo è un collegamento a `/programma?aggiungi=true`, dove il
+> foglio si apre da sé, e dal 26/09 dice «Fissa una gara o un evento», come il comando di quella
+> pagina: [v4.23].) Sulla pagina del programma («Gare, eventi e obiettivi») il «+» non c'è più: lo stesso
 > foglio lo apre il comando «Fissa una gara o un evento» sotto il titolo (vedi [v4.21]). Dentro al
 > foglio delle gare non c'è più la piega «aggiungi un obiettivo» — nel foglio il modulo è uno solo.
 > Quello che si legge dopo il salvataggio (le cifre dell'attività, l'offerta del programma) resta
@@ -2357,7 +2378,7 @@ modifica di dipendenza+config, non di codice.
 > nome, o quella da cui si arriva con `?evento`) resta com'è (`raceOn` e `raceName` non esistono
 > più). Il programma si apre prima
 > di segnare la gara: un programma rifiutato non lascia una data nel calendario. Sotto il comando,
-> la carta delle gare (la riga della home, come prima) e i piani come righe con la X (la data e il numero di allenamenti nella riga piccola, «in corso» o «chiuso» a destra). Sullo storico
+> la carta delle gare (la riga della home: dal 26/09 una riga di elenco, [v4.23]) e i piani come righe con la X (la data e il numero di allenamenti nella riga piccola, «in corso» o «chiuso» a destra). Sullo storico
 > gare il foglio è lo stesso, al solo passo 1. Senza JavaScript i passi si vedono tutti e il foglio
 > aperto è un pannello sotto il comando.
 
@@ -2370,6 +2391,18 @@ modifica di dipendenza+config, non di codice.
 > con un blocco già aperto chiude il primo e apre il secondo (era un errore del server). Nella tabella
 > delle date segnate, qui sopra, l'ora e la durata c'erano dalla migrazione `V98`: la riga diceva
 > ancora «solo il giorno».
+
+> **[v4.23] (2026-09-26)** **La home è la schermata 01 del mock** (l'ordine è in RF-09). Tre cose
+> cambiano anche fuori dalla home. **La riga di una data segnata** (`week-strip :: eventRow`, sulla
+> home e su `/programma`) è una riga di elenco: la casella del giorno e del mese a sinistra, il nome,
+> sotto quanto manca (con l'anno quando non è quest'anno, e il tipo quando non è una gara), a destra
+> «Modifica» o, per una gara passata, il tempo o «senza tempo», e la X accanto. Il modulo del
+> risultato non è più sempre sotto le gare passate: arriva quando la riga si apre, cioè toccandola
+> (con la correzione) o da «Com'è andata?» (`?risultato=`). **Toccata sulla home** una data si apre
+> su `/programma` con la riga aperta (`GET /events?edit=…&from=dashboard`); tolta dalla home con la
+> X, si torna su `/dashboard#oggi`. **Il check-up** ha sulla home due porte (RF-21), e
+> `GET /check-up?compila=true` manda il foglio già aperto. Il comando delle date nella carta della
+> settimana dice «Fissa una gara o un evento».
 
 > **[v2.9] (2026-09-22)** **Anche lo storico allenamenti è fatto di tessere.** Le righe
 > `.plan-card-*` con i comandi nell'angolo sono diventate la tessera degli altri storici: sagoma

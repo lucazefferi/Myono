@@ -302,6 +302,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (23) — Ogni bottone è una tessera da quattro pixel
 - 2026-09-25 (28) — «Gare, eventi e obiettivi» è la prima pagina del mock: un bottone, un foglio a tre passi
 - 2026-09-26 (1) — L'anello della home non si rinfresca più dall'importazione: quella strada non c'era più
+- 2026-09-26 (2) — La home è la pagina 01 del mock: l'anello con le sue parole, i numeri, «Oggi», la settimana
 
 ### Mobile e integrazioni
 
@@ -20746,3 +20747,105 @@ guardia «una volta per elemento», che adesso serve agli scambi HTMX in general
 **Le prove.** `AnOversizedFitIsNeverReadTest` costruisce il controller con i suoi cinque argomenti;
 `FigureStyleTest` dice la ragione nuova della guardia del contatore. Nessuna prova rendeva il ramo
 tolto: è anche per questo che nessuno se ne era accorto.
+
+## 2026-09-26 (2) — La home è la pagina 01 del mock: l'anello con le sue parole, i numeri, «Oggi», la settimana
+
+Il secondo taglio del ridisegno (DA-FARE §23, `docs/lavoro/mock-mobile/PIANO.md`), sul ramo. Il piano
+è stato attaccato da due scettici (le regole e la pagina; il server, le prove e i documenti), e dove
+una richiesta scritta o una regola dell'applicazione contraddiceva il mock ha vinto la richiesta, con
+la scelta più conservativa.
+
+**Prima.** Dall'alto: il saluto e la data dentro l'anello, centrati; l'anello da solo, con sotto la
+parola dello stato, la carta del check-up piegata, la lettura del coach e le quattro caselle del
+carico; l'allenamento in corso; una carta «Com'è andata?» per ogni gara appena corsa; la carta
+«Programma settimanale» con la striscia, il verdetto, **la prossima data segnata sotto la striscia**,
+il riquadro del giorno e i due comandi; poi schede, ultima seduta, nutrizione, sette giorni, volume,
+note, righe. La riga di una gara era un riquadro nel secondo accento con un collegamento esteso da
+un velo e la X sopra.
+
+**Ora.**
+- **La testata** (`.page-top`, come «Gare, eventi e obiettivi»): la data con l'ora come occhiello,
+  grigia, e il saluto come titolo, l'unico `h1`.
+- **L'anello in una carta** (`.card hero`), a sinistra, **ancora da 156 punti** (è la misura che
+  tiene le caselle sullo schermo con lui); a destra cosa misura, lo stato con il suo «?» e **la porta
+  del check-up**, una pastiglia «Check-up» subito sotto la parola dello stato — la regola di
+  2026-08-26: *«immediately below the readiness state word»*. Sotto, a tutta larghezza, **la lettura
+  del coach con il suo campo**: *«one coach, one place, at the top»*. Il «?» aperto si posa sopra la
+  carta, a tutta larghezza: nella colonna da 122 punti il paragrafo erano diciassette lettere a riga.
+- **L'allenamento in corso subito sotto l'anello**, dov'era (Davide: *«subito sotto l'anello deve
+  apparire un reminder»*); il mock lo mette sopra.
+- **«I tuoi numeri»** subito dopo: questa settimana, bruciate in allenamento, passi, sonno, in una
+  griglia sola (*«questa settimana e bruciate in allenamento rimettila sotto la hero»*: il mock li
+  mette dopo la settimana). Il «?» c'è quando c'è la casella del carico che spiega.
+- **«Oggi»** (`fragments/home-today :: today`): il check-up da fare (la seconda porta, come nel mock;
+  il foglio è uno solo), «Com'è andata?» per la gara appena corsa, la prossima data segnata con «+
+  altre N». **La stessa gara non compare due volte**: la sera della gara è sia da raccontare sia
+  «oggi», e il controller la toglie dalle prossime. Non si disegna quando non ha niente da dire.
+- **La settimana** («La settimana», senza icona), com'era, senza la prossima data (è in «Oggi»); il
+  riquadro del giorno si apre ancora su oggi. I due comandi in fondo in minuscolo, e il secondo dice
+  «Fissa una gara o un evento».
+- **Il resto com'era**: «Perché hai saltato?», le schede nei giorni di palestra, l'ultima seduta, la
+  nutrizione aperta, i sette giorni aperti e non pieghevoli, il volume piegato, le note, le righe.
+
+**Cambiamenti da sapere.**
+- **La riga di una gara è una riga di elenco**, sulla home e su `/programma` (lo stesso frammento,
+  `week-strip :: eventRow`): la casella con giorno e mese (e l'anno sotto quando non è quest'anno), il
+  nome, sotto quanto manca (e il tipo quando non è una gara, in un pezzo che cede con i puntini),
+  **«Modifica» scritta** (Luca, 19/09: *«una voce piccola "modifica"»*) e la X, sorella del
+  collegamento. Niente velo e niente `z-index`. «Modifica» e «+ altre N» erano in `--accent-2`, che
+  con volt nel tema chiaro è bianco su bianco: ora `--accent-text`, e `TheHomeRowsFollowThePaletteTest`
+  lo tiene. Viste tutte e sette le tavolozze nei due temi.
+- **Toccata sulla home, una gara si apre su `/programma`** con la riga aperta sul modulo (Luca 21/09:
+  *«deve rimandare alla sezione dedicata»*; `AthleteEventController.open`); tolta con la X si torna su
+  `/dashboard#oggi`, non in cima.
+- **Su `/programma` il modulo del risultato non è più sempre sotto le gare passate.** Era una carta
+  dentro alla riga e faceva le passate alte il doppio; ora la riga dice a destra il tempo o «senza
+  tempo», come lo storico, e il modulo arriva quando la riga si apre: toccandola (sotto la correzione)
+  o da «Com'è andata?» (`?risultato=`, già aperto). Il modulo non è più una `card` dentro alla
+  tessera. Battito e dislivello di una gara corsa non si leggono più sulla riga: sono nel modulo.
+- **Senza script le due porte del check-up fanno qualcosa**: sono collegamenti a
+  `/check-up?compila=true`, che manda il foglio già aperto come pannello nella pagina (il patto del
+  foglio delle gare: `open` più `data-sheet-autoopen`). Prima la carta si apriva ma il suo «Inizia il
+  check-up» senza script era fermo. `checkin.js` aggancia le porte su tutta la pagina. E il salva del
+  foglio non arriva più spento dal server (`th:disabled` finché le cinque scelte non c'erano): lo
+  spegne lo script appena parte, e senza script un modulo incompleto lo fermano i `required` e poi il
+  server - spento dal server, il foglio aperto senza script si compilava e non si mandava.
+- **A 360 punti** la riga piccola di una gara ci sta («FRA 16 GIORNI», «FRA 225 GIORNI»), il nome
+  no: con la casella, «Modifica» e la X restano 102 punti, «Hyrox Mil…» (a 390 si legge intero). Per
+  starci, «Modifica» e «senza tempo» sono più piccoli dello stato delle altre righe e vanno su due
+  righe se serve, e l'anno è passato dalla riga piccola, dove la decisione lo metteva, alla casella:
+  misurato, dopo i puntini non si vedeva nemmeno a 390. La riga del check-up dice «5 tocchi · 20 s».
+  Tutte le righe di «Oggi» alte 67 punti.
+- **Il ramo del polling** che rinfrescava l'anello è tolto a parte: 2026-09-26 (1).
+- **La sera della gara, «Com'è andata?» trova il modulo.** La riga chiede il risultato da quando la
+  gara è finita, oggi compreso, ma il modulo si disegnava solo sulle gare passate: si arrivava su
+  `/programma` alla riga giusta, e il modulo non c'era. Difetto di prima, trovato con un dito vero
+  nella verifica; adesso sulla gara di oggi il modulo c'è quando lo si chiede (`?risultato=`).
+- **L'altezza della home non scende** (Giulia, 390 punti: circa 5.430 prima, fra 5.100 e 5.400
+  dopo, secondo gli avvisi e il coach del momento; il mock ne fa 1.800). È la conseguenza voluta del
+  principio del taglio: niente si toglie e niente di nuovo si piega; la pagina si riordina.
+
+**Non fatto, di proposito** (in DA-FARE §23): il peso e le calorie fra i numeri; la seduta di oggi in
+«Oggi»; il coach in una carta sua; il timer sopra l'anello; i sette giorni piegati; l'avviso del
+profilo con la X o con un aspetto nuovo; la correzione di una gara in un foglio dal basso; la penna al
+posto di «Modifica». Difetti di prima, trovati e lasciati in lista: la frase e l'errore del pasto
+senza script, che `putOn` sovrascrive con `null`; le frecce della settimana senza script che tornano
+in cima; `/check-up` dal menu senza script. Le tre classi per lo stato nell'accento non diventano
+quattro: la home non ne aggiunge.
+
+**Le prove.** Nuove, viste rosse prima del codice: `HomeTodayTest` («Oggi» resa: il check-up, la
+gara da raccontare, la prossima data, «+ altre 2», la carta assente quando non ha niente),
+`TheHomeRendersWholeTest` (il controller vero e la vista risolta fino alla riga di Strava: l'ordine,
+un `h1`, nessun `??`, le due porte e il foglio uno, la gara di oggi una volta sola),
+`TheCheckUpOpensWithoutAScriptTest` (il foglio aperto con `?compila`, e il salva non spento dal
+server), `ARaceTappedOnTheHomeOpensOnItsPageTest`, `TheHomeRowsFollowThePaletteTest`, in
+`MoreDatesOnTheCalendarTest` la casella del giorno, in `TheDatesTheyMarkedTest` la gara passata
+senza tempo e quella di oggi che chiede il risultato. In `TheHomeCountsItsQueriesIT` (PostgreSQL) la
+risposta arriva fino alla riga di Strava e allo script del telaio, vista rossa togliendo la riga; le
+query della seconda apertura restano 44. Riscritte con la ragione nuova:
+`DashboardShapeTest` (l'ordine), `TheDateOnTheHomePageTest` (la testata),
+`StepsOnTheHomeDoNotNeedTrainingTest` (una griglia sola, ora resa), `DailyCheckInComponentTest` (due
+porte, un foglio), `MoreDatesOnTheCalendarTest`, `ARaceComesOffTheCalendarTest` (la X fuori dal
+collegamento, resa; niente velo), `TheDatesTheyMarkedTest`, `OneWeekVerdictTest`,
+`TheProgrammePageRendersTest`, `StylesheetClashTest` (`hero` esce dall'elenco: le due regole sono
+diventate nessuna, e la carta ha di nuovo il suo margine di lato).

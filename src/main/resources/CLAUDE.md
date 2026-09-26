@@ -59,6 +59,18 @@ mandare a capo.
   un numero (`.record-state`), e **dove non c'e' ancora niente si scrive che non c'e'** — una colonna
   vuota accanto a una colonna di numeri non si legge come "manca", si legge come un difetto di
   allineamento.
+- **A sinistra, quando la riga ne ha uno, un segno da 40 punti** (`.record-ico`): l'icona di quello
+  che e', o la casella del giorno (`.record-ico-day`, giorno e mese, e l'anno sotto quando non e'
+  quest'anno). **Una misura per elenco**, o i nomi non si incolonnano. Nasce con la home del mock 01
+  (26/09); lo storico ha ancora il suo segno da 22 dentro al nome, e si allinea quando passa.
+- **La riga piccola si misura a 360 punti, e se non ci sta si accorcia il contenuto**, non si lascia
+  che i puntini mangino la parte che conta: quanto manca a una gara sta in un pezzo che non cede, il
+  tipo in uno che cede (`.event-row-away`, `.event-row-kind`). Con la X e un comando a destra, lo
+  stato stretto va su due righe («SENZA / TEMPO») invece di prendersi il nome.
+- La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
+  (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
+  collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno
+  sbagliato e' un campo che non prende il dito.
 
 **Quello che si modifica si apre dal basso, e il foglio e' uno solo in tutta l'applicazione.**
 `<dialog>` nativo aperto con `showModal()` e le classi del check-up — `checkin-dialog`,

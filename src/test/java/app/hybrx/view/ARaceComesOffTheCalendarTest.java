@@ -6,11 +6,30 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.ResourceBundle;
+import java.util.UUID;
+
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.spring6.messageresolver.SpringMessageResolver;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+import app.hybrx.dto.AthleteEventView;
+import app.hybrx.model.EventKind;
+import app.hybrx.model.SportType;
 
 /**
  * Una data segnata si toglie da dentro il suo riquadro, e chiede prima.
@@ -25,11 +44,12 @@ import org.junit.jupiter.api.Test;
  * fino a <i>Togli</i> in fondo al modulo. Stava fuori perché il riquadro era un {@code <a>} e un
  * {@code <button>} dentro a un collegamento non è markup valido.
  *
- * <p>Adesso il riquadro è un {@code <div>}, il collegamento è dentro ed è esteso a tutta la
- * superficie, e la X sta <b>sopra</b>. Quattro cose si possono perdere in silenzio, e sono le
+ * <p>Poi il riquadro è diventato un {@code <div>} con un collegamento esteso a tutta la superficie,
+ * e la X <b>sopra</b>. Dal 26/09 (mock 01) è una riga di elenco come tutte le altre: il collegamento
+ * è la riga, e la X le sta accanto, fuori. Quattro cose si possono perdere in silenzio, e sono le
  * quattro che questa classe tiene ferme: che il comando sia <b>nel frammento</b> (cioè identico
- * nelle due pagine), che <b>chieda</b>, che la X resti <b>sopra</b> il collegamento esteso, e che
- * dopo si <b>torni dove si era</b>.
+ * nelle due pagine), che <b>chieda</b>, che la X e i moduli restino <b>fuori</b> dal collegamento,
+ * e che dopo si <b>torni dove si era</b>.
  */
 class ARaceComesOffTheCalendarTest {
 
@@ -58,20 +78,21 @@ class ARaceComesOffTheCalendarTest {
     void theCommandLivesInTheSharedFragment() throws IOException {
         String strip = read(STRIP);
         int fragment = strip.indexOf("th:fragment=\"eventRow(event, from)\"");
-        assertThat(fragment).as("il frammento del riquadro").isGreaterThan(0);
-        String box = strip.substring(fragment, strip.indexOf("</div>", fragment));
+        assertThat(fragment).as("il frammento della riga").isGreaterThan(0);
+        String box = strip.substring(fragment, strip.indexOf("</form>", fragment));
 
         assertThat(box)
-                .as("il comando che toglie la data, dentro al riquadro")
+                .as("il comando che toglie la data, dentro alla riga")
                 .contains("th:action=\"@{'/events/' + ${event.id()} + '/delete'}\"")
-                .as("e la voce che nomina il tocco che apre la correzione")
-                .contains("class=\"week-next-event-edit\"");
+                .as("e la voce che nomina il tocco che apre la correzione, scritta")
+                .contains("event-row-edit")
+                .contains("#{event.edit}");
 
         String list = read(PAGE);
-        int start = list.indexOf("programme-race-list");
-        String block = list.substring(start, list.indexOf("</ul>", start));
+        int start = list.indexOf("id=\"gare\"");
+        String block = list.substring(start, list.indexOf("</section>", start));
         assertThat(block)
-                .as("il recap include il riquadro e dice soltanto da dove si sta premendo")
+                .as("il recap include la riga e dice soltanto da dove si sta premendo")
                 .contains("eventRow(${race}, 'programma')")
                 .as("e non ha piu' un comando suo sotto la riga")
                 .doesNotContain("<form");
@@ -102,79 +123,103 @@ class ARaceComesOffTheCalendarTest {
     }
 
     /**
-     * <b>La X sta sopra il collegamento esteso.</b> Il riquadro si tocca tutto perché il
-     * collegamento dentro si allarga con uno {@code ::after} che copre l'area; se la X restasse
-     * sotto quel velo, premerla aprirebbe la correzione invece di togliere la data — e non
-     * andrebbe rosso niente, perché il riquadro si disegna lo stesso e il tocco fa <em>qualcosa</em>.
+     * <b>La X sta accanto al collegamento, non sopra.</b>
      *
-     * <p>Si asserisce sull'ordine dei due {@code z-index} e non su un valore: è la relazione a
-     * contare, e un test che pianta il numero si rompe da solo al primo ritocco.
+     * <p>Fino al 26/09 il riquadro era un {@code <div>} con dentro un collegamento esteso a tutta la
+     * superficie da un velo ({@code ::after}, {@code inset: 0}), e la X doveva stare <em>sopra</em> il
+     * velo con uno {@code z-index} più alto — o premerla avrebbe aperto la correzione invece di
+     * togliere la data. Dal mock 01 è una riga di elenco come tutte le altre ({@code .record-tile}):
+     * il collegamento è la riga, e la X è sua <b>sorella</b>, in un {@code <form>} fuori dal
+     * collegamento. Senza velo non c'è un impilamento da tenere in ordine, e un {@code <form>} dentro
+     * a un collegamento — la trappola del «rimuovi esercizio» — non può esserci.
+     *
+     * <p>Resa, perché è l'albero che il browser costruisce a contare: la X dopo il {@code </a>}.
      */
     @Test
-    @DisplayName("il comando resta sopra il collegamento esteso a tutto il riquadro")
+    @DisplayName("la X sta fuori dal collegamento, e non c'e' velo da scavalcare")
     void theCommandSitsAboveTheStretchedLink() throws IOException {
+        String row = renderRow(null);
+
+        int link = row.indexOf("<a class=\"record-open\"");
+        assertThat(link).as("il collegamento della riga").isGreaterThan(-1);
+        int close = row.indexOf("</a>", link);
+        assertThat(row.substring(link, close))
+                .as("niente modulo dentro al collegamento")
+                .doesNotContain("<form");
+        assertThat(row.indexOf("<form class=\"record-erase\""))
+                .as("la X dopo il collegamento, sua sorella")
+                .isGreaterThan(close);
+
         String css = Files.readString(CSS, StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-
-        int veil = css.indexOf(".week-next-event-open::after {");
-        assertThat(veil).as("il collegamento esteso").isGreaterThan(0);
-        String veilRule = css.substring(veil, css.indexOf('}', veil));
-        assertThat(veilRule).contains("position: absolute").contains("inset: 0");
-
-        int drop = css.indexOf(".week-next-event-drop {");
-        assertThat(drop).as("il comando").isGreaterThan(0);
-        String dropRule = css.substring(drop, css.indexOf('}', drop));
-        assertThat(dropRule).contains("position: absolute");
-
-        assertThat(zIndexIn(dropRule))
-                .as("la X sopra il velo, altrimenti apre la correzione invece di togliere")
-                .isGreaterThan(zIndexIn(veilRule));
+        assertThat(css)
+                .as("e il velo del vecchio riquadro non c'e' piu'")
+                .doesNotContain(".week-next-event-open::after");
     }
 
     /**
-     * <b>E i due moduli stanno sopra al velo, come la X.</b>
+     * <b>E i due moduli stanno fuori dal collegamento, come la X.</b>
      *
      * <p>Riferito così, con il campo cerchiato in rosso: <i>«se clicco qua non mi fa scrivere, non
-     * succede nulla»</i>. Il velo che rende toccabile tutto il riquadro è {@code inset: 0} su una
-     * riga {@code position: relative}, quindi con la correzione aperta copriva ottocento pixel di
-     * modulo: il dito arrivava sul collegamento, che riapre la stessa pagina. Da fuori, «non
-     * succede niente».
-     *
-     * <p>Misurato in un browser vero prima e dopo — {@code elementFromPoint} sotto al centro della
-     * casella rispondeva {@code A.week-next-event-open} e adesso risponde {@code TEXTAREA} — e qui
-     * resta il fatto che lo tiene: <b>l'impilamento è una proprietà di due regole</b>, e due numeri
-     * confrontati sono esattamente ciò per cui una lettura del foglio è lo strumento giusto.
+     * succede nulla»</i>. Il velo copriva ottocento pixel di modulo aperto, e il dito arrivava sul
+     * collegamento. La correzione è stata alzare i moduli sopra il velo; dal 26/09 il velo non c'è,
+     * e la cosa da tenere ferma è che i moduli restino <b>fuori</b> dal collegamento: dentro, ogni
+     * tocco su un campo sarebbe di nuovo un tocco sul collegamento.
      */
     @Test
-    @DisplayName("i moduli della riga stanno sopra al velo del collegamento esteso")
+    @DisplayName("i moduli della riga stanno fuori dal collegamento")
     void theFormsSitAboveTheVeil() throws IOException {
-        String css = Files.readString(CSS, StandardCharsets.UTF_8);
+        String row = renderRow(UUID.fromString("00000000-0000-0000-0000-000000000001"));
 
-        int veil = css.indexOf(".week-next-event-open::after {");
-        assertThat(veil).as("il velo").isGreaterThan(0);
-        int forms = css.indexOf(".event-edit, .result-entry {");
-        assertThat(forms).as("i due moduli, in una regola sola").isGreaterThan(0);
-
-        String formsRule = css.substring(forms, css.indexOf('}', forms));
-        assertThat(formsRule)
-                .as("z-index non fa niente su un elemento statico")
-                .contains("position: relative");
-        assertThat(zIndexIn(formsRule))
-                .as("sotto al velo, i campi del modulo non prendono il dito")
-                .isGreaterThan(zIndexIn(css.substring(veil, css.indexOf('}', veil))));
+        int close = row.indexOf("</a>", row.indexOf("<a class=\"record-open\""));
+        int form = row.indexOf("data-event-form");
+        assertThat(form).as("la correzione aperta").isGreaterThan(-1);
+        assertThat(form).as("sotto la riga, fuori dal collegamento").isGreaterThan(close);
     }
 
-    private static int zIndexIn(String rule) {
-        java.util.regex.Matcher found =
-                java.util.regex.Pattern.compile("z-index:\\s*(-?\\d+)").matcher(rule);
-        assertThat(found.find()).as("la regola dice il suo z-index: " + rule).isTrue();
-        return Integer.parseInt(found.group(1));
+    /** La riga di una gara fra venti giorni, resa; aperta sulla correzione quando {@code editing} e' il suo id. */
+    private static String renderRow(UUID editing) {
+        LocalDate today = LocalDate.of(2026, 9, 26);
+        AthleteEventView race = new AthleteEventView(
+                UUID.fromString("00000000-0000-0000-0000-000000000001"),
+                today.plusDays(20), EventKind.RACE, "Hyrox Milano", null,
+                SportType.RUNNING, 20, null, null);
+
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+        GenericApplicationContext spring = new GenericApplicationContext();
+        spring.refresh();
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        SpringMessageResolver copy = new SpringMessageResolver();
+        copy.setMessageSource(messages);
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.setMessageResolver(copy);
+        MockServletContext servlet = new MockServletContext();
+        WebContext context = new WebContext(
+                JakartaServletWebApplication.buildApplication(servlet)
+                        .buildExchange(new MockHttpServletRequest(servlet),
+                                new MockHttpServletResponse()),
+                Locale.ITALIAN);
+        context.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+                new ThymeleafEvaluationContext(spring, null));
+        context.setVariable("event", race);
+        context.setVariable("from", "programma");
+        context.setVariable("eventEditing", editing);
+        context.setVariable("today", today);
+        return engine.process("fragments/week-strip", java.util.Set.of("eventRow"), context);
     }
 
     /**
-     * <b>Si torna dove si è premuto.</b> Le gare si eliminano da due posti — il riquadro in fondo
-     * alla home e il recap di «Preparazione gare» — e rimandare sempre alla home vuol dire che chi
-     * stava facendo pulizia fra i piani si ritrova altrove dopo ogni riga tolta.
+     * <b>Si torna dove si è premuto.</b> Le gare si eliminano da tre posti — la riga in «Oggi»
+     * sulla home, il recap di «Gare, eventi e obiettivi» e lo storico — e rimandare sempre alla
+     * home vuol dire che chi stava facendo pulizia fra i piani si ritrova altrove dopo ogni riga
+     * tolta.
      *
      * <p>E il parametro è un <b>valore noto</b>, non un indirizzo: accettare un indirizzo e
      * rimandarci sopra è un redirect aperto — un collegamento che sembra nostro e fa atterrare
@@ -201,7 +246,8 @@ class ARaceComesOffTheCalendarTest {
         assertThat(controller)
                 .as("una pagina conosciuta per valore, non un indirizzo")
                 .contains("\"dashboard\".equals(from)")
-                .contains("\"redirect:/dashboard\"")
+                .as("dalla home, all'altezza di «Oggi» e non in cima")
+                .contains("\"redirect:/dashboard#oggi\"")
                 .contains("\"storico\".equals(from)")
                 .contains("\"redirect:/storico/gare\"")
                 .as("e il ripiego e' la pagina che quelle date le possiede")

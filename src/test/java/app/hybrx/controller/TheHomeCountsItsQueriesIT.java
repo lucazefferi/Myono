@@ -59,8 +59,15 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         CountedStatements.STATEMENTS.set(0);
         mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
         int first = CountedStatements.STATEMENTS.getAndSet(0);
-        mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
+        String page = mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
         int second = CountedStatements.STATEMENTS.get();
+
+        // E la pagina e' arrivata intera: una home che Thymeleaf ferma a meta' risponde 200 lo
+        // stesso, e le query contate sarebbero quelle di mezza pagina. La riga di Strava chiude
+        // <main>, lo script chiude il telaio (TheHomeRendersWholeTest fa lo stesso senza database).
+        assertThat(page).as("fino all'ultima riga della home").contains("id=\"sync\"");
+        assertThat(page).as("e fino allo script in fondo al telaio").containsPattern("/js/app[-\\w]*\\.js");
 
         // Stampato apposta: e' il numero che si legge nel log della CI per decidere.
         System.out.println("S-042 home statements: first=" + first + " second=" + second);

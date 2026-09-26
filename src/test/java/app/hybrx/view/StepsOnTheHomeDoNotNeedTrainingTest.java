@@ -2,12 +2,9 @@ package app.hybrx.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -28,6 +25,8 @@ import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import org.thymeleaf.web.IWebExchange;
 import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
+import app.hybrx.dto.DailyEnergy;
+import app.hybrx.dto.DashboardSummary;
 import app.hybrx.dto.HealthStepsView;
 
 /**
@@ -39,18 +38,13 @@ import app.hybrx.dto.HealthStepsView;
  * riferito come <i>"in home non vedo i passi"</i>, con i passi regolarmente importati e visibili in
  * Connessioni. I passi vengono dal telefono, non dagli allenamenti.
  *
- * <p>Due prove, e fanno due lavori diversi. La prima rende il frammento per davvero: dice che la
- * casella sa disegnarsi da sola, fuori dalla griglia, che è la ragione per cui è un frammento. La
- * seconda è un fatto sulla sorgente — c'è un secondo punto di inclusione, e la sua condizione nega
- * {@code summary.hasData()} — ed è la forma giusta per questa metà, perché quello che si verifica è
- * <i>dove</i> il frammento è incluso e con quale guardia, non cosa stampa. Rendere l'intero
- * {@code hero} richiederebbe un {@code DashboardSummary}, un {@code DailyEnergy} e mezza pagina di
- * impalcatura per dire la stessa cosa.
+ * <p>Tre prove, tutte rese. Le prime due dicono che la casella sa disegnarsi da sola, che e' la
+ * ragione per cui e' un frammento. La terza rende «I tuoi numeri», la sezione che dal 26/09 (mock 01)
+ * porta tutte le caselle in una griglia sola: i passi ci sono senza allenamenti, e con gli
+ * allenamenti ci sono una volta. Era un fatto sulla sorgente — due punti d'inclusione, uno con la
+ * condizione negata — e adesso che il punto e' uno si guarda cosa stampa.
  */
 class StepsOnTheHomeDoNotNeedTrainingTest {
-
-    private static final Path HERO =
-            Path.of("src/main/resources/templates/fragments/readiness-hero.html");
 
     @Test
     @DisplayName("la casella si disegna da sola, con il numero e la sua sorgente")
@@ -71,27 +65,65 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
         assertThat(render(null, LocalDate.of(2026, 9, 21))).doesNotContain("tile-value");
     }
 
+    /**
+     * <b>Una griglia sola, e la casella dei passi ci sta anche senza allenamenti.</b>
+     *
+     * <p>Fino al 26/09 la casella era inclusa due volte: dentro alla griglia del carico, e di nuovo
+     * fuori quando quella griglia non c'era, con la condizione negata. Dal mock 01 i numeri sono una
+     * sezione loro («I tuoi numeri», {@code readiness-hero :: numbers}), la griglia c'e' quando c'e'
+     * almeno un numero, e ogni casella porta la sua condizione: il difetto (<i>«in home non vedo i
+     * passi»</i>) resta chiuso per un'altra strada. Resa, nei due casi: senza allenamenti la
+     * casella c'e', con gli allenamenti c'e' una volta sola.
+     */
     @Test
-    @DisplayName("la casella è disegnata anche dove il blocco carico non arriva")
-    void thereIsASecondPlaceThatDrawsIt() throws IOException {
-        String hero = Files.readString(HERO, StandardCharsets.UTF_8);
-        String source = hero.replaceAll("(?s)<!--.*?-->", "");
+    @DisplayName("i passi si vedono senza allenamenti, e una volta sola con gli allenamenti")
+    void thereIsASecondPlaceThatDrawsIt() {
+        HealthStepsView steps = new HealthStepsView("HEALTH_CONNECT", LocalDate.of(2026, 9, 21),
+                "Europe/Rome", 8432, Instant.parse("2026-09-21T18:00:00Z"));
 
-        var include = Pattern.compile("readiness-hero :: stepsTile").matcher(source);
-        int places = 0;
-        while (include.find()) {
-            places++;
-        }
-        assertThat(places)
-                .as("dentro alla griglia, e di nuovo fuori quando la griglia non c'è")
-                .isEqualTo(2);
-        assertThat(source)
-                .as("e il secondo disegna solo quando il primo non può: senza questa negazione la"
-                        + " casella comparirebbe due volte per chi si allena")
-                .contains("!summary.hasData()");
+        String nothingTrained = renderNumbers(steps, false);
+        assertThat(nothingTrained)
+                .as("chi importa i passi e non ha ancora allenamenti li vede")
+                .contains("id=\"numeri\"")
+                .contains("8432");
+        assertThat(count(nothingTrained, "8432")).isEqualTo(1);
+
+        String trained = renderNumbers(steps, true);
+        assertThat(count(trained, "8432"))
+                .as("e chi si allena li vede una volta, in fila con le altre caselle")
+                .isEqualTo(1);
+        assertThat(trained).doesNotContain("??");
+        assertThat(renderNumbers(null, false))
+                .as("senza nessun numero la sezione non c'e', invece di un titolo sopra il vuoto")
+                .doesNotContain("id=\"numeri\"");
+    }
+
+    private static int count(String text, String needle) {
+        return text.split(Pattern.quote(needle), -1).length - 1;
+    }
+
+    /** «I tuoi numeri», con o senza un allenamento registrato. */
+    private static String renderNumbers(HealthStepsView steps, boolean trained) {
+        List<app.hybrx.dto.ActivitySummary> recent = trained
+                ? List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class))
+                : List.of();
+        return render("numbers", context -> {
+            context.setVariable("todaySteps", steps);
+            context.setVariable("today", LocalDate.of(2026, 9, 21));
+            context.setVariable("summary", new DashboardSummary(0, null, List.of(), null, recent,
+                    List.of(), DashboardSummary.PlannedWeek.none()));
+            context.setVariable("energy", new DailyEnergy(0, false, false));
+        });
     }
 
     private static String render(HealthStepsView steps, LocalDate today) {
+        return render("stepsTile", context -> {
+            context.setVariable("todaySteps", steps);
+            context.setVariable("today", today);
+        });
+    }
+
+    private static String render(String fragment, java.util.function.Consumer<WebContext> model) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -122,9 +154,8 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
         context.setVariable(
                 ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
                 new ThymeleafEvaluationContext(spring, null));
-        context.setVariable("todaySteps", steps);
-        context.setVariable("today", today);
+        model.accept(context);
         return ((TemplateEngine) engine)
-                .process("fragments/readiness-hero", java.util.Set.of("stepsTile"), context);
+                .process("fragments/readiness-hero", java.util.Set.of(fragment), context);
     }
 }

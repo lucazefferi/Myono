@@ -48,16 +48,28 @@ public class DailyCheckInController {
         this.checkInsPerHour = checkInsPerHour;
     }
 
-    /** Dedicated page for reading or editing today's check-up. */
+    /**
+     * Dedicated page for reading or editing today's check-up.
+     *
+     * @param compila chiesto dalle due porte della home ({@code ?compila=true}): la pagina manda il
+     *     foglio gia' aperto. Con lo script le porte aprono il foglio li' sulla home e qui non ci si
+     *     arriva; senza, un {@code <dialog>} non si apre da un bottone, e questo e' il modo in cui
+     *     le porte fanno qualcosa lo stesso - il foglio aperto dal server e' un pannello nel flusso
+     *     sotto la carta ({@code checkin.css}, {@code scripting: none}), e con lo script
+     *     {@code app.js} lo riapre modale ({@code data-sheet-autoopen}), come il foglio delle gare.
+     *     Un sì o un no: nient'altro dalla richiesta arriva al modello
+     */
     @GetMapping("/check-up")
     public String page(
             @RequestParam(name = "range", defaultValue = "30") String requestedRange,
+            @RequestParam(name = "compila", defaultValue = "false") boolean compila,
             Model model) {
         var userId = currentUser.get().id();
         var today = checkIns.today(userId).orElse(null);
         model.addAttribute("dailyCheckIn", today);
         model.addAttribute("checkInHistory", checkIns.history(userId, historyRange(requestedRange)));
         model.addAttribute("standaloneCheckUp", true);
+        model.addAttribute("checkInSheetOpen", compila);
         if (!model.containsAttribute("checkInForm")) {
             model.addAttribute(
                     "checkInForm",

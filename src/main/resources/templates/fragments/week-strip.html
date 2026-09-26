@@ -2,12 +2,13 @@
 <!--
   The week as seven columns, and one sentence about how it is going.
 
-  Its own fragment because of where it has to sit: Davide asked for it above the two load tiles -
-  "questa settimana" and "bruciate in allenamento" - and those live inside the readiness hero, under
-  the ring. So the strip is drawn there, and the card it came from keeps what belongs to today.
+  Its own fragment because it moved once and came back: Davide asked for it above the two load
+  tiles, and a revision later "questa settimana e bruciate in allenamento rimettila sotto la hero"
+  put the tiles back against the ring. The strip lives in the week card (next-workout), «La
+  settimana» since mock 01, and a fragment is also what lets the tests render it on its own.
 
   Everything in it is arithmetic over rows already held. No completion is spent, which is what lets
-  it be the first thing under the coach's sentence and be right every time it is drawn.
+  it be right every time it is drawn.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -167,77 +168,17 @@
     Your week is done. Anything more is a bonus.
 </p>
 <!--/*
-  ---------- la prossima data segnata ----------
+  ---------- la prossima data segnata non sta piu' qui ----------
 
-  QUI C'ERA "per completare la settimana manca ancora: 5,5 km di Corsa, 1 seduta di Camminata, 1
-  seduta di Palestra", ed e' stata cancellata con una croce: "elimina il commento sotto al
-  calendario e sostituiscilo col reminder del prossimo evento salvato... l'utente vede gia' cosa
-  manca e cosa no".
-
-  Ha ragione, ed e' una cosa sola detta due volte: le sette colonne qui sopra portano gia' la spunta,
-  la croce, la disciplina e i chilometri previsti di ogni giorno. Quella frase li rileggeva e li
-  risommava in prosa - lo stesso contenuto nella forma che si legge piu' lentamente, sotto la forma
-  che si legge senza leggere.
-
-  Al suo posto va la cosa che le colonne NON possono dire: quanto manca alla prossima data segnata.
-  La striscia mostra sette giorni, una gara puo' essere fra cinque mesi, e "fra 23 giorni" e' un
-  numero che non sta in nessuna colonna.
-
-  Il conto dei giorni e' fatto in Java (AthleteEventView), come tutto il resto qui dentro: e' il
-  verso del tempo, cioe' la cosa che questa funzione e' nata per non perdere piu'.
+  Stava qui, sotto il verdetto, dal giorno in cui aveva preso il posto della frase "per completare
+  la settimana manca ancora…" (la ragione e' in fragments/home-today.html, dove adesso vive). Dal
+  26/09 (mock 01) la prossima data e' una riga di «Oggi», in cima alla home, con le altre dietro a
+  «+ altre N»: qui restano la colonna accesa sul giorno della gara e il verdetto della settimana.
 
   NOTA: nextWorkout.gaps() resta e non e' codice morto - e' quello che il coach legge in
   appendPlanCoverage e in PlanProposalService per sapere cosa manca davvero alla settimana. Qui
   smette solo di essere stampato.
 */-->
-<!--/* Porta DRITTO al modulo di correzione, non al calendario del mese. Ci portava, e da li'
-     bisognava ritrovare la casella e premerla di nuovo: "cliccando il reminder dell'evento sotto la
-     settimana deve aprirmi direttamente il form di modifica". Un promemoria che si tocca sta
-     chiedendo di quella cosa li', e la cosa che si fa a una data segnata e' correggerla. */-->
-<!--/*
-  ---------- e tutte quelle dietro la prima ----------
-
-  "+ altre X in caso ci siano piu' eventi o gare programmati; cliccando il + apre tutti gli eventi
-  fissati uno sopra l'altro con lo stesso formato di quello in homepage."
-
-  Ne compariva una sola, e chi ha una gara fra tre settimane e un test fra cinque non aveva modo di
-  saperlo senza aprire il calendario del mese - cioe' proprio nel caso in cui il promemoria serve di
-  piu'.
-
-  LA RIGA E' UN FRAMMENTO SOLO, usato dalla prima e da tutte le altre: "con lo stesso formato" e' la
-  richiesta, e due copie dello stesso markup sono due formati che fra un mese si somigliano soltanto.
-
-  UN <details> ACCANTO E NON DENTRO. La prima data resta fuori dalla tendina e il resto e' un
-  fratello, aperto dalla stessa tendina di "e altre 4" dei contatori della settimana - stesso
-  elemento, stesse classi, stesso segno: e' gia' il gesto che si conosce in questa pagina. Era
-  obbligato quando il riquadro era un <a> e un <details> dentro a un collegamento non e' markup
-  valido; adesso il riquadro e' un <div> e l'obbligo non c'e' piu', ma la forma resta quella giusta -
-  la prima si vede sempre, le altre si chiedono.
-*/-->
-<th:block th:if="${nextEvent != null}"
-          th:with="rest=${upcomingEvents == null ? null
-                          : #lists.size(upcomingEvents) > 1
-                            ? upcomingEvents.subList(1, #lists.size(upcomingEvents)) : null}">
-
-    <th:block th:replace="~{fragments/week-strip :: eventRow(${nextEvent}, 'dashboard')}"></th:block>
-
-    <!--/* th:if sul <details> e th:each su quello dentro, e il th:replace piu' in giu' ancora: un
-         th:replace vale 100 e un th:each 200, quindi sullo stesso tag il frammento verrebbe incluso
-         prima che la variabile del ciclo esista - e arriverebbe null. Costa una pagina bianca, ed e'
-         gia' successo con i contatori. */-->
-    <details class="week-more week-more-events" th:if="${rest != null}">
-        <summary>
-            <span class="week-more-open"
-                  th:text="#{week.nextEvent.more(${#lists.size(rest)})}">+ 2 more</span>
-            <span class="week-more-close" th:text="#{dashboard.load.counter.less}">Show less</span>
-            <span class="session-detail-mark" aria-hidden="true"></span>
-        </summary>
-        <th:block th:each="event : ${rest}">
-            <th:block th:replace="~{fragments/week-strip :: eventRow(${event}, 'dashboard')}"></th:block>
-        </th:block>
-    </details>
-
-</th:block>
 
     <!--/*
       ---------- e sotto, cosa c'e' in programma quel giorno ----------
@@ -375,137 +316,102 @@
 </p>
 
 <!--/*
-  Una data segnata, come riga.
+  ---------- una data segnata, come riga di elenco ----------
 
-  Porta DRITTO al modulo di correzione, non al calendario del mese. Ci portava, e da li' bisognava
-  ritrovare la casella e premerla di nuovo: "cliccando il reminder dell'evento sotto la settimana
-  deve aprirmi direttamente il form di modifica". Un promemoria che si tocca sta chiedendo di quella
-  cosa li', e la cosa che si fa a una data segnata e' correggerla.
+  La usano «Oggi» sulla home e la carta delle gare su /programma: "il box deve essere identico", ed
+  e' identico perche' e' lo stesso frammento. Lo storico no: li' la tessera ha il suo foglio.
 
-  Il conto dei giorni e' fatto in Java (AthleteEventView), come tutto il resto qui dentro: e' il
-  verso del tempo, cioe' la cosa che questa funzione e' nata per non perdere piu'.
+  DAL 26/09 E' UNA RIGA COME LE ALTRE (mock 01, `.record-tile`): la casella del giorno a sinistra,
+  il nome su una riga, sotto quanto manca, a destra «Modifica», in fondo la X. Era un riquadro con
+  un occhiello ("IN CALENDARIO"), un'icona, la data per esteso e un collegamento esteso a tutta la
+  superficie da un velo (::after) con la X messa SOPRA il velo, e i moduli sopra anche loro con uno
+  z-index: tre impilamenti da tenere in ordine, e uno sbagliato era un campo che non prendeva il
+  dito - "se clicco qua non mi fa scrivere, non succede nulla". Da riga, il collegamento e' la riga
+  e la X e' sua sorella, fuori: niente velo e niente da impilare. Un <form> dentro a un
+  collegamento resta la trappola del "rimuovi esercizio" che salvava l'esercizio.
+
+  PORTA DRITTO AL MODULO DI CORREZIONE, non al calendario del mese: "cliccando il reminder
+  dell'evento sotto la settimana deve aprirmi direttamente il form di modifica". Dalla home il
+  modulo si apre su «Gare, eventi e obiettivi» ("ora apre il form in homepage e non va bene, deve
+  rimandare alla sezione dedicata"): lo decide AthleteEventController.open, non questa riga.
+
+  E LA VOCE "MODIFICA" E' SCRITTA: "aggiungi una piccola X ... e una voce piccola «modifica»". La
+  riga si apre al tocco, e senza la parola chi non prova non lo scopre. Nell'accento del testo
+  (--accent-text) e non in --accent-2, che con la tavolozza volt nel tema chiaro e' quasi bianco su
+  bianco (visto il 26/09, c'era anche su main). Sulle passate che hanno un risultato la colonna di
+  destra dice il risultato, come nello storico: e' la cosa che quella riga ha da dire.
+
+  DA DOVE SI E' PREMUTO: "from" e' un valore noto - "programma", "dashboard" - e non un indirizzo, e
+  lo spediscono la X e il modulo. La traduzione in indirizzo la fa AthleteEventController; un
+  indirizzo preso dalla richiesta sarebbe un redirect aperto.
+
+  TRE RAMI DEL TEMPO - oggi, gia' passata, ancora da venire - perche' su /programma ci sono anche le
+  passate: "una gara di ieri si corregge eccome, e' il caso in cui il nome o la data erano
+  sbagliati". Senza il ramo di mezzo una gara passata direbbe "fra -3 giorni": la sottrazione il
+  segno ce l'ha e la frase no. Il conto dei giorni e' fatto in Java (AthleteEventView).
 */-->
-<!--/*
-  ---------- e i due comandi dentro al riquadro ----------
-
-  "Aggiungi una piccola X in alto a destra per eliminare l'evento fissato, dopo richiesta di
-  conferma, e una voce piccola «modifica»." Il riquadro diceva soltanto cosa arriva e quando; per
-  toglierlo bisognava aprirlo, scorrere sotto tutti i campi del modulo e trovare "Togli" - oppure,
-  nel recap delle gare, premere un "Elimina la gara" che stava FUORI dal riquadro e apparteneva
-  soltanto a quella pagina. Due strade diverse per la stessa cosa, e nessuna delle due dentro
-  l'oggetto che si sta guardando.
-
-  IL RIQUADRO NON E' PIU' UN COLLEGAMENTO, ed e' questa la ragione. Un <button> dentro a un <a> non
-  e' markup valido e il browser se lo riordina come vuole, quindi il comando stava fuori. Adesso il
-  riquadro e' un <div> e il collegamento e' dentro, esteso a tutta la superficie con ::after - la
-  stessa cosa che fa la libreria delle schede, dove la riga intera apre la scheda e i bottoni sopra
-  restano indipendenti. Quindi si tocca ancora dove capita e si apre la correzione, come e' sempre
-  stato chiesto, e la X sta sopra e fa la sua.
-
-  E LA VOCE "MODIFICA" E' SCRITTA. Il riquadro si apriva al tocco senza dire da nessuna parte che
-  fosse toccabile: chi non prova non lo scopre. Non aggiunge una strada, nomina quella che c'e'.
-
-  DA DOVE SI E' PREMUTO: "from" e' un valore noto - "programma" o niente - e non un indirizzo, cosi'
-  chi sta facendo pulizia nel recap delle gare ci resta invece di ritrovarsi sulla home. La
-  traduzione in indirizzo la fa AthleteEventController; un indirizzo preso dalla richiesta sarebbe
-  un redirect aperto.
-*/-->
-<!--/*
-  ---------- e adesso disegna anche una data GIA' PASSATA ----------
-
-  Non lo faceva, e non era una svista: su questa striscia le date arrivano gia' filtrate a quelle
-  che devono ancora venire (AthleteEventView.nextOf e upcomingOf), quindi il verso del tempo era
-  sempre lo stesso e due rami bastavano.
-
-  Poi il riquadro che elencava anche il passato e' stato tolto dalla home, e la pagina delle gare -
-  che e' dove le date si correggono - mostrava solo le future. Risultato: una gara di ieri non si
-  vedeva e non si correggeva da nessuna parte, e "Modifica" da una casella del calendario atterrava
-  su una pagina che quella riga non ce l'aveva. Proprio il caso per cui la correzione esiste: "una
-  gara di ieri si corregge eccome, e' il caso in cui il nome o la data erano sbagliati".
-
-  Quindi tre rami e non due - oggi, gia' passata, ancora da venire - che sono gli stessi tre
-  dell'elenco che c'era prima. Senza il ramo di mezzo una gara passata direbbe "fra -3 giorni",
-  perche' la sottrazione il segno ce l'ha e la frase no.
-*/-->
-<div class="week-next-event" th:fragment="eventRow(event, from)"
-     th:classappend="${event.isPast()} ? 'week-next-event-gone' : ''">
-    <!--/*
-      "Modifica" torna DOVE SI E' PREMUTO. Il modulo di correzione se lo porta la riga (piu' sotto),
-      quindi l'unica cosa da dire e' quale riga aprire: la pagina la sceglie ${from}, lo stesso
-      parametro con cui la X qui accanto sa dove tornare. Senza, da "Storico gare e test" si
-      finiva sulla pagina del programma - un'altra schermata, per correggere una riga che si aveva
-      gia' sotto il dito.
-
-      L'OCCHIELLO DICE "IN CALENDARIO", e non piu' "gara" o "test": questa riga la usano la home e la
-      pagina del programma, cioe' i due posti che dicono COSA ARRIVA. Lo storico aveva la sua
-      eccezione qui dentro - li' sono tutte passate e tutte in calendario, quindi quella parola non
-      distingueva niente - ma lo storico adesso e' fatto di tessere e questa riga non ci passa piu':
-      il ramo e' rimasto vivo zero secondi dopo il cambio, ed e' il genere di ramo che il giorno che
-      si rompe non lo prova nessuno.
-    */-->
-    <a class="week-next-event-open"
-       th:href="@{/events(edit=${event.id()}, from=${from})} + '#evento'">
-        <span class="next-planned-eyebrow"
-              th:text="#{week.nextEvent.eyebrow}">Coming up</span>
-        <span class="week-next-event-what">
-            <th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block>
-            <span class="week-next-event-title" th:text="${event.title()}">Mezza di Verona</span>
+<li class="record-tile event-row" th:fragment="eventRow(event, from)"
+    th:classappend="${event.isPast()} ? 'event-row-gone' : (${event.isToday()} ? 'event-row-today' : '')"
+    th:with="done=${results != null} ? ${results.get(event.id())} : null,
+             editing=${eventEditing != null and eventEditing.toString() == event.id().toString()},
+             resultAsked=${resultOpen != null and resultOpen.toString() == event.id().toString()},
+             asksForAResult=${event.kind() != null and event.kind().canHaveAResult()
+                              and (event.isPast() or (event.isToday() and resultAsked))}">
+    <a class="record-open" th:href="@{/events(edit=${event.id()}, from=${from})} + '#evento'">
+        <!--/* Il giorno e il mese, come il calendario del telefono, e l'anno sotto quando non e'
+             quest'anno (AthleteEventView.yearLabel): una gara a maggio dell'anno dopo, con «9 MAG»
+             da sola, si leggerebbe fra otto mesi o fra venti. Nella casella e non nella riga
+             piccola, dove doveva stare: misurata a 360 punti, la riga piccola di una data lontana
+             ha spazio per «FRA 225 GIORNI» e basta, e l'anno dopo i puntini non si vedeva nemmeno a
+             390. La data intera sta nella riga piccola per chi legge con lo screen reader. */-->
+        <span class="record-ico record-ico-day">
+            <b aria-hidden="true" th:text="${event.dayNumber()}">12</b>
+            <span aria-hidden="true" th:text="${event.monthLabel(#locale)}">OCT</span>
+            <span aria-hidden="true" th:if="${event.yearLabel() != null}"
+                  th:text="${event.yearLabel()}">2027</span>
         </span>
-        <span class="week-next-event-foot">
-            <span class="week-next-event-when">
-                <span th:text="${event.dayLabel(#locale)}">20 SET 2026</span>
-                <span class="week-next-event-away" th:if="${event.isToday()}"
-                      th:text="#{event.away.today}">today</span>
-                <span class="week-next-event-away" th:if="${event.isPast()}"
-                      th:text="#{event.away.past(${event.days()})}">23 days ago</span>
-                <span class="week-next-event-away"
-                      th:if="${!event.isPast() and !event.isToday()}"
+        <span class="record-head">
+            <span class="record-what" th:text="${event.title()}">Hyrox Milano</span>
+            <!--/* Quanto manca per primo, e non si taglia: e' quello che la casella non dice. Il tipo
+                 dopo, e solo quando non e' una gara - che e' quasi sempre, e il nome lo dice gia' -
+                 in un pezzo suo che cede con i puntini: a 360 punti la riga piccola ha una ventina di
+                 lettere, e con un pezzo solo i puntini mangiavano «FRA 38 GIOR…». */-->
+            <span class="record-sub">
+                <span class="sr-only" th:text="${event.dayLabel(#locale)} + ' · '">12 OCT 2026 · </span>
+                <span class="event-row-away" th:if="${event.isToday()}" th:text="#{event.away.today}">today</span>
+                <span class="event-row-away" th:if="${event.isPast()}" th:text="#{event.away.past(${event.days()})}">23 days ago</span>
+                <span class="event-row-away" th:if="${!event.isPast() and !event.isToday()}"
                       th:text="#{event.away.ahead(${event.days()})}">in 23 days</span>
-            </span>
-            <span class="week-next-event-edit">
-                <th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block>
-                <span th:text="#{event.edit}">Change</span>
+                <span class="event-row-kind" th:if="${event.kind() != null and event.kind().name() != 'RACE'}"
+                      th:text="'· ' + #{'event.kind.' + ${event.kind().messageSuffix()}}">· Test</span>
             </span>
         </span>
-
-        <!--/*
-          ---------- e il risultato, sulla riga ----------
-
-          "Storico gare deve mostrare risultato - o permettermi di inserirlo." Il tempo c'era, ma
-          soltanto DENTRO alla piega "com'e' andata?", cioe' dentro al modulo che serve a scriverlo:
-          per rileggere il proprio tempo bisognava aprire il modulo con cui lo si era scritto. Una
-          riga di storico che non porta il numero e' una riga che non dice come e' andata.
-
-          Il th:with sta su un blocco INTORNO e non sullo stesso tag della condizione: th:if vale
-          300 e th:with 500, quindi sullo stesso tag la condizione verrebbe valutata prima che la
-          variabile esista, e sarebbe sempre falsa. E' la stessa famiglia della prima trappola
-          scritta in CLAUDE.md.
-
-          Dentro al collegamento, che qui e' il riquadro intero: il numero appartiene alla gara di
-          cui parla, non e' una riga che si aggiunge sotto.
-        */-->
-        <th:block th:with="done=${results != null} ? ${results.get(event.id())} : null">
-            <span class="week-next-event-result" th:if="${done != null and done.saysAnything()}">
-                <span th:if="${done.durationAsWritten() != null}"
+        <!--/* A destra: il risultato di una gara passata (il tempo, se no la distanza, come nello
+             storico), "senza tempo" dove non c'e' ancora - una colonna vuota accanto ai tempi si
+             legge come un difetto - e sulle altre la voce che dice che la riga si tocca. */-->
+        <th:block th:if="${asksForAResult}">
+            <th:block th:if="${done != null and done.saysAnything()}">
+                <span class="record-time" th:if="${done.durationAsWritten() != null}"
                       th:text="${done.durationAsWritten()}">1:42:07</span>
-                <span th:if="${done.distanceKm() != null}"
-                      th:text="${done.distanceAsWritten()} + ' km'">21,1 km</span>
-                <span th:if="${done.averageHeartRate() != null}"
-                      th:text="${done.averageHeartRate()} + ' bpm'">164 bpm</span>
-                <span th:if="${done.elevationMetres() != null}"
-                      th:text="${done.elevationAsWritten()} + ' m'">320 m</span>
-            </span>
+                <span class="record-time" th:unless="${done.durationAsWritten() != null}"
+                      th:text="${done.distanceKm() != null}
+                               ? ${done.distanceAsWritten()} + ' km' : ''">21,1 km</span>
+            </th:block>
+            <span class="record-state" th:unless="${done != null and done.saysAnything()}"
+                  th:text="#{races.noResult}">no time yet</span>
         </th:block>
+        <span class="record-state event-row-edit" th:unless="${asksForAResult}"
+              th:text="#{event.edit}">Change</span>
     </a>
 
     <!--/* Chiede prima, come ogni comando che cancella qualcosa, e con le parole dell'azione: il
          dialogo dell'applicazione e' uno solo e le prende dal bottone premuto. Una data tolta per
          sbaglio si riscrive a mano, ma la si riscrive dopo essersene accorti - e di una riga sparita
          da un elenco ci si accorge tardi. */-->
-    <form class="week-next-event-drop" method="post"
+    <form class="record-erase" method="post"
           th:action="@{'/events/' + ${event.id()} + '/delete'}">
         <input type="hidden" name="from" th:value="${from}">
-        <button class="orb-x week-next-event-x" type="submit"
+        <button class="orb-x" type="submit"
                 th:attr="data-confirm=#{event.drop.confirm(${event.title()})},
                          data-confirm-yes=#{event.drop.confirm.yes},
                          data-confirm-no=#{event.drop.confirm.no},
@@ -515,42 +421,44 @@
     </form>
 
     <!--/*
-      ---------- e "Modifica" apre il modulo QUI SOTTO ----------
+      ---------- e la riga aperta: la correzione, sotto, a tutta larghezza ----------
 
-      "Quando clicco modifica deve aprirmi la schermata «gare e obiettivi»."
-
-      Il riquadro e' un collegamento a /events?edit=<id>, che adesso atterra sulla pagina delle
-      gare invece che sulla home: li' il modulo non c'e' piu'. Quindi lo porta con se' la riga
-      stessa, attaccato alla gara di cui parla - che e' anche il modo in cui non c'e' da chiedersi
-      quale delle tre "COME LA CHIAMI?" appartenga a quale.
+      "Quando clicco modifica deve aprirmi la schermata «gare e obiettivi»." Il tocco atterra sulla
+      pagina con questa riga aperta (eventEditing), e il modulo se lo porta la riga stessa,
+      attaccato alla gara di cui parla - che e' anche il modo in cui non c'e' da chiedersi quale
+      delle tre "COME LA CHIAMI?" appartenga a quale. Va a capo sotto la riga (flex-wrap): e' la
+      riga che si apre, non una seconda tessera.
 
       Il th:if sta su un th:block INTORNO e non sullo stesso tag del th:replace: sullo stesso tag
       l'inserimento vale 100 e la condizione 300, quindi il frammento si renderebbe comunque e la
       condizione non deciderebbe niente. E' la prima trappola scritta in CLAUDE.md.
     */-->
-    <th:block th:if="${eventEditing != null and eventEditing.toString() == event.id().toString()}">
+    <th:block th:if="${editing}">
         <th:block th:replace="~{fragments/athlete-events :: eventEdit(${event}, ${from})}"></th:block>
     </th:block>
 
     <!--/*
-      ---------- e "com'e' andata", sulle gare che sono passate ----------
+      ---------- e "com'e' andata", sulle gare passate, quando la riga si apre ----------
 
-      Solo su una gara o un test, e solo quando sono passati: chiedere il risultato di una gara
-      fra tre settimane non ha senso, e chiederlo di un intervento e' il genere di cosa che fa
-      chiudere l'applicazione.
+      Solo su una gara o un test, e solo quando sono passati: chiedere il risultato di una gara fra
+      tre settimane non ha senso, e chiederlo di un intervento e' il genere di cosa che fa chiudere
+      l'applicazione. E la sera della gara stessa, quando lo si chiede: «Com'e' andata?» in home la
+      chiede da quando e' finita, oggi compreso, e portava qui su una riga senza modulo (visto il
+      26/09 con un dito vero).
 
-      SEMPRE PRESENTE SULLE PASSATE, non solo quando l'avviso in home e' vivo. L'avviso dura tre
-      giorni perche' un promemoria che non scade diventa arredamento; il modulo no - chi si ricorda
-      dopo un mese di voler scrivere il proprio tempo deve trovarlo dov'e' la gara, non scoprire che
-      la finestra e' chiusa.
+      QUANDO LA RIGA SI APRE, e non piu' sempre. Fino al 26/09 era "SEMPRE PRESENTE SULLE PASSATE",
+      una carta piegata sotto ogni gara corsa: con la riga di elenco faceva le passate alte il
+      doppio delle altre, e una tessera dentro a una carta non ha una faccia sua. La ragione di
+      allora resta vera per un'altra strada - "chi si ricorda dopo un mese di voler scrivere il
+      proprio tempo deve trovarlo dov'e' la gara": un tocco sulla riga, che apre la correzione e
+      sotto questo modulo. Da «Com'e' andata?» sulla home (?risultato=) arriva gia' aperto.
 
       Stesso th:block intorno al th:if, per la stessa ragione di sopra.
     */-->
-    <th:block th:if="${event.isPast() and event.kind() != null and event.kind().canHaveAResult()}">
-        <th:block th:replace="~{fragments/athlete-events :: resultForm(
-                ${event}, ${results != null} ? ${results.get(event.id())} : null, ${from})}"></th:block>
+    <th:block th:if="${asksForAResult and (editing or resultAsked)}">
+        <th:block th:replace="~{fragments/athlete-events :: resultForm(${event}, ${done}, ${from})}"></th:block>
     </th:block>
-</div>
+</li>
 
 <ul class="week-strip" th:fragment="days(week)">
     <li th:each="col : ${week.days()}" class="week-day"

@@ -26,22 +26,32 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
   il mask, quindi una request alterata non conserva zone obsolete.
 - Il feedback libero è facoltativo e limitato a 500 caratteri. È l'unico campo che apre la tastiera
   e non impedisce mai il salvataggio delle cinque metriche rapide.
-- Salva si abilita soltanto dopo cinque scelte esplicite. Le micro-interazioni durano 120–180 ms e
+- Salva si abilita soltanto dopo cinque scelte esplicite (lo spegne `checkin.js`; dal 26/09 non il
+  server, perché il foglio aperto senza script si possa mandare: lì un modulo incompleto lo fermano i
+  `required` delle cinque scale, e poi il server). Le micro-interazioni durano 120–180 ms e
   usano soltanto `transform`, `opacity`, colore e ombra; `prefers-reduced-motion` le disattiva.
-- In Home la card pendente è compatta, espandibile e richiudibile subito sotto lo stato di prontezza
-  (“Riposato”, “Stanco”, ecc.). Dopo il salvataggio scompare dalla Home. La pagina `/check-up`,
-  raggiungibile dal menu e dai link brevi della chat, conserva il riepilogo e permette sempre di
-  riaprire l'editor; lo stato resta nell'angolo superiore destro della card.
+- In Home, finché il check-up di oggi non è fatto, ci sono due porte che aprono lo stesso foglio
+  (dal 26/09, schermata 01 del mock): una pastiglia «Check-up · 20 s» subito sotto lo stato di
+  prontezza (“Riposato”, “Stanco”, ecc.), accanto all'anello, e una riga «Check-up giornaliero ·
+  Da fare» nella carta «Oggi». Il foglio è uno solo, dentro alla pastiglia. Dopo il salvataggio
+  tutte e due scompaiono dalla Home. Senza JavaScript sono collegamenti a `/check-up?compila=true`,
+  che manda il foglio già aperto come pannello nella pagina. La pagina `/check-up`, raggiungibile
+  dal menu e dai link brevi della chat, conserva il riepilogo e permette sempre di riaprire
+  l'editor; lo stato resta nell'angolo superiore destro della card. (Fino al 25/09 in Home c'era una
+  card compatta, espandibile e richiudibile, sotto lo stato di prontezza.)
 - Tutte le stringhe visibili sono nei bundle principali `messages.properties` e
   `messages_it.properties`. JavaScript non contiene testo utente e non richiede nuove librerie.
 
 ### Moduli frontend
 
-- `templates/fragments/daily-check-in.html`: card, riepilogo, dialog, scale, DOMS e textarea;
-- `static/js/checkin.js`: apertura/chiusura, completamento, vincolo DOMS, feedback di invio e
-  selezione accessibile dei punti dello storico;
-- `static/css/checkin.css`: disclosure compatta in Home, layout mobile, target touch, colori
-  semantici, micro-interazioni e small multiple dello storico;
+- `templates/fragments/daily-check-in.html`: la card di `/check-up` con il riepilogo, le due porte
+  della Home (`door`, `row`) e il foglio (`dialog`, scritto una volta: scale, DOMS e textarea);
+- `static/js/checkin.js`: apertura/chiusura (le porte si agganciano su tutta la pagina, perché in
+  Home la riga di «Oggi» sta fuori dalla pastiglia che porta il foglio), completamento, vincolo DOMS,
+  feedback di invio e selezione accessibile dei punti dello storico;
+- `static/css/checkin.css`: la pastiglia della Home (`.checkin-door`), il foglio aperto senza
+  script, layout mobile, target touch, colori semantici, micro-interazioni e small multiple dello
+  storico;
 - `templates/check-up/index.html`: sezione dedicata di lettura/modifica e grafici 7/30/90 giorni;
 - `DailyCheckInTrendView`: modello immutabile che trasforma date e valori 1–5 in coordinate SVG
   senza inventare un punteggio aggregato.

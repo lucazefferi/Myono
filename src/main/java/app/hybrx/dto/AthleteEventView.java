@@ -39,6 +39,9 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
      */
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMM yyyy");
 
+    /** Il mese da solo, nella stessa forma breve di {@link #DAY}: la casella della riga lo scrive sotto il giorno. */
+    private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMM");
+
     /**
      * @param today il giorno dell'atleta, passato da fuori: questo record non sa dove si trova
      */
@@ -92,6 +95,43 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
         return DAY.withLocale(locale).format(eventOn).replace(".", "").toUpperCase(locale);
     }
 
+    /**
+     * Il giorno del mese, «12»: il numero grande della casella a sinistra della riga (mock 01).
+     *
+     * <p>In Java e non con {@code #temporals} per la stessa ragione di {@link #dayLabel}: in casa
+     * le conversioni di una data si fanno qui, e la pagina riceve la risposta.
+     */
+    public String dayNumber() {
+        return Integer.toString(eventOn.getDayOfMonth());
+    }
+
+    /**
+     * Il mese, «OTT», sotto il giorno nella stessa casella.
+     *
+     * <p>Lo stesso nome e la stessa grafia di {@link #dayLabel} — lingua dell'atleta, senza il
+     * punto, maiuscolo — perche' la data intera sta nella stessa riga per chi legge con lo screen
+     * reader, e due grafie dello stesso mese sulla stessa riga sarebbero due cose da leggere.
+     *
+     * @param locale la lingua dell'atleta, che decide come si chiama il mese
+     */
+    public String monthLabel(Locale locale) {
+        return MONTH.withLocale(locale).format(eventOn).replace(".", "").toUpperCase(locale);
+    }
+
+    /**
+     * L'anno, «2027», solo quando non e' quello di oggi; altrimenti {@code null}.
+     *
+     * <p>La casella dice giorno e mese, come il calendario del telefono. Per una data di
+     * quest'anno basta; una gara a maggio dell'anno dopo, pero', con «12 MAG» da sola si leggerebbe
+     * fra otto mesi o fra venti, e allora l'anno va nella riga piccola. L'oggi dell'atleta non
+     * serve chiederlo: e' {@code eventOn} meno i giorni che mancano, contati quando la vista e'
+     * nata.
+     */
+    public String yearLabel() {
+        int year = eventOn.getYear();
+        return year == eventOn.minusDays(daysAway).getYear() ? null : Integer.toString(year);
+    }
+
     public boolean isPast() {
         return daysAway < 0;
     }
@@ -121,9 +161,10 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
     /**
      * La prossima data che deve ancora arrivare, oggi compreso, o {@code null} se non ce n'e'.
      *
-     * <p>Sta qui e non nel controller perche' e' la stessa scelta in tre posti - il promemoria sotto
-     * la striscia, la striscia stessa, il calendario del mese - e "la prossima" scritta tre volte e'
-     * "la prossima" che un giorno vuol dire tre cose diverse.
+     * <p>Sta qui e non nel controller perche' e' la stessa scelta in tre posti - la riga in «Oggi»
+     * sulla home (fino al 26/09 il promemoria sotto la striscia), la striscia stessa, il calendario
+     * del mese - e "la prossima" scritta tre volte e' "la prossima" che un giorno vuol dire tre cose
+     * diverse.
      *
      * <p>Oggi conta come prossima: il giorno della gara e' il giorno in cui il promemoria serve di
      * piu', e farlo sparire la mattina stessa sarebbe la stessa perdita del verso del tempo che
@@ -141,9 +182,9 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
      *
      * <p><b>Chiesto cosi':</b> <i>"+ altre X in caso ci siano piu' eventi o gare programmati;
      * cliccando il + apre tutti gli eventi fissati uno sopra l'altro con lo stesso formato di quello
-     * in homepage."</i> Il promemoria sotto la striscia ne mostrava una sola - la prima - e chi ha
-     * una gara fra tre settimane e un test fra cinque non aveva modo di saperlo senza aprire il
-     * calendario del mese.
+     * in homepage."</i> Il promemoria ne mostrava una sola - la prima - e chi ha una gara fra tre
+     * settimane e un test fra cinque non aveva modo di saperlo senza aprire il calendario del mese.
+     * Dal 26/09 le altre stanno dietro a «+ altre N» in «Oggi», sotto la prima.
      *
      * <p>Lo stesso filtro di {@link #nextOf}, e sta accanto a lui apposta: sono la stessa domanda -
      * "quali devono ancora arrivare" - e scritta due volte e' una domanda che un giorno da' due

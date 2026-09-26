@@ -1040,38 +1040,17 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   text-decoration: none;
 }
 .brand .logo-mark { height: clamp(34px, 9.5vw, 48px); }
-.hero { padding-top: 8px; }
-/*
-  The greeting opens the page, above the ring and against the left margin: it is
-  a sentence addressed to a person, and a centred sentence under a big number
-  reads as a caption for that number instead.
-*/
-/* Directly under the brand, so it reads as "Hybrx — hello, Luca" and not as a
-   caption for whatever comes next. */
-/* An h1 since the wordmark left the hero, so it is sized here rather than inheriting the
-   browser's 2em heading. Same 21px it has always been - it reads as a greeting, not a banner. */
-.greet {
-  text-align: center;
-  margin: 14px 0 6px;
-  font-size: 21px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--ink);
-}
-.greet b {
-  color: var(--accent-text);
-  font-weight: 700;
-}
-
-/* La data di oggi, sotto il saluto: la si legge quando serve e non prima.
+/* La data di oggi, l'occhiello della testata della home: sopra il saluto, a sinistra (mock 01,
+   26/09; stava sotto il saluto, centrata, dentro l'anello).
 
    Attenuata di proposito. E' la riga che dice all'atleta in che giorno e' - e la settimana di
    allenamento finisce domenica notte, quindi non e' un dettaglio - ma non e' la ragione per cui
-   apre l'applicazione: quella e' l'anello, dieci pixel piu' sotto. Maiuscoletto e spaziatura come
-   le altre etichette della pagina, cosi' si legge come un'intestazione e non come una frase. */
+   apre l'applicazione: quella e' l'anello, subito sotto. Maiuscoletto e spaziatura come le altre
+   etichette della pagina, cosi' si legge come un'intestazione e non come una frase. Grigia e non
+   nell'accento come nel mock: l'occhiello di una carta qui e' grigio, e un colore che dice
+   "cliccami" su una data che non si clicca le darebbe un significato suo. */
 .greet-today {
-  text-align: center;
-  margin: 0 0 10px;
+  margin: 0 0 6px;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -4028,7 +4007,7 @@ input.session-box:focus {
   Non fallisce niente e non si vede in un diff, perche' CSS valido resta - e' solo un altro CSS.
 */
 .card .explain > summary,
-.hero .explain > summary,
+.load-block .explain > summary,
 .nutrition-accordion > summary,
 .macro-edit > summary {
   display: flex;
@@ -4517,26 +4496,6 @@ input.session-box:focus {
    Between paragraphs only: nothing above the first one, which would push the text off its own
    card. */
 .ai-feedback-body > p + p { margin-top: 10px; }
-/* Left, inside a centred hero. The ring, its state word and the "Hybrx dice" label are centred and
-   should be; a paragraph of six lines is text to read, and centred text to read has a ragged left
-   edge for the eye to find on every line. */
-.readiness .ai-feedback-body { text-align: left; }
-
-/*
-  ---------- the coach's block keeps its width, open or closed ----------
-
-  The hero is a centred flex column, so every child of it is sized to its own content: the reading
-  was as wide as its widest line. Folded that is one sentence and the box drew itself narrow; expanded
-  it is a paragraph and the box filled the card. Same with the ask line under it - the input and its
-  send button moved outwards as the text above them grew.
-
-  So the block was changing shape rather than only its height, and the athlete read that as the card
-  being broken. Stretching it takes the width off the content: one width, decided by the card, in both
-  states. It is the block that stretches rather than the box inside it, because the ask line and the
-  timestamp belong to the same column and would otherwise still swing.
-*/
-.readiness .box-comment,
-.readiness .readiness-note { align-self: stretch; }
 /* One label at a time: the control says what pressing it will do. */
 .advice-more .advice-more-close,
 .advice-more[open] .advice-more-open { display: none; }
@@ -5846,7 +5805,6 @@ nav.top {
 }
 
 /* ---------- section headers and chips ---------- */
-.hero { padding: 14px 0 2px; }
 .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .status {
   display: inline-flex;
@@ -7094,17 +7052,30 @@ body { overflow-x: clip; }
 
 /* ---------- readiness ring ---------- */
 /*
-  The ring sits at the top of the card, centred, with the score inside it.
-  Side by side with the numbers it competed with them; alone at the top it reads
-  as the headline it is meant to be.
+  The ring on the left of its card, its words on the right (mock 01, 26/09): what it measures, the
+  state, the check-up door. It sat alone at the top, centred, with everything under it - side by
+  side with the load figures it had competed with them; beside its own three words it does not,
+  and the card is a screen shorter.
+
+  `minmax(0, 1fr)` for the words, or the longest state word would keep the column as wide as itself
+  and push the card off the screen (the `1fr` trap in CLAUDE.md). The coach's reading is outside
+  this grid, under it, at the card's full width - which is also what keeps that block one width
+  whether it is folded or open: in the old centred column it was sized to its own content and
+  changed shape as it opened, "the card looks broken".
 */
 .readiness {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.readiness-text {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
-  margin: 4px 0 22px;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
 }
 .gauge { position: relative; width: 156px; height: 156px; flex: 0 0 auto; }
 
@@ -7420,22 +7391,27 @@ body { overflow-x: clip; }
 /* What the ring measures, under the ring. Quieter than the state below it: it names the
    measurement once and should not compete with the reading, which is the part that changes. */
 .gauge-caption {
-  margin: 10px 0 2px;
+  margin: 0;
   font-family: var(--cond);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 2.4px;
   text-transform: uppercase;
   color: var(--mut2);
-  text-align: center;
 }
 
+/* The reading, and the word the card is about: bigger than the caption over it (mock 01 makes it
+   the card's title), still condensed and in capitals. Measured, not guessed: beside a 156-point
+   ring on a 360-point phone the column is 122 points, and "ATTENZIONE" with its "?" fits at 14
+   with a third of a point of spacing - at 20 it ran 47 points past the card, at
+   15 still 7. "DATI ASSENTI" goes on two lines, which is why it is not a single-line label. */
 .gauge-state {
   margin: 0;
   font-family: var(--cond);
   font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 3px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  line-height: 1.15;
   text-transform: uppercase;
   color: var(--ink);
 }
@@ -7528,32 +7504,45 @@ body { overflow-x: clip; }
   text-align: left;
 }
 
-/* The readiness state: a centred summary, full-width body like every other
-   explainer. Never a flex item sized to its own "?" - that is what let the text
-   spill off both edges of the screen. */
+/* The readiness state: a summary with a body like every other explainer. Never a flex item sized to
+   its own "?" - that is what let the text spill off both edges of the screen.
+
+   OPEN, THE BODY TAKES THE WHOLE CARD, over what is under it. Since mock 01 the state sits in the
+   column beside the ring, 122 points wide on a 360-point phone: a paragraph laid out in there is
+   seventeen letters a line and fifteen lines long. So the open body leaves the column - positioned
+   against `.readiness`, the card's full width, starting where it would have started - on the
+   card's own opaque surface with a border, a note laid over the card and closed by the same "?".
+   Opaque, not --panel: at 99% the coach's "Riprova" still showed through. */
 .readiness-state { width: 100%; }
-.readiness-state > summary { justify-content: center; }
-.readiness-state .explain-body { text-align: center; }
+.readiness-state[open] > .explain-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
 
 /* Heading row: the explainer takes the space, any chip or link is pushed to the
    far end. */
 .card-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .card-top > .status, .card-top > .microlbl, .card-top > .link-more { margin-left: auto; }
 
-/* ---------- load figures under the hero ring ---------- */
+/* ---------- «I tuoi numeri», right under the ring ---------- */
 /*
-  The tiles now sit in the hero rather than in their own card further down. They
-  keep their tile styling - each one is still a bordered box - but the wrapper
-  adds no second border around them: a card inside the hero would put a frame
-  around the frame.
+  A section of its own since mock 01 (26/09), straight after the ring card: the tiles keep their
+  tile styling - each one is still a bordered box - and the wrapper adds no second border around
+  them, which would put a frame around the frames. The heading is a card heading's size, on the
+  left like every other.
 */
-.load-block { margin-top: 22px; }
-
-/* Centred to line up with the ring above it. */
+.load-block { margin-top: 18px; }
 .load-heading { width: 100%; }
-.load-heading > summary { justify-content: center; }
-.load-heading .microlbl { display: inline; }
-.load-block .tiles { margin-top: 12px; }
+.load-heading h3, h3.load-heading { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.2px; }
+.load-block .tiles { margin-top: 10px; }
 .load-block .alert { text-align: left; }
 
 /*
@@ -7639,15 +7628,11 @@ body { overflow-x: clip; }
 .ai-left-reset { font-size: 12px; line-height: 1.3; color: var(--mut2); }
 .ai-left .explain-body { margin-top: 10px; }
 
-/* The greeting closes the hero, so it needs air above it now. */
-.hero .greet { margin: 6px 0 4px; }
-
-/* The state sentence under the ring: narrow enough to read as a caption rather
-   than as body copy running the full width of the page. */
+/* The state sentence under the ring and its words, when the coach has not written today: the
+   fallback of the coach's reading, in its place - full width across the ring card, left, like the
+   reading it stands in for (mock 01, 26/09; it was a centred caption under a centred ring). */
 .readiness-note {
-  max-width: 40ch;
-  margin: 8px auto 0;
-  text-align: center;
+  margin: 14px 0 0;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -12611,113 +12596,72 @@ a.session-title-link:focus-visible {
 }
 .week-verdict.verdict-nothing_planned { border-left-color: var(--line); color: var(--mut); }
 
-/* ---------- il promemoria della prossima data segnata ----------
+/* ---------- la riga di una data segnata (home e /programma) ----------
 
-   Ha preso il posto di "per completare la settimana manca ancora: 5,5 km di Corsa, 1 seduta di
-   Camminata, 1 seduta di Palestra", cancellata con una croce: "l'utente vede gia' cosa manca e cosa
-   no". Le sette colonne qui sopra portano gia' spunte, croci, discipline e chilometri previsti;
-   quella frase li rileggeva in prosa, cioe' la stessa cosa nella forma che si legge piu' lentamente.
+   Dal 26/09 (mock 01) e' una riga di elenco come le altre (.record-tile, piu' sotto): la casella
+   del giorno a sinistra, il nome, sotto quanto manca, a destra «Modifica», in fondo la X, sorella del
+   collegamento. Era un riquadro nel colore del secondo accento, con un collegamento esteso da un
+   velo (::after, inset: 0) e la X e i moduli sopra il velo con uno z-index: tre impilamenti da
+   tenere in ordine, e uno sbagliato era un campo che non prendeva il dito ("se clicco qua non mi fa
+   scrivere, non succede nulla"). Da riga non c'e' niente da impilare.
 
-   Al suo posto c'e' quello che le colonne NON possono dire: sette giorni non contengono una gara fra
-   cinque mesi.
+   Il secondo accento non c'e' piu' su testo e segni: con la tavolozza volt e' quasi bianco, e nel
+   tema chiaro non si scurisce - "Modifica" e "+ altre N" erano bianco su bianco (visto il 26/09,
+   c'era anche su main). Ogni colore qui e' --accent-text o un grigio del tema, che reggono le sette
+   tavolozze nei due temi (TheHomeRowsFollowThePaletteTest). */
 
-   Forma di .next-planned e colore del secondo accento: e' un riquadro dello stesso genere - una cosa
-   che arriva, con un giorno - e il colore e' quello che sulla striscia marca gia' le date segnate,
-   cosi' il promemoria e la colonna accesa si riconoscono come la stessa cosa. */
-.week-next-event {
-  position: relative;
-  display: block;
-  margin-top: 14px;
-  padding: 11px 13px;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--accent-2) 35%, transparent);
-  background: color-mix(in srgb, var(--accent-2) 8%, transparent);
-  --solid: color-mix(in srgb, var(--accent-2) 8%, var(--surface-2));
-  box-shadow: var(--lift-edge-sm), 0 2px 6px -2px rgba(0, 0, 0, .22);
+/* La riga si apre sotto se stessa - la correzione, "com'e' andata" - a tutta larghezza: e' la riga
+   che si apre, non una seconda tessera accanto. */
+.event-row { flex-wrap: wrap; }
+.event-row > .event-edit,
+.event-row > .result-entry { flex: 1 0 100%; margin-top: 10px; }
+
+/* Una data gia' passata resta, spenta: quello che e' successo non sparisce - una gara di domenica
+   spiega le gambe di lunedi', ed e' anche l'unica riga da cui la si corregge - ma smette di essere
+   una cosa verso cui puntare. Lo spegnimento sta sul COLLEGAMENTO e non sulla riga: l'opacita' si
+   eredita e non si disfa, e sotto la riga aperta ci sono due moduli - "il box appare annebbiato,
+   quasi non fosse interagibile". Spento e' cio' che RACCONTA la data; quello che serve a scriverci
+   sopra resta acceso. */
+.event-row-gone > .record-open { opacity: .62; }
+
+/* La riga piccola in due pezzi: quanto manca, che non cede, e il tipo, che cede con i puntini. */
+.event-row .record-sub { display: flex; gap: .35em; }
+.event-row-away { flex: 0 0 auto; }
+.event-row-kind { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Oggi: la casella del giorno nell'accento, il segno che la data e' arrivata. */
+.event-row-today .record-ico-day {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  color: var(--accent-text);
 }
-.week-next-event .next-planned-eyebrow { color: var(--accent-2); }
-/* ---------- e una data gia' passata resta, spenta ----------
+.event-row-today .record-ico-day > span { color: inherit; }
 
-   La stessa scelta dell'elenco che c'era prima sulla home: quello che e' gia' successo non sparisce
-   - una gara di domenica spiega le gambe di lunedi', ed e' anche l'unica riga da cui la si corregge
-   se il nome o la data erano sbagliati - ma smette di essere una cosa verso cui puntare.
+/* A destra, piccolo: «Modifica» sulle date che arrivano, il tempo o «senza tempo» sulle gare
+   passate. Nomina il gesto, non lo aggiunge - la riga si apriva al tocco e non lo diceva da nessuna
+   parte ("e una voce piccola «modifica»").
 
-   Il bordo perde l'accento e il riquadro si spegne: non e' decorazione, e' la differenza fra "ti
-   aspetta" e "ce l'hai alle spalle" detta senza una parola in piu'. Il comando per correggerla e la
-   X restano leggibili, perche' sono la ragione per cui la riga e' ancora li'. */
-.week-next-event-gone {
-  border-color: var(--line);
-  background: var(--field);
-  --solid: var(--field);
-}
-/* Lo spegnimento sta sul COLLEGAMENTO, non sul riquadro: l'opacita' si eredita e non si disfa, e
-   dentro a questo riquadro ci sono due moduli da compilare - "il box appare annebbiato, quasi non
-   fosse interagibile, deve avere lo stesso aspetto degli altri box di inserimento". Un campo al 62%
-   si legge come disabilitato, ed e' il campo in cui si scrive il proprio tempo dopo una gara: chi
-   lo crede spento non ci prova nemmeno. Spento e' cio' che RACCONTA la data passata; quello che
-   serve a scriverci sopra resta acceso. */
-.week-next-event-gone .week-next-event-open { opacity: .62; }
-.week-next-event-gone .next-planned-eyebrow { color: var(--mut); }
+   PIU' PICCOLO DELLO STATO DELLE ALTRE RIGHE, SENZA LA SUA LARGHEZZA MINIMA, E SU DUE RIGHE SE
+   SERVE («SENZA / TEMPO»): questa riga ha anche la casella del giorno e la X, e a 360 punti con la
+   misura dello stato al nome restavano 94 punti su una data in arrivo («Hyrox Mi…», «FRA 16 GIO…»)
+   e 70 su una passata («Mezz…», «35 GIO…») - cioe' proprio quanto manca, tagliato via. Cosi' ne
+   restano 102, e «FRA 101 GIORNI» ci sta. Due righe in una colonna stretta non alzano la riga, che
+   di righe ne ha gia' due. Misurato, non stimato.
 
-/* ---------- il riquadro si tocca tutto, e la X sta sopra ----------
-
-   Il riquadro era un <a>, quindi il comando che toglie la data doveva stare fuori: un <button>
-   dentro a un collegamento non e' markup valido. Adesso il contenitore e' un <div>, il collegamento
-   e' dentro e si allarga a tutta la superficie con uno ::after - la stessa cosa che fa la libreria
-   delle schede. Cosi' il tocco dove capita apre ancora la correzione, e la X e' un bottone vero.
-
-   ::after e non inset su un elemento vuoto: non occupa spazio, quindi non entra nel flusso del
-   riquadro e non sposta di un pixel quello che c'e' scritto. */
-.week-next-event-open {
-  display: block;
-  text-decoration: none;
-  /* Il posto della X, riservato: senza, un nome lungo ci finisce sotto e si legge tagliato. */
-  padding-right: 30px;
+   «Modifica» nell'accento del testo perche' e' un comando e non uno stato; «senza tempo» resta
+   grigio, come nello storico. Vale per tutto «Oggi», non solo per le date: le righe della stessa
+   carta hanno la stessa colonna di destra, e «Com'e' andata?» sotto il nome di una gara a 360 punti
+   perdeva l'accento e il punto di domanda contro un «SENZA TEMPO» su una riga sola. */
+.home-today .record-state,
+.event-row .record-state {
+  min-width: 0;
+  max-width: 64px;
+  font-size: 10px;
+  letter-spacing: .4px;
+  line-height: 1.2;
+  white-space: normal;
 }
-.week-next-event-open::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-}
-.week-next-event-open:hover { text-decoration: none; }
-
-/* Il giorno a sinistra, "Modifica" a destra, sulla stessa riga: e' l'impaginazione che la riga di
-   una data segnata ha gia' nel riquadro delle date, e due righe uguali che si impaginano in due modi
-   diversi si leggono come due cose diverse. */
-.week-next-event-foot {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  /* Il giorno cede, "Modifica" no: e' due parole contro una data piu' un conto di giorni, e quando
-     lo spazio manca e' il conto dei giorni che sta bene su una seconda riga. */
-  flex-wrap: wrap;
-}
-/* Piccola e nel colore del riquadro: nomina il gesto, non lo aggiunge - il riquadro si apriva al
-   tocco da sempre e non lo diceva da nessuna parte. */
-.week-next-event-edit {
-  flex: 0 0 auto;
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--accent-2);
-}
-/* Sopra il collegamento esteso, altrimenti la X aprirebbe la correzione invece di togliere la data.
-   Tirata negli angoli perche' .orb-x porta un target da 44x44 che non si tocca: il riquadro ne e'
-   alto una sessantina, e un bersaglio piu' piccolo su un comando che cancella e' il modo di
-   prenderlo per sbaglio. */
-.week-next-event-drop {
-  position: absolute;
-  z-index: 2;
-  top: -1px;
-  right: -1px;
-}
-/* Una X piu' piccola del solito: qui non chiude una schermata, sta in un angolo di un riquadro alto
-   tre righe. Cambia il glifo, non il bersaglio. */
-.week-next-event-x .ico { width: 15px; height: 15px; }
+.record-state.event-row-edit { color: var(--accent-text); }
 
 /* ---------- le date segnate dietro la prima ----------
 
@@ -12725,51 +12669,12 @@ a.session-title-link:focus-visible {
    fissati uno sopra l'altro con lo stesso formato di quello in homepage."
 
    La tendina e' la stessa dei contatori della settimana - stesso elemento, stesse classi, stesso
-   segno - quindi qui non si ridisegna niente: si dice solo dove sta. Allineata al bordo del
-   riquadro sopra, e nel colore della stella e non dell'accento, perche' quello che apre sono date
-   segnate e non allenamenti: e' la stessa divisione che il riquadro sopra fa gia'. */
-.week-more-events > summary { padding-left: 13px; color: var(--accent-2); }
-.week-more-events > summary:hover { color: var(--accent-2); opacity: .8; }
-/* Fra una data e l'altra lo stesso stacco che la prima ha dalla striscia: uno sopra l'altro vuol
-   dire in fila, non incollate. */
-.week-more-events .week-next-event { margin-top: 8px; }
-.week-next-event-what {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 3px;
-  min-width: 0;
-}
-.week-next-event-what .ico {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-  color: var(--accent-2);
-}
-.week-next-event-title {
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--ink);
-  /* Un nome di gara e' quello che l'atleta ha scritto, e puo' essere lungo: che vada a capo
-     invece di allargare il riquadro. */
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.week-next-event-when {
-  display: flex;
-  gap: 7px;
-  margin-top: 2px;
-  font-size: 13.5px;
-  color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
-  /* min-width: auto e' il valore implicito di un elemento flex, e vuol dire "non scendo sotto il mio
-     contenuto": con "Modifica" accanto, "13 DIC 2026 fra 85 giorni" teneva il riquadro piu' largo
-     della colonna e la card sforava lo schermo. Stessa famiglia del minmax(0, 1fr) della griglia -
-     visto rendendo a 390, non leggendo il diff. */
-  min-width: 0;
-  flex-wrap: wrap;
-}
-.week-next-event-away { color: var(--mut); }
+   segno - quindi qui non si ridisegna niente: si dice solo dove sta. In un <li> suo nell'elenco di
+   «Oggi», allineata al bordo delle righe, e nell'accento del testo. */
+.home-today-more { margin-top: 10px; }
+.week-more-events > summary { color: var(--accent-text); }
+.week-more-events > summary:hover { color: var(--accent-text); opacity: .8; }
+.week-more-events > .record-list { margin-top: 8px; }
 
 /* ---------- the sync line at the foot of the dashboard ----------
 
@@ -13599,10 +13504,15 @@ h3.session-exercise-name {
    non deve esserlo - quello che si rimpicciolisce e' la riga chiusa, non il modulo aperto. */
 .next-commands { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
 .next-commands .manual-entry { margin-top: 0; }
+/* E in minuscolo, dal 26/09 (mock 01): «Inserisci attività manualmente» e «Fissa una gara o un
+   evento» sono frasi, e il maiuscolo condensato in questa applicazione e' per le etichette corte.
+   Solo qui dentro: lo stesso comando negli storici resta com'e' finche' non passano dal mock. */
 .next-commands .manual-entry-open {
   padding: 8px 12px;
-  font-size: 12.5px;
-  letter-spacing: 1px;
+  font-family: inherit;
+  font-size: 14.5px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .next-commands .manual-entry-plus { width: 20px; height: 20px; font-size: 14px; }
 
@@ -13681,31 +13591,9 @@ h3.session-exercise-name {
    Stesso riquadro dell'inserimento manuale, subito sotto: i due fanno la stessa cosa - scrivere a
    mano qualcosa che nessun dispositivo ha registrato - e due comandi vicini che si comportano in
    modo diverso sono due comandi da imparare invece di uno. */
-/* Chiuso sta a destra, piccolo; aperto si prende una riga sua da un bordo all'altro - senza, il
-   modulo si aprirebbe schiacciato nella larghezza della parola «Modifica». Non c'e' una griglia
-   intorno: justify-self vale anche per un blocco. */
-/*
-  ---------- e i moduli stanno SOPRA il velo del collegamento esteso ----------
-
-  Riferito cosi', con il campo cerchiato in rosso: *"se clicco qua non mi fa scrivere, non succede
-  nulla"*. La nota della gara non prendeva il fuoco, e nemmeno nessun altro campo dei due moduli.
-
-  La causa non e' nel modulo: `.week-next-event-open::after` e' `inset: 0` su una riga che e'
-  `position: relative`, quindi il velo che rende toccabile tutto il riquadro copre **tutta** la
-  riga - e con la correzione aperta la riga e' alta ottocento pixel invece di sessanta. Il dito
-  arrivava sul collegamento, che riapre la stessa pagina: da fuori, "non succede niente".
-
-  La X lo sapeva gia' (`z-index: 2`, con il commento che spiega perche'), e nessuno si era chiesto
-  cos'altro finisse sotto quel velo il giorno che il riquadro si sarebbe aperto in posto. Adesso
-  ci salgono anche i due moduli, che e' anche il verso giusto: dentro a un modulo il tocco
-  appartiene al campo, non al riquadro che lo contiene.
-*/
-.event-edit, .result-entry { position: relative; z-index: 2; }
-.event-edit { justify-self: end; }
 /* Dentro al foglio di una gara e' il secondo modulo, sotto al primo, a tutta larghezza e con un
-   filo sopra che dice dove finisce il risultato e comincia la gara. La collocazione qui sopra e'
-   quella della riga sulla home, a destra: senza rimetterla a tutta larghezza, la piega si
-   stringerebbe in un angolo. */
+   filo sopra che dice dove finisce il risultato e comincia la gara. Nella riga di una gara la piega
+   va a capo sotto la riga, a tutta larghezza (.event-row, piu' su). */
 .record-sheet-body > .event-edit,
 .event-step > .event-more {
   justify-self: stretch;
@@ -13720,7 +13608,7 @@ h3.session-exercise-name {
   justify-content: space-between;
   text-align: left;
 }
-.event-edit[open] { justify-self: stretch; margin-top: 6px; }
+.event-edit[open] { margin-top: 6px; }
 .event-drop { margin-top: 6px; }
 .event-drop .link-button { font-size: 12px; }
 
@@ -14365,17 +14253,6 @@ h3.session-exercise-name {
 }
 .planned-plans > a { color: var(--accent); }
 
-/* Le gare segnate, in fila: la riga e' quella della home, frammento compreso, e qui si dice solo
-   quanto stanno vicine. Una sotto l'altra con lo stesso passo del cassetto "+ altre X", cosi' un
-   elenco di quattro gare si legge come l'elenco che apre la home e non come quattro riquadri. */
-.programme-race-list .week-next-event { margin-top: 8px; }
-/* La riga e' .programme-race-ROW: .programme-race esiste gia', ed e' la riga "Gara il 6 dicembre"
-   nella testata del programma - maiuscoletto e spaziata. Ereditandola, dentro le gare del recap
-   diventava maiuscolo tutto, nomi compresi. Visto rendendo, in un colpo d'occhio.
-
-   Il comando che toglie una gara non ha piu' una regola sua: sta dentro al riquadro, come sulla
-   home, ed e' il frammento a portarselo dietro. */
-.programme-race-list { list-style: none; margin: 0; padding: 0; }
 
 /* ---------- il comando in cima, e la fine del foglio ----------
 
@@ -15436,30 +15313,6 @@ button.session-share {
   color: var(--mut);
 }
 
-/* ---------- "com'e' andata?": l'avviso che chiede il risultato di una gara ----------
-   Una tessera come tutte, ma cliccabile per intero: la domanda, la gara e la via per rispondere
-   sono una cosa sola, e tre bersagli separati su un telefono sono due tocchi sbagliati. */
-.result-ask {
-  display: grid;
-  gap: 4px;
-  text-decoration: none;
-}
-.result-ask:hover { text-decoration: none; }
-.result-ask-head {
-  font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--mut);
-}
-.result-ask-what { color: var(--fg); line-height: 1.45; }
-.result-ask-go {
-  margin-top: 4px;
-  font-weight: 650;
-  color: var(--accent-text);
-}
-
 /* ---------- i record ----------
 
    UNA TESSERA PER RECORD, e la tessera e' la riga della scheda palestra: il nome sopra, da dove
@@ -15596,6 +15449,46 @@ button.session-share {
    e' markup valido, e un <form> dentro a un elemento interattivo e' la trappola gia' pagata con il
    "rimuovi esercizio" che salvava l'esercizio. */
 .record-erase { flex: 0 0 auto; display: flex; align-items: center; }
+/* Il segno a sinistra di una riga, quando la riga ne ha uno: l'icona di quello che e' («Oggi»: il
+   check-up, la gara da raccontare) o la casella del giorno (.record-ico-day, una data segnata). UNA
+   MISURA PER ELENCO, 40 punti: con segni di misure diverse i nomi non si incolonnano, e l'elenco si
+   legge a scalini di lato invece che in altezza. Nasce con la home del mock 01 (26/09); lo storico
+   ha ancora il suo segno da 22 dentro al nome (.history-tile-ico), e si allinea quando passa.
+
+   Nell'accento del testo, sul fondo dei campi: segue le sette tavolozze e i due temi. `display:
+   block` sull'<svg> per la trappola del suo spazio per le discendenti, che lo terrebbe mezzo
+   punto sopra al centro. */
+.record-ico {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--field);
+  color: var(--accent-text);
+}
+.record-ico .ico { display: block; width: 21px; height: 21px; }
+/* La casella del giorno: il numero grande, il mese sotto in condensato, come il calendario del
+   telefono. */
+.record-ico-day {
+  align-content: center;
+  gap: 0;
+  color: var(--ink);
+  line-height: 1;
+}
+.record-ico-day > b { font-size: 16px; font-weight: 700; }
+/* Con l'anno sotto (una data che non e' di quest'anno) le tre righe devono stare nei 40 punti: il
+   giorno scende di un punto. */
+.record-ico-day:has(> span + span) > b { font-size: 14px; }
+.record-ico-day > span {
+  font-family: var(--cond);
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
 /* Quello che si legge aprendo il foglio: quando, e cosa c'era scritto prima. */
 .record-note {
   margin: 14px 0 0;

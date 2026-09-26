@@ -40,8 +40,16 @@
       if (progressCount) progressCount.textContent = complete + '/' + metrics.length;
       progressBars.forEach(function (bar, index) { bar.classList.toggle('is-complete', index < complete); });
     }
-    card.querySelectorAll('[data-checkin-open]').forEach(function (button) {
-      button.addEventListener('click', function () { openDialog(dialog); });
+    // Le porte su tutta la pagina e non solo dentro alla carta: sulla home sono due, la pastiglia
+    // sotto l'anello (che porta il foglio) e la riga in «Oggi», fuori da lei. Una carta sola per
+    // pagina, quindi nessuna porta apre il foglio sbagliato. Sulla home sono collegamenti veri a
+    // /check-up?compila=true, per chi non ha lo script: qui il collegamento si ferma e il foglio
+    // si apre sul posto.
+    document.querySelectorAll('[data-checkin-open]').forEach(function (door) {
+      door.addEventListener('click', function (event) {
+        event.preventDefault();
+        openDialog(dialog);
+      });
     });
     card.querySelectorAll('[data-checkin-close]').forEach(function (button) {
       button.addEventListener('click', function () { closeDialog(dialog); });

@@ -35,8 +35,8 @@ import app.hybrx.dto.AthleteNow;
  */
 class TheDateOnTheHomePageTest {
 
-    private static final Path HERO =
-            Path.of("src/main/resources/templates/fragments/readiness-hero.html");
+    private static final Path HOME =
+            Path.of("src/main/resources/templates/dashboard/index.html");
     private static final Path CONTROLLER =
             Path.of("src/main/java/app/hybrx/controller/DashboardController.java");
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
@@ -58,21 +58,34 @@ class TheDateOnTheHomePageTest {
         return m.replaceAll("");
     }
 
+    /**
+     * <b>La testata della home: la data come occhiello, il saluto come titolo</b> (mock 01, 26/09).
+     *
+     * <p>Stavano dentro l'anello, il saluto sopra e la data sotto, centrati. Con la grafica nuova
+     * ogni pagina apre con la stessa testata ({@code .page-top}, nata con «Gare, eventi e
+     * obiettivi»): una riga piccola sopra e il titolo grande. La data resta la stessa riga, con
+     * l'ora, dallo stesso valore dei prompt — cambia il posto, non il perché. E sta ancora sopra
+     * all'anello: si legge quando serve, e non ruba la prima cosa per cui l'atleta apre
+     * l'applicazione.
+     */
     @Test
-    @DisplayName("la riga con la data sta in cima alla home, subito sotto il saluto")
+    @DisplayName("la data e' l'occhiello della testata, sopra il saluto e sopra l'anello")
     void theDateIsOnThePage() throws IOException {
-        String hero = withoutComments(read(HERO));
+        String home = withoutComments(read(HOME));
 
-        assertThat(hero)
-                .as("la riga c'è")
+        int header = home.indexOf("<header class=\"page-top\">");
+        assertThat(header).as("la testata della pagina").isGreaterThan(-1);
+        String top = home.substring(header, home.indexOf("</header>", header));
+        assertThat(top)
+                .as("la riga c'è, nella testata")
                 .contains("class=\"greet-today\"")
                 .contains("th:text=\"${todayLabel}\"");
-
-        assertThat(hero.indexOf("greet-today"))
-                .as("sotto il saluto e sopra l'anello: si legge quando serve, e non ruba la prima"
-                        + " cosa per cui l'atleta apre l'applicazione")
-                .isGreaterThan(hero.indexOf("class=\"greet\""))
-                .isLessThan(hero.indexOf("class=\"readiness\""));
+        assertThat(top.indexOf("greet-today"))
+                .as("sopra il saluto: e' l'occhiello, il saluto e' il titolo")
+                .isLessThan(top.indexOf("class=\"page-title\""));
+        assertThat(header)
+                .as("e tutte e due prima dell'anello")
+                .isLessThan(home.indexOf("readiness-hero :: hero"));
 
         assertThat(read(CSS))
                 .as("e ha uno stile suo, altrimenti eredita quello del saluto e diventa un titolo")

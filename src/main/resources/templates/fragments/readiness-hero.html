@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <!--
-  The top of the dashboard: the readiness ring, the load figures it is made of,
-  and the greeting.
+  The top of the dashboard: the readiness ring in its card (hero), and the
+  figures it is made of in «I tuoi numeri» (numbers), right after it. The
+  greeting and the date are the page's own heading since 26/09 (mock 01), in
+  dashboard/index.html.
 
   It used to have two callers: the dashboard, and the import poller, which sent
   it back as an out-of-band swap when the last job finished so the ring caught
@@ -13,63 +15,24 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<th:block th:fragment="hero(checkUp)">
+<th:block th:fragment="hero">
 <!--/*
-  The readiness ring is the first thing on the page.
+  The readiness ring is the first thing on the page, under the date and the
+  greeting (the page's own heading, in dashboard/index.html since 26/09).
 
   It is the one number an athlete opens the app for - "can I train hard
   today?" - so it comes before the coach, before the figures it was derived
-  from, and before anything they would have to scroll for. The brand sits
-  inside the ring rather than above it, which is how the reference mockup
-  reads and saves a whole screenful of header.
+  from, and before anything they would have to scroll for. Since mock 01 it is
+  a card, with the ring on the left and its words on the right: what it
+  measures, today's state, the check-up door. The coach's reading runs under
+  both, full width.
 
   The arc is a faint full track with the coloured arc drawn over it, its
   length set by a stroke offset computed server-side. Rotated in CSS so it
   starts at twelve o'clock. The offset travels as an SVG presentation
   attribute, not a style attribute, which is what lets it survive our CSP.
 */-->
-<section class="hero" id="load">
-
-    <!--/*
-      The greeting is the page's heading, and the wordmark is gone from here.
-
-      It used to open with <h1 class="brand">Hybrx</h1> at 53px - measured 200px below the HYBRX in
-      the top bar, on the same screen. The brand was being said twice before anything about the
-      athlete's training was said once, and the first screen of a phone is 844px: every pixel spent
-      on it is a pixel the load tiles do not get. The header keeps the mark; this keeps the person.
-
-      Still exactly one h1 on the page, now on the sentence addressed to them.
-
-      th:text, not th:utext. The display name is whatever the athlete typed at registration, and
-      th:utext writes the *whole* message unescaped - the parameter included - so a name containing
-      an image tag with an error handler landed in the DOM as live markup. The CSP stopped the
-      handler from running, which is exactly the wrong thing to be relying on: the policy is the
-      second line of defence, and escaping is the first.
-
-      No example payload in this comment on purpose: it would be served to every browser that loads
-      the dashboard, and a scanner cannot tell a comment from a hole.
-    */-->
-    <h1 class="greet" th:text="#{dashboard.greeting(${displayName})}">Hello.</h1>
-
-    <!--/*
-      LA DATA DI OGGI, e non e' un ornamento.
-
-      Chiesta dopo una sera in cui i coach hanno sbagliato giorno in quattro modi diversi: una gara
-      annunciata per "domani" mentre era segnata sette giorni dopo, e "ci sono ancora un paio di
-      sessioni da completare questa settimana" alle 22:09 di domenica. "Metti in alto in homepage la
-      data corrente."
-
-      Serve a due lettori. All'atleta, perche' la settimana di allenamento finisce domenica notte e
-      sapere che giorno e' cambia come si legge tutto il resto della pagina. E a chi indaga, perche'
-      questo e' LO STESSO valore che entra nei prompt del coach - CurrentAthlete.now(), una lettura
-      sola per richiesta - quindi se il coach sbagliasse ancora data, questa riga dice subito se ha
-      sbagliato lui o se l'applicazione intera crede di essere in un altro giorno.
-
-      Composta in Java, in DashboardController, e non qui: il nome del giorno della settimana nella
-      lingua dell'atleta e' una conversione, e in questa casa le conversioni si fanno in Java e si
-      consegna la risposta. Vedi AthleteNow.readable.
-    */-->
-    <p class="greet-today" th:if="${todayLabel}" th:text="${todayLabel}">Sunday 13 September, 22:09</p>
+<section class="card hero" id="load">
 
     <!--/*
       L'anello c'e' sempre, anche a vuoto.
@@ -253,110 +216,140 @@
         </div>
 
         <!--/*
-          What the number is, said in one word under it.
-
-          Reported after use: a ring with "45/100" and "ATTENZIONE" under it does not say what is
-          being scored out of a hundred - it could be the week, the plan, the last session. It is
-          physical condition, so the ring now says so, above the state rather than instead of it:
-          the word names the measurement, the state is the reading.
+          Le parole a destra dell'anello, e non piu' sotto (mock 01, 26/09): cosa misura, com'e'
+          oggi, e la porta del check-up. Una colonna sola, cosi' la porta sta subito sotto la parola
+          dello stato - la regola scritta in DECISIONI («a compact native disclosure immediately below
+          the readiness state word»), che il mock dice con una pastiglia.
         */-->
-        <p class="gauge-caption" th:text="#{dashboard.readiness.label}">Condition</p>
+        <div class="readiness-text">
+            <!--/*
+              What the number is, said in one word under it.
 
-        <!--/*
-          The state label and its "?" are the summary, exactly like the section
-          headings elsewhere. They were a flex row with the <details> as one item,
-          which sized the element to the width of the "?" - so the explanation
-          inside it had 20px to lay out in and spilled off both edges of the
-          screen when opened. As a summary, the <details> is a full-width block
-          and its body simply cannot overflow.
-        */-->
-        <details class="explain readiness-state">
-            <summary>
-                <span class="gauge-state"
-                      th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready</span>
-                <span class="explain-mark" aria-hidden="true">?</span>
-            </summary>
-            <p class="explain-body" th:text="#{explain.readiness}">Explanation.</p>
-        </details>
+              Reported after use: a ring with "45/100" and "ATTENZIONE" under it does not say what is
+              being scored out of a hundred - it could be the week, the plan, the last session. It is
+              physical condition, so the ring now says so, above the state rather than instead of it:
+              the word names the measurement, the state is the reading.
+            */-->
+            <p class="gauge-caption" th:text="#{dashboard.readiness.label}">Condition</p>
 
-        <!--/* The pending Check-up belongs immediately under the readiness state word: first the
-             objective label (rested, tired, warning), then the optional subjective report. Home
-             passes the card as a slot. */-->
-        <th:block th:insert="${checkUp}"></th:block>
+            <!--/*
+              The state label and its "?" are the summary, exactly like the section
+              headings elsewhere. They were a flex row with the <details> as one item,
+              which sized the element to the width of the "?" - so the explanation
+              inside it had 20px to lay out in and spilled off both edges of the
+              screen when opened. As a summary, the <details> is a full-width block
+              and its body simply cannot overflow.
+            */-->
+            <details class="explain readiness-state">
+                <summary>
+                    <span class="gauge-state"
+                          th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready</span>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                </summary>
+                <p class="explain-body" th:text="#{explain.readiness}">Explanation.</p>
+            </details>
 
-
-        <!--/*
-          ---------- the coach's reading of all of it, where the athlete looks first ----------
-
-          This was a fixed sentence per state: "you have not done any of what you set yourself yet,
-          you are fresh". True, and the same for everybody in that state - which is what the athlete
-          called too generic. What belongs here is a consideration: their goals, the week so far,
-          what they have told the coach, and what to make of the three together.
-
-          It is the LOAD box's advice, moved up rather than a sixth AI voice added. That box is the
-          one allowed to prescribe, and it was sitting below the tiles saying the same kind of thing
-          two screens further down. One coach, one place, at the top where the question "what should
-          I do today" is actually asked.
-
-          The fixed sentence stays as the fallback. On a first visit, or when the day's allowance is
-          spent, a ring with no explanation under it is worse than a general one - and it is what
-          keeps the page working with the provider down.
-        */-->
-        <th:block th:with="loadBox=${T(app.hybrx.model.DashboardBox).LOAD},
-                           hasLoadAdvice=${boxComments != null and boxComments.get(loadBox) != null},
-                           loadAdvicePending=${boxPending != null and boxPending.contains(loadBox)}">
-            <th:block th:if="${hasLoadAdvice or loadAdvicePending}">
-                <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
-            </th:block>
-            <p class="muted readiness-note"
-               th:unless="${hasLoadAdvice or loadAdvicePending}"
-               th:text="#{'dashboard.readiness.note.'
-                         + (${summary.isAgainstPlan()} ? 'plan.' : '')
-                         + ${summary.readinessLabel()}}">
-                Based on your recent load against your usual weekly volume.
-            </p>
-        </th:block>
-
+            <!--/*
+              Il check-up di oggi, finche' non e' fatto: prima la parola oggettiva (riposato,
+              stanco, attenzione), poi il resoconto soggettivo, che e' facoltativo. Una pastiglia che
+              apre il foglio dal basso; la stessa porta sta anche in «Oggi», come nel mock, e il
+              foglio e' uno solo - scritto qui, dentro alla pastiglia (vedi il frammento).
+            */-->
+            <th:block th:replace="~{fragments/daily-check-in :: door}"></th:block>
+        </div>
     </div>
 
+    <!--/*
+      ---------- the coach's reading of all of it, where the athlete looks first ----------
+
+      This was a fixed sentence per state: "you have not done any of what you set yourself yet,
+      you are fresh". True, and the same for everybody in that state - which is what the athlete
+      called too generic. What belongs here is a consideration: their goals, the week so far,
+      what they have told the coach, and what to make of the three together.
+
+      It is the LOAD box's advice, moved up rather than a sixth AI voice added. That box is the
+      one allowed to prescribe, and it was sitting below the tiles saying the same kind of thing
+      two screens further down. One coach, one place, at the top where the question "what should
+      I do today" is actually asked.
+
+      The fixed sentence stays as the fallback. On a first visit, or when the day's allowance is
+      spent, a ring with no explanation under it is worse than a general one - and it is what
+      keeps the page working with the provider down.
+    */-->
+    <th:block th:with="loadBox=${T(app.hybrx.model.DashboardBox).LOAD},
+                       hasLoadAdvice=${boxComments != null and boxComments.get(loadBox) != null},
+                       loadAdvicePending=${boxPending != null and boxPending.contains(loadBox)}">
+        <th:block th:if="${hasLoadAdvice or loadAdvicePending}">
+            <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
+        </th:block>
+        <p class="muted readiness-note"
+           th:unless="${hasLoadAdvice or loadAdvicePending}"
+           th:text="#{'dashboard.readiness.note.'
+                     + (${summary.isAgainstPlan()} ? 'plan.' : '')
+                     + ${summary.readinessLabel()}}">
+            Based on your recent load against your usual weekly volume.
+        </p>
+    </th:block>
+
+</section>
+</th:block>
+
+<!--/*
+  ---------- i tuoi numeri ----------
+
+  Stavano in fondo all'anello, sotto il titolo «Carico di allenamento». Dal mock 01 (26/09) sono una
+  sezione loro, subito dopo l'anello e l'allenamento in corso: sono cio' di cui l'anello e' fatto -
+  una settimana al 303% del solito e' la ragione per cui il punteggio dice "rallenta" - e "questa
+  settimana e bruciate in allenamento rimettila sotto la hero" e' una richiesta scritta. Separarli
+  in una carta piu' in basso voleva dire che il punteggio e la sua giustificazione non stavano mai
+  sullo schermo insieme.
+
+  «I tuoi numeri» e non piu' «Carico di allenamento»: i passi e il sonno non sono carico. Il "?"
+  spiega la casella del carico, quindi c'e' quando c'e' lei; con i soli passi o il solo sonno il
+  titolo resta senza, invece di spiegare un numero che non si vede.
+
+  UNA GRIGLIA SOLA. C'era una seconda griglia, con i soli passi e il sonno, per chi non aveva
+  ancora allenamenti: la griglia del carico compariva solo con summary.hasData(), e chi importava i
+  passi dal telefono senza avere niente di allenamento non vedeva nessuna casella - "in home non
+  vedo i passi". Adesso la sezione c'e' quando c'e' almeno un numero, e ogni casella porta la sua
+  condizione: il difetto resta chiuso, e il markup dei passi e' incluso una volta.
+*/-->
+<section th:fragment="numbers" class="load-block" id="numeri"
+         th:if="${summary.hasData() or todaySteps != null or lastNight != null}">
+    <details class="explain load-heading" th:if="${summary.hasData()}">
+        <summary>
+            <h3 th:text="#{home.numbers.heading}">Your numbers</h3>
+            <span class="explain-mark" aria-hidden="true">?</span>
+        </summary>
+        <!--/* Which comparison this is. The two denominators mean genuinely different things,
+             and an athlete who cannot tell which one they are looking at cannot judge the
+             number. */-->
+        <p class="explain-body"
+           th:text="${summary.isAgainstPlan()} ? #{explain.load.plan} : #{explain.load}">Explanation.</p>
+    </details>
+    <h3 class="load-heading" th:unless="${summary.hasData()}"
+        th:text="#{home.numbers.heading}">Your numbers</h3>
 
     <!--/*
-      The figures sit directly under the ring, because they are what the ring is made of: a week at
-      303% of the usual is the reason the score reads "ease off". Separating them into their own
-      card lower down meant the score and its justification were never on screen together.
+      ---------- one figure, in a unit people already own ----------
+
+      There used to be three tiles here: "249 punti carico", "279 punti carico" and "0,88
+      rapporto". The athlete's verdict was that it was not understandable, and they were right -
+      a load point is an arbitrary quantity. 249 means nothing on its own; neither does 279.
+      Only their relationship does, and that is what this says: 88% of your usual week.
+
+      The raw totals are gone from the page entirely, including from behind the "?". Putting
+      them there was a compromise, and the instruction was to remove the unit, not to hide it:
+      a disclosure is still the page, and an arbitrary number a curious athlete opens is still
+      an arbitrary number they then have to make sense of. Nothing is lost that the percentage
+      does not already say.
+
+      It also stops the page saying the same thing three times. The ring, its state word, and
+      the ratio were all derived from this one number - readiness IS a curve over it - so three
+      tiles were three views of a single fact, none of them in plain language.
     */-->
-    <div class="load-block" th:if="${summary.hasData()}">
-        <details class="explain load-heading">
-            <summary>
-                <span class="microlbl" th:text="#{dashboard.load.heading}">Training load</span>
-                <span class="explain-mark" aria-hidden="true">?</span>
-            </summary>
-            <!--/* Which comparison this is. The two denominators mean genuinely different things,
-                 and an athlete who cannot tell which one they are looking at cannot judge the
-                 number. */-->
-            <p class="explain-body"
-               th:text="${summary.isAgainstPlan()} ? #{explain.load.plan} : #{explain.load}">Explanation.</p>
-        </details>
-
-        <!--/*
-          ---------- one figure, in a unit people already own ----------
-
-          There used to be three tiles here: "249 punti carico", "279 punti carico" and "0,88
-          rapporto". The athlete's verdict was that it was not understandable, and they were right -
-          a load point is an arbitrary quantity. 249 means nothing on its own; neither does 279.
-          Only their relationship does, and that is what this says: 88% of your usual week.
-
-          The raw totals are gone from the page entirely, including from behind the "?". Putting
-          them there was a compromise, and the instruction was to remove the unit, not to hide it:
-          a disclosure is still the page, and an arbitrary number a curious athlete opens is still
-          an arbitrary number they then have to make sense of. Nothing is lost that the percentage
-          does not already say.
-
-          It also stops the page saying the same thing three times. The ring, its state word, and
-          the ratio were all derived from this one number - readiness IS a curve over it - so three
-          tiles were three views of a single fact, none of them in plain language.
-        */-->
-        <div class="tiles">
+    <div class="tiles">
+        <th:block th:if="${summary.hasData()}">
             <div class="tile" th:if="${summary.weekPercent() != null}"
                  th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
                 <span class="tile-label">
@@ -416,7 +409,7 @@
             </div>
 
             <!--/*
-              The fourth tile: what training cost today, and nothing else.
+              The burned tile: what training cost today, and nothing else.
 
               It read "today's expenditure" over resting metabolism plus training, and the athlete's
               report was that it had been stuck for days. It had: the resting half is Mifflin-St
@@ -458,56 +451,35 @@
                           th:text="#{dashboard.load.spendEstimated}">Estimate</span>
                 </span>
             </div>
+        </th:block>
 
-            <!--/* La casella dei passi sta in un frammento perche' la disegnano due posti: qui,
-                 in fila con le altre, e sotto al blocco quando il blocco non c'e'. Vedi il
-                 commento del frammento. `th:replace` pesa 100 e `th:if` 300: sullo stesso tag la
-                 condizione non deciderebbe niente, quindi la condizione sta nel frammento. */-->
-            <th:block th:replace="~{fragments/readiness-hero :: stepsTile}"></th:block>
-            <th:block th:replace="~{fragments/readiness-hero :: sleepTile}"></th:block>
-        </div>
-        </div>
-
-        <!--/*
-          E di nuovo, da sola, quando il blocco qui sopra non c'e'.
-
-          `load-block` compare solo con `summary.hasData()`, cioe' solo per chi ha gia' allenamenti
-          registrati - e i passi vengono dal telefono, non dagli allenamenti. Chi li importava senza
-          avere ancora niente di allenamento non vedeva nessuna casella: «in home non vedo i passi»,
-          con i passi regolarmente importati e visibili in Connessioni.
-
-          Il markup e' uno solo, nel frammento: due copie sarebbero due punti da tenere in passo, e
-          il secondo e' quello che nessuno guarda.
-        */-->
-        <div class="tiles"
-             th:if="${!summary.hasData() and (todaySteps != null or lastNight != null)}">
-            <th:block th:replace="~{fragments/readiness-hero :: stepsTile}"></th:block>
-            <th:block th:replace="~{fragments/readiness-hero :: sleepTile}"></th:block>
-        </div>
-
-        <!--/*
-          And the reason, once, under the grid: an estimate the athlete can improve is worth telling
-          them how to improve. Only when nothing is connected - repeating it to somebody who already
-          synced a watch that simply has not recorded anything today would be noise.
-        */-->
-        <p class="muted load-estimate-note"
-           th:if="${energy != null and energy.isApproximate() and energy.shouldSuggestConnecting()}">
-            <span th:text="#{dashboard.load.spendEstimated.explain}">
-                This is an algorithmic estimate. Connect a device for a measured figure.
-            </span>
-            <a th:href="@{/connections}" th:text="#{dashboard.load.spendEstimated.link}">
-                Connect an account
-            </a>
-        </p>
-
-        <p class="alert alert-error" th:if="${summary.isLoadSpiking()}"
-           th:text="${summary.isAgainstPlan()}
-                    ? #{dashboard.load.spikeWarning.plan}
-                    : #{dashboard.load.spikeWarning}">Your load rose sharply this week.</p>
-
+        <!--/* `th:replace` pesa 100 e `th:if` 300: sullo stesso tag la condizione non deciderebbe
+             niente, quindi ogni casella porta la sua condizione dentro al frammento. */-->
+        <th:block th:replace="~{fragments/readiness-hero :: stepsTile}"></th:block>
+        <th:block th:replace="~{fragments/readiness-hero :: sleepTile}"></th:block>
     </div>
+
+    <!--/*
+      And the reason, once, under the grid: an estimate the athlete can improve is worth telling
+      them how to improve. Only when nothing is connected - repeating it to somebody who already
+      synced a watch that simply has not recorded anything today would be noise.
+    */-->
+    <p class="muted load-estimate-note"
+       th:if="${energy != null and energy.isApproximate() and energy.shouldSuggestConnecting()}">
+        <span th:text="#{dashboard.load.spendEstimated.explain}">
+            This is an algorithmic estimate. Connect a device for a measured figure.
+        </span>
+        <a th:href="@{/connections}" th:text="#{dashboard.load.spendEstimated.link}">
+            Connect an account
+        </a>
+    </p>
+
+    <p class="alert alert-error" th:if="${summary.isLoadSpiking()}"
+       th:text="${summary.isAgainstPlan()}
+                ? #{dashboard.load.spikeWarning.plan}
+                : #{dashboard.load.spikeWarning}">Your load rose sharply this week.</p>
+
 </section>
-</th:block>
 
 <!--/*
   One counter line, defined once and used twice: the one on show and the ones behind "e altre 4".
@@ -517,15 +489,13 @@
 <!--/*
   ---------- la casella dei passi ----------
 
-  Disegnata due volte e scritta una: dentro alla griglia del blocco carico, in fila con le altre, e
-  da sola subito sotto quando quel blocco non c'e'.
-
-  La seconda esiste per un difetto vero. La casella era stata messa dentro alla griglia e basta, e
-  la griglia vive dentro a `load-block`, che compare solo se `summary.hasData()` - cioe' solo se
-  l'atleta ha gia' allenamenti registrati. Quindi chi importava i passi dal telefono e non aveva
-  ancora niente di allenamento non vedeva nessuna casella: riferito come *"in home non vedo i
-  passi"*, con i passi regolarmente importati e visibili in Connessioni. I passi vengono dal
-  telefono e non dagli allenamenti: non hanno ragione di dipendere da quel blocco.
+  Un frammento suo, e porta la sua condizione. Fino al 26/09 era disegnata due volte - dentro alla
+  griglia del carico e di nuovo da sola quando quella griglia non c'era - per un difetto vero: la
+  griglia compariva solo se summary.hasData(), cioe' solo con allenamenti registrati, e chi
+  importava i passi dal telefono senza avere ancora niente di allenamento non vedeva nessuna
+  casella, riferito come *"in home non vedo i passi"*. I passi vengono dal telefono e non dagli
+  allenamenti. Adesso la griglia e' una sola, in «I tuoi numeri», e c'e' quando c'e' un numero
+  qualunque: la casella si include una volta (StepsOnTheHomeDoNotNeedTrainingTest).
 */-->
 <th:block th:fragment="stepsTile">
     <!--/*

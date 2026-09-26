@@ -237,16 +237,17 @@ public class AthleteEventController {
             @RequestParam(required = false) String from) {
         events.remove(currentUser.get().id(), eventId);
         /*
-          DOVE SI TORNA E' DOVE SI E' PREMUTO. Le gare adesso si eliminano da due posti - il riquadro
-          in fondo alla home e il recap di "Preparazione gare" - e rimandare sempre alla home vuol
-          dire che chi stava facendo pulizia fra i piani si ritrova altrove dopo ogni riga tolta.
+          DOVE SI TORNA E' DOVE SI E' PREMUTO. Le gare si eliminano da tre posti - la riga in «Oggi»
+          sulla home, il recap di «Gare, eventi e obiettivi» e lo storico - e rimandare sempre alla
+          home vuol dire che chi stava facendo pulizia fra i piani si ritrova altrove dopo ogni riga
+          tolta.
 
           UN VALORE NOTO E NON UN INDIRIZZO. Il parametro dice "da quale pagina", e questa funzione
           traduce; accettare un indirizzo e rimandarci sopra sarebbe un redirect aperto - chiunque
           potrebbe far atterrare l'atleta dove vuole con un collegamento che sembra nostro.
 
           L'ancora e' quella dell'elenco, non la cima: "quando elimino qualcosa non deve riportarmi
-          in cima alla schermata", e tutti e due gli elenchi stanno in fondo a una pagina lunga.
+          in cima alla schermata". Sulla home e' «Oggi» (#oggi), dove la riga stava.
         */
         return backTo(from);
     }
@@ -264,7 +265,7 @@ public class AthleteEventController {
      */
     private static String backTo(String from) {
         if ("dashboard".equals(from)) {
-            return "redirect:/dashboard";
+            return "redirect:/dashboard#oggi";
         }
         if ("storico".equals(from)) {
             return "redirect:/storico/gare";
@@ -326,6 +327,11 @@ public class AthleteEventController {
      * stessa pagina, con una riga aperta. E <b>quale</b> pagina lo dice {@code from}, tradotto da
      * {@link #backTo(String)}: dallo storico delle gare si torna nello storico, perché il modulo
      * di correzione se lo porta la riga e la riga è già lì.
+     *
+     * <p><b>Tranne la home.</b> Dal 26/09 la riga della home sta in «Oggi» (mock 01) e la home non
+     * ha più il modulo: un tocco lì si apre qui, sulla pagina dedicata, con la riga aperta — la
+     * richiesta del 21/09, alla lettera. La X della stessa riga invece torna sulla home: è un
+     * comando della home, e lo dice {@code backTo}.
      */
     @GetMapping("/events")
     public String open(@RequestParam(required = false) UUID edit,
@@ -333,6 +339,6 @@ public class AthleteEventController {
         if (edit != null) {
             redirect.addFlashAttribute("eventEditing", edit);
         }
-        return backTo(from);
+        return "dashboard".equals(from) ? backTo("programma") : backTo(from);
     }
 }

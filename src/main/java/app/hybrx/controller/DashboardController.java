@@ -45,8 +45,9 @@ import app.hybrx.service.strava.StravaProperties;
 /**
  * The first screen after sign-in (RF-09).
  *
- * <p>Everything shown here comes from one cached call, which is what keeps the page inside the
- * 300 ms budget even as an athlete's history grows (spec NFR-P1).
+ * <p>The figures come from one cached call ({@link DashboardService#summaryFor}), which is what keeps
+ * the page inside the 300 ms budget even as an athlete's history grows (spec NFR-P1); everything
+ * else on the page is a short read of its own, counted by {@code TheHomeCountsItsQueriesIT}.
  */
 @Controller
 public class DashboardController {
@@ -216,10 +217,10 @@ public class DashboardController {
         // maximum there is no zone and the card shows the bpm alone.
         ActivitySummary last = summary.recentActivities().isEmpty()
                 ? null : summary.recentActivities().get(0);
-        // What the week still owes, and the schedule gone cold. First card under the ring: it is
-        // the only one that answers "what do I do now", and until it existed the athlete read four
-        // cards of figures and decided for themselves. Arithmetic over rows we already hold - no
-        // model call, and nothing new stored anywhere.
+        // What the week still owes: the verdict under the seven columns of the week card, and "rest"
+        // when the load says so. Until it existed the athlete read four cards of figures and decided
+        // for themselves. Arithmetic over rows we already hold - no model call, and nothing new
+        // stored anywhere.
         //
         // effectiveRatio, not acuteChronicRatio. This card was left on the old figure when the
         // tile moved onto the athlete's declared plan, so on the same screen the tile read "0% of
@@ -227,9 +228,6 @@ public class DashboardController {
         // the honest next session is rest". Both from the same summary, four centimetres apart.
         model.addAttribute("nextWorkout",
                 nextWorkout.forAthlete(user.id(), summary.effectiveRatio()));
-        // The one thing on this card that is not arithmetic: a session the athlete actually wrote
-        // down, with a day on it. It goes above the weekly shortfall because it is more specific -
-        // "tomorrow, 8 km" answers "what do I do now" and "7 km left this week" only narrows it.
         trace.mark("checkIn");
         /*
           QUALE GIORNO E' APERTO quando la pagina si apre, prima che si tocchi qualunque colonna.
@@ -264,17 +262,45 @@ public class DashboardController {
           sottrazione con il segno opposto ed e' il segno la cosa che si perde. Il coach aveva
           chiamato "in arrivo" una gara del giorno prima, leggendo una nota che diceva "oggi".
 
-          Lette UNA VOLTA e usate tre: il riquadro che le elenca, le colonne della settimana e il
-          promemoria sotto la striscia. Tre letture della stessa tabella nella stessa pagina sono
-          tre risposte che un giorno non coincidono.
+          Lette UNA VOLTA e usate due: le colonne della settimana e le righe di «Oggi». Due letture
+          della stessa tabella nella stessa pagina sono due risposte che un giorno non coincidono.
         */
         List<AthleteEventView> marked = athleteEvents.forTheDashboard(user.id());
+        /*
+          Le gare finite che aspettano il loro risultato.
+
+          UNA QUERY, e bastano gli indici che ci sono gia': la finestra e' di tre giorni, quindi il
+          database legge al massimo quattro righe per l'indice (user_id, event_on) e ne scarta
+          quelle che hanno gia' un risultato con un NOT EXISTS sull'indice della chiave esterna. Su
+          questa pagina - la piu' aperta dell'applicazione - una query per riga sarebbe la forma che
+          arriva in produzione sembrando a posto.
+
+          E il MOMENTO, non la data: la stessa gara non va chiesta alle nove del mattino del giorno
+          in cui si corre, e va chiesta alle nove di sera. Lo stesso AthleteNow che stampa la data
+          in cima alla pagina, letto una volta sola per richiesta.
+        */
+        List<app.hybrx.dto.ResultPrompt> waiting = racesWaiting.waitingFor(user.id(), athlete.now());
+        model.addAttribute("racesWaiting", waiting);
+        /*
+          E la prossima, che in «Oggi» sta sotto a «Com'e' andata?»: SENZA le gare che quella riga
+          sta gia' chiedendo. La sera di una gara la stessa gara e' tutte e due le cose - finita e
+          ancora "oggi", che conta come prossima - e fino al 26/09 le due righe stavano in due carte
+          lontane; adesso sono una sotto l'altra nella stessa lista, e la stessa gara due volte di
+          fila si legge come un doppione. Tolta dalle prossime e non dalle colonne della settimana:
+          la gara di oggi resta segnata sul suo giorno.
+        */
+        java.util.Set<java.util.UUID> asked = waiting.stream()
+                .map(app.hybrx.dto.ResultPrompt::eventId)
+                .collect(Collectors.toSet());
+        List<AthleteEventView> ahead = marked.stream()
+                .filter(event -> !asked.contains(event.id()))
+                .toList();
         // Quella verso cui si sta andando, o null. "Oggi" conta come prossima: il giorno della gara
-        // e' il giorno in cui il promemoria serve di piu'.
-        model.addAttribute("nextEvent", AthleteEventView.nextOf(marked));
+        // e' il giorno in cui la riga serve di piu'.
+        model.addAttribute("nextEvent", AthleteEventView.nextOf(ahead));
         // E tutte quelle dietro di lei: "+ altre X in caso ci siano piu' eventi o gare programmati".
         // Dalla stessa lista gia' letta, non da una seconda interrogazione - vedi il commento sopra.
-        model.addAttribute("upcomingEvents", AthleteEventView.upcomingOf(marked));
+        model.addAttribute("upcomingEvents", AthleteEventView.upcomingOf(ahead));
         /*
           La striscia, e le due settimane che le stanno accanto.
 
@@ -375,20 +401,6 @@ public class DashboardController {
         model.addAttribute("healthConsent", healthConsent.state(user.id()));
         // E se quella lettura esiste, per la riga in fondo alla pagina.
         model.addAttribute("healthEnabled", healthEnabled);
-        /*
-          Le gare finite che aspettano il loro risultato.
-
-          UNA QUERY, e bastano gli indici che ci sono gia': la finestra e' di tre giorni, quindi il
-          database legge al massimo quattro righe per l'indice (user_id, event_on) e ne scarta
-          quelle che hanno gia' un risultato con un NOT EXISTS sull'indice della chiave esterna. Su
-          questa pagina - la piu' aperta dell'applicazione - una query per riga sarebbe la forma che
-          arriva in produzione sembrando a posto.
-
-          E il MOMENTO, non la data: la stessa gara non va chiesta alle nove del mattino del giorno
-          in cui si corre, e va chiesta alle nove di sera. Lo stesso AthleteNow che stampa la data
-          in cima alla pagina, letto una volta sola per richiesta.
-        */
-        model.addAttribute("racesWaiting", racesWaiting.waitingFor(user.id(), athlete.now()));
         // Today's advice under each box. Read only: a box with nothing written for today renders a
         // placeholder that asks for it once the page has painted, so the athlete never waits on a
         // provider to see their numbers, and a dashboard opened ten times in a day costs the same
@@ -422,7 +434,7 @@ public class DashboardController {
         // The condition is a planned session, not a discipline or a preference, so nothing is
         // hidden that the athlete asked to see today - and nothing is lost, because the bar is on
         // every screen.
-        // L'allenamento aperto: il promemoria sotto l'anello, con il suo orologio e la via per
+        // L'allenamento aperto: la riga subito sotto l'anello, con il suo orologio e la via per
         // rientrarci. Uno solo, perche' uno solo puo' essercene - "Esegui" rifiuta di partire quando
         // ce n'e' gia' uno. Nullo quasi sempre, che e' il motivo per cui e' un controllo e non una
         // carta.
@@ -490,7 +502,7 @@ public class DashboardController {
         cardModel.putOn(model, user.id());
         trace.mark("nutrition");
 
-        // Whether the dot at the foot of the page is lit. The card that used to live there - last
+        // Whether the dot on the Strava line at the foot of the page is lit. The card that used to live there - last
         // sync, sync now, disconnect, configure - has moved to /connections: connecting an account
         // is a setup task done once, and it was taking a screen of the page an athlete opens to find
         // out what to do today.

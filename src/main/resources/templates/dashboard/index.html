@@ -26,87 +26,105 @@
       Vedi DashboardController.gatherBanners: li aggiunge in coda a quelli del profilo, riletti dal
       model invece che ricalcolati.
     */-->
-    <div th:replace="~{fragments/readiness-hero :: hero(~{fragments/daily-check-in :: card})}"></div>
-
     <!--/*
-      L'allenamento aperto, subito sotto l'anello: che scheda e', da quanto va, e la via per tornarci
-      dentro. Uno solo, perche' "Esegui" non ne fa partire un secondo finche' questo e' aperto. Non
-      renderizza niente quando non c'e' niente in corso, che sono quasi tutti i momenti della
-      settimana.
+      ---------- la testata: la data come occhiello, il saluto come titolo ----------
+
+      Come ogni pagina della grafica nuova (mock 01, 26/09; `.page-top` nasce con «Gare, eventi e
+      obiettivi»): una riga piccola sopra e il titolo grande. Stavano dentro l'anello, il saluto
+      sopra e la data sotto, centrati.
+
+      Il saluto e' l'h1 della pagina. Era un <h1 class="brand">Hybrx</h1> a 53px, duecento pixel
+      sotto lo stesso marchio nella barra in alto: il nome del prodotto detto due volte prima di dire
+      una cosa sull'allenamento. La barra tiene il marchio, questo tiene la persona.
+
+      th:text e non th:utext. Il nome e' quello che l'atleta ha scritto registrandosi, e th:utext
+      scrive il messaggio intero senza escape - parametro compreso - quindi un nome con dentro un
+      tag immagine con un gestore d'errore arrivava nel DOM come markup vivo. La CSP fermava il
+      gestore, che e' esattamente la cosa sbagliata su cui contare: la politica e' la seconda linea,
+      l'escape la prima. Nessun esempio in questo commento, di proposito: arriverebbe a ogni browser
+      che apre la home, e uno scanner non distingue un commento da un buco.
+
+      LA DATA DI OGGI, e non e' un ornamento. Chiesta dopo una sera in cui i coach hanno sbagliato
+      giorno in quattro modi diversi: una gara annunciata per "domani" mentre era segnata sette
+      giorni dopo, e "ci sono ancora un paio di sessioni da completare questa settimana" alle 22:09
+      di domenica. "Metti in alto in homepage la data corrente." Serve all'atleta, perche' la
+      settimana finisce domenica notte, e a chi indaga, perche' e' LO STESSO valore che entra nei
+      prompt del coach - CurrentAthlete.now(), una lettura per richiesta: se il coach sbagliasse
+      ancora data, questa riga dice subito se ha sbagliato lui o l'applicazione intera. Composta in
+      Java (AthleteNow.readable): il nome del giorno nella lingua dell'atleta e' una conversione, e
+      le conversioni si fanno in Java.
     */-->
-    <div th:replace="~{fragments/running-workout :: runningWorkout}"></div>
+    <header class="page-top">
+        <p class="greet-today" th:if="${todayLabel}" th:text="${todayLabel}">Sunday 13 September, 22:09</p>
+        <h1 class="page-title" th:text="#{dashboard.greeting(${displayName})}">Hello.</h1>
+    </header>
 
-    <!--/*
-      "Com'e' andata?" - la gara e' passata e il suo risultato non c'e' ancora.
-
-      QUI E NON PIU' IN ALTO. Sotto l'anello e sotto l'allenamento in corso: chi ha un allenamento
-      aperto adesso ha una cosa da fare adesso, e una domanda su domenica scorsa non puo' stare
-      sopra. Sopra al carico invece si', perche' e' una domanda con una risposta corta e una
-      scadenza - fra tre giorni non si chiede piu'.
-
-      NON PORTA VIA DALLA HOME. Il modulo si apre sulla pagina delle gare, che e' dove il risultato
-      vive: portarci dentro con l'ancora e' un tocco, e chi non ha voglia adesso chiude la pagina
-      senza aver perso niente.
-
-      Non si disegna quando non c'e' niente da chiedere, che sono quasi tutti i giorni dell'anno.
-    */-->
-    <th:block th:if="${racesWaiting != null and !#lists.isEmpty(racesWaiting)}">
-        <a class="card result-ask" th:each="race : ${racesWaiting}"
-           th:href="@{/programma(risultato=${race.eventId()})} + '#gare'">
-            <span class="result-ask-head" th:text="#{home.result.heading}">How did it go?</span>
-            <span class="result-ask-what" th:text="#{home.result.ask(${race.title()})}">
-                The race is behind you now.
-            </span>
-            <span class="result-ask-go" th:text="#{home.result.go}">Record the result</span>
-        </a>
-    </th:block>
-
-    <!--/* Subjective state follows objective load: close enough to compare, never merged into the
-         same score. Opening it uses a focused bottom sheet, so the dashboard remains concise. */-->
+    <!--/* Il check-up appena salvato: dove si atterra dopo il salvataggio, sotto la testata. */-->
     <div class="alert alert-success" role="status" th:if="${checkUpSaved}"
          th:text="#{checkin.saved}">Daily check-up saved.</div>
 
     <!--/*
+      I tre avvisi di questa pagina - pesati oggi, obiettivi mai scelti, settimana finita - non si
+      disegnano piu' qui. Entrano nella stessa pila di quelli della configurazione, che il telaio
+      disegna sopra a <main>, perche' per chi guarda erano sempre stati una pila sola: due gruppi in
+      due punti diversi avevano due larghezze, due passi e nessuno dei due sapeva quanti fossero in
+      tutto. Contarli e' quello che serviva per poterli piegare a "+2 espandi".
+
+      Vedi DashboardController.gatherBanners: li aggiunge in coda a quelli del profilo, riletti dal
+      model invece che ricalcolati.
+    */-->
+    <div th:replace="~{fragments/readiness-hero :: hero}"></div>
+
+    <!--/*
+      L'allenamento aperto, subito sotto l'anello: che scheda e', da quanto va, e la via per tornarci
+      dentro. Davide: "in home page subito sotto l'anello deve apparire un reminder". Il mock 01 lo
+      mette sopra l'anello; resta sotto finche' Davide non decide diversamente. Uno solo, perche'
+      "Esegui" non ne fa partire un secondo finche' questo e' aperto. Non renderizza niente quando
+      non c'e' niente in corso, che sono quasi tutti i momenti della settimana.
+    */-->
+    <div th:replace="~{fragments/running-workout :: runningWorkout}"></div>
+
+    <!--/*
+      I numeri, subito dopo: "questa settimana e bruciate in allenamento rimettila sotto la hero".
+      Sono cio' di cui l'anello e' fatto, e dall'anello non si staccano - il mock 01 li mette dopo la
+      settimana, e qui vince la richiesta. Una sezione loro e non piu' il fondo dell'anello, perche'
+      l'anello e' diventato una carta con le parole accanto.
+    */-->
+    <div th:replace="~{fragments/readiness-hero :: numbers}"></div>
+
+    <!--/*
       ---------- the order of this page ----------
 
-      Ordered by how soon the athlete has to decide something, nearest first:
+      Ordered by how soon the athlete has to decide something, nearest first - and since 26/09 in
+      the shape of mock 01 wherever no written request says otherwise:
 
-        hero        can I train today       readiness, and the load figures it is made of
-        check-up    how do I feel today      five subjective signals for the coach
-        next        what do I do now        the week at a glance, and today's sessions
+        heading     what day is it           the date, and hello
+        hero        can I train today       readiness, the check-up door, the coach's reading
+        running     what am I doing now     only while a workout is open
+        numbers     what is the ring made of this week, burned, steps, sleep
+        today       what is there to do     the check-up, how the race went, the next date
+        week        what does the week hold the seven columns and the day under them
         schedules   what am I meant to do   the one card with a button that starts something
-        nutrition   what have I eaten       asked several times a day, all day
         last        what did I just do      and the coach's reading of it
+        nutrition   what have I eaten       asked several times a day, all day
         days        what has this week been seven columns, one per day
         volume      how has the month gone  a consultation, not a decision
         notes       what has it noticed
         sync        set up once
 
-      Two things moved in the audit and both are about frequency rather than importance. Eating is
-      asked about several times a day and was seventh, below two charts; it is now directly under
-      what the athlete is meant to do. The gym schedule follows the plan it belongs to rather than
-      sitting between two histories. What is left below is the record - what happened - in order of
-      how recent it is: the last session, then the week, then the month.
+      Nothing that was on the page went away: what is folded was already folded, and the rest is
+      where it was relative to its neighbours. The race waiting for a result and the next marked
+      date moved into «Oggi» from two separate places, and the check-up became a door under the
+      state word and a row in «Oggi» - two doors, one sheet, as in the mock.
 
-      An earlier version of this page opened with the weekly volume, which put a statistic about
-      eight weeks before the workout that finished an hour ago: "last session" started at 1900px on
-      a phone, the third screen.
-
-      The hero stays first even though "what do I do next" will outrank it: the ring is the page's
-      anchor and the load tiles are its justification, and those two have to stay on screen
-      together - which is the whole reason the ring came down to 156px.
+      Eating is asked about several times a day and was seventh, below two charts; it sits under the
+      last session. The gym schedule follows the plan it belongs to rather than sitting between two
+      histories. What is left below is the record - what happened - in order of how recent it is.
 
       An earlier version was structurally broken rather than merely out of order: the "recent
       activities" card opened, its heading rendered, and it never closed, so everything below nested
-      inside it. That list now lives inside the last-session card, which is where the same question
-      is already being answered.
+      inside it. TheHomeRendersWholeTest renders <main> to the end for that reason.
     */-->
-
-    <!--/* ---------- what is left of the week ---------- */-->
-    <!--/* First card under the ring, because it is the only one that answers "what do I do now".
-         Renders nothing when there is nothing to say: no targets declared, week already met, no
-         schedule waiting. A card that appears every day saying "all done" is a card people learn
-         to scroll past. */-->
 
     <!--/*
       ---------- removed: the "Chiedi a Hybrx" card ----------
@@ -122,9 +140,6 @@
       week, which is where the question "why?" actually occurs. Everything else that was an input is
       now a card that says something and stops.
     */-->
-
-
-
 
     <!--/*
       La prima schermata di chi si e' appena registrato, e per mesi e' stata un vicolo cieco:
@@ -147,6 +162,12 @@
         </p>
     </section>
 
+    <!--/*
+      «Oggi»: il check-up finche' non e' fatto, «Com'e' andata?» per la gara appena corsa, la
+      prossima data segnata con le altre dietro a «+ altre N». Un frammento e non markup qui dentro
+      per poterlo RENDERE in una prova (HomeTodayTest). Non si disegna quando non ha niente da dire.
+    */-->
+    <div th:replace="~{fragments/home-today :: today}"></div>
 
     <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
 

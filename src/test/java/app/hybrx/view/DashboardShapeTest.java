@@ -8,7 +8,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,16 +45,25 @@ class DashboardShapeTest {
      * stessa domanda — cosa sto facendo con l'allenamento — mentre questa ne apre un'altra. In mezzo
      * spezzava il filo e rimandava piu' in basso proprio la carta che chiude il discorso di sopra.
      * Resta sopra le due cronologie, che e' il punto per cui era salita.
+     *
+     * <p><b>Dal 26/09 la testa e' quella del mock 01</b>: la data e il saluto come testata, l'anello
+     * con il check-up sotto la parola dello stato, l'allenamento in corso subito sotto l'anello (Davide:
+     * <i>«in home page subito sotto l'anello deve apparire un reminder»</i>), i numeri subito dopo
+     * perche' dall'anello non si staccano (Luca: <i>«questa settimana e bruciate in allenamento
+     * rimettila sotto la hero»</i>), poi «Oggi» e la settimana. Da li' in giu' l'ordine di prima.
      */
     @Test
-    @DisplayName("the cards run readiness, check-in, decisions, then the record newest-first")
+    @DisplayName("the cards run heading, readiness, today, the week, then the record newest-first")
     void theCardsAreInDecisionOrder() throws IOException {
-        String page = read(DASHBOARD);
+        String page = read(DASHBOARD).replaceAll("(?s)<!--.*?-->", "");
 
         List<String> expected = List.of(
-                "readiness-hero :: hero",       // can I train today
-                "daily-check-in :: card",        // how do I feel today
-                "next-workout :: nextWorkout",  // what do I do now
+                "class=\"page-top\"",           // what day is it, and hello
+                "readiness-hero :: hero",       // can I train today, and how do I feel
+                "running-workout :: runningWorkout", // what am I doing right now
+                "readiness-hero :: numbers",    // what the ring is made of
+                "home-today :: today",          // what is there to do today
+                "next-workout :: nextWorkout",  // what does the week look like
                 "plan-card :: planCard",        // what am I meant to do
                 "last-session :: lastSession",  // what did I just do
                 "nutrition-card :: nutritionCard", // what have I eaten

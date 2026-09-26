@@ -1000,7 +1000,8 @@ solo caricando a mano il `.FIT`.
 
 ## 23. L'applicazione più da telefono: il mock completo, dalla proposta C
 
-**Stato:** in corso dal 25/09: **il primo taglio, la pagina C, è fatto** (sotto). In lista il 25/09 con la
+**Stato:** in corso dal 25/09: **il primo taglio, la pagina C, è fatto** (sotto), **e il secondo, la
+home, il 26/09** (sotto anche lui). Prossimo: l'agenda (taglio 3). In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
 mi piace molto»*, e subito dopo il mock di tutta l'applicazione, *«più user friendly, gradevole
@@ -1027,9 +1028,9 @@ che è la pagina dove il guadagno si vede di più (da circa 4.800 punti di altez
 
 **Da decidere prima.** L'ordine è deciso: la home dopo la C (`mock-mobile/PIANO.md`). Restano:
 - **Il menu**: pagina di riquadri, come nel mock, o cassetto laterale con gli stessi gruppi.
-- **Cosa si toglie dalla home**: nel mock restano oggi, la settimana, quattro numeri, il coach e
-  l'ultima attività; il monitor nutrizionale, il volume settimanale e i «sette giorni» passano alle
-  loro pagine.
+- ~~**Cosa si toglie dalla home**~~: con il taglio 2 non si toglie niente e non si piega niente di
+  nuovo (sotto). Il monitor nutrizionale passa a `/diet` con il taglio 6; volume e sette giorni
+  restano finché la loro pagina non c'è.
 - **Le funzioni nuove** che il mock disegna (segnate «Nuovo» in `SCHERMATE.md`): una per una, e
   nessuna di rimbalzo con il ridisegno.
 - **«Termina allenamento» in basso** nel tracker, contro lo spostamento in alto chiesto da Davide: il
@@ -1066,14 +1067,48 @@ ora rilegge dalla riga. Il perché in `docs/DECISIONI.md`, 2026-09-25 (28).
 - **«Preparala» con un blocco aperto.** L'offerta compare anche a chi ha già un programma in corso, e
   porta a una pagina dove il foglio non ha i passi del programma. *Se non si fa:* un tocco che non
   porta dove promette.
-- **Le parole di home e storico.** Il comando lì dice ancora «Aggiungi una gara, evento o
-  obiettivo», il foglio «Fissa una gara o un evento». *Se non si fa:* due nomi per la stessa cosa,
-  finché quelle pagine non passano dal mock.
-- **La riga di un piano, a 360 e anche a 390 punti.** Il numero a destra («0 allenamenti», «108
-  allenamenti») si prende metà riga: a 390 si legge «Mezza marato…» e «IN CORSO · 14 FE…», a 360
-  «Mezza ma…» e «IN CORSO · 1…», cioè la data sparisce. Il foglio del piano ha tutto, ma la riga
-  dice poco. Da decidere (Luca): una data corta dal server, o il numero nella riga piccola e lo stato
-  a destra come nel mock. *Se non si fa:* si legge toccando.
+- **Le parole dello storico.** La home dice «Fissa una gara o un evento» dal 26/09; lo storico gare
+  dice ancora «Aggiungi una gara, evento o obiettivo». *Se non si fa:* due nomi per la stessa cosa,
+  finché lo storico non passa dal mock (taglio 8).
+- ~~**La riga di un piano, a 360 e anche a 390 punti.**~~ Fatto il 25/09 come nel mock (Luca: *«ok
+  come nel mock»*): la data e il conto nella riga piccola, lo stato a destra. DECISIONI 2026-09-25
+  (28), in fondo.
+
+**Secondo taglio, fatto il 26/09: la home.** L'ordine del mock 01 dove le richieste scritte non dicono
+altro: la data e il saluto come testata; l'anello in una carta con accanto cosa misura, lo stato e la
+pastiglia del check-up, e sotto il coach con il suo campo; l'allenamento in corso subito sotto; «I tuoi
+numeri»; «Oggi» (il check-up, «Com'è andata?», la prossima data con «+ altre N»); la settimana; e in
+fondo tutto come prima. La riga di una gara è la stessa su `/programma`. Il perché, le misure e i
+compromessi in `docs/DECISIONI.md`, 2026-09-26 (2); il percorso del polling che rinfrescava l'anello,
+morto, tolto a parte (2026-09-26 (1)).
+
+**In lista dopo il secondo taglio**, ognuna con il perché e cosa succede se non si fa:
+- **Il flash della nutrizione, senza script.** `NutritionController.answer` mette la frase del coach
+  e l'errore del pasto negli attributi flash e rimanda a `/dashboard#nutrition`; lì
+  `DashboardController` chiama `cardModel.putOn(model, id)`, che scrive `null` sopra tutti e due.
+  C'era già prima del taglio; con lo script non si vede, perché la carta si scambia da sola.
+  *Se non si fa:* senza script un pasto rifiutato non dice perché, e la frase su un pasto non arriva.
+- **Le frecce della settimana senza script tornano in cima.** `/dashboard?week=N` non ha l'ancora
+  `#next`, e la settimana adesso sta sotto l'anello, i numeri e «Oggi». *Se non si fa:* senza script
+  ogni freccia fa scorrere di nuovo fino alla carta.
+- **Tre classi per lo stato nell'accento** (`programme-plan-now`, `history-open`, e `injury-open` che
+  è nell'avviso): la home non ne ha aggiunta una quarta (decisione 12). Unirle vuol dire prima dire
+  che cosa significa l'accento sullo stato di una riga («in corso»? «chiede un gesto»?), per la regola
+  «uno stato non risponde a due domande». *Se non si fa:* tre nomi per un colore.
+- **Quello che il mock 01 propone e che la home non fa** - «Nuovo» o contro una richiesta scritta,
+  ognuno da decidere per conto suo: **il peso e le calorie** fra i numeri (Luca; il peso è una lettura
+  nuova, le calorie arrivano con il taglio 6); **la seduta di oggi in «Oggi»** (Luca; oggi la dice il
+  riquadro del giorno, con le ripetute e la nota); **il coach in una carta sua** dopo i numeri (Luca;
+  oggi «un coach, un posto, in alto»); **l'allenamento in corso sopra l'anello** (Davide);
+  **i sette giorni piegati** (Davide li ha voluti aperti); **l'avviso del profilo con la X** e il
+  comando in coda alla frase (Luca: oggi gli avvisi restano finché la cosa non è fatta); **la
+  correzione di una gara in un foglio dal basso** invece che sotto la riga; **la penna al posto di
+  «Modifica»** sulla riga di una gara (a 360 punti con la parola e la X il nome ha 102 punti: «Hyrox
+  Mil…»). *Se non si fa:* la home resta quella del 26/09, che fa tutto quello che faceva prima.
+- **`/check-up` senza script, arrivando dal menu.** Le porte della home portano a
+  `/check-up?compila=true`, dove il foglio arriva aperto; chi arriva dal menu senza script trova
+  ancora «Inizia il check-up», che senza script non apre niente (taglio 7). *Se non si fa:* dal
+  menu, senza script, il check-up non si compila.
 
 ---
 
@@ -1107,7 +1142,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
-| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09)**, poi la home. Da decidere: il menu, cosa resta in home; e le voci rimaste dal primo taglio (§23) | — | in corso (25/09) |
+| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home anche (26/09)**, poi l'agenda. Da decidere: il menu; quello che il mock 01 propone e la home non fa; e le voci rimaste dai due tagli (§23) | — | in corso (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

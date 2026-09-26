@@ -32,8 +32,10 @@ class DailyCheckInComponentTest {
         String html = read(TEMPLATE);
         assertThat(occurrences(html, "<fieldset class=\"checkin-metric")).isEqualTo(5);
         assertThat(html).contains("type=\"radio\"").contains("required")
-                .contains("th:disabled=\"${!checkInForm.complete}\"")
                 .contains("type=\"checkbox\"").doesNotContain("type=\"number\"");
+        // Il salva lo spegne lo script finche' le cinque scelte non ci sono - non il server, o il
+        // foglio aperto senza script non si manderebbe (TheCheckUpOpensWithoutAScriptTest).
+        assertThat(read(SCRIPT)).contains("submit.disabled = complete !== metrics.length");
         // Il campo libero non e' piu' scritto qui: e' il frammento "tue considerazioni", che lo
         // disegna uguale ovunque l'atleta abbia qualcosa da aggiungere. Il tetto lo passa questa
         // schermata, e lo prende da TextLimits.CHECKIN_FEEDBACK: lo stesso numero che il server
@@ -62,24 +64,46 @@ class DailyCheckInComponentTest {
                 .contains("if (!enabled) input.checked = false");
     }
 
+    /**
+     * <b>La home ha due porte, la pagina dedicata la carta, e il foglio e' scritto una volta.</b>
+     *
+     * <p>Dal 26/09 (mock 01) sulla home il check-up da fare e' una pastiglia sotto la parola dello
+     * stato (la regola di DECISIONI: <i>«immediately below the readiness state word»</i>) e una riga
+     * in «Oggi»; fatto, spariscono tutte e due. La carta con la piega resta a {@code /check-up}, che
+     * tiene sempre il riepilogo e la modifica. Il foglio e' un frammento solo, incluso dalla carta e
+     * dalla porta, e lo scambio d'indirizzo ({@code /check-up} o {@code /check-in}) sta nel foglio.
+     */
     @Test
     @DisplayName("home hides a saved check-up while the dedicated page keeps editing available")
     void homeAndDedicatedPageHaveDistinctFlows() throws IOException {
-        String html = read(TEMPLATE);
+        String html = read(TEMPLATE).replaceAll("(?s)<!--.*?-->", "");
         String page = read(PAGE);
         String dashboard = read(DASHBOARD);
 
         assertThat(html)
-                .contains("th:if=\"${standaloneCheckUp == true or dailyCheckIn == null}\"")
+                .as("la carta della pagina dedicata, con la sua piega")
+                .contains("th:fragment=\"card\"")
                 .contains("<details class=\"checkin-disclosure\"")
                 .contains("<summary class=\"checkin-card-toggle\"")
-                .contains("dailyCheckIn == null or standaloneCheckUp == true")
+                .as("le due porte della home, che spariscono a check-up fatto")
+                .containsPattern("th:fragment=\"door\"[^>]*th:if=\"\\$\\{dailyCheckIn == null}\"")
+                .containsPattern("th:fragment=\"row\"[^>]*th:if=\"\\$\\{dailyCheckIn == null}\"")
+                .as("e il foglio scritto una volta, con lo scambio d'indirizzo dentro")
+                .contains("th:fragment=\"dialog\"")
                 .contains("${standaloneCheckUp == true} ? @{/check-up} : @{/check-in}")
+                .doesNotContain("daily-checkin-card--home")
                 .doesNotContain("#strings.replace")
                 .doesNotContain("#{checkup.");
+        assertThat(occurrences(html, "~{fragments/daily-check-in :: dialog}"))
+                .as("incluso dalla carta e dalla porta, e da nessun altro")
+                .isEqualTo(2);
+        assertThat(occurrences(html, "<dialog class=\"checkin-dialog\""))
+                .as("e scritto una volta sola")
+                .isEqualTo(1);
         assertThat(page)
                 .contains("#{checkin.title}")
                 .contains("#{checkin.saved}")
+                .contains("~{fragments/daily-check-in :: card}")
                 .doesNotContain("#{nav.home}");
         assertThat(dashboard)
                 .contains("th:if=\"${checkUpSaved}\"")

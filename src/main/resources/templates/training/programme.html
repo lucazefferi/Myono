@@ -93,10 +93,13 @@
             </div>
         </div>
         <th:block th:replace="~{fragments/athlete-events :: eventOffer}"></th:block>
-        <ul class="programme-race-list" th:if="${races != null and !races.isEmpty()}">
-            <li class="programme-race-row" th:each="race : ${races}">
+        <!--/* La riga e' il <li> (dal 26/09 una riga di elenco, come i piani qui sotto): il ciclo sta
+             su un th:block e il frammento dentro, perche' th:replace vale 100 e th:each 200 -
+             sullo stesso tag il frammento verrebbe incluso prima che la variabile esista. */-->
+        <ul class="record-list" th:if="${races != null and !races.isEmpty()}">
+            <th:block th:each="race : ${races}">
                 <th:block th:replace="~{fragments/week-strip :: eventRow(${race}, 'programma')}"></th:block>
-            </li>
+            </th:block>
         </ul>
         <p class="muted" th:if="${races == null or races.isEmpty()}"
            th:text="#{programme.races.empty}">No dates yet: add one above.</p>

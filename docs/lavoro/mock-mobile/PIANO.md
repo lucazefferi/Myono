@@ -76,7 +76,7 @@ proposta. Default decisi il 25/09 («vanno bene i default»):
 | # | Taglio | Schermate | Pagine e frammenti | Dipende da |
 |---|---|---|---|---|
 | 1 | **Gare, eventi e obiettivi** (fatto) | 05, 05b–05d | `training/programme.html`, `fragments/athlete-events.html`, il foglio a passi in `app.js` | — |
-| 2 | **La home** | 01 | `dashboard/index.html` e i suoi frammenti (`readiness-hero`, `running-workout`, `next-workout`, `week-strip` con `eventRow`, `last-session`, `nutrition-card`, `plan-card`, `skip-box`), `layout.html` per l'avviso | 1 |
+| 2 | **La home** (fatto) | 01 | `dashboard/index.html` e i suoi frammenti (`readiness-hero`, `running-workout`, `next-workout`, `week-strip` con `eventRow`, `last-session`, `nutrition-card`, `plan-card`, `skip-box`), `layout.html` per l'avviso | 1 |
 | 3 | **Agenda** | 03, 03b, 04 | `training/planned.html`, `/programmazione` | 2 (la settimana a caselle) |
 | 4 | **Schede e tracker** | 06, 07, 08, 11, 11b, 10 | `plan/*`, `fragments/plan-*`, `session/index.html`, `fragments/workout-tracker.html` | 2 |
 | 5 | **Storico e attività** | 09, 12, 12b, 12c, 13, 26 | `session/list.html`, `fragments/workout-history.html`, `activity/detail.html`, `importer/index.html` | 4 |
@@ -104,9 +104,10 @@ quattro numeri (sonno, passi, calorie, peso); il coach con il suo campo; l'ultim
 - **L'avviso del profilo** non si chiude (regola di `layout.html`).
 - **`eventRow`** (la riga di una gara, condivisa con `/programma`) si ridisegna qui, in tutte e due le
   pagine insieme: «il box deve essere identico» è una richiesta di Luca.
-- **«Modifica» sulla riga della gara si legge male nel chiaro** con volt: usa
+- **«Modifica» sulla riga della gara si leggeva male nel chiaro** con volt: usava
   `--accent-2`, che per volt è quasi bianco e nel tema chiaro non si scurisce (visto il
-  26/09, c'è anche su `main`). Si corregge con il ridisegno di `eventRow`.
+  26/09, c'era anche su `main`). **Chiuso** con il ridisegno di `eventRow` (26/09): la riga usa
+  `--accent-text`, e `TheHomeRowsFollowThePaletteTest` lo tiene.
 - **La carta dell'ultima seduta** tiene i lap (b1406e3) e «Vedi dettagli attività» con la tessera da
   4px (eccezione voluta, `src/main/resources/CLAUDE.md`).
 
@@ -126,5 +127,6 @@ calorie, `MoreDatesOnTheCalendarTest`, `ARaceComesOffTheCalendarTest`.
 | # | Taglio | Stato |
 |---|---|---|
 | 1 | Gare, eventi e obiettivi | **fatto** (25/09): DECISIONI 2026-09-25 (28) |
-| 2 | La home | il prossimo |
-| 3–10 | il resto | da fare |
+| 2 | La home | **fatto** (26/09): DECISIONI 2026-09-26 (2); il percorso morto del polling tolto a parte, 2026-09-26 (1) |
+| 3 | Agenda | il prossimo |
+| 4–10 | il resto | da fare |

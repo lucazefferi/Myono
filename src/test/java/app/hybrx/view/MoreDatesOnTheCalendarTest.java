@@ -22,7 +22,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Il promemoria sotto la striscia mostra tutte le date segnate, non solo la prima.
+ * Le date segnate sulla home sono tutte raggiungibili, non solo la prima (dal 26/09 in «Oggi»,
+ * prima sotto la striscia della settimana).
  *
  * <p><b>Chiesto così:</b> <i>"+ altre X in caso ci siano più eventi o gare programmati; cliccando il
  * + apre tutti gli eventi fissati uno sopra l'altro con lo stesso formato di quello in
@@ -34,6 +35,8 @@ class MoreDatesOnTheCalendarTest {
     private static final Locale IT = Locale.of("it");
     private static final Path STRIP =
             Path.of("src/main/resources/templates/fragments/week-strip.html");
+    private static final Path TODAY_CARD =
+            Path.of("src/main/resources/templates/fragments/home-today.html");
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 14);
 
     private static String read(Path path) throws IOException {
@@ -84,48 +87,65 @@ class MoreDatesOnTheCalendarTest {
      * <i>"Con lo stesso formato di quello in homepage"</i> è la richiesta, e un frammento solo è il
      * modo di garantirla: due copie dello stesso markup sono due formati che fra un mese si
      * somigliano soltanto.
+     *
+     * <p>Dal 26/09 le date stanno in «Oggi» ({@code fragments/home-today.html}, mock 01) e non più
+     * sotto la striscia: la riga resta una, nel file della striscia, e «Oggi» la include per la
+     * prima e per tutte le altre.
      */
     @Test
     @DisplayName("la riga è un frammento solo, usato dalla prima e da tutte le altre")
     void everyRowComesFromTheSameFragment() throws IOException {
         String strip = withoutMarkupComments(read(STRIP));
+        String today = withoutMarkupComments(read(TODAY_CARD));
 
         assertThat(strip).contains("th:fragment=\"eventRow(event, from)\"");
         // Il secondo parametro dice DA DOVE si sta premendo, cosi' togliendo una data si torna dove
         // si era. Sulla home e' 'dashboard' - era null finche' la home era anche il posto in cui
         // quelle date si scrivevano; adesso il modulo sta su "Gare, eventi e obiettivi" e la home
         // e' diventata l'eccezione da nominare.
-        assertThat(strip)
+        assertThat(today)
                 .as("la prima")
                 .contains("~{fragments/week-strip :: eventRow(${nextEvent}, 'dashboard')}");
-        assertThat(strip)
+        assertThat(today)
                 .as("e tutte le altre")
                 .contains("~{fragments/week-strip :: eventRow(${event}, 'dashboard')}");
+        assertThat(strip)
+                .as("e la striscia non ne disegna piu' una sua")
+                .doesNotContain("eventRow(${nextEvent}");
     }
 
     /**
-     * La prima data si vede sempre, le altre si chiedono: la tendina è un <b>fratello</b> del
-     * riquadro, non qualcosa che gli sta dentro. Era obbligato — un {@code <details>} dentro a un
-     * {@code <a>} non è markup valido e il browser lo sposta fuori da solo — e adesso che il
-     * riquadro è un {@code <div>} l'obbligo non c'è più, ma la forma resta quella giusta: dentro,
-     * «e altre 4» sarebbe una tendina dentro a una data sola invece che sotto tutte.
+     * La prima data si vede sempre, le altre si chiedono: la tendina è un <b>fratello</b> della
+     * riga, non qualcosa che le sta dentro. Dentro, «e altre 4» sarebbe una tendina dentro a una data
+     * sola invece che sotto tutte — e dentro al collegamento non è nemmeno markup valido.
+     *
+     * <p>Dal 26/09 la riga è un {@code <li>} di un elenco (mock 01), quindi la tendina sta in un
+     * {@code <li>} suo accanto: un {@code <details>} non è un figlio di {@code <ul>}.
      */
     @Test
-    @DisplayName("la tendina sta accanto al riquadro, non dentro")
+    @DisplayName("la tendina sta accanto alla riga, non dentro")
     void theDisclosureIsBesideTheLinkNotInsideIt() throws IOException {
         String strip = withoutMarkupComments(read(STRIP));
+        String today = withoutMarkupComments(read(TODAY_CARD));
 
-        int row = strip.indexOf("<div class=\"week-next-event\" th:fragment=\"eventRow(event, from)\"");
+        int row = strip.indexOf("th:fragment=\"eventRow(event, from)\"");
         assertThat(row).isGreaterThan(0);
-        assertThat(strip.substring(row, strip.indexOf("</form>", row)))
-                .as("niente tendina dentro il riquadro")
-                .doesNotContain("<details");
-        assertThat(strip)
+        int link = strip.indexOf("<a class=\"record-open\"", row);
+        assertThat(link).as("il collegamento della riga").isGreaterThan(row);
+        assertThat(strip.substring(link, strip.indexOf("</a>", link)))
+                .as("niente tendina e niente modulo dentro al collegamento")
+                .doesNotContain("<details")
+                .doesNotContain("<form");
+        assertThat(today)
                 .as("ed è la stessa di «e altre 4» dei contatori: stesso elemento, stesse classi")
                 .contains("<details class=\"week-more week-more-events\"");
+        assertThat(today.substring(today.lastIndexOf("<li", today.indexOf("week-more-events")),
+                        today.indexOf("week-more-events")))
+                .as("in un <li> suo, fratello delle righe")
+                .startsWith("<li");
         // th:if sul <details> e th:each su quello dentro: th:replace vale 100 e th:each 200, quindi
         // sullo stesso tag il frammento verrebbe incluso prima che la variabile del ciclo esista.
-        assertThat(strip).contains("<th:block th:each=\"event : ${rest}\">");
+        assertThat(today).contains("<th:block th:each=\"event : ${rest}\">");
     }
 
     /**
@@ -159,6 +179,33 @@ class MoreDatesOnTheCalendarTest {
                 .isEqualTo("13 DEC 2026");
     }
 
+    /**
+     * <b>La casella a sinistra della riga</b> (mock 01, 26/09): il giorno grande e il mese sotto,
+     * come nel calendario del telefono. «12» e «OTT», nella lingua dell'atleta e con lo stesso
+     * formattatore di {@link AthleteEventView#dayLabel}: un mese scritto in due modi in due punti
+     * della stessa riga sarebbero due larghezze per la stessa cosa.
+     *
+     * <p><b>E l'anno solo quando non è quest'anno</b>, nella riga piccola: una gara fra otto mesi
+     * può essere a maggio dell'anno dopo, e «12 MAG» da solo si leggerebbe come fra otto mesi o fra
+     * venti. Quest'anno invece l'anno non dice niente, e a 360 punti la riga piccola ha una ventina
+     * di lettere.
+     */
+    @Test
+    @DisplayName("la casella del giorno: «12» e «OTT», e l'anno solo se non è quest'anno")
+    void theDayBoxReadsDayAndMonth() {
+        AthleteEventView october = on(LocalDate.of(2026, 10, 12));
+        assertThat(october.dayNumber()).isEqualTo("12");
+        assertThat(october.monthLabel(IT)).isEqualTo("OTT");
+        assertThat(october.monthLabel(Locale.ENGLISH)).isEqualTo("OCT");
+        assertThat(on(LocalDate.of(2026, 3, 1)).dayNumber()).as("senza lo zero davanti").isEqualTo("1");
+        assertThat(on(LocalDate.of(2026, 3, 1)).monthLabel(IT)).isEqualTo("MAR");
+        assertThat(october.yearLabel()).as("quest'anno l'anno non dice niente").isNull();
+        assertThat(on(LocalDate.of(2027, 5, 12)).yearLabel()).isEqualTo("2027");
+        assertThat(on(LocalDate.of(2025, 12, 20)).yearLabel())
+                .as("anche all'indietro: una gara dell'anno scorso lo dice")
+                .isEqualTo("2025");
+    }
+
     /** E i due posti che la stampano la chiedono nella lingua, invece di una costante. */
     @Test
     @DisplayName("tutti e due i riquadri scrivono la data nella stessa lingua")
@@ -174,6 +221,8 @@ class MoreDatesOnTheCalendarTest {
             assertThat(withoutMarkupComments(read(page)))
                     .as(page.toString())
                     .contains("${event.dayLabel(#locale)}")
+                    .as("e il mese della casella a sinistra, dal 26/09, nella stessa lingua")
+                    .contains("${event.monthLabel(#locale)}")
                     .doesNotContain("${event.dayLabel()}");
         }
     }

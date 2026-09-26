@@ -219,12 +219,14 @@ class TheProgrammePageRendersTest {
         String html = render(6);
 
         assertThat(html)
-                .as("la riga e' quella della home, non una seconda scrittura")
-                .contains("week-next-event")
+                .as("la riga e' quella della home, non una seconda scrittura: dal 26/09 una riga"
+                        + " di elenco, con la casella del giorno a sinistra")
+                .containsPattern("class=\"record-tile event-row[^\"]*\"")
+                .contains("record-ico-day")
                 .contains("10k Milano");
         assertThat(html)
-                .as("con il formato della data e il conto dei giorni che la home ha gia'")
-                .contains("2026")
+                .as("con la data intera per chi legge con lo screen reader, e il conto dei giorni")
+                .contains("22 SET 2026")
                 .contains("fra 8 giorni");
         assertThat(html)
                 .as("e si tocca per correggerla: e' anche il modo di togliere una gara doppia")

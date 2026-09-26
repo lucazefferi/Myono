@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!--
+  «Oggi», la carta della home che dice cosa c'e' da fare oggi, come elenco (mock 01, 26/09).
+
+  Un frammento e non markup dentro dashboard/index.html per una ragione sola: cosi' si RENDE in una
+  prova (HomeTodayTest), che e' l'unico modo di trovare un'espressione sbagliata in uno dei tre
+  frammenti che include - la riga del check-up, la riga di una gara, la tendina di «e altre 4».
+  Nessun parametro: un frammento senza parametri dentro al <main> di una pagina e' innocuo.
+
+  DENTRO CI SONO TRE COSE, E NON QUATTRO. Il mock mette in «Oggi» anche la seduta del giorno. Qui
+  no: la seduta di oggi la dice gia' il riquadro del giorno sotto la settimana, aperto su oggi, con
+  la nota, il riscaldamento e il defaticamento - "continua a parlare di 8 km di corsa oggi ma in
+  realta' ho previsto 4 km di ripetute" - e una riga che la ripetesse qui sopra sarebbe la stessa
+  seduta detta due volte, una delle due senza le ripetute.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<!--/*
+  Le altre date dietro alla prima, calcolate una volta qui sopra: la prima si vede sempre, le altre
+  si chiedono.
+
+  La carta non si disegna quando non ha niente da dire - check-up fatto, nessuna gara da raccontare,
+  nessuna data segnata - che per chi non segna gare e' quasi ogni sera. Una carta che c'e' ogni
+  giorno per dire "niente" e' una carta che si impara a saltare.
+*/-->
+<th:block th:fragment="today"
+          th:with="rest=${upcomingEvents == null ? null
+                          : #lists.size(upcomingEvents) > 1
+                            ? upcomingEvents.subList(1, #lists.size(upcomingEvents)) : null},
+                   hasRaces=${racesWaiting != null and !#lists.isEmpty(racesWaiting)}">
+<section class="card home-today" id="oggi"
+         th:if="${dailyCheckIn == null or hasRaces or nextEvent != null}">
+    <div class="card-head">
+        <div class="card-title-row">
+            <h3 th:text="#{home.today.heading}">Today</h3>
+        </div>
+    </div>
+
+    <ul class="record-list">
+        <!--/* 1. Il check-up, finche' non e' fatto: la seconda porta, la stessa della pastiglia sotto
+             l'anello. Porta la sua condizione dentro al frammento. */-->
+        <th:block th:replace="~{fragments/daily-check-in :: row}"></th:block>
+
+        <!--/*
+          2. «Com'e' andata?» - la gara e' passata e il suo risultato non c'e' ancora.
+
+          Stava in una carta sua fra l'allenamento in corso e il check-up: la frase lunga ("… e'
+          alle spalle. Raccontale com'e' andata.") e un comando in maiuscolo. Qui e' una riga come le
+          altre, perche' e' una cosa da fare oggi, con una scadenza: fra tre giorni non si chiede
+          piu'. A destra quello che manca - "senza tempo", come nello storico gare.
+
+          NON PORTA VIA DALLA HOME PER SEMPRE. Il modulo si apre sulla pagina delle gare, che e' dove
+          il risultato vive: portarci dentro con l'ancora e' un tocco, e chi non ha voglia adesso
+          chiude la pagina senza aver perso niente.
+
+          La stessa gara non compare anche come prossima data, la sera in cui e' ancora "oggi": la
+          toglie il controller dalle prossime (DashboardController, "SENZA le gare che quella riga
+          sta gia' chiedendo").
+        */-->
+        <th:block th:if="${hasRaces}">
+            <li class="record-tile" th:each="race : ${racesWaiting}">
+                <a class="record-open" th:href="@{/programma(risultato=${race.eventId()})} + '#gare'">
+                    <span class="record-ico" aria-hidden="true">
+                        <span th:replace="~{fragments/icons :: icon('record')}"></span>
+                    </span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="${race.title()}">Mezza di Verona</span>
+                        <span class="record-sub" th:text="#{home.result.heading}">How did it go?</span>
+                    </span>
+                    <span class="record-state" th:text="#{races.noResult}">no time yet</span>
+                </a>
+            </li>
+        </th:block>
+
+        <!--/*
+          3. La prossima data segnata.
+
+          Stava sotto la striscia della settimana, dove aveva preso il posto di "per completare la
+          settimana manca ancora: 5,5 km di Corsa…" - "elimina il commento sotto al calendario e
+          sostituiscilo col reminder del prossimo evento salvato". La ragione per cui esiste resta:
+          la striscia mostra sette giorni, una gara puo' essere fra cinque mesi, e "fra 23 giorni" e'
+          un numero che non sta in nessuna colonna. Il mock 01 la mette qui, in «Oggi», e la
+          colonna della settimana resta accesa sul suo giorno.
+
+          LA RIGA E' UN FRAMMENTO SOLO (week-strip :: eventRow), usato dalla prima e da tutte le
+          altre, e dalla carta delle gare su /programma: "con lo stesso formato" e "il box deve
+          essere identico" sono le richieste, e due copie dello stesso markup sono due formati che
+          fra un mese si somigliano soltanto. Il tocco apre la gara su «Gare, eventi e obiettivi»
+          (AthleteEventController.open); la X torna qui.
+        */-->
+        <th:block th:if="${nextEvent != null}">
+            <th:block th:replace="~{fragments/week-strip :: eventRow(${nextEvent}, 'dashboard')}"></th:block>
+        </th:block>
+
+        <!--/*
+          4. E tutte quelle dietro la prima: "+ altre X in caso ci siano piu' eventi o gare
+          programmati; cliccando il + apre tutti gli eventi fissati uno sopra l'altro con lo stesso
+          formato di quello in homepage".
+
+          UN <details> ACCANTO E NON DENTRO, in un <li> suo: un <details> non e' figlio di un <ul>, e
+          dentro alla riga sarebbe una tendina dentro a una data sola invece che sotto tutte. La
+          stessa tendina di «e altre 4» dei contatori della settimana - stesso elemento, stesse
+          classi, stesso segno: e' gia' il gesto che si conosce in questa pagina.
+
+          th:if sul <details> e th:each su quello dentro, e il th:replace piu' in giu' ancora: un
+          th:replace vale 100 e un th:each 200, quindi sullo stesso tag il frammento verrebbe incluso
+          prima che la variabile del ciclo esista - e arriverebbe null. Costa una pagina bianca, ed
+          e' gia' successo con i contatori.
+        */-->
+        <li class="home-today-more" th:if="${rest != null}">
+            <details class="week-more week-more-events">
+                <summary>
+                    <span class="week-more-open"
+                          th:text="#{week.nextEvent.more(${#lists.size(rest)})}">+ 2 more</span>
+                    <span class="week-more-close" th:text="#{dashboard.load.counter.less}">Show less</span>
+                    <span class="session-detail-mark" aria-hidden="true"></span>
+                </summary>
+                <ul class="record-list">
+                    <th:block th:each="event : ${rest}">
+                        <th:block th:replace="~{fragments/week-strip :: eventRow(${event}, 'dashboard')}"></th:block>
+                    </th:block>
+                </ul>
+            </details>
+        </li>
+    </ul>
+</section>
+</th:block>
+
+</body>
+</html>
