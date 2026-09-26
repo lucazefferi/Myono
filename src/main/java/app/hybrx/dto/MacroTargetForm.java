@@ -18,8 +18,13 @@ package app.hybrx.dto;
  * numeric fields have to accept an empty string as null. That is also why nothing here validates:
  * the bounds belong with the meaning of the numbers, in {@code NutritionTargets}, so the form and the
  * database cannot disagree about what is acceptable.
+ *
+ * <p>Serializzabile dal 26/09 (taglio 6, D2): un rifiuto senza script torna con il modulo com'era
+ * scritto, e il flash sta nella sessione - come {@code ManualActivityForm}.
  */
-public class MacroTargetForm {
+public class MacroTargetForm implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private Integer kcal;
     private Integer proteinG;

@@ -453,22 +453,18 @@ public class DashboardController {
         // Which session put it there, so the card can name the day rather than merely appearing.
         model.addAttribute("gymToday", gymToday);
 
-        // The goals page decides which areas of the dashboard are switched on. Ticking "bodybuilding"
-        // is how an athlete says the gym card is for them, and leaving the weight group empty is how
-        // they say the nutrition monitor is not.
-        //
-        // Two rules keep that from being annoying. An athlete who has set no goals at all sees
-        // everything - they have not chosen yet, and an empty dashboard is a worse first impression
-        // than a busy one. And nothing already in use is ever hidden: a schedule they built or a meal
-        // they logged today keeps its card whatever the checkboxes say, because hiding something
-        // somebody made looks exactly like deleting it.
+        // Whether the athlete has chosen any goal at all. It used to decide which areas of the home
+        // were switched on - ticking "bodybuilding" drew the gym card, an empty weight group hid the
+        // nutrition monitor - and none of that is left: every card is drawn for everybody, and "nothing
+        // already in use is ever hidden" stayed the rule. What remains is the one thing the page does
+        // with the answer: a banner that asks for goals when there are none (26/09, taglio 6, D10 -
+        // this comment, and the sentence on the goals page, still promised the sections).
         Set<AthleteGoal.Category> chosen = users.getGoals(user.id()).stream()
                 .map(AthleteGoal::category)
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(AthleteGoal.Category.class)));
         boolean nothingChosenYet = chosen.isEmpty();
-        // Said on the page as well as acted on. It decides which cards are drawn - everything, because
-        // they have not chosen - and it is the one answer the coach cannot work around, so the page
-        // says so rather than quietly showing a busier dashboard than the athlete will ever want.
+        // Said on the page (gatherBanners): it is the one answer the coach cannot work around, so the
+        // home asks for it rather than leaving the coach to guess.
         model.addAttribute("nothingChosenYet", nothingChosenYet);
 
         // Everything the schedules card reads, and only on the day it is drawn. These four are read

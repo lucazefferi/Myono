@@ -545,8 +545,16 @@ informativo senza vendor lock-in.
   > confine, non da mezzanotte (Davide, S-080: «per i pasti e per l'allenamento»): fra le 00:00 e le
   > 03:00 il monitor metteva i pasti di un giorno contro l'allenamento di un altro. E il confine passa
   > dalle 03:00 alle **04:00**: proposto da Davide, confermato da Luca il 25/09.
-- Consiglio del mattino riscritto alla prima visita dopo le 05:00; storico di sette giorni con i
+- Consiglio del mattino riscritto alla prima visita dopo le 04:00; storico di sette giorni con i
   macro; correzione di una voce senza spendere una nuova stima quando le parole sono già note.
+  > **[v4.32] (2026-09-26)** Diceva «dopo le 05:00»: il consiglio del mattino segue la giornata
+  > alimentare, che gira alle 04:00 dal 25/09 (`AthleteClock.DAY_OF_EATING_BEGINS`). E **un rifiuto
+  > della carta torna com'era scritto, nella piega che l'ha fatto**: il pasto con le sue parole, la
+  > correzione con il testo nuovo, gli obiettivi con i numeri arrivati, la frase dentro la piega aperta;
+  > anche senza script, dove prima la frase non arrivava affatto e il parere su un pasto nemmeno. Il
+  > parere del coach resta sulla carta dopo un pasto (spariva fino al caricamento dopo). Senza il
+  > modello la carta dice che la stima dei pasti non è disponibile su questa installazione, invece di
+  > togliere il comando in silenzio (`docs/DECISIONI.md`, 2026-09-26 (10)).
 - **Quattro barre sull'obiettivo del giorno**: le calorie e i tre macronutrienti, ognuna con il suo
   numero («521 / 2300 kcal», «120 / 300 g»). Nessuna barra prima del primo pasto del giorno.
   > **[v4.15] (2026-09-25)** Erano tre, i soli macronutrienti. **La barra delle calorie** è nuova, sopra
@@ -971,7 +979,18 @@ informativo senza vendor lock-in.
 
 - Peso: registrazione nel tempo, andamento e bersaglio; il coach e il monitor nutrizionale leggono
   entrambi lo stesso dato.
+  > **[v4.32] (2026-09-26)** Il peso si scrive **con la virgola**: il campo è di testo, con la forma del
+  > server (`BodyWeightField`), e dice il peso come si legge («62», «62,5»). In un campo numerico
+  > Chromium in italiano perdeva la virgola: «62,5» diventava 625 e «7,5» diventava 75, salvato. Quello
+  > che non si legge («abc», «٦٢», «+62») è rifiutato con una frase e torna nel campo; prima «abc» era
+  > la pagina «Non trovato». La scala resta 25-400 kg.
 - Scheda alimentare: trascrizione da fotografie del piano del nutrizionista. I piani settimanali sono salvati con giorni canonici e «Oggi mangi» seleziona soltanto il giorno locale dell’atleta.
+  > **[v4.32] (2026-09-26)** La modifica di un pasto della scheda: un rifiuto torna nel pasto, aperto,
+  > con quello che era stato scritto; due modifiche nello stesso istante restano tutte e due (la riga
+  > si legge sotto lucchetto); e una modifica pensata su una scheda non finisce su quella che l'ha
+  > sostituita nel frattempo: il modulo porta quando è stata scritta la scheda, e il server risponde
+  > «la scheda è cambiata». Senza la lettura delle foto la pagina vuota non nomina un bottone che non
+  > c'è.
 
 ### RF-18 — Discipline e obiettivi
 
@@ -979,6 +998,11 @@ informativo senza vendor lock-in.
   settimanale significa qualcosa — i chilometri.
 - Gli obiettivi stanno sotto la disciplina a cui appartengono; il peso è una scheda a sé, perché non
   è una disciplina.
+  > **[v4.32] (2026-09-26)** Il peso target e i km a settimana si scrivono **con la virgola**, in campi
+  > di testo: «60,5» era 605 e «12,5» km erano 125, salvati in silenzio. Il server controlla la forma
+  > prima di leggere il numero; quello che non si legge (e più di 2000 km, che prima sparivano in
+  > silenzio) torna sulla pagina com'era scritto, con la frase, e niente si salva - prima era un 400.
+  > Un km sbagliato apre «Cosa alleni?», dove sta il campo.
 
 ### RF-19 — Sincronizzazioni
 

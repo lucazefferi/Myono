@@ -50,10 +50,10 @@ public enum DashboardBox {
      * today, and being told at eight in the evening how they should have eaten is the one time it is
      * too late to act on.
      *
-     * <p>So it is meant to write when the day of eating turns, reading how yesterday closed and
-     * saying what today needs, and the button stays for asking again once the day is under way.
-     * Today the first half mostly does not happen: see production scan S-085, in
-     * {@link app.hybrx.dto.BoxAdvice#needsRewriting}.
+     * <p>So it writes when the day of eating turns, reading how yesterday closed and saying what
+     * today needs, and the button stays for asking again once the day is under way. For a while the
+     * first half did not happen - the fingerprint was looked at before the day, production scan
+     * S-085 - and since that was corrected it does ({@link app.hybrx.dto.BoxAdvice#needsRewriting}).
      */
     NUTRITION("nutrition", Refresh.DAILY),
 
@@ -174,8 +174,8 @@ public enum DashboardBox {
      * Six. The number was chosen when the fingerprint began to carry which third of the day it is,
      * on the reading that morning, afternoon and evening would each get their own advice plus the
      * asks; for the eating card that does not happen - a moved fingerprint never rewrites it
-     * ({@link app.hybrx.dto.BoxAdvice#needsRewriting}, production scan S-085) - so in practice the
-     * six are the button's.
+     * ({@link app.hybrx.dto.BoxAdvice#needsRewriting}) - so in practice the six are the morning's
+     * advice and the button's.
      */
     public int maxWritesPerDay() {
         return isAskable() ? 6 : Integer.MAX_VALUE;

@@ -127,6 +127,17 @@ public final class TextLimits {
      * massimali.
      */
     public static final int DISCIPLINE_NUMBER = 5;
+    /**
+     * I km a settimana di una disciplina sulla pagina degli obiettivi, come si scrivono: «1999,5».
+     * Un campo di testo dal 26/09 (taglio 6): in un campo numerico «12,5» diventava 125, valido, e si
+     * salvava in silenzio ({@code DisciplineChoice.KM_PATTERN}).
+     */
+    public static final int WEEKLY_KM = 7;
+    /**
+     * Il peso del corpo come si scrive, la pesata e il peso target: «400,00» al massimo. Un campo di
+     * testo dal 26/09 (taglio 6): in un campo numerico «62,5» diventava 625 ({@code BodyWeightField}).
+     */
+    public static final int BODY_WEIGHT = 6;
 
     // ---------- gare e storico ----------
 

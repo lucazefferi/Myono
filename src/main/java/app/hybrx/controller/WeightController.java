@@ -1,6 +1,5 @@
 package app.hybrx.controller;
 
-import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.util.Set;
 import java.util.UUID;
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.hybrx.dto.BodyWeightField;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.UserService;
 import app.hybrx.service.WeightLogService;
@@ -74,14 +74,26 @@ public class WeightController {
      * the whole page is about this one number, and after typing it the athlete wants to see the chart
      * with it in.
      *
+     * <p><b>Il peso arriva come testo</b> (26/09, taglio 6): il campo è di testo con la virgola, e il
+     * server controlla la sua forma ({@link BodyWeightField}) prima di leggerlo. Era un
+     * {@code BigDecimal}, e «abc» diventava un errore di conversione, cioè la pagina «Non trovato»; e
+     * «٦٢» o «+62», che il campo non lascia partire, passavano. Quello che non si legge è rifiutato con
+     * {@code weight.error.unreadable} e non scrive niente; la scala resta del servizio. Un rifiuto
+     * torna con quello che era stato scritto ({@code weightTyped}, tagliato come chiede S-201) e con la
+     * frase accanto al campo.
+     *
      * @param weightKg what they typed; the service refuses anything outside a human range
      */
     @PostMapping("/weight")
-    public String record(@RequestParam(value = "weightKg", required = false) BigDecimal weightKg,
+    public String record(@RequestParam(value = "weightKg", required = false) String weightKg,
             RedirectAttributes redirect) {
-        String errorKey = weights.record(currentUser.get().id(), weightKg);
+        String errorKey = BodyWeightField.unreadable(weightKg)
+                ? "weight.error.unreadable"
+                : weights.record(currentUser.get().id(), BodyWeightField.parse(weightKg));
         if (errorKey != null) {
             redirect.addFlashAttribute("weightError", errorKey);
+            redirect.addFlashAttribute("weightTyped", BodyWeightField.forTheFlash(weightKg));
+            return "redirect:/weight#weight-entry";
         }
         return "redirect:/weight";
     }

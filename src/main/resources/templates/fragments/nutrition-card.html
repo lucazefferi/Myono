@@ -52,7 +52,12 @@
         </summary>
 
 
-    <div class="alert alert-error" th:if="${nutritionError}" th:text="#{${nutritionError}}">
+    <!--/* In cima alla carta solo un rifiuto che non ha una piega sua: quelli del pasto, di una
+         correzione e degli obiettivi si leggono dentro la piega che li ha fatti, aperta (26/09,
+         taglio 6, D2 e D3). In cima stava 41 punti sopra lo schermo di chi aveva appena toccato
+         "Salva obiettivi". */-->
+    <div class="alert alert-error" th:if="${nutritionError != null and nutritionSheet == null}"
+         th:text="#{${nutritionError}}">
         That could not be read.
     </div>
 
@@ -282,7 +287,9 @@
       Every box is optional, and every placeholder is the derived value - so an empty field visibly
       means "keep working this one out", and the athlete can see the number they are replacing.
     */-->
-    <details class="macro-edit">
+    <!--/* Aperta quando il server ha rifiutato i numeri scritti: tornano com'erano (macroTargets e'
+         il modulo arrivato, NutritionCardModel) con la frase sopra al bottone. */-->
+    <details class="macro-edit" th:attr="open=${nutritionSheet == 'obiettivi'} ? 'open' : null">
         <summary>
             <span th:text="#{nutrition.targets.edit}">Edit my targets</span>
             <span class="macro-edit-custom" th:if="${nutrition.targets().custom()}"
@@ -322,6 +329,9 @@
                 Leave a box empty to have it worked out from your profile.
             </p>
 
+            <p class="alert alert-error" data-arrive-here th:if="${nutritionSheet == 'obiettivi'}"
+               th:text="#{${nutritionError}}">Those targets are out of range.</p>
+
             <button class="btn btn-primary" type="submit"
                     th:text="#{nutrition.targets.save}">Save targets</button>
         </form>
@@ -345,13 +355,18 @@
       appears inside something the athlete has to reopen is a reply nobody sees.
     */-->
     <details class="meal-log" th:if="${nutritionEstimateAvailable}"
-             th:attr="open=${nutritionAdvice != null or nutritionError != null} ? 'open' : null">
+             th:attr="open=${nutritionAdvice != null or nutritionSheet == 'pasto'} ? 'open' : null">
         <summary>
             <!--/* Empty on purpose: the glyph is a "+" closed and a "−" open, and CSS is what knows
                  which state the fold is in. */-->
             <span class="meal-log-plus" aria-hidden="true"></span>
             <span th:text="#{nutrition.log.heading}">Log a meal</span>
         </summary>
+
+        <!--/* Il rifiuto del pasto, sopra al campo che lo ha fatto, e il campo con le parole scritte
+             (mealTyped, tagliato dal controller): tornava vuoto, con la frase in cima alla carta. */-->
+        <p class="alert alert-error" data-arrive-here th:if="${nutritionSheet == 'pasto'}"
+           th:text="#{${nutritionError}}">That could not be read.</p>
 
         <!--/*
           One row, three controls: the camera on the left, the description in the middle, send on the
@@ -396,6 +411,7 @@
             */-->
             <span class="meal-field">
                 <input type="text" name="meal" th:maxlength="${T(app.hybrx.dto.TextLimits).MEAL_TEXT}" autocomplete="off" data-chosen-name
+                       th:value="${nutritionSheet == 'pasto' ? mealTyped : null}"
                        th:attr="placeholder=#{nutrition.log.placeholder},aria-label=#{nutrition.log.placeholder},data-many=#{photo.chosen.many}">
                 <!--/*
                   LA VIA D'USCITA DALLA FOTO, dentro alla casella che la nomina.
@@ -488,6 +504,11 @@
             Good plate: high in protein, low in fat.
         </p>
     </details>
+    <!--/* Senza il modello il modulo del pasto non c'e', e fino al 26/09 nessuno diceva perche': i
+         numeri e le barre, e nessun modo di aggiungere un pasto (taglio 6, D6). La frase e' quella
+         della stima non disponibile, che MealEstimateService da' solo senza un fornitore. */-->
+    <p class="muted nutrition-unavailable" th:unless="${nutritionEstimateAvailable}"
+       th:text="#{nutrition.error.unavailable}">Estimating meals is not available on this installation.</p>
 
     <!--/*
       ---------- what was logged ----------
@@ -616,7 +637,11 @@
               with a submit button, and it works with HTMX or without it.
             */-->
             <span class="meal-row-actions">
-                <details class="meal-edit">
+                <!--/* Aperta quando la correzione di questa riga e' stata rifiutata, con il testo
+                     scritto (fixTyped) e la frase sopra al salva: tornava chiusa, con dentro la
+                     descrizione di prima (26/09, taglio 6, D3). */-->
+                <details class="meal-edit" th:with="refused=${nutritionSheet == 'fix-' + entry.id()}"
+                         th:attr="open=${refused} ? 'open' : null">
                     <summary th:attr="aria-label=#{nutrition.entry.edit}"
                              th:title="#{nutrition.entry.edit}">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none"
@@ -659,7 +684,10 @@
                                th:text="#{nutrition.entry.description}">What it was</label>
                         <textarea name="description" th:maxlength="${T(app.hybrx.dto.TextLimits).MEAL_TEXT}" rows="3"
                                   th:id="'meal-desc-' + ${entry.id()}"
-                                  th:text="${entry.description()}">150 g pollo</textarea>
+                                  th:text="${refused ? fixTyped : entry.description()}">150 g pollo</textarea>
+
+                        <p class="alert alert-error" data-arrive-here th:if="${refused}"
+                           th:text="#{${nutritionError}}">That could not be read.</p>
 
                         <p class="muted meal-edit-hint" th:text="#{nutrition.entry.edit.hint}">
                             The figures are worked out again from these words.

@@ -26,31 +26,33 @@ import org.junit.jupiter.api.Test;
  * kind of defect survive: everything the athlete can see says it worked.
  *
  * <p>So the rule this pins is narrow and mechanical: on the goals page, that field exists once. It
- * does not care where — only that a second one cannot come back.
+ * does not care where — only that a second one cannot come back. <b>Counted on the rendered page</b>
+ * since 26/09 (taglio 6): the field is a text field with the comma now, written with its name by hand
+ * rather than {@code th:field} (which prints «60.00»), so the source spelling the test used to count is
+ * gone - the page the browser receives is what has to carry it once.
  */
 class WeightTargetFieldTest {
 
-    private static final Path PAGE = Path.of("src/main/resources/templates/user/goals.html");
     private static final Path ROW = Path.of("src/main/resources/templates/fragments/goal-row.html");
 
     @Test
     @DisplayName("the goals page binds the weight target exactly once")
     void oneFieldOnly() throws IOException {
-        // The row fragment is rendered once per goal, so a field in there is a field several times
-        // over. The two files are counted together because together they are one rendered page.
-        String rendered = read(PAGE) + read(ROW);
+        String page = BodyPages.render("user/goals", new BodyPages.Goals().get().model());
 
-        assertThat(occurrences(rendered, "\\*\\{targetWeightKg}"))
+        assertThat(occurrences(page, "name=\"targetWeightKg\""))
                 .as("two inputs with one name in one form: the browser posts both and the empty one"
                         + " can win")
                 .isEqualTo(1);
-        assertThat(occurrences(rendered, "id=\"targetWeightKg\""))
+        assertThat(occurrences(page, "id=\"targetWeightKg\""))
                 .as("and one id, because two elements sharing an id is what makes the label"
                         + " ambiguous as well")
                 .isEqualTo(1);
-        assertThat(read(ROW))
+        // Without its comments: the one in the row explains, by name, why the field is not there.
+        String row = Files.readString(ROW, StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
+        assertThat(row)
                 .as("the field cannot live in the row: the row is drawn once per goal")
-                .doesNotContain("th:field=\"*{targetWeightKg}\"");
+                .doesNotContain("targetWeightKg");
     }
 
     private static int occurrences(String text, String regex) {
@@ -60,9 +62,5 @@ class WeightTargetFieldTest {
             found++;
         }
         return found;
-    }
-
-    private static String read(Path path) throws IOException {
-        return Files.readString(path, StandardCharsets.UTF_8);
     }
 }

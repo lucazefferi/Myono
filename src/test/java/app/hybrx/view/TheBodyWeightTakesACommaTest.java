@@ -1,0 +1,229 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import app.hybrx.dto.AthleteDiscipline;
+import app.hybrx.dto.BodyWeightField;
+import app.hybrx.dto.DisciplineChoice;
+import app.hybrx.dto.GoalsForm;
+import app.hybrx.dto.TextLimits;
+import app.hybrx.model.UserAccount;
+import app.hybrx.model.WeightEntry;
+import app.hybrx.repository.UserAccountRepository;
+import app.hybrx.repository.WeightEntryRepository;
+import app.hybrx.service.AthleteClock;
+import app.hybrx.service.WeightLogService;
+
+/**
+ * Il peso del corpo e i km si scrivono con la virgola, e quello che il campo ferma il server lo rifiuta
+ * con una frase sua (taglio 6, D4, 26/09).
+ *
+ * <p><b>Prima.</b> Il peso di {@code /weight}, il peso target e i km degli obiettivi erano
+ * {@code type="number"}: digitati con la tastiera in Chromium italiano, «62,5» diventava 625 (fermato
+ * con «Il valore deve essere ≤ 400», senza dire che era la virgola), «7,5» diventava 75 e si salvava, e
+ * i km «12,5» diventavano 125, validi, salvati in silenzio. Il campo del peso mostrava «62.00». E il
+ * server faceva il contrario: la virgola la legge, ma «abc» sulla pesata era una pagina «Non trovato»
+ * e sugli obiettivi un 400 - e «٦٢», «6.25e1» o «+62», che il campo non lascia partire, passavano.
+ *
+ * <p><b>Il «non scrive» si guarda sull'entità</b> (critica del server, E5): la pesata di oggi esiste
+ * già, e un rifiuto che la cambiasse lo farebbe con {@code reweigh}, senza {@code save}. Quindi il
+ * servizio vero, sui repository finti, e il peso della pesata e dell'account letti dopo.
+ */
+class TheBodyWeightTakesACommaTest {
+
+    private static final LocalDate TODAY = LocalDate.of(2026, 9, 26);
+
+    @Test
+    @DisplayName("la forma del peso: la virgola e il punto, fino a due decimali, solo cifre ASCII")
+    void theShapeOfAWeight() {
+        for (String reads : new String[] {"62", "62,5", "62.5", "62,55", "7", "400", " 62,5 "}) {
+            assertThat(BodyWeightField.unreadable(reads)).as("«%s» si legge", reads).isFalse();
+        }
+        assertThat(BodyWeightField.parse("62,5")).isEqualByComparingTo("62.5");
+        for (String refused : new String[] {"abc", "62,555", "٦٢", "6.25e1", "+62", "-62", "62,", ",5",
+                "1000", "62 5", "62,5kg", "0x3E"}) {
+            assertThat(BodyWeightField.unreadable(refused)).as("«%s» non è un peso", refused).isTrue();
+            assertThat(refused).as("e il campo lo ferma con lo stesso pattern").doesNotMatch(BodyWeightField.PATTERN);
+        }
+        assertThat(BodyWeightField.unreadable("")).as("il vuoto non è illeggibile: è «manca»").isFalse();
+        assertThat(BodyWeightField.forTheFlash("1".repeat(100_000)))
+                .as("il flash tiene al più un carattere oltre il campo")
+                .hasSize(TextLimits.BODY_WEIGHT + 1);
+    }
+
+    @Test
+    @DisplayName("la forma dei km: anche «12,5», e niente oltre i 2000 che prima sparivano in silenzio")
+    void theShapeOfAWeek() {
+        for (String reads : new String[] {"12,5", "12.5", "50", "2000", "0"}) {
+            assertThat(DisciplineChoice.unreadableKm(reads)).as("«%s» si legge", reads).isFalse();
+        }
+        for (String refused : new String[] {"12,5x", "٥٠", "+50", "1e3", "2000,5", "5000", "12,555"}) {
+            assertThat(DisciplineChoice.unreadableKm(refused)).as("«%s» non è una distanza", refused).isTrue();
+        }
+    }
+
+    @Test
+    @DisplayName("/weight: il campo è di testo, con la forma del server, e dice il peso come si legge")
+    void theWeightFieldTakesTheComma() {
+        BodyPages.Weight server = new BodyPages.Weight();
+        String page = BodyPages.render("weight/index", server.get(Map.of()).model());
+
+        String field = field(page, "weightKg");
+        assertThat(field).contains("type=\"text\"").contains("inputmode=\"decimal\"")
+                .contains("pattern=\"" + BodyWeightField.PATTERN + "\"")
+                .contains("maxlength=\"" + TextLimits.BODY_WEIGHT + "\"")
+                .as("62,00 si scrive «62», come il carico di una serie, non «62.00»")
+                .contains("value=\"62\"")
+                .as("e il title è la frase del rifiuto, che il browser mostra quando il pattern ferma")
+                .contains("title=\"Scrivi il peso in chilogrammi");
+    }
+
+    @Test
+    @DisplayName("/weight: «abc», «٦٢», «6.25e1», «+62» sono rifiutati con una frase, senza 404, e niente si scrive")
+    void anUnreadableWeightIsRefusedAndWritesNothing() {
+        for (String typed : new String[] {"abc", "٦٢", "6.25e1", "+62"}) {
+            Scales scales = new Scales();
+
+            BodyPages.Answer answer = scales.server.post(typed);
+
+            assertThat(answer.status()).as("«%s»: un redirect, non una pagina d'errore", typed).isEqualTo(302);
+            assertThat(answer.flash()).containsEntry("weightError", "weight.error.unreadable")
+                    .containsEntry("weightTyped", typed);
+            assertThat(scales.today.getWeightKg()).as("«%s»: la pesata di oggi resta 62,00", typed)
+                    .isEqualByComparingTo("62.00");
+            assertThat(scales.account.getWeightKg()).as("e il peso del profilo").isEqualByComparingTo("62.00");
+            verify(scales.entries, never()).save(any());
+        }
+    }
+
+    @Test
+    @DisplayName("/weight: «625» è fuori scala e non scrive; «62,5» si legge e si scrive")
+    void theScaleStillDecides() {
+        Scales refused = new Scales();
+        BodyPages.Answer tooHeavy = refused.server.post("625");
+        assertThat(tooHeavy.flash()).containsEntry("weightError", "weight.error.range")
+                .containsEntry("weightTyped", "625");
+        assertThat(refused.today.getWeightKg()).isEqualByComparingTo("62.00");
+        assertThat(refused.account.getWeightKg()).isEqualByComparingTo("62.00");
+
+        Scales accepted = new Scales();
+        BodyPages.Answer written = accepted.server.post("62,5");
+        assertThat(written.flash()).doesNotContainKey("weightError");
+        assertThat(accepted.today.getWeightKg()).isEqualByComparingTo("62.50");
+        assertThat(accepted.account.getWeightKg()).isEqualByComparingTo("62.50");
+    }
+
+    @Test
+    @DisplayName("/weight: dopo un rifiuto il campo ha quello che era stato scritto, e la frase si vede")
+    void aRefusedWeightComesBackAsTyped() {
+        BodyPages.Weight server = new BodyPages.Weight();
+        String page = BodyPages.render("weight/index",
+                server.get(Map.of("weightError", "weight.error.unreadable", "weightTyped", "62,5kg")).model());
+
+        assertThat(field(page, "weightKg")).contains("value=\"62,5kg\"");
+        assertThat(page).contains("Scrivi il peso in chilogrammi");
+    }
+
+    @Test
+    @DisplayName("/goals: il peso target e i km di testo, con la virgola")
+    void theGoalsFieldsTakeTheComma() {
+        BodyPages.Goals server = new BodyPages.Goals();
+        String page = BodyPages.render("user/goals", server.get().model());
+
+        assertThat(field(page, "targetWeightKg")).contains("type=\"text\"").contains("inputmode=\"decimal\"")
+                .contains("pattern=\"" + BodyWeightField.PATTERN + "\"")
+                .contains("maxlength=\"" + TextLimits.BODY_WEIGHT + "\"")
+                .contains("value=\"60\"");
+        String km = field(page, "disciplines[" + BodyPages.Goals.running() + "].weeklyKm");
+        assertThat(km).contains("type=\"text\"").contains("inputmode=\"decimal\"")
+                .contains("maxlength=\"" + TextLimits.WEEKLY_KM + "\"")
+                .contains("value=\"12,5\"")
+                .as("niente pattern: sta dentro una piega chiusa, dove il browser rifiuterebbe in silenzio")
+                .doesNotContain("pattern=");
+    }
+
+    @Test
+    @DisplayName("/goals: un peso target o dei km illeggibili tornano com'erano scritti, e niente si salva")
+    void anUnreadableGoalIsRefusedAndSavesNothing() {
+        for (String typed : new String[] {"abc", "٦٢", "6.25e1"}) {
+            BodyPages.Goals server = new BodyPages.Goals();
+
+            BodyPages.Answer answer = server.post("targetWeightKg", typed);
+
+            assertThat(answer.status()).as("«%s»: la pagina, non un 400", typed).isEqualTo(200);
+            assertThat(answer.view()).isEqualTo("user/goals");
+            assertThat(answer.model()).containsEntry("errorKey", "goals.error.targetWeightInvalid");
+            verify(server.users, never()).updateGoals(any(), any(), any());
+            String page = BodyPages.render("user/goals", answer.model());
+            assertThat(field(page, "targetWeightKg")).contains("value=\"" + typed + "\"");
+        }
+
+        BodyPages.Goals km = new BodyPages.Goals();
+        String name = "disciplines[" + BodyPages.Goals.running() + "].weeklyKm";
+        BodyPages.Answer refused = km.post(name, "12,5x");
+        assertThat(refused.model()).containsEntry("errorKey", "goals.error.kmInvalid");
+        verify(km.users, never()).updateGoals(any(), any(), any());
+        String page = BodyPages.render("user/goals", refused.model());
+        assertThat(field(page, name)).contains("value=\"12,5x\"");
+        assertThat(page).as("la piega di «Cosa alleni?» si apre: il campo sbagliato è lì dentro")
+                .containsPattern("<details class=\"card card-fold discipline-card\" id=\"disciplines\"\\s+open");
+    }
+
+    @Test
+    @DisplayName("/goals: «60,5» e «12,5» si leggono e si salvano come 60,5 e 12,5")
+    void theCommaIsSaved() {
+        BodyPages.Goals server = new BodyPages.Goals();
+
+        BodyPages.Answer answer = server.post("targetWeightKg", "60,5");
+
+        assertThat(answer.redirect()).isEqualTo("/goals");
+        ArgumentCaptor<GoalsForm> saved = ArgumentCaptor.forClass(GoalsForm.class);
+        verify(server.users).updateGoals(any(), saved.capture(), any());
+        assertThat(saved.getValue().getTargetWeightKg()).isEqualByComparingTo("60.5");
+        AthleteDiscipline running = saved.getValue().getDisciplines().get(BodyPages.Goals.running()).toDiscipline();
+        assertThat(running.weeklyKm()).isEqualByComparingTo("12.5");
+    }
+
+    /** Il servizio vero del peso, su repository finti: la pesata di oggi a 62,00, e l'account. */
+    private static final class Scales {
+        final WeightEntryRepository entries = mock(WeightEntryRepository.class);
+        final UserAccountRepository users = mock(UserAccountRepository.class);
+        final WeightEntry today = new WeightEntry(BodyPages.ATHLETE, TODAY, new BigDecimal("62.00"));
+        final UserAccount account = new UserAccount(BodyPages.ATHLETE, "giulia@example.com", "hash", "Giulia",
+                Instant.parse("2026-07-01T08:00:00Z"));
+        final BodyPages.Weight server;
+
+        Scales() {
+            AthleteClock clock = mock(AthleteClock.class);
+            when(clock.today(BodyPages.ATHLETE)).thenReturn(TODAY);
+            when(entries.findByKeyUserIdAndKeyWeighedOn(BodyPages.ATHLETE, TODAY)).thenReturn(Optional.of(today));
+            account.setWeightKg(new BigDecimal("62.00"));
+            when(users.findById(BodyPages.ATHLETE)).thenReturn(Optional.of(account));
+            server = new BodyPages.Weight(new WeightLogService(entries, users, clock));
+        }
+    }
+
+    /** Il tag d'apertura del campo con questo {@code name}. */
+    static String field(String page, String name) {
+        Matcher tag = Pattern.compile("<input\\b[^>]*\\bname=\"" + Pattern.quote(name) + "\"[^>]*>").matcher(page);
+        assertThat(tag.find()).as("il campo " + name + " c'è").isTrue();
+        return tag.group();
+    }
+}

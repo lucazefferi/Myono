@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -109,6 +110,8 @@ class TheHomeRendersWholeTest {
     private final RacesWaitingForAResult waiting = mock(RacesWaitingForAResult.class);
     private final NextWorkoutService nextWorkout = mock(NextWorkoutService.class);
     private final UserService users = mock(UserService.class);
+    private final NutritionService nutrition = mock(NutritionService.class);
+    private final DashboardCommentService comments = mock(DashboardCommentService.class);
 
     private final AthleteNow now = new AthleteNow(ZoneId.of("Europe/Rome"), SATURDAY, LocalTime.of(21, 30));
 
@@ -132,17 +135,16 @@ class TheHomeRendersWholeTest {
         when(users.getGoals(ATHLETE)).thenReturn(List.of(AthleteGoal.MARATHON));
         when(users.getMacroTargets(ATHLETE)).thenReturn(new MacroTargetForm(null, null, null, null));
 
-        NutritionService nutrition = mock(NutritionService.class);
         NutritionDay.Targets targets = new NutritionDay.Targets(2200, 280, 130, 70, false, false);
         when(nutrition.today(ATHLETE)).thenReturn(new NutritionDay(SATURDAY, List.of(), targets));
         when(nutrition.estimatedTargets(ATHLETE)).thenReturn(targets);
         when(nutrition.recentDays(ATHLETE)).thenReturn(List.of());
 
         controller = new DashboardController(dashboard, mock(MemoryService.class),
-                new NutritionCardModel(nutrition, users, dailyEnergy, athlete), nextWorkout, planned,
+                new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments), nextWorkout, planned,
                 dailyEnergy, steps, mock(HealthConsentService.class), mock(HealthSleepService.class),
                 mock(DailyCheckInService.class), mock(LastSessionsService.class),
-                mock(DashboardCommentService.class), mock(WeightLogService.class), users,
+                comments, mock(WeightLogService.class), users,
                 mock(TrainingPlanService.class), workouts,
                 new StravaProperties(null, null, null, null, null),
                 currentUser, athlete, waiting, events, mock(MacroCycleService.class),
@@ -317,6 +319,50 @@ class TheHomeRendersWholeTest {
         assertThat(said).as("sotto la testata, prima dell'anello")
                 .containsPattern("<div class=\"alert alert-success\" role=\"status\">Attività eliminata.</div>");
         assertThat(home()).as("e senza niente da dire, niente").doesNotContain("Attività eliminata.");
+    }
+
+    /**
+     * <b>Senza script, un rifiuto della carta del cibo si vede, e torna com'era scritto</b> (taglio 6,
+     * D1 e D2, 26/09). «Imposta i miei obiettivi» con 90000 kcal: il controller mette la frase in flash
+     * e torna qui, e {@code NutritionCardModel.putOn} scriveva {@code null} sopra - nessun avviso, la
+     * piega chiusa, il campo con i numeri di prima. Il giro intero: il controller vero, il suo flash,
+     * la home resa con quel flash.
+     */
+    @Test
+    @DisplayName("senza script, gli obiettivi del cibo rifiutati tornano sulla home com'erano scritti, con la frase nella piega")
+    void aRefusedTargetWithoutAScriptIsSaidOnTheCard() throws Exception {
+        when(users.updateMacroTargets(eq(ATHLETE), any())).thenReturn("nutrition.targets.error.range");
+        org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap redirect =
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap();
+
+        String view = foodCard().saveTargets(new MacroTargetForm(90000, 150, null, null), null,
+                new ExtendedModelMap(), redirect);
+        assertThat(view).startsWith("redirect:/dashboard");
+        String main = home(new java.util.HashMap<String, Object>(redirect.getFlashAttributes()));
+
+        String fold = TemplatePages.element(main, "<details class=\"macro-edit\"");
+        assertThat(fold).as("la piega degli obiettivi, aperta").startsWith("<details class=\"macro-edit\" open");
+        assertThat(fold).as("con la frase dentro, dove si guarda")
+                .containsPattern("<p class=\"alert alert-error[^\"]*\"[^>]*data-arrive-here[^>]*>Questi obiettivi sono fuori");
+        assertThat(TheBodyWeightTakesACommaTest.field(fold, "kcal")).contains("value=\"90000\"");
+        assertThat(TheBodyWeightTakesACommaTest.field(fold, "proteinG")).contains("value=\"150\"");
+    }
+
+    @Test
+    @DisplayName("senza script, la frase del coach su un pasto appena registrato arriva sulla home")
+    void theCoachsSentenceAboutAMealReachesTheHome() throws Exception {
+        when(nutrition.isEstimateAvailable()).thenReturn(true);
+
+        String main = home(java.util.Map.of("nutritionAdvice", "Buon piatto: tante proteine."));
+
+        assertThat(main).contains("Buon piatto: tante proteine.");
+    }
+
+    /** Il controller della carta del cibo, con lo stesso riempitore della home. */
+    private app.hybrx.controller.NutritionController foodCard() {
+        return new app.hybrx.controller.NutritionController(nutrition, users,
+                new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments), currentUser,
+                mock(app.hybrx.controller.PhotoUploadLimit.class), mock(app.hybrx.controller.PhotoIntake.class));
     }
 
     private String home() throws Exception {

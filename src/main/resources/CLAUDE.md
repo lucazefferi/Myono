@@ -181,7 +181,12 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   con `SetFields.REST_PATTERN`, secondi interi (in un numerico «1,5» era 15, e «60.0» passava il browser e
   non il server). **E il tempo effettivo** (taglio 5): tre caselle di testo con la forma di
   `EffectiveTimeForm` (`time-box :: formBox`); in un numerico «5.0» passava il browser, e il server, che
-  leggeva interi, rispondeva con la pagina non trovata.
+  leggeva interi, rispondeva con la pagina non trovata. **E il peso del corpo e i km** (taglio 6): la pesata
+  e il peso target con `BodyWeightField`, i km degli obiettivi con `DisciplineChoice.KM_PATTERN`. Il server
+  guarda **la forma prima del numero**, perché il convertitore dei decimali registrato per ogni modulo legge
+  anche «٦٢», «6.25e1» e «+62», che il campo ferma. E **un campo dentro una piega chiusa non porta
+  `pattern`** (i km, dentro «Cosa alleni?»): il browser lo rifiuterebbe senza poterlo mostrare
+  (`src/main/resources/templates/CLAUDE.md`); lo rifiuta il server, che riapre la piega con il testo scritto.
 
 **Un foglio a passi e' un foglio solo, completo nel markup.** Il primo e' «Fissa una gara o un
 evento» (`fragments/athlete-events :: eventSheet`, 25/09): tre `fieldset.event-step`, un modulo, due

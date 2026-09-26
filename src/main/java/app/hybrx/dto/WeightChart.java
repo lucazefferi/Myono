@@ -10,7 +10,8 @@ import app.hybrx.util.SmoothPath;
 import java.util.Locale;
 
 /**
- * The weigh-ins as dots joined by a line, on an axis from 0 to 100 kg.
+ * The weigh-ins as dots joined by a line, on an axis five kilogrammes either side of the athlete, with a
+ * rule every two ({@link #HALF_RANGE_KG}, {@link #STEP_KG}).
  *
  * <p>It was bars, each one as tall as its reading's place between the lightest and the heaviest in
  * the window. That is a defensible chart and it was the wrong one here: with three readings inside
@@ -18,9 +19,11 @@ import java.util.Locale;
  * like a collapse. Reported in exactly those terms — <i>"non ha senso così, metti grafico a punti con
  * linea che li unisce e metti in scala da 0 a 100 con scarti di 20 kg"</i>.
  *
- * <p><b>A fixed axis is the point of the change, not a detail of it.</b> On 0–100 kg with a line
- * every 20, half a kilo looks like half a kilo: the dots sit just above the 80 line and the line
- * joining them is almost flat, which is what the week actually was. The card already prints the
+ * <p><b>An axis that does not scale itself to the readings is the point of the change, not a detail
+ * of it.</b> It was 0–100 kg with a line every 20 when this was written; the athlete then asked for
+ * ±15, ±10 and finally ±5 kg around their weight with a rule every 2 (see {@link #HALF_RANGE_KG}).
+ * Half a kilo still looks like half a kilo, and the line joining a steady week is almost flat, which is
+ * what the week actually was. The card already prints the
  * figure, the change over seven and thirty days and the distance from the target — the numbers are
  * where the precision lives, and the drawing is there to say "steady", "climbing" or "falling"
  * without lying about the size of it.
@@ -46,7 +49,8 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid, String t
     private static final double BOTTOM = HEIGHT - 22;
 
     /**
-     * The axis: fifteen kilogrammes either side of where the athlete is now.
+     * The axis: five kilogrammes either side of where the athlete is now (26/09: the sentence said
+     * fifteen, three requests after it stopped being true).
      *
      * <p>Three goes at this, and the last one is the right one. It began by scaling itself to the
      * lightest and heaviest reading in the window, which turned half a kilo into a cliff. Then it was

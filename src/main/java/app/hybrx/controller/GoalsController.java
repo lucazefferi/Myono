@@ -1,17 +1,26 @@
 package app.hybrx.controller;
 
+import app.hybrx.dto.BodyWeightField;
+import app.hybrx.dto.DisciplineChoice;
 import app.hybrx.dto.GoalsForm;
+import app.hybrx.dto.TextLimits;
 import app.hybrx.model.AthleteGoal;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.UserService;
 import app.hybrx.service.BodyComposition;
 import app.hybrx.service.WeightGuardrail;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
@@ -53,19 +62,57 @@ public class GoalsController {
         return "user/goals";
     }
 
+    /** Il nome del campo dei km di una disciplina, con il suo indice nella lista del modulo. */
+    private static final Pattern KM_FIELD = Pattern.compile("disciplines\\[(\\d{1,2})]\\.weeklyKm");
+
     /**
      * Saves the selection.
      *
      * <p>A refusal re-renders the page with the athlete's own input still in the fields, rather than
      * redirecting: a guardrail that discards what you typed while telling you it was wrong makes the
      * correction harder than the mistake.
+     *
+     * <p><b>Prima si guarda la forma dei due numeri che si scrivono con la virgola</b> (26/09, taglio 6):
+     * il peso target ({@link BodyWeightField}) e i km a settimana ({@link DisciplineChoice#unreadableKm}),
+     * letti dal testo arrivato ({@code typed}) e non dal modulo, perché il convertitore dei decimali
+     * legge anche quello che il campo non lascia partire («٦٢», «6.25e1», «+62»), e «abc» non entra in
+     * un {@code BigDecimal}: prima era un 400. Quello che non si legge torna nel campo com'era scritto
+     * ({@code goalsTyped}: il peso target per nome, i km per disciplina e non per indice, perché
+     * {@link GoalsForm#complete} ricostruisce le righe), e un km sbagliato apre «Cosa alleni?», dove sta
+     * il campo. E un modulo che non si è convertito ({@code binding}) non arriva mai a
+     * {@code updateGoals}: è quello che scriverebbe discipline e obiettivi da un modulo a metà. I tipi
+     * del modulo non cambiano: {@link GoalsForm} e {@link DisciplineChoice} sono anche dell'iscrizione.
      */
     @PostMapping("/goals")
-    public String save(@ModelAttribute("form") GoalsForm form, Model model,
-            RedirectAttributes redirect) {
+    public String save(@ModelAttribute("form") GoalsForm form, BindingResult binding,
+            @RequestParam Map<String, String> typed, Model model, RedirectAttributes redirect) {
 
         UUID userId = currentUser.get().id();
-        String refusal = users.updateGoals(userId, form, app.hybrx.dto.AthleteDiscipline.Asked.NOTHING);
+        Map<String, String> unreadable = new LinkedHashMap<>();
+        String refusal = null;
+        String target = typed.get("targetWeightKg");
+        if (BodyWeightField.unreadable(target)) {
+            unreadable.put("targetWeightKg", BodyWeightField.forTheFlash(target));
+            refusal = "goals.error.targetWeightInvalid";
+        }
+        boolean kmRefused = false;
+        for (Map.Entry<String, String> field : typed.entrySet()) {
+            Matcher km = KM_FIELD.matcher(field.getKey());
+            if (km.matches() && DisciplineChoice.unreadableKm(field.getValue())) {
+                String sport = typed.getOrDefault("disciplines[" + km.group(1) + "].sport", "");
+                String value = field.getValue();
+                unreadable.put(sport, value.length() > TextLimits.WEEKLY_KM + 1
+                        ? value.substring(0, TextLimits.WEEKLY_KM + 1) : value);
+                kmRefused = true;
+                refusal = refusal == null ? "goals.error.kmInvalid" : refusal;
+            }
+        }
+        if (refusal == null && binding.hasErrors()) {
+            refusal = "goals.error.unreadable";
+        }
+        if (refusal == null) {
+            refusal = users.updateGoals(userId, form, app.hybrx.dto.AthleteDiscipline.Asked.NOTHING);
+        }
         if (refusal != null) {
             // Rebuilt so the page has every goal in the vocabulary, whatever the request contained,
             // with the athlete's own ticks still on. Spring grows the posted list to reach whichever
@@ -73,6 +120,8 @@ public class GoalsController {
             // in it - which is exactly how this path first produced a 500 instead of a message.
             model.addAttribute("form", form.complete());
             model.addAttribute("errorKey", refusal);
+            model.addAttribute("goalsTyped", unreadable);
+            model.addAttribute("disciplinesRefused", kmRefused);
             addContext(model, userId);
             return "user/goals";
         }

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.hybrx.dto.DietMealTyped;
 import app.hybrx.dto.DietToday;
 import app.hybrx.dto.WrittenDiet;
 import app.hybrx.security.CurrentUserProvider;
@@ -100,20 +101,50 @@ public class DietPlanController {
      * Updates one meal of the current plan without accepting either a plan id or a user id from
      * the request. The day and the ordinal identify a row only inside the authenticated athlete's
      * latest plan; the store validates both again before writing the complete normalized document.
+     *
+     * <p><b>Un rifiuto torna nel pasto che l'ha fatto</b> (26/09, taglio 6, D7a): il redirect porta
+     * all'ancora del pasto ({@code #pasto-MONDAY-1}; {@code ogni} per una scheda di un giorno solo), la
+     * sua piega nasce aperta con quello che era stato scritto ({@link DietMealTyped}) e la frase sopra al
+     * salva. Prima la frase stava in cima alla pagina e i campi tornavano com'erano nel database. Il
+     * modulo porta anche quando è stata scritta la scheda ({@code writtenAt}): una modifica pensata su
+     * una scheda non finisce su quella che l'ha sostituita ({@code DietPlanStore.updateMeal}).
      */
     @PostMapping("/diet/meal")
-    public String updateMeal(@RequestParam(defaultValue = "") String day,
+    public String updateMeal(@RequestParam(value = "writtenAt", required = false) String writtenAt,
+            @RequestParam(defaultValue = "") String day,
             @RequestParam int mealIndex,
             @RequestParam String name,
             @RequestParam(defaultValue = "") String alternative,
             @RequestParam(value = "food", required = false) List<String> foods,
             @RequestParam(value = "amount", required = false) List<String> amounts,
             RedirectAttributes redirect) {
-        boolean updated = store.updateMeal(currentUser.get().id(), day, mealIndex, name,
+        String errorKey = store.updateMeal(currentUser.get().id(), writtenAt, day, mealIndex, name,
                 alternative, foods, amounts);
-        redirect.addFlashAttribute(updated ? "dietSuccess" : "dietError",
-                updated ? "diet.edit.saved" : "diet.edit.error");
-        return "redirect:/diet";
+        String at = anchorOf(day, mealIndex);
+        if (errorKey != null) {
+            redirect.addFlashAttribute("dietMealError", errorKey);
+            redirect.addFlashAttribute("dietMealTyped",
+                    DietMealTyped.of(at, name, foods, amounts, alternative));
+        } else {
+            redirect.addFlashAttribute("dietSuccess", "diet.edit.saved");
+        }
+        return "redirect:/diet#pasto-" + at;
+    }
+
+    /**
+     * Il nome di un pasto nella pagina, dal giorno e dalla posizione che il modulo manda: il giorno solo
+     * se è un giorno della settimana, così niente di scritto a mano arriva nell'indirizzo del redirect.
+     */
+    static String anchorOf(String day, int mealIndex) {
+        String which = "ogni";
+        if (day != null && !day.isBlank()) {
+            try {
+                which = java.time.DayOfWeek.valueOf(day.strip().toUpperCase(java.util.Locale.ROOT)).name();
+            } catch (IllegalArgumentException notADay) {
+                which = "ogni";
+            }
+        }
+        return which + "-" + Math.max(0, mealIndex);
     }
 
     /**

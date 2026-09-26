@@ -1,0 +1,312 @@
+package app.hybrx.view;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import org.springframework.format.support.FormattingConversionService;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.servlet.ModelAndView;
+
+import app.hybrx.config.LocaleConfig;
+import app.hybrx.controller.CurrentAthlete;
+import app.hybrx.controller.GoalsController;
+import app.hybrx.controller.WeightController;
+import app.hybrx.dto.AthleteDiscipline;
+import app.hybrx.dto.AthleteProfile;
+import app.hybrx.dto.GoalsForm;
+import app.hybrx.dto.WeightChart;
+import app.hybrx.dto.WeightTrend;
+import app.hybrx.model.Role;
+import app.hybrx.model.SportType;
+import app.hybrx.security.CurrentUser;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.BodyComposition;
+import app.hybrx.service.UserService;
+import app.hybrx.service.WeightGuardrail;
+import app.hybrx.service.WeightLogService;
+
+/**
+ * Le pagine del corpo rese davvero, per le prove del taglio 6 (26/09): {@code /weight} e
+ * {@code /goals}.
+ *
+ * <p>Come {@link HistoryPages}: <b>il modello lo scrive il controller vero</b>, chiamato per HTTP
+ * ({@code MockMvc}), con i servizi finti che una prova può istruire; i parametri arrivano come li
+ * manda il browser, e il flash di un redirect entra nel modello come lo mette Spring. Con il
+ * convertitore dei decimali dell'applicazione ({@code LocaleConfig.addFormatters}): senza, «62,5» non
+ * si legge qui come si legge in produzione, e una prova sulla virgola proverebbe un'altra cosa.
+ *
+ * <p>I dati sono quelli dell'app di prova: Giulia, 62 kg, un obiettivo di 60.
+ */
+public final class BodyPages {
+
+    public static final UUID ATHLETE = UUID.randomUUID();
+
+    private BodyPages() {
+    }
+
+    /** Il convertitore dei decimali che l'applicazione registra per ogni modulo. */
+    static FormattingConversionService conversions() {
+        FormattingConversionService conversions = new FormattingConversionService();
+        new LocaleConfig(null, null).addFormatters(conversions);
+        return conversions;
+    }
+
+    static CurrentUserProvider signedIn() {
+        CurrentUserProvider current = mock(CurrentUserProvider.class);
+        when(current.get()).thenReturn(new CurrentUser(ATHLETE, "giulia@example.com", "Giulia", Role.USER));
+        return current;
+    }
+
+    /** Il risultato di una richiesta: la vista, il modello, il redirect e il suo flash. */
+    public record Answer(String view, Map<String, Object> model, String redirect,
+            Map<String, Object> flash, int status) {
+    }
+
+    static Answer perform(MockMvc mvc, MockHttpServletRequestBuilder request) {
+        try {
+            MvcResult result = mvc.perform(request).andReturn();
+            ModelAndView view = result.getModelAndView();
+            return new Answer(view == null ? null : view.getViewName(),
+                    view == null ? Map.of() : new HashMap<>(view.getModel()),
+                    result.getResponse().getRedirectedUrl(),
+                    new HashMap<>(result.getFlashMap()), result.getResponse().getStatus());
+        } catch (Exception broken) {
+            throw new IllegalStateException("la richiesta non risponde", broken);
+        }
+    }
+
+    /** {@code /weight}: il controller vero, il servizio del peso finto. */
+    public static final class Weight {
+        public final WeightLogService weights;
+        public final UserService users = mock(UserService.class);
+        public final MockMvc mvc;
+
+        public Weight() {
+            this(mock(WeightLogService.class));
+            giulia();
+        }
+
+        /** Con un servizio del peso dato: quello vero, per vedere che un rifiuto non scrive. */
+        public Weight(WeightLogService weights) {
+            this.weights = weights;
+            when(users.getGoalsForm(ATHLETE)).thenReturn(GoalsForm.of(List.of(), new BigDecimal("60.00")));
+            mvc = MockMvcBuilders.standaloneSetup(new WeightController(weights, users, signedIn()))
+                    .setConversionService(conversions()).build();
+        }
+
+        /** Dieci pesate, l'ultima ieri a 62,00, l'obiettivo a 60. */
+        private void giulia() {
+            LocalDate yesterday = LocalDate.of(2026, 9, 25);
+            when(weights.trendFor(ATHLETE)).thenReturn(new WeightTrend(yesterday, new BigDecimal("62.00"),
+                    new BigDecimal("-0.22"), new BigDecimal("-1.10"), new BigDecimal("60.00"), 10));
+            List<LocalDate> days = java.util.stream.IntStream.range(0, 10)
+                    .mapToObj(week -> yesterday.minusWeeks(9 - week)).toList();
+            List<BigDecimal> kilos = java.util.stream.IntStream.range(0, 10)
+                    .mapToObj(week -> new BigDecimal("64.00").subtract(new BigDecimal("0.22").multiply(BigDecimal.valueOf(week))))
+                    .toList();
+            when(weights.history(ATHLETE)).thenReturn(WeightChart.of(days, kilos, new BigDecimal("60.00")));
+            when(weights.reminderDays(ATHLETE)).thenReturn(Set.of());
+        }
+
+        public Answer get(Map<String, Object> flash, String... params) {
+            MockHttpServletRequestBuilder get = org.springframework.test.web.servlet.request
+                    .MockMvcRequestBuilders.get("/weight");
+            if (!flash.isEmpty()) {
+                get = get.flashAttrs(new HashMap<>(flash));
+            }
+            for (int i = 0; i + 1 < params.length; i += 2) {
+                get = get.param(params[i], params[i + 1]);
+            }
+            return perform(mvc, get);
+        }
+
+        /** Il modulo della pesata, con quello che è stato scritto. */
+        public Answer post(String weightKg) {
+            return perform(mvc, org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                    .post("/weight").param("weightKg", weightKg));
+        }
+    }
+
+    /** {@code /goals}: il controller vero, il servizio degli account finto. */
+    public static final class Goals {
+        public final UserService users = mock(UserService.class);
+        public final MockMvc mvc;
+
+        public Goals() {
+            AthleteProfile profile = mock(AthleteProfile.class);
+            when(profile.heightCm()).thenReturn(new BigDecimal("165"));
+            when(profile.weightKg()).thenReturn(new BigDecimal("62.00"));
+            when(profile.birthDate()).thenReturn(LocalDate.of(1994, 5, 3));
+            CurrentAthlete athlete = mock(CurrentAthlete.class);
+            when(athlete.profile()).thenReturn(Optional.of(profile));
+            when(users.getGoalsForm(ATHLETE)).thenReturn(GoalsForm.of(List.of(), new BigDecimal("60.00"),
+                    List.of(new AthleteDiscipline(SportType.RUNNING, new BigDecimal("12.50"), 3))));
+            when(users.getGoals(ATHLETE)).thenReturn(List.of());
+            when(users.getDisciplines(ATHLETE)).thenReturn(List.of(
+                    new AthleteDiscipline(SportType.RUNNING, new BigDecimal("12.50"), 3)));
+            when(users.updateGoals(any(), any(), any())).thenReturn(null);
+            GoalsController controller = new GoalsController(users, new WeightGuardrail(),
+                    mock(BodyComposition.class), signedIn(), athlete);
+            mvc = MockMvcBuilders.standaloneSetup(controller).setConversionService(conversions()).build();
+        }
+
+        public Answer get() {
+            return perform(mvc, org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/goals"));
+        }
+
+        /**
+         * Il modulo com'è sulla pagina di Giulia (la corsa spuntata con i suoi km e le sue sedute), con
+         * i valori dati a coppie che sostituiscono o aggiungono.
+         */
+        public Answer post(String... values) {
+            Map<String, String> form = new java.util.LinkedHashMap<>();
+            List<SportType> sports = SportType.declarable();
+            for (int i = 0; i < sports.size(); i++) {
+                form.put("disciplines[" + i + "].sport", sports.get(i).id());
+                if (sports.get(i) == SportType.RUNNING) {
+                    form.put("disciplines[" + i + "].selected", "true");
+                    form.put("disciplines[" + i + "].weeklySessions", "3");
+                    form.put("disciplines[" + i + "].weeklyKm", "12,5");
+                }
+            }
+            form.put("targetWeightKg", "60");
+            for (int i = 0; i + 1 < values.length; i += 2) {
+                form.put(values[i], values[i + 1]);
+            }
+            MockHttpServletRequestBuilder post = org.springframework.test.web.servlet.request
+                    .MockMvcRequestBuilders.post("/goals");
+            for (Map.Entry<String, String> field : form.entrySet()) {
+                post = post.param(field.getKey(), field.getValue());
+            }
+            return perform(mvc, post);
+        }
+
+        /** L'indice della corsa nel modulo: quello che il campo dei km porta nel nome. */
+        public static int running() {
+            return SportType.declarable().indexOf(SportType.RUNNING);
+        }
+    }
+
+    /**
+     * La carta del cibo: {@code NutritionController} vero, con il riempitore vero
+     * ({@code NutritionCardModel}) e i servizi finti. La giornata di Giulia: due pasti, 1.060 kcal su
+     * 2.200, il modello configurato.
+     */
+    public static final class Food {
+        public static final UUID YOGURT = UUID.randomUUID();
+        public static final UUID RISO = UUID.randomUUID();
+        public final app.hybrx.service.NutritionService nutrition = mock(app.hybrx.service.NutritionService.class);
+        public final UserService users = mock(UserService.class);
+        public final app.hybrx.service.DashboardCommentService comments =
+                mock(app.hybrx.service.DashboardCommentService.class);
+        public final app.hybrx.controller.NutritionController controller;
+        public final app.hybrx.controller.NutritionCardModel filler;
+
+        public Food() {
+            app.hybrx.dto.NutritionDay.Targets targets =
+                    new app.hybrx.dto.NutritionDay.Targets(2200, 280, 120, 65, false, false);
+            when(nutrition.today(ATHLETE)).thenReturn(new app.hybrx.dto.NutritionDay(LocalDate.of(2026, 9, 26),
+                    List.of(meal(RISO, "Riso, pollo e zucchine", 640, "2026-09-26T11:10:00Z"),
+                            meal(YOGURT, "Yogurt greco, avena e mirtilli", 420, "2026-09-26T06:01:00Z")),
+                    targets));
+            when(nutrition.isEstimateAvailable()).thenReturn(true);
+            when(nutrition.recentDays(ATHLETE)).thenReturn(List.of());
+            when(nutrition.estimatedTargets(ATHLETE)).thenReturn(targets);
+            when(users.getMacroTargets(ATHLETE)).thenReturn(new app.hybrx.dto.MacroTargetForm(null, null, null, null));
+            app.hybrx.service.DailyEnergyService energy = mock(app.hybrx.service.DailyEnergyService.class);
+            when(energy.today(any(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
+                    .thenReturn(new app.hybrx.dto.DailyEnergy(0, false, false));
+            CurrentAthlete athlete = mock(CurrentAthlete.class);
+            when(athlete.profile()).thenReturn(Optional.empty());
+            app.hybrx.controller.PhotoIntake photos = mock(app.hybrx.controller.PhotoIntake.class);
+            when(photos.from(any())).thenReturn(new app.hybrx.controller.PhotoIntake.Taken(List.of(), null));
+            filler = new app.hybrx.controller.NutritionCardModel(nutrition, users, energy, athlete, comments);
+            controller = new app.hybrx.controller.NutritionController(nutrition, users, filler, signedIn(),
+                    mock(app.hybrx.controller.PhotoUploadLimit.class), photos);
+        }
+
+        static app.hybrx.dto.NutritionDay.Entry meal(UUID id, String what, int kcal, String at) {
+            return new app.hybrx.dto.NutritionDay.Entry(id, what, kcal, new BigDecimal("50"),
+                    new BigDecimal("30"), new BigDecimal("10"), app.hybrx.model.NutritionSource.TEXT, false,
+                    java.time.Instant.parse(at));
+        }
+
+        /** La carta come la manda il server a una richiesta HTMX: il nome di vista, risolto. */
+        public static String card(String view, Map<String, Object> model) {
+            Map<String, Object> all = new HashMap<>(model);
+            all.putIfAbsent("when", new AvailableInTheAppTest.Clock(ZoneId.of("Europe/Rome")));
+            return TemplatePages.view(view, all);
+        }
+    }
+
+    /**
+     * {@code /diet}: il controller vero, la scheda e la lettura delle foto finte. Senza scheda,
+     * con la lettura disponibile, se non si dice altro.
+     */
+    public static final class Diet {
+        public final app.hybrx.service.DietVisionService scanner = mock(app.hybrx.service.DietVisionService.class);
+        public final app.hybrx.service.DietPlanStore store = mock(app.hybrx.service.DietPlanStore.class);
+        public final MockMvc mvc;
+
+        public Diet() {
+            app.hybrx.service.AthleteClock clock = mock(app.hybrx.service.AthleteClock.class);
+            when(clock.zoneOf(ATHLETE)).thenReturn(ZoneId.of("Europe/Rome"));
+            when(clock.dayOfEating(ZoneId.of("Europe/Rome"))).thenReturn(LocalDate.of(2026, 9, 26));
+            when(scanner.isAvailable()).thenReturn(true);
+            app.hybrx.controller.DietPlanController controller = new app.hybrx.controller.DietPlanController(
+                    scanner, store, clock, signedIn(), mock(app.hybrx.controller.PhotoUploadLimit.class),
+                    mock(app.hybrx.controller.PhotoIntake.class));
+            mvc = MockMvcBuilders.standaloneSetup(controller).build();
+        }
+
+        public Answer get(Map<String, Object> flash) {
+            MockHttpServletRequestBuilder get = org.springframework.test.web.servlet.request
+                    .MockMvcRequestBuilders.get("/diet");
+            if (!flash.isEmpty()) {
+                get = get.flashAttrs(new HashMap<>(flash));
+            }
+            return perform(mvc, get);
+        }
+
+        /** Una scheda settimanale di due giorni, scritta dal nutrizionista il 20/09 alle 10:15:30,123456. */
+        public static app.hybrx.dto.WrittenDiet plan() {
+            List<app.hybrx.dto.WrittenDiet.Meal> meals = List.of(
+                    new app.hybrx.dto.WrittenDiet.Meal(java.time.DayOfWeek.MONDAY, "Colazione", "07:30",
+                            List.of(new app.hybrx.dto.WrittenDiet.Dish("Fiocchi d'avena", "80 g")), 420, null),
+                    new app.hybrx.dto.WrittenDiet.Meal(java.time.DayOfWeek.MONDAY, "Pranzo", "13:00",
+                            List.of(new app.hybrx.dto.WrittenDiet.Dish("Riso", "100 g"),
+                                    new app.hybrx.dto.WrittenDiet.Dish("Tonno", "120 g")), 640, "Farro 100 g"),
+                    new app.hybrx.dto.WrittenDiet.Meal(java.time.DayOfWeek.SATURDAY, "Pranzo", "13:00",
+                            List.of(new app.hybrx.dto.WrittenDiet.Dish("Pasta", "90 g")), 600, null));
+            return new app.hybrx.dto.WrittenDiet(WRITTEN, 2100, (short) 120, (short) 260, (short) 60, meals,
+                    null, app.hybrx.model.DietPlanSource.SCANNED);
+        }
+
+        public static final java.time.Instant WRITTEN = java.time.Instant.parse("2026-09-20T08:15:30.123456Z");
+    }
+
+    /** Il {@code <main>} di una pagina, risolto come lo risolve il server (con {@code th:field}). */
+    public static String render(String view, Map<String, Object> model) {
+        Map<String, Object> all = new HashMap<>(model);
+        all.putIfAbsent("when", new AvailableInTheAppTest.Clock(ZoneId.of("Europe/Rome")));
+        try {
+            return TheHomeRendersWholeTest.renderMain(view, all);
+        } catch (Exception broken) {
+            throw new IllegalStateException(view + " non si rende", broken);
+        }
+    }
+}

@@ -1097,11 +1097,9 @@ la gara di oggi finita); il percorso del polling che rinfrescava l'anello, morto
 (2026-09-26 (1)).
 
 **In lista dopo il secondo taglio**, ognuna con il perché e cosa succede se non si fa:
-- **Il flash della nutrizione, senza script.** `NutritionController.answer` mette la frase del coach
-  e l'errore del pasto negli attributi flash e rimanda a `/dashboard#nutrition`; lì
-  `DashboardController` chiama `cardModel.putOn(model, id)`, che scrive `null` sopra tutti e due.
-  C'era già prima del taglio; con lo script non si vede, perché la carta si scambia da sola.
-  *Se non si fa:* senza script un pasto rifiutato non dice perché, e la frase su un pasto non arriva.
+- ~~**Il flash della nutrizione, senza script.**~~ Corretto il 26/09 con i difetti del taglio 6
+  (DECISIONI 2026-09-26 (10)): `putOn` non scrive più sopra quello che il flash ha messo, e un rifiuto
+  della carta torna com'era scritto, nella sua piega.
 - **Le frecce della settimana: senza script tornano in cima, e il bersaglio è 24×22.**
   `/dashboard?week=N` non ha l'ancora `#next`, e la settimana adesso sta sotto l'anello, i numeri e
   «Oggi»; e le due frecce sono segni da 24 punti, sotto la misura di un dito (verifiche del 26/09).
@@ -1388,9 +1386,12 @@ da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche
   fa:* senza script l'esercizio nuovo compare, aperto, ma senza la frase.
 - **Gli altri campi decimali dell'applicazione con la virgola.** Il carico di una serie si scrive con la
   virgola dal 26/09 (il tracker, il foglio della scheda, la creazione guidata: `SetFields.WEIGHT_PATTERN`,
-  DECISIONI 2026-09-26 (5)). Restano `type="number"`, dove Chromium in italiano perde la virgola scritta
-  con la tastiera («70,5» diventa 705), il peso del corpo (`/weight`, l'onboarding, il profilo, gli
-  obiettivi), le circonferenze, il passo e i km, e **il recupero del foglio della scheda e della creazione
+  DECISIONI 2026-09-26 (5)), e dallo stesso giorno il peso di `/weight`, il peso target e i km degli
+  obiettivi (`BodyWeightField`, `DisciplineChoice.KM_PATTERN`, DECISIONI 2026-09-26 (10)). Restano
+  `type="number"`, dove Chromium in italiano perde la virgola scritta con la tastiera («70,5» diventa
+  705), il peso del corpo dell'iscrizione e del profilo, il peso target dell'iscrizione, i km
+  dell'iscrizione (`onboarding/sports.html`, lo stesso `DisciplineChoice`), le circonferenze, il passo, e
+  **il recupero del foglio della scheda e della creazione
   guidata** («1,5» fa 15; nel foglio c'è anche un `step="15"` che un recupero da 20 non rispetta, e che il
   salva del foglio scavalca con `formnovalidate`: il recupero del tracker è di testo dal 26/09,
   `SetFields.REST_PATTERN`). La correzione è la stessa - un campo di testo con
@@ -1536,6 +1537,16 @@ taglio.)
 - **Il nome del file scelto, sotto l'area di `/import`, perde `.fit`** («corsa-verifica», non «corsa-verifica.fit»):
   è lo script della foto delle schede, che toglie l'estensione. *Se non si fa:* il nome sotto l'area non è quello
   del file, e due file con lo stesso nome e un'altra estensione non si distinguono.
+
+**In lista dopo i difetti del corpo e del cibo (6, 26/09)**, letti nel codice e non corretti in quel commit;
+ognuna con il «se non si fa». Le correzioni sono in DECISIONI 2026-09-26 (10).
+- **Il doppio tocco su «Salva» del peso in un giorno nuovo**: due `INSERT` sulla stessa chiave
+  `(user_id, weighed_on)`, e il secondo è un 500. Letto nel codice, non riprodotto: la correzione costa una
+  riga (`INSERT … ON CONFLICT (user_id, weighed_on) DO UPDATE` in una query nativa), con la sua IT vista rossa
+  prima. *Se non si fa:* chi tocca due volte «Salva» la mattina della prima pesata del giorno può vedere la
+  pagina d'errore; la pesata è salvata dal primo tocco.
+- **`/weight/reminders?days=FOO` risponde 404**: solo a mano (le caselle mandano i nomi dei giorni). *Se non
+  si fa:* una richiesta scritta a mano riceve «Non trovato» invece di un rifiuto.
 
 ---
 

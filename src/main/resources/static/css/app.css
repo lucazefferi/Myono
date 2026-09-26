@@ -8939,13 +8939,18 @@ input, select, textarea { color-scheme: inherit; }
 .goal { padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
 .goal:last-child { border-bottom: none; }
 /* Le sagome accanto alle discipline e agli obiettivi. Il secondo colore del marchio, che qui dentro
-   vuol dire allenamento: sono elenchi di cose che si allenano, non di comandi da premere. */
+   vuol dire allenamento: sono elenchi di cose che si allenano, non di comandi da premere. Nel suo
+   gemello da leggere (26/09, taglio 6, D8): --accent-2 nudo con volt nel chiaro e' rgb(242,244,247),
+   e le sagome erano bianche su bianco, qui e nell'iscrizione, che usa le stesse classi. Nel buio il
+   gemello e' lo stesso colore. La tinta si dichiara qui, perche' vinca anche su .ico-training e
+   .ico-intake, che ne portano una loro. */
 .discipline-pick .ico,
 .goal-pick .ico {
+  --ico-tint: var(--accent-2-text);
   width: 18px;
   height: 18px;
   flex: 0 0 auto;
-  color: var(--ico-tint, var(--accent-2));
+  color: var(--ico-tint);
 }
 
 .goal-pick {
@@ -9810,22 +9815,31 @@ body.is-dragging-session * {
   letter-spacing: .5px;
 }
 /* La linea non ha riempimento: e' una spezzata aperta, e senza questo il browser la chiude e la
-   colora di nero. */
+   colora di nero. La linea e i punti nell'accento da leggere (26/09, taglio 6, D8): l'accento nudo
+   con volt nel chiaro e' rgb(215,255,46) sul bianco, con tiffany rgb(46,230,223). Nel buio e' lo
+   stesso colore di prima. */
 .weight-line {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--accent-text);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-.weight-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; }
+.weight-dot { fill: var(--accent-text); stroke: var(--bg); stroke-width: 1.5; }
 /*
-  L'obiettivo, in verde e piu' sottile della linea del peso.
+  L'obiettivo, in verde, piu' sottile della linea del peso, e tratteggiato.
 
   Verde perche' e' l'unico colore di questa applicazione che vuol dire "arrivato" e non appartiene a
-  nessuna disciplina, e perche' il colore e' l'unica cosa che la distingue: non puo' essere
-  tratteggiata, dato che il tratteggio serve gia' a disegnarla da sinistra a destra. Piu' sottile e
-  un po' trasparente per la stessa ragione - e' una soglia, non una seconda serie di dati.
+  nessuna disciplina. Piu' sottile e un po' trasparente perche' e' una soglia, non una seconda serie
+  di dati.
+
+  TRATTEGGIATO DAL 26/09 (taglio 6, D8): con la linea del peso nell'accento da leggere, la tavolozza
+  verde nel chiaro da' #168044 alla linea e #1a7f37 all'obiettivo, e il colore era l'unica cosa che le
+  distingueva. Il tratteggio serve anche a disegnarla da sinistra a destra (pathLength="100" e lo
+  scostamento da 100 a 0, come la linea del peso), quindi e' uno solo, scritto qui: venticinque tratti
+  da 2 su 2 - i primi cento - e poi un vuoto di cento. Con lo scostamento a 100 si vede il vuoto, a 0 i
+  tratti: la riga corre da sinistra a destra con i suoi tratti, e da ferma e' tratteggiata. Qui e non
+  nell'attributo, che una regola del foglio vince.
 
   Il colore non passa dall'accento: l'accento cambia con il tema scelto dall'atleta, e un obiettivo
   che diventa rosa o arancione a seconda della giornata smette di essere riconoscibile a colpo
@@ -9834,6 +9848,8 @@ body.is-dragging-session * {
 .weight-target-line {
   stroke: var(--ok);
   stroke-width: 1.5;
+  stroke-dasharray: 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+    2 2 2 2 2 2 2 2 2 2 0 100;
   opacity: .85;
 }
 
@@ -9924,16 +9940,21 @@ body.is-dragging-session * {
   those are the two things somebody checks before deciding whether they have time to cook it.
 */
 .diet-lead { margin: 0 0 12px; font-size: 13px; line-height: 1.5; }
+/* Il filo del messaggio di Davide nell'accento da leggere, che segue la tavolozza (26/09, taglio 6,
+   D8): era --tiffany scritto a mano, con ogni tavolozza. */
 .diet-disclaimer {
   margin: 14px 0 0;
   padding: 10px 12px;
-  border-left: 2px solid var(--tiffany);
+  border-left: 2px solid var(--accent-text);
   border-radius: 0 8px 8px 0;
   background: var(--field);
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--mut);
 }
+/* L'icona della carta «Chi scrive un piano»: il segno del cibo porta il terzo colore (.ico-intake), che
+   con volt nel chiaro e' quasi bianco. Una sagoma generica prende l'accento del testo (26/09, taglio 6). */
+.diet-professional .card-title-row > .ico { --ico-tint: var(--accent-text); }
 .diet-totals {
   display: flex;
   flex-wrap: wrap;

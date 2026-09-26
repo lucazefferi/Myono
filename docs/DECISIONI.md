@@ -230,6 +230,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (17) — La stima del pasto non si butta per colpa del suo commento
 - 2026-09-25 (18) — Il tempo di un'attività è quello in movimento, o quello effettivo, scritto dall'atleta
 - 2026-09-25 (21) — La barra delle calorie: il netto sull'obiettivo, e un numero arancione oltre il 100%
+- 2026-09-26 (10) — Prima di corpo e cibo, i difetti: il rifiuto della carta del cibo che non arrivava, la virgola nel peso e nei km, il pasto della scheda che si perdeva, i colori che sparivano nel chiaro
 
 ### Interfaccia e marchio
 
@@ -22219,3 +22220,115 @@ grafici di una corsa; la frase dei grafici che si contraddice su una palestra da
 toglie la riga senza dire niente; «Elimina attività» senza conferma senza script; l'import di un'attività
 eliminata che resta «Importata»; il nome del file scelto senza `.fit`. L'errore htmx di `nutrition-card.html`
 era già in lista.
+
+## 2026-09-26 (10) — Prima di corpo e cibo, i difetti: il rifiuto della carta del cibo che non arrivava, la virgola nel peso e nei km, il pasto della scheda che si perdeva, i colori che sparivano nel chiaro
+
+Il primo passo del taglio 6 (corpo e cibo: `/weight`, `/diet` con il monitor che arriva dalla home, `/goals`;
+DA-FARE §23, `docs/lavoro/mock-mobile/PIANO.md`): **prima i difetti, in un commit loro, poi il ridisegno**,
+come il 4b e il 5. Il piano del taglio è stato attaccato da due scettici (la pagina; il server, le prove e i
+documenti) e le loro critiche sono accolte per intero. Ogni difetto è riprodotto - sull'app di prova dove i
+dati lo permettevano, nel codice e con una prova a runtime dove no (sull'app di prova il modello non c'è, e
+Giulia non ha una scheda alimentare) - e visto rosso prima della correzione. Qui niente del disegno cambia.
+
+**Prima, e ora.**
+- **Senza script un rifiuto della carta del cibo non si vedeva, e la frase del coach su un pasto non
+  arrivava** (D1; era in DA-FARE §23 dal secondo taglio). «Imposta i miei obiettivi» con 90000 kcal: si
+  tornava su `/dashboard#nutrition` senza un avviso, con 2200 nel campo e la piega chiusa.
+  `NutritionController` metteva la frase in flash e `NutritionCardModel.putOn` la riscriveva a `null`. Ora
+  il riempitore **non scrive sopra a niente**: la frase e il parere li mette chi li ha (il flash, o il
+  controller prima di chiamarlo), e il riempitore legge.
+- **Un rifiuto tornava con i valori del database, con la piega chiusa e la frase in cima alla carta** (D2,
+  D3). Gli obiettivi respinti tornavano con 2200 e 120 (i numeri salvati), e con lo script la frase stava 41
+  punti sopra lo schermo; un pasto respinto tornava con il campo vuoto; una correzione respinta tornava
+  chiusa, con dentro la descrizione di prima. Ora il rifiuto torna **nella piega che l'ha fatto, aperta, con
+  quello che era stato scritto** (`macroTyped`, `mealTyped`, `fixTyped`) e la frase sopra al bottone, con
+  `data-arrive-here`; con lo script e senza. Quale piega lo dice il metodo che risponde
+  (`nutritionSheet`), mai il browser. **Quello che torna è tagliato** un carattere oltre il campo prima del
+  flash e del modello (S-201; critica del server, E4): il modulo del pasto è multipart, e il tetto dei
+  moduli lì non vale - un testo da un megabyte tornava intero nella sessione. `MacroTargetForm` si
+  serializza, come ogni modulo che va in flash. La parte con lo script di questa correzione è provvisoria:
+  il ridisegno (la (11)) porta pasto, correzione e obiettivi in fogli, e un rifiuto non scambierà più la carta.
+- **Il peso con la virgola** (D4). `/weight`: in un campo numerico Chromium in italiano perdeva la virgola,
+  «62,5» diventava 625 (fermato con «Il valore deve essere ≤ 400», senza dire che era la virgola) e **«7,5»
+  diventava 75, salvato**; il campo mostrava «62.00». `/goals`: il peso target «60,5» era 605, e **i km
+  «12,5» erano 125, validi, salvati in silenzio**. E il server faceva il contrario: la virgola la legge, ma
+  «abc» sulla pesata era la pagina «Non trovato» e sugli obiettivi un 400; e accettava «٦٢», «6.25e1», «+62».
+  Ora i tre campi sono di testo con `inputmode="decimal"`: la pesata e il peso target con **una forma sola
+  per la pagina e il server** (`BodyWeightField.PATTERN`, cifre ASCII, al più due decimali) e il valore
+  scritto come si legge («62», «62,5»: la regola del carico, `SetDescription.kg`), i km con
+  `DisciplineChoice.KM_PATTERN`. Il server **guarda la forma prima del numero**: quello che non si legge è
+  rifiutato con una frase sua (`weight.error.unreadable`, `goals.error.targetWeightInvalid`,
+  `goals.error.kmInvalid`) e torna nel campo com'era scritto, e niente si scrive. Oltre i 2000 km, che prima
+  `DisciplineChoice.within` toglieva in silenzio, è un rifiuto. **I km non portano `pattern`**: stanno
+  dentro «Cosa alleni?», piegata per chi ha già risposto, e un campo che il browser rifiuta dentro una piega
+  chiusa non si può nemmeno segnalare (critica della pagina, E14); li rifiuta il server, che riapre la piega.
+  Il testo respinto degli obiettivi torna in un attributo a parte (`goalsTyped`, per disciplina e non per
+  indice), perché `GoalsForm` e `DisciplineChoice` sono anche dell'iscrizione e **non cambiano tipo**; e un
+  modulo che non si è convertito non arriva mai a `updateGoals`.
+- **`/diet` senza la lettura delle foto nominava un bottone che non c'era** (D5): «Fotografa quello che ti ha
+  dato il tuo nutrizionista con il bottone qui sopra», sopra a niente. Ora la frase ha due forme.
+- **Senza il modello «Registra un pasto» spariva e nessuno diceva perché** (D6). Ora la carta lo dice, con la
+  frase della stima non disponibile, corretta: diceva «al momento», e l'unica strada che la dà è «nessun
+  fornitore su questa installazione».
+- **Il pasto di una scheda alimentare** (D7). Un rifiuto tornava su `/diet` con la frase in cima e la piega
+  chiusa, i campi com'erano nel database: ora torna all'ancora del pasto (`#pasto-MONDAY-1`), aperto, con
+  quello che era stato scritto (`DietMealTyped`). **Due modifiche nello stesso istante si cancellavano**:
+  `DietPlanStore.updateMeal` legge il JSON, cambia un pasto e riscrive tutto, e la seconda a chiudere
+  rimetteva il pasto della prima - ora la riga si legge con `PESSIMISTIC_WRITE`, con l'atleta nella query
+  (`DietPlanRepository.lockCurrent`), e la seconda aspetta la prima. **E una modifica poteva finire su
+  un'altra scheda**: il modulo manda giorno e posizione, e se la scheda era stata sostituita da una scansione
+  in un'altra scheda del browser la modifica finiva sul pasto N di quella nuova. Ora il modulo porta **quando
+  è stata scritta la scheda** (`writtenAt`, `Instant.toString()`: una versione, non un'identità - la
+  decisione del 28/08 vuole dal browser solo giorno e posizione), confrontato a piena precisione (critica del
+  server, E7: al secondo, ogni modifica normale sarebbe stata «cambiata»), e il servizio risponde
+  `diet.edit.stale`; anche quando la riga è sparita mentre si aspettava il lucchetto. `updateMeal` restituisce
+  la chiave del rifiuto, non un `boolean`.
+- **Colori che sparivano nel chiaro, e uno scritto a mano** (D8, misurati con `getComputedStyle`): la linea e i
+  punti del peso in `--accent` (volt `rgb(215,255,46)` sul bianco), le sagome delle discipline e degli
+  obiettivi in `--accent-2` nudo (con volt bianco su bianco, anche nell'iscrizione), il filo del messaggio di
+  Davide su `/diet` in `--tiffany` con ogni tavolozza, l'icona della sua carta in `--accent-3`. Ora i gemelli
+  da leggere: `--accent-text` per la linea, i punti, il filo e l'icona; **`--accent-2-text` per le sagome**, che
+  nel buio restano quelle di prima (critica della pagina, E6: `--accent-text` le avrebbe cambiate anche nel
+  buio e tolto il significato scritto, «il secondo colore vuol dire allenamento»). **E la linea dell'obiettivo
+  è tratteggiata**: con la tavolozza verde nel chiaro la linea del peso diventava `#168044` e l'obiettivo
+  `--ok` è `#1a7f37`, e il colore era l'unica cosa che le distingueva (E7). Il tratteggio è anche quello che la
+  disegna da sinistra a destra: venticinque tratti e poi un vuoto di cento, sullo stesso `pathLength`. Cambia
+  anche l'onboarding delle discipline nel chiaro: è la stessa regola, sulle stesse classi.
+- **Dopo un pasto il parere del coach spariva dalla carta** (D9): la carta scambiata non aveva il parere
+  salvato. Ora il riempitore lo mette, se nessuno l'ha già messo (la home mette quello di tutti i riquadri), e
+  non tocca `boxPending`: una carta scambiata non chiede un parere nuovo (critica del server, E1).
+- **Frasi e commenti che dicevano il falso** (D10): `goals.intro` («la dashboard mostra le sezioni
+  corrispondenti»: gli obiettivi non accendono più niente) e il commento di `DashboardController` che lo
+  raccontava; il javadoc di `WeightChart` («on an axis from 0 to 100 kg», «fifteen kilogrammes either side»:
+  sono ±5 kg a passi di 2) e il commento di `weight/index.html`; SPECIFICA RF-13 «dopo le 05:00» (04:00 dal
+  25/09); la conferma della X di un pasto («dal piano nutrizionale di oggi»: è il diario dei pasti); e i
+  commenti che davano S-085 ancora aperto (`DashboardBox`, `DashboardCommentService`, `box-comment.html`),
+  corretto da tempo (critica del server, E9).
+
+**Le prove**, viste rosse sul codice di prima (il registro del lavoro, `corpo-rosso.log`), per HTTP o con il
+controller vero dove un valore scritto conta: `TheBodyWeightTakesACommaTest` (la forma, i campi resi, «abc»,
+«٦٢», «6.25e1», «+62» rifiutati senza 404 e **la pesata di oggi e il peso del profilo uguali dopo**, sul servizio
+vero; «625» fuori scala che non scrive; gli obiettivi con «abc» e i km sbagliati, `updateGoals` mai chiamato),
+due casi in `TheHomeRendersWholeTest` (il giro intero senza script: il controller vero, il suo flash, la home
+resa), `ARefusedTargetComesBackAsTypedTest` (con lo script, senza, e **l'account uguale dopo un rifiuto** di
+`updateMacroTargets`, che scrive senza `save`), `ARefusedMealKeepsItsWordsTest`,
+`TheMonitorSaysWhenMealsCannotBeEstimatedTest`, `TheCoachStaysAfterAMealTest`, `AnEmptyDietSaysWhatIsThereTest`,
+`ADietMealEditComesBackAsTypedTest`, `AMealEditDoesNotLandOnANewerPlanTest` (sequenziale: una prova del
+servizio, non una IT), **`TwoDietMealEditsBothLandIT`** (le due transazioni intrecciate su PostgreSQL, eseguita
+con failsafe: rossa sul codice di prima, *Tests run: 1, Failures: 1, Skipped: 0*, poi verde),
+`TheBodyAndFoodColoursReadInTheLightTest` (chiesto alla cascata, `Cascade`) e `TheBodyPagesSayWhatIsTrueTest`.
+Nuovo in `src/test` il modello delle pagine `BodyPages`, con i controller veri. Riscritte con la ragione nuova:
+`WeightTargetFieldTest` (il campo contato sulla pagina resa: il nome è scritto a mano, non più `th:field`) e
+`DashboardShapeTest` (la piega del pasto si apre per il parere e per un rifiuto suo).
+
+**Non fatto, di proposito.**
+- La parte con lo script dei rifiuti della carta (D2, D3) è quella che il ridisegno sostituisce con i fogli;
+  qui è il minimo che rende vera la regola «un rifiuto torna com'era scritto».
+- **Il doppio tocco su «Salva» del peso in un giorno nuovo** (due `INSERT` sulla stessa chiave, il secondo un
+  500): letto, non riprodotto; `record` non ha cambiato firma, e la correzione vuole la sua IT. In DA-FARE §23
+  con `/weight/reminders?days=FOO` (404, solo a mano).
+- La virgola nell'iscrizione e nel profilo (il peso, il peso target, i km di `onboarding/sports.html`): sono i
+  tagli 9 e 10. La voce di DA-FARE §23 li nomina.
+- Il filo di Davide e l'icona della sua carta cambiano anche nel buio (`--accent-text` è l'accento pieno): la
+  regola di casa per una sagoma generica e un filo sul chiaro; nel buio il colore è quello della tavolozza e
+  non più il tiffany per tutte.

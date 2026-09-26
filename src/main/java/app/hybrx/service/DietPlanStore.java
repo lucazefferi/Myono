@@ -36,6 +36,12 @@ public class DietPlanStore {
 
     private static final Logger log = LoggerFactory.getLogger(DietPlanStore.class);
 
+    /** A meal edit that could not be applied: the fields, or a plan that is not there. */
+    static final String EDIT_ERROR = "diet.edit.error";
+
+    /** The plan on file is not the one the page showed: replaced, or gone. */
+    static final String STALE = "diet.edit.stale";
+
     private final DietPlanRepository plans;
     private final IdGenerator ids;
     private final ObjectMapper json;
@@ -90,15 +96,30 @@ public class DietPlanStore {
      * <p>The browser sends a canonical day and an ordinal within that day, never a database id.
      * Both are resolved only after selecting the current row by tenant id. Food names and amounts
      * are sanitized with the same one-line rule used for Vision output and bounded by the DTO
-     * limits before the complete JSON document is replaced atomically.
+     * limits before the complete JSON document is written back.
+     *
+     * <p><b>La scheda si legge sotto lucchetto, e deve essere quella che la pagina mostrava</b> (26/09,
+     * taglio 6, D7). Riscrivere il documento intero era atomico e perdeva lo stesso le modifiche: due
+     * pasti cambiati nello stesso istante leggevano la stessa scheda, e la seconda a chiudere rimetteva
+     * il pasto della prima. Ora la riga si legge con {@code PESSIMISTIC_WRITE}
+     * ({@link DietPlanRepository#lockCurrent}), e la seconda aspetta la prima e legge quello che ha
+     * scritto. E il modulo porta quando è stata scritta la scheda che mostrava ({@code writtenAt},
+     * {@code Instant.toString()}, confrontato a piena precisione): se la scheda corrente è un'altra -
+     * sostituita da una scansione in un'altra scheda del browser - la modifica non finisce sul pasto N
+     * della scheda nuova, e la risposta è {@code diet.edit.stale}. Anche quando la riga è sparita
+     * mentre si aspettava il lucchetto: dopo l'attesa PostgreSQL non restituisce la scheda nuova ma
+     * niente, ed è la stessa cosa.
+     *
+     * @param writtenAt quando è stata scritta la scheda che la pagina mostrava, come l'ha scritta
+     * @return null when the meal was saved, or the message key of the refusal
      */
     @Transactional
-    public boolean updateMeal(UUID userId, String dayValue, int mealIndex, String name,
+    public String updateMeal(UUID userId, String writtenAt, String dayValue, int mealIndex, String name,
             String alternative, List<String> foods, List<String> amounts) {
         if (mealIndex < 0 || foods == null || amounts == null || foods.isEmpty()
                 || foods.size() != amounts.size()
                 || foods.size() > WrittenDiet.MAX_DISHES_PER_MEAL) {
-            return false;
+            return EDIT_ERROR;
         }
 
         DayOfWeek day = null;
@@ -106,13 +127,13 @@ public class DietPlanStore {
             try {
                 day = DayOfWeek.valueOf(dayValue.strip().toUpperCase(java.util.Locale.ROOT));
             } catch (IllegalArgumentException invalidDay) {
-                return false;
+                return EDIT_ERROR;
             }
         }
 
-        DietPlan stored = plans.findFirstByUserIdOrderByCreatedAtDesc(userId).orElse(null);
-        if (stored == null) {
-            return false;
+        DietPlan stored = plans.lockCurrent(userId).orElse(null);
+        if (stored == null || !stored.getCreatedAt().equals(instantOf(writtenAt))) {
+            return STALE;
         }
 
         WrittenDiet current;
@@ -120,10 +141,10 @@ public class DietPlanStore {
             current = json.readValue(stored.getPlanJson(), WrittenDiet.class);
         } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException unreadable) {
             log.warn("Stored diet plan for user {} could not be edited: {}", userId, unreadable.toString());
-            return false;
+            return EDIT_ERROR;
         }
         if (current.meals() == null || current.meals().isEmpty()) {
-            return false;
+            return EDIT_ERROR;
         }
 
         int target = -1;
@@ -138,18 +159,18 @@ public class DietPlanStore {
             }
         }
         if (target < 0) {
-            return false;
+            return EDIT_ERROR;
         }
 
         String safeName = requiredLine(name, WrittenDiet.MAX_NAME);
         if (safeName == null) {
-            return false;
+            return EDIT_ERROR;
         }
         List<WrittenDiet.Dish> dishes = new ArrayList<>();
         for (int i = 0; i < foods.size(); i++) {
             String food = requiredLine(foods.get(i), WrittenDiet.MAX_FOOD);
             if (food == null) {
-                return false;
+                return EDIT_ERROR;
             }
             dishes.add(new WrittenDiet.Dish(food, optionalLine(amounts.get(i), WrittenDiet.MAX_AMOUNT)));
         }
@@ -165,13 +186,25 @@ public class DietPlanStore {
 
         String document = serialize(userId, changed);
         if (document == null) {
-            return false;
+            return EDIT_ERROR;
         }
         stored.replacePlanJson(document);
         plans.save(stored);
         log.info("Updated meal {} of day {} in the eating plan for user {}",
                 mealIndex, day == null ? "EVERY_DAY" : day, userId);
-        return true;
+        return null;
+    }
+
+    /** The version the form carried, or null when it is not one. */
+    private static java.time.Instant instantOf(String writtenAt) {
+        if (writtenAt == null || writtenAt.isBlank()) {
+            return null;
+        }
+        try {
+            return java.time.Instant.parse(writtenAt.strip());
+        } catch (java.time.format.DateTimeParseException notAnInstant) {
+            return null;
+        }
     }
 
     private String requiredLine(String value, int max) {

@@ -15,7 +15,7 @@
             sections.
         </p>
 
-        <div class="alert alert-error" th:if="${errorKey}"
+        <div class="alert alert-error" th:if="${errorKey}" data-arrive-here
              th:text="#{${errorKey}(${minimumSafeWeightKg})}">That target is too low.</div>
         <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
 
@@ -56,8 +56,10 @@
           (disciplinesUnset). Somebody answering it for the first time meets it open and answers it;
           everybody else sees one row that says it is there and can be changed.
         */-->
+        <!--/* E aperta anche quando il server rifiuta dei km: il campo sbagliato e' qui dentro, e una
+             frase sopra una piega chiusa manda a cercarlo (26/09, taglio 6). */-->
         <details class="card card-fold discipline-card" id="disciplines"
-                 th:attr="open=${disciplinesUnset} ? 'open' : null">
+                 th:attr="open=${disciplinesUnset or disciplinesRefused == true} ? 'open' : null">
             <summary>
                 <span class="session-detail-mark" aria-hidden="true"></span>
                 <span th:text="#{field.disciplines}">What do you train?</span>
@@ -119,9 +121,21 @@
                     </span>
                     <!--/* I chilometri solo su corsa e trail: nessuno si da' un totale settimanale
                          di camminata. */-->
+                    <!--/* Di testo, con la virgola (26/09, taglio 6): era type="number", e in
+                         Chromium italiano «12,5» diventava 125, valido, salvato in silenzio. Senza
+                         pattern di proposito: sta dentro una piega chiusa, dove un campo che il
+                         browser rifiuta non si puo' nemmeno segnalare. Lo rifiuta il server
+                         (DisciplineChoice.unreadableKm), che riapre la piega con il testo scritto. Il
+                         nome e l'id scritti a mano e non th:field: th:field scrive il valore con il
+                         punto e gli zeri («12.50»). */-->
                     <span class="discipline-target" th:if="${row.weeklyKmAsked}">
-                        <input type="number" step="0.5" min="0" max="2000"
-                               th:field="*{disciplines[__${i.index}__].weeklyKm}"
+                        <input type="text" inputmode="decimal" autocomplete="off"
+                               th:name="|disciplines[${i.index}].weeklyKm|"
+                               th:id="|disciplines${i.index}.weeklyKm|"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).WEEKLY_KM}"
+                               th:value="${goalsTyped != null and goalsTyped.containsKey(row.sport)
+                                         ? goalsTyped.get(row.sport)
+                                         : T(app.hybrx.dto.DisciplineChoice).kmForInput(row.weeklyKm, #locale)}"
                                th:attr="aria-label=#{field.weeklyKm}">
                         <span class="discipline-unit" th:text="#{unit.kmPerWeek}">km / week</span>
                     </span>
@@ -250,8 +264,18 @@
             */-->
             <span class="goal-target goal-target-weight">
                 <label for="targetWeightKg" th:text="#{goals.targetWeight}">Target weight</label>
-                <input type="number" id="targetWeightKg" step="0.1" min="30" max="400"
-                       th:field="*{targetWeightKg}"
+                <!--/* Di testo, con la virgola, come la pesata di /weight e con la stessa forma
+                     (BodyWeightField): in un campo numerico «60,5» diventava 605. Il nome scritto a
+                     mano e non th:field, per scrivere il valore come si legge («60,5», non «60.50»);
+                     dopo un rifiuto torna quello che era stato scritto. */-->
+                <input type="text" id="targetWeightKg" name="targetWeightKg" inputmode="decimal"
+                       autocomplete="off"
+                       th:pattern="${T(app.hybrx.dto.BodyWeightField).PATTERN}"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_WEIGHT}"
+                       th:title="#{goals.error.targetWeightInvalid}"
+                       th:value="${goalsTyped != null and goalsTyped.containsKey('targetWeightKg')
+                                 ? goalsTyped.get('targetWeightKg')
+                                 : T(app.hybrx.dto.BodyWeightField).forInput(form.targetWeightKg, #locale)}"
                        th:attr="placeholder=#{goals.targetWeight.placeholder}">
                 <span class="goal-unit">kg</span>
                 <!--/* The floor, stated up front. A guardrail the athlete can see coming is

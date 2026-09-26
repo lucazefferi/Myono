@@ -1,13 +1,19 @@
 package app.hybrx.controller;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 
+import app.hybrx.dto.BoxAdvice;
 import app.hybrx.dto.CalorieBalance;
+import app.hybrx.dto.MacroTargetForm;
+import app.hybrx.model.DashboardBox;
 import app.hybrx.service.DailyEnergyService;
+import app.hybrx.service.DashboardCommentService;
 import app.hybrx.service.NutritionService;
 import app.hybrx.service.UserService;
 
@@ -15,7 +21,7 @@ import app.hybrx.service.UserService;
  * Everything the nutrition card reads, put on the model in one place.
  *
  * <p>It exists because of a bug this codebase has already shipped once and would ship again. The card
- * is drawn from two controllers — the dashboard renders it with the page, and every action on it
+ * is drawn from two controllers — the page that holds it renders it, and every action on it
  * (logging, correcting, deleting, editing targets) swaps the fragment back on its own — so an
  * attribute added to one and not the other produces a control that is present on load and vanishes
  * the moment the athlete uses it. That is precisely how the photo button disappeared: it was added to
@@ -39,36 +45,43 @@ public class NutritionCardModel {
     private final UserService users;
     private final DailyEnergyService dailyEnergy;
     private final CurrentAthlete athlete;
+    private final DashboardCommentService comments;
 
     public NutritionCardModel(NutritionService nutrition, UserService users,
-            DailyEnergyService dailyEnergy, CurrentAthlete athlete) {
+            DailyEnergyService dailyEnergy, CurrentAthlete athlete, DashboardCommentService comments) {
         this.nutrition = nutrition;
         this.users = users;
         this.dailyEnergy = dailyEnergy;
         this.athlete = athlete;
-    }
-
-    /** The card as the page draws it: no error to show, and no sentence about a meal just logged. */
-    public void putOn(Model model, UUID userId) {
-        putOn(model, userId, null, null);
+        this.comments = comments;
     }
 
     /**
-     * The card after an action on it: with an error to show, or the coach's sentence about the meal
-     * that was just logged.
+     * The card, on the model: what the day holds, and whatever an action on it has already said.
      *
-     * @param errorKey a message key to show above the card, or null
-     * @param advice one sentence about the meal just logged, or null - it is shown once and never
-     *               stored, so it is here and nowhere else
+     * <p><b>Chi scrive per ultimo vince, quindi qui non si scrive sopra a niente</b> (26/09, taglio 6,
+     * D1). La frase di un rifiuto ({@code nutritionError}) e il parere su un pasto appena registrato
+     * ({@code nutritionAdvice}) li mette chi li ha: il flash di un redirect, prima che il controller
+     * della pagina parta, o {@code NutritionController} prima di chiamare questo metodo. Prima questo
+     * metodo li riscriveva a {@code null}, e senza script un rifiuto della carta tornava sulla home
+     * senza una parola: la piega chiusa, i numeri di prima.
+     *
+     * <p>Per la stessa ragione i bersagli del modulo sono quelli arrivati quando il server li ha
+     * rifiutati ({@code macroTyped}, D2): un rifiuto torna com'era scritto, non con i numeri del
+     * database. E il parere del coach sul cibo (D9) si mette solo se nessuno l'ha già messo: la home
+     * mette quello di tutti i riquadri, e la carta scambiata dopo un pasto il suo, altrimenti il
+     * parere del mattino spariva al primo pasto registrato. {@code boxPending} qui non si tocca: una
+     * carta scambiata non chiede un parere nuovo.
      */
-    public void putOn(Model model, UUID userId, String errorKey, String advice) {
+    public void putOn(Model model, UUID userId) {
         var today = nutrition.today(userId);
         model.addAttribute("nutrition", today);
         model.addAttribute("nutritionEstimateAvailable", nutrition.isEstimateAvailable());
         // What the edit form needs: the athlete's own ceilings to fill the boxes, and the untouched
         // estimate as each placeholder, so they can see the number they are replacing.
         model.addAttribute("nutritionEstimate", nutrition.estimatedTargets(userId));
-        model.addAttribute("macroTargets", users.getMacroTargets(userId));
+        model.addAttribute("macroTargets", model.getAttribute("macroTyped") instanceof MacroTargetForm typed
+                ? typed : users.getMacroTargets(userId));
         model.addAttribute("nutritionHistory", nutrition.recentDays(userId));
         // Quanto è costato allenarsi oggi, perché la carta lo tolga da quello che ha mangiato.
         //
@@ -82,7 +95,13 @@ public class NutritionCardModel {
                 today.totalKcal(),
                 dailyEnergy.today(userId, athlete.profile().orElse(null),
                         athlete.stravaConnection() != null).trainedKcal()));
-        model.addAttribute("nutritionError", errorKey);
-        model.addAttribute("nutritionAdvice", advice);
+        if (!model.containsAttribute("boxComments")) {
+            Map<DashboardBox, BoxAdvice> food = new EnumMap<>(DashboardBox.class);
+            BoxAdvice advice = comments.stored(userId).get(DashboardBox.NUTRITION);
+            if (advice != null) {
+                food.put(DashboardBox.NUTRITION, advice);
+            }
+            model.addAttribute("boxComments", food);
+        }
     }
 }

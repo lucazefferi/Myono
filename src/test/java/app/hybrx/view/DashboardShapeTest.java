@@ -171,6 +171,11 @@ class DashboardShapeTest {
      * coach's sentence about the plate just logged, and any failure to read it, both arrive on the
      * swap that logged the meal — inside this fold. A reply that lands inside something the athlete
      * has to reopen is a reply nobody sees.
+     *
+     * <p>Since 26/09 (taglio 6, D2/D3) the fold opens for the advice and for a refusal of <em>this</em>
+     * fold ({@code nutritionSheet == 'pasto'}), not for any error: a refused target or correction opens
+     * its own fold, and the sentence is read there. The refusal coming back as typed is rendered for
+     * real in {@code ARefusedMealKeepsItsWordsTest}.
      */
     @Test
     @DisplayName("the meal form is folded, and unfolds when it has an answer in it")
@@ -179,7 +184,7 @@ class DashboardShapeTest {
 
         assertThat(fragment).contains("<details class=\"meal-log\"");
         assertThat(fragment).contains(
-                "th:attr=\"open=${nutritionAdvice != null or nutritionError != null} ? 'open' : null\"");
+                "th:attr=\"open=${nutritionAdvice != null or nutritionSheet == 'pasto'} ? 'open' : null\"");
         assertThat(fragment)
                 .as("the four bars stay open: they are what the card is for")
                 .contains("<ul class=\"macro-list\" data-when-seen>");

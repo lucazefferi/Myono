@@ -114,6 +114,49 @@ public class DisciplineChoice {
     private static final int MAX_WEEKLY_KM = 2000;
 
     /**
+     * I km a settimana come si scrivono sulla pagina degli obiettivi: fino a quattro cifre, la virgola o
+     * il punto, al più due decimali. Solo cifre ASCII, come {@link BodyWeightField#PATTERN}.
+     *
+     * <p>Il campo era {@code type="number"}, e Chromium in italiano perde la virgola: «12,5» diventava
+     * 125, un numero valido, salvato in silenzio (26/09, taglio 6). Ora è di testo e il server controlla
+     * la forma prima di leggerla ({@link #unreadableKm}). Sulla pagina il campo <b>non porta</b> questo
+     * {@code pattern}: sta dentro «Cosa alleni?», una piega chiusa per chi ha già risposto, e un campo
+     * che il browser rifiuta dentro una piega chiusa non si può nemmeno segnalare - il modulo non parte
+     * e non dice niente ({@code src/main/resources/templates/CLAUDE.md}). Il rifiuto lo fa il server,
+     * che rimanda la pagina con la piega aperta e il testo scritto.
+     *
+     * <p>L'iscrizione ({@code onboarding/sports.html}) ha ancora il campo numerico: è il taglio 10.
+     */
+    public static final String KM_PATTERN = "[0-9]{1,4}([.,][0-9]{1,2})?";
+
+    private static final java.util.regex.Pattern KM_SHAPE = java.util.regex.Pattern.compile(KM_PATTERN);
+
+    /**
+     * Qualcosa è stato scritto nei km, e non è una distanza che questo server scrive: una forma che
+     * non è {@link #KM_PATTERN}, o più di {@value #MAX_WEEKLY_KM} km (che {@code within} avrebbe
+     * tolto in silenzio). Il vuoto non lo è: vuol dire «nessun obiettivo di km».
+     */
+    public static boolean unreadableKm(String typed) {
+        if (typed == null || typed.isBlank()) {
+            return false;
+        }
+        String text = typed.strip();
+        if (text.length() > TextLimits.WEEKLY_KM || !KM_SHAPE.matcher(text).matches()) {
+            return true;
+        }
+        try {
+            return Decimals.parse(text).compareTo(BigDecimal.valueOf(MAX_WEEKLY_KM)) > 0;
+        } catch (NumberFormatException notANumber) {
+            return true;
+        }
+    }
+
+    /** I km come si leggono, per il {@code value} del campo: «12,5», «50», mai «12.50». */
+    public static String kmForInput(BigDecimal km, java.util.Locale locale) {
+        return BodyWeightField.forInput(km, locale);
+    }
+
+    /**
      * Il livello dichiarato, ripulito e tenuto solo dove vuol dire qualcosa.
      *
      * <p>Il passo solo a una disciplina che si misura in chilometri, i massimali solo alla forza:

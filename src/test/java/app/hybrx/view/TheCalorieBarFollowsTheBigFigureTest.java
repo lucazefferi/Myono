@@ -141,7 +141,7 @@ class TheCalorieBarFollowsTheBigFigureTest {
         PhotoIntake photos = mock(PhotoIntake.class);
         when(photos.from(any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
         NutritionController controller = new NutritionController(nutrition, users,
-                new NutritionCardModel(nutrition, users, energy, current), signedIn,
+                new NutritionCardModel(nutrition, users, energy, current, mock(app.hybrx.service.DashboardCommentService.class)), signedIn,
                 mock(PhotoUploadLimit.class), photos);
 
         ExtendedModelMap model = new ExtendedModelMap();

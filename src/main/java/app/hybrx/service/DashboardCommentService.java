@@ -48,9 +48,9 @@ import app.hybrx.repository.UserGoalRepository;
  * finished is worth reading when you finish it; "once a day, whenever you happen to open the
  * dashboard" is an arbitrary moment. Each box says when its answer goes out of date ({@link
  * DashboardBox.Refresh}): the last session and the schedules when something happens, the seven-day
- * load once a day, and the eating card when the day of eating turns at 04:00 — which is meant to
- * make the morning's food advice appear without a scheduled job and without a button (and today
- * mostly does not: production scan S-085). The eight-week volume chart writes nothing unasked. On
+ * load once a day, and the eating card when the day of eating turns at 04:00 — which makes the
+ * morning's food advice appear without a scheduled job and without a button (it did not, until
+ * production scan S-085 was corrected). The eight-week volume chart writes nothing unasked. On
  * top of that, every box that writes unasked, bar the eating card, is rewritten when the facts it
  * was written from have moved, and those facts include the stretch of the day.
  *

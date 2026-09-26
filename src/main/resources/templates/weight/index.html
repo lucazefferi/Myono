@@ -22,9 +22,6 @@
 
     <h1 class="page-title" th:text="#{weight.title}">Weight</h1>
 
-    <div class="alert alert-error" th:if="${weightError}" th:text="#{${weightError}}">
-        That is not a weight.
-    </div>
     <div class="alert alert-success" role="status" th:if="${weightReminderSaved}"
          th:text="#{weight.reminder.saved}">Weight reminder updated.</div>
 
@@ -76,12 +73,31 @@
           One field. Recording a weight is the whole reason somebody opens this page, so it is above
           the chart and not under it: the chart is what they get for having done it.
         */-->
+        <!--/* Un rifiuto si legge accanto al campo che l'ha fatto, e porta la pagina qui
+             (data-arrive-here): in cima alla pagina, sopra la piega dei promemoria, restava fuori
+             dallo schermo di chi aveva appena toccato Salva. */-->
+        <div class="alert alert-error" th:if="${weightError}" th:text="#{${weightError}}"
+             data-arrive-here>
+            That is not a weight.
+        </div>
         <form class="weight-form" th:action="@{/weight}" method="post">
             <label class="field-label" for="weightKg" th:text="#{weight.log.label}">Today</label>
             <div class="weight-row">
-                <input type="number" id="weightKg" name="weightKg" step="0.1" min="25" max="400"
-                       inputmode="decimal" required
-                       th:value="${trend.exists()} ? ${trend.weightKg()} : null"
+                <!--/*
+                  DI TESTO, CON LA VIRGOLA (26/09, taglio 6). Era type="number": Chromium in italiano
+                  perde la virgola scritta con la tastiera, e «62,5» diventava 625 - fermato con «Il
+                  valore deve essere <= 400», senza dire che era la virgola - mentre «7,5» diventava
+                  75 e si salvava. La forma e' quella del server (BodyWeightField.PATTERN), il title e'
+                  la sua frase, il valore si scrive come si legge («62», «62,5», non «62.00»), e dopo
+                  un rifiuto e' quello che era stato scritto.
+                */-->
+                <input type="text" id="weightKg" name="weightKg" inputmode="decimal"
+                       autocomplete="off" required
+                       th:pattern="${T(app.hybrx.dto.BodyWeightField).PATTERN}"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_WEIGHT}"
+                       th:title="#{weight.error.unreadable}"
+                       th:value="${weightTyped != null ? weightTyped
+                                 : (trend.exists() ? T(app.hybrx.dto.BodyWeightField).forInput(trend.weightKg(), #locale) : null)}"
                        th:attr="aria-label=#{weight.log.label}">
                 <span class="weight-unit">kg</span>
                 <button class="btn btn-primary" type="submit" th:text="#{weight.log.save}">Save</button>
@@ -173,8 +189,9 @@
           Erano colonne alte quanto il posto della lettura fra la piu' leggera e la piu' pesante
           della finestra, e con tre pesate dentro mezzo chilo disegnavano un crollo: "non ha senso
           cosi', metti grafico a punti con linea che li unisce e metti in scala da 0 a 100 con
-          scarti di 20 kg". L'asse fisso e' la parte che conta - mezzo chilo, su 0-100, si vede per
-          quello che e'.
+          scarti di 20 kg". Poi, su richiesta, l'asse e' diventato ±15, ±10 e infine ±5 kg attorno
+          al peso di oggi, con una riga ogni 2 (WeightChart.HALF_RANGE_KG): un asse che non si
+          adatta alle pesate e' la parte che conta - mezzo chilo si vede per quello che e'.
 
           Le coordinate arrivano gia' calcolate come attributi: la nostra Content-Security-Policy non
           ammette ne' stile ne' script in linea, quindi un SVG i cui numeri stanno negli attributi e'
