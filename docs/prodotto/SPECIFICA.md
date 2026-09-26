@@ -768,6 +768,18 @@ informativo senza vendor lock-in.
   «Aggiorna la scheda»: chiudendo il foglio, riaprendolo si trova la scheda com'è salvata, non
   com'era stata lasciata. *"Quando chiudo la modale e la riapro devo perdere le modifiche fatte se
   non ho premuto aggiorna scheda."*
+  > **[v4.26] (2026-09-26)** Vale con lo script. **Senza script** (il foglio aperto da `?modifica`)
+  > i comandi del foglio sono moduli veri: «+ serie», «× serie», «+ Aggiungi esercizio» e
+  > «× esercizio» **si salvano subito**, la X del foglio non li annulla, e **«× esercizio» non chiede
+  > conferma** (la conferma di casa, `data-confirm`, è uno script). E quello che era scritto e non
+  > salvato si perde al comando. Scritto in DA-FARE §23.
+  > E **«Aggiorna la scheda» non salva un valore fuori limite**: un carico illeggibile o oltre i
+  > 1000 kg, un recupero che non è un numero intero di secondi fino a 3600, il nome della scheda o di
+  > un esercizio vuoti, un testo più lungo del suo campo, più di 20 serie o 30 esercizi. Non si scrive
+  > niente, e il foglio torna aperto com'era scritto, con la frase e l'esercizio del campo sbagliato
+  > aperto. Prima il valore si leggeva come «niente» e si scriveva sopra a quello che c'era, sotto
+  > «Scheda salvata»: un 5000 cancellava il carico della serie. Il «+» delle serie si ferma a 20, e
+  > oltre lo dice. Le ripetizioni sono testo: «max» o «cedimento» si salvano.
 - **[v1.4] (2026-09-20) A seduta finita la nota della seduta è testo, non un campo**: si legge
   quello che era stato scritto prima di chiudere, e se non era stato scritto niente non compare
   niente — *"note della sessione non deve essere una input ma solo il testo che eventualmente ho
@@ -2461,13 +2473,19 @@ modifica di dipendenza+config, non di codice.
 > coda; «Me la scrive Hybrx» è una riga che porta a `/plans/new?strada=hybrx`. La creazione guidata ha
 > tre strade, e la fotografia è la terza (non sta più nella libreria). Sulla scheda il carico si legge
 > come si scrive, **«60» e «62,5»**, e non «60.00», e **le serie si contano dal loro posto** nell'elenco
-> (1, 2, 3), non dalla posizione salvata, che nei dati di prima partiva da 0; il carico si legge con la
+> (1, 2, 3), non dalla posizione salvata, che parte da 1 ma resta con un buco finché, tolta una
+> serie, non si salva (lo «0, 1, 2» del mock veniva dai dati di prova); il carico si legge con la
 > virgola anche nel tracker (il numero del piano sopra le scatole, il riepilogo, il carico più alto).
 > «Modifica scheda» porta a `/plans/{id}?modifica=true`, che manda il foglio aperto: **la scheda si
 > modifica anche senza script**, e i comandi del foglio senza script (una serie o un esercizio in più
 > o in meno) tornano con il foglio aperto sull'esercizio. Senza script quello che si è scritto e non
-> salvato si perde a ogni «+» o «×»: si salva prima. «Esegui scheda» ed «Elimina» restano sotto il
+> salvato si perde a ogni «+» o «×»: si salva prima; e ogni comando si salva subito, «× esercizio»
+> senza conferma (sopra, [v4.26] a [v1.4]). «Esegui scheda» ed «Elimina» restano sotto il
 > titolo, «Modifica scheda» in fondo agli esercizi.
+> **[v4.26] (2026-09-26)** Dopo le verifiche: un salva con un valore fuori limite non scrive niente e
+> torna com'era scritto (prima cancellava il carico della serie); **una scheda senza esercizi non si
+> esegue** nemmeno con una richiesta a mano (si torna alla scheda con la frase); «Crea una nuova
+> scheda» è una tessera come ogni bottone, alta 54.
 
 > **[v2.9] (2026-09-22)** **Anche lo storico allenamenti è fatto di tessere.** Le righe
 > `.plan-card-*` con i comandi nell'angolo sono diventate la tessera degli altri storici: sagoma

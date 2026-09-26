@@ -17,7 +17,10 @@ button does not even change word. Reported as *"il bottone aggiorna la scheda no
 was one rest of 20 seconds against a `step="15"`, four exercises down, behind a fold. Where the
 fields live inside folds — which on the plan builder is all of them — the submitter carries
 `formnovalidate` and the server does the validating, which it does anyway: `PlanSaveForm` takes every
-number as a `String` and "unreadable" already means "leave that field alone".
+number as a `String`, and a value that is unreadable or out of bounds refuses the whole save - nothing
+written, the sheet handed back as it was typed with the sentence (`TrainingPlanService.refusalOf`,
+`TypedSheet`). Until 26/09 "unreadable" meant "empty", and the save wrote that empty over the load the
+set had: «5000 kg» turned 62,5 into nothing, under «Scheda salvata».
 
 **A `<form>` inside a `<form>` is dropped, and the parser closes the outer one early.** Nested
 forms are invalid HTML: the browser throws the inner one away and its contents stay behind, attached
@@ -69,7 +72,9 @@ page renders**, and also refuses the shape across every template.
 new objects and access to static classes or parameters is forbidden in this context"*. And since that
 happens mid-render, the page stops there. Compute the value one level up, with `th:with` on a
 `<th:block>` around the `th:replace`, and pass the variable (`your-take` does this with `takeMost`).
-`th:maxlength="${T(...)}"` on an ordinary tag is fine.
+`th:maxlength="${T(...)}"` on an ordinary tag is fine; **inside `th:attr` or a `th:data-*` it is
+not** - both are evaluated in the same restricted mode, and the page stops there (26/09, `data-set-most` on the plan's
+edit sheet). Read the constant with `th:with` on the tag and write the variable.
 
 **A fragment returned as a view name cannot take positional parameters.** `th:replace="~{f ::
 steps(${draft})}"` inside a page is fine; `return "f :: steps(${draft})"` from a controller is not —

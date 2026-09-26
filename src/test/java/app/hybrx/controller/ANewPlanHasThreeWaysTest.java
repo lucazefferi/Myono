@@ -81,9 +81,33 @@ class ANewPlanHasThreeWaysTest {
         String noModel = GymPages.newPage(new GymPages.Server(false, true).newPlan(null));
         assertThat(ways(noModel)).containsExactly("own", "photo");
 
+        assertThat(noModel).as("e nemmeno il pannello di Hybrx, con «Scrivimela» che chiamerebbe il modello")
+                .doesNotContain("data-plan-create-hybrx");
+
         String noVision = GymPages.newPage(new GymPages.Server(true, false).newPlan(null));
         assertThat(ways(noVision)).containsExactly("own", "hybrx");
         assertThat(noVision).as("e nemmeno il pannello della foto").doesNotContain("id=\"foto\"");
+    }
+
+    /**
+     * <b>La frase del primo passo nomina le strade che ci sono</b> (verifiche del taglio 4a, 26/09:
+     * contava due strade sopra a tre carte, e senza il modello parlava della proposta).
+     */
+    @Test
+    @DisplayName("la frase del primo passo nomina le carte disegnate, e nessun'altra")
+    void theFirstStepSaysTheWaysThatAreThere() {
+        assertThat(copy(new GymPages.Server(true, true))).contains("Hybrx").contains("fotografa");
+        assertThat(copy(new GymPages.Server(true, false))).contains("Hybrx").doesNotContain("fotograf");
+        assertThat(copy(new GymPages.Server(false, true))).contains("fotograf").doesNotContain("Hybrx")
+                .doesNotContain("propo");
+        assertThat(copy(new GymPages.Server(false, false))).doesNotContain("Hybrx").doesNotContain("fotograf")
+                .doesNotContain("propo");
+    }
+
+    private static String copy(GymPages.Server server) {
+        String copy = TemplatePages.element(GymPages.newPage(server.newPlan(null)), "plan-create-step-copy");
+        assertThat(copy).isNotEmpty();
+        return copy;
     }
 
     /**
@@ -153,7 +177,48 @@ class ANewPlanHasThreeWaysTest {
         Matcher open = Pattern.compile("<div[^>]*data-plan-create-hybrx[^>]*>").matcher(page);
         assertThat(open.find()).as("il pannello c'è").isTrue();
         assertThat(open.group()).as("lo nasconde lo script, non il server")
-                .doesNotContainPattern("\\shidden(?=[\\s>=])");
+                .doesNotContainPattern("\\shidden(?=[\\s>=])")
+                .doesNotContain("style=");
+        Matcher photo = Pattern.compile("<section[^>]*data-plan-create-photo[^>]*>").matcher(page);
+        assertThat(photo.find()).as("il pannello della foto c'è").isTrue();
+        assertThat(photo.group()).as("e nemmeno lui nasce nascosto")
+                .doesNotContainPattern("\\shidden(?=[\\s>=])")
+                .doesNotContain("style=");
+    }
+
+    /**
+     * <b>La regola che nasconde Hybrx e la foto finché lo script non ha scelto la strada vale solo con
+     * lo script</b>: fuori da {@code @media (scripting: enabled)} nasconderebbe i due pannelli per
+     * sempre a chi non ce l'ha, perché la classe che la spegne la mette lo script (verifica delle
+     * prove, V3).
+     */
+    @Test
+    @DisplayName("senza script nessuna regola nasconde i pannelli di Hybrx e della foto")
+    void theAntiFlickerRuleIsForScriptsOnly() throws IOException {
+        String css = Files.readString(CSS, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
+        String enabled = blocks(css, "@media (scripting: enabled)");
+        assertThat(hiders(enabled)).as("la regola anti-sfarfallio c'è, con lo script")
+                .anyMatch(selector -> selector.contains(".plan-create-hybrx"))
+                .anyMatch(selector -> selector.contains(".plan-create-photo"));
+        String rest = css;
+        for (String block : blocksWhole(css, "@media (scripting: enabled)")) {
+            rest = rest.replace(block, "");
+        }
+        assertThat(hiders(rest)).as("e fuori da lì nessuna").noneMatch(selector ->
+                selector.contains(".plan-create-hybrx") || selector.contains(".plan-create-photo")
+                        || selector.contains("[data-plan-create-hybrx]") || selector.contains("[data-plan-create-photo]"));
+    }
+
+    /** I selettori delle regole che dicono {@code display: none}. */
+    private static List<String> hiders(String css) {
+        List<String> found = new ArrayList<>();
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        while (rule.find()) {
+            if (rule.group(2).matches("(?s).*\\bdisplay:\\s*none.*")) {
+                found.add(rule.group(1).replaceAll("^\\s*@media[^{]*", "").strip());
+            }
+        }
+        return found;
     }
 
     @Test
@@ -161,12 +226,21 @@ class ANewPlanHasThreeWaysTest {
     void theDeadButtonsAreNotDrawnWithoutAScript() throws IOException {
         String css = Files.readString(CSS, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
         String none = scriptingNone(css);
+        List<String> hidden = new ArrayList<>();
+        for (String selector : hiders(none)) {
+            for (String one : selector.split(",")) {
+                hidden.add(one.strip());
+            }
+        }
+        // Ogni gancio nel selettore di una regola che lo nasconde, non solo nominato nel blocco:
+        // spostato in un'altra regola senza display: none restava verde (verifica delle prove, V35).
+        // E «Trend carichi», nuovo nello stesso blocco (V36).
         for (String hook : List.of("[data-plan-create-next]", "[data-plan-create-back]",
                 "[data-plan-create-add-exercise]", "[data-plan-create-add-set]",
-                "[data-plan-create-remove-exercise]", "[data-plan-create-remove-set]")) {
-            assertThat(none).as(hook).contains(hook);
+                "[data-plan-create-remove-exercise]", "[data-plan-create-remove-set]",
+                ".session-trend-entry")) {
+            assertThat(hidden).as(hook).contains(hook);
         }
-        assertThat(none).containsPattern("\\[data-plan-create-remove-set\\][^{}]*\\{[^{}]*display:\\s*none");
     }
 
     /**
@@ -230,9 +304,23 @@ class ANewPlanHasThreeWaysTest {
 
     /** Il contenuto dei blocchi {@code @media (scripting: none)} del foglio. */
     private static String scriptingNone(String css) {
+        return blocks(css, "@media (scripting: none)");
+    }
+
+    /** Il contenuto dei blocchi che si aprono con {@code head}, uno dopo l'altro. */
+    private static String blocks(String css, String head) {
         StringBuilder all = new StringBuilder();
+        for (String block : blocksWhole(css, head)) {
+            all.append(block, block.indexOf('{') + 1, block.length() - 1).append('\n');
+        }
+        return all.toString();
+    }
+
+    /** I blocchi interi, testa e graffe comprese. */
+    private static List<String> blocksWhole(String css, String head) {
+        List<String> all = new ArrayList<>();
         int at = 0;
-        while ((at = css.indexOf("@media (scripting: none)", at)) >= 0) {
+        while ((at = css.indexOf(head, at)) >= 0) {
             int open = css.indexOf('{', at);
             int depth = 0;
             int i = open;
@@ -243,10 +331,10 @@ class ANewPlanHasThreeWaysTest {
                     break;
                 }
             }
-            all.append(css, open + 1, i).append('\n');
+            all.add(css.substring(at, i + 1));
             at = i;
         }
-        return all.toString();
+        return all;
     }
 
     private static java.util.Map<String, Object> flash(RedirectAttributesModelMap redirect) {

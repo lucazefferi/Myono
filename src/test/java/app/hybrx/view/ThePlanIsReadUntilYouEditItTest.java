@@ -84,7 +84,8 @@ class ThePlanIsReadUntilYouEditItTest {
         assertThat(readCard)
                 .as("una tabella sola, un ciclo su tutte le serie (con il contatore: il numero della"
                         + " serie e' il suo posto nell'elenco, ThePlanReadsItsNumbersTest)")
-                .contains("th:each=\"set, setStat : ${exercise.sets()}\"")
+                // Il nome della variabile di stato non si fissa: rinominarla non è un difetto.
+                .containsPattern("th:each=\"set(?:, \\w+)? : \\$\\{exercise\\.sets\\(\\)\\}\"")
                 .contains("#{plan.field.repsShort}")
                 .contains("#{plan.field.weight}")
                 .contains("#{plan.read.restShort}");

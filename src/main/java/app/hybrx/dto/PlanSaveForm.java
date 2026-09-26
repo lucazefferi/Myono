@@ -16,8 +16,9 @@ import java.util.UUID;
  * <p>Everything arrives as {@code String}, including the numbers. A blank weight box submits an
  * empty string, and binding that to a {@code BigDecimal} is a 400 before any of this code runs:
  * the athlete would lose an edit to every field they left empty, which on this page is most of
- * them. Parsing is {@code TrainingPlanService}'s job, where "unreadable" already means "leave it
- * alone" rather than "fail the request".
+ * them. Parsing is {@code TrainingPlanService}'s job, where "unreadable" or "out of scale" refuses
+ * the save and the sheet comes back as it was typed, with the sentence - not a 400, and not a field
+ * quietly emptied (26/09).
  *
  * <p>Ids travel with the rows because the server trusts none of them. Every id is looked up under
  * the athlete's own plan before anything is written, so a row naming somebody else's exercise

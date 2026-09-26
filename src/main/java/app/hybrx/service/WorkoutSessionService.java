@@ -103,8 +103,13 @@ public class WorkoutSessionService {
      */
     static final int MAX_EXERCISES_PER_SESSION = 30;
 
-    /** How many sets one exercise may hold. Twenty is a drop-set pyramid and then some. */
-    static final int MAX_SETS_PER_EXERCISE = 20;
+    /**
+     * How many sets one exercise may hold. Twenty is a drop-set pyramid and then some.
+     *
+     * <p>Public because the edit sheet of a schedule reads it: its draft «+» stops here, the number
+     * the save stops at (26/09).
+     */
+    public static final int MAX_SETS_PER_EXERCISE = 20;
 
     private static final Logger log = LoggerFactory.getLogger(WorkoutSessionService.class);
 
@@ -211,7 +216,8 @@ public class WorkoutSessionService {
     /**
      * "Esegui Scheda": snapshots the template into a fresh log the athlete can track against.
      *
-     * @return the new session's id, or empty when the schedule does not belong to this athlete
+     * @return the new session, or why there is none: another workout open, a schedule without
+     *     exercises, or one that does not belong to this athlete
      */
     @Transactional
     public WorkoutStart start(UUID userId, UUID planId) {
@@ -237,6 +243,11 @@ public class WorkoutSessionService {
         // the gym records computed from it (scan S-039). A workout is the athlete's history, and it
         // stays as long as the account does.
         return plans.findByIdAndUserId(planId, userId).map(plan -> {
+            // Una scheda vuota non si esegue: «Esegui» e' spento, ma il bottone e' del browser
+            // (26/09). Una seduta senza esercizi diventava l'allenamento aperto.
+            if (plan.getExercises().isEmpty()) {
+                return WorkoutStart.emptyPlan();
+            }
             WorkoutSession session = new WorkoutSession(ids.newId(), userId, plan.getId(), plan.getName());
             copyInto(session, plan);
             sessions.save(session);

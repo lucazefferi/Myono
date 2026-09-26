@@ -21168,8 +21168,10 @@ esteso da un velo (`::after`, `inset: 0`) e «Esegui scheda» e la presa sopra c
 e «Avanti», «Indietro», i «+» e le «×» del passo 2 senza script erano bottoni morti. `/plans/{id}` aveva
 la testata in una carta con «Scheda palestra» in una pastiglia, il conto accanto a «Esercizi», e la
 tabella **stampava il carico com'è nella colonna, «60.00»**, e **numerava le serie dalla loro
-`position`**: nei dati di prima parte da 0, e togliere una serie lascia un buco finché non si salva (è la
-scheda che il README del mock fotografa, «0, 1, 2» e «60.00»). **«Modifica scheda» era un
+`position`**, che parte da 1 ma resta con un buco dopo «togli una serie» finché non si salva
+(`removeSet` non rinumera). Il README del mock fotografa «0, 1, 2» e «60.00»: lo zero veniva dai dati di
+prova scritti a mano, non da una strada del codice (corretto dopo le verifiche: qui diceva «nei dati di
+prima parte da 0»). **«Modifica scheda» era un
 `<button type="button">`: senza script la scheda non si modificava affatto.**
 
 **Ora, su `/plans`.**
@@ -21249,15 +21251,18 @@ pesante (`src/main/resources/CLAUDE.md`). La testata e le carte sono quelle del 
 - **Un carico si scrive in un modo solo** (decisioni del 26/09, D14; critica del server E1 ed E2): il
   testo con la virgola della lingua, «62,5» in italiano e «62.5» in inglese, mai «62,50»; il punto solo
   nel `value` di un campo `number`. Una funzione per il testo e una per il campo (`SetDescription.kg`,
-  `SetDescription.forField`), e ogni metodo che stampa un carico passa di lì: la scheda in lettura, la
-  riga di una serie nel foglio, il carico alzato dal coach, il trend. **Anche il tracker, fuori dal
+  `SetDescription.forField`), e ogni metodo che stampa un carico passa di lì: la scheda in lettura, il
+  campo del foglio (dopo le verifiche: scriveva ancora «60.00»), il carico alzato dal coach, il trend.
+  Fuori, di proposito: la differenza del trend («+2,5», `LoadTrendView.deltaLabel`) e l'etichetta
+  dell'asse, che arrotonda a un decimale per mestiere; e i record (sotto). **Anche il tracker, fuori dal
   taglio**: il numero del piano sopra le scatole, il riepilogo «12 × 67,5 kg», il carico più alto e la
   tabella di una seduta finita dicevano «67.5»; il trend accanto diceva già «67,5». Dentro alle scatole
   il valore resta quello di prima, che Chrome in italiano mostra già con la virgola.
 - **L'altezza di «Crea una nuova scheda»**: 54 punti li dava un gettone dichiarato solo sulla carta
   della libreria, che se n'è andata, e fuori da lì - «Aggiungi esercizio» nel foglio e nel tracker - non
-  valeva già niente. Il gettone e la riga che lo leggeva sono tolti: il comando è alto 51 dappertutto,
-  e il foglio e il tracker non cambiano.
+  valeva già niente. Il gettone e la riga che lo leggeva sono tolti. Per un giro il comando è sceso a 51,
+  cioè si era rimpicciolito proprio dove la richiesta diceva *«ingrandiscilo»*: dopo le verifiche i 54
+  li dà `.plan-new-link`, solo sulla libreria; il foglio e il tracker restano a 51.
 - **La presa non ha più `order: 9`**: nella riga nuova la mandava in fondo, dopo «Esegui». Nella riga
   di un esercizio la porta a sinistra la sua regola, come prima.
 - **Il contenuto delle pagine sta sopra al piè di pagina** (`.app-shell` a `z-index: 2`, il piè di
@@ -21284,7 +21289,8 @@ pesante (`src/main/resources/CLAUDE.md`). La testata e le carte sono quelle del 
   della libreria alte 67, i bordi destri allineati (325 a 360), il collegamento che prende il dito fino al
   bordo della riga, «Esegui» 71×44, la presa 32×65; il nome ha 165 punti a 360 («Forza A — spinta» e «5
   ESERCIZI · 15 SERIE» interi, «Spinta e trazioni lunga» ne chiede 173 e si taglia) e 195 a 390 (interi
-  tutti). Le tre carte di `/plans/new` 90, 109 e 90 punti, il pallino a 15 dal bordo. La scheda: il
+  tutti). Le tre carte di `/plans/new` 90, 109 e 90 punti (dopo le verifiche 109 tutte e tre), il
+  pallino a 15 dal bordo. La scheda: il
   disco 40×40, «Trend carichi» 44. Altezze a 390: `/plans` da 1.173 a 996, `/plans/new` da 1.175 a
   1.141 (una carta sola, in locale non c'è il modello), la scheda di Giulia da 2.272 a 2.422.
 
@@ -21292,12 +21298,17 @@ pesante (`src/main/resources/CLAUDE.md`). La testata e le carte sono quelle del 
 (D2); «Gli ultimi allenamenti» e «In corso» su `/plans` (Nuovi); «Esegui» fermo sopra la barra, la penna
 e il `⋯` (R27, R28); «3 × 8» in una riga (R5); la riga «Fotografa» su `/plans` (D3); l'icona della
 palestra sulle righe (D5). E due limiti trovati e lasciati:
-- **Senza script i «+» e le «×» del foglio buttano via quello che si è scritto e non salvato.** I campi
-  appartengono al modulo del salva (`form="plan-save"`), e i moduli dei comandi mandano solo se stessi:
-  con lo script `hx-include` li porta con sé, senza no. Rifare il foglio perché i comandi mandino il
-  modulo del salva (`formaction`) è un cambio dentro al costruttore, che questo taglio non tocca. Il
-  foglio aperto senza script è una cosa che prima non c'era affatto (senza script la scheda non si
-  modificava): si salva prima di aggiungere.
+- **Senza script i «+» e le «×» del foglio buttano via quello che si è scritto e non salvato, e si
+  salvano subito.** I campi appartengono al modulo del salva (`form="plan-save"`), e i moduli dei comandi
+  mandano solo se stessi: con lo script `hx-include` li porta con sé, senza no. E ogni comando è un POST
+  vero: la X del foglio non lo annulla, e **«× esercizio» non chiede conferma** - la conferma di casa
+  (`data-confirm`) è uno script, e vale per ogni «Elimina» dell'applicazione; una conferma senza script
+  non c'è da nessuna parte da riusare, e farla è una pagina o un passo lato server (trovato dalla
+  verifica delle regole, D2: SPECIFICA [v1.4] diceva «chiuderlo la butta via» senza dire che vale solo
+  con lo script, e ora lo dice). Rifare il foglio perché i comandi mandino il modulo del salva
+  (`formaction`) è un cambio dentro al costruttore, che questo taglio non tocca. Il foglio aperto senza
+  script è una cosa che prima non c'era affatto (senza script la scheda non si modificava): si salva
+  prima di aggiungere.
 - **I record della palestra scrivono ancora «62.5 kg»** (`GymRecord.loadAsWritten`,
   `RecordMeasure.format`): la riga la scrive il servizio dei record senza una lingua, e la stessa riga va
   allo strumento del coach. Si porta con la pagina dei record (taglio 8). `EveryLoadIsWrittenOneWayTest`
@@ -21351,3 +21362,85 @@ Il trascinamento col dito (CDP `Input.dispatchTouchEvent`), prima e dopo, a 360 
 spostata sotto l'altra, «Annulla» al primo tocco, lo scorrimento partendo da una riga, e salvato e
 rimesso com'era; nel foglio un esercizio trascinato, e la bozza buttata chiudendo. Uguale a prima,
 tranne «Annulla» in fondo alla pagina (sopra, «il contenuto sopra al piè di pagina»).
+
+**Dopo le verifiche.** Quattro verifiche indipendenti del taglio (il server, le regole e i documenti, il
+browser, le prove) hanno trovato **una perdita di dati**, di prima ma sulla strada che il taglio apre.
+
+- **Il salva del foglio cancellava un carico, e diceva «Scheda salvata».** Nel foglio «Modifica scheda»:
+  il nome svuotato, 5000 nel campo kg di una serie da 62,5, «abc» nelle ripetizioni, «Aggiorna la
+  scheda». Il foglio si chiudeva con «Scheda salvata», il nome tornava quello di prima senza dirlo, e il
+  carico diventava **vuoto** (`weight_kg` NULL): il 62,5 perso. La causa: il salva completo leggeva un
+  numero fuori scala o illeggibile come «niente» (`SetFields.weightKg`) e lo scriveva sulla serie; il
+  `formnovalidate` del salva (23/09) toglieva anche il `max` del browser. E il «+» delle bozze arrivava a
+  22 serie, il salva ne teneva 20 e le altre sparivano sotto lo stesso «salvata». Adesso **il server
+  rifiuta, non tronca e non azzera** (`TrainingPlanService.refusalOf`): un carico oltre 0-1000 kg o
+  illeggibile, un recupero che non è un numero intero di secondi fino a 3600, il nome della scheda o di
+  un esercizio vuoti (prima: il nome di prima, e «Nuovo esercizio»), un testo più lungo del suo campo,
+  più di 20 serie o 30 esercizi. **Non si scrive niente**, nemmeno i campi giusti accanto a quello
+  sbagliato, e il foglio torna **com'era scritto** (`TypedSheet`: il «5000», il nome vuoto, le serie
+  aggiunte col «+» che non hanno ancora un id), aperto, con la frase in cima e l'esercizio del campo
+  sbagliato aperto. L'ancora è il foglio, non l'esercizio: sull'esercizio la frase restava sopra lo
+  schermo (misurato). Lo stesso vale per «+ Aggiungi esercizio» con lo script, che salva prima di
+  aggiungere: respinto, non aggiunge. Il «+» delle serie si ferma a 20 (il numero del server, scritto
+  sulla lista), e oltre scopre la frase del tetto; senza script lo dice il server in cima al foglio (era
+  zitto). **Le ripetizioni sono testo** («8-10», «max», «cedimento»): «abc» si salva, e non è un errore.
+  Prova vista rossa prima del codice sul codice di prima (il 62,5 diventava null), poi
+  `ARefusedSaveWritesNothingTest` e `ThePlanSheetComesBackAsTypedTest`.
+- **«Esegui» su una scheda vuota** avviava una seduta senza esercizi, che diventava l'allenamento aperto e
+  bloccava ogni altro «Esegui»; il bottone spento è del browser. `WorkoutSessionService.start` la
+  rifiuta (`WorkoutStart.emptyPlan`), e si torna alla scheda con *«Una scheda senza esercizi non si
+  esegue: aggiungine uno da «Modifica scheda»»*, portata in vista. Provato anche con un POST diretto.
+- **«Crea una nuova scheda» è una tessera come ogni bottone** (`a.plan-new` nei due gruppi della regola
+  dei bottoni: era piatto, sopra a righe con «Esegui» che la tessera ce l'hanno) e alto 54 sulla
+  libreria, con la guardia sull'altezza che se n'era andata con la piega.
+- **Frasi**: il primo passo di `/plans/new` nomina le strade che ci sono (tre con il modello e la lettura
+  delle foto, e senza una delle due non promette la carta che manca; contava due strade sopra a tre
+  carte); `plan.createWizard.intro` non promette più «il nome e gli esercizi» a chi fotografa; la scheda
+  vuota non promette più «eliminarla» sopra a «Elimina»; la riga piccola della scheda vuota è «Aggiungi
+  esercizi» (senza script a 360 «AGGIUNGI UN ESERCIZIO» chiedeva 158 punti e ne aveva 147). Le tre carte
+  alte uguali (109).
+- **Le ancore del menu** `#nuova` e `#schede` hanno lo scarto per la barra: con otto schede atterravano a
+  0, sotto una barra alta 69 (il comando coperto); ora a 90.
+- **Senza script, la libreria**: sei punti sopra e sotto le frecce (toccavano il bordo), quindi la riga
+  con due frecce è alta 106; il collegamento accanto alle frecce ha 4 punti a sinistra e non 10, e «30
+  ESERCIZI · 49 SERIE» ci sta a 360 (chiedeva 144, ne aveva 141). **La presa larga 32** (alta 65) è
+  scritta come eccezione ai 44 punti in `src/main/resources/CLAUDE.md`: il bersaglio è più grande di un
+  44 per 44, e a 44 il nome perderebbe dodici punti a 360.
+- **Nel foglio**: la freccia della piega non salta più a metà riga a 360 con l'esercizio aperto (un
+  `padding-right: 110px` di quando la × stava nel riassunto); i campi kg dicono «60» e «62.5», non
+  «60.00» (`PlanSetView.weightForInput`); tolta la riga «8 × 60 kg» di ogni serie, che il foglio di stile
+  non disegnava mai (con lei `PlanSetView.describe`, `PlanSetView.isVirgin`, la classe
+  `plan-set-blank` che serviva solo a nasconderla, e la prova che la teneva in vita).
+- **La console**: htmx rimetteva a ogni scambio l'attributo `style=""` che un trascinamento lascia sulla
+  riga, e la CSP lo rifiutava (`attributesToSettle` senza `style`, nel layout; nessuna riga del
+  trascinamento cambia); «Trend carichi» ereditava l'`hx-disabled-elt` del costruttore e non trovava
+  bottoni (`hx-disabled-elt="this"`).
+- **Commenti e documenti che dicevano il falso**: «nei dati di prima le posizioni partono da 0» (cinque
+  posti), il javadoc di `keepWhatWasTyped` (le frecce degli esercizi non ci sono più), quello della
+  classe (il salva torna alla scheda da leggere), i commenti di `app.css` su «Esegui e modifica
+  spariscono» e su dove sta `.plan-new`, lo `z-index` di `.saved-flash`, i fogli aperti dal server in
+  `checkin.css` e `app.js`, due righe del PIANO, la riga del promemoria in DA-FARE. Tolte due classi che
+  non leggeva nessuno (`plan-library`, `plan-card-link`).
+- **Le prove**: le ventitré mutazioni che la verifica aveva trovato verdi sono rosse (una, la riga
+  «8 × 60 kg» nel foglio, non si rifà: la riga non c'è più), con le guardie strette sul selettore e larghe
+  sulle regole scritte dopo, i confini di parola, le assenze che controllano di non guardare una stringa
+  vuota; più diciotto mutazioni sulle correzioni, tutte rosse (`scratchpad/correzioni-schede-rosso.log`
+  della sessione). Nuove: `ARefusedSaveWritesNothingTest`, `ThePlanSheetComesBackAsTypedTest`,
+  `AnEmptyScheduleIsNotRunTest`, `TheDraftPlusStopsAtTheCeilingTest`, `TheSchedulePageTest` (la testata,
+  «Esegui» ed «Elimina» prima degli esercizi, il perché di Hybrx solo sulle sue e chiuso - `GymPages.diHybrx`
+  finalmente usato -, il disco e le icone nell'accento tenue).
+- **Nel browser** (Giulia, 360 e 390, due temi, con e senza script): il salva con nome vuoto o 5000 kg
+  torna aperto con la frase in vista e i valori scritti, e la base dati resta identica; 24 «+» fanno 20
+  serie e la frase, una × la toglie, e il salva ne scrive 20; «Esegui» su una scheda svuotata, con un
+  POST diretto, torna alla scheda con la frase e nessuna seduta nuova; nessuno scorrimento orizzontale;
+  console pulita; le schede di prova create e tolte dall'interfaccia, la base dati come all'inizio.
+
+**La virgola nei chili** (verifica nel browser, D9). In Chromium, anche con la pagina in italiano
+(`<html lang="it">`) e il browser in italiano, **«70,5» scritto in un campo `type="number"` diventa 705**:
+la virgola non entra nel campo, e il campo resta valido. Non è di questo taglio: vale per ogni campo di un
+carico o di un peso dell'applicazione, e c'era da sempre. **Il server non lo ferma**: 705 sta sotto i 1000.
+Il numero sbagliato si vede nel campo, ma solo a
+chi lo guarda. Su un telefono vero non è stato provato. La correzione piccola e sicura non c'è: un campo
+`type="text" inputmode="decimal"` letto dal server con la virgola e il punto (`Decimals.parse` lo fa già)
+va fatto in tutti quei moduli insieme e guardato su un telefono, o lo stesso numero si scriverebbe in due
+modi in due schermate. In DA-FARE §23, con il «se non si fa».

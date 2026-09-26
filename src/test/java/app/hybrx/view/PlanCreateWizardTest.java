@@ -287,12 +287,29 @@ class PlanCreateWizardTest {
         String inTheForm = before.replace("var wantsHybrx",
                 "var photo = form.querySelector('[data-plan-create-photo]'); if (photo) photo.hidden = chosenWay(form) !== 'photo';\n    var wantsHybrx");
         assertThat(knowsThePhoto(inTheForm)).as("cercato nel modulo non lo trova").isFalse();
+
+        String now = String.join("\n",
+                "function showTheWay(form) {",
+                "    var progress = form.querySelector('[data-plan-create-progress]');",
+                "    var photo = document.querySelector('[data-plan-create-photo]');",
+                "    var way = chosenWay(form);",
+                "    if (progress) progress.hidden = way === 'photo';",
+                "    if (photo) photo.hidden = way !== 'photo';",
+                "  }");
+        assertThat(knowsThePhoto(now)).isTrue();
+        assertThat(knowsThePhoto(now.replace("    if (photo) photo.hidden = way !== 'photo';\n", "")))
+                .as("senza la riga della foto, con quella della barra dei passi").isFalse();
+        assertThat(knowsThePhoto(now.replace("photo.hidden = way !== 'photo'", "photo.hidden = way === 'photo'")))
+                .as("con la riga rovesciata").isFalse();
     }
 
     private static boolean knowsThePhoto(String function) {
         String code = function.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", "");
-        return code.contains("document.querySelector('[data-plan-create-photo]')")
-                && code.matches("(?s).*\\.hidden\\s*=\\s*[^;]*'photo'.*")
+        // La variabile del pannello, e nessun'altra: «progress.hidden = way === 'photo'» (la barra dei
+        // passi) soddisfaceva la forma larga di prima, e la riga della foto si poteva togliere o
+        // rovesciare restando verde (verifica delle prove del taglio 4a, 26/09, V32).
+        return code.matches("(?s).*\\bvar photo\\s*=\\s*document\\.querySelector\\('\\[data-plan-create-photo\\]'\\).*")
+                && code.matches("(?s).*\\bphoto\\.hidden\\s*=\\s*way\\s*!==\\s*'photo'.*")
                 && !code.contains("form.querySelector('[data-plan-create-photo]')");
     }
 

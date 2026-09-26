@@ -109,9 +109,10 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
      * <p>Unparseable is null rather than an error. The input is {@code type="number"}, so a browser
      * will not normally send anything else; what does arrive is an empty string when the athlete
      * cleared the field, and "no weight" is exactly what that means — a bodyweight set. The plan
-     * builder's numbers arrive as strings for the same reason: a half-typed "12," cannot fail the
-     * whole save with a 400 and lose the other twenty-five fields with it - an unreadable value
-     * clears that one box, which the page that comes back shows, and everything else is written.
+     * builder's numbers arrive as strings for the same reason - a half-typed value cannot fail the
+     * whole save with a 400 - but there a non-blank value this reads as null refuses the whole
+     * save instead ({@code TrainingPlanService.refusalOf}): written as "no load", «5000» wiped the
+     * 62,5 the set had (26/09).
      *
      * <p><b>And out of scale is null too.</b> The weight of a session's set saves itself when the
      * field is left, and that request starts from the {@code <input>}: the browser checks

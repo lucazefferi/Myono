@@ -134,4 +134,27 @@ class WorkoutSessionServiceTest {
         // The ceiling is never even consulted: there is nothing to make room for.
         verify(sessions, never()).countByUserId(any());
     }
+
+    /**
+     * Una scheda senza esercizi non si esegue, e non lo decide solo il bottone spento.
+     *
+     * <p>Verifiche del taglio 4a (26/09, server D2 e browser D3): «Esegui» è spento sulla riga di una
+     * scheda vuota, ma il server la avviava lo stesso - da una pagina aperta prima di svuotarla, o con
+     * una richiesta a mano. Nasceva una seduta senza esercizi che diventava l'allenamento aperto, e
+     * ogni altro «Esegui» veniva rifiutato con «hai già un allenamento in corso»; chi premeva
+     * «Termina» registrava un allenamento vuoto e spendeva una chiamata al modello.
+     */
+    @Test
+    @DisplayName("una scheda vuota non avvia niente, e lo dice")
+    void anEmptyScheduleStartsNothing() {
+        UUID empty = UUID.randomUUID();
+        when(plans.findByIdAndUserId(empty, athlete))
+                .thenReturn(Optional.of(new TrainingPlan(empty, athlete, "Vuota")));
+
+        app.hybrx.dto.WorkoutStart start = service.start(athlete, empty);
+
+        assertThat(start.started()).isFalse();
+        assertThat(start.planWasEmpty()).as("il perché, da dire").isTrue();
+        verify(sessions, never()).save(any());
+    }
 }

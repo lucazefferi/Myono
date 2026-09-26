@@ -113,5 +113,17 @@ class ThreeColumnsAcrossTheRowTest {
                         + " la tinta rimanda all'accento ogni icona di categoria che ci finisce")
                 .contains("--ico-tint: var(--accent-text);")
                 .contains("color: var(--ico-tint, var(--accent))");
+        // E nessun'altra regola che raggiunge le tre icone rimette la tinta dell'accento pieno: una
+        // regola dopo con un altro selettore restava verde (verifica delle prove, V14b).
+        java.util.regex.Matcher rule = java.util.regex.Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        while (rule.find()) {
+            for (String one : rule.group(1).split(",")) {
+                String part = one.strip();
+                if (part.contains(".plan-read-lbl") && part.matches(".*\\.ico$")) {
+                    assertThat(rule.group(2)).as(part)
+                            .doesNotContainPattern("(?:--ico-tint|color)\\s*:\\s*var\\(--accent\\)");
+                }
+            }
+        }
     }
 }

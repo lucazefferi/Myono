@@ -14,35 +14,32 @@ import java.util.UUID;
  */
 public record PlanSetView(UUID id, short position, String reps, BigDecimal weightKg, Short restSeconds) {
 
-    /** "8 × 62,5 kg" — or whichever half of it exists: the line the builder's sheet reads. */
-    public String describe(java.util.Locale locale) {
-        return SetDescription.of(reps, weightKg, locale);
-    }
-
     /**
      * Il carico nella tabella della scheda in lettura: «60» e «62,5», non «60.00» e «62.50».
      *
      * <p>La tabella stampava il numero com'è nella colonna ({@code NUMERIC(6,2)}), e sotto lo stesso
      * esercizio il foglio del trend scriveva «62,5 kg»: due numeri per lo stesso carico sulla stessa
      * pagina. Il testo prende la virgola della lingua come il trend (taglio 4a, 26/09); il campo del
-     * foglio, che vuole il punto, non passa di qui.
+     * foglio, che vuole il punto, passa da {@link #weightForInput()}.
      */
     public String weightForDisplay(java.util.Locale locale) {
         return SetDescription.kg(weightKg, locale);
     }
 
     /**
-     * A set nobody has written anything into yet.
+     * Il carico nel campo del foglio di modifica: «60» e «62.5», non «60.00» e «62.50».
      *
-     * <p>The builder shows these as their own fields rather than as a line to read, because there is
-     * nothing to read: a row saying <i>"1  90s"</i> and nothing else is what a schedule looks like
-     * when three serie are opened at once, and it was reported exactly that way — <i>"ti sembra una
-     * cosa sensata?"</i>. A virgin row is a row to fill in, so it arrives already open.
-     *
-     * <p>Rest counts. It is filled in from the textbook when the schedule is saved, so a set that
-     * only has a rest has still had nothing said about it by the athlete.
+     * <p>Il campo stampava il numero della colonna, e la stessa serie si leggeva «62,5» sulla pagina e
+     * «62.50» nel foglio: il difetto che {@code WorkoutSetLogView.weightForInput} aveva già corretto
+     * nel tracker (verifiche del taglio 4a, 26/09). Il punto in ogni lingua: il server legge l'una e
+     * l'altra.
      */
-    public boolean isVirgin() {
-        return reps == null && weightKg == null && restSeconds == null;
+    public String weightForInput() {
+        return SetDescription.forField(weightKg);
+    }
+
+    /** Il recupero nel campo del foglio, in secondi; null senza recupero. */
+    public String restForInput() {
+        return restSeconds == null ? null : restSeconds.toString();
     }
 }

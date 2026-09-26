@@ -37,7 +37,9 @@ class TheLibraryTakesAFingerTest {
     void theLinkFillsTheRow() throws IOException {
         String css = read();
         String zero = selectorsOf(css, "padding: 0; gap: 0;");
-        assertThat(zero).contains(".record-tile.plan-row").contains(".record-tile.plan-way");
+        // Con i confini: un nome dentro a uno piu' lungo (.record-tile.plan-row-x) non vale.
+        assertThat(zero).containsPattern("\\.record-tile\\.plan-row(?![\\w-])")
+                .containsPattern("\\.record-tile\\.plan-way(?![\\w-])");
         assertThat(body(css, ".record-tile.plan-row > .record-open")).contains("padding:").contains("align-self: stretch");
     }
 
@@ -45,7 +47,46 @@ class TheLibraryTakesAFingerTest {
     @DisplayName("«Esegui» sulla riga: alto 44, largo quanto la sua parola")
     void theRunButtonTakesAFinger() throws IOException {
         String run = body(read(), ".plan-row > .plan-row-run > .plan-row-go");
-        assertThat(run).contains("min-height: 44px").contains("width: auto").contains("flex: 0 0 auto");
+        assertThat(run).contains("flex: 0 0 auto")
+                // «width: auto» con il confine: «min-width: auto» lo conteneva, e «Esegui» tornava
+                // largo quanto la riga restando verde (V38).
+                .containsPattern("(?<![-\\w])width:\\s*auto");
+        // Una sola altezza minima nella regola, 44: una seconda sotto, nella stessa regola, vince (V28).
+        assertThat(Pattern.compile("(?<![-\\w])min-height:\\s*([^;]+);").matcher(run).results()
+                .map(m -> m.group(1).strip()).toList()).containsExactly("44px");
+    }
+
+    /**
+     * <b>«Crea una nuova scheda» è una tessera, alta 54</b> (verifiche del taglio 4a, 26/09): la
+     * richiesta era <i>«rendi più evidente il comando per creare una nuova scheda e
+     * ingrandiscilo»</i>, e il ridisegno lo aveva lasciato piatto e sceso a 51. Con lui era uscita
+     * l'unica garanzia sulla sua altezza ({@code importerAndCreateHaveTheSameClosedHeight}).
+     */
+    @Test
+    @DisplayName("«Crea una nuova scheda» è una tessera piena, alta almeno 54, e nessun'altra regola la abbassa")
+    void theCreateCommandIsATileOf54() throws IOException {
+        String css = read();
+        String link = body(css, ".plan-new-link");
+        Matcher min = Pattern.compile("(?<![-\\w])min-height:\\s*(\\d+)px").matcher(link);
+        assertThat(min.find()).isTrue();
+        assertThat(Integer.parseInt(min.group(1))).isGreaterThanOrEqualTo(54);
+        List<String> others = new ArrayList<>();
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        while (rule.find()) {
+            for (String one : rule.group(1).split(",")) {
+                String part = one.strip();
+                if ((part.matches(".*\\.plan-new-link(?:[.:][\\w-]+)*$") || part.contains("#nuova"))
+                        && !part.equals(".plan-new-link")
+                        && rule.group(2).matches("(?s).*(?:^|[;\\s])(?:height|min-height|max-height)\\s*:.*")) {
+                    others.add(part);
+                }
+            }
+        }
+        assertThat(others).as("regole che rimettono l'altezza del comando").isEmpty();
+        assertThat(selectorsOf(css, "background: var(--metal-face);")).as("la tessera di ogni bottone")
+                .containsPattern("(?m)(?:^|,\\s*)a\\.plan-new(?![\\w-])");
+        assertThat(selectorsOf(css, "--solid: var(--accent);")).as("piena nell'accento, come button.plan-new")
+                .containsPattern("(?m)(?:^|,\\s*)a\\.plan-new(?![\\w-])");
     }
 
     @Test
@@ -102,6 +143,29 @@ class TheLibraryTakesAFingerTest {
         int shell = zIndex(css, ".app-shell");
         int footer = zIndex(css, ".site-footer");
         assertThat(shell).isGreaterThan(footer).isLessThan(30);
+        // E nessun'altra regola che raggiunge la cornice la rimette sotto: «main.app-shell» scritta
+        // dopo con z-index 1 restava verde (V12b).
+        assertThat(zIndexesOfTheShell(css)).allSatisfy(z -> assertThat(z).isGreaterThan(footer).isLessThan(30));
+        assertThat(zIndexesOfTheShell(css + "\nmain.app-shell { z-index: 1; }")).as("la guardia la vede").contains(1);
+    }
+
+    /** Gli z-index di ogni regola il cui selettore finisce sulla cornice della pagina. */
+    private static List<Integer> zIndexesOfTheShell(String css) {
+        List<Integer> found = new ArrayList<>();
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        while (rule.find()) {
+            Matcher z = Pattern.compile("z-index:\\s*(-?\\d+)").matcher(rule.group(2));
+            if (!z.find()) {
+                continue;
+            }
+            for (String one : rule.group(1).split(",")) {
+                if (one.strip().matches("(?:.*[\\s>+~])?[\\w-]*\\.app-shell(?:[.:\\[][^\\s>+~]*)?")) {
+                    found.add(Integer.parseInt(z.group(1)));
+                    break;
+                }
+            }
+        }
+        return found;
     }
 
     /** Lo z-index che le regole con esattamente questo selettore dichiarano: uno solo. */

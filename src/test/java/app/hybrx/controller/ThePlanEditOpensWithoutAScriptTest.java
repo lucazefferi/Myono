@@ -45,8 +45,11 @@ class ThePlanEditOpensWithoutAScriptTest {
 
     private static final Path JS = Path.of("src/main/resources/static/js/app.js");
 
+    /** Il foglio, che c'è: un'assenza cercata su una stringa vuota passerebbe sempre. */
     private static String dialogOf(String page) {
-        return TemplatePages.element(page, "data-plan-edit-dialog");
+        String dialog = TemplatePages.element(page, "data-plan-edit-dialog");
+        assertThat(dialog).as("il foglio c'è").isNotEmpty();
+        return dialog;
     }
 
     private static String openingTag(String element) {
@@ -81,6 +84,21 @@ class ThePlanEditOpensWithoutAScriptTest {
                     .doesNotContainPattern("\\sopen(?=[\\s>=])")
                     .doesNotContain("data-sheet-autoopen");
         }
+    }
+
+    /**
+     * <b>?modifica=true su una scheda di un'altra atleta non apre niente</b> (verifica del server,
+     * D5): la stessa risposta di una scheda che non c'è, e nel modello né il foglio né la scheda.
+     */
+    @Test
+    @DisplayName("?modifica=true su una scheda altrui torna alla libreria, senza foglio")
+    void somebodyElsesScheduleDoesNotOpen() {
+        GymPages.Server server = new GymPages.Server();
+        UUID theirs = UUID.randomUUID();
+        when(server.plans.find(GymPages.ATHLETE, theirs)).thenReturn(Optional.empty());
+        ExtendedModelMap model = new ExtendedModelMap();
+        assertThat(server.controller.open(theirs, "true", model)).isEqualTo("redirect:/plans");
+        assertThat(model).doesNotContainKeys("editOpen", "plan", "typedSheet");
     }
 
     @Test
@@ -119,7 +137,8 @@ class ThePlanEditOpensWithoutAScriptTest {
         UUID exercise = plan.exercises().get(0).id();
 
         ExtendedModelMap model = new ExtendedModelMap();
-        String view = server.controller.removeExercise(plan.id(), exercise, new PlanSaveForm(), "true", model);
+        String view = server.controller.removeExercise(plan.id(), exercise, new PlanSaveForm(), "true", model,
+                new RedirectAttributesModelMap());
         assertThat(view).isEqualTo(TrainingPlanController.BUILDER);
         assertThat(model.get("editOpen")).as("il foglio lo riapre riapri(), non il server")
                 .isNotEqualTo(true);
@@ -137,6 +156,8 @@ class ThePlanEditOpensWithoutAScriptTest {
         UUID exercise = UUID.randomUUID();
         UUID set = UUID.randomUUID();
 
+        // Una serie nasce: al tetto si torna al foglio, con la frase (ThePlanSheetComesBackAsTypedTest).
+        when(server.plans.addSet(GymPages.ATHLETE, plan, exercise)).thenReturn(true);
         RedirectAttributesModelMap added = new RedirectAttributesModelMap();
         assertThat(server.controller.addSet(plan, exercise, new PlanSaveForm(), null,
                 new ExtendedModelMap(), added))
@@ -152,7 +173,7 @@ class ThePlanEditOpensWithoutAScriptTest {
         assertThat(flash(removed)).containsEntry("openExerciseId", exercise);
 
         assertThat(server.controller.removeExercise(plan, exercise, new PlanSaveForm(), null,
-                new ExtendedModelMap()))
+                new ExtendedModelMap(), new RedirectAttributesModelMap()))
                 .as("l'esercizio non c'è più: si torna al foglio")
                 .isEqualTo("redirect:/plans/" + plan + "?modifica=true#plan-edit");
 
@@ -205,6 +226,27 @@ class ThePlanEditOpensWithoutAScriptTest {
         assertThat(top).as("e in cima alla pagina, portata in vista")
                 .containsPattern("<div[^>]*data-arrive-here[^>]*>\\s*" + sentence
                         + "|<div[^>]*alert-error[^>]*data-arrive-here");
+    }
+
+    /**
+     * <b>E dentro al foglio anche nella risposta HTMX</b>, che è la strada per cui la frase è entrata
+     * nel foglio: con lo script il foglio modale si riapre sopra la frase in cima (verifica delle
+     * prove, V10b - legata a {@code editOpen}, cioè mai nella risposta HTMX, restava verde).
+     */
+    @Test
+    @DisplayName("«la scheda è piena» si legge dentro al foglio anche nella risposta HTMX")
+    void aFullScheduleSaysSoInsideTheSheetOfTheHtmxAnswer() {
+        GymPages.Server server = new GymPages.Server();
+        TrainingPlanView plan = GymPages.forzaA();
+        when(server.plans.find(GymPages.ATHLETE, plan.id())).thenReturn(Optional.of(plan));
+        when(server.plans.addExercise(GymPages.ATHLETE, plan.id())).thenReturn(Optional.empty());
+        ExtendedModelMap model = new ExtendedModelMap();
+        String view = server.controller.addExercise(plan.id(), new PlanSaveForm(), "true", model,
+                new RedirectAttributesModelMap());
+        assertThat(view).isEqualTo(TrainingPlanController.BUILDER);
+        String body = TemplatePages.element(dialogOf(TemplatePages.view(view, new HashMap<>(model))),
+                "plan-edit-body");
+        assertThat(TemplatePages.element(body, "alert-error")).contains("La scheda è piena");
     }
 
     /**

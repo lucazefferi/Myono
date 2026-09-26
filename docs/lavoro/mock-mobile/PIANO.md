@@ -160,7 +160,8 @@ passati fra le pastiglie.
 `TheAgendaRowsTest`, `TheAgendaTakesAFingerTest`, `TheTapAfterADragArrivesTest` (nuove); `OneSessionAtATimeTest`, `AgendaPageTest`,
 `TheWeekIsBlocksNotRowsTest`, `TheAgendaWeekIsBrowsableTest`, `TapADayOnTheHomeTest`,
 `TheWholePageRendersTest`, `SaveFloatTest`, `AgendaGripSideTest`, `TheHomeRowsFollowThePaletteTest`
-(le altre). Il render delle pagine per le prove sta in `AgendaPages` (in `src/test`).
+(le altre). Il render delle pagine per le prove stava in `AgendaPages`; dal taglio 4a il motore è
+`TemplatePages`, e `AgendaPages` tiene i modelli dell'agenda (in `src/test`).
 
 ### Il taglio 4, schede e tracker, diviso in due
 
@@ -181,7 +182,10 @@ riga della foto** su `/plans`. **`/plans/new` resta una pagina**, a due passi, c
 di prima e la foto nel suo pannello. La scheda: la testata con il conto, «Esegui scheda» ed «Elimina»
 sotto il titolo, **una riga per serie** nella tabella di prima, numerata da 1 e con «60» e «62,5»,
 «Modifica scheda» in fondo, che **apre il foglio anche senza script** (`?modifica=true`). Il carico si
-legge con la virgola ovunque, tracker compreso.
+legge con la virgola ovunque, tracker compreso, tranne la pagina dei record (taglio 8). Dopo le quattro
+verifiche: il salva del foglio con un valore fuori limite non scrive niente e torna com'era scritto (prima
+cancellava il carico della serie), una scheda vuota non si esegue nemmeno con una richiesta a mano, e
+«Crea una nuova scheda» è una tessera alta 54.
 
 **Default presi, da far decidere** (in DA-FARE §23): il foglio dal `+` per una scheda nuova; «Gli
 ultimi allenamenti» e «In corso» sulla libreria; «Esegui» fermo, la penna e il `⋯`; la riga della foto

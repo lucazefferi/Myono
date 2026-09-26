@@ -38,7 +38,7 @@ import app.hybrx.service.WorkoutSessionService;
  * {@code writeAvailable} o {@code scanAvailable}, e la pagina vera perde una carta (critica del
  * server al piano, E11; la lezione di {@code TheHomeBannersAreLitTest}). Le schede sono dati di
  * prova: «Forza A — spinta» con cinque esercizi e quindici serie, un nome di ventidue lettere, una
- * scheda vuota; e una scheda letta con le serie scritte come le scrivevano i dati di prima -
+ * scheda vuota; e una scheda letta con le serie scritte come le scrivevano i dati di prova del mock -
  * posizioni da 0, un buco, i carichi a due decimali come li restituisce la colonna.
  */
 public final class GymPages {
@@ -91,8 +91,17 @@ public final class GymPages {
 
         /** {@code /plans/{id}}, con o senza {@code ?modifica=}. */
         public Map<String, Object> open(TrainingPlanView plan, String modifica) {
+            return open(plan, modifica, Map.of());
+        }
+
+        /**
+         * {@code /plans/{id}} dopo un redirect: gli attributi del flash, che Spring mette nel modello
+         * prima di chiamare il controller.
+         */
+        public Map<String, Object> open(TrainingPlanView plan, String modifica, Map<String, Object> flash) {
             when(plans.find(ATHLETE, plan.id())).thenReturn(Optional.of(plan));
             ExtendedModelMap model = new ExtendedModelMap();
+            model.addAllAttributes(flash);
             String view = controller.open(plan.id(), modifica, model);
             if (!"plan/index".equals(view)) {
                 throw new IllegalStateException("la scheda non si e' aperta: " + view);
@@ -138,9 +147,10 @@ public final class GymPages {
     }
 
     /**
-     * Una scheda da leggere, scritta come la scrivevano i dati di prima: le serie della panca alle
-     * posizioni 0-3 con i carichi «60.00» e «62.50», quelle dello squat con un buco (1 e 3, la
-     * seconda tolta senza salvare), un esercizio con la nota e uno senza serie.
+     * Una scheda da leggere: le serie della panca alle posizioni 0-3, come le scrivevano i dati di
+     * prova del mock (il servizio parte da 1), con i carichi «60.00» e «62.50»; quelle dello squat con
+     * un buco (1 e 3, la seconda tolta senza salvare: {@code removeSet} non rinumera), un esercizio con
+     * la nota e uno senza serie.
      */
     public static TrainingPlanView daLeggere() {
         PlanExerciseView panca = new PlanExerciseView(UUID.randomUUID(), "Panca piana",

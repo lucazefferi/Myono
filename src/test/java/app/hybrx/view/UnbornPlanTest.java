@@ -157,43 +157,6 @@ class UnbornPlanTest {
                 .doesNotContain("name=\"setRestSeconds\"");
     }
 
-    /**
-     * Una serie vergine si disegna come i suoi campi, una scritta come una riga da leggere.
-     *
-     * <p>E' il difetto per cui la prima versione del contatore e' stata ritirata: apriva tre serie e
-     * sullo schermo comparivano tre righe che dicevano solo "90s", senza modo di scriverci dentro se
-     * non scoprendo l'interruttore "Modifica scheda" in cima alla pagina.
-     */
-    @Test
-    @DisplayName("la riga vergine e' gia' aperta, quella scritta no")
-    void aBlankSetComesOpen() {
-        String blank = render(withSet(new PlanSetView(UUID.randomUUID(), (short) 1, null, null, null)));
-        assertThat(onScreen(blank))
-                .as("nessuno ci ha ancora scritto niente: e' una riga da compilare")
-                .contains("plan-set-blank");
-
-        String written = render(withSet(
-                new PlanSetView(UUID.randomUUID(), (short) 1, "8", null, (short) 90)));
-        assertThat(onScreen(written))
-                .as("una serie scritta si legge, e si corregge da Modifica scheda")
-                .doesNotContain("plan-set-blank");
-    }
-
-    /**
-     * La pagina senza gli stampi.
-     *
-     * <p>Il costruttore porta un {@code <template>} con dentro una serie vergine: e' lo stampo che lo
-     * script clona quando si preme il "+", e un {@code <template>} <b>non si rende</b> — il browser
-     * ne tiene il contenuto da parte, inerte. Per chi legge il sorgente sono caratteri come tutti gli
-     * altri, e un controllo che verifica un'assenza li pesca e fallisce su una riga che nessuno vede.
-     *
-     * <p>E' l'ennesima variante della trappola di casa: <b>i controlli sulle assenze vanno ristretti
-     * al testo di cui parlano.</b> Prima erano i commenti, qui e' lo stampo.
-     */
-    private static String onScreen(String html) {
-        return html.replaceAll("(?s)<template\\b.*?</template>", "");
-    }
-
     @Test
     @DisplayName("il + apre la serie dopo, e non porta campi con se'")
     void thePlusCarriesNoFields() {

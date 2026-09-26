@@ -18,8 +18,9 @@ import app.hybrx.dto.TrainingPlanView;
  *
  * <p>Il README del mock fotografa la scheda di prima: <i>«una tabella per esercizio, con le serie
  * numerate 0, 1, 2 e i carichi «60.00»»</i>. Due difetti di stampa: il carico usciva com'è nella
- * colonna ({@code NUMERIC(6,2)}), e il numero della serie era la sua {@code position}, che nei dati
- * di prima parte da 0 e che «togli una serie» lascia con un buco finché non si salva. Il numero è il
+ * colonna ({@code NUMERIC(6,2)}), e il numero della serie era la sua {@code position}. Le posizioni
+ * partono da 1, ma togliere una serie lascia un buco finché non si salva ({@code removeSet} non
+ * rinumera); lo «0, 1, 2» del README veniva dai dati di prova scritti a mano. Il numero è il
  * posto nell'elenco, anche nel foglio (critica della pagina, E10); il carico è il testo con la
  * virgola, come il trend e il coach (decisioni del 26/09, D14).
  *
@@ -31,7 +32,13 @@ class ThePlanReadsItsNumbersTest {
 
     private static String read(TrainingPlanView plan) {
         String page = GymPages.planPage(new GymPages.Server().open(plan, null));
-        return TemplatePages.element(page, "id=\"plan-read\"");
+        return nonEmpty(TemplatePages.element(page, "id=\"plan-read\""));
+    }
+
+    /** Un'assenza cercata su una stringa vuota passerebbe sempre. */
+    private static String nonEmpty(String element) {
+        assertThat(element).isNotEmpty();
+        return element;
     }
 
     private static List<String> cells(String html, String cls) {
@@ -53,7 +60,7 @@ class ThePlanReadsItsNumbersTest {
     }
 
     @Test
-    @DisplayName("le serie sono contate da 1, anche da posizioni che partono da 0 o con un buco")
+    @DisplayName("le serie sono contate da 1, anche da posizioni con un buco o scritte da 0")
     void theSetsAreCountedFromOne() {
         String card = read(GymPages.daLeggere());
         assertThat(cells(card, "plan-read-n"))
@@ -76,7 +83,7 @@ class ThePlanReadsItsNumbersTest {
         String card = read(GymPages.forzaA());
         String squat = TemplatePages.element(card, "plan-read-item");
         assertThat(cells(squat, "plan-read-n")).containsExactly("1", "2", "3");
-        assertThat(TemplatePages.element(squat, "plan-read-grid")).doesNotContain("×");
+        assertThat(nonEmpty(TemplatePages.element(squat, "plan-read-grid"))).doesNotContain("×");
     }
 
     @Test
@@ -85,7 +92,7 @@ class ThePlanReadsItsNumbersTest {
         String page = GymPages.planPage(new GymPages.Server().open(GymPages.forzaA(), null));
         String head = TemplatePages.element(page, "class=\"page-top");
         assertThat(head).contains("<h1").contains("Forza A — spinta").contains("5 esercizi · 15 serie");
-        assertThat(TemplatePages.element(page, "id=\"plan-read\""))
+        assertThat(nonEmpty(TemplatePages.element(page, "id=\"plan-read\"")))
                 .doesNotContain("plan-exercise-count")
                 .doesNotContain("5 esercizi");
         assertThat(page.split("<h1", -1)).as("un titolo solo").hasSize(2);

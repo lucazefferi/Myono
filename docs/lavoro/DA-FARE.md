@@ -1235,8 +1235,9 @@ come righe con la presa a sinistra e «Esegui» in coda, la riga «Me la scrive 
 resta una pagina, con le tre strade del mock 07 (la foto è la terza, e non sta più nella libreria).
 `/plans/{id}` come la 08 per la testata e il disco del numero, ma con una riga per serie, numerata da 1
 e con «60» e «62,5», e «Modifica scheda» che apre il foglio anche senza script. Il perché, le misure e i
-compromessi in `docs/DECISIONI.md`, 2026-09-26 (4). Il 4b, il tracker, è il prossimo, con le voci «4b»
-delle due critiche del piano.
+compromessi in `docs/DECISIONI.md`, 2026-09-26 (4), con le correzioni dopo le quattro verifiche (il
+salva del foglio che cancellava un carico, «Esegui» su una scheda vuota, «Crea una nuova scheda» tessera
+da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche del piano.
 
 **In lista dopo il quarto taglio (4a)**, ognuna con il perché e cosa succede se non si fa:
 - **Le domande del taglio per Luca** (default presi senza fermarsi): **il foglio dal basso** aperto
@@ -1249,11 +1250,34 @@ delle due critiche del piano.
   «ogni serie deve essere esplicita anche se sono uguali». *Se non si fa:* la scheda resta una tabella
   con una riga per serie.
 - **Senza script i «+» e le «×» del foglio di una scheda buttano via quello che si è scritto e non
-  salvato.** I campi appartengono al modulo del salva (`form="plan-save"`) e i moduli dei comandi
-  mandano solo se stessi; con lo script `hx-include` li porta, senza no. La correzione è far mandare ai
-  comandi il modulo del salva (`formaction`), con la sua prova: è un cambio dentro al costruttore. Prima
-  del 26/09 senza script la scheda non si modificava affatto. *Se non si fa:* senza script si salva
-  prima di aggiungere una serie o un esercizio, o si riscrive.
+  salvato, e si salvano subito.** I campi appartengono al modulo del salva (`form="plan-save"`) e i
+  moduli dei comandi mandano solo se stessi; con lo script `hx-include` li porta, senza no. E ogni
+  comando è un POST vero: la X del foglio non lo annulla, e **«× esercizio» non chiede conferma** (la
+  conferma di casa, `data-confirm`, è uno script: vale per ogni «Elimina» dell'applicazione, e una
+  conferma senza script - una pagina o un passo in mezzo - non c'è da nessuna parte da riusare). La
+  correzione è far mandare ai comandi il modulo del salva (`formaction`) e dare a «× esercizio» un passo
+  di conferma lato server, con le loro prove: è un cambio dentro al costruttore. Prima del 26/09 senza
+  script la scheda non si modificava affatto. *Se non si fa:* senza script si salva prima di aggiungere
+  una serie o un esercizio, e un tocco sulla × di un esercizio lo cancella con le sue serie.
+- **Senza script «+ Aggiungi esercizio» non dice «Esercizio aggiunto»** (verifica del server, D6): la
+  chiave va nel modello, che un redirect ignora; il salva la mette in flash. C'era già prima. *Se non si
+  fa:* senza script l'esercizio nuovo compare, aperto, ma senza la frase.
+- **Una virgola nei chili di un campo `type="number"` si perde**: misurato in Chromium (anche con la
+  pagina e il browser in italiano, 26/09), «70,5» scritto con la tastiera diventa **705**, e il server
+  lo accetta perché sta sotto i 1000. Vale per ogni campo di un carico o di un peso dell'applicazione
+  (il foglio della scheda, il tracker, la creazione guidata, il peso, il profilo), e c'era da sempre. La
+  correzione è un campo `type="text" inputmode="decimal"` che il server legge con la virgola e con il
+  punto (`Decimals.parse` lo fa già) e che rifiuta quello che non legge, in tutti quei moduli insieme e
+  guardata su un telefono vero: fatta su un campo solo, lo stesso numero si scriverebbe in due modi.
+  *Se non si fa:* chi scrive la virgola si ritrova un carico decuplicato, che vede nel campo solo se lo
+  guarda.
+- **Il recupero continua sul riepilogo dopo «Termina»** (verifica nel browser, D11): la pillola del
+  recupero resta fino a una ricarica. È del tracker, e va nel piano del 4b. *Se non si fa:* dopo
+  «Termina» un conto alla rovescia inutile resta in fondo al riepilogo.
+- **Volt nel chiaro sul foglio della scheda**: la freccia della piega e il bordo dell'esercizio aperto
+  sono giallo chiaro su bianco, quasi invisibili (`--accent` e `--accent-line`). La correzione tocca i
+  gettoni dell'accento di un pezzo del foglio condiviso col tracker. *Se non si fa:* con volt nel chiaro
+  l'esercizio aperto si distingue poco da quelli chiusi.
 - **I record della palestra scrivono «62.5 kg»** (`GymRecord.loadAsWritten`, `RecordMeasure.format`)
   mentre la scheda, il tracker e il trend scrivono «62,5»: la riga di un record la scrive il servizio
   senza una lingua, e va anche allo strumento del coach. Va fatto con la pagina dei record (taglio 8),
@@ -1265,14 +1289,13 @@ delle due critiche del piano.
 - **Senza script le carte-radio del primo passo scelgono senza che cambi niente**, e la presa degli
   esercizi nel foglio non fa niente (l'ordine senza script non si cambia). *Se non si fa:* due comandi
   che senza script non fanno niente, e che non si possono nascondere senza nascondere la scelta.
-- **Senza script una riga della libreria con due frecce è alta 94 punti** e le altre 67: le frecce da
-  44 in colonna. *Se non si fa:* senza script la libreria si legge a scalini.
+- **Senza script una riga della libreria con due frecce è alta 106 punti** e le altre 67: le frecce da
+  44 in colonna, con sei punti sopra e sotto perché i cerchi non tocchino i bordi (misurato a 360 e 390
+  il 26/09; erano 94, con i cerchi a un punto dal bordo). *Se non si fa:* senza script la libreria si
+  legge a scalini.
 - **Un nome lungo si taglia sulla riga della libreria a 360 punti** («Spinta e trazioni lunga» chiede
   173 punti e ne ha 165, accanto a «Esegui»): deciso il 26/09 (toccando, il nome è intero nel titolo).
   *Se non si fa:* resta così; la domanda a Luca è se «Esegui» debba scendere nella riga piccola.
-- **«Esegui» su una scheda vuota è spento solo nella pagina**: `WorkoutSessionService.start` non
-  controlla che la scheda abbia esercizi. C'era già prima. *Se non si fa:* una richiesta a mano avvia un
-  allenamento vuoto.
 
 ---
 
@@ -1306,7 +1329,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
-| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home e l'agenda anche (26/09)**, poi schede e tracker. Da decidere: il menu; quello che i mock 01 e 03 propongono e le pagine non fanno; e le voci rimaste dai tre tagli (§23) | — | in corso (25/09) |
+| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda e le schede (4a) anche (26/09)**, poi il tracker (4b). Da decidere: il menu; quello che i mock 01, 03 e 06-08 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

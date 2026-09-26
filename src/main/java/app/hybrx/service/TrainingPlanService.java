@@ -417,15 +417,18 @@ public class TrainingPlanService {
      * <p>Blank all the way down, rest included, for the reason in {@link #addExercise}: the textbook
      * rest is filled in at the save, when there are reps to read it from.
      *
-     * <p>Up to the session's ceiling of sets, and silently nothing past it, for the reason in
-     * {@link #addExercise} (scan S-109).
+     * <p>Up to the session's ceiling of sets, and nothing past it, for the reason in
+     * {@link #addExercise} (scan S-109): false, and the page says so (26/09 - it was silent).
+     *
+     * @return true when a set was added
      */
     @Transactional
-    public void addSet(UUID userId, UUID planId, UUID exerciseId) {
-        plans.findByIdAndUserId(planId, userId)
+    public boolean addSet(UUID userId, UUID planId, UUID exerciseId) {
+        return plans.findByIdAndUserId(planId, userId)
                 .flatMap(plan -> plan.exercise(exerciseId))
                 .filter(exercise -> exercise.getSets().size() < WorkoutSessionService.MAX_SETS_PER_EXERCISE)
-                .ifPresent(exercise -> exercise.addSet(ids.newId(), null, null, null));
+                .map(exercise -> exercise.addSet(ids.newId(), null, null, null) != null)
+                .orElse(false);
     }
 
     @Transactional
@@ -446,6 +449,11 @@ public class TrainingPlanService {
      * <p>One transaction, so a schedule cannot be left half-changed, and the plan is loaded once
      * rather than once per row: the old path re-read it twenty-six times.
      *
+     * <p><b>All or nothing.</b> A value out of its bounds refuses the whole save before anything is
+     * written ({@link #refusalOf}), and the caller hands the sheet back as it was typed. It used to
+     * read «5000 kg» as «no load» and write that over the 62,5 the set had, under «Scheda salvata»
+     * (browser check of cut 4a, 26/09, D1).
+     *
      * <p><b>Every id is checked against this athlete's own plan.</b> The ids come off the form, so
      * they are input like any other: an exercise id belonging to somebody else is not found on this
      * plan and the row is skipped, silently and harmlessly. Nothing here can reach outside the plan
@@ -454,17 +462,22 @@ public class TrainingPlanService {
      * <p>Rows the form does not mention are left alone rather than deleted - on the field-by-field
      * save. Removing a set is what the × is for, and a save that quietly dropped whatever the browser
      * failed to submit would be the worst possible reading of a network hiccup. The full save of the
-     * floating bar is the other reading ({@link #applySnapshot}): there a missing row is a row
+     * edit sheet is the other reading ({@link #applySnapshot}): there a missing row is a row
      * removed on screen.
      *
-     * @return true when the plan exists and belongs to this athlete
+     * @return why nothing was written, or empty when the form was saved (or there was no such plan)
      */
     @Transactional
-    public boolean saveAll(UUID userId, UUID planId, PlanSaveForm form) {
-        return plans.findByIdAndUserId(planId, userId).map(plan -> {
-            if (form == null) {
-                return true;
-            }
+    public Optional<Refusal> saveAll(UUID userId, UUID planId, PlanSaveForm form) {
+        if (form == null) {
+            return Optional.empty();
+        }
+        Optional<Refusal> refused = refusalOf(form);
+        if (refused.isPresent()) {
+            log.info("Plan {} not saved for user {}: {}", planId, userId, refused.get().messageKey());
+            return refused;
+        }
+        plans.findByIdAndUserId(planId, userId).ifPresent(plan -> {
             plan.rename(clean(form.getName(), plan.getName(), TextLimits.PLAN_NAME));
             if (form.isSnapshot()) {
                 applySnapshot(plan, form);
@@ -475,25 +488,108 @@ public class TrainingPlanService {
             log.info("Plan {} saved for user {}: {} exercises{}", planId, userId,
                     form.getExercises() == null ? 0 : form.getExercises().size(),
                     form.isSnapshot() ? " (snapshot)" : "");
-            return true;
-        }).orElse(false);
+        });
+        return Optional.empty();
     }
 
     /**
-     * The floating save bar submits the complete builder. In that request absence is meaningful:
+     * Perché il foglio non si salva così com'è: la frase da mostrare, e l'esercizio da aprire perché
+     * la si trovi accanto al campo (null quando il campo è il nome della scheda, in cima al foglio).
+     */
+    public record Refusal(String messageKey, UUID exerciseId) {
+    }
+
+    /**
+     * Il primo valore del foglio che il server non scrive, o vuoto se si scrive tutto.
+     *
+     * <p><b>Si rifiuta, non si tronca e non si azzera</b> (26/09): un carico o un recupero fuori
+     * scala o illeggibile, un nome svuotato - della scheda o di un esercizio - un testo più lungo del
+     * suo campo, più serie o esercizi di quanti una seduta ne apra. Erano tutti letti come «niente» o
+     * tagliati, e il salva completo scriveva quel niente sopra a quello che c'era. Un campo lasciato
+     * vuoto è un'altra cosa - un carico vuoto è un corpo libero - e si salva.
+     *
+     * <p>Le ripetizioni sono testo per costruzione («8-10», «max», «cedimento»): lì una parola non è
+     * un errore, e l'unico limite è la lunghezza. Un nome che il modulo non manda ({@code null}) non
+     * si tocca: lo mandano solo il foglio e i comandi che se lo portano dietro.
+     */
+    static Optional<Refusal> refusalOf(PlanSaveForm form) {
+        String name = form.getName();
+        if (name != null && name.isBlank()) {
+            return refuse("plan.refused.name", null);
+        }
+        if (name != null && name.strip().length() > TextLimits.PLAN_NAME) {
+            return refuse("plan.refused.tooLong", null);
+        }
+        List<PlanSaveForm.ExerciseRow> rows = form.getExercises() == null ? List.of()
+                : form.getExercises().stream().filter(java.util.Objects::nonNull).toList();
+        if (rows.size() > WorkoutSessionService.MAX_EXERCISES_PER_SESSION) {
+            return refuse("plan.exercise.full", null);
+        }
+        for (PlanSaveForm.ExerciseRow row : rows) {
+            Optional<String> why = refusalOf(row);
+            if (why.isPresent()) {
+                return refuse(why.get(), row.getId());
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Il primo valore di un esercizio che non si scrive: il nome, la nota, le serie. */
+    private static Optional<String> refusalOf(PlanSaveForm.ExerciseRow row) {
+        if (row.getName() == null || row.getName().isBlank()) {
+            return Optional.of("plan.refused.exerciseName");
+        }
+        if (row.getName().strip().length() > TextLimits.EXERCISE_NAME
+                || longerThan(row.getNotes(), TextLimits.EXERCISE_NOTES)) {
+            return Optional.of("plan.refused.tooLong");
+        }
+        List<PlanSaveForm.SetRow> sets = row.getSets() == null ? List.of()
+                : row.getSets().stream().filter(java.util.Objects::nonNull).toList();
+        if (sets.size() > WorkoutSessionService.MAX_SETS_PER_EXERCISE) {
+            return Optional.of("plan.set.full");
+        }
+        for (PlanSaveForm.SetRow set : sets) {
+            if (longerThan(set.getReps(), TextLimits.SET_REPS)) {
+                return Optional.of("plan.refused.tooLong");
+            }
+            if (!isBlank(set.getWeightKg()) && app.hybrx.dto.SetFields.weightKg(set.getWeightKg()) == null) {
+                return Optional.of("plan.refused.weight");
+            }
+            if (!isBlank(set.getRestSeconds())
+                    && app.hybrx.dto.SetFields.restSeconds(set.getRestSeconds()) == null) {
+                return Optional.of("plan.refused.rest");
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static Optional<Refusal> refuse(String messageKey, UUID exerciseId) {
+        return Optional.of(new Refusal(messageKey, exerciseId));
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    private static boolean longerThan(String value, int limit) {
+        return value != null && value.strip().length() > limit;
+    }
+
+    /**
+     * The edit sheet's save submits the complete builder. In that request absence is meaningful:
      * a row removed on screen is a row the athlete wants removed, and list order is intentional.
      *
-     * <p>Up to the ceiling the «+» stops at, the session's, and not the twelve of a schedule written
-     * in one go. It was twelve here while the «+» went to thirty: the thirteenth exercise, just
-     * named, vanished under a "saved" on the next press of either button (scan S-109, reopened in
-     * round 3).
+     * <p>Every row is written: past the ceiling a session holds, and not the twelve of a schedule
+     * written in one go, the save never gets here ({@link #refusalOf}). Here it kept the first rows
+     * and dropped the rest under a "saved" - the thirteenth exercise when the ceiling was twelve
+     * (scan S-109, reopened in round 3), and the twenty-first set when the draft «+» went past
+     * twenty (26/09).
      */
     private void applySnapshot(TrainingPlan plan, PlanSaveForm form) {
         List<PlanSaveForm.ExerciseRow> rows = form.getExercises() == null
                 ? List.of()
                 : form.getExercises().stream()
                         .filter(java.util.Objects::nonNull)
-                        .limit(WorkoutSessionService.MAX_EXERCISES_PER_SESSION)
                         .toList();
 
         java.util.Set<UUID> keptExercises = rows.stream()
@@ -531,7 +627,6 @@ public class TrainingPlanService {
                 ? List.of()
                 : row.getSets().stream()
                         .filter(java.util.Objects::nonNull)
-                        .limit(WorkoutSessionService.MAX_SETS_PER_EXERCISE)
                         .toList();
 
         java.util.Set<UUID> keptSets = rows.stream()

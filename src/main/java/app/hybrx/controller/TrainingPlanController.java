@@ -4,6 +4,7 @@ import app.hybrx.dto.WorkoutStart;
 import app.hybrx.dto.PlanDraftView;
 import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.dto.ScannedSchedule;
+import app.hybrx.dto.TypedSheet;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.dto.AthleteIntakeForm;
 import app.hybrx.service.GymPlanWriter;
@@ -12,13 +13,13 @@ import app.hybrx.service.ScheduleVisionService;
 import app.hybrx.service.TrainingPlanService;
 import app.hybrx.service.WorkoutSessionService;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -34,10 +35,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * fine for a page with one form, wrong for a schedule where removing the third set of the fifth
  * exercise threw the athlete back to the plan's title. When the request comes from HTMX the
  * builder fragment alone comes back and is swapped in place, so the page does not move. Without
- * JavaScript the redirect is still the only sane answer to a form post: it comes back to the edit
- * sheet, open, on the exercise just worked on ({@code ?modifica=true}, taglio 4a, 26/09). One thing
- * does not survive it: without a script a "+" or an "×" of the sheet sends only its own form, so
- * what was typed and not saved is lost - written down as not done (DECISIONI 2026-09-26 (4)).
+ * JavaScript the redirect is still the only sane answer to a form post: the sheet's commands come
+ * back to the sheet, open, on the exercise just worked on ({@code ?modifica=true}, taglio 4a, 26/09);
+ * the save comes back to the schedule to read. One thing does not survive it: without a script a
+ * "+" or an "×" of the sheet sends only its own form, so what was typed and not saved is lost -
+ * written down as not done (DECISIONI 2026-09-26 (4)).
+ *
+ * <p>A save the server refuses writes nothing and comes back as it was typed, with the sentence in
+ * the sheet ({@link #handBack}): a value out of bounds used to be read as "nothing" and written over
+ * what the set had (26/09).
  *
  * <p>No method takes a user id from the request. It always comes from the security context, and
  * the service reaches exercises and sets through the caller's own plan, so an id from somebody
@@ -56,12 +62,19 @@ public class TrainingPlanController {
     static final String BUILDER = "fragments/plan-builder :: builder";
 
     /**
-     * The one line of error above the builder: in the model for HTMX, as a flash attribute across
-     * the redirect for a plain form post. One name for both roads, because the fragment reads one -
-     * and when the fragment's name changed for the full schedule (scan S-109), the scan kept
-     * sending the old one without a script, and the page came back without saying why.
+     * The one line of error of the builder, above it and inside the edit sheet: in the model for
+     * HTMX, as a flash attribute across the redirect for a plain form post. One name for both roads,
+     * because the fragment reads one - and when the fragment's name changed for the full schedule
+     * (scan S-109), the scan kept sending the old one without a script, and the page came back
+     * without saying why.
      */
     private static final String BUILDER_ERROR = "builderError";
+
+    /**
+     * Il modulo del foglio respinto, in flash fino alla pagina che lo ridisegna com'era scritto
+     * ({@link TypedSheet}). Nel modello, per il frammento HTMX, c'è gia' il foglio.
+     */
+    private static final String TYPED = "planTyped";
 
     /**
      * I due passi della creazione guidata, che una proposta di Hybrx rimpiazza in blocco: il
@@ -149,6 +162,7 @@ public class TrainingPlanController {
                     // Il foglio di modifica arriva aperto solo se lo si e' chiesto: "true" e
                     // nient'altro, cosi' ?modifica=false non apre (e un null non e' un 500).
                     model.addAttribute("editOpen", "true".equals(modifica));
+                    typedBack(plan, model);
                     // Gli andamenti dei carichi, per voce di scheda: "devo poter vedere il trend
                     // anche in modifica scheda". Una lettura sola per tutta la pagina, la stessa
                     // che fa la schermata dell'allenamento.
@@ -312,7 +326,11 @@ public class TrainingPlanController {
     public String save(@PathVariable UUID planId, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect) {
-        plans.saveAll(currentUser.get().id(), planId, form);
+        Optional<TrainingPlanService.Refusal> refused =
+                plans.saveAll(currentUser.get().id(), planId, form);
+        if (refused.isPresent()) {
+            return handBack(planId, form, refused.get(), htmx, model, redirect);
+        }
         // "Scheda salvata", next to the button that was pressed. Asked for because the page comes
         // back looking exactly as it went - the fields already held what was typed - so there was
         // nothing on screen to tell the athlete the press had landed. Both routes are covered: the
@@ -330,26 +348,64 @@ public class TrainingPlanController {
     /**
      * Salva quello che l'atleta ha scritto, prima di fare qualsiasi altra cosa al costruttore.
      *
-     * <p>Ogni comando di questa pagina — il "+" che apre una serie, le frecce che spostano un
-     * esercizio, la crocetta che ne toglie una — risponde rimpiazzando il costruttore intero. Finche'
-     * non c'era questo, premerne uno buttava via tutto quello che era stato digitato e non ancora
-     * salvato: <i>"risolvi il problema dei +, frecce ecc"</i>. E' sempre stato cosi', ma da quando le
-     * serie nascono gia' compilabili il gesto naturale e' "scrivo, premo +, scrivo", che e'
+     * <p>Con lo script «+ Aggiungi esercizio» risponde rimpiazzando il costruttore intero (il «+» e
+     * le crocette delle serie e degli esercizi sono bozze nella pagina); senza, ogni comando risponde
+     * con un redirect al foglio. Finche' non c'era questo, premerne uno buttava via tutto quello che
+     * era stato digitato e non ancora salvato: <i>"risolvi il problema dei +, frecce ecc"</i>. Da
+     * quando le serie nascono gia' compilabili il gesto naturale e' "scrivo, premo +, scrivo", che e'
      * esattamente la sequenza che perdeva.
      *
      * <p>I campi arrivano perche' il markup li allega con {@code hx-include}: il browser onora
-     * l'attributo {@code form} e HTMX no, quindi senza quel selettore non partirebbero.
+     * l'attributo {@code form} e HTMX no, quindi senza quel selettore non partirebbero. Senza script
+     * non partono comunque: il comando manda solo il suo modulo.
      *
      * <p>Tollerante per costruzione. Un comando arrivato senza campi — un browser senza script, una
-     * richiesta a mano — non deve cancellare niente: {@code saveAll} lascia stare le righe che il
-     * modulo non nomina, e un nome vuoto non sovrascrive quello che c'e'. Il comando fa il suo
-     * mestiere comunque.
+     * richiesta a mano — non deve cancellare niente: senza il nome non si salva niente, e
+     * {@code saveAll} lascia stare le righe che il modulo non nomina. Un modulo con un valore fuori
+     * limite invece non si salva, e il comando non si fa: il foglio torna com'era scritto con la
+     * frase ({@link #handBack}), invece di perdere il valore sotto un comando riuscito.
+     *
+     * @return perche' non si e' salvato, o vuoto (salvato, o niente da salvare)
      */
-    private void keepWhatWasTyped(UUID planId, PlanSaveForm form) {
-        if (form == null || form.getName() == null || form.getName().isBlank()) {
-            return;
+    private Optional<TrainingPlanService.Refusal> keepWhatWasTyped(UUID planId, PlanSaveForm form) {
+        if (form == null || form.getName() == null) {
+            return Optional.empty();
         }
-        plans.saveAll(currentUser.get().id(), planId, form);
+        return plans.saveAll(currentUser.get().id(), planId, form);
+    }
+
+    /**
+     * Un foglio respinto torna com'era scritto, e la frase si vede.
+     *
+     * <p>Niente e' stato scritto. La frase va in cima al costruttore e in cima al foglio
+     * ({@code builderError}), l'esercizio del campo sbagliato arriva aperto, e il foglio si ridisegna
+     * con i valori del modulo ({@link TypedSheet}). Il salva - con e senza script un invio vero - passa
+     * dal flash e torna al foglio aperto ({@code ?modifica=true#plan-edit}); «+ Aggiungi esercizio»
+     * con lo script torna nella risposta HTMX, e {@code riapri()} riapre il foglio. Era «Scheda
+     * salvata» con il carico cancellato (verifica nel browser del taglio 4a, 26/09, D1).
+     */
+    private String handBack(UUID planId, PlanSaveForm form, TrainingPlanService.Refusal refusal,
+            String htmx, Model model, RedirectAttributes redirect) {
+        model.addAttribute(TYPED, form);
+        model.addAttribute("openExerciseId", refusal.exerciseId());
+        if (htmx == null) {
+            redirect.addFlashAttribute(BUILDER_ERROR, refusal.messageKey());
+            redirect.addFlashAttribute(TYPED, form);
+            if (refusal.exerciseId() != null) {
+                redirect.addFlashAttribute("openExerciseId", refusal.exerciseId());
+            }
+        }
+        // L'ancora e' il foglio e non l'esercizio: la frase sta in cima al foglio, e un'ancora
+        // sull'esercizio la lasciava sopra lo schermo (misurato a 360 e 390, 26/09). L'esercizio
+        // arriva aperto dal flash.
+        return answer(planId, null, refusal.messageKey(), htmx, model);
+    }
+
+    /** Il foglio com'era scritto, se il modello porta un modulo respinto ({@link #handBack}). */
+    private static void typedBack(app.hybrx.dto.TrainingPlanView plan, Model model) {
+        if (model.getAttribute(TYPED) instanceof PlanSaveForm typed) {
+            model.addAttribute("typedSheet", TypedSheet.of(plan, typed));
+        }
     }
 
     @PostMapping("/plans/{planId}/delete")
@@ -430,15 +486,19 @@ public class TrainingPlanController {
      * secondo posto in cui si scrive un esercizio, diverso da quello in cui lo si modifica dieci
      * secondi dopo.
      *
-     * <p>{@code keepWhatWasTyped} prima di tutto, come ogni comando di questa pagina: la risposta
-     * rimpiazza il costruttore intero, quindi senza quella riga premere qui butterebbe via i numeri
-     * scritti e non ancora salvati.
+     * <p>{@code keepWhatWasTyped} prima di tutto, come ogni comando di questa pagina: con lo script la
+     * risposta rimpiazza il costruttore intero, quindi senza quella riga premere qui butterebbe via i
+     * numeri scritti e non ancora salvati. Senza script i campi non partono con il comando, e quello
+     * che era scritto e non salvato si perde comunque (la classe lo dice).
      */
     @PostMapping("/plans/{planId}/exercises")
     public String addExercise(@PathVariable UUID planId, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect) {
-        keepWhatWasTyped(planId, form);
+        Optional<TrainingPlanService.Refusal> refused = keepWhatWasTyped(planId, form);
+        if (refused.isPresent()) {
+            return handBack(planId, form, refused.get(), htmx, model, redirect);
+        }
         UUID added = plans.addExercise(currentUser.get().id(), planId).orElse(null);
         if (added == null) {
             // A full schedule (scan S-109): nothing was added, and "saved" would say otherwise.
@@ -530,8 +590,12 @@ public class TrainingPlanController {
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/delete")
     public String removeExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
             @ModelAttribute PlanSaveForm form,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        keepWhatWasTyped(planId, form);
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect) {
+        Optional<TrainingPlanService.Refusal> refused = keepWhatWasTyped(planId, form);
+        if (refused.isPresent()) {
+            return handBack(planId, form, refused.get(), htmx, model, redirect);
+        }
         plans.removeExercise(currentUser.get().id(), planId, exerciseId);
         return answer(planId, null, null, htmx, model);
     }
@@ -549,10 +613,19 @@ public class TrainingPlanController {
             @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect) {
-        keepWhatWasTyped(planId, form);
-        plans.addSet(currentUser.get().id(), planId, exerciseId);
+        Optional<TrainingPlanService.Refusal> refused = keepWhatWasTyped(planId, form);
+        if (refused.isPresent()) {
+            return handBack(planId, form, refused.get(), htmx, model, redirect);
+        }
+        boolean added = plans.addSet(currentUser.get().id(), planId, exerciseId);
         redirect.addFlashAttribute("openExerciseId", exerciseId);
-        return answer(planId, exerciseId, null, htmx, model);
+        if (!added && htmx == null) {
+            // Al tetto delle serie niente nasce, e il ritorno lo dice invece di tacere.
+            redirect.addFlashAttribute(BUILDER_ERROR, "plan.set.full");
+        }
+        // Al tetto l'ancora e' il foglio, dove la frase sta in cima: sull'esercizio, venti serie piu'
+        // giu', non si vedeva.
+        return answer(planId, added ? exerciseId : null, added ? null : "plan.set.full", htmx, model);
     }
 
     /**
@@ -565,7 +638,10 @@ public class TrainingPlanController {
             @PathVariable UUID setId, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect) {
-        keepWhatWasTyped(planId, form);
+        Optional<TrainingPlanService.Refusal> refused = keepWhatWasTyped(planId, form);
+        if (refused.isPresent()) {
+            return handBack(planId, form, refused.get(), htmx, model, redirect);
+        }
         plans.removeSet(currentUser.get().id(), planId, exerciseId, setId);
         redirect.addFlashAttribute("openExerciseId", exerciseId);
         return answer(planId, exerciseId, null, htmx, model);
@@ -577,8 +653,9 @@ public class TrainingPlanController {
      * <p>Always a full navigation, even from HTMX: this one leaves the builder for a different
      * page, which is a redirect's job and not a swap's.
      *
-     * <p>A schedule that is not the caller's, or one the service refuses for some other reason,
-     * sends the athlete back to the library rather than into a broken tracker page.
+     * <p>A schedule that is not the caller's sends the athlete back to the library rather than into
+     * a broken tracker page. One without exercises goes back to itself, saying so: «Esegui» is off
+     * there, and only a page opened before it was emptied, or a request by hand, gets here (26/09).
      *
      * <p>One workout at a time. Pressing "Esegui" with one already open is refused and says so, by
      * name, with the way back into it — a second tracker would be two sets of figures for one
@@ -594,6 +671,11 @@ public class TrainingPlanController {
         }
         if (start.wasBlocked()) {
             redirect.addFlashAttribute("workoutAlreadyRunning", start.blockedBy());
+        }
+        if (start.planWasEmpty()) {
+            // Alla scheda, dove si aggiunge il primo esercizio, con la frase in cima.
+            redirect.addFlashAttribute(BUILDER_ERROR, "plan.run.empty");
+            return "redirect:/plans/" + planId;
         }
         return "redirect:/plans";
     }
@@ -625,6 +707,7 @@ public class TrainingPlanController {
             return plans.find(currentUser.get().id(), planId).map(plan -> {
                 model.addAttribute("plan", plan);
                 model.addAttribute(BUILDER_ERROR, errorKey);
+                typedBack(plan, model);
                 return BUILDER;
             }).orElse("redirect:/plans");
         }

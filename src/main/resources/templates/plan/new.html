@@ -64,8 +64,13 @@
                 <legend class="plan-create-step-title" th:text="#{plan.createWizard.howTitle}">
                     How do you want to build it?
                 </legend>
-                <p class="plan-create-step-copy" th:text="#{plan.createWizard.howCopy}">
-                    Write it yourself, or let Hybrx propose one you can change.
+                <!--/* La frase nomina le strade che ci sono: tre con il modello e la lettura delle
+                     foto, e senza una delle due non promette la carta che non si disegna. Contava
+                     due strade sopra a tre carte (verifiche del taglio 4a, 26/09). */-->
+                <p class="plan-create-step-copy"
+                   th:text="${writeAvailable} ? (${scanAvailable} ? #{plan.createWizard.howCopy} : #{plan.createWizard.howCopy.hybrx})
+                                              : (${scanAvailable} ? #{plan.createWizard.howCopy.photo} : #{plan.createWizard.howCopy.own})">
+                    Write it yourself, have Hybrx propose one, or photograph one you already have.
                 </p>
 
                 <!--/*

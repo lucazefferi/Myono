@@ -208,8 +208,8 @@
 }
 
 /* Senza script il foglio aperto dal server (un invio rifiutato, ?aggiungi, ?evento, e dal 26/09 il
-   check-up con ?compila, dove arrivano le porte della home, le abitudini con ?abitudini e «Nuova
-   seduta» con ?nuova) e' un pannello nel flusso, sotto al comando che l'ha aperto. La X-bottone,
+   check-up con ?compila, dove arrivano le porte della home, le abitudini con ?abitudini, «Nuova
+   seduta» con ?nuova e il foglio della scheda con ?modifica) e' un pannello nel flusso, sotto al comando che l'ha aperto. La X-bottone,
    che senza script non chiude, non si mostra; la X-collegamento si' - riporta alla pagina senza il
    parametro che l'ha aperto, cioe' chiude davvero (le abitudini, «Nuova seduta»).
    Con lo script un foglio aperto dal server non si disegna finche' app.js non lo riapre modale:

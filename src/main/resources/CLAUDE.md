@@ -88,7 +88,11 @@ mandare a capo.
   piccola, e **«Esegui» in coda, fratello del collegamento**. E' l'eccezione al comando in coda alla
   riga piccola: «Esegui» e' un modulo con un'altra azione, e un `<form>` dentro a un `<a>` non e'
   markup valido. Il margine del collegamento e' di due punti dal lato della presa, e un nome lungo si
-  taglia con i puntini (la pagina della scheda ha il nome intero nel titolo).
+  taglia con i puntini (la pagina della scheda ha il nome intero nel titolo). **La presa e'
+  l'eccezione scritta ai 44 punti**: larga 32 e alta quanto la riga (65), cioe' un bersaglio piu'
+  grande di un 44 per 44, e a 44 di larghezza toglierebbe dodici punti al nome a 360. Senza script
+  le due frecce prendono il suo posto, 44 per 44, con sei punti sopra e sotto, e la riga con due
+  frecce e' alta 106: la sola riga di altezza diversa, e solo senza script (26/09).
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno
@@ -129,6 +133,9 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   fatto, con i valori scritti (in flash) e sul passo del campo sbagliato; la frase porta
   `data-arrive-here`, e `app.js` la porta in vista invece di rimettere la pagina al pixel di prima.
   Tornava sul passo 1 con la disciplina rimessa a «Corsa», o 600 punti sopra lo schermo (26/09).
+  **E un rifiuto non scrive niente**: il foglio della scheda leggeva «5000 kg» come «niente carico» e
+  lo scriveva sopra al 62,5 della serie, sotto «Scheda salvata». Dal 26/09 il server rifiuta il salva
+  intero e il foglio torna con i valori del modulo (`TrainingPlanService.refusalOf`, `TypedSheet`).
 
 **Un foglio a passi e' un foglio solo, completo nel markup.** Il primo e' «Fissa una gara o un
 evento» (`fragments/athlete-events :: eventSheet`, 25/09): tre `fieldset.event-step`, un modulo, due
@@ -217,8 +224,9 @@ controllo che non ha opinioni.
 controlli devono essere speculari sia be che fe»*. Un numero scritto a mano nel template è un numero
 che il server non conosce, e dove il server non ne aveva nessuno la colonna `VARCHAR` diventava un
 500. Il server taglia il testo libero e rifiuta un numero troppo lungo, che tagliato sarebbe un altro
-numero. `EveryTextFieldIsBoundOnBothSidesTest` rifiuta il campo senza limite e la costante che un lato
-non usa.
+numero; **il foglio della scheda rifiuta anche il testo troppo lungo**, perche' li' il salva riscrive
+tutto quello che c'e' e un rifiuto torna com'era scritto (26/09, `TrainingPlanService.refusalOf`).
+`EveryTextFieldIsBoundOnBothSidesTest` rifiuta il campo senza limite e la costante che un lato non usa.
 
 **One state cannot answer two questions.** In the drawer the accent means exactly one thing — a
 top-level entry — and the current page took the accent whatever its level, so a sub-entry lit up read

@@ -88,6 +88,28 @@ class TheLibraryRowsTest {
                 .doesNotContain("plan-cards");
     }
 
+    /**
+     * <b>E ci atterrano sotto la barra, non dietro</b> (verifiche del taglio 4a, 26/09): lo scarto per
+     * la barra appiccicata l'aveva solo {@code section[id]}, e le due ancore non stanno più su una
+     * sezione. Misurato con otto schede: #nuova finiva a 0, sotto una barra alta 69; con lo scarto a 90.
+     */
+    @Test
+    @DisplayName("le due ancore hanno lo scarto per la barra appiccicata")
+    void theAnchorsLandBelowTheBar() throws IOException {
+        for (String anchor : List.of("#nuova", "#schede")) {
+            Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css());
+            boolean found = false;
+            while (rule.find()) {
+                for (String one : rule.group(1).split(",")) {
+                    if (one.strip().equals(anchor) && rule.group(2).matches("(?s).*scroll-margin-top:\\s*[1-9]\\d*px.*")) {
+                        found = true;
+                    }
+                }
+            }
+            assertThat(found).as(anchor).isTrue();
+        }
+    }
+
     @Test
     @DisplayName("ogni scheda è una riga: la presa per prima, il collegamento, «Esegui» accanto e fuori")
     void everyPlanIsARow() {
@@ -110,7 +132,9 @@ class TheLibraryRowsTest {
             assertThat(inside).as("la presa per prima, a sinistra")
                     .startsWith("<span class=\"plan-grip\"");
 
-            String link = TemplatePages.element(row, "class=\"record-open plan-card-link\"");
+            Matcher opens = Pattern.compile("<a class=\"[^\"]*\\brecord-open\\b[^\"]*\"").matcher(row);
+            assertThat(opens.find()).as("il collegamento della riga").isTrue();
+            String link = TemplatePages.whole(row, opens.start());
             assertThat(link).startsWith("<a")
                     .contains("href=\"/plans/" + plan.id() + "\"")
                     .contains("<span class=\"record-what\">" + plan.name() + "</span>")
@@ -121,6 +145,10 @@ class TheLibraryRowsTest {
 
             String run = TemplatePages.element(row, "/plans/" + plan.id() + "/execute");
             assertThat(run).as("«Esegui», un modulo suo, dopo il collegamento").startsWith("<form");
+            // Un modulo che manda: POST e un bottone d'invio. «Esegui» type="button", o il modulo in
+            // GET (un 405), restavano verdi (verifica delle prove del taglio 4a, V15 e V16).
+            assertThat(run.substring(0, run.indexOf('>'))).containsPattern("\\smethod=\"post\"");
+            assertThat(run).containsPattern("<button[^>]*\\stype=\"submit\"");
             assertThat(row.indexOf("/execute")).isGreaterThan(row.indexOf("</a>"));
             assertThat(run).contains(">Esegui</button>")
                     .contains("aria-label=\"Esegui " + plan.name() + "\"");
@@ -131,7 +159,7 @@ class TheLibraryRowsTest {
         assertThat(TemplatePages.element(empty, "/execute")).containsPattern("<button[^>]*\\bdisabled\\b");
         assertThat(TemplatePages.element(empty, "record-sub"))
                 .as("la riga piccola dice cosa fare, corta perche' a 360 punti ci stia")
-                .contains("Aggiungi un esercizio");
+                .contains("Aggiungi esercizi");
     }
 
     @Test
@@ -213,10 +241,16 @@ class TheLibraryRowsTest {
             String selector = rule.group(1).strip();
             for (String one : selector.split(",")) {
                 String part = one.strip();
-                if ((part.contains(".plan-card-link") || part.contains(".plan-row")) && part.contains("::after")) {
+                // ::after e ::before: il velo rimesso come ::before restava verde (V30). La presa
+                // disegna i suoi punti con un ::before, ed e' la sola eccezione.
+                if ((part.contains(".plan-row") || part.contains(".plan-cards")) && part.matches(".*::(?:after|before).*")
+                        && !part.endsWith(".plan-grip::before")) {
                     throw new AssertionError("un velo sulla riga della libreria: " + selector);
                 }
-                if (part.matches(".*\\.plan-card-row(?:[.:][\\w-]+)*$") && !part.contains(".plan-row")
+                // Le pseudo-classi con l'argomento tolte prima: «.plan-card-row:not(.plan-way)», la
+                // forma del blocco vecchio a 520 punti, sfuggiva alla forma senza parentesi (V13b).
+                String bare = part.replaceAll(":(?:not|is|where|has)\\([^()]*\\)", "");
+                if (bare.matches(".*\\.plan-card-row(?:[.:][\\w-]+)*$") && !part.contains(".plan-row")
                         && rule.group(2).matches("(?s).*(?:^|[;\\s])(?:display|flex-direction|grid-template-columns)\\s*:.*")) {
                     throw new AssertionError("una regola che ridisegna la riga fuori da .plan-row: " + selector);
                 }
@@ -245,6 +279,49 @@ class TheLibraryRowsTest {
                 .contains("background: var(--surface-2)")
                 .contains("pointer-events: none")
                 .contains("box-shadow:");
+        // E nessun'altra regola sulla riga in aria le toglie il fondo o le ridà il puntatore: una
+        // regola dopo con un altro selettore restava verde (V23).
+        Matcher later = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        while (later.find()) {
+            for (String one : later.group(1).split(",")) {
+                String part = one.strip();
+                if (part.contains(".plan-row") && part.matches(".*\\.is-dragging$") && !part.equals(".plan-row.is-dragging")) {
+                    assertThat(later.group(2)).as(part)
+                            .doesNotContainPattern("(?:^|[;\\s])background(?:-color)?\\s*:")
+                            .doesNotContainPattern("pointer-events\\s*:");
+                }
+            }
+        }
+    }
+
+    /**
+     * <b>La presa a sinistra, anche contro un fratello mandato davanti</b> (V31): un {@code order}
+     * negativo sul collegamento o su «Esegui» li porta prima della presa. Solo le frecce di chi non
+     * ha lo script ne hanno uno, perché prendono il posto della presa, che allora è nascosta.
+     */
+    @Test
+    @DisplayName("nessun fratello della presa passa davanti a lei")
+    void nothingGoesBeforeTheGrip() throws IOException {
+        assertThat(siblingsBeforeTheGrip(css())).isEmpty();
+        assertThat(siblingsBeforeTheGrip(".record-tile.plan-row > .record-open { order: -1; align-self: stretch; }"))
+                .as("la guardia lo vede").hasSize(1);
+    }
+
+    private static List<String> siblingsBeforeTheGrip(String css) {
+        List<String> found = new ArrayList<>();
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        while (rule.find()) {
+            if (!rule.group(2).matches("(?s).*(?:^|[;\\s])order\\s*:\\s*-.*")) {
+                continue;
+            }
+            for (String one : rule.group(1).split(",")) {
+                String part = one.strip();
+                if (part.contains(".plan-row") && !part.matches(".*\\.plan-(?:grip|move)$")) {
+                    found.add(part);
+                }
+            }
+        }
+        return found;
     }
 
     /** I selettori che raggiungono la presa della libreria con un order positivo. */

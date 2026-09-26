@@ -100,7 +100,8 @@ class TypingSurvivesThePlusTest {
 
         controller.removeSet(PLAN, EXERCISE, SET, form, "true", model(),
                 new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
-        controller.removeExercise(PLAN, EXERCISE, form, "true", model());
+        controller.removeExercise(PLAN, EXERCISE, form, "true", model(),
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
         controller.addExercise(PLAN, form, "true", model(),
                 new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
 

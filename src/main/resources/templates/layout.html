@@ -65,8 +65,14 @@
       token CSRF, fino a dieci pagine, rimaste dopo il logout e dopo la cancellazione dell'account, su
       un computer condiviso e nel WebView dell'app (scan S-121). Con zero non scrive niente e cancella
       quello che c'era; il tasto Indietro ricarica la pagina, che ha un indirizzo suo.
+
+      attributesToSettle senza "style" - htmx, a ogni scambio, rimette sull'elemento nuovo gli
+      attributi del vecchio con lo stesso id, e con loro lo `style=""` che un trascinamento lascia sulla
+      riga spostata: un attributo style scritto cosi' e' uno stile in linea, che la CSP rifiuta, e la
+      console lo diceva a ogni chiusura del foglio della scheda (verifiche del taglio 4a, 26/09). Nel
+      markup di stili in linea non ce ne sono, quindi non c'era niente da riportare.
     */-->
-    <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"historyCacheSize":0,"refreshOnHistoryMiss":true}'>
+    <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"historyCacheSize":0,"refreshOnHistoryMiss":true,"attributesToSettle":["class","width","height"]}'>
     <title th:replace="${title}">Hybrx</title>
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">

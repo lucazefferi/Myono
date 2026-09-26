@@ -180,10 +180,11 @@
   /*
    * Il foglio che deve essere gia' aperto quando la pagina arriva.
    *
-   * Tre casi, e tutti li decide il SERVER: un invio rifiutato - l'errore sta dentro al foglio, e un
+   * Quattro casi, e tutti li decide il SERVER: un invio rifiutato - l'errore sta dentro al foglio, e un
    * errore dentro a un foglio chiuso non lo legge nessuno - un comando premuto sull'altra schermata
    * (?aggiungi dalla home), dove chiedere di premerlo di nuovo e' cerimonia, e «Preparala» su una
-   * gara appena segnata (?evento), che porta ai passi del programma.
+   * gara appena segnata (?evento), che porta ai passi del programma. E dal 26/09 «Modifica scheda»
+   * senza script (?modifica sulla scheda), che usa queste stesse regole.
    *
    * Un foglio che si apre da solo e' aggressivo e qui e' voluto in questi casi soltanto: sono quelli
    * in cui l'atleta ha gia' chiesto quel modulo. Una schermata vuota NON lo apre - la si guarda, e
@@ -2524,6 +2525,9 @@
       });
 
       setCounter(exercise);
+      // Sotto il tetto la frase del tetto non ha piu' niente da dire.
+      var full = exercise.querySelector('[data-plan-set-full]');
+      if (full && setRows(exercise).length < mostSets()) full.hidden = true;
     });
 
     var count = root.querySelector('[data-plan-exercise-count]');
@@ -2644,12 +2648,31 @@
   document.addEventListener('pointerup', finishExerciseDrag, true);
   document.addEventListener('pointercancel', finishExerciseDrag, true);
 
+  /* Quante serie tiene un esercizio: il numero del server (data-set-most), lo stesso a cui il salva
+     si ferma. Senza, nessun tetto qui: lo fa comunque il server, rifiutando. */
+  function mostSets() {
+    var root = list();
+    var most = root ? parseInt(root.dataset.setMost, 10) : NaN;
+    return most > 0 ? most : Infinity;
+  }
+
+  /*
+   * Una serie in bozza, fino al tetto. Oltre, la frase del tetto e nessuna riga: il «+» arrivava a
+   * 22 righe, il salva ne teneva 20 e le altre sparivano sotto «Scheda salvata» (26/09).
+   * Vero se la riga e' nata.
+   */
   function addDraftSet(exercise) {
     var template = document.getElementById('plan-set-draft-template');
     var target = exercise.querySelector('.plan-sets');
-    if (!template || !target) return;
+    if (!template || !target) return false;
+    if (setRows(exercise).length >= mostSets()) {
+      var full = exercise.querySelector('[data-plan-set-full]');
+      if (full) full.hidden = false;
+      return false;
+    }
     target.appendChild(template.content.firstElementChild.cloneNode(true));
     renumber();
+    return true;
   }
 
   document.addEventListener('submit', function (event) {
@@ -2680,10 +2703,7 @@
     if (form.matches('[data-plan-draft-add-set]')) {
       event.preventDefault();
       var owner = form.closest('.plan-builder-exercise');
-      if (owner) {
-        addDraftSet(owner);
-        markDirty();
-      }
+      if (owner && addDraftSet(owner)) markDirty();
       return;
     }
   }, true);
@@ -2720,10 +2740,7 @@
     if (addSet) {
       event.preventDefault();
       var owner = addSet.closest('.plan-builder-exercise');
-      if (owner) {
-        addDraftSet(owner);
-        markDirty();
-      }
+      if (owner && addDraftSet(owner)) markDirty();
     }
   }, true);
 

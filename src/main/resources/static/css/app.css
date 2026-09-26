@@ -2113,13 +2113,16 @@ input[type="file"] {
 .plan-row > .plan-row-run > .plan-row-go:disabled { opacity: .42; box-shadow: none; cursor: default; }
 /* Le due frecce di chi non ha JavaScript: al posto della presa, a sinistra, in colonna - affiancate
    raddoppierebbero la larghezza che tolgono al nome - e 44 per 44 (erano 38). app.js le nasconde
-   quando il trascinamento c'e', e allora la presa torna. Con due frecce la riga e' alta 92: senza
-   script, e solo su quella riga. */
+   quando il trascinamento c'e', e allora la presa torna. Sei punti sopra e sotto, o i cerchi
+   toccavano i bordi della riga; e allora la riga di mezzo, con due frecce, e' alta 106 invece di 67:
+   senza script, e solo su quelle righe (misurato a 360 e 390, verifiche del taglio 4a, 26/09). Il
+   collegamento accanto alle frecce ha quattro punti a sinistra e non dieci: a 360 «30 ESERCIZI ·
+   49 SERIE» ne chiede 144, e con dieci ne aveva 141. */
 .plan-move { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
-.plan-row > .plan-move { order: -1; flex: 0 0 auto; margin-left: 4px; }
+.plan-row > .plan-move { order: -1; flex: 0 0 auto; margin-left: 4px; padding-block: 6px; }
 .plan-row .exercise-move-btn { width: 44px; min-height: 44px; margin: 0; }
 .plan-row:has(> .plan-move:not([hidden])) > .plan-grip { display: none; }
-.plan-row:has(> .plan-move:not([hidden])) > .record-open { padding-left: 10px; }
+.plan-row:has(> .plan-move:not([hidden])) > .record-open { padding-left: 4px; }
 /* La riga che segue il dito: sollevata, e trasparente ai puntatori, o elementFromPoint
    restituirebbe lei e ogni rilascio finirebbe dove era gia'. E PIENA: una tessera d'elenco non ha
    fondo, e in aria sopra a un'altra riga si vedevano «due nomi sovrapposti nello stesso rettangolo».
@@ -2557,7 +2560,6 @@ textarea.plan-exercise-title:focus {
   text-transform: lowercase;
   color: var(--mut2);
 }
-.plan-set-read { display: none; }
 /* La stessa fila della seduta: tre scatole uguali (.set-field porta flex: 1 1 0 e min-width: 0),
    non tre colonne di larghezza diversa. Era una griglia di pastiglie con l'etichetta sopra. */
 .plan-set-edit {
@@ -2697,7 +2699,6 @@ textarea.plan-exercise-title:focus {
 .plan-set-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 @media (max-width: 380px) {
-  .plan-builder-exercise[open] > .plan-exercise-summary { padding-right: 110px; }
   .plan-exercise-remove { width: 42px; height: 42px; min-width: 42px; }
   .plan-set-edit { gap: 6px; }
   .plan-field-label { font-size: 11px; }
@@ -2709,9 +2710,11 @@ textarea.plan-exercise-title:focus {
    per creare una nuova scheda e ingrandiscilo" - quindi pieno, largo quanto la pagina e sotto il
    titolo invece che accanto, cioe' l'ultima cosa che si legge prima della lista.
 
-   Senza un'altezza minima: la sua (54) la dava un gettone dichiarato solo sulla carta della
-   libreria, che il 26/09 se n'e' andata, e fuori da li' - nel costruttore, nel tracker - non valeva
-   gia' niente. Resta alto quanto il suo margine e la sua riga, 51 punti, dappertutto. */
+   .plan-new e' il disegno, alto quanto il suo margine e la sua riga (51); i 54 sono del solo
+   comando della libreria (.plan-new-link, qui sotto), dove la richiesta li chiedeva. Li dava un
+   gettone dichiarato sulla carta della libreria, che il 26/09 se n'e' andata: per un giro il
+   comando e' sceso a 51, cioe' si e' rimpicciolito proprio dove andava ingrandito (verifiche del
+   taglio 4a). */
 .plan-new {
   display: flex;
   width: 100%;
@@ -2725,8 +2728,8 @@ textarea.plan-exercise-title:focus {
   background: var(--accent);
   color: var(--on-accent);
   font: inherit;
-  /* La stessa misura di .btn, che e' quello che gli sta accanto ovunque compaia: nella scheda sotto
-     "Esegui" ed "Elimina", nell'allenamento sotto gli esercizi. Era 15.5/600, cioe' mezzo
+  /* La stessa misura di .btn, che e' quello che gli sta accanto ovunque compaia: nel foglio della
+     scheda sotto gli esercizi, e nell'allenamento. Era 15.5/600, cioe' mezzo
      pixel piu' grande e un filo piu' leggero - abbastanza da farlo leggere come un'altra famiglia
      senza che si capisca perche'. */
   font-size: 15px;
@@ -2735,6 +2738,9 @@ textarea.plan-exercise-title:focus {
   cursor: pointer;
 }
 .plan-new:hover { filter: brightness(1.06); }
+/* Il comando della libreria e' un collegamento: niente sottolineatura, e i 54 punti chiesti. */
+.plan-new-link { min-height: 54px; text-decoration: none; }
+.plan-new-link:hover { text-decoration: none; }
 /* Il cerchio non e' piu' l'accento su fondo trasparente ma un buco nell'accento: sopra il pieno
    un secondo pieno dello stesso colore sarebbe invisibile. */
 /* Il segno e basta, senza niente dietro: "icone + X e penna sempre senza sfondo di nessun tipo". */
@@ -2749,15 +2755,9 @@ textarea.plan-exercise-title:focus {
 }
 
 /* ---------- Una scheda che non esiste ancora ----------
-   Esegui e modifica spariscono finche' non c'e' un esercizio; restano la riga che dice cosa fare, e
-   «Elimina» sotto di lei. */
+   «Esegui» sparisce finche' non c'e' un esercizio; restano la riga che dice cosa fare, «Elimina»
+   sotto di lei, e «Modifica scheda» in fondo alla carta, da cui si aggiunge il primo. */
 .plan-unborn { margin-top: 16px; }
-
-/* ---------- Una serie vergine e' gia' aperta ----------
-   Il numero scelto apre quelle righe li', coi campi vuoti, senza passare da "Modifica scheda".
-   Vince sulla regola che nasconde .plan-set-edit perche' e' piu' specifica, e la riga da leggere
-   sparisce perche' non c'e' ancora niente da leggere. */
-.plan-set-blank .plan-set-read { display: none; }
 
 /* Full width, so it takes the whole first line and the input follows underneath
    rather than sharing the row with it. */
@@ -5214,8 +5214,12 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
 /* ---------- hamburger menu ---------- */
 /* Smooth scrolling for the in-page anchors, with room for the sticky bar. */
 html { scroll-behavior: smooth; }
-/* Sotto la barra appiccicata, che adesso e' dieci pixel piu' alta. */
-section[id] { scroll-margin-top: 90px; }
+/* Sotto la barra appiccicata, che adesso e' dieci pixel piu' alta. E le due ancore del menu su
+   /plans, che dal 26/09 non stanno piu' su una <section>: #nuova e' il comando stesso, e senza lo
+   scarto atterrava sotto la barra, coperto (verifiche del taglio 4a). */
+section[id],
+#nuova,
+#schede { scroll-margin-top: 90px; }
 
 /*
   The bar is sticky, so whatever scrolls under it must not read through it.
@@ -7653,7 +7657,9 @@ input, select, textarea { color-scheme: inherit; }
   One success language everywhere. Page-level saves used .alert-success while the plan builder and
   exercise tracker used .saved-flash, so the same completed action moved around and changed colour
   between screens. All transient save confirmations now share the plan builder's green top toast.
-  z-index 100 is above the header, drawers and overlays in this stylesheet (the next highest is 41).
+  Its z-index 100 counts only inside <main>: .app-shell makes a stacking context (z-index 2, above the
+  footer), so the toast stays under the sticky bar (30) and the drawer (40/41), which is where it is
+  meant to sit - the old sentence here said it was above them all (checks of cut 4a, 26/09).
 */
 .alert-success,
 .note-saved,
@@ -14065,11 +14071,14 @@ h3.session-exercise-name {
 
   button[class] ha intenzionalmente piu' specificita' delle singole classi dei controlli speciali:
   anche i bottoni tondi, le frecce della chat e i comandi piccoli ricevono la stessa materia. .btn
-  copre inoltre link e label che nel markup fanno il mestiere di un bottone.
+  copre inoltre link e label che nel markup fanno il mestiere di un bottone, e a.plan-new il
+  collegamento pieno «Crea una nuova scheda» (26/09: era rimasto piatto, sopra a righe con «Esegui»
+  che la tessera ce l'hanno).
 */
 button[class],
 button:not([class]),
 .btn,
+a.plan-new,
 .mic-fab {
   --solid: var(--surface-2);
   --button-glow: 0 0 0 transparent;
@@ -14085,6 +14094,7 @@ button:not([class]),
 button.btn-primary,
 .btn.btn-primary,
 button.plan-new,
+a.plan-new,
 button.plan-set-plus,
 button.chat-send,
 button.meal-send {
@@ -14337,9 +14347,6 @@ button.orb-x.session-share:hover {
   La progressione riusa volutamente .plan-add-progress, cioe' lo stesso componente di "Aggiungi
   esercizio" dentro una scheda gia' esistente.
 */
-.plan-new-link { text-decoration: none; }
-.plan-new-link:hover { text-decoration: none; }
-
 
 /* Stessa barra di .plan-add-progress; cambiano soltanto numero di colonne e percentuale. */
 /* Tre tappe e non piu' due: davanti al nome c'e' la scelta fra scriverla da se' e farsela
@@ -14377,8 +14384,11 @@ button.orb-x.session-share:hover {
    Il margine delle <label> del modulo va azzerato, come per le pastiglie: la regola globale
    `label { margin: 16px 0 8px }` e' scritta per le etichette dei campi, e qui dentro diventerebbe
    aria fra una carta e l'altra che il gap ha gia' deciso. */
+/* Le tre carte alte uguali, quanto la piu' alta: la riga di Hybrx va su tre righe a 360 e a 390, e
+   le carte leggevano 90 / 109 / 90 (verifiche del taglio 4a, 26/09). */
 .plan-create-choice {
   display: grid;
+  grid-auto-rows: minmax(0, 1fr);
   gap: 10px;
   margin: 0 0 4px;
 }

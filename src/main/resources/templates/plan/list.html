@@ -68,9 +68,10 @@
 
       Le classi che lo script del trascinamento legge restano tutte: .plan-cards sulla lista,
       .plan-card-row sulla riga, .plan-grip, .plan-place-field, .plan-move. Nessuna riga di quello
-      script e' cambiata.
+      script e' cambiata. Nessuna classe senza una regola o uno script che la legga: .plan-library
+      sulla carta e .plan-card-link sul collegamento non le leggeva nessuno, e sono uscite (26/09).
     */-->
-    <div class="card plan-library" th:unless="${#lists.isEmpty(plans)}">
+    <div class="card" th:unless="${#lists.isEmpty(plans)}">
         <ul class="record-list plan-cards">
             <li th:each="plan, row : ${plans}" class="record-tile plan-row plan-card-row">
                 <!--/*
@@ -99,13 +100,13 @@
                   sta accanto a «Esegui»): si puo' perche' toccando si apre la pagina della scheda,
                   che ha il nome intero nel titolo (decisioni del 26/09).
                 */-->
-                <a class="record-open plan-card-link" th:href="@{'/plans/' + ${plan.id()}}">
+                <a class="record-open" th:href="@{'/plans/' + ${plan.id()}}">
                     <span class="record-head">
                         <span class="record-what" th:text="${plan.name()}">Push Day</span>
                         <span class="record-sub" th:unless="${plan.isEmpty()}"
                               th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
                         <span class="record-sub" th:if="${plan.isEmpty()}"
-                              th:text="#{plan.card.emptyHint}">Add an exercise</span>
+                              th:text="#{plan.card.emptyHint}">Add exercises</span>
                     </span>
                 </a>
                 <!--/*

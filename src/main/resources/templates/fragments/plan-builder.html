@@ -276,8 +276,9 @@
                          numeri si legge come un errore di disegno, non come "niente".
 
                          Il numero della serie e' il suo posto nell'elenco (setStat.count), non la
-                         sua position: nei dati di prima le posizioni partono da 0, e togliere una
-                         serie lascia un buco finche' non si salva - la scheda diceva «0, 1, 2». Il
+                         sua position: le posizioni partono da 1, ma togliere una serie lascia un
+                         buco finche' non si salva (removeSet non rinumera); lo «0, 1, 2» del README
+                         del mock veniva dai dati di prova. Il
                          carico e' il testo che si legge, «60» e «62,5», e non il numero della
                          colonna, «60.00» (taglio 4a, 26/09). */-->
                     <th:block th:each="set, setStat : ${exercise.sets()}">
@@ -313,7 +314,7 @@
                 <button class="session-trend-entry plan-read-trend" type="button"
                         th:hx-get="@{'/plans/' + ${plan.id()} + '/exercises/'
                                      + ${exercise.id()} + '/trend'}"
-                        hx-target="#trend-slot" hx-swap="innerHTML">
+                        hx-target="#trend-slot" hx-swap="innerHTML" hx-disabled-elt="this">
                     <span class="microlbl" th:text="#{trend.open}">Load trend</span>
                     <!--/* Il segno dell'andamento, se c'e' un cambiamento da segnalare: verde in
                          salita, rosso in discesa, niente se il carico e' fermo o se l'esercizio non ha
@@ -360,9 +361,15 @@
       flusso; data-sheet-autoopen, che app.js riapre modale; e data-sheet-autoopen-drop, il
       parametro da togliere dall'indirizzo, cosi' ricaricando non si riapre. La risposta HTMX di un
       comando non ha editOpen, quindi torna chiusa, e la riapre riapri() in app.js.
+
+      IL FOGLIO SI LEGGE DA "sheet": la scheda salvata, o il foglio com'era scritto quando il server
+      ha rifiutato di salvarlo (typedSheet, TypedSheet.java) - un invio respinto torna com'era
+      scritto, e la frase si vede. Tornava come la scheda salvata: il «5000» rifiutato ridiventava il
+      62,5 di prima, e le serie aggiunte col «+» sparivano (26/09). La pagina sopra resta quella salvata.
     */-->
     <dialog class="plan-edit-dialog checkin-dialog" id="plan-edit" data-plan-edit-dialog
             aria-labelledby="plan-edit-title"
+            th:with="sheet=${typedSheet != null ? typedSheet : plan}"
             th:attr="open=${editOpen == true} ? 'open' : null,
                      data-sheet-autoopen=${editOpen == true} ? 'true' : null,
                      data-sheet-autoopen-drop=${editOpen == true} ? 'modifica' : null">
@@ -391,7 +398,7 @@
                 <label class="plan-edit-field plan-edit-field-name">
                     <span class="plan-field-label" th:text="#{plan.field.name}">Name</span>
                     <input class="plan-name-input" type="text" id="plan-name" name="name"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}" required form="plan-save" th:value="${plan.name()}"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}" required form="plan-save" th:value="${sheet.name()}"
                            th:attr="aria-label=#{plan.field.name}">
                 </label>
 
@@ -400,7 +407,9 @@
                   data-exercise-many=#{plan.exercise.many},
                   data-set-zero=#{plan.exercise.setZero},
                   data-set-one=#{plan.exercise.setOne},
-                  data-set-many=#{plan.exercise.setMany}">
+                  data-set-many=#{plan.exercise.setMany}"
+         th:with="setMost=${T(app.hybrx.service.WorkoutSessionService).MAX_SETS_PER_EXERCISE}"
+         th:data-set-most="${setMost}">
         <!--/*
           Il conteggio sta QUI e non anche in cima alla pagina, dove c'era "4 esercizi · 13 serie"
           duecento pixel sopra un'intestazione che dice "Esercizi" accanto a "4 esercizi". Questo è
@@ -413,9 +422,9 @@
                 <span th:text="#{plan.exercises.heading}">Exercises</span>
             </h2>
             <span class="plan-exercise-count" data-plan-exercise-count
-                  th:text="#{plan.exerciseCount(${plan.exercises().size()})}">6 exercises</span>
+                  th:text="#{plan.exerciseCount(${sheet.exercises().size()})}">6 exercises</span>
         </div>
-        <div class="plan-exercise-empty" th:if="${#lists.isEmpty(plan.exercises())}">
+        <div class="plan-exercise-empty" th:if="${#lists.isEmpty(sheet.exercises())}">
             <span class="plan-exercise-empty-icon" aria-hidden="true">
                 <th:block th:replace="~{fragments/icons :: icon('gym')}"></th:block>
             </span>
@@ -425,7 +434,7 @@
     <!--/* Aperta solo quella appena creata: openExerciseId arriva dal controller che l'ha fatta
          nascere, e su ogni altra risposta e' nullo - quindi la lista si riapre chiusa, com'era. */-->
     <details class="plan-builder-exercise"
-             th:each="exercise, ex : ${plan.exercises()}"
+             th:each="exercise, ex : ${sheet.exercises()}"
              th:id="'exercise-' + ${exercise.id()}"
              th:attr="open=${openExerciseId != null and openExerciseId == exercise.id()} ? 'open' : null">
         <summary class="plan-exercise-summary">
@@ -468,7 +477,7 @@
               partono dallo stesso punto.
             */-->
             <span class="plan-grip" data-plan-drag-handle aria-hidden="true"
-                  th:if="${plan.exercises().size() > 1}"></span>
+                  th:if="${sheet.exercises().size() > 1}"></span>
         </summary>
         <div class="plan-exercise-body">
 
@@ -560,30 +569,23 @@
 
         <ul class="plan-sets">
             <!--/*
-              ---------- una serie vergine e' gia' aperta ----------
+              ---------- nel foglio ogni serie e' i suoi tre campi ----------
 
-              "Le righe saranno vergini, ossia coi campi per ripetizioni carico e riposo vuoti."
-
-              Una serie in cui nessuno ha ancora scritto niente non ha niente da leggere: la prima
-              versione del contatore ne apriva tre e sullo schermo comparivano "1 90s", "2 90s",
-              "3 90s" - tre righe identiche, il recupero messo dal manuale e nessun modo di scriverci
-              dentro senza scoprire l'interruttore "Modifica scheda" in cima alla pagina. Quindi la
-              riga vergine si disegna direttamente come i suoi tre campi.
-
-              Una serie compilata resta una riga da leggere, e per correggerla c'e' "Modifica scheda"
-              come sempre: la modalita' di lettura serve proprio a rivedere una scheda finita senza
-              guardarla attraverso venti caselle di testo.
+              "Le righe saranno vergini, ossia coi campi per ripetizioni carico e riposo vuoti." Da
+              quando la scheda si legge nella tabella sopra e si modifica solo qui, ogni serie del
+              foglio e' una riga da scrivere, vergine o no. C'era ancora, dal disegno di prima, una riga
+              da leggere («8 × 60 kg») che il foglio di stile non disegnava mai: tolta il 26/09.
             */-->
-            <li th:each="set, st : ${exercise.sets()}" class="plan-set" data-plan-set
-                th:classappend="${set.isVirgin()} ? 'plan-set-blank' : ''">
+            <li th:each="set, st : ${exercise.sets()}" class="plan-set" data-plan-set>
                 <div class="plan-set-head">
                     <span class="plan-set-title">
-                        <!--/* Il posto nell'elenco, come nella scheda in lettura: la position dei dati
-                             di prima parte da 0, e un buco resta finche' non si salva. */-->
+                        <!--/* Il posto nell'elenco, come nella scheda in lettura: le posizioni partono
+                             da 1, ma togliere una serie lascia un buco finche' non si salva
+                             (removeSet non rinumera). */-->
                         <span class="plan-set-index" th:text="${st.count}">1</span>
                         <span class="plan-set-word" th:text="#{plan.field.sets}">Sets</span>
                     </span>
-                    <form class="plan-set-remove" data-plan-draft-remove-set
+                    <form class="plan-set-remove" data-plan-draft-remove-set th:if="${set.id() != null}"
                           th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
                                        + '/sets/' + ${set.id()} + '/delete'}" method="post">
                         <button class="rbtn delete-x orb-x" type="submit"
@@ -591,14 +593,15 @@
                             <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                         </button>
                     </form>
+                    <!--/* Una serie aggiunta col «+» e tornata con un salva respinto non ha ancora un
+                         id: la sua crocetta e' quella dello stampo qui sotto, una bozza. */-->
+                    <span class="plan-set-remove" th:if="${set.id() == null}">
+                        <button class="rbtn delete-x orb-x" type="button" data-plan-draft-remove-set
+                                th:attr="aria-label=#{plan.set.delete}">
+                            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                        </button>
+                    </span>
                 </div>
-
-                <span class="plan-set-read">
-                    <span th:if="${set.describe(#locale) != null}"
-                          th:text="${set.describe(#locale)}">8 × 10 kg</span>
-                    <span th:if="${set.restSeconds() != null}"
-                          th:text="${set.restSeconds()} + 's'">90s</span>
-                </span>
 
                 <!--/*
                   ---------- una scatola per valore, la stessa della seduta ----------
@@ -653,6 +656,12 @@
             <span class="plan-set-more-label" th:unless="${exercise.sets().isEmpty()}"
                   th:text="#{plan.set.add}">Add set</span>
         </form>
+        <!--/* Il tetto delle serie, detto dove si preme: il «+» delle bozze si ferma dove si ferma il
+             salva (data-set-most, il numero del server), e oltre scopre questa frase. Arrivava a 22
+             righe, il salva ne teneva 20 e le altre sparivano sotto «Scheda salvata» (26/09). Senza
+             script lo dice il server, in cima al foglio. */-->
+        <p class="alert alert-error" data-plan-set-full role="status" hidden
+           th:text="#{plan.set.full}">This exercise is full.</p>
 
         <!--/*
           ---------- il trend carichi, anche da qui ----------
@@ -664,9 +673,11 @@
           type="button" e fuori da qualunque modulo: qui dentro un bottone senza tipo sarebbe un
           invio del costruttore, cioe' premere "trend" salverebbe la scheda.
         */-->
+        <!--/* hx-disabled-elt="this": quello del costruttore («find button») lo erediterebbe, e
+             dentro a questo bottone non ci sono bottoni - la console lo diceva a ogni apertura. */-->
         <button class="session-trend-entry plan-trend-entry" type="button"
                 th:hx-get="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/trend'}"
-                hx-target="#trend-slot" hx-swap="innerHTML">
+                hx-target="#trend-slot" hx-swap="innerHTML" hx-disabled-elt="this">
             <span class="microlbl" th:text="#{trend.open}">Load trend</span>
             <!--/* Il segno dell'andamento, se c'e' un cambiamento da segnalare: verde in
                  salita, rosso in discesa, niente se il carico e' fermo o se l'esercizio non ha
@@ -737,7 +748,7 @@
     </div>
 
     <template id="plan-set-draft-template">
-        <li class="plan-set plan-set-blank plan-set-draft" data-plan-set>
+        <li class="plan-set" data-plan-set>
             <div class="plan-set-head">
                 <span class="plan-set-title">
                     <span class="plan-set-index">1</span>
@@ -778,9 +789,12 @@
               Quello che non fanno piu' e' decidere se la richiesta parte.
 
               Si puo' togliere la validazione perche' il server non si fida comunque di questi
-              valori: in PlanSaveForm arriva tutto come stringa e "illeggibile" vuol gia' dire
-              "lascia stare quel campo" - un nome vuoto non sovrascrive quello che c'e', e un
-              numero storto non diventa un 400.
+              valori: in PlanSaveForm arriva tutto come stringa, e un valore illeggibile o fuori
+              limite - un nome vuoto, 5000 kg, un recupero di 90,5 secondi - rifiuta il salva intero:
+              niente scritto, e il foglio torna com'era scritto con la frase e l'esercizio aperto
+              (TrainingPlanService.refusalOf, TypedSheet). Non un 400, e non piu' un campo svuotato in
+              silenzio: fino al 26/09 "illeggibile" voleva dire "vuoto", e il 5000 cancellava il 62,5
+              che la serie aveva.
             */-->
             <div class="checkin-save-row plan-edit-save-row">
                 <button class="btn btn-primary checkin-submit" type="submit" form="plan-save"
@@ -858,7 +872,7 @@
                data-plan-field="set-weight"
                th:attr="name=${row} != null ? ${row} + '.weightKg' : null,
                         aria-label=#{plan.field.weight}"
-               th:value="${set?.weightKg()}">
+               th:value="${set?.weightForInput()}">
         <span class="set-field-name" th:text="#{plan.field.weight}">Kg</span>
     </label>
     <label class="set-field">
@@ -866,7 +880,7 @@
                data-plan-field="set-rest"
                th:attr="name=${row} != null ? ${row} + '.restSeconds' : null,
                         aria-label=#{plan.field.rest}"
-               th:value="${set?.restSeconds()}">
+               th:value="${set?.restForInput()}">
         <span class="set-field-name" th:text="#{plan.field.restShort}">sec</span>
     </label>
 </th:block>

@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * stesso esercizio il foglio del trend scriveva «62,5 kg» e il coach «sali di 2,5 kg». Decisione del
  * 26/09 (D14 del piano del taglio 4a, critica del server E1): il testo che si legge prende la virgola
  * della lingua, come il trend, il coach e SPECIFICA RF-14; il punto resta solo nel {@code value} di un
- * campo {@code type="number"}, che lo vuole così qualunque sia la lingua.
+ * campo {@code type="number"}, che lo vuole così qualunque sia la lingua ({@link #theFieldValueKeepsThePoint}).
  *
  * <p>La forma è quella di {@code NoteAgeingTest}: la regola vive in più metodi, e questa prova li tiene
  * in riga passando gli stessi valori a tutti - non un grep di {@code stripTrailingZeros}, che non
@@ -43,8 +43,6 @@ class EveryLoadIsWrittenOneWayTest {
     static {
         TEXTS.put("PlanSetView.weightForDisplay", (kg, locale) ->
                 new PlanSetView(UUID.randomUUID(), (short) 1, "8", kg, null).weightForDisplay(locale));
-        TEXTS.put("PlanSetView.describe", (kg, locale) -> kgOf(
-                new PlanSetView(UUID.randomUUID(), (short) 1, "8", kg, null).describe(locale)));
         TEXTS.put("WorkoutSetLogView.describeActual", (kg, locale) -> kgOf(log(kg).describeActual(locale)));
         TEXTS.put("WorkoutSetLogView.plannedWeightForDisplay", (kg, locale) ->
                 log(kg).plannedWeightForDisplay(locale));
@@ -89,13 +87,24 @@ class EveryLoadIsWrittenOneWayTest {
         }
     }
 
-    /** Il valore di un campo {@code number} vuole il punto in ogni lingua, e niente zeri di coda. */
+    /**
+     * Il valore di un campo {@code number} vuole il punto in ogni lingua, e niente zeri di coda: il
+     * campo del tracker e quello del foglio della scheda (verifiche del taglio 4a, 26/09: il foglio
+     * scriveva «60.00», e con la virgola il browser butterebbe il valore - che il salva leggerebbe
+     * come un campo svuotato).
+     */
     @Test
-    @DisplayName("il valore di un campo è «62.5» in ogni lingua")
+    @DisplayName("il valore di un campo è «62.5» in ogni lingua, nel tracker e nel foglio della scheda")
     void theFieldValueKeepsThePoint() {
-        assertThat(log(new BigDecimal("62.50")).weightForInput()).isEqualTo("62.5");
-        assertThat(log(new BigDecimal("100.00")).weightForInput()).isEqualTo("100");
-        assertThat(log(null).weightForInput()).isNull();
+        Map<String, java.util.function.Function<BigDecimal, String>> fields = new LinkedHashMap<>();
+        fields.put("WorkoutSetLogView.weightForInput", kg -> log(kg).weightForInput());
+        fields.put("PlanSetView.weightForInput", kg ->
+                new PlanSetView(UUID.randomUUID(), (short) 1, "8", kg, null).weightForInput());
+        fields.forEach((name, field) -> {
+            assertThat(field.apply(new BigDecimal("62.50"))).as(name).isEqualTo("62.5");
+            assertThat(field.apply(new BigDecimal("100.00"))).as(name).isEqualTo("100");
+            assertThat(field.apply(null)).as(name).isNull();
+        });
     }
 
     @Test
@@ -103,7 +112,7 @@ class EveryLoadIsWrittenOneWayTest {
     void noLoadNoText() {
         PlanSetView bodyweight = new PlanSetView(UUID.randomUUID(), (short) 1, "12", null, null);
         assertThat(bodyweight.weightForDisplay(Locale.ITALIAN)).isNull();
-        assertThat(bodyweight.describe(Locale.ITALIAN)).isEqualTo("12");
+        assertThat(log(null).describeActual(Locale.ITALIAN)).isEqualTo("8");
         assertThat(log(null).plannedWeightForDisplay(Locale.ITALIAN)).isNull();
     }
 }
