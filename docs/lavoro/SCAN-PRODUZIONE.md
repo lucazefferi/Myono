@@ -2633,6 +2633,14 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Scenario**: «102,5» diventa «1025»; il vincolo della colonna rifiuta tutto l'esercizio, in
   silenzio, e nessuna serie di quell'esercizio si salva finché il numero resta.
 - **Sforzo**: mezz'ora.
+- **26/09 - la correzione era a metà, e cancellava un carico.** «Fuori scala è un campo non letto»
+  voleva dire `NULL` scritto sopra al carico che la serie aveva, e la premessa del «Non fatto» del 24/09
+  (*«con hx-validate ci arriva solo una richiesta che il browser non ha mandato»*) era falsa: le
+  ripetizioni non avevano `hx-validate`, e uscendo da loro partiva il modulo intero con il «1025»
+  dentro. Riprodotto sull'app di prova: il 62,5 diventava NULL. Adesso un numero che il server non
+  prende rifiuta tutto il salvataggio e non scrive niente (`SetFields.anyUnreadable`, 422 con lo script),
+  e ogni campo che si salva da solo porta `hx-validate`. Resta `CORRETTO`; il perché e le prove in
+  `docs/DECISIONI.md`, 2026-09-26 (5).
 
 ### S-160 — Codice morto del giro 3
 **MORTO · VERIFICATO (giro 3, 24/09: strumenti sul bytecode e le tre ricerche per ogni voce, ricontrollate prima di togliere) · CORRETTO (tolti: la colonna finta delle note, StravaEventQueue.pending, il secondo costruttore e le regole doppie di DailyCheckIn, il parametro che failAbandoned non leggeva - e il nome che diceva «rimette in coda» -, un parametro di PlanProposalService, @EnableMethodSecurity senza regole, la pagina a offset zero delle attività, otto logger, CoachTools.users, HealthRateLimiter.forget, due attributi della chat letti da nessun frammento, quattro parametri che nessuna pagina manda - ask, duration, day su /planned, preferredTheme -, due indici con la V110; corretti i commenti falsi su MANUAL e sul frammento delle date. Compilato da pulito, suite e IT eseguite)**

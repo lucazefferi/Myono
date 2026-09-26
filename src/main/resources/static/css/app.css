@@ -2884,21 +2884,12 @@ textarea.plan-exercise-title:focus {
    e' un valore da leggere ma l'assenza di uno. */
 .session-plan.is-none { color: var(--mut2); opacity: .55; }
 
-/* Il riepilogo di una seduta finita: la stessa tabella, in lettura. Le scatole non si premono,
-   quindi niente cursore da campo; e una serie non fatta e' tutta spenta, perche' la domanda che si
-   legge qui e' proprio "questa l'ho fatta?". */
-.session-grid-read .session-box { cursor: default; }
-.session-grid-read .session-cell:not(.is-done) .session-box { color: var(--mut2); }
-.session-grid-read .session-cell:not(.is-done) .session-plan { opacity: .7; }
 /* input.session-box e non .session-box: la regola globale dei campi di testo e' scritta
    `input[type="text"], ... input[type="number"]`, che come peso e' classe+elemento e batte una
    classe secca - i suoi diciotto pixel di imbottitura restavano, e "62,5" usciva "62.". Stessa
-   ragione per cui il nome dell'esercizio e' `textarea.plan-exercise-title`. */
-/* La stessa scatola, che a seduta finita e' testo e non un campo: "rendi coerente lo storico con
-   la nuova visione". Due selettori e una regola sola - .session-box per lo <span>, input.session-box
-   perche' la regola globale dei campi e' classe+elemento e batterebbe una classe secca. Due regole
-   con gli stessi dieci numeri sono due regole che divergono al primo che ne tocca una. */
-.session-box,
+   ragione per cui il nome dell'esercizio e' `textarea.plan-exercise-title`. (C'era anche uno
+   <span class="session-box">, la tabella in lettura di una seduta finita: se n'e' andato il 26/09,
+   perche' la carta di una seduta finita non si disegna piu'.) */
 input.session-box {
   display: block;
   box-sizing: border-box;
@@ -2932,6 +2923,10 @@ input.session-box:focus {
   background: var(--accent-soft);
   outline: none;
 }
+/* La scatola sbagliata si vede: le frasi stanno tutte sotto la griglia (app.js, show), quindi e' il
+   bordo a dire quale serie. La regola generale [aria-invalid] pesa meno di input.session-box e
+   perdeva il bordo (26/09). */
+input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 /* La serie fatta si tinge appena: a che punto sei si vede senza contare le spunte. */
 .session-cell.is-done .session-box,
 .session-cell.is-done input.session-box {
@@ -3168,19 +3163,6 @@ input.session-box:focus {
   letter-spacing: 1.2px;
   text-transform: uppercase;
 }
-/* La spunta del riepilogo: la stessa casella di quella viva - stessa misura, stessa forma, stessa
-   colonna - ma spenta, perche' qui non si preme.
-
-   La misura e' quella e non una piu' piccola: la riga di una seduta finita e quella di una in corso
-   si guardano una dopo l'altra, e una casella di due misure diverse nella stessa colonna e' la
-   stessa cosa disegnata in due modi. (Con 28px su un .plan-tick che porta min-width: 44px veniva
-   anche una pastiglia 44x28, che non e' ne' l'una ne' l'altra.)
-
-   E dove il segno c'e', si vede: nella schermata viva il segno spento dice "qui si spunta", qui
-   dice "questa serie l'ho fatta" - una risposta, non un invito. */
-.plan-tick-static { border-color: var(--line-soft); cursor: default; }
-.plan-tick-static > span { opacity: 1; color: var(--accent-text); }
-
 .badge-deviated {
   flex: 0 0 auto;
   border-radius: 999px;
@@ -5220,6 +5202,10 @@ html { scroll-behavior: smooth; }
 section[id],
 #nuova,
 #schede { scroll-margin-top: 90px; }
+/* Il rifiuto di un esercizio del tracker, dove il redirect senza script porta (26/09): a un terzo
+   dello schermo e non sotto la barra, dove atterrava coperto, cosi' sopra si vedono le serie da
+   correggere, o sotto il bottone del coach appena premuto. */
+.session-refusal { scroll-margin-top: 40vh; }
 
 /*
   The bar is sticky, so whatever scrolls under it must not read through it.
@@ -12923,7 +12909,8 @@ h3.session-exercise-name {
      il segno in fondo a destra - e i segni dell'esercizio vanno sotto, a tutta larghezza. In fila,
      "MODIFICATO RISPETTO AL PIANO" mandava a capo tutto quello che aveva dopo, segno compreso. */
   display: grid;
-  /* Tre colonne: il nome, la miniatura dei carichi, il segno della piega. Il nome e' l'unico che
+  /* Tre colonne: il nome, una vuota - ci stava la miniatura dei carichi, tolta da ogni titolo
+     ([v1.5]) - e il segno della piega. Il nome e' l'unico che
      si stringe - minmax(0, 1fr) e non 1fr, perche' 1fr non scende sotto la parola piu' lunga e
      "Distensioni sopra la testa con manubri" spingerebbe fuori carta tutto il resto. */
   grid-template-columns: minmax(0, 1fr) auto auto;

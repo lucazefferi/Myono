@@ -633,7 +633,28 @@ informativo senza vendor lock-in.
   numero è quello della riga** — il recupero di quella serie è già nella scheda — e dove la riga non
   ne ha uno non parte niente. Quattro secondi di grazia prima di cominciare a scalare, perché fra la
   spunta e il posare il bilanciere passa quel tanto. Vive **fuori da ogni bersaglio di scambio
-  HTMX**, o si azzererebbe da solo alla serie dopo.
+  HTMX**, o si azzererebbe da solo alla serie dopo. **E si spegne quando la seduta si chiude**
+  («Termina», o una seduta chiusa altrove e scoperta da una spunta), e non parte su una spunta che non è
+  partita.
+  > **[v4.27] (2026-09-26)** La pillola continuava sul riepilogo dopo «Termina» fino a una ricarica, e
+  > partiva anche su una spunta fermata dalla validazione.
+- **[v4.27] (2026-09-26) Il tracker non perde più un numero, e ogni rifiuto si vede.**
+  - **Il carico si scrive con la virgola o con il punto** («62,5» o «62.5»), da 0 a 1000 kg e al più con
+    due decimali, nel tracker, nel foglio della scheda e nella creazione guidata: un campo numerico
+    perdeva la virgola, e «62,5» diventava 625 e si salvava da solo. Il recupero prende i secondi interi
+    da 0 a 3600 (un recupero da 20 fermava ogni spunta di quella serie).
+  - **Un numero che il server non prende non scrive niente**: né i numeri giusti accanto, né la spunta, né
+    il nome. Prima si leggeva come «nessun carico» e cancellava quello della serie (la voce S-159 dello
+    scan, la cui correzione del 24/09 lo diceva impossibile). All'uscita da un campo sbagliato non si
+    salva niente dell'esercizio, e una frase per ogni campo sbagliato sta **sotto le serie**, mai nella
+    scatola. Vuoto resta una serie a corpo libero.
+  - **Una seduta chiusa sotto la pagina** (un'altra scheda, la chiusura automatica): un'azione su un
+    esercizio mostra il riepilogo con *«Questo allenamento è già chiuso: le ultime modifiche non sono
+    state salvate.»*, e non chiama il coach. **Una seduta sparita** porta alla libreria delle schede.
+  - **La data e la durata respinte** si leggono nella piega di «Quando si è svolto», aperta, con il valore
+    com'era scritto, anche senza script.
+  - **Il rifiuto di «Chiedi al coach»** si legge nella carta dell'esercizio, sopra al bottone.
+  - **Senza la scheda** (eliminata a seduta aperta) la fine non chiede quali esercizi aggiunti tenere.
 - **[v1.5] (2026-09-20) In fondo alla seduta si scrive al coach in una casella**, non in un
   collegamento: *"box di testo qua per far capire che è un posto di interazione con coach"*. È la
   stessa riga della home, la domanda arriva già scritta e nomina la scheda, e premendo la freccia
@@ -722,7 +743,9 @@ informativo senza vendor lock-in.
   numero previsto e quello fatto** — il previsto piccolo sopra, il fatto grande sotto — e il
   previsto si accende quando i due sono diversi, colonna per colonna. **I valori si salvano da soli
   quando si esce dal campo**, e ogni invio porta tutto l'esercizio: nessun bottone da premere per
-  non perdere quello che si è scritto. **Mentre la seduta è in corso non si aggiungono serie**: la seduta
+  non perdere quello che si è scritto. **Un numero che il server non prende non scrive niente**: con un
+  carico o un recupero sbagliati non si salva niente dell'esercizio, e una frase sotto le serie dice
+  quale (sopra, [v4.27]). **Mentre la seduta è in corso non si aggiungono serie**: la seduta
   esegue quello che la scheda dice, e una serie in più è una modifica alla scheda. La carta di ogni
   esercizio si chiude, porta la sua nota, e la nota della seduta — una per allenamento — resta in
   fondo.
@@ -2530,11 +2553,15 @@ modifica di dipendenza+config, non di codice.
 > vuol dire che non l'ha detto, e il coach in quel caso non dice niente.
 
 > **[v3.3] (2026-09-22)** **Il recupero si cronometra da solo.** Spuntare una serie apre una
-> pillola fissa sopra «termina allenamento», con i secondi scritti su quella riga della scheda. Si
+> pillola fissa sopra la barra rapida, con i secondi scritti su quella riga della scheda. Si
 > conta da un istante e non a scalare, quindi uno schermo bloccato non le fa perdere secondi. La
 > stima della durata della scheda, il confronto fra stimato ed effettivo e la riapertura di un
 > allenamento chiuso **non ci sono**: sono in `docs/lavoro/DA-FARE.md` §7 con le tre cose da decidere
 > prima.
+>
+> **[v4.27] (2026-09-26)** Qui diceva «sopra «termina allenamento»», ed era falso dalla [v3.4]: «Termina»
+> sta nella carta in cima, e sopra la barra c'è solo la pillola. La pillola si spegne quando la seduta si
+> chiude (RF-14, [v3.3]).
 
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,

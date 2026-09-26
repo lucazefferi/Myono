@@ -1,0 +1,206 @@
+package app.hybrx.controller;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.ui.ExtendedModelMap;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
+
+import app.hybrx.dto.GymCoachReply;
+import app.hybrx.dto.WorkoutExerciseLogView;
+import app.hybrx.dto.WorkoutSessionView;
+import app.hybrx.dto.WorkoutSetLogView;
+import app.hybrx.model.Role;
+import app.hybrx.security.CurrentUser;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.TrainingHistoryService;
+import app.hybrx.service.WorkoutSessionService;
+import app.hybrx.view.TemplatePages;
+
+/**
+ * Il tracker reso davvero, per le prove dei suoi difetti (26/09): il controller vero con i servizi
+ * finti, e la risposta - il nome di vista, il modello, il flash, gli header e lo stato - resa per
+ * nome di vista come la rende il server a HTMX ({@link TemplatePages#view}).
+ *
+ * <p>Nel pacchetto del controller e non accanto a {@code GymPages}, per due cose che da fuori non si
+ * vedono: {@code when}, che nella pagina vera mette {@code ThemeAdvice} e che il tracker legge nella
+ * piega della data (critica del server al piano, E14), e le chiavi dei rifiuti, che il controller
+ * tiene come costanti del pacchetto. Il servizio finto risponde a {@code saveExercise} con
+ * {@code SAVED} se non gli si dice altro: un enum lasciato a Mockito sarebbe {@code null}, e una
+ * prova che non lo istruisce proverebbe un caso che il servizio vero non dà mai.
+ */
+final class TrackerPages {
+
+    static final UUID ATHLETE = UUID.randomUUID();
+
+    final WorkoutSessionService sessions = mock(WorkoutSessionService.class);
+    final WorkoutSessionController controller;
+
+    TrackerPages() {
+        CurrentUserProvider current = mock(CurrentUserProvider.class);
+        when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
+        when(sessions.saveExercise(any(), any(), any(), any(), any(), any()))
+                .thenReturn(WorkoutSessionService.ExerciseSave.SAVED);
+        controller = new WorkoutSessionController(sessions, mock(TrainingHistoryService.class), current);
+    }
+
+    /** Questa seduta, per il servizio finto: quella che {@code find} restituisce. */
+    TrackerPages with(WorkoutSessionView workout) {
+        when(sessions.find(ATHLETE, workout.id())).thenReturn(Optional.of(workout));
+        when(sessions.loadTrends(ATHLETE, workout.id())).thenReturn(Map.of());
+        return this;
+    }
+
+    /** Una seduta sparita: eliminata da un'altra scheda, o dalla spazzata. */
+    TrackerPages gone(UUID sessionId) {
+        when(sessions.find(ATHLETE, sessionId)).thenReturn(Optional.empty());
+        return this;
+    }
+
+    /** Il coach risponde con questo rifiuto (in locale non c'è il modello). */
+    TrackerPages coachRefuses(WorkoutSessionView workout, UUID exerciseId, String key) {
+        when(sessions.requestExerciseFeedback(ATHLETE, workout.id(), exerciseId))
+                .thenReturn(Optional.of(GymCoachReply.unavailable(key)));
+        return this;
+    }
+
+    /** Quello che il controller ha risposto. */
+    record Answer(String view, Map<String, Object> model, Map<String, Object> flash,
+            MockHttpServletResponse response) {
+
+        /** La risposta resa, per nome di vista, con il modello che il controller ha scritto. */
+        String html() {
+            Map<String, Object> page = new HashMap<>(model);
+            page.put("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));
+            return TemplatePages.view(view, page);
+        }
+
+        /** La pagina intera che il browser rende dopo un redirect, con il flash nel modello. */
+        String pageAfterRedirect(WorkoutSessionView workout) {
+            Map<String, Object> page = new HashMap<>(flash);
+            page.put("workout", workout);
+            page.put("trends", Map.of());
+            page.put("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));
+            return TemplatePages.main("session/index", page);
+        }
+
+        String header(String name) {
+            return response.getHeader(name);
+        }
+    }
+
+    /** Il salvataggio di un esercizio: la spunta ({@code toggle}) o l'uscita da un campo. */
+    Answer save(UUID sessionId, UUID exerciseId, UUID toggle, Map<String, String> fields, boolean htmx) {
+        return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, toggle,
+                null, fields, htmx ? "true" : null, model, flash, response));
+    }
+
+    Answer note(UUID sessionId, UUID exerciseId, boolean htmx) {
+        return answer((model, flash, response) -> controller.updateNote(sessionId, exerciseId, "Bene.",
+                htmx ? "true" : null, model, flash, response));
+    }
+
+    Answer feedback(UUID sessionId, UUID exerciseId, boolean htmx) {
+        return answer((model, flash, response) -> controller.requestFeedback(sessionId, exerciseId,
+                htmx ? "true" : null, model, flash, response));
+    }
+
+    Answer confirmRaise(UUID sessionId, UUID exerciseId, boolean htmx) {
+        return answer((model, flash, response) -> controller.confirmRaise(sessionId, exerciseId,
+                htmx ? "true" : null, model, flash, response));
+    }
+
+    Answer declineRaise(UUID sessionId, UUID exerciseId, boolean htmx) {
+        return answer((model, flash, response) -> controller.declineRaise(sessionId, exerciseId,
+                htmx ? "true" : null, model, flash, response));
+    }
+
+    Answer remove(UUID sessionId, UUID exerciseId, boolean htmx) {
+        return answer((model, flash, response) -> controller.removeExercise(sessionId, exerciseId,
+                htmx ? "true" : null, model, response));
+    }
+
+    Answer moveTo(UUID sessionId, java.time.LocalDateTime at, boolean htmx) {
+        return answer((model, flash, response) -> controller.moveSession(sessionId, at,
+                htmx ? "true" : null, model, flash, response));
+    }
+
+    Answer duration(UUID sessionId, Integer minutes, boolean htmx) {
+        return answer((model, flash, response) -> controller.stateDuration(sessionId, minutes,
+                htmx ? "true" : null, model, flash, response));
+    }
+
+    Answer finish(UUID sessionId, boolean htmx) {
+        return answer((model, flash, response) -> controller.finish(sessionId,
+                htmx ? "true" : null, model, flash, response));
+    }
+
+    private interface Call {
+        String run(ExtendedModelMap model, RedirectAttributesModelMap flash,
+                MockHttpServletResponse response);
+    }
+
+    private static Answer answer(Call call) {
+        ExtendedModelMap model = new ExtendedModelMap();
+        RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        String view = call.run(model, flash, response);
+        return new Answer(view, new HashMap<>(model), new HashMap<>(flash.getFlashAttributes()),
+                response);
+    }
+
+    // ---------- le sedute di prova ----------
+
+    /** Una serie seminata dal piano: 8 × 62,5, 90 s. */
+    static WorkoutSetLogView serie(int n, boolean done) {
+        return new WorkoutSetLogView(UUID.randomUUID(), (short) n, "8", new BigDecimal("62.5"),
+                (short) 90, "8", new BigDecimal("62.5"), (short) 90, done);
+    }
+
+    static WorkoutExerciseLogView esercizio(String name, int sets) {
+        List<WorkoutSetLogView> rows = new ArrayList<>();
+        for (int i = 1; i <= sets; i++) {
+            rows.add(serie(i, false));
+        }
+        return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, null, false, null, false, rows);
+    }
+
+    /** Tolto per oggi dalle gambe pesanti: la carta senza il modulo delle serie. */
+    static WorkoutExerciseLogView toltoPerOggi(String name) {
+        return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, null, false, null, false,
+                List.of(), true, null);
+    }
+
+    /** Un esercizio aggiunto in palestra, con una serie vuota. */
+    static WorkoutExerciseLogView aggiunto() {
+        return new WorkoutExerciseLogView(UUID.randomUUID(), "Nuovo esercizio", null, null, true, null,
+                false, List.of(new WorkoutSetLogView(UUID.randomUUID(), (short) 1, null, null, null,
+                        null, null, null, false)));
+    }
+
+    /** In corso: tre esercizi, l'ultimo tolto per oggi. */
+    static WorkoutSessionView inCorso() {
+        return new WorkoutSessionView(UUID.randomUUID(), "Forza B — tirata",
+                Instant.parse("2026-09-26T09:00:00Z"), null, null, null, false,
+                List.of(esercizio("Squat", 3), esercizio("Rematore", 3), toltoPerOggi("Affondi")), null);
+    }
+
+    /** La stessa seduta, chiusa: da un'altra scheda del browser, o dalla spazzata. */
+    static WorkoutSessionView chiusa(WorkoutSessionView open) {
+        return new WorkoutSessionView(open.id(), open.planName(), open.startedAt(),
+                Instant.parse("2026-09-26T10:00:00Z"), open.notes(), null, false, open.exercises(),
+                open.statedMinutes());
+    }
+}

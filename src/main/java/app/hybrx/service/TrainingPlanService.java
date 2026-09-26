@@ -552,11 +552,11 @@ public class TrainingPlanService {
             if (longerThan(set.getReps(), TextLimits.SET_REPS)) {
                 return Optional.of("plan.refused.tooLong");
             }
-            if (!isBlank(set.getWeightKg()) && app.hybrx.dto.SetFields.weightKg(set.getWeightKg()) == null) {
+            // La stessa domanda che fa la seduta (SetFields.anyUnreadable): una regola, due chiamanti.
+            if (app.hybrx.dto.SetFields.unreadableWeight(set.getWeightKg())) {
                 return Optional.of("plan.refused.weight");
             }
-            if (!isBlank(set.getRestSeconds())
-                    && app.hybrx.dto.SetFields.restSeconds(set.getRestSeconds()) == null) {
+            if (app.hybrx.dto.SetFields.unreadableRest(set.getRestSeconds())) {
                 return Optional.of("plan.refused.rest");
             }
         }
@@ -565,10 +565,6 @@ public class TrainingPlanService {
 
     private static Optional<Refusal> refuse(String messageKey, UUID exerciseId) {
         return Optional.of(new Refusal(messageKey, exerciseId));
-    }
-
-    private static boolean isBlank(String value) {
-        return value == null || value.isBlank();
     }
 
     private static boolean longerThan(String value, int limit) {

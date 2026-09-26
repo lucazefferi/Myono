@@ -17,10 +17,12 @@
   nessuno si allena da diciannove ore - e allora dice che c'e' un allenamento rimasto aperto, con il
   giorno in cui e' cominciato, e l'orologio si ferma.
 
-  Quello che NON fa in nessuno dei due casi e' sparire. Niente in questa applicazione chiude una
-  sessione al posto dell'atleta: una lasciata aperta resta aperta, e un promemoria che si arrende
-  dopo qualche ora lascia esattamente lo stato riportato - "mi ritrovo una scheda aperta, non chiusa,
-  e non c'ho modo di richiuderla". Finche' c'e' qualcosa da chiudere, la via per farlo e' qui.
+  Quello che NON fa in nessuno dei due casi e' sparire. L'unica cosa che chiude una sessione al
+  posto dell'atleta e' la spazzata di due ore dopo l'ultima serie ([v4.10],
+  WorkoutSessionService.closeForgottenWorkouts); fino ad allora una lasciata aperta resta aperta, e
+  un promemoria che si arrende dopo qualche ora lascerebbe esattamente lo stato riportato - "mi
+  ritrovo una scheda aperta, non chiusa, e non c'ho modo di richiuderla". Finche' c'e' qualcosa da
+  chiudere, la via per farlo e' qui.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>

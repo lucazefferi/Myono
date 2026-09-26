@@ -867,8 +867,14 @@
                th:value="${set?.reps()}">
         <span class="set-field-name" th:text="#{plan.field.repsShort}">Reps</span>
     </label>
+    <!--/* Il carico e' un campo di testo con la forma del server (SetFields.WEIGHT_PATTERN), come nel
+         tracker: in un campo numerico la virgola si perdeva e «62,5» diventava 625 (26/09). Il salva
+         ha formnovalidate, quindi qui la forma la controlla il server, che rifiuta tutto il salva. */-->
     <label class="set-field">
-        <input type="number" min="0" max="1000" step="0.5" form="plan-save"
+        <input type="text" inputmode="decimal" autocomplete="off" form="plan-save"
+               th:pattern="${T(app.hybrx.dto.SetFields).WEIGHT_PATTERN}"
+               th:maxlength="${T(app.hybrx.dto.TextLimits).SET_WEIGHT}"
+               th:title="#{plan.field.weightFormat}"
                data-plan-field="set-weight"
                th:attr="name=${row} != null ? ${row} + '.weightKg' : null,
                         aria-label=#{plan.field.weight}"

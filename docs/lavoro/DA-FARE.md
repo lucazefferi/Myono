@@ -1229,6 +1229,34 @@ mese. Il perché, le misure e i compromessi in `docs/DECISIONI.md`, 2026-09-26 (
   presa resta un quadrato trasparente sopra la sagoma del giorno. *Se non si fa:* nel chiaro con volt
   il giorno sotto il dito si vede poco.
 
+**Quarto taglio, seconda metà (4b), il tracker: prima i difetti, fatti il 26/09.** Prima del ridisegno,
+i difetti che perdevano dati o rompevano la pagina, ognuno riprodotto sull'app di prova e corretto
+(`docs/DECISIONI.md`, 2026-09-26 (5)): un carico che diventava NULL uscendo dalle ripetizioni (e la
+premessa falsa di S-159), la virgola che faceva 625 di 62,5, un recupero da 20 s che fermava la spunta, il
+recupero che partiva su una spunta rifiutata e continuava dopo «Termina», una seduta chiusa o sparita
+sotto la pagina, «Rimuovi esercizio» che raddoppiava la pagina, la data e la durata respinte, il rifiuto
+del coach che non si vedeva, la domanda di fine seduta senza la scheda. Il ridisegno (la testata, i
+dischi, il riepilogo) è il passo dopo.
+
+**In lista dopo i difetti del tracker (4b)**, con il perché e il «se non si fa»:
+- **Una sessione HTTP scaduta mette la pagina di accesso dentro alla carta.** È la forma di P8 fuori dal
+  controller: Spring Security risponde con un redirect a `/login?expired` (e `staleFormOr403` con la sua
+  pagina), l'XHR di htmx lo segue e la pagina di accesso finisce nel bersaglio. La correzione è un punto
+  d'ingresso che conosce htmx e risponde `HX-Redirect`, come `OnboardingGate`. *Se non si fa:* dopo una
+  sessione scaduta a metà allenamento la spunta mostra un modulo di accesso dentro alla carta, invece di
+  portare alla pagina di accesso (l'atleta con «mantieni l'accesso» non lo vede).
+- **La nota della seduta salvata su una seduta chiusa dice «Salvato».** Risponde con il tracker (con la
+  frase «già chiuso»), che il suo `hx-swap="none"` butta via; il segnalino guarda solo che la richiesta
+  sia riuscita. Il ritarget varrebbe anche qui, ma sposterebbe la pagina sotto le dita a ogni nota
+  salvata su una seduta aperta: va fatto solo per la seduta chiusa. *Se non si fa:* su una pagina lasciata
+  aperta dopo la chiusura, una nota della seduta sembra salvata e non lo è.
+- **Senza la scheda** (eliminata a seduta aperta), `session.exercise.addHint` («alla fine ti chiederò
+  quali tenere») promette una domanda che non arriva più, e un esercizio tolto per oggi dalle gambe
+  pesanti non si rimette (il riquadro vuole la scheda). *Se non si fa:* una frase che mente e un esercizio
+  che resta tolto, solo in quel caso raro.
+- **Due carichi sbagliati sono due frasi uguali**, sotto la griglia, senza il numero della serie (i campi
+  sono segnati in rosso). *Se non si fa:* con più campi sbagliati si cerca il rosso invece di leggerlo.
+
 **Quarto taglio, prima metà (4a), fatto il 26/09: le schede.** `/plans` come la schermata 06 dove le
 richieste scritte non dicono altro: la testata con una riga, «Crea una nuova scheda» sotto, le schede
 come righe con la presa a sinistra e «Esegui» in coda, la riga «Me la scrive Hybrx». `/plans/new`
@@ -1262,18 +1290,16 @@ da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche
 - **Senza script «+ Aggiungi esercizio» non dice «Esercizio aggiunto»** (verifica del server, D6): la
   chiave va nel modello, che un redirect ignora; il salva la mette in flash. C'era già prima. *Se non si
   fa:* senza script l'esercizio nuovo compare, aperto, ma senza la frase.
-- **Una virgola nei chili di un campo `type="number"` si perde**: misurato in Chromium (anche con la
-  pagina e il browser in italiano, 26/09), «70,5» scritto con la tastiera diventa **705**, e il server
-  lo accetta perché sta sotto i 1000. Vale per ogni campo di un carico o di un peso dell'applicazione
-  (il foglio della scheda, il tracker, la creazione guidata, il peso, il profilo), e c'era da sempre. La
-  correzione è un campo `type="text" inputmode="decimal"` che il server legge con la virgola e con il
-  punto (`Decimals.parse` lo fa già) e che rifiuta quello che non legge, in tutti quei moduli insieme e
-  guardata su un telefono vero: fatta su un campo solo, lo stesso numero si scriverebbe in due modi.
-  *Se non si fa:* chi scrive la virgola si ritrova un carico decuplicato, che vede nel campo solo se lo
-  guarda.
-- **Il recupero continua sul riepilogo dopo «Termina»** (verifica nel browser, D11): la pillola del
-  recupero resta fino a una ricarica. È del tracker, e va nel piano del 4b. *Se non si fa:* dopo
-  «Termina» un conto alla rovescia inutile resta in fondo al riepilogo.
+- **Gli altri campi decimali dell'applicazione con la virgola.** Il carico di una serie si scrive con la
+  virgola dal 26/09 (il tracker, il foglio della scheda, la creazione guidata: `SetFields.WEIGHT_PATTERN`,
+  DECISIONI 2026-09-26 (5)). Restano `type="number"`, dove Chromium in italiano perde la virgola scritta
+  con la tastiera («70,5» diventa 705), il peso del corpo (`/weight`, l'onboarding, il profilo, gli
+  obiettivi), le circonferenze, il passo e i km. La correzione è la stessa - un campo di testo con
+  `inputmode="decimal"`, una forma scritta una volta per la pagina e il server, il rifiuto di quello che
+  non si legge - modulo per modulo, ognuno con il suo limite, e guardata su un telefono vero (Safari su
+  iPhone non è stato provato nemmeno per i carichi). *Se non si fa:* chi scrive la virgola in quei campi
+  si ritrova un numero decuplicato, che vede nel campo solo se lo guarda, o un campo che lo ferma sul
+  limite senza dire che era la virgola.
 - **Volt nel chiaro sul foglio della scheda**: la freccia della piega e il bordo dell'esercizio aperto
   sono giallo chiaro su bianco, quasi invisibili (`--accent` e `--accent-line`). La correzione tocca i
   gettoni dell'accento di un pezzo del foglio condiviso col tracker. *Se non si fa:* con volt nel chiaro
@@ -1329,7 +1355,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
-| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda e le schede (4a) anche (26/09)**, poi il tracker (4b). Da decidere: il menu; quello che i mock 01, 03 e 06-08 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
+| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda e le schede (4a) anche (26/09)**, poi il tracker (4b: i suoi difetti fatti il 26/09, il ridisegno dopo). Da decidere: il menu; quello che i mock 01, 03 e 06-08 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

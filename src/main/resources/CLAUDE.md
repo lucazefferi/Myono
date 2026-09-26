@@ -135,7 +135,19 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   Tornava sul passo 1 con la disciplina rimessa a «Corsa», o 600 punti sopra lo schermo (26/09).
   **E un rifiuto non scrive niente**: il foglio della scheda leggeva «5000 kg» come «niente carico» e
   lo scriveva sopra al 62,5 della serie, sotto «Scheda salvata». Dal 26/09 il server rifiuta il salva
-  intero e il foglio torna con i valori del modulo (`TrainingPlanService.refusalOf`, `TypedSheet`).
+  intero e il foglio torna con i valori del modulo (`TrainingPlanService.refusalOf`, `TypedSheet`). **E
+  il tracker** (stesso giorno): «1025» nel carico diventava NULL uscendo dalle ripetizioni; la regola
+  del numero è una, in `SetFields` (`unreadableWeight`, `unreadableRest`, `anyUnreadable`), e con lo
+  script il rifiuto è un 422 senza corpo, che non scambia niente.
+- **Un rifiuto di una carta scambiata si legge nella carta**, accanto a quello che si è appena toccato
+  (le serie, il bottone del coach): la risposta HTMX è la carta sola, e una frase in cima alla pagina non
+  arriva - «Chiedi al coach» rifiutato non si vedeva affatto. `data-arrive-here` conta solo al caricamento
+  di una pagina intera con lo script; senza script porta in vista l'ancora del redirect, che punta alla
+  frase (`WorkoutSessionController`, 26/09).
+- **Un carico si scrive con la virgola**: il campo è di testo, con `inputmode="decimal"` e la forma del
+  server come `pattern` (`SetFields.WEIGHT_PATTERN`). In un `type="number"` Chromium in italiano perde la
+  virgola scritta con la tastiera, e «62,5» è 625, valido (26/09). Gli altri campi decimali non ci sono
+  ancora arrivati (DA-FARE §23).
 
 **Un foglio a passi e' un foglio solo, completo nel markup.** Il primo e' «Fissa una gara o un
 evento» (`fragments/athlete-events :: eventSheet`, 25/09): tre `fieldset.event-step`, un modulo, due

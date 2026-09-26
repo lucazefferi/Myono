@@ -47,6 +47,19 @@ would have hidden the four set ticks and the add button with it: a workout scree
 press. Hide what is *marked* (`data-autosave-fallback`), not what happens to fit the shape of the
 one case you can see.
 
+**`hx-validate` si legge sull'elemento che parte, non sul modulo.** Un campo che si salva da solo e non
+lo porta manda il modulo intero senza controllarlo: uscendo dalle ripetizioni del tracker partiva il
+«1025» scritto nel carico accanto, e il server lo scriveva NULL sopra al 62,5 (26/09). Ogni campo con
+`hx-trigger` di un modulo che si valida lo porta. E quando la validazione ferma, htmx manda
+`htmx:validation:failed` **una volta per ogni campo sbagliato** e `htmx:validation:halted` **una volta**,
+sul campo che parte, con l'elenco: chi deve dire tutte le frasi ascolta il secondo
+(`hybrxShowEveryInvalid`), perché la frase di casa svuota il modulo a ogni chiamata.
+
+**Uno `stopPropagation` in cattura non ferma gli altri ascolti dello stesso nodo.** La validazione ferma
+l'invio sul documento, in cattura; il recupero del tracker ascoltava lo stesso invio sullo stesso
+documento e partiva sopra a una spunta rifiutata (26/09). Chi reagisce a un invio chiede
+`window.hybrxRefuses(form, submitter)`, la domanda di casa, e non se lo ricalcola.
+
 **`hidden` perde contro qualunque `display` scritto in un foglio di stile.** L'attributo vale
 `display: none` dal foglio dell'user agent, quindi una classe con `display: flex` lo vince e
 l'elemento e' sullo schermo dal primo istante, fermo su un contenuto che non vuol dire niente.

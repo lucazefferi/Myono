@@ -63,6 +63,32 @@ class AFinishedWorkoutIsItsRecapTest {
                 .doesNotContain("session-grid-read");
     }
 
+    /**
+     * Una serie non fatta non si legge come fatta. Le colonne del fatto sono seminate dal piano
+     * quando la seduta comincia, quindi una serie che nessuno ha toccato ha «12 × 67,5» nel database:
+     * una seduta con sei serie su trentuno sembrava fatta alla lettera, e ha ingannato anche il coach.
+     * Era la garanzia della tabella in lettura della carta (TrackerSetRowTest, fino al 26/09), che
+     * se n'e' andata con la carta di una seduta finita: qui la serie non fatta semplicemente non c'e'.
+     */
+    @Test
+    @DisplayName("finita: una serie non fatta non c'e' nel riepilogo, anche con i numeri seminati dal piano")
+    void aSetNotDoneIsNotInTheRecap() {
+        WorkoutSessionView done = workout(Instant.parse("2026-09-25T16:57:00Z"));
+        List<WorkoutSetLogView> sets = new java.util.ArrayList<>(done.exercises().get(0).sets());
+        sets.add(new WorkoutSetLogView(UUID.randomUUID(), (short) 3, "12", new BigDecimal("67.5"),
+                (short) 90, "12", new BigDecimal("67.5"), (short) 90, false));
+        WorkoutExerciseLogView press = new WorkoutExerciseLogView(PRESS, "Distensioni - presa stretta",
+                null, null, false, null, false, sets);
+        String html = TheNoteSitsBesideTheSetsTest.render(new WorkoutSessionView(SESSION, "Metabolico",
+                done.startedAt(), done.finishedAt(), null, null, false, List.of(press), null));
+
+        int recap = html.indexOf("session-recap");
+        String riepilogo = html.substring(recap, html.indexOf("</section>", recap));
+        assertThat(riepilogo.split("class=\"recap-set\"", -1).length - 1)
+                .as("due serie fatte, due segni: la terza, seminata e non spuntata, non c'e'")
+                .isEqualTo(2);
+    }
+
     @Test
     @DisplayName("in corso: le carte degli esercizi ci sono, con il loro trend")
     void aRunningWorkoutKeepsItsCards() {

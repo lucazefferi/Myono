@@ -22,6 +22,14 @@ written, the sheet handed back as it was typed with the sentence (`TrainingPlanS
 `TypedSheet`). Until 26/09 "unreadable" meant "empty", and the save wrote that empty over the load the
 set had: «5000 kg» turned 62,5 into nothing, under «Scheda salvata».
 
+**Una richiesta HTMX non riceve mai un `redirect:`.** L'XHR lo segue, e la pagina dove arriva - la
+libreria delle schede intera, con i suoi script - finisce nel bersaglio: dentro alla carta di un
+esercizio, su una seduta eliminata da un'altra scheda (26/09). Si risponde `HX-Redirect` (con un 204,
+come `OnboardingGate`). E **una risposta più grande del bersaglio si ritarga**: il tracker intero a una
+richiesta che puntava a una carta va dentro alla carta - due tracker, due contatori - se non porta
+`HX-Retarget` e `HX-Reswap`, che vincono anche su `hx-swap="none"`; o il modulo punta al contenitore
+giusto, come «Rimuovi esercizio», che raddoppiava la pagina (`WorkoutSessionController.onTheTracker`).
+
 **A `<form>` inside a `<form>` is dropped, and the parser closes the outer one early.** Nested
 forms are invalid HTML: the browser throws the inner one away and its contents stay behind, attached
 to whatever is left — so a "remove" button written inside the exercise form became a submit of *that*

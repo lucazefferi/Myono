@@ -22,8 +22,13 @@ import java.util.UUID;
  * because "the reps of the set whose id is this" is a sentence a reader should not have to assemble
  * from two lookups.
  *
+ * <p><b>A figure the server cannot take is refused, not read as empty</b> (26/09): see
+ * {@link #anyUnreadable}. The parse below still reads it as null, and whoever writes has asked
+ * first.
+ *
  * @param reps        what the athlete typed, free text: "8", "8-10", "cedimento"
- * @param weightKg    null when the field was left empty or holds something that is not a number
+ * @param weightKg    null when the field was left empty - a bodyweight set - or holds something
+ *                    that is not a load ({@link #weightKg}); the second is refused before writing
  * @param restSeconds null on the same terms
  */
 public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
@@ -100,34 +105,51 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
     /** The heaviest load a set may carry: the form's own max, and the column's {@code CHECK}. */
     public static final BigDecimal MAX_WEIGHT_KG = new BigDecimal("1000");
 
+    /**
+     * The shape of a load, written once for the page and the server: from 0 to 1000, with the comma
+     * or the point, and at most two decimals - the column is {@code NUMERIC(6,2)}.
+     *
+     * <p>The field is {@code type="text" inputmode="decimal"} with this as its {@code pattern} (the
+     * tracker, the plan's sheet, the guided creation). It was {@code type="number"}, and Chromium
+     * drops a comma typed into one: «62,5» became 625, valid and under 1000, and saved itself on
+     * the way out of the field (26/09). A browser reads the pattern as the whole value, so it has no
+     * anchors; the server matches it whole too. {@code [0-9]} and not {@code \d}, so the attribute
+     * reads the same in the page and here.
+     */
+    public static final String WEIGHT_PATTERN = "1000([.,]0{1,2})?|[0-9]{0,3}([.,][0-9]{1,2})?";
+
+    private static final java.util.regex.Pattern WEIGHT_SHAPE =
+            java.util.regex.Pattern.compile(WEIGHT_PATTERN);
+
     /** The longest rest: an hour, the column's {@code CHECK}, and it fits a smallint. */
     public static final int MAX_REST_SECONDS = 3600;
 
     /**
      * A weight, or null - for a set of a session and a set of a plan alike.
      *
-     * <p>Unparseable is null rather than an error. The input is {@code type="number"}, so a browser
-     * will not normally send anything else; what does arrive is an empty string when the athlete
-     * cleared the field, and "no weight" is exactly what that means — a bodyweight set. The plan
-     * builder's numbers arrive as strings for the same reason - a half-typed value cannot fail the
-     * whole save with a 400 - but there a non-blank value this reads as null refuses the whole
-     * save instead ({@code TrainingPlanService.refusalOf}): written as "no load", «5000» wiped the
-     * 62,5 the set had (26/09).
+     * <p>Empty is null, and "no weight" is exactly what that means: a bodyweight set. Anything that
+     * is not a load in {@link #WEIGHT_PATTERN} - a word, a negative, more than two decimals, over
+     * 1000 - is null too, <b>and a caller never writes that null</b>: it asks
+     * {@link #unreadableWeight} first and refuses the whole save. Written as "no load", «5000»
+     * wiped the 62,5 a set of the plan had (26/09, {@code TrainingPlanService.refusalOf}), and
+     * «1025» - «102,5» with the comma lost - did the same to a set of the workout, sent by the
+     * reps field on its way out ({@link #anyUnreadable}). The comma and the point both read, once,
+     * here ({@link Decimals#parse}).
      *
-     * <p><b>And out of scale is null too.</b> The weight of a session's set saves itself when the
-     * field is left, and that request starts from the {@code <input>}: the browser checks
-     * {@code min} and {@code max} only when it submits a form. «102,5» typed as «1025» reached the
-     * column, its {@code CHECK} refused it, and the whole exercise answered 500 - silently, and no
-     * set of it saved while the number stayed there (scan round 3, C-01). The plan builder already
-     * had these bounds; they are written once, here.
+     * <p>Out of scale reached the column's {@code CHECK} before scan round 3 (C-01), and the whole
+     * exercise answered 500; the bounds are the column's, written once.
      */
     public static BigDecimal weightKg(String value) {
         if (value == null || value.isBlank()) {
             return null;
         }
+        String typed = value.strip();
+        if (typed.length() > TextLimits.SET_WEIGHT || !WEIGHT_SHAPE.matcher(typed).matches()) {
+            return null;
+        }
         try {
-            BigDecimal parsed = Decimals.parse(value);
-            return parsed.signum() < 0 || parsed.compareTo(MAX_WEIGHT_KG) > 0 ? null : parsed;
+            BigDecimal parsed = Decimals.parse(typed);
+            return parsed.compareTo(MAX_WEIGHT_KG) > 0 ? null : parsed;
         } catch (NumberFormatException notANumber) {
             return null;
         }
@@ -144,5 +166,46 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
         } catch (NumberFormatException notANumber) {
             return null;
         }
+    }
+
+    /** Something was typed, and it is not a load this server writes. Empty is not unreadable. */
+    public static boolean unreadableWeight(String typed) {
+        return typed != null && !typed.isBlank() && weightKg(typed) == null;
+    }
+
+    /** Something was typed, and it is not a rest this server writes. Empty is not unreadable. */
+    public static boolean unreadableRest(String typed) {
+        return typed != null && !typed.isBlank() && restSeconds(typed) == null;
+    }
+
+    /**
+     * Whether any load or rest in a tracker payload is one the server would not write - in which
+     * case nothing of the payload is written.
+     *
+     * <p>The rule of the plan's sheet ({@code TrainingPlanService.refusalOf}), for the workout: a
+     * refusal writes nothing, not even the right figures beside the wrong one. Until 26/09 the
+     * workout read «1025» as "no load" and wrote it: the load field had {@code hx-validate}, and
+     * the reps field beside it did not, so leaving the reps sent the whole form unchecked and the
+     * 62,5 of the set became NULL. The premise written on 24/09 (S-159) - "with hx-validate only a
+     * request the browser did not send gets here" - was false. Only the fields of this form's own
+     * shape are looked at; the rest of the payload is ignored as in {@link #parse}.
+     */
+    public static boolean anyUnreadable(Map<String, String> payload) {
+        if (payload == null) {
+            return false;
+        }
+        for (Map.Entry<String, String> field : payload.entrySet()) {
+            String name = field.getKey();
+            if (idIn(name) == null) {
+                continue;
+            }
+            if (name.startsWith(WEIGHT) && unreadableWeight(field.getValue())) {
+                return true;
+            }
+            if (name.startsWith(REST) && unreadableRest(field.getValue())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

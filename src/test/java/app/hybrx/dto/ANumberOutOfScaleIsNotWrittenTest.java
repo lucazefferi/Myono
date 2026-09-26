@@ -10,7 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Un carico o un recupero fuori scala non arriva al database.
+ * Un carico o un recupero fuori scala non si legge come un numero.
  *
  * <p>Giro 3 dello scan (C-01 dello schema). Il campo del peso di una serie si salva da solo uscendo
  * dal campo, e quel salvataggio parte dall'{@code <input>}: il browser i suoi {@code min} e
@@ -18,6 +18,14 @@ import org.junit.jupiter.api.Test;
  * lo passava com'era, il vincolo della colonna lo rifiutava e tutto l'esercizio rispondeva 500 - in
  * silenzio, e finché il numero restava lì nessuna serie di quell'esercizio si salvava più. I limiti
  * sono quelli del costruttore delle schede, scritti una volta sola.
+ *
+ * <p><b>Questa prova diceva «non arriva al database», ed era falso</b> (26/09): {@code parse} legge
+ * il fuori scala come {@code null}, e il servizio scriveva quel {@code null} sopra al carico che la
+ * serie aveva - 62,5 diventava NULL, uscendo dalle ripetizioni. La premessa di S-159 («con
+ * hx-validate ci arriva solo una richiesta che il browser non ha mandato») non reggeva: le ripetizioni
+ * non avevano {@code hx-validate}. Adesso chi scrive chiede prima {@link SetFields#anyUnreadable} e
+ * rifiuta tutto il salvataggio; che non si scriva niente lo prova, sul servizio vero,
+ * {@code AFigureTheServerCannotTakeWritesNothingTest}. Qui resta la lettura.
  */
 class ANumberOutOfScaleIsNotWrittenTest {
 
@@ -28,8 +36,15 @@ class ANumberOutOfScaleIsNotWrittenTest {
     }
 
     @Test
-    @DisplayName("1025 kg, -5 kg, 5000 secondi e -1 secondo non si scrivono")
+    @DisplayName("1025 kg, -5 kg, 5000 secondi e -1 secondo non si leggono, e sono illeggibili")
     void outOfScaleIsNotWritten() {
+        assertThat(SetFields.unreadableWeight("1025")).isTrue();
+        assertThat(SetFields.unreadableRest("5000")).isTrue();
+        assertThat(SetFields.unreadableWeight("")).as("vuoto e' un corpo libero, non un rifiuto").isFalse();
+        assertThat(SetFields.unreadableRest(null)).isFalse();
+        assertThat(SetFields.anyUnreadable(Map.of("weight-" + SET, "1025", "reps-" + SET, "8"))).isTrue();
+        assertThat(SetFields.anyUnreadable(Map.of("weight-" + SET, "62,5", "rest-" + SET, "90",
+                "_csrf", "1025", "weight-nonunid", "abc"))).as("solo i campi delle serie").isFalse();
         assertThat(parsed("1025", "5000").weightKg()).isNull();
         assertThat(parsed("1025", "5000").restSeconds()).isNull();
         assertThat(parsed("-5", "-1").weightKg()).isNull();

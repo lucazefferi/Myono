@@ -335,8 +335,13 @@
                    th:value="${set?.reps()}">
             <span class="set-field-name" th:text="#{plan.field.repsShort}">Reps</span>
         </label>
+        <!--/* Il carico come nel tracker e nel foglio della scheda: testo con la forma del server
+             (SetFields.WEIGHT_PATTERN), perche' in un campo numerico «62,5» diventava 625 (26/09). */-->
         <label class="set-field">
-            <input type="number" min="0" max="1000" step="0.5" inputmode="decimal"
+            <input type="text" inputmode="decimal" autocomplete="off"
+                   th:pattern="${T(app.hybrx.dto.SetFields).WEIGHT_PATTERN}"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).SET_WEIGHT}"
+                   th:title="#{plan.field.weightFormat}"
                    data-plan-create-field="weight"
                    th:attr="name=${prefix} != null ? ${prefix} + 'weightKg' : null,
                             aria-label=#{plan.field.weight}"

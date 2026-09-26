@@ -204,6 +204,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (40) — Potenza e cadenza sulla pagina dell'allenamento; quello che arriva dopo riempie i buchi
 - 2026-09-25 (22) — Una seduta di palestra finita si legge in «Cosa hai fatto», e nient'altro
 - 2026-09-25 (24) — I lap dell'orologio nel dettaglio dell'attività
+- 2026-09-26 (5) — Il tracker non perde più un carico
 
 ### Nutrizione, peso, check-up e salute
 
@@ -21444,3 +21445,138 @@ chi lo guarda. Su un telefono vero non è stato provato. La correzione piccola e
 `type="text" inputmode="decimal"` letto dal server con la virgola e il punto (`Decimals.parse` lo fa già)
 va fatto in tutti quei moduli insieme e guardato su un telefono, o lo stesso numero si scriverebbe in due
 modi in due schermate. In DA-FARE §23, con il «se non si fa».
+
+## 2026-09-26 (5) — Il tracker non perde più un carico
+
+Il primo punto del taglio 4b (`scratchpad` del lavoro: le decisioni del 26/09 sulle due critiche del
+piano del tracker): **prima i difetti che perdono dati o rompono la pagina, poi il ridisegno**, che fa
+un altro lavoro dopo questo. Ogni difetto è stato riprodotto sull'app di prova (Giulia, Chromium, 360 e
+390, con e senza script, il dito vero via CDP), visto rosso, corretto e rifatto verde. Qui niente del
+disegno cambia: né la testata, né i dischi, né il riepilogo.
+
+**La premessa di S-159 era falsa, e questa sezione la rovescia.** Il 24/09 (sezione (19), «Non fatto»)
+diceva: *«fuori scala il server lascia il campo vuoto, come per un valore illeggibile, invece di tenere
+quello di prima: con `hx-validate` ci arriva solo una richiesta che il browser non ha mandato»*. Non
+era vero: htmx legge `hx-validate` sull'elemento che parte, le ripetizioni non l'avevano, e uscendo da
+loro partiva il modulo intero senza controllo. Riprodotto: 62,5 kg nella prima serie, «1025» nel campo
+(un 102,5 senza la virgola), l'uscita da lì si fermava in silenzio; poi un 7 nelle ripetizioni e
+l'uscita, e **`weight_kg` diventava NULL**. Lo stesso con «abc» in un campo numerico, che il browser
+manda vuoto, e con 5000 in una richiesta fatta a mano.
+
+**Prima, e ora.**
+- **Un numero che il server non prende non scrive niente** (J-5). `SetFields` decide una volta sola che
+  cos'è un carico (`WEIGHT_PATTERN`: da 0 a 1000, virgola o punto, al più due decimali, come la colonna
+  `NUMERIC(6,2)`) e un recupero (secondi interi fino a 3600); `unreadableWeight` e `unreadableRest` li
+  chiedono il foglio della scheda (`TrainingPlanService.refusalOf`, che aveva la sua copia della regola)
+  e il tracker (`anyUnreadable`). Il servizio risponde con tre esiti (`ExerciseSave`: scritto, rifiutato,
+  seduta non aperta): una seduta chiusa non è un numero sbagliato, e un 422 lì avrebbe nascosto che era
+  chiusa. Rifiutato vuol dire **niente**: né i numeri giusti accanto, né la spunta, né il nome. Vuoto
+  resta una serie a corpo libero. Con lo script la risposta è un **422 senza corpo** (htmx non scambia:
+  i campi tengono quello che era scritto, «Esercizio salvato» non compare) e `app.js` mette sotto la
+  griglia la frase che il server ha scritto sul modulo (`data-refused`); senza script si torna alla
+  frase, sotto le serie della carta. **62,555 non si arrotonda più a 62,56**: il browser e il server
+  rifiutano tutti e due il terzo decimale.
+- **Ogni campo che si salva da solo porta `hx-validate`** (P4): le ripetizioni e il nome di un esercizio
+  aggiunto non l'avevano. Con un campo sbagliato non si salva niente dell'esercizio finché non lo si
+  corregge, e lo si dice: **una frase per ogni campo sbagliato, sotto la griglia** (J3, su
+  `htmx:validation:halted` con l'elenco: `validation:failed` arriva una volta per campo e la frase di casa
+  svuota il modulo a ogni chiamata, quindi ne restava una). Prima l'uscita si fermava in silenzio, e un
+  recupero da 20 s sembrava un salvataggio perso.
+- **Le frasi dei campi stanno sotto la griglia**, mai nella scatola da 64 punti (E4): lì una frase era
+  alta 156 e spostava la spunta della sua riga di ottanta punti fra il tocco e il click. Misurato col dito
+  a 360 e 390: la spunta resta ferma (1705 prima e dopo, a 360). La scatola sbagliata ha il bordo
+  rosso: la regola generale `[aria-invalid]` pesava meno di `input.session-box` e non si vedeva.
+- **Il recupero accetta i secondi che il server prende** (`step="1"`, P2): con `step="15"` una scheda con un
+  recupero da 20 - che il foglio salva - fermava **ogni spunta** di quella serie, con e senza script.
+- **Una spunta rifiutata non fa partire il recupero** (J2, P5): la validazione ferma l'invio in cattura
+  sul documento, e lo `stopPropagation` non ferma gli ascolti dello stesso nodo, fra cui quello del
+  recupero. Adesso il recupero chiede `hybrxRefuses`, la domanda di casa; e una spunta che il server
+  rifiuta (422) lo spegne.
+- **La pillola del recupero si spegne con «Termina»** (J1, D11 del 4a): continuava sul riepilogo fino a una
+  ricarica. La spegne la pagina che il server manda (il contatore che corre non c'è più), non l'invio di
+  «Termina»: una conferma annullata non spegne niente, provato col dito.
+- **Una seduta chiusa sotto la pagina** (un'altra scheda, la spazzata; P7): la spunta rispondeva con la
+  carta in lettura senza una parola, il recupero partiva, e l'uscita da un campo diceva «Esercizio
+  salvato» su niente di salvato. Adesso ogni azione su una carta risponde con il **tracker intero** e
+  *«Questo allenamento è già chiuso: le ultime modifiche non sono state salvate.»*, senza script con la
+  stessa frase in cima. Con lei è uscito il ramo «seduta finita» della carta (la tabella in lettura, la
+  spunta spenta, la nota in lettura, `.session-grid-read`, `.plan-tick-static`, `session.set.actual`,
+  `session.set.notDone`): lo raggiungeva solo quella spunta.
+- **Una risposta con il tracker intero a una richiesta che puntava alla carta** porta `HX-Retarget:
+  #workout-tracker` e `HX-Reswap: outerHTML` (critiche del piano, E1): senza, il tracker finiva dentro alla
+  carta - due tracker, due contatori che corrono, e il recupero che non si spegneva. **«Rimuovi
+  esercizio»** lo faceva già in produzione (P12, riprodotto: *dopo «rimuovi esercizio» la pagina si
+  raddoppia*, 2 tracker e 10 carte): il suo modulo punta al tracker.
+- **Una seduta sparita sotto la pagina** (eliminata altrove, o dalla spazzata dopo due ore senza serie; P8):
+  la risposta a htmx era `redirect:/plans`, l'XHR lo seguiva e la libreria intera, script compresi,
+  finiva dentro alla carta. Adesso `HX-Redirect` con un 204, come `OnboardingGate`: **una richiesta HTMX
+  non riceve mai un `redirect:`**.
+- **Una data o una durata respinte si vedono** (P9): la piega di «Quando si è svolto» torna aperta con il
+  valore com'era scritto; senza script la frase non c'era affatto (il redirect buttava la chiave), adesso
+  arriva in flash con la piega e il valore.
+- **Il rifiuto di «Chiedi al coach» si legge nella carta, accanto al bottone** (P6): con lo script la
+  risposta era la sola carta, che la frase non la disegnava; senza, la frase era in cima e l'ancora
+  portava all'inizio della carta, mille punti più giù. Anche su un esercizio tolto per oggi, che il modulo
+  delle serie non ce l'ha. Senza script il redirect porta alla frase, a un terzo dello schermo
+  (`.session-refusal { scroll-margin-top: 40vh }`), e lo stesso per il rifiuto delle serie.
+- **Su una seduta chiusa il coach non si chiama** (critica del server, E2): «Chiedi al coach» da una pagina
+  lasciata aperta spendeva una chiamata e scriveva il commento, e «tieni il precedente» riportava giù i
+  carichi di serie già riscritte nella scheda. Il controllo sta prima della chiamata al modello.
+- **«Terrai questi nella scheda?» non si chiede senza la scheda** (P10): eliminata a seduta aperta, la
+  domanda compariva e «Tieni quelli spuntati» non teneva niente senza dirlo.
+
+**La virgola nei carichi (D18, decisa: si corregge).** In Chromium, con la pagina e il browser in
+italiano, «62,5» scritto con la tastiera in un campo `type="number"` diventava **625**: valido, sotto i
+1000, e nel tracker salvato da solo all'uscita. Il carico di una serie è un campo di testo in tutti e tre
+i moduli che scrivono una serie - il tracker, il foglio della scheda, la creazione guidata -
+`inputmode="decimal"` per la tastiera, `pattern` uguale a `SetFields.WEIGHT_PATTERN`, `maxlength` da
+`TextLimits.SET_WEIGHT`, e un `title` che è la frase del rifiuto (*«Un carico da 0 a 1000 kg, con la
+virgola o il punto e al più due decimali: 62,5.»*), mostrata da `app.js` e dal browser senza script. Il
+server legge virgola e punto in `SetFields` (`Decimals.parse`, una volta). **Il `value` resta col
+punto**: nella scatola del tracker Chrome in italiano mostrava «62,5» su un campo numerico, e adesso
+mostra «62.5» finché non lo si riscrive; il numero del piano sopra resta «62,5». Provato nel browser:
+«62,5» e «62.5» salvano 62,5; «62,5,1», «abc», «1025» sono fermati con la frase, e il carico di prima
+resta; nella creazione guidata «62,5» faceva 625 e adesso 62,5; nel foglio «61,25» faceva 6125 (fermato
+dal server) e adesso 61,25. Nessuno script leggeva quei campi come numeri (`valueAsNumber` non c'è; il
+confronto del numero del piano legge già la virgola).
+
+**Non fatto, di proposito.**
+- **Un 422 scrive un errore nella console** (htmx lo segnala per ogni risposta non riuscita). Arriva solo a
+  un cliente passato oltre i suoi controlli - una pagina rimasta aperta da prima di questo lavoro, o una
+  richiesta fatta a mano -, ed è l'alternativa giusta: rispondere 200 con la carta riporterebbe i campi al
+  database e direbbe «Esercizio salvato». Per chi gestisce Railway, una riga in `OPERAZIONI.md`.
+- **Un recupero illeggibile in un campo numerico arriva vuoto** (`badInput`), e vuoto per il server è «nessun
+  recupero»: non lo può distinguere. Lo ferma `hx-validate`, che adesso c'è su ogni campo; senza script lo
+  ferma il browser all'invio.
+- **Due frasi uguali per due carichi sbagliati** non dicono la serie: i campi sono segnati in rosso
+  (`aria-invalid`). Il numero della serie nella frase è una riga di script in più, che si può fare con il
+  ridisegno.
+- **Gli altri campi decimali dell'applicazione** (il peso, il profilo, gli obiettivi, la misura) restano
+  numerici, con la stessa virgola persa: in `docs/lavoro/DA-FARE.md` §23 con il «se non si fa».
+- In DA-FARE §23 anche: una sessione HTTP scaduta mette la pagina di accesso dentro alla carta (la stessa
+  forma di P8, fuori dal controller); la nota della seduta salvata su una seduta chiusa dice «Salvato»
+  (risponde con il tracker, che con `hx-swap="none"` non si vede); `session.exercise.addHint` («alla fine ti
+  chiederò…») mente quando la scheda non c'è più; un esercizio tolto per oggi su una seduta senza scheda
+  non si rimette; il margine sotto la pillola del recupero (P11) va con il ridisegno.
+
+**Le prove.** Nuove: `AFigureTheServerCannotTakeWritesNothingTest` (il servizio vero: 1025, abc, -1, 5000,
+62,5,1, 62,555, 1000,5 e 1e2 nel carico e quattro recuperi sbagliati non scrivono niente - né la spunta, né
+il nome -, 62,5 e 62.5 sì, il vuoto è corpo libero, una seduta chiusa è `NOT_OPEN`, e su una seduta chiusa
+il coach non si chiama e il carico alzato non si tocca), `AStaleTrackerSaysSoTest` (sei azioni su una carta,
+su una seduta chiusa e su una sparita: il tracker con gli header e la frase, un tracker solo; `HX-Redirect`
+e 204 su dieci gestori; il 422 senza corpo; senza script la frase nella carta giusta sotto la griglia; il
+modulo di «Rimuovi esercizio»), `ARefusedDateOrDurationIsSeenTest`, `TheCoachRefusalSitsInItsCardTest`,
+`EveryTrackerFieldValidatesOnItsWayOutTest` (resi dal controller vero: ogni campo con `hx-validate`, il
+recupero di 20 e il carico di 61,25 dentro al passo, la forma del carico), `ALoadTakesTheCommaTest` (il
+foglio e la creazione guidata), `TheRestStopsWhenTheWorkoutEndsTest` (le righe di `app.js`, lette nel
+sorgente perché qui non c'è un esecutore di JavaScript, con le guardie che vedono la stesura sbagliata; la
+prova vera è il dito), e il caso della scheda sparita in `AnExerciseAddedAtTheGymTest` (il piano lo
+chiamava `AQuestionNeedsItsSchedule`, un nome che surefire non esegue). I modelli li scrive il controller
+vero (`TrackerPages`, con `when` come lo mette `ThemeAdvice`) e le risposte HTMX si rendono per nome di
+vista. Riscritte con la ragione nuova: `TrackerSetRowTest` (la tabella in lettura se n'è andata; la sua
+garanzia - una serie non fatta non si legge come fatta - è ora
+`AFinishedWorkoutIsItsRecapTest.aSetNotDoneIsNotInTheRecap`), `ANumberOutOfScaleIsNotWrittenTest` (diceva
+«non arriva al database», ed era falso). **Trentuno mutazioni** in una copia del ramo, una alla volta, tutte
+rosse (il registro del lavoro); ognuna toglie una correzione o la storce, e le prime di ogni difetto sono la
+prova vista rossa senza la sua correzione. Una era verde al primo giro - il modulo senza `data-refused`, cioè
+il 422 muto -: la prova ora guarda la frase sul modulo, e rifatta è rossa.

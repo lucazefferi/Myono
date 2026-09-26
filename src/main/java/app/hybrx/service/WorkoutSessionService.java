@@ -292,10 +292,11 @@ public class WorkoutSessionService {
      * account already carries, so those accounts work their way clear one closed workout at a time
      * instead of being stuck behind a list nothing can shorten.
      *
-     * <p>Offered whatever its age, deliberately. Nothing in this application closes a session on the
-     * athlete's behalf, so one left open stays open; a reminder that gave up after a few hours would
-     * leave a schedule open, not closed, with no way to close it — and now also no way to start
-     * another. What changes with age is what the reminder says, not whether it is there.
+     * <p>Offered whatever its age, deliberately. The only thing that closes a session on the
+     * athlete's behalf is the sweep of {@link #closeForgottenWorkouts} (two hours after the last
+     * tick, [v4.10]); until then one left open stays open, and a reminder that gave up after a few
+     * hours would leave a schedule open with no way to close it — and no way to start another. What
+     * changes with age is what the reminder says, not whether it is there.
      */
     @Transactional(readOnly = true)
     public Optional<RunningWorkout> inProgress(UUID userId) {
@@ -381,29 +382,49 @@ public class WorkoutSessionService {
      * write into another exercise's sets this way — the lookup goes through this exercise, which was
      * itself reached through the caller's own session.
      *
-     * <p>No-op once the workout is finished, like every other write here.
+     * <p><b>A figure the server does not take writes nothing</b> - not the name, not the other
+     * figures, not the tick ({@link SetFields#anyUnreadable}). «1025» used to be read as "no load"
+     * and written over the 62,5 the set had (26/09).
      *
-     * @param values what was typed, keyed by set id
+     * @param fields the whole form payload: {@code reps-}, {@code weight-} and {@code rest-} of each
+     *               set, the rest ignored
      * @param toggle the set to flip afterwards, or null when nothing is being ticked
+     * @return what happened: written, refused for what was typed, or nothing to write to - a workout
+     *         already closed, somebody else's, or gone
      */
     @Transactional
-    public void saveExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
-            Map<UUID, SetFields> values, UUID toggle, String name) {
-        withOpenExercise(userId, sessionId, exerciseLogId, exercise -> {
-            // Il nome c'e' solo nel modulo di un esercizio aggiunto in palestra; dove il modulo non
-            // lo manda arriva nullo, e nullo o vuoto lascia quello che c'era.
-            if (name != null && !name.isBlank()) {
-                exercise.rename(TrainingPlanService.exerciseName(name));
-            }
-            if (values != null) {
-                values.forEach((setId, typed) -> exercise.set(setId).ifPresent(set ->
-                        set.update(typed.reps(), typed.weightKg(), typed.restSeconds())));
-            }
-            if (toggle != null) {
-                exercise.set(toggle).ifPresent(WorkoutSetLog::toggle);
-            }
-        });
+    public ExerciseSave saveExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
+            Map<String, String> fields, UUID toggle, String name) {
+        Optional<WorkoutExerciseLog> open = openExercise(userId, sessionId, exerciseLogId);
+        if (open.isEmpty()) {
+            return ExerciseSave.NOT_OPEN;
+        }
+        if (SetFields.anyUnreadable(fields)) {
+            log.info("Exercise {} of workout {} not saved for user {}: a figure out of shape",
+                    exerciseLogId, sessionId, userId);
+            return ExerciseSave.REFUSED;
+        }
+        WorkoutExerciseLog exercise = open.get();
+        // Il nome c'e' solo nel modulo di un esercizio aggiunto in palestra; dove il modulo non
+        // lo manda arriva nullo, e nullo o vuoto lascia quello che c'era.
+        if (name != null && !name.isBlank()) {
+            exercise.rename(TrainingPlanService.exerciseName(name));
+        }
+        SetFields.parse(fields).forEach((setId, typed) -> exercise.set(setId).ifPresent(set ->
+                set.update(typed.reps(), typed.weightKg(), typed.restSeconds())));
+        if (toggle != null) {
+            exercise.set(toggle).ifPresent(WorkoutSetLog::toggle);
+        }
+        return ExerciseSave.SAVED;
     }
+
+    /**
+     * How a save of the tracker went. Three and not a boolean, because the page answers each
+     * differently: a refusal keeps what was typed and says so; a workout that is not open any more
+     * shows what it is now (the recap, or the library) - and a 422 for a closed workout would have
+     * hidden that it was closed.
+     */
+    public enum ExerciseSave { SAVED, REFUSED, NOT_OPEN }
 
 
     /**
@@ -634,11 +655,17 @@ public class WorkoutSessionService {
      * answer is in flight, the response is still returned to the request that asked for it but is not
      * cached against the newer state.
      *
-     * @return the comment, or empty when the exercise does not belong to this session
+     * <p><b>Only on an open workout, checked before the call.</b> A page left open on a workout
+     * closed elsewhere (another tab, the sweep) used to pay for a comment on it and write it; at the
+     * end of a workout the coach is not asked exercise by exercise any more ([v4.17]).
+     *
+     * @return the comment, or empty when the exercise does not belong to this session or the
+     *         workout is already closed
      */
     public Optional<GymCoachReply> requestExerciseFeedback(UUID userId, UUID sessionId, UUID exerciseLogId) {
         String context = transactions.execute(status ->
                 sessions.findByIdAndUserId(sessionId, userId)
+                        .filter(session -> !session.isFinished())
                         .flatMap(session -> session.exercise(exerciseLogId))
                         .map(coach::exerciseContext)
                         .orElse(null));
@@ -1196,27 +1223,23 @@ public class WorkoutSessionService {
 
     /**
      * The athlete keeps the coach's heavier load for one exercise. The badge stays; the prompt goes.
+     * Only on an open workout, like every other write of the tracker.
      */
     @Transactional
     public void confirmRaise(UUID userId, UUID sessionId, UUID exerciseId) {
-        sessions.findByIdAndUserId(sessionId, userId).ifPresent(session ->
-                session.getExercises().stream()
-                        .filter(exercise -> exercise.getId().equals(exerciseId))
-                        .findFirst()
-                        .ifPresent(WorkoutExerciseLog::confirmRaise));
+        withOpenExercise(userId, sessionId, exerciseId, WorkoutExerciseLog::confirmRaise);
     }
 
     /**
      * The athlete keeps the previous load: every set of the exercise drops back by the step and the
      * badge is cleared, because no increase happened.
+     *
+     * <p>Only on an open workout: from a page left open on a closed one it brought down the loads of
+     * sets that «Termina» had already written back into the schedule.
      */
     @Transactional
     public void declineRaise(UUID userId, UUID sessionId, UUID exerciseId) {
-        sessions.findByIdAndUserId(sessionId, userId).ifPresent(session ->
-                session.getExercises().stream()
-                        .filter(exercise -> exercise.getId().equals(exerciseId))
-                        .findFirst()
-                        .ifPresent(WorkoutExerciseLog::declineRaise));
+        withOpenExercise(userId, sessionId, exerciseId, WorkoutExerciseLog::declineRaise);
     }
 
     /**
@@ -1303,10 +1326,14 @@ public class WorkoutSessionService {
 
     private void withOpenExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
             Consumer<WorkoutExerciseLog> action) {
-        sessions.findByIdAndUserId(sessionId, userId)
+        openExercise(userId, sessionId, exerciseLogId).ifPresent(action);
+    }
+
+    /** An exercise of the caller's own workout, while that workout is still open. */
+    private Optional<WorkoutExerciseLog> openExercise(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
                 .filter(session -> !session.isFinished())
-                .flatMap(session -> session.exercise(exerciseLogId))
-                .ifPresent(action);
+                .flatMap(session -> session.exercise(exerciseLogId));
     }
 
     private static String clean(String value, int maxLength) {

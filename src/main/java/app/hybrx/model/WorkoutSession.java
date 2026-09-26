@@ -153,13 +153,15 @@ public class WorkoutSession {
     /**
      * Whether to ask which added exercises to keep in the schedule.
      *
-     * <p>Three conditions, and all three are needed. The workout has to be over, because the question
-     * is about what it turned out to contain. There has to be something to offer. And the athlete must
+     * <p>Four conditions, and all four are needed. The workout has to be over, because the question
+     * is about what it turned out to contain. There has to be something to offer. The athlete must
      * not have answered already — including by keeping every one of them, which empties the list above
-     * and would otherwise be indistinguishable from having had none.
+     * and would otherwise be indistinguishable from having had none. And the schedule has to still be
+     * there: deleted while the workout was open ({@code ON DELETE SET NULL}), the question was asked
+     * anyway, and «Tieni quelli spuntati» kept nothing without saying so (26/09).
      */
     public boolean awaitingAdoption() {
-        return isFinished() && !adoptionAnswered && !addedExercises().isEmpty();
+        return isFinished() && planId != null && !adoptionAnswered && !addedExercises().isEmpty();
     }
 
     /** Records that the athlete has answered the "keep these?" prompt, either way. */

@@ -179,6 +179,27 @@ class AnExerciseAddedAtTheGymTest {
                         .addedExercises().isEmpty());
     }
 
+    /**
+     * <b>Senza la scheda la domanda non si fa</b> (26/09). Eliminata a seduta aperta, la seduta la
+     * perde ({@code plan_id ON DELETE SET NULL}), e «Terrai questi nella scheda?» compariva lo
+     * stesso: «Tieni quelli spuntati» non teneva niente ({@code adoptIntoPlan} filtra le sedute
+     * senza scheda) e non lo diceva. Riprodotto nel browser prima della correzione. È la prova che il
+     * piano chiamava {@code AQuestionNeedsItsSchedule}: qui, accanto alle altre condizioni della
+     * domanda, perché con quel nome surefire non l'avrebbe mai eseguita.
+     */
+    @Test
+    @DisplayName("una seduta la cui scheda non c'e' piu' non chiede quali esercizi tenere")
+    void noScheduleNoQuestion() {
+        WorkoutSession orphan = new WorkoutSession(UUID.randomUUID(), athlete, null, "Push Day");
+        orphan.addExercise(UUID.randomUUID(), null, "Croci ai cavi");
+        orphan.finish();
+
+        assertThat(orphan.awaitingAdoption()).isFalse();
+        session.addExercise(UUID.randomUUID(), null, "Croci ai cavi");
+        session.finish();
+        assertThat(session.awaitingAdoption()).as("con la scheda, si'").isTrue();
+    }
+
     /** Un esercizio copiato dalla scheda all'avvio non lo è, e non deve diventarlo. */
     @Test
     @DisplayName("un esercizio venuto dalla scheda non e' \"aggiunto\"")

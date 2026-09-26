@@ -1187,6 +1187,19 @@
    */
   window.hybrxClearInvalid = clear;
 
+  /*
+   * Una frase per ogni campo sbagliato, per chi sa da se' quali sono: l'uscita da un campo del
+   * tracker, che htmx ferma con l'elenco degli errori di tutto il modulo (htmx:validation:halted,
+   * nel blocco dell'autosalvataggio). Chiamare hybrxShowInvalid per ognuno ne lasciava una sola,
+   * perche' ogni chiamata comincia svuotando il modulo.
+   */
+  window.hybrxShowEveryInvalid = function (form, fields) {
+    clear(form);
+    fields.forEach(function (field) {
+      show(field, messageFor(field));
+    });
+  };
+
   document.addEventListener('submit', function (event) {
     var form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.noValidate) {
@@ -1293,6 +1306,12 @@
     if (field.validity.typeMismatch && field.type === 'email' && own.email) {
       return own.email;
     }
+    // Un campo con una forma sua (il carico di una serie, SetFields.WEIGHT_PATTERN) la dice nel
+    // title, scritto dal server nella lingua della pagina: il browser direbbe solo "rispetta il
+    // formato richiesto", e nella sua lingua.
+    if (field.validity.patternMismatch && field.title) {
+      return field.title;
+    }
     return field.validationMessage;
   }
 
@@ -1320,8 +1339,11 @@
     field.setAttribute('aria-describedby', id);
 
     // After the field, or after its wrapper when the field is inside one - so the
-    // message lands under the control the athlete is looking at.
-    var anchor = field.closest('.checkbox-row') || field;
+    // message lands under the control the athlete is looking at. A grid that asks for it
+    // (data-invalid-below, the sets of the tracker) takes the messages under the whole grid: in a
+    // cell 64 points wide a sentence was 156 tall, and pushed the tick of its row eighty points down
+    // between the finger landing and the click (26/09).
+    var anchor = field.closest('[data-invalid-below]') || field.closest('.checkbox-row') || field;
     // And after the whole ROW when the field is one of several side by side. Inserted inside a
     // row, the message becomes one more column of it: reported on the record time, three boxes
     // h/m/s, where "Il valore deve essere inferiore o uguale a 59" took the row and squeezed the
@@ -1372,10 +1394,10 @@
  * solo campo per campo, e il suo bottone del salvataggio sparisce.
  *
  * SI NASCONDE SOLO CIO' CHE E' MARCATO, e non ogni submit del modulo. Il modulo dell'esercizio ne
- * contiene altri due che devono restare: la spunta di ogni serie (name="toggle") e "Aggiungi" della
- * serie nuova (name="addSet"). Nasconderli tutti perche' non hanno un formaction - come faceva
- * questa funzione quando l'unico modulo con data-autosave era quello della nota - vorrebbe dire
- * lasciare la schermata dell'allenamento senza spunte.
+ * contiene un altro che deve restare: la spunta di ogni serie (name="toggle"). Nasconderli tutti
+ * perche' non hanno un formaction - come faceva questa funzione quando l'unico modulo con
+ * data-autosave era quello della nota - vorrebbe dire lasciare la schermata dell'allenamento senza
+ * spunte.
  *
  * Delegated and re-run after every swap, so fields arriving with a new fragment behave the same.
  * ------------------------------------------------------------------------ */
@@ -1387,6 +1409,47 @@
   hideSaveButtons();
   document.body.addEventListener('htmx:afterSwap', hideSaveButtons);
 
+  /*
+   * UN CAMPO CHE NON SI SALVA LO DICE. hx-validate sui campi del tracker valida tutto il modulo
+   * all'uscita, e htmx ferma la richiesta in silenzio: niente salvato e niente detto, e un recupero
+   * da 20 s o un «1025» sembravano un salvataggio perso. htmx manda validation:failed una volta per
+   * ogni campo sbagliato e poi validation:halted, una volta, sul campo che si e' lasciato, con
+   * l'elenco: si ascolta quello, e le frasi sono tutte (26/09, J3).
+   */
+  document.body.addEventListener('htmx:validation:halted', function (event) {
+    var field = event.target;
+    if (!field || !field.matches || !field.matches('form[data-autosave] [data-autosave-field]')) {
+      return;
+    }
+    var errors = (event.detail && event.detail.errors) || [];
+    window.hybrxShowEveryInvalid(field.form, errors.map(function (error) { return error.elt; }));
+  });
+
+  /*
+   * E IL RIFIUTO DEL SERVER SI VEDE. Un numero che il server non prende risponde 422 senza corpo, e
+   * niente e' stato scritto (WorkoutSessionController.saveExercise): htmx non scambia, quindi i
+   * campi tengono quello che era scritto e «Esercizio salvato» non compare - ma senza questa frase
+   * non compariva nemmeno il perche'. La frase la scrive il server sul modulo (data-refused), e va
+   * sotto la griglia come quelle dei campi; se ne va al primo salvataggio riuscito, qui sotto.
+   */
+  document.body.addEventListener('htmx:responseError', function (event) {
+    var detail = event.detail || {};
+    var modulo = detail.elt && detail.elt.closest ? detail.elt.closest('form[data-refused]') : null;
+    if (!modulo || !detail.xhr || detail.xhr.status !== 422) {
+      return;
+    }
+    var frase = modulo.querySelector('[data-refused-live]');
+    if (!frase) {
+      frase = document.createElement('p');
+      frase.className = 'alert alert-error session-refusal';
+      frase.setAttribute('role', 'alert');
+      frase.setAttribute('data-refused-live', '');
+      var griglia = modulo.querySelector('.session-grid');
+      modulo.insertBefore(frase, griglia ? griglia.nextSibling : null);
+    }
+    frase.textContent = modulo.dataset.refused;
+  });
+
   document.body.addEventListener('htmx:afterRequest', function (event) {
     var field = event.target;
     if (!field || !field.matches
@@ -1394,6 +1457,10 @@
       return;
     }
     var modulo = field.closest('form');
+    var rifiuto = modulo.querySelector('[data-refused-live]');
+    if (rifiuto && event.detail.successful) {
+      rifiuto.remove();
+    }
     var flag = modulo.querySelector('.note-saved, [data-autosave-flag]');
     if (!flag || !event.detail.successful) {
       return;
@@ -5274,6 +5341,13 @@
     if (!premuto || !premuto.matches || !premuto.matches('button[name="toggle"]')) {
       return;
     }
+    // Una spunta che la validazione ferma non parte, e il recupero nemmeno. La validazione sta sullo
+    // stesso nodo, in cattura, registrata prima: il suo stopPropagation non ferma gli ascolti dello
+    // stesso nodo, e il recupero partiva sopra a una spunta rifiutata (26/09, J2). La domanda e'
+    // quella di casa, la stessa del salva e dell'attesa.
+    if (window.hybrxRefuses && premuto.form && window.hybrxRefuses(premuto.form, premuto)) {
+      return;
+    }
     // aria-pressed e' lo stato PRIMA della spunta: "false" vuol dire che la si sta accendendo. Chi
     // toglie una spunta sta correggendo un errore, e il recupero di una serie che non ha fatto non
     // ha ragione di scorrere.
@@ -5289,6 +5363,28 @@
     }
     parti(secondi, premuto.dataset.setN, modulo ? modulo.dataset.exerciseName : null);
   }, true);
+
+  // Il recupero finisce con la seduta. «Termina» rimpiazza il tracker con il riepilogo, che il
+  // contatore che corre non ce l'ha: dopo uno scambio lo si cerca, e se non c'e' piu' la pillola si
+  // spegne - scorreva sul riepilogo fino a una ricarica (26/09, D11). Lo decide la pagina che il
+  // server ha mandato, non l'invio di «Termina»: una conferma annullata, o una seduta chiusa da
+  // un'altra scheda e scoperta da una spunta, sarebbero sbagliate in un verso o nell'altro. Lo scambio
+  // di una carta lascia la testata com'e', e non spegne niente.
+  document.body.addEventListener('htmx:afterSwap', function () {
+    if (!document.querySelector('.session-counter[data-session-running]')) {
+      spegni();
+    }
+  });
+
+  // E una spunta che il server rifiuta (422: un numero che non prende) non e' una serie fatta: il
+  // recupero, partito all'invio, si spegne.
+  document.body.addEventListener('htmx:responseError', function (event) {
+    var detail = event.detail || {};
+    if (detail.xhr && detail.xhr.status === 422 && detail.elt && detail.elt.matches
+        && detail.elt.matches('form.session-exercise-form')) {
+      spegni();
+    }
+  });
 
   document.addEventListener('click', function (event) {
     var piu = event.target.closest ? event.target.closest('[data-rest-add]') : null;

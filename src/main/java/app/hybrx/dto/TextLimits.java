@@ -84,6 +84,12 @@ public final class TextLimits {
     public static final int EXERCISE_NOTES = 300;
     /** Le ripetizioni di una serie, che sono testo: «8», «8-10», «max». */
     public static final int SET_REPS = 20;
+    /**
+     * Il carico di una serie come si scrive, con la virgola o con il punto: «1000,00» al massimo
+     * ({@code NUMERIC(6,2)} fino a 1000). È un campo di testo dal 26/09, perché in un campo numerico
+     * la virgola si perdeva e «62,5» diventava 625 ({@code SetFields.WEIGHT_PATTERN}).
+     */
+    public static final int SET_WEIGHT = 7;
     /** La nota dell'atleta su un esercizio, durante la seduta. */
     public static final int EXERCISE_NOTE = 500;
     /** Le note di tutta la seduta. */

@@ -189,9 +189,10 @@ class TrackerSetRowTest {
             assertThat(html).as("il nome della colonna, scritto").contains(name);
         }
         assertThat(count(html, "class=\"session-grid-h\""))
-                .as("una riga di testa per tabella, e le tabelle sono due: l'allenamento aperto e"
-                        + " il riepilogo della seduta finita, che adesso si disegnano uguali")
-                .isEqualTo(10);
+                .as("una riga di testa, e la tabella e' una: a seduta finita le serie si leggono in"
+                        + " «Cosa hai fatto», e la carta non si disegna (la tabella in lettura se n'e'"
+                        + " andata il 26/09 con il ramo che la rendeva)")
+                .isEqualTo(5);
         // Nelle tabelle il nome della colonna sta in testa, una volta sola: nessuna scatola si
         // porta la didascalia sotto. Ce n'erano - quelle del modulo che aggiungeva un esercizio -
         // e sono sparite con il modulo, da quando il comando crea la carta e basta.
@@ -206,49 +207,10 @@ class TrackerSetRowTest {
                 .doesNotContain("placeholder=#{plan.field.restShort}");
     }
 
-    /**
-     * <b>La seduta finita si legge nella stessa tabella.</b>
-     *
-     * <p><i>"Rendi coerente lo storico con la nuova visione che si ha quando si clicca esegui
-     * scheda."</i> Erano due righe per serie — «1 PIANO 8» e sotto «NON FATTO» — cioè il disegno che
-     * questa schermata aveva prima, rimasto lì mentre quella viva diventava una tabella. Le due si
-     * guardano una dopo l'altra: si finisce la seduta e si legge il riepilogo.
-     *
-     * <p>Il <b>trattino</b> dove la serie non è stata fatta, e non il numero che c'è nel database:
-     * le colonne del fatto vengono seminate dal piano quando l'allenamento comincia, quindi una
-     * serie che nessuno ha toccato rileggerebbe come una copia perfetta di quello che era previsto.
-     * Una seduta con sei serie su trentuno sembrava, riga per riga, fatta alla lettera — e ha
-     * ingannato anche il coach, che è la versione di questo difetto arrivata segnalata.
-     */
-    @Test
-    @DisplayName("il riepilogo di una seduta finita e' la stessa tabella, in lettura")
-    void theFinishedWorkoutReadsAsTheSameTable() throws IOException {
-        String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
-
-        int read = html.indexOf("session-grid-read");
-        assertThat(read).as("la tabella del riepilogo").isGreaterThan(0);
-        String tabella = html.substring(read, html.indexOf("</div>", html.indexOf("plan-tick-static")));
-
-        assertThat(tabella)
-                .as("le stesse colonne e le stesse scatole della schermata viva - e le stesse"
-                        + " tre, sempre: \"questo vale per tutti i campi, anche nello storico\"")
-                .contains("session-grid-kg")
-                .contains("class=\"session-box\"")
-                .as("ma in lettura: nessun campo da scrivere")
-                .doesNotContain("<input")
-                .as("e la spunta e' quella spenta, che qui non si preme")
-                .contains("plan-tick plan-tick-static");
-        assertThat(tabella)
-                .as("il trattino dove la serie non e' stata fatta, e non il numero seminato dal piano")
-                .contains("${set.completed()} ? (${set.reps()} ?: '—') : '—'")
-                // Testo e non il valore di un campo: «62,5» come il trend, non «62.5» (26/09).
-                .contains("${set.completed()} ? (${set.weightForDisplay(#locale)} ?: '—') : '—'")
-                .contains("${set.completed()} ? (${set.restSeconds()} ?: '—') : '—'");
-        assertThat(html)
-                .as("e le due righe per serie di prima non ci sono piu'")
-                .doesNotContain("session-set-actual")
-                .doesNotContain("class=\"set-skipped\"");
-    }
+    // «La seduta finita si legge nella stessa tabella» e' uscita il 26/09 con la tabella in lettura:
+    // la carta di una seduta finita non si disegna (una spunta su una seduta chiusa risponde con il
+    // riepilogo e «gia' chiuso»). La sua garanzia - una serie non fatta non si legge come fatta, con
+    // il numero seminato dal piano - sta in AFinishedWorkoutIsItsRecapTest.aSetNotDoneIsNotInTheRecap.
 
     /**
      * Le colonne dei valori si dividono la riga in parti uguali e possono stringersi:
@@ -295,9 +257,9 @@ class TrackerSetRowTest {
                 .as("ne' la griglia a due colonne che le stava dietro")
                 .doesNotContain("session-grid-plain");
         assertThat(count(html, "class=\"session-grid-h\""))
-                .as("cinque intestazioni per tabella - numero, rip, kg, sec, spunta - e le tabelle"
-                        + " sono due: l'allenamento aperto e il riepilogo")
-                .isEqualTo(10);
+                .as("cinque intestazioni - numero, rip, kg, sec, spunta - sulla tabella dell'allenamento"
+                        + " aperto, l'unica: a seduta finita le serie fatte sono in «Cosa hai fatto»")
+                .isEqualTo(5);
         assertThat(Files.readString(CSS, StandardCharsets.UTF_8))
                 .as("e il foglio di stile non ha piu' la griglia stretta")
                 .doesNotContain(".session-grid-plain");
@@ -340,12 +302,11 @@ class TrackerSetRowTest {
                 .as("il campo della nota, che si salva uscendo come tutto il resto")
                 .contains("name=\"note\"")
                 .contains("session-exercise-note")
-                .contains("data-autosave")
-                .as("la nota gia' scritta si continua a leggere a seduta finita, e con la sua"
-                        + " etichetta sopra: nuda sotto alla tabella non si capiva cosa fosse")
-                .contains("session-note-done")
-                .contains("session-note-title")
-                .contains("session-note-text");
+                .contains("data-autosave");
+        assertThat(html.substring(html.indexOf("session-recap"), card))
+                .as("la nota gia' scritta si continua a leggere a seduta finita: in «Cosa hai fatto»,"
+                        + " sotto l'esercizio (la carta in lettura se n'e' andata il 26/09)")
+                .contains("class=\"recap-note muted\" th:if=\"${exercise.note() != null}\"");
 
         assertThat(controller)
                 .as("l'endpoint della nota c'e', quello della serie no")

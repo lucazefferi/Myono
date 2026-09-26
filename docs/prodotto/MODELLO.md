@@ -400,6 +400,12 @@ il lavoro notturno prende al più il 30% del tetto di piattaforma, così la nott
 l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza
 fine.
 
+**«Chiedi al coach» di un esercizio si paga solo su una seduta aperta (26/09).** Da una pagina lasciata
+aperta su una seduta chiusa altrove - un'altra scheda, la chiusura automatica - la chiamata partiva e il
+commento si scriveva; adesso `WorkoutSessionService.requestExerciseFeedback` guarda la seduta prima della
+chiamata, e la pagina dice che la seduta è già chiusa. Il rifiuto del coach (il tetto, il fornitore giù)
+si legge nella carta dell'esercizio, sopra al bottone.
+
 **Il secondo controllo (25/09)** è una chiamata in più per ogni consiglio, un decimo della risposta o
 meno: le regole e la risposta in ingresso, una parola in uscita. Sta nel registro come
 `check:<superficie>` e non conta né fra le 25 domande né nel tetto delle chiamate della piattaforma,
