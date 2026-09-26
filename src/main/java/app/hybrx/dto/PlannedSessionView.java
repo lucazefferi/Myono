@@ -39,7 +39,6 @@ public record PlannedSessionView(
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
-    private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMM");
 
     /** A session with nothing recorded against it yet, which is most of them. */
     public static PlannedSessionView of(PlannedSession session, String planName) {
@@ -86,16 +85,16 @@ public record PlannedSessionView(
 
     /** Il numero del giorno, «12», nella casella della riga (taglio 3, come la riga di una gara). */
     public String dayNumber() {
-        return Integer.toString(plannedOn.getDayOfMonth());
+        return Days.number(plannedOn);
     }
 
     /**
-     * Il mese, «OTT», sotto il numero nella casella. Lo stesso della riga di una gara
-     * ({@code AthleteEventView.monthLabel}): l'elenco fuori settimana arriva a un mese avanti e alla
-     * settimana scorsa, e «3 GIO» non direbbe di quale mese.
+     * Il mese, «OTT», sotto il numero nella casella: la stessa funzione della riga di una gara
+     * ({@link Days#month}). L'elenco fuori settimana arriva a un mese avanti e alla settimana
+     * scorsa, e «3 GIO» non direbbe di quale mese.
      */
     public String monthLabel(Locale locale) {
-        return MONTH.withLocale(locale).format(plannedOn).replace(".", "").toUpperCase(locale);
+        return Days.month(plannedOn, locale);
     }
 
     /**

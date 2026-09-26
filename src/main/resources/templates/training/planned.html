@@ -37,13 +37,16 @@
          le danno, e quello che Luca le ha dato il 14/09; il mock la chiama «Agenda». La riga dice la
          regola che chiude una seduta da sola - il resto del paragrafo di prima lo dicono il
          promemoria sopra la settimana e i comandi. Gli avvisi stanno qui sotto, fuori dalle carte;
-         quelli di un pannello stanno nel pannello. */-->
+         quelli di un pannello stanno nel pannello. Un errore si porta in vista all'arrivo
+         (data-arrive-here, app.js): la pagina che torna al pixel di prima lo lasciava sopra lo
+         schermo, e qui ci finisce anche quello di un pannello che nella pagina non c'e' - una seduta
+         eliminata da un'altra scheda (whereTheOpenSessionIs nel controller). */-->
     <header class="page-top">
         <h1 class="page-title" th:text="#{planned.heading}">Planned sessions</h1>
         <p class="muted" th:text="#{planned.intro}">A workout on the right day closes the session by itself.</p>
     </header>
     <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
-    <div class="alert alert-error" th:if="${plannedError}" th:text="#{${plannedError}}">
+    <div class="alert alert-error" data-arrive-here th:if="${plannedError}" th:text="#{${plannedError}}">
         Something was wrong.
     </div>
 
@@ -173,8 +176,14 @@
 
       NASCE APERTA. Questa e' la carta per cui la pagina si apre; una piega chiusa al primo
       ingresso sarebbe una pagina che non mostra quello che si e' venuti a fare.
+
+      E RESTA APERTA QUANDO ARRIVA CON UN PANNELLO SCELTO DENTRO (data-remember-open-now, dal
+      controller): dalla home con ?seduta=, o dopo un rifiuto. Chi l'aveva chiusa una volta trovava
+      la piega chiusa sopra alla seduta che aveva chiesto (verifiche del 26/09). Solo per questa
+      visita: il ricordo resta quello che l'atleta ha scelto.
     */-->
-    <details class="card-fold agenda-week-fold" data-remember="agenda-week" open>
+    <details class="card-fold agenda-week-fold" data-remember="agenda-week" open
+             th:attr="data-remember-open-now=${openSessionInWeek == true} ? '1' : null">
         <summary>
             <div class="card-title-row">
                 <h2 class="card-h" th:text="#{planned.week.heading}">Your week</h2>
@@ -913,9 +922,12 @@
 
       RIGHE COME QUELLE DELLA HOME: la casella con il giorno e il mese (e l'anno sotto quando non e'
       quest'anno: a dicembre l'elenco arriva a gennaio), il nome della scheda o la disciplina, sotto
-      la riga piccola - "domani" o il giorno corto, lo stato quando non e' "in programma", i minuti
-      se a destra ci sono i chilometri, l'ora - e a destra il numero, o lo stato dove un numero non
-      c'e'. La X per eliminarla, con la sua domanda.
+      la riga piccola - "domani" o il giorno corto, i minuti se a destra ci sono i chilometri, l'ora,
+      e in coda, allineato a destra, lo stato quando non e' "in programma", come «Modifica» nella
+      riga di una gara - e a destra il numero dove c'e'. Lo stato stava in una colonna sua a destra,
+      e a 360 punti si prendeva il nome: «Forza…» su «Forza A — spinta» (verifiche del 26/09). La X
+      per eliminarla, con la sua domanda; col pannello aperto sparisce (app.css), e resta la X che
+      lo chiude.
 
       UN TOCCO APRE IL SUO PANNELLO SOTTO LA RIGA, lo stesso delle sedute della settimana e dello
       stesso gruppo di radio: la riga e' l'etichetta, e il pannello si apre dentro la tessera, a tutta
@@ -927,8 +939,7 @@
         <ul class="record-list agenda-list">
             <li class="record-tile agenda-row" th:each="entry : ${planned}"
                 th:with="stato=${entry.isDone()} ? 'done' : (${entry.isOverdue(today)} ? 'missed'
-                                : (${entry.isOpen()} ? null : 'skipped')),
-                         numero=${entry.hasDistance() or entry.hasDuration()}">
+                                : (${entry.isOpen()} ? null : 'skipped'))">
                 <label class="record-open" th:for="'manage-' + ${entry.id()}">
                     <span class="record-ico record-ico-day">
                         <b aria-hidden="true" th:text="${entry.dayNumber()}">12</b>
@@ -939,28 +950,27 @@
                     <span class="record-head">
                         <span class="record-what"
                               th:text="${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}}">Corsa</span>
-                        <span class="record-sub agenda-row-sub">
-                            <span aria-hidden="true" th:if="${entry.nearnessKey(today) != null}"
-                                  th:text="#{${entry.nearnessKey(today)}}">domani</span>
-                            <span aria-hidden="true" th:unless="${entry.nearnessKey(today) != null}"
-                                  th:text="${entry.dayShort(#locale)}">gio</span>
-                            <span th:if="${numero and stato != null}"
+                        <span class="record-sub agenda-row-line">
+                            <span class="agenda-row-sub">
+                                <span aria-hidden="true" th:if="${entry.nearnessKey(today) != null}"
+                                      th:text="#{${entry.nearnessKey(today)}}">domani</span>
+                                <span aria-hidden="true" th:unless="${entry.nearnessKey(today) != null}"
+                                      th:text="${entry.dayShort(#locale)}">gio</span>
+                                <span th:if="${entry.hasPlan()}" th:text="#{'sport.' + ${entry.sportSuffix()}}">Palestra</span>
+                                <span th:if="${entry.hasDistance() and entry.hasDuration()}"
+                                      th:text="#{planned.minutes(${entry.durationMin()})}">45 min</span>
+                                <span th:if="${entry.hasTime()}" th:text="${entry.timeLabel()}">18:30</span>
+                                <span class="sr-only" th:text="${entry.dayName(#locale)} + ' ' + ${entry.dayLabel()}">giovedì 12/10</span>
+                            </span>
+                            <span class="agenda-row-end" th:if="${stato != null}"
                                   th:classappend="'agenda-state-' + ${stato}"
                                   th:text="#{'planned.status.' + ${stato}}">Done</span>
-                            <span th:if="${entry.hasPlan()}" th:text="#{'sport.' + ${entry.sportSuffix()}}">Palestra</span>
-                            <span th:if="${entry.hasDistance() and entry.hasDuration()}"
-                                  th:text="#{planned.minutes(${entry.durationMin()})}">45 min</span>
-                            <span th:if="${entry.hasTime()}" th:text="${entry.timeLabel()}">18:30</span>
-                            <span class="sr-only" th:text="${entry.dayName(#locale)} + ' ' + ${entry.dayLabel()}">giovedì 12/10</span>
                         </span>
                     </span>
                     <span class="record-time" th:if="${entry.hasDistance()}"
                           th:text="${entry.distanceLabel(#locale)} + ' km'">8 km</span>
                     <span class="record-time" th:if="${!entry.hasDistance() and entry.hasDuration()}"
                           th:text="#{planned.minutes(${entry.durationMin()})}">45 min</span>
-                    <span class="record-state" th:unless="${numero}"
-                          th:classappend="${stato != null} ? 'agenda-state-' + ${stato} : 'agenda-state-on'"
-                          th:text="${stato != null} ? #{'planned.status.' + ${stato}} : #{planned.status.open}">Planned</span>
                 </label>
                 <form class="record-erase" th:action="@{'/planned/' + ${entry.id()} + '/delete'}" method="post">
                     <button class="orb-x" type="submit"

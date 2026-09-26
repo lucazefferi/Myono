@@ -49,6 +49,9 @@ class ANewSessionIsASheetTest {
                 .contains("Programma una seduta");
         assertThat(count(page, "<dialog[^>]*id=\"new-session\"")).as("un foglio solo").isEqualTo(1);
         assertThat(page).as("il modulo lungo non c'è più").doesNotContain("planned-form");
+        assertThat(css())
+                .as("e nemmeno le sue regole: una regola per un elemento che non esiste è codice morto")
+                .doesNotContainPattern("\\.planned-form(?![-\\w])");
     }
 
     @Test
@@ -82,6 +85,9 @@ class ANewSessionIsASheetTest {
         assertThat(pills).as("le pastiglie non partono con il modulo")
                 .allSatisfy(pill -> assertThat(pill).contains("form=\"new-session-picks\""));
         assertThat(pills.get(2)).as("venerdì, il giorno scelto").contains("checked");
+        assertThat(pills.stream().filter(pill -> pill.matches("(?s).*\\schecked[\\s=>].*")))
+                .as("e solo lei: oggi non si accende da sé accanto al giorno scelto")
+                .hasSize(1);
         assertThat(sheet).as("oggi si chiama oggi").containsPattern("<i>oggi</i>\\s*<b>7</b>");
 
         List<String> days = matches(sheet, "<input[^>]*name=\"day\"[^>]*>");
@@ -121,17 +127,90 @@ class ANewSessionIsASheetTest {
     }
 
     @Test
+    @DisplayName("respinto, il foglio torna con tutti i campi scritti e sul passo del campo sbagliato")
+    void aRefusedSheetComesBackAsItWasWritten() {
+        String sheet = sheet(AgendaPages.weekly(model -> {
+            model.put("newSessionError", "planned.error.distance");
+            model.put("openSheet", "new-session");
+            model.put("chosenDay", OGGI.plusDays(4).toString());
+            model.put("newSession", new app.hybrx.dto.PlannedSessionForm(OGGI.plusDays(4).toString(),
+                    "07:15", "WALKING", "900", "50", null, "lungo lento"));
+            model.put("newSessionStep", 2);
+        }));
+
+        List<String> sports = matches(sheet, "<input type=\"radio\" name=\"sport\"[^>]*>");
+        assertThat(sports.stream().filter(one -> one.matches(".*\\schecked[\\s=>].*")).toList())
+                .as("la camminata scelta, e non la corsa rimessa di nascosto")
+                .singleElement().asString().contains("value=\"WALKING\"");
+        assertThat(matches(sheet, "<input[^>]*id=\"new-session-time\"[^>]*>").get(0)).contains("value=\"07:15\"");
+        assertThat(matches(sheet, "<input[^>]*id=\"new-session-distance\"[^>]*>").get(0)).contains("value=\"900\"");
+        assertThat(matches(sheet, "<input[^>]*id=\"new-session-duration\"[^>]*>").get(0)).contains("value=\"50\"");
+        assertThat(matches(sheet, "<input[^>]*id=\"new-session-note\"[^>]*>").get(0)).contains("value=\"lungo lento\"");
+        assertThat(matches(sheet, "<input[^>]*id=\"new-session-day\"[^>]*>").get(0))
+                .contains("value=\"" + OGGI.plusDays(4) + "\"");
+        assertThat(AgendaPages.element(sheet, "id=\"new-session-form\"").substring(0, 300))
+                .as("i chilometri stanno nel passo 2: lo script apre il foglio li'")
+                .contains("data-event-step-open=\"2\"");
+
+        String fresh = sheet(AgendaPages.weekly(model -> model.put("openSheet", "new-session")));
+        assertThat(AgendaPages.element(fresh, "id=\"new-session-form\"").substring(0, 300))
+                .doesNotContain("data-event-step-open");
+    }
+
+    /**
+     * Tre comportamenti del foglio li fa lo script, e il progetto non ha un banco che esegua il
+     * JavaScript: il comportamento vero si guarda nel browser (skill controllo-ui). Qui si tiene che
+     * lo script legga quello che il server scrive, cosi' che smettere di leggerlo vada rosso: il
+     * parametro da togliere dall'indirizzo, le pastiglie che scrivono il campo data, i passi sempre
+     * tutti e due, e il passo da cui ripartire dopo un rifiuto.
+     */
+    @Test
+    @DisplayName("lo script legge quello che il foglio gli dice")
+    void theScriptReadsWhatTheSheetSays() throws java.io.IOException {
+        String js = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/js/app.js"))
+                .replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)^\\s*//.*$", "");
+        String open = js.substring(js.indexOf("function apriQuelloMarcato()"),
+                js.indexOf("if (document.readyState === 'loading')"));
+        assertThat(open).contains("getAttribute('data-sheet-autoopen-drop')")
+                .contains("searchParams.delete(via)")
+                .containsPattern("history\\.replaceState\\([^;]*qui\\.search");
+        String pills = js.substring(js.indexOf("function accendi(campo)"));
+        assertThat(pills.substring(0, pills.indexOf("})();")))
+                .contains("campo.value = scelta.value;")
+                .contains("pastiglia.checked = pastiglia.value === campo.value;");
+        String steps = js.substring(js.indexOf("function conProgramma(form)"));
+        assertThat(steps.substring(0, steps.indexOf("function passi(form)")))
+                .contains("if (form.hasAttribute('data-event-steps-all')) return true;");
+        assertThat(steps).contains("getAttribute('data-event-step-open')");
+    }
+
+    @Test
     @DisplayName("sull'agenda il + di ogni giorno e la casella libera del mese portano al foglio con il giorno")
     void theAgendaLeadsToTheSheetWithTheDay() {
         String page = AgendaPages.planned(model -> { });
 
-        List<String> pluses = matches(page, "<a class=\"agenda-add\"[^>]*>");
-        assertThat(pluses).as("i cinque giorni non passati").hasSize(5);
-        assertThat(pluses.get(0)).contains("href=\"/programmazione?nuova=" + OGGI + "#nuova-seduta\"");
+        List<String> pluses = matches(page, "<a class=\"agenda-add\"[^>]*href=\"([^\"]*)\"").stream()
+                .map(tag -> tag.replaceAll("(?s).*href=\"([^\"]*)\"$", "$1"))
+                .toList();
+        assertThat(pluses)
+                .as("i cinque giorni non passati, ognuno col suo giorno: il primo è anche oggi, e un +"
+                        + " che portasse sempre a oggi passava")
+                .containsExactly(java.util.stream.IntStream.range(0, 5)
+                        .mapToObj(n -> "/programmazione?nuova=" + OGGI.plusDays(n) + "#nuova-seduta")
+                        .toArray(String[]::new));
         assertThat(page).as("una casella libera del mese")
                 .contains("href=\"/programmazione?nuova=" + OGGI.plusDays(1) + "#nuova-seduta\"");
         assertThat(page).as("il foglio non sta sull'agenda").doesNotContain("id=\"new-session\"")
                 .doesNotContain("/programmazione?day=");
+    }
+
+    private static String css() {
+        try {
+            return java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
+                    .replaceAll("(?s)/\\*.*?\\*/", "");
+        } catch (java.io.IOException unreadable) {
+            throw new java.io.UncheckedIOException(unreadable);
+        }
     }
 
     private static String sheet(String page) {

@@ -93,14 +93,21 @@ class ADoneSessionStaysOnItsDayTest {
         app.hybrx.dto.PlannedSessionView fatta = new app.hybrx.dto.PlannedSessionView(
                 UUID.randomUUID(), SportType.RUNNING, app.hybrx.view.AgendaPages.OGGI, null,
                 null, (short) 40, null, null, null, app.hybrx.model.PlannedStatus.DONE, null, 41);
+        app.hybrx.dto.PlannedSessionView aperta = app.hybrx.view.AgendaPages.corsa(
+                app.hybrx.view.AgendaPages.OGGI.plusDays(1));
         String page = app.hybrx.view.AgendaPages.planned(model -> model.put("agendaWeek",
-                app.hybrx.view.AgendaPages.settimana(fatta)));
+                app.hybrx.view.AgendaPages.settimana(fatta, aperta)));
         String panel = app.hybrx.view.AgendaPages.element(page, "id=\"seduta-" + fatta.id() + "\"");
         assertThat(panel).isNotEmpty()
                 .doesNotContain("<select id=\"to-")
-                .doesNotContain("class=\"agenda-move\"");
+                .doesNotContainPattern("class=\"[^\"]*\\bagenda-move\\b")
+                .doesNotContain(">Sposta<");
         assertThat(page).as("e nessun campo del giorno da riscrivere trascinando")
                 .doesNotContain("name=\"day-" + fatta.id() + "\"");
+        assertThat(page)
+                .as("che per una seduta aperta c'e': rinominato il campo, l'assenza qui sopra restava"
+                        + " vera per sempre")
+                .contains("name=\"day-" + aperta.id() + "\"");
         String script = Files.readString(Path.of("src/main/resources/static/js/app.js"));
         assertThat(script).contains("item.classList.contains('agenda-item-done')");
     }

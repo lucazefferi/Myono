@@ -59,7 +59,23 @@ class TheHomeRowsFollowThePaletteTest {
             ".week-day-event", ".week-event", ".agenda-day-mark", ".agenda-day-event",
             ".agenda-event", ".agenda-month-event", ".agenda-month-cell",
             ".agenda-week-name", ".agenda-week-now", ".agenda-list", ".agenda-row", ".agenda-sheet",
-            ".agenda-state", ".agenda-new", ".agenda-panel", ".agenda-links");
+            ".agenda-state", ".agenda-new", ".agenda-panel", ".agenda-links",
+            // Dopo le verifiche del 26/09: le frasi del foglio delle abitudini, la schermata vuota,
+            // la frase sopra la tendina e il corpo del pannello - nuove del taglio e fuori elenco.
+            ".agenda-habits", ".agenda-empty", ".agenda-move-hint", ".agenda-manage-body",
+            ".agenda-row-end");
+
+    /**
+     * Un colore scritto a mano, in ogni grafia che un foglio di stile accetta: esadecimale,
+     * {@code rgb()}, {@code hsl()} e i nomi. La prima stesura vedeva solo i primi due, e {@code color:
+     * black} sulla pastiglia «Questa settimana» ridava il nero su nero con mono (verifica delle prove,
+     * 26/09). Solo i valori di una dichiarazione, dopo i due punti: {@code .agenda-state-done} ha
+     * «done» nel nome, non nel colore.
+     */
+    private static final Pattern BY_HAND = Pattern.compile(
+            ":[^;{}]*(?:#[0-9a-fA-F]{3,8}\\b|\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\\(|"
+                    + "(?<![-\\w])(?:black|white|gr[ae]y|silver|red|green|blue|yellow|orange|pink|purple|"
+                    + "cyan|magenta|teal|navy|maroon|olive|lime|aqua|fuchsia)(?![-\\w]))");
 
     /** Il secondo accento nudo, in qualunque dichiarazione; il suo gemello da leggere no. */
     private static final Pattern BARE_SECOND_ACCENT = Pattern.compile("(?<![-\\w])var\\(--accent-2\\)");
@@ -76,10 +92,9 @@ class TheHomeRowsFollowThePaletteTest {
             assertThat(BARE_SECOND_ACCENT.matcher(rule).find())
                     .as("un colore che con volt nel chiaro sparisce: " + rule)
                     .isFalse();
-            assertThat(rule)
+            assertThat(BY_HAND.matcher(body(rule)).find())
                     .as("un colore scritto a mano non segue ne' la tavolozza ne' il tema: " + rule)
-                    .doesNotContainPattern("#[0-9a-fA-F]{3,8}\\b")
-                    .doesNotContainPattern("rgba?\\(");
+                    .isFalse();
         }
     }
 
@@ -108,6 +123,49 @@ class TheHomeRowsFollowThePaletteTest {
         assertThat(BARE_SECOND_ACCENT.matcher(rules.get(7)).find())
                 .as("il gemello da leggere passa")
                 .isFalse();
+    }
+
+    /** La guardia dei colori a mano vede ogni grafia, e lascia passare i gettoni. */
+    @Test
+    @DisplayName("la guardia vede un colore a mano in ogni grafia")
+    void theGuardSeesEveryColourByHand() {
+        for (String value : List.of("color: #12000a;", "color: black;", "background: white;",
+                "color: hsl(0 0% 0%);", "border-color: rgba(0,0,0,.5);", "fill: grey;",
+                "color: oklch(0.5 0.1 200);")) {
+            assertThat(BY_HAND.matcher(value).find()).as(value).isTrue();
+        }
+        for (String value : List.of("color: var(--on-accent);", "color: var(--accent-text);",
+                "background: color-mix(in srgb, var(--accent) 14%, var(--field));",
+                "border-color: var(--line-soft);", "color: currentColor;", "background: transparent;")) {
+            assertThat(BY_HAND.matcher(value).find()).as(value).isFalse();
+        }
+    }
+
+    /**
+     * <b>Il trascinamento segue la tavolozza</b> (verifica nel browser, 26/09): il giorno sotto il
+     * dito e la seduta presa avevano {@code --tiffany} scritto nel foglio, e con pink il giorno di
+     * oggi era rosa e quello d'arrivo azzurro. Non un gettone della tavolozza: il colore di un marchio.
+     */
+    @Test
+    @DisplayName("il giorno d'arrivo e la seduta presa sono nell'accento, qualunque tavolozza")
+    void theDragFollowsThePalette() throws IOException {
+        String css = read(CSS);
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        List<String> drag = new ArrayList<>();
+        while (rule.find()) {
+            if (rule.group(1).contains(".agenda-day.is-target") || rule.group(1).contains(".agenda-item.is-dragging")) {
+                drag.add(rule.group(1).strip() + " {" + rule.group(2) + "}");
+            }
+        }
+        assertThat(drag).as("le regole del trascinamento ci sono").isNotEmpty();
+        for (String one : drag) {
+            assertThat(one).as(one).doesNotContain("var(--tiffany").contains("var(--accent");
+        }
+    }
+
+    /** Il corpo di una regola, cioè le dichiarazioni: il selettore non ha colori. */
+    private static String body(String rule) {
+        return rule.substring(rule.indexOf('{'));
     }
 
     /** Il foglio senza commenti: un commento che cita il difetto non e' il difetto. */

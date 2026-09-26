@@ -80,8 +80,9 @@ class TheWeekIsBlocksNotRowsTest {
         assertThat(pluses)
                 .as("non sui giorni passati (lunedi' e martedi'): all'indietro non si programma, e"
                         + " un comando che rifiuta ogni pressione e' peggio di nessun comando")
-                .hasSize(5)
-                .first().isEqualTo("/programmazione?nuova=" + AgendaPages.OGGI + "#nuova-seduta");
+                .containsExactly(java.util.stream.IntStream.range(0, 5)
+                        .mapToObj(n -> "/programmazione?nuova=" + AgendaPages.OGGI.plusDays(n) + "#nuova-seduta")
+                        .toArray(String[]::new));
         // Lo stesso posto in cui porta la casella libera del mese: un foglio solo.
         assertThat(page).contains("href=\"/programmazione?nuova=" + AgendaPages.OGGI.plusDays(2)
                 + "#nuova-seduta\"");
@@ -195,10 +196,9 @@ class TheWeekIsBlocksNotRowsTest {
         // cosa che le tre meta' - cerchio, tendina e modulo - hanno in comune. Dal taglio 3 la
         // tendina sta nel frammento del pannello (fragments/planned-actions :: panel).
         assertThat(js).contains("document.getElementById('to-' + item.dataset.session)");
-        assertThat(read(Path.of("src/main/resources/templates/fragments/planned-actions.html")))
-                .as("e la tendina dichiara a quale modulo appartiene")
-                .contains("th:attr=\"form='move-' + ${entry.id()}\"")
-                .contains("th:id=\"'move-' + ${entry.id()}\"");
+        // Che la tendina dichiari il suo modulo lo tiene la pagina resa
+        // (TheSessionPanelIsTheSheetTest.theThreeCommandsShareOneRow...): qui una seconda lettura
+        // dello stesso fatto sul sorgente era un doppione (verifica delle prove, 26/09).
         assertThat(js)
                 .as("e l'invio della tendina si ascolta sul documento: partendo da sotto la griglia"
                         + " non passa piu' per .agenda-week salendo")

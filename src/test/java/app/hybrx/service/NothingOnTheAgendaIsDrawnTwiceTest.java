@@ -62,18 +62,42 @@ class NothingOnTheAgendaIsDrawnTwiceTest {
         return session;
     }
 
-    /** Martedì della settimana scorsa, mai chiusa; giovedì e sabato della prossima; fra tre settimane. */
+    private static PlannedSession done(LocalDate on) {
+        PlannedSession session = run(on);
+        session.fulfilledBy(UUID.randomUUID());
+        return session;
+    }
+
+    private static PlannedSession skipped(LocalDate on) {
+        PlannedSession session = run(on);
+        session.skip();
+        return session;
+    }
+
+    /**
+     * Martedì della settimana scorsa: una mai chiusa, una fatta, una saltata; giovedì di questa
+     * settimana; giovedì e sabato della prossima; fra tre settimane.
+     *
+     * <p>La fatta, la saltata e quella di questa settimana sono il primo filtro dell'elenco, che una
+     * riscrittura aveva lasciato senza prova (verifica delle prove, 26/09): senza di loro ogni seduta
+     * delle fixture era {@code PLANNED} e {@code isOverdue}, e togliere il filtro restava verde.
+     */
     @BeforeEach
     void theSessions() {
         when(sessions.between(eq(ATHLETE), any(), any())).thenReturn(List.of(
                 run(LocalDate.of(2026, 9, 29)),
+                done(LocalDate.of(2026, 9, 29)),
+                skipped(LocalDate.of(2026, 9, 29)),
+                run(LocalDate.of(2026, 10, 8)),
                 run(LocalDate.of(2026, 10, 15)),
                 run(LocalDate.of(2026, 10, 17)),
                 run(LocalDate.of(2026, 10, 29))));
     }
 
+    /** L'elenco accanto alla griglia che mostra la settimana {@code weekOffset} da quella di oggi. */
     private List<LocalDate> outside(int weekOffset) {
-        return planned.outsideTheWeek(ATHLETE, weekOffset).stream()
+        LocalDate shownMonday = LocalDate.of(2026, 10, 5).plusWeeks(weekOffset);
+        return planned.outsideTheWeek(ATHLETE, shownMonday).stream()
                 .map(PlannedSessionView::plannedOn)
                 .toList();
     }
@@ -81,8 +105,10 @@ class NothingOnTheAgendaIsDrawnTwiceTest {
     @Test
     @DisplayName("sulla settimana di oggi l'elenco tiene la settimana prossima e la seduta rimasta indietro")
     void onThisWeekTheListKeepsTheRest() {
-        assertThat(outside(0)).containsExactly(LocalDate.of(2026, 9, 29), LocalDate.of(2026, 10, 15),
-                LocalDate.of(2026, 10, 17), LocalDate.of(2026, 10, 29));
+        assertThat(outside(0))
+                .as("né giovedì 8 (la griglia lo disegna), né la fatta e la saltata (sono storia)")
+                .containsExactly(LocalDate.of(2026, 9, 29), LocalDate.of(2026, 10, 15),
+                        LocalDate.of(2026, 10, 17), LocalDate.of(2026, 10, 29));
     }
 
     @Test
@@ -101,6 +127,9 @@ class NothingOnTheAgendaIsDrawnTwiceTest {
     @Test
     @DisplayName("sulla settimana scorsa la seduta rimasta indietro resta nell'elenco: la griglia non ha il suo cerchio")
     void onLastWeekTheOverdueSessionStays() {
-        assertThat(outside(-1)).contains(LocalDate.of(2026, 9, 29));
+        assertThat(outside(-1))
+                .as("solo quella mai chiusa: la fatta e la saltata non sono cose da fare")
+                .containsExactly(LocalDate.of(2026, 9, 29), LocalDate.of(2026, 10, 15),
+                        LocalDate.of(2026, 10, 17), LocalDate.of(2026, 10, 29));
     }
 }

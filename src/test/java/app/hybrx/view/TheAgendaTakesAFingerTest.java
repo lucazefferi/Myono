@@ -55,6 +55,110 @@ class TheAgendaTakesAFingerTest {
         assertThat(selectorOf(css, "margin: -7px -6px;")).contains(".record-tile.agenda-row > .record-erase .orb-x");
     }
 
+    /**
+     * <b>Una regola scritta dopo, più specifica, rimetteva le frecce a 32 e il + a 26</b>, e la prova
+     * che legge la regola col selettore esatto restava verde (verifica delle prove, 26/09). Qui ogni
+     * regola il cui ultimo pezzo del selettore è la freccia, il {@code +} o il suo figlio: solo la
+     * regola che fa il bersaglio può dirne la misura.
+     */
+    @Test
+    @DisplayName("nessun'altra regola rimette la misura delle frecce e del +")
+    void noOtherRuleTakesTheSizeBack() throws IOException {
+        String css = read();
+        assertThat(sizing(css, "\\.week-nav(?:\\.[\\w-]+|:[\\w-]+)*",
+                        "(?:^|[\\s>])\\.agenda-(?:week|month)-nav\\b"))
+                .as("le frecce dell'agenda")
+                .containsExactly(".agenda-week-nav .week-nav,\n.agenda-month-nav .week-nav");
+        assertThat(sizing(css, "\\.agenda-add(?:\\.[\\w-]+|:[\\w-]+)*\\s*>\\s*span", ""))
+                .as("il figlio che porta il bersaglio del +")
+                .containsExactly(".agenda-add > span");
+        assertThat(sizing(css, "\\.agenda-add(?:\\.[\\w-]+|:[\\w-]+)*", ""))
+                .as("il segno del +: la regola di tutti i + e quella dell'agenda")
+                .containsExactlyInAnyOrder(".agenda-add");
+    }
+
+    /** La guardia qui sopra prova anche se stessa: le due regole che la verifica aveva scritto. */
+    @Test
+    @DisplayName("la guardia vede una regola più specifica scritta dopo")
+    void theGuardSeesALaterRule() {
+        String sheet = String.join("\n",
+                ".agenda-week-nav .week-nav,\n.agenda-month-nav .week-nav { width: 44px; height: 44px; margin: -6px; }",
+                ".agenda-week-nav a.week-nav { width: 32px; height: 32px; margin: 0; }",
+                ".week-nav.is-spent { opacity: .28; }",
+                ".agenda-add > span { position: absolute; inset: -9px; }",
+                ".agenda-day .agenda-add > span { inset: 0; }");
+        assertThat(sizing(sheet, "\\.week-nav(?:\\.[\\w-]+|:[\\w-]+)*",
+                        "(?:^|[\\s>])\\.agenda-(?:week|month)-nav\\b"))
+                .hasSize(2);
+        assertThat(sizing(sheet, "\\.agenda-add(?:\\.[\\w-]+|:[\\w-]+)*\\s*>\\s*span", ""))
+                .hasSize(2);
+    }
+
+    @Test
+    @DisplayName("«Modifica» nel pannello è alto 44, e il suo Salva non sta attaccato alla nota")
+    void theChangeFoldTakesAFinger() throws IOException {
+        String css = read();
+        String summary = body(css, ".agenda-panel-controls > .planned-edit > summary");
+        assertThat(summary)
+                .as("era 244×19: largo, ma alto una riga di testo")
+                .contains("min-height: 44px");
+        assertThat(body(css, ".agenda-panel-controls .planned-edit form > .btn"))
+                .as("il campo Nota finiva a y=1750 e il Salva cominciava a y=1750")
+                .containsPattern("margin-top: 1[2-9]px");
+    }
+
+    /**
+     * «Sposta, salta ed elimina sulla stessa riga» è una proprietà del disegno, e la misura vera è
+     * nel browser (lo stesso {@code offsetTop} per i tre). Qui la lista delle regole che toccano la
+     * fila, scritta per intero: una regola nuova che manda «Elimina» a capo è una regola in più.
+     */
+    @Test
+    @DisplayName("la fila dei tre comandi ha le sue regole, e nessun'altra")
+    void theRowOfThreeHasItsRulesOnly() throws IOException {
+        List<String> selectors = new ArrayList<>();
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(read());
+        while (rule.find()) {
+            if (rule.group(1).contains(".agenda-panel-controls")) {
+                selectors.add(rule.group(1).strip().replaceAll("\\s+", " "));
+            }
+        }
+        assertThat(selectors).containsExactlyInAnyOrder(
+                ".agenda-panel-controls",
+                ".agenda-panel-controls > .planned-actions",
+                ".agenda-panel-controls > form, .agenda-panel-controls > .planned-actions > form",
+                ".agenda-panel-controls .btn",
+                ".agenda-panel-controls > .planned-edit",
+                ".agenda-panel-controls > .planned-edit > summary",
+                ".agenda-panel-controls .planned-edit form > .btn");
+    }
+
+    /**
+     * I selettori delle regole il cui ultimo pezzo è {@code last} (e, se {@code context} non è
+     * vuoto, che nominano anche il contenitore) e che dichiarano una misura.
+     */
+    private static List<String> sizing(String css, String last, String context) {
+        List<String> found = new ArrayList<>();
+        // Con o senza il nome dell'elemento davanti: a.week-nav è la stessa freccia, più specifica.
+        Pattern ends = Pattern.compile("(?:^|[\\s>+~])[\\w-]*" + last + "$");
+        Pattern inside = context.isEmpty() ? null : Pattern.compile(context);
+        Pattern size = Pattern.compile("(?:^|[;\\s])(?:width|height|min-width|min-height|margin|inset|flex)\\s*:");
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        while (rule.find()) {
+            String selector = rule.group(1).strip();
+            boolean mine = false;
+            for (String one : selector.split(",")) {
+                String strip = one.strip();
+                if (ends.matcher(strip).find() && (inside == null || inside.matcher(strip).find())) {
+                    mine = true;
+                }
+            }
+            if (mine && size.matcher(rule.group(2)).find()) {
+                found.add(selector);
+            }
+        }
+        return found;
+    }
+
     /** Il foglio senza commenti. */
     private static String read() throws IOException {
         return Files.readString(CSS, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");

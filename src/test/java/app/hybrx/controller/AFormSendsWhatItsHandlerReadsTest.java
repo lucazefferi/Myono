@@ -84,7 +84,13 @@ class AFormSendsWhatItsHandlerReadsTest {
                 new Pair("fragments/athlete-events.html", "id=\"event-sheet-form\"",
                         AthleteEventController.class, "add"),
                 new Pair("fragments/athlete-events.html", "id=\"event-sheet-form\"",
-                        ProgrammeController.class, "open"));
+                        ProgrammeController.class, "open"),
+                // Taglio 3, dopo le verifiche del 26/09: «Modifica» di una seduta rimanda la seduta
+                // intera, e un campo che mancasse la cancellerebbe; il foglio «Nuova seduta».
+                new Pair("fragments/planned-actions.html", "th:action=\"@{'/planned/' + ${entry.id()}}\"",
+                        PlannedSessionController.class, "edit"),
+                new Pair("training/weekly.html", "id=\"new-session-form\"",
+                        PlannedSessionController.class, "add"));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -131,6 +137,35 @@ class AFormSendsWhatItsHandlerReadsTest {
                 .as("i passi 2 e 3 li legge il programma")
                 .contains("goal", "daysPerWeek", "off", "paceMin", "paceSec", "baselineKm")
                 .isSubsetOf(open);
+    }
+
+    /**
+     * Il foglio «Nuova seduta» ha dentro al modulo le pastiglie dei giorni, che NON partono con lui
+     * ({@code form=} verso un modulo che non c'è): il giorno è uno solo, il campo data. Una pastiglia
+     * rimessa nel modulo per sbaglio, o chiamata {@code day}, manderebbe due giorni che Spring unisce
+     * con una virgola, e la seduta verrebbe rifiutata con «giorno non valido» (verifica del server,
+     * 26/09). Il verso opposto: ogni campo che parte lo legge {@code add}, e {@code day} parte una
+     * volta sola.
+     */
+    @Test
+    @DisplayName("il foglio «Nuova seduta» manda un giorno solo, e solo campi che add legge")
+    void theNewSessionSheetSendsOneDay() throws IOException {
+        String template = Files.readString(Path.of("src/main/resources/templates/training/weekly.html"),
+                StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
+        String form = formAround(template, "id=\"new-session-form\"");
+        List<String> leaving = Pattern.compile("<(?:input|select|textarea)\\b[^>]*>").matcher(form).results()
+                .map(java.util.regex.MatchResult::group)
+                .filter(tag -> !Pattern.compile("(?<![\\w:-])form=\"").matcher(tag).find())
+                .flatMap(tag -> FIELD.matcher(tag).results().map(found -> found.group(1)))
+                .toList();
+        Set<String> added = DURATION_BOX.matcher(form).results().map(found -> found.group(1))
+                .collect(Collectors.toSet());
+
+        assertThat(Stream.concat(leaving.stream(), added.stream()).collect(Collectors.toSet()))
+                .isSubsetOf(readBy(PlannedSessionController.class, "add"));
+        assertThat(leaving.stream().filter("day"::equals).count()).as("un giorno solo").isEqualTo(1);
+        assertThat(form).as("le pastiglie ci sono, fuori dall'invio")
+                .containsPattern("name=\"dayPick\" form=\"new-session-picks\"");
     }
 
     private static Set<String> sentIn(String markup) {

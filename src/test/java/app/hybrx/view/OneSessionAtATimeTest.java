@@ -134,8 +134,8 @@ class OneSessionAtATimeTest {
                 .as("su change del gruppo, ascoltato sul documento: cambia anche per la X, per la"
                         + " tastiera e per il ritorno indietro del browser, e un pannello fuori"
                         + " settimana manda il change soltanto a se stesso")
-                .contains("document.addEventListener('change', function (event) {\n"
-                        + "    if (event.target.matches && event.target.matches('.agenda-manage-toggle')) {");
+                .containsPattern("document\\.addEventListener\\('change', function \\(event\\) \\{\\s+"
+                        + "if \\(event\\.target\\.matches && event\\.target\\.matches\\('\\.agenda-manage-toggle'\\)\\) \\{");
         assertThat(js)
                 .as("e senza nessun radio scelto non resta acceso niente")
                 .contains("var open = document.querySelector('.agenda-manage-toggle:checked');")

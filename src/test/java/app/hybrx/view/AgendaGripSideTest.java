@@ -104,7 +104,9 @@ class AgendaGripSideTest {
     /**
      * Il cerchio e' un {@code <label for>}: se il click che segue il trascinamento arrivasse, ogni
      * spostamento aprirebbe anche la scheda della seduta appena spostata. Fermarlo in cattura e non
-     * in risalita, perche' il browser lo consegna all'etichetta prima di farlo risalire.
+     * in risalita, perche' il browser lo consegna all'etichetta prima di farlo risalire. E non piu'
+     * {@code once}: col dito il click dopo un trascinamento non arriva, e l'ascolto si mangiava il
+     * tocco dopo - che si disarmi da solo lo tiene {@link TheTapAfterADragArrivesTest} (26/09).
      */
     @Test
     @DisplayName("un trascinamento non apre anche la scheda")
@@ -113,8 +115,8 @@ class AgendaGripSideTest {
 
         assertThat(js).contains("function swallowNextClick()");
         assertThat(js)
-                .as("in cattura e una volta sola")
-                .contains("{ capture: true, once: true }");
+                .as("in cattura")
+                .containsPattern("document\\.addEventListener\\('click', \\w+, true\\)");
         int drop = js.indexOf("swallowNextClick();");
         assertThat(drop).as("chiamato al rilascio, dopo un trascinamento vero").isGreaterThan(0);
     }

@@ -79,7 +79,8 @@ mandare a capo.
   un'altra pagina e' un `<label>` per il radio del pannello: le etichette sono maiuscole e spaziate
   per la regola dei moduli, e la riga lo annulla. E una riga che porta altrove non ha la freccia a
   destra quando il nome non ci starebbe: misurato a 360, «Chiedi una settimana a Hybrx» chiedeva 220
-  punti e ne aveva 186.
+  punti e ne aveva 186. Le sedute fuori settimana dicono lo stato in coda alla riga piccola, come le
+  gare: in una colonna a destra si prendeva il nome («Forza…», 26/09).
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno
@@ -105,12 +106,18 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
 - **Due moduli in un foglio sono fratelli, mai annidati**, e il salva in fondo manda il suo per
   attributo (`form="..."`), perche' la barra sta sotto al corpo che scorre.
 - **Un foglio che il server manda aperto dice come si chiude senza script, e cosa togliere
-  dall'indirizzo.** Senza script la X-bottone non chiude niente (`checkin.css` la nasconde), quindi
-  dove un foglio arriva aperto da un parametro la X e' un collegamento (`<a class="orb-x"
-  data-sheet-close>`) alla pagina senza quel parametro; e il foglio porta
-  `data-sheet-autoopen-drop="parametro"`, che `app.js` toglie dall'indirizzo quando lo apre, cosi'
-  ricaricando non si riapre (le abitudini e «Nuova seduta» dell'agenda, 26/09). Un foglio aperto per
-  volta: il server ne sceglie uno (`openSheet`) e ogni `<dialog>` lo confronta con il proprio id.
+  dall'indirizzo** - dal 26/09 su `/planned` (le abitudini) e `/programmazione` («Nuova seduta»); i
+  fogli di `/programma` (`?aggiungi`, `?evento`) e del check-up (`?compila`, con `checkin.js`) non ci
+  sono ancora arrivati, e sono in DA-FARE §23. Senza script la X-bottone non chiude niente
+  (`checkin.css` la nasconde), quindi dove un foglio arriva aperto da un parametro la X e' un
+  collegamento (`<a class="orb-x" data-sheet-close>`) alla pagina senza quel parametro; e il foglio
+  porta `data-sheet-autoopen-drop="parametro"`, che `app.js` toglie dall'indirizzo quando lo apre,
+  cosi' ricaricando non si riapre. Un foglio aperto per volta: il server ne sceglie uno (`openSheet`,
+  e con un pannello aperto nessuno) e ogni `<dialog>` lo confronta con il proprio id.
+- **Un invio respinto torna com'era scritto, e la frase si vede.** Nel foglio o nel pannello che l'ha
+  fatto, con i valori scritti (in flash) e sul passo del campo sbagliato; la frase porta
+  `data-arrive-here`, e `app.js` la porta in vista invece di rimettere la pagina al pixel di prima.
+  Tornava sul passo 1 con la disciplina rimessa a «Corsa», o 600 punti sopra lo schermo (26/09).
 
 **Un foglio a passi e' un foglio solo, completo nel markup.** Il primo e' «Fissa una gara o un
 evento» (`fragments/athlete-events :: eventSheet`, 25/09): tre `fieldset.event-step`, un modulo, due

@@ -592,17 +592,22 @@ public class PlannedSessionService {
      * consuntivo, senza cerchi, e una seduta rimasta indietro ha solo questo elenco per essere
      * chiusa. Deciso qui e non nel template, che avrebbe letto un secondo «oggi» (taglio 3, 26/09).
      *
-     * @param weekOffset la settimana che la griglia mostra, contata da quella di oggi
+     * <p><b>Il lunedì che la griglia ha disegnato, non un numero di settimane</b> (verifica del
+     * server, 26/09): con l'offset, questo metodo e {@link #week} leggevano ognuno il proprio «oggi»,
+     * e se la mezzanotte fra domenica e lunedì cadeva fra le due letture, sulla settimana prossima le
+     * sedute di quella dopo non stavano né nella griglia né qui. Il confine lo decide la griglia.
+     *
+     * @param shownMonday il lunedì della settimana che la griglia mostra
      */
     @Transactional(readOnly = true)
-    public List<PlannedSessionView> outsideTheWeek(UUID userId, int weekOffset) {
+    public List<PlannedSessionView> outsideTheWeek(UUID userId, LocalDate shownMonday) {
         LocalDate today = clock.today(userId);
         TrainingWeek week = TrainingWeek.containing(today);
         // Il confine di partenza e' la domenica di questa settimana: cio' che cade dopo lo si vede
         // segnato nel calendario del mese e lo si legge per esteso qui - il calendario dice quando,
         // questa lista dice cosa.
         LocalDate lastOnGrid = week.sunday();
-        TrainingWeek shown = TrainingWeek.containing(today.plusWeeks(weekOffset));
+        TrainingWeek shown = TrainingWeek.containing(shownMonday);
 
         // Its own read rather than a filter over agenda(). That window runs back seven days from
         // TODAY, which on a Sunday reaches only as far as this Monday - so the unresolved sessions
@@ -615,7 +620,7 @@ public class PlannedSessionService {
                 .filter(session -> session.plannedOn().isAfter(lastOnGrid)
                         || (session.plannedOn().isBefore(week.monday())
                                 && session.isOverdue(today)))
-                .filter(session -> weekOffset <= 0
+                .filter(session -> !shown.monday().isAfter(week.monday())
                         || session.plannedOn().isBefore(shown.monday())
                         || session.plannedOn().isAfter(shown.sunday()))
                 .toList();

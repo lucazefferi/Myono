@@ -120,6 +120,7 @@ class TheSessionPanelIsTheSheetTest {
 
         String row = AgendaPages.element(panel, "class=\"agenda-panel-controls\"");
         assertThat(row).contains("class=\"agenda-move\"").contains(">Sposta<")
+                .contains("id=\"move-" + GIOVEDI.id() + "\"")
                 .contains("/skip").contains(">Salta<")
                 .contains("/delete").contains(">Elimina<");
         assertThat(row.indexOf("class=\"planned-edit\""))
@@ -142,7 +143,10 @@ class TheSessionPanelIsTheSheetTest {
         String panel = panel(page(), OGGI_FATTA);
 
         assertThat(panel).as("S-168: niente tendina e niente «Sposta»")
-                .doesNotContain("<select id=\"to-").doesNotContain("class=\"agenda-move\"");
+                .doesNotContain("<select id=\"to-")
+                .as("il nome dentro all'attributo, con i confini: un'assenza sull'attributo intero"
+                        + " passa per sempre il giorno in cui il modulo prende una seconda classe")
+                .doesNotContainPattern("class=\"[^\"]*\\bagenda-move\\b").doesNotContain(">Sposta<");
         assertThat(panel).contains("Fatta").contains("7,2 km").contains("52 min").contains("90%");
     }
 

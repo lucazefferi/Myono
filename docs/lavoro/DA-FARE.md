@@ -1166,13 +1166,6 @@ senza script) e di «Chiedi una settimana», il mese, «Fuori da questa settiman
 mese. Il perché, le misure e i compromessi in `docs/DECISIONI.md`, 2026-09-26 (3).
 
 **In lista dopo il terzo taglio**, ognuna con il perché e cosa succede se non si fa:
-- **Il primo tocco dopo un trascinamento col dito non arriva.** `swallowNextClick` (app.js) arma un
-  ascolto `once` sul click che segue il trascinamento; col dito il click non arriva mai, e l'ascolto si
-  mangia il tocco dopo, ovunque sia: un altro cerchio non apre il pannello, «Annulla» e «Salva» della
-  barra vogliono due tocchi. Misurato con un dito vero il 26/09; c'era già prima del taglio, e le
-  decisioni del taglio vietavano di toccare il trascinamento. La correzione è una riga: disarmarlo al
-  `pointerdown` successivo, e rifare la prova col dito. *Se non si fa:* dopo ogni spostamento il primo
-  gesto sembra non funzionare, e «Salva» va premuto due volte.
 - **Le domande del taglio per Luca** (default presi senza fermarsi): **il nome «Agenda»** al posto di
   «Attività programmate» (`planned.heading`, `planned.title`, `nav.agenda`, il cassetto); **il foglio
   «Nuova seduta» anche sull'agenda**, come nel mock, contro la divisione chiesta il 14/09; **«Le
@@ -1181,14 +1174,13 @@ mese. Il perché, le misure e i compromessi in `docs/DECISIONI.md`, 2026-09-26 (
   scheda della seduta e sulle righe; **«Elimina» in rosso in fondo** e «Modifica» nella fila; **i
   giorni passati fra le pastiglie**. *Se non si fa:* l'agenda resta quella del 26/09, che fa tutto
   quello che faceva prima.
-- **I valori scritti non tornano dopo un rifiuto del foglio «Nuova seduta».** Tornano la frase e il
-  giorno; disciplina, ora, km, durata, scheda e nota no - come il modulo di prima e come il foglio
-  delle gare (in lista sopra). *Se non si fa:* chi sbaglia i km riscrive il resto.
 - **Le pastiglie del foglio «Nuova seduta» sono i giorni di questa settimana**, anche arrivando dal
   `+` di una settimana più avanti: il giorno è scelto nel campo data, e nessuna pastiglia è accesa.
   Mostrare la settimana del giorno arrivato vuol dire contare la settimana in Java. *Se non si fa:*
   arrivando dalla settimana prossima le pastiglie parlano di un'altra settimana.
 - **Le frecce della home** restano 24×22 (in lista sopra): l'agenda ha le sue a 44, la home no.
+  *Se non si fa:* sulla home le frecce della settimana si prendono di sbieco, e un tocco a due punti
+  dal disegno va a vuoto.
 - **Due strade per togliere dall'indirizzo il parametro di un foglio aperto**: quella generica
   (`data-sheet-autoopen-drop`, app.js) e quella di `?compila` in `checkin.js`, del taglio 2. Unirle
   vuol dire toccare il check-up. *Se non si fa:* due righe che fanno la stessa cosa.
@@ -1205,6 +1197,37 @@ mese. Il perché, le misure e i compromessi in `docs/DECISIONI.md`, 2026-09-26 (
 - **Il cerchio di una seduta resta 30×30 e il `+` 39×42** a 360 punti: la colonna è larga 40, e un
   cerchio più grande allargherebbe la zona in cui la pagina non scorre. *Se non si fa:* il cerchio si
   prende come adesso.
+
+**In lista dopo le verifiche del terzo taglio** (26/09; le correzioni fatte sono in DECISIONI
+2026-09-26 (3), «Dopo le verifiche»):
+- **Cambiare settimana con uno spostamento non salvato lo perde senza chiedere.** Trascinata una seduta
+  (la barra «Non salvato» c'è), la freccia della settimana porta via la pagina e lo spostamento. C'era
+  già prima del taglio. La correzione è una domanda prima di lasciare la pagina, o le frecce che
+  salvano. *Se non si fa:* chi sposta due sedute e poi guarda la settimana dopo ricomincia da capo.
+- **Senza script il cerchio della seduta aperta non si accende.** L'evidenziazione la fa `app.js`
+  (`is-editing`): il radio sta sotto la griglia e nessun selettore CSS guarda all'indietro. Si potrebbe
+  con `:has()` sulla pagina. *Se non si fa:* senza script, con due corse lo stesso giorno, il pannello
+  dice il giorno e l'ora ma non quale dei due cerchi.
+- **Aprendo un pannello la pagina non scorre ai comandi**: a 390 punti Sposta, Salta ed Elimina finiscono
+  sotto la barra in basso, e si scorre a mano (anche arrivando dalla home). Farla scorrere da sola è
+  la pagina che si muove sotto il dito, la cosa che il ripristino della posizione ha imparato a non
+  fare: da decidere guardandola. *Se non si fa:* un gesto in più per arrivare ai comandi.
+- **Le righe alte 67,2 e 66 punti**: quelle con la X (registrati, fuori settimana) e quelle dei
+  collegamenti. La regola vuole tutte le righe alte uguale. *Se non si fa:* due elenchi, uno sopra
+  l'altro, a scalini di un punto.
+- **Sfogliando, le sedute di questa settimana si vedono solo nel mese**: su +1 e -1 la griglia mostra
+  un'altra settimana e l'elenco fuori settimana esclude quella di oggi, e il titolo «Fuori da questa
+  settimana» si legge come «fuori dalla settimana mostrata». *Se non si fa:* dalla settimana prossima,
+  domani non è da nessuna parte fuori dal calendario del mese.
+- **I fogli aperti dal server su `/programma` e sul check-up** non seguono ancora la regola di
+  `src/main/resources/CLAUDE.md` (la X-collegamento senza script, `data-sheet-autoopen-drop`,
+  `openSheet`): `fragments/athlete-events.html` (`?aggiungi`, `?evento`) e
+  `fragments/daily-check-in.html` (`?compila`, con `checkin.js`). *Se non si fa:* senza script quei
+  fogli arrivati aperti non si chiudono dalla X, e ricaricando `/programma?aggiungi` si riaprono.
+- **Il giorno d'arrivo del trascinamento, con volt nel chiaro**, ha il bordo e la tinta dell'accento
+  come il giorno di oggi (prima era `--tiffany` per tutti): sul bianco il volt è pallido, e la seduta
+  presa resta un quadrato trasparente sopra la sagoma del giorno. *Se non si fa:* nel chiaro con volt
+  il giorno sotto il dito si vede poco.
 
 ---
 

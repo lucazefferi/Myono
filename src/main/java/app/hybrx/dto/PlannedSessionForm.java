@@ -12,8 +12,12 @@ package app.hybrx.dto;
  * <p>Which is also why nothing here is validated with annotations: the rules are not "is this a
  * number" but "is this a day a human could plausibly train on", and those belong beside the ones
  * about kilometres and minutes, in one method that can say which of them failed.
+ *
+ * <p>Dal 26/09 viaggia anche nel flash di un invio respinto, perche' il foglio «Nuova seduta» e la
+ * piega «Modifica» tornino con quello che era stato scritto: il flash sta nella sessione HTTP, e
+ * quello che ci sta si puo' serializzare.
  */
 public record PlannedSessionForm(
         String day, String time, String sport, String distanceKm, String durationMin,
-        String planId, String note) {
+        String planId, String note) implements java.io.Serializable {
 }

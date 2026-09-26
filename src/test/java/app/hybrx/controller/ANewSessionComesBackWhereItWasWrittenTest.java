@@ -24,6 +24,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
+import app.hybrx.dto.PlannedSessionForm;
 import app.hybrx.model.Role;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
@@ -49,7 +50,9 @@ import app.hybrx.service.WeekRearrangementService;
  *       chiuso non lo legge nessuno — e con il giorno che l'atleta aveva scelto, anche passando da
  *       {@code weekly}, che prima lo riscriveva a {@code null} sopra al flash (critica S1);</li>
  *   <li>un errore di «Modifica» o di «Sposta» nel pannello di una seduta torna in quel pannello,
- *       aperto, e non in cima alla pagina fuori vista (critica S3).</li>
+ *       aperto, e non in cima alla pagina fuori vista (critica S3) - alla settimana della seduta, con
+ *       quello che era stato scritto, e in cima solo quando il pannello nella pagina non c'è
+ *       (verifiche del 26/09).</li>
  * </ul>
  */
 class ANewSessionComesBackWhereItWasWrittenTest {
@@ -170,45 +173,167 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     }
 
     @Test
-    @DisplayName("un «Modifica» respinto torna nel pannello della sua seduta, aperto, con la frase dentro")
+    @DisplayName("un «Modifica» respinto torna alla settimana della sua seduta, con quello che era stato scritto")
     void aRefusedEditComesBackInItsPanel() {
         UUID session = UUID.randomUUID();
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.distance");
 
-        controller.edit(session, "2026-10-08", null, "RUNNING", "900", null, null, null, redirect);
+        String to = controller.edit(session, "2026-10-08", "07:15", "WALKING", "900", "50", null,
+                "lungo lento", redirect);
 
+        assertThat(to)
+                .as("alla settimana della seduta (?seduta=, che weekOffsetOf cerca fra le sue), e senza"
+                        + " script sul pannello: la settimana ricordata puo' non essere la sua")
+                .isEqualTo("redirect:/planned?seduta=" + session + "#seduta-" + session);
         assertThat(flash())
                 .containsEntry("openSession", session)
                 .containsEntry("sessionError", "planned.error.distance")
+                .as("i valori scritti tornano nella piega «Modifica», non quelli del database")
+                .containsEntry("sessionEdit", new PlannedSessionForm("2026-10-08", "07:15", "WALKING",
+                        "900", "50", null, "lungo lento"))
                 .doesNotContainKey("plannedError");
 
-        ExtendedModelMap model = new ExtendedModelMap();
-        model.addAllAttributes(redirect.getFlashAttributes());
-        controller.agenda(null, null, null, null, model);
+        when(planned.weekOffsetOf(ATHLETE, session)).thenReturn(java.util.Optional.of(0));
+        when(planned.week(ATHLETE, 0)).thenReturn(weekWith(session, MONDAY.plusDays(3)));
+        ExtendedModelMap model = arriving();
+        controller.agenda(null, null, session, null, model);
         assertThat(model.getAttribute("openSession"))
                 .as("la pagina che arriva non la riscrive a null: il pannello nasce aperto")
                 .isEqualTo(session);
+        assertThat(model.getAttribute("plannedError")).as("il pannello c'e': la frase sta li'").isNull();
+        assertThat(model.getAttribute("openSessionInWeek"))
+                .as("la piega della settimana arriva aperta, anche se l'atleta l'aveva chiusa")
+                .isEqualTo(true);
     }
 
     @Test
-    @DisplayName("uno «Sposta» respinto torna nel pannello della sua seduta, aperto")
+    @DisplayName("se il pannello della seduta non c'è nella pagina d'arrivo, la frase va in cima")
+    void aRefusalWithoutItsPanelGoesOnTop() {
+        UUID gone = UUID.randomUUID();
+        ExtendedModelMap model = arriving();
+        model.addAttribute("openSession", gone);
+        model.addAttribute("sessionError", "planned.error.gone");
+
+        controller.agenda(null, null, gone, null, model);
+
+        assertThat(model.getAttribute("plannedError"))
+                .as("la seduta non c'e' piu': senza questa riga la frase non si leggeva da nessuna parte")
+                .isEqualTo("planned.error.gone");
+        assertThat(model.getAttribute("openSessionInWeek")).isEqualTo(false);
+
+        UUID yesterday = UUID.randomUUID();
+        when(planned.week(ATHLETE, 0)).thenReturn(weekWith(yesterday, MONDAY.plusDays(1)));
+        ExtendedModelMap past = arriving();
+        past.addAttribute("openSession", yesterday);
+        past.addAttribute("sessionError", "planned.error.distance");
+        controller.agenda(null, 0, null, null, past);
+        assertThat(past.getAttribute("plannedError"))
+                .as("un giorno passato della griglia non ha il pannello")
+                .isEqualTo("planned.error.distance");
+
+        UUID outside = UUID.randomUUID();
+        when(planned.outsideTheWeek(eq(ATHLETE), any())).thenReturn(List.of(
+                new app.hybrx.dto.PlannedSessionView(outside, app.hybrx.model.SportType.RUNNING,
+                        MONDAY.plusDays(20), null, null, null, null, null, null,
+                        app.hybrx.model.PlannedStatus.PLANNED, null, null)));
+        ExtendedModelMap listed = arriving();
+        listed.addAttribute("openSession", outside);
+        listed.addAttribute("sessionError", "planned.error.distance");
+        controller.agenda(null, 0, null, null, listed);
+        assertThat(listed.getAttribute("plannedError"))
+                .as("una seduta fuori settimana ha il pannello nella sua riga")
+                .isNull();
+        assertThat(listed.getAttribute("openSessionInWeek")).isEqualTo(false);
+    }
+
+    @Test
+    @DisplayName("uno «Sposta» respinto torna alla settimana della sua seduta, sul suo pannello")
     void aRefusedMoveComesBackInItsPanel() {
         UUID session = UUID.randomUUID();
         when(planned.moveTo(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.done");
 
-        controller.move(session, MONDAY.plusDays(3), redirect);
+        assertThat(controller.move(session, MONDAY.plusDays(3), redirect))
+                .as("senza script la frase non resta sotto la barra in basso: l'ancora porta al pannello")
+                .isEqualTo("redirect:/planned?seduta=" + session + "#seduta-" + session);
 
         assertThat(flash())
                 .containsEntry("openSession", session)
                 .containsEntry("sessionError", "planned.error.done")
+                .doesNotContainKey("sessionEdit")
                 .doesNotContainKey("plannedError");
     }
 
     @Test
-    @DisplayName("la settimana in pagina decide l'elenco fuori settimana")
-    void theWeekOnThePageDecidesTheList() {
-        controller.agenda(null, 2, null, null, new ExtendedModelMap());
+    @DisplayName("il rifiuto porta con sé il mese che si stava guardando")
+    void aRefusalKeepsTheMonth() {
+        controller.agenda(2, null, null, null, arriving());
+        UUID session = UUID.randomUUID();
+        when(planned.moveTo(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.done");
 
-        org.mockito.Mockito.verify(planned).outsideTheWeek(ATHLETE, 2);
+        assertThat(controller.move(session, MONDAY.plusDays(3), redirect))
+                .isEqualTo("redirect:/planned?seduta=" + session + "&mese=2#seduta-" + session);
+    }
+
+    @Test
+    @DisplayName("?seduta e ?abitudini insieme: vince il pannello della seduta, un solo foglio")
+    void theSessionWinsOverTheHabits() {
+        UUID session = UUID.randomUUID();
+        ExtendedModelMap both = arriving();
+        controller.agenda(null, null, session, "", both);
+
+        assertThat(both.getAttribute("openSession")).isEqualTo(session);
+        assertThat(both.getAttribute("openSheet"))
+                .as("un pannello aperto e un foglio modale sopra: due cose aperte insieme")
+                .isNull();
+    }
+
+    @Test
+    @DisplayName("una «Nuova seduta» respinta torna con tutti i campi scritti, sul passo del campo sbagliato")
+    void aRefusedSessionComesBackWithEverythingWritten() {
+        when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
+
+        controller.add("2026-10-08", "07:15", "WALKING", "900", "50", null, "lungo", redirect);
+
+        assertThat(flash())
+                .as("mai una disciplina rimessa di nascosto: la camminata tornava corsa")
+                .containsEntry("newSession", new PlannedSessionForm("2026-10-08", "07:15", "WALKING",
+                        "900", "50", null, "lungo"))
+                .as("i chilometri stanno nel passo 2")
+                .containsEntry("newSessionStep", 2);
+
+        RedirectAttributesModelMap day = new RedirectAttributesModelMap();
+        when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.dayRange");
+        controller.add("2020-01-01", null, "RUNNING", null, null, null, null, day);
+        assertThat(new java.util.HashMap<String, Object>(day.getFlashAttributes()))
+                .containsEntry("newSessionStep", 1);
+    }
+
+    private ExtendedModelMap arriving() {
+        ExtendedModelMap model = new ExtendedModelMap();
+        model.addAttribute("today", MONDAY.plusDays(2));
+        return model;
+    }
+
+    private static List<PlannedSessionService.AgendaDay> weekWith(UUID session, LocalDate on) {
+        return IntStream.range(0, 7)
+                .mapToObj(MONDAY::plusDays)
+                .map(day -> new PlannedSessionService.AgendaDay(day, day.equals(on)
+                        ? List.of(new app.hybrx.dto.PlannedSessionView(session,
+                                app.hybrx.model.SportType.RUNNING, day, null, null, null, null, null,
+                                null, app.hybrx.model.PlannedStatus.PLANNED, null, null))
+                        : List.of()))
+                .toList();
+    }
+
+    @Test
+    @DisplayName("l'elenco fuori settimana riceve il lunedì che la griglia ha disegnato")
+    void theWeekOnThePageDecidesTheList() {
+        when(planned.week(ATHLETE, 2)).thenReturn(IntStream.range(0, 7)
+                .mapToObj(day -> new PlannedSessionService.AgendaDay(MONDAY.plusDays(14 + day), List.of()))
+                .toList());
+
+        controller.agenda(null, 2, null, null, arriving());
+
+        org.mockito.Mockito.verify(planned).outsideTheWeek(ATHLETE, MONDAY.plusDays(14));
     }
 }

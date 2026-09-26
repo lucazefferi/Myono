@@ -295,11 +295,9 @@ class AgendaPageTest {
     @Test
     @DisplayName("the list holds only what the grid cannot show, and both can act on a session")
     void nothingIsDrawnTwice() throws IOException {
-        assertThat(read(Path.of(
-                "src/main/java/app/hybrx/controller/PlannedSessionController.java")))
-                .as("the page is given the remainder of the week it shows, not the whole agenda")
-                .contains("planned.outsideTheWeek(user.id(), week)");
-
+        // That the page is given the remainder of the week it shows is proved on the real controller
+        // (ANewSessionComesBackWhereItWasWrittenTest.theWeekOnThePageDecidesTheList): a reading of
+        // the source here pinned a local variable's name and proved nothing more (26/09).
         String page = read(PAGE);
         assertThat(page)
                 .as("both places render the same panel from one definition")

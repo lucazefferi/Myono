@@ -783,9 +783,12 @@ informativo senza vendor lock-in.
 - La settimana in sette colonne, da lunedì a domenica, con quello che è in programma e, nei giorni
   passati, quello che è successo; si sfoglia con le frecce. Una seduta si sposta fra i giorni
   (trascinando il suo cerchio, o dalla sua scheda), si salta, si riapre, si corregge, si elimina:
-  tutto dalla sua scheda, un pannello sotto la settimana che si apre toccando il cerchio. Una seduta
-  nuova si scrive nel foglio «Nuova seduta» di `/programmazione`, dove portano il + di ogni giorno e
-  la casella libera del mese. [v4.24]
+  tutto dalla sua scheda, un pannello che si apre toccando il cerchio (sotto la settimana) o la riga
+  (per le sedute fuori da questa settimana, dentro la riga). Un gesto respinto torna alla settimana
+  della seduta, con la frase in vista e quello che era stato scritto; senza la seduta, la frase sta in
+  cima. Una seduta nuova si scrive nel foglio «Nuova seduta» di `/programmazione`, dove portano il + di
+  ogni giorno non passato e la casella libera del mese; respinta, torna com'era scritta, sul passo del
+  campo sbagliato. [v4.24]
 > **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno»: la settimana è a sette colonne dal
 > 21/09. E l'agenda è la schermata 03 del mock mobile: gli elenchi sono righe (gli allenamenti
 > registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Hybrx», le sedute fuori
@@ -2434,9 +2437,11 @@ modifica di dipendenza+config, non di codice.
 > **[v4.24] (2026-09-26)** **L'agenda è la schermata 03 del mock** (RF-15). Fuori dall'agenda cambia
 > questo: il + di un giorno e la casella del mese portano a `/programmazione?nuova=GIORNO`, dove il
 > foglio «Nuova seduta» arriva aperto (era `?day=` e un modulo); un invio respinto torna con il foglio
-> aperto e la frase dentro, e un errore di «Modifica» o «Sposta» torna dentro alla scheda della sua
-> seduta; «Piano di allenamento AI» nella chat porta a `/programmazione#propose`. La tabella qui
-> sopra aveva una riga sola per le due pagine: ora sono due.
+> aperto, la frase dentro e tutti i campi scritti, sul passo del campo sbagliato; un errore di
+> «Modifica» o «Sposta» torna a `/planned?seduta=ID`, cioè alla settimana della seduta con la sua
+> scheda aperta e la frase in vista, e in cima se la seduta non c'è più; `?seduta` insieme ad
+> `?abitudini` apre la sola scheda; «Piano di allenamento AI» nella chat porta a
+> `/programmazione#propose`. La tabella qui sopra aveva una riga sola per le due pagine: ora sono due.
 
 > **[v2.9] (2026-09-22)** **Anche lo storico allenamenti è fatto di tessere.** Le righe
 > `.plan-card-*` con i comandi nell'angolo sono diventate la tessera degli altri storici: sagoma

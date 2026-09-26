@@ -1727,8 +1727,28 @@
     fondo della pagina puo' essere vuoto per un istante - meglio un pezzo di sfondo
     in fondo, che nessuno sta guardando, di un salto in mezzo allo schermo.
   */
+  /*
+    UN ERRORE VINCE SUL PIXEL DI PRIMA. Un invio respinto torna con la frase dentro al pannello o al
+    foglio che l'ha fatto, e la pagina rimessa dov'era la lasciava fuori vista: «Modifica» con km 900,
+    e la frase 600 punti sopra lo schermo (verifiche del 26/09). Il server marca quello che va visto
+    (data-arrive-here); qui lo si porta al centro, di colpo come il ripristino, e il ripristino non
+    parte. Al centro e non in cima: sotto c'e' la barra fissa, sopra la testata.
+  */
+  var daVedere = document.querySelector('[data-arrive-here]');
+  function mostraLErrore() {
+    if (daVedere && !suo && daVedere.getClientRects().length) {
+      daVedere.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }
+  if (daVedere) {
+    mostraLErrore();
+    /* E di nuovo a pagina caricata, per la stessa ragione del ripristino: sopra, i caratteri e le
+       immagini che arrivano dopo spostano la frase. Fino al primo gesto dell'atleta. */
+    window.addEventListener('load', mostraLErrore);
+  }
+
   var era = leggi();
-  if (era && era.p === qui && era.y > 0 && !tornatoIndietro()) {
+  if (!daVedere && era && era.p === qui && era.y > 0 && !tornatoIndietro()) {
     meta = era.y;
     var radice = document.documentElement;
     radice.style.minHeight = (meta + window.innerHeight) + 'px';
@@ -1807,7 +1827,12 @@
     var key = 'hybrx.fold.' + fold.getAttribute('data-remember');
     try {
       var saved = localStorage.getItem(key);
-      if (saved === 'open' || saved === 'closed') {
+      // Unless the server asked for it open on this visit (data-remember-open-now): the agenda's
+      // week arriving with a session's panel chosen inside it, from the home or after a refusal. A
+      // closed fold over the panel the athlete asked for shows nothing (checks of 26/09). The saved
+      // choice is left alone - it is still theirs for the next visit.
+      if (!fold.hasAttribute('data-remember-open-now')
+          && (saved === 'open' || saved === 'closed')) {
         fold.open = saved === 'open';
       }
     } catch (ignored) {
@@ -2977,12 +3002,32 @@
    * Il cerchio e' un <label for>, e a spuntare la casella e' il click che segue il pointerup. Non
    * basta fermare il pointerup: il click e' un evento suo e arriva dopo. In cattura, perche' il
    * browser lo consegna all'etichetta prima che risalga da qualunque altra parte.
+   *
+   * E SI DISARMA DA SOLO. Col mouse il click segue davvero il rilascio, subito; COL DITO NO: dopo
+   * un trascinamento il browser non manda nessun click, e l'ascolto restava li' fino al primo tocco
+   * vero - «Salva modifiche», «Annulla», un altro cerchio, la freccia - e se lo mangiava. Misurato
+   * col dito, otto casi su otto, anche dopo un trascinamento che non aveva spostato niente
+   * (verifiche del 26/09). Un pointerdown nuovo e' un tocco nuovo, non il click del trascinamento:
+   * li' si toglie, e comunque dopo CLICK_AFTER_DRAG, che e' molto piu' del tempo in cui il click
+   * del mouse arriva.
    */
+  var CLICK_AFTER_DRAG = 400;
+
   function swallowNextClick() {
-    document.addEventListener('click', function (event) {
+    var timer = null;
+    function eat(event) {
       event.preventDefault();
       event.stopPropagation();
-    }, { capture: true, once: true });
+      disarm();
+    }
+    function disarm() {
+      document.removeEventListener('click', eat, true);
+      document.removeEventListener('pointerdown', disarm, true);
+      window.clearTimeout(timer);
+    }
+    document.addEventListener('click', eat, true);
+    document.addEventListener('pointerdown', disarm, true);
+    timer = window.setTimeout(disarm, CLICK_AFTER_DRAG);
   }
 
   function beginDrag(item) {
@@ -4439,7 +4484,10 @@
         if (visto) visto.click();
       });
 
-      mostra(form, primo(form));
+      // Dopo un rifiuto il server dice su quale passo sta il campo da correggere
+      // (data-event-step-open): i chilometri sono nel passo 2, e il foglio tornava sul primo, con il
+      // campo sbagliato fuori vista. Il passo da cui si PARTE resta primo(): «Indietro» c'e'.
+      mostra(form, Number(form.getAttribute('data-event-step-open')) || primo(form));
     });
   }
 

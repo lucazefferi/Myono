@@ -138,14 +138,17 @@ il foglio «Nuova seduta» a due passi; il foglio di una seduta con tre numeri, 
 
 **Fatto il 26/09, con queste differenze** (il dettaglio in `SCHERMATE.md`, righe 03, 03b e 04, e in
 `docs/DECISIONI.md`, 2026-09-26 (3)): il titolo resta «Attività programmate»; la settimana resta la
-piega con il promemoria, le frecce (ora 44 punti) e il `+` su ogni giorno; **la scheda di una seduta è
+piega con il promemoria, le frecce (ora 44 punti) e il `+` su ogni giorno non passato; **la scheda di una seduta è
 un pannello sotto la settimana ridisegnato come il foglio 03b, non un foglio modale** (il cerchio
 acceso e «sposta l'icona» chiedono la settimana viva), con Sposta, Salta ed Elimina in fila e
 «Modifica» sotto; gli allenamenti registrati sono righe con la X; niente «Le sedute»; le righe dei
 piani, delle abitudini (che ora apre il foglio anche senza script) e di «Chiedi una settimana»; il
 mese com'era; in fondo «Fuori da questa settimana» come righe che aprono il loro pannello. **Il foglio
 «Nuova seduta» sta su `/programmazione`**, dove l'inserimento a mano vive per richiesta di Luca, e il
-`+` e il mese ci portano con il giorno.
+`+` e il mese ci portano con il giorno. **Dopo le quattro verifiche** (lo stesso giorno, DECISIONI
+2026-09-26 (3), «Dopo le verifiche»): un rifiuto si vede e non perde niente, il tocco dopo un
+trascinamento arriva al primo colpo, lo stato delle righe fuori settimana sta in coda alla riga
+piccola.
 
 **Default presi, da far decidere** (in DA-FARE §23): il nome «Agenda»; il foglio «Nuova seduta» anche
 sull'agenda; «Le sedute» (da chiedere anche a Davide); «3 di 5 sedute»; «Elimina» in rosso; i giorni
@@ -153,7 +156,7 @@ passati fra le pastiglie.
 
 **Le prove che toccano l'agenda**: `TheSessionPanelIsTheSheetTest`, `TheSheetArrivesOpenWhereItWasAskedTest`,
 `ANewSessionIsASheetTest`, `ANewSessionComesBackWhereItWasWrittenTest`, `NothingOnTheAgendaIsDrawnTwiceTest`,
-`TheAgendaRowsTest`, `TheAgendaTakesAFingerTest` (nuove); `OneSessionAtATimeTest`, `AgendaPageTest`,
+`TheAgendaRowsTest`, `TheAgendaTakesAFingerTest`, `TheTapAfterADragArrivesTest` (nuove); `OneSessionAtATimeTest`, `AgendaPageTest`,
 `TheWeekIsBlocksNotRowsTest`, `TheAgendaWeekIsBrowsableTest`, `TapADayOnTheHomeTest`,
 `TheWholePageRendersTest`, `SaveFloatTest`, `AgendaGripSideTest`, `TheHomeRowsFollowThePaletteTest`
 (le altre). Il render delle pagine per le prove sta in `AgendaPages` (in `src/test`).

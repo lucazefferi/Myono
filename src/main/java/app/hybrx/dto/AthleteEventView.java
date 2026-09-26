@@ -39,9 +39,6 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
      */
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMM yyyy");
 
-    /** Il mese da solo, nella stessa forma breve di {@link #DAY}: la casella della riga lo scrive sotto il giorno. */
-    private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMM");
-
     /**
      * @param today il giorno dell'atleta, passato da fuori: questo record non sa dove si trova
      */
@@ -102,7 +99,7 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
      * le conversioni di una data si fanno qui, e la pagina riceve la risposta.
      */
     public String dayNumber() {
-        return Integer.toString(eventOn.getDayOfMonth());
+        return Days.number(eventOn);
     }
 
     /**
@@ -115,7 +112,7 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
      * @param locale la lingua dell'atleta, che decide come si chiama il mese
      */
     public String monthLabel(Locale locale) {
-        return MONTH.withLocale(locale).format(eventOn).replace(".", "").toUpperCase(locale);
+        return Days.month(eventOn, locale);
     }
 
     /**

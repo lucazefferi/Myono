@@ -101,6 +101,17 @@ class TheAgendaRowsTest {
         String missed = AgendaPages.whole(page, page.lastIndexOf("<li",
                 page.indexOf("for=\"manage-" + mancata.id() + "\"")));
         assertThat(missed).as("la seduta rimasta indietro lo dice").contains("Non registrata");
+        String missedLabel = AgendaPages.element(missed, "class=\"record-open\"");
+        assertThat(AgendaPages.element(missedLabel, "class=\"record-sub"))
+                .as("nella riga piccola, in coda, come «Modifica» nella home: a destra una colonna"
+                        + " di stato si prendeva il nome («Forza…» a 360 punti)")
+                .containsPattern("agenda-row-end[^\"]*\"[^>]*>Non registrata<");
+        assertThat(missedLabel)
+                .as("e a destra del nome niente colonna di stato: il numero dove c'e', altrimenti la sola X")
+                .doesNotContainPattern("class=\"[^\"]*\\brecord-state\\b");
+        assertThat(AgendaPages.element(row, "class=\"record-open\""))
+                .as("«in programma» non si scrive: e' quello che una seduta e' finche' non e' altro")
+                .doesNotContain("In programma");
 
         String far = AgendaPages.whole(page, page.lastIndexOf("<li",
                 page.indexOf("for=\"manage-" + lontana.id() + "\"")));
@@ -112,11 +123,31 @@ class TheAgendaRowsTest {
                 .doesNotContain("Fuori da questa settimana");
     }
 
+    /**
+     * Aperto il pannello di una seduta fuori settimana, la riga aveva due X una sopra l'altra: quella
+     * della riga, che elimina, e 60 punti sotto quella del pannello, che chiude (verifica nel browser,
+     * 26/09). Due segni uguali con due significati: col pannello aperto resta quella che chiude, e
+     * «Elimina» sta nella fila dei comandi. Senza {@code :has()} restano le due, come prima.
+     */
+    @Test
+    @DisplayName("col pannello aperto la riga fuori settimana ha una X sola, quella che chiude")
+    void anOpenRowHasOneCross() throws java.io.IOException {
+        String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(css).containsPattern(
+                "\\.agenda-row:has\\(> \\.agenda-manage-toggle:checked\\) > \\.record-erase\\s*\\{[^}]*display: none");
+    }
+
     @Test
     @DisplayName("«Come organizzi la settimana» è una riga che dice da dove viene la regola, e apre il foglio")
     void theHabitsAreARowThatSaysWhereTheRuleComesFrom() {
-        for (String apart : List.of("statedApart", "statedTogether", "learnedApart", "learnedTogether",
-                "unknown")) {
+        java.util.Map<String, String> said = java.util.Map.of(
+                "statedApart", "Diversi · scelto da te",
+                "statedTogether", "Insieme · scelto da te",
+                "learnedApart", "Diversi · dal tuo storico",
+                "learnedTogether", "Insieme · dal tuo storico",
+                "unknown", "Non ancora scelto");
+        for (String apart : said.keySet()) {
             String page = AgendaPages.planned(model -> model.put("habitsApart", apart));
             String row = AgendaPages.element(page, "id=\"abitudini\"");
             assertThat(row).as(apart).contains("Come organizzi la settimana")
@@ -124,12 +155,12 @@ class TheAgendaRowsTest {
                     .as(apart + ": senza script ricarica l'agenda con il foglio aperto, e senza"
                             + " ancora - la pagina che torna dov'era non la vuole (ThePageComesBackWhereItWasTest)")
                     .containsPattern("href=\"/planned\\?abitudini=[^\"#]*\"");
-            assertThat(row).as(apart + ": la riga piccola").containsPattern(
-                    "record-sub[^>]*>[^<]*(scelto da te|dal tuo storico|Non ancora scelto)");
+            assertThat(row)
+                    .as(apart + ": la riga piccola dice la SUA frase - una regola scelta dall'atleta che"
+                            + " si legge «dal tuo storico» passava, con una frase qualunque delle tre")
+                    .containsPattern("record-sub[^>]*>\\s*" + java.util.regex.Pattern.quote(said.get(apart))
+                            + "\\s*<");
         }
-        String learned = AgendaPages.planned(model -> model.put("habitsApart", "learnedApart"));
-        assertThat(AgendaPages.element(learned, "id=\"abitudini\""))
-                .contains("dal tuo storico");
     }
 
     @Test

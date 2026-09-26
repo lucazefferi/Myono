@@ -117,8 +117,13 @@ public class PlannedSessionController {
           <dialog> della pagina lo confronta con il proprio id. Qui e' quello delle abitudini, che
           prima si apriva solo con lo script (un <button> che senza script non faceva niente); su
           /programmazione e' «Nuova seduta» (weekly()).
+
+          E NON INSIEME AL PANNELLO DI UNA SEDUTA: con ?seduta e ?abitudini nello stesso indirizzo
+          arrivavano aperti tutti e due, il foglio modale sopra al pannello chiesto (verifiche del
+          26/09). Vince la seduta, che e' la cosa per cui si arriva.
         */
-        model.addAttribute("openSheet", abitudini != null ? "week-habits" : null);
+        model.addAttribute("openSheet",
+                abitudini != null && model.getAttribute("openSession") == null ? "week-habits" : null);
         /*
           DA QUANTI PIANI VENGONO GLI ALLENAMENTI DI QUESTA PAGINA.
 
@@ -183,15 +188,6 @@ public class PlannedSessionController {
         int wanted = settimana != null ? settimana : (fromSession == null ? 0 : fromSession);
         int week = Math.max(-1, Math.min(weeksAhead, wanted));
         model.addAttribute("agendaWeekOffset", week);
-        // Only what the grid does not already draw.
-        //
-        // Reported by Davide: "questa schermata e un casino, ripete le stesse cose e non si capisce a
-        // cosa dovrebbe servire". He was right and the duplication was total - the grid above and
-        // the list below were the same sessions, twice, one under the other. The grid owns the week
-        // on the page, the list keeps what falls outside it: a session further out, and anything
-        // left unresolved before this Monday. The week on the page and not today's: the grid is
-        // browsed, and next week's sessions were drawn in both (see outsideTheWeek).
-        model.addAttribute("planned", planned.outsideTheWeek(user.id(), week));
         rememberWhereTheAgendaIs(AGENDA_WEEK, week);
         model.addAttribute("agendaWeekFirst", -1);
         model.addAttribute("agendaWeekLast", weeksAhead);
@@ -205,6 +201,18 @@ public class PlannedSessionController {
           volte il lavoro per un movimento che parte solo da due frecce.
         */
         var bareWeek = planned.week(user.id(), week);
+        // Only what the grid does not already draw.
+        //
+        // Reported by Davide: "questa schermata e un casino, ripete le stesse cose e non si capisce a
+        // cosa dovrebbe servire". He was right and the duplication was total - the grid above and
+        // the list below were the same sessions, twice, one under the other. The grid owns the week
+        // on the page, the list keeps what falls outside it: a session further out, and anything
+        // left unresolved before this Monday. The week on the page and not today's: the grid is
+        // browsed, and next week's sessions were drawn in both - and the Monday the grid actually
+        // drew, not a count of weeks, so the two cannot read two different todays (see
+        // outsideTheWeek).
+        var outside = planned.outsideTheWeek(user.id(), bareWeek.get(0).day());
+        model.addAttribute("planned", outside);
         int centre = Math.max(-FURTHEST_MONTH, Math.min(FURTHEST_MONTH, mese == null ? 0 : mese));
         var bareMonth = planned.month(user.id(), centre);
         LocalDate firstShown = earliest(bareWeek.get(0).day(), bareMonth.cells().get(0).day());
@@ -222,6 +230,7 @@ public class PlannedSessionController {
                 .map(slot -> slot.withEvents(marked))
                 .toList();
         model.addAttribute("agendaWeek", agendaWeek);
+        whereTheOpenSessionIs(agendaWeek, outside, model);
         model.addAttribute("agendaWeekRange",
                 weekRange(agendaWeek.get(0).day(), agendaWeek.get(6).day()));
         model.addAttribute("agendaHasRecorded",
@@ -271,6 +280,42 @@ public class PlannedSessionController {
         // so without them the button returns an empty week and nothing says why.
         model.addAttribute("load", TrainingLoadForm.of(users.getDisciplines(user.id())));
         return "training/planned";
+    }
+
+    /**
+     * Dove sta il pannello della seduta che arriva aperta, e cosa fare se non c'e'.
+     *
+     * <p>I pannelli sono quelli delle sedute dei giorni non passati della griglia e quelli delle
+     * righe fuori settimana: nessun altro. Due cose dipendono da dove sta quello chiesto:
+     * <ul>
+     *   <li><b>la piega della settimana</b> arriva aperta quando il pannello e' li' dentro
+     *       ({@code openSessionInWeek}), anche se l'atleta l'aveva chiusa: <i>«deve aprirmi "la tua
+     *       settimana" con l'attivita' di corsa giovedi' aperta e modificabile»</i>, e una piega
+     *       chiusa sopra al pannello chiesto non mostra niente (verifica delle regole, 26/09);</li>
+     *   <li><b>un rifiuto senza il suo pannello</b> va in cima ({@code plannedError}): la seduta
+     *       eliminata da un'altra scheda, un giorno diventato passato. La frase si leggeva solo dentro
+     *       al pannello, e la pagina tornava quieta con la modifica non salvata (verifica del server,
+     *       26/09, D1).</li>
+     * </ul>
+     *
+     * <p>L'oggi e' quello che {@code ThemeAdvice} mette in ogni pagina, lo stesso che il template
+     * confronta: una seconda lettura dell'orologio qui sarebbe una seconda risposta.
+     */
+    private static void whereTheOpenSessionIs(List<PlannedSessionService.AgendaDay> week,
+            List<app.hybrx.dto.PlannedSessionView> outside, Model model) {
+        Object open = model.getAttribute("openSession");
+        LocalDate today = model.getAttribute("today") instanceof LocalDate day ? day : null;
+        boolean inWeek = open != null && week.stream()
+                .filter(slot -> today == null || !slot.isPast(today))
+                .flatMap(slot -> slot.sessions().stream())
+                .anyMatch(session -> open.equals(session.id()));
+        boolean inARow = open != null && outside.stream()
+                .anyMatch(session -> open.equals(session.id()));
+        model.addAttribute("openSessionInWeek", inWeek);
+        Object refused = model.getAttribute("sessionError");
+        if (refused != null && !inWeek && !inARow) {
+            model.addAttribute("plannedError", refused);
+        }
     }
 
     /**
@@ -515,8 +560,11 @@ public class PlannedSessionController {
      * sentence the athlete can read.
      *
      * <p><b>Respinta, torna dentro al foglio</b>: la frase in {@code newSessionError} e non in cima
-     * alla pagina, con il giorno che era stato scelto, e la pagina riapre il foglio (weekly()). Gli
-     * altri campi scritti non tornano, com'era il modulo di prima: e' in lista.
+     * alla pagina, e la pagina riapre il foglio (weekly()) <b>com'era scritto</b> - la disciplina, il
+     * giorno, l'ora, i numeri, la scheda, la nota ({@code newSession}) - sul passo che contiene il
+     * campo sbagliato ({@code newSessionStep}). Tornava sul passo 1 con la disciplina rimessa a
+     * «Corsa»: chi correggeva solo i chilometri salvava una corsa al posto della camminata (verifica
+     * nel browser, 26/09).
      */
     @PostMapping("/planned")
     public String add(
@@ -530,19 +578,30 @@ public class PlannedSessionController {
             RedirectAttributes redirect) {
 
         CurrentUser user = currentUserProvider.get();
-        String errorKey = planned.schedule(user.id(),
-                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note));
+        PlannedSessionForm written =
+                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note);
+        String errorKey = planned.schedule(user.id(), written);
         if (errorKey != null) {
             redirect.addFlashAttribute("newSessionError", errorKey);
             redirect.addFlashAttribute("chosenDay", parseDay(day));
+            redirect.addFlashAttribute("newSession", written);
+            redirect.addFlashAttribute("newSessionStep", SECOND_STEP.contains(errorKey) ? 2 : 1);
             return "redirect:" + WEEKLY;
         }
         return answer(null, "planned.saved", redirect, WEEKLY);
     }
 
     /**
+     * Gli errori dei campi del passo 2 del foglio «Nuova seduta» - i numeri e la scheda - e solo
+     * quelli: il foglio respinto riapre sul passo del campo da correggere. Il resto (il giorno, l'ora,
+     * la disciplina, troppe sedute aperte) sta sul passo 1.
+     */
+    private static final java.util.Set<String> SECOND_STEP = java.util.Set.of(
+            "planned.error.distance", "planned.error.duration", "planned.error.plan");
+
+    /**
      * Moves or re-describes one. Same parsing, same answers - except a refusal, which goes back into
-     * the session's own panel (see {@link #refuse}).
+     * the session's own panel with what was written (see {@link #refuse}).
      */
     @PostMapping("/planned/{sessionId}")
     public String edit(@PathVariable UUID sessionId,
@@ -556,9 +615,13 @@ public class PlannedSessionController {
             RedirectAttributes redirect) {
 
         CurrentUser user = currentUserProvider.get();
-        String errorKey = planned.update(user.id(), sessionId,
-                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note));
+        PlannedSessionForm written =
+                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note);
+        String errorKey = planned.update(user.id(), sessionId, written);
         if (errorKey != null) {
+            // Quello che era stato scritto torna nella piega «Modifica», aperta: i campi tornavano ai
+            // valori del database, e il km 900 da correggere andava riscritto con tutto il resto.
+            redirect.addFlashAttribute("sessionEdit", written);
             return refuse(sessionId, errorKey, redirect);
         }
         return answer(null, "planned.saved", redirect);
@@ -572,11 +635,23 @@ public class PlannedSessionController {
      * prima (app.js) lasciava l'avviso sopra lo schermo: km 900 nella piega «Modifica», e l'atleta
      * non vedeva niente. <i>«Un errore dentro a un foglio chiuso non lo legge nessuno»</i> vale anche
      * per il pannello (critica al piano del taglio 3, S3).
+     *
+     * <p><b>Alla settimana della seduta, non a quella ricordata</b> ({@code ?seduta=}, che
+     * {@code weekOffsetOf} cerca fra le sedute dell'atleta): la settimana ricordata nella sessione
+     * puo' essere un'altra - una seconda scheda, il gesto indietro del browser - e li' il pannello non
+     * c'era, e con lui la frase (verifica del server, 26/09). Il mese resta quello che si guardava.
+     * L'ancora porta al pannello chi non ha lo script: la frase non resta sotto la barra in basso.
+     * Con lo script la porta in vista app.js, invece di rimettere la pagina al pixel di prima. Se il
+     * pannello non c'e' comunque - la seduta non esiste piu' - la frase va in cima
+     * ({@link #whereTheOpenSessionIs}).
      */
     private static String refuse(UUID sessionId, String errorKey, RedirectAttributes redirect) {
         redirect.addFlashAttribute("openSession", sessionId);
         redirect.addFlashAttribute("sessionError", errorKey);
-        return "redirect:" + agendaWhereItWas();
+        Integer month = remembered(AGENDA_MONTH);
+        return "redirect:" + AGENDA + "?seduta=" + sessionId
+                + (month != null && month != 0 ? "&mese=" + month : "")
+                + "#seduta-" + sessionId;
     }
 
     /**
@@ -720,8 +795,8 @@ public class PlannedSessionController {
      *
      * <p>Riatterra dov'era senza un'ancora: lo fa il modulo che rimette la pagina al pixel di prima
      * (vedi {@link #AGENDA}). Il messaggio resta in cima, dov'e' sempre stato: e' un avviso che
-     * sparisce da solo. Un errore di un pannello no - quello torna dentro al pannello
-     * ({@link #refuse}).
+     * sparisce da solo. Un errore invece si porta in vista (app.js, {@code data-arrive-here}), e
+     * quello di un pannello torna dentro al pannello ({@link #refuse}).
      */
     private String answer(String errorKey, String successKey, RedirectAttributes redirect) {
         return answer(errorKey, successKey, redirect, AGENDA);

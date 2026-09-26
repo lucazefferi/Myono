@@ -67,8 +67,11 @@
     </header>
 
     <!--/* Un «Modifica» o uno «Sposta» respinto torna qui, con il pannello aperto: in cima alla
-         pagina, con la pagina che torna al pixel di prima, l'avviso sarebbe fuori vista. */-->
-    <p class="alert alert-error" role="alert" th:if="${aperta and sessionError != null}"
+         pagina, con la pagina che torna al pixel di prima, l'avviso sarebbe fuori vista.
+         data-arrive-here: all'arrivo lo script porta in vista questa frase invece di rimettere la
+         pagina al pixel di prima, che la lasciava 600 punti sopra lo schermo (verifiche del 26/09);
+         senza script ci pensa l'ancora #seduta-ID dell'indirizzo (refuse() nel controller). */-->
+    <p class="alert alert-error" role="alert" data-arrive-here th:if="${aperta and sessionError != null}"
        th:text="#{${sessionError}}">Something was wrong.</p>
 
     <!--/* Come e' finita, quando e' finita. Fatta la mette l'applicazione quando arriva un
@@ -199,8 +202,16 @@
               Correcting one. A <details> rather than a second page or a dialog: it needs no
               script, it opens where the athlete is looking, and the whole session is re-sent so
               a half-applied change - the new day with the old distance - cannot happen.
+
+              RESPINTA, RINASCE APERTA CON QUELLO CHE ERA STATO SCRITTO ("scritto", dal flash
+              sessionEdit, solo per la seduta aperta): tornava chiusa e con i valori del database,
+              e il km 900 da correggere andava cercato e riscritto con tutto il resto (verifiche
+              del 26/09). Arrivando dalla home, senza un rifiuto, resta chiusa.
             */-->
-            <details class="planned-edit" th:if="${!entry.isDone()}">
+            <details class="planned-edit" th:if="${!entry.isDone()}"
+                     th:with="scritto=${sessionEdit != null and openSession != null
+                                        and openSession.equals(entry.id())} ? ${sessionEdit} : null"
+                     th:attr="open=${scritto != null} ? 'open' : null">
                 <summary th:text="#{planned.editIt}">Change it</summary>
                 <form th:action="@{'/planned/' + ${entry.id()}}" method="post">
                     <div class="planned-row">
@@ -208,13 +219,13 @@
                             <label th:for="'day-' + ${entry.id()}"
                                    th:text="#{planned.field.day}">Day</label>
                             <input type="date" th:id="'day-' + ${entry.id()}" name="day"
-                                   required th:value="${entry.plannedOn()}">
+                                   required th:value="${scritto != null} ? ${scritto.day()} : ${entry.plannedOn()}">
                         </span>
                         <span class="planned-field">
                             <label th:for="'time-' + ${entry.id()}"
                                    th:text="#{planned.field.time}">Time</label>
                             <input type="time" th:id="'time-' + ${entry.id()}" name="time"
-                                   th:value="${entry.timeLabel()}">
+                                   th:value="${scritto != null} ? ${scritto.time()} : ${entry.timeLabel()}">
                         </span>
                     </div>
                     <div class="planned-row">
@@ -232,11 +243,12 @@
                                   selezionerebbe la prima voce e spostarla di giorno la
                                   trasformerebbe in una corsa senza che nessuno lo abbia chiesto.
                                 */-->
-                                <option th:if="${!sports.contains(entry.sport())}" selected
+                                <option th:if="${!sports.contains(entry.sport())}"
+                                        th:selected="${scritto == null or entry.sport().id().equals(scritto.sport())}"
                                         th:value="${entry.sport().id()}"
                                         th:text="#{'sport.' + ${entry.sport().name().toLowerCase()}}">Cycling</option>
                                 <option th:each="choice : ${sports}" th:value="${choice.id()}"
-                                        th:selected="${choice == entry.sport()}"
+                                        th:selected="${scritto != null} ? ${choice.id().equals(scritto.sport())} : ${choice == entry.sport()}"
                                         th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</option>
                             </select>
                         </span>
@@ -245,15 +257,16 @@
                                    th:text="#{planned.field.distance}">Kilometres</label>
                             <input type="text" th:id="'km-' + ${entry.id()}" name="distanceKm"
                                    inputmode="decimal" th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DISTANCE_KM}"
-                                   th:value="${entry.distanceLabel(#locale)}">
+                                   th:value="${scritto != null} ? ${scritto.distanceKm()} : ${entry.distanceLabel(#locale)}">
                         </span>
                         <span class="planned-field">
                             <label th:for="'min-' + ${entry.id()}"
                                    th:text="#{planned.field.duration}">Minutes</label>
                             <!--/* Il tetto calcolato qui: T(...) negli argomenti di un frammento e' vietato. */-->
-                            <th:block th:with="durationMax=${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN}">
+                            <th:block th:with="durationMax=${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN},
+                                               minuti=${scritto != null} ? ${scritto.durationMin()} : ${entry.durationMin()}">
                                 <span th:replace="~{fragments/time-box :: textBox('durationMin', 'min-' + ${entry.id()},
-                                        #{unit.minutes}, ${entry.durationMin()}, ${durationMax})}"></span>
+                                        #{unit.minutes}, ${minuti}, ${durationMax})}"></span>
                             </th:block>
                         </span>
                     </div>
@@ -263,7 +276,7 @@
                         <select th:id="'plan-' + ${entry.id()}" name="planId">
                             <option value="" th:text="#{planned.field.noPlan}">None</option>
                             <option th:each="plan : ${plans}" th:value="${plan.id()}"
-                                    th:selected="${plan.id() == entry.planId()}"
+                                    th:selected="${scritto != null} ? ${plan.id().toString().equals(scritto.planId())} : ${plan.id() == entry.planId()}"
                                     th:text="${plan.name()}">Push Day</option>
                         </select>
                     </span>
@@ -271,7 +284,8 @@
                         <label th:for="'note-' + ${entry.id()}"
                                th:text="#{planned.field.note}">Note</label>
                         <input type="text" th:id="'note-' + ${entry.id()}" name="note"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_NOTE}" th:value="${entry.note()}">
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_NOTE}"
+                               th:value="${scritto != null} ? ${scritto.note()} : ${entry.note()}">
                     </span>
                     <button class="btn btn-primary" type="submit"
                             th:text="#{planned.save}">Save</button>

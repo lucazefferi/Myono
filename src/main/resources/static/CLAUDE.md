@@ -24,6 +24,14 @@ scorre, e il trascinamento muore con un `pointercancel`). Nessuna delle due tien
 La cosa da misurare non e' il gesto, e' la catena - dall'elemento che si trascina in su, `touch-action`
 e `overflow` di ogni antenato, e **nessuno di loro deve essere un contenitore che scorre**.
 
+**Un ascolto che aspetta un evento che puo' non arrivare si disarma da solo.** Il cerchio di una
+seduta e' un `<label>`, e dopo un trascinamento il click che segue il rilascio aprirebbe il pannello:
+`swallowNextClick` lo mangiava con un ascolto `once`. Col mouse quel click arriva; **col dito no**, e
+l'ascolto restava armato fino al primo tocco vero - «Salva», «Annulla», un altro cerchio, la freccia -
+e se lo prendeva: otto casi su otto, misurati col dito (CDP `Input.dispatchTouchEvent`), mai visti col
+mouse. Si disarma al `pointerdown` dopo, che e' un tocco nuovo, e dopo un tempo breve (26/09,
+`TheTapAfterADragArrivesTest`). Un gesto si verifica col dito vero: Playwright col mouse non lo vede.
+
 **Un contenitore che scorre nasce sul primo figlio, e a rimetterlo al posto giusto e' uno script che
 misura.** Tre pannelli in ordine - scorso, questo, prossimo - vuol dire che la pagina si apre sul
 mese *scorso* finche' quello script non interviene; e lui misura, quindi sbaglia ogni volta che
@@ -116,7 +124,9 @@ whenever a scroll is a starting point rather than a movement. And restoring a po
 call: until the web fonts and images have landed the document is shorter than it will be, and a
 target below its current height is silently clamped - so re-apply on `load` and on `fonts.ready`, and
 stop at the reader's first gesture, because a page that keeps correcting itself under a finger is
-worse than the defect.
+worse than the defect. **And an error wins over the old position**: a refused form comes back with its sentence
+marked `data-arrive-here`, and the restore stands down and brings that into view instead - the pixel
+of before left «Modifica»'s error 600 points above the screen (26/09).
 
 **iOS Safari ignores `user-scalable=no`.** It zooms when a field's `font-size` is under 16px. That
 is the cause; the meta tag is not.

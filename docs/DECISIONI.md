@@ -20970,8 +20970,9 @@ i comandi in linea. `/programmazione` aveva il modulo lungo «Programma manualme
   riga che porta al foglio. Prima lo diceva anche a chi aveva la settimana piena.
 - **Il mese** com'era; la casella libera porta al foglio «Nuova seduta» con il suo giorno.
 - **«Fuori da questa settimana»**: righe con la casella del giorno e del mese (e l'anno quando non è
-  quest'anno), il nome della scheda o la disciplina, sotto «domani» o il giorno corto, lo stato quando
-  non è «in programma», i minuti, l'ora; a destra i km, i minuti o lo stato; la X con la sua domanda.
+  quest'anno), il nome della scheda o la disciplina, sotto «domani» o il giorno corto, i minuti, l'ora
+  e, in coda, lo stato quando non è «in programma»; a destra i km o i minuti; la X con la sua domanda
+  (lo stato stava in una colonna a destra: vedi «Dopo le verifiche»).
   **La riga si apre toccandola**: è l'etichetta del radio del suo pannello, che si apre sotto di lei,
   dentro la tessera, senza la tendina (si sposta da «Modifica»).
 
@@ -21004,14 +21005,17 @@ ridisegnato.
 - **Niente si disegna due volte sfogliando.** L'elenco fuori settimana escludeva la settimana di oggi,
   non quella in pagina: sulla settimana prossima le sue sedute stavano nella griglia e anche
   nell'elenco, con due serie di comandi. Ora il confine lo decide la settimana in pagina, in Java
-  (`PlannedSessionService.outsideTheWeek(userId, weekOffset)`), non in un secondo «oggi» nel template.
+  (`PlannedSessionService.outsideTheWeek(userId, shownMonday)`: il lunedì che la griglia ha disegnato,
+  dopo le verifiche; era un numero di settimane), non in un secondo «oggi» nel template.
 - **Un errore di «Modifica» o di «Sposta» torna dentro al suo pannello, aperto** (`openSession` e
   `sessionError` in flash, `refuse()` nel controller). Tornava in cima alla pagina con il pannello
-  chiuso, e la pagina che si rimette al pixel di prima lo lasciava fuori vista.
+  chiuso, e la pagina che si rimette al pixel di prima lo lasciava fuori vista. Così com'era scritto
+  qui non bastava - la pagina lo lasciava ancora fuori vista, e senza il pannello la frase si perdeva:
+  vedi «Dopo le verifiche».
 - **Un invio respinto del foglio «Nuova seduta» torna con il foglio aperto, la frase dentro e il
   giorno scelto** (`newSessionError`, `chosenDay`); `weekly()` riscriveva il giorno a `null` sopra al
-  flash, e non lo fa più. Gli altri campi scritti non tornano, come il modulo di prima (in lista).
-  Salvando, il foglio si chiude: la terza seduta di fila si scrive riaprendolo.
+  flash, e non lo fa più. Dopo le verifiche tornano anche tutti gli altri campi, sul passo del campo
+  sbagliato (vedi sotto). Salvando, il foglio si chiude: la terza seduta di fila si scrive riaprendolo.
 - **`?day=` su `/programmazione` è diventato `?nuova=`**: lo manda il `+` e la casella del mese; vuoto,
   lo manda il comando senza script. Un foglio aperto dal server dice quale parametro va tolto
   dall'indirizzo (`data-sheet-autoopen-drop`), e lo script lo toglie aprendolo: ricaricando non si
@@ -21031,9 +21035,11 @@ ridisegnato.
   è stata misurata con gli stessi dati.
 - Via il codice che non ha più chi lo usa: `PlannedSessionView.isToday` (oggi non è mai nell'elenco:
   sta nella griglia), le regole di `.planned-list`, `.planned-item`, `.planned-status`, `.planned-near`,
-  `.planned-actual`, `.planned-form`, `.planned-plans`, `.agenda-done-*`, `.agenda-panel-h/-day/-plan/
-  -close`, `.agenda-manual-h`, le chiavi `planned.manual.heading` e `planned.plans.many` (al suo posto
-  `planned.plans.count`).
+  `.planned-actual`, `.planned-form` (l'ultima, `:where(.planned-propose + .planned-form)`, solo dopo
+  le verifiche), `.planned-plans`, `.agenda-done` e le sue righe (`-row`, `-main`, `-day`, `-what`,
+  `-manual`, `-delete`; `.agenda-done-h` e `.agenda-done-hint` restano, sono il titolo e la riga degli
+  allenamenti registrati), `.agenda-panel-h/-day/-plan/-close`, `.agenda-manual-h`, le chiavi
+  `planned.manual.heading` e `planned.plans.many` (al suo posto `planned.plans.count`).
 
 **Non fatto, di proposito** (in DA-FARE §23): il nome «Agenda»; «Le sedute» del mock, l'elenco della
 settimana sotto la griglia che la mostra già (Davide: *«ripete le stesse cose»*); «3 di 5 sedute
@@ -21041,13 +21047,12 @@ fatte» e «31 di 50 km»; il passo nella scheda della seduta e sulle righe; «E
 rosso, «Modifica» nella fila; i giorni passati fra le pastiglie; il `+` tondo accanto al titolo; il
 foglio «Nuova seduta» anche sull'agenda.
 
-**Trovato col dito e lasciato com'era: il primo tocco dopo un trascinamento non arriva.**
-`swallowNextClick` (app.js) arma un ascolto `once` sul click per ingoiare quello che segue il
-trascinamento; col dito, uno spostamento non genera nessun click, e l'ascolto resta armato e si mangia
-il tocco dopo, ovunque sia: un altro cerchio non apre il pannello, «Annulla» e «Salva» della barra
-vogliono due tocchi. Misurato con `Input.dispatchTouchEvent`. È così anche prima di questo taglio (il
-cerchio e lo script sono gli stessi), e le decisioni del taglio vietano di toccare il trascinamento:
-in DA-FARE §23 con la correzione di una riga (disarmarlo al `pointerdown` successivo).
+**Trovato col dito: il primo tocco dopo un trascinamento non arriva.** `swallowNextClick` (app.js)
+armava un ascolto `once` sul click per ingoiare quello che segue il trascinamento; col dito, uno
+spostamento non genera nessun click, e l'ascolto restava armato e si mangiava il tocco dopo, ovunque
+fosse: un altro cerchio non apriva il pannello, «Annulla» e «Salva» della barra volevano due tocchi.
+Misurato con `Input.dispatchTouchEvent`. C'era anche prima di questo taglio; il taglio l'aveva lasciato
+com'era, e le verifiche l'hanno fatto correggere (sotto).
 
 **Le prove.** Nuove, viste rosse prima del codice (`scratchpad/agenda-rosso.log` della sessione):
 `TheSessionPanelIsTheSheetTest` (il pannello reso: il cerchio ancora etichetta, nessun `<dialog>` per
@@ -21066,3 +21071,81 @@ nuova, e rese dove parlano del markup: `OneSessionAtATimeTest`, `AgendaPageTest`
 `PostWorkoutAssessmentTest`, `TheWholePageRendersTest`, `TheHomeTakesAFingerTest`,
 `DeleteAPlanAsksFirstTest`, `PlannedSessionTest` (la casella del giorno al posto del bordo di oggi),
 `TheAgendaComesBackToTheSameWeekTest`, `PlannedFormAlignmentTest` (solo il perché).
+
+**Dopo le verifiche.** Quattro verifiche indipendenti (il server, le regole e i documenti, il browser
+con un dito vero, le prove con le mutazioni) hanno trovato difetti, tutti accolti.
+- **Un rifiuto si vede, e non perde niente.** «Modifica» con km 900 tornava nel pannello aperto, ma la
+  pagina si rimetteva al pixel di prima e la frase stava 600 punti sopra lo schermo; la piega
+  «Modifica» rinasceva chiusa e con i valori del database. E se il pannello nella pagina d'arrivo non
+  c'era - la seduta eliminata da un'altra scheda, la settimana ricordata cambiata in un'altra scheda -
+  la frase non si leggeva da nessuna parte, e la pagina tornava quieta con la modifica non salvata.
+  Senza script, la frase di uno «Sposta» respinto stava sotto la barra in basso. Ora:
+  - `refuse()` porta a `/planned?seduta=ID#seduta-ID`: la settimana è quella della seduta
+    (`weekOffsetOf`, fra le sue), il mese quello che si guardava, e l'ancora porta al pannello chi non
+    ha lo script (`scroll-margin-top`, sotto la barra appiccicata);
+  - un errore porta `data-arrive-here`, e `app.js` lo porta in vista invece di rimettere la pagina al
+    pixel di prima (anche l'avviso in cima);
+  - la piega «Modifica» rinasce aperta con quello che era stato scritto (`sessionEdit` in flash);
+  - se il pannello non c'è comunque, la frase va in cima (`whereTheOpenSessionIs` nel controller);
+  - la piega della settimana arriva aperta quando dentro c'è il pannello chiesto - dalla home con
+    `?seduta=`, o dopo un rifiuto - anche se l'atleta l'aveva chiusa (`data-remember-open-now`: il suo
+    ricordo resta per la visita dopo). Chi l'aveva chiusa una volta trovava la piega chiusa sopra alla
+    seduta chiesta, e R13 (*«deve aprirmi "la tua settimana" con l'attività di corsa giovedì aperta»*)
+    non era vera.
+  Misurato nel browser a 360 e 390, nei due temi, volt e mono nel chiaro, con e senza script: la frase
+  fra 164 e 364 punti dall'alto, sopra la barra (766), il pannello aperto, il cerchio acceso.
+- **«Nuova seduta» respinta torna com'era scritta**, sul passo del campo sbagliato (`newSession` e
+  `newSessionStep` in flash, `data-event-step-open` sul modulo): tornava sul passo 1 con la disciplina
+  rimessa a «Corsa», e chi correggeva solo i km salvava una corsa al posto della camminata (è successo
+  nella verifica). Ora torna al passo 2 («Passo 2 di 2», «Indietro» c'è) con la camminata, il giorno,
+  l'ora, i km, la durata, la scheda e la nota.
+- **Il tocco dopo un trascinamento arriva al primo colpo.** `swallowNextClick` si disarma al
+  `pointerdown` successivo e comunque dopo 400 ms; nessun'altra riga del trascinamento cambia. Col dito
+  vero, prima e dopo, a 390 scuro e 360 chiaro: «Annulla», «Salva modifiche», il cerchio di un'altra
+  seduta, la freccia della settimana, e il tocco dopo un trascinamento che non ha spostato niente -
+  prima 5 su 5 non arrivavano, dopo 5 su 5 al primo tocco. Il trascinamento sposta, salva e annulla
+  come prima; un tocco semplice apre il pannello; col mouse il trascinamento non apre il pannello.
+- **Le righe fuori settimana**: lo stato («Fatta», «Saltata», «Non registrata») sta in coda alla riga
+  piccola, come «Modifica» nella riga di una gara, e a destra resta il numero dove c'è, e la X. Stava in
+  una colonna sua e si prendeva il nome: «Forza…» su «Forza A — spinta» a 360 punti; ora intero (182
+  punti a 360, 212 a 390). «In programma» non si scrive più (la chiave è tolta). **Col pannello aperto
+  la riga ha una X sola**, quella che chiude: la X della riga, che elimina, se ne va (`:has()`; senza,
+  restano tutte e due come prima).
+- **I bersagli e gli spazi**: «Modifica» nel pannello 244×44 a 360 (era 244×19); 16 punti fra la Nota e
+  il suo Salva (erano 0). Il `+` resta 39×42 a 360 e 42×42 a 390, e i commenti che dicevano 44 dicono
+  la misura vera: più largo prenderebbe la colonna accanto.
+- **Il trascinamento segue la tavolozza**: il giorno d'arrivo e la seduta presa erano `--tiffany`
+  scritto nel foglio (con pink, oggi rosa e l'arrivo azzurro); ora `--accent`, misurato con pink,
+  volt, mono e tiffany. L'anello del fuoco sulla X è tondo come il segno.
+- **Il server**: `?seduta` e `?abitudini` insieme aprono il solo pannello (un foglio modale sopra al
+  pannello erano due cose aperte); `outsideTheWeek` riceve il lunedì che la griglia ha disegnato, non
+  un numero di settimane, così griglia ed elenco non leggono due «oggi» diversi a mezzanotte; il
+  giorno e il mese della casella di una riga sono una funzione sola (`Days.number`, `Days.month`), per
+  le gare e per le sedute; `PlannedSessionForm` è serializzabile, perché ora viaggia nel flash.
+- **Le regole e i documenti**: la regola dei fogli aperti dal server in `src/main/resources/CLAUDE.md`
+  vale per `/planned` e `/programmazione` (i fogli di `/programma` e del check-up non ci sono ancora
+  arrivati: in lista); la regola morta `:where(.planned-propose + .planned-form)` è tolta; qui sopra
+  l'elenco del codice tolto dice il giusto su `.agenda-done`.
+- **Le prove.** Ogni comportamento nuovo ha una prova vista rossa prima del codice, e le 16 mutazioni
+  che la verifica aveva trovato verdi ora sono rosse, con 20 mutazioni sulle correzioni stesse (tutte
+  rosse). Nuove: `TheTapAfterADragArrivesTest` (lo script si disarma, con la prova della guardia sulla
+  stesura di prima); casi nuovi in `ANewSessionComesBackWhereItWasWrittenTest` (il ritorno a
+  `?seduta=`, il mese, la frase in cima senza pannello, la piega, un foglio solo, i campi del foglio e
+  il passo, il lunedì della griglia), `TheSheetArrivesOpenWhereItWasAskedTest` (la piega «Modifica»
+  con i valori scritti, `data-arrive-here`, la piega della settimana, lo script che rispetta le due
+  marche, la X-collegamento con una lista di ammessi), `ANewSessionIsASheetTest` (il foglio respinto,
+  una pastiglia sola accesa, i cinque `+` ognuno col suo giorno, lo script che legge il foglio),
+  `TheAgendaRowsTest` (lo stato in coda, una X sola, la frase di ogni valore delle abitudini),
+  `TheAgendaTakesAFingerTest` (nessun'altra regola rimette la misura delle frecce e del `+`, con la
+  prova della guardia; «Modifica» e lo spazio; la fila dei tre con le sue regole e nessun'altra),
+  `TheHomeRowsFollowThePaletteTest` (i colori a mano in ogni grafia, con la sua guardia; le classi
+  nuove; il trascinamento), `AFormSendsWhatItsHandlerReadsTest` (le coppie «Modifica» → `edit` e
+  «Nuova seduta» → `add`, e un solo `day`), `NothingOnTheAgendaIsDrawnTwiceTest` (una seduta di
+  questa settimana, una fatta e una saltata: il primo filtro era senza prova). Le assenze su un
+  attributo intero cercano il nome con i confini, e hanno accanto il caso al positivo; tolte due letture
+  del sorgente che la prova a runtime rendeva inutili, e una resa per una riformattazione.
+- **In lista, non qui** (DA-FARE §23): cambiare settimana con uno spostamento non salvato lo perde
+  senza chiedere; senza script il cerchio della seduta aperta non si accende; aprendo un pannello la
+  pagina non scorre ai comandi; la seduta mancata ieri aperta dalla home non apre niente (c'era già);
+  le righe alte 67,2 e 66; sfogliando, le sedute di questa settimana si vedono solo nel mese; le frecce
+  della home; i fogli aperti dal server su `/programma` e sul check-up.

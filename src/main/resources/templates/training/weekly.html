@@ -406,22 +406,32 @@
 
                 <!--/* data-event-steps-all: il foglio ha sempre tutti e due i suoi passi. Lo script dei
                      passi e' quello del foglio delle gare, dove i passi li decide il tipo scelto;
-                     qui li dice un attributo messo, non un'assenza interpretata. */-->
+                     qui li dice un attributo messo, non un'assenza interpretata.
+
+                     RESPINTO, TORNA COM'ERA SCRITTO: ogni campo dal flash newSession, e il foglio si
+                     apre sul passo del campo sbagliato (data-event-step-open, da newSessionStep: i
+                     chilometri stanno nel passo 2). Tornava sul passo 1 con la disciplina rimessa a
+                     «Corsa», e chi correggeva i chilometri salvava una corsa (verifiche del 26/09).
+                     Il passo da cui si PARTE resta il primo: «Indietro» c'e', e l'occhiello dice
+                     «Passo 2 di 2». */-->
                 <form id="new-session-form" th:action="@{/planned}" method="post"
-                      class="programme-setup event-sheet-form" data-event-steps data-event-steps-all>
+                      class="programme-setup event-sheet-form" data-event-steps data-event-steps-all
+                      th:with="scritto=${newSession}"
+                      th:attr="data-event-step-open=${newSessionStep != null and newSessionStep > 1} ? ${newSessionStep} : null">
 
                     <fieldset class="event-step" data-event-step="1">
                         <legend th:text="#{event.steps.what}">What and when</legend>
 
                         <!--/* "Permettere di inserire solo allenamento di corsa camminata e palestra":
                              tre pastiglie da SportType.plannable(), con la loro sagoma, e la prima gia'
-                             scelta - e' quello che la tendina di prima faceva da sola. Il th:replace
-                             dell'icona sta DENTRO il th:case, mai sullo stesso tag. */-->
+                             scelta - e' quello che la tendina di prima faceva da sola; dopo un rifiuto,
+                             quella scelta. Il th:replace dell'icona sta DENTRO il th:case, mai sullo
+                             stesso tag. */-->
                         <fieldset class="programme-kinds agenda-new-sports">
                             <legend th:text="#{planned.field.sport}">Discipline</legend>
                             <label class="programme-pill" th:each="choice, it : ${sports}">
                                 <input type="radio" name="sport" required th:value="${choice.id()}"
-                                       th:checked="${it.first}">
+                                       th:checked="${scritto != null} ? ${choice.id().equals(scritto.sport())} : ${it.first}">
                                 <th:block th:switch="${choice.name()}">
                                     <th:block th:case="'RUNNING'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></th:block>
                                     <th:block th:case="'WALKING'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></th:block>
@@ -474,7 +484,8 @@
                              mouth - with no time set, nothing anywhere is allowed to quote one, because
                              nobody chose it. */-->
                         <label for="new-session-time" th:text="#{planned.field.time}">Time</label>
-                        <input type="time" id="new-session-time" name="time">
+                        <input type="time" id="new-session-time" name="time"
+                               th:value="${scritto != null} ? ${scritto.time()} : null">
                     </fieldset>
 
                     <!--/* Only the day and the discipline are required: "Thursday, legs" is a real plan,
@@ -486,13 +497,15 @@
                         <label for="new-session-distance" th:text="#{planned.field.distance}">Kilometres</label>
                         <input type="text" id="new-session-distance" name="distanceKm" inputmode="decimal"
                                th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DISTANCE_KM}"
+                               th:value="${scritto != null} ? ${scritto.distanceKm()} : null"
                                th:attr="placeholder=#{planned.field.distancePlaceholder}">
 
                         <label for="new-session-duration" th:text="#{planned.field.duration}">Minutes</label>
                         <!--/* Il tetto calcolato qui: T(...) negli argomenti di un frammento e' vietato. */-->
-                        <th:block th:with="durationMax=${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN}">
+                        <th:block th:with="durationMax=${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN},
+                                           minuti=${scritto != null} ? ${scritto.durationMin()} : null">
                             <span th:replace="~{fragments/time-box :: textBox('durationMin', 'new-session-duration',
-                                    #{unit.minutes}, null, ${durationMax})}"></span>
+                                    #{unit.minutes}, ${minuti}, ${durationMax})}"></span>
                         </th:block>
 
                         <!--/* Offered only when the athlete has a routine to point at: an empty select is
@@ -502,6 +515,7 @@
                             <select id="new-session-plan" name="planId">
                                 <option value="" th:text="#{planned.field.noPlan}">None</option>
                                 <option th:each="plan : ${plans}" th:value="${plan.id()}"
+                                        th:selected="${scritto != null and plan.id().toString().equals(scritto.planId())}"
                                         th:text="${plan.name()}">Push Day</option>
                             </select>
                         </th:block>
@@ -509,6 +523,7 @@
                         <label for="new-session-note" th:text="#{planned.field.note}">Note</label>
                         <input type="text" id="new-session-note" name="note"
                                th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_NOTE}"
+                               th:value="${scritto != null} ? ${scritto.note()} : null"
                                th:attr="placeholder=#{planned.field.notePlaceholder}">
                     </fieldset>
                 </form>
