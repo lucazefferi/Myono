@@ -29,8 +29,9 @@ import org.junit.jupiter.api.Test;
  */
 class PaceIsTwoBoxesTest {
 
+    /** Il foglio «Fissa una gara o un evento», dove dal 25/09 sta il passo 3 del programma. */
     private static final Path PAGE =
-            Path.of("src/main/resources/templates/training/programme.html");
+            Path.of("src/main/resources/templates/fragments/athlete-events.html");
 
     @Test
     @DisplayName("quattro e trenta fanno 4:30, non 430 secondi")

@@ -300,6 +300,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (5) — La cartolina: l'unità più piccola delle cifre, e i filetti fra le colonne
 - 2026-09-25 (20) — I grafici: un valore dove lo tocchi, e il passo in minuti su una scala che segue la corsa
 - 2026-09-25 (23) — Ogni bottone è una tessera da quattro pixel
+- 2026-09-25 (28) — «Gare, eventi e obiettivi» è la prima pagina del mock: un bottone, un foglio a tre passi
 
 ### Mobile e integrazioni
 
@@ -20575,3 +20576,79 @@ sedute di prima senza, e il ramo che li chiede così. Viste rosse prima del codi
 togliendolo dalla query). Due prove che
 leggevano il sorgente - la frase sul tempo di contatto al suolo, la carta con fuso e data - seguono il
 codice nuovo e tengono la stessa garanzia.
+
+## 2026-09-25 (28) — «Gare, eventi e obiettivi» è la prima pagina del mock: un bottone, un foglio a tre passi
+
+**Prima.** `/programma` si apriva con una carta di istruzioni in testa, e per la stessa cosa aveva
+due porte: il «+» dentro la carta delle gare, che apriva il foglio «Aggiungi una gara, evento o
+obiettivo» verso `/events`, e in fondo alla pagina un modulo lungo verso `/programma/apri`, con i
+nomi dei campi suoi (`raceOn`, `raceName`, un `select` per il tipo). Il secondo perdeva disciplina,
+ora, durata e nota, e segnava la gara sempre di corsa. È la pagina della proposta C del mock, che Luca
+ha scelto il 25/09 (*«il mock C mi piace molto»*), ed è il primo taglio di `DA-FARE.md` §23.
+
+**Ora.** In cima il titolo, una riga e un comando solo, «Fissa una gara o un evento». Il comando apre
+un foglio a tre passi (`fragments/athlete-events :: eventSheet`): cosa e quando (il tipo a pastiglie,
+il giorno e il nome nella scatola dell'accento, «Altri dettagli» con disciplina, ora, durata e nota);
+il programma (per quale gara, quante volte, i giorni no); da dove parti (passo, settimana più alta,
+un riepilogo). Un modulo, due indirizzi: «Salva la data» e «Fissa la data» mandano a `/events`,
+«Costruisci il programma» a `/programma/apri` per `formaction`, e i due handler leggono gli stessi
+nomi con le stesse funzioni (`AthleteEventController.discipline` e `howLong`). I passi 2 e 3 ci sono
+solo dove il server li chiede (`planSteps`: generatore acceso e nessun blocco aperto) e solo per gara e
+test (`data-plan-kinds`, da `EventKind.deservesAPlan()`); altrove - un blocco aperto, il generatore
+spento, lo storico gare - il foglio è il solo passo 1 con «Fissa la data». Ogni errore di
+`/programma/apri` torna dentro al foglio (`eventError`), al passo giusto, e con `?evento` quando si
+arrivava da una gara già segnata; `programmeError` resta a «elimina un piano». **Un programma
+rifiutato non segna più la gara**: `cycles.open` viene prima di `markOnce`, perché una data passata
+con «Costruisci» lasciava una riga nel calendario sotto l'errore «quel giorno di gara è già passato».
+La regola della data passata resta scritta una volta sola, in `MacroCycleService.open`. I piani sono
+righe come quelle dello storico: l'obiettivo, «in corso» e la data sotto, quanti allenamenti a
+destra, la X fuori dal bottone; toccando si apre un foglio che si legge e basta.
+
+**Cambiamenti da sapere.**
+- Su `/programma`, con lo script, rientro, intervento e altro passano da «Fissa la data», cioè da
+  `/events` e da `add`: non dicono più «Data fissata. La trovi qui sotto», non hanno il controllo dei
+  doppioni di `markOnce`, la disciplina resta vuota se non la si sceglie, e contano nel limite di
+  frequenza di `/events`. Senza script il comando visibile è «Costruisci il programma» anche per
+  loro, e il server li segna senza programma come prima.
+- La disciplina sta nella piega e si sceglierà meno spesso: su una gara segnata con «Salva la data»
+  vuol dire meno icone nella settimana. Con «Costruisci» il vuoto resta la corsa, come prima.
+- Il foglio dello storico gare cambia aspetto: il tipo a pastiglie, i dettagli nella piega, il titolo
+  «Fissa una gara o un evento», «Fissa la data» al posto di «Salva la data», e senza la riga
+  `event.hint`. Il «+» dello storico e quello della home dicono ancora «Aggiungi una gara, evento o
+  obiettivo»: si allineano quando passano dal mock.
+- L'occhiello dei fogli (`.checkin-dialog-head .eyebrow`) ha una regola sola per tutti: prima era un
+  paragrafo qualunque. Visti anche i fogli di gara, record, infortuni e agenda.
+- Senza script un foglio aperto dal server è un pannello nel flusso, sotto al comando, senza la X
+  (`@media (scripting: none)` in `checkin.css`); con lo script non si disegna finché `app.js` non lo
+  riapre modale (`scripting: enabled`, `:not(:modal)`). Rovescia la ragione che
+  `TheDatesTheyMarkedTest` scriveva sull'attributo `open`, che «da solo disegnerebbe un foglio in
+  mezzo alla pagina»: adesso è il pannello per chi non ha lo script, ed è voluto.
+- Nessun alias per `raceOn` e `raceName`: li mandava solo il modulo che non c'è più.
+  `TextLimits.RACE_NAME` è tolto, il nome ha il tetto di `EVENT_TITLE`.
+- Arrivando da una gara la data è in sola lettura: cambiarla non spostava la gara segnata.
+- Il riepilogo del passo 3 («20 dicembre · 5 allenamenti · mai mercoledì e venerdì») è l'unico testo
+  del foglio composto dallo script; la regola è in `src/main/resources/CLAUDE.md`.
+- «0 allenamenti» e non «nessun allenamento» nella riga di un piano: la colonna di destra ha una
+  larghezza sola, e a 360 punti la frase lunga lasciava al nome cinque lettere. Con lui è andato
+  `PlanInTheAgenda.isEmpty()`, che nessuno chiamava e diceva il contrario.
+
+**Non fatto, di proposito.** La riga della home (`eventRow`) e la home stessa, la pagina 34 del mock,
+il comando fisso sopra la barra, i − e + del passo 3: fuori da questo taglio. Il limite di frequenza
+su `/programma/apri`; i valori scritti, che dopo un rifiuto non tornano; i dettagli della piega su una
+gara che `markOnce` riusa (si riusa così com'è, niente si fonde); gli errori di correzione e di
+risultato, che riaprono ancora il foglio d'aggiunta con la loro frase; «Preparala» con un blocco già
+aperto; la riga di un piano che a 360 punti taglia nome e data. Tutto in `DA-FARE.md` §23, con il
+perché. Senza script la X di un piano elimina senza chiedere, come ogni conferma di casa.
+
+**Le prove.** Nuove: `NoTemplateCarriesInlineCodeTest` (stile, gestori e script in linea in ogni
+template, con la prova delle grafie; rossa con un `style` piantato), `ProgrammeSheetStepsTest` (i passi
+nelle tre strade della pagina, e un `?evento=` di un rientro che non apre niente),
+`OneSheetMarksADateAndBuildsAProgrammeTest` (la pagina resa in sette casi, compresi i segnaposto che
+Thymeleaf mangiava scritti `__N__`). Riscritte: `TheRaceIsMarkedWhenThePlanOpensTest` e
+`ARientroIsFixedWithoutAProgrammeTest` con un aiutante per la richiesta (i dettagli fino alla riga, il
+rifiuto che non segna niente, `?evento` dopo un rifiuto), `TheSameRaceIsMarkedOnceTest` (la firma a
+otto argomenti, la riga riusata che non si riscrive), `TheKindComesFirstThenTheDayTest` (era
+`TheRaceComesFirstTest`: il tipo viene prima perché decide i passi), `AFormSendsWhatItsHandlerReadsTest`
+(il foglio con i due indirizzi, e il verso opposto), `EveryFormHasADoorTest` (vede anche
+`formaction`), e le prove di pagina che guardavano il modulo vecchio. Viste rosse prima del codice.
+Controllo a occhio a 360 e 390 punti, nei due temi, con e senza JavaScript, con un dito vero.

@@ -51,11 +51,15 @@ class TheTwoPlusesAreSheetsTest {
 
             assertThat(html).as("%s: nessuna chiave mancante", caso.fragment())
                     .doesNotContain("??");
-            assertThat(html)
+            // La piega si cerca PRIMA del foglio: dentro, dal 25/09, il foglio delle date ha la
+            // sua «Altri dettagli», che e' una piega di campi e non il comando che apre.
+            String prima = html.substring(0, Math.max(0, html.indexOf("<dialog")));
+            assertThat(prima)
                     .as("%s: il comando apre il foglio, e non e' piu' una piega", caso.fragment())
                     .contains("data-sheet-open=\"" + caso.id() + "\"")
                     .contains("class=\"manual-entry-plus\"")
-                    .doesNotContain("<summary")
+                    .doesNotContain("<summary");
+            assertThat(html)
                     .as("%s: il foglio e' quello del check-up, salva compreso", caso.fragment())
                     .contains("<dialog class=\"checkin-dialog\" id=\"" + caso.id() + "\"")
                     .contains("checkin-save-row")
@@ -95,20 +99,41 @@ class TheTwoPlusesAreSheetsTest {
                 .doesNotContain("data-sheet-autoopen");
     }
 
-    /** Quello che si legge DOPO — le cifre della seduta, l'offerta del programma — sta fuori. */
+    /**
+     * Quello che si legge DOPO — le cifre della seduta, l'offerta del programma — sta fuori.
+     *
+     * <p>Dal 25/09 l'offerta e' un frammento suo, {@code eventOffer}, che la pagina delle gare mette
+     * nella carta delle gare: {@code /events} rimanda sempre li', e dentro al foglio - che dopo il
+     * salvataggio e' chiuso - non la leggerebbe nessuno.
+     */
     @Test
     @DisplayName("cio' che si legge a foglio chiuso sta fuori dal foglio")
-    void whatIsReadAfterwardsLivesOutsideTheSheet() {
-        String html = render("fragments/athlete-events", "athleteEvents", context -> {
+    void whatIsReadAfterwardsLivesOutsideTheSheet() throws java.io.IOException {
+        Consumer<WebContext> offerta = context -> {
             context.setVariable("programmeOffer", java.util.UUID.randomUUID());
             context.setVariable("programmeOfferTitle", "Mezza di Verona");
-        });
-
-        assertThat(html).contains("event-offer");
-        assertThat(html.indexOf("event-offer"))
+        };
+        assertThat(render("fragments/athlete-events", "eventOffer", offerta))
+                .contains("event-offer")
+                .contains("Mezza di Verona");
+        assertThat(render("fragments/athlete-events", "eventSheet", offerta))
                 .as("l'offerta arriva DOPO il salvataggio, cioe' a foglio appena chiuso: dentro non"
                         + " la leggerebbe nessuno")
-                .isLessThan(html.indexOf("<dialog"));
+                .contains("<dialog")
+                .doesNotContain("event-offer");
+
+        String source = Files.readString(
+                Path.of("src/main/resources/templates/fragments/athlete-events.html"),
+                java.nio.charset.StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
+        int sheet = source.indexOf("th:fragment=\"eventSheet\"");
+        int offer = source.indexOf("th:fragment=\"eventOffer\"");
+        assertThat(sheet).isGreaterThan(0);
+        assertThat(offer).isGreaterThan(0);
+        String sheetSource = source.substring(sheet, source.indexOf("</dialog>", sheet));
+        assertThat(sheetSource)
+                .as("e il foglio non la porta con se'")
+                .doesNotContain("programmeOffer")
+                .doesNotContain("eventOffer");
     }
 
     private static String render(String page, String fragment, Consumer<WebContext> model) {

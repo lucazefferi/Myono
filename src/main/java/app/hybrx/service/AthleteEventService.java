@@ -196,16 +196,25 @@ public class AthleteEventService {
      * a un mese di distanza sono la stessa gara, e due righe identiche a occhio sono esattamente ciò
      * che è stato riportato.
      *
-     * <p>Deliberatamente <b>non</b> dentro {@link #add}: il modulo a mano resta com'è. Lì due righe
-     * sullo stesso giorno sono una scelta dell'atleta - due gare lo stesso giorno esistono, e un
-     * doppione lo vede e lo cancella. Qui invece la riga la scrive l'applicazione, e un doppione
-     * scritto da lei l'atleta non se lo spiega.
+     * <p>Deliberatamente <b>non</b> dentro {@link #add}. Dal 25/09 il foglio «Fissa una gara o un
+     * evento» e' uno solo con due comandi: «Salva la data» e «Fissa la data» passano da {@code add},
+     * che ammette due righe nello stesso giorno - due gare lo stesso giorno esistono, e un doppione
+     * fatto a mano l'atleta lo vede e lo cancella; «Costruisci il programma» passa da qui, che non le
+     * ammette, perche' la riga la scrive l'applicazione aprendo il piano, e un doppione scritto da
+     * lei l'atleta non se lo spiega.
+     *
+     * <p>Una riga nuova prende tutto quello che il foglio manda - nota, disciplina, ora e durata -
+     * e la nota passa da {@code remember} come ogni altra, cioe' dal tetto delle note da un modulo.
+     * <b>Una riga riusata no</b>: si riusa com'e', e quello che si e' scritto in «Altri dettagli»
+     * non arriva. E' un limite scritto (DECISIONI, 25/09; DA-FARE §23): fonderli sarebbe una
+     * funzione nuova, e la riga si corregge in un tocco dalla sua penna.
      *
      * @return l'id della data segnata, nuova o già esistente; vuoto solo se non si è potuto scrivere
      */
     @Transactional
     public java.util.Optional<UUID> markOnce(UUID userId, LocalDate when, EventKind kind,
-            String title, SportType sport) {
+            String title, String note, SportType sport, java.time.LocalTime startsAt,
+            Short expectedMinutes) {
         if (userId == null || when == null || title == null || title.isBlank()) {
             return java.util.Optional.empty();
         }
@@ -217,7 +226,8 @@ public class AthleteEventService {
                         && event.getTitle().strip().equalsIgnoreCase(wanted))
                 .findFirst()
                 .map(AthleteEvent::getId);
-        return already.isPresent() ? already : add(userId, when, kind, wanted, null, sport);
+        return already.isPresent() ? already
+                : add(userId, when, kind, wanted, note, sport, startsAt, expectedMinutes);
     }
 
     /**

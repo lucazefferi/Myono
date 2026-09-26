@@ -98,11 +98,6 @@ public final class TextLimits {
     public static final int PLANNED_DURATION_MIN = 3;
     /** Cosa c'e' di nuovo questa settimana, per la proposta della settimana. */
     public static final int WEEK_NEWS = 600;
-    /**
-     * Il nome della gara per cui si apre un programma: diventa una data segnata, quindi quanto il nome
-     * di una data.
-     */
-    public static final int RACE_NAME = EVENT_TITLE;
     /** I km settimanali di partenza di un programma. */
     public static final int BASELINE_KM = 6;
     /**

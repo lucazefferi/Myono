@@ -206,6 +206,47 @@ class TheHistoryAndRecordsPagesRenderTest {
                 .doesNotContain("data-sheet-autoopen");
     }
 
+    /**
+     * Il foglio che segna una data e' lo stesso della pagina delle gare, e qui ha il solo passo 1.
+     *
+     * <p>Dal 25/09 «Fissa una gara o un evento» e' un foglio solo con due indirizzi: i passi 2 e 3,
+     * quelli del programma, ci sono dove il server li chiede ({@code planSteps}), e lo storico non li
+     * chiede - chi guarda le gare corse non sta preparando la prossima. Il foglio cambia aspetto anche
+     * qui: il tipo a pastiglie, disciplina, ora, durata e nota nella piega «Altri dettagli».
+     */
+    @Test
+    @DisplayName("sullo storico il foglio delle date ha il solo passo 1, con le pastiglie e la piega")
+    void theHistorySheetIsStepOneOnly() {
+        String main = render("history/races", context -> {
+            context.setVariable("races", List.of());
+            context.setVariable("results", Map.of());
+            context.setVariable("resultOpen", null);
+            context.setVariable("today", OGGI);
+        });
+
+        int sheet = main.indexOf("<dialog class=\"checkin-dialog\" id=\"event-sheet\"");
+        assertThat(sheet).as("il foglio c'e'").isGreaterThan(0);
+        String foglio = main.substring(sheet, main.indexOf("</dialog>", sheet));
+        assertThat(foglio)
+                .as("il tipo a pastiglie, e la piega dei dettagli")
+                .contains("programme-kinds")
+                .contains("programme-pill")
+                .contains("data-event-more")
+                .contains("data-event-step=\"1\"")
+                .as("e niente del programma")
+                .doesNotContain("data-event-step=\"2\"")
+                .doesNotContain("/programma/apri")
+                .doesNotContain("data-plan-kinds")
+                .as("il comando e' «Fissa la data», verso /events")
+                .contains("action=\"/events\"")
+                .contains("data-event-mark");
+        int day = foglio.indexOf("id=\"event-day\"");
+        String tag = foglio.substring(foglio.lastIndexOf('<', day), foglio.indexOf('>', day));
+        assertThat(tag)
+                .as("la data parte vuota: qui nessuno ha proposto dodici settimane")
+                .doesNotContainPattern("value=\"\\d");
+    }
+
     @Test
     @DisplayName("i record si rendono tutti: calcolati, di palestra e scritti a mano")
     void theRecordsPageRenders() {

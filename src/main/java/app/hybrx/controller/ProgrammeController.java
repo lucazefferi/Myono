@@ -36,11 +36,12 @@ import app.hybrx.service.ProgrammeService;
  * allenamento» e deve generare un programma di 12 settimane, visionabili una ad una e chiedere
  * feedback all'utente per poter fare modifiche."</i>
  *
- * <p>UNA PAGINA SOLA PER TUTTE E TRE, e l'indirizzo non cambia mai. Chi non ha un blocco aperto trova
- * il modulo; chi ce l'ha trova una settimana; chi manda un feedback torna sulla settimana che stava
- * guardando. Tre pagine separate vorrebbero dire tre posti in cui ricordarsi di passare il numero
- * della settimana, e il numero della settimana è l'unica cosa che l'atleta non deve mai perdere
- * mentre sfoglia.
+ * <p>UNA PAGINA SOLA PER TUTTE E TRE, e l'indirizzo non cambia mai. La pagina mostra - le gare
+ * segnate, i piani, e il blocco aperto una settimana alla volta - e il foglio «Fissa una gara o un
+ * evento», sotto il comando in cima, modifica: segna una data, e dove un programma si può aprire lo
+ * costruisce ai passi 2 e 3. Chi manda un feedback torna sulla settimana che stava guardando. Tre
+ * pagine separate vorrebbero dire tre posti in cui ricordarsi di passare il numero della settimana,
+ * e il numero della settimana è l'unica cosa che l'atleta non deve mai perdere mentre sfoglia.
  *
  * <p>NESSUNA INTERAZIONE CON IL MODELLO, in nessuno dei tre casi. Il programma è un conto: si apre e
  * c'è, si corregge e cambia, gratis e all'istante. È anche la ragione per cui il feedback può essere
@@ -98,11 +99,11 @@ public class ProgrammeController {
 
           "Piu' piani di allenamento generano piu' allenamenti che si sovrappongono agli altri."
 
-          Chi non ha un blocco aperto qui trova il modulo - ed e' esattamente la persona che ha
-          bisogno di vedere l'elenco: i piani che gli riempiono il calendario sono tutti abbandonati,
-          quindi il modulo era l'unica cosa su questa pagina e dei due programmi sovrapposti non si
-          vedeva traccia. Messo prima del ramo, non dentro: un addAttribute dimenticato in uno dei
-          due e' una pagina che funziona a meta' e nessun errore.
+          Chi non ha un blocco aperto e' esattamente la persona che ha bisogno di vedere l'elenco: i
+          piani che gli riempiono il calendario sono tutti abbandonati, e quando la pagina era il
+          modulo e basta dei due programmi sovrapposti non si vedeva traccia. Messo prima del ramo,
+          non dentro: un addAttribute dimenticato in uno dei due e' una pagina che funziona a meta' e
+          nessun errore.
         */
         model.addAttribute("plans", programme.plans(user.id(), locale));
         /*
@@ -126,10 +127,12 @@ public class ProgrammeController {
 
           "Aggiungi una gara, evento o obiettivo deve aprirmi la schermata «gare e obiettivi»." Il
           comando sta sulla home e porta qui con ?aggiungi: senza questa riga si atterrerebbe sulla
-          pagina con il riquadro chiuso, cioe' a dover ripremere il comando appena premuto.
+          pagina con il foglio chiuso, cioe' a dover ripremere il comando appena premuto. E' anche
+          l'indirizzo del comando in cima a questa pagina, per chi non ha lo script: li' il foglio
+          arriva aperto dal server, come un pannello sotto il comando.
 
-          Un booleano e non il valore: quello che arriva dal browser decide solo se una piega nasce
-          aperta, e non c'e' niente da leggere dentro.
+          Un booleano e non il valore: quello che arriva dal browser decide solo se il foglio nasce
+          aperto, e non c'e' niente da leggere dentro.
         */
         model.addAttribute("eventAdding", aggiungi != null ? Boolean.TRUE : null);
         /*
@@ -160,13 +163,26 @@ public class ProgrammeController {
                 races.stream().map(app.hybrx.dto.AthleteEventView::id).toList()));
 
         if (open.isEmpty()) {
+            /*
+              QUANTI PASSI HA IL FOGLIO. «Fissa una gara o un evento» e' un foglio solo: il passo 1
+              segna la data, i passi 2 e 3 costruiscono il programma, e ci sono solo dove un programma
+              si puo' aprire - il generatore acceso e nessun blocco aperto, cioe' qui. Una parola sola
+              per il template: un foglio che lo decidesse da se' guardando generatorOn e cycle
+              scriverebbe la condizione una seconda volta, e lo storico delle gare, che non ha ne'
+              l'uno ne' l'altro, sbaglierebbe per primo.
+            */
+            boolean planSteps = programme.isAvailable();
+            model.addAttribute("planSteps", planSteps);
+            if (!planSteps) {
+                return "training/programme";
+            }
             model.addAttribute("goals", RaceGoal.values());
             /*
-              Quali dei cinque tipi aprono un programma, per app.js. La regola vive in
-              EventKind.deservesAPlan() e da li' esce: scritta una seconda volta nello script
-              sarebbe la meta' che il giorno in cui cambia resta indietro, e la meta' che resta
-              indietro e' sempre quella che nessuno guarda. Il server decide comunque per conto suo -
-              questo elenco serve solo a non far compilare campi che verranno ignorati.
+              Quali dei cinque tipi aprono un programma, per app.js: con uno di questi il foglio ha
+              tre passi, con gli altri il solo «Fissa la data». La regola vive in
+              EventKind.deservesAPlan() e da li' esce: scritta una seconda volta nello script sarebbe
+              la meta' che il giorno in cui cambia resta indietro, e la meta' che resta indietro e'
+              sempre quella che nessuno guarda. Il server decide comunque per conto suo, in open().
             */
             model.addAttribute("planKinds", java.util.Arrays.stream(EventKind.values())
                     .filter(EventKind::deservesAPlan)
@@ -185,10 +201,14 @@ public class ProgrammeController {
                     !planned.thisWeek(user.id()).isEmpty());
             model.addAttribute("weekdays", app.hybrx.dto.WeekdayChoice.week(locale));
             /*
-              Arrivato dal calendario: la data e il nome della gara sono gia' noti, e il modulo si
-              apre con dentro quelli invece che con un ripiego. Chiedere di nuovo una data che
-              l'applicazione ha appena salvato non e' solo lavoro doppio - e' il modo in cui la gara
-              segnata e la gara preparata diventano due giorni diversi.
+              Arrivato dal calendario: la data e il nome della gara sono gia' noti, e il foglio si
+              apre al passo 2 con dentro quelli invece che con un ripiego. Chiedere di nuovo una data
+              che l'applicazione ha appena salvato non e' solo lavoro doppio - e' il modo in cui la
+              gara segnata e la gara preparata diventano due giorni diversi.
+
+              SOLO UNA GARA O UN TEST. Un ?evento= di un rientro apriva il foglio su un passo senza il
+              tipo scelto e senza un comando per fissarlo: l'offerta «Preparala» si fa solo su gara e
+              test, quindi quell'indirizzo arriva cosi' solo scritto a mano, e vale come nessuno.
 
               UNA VARIABILE E UN addAttribute SOLO, e non e' pulizia. La prima stesura ne faceva due:
               la data della gara, e subito sotto il ripiego a dodici settimane - che la cancellava,
@@ -196,7 +216,8 @@ public class ProgrammeController {
               e' accorto perche' guardavano il template, dove le due righe non si vedono. Con un
               valore solo il ripiego non puo' piu' passare davanti a niente.
             */
-            var race = events.view(user.id(), evento, athlete.now().today());
+            var race = events.view(user.id(), evento, athlete.now().today())
+                    .filter(found -> found.kind() != null && found.kind().deservesAPlan());
             race.ifPresent(found -> model.addAttribute("fromEvent", found));
             // Dodici settimane da lunedì prossimo: è la durata che l'atleta ha nominato, e serve
             // solo a riempire il campo quando non c'è una gara da cui prenderla - la data resta sua,
@@ -237,25 +258,46 @@ public class ProgrammeController {
         return htmx != null ? "training/programme :: week" : "training/programme";
     }
 
-    /** Apre il blocco. La periodizzazione esce da qui e da due date. */
+    /**
+     * «Costruisci il programma»: segna la data e apre il blocco. La periodizzazione esce da qui e da
+     * due date.
+     *
+     * <p><b>Lo manda il foglio «Fissa una gara o un evento»</b>, lo stesso che con «Salva la data» e
+     * «Fissa la data» manda a {@code POST /events}: i campi del passo 1 hanno i nomi di quello, e si
+     * leggono con le stesse due funzioni ({@link AthleteEventController#discipline(String)},
+     * {@link AthleteEventController#howLong(Short, Short)}). Il vecchio modulo del programma aveva
+     * nomi suoi - {@code raceOn}, {@code raceName} - e perdeva disciplina, ora, durata e nota. Nessun
+     * alias per i nomi vecchi: li mandava solo quel modulo, e il modulo non c'e' piu'.
+     *
+     * <p><b>Ogni errore torna nel foglio</b> ({@code eventError}, che lo riapre da solo), e quando si
+     * arrivava da una gara gia' segnata con {@code ?evento}, cosi' il foglio si riapre su quella gara
+     * invece che vuoto. {@code programmeError} resta a {@link #deletePlan}, che e' un errore della
+     * pagina.
+     */
     @PostMapping("/programma/apri")
     public String open(
-            @RequestParam(required = false) String goal,
-            @RequestParam(required = false) String kind,
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate raceOn,
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate eventOn,
+            @RequestParam(required = false) String kind,
+            @RequestParam(required = false) String title,
+            @RequestParam(required = false) String sport,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
+            @RequestParam(required = false) Short expectedHours,
+            @RequestParam(required = false) Short expectedMinutes,
+            @RequestParam(required = false) String note,
+            @RequestParam(required = false) String goal,
             @RequestParam(required = false) Short daysPerWeek,
             @RequestParam(required = false) String baselineKm,
             @RequestParam(required = false) Integer paceMin,
             @RequestParam(required = false) Integer paceSec,
             @RequestParam(required = false) String start,
-            @RequestParam(required = false) String raceName,
             @RequestParam(required = false) java.util.UUID eventId,
             @RequestParam(required = false) List<String> off,
             RedirectAttributes redirect) {
 
-        if (raceOn == null) {
-            redirect.addFlashAttribute("programmeError", "programme.error.incomplete");
+        if (eventOn == null) {
+            redirect.addFlashAttribute("eventError", "programme.error.incomplete");
             return "redirect:/programma";
         }
 
@@ -268,42 +310,73 @@ public class ProgrammeController {
           cui ci si allontana, un rientro un punto da cui si riparte piano - e la regola sta gia' in
           EventKind.deservesAPlan(), con la sua ragione accanto.
 
-          IL SERVER DECIDE, non lo schermo. Lo script nasconde i campi del programma quando il tipo
-          non ne ha uno, ma una richiesta che li porta lo stesso - script spenti, un modulo salvato,
-          una richiesta a mano - non deve poter aprire dodici settimane verso un'operazione al
-          menisco.
+          IL SERVER DECIDE, non lo schermo. Con lo script un rientro ha il solo «Fissa la data», che
+          va a /events; senza script il comando visibile e' «Costruisci il programma» per ogni tipo,
+          e una richiesta che porta i campi del programma non deve poter aprire dodici settimane
+          verso un'operazione al menisco.
 
-          ASSENTE VUOL DIRE GARA, e non "altro" come in EventKind.from: questo e' il modulo delle
-          preparazioni, e una richiesta senza il campo e' una richiesta scritta prima che il campo
-          esistesse. Il ripiego giusto e' quello che faceva allora.
+          ASSENTE VUOL DIRE GARA, e non "altro" come in EventKind.from. Il foglio il tipo lo manda
+          sempre - cinque pastiglie, una gia' scelta - quindi una richiesta senza il campo e' una
+          richiesta scritta a mano: e mandata a questo indirizzo, chiede un programma.
         */
         EventKind marked = kind == null || kind.isBlank() ? EventKind.RACE : EventKind.from(kind);
-        SportType discipline = marked.hasDiscipline() ? SportType.RUNNING : null;
+        // Una disciplina non scelta, su un tipo che ne ha una, e' la corsa: e' quello che questo
+        // indirizzo ha sempre segnato, e i programmi che sa costruire sono di corsa.
+        SportType discipline = marked.hasDiscipline()
+                ? java.util.Optional.ofNullable(AthleteEventController.discipline(sport))
+                        .orElse(SportType.RUNNING)
+                : null;
+        Short minutes = AthleteEventController.howLong(expectedHours, expectedMinutes);
 
         if (!marked.deservesAPlan()) {
             /*
               Si fissa la data e basta, ed e' tutto quello che serviva: il rientro compare nel mese,
               nella striscia della settimana e in quello che il coach tiene presente, che sono
-              esattamente le cose che una data segnata deve fare.
+              esattamente le cose che una data segnata deve fare. E' la strada di chi non ha lo
+              script: con lo script un rientro passa da «Fissa la data» e da /events.
 
               Si torna al recap e non in cima: la data appena fissata e' una delle righe li' dentro,
               ed e' l'unica conferma che serve.
             */
-            UUID onlyMarked = events.markOnce(currentUser.get().id(), raceOn, marked,
-                    nameFor(raceName, "event.kind." + marked.messageSuffix()), discipline)
+            UUID onlyMarked = events.markOnce(currentUser.get().id(), eventOn, marked,
+                    nameFor(title, "event.kind." + marked.messageSuffix()), note, discipline,
+                    startsAt, minutes)
                     .orElse(null);
             if (onlyMarked == null) {
-                redirect.addFlashAttribute("programmeError", "programme.error.incomplete");
+                redirect.addFlashAttribute("eventError", "event.error.incomplete");
                 return "redirect:/programma";
             }
             redirect.addFlashAttribute("successKey", "programme.marked");
             return "redirect:/programma#gare";
         }
 
+        // L'id che arriva dalla richiesta dice solo che la gara e' gia' segnata, e vale solo se la
+        // gara e' dell'atleta: un id altrui e' come se non fosse arrivato niente, e la gara si segna
+        // (audit di sicurezza di settembre 2026, B-1). Il blocco l'id non lo tiene piu': nessuno lo
+        // leggeva (scan S-164). Letto qui, prima dei rifiuti, perche' un rifiuto riporta il foglio
+        // sulla stessa gara.
+        boolean alreadyMarked = events.view(currentUser.get().id(), eventId, athlete.now().today())
+                .isPresent();
+
         var chosen = RaceGoal.fromId(goal);
         if (chosen.isEmpty()) {
-            redirect.addFlashAttribute("programmeError", "programme.error.incomplete");
-            return "redirect:/programma";
+            return refused("programme.error.incomplete", alreadyMarked, eventId, redirect);
+        }
+
+        /*
+          PRIMA IL PROGRAMMA, POI LA GARA. Era il contrario: la gara si segnava e il blocco si apriva
+          dopo, quindi una data gia' passata con «Costruisci il programma» lasciava una riga nel
+          calendario sotto l'errore «quel giorno di gara e' gia' passato» - una data segnata che
+          l'atleta credeva rifiutata. La regola della data passata la tiene solo
+          MacroCycleService.open, e il blocco non tiene l'id della gara (S-164): aprirlo prima non
+          scrive la regola una seconda volta e non perde niente.
+        */
+        var opened = cycles.open(currentUser.get().id(), chosen.get(), eventOn,
+                daysPerWeek, null, number(baselineKm), pace(paceMin, paceSec),
+                "next".equals(start));
+
+        if (opened.isEmpty()) {
+            return refused("programme.error.notopened", alreadyMarked, eventId, redirect);
         }
 
         /*
@@ -313,47 +386,27 @@ public class ProgrammeController {
           gara fissata in quel giorno, perche' ora un piano per una gara non genera l'icona della
           stella in calendario ne' il promemoria in homepage."
 
-          Prima la scriveva SOLO se l'atleta compilava il nome, che e' un campo facoltativo - e
-          lasciarlo vuoto e' quello che succede, perche' la data sopra e' gia' compilata e il modulo
-          sembra finito. Dodici settimane verso una gara che per il resto dell'applicazione non
-          esiste: niente stella nel mese, niente riga in home, niente nel prompt del coach.
-
-          IL NOME, QUANDO NON C'E', LO METTE IL TIPO DI GARA. "Maratona" non e' un bel nome e non
-          deve esserlo: e' il nome che l'atleta puo' correggere in un tocco dalla riga stessa, e vale
-          infinitamente piu' di una data non segnata. La data e il tipo li ha scelti lui, quindi la
-          riga non inventa niente.
+          Prima la scriveva SOLO se l'atleta compilava il nome, e un piano aperto senza nome nasceva
+          verso una gara che per il resto dell'applicazione non esisteva: niente stella nel mese,
+          niente riga in home, niente nel prompt del coach. Il nome sul foglio e' obbligatorio; il
+          ripiego sul tipo di gara resta per una richiesta che non lo porta.
 
           UNA VOLTA SOLA: markOnce riusa la riga che esiste gia' per quel giorno con quel nome,
           invece di aggiungerne una seconda identica. Riaprire il piano per correggerlo segnava la
           stessa gara due volte - riportato con la schermata cerchiata: due "HYROX Milano" al 13
-          dicembre.
+          dicembre. E con tutto quello che il foglio manda: nota, disciplina, ora e durata.
 
           CHI ARRIVA DALLA RIGA DEL CALENDARIO porta gia' l'id: quella e' la gara, e non se ne segna
           nessun'altra.
 
-          Se la scrittura non riesce, il blocco si apre lo stesso: il programma e' la cosa che
-          l'atleta ha chiesto, e una data segnata che non si e' scritta non e' una ragione per non
-          dargliela.
+          Se la scrittura non riesce, il blocco resta aperto lo stesso: il programma e' la cosa che
+          l'atleta ha chiesto, e una data segnata che non si e' scritta non e' una ragione per
+          toglierglielo.
         */
-        // L'id che arriva dalla richiesta dice solo che la gara e' gia' segnata, e vale solo se la
-        // gara e' dell'atleta: un id altrui e' come se non fosse arrivato niente, e la gara si segna
-        // (audit di sicurezza di settembre 2026, B-1). Il blocco l'id non lo tiene piu': nessuno lo
-        // leggeva (scan S-164).
-        boolean alreadyMarked = events.view(currentUser.get().id(), eventId, athlete.now().today())
-                .isPresent();
         if (!alreadyMarked) {
-            events.markOnce(currentUser.get().id(), raceOn, marked,
-                    nameFor(raceName, "programme.goal." + chosen.get().messageSuffix()),
-                    discipline);
-        }
-
-        var opened = cycles.open(currentUser.get().id(), chosen.get(), raceOn,
-                daysPerWeek, null, number(baselineKm), pace(paceMin, paceSec),
-                "next".equals(start));
-
-        if (opened.isEmpty()) {
-            redirect.addFlashAttribute("programmeError", "programme.error.notopened");
-            return "redirect:/programma";
+            events.markOnce(currentUser.get().id(), eventOn, marked,
+                    nameFor(title, "programme.goal." + chosen.get().messageSuffix()), note,
+                    discipline, startsAt, minutes);
         }
 
         /*
@@ -369,13 +422,31 @@ public class ProgrammeController {
     }
 
     /**
+     * Un invio del foglio rifiutato: la frase torna dentro al foglio, che si riapre da solo.
+     *
+     * <p>Arrivando da una gara gia' segnata si torna con {@code ?evento}, cosi' il foglio si riapre
+     * su quella gara, al passo 2 e con la data gia' scritta. Senza, si riapriva al passo 1 vuoto, e
+     * la gara da cui si era partiti non c'era piu'. I valori scritti nei campi non si riportano: e'
+     * un limite scritto (DA-FARE §23).
+     */
+    private static String refused(String why, boolean alreadyMarked, UUID eventId,
+            RedirectAttributes redirect) {
+        redirect.addFlashAttribute("eventError", why);
+        if (alreadyMarked) {
+            redirect.addAttribute("evento", eventId);
+        }
+        return "redirect:/programma";
+    }
+
+    /**
      * Il nome che va sulla data segnata: quello scritto, o il tipo stesso.
      *
-     * <p>Il campo e' facoltativo, e lasciarlo vuoto e' quello che succede - la data sopra e' gia'
-     * compilata e il modulo sembra finito. Una data senza nome non si scrive affatto
-     * ({@code markOnce} la rifiuta), e il risultato sarebbe dodici settimane verso una gara che per
-     * il resto dell'applicazione non esiste: niente stella nel mese, niente riga in home, niente nel
-     * prompt del coach.
+     * <p>Sul foglio il nome e' obbligatorio, e arrivando da una gara non si chiede perche' la gara
+     * c'e' gia'. Il ripiego resta per una richiesta che non lo porta - scritta a mano, o con il nome
+     * di soli spazi - perche' una data senza nome non si scrive affatto ({@code markOnce} la
+     * rifiuta), e il risultato sarebbe dodici settimane verso una gara che per il resto
+     * dell'applicazione non esiste: niente stella nel mese, niente riga in home, niente nel prompt
+     * del coach.
      *
      * <p>"Maratona" o "Rientro" non sono bei nomi e non devono esserlo: sono nomi che l'atleta
      * corregge in un tocco dalla riga stessa, e valgono infinitamente piu' di una data non segnata.
@@ -383,8 +454,8 @@ public class ProgrammeController {
      */
     private String nameFor(String written, String fallbackKey) {
         if (written != null && !written.isBlank()) {
-            // Tagliato dove lo taglia la pagina: diventa il nome di una data segnata.
-            return TextLimits.clip(written, TextLimits.RACE_NAME);
+            // Tagliato dove lo taglia il foglio: diventa il nome di una data segnata.
+            return TextLimits.clip(written, TextLimits.EVENT_TITLE);
         }
         return messages.getMessage(fallbackKey, null, fallbackKey,
                 org.springframework.context.i18n.LocaleContextHolder.getLocale());

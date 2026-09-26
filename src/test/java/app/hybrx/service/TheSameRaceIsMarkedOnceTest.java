@@ -12,6 +12,8 @@ import app.hybrx.model.EventKind;
 import app.hybrx.model.SportType;
 import app.hybrx.repository.AthleteEventRepository;
 
+import java.time.LocalTime;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +21,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 /**
  * La stessa gara, segnata una volta sola.
@@ -64,7 +67,7 @@ class TheSameRaceIsMarkedOnceTest {
         alreadyMarked();
 
         Optional<UUID> id = service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "HYROX Milano",
-                SportType.RUNNING);
+                null, SportType.RUNNING, null, null);
 
         assertThat(id).isPresent();
         verify(events).save(any(AthleteEvent.class));
@@ -77,7 +80,7 @@ class TheSameRaceIsMarkedOnceTest {
         alreadyMarked(already);
 
         Optional<UUID> id = service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "HYROX Milano",
-                SportType.RUNNING);
+                null, SportType.RUNNING, null, null);
 
         assertThat(id).contains(already.getId());
         verify(events, never()).save(any(AthleteEvent.class));
@@ -95,7 +98,7 @@ class TheSameRaceIsMarkedOnceTest {
         alreadyMarked(already);
 
         assertThat(service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "  hyrox milano ",
-                SportType.RUNNING)).contains(already.getId());
+                null, SportType.RUNNING, null, null)).contains(already.getId());
         verify(events, never()).save(any(AthleteEvent.class));
     }
 
@@ -110,7 +113,7 @@ class TheSameRaceIsMarkedOnceTest {
         alreadyMarked(race("10k Milano"));
 
         assertThat(service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "HYROX Milano",
-                SportType.RUNNING)).isPresent();
+                null, SportType.RUNNING, null, null)).isPresent();
         verify(events).save(any(AthleteEvent.class));
     }
 
@@ -122,15 +125,59 @@ class TheSameRaceIsMarkedOnceTest {
         alreadyMarked(test);
 
         assertThat(service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "HYROX Milano",
-                SportType.RUNNING)).isPresent();
+                null, SportType.RUNNING, null, null)).isPresent();
         verify(events).save(any(AthleteEvent.class));
+    }
+
+    /**
+     * <b>I dettagli arrivano fino alla riga.</b> Il modulo del programma perdeva disciplina, ora,
+     * durata e nota: segnava la gara con il solo nome e la corsa d'ufficio. Da quando «Fissa una gara
+     * o un evento» e' un foglio solo, «Costruisci il programma» manda gli stessi campi di «Salva la
+     * data», e una riga nuova li tiene tutti.
+     */
+    @Test
+    @DisplayName("una riga nuova tiene nota, disciplina, ora e durata")
+    void aNewRowKeepsTheDetails() {
+        alreadyMarked();
+
+        service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "Granfondo", "partenza in griglia 3",
+                SportType.CYCLING, LocalTime.of(9, 30), (short) 95);
+
+        ArgumentCaptor<AthleteEvent> saved = ArgumentCaptor.forClass(AthleteEvent.class);
+        verify(events).save(saved.capture());
+        assertThat(saved.getValue().getNote()).isEqualTo("partenza in griglia 3");
+        assertThat(saved.getValue().getSport()).isEqualTo(SportType.CYCLING);
+        assertThat(saved.getValue().getStartsAt()).isEqualTo(LocalTime.of(9, 30));
+        assertThat(saved.getValue().getExpectedMinutes()).isEqualTo((short) 95);
+    }
+
+    /**
+     * <b>Una riga che c'e' gia' si riusa cosi' com'e'.</b> Non si fonde niente: quello che si scrive
+     * in «Altri dettagli» su una gara gia' segnata con lo stesso giorno e lo stesso nome non arriva
+     * sulla riga. E' un limite scritto in {@code docs/DECISIONI.md} (25/09, «Gare, eventi e obiettivi»
+     * e' la prima pagina del mock) e in {@code DA-FARE.md} §23: fonderli sarebbe una funzione nuova, e
+     * la riga si corregge in un tocco dalla sua penna.
+     */
+    @Test
+    @DisplayName("una riga riusata non si riscrive con i dettagli nuovi")
+    void aReusedRowIsNotRewritten() {
+        AthleteEvent already = race("HYROX Milano");
+        alreadyMarked(already);
+
+        assertThat(service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "HYROX Milano", "nota nuova",
+                SportType.CYCLING, LocalTime.of(8, 0), (short) 80)).contains(already.getId());
+        verify(events, never()).save(any(AthleteEvent.class));
+        assertThat(already.getNote()).isNull();
+        assertThat(already.getSport()).isEqualTo(SportType.RUNNING);
+        assertThat(already.getStartsAt()).isNull();
     }
 
     /** Senza nome non si scrive niente: una riga che dice solo "GARA" fra un mese non si riconosce. */
     @Test
     @DisplayName("senza un nome non si segna niente")
     void nothingIsWrittenWithoutAName() {
-        assertThat(service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "  ", SportType.RUNNING))
+        assertThat(service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "  ", null,
+                SportType.RUNNING, null, null))
                 .isEmpty();
         verify(events, never()).save(any(AthleteEvent.class));
     }

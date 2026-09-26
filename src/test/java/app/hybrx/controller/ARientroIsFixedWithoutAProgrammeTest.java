@@ -9,6 +9,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import app.hybrx.dto.CycleView;
+import app.hybrx.model.RaceGoal;
+
 import app.hybrx.dto.AthleteNow;
 import app.hybrx.model.EventKind;
 import app.hybrx.model.Role;
@@ -55,6 +58,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
  * restano nel markup e li nasconde lo script, quindi arrivano comunque in una richiesta senza
  * JavaScript — e che la regola sia scritta <b>una volta sola</b>, in {@code deservesAPlan()}, da
  * dove esce anche l'elenco che lo script legge.
+ *
+ * <p>Dal 25/09 questa strada la prende solo chi non ha lo script: con lo script, rientro, intervento
+ * e altro hanno il solo «Fissa la data», che manda il foglio a {@code POST /events}. Senza script il
+ * comando visibile e' «Costruisci il programma» anche per loro, e il server deve fare la cosa giusta
+ * lo stesso.
  */
 class ARientroIsFixedWithoutAProgrammeTest {
 
@@ -78,15 +86,19 @@ class ARientroIsFixedWithoutAProgrammeTest {
      * richiesta così aprirebbe dodici settimane verso un'operazione.
      */
     private String open(String kind) {
+        return send(new EventSheetPost(THE_DAY).kind(kind).title("Rientro dal menisco"));
+    }
+
+    private String send(EventSheetPost sheet) {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "Atleta", Role.USER));
         when(athlete.now())
                 .thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
-        when(events.markOnce(any(), any(), any(), any(), any()))
+        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(Optional.of(UUID.randomUUID()));
-        return new ProgrammeController(programme, cycles, athlete, currentUser, planned, events,
-                mock(app.hybrx.service.AthleteResultService.class), words)
-                .open("hyrox", kind, THE_DAY, (short) 5, "30", 4, 45, null, "Rientro dal menisco",
-                        null, null, redirect);
+        when(cycles.open(any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
+                .thenReturn(Optional.of(new CycleView(RaceGoal.HYROX, "13 dicembre 2026")));
+        return sheet.sendTo(new ProgrammeController(programme, cycles, athlete, currentUser, planned,
+                events, mock(app.hybrx.service.AthleteResultService.class), words), redirect);
     }
 
     @Test
@@ -94,8 +106,8 @@ class ARientroIsFixedWithoutAProgrammeTest {
     void aReturnIsMarkedAndNothingIsOpened() {
         String where = open("RETURN");
 
-        verify(events).markOnce(ATHLETE, THE_DAY, EventKind.RETURN, "Rientro dal menisco",
-                SportType.RUNNING);
+        verify(events).markOnce(ATHLETE, THE_DAY, EventKind.RETURN, "Rientro dal menisco", null,
+                SportType.RUNNING, null, null);
         verify(cycles, never()).open(any(), any(), any(), any(), any(), any(), any(),
                 anyBoolean());
         assertThat(where)
@@ -109,16 +121,30 @@ class ARientroIsFixedWithoutAProgrammeTest {
     /**
      * Un intervento non è <em>di</em> una disciplina: {@link EventKind#hasDiscipline()} dice tre su
      * cinque, e obbligarne una su un'operazione al menisco vorrebbe dire inventarla — e quella
-     * finirebbe disegnata nella striscia della settimana come se ci fosse da allenarsi.
+     * finirebbe disegnata nella striscia della settimana come se ci fosse da allenarsi. Anche quando
+     * arriva: senza script la piega mostra la disciplina per ogni tipo.
      */
     @Test
-    @DisplayName("un intervento si segna senza disciplina")
+    @DisplayName("un intervento si segna senza disciplina, anche se ne arriva una")
     void surgeryIsMarkedWithoutADiscipline() {
-        open("SURGERY");
+        send(new EventSheetPost(THE_DAY).kind("SURGERY").title("Rientro dal menisco")
+                .sport("RUNNING"));
 
-        verify(events).markOnce(ATHLETE, THE_DAY, EventKind.SURGERY, "Rientro dal menisco", null);
+        verify(events).markOnce(ATHLETE, THE_DAY, EventKind.SURGERY, "Rientro dal menisco", null,
+                null, null, null);
         verify(cycles, never()).open(any(), any(), any(), any(), any(), any(), any(),
                 anyBoolean());
+    }
+
+    /** La nota e la disciplina scelte nella piega arrivano anche su una data senza programma. */
+    @Test
+    @DisplayName("un rientro tiene la sua nota e la sua disciplina")
+    void aReturnKeepsItsDetails() {
+        send(new EventSheetPost(THE_DAY).kind("RETURN").title("Rientro").sport("SWIMMING")
+                .note("dopo il gesso"));
+
+        verify(events).markOnce(ATHLETE, THE_DAY, EventKind.RETURN, "Rientro", "dopo il gesso",
+                SportType.SWIMMING, null, null);
     }
 
     /**
@@ -137,13 +163,12 @@ class ARientroIsFixedWithoutAProgrammeTest {
     }
 
     /**
-     * <b>Assente vuol dire gara</b>, e non «altro» come in {@link EventKind#from(String)}: questo è
-     * il modulo delle preparazioni, e una richiesta senza il campo è una richiesta scritta prima che
-     * il campo esistesse. Il ripiego giusto è quello che faceva allora — senza, un segnalibro vecchio
-     * smetterebbe di aprire il programma e nessuno saprebbe perché.
+     * <b>Assente vuol dire gara</b>, e non «altro» come in {@link EventKind#from(String)}. Il foglio
+     * il tipo lo manda sempre - cinque pastiglie, una gia' scelta - quindi una richiesta senza il
+     * campo e' una richiesta scritta a mano: e mandata a questo indirizzo, chiede un programma.
      */
     @Test
-    @DisplayName("una richiesta senza il campo apre il programma, come faceva prima")
+    @DisplayName("una richiesta scritta a mano senza il tipo apre il programma")
     void aRequestWithoutTheFieldStillOpensTheProgramme() {
         open(null);
 
@@ -159,23 +184,17 @@ class ARientroIsFixedWithoutAProgrammeTest {
     @Test
     @DisplayName("senza nome, la data prende il nome del suo tipo")
     void withoutANameTheKindNamesIt() {
-        when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "Atleta", Role.USER));
-        when(athlete.now())
-                .thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
-        when(events.markOnce(any(), any(), any(), any(), any()))
-                .thenReturn(Optional.of(UUID.randomUUID()));
         when(words.getMessage(eq("event.kind.return"), any(), any(String.class), any(Locale.class)))
                 .thenReturn("Rientro");
 
-        new ProgrammeController(programme, cycles, athlete, currentUser, planned, events, mock(app.hybrx.service.AthleteResultService.class), words)
-                .open(null, "RETURN", THE_DAY, null, null, null, null, null, "  ", null, null,
-                        redirect);
+        send(new EventSheetPost(THE_DAY).kind("RETURN").title("  ").withoutTheProgramme());
 
-        verify(events).markOnce(ATHLETE, THE_DAY, EventKind.RETURN, "Rientro", SportType.RUNNING);
+        verify(events).markOnce(ATHLETE, THE_DAY, EventKind.RETURN, "Rientro", null,
+                SportType.RUNNING, null, null);
     }
 
     /**
-     * <b>La regola sta in un posto solo.</b> Lo script nasconde i campi del programma leggendo
+     * <b>La regola sta in un posto solo.</b> Lo script sceglie i passi leggendo
      * {@code data-plan-kinds}, e quell'elenco lo scrive il controller filtrando
      * {@code deservesAPlan()}: un elenco battuto a mano dentro {@code app.js} sarebbe la metà che il
      * giorno in cui la regola cambia resta indietro — ed è già successo in questo file, dove il
@@ -199,22 +218,27 @@ class ARientroIsFixedWithoutAProgrammeTest {
         String script = read(Path.of("src/main/resources/static/js/app.js"))
                 .replaceAll("(?s)/\\*.*?\\*/", "")
                 .replaceAll("(?m)//[^\n]*", "");
-        int block = script.indexOf("function aggiorna(tipo)");
-        assertThat(block).as("il blocco che nasconde i campi del programma").isGreaterThan(0);
-        String body = script.substring(block, script.indexOf("})();", block));
+        int block = script.indexOf("function conProgramma(form)");
+        assertThat(block).as("la funzione che dice se il tipo scelto ha un programma")
+                .isGreaterThan(0);
+        String body = script.substring(block, script.indexOf("\n  }", block));
         assertThat(body)
                 .as("lo script legge l'elenco, non lo conosce")
                 .contains("getAttribute('data-plan-kinds')")
                 .doesNotContain("'RETURN'")
                 .doesNotContain("'SURGERY'");
 
-        String page = read(Path.of("src/main/resources/templates/training/programme.html"))
+        String sheet = read(Path.of("src/main/resources/templates/fragments/athlete-events.html"))
                 .replaceAll("(?s)<!--.*?-->", "");
-        assertThat(page)
-                .as("e il modulo glielo porta")
-                .contains("th:attr=\"data-plan-kinds=${planKinds}\"")
-                .as("i campi del programma restano nel markup: senza script si vedono e funzionano")
-                .contains("<div data-programme-plan-fields>");
+        assertThat(sheet)
+                .as("e il foglio glielo porta")
+                .contains("data-plan-kinds=${planKinds}")
+                .as("i passi del programma restano nel markup, e solo dove il server li ha chiesti")
+                .contains("<th:block th:if=\"${planSteps}\">");
+        int steps = sheet.indexOf("<th:block th:if=\"${planSteps}\">");
+        assertThat(sheet.indexOf("data-event-step=\"2\""))
+                .as("il passo 2 sta dentro quella condizione")
+                .isGreaterThan(steps);
     }
 
     private static String read(Path path) throws IOException {

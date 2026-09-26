@@ -1,18 +1,25 @@
 <!DOCTYPE html>
 <!--
-  Il programma di preparazione verso una gara.
+  «Gare, eventi e obiettivi»: le date segnate, i piani, e il programma verso una gara.
 
   "Deve generare un programma di 12 settimane, visionabili una ad una e chiedere feedback all'utente
   per poter fare modifiche."
 
-  UNA PAGINA SOLA E UN INDIRIZZO SOLO per le tre cose che si fanno qui - aprire un blocco, sfogliarlo,
-  correggerlo. Tre pagine sarebbero tre posti in cui ricordarsi di portare avanti il numero della
-  settimana, ed e' l'unica cosa che l'atleta non deve mai perdere mentre sfoglia.
+  LA PAGINA MOSTRA, IL FOGLIO MODIFICA. Dal 25/09 e' la pagina C del mock (docs/lavoro/mock-mobile,
+  05-05d): in cima il titolo e un comando solo, «Fissa una gara o un evento», che apre il foglio a
+  passi (fragments/athlete-events :: eventSheet); sotto, quello che c'e' - le gare segnate, i piani, e
+  il blocco aperto una settimana alla volta. Prima c'erano una carta di istruzioni in testa, il «+»
+  dentro la carta delle gare e un modulo lungo in fondo alla pagina: due porte per la stessa cosa.
+
+  UNA PAGINA SOLA E UN INDIRIZZO SOLO per le cose che si fanno qui - segnare una data, aprire un
+  blocco, sfogliarlo, correggerlo. Piu' pagine sarebbero piu' posti in cui ricordarsi di portare
+  avanti il numero della settimana, ed e' l'unica cosa che l'atleta non deve mai perdere mentre
+  sfoglia.
 
   NIENTE SCRIPT E NIENTE STILE IN LINEA, come ovunque: la Content-Security-Policy e' script-src
-  'self'; style-src 'self', e tutti e due sparirebbero senza una parola. Lo sfogliamento e' fatto di
-  link veri con ?settimana=N, quindi funziona anche prima che lo script arrivi, e ogni settimana ha
-  un indirizzo che si puo' mandare a qualcuno.
+  'self'; style-src 'self', e tutti e due sparirebbero senza una parola (NoTemplateCarriesInlineCodeTest).
+  Lo sfogliamento e' fatto di link veri con ?settimana=N, e il comando in cima e' un link a
+  ?aggiungi: senza script funziona tutto, e il foglio arriva aperto come un pannello sotto il comando.
 
   TUTTI I NUMERI QUI DENTRO SONO CALCOLATI, nessuna interazione con il modello. E' la ragione per cui
   il feedback si puo' premere quattro volte di fila senza che nessuno debba pensare a un budget.
@@ -26,20 +33,37 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/planned})}">Back.</div>
 
-
-    <div class="card">
+    <!--/* La testata della pagina, fuori da ogni carta: il titolo e una riga. .page-top e non
+         .page-head, che e' gia' la testata del check-up con regole sue. Gli avvisi stanno qui sotto:
+         alert-success e' il toast di casa, e l'errore della pagina (un piano gia' eliminato) resta
+         nella pagina - quelli del foglio stanno nel foglio. */-->
+    <header class="page-top">
         <h1 class="page-title" th:text="#{programme.heading}">Training programme</h1>
-        <p class="muted" th:text="#{programme.intro}">
-            Tell Hybrx where you are going. It works out the way there.
-        </p>
-
-        <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
-        <div class="alert alert-error" th:if="${programmeError}" th:text="#{${programmeError}}">
-            Something was wrong.
-        </div>
+        <p class="muted" th:text="#{programme.lead}">Your dates, and the way there.</p>
+    </header>
+    <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
+    <div class="alert alert-error" th:if="${programmeError}" th:text="#{${programmeError}}">
+        Something was wrong.
     </div>
 
-    <!--/* L'interruttore e' spento: si dice, invece di mostrare una pagina che non fa niente. */-->
+    <!--/*
+      ---------- il comando, e il foglio subito sotto ----------
+
+      UN COMANDO SOLO, sotto il titolo e nel flusso della pagina: e' la cosa che si viene a fare qui.
+      Un link e non un bottone: con lo script apre il foglio modale (data-sheet-open, e app.js ferma
+      la navigazione); senza, porta a ?aggiungi e il foglio arriva aperto dal server.
+
+      IL FOGLIO SUBITO SOTTO, fuori da ogni carta: senza script il foglio aperto e' un pannello nel
+      flusso (checkin.css, scripting: none), e deve stare sotto il comando che l'ha aperto, non in
+      fondo a una carta. Con lo script e' modale, e dove sta nel markup non si vede.
+    */-->
+    <a class="btn btn-primary programme-add" id="evento"
+       th:href="@{/programma(aggiungi=true)} + '#evento'" data-sheet-open="event-sheet"
+       th:text="#{programme.setup.heading}">Mark a race or an event</a>
+    <th:block th:replace="~{fragments/athlete-events :: eventSheet}"></th:block>
+
+    <!--/* L'interruttore e' spento: si dice, invece di mostrare una pagina che non fa niente. Il
+         foglio c'e' lo stesso, al solo passo 1: una data si segna anche senza programmi. */-->
     <div class="card" th:if="${!generatorOn}">
         <p class="muted" th:text="#{programme.off}">The plan generator is off.</p>
     </div>
@@ -48,37 +72,19 @@
       ---------- le gare segnate ----------
 
       "«Prepara una gara» deve diventare «Preparazione gare», e se aperto deve mostrare un recap
-      delle gare fissate e dei piani attualmente in essere."
-
-      La pagina era un modulo e basta. Con il nome al plurale la domanda che si prende in carico non
-      e' piu' "come apro un piano" ma "a che punto sono", e la risposta sono due elenchi: cosa ho
-      segnato, e cosa sto seguendo. Il modulo resta, sotto: e' una delle cose che si fanno qui, non
-      piu' l'unica.
+      delle gare fissate e dei piani attualmente in essere." La domanda che la pagina si prende in
+      carico e' "a che punto sono", e la risposta sono due elenchi: cosa ho segnato, e cosa sto
+      seguendo.
 
       LA STESSA RIGA DELLA HOME, frammento compreso. "Stesso formato di quello in homepage" era gia'
       stato chiesto una volta per le date segnate, ed e' la ragione per cui eventRow e' un frammento:
-      una seconda scrittura della stessa riga diverge al primo ritocco, e quello della home e' gia'
-      passato per tre correzioni - il formato della data, il conto dei giorni, e il fatto che
-      toccandola si apre la correzione invece del mese.
+      una seconda scrittura della stessa riga diverge al primo ritocco. E porta al modulo di
+      correzione e alla X: "togli l'opzione elimina gara da li', applica stessa X e modifica: IL BOX
+      DEVE ESSERE IDENTICO". Il "da dove" e' "programma", cosi' chi fa pulizia qui ci torna dentro.
 
-      E porta al modulo di correzione: e' anche il modo di togliere una gara doppia, che e' quello
-      che succede aprendo due volte lo stesso piano con lo stesso nome.
-    */-->
-    <!--/*
-      ---------- LA carta delle gare: si guardano, si correggono e se ne aggiunge una, tutto qui ----------
-
-      "Quando clicco modifica o aggiungi una gara o un evento deve aprirmi la schermata «gare e
-      obiettivi»."
-
-      Il modulo stava sulla home, dentro a un riquadro che si apriva in posto. Adesso e' qui, che e'
-      la pagina che porta il suo nome, e sulla home resta un collegamento. Una cosa sola in un posto
-      solo: prima la stessa gara si correggeva in due schermate diverse a seconda di dove la si era
-      incontrata.
-
-      SENZA th:if SULLA SEZIONE, e prima ce l'aveva: con zero gare segnate la carta spariva, e con
-      lei sparirebbe adesso anche l'unico modo di aggiungerne una - cioe' la carta si toglierebbe di
-      mezzo esattamente a chi ne ha bisogno. La condizione e' scesa sull'elenco, che e' la parte che
-      davvero puo' non avere niente da dire.
+      SENZA th:if SULLA SEZIONE: con zero gare la carta resta, e dice cosa fare. Il comando per
+      aggiungerne una sta in cima alla pagina; qui sopra l'elenco sta l'offerta del programma, che
+      arriva dopo aver segnato una gara con «Salva la data» (fragments/athlete-events :: eventOffer).
     */-->
     <section class="card programme-races" id="gare">
         <div class="card-head">
@@ -86,33 +92,14 @@
                 <h2 class="card-h" th:text="#{programme.races.heading}">Races you have marked</h2>
             </div>
         </div>
-        <!--/*
-          ---------- e il comando per toglierne una, che adesso e' dentro al riquadro ----------
-
-          "Opzione «elimina evento», sempre con richiesta di conferma."
-
-          C'era, ed e' rimasto; e' cambiato dove sta. Era un "Elimina la gara" a piena riga SOTTO al
-          riquadro, perche' il riquadro era un collegamento e un bottone dentro a un <a> e' markup
-          non valido. Il risultato era che la stessa gara si toglieva in due modi diversi a seconda
-          della pagina: qui con un bottone scritto, sulla home aprendo la correzione e scorrendo fino
-          a "Togli" in fondo al modulo.
-
-          "Togli l'opzione elimina gara da li', applica stessa X e modifica: IL BOX DEVE ESSERE
-          IDENTICO." E lo e' perche' e' lo stesso frammento - la X e la voce "Modifica" stanno dentro
-          eventRow, quindi non c'e' niente da tenere allineato fra questa pagina e la home.
-
-          Resta solo il "da dove": "programma" e non un indirizzo, cosi' chi sta facendo pulizia in
-          questo elenco ci torna dentro invece di atterrare sulla home.
-        */-->
+        <th:block th:replace="~{fragments/athlete-events :: eventOffer}"></th:block>
         <ul class="programme-race-list" th:if="${races != null and !races.isEmpty()}">
             <li class="programme-race-row" th:each="race : ${races}">
                 <th:block th:replace="~{fragments/week-strip :: eventRow(${race}, 'programma')}"></th:block>
             </li>
         </ul>
-
-        <!--/* Il riquadro che aggiunge una data, arrivato dalla home: il modulo e basta, le date
-             segnate le elenca la pagina qui sopra. */-->
-        <div th:replace="~{fragments/athlete-events :: athleteEvents}"></div>
+        <p class="muted" th:if="${races == null or races.isEmpty()}"
+           th:text="#{programme.races.empty}">No dates yet: add one above.</p>
     </section>
 
     <!--/*
@@ -123,21 +110,21 @@
       eliminare un piano di allenamento e conseguentemente tutti gli allenamenti programmati in quel
       piano devono sparire ovunque."
 
-      ERANO INVISIBILI, ed e' meta' del difetto. Aprire un piano nuovo abbandona quello di prima - un
-      blocco aperto alla volta - ma le sedute che il primo aveva gia' scritto in agenda restano dove
-      sono, deliberatamente: un programma che finisce non puo' cancellare le sedute che l'atleta ha
-      gia' davanti. Quella scelta prevedeva il piano che FINISCE, non quello che si SOSTITUISCE. Con
-      due programmi addosso allo stesso mese, il calendario mostrava un allenamento al giorno per
-      novembre intero e nessuna pagina diceva da dove venissero.
+      ERANO INVISIBILI, ed e' meta' del difetto. Aprire un piano nuovo abbandona quello di prima, ma le
+      sedute che il primo aveva gia' scritto in agenda restano dove sono, deliberatamente: un
+      programma che finisce non puo' cancellare le sedute che l'atleta ha gia' davanti. Con due
+      programmi addosso allo stesso mese il calendario mostrava un allenamento al giorno per novembre
+      intero, e nessuna pagina diceva da dove venissero.
 
-      IN CIMA E SEMPRE, in tutti e due i rami della pagina: chi ha il calendario pieno di piani
-      abbandonati NON ha un blocco aperto, quindi qui sotto trova il modulo per aprirne un altro. Se
-      l'elenco stesse dentro il ramo del programma, la persona che ne ha bisogno sarebbe l'unica a
-      non vederlo.
+      FUORI DAL RAMO DEL PROGRAMMA: chi ha il calendario pieno di piani abbandonati NON ha un blocco
+      aperto. Se l'elenco stesse dentro il ramo, la persona che ne ha bisogno sarebbe l'unica a non
+      vederlo.
 
-      E DICE I NUMERI, non solo i nomi: "42 allenamenti in calendario" e' l'informazione che fa
-      riconoscere il piano di troppo. Senza, l'elenco direbbe che ci sono tre piani e non quale dei
-      tre sta riempiendo il mese.
+      UNA RIGA COME QUELLE DELLO STORICO (src/main/resources/CLAUDE.md): l'obiettivo su una riga, sotto
+      la data e "in corso", a destra quanti allenamenti ha ancora in calendario - "42 allenamenti" e'
+      l'informazione che fa riconoscere il piano di troppo - e la X FUORI dal bottone che apre: un
+      bottone dentro a un bottone non e' markup valido. Toccando la riga si apre un foglio che si
+      legge e basta; eliminare e' la X, che funziona anche senza script.
     */-->
     <section class="card programme-plans" id="piani" th:if="${plans != null and !plans.isEmpty()}">
         <div class="card-head">
@@ -145,323 +132,69 @@
                 <h2 class="card-h" th:text="#{programme.plans.heading}">Your plans</h2>
             </div>
         </div>
-        <p class="muted" th:text="#{programme.plans.intro}">
-            Every plan writes its sessions into your calendar. Delete one and they go.
-        </p>
 
-        <ul class="programme-plan-list">
-            <li class="programme-plan" th:each="plan : ${plans}">
-                <div class="programme-plan-what">
-                    <p class="programme-plan-goal">
-                        <span th:with="key=${'programme.goal.' + plan.goalKey()}"
-                              th:text="${#messages.msg(key)}">Hyrox</span>
-                        <!--/* "In corso" e non un colore soltanto: dei tre piani in elenco uno solo
-                             e' quello che l'atleta sta seguendo, ed e' l'unico che eliminando si
-                             perde qualcosa di voluto. */-->
-                        <span class="programme-plan-now" th:if="${plan.active()}"
-                              th:text="#{programme.plans.active}">in corso</span>
-                    </p>
-                    <p class="programme-plan-when" th:text="#{programme.raceOn(${plan.raceLabel()})}">
-                        Race on 6 December 2026
-                    </p>
+        <ul class="record-list">
+            <li class="record-tile" th:each="plan : ${plans}" th:with="foglio='plan-' + ${plan.id()}">
+                <button class="record-open" type="button" th:attr="data-sheet-open=${foglio}">
+                    <span class="record-head">
+                        <span class="record-what" th:with="key=${'programme.goal.' + plan.goalKey()}"
+                              th:text="${#messages.msg(key)}">Marathon</span>
+                        <!--/* "In corso" e non un colore soltanto: dei piani in elenco uno solo e'
+                             quello che l'atleta sta seguendo, ed e' l'unico che eliminando si perde
+                             qualcosa di voluto. Testo nella riga piccola, non una pastiglia, e PRIMA
+                             della data: a 360 punti la riga piccola ha novanta punti, e il taglio
+                             con i puntini si prendeva proprio "in corso". La data intera sta nel
+                             foglio. */-->
+                        <span class="record-sub"><th:block th:if="${plan.active()}"><span class="programme-plan-now"
+                              th:text="#{programme.plans.active}">current</span> · </th:block><span
+                              th:text="${plan.raceLabel()}">6 December 2026</span></span>
+                    </span>
                     <!--/* Il conto passa da una chiave con choice: "1 allenamenti" arriva sullo
                          schermo di qualcuno il giorno in cui un piano ne tiene uno solo. */-->
-                    <p class="programme-plan-count" th:text="#{programme.plans.upcoming(${plan.upcoming()})}">
-                        42 sessions in your calendar
-                    </p>
-                    <p class="programme-plan-kept" th:if="${plan.done() > 0}"
-                       th:text="#{programme.plans.done(${plan.done()})}">
-                        3 already done; those stay.
-                    </p>
-                </div>
+                    <span class="record-state" th:text="#{programme.plans.upcoming(${plan.upcoming()})}">42 sessions</span>
+                </button>
                 <!--/*
-                  LA CONFERMA E' QUELLA DI CASA, con le sue parole.
-
-                  "Se uno schiaccia elimina mostra alert «eliminando questo piano di allenamento
-                  eliminerai tutti gli allenamenti correlati, sei sicuro?» e bottoni «no, tienilo» e
-                  «si, eliminalo»."
-
-                  Il dialogo esiste gia' ed e' uno per tutta l'applicazione (vedi layout.html): non
-                  si puo' scrivere un onclick, la policy lo scarterebbe senza dire niente. Quello che
-                  mancava erano le PAROLE dei due bottoni, che erano "Annulla" e "Conferma" per tutti.
-                  Qui arrivano dal bottone premuto - e restano scritte accanto alla domanda che
-                  accompagnano, invece che in un file di script.
+                  LA CONFERMA E' QUELLA DI CASA, con le sue parole: "se uno schiaccia elimina mostra
+                  alert «eliminando questo piano di allenamento eliminerai tutti gli allenamenti
+                  correlati, sei sicuro?» e bottoni «no, tienilo» e «si, eliminalo»". Il dialogo e' uno
+                  per tutta l'applicazione (layout.html); le parole arrivano dal bottone premuto.
                 */-->
-                <form th:action="@{/programma/elimina}" method="post" class="programme-plan-delete">
+                <form class="record-erase" th:action="@{/programma/elimina}" method="post">
                     <input type="hidden" name="piano" th:value="${plan.id()}">
-                    <button class="btn btn-danger" type="submit"
+                    <button class="orb-x" type="submit"
                             th:attr="data-confirm=#{programme.plans.confirm},
                                      data-confirm-yes=#{programme.plans.confirm.yes},
-                                     data-confirm-no=#{programme.plans.confirm.no}"
-                            th:text="#{programme.plans.delete}">Delete</button>
+                                     data-confirm-no=#{programme.plans.confirm.no},
+                                     aria-label=#{programme.plans.delete}">
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                    </button>
                 </form>
+                <!--/* Il foglio del piano si legge e basta: nessuna riga di salvataggio. */-->
+                <dialog class="checkin-dialog" th:id="${foglio}" th:attr="aria-label=#{programme.plans.heading}">
+                    <div class="checkin-form">
+                        <header class="checkin-dialog-head">
+                            <div>
+                                <p class="eyebrow" th:text="#{programme.plans.heading}">Your plans</p>
+                                <h2 th:with="key=${'programme.goal.' + plan.goalKey()}"
+                                    th:text="${#messages.msg(key)}">Marathon</h2>
+                            </div>
+                            <button class="orb-x" type="button" data-sheet-close
+                                    th:attr="aria-label=#{records.edit.close}">
+                                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                            </button>
+                        </header>
+                        <div class="record-sheet-body programme-plan-sheet">
+                            <p th:text="#{programme.raceOn(${plan.raceLabel()})}">Race on 6 December 2026</p>
+                            <p class="muted" th:if="${plan.done() > 0}"
+                               th:text="#{programme.plans.done(${plan.done()})}">3 already done; those stay.</p>
+                            <p class="muted" th:text="#{programme.plans.intro}">
+                                Every plan writes its sessions into your calendar.
+                            </p>
+                        </div>
+                    </div>
+                </dialog>
             </li>
         </ul>
-    </section>
-
-    <!--/*
-      ---------- il modulo, per chi non ha ancora un blocco ----------
-
-      "L'utente definisce la destinazione, Hybrx calcola il percorso." Cinque campi, e tre di questi
-      cinque sono il percorso: la gara decide la matematica, la data decide quante settimane ci sono,
-      e il chilometraggio di partenza decide da dove si parte - "il chilometraggio massimo gestito nel
-      mese precedente, per stabilire un punto di partenza sicuro senza impennate".
-
-      Il passo si chiede UNA VOLTA SOLA, sul chilometro secco, e da li' escono tutti gli altri:
-      fondo, soglia, ripetute, passo gara. Cinque domande sui cinque passi sarebbero cinque risposte
-      date a sentimento; questa e' una cosa che l'atleta ha davvero corso.
-    */-->
-    <section class="card" th:if="${generatorOn and cycle == null}">
-        <div class="card-head">
-            <div class="card-title-row">
-                <h2 class="card-h" th:text="#{programme.setup.heading}">Ask for a programme</h2>
-            </div>
-        </div>
-        <!--/* Il titolo dice cosa si fa qui, questa riga dice di quali date sta parlando - e sono
-             quattro casi molto diversi fra loro apposta: due aprono un programma e due no, quindi si
-             vede subito che il modulo serve anche a chi non ha nessuna gara da preparare. */-->
-        <p class="muted" th:text="#{programme.setup.heading.hint}">
-            For example a Hyrox, a test that matters, surgery, or getting back to racing.
-        </p>
-
-        <form class="programme-setup" th:action="@{/programma/apri}" method="post">
-            <!--/*
-              Arrivato dalla riga del calendario. L'id viaggia nascosto, cosi' il blocco nasce legato
-              alla gara che c'e' gia': una gara segnata e una gara preparata sono lo stesso giorno, e
-              due righe scollegate sono il modo in cui diventano due giorni diversi il giorno in cui
-              una delle due si sposta.
-            */-->
-            <th:block th:if="${fromEvent}">
-                <input type="hidden" name="eventId" th:value="${fromEvent.id()}">
-                <p class="alert alert-notice" th:text="#{programme.setup.forEvent(${fromEvent.title()})}">
-                    Building for your race.
-                </p>
-            </th:block>
-            <!--/*
-              ---------- la gara: prima di tutto, e in evidenza ----------
-
-              "Giorno della gara deve essere prima informazione da inserire, ed evidenziala un po' di
-              piu' altrimenti rischiamo che uno non la inserisca."
-
-              La data stava sotto le pastiglie della disciplina, e il campo aveva l'aspetto di tutti
-              gli altri: un rettangolo grigio in mezzo a una colonna di rettangoli grigi, con dentro
-              un valore gia' scritto. Un valore gia' scritto e' proprio il caso in cui un campo non si
-              tocca - si legge "13 dic 2026", sembra una risposta e si va avanti - e QUELLA data e'
-              l'unica cosa da cui esce tutto il resto: quante settimane ci sono, dove cade il taper,
-              quanto puo' allungarsi la base. Sbagliarla non da' errore, da' un programma sbagliato.
-
-              Quindi sale in cima e si prende una scatola sua, con il bordo dell'accento. Non e' una
-              decorazione: e' l'unico campo di questo modulo che non ha un valore di ripiego onesto,
-              e l'unico che nessun altro campo puo' correggere dopo.
-
-              E IL NOME. "Fai inserire un nome alla gara." Ha due ragioni e la seconda vale piu' della
-              prima: dodici settimane verso "MARATONA" sono un esercizio, dodici settimane verso "New
-              York" sono una gara - e, soprattutto, un nome piu' una data SONO una data segnata. Il
-              blocco la scrive sul calendario mentre si apre (vedi ProgrammeController.open), cosi'
-              la gara si vede nel mese, nella striscia della settimana e nei riquadri del coach senza
-              che l'atleta debba scriverla una seconda volta.
-            */-->
-            <fieldset class="programme-when">
-                <legend th:text="#{programme.setup.when}">Your race</legend>
-
-                <label for="race-on" th:text="#{event.field.day}">The day</label>
-                <input type="date" id="race-on" name="raceOn" required
-                       th:value="${suggestedRace}">
-                <!--/* Attaccata alla data e non in fondo al riquadro: parla di lei - "fra dodici
-                     settimane, se non la sposti" - e sotto al nome diceva la stessa frase a proposito
-                     del campo sbagliato. */-->
-                <p class="programme-help" th:text="#{programme.setup.raceOn.help}">
-                    Twelve weeks from today, unless you change it.
-                </p>
-
-                <!--/*
-                  Arrivando dal calendario il nome c'e' gia' e non si richiede: e' scritto sopra, nel
-                  riquadro che dice per quale gara si sta costruendo, e chiederlo di nuovo sarebbe il
-                  modo di ritrovarsi due nomi per la stessa domenica.
-                */-->
-                <th:block th:unless="${fromEvent}">
-                    <label for="race-name" th:text="#{event.field.title}">What do you call it</label>
-                    <input type="text" id="race-name" name="raceName" th:maxlength="${T(app.hybrx.dto.TextLimits).RACE_NAME}" required
-                           autocomplete="off"
-                           th:attr="placeholder=#{programme.setup.raceName.hint}">
-                </th:block>
-            </fieldset>
-
-            <!--/*
-              ---------- che cos'e' questa data ----------
-
-              "L'utente deve anche potersi preparare per un rientro nella corsa, un intervento o
-              qualsiasi altra cosa, quindi aggiungi queste opzioni anche li'." Sono i cinque valori di
-              EventKind, gli stessi del riquadro delle date segnate: gara, test, rientro, intervento,
-              altro.
-
-              E NON TUTTE APRONO UN PROGRAMMA. EventKind.deservesAPlan() lo dice da prima di questo
-              modulo, con la sua ragione accanto: davanti a una gara e a un test ci si allena, mentre
-              un intervento e' una data DA CUI ci si allontana e un rientro un punto da cui si
-              riparte piano - e offrire dodici settimane di preparazione a chi ha appena segnato
-              un'operazione e' il tipo di domanda che fa chiudere l'applicazione. Quindi su quei tre
-              questo modulo fa una cosa sola, e la fa bene: fissa la data.
-
-              LA REGOLA STA IN JAVA, E QUI CI ARRIVA. data-plan-kinds e' l'elenco dei tipi che un
-              programma ce l'hanno, scritto dal controller leggendo deservesAPlan(): app.js nasconde i
-              campi del programma per tutti gli altri. Senza, la stessa regola starebbe in due posti e
-              il giorno in cui cambia ne cambierebbe una sola - e' il motivo per cui il server decide
-              comunque, da solo, senza fidarsi di cosa era visibile sullo schermo.
-
-              I CAMPI RESTANO NEL MARKUP e li nasconde lo script, come la disciplina nel modulo delle
-              date: senza JavaScript si vedono tutti e funziona lo stesso, perche' a decidere e' il
-              controller e non cosa era acceso.
-            */-->
-            <label for="setup-kind" th:text="#{event.field.kind}">What is it</label>
-            <select id="setup-kind" name="kind" required data-programme-kind
-                    th:attr="data-plan-kinds=${planKinds}">
-                <option th:each="k : ${T(app.hybrx.model.EventKind).values()}"
-                        th:value="${k.name()}"
-                        th:selected="${fromEvent != null
-                                       ? k.name() == fromEvent.kind().name()
-                                       : k.name() == 'RACE'}"
-                        th:text="#{'event.kind.' + ${k.messageSuffix()}}">Race</option>
-            </select>
-            <p class="programme-help" th:text="#{programme.setup.kind.help}">
-                A race or a test gets a programme. Anything else just goes on the calendar.
-            </p>
-
-            <div data-programme-plan-fields>
-
-            <fieldset class="programme-goals">
-                <legend th:text="#{programme.setup.goal}">Which race</legend>
-                <label class="programme-goal" th:each="goal, it : ${goals}">
-                    <input type="radio" name="goal" th:value="${goal.name()}"
-                           th:checked="${it.first}">
-                    <span th:with="key=${'programme.goal.' + goal.messageSuffix()}"
-                          th:text="${#messages.msg(key)}">Marathon</span>
-                </label>
-            </fieldset>
-
-            <!--/*
-              PASTIGLIE E NON UN CAMPO NUMERICO. Era <input type="number">, e su un telefono un
-              campo numerico e' una tastiera che si apre, copre meta' schermo e va chiusa - per
-              scegliere fra pochi valori. Qui si tocca una volta e basta, e i valori possibili si
-              vedono senza doverli indovinare.
-
-              DA DUE A SETTE, non da tre a sei: "io mi alleno 6 giorni settimanali ad esempio, e chi
-              prepara gare difficilmente sta sotto i 5". L'intervallo vecchio sbagliava da tutte e due
-              le parti - tagliava fuori il sette, che e' quello di chi corre davvero tanto, e offriva
-              un tre che per una maratona e' il minimo assoluto.
-
-              E IL RIPIEGO E' CINQUE, non quattro. Questa pagina si chiama "prepara una gara": chi
-              ci arriva e' gia' dentro alla frase dell'atleta, e un valore preselezionato piu' basso
-              di quello che quasi tutti sceglierebbero e' un valore che quasi tutti devono correggere.
-            */-->
-            <fieldset class="programme-days-choice">
-                <legend th:text="#{programme.setup.days}">Days a week</legend>
-                <label class="programme-pill" th:each="n : ${#numbers.sequence(2, 7)}">
-                    <input type="radio" name="daysPerWeek" th:value="${n}"
-                           th:checked="${n == 5}">
-                    <span th:text="${n}">5</span>
-                </label>
-            </fieldset>
-
-            <!--/*
-              ---------- i giorni in cui non si puo' ----------
-
-              "I giorni in cui non puoi deve chiederlo qua, non dopo aver fatto il programma."
-
-              Aveva ragione, e non era una questione di comodita': questi giorni decidono DOVE cadono
-              le sedute gia' della prima settimana generata. Chiederli dopo vuol dire mostrare dodici
-              settimane costruite su un'ipotesi - che l'atleta sia libero tutti i giorni - e poi
-              chiedergli se per caso l'ipotesi era sbagliata. Il primo programma che si vede e' quello
-              che si giudica, e va costruito su quello che si e' gia' detto.
-
-              Subito sotto il numero di allenamenti perche' sono la stessa domanda vista da due lati:
-              quante volte, e quando no.
-            */-->
-            <fieldset class="programme-days-off">
-                <legend th:text="#{programme.days.heading}">Days you cannot train</legend>
-                <label th:each="d : ${weekdays}" class="programme-pill">
-                    <input type="checkbox" name="off" th:value="${d.id()}">
-                    <span th:text="${d.label()}">Mon</span>
-                </label>
-            </fieldset>
-
-            <!--/*
-              ---------- il passo, in due campi ----------
-
-              UN CAMPO SOLO NON SI POTEVA COMPILARE. Il segnaposto diceva "4:45" e inputmode="numeric"
-              apre il tastierino del telefono, che NON HA I DUE PUNTI: l'atleta ha scritto "430"
-              intendendo 4:30, e il lettore capiva 430 secondi, cioe' 7:10 al chilometro. Non un
-              errore visibile - un programma intero scritto su un passo sbagliato di due minuti e
-              mezzo, senza che niente lo dicesse.
-
-              Due campi e i due punti disegnati in mezzo: si scrive con il tastierino che il telefono
-              apre davvero, e non c'e' piu' niente da interpretare. E' la stessa lezione dei
-              chilometri con la virgola, un passo piu' avanti: li' si accettava una seconda forma,
-              qui la forma ambigua non esiste proprio.
-            */-->
-            <label for="pace-min" th:text="#{programme.setup.pace}">Flat 1 km pace</label>
-            <div class="programme-pace">
-                <input type="number" id="pace-min" name="paceMin" inputmode="numeric"
-                       min="2" max="12" step="1" placeholder="4"
-                       th:attr="aria-label=#{programme.setup.pace.min}">
-                <span class="programme-pace-sep" aria-hidden="true">:</span>
-                <input type="number" id="pace-sec" name="paceSec" inputmode="numeric"
-                       min="0" max="59" step="1" placeholder="45"
-                       th:attr="aria-label=#{programme.setup.pace.sec}">
-            </div>
-            <p class="programme-help" th:text="#{programme.setup.pace.help}">
-                What you can run one flat kilometre in. Everything else is worked out from it.
-            </p>
-
-            <!--/*
-              ---------- da questa settimana o dalla prossima ----------
-
-              "Se programmo per una gara e ho gia' una settimana programmata deve chiedermi se
-              modificare e partire dalla settimana gia' programmata/in corso o se far partire
-              l'allenamento dalla fine di quella settimana."
-
-              COMPARE SOLO SE C'E' QUALCOSA DA PERDERE. Con la settimana vuota la domanda sarebbe una
-              scelta fra una risposta giusta e una identica, e un modulo che fa domande inutili si
-              impara a compilarlo senza leggerle - che e' come si sbaglia poi quella che conta.
-
-              Il valore di ripiego e' "da questa", non "dalla prossima": chi ha appena deciso di
-              preparare una gara vuole cominciare adesso, e rimandare di una settimana e' la scelta
-              piu' prudente ma anche quella che nessuno intende quando apre questo modulo.
-
-              DUE PAROLE E DUE PASTIGLIE, come le altre due scelte del modulo. Erano due frasi intere
-              in due righe impilate - "parti da qui, e riscrivila" e "lasciala com'e', parti da
-              lunedi'" - e la seconda andava a capo. L'atleta le ha riscritte lui: "riscrivila o parti
-              da lunedi'". La domanda sta gia' tutta nella legenda sopra, quindi le risposte devono
-              dire solo cio' che le distingue - ripeterla dentro ogni voce e' quello che le faceva
-              diventare frasi.
-            */-->
-            <fieldset class="programme-start" th:if="${weekAlreadyPlanned}">
-                <legend th:text="#{programme.setup.start}">You already have this week planned</legend>
-                <label class="programme-pill">
-                    <input type="radio" name="start" value="now" checked>
-                    <span th:text="#{programme.setup.start.now}">Rewrite it</span>
-                </label>
-                <label class="programme-pill">
-                    <input type="radio" name="start" value="next">
-                    <span th:text="#{programme.setup.start.next}">Start on Monday</span>
-                </label>
-            </fieldset>
-
-            <label for="baseline" th:text="#{programme.setup.baseline}">Highest week lately</label>
-            <input type="text" id="baseline" name="baselineKm" inputmode="decimal" th:maxlength="${T(app.hybrx.dto.TextLimits).BASELINE_KM}"
-                   th:placeholder="#{programme.setup.baseline.hint}">
-            <p class="programme-help" th:text="#{programme.setup.baseline.help}">
-                So week one is not a jump.
-            </p>
-
-            </div>
-
-            <!--/* Due parole diverse per due cose diverse: "costruisci il programma" su una gara,
-                 "fissa la data" su un rientro. Il ripiego e' la prima, cioe' quello che il modulo fa
-                 senza script e quello per cui ci si arriva quasi sempre. */-->
-            <button class="btn btn-primary" type="submit" data-programme-submit
-                    th:attr="data-mark-label=#{programme.setup.submit.mark}"
-                    th:text="#{programme.setup.submit}">Build my programme</button>
-        </form>
     </section>
 
     <!--/*

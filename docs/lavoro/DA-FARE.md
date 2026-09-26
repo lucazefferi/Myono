@@ -1000,7 +1000,8 @@ solo caricando a mano il `.FIT`.
 
 ## 23. L'applicazione più da telefono: il mock completo, dalla proposta C
 
-**Stato:** in lista il 25/09. **Scelta la direzione, non ancora l'ordine né il via.** Luca, sui tre
+**Stato:** in corso dal 25/09: **il primo taglio, la pagina C, è fatto** (sotto). In lista il 25/09 con la
+direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
 mi piace molto»*, e subito dopo il mock di tutta l'applicazione, *«più user friendly, gradevole
 all'occhio, meno esperienza gestionale ma più esperienza mobile»*.
@@ -1015,6 +1016,8 @@ foglio «Aggiungi una gara, evento o obiettivo», quindi di moduli per una data 
 si cambia nel `README.md`, ogni schermata in `SCHERMATE.md`, le immagini in `img/`. Com'erano le
 pagine prima è fotografato in `docs/archivio/2026-09-25-pagine-prima-del-mock.md`, e il loro codice
 è il commit `fececa7` di `main`.
+
+**Il piano di lavoro** è [`mock-mobile/PIANO.md`](mock-mobile/PIANO.md) (25/09): il ramo staccato da `main`, l'ordine dei tagli, i default decisi. Luca, 25/09: *«vanno bene i default, procedi con la home dopo»*.
 
 **Come si farebbe.** Una pagina alla volta, non tutto insieme: ogni pagina è un commit con la sua
 prova e il suo controllo a occhio nei due temi (skill `controllo-ui`), perché riscrivere trenta
@@ -1035,6 +1038,41 @@ che è la pagina dove il guadagno si vede di più (da circa 4.800 punti di altez
 
 **Se non si fa.** L'applicazione resta com'è: funziona, ma ogni pagina si apre con un paragrafo di
 istruzioni, i moduli stanno dentro le pagine, e la home si scorre per quindici riquadri.
+
+**Primo taglio, fatto il 25/09: «Gare, eventi e obiettivi».** La pagina `/programma` mostra e il
+foglio modifica: il titolo con una riga, un comando «Fissa una gara o un evento», il foglio a tre
+passi (`fragments/athlete-events :: eventSheet`) con due indirizzi (`/events` e `/programma/apri`,
+stessi nomi dei campi), la carta delle gare come prima, i piani come righe con la X. Il perché e i
+compromessi sono in `docs/DECISIONI.md`, 2026-09-25 (28). Con i default del piano: «Salva la data»
+come secondo comando, il comando nel flusso e non fisso sopra la barra, la X sulla riga del piano
+(non «Elimina» nel foglio), la data in sola lettura arrivando da una gara, il riepilogo senza
+articolo, home e storico con le loro parole di oggi.
+
+**In lista dopo il primo taglio**, ognuna con il perché e cosa succede se non si fa:
+- **Un limite di frequenza su `/programma/apri`.** `/events` ce l'ha (`app.ratelimit.events-per-hour`),
+  «Costruisci il programma» no: ogni invio apre un blocco e scrive una data. *Se non si fa:* uno
+  script con la sessione può aprire blocchi senza tetto; niente modello di mezzo, quindi niente
+  costo, ma righe senza limite.
+- **I valori scritti non tornano dopo un rifiuto.** Il foglio si riapre al passo giusto con la frase,
+  ma i campi sono vuoti (o al ripiego): nome, giorni no, passo. *Se non si fa:* chi sbaglia la data
+  al passo 3 riscrive tutto.
+- **I dettagli su una riga riusata.** «Costruisci» passa da `markOnce`, che una gara con lo stesso
+  giorno e lo stesso nome la riusa com'è: disciplina, ora, durata e nota scritte nella piega non
+  arrivano. *Se non si fa:* si correggono dalla penna della riga, a mano.
+- **Gli errori di correzione e di risultato aprono il foglio d'aggiunta.** `eventError` lo usano
+  anche la correzione di una gara e il risultato (solo in casi rari: un nome di soli spazi, una gara
+  che non c'è più), e riapre il foglio «Fissa una gara» al passo 1 con quella frase. *Se non si fa:*
+  in quei due casi la frase giusta compare nel foglio sbagliato; toccarli cambia anche la home.
+- **«Preparala» con un blocco aperto.** L'offerta compare anche a chi ha già un programma in corso, e
+  porta a una pagina dove il foglio non ha i passi del programma. *Se non si fa:* un tocco che non
+  porta dove promette.
+- **Le parole di home e storico.** Il comando lì dice ancora «Aggiungi una gara, evento o
+  obiettivo», il foglio «Fissa una gara o un evento». *Se non si fa:* due nomi per la stessa cosa,
+  finché quelle pagine non passano dal mock.
+- **La riga di un piano a 360 punti.** «108 allenamenti» a destra lascia al nome e alla riga piccola
+  novanta punti: «Mezza m…», «in corso · …». Il foglio del piano ha tutto, ma la riga dice poco. Da
+  decidere: una data corta dal server, o il numero nella riga piccola e lo stato a destra come nel
+  mock. *Se non si fa:* si legge toccando.
 
 ---
 
@@ -1068,7 +1106,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
-| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta, dalla C. Da decidere: l'ordine, il menu, cosa resta in home | — | in lista (25/09) |
+| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09)**, poi la home. Da decidere: il menu, cosa resta in home; e le voci rimaste dal primo taglio (§23) | — | in corso (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
@@ -1088,6 +1126,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.11** | «L'ho fatta un altro giorno», un giorno già passato | **in sospeso per Davide** (24/09): vedi §13.11 | Davide decide se chiude la seduta |
 | **13.12** | Dove finisce il consiglio generico sul cibo | **deciso da Davide e fatto** (25/09): vedi §13.12 | — |
 | **13.13** | Conferma dell'email prima di entrare | **in lista** (25/09): vedi §13.13 | un fornitore email (lo stesso della §13.8) e la decisione sull'attivazione a mano |
+| **13.14** | Il passo del Totale dei lap, con lap senza distanza | **in lista** (25/09): vedi §13.14 | — |
 
 ### Le due voci ferme, per esteso
 
@@ -1364,6 +1403,24 @@ o sparisce?
 
 **Se non si fa.** Un indirizzo scritto male o di qualcun altro diventa un account, e il controllo è
 solo l'attivazione a mano - che regge finché la beta è chiusa.
+
+### 13.14 Il passo del Totale dei lap, con lap senza distanza — *in lista (25/09)*
+
+**Cos'è.** Trovato il 25/09 confrontando il mock con i commit di quel giorno; Luca: *«passo sbagliato
+mettilo in lista»*. Nella carta «Lap» di un'attività, `ActivityLaps.totalPace()` divide il tempo di
+**tutti** i lap (`totalSeconds()`) per la distanza dei soli lap che ce l'hanno (`totalMeters()` conta
+zero quelli senza). Dal 25/09 i lap arrivano anche dal telefono (7bab415), e un lap del telefono può
+non avere la distanza: allora il Totale mostra una distanza parziale e un passo più lento del vero.
+Con i lap del .FIT e di Strava non succede, perché la distanza c'è sempre.
+
+**Come si farebbe.** Il passo del Totale sul tempo e sulla distanza dei soli lap che hanno una
+distanza, oppure niente passo (e «—» nella distanza) quando anche un solo lap non ce l'ha; da
+scegliere guardando cosa fa Garmin. Una prova con due lap, uno senza distanza. Nello stesso commit, il
+commento di `activity/detail.html` (riga 144) che dice ancora che i lap «arrivano dal .FIT o da
+Strava»: dal 7bab415 arrivano anche dal telefono.
+
+**Se non si fa.** Chi importa dal telefono un allenamento con qualche lap senza distanza legge nel
+Totale un passo sbagliato, senza niente che lo segnali.
 
 ### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 

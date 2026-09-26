@@ -171,11 +171,16 @@ class TheProgrammePageRendersTest {
     void thePlansRenderWithTheirNumbers() {
         String html = render(6);
 
-        assertThat(html).contains("programme-plan-list");
-        assertThat(html)
+        String plans = html.substring(html.indexOf("id=\"piani\""));
+        assertThat(plans)
+                .as("dal 25/09 i piani sono righe come quelle dello storico")
+                .contains("record-list")
+                .contains("record-tile")
+                .doesNotContain("programme-plan-list");
+        assertThat(plans)
                 .as("il conto che fa riconoscere il piano di troppo, accordato col numero")
-                .contains("42 allenamenti in calendario")
-                .contains("1 allenamento in calendario");
+                .contains("42 allenamenti")
+                .contains("1 allenamento<");
         assertThat(html)
                 .as("e le parole arrivano risolte, non come chiavi")
                 .doesNotContain("programme.plans.")
@@ -185,7 +190,7 @@ class TheProgrammePageRendersTest {
                 .contains("Sei sicuro?")
                 .contains("Sì, eliminalo")
                 .contains("No, tienilo");
-        assertThat(html)
+        assertThat(plans)
                 .as("uno solo dei due e' quello in corso")
                 .containsOnlyOnce("programme-plan-now");
     }

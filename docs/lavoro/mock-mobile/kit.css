@@ -38,6 +38,8 @@ body.mm { background: var(--bg); color: var(--ink); }
 button.mm-round { margin: 0; padding: 0; border: 1px solid var(--accent-line); border-radius: 50%; }
 .mm-round svg { width: 20px; height: 20px; }
 .mm-round.is-quiet { color: var(--mut); }
+/* Un segno scritto come carattere («?», «−») senza il cerchio sparirebbe a 16px. */
+.mm-round { font-size: 21px; font-weight: 600; line-height: 1; }
 
 /* ---------- le sezioni ---------- */
 .mm-sec { margin: 26px 16px 0; }
@@ -148,7 +150,9 @@ button.mm-round { margin: 0; padding: 0; border: 1px solid var(--accent-line); b
 .mm-pills.c3 { grid-template-columns: repeat(3, 1fr); }
 .mm-pills.c5 { grid-template-columns: repeat(5, 1fr); }
 .mm-pills.c6 { grid-template-columns: repeat(6, 1fr); }
-.mm-pills.c7 { grid-template-columns: repeat(7, 1fr); gap: 5px; }
+/* I giorni della settimana sono quattro più tre, come .programme-days-off: sette in fila a 360 px
+   scendono sotto i 44 px di bersaglio. */
+.mm-pills.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .mm-pill { display: grid; place-items: center; min-height: 46px; padding: 0 4px; border-radius: 999px; border: 1px solid var(--line-soft); --solid: var(--field); background: var(--metal-face); font-family: var(--cond); font-size: 12.5px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
 .mm-pill.is-on { border-color: var(--accent-line); color: var(--accent-text); }
 .mm-pill.is-big { min-height: 64px; border-radius: 16px; font-size: 22px; letter-spacing: 0; text-transform: none; font-family: var(--sans); }
@@ -200,7 +204,7 @@ svg.i { width: 20px; height: 20px; }
 /* ---------- l'invito che si chiude: uno solo, in home, mai ripetuto su ogni pagina ---------- */
 .mm-nudge { display: flex; align-items: center; gap: 10px; margin: 12px 16px 0; padding: 10px 10px 10px 14px; border-radius: 14px; border: 1px solid var(--accent-line); background: var(--accent-soft); font-size: 14px; }
 .mm-nudge p { flex: 1; margin: 0; line-height: 1.35; }
-.mm-nudge .mm-round { color: var(--mut); }
+/* La × che chiude è nell'accento come ogni X dell'app; .is-quiet vale per il «?», mai per la ×. */
 
 /* ---------- la condizione, in testa alla home ---------- */
 .mm-hero { display: flex; align-items: center; gap: 18px; }

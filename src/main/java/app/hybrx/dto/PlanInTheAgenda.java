@@ -44,9 +44,4 @@ public record PlanInTheAgenda(
     public String goalKey() {
         return goal.messageSuffix();
     }
-
-    /** Se questo piano non tiene più niente in agenda: l'elenco lo dice invece di mostrare «0». */
-    public boolean isEmpty() {
-        return upcoming == 0;
-    }
 }

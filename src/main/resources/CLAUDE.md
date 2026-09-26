@@ -80,6 +80,25 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
 - **Due moduli in un foglio sono fratelli, mai annidati**, e il salva in fondo manda il suo per
   attributo (`form="..."`), perche' la barra sta sotto al corpo che scorre.
 
+**Un foglio a passi e' un foglio solo, completo nel markup.** Il primo e' «Fissa una gara o un
+evento» (`fragments/athlete-events :: eventSheet`, 25/09): tre `fieldset.event-step`, un modulo, due
+indirizzi (il secondo per `formaction`).
+
+- **Senza script funziona**: i passi si vedono tutti, una piega con dentro campi limitati nasce
+  aperta, e il foglio che il server manda aperto (`open`, con `data-sheet-autoopen`) e' un pannello
+  nel flusso sotto al comando (`checkin.css`, `scripting: none`). Con lo script lo stesso foglio non
+  si disegna finche' `app.js` non lo riapre modale: niente sfarfallio.
+- **Lo script mostra un passo e sceglie i comandi**; la validazione e' sul clic, un passo alla
+  volta, con `hybrxShowInvalid` (la frase sotto al campo, mai `reportValidity`), e `formNoValidate`
+  sui bottoni che inviano lo mette lui: nel markup toglierebbe la validazione proprio a chi non ha lo
+  script.
+- **Il server decide i passi**: quali ci sono (`planSteps`), da quale si parte
+  (`data-event-step-first`), quali tipi li hanno (`data-plan-kinds`, da `EventKind.deservesAPlan()`).
+  Nessun elenco di valori scritto nello script.
+- **Il riepilogo e' l'eccezione a «il contenuto lo scrive il server»**: lo compone lo script da
+  quello che si e' appena scelto, con le frasi e i segnaposto che il server lascia sul markup
+  (`%DAY%`, non `__DAY__`: fra due trattini bassi Thymeleaf vede una sua espressione e la valuta).
+
 **Il salva dice che sta salvando, e poi la spunta.** `Salvataggio…` al posto della parola e
 `.checkin-save-mark` che si scopre: `is-saving` sul bottone, in **cattura** e **senza fermare
 l'invio** — un bottone disabilitato prima che il modulo parta e' il modo classico di non spedire

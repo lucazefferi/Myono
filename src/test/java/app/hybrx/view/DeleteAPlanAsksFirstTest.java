@@ -51,31 +51,32 @@ class DeleteAPlanAsksFirstTest {
     }
 
     /**
-     * <b>L'elenco sta prima dei due rami della pagina</b>, ed è la cosa meno ovvia di tutte.
+     * <b>L'elenco sta fuori dal ramo del programma</b>, ed è la cosa meno ovvia di tutte.
      *
-     * <p>{@code /programma} mostra il modulo a chi non ha un blocco aperto e il programma a chi ce
-     * l'ha. Chi si ritrova il calendario pieno di piani sovrapposti è, quasi sempre, nel primo caso:
-     * i suoi piani sono tutti abbandonati, quindi la pagina gli mostrerebbe il modulo per aprirne un
-     * altro e nient'altro. Un elenco scritto dentro il ramo del programma sarebbe invisibile
-     * esattamente alla persona per cui esiste.
+     * <p>Chi si ritrova il calendario pieno di piani sovrapposti è, quasi sempre, senza un blocco
+     * aperto: i suoi piani sono tutti abbandonati. Un elenco scritto dentro il ramo del programma
+     * sarebbe invisibile esattamente alla persona per cui esiste.
      *
-     * <p>Si verifica sulla posizione perché è l'unica cosa che una prova può leggere: la sezione
-     * compare <i>prima</i> di tutti e due i {@code th:if} che aprono i rami.
+     * <p>Dal 25/09 il secondo ramo - il modulo per chi non ha un blocco - non c'è più: il modulo è il
+     * foglio «Fissa una gara o un evento», sotto il comando in cima. Resta la metà che conta:
+     * l'elenco viene prima del {@code th:if} che apre il programma.
      */
     @Test
-    @DisplayName("l'elenco dei piani si vede in tutti e due i rami della pagina")
+    @DisplayName("l'elenco dei piani si vede anche senza un blocco aperto")
     void theListIsOutsideBothBranches() throws IOException {
         String page = read(PAGE);
 
         int list = page.indexOf("id=\"piani\"");
-        int form = page.indexOf("${generatorOn and cycle == null}");
         int programme = page.indexOf("${generatorOn and cycle != null");
 
         assertThat(list).as("l'elenco c'e'").isNotNegative();
-        assertThat(form).isNotNegative();
         assertThat(programme).isNotNegative();
-        assertThat(list).as("prima del modulo").isLessThan(form);
-        assertThat(list).as("e prima del programma").isLessThan(programme);
+        assertThat(list).as("prima del programma").isLessThan(programme);
+        assertThat(page)
+                .as("e il modulo in pagina non c'e' piu': e' il foglio sotto il comando")
+                .doesNotContain("${generatorOn and cycle == null}")
+                .doesNotContain("/programma/apri")
+                .contains("~{fragments/athlete-events :: eventSheet}");
     }
 
     /**
@@ -171,8 +172,17 @@ class DeleteAPlanAsksFirstTest {
     void theCountsAgreeWithTheirNumber() {
         ResourceBundle italian = ResourceBundle.getBundle("messages", Locale.ITALIAN);
 
-        assertThat(format(italian, "programme.plans.upcoming", 1)).contains("1 allenamento");
-        assertThat(format(italian, "programme.plans.upcoming", 42)).contains("42 allenamenti");
+        assertThat(format(italian, "programme.plans.upcoming", 0))
+                .as("corto come gli altri: la colonna di destra della riga ha una larghezza sola, e"
+                        + " «nessun allenamento» a 360 punti lasciava al nome del piano cinque lettere")
+                .isEqualTo("0 allenamenti");
+        assertThat(format(italian, "programme.plans.upcoming", 1)).isEqualTo("1 allenamento");
+        assertThat(format(italian, "programme.plans.upcoming", 42)).isEqualTo("42 allenamenti");
+        ResourceBundle english = ResourceBundle.getBundle("messages", Locale.ENGLISH);
+        assertThat(new java.text.MessageFormat(english.getString("programme.plans.upcoming"),
+                Locale.ENGLISH).format(new Object[] {1})).isEqualTo("1 session");
+        assertThat(new java.text.MessageFormat(english.getString("programme.plans.upcoming"),
+                Locale.ENGLISH).format(new Object[] {42})).isEqualTo("42 sessions");
         assertThat(format(italian, "programme.plans.done", 1)).contains("1 già fatto");
         assertThat(format(italian, "programme.plans.done", 3)).contains("3 già fatti");
         assertThat(format(italian, "planned.plans.many", 2)).contains("2 piani");

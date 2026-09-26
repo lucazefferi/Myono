@@ -48,7 +48,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 |---|---|---|
 | [`DA-FARE.md`](lavoro/DA-FARE.md) | l'unica lista di quello che è deciso e non ancora fatto; in fondo la tabella promemoria e il memo dello scan | quando si decide con Luca; una voce esce quando è fatta, e il perché va in `DECISIONI.md` |
 | [`SCAN-PRODUZIONE.md`](lavoro/SCAN-PRODUZIONE.md) | i difetti trovati dallo scan di produzione, voce per voce, con lo stato | a ogni giro dello scan, e nel commit che chiude una voce (insieme al memo in `DA-FARE.md`) |
-| [`mock-mobile/`](lavoro/mock-mobile/README.md) | la proposta del 25/09 per un'applicazione più da telefono: le regole del disegno, cosa si tiene e cosa si cambia, e le schermate di tutte le pagine ([`SCHERMATE.md`](lavoro/mock-mobile/SCHERMATE.md)). Non è codice: è il mock della §23 di `DA-FARE.md` | quando la proposta cambia; quando una pagina passa nel codice, la sua riga di `SCHERMATE.md` lo dice |
+| [`mock-mobile/`](lavoro/mock-mobile/README.md) | la proposta del 25/09 per un'applicazione più da telefono: le regole del disegno, cosa si tiene e cosa si cambia, e le schermate di tutte le pagine ([`SCHERMATE.md`](lavoro/mock-mobile/SCHERMATE.md)) e il piano di lavoro per portarle nel codice ([`PIANO.md`](lavoro/mock-mobile/PIANO.md)). Non è codice: è il mock della §23 di `DA-FARE.md` | quando la proposta cambia; quando una pagina passa nel codice, la sua riga di `SCHERMATE.md` lo dice |
 
 **Le decisioni** — registro
 

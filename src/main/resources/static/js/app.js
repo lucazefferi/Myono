@@ -171,17 +171,27 @@
   /*
    * Il foglio che deve essere gia' aperto quando la pagina arriva.
    *
-   * Due casi, e tutti e due li decide il SERVER: un invio rifiutato - l'errore sta dentro al
-   * foglio, e un errore dentro a un foglio chiuso non lo legge nessuno - e un comando premuto
-   * sull'altra schermata (?aggiungi dalla home), dove chiedere di premerlo di nuovo e' cerimonia.
+   * Tre casi, e tutti li decide il SERVER: un invio rifiutato - l'errore sta dentro al foglio, e un
+   * errore dentro a un foglio chiuso non lo legge nessuno - un comando premuto sull'altra schermata
+   * (?aggiungi dalla home), dove chiedere di premerlo di nuovo e' cerimonia, e «Preparala» su una
+   * gara appena segnata (?evento), che porta ai passi del programma.
    *
-   * Un foglio che si apre da solo e' aggressivo e qui e' voluto in questi due casi soltanto: sono
-   * i due in cui l'atleta ha gia' chiesto quel modulo. Una schermata vuota NON lo apre - la si
-   * guarda, e il comando e' li'.
+   * Un foglio che si apre da solo e' aggressivo e qui e' voluto in questi casi soltanto: sono quelli
+   * in cui l'atleta ha gia' chiesto quel modulo. Una schermata vuota NON lo apre - la si guarda, e
+   * il comando e' li'.
+   *
+   * IL SERVER LO MANDA GIA' APERTO (l'attributo open), per chi non ha lo script: li' e' un pannello
+   * nel flusso della pagina, sotto il comando (checkin.css, scripting: none). Qui diventa modale -
+   * con lo sfondo, la trappola del fuoco e Escape - e fino a questo momento checkin.css non lo
+   * disegna (scripting: enabled), quindi non c'e' l'istante in cui compare in mezzo alla pagina.
+   * removeAttribute e non close(): close() lascerebbe in coda un evento close, e chi ascolta la
+   * chiusura crederebbe che l'atleta l'abbia chiuso.
    */
   function apriQuelloMarcato() {
     var marcato = document.querySelector('[data-sheet-autoopen]');
-    if (marcato && typeof marcato.showModal === 'function' && !marcato.open) marcato.showModal();
+    if (!marcato || typeof marcato.showModal !== 'function') return;
+    marcato.removeAttribute('open');
+    marcato.showModal();
   }
 
   if (document.readyState === 'loading') {
@@ -1136,6 +1146,16 @@
    */
   window.hybrxRefuses = function (form, submitter) {
     return form.noValidate && !(submitter && submitter.formNoValidate) && !form.checkValidity();
+  };
+
+  /*
+   * La segnalazione di casa per un campo solo, per chi valida da se' un pezzo di modulo: il foglio a
+   * passi delle date controlla un passo alla volta, prima di mostrare il successivo. Senza, avrebbe
+   * usato reportValidity - la nuvoletta del browser, che questo blocco esiste per non mostrare.
+   */
+  window.hybrxShowInvalid = function (field) {
+    clear(field.form);
+    show(field, messageFor(field));
   };
 
   document.addEventListener('submit', function (event) {
@@ -4061,6 +4081,11 @@
   L'ORA E LA DURATA seguono la stessa regola con i tipi di EventKind.canHaveAResult() - gara e test:
   per anni il commento del modulo lo ha promesso e nessuno le nascondeva (scan, giro 3, S-179).
   AnEventWithoutAResultHasNoTimeTest tiene i due elenchi uguali all'enum.
+
+  IL TIPO SI LEGGE IN DUE FORME: le pastiglie del foglio «Fissa una gara o un evento» (radio, dal
+  25/09) e il menu della correzione. Letto dal primo [data-event-kind] com'era, con le pastiglie
+  sarebbe stato sempre il primo radio - la gara - qualunque tipo fosse acceso. L'ascolto e' sul
+  modulo, cosi' vale per tutte e cinque le pastiglie.
 */
 (function () {
   'use strict';
@@ -4068,21 +4093,29 @@
   var CON_DISCIPLINA = ['RACE', 'TEST', 'RETURN'];
   var CON_ORARIO = ['RACE', 'TEST'];
 
+  function tipoDi(modulo) {
+    var scelto = modulo.querySelector('input[data-event-kind]:checked');
+    if (scelto) return scelto.value;
+    var menu = modulo.querySelector('select[data-event-kind]');
+    return menu ? menu.value : null;
+  }
+
   function aggiorna(modulo) {
-    var tipo = modulo.querySelector('[data-event-kind]');
-    if (!tipo) return;
+    var tipo = tipoDi(modulo);
+    if (tipo === null) return;
     var campo = modulo.querySelector('[data-event-sport]');
-    if (campo) campo.hidden = CON_DISCIPLINA.indexOf(tipo.value) < 0;
+    if (campo) campo.hidden = CON_DISCIPLINA.indexOf(tipo) < 0;
     var orario = modulo.querySelector('[data-event-timing]');
-    if (orario) orario.hidden = CON_ORARIO.indexOf(tipo.value) < 0;
+    if (orario) orario.hidden = CON_ORARIO.indexOf(tipo) < 0;
   }
 
   function prepara() {
     document.querySelectorAll('[data-event-form]').forEach(function (modulo) {
       if (modulo.dataset.eventReady) return;
       modulo.dataset.eventReady = '1';
-      var tipo = modulo.querySelector('[data-event-kind]');
-      if (tipo) tipo.addEventListener('change', function () { aggiorna(modulo); });
+      modulo.addEventListener('change', function (event) {
+        if (event.target.matches && event.target.matches('[data-event-kind]')) aggiorna(modulo);
+      });
       aggiorna(modulo);
     });
   }
@@ -4094,48 +4127,301 @@
 
 
 /* ---------------------------------------------------------------------------
- * «Fissa una gara o un evento particolare»: non tutte le date hanno un programma.
+ * «Fissa una gara o un evento»: un foglio, tre passi, due indirizzi.
  *
- * Gara e test aprono dodici settimane; rientro, intervento e altro si fissano e
- * basta. Qui i campi del programma si nascondono e il bottone cambia parole - il
- * modulo resta completo nel markup, quindi senza script si vede tutto e funziona
- * lo stesso: a decidere e' ProgrammeController, non cosa era acceso sullo schermo.
+ * Il foglio (fragments/athlete-events :: eventSheet) arriva completo dal server: il passo 1 - che
+ * cos'e', il giorno, il nome, «Altri dettagli» - e, dove un programma si puo' aprire, i passi 2 e 3.
+ * Senza script si vedono tutti, uno sotto l'altro, e funziona. Qui se ne mostra uno alla volta, e
+ * i comandi in fondo seguono il passo e il tipo:
  *
- * QUALI TIPI, LO DICE IL SERVER. data-plan-kinds arriva da EventKind.deservesAPlan():
- * un elenco scritto anche qui sarebbe la meta' che resta indietro il giorno in cui
- * la regola cambia. (Il blocco qui sopra ha ancora la sua copia di hasDiscipline():
- * e' piu' vecchio di questa scelta, e questo e' il verso in cui va sistemato.)
+ *   Gara o Test, passo 1   «Salva la data» + «Avanti»
+ *   passo 2                «Indietro» + «Avanti»
+ *   passo 3                «Indietro» + «Costruisci il programma»
+ *   un passo solo          «Fissa la data»  (rientro, intervento, altro; lo storico; un blocco aperto)
+ *
+ * QUALI TIPI HANNO UN PROGRAMMA, LO DICE IL SERVER: data-plan-kinds arriva da
+ * EventKind.deservesAPlan(), e un elenco scritto anche qui sarebbe la meta' che resta indietro il
+ * giorno in cui la regola cambia. Da dove si parte lo dice data-event-step-first: il passo 2,
+ * arrivando da una gara gia' segnata.
+ *
+ * LA VALIDAZIONE E' UN PASSO ALLA VOLTA, e con la segnalazione di casa (hybrxShowInvalid): la frase
+ * sotto il campo, non la nuvoletta del browser. I tre comandi che inviano portano formNoValidate,
+ * messo da qui e non nel markup: senza script il browser valida da se' e un campo obbligatorio
+ * resta obbligatorio; con lo script la validazione sul submit rifiuterebbe «Salva la data» per un
+ * campo di un passo che l'atleta non ha mai visto. Un campo sbagliato dentro «Altri dettagli» apre
+ * la piega prima di dirlo: in una piega chiusa non lo vedrebbe nessuno.
+ *
+ * IL RIEPILOGO del passo 3 e' l'unico testo del foglio composto qui, dalle frasi che il server
+ * lascia sul markup: dipende da quello che si e' appena scelto, e il contenuto di un foglio per
+ * il resto lo scrive il server (src/main/resources/CLAUDE.md).
  * ------------------------------------------------------------------------ */
 (function () {
   'use strict';
 
-  function aggiorna(tipo) {
-    var modulo = tipo.form || tipo.closest('form');
-    if (!modulo) return;
+  function conProgramma(form) {
+    var tipi = (form.getAttribute('data-plan-kinds') || '').split(',');
+    var scelto = form.querySelector('input[data-event-kind]:checked');
+    return !!scelto && tipi.indexOf(scelto.value) >= 0;
+  }
 
-    var campi = modulo.querySelector('[data-programme-plan-fields]');
-    var bottone = modulo.querySelector('[data-programme-submit]');
-    var conProgramma = (tipo.getAttribute('data-plan-kinds') || '').split(',');
+  function passi(form) {
+    return Array.prototype.slice.call(form.querySelectorAll('[data-event-step]'));
+  }
 
-    var apre = conProgramma.indexOf(tipo.value) >= 0;
-    if (campi) campi.hidden = !apre;
-    if (!bottone) return;
+  function primo(form) {
+    return Number(form.getAttribute('data-event-step-first')) || 1;
+  }
 
-    // Le due etichette si leggono una volta sola, al primo passaggio: dopo, quella
-    // del programma sarebbe gia' stata sovrascritta da quella della data.
-    if (!bottone.dataset.planLabel) bottone.dataset.planLabel = bottone.textContent.trim();
-    var perLaData = bottone.getAttribute('data-mark-label');
-    bottone.textContent = apre || !perLaData ? bottone.dataset.planLabel : perLaData;
+  /** Quanti passi ha il foglio adesso: tutti se il tipo scelto ha un programma, altrimenti uno. */
+  function quanti(form) {
+    var tutti = passi(form).length;
+    return tutti > 1 && conProgramma(form) ? tutti : 1;
+  }
+
+  function foglioDi(form) {
+    return form.closest('dialog');
+  }
+
+  function comandi(form) {
+    var foglio = foglioDi(form);
+    function uno(nome) { return foglio ? foglio.querySelector('[' + nome + ']') : null; }
+    return {
+      indietro: uno('data-event-back'),
+      soloData: uno('data-event-mark-only'),
+      fissa: uno('data-event-mark'),
+      avanti: uno('data-event-next'),
+      costruisci: uno('data-event-build')
+    };
+  }
+
+  /** Il nome della data: quello scritto, o quello della gara da cui si arriva. */
+  function nomeDi(form) {
+    var scritto = form.querySelector('[name="title"]');
+    if (scritto && scritto.value.trim()) return scritto.value.trim();
+    var foglio = foglioDi(form);
+    var occhiello = foglio && foglio.querySelector('[data-event-sheet-eyebrow]');
+    return occhiello ? occhiello.getAttribute('data-event-name') || '' : '';
+  }
+
+  function vedi(bottone, si) {
+    if (bottone) bottone.hidden = !si;
+  }
+
+  function togliErrori(form) {
+    form.querySelectorAll('.field-error-live').forEach(function (nota) { nota.remove(); });
+    form.querySelectorAll('[aria-invalid]').forEach(function (campo) {
+      campo.removeAttribute('aria-invalid');
+      campo.removeAttribute('aria-describedby');
+    });
+  }
+
+  function mostra(form, n) {
+    var totale = quanti(form);
+    n = Math.max(1, Math.min(n, totale));
+    form.dataset.eventAt = String(n);
+    passi(form).forEach(function (passo) {
+      passo.hidden = Number(passo.getAttribute('data-event-step')) !== n;
+    });
+
+    var foglio = foglioDi(form);
+    var occhiello = foglio && foglio.querySelector('[data-event-sheet-eyebrow]');
+    var titolo = foglio && foglio.querySelector('[data-event-sheet-title]');
+    if (titolo && !titolo.dataset.sheetTitle) titolo.dataset.sheetTitle = titolo.textContent;
+    if (occhiello && titolo) {
+      if (totale > 1) {
+        var qui = form.querySelector('[data-event-step="' + n + '"]');
+        var testo = (occhiello.getAttribute('data-step-label') || '')
+            .replace('%N%', String(n)).replace('%OF%', String(totale));
+        var nome = n > 1 ? nomeDi(form) : '';
+        occhiello.textContent = nome ? testo + ' · ' + nome : testo;
+        occhiello.hidden = false;
+        titolo.textContent = qui.getAttribute('data-step-title') || titolo.dataset.sheetTitle;
+      } else {
+        occhiello.textContent = '';
+        occhiello.hidden = true;
+        titolo.textContent = titolo.dataset.sheetTitle;
+      }
+    }
+
+    var c = comandi(form);
+    vedi(c.indietro, totale > 1 && n > primo(form));
+    vedi(c.soloData, totale > 1 && n === 1);
+    vedi(c.fissa, totale === 1);
+    vedi(c.avanti, totale > 1 && n < totale);
+    vedi(c.costruisci, totale > 1 && n === totale);
+    if (totale > 1 && n === totale) riassunto(form);
+  }
+
+  /**
+   * Il passo n e' a posto? Il primo campo che non lo e' si segnala sotto di se' - aprendo la piega
+   * che lo contiene - e prende il fuoco. I campi che il tipo scelto nasconde (la disciplina di un
+   * intervento, l'ora di un rientro) non contano: non li manda nessuno che li abbia visti.
+   */
+  function valido(form, n) {
+    var passo = form.querySelector('[data-event-step="' + n + '"]');
+    if (!passo) return true;
+    var campi = passo.querySelectorAll('input, select, textarea');
+    for (var i = 0; i < campi.length; i++) {
+      var campo = campi[i];
+      if (campo.disabled || campo.type === 'hidden') continue;
+      var nascosto = campo.parentElement && campo.parentElement.closest('[hidden]');
+      if (nascosto && nascosto !== passo && passo.contains(nascosto)) continue;
+      if (typeof campo.checkValidity === 'function' && !campo.checkValidity()) {
+        var piega = campo.closest('details');
+        if (piega) piega.open = true;
+        if (typeof window.hybrxShowInvalid === 'function') window.hybrxShowInvalid(campo);
+        campo.focus();
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** Tutti i passi fino a n: il primo che non va si mostra, e l'invio si ferma. */
+  function validiFino(form, n) {
+    for (var k = primo(form); k <= n; k++) {
+      if (!valido(form, k)) {
+        if (k !== Number(form.dataset.eventAt)) {
+          mostra(form, k);
+          valido(form, k);
+        }
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Il riepilogo sopra a «Costruisci il programma»: la gara, il giorno, quante volte, i giorni no.
+   * Nessun numero di settimane: le conta il server aprendo il blocco, e contarle qui vorrebbe dire
+   * scrivere la stessa regola due volte. I nomi dei giorni li da' Intl nella lingua della pagina, e
+   * l'elenco lo unisce Intl.ListFormat («mercoledì e venerdì»).
+   */
+  function riassunto(form) {
+    var box = form.querySelector('[data-programme-recap]');
+    if (!box) return;
+    var lingua = document.documentElement.lang || undefined;
+
+    var nome = nomeDi(form);
+    if (!nome) {
+      var gara = form.querySelector('input[name="goal"]:checked');
+      var etichetta = gara && gara.closest('label');
+      nome = etichetta ? etichetta.textContent.trim() : '';
+    }
+
+    var giorno = '';
+    var data = form.querySelector('[name="eventOn"]');
+    var parti = data && /^(\d{4})-(\d{2})-(\d{2})$/.exec(data.value);
+    if (parti) {
+      var quando = new Date(Number(parti[1]), Number(parti[2]) - 1, Number(parti[3]));
+      giorno = new Intl.DateTimeFormat(lingua, { day: 'numeric', month: 'long' }).format(quando);
+    }
+    var volte = form.querySelector('input[name="daysPerWeek"]:checked');
+    var riga = (box.getAttribute('data-recap') || '')
+        .replace('%DAY%', giorno).replace('%DAYS%', volte ? volte.value : '');
+
+    // Il 1 gennaio 2024 e' un lunedi': da li' si contano i sette, nell'ordine di DayOfWeek.
+    var ordine = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+    var no = [];
+    form.querySelectorAll('input[name="off"]:checked').forEach(function (casella) {
+      var i = ordine.indexOf(casella.value);
+      if (i >= 0) {
+        no.push(new Date(2024, 0, 1 + i).toLocaleDateString(lingua, { weekday: 'long' }));
+      }
+    });
+    if (no.length) {
+      var elenco = typeof Intl.ListFormat === 'function'
+          ? new Intl.ListFormat(lingua, { style: 'long', type: 'conjunction' }).format(no)
+          : no.join(', ');
+      riga += ' · ' + (box.getAttribute('data-recap-off') || '').replace('%OFF%', elenco);
+    }
+
+    box.querySelector('[data-recap-name]').textContent = nome;
+    box.querySelector('[data-recap-line]').textContent = riga;
+    box.hidden = false;
   }
 
   function prepara() {
-    document.querySelectorAll('[data-programme-kind]').forEach(function (tipo) {
-      if (tipo.dataset.programmeKindReady) return;
-      tipo.dataset.programmeKindReady = '1';
-      tipo.addEventListener('change', function () { aggiorna(tipo); });
-      aggiorna(tipo);
+    document.querySelectorAll('form[data-event-steps]').forEach(function (form) {
+      if (form.dataset.eventStepsReady) return;
+      form.dataset.eventStepsReady = '1';
+
+      // La piega nasce aperta per chi non ha lo script; qui si chiude, e la riapre la validazione.
+      form.querySelectorAll('[data-event-more]').forEach(function (piega) { piega.open = false; });
+      // Il titolo del passo lo scrive la testata: la legenda resta per lo screen reader.
+      form.querySelectorAll('.event-step > legend').forEach(function (legenda) {
+        legenda.classList.add('sr-only');
+      });
+      var c = comandi(form);
+      [c.soloData, c.fissa, c.costruisci].forEach(function (bottone) {
+        if (bottone) bottone.formNoValidate = true;
+      });
+
+      if (c.avanti) {
+        c.avanti.addEventListener('click', function () {
+          var n = Number(form.dataset.eventAt) || 1;
+          if (valido(form, n)) {
+            togliErrori(form);
+            mostra(form, n + 1);
+          }
+        });
+      }
+      if (c.indietro) {
+        c.indietro.addEventListener('click', function () {
+          togliErrori(form);
+          mostra(form, (Number(form.dataset.eventAt) || 1) - 1);
+        });
+      }
+      // I tre invii: il passo 1 per la data, tutti i passi per il programma.
+      [c.soloData, c.fissa].forEach(function (bottone) {
+        if (!bottone) return;
+        bottone.addEventListener('click', function (event) {
+          if (!validiFino(form, 1)) event.preventDefault();
+        });
+      });
+      if (c.costruisci) {
+        c.costruisci.addEventListener('click', function (event) {
+          if (!validiFino(form, quanti(form))) event.preventDefault();
+        });
+      }
+
+      // Cambiare il tipo cambia quanti passi ci sono, e quindi l'occhiello e i comandi.
+      form.addEventListener('change', function (event) {
+        if (event.target.matches && event.target.matches('[data-event-kind]')) {
+          mostra(form, Number(form.dataset.eventAt) || 1);
+        }
+      });
+
+      // Invio in un campo porta al comando che si vede - «Avanti», «Costruisci», «Fissa» - e mai a
+      // «Salva la data», che il browser sceglierebbe perche' e' il primo nell'ordine del documento.
+      form.addEventListener('keydown', function (event) {
+        var campo = event.target;
+        if (event.key !== 'Enter' || !campo || campo.tagName === 'TEXTAREA'
+            || campo.tagName === 'BUTTON' || campo.tagName === 'SELECT') {
+          return;
+        }
+        event.preventDefault();
+        var visto = [c.avanti, c.costruisci, c.fissa].filter(function (b) {
+          return b && !b.hidden;
+        })[0];
+        if (visto) visto.click();
+      });
+
+      mostra(form, primo(form));
     });
   }
+
+  // Riaprire dal comando ricomincia: il foglio chiuso a meta' - Escape, la X - torna al suo primo
+  // passo e senza gli errori di prima, invece di riaprirsi al passo 3 di un giro abbandonato.
+  document.addEventListener('click', function (event) {
+    var apre = event.target.closest && event.target.closest('[data-sheet-open]');
+    if (!apre) return;
+    var foglio = document.getElementById(apre.getAttribute('data-sheet-open'));
+    var form = foglio && foglio.querySelector('form[data-event-steps]');
+    if (!form || foglio.open) return;
+    togliErrori(form);
+    mostra(form, primo(form));
+  }, true);
 
   document.addEventListener('DOMContentLoaded', prepara);
   document.body.addEventListener('htmx:afterSwap', prepara);

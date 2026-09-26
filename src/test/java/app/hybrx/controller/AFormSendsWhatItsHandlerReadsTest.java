@@ -40,6 +40,14 @@ import org.springframework.web.bind.annotation.RequestParam;
  * <p>Una prova per tutti i moduli sarebbe rumorosa: molti mandano apposta una parte dei campi a un
  * handler che tratta l'assenza come «lascia stare». Qui ci sono le coppie in cui l'assenza
  * cancellava; una nuova si aggiunge quando se ne trova una.
+ *
+ * <p><b>E un modulo con due indirizzi.</b> Dal 25/09 il foglio «Fissa una gara o un evento» manda lo
+ * stesso modulo a {@code POST /events} («Salva la data», «Fissa la data») e a
+ * {@code POST /programma/apri} («Costruisci il programma», per {@code formaction}). Il vecchio modulo
+ * del programma aveva nomi suoi - {@code raceOn}, {@code raceName} - e perdeva disciplina, ora,
+ * durata e nota: la gara si segnava con il solo nome, sempre di corsa. Qui si guarda anche il verso
+ * opposto: ogni campo del passo 1 lo leggono tutti e due gli indirizzi, e ogni campo dei passi 2 e 3
+ * lo legge il programma - un campo che nessuno legge e' una domanda la cui risposta si butta.
  */
 class AFormSendsWhatItsHandlerReadsTest {
 
@@ -72,7 +80,11 @@ class AFormSendsWhatItsHandlerReadsTest {
                 new Pair("fragments/workout-tracker.html", "class=\"session-actions-finish\"",
                         WorkoutSessionController.class, "finish"),
                 new Pair("fragments/athlete-events.html", "th:action=\"@{'/events/' + ${event.id()}}\"",
-                        AthleteEventController.class, "edit"));
+                        AthleteEventController.class, "edit"),
+                new Pair("fragments/athlete-events.html", "id=\"event-sheet-form\"",
+                        AthleteEventController.class, "add"),
+                new Pair("fragments/athlete-events.html", "id=\"event-sheet-form\"",
+                        ProgrammeController.class, "open"));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -90,6 +102,41 @@ class AFormSendsWhatItsHandlerReadsTest {
         assertThat(readBy(pair.controller(), pair.handler()))
                 .as("%s: ogni parametro che legge è un campo del modulo", pair)
                 .isSubsetOf(sent);
+    }
+
+    /**
+     * Il verso opposto, sul foglio con due indirizzi: ogni campo che il foglio manda lo legge chi
+     * deve leggerlo. Il passo 1 va a tutti e due, i passi 2 e 3 al solo programma.
+     */
+    @Test
+    @DisplayName("ogni campo del foglio delle date lo legge l'indirizzo a cui va")
+    void everyFieldOfTheEventSheetIsRead() throws IOException {
+        String template = Files.readString(
+                Path.of("src/main/resources/templates/fragments/athlete-events.html"),
+                StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
+        String form = formAround(template, "id=\"event-sheet-form\"");
+        int one = form.indexOf("data-event-step=\"1\"");
+        int two = form.indexOf("data-event-step=\"2\"");
+        assertThat(one).as("il passo 1").isPositive();
+        assertThat(two).as("il passo 2").isGreaterThan(one);
+
+        Set<String> add = readBy(AthleteEventController.class, "add");
+        Set<String> open = readBy(ProgrammeController.class, "open");
+        assertThat(sentIn(form.substring(one, two)))
+                .as("il passo 1 lo leggono «Salva la data» e «Costruisci il programma»")
+                .isNotEmpty()
+                .isSubsetOf(add)
+                .isSubsetOf(open);
+        assertThat(sentIn(form.substring(two)))
+                .as("i passi 2 e 3 li legge il programma")
+                .contains("goal", "daysPerWeek", "off", "paceMin", "paceSec", "baselineKm")
+                .isSubsetOf(open);
+    }
+
+    private static Set<String> sentIn(String markup) {
+        return Stream.concat(FIELD.matcher(markup).results(), DURATION_BOX.matcher(markup).results())
+                .map(found -> found.group(1))
+                .collect(Collectors.toSet());
     }
 
     /** Dal {@code <form} che contiene il pezzo al primo {@code </form>}: i moduli non si annidano. */

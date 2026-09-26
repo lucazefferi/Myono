@@ -178,8 +178,8 @@ class TheDatesTheyMarkedTest {
                 .as("e il modulo NON si apre piu' qui: e' la richiesta, alla lettera")
                 .doesNotContain("~{fragments/athlete-events :: athleteEvents}");
         assertThat(read(Path.of("src/main/resources/templates/training/programme.html")))
-                .as("sta sulla pagina che porta il suo nome")
-                .contains("~{fragments/athlete-events :: athleteEvents}");
+                .as("sta sulla pagina che porta il suo nome, dal 25/09 come foglio sotto il comando")
+                .contains("~{fragments/athlete-events :: eventSheet}");
     }
 
     /**
@@ -759,14 +759,15 @@ class TheDatesTheyMarkedTest {
     }
 
     /**
-     * <b>Si apre da solo quando l'aggiunta è stata rifiutata</b>, e quando ci si arriva dalla home
-     * con {@code ?aggiungi} — cioè nei due casi in cui l'atleta quel modulo l'ha già chiesto.
+     * <b>Si apre da solo quando l'aggiunta è stata rifiutata</b>, quando ci si arriva dalla home
+     * con {@code ?aggiungi} e quando ci si arriva da una gara con {@code ?evento} («Preparala») —
+     * cioè nei tre casi in cui l'atleta quel modulo l'ha già chiesto.
      *
      * <p>L'errore sta dentro al foglio, e un errore dentro a un foglio chiuso non lo legge nessuno.
      *
      * <p>E <b>non</b> dopo un salvataggio andato bene: lì la conferma è la riga nuova nell'elenco,
      * e riaprire un modulo vuoto direbbe che non è successo niente. Un foglio modale che si spalanca
-     * da solo è aggressivo: questi due casi sono l'eccezione, non la regola.
+     * da solo è aggressivo: questi tre casi sono l'eccezione, non la regola.
      */
     @Test
     @DisplayName("il foglio si apre da se' solo dove l'atleta l'ha gia' chiesto")
@@ -780,15 +781,28 @@ class TheDatesTheyMarkedTest {
                 .contains("eventError != null")
                 .as("e arrivando dalla home con ?aggiungi, dove il comando e' gia' stato premuto")
                 .contains("eventAdding != null")
+                .as("e arrivando da una gara con ?evento, dove «Preparala» e' gia' stato premuto")
+                .contains("fromEvent != null")
                 .as("non dopo un salvataggio riuscito, dove la conferma e' la riga nuova")
-                .doesNotContain("eventSaved");
+                .doesNotContain("eventSaved")
+                .as("e aperto gia' dal server, per chi non ha lo script")
+                .contains("open=");
 
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"),
                 StandardCharsets.UTF_8);
         assertThat(js)
-                .as("ed e' lo script ad aprirlo modale: l'attributo open da solo disegnerebbe un"
-                        + " foglio in mezzo alla pagina, senza sfondo e senza trappola del fuoco")
+                .as("L'open del server e' il pannello per chi non ha lo script: nel flusso della"
+                        + " pagina, sotto il comando (checkin.css, scripting: none). Con lo script"
+                        + " (scripting: enabled) un foglio aperto e non modale non si disegna, e lo"
+                        + " script lo riapre modale - con lo sfondo e la trappola del fuoco")
                 .contains("querySelector('[data-sheet-autoopen]')")
+                .contains("marcato.removeAttribute('open')")
                 .contains("marcato.showModal()");
+        String css = Files.readString(Path.of("src/main/resources/static/css/checkin.css"),
+                StandardCharsets.UTF_8);
+        assertThat(css)
+                .contains("@media (scripting: none)")
+                .contains("@media (scripting: enabled)")
+                .contains(".checkin-dialog[open]:not(:modal)");
     }
 }

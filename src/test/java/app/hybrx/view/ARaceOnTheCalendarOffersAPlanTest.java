@@ -92,6 +92,13 @@ class ARaceOnTheCalendarOffersAPlanTest {
     @DisplayName("l'offerta porta con sé l'evento, così la data non si batte due volte")
     void theOfferCarriesTheEvent() throws IOException {
         String fragment = read(EVENTS);
+        int offer = fragment.indexOf("th:fragment=\"eventOffer\"");
+        assertThat(offer)
+                .as("l'offerta e' un frammento suo: sta nella carta delle gare, fuori dal foglio")
+                .isGreaterThan(0);
+        assertThat(read(PROGRAMME))
+                .as("e la pagina delle gare la include, perche' /events rimanda sempre li'")
+                .contains("~{fragments/athlete-events :: eventOffer}");
 
         assertThat(fragment)
                 .as("compare solo quando c'è qualcosa da preparare")
@@ -106,9 +113,9 @@ class ARaceOnTheCalendarOffersAPlanTest {
      * in cui diventano due giorni diversi, il giorno in cui una delle due si sposta.
      */
     @Test
-    @DisplayName("e il modulo lo rimanda indietro, così il blocco nasce legato alla gara")
+    @DisplayName("e il foglio lo rimanda indietro, così il blocco nasce legato alla gara")
     void theFormSendsTheEventBack() throws IOException {
-        String page = read(PROGRAMME);
+        String page = read(EVENTS);
 
         assertThat(page).contains("name=\"eventId\"");
         assertThat(page)
@@ -134,9 +141,9 @@ class ARaceOnTheCalendarOffersAPlanTest {
                 .contains("alert-notice")
                 .doesNotContain("alert-success");
 
-        int forEvent = read(PROGRAMME).indexOf("programme.setup.forEvent");
-        String line = read(PROGRAMME).substring(
-                read(PROGRAMME).lastIndexOf('<', forEvent), forEvent);
+        int forEvent = read(EVENTS).indexOf("programme.setup.forEvent");
+        String line = read(EVENTS).substring(
+                read(EVENTS).lastIndexOf('<', forEvent), forEvent);
         assertThat(line)
                 .as("e nemmeno la riga che dice per quale gara si sta costruendo")
                 .contains("alert-notice");

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * La gara è la prima cosa che il modulo chiede, e si vede che lo è.
+ * Il foglio chiede prima che cos'e', poi il giorno - e il giorno si vede che conta.
  *
  * <p><b>Segnalato cerchiando il campo:</b> <i>"Giorno della gara deve essere prima informazione da
  * inserire ed evidenziala un po' di più altrimenti rischiamo che uno non la inserisca"</i>, e subito
@@ -23,11 +23,17 @@ import org.junit.jupiter.api.Test;
  * risposta, si va avanti. Ed è l'unico valore da cui esce tutto il resto: quante settimane ci sono,
  * dove cade il taper, quanto può allungarsi la base. Sbagliarla non dà errore, dà un programma
  * sbagliato.
+ *
+ * <p><b>Dal 25/09 il tipo viene prima del giorno</b>, ed e' la scelta della pagina C del mock: il
+ * foglio «Fissa una gara o un evento» ha tre passi per una gara o un test e uno solo per un rientro,
+ * un intervento o altro, quindi la prima domanda e' quella che decide quante ne seguono. Il giorno
+ * resta la prima cosa da SCRIVERE, subito sotto e nella sua scatola con il bordo dell'accento; e
+ * prima di tutte le domande del programma.
  */
-class TheRaceComesFirstTest {
+class TheKindComesFirstThenTheDayTest {
 
     private static final Path PAGE =
-            Path.of("src/main/resources/templates/training/programme.html");
+            Path.of("src/main/resources/templates/fragments/athlete-events.html");
     private static final Path CONTROLLER =
             Path.of("src/main/java/app/hybrx/controller/ProgrammeController.java");
 
@@ -46,20 +52,23 @@ class TheRaceComesFirstTest {
     }
 
     @Test
-    @DisplayName("il giorno della gara viene prima della disciplina")
-    void theRaceDayComesBeforeTheGoal() throws IOException {
+    @DisplayName("prima il tipo, poi il giorno e il nome, poi il programma")
+    void theKindComesFirstThenTheDay() throws IOException {
         String page = withoutMarkupComments(read(PAGE));
 
+        int kinds = page.indexOf("<fieldset class=\"programme-kinds\">");
         int when = page.indexOf("<fieldset class=\"programme-when\">");
+        int day = page.indexOf("id=\"event-day\"");
+        int name = page.indexOf("id=\"event-title\"");
         int goals = page.indexOf("<fieldset class=\"programme-goals\">");
         int days = page.indexOf("<fieldset class=\"programme-days-choice\">");
 
-        assertThat(when).as("il riquadro della gara c'è").isGreaterThan(0);
-        assertThat(when).as("e apre il modulo").isLessThan(goals).isLessThan(days);
-        assertThat(page.indexOf("id=\"race-on\""))
-                .as("la data è il primo campo del riquadro")
-                .isGreaterThan(when)
-                .isLessThan(page.indexOf("id=\"race-name\""));
+        assertThat(kinds).as("il tipo, a pastiglie").isGreaterThan(0);
+        assertThat(when).as("poi il riquadro della data").isGreaterThan(kinds);
+        assertThat(day).as("la data e' il primo campo del riquadro").isGreaterThan(when);
+        assertThat(name).as("e il nome viene dopo la data").isGreaterThan(day);
+        assertThat(goals).as("le domande del programma vengono dopo").isGreaterThan(name);
+        assertThat(days).isGreaterThan(goals);
     }
 
     /**
@@ -98,13 +107,15 @@ class TheRaceComesFirstTest {
 
         assertThat(page)
                 .as("il campo c'è, ed è obbligatorio come la data")
-                .contains("id=\"race-name\" name=\"raceName\"")
-                .contains("th:maxlength=\"${T(app.hybrx.dto.TextLimits).RACE_NAME}\" required");
-        assertThat(page)
+                .contains("id=\"event-title\" name=\"title\"")
+                .contains("th:maxlength=\"${T(app.hybrx.dto.TextLimits).EVENT_TITLE}\" required");
+        int unless = page.indexOf("<th:block th:unless=\"${fromEvent}\">", page.indexOf("programme-when"));
+        assertThat(unless)
                 .as("e non si richiede a chi arriva dal calendario, dove il nome c'è già")
-                .contains("<th:block th:unless=\"${fromEvent}\">");
+                .isGreaterThan(0)
+                .isLessThan(page.indexOf("id=\"event-title\""));
 
-        assertThat(controller).contains("@RequestParam(required = false) String raceName");
+        assertThat(controller).contains("@RequestParam(required = false) String title");
         /*
           SI SEGNA SEMPRE, e non solo quando il nome arriva. Era scritto come un "se": il nome e' un
           campo del modulo, e un piano aperto senza quel campo - o con il campo vuoto - nasceva verso
@@ -123,13 +134,13 @@ class TheRaceComesFirstTest {
         */
         assertThat(controller)
                 .as("il nome dell'atleta quando c'e', quello del tipo di gara quando non c'e'")
-                .contains("nameFor(raceName, \"programme.goal.\" + chosen.get().messageSuffix())")
+                .contains("nameFor(title, \"programme.goal.\"")
                 .contains("if (written != null && !written.isBlank())")
                 .contains("return messages.getMessage(fallbackKey, null, fallbackKey,");
         assertThat(controller)
                 .as("con lo stesso servizio che scrive le date segnate ovunque, e una volta sola")
-                .contains("events.markOnce(currentUser.get().id(), raceOn, marked,")
+                .contains("events.markOnce(currentUser.get().id(), eventOn, marked,")
                 .as("e il tipo e' quello scelto nel modulo, che senza scelta resta la gara")
-                .contains("kind.isBlank() ? EventKind.RACE : EventKind.from(kind)");
+                .contains("kind.isBlank() ? EventKind.RACE");
     }
 }

@@ -40,9 +40,20 @@ class EveryFormHasADoorTest {
     private static final Path TEMPLATES = Path.of("src/main/resources/templates");
     private static final Path CONTROLLERS = Path.of("src/main/java/app/hybrx/controller");
 
-    /** {@code th:action} e {@code th:hx-post}: le due strade con cui una pagina manda qualcosa. */
+    /**
+     * {@code th:action}, {@code th:hx-post} e {@code formaction}: le strade con cui una pagina manda
+     * qualcosa. L'ultima anche scritta dentro a un {@code th:attr}, com'e' «Costruisci il programma»
+     * nel foglio delle date (25/09): un bottone che manda lo stesso modulo a un secondo indirizzo e'
+     * una porta come le altre, e la prima stesura di questa prova non la vedeva.
+     */
     private static final Pattern POSTED = Pattern.compile(
-            "th:(?:action|hx-post)=\"@\\{([^\"]*)\\}\"", Pattern.DOTALL);
+            "th:(?:action|hx-post|formaction)=\"@\\{([^\"]*)\\}\""
+                    + "|(?<![\\w:-])formaction=@\\{([^}]*)\\}", Pattern.DOTALL);
+
+    /** L'indirizzo trovato, qualunque delle due forme l'abbia scritto. */
+    private static String urlOf(Matcher posted) {
+        return posted.group(1) != null ? posted.group(1) : posted.group(2);
+    }
 
     /** {@code @PostMapping("…")}, {@code @GetMapping("…")} e il {@code @RequestMapping} nudo. */
     private static final Pattern MAPPED = Pattern.compile(
@@ -115,7 +126,7 @@ class EveryFormHasADoorTest {
             String markup = read(template).replaceAll("(?s)<!--.*?-->", "");
             Matcher posted = POSTED.matcher(markup);
             while (posted.find()) {
-                String shape = shape(posted.group(1));
+                String shape = shape(urlOf(posted));
                 if (!shape.startsWith("/") || doors.contains(shape)) {
                     continue;
                 }
@@ -127,5 +138,23 @@ class EveryFormHasADoorTest {
                 .as("questi indirizzi sono scritti in una pagina e non li riceve nessuno: "
                         + "HTMX non scambia su un 404, quindi a schermo non succede niente")
                 .isEmpty();
+    }
+
+    /** La guardia vede ogni grafia che promette di vedere: una guardia su un'assenza fallisce aperta. */
+    @Test
+    @DisplayName("la guardia vede action, hx-post e formaction, anche dentro th:attr")
+    void theGuardSeesEverySpelling() {
+        for (String markup : List.of(
+                "<form th:action=\"@{/programma/elimina}\">",
+                "<form th:hx-post=\"@{/programma/elimina}\">",
+                "<button th:formaction=\"@{/programma/elimina}\">",
+                "<button th:attr=\"formaction=@{/programma/elimina}, data-saving-label=#{x}\">")) {
+            Matcher posted = POSTED.matcher(markup);
+            assertThat(posted.find()).as(markup).isTrue();
+            assertThat(shape(urlOf(posted))).as(markup).isEqualTo("/programma/elimina");
+        }
+        assertThat(POSTED.matcher("<button data-formaction=@{/x}>").find())
+                .as("un data- che finisce per formaction non e' una porta")
+                .isFalse();
     }
 }

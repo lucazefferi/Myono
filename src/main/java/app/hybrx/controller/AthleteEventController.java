@@ -19,9 +19,15 @@ import app.hybrx.service.AthleteEventService;
 /**
  * Le date che l'atleta segna: una gara, un test, un rientro, un intervento.
  *
- * <p>Due azioni e nessuna pagina, come per l'inserimento manuale: il modulo è un {@code <details>}
- * sulla home che si apre dov'è, quindi non c'è niente da andare a prendere prima che l'atleta abbia
- * scritto qualcosa, e la risposta giusta a "salvato" è la home con la data dentro.
+ * <p>Nessuna pagina sua: il modulo è il foglio «Fissa una gara o un evento»
+ * ({@code fragments/athlete-events :: eventSheet}), che sta su «Gare, eventi e obiettivi» sotto il
+ * comando in cima e sullo storico delle gare. La risposta giusta a "salvato" è quella pagina, con la
+ * data nella carta delle gare - e, per una gara o un test che deve ancora arrivare, l'offerta di un
+ * programma.
+ *
+ * <p>Lo stesso foglio manda anche a {@code POST /programma/apri} («Costruisci il programma»): i campi
+ * del passo 1 si chiamano come qui, e {@link #discipline(String)} e {@link #howLong(Short, Short)} li
+ * legge anche {@code ProgrammeController.open}.
  *
  * <p>La data arriva legata da Spring e non parsata a mano: viene da {@code <input type="date">}, che
  * manda sempre ISO. Una data storta - che si ottiene solo scrivendola a mano nella richiesta -
@@ -54,8 +60,9 @@ public class AthleteEventController {
     /**
      * Ne registra una.
      *
-     * <p>Se manca la data o il titolo la home torna con la frase che dice cosa manca, non con una
-     * pagina d'errore: sono i due campi obbligatori e sono gli unici due modi di sbagliare qui.
+     * <p>Se manca la data o il titolo la pagina torna con il foglio aperto e la frase dentro, che
+     * dice cosa manca, invece di una pagina d'errore: sono i due campi obbligatori e sono gli unici
+     * due modi di sbagliare qui (piu' il limite di frequenza).
      */
     @PostMapping("/events")
     public String add(
@@ -274,8 +281,10 @@ public class AthleteEventController {
      * una bugia.
      *
      * <p>Tutte e due vuote restano vuote: la durata è facoltativa, e zero non è «non l'ha detto».
+     *
+     * <p>Lo usa anche {@code ProgrammeController.open}: un foglio, una lettura.
      */
-    private static Short howLong(Short hours, Short minutes) {
+    static Short howLong(Short hours, Short minutes) {
         if (hours == null && minutes == null) {
             return null;
         }
@@ -289,8 +298,10 @@ public class AthleteEventController {
      * <p>Vuota, assente o non riconosciuta significano "nessuna", non un errore: il menu ha una voce
      * vuota - ci sono tipi che una disciplina non ce l'hanno - e un nome inventato da chi scrive
      * l'indirizzo a mano non deve rifiutare il modulo, deve semplicemente non attaccare niente.
+     *
+     * <p>Lo usa anche {@code ProgrammeController.open}: un foglio, una lettura.
      */
-    private static SportType discipline(String raw) {
+    static SportType discipline(String raw) {
         if (raw == null || raw.isBlank()) {
             return null;
         }
@@ -302,13 +313,14 @@ public class AthleteEventController {
     }
 
     /**
-     * La home con una data aperta in correzione.
+     * Una data aperta in correzione, sulla pagina da cui si è chiesta.
      *
      * <p><b>Atterra su «Gare, eventi e obiettivi»</b>, che è la pagina dedicata. Atterrava sulla
      * home, perché lì stava il modulo; è stato tolto di là — <i>"ora apre il form in homepage e non
-     * va bene, deve rimandare alla sezione dedicata"</i> — e adesso la riga si apre di qua. Ci si arriva da una casella del calendario del mese — <i>"anche toccando dal
-     * calendario del mese deve aprirmi un form per modificare o cancellare un evento"</i> — e
-     * l'unica cosa che serve è dire alla home quale riga aprire.
+     * va bene, deve rimandare alla sezione dedicata"</i> — e adesso la riga si apre di qua. Ci si
+     * arriva da una casella del calendario del mese — <i>"anche toccando dal calendario del mese deve
+     * aprirmi un form per modificare o cancellare un evento"</i> — e l'unica cosa che serve è dire
+     * alla pagina quale riga aprire.
      *
      * <p>L'id viaggia come parametro e non come percorso perché non è una risorsa diversa: è la
      * stessa pagina, con una riga aperta. E <b>quale</b> pagina lo dice {@code from}, tradotto da

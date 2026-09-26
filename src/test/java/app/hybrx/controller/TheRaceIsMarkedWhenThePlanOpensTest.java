@@ -1,6 +1,8 @@
 package app.hybrx.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -8,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import app.hybrx.dto.AthleteNow;
+import app.hybrx.dto.CycleView;
 import app.hybrx.model.EventKind;
 import app.hybrx.model.RaceGoal;
 import app.hybrx.model.Role;
@@ -48,6 +51,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
  * e poi riapriva il piano per correggerlo si ritrovava <b>la stessa gara segnata due volte</b>.
  * Stesso punto del codice, difetto opposto — ed è la ragione per cui questa classe verifica tutte e
  * due le cose insieme: sono una scelta sola.
+ *
+ * <p><b>Dal 25/09 il modulo e' il foglio «Fissa una gara o un evento»</b>, lo stesso di
+ * {@code POST /events} con due passi in piu', e manda i nomi di quello: {@code eventOn} e
+ * {@code title} al posto di {@code raceOn} e {@code raceName}, piu' disciplina, ora, durata e nota
+ * che il vecchio modulo perdeva - segnava la gara con il solo nome, e sempre di corsa. E un programma
+ * rifiutato non segna piu' la gara: una data gia' passata lasciava una riga nel calendario sotto un
+ * errore che diceva il contrario.
  */
 class TheRaceIsMarkedWhenThePlanOpensTest {
 
@@ -63,7 +73,12 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
     private final AthleteEventService events = mock(AthleteEventService.class);
     private final MessageSource words = mock(MessageSource.class);
 
-    private String open(String raceName, UUID eventId) {
+    private final RedirectAttributes redirect = new RedirectAttributesModelMap();
+
+    /** Il programma si apre, salvo le prove che dicono il contrario. */
+    private final CycleView opened = new CycleView(RaceGoal.HYROX, "13 dicembre 2026");
+
+    private String send(EventSheetPost sheet) {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "Atleta", Role.USER));
         when(athlete.now())
                 .thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
@@ -71,28 +86,37 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
         // esattamente quella che deve finire sulla riga del calendario.
         when(words.getMessage(eq("programme.goal.hyrox"), any(), any(String.class),
                 any(Locale.class))).thenReturn("Hyrox");
-        RedirectAttributes redirect = new RedirectAttributesModelMap();
-        return new ProgrammeController(programme, cycles, athlete, currentUser, planned, events,
-                mock(app.hybrx.service.AthleteResultService.class), words)
-                .open("hyrox", "RACE", RACE_DAY, (short) 5, "30", 4, 45, null, raceName, eventId,
-                        null, redirect);
+        return sheet.sendTo(new ProgrammeController(programme, cycles, athlete, currentUser, planned,
+                events, mock(app.hybrx.service.AthleteResultService.class), words), redirect);
+    }
+
+    private void theProgrammeOpens() {
+        when(cycles.open(any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
+                .thenReturn(Optional.of(opened));
+    }
+
+    private static EventSheetPost race() {
+        return new EventSheetPost(RACE_DAY);
     }
 
     @Test
     @DisplayName("senza nome la gara si segna lo stesso, col nome del tipo di gara")
     void aPlanWithoutANameStillMarksItsRace() {
-        open(null, null);
+        theProgrammeOpens();
+        send(race());
 
-        verify(events).markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "Hyrox", SportType.RUNNING);
+        verify(events).markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "Hyrox", null,
+                SportType.RUNNING, null, null);
     }
 
     @Test
     @DisplayName("col nome scritto, si segna quello")
     void theTypedNameIsTheOneMarked() {
-        open("HYROX Milano", null);
+        theProgrammeOpens();
+        send(race().title("HYROX Milano"));
 
-        verify(events).markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "HYROX Milano",
-                SportType.RUNNING);
+        verify(events).markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "HYROX Milano", null,
+                SportType.RUNNING, null, null);
     }
 
     /**
@@ -103,9 +127,42 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
     @Test
     @DisplayName("un nome di soli spazi vale come nessun nome")
     void blankIsNoName() {
-        open("   ", null);
+        theProgrammeOpens();
+        send(race().title("   "));
 
-        verify(events).markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "Hyrox", SportType.RUNNING);
+        verify(events).markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "Hyrox", null,
+                SportType.RUNNING, null, null);
+    }
+
+    /**
+     * <b>Quello che si scrive in «Altri dettagli» arriva sulla riga.</b> Il modulo del programma
+     * segnava la gara con il nome e la corsa d'ufficio, e basta: una granfondo diventava una gara di
+     * corsa senza ora, e la domanda «com'e' andata» arrivava a mezzanotte invece che dopo l'arrivo.
+     */
+    @Test
+    @DisplayName("disciplina, ora, durata e nota arrivano fino alla gara segnata")
+    void theDetailsReachTheRow() {
+        theProgrammeOpens();
+        send(race().title("Granfondo").sport("CYCLING").startsAt(LocalTime.of(9, 30))
+                .lasting((short) 1, (short) 35).note("griglia 3"));
+
+        verify(events).markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "Granfondo", "griglia 3",
+                SportType.CYCLING, LocalTime.of(9, 30), (short) 95);
+    }
+
+    /**
+     * Una disciplina non scelta, su una gara, e' la corsa: e' quello che il modulo del programma ha
+     * sempre segnato, e i tre programmi che sa costruire sono di corsa. Su «Salva la data», che passa
+     * da {@code /events}, resta invece nulla: li' e' una data e basta.
+     */
+    @Test
+    @DisplayName("una disciplina vuota, su una gara con il programma, e' la corsa")
+    void aBlankDisciplineIsRunning() {
+        theProgrammeOpens();
+        send(race().title("Maratona di Verona").sport(""));
+
+        verify(events).markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "Maratona di Verona", null,
+                SportType.RUNNING, null, null);
     }
 
     /**
@@ -120,10 +177,11 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
         // La gara e' dell'atleta: la query con la proprieta' dentro la trova.
         when(events.view(ATHLETE, already, TODAY))
                 .thenReturn(java.util.Optional.of(mock(app.hybrx.dto.AthleteEventView.class)));
+        theProgrammeOpens();
 
-        open(null, already);
+        send(race().eventId(already));
 
-        verify(events, never()).markOnce(any(), any(), any(), any(), any());
+        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any(), any(), any());
         verify(cycles).open(eq(ATHLETE), eq(RaceGoal.HYROX), eq(RACE_DAY), any(), any(), any(),
                 any(), org.mockito.ArgumentMatchers.anyBoolean());
     }
@@ -140,12 +198,14 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
     void somebodyElsesEventIsDropped() {
         UUID somebodyElses = UUID.randomUUID();
         when(events.view(ATHLETE, somebodyElses, TODAY)).thenReturn(java.util.Optional.empty());
-        when(events.markOnce(any(), any(), any(), any(), any()))
+        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(java.util.Optional.of(UUID.randomUUID()));
+        theProgrammeOpens();
 
-        open(null, somebodyElses);
+        send(race().eventId(somebodyElses));
 
-        verify(events).markOnce(eq(ATHLETE), eq(RACE_DAY), any(), any(), any());
+        verify(events).markOnce(eq(ATHLETE), eq(RACE_DAY), any(), any(), any(), any(), any(),
+                any());
     }
 
     /**
@@ -155,11 +215,91 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
     @Test
     @DisplayName("se la gara non si riesce a segnare, il piano si apre comunque")
     void thePlanOpensEvenIfTheRaceCannotBeWritten() {
-        when(events.markOnce(any(), any(), any(), any(), any())).thenReturn(Optional.empty());
+        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(Optional.empty());
+        theProgrammeOpens();
 
-        open("HYROX Milano", null);
+        send(race().title("HYROX Milano"));
 
         verify(cycles).open(eq(ATHLETE), eq(RaceGoal.HYROX), eq(RACE_DAY), any(), any(), any(),
                 any(), org.mockito.ArgumentMatchers.anyBoolean());
+        assertThat(redirect.getFlashAttributes().get("successKey")).isEqualTo("programme.opened");
+    }
+
+    /**
+     * <b>Un programma rifiutato non segna la gara.</b> Il blocco si apriva DOPO aver scritto la
+     * data: una gara di ieri con «Costruisci il programma» lasciava una riga nel calendario sotto
+     * l'errore «quel giorno di gara e' gia' passato», cioe' una data segnata che l'atleta credeva
+     * rifiutata. La regola della data passata la tiene solo {@code MacroCycleService.open}: aprirlo
+     * prima non la scrive una seconda volta.
+     */
+    @Test
+    @DisplayName("se il programma non si apre, la gara non si segna e l'errore torna nel foglio")
+    void aRefusedProgrammeMarksNothing() {
+        when(cycles.open(any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
+                .thenReturn(Optional.empty());
+
+        String where = send(race().title("Gara di ieri"));
+
+        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any(), any(), any());
+        assertThat(where).isEqualTo("redirect:/programma");
+        assertThat(redirect.getFlashAttributes().get("eventError"))
+                .as("nel foglio, che si riapre da solo sull'errore")
+                .isEqualTo("programme.error.notopened");
+        assertThat(redirect.getFlashAttributes()).doesNotContainKey("programmeError");
+        assertThat(redirect.asMap()).doesNotContainKey("evento");
+    }
+
+    /**
+     * Arrivando da una gara gia' segnata, il rifiuto riporta alla stessa gara: senza {@code ?evento}
+     * il foglio si riapriva al passo 1, vuoto, e la gara da cui si era partiti non c'era piu'.
+     */
+    @Test
+    @DisplayName("un rifiuto arrivando da una gara segnata torna su quella gara")
+    void aRefusalFromAMarkedRaceKeepsTheRace() {
+        UUID already = UUID.randomUUID();
+        when(events.view(ATHLETE, already, TODAY))
+                .thenReturn(Optional.of(mock(app.hybrx.dto.AthleteEventView.class)));
+        when(cycles.open(any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
+                .thenReturn(Optional.empty());
+
+        send(race().eventId(already));
+
+        assertThat(redirect.getFlashAttributes().get("eventError"))
+                .isEqualTo("programme.error.notopened");
+        assertThat(redirect.asMap().get("evento")).isEqualTo(already.toString());
+    }
+
+    /** Una gara che il programma non conosce: il foglio si riapre, e non si scrive niente. */
+    @Test
+    @DisplayName("una gara sconosciuta e' un errore del foglio, e torna sulla gara segnata")
+    void anUnknownGoalIsAnErrorOfTheSheet() {
+        UUID already = UUID.randomUUID();
+        when(events.view(ATHLETE, already, TODAY))
+                .thenReturn(Optional.of(mock(app.hybrx.dto.AthleteEventView.class)));
+
+        String where = send(race().goal("xxx").eventId(already));
+
+        assertThat(where).isEqualTo("redirect:/programma");
+        assertThat(redirect.getFlashAttributes().get("eventError"))
+                .isEqualTo("programme.error.incomplete");
+        assertThat(redirect.getFlashAttributes()).doesNotContainKey("programmeError");
+        assertThat(redirect.asMap().get("evento")).isEqualTo(already.toString());
+        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any(), any(), any());
+        verify(cycles, never()).open(any(), any(), any(), any(), any(), any(), any(),
+                anyBoolean());
+    }
+
+    /** Senza il giorno non c'e' niente da segnare ne' da preparare. */
+    @Test
+    @DisplayName("senza il giorno, l'errore torna nel foglio")
+    void noDayIsAnErrorOfTheSheet() {
+        String where = send(new EventSheetPost(null).title("Maratona"));
+
+        assertThat(where).isEqualTo("redirect:/programma");
+        assertThat(redirect.getFlashAttributes().get("eventError"))
+                .isEqualTo("programme.error.incomplete");
+        assertThat(redirect.getFlashAttributes()).doesNotContainKey("programmeError");
+        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any(), any(), any());
     }
 }

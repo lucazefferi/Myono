@@ -1,0 +1,119 @@
+# Il piano di lavoro: dal mock mobile al codice
+
+Scritto il 25/09/2026, su richiesta di Luca: *«procedi con la home dopo, devi fare un piano di lavoro per
+aggiornare lo stile al nuovo mock, non farlo su main fallo su un branch staccato da main»*. Il mock è
+in questa cartella ([`README.md`](README.md), [`SCHERMATE.md`](SCHERMATE.md)); la decisione è la §23
+di [`DA-FARE.md`](../DA-FARE.md).
+
+## Dove si lavora
+
+- **Su un ramo staccato da `main`**, `claude/mock-pagina-3-sistemare-t1p01b`. `main` non si tocca: la
+  grafica nuova ci arriva con una pull request, quando Luca decide, e non prima.
+  Luca, 25/09: *«non fate merge in master finché non è tutto finito e funzionante, ti dico io quando
+  farlo»*. Niente merge, niente pull request da unire, niente push su `main` senza il suo via.
+- **La copia di `main` di prima** è il ramo `backup/main-prima-della-grafica-2026-09-25` (commit
+  `b1406e3`); le pagine di prima sono fotografate in
+  [`docs/archivio/2026-09-25-pagine-prima-del-mock.md`](../../archivio/2026-09-25-pagine-prima-del-mock.md).
+- **`main` si porta nel ramo** all'inizio di ogni taglio (un merge, non un rebase), perché le pagine
+  continuano a cambiare là: il ramo che si allontana da `main` diventa una pull request che nessuno
+  riesce a leggere.
+
+## Come si porta una pagina (vale per ogni taglio)
+
+1. **Le decisioni prima del codice.** Ogni «Da decidere» della schermata in `SCHERMATE.md` ha una
+   risposta, o il default scritto qui sotto.
+2. **Niente funzioni nuove di rimbalzo.** Quello che `SCHERMATE.md` segna «Nuovo» non entra con il
+   ridisegno: si decide una per una, e se passa è un commit a parte.
+3. **Le classi che ci sono.** Il kit (`kit.css`) è un disegno, non codice: si riusano le classi di
+   `app.css` e `checkin.css` (la mappa componente → classe è nella ricognizione del 25/09, riassunta
+   sotto), e una classe nuova nasce solo se non c'è niente di equivalente.
+4. **Le prove.** Quelle che fissano il markup di oggi si riscrivono dicendo la ragione nuova, non si
+   cancellano; ogni comportamento nuovo ha la sua prova, vista rossa prima del codice.
+   `NoTemplateCarriesInlineCodeTest` (dalla pagina C) tiene la CSP: niente stile o script in linea.
+5. **Il controllo a occhio** (skill `controllo-ui`): l'app di prova locale, a 360 e 390 punti, nei due
+   temi, con e senza JavaScript, un dito vero dove c'è un gesto.
+6. **I documenti nello stesso commit**: DECISIONI.md (con il titolo nel sommario), SPECIFICA.md dove
+   descrive la pagina, la riga di `SCHERMATE.md` («passata nel codice il …», con le differenze dal
+   mock), questo piano (il taglio fatto).
+7. **Un taglio, un commit** (o pochi, uno per pagina), con `mvn -o -q clean test` verde.
+
+**Il metodo è quello completo, per ogni taglio, anche per le pagine solo grafiche.** Luca, 25/09: *«usa il
+metodo che non causa regressioni»*. Cioè: un piano scritto e attaccato da due scettici (regole e pagina;
+server, prove e documenti); l'implementazione; quattro verifiche indipendenti (server e sicurezza,
+regole e documenti, il comportamento vero nel browser anche senza JavaScript, le prove - con almeno
+quattro prove chiave fatte diventare rosse togliendo il codice che proteggono); le correzioni; una
+verifica finale con la suite pulita. È più lento, e lo è di proposito: ogni taglio deve poter andare su
+`main` senza rompere niente.
+
+## Le regole che valgono finché Luca non decide diversamente
+
+Dove il mock va contro una regola scritta dell'applicazione, **vince la regola**; il mock resta la
+proposta. Default decisi il 25/09 («vanno bene i default»):
+
+| Punto | Default |
+|---|---|
+| Le righe degli elenchi | ogni riga con il suo bordo, come oggi (`.record-tile`); non la tessera con il filo del mock |
+| La riga piccola sotto il nome | in maiuscolo condensato, come `.record-sub` |
+| Togliere una riga | la X sulla riga, come oggi; il `⋯` non entra |
+| Indietro e Avanti nei fogli a passi | affiancati nei fogli (come la pagina C); nell'onboarding restano in colonna |
+| L'avviso «completa il profilo» | resta finché la cosa non è fatta; non si chiude |
+| La scheda | ogni serie esplicita anche se uguali; niente «3 × 8» su una riga |
+| «Esegui scheda» | resta anche sulla riga dell'elenco |
+| «Termina allenamento» | in alto, come ha chiesto Davide, finché lui non decide |
+| Il menu | cassetto laterale con i gruppi del mock; la pagina di riquadri resta una proposta |
+| Il bottone principale | nel flusso, sotto il titolo (come la pagina C); fermo sopra la barra solo dove oggi c'è già (`.save-float`) |
+
+## L'ordine dei tagli
+
+| # | Taglio | Schermate | Pagine e frammenti | Dipende da |
+|---|---|---|---|---|
+| 1 | **Gare, eventi e obiettivi** (in corso) | 05, 05b–05d | `training/programme.html`, `fragments/athlete-events.html`, il foglio a passi in `app.js` | — |
+| 2 | **La home** | 01 | `dashboard/index.html` e i suoi frammenti (`readiness-hero`, `running-workout`, `next-workout`, `week-strip` con `eventRow`, `last-session`, `nutrition-card`, `plan-card`, `skip-box`), `layout.html` per l'avviso | 1 |
+| 3 | **Agenda** | 03, 03b, 04 | `training/planned.html`, `/programmazione` | 2 (la settimana a caselle) |
+| 4 | **Schede e tracker** | 06, 07, 08, 11, 11b, 10 | `plan/*`, `fragments/plan-*`, `session/index.html`, `fragments/workout-tracker.html` | 2 |
+| 5 | **Storico e attività** | 09, 12, 12b, 12c, 13, 26 | `session/list.html`, `fragments/workout-history.html`, `activity/detail.html`, `importer/index.html` | 4 |
+| 6 | **Corpo e cibo** | 14, 14b, 15, 15b, 18 | `weight/index.html`, `diet/index.html` (con il monitor che arriva dalla home), `user/goals.html` | 2 |
+| 7 | **Check-up e coach** | 02, 02b, 22, 23, 24 | `check-up/index.html`, `fragments/daily-check-in.html`, `ai/coach.html`, `chat/index.html`, `ai/memory.html` | 2 |
+| 8 | **Storico e record** | 19, 20, 20b, 21 | `history/*` | 5 |
+| 9 | **Account** | 27, 27b, 25, 28, 30, 00 | `user/profile.html`, `connections/index.html`, `user/privacy.html`, `error/*`, il cassetto in `layout.html` | 2 |
+| 10 | **Ingresso** | 40–43, 50, 51 | `onboarding/*`, `fragments/onboarding-shell.html`, `auth/*` | — |
+
+**Le fondamenta passano con i tagli, non prima.** La testata di pagina (`.page-top`, titolo grande e una
+riga), il foglio a passi e la guardia CSP nascono con il taglio 1; ogni taglio dopo riusa quello che
+c'è e aggiunge solo quello che gli serve. Un «taglio zero» che riscrive `app.css` in blocco romperebbe
+decine di prove senza che nessuna pagina migliori.
+
+### Il taglio 2, la home, nel dettaglio
+
+**Cosa diventa** (schermata 01): la condizione con il check-up; l'allenamento in corso con il suo timer;
+«Oggi» come elenco (la seduta del giorno, il check-up, la prossima gara); la settimana a sette caselle;
+quattro numeri (sonno, passi, calorie, peso); il coach con il suo campo; l'ultima attività.
+
+**Default per le decisioni della home**
+- **Il monitor del cibo resta in home**, in forma compatta, finché il taglio 6 non lo porta in
+  `/diet`: toglierlo prima vorrebbe dire che per qualche giorno non sta da nessuna parte. Stessa cosa
+  per il volume settimanale e i «sette giorni»: restano, piegati, finché la loro pagina non c'è.
+- **L'avviso del profilo** non si chiude (regola di `layout.html`).
+- **`eventRow`** (la riga di una gara, condivisa con `/programma`) si ridisegna qui, in tutte e due le
+  pagine insieme: «il box deve essere identico» è una richiesta di Luca.
+- **La carta dell'ultima seduta** tiene i lap (b1406e3) e «Vedi dettagli attività» con la tessera da
+  4px (eccezione voluta, `src/main/resources/CLAUDE.md`).
+
+**Le prove che toccano la home** (da riscrivere, non cancellare): `DashboardShapeTest` (l'ordine delle
+carte), `DashboardBoxesTest`, `LastSessionLayoutTest`, `LoadTilesTest`, `ReadinessRingAlwaysTest`,
+`WeekStrip*Test`, `TodaysPlanIsNamedOnceTest`, `NutritionCardTest` e le prove della barra delle
+calorie, `MoreDatesOnTheCalendarTest`, `ARaceComesOffTheCalendarTest`.
+
+## Cosa non fa questo piano
+
+- **Non porta su `main`.** La pull request è una decisione di Luca, dopo aver visto le pagine sul ramo.
+- **Non porta le funzioni «Nuovo»** del mock: ognuna si decide per conto suo.
+- **Non tocca la vetrina pubblica né le pagine legali.**
+
+## A che punto è
+
+| # | Taglio | Stato |
+|---|---|---|
+| 1 | Gare, eventi e obiettivi | in corso (25/09) |
+| 2 | La home | il prossimo |
+| 3–10 | il resto | da fare |

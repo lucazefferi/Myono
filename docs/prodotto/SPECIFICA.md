@@ -2334,11 +2334,30 @@ modifica di dipendenza+config, non di codice.
 
 > **[v2.8] (2026-09-22)** **Tutti i «+» aprono il foglio dal basso.** «Inserisci attività
 > manualmente» e «Aggiungi una gara, evento o obiettivo» erano pieghe dentro alla pagina: ora sono
-> un bottone che apre il `<dialog>` del check-up, sulla home, sullo storico allenamenti, sullo
-> storico gare e sulla pagina del programma. Dentro al foglio delle gare non c'è più la piega
-> «aggiungi un obiettivo» — nel foglio il modulo è uno solo. Quello che si legge dopo il
-> salvataggio (le cifre dell'attività, l'offerta del programma) resta fuori dal foglio; il foglio si
-> riapre da sé solo su un invio rifiutato o arrivando con `?aggiungi`.
+> un bottone che apre il `<dialog>` del check-up, sulla home, sullo storico allenamenti e sullo
+> storico gare. Sulla pagina del programma («Gare, eventi e obiettivi») il «+» non c'è più: lo stesso
+> foglio lo apre il comando «Fissa una gara o un evento» sotto il titolo (vedi [v4.21]). Dentro al
+> foglio delle gare non c'è più la piega «aggiungi un obiettivo» — nel foglio il modulo è uno solo.
+> Quello che si legge dopo il salvataggio (le cifre dell'attività, l'offerta del programma) resta
+> fuori dal foglio; il foglio si riapre da sé solo su un invio rifiutato — anche di
+> `/programma/apri` — arrivando con `?aggiungi`, o arrivando da una gara con `?evento`.
+
+> **[v4.21] (2026-09-25)** **«Gare, eventi e obiettivi» è una pagina che mostra e un foglio che
+> modifica.** Sostituisce, per `/programma`, il «+» dentro la carta delle gare e il modulo del
+> programma in fondo alla pagina. In cima il titolo e un comando solo, «Fissa una gara o un evento»,
+> che apre il foglio a passi (`fragments/athlete-events :: eventSheet`): il passo 1 è il tipo (a
+> pastiglie), il giorno, il nome e la piega «Altri dettagli» (disciplina, ora, durata, nota); i passi
+> 2 e 3 sono le domande del programma (per quale gara, allenamenti a settimana, giorni no, passo al
+> chilometro, settimana più alta) con un riepilogo. I passi 2 e 3 ci sono solo con il generatore
+> acceso e nessun blocco aperto, e solo per gara e test; altrove il foglio è il solo passo 1. Due
+> indirizzi con gli stessi nomi dei campi: «Salva la data» e «Fissa la data» mandano a `POST /events`,
+> «Costruisci il programma» a `POST /programma/apri`, che ora legge `eventOn`, `kind`, `title`,
+> `sport`, `startsAt`, `expectedHours`, `expectedMinutes`, `note` più i campi del programma e segna
+> la gara con tutti i dettagli (`raceOn` e `raceName` non esistono più). Il programma si apre prima
+> di segnare la gara: un programma rifiutato non lascia una data nel calendario. Sotto il comando,
+> la carta delle gare (la riga della home, come prima) e i piani come righe con la X. Sullo storico
+> gare il foglio è lo stesso, al solo passo 1. Senza JavaScript i passi si vedono tutti e il foglio
+> aperto è un pannello sotto il comando.
 
 > **[v2.9] (2026-09-22)** **Anche lo storico allenamenti è fatto di tessere.** Le righe
 > `.plan-card-*` con i comandi nell'angolo sono diventate la tessera degli altri storici: sagoma

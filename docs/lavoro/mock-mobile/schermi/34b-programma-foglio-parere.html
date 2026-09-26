@@ -4,7 +4,9 @@
      riscrive tutto il programma, subito (senza una chiamata al modello: è un conto rifatto), e porta
      con sé la nota se c'è. Non sono pastiglie da scegliere prima di Invia: una scelta in attesa di
      conferma sarebbe un secondo tocco che l'app oggi non chiede. «Invia» manda la nota da sola
-     (NOTE_ONLY). -->
+     (NOTE_ONLY).
+     La × è un segno piatto nel colore dell'accento, come button.orb-x nei fogli veri («icone
+     modifica e cancella così in tutta la app, sempre del colore dell'accento scelto»). -->
 <style>
 .mm-s34b-lead { margin: 0 0 16px; font-size: 14.5px; }
 /* Due per riga e alti per il pollice; la materia (fondo, fianco, ombra) resta quella di app.css. */
@@ -18,7 +20,7 @@
 <div class="mm-scrim"></div>
 <div class="mm-sheet">
   <div class="mm-grab"></div>
-  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Settimana 1 di 13</p><h2>Come ti sembra questa settimana?</h2></div><span class="mm-round is-quiet">{{i:x}}</span></header>
+  <header class="checkin-dialog-head"><div><p class="mm-eyebrow">Settimana 1 di 13</p><h2>Come ti sembra questa settimana?</h2></div><span class="mm-round">{{i:x}}</span></header>
   <div class="mm-sheet-body">
     <p class="mm-help mm-s34b-lead">Dillo qui e il programma si riscrive tutto, subito.</p>
     <div class="mm-s34b-adj"><button type="button" class="btn btn-secondary">Troppo</button><button type="button" class="btn btn-secondary">Troppo poco</button><button type="button" class="btn btn-secondary">Un giorno in meno</button><button type="button" class="btn btn-secondary">Un giorno in più</button></div>
