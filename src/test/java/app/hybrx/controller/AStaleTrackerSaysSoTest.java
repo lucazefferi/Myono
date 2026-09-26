@@ -96,6 +96,48 @@ class AStaleTrackerSaysSoTest {
         assertThat(answer.pageAfterRedirect(closed)).contains("Questo allenamento è già chiuso");
     }
 
+    /**
+     * Le azioni che rispondono con il tracker intero e scrivono solo su una seduta aperta: «Rimuovi
+     * esercizio», le gambe pesanti, «Aggiungi un esercizio», la nota della seduta. Rispondevano con il
+     * riepilogo e nessuna frase, mentre quelle di una carta dicevano «già chiuso» (verifiche del server
+     * D2 e delle prove, 26/09).
+     */
+    @Test
+    @DisplayName("seduta chiusa: anche rimuovi, gambe pesanti, aggiungi e la nota dicono «già chiuso»")
+    void aClosedWorkoutSaysSoOnEveryWrite() {
+        WorkoutSessionView closed = TrackerPages.chiusa(open);
+        pages.with(closed);
+        List<java.util.function.Function<Boolean, TrackerPages.Answer>> writes = List.of(
+                htmx -> pages.remove(closed.id(), squat, htmx),
+                htmx -> pages.legs(closed.id(), squat, "LEAVE_OUT", htmx),
+                htmx -> pages.add(closed.id(), htmx),
+                htmx -> pages.sessionNote(closed.id(), htmx));
+
+        for (var write : writes) {
+            TrackerPages.Answer withScript = write.apply(true);
+            assertThat(withScript.view()).isEqualTo("fragments/workout-tracker :: tracker");
+            assertThat(withScript.model()).containsEntry("gymError", WorkoutSessionController.ALREADY_CLOSED);
+            assertThat(withScript.html()).contains("Questo allenamento è già chiuso");
+
+            TrackerPages.Answer without = write.apply(false);
+            assertThat(without.view()).isEqualTo("redirect:/sessions/" + closed.id());
+            assertThat(without.flash()).containsEntry("gymError", WorkoutSessionController.ALREADY_CLOSED)
+                    .doesNotContainKeys("openExerciseId", "sessionNoteSaved");
+        }
+    }
+
+    /** E su una seduta aperta nessuna di loro lo dice: la frase e' per la seduta chiusa, e basta. */
+    @Test
+    @DisplayName("seduta aperta: rimuovi, gambe pesanti, aggiungi e la nota non dicono «già chiuso»")
+    void anOpenWorkoutSaysNothingOfTheKind() {
+        pages.with(open);
+
+        assertThat(pages.remove(open.id(), squat, true).model()).containsEntry("gymError", null);
+        assertThat(pages.legs(open.id(), squat, "LEAVE_OUT", true).model()).containsEntry("gymError", null);
+        assertThat(pages.add(open.id(), true).model()).containsEntry("gymError", null);
+        assertThat(pages.remove(open.id(), squat, false).flash()).doesNotContainKey("gymError");
+    }
+
     @Test
     @DisplayName("seduta sparita: HX-Redirect alla libreria, e nessun redirect: a una richiesta HTMX")
     void aGoneWorkoutNavigates() {

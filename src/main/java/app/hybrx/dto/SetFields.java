@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 
 /**
  * What the athlete typed into one exercise's sets, read out of a flat form payload.
@@ -23,8 +24,8 @@ import java.util.UUID;
  * from two lookups.
  *
  * <p><b>A figure the server cannot take is refused, not read as empty</b> (26/09): see
- * {@link #anyUnreadable}. The parse below still reads it as null, and whoever writes has asked
- * first.
+ * {@link #anyUnreadable}. The parse below still reads it as null, and whoever writes over a
+ * figure has asked first (the exception is in {@link #weightKg}).
  *
  * @param reps        what the athlete typed, free text: "8", "8-10", "cedimento"
  * @param weightKg    null when the field was left empty - a bodyweight set - or holds something
@@ -38,18 +39,27 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
     private static final String REST = "rest-";
 
     /**
-     * Picks the set fields out of a whole form payload, keyed by set.
+     * Picks the set fields out of a whole form payload, keyed by set, over what each set had.
      *
      * <p>Everything else in the payload is ignored rather than rejected — the CSRF token and the
      * toggle button's value are in there too, and a parser that objected to them would be a parser
      * that breaks the next time a field is added to the form.
      *
-     * <p>A name whose suffix is not a UUID is skipped in silence. It cannot come from this form, and
-     * the alternative — throwing — turns a crafted request into a stack trace on the athlete's page.
+     * <p>A name whose suffix is not a UUID is skipped in silence, and so is a set {@code was} does
+     * not know. Neither can come from this form, and the alternative — throwing — turns a crafted
+     * request into a stack trace on the athlete's page.
+     *
+     * <p><b>A field the payload does not carry keeps what the set had</b> (26/09): each set starts
+     * from {@code was}, not from three nulls. A request with only {@code weight-<id>} emptied the
+     * reps and the rest of that set. The page always sends the three, so it took a request written
+     * by hand; an empty field that is sent is still "nothing", and empties.
      *
      * <p>Insertion-ordered, so a log or a test reads the sets in the order the form sent them.
+     *
+     * @param was the set's figures before this payload, or null for a set that is not there
      */
-    public static Map<UUID, SetFields> parse(Map<String, String> payload) {
+    public static Map<UUID, SetFields> parse(Map<String, String> payload,
+            Function<UUID, SetFields> was) {
         Map<UUID, SetFields> byId = new LinkedHashMap<>();
         if (payload == null) {
             return byId;
@@ -60,7 +70,10 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
             if (setId == null) {
                 continue;
             }
-            SetFields current = byId.getOrDefault(setId, new SetFields(null, null, null));
+            SetFields current = byId.containsKey(setId) ? byId.get(setId) : was.apply(setId);
+            if (current == null) {
+                continue;
+            }
             String value = field.getValue();
             if (name.startsWith(REPS)) {
                 byId.put(setId, new SetFields(text(value), current.weightKg(), current.restSeconds()));
@@ -102,7 +115,11 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
                 ? trimmed : trimmed.substring(0, TextLimits.SET_REPS);
     }
 
-    /** The heaviest load a set may carry: the form's own max, and the column's {@code CHECK}. */
+    /**
+     * The heaviest load a set may carry: the ceiling of {@link #WEIGHT_PATTERN}, and the column's
+     * {@code CHECK}. No form has a {@code max} any more - the pattern stops the browser - and past
+     * the pattern this comparison cannot fire: it stays as the column's bound, written once.
+     */
     public static final BigDecimal MAX_WEIGHT_KG = new BigDecimal("1000");
 
     /**
@@ -125,12 +142,30 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
     public static final int MAX_REST_SECONDS = 3600;
 
     /**
+     * The shape of a rest, written once for the page and the server: whole seconds from 0 to 3600,
+     * digits only - {@link #MAX_REST_SECONDS} spelt as a pattern.
+     *
+     * <p>The tracker's field is {@code type="text" inputmode="numeric"} with this as its
+     * {@code pattern}, like the load (26/09, verifica del server D1). It was {@code type="number"},
+     * and there «1,5» became 15 in Chromium with the Italian keyboard - valid, saved on the way out -
+     * while «60.0» and «6e1» passed the browser and not {@code Integer.parseInt}, so the whole
+     * exercise came back refused over a 60 the athlete could see. Now both sides refuse the same
+     * things, and the sentence says what to write.
+     */
+    public static final String REST_PATTERN = "3600|3[0-5][0-9]{2}|[0-2]?[0-9]{1,3}";
+
+    private static final java.util.regex.Pattern REST_SHAPE =
+            java.util.regex.Pattern.compile(REST_PATTERN);
+
+    /**
      * A weight, or null - for a set of a session and a set of a plan alike.
      *
      * <p>Empty is null, and "no weight" is exactly what that means: a bodyweight set. Anything that
      * is not a load in {@link #WEIGHT_PATTERN} - a word, a negative, more than two decimals, over
-     * 1000 - is null too, <b>and a caller never writes that null</b>: it asks
-     * {@link #unreadableWeight} first and refuses the whole save. Written as "no load", «5000»
+     * 1000 - is null too, <b>and a caller that writes over a load never writes that null</b>: it
+     * asks {@link #unreadableWeight} first and refuses the whole save. The one caller that does not
+     * ask is the guided creation ({@code TrainingPlanService.createStarted}), which writes a set that
+     * did not exist: there the null lands on nothing, and the page's pattern stops it first. Written as "no load", «5000»
      * wiped the 62,5 a set of the plan had (26/09, {@code TrainingPlanService.refusalOf}), and
      * «1025» - «102,5» with the comma lost - did the same to a set of the workout, sent by the
      * reps field on its way out ({@link #anyUnreadable}). The comma and the point both read, once,
@@ -155,17 +190,20 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
         }
     }
 
-    /** A rest in seconds, or null: blank, unreadable, negative or over the hour. See the weight. */
+    /**
+     * A rest in seconds, or null: blank, or not whole seconds from 0 to 3600
+     * ({@link #REST_PATTERN}). See the weight: the null of something typed is refused first.
+     */
     public static Short restSeconds(String value) {
         if (value == null || value.isBlank()) {
             return null;
         }
-        try {
-            int parsed = Integer.parseInt(value.strip());
-            return parsed < 0 || parsed > MAX_REST_SECONDS ? null : (short) parsed;
-        } catch (NumberFormatException notANumber) {
+        String typed = value.strip();
+        if (typed.length() > TextLimits.SET_REST || !REST_SHAPE.matcher(typed).matches()) {
             return null;
         }
+        int parsed = Integer.parseInt(typed);
+        return parsed > MAX_REST_SECONDS ? null : (short) parsed;
     }
 
     /** Something was typed, and it is not a load this server writes. Empty is not unreadable. */

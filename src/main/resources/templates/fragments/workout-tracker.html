@@ -14,20 +14,27 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<!--/* hx-disabled-elt is inherited by every form below, so one declaration disables the button
-     that was pressed for as long as its request is in flight. The note textareas cancel it with
-     "unset": they have no button inside them, and an inherited "find button" that matches nothing
-     makes HTMX log an error on every save. */-->
+<!--/* hx-disabled-elt is inherited by every form below, so one declaration disables the FIRST
+     button of the form that sent, for as long as its request is in flight: the pressed one in a
+     form with one button, and in the exercise form the tick of set 1 whichever set was ticked (htmx
+     reads the form, not the submitter). A second tap on the same tick while the first is in flight
+     therefore goes (DA-FARE §23): it flips back, and the card that comes back says so - nothing is
+     lost in silence, because the tick is written only by whoever changes it (WorkoutSetLog,
+     @DynamicUpdate). The note textareas cancel it with "unset": they have no button inside them,
+     and an inherited "find button" that matches nothing makes HTMX log an error on every save. */-->
 <div th:fragment="tracker" id="workout-tracker" hx-disabled-elt="find button">
 
     <!--/* I rifiuti della seduta - la data, la durata, il coach di fine seduta, una seduta gia'
          chiusa sotto la pagina - stanno qui in cima. Quelli di un esercizio (un numero che il server
          non prende, il coach dell'esercizio) stanno nella sua carta, accanto a quello che si e'
          appena toccato (errorExerciseId). Senza script la frase si vede perche' il redirect di questi
-         rifiuti non ha ancora e atterra in cima; data-arrive-here conta solo con lo script, al
-         caricamento di una pagina intera. */-->
+         rifiuti non ha ancora e atterra in cima. data-arrive-here la porta in vista al caricamento di
+         una pagina intera e dopo uno scambio del tracker (app.js): la seduta chiusa da un'altra
+         scheda lasciava la frase 616 punti sopra lo schermo, sulla coda del riepilogo (26/09).
+         Il coach che non risponde a «Termina» lo dice il suo riquadro, piu' giu' (errorAt 'summary'):
+         qui in rosso erano due frasi per la stessa assenza. */-->
     <div class="alert alert-error" role="alert" data-arrive-here
-         th:if="${gymError != null and errorExerciseId == null}" th:text="#{${gymError}}">
+         th:if="${gymError != null and errorExerciseId == null and errorAt != 'summary'}" th:text="#{${gymError}}">
         The coach could not answer.
     </div>
 
@@ -45,7 +52,7 @@
       150 punti su 640 utili. Il punto non pulsa: una pillola che pulsa per un'ora e' un difetto, non
       un avviso (DA-FARE §23, D1 e D7).
 
-      Le classi del contatore (.session-counter, -time, -hint) sono anche della carta della home
+      Le classi del contatore (.session-counter, -time, -eyebrow) sono anche della carta della home
       (fragments/running-workout.html): le regole nuove stanno sotto .session-top, e
       TheTrackerHeadTest tiene la guardia.
     */-->
@@ -246,7 +253,7 @@
                     <span class="session-exercise-n" aria-hidden="true" th:text="${ex.count}">1</span>
                     <span class="recap-name" th:text="${exercise.exerciseName()}">Panca piana</span>
                     <!--/* The top set, which is how a session is quoted - "max 62,5 kg": the word says
-                         which set the figure is (D12). */-->
+                         which set the figure is (DA-FARE §23, D12: la domanda a Davide). */-->
                     <span class="recap-top" th:if="${exercise.topWeight(#locale) != null}"
                           th:text="#{session.recap.top(${exercise.topWeight(#locale)})}">
                         top 60 kg
@@ -479,13 +486,14 @@
       Una carta con il suo titolo, «La seduta», come la sezione del mock 11 e 10. Le righe del mock che
       aprono un foglio (nota, coach, «Quando e quanto») restano campi e bottoni: "rimetti il tasto per
       salvare la nota", "box di testo qua per far capire che e' un posto di interazione con coach", e
-      la data e la durata stanno nella piega in cima, sotto a quando si e' svolto (DA-FARE §23, D10).
+      la data e la durata stanno nella piega in cima, sotto a quando si e' svolto (DECISIONI 2026-09-26
+      (6), D10: le richieste scritte vincono sul mock).
 
       A seduta finita l'ordine e' quello del mock: la nota, il riepilogo del coach, «Chiedi al coach»,
       e «Elimina» in fondo - quello che distrugge sta in fondo. Prima il riepilogo stava sotto
       «Elimina».
     */-->
-    <div class="card session-final">
+    <div class="card">
         <h2 th:text="#{session.card.heading}">The session</h2>
         <!--/*
           The session note, on its own form.
@@ -525,7 +533,9 @@
             <p class="session-note-text" th:text="${workout.notes()}">Felt strong today.</p>
         </div>
 
-        <form class="session-note" data-autosave th:unless="${workout.isFinished()}"
+        <!--/* id="session-note": senza script il salva torna qui, con «Nota salvata» accanto al bottone
+             (sessionNoteSaved); tornava in cima alla pagina, senza una parola (26/09). */-->
+        <form class="session-note" id="session-note" data-autosave th:unless="${workout.isFinished()}"
               th:action="@{'/sessions/' + ${workout.id()} + '/notes'}" method="post"
               th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
               hx-swap="none" hx-disabled-elt="unset">
@@ -552,6 +562,8 @@
             */-->
             <button class="btn btn-secondary" type="submit"
                     th:text="#{session.notes.save}">Save note</button>
+            <span class="saved-flash" role="status" th:if="${sessionNoteSaved}"
+                  th:text="#{session.note.saved}">Saved</span>
         </form>
 
         <!--/* The final analysis: generated once at "Termina Allenamento" and cached on the
@@ -560,8 +572,10 @@
             <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
             <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
                  th:utext="${workout.aiSummary()}">Overall analysis.</div>
+            <!--/* Una frase sola per il coach che non c'e': il perche' di «Termina» quando e' appena
+                 successo (errorAt 'summary'), altrimenti che il commento non c'e'. */-->
             <p class="muted" th:if="${workout.aiSummary() == null}"
-               th:text="#{session.summary.unavailable}">
+               th:text="${errorAt == 'summary' and gymError != null} ? #{${gymError}} : #{session.summary.unavailable}">
                 No comment available for this workout.
             </p>
         </div>
@@ -1081,9 +1095,12 @@
                                hx-include="closest form" hx-validate="true">
                     </span>
 
-                    <!--/* step="1": i secondi che il server prende, da 0 a 3600. Era 15, e una scheda
-                         con un recupero da 20 - che il foglio della scheda salva - bloccava ogni
-                         spunta di quella serie, con o senza script (26/09). */-->
+                    <!--/* IL RECUPERO COME IL CARICO, un campo di testo con la forma del server
+                         (SetFields.REST_PATTERN: secondi interi da 0 a 3600). Era type="number": la
+                         virgola scritta con la tastiera si perdeva e «1,5» diventava 15, e «60.0»
+                         passava il browser e non il server, che rifiutava l'esercizio intero sopra un
+                         60 che si vedeva (26/09). Ogni valore che il server prende passa: prima ancora
+                         lo step era 15, e una scheda con 20 secondi bloccava la spunta. */-->
                     <span class="session-cell"
                           th:classappend="(${set.completed()} ? 'is-done ' : '')
                                           + (${set.restDiffers()} ? 'is-changed' : '')">
@@ -1094,8 +1111,11 @@
                               th:unless="${set.plannedRestSeconds() != null}">&mdash;</span>
                         <span class="sr-only" th:if="${set.plannedRestSeconds() != null}"
                               th:text="#{session.set.planned} + ' ' + ${set.plannedRestSeconds()}">Piano 90</span>
-                        <input class="session-box" type="number" th:name="'rest-' + ${set.id()}"
-                               min="0" max="3600" step="1" inputmode="numeric"
+                        <input class="session-box" type="text" th:name="'rest-' + ${set.id()}"
+                               inputmode="numeric" autocomplete="off"
+                               th:pattern="${T(app.hybrx.dto.SetFields).REST_PATTERN}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REST}"
+                               th:title="#{plan.field.restFormat}"
                                th:value="${set.restSeconds()}"
                                th:attr="aria-label=#{plan.field.rest}" data-autosave-field
                                th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"

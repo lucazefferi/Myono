@@ -88,6 +88,25 @@ class TheTrackerHeadTest {
         assertThat(top).doesNotContain("style=");
     }
 
+    /**
+     * Le parole del tracker con l'accento, non con l'apostrofo: «E' la durata che verra' registrata»
+     * stava sotto al tempo (verifica browser, 26/09, D6). Le pagine rese, in corso e finita, non le
+     * chiavi: e' quello che si legge.
+     */
+    @Test
+    @DisplayName("nessun «E'» o «verra'» nel tracker: le parole hanno l'accento")
+    void theWordsHaveTheirAccents() {
+        Pattern apostrophe = Pattern.compile("(?<![\\w'])(?:E|e|verra|sara|puo|piu|gia|cosi|perche|citta)'(?=[\\s.,;:!?<])");
+        for (WorkoutSessionView workout : List.of(TrackerPages.inCorso(), TrackerPages.finita())) {
+            String page = pages.with(workout).open(workout.id()).page().replaceAll("(?s)<!--.*?-->", "");
+            assertThat(page).doesNotContainPattern(apostrophe);
+        }
+        WorkoutSessionView running = TrackerPages.inCorso();
+        assertThat(head(pages.with(running).open(running.id()).page()))
+                .contains("È la durata che verrà registrata");
+        assertThat(apostrophe.matcher("E' la durata che verra' registrata").find()).as("la guardia la vede").isTrue();
+    }
+
     @Test
     @DisplayName("finita: lo stesso markup, fermo - «Terminato», «Durata», nessun contatore che corre")
     void theFinishedHead() {
@@ -173,6 +192,61 @@ class TheTrackerHeadTest {
     @DisplayName("ogni regola nuova sulle classi del contatore sta sotto .session-top")
     void theSharedClassesStayAsTheyAre() throws IOException {
         assertThat(strays(css())).as("selettori nudi su classi condivise").isEmpty();
+    }
+
+    /**
+     * Il corpo delle regole nude condivise, com'e' oggi: le legge la carta della home, e cambiarlo sul
+     * posto - «.session-counter-time» da 38 a 46 - e' cambiare la home senza che il taglio la tocchi
+     * (verifica delle prove, V17: la guardia sopra vede i selettori nuovi, non le regole cambiate).
+     * Non e' un numero che si muove da solo: chi lo cambia cambia la home, e lo scrive qui.
+     */
+    private static final java.util.Map<String, String> SHARED_BODIES = java.util.Map.of(
+            ".session-counter", "display: flex; flex-direction: column; gap: 2px; margin-top: 12px; "
+                    + "padding: 10px 0 10px 14px; border-left: 3px solid var(--accent)",
+            ".session-counter-eyebrow", "display: flex; flex-wrap: wrap; gap: 4px 8px; font-family: var(--cond); "
+                    + "font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-text)",
+            ".session-counter-plan", "color: var(--mut2); letter-spacing: 1px",
+            ".session-counter-time", "font-size: 38px; line-height: 1.05; font-weight: 700; color: var(--ink); "
+                    + "font-variant-numeric: tabular-nums",
+            ".session-counter-hint", "font-size: 12.5px; color: var(--mut2)",
+            ".running-workout-stale .session-counter-eyebrow", "color: var(--mut2)",
+            ".status", "display: inline-flex; align-items: center; gap: 7px; font-family: var(--cond); "
+                    + "font-size: 11.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-text)",
+            ".status .dot", "width: 7px; height: 7px; border-radius: 50%; background: var(--accent); "
+                    + "box-shadow: 0 0 8px var(--accent)",
+            ".card-top > .status", "margin-left: auto");
+
+    @Test
+    @DisplayName("le regole nude che la home legge hanno il corpo di oggi")
+    void theSharedRulesKeepTheirBodies() throws IOException {
+        assertThat(bodies(css())).isEqualTo(SHARED_BODIES);
+        assertThat(SHARED_BODIES.keySet()).as("una per selettore di oggi").isEqualTo(SHARED_TODAY);
+    }
+
+    /** La guardia prova se stessa: un corpo cambiato sul posto si vede. */
+    @Test
+    @DisplayName("la guardia vede un corpo cambiato sul posto")
+    void theGuardSeesAChangedBody() throws IOException {
+        String changed = css().replace("font-size: 38px;", "font-size: 46px;");
+        assertThat(bodies(changed)).isNotEqualTo(SHARED_BODIES);
+    }
+
+    /** Il corpo di ogni regola nuda condivisa, le dichiarazioni in fila con gli spazi ridotti. */
+    private static java.util.Map<String, String> bodies(String sheet) {
+        java.util.Map<String, String> out = new java.util.HashMap<>();
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(sheet);
+        while (rule.find()) {
+            for (String one : rule.group(1).split(",")) {
+                String selector = one.strip();
+                if (SHARED_TODAY.contains(selector)) {
+                    String body = java.util.Arrays.stream(rule.group(2).split(";"))
+                            .map(d -> d.strip().replaceAll("\\s+", " ")).filter(d -> !d.isEmpty())
+                            .collect(java.util.stream.Collectors.joining("; "));
+                    out.merge(selector, body, (a, b) -> a + " | " + b);
+                }
+            }
+        }
+        return out;
     }
 
     /** La guardia prova se stessa: vede un selettore nudo nuovo, lascia passare quello sotto la testata. */

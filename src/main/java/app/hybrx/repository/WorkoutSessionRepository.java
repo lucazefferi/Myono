@@ -48,9 +48,10 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      *
      * <p>What the home page's reminder is drawn from.
      *
-     * <p>No horizon here, and that is the point: nothing in this application ever closes a session
-     * by itself, so a workout the athlete opened and walked away from stays open for good. Hiding it
-     * after a few hours would leave them exactly where Davide was — <i>"mi ritrovo una scheda aperta,
+     * <p>No horizon here, and that is the point: the one thing that closes a session on the
+     * athlete's behalf is the sweep of {@code WorkoutSessionService.closeForgottenWorkouts}, two hours
+     * after the last set ([v4.10]), and until then a workout the athlete opened and walked away from
+     * stays open. Hiding it after a few hours would leave them exactly where Davide was — <i>"mi ritrovo una scheda aperta,
      * non chiusa, e non c'ho modo di richiuderla"</i>. The reminder gets quieter with age, and its
      * wording stops claiming the workout is under way, but it never disappears while there is
      * something to close. Whether it is still running is the caller's judgement, not the query's.

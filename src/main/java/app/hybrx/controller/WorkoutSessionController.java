@@ -29,7 +29,9 @@ import app.hybrx.service.WorkoutSessionService;
  * The Tracker: a workout in progress, and its finished recap.
  *
  * <p>Every action answers twice. A plain form post replies with a redirect; a request from HTMX
- * gets the tracker fragment alone, swapped in place. That difference is the whole feature here:
+ * gets a fragment swapped in place - the one card it acted on for most actions (saving, ticking, a
+ * note, the coach, the raise: {@link #answerWithCard}), the whole tracker for those that change more
+ * than a card ({@link #answer}). That difference is the whole feature here:
  * this page is open on a phone mid-set, and a full reload after every tick sent the athlete back
  * to the top of the workout to find their place again. Without JavaScript the redirect still
  * works, every button included — which matters in a gym, on whatever connection the gym has.
@@ -80,6 +82,15 @@ public class WorkoutSessionController {
 
     /** The sets of an exercise were not saved: a figure the server does not take (J-5). */
     static final String SET_REFUSED = "session.set.refused";
+
+    /** {@link #answer}: the action writes only on an open workout, and a closed one says so. */
+    private static final boolean WHILE_OPEN = true;
+
+    /** {@link #answer}: the action is allowed on a finished workout too. */
+    private static final boolean ANY_STATE = false;
+
+    /** Where the coach's refusal at «Termina» is said: in place of its summary (errorAt). */
+    static final String SUMMARY = "summary";
 
     /** The pattern the date of «Quando si è svolto» is written in, by a datetime-local field. */
     private static final java.time.format.DateTimeFormatter DATE_TIME_INPUT =
@@ -189,8 +200,10 @@ public class WorkoutSessionController {
      * <p><b>A figure the server does not take refuses the whole save, and nothing is written</b>
      * (26/09): not the right figures beside it, not the tick, not the name. With HTMX the answer is
      * a 422 with no body - HTMX does not swap it, so the fields keep what was typed, «Esercizio
-     * salvato» does not appear, and app.js says why under the grid; a client with its script gets
-     * here only past its own checks (a page left open from before them). Without a script, back to
+     * salvato» does not appear, and app.js says why under the grid. A client with its script gets
+     * here past its own checks only with a page left open from before them: the load and the rest
+     * have the server's own pattern ({@code SetFields.WEIGHT_PATTERN}, {@code REST_PATTERN}), and
+     * «60.0» in a number field used to pass the browser and not the server. Without a script, back to
      * the sentence, under the sets of its card: the top of the card left it 600 points down, out of
      * the first screen at 360 (measured).
      *
@@ -244,7 +257,9 @@ public class WorkoutSessionController {
      * <p>Il modulo posta con {@code hx-swap="none"}, quindi la risposta non viene messa da nessuna
      * parte: si risponde con la carta e non con tutto il tracker perché è a quella che la nota
      * appartiene, e rispondere con il tracker intero vorrebbe dire costruire 150 KB che nessuno
-     * guarda a ogni campo lasciato.
+     * guarda a ogni campo lasciato. Tranne su una seduta chiusa sotto la pagina: lì la risposta è il
+     * tracker intero con «già chiuso», e {@code HX-Retarget} lo mette al suo posto
+     * ({@link #answerWithCard}).
      */
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/note")
     public String updateNote(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
@@ -286,16 +301,18 @@ public class WorkoutSessionController {
      * comunque.
      *
      * <p>{@code openExerciseId} fa arrivare quella carta <b>aperta</b>, ed è deciso qui e non dallo
-     * script: senza JavaScript la risposta è un redirect con l'ancora sulla stessa carta, e la
-     * regola resta una sola per tutte e due le strade.
+     * script: senza JavaScript la risposta è un redirect con l'ancora sulla stessa carta e lo stesso
+     * {@code openExerciseId} nel flash ({@link #answer}), e la regola resta una sola per tutte e due
+     * le strade. Il flash mancava, e la carta arrivava chiusa con «AGGIUNTO» come unica cosa in vista
+     * (verifica browser, 26/09, D2).
      */
     @PostMapping("/sessions/{sessionId}/exercises")
     public String addExercise(@PathVariable UUID sessionId,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
-            HttpServletResponse response) {
+            RedirectAttributes redirect, HttpServletResponse response) {
         UUID added = sessions.addExercise(currentUser.get().id(), sessionId).orElse(null);
         model.addAttribute("openExerciseId", added);
-        return answer(sessionId, added, null, htmx, model, response);
+        return answer(sessionId, added, null, WHILE_OPEN, htmx, model, redirect, response);
     }
 
     /**
@@ -311,10 +328,10 @@ public class WorkoutSessionController {
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/delete")
     public String removeExercise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
-            HttpServletResponse response) {
+            RedirectAttributes redirect, HttpServletResponse response) {
         sessions.removeAddedExercise(currentUser.get().id(), sessionId, exerciseId);
         // No anchor: the exercise the redirect would have scrolled to is the one just removed.
-        return answer(sessionId, null, null, htmx, model, response);
+        return answer(sessionId, null, null, WHILE_OPEN, htmx, model, redirect, response);
     }
 
     /**
@@ -329,7 +346,7 @@ public class WorkoutSessionController {
             @RequestParam(name = "keep", required = false) List<UUID> keep,
             @RequestParam(name = "none", required = false) String none,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
-            HttpServletResponse response) {
+            RedirectAttributes redirect, HttpServletResponse response) {
         UUID userId = currentUser.get().id();
         // "Nessuno di questi" arrives as a field on the button rather than as an empty selection,
         // because with scripts off the ticks are still in the payload — nothing clears them — and
@@ -340,7 +357,7 @@ public class WorkoutSessionController {
         // Either way the question has been answered, and an answer that is not recorded is a
         // question asked again on every visit.
         sessions.declineAdoption(userId, sessionId);
-        return answer(sessionId, null, null, htmx, model, response);
+        return answer(sessionId, null, null, ANY_STATE, htmx, model, redirect, response);
     }
 
     /**
@@ -355,9 +372,9 @@ public class WorkoutSessionController {
     public String heavyLegs(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(name = "action", required = false) String action,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
-            HttpServletResponse response) {
+            RedirectAttributes redirect, HttpServletResponse response) {
         sessions.heavyLegs(currentUser.get().id(), sessionId, exerciseId, actionOf(action));
-        return answer(sessionId, exerciseId, null, htmx, model, response);
+        return answer(sessionId, exerciseId, null, WHILE_OPEN, htmx, model, redirect, response);
     }
 
     private static WorkoutSessionService.HeavyLegsAction actionOf(String raw) {
@@ -439,13 +456,27 @@ public class WorkoutSessionController {
         return answerWithCard(sessionId, exerciseId, refused, htmx, model, redirect, response);
     }
 
+    /**
+     * La nota della seduta. Con lo script si salva uscendo dal campo, con {@code hx-swap="none"}, e
+     * «Nota salvata» lo mette app.js.
+     *
+     * <p>Senza script il redirect porta alla nota ({@code #session-note}) con «Nota salvata» accanto
+     * al bottone: portava in cima alla pagina, e niente diceva dove si guardava che la nota era
+     * salvata (verifica browser, 26/09, D6). Su una seduta chiusa sotto la pagina non si scrive
+     * niente, e la pagina dice «già chiuso» invece di «Nota salvata».
+     */
     @PostMapping("/sessions/{sessionId}/notes")
     public String updateSessionNote(@PathVariable UUID sessionId,
             @RequestParam(required = false) String notes,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
-            HttpServletResponse response) {
-        sessions.updateSessionNote(currentUser.get().id(), sessionId, notes);
-        return answer(sessionId, null, null, htmx, model, response);
+            RedirectAttributes redirect, HttpServletResponse response) {
+        UUID userId = currentUser.get().id();
+        sessions.updateSessionNote(userId, sessionId, notes);
+        if (htmx == null && sessions.find(userId, sessionId).map(workout -> !workout.isFinished()).orElse(false)) {
+            redirect.addFlashAttribute("sessionNoteSaved", true);
+            return "redirect:/sessions/" + sessionId + "#session-note";
+        }
+        return answer(sessionId, null, null, WHILE_OPEN, htmx, model, redirect, response);
     }
 
     /**
@@ -471,7 +502,7 @@ public class WorkoutSessionController {
             RedirectAttributes redirect, HttpServletResponse response) {
 
         if (sessions.moveTo(currentUser.get().id(), sessionId, when)) {
-            return answer(sessionId, null, null, htmx, model, response);
+            return answer(sessionId, null, null, ANY_STATE, htmx, model, redirect, response);
         }
         return refusedInTheFold(sessionId, "session.when.refused", "typedWhen",
                 when == null ? null : when.format(DATE_TIME_INPUT), htmx, model, redirect, response);
@@ -485,14 +516,20 @@ public class WorkoutSessionController {
      * first and the last tap, and was worth 78 kcal instead of about 236. Only while the workout is
      * open - "Termina" closes it with this - and between 1 and 600 minutes, or the athlete is told,
      * in the fold with the minutes as typed, like the date.
+     *
+     * <p><b>Three outcomes, not two</b>, like the sets ({@code ExerciseSave}): on a workout closed
+     * under the page the duration is not refused for what was typed, and the fold said «da 1 a 600
+     * minuti» over a 60 that was fine (verifica delle prove, 26/09). It says «già chiuso» instead.
      */
     @PostMapping("/sessions/{sessionId}/duration")
     public String stateDuration(@PathVariable UUID sessionId,
             @RequestParam(name = "minutes", required = false) Integer minutes,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect, HttpServletResponse response) {
-        if (sessions.stateDuration(currentUser.get().id(), sessionId, minutes)) {
-            return answer(sessionId, null, null, htmx, model, response);
+        UUID userId = currentUser.get().id();
+        if (sessions.stateDuration(userId, sessionId, minutes)
+                || sessions.find(userId, sessionId).map(WorkoutSessionView::isFinished).orElse(true)) {
+            return answer(sessionId, null, null, WHILE_OPEN, htmx, model, redirect, response);
         }
         return refusedInTheFold(sessionId, "session.duration.refused", "typedMinutes", minutes,
                 htmx, model, redirect, response);
@@ -516,7 +553,7 @@ public class WorkoutSessionController {
         }
         model.addAttribute("whenOpen", true);
         model.addAttribute(typedName, typed);
-        return answer(sessionId, null, key, htmx, model, response);
+        return answer(sessionId, null, key, ANY_STATE, htmx, model, redirect, response);
     }
 
     /**
@@ -531,13 +568,19 @@ public class WorkoutSessionController {
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
         String refused = unanswered(sessions.finish(currentUser.get().id(), sessionId));
+        // The coach that did not answer is said once, where its summary would be: in red at the top
+        // as well, it was two sentences for one absence, and the first read as an error right after
+        // finishing (verifica browser, 26/09, D6).
         if (refused != null && htmx == null) {
             // Survives the redirect, and lands in the model under the same name the fragment
             // reads - so the template has one expression, not two.
             redirect.addFlashAttribute("gymError", refused);
+            redirect.addFlashAttribute("errorAt", SUMMARY);
             refused = null;
+        } else if (refused != null) {
+            model.addAttribute("errorAt", SUMMARY);
         }
-        return answer(sessionId, null, refused, htmx, model, response);
+        return answer(sessionId, null, refused, ANY_STATE, htmx, model, redirect, response);
     }
 
     /**
@@ -571,7 +614,10 @@ public class WorkoutSessionController {
      * {@code HX-Retarget} ({@link #onTheTracker}); {@code oobCounter} stays out of the model, or the
      * tracker's own counter would ride out of band and leave the header without one.
      *
-     * <p>Without a script: a redirect to the card, or to the recap with the same sentence.
+     * <p>Without a script: a redirect to the card, open ({@code openExerciseId} in the flash, as the
+     * builder does), or to the recap with the same sentence. It came back closed, and for every
+     * card after the first the next set meant scrolling up and opening it again (verifica browser,
+     * 26/09, D2).
      */
     private String answerWithCard(UUID sessionId, UUID exerciseId, String errorKey, String htmx,
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
@@ -582,6 +628,7 @@ public class WorkoutSessionController {
                 redirect.addFlashAttribute("gymError", ALREADY_CLOSED);
                 return "redirect:/sessions/" + sessionId;
             }
+            redirect.addFlashAttribute("openExerciseId", exerciseId);
             return "redirect:/sessions/" + sessionId + "#session-exercise-" + exerciseId;
         }
         if (found.isEmpty()) {
@@ -655,20 +702,40 @@ public class WorkoutSessionController {
      * session note). A workout that is not the caller's any more has no tracker to render:
      * {@link #gone}.
      *
-     * @param exerciseId the exercise just worked on, so the redirect lands there rather than at the
-     *                   top of a long workout; null when the action was not about one
-     * @param errorKey   i18n key to show above the tracker, or null
-     * @param htmx       set by HTMX on requests it makes; absent for a plain form post
+     * <p><b>An action that writes only on an open workout says «già chiuso»</b> when the workout
+     * closed under the page ({@link #WHILE_OPEN}): «Rimuovi esercizio», the heavy legs, adding an
+     * exercise, the duration. They answered with the recap and not a word, while the actions on a
+     * card said it (verifiche del server D2 e delle prove, 26/09). The date and the question at the
+     * end are allowed on a closed workout, and say nothing of the kind.
+     *
+     * <p>Without a script the card the action was about comes back open, with {@code openExerciseId}
+     * in the flash, and the anchor lands on it under the bar ({@code .session-exercise},
+     * {@code scroll-margin-top}).
+     *
+     * @param exerciseId    the exercise just worked on, so the redirect lands there rather than at
+     *                      the top of a long workout; null when the action was not about one
+     * @param errorKey      i18n key to show above the tracker, or null
+     * @param onlyWhileOpen whether the action writes only on an open workout
+     * @param htmx          set by HTMX on requests it makes; absent for a plain form post
      */
-    private String answer(UUID sessionId, UUID exerciseId, String errorKey, String htmx, Model model,
-            HttpServletResponse response) {
+    private String answer(UUID sessionId, UUID exerciseId, String errorKey, boolean onlyWhileOpen,
+            String htmx, Model model, RedirectAttributes redirect, HttpServletResponse response) {
+        UUID reader = currentUser.get().id();
         if (htmx != null) {
-            return sessions.find(currentUser.get().id(), sessionId).map(workout -> {
-                fill(model, workout, errorKey);
+            return sessions.find(reader, sessionId).map(workout -> {
+                boolean closed = onlyWhileOpen && workout.isFinished();
+                fill(model, workout, closed ? ALREADY_CLOSED : errorKey);
                 return TRACKER;
             }).orElseGet(() -> gone(response));
         }
-        String anchor = exerciseId == null ? "" : "#session-exercise-" + exerciseId;
-        return "redirect:/sessions/" + sessionId + anchor;
+        if (onlyWhileOpen && sessions.find(reader, sessionId).map(WorkoutSessionView::isFinished).orElse(false)) {
+            redirect.addFlashAttribute("gymError", ALREADY_CLOSED);
+            return "redirect:/sessions/" + sessionId;
+        }
+        if (exerciseId == null) {
+            return "redirect:/sessions/" + sessionId;
+        }
+        redirect.addFlashAttribute("openExerciseId", exerciseId);
+        return "redirect:/sessions/" + sessionId + "#session-exercise-" + exerciseId;
     }
 }

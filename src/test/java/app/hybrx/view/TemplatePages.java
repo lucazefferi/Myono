@@ -69,6 +69,11 @@ public final class TemplatePages {
      * risolto e reso come lo rende {@code DispatcherServlet}.
      */
     public static String view(String viewName, Map<String, Object> model) {
+        return view(viewName, model, Locale.ITALIAN);
+    }
+
+    /** Lo stesso, in una lingua data: l'inglese della pagina, dove i numeri hanno il punto. */
+    public static String view(String viewName, Map<String, Object> model, Locale locale) {
         try {
             MockServletContext servletContext = new MockServletContext();
             GenericWebApplicationContext spring = new GenericWebApplicationContext(servletContext);
@@ -83,7 +88,7 @@ public final class TemplatePages {
             resolver.setApplicationContext(spring);
             resolver.setCharacterEncoding("UTF-8");
 
-            View view = resolver.resolveViewName(viewName, Locale.ITALIAN);
+            View view = resolver.resolveViewName(viewName, locale);
             if (view == null) {
                 throw new IllegalStateException("nessuna vista per " + viewName);
             }

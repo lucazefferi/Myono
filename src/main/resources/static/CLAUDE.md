@@ -55,6 +55,13 @@ lo porta manda il modulo intero senza controllarlo: uscendo dalle ripetizioni de
 sul campo che parte, con l'elenco: chi deve dire tutte le frasi ascolta il secondo
 (`hybrxShowEveryInvalid`), perché la frase di casa svuota il modulo a ogni chiamata.
 
+**L'uscita da un campo e il tocco sul bottone accanto partono insieme.** Il dito sulla spunta toglie il
+fuoco al campo: `blur` e `click` sono due richieste nello stesso millisecondo, e il server non sa quale e'
+piu' nuova. La spunta persa del 26/09 (7 su 30 col dito): la regola che la chiude sta nel server
+(`src/main/java/CLAUDE.md`, `@DynamicUpdate`), perche' deve reggere anche senza script e con due schede. Chi
+aggiunge un salvataggio all'uscita da un campo accanto a un bottone dello stesso modulo lo prova col dito,
+senza uscire dal campo prima del tocco.
+
 **Uno `stopPropagation` in cattura non ferma gli altri ascolti dello stesso nodo.** La validazione ferma
 l'invio sul documento, in cattura; il recupero del tracker ascoltava lo stesso invio sullo stesso
 documento e partiva sopra a una spunta rifiutata (26/09). Chi reagisce a un invio chiede

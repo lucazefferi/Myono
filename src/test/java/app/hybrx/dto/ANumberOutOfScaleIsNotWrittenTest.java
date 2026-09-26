@@ -32,7 +32,8 @@ class ANumberOutOfScaleIsNotWrittenTest {
     private static final UUID SET = UUID.randomUUID();
 
     private static SetFields parsed(String weight, String rest) {
-        return SetFields.parse(Map.of("weight-" + SET, weight, "rest-" + SET, rest)).get(SET);
+        return SetFields.parse(Map.of("weight-" + SET, weight, "rest-" + SET, rest),
+                id -> new SetFields(null, null, null)).get(SET);
     }
 
     @Test

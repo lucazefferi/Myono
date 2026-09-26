@@ -90,6 +90,11 @@ public final class TextLimits {
      * la virgola si perdeva e «62,5» diventava 625 ({@code SetFields.WEIGHT_PATTERN}).
      */
     public static final int SET_WEIGHT = 7;
+    /**
+     * Il recupero di una serie come si scrive, in secondi interi: «3600» al massimo. Un campo di testo
+     * dal 26/09, come il carico: in un campo numerico «1,5» diventava 15 ({@code SetFields.REST_PATTERN}).
+     */
+    public static final int SET_REST = 4;
     /** La nota dell'atleta su un esercizio, durante la seduta. */
     public static final int EXERCISE_NOTE = 500;
     /** Le note di tutta la seduta. */

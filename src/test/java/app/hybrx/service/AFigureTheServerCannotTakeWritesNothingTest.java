@@ -90,8 +90,58 @@ class AFigureTheServerCannotTakeWritesNothingTest {
         assertThat(added.getExerciseName()).as("né il nome").isEqualTo(TrainingPlanService.NEW_EXERCISE_NAME);
     }
 
+    /**
+     * Il difetto P4 alla lettera: nessuna spunta e nessun nome, solo l'uscita da un campo - le
+     * ripetizioni - che manda il modulo intero con «1025» nel carico accanto. Le prove sopra
+     * passavano tutte una spunta, e un servizio che rifiutava solo con la spunta era verde
+     * (verifica delle prove, V1).
+     */
+    @ParameterizedTest(name = "«{0}» nel carico, uscendo da un campo")
+    @ValueSource(strings = {"1025", "abc", "62,5,1"})
+    @DisplayName("l'uscita da un campo con un carico che il server non prende: niente scritto")
+    void leavingAFieldWithAnUnreadableLoadWritesNothing(String typed) {
+        ExerciseSave saved = service().saveExercise(athlete, sessionId, added.getId(), form(typed, "90"),
+                null, null);
+
+        assertThat(saved).isEqualTo(ExerciseSave.REFUSED);
+        assertThat(first.getWeightKg()).as("il 62,5 non diventa NULL").isEqualByComparingTo("62.5");
+        assertThat(first.getReps()).as("e il 7 delle ripetizioni non si scrive").isEqualTo("8");
+        assertThat(second.getWeightKg()).isEqualByComparingTo("62.5");
+    }
+
+    @ParameterizedTest(name = "«{0}» nel recupero, uscendo da un campo")
+    @ValueSource(strings = {"1,5", "60.0", "6e1", "3601"})
+    @DisplayName("l'uscita da un campo con un recupero che il server non prende: niente scritto")
+    void leavingAFieldWithAnUnreadableRestWritesNothing(String typed) {
+        ExerciseSave saved = service().saveExercise(athlete, sessionId, added.getId(), form("62.5", typed),
+                null, null);
+
+        assertThat(saved).isEqualTo(ExerciseSave.REFUSED);
+        assertThat(first.getRestSeconds()).as("«1,5» non diventa 15, «60.0» non diventa niente")
+                .isEqualTo((short) 90);
+        assertThat(first.getReps()).isEqualTo("8");
+    }
+
+    /**
+     * Un modulo che porta di una serie solo il carico non azzera le ripetizioni e il recupero
+     * (verifica del server, D4): la pagina manda sempre i tre campi, una richiesta scritta a mano no.
+     */
+    @Test
+    @DisplayName("un campo che il modulo non manda resta com'era")
+    void aFieldNotSentKeepsItsValue() {
+        Map<String, String> onlyTheLoad = Map.of("weight-" + first.getId(), "70");
+
+        ExerciseSave saved = service().saveExercise(athlete, sessionId, added.getId(), onlyTheLoad, null, null);
+
+        assertThat(saved).isEqualTo(ExerciseSave.SAVED);
+        assertThat(first.getWeightKg()).isEqualByComparingTo("70");
+        assertThat(first.getReps()).as("le ripetizioni che non sono arrivate").isEqualTo("8");
+        assertThat(first.getRestSeconds()).as("e il recupero").isEqualTo((short) 90);
+        assertThat(second.getWeightKg()).as("e la serie che non c'era").isEqualByComparingTo("62.5");
+    }
+
     @ParameterizedTest(name = "«{0}» nel recupero")
-    @ValueSource(strings = {"abc", "-1", "3601", "90.5"})
+    @ValueSource(strings = {"abc", "-1", "3601", "90.5", "60.0", "6e1", "1,5", "+60"})
     @DisplayName("un recupero che il server non prende: niente scritto")
     void anUnreadableRestWritesNothing(String typed) {
         ExerciseSave saved = service().saveExercise(athlete, sessionId, added.getId(), form("62.5", typed),

@@ -72,7 +72,10 @@ class TheHomeRowsFollowThePaletteTest {
             // Il taglio 4b (il tracker, 26/09): la testata con l'occhiello, i numeri e la barra, il
             // disco dell'esercizio, la riga del riepilogo. Che i segni del tracker non siano in
             // --accent nudo lo tiene TheTrackerTakesAFingerTest.
-            ".session-top", ".session-exercise-n", ".recap-head", ".recap-body");
+            ".session-top", ".session-exercise-n", ".recap-head", ".recap-body",
+            // E le tre rimaste fuori (verifica delle prove, 26/09): l'elenco e il nome del
+            // riepilogo, la frase del rifiuto sotto la griglia.
+            ".recap-list", ".recap-name", ".session-refusal");
 
     /**
      * Un colore scritto a mano, in ogni grafia che un foglio di stile accetta: esadecimale,

@@ -68,13 +68,17 @@ class TheLoadInTheBoxSavesAsItWasTest {
 
     /** La carta come la manda il server a HTMX. */
     private String card(WorkoutSessionService service) {
+        return card(service, java.util.Locale.ITALIAN);
+    }
+
+    private String card(WorkoutSessionService service, java.util.Locale locale) {
         WorkoutSessionView workout = service.find(athlete, sessionId).orElseThrow();
         Map<String, Object> model = new HashMap<>();
         model.put("workout", workout);
         model.put("exercise", workout.exercises().get(0));
         model.put("exerciseNumber", 1);
         model.put("trends", Map.of());
-        return TemplatePages.view("fragments/workout-tracker :: exerciseCard", model);
+        return TemplatePages.view("fragments/workout-tracker :: exerciseCard", model, locale);
     }
 
     /** I campi delle serie come li manda il browser: nome e valore di ogni casella. */
@@ -118,5 +122,29 @@ class TheLoadInTheBoxSavesAsItWasTest {
         assertThat(sets.get(1).getWeightKg()).isEqualByComparingTo("102.5");
         assertThat(sets.get(2).getWeightKg()).isEqualByComparingTo("61.25");
         assertThat(sets.get(3).getWeightKg()).isEqualByComparingTo("60");
+    }
+
+    /**
+     * In inglese la scatola scrive il punto, «62.5», e deve passare lo stesso pattern e salvarsi
+     * uguale (verifica delle prove, 26/09: la prova girava solo in italiano).
+     */
+    @Test
+    @DisplayName("in inglese la scatola mostra «62.5», e salvare senza toccarla non cambia niente")
+    void inEnglishThePointSavesAsItWas() {
+        WorkoutSessionService service = service();
+        Map<String, String> fields = fields(card(service, java.util.Locale.ENGLISH));
+
+        assertThat(fields.get("weight-" + sets.get(0).getId())).isEqualTo("62.5");
+        assertThat(fields.get("weight-" + sets.get(2).getId())).isEqualTo("61.25");
+        for (Map.Entry<String, String> typed : fields.entrySet()) {
+            String shape = typed.getKey().startsWith("rest-") ? SetFields.REST_PATTERN
+                    : typed.getKey().startsWith("weight-") ? SetFields.WEIGHT_PATTERN : ".*";
+            assertThat(typed.getValue()).as("il browser lo lascia uscire dal campo").matches(shape);
+        }
+
+        assertThat(service.saveExercise(athlete, sessionId, squat.getId(), fields, null, null))
+                .isEqualTo(ExerciseSave.SAVED);
+        assertThat(sets.get(0).getWeightKg()).isEqualByComparingTo("62.5");
+        assertThat(sets.get(2).getWeightKg()).isEqualByComparingTo("61.25");
     }
 }

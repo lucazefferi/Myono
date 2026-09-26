@@ -141,7 +141,22 @@ final class TrackerPages {
 
     Answer remove(UUID sessionId, UUID exerciseId, boolean htmx) {
         return answer((model, flash, response) -> controller.removeExercise(sessionId, exerciseId,
-                htmx ? "true" : null, model, response));
+                htmx ? "true" : null, model, flash, response));
+    }
+
+    Answer add(UUID sessionId, boolean htmx) {
+        return answer((model, flash, response) -> controller.addExercise(sessionId,
+                htmx ? "true" : null, model, flash, response));
+    }
+
+    Answer legs(UUID sessionId, UUID exerciseId, String action, boolean htmx) {
+        return answer((model, flash, response) -> controller.heavyLegs(sessionId, exerciseId, action,
+                htmx ? "true" : null, model, flash, response));
+    }
+
+    Answer sessionNote(UUID sessionId, boolean htmx) {
+        return answer((model, flash, response) -> controller.updateSessionNote(sessionId, "Bene.",
+                htmx ? "true" : null, model, flash, response));
     }
 
     Answer moveTo(UUID sessionId, java.time.LocalDateTime at, boolean htmx) {

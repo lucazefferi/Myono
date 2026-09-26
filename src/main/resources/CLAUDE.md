@@ -59,7 +59,10 @@ mandare a capo.
   che apre: un bottone dentro a un bottone non e' markup valido, e un `<form>` dentro a un elemento
   interattivo e' la trappola gia' pagata con "rimuovi esercizio" che salvava l'esercizio. **La X e
   ogni comando piccolo prendono 44 punti**, anche dove il disegno e' piu' piccolo: un margine
-  negativo o uno pseudo-elemento trasparente allargano il bersaglio senza cambiare il disegno.
+  negativo o uno pseudo-elemento trasparente allargano il bersaglio senza cambiare il disegno. **Lo
+  pseudo-elemento si misura dal bordo interno**: il filo da 1 di un bottone secondario gliene toglie uno
+  per lato, e «Togli per oggi» o «+30s» prendevano 42 accanto a un pieno da 44 (26/09, misurato col dito:
+  `.btn-sm::after`, `.rest-timer .btn::after`).
 - Nella colonna di destra ci va quello che la riga ha: un numero dove c'e', lo stato dove non c'e'
   un numero (`.record-state`), e **dove non c'e' ancora niente si scrive che non c'e'** — una colonna
   vuota accanto a una colonna di numeri non si legge come "manca", si legge come un difetto di
@@ -142,16 +145,20 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   script il rifiuto è un 422 senza corpo, che non scambia niente.
 - **Un rifiuto di una carta scambiata si legge nella carta**, accanto a quello che si è appena toccato
   (le serie, il bottone del coach): la risposta HTMX è la carta sola, e una frase in cima alla pagina non
-  arriva - «Chiedi al coach» rifiutato non si vedeva affatto. `data-arrive-here` conta solo al caricamento
-  di una pagina intera con lo script; senza script porta in vista l'ancora del redirect, che punta alla
-  frase (`WorkoutSessionController`, 26/09).
+  arriva - «Chiedi al coach» rifiutato non si vedeva affatto. `data-arrive-here` conta al caricamento
+  di una pagina intera con lo script, e nel tracker dopo uno scambio che mette un tracker nuovo («già
+  chiuso» restava 616 punti sopra lo schermo); senza script porta in vista l'ancora del redirect, che punta
+  alla frase (`WorkoutSessionController`, 26/09).
 - **Un carico si scrive con la virgola**: il campo è di testo, con `inputmode="decimal"` e la forma del
   server come `pattern` (`SetFields.WEIGHT_PATTERN`). In un `type="number"` Chromium in italiano perde la
   virgola scritta con la tastiera, e «62,5» è 625, valido (26/09). **E il valore si scrive come si
   legge**: nella scatola del tracker «62,5» e non «62.5», sotto il «62,5» del piano (lo stesso numero
   scritto in due modi uno sopra l'altro); il server legge l'una e l'altra, quindi salvare senza toccare
-  non cambia niente (`TheLoadInTheBoxSavesAsItWasTest`). Il foglio della scheda tiene ancora il punto, e
-  gli altri campi decimali non ci sono ancora arrivati (DA-FARE §23).
+  non cambia niente (`TheLoadInTheBoxSavesAsItWasTest`). La virgola nella scatola l'ha scelta Claude nel
+  ridisegno, da confermare con Luca (DA-FARE §23). Il foglio della scheda tiene ancora il punto, e gli
+  altri campi decimali non ci sono ancora arrivati (DA-FARE §23). **Il recupero come il carico**: di testo,
+  con `SetFields.REST_PATTERN`, secondi interi (in un numerico «1,5» era 15, e «60.0» passava il browser e
+  non il server).
 
 **Un foglio a passi e' un foglio solo, completo nel markup.** Il primo e' «Fissa una gara o un
 evento» (`fragments/athlete-events :: eventSheet`, 25/09): tre `fieldset.event-step`, un modulo, due

@@ -20,7 +20,7 @@ public record PlanSetView(UUID id, short position, String reps, BigDecimal weigh
      * <p>La tabella stampava il numero com'è nella colonna ({@code NUMERIC(6,2)}), e sotto lo stesso
      * esercizio il foglio del trend scriveva «62,5 kg»: due numeri per lo stesso carico sulla stessa
      * pagina. Il testo prende la virgola della lingua come il trend (taglio 4a, 26/09); il campo del
-     * foglio, che vuole il punto, passa da {@link #weightForInput()}.
+     * foglio passa da {@link #weightForInput()}, col punto.
      */
     public String weightForDisplay(java.util.Locale locale) {
         return SetDescription.kg(weightKg, locale);
@@ -30,9 +30,10 @@ public record PlanSetView(UUID id, short position, String reps, BigDecimal weigh
      * Il carico nel campo del foglio di modifica: «60» e «62.5», non «60.00» e «62.50».
      *
      * <p>Il campo stampava il numero della colonna, e la stessa serie si leggeva «62,5» sulla pagina e
-     * «62.50» nel foglio: il difetto che {@code WorkoutSetLogView.weightForInput} aveva già corretto
-     * nel tracker (verifiche del taglio 4a, 26/09). Il punto in ogni lingua: il server legge l'una e
-     * l'altra.
+     * «62.50» nel foglio (verifiche del taglio 4a, 26/09). Il punto in ogni lingua, e qui si separa
+     * dal tracker: {@code WorkoutSetLogView.weightForInput} scrive dal 26/09 la virgola della lingua,
+     * «62,5», come il numero del piano sopra la scatola. Il server legge l'una e l'altra; portare la
+     * virgola anche qui è in DA-FARE §23.
      */
     public String weightForInput() {
         return SetDescription.forField(weightKg);

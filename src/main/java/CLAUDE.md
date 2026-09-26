@@ -56,6 +56,16 @@ l'handler perde il parametro nello stesso commit. Quando un handler serve pagine
 diverse, chi salva dice cosa la sua pagina ha chiesto (`AthleteDiscipline.Asked`, S-148), e solo lì
 il vuoto cancella. `AFormSendsWhatItsHandlerReadsTest` tiene le coppie in cui l'assenza cancellava.
 
+**Due gesti della stessa pagina sono due transazioni sulla stessa riga, e una riga intera riscritta
+rimette quello che l'altra ha appena scritto.** La spunta persa (26/09): scrivo il carico e tocco subito la
+spunta, l'uscita dal campo e la spunta partono nello stesso istante, e il salvataggio del campo - che la
+spunta non la manda - riscriveva la serie intera con la spunta com'era quando l'aveva letta: a schermo
+spuntata, nel database no, 7 volte su 30. Un'entità che la pagina salva da più di un gesto porta
+`@DynamicUpdate` (`WorkoutSetLog`, e prima `UserAccount` per S-101), e ciascun gesto scrive le colonne che
+cambia; una colonna che un gesto solo deve scrivere si può anche aprire con un `UPDATE` suo. Si prova con
+una IT che intreccia le due transazioni (`ATickIsNotLostToTheFieldLeftIT`), non con i mock: la riga intera
+la scrive Hibernate al commit.
+
 **Chi sposta o toglie un metodo si porta dietro il suo javadoc.** Lasciato li', resta impilato sopra
 il javadoc del metodo dopo: non documenta niente, e chi legge lo prende per la descrizione di quello
 sotto. Lo scan del 23/09 ne ha trovati trenta, e in un caso su tre descrivevano un comportamento che

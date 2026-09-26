@@ -2916,15 +2916,6 @@ input.session-box {
 @media (max-width: 379px) {
   input.session-box { padding-inline: 2px; }
 }
-/* Via le frecce del campo numerico: su un telefono non compaiono, su un desktop compaiono appena
-   si entra nel campo e si mangiano la meta' destra di un numero centrato - "62,5" con le frecce
-   accanto torna a essere stretto come prima. */
-input.session-box::-webkit-outer-spin-button,
-input.session-box::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  appearance: none;
-  margin: 0;
-}
 input.session-box:focus {
   border-color: var(--accent-line);
   background: var(--accent-soft);
@@ -2937,7 +2928,6 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 /* La serie fatta si tinge appena: a che punto sei si vede senza contare le spunte. Su
    --accent-text e non su --accent: nel scuro sono lo stesso colore, e nel chiaro volt al 9% su
    bianco non si vedeva - la promessa qui sopra non era mantenuta (26/09). */
-.session-cell.is-done .session-box,
 .session-cell.is-done input.session-box {
   border-color: color-mix(in srgb, var(--accent-text) 50%, transparent);
   background: color-mix(in srgb, var(--accent-text) 10%, var(--surface-2));
@@ -2976,7 +2966,6 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   padding: 0;
   border: 1.5px solid var(--line);
   border-radius: var(--r-sm);
-  background: var(--surface-2);
   color: var(--mut);
   font-size: 21px;
   line-height: 1;
@@ -2992,16 +2981,17 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 .plan-tick[aria-pressed="true"] > span { opacity: 1; }
 /* Premuta: piena nell'accento, e TIENE IL FIANCO. Prima l'ombra del bagliore sostituiva quella della
    tessera, e la spunta affondava di quattro punti sotto il dito - mentre i bottoni qui non si
-   muovono alla pressione (src/main/resources/CLAUDE.md). La stessa tessera di un bottone pieno:
-   --solid e' l'accento, e la faccia metallica e il fianco si calcolano da lui. Il bordo e' un segno,
-   e prende --accent-text. */
+   muovono alla pressione (src/main/resources/CLAUDE.md). La stessa tessera di un bottone pieno, e
+   disegnata dalla regola di tutti i bottoni: qui solo i due valori che quella legge, --solid (la
+   faccia e il fianco si calcolano da lui) e --button-glow. Scriverci di nuovo faccia e ombre era una
+   seconda copia della regola, e la regola :active dei bottoni, che pesa di piu', toglieva il bagliore
+   sotto il dito (26/09, verifica delle regole B3). Il bordo e' un segno, e prende --accent-text. */
 .plan-tick[aria-pressed="true"] {
   --solid: var(--accent);
+  --button-glow: var(--glow-accent);
   border-color: var(--accent-text);
-  background: var(--metal-face);
   color: var(--on-accent);
   font-weight: 700;
-  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card), var(--glow-accent);
 }
 .plan-tick:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 
@@ -3097,7 +3087,6 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   Chips and not a table. Four sets of "8 × 60 kg" as four rows is three lines of chrome for one line
   of content, and the question this answers - "what did I lift" - is read across, not down.
 */
-.session-recap .card-top { align-items: baseline; }
 .recap-list {
   /* Il rientro di quello che sta sotto al nome: il disco (40) e il suo spazio (9), come
      --plan-read-indent nella scheda in lettura. */
@@ -3260,7 +3249,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   serie fatte («3 / 15 serie») e la barra a tutta riga. Un markup e due stati: a seduta finita il
   tempo si ferma, sotto c'e' «Durata», e l'occhiello dice «Terminato».
 
-  TUTTO SOTTO .session-top. .session-counter, -time e -hint sono anche della carta della home, e una
+  TUTTO SOTTO .session-top. .session-counter, -time e -eyebrow sono anche della carta della home, e una
   regola nuda qui cambierebbe l'aspetto di una pagina che il ridisegno non tocca: TheTrackerHeadTest
   tiene la guardia. Per lo stesso motivo la griglia RIDICHIARA quello che la regola nuda mette e qui
   non serve (il bordo a sinistra, l'imbottitura): una regola che perde perde solo quello che il
@@ -6852,9 +6841,14 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    riaperto dopo lo scambio, la frase in cima alla pagina stava dietro allo sfondo (26/09). */
 .plan-edit-error { margin: 0 0 12px; }
 /* Senza script il foglio arriva aperto come pannello, e ci si arriva con l'ancora (#plan-edit, o
-   #exercise-… dopo un comando): fermo sotto la barra in alto e non dietro, come le sezioni con un id. */
+   #exercise-… dopo un comando): fermo sotto la barra in alto e non dietro, come le sezioni con un id.
+   E la carta del tracker, dove porta il redirect di una spunta o di un salva senza script
+   (#session-exercise-…), e la nota della seduta: arrivavano col bordo alto sotto la testata fissa,
+   e a schermo c'era il fondo della carta (26/09, verifica browser D2). */
 .plan-edit-dialog,
-.plan-builder-exercise { scroll-margin-top: 90px; }
+.plan-builder-exercise,
+.session-exercise,
+#session-note { scroll-margin-top: 90px; }
 .plan-edit-field-name { display: grid; gap: 6px; }
 input.plan-name-input {
   width: 100%;
@@ -11051,10 +11045,12 @@ a.session-title-link:focus-visible {
   white-space: nowrap;
   position: relative;
 }
-/* Disegnati a 36, presi a 44: uno pseudo-elemento trasparente allarga il bersaglio di quattro punti
+/* Disegnati a 36, presi a 44: uno pseudo-elemento trasparente allarga il bersaglio di cinque punti
    sopra e sotto, e la pillola resta alta com'e' - piu' alta coprirebbe la carta che si sta leggendo.
-   Solo in verticale: fra «+30s» e «Salta» ci sono sei punti, e il dito non deve prendere l'altro. */
-.rest-timer .btn::after { content: ''; position: absolute; inset: -4px 0; }
+   Cinque e non quattro: si misura dal bordo interno, e il filo di «+30s» gliene toglieva uno per lato
+   (42, contro i 44 di «Salta»: 26/09, verifica browser D5). Solo in verticale: fra «+30s» e «Salta» ci
+   sono sei punti, e il dito non deve prendere l'altro. */
+.rest-timer .btn::after { content: ''; position: absolute; inset: -5px 0; }
 /* Finita: l'anello si spegne e il numero prende l'accento, insieme alla parola che sta al posto
    della serie. Nessun lampeggio - una pillola che pulsa sopra a una seduta di un'ora e' un
    difetto, non un avviso. */
@@ -11384,6 +11380,11 @@ a.session-title-link:focus-visible {
    la stessa che porta la nota della sessione due carte piu' su. */
 .session-ask { margin-top: 24px; }
 .session-ask .box-chat-ask { margin-top: 8px; }
+/* La domanda gia' scritta («Come è andato il mio allenamento «Forza B — tirata» oggi?») e' piu' lunga
+   della casella, e il campo la tagliava a meta' lettera, «allenamentc» (26/09, verifica browser D6).
+   I puntini, come il mock: «…allenamento «Forz…». Solo qui: e' l'unica casella che arriva con una
+   frase gia' scritta, quella della home arriva vuota. */
+.session-ask .box-chat-ask-input { text-overflow: ellipsis; }
 
 .box-chat-ask-input {
   flex: 1 1 auto;
@@ -13391,11 +13392,14 @@ h3.session-exercise-name {
   font-size: 12px;
   line-height: 1.45;
 }
-/* Disegnato a 40, bersaglio a 44: uno pseudo-elemento trasparente prende due punti sopra e sotto,
+/* Disegnato a 40, bersaglio a 44: uno pseudo-elemento trasparente prende tre punti sopra e sotto,
    senza cambiare il disegno (src/main/resources/CLAUDE.md, «ogni comando piccolo prende 44 punti»).
-   Solo il tracker lo usa: le gambe pesanti e il carico alzato dal coach. */
+   Tre e non due: lo pseudo-elemento si misura dal bordo INTERNO, e il filo da 1 di un bottone
+   secondario gliene toglieva uno per lato - «Togli per oggi», «Non carica le gambe», «Tieni il
+   precedente» prendevano 42, il pieno accanto 44 (26/09, verifica browser D5). Il pieno, senza filo,
+   ne prende 46. Solo il tracker lo usa: le gambe pesanti e il carico alzato dal coach. */
 .btn-sm { padding: 9px 14px; font-size: 13px; min-height: 40px; position: relative; }
-.btn-sm::after { content: ''; position: absolute; inset: -2px 0; }
+.btn-sm::after { content: ''; position: absolute; inset: -3px 0; }
 
 /* ---------- inserimento manuale di un'attività ----------
    Un <details> sotto la striscia della settimana: chiuso è un comando discreto con un "+", aperto

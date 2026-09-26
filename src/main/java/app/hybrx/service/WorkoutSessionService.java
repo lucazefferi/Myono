@@ -386,6 +386,12 @@ public class WorkoutSessionService {
      * figures, not the tick ({@link SetFields#anyUnreadable}). «1025» used to be read as "no load"
      * and written over the 62,5 the set had (26/09).
      *
+     * <p><b>And only what arrived is written.</b> A field the payload does not carry keeps what the
+     * set had ({@link SetFields#parse}), and the row is written column by column
+     * ({@code WorkoutSetLog}, {@code @DynamicUpdate}): the save of a field left, running beside the
+     * tick of the same set, rewrote the whole row with the tick as it had read it, and the tick was
+     * lost (26/09, la spunta persa).
+     *
      * @param fields the whole form payload: {@code reps-}, {@code weight-} and {@code rest-} of each
      *               set, the rest ignored
      * @param toggle the set to flip afterwards, or null when nothing is being ticked
@@ -410,8 +416,12 @@ public class WorkoutSessionService {
         if (name != null && !name.isBlank()) {
             exercise.rename(TrainingPlanService.exerciseName(name));
         }
-        SetFields.parse(fields).forEach((setId, typed) -> exercise.set(setId).ifPresent(set ->
-                set.update(typed.reps(), typed.weightKg(), typed.restSeconds())));
+        // Ogni serie parte da com'era: un campo che il modulo non manda la lascia (SetFields.parse).
+        SetFields.parse(fields, setId -> exercise.set(setId)
+                        .map(set -> new SetFields(set.getReps(), set.getWeightKg(), set.getRestSeconds()))
+                        .orElse(null))
+                .forEach((setId, typed) -> exercise.set(setId).ifPresent(set ->
+                        set.update(typed.reps(), typed.weightKg(), typed.restSeconds())));
         if (toggle != null) {
             exercise.set(toggle).ifPresent(WorkoutSetLog::toggle);
         }

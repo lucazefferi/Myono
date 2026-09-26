@@ -586,9 +586,12 @@ informativo senza vendor lock-in.
   > risponde di infortuni**, sotto i due bottoni: è lì che si sceglie se caricare. **Il check-up può trattenerlo**: affaticamento o indolenzimento a 4
   o 5 su 5 e nessun consiglio, per nessun esercizio. Dove la scheda non prevede le ripetizioni non
   si consiglia niente — non c'è un bersaglio da centrare — e non c'è nessun ripiego a cadenza.
-- **[v1.4] (2026-09-20) Trend carichi per esercizio.** Sulla riga del nome di ogni esercizio c'è
-  lo scarto dei carichi dall'inizio, e una voce sotto le serie apre il foglio: il grafico per esteso
-  e l'elenco seduta per seduta.
+- **[v1.4] (2026-09-20) Trend carichi per esercizio.** Una voce sotto le serie di ogni esercizio,
+  «Trend carichi», porta il segno dell'andamento e apre il foglio: il grafico per esteso e l'elenco
+  seduta per seduta.
+  > **[v4.29] (2026-09-26)** Questo punto diceva che lo scarto dei carichi stava sulla riga del nome:
+  > non ci sta più da tempo, e dal ridisegno del tracker quella riga ha il disco con il numero, il nome
+  > e il segno della piega ([v4.28]). Il segno dell'andamento sta sulla voce «Trend carichi».
   > **[v1.5] (2026-09-20)** Sulla riga del nome c'era anche una **miniatura** della curva, larga
   > ottantaquattro pixel: è stata tolta ovunque, e la regola vale per qualsiasi titolo —
   > *"il trend nei titoli deve avere solo il numero tipo 8,5 kg, non la riga gialla, altrimenti i
@@ -646,15 +649,24 @@ informativo senza vendor lock-in.
   - **Il carico si scrive con la virgola o con il punto** («62,5» o «62.5»), da 0 a 1000 kg e al più con
     due decimali, nel tracker, nel foglio della scheda e nella creazione guidata: un campo numerico
     perdeva la virgola, e «62,5» diventava 625 e si salvava da solo. Il recupero prende i secondi interi
-    da 0 a 3600 (un recupero da 20 fermava ogni spunta di quella serie).
+    da 0 a 3600, **scritti senza virgola e senza decimali** (un recupero da 20 fermava ogni spunta di quella
+    serie).
+    > **[v4.29] (2026-09-26)** Il recupero era ancora un campo numerico: «1,5» diventava 15, e «60.0»
+    > passava il browser e il server lo rifiutava. Adesso è scritto come il carico, e «1,5» o «60.0» si
+    > fermano con la frase che dice cosa scrivere.
   - **Un numero che il server non prende non scrive niente**: né i numeri giusti accanto, né la spunta, né
     il nome. Prima si leggeva come «nessun carico» e cancellava quello della serie (la voce S-159 dello
     scan, la cui correzione del 24/09 lo diceva impossibile). All'uscita da un campo sbagliato non si
     salva niente dell'esercizio, e una frase per ogni campo sbagliato sta **sotto le serie**, mai nella
     scatola. Vuoto resta una serie a corpo libero.
-  - **Una seduta chiusa sotto la pagina** (un'altra scheda, la chiusura automatica): un'azione su un
-    esercizio mostra il riepilogo con *«Questo allenamento è già chiuso: le ultime modifiche non sono
-    state salvate.»*, e non chiama il coach. **Una seduta sparita** porta alla libreria delle schede.
+  - **Una seduta chiusa sotto la pagina** (un'altra scheda, la chiusura automatica): ogni azione che scrive
+    - su un esercizio, «Rimuovi esercizio», le gambe pesanti, «Aggiungi un esercizio», la nota della
+    seduta, la durata - mostra il riepilogo con *«Questo allenamento è già chiuso: le ultime modifiche non
+    sono state salvate.»*, portata in vista, e non chiama il coach. **Una seduta sparita** porta alla
+    libreria delle schede.
+    > **[v4.29] (2026-09-26)** Diceva «un'azione su un esercizio»: «Rimuovi esercizio» e le gambe pesanti
+    > mostravano il riepilogo senza la frase, la durata diceva «da 1 a 600 minuti» sopra un valore giusto,
+    > e la frase restava fuori dallo schermo.
   - **La data e la durata respinte** si leggono nella piega di «Quando si è svolto», aperta, con il valore
     com'era scritto, anche senza script.
   - **Il rifiuto di «Chiedi al coach»** si legge nella carta dell'esercizio, sopra al bottone.
@@ -677,6 +689,19 @@ informativo senza vendor lock-in.
   - **Non ci sono** (DA-FARE §23): la testata ferma, «Termina» in basso e il recupero dentro
     all'esercizio, il foglio della serie con − e + (11b), il volume, il confronto con la volta prima,
     «Carichi saliti», Condividi e il `⋯` sulla seduta finita.
+- **[v4.29] (2026-09-26) Il tracker dopo le verifiche.**
+  - **Una spunta toccata con il carico ancora nel campo resta**: l'uscita dal campo e la spunta partono
+    insieme, e il salvataggio del campo non riscrive più la spunta com'era quando l'aveva letta (a schermo
+    spuntata, nel database no, 7 volte su 30). Vale anche senza script e con due schede.
+  - **Un campo che la richiesta non porta resta com'era**: salvare il carico di una serie non azzera
+    ripetizioni e recupero.
+  - **Senza script** la carta su cui si è appena spuntato o salvato, e quella appena aggiunta, tornano
+    **aperte e sotto la testata**; «Salva nota» torna alla nota con «Nota salvata».
+  - **«Termina» senza il coach** lo dice una volta, nel riquadro del riepilogo del coach, e non anche in
+    rosso in cima alla pagina.
+  - **Il numero del piano non si accende** sopra un valore che il campo non prende. **La domanda al coach**
+    già scritta nella casella finisce con i puntini, non a metà lettera. **I comandi piccoli** del
+    tracker («+30s», «Tieni il precedente», «Togli per oggi», «Non carica le gambe») prendono 44 punti.
 - **[v1.5] (2026-09-20) In fondo alla seduta si scrive al coach in una casella**, non in un
   collegamento: *"box di testo qua per far capire che è un posto di interazione con coach"*. È la
   stessa riga della home, la domanda arriva già scritta e nomina la scheda, e premendo la freccia

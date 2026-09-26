@@ -150,6 +150,24 @@ class TheExerciseCardHeadTest {
                 .contains("grid-column: 2 / -1").contains("grid-row: 2").contains("justify-self: start");
         assertThat(rule(css, ".session-exercise > summary > h3 {")).contains("grid-column: 2");
         assertThat(rule(css, ".session-exercise > summary > .session-exercise-n {")).contains("grid-column: 1");
+        // E nessuna regola scritta piu' giu' li rimette sulla riga del nome: ogni regola il cui
+        // soggetto e' .session-source e che dice la riga, dice la seconda (verifica delle prove, V25:
+        // la prima regola trovata era la sola letta).
+        java.util.regex.Matcher each = java.util.regex.Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        int found = 0;
+        while (each.find()) {
+            boolean subject = java.util.Arrays.stream(each.group(1).split(","))
+                    .anyMatch(one -> one.strip().matches("(?s).*\\.session-source(?![\\w-])\\S*"));
+            if (!subject) {
+                continue;
+            }
+            found++;
+            java.util.regex.Matcher row = java.util.regex.Pattern.compile("grid-row:\\s*([^;]+)").matcher(each.group(2));
+            while (row.find()) {
+                assertThat(row.group(1).strip()).as(each.group(1).strip()).isEqualTo("2");
+            }
+        }
+        assertThat(found).as("le regole del segno, trovate").isPositive();
     }
 
     private static String rule(String css, String header) {

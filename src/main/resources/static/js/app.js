@@ -1521,7 +1521,9 @@
     // Confrontarci dentro quello che si scrive accenderebbe il piano - e con lui "modificato
     // rispetto al piano" - su una colonna che un piano non ce l'ha mai avuto.
     if (!piano || piano.classList.contains('is-none')) return;
-    cella.classList.toggle('is-changed', !uguali(campo.value, piano.textContent));
+    // Un valore che il campo non prende non e' un cambiamento: non si salva, e il numero acceso sopra
+    // a «1025» diceva «cambiato» di un carico rimasto quello di prima (26/09, verifica browser D6).
+    cella.classList.toggle('is-changed', campo.checkValidity() && !uguali(campo.value, piano.textContent));
     var carta = campo.closest('.session-exercise');
     if (carta) segno(carta);
   });
@@ -5402,6 +5404,31 @@
     }
     if (event.target.closest && event.target.closest('[data-rest-stop]')) {
       spegni();
+    }
+  });
+})();
+
+/* ---------------------------------------------------------------------------
+ * La frase del tracker intero si porta in vista.
+ *
+ * Una seduta chiusa da un'altra scheda torna con «Questo allenamento è già chiuso» in cima al
+ * riepilogo, e la pagina restava dov'era: sulla coda del riepilogo, con la frase 616 punti sopra lo
+ * schermo e le carte appena sparite (26/09, verifica browser D3). data-arrive-here la pagina lo guarda
+ * solo quando arriva intera; qui, dopo uno scambio che ha messo un tracker NUOVO. Lo scambio di una
+ * carta lascia quello di prima, e la sua frase vecchia non deve riportare in cima chi sta spuntando
+ * piu' giu'.
+ * ------------------------------------------------------------------------ */
+(function () {
+  var trackerVisto = document.getElementById('workout-tracker');
+  document.body.addEventListener('htmx:afterSettle', function () {
+    var tracker = document.getElementById('workout-tracker');
+    if (!tracker || tracker === trackerVisto) {
+      return;
+    }
+    trackerVisto = tracker;
+    var frase = tracker.querySelector(':scope > [data-arrive-here]');
+    if (frase && frase.getClientRects().length) {
+      frase.scrollIntoView({ block: 'center', behavior: 'instant' });
     }
   });
 })();

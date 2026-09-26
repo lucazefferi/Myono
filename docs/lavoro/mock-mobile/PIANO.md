@@ -199,7 +199,8 @@ su `/plans`; l'icona della palestra sulle righe; «3 × 8» in una riga (Davide)
 (le altre). Il motore delle prove che rendono sta in `TemplatePages`, i modelli delle schede in
 `GymPages` (in `src/test`).
 
-**4b, fatto il 26/09, in due passi** (`docs/DECISIONI.md`, 2026-09-26 (5) e (6); il dettaglio in
+**4b, fatto il 26/09, in due passi, e corretto dopo le verifiche** (`docs/DECISIONI.md`, 2026-09-26 (5) e
+(6), con i loro «Dopo le verifiche», e (7), la spunta persa; il dettaglio in
 `SCHERMATE.md`, righe 10, 11 e 11b). **Prima i difetti** che perdevano dati o rompevano la pagina,
 riprodotti e corretti (il carico che diventava NULL, la virgola, il recupero da 20 s, la pillola dopo
 «Termina», le sedute chiuse o sparite sotto la pagina, «Rimuovi esercizio» che raddoppiava la pagina).
@@ -215,13 +216,16 @@ che non pulsa, e **11b non si porta** (il foglio cambierebbe il gesto centrale).
 recupero dentro all'esercizio (D2); il foglio della serie 11b (D3); «il 2 di 5» e la serie dopo accesa
 (D4); il conto di un esercizio (D5); il disco pieno sull'esercizio aperto (D6); il punto che pulsa
 (D7); volume, confronto, «Carichi saliti», Condividi e `⋯` sulla seduta finita (D9); la spunta 56 × 56
-(D11).
+(D11); «max 62,5 kg» nel riepilogo (D12, Davide); la virgola nella scatola del tracker (da confermare con
+Luca).
 
 **Le prove che toccano il tracker**: `TheTrackerHeadTest`, `TheExerciseCardHeadTest`,
 `AFinishedWorkoutReadsTest`, `TheTrackerTakesAFingerTest`, `TheLoadInTheBoxSavesAsItWasTest` (nuove);
 `TrackerSetRowTest`, `TheRestStartsByItselfTest`, `SessionCounterTest`, `AnExerciseSaysItIsDoneTest`,
 `EveryLoadIsWrittenOneWayTest`, `EveryTrackerFieldValidatesOnItsWayOutTest`, `TheHomeRowsFollowThePaletteTest`,
-`WeekVerdictWordingTest` (le altre). I modelli delle sedute stanno in `TrackerPages` (in `src/test`).
+`WeekVerdictWordingTest` (le altre); dopo le verifiche `ATickIsNotLostToTheFieldLeftIT` (su PostgreSQL),
+`ACardComesBackOpenWithoutAScriptTest`, `TheCoachAtTheEndIsSaidOnceTest`. I modelli delle sedute stanno in
+`TrackerPages` (in `src/test`).
 
 ## Cosa non fa questo piano
 
@@ -237,6 +241,6 @@ recupero dentro all'esercizio (D2); il foglio della serie 11b (D3); «il 2 di 5�
 | 2 | La home | **fatto** (26/09): DECISIONI 2026-09-26 (2); il percorso morto del polling tolto a parte, 2026-09-26 (1) |
 | 3 | Agenda | **fatto** (26/09): DECISIONI 2026-09-26 (3) |
 | 4a | Schede | **fatto** (26/09): DECISIONI 2026-09-26 (4) |
-| 4b | Tracker | **fatto** (26/09): DECISIONI 2026-09-26 (5), i difetti, e (6), il ridisegno |
+| 4b | Tracker | **fatto** (26/09): DECISIONI 2026-09-26 (5), i difetti, (6), il ridisegno, e (7), la spunta persa trovata dalle verifiche |
 | 5 | Storico e attività | il prossimo |
 | 6–10 | il resto | da fare |

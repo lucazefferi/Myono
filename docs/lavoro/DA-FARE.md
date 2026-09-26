@@ -1257,8 +1257,9 @@ foglio della serie, non è portata (D3).
 - **La nota della seduta salvata su una seduta chiusa dice «Salvato».** Risponde con il tracker (con la
   frase «già chiuso»), che il suo `hx-swap="none"` butta via; il segnalino guarda solo che la richiesta
   sia riuscita. Il ritarget varrebbe anche qui, ma sposterebbe la pagina sotto le dita a ogni nota
-  salvata su una seduta aperta: va fatto solo per la seduta chiusa. *Se non si fa:* su una pagina lasciata
-  aperta dopo la chiusura, una nota della seduta sembra salvata e non lo è.
+  salvata su una seduta aperta: va fatto solo per la seduta chiusa. Senza script, dal 26/09, dice «già
+  chiuso». *Se non si fa:* con lo script, su una pagina lasciata aperta dopo la chiusura, una nota della
+  seduta sembra salvata e non lo è.
 - **Senza la scheda** (eliminata a seduta aperta), `session.exercise.addHint` («alla fine ti chiederò
   quali tenere») promette una domanda che non arriva più, e un esercizio tolto per oggi dalle gambe
   pesanti non si rimette (il riquadro vuole la scheda). *Se non si fa:* una frase che mente e un esercizio
@@ -1305,6 +1306,43 @@ fermarsi, il perché e il «se non si fa».
 - **La barra delle serie è un `<progress>`** disegnato con le pseudo-parti di Chromium, Safari e Firefox;
   provato solo in Chromium. *Se non si fa:* su un iPhone la barra potrebbe avere l'aspetto di sistema;
   il ripiego è un `<svg>` con la larghezza come attributo.
+- **D12, «max 62,5 kg» o il solo numero** a destra di ogni esercizio nel riepilogo (Davide). Resta «max»:
+  la parola dice quale serie è quel numero, il carico più alto e non l'ultimo né una media. *Se non si fa:*
+  il riepilogo dice «MAX 62,5 KG», come adesso.
+- **La virgola nella scatola del tracker, da confermare con Luca.** Le decisioni del taglio dicevano «il
+  `value` resta col punto»; nel ridisegno Claude l'ha scritto come si legge, «62,5», per coerenza con il
+  numero del piano sopra la scatola (DECISIONI 2026-09-26 (6)). Non l'ha deciso nessuno dei due: se Luca
+  preferisce il punto, è una riga (`WorkoutSetLogView.weightForInput`). E il foglio della scheda scrive
+  ancora il punto (la voce sopra), cioè lo stesso carico in due modi in due moduli. *Se non si fa:* la
+  scatola dice «62,5» e il foglio «62.5»; il server legge tutti e due.
+
+**In lista dopo le verifiche del tracker (4b, 26/09)**, con il perché e il «se non si fa»:
+- **Un secondo tocco sulla stessa spunta mentre la prima richiesta viaggia parte, e la rigira.**
+  `hx-disabled-elt="find button"`, dichiarato una volta sul tracker, si legge dal modulo che invia: nel
+  modulo dell'esercizio disabilita la spunta della serie 1, non quella premuta. La correzione è un
+  disabilitare legato al bottone premuto (una riga di `app.js` sull'invio) e va provata col dito. *Se non si
+  fa:* un doppio tocco lascia la serie spenta, e la carta che torna lo mostra: niente di perso in silenzio.
+- **Con due schede aperte i numeri li scrive l'ultima.** La scheda che non ha visto il carico scritto
+  nell'altra, spuntando o uscendo da un campo, rimanda il suo (2 volte su 10 nella prova del 26/09; la
+  spunta mai, dalla (7)). Lo chiude un controllo di versione sulla serie: una colonna, una migrazione, il
+  numero nel modulo. *Se non si fa:* chi segna la stessa seduta da due telefoni vede vincere l'ultimo che
+  salva, come in ogni modulo dell'app.
+- **La spunta «gira» invece di dire lo stato voluto**: da una scheda vecchia, che mostra spenta una serie già
+  spuntata altrove, un tocco la spegne. Cambiarla vuol dire un nome per lo stato nel bottone, lo script del
+  recupero e le prove. *Se non si fa:* il tocco da una pagina vecchia fa il contrario, e la carta che torna
+  lo dice.
+- **La casella dei minuti ha `min="0"`** (il frammento `time-box`) e il server ne prende da 1 a 600: uno 0
+  parte e torna con la frase nella piega. E **una data malformata su `/when`** (scritta a mano: il campo
+  `datetime-local` non la manda) è un 400 prima del gestore, senza la frase. *Se non si fa:* lo 0 costa un
+  giro al server e si legge la frase; la data malformata arriva solo da una richiesta scritta a mano.
+- **La carta «Gambe pesanti» è alta ~560 punti** e tiene la prima spunta a 1275 punti a 360 (1581 con
+  l'aumento del coach in attesa): due schermi pieni prima di cominciare. Accorciarla vuol dire rimettere i
+  suoi comandi in fila su una riga, cioè toccare le sue regole (i bersagli da 44, i nomi che vanno a capo).
+  *Se non si fa:* si scorre fino al primo esercizio, come adesso; la carta sparisce appena si decide.
+- **La nota dell'esercizio nel riepilogo non ha più l'etichetta sopra** («Nota»): nel riepilogo a righe è
+  una riga grigia sotto i segni delle serie. Era stata chiesta con l'etichetta (*«nuda … non si capiva cosa
+  fosse»*): da confermare con chi l'aveva chiesta. *Se non si fa:* la nota si legge come un testo sotto
+  l'esercizio.
 
 **Quarto taglio, prima metà (4a), fatto il 26/09: le schede.** `/plans` come la schermata 06 dove le
 richieste scritte non dicono altro: la testata con una riga, «Crea una nuova scheda» sotto, le schede
@@ -1343,7 +1381,10 @@ da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche
   virgola dal 26/09 (il tracker, il foglio della scheda, la creazione guidata: `SetFields.WEIGHT_PATTERN`,
   DECISIONI 2026-09-26 (5)). Restano `type="number"`, dove Chromium in italiano perde la virgola scritta
   con la tastiera («70,5» diventa 705), il peso del corpo (`/weight`, l'onboarding, il profilo, gli
-  obiettivi), le circonferenze, il passo e i km. La correzione è la stessa - un campo di testo con
+  obiettivi), le circonferenze, il passo e i km, e **il recupero del foglio della scheda e della creazione
+  guidata** («1,5» fa 15; nel foglio c'è anche un `step="15"` che un recupero da 20 non rispetta, e che il
+  salva del foglio scavalca con `formnovalidate`: il recupero del tracker è di testo dal 26/09,
+  `SetFields.REST_PATTERN`). La correzione è la stessa - un campo di testo con
   `inputmode="decimal"`, una forma scritta una volta per la pagina e il server, il rifiuto di quello che
   non si legge - modulo per modulo, ognuno con il suo limite, e guardata su un telefono vero (Safari su
   iPhone non è stato provato nemmeno per i carichi). *Se non si fa:* chi scrive la virgola in quei campi

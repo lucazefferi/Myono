@@ -67,7 +67,10 @@ class TheTrackerTakesAFingerTest {
         List<String> tick = rules(sheet, TICK);
         assertThat(tick).anyMatch(r -> r.contains("height: 52px") && r.contains("align-self: start"));
         for (String rule : tick) {
-            Matcher height = Pattern.compile("(?<![\\w-])(?:min-)?height:\\s*(\\d+)px").matcher(rule);
+            // Ogni grafia dell'altezza: max-height e block-size la riabbassavano in silenzio (verifica
+            // delle prove, V22: «max-height: 44px» era verde).
+            Matcher height = Pattern.compile("(?<![\\w-])(?:min-|max-)?(?:height|block-size):\\s*(\\d+)px")
+                    .matcher(rule);
             while (height.find()) {
                 assertThat(Integer.parseInt(height.group(1))).as(rule).isGreaterThanOrEqualTo(52);
             }
@@ -84,12 +87,12 @@ class TheTrackerTakesAFingerTest {
     void aPressedTickDoesNotSink() throws IOException {
         List<String> pressed = rules(css(), TICK + "\\[aria-pressed=\"true\"\\]\\s*$");
         assertThat(pressed).isNotEmpty();
-        for (String rule : pressed) {
-            if (rule.contains("box-shadow")) {
-                assertThat(rule).as(rule).contains("var(--lift-edge)");
-            }
-        }
-        assertThat(pressed).anyMatch(r -> r.contains("--solid: var(--accent)"));
+        // La faccia e le ombre le disegna la regola di tutti i bottoni, anche in :active: qui solo i
+        // due valori che legge. Riscritte qui erano una seconda copia, e :active - che pesa di piu' -
+        // toglieva il bagliore sotto il dito (verifica delle regole, B3).
+        assertThat(pressed).noneMatch(r -> r.matches("(?s).*[{;]\\s*(?:background|box-shadow)\\s*:.*"));
+        assertThat(pressed).anyMatch(r -> r.contains("--solid: var(--accent)")
+                && r.contains("--button-glow: var(--glow-accent)"));
     }
 
     @Test
@@ -102,16 +105,50 @@ class TheTrackerTakesAFingerTest {
             assertThat(rule).as(rule).doesNotContainPattern("(?<![\\w-])(?:min-)?height:\\s*(?:3[7-9]|[4-9]\\d)px");
         }
         List<String> target = rules(sheet, "\\.rest-timer \\.btn::after");
-        assertThat(target).anyMatch(r -> r.contains("position: absolute") && r.contains("inset: -4px 0"));
+        assertThat(target).anyMatch(r -> r.contains("position: absolute")
+                && reach(r, 36) >= 44);
+    }
+
+    /**
+     * Quanto prende il dito con lo pseudo-elemento, per un bottone disegnato alto {@code drawn}: lo
+     * pseudo-elemento si misura dal bordo INTERNO, e un bottone col filo da 1 ne perde uno per lato.
+     * Misurato col dito il 26/09 (verifica browser D5): «+30s», «Togli per oggi», «Non carica le
+     * gambe», «Tieni il precedente» prendevano 42, i pieni accanto 44. Il conto e' per il bottone con
+     * il filo, il caso peggiore.
+     */
+    private static int reach(String rule, int drawn) {
+        Matcher inset = Pattern.compile("inset:\\s*-(\\d+)px\\s+0").matcher(rule);
+        return inset.find() ? drawn - 2 + 2 * Integer.parseInt(inset.group(1)) : 0;
     }
 
     @Test
     @DisplayName("i comandi piccoli del tracker prendono 44 punti")
     void theSmallCommandsTakeAFinger() throws IOException {
         String sheet = css();
-        assertThat(rules(sheet, "\\.btn-sm::after")).anyMatch(r -> r.contains("inset: -2px 0"));
+        assertThat(rules(sheet, "\\.btn-sm::after")).anyMatch(r -> r.contains("position: absolute")
+                && reach(r, 40) >= 44);
         assertThat(rules(sheet, "^\\s*\\.btn-sm\\s*$")).anyMatch(r -> r.contains("min-height: 40px")
                 && r.contains("position: relative"));
+    }
+
+    /**
+     * Senza script il redirect di una spunta porta all'ancora della carta, e la carta arrivava col
+     * bordo alto sotto la testata fissa (verifica browser, 26/09, D2): lo scarto della barra, come le
+     * carte del costruttore. E la nota della seduta, dove torna il suo salva.
+     */
+    @Test
+    @DisplayName("la carta del tracker e la nota della seduta arrivano sotto la testata, non dietro")
+    void theAnchorsLandUnderTheBar() throws IOException {
+        List<String> margins = rules(css(), "(?<![\\w-])\\.session-exercise(?![\\w-])\\s*(?:,|$)");
+        assertThat(margins).anyMatch(r -> r.contains("#session-note") && r.contains("scroll-margin-top: 90px"));
+    }
+
+    /** La domanda gia' scritta nella casella del coach finisce con i puntini, non a meta' lettera (D6). */
+    @Test
+    @DisplayName("la casella «Chiedi al coach» della seduta taglia con i puntini")
+    void theAskBoxEndsWithAnEllipsis() throws IOException {
+        assertThat(rules(css(), "\\.session-ask \\.box-chat-ask-input\\s*$"))
+                .anyMatch(r -> r.contains("text-overflow: ellipsis"));
     }
 
     @Test
@@ -127,6 +164,34 @@ class TheTrackerTakesAFingerTest {
             }
         }
         assertThat(found).as("sotto i 380 l'imbottitura laterale della scatola scende a 2").isTrue();
+        // E nessuna regola piu' pesante, fuori da li', la rimette a 6: vince quella, a ogni larghezza
+        // (verifica delle prove, V26: una regola piu' specifica fuori dal @media era verde).
+        String outside = narrow.reset().replaceAll("");
+        for (String rule : rules(outside, "session-box")) {
+            if (!rule.matches("(?s).*[{;]\\s*padding(?:-inline|-left|-right)?\\s*:.*")) {
+                continue;
+            }
+            String selector = rule.substring(0, rule.indexOf('{')).strip();
+            for (String one : selector.split(",")) {
+                if (one.contains("session-box")) {
+                    assertThat(specificity(one)).as("piu' leggera di input.session-box sotto i 380: " + one)
+                            .isLessThanOrEqualTo(specificity("input.session-box"));
+                }
+            }
+        }
+    }
+
+    /** Il peso di un selettore, come un numero da confrontare: id, classi e attributi, elementi. */
+    static int specificity(String selector) {
+        String s = selector.replaceAll("::[\\w-]+", " x");
+        int ids = s.split("#", -1).length - 1;
+        int classes = s.split("\\.|\\[|:(?!:)", -1).length - 1;
+        Matcher element = Pattern.compile("(?:^|[\\s>+~])([a-z][\\w-]*)").matcher(s);
+        int elements = 0;
+        while (element.find()) {
+            elements++;
+        }
+        return ids * 10000 + classes * 100 + elements;
     }
 
     /**

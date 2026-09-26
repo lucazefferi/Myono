@@ -12,6 +12,8 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
+import org.hibernate.annotations.DynamicUpdate;
+
 /**
  * One set as it was actually trained, next to what the template said it should be.
  *
@@ -24,8 +26,18 @@ import java.util.UUID;
  * back to a template that may since have been edited or deleted. That is the point of copying
  * rather than referencing: the plan can change shape next week without rewriting what this session
  * says was done today.
+ *
+ * <p><b>{@code @DynamicUpdate}: un salvataggio scrive le colonne che ha cambiato, non la riga
+ * intera</b> - la spunta persa (26/09). Scrivo il carico e tocco subito la spunta senza uscire dal
+ * campo: partono due salvataggi della stessa carta nello stesso istante, l'uscita dal campo e la
+ * spunta. Quello del campo leggeva la serie prima che la spunta fosse scritta e la riscriveva intera
+ * un attimo dopo, con {@code completed} com'era quando l'aveva letta: a schermo spuntata, nel
+ * database no (7 prove su 30 a 390, 11 a 360). Adesso il campo scrive il carico che ha cambiato, e
+ * la spunta la scrive soltanto chi la cambia. {@code ATickIsNotLostToTheFieldLeftIT} intreccia le due
+ * transazioni su PostgreSQL.
  */
 @Entity
+@DynamicUpdate
 @Table(name = "workout_set_logs")
 public class WorkoutSetLog {
 

@@ -78,6 +78,46 @@ class ARefusedDateOrDurationIsSeenTest {
         assertThat(minutes.pageAfterRedirect(open)).containsPattern("name=\"minutes\"[^>]*value=\"900\"");
     }
 
+    /**
+     * Una data svuotata e respinta, senza script: la piega torna aperta anche se non c'e' un valore da
+     * rimettere (verifica delle prove, V21: una piega aperta solo «se c'e' un valore» era verde).
+     */
+    @Test
+    @DisplayName("senza script, una data svuotata e respinta: la frase e la piega aperta, senza valore")
+    void anEmptyDateWithoutAScript() {
+        pages.with(open);
+        when(pages.sessions.moveTo(any(), any(), any())).thenReturn(false);
+
+        TrackerPages.Answer date = pages.moveTo(open.id(), null, false);
+
+        assertThat(date.flash()).containsEntry("gymError", "session.when.refused")
+                .containsEntry("whenOpen", true).doesNotContainKey("typedWhen");
+        assertThat(fold(date.pageAfterRedirect(open))).contains("open");
+    }
+
+    /**
+     * La durata su una seduta chiusa sotto la pagina non e' rifiutata per quello che si e' scritto:
+     * la piega diceva «da 1 a 600 minuti» sopra un 60 giusto (verifica delle prove, 26/09). Dice «già
+     * chiuso», come le serie ({@code ExerciseSave.NOT_OPEN}), con e senza script.
+     */
+    @Test
+    @DisplayName("la durata su una seduta chiusa: «già chiuso», non «da 1 a 600 minuti»")
+    void theDurationOnAClosedWorkoutSaysItIsClosed() {
+        WorkoutSessionView closed = TrackerPages.chiusa(open);
+        pages.with(closed);
+        when(pages.sessions.stateDuration(any(), any(), any())).thenReturn(false);
+
+        TrackerPages.Answer withScript = pages.duration(closed.id(), 60, true);
+        assertThat(withScript.model()).containsEntry("gymError", WorkoutSessionController.ALREADY_CLOSED)
+                .doesNotContainKeys("whenOpen", "typedMinutes");
+        assertThat(withScript.html()).contains("Questo allenamento è già chiuso")
+                .doesNotContain("600 minuti");
+
+        TrackerPages.Answer without = pages.duration(closed.id(), 60, false);
+        assertThat(without.flash()).containsEntry("gymError", WorkoutSessionController.ALREADY_CLOSED)
+                .doesNotContainKeys("whenOpen", "typedMinutes");
+    }
+
     @Test
     @DisplayName("accettate: la piega chiusa, e niente di scritto portato con sé")
     void acceptedClosesTheFold() {

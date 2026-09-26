@@ -2626,7 +2626,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: un'ora.
 
 ### S-159 — Un carico o un recupero fuori scala fa fallire con un 500 il salvataggio di tutto l'esercizio
-**MEDIO · VERIFICATO (giro 3, 24/09: SetFields vero, CHECK provato su PostgreSQL; sull'app locale il refuso parte senza hx-validate e non parte con) · CORRETTO (i limiti del costruttore scritti una volta in SetFields e usati anche dalla seduta: fuori scala è un campo non letto, mai un 500; e hx-validate sui due campi, così il browser segnala il refuso invece di mandarlo. ANumberOutOfScaleIsNotWrittenTest vista fallire)**
+**MEDIO · VERIFICATO (giro 3, 24/09: SetFields vero, CHECK provato su PostgreSQL; sull'app locale il refuso parte senza hx-validate e non parte con) · CORRETTO (26/09: un carico o un recupero fuori scala è rifiutato e non scrive niente, né lui né i numeri accanto - 422 con lo script, la frase sotto la griglia -, con la forma scritta una volta in SetFields per la pagina e per il server, il recupero compreso (REST_PATTERN). La correzione del 24/09, fuori scala letto come «niente», scriveva NULL sopra al carico: vedi sotto. ANumberOutOfScaleIsNotWrittenTest e AFigureTheServerCannotTakeWritesNothingTest viste fallire)**
 
 - **Dove**: `SetFields.parse` senza limiti; il campo si salva da solo dall'`<input>`, e il browser
   guarda `min`/`max` solo quando invia un modulo.
@@ -2641,6 +2641,14 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   prende rifiuta tutto il salvataggio e non scrive niente (`SetFields.anyUnreadable`, 422 con lo script),
   e ogni campo che si salva da solo porta `hx-validate`. Resta `CORRETTO`; il perché e le prove in
   `docs/DECISIONI.md`, 2026-09-26 (5).
+- **26/09, dopo le verifiche - il recupero come il carico.** Il recupero era ancora `type="number"`: in
+  Chromium con la tastiera italiana «1,5» diventava 15 e si salvava da solo, e «60.0» o «6e1» passavano
+  il browser e non `Integer.parseInt`, che rifiutava l'esercizio intero sopra un 60 che si vedeva. Adesso
+  è un campo di testo con `SetFields.REST_PATTERN` (secondi interi da 0 a 3600), la stessa forma nella
+  pagina e nel server; e un modulo che di una serie porta solo un campo non azzera gli altri due
+  (`SetFields.parse` parte da com'era la serie). La riga di stato qui sopra, che diceva ancora «fuori
+  scala è un campo non letto», è riscritta con lo stato che resta `CORRETTO`. DECISIONI 2026-09-26 (5),
+  «Dopo le verifiche».
 
 ### S-160 — Codice morto del giro 3
 **MORTO · VERIFICATO (giro 3, 24/09: strumenti sul bytecode e le tre ricerche per ogni voce, ricontrollate prima di togliere) · CORRETTO (tolti: la colonna finta delle note, StravaEventQueue.pending, il secondo costruttore e le regole doppie di DailyCheckIn, il parametro che failAbandoned non leggeva - e il nome che diceva «rimette in coda» -, un parametro di PlanProposalService, @EnableMethodSecurity senza regole, la pagina a offset zero delle attività, otto logger, CoachTools.users, HealthRateLimiter.forget, due attributi della chat letti da nessun frammento, quattro parametri che nessuna pagina manda - ask, duration, day su /planned, preferredTheme -, due indici con la V110; corretti i commenti falsi su MANUAL e sul frammento delle date. Compilato da pulito, suite e IT eseguite)**
@@ -2661,6 +2669,13 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: il valore fuori scala rifiutato nel servizio, come per i numeri delle
   serie (S-159), o `@Valid` con il ritorno della pagina e l'errore. Nessun atleta ci arriva dalla
   pagina.
+- **26/09 - fuori dal perimetro del tracker, di proposito.** Con S-159 il principio è cambiato: nel
+  tracker e nel foglio della scheda un numero che il server non prende **rifiuta** il salvataggio e non
+  scrive niente, invece di leggerlo come «non detto». Qui non è portato: questi moduli si inviano
+  interi (nessun campo parte da solo) e il browser controlla `min`/`max` prima dell'invio, quindi ci
+  arriva solo una richiesta scritta a mano, e «non detto» non cancella niente che l'atleta abbia
+  scritto nella stessa pagina. Portarlo vorrebbe dire una frase di rifiuto in cinque gestori, fuori dal
+  taglio 4b. Lo stato resta `CORRETTO`.
 
 ### S-162 — Codice che aspetta una decisione o un conteggio in produzione
 **BASSO · VERIFICATO (giro 3, 24/09) + PLAUSIBILE (i conteggi) · IN SOSPESO (25/09: J11 fatto per tre metodi su quattro - `NutritionCardModel.putOn(model, id)` senza il null, `WorkoutExerciseLog.addEmptySet(id)` al posto dei tre null, `MacroCycleService.abandon(id)` al posto dell'esito sempre uguale; il quarto, `targetTimeSeconds` sempre vuoto, va con la colonna `macro_cycles.target_time_seconds`, decisione di Luca. Restano J10 per Davide, e J12 e R4 per i conteggi in produzione che Luca può lanciare)**

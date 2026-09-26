@@ -205,6 +205,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (22) — Una seduta di palestra finita si legge in «Cosa hai fatto», e nient'altro
 - 2026-09-25 (24) — I lap dell'orologio nel dettaglio dell'attività
 - 2026-09-26 (5) — Il tracker non perde più un carico
+- 2026-09-26 (7) — La spunta persa: il salvataggio del campo riscriveva la serie con la spunta di prima
 
 ### Nutrizione, peso, check-up e salute
 
@@ -845,6 +846,12 @@ anybody except the browser console.
   landing a moment later looked like the second press had caused it. The row was never late; there
   was nothing on screen saying anything was happening. `.htmx-request` now dims the form and
   `hx-disabled-elt`, declared once on each fragment root and inherited, disables the button pressed.
+
+  > **[26/09]** Not the button pressed in every form: `find button` is read from the form that sends,
+  > so in the tracker's exercise form it disables the tick of set 1 whichever tick was pressed. A
+  > second tap on the same tick while the first is in flight goes, and flips it back - visibly, the
+  > card that returns says so. Written in the fragment and in `docs/lavoro/DA-FARE.md` §23
+  > (DECISIONI 2026-09-26 (7)).
 
 - **The workout history is not a nicety, it is the only way back in.** Notes written mid-workout and
   the coach's closing analysis were stored and then unreachable: nothing linked to `/sessions/{id}`
@@ -18621,6 +18628,10 @@ che l'atleta sta toccando. E fuori scala il server lascia il campo vuoto, come p
 illeggibile, invece di tenere quello di prima: con `hx-validate` ci arriva solo una richiesta che il
 browser non ha mandato.
 
+> **Superato dalla 2026-09-26 (5):** la premessa era falsa - le ripetizioni non avevano `hx-validate`, e
+> uscendo da loro il «1025» del carico accanto partiva e diventava NULL sopra al 62,5. Dal 26/09 un numero
+> fuori scala rifiuta il salvataggio e non scrive niente.
+
 ## 2026-09-24 (20) — Giro 3 dello scan, lotto 15: la potatura del giro 3, e una guardia che non vedeva una chiave
 
 La potatura sicura del giro 3 (S-160): ogni voce con le tre ricerche rifatte sul codice di oggi,
@@ -21582,6 +21593,38 @@ rosse (il registro del lavoro); ognuna toglie una correzione o la storce, e le p
 prova vista rossa senza la sua correzione. Una era verde al primo giro - il modulo senza `data-refused`, cioè
 il 422 muto -: la prova ora guarda la frase sul modulo, e rifatta è rossa.
 
+**Dopo le verifiche (26/09).** Quattro verifiche indipendenti del taglio (il server, le regole, il browser
+col dito, le prove) hanno trovato un difetto grave, **la spunta persa**, che ha la sua sezione, la (7), e
+questi, tutti riprodotti prima e corretti:
+- **Il recupero aveva ancora le due falle che il carico aveva chiuso** (verifica del server, D1). Era
+  `type="number"`: in Chromium con la tastiera italiana «1,5» diventava 15, valido e salvato da solo; e
+  «60.0», «6e1» passavano il browser e non `Integer.parseInt`, e l'esercizio intero tornava rifiutato con
+  *«il recupero da 0 a 3600 secondi»* sopra un 60 che si vedeva. Adesso è come il carico: un campo di testo
+  `inputmode="numeric"` con `SetFields.REST_PATTERN` (secondi interi da 0 a 3600, scritto una volta per la
+  pagina e il server), `TextLimits.SET_REST`, e un `title` che dice cosa scrivere (*«Un recupero in secondi
+  interi, da 0 a 3600, senza virgola: 90.»*); la frase del 422 lo dice anche lei. **Questo supera due righe
+  qui sopra**: «il recupero accetta i secondi che il server prende (`step="1"`)» - ora ogni valore da 0 a
+  3600 passa la forma, e nessun `min`, `max` o `step` - e il «Non fatto» del recupero illeggibile che
+  arrivava vuoto (`badInput`): in un campo di testo arriva com'è scritto, e si rifiuta.
+- **Un modulo con una serie a metà azzerava gli altri campi** (verifica del server, D4): una richiesta con
+  il solo `weight-<id>` scriveva NULL su ripetizioni e recupero. Adesso ogni serie parte da com'era
+  (`SetFields.parse`) e un campo che il modulo non manda resta; la pagina manda sempre i tre, quindi ci
+  arrivava solo una richiesta scritta a mano.
+- **«Già chiuso» valeva solo per le azioni di una carta** (verifiche del server D2 e delle prove): «Rimuovi
+  esercizio», le gambe pesanti, «Aggiungi un esercizio» e la nota della seduta, su una seduta chiusa sotto la
+  pagina, mostravano il riepilogo senza una parola. E **la durata** su una seduta chiusa diceva *«da 1 a 600
+  minuti»* con la piega aperta sopra un 60 giusto: una ragione falsa, lo stesso errore che i tre esiti delle
+  serie avevano corretto. Adesso dicono tutte *«Questo allenamento è già chiuso»*, con e senza script; la
+  data e la domanda di fine seduta, che valgono anche su una seduta finita, no.
+- **I javadoc che il taglio aveva reso falsi** (verifica del server, D3; delle regole M1, B8, B11):
+  `SetFields.weightKg` («nessuno scrive quel null»: la creazione guidata lo scrive, su una serie nuova, e ora
+  lo dice), `MAX_WEIGHT_KG` («il max del modulo», che non c'è più), `SetDescription` e `PlanSetView` (il
+  punto «che il campo vuole»: nessun campo del carico è numerico, il punto nel foglio è una scelta aperta),
+  `updateNote`, `saveExercise`, `WorkoutSessionRepository` («niente chiude una seduta da solo»: la spazzata
+  delle due ore, [v4.10]), la classe del controller («HTMX riceve il tracker»: quasi sempre la carta sola).
+- **P11** non è mai entrato in DA-FARE come diceva l'elenco qui sopra: è chiuso nella (6), che non lo
+  riproduce.
+
 ## 2026-09-26 (6) — Il tracker è la pagina 11 del mock, e il riepilogo la 10: la testata con il tempo e la barra, il disco sull'esercizio, «La seduta», un segno per serie
 
 La seconda metà del taglio 4b (`docs/lavoro/mock-mobile/PIANO.md`, DA-FARE §23), dopo i difetti della
@@ -21626,7 +21669,9 @@ della pagina, E8).
 - **Le serie si numerano 1..n nell'elenco** (`setStat.count`), e così `data-set-n` e la pillola che scrive
   «Serie 2». La posizione salvata non c'è più nella vista (`WorkoutSetLogView.position` era letto solo da lì).
 - **Nella scatola il carico si scrive come si legge**: «62,5» in italiano, come il numero del piano sopra
-  (deciso il 26/09, con il ridisegno). Il campo era diventato di testo nella sezione (5) e il valore era
+  (deciso il 26/09 da Claude nel ridisegno, per coerenza con il numero del piano sopra la scatola, **da
+  confermare con Luca**: le decisioni del taglio dicevano «il `value` resta col punto», e la domanda è in
+  DA-FARE §23 con il suo «se non si fa»). Il campo era diventato di testo nella sezione (5) e il valore era
   rimasto col punto; il server legge virgola e punto, quindi salvare senza toccarla non cambia il carico
   (`TheLoadInTheBoxSavesAsItWasTest`, sul servizio vero: la carta resa, i campi presi dal markup come li
   manda il browser, il salvataggio). `WorkoutSetLogView` ha un metodo solo per il carico nella scatola,
@@ -21674,8 +21719,10 @@ della pagina, E8).
 - **La 11b, il foglio della serie, non c'è** (D3): cambierebbe il gesto centrale - si scrive nella riga e si
   salva uscendo, *«se cambio il valore si deve aggiornare automaticamente»* -, il recupero a pastiglie è
   Nuovo e il passo di 2,5 kg del − e + è una regola di allenamento, di Davide.
-- **Niente «0 / 3» sulla riga del nome** (D5): *«togli il numero di fianco ai titoli»*, *«una riga di titolo
-  ha una cosa sola da dire, e quella cosa è il nome»*. Niente riga piccola «3 × 8 · 60 kg»: *«4x8 non è
+- **Niente «0 / 3» sulla riga del nome** (D5): *«togli il numero di fianco ai titoli»*; e la lezione del
+  20/09 («Nei titoli non va niente»), che una riga di titolo ha una cosa sola da dire, il nome. Il disco con
+  il numero non è testo nel titolo: è il segno a sinistra della riga, come nella scheda (4a), e il nome resta
+  la sola cosa scritta. Niente riga piccola «3 × 8 · 60 kg»: *«4x8 non è
   vero»*. E nel riepilogo un segno per serie e non «8 × 60 · 8 × 62,5» in una riga: *«ogni serie deve essere
   esplicita anche se sono uguali»*.
 - **Il punto non pulsa** (D7): *una pillola che pulsa sopra a una seduta di un'ora è un difetto, non un
@@ -21701,12 +21748,17 @@ della pagina, E8).
   dice «Esercizio salvato», la spunta tolta che spegne la pillola, «Salta», lo schermo congelato 20 s (73 al
   risveglio, atteso 73), la piega: uguali. «Termina» annullato lascia il recupero acceso; confermato lo
   spegne, un tracker solo, lo scorrimento fermo.
-- **P11 non si riproduce** (il margine sotto la pillola, lasciato al ridisegno dalla (5)): scorsa in fondo
-  con il recupero acceso, a 360 e 390 per 800, la casella del coach sta a 290-341 e l'ultimo comando della
-  pagina (i collegamenti del piè di pagina) finisce a 586, la pillola comincia a 640: non copre niente, perché
-  il piè di pagina tiene già in fondo il posto della barra. Non si aggiunge niente.
 
-**Non fatto, di proposito** (in DA-FARE §23 con il «se non si fa»): D1-D7, D9, D11 qui sopra; **il campo del
+**Un difetto che non si riproduce: P11** (il margine sotto la pillola, lasciato al ridisegno dalla (5)).
+Scorsa col dito fino in fondo con il recupero acceso, la pillola non copre nessun comando: la verifica del
+browser, su schermi di 360 × 640, 360 × 740, 390 × 800 e 390 × 844, misura l'ultimo comando della pagina (i
+collegamenti del piè di pagina, «I tuoi dati», EN, IT) 54 punti sopra la pillola (426 contro 480 a 360 ×
+640); la pillola copre solo la riga «© 2026», perché il piè di pagina tiene già in fondo il posto della
+barra. Un margine sotto al contenuto è stato provato durante il ridisegno (`padding-bottom` di 128 sul
+guscio, nel registro del lavoro) e tolto: non serviva. Non si aggiunge niente.
+
+**Non fatto, di proposito** (in DA-FARE §23 con il «se non si fa»): D1-D7, D9, D11 qui sopra; D12 («max 62,5
+kg» o il solo numero, la domanda per Davide); **il campo del
 carico nel foglio della scheda** scrive ancora «62.5» (la decisione era sulla scatola del tracker, e il
 foglio è un altro modulo, con `TypedSheet`); **la barra `<progress>` è provata solo in Chromium** (Safari su
 iPhone no; il ripiego è un `<svg>` con la larghezza come attributo).
@@ -21739,3 +21791,101 @@ il conto sul nome, un gancio tolto, `max="0"`, il paragrafo di prima, `style=` s
 punto, «0 / 0 set», la regola nuda sul tempo, il punto che pulsa, la barra in `--accent`, la spunta a 44 da una
 regola scritta dopo e senza fianco da premuta, «+30s» a 44 o senza bersaglio, i `btn-sm` senza bersaglio, la
 scatola a 360 con 6 di lato, la serie fatta e l'anello in `--accent`, i segni sotto il disco.
+
+**Dopo le verifiche (26/09).** Le quattro verifiche indipendenti del taglio; la spunta persa è la (7), il
+resto qui, ogni voce riprodotta prima (col dito vero dove è un gesto) e corretta:
+- **Senza script la carta tornava chiusa e sotto la testata** (verifica browser, D2): una spunta o «Salva
+  l'esercizio» sulla seconda carta portava all'ancora, ma la carta arrivava chiusa col bordo alto dietro alla
+  testata fissa, e per la serie dopo si risaliva a riaprirla; uguale con «Aggiungi un esercizio», dove
+  «AGGIUNTO» era l'unica cosa in vista. Adesso il redirect porta `openExerciseId` nel flash, come il
+  costruttore delle schede, e `.session-exercise` ha lo scarto della barra (`scroll-margin-top: 90px`):
+  misurata a 360 e 390, la carta arriva aperta col bordo a 90.
+- **«Già chiuso» fuori schermo** (D3): con la seduta chiusa da un'altra scheda, una spunta mostrava il
+  riepilogo e la frase stava 616 punti sopra lo schermo. Dopo uno scambio che mette un tracker nuovo,
+  `app.js` porta in vista la sua frase in cima (`data-arrive-here`, che prima valeva solo al caricamento);
+  lo scambio di una carta no. Misurata: la frase a 256 punti, a 360 e 390, dopo una spunta e dopo «Rimuovi
+  esercizio».
+- **Bersagli a 42** (D5): lo pseudo-elemento che allarga un comando si misura dal bordo interno, e il filo
+  da 1 di un bottone secondario gliene toglieva uno per lato: «+30s», «Tieni il precedente», «Togli per
+  oggi», «Non carica le gambe» prendevano 42. Adesso 44 (46 i pieni senza filo), misurati col dito. La riga
+  «I bersagli» qui sopra diceva 44 per i `btn-sm`: era vero solo per i pieni.
+- **Le letture** (D6): la casella «Chiedi al coach» tagliava la domanda a metà lettera («allenamentc») e
+  adesso finisce coi puntini come il mock; «Termina» senza il modello diceva due frasi per la stessa
+  assenza - in rosso in cima *«Hybrx non è disponibile al momento»*, e più giù *«Nessun commento
+  disponibile»* - e adesso il perché sta una volta, nel riquadro del coach; «E' la durata che verra'
+  registrata» ha gli accenti; il numero del piano non si accende più sopra un carico che il campo rifiuta
+  («60,5» in accento sopra «1025»); senza script «Salva nota» torna alla nota con «Nota salvata» accanto,
+  invece che in cima alla pagina senza una parola.
+- **La spunta premuta riscriveva la tessera** (regole, B3): faccia e ombre copiate dalla regola dei bottoni,
+  e la regola `:active` di tutti i bottoni, che pesa di più, toglieva il bagliore sotto il dito. Adesso la
+  spunta dà solo `--solid` e `--button-glow`, e la disegna la regola di tutti i bottoni.
+- **Tolti**: `.session-final` (una classe senza regole né lettori), le due regole rimaste dalla potatura
+  (`.session-cell.is-done .session-box` nudo, `.session-recap .card-top`), la regola che toglieva le frecce
+  a una scatola numerica (nessuna scatola del tracker lo è più), e lo sfondo di `.plan-tick`, che non valeva
+  mai. I commenti su `.session-counter-hint` «condivisa con la home» (è solo del tracker) e su
+  `hx-disabled-elt` («disabilita il bottone premuto»: nel modulo dell'esercizio il primo, cioè la spunta
+  della serie 1) dicono il vero; i rimandi a D10 e D12 portano dove sono scritti.
+- **La carta «Gambe pesanti» è alta ~560 punti** e tiene la prima spunta a 1275 a 360 (D4): accorciarla
+  vuol dire rimettere in fila i suoi comandi, cioè toccare le sue regole. In DA-FARE §23.
+
+**Le prove dopo le verifiche.** La verifica delle prove ha trovato sedici mutazioni verdi su ventisei; rifatte
+nella copia con le correzioni, sono rosse (il registro del lavoro): i rifiuti anche **uscendo da un campo,
+senza spunta** (V1, il P4 alla lettera, in `AFigureTheServerCannotTakeWritesNothingTest`); le righe di `app.js`
+lette per condizione e assegnazione e non per nome (V9-V14, `TheRestStopsWhenTheWorkoutEndsTest`: ogni
+spegnimento del recupero sta in un ascolto con una delle sue ragioni); `data-invalid-below` sulla griglia e su
+nessuna cella, nella pagina resa (V15); il recupero provato su ogni secondo da 0 a 3600 e senza limiti del
+browser oltre la forma (V18-V20); **il corpo delle regole nude che la home legge** (V17, `TheTrackerHeadTest`);
+la data svuotata senza script (V21); le regole del foglio lette tutte, in ogni grafia (`max-height`,
+`block-size`; il peso di un selettore fuori dal `@media`; ogni regola che dice la riga del segno: V22, V25,
+V26); la tavolozza con `.recap-list`, `.recap-name`, `.session-refusal`; la scatola in inglese, «62.5».
+Nuove: `ACardComesBackOpenWithoutAScriptTest`, `TheCoachAtTheEndIsSaidOnceTest`, e i casi nuovi in
+`AStaleTrackerSaysSoTest`, `ARefusedDateOrDurationIsSeenTest`, `EveryTrackerFieldValidatesOnItsWayOutTest`,
+`TheTrackerTakesAFingerTest`.
+
+## 2026-09-26 (7) — La spunta persa: il salvataggio del campo riscriveva la serie con la spunta di prima
+
+**Il difetto, con le parole della verifica del browser.** *Scrivo il carico e tocco subito la spunta senza
+uscire dal campo - il gesto naturale in palestra: partono due salvataggi della stessa carta, l'uscita dal
+campo e la spunta, tutti e due 200; a schermo la serie è spuntata e il recupero parte, nel database resta
+non fatta.* 5 volte su 15 a 390, e una volta il contrario, una spunta tolta rimasta nel database. Ricaricando
+la pagina la spunta spariva; a «Termina» la serie non era nel riepilogo e non andava nella progressione della
+scheda. **Anche su `main`**: la stessa entità senza `@DynamicUpdate` e lo stesso salvataggio all'uscita dal
+campo (letto nel codice di `main`, non riprodotto lì); il 4b quel percorso non l'ha toccato.
+
+**Riprodotto, prima di correggere.** Col dito vero (CDP `Input.dispatchTouchEvent`) sull'app di prova, 30
+prove a 390 e 30 a 360, metà spunte e metà spunte tolte: **7 perse su 30 a 390, 11 su 30 a 360**, e sempre
+due POST nello stesso istante. In alcune la risposta della spunta, letta dopo, mostrava già la serie spenta,
+ma il recupero era partito lo stesso. E sul servizio vero, su PostgreSQL, con le due richieste intrecciate
+(`ATickIsNotLostToTheFieldLeftIT`): rossa nei due versi.
+
+**La causa.** Hibernate scriveva la riga della serie **intera**, con i valori che la transazione aveva letto.
+Il salvataggio del campo leggeva la serie (non spuntata), la spunta la leggeva uguale, la spuntava e chiudeva;
+poi il salvataggio del campo chiudeva la sua e riscriveva la riga intera, `completed` compreso, **com'era
+quando l'aveva letta**. Il campo non manda la spunta e non la voleva cambiare: la rimetteva soltanto, perché
+«salvare» voleva dire tutte le colonne. È la stessa forma di S-101 sull'account (`UserAccount`, la finestra
+del budget).
+
+**La correzione, la più piccola che regge: `@DynamicUpdate` su `WorkoutSetLog`**, e un salvataggio scrive le
+colonne che ha cambiato. Il campo scrive il carico; la spunta la scrive solo chi la cambia. Regge **senza
+script** (un invio solo, che porta insieme il carico e la spunta: 5 su 5 a 360 e a 390) e **con due schede**
+(una scheda esce dal campo, l'altra spunta la stessa serie nello stesso istante: 10 su 10 spunte rimaste, a
+360 e a 390). Dopo, col dito: **0 perse su 30 a 390 e 0 su 30 a 360**, sempre con i due POST; la IT verde.
+Con lei, il salvataggio scrive solo i campi che arrivano (`SetFields.parse` parte da com'era la serie: la (5),
+«Dopo le verifiche»).
+
+**Non fatto, di proposito.**
+- **Niente `hx-sync` sulla carta.** Mettere in fila le due richieste nel browser avrebbe coperto solo chi ha
+  lo script, e non due schede; il server basta per tutti e tre i casi, e una strategia di `hx-sync` sbagliata
+  (`drop`, quella di partenza) butta via proprio la spunta.
+- **La spunta resta un «gira»** e non un «accendi»/«spegni»: da una scheda vecchia, che mostra spenta una
+  serie già spuntata altrove, un tocco la spegne. Non è un dato perso in silenzio - la carta che torna dice
+  come sta la serie -, e cambiarla vuol dire cambiare il modulo, lo script del recupero e le prove.
+- **Un secondo tocco sulla stessa spunta mentre la prima richiesta viaggia** parte (`hx-disabled-elt="find
+  button"` disabilita la spunta della serie 1, non quella premuta) e la rigira: si vede nella carta. In
+  DA-FARE §23.
+- **Con due schede i numeri li scrive l'ultima**: la scheda che non ha visto il carico scritto nell'altra,
+  spuntando, rimanda il suo (2 volte su 10 nella prova delle due schede; la spunta mai). Lo chiuderebbe un
+  controllo di versione, cioè una colonna e una migrazione: fuori dal taglio, in DA-FARE §23.
+
+**La regola** va in `src/main/java/CLAUDE.md`: un'entità che la stessa pagina salva da due gesti ha
+`@DynamicUpdate`, perché l'uscita da un campo e il tocco accanto partono insieme.

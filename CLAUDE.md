@@ -212,7 +212,7 @@ Dal 24/09 stanno nel `CLAUDE.md` della cartella dove mordono, e Claude Code li c
 
 | File | Cosa c'è |
 |---|---|
-| `src/main/java/CLAUDE.md` | Java: SOLID con buon senso, cache, cosa apre (sicurezza), metodo morto e javadoc, `List.of(...).contains(null)`, cicli fra bean |
+| `src/main/java/CLAUDE.md` | Java: SOLID con buon senso, cache, cosa apre (sicurezza), metodo morto e javadoc, due gesti sulla stessa riga (`@DynamicUpdate`), `List.of(...).contains(null)`, cicli fra bean |
 | `src/main/java/app/hybrx/service/CLAUDE.md` | il modello e il dominio: costi e tetti, i controlli del server sulle risposte, `AthleteNow`, i blocchi del prompt e la sua impronta, la settimana in Java, gli esercizi letti una volta, le righe scritte due volte, cancellare una scheda |
 | `src/main/java/app/hybrx/repository/CLAUDE.md` | SQL su PostgreSQL: dialetto, `NUMERIC`, `Instant`, `GROUP BY`, una query per riga, il lavoro al database |
 | `src/main/resources/CLAUDE.md` | l'interfaccia: la tessera domino, i bottoni, le righe di elenco, il foglio dal basso, il salva, i tre segni, la barra, gli elenchi a pagine, la schermata vuota, i limiti dei campi, le chiavi che contano |
