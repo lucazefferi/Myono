@@ -583,15 +583,26 @@ public class PlannedSessionService {
      *
      * <p>Sessions before this Monday that <em>were</em> resolved are left out. They are history, the
      * grid has moved past them, and a list of finished work is not a thing to act on.
+     *
+     * <p><b>La settimana in pagina, non quella di oggi.</b> La griglia si sfoglia, e il confine era
+     * scritto sulla settimana di oggi: sfogliando alla settimana prossima le sue sedute stavano nella
+     * griglia, con il loro cerchio, e anche qui sotto, con una seconda serie di comandi — il difetto
+     * di Davide, a una freccia di distanza. Una settimana avanti è tutta da venire, quindi ogni sua
+     * seduta ha il cerchio: esce dall'elenco. Una settimana indietro no: lì la griglia disegna il
+     * consuntivo, senza cerchi, e una seduta rimasta indietro ha solo questo elenco per essere
+     * chiusa. Deciso qui e non nel template, che avrebbe letto un secondo «oggi» (taglio 3, 26/09).
+     *
+     * @param weekOffset la settimana che la griglia mostra, contata da quella di oggi
      */
     @Transactional(readOnly = true)
-    public List<PlannedSessionView> outsideTheWeek(UUID userId) {
+    public List<PlannedSessionView> outsideTheWeek(UUID userId, int weekOffset) {
         LocalDate today = clock.today(userId);
         TrainingWeek week = TrainingWeek.containing(today);
-        // La griglia adesso e' sempre una settimana sola, quindi il confine e' la sua domenica.
-        // Cio' che cade dopo lo si vede segnato nel calendario del mese e lo si legge per esteso
-        // qui: il calendario dice quando, questa lista dice cosa.
+        // Il confine di partenza e' la domenica di questa settimana: cio' che cade dopo lo si vede
+        // segnato nel calendario del mese e lo si legge per esteso qui - il calendario dice quando,
+        // questa lista dice cosa.
         LocalDate lastOnGrid = week.sunday();
+        TrainingWeek shown = TrainingWeek.containing(today.plusWeeks(weekOffset));
 
         // Its own read rather than a filter over agenda(). That window runs back seven days from
         // TODAY, which on a Sunday reaches only as far as this Monday - so the unresolved sessions
@@ -604,6 +615,9 @@ public class PlannedSessionService {
                 .filter(session -> session.plannedOn().isAfter(lastOnGrid)
                         || (session.plannedOn().isBefore(week.monday())
                                 && session.isOverdue(today)))
+                .filter(session -> weekOffset <= 0
+                        || session.plannedOn().isBefore(shown.monday())
+                        || session.plannedOn().isAfter(shown.sunday()))
                 .toList();
     }
 

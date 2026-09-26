@@ -1000,8 +1000,9 @@ solo caricando a mano il `.FIT`.
 
 ## 23. L'applicazione più da telefono: il mock completo, dalla proposta C
 
-**Stato:** in corso dal 25/09: **il primo taglio, la pagina C, è fatto** (sotto), **e il secondo, la
-home, il 26/09** (sotto anche lui). Prossimo: l'agenda (taglio 3). In lista il 25/09 con la
+**Stato:** in corso dal 25/09: **il primo taglio, la pagina C, è fatto** (sotto), **il secondo, la
+home, il 26/09** (sotto anche lui), **e il terzo, l'agenda, lo stesso giorno** (sotto). Prossimo:
+schede e tracker (taglio 4). In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
 mi piace molto»*, e subito dopo il mock di tutta l'applicazione, *«più user friendly, gradevole
@@ -1155,6 +1156,56 @@ si fa. Le correzioni fatte sono in DECISIONI 2026-09-26 (2), «Dopo le verifiche
   su bianco con volt nel chiaro. *Se non si fa:* un colore che non è quello scritto, e un'etichetta
   che con volt nel chiaro non si legge.
 
+**Terzo taglio, fatto il 26/09: l'agenda.** `/planned` come la schermata 03 dove le richieste scritte
+non dicono altro: la testata con una riga, la settimana di prima (piega, promemoria, frecce da 44, il
+`+` su ogni giorno), la scheda di una seduta ridisegnata come il foglio 03b **ma rimasta un pannello**
+sotto la settimana (il cerchio acceso e «sposta l'icona» la vogliono viva), gli allenamenti
+registrati come righe con la X, le righe dei piani, delle abitudini (il cui foglio ora si apre anche
+senza script) e di «Chiedi una settimana», il mese, «Fuori da questa settimana» come righe. Su
+`/programmazione` il modulo lungo è il foglio «Nuova seduta» a due passi (04), dove portano il `+` e il
+mese. Il perché, le misure e i compromessi in `docs/DECISIONI.md`, 2026-09-26 (3).
+
+**In lista dopo il terzo taglio**, ognuna con il perché e cosa succede se non si fa:
+- **Il primo tocco dopo un trascinamento col dito non arriva.** `swallowNextClick` (app.js) arma un
+  ascolto `once` sul click che segue il trascinamento; col dito il click non arriva mai, e l'ascolto si
+  mangia il tocco dopo, ovunque sia: un altro cerchio non apre il pannello, «Annulla» e «Salva» della
+  barra vogliono due tocchi. Misurato con un dito vero il 26/09; c'era già prima del taglio, e le
+  decisioni del taglio vietavano di toccare il trascinamento. La correzione è una riga: disarmarlo al
+  `pointerdown` successivo, e rifare la prova col dito. *Se non si fa:* dopo ogni spostamento il primo
+  gesto sembra non funzionare, e «Salva» va premuto due volte.
+- **Le domande del taglio per Luca** (default presi senza fermarsi): **il nome «Agenda»** al posto di
+  «Attività programmate» (`planned.heading`, `planned.title`, `nav.agenda`, il cassetto); **il foglio
+  «Nuova seduta» anche sull'agenda**, come nel mock, contro la divisione chiesta il 14/09; **«Le
+  sedute»**, l'elenco della settimana sotto la griglia (da chiedere anche a Davide, che l'ha chiamato
+  «un casino»); **«3 di 5 sedute fatte»** sotto il titolo e **«31 di 50 km»**; **il passo** nella
+  scheda della seduta e sulle righe; **«Elimina» in rosso in fondo** e «Modifica» nella fila; **i
+  giorni passati fra le pastiglie**. *Se non si fa:* l'agenda resta quella del 26/09, che fa tutto
+  quello che faceva prima.
+- **I valori scritti non tornano dopo un rifiuto del foglio «Nuova seduta».** Tornano la frase e il
+  giorno; disciplina, ora, km, durata, scheda e nota no - come il modulo di prima e come il foglio
+  delle gare (in lista sopra). *Se non si fa:* chi sbaglia i km riscrive il resto.
+- **Le pastiglie del foglio «Nuova seduta» sono i giorni di questa settimana**, anche arrivando dal
+  `+` di una settimana più avanti: il giorno è scelto nel campo data, e nessuna pastiglia è accesa.
+  Mostrare la settimana del giorno arrivato vuol dire contare la settimana in Java. *Se non si fa:*
+  arrivando dalla settimana prossima le pastiglie parlano di un'altra settimana.
+- **Le frecce della home** restano 24×22 (in lista sopra): l'agenda ha le sue a 44, la home no.
+- **Due strade per togliere dall'indirizzo il parametro di un foglio aperto**: quella generica
+  (`data-sheet-autoopen-drop`, app.js) e quella di `?compila` in `checkin.js`, del taglio 2. Unirle
+  vuol dire toccare il check-up. *Se non si fa:* due righe che fanno la stessa cosa.
+- **Una seduta di un giorno passato di questa settimana, aperta dalla home, non apre niente.** La
+  griglia disegna il consuntivo (nessun cerchio, nessun pannello), e l'elenco fuori settimana esclude
+  la settimana di oggi. C'era già prima. *Se non si fa:* dalla home «modifica, elimina o sposta» su
+  una seduta di ieri arriva all'agenda senza la seduta aperta.
+- **La X di un allenamento registrato torna alla settimana di oggi**: `back=/planned` perde
+  `settimana` e `mese` (è un elenco chiuso in `ActivityController`). *Se non si fa:* eliminando da una
+  settimana sfogliata si torna alla settimana di oggi.
+- **`intake` e `load` si leggono anche su `/planned`**, che non li usa (`load` serve a
+  `/programmazione`): è lo «da decidere» di SCAN-PRODUZIONE. *Se non si fa:* due letture in più per
+  pagina.
+- **Il cerchio di una seduta resta 30×30 e il `+` 39×42** a 360 punti: la colonna è larga 40, e un
+  cerchio più grande allargherebbe la zona in cui la pagina non scorre. *Se non si fa:* il cerchio si
+  prende come adesso.
+
 ---
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
@@ -1187,7 +1238,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
-| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home anche (26/09)**, poi l'agenda. Da decidere: il menu; quello che il mock 01 propone e la home non fa; e le voci rimaste dai due tagli (§23) | — | in corso (25/09) |
+| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home e l'agenda anche (26/09)**, poi schede e tracker. Da decidere: il menu; quello che i mock 01 e 03 propongono e le pagine non fanno; e le voci rimaste dai tre tagli (§23) | — | in corso (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

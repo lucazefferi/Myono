@@ -185,8 +185,11 @@ class DeleteAPlanAsksFirstTest {
                 Locale.ENGLISH).format(new Object[] {42})).isEqualTo("42 sessions");
         assertThat(format(italian, "programme.plans.done", 1)).contains("1 già fatto");
         assertThat(format(italian, "programme.plans.done", 3)).contains("3 già fatti");
-        assertThat(format(italian, "planned.plans.many", 2)).contains("2 piani");
-        assertThat(format(italian, "planned.plans.many", 3)).contains("3 piani");
+        // La riga dei piani sull'agenda (dal 26/09 una riga d'elenco, e la chiave corta).
+        assertThat(format(italian, "planned.plans.count", 2)).isEqualTo("2 piani si sommano");
+        assertThat(format(italian, "planned.plans.count", 3)).isEqualTo("3 piani si sommano");
+        assertThat(new java.text.MessageFormat(english.getString("planned.plans.count"),
+                Locale.ENGLISH).format(new Object[] {2})).isEqualTo("2 plans add up");
     }
 
     private static String format(ResourceBundle bundle, String key, Object argument) {

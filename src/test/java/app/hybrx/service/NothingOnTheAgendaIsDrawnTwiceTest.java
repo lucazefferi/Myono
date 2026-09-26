@@ -1,0 +1,106 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.dto.PlannedSessionView;
+import app.hybrx.model.PlannedSession;
+import app.hybrx.model.SportType;
+import app.hybrx.repository.ActivityRepository;
+import app.hybrx.repository.PlannedSessionRepository;
+
+/**
+ * <b>Una seduta sull'agenda si disegna una volta sola, qualunque settimana si stia guardando.</b>
+ *
+ * <p>Davide, dell'agenda: <i>«questa schermata è un casino, ripete le stesse cose e non si capisce a
+ * cosa dovrebbe servire»</i>. La griglia della settimana e l'elenco sotto di lei si sono divisi le
+ * sedute per giorni (R1): la griglia ha la sua settimana, l'elenco quello che lei non mostra.
+ *
+ * <p><b>Ma il confine era scritto sulla settimana di oggi</b>, e la griglia da settembre si sfoglia:
+ * sulla settimana prossima le sue sedute stavano nella griglia, con il loro cerchio, e anche
+ * nell'elenco «oltre la settimana», con una seconda serie di comandi — il difetto di Davide, rinato
+ * a una freccia di distanza. Il confine lo decide adesso la settimana in pagina, in Java e in un
+ * posto solo (la critica del piano, S2): una seconda regola nel template avrebbe letto un secondo
+ * «oggi».
+ *
+ * <p><b>E le sedute rimaste indietro restano</b>: sulla settimana scorsa la griglia disegna il
+ * consuntivo, senza cerchio e senza comandi, e una seduta né fatta né saltata ha solo l'elenco per
+ * essere chiusa.
+ */
+class NothingOnTheAgendaIsDrawnTwiceTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    /** Mercoledì 7 ottobre 2026: la settimana di oggi va da lunedì 5 a domenica 11. */
+    private static final LocalDate TODAY = LocalDate.of(2026, 10, 7);
+
+    private final PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
+    private final PlannedSessionService planned = new PlannedSessionService(sessions,
+            mock(ActivityRepository.class), mock(TrainingPlanService.class), clock(),
+            mock(DashboardService.class), mock(MemoryService.class));
+
+    private static AthleteClock clock() {
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.today(ATHLETE)).thenReturn(TODAY);
+        return clock;
+    }
+
+    private static PlannedSession run(LocalDate on) {
+        PlannedSession session = new PlannedSession(ATHLETE);
+        session.describe(SportType.RUNNING, on, null, new BigDecimal("8"), null, null, null);
+        return session;
+    }
+
+    /** Martedì della settimana scorsa, mai chiusa; giovedì e sabato della prossima; fra tre settimane. */
+    @BeforeEach
+    void theSessions() {
+        when(sessions.between(eq(ATHLETE), any(), any())).thenReturn(List.of(
+                run(LocalDate.of(2026, 9, 29)),
+                run(LocalDate.of(2026, 10, 15)),
+                run(LocalDate.of(2026, 10, 17)),
+                run(LocalDate.of(2026, 10, 29))));
+    }
+
+    private List<LocalDate> outside(int weekOffset) {
+        return planned.outsideTheWeek(ATHLETE, weekOffset).stream()
+                .map(PlannedSessionView::plannedOn)
+                .toList();
+    }
+
+    @Test
+    @DisplayName("sulla settimana di oggi l'elenco tiene la settimana prossima e la seduta rimasta indietro")
+    void onThisWeekTheListKeepsTheRest() {
+        assertThat(outside(0)).containsExactly(LocalDate.of(2026, 9, 29), LocalDate.of(2026, 10, 15),
+                LocalDate.of(2026, 10, 17), LocalDate.of(2026, 10, 29));
+    }
+
+    @Test
+    @DisplayName("sfogliata la settimana prossima, le sue sedute stanno nella griglia e non anche nell'elenco")
+    void onNextWeekItsSessionsAreDrawnOnce() {
+        assertThat(outside(1))
+                .as("giovedì 15 e sabato 17 hanno il loro cerchio nella griglia")
+                .doesNotContain(LocalDate.of(2026, 10, 15), LocalDate.of(2026, 10, 17))
+                .containsExactly(LocalDate.of(2026, 9, 29), LocalDate.of(2026, 10, 29));
+        assertThat(outside(3))
+                .as("e fra tre settimane lo stesso, con la sua")
+                .containsExactly(LocalDate.of(2026, 9, 29), LocalDate.of(2026, 10, 15),
+                        LocalDate.of(2026, 10, 17));
+    }
+
+    @Test
+    @DisplayName("sulla settimana scorsa la seduta rimasta indietro resta nell'elenco: la griglia non ha il suo cerchio")
+    void onLastWeekTheOverdueSessionStays() {
+        assertThat(outside(-1)).contains(LocalDate.of(2026, 9, 29));
+    }
+}

@@ -118,14 +118,15 @@ class TheWholePageRendersTest {
         assertThat(main.indexOf("agenda-week-card")).isGreaterThanOrEqualTo(0);
         assertThat(main.indexOf("agenda-month-grid"))
                 .isGreaterThan(main.indexOf("agenda-week-card"));
-        assertThat(main.indexOf("planned-list"))
-                .as("la carta che sta dopo il punto di rottura")
+        assertThat(main.indexOf("agenda-outside"))
+                .as("la carta che sta dopo il punto di rottura: le sedute fuori da questa settimana")
                 .isGreaterThan(main.indexOf("agenda-month-grid"));
     }
 
     /**
      * Come l'atleta organizza la settimana: la riga dice da dove viene la regola, e il foglio nasce
-     * con le scelte già fatte.
+     * con le scelte già fatte. Dal 26/09 la riga è corta («dal tuo storico», fuori dal foglio) e le
+     * tre frasi intere stanno in cima al foglio: la prova le chiede tutte e due, ognuna al suo posto.
      *
      * <p>Chiesto così: <i>«dovrebbe sapere che io corro e faccio palestra in giorni diversi»</i>. Reso
      * davvero, perché è un foglio che si apre sulla pagina più fragile dell'applicazione (vedi sopra)
@@ -158,10 +159,15 @@ class TheWholePageRendersTest {
         });
 
         assertThat(main.trim()).endsWith("</main>");
-        assertThat(main).contains("Corsa e palestra in giorni diversi: è quello che fai da otto settimane")
+        int sheet = main.indexOf("id=\"week-habits\"");
+        String foglio = main.substring(sheet, main.indexOf("</dialog>", sheet));
+        assertThat(foglio).contains("Corsa e palestra in giorni diversi: è quello che fai da otto settimane")
                 .contains("Mai di lunedì.")
-                .contains("Salti spesso di mercoledì")
-                .contains("id=\"week-habits\"");
+                .contains("Salti spesso di mercoledì");
+        String fuori = main.substring(0, sheet) + main.substring(main.indexOf("</dialog>", sheet));
+        assertThat(fuori)
+                .as("e fuori dal foglio la riga dice in corto da dove viene")
+                .contains("Diversi · dal tuo storico");
         assertThat(main).as("lunedì nasce spuntato")
                 .containsPattern("value=\"MONDAY\"\\s+checked");
         assertThat(main).as("martedì no")

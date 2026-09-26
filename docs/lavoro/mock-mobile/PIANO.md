@@ -77,7 +77,7 @@ proposta. Default decisi il 25/09 («vanno bene i default»):
 |---|---|---|---|---|
 | 1 | **Gare, eventi e obiettivi** (fatto) | 05, 05b–05d | `training/programme.html`, `fragments/athlete-events.html`, il foglio a passi in `app.js` | — |
 | 2 | **La home** (fatto) | 01 | `dashboard/index.html` e i suoi frammenti (`readiness-hero`, `running-workout`, `next-workout`, `week-strip` con `eventRow` e `nextDates`, `home-today`, `daily-check-in`) | 1 |
-| 3 | **Agenda** | 03, 03b, 04 | `training/planned.html`, `/programmazione` | 2 (la settimana a caselle) |
+| 3 | **Agenda** (fatto) | 03, 03b, 04 | `training/planned.html`, `training/weekly.html`, `fragments/planned-actions.html` | 2 (la settimana a caselle) |
 | 4 | **Schede e tracker** | 06, 07, 08, 11, 11b, 10 | `plan/*`, `fragments/plan-*`, `session/index.html`, `fragments/workout-tracker.html` | 2 |
 | 5 | **Storico e attività** | 09, 12, 12b, 12c, 13, 26 | `session/list.html`, `fragments/workout-history.html`, `activity/detail.html`, `importer/index.html` | 4 |
 | 6 | **Corpo e cibo** | 14, 14b, 15, 15b, 18 | `weight/index.html`, `diet/index.html` (con il monitor che arriva dalla home), `user/goals.html` | 2 |
@@ -128,6 +128,36 @@ carte), `DashboardBoxesTest`, `LastSessionLayoutTest`, `LoadTilesTest`, `Readine
 `WeekStrip*Test`, `TodaysPlanIsNamedOnceTest`, `NutritionCardTest` e le prove della barra delle
 calorie, `MoreDatesOnTheCalendarTest`, `ARaceComesOffTheCalendarTest`.
 
+### Il taglio 3, l'agenda, nel dettaglio
+
+**Cosa diventa, nel mock** (schermate 03, 03b, 04): «Agenda» con «3 di 5 sedute fatte»; la settimana
+a sette caselle; «Le sedute» come righe; gli allenamenti registrati come righe senza «Elimina»; «Come
+organizzi la settimana» e «Chiedi una settimana a Hybrx» come righe; il mese; il `+` in alto che apre
+il foglio «Nuova seduta» a due passi; il foglio di una seduta con tre numeri, la nota, tre riquadri e
+«Elimina» in rosso in fondo.
+
+**Fatto il 26/09, con queste differenze** (il dettaglio in `SCHERMATE.md`, righe 03, 03b e 04, e in
+`docs/DECISIONI.md`, 2026-09-26 (3)): il titolo resta «Attività programmate»; la settimana resta la
+piega con il promemoria, le frecce (ora 44 punti) e il `+` su ogni giorno; **la scheda di una seduta è
+un pannello sotto la settimana ridisegnato come il foglio 03b, non un foglio modale** (il cerchio
+acceso e «sposta l'icona» chiedono la settimana viva), con Sposta, Salta ed Elimina in fila e
+«Modifica» sotto; gli allenamenti registrati sono righe con la X; niente «Le sedute»; le righe dei
+piani, delle abitudini (che ora apre il foglio anche senza script) e di «Chiedi una settimana»; il
+mese com'era; in fondo «Fuori da questa settimana» come righe che aprono il loro pannello. **Il foglio
+«Nuova seduta» sta su `/programmazione`**, dove l'inserimento a mano vive per richiesta di Luca, e il
+`+` e il mese ci portano con il giorno.
+
+**Default presi, da far decidere** (in DA-FARE §23): il nome «Agenda»; il foglio «Nuova seduta» anche
+sull'agenda; «Le sedute» (da chiedere anche a Davide); «3 di 5 sedute»; «Elimina» in rosso; i giorni
+passati fra le pastiglie.
+
+**Le prove che toccano l'agenda**: `TheSessionPanelIsTheSheetTest`, `TheSheetArrivesOpenWhereItWasAskedTest`,
+`ANewSessionIsASheetTest`, `ANewSessionComesBackWhereItWasWrittenTest`, `NothingOnTheAgendaIsDrawnTwiceTest`,
+`TheAgendaRowsTest`, `TheAgendaTakesAFingerTest` (nuove); `OneSessionAtATimeTest`, `AgendaPageTest`,
+`TheWeekIsBlocksNotRowsTest`, `TheAgendaWeekIsBrowsableTest`, `TapADayOnTheHomeTest`,
+`TheWholePageRendersTest`, `SaveFloatTest`, `AgendaGripSideTest`, `TheHomeRowsFollowThePaletteTest`
+(le altre). Il render delle pagine per le prove sta in `AgendaPages` (in `src/test`).
+
 ## Cosa non fa questo piano
 
 - **Non porta su `main`.** La pull request è una decisione di Luca, dopo aver visto le pagine sul ramo.
@@ -140,5 +170,6 @@ calorie, `MoreDatesOnTheCalendarTest`, `ARaceComesOffTheCalendarTest`.
 |---|---|---|
 | 1 | Gare, eventi e obiettivi | **fatto** (25/09): DECISIONI 2026-09-25 (28) |
 | 2 | La home | **fatto** (26/09): DECISIONI 2026-09-26 (2); il percorso morto del polling tolto a parte, 2026-09-26 (1) |
-| 3 | Agenda | il prossimo |
-| 4–10 | il resto | da fare |
+| 3 | Agenda | **fatto** (26/09): DECISIONI 2026-09-26 (3) |
+| 4 | Schede e tracker | il prossimo |
+| 5–10 | il resto | da fare |

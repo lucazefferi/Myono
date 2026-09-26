@@ -46,13 +46,20 @@ class TheHomeRowsFollowThePaletteTest {
 
     /**
      * I prefissi delle classi delle righe e dei segni nuovi della home (taglio 2), della tendina che
-     * le raccoglie, e dei segni delle date sulla striscia, nell'agenda e nel mese.
+     * le raccoglie, e dei segni delle date sulla striscia, nell'agenda e nel mese. E dal taglio 3
+     * quelli dell'agenda ridisegnata: le righe, il pannello della seduta, il foglio «Nuova seduta» e
+     * la pastiglia «Questa settimana», che aveva l'inchiostro scritto a mano ({@code #12000a}): con
+     * mono nel chiaro l'accento è nero, e la parola era nero su nero. Non il prefisso intero
+     * {@code .agenda-}: prenderebbe l'ombra del giorno e della seduta trascinata, che il taglio non
+     * tocca.
      */
     private static final List<String> NEW_ON_THE_HOME = List.of(
             ".event-row", ".record-ico", ".record-state", ".home-today", ".week-dates",
             ".week-more-events", ".checkin-door", ".checkin-state", ".readiness-text",
             ".week-day-event", ".week-event", ".agenda-day-mark", ".agenda-day-event",
-            ".agenda-event", ".agenda-month-event", ".agenda-month-cell");
+            ".agenda-event", ".agenda-month-event", ".agenda-month-cell",
+            ".agenda-week-name", ".agenda-week-now", ".agenda-list", ".agenda-row", ".agenda-sheet",
+            ".agenda-state", ".agenda-new", ".agenda-panel", ".agenda-links");
 
     /** Il secondo accento nudo, in qualunque dichiarazione; il suo gemello da leggere no. */
     private static final Pattern BARE_SECOND_ACCENT = Pattern.compile("(?<![-\\w])var\\(--accent-2\\)");
@@ -90,14 +97,15 @@ class TheHomeRowsFollowThePaletteTest {
                 ".week-event { background: var(--accent-2); }",
                 ".week-day-event { border-color: color-mix(in srgb, var(--accent-2) 55%, transparent); }",
                 ".agenda-month-cell > * > .ico { stroke:var(--accent-2) }",
+                ".agenda-list .record-ico .ico { --ico-tint: var(--accent-2); }",
                 ".event-row-kind { color: var(--accent-2-text); }",
                 ".unrelated-event-row { color: var(--accent-2); }");
         List<String> rules = rulesNaming(sheet);
-        assertThat(rules).as("le prime sette nominano un prefisso, l'ultima no").hasSize(7);
-        for (String rule : rules.subList(0, 6)) {
+        assertThat(rules).as("le prime otto nominano un prefisso, l'ultima no").hasSize(8);
+        for (String rule : rules.subList(0, 7)) {
             assertThat(BARE_SECOND_ACCENT.matcher(rule).find()).as(rule).isTrue();
         }
-        assertThat(BARE_SECOND_ACCENT.matcher(rules.get(6)).find())
+        assertThat(BARE_SECOND_ACCENT.matcher(rules.get(7)).find())
                 .as("il gemello da leggere passa")
                 .isFalse();
     }

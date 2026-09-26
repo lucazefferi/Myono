@@ -33,20 +33,21 @@ class TheHomeTakesAFingerTest {
     private static final Path CHECKIN = Path.of("src/main/resources/static/css/checkin.css");
 
     @Test
-    @DisplayName("sulle righe di «Oggi» e delle date il margine sta sul collegamento, non sulla tessera")
+    @DisplayName("sulle righe di «Oggi», delle date e dell'agenda il margine sta sul collegamento, non sulla tessera")
     void theWholeTileIsTheTarget() throws IOException {
         String css = read(CSS);
-        assertThat(body(css, ".home-today .record-tile,\n.record-tile.event-row"))
+        assertThat(body(css, ".home-today .record-tile,\n.record-tile.event-row,\n.record-tile.agenda-row"))
                 .containsPattern("(?<![-\\w])padding:\\s*0\\s*;");
-        assertThat(body(css, ".home-today .record-tile > .record-open,\n.record-tile.event-row > .record-open"))
+        assertThat(body(css, ".home-today .record-tile > .record-open,\n.record-tile.event-row > .record-open,"
+                + "\n.record-tile.agenda-row > .record-open"))
                 .containsPattern("(?<![-\\w])padding:\\s*12px")
                 .contains("align-self: stretch");
     }
 
     @Test
-    @DisplayName("la X di una data prende un dito da 44 punti, con l'ingombro di prima")
+    @DisplayName("la X di una data, e di una riga dell'agenda, prende un dito da 44 punti, con l'ingombro di prima")
     void theCrossIsFingerSized() throws IOException {
-        String x = body(read(CSS), ".record-tile.event-row .orb-x");
+        String x = body(read(CSS), ".record-tile.event-row .orb-x,\n.record-tile.agenda-row > .record-erase .orb-x");
         assertThat(x).contains("width: 44px").contains("height: 44px").contains("margin: -7px -6px");
     }
 

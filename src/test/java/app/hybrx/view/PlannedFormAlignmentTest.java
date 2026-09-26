@@ -25,7 +25,9 @@ import org.junit.jupiter.api.Test;
  * spaziatura la da' il gap.
  *
  * <p>Il difetto era in due moduli, non in uno: quello per programmare e quello per correggere una
- * seduta gia' programmata usano le stesse classi. Una regola sola, quindi due correzioni.
+ * seduta gia' programmata usavano le stesse classi. Dal 26/09 il primo e' il foglio «Nuova seduta»
+ * (campi uno sotto l'altro, e nessuna riga); la regola resta per il secondo, la piega «Modifica» del
+ * pannello di una seduta, che ha ancora GIORNO e ORA affiancati.
  */
 class PlannedFormAlignmentTest {
 

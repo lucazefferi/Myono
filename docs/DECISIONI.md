@@ -303,6 +303,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (28) — «Gare, eventi e obiettivi» è la prima pagina del mock: un bottone, un foglio a tre passi
 - 2026-09-26 (1) — L'anello della home non si rinfresca più dall'importazione: quella strada non c'era più
 - 2026-09-26 (2) — La home è la pagina 01 del mock: l'anello con le sue parole, i numeri, «Oggi», la settimana
+- 2026-09-26 (3) — L'agenda è la pagina 03 del mock: le righe, la scheda della seduta come il foglio 03b, e la seduta nuova nel foglio di /programmazione
 
 ### Mobile e integrazioni
 
@@ -20918,3 +20919,150 @@ scegliere ha vinto la richiesta scritta sul mock.
   accetta un risultato per una gara futura, i tre avvisi che spingono giù la home, lo spazio nel foglio
   del check-up fra il suggerimento e la scala, i due gettoni inesistenti rimasti e le due regole del
   programma in `--accent-2` nudo.
+
+## 2026-09-26 (3) — L'agenda è la pagina 03 del mock: le righe, la scheda della seduta come il foglio 03b, e la seduta nuova nel foglio di /programmazione
+
+Il terzo taglio del ridisegno (DA-FARE §23, `docs/lavoro/mock-mobile/PIANO.md`), sul ramo. Il piano è
+stato attaccato da due scettici (le regole e la pagina; il server, le prove e i documenti) e le due
+critiche si sono accolte, salvo dove le decisioni del 26/09 hanno scelto altro; dove una richiesta
+scritta contraddiceva il mock ha vinto la richiesta, con la scelta più conservativa.
+
+**Prima.** `/planned` si apriva con una carta: il titolo, un paragrafo di tre frasi, la riga dei piani,
+un paragrafo sulle abitudini e un bottone «Come organizzi la settimana» che **senza script non faceva
+niente**. Poi la settimana (piega, promemoria, frecce da 32 punti, sette colonne), «Allenamenti
+registrati» come righe di testo con un bottone «Elimina», i pannelli a radio delle sedute (intestazione
+di testo, nota, «una seduta alla volta: aprendone un'altra questa si chiude», la tendina, la fila,
+«Modifica», «Chiudi editor» in fondo), il mese, e un elenco di testo delle sedute fuori settimana con
+i comandi in linea. `/programmazione` aveva il modulo lungo «Programma manualmente un allenamento».
+
+**Ora, su `/planned`.**
+- **La testata** (`.page-top`): «Attività programmate» e una riga, *«Un allenamento nel giorno e
+  nella disciplina giusti chiude la seduta da solo.»* Il titolo resta quello del cassetto e della
+  richiesta di Luca del 14/09; il mock la chiama «Agenda» (in lista).
+- **La settimana è quella di prima**: la piega (*«rendila richiudibile con apposita icona»*), il
+  promemoria (*«tocca e trascina le icone»*), le frecce, le sette colonne, **il cerchio che resta
+  l'etichetta di un radio**, lo stesso trascinamento (nessuna riga del trascinamento è cambiata). Due
+  cambi: la pastiglia «Questa settimana» ha l'inchiostro `--on-accent` (era `#12000a` scritto a mano,
+  nero su nero con la tavolozza mono nel chiaro), e **il `+` di un giorno porta al foglio «Nuova
+  seduta»** di `/programmazione`, aperto su quel giorno (`?nuova=GIORNO`).
+- **La scheda di una seduta è disegnata come il foglio 03b ma resta un pannello** sotto la griglia, nel
+  flusso, aperto dal radio: la testata con il giorno e l'ora e il nome (della scheda, o la
+  disciplina), **la X in testata** (l'etichetta che sceglie «nessuno»: *«comandi salta, elimina e
+  chiudi editor»*), lo stato con i numeri registrati se è fatta, i numeri come tessere, la nota subito
+  sotto (*«deve dirmi cosa è previsto»*), la frase sopra la tendina (*«sposta l'icona o scegli in che
+  giorno spostarla»*), **Sposta, Salta, Elimina in fila e larghi uguali** (Luca, 14/09: *«sposta, salta
+  ed elimina sulla stessa riga»*), «Modifica» sotto a tutta larghezza, e **«Una seduta alla volta.»**:
+  la frase chiesta resta, con un valore vero. **Subito sotto la griglia**, prima degli allenamenti
+  registrati: sotto di loro, a 360 punti, si apriva fuori dallo schermo.
+- **Gli allenamenti registrati sono righe** come quelle della home, con **la X** (*«…non posso
+  eliminarla»*: il mock la toglieva), la sagoma nell'accento del testo (anche quella generica, che per
+  conto suo prendeva `--accent-2`), sotto il giorno, i minuti e «scritto a mano».
+- **Una carta di righe**: «Gestisci i piani» con *«2 piani si sommano»* (da due piani in su), «Come
+  organizzi la settimana» con la riga piccola che dice da dove viene la regola (*«Diversi · dal tuo
+  storico»*), e «Chiedi una settimana a Hybrx» (*«Decidi tu cosa entra»*, o *«Proposta in attesa»*
+  nell'accento) che porta alla proposta vera su `/programmazione#propose`. Senza frecce a destra, e il
+  nome a 16 punti: misurato a 360, con la freccia al nome restavano 186 punti e «Chiedi una settimana
+  a Hybrx» ne chiede 220 a 17 (ora 207 su 218). **La riga delle abitudini apre il foglio anche senza
+  script**: `?abitudini` lo manda aperto, e la sua X è un collegamento. Le tre frasi intere stanno in
+  cima al foglio.
+- **La schermata vuota** (nessuna seduta né in settimana né fuori, e non sulla settimana scorsa): *«Non
+  hai ancora niente in programma: tocca il + di un giorno, o programma una seduta qui sotto.»* e la
+  riga che porta al foglio. Prima lo diceva anche a chi aveva la settimana piena.
+- **Il mese** com'era; la casella libera porta al foglio «Nuova seduta» con il suo giorno.
+- **«Fuori da questa settimana»**: righe con la casella del giorno e del mese (e l'anno quando non è
+  quest'anno), il nome della scheda o la disciplina, sotto «domani» o il giorno corto, lo stato quando
+  non è «in programma», i minuti, l'ora; a destra i km, i minuti o lo stato; la X con la sua domanda.
+  **La riga si apre toccandola**: è l'etichetta del radio del suo pannello, che si apre sotto di lei,
+  dentro la tessera, senza la tendina (si sposta da «Modifica»).
+
+**Ora, su `/programmazione`.** La testata `.page-top`; «Chiedi una settimana» e la proposta **non si
+toccano** (*«il bottone deve rimanere così»*); al posto del modulo lungo, **il comando «Programma una
+seduta» e il foglio «Nuova seduta»** (mock 04): due passi, lo script dei passi del foglio delle gare
+(`data-event-steps-all`: tutti e due i passi, sempre). Passo 1: tre discipline con la loro sagoma
+(*«permettere di inserire solo … corsa camminata e palestra»*), le pastiglie dei **giorni non passati**
+della settimana (*«all'indietro non si programma»*: il mock le tocca tutte e sette), il campo data
+«Un altro giorno», l'ora. Passo 2: km, durata, scheda, nota. **Il giorno che il server legge è uno
+solo**, il campo data: le pastiglie lo scrivono e non partono con il modulo (`form=` verso un modulo
+che non c'è). Senza script si vedono i due passi e il campo data, le pastiglie no.
+
+**Perché il foglio sta su `/programmazione` e non sull'agenda, contro il mock.** Luca, 14/09:
+*«attività programmate: apre il calendario del mese e mostra la tua settimana con spostamento o
+cancellazione; programma una settimana: togli il calendario da qui e lascia la possibilità di chiedere
+di creare una settimana ad Hybrx o inserire attività manualmente»*. È una divisione dei compiti,
+scritta tre volte nel codice; il mock l'avrebbe disfatta. Il `+` e il mese ci portano come portavano al
+modulo. «Il foglio anche sull'agenda» è una domanda per Luca (in lista).
+
+**Perché la scheda della seduta non è un foglio modale, contro il mock.** Sotto il velo di un foglio
+modale il cerchio acceso non si legge (*«la icona della seduta che sto modificando si deve
+evidenziare nella settimana»*) e la settimana è inerte (*«sposta l'icona o scegli in che giorno
+spostarla»*); e il cerchio che diventa un collegamento portava tre rischi sul trascinamento, già
+costato tre giri (il `::after` del `+` occupato, il menu della pressione lunga di Android su un
+collegamento, il tocco mangiato dopo un trascinamento). Il pannello resta il radio di prima,
+ridisegnato.
+
+**Cambiamenti da sapere.**
+- **Niente si disegna due volte sfogliando.** L'elenco fuori settimana escludeva la settimana di oggi,
+  non quella in pagina: sulla settimana prossima le sue sedute stavano nella griglia e anche
+  nell'elenco, con due serie di comandi. Ora il confine lo decide la settimana in pagina, in Java
+  (`PlannedSessionService.outsideTheWeek(userId, weekOffset)`), non in un secondo «oggi» nel template.
+- **Un errore di «Modifica» o di «Sposta» torna dentro al suo pannello, aperto** (`openSession` e
+  `sessionError` in flash, `refuse()` nel controller). Tornava in cima alla pagina con il pannello
+  chiuso, e la pagina che si rimette al pixel di prima lo lasciava fuori vista.
+- **Un invio respinto del foglio «Nuova seduta» torna con il foglio aperto, la frase dentro e il
+  giorno scelto** (`newSessionError`, `chosenDay`); `weekly()` riscriveva il giorno a `null` sopra al
+  flash, e non lo fa più. Gli altri campi scritti non tornano, come il modulo di prima (in lista).
+  Salvando, il foglio si chiude: la terza seduta di fila si scrive riaprendolo.
+- **`?day=` su `/programmazione` è diventato `?nuova=`**: lo manda il `+` e la casella del mese; vuoto,
+  lo manda il comando senza script. Un foglio aperto dal server dice quale parametro va tolto
+  dall'indirizzo (`data-sheet-autoopen-drop`), e lo script lo toglie aprendolo: ricaricando non si
+  riapre.
+- **Un foglio mandato aperto a chi non ha script si chiude con un collegamento**: la X delle abitudini
+  e di «Nuova seduta» è un `<a data-sheet-close>`, e `checkin.css` senza script nasconde solo la
+  X-bottone.
+- **`AppSection.AI_PLAN`** («Piano di allenamento AI» nella chat) porta a `/programmazione#propose`:
+  portava a `/planned#propose`, un'ancora che non c'era più dal 14/09.
+- **I bersagli**, misurati a 360 punti con `elementFromPoint`: le frecce della settimana e del mese
+  44×44 (32 di ingombro, la pastiglia non va a capo); la X delle righe 44×44; il `+` 39×42 (26 di
+  disegno: un figlio trasparente lo allarga, la colonna è larga 40 e il cerchio sopra vince dove si
+  toccano); 42×42 a 390. **Il cerchio resta 30×30**, di proposito: è la presa del trascinamento e
+  porta `touch-action: none`, e un bersaglio più grande allargherebbe la zona in cui la pagina non
+  scorre.
+- **L'altezza della pagina** a 390 punti con Giulia: 2.163 punti (360: 2.142). Quella di prima non
+  è stata misurata con gli stessi dati.
+- Via il codice che non ha più chi lo usa: `PlannedSessionView.isToday` (oggi non è mai nell'elenco:
+  sta nella griglia), le regole di `.planned-list`, `.planned-item`, `.planned-status`, `.planned-near`,
+  `.planned-actual`, `.planned-form`, `.planned-plans`, `.agenda-done-*`, `.agenda-panel-h/-day/-plan/
+  -close`, `.agenda-manual-h`, le chiavi `planned.manual.heading` e `planned.plans.many` (al suo posto
+  `planned.plans.count`).
+
+**Non fatto, di proposito** (in DA-FARE §23): il nome «Agenda»; «Le sedute» del mock, l'elenco della
+settimana sotto la griglia che la mostra già (Davide: *«ripete le stesse cose»*); «3 di 5 sedute
+fatte» e «31 di 50 km»; il passo nella scheda della seduta e sulle righe; «Elimina» in fondo e in
+rosso, «Modifica» nella fila; i giorni passati fra le pastiglie; il `+` tondo accanto al titolo; il
+foglio «Nuova seduta» anche sull'agenda.
+
+**Trovato col dito e lasciato com'era: il primo tocco dopo un trascinamento non arriva.**
+`swallowNextClick` (app.js) arma un ascolto `once` sul click per ingoiare quello che segue il
+trascinamento; col dito, uno spostamento non genera nessun click, e l'ascolto resta armato e si mangia
+il tocco dopo, ovunque sia: un altro cerchio non apre il pannello, «Annulla» e «Salva» della barra
+vogliono due tocchi. Misurato con `Input.dispatchTouchEvent`. È così anche prima di questo taglio (il
+cerchio e lo script sono gli stessi), e le decisioni del taglio vietano di toccare il trascinamento:
+in DA-FARE §23 con la correzione di una riga (disarmarlo al `pointerdown` successivo).
+
+**Le prove.** Nuove, viste rosse prima del codice (`scratchpad/agenda-rosso.log` della sessione):
+`TheSessionPanelIsTheSheetTest` (il pannello reso: il cerchio ancora etichetta, nessun `<dialog>` per
+seduta, la testata e la X fuori dalla fila, le tessere e la nota, la fila e «Modifica» sotto, la
+seduta fatta e quella saltata), `TheSheetArrivesOpenWhereItWasAskedTest` (quello che arriva aperto,
+mai due, l'errore dentro al pannello, la X-collegamento senza script), `ANewSessionIsASheetTest` (il
+foglio reso: un modulo, due passi, tre discipline, le pastiglie dei soli giorni non passati, un solo
+`day`; il `+` e il mese che ci portano), `ANewSessionComesBackWhereItWasWrittenTest` (il controller
+vero: il ritorno, il flash, il giorno che non si perde, `?abitudini`, `refuse()`),
+`NothingOnTheAgendaIsDrawnTwiceTest` (la settimana in pagina decide l'elenco), `TheAgendaRowsTest` (le
+righe rese, e `AI_PLAN`), `TheAgendaTakesAFingerTest`, e `TheHomeRowsFollowThePaletteTest` allargata
+alle classi dell'agenda (rossa sul `#12000a`), con la sua prova della guardia. Sette mutazioni sulle
+correzioni, tutte rosse (una lo è diventata dopo aver stretto la prova). Riscritte con la ragione
+nuova, e rese dove parlano del markup: `OneSessionAtATimeTest`, `AgendaPageTest`,
+`TheWeekIsBlocksNotRowsTest`, `TapADayOnTheHomeTest`, `ADoneSessionStaysOnItsDayTest`,
+`PostWorkoutAssessmentTest`, `TheWholePageRendersTest`, `TheHomeTakesAFingerTest`,
+`DeleteAPlanAsksFirstTest`, `PlannedSessionTest` (la casella del giorno al posto del bordo di oggi),
+`TheAgendaComesBackToTheSameWeekTest`, `PlannedFormAlignmentTest` (solo il perché).

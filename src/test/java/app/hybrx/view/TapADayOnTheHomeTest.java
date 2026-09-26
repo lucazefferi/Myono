@@ -195,13 +195,17 @@ class TapADayOnTheHomeTest {
         assertThat(read(Path.of("src/main/resources/messages_it.properties")))
                 .contains("next.planned.edit=Modifica, elimina o sposta attività");
 
-        // E di la' quella seduta nasce aperta, invece del radio "nessuno".
-        String agenda = withoutMarkupComments(
-                read(Path.of("src/main/resources/templates/training/planned.html")));
+        // E di la' quella seduta nasce aperta, invece del radio "nessuno". Resa, dal taglio 3: il
+        // pannello e' un frammento, e quello che conta e' il radio che la pagina scrive.
+        app.hybrx.dto.PlannedSessionView giovedi = AgendaPages.corsa(AgendaPages.LUNEDI.plusDays(3));
+        String agenda = AgendaPages.planned(model -> {
+            model.put("agendaWeek", AgendaPages.settimana(giovedi));
+            model.put("openSession", giovedi.id());
+        });
         assertThat(agenda)
-                .contains("th:checked=\"${openSession != null and openSession.equals(booked.id())}\"")
+                .containsPattern("<input[^>]*id=\"manage-" + giovedi.id() + "\"[^>]*checked")
                 .as("e il «nessuno» si fa da parte quando si arriva con una seduta")
-                .contains("class=\"agenda-manage-toggle\" th:checked=\"${openSession == null}\"");
+                .doesNotContainPattern("<input[^>]*id=\"agenda-open-none\"[^>]*checked");
         assertThat(read(Path.of(
                         "src/main/java/app/hybrx/controller/PlannedSessionController.java")))
                 .contains("@RequestParam(required = false) UUID seduta")

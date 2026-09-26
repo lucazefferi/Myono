@@ -1,0 +1,214 @@
+package app.hybrx.controller;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.IntStream;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.ui.ExtendedModelMap;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
+
+import app.hybrx.model.Role;
+import app.hybrx.security.CurrentUser;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.AthleteEventService;
+import app.hybrx.service.PlanProposalService;
+import app.hybrx.service.PlannedSessionService;
+import app.hybrx.service.ProgrammeService;
+import app.hybrx.service.TrainingPlanService;
+import app.hybrx.service.UserService;
+import app.hybrx.service.WeekHabits;
+import app.hybrx.service.WeekRearrangementService;
+
+/**
+ * <b>Un foglio si apre dove è stato chiesto, e un errore torna dentro al foglio che l'ha fatto.</b>
+ *
+ * <p>Il taglio 3 (26/09) porta l'inserimento a mano nel foglio «Nuova seduta» di
+ * {@code /programmazione} (mock 04), il {@code +} di un giorno e la casella del mese ci portano con
+ * il giorno dentro ({@code ?nuova=GIORNO}), e il foglio delle abitudini si apre anche senza script
+ * ({@code ?abitudini}). Tre cose le decide il server e le prova il controller vero:
+ * <ul>
+ *   <li>quale foglio arriva aperto, e mai due ({@code openSheet}, un attributo solo);</li>
+ *   <li>un invio respinto torna col foglio aperto e la frase <b>dentro</b> — un errore in un foglio
+ *       chiuso non lo legge nessuno — e con il giorno che l'atleta aveva scelto, anche passando da
+ *       {@code weekly}, che prima lo riscriveva a {@code null} sopra al flash (critica S1);</li>
+ *   <li>un errore di «Modifica» o di «Sposta» nel pannello di una seduta torna in quel pannello,
+ *       aperto, e non in cima alla pagina fuori vista (critica S3).</li>
+ * </ul>
+ */
+class ANewSessionComesBackWhereItWasWrittenTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final LocalDate MONDAY = LocalDate.of(2026, 10, 5);
+
+    private final PlannedSessionService planned = mock(PlannedSessionService.class);
+    private PlannedSessionController controller;
+
+    @BeforeEach
+    void theController() {
+        RequestContextHolder.setRequestAttributes(
+                new ServletRequestAttributes(new MockHttpServletRequest()));
+        CurrentUserProvider current = mock(CurrentUserProvider.class);
+        when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
+        when(planned.weeksAhead(ATHLETE)).thenReturn(4);
+        when(planned.week(eq(ATHLETE), anyInt())).thenReturn(IntStream.range(0, 7)
+                .mapToObj(day -> new PlannedSessionService.AgendaDay(MONDAY.plusDays(day), List.of()))
+                .toList());
+        when(planned.month(eq(ATHLETE), anyInt())).thenReturn(new PlannedSessionService.MonthGrid(
+                YearMonth.of(2026, 10), List.of(new PlannedSessionService.MonthCell(
+                        LocalDate.of(2026, 10, 1), true, false, false, List.of()))));
+        UserService users = mock(UserService.class);
+        when(users.getWeekPreferences(ATHLETE)).thenReturn(new UserService.WeekPreferences(null, Set.of()));
+        WeekRearrangementService rearrangements = mock(WeekRearrangementService.class);
+        when(rearrangements.learned(ATHLETE)).thenReturn(WeekHabits.Learned.nothing());
+        controller = new PlannedSessionController(planned, mock(PlanProposalService.class),
+                mock(TrainingPlanService.class), users, mock(AthleteEventService.class),
+                mock(ProgrammeService.class), rearrangements, current);
+    }
+
+    @AfterEach
+    void forget() {
+        RequestContextHolder.resetRequestAttributes();
+    }
+
+    private String add(String day) {
+        return controller.add(day, null, "RUNNING", "900", null, null, null, redirect);
+    }
+
+    private final RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+
+    private java.util.Map<String, Object> flash() {
+        return new java.util.HashMap<>(redirect.getFlashAttributes());
+    }
+
+    @Test
+    @DisplayName("una seduta scritta nel foglio torna su /programmazione e dice che è in programma")
+    void aSavedSessionComesBackToTheSheetsPage() {
+        when(planned.schedule(eq(ATHLETE), any())).thenReturn(null);
+
+        assertThat(add("2026-10-08")).isEqualTo("redirect:/programmazione");
+        assertThat(flash()).containsEntry("successKey", "planned.saved")
+                .doesNotContainKey("newSessionError");
+    }
+
+    @Test
+    @DisplayName("respinta, torna col foglio da riaprire, la frase dentro e il giorno che era stato scelto")
+    void aRefusedSessionComesBackInsideTheSheet() {
+        when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
+
+        assertThat(add("2026-10-08")).isEqualTo("redirect:/programmazione");
+        assertThat(flash())
+                .containsEntry("newSessionError", "planned.error.distance")
+                .containsEntry("chosenDay", "2026-10-08")
+                .as("non in cima alla pagina: dentro al foglio")
+                .doesNotContainKey("plannedError");
+    }
+
+    @Test
+    @DisplayName("il flash arriva a /programmazione: il foglio è aperto e il giorno non si perde")
+    void theFlashOpensTheSheetWithItsDay() {
+        ExtendedModelMap model = new ExtendedModelMap();
+        model.addAttribute("newSessionError", "planned.error.distance");
+        model.addAttribute("chosenDay", "2026-10-08");
+
+        assertThat(controller.weekly(null, model)).isEqualTo("training/weekly");
+        assertThat(model.getAttribute("openSheet")).isEqualTo("new-session");
+        assertThat(model.getAttribute("chosenDay"))
+                .as("weekly lo riscriveva a null sopra al flash")
+                .isEqualTo("2026-10-08");
+    }
+
+    @Test
+    @DisplayName("?nuova=GIORNO apre il foglio su quel giorno; un giorno storto lo apre vuoto; senza, resta chiuso")
+    void theLinkOfADayOpensTheSheetOnIt() {
+        ExtendedModelMap onADay = new ExtendedModelMap();
+        controller.weekly("2026-10-08", onADay);
+        assertThat(onADay.getAttribute("openSheet")).isEqualTo("new-session");
+        assertThat(onADay.getAttribute("chosenDay")).isEqualTo("2026-10-08");
+
+        ExtendedModelMap bare = new ExtendedModelMap();
+        controller.weekly("", bare);
+        assertThat(bare.getAttribute("openSheet")).as("il comando senza giorno").isEqualTo("new-session");
+        assertThat(bare.getAttribute("chosenDay")).isNull();
+
+        ExtendedModelMap crooked = new ExtendedModelMap();
+        controller.weekly("abc", crooked);
+        assertThat(crooked.getAttribute("openSheet")).isEqualTo("new-session");
+        assertThat(crooked.getAttribute("chosenDay")).isNull();
+
+        ExtendedModelMap plain = new ExtendedModelMap();
+        controller.weekly(null, plain);
+        assertThat(plain.getAttribute("openSheet")).as("dal menu la pagina arriva quieta").isNull();
+    }
+
+    @Test
+    @DisplayName("?abitudini apre il foglio delle abitudini sull'agenda, e niente altro lo apre")
+    void theHabitsSheetOpensWhenAsked() {
+        ExtendedModelMap asked = new ExtendedModelMap();
+        controller.agenda(null, null, null, "", asked);
+        assertThat(asked.getAttribute("openSheet")).isEqualTo("week-habits");
+
+        ExtendedModelMap plain = new ExtendedModelMap();
+        controller.agenda(null, null, null, null, plain);
+        assertThat(plain.getAttribute("openSheet")).isNull();
+    }
+
+    @Test
+    @DisplayName("un «Modifica» respinto torna nel pannello della sua seduta, aperto, con la frase dentro")
+    void aRefusedEditComesBackInItsPanel() {
+        UUID session = UUID.randomUUID();
+        when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.distance");
+
+        controller.edit(session, "2026-10-08", null, "RUNNING", "900", null, null, null, redirect);
+
+        assertThat(flash())
+                .containsEntry("openSession", session)
+                .containsEntry("sessionError", "planned.error.distance")
+                .doesNotContainKey("plannedError");
+
+        ExtendedModelMap model = new ExtendedModelMap();
+        model.addAllAttributes(redirect.getFlashAttributes());
+        controller.agenda(null, null, null, null, model);
+        assertThat(model.getAttribute("openSession"))
+                .as("la pagina che arriva non la riscrive a null: il pannello nasce aperto")
+                .isEqualTo(session);
+    }
+
+    @Test
+    @DisplayName("uno «Sposta» respinto torna nel pannello della sua seduta, aperto")
+    void aRefusedMoveComesBackInItsPanel() {
+        UUID session = UUID.randomUUID();
+        when(planned.moveTo(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.done");
+
+        controller.move(session, MONDAY.plusDays(3), redirect);
+
+        assertThat(flash())
+                .containsEntry("openSession", session)
+                .containsEntry("sessionError", "planned.error.done")
+                .doesNotContainKey("plannedError");
+    }
+
+    @Test
+    @DisplayName("la settimana in pagina decide l'elenco fuori settimana")
+    void theWeekOnThePageDecidesTheList() {
+        controller.agenda(null, 2, null, null, new ExtendedModelMap());
+
+        org.mockito.Mockito.verify(planned).outsideTheWeek(ATHLETE, 2);
+    }
+}

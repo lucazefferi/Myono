@@ -412,29 +412,27 @@ class PlannedSessionTest {
     }
 
     /**
-     * Today's row has an edge, and the row knows which day it is on.
+     * The row knows which day it is on, the way the day box of a row says it.
      *
-     * <p>The agenda is seven rows of dates that all look alike, and the eye finds a coloured edge before
-     * it reads any of them. Its own method rather than comparing {@code nearnessKey} to the string
-     * "planned.today": a stripe that appears because a message key matched breaks the day somebody
-     * renames the key, silently and in the one place the athlete looks first.
+     * <p>Until the 26/09 this pinned a coloured edge on today's row of the agenda's list. That list no
+     * longer holds today - since the grid is browsed, it holds what the week on the page does not draw,
+     * and today is always in the current week's grid, whose column is lit - so the edge and its method
+     * went. What the row needs now is its box: the day and the month, as a phone calendar writes them,
+     * and the year underneath only when it is not this one ("12 GEN" alone reads backwards in
+     * December). The same three pieces as a race's row (AthleteEventView), from Java and not from
+     * patterns in a template.
      */
     @Test
-    @DisplayName("a session knows whether it is today, without reading a message key")
-    void todayIsMarked() throws IOException {
-        LocalDate today = LocalDate.of(2026, 8, 13);
+    @DisplayName("a session's row box reads day and month, and the year only when it is not this one")
+    void theRowBoxReadsItsDay() {
+        LocalDate today = LocalDate.of(2026, 12, 28);
+        PlannedSessionView january = view(LocalDate.of(2027, 1, 12), null);
 
-        assertThat(view(today, null).isToday(today)).isTrue();
-        assertThat(view(today.plusDays(1), null).isToday(today)).isFalse();
-        assertThat(view(today, null).isToday(null)).as("no today given, nothing is today").isFalse();
-
-        assertThat(Files.readString(
-                        Path.of("src/main/resources/templates/training/planned.html"),
-                        StandardCharsets.UTF_8))
-                .contains("${entry.isToday(today)} ? ' planned-is-today' : ''");
-        assertThat(Files.readString(
-                        Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8))
-                .as("a border, so it takes part in layout and can never land on the text")
-                .contains(".planned-item.planned-is-today {\n  border-left: 3px solid var(--accent);");
+        assertThat(january.dayNumber()).isEqualTo("12");
+        assertThat(january.monthLabel(Locale.ITALIAN)).isEqualTo("GEN");
+        assertThat(january.monthLabel(Locale.ENGLISH)).isEqualTo("JAN");
+        assertThat(january.yearLabel(today)).isEqualTo("2027");
+        assertThat(view(LocalDate.of(2026, 12, 30), null).yearLabel(today)).isNull();
+        assertThat(january.dayShort(Locale.ITALIAN)).isEqualTo("mar");
     }
 }

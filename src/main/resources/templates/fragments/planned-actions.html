@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <!--
-  Everything that can be done to one planned session: skip it, put it back, delete it, correct it.
+  Everything that can be done to one planned session: skip it, put it back, delete it, correct it -
+  and, since the 26/09, the panel that holds all of it (panel), drawn as the sheet of the mock 03b.
 
   A fragment because there are two places a session is shown and they must offer the same things.
   The week grid is where an athlete looks - it is the answer to "what does my week look like" - and
-  the list underneath holds what the grid cannot reach: something planned further out, and something
+  the rows underneath hold what the grid cannot reach: something planned further out, and something
   left unresolved before this Monday.
 
   It became a fragment on report. Davide, of the agenda page: "questa schermata e un casino, ripete
@@ -13,12 +14,167 @@
   which days they cover is half the fix; this is the other half, so that splitting them costs the
   athlete nothing.
 
-  No script anywhere in here. Every control is a form, and the <details> that holds the edit fields
-  needs neither JavaScript nor a dialog - it opens where the athlete is looking, and it re-sends the
-  whole session so a half-applied change cannot happen.
+  No script anywhere in here. The panel opens and closes with a radio, every control is a form, and
+  the <details> that holds the edit fields opens where the athlete is looking and re-sends the whole
+  session so a half-applied change cannot happen.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
+
+<!--/*
+  ---------- il pannello di una seduta ----------
+
+  Disegnato come il foglio del mock 03b - la testata con il giorno e la X, i numeri come tessere, la
+  nota, i comandi - ma resta un pannello nel flusso della pagina, aperto da un radio, e non un foglio
+  modale (decisioni del 26/09): "la icona della seduta che sto modificando si deve evidenziare nella
+  settimana" e "sposta l'icona o scegli in che giorno spostarla" chiedono la settimana viva e
+  visibile mentre il pannello e' aperto, e sotto il velo di un foglio modale non lo e'.
+
+  LA CASELLA E IL CORPO ATTACCATI: il foglio di stile apre il corpo con "casella:checked + corpo", e
+  "+" vuole i due fratelli vicini. Per questo il frammento li porta tutti e due. La casella e' fuori
+  schermo e non "hidden": hidden la toglierebbe dall'ordine di tabulazione, e con lei il solo modo di
+  aprire la scheda da tastiera. Nasce scelta quando si arriva con questa seduta da aprire (openSession).
+
+  moveDays: i giorni in cui la tendina "sposta" puo' portarla - quelli della settimana in pagina, per
+  i pannelli sotto la griglia - oppure null, per quelli delle righe fuori settimana, che si spostano
+  da «Modifica».
+*/-->
+<th:block th:fragment="panel(entry, moveDays)">
+<input type="radio" name="agenda-open" class="agenda-manage-toggle"
+       th:id="'manage-' + ${entry.id()}"
+       th:checked="${openSession != null and openSession.equals(entry.id())}"
+       th:attr="data-session=${entry.id()}">
+<div class="agenda-manage-body agenda-sheet" th:id="'seduta-' + ${entry.id()}"
+     th:with="aperta=${openSession != null and openSession.equals(entry.id())}">
+    <!--/* Quale seduta e', detto per intero: staccata dal cerchio che l'ha aperta, una scheda senza
+         intestazione e' quattro bottoni senza soggetto. Il giorno e l'ora nell'occhiello, il nome
+         della scheda (o la disciplina) nel titolo, come il foglio del mock.
+
+         "Comandi salta, elimina e chiudi editor": chiudere e' la X della testata, un'etichetta che
+         sceglie il radio «nessuno» - un radio non si toglie premendolo di nuovo, si sposta. IN
+         TESTATA, fuori dalla fila dei comandi che fanno qualcosa alla seduta: in mezzo a loro sarebbe
+         il bottone che si preme credendo di chiudere. */-->
+    <header class="agenda-sheet-head">
+        <div>
+            <p class="eyebrow agenda-sheet-when"
+               th:text="${entry.dayName(#locale)} + ' ' + ${entry.dayLabel()} + (${entry.hasTime()} ? ' · ' + ${entry.timeLabel()} : '')">giovedì 17/09 · 18:30</p>
+            <h3 class="agenda-sheet-title"
+                th:text="${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}}">Corsa</h3>
+        </div>
+        <label class="orb-x" for="agenda-open-none" th:attr="aria-label=#{planned.session.close}">
+            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+        </label>
+    </header>
+
+    <!--/* Un «Modifica» o uno «Sposta» respinto torna qui, con il pannello aperto: in cima alla
+         pagina, con la pagina che torna al pixel di prima, l'avviso sarebbe fuori vista. */-->
+    <p class="alert alert-error" role="alert" th:if="${aperta and sessionError != null}"
+       th:text="#{${sessionError}}">Something was wrong.</p>
+
+    <!--/* Come e' finita, quando e' finita. Fatta la mette l'applicazione quando arriva un
+         allenamento che la chiude, e accanto c'e' quello che e' stato registrato: "8 km" era
+         l'intenzione, "7,2 km" e' quello che e' successo, e solo i due insieme dicono qualcosa. La
+         percentuale solo dove il programma aveva un numero da confrontare. */-->
+    <p class="agenda-sheet-state agenda-state-done" th:if="${entry.isDone()}">
+        <span th:text="#{planned.status.done}">Done</span>
+        <span th:if="${entry.actualKm() != null}"
+              th:text="${entry.actualDistanceLabel(#locale)} + ' km'">7.2 km</span>
+        <span th:if="${entry.actualMin() != null}"
+              th:text="#{planned.minutes(${entry.actualMin()})}">52 min</span>
+        <span th:if="${entry.percentOfPlan() != null}"
+              th:text="${entry.percentOfPlan()} + '%'">90%</span>
+    </p>
+    <p class="agenda-sheet-state agenda-state-missed" th:if="${entry.isOverdue(today)}"
+       th:text="#{planned.status.missed}">Not recorded</p>
+    <p class="agenda-sheet-state agenda-state-skipped" th:if="${!entry.isOpen() and !entry.isDone()}"
+       th:text="#{planned.status.skipped}">Skipped</p>
+
+    <!--/* I numeri come tessere, come il mock: quelli che la seduta ha, e nessuna tessera vuota. Il
+         passo del mock (la durata sulla distanza) non c'e': e' una funzione nuova, e per la palestra
+         non vuol dire niente. */-->
+    <div class="tiles agenda-sheet-facts" th:if="${entry.hasDistance() or entry.hasDuration()}">
+        <div class="tile" th:if="${entry.hasDistance()}">
+            <span class="tile-label"
+                  th:text="${entry.hasSplit()} ? #{planned.field.distanceTotal} : #{planned.field.distance}">Kilometres</span>
+            <span class="tile-value"><b th:text="${entry.distanceLabel(#locale)}">8</b><em>km</em></span>
+            <span class="tile-foot"></span>
+        </div>
+        <div class="tile" th:if="${entry.hasDuration()}">
+            <span class="tile-label" th:text="#{planned.field.duration}">Duration</span>
+            <span class="tile-value"><b th:text="${entry.durationMin()}">45</b><em>min</em></span>
+            <span class="tile-foot"></span>
+        </div>
+    </div>
+
+    <!--/*
+      ---------- cosa e' previsto ----------
+
+      "Quando apro un'attivita' deve dirmi cosa e' previsto nell'allenamento (ripetute, lungo, lento
+      ecc), come nell'altra foto, stesso formato."
+
+      E' la nota della seduta - "Ripetute - 6x1.000 m @ 4:45 - rec 90"" - ed e' quello che il
+      generatore ci scrive dentro quando porta il programma sul calendario. Subito sotto i numeri e
+      in grassetto: e' la cosa che l'atleta e' venuto a leggere. Il riscaldamento e il defaticamento
+      delle ripetute sotto, piu' piccoli.
+    */-->
+    <p class="agenda-sheet-plan" th:if="${entry.hasNote()}"
+       th:text="${entry.note()}">Ripetute · 6×1.000 m @ 4:45 · rec 90&quot;</p>
+    <p class="muted agenda-sheet-split" th:if="${entry.hasSplit()}">
+        <span th:text="#{planned.warmUp(${entry.warmUpKmLabel(#locale)})}">2 km warm-up</span>
+        <span th:text="#{planned.coolDown(${entry.warmUpKmLabel(#locale)})}">2 km cool-down</span>
+    </p>
+
+    <!--/*
+      "Quando apri deve esserci scritto «sposta l'icona o scegli in che giorno spostarla» sopra al
+      box per selezionare la data."
+
+      La frase dice le DUE strade: il trascinamento e' il gesto piu' veloce ma non ha niente che lo
+      annunci qui dentro, e la tendina e' l'unica visibile. Resta un <label> legato alla tendina.
+
+      LA TENDINA STA FUORI DAL SUO MODULO, agganciata per id con l'attributo form: "sposta, salta ed
+      elimina sulla stessa riga", e i tre bottoni appartengono a tre moduli diversi, che si mettono in
+      fila solo se sono fratelli. Con la tendina dentro, il modulo dello sposta si porterebbe dietro
+      anche lei e la riga sarebbe alta due campi. E' la strada di chi non ha JavaScript: senza script
+      non c'e' trascinamento e non c'e' la barra del salva, quindi questo invio e' tutta la funzione.
+
+      Una seduta fatta non si sposta (scan, giro 3, S-168): niente tendina, niente «Sposta», e lo
+      script non la trascina. I giorni passati non si offrono: il server li rifiuta comunque.
+    */-->
+    <th:block th:if="${moveDays != null and !entry.isDone()}">
+        <label class="field-label agenda-move-hint" th:for="'to-' + ${entry.id()}"
+               th:text="#{planned.session.moveHint}">Drag the icon, or pick a day</label>
+        <select th:id="'to-' + ${entry.id()}" name="day" th:attr="form='move-' + ${entry.id()}">
+            <option th:each="choice : ${moveDays}" th:unless="${choice.isPast(today)}"
+                    th:value="${choice.day()}"
+                    th:selected="${choice.day().equals(entry.plannedOn())}"
+                    th:text="${choice.dayName(#locale)} + ' ' + ${choice.dayLabel()}">Thursday 14/08</option>
+        </select>
+    </th:block>
+
+    <!--/*
+      I tre comandi, in fila: "Sposta, salta ed elimina sulla stessa riga" (Luca, 14/09). Il mock
+      mette «Elimina» in fondo, in rosso, e «Modifica» nella fila: vince la richiesta. «Modifica» resta
+      fuori e sotto, perche' non e' un'azione ma un modulo che si apre - in fila con gli altri sarebbe
+      il quarto bottone che invece di fare qualcosa scopre sei campi. Il gruppo dei due moduli che
+      arriva dal frammento condiviso diventa parte della riga (display: contents in app.css).
+    */-->
+    <div class="agenda-panel-controls">
+        <form class="agenda-move" method="post" th:if="${moveDays != null and !entry.isDone()}"
+              th:id="'move-' + ${entry.id()}"
+              th:attr="data-session=${entry.id()}"
+              th:action="@{'/planned/' + ${entry.id()} + '/move'}">
+            <button class="btn btn-secondary" type="submit"
+                    th:text="#{planned.propose.move}">Move</button>
+        </form>
+        <th:block th:replace="~{fragments/planned-actions :: actions(${entry}, ${sports}, ${plans})}"></th:block>
+    </div>
+
+    <!--/* "Messaggio che dice che puoi modificare solo una seduta alla volta." La regola e' vera per
+         costruzione - un gruppo di radio - e la frase la dice, nel momento in cui serve: quando si sta
+         per toccare un secondo cerchio. */-->
+    <p class="agenda-panel-note" th:text="#{planned.session.oneAtATime}">One session at a time.</p>
+</div>
+</th:block>
 
 <th:block th:fragment="actions(entry, sports, plans)">
             <div class="planned-actions">

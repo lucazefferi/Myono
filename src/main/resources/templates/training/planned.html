@@ -10,9 +10,20 @@
   nobody skipped is the most useful line here, so it is shown, marked, and left for the athlete to
   resolve - a list that started at today would quietly become a record of successes.
 
+  ---------- la pagina 03 del mock, dal 26/09 ----------
+
+  La pagina mostra, i fogli e i pannelli modificano: la testata con una riga, la settimana a sette
+  colonne, gli elenchi come righe (gli allenamenti registrati, «Come organizzi la settimana»,
+  «Chiedi una settimana a Hybrx», le sedute fuori da questa settimana), il mese. La scheda di una
+  seduta resta un pannello sotto la griglia, ridisegnato come il foglio del mock 03b, e non diventa
+  un foglio modale: sotto un velo il cerchio acceso non si leggerebbe, e «sposta l'icona» non si
+  potrebbe fare (decisioni del 26/09, DECISIONI 2026-09-26 (3)). Una seduta nuova si scrive nel
+  foglio di /programmazione, dove il + e il mese portano.
+
   No inline script and no inline style, as everywhere: the Content-Security-Policy is
-  script-src 'self'; style-src 'self', so both would be dropped without a word. The edit form is a
-  <details>, which needs neither.
+  script-src 'self'; style-src 'self', so both would be dropped without a word. Everything here works
+  without a script: the panels are radios, the habits sheet arrives open from ?abitudini and closes
+  with a link.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -21,86 +32,70 @@
 </head>
 <body>
 <main class="app-shell">
-    <div class="card">
+    <!--/* La testata della pagina, fuori da ogni carta: il titolo e una riga, come /programma
+         (.page-top). Il titolo resta «Attività programmate»: e' il nome che il cassetto e la barra
+         le danno, e quello che Luca le ha dato il 14/09; il mock la chiama «Agenda». La riga dice la
+         regola che chiude una seduta da sola - il resto del paragrafo di prima lo dicono il
+         promemoria sopra la settimana e i comandi. Gli avvisi stanno qui sotto, fuori dalle carte;
+         quelli di un pannello stanno nel pannello. */-->
+    <header class="page-top">
         <h1 class="page-title" th:text="#{planned.heading}">Planned sessions</h1>
-        <p class="muted" th:text="#{planned.intro}">
-            Write down what you mean to do. A workout that lands on the day closes it by itself.
-        </p>
-
-        <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
-        <div class="alert alert-error" th:if="${plannedError}" th:text="#{${plannedError}}">
-            Something was wrong.
-        </div>
-
-        <!--/*
-          ---------- da quanti piani vengono questi allenamenti ----------
-
-          "Piu' piani di allenamento generano piu' allenamenti che si sovrappongono agli altri."
-
-          E' QUESTA la pagina in cui il difetto si vede - un allenamento al giorno per un mese
-          intero - e finora era anche l'unica pagina che non lo poteva spiegare: un piano abbandonato
-          non compare da nessuna parte, quindi il calendario pieno sembrava una cosa che l'atleta
-          aveva fatto lui.
-
-          DA DUE IN SU. Con un piano solo non c'e' niente da spiegare, e una riga che compare sempre
-          smette di essere letta proprio nel caso in cui serve. Non elimina niente da qui: porta
-          all'elenco dei piani, che e' l'unico posto in cui si elimina - due punti per la stessa cosa
-          distruttiva sono due modi di sbagliarsi.
-        */-->
-        <p class="planned-plans" th:if="${plansInAgenda != null and plansInAgenda > 1}">
-            <span th:text="#{planned.plans.many(${plansInAgenda})}">
-                These come from 2 different plans.
-            </span>
-            <a th:href="@{/programma#piani}" th:text="#{planned.plans.manage}">Manage plans</a>
-        </p>
-
-        <!--/*
-          ---------- come organizzi la settimana ----------
-
-          "Dovrebbe sapere che io corro e faccio palestra in giorni diversi e riadattare tutta la
-          settimana." Sono le regole con cui il coach riorganizza la settimana quando un giorno
-          salta (WeekRearranger), e stanno qui perche' e' la pagina della settimana.
-
-          DA DOVE VIENE, DETTO. Quando l'atleta non ha scelto, lo storico decide per lui
-          (WeekHabits), e la riga lo dice: "dal tuo storico" non e' "l'hai scelto tu", e chi legge la
-          prima deve sapere che basta sceglierla per cambiarla.
-        */-->
-        <!--/* Un paragrafo solo, e sopra al comando: il comando sta sotto a cio' che modifica. La
-             stessa riga informativa dei piani qui sopra (planned-plans), non una classe nuova. */-->
-        <p class="planned-plans">
-            <span th:text="#{'planned.habits.now.' + ${habitsApart}}">
-                Running and gym on different days, from your history.</span>
-            <th:block th:if="${habitsNeverLabel != null and !#strings.isEmpty(habitsNeverLabel)}">
-                <span th:text="#{planned.habits.nowNever(${habitsNeverLabel})}">Never on Monday.</span>
-            </th:block>
-            <th:block th:if="${habitsOftenLabel != null and !#strings.isEmpty(habitsOftenLabel)}">
-                <span th:text="#{planned.habits.nowOften(${habitsOftenLabel})}">
-                    You often skip Wednesday: nothing new is moved there.</span>
-            </th:block>
-        </p>
-        <div class="manual-entry">
-            <button class="manual-entry-open" type="button" data-sheet-open="week-habits">
-                <th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block>
-                <span th:text="#{planned.habits.open}">How you organise your week</span>
-            </button>
-        </div>
+        <p class="muted" th:text="#{planned.intro}">A workout on the right day closes the session by itself.</p>
+    </header>
+    <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
+    <div class="alert alert-error" th:if="${plannedError}" th:text="#{${plannedError}}">
+        Something was wrong.
     </div>
 
-    <!--/* Il foglio dal basso, lo stesso di tutta l'applicazione (checkin-dialog). */-->
-    <dialog class="checkin-dialog" id="week-habits" th:attr="aria-label=#{planned.habits.open}">
+    <!--/*
+      ---------- come organizzi la settimana: il foglio ----------
+
+      "Dovrebbe sapere che io corro e faccio palestra in giorni diversi e riadattare tutta la
+      settimana." Sono le regole con cui il coach riorganizza la settimana quando un giorno salta
+      (WeekRearranger), e stanno qui perche' e' la pagina della settimana. La riga che lo apre sta
+      fra le righe sotto la settimana.
+
+      Il foglio dal basso, lo stesso di tutta l'applicazione (checkin-dialog). ARRIVA APERTO quando
+      il server lo dice (openSheet, da ?abitudini): senza script e' un pannello qui, in cima, e la X
+      e' un collegamento che torna alla stessa settimana - una X-bottone senza script non chiude
+      niente. Con lo script si apre modale, e l'indirizzo perde ?abitudini (app.js), cosi'
+      ricaricando non si riapre.
+
+      DA DOVE VIENE, DETTO, in cima al foglio e sopra ai campi che lo cambiano: quando l'atleta non
+      ha scelto, lo storico decide per lui (WeekHabits), e "dal tuo storico" non e' "l'hai scelto
+      tu" - chi legge la prima deve sapere che basta sceglierla per cambiarla. La riga dice la
+      stessa cosa in corto.
+    */-->
+    <dialog class="checkin-dialog" id="week-habits"
+            th:with="apre=${openSheet == 'week-habits'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'abitudini' : null,
+                     aria-label=#{planned.habits.open}">
         <form th:action="@{/planned/abitudini}" method="post" class="checkin-form">
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{planned.heading}">Planned sessions</p>
                     <h2 th:text="#{planned.habits.open}">How you organise your week</h2>
                 </div>
-                <button class="orb-x" type="button" data-sheet-close
-                        th:attr="aria-label=#{records.edit.close}">
+                <a class="orb-x" data-sheet-close
+                   th:href="@{/planned(settimana=${agendaWeekOffset},mese=${monthOffset})}"
+                   th:attr="aria-label=#{records.edit.close}">
                     <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                </button>
+                </a>
             </header>
 
             <div class="record-sheet-body">
+                <p class="agenda-habits-now">
+                    <span th:text="#{'planned.habits.now.' + ${habitsApart}}">
+                        Running and gym on different days, from your history.</span>
+                    <th:block th:if="${habitsNeverLabel != null and !#strings.isEmpty(habitsNeverLabel)}">
+                        <span th:text="#{planned.habits.nowNever(${habitsNeverLabel})}">Never on Monday.</span>
+                    </th:block>
+                    <th:block th:if="${habitsOftenLabel != null and !#strings.isEmpty(habitsOftenLabel)}">
+                        <span th:text="#{planned.habits.nowOften(${habitsOftenLabel})}">
+                            You often skip Wednesday: nothing new is moved there.</span>
+                    </th:block>
+                </p>
                 <p class="manual-entry-hint" th:text="#{planned.habits.hint}">
                     When a day is lost, the coach rearranges the rest of the week by these rules.
                 </p>
@@ -135,67 +130,32 @@
         </form>
     </dialog>
 
-
-
     <!--/*
-      ---------- il mese, come calendario ----------
+      ---------- the week, as seven columns ----------
 
-      IN CIMA ALLA PAGINA, appena sotto la presentazione. Stava in fondo, sotto la settimana e sotto
-      il titolo "programma manualmente un allenamento" - chiesto di spostarlo qui indicando il punto.
-
-      Ha senso: quando e' stato messo in fondo era il modulo di inserimento con un calendario davanti,
-      e i due si tenevano per mano - si tocca un giorno, il modulo si apre su quel giorno. Da allora
-      il calendario ha smesso di essere solo quello: porta il conto delle sedute di ogni giorno e la
-      stella delle date segnate, cioe' e' diventato la mappa del mese. Una mappa si guarda prima di
-      scendere nei dettagli, non dopo.
-
-      Il legame con il modulo non si e' rotto: toccare un giorno libero porta ancora al modulo aperto
-      su quel giorno, che adesso e' piu' in basso - e il collegamento ce lo porta.
-
-      Dice dove, non cosa. In sette colonne su un telefono ci sta un numero e non ci sta una
-      disciplina, quindi una casella porta il giorno, quante sedute ci sono e - se c'e' una data
-      segnata - la stella. Il dettaglio sta nelle righe della settimana qui sotto.
-
-      Ogni giorno da oggi in avanti e' un collegamento che riapre questa pagina con il modulo gia'
-      aperto su quel giorno. Un collegamento e non uno script: la nostra policy non ammette
-      JavaScript scritto nella pagina, e un calendario che si accende solo a file arrivato non serve
-      a chi ha la rete lenta. I giorni passati SENZA una data segnata non sono collegamenti - non si
-      programma all'indietro - e nemmeno bottoni finti: sono testo.
-    */-->
-
-
-    <!--/*
-      ---------- the week, as seven rows ----------
-
-      Asked for by Davide. The agenda below has always been a list, which answers "what have I got
-      planned" and not the question this page is actually opened with - which day is free. A list of
-      four sessions does not say which three days are empty; seven rows say it by construction,
-      because a day with nothing in it is a row with nothing in it and cannot claim otherwise. Same
-      trick as the proposed week one card up.
+      Asked for by Davide. The agenda had always been a list, which answers "what have I got planned"
+      and not the question this page is actually opened with - which day is free. Seven columns say it
+      by construction, because a day with nothing in it is a column with nothing in it and cannot
+      claim otherwise.
 
       MONDAY TO SUNDAY, not seven days from today. It used to start on today, on the argument that a
-      planning surface should not spend rows on days that have happened - and Davide's answer to that
+      planning surface should not spend room on days that have happened - and Davide's answer to that
       was "NO!". He is right: a rolling grid has no week in it. On a Saturday, with one run left, the
       four sessions that made the week are behind the left edge, so nothing on the screen adds up to
       a target and there is no way to see that the week is all but closed. The days already gone are
       the point - they are what the week amounts to - so they are drawn, quieter, and they are not
       drop targets: a session cannot be moved into last Tuesday.
 
-      SEVEN ROWS, always. This grid used to grow a second week at the weekend, so that somebody
+      ONE WEEK, always. This grid used to grow a second week at the weekend, so that somebody
       planning the week ahead had somewhere to drop a session - which meant the page showed a
-      fortnight on a Saturday and one week on a Wednesday, and what it showed beyond Sunday depended
-      on the day it happened to be opened. That job belongs to the month calendar underneath, which
-      shows the whole month to anybody on any day: "la settimana prossima deve mostrare calendario
-      del mese completo". These seven rows are this week and nothing else.
+      fortnight on a Saturday and one week on a Wednesday. That job belongs to the month calendar
+      underneath, which shows the whole month to anybody on any day: "la settimana prossima deve
+      mostrare calendario del mese completo". These seven columns are one week and nothing else.
 
-      MOVING A SESSION. Drag it onto another row, or open the row's own control and choose a day -
-      both post the same thing to the same endpoint. The control is not a fallback nobody meant: a
-      drag on a phone competes with the page's own scrolling, and half the people who try it will
-      give up and look for a button. It is behind a summary so seven of them do not shout.
+      MOVING A SESSION. Drag its circle onto another day, or open its panel and choose a day - both
+      end in the same place. The panel is not a fallback nobody meant: a drag on a phone competes with
+      the page's own scrolling, and half the people who try it will give up and look for a button.
     */-->
-    <!--/* L'ancora su cui riatterra chi ha appena spostato, saltato o eliminato una seduta:
-         "quando elimino qualcosa non deve riportarmi in cima alla schermata". Vedi answer() in
-         PlannedSessionController. */-->
     <section class="card agenda-week-card" id="settimana">
     <!--/*
       ---------- richiudibile ----------
@@ -268,6 +228,19 @@
           ogni settimana ha un indirizzo che si puo' mandare a qualcuno. E' la stessa forma del
           calendario del mese qui sotto, che si sfoglia con ?mese=N.
 
+          C'e' stato un carosello a tre pannelli, per la richiesta di far scorrere le settimane col
+          dito. E' durato due commit e ha rotto tre cose insieme: il trascinamento smetteva di
+          funzionare (lo script guardava una griglia e di griglie ce n'erano tre), "Sposta"
+          ricaricava la pagina, e sia la settimana sia il mese si aprivano sul pannello di prima -
+          perche' con tre pannelli in una pista che scorre, il posto giusto non e' dove nasce ma
+          dove uno script lo mette, e quello script dipende da larghezze che al caricamento non ci
+          sono ancora.
+
+          Poi lo scorrimento col dito e' stato tolto da questa pagina - qui il dito sposta gli
+          allenamenti - e a quel punto il carosello non serviva piu' a niente: tre pannelli in
+          pagina per un movimento che parte solo da due frecce sono tre volte il lavoro e tre volte
+          i modi di sbagliare. Un pannello solo, servito dal server, e' la forma che funzionava.
+
           NON SPARISCONO AI BORDI. Alla settimana scorsa "indietro" non porta da nessuna parte e
           alla fine del piano nemmeno "avanti": restano al loro posto, spenti e non premibili. Due
           frecce che compaiono e scompaiono sono una riga che cambia forma da sola, ed e' lo stesso
@@ -303,30 +276,6 @@
           si sposta - e al sabato restavano due colonne larghe mezzo schermo che non dicevano niente
           della settimana appena fatta. Adesso un giorno passato c'e' e non mostra il PROGRAMMA:
           mostra cosa e' successo, con le stesse sagome della home. Vedi PlannedSessionService.week.
-        */-->
-        <!--/*
-          ---------- di quale settimana si tratta, e come si cambia ----------
-
-          UNA SETTIMANA IN PAGINA, e le frecce sono collegamenti veri a ?settimana=N.
-
-          C'e' stato un carosello a tre pannelli, per la richiesta di far scorrere le settimane col
-          dito. E' durato due commit e ha rotto tre cose insieme: il trascinamento smetteva di
-          funzionare (lo script guardava una griglia e di griglie ce n'erano tre), "Sposta"
-          ricaricava la pagina, e sia la settimana sia il mese si aprivano sul pannello di prima -
-          perche' con tre pannelli in una pista che scorre, il posto giusto non e' dove nasce ma
-          dove uno script lo mette, e quello script dipende da larghezze che al caricamento non ci
-          sono ancora.
-
-          Poi lo scorrimento col dito e' stato tolto da questa pagina - qui il dito sposta gli
-          allenamenti - e a quel punto il carosello non serviva piu' a niente: tre pannelli in
-          pagina per un movimento che parte solo da due frecce sono tre volte il lavoro e tre volte
-          i modi di sbagliare. Un pannello solo, servito dal server, e' la forma che funzionava.
-
-          NON SPARISCONO AI BORDI. Alla prima settimana "indietro" non porta da nessuna parte e
-          all'ultima nemmeno "avanti": restano al loro posto, spente e non premibili.
-
-          IL NOME QUANDO C'E', altrimenti le date: "questa settimana" e "settimana scorsa" si
-          leggono senza pensarci, "fra tre settimane" e' un conto da rifare ogni volta.
         */-->
         <div class="agenda-week-nav">
             <a class="week-nav week-nav-prev"
@@ -569,16 +518,23 @@
 
                   "Ogni giorno ha icona + per programmare manualmente un allenamento."
 
-                  Porta dove porta la casella del calendario qui sopra, con il giorno gia' dentro: il
-                  modulo manuale vive su /programmazione da quando la pagina si e' divisa in due, ed
-                  e' uno solo. Due moduli per scrivere la stessa riga sono due posti in cui aggiungere
-                  un campo, e il secondo lo si scorda.
+                  Porta al foglio «Nuova seduta» di /programmazione, aperto e con il giorno gia'
+                  scelto (?nuova=GIORNO), come la casella libera del calendario del mese: il foglio e'
+                  uno solo e vive la', dove Luca ha messo l'inserimento a mano quando la pagina si e'
+                  divisa in due - "programma una settimana: ... lascia la possibilita' di chiedere di
+                  creare una settimana ad Hybrx o inserire attivita' manualmente". Il mock lo aprirebbe
+                  qui; due porte per lo stesso modulo sono due posti in cui aggiungere un campo, e il
+                  secondo lo si scorda. L'ancora sta perche' porta su un'altra pagina: senza script e'
+                  quella che mette davanti il foglio mandato aperto.
 
                   Non sui giorni passati: all'indietro non si programma, e un comando che rifiuta ogni
                   pressione e' peggio di nessun comando.
+
+                  Il segno resta un cerchio da 26 punti; lo <span> dentro, trasparente, porta il
+                  bersaglio a 44 (app.css, .agenda-add > span).
                 */-->
                 <a class="agenda-add" th:unless="${slot.isPast(today)}"
-                   th:href="@{/programmazione(day=${slot.day()})} + '#programma'"
+                   th:href="@{/programmazione(nuova=${slot.day()})} + '#nuova-seduta'"
                    th:attr="aria-label=#{planned.add.on(${slot.dayName(#locale)})}">
                     <span aria-hidden="true">+</span>
                 </a>
@@ -588,76 +544,21 @@
         </ul>
 
         <!--/*
-          ---------- gli allenamenti registrati di questa settimana ----------
-
-          "Se in homepage inserisco un'attivita' manualmente, nella schermata del calendario non
-          risulta e non posso eliminarla. Deve risultare anche li'."
-
-          LA COLONNA LI MOSTRA, QUESTA LISTA LI RENDE TOCCABILI. In un settimo di telefono ci sta
-          una sagoma e non ci sta un comando, ed e' la stessa divisione che questa pagina fa gia'
-          per le sedute programmate: il cerchio sta nella colonna, i bottoni stanno sotto.
-
-          NON SONO SEDUTE, quindi non hanno ne' "Salta" ne' "Sposta": un allenamento e' successo, e
-          le uniche due cose che se ne possono fare sono guardarlo per intero ed eliminarlo. Per lo
-          stesso motivo non passano dal modulo degli spostamenti.
-
-          L'eliminazione e' quella che questa applicazione ha gia', con la sua conferma: due punti
-          in cui si cancella un allenamento devono cancellarlo nello stesso modo. Il "back" dice
-          dove tornare, ed e' un valore di un elenco chiuso - vedi returnTo in ActivityController -
-          perche' "rimandami da dove sono venuto" scritto come redirect a quello che chiede la
-          richiesta e' un redirect aperto.
-        */-->
-        <th:block th:if="${agendaHasRecorded}">
-        <h3 class="agenda-done-h" th:text="#{planned.recorded.heading}">Recorded this week</h3>
-        <p class="muted agenda-done-hint" th:text="#{planned.recorded.hint}">
-            Workouts that no planned session claims.
-        </p>
-        <ul class="agenda-done">
-            <th:block th:each="slot : ${agendaWeek}">
-            <li class="agenda-done-row" th:each="fatta : ${slot.activities()}">
-                <a class="agenda-done-main" th:href="@{'/activities/' + ${fatta.id()}}">
-                    <span class="agenda-done-day"
-                          th:text="${slot.dayName(#locale)} + ' ' + ${slot.dayLabel()}">giovedì 17/09</span>
-                    <span class="agenda-done-what">
-                        <span class="agenda-sport"
-                              th:text="#{'sport.' + ${fatta.sport()}}">Corsa</span>
-                        <span class="agenda-detail" th:if="${fatta.hasDistance()}"
-                              th:text="${fatta.distanceLabel(#locale)} + ' km'">8,0 km</span>
-                        <span class="agenda-detail" th:if="${fatta.hasDuration()}"
-                              th:text="#{planned.minutes(${fatta.durationMin()})}">45 min</span>
-                        <span class="agenda-detail agenda-done-manual" th:if="${fatta.manual()}"
-                              th:text="#{planned.recorded.manual}">scritto a mano</span>
-                    </span>
-                </a>
-                <!--/* Fuori dal collegamento e non dentro: un modulo dentro a un'ancora e' markup
-                     che il browser riscrive, e il bottone finirebbe attaccato a chissa' cosa. */-->
-                <form th:action="@{'/activities/' + ${fatta.id()} + '/delete'}" method="post">
-                    <input type="hidden" name="back" value="/planned">
-                    <button class="btn btn-quiet agenda-done-delete" type="submit"
-                            th:attr="data-confirm=#{activity.delete.confirm}"
-                            th:text="#{planned.delete}">Elimina</button>
-                </form>
-            </li>
-            </th:block>
-        </ul>
-        </th:block>
-
-        <!--/*
           ---------- le schede delle sedute, sotto la griglia ----------
 
-          Una per seduta, chiusa, e si apre toccando il suo cerchio la' sopra.
+          Una per seduta, chiusa, e si apre toccando il suo cerchio la' sopra. Dal 26/09 e' disegnata
+          come il foglio del mock 03b - la testata con il giorno e la X, i numeri come tessere, la
+          nota, i comandi - ma resta un pannello nel flusso della pagina, e non un foglio modale: la
+          settimana deve restare viva e visibile mentre il pannello e' aperto, per il cerchio acceso
+          e per "sposta l'icona" (vedi il frammento, fragments/planned-actions :: panel).
 
-          QUI E NON DENTRO LA COLONNA, ed e' tutta la ragione per cui la casella di spunta si e'
-          trasferita quaggiu' insieme al corpo: il combinatore "+" vuole i due fratelli attaccati, e
-          l'etichetta invece puo' stare ovunque nel documento. Cosi' la scheda e' larga quanto la
-          carta - una tendina dei giorni e quattro bottoni ci stanno - mentre nella colonna sarebbe
-          larga un settimo di telefono.
+          SUBITO SOTTO LA GRIGLIA, prima degli allenamenti registrati: a 360 punti quattro righe
+          registrate sono trecento punti, e un pannello sotto di loro si apriva fuori dallo schermo -
+          si toccava il cerchio e non si vedeva cambiare niente (visto il 26/09).
 
-          Nessuno script: e' lo stesso meccanismo del menu laterale e del "modifica scheda", quindi
-          funziona anche con gli script spenti e con la nostra Content-Security-Policy.
-
-          La casella e' fuori schermo e non "hidden": hidden la toglierebbe dall'ordine di
-          tabulazione, e con lei il solo modo di aprire la scheda da tastiera.
+          QUI E NON DENTRO LA COLONNA: il combinatore "+" vuole la casella e il corpo attaccati,
+          e l'etichetta invece puo' stare ovunque nel documento. Cosi' la scheda e' larga quanto la
+          carta, mentre nella colonna sarebbe larga un settimo di telefono.
 
           ---------- UNA ALLA VOLTA, e perche' sono bottoni radio ----------
 
@@ -668,199 +569,219 @@
           diceva solo l'intestazione, gia' scorsa via in alto. Premere "Elimina" nel pannello
           sbagliato non e' un fastidio, e' una seduta cancellata.
 
-          I radio hanno la mutua esclusione DENTRO, senza una riga di script: un gruppo solo, e
-          aprirne uno chiude l'altro perche' il browser non sa fare altrimenti. E' anche il motivo
-          per cui non si torna a JavaScript per questo - una regola imposta dal tipo di controllo non
-          si puo' dimenticare di applicare in un ramo.
+          I radio hanno la mutua esclusione DENTRO, senza una riga di script: un gruppo solo in tutto
+          il documento - anche i pannelli delle sedute fuori da questa settimana, piu' in basso - e
+          aprirne uno chiude l'altro perche' il browser non sa fare altrimenti.
 
           IL RADIO "NESSUNO", in cima e gia' scelto, e' cio' che rende possibile CHIUDERE: un radio
-          non si toglie premendolo di nuovo, si sposta - quindi "chiudi editor" e' un'etichetta che
-          lo sceglie. Senza di lui la pagina avrebbe sempre un pannello aperto, dal primo tocco in
-          poi.
+          non si toglie premendolo di nuovo, si sposta - quindi la X del pannello e' un'etichetta che
+          lo sceglie. Scelto solo quando non si arriva con una seduta da aprire: dalla home - "deve
+          aprirmi «la tua settimana» con l'attivita' di corsa giovedi' aperta e modificabile" - o da
+          un «Modifica» respinto, che torna con il suo pannello aperto e la frase dentro.
         */-->
         <div class="agenda-panels">
-
-            <!--/* Scelto solo quando non si arriva da un riquadro della home: se ci si arriva, a
-                 nascere aperta e' la seduta che il collegamento porta - "deve aprirmi «la tua
-                 settimana» con l'attivita' di corsa giovedi' aperta e modificabile". */-->
             <input type="radio" name="agenda-open" id="agenda-open-none"
                    class="agenda-manage-toggle" th:checked="${openSession == null}">
 
-            <!--/* Nessun pannello per i giorni passati: la loro colonna non ha piu' il cerchio che
-                 lo apre - mostra il consuntivo - e una scheda senza etichetta e' markup che nessuno
-                 puo' raggiungere. */-->
-            <!--/* Un pannello per ogni seduta della settimana in pagina - che e' una sola, da
-                 quando le settimane si sfogliano con le frecce e non col dito. I radio hanno lo
-                 stesso nome in tutto il documento, quindi se ne apre uno alla volta.
-
-                 La tendina "sposta a" prende i giorni di QUESTA settimana: una seduta spostata su
-                 un giorno che non e' in pagina e' uno spostamento che il server rifiuta, e
-                 offrirlo sarebbe un difetto sullo schermo. */-->
+            <!--/* Nessun pannello per i giorni passati: la loro colonna non ha il cerchio che lo apre
+                 - mostra il consuntivo - e una scheda senza etichetta e' markup che nessuno puo'
+                 raggiungere. La tendina "sposta a" prende i giorni di QUESTA settimana: una seduta
+                 spostata su un giorno che non e' in pagina e' uno spostamento che il server rifiuta. */-->
             <th:block th:each="slot : ${agendaWeek}">
             <th:block th:unless="${slot.isPast(today)}">
             <th:block th:each="booked : ${slot.sessions()}">
-
-                <input type="radio" name="agenda-open" class="agenda-manage-toggle"
-                       th:id="'manage-' + ${booked.id()}"
-                       th:checked="${openSession != null and openSession.equals(booked.id())}"
-                       th:attr="data-session=${booked.id()}">
-
-                <div class="agenda-manage-body">
-                    <!--/* Quale seduta e', detto per intero: staccata dal cerchio che l'ha aperta,
-                         una scheda senza intestazione e' quattro bottoni senza soggetto. Con il
-                         giorno davanti, perche' da quando se ne apre una sola alla volta questa
-                         riga e' l'unico posto in cui si legge SU QUALE giorno si sta lavorando. */-->
-                    <p class="agenda-panel-h">
-                        <span class="agenda-panel-day"
-                              th:text="${slot.dayName(#locale)} + ' ' + ${slot.dayLabel()}">giovedì 17/09</span>
-                        <span class="agenda-sport"
-                              th:text="#{'sport.' + ${booked.sportSuffix()}}">Run</span>
-                        <span class="agenda-detail" th:if="${booked.hasDistance() and !booked.hasSplit()}"
-                              th:text="${booked.distanceLabel(#locale)} + ' km'">8 km</span>
-                        <span class="agenda-detail" th:if="${booked.hasSplit()}"
-                              th:text="#{planned.km.total(${booked.distanceLabel(#locale)})}">8 km in total</span>
-                        <span class="agenda-detail" th:if="${booked.hasDuration()}"
-                              th:text="#{planned.minutes(${booked.durationMin()})}">45 min</span>
-                        <span class="agenda-detail" th:if="${booked.hasTime()}"
-                              th:text="${booked.timeLabel()}">18:30</span>
-                    </p>
-
-                    <!--/*
-                      "Messaggio che dice che puoi modificare solo una seduta alla volta."
-
-                      Dentro al pannello e non sopra la settimana: e' una regola che riguarda questo
-                      riquadro, e sopra la griglia sarebbe una riga in piu' da leggere ogni volta per
-                      una cosa che succede solo quando un pannello e' aperto. Qui si legge nel momento
-                      in cui serve - quando si sta per toccare un secondo cerchio - e spiega perche'
-                      il primo si e' chiuso invece di sembrare un difetto.
-                    */-->
-                    <!--/*
-                      ---------- cosa e' previsto ----------
-
-                      "Quando apro un'attivita' deve dirmi cosa e' previsto nell'allenamento
-                      (ripetute, lungo, lento ecc), come nell'altra foto, stesso formato."
-
-                      E' la nota della seduta - "Ripetute - 6x1.000 m @ 4:45 - rec 90"" - ed e' quello
-                      che il generatore ci scrive dentro quando porta il programma sul calendario. La
-                      lista in fondo alla pagina la mostrava gia'; questo pannello no, quindi
-                      aprendo una seduta si leggeva "Corsa 5 km" e per sapere QUALE corsa bisognava
-                      scorrere fino in fondo e ritrovarla.
-
-                      In grassetto insieme al giorno: sono le due cose che l'atleta e' venuto a
-                      leggere - quando, e cosa. I comandi sotto valgono per qualunque delle due.
-                    */-->
-                    <p class="agenda-panel-plan" th:if="${booked.hasNote()}"
-                       th:text="${booked.note()}">Ripetute · 6×1.000 m @ 4:45 · rec 90&quot;</p>
-
-                    <p class="agenda-panel-note" th:text="#{planned.session.oneAtATime}">
-                        You can edit one session at a time.
-                    </p>
-
-                    <!--/*
-                      La tendina dei giorni: lo stesso spostamento con un altro gesto, ed e' la strada
-                      di chi non ha JavaScript - senza script non c'e' trascinamento e non c'e'
-                      nemmeno la barra del salva, quindi questo invio e' tutta la funzione.
-
-                      LA TENDINA STA FUORI DAL SUO MODULO, agganciata per id con l'attributo form.
-                      "Sposta, salta ed elimina sulla stessa riga": i tre bottoni appartengono a tre
-                      moduli diversi - sono tre azioni diverse sul server - e tre moduli si mettono in
-                      fila solo se sono fratelli nella stessa riga. Con la tendina dentro, il modulo
-                      dello sposta si porterebbe dietro anche lei e la riga sarebbe alta due campi.
-
-                      E' lo stesso meccanismo del salva in sovraimpressione, che punta al suo modulo
-                      da fuori per non doverne annidare uno dentro l'altro.
-                    */-->
-                    <!--/*
-                      "Quando apri deve esserci scritto «sposta l'icona o scegli in che giorno
-                      spostarla» sopra al box per selezionare la data."
-
-                      C'era scritto "A", che e' l'etichetta giusta per una tendina dentro un modulo di
-                      spostamento e non dice niente a chi ha appena aperto un pannello: sopra una
-                      tendina con dentro il giorno di adesso, "A" si legge come il titolo di un campo
-                      gia' compilato, cioe' come qualcosa da non toccare.
-
-                      La frase dice le DUE strade, ed e' la ragione per cui ne vale la pena: il
-                      trascinamento e' il gesto piu' veloce ma non ha niente che lo annunci qui
-                      dentro, e la tendina e' l'unica visibile. Nominarle insieme e' anche il modo di
-                      dire che portano allo stesso posto.
-
-                      Resta un <label> legato alla tendina: e' una frase, ma e' ancora l'etichetta di
-                      quel campo, e toccarla deve aprirlo come prima.
-                    */-->
-                    <!--/* Una seduta fatta non si sposta (scan, giro 3, S-168): niente tendina,
-                         niente «Sposta», e lo script non la trascina. */-->
-                    <th:block th:unless="${booked.isDone()}">
-                    <label class="field-label agenda-move-hint"
-                           th:for="'to-' + ${booked.id()}"
-                           th:text="#{planned.session.moveHint}">Drag the icon, or pick a day</label>
-                    <select th:id="'to-' + ${booked.id()}" name="day"
-                            th:attr="form='move-' + ${booked.id()}">
-                        <!--/* I giorni passati non si offrono: il server li rifiuta comunque, e
-                             una scelta che non si puo' prendere e' un difetto sullo schermo. */-->
-                        <option th:each="choice : ${agendaWeek}"
-                                th:unless="${choice.isPast(today)}"
-                                th:value="${choice.day()}"
-                                th:selected="${choice.day().equals(booked.plannedOn())}"
-                                th:text="${choice.dayName(#locale)} + ' ' + ${choice.dayLabel()}">
-                            Thursday 14/08
-                        </option>
-                    </select>
-                    </th:block>
-
-                    <!--/*
-                      I tre comandi, in fila.
-
-                      "Sposta, salta ed elimina sulla stessa riga." Erano su tre righe perche' sono
-                      tre moduli - e uno di loro, quello dello sposta, si portava dietro anche la
-                      tendina. Adesso la tendina e' salita e i tre moduli sono fratelli qui dentro:
-                      la riga li mette in fila, e vanno a capo da soli quando non ci stanno.
-
-                      "Modifica" resta fuori e sotto, perche' non e' un'azione ma un modulo che si
-                      apre: in fila con gli altri tre sarebbe il quarto bottone che invece di fare
-                      qualcosa scopre sei campi.
-                    */-->
-                    <div class="agenda-panel-controls">
-                        <form class="agenda-move" method="post" th:unless="${booked.isDone()}"
-                              th:id="'move-' + ${booked.id()}"
-                              th:attr="data-session=${booked.id()}"
-                              th:action="@{'/planned/' + ${booked.id()} + '/move'}">
-                            <button class="btn btn-secondary btn-small" type="submit"
-                                    th:text="#{planned.propose.move}">Move</button>
-                        </form>
-
-                        <!--/*
-                          E tutto il resto che le si puo' fare, dallo stesso frammento che usa la
-                          lista in fondo alla pagina. Una seduta, un posto, tutti i suoi comandi.
-                        */-->
-                        <th:block th:replace="~{fragments/planned-actions :: actions(${booked}, ${sports}, ${plans})}"></th:block>
-                    </div>
-
-                    <!--/*
-                      "Comandi salta, elimina e chiudi editor."
-
-                      Un'etichetta e non un bottone, e punta al radio "nessuno": un radio non si
-                      toglie premendolo di nuovo, si sposta. E' quello che rende richiudibile un
-                      pannello che, aperto, coprirebbe la settimana a cui si riferisce.
-
-                      IN FONDO E DA SOLO. Sopra ci sono i comandi che fanno qualcosa alla seduta -
-                      spostarla, saltarla, cancellarla - e questo non le fa niente: chiude e basta.
-                      Metterlo in mezzo a loro vorrebbe dire quattro bottoni fra cui uno non agisce,
-                      che e' il modo in cui si preme "Elimina" credendo di chiudere.
-                    */-->
-                    <label class="agenda-panel-close" for="agenda-open-none"
-                           th:text="#{planned.session.close}">Close</label>
-                </div>
-
+                <th:block th:replace="~{fragments/planned-actions :: panel(${booked}, ${agendaWeek})}"></th:block>
             </th:block>
             </th:block>
             </th:block>
         </div>
+
+        <!--/*
+          ---------- gli allenamenti registrati di questa settimana ----------
+
+          "Se in homepage inserisco un'attivita' manualmente, nella schermata del calendario non
+          risulta e non posso eliminarla. Deve risultare anche li'."
+
+          LA COLONNA LI MOSTRA, QUESTE RIGHE LI RENDONO TOCCABILI. In un settimo di telefono ci sta
+          una sagoma e non ci sta un comando, ed e' la stessa divisione che questa pagina fa gia' per
+          le sedute programmate: il cerchio sta nella colonna, i comandi stanno sotto.
+
+          RIGHE COME QUELLE DELLA HOME (mock 03, 26/09): la sagoma a sinistra, la disciplina, sotto il
+          giorno, i minuti quando a destra ci sono i chilometri, e "scritto a mano"; a destra il
+          numero. LA X RESTA, contro il mock che la toglieva ("sta nel ⋯ dell'attivita'"): e' la
+          meta' della richiesta, "non posso eliminarla". La riga piccola si misura a 360 punti:
+          ogni pezzo o ci sta intero o va a capo in una seconda riga che non si vede
+          (.agenda-row-sub), e il punto che lo separa - scritto dal foglio di stile - se ne va con
+          lui.
+
+          NON SONO SEDUTE, quindi non hanno ne' "Salta" ne' "Sposta": un allenamento e' successo, e
+          le uniche due cose che se ne possono fare sono guardarlo per intero ed eliminarlo. Per lo
+          stesso motivo non passano dal modulo degli spostamenti.
+
+          L'eliminazione e' quella che questa applicazione ha gia', con la sua conferma: due punti
+          in cui si cancella un allenamento devono cancellarlo nello stesso modo. Il "back" dice
+          dove tornare, ed e' un valore di un elenco chiuso - vedi returnTo in ActivityController -
+          perche' "rimandami da dove sono venuto" scritto come redirect a quello che chiede la
+          richiesta e' un redirect aperto. La X fuori dal collegamento: un modulo dentro a
+          un'ancora e' markup che il browser riscrive.
+
+          LA SAGOMA NELL'ACCENTO DEL TESTO, come le righe della home, e non nella scala delle
+          discipline del mese: fuori dal calendario le sagome prendono l'accento. Una disciplina
+          senza sagoma sua (un allenamento generico, "altro") prende quella di una seduta, e il
+          suo colore lo decide .agenda-list, non la tinta del secondo accento.
+        */-->
+        <th:block th:if="${agendaHasRecorded}">
+        <h3 class="agenda-done-h" th:text="#{planned.recorded.heading}">Recorded this week</h3>
+        <p class="muted agenda-done-hint" th:text="#{planned.recorded.hint}">
+            Workouts that no planned session claims.
+        </p>
+        <ul class="record-list agenda-list">
+            <th:block th:each="slot : ${agendaWeek}">
+            <li class="record-tile agenda-row" th:each="fatta : ${slot.activities()}">
+                <a class="record-open" th:href="@{'/activities/' + ${fatta.id()}}">
+                    <span class="record-ico" aria-hidden="true" th:switch="${fatta.sport()}">
+                        <th:block th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></th:block>
+                        <th:block th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></th:block>
+                        <th:block th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></th:block>
+                        <th:block th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></th:block>
+                        <th:block th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></th:block>
+                        <th:block th:case="'cycling'"><span th:replace="~{fragments/icons :: icon('sport-cycling')}"></span></th:block>
+                        <th:block th:case="*"><span th:replace="~{fragments/icons :: icon('session')}"></span></th:block>
+                    </span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{'sport.' + ${fatta.sport()}}">Corsa</span>
+                        <span class="record-sub agenda-row-sub">
+                            <span th:text="${slot.dayShort(#locale)} + ' ' + ${slot.dayNumber()}">gio 24</span>
+                            <span th:if="${fatta.hasDistance() and fatta.hasDuration()}"
+                                  th:text="#{planned.minutes(${fatta.durationMin()})}">45 min</span>
+                            <span th:if="${fatta.manual()}" th:text="#{planned.recorded.manual}">scritto a mano</span>
+                        </span>
+                    </span>
+                    <span class="record-time" th:if="${fatta.hasDistance()}"
+                          th:text="${fatta.distanceLabel(#locale)} + ' km'">8,0 km</span>
+                    <span class="record-time" th:if="${!fatta.hasDistance() and fatta.hasDuration()}"
+                          th:text="#{planned.minutes(${fatta.durationMin()})}">45 min</span>
+                    <span class="record-state" th:if="${!fatta.hasDistance() and !fatta.hasDuration()}">—</span>
+                </a>
+                <form class="record-erase" th:action="@{'/activities/' + ${fatta.id()} + '/delete'}" method="post">
+                    <input type="hidden" name="back" value="/planned">
+                    <button class="orb-x" type="submit"
+                            th:attr="data-confirm=#{activity.delete.confirm},aria-label=#{planned.delete}">
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                    </button>
+                </form>
+            </li>
+            </th:block>
+        </ul>
+        </th:block>
 
         <form id="agenda-moves" th:action="@{/planned/move}" method="post"></form>
         <div th:replace="~{fragments/save-bar :: floating('agenda-moves')}"></div>
     </details>
     </section>
 
+    <!--/*
+      ---------- le righe sotto la settimana ----------
+
+      Quello che si fa sulla settimana ma non e' la settimana, come righe (mock 03): i piani che si
+      sommano, come organizzi la settimana, chiedere una settimana al coach. Ognuna porta dove la
+      cosa si fa davvero - l'elenco dei piani, il foglio delle abitudini, la proposta su
+      /programmazione - invece di ripeterla qui.
+
+      LA SCHERMATA VUOTA sta in cima, ed e' la prima cosa che vede chi non ha ancora niente in
+      programma: la frase che dice cosa fare e la riga che porta al foglio «Nuova seduta». Solo quando
+      non c'e' niente ne' in settimana ne' fuori, e non sulla settimana scorsa, dove un + da toccare
+      non c'e' (prima diceva "non hai ancora programmato nulla" anche con la settimana piena, perche'
+      guardava solo l'elenco qui sotto).
+    */-->
+    <section class="card agenda-links"
+             th:with="vuota=${agendaWeekOffset >= 0 and #lists.isEmpty(planned)
+                             and #lists.isEmpty(agendaWeek.?[!sessions().isEmpty()])}">
+        <p class="muted agenda-empty" th:if="${vuota}" th:text="#{planned.empty}">
+            Nothing planned yet.
+        </p>
+        <ul class="record-list agenda-list">
+            <li class="record-tile agenda-row" th:if="${vuota}">
+                <a class="record-open" th:href="@{/programmazione(nuova='')} + '#nuova-seduta'">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{planned.new.open}">Plan a session</span>
+                        <span class="record-sub" th:text="#{weekly.heading}">Plan a week</span>
+                    </span>
+                </a>
+            </li>
+
+            <!--/*
+              ---------- da quanti piani vengono questi allenamenti ----------
+
+              "Piu' piani di allenamento generano piu' allenamenti che si sovrappongono agli altri."
+
+              E' QUESTA la pagina in cui il difetto si vede - un allenamento al giorno per un mese
+              intero - e senza questa riga era anche l'unica pagina che non lo poteva spiegare: un
+              piano abbandonato non compare da nessuna parte, quindi il calendario pieno sembrava una
+              cosa che l'atleta aveva fatto lui. La riga piccola dice che si SOMMANO, che e' la
+              ragione della richiesta.
+
+              DA DUE IN SU. Con un piano solo non c'e' niente da spiegare, e una riga che compare
+              sempre smette di essere letta proprio nel caso in cui serve. Non elimina niente da qui:
+              porta all'elenco dei piani, che e' l'unico posto in cui si elimina - due punti per la
+              stessa cosa distruttiva sono due modi di sbagliarsi.
+            */-->
+            <li class="record-tile agenda-row" th:if="${plansInAgenda != null and plansInAgenda > 1}">
+                <a class="record-open" th:href="@{/programma#piani}">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{planned.plans.manage}">Manage your plans</span>
+                        <span class="record-sub" th:text="#{planned.plans.count(${plansInAgenda})}">2 plans add up</span>
+                    </span>
+                </a>
+            </li>
+
+            <!--/*
+              ---------- come organizzi la settimana: la riga ----------
+
+              Era un paragrafo di tre frasi e un bottone che senza script non faceva niente. Adesso
+              e' una riga: la riga piccola dice in corto da dove viene la regola - "dal tuo storico"
+              o "scelto da te", la meta' che conta, e per questo le chiavi sono corte: a 360 punti i
+              puntini non la mangiano - e le tre frasi intere stanno in cima al foglio. Con lo script
+              apre il foglio (data-sheet-open); senza, ricarica l'agenda con ?abitudini, e il server
+              lo manda aperto. Niente ancora: il collegamento ricarica la pagina su cui si e' gia'.
+            */-->
+            <li class="record-tile agenda-row" id="abitudini">
+                <a class="record-open" data-sheet-open="week-habits"
+                   th:href="@{/planned(abitudini='',settimana=${agendaWeekOffset},mese=${monthOffset})}">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{planned.habits.open}">How you organise your week</span>
+                        <span class="record-sub" th:text="#{'planned.habits.short.' + ${habitsApart}}">Different days · from your history</span>
+                    </span>
+                </a>
+            </li>
+
+            <!--/*
+              ---------- chiedere una settimana al coach ----------
+
+              Una riga che porta alla cosa, su /programmazione, dove il bottone rosa "deve rimanere
+              cosi'". Non una seconda copia del modulo: spende un'interazione, e un solo posto in cui
+              la si spende e' un solo posto da tenere giusto. Con una proposta in attesa lo dice la
+              riga piccola, nell'accento: e' l'unica cosa della pagina che aspetta una decisione. Non
+              a destra: a 360 punti una colonna in piu' si prendeva il nome del comando.
+              L'ancora #propose sta la', ed e' anche dove atterra la chat (AppSection.AI_PLAN).
+            */-->
+            <li class="record-tile agenda-row" th:if="${canPropose}">
+                <a class="record-open" th:href="@{/programmazione#propose}">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{planned.propose.ask}">Ask Hybrx for a week</span>
+                        <span class="record-sub" th:unless="${proposal != null}"
+                              th:text="#{planned.propose.short}">You decide what goes in</span>
+                        <span class="record-sub agenda-state-on" th:if="${proposal != null}"
+                              th:text="#{planned.propose.waiting}">Proposal waiting</span>
+                    </span>
+                </a>
+            </li>
+        </ul>
+    </section>
     <!--/*
       ---------- la settimana sta SOPRA al calendario del mese ----------
 
@@ -936,8 +857,13 @@
                             + (${cell.hasEvent()} ? 'agenda-month-event ' : '')
                             + (${cell.sessions() > 0} ? 'agenda-month-busy' : '')">
 
-                    <!--/* Il giorno programmabile: un collegamento, con il conto delle sedute letto
-                         ad alta voce insieme alla data invece che come un numero da solo. */-->
+                    <!--/* Il giorno programmabile: un collegamento al foglio «Nuova seduta» di
+                         /programmazione, aperto su quel giorno (?nuova=GIORNO) - lo stesso del + della
+                         settimana. Un collegamento e non uno script: un calendario che si accende solo a
+                         file arrivato non serve a chi ha la rete lenta. Il conto delle sedute si legge ad
+                         alta voce insieme alla data invece che come un numero da solo. I giorni passati
+                         senza una data segnata non sono collegamenti - non si programma all'indietro - e
+                         nemmeno bottoni finti: sono testo. */-->
                     <!--/*
                       UNA CASELLA CON UNA DATA SEGNATA PORTA A QUELLA DATA, non al modulo delle
                       sedute: "anche toccando dal calendario del mese deve aprirmi un form per
@@ -957,7 +883,7 @@
                     </a>
 
                     <a th:if="${cell.isPlannable() and !cell.hasEvent()}"
-                       th:href="@{/programmazione(day=${cell.isoDay()})} + '#programma'"
+                       th:href="@{/programmazione(nuova=${cell.isoDay()})} + '#nuova-seduta'"
                        th:attr="aria-label=${cell.isoDay()}
                                 + (${cell.sessions() > 0} ? ' - ' + ${cell.sessions()} : '')">
                         <span class="agenda-month-num" th:text="${cell.number()}">22</span>
@@ -975,96 +901,77 @@
 
     </section>
 
+    <!--/*
+      ---------- fuori da questa settimana ----------
 
+      Quello che la griglia non disegna: le sedute oltre la settimana in pagina (fino a un mese
+      avanti) e quelle rimaste indietro prima di lunedi', ne' fatte ne' saltate - la riga piu' utile
+      della pagina, e l'unica che una griglia della settimana non puo' mostrare. Una seduta che la
+      griglia in pagina disegna non si ripete qui: lo decide PlannedSessionService.outsideTheWeek
+      sulla settimana in pagina, ed e' la risposta a Davide - "ripete le stesse cose" - anche
+      sfogliando.
 
+      RIGHE COME QUELLE DELLA HOME: la casella con il giorno e il mese (e l'anno sotto quando non e'
+      quest'anno: a dicembre l'elenco arriva a gennaio), il nome della scheda o la disciplina, sotto
+      la riga piccola - "domani" o il giorno corto, lo stato quando non e' "in programma", i minuti
+      se a destra ci sono i chilometri, l'ora - e a destra il numero, o lo stato dove un numero non
+      c'e'. La X per eliminarla, con la sua domanda.
 
-    <div class="card">
-        <p class="muted" th:if="${#lists.isEmpty(planned)}" th:text="#{planned.empty}">
-            Nothing planned yet.
-        </p>
-
-        <ul class="planned-list" th:unless="${#lists.isEmpty(planned)}">
-            <!--/*
-              planned-is-today draws a coloured edge down the row. Two classes rather than one
-              because they say different things: the state classes below say how the session ended,
-              and this says which row is the one being asked about right now - so an athlete finds
-              today without reading seven dates. It applies to a finished session too: "today, done"
-              is worth seeing at a glance.
-            */-->
-            <li th:each="entry : ${planned}" class="planned-item"
-                th:classappend="${entry.isDone()} ? 'planned-done'
-                                : (${entry.isOverdue(today)} ? 'planned-missed'
-                                : (${entry.isOpen()} ? '' : 'planned-skipped'))
-                                + (${entry.isToday(today)} ? ' planned-is-today' : '')">
-
-                <!--/*
-                  The day reads as a day. "giovedì 14/08" rather than a bare date, because the
-                  question this page answers is which day of the week is free - and the weekday name
-                  comes from the athlete's own locale rather than from eight message keys per
-                  language.
-                */-->
-                <div class="planned-when">
-                    <span class="planned-day" th:text="${entry.dayName(#locale)}">Thursday</span>
-                    <span class="planned-date" th:text="${entry.dayLabel()}">14/08</span>
-                    <span class="planned-time" th:if="${entry.hasTime()}"
-                          th:text="${entry.timeLabel()}">18:30</span>
-                    <span class="planned-near" th:if="${entry.nearnessKey(today) != null}"
-                          th:text="#{${entry.nearnessKey(today)}}">today</span>
-                </div>
-
-                <div class="planned-what">
-                    <span class="planned-sport"
-                          th:text="#{'sport.' + ${entry.sportSuffix()}}">Running</span>
-                    <span class="planned-figure" th:if="${entry.hasDistance() and !entry.hasSplit()}"
-                          th:text="${entry.distanceLabel(#locale)} + ' km'">8 km</span>
-                    <span class="planned-figure" th:if="${entry.hasSplit()}"
-                          th:text="#{planned.km.total(${entry.distanceLabel(#locale)})}">8 km in total</span>
-                    <span class="planned-figure" th:if="${entry.hasDuration()}"
-                          th:text="#{planned.minutes(${entry.durationMin()})}">60 min</span>
-                    <span class="planned-plan" th:if="${entry.hasPlan()}"
-                          th:text="${entry.planName()}">Push Day</span>
-                </div>
-
-                <p class="muted planned-note" th:if="${entry.hasSplit()}"
-                   th:text="#{planned.warmUp(${entry.warmUpKmLabel(#locale)})}">2 km warm-up</p>
-                <p class="muted planned-note" th:if="${entry.hasNote()}"
-                   th:text="${entry.note()}">Trail shoes.</p>
-                <p class="muted planned-note" th:if="${entry.hasSplit()}"
-                   th:text="#{planned.coolDown(${entry.warmUpKmLabel(#locale)})}">2 km cool-down</p>
-
-                <!--/*
-                  What became of it. Done is set by the application when a matching workout lands, so
-                  it is stated rather than offered; the other two are the athlete's own decisions.
-                */-->
-                <!--/*
-                  Done, and what was actually recorded beside it. The comparison is the point of the
-                  line: "8 km planned" is what they meant to do and "7.2 km" is what happened, and
-                  only the two together say anything. The percentage appears only where the plan
-                  carried a number to compare against - "100% of a session described as legs" is not
-                  a fact about anything.
-                */-->
-                <p class="planned-status planned-status-done" th:if="${entry.isDone()}">
-                    <span th:text="#{planned.status.done}">Done</span>
-                    <span class="planned-actual" th:if="${entry.hasActual()}">
-                        <span th:if="${entry.actualKm() != null}"
-                              th:text="${entry.actualDistanceLabel(#locale)} + ' km'">7.2 km</span>
-                        <span th:if="${entry.actualMin() != null}"
-                              th:text="#{planned.minutes(${entry.actualMin()})}">52 min</span>
-                        <span class="planned-percent" th:if="${entry.percentOfPlan() != null}"
-                              th:text="${entry.percentOfPlan()} + '%'">90%</span>
+      UN TOCCO APRE IL SUO PANNELLO SOTTO LA RIGA, lo stesso delle sedute della settimana e dello
+      stesso gruppo di radio: la riga e' l'etichetta, e il pannello si apre dentro la tessera, a tutta
+      larghezza. Senza la tendina "sposta": una seduta fuori settimana si sposta di giorno da
+      «Modifica», perche' i giorni di questa settimana non sono i suoi.
+    */-->
+    <section class="card agenda-outside" id="fuori" th:unless="${#lists.isEmpty(planned)}">
+        <h2 class="card-h" th:text="#{planned.outside.heading}">Outside this week</h2>
+        <ul class="record-list agenda-list">
+            <li class="record-tile agenda-row" th:each="entry : ${planned}"
+                th:with="stato=${entry.isDone()} ? 'done' : (${entry.isOverdue(today)} ? 'missed'
+                                : (${entry.isOpen()} ? null : 'skipped')),
+                         numero=${entry.hasDistance() or entry.hasDuration()}">
+                <label class="record-open" th:for="'manage-' + ${entry.id()}">
+                    <span class="record-ico record-ico-day">
+                        <b aria-hidden="true" th:text="${entry.dayNumber()}">12</b>
+                        <span aria-hidden="true" th:text="${entry.monthLabel(#locale)}">OCT</span>
+                        <span aria-hidden="true" th:if="${entry.yearLabel(today) != null}"
+                              th:text="${entry.yearLabel(today)}">2027</span>
                     </span>
-                </p>
-                <p class="planned-status planned-status-missed" th:if="${entry.isOverdue(today)}"
-                   th:text="#{planned.status.missed}">Not recorded</p>
-                <p class="planned-status" th:if="${!entry.isOpen() and !entry.isDone()}"
-                   th:text="#{planned.status.skipped}">Skipped</p>
-
-                <th:block th:replace="~{fragments/planned-actions :: actions(${entry}, ${sports}, ${plans})}"></th:block>
+                    <span class="record-head">
+                        <span class="record-what"
+                              th:text="${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}}">Corsa</span>
+                        <span class="record-sub agenda-row-sub">
+                            <span aria-hidden="true" th:if="${entry.nearnessKey(today) != null}"
+                                  th:text="#{${entry.nearnessKey(today)}}">domani</span>
+                            <span aria-hidden="true" th:unless="${entry.nearnessKey(today) != null}"
+                                  th:text="${entry.dayShort(#locale)}">gio</span>
+                            <span th:if="${numero and stato != null}"
+                                  th:classappend="'agenda-state-' + ${stato}"
+                                  th:text="#{'planned.status.' + ${stato}}">Done</span>
+                            <span th:if="${entry.hasPlan()}" th:text="#{'sport.' + ${entry.sportSuffix()}}">Palestra</span>
+                            <span th:if="${entry.hasDistance() and entry.hasDuration()}"
+                                  th:text="#{planned.minutes(${entry.durationMin()})}">45 min</span>
+                            <span th:if="${entry.hasTime()}" th:text="${entry.timeLabel()}">18:30</span>
+                            <span class="sr-only" th:text="${entry.dayName(#locale)} + ' ' + ${entry.dayLabel()}">giovedì 12/10</span>
+                        </span>
+                    </span>
+                    <span class="record-time" th:if="${entry.hasDistance()}"
+                          th:text="${entry.distanceLabel(#locale)} + ' km'">8 km</span>
+                    <span class="record-time" th:if="${!entry.hasDistance() and entry.hasDuration()}"
+                          th:text="#{planned.minutes(${entry.durationMin()})}">45 min</span>
+                    <span class="record-state" th:unless="${numero}"
+                          th:classappend="${stato != null} ? 'agenda-state-' + ${stato} : 'agenda-state-on'"
+                          th:text="${stato != null} ? #{'planned.status.' + ${stato}} : #{planned.status.open}">Planned</span>
+                </label>
+                <form class="record-erase" th:action="@{'/planned/' + ${entry.id()} + '/delete'}" method="post">
+                    <button class="orb-x" type="submit"
+                            th:attr="data-confirm=#{planned.deleteConfirm},aria-label=#{planned.delete}">
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                    </button>
+                </form>
+                <th:block th:replace="~{fragments/planned-actions :: panel(${entry}, null)}"></th:block>
             </li>
         </ul>
-    </div>
-
-
+    </section>
 </main>
 
 <!--/*

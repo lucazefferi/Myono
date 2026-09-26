@@ -192,6 +192,18 @@
     if (!marcato || typeof marcato.showModal !== 'function') return;
     marcato.removeAttribute('open');
     marcato.showModal();
+    // E l'indirizzo perde il parametro che l'ha aperto (?abitudini, ?nuova): ricaricando, o tornando
+    // dopo averlo chiuso, il foglio non si riapre da solo. Quale parametro lo dice il server sul
+    // foglio (data-sheet-autoopen-drop), non un elenco qui. Il check-up fa lo stesso con ?compila
+    // in checkin.js.
+    var via = marcato.getAttribute('data-sheet-autoopen-drop');
+    if (via && window.history && typeof window.history.replaceState === 'function') {
+      var qui = new URL(window.location.href);
+      if (qui.searchParams.has(via)) {
+        qui.searchParams.delete(via);
+        window.history.replaceState(window.history.state, '', qui.pathname + qui.search + qui.hash);
+      }
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -2766,8 +2778,11 @@
  * l'evidenziazione con.
  *
  * Su "change" del gruppo e non sul click delle etichette: il gruppo cambia anche
- * per il "chiudi editor", per la tastiera e per il ritorno indietro del browser,
- * e un ascoltatore sui click li perderebbe tutti e tre.
+ * per la X che chiude, per la tastiera e per il ritorno indietro del browser, e un
+ * ascoltatore sui click li perderebbe tutti e tre. SUL DOCUMENTO e non sulla
+ * scheda sotto la griglia: il gruppo ha anche i pannelli delle sedute fuori da
+ * questa settimana (taglio 3), e aprirne uno manda il "change" soltanto a lui -
+ * il cerchio della settimana restava acceso sotto un altro pannello.
  * ------------------------------------------------------------------------- */
 (function () {
   var panels = document.querySelector('.agenda-panels');
@@ -2777,7 +2792,7 @@
   }
 
   function show() {
-    var open = panels.querySelector('.agenda-manage-toggle:checked');
+    var open = document.querySelector('.agenda-manage-toggle:checked');
     var id = open ? open.dataset.session : null;
     week.querySelectorAll('.agenda-item.is-editing').forEach(function (item) {
       if (item.dataset.session !== id) {
@@ -2793,7 +2808,11 @@
     }
   }
 
-  panels.addEventListener('change', show);
+  document.addEventListener('change', function (event) {
+    if (event.target.matches && event.target.matches('.agenda-manage-toggle')) {
+      show();
+    }
+  });
   // E all'arrivo: tornando indietro il browser ripristina i radio com'erano, e
   // senza questa riga il cerchio resterebbe spento sotto un pannello aperto.
   show();
@@ -4172,6 +4191,10 @@
   'use strict';
 
   function conProgramma(form) {
+    // Il foglio «Nuova seduta» (/programmazione) ha sempre tutti e due i suoi passi: lo dice un
+    // attributo messo dal server, non l'assenza di data-plan-kinds - si nasconde quello che e'
+    // marcato, non quello che capita di avere la forma dell'unico caso che si vede.
+    if (form.hasAttribute('data-event-steps-all')) return true;
     var tipi = (form.getAttribute('data-plan-kinds') || '').split(',');
     var scelto = form.querySelector('input[data-event-kind]:checked');
     return !!scelto && tipi.indexOf(scelto.value) >= 0;
@@ -4435,6 +4458,46 @@
   document.addEventListener('DOMContentLoaded', prepara);
   document.body.addEventListener('htmx:afterSwap', prepara);
   prepara();
+})();
+
+
+/* ---------------------------------------------------------------------------
+ * Il giorno del foglio «Nuova seduta»: le pastiglie scrivono il campo data.
+ *
+ * Il giorno che il server legge e' uno solo, il campo data (name="day"), com'era nel
+ * modulo di prima. Le pastiglie dei giorni non passati della settimana (mock 04) sono
+ * una scorciatoia: sceglierne una scrive il campo, e scrivere il campo accende la
+ * pastiglia con quel giorno - o nessuna, per un giorno fuori da questa settimana.
+ * Non partono con il modulo (form= verso un modulo che non c'e'), quindi nessun
+ * "day" doppio. Senza script non si vedono (app.css), e il campo basta.
+ *
+ * I giorni viaggiano sul markup (value delle pastiglie): nessun elenco qui.
+ * ------------------------------------------------------------------------- */
+(function () {
+  'use strict';
+
+  function accendi(campo) {
+    document.querySelectorAll('input[name="dayPick"]').forEach(function (pastiglia) {
+      pastiglia.checked = pastiglia.value === campo.value;
+    });
+  }
+
+  document.addEventListener('change', function (event) {
+    var scelta = event.target;
+    if (!scelta.matches) return;
+    if (scelta.matches('input[name="dayPick"]')) {
+      var campo = document.getElementById('new-session-day');
+      if (!campo) return;
+      campo.value = scelta.value;
+      // Il campo e' cambiato: la frase d'errore sotto di lui, se c'era, non vale piu'.
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+    } else if (scelta.id === 'new-session-day') {
+      accendi(scelta);
+    }
+  });
+  document.addEventListener('input', function (event) {
+    if (event.target.id === 'new-session-day') accendi(event.target);
+  });
 })();
 
 

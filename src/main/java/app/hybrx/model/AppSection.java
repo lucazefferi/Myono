@@ -6,7 +6,9 @@ import java.util.Optional;
 public enum AppSection {
     GOALS("/goals", "chat.link.goals"),
     SCHEDULED("/planned", "chat.link.week"),
-    AI_PLAN("/planned#propose", "chat.link.aiPlan"),
+    // "Piano di allenamento AI": la proposta del coach sta su /programmazione dal 14/09, e #propose e'
+    // lì (il bottone o la settimana proposta). Portava a /planned#propose, un'ancora che non c'era più.
+    AI_PLAN("/programmazione#propose", "chat.link.aiPlan"),
     GYM_PLANS("/plans", "chat.link.gym"),
     HISTORY("/sessions", "chat.link.history"),
     DIET("/diet", "chat.link.diet"),

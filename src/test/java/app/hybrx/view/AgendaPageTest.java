@@ -100,13 +100,17 @@ class AgendaPageTest {
                 .as("una casella con un evento porta all'evento, anche nel passato")
                 .contains("th:if=\"${cell.hasEvent()}\"")
                 .contains("@{/events(edit=${cell.eventId()})}");
-        // La casella porta su /programmazione, dove il modulo si e' trasferito con la divisione, e
-        // porta il giorno con se': una casella che aprisse un modulo vuoto sarebbe una casella che
-        // fa battere di nuovo la data appena toccata.
-        assertThat(page).contains("@{/programmazione(day=${cell.isoDay()})}");
-        assertThat(read(WEEKLY))
-                .as("and the form opens on the day that was tapped")
-                .contains("th:value=\"${chosenDay}\"");
+        // La casella porta al foglio «Nuova seduta» su /programmazione, dove l'inserimento a mano si
+        // e' trasferito con la divisione (dal 26/09 e' un foglio a due passi), e porta il giorno con
+        // se': una casella che aprisse un modulo vuoto sarebbe una casella che fa battere di nuovo la
+        // data appena toccata. Resa, non letta: e' l'indirizzo che la pagina scrive a contare.
+        String rendered = AgendaPages.planned(model -> { });
+        assertThat(rendered).contains("href=\"/programmazione?nuova="
+                + AgendaPages.OGGI.plusDays(1) + "#nuova-seduta\"");
+        assertThat(AgendaPages.element(AgendaPages.weekly(model -> model.put("chosenDay",
+                        AgendaPages.OGGI.plusDays(1).toString())), "id=\"new-session-day\""))
+                .as("and the sheet opens on the day that was tapped")
+                .contains("value=\"" + AgendaPages.OGGI.plusDays(1) + "\"");
         // ---------- l'ordine si e' rovesciato, ed e' la seconda volta ----------
         //
         // Il calendario era salito in cima quando era ancora la MAPPA del mese e la settimana era
@@ -125,11 +129,11 @@ class AgendaPageTest {
                 .as("la settimana apre la pagina, e il calendario del mese sta sotto")
                 .isGreaterThan(0)
                 .isLessThan(page.indexOf("class=\"agenda-month\""));
-        // Il modulo non e' piu' sotto il calendario: e' su /programmazione, dove la casella porta.
-        // Quello che resta da tenere fermo e' che ci sia, e che accetti il giorno arrivato di la'.
+        // Il modulo non e' piu' sotto il calendario: e' il foglio di /programmazione, dove la casella
+        // porta. Quello che resta da tenere fermo e' che ci sia, e che accetti il giorno arrivato di la'.
         assertThat(read(WEEKLY))
-                .as("and the form is where the tapped day lands")
-                .contains("class=\"planned-form\"");
+                .as("and the sheet is where the tapped day lands")
+                .contains("id=\"new-session\"");
         assertThat(read(Path.of(
                 "src/main/java/app/hybrx/controller/PlannedSessionController.java")))
                 .as("read back as a date, so nothing else can reach the field")
@@ -192,8 +196,9 @@ class AgendaPageTest {
         int fold = weekly.indexOf("class=\"propose-card\"");
         assertThat(fold).as("the fold").isGreaterThan(0);
         assertThat(fold)
-                .as("prima del modulo per scrivere una seduta a mano: chiedere viene prima di battere")
-                .isLessThan(weekly.indexOf("class=\"planned-form\""));
+                .as("prima del comando che apre il foglio per scrivere una seduta a mano: chiedere"
+                        + " viene prima di battere")
+                .isLessThan(weekly.indexOf("id=\"nuova-seduta\""));
         page = weekly;
         // Da chiusa la riga E' il bottone rosa, non una riga di intestazione: "il bottone deve
         // rimanere cosi'". Aperta smette di esserlo, e il rosa resta solo su quello che invia.
@@ -282,30 +287,27 @@ class AgendaPageTest {
      * One session, one place on the page.
      *
      * <p>The grid and the list were the same sessions, one under the other, and only the list could
-     * be acted on. They are split by which days they cover — the grid owns the week, the list holds
-     * what falls outside it — and the actions moved into a fragment so that splitting them costs the
-     * athlete nothing.
+     * be acted on. They are split by which days they cover — the grid owns the week on the page, the
+     * list holds what falls outside it (NothingOnTheAgendaIsDrawnTwiceTest keeps the split when the
+     * week is browsed) — and both open the same panel, from one fragment, so that splitting them
+     * costs the athlete nothing.
      */
     @Test
     @DisplayName("the list holds only what the grid cannot show, and both can act on a session")
     void nothingIsDrawnTwice() throws IOException {
-        assertThat(read(SERVICE))
-                .as("the list is the remainder: beyond the grid, or unresolved before this Monday")
-                .contains("public List<PlannedSessionView> outsideTheWeek(UUID userId)")
-                .contains("session.plannedOn().isAfter(lastOnGrid)")
-                .contains("session.plannedOn().isBefore(week.monday())");
         assertThat(read(Path.of(
                 "src/main/java/app/hybrx/controller/PlannedSessionController.java")))
-                .as("and the page is given that, not the whole agenda")
-                .contains("planned.outsideTheWeek(user.id())");
+                .as("the page is given the remainder of the week it shows, not the whole agenda")
+                .contains("planned.outsideTheWeek(user.id(), week)");
 
         String page = read(PAGE);
         assertThat(page)
-                .as("both places render the same controls from one definition")
-                .contains("~{fragments/planned-actions :: actions(${booked}, ${sports}, ${plans})}")
-                .contains("~{fragments/planned-actions :: actions(${entry}, ${sports}, ${plans})}");
+                .as("both places render the same panel from one definition")
+                .contains("~{fragments/planned-actions :: panel(${booked}, ${agendaWeek})}")
+                .contains("~{fragments/planned-actions :: panel(${entry}, null)}");
         assertThat(read(ACTIONS))
-                .as("skip, put back, delete and correct - all four, in the fragment")
+                .as("and the panel carries the controls: skip, put back, delete and correct")
+                .contains("~{fragments/planned-actions :: actions(${entry}, ${sports}, ${plans})}")
                 .contains("'/skip'").contains("'/reopen'").contains("'/delete'")
                 .contains("class=\"planned-edit\"");
         assertThat(read(ACTIONS))

@@ -74,6 +74,12 @@ mandare a capo.
   cosi' se ne va con lui invece di pendere («FRA 38 GIORNI ·»). Un comando della riga («Modifica»)
   o il suo risultato stanno in coda alla riga piccola, allineati a destra, e non in una colonna
   accanto alla X: li' si prendevano il nome («Hyrox Mila…» a 360 punti, 26/09).
+- **L'agenda e' allineata dal 26/09** (`.record-tile.agenda-row`): gli allenamenti registrati, le
+  righe dei collegamenti, le sedute fuori settimana. Una riga che apre un pannello nella pagina e non
+  un'altra pagina e' un `<label>` per il radio del pannello: le etichette sono maiuscole e spaziate
+  per la regola dei moduli, e la riga lo annulla. E una riga che porta altrove non ha la freccia a
+  destra quando il nome non ci starebbe: misurato a 360, «Chiedi una settimana a Hybrx» chiedeva 220
+  punti e ne aveva 186.
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno
@@ -98,6 +104,13 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   scambio HTMX.
 - **Due moduli in un foglio sono fratelli, mai annidati**, e il salva in fondo manda il suo per
   attributo (`form="..."`), perche' la barra sta sotto al corpo che scorre.
+- **Un foglio che il server manda aperto dice come si chiude senza script, e cosa togliere
+  dall'indirizzo.** Senza script la X-bottone non chiude niente (`checkin.css` la nasconde), quindi
+  dove un foglio arriva aperto da un parametro la X e' un collegamento (`<a class="orb-x"
+  data-sheet-close>`) alla pagina senza quel parametro; e il foglio porta
+  `data-sheet-autoopen-drop="parametro"`, che `app.js` toglie dall'indirizzo quando lo apre, cosi'
+  ricaricando non si riapre (le abitudini e «Nuova seduta» dell'agenda, 26/09). Un foglio aperto per
+  volta: il server ne sceglie uno (`openSheet`) e ogni `<dialog>` lo confronta con il proprio id.
 
 **Un foglio a passi e' un foglio solo, completo nel markup.** Il primo e' «Fissa una gara o un
 evento» (`fragments/athlete-events :: eventSheet`, 25/09): tre `fieldset.event-step`, un modulo, due

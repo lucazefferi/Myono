@@ -82,11 +82,25 @@ class ADoneSessionStaysOnItsDayTest {
         assertThat(open.getPlannedOn()).isEqualTo(TODAY.plusDays(1));
     }
 
+    /**
+     * Resa, dal taglio 3 (26/09): la tendina e «Sposta» stanno nel frammento del pannello, e una
+     * lettura del sorgente di una pagina che non li contiene piu' restava verde per la ragione
+     * sbagliata.
+     */
     @Test
     @DisplayName("e l'agenda non la offre: niente tendina, niente «Sposta», niente trascinamento")
     void theAgendaDoesNotOfferIt() throws IOException {
-        String page = Files.readString(Path.of("src/main/resources/templates/training/planned.html"));
-        assertThat(page).contains("th:unless=\"${booked.isDone()}\"");
+        app.hybrx.dto.PlannedSessionView fatta = new app.hybrx.dto.PlannedSessionView(
+                UUID.randomUUID(), SportType.RUNNING, app.hybrx.view.AgendaPages.OGGI, null,
+                null, (short) 40, null, null, null, app.hybrx.model.PlannedStatus.DONE, null, 41);
+        String page = app.hybrx.view.AgendaPages.planned(model -> model.put("agendaWeek",
+                app.hybrx.view.AgendaPages.settimana(fatta)));
+        String panel = app.hybrx.view.AgendaPages.element(page, "id=\"seduta-" + fatta.id() + "\"");
+        assertThat(panel).isNotEmpty()
+                .doesNotContain("<select id=\"to-")
+                .doesNotContain("class=\"agenda-move\"");
+        assertThat(page).as("e nessun campo del giorno da riscrivere trascinando")
+                .doesNotContain("name=\"day-" + fatta.id() + "\"");
         String script = Files.readString(Path.of("src/main/resources/static/js/app.js"));
         assertThat(script).contains("item.classList.contains('agenda-item-done')");
     }

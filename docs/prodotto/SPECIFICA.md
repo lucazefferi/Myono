@@ -780,8 +780,18 @@ informativo senza vendor lock-in.
 
 ### RF-15 — Agenda e sedute programmate
 
-- Sette righe, una per giorno, con quello che è in programma; una seduta si sposta fra i giorni, si
-  salta o si riapre.
+- La settimana in sette colonne, da lunedì a domenica, con quello che è in programma e, nei giorni
+  passati, quello che è successo; si sfoglia con le frecce. Una seduta si sposta fra i giorni
+  (trascinando il suo cerchio, o dalla sua scheda), si salta, si riapre, si corregge, si elimina:
+  tutto dalla sua scheda, un pannello sotto la settimana che si apre toccando il cerchio. Una seduta
+  nuova si scrive nel foglio «Nuova seduta» di `/programmazione`, dove portano il + di ogni giorno e
+  la casella libera del mese. [v4.24]
+> **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno»: la settimana è a sette colonne dal
+> 21/09. E l'agenda è la schermata 03 del mock mobile: gli elenchi sono righe (gli allenamenti
+> registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Hybrx», le sedute fuori
+> da questa settimana), la scheda di una seduta è disegnata come il foglio 03b ma resta un pannello
+> sotto la settimana, e il modulo lungo di `/programmazione` è il foglio «Nuova seduta» a due passi
+> (mock 04). Il dettaglio e il perché in `docs/DECISIONI.md`, 2026-09-26 (3).
 - **Proposta di una settimana scritta dal coach**, limitata alle discipline dichiarate e accettabile
   in blocco o da scartare: niente entra nel piano finché non si accetta.
 - Una disciplina programmata e non fatta resta segnata.
@@ -815,10 +825,15 @@ informativo senza vendor lock-in.
 > lungo, corsa compromessa) la home avvisa, e la seduta si apre con un riquadro che propone di
 > togliere per oggi o di sostituire con un'alternativa più leggera; vale per quella seduta e la
 > scheda non cambia (`workout_exercise_notes.left_out`, `replaced_from`).
-- **[v1.1] Ordine della pagina:** la settimana proposta, poi la settimana in corso, poi il
-  calendario e il modulo manuale. La proposta è l'unica cosa della pagina che chiede una decisione, e
+- **[v1.1] Ordine delle pagine:** su `/programmazione` la settimana proposta (o il comando che la
+  chiede) viene prima dell'inserimento a mano: la proposta è l'unica cosa che chiede una decisione, e
   stava in fondo — dopo che la pagina aveva già invitato a programmare a mano ciò che il coach stava
-  per proporre.
+  per proporre. Su `/planned` la settimana, poi le righe (i piani, le abitudini, chiedere una
+  settimana), poi il mese, poi le sedute fuori da questa settimana. [v4.24]
+> **[v4.24] (2026-09-26)** Diceva «la settimana proposta, poi la settimana in corso, poi il
+> calendario e il modulo manuale»: era l'ordine di quando `/planned` faceva tutto. Dal 14/09 la
+> pagina è divisa in due (l'agenda e `/programmazione`), e il modulo manuale è dal 26/09 il foglio
+> «Nuova seduta» di `/programmazione`.
 
 ### RF-16 — Peso e RF-17 — Scheda alimentare
 
@@ -2315,7 +2330,8 @@ modifica di dipendenza+config, non di codice.
 | **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato | USER (owner) |
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro) | USER (owner) |
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato | USER (owner) |
-| **[v1.1]** `/planned` | training/* | Agenda dei sette giorni e proposta della settimana | USER |
+| **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana | USER |
+| **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta, e il foglio «Nuova seduta» (`?nuova=GIORNO` lo apre su quel giorno) | USER |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio | USER |
 | **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti | USER |
@@ -2414,6 +2430,13 @@ modifica di dipendenza+config, non di codice.
 > gara o un test da domani in poi, non più per una di oggi. **Il check-up** ha sulla home due porte
 > (RF-21), e `GET /check-up?compila=true` manda il foglio già aperto, come un salvataggio respinto.
 > Il comando delle date nella carta della settimana dice «Fissa una gara o un evento».
+
+> **[v4.24] (2026-09-26)** **L'agenda è la schermata 03 del mock** (RF-15). Fuori dall'agenda cambia
+> questo: il + di un giorno e la casella del mese portano a `/programmazione?nuova=GIORNO`, dove il
+> foglio «Nuova seduta» arriva aperto (era `?day=` e un modulo); un invio respinto torna con il foglio
+> aperto e la frase dentro, e un errore di «Modifica» o «Sposta» torna dentro alla scheda della sua
+> seduta; «Piano di allenamento AI» nella chat porta a `/programmazione#propose`. La tabella qui
+> sopra aveva una riga sola per le due pagine: ora sono due.
 
 > **[v2.9] (2026-09-22)** **Anche lo storico allenamenti è fatto di tessere.** Le righe
 > `.plan-card-*` con i comandi nell'angolo sono diventate la tessera degli altri storici: sagoma

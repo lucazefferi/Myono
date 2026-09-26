@@ -36,8 +36,6 @@ class PostWorkoutAssessmentTest {
             Path.of("src/main/java/app/hybrx/service/DashboardCommentService.java");
     private static final Path SERVICE =
             Path.of("src/main/java/app/hybrx/service/PlannedSessionService.java");
-    private static final Path AGENDA =
-            Path.of("src/main/resources/templates/training/planned.html");
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final LocalDate TODAY = LocalDate.of(2026, 8, 13);
@@ -107,17 +105,36 @@ class PostWorkoutAssessmentTest {
 
     // ---------- what the athlete sees ----------
 
-    /** The agenda puts the two figures on one line, which is the only way either means anything. */
+    /**
+     * The agenda puts the two figures on one line, which is the only way either means anything.
+     *
+     * <p>Rendered, since the 26/09: the figures moved from the list to the session's panel (taglio
+     * 3), and a source scan for three expressions would stay green on a panel that never shows them.
+     */
     @Test
     @DisplayName("the agenda shows what was recorded beside what was planned")
-    void theAgendaShowsBoth() throws IOException {
-        String agenda = read(AGENDA);
+    void theAgendaShowsBoth() {
+        app.hybrx.dto.PlannedSessionView run = new app.hybrx.dto.PlannedSessionView(
+                java.util.UUID.randomUUID(), app.hybrx.model.SportType.RUNNING,
+                app.hybrx.view.AgendaPages.OGGI, null, new BigDecimal("8.0"), (short) 45, null, null,
+                null, app.hybrx.model.PlannedStatus.DONE, new BigDecimal("7.2"), 52);
+        app.hybrx.dto.PlannedSessionView gym = new app.hybrx.dto.PlannedSessionView(
+                java.util.UUID.randomUUID(), app.hybrx.model.SportType.STRENGTH,
+                app.hybrx.view.AgendaPages.OGGI.plusDays(1), null, null, null, null, null,
+                null, app.hybrx.model.PlannedStatus.DONE, null, 50);
+        String page = app.hybrx.view.AgendaPages.planned(model -> model.put("agendaWeek",
+                app.hybrx.view.AgendaPages.settimana(run, gym)));
 
-        assertThat(agenda).contains("entry.hasActual()");
-        assertThat(agenda).contains("entry.actualDistanceLabel(#locale)");
-        assertThat(agenda)
+        String state = app.hybrx.view.AgendaPages.element(
+                app.hybrx.view.AgendaPages.element(page, "id=\"seduta-" + run.id() + "\""),
+                "agenda-sheet-state");
+        assertThat(state).contains("Fatta").contains("7,2 km").contains("52 min").contains("90%");
+        assertThat(app.hybrx.view.AgendaPages.element(
+                        app.hybrx.view.AgendaPages.element(page, "id=\"seduta-" + gym.id() + "\""),
+                        "agenda-sheet-state"))
                 .as("and the percentage only where there was a figure to compare against")
-                .contains("th:if=\"${entry.percentOfPlan() != null}\"");
+                .contains("50 min")
+                .doesNotContain("%");
     }
 
     /**

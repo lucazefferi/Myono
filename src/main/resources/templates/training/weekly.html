@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Programmare una settimana: chiederla a Hybrx, o scriverla a mano.
+  Programmare una settimana: chiederla a Hybrx, o scriverla a mano nel foglio «Nuova seduta».
 
   NATA SPEZZANDO /planned IN DUE. Quella pagina faceva quattro cose - il calendario del mese, la
   settimana con gli spostamenti, la proposta del coach e l'inserimento manuale - e le prime due
@@ -13,8 +13,13 @@
   aggiunge una seduta invita a guardare invece che a scrivere, e chi arriva qui ha gia' deciso di
   scrivere - ci e' arrivato da una voce di menu che lo dice.
 
+  SCRIVERLA A MANO E' UN FOGLIO, dal 26/09 (mock 04): «Nuova seduta», due passi, aperto dal comando
+  di questa pagina o arrivando dal + di un giorno e dalla casella libera del mese dell'agenda
+  (?nuova=GIORNO). Il mock lo apre sull'agenda; la divisione chiesta qui sopra lo tiene qui.
+
   Niente script e niente stile in linea, come ovunque: la Content-Security-Policy e' script-src
-  'self'; style-src 'self', e tutti e due sparirebbero senza una parola.
+  'self'; style-src 'self', e tutti e due sparirebbero senza una parola. Senza script il foglio
+  funziona: si vedono i due passi, e il server lo manda aperto come un pannello sotto il comando.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -25,16 +30,15 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/planned})}">Back.</div>
 
-    <div class="card">
+    <!--/* La testata della pagina, fuori da ogni carta, come /programma e l'agenda (.page-top). Gli
+         avvisi stanno qui sotto; l'errore di una seduta scritta a mano sta nel suo foglio. */-->
+    <header class="page-top">
         <h1 class="page-title" th:text="#{weekly.heading}">Plan a week</h1>
-        <p class="muted" th:text="#{weekly.intro}">
-            Ask Hybrx for a week, or write the sessions yourself.
-        </p>
-
-        <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
-        <div class="alert alert-error" th:if="${plannedError}" th:text="#{${plannedError}}">
-            Something was wrong.
-        </div>
+        <p class="muted" th:text="#{weekly.intro}">Ask Hybrx for a week, or write the sessions yourself.</p>
+    </header>
+    <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
+    <div class="alert alert-error" th:if="${plannedError}" th:text="#{${plannedError}}">
+        Something was wrong.
     </div>
 
 
@@ -352,84 +356,180 @@
     </section>
 
     <!--/*
-      ---------- scriverla a mano ----------
+      ---------- scriverla a mano: il foglio «Nuova seduta» ----------
 
-      Era dentro la carta della settimana, su /planned, sotto le sette righe. Sta qui perche'
-      e' l'altra meta' della stessa domanda - cosa metto in settimana - e perche' li' era
-      l'ultima cosa di una carta che parlava d'altro: chi vuole aggiungere una seduta a mano
-      doveva scorrere sette righe e una barra di salvataggio per trovarla.
+      Il modulo lungo di questa carta - giorno e ora con il selettore del telefono, disciplina a
+      tendina, chilometri, durata, scheda, nota - e' diventato il foglio del mock 04, a due passi:
+      prima che cosa e quando, con tasti grandi; poi i numeri, la scheda (solo se ce n'e' una) e la
+      nota. Un modulo solo, e un foglio solo in tutta l'applicazione: il + di un giorno e la casella
+      libera del mese dell'agenda portano qui con il giorno (?nuova=GIORNO), il comando qui sotto lo
+      apre senza.
+
+      Il comando sta nel flusso, sotto la proposta, come ogni comando principale di queste pagine: il
+      + tondo del mock accanto al titolo no, e il bottone rosa qui sopra "deve rimanere cosi'".
+      Secondario e non primario: due bottoni pieni dello stesso rosa, uno sopra l'altro, sarebbero
+      indistinguibili.
+
+      ARRIVA APERTO quando il server lo dice (openSheet: ?nuova, o un invio respinto con la frase
+      dentro). Senza script e' un pannello qui sotto, con i due passi uno sotto l'altro e la X che e'
+      un collegamento; con lo script si apre modale e l'indirizzo perde ?nuova (app.js). Salvato, si
+      torna qui con «Seduta programmata» e il foglio chiuso: la conferma e' la seduta in agenda, e un
+      foglio vuoto che si riapre direbbe che non e' successo niente.
     */-->
-    <section class="card">
-        <h3 class="agenda-manual-h" th:text="#{planned.manual.heading}">
-            Plan a session yourself
-        </h3>
+    <a class="btn btn-secondary agenda-new" id="nuova-seduta" data-sheet-open="new-session"
+       th:href="@{/programmazione(nuova='')} + '#nuova-seduta'" th:text="#{planned.new.open}">Plan a session</a>
 
-        <!--/*
-          The form. Only the day and the discipline are required: "Thursday, legs" is a real plan and
-          demanding a time or a distance would turn a thirty-second note into a form to fill in.
+    <dialog class="checkin-dialog" id="new-session"
+            th:with="apre=${openSheet == 'new-session'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'nuova' : null,
+                     aria-label=#{planned.new.heading}">
+        <div class="checkin-form">
+            <header class="checkin-dialog-head">
+                <div>
+                    <!--/* «Passo 1 di 2»: lo scrive app.js dalla frase che il server lascia qui, come nel
+                         foglio delle gare. Il titolo resta «Nuova seduta» su tutti e due i passi,
+                         come nel mock: i passi non hanno un data-step-title. */-->
+                    <p class="eyebrow" data-event-sheet-eyebrow hidden
+                       th:attr="data-step-label=#{event.steps.count('%N%', '%OF%')}"></p>
+                    <h2 data-event-sheet-title th:text="#{planned.new.heading}">New session</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/programmazione}"
+                   th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
 
-          The time is optional for a reason that reaches all the way into the coach's mouth - with no
-          time set, nothing anywhere is allowed to quote one, because nobody chose it.
-        */-->
-        <form class="planned-form" id="programma" th:action="@{/planned}" method="post">
-            <div class="planned-row">
-                <span class="planned-field">
-                    <label for="planned-day" th:text="#{planned.field.day}">Day</label>
-                    <!--/* Gia' compilato quando si arriva da una casella del calendario. Il
-                         valore e' stato riletto come data dal controller, quindi qui non puo'
-                         finire altro che una data o niente. */-->
-                    <input type="date" id="planned-day" name="day" required
-                           th:value="${chosenDay}">
-                </span>
-                <span class="planned-field">
-                    <label for="planned-time" th:text="#{planned.field.time}">Time</label>
-                    <input type="time" id="planned-time" name="time">
-                </span>
+            <div class="record-sheet-body">
+                <p class="alert alert-error" role="alert" th:if="${newSessionError}"
+                   th:text="#{${newSessionError}}">Something needs changing.</p>
+
+                <!--/* data-event-steps-all: il foglio ha sempre tutti e due i suoi passi. Lo script dei
+                     passi e' quello del foglio delle gare, dove i passi li decide il tipo scelto;
+                     qui li dice un attributo messo, non un'assenza interpretata. */-->
+                <form id="new-session-form" th:action="@{/planned}" method="post"
+                      class="programme-setup event-sheet-form" data-event-steps data-event-steps-all>
+
+                    <fieldset class="event-step" data-event-step="1">
+                        <legend th:text="#{event.steps.what}">What and when</legend>
+
+                        <!--/* "Permettere di inserire solo allenamento di corsa camminata e palestra":
+                             tre pastiglie da SportType.plannable(), con la loro sagoma, e la prima gia'
+                             scelta - e' quello che la tendina di prima faceva da sola. Il th:replace
+                             dell'icona sta DENTRO il th:case, mai sullo stesso tag. */-->
+                        <fieldset class="programme-kinds agenda-new-sports">
+                            <legend th:text="#{planned.field.sport}">Discipline</legend>
+                            <label class="programme-pill" th:each="choice, it : ${sports}">
+                                <input type="radio" name="sport" required th:value="${choice.id()}"
+                                       th:checked="${it.first}">
+                                <th:block th:switch="${choice.name()}">
+                                    <th:block th:case="'RUNNING'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></th:block>
+                                    <th:block th:case="'WALKING'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></th:block>
+                                    <th:block th:case="*"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></th:block>
+                                </th:block>
+                                <span th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</span>
+                            </label>
+                        </fieldset>
+
+                        <!--/*
+                          ---------- il giorno: le pastiglie, e il campo che conta ----------
+
+                          UN CAMPO SOLO PER IL GIORNO, il campo data qui sotto: e' la verita' che il
+                          server legge, com'era nel modulo. Le pastiglie sono una scorciatoia che lo
+                          scrive (app.js), e non partono con il modulo: form= punta a un modulo che non
+                          c'e', quindi il browser le tiene fuori dall'invio e le lascia un gruppo solo.
+                          Due "day" nello stesso invio Spring li unirebbe con una virgola.
+
+                          I GIORNI NON PASSATI DELLA SETTIMANA, quattro piu' tre come .programme-days-off
+                          ("sei piu' una sembra un difetto"): "all'indietro non si programma, e un comando
+                          che rifiuta ogni pressione e' peggio di nessun comando". Il mock le tocca tutte
+                          e sette. Il resto - un altro giorno di questa settimana che il server accetta,
+                          o le settimane dopo - e' il campo data, sempre visibile.
+
+                          SENZA SCRIPT NON SI VEDONO (app.css, scripting: none): li' nessuno le
+                          collegherebbe al campo, e il campo basta.
+                        */-->
+                        <fieldset class="programme-days-off agenda-new-days">
+                            <legend th:text="#{planned.field.day}">Day</legend>
+                            <label class="programme-pill" th:each="d : ${agendaWeek}" th:unless="${d.isPast(today)}">
+                                <input type="radio" name="dayPick" form="new-session-picks"
+                                       th:value="${d.day()}"
+                                       th:checked="${d.day().toString().equals(chosenDay)}">
+                                <i th:text="${d.isToday(today)} ? #{planned.today} : ${d.dayShort(#locale)}">lun</i>
+                                <b th:text="${d.dayNumber()}">21</b>
+                            </label>
+                        </fieldset>
+
+                        <!--/* Gia' compilato quando si arriva dal + o dal mese. Il valore e' stato riletto
+                             come data dal controller, quindi qui non puo' finire altro che una data o
+                             niente. «Un altro giorno» accanto alle pastiglie, «Giorno» da solo senza
+                             script, dove le pastiglie non ci sono. */-->
+                        <label for="new-session-day">
+                            <span class="agenda-new-other" th:text="#{planned.new.otherDay}">Another day</span>
+                            <span class="agenda-new-plain" th:text="#{planned.field.day}">Day</span>
+                        </label>
+                        <input type="date" id="new-session-day" name="day" required th:value="${chosenDay}">
+
+                        <!--/* The time is optional for a reason that reaches all the way into the coach's
+                             mouth - with no time set, nothing anywhere is allowed to quote one, because
+                             nobody chose it. */-->
+                        <label for="new-session-time" th:text="#{planned.field.time}">Time</label>
+                        <input type="time" id="new-session-time" name="time">
+                    </fieldset>
+
+                    <!--/* Only the day and the discipline are required: "Thursday, legs" is a real plan,
+                         and demanding a time or a distance would turn a thirty-second note into a form
+                         to fill in. So the second step is all optional. */-->
+                    <fieldset class="event-step" data-event-step="2">
+                        <legend th:text="#{event.more}">More details</legend>
+
+                        <label for="new-session-distance" th:text="#{planned.field.distance}">Kilometres</label>
+                        <input type="text" id="new-session-distance" name="distanceKm" inputmode="decimal"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DISTANCE_KM}"
+                               th:attr="placeholder=#{planned.field.distancePlaceholder}">
+
+                        <label for="new-session-duration" th:text="#{planned.field.duration}">Minutes</label>
+                        <!--/* Il tetto calcolato qui: T(...) negli argomenti di un frammento e' vietato. */-->
+                        <th:block th:with="durationMax=${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN}">
+                            <span th:replace="~{fragments/time-box :: textBox('durationMin', 'new-session-duration',
+                                    #{unit.minutes}, null, ${durationMax})}"></span>
+                        </th:block>
+
+                        <!--/* Offered only when the athlete has a routine to point at: an empty select is
+                             a control that can only be left alone. */-->
+                        <th:block th:if="${!#lists.isEmpty(plans)}">
+                            <label for="new-session-plan" th:text="#{planned.field.plan}">Gym schedule</label>
+                            <select id="new-session-plan" name="planId">
+                                <option value="" th:text="#{planned.field.noPlan}">None</option>
+                                <option th:each="plan : ${plans}" th:value="${plan.id()}"
+                                        th:text="${plan.name()}">Push Day</option>
+                            </select>
+                        </th:block>
+
+                        <label for="new-session-note" th:text="#{planned.field.note}">Note</label>
+                        <input type="text" id="new-session-note" name="note"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_NOTE}"
+                               th:attr="placeholder=#{planned.field.notePlaceholder}">
+                    </fieldset>
+                </form>
             </div>
 
-            <div class="planned-row">
-                <span class="planned-field">
-                    <label for="planned-sport" th:text="#{planned.field.sport}">Discipline</label>
-                    <select id="planned-sport" name="sport" required>
-                        <option th:each="choice : ${sports}" th:value="${choice.id()}"
-                                th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</option>
-                    </select>
-                </span>
-                <span class="planned-field">
-                    <label for="planned-distance" th:text="#{planned.field.distance}">Kilometres</label>
-                    <input type="text" id="planned-distance" name="distanceKm" inputmode="decimal"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DISTANCE_KM}" th:attr="placeholder=#{planned.field.distancePlaceholder}">
-                </span>
-                <span class="planned-field">
-                    <label for="planned-duration" th:text="#{planned.field.duration}">Minutes</label>
-                    <!--/* Il tetto calcolato qui: T(...) negli argomenti di un frammento e' vietato. */-->
-                    <th:block th:with="durationMax=${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN}">
-                        <span th:replace="~{fragments/time-box :: textBox('durationMin', 'planned-duration',
-                                #{unit.minutes}, null, ${durationMax})}"></span>
-                    </th:block>
-                </span>
+            <!--/* I comandi mandano il modulo PER ATTRIBUTO: la barra sta sotto al corpo che scorre,
+                 fuori dal modulo. «Indietro» e «Avanti» nascono nascosti e li mostra lo script dei
+                 passi; senza script si vede solo «Programma», che manda tutti e due i passi. */-->
+            <div class="checkin-save-row event-sheet-foot">
+                <button class="btn btn-secondary" type="button" data-event-back hidden
+                        th:text="#{event.steps.back}">Back</button>
+                <button class="btn btn-primary" type="button" data-event-next hidden
+                        th:text="#{event.steps.next}">Next</button>
+                <button class="btn btn-primary checkin-submit" type="submit" form="new-session-form"
+                        data-event-build data-sheet-save th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{planned.add}">Plan it</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
             </div>
-
-            <!--/* Offered only when the athlete has a routine to point at: an empty select is a
-                 control that can only be left alone. */-->
-            <span class="planned-field" th:if="${!#lists.isEmpty(plans)}">
-                <label for="planned-plan" th:text="#{planned.field.plan}">Gym schedule</label>
-                <select id="planned-plan" name="planId">
-                    <option value="" th:text="#{planned.field.noPlan}">None</option>
-                    <option th:each="plan : ${plans}" th:value="${plan.id()}"
-                            th:text="${plan.name()}">Push Day</option>
-                </select>
-            </span>
-
-            <span class="planned-field">
-                <label for="planned-note" th:text="#{planned.field.note}">Note</label>
-                <input type="text" id="planned-note" name="note" th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_NOTE}"
-                       th:attr="placeholder=#{planned.field.notePlaceholder}">
-            </span>
-
-            <button class="btn btn-primary" type="submit" th:text="#{planned.add}">Plan it</button>
-        </form>
-    </section>
+        </div>
+    </dialog>
 
 </main>
 </body>

@@ -39,6 +39,7 @@ public record PlannedSessionView(
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
+    private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMM");
 
     /** A session with nothing recorded against it yet, which is most of them. */
     public static PlannedSessionView of(PlannedSession session, String planName) {
@@ -73,6 +74,39 @@ public record PlannedSessionView(
     /** "13/08", for the line under the weekday. */
     public String dayLabel() {
         return DAY.format(plannedOn);
+    }
+
+    /**
+     * Il giorno della settimana corto, «gio», per la riga piccola di una riga d'elenco: a 360 punti
+     * il nome intero si prende lo spazio dei numeri.
+     */
+    public String dayShort(Locale locale) {
+        return plannedOn.getDayOfWeek().getDisplayName(TextStyle.SHORT, locale);
+    }
+
+    /** Il numero del giorno, «12», nella casella della riga (taglio 3, come la riga di una gara). */
+    public String dayNumber() {
+        return Integer.toString(plannedOn.getDayOfMonth());
+    }
+
+    /**
+     * Il mese, «OTT», sotto il numero nella casella. Lo stesso della riga di una gara
+     * ({@code AthleteEventView.monthLabel}): l'elenco fuori settimana arriva a un mese avanti e alla
+     * settimana scorsa, e «3 GIO» non direbbe di quale mese.
+     */
+    public String monthLabel(Locale locale) {
+        return MONTH.withLocale(locale).format(plannedOn).replace(".", "").toUpperCase(locale);
+    }
+
+    /**
+     * L'anno, «2027», solo quando non è quello di oggi; altrimenti {@code null}. A fine dicembre
+     * l'elenco arriva a gennaio, e «12 GEN» da solo si leggerebbe all'indietro.
+     *
+     * @param today l'oggi dell'atleta, che questo record non conosce
+     */
+    public String yearLabel(LocalDate today) {
+        return today == null || plannedOn.getYear() == today.getYear() ? null
+                : Integer.toString(plannedOn.getYear());
     }
 
     /** "18:30", or an empty string when the athlete only committed to a day. */
@@ -286,17 +320,11 @@ public record PlannedSessionView(
     }
 
     /**
-     * Is this session's day today?
+     * Today or tomorrow, which read better than a date. Null for anything further out.
      *
-     * <p>Its own method rather than comparing {@code nearnessKey} to a message key in a template:
-     * the marker it drives is a coloured edge on the row, and a stripe that appears because a string
-     * matched "planned.today" breaks the day somebody renames the key.
+     * <p>Sull'agenda apre la riga piccola di una seduta fuori settimana: la domenica, il lunedì dopo
+     * sta in quell'elenco e si legge «domani», non «lun».
      */
-    public boolean isToday(LocalDate today) {
-        return today != null && plannedOn.equals(today);
-    }
-
-    /** Today or tomorrow, which read better than a date. Null for anything further out. */
     public String nearnessKey(LocalDate today) {
         if (today == null) {
             return null;

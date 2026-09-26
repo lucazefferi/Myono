@@ -664,7 +664,8 @@ and marked dates are untouched either way.
 
 `TheWayBackTest` is what keeps this true: a switch that is never exercised is a switch that is found
 broken at the moment it is needed. With the flag off, `/programma` says the generator is off, the
-link on the agenda page leads to that sentence, and nothing else on any page changes.
+agenda's "Manage your plans" row (shown from two plans up, since 26/09) leads to that page, and
+nothing else on any page changes.
 
 All three migrations were run against a real PostgreSQL 16 before release and every constraint
 exercised one by one — the goal vocabulary, the one-active-cycle index, `race_on >= started_on`, the

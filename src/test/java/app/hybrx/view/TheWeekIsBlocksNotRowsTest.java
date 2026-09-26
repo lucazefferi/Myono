@@ -60,25 +60,31 @@ class TheWeekIsBlocksNotRowsTest {
     }
 
     /**
-     * Il piu' porta dove porta la casella del calendario, con il giorno gia' dentro: il modulo
-     * manuale vive su {@code /programmazione} da quando la pagina si e' divisa in due, ed e' uno
-     * solo. Due moduli per scrivere la stessa riga sono due posti in cui aggiungere un campo, e il
-     * secondo lo si scorda.
+     * Il piu' porta dove porta la casella del calendario, con il giorno gia' dentro: al foglio
+     * «Nuova seduta» di {@code /programmazione}, dove l'inserimento a mano vive da quando la pagina
+     * si e' divisa in due, ed e' uno solo (dal 26/09 un foglio a due passi, che arriva aperto su quel
+     * giorno). Due moduli per scrivere la stessa riga sono due posti in cui aggiungere un campo, e il
+     * secondo lo si scorda. Resa: l'indirizzo che conta e' quello che la pagina scrive.
      */
     @Test
-    @DisplayName("ogni giorno ha un +, e porta al modulo manuale su quel giorno")
-    void everyDayCarriesAPlus() throws IOException {
-        String page = withoutMarkupComments(read(PAGE));
+    @DisplayName("ogni giorno non passato ha un +, e porta al foglio «Nuova seduta» su quel giorno")
+    void everyDayCarriesAPlus() {
+        String page = AgendaPages.planned(model -> { });
 
-        assertThat(page)
-                .contains("<a class=\"agenda-add\"")
-                .contains("@{/programmazione(day=${slot.day()})} + '#programma'");
-        assertThat(page)
-                .as("non sui giorni passati: all'indietro non si programma, e un comando che rifiuta"
-                        + " ogni pressione e' peggio di nessun comando")
-                .contains("th:unless=\"${slot.isPast(today)}\"");
-        // Lo stesso posto in cui porta la casella del mese qui sopra: un modulo solo.
-        assertThat(page).contains("@{/programmazione(day=${cell.isoDay()})}");
+        java.util.List<String> pluses = new java.util.ArrayList<>();
+        java.util.regex.Matcher plus = java.util.regex.Pattern
+                .compile("<a class=\"agenda-add\"[^>]*href=\"([^\"]*)\"").matcher(page);
+        while (plus.find()) {
+            pluses.add(plus.group(1));
+        }
+        assertThat(pluses)
+                .as("non sui giorni passati (lunedi' e martedi'): all'indietro non si programma, e"
+                        + " un comando che rifiuta ogni pressione e' peggio di nessun comando")
+                .hasSize(5)
+                .first().isEqualTo("/programmazione?nuova=" + AgendaPages.OGGI + "#nuova-seduta");
+        // Lo stesso posto in cui porta la casella libera del mese: un foglio solo.
+        assertThat(page).contains("href=\"/programmazione?nuova=" + AgendaPages.OGGI.plusDays(2)
+                + "#nuova-seduta\"");
     }
 
     /**
@@ -186,11 +192,13 @@ class TheWeekIsBlocksNotRowsTest {
         assertThat(page).contains("th:attr=\"data-session=${booked.id()}\"");
         // Dall'id e non piu' discendendo dal modulo: da quando i tre comandi stanno in fila la
         // tendina e' uscita anche dal proprio modulo, agganciata per attributo form. L'id e' la sola
-        // cosa che le tre meta' - cerchio, tendina e modulo - hanno in comune.
+        // cosa che le tre meta' - cerchio, tendina e modulo - hanno in comune. Dal taglio 3 la
+        // tendina sta nel frammento del pannello (fragments/planned-actions :: panel).
         assertThat(js).contains("document.getElementById('to-' + item.dataset.session)");
-        assertThat(page)
+        assertThat(read(Path.of("src/main/resources/templates/fragments/planned-actions.html")))
                 .as("e la tendina dichiara a quale modulo appartiene")
-                .contains("th:attr=\"form='move-' + ${booked.id()}\"");
+                .contains("th:attr=\"form='move-' + ${entry.id()}\"")
+                .contains("th:id=\"'move-' + ${entry.id()}\"");
         assertThat(js)
                 .as("e l'invio della tendina si ascolta sul documento: partendo da sotto la griglia"
                         + " non passa piu' per .agenda-week salendo")
