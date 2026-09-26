@@ -128,7 +128,7 @@ public class AthleteClock {
     }
 
     /**
-     * When a day of eating begins: three in the morning, where the athlete is.
+     * When a day of eating begins: four in the morning, where the athlete is.
      *
      * <p>Not midnight, and the difference is the whole point. Somebody who finishes dinner at half
      * past midnight has not started tomorrow's eating — they are still finishing today's, and a

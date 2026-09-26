@@ -19,20 +19,28 @@ import org.junit.jupiter.api.Test;
  * «Chi scrive un piano» in {@code --accent-3} ({@code ico-intake}), che con volt è quasi bianco.
  *
  * <p><b>Ora</b> il gemello da leggere di ogni colore: {@code --accent-text} per la linea, i punti, il
- * filo e l'icona, {@code --accent-2-text} per le sagome (il secondo colore del marchio, che lì vuol dire
- * allenamento: nel buio restano quelle di prima, critica della pagina E6). <b>E la linea
- * dell'obiettivo è tratteggiata</b>: con la tavolozza verde nel chiaro l'accento da leggere è
- * {@code #168044} e la linea dell'obiettivo {@code --ok} è {@code #1a7f37}, e il colore era l'unica cosa
- * che le distingueva (E7).
+ * filo, l'icona <b>e le sagome</b>. Le sagome erano passate a {@code --accent-2-text} con il taglio (il
+ * secondo colore del marchio «vuol dire allenamento»), contro la richiesta scritta di Luca: <i>«Le icone
+ * delle discipline devono avere il colore dell'accento ovunque, tranne nel calendario mensile»</i>
+ * (verifica delle regole, M5, 26/09). <b>E la linea dell'obiettivo è tratteggiata</b>: con la tavolozza
+ * verde nel chiaro l'accento da leggere è {@code #168044} e la linea dell'obiettivo {@code --ok} è
+ * {@code #1a7f37}, e il colore era l'unica cosa che le distingueva (E7).
+ *
+ * <p><b>E i colori del cibo che il taglio ha messo in vista</b> (verifica del browser, 26/09): la barra e il
+ * quadratino «Calorie» in {@code --accent} nudo, volt puro sul bianco; le cifre delle proteine e dei grassi
+ * nel foglio «I 7 giorni», ciano e giallo su un foglio bianco, 1,5 a 1. La barra nell'accento da leggere, le
+ * cifre scurite nel chiaro con {@code --macro-shade} (a metà con il nero, come {@code --accent-2-text}),
+ * nel buio i colori di sempre.
  *
  * <p>Chiesto alla cascata, per l'elemento vero con i suoi antenati ({@link Cascade}): una regola
  * scritta dopo con un altro selettore che rimettesse l'accento nudo la vincerebbe, e una prova che cerca
- * la regola giusta resterebbe verde.
+ * la regola giusta resterebbe verde. La catena del grafico è quella vera, {@code section.card.weight-trend}
+ * (verifica delle prove, V15): una regola che nomina l'antenato vero la vincerebbe solo lì.
  */
 class TheBodyAndFoodColoursReadInTheLightTest {
 
     private static final List<Cascade.El> CHART = Cascade.chain("html", "body", "main.app-shell",
-            "section.card", "svg.weight-chart");
+            "section.card.weight-trend", "svg.weight-chart.is-visible");
 
     @Test
     @DisplayName("la linea e i punti del peso nell'accento da leggere")
@@ -52,14 +60,51 @@ class TheBodyAndFoodColoursReadInTheLightTest {
         Cascade css = Cascade.app();
         List<Cascade.El> target = with(CHART, "line.weight-target-line");
         assertThat(css.winner(target, "stroke", Cascade.Context.PHONE).value()).isEqualTo("var(--ok)");
-        String dashes = css.winner(target, "stroke-dasharray", Cascade.Context.PHONE).value();
-        assertThat(dashes.split("[\\s,]+"))
-                .as("un tratteggio, non il trattino unico che disegna la linea (stroke-dasharray=\"100\")")
-                .hasSizeGreaterThan(2);
+        for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
+            String dashes = css.winner(target, "stroke-dasharray", where).value();
+            assertThat(gapsAlongTheLine(dashes))
+                    .as("«%s»: un tratteggio si guarda, non si conta - dei vuoti lungo i 100 della linea"
+                            + " (pathLength), non un trattino che la copre tutta (100 0 100)", dashes)
+                    .isGreaterThanOrEqualTo(10);
+        }
+    }
+
+    /** La guardia prova anche se stessa: la linea piena di prima e quella con tre numeri non sono tratteggi. */
+    @Test
+    @DisplayName("il conto dei vuoti rifiuta le linee piene che si scrivono con più numeri")
+    void theDashCountSeesAFullLine() {
+        assertThat(gapsAlongTheLine("100")).isZero();
+        assertThat(gapsAlongTheLine("100 0 100")).isZero();
+        assertThat(gapsAlongTheLine("2 2 2 2")).isEqualTo(25);
+    }
+
+    /**
+     * I vuoti (lunghezza sopra zero) che cominciano dentro alla linea, lunga 100 ({@code pathLength}): il
+     * tratteggio si ripete, e una lista dispari si raddoppia, come fa il browser.
+     */
+    static int gapsAlongTheLine(String dasharray) {
+        List<Double> dashes = java.util.Arrays.stream(dasharray.trim().split("[\\s,]+")).map(Double::parseDouble).toList();
+        if (dashes.size() % 2 == 1) {
+            List<Double> twice = new java.util.ArrayList<>(dashes);
+            twice.addAll(dashes);
+            dashes = twice;
+        }
+        if (dashes.stream().mapToDouble(Double::doubleValue).sum() <= 0) {
+            return 0;
+        }
+        int gaps = 0;
+        double at = 0;
+        for (int i = 0; at < 100; i = (i + 1) % dashes.size()) {
+            if (i % 2 == 1 && dashes.get(i) > 0) {
+                gaps++;
+            }
+            at += dashes.get(i);
+        }
+        return gaps;
     }
 
     @Test
-    @DisplayName("le sagome delle discipline e degli obiettivi nel secondo colore da leggere, qui e nell'iscrizione")
+    @DisplayName("le sagome delle discipline e degli obiettivi nell'accento da leggere, qui e nell'iscrizione")
     void theDisciplineShapesRead() throws IOException {
         Cascade css = Cascade.app();
         for (String pick : List.of("label.discipline-pick", "label.goal-pick")) {
@@ -72,7 +117,7 @@ class TheBodyAndFoodColoursReadInTheLightTest {
                                 "details#disciplines.card.card-fold.discipline-card[open]", "ul.discipline-list",
                                 "li.discipline", pick, icon))) {
                     assertThat(css.winner(shape, "--ico-tint", Cascade.Context.PHONE).value())
-                            .as(pick + " " + icon).isEqualTo("var(--accent-2-text)");
+                            .as(pick + " " + icon).isEqualTo("var(--accent-text)");
                     assertThat(css.winner(shape, "color", Cascade.Context.PHONE).value())
                             .as(pick + " " + icon).startsWith("var(--ico-tint");
                 }
@@ -89,6 +134,56 @@ class TheBodyAndFoodColoursReadInTheLightTest {
                 .contains("var(--accent-text)").doesNotContain("tiffany");
         List<Cascade.El> icon = with(with(with(card, "div.card-head"), "div.card-title-row"), "svg.ico.ico-intake");
         assertThat(css.winner(icon, "--ico-tint", Cascade.Context.PHONE).value()).isEqualTo("var(--accent-text)");
+    }
+
+    @Test
+    @DisplayName("la barra «Calorie» nell'accento da leggere, e le cifre dei sette giorni scurite nel chiaro")
+    void theFoodColoursRead() throws IOException {
+        Cascade css = Cascade.app();
+        List<Cascade.El> kcal = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
+                "section.card.nutrition-today", "ul.macro-list", "li.macro.macro-kcal");
+        assertThat(css.winner(kcal, "--macro", Cascade.Context.PHONE).value()).isEqualTo("var(--accent-text)");
+        List<Cascade.El> week = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
+                "dialog#settimana.checkin-dialog[id][open]", "div.checkin-form", "div.record-sheet-body",
+                "ul.nutrition-history-list", "li.nutrition-history-row", "span.nutrition-history-figures");
+        for (String macro : List.of("span.macro-carbs", "span.macro-protein", "span.macro-fat")) {
+            assertThat(css.winner(with(week, macro), "color", Cascade.Context.PHONE).value()).as(macro)
+                    .isEqualTo("color-mix(in srgb, var(--macro), black var(--macro-shade))");
+        }
+        String sheet = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
+        java.util.regex.Matcher shade = java.util.regex.Pattern.compile("--macro-shade:\\s*(\\d+)%").matcher(sheet);
+        List<Integer> values = new java.util.ArrayList<>();
+        while (shade.find()) {
+            values.add(Integer.parseInt(shade.group(1)));
+        }
+        assertThat(values).as("nel buio il colore di sempre, nel chiaro a metà con il nero: 5,5 a 1 il ciano")
+                .containsExactly(0, 50);
+    }
+
+    /**
+     * Le icone nuove del taglio, sulle loro catene vere: il segno di un pasto (la matita o la macchina
+     * fotografica) e la freccia della pastiglia del peso. Le prendeva solo una guardia generale a scansione, o
+     * niente (verifica delle prove, V16 e V16b).
+     */
+    @Test
+    @DisplayName("il segno di un pasto e la freccia del peso nell'accento da leggere")
+    void theNewIconsRead() throws IOException {
+        Cascade css = Cascade.app();
+        for (String icon : List.of("svg.ico", "svg.ico.ico-intake", "svg.ico.ico-training")) {
+            List<Cascade.El> meal = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
+                    "section#pasti.nutrition-meals", "div.card.meal-card", "ul.record-list.meal-list",
+                    "li.record-tile.meal-row", "a.record-open", "span.record-ico", icon);
+            assertThat(css.winner(meal, "--ico-tint", Cascade.Context.PHONE).value()).as("pasto " + icon)
+                    .isEqualTo("var(--accent-text)");
+            assertThat(css.winner(meal, "color", Cascade.Context.PHONE).value()).as("pasto " + icon)
+                    .startsWith("var(--ico-tint");
+        }
+        List<Cascade.El> pill = Cascade.chain("html", "body", "main.app-shell", "section.card.weight-today",
+                "ul.weight-changes", "li.weight-change", "svg.ico");
+        assertThat(css.winner(pill, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--accent-text)");
+        assertThat(css.winner(with(Cascade.chain("html", "body", "main.app-shell", "section.card.weight-today",
+                "ul.weight-changes", "li.weight-change"), "b"), "color", Cascade.Context.PHONE).value())
+                .isEqualTo("var(--accent-text)");
     }
 
     private static List<Cascade.El> with(List<Cascade.El> chain, String spec) {

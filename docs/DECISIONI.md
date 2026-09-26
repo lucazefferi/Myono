@@ -22335,6 +22335,32 @@ Nuovo in `src/test` il modello delle pagine `BodyPages`, con i controller veri. 
   regola di casa per una sagoma generica e un filo sul chiaro; nel buio il colore è quello della tavolozza e
   non più il tiffany per tutte.
 
+**Dopo le verifiche (26/09).** Quattro verifiche indipendenti del taglio (il server, le regole e i documenti, il
+browser col dito, le prove con le mutazioni); sui difetti di questa sezione hanno trovato:
+- **I km di `/goals` a un indice di tre cifre saltavano la forma** (server, M1). `KM_FIELD` era
+  `disciplines\[(\d{1,2})]`: il binder fa crescere la lista fino a 256 righe e legge `disciplines[001]` come la
+  riga 1, quindi «٦٢» all'indice 150, scritto a mano, si salvava come 62 - contro la regola della sezione, «il
+  server rifiuta quello che il `pattern` del browser rifiuta». Ora ogni indice, senza gli zeri davanti. E la
+  prova ha trovato il gemello: con la corsa nominata a due indici il rifiuto ridisegnava la pagina da
+  `GoalsForm.of`, che con il doppione lanciava (`toMap`) - un 500. Vince la prima riga.
+- **Le sagome delle discipline nell'accento, come chiede Luca** (regole, M5): *«Le icone delle discipline
+  devono avere il colore dell'accento ovunque, tranne nel calendario mensile»* (DECISIONI 2026-09-22, e
+  `src/main/resources/CLAUDE.md`). Sopra erano passate al secondo colore da leggere, per una ragione («il secondo
+  colore vuol dire allenamento») che la richiesta scritta non lascia: ora `--accent-text`, nel buio e nel chiaro,
+  qui e nell'iscrizione.
+- **La condizione «se nessuno l'ha già messo» del parere sul cibo era morta** (server, B4): dal ridisegno la home
+  non chiama più il riempitore, e nessuno mette `boxComments` prima. Tolta, con il javadoc che la raccontava.
+- **Le prove che restavano verdi con il difetto rimesso** (prove, V3, V5, V6, V14, V15): la IT del lucchetto aveva
+  un'atleta sola - il lucchetto senza l'atleta nella query prendeva la sua scheda comunque - e si reggeva su
+  `Thread.sleep(700)`; ora c'è un'altra atleta con una scheda più nuova, e la prima transazione chiude quando la
+  seconda aspetta davvero sul lucchetto (`pg_stat_activity`) o ha già finito, rossa senza lucchetto in tutti e
+  due i casi. Il taglio dei valori respinti di `/weight` e `/goals` si prova passando dal controller. Il tratteggio
+  dell'obiettivo si guarda (dei vuoti lungo i 100 della linea, non «più di due numeri»: `100 0 100` è una linea
+  piena), sulla catena vera del grafico (`section.card.weight-trend`).
+- **Il passaggio del rilascio**: una pagina di `/diet` aperta prima del deploy non ha `writtenAt` nel modulo di un
+  pasto, e la risposta è «La scheda è cambiata da un'altra parte». Accettato (trattare l'assenza come «la più
+  recente» è meno prudente), e scritto in `OPERAZIONI.md` §13.
+
 ## 2026-09-26 (11) — Corpo e cibo sono le pagine 14, 15 e 18 del mock: il monitor del cibo va su «Alimentazione», la home tiene una porta, tutto quello che si scrive si scrive in un foglio
 
 Il secondo passo del taglio 6 (DA-FARE §23, `docs/lavoro/mock-mobile/PIANO.md`), dopo i suoi difetti (la (10)).
@@ -22355,8 +22381,9 @@ alimentare» ed era solo il piano del nutrizionista, con la scansione in una pie
   pasti di oggi» come righe della casa - il segno (la macchina fotografica o la penna), il nome su una riga,
   l'ora e la sorgente in piccolo, le calorie a destra (o «—» per una foto senza stima), la X sorella del
   collegamento - con il più nuovo in vista e gli altri dietro «e altri N»; poi «I 7 giorni» e «Imposta i
-  miei obiettivi» come righe; e sotto «Il piano del nutrizionista», con il messaggio di Davide parola per
-  parola e «Fotografa o carica il piano», che apre il foglio della scansione. «Oggi mangi» e la scheda come
+  miei obiettivi» come righe; e sotto «Il piano del nutrizionista», con il messaggio di Davide intero (non
+  parola per parola, come si leggeva qui: sotto, «Dopo le verifiche») e «Fotografa o carica il piano», che
+  apre il foglio della scansione. «Oggi mangi» e la scheda come
   prima.
 - **La home (01) tiene una porta.** Al posto del monitor, nello stesso punto, una riga: «Alimentazione», e
   sotto «Assunte 1140 / 2200» (o «Effettive» con un allenamento: **la stessa cifra della testata di `/diet`**,
@@ -22384,7 +22411,7 @@ alimentare» ed era solo il piano del nutrizionista, con la scansione in una pie
   oggi» (il campo di testo con la virgola della (10), l'ultima pesata, la regola della misura unica); la carta
   di oggi con il numero grande, i due cambi come pastiglie con la freccia e l'obiettivo sotto un filo; il
   grafico **identico**; «Impostazioni» come righe: il peso obiettivo, che porta agli obiettivi, e il promemoria,
-  che dice i giorni in corto («Spento», «Il lunedì», «Lun, Gio», «5 giorni», «Ogni giorno») e apre il suo
+  che dice i giorni in corto («Spento», «Lun», «Lun, Gio», «5 giorni», «Ogni giorno») e apre il suo
   foglio. L'avviso del peso sulla home apre il foglio della pesata.
 - **`/goals` (18)**: la testata fuori dalla carta, con la riga vera; l'ordine e le pieghe restano quelli
   chiesti da Davide.
@@ -22460,3 +22487,122 @@ cibo arriva 4,2 secondi dopo la pagina (il ritardo con cui la home scaglionava i
 solo); la home mette ancora il riquadro del cibo fra quelli da scrivere (nessuna lettura in più e nessuna
 chiamata: non lo disegna, niente lo chiede); la chiave `hybrx.fold.nutrition` resta nei telefoni che avevano piegato il monitor. Tutto in
 DA-FARE §23, con il «se non si fa». Nessuna migrazione, nessuna variabile nuova.
+
+**Dopo le verifiche (26/09).** Quattro verifiche indipendenti (il server, le regole e i documenti, il browser col
+dito, le prove con le mutazioni), accolte tutte. Ogni difetto riprodotto prima con una prova vista rossa - nel
+browser col dito vero (CDP) sul jar di prima dove si vede lì - e poi corretto; il registro è `correzioni-corpo-rosso.log`
+del lavoro.
+
+*Per chi usa l'app.*
+- **Senza script i fogli aperti dal loro indirizzo avevano la testa sotto la barra in alto** (browser, D1): su
+  `?pasto` della home e di `/diet`, `?correggi`, `?obiettivi`, `?settimana`, `?scheda`, `?pesa`, `?promemoria`,
+  l'ancora metteva il bordo del foglio a y=0 sotto la barra appiccicata (69 punti), e la X - l'unico modo di
+  chiuderlo - era coperta in 15 casi su 16, il titolo in 16. `dialog[id]` entra nel gruppo di `section[id]` (90
+  punti): col dito, a 360 e 390, la X presa e il foglio chiuso 16 volte su 16. Vale per ogni foglio con un id.
+- **I nomi dei pasti si tagliavano a 12 caratteri a 360** (browser, D2): «Pane e marme…», una colonna di 110
+  punti. Le cifre restano in una colonna sola (Luca, «Cifre allineate») e la X a 44: si riprende il doppio
+  rientro della tessera dentro alla carta - le carte di `/diet` tengono le tessere a 6 punti dal bordo invece di
+  18 (il raggio della carta, 18, meno quello della tessera, 12: gli angoli restano paralleli) - e i 4 punti fra
+  la cifra e la X. Ora 138 punti a 360, **16 caratteri** di un nome tipico, e «Pane e marmellata» (17) perde
+  ancora l'ultima lettera; 168 a 390, 20 caratteri. Il resto lo darebbe solo la X nel dettaglio (S5-D1 (a),
+  aperta).
+- «e altri 1» → «e un altro» (`choice`, in tutte e due le lingue).
+- **Le sagome delle discipline e degli obiettivi nell'accento** (regole, M5): la (10), «Dopo le verifiche».
+- **Il messaggio di Davide non è parola per parola**, e quattro posti lo dicevano (questo, DA-FARE S6-D13, il
+  PIANO, il commento di `diet/index.html`) più una prova che confrontava la pagina con la chiave. Lui ha scritto
+  «una **questione** seria, rivolgiti a un nutrizionista», la pagina dice dal primo commit «una **cosa** seria:
+  rivolgiti a un nutrizionista **o a un dietista**». **Il testo non si cambia**: è una domanda per lui (DA-FARE
+  §23, S6-D22); i quattro posti dicono com'è, e la prova confronta la pagina con la frase scritta. **E senza la
+  lettura delle foto la sua carta si contraddiceva** (regole, M2): «Qui puoi caricare o fotografare il piano…» e,
+  subito sotto, «La lettura delle foto non è disponibile». Quella frase non è del suo messaggio: è una chiave sua
+  (`diet.professional.upload`), che c'è solo dove il caricare c'è; il messaggio resta uguale, e la domanda è
+  anche per lui (S6-D23).
+- **I colori che il taglio ha messo in vista**, misurati sulle sette tavolozze: nel chiaro la barra e il
+  quadratino «Calorie» erano l'accento nudo (volt giallo pallido sul bianco) - ora l'accento da leggere, come la
+  cifra che seguono; le cifre dei macronutrienti nel foglio «I 7 giorni», su bianco, erano 3,3 / 1,5 / 1,6 a 1
+  (carboidrati, proteine, grassi) - ora a metà con il nero nel chiaro (`--macro-shade`), 9,4 / 5,5 / 5,8, e nel
+  buio i colori di sempre.
+- **La cifra sotto zero** («Effettive −498 / 2200» con un allenamento e nessun pasto) non si cambia: le effettive
+  sono il netto che Davide ha chiesto, e come dirlo sotto zero è suo (S6-D24). La porta e la pagina dicono la
+  stessa cifra, e ora una prova lo tiene anche sotto zero.
+- **«Indietro» a 44** su ogni pagina che lo ha (era 36): i margini riprendono gli 8 punti, il titolo sotto resta
+  allo stesso pixel. **Il `+` della porta disegnato** con le due barre del gruppo di casa (era il carattere del
+  font). **Il «?» del cibo** diceva di correggere un pasto «con la matita accanto alla voce»: ora «toccando la
+  riga del pasto», in tutte e due le lingue.
+
+*Il server.*
+- **`/diet` legge l'istante della pagina una volta** (M2): `nutritionAdviceDue(userId, now)` prende l'`AthleteNow`
+  della pagina, lo stesso di «Oggi mangi»; il commento che diceva «un istante solo per tutta la pagina» dice
+  quello che è vero (la carta legge ancora il suo giorno nei suoi servizi, come sulla home).
+- **Il parere del mattino si pagava due volte** (B1) con due schede o un ricarico nei 4,2 secondi: la richiesta
+  della pagina ora dice di essere sua (`?auto=true`), e `generate` con quel segno guarda se è ancora da scrivere
+  anche per il riquadro con il bottone. Il bottone resta una domanda nuova, pagata. Resta scoperto il caso di
+  due richieste nello stesso istante (DA-FARE §23).
+- **Un pasto registrato mentre il parere aspetta lo buttava** (B2), col dito sul jar di prima: tolto un pasto a
+  1,6 secondi, la carta del coach tornava senza la richiesta e il parere non partiva più; con la richiesta in volo
+  la risposta, pagata, arrivava su un elemento sparito. **Non spostata fuori dal contenitore**: sta fra le cifre e
+  i pasti, scambiati tutti e due. Lo scambio la porta con `hx-preserve` finché il parere è da scrivere
+  (`NutritionCardModel.putSwapOn`, una lettura della riga, solo negli scambi), e htmx tiene quella della pagina
+  con la sua richiesta: col dito, la richiesta parte a 4,6 secondi e la risposta arriva nella carta.
+- I documenti per chi gestisce Railway (B3, B7, B8): `OPERAZIONI.md` diceva «max 2 each» dei riquadri che
+  scrivono da soli (non hanno un tetto per riquadro; il cibo ne ha 6), «cinque riquadri, cinque completamenti»
+  dopo un cambio del prompt (sono tre, sulla home: il volume non scrive, il cibo è di un giorno e il prompt non
+  lo riscrive) e non nominava `/diet` dove parla dei pareri; `MODELLO.md` chiamava la pagina «Scheda alimentare»
+  e diceva «la home» di ogni riquadro. Corretti. `AthleteClock`: «three in the morning» → four.
+
+*Le regole e i documenti.* I commenti che il taglio aveva reso falsi (la fisarmonica che non c'è più, «la carta
+più alta della dashboard», «fra mezzanotte e le tre», la freccia tonda senza script in `app.js`, il parere messo
+«dalla home» in `box-comment.html`, J4 detto della critica): corretti. La regola `[hidden]` del foglio del pasto e
+il commento accanto al timer del recupero che diceva di scriverne una per classe: tolti (le otto rimaste, fuori
+dal taglio, in DA-FARE §23). Tre classi che non facevano niente (`diet-scan-form`, `weight-settings`,
+`weight-sheet-form`): tolte. «Il lunedì» in PROMEMORIA-PESO e qui sopra: la pagina dice «Lun». SCHERMATE diceva
+«Registra un pasto» del bottone, che dice «Aggiungi un pasto». DA-FARE: S6-D12 (il foglio del pasto dice «Oggi»,
+non la data), S5-D1 (Luca ha deciso la colonna; la X nel dettaglio resta aperta).
+
+*Le prove.* Viste rosse sul codice di prima, poi verdi: `TheBodyWeightTakesACommaTest` (i km a indice 150 e 001,
+e il 500 del doppione trovato lì; il taglio dei valori respinti passando dal controller),
+`TheFoodPageAsksOnlyForItsAdviceTest` (il confine delle 04:00 - alle 03:00 no, alle 04:30 sì -, il «da
+riscrivere» con le scritture rimaste, l'orologio mai letto), `TheMorningAdviceIsPaidOnceTest`,
+`TheNutritionAdviceLivesOnTheFoodPageTest` (`auto=true`, il bottone senza, `hx-preserve` negli scambi),
+`ASheetOpenedByTheServerStartsBelowTheBarTest`, `TheFoodPageTakesAFingerTest` (il nome del pasto contato dalla
+cascata, il `+` disegnato, «Indietro»), `TheBodyAndFoodColoursReadInTheLightTest`, `TheMealRowsTest`,
+`TheFoodPageHoldsTheMonitorTest`, `NutritionCardTest` (teneva in vita «la matita»). Rinforzate perché ogni
+mutazione verde della verifica diventasse rossa: `TheFoodAnswersLandWhereTheyAreAskedTest` (nuova: ogni
+`hx-target` ha il suo elemento, ogni `HX-Retarget` il suo posto nel foglio, la foto tolta solo per un rifiuto
+della foto, i redirect senza script), `TheHomeKeepsADoorToFoodTest` (la cifra sotto zero, la porta scambiata
+con l'allenamento), `ADietMealEditComesBackAsTypedTest` (l'ancora mai scritta a mano, la scansione respinta che
+riapre il suo foglio), `PhotoUploadTest` (la macchina fotografica chiesta alla cascata: `Cascade` legge ora anche
+`flex-grow` e `flex-shrink`), `TheFoodSheetsSettleAfterASwapTest` (il blocco `htmx:afterSettle`: **una guardia sul
+sorgente, e lo dice** - la suite non esegue lo script; il comportamento l'ho guardato col dito, sotto), e la IT
+del lucchetto (la (10)). **Quarantasei mutazioni** in una copia del lavoro (git worktree), una alla volta, **tutte rosse**: le 22 che
+la verifica aveva trovato verdi con la suite intera, V16 con una prova del taglio, V26 e le sei già rosse, il
+lucchetto tolto del tutto, e ognuna delle quindici correzioni di questa sezione tolta. La IT del lucchetto con
+failsafe, il report letto: rossa senza l'atleta nella query e rossa senza il lucchetto, *Tests run: 1, Failures:
+1*; verde sul codice.
+
+*Le misure* (Chromium, 360 e 390, due temi, sette tavolozze dove conta il colore, con e senza script, un dito
+vero via CDP; il jar corretto con una chiave finta verso una porta chiusa di 127.0.0.1): i fogli e i nomi
+sopra; il rifiuto di un pasto con lo script tiene il foglio aperto, il testo, «Registra» senza «Salvataggio…», la
+frase in vista, e una foto illeggibile respinta si toglie dal foglio; «Indietro» 57 per 44; il `+` 44 per 65 con
+il segno centrato al decimo di punto; nessuno scorrimento orizzontale su `/weight`, `/diet`, `/goals` e la home;
+nessun errore in console, nessuna violazione della CSP. Sul jar di prima, con gli stessi dati, ogni rosso di sopra si vede: 15 X coperte su 16, 110 punti al nome, la
+barra «Calorie» volt sul bianco, le cifre a 1,5 a 1, la richiesta del parere che non parte dopo un pasto.
+
+*Il banco.* Il database di prova fotografato tabella per tabella prima di cominciare (il numero di righe e l'md5
+del contenuto, e il dump di ciascuna). Scritto e tolto con cancellazioni per id: tre pasti di oggi inseriti a
+mano (due tolti anche dall'interfaccia, col dito, per lo scambio della carta, e rimessi), e diciotto righe in
+`ai_calls` - i tentativi dei riquadri e delle stime contro il fornitore finto, che contano nella riserva (DA-FARE
+§23). Il jar di prima e quello corretto con la chiave finta verso una porta chiusa di 127.0.0.1, l'analisi
+notturna e le importazioni spente: nessuna chiamata è uscita. Alla fine le 44 tabelle sono quelle di prima, md5
+per md5.
+
+**Non fatto, di proposito** (dopo le verifiche).
+- **`COMMENT_RULES` dice ancora «under one section of an athlete's dashboard»**, e il riquadro del cibo sta su
+  `/diet`: riscriverlo sposta l'impronta del prompt, e ogni atleta pagherebbe una riscrittura dei riquadri per
+  una parola che al modello non cambia niente (critica del server; `docs/prodotto/MODELLO.md`). **Lo strumento
+  `DIET` della chat** descrive ancora «the eating plan»: è testo che legge il modello, in lista (DA-FARE §23).
+- La cifra sotto zero, il messaggio di Davide e la frase della sua carta: sono suoi (S6-D22…D24).
+- Le chiamate fallite che consumano la riserva, due richieste automatiche nello stesso istante, «Oggi mangi» che
+  scende sotto il monitor, «Oggi» nel foglio del pasto fra mezzanotte e le 04:00, l'ultima pesata detta due volte
+  nel foglio del peso, la X della foto a 26 punti: in DA-FARE §23, ognuna con il «se non si fa». Sono i rischi
+  minori delle critiche che la sezione sopra diceva «accolti dove piccoli» senza dire quali no.

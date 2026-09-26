@@ -35,8 +35,18 @@ import app.hybrx.repository.UserGoalRepository;
  * rispondere legge il riepilogo dell'allenamento, le sedute programmate, le note e gli infortuni - le
  * impronte di cinque riquadri. Per il cibo non servono: il riquadro ha un'occasione sola, il giorno di
  * alimentazione che gira ({@code BoxAdvice.needsRewriting}, «not for a box about one day of eating»), e
- * un tetto di scritture al giorno. Quindi {@code nutritionAdviceDue} guarda la riga salvata e l'orologio, e
- * la pagina del cibo non paga le letture della home.
+ * un tetto di scritture al giorno. Quindi {@code nutritionAdviceDue} guarda la riga salvata e l'istante
+ * della pagina, e la pagina del cibo non paga le letture della home.
+ *
+ * <p><b>L'istante è quello della pagina</b> (verifica del server, M2, 26/09): il metodo leggeva l'orologio
+ * per conto suo, e alle 03:59:59 «Oggi mangi» e il sì/no del parere potevano stare su due giorni diversi.
+ * Qui l'orologio finto risponde un altro giorno: se il metodo lo leggesse, le prove lo vedrebbero.
+ *
+ * <p><b>E il confine delle 04:00 si prova</b> (verifica delle prove, V1): con l'orologio fermo alle 08:30
+ * il giorno del calendario al posto di quello di alimentazione restava verde, e in produzione fra
+ * mezzanotte e le 04:00 il parere di ieri sarebbe stato «da scrivere» a ogni apertura, fino a sei
+ * chiamate pagate a notte. Un caso alle 03:00, uno alle 04:30. Gli istanti delle righe sono fissi: un
+ * orologio vero accanto a uno finto è la bomba a tempo di {@code src/test/CLAUDE.md}.
  */
 class TheFoodPageAsksOnlyForItsAdviceTest {
 
@@ -62,7 +72,17 @@ class TheFoodPageAsksOnlyForItsAdviceTest {
                 mock(WeightLogService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(injuries),
                 new CoachTopicPolicy(), mock(ActivityQueryService.class));
-        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TUESDAY, LocalTime.of(8, 30)));
+        // Un altro giorno: il metodo deve usare l'istante che la pagina gli passa, non questo.
+        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ROME, TUESDAY.plusDays(2), LocalTime.of(12, 0)));
+    }
+
+    private static final ZoneId ROME = ZoneId.of("Europe/Rome");
+    /** Martedì alle 8:30: la pagina aperta la mattina. */
+    private static final AthleteNow MORNING = at(8, 30);
+    private static final Instant WRITTEN = Instant.parse("2026-08-03T18:00:00Z");
+
+    private static AthleteNow at(int hour, int minute) {
+        return new AthleteNow(ROME, TUESDAY, LocalTime.of(hour, minute));
     }
 
     @Test
@@ -70,44 +90,73 @@ class TheFoodPageAsksOnlyForItsAdviceTest {
     void neverWritten() {
         when(comments.advice(ATHLETE)).thenReturn(Map.of());
 
-        assertThat(service.nutritionAdviceDue(ATHLETE)).isTrue();
+        assertThat(service.nutritionAdviceDue(ATHLETE, MORNING)).isTrue();
     }
 
     @Test
     @DisplayName("scritto ieri, girato il giorno alle 04:00: da scrivere")
     void theDayTurned() {
-        onFile(new BoxAdvice("Ieri sera.", Instant.now(), MONDAY, false, 1, "eve"));
+        onFile(new BoxAdvice("Ieri sera.", WRITTEN, MONDAY, false, 1, "eve"));
 
-        assertThat(service.nutritionAdviceDue(ATHLETE)).isTrue();
+        assertThat(service.nutritionAdviceDue(ATHLETE, MORNING)).isTrue();
     }
 
     @Test
     @DisplayName("scritto stamattina: niente, anche se l'impronta della home sarebbe cambiata")
     void writtenThisMorning() {
-        onFile(new BoxAdvice("Stamattina.", Instant.now(), TUESDAY, false, 1, "am"));
+        onFile(new BoxAdvice("Stamattina.", WRITTEN, TUESDAY, false, 1, "am"));
 
-        assertThat(service.nutritionAdviceDue(ATHLETE)).isFalse();
+        assertThat(service.nutritionAdviceDue(ATHLETE, MORNING)).isFalse();
     }
 
     @Test
     @DisplayName("segnato da riscrivere ma con le scritture del giorno finite: niente")
     void theDaysWritesAreSpent() {
-        onFile(new BoxAdvice("Stamattina.", Instant.now(), TUESDAY, true,
+        onFile(new BoxAdvice("Stamattina.", WRITTEN, TUESDAY, true,
                 DashboardBox.NUTRITION.maxWritesPerDay(), "am"));
 
-        assertThat(service.nutritionAdviceDue(ATHLETE)).isFalse();
+        assertThat(service.nutritionAdviceDue(ATHLETE, MORNING)).isFalse();
     }
 
     @Test
     @DisplayName("per rispondere non legge niente di quello che legge la home, e non chiama il modello")
     void itReadsNothingElse() {
-        onFile(new BoxAdvice("Ieri sera.", Instant.now(), MONDAY, false, 1, "eve"));
+        onFile(new BoxAdvice("Ieri sera.", WRITTEN, MONDAY, false, 1, "eve"));
 
-        service.nutritionAdviceDue(ATHLETE);
+        service.nutritionAdviceDue(ATHLETE, MORNING);
 
         verify(dashboard, never()).summaryFor(any());
         verify(planned, never()).fingerprint(any());
         verifyNoInteractions(memory, injuries, model);
+    }
+
+    @Test
+    @DisplayName("il confine è alle 04:00: alle 03:00 di martedì il parere di lunedì è ancora quello di oggi, alle 04:30 no")
+    void theDayOfEatingTurnsAtFour() {
+        onFile(new BoxAdvice("Lunedì mattina.", WRITTEN, MONDAY, false, 1, "am"));
+
+        assertThat(service.nutritionAdviceDue(ATHLETE, at(3, 0)))
+                .as("alle 03:00 il giorno di alimentazione è ancora lunedì: niente da scrivere, niente da pagare")
+                .isFalse();
+        assertThat(service.nutritionAdviceDue(ATHLETE, at(4, 30))).as("alle 04:30 è martedì").isTrue();
+    }
+
+    @Test
+    @DisplayName("segnato da riscrivere lo stesso giorno, con le scritture rimaste: da scrivere")
+    void markedStaleWithWritesLeft() {
+        onFile(new BoxAdvice("Stamattina.", WRITTEN, TUESDAY, true, 1, "am"));
+
+        assertThat(service.nutritionAdviceDue(ATHLETE, MORNING)).isTrue();
+    }
+
+    @Test
+    @DisplayName("non legge l'orologio: l'istante è quello della pagina, lo stesso di «Oggi mangi»")
+    void itTakesThePagesMoment() {
+        onFile(new BoxAdvice("Ieri sera.", WRITTEN, MONDAY, false, 1, "eve"));
+
+        service.nutritionAdviceDue(ATHLETE, MORNING);
+
+        verifyNoInteractions(clock);
     }
 
     private void onFile(BoxAdvice advice) {

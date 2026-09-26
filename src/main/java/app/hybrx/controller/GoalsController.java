@@ -62,8 +62,13 @@ public class GoalsController {
         return "user/goals";
     }
 
-    /** Il nome del campo dei km di una disciplina, con il suo indice nella lista del modulo. */
-    private static final Pattern KM_FIELD = Pattern.compile("disciplines\\[(\\d{1,2})]\\.weeklyKm");
+    /**
+     * Il nome del campo dei km di una disciplina, con il suo indice nella lista del modulo: <b>qualunque
+     * indice</b>, e senza gli zeri davanti. Il binder fa crescere la lista fino all'indice nominato e legge
+     * {@code disciplines[001]} come la riga 1: con {@code \\d{1,2}} un «٦٢» scritto a mano all'indice 150
+     * saltava la forma e si salvava come 62 (verifica del server, M1, 26/09).
+     */
+    private static final Pattern KM_FIELD = Pattern.compile("disciplines\\[0*(\\d+)]\\.weeklyKm");
 
     /**
      * Saves the selection.
@@ -99,6 +104,7 @@ public class GoalsController {
         for (Map.Entry<String, String> field : typed.entrySet()) {
             Matcher km = KM_FIELD.matcher(field.getKey());
             if (km.matches() && DisciplineChoice.unreadableKm(field.getValue())) {
+                // La disciplina della riga che il binder legge: l'indice senza gli zeri davanti.
                 String sport = typed.getOrDefault("disciplines[" + km.group(1) + "].sport", "");
                 String value = field.getValue();
                 unreadable.put(sport, value.length() > TextLimits.WEEKLY_KM + 1

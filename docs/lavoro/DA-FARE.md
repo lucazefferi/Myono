@@ -1471,9 +1471,13 @@ i difetti della (8), un'altra cosa.
   script: il nome guadagnerebbe 44 punti su quelle righe, e la loro cifra finirebbe 44 punti più in là delle
   altre - provato, le cifre a zig-zag, contro *«i bordi destri devono stampare lo stesso numero su ogni riga»*.
   Con i dati di prova, con lo script si tagliano 6 nomi su 10 a 360 e 4 a 390 (senza script 2 e nessuno).
-  **Decisa da Luca il 26/09:** *«Cifre allineate»* - la colonna dei comandi resta larga uguale su ogni riga,
-  e le cifre stanno in una colonna sola. Non è più una decisione aperta: i nomi lunghi si leggono aprendo la
-  riga.
+  **Decisa da Luca il 26/09 la colonna:** *«Cifre allineate»* - la colonna dei comandi resta larga uguale su
+  ogni riga, e le cifre stanno in una colonna sola: chiusa la domanda (b), le cifre in due colonne. **Resta
+  aperta la (a)**, la proposta del mock: condividi e la X nel dettaglio, e i 44 (o 88) punti al nome su ogni
+  riga - con le cifre ancora allineate. *Se non si fa:* i comandi restano sulla riga, e i nomi lunghi si leggono
+  aprendo la riga. Vale anche per i pasti di `/diet` (taglio 6): dopo le verifiche il nome ha 138 punti a 360
+  (16 caratteri; «Pane e marmellata» perde l'ultima lettera), 168 a 390 (20); la X nel dettaglio ne darebbe 44
+  in più.
 - **S5-D2, la carta dei numeri del mock** (la cifra grande, tre caselle per riga). Non portata: «Tempo effettivo»
   non sta in una casella da 90 punti, e le caselle sono quelle della home. *Se non si fa:* la pagina di
   un'attività tiene le caselle due per riga.
@@ -1549,7 +1553,9 @@ ognuna con il «se non si fa». Le correzioni sono in DECISIONI 2026-09-26 (10).
 
 **In lista dopo il ridisegno del corpo e del cibo (6, 26/09)**: le domande del taglio, con il default preso
 senza fermarsi (DECISIONI 2026-09-26 (11)), e quello che resta; ognuna con il «se non si fa». Si chiamano
-`S6-D1…S6-D21`, perché nel codice del taglio «D1…D10» sono i difetti della (10).
+`S6-D1…S6-D24`, perché nel codice del taglio «D1…D10» sono i difetti della (10). Le ultime tre (S6-D22…D24) e
+le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifiche indipendenti del 26/09
+(DECISIONI 2026-09-26 (10) e (11), «Dopo le verifiche»).
 - **S6-D1, la porta del cibo sulla home** (Luca). Il monitor è su `/diet`; sulla home una riga con la cifra e
   il `+` che apre il foglio del pasto lì. Le altre strade: la casella «Calorie» fra «I tuoi numeri» (il mock
   01), o il monitor intero su tutte e due le pagine. *Se non si fa:* resta la porta; chi guardava le quattro
@@ -1574,10 +1580,10 @@ senza fermarsi (DECISIONI 2026-09-26 (11)), e quello che resta; ognuna con il «
   l'eccezione scritta). *Se non si fa:* restano senza, come ora.
 - **S6-D11, tutti i pasti in vista** su `/diet`, senza «e altri N» (Luca, e Davide che l'aveva chiesto per la
   home). *Se non si fa:* il più nuovo in vista e gli altri dietro un tocco.
-- **S6-D12, la data sotto il titolo di `/diet`** (15; Luca). No. *Se non si fa:* la data sta nel foglio del
-  pasto e nei sette giorni.
-- **S6-D13, il messaggio di Davide sul piano, accorciato** (15; **Davide**). No, parola per parola. *Se non si
-  fa:* la carta resta alta com'è.
+- **S6-D12, la data sotto il titolo di `/diet`** (15; Luca). No. *Se non si fa:* la data sta solo nei sette
+  giorni; il foglio del pasto dice «Oggi».
+- **S6-D13, il messaggio di Davide sul piano, accorciato** (15; **Davide**). No: resta com'è, intero. Non è
+  però parola per parola, come diceva questa voce: vedi S6-D22. *Se non si fa:* la carta resta alta com'è.
 - **S6-D14, le macro sulla riga di un pasto** («C 55 · P 28 · G 9»; **Davide**). No: la riga compressa che ha
   chiesto. *Se non si fa:* le macro di un pasto si leggono nelle barre e nella stima.
 - **S6-D15, il monitor senza piega su `/diet`** (Luca): sulla sua pagina è il contenuto. *Se non si fa:*
@@ -1594,6 +1600,24 @@ senza fermarsi (DECISIONI 2026-09-26 (11)), e quello che resta; ognuna con il «
   nella colonna del pasto sopra. *Se non si fa:* resta così; il binario le spostava di 16 punti.
 - **S6-D21, le parole corte**: la porta dice «Assunte» / «Effettive», e la riga del promemoria «Promemoria» con
   sotto «Un avviso in Home» (Luca): a 360 punti quelle lunghe si tagliavano. *Se non si fa:* restano corte.
+- **S6-D22, il messaggio di Davide sul piano, com'è scritto** (**Davide**; dopo le verifiche). Lui ha scritto:
+  *«un piano alimentare è una questione seria, rivolgiti a un nutrizionista per non rischiare conseguenze sulla
+  tua salute»*. La pagina dice, dal primo commit della storia: «Un piano alimentare è una **cosa** seria:
+  rivolgiti a un nutrizionista **o a un dietista**, per non rischiare conseguenze sulla tua salute.» Il testo
+  non si è cambiato: la domanda è sua - le sue parole, o quelle di oggi. *Se non si fa:* resta il testo di oggi,
+  e `TheFoodPageHoldsTheMonitorTest` lo tiene così com'è sulla pagina, finché lui non risponde.
+- **S6-D23, la carta del piano senza la lettura delle foto** (**Davide**; dopo le verifiche). Diceva, una sotto
+  l'altra, «Qui puoi caricare o fotografare il piano…» e «La lettura delle foto non è disponibile su questa
+  installazione». La frase sul caricare non è del suo messaggio: ora è una chiave sua
+  (`diet.professional.upload`) e c'è solo dove il caricare c'è; il suo messaggio resta sopra, uguale. Da
+  chiedergli se va bene, o se vuole un'altra frase per le installazioni senza lettura. *Se non si fa:* resta
+  così, e la carta non si contraddice.
+- **S6-D24, la cifra sotto zero** (**Davide**, se è una regola del netto; dopo le verifiche). Con un
+  allenamento che costa più di quanto si è mangiato, la testata di `/diet` e la porta sulla home dicono
+  «Effettive −498 / 2200»: le effettive sono assunte meno consumate, come chiesto, e sotto zero sono un numero
+  negativo. Prima il monitor della home diceva lo stesso; ora la cifra è anche sulla porta. Le strade: il
+  numero com'è, zero, o una frase («498 sotto») - ognuna dice una cosa diversa del netto, e il netto è suo.
+  *Se non si fa:* resta il numero negativo, uguale sulla porta e sulla pagina (`TheHomeKeepsADoorToFoodTest`).
 - **Senza script, i pareri dei riquadri restano «Hybrx sta guardando…»** (anche sulla home): li chiede HTMX, e
   il `POST` senza HTMX risponde con il frammento nudo. *Se non si fa:* senza script nessun parere automatico si
   legge, e la frase dice che sta guardando.
@@ -1612,6 +1636,34 @@ senza fermarsi (DECISIONI 2026-09-26 (11)), e quello che resta; ognuna con il «
 - **Una foto oltre il limite del server nel foglio del pasto** risponde con l'errore prima del controller,
   come prima e come ogni altro caricamento. *Se non si fa:* chi sceglie una foto enorme vede la pagina d'errore
   invece della frase nel foglio.
+- **Le chiamate al modello che falliscono consumano la riserva** (dopo le verifiche; `AiBudgetGuard` conta la
+  chiamata prima di farla, com'è sempre stato). Sul banco con il fornitore irraggiungibile ogni tentativo ha
+  scritto una riga in `ai_calls`: venti in mezz'ora, e la home di Giulia diceva «I commenti automatici di oggi
+  finiscono qui» senza che un parere fosse mai arrivato. Contarle è anche quello che protegge il tetto della
+  piattaforma da un ciclo che ritenta. *Se non si fa:* con il fornitore giù ogni visita consuma la corsia dei
+  pareri del giorno (e ogni pasto una delle 25 domande), e il giorno dopo si riparte.
+- **Due richieste automatiche del parere del cibo nello stesso istante pagano due volte** (dopo le verifiche):
+  il segno `auto=true` fa ricontrollare la riga, e due richieste che la leggono prima che una la scriva la
+  trovano tutte e due da scrivere. Serve un lucchetto sulla riga del riquadro, o una scrittura «prenotata». *Se
+  non si fa:* due schede aperte nello stesso secondo pagano due completamenti; il tetto del riquadro ferma alla
+  sesta.
+- **Otto regole `[hidden]` per classe sono codice morto** (dopo le verifiche): `.plan-series-empty`,
+  `.chat-jump`, `.menu-avatar-photo`, `.rest-timer`, `.manual-field`, `.plan-create-wizard-ready
+  .plan-create-step`, `.story-empty` in `app.css`, `.checkin-doms-areas` in `checkin.css`. Vince già
+  `[hidden] { display: none !important }` in cima al foglio. Fuori dal taglio: da togliere in un giro di
+  potatura, a compilazione pulita. *Se non si fa:* otto regole che non fanno niente, e chi le legge crede che
+  servano.
+- **«Oggi mangi» scende sotto il monitor** (dopo le verifiche; Davide, R14, lo voleva sopra la scheda, e sopra la
+  scheda sta): per chi ha una scheda è circa 1800 punti più giù di prima, dopo il cibo di oggi. *Se non si fa:*
+  chi apre la pagina per sapere cosa mangia adesso scorre fino al piano.
+- **Fra mezzanotte e le 04:00 il foglio del pasto dice «Oggi»** (dopo le verifiche), e la porta la cifra di una
+  giornata che l'atleta chiama ieri: la giornata alimentare va dalle 04:00 alle 04:00 (Davide), e il «?» della
+  carta lo dice. *Se non si fa:* chi registra la cena all'una legge «Oggi» su quello che per lui è ieri sera.
+- **Il foglio del peso dice due volte l'ultima pesata** (dopo le verifiche): nel campo, che parte da lì (S6-D18),
+  e nella riga sotto (`weight.log.last`). *Se non si fa:* una ripetizione in un foglio di tre righe.
+- **La X che toglie la foto nel campo del pasto è 26 per 26** (dopo le verifiche; chiesta «piccola X grigia»
+  da Davide): sotto i 44 della casa. Uno pseudo-elemento trasparente allarga il bersaglio senza cambiare il
+  disegno. *Se non si fa:* il dito la manca, e tocca il campo.
 
 ---
 

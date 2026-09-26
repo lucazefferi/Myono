@@ -197,7 +197,7 @@
       sheet. No signs on the left: the mock's target and bell are not among the icons, and one measure
       per list means none for both (the agenda's link rows have none either).
     */-->
-    <section class="weight-settings" id="impostazioni">
+    <section id="impostazioni">
         <h2 class="page-section-h" th:text="#{weight.settings}">Settings</h2>
         <div class="card">
             <ul class="record-list">
@@ -240,7 +240,7 @@
             th:with="apre=${openSheet == 'pesa'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'pesa' : null, aria-label=#{weight.log.heading}">
-        <form class="checkin-form weight-sheet-form" th:action="@{/weight}" method="post">
+        <form class="checkin-form" th:action="@{/weight}" method="post">
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="${when.formatDate(weightToday, 'EEEE d MMMM')}">Saturday 26 September</p>

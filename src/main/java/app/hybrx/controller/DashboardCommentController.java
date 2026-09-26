@@ -6,6 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import app.hybrx.dto.BoxAdvice;
 import app.hybrx.dto.GymCoachReply;
@@ -45,7 +46,8 @@ public class DashboardCommentController {
 
     /** Today's advice for one section, generated if it does not exist yet. */
     @PostMapping("/dashboard/comment/{box}")
-    public String comment(@PathVariable String box, Model model) {
+    public String comment(@PathVariable String box,
+            @RequestParam(value = "auto", defaultValue = "false") boolean automatic, Model model) {
         DashboardBox section = DashboardBox.fromId(box).orElse(null);
         if (section == null) {
             // A name nobody wrote. Send them back to the page rather than explain.
@@ -53,7 +55,7 @@ public class DashboardCommentController {
         }
 
         UUID userId = currentUser.get().id();
-        GymCoachReply reply = comments.generate(userId, section);
+        GymCoachReply reply = comments.generate(userId, section, automatic);
         // Re-read rather than trusting the reply: the row carries the time it was written, which
         // the page prints under the advice, and a stored answer returned unchanged has an older
         // one than now.

@@ -70,9 +70,11 @@ documento e partiva sopra a una spunta rifiutata (26/09). Chi reagisce a un invi
 **`hidden` perdeva contro qualunque `display` scritto in un foglio di stile.** L'attributo vale
 `display: none` dal foglio dell'user agent, quindi una classe con `display: flex` lo vinceva e
 l'elemento era sullo schermo dal primo istante, fermo su un contenuto che non voleva dire niente. Per
-questo in cima ad `app.css` c'è `[hidden] { display: none !important; }`: **`hidden` vince sempre**, e una
-regola `[hidden]` per classe non serve (il taglio 6 ne ha tolta una, 26/09; qui c'era scritto di
-aggiungerla). Quella regola non si tocca: senza, tornano visibili i bottoni che uno script ha nascosto.
+questo in cima ad `app.css` c'è `[hidden] { display: none !important; }`: **`hidden` vince sempre**, e
+**nessuna regola `[hidden]` per classe serve** (qui c'era scritto di aggiungerla). Il 26/09 sono uscite
+quella del foglio del pasto (`.meal-photo-clear[hidden]`) e il commento accanto al timer del recupero che
+diceva il contrario; le otto che restano sono codice morto, da togliere in un giro di potatura (DA-FARE
+§23). Quella in cima non si tocca: senza, tornano visibili i bottoni che uno script ha nascosto.
 
 **A rule that loses only loses the declarations the winner repeats.** Two rules of the same
 specificity on the same element: the later one wins, but only for the properties it actually names -

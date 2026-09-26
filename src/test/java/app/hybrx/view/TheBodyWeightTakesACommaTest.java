@@ -195,6 +195,58 @@ class TheBodyWeightTakesACommaTest {
         verify(half.users, never()).updateGoals(any(), any(), any());
     }
 
+    /**
+     * Il binder di Spring fa crescere la lista delle discipline fino all'indice che la richiesta nomina, e
+     * legge «disciplines[001]» come la riga 1: la forma dei km si guarda per ogni indice, non solo per
+     * quelli di una o due cifre che la pagina scrive. Prima «٦٢» all'indice 150 o 001 passava la forma e
+     * si salvava come 62 (verifica del server, M1, 26/09).
+     */
+    @Test
+    @DisplayName("/goals: i km scritti a un indice di tre cifre, o con gli zeri davanti, passano anche loro per la forma")
+    void theKmShapeHoldsAtAnyIndex() {
+        for (String[] form : new String[][] {
+                {"disciplines[150].sport", "running", "disciplines[150].selected", "true",
+                        "disciplines[150].weeklyKm", "٦٢"},
+                {"disciplines[150].sport", "running", "disciplines[150].selected", "true",
+                        "disciplines[150].weeklyKm", "6.25e1"},
+                {"disciplines[001].weeklyKm", "٦٢"}}) {
+            BodyPages.Goals server = new BodyPages.Goals();
+
+            BodyPages.Answer answer = server.post(form);
+
+            assertThat(answer.model()).as(String.join(" ", form)).containsEntry("errorKey", "goals.error.kmInvalid");
+            verify(server.users, never()).updateGoals(any(), any(), any());
+        }
+        BodyPages.Goals padded = new BodyPages.Goals();
+        String second = app.hybrx.model.SportType.declarable().get(1).id();
+        @SuppressWarnings("unchecked")
+        Map<String, String> typed = (Map<String, String>) padded.post("disciplines[001].weeklyKm", "٦٢")
+                .model().get("goalsTyped");
+        assertThat(typed).as("e torna nel campo della riga che il binder legge, la 1").containsEntry(second, "٦٢");
+    }
+
+    /**
+     * Quello che torna dopo un rifiuto è tagliato un carattere oltre il campo, e il taglio si prova
+     * passando dal controller: una funzione giusta che nessuno chiama non protegge niente (S-201; verifica
+     * delle prove, V5 e V6).
+     */
+    @Test
+    @DisplayName("/weight e /goals: un valore respinto lungo un megabyte torna tagliato un carattere oltre il campo")
+    void aRefusedValueComesBackCut() {
+        String huge = "a".repeat(100_000);
+        Scales scales = new Scales();
+        assertThat((String) scales.server.post(huge).flash().get("weightTyped"))
+                .hasSize(TextLimits.BODY_WEIGHT + 1);
+
+        BodyPages.Goals goals = new BodyPages.Goals();
+        BodyPages.Answer refused = goals.post("targetWeightKg", huge,
+                "disciplines[" + BodyPages.Goals.running() + "].weeklyKm", huge);
+        @SuppressWarnings("unchecked")
+        Map<String, String> typed = (Map<String, String>) refused.model().get("goalsTyped");
+        assertThat(typed.get("targetWeightKg")).hasSize(TextLimits.BODY_WEIGHT + 1);
+        assertThat(typed.get(app.hybrx.model.SportType.RUNNING.id())).hasSize(TextLimits.WEEKLY_KM + 1);
+    }
+
     @Test
     @DisplayName("/goals: «60,5» e «12,5» si leggono e si salvano come 60,5 e 12,5")
     void theCommaIsSaved() {

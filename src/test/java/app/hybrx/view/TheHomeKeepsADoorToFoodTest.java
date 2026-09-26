@@ -47,7 +47,10 @@ class TheHomeKeepsADoorToFoodTest {
     @Test
     @DisplayName("la cifra della porta è quella della testata di /diet: senza allenamento le assunte, con le effettive")
     void theSameFigureAsTheFoodPage() throws Exception {
-        for (int burned : new int[] {0, 389}) {
+        // Anche quando l'allenamento supera il mangiato: la testata scrive il netto sotto zero, e la porta
+        // la stessa cifra (verifica delle prove, V10). Se quel numero vada detto così lo decide Davide
+        // (DA-FARE §23, S6-D24): finché non risponde, le due non possono dire due cose.
+        for (int burned : new int[] {0, 389, 1500}) {
             HomePages home = new HomePages();
             when(home.dailyEnergy.today(any(), any(), anyBoolean())).thenReturn(new DailyEnergy(burned, true, true));
             String door = TemplatePages.element(home.render(Map.of()), "class=\"card nutrition-door\"");
@@ -58,13 +61,38 @@ class TheHomeKeepsADoorToFoodTest {
                     "class=\"nutrition-head");
 
             String label = burned > 0 ? "Calorie effettive" : "Calorie assunte";
-            String figure = burned > 0 ? "671" : "1060";
+            String figure = String.valueOf(burned > 0 ? 1060 - burned : 1060);
             assertThat(head).as("la testata di /diet").contains(label).containsPattern(">" + figure + "<");
             // Sulla porta la stessa parola, in corto: a 360 punti «Calorie assunte» e la cifra non ci stavano.
             assertThat(door).as("la porta, con %d kcal di allenamento", burned)
                     .contains(">" + (burned > 0 ? "Effettive" : "Assunte") + "<")
                     .contains(figure + " / 2200");
         }
+    }
+
+    /**
+     * Un pasto registrato dalla home ridisegna la porta, e la porta ridisegnata ha la stessa cifra di
+     * {@code /diet}: con un allenamento, le effettive. Lo scambio legge l'allenamento per conto suo
+     * ({@code putDoorOn} senza la cifra della home), e con zero al suo posto la porta diceva «Assunte 1060»
+     * dopo il pasto e «Effettive 671» ricaricando (verifica delle prove, V11).
+     */
+    @Test
+    @DisplayName("dopo un pasto dalla home, con un allenamento, la porta scambiata dice le effettive")
+    void theSwappedDoorKeepsTheWorkout() throws Exception {
+        BodyPages.Food food = new BodyPages.Food();
+        when(food.energy.today(any(), any(), anyBoolean())).thenReturn(new DailyEnergy(389, true, true));
+        when(food.nutrition.log(org.mockito.ArgumentMatchers.eq(BodyPages.ATHLETE), any(), any()))
+                .thenReturn(app.hybrx.dto.MealLogged.of(null));
+
+        org.springframework.test.web.servlet.MvcResult swap = food.mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/nutrition")
+                        .param("meal", "pane e marmellata").param("back", "/dashboard")
+                        .header("HX-Request", "true")).andReturn();
+
+        assertThat(swap.getModelAndView().getViewName()).isEqualTo("fragments/nutrition-card :: door");
+        String door = TemplatePages.element(BodyPages.Food.card(swap.getModelAndView().getViewName(),
+                swap.getModelAndView().getModel()), "class=\"card nutrition-door\"");
+        assertThat(door).contains(">Effettive<").contains("671 / 2200");
     }
 
     @Test

@@ -70,6 +70,15 @@ collegamento passavano tutti e tre. `Cascade` (in `src/test/.../view`) calcola c
 vero - il tag, le classi, gli antenati, con e senza script - per importanza, specificità e posizione, anche
 dentro a un `@media`, e **fallisce su un selettore che nomina l'elemento e che non sa valutare** (un
 fratello, `:has()`), invece di saltarlo. `TheHistoryTakesAFingerTest` e `ShareIsAlwaysColouredTest` la usano.
+**E la catena e' quella vera**: con `section.card` al posto di `section.card.weight-trend` una regola scritta
+dopo con l'antenato vero rimetteva l'accento nudo sulla linea del peso, e la prova restava verde (26/09).
+
+**Un legame fra due file si prova sui due lati.** Il controller dice `HX-Retarget: #fix-…-error`, il template
+scrive `id="fix-…-error"`; il foglio dice `hx-target="#nutrition-door"`, e il contenitore si chiama così. Le
+prove guardavano un lato solo: rinominare l'id nel template spegneva il rifiuto senza una parola, e un
+`hx-target` verso un contenitore che sulla pagina non c'è registrava il pasto, lo pagava, e non cambiava niente
+(26/09, `TheFoodAnswersLandWhereTheyAreAskedTest`: ogni `hx-target` della pagina resa ha il suo elemento, ogni
+`HX-Retarget` nomina un id del foglio che l'ha mandato).
 
 **A test that reads the real clock beside a fixed fixture is a time bomb.** One had a workout dated
 12 September and asked the prompt for "the seven days ending today": green until the 18th, red on the

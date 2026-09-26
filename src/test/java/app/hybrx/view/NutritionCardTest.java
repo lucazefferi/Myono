@@ -185,13 +185,17 @@ class NutritionCardTest {
                     "nutrition.history", "nutrition.history.nothing");
         }
 
+        // The correction is the gesture that exists: sending them to delete and relog costs an interaction,
+        // and since 26/09 (taglio 6) the pencil is not a command any more - the row opens its sheet, and the
+        // pencil is only the mark of a typed meal (verifica delle regole, M4).
         assertThat(bundle("/messages_it.properties").getProperty("explain.nutrition"))
-                .as("the pencil exists now; sending them to delete and relog costs an interaction")
                 .doesNotContain("rimuovila")
-                .contains("matita");
+                .doesNotContain("matita")
+                .contains("toccando la riga");
         assertThat(bundle("/messages.properties").getProperty("explain.nutrition"))
                 .doesNotContain("Remove an entry to correct it")
-                .contains("pencil");
+                .doesNotContain("pencil")
+                .contains("tapping the row");
     }
 
     /**

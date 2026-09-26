@@ -3,12 +3,7 @@ package app.hybrx.view;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Map;
-import java.util.Properties;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,14 +17,20 @@ import org.junit.jupiter.api.Test;
  * 04:00: <b>identici</b> (quattro richieste scritte sulla testata, Davide sulle barre). Sopra, il comando
  * pieno sotto il titolo (critica della pagina, E10: il gesto principale della pagina nel primo schermo);
  * sotto, il coach, i pasti di oggi, le righe dei sette giorni e degli obiettivi; poi il piano del
- * nutrizionista con il messaggio di Davide <b>parola per parola</b>, «Oggi mangi» e la scheda. Un ordine
- * solo (E11), quello del mock per il cibo di oggi, con il piano sotto.
+ * nutrizionista con il messaggio di Davide, «Oggi mangi» e la scheda. Un ordine solo (E11), quello del
+ * mock per il cibo di oggi, con il piano sotto.
+ *
+ * <p><b>Il messaggio di Davide non è parola per parola</b> (verifica delle regole, M1, 26/09): lui ha scritto
+ * «un piano alimentare è una questione seria, rivolgiti a un nutrizionista per non rischiare conseguenze
+ * sulla tua salute», e la pagina dice «una cosa seria» e «o a un dietista» - così dal primo commit della
+ * storia. Non si cambia qui, la scelta è sua (DA-FARE §23, S6-D22). La prova confronta la pagina con la
+ * frase scritta, non con la chiave: confrontarla con la chiave non vedeva nessuna differenza.
  */
 class TheFoodPageHoldsTheMonitorTest {
 
     @Test
     @DisplayName("la testata, il comando, il monitor, il coach, i pasti, le righe, il piano: in quest'ordine")
-    void theOrder() throws IOException {
+    void theOrder() {
         BodyPages.Diet diet = new BodyPages.Diet();
         when(diet.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
 
@@ -49,13 +50,34 @@ class TheFoodPageHoldsTheMonitorTest {
                 "class=\"card diet-professional\"",
                 "class=\"card diet-today\"",
                 "class=\"card diet-plan\"");
-        Properties it = new Properties();
-        try (var in = Files.newBufferedReader(Path.of("src/main/resources/messages_it.properties"), StandardCharsets.UTF_8)) {
-            it.load(in);
-        }
         assertThat(TemplatePages.element(page, "class=\"card diet-professional\""))
-                .as("il messaggio di Davide, parola per parola")
-                .contains(it.getProperty("diet.professional.body").replace("'", "&#39;"));
+                .as("il messaggio di Davide come la pagina lo dice oggi: si cambia solo con una sua risposta")
+                .contains(DAVIDE_TODAY);
+    }
+
+    /** Il messaggio sulla pagina, com'è oggi (non com'è nella chiave: una prova sulla chiave non vede niente). */
+    static final String DAVIDE_TODAY = "Un piano alimentare è una cosa seria: rivolgiti a un nutrizionista o a un"
+            + " dietista, per non rischiare conseguenze sulla tua salute.";
+
+    /**
+     * Senza la lettura delle foto la carta diceva due cose opposte una sotto l'altra: «Qui puoi caricare o
+     * fotografare il piano…» e «La lettura delle foto non è disponibile» (verifica delle regole, M2). La frase
+     * sul caricare non è di Davide: sta nella carta solo quando il caricare c'è, e il suo messaggio resta
+     * com'è, sopra, in tutti e due i casi.
+     */
+    @Test
+    @DisplayName("senza la lettura delle foto la carta di Davide non dice che qui si carica un piano")
+    void withoutTheScanTheCardDoesNotContradictItself() {
+        BodyPages.Diet diet = new BodyPages.Diet();
+        when(diet.scanner.isAvailable()).thenReturn(false);
+        String without = TemplatePages.element(BodyPages.render("diet/index", diet.get(Map.of()).model()),
+                "class=\"card diet-professional\"");
+        assertThat(without).contains(DAVIDE_TODAY).doesNotContain("Qui puoi caricare")
+                .contains("La lettura delle foto non è disponibile");
+
+        String with = TemplatePages.element(BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()),
+                "class=\"card diet-professional\"");
+        assertThat(with).contains(DAVIDE_TODAY).contains("Qui puoi caricare o fotografare il piano");
     }
 
     @Test
@@ -66,9 +88,10 @@ class TheFoodPageHoldsTheMonitorTest {
         String monitor = TemplatePages.element(page, "<div id=\"nutrition\"");
         assertThat(monitor).doesNotContain("nutrition-accordion").doesNotContain("nutrition-plan-shortcut")
                 .doesNotContain("data-remember");
-        assertThat(TemplatePages.element(monitor, "<div id=\"nutrition\""))
-                .as("niente hx-disabled-elt sul contenitore: «find button» non trovava niente, un errore in console a ogni apertura")
-                .doesNotContain("<div id=\"nutrition\" class=\"nutrition-page\" hx-disabled-elt");
+        assertThat(TheWeightSheetComesBackAsTypedTest.opening(monitor))
+                .as("niente hx-disabled-elt sul contenitore: «find button» non trovava niente, un errore in console a"
+                        + " ogni apertura - cercato nel tag d'apertura, in qualunque posto dell'ordine degli attributi")
+                .doesNotContainPattern("(?<![\\w-])hx-disabled-elt(?![\\w-])");
         String today = TemplatePages.element(monitor, "class=\"card nutrition-today\"");
         assertThat(today).contains("class=\"nutrition-head\"").contains("Calorie assunte")
                 .contains("class=\"macro-list\" data-when-seen").contains("macro-kcal");

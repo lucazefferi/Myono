@@ -219,6 +219,9 @@ final class Cascade {
             if (name.equals("flex") && property.equals("flex-basis")) {
                 found = basis(value);
             }
+            if (name.equals("flex") && (property.equals("flex-grow") || property.equals("flex-shrink"))) {
+                found = growOrShrink(value, property.equals("flex-grow"));
+            }
         }
         return found;
     }
@@ -233,6 +236,26 @@ final class Cascade {
             default -> parts[index];
         };
         return important ? one + " !important" : one;
+    }
+
+    /** {@code flex-grow} o {@code flex-shrink} dalla corta {@code flex}, come la scioglie il browser. */
+    private static String growOrShrink(String flex, boolean grow) {
+        String value = flex.replace("!important", "").trim();
+        switch (value) {
+            case "none":
+                return "0";
+            case "auto":
+                return "1";
+            case "initial":
+                return grow ? "0" : "1";
+            default:
+                break;
+        }
+        String[] parts = value.split("\\s+");
+        if (grow) {
+            return parts[0].matches("-?\\d*\\.?\\d+") ? parts[0] : "1";
+        }
+        return parts.length > 1 && parts[1].matches("-?\\d*\\.?\\d+") ? parts[1] : "1";
     }
 
     private static String basis(String flex) {

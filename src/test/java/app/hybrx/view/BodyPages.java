@@ -243,8 +243,7 @@ public final class BodyPages {
             when(users.getMacroTargets(ATHLETE)).thenReturn(new app.hybrx.dto.MacroTargetForm(null, null, null, null));
             when(energy.today(any(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
                     .thenReturn(new app.hybrx.dto.DailyEnergy(0, false, false));
-            CurrentAthlete athlete = mock(CurrentAthlete.class);
-            when(athlete.profile()).thenReturn(Optional.empty());
+            CurrentAthlete athlete = athlete();
             when(photos.from(any())).thenReturn(new app.hybrx.controller.PhotoIntake.Taken(List.of(), null));
             filler = new app.hybrx.controller.NutritionCardModel(nutrition, users, energy, athlete, comments);
             controller = new app.hybrx.controller.NutritionController(nutrition, users, filler, signedIn(),

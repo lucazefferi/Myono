@@ -46,8 +46,11 @@ public class GoalsForm {
     public static GoalsForm of(List<SelectedGoal> selected, BigDecimal targetWeightKg,
             List<AthleteDiscipline> chosen) {
         GoalsForm form = of(selected, targetWeightKg);
+        // La prima riga di uno sport vince: una richiesta scritta a mano può nominare la corsa a due indici
+        // (il binder fa crescere la lista fino a quello che trova), e un rifiuto ridisegna la pagina da qui.
+        // Con il doppione toMap lanciava, e il rifiuto dei km all'indice 150 era un 500 (26/09).
         Map<SportType, AthleteDiscipline> bySport = chosen.stream()
-                .collect(Collectors.toMap(AthleteDiscipline::sport, Function.identity()));
+                .collect(Collectors.toMap(AthleteDiscipline::sport, Function.identity(), (first, later) -> first));
         // Quattro, non sette: vedi SportType.declarable(). Le tre "gare" - CrossFit, Hyrox, OCR -
         // stanno nella stessa lista sulla pagina ma sono obiettivi, non discipline, perche' nessun
         // orologio registra un Hyrox.

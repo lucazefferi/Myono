@@ -83,6 +83,18 @@ public class NutritionCardModel {
     }
 
     /**
+     * The card after an action on it, swapped in place: {@link #putOn}, and whether the coach's morning
+     * advice is still due. While it is, the swapped card tells htmx to keep the coach's card that is on the
+     * page ({@code hx-preserve}): a meal logged during the 4.2 s wait, or while the advice was being
+     * written, dropped the waiting placeholder or left a paid answer landing on nothing (verifica del
+     * server, B2, 26/09). One read of the advice row, and only on a swap: the page itself has nothing to keep.
+     */
+    public void putSwapOn(Model model, UUID userId) {
+        putOn(model, userId);
+        model.addAttribute("nutritionCoachKept", comments.nutritionAdviceDue(userId, athlete.now()));
+    }
+
+    /**
      * The card, on the model: what the day holds, and whatever an action on it has already said.
      *
      * <p><b>Chi scrive per ultimo vince, quindi qui non si scrive sopra a niente</b> (26/09, taglio 6,
@@ -94,10 +106,12 @@ public class NutritionCardModel {
      *
      * <p>Per la stessa ragione i bersagli del modulo sono quelli arrivati quando il server li ha
      * rifiutati ({@code macroTyped}, D2): un rifiuto torna com'era scritto, non con i numeri del
-     * database. E il parere del coach sul cibo (D9) si mette solo se nessuno l'ha già messo: la home
-     * mette quello di tutti i riquadri, e la carta scambiata dopo un pasto il suo, altrimenti il
-     * parere del mattino spariva al primo pasto registrato. {@code boxPending} qui non si tocca: una
-     * carta scambiata non chiede un parere nuovo.
+     * database. E il parere del coach sul cibo (D9) lo mette sempre questo metodo, per la pagina e per
+     * la carta scambiata dopo un pasto: prima lo metteva solo la home, con quello di tutti i riquadri, e il
+     * parere del mattino spariva al primo pasto registrato. Dal ridisegno la home non chiama più questo
+     * metodo ({@link #putDoorOn}), e nessuno mette {@code boxComments} prima: la condizione «se nessuno
+     * l'ha già messo» era morta, ed è tolta (verifica del server, B4). {@code boxPending} qui non si
+     * tocca: una carta scambiata non chiede un parere nuovo.
      */
     public void putOn(Model model, UUID userId) {
         var today = nutrition.today(userId);
@@ -121,13 +135,11 @@ public class NutritionCardModel {
                 today.totalKcal(),
                 dailyEnergy.today(userId, athlete.profile().orElse(null),
                         athlete.stravaConnection() != null).trainedKcal()));
-        if (!model.containsAttribute("boxComments")) {
-            Map<DashboardBox, BoxAdvice> food = new EnumMap<>(DashboardBox.class);
-            BoxAdvice advice = comments.stored(userId).get(DashboardBox.NUTRITION);
-            if (advice != null) {
-                food.put(DashboardBox.NUTRITION, advice);
-            }
-            model.addAttribute("boxComments", food);
+        Map<DashboardBox, BoxAdvice> food = new EnumMap<>(DashboardBox.class);
+        BoxAdvice advice = comments.stored(userId).get(DashboardBox.NUTRITION);
+        if (advice != null) {
+            food.put(DashboardBox.NUTRITION, advice);
         }
+        model.addAttribute("boxComments", food);
     }
 }

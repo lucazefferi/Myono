@@ -58,6 +58,43 @@ class TheFoodPageTakesAFingerTest {
     }
 
     /**
+     * Il nome di un pasto ha tutto lo spazio che la riga gli può dare (verifica del browser, D2, 26/09).
+     *
+     * <p>A 360 punti la colonna del nome era larga 110: «Pane e marmellata» diventava «Pane e mar…», un nome
+     * normale e non uno lungo. Le cifre restano in una colonna sola (Luca, <i>«Cifre allineate»</i>) e la X
+     * a 44 punti: quello che si riprende è il doppio rientro della tessera dentro alla carta - 18 punti
+     * della carta più i 12 del collegamento, per lato - e i 4 punti fra la cifra e la X. Il conto dalla
+     * cascata, come lo fa il browser: la pagina, la carta, il filo della tessera, il collegamento, il
+     * segno, i due spazi, la cifra e la X. Misurato nel browser dopo: 138 punti a 360, 168 a 390.
+     */
+    @Test
+    @DisplayName("a 360 punti il nome di un pasto ha almeno 136 punti: niente doppio rientro, niente striscia vuota")
+    void theMealNameHasTheRoom() throws IOException {
+        Cascade css = Cascade.app();
+        List<Cascade.El> shell = Cascade.chain("html", "body", "main.app-shell");
+        List<Cascade.El> card = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
+                "section#pasti.nutrition-meals", "div.card.meal-card");
+        List<Cascade.El> link = with(row("li.record-tile.meal-row"), "a.record-open");
+        for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
+            int name = where.width()
+                    - 2 * Cascade.px(css.winner(shell, "padding-left", where))
+                    - 2 * (1 + Cascade.px(css.winner(card, "padding-left", where)))
+                    - 2 * 1
+                    - Cascade.px(css.winner(link, "padding-left", where))
+                    - Cascade.px(css.winner(link, "padding-right", where))
+                    - Cascade.px(css.winner(with(link, "span.record-ico"), "width", where))
+                    - 2 * Cascade.px(css.winner(link, "gap", where))
+                    - Cascade.px(css.winner(with(link, "span.record-time"), "min-width", where))
+                    - Cascade.px(css.winner(with(with(row("li.record-tile.meal-row"), "form.record-erase.meal-erase"),
+                            "button.rbtn.delete-x.orb-x"), "width", where));
+            assertThat(name).as("la colonna del nome a 360 punti").isGreaterThanOrEqualTo(136);
+        }
+        List<Cascade.El> more = with(with(card, "details.meal-more"), "summary");
+        assertThat(Cascade.px(css.winner(more, "padding-left", Cascade.Context.PHONE)))
+                .as("«e altri N» con il suo margine: la carta non ne ha più").isGreaterThanOrEqualTo(12);
+    }
+
+    /**
      * «e altri N» apre righe della stessa lista, e le righe di una lista si incolonnano: il binario delle
      * pieghe (16 punti a destra) metteva i segni e i nomi dei pasti più vecchi fuori colonna rispetto al
      * più nuovo, misurato a 360 (35 contro 51).
@@ -97,6 +134,16 @@ class TheFoodPageTakesAFingerTest {
                 "span.record-ico"), "svg.ico.ico-intake");
         assertThat(css.winner(icon, "--ico-tint", Cascade.Context.PHONE).value())
                 .as("il segno del cibo nell'accento da leggere: --accent-3 con volt è quasi bianco").isEqualTo("var(--accent-text)");
+        // Il «+» disegnato come lo disegna la casa, con due barre: il carattere del font sta un terzo di pixel
+        // fuori centro (verifica delle regole, B5).
+        List<Cascade.El> sign = with(plus, "span.nutrition-door-plus");
+        assertThat(Cascade.px(css.winner(sign, "font-size", Cascade.Context.PHONE))).as("il glifo non si vede").isZero();
+        for (String bar : List.of("::before", "::after")) {
+            assertThat(css.winner(sign, "background", Cascade.Context.PHONE, bar).value()).as(bar).isEqualTo("currentColor");
+            assertThat(css.winner(sign, "margin", Cascade.Context.PHONE, bar).value()).as(bar).isEqualTo("auto");
+        }
+        assertThat(Cascade.px(css.winner(sign, "width", Cascade.Context.PHONE, "::before")))
+                .isEqualTo(Cascade.px(css.winner(sign, "height", Cascade.Context.PHONE, "::after")));
     }
 
     @Test
@@ -126,5 +173,14 @@ class TheFoodPageTakesAFingerTest {
             assertThat(Cascade.px(css.winner(chain, "min-height", Cascade.Context.PHONE))).as(command)
                     .isGreaterThanOrEqualTo(44);
         }
+        // «Indietro», su ogni pagina che non è della barra in basso: era alto 36 (verifica del browser, 26/09).
+        // I margini negativi riprendono gli 8 punti in più, quindi la pagina sotto non si sposta: 42 in tutto,
+        // com'era (36 - 4 + 10).
+        List<Cascade.El> back = Cascade.chain("html", "body", "main.app-shell", "a.back-link");
+        int height = Cascade.px(css.winner(back, "min-height", Cascade.Context.PHONE));
+        assertThat(height).as("«Indietro» prende il dito").isGreaterThanOrEqualTo(44);
+        assertThat(height + Cascade.px(css.winner(back, "margin-top", Cascade.Context.PHONE))
+                + Cascade.px(css.winner(back, "margin-bottom", Cascade.Context.PHONE)))
+                .as("e il titolo sotto resta dov'era").isEqualTo(42);
     }
 }

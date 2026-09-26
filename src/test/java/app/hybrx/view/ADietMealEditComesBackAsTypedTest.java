@@ -68,6 +68,47 @@ class ADietMealEditComesBackAsTypedTest {
                 .contains("value=\"Fiocchi d&#39;avena\"");
     }
 
+    /**
+     * Niente di scritto a mano arriva nell'indirizzo del redirect: il giorno solo se è un giorno della
+     * settimana, l'indice mai sotto zero (il javadoc di {@code anchorOf} lo promette; verifica delle prove,
+     * V24). Passando dal controller, con quello che un modulo scritto a mano può mandare.
+     */
+    @Test
+    @DisplayName("l'ancora del redirect: un giorno vero, e mai il testo scritto o un indice negativo")
+    void theAnchorIsNeverTyped() {
+        for (String[] sent : new String[][] {
+                {"<b>domenica</b>", "-3", "/diet#pasto-ogni-0"},
+                {" friday ", "2", "/diet#pasto-FRIDAY-2"},
+                {"", "1", "/diet#pasto-ogni-1"}}) {
+            BodyPages.Diet diet = new BodyPages.Diet();
+            when(diet.store.updateMeal(eq(BodyPages.ATHLETE), any(), any(), anyInt(), any(), any(), any(), any()))
+                    .thenReturn(null);
+
+            var answer = BodyPages.perform(diet.mvc, MockMvcRequestBuilders.post("/diet/meal")
+                    .param("writtenAt", BodyPages.Diet.WRITTEN.toString()).param("day", sent[0])
+                    .param("mealIndex", sent[1]).param("name", "Pranzo").param("food", "Riso").param("amount", "100 g"));
+
+            assertThat(answer.redirect()).as("«%s», %s", sent[0], sent[1]).isEqualTo(sent[2]);
+        }
+    }
+
+    /**
+     * Una scansione respinta torna nel suo foglio, aperto (verifica delle prove, V23): la frase nel flash apre
+     * {@code ?scheda} anche senza il parametro, e prima di ogni altro parametro.
+     */
+    @Test
+    @DisplayName("una scansione respinta riapre il foglio della scheda, con la frase dentro")
+    void aRefusedScanReopensItsSheet() {
+        BodyPages.Diet diet = new BodyPages.Diet();
+
+        var page = diet.get(Map.of("dietScanError", "diet.error.unavailable"), "obiettivi", "true");
+
+        assertThat(page.model()).containsEntry("openSheet", "scheda");
+        String sheet = TheWeightSheetComesBackAsTypedTest.sheet(BodyPages.render("diet/index", page.model()), "scheda");
+        assertThat(TheWeightSheetComesBackAsTypedTest.opening(sheet)).contains("open");
+        assertThat(sheet).contains("La lettura delle foto non è disponibile");
+    }
+
     @Test
     @DisplayName("ogni modulo porta l'istante della scheda a piena precisione, e rimandato così com'è passa")
     void theFormCarriesTheVersion() throws Exception {

@@ -80,8 +80,10 @@ public class DietPlanController {
     @GetMapping("/diet")
     public String page(@RequestParam Map<String, String> asked, Model model) {
         UUID userId = currentUser.get().id();
-        // One moment for the whole page: the day of eating the card counts and the meal «Oggi mangi»
-        // marks as next must not straddle 04:00 between them (src/main/java/app/hybrx/service/CLAUDE.md, AthleteNow).
+        // One moment for what this page decides: the meal «Oggi mangi» marks as next and whether the
+        // coach's morning advice is due come from the same instant, so they cannot straddle 04:00 between
+        // them (src/main/java/app/hybrx/service/CLAUDE.md, AthleteNow). The card's figures still read the
+        // day of eating in their own services, as they did on the home (verifica del server, M2).
         AthleteNow now = athlete.now();
         WrittenDiet plan = store.current(userId);
         model.addAttribute("diet", plan);
@@ -95,7 +97,7 @@ public class DietPlanController {
         // it, asked for as the page paints when it is due. The filler never writes boxPending: that is
         // this page's to say, and a swapped card must not ask again (critica del server, E1).
         cardModel.putOn(model, userId);
-        model.addAttribute("boxPending", comments.nutritionAdviceDue(userId)
+        model.addAttribute("boxPending", comments.nutritionAdviceDue(userId, now)
                 ? EnumSet.of(DashboardBox.NUTRITION) : EnumSet.noneOf(DashboardBox.class));
         model.addAttribute("openSheet", sheetToOpen(model, asked));
         return "diet/index";

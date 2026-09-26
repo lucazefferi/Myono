@@ -37,7 +37,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *       sentence about the meal just logged;</li>
  *   <li><b>refused, with HTMX</b>: the sentence alone, into the sheet that sent it
  *       ({@code HX-Retarget} on its error slot, {@code HX-Reswap: innerHTML}). The sheet is not swapped,
- *       so what was typed and the photo chosen stay where they are (critica della pagina, J4). Which sheet
+ *       so what was typed and the photo chosen stay where they are (piano del taglio, J4). Which sheet
  *       is said by the method answering, never by the browser. A refusal about the photo says the photo
  *       has to be chosen again, and the page drops it: sending it again would be paid again;</li>
  *   <li><b>without HTMX</b>: a redirect to the page it came from; a refusal reopens its sheet
@@ -289,7 +289,7 @@ public class NutritionController {
                 cardModel.putDoorOn(model, userId);
                 return DOOR;
             }
-            cardModel.putOn(model, userId);
+            cardModel.putSwapOn(model, userId);
             return CARD;
         }
 

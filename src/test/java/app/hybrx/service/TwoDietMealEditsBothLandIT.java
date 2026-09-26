@@ -36,6 +36,14 @@ import app.hybrx.RequiresDocker;
  * aspetta sul {@code FOR UPDATE} e legge la scheda già cambiata: per questo il filo principale non
  * aspetta la seconda prima di lasciar chiudere la prima (si bloccherebbe per sempre, critica del
  * server E6), e la seconda si aspetta con un tempo massimo.
+ *
+ * <p><b>Senza un tempo scelto a occhio</b> (verifica delle prove, V3, 26/09): prima la prima chiudeva dopo
+ * {@code Thread.sleep(700)}, e su una macchina lenta la seconda, senza lucchetto, poteva non aver ancora
+ * letto - leggeva la colazione già scritta e la prova restava verde anche senza lucchetto. Ora la prima
+ * chiude quando la seconda o aspetta davvero su un lucchetto ({@code pg_stat_activity}), o ha già finito:
+ * nel primo caso le due modifiche restano, nel secondo il lucchetto non c'era e la colazione si scrive sopra
+ * al pranzo. <b>E con un'altra atleta</b>, con una scheda più nuova: il lucchetto che dimenticasse
+ * l'atleta nella query prenderebbe la sua, e la modifica di questa sarebbe «la scheda è cambiata».
  */
 @SpringBootTest
 @RequiresDocker
@@ -57,6 +65,14 @@ class TwoDietMealEditsBothLandIT extends DatabaseIntegrationTestBase {
                   {"day":"MONDAY","name":"Colazione","at":"07:30","dishes":[{"food":"Avena","amount":"80 g"}]},
                   {"day":"MONDAY","name":"Pranzo","at":"13:00","dishes":[{"food":"Riso","amount":"100 g"}]}]}
                 """);
+        UUID other = ItUsers.insert(jdbc, "dieta-altra");
+        jdbc.update("""
+                INSERT INTO diet_plans (id, user_id, plan_json, kcal, source, created_at)
+                VALUES (?, ?, ?, 1800, 'SCANNED', '2026-09-25T10:00:00Z')
+                """, UUID.randomUUID(), other, """
+                {"meals":[{"day":"MONDAY","name":"Colazione","at":"08:00","dishes":[{"food":"Yogurt","amount":"150 g"}]}]}
+                """);
+        String theirs = jdbc.queryForObject("SELECT plan_json FROM diet_plans WHERE user_id = ?", String.class, other);
         String shown = store.current(athlete).writtenAt().toString();
         assertThat(Instant.parse(shown)).isEqualTo(Instant.parse("2026-09-20T08:15:30.123456Z"));
 
@@ -75,8 +91,11 @@ class TwoDietMealEditsBothLandIT extends DatabaseIntegrationTestBase {
             await(firstRead);
             Future<String> lunch = second.submit(() -> store.updateMeal(athlete, shown, "MONDAY", 1,
                     "Pranzo", "", List.of("Farro"), List.of("90 g")));
-            // Il tempo di arrivare al lucchetto, o - senza - di scrivere e chiudere.
-            Thread.sleep(700);
+            // La seconda è arrivata al lucchetto, o - senza - ha già scritto e chiuso.
+            long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            while (!lunch.isDone() && !someoneWaitsOnALock() && System.nanoTime() < until) {
+                Thread.onSpinWait();
+            }
             mayClose.countDown();
 
             assertThat(breakfast.get(10, TimeUnit.SECONDS)).isNull();
@@ -89,6 +108,17 @@ class TwoDietMealEditsBothLandIT extends DatabaseIntegrationTestBase {
         String plan = jdbc.queryForObject("SELECT plan_json FROM diet_plans WHERE user_id = ?", String.class, athlete);
         assertThat(plan).as("la colazione cambiata dalla prima").contains("Pane integrale")
                 .as("e il pranzo cambiato dalla seconda").contains("Farro");
+        assertThat(jdbc.queryForObject("SELECT plan_json FROM diet_plans WHERE user_id = ?", String.class, other))
+                .as("la scheda dell'altra atleta non si tocca").isEqualTo(theirs);
+    }
+
+    /** Una connessione di questo database che aspetta un lucchetto: la seconda modifica, sul FOR UPDATE. */
+    private boolean someoneWaitsOnALock() {
+        Integer waiting = jdbc.queryForObject("""
+                SELECT count(*) FROM pg_stat_activity
+                WHERE datname = current_database() AND wait_event_type = 'Lock' AND query ILIKE '%diet_plans%'
+                """, Integer.class);
+        return waiting != null && waiting > 0;
     }
 
     private static void await(CountDownLatch latch) {

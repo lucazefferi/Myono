@@ -424,6 +424,9 @@
      colore stesso; nel chiaro si scurisce come --accent-text, perche' con volt --accent-2 e'
      #f2f4f7, bianco su bianco (verifiche del 26/09). */
   --accent-2-text: var(--accent-2);
+  /* Quanto nero entra nelle cifre dei macronutrienti scritte su un foglio (i sette giorni): niente nel
+     buio, meta' nel chiaro, dove il ciano e il giallo delle barre sul bianco erano 1,5 a 1. */
+  --macro-shade: 0%;
 
   /* Fluorescent means the colour bleeds past its own edge: a tight core and a wide wash.
      GRAPHICS ONLY. These went on headings, values and the brand word as a text-shadow, and a glow
@@ -746,6 +749,8 @@
   /* Lo stesso per il secondo colore: a meta' con il nero. Con volt #797a7c, 4,3 a 1 sul bianco; per
      un segno ne basta 3. */
   --accent-2-text: color-mix(in srgb, var(--accent-2) 50%, black);
+  /* Le cifre dei macronutrienti a meta' con il nero: il ciano delle proteine 5,5 a 1 sul bianco. */
+  --macro-shade: 50%;
 
   --danger: #c62828;
   --danger-ink: #8c1d1d;
@@ -1079,11 +1084,13 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
    barra in basso: la chevron e' disegnata qui con un ::before, cosi' il markup e' un <a> e basta.
    Stava dentro alla sezione della scheda nuova, che era l'unica pagina ad averlo; e' salito qui
    il giorno che lo hanno preso tutte. */
+/* Alto 44, il bersaglio di casa (era 36, misurato col dito il 26/09): i margini riprendono gli 8 punti in
+   piu', e il titolo sotto resta dov'era - 44 - 8 + 6 fanno i 42 di prima (36 - 4 + 10). */
 .back-link {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  margin: -4px 0 10px;
+  min-height: 44px;
+  margin: -8px 0 6px;
   color: var(--mut);
   font-size: 13px;
   text-decoration: none;
@@ -5300,8 +5307,12 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
 html { scroll-behavior: smooth; }
 /* Sotto la barra appiccicata, che adesso e' dieci pixel piu' alta. E le due ancore del menu su
    /plans, che dal 26/09 non stanno piu' su una <section>: #nuova e' il comando stesso, e senza lo
-   scarto atterrava sotto la barra, coperto (verifiche del taglio 4a). */
+   scarto atterrava sotto la barra, coperto (verifiche del taglio 4a). E ogni foglio con un id: senza
+   script un foglio aperto dal server e' un pannello nel flusso, e l'indirizzo porta alla sua ancora -
+   l'occhiello, il titolo e la X finivano dietro la barra, 16 casi su 16 col dito a 360 e 390 (verifica
+   del browser del taglio 6, D1, 26/09). */
 section[id],
+dialog[id],
 #nuova,
 #schede { scroll-margin-top: 90px; }
 /* Il rifiuto di un esercizio del tracker, dove il redirect senza script porta (26/09): a un terzo
@@ -6610,7 +6621,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .plan-set-plus,
 .manual-entry-plus,
 .agenda-add,
-.story-plus {
+.story-plus,
+.nutrition-door-plus {
   position: relative;
   font-size: 0;
 }
@@ -6618,7 +6630,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .plan-set-plus::before, .plan-set-plus::after,
 .manual-entry-plus::before, .manual-entry-plus::after,
 .agenda-add::before, .agenda-add::after,
-.story-plus::before, .story-plus::after {
+.story-plus::before, .story-plus::after,
+.nutrition-door-plus::before, .nutrition-door-plus::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -6639,6 +6652,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .agenda-add::after { width: 1.8px; height: 10px; }
 .story-plus::before { width: 17px; height: 2.4px; }
 .story-plus::after { width: 2.4px; height: 17px; }
+.nutrition-door-plus::before { width: 16px; height: 2px; }
+.nutrition-door-plus::after { width: 2px; height: 16px; }
 
 /* ---------------------------------------------------------------------------
    La scheda in sola lettura, e il foglio che la modifica.
@@ -8182,8 +8197,12 @@ input, select, textarea { color-scheme: inherit; }
    segue la cifra grande, che e' dell'accento; i carboidrati lo erano, e sopra di loro due barre
    dello stesso colore si sarebbero lette come una. Il verde e' scuro apposta: e' quello che resta
    piu' lontano da tutti e sette gli accenti - 25 di distanza percepita dal verde del tema verde, 20
-   dal ghiaccio, il minimo - e da proteine e grassi. */
-.macro-kcal    { --macro: var(--accent); }
+   dal ghiaccio, il minimo - e da proteine e grassi.
+
+   L'accento DA LEGGERE, come la cifra grande che la barra segue: con volt nel chiaro l'accento nudo e'
+   giallo pallido sul bianco, e la barra e il quadratino «Calorie» non si vedevano (verifica del browser
+   del taglio 6, 26/09). Nel buio e' lo stesso colore. */
+.macro-kcal    { --macro: var(--accent-text); }
 .macro-carbs   { --macro: #16a34a; }
 .macro-protein { --macro: #2ee6ff; }
 .macro-fat     { --macro: #ffc233; }
@@ -8530,7 +8549,6 @@ input, select, textarea { color-scheme: inherit; }
   cursor: pointer;
 }
 .meal-field .meal-photo-clear:hover { color: var(--ink); }
-.meal-field .meal-photo-clear[hidden] { display: none; }
 /* display: block toglie lo spazio dei discendenti sotto all'icona: in linea, una svg da 14px vive
    in una riga da ~19 e il centraggio del contenitore centra la riga, non il disegno. */
 .meal-field .meal-photo-clear svg { display: block; }
@@ -8599,24 +8617,26 @@ input, select, textarea { color-scheme: inherit; }
 .nutrition-history-figures { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; }
 .nutrition-history-kcal { font-weight: 600; }
 /* The three macros keep the colours they have on the bars above, so a column of numbers reads as
-   the same three quantities without repeating their names seven times. */
+   the same three quantities without repeating their names seven times. Darkened in the light theme
+   (--macro-shade, half and half with black, like --accent-2-text): the cyan and the yellow of a bar are
+   figures of 12.5 px here, on the white of a sheet - 1.5 to 1 before (verifica del browser, 26/09). */
 .nutrition-history-figures .macro-carbs,
 .nutrition-history-figures .macro-protein,
-.nutrition-history-figures .macro-fat { color: var(--macro); }
+.nutrition-history-figures .macro-fat { color: color-mix(in srgb, var(--macro), black var(--macro-shade)); }
 
 /* ---------- goals ---------- */
 .goal-list { list-style: none; margin: 4px 0 0; padding: 0; }
 .goal { padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
 .goal:last-child { border-bottom: none; }
-/* Le sagome accanto alle discipline e agli obiettivi. Il secondo colore del marchio, che qui dentro
-   vuol dire allenamento: sono elenchi di cose che si allenano, non di comandi da premere. Nel suo
-   gemello da leggere (26/09, taglio 6, D8): --accent-2 nudo con volt nel chiaro e' rgb(242,244,247),
-   e le sagome erano bianche su bianco, qui e nell'iscrizione, che usa le stesse classi. Nel buio il
-   gemello e' lo stesso colore. La tinta si dichiara qui, perche' vinca anche su .ico-training e
-   .ico-intake, che ne portano una loro. */
+/* Le sagome accanto alle discipline e agli obiettivi, nell'accento da leggere: Luca, «Le icone delle
+   discipline devono avere il colore dell'accento ovunque, tranne nel calendario mensile». Erano
+   --accent-2, e il taglio 6 le aveva portate al suo gemello da leggere (--accent-2 nudo con volt nel
+   chiaro e' rgb(242,244,247): bianche su bianco, qui e nell'iscrizione, che usa le stesse classi); la
+   verifica delle regole (M5, 26/09) ha rimesso la richiesta scritta. La tinta si dichiara qui, perche'
+   vinca anche su .ico-training e .ico-intake, che ne portano una loro. */
 .discipline-pick .ico,
 .goal-pick .ico {
-  --ico-tint: var(--accent-2-text);
+  --ico-tint: var(--accent-text);
   width: 18px;
   height: 18px;
   flex: 0 0 auto;
@@ -10451,10 +10471,6 @@ body.is-dragging-session * {
   NIENTE transform PER IL VERTICALE, come la barra: un elemento fisso composto viene riposizionato
   un fotogramma tardi durante lo scorrimento e si vede ballare. Il translateX centra e basta, ed e'
   l'asse su cui nessuno scorre.
-
-  [hidden] HA BISOGNO DELLA SUA REGOLA: l'attributo vale display:none, che e' una dichiarazione
-  dell'autore come le altre e perde contro il display:flex qui sotto. Senza questa riga la pillola
-  e' sullo schermo dal primo istante, con "1:30" fermo dentro.
 */
 /* Il nome della disciplina sulla carta dell'ultima sessione porta al dettaglio dell'allenamento.
    Prende il colore e il corpo del titolo che era prima - un link che si vede come un link in mezzo
@@ -15650,7 +15666,13 @@ input.weight-sheet-field {
   border-top: 0;
 }
 .nutrition-meals .meal-advice { margin: 0 0 12px; }
-.meal-card { padding-top: 12px; padding-bottom: 12px; }
+/* Le carte con le righe di /diet tengono le tessere a 6 punti dal bordo, non a 18: il doppio rientro
+   (18 della carta, poi il filo e i 12 del collegamento) era lo spazio che mancava al nome di un pasto,
+   «Pane e mar…» a 360 punti con le cifre in una colonna sola (verifica del browser, D2, 26/09). Sei e non
+   zero: il raggio della carta (18) meno sei e' quello della tessera (12), e gli angoli restano paralleli. */
+.card.meal-card,
+.card.nutrition-more { padding: 6px; }
+.meal-card .meal-more > summary { padding: 0 12px; }
 .nutrition-meals-empty { margin: 0; }
 .nutrition-more { margin-top: 16px; }
 
@@ -15673,8 +15695,9 @@ input.weight-sheet-field {
   color: var(--mut);
 }
 /* La X alta quanto la riga e larga 44: ogni punto della riga risponde - la regola dello storico
-   (taglio 5). Il collegamento stringe il suo margine a destra, e la X prende il resto. */
-.record-tile.meal-row > .record-open { padding-right: 4px; }
+   (taglio 5). Il collegamento non tiene margine a destra: fra la cifra e il segno della X c'e' gia' il
+   vuoto del suo bersaglio, e i 4 punti erano del nome (D2). */
+.record-tile.meal-row > .record-open { padding-right: 0; }
 .record-tile.meal-row > .meal-erase { align-self: stretch; }
 .record-tile.meal-row > .meal-erase .orb-x {
   width: 44px;
@@ -15723,6 +15746,9 @@ input.weight-sheet-field {
   margin: 0 2px 0 0;
   color: var(--accent-text);
 }
-.nutrition-door-plus { font-size: 28px; font-weight: 300; line-height: 1; }
+/* Il segno disegnato, con le due barre del gruppo di casa («Il "+" dentro a un cerchio: disegnato, non
+   scritto»): il carattere del font sta fuori centro di un terzo di pixel (verifica delle regole, B5).
+   Venti di scatola, come i segni. */
+.nutrition-door-plus { display: block; width: 20px; height: 20px; }
 .record-tile.body-row.nutrition-door-alone > .record-open { padding-right: 12px; }
 .nutrition-door .meal-advice { margin: 12px 0 0; }

@@ -108,7 +108,7 @@ class AWithheldReadingIsNotAskedAgainTest {
     private void visit() {
         if (service.needingAdvice(ATHLETE, dashboard.summaryFor(ATHLETE))
                 .contains(DashboardBox.LOAD)) {
-            service.generate(ATHLETE, DashboardBox.LOAD);
+            service.generate(ATHLETE, DashboardBox.LOAD, true);
         }
     }
 
@@ -165,7 +165,7 @@ class AWithheldReadingIsNotAskedAgainTest {
         theModelsReadingIsWithheld();
         visit();
 
-        GymCoachReply again = service.generate(ATHLETE, DashboardBox.LOAD);
+        GymCoachReply again = service.generate(ATHLETE, DashboardBox.LOAD, true);
 
         assertThat(again.isAnswered()).isFalse();
         assertThat(again.messageKey()).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);
@@ -185,7 +185,7 @@ class AWithheldReadingIsNotAskedAgainTest {
         when(currentUser.get().id()).thenReturn(ATHLETE);
         ConcurrentModel model = new ConcurrentModel();
 
-        new DashboardCommentController(service, currentUser).comment("load", model);
+        new DashboardCommentController(service, currentUser).comment("load", true, model);
 
         assertThat(model.getAttribute("boxCommentError")).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);
         assertThat(model.getAttribute("boxAdvice")).isNull();

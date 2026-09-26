@@ -28,7 +28,7 @@ stato “dismissed”: il prossimo giorno selezionato fa ricomparire automaticam
 
 Dal 26/09/2026 (taglio 6 del ridisegno, la schermata 14 del mock) la configurazione è **una riga di
 «Impostazioni»** in fondo a `/weight`: «Promemoria», «Un avviso in Home», e a destra i giorni scelti detti in
-corto («Spento», «Il lunedì», «Lun, Gio», «5 giorni», «Ogni giorno»: `weight.reminder.summary`). Toccando la
+corto («Spento», «Lun», «Lun, Gio», «5 giorni», «Ogni giorno»: `weight.reminder.summary`; il mock diceva «Il lunedì»). Toccando la
 riga si apre il suo foglio dal basso, con i sette giorni come chip da almeno 44 px e «Salva promemoria» in
 fondo; senza script la riga è un collegamento a `/weight?promemoria=true` e il server manda il foglio
 aperto. Dopo il salvataggio si torna a `/weight#impostazioni` con l'avviso verde, e la riga dice la scelta.

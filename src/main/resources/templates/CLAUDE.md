@@ -55,7 +55,11 @@ azzererebbe da solo alla serie dopo, cioe' esattamente quando serve. Non si vede
 vede come un timer che "ogni tanto riparte". La pagina della seduta ha due contenitori apposta fuori
 da ogni bersaglio (`#trend-slot`, la pillola del recupero), e `TheRestStartsByItselfTest` rifiuta il
 marcatore dentro al frammento scambiato. La domanda da farsi prima di scrivere un elemento con uno
-stato suo e' sempre la stessa: **chi lo rimpiazza, e quando?**
+stato suo e' sempre la stessa: **chi lo rimpiazza, e quando?** E quando deve stare in mezzo al bersaglio -
+la carta del coach su `/diet`, fra le cifre e i pasti, tutti e due scambiati - lo scambio la tiene con
+`hx-preserve` sul suo id finché ha qualcosa in volo: la richiesta del parere del mattino si perdeva al primo
+pasto registrato, o la risposta pagata arrivava su un elemento che non c'era più (26/09, `nutritionCoachKept`).
+L'attributo lo porta la risposta, non la pagina: htmx tiene l'elemento vecchio quando quello NUOVO lo chiede.
 
 **Never nest `#{...}` inside the arguments of another `#{...}`.** It is not a valid expression, and
 the failure is the worst shape available: Thymeleaf stops rendering **mid-page**, the response

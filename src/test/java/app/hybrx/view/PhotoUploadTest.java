@@ -169,18 +169,31 @@ class PhotoUploadTest {
     @Test
     @DisplayName("the writing box gets the width of the sheet, less the camera, and the commands sit in the save row")
     void theWritingRowFitsTheCard() throws IOException {
+        // Chiesto alla cascata, per gli elementi veri del foglio (verifica delle prove, V20): una regola
+        // scritta dopo, più specifica, che facesse cedere la macchina fotografica lasciava verde la regex
+        // sulla regola giusta.
+        Cascade css = Cascade.app();
+        java.util.List<Cascade.El> fields = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
+                "dialog#pasto.checkin-dialog[id][open]", "form.checkin-form.meal-form", "div.record-sheet-body",
+                "div.meal-row-fields");
+        for (Cascade.Context where : java.util.List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
+            assertThat(css.winner(fields, "display", where).value()).isEqualTo("flex");
+            java.util.List<Cascade.El> camera = new java.util.ArrayList<>(fields);
+            camera.add(Cascade.El.of("label.meal-photo"));
+            assertThat(css.winner(camera, "flex-shrink", where).value()).as("la macchina fotografica non cede")
+                    .isEqualTo("0");
+            assertThat(Cascade.px(css.winner(camera, "width", where))).isEqualTo(44);
+            java.util.List<Cascade.El> field = new java.util.ArrayList<>(fields);
+            field.add(Cascade.El.of("span.meal-field"));
+            assertThat(css.winner(field, "flex-basis", where).value())
+                    .as("il campo parte da zero, o e' lui a spingere fuori la macchina fotografica").isEqualTo("0");
+            assertThat(Cascade.px(css.winner(field, "min-width", where))).isZero();
+        }
         String sheet = Files.readString(
                 Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", " ");
-
-        assertThat(sheet).containsPattern("\\.meal-row-fields\\s*\\{[^}]*display:\\s*flex");
-        assertThat(sheet)
-                .as("la macchina fotografica non cede")
-                .containsPattern("\\.meal-photo\\s*\\{[^}]*flex:\\s*0\\s+0\\s+auto");
-        assertThat(sheet)
-                .as("il campo parte da zero, o e' lui a spingere fuori la macchina fotografica")
-                .containsPattern("\\.meal-field\\s*\\{[^}]*flex:\\s*1\\s+1\\s+0")
-                .containsPattern("\\.meal-form input\\[type=\"text\"\\]\\s*\\{[^}]*flex:\\s*1\\s+1\\s+0");
+        // Il campo di testo con la sua regola: la cascata non valuta [type="text"], quindi qui la regola resta.
+        assertThat(sheet).containsPattern("\\.meal-form input\\[type=\"text\"\\]\\s*\\{[^}]*flex:\\s*1\\s+1\\s+0");
         String form = Files.readString(Path.of("src/main/resources/templates/fragments/nutrition-card.html"),
                 StandardCharsets.UTF_8);
         String meal = form.substring(form.indexOf("th:fragment=\"mealSheet\""));

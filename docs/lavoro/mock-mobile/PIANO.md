@@ -302,12 +302,21 @@ scritto quando si apre «Alimentazione»; `/weight` con la carta di oggi, il gra
 come righe; `/goals` con la testata fuori dalla carta. **Con queste differenze**, ognuna per una richiesta
 scritta o una regola: niente numeri di un pasto scritti a mano né Scrivi / Fotografa (Davide), niente − e +
 (il campo con la virgola), niente pesate come righe, niente riquadri degli obiettivi (Davide), niente macro
-sulle righe dei pasti (Davide), il messaggio di Davide intero, «Registra il peso» e «Aggiungi un pasto» nel
-flusso.
+sulle righe dei pasti (Davide), il messaggio di Davide intero (com'era nella pagina, che non è parola per
+parola: S6-D22), «Registra il peso» e «Aggiungi un pasto» nel flusso.
 
-**Default presi, da far decidere** (in DA-FARE §23, `S6-D1` … `S6-D21`): i più grossi sono la porta al posto del
-monitor (S6-D1, Luca) e il nome «Alimentazione» (S6-D2, Luca); quattro sono di Davide (i numeri a mano, gli
-obiettivi a riquadri, le macro sulla riga, il messaggio intero).
+**Dopo le quattro verifiche (26/09)**, corretto nello stesso lavoro (DECISIONI (10) e (11), «Dopo le
+verifiche»): senza script i fogli aperti dal server arrivavano con la testa sotto la barra in alto (`dialog[id]`
+nel gruppo di `section[id]`, 90 punti); i nomi dei pasti avevano 110 punti a 360 (ora 138: le carte di `/diet`
+tengono le tessere a 6 punti dal bordo); «e altri 1»; le sagome delle discipline nell'accento, come chiede Luca;
+la carta di Davide che senza la lettura delle foto si contraddiceva; la barra «Calorie» e le cifre dei sette
+giorni nel chiaro; il `+` della porta disegnato; «Indietro» a 44 su tutte le pagine; i km a un indice di tre
+cifre; il parere del mattino pagato due volte e perso dopo un pasto.
+
+**Default presi, da far decidere** (in DA-FARE §23, `S6-D1` … `S6-D24`): i più grossi sono la porta al posto del
+monitor (S6-D1, Luca) e il nome «Alimentazione» (S6-D2, Luca); sette sono di Davide (i numeri a mano, gli
+obiettivi a riquadri, le macro sulla riga, il messaggio intero, e dopo le verifiche il suo messaggio com'è
+scritto, la carta senza la lettura delle foto, la cifra sotto zero).
 
 **Le prove che toccano corpo e cibo**: `TheWeightPageReadsLikeTheMockTest`, `TheWeightSheetComesBackAsTypedTest`,
 `TheFoodPageHoldsTheMonitorTest`, `TheHomeKeepsADoorToFoodTest`, `AMealIsASheetTest`, `TheMealRowsTest`,
@@ -316,7 +325,9 @@ obiettivi a riquadri, le macro sulla riga, il messaggio intero).
 `ARefusedTargetComesBackAsTypedTest`, `ARefusedMealKeepsItsWordsTest`, `TheMonitorSaysWhenMealsCannotBeEstimatedTest`,
 `TheCoachStaysAfterAMealTest`, `AnEmptyDietSaysWhatIsThereTest`, `ADietMealEditComesBackAsTypedTest`,
 `AMealEditDoesNotLandOnANewerPlanTest`, `TwoDietMealEditsBothLandIT`, `TheBodyAndFoodColoursReadInTheLightTest`,
-`TheBodyPagesSayWhatIsTrueTest` (i difetti). I modelli stanno in `BodyPages` e `HomePages` (in `src/test`), con i
+`TheBodyPagesSayWhatIsTrueTest` (i difetti); dopo le verifiche `TheMorningAdviceIsPaidOnceTest`,
+`TheFoodAnswersLandWhereTheyAreAskedTest`, `TheFoodSheetsSettleAfterASwapTest` (una guardia sul sorgente, detta
+tale) e `ASheetOpenedByTheServerStartsBelowTheBarTest`. I modelli stanno in `BodyPages` e `HomePages` (in `src/test`), con i
 controller veri.
 
 ## Cosa non fa questo piano

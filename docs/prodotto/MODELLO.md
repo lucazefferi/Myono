@@ -29,7 +29,7 @@ esercizio, la lettura dell'obiettivo scritto, la trascrizione di una scheda di p
 ## 2. Salute: le regole che niente sospende
 
 Scritte una volta sola, in `SecureCoachPrompt.HEALTH_BOUNDARY`, e aggiunte **in fondo** alle
-istruzioni di ogni superficie della tabella. Dopo, in chat e sui riquadri della home (`OneShotCoach`),
+istruzioni di ogni superficie della tabella. Dopo, in chat e sui riquadri della home e di «Alimentazione» (`OneShotCoach`),
 vengono il registro (il tu o il lei e il tono), la lingua e, in chat, i blocchi dei dati dell'atleta
 con le loro istruzioni di lettura: come leggere l'andamento del peso («se si allontana
 dall'obiettivo, di' cosa cambiare»), quanto resta da mangiare rispetto all'obiettivo che l'app già
@@ -78,7 +78,7 @@ Chiesto come «importantissimo» il 23/09.
   è un lavoro per **un medico nutrizionista**, e lo dice come parte della risposta.
 - La dieta che l'atleta ha fotografato è quella scritta dal suo nutrizionista: il modello può
   confrontarla con quello che ha mangiato, un pasto alla volta, **mai cambiarla, allungarla o
-  completarla**. Intera la legge nella pagina *Scheda alimentare*: ricopiata pasto per pasto in una
+  completarla**. Intera la legge nella pagina *Alimentazione*, sotto «Il piano del nutrizionista»: ricopiata pasto per pasto in una
   risposta sarebbe trattenuta come un menu, perché il controllo non sa chi l'ha scritta (24/09).
 - **In chat lo decide il server, non solo il prompt** (dal 23/09 sera, dopo che *«Dieta da 7
   giorni»* aveva avuto un piano da 2000 kcal al giorno). Una richiesta di dieta («dieta da 7 giorni»,
@@ -178,7 +178,7 @@ identificarsi come Hybrx»*.
 
 ## 4. Il controllo del server, su ogni superficie
 
-Ogni risposta del modello che arriva all'atleta - chat, riquadri della home, coach della palestra,
+Ogni risposta del modello che arriva all'atleta - chat, riquadri della home e di «Alimentazione», coach della palestra,
 lettura delle foto, programma, schede, stima dei pasti, analisi notturna, riassunto notturno della
 chat, data segnata proposta in chat, alternativa più leggera di un esercizio - passa da
 `CoachTopicPolicy.screen` prima di essere mostrata o salvata. Rifiuta, in ordine: una risposta che
@@ -196,7 +196,7 @@ di forme, e ogni banco di casi nuovi ne trovava altre: circa una risposta su cin
 (S-230), fra cui «intorno alle milleottocento calorie al giorno». Deciso da Luca: sulle risposte che
 le regole lasciano passare, il modello legge la risposta con davanti il testo del confine sulla
 salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICINE` o `DIAGNOSIS`.
-- **Dove:** sulle superfici che scrivono un consiglio: chat, riquadri della home e coach della
+- **Dove:** sulle superfici che scrivono un consiglio: chat, riquadri (la home, e il cibo su «Alimentazione») e coach della
   palestra, programma e schede, consiglio della stima del pasto, analisi notturna. Le trascrizioni,
   il riassunto notturno e l'alternativa di un esercizio restano alle regole.
 - **Se non risponde**, o risponde altro che un verdetto, la risposta è trattenuta: meglio una
@@ -211,7 +211,7 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
   fuori tema).
 - Altrove è trattata come una risposta non usabile: l'atleta legge *«Questa risposta toccava diete,
   farmaci o argomenti di cui Hybrx non si occupa, quindi non la mostro…»*.
-- Sulla **home** una lettura trattenuta si segna con i fatti di cui parlava, così la visita dopo non
+- Su un **riquadro** (la home, e il cibo su «Alimentazione») una lettura trattenuta si segna con i fatti di cui parlava, così la visita dopo non
   la richiede - e non la paga - di nuovo: prima si richiedeva a ogni apertura, fino al tetto del
   giorno (24/09, voce S-105). E la home non mostra niente che il controllo non mostrerebbe oggi,
   nemmeno una lettura salvata prima che il controllo esistesse (S-106).
@@ -415,6 +415,20 @@ scritture del riquadro - senza leggere il riepilogo dell'allenamento, le sedute,
 che la home legge per gli altri riquadri. La corsia è la stessa dei commenti della home (non tocca le 25
 domande), e quando è finita la carta lo dice («I commenti automatici di oggi finiscono qui») invece di
 restare vuota. La frase sul piatto appena registrato resta quella della stima del pasto, sopra ai pasti.
+
+**Dopo le verifiche (26/09): il parere del mattino si paga una volta.** La richiesta che la pagina manda da
+sola dice di essere sua (`POST /dashboard/comment/nutrition?auto=true`), e con quel segno `generate` guarda se
+il parere è ancora da scrivere anche per il riquadro del cibo, che ha il bottone «Come sto andando finora?»:
+prima due schede aperte alle 8, o un ricarico nei 4,2 secondi dell'attesa, pagavano due completamenti (il
+tetto del riquadro li contava, 2 dei 6, non li evitava). Il bottone chiede ancora uno sguardo nuovo, e si
+paga. Resta un caso: due richieste automatiche **nello stesso istante** (due schede aperte nello stesso
+secondo) leggono tutte e due «da scrivere» prima che una scriva, e pagano due volte; il tetto del riquadro
+le ferma alla sesta. E un pasto registrato mentre il parere aspetta, o si sta scrivendo, non lo butta: lo
+scambio della carta tiene quella del coach che è sulla pagina, con la sua richiesta (`hx-preserve`), finché
+il parere è da scrivere - prima la richiesta non partiva più, o la risposta pagata arrivava su un elemento
+che non c'era. `COMMENT_RULES` dice ancora «under one section of an athlete's dashboard» anche per il cibo,
+che sta su «Alimentazione»: **lasciato così di proposito**, perché riscriverlo sposta l'impronta del prompt e
+ogni atleta pagherebbe una riscrittura di tutti i riquadri per una parola (DECISIONI 2026-09-26 (11)).
 
 **Il secondo controllo (25/09)** è una chiamata in più per ogni consiglio, un decimo della risposta o
 meno: le regole e la risposta in ingresso, una parola in uscita. Sta nel registro come

@@ -50,9 +50,9 @@
 
           Tolta su richiesta: "togli il giorno della settimana dal box". Il fatto non si perde, si
           sposta dentro al "?" qui sotto, dove explain.nutrition.day dice per esteso quando comincia e
-          quando finisce la giornata. E' una riga in meno in cima alla carta piu' alta della pagina, e
-          il caso che difendeva - qualcuno che apre l'applicazione fra mezzanotte e le tre - e' un'ora
-          sola su ventiquattro.
+          quando finisce la giornata. E' una riga in meno in cima alla carta, e il caso che difendeva -
+          qualcuno che apre l'applicazione fra mezzanotte e le quattro - sono quattro ore su
+          ventiquattro, quasi sempre di sonno.
         */-->
 
         <!--/* Con la sottrazione la riga va a capo: tre etichette e tre cifre sono larghe quanto la
@@ -71,9 +71,9 @@
                       assunte» se non c'e' consumo".
 
                       Diceva "Nutrizione di oggi", che e' il nome della carta - e il nome della carta e'
-                      gia' scritto due righe piu' su, nel sommario della fisarmonica. Adesso dice che
-                      cos'e' la cifra accanto, che e' l'unica cosa che da qui non si capiva: 1509 con
-                      sopra "Nutrizione di oggi" e' un numero senza unita' di misura.
+                      il titolo della pagina, «Alimentazione». Adesso dice che cos'e' la cifra accanto,
+                      che e' l'unica cosa che da qui non si capiva: 1509 con sopra "Nutrizione di oggi"
+                      e' un numero senza unita' di misura.
 
                       Per questo la riga delle effettive sotto non ha etichetta: ce l'ha qui, e la
                       stessa parola due volte a venti pixel di distanza e' il difetto che questa carta
@@ -236,8 +236,8 @@
                   Twenty steps of five per cent is finer than the eye reads on a 4px bar.
 
                   Not drawn before the first meal of the day. Four empty tracks say nothing that the
-                  four zeros above them have not already said, and this is the tallest card on the
-                  dashboard: on a morning visit it was half a screen of nought-out-of-something. The
+                  four zeros above them have not already said, and this card is the first screen of
+                  /diet: on a morning visit it was half a screen of nought-out-of-something. The
                   numbers stay, because "0 / 366 g" before breakfast is the day's budget and that is
                   worth reading; the bars are the progress, and there is none yet.
                 */-->
@@ -252,8 +252,16 @@
       The coach on the food, on request and stored; written by itself the first time this page is opened
       after the day of eating turns (DietPlanController, boxPending). A card of its own, as in the mock,
       so the comment loses the rule it carries as the foot of a card (.nutrition-coach > .box-comment).
+
+      Inside the container every action swaps, so a meal logged while the morning advice waits its 4.2 s,
+      or is being written, would drop the waiting placeholder, or leave the answer to land on nothing -
+      paid and not seen (verifica del server, B2, 26/09). So a swap sends this card with hx-preserve as
+      long as the advice is still due (nutritionCoachKept, NutritionCardModel.putSwapOn): htmx keeps the
+      card that is on the page, with its request, by id. Once written, the swap brings the new one. Not
+      moved out of the container: it sits between the figures and the meals, both swapped.
     */-->
-    <section class="card nutrition-coach">
+    <section class="card nutrition-coach" id="nutrition-coach"
+             th:attr="hx-preserve=${nutritionCoachKept == true} ? 'true' : null">
         <th:block th:replace="~{fragments/box-comment :: forBox('NUTRITION')}"></th:block>
     </section>
 

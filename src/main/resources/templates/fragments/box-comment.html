@@ -13,7 +13,9 @@
      DashboardBox.Refresh and worked out by DashboardCommentService before the page renders. A box
      on that list arrives "pending" and fetches its own as the page finishes painting: POST, once,
      idempotent for as long as the advice stays current. Never a GET, because this can spend a
-     completion.
+     completion. The pending POST says it is the page's own (auto=true): the eating box keeps a button,
+     and without the mark two tabs, or a reload during the wait, paid for the morning advice twice
+     (verifica del server, B1, 26/09).
 
      Each box waits a little longer than the one above it (see DashboardBox#loadDelay). Several
      requests leaving together is the shape that gets rate limited at the provider, and the athlete
@@ -55,7 +57,7 @@
 </th:block>
 
 <div th:fragment="comment" class="box-comment" th:id="'comment-' + ${box.id()}"
-     th:attr="hx-post=${boxCommentPending} ? @{'/dashboard/comment/' + ${box.id()}} : null,
+     th:attr="hx-post=${boxCommentPending} ? @{'/dashboard/comment/' + ${box.id()}(auto=true)} : null,
               hx-trigger=${boxCommentPending} ? 'load delay:' + ${box.loadDelay()} : null,
               hx-swap=${boxCommentPending} ? 'outerHTML' : null">
 
@@ -188,9 +190,10 @@
       nothing. With nothing eaten the morning's advice is already the right answer and it is already
       on the card.
 
-      The condition reads oddly on purpose. `nutrition` is on the model when the dashboard renders the
-      card and absent when this fragment comes back on its own after the button was pressed, so
-      "absent" has to mean shown - otherwise the button would vanish the moment it was used.
+      The condition reads oddly on purpose. `nutrition` is on the model when /diet renders the card
+      (and when an action on it swaps it back) and absent when this fragment comes back on its own after
+      the button was pressed, so "absent" has to mean shown - otherwise the button would vanish the
+      moment it was used.
     */-->
     <form th:if="${box.isAskable() and !boxCommentPending
                    and (nutrition == null or nutrition.totalKcal() > 0)}"

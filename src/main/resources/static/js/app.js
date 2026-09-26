@@ -1637,7 +1637,7 @@
      *
      * So the form's own submit is relabelled and shown as a full-width button once a file is
      * picked, and hidden again when the selection is cleared. Marked up in the page, toggled here:
-     * with no script the arrow still submits, which is what it did before.
+     * with no script «Registra» stays, and sends the photo too (the round arrow is gone since 26/09).
      */
     var analyse = form ? form.querySelector('.meal-analyse') : null;
     if (analyse) {

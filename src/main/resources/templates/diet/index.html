@@ -9,7 +9,8 @@
   the page's main command in the first screen (critica della pagina, E10), and without the model a
   sentence takes its place.
 
-  Under the food of today, the plan: Davide's message word for word, the command that reads a sheet from a
+  Under the food of today, the plan: Davide's message (as the page has said it since the first commit, not word
+  for word: his own words and the question for him are in DA-FARE §23, S6-D22), the command that reads a sheet from a
   photograph (in a sheet from the bottom now, with everything the fold had: the warning that it replaces
   the plan, the confirmation, the cost, the wait, the note, the privacy line), «Oggi mangi» and the plan
   itself. Written once, read for a fortnight: the plan is a document, and its meals are corrected in a
@@ -78,9 +79,13 @@
                     <h3 class="card-h" th:text="#{diet.professional.heading}">Who writes a plan</h3>
                 </div>
             </div>
-            <p class="diet-disclaimer" th:text="#{diet.professional.body}">
-                An eating plan is a serious matter. See a nutritionist.
-            </p>
+            <!--/* Davide's message, and after it - only where it is true - that a plan is uploaded here.
+                 Without the reading of photographs the card said both «Qui puoi caricare o fotografare il
+                 piano» and, right under it, that reading photographs is not available (verifica delle
+                 regole, M2, 26/09). The second sentence is not his: his message stays as it is. */-->
+            <p class="diet-disclaimer"><th:block th:text="#{diet.professional.body}">An eating plan is a
+                serious matter. See a nutritionist.</th:block><th:block th:if="${dietScanAvailable}"
+                th:text="' ' + #{diet.professional.upload}"> Upload it here.</th:block></p>
             <!--/* The one way a plan gets here: a photograph of the sheet, read and thrown away. A link to
                  ?scheda, which opens the sheet without a script too. Without the reading, the sentence
                  that says so, and not a command that is not there (taglio 6, D5). */-->
@@ -292,7 +297,7 @@
             th:with="apre=${openSheet == 'scheda'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'scheda' : null, aria-label=#{diet.scan.open}">
-        <form class="checkin-form diet-scan-form" th:action="@{/diet/scan}" method="post"
+        <form class="checkin-form" th:action="@{/diet/scan}" method="post"
               enctype="multipart/form-data" data-waiting="scan-wait"
               th:attr="data-confirm=${diet != null and diet.exists()} ? #{diet.scan.replaceConfirm} : null">
             <header class="checkin-dialog-head">

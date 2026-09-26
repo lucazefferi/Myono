@@ -804,7 +804,8 @@ The application has per-user, per-feature and platform-wide limits so one accoun
 unbounded provider capacity.
 
 `app.ai.daily-user-call-cap` covers athlete-triggered AI interactions. `AI_DAILY_BOX_ADVICE_CAP`
-controls dashboard advice separately. `AI_UNLIMITED_ACCOUNTS` may exempt selected development/test
+controls the cards' advice separately: the home's cards and, since 26/09/2026, the food card on
+«Alimentazione» (`/diet`). `AI_UNLIMITED_ACCOUNTS` may exempt selected development/test
 accounts from the daily user cap, but rate/concurrency/platform protections still apply.
 
 Example:
@@ -866,8 +867,8 @@ report.
 The arithmetic, so the next person can redo it with their own numbers rather than trusting this
 paragraph. On `gpt-4o-mini` ($0.15 / $1M input, $0.60 / $1M output), one athlete-triggered
 interaction is roughly 4,000 input tokens (system prompt, the athlete's own data, some history) and
-a few hundred out: about **$0.001 a call**. Dashboard advice is smaller and there are at most 16 a
-day.
+a few hundred out: about **$0.001 a call**. Card advice (the home's cards, and the food card on `/diet`)
+is smaller and there are at most 16 a day.
 
 | | daily interactions | monthly AI spend |
 |---|---|---|
@@ -979,9 +980,9 @@ Per athlete, per day, counted in three lanes that do not borrow from each other:
 
 - **25 questions** — everything the athlete starts by typing: chat, meal estimates, gym-card and
   training-plan generation, the two nightly jobs.
-- **16 card comments** (`advice:*`) — the four cards that write on their own, max 2 each: three on the
-  home and, since 26/09/2026, the food card (`advice:box-nutrition`) on «Alimentazione» (`/diet`), where
-  the food monitor moved. It is written the first time that page is opened after 04:00, no longer on the
+- **16 card comments** (`advice:*`) — the four cards that write on their own: three on the home, with no
+  ceiling per card (a workout recorded rewrites them), and, since 26/09/2026, the food card
+  (`advice:box-nutrition`), at most 6 a day, on «Alimentazione» (`/diet`), where the food monitor moved. It is written the first time that page is opened after 04:00, no longer on the
   first visit to the home: **expect `advice:box-nutrition` to fall** after that deploy, to the athletes who
   open the food page. Nothing to set.
 - **5 photographs** (`photo:*`) — `photo-read`, `diet-scan`, `gym-scan`, and a chat message that
@@ -1214,7 +1215,8 @@ production and appear to do nothing: every card still matched. There was a manua
 case, `ADVICE_GENERATION`, raised by hand; it was forgotten twice, so **there is nothing to raise
 any more.** The prompt's own text is part of the key (`PROMPT_FINGERPRINT`), so a deploy that
 rewords an instruction retires every sentence the previous one wrote, and each card is rewritten the
-next time its athlete opens the dashboard (the food card: the next time they open `/diet`).
+next time its athlete opens the dashboard. Not the food card on `/diet`: it is about one day of eating,
+and for it only the day turning (or a mark) decides, not the fingerprint - it is rewritten the next morning.
 
 Nothing to do, and nothing to remember. A deploy that does not touch the prompt text — a rename, a
 refactor, a comment — leaves the fingerprint where it was and rewrites nothing.
@@ -1355,9 +1357,10 @@ same door as a `.FIT` (`TelemetryIntake`). What to know when running it:
 The dashboard advice is stored in `dashboard_comments` and keyed, among other things, by a
 fingerprint of the prompt text (`PROMPT_FINGERPRINT`). A deploy that changes the coach's
 instructions changes that fingerprint, so every stored sentence stops matching and is rewritten —
-**one model call per box per athlete, and only for athletes who open the page it is on** (the home; the
-food card on `/diet` since 26/09). Five boxes, so
-an active athlete costs five completions once, then nothing until their own facts move.
+**one model call per box per athlete, and only for athletes who open the home**. Three boxes: of the five,
+the volume card never writes, and the food card (on `/diet` since 26/09) is about one day, so a prompt
+change does not rewrite it - the day turning does. An active athlete costs three completions once, then
+nothing until their own facts move.
 
 Nothing to do about it; it is the intended effect and the same cost the old hand-raised constant
 had. It is written down because the shape of the spend after such a deploy is a burst and not a
@@ -1622,4 +1625,5 @@ richiesti dal browser per nome — quindi non cambiano URL a ogni rilascio come 
 | Strava stops importing | Check OAuth connection, public base URL, subscription reconciliation and logs |
 | An import fails after a deploy | Expected if the deploy happened between upload and import: the file was on the old container. Upload it again; a failed import no longer blocks it |
 | Restore needed | Restore the database backup, then verify application integrity |
+| «La scheda è cambiata da un'altra parte» on a meal of a diet plan, right after a deploy | Expected once, for a `/diet` page left open from before the deploy of 26/09/2026 (taglio 6): its meal forms do not carry `writtenAt`, and the server reads a missing version as «not the current plan» rather than guess. Nothing is lost or written; reopening the page (or the meal) and saving again goes through. Not a fault |
 | 422 on `POST /sessions/*/exercises/*/save`, or 204 on a `/sessions/*` action | Expected, not a fault (since 2026-09-26). The 422 is a load or rest the server does not take: nothing was written, and the page says so (a client past its own checks - a page left open from before, or a hand-made request - is the only way to get it; the log line reads "not saved ... a figure out of shape"). The 204 carries `HX-Redirect: /plans` to a workout deleted under the page. The 422s count in the 4xx rate; a steady stream from one athlete is a page that cannot save, worth a look |

@@ -65,4 +65,22 @@ class TheMealRowsTest {
         assertThat(page).contains("riusato").contains("<span class=\"meal-source\">Foto</span>");
         assertThat(TemplatePages.element(page, "<details class=\"meal-more\"")).contains("Pasto 4");
     }
+
+    /**
+     * «e altri 1» non è italiano (verifica del browser, D3, 26/09): la chiave conta, quindi {@code choice}
+     * (la regola di {@code src/main/resources/CLAUDE.md}), resa davvero in tutte e due le lingue.
+     */
+    @Test
+    @DisplayName("due pasti: «e un altro», non «e altri 1»")
+    void oneMoreIsSingular() {
+        String page = BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model());
+
+        assertThat(TemplatePages.element(page, "<details class=\"meal-more\"")).contains(">e un altro<")
+                .doesNotContain("altri 1");
+        java.util.ResourceBundle english = java.util.ResourceBundle.getBundle("messages", java.util.Locale.ROOT);
+        java.text.MessageFormat format = new java.text.MessageFormat(english.getString("nutrition.entry.more"),
+                java.util.Locale.ENGLISH);
+        assertThat(format.format(new Object[] {1})).isEqualTo("and 1 more");
+        assertThat(format.format(new Object[] {4})).isEqualTo("and 4 more");
+    }
 }

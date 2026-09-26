@@ -520,9 +520,15 @@ public class DashboardCommentService {
      * {@link #needingAdvice} reads for the home: no summary, no schedule, no notes, no injuries
      * (critica del server al piano, E2). The rule is the same method, handed the fingerprint the row
      * already has.
+     *
+     * <p><b>The page's moment, not a clock read of its own</b> (verifica del server, M2, 26/09): the day
+     * of eating that says whether the advice is due and the one «Oggi mangi» marks come from the same
+     * instant, so at 03:59:59 the two cannot straddle 04:00.
+     *
+     * @param now the moment the page was drawn at ({@code CurrentAthlete.now()})
      */
-    public boolean nutritionAdviceDue(UUID userId) {
-        LocalDate day = daysFor(clock.now(userId)).of(DashboardBox.NUTRITION);
+    public boolean nutritionAdviceDue(UUID userId, AthleteNow now) {
+        LocalDate day = daysFor(now).of(DashboardBox.NUTRITION);
         BoxAdvice advice = comments.advice(userId).get(DashboardBox.NUTRITION);
         if (advice == null) {
             return true;
@@ -548,7 +554,7 @@ public class DashboardCommentService {
 
     // Da un istante gia' letto, e non da una lettura nuova dell'orologio. Le due date che escono
     // di qui - il giorno di calendario e il giorno di alimentazione - devono venire dallo stesso
-    // momento: lette a un secondo di distanza a cavallo delle tre di notte darebbero un giorno
+    // momento: lette a un secondo di distanza a cavallo delle quattro di notte darebbero un giorno
     // ciascuna, ed e' la coppia che decide quale consiglio e' ancora valido.
     private static Days daysFor(AthleteNow now) {
         return new Days(now.today(), AthleteClock.dayOfEatingAt(now.moment()));
@@ -754,9 +760,12 @@ public class DashboardCommentService {
      * box whose facts have moved as it paints, and a second visit five minutes later, with nothing
      * moved, asks for none.
      *
+     * @param automatic the page asked by itself as it painted (the pending placeholder), not the
+     *                  athlete with the box's button: then even the box with a button is written only
+     *                  if it is still due (verifica del server, B1)
      * @return the sanitised HTML, or the reason there is none
      */
-    public GymCoachReply generate(UUID userId, DashboardBox box) {
+    public GymCoachReply generate(UUID userId, DashboardBox box, boolean automatic) {
         // ---------- l'unica lettura dell'orologio di tutta la scrittura di un consiglio ----------
         //
         // Da qui in giu' nessuno chiede piu' che giorno e'. Prima lo chiedevano in venti punti, uno
@@ -777,7 +786,12 @@ public class DashboardCommentService {
         // a fresh look at figures that have not necessarily moved: "how am I doing so far" at four in
         // the afternoon is a different question from the same words at eleven, and answering it with
         // the morning's sentence would make the button look broken.
-        if (existing != null && !existing.needsRewriting(box, day, facts) && !box.isAskable()) {
+        //
+        // Exempt only when the athlete pressed it. The page's own request - the placeholder that posts
+        // as it paints - says so (auto=true), and gets the same check as every other box: two tabs of
+        // /diet opened at eight, or a reload during the 4.2 s wait, sent two automatic requests, and the
+        // box with a button paid for both (verifica del server, B1, 26/09).
+        if (existing != null && !existing.needsRewriting(box, day, facts) && (automatic || !box.isAskable())) {
             return onFile(existing);
         }
         if (existing != null && existing.writesLeftToday(day, box.maxWritesPerDay()) <= 0) {

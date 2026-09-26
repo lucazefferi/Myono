@@ -53,6 +53,11 @@ mandare a capo.
   si misura invece di guardarlo: i bordi destri devono stampare lo stesso numero su ogni riga.
 - Il nome cede con `flex: 1 1 0` e `min-width: 0`. Con la base `auto` la misura di partenza e' la
   larghezza del CONTENUTO, e un nome lungo manda a capo tutto il resto.
+- **Il nome ha tutto lo spazio che la riga puo' dare, e si conta.** Una tessera dentro a una carta paga due
+  rientri per lato, quello della carta e quello del collegamento: sui pasti di `/diet` erano 110 punti al nome a
+  360, «Pane e mar…». Le carte di `/diet` tengono le tessere a 6 punti (il raggio della carta meno quello della
+  tessera), e il collegamento non tiene margine davanti alla X: 138 (26/09, `TheFoodPageTakesAFingerTest`, il
+  conto dalla cascata).
 - **Il bersaglio e' la tessera intera**, non un'icona da venti pixel: il margine interno sta sul
   collegamento e non sulla tessera, o i dodici punti sopra e sotto non prendono il dito (misurato il
   26/09 con `elementFromPoint`: collegamento alto 41 su una riga di 67). La X sta FUORI dal bottone
@@ -155,7 +160,10 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   collegamento (`<a class="orb-x" data-sheet-close>`) alla pagina senza quel parametro; e il foglio
   porta `data-sheet-autoopen-drop="parametro"`, che `app.js` toglie dall'indirizzo quando lo apre,
   cosi' ricaricando non si riapre. Un foglio aperto per volta: il server ne sceglie uno (`openSheet`,
-  e con un pannello aperto nessuno) e ogni `<dialog>` lo confronta con il proprio id.
+  e con un pannello aperto nessuno) e ogni `<dialog>` lo confronta con il proprio id. **E arriva sotto la
+  barra in alto**: l'indirizzo porta all'ancora del foglio, e senza lo scarto (`dialog[id]` nel gruppo di
+  `section[id]`, 90 punti) l'occhiello, il titolo e la X - l'unico modo di chiuderlo - stavano dietro la barra
+  appiccicata, 16 casi su 16 col dito (26/09, `ASheetOpenedByTheServerStartsBelowTheBarTest`).
 - **Un invio respinto torna com'era scritto, e la frase si vede.** Nel foglio o nel pannello che l'ha
   fatto, con i valori scritti (in flash) e sul passo del campo sbagliato; la frase porta
   `data-arrive-here`, e `app.js` la porta in vista invece di rimettere la pagina al pixel di prima.

@@ -573,6 +573,15 @@ informativo senza vendor lock-in.
   > il cui `+` apre lo stesso foglio sulla home. **Il consiglio del mattino si scrive la prima volta che si
   > apre «Alimentazione» dopo le 04:00**, non più alla prima visita della home: chi non apre la pagina
   > quel giorno non lo paga. Diceva «alla prima visita dopo le 04:00», cioè della home.
+  > **[v4.34] (2026-09-26)** Dopo le verifiche. **Il consiglio del mattino si paga una volta**: la richiesta
+  > che la pagina manda da sola lo dice (`?auto=true`), e il server lo scrive solo se è ancora da scrivere -
+  > due schede aperte o un ricarico durante l'attesa ne pagavano due; «Come sto andando finora?» resta una
+  > domanda nuova, e si paga. Il sì e il no vengono dallo stesso istante di «Oggi mangi». **Un pasto
+  > registrato mentre il consiglio aspetta non lo butta** (la carta del coach resta quella della pagina,
+  > con la sua richiesta, finché il consiglio è da scrivere). Senza script **i fogli aperti dal server
+  > arrivano sotto la barra in alto**, con il titolo e la X in vista (erano coperti). «e un altro», non «e
+  > altri 1». La barra «Calorie» e le cifre dei sette giorni si leggono nel tema chiaro (`docs/DECISIONI.md`,
+  > 2026-09-26 (11), «Dopo le verifiche»).
 - **Quattro barre sull'obiettivo del giorno**: le calorie e i tre macronutrienti, ognuna con il suo
   numero («521 / 2300 kcal», «120 / 300 g»). Nessuna barra prima del primo pasto del giorno.
   > **[v4.15] (2026-09-25)** Erano tre, i soli macronutrienti. **La barra delle calorie** è nuova, sopra
@@ -1007,6 +1016,10 @@ informativo senza vendor lock-in.
   > grande e i due cambi (7 e 30 giorni), il grafico com'era, e «Impostazioni» come righe: il peso
   > obiettivo (si cambia negli obiettivi) e il promemoria, con i giorni nel suo foglio (`?promemoria`).
   > L'avviso del peso sulla home apre il foglio della pesata (`/weight?pesa=true`).
+  > **[v4.34] (2026-09-26)** Dopo le verifiche: i km di una disciplina passano per la forma del server a
+  > qualunque indice del modulo (prima un indice di tre cifre, scritto a mano, la saltava e «٦٢» si salvava
+  > come 62). La carta «Chi scrive un piano» dice che qui si carica un piano solo dove la lettura delle foto
+  > c'è; il messaggio di Davide, sopra, resta com'è (`docs/lavoro/DA-FARE.md` §23, S6-D22 e S6-D23).
 - Scheda alimentare: trascrizione da fotografie del piano del nutrizionista. I piani settimanali sono salvati con giorni canonici e «Oggi mangi» seleziona soltanto il giorno locale dell’atleta.
   > **[v4.32] (2026-09-26)** La modifica di un pasto della scheda: un rifiuto torna nel pasto, aperto,
   > con quello che era stato scritto; due modifiche nello stesso istante restano tutte e due (la riga
