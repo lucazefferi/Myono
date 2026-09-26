@@ -31,7 +31,10 @@ di [`DA-FARE.md`](../DA-FARE.md).
    cancellano; ogni comportamento nuovo ha la sua prova, vista rossa prima del codice.
    `NoTemplateCarriesInlineCodeTest` (dalla pagina C) tiene la CSP: niente stile o script in linea.
 5. **Il controllo a occhio** (skill `controllo-ui`): l'app di prova locale, a 360 e 390 punti, nei due
-   temi, con e senza JavaScript, un dito vero dove c'è un gesto.
+   temi, con e senza JavaScript, un dito vero dove c'è un gesto. **E con le sette tavolozze** (rosa,
+   verde, arancio, tiffany, volt, menta, bianco e nero): la grafica nuova non ne toglie nessuna, e un
+   colore scritto a mano invece di un gettone dell'accento (`--accent`, `--accent-text`) è un difetto.
+   Luca, 26/09: *«ovviamente mantieni anche gli altri temi colorati»*.
 6. **I documenti nello stesso commit**: DECISIONI.md (con il titolo nel sommario), SPECIFICA.md dove
    descrive la pagina, la riga di `SCHERMATE.md` («passata nel codice il …», con le differenze dal
    mock), questo piano (il taglio fatto).
@@ -96,6 +99,9 @@ quattro numeri (sonno, passi, calorie, peso); il coach con il suo campo; l'ultim
 - **L'avviso del profilo** non si chiude (regola di `layout.html`).
 - **`eventRow`** (la riga di una gara, condivisa con `/programma`) si ridisegna qui, in tutte e due le
   pagine insieme: «il box deve essere identico» è una richiesta di Luca.
+- **«Modifica» sulla riga della gara si legge male nel chiaro** con volt: usa
+  `--accent-2`, che per volt è quasi bianco e nel tema chiaro non si scurisce (visto il
+  26/09, c'è anche su `main`). Si corregge con il ridisegno di `eventRow`.
 - **La carta dell'ultima seduta** tiene i lap (b1406e3) e «Vedi dettagli attività» con la tessera da
   4px (eccezione voluta, `src/main/resources/CLAUDE.md`).
 

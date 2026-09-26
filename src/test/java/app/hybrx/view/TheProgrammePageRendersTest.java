@@ -193,6 +193,17 @@ class TheProgrammePageRendersTest {
         assertThat(plans)
                 .as("uno solo dei due e' quello in corso")
                 .containsOnlyOnce("programme-plan-now");
+        // Luca, 25/09, sulla riga che a 360 punti tagliava nome e data: «ok come nel mock». Il
+        // numero va nella riga piccola, accanto alla data, e a destra c'e' lo stato: una parola
+        // corta, che non si mangia il nome. E il piano che non si segue piu' dice che e' chiuso -
+        // una colonna vuota accanto a un'altra con la parola si legge come un difetto.
+        assertThat(plans)
+                .as("il conto nella riga piccola, dopo la data")
+                .containsPattern("record-sub\"><span>[^<]+</span> · <span>42 allenamenti</span>");
+        assertThat(plans)
+                .as("a destra lo stato: in corso, o chiuso")
+                .contains("record-state programme-plan-now\">in corso<")
+                .contains("record-state\">chiuso<");
     }
 
     /**

@@ -14404,10 +14404,10 @@ h3.session-exercise-name {
 .programme-recap-name { margin: 0; font-weight: 600; font-size: 15.5px; }
 .programme-recap-line { margin: 2px 0 0; font-size: 13px; color: var(--mut); }
 
-/* «In corso» nella riga piccola di un piano: testo nell'accento, non una pastiglia piena. Dei piani
-   in elenco uno solo e' quello che l'atleta sta seguendo, ed e' l'unico che eliminando si perde
-   qualcosa di voluto; una pastiglia piena accanto a una data pesava piu' del nome del piano. */
-.record-sub .programme-plan-now { color: var(--accent-text); }
+/* «In corso» a destra nella riga di un piano: la parola dello stato nell'accento, non una pastiglia
+   piena. Dei piani in elenco uno solo e' quello che l'atleta sta seguendo, ed e' l'unico che
+   eliminando si perde qualcosa di voluto; una pastiglia piena pesava piu' del nome del piano. */
+.record-state.programme-plan-now { color: var(--accent-text); }
 
 .programme-save { margin-top: 18px; }
 .programme-save > .btn { width: 100%; }

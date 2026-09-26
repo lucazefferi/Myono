@@ -20709,3 +20709,13 @@ nei due temi. Trovato solo dopo le quattro verifiche: l'app di prova locale serv
 l'impronta calcolata all'avvio (`spring.web.resources.chain.cache`), quindi una modifica del foglio
 di stile fatta dopo l'ultimo riavvio non si vedeva - e chi guarda lo schermo per verificare il CSS
 deve far partire l'app senza quella cache.
+
+**La riga di un piano, come nel mock.** A 360 punti la riga di un piano tagliava il nome e la data:
+«Marat…», perché il numero di allenamenti stava a destra, nel posto dello stato, e il nome si divideva
+la riga con lui. Due strade proposte, una data più corta scritta dal server o il numero nella riga
+piccola; Luca, 25/09: *«ok come nel mock»*. Ora la riga piccola dice la data e il conto («20 DICEMBRE
+2026 · 42 ALLENAMENTI»), e a destra c'è lo stato: «in corso» nel colore dell'accento, o «chiuso». Il
+nome ha la riga tutta per sé; quello che si taglia, se non ci sta, è la coda della riga piccola. Lo
+stato usa `--accent-text`, quindi segue le sette tavolozze e i due temi (guardato con tutte, 26/09).
+`TheProgrammePageRendersTest.thePlansRenderWithTheirNumbers` chiede la data e il conto nella riga
+piccola e i due stati a destra; vista rossa prima del template.

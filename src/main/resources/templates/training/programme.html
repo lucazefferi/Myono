@@ -139,19 +139,24 @@
                     <span class="record-head">
                         <span class="record-what" th:with="key=${'programme.goal.' + plan.goalKey()}"
                               th:text="${#messages.msg(key)}">Marathon</span>
-                        <!--/* "In corso" e non un colore soltanto: dei piani in elenco uno solo e'
-                             quello che l'atleta sta seguendo, ed e' l'unico che eliminando si perde
-                             qualcosa di voluto. Testo nella riga piccola, non una pastiglia, e PRIMA
-                             della data: a 360 punti la riga piccola ha novanta punti, e il taglio
-                             con i puntini si prendeva proprio "in corso". La data intera sta nel
-                             foglio. */-->
-                        <span class="record-sub"><th:block th:if="${plan.active()}"><span class="programme-plan-now"
-                              th:text="#{programme.plans.active}">current</span> · </th:block><span
-                              th:text="${plan.raceLabel()}">6 December 2026</span></span>
+                        <!--/* La data e il conto nella riga piccola, lo stato a destra, come nel mock
+                             (Luca, 25/09: «ok come nel mock»). Prima il conto stava a destra e «in
+                             corso» nella riga piccola, e a 360 punti la colonna larga del conto
+                             lasciava al nome del piano cinque lettere e tagliava via la data. La
+                             data intera sta nel foglio. Il conto passa da una chiave con choice:
+                             "1 allenamenti" arriva sullo schermo di qualcuno il giorno in cui un
+                             piano ne tiene uno solo. */-->
+                        <span class="record-sub"><span th:text="${plan.raceLabel()}">6 December 2026</span> · <span
+                              th:text="#{programme.plans.upcoming(${plan.upcoming()})}">42 sessions</span></span>
                     </span>
-                    <!--/* Il conto passa da una chiave con choice: "1 allenamenti" arriva sullo
-                         schermo di qualcuno il giorno in cui un piano ne tiene uno solo. */-->
-                    <span class="record-state" th:text="#{programme.plans.upcoming(${plan.upcoming()})}">42 sessions</span>
+                    <!--/* "In corso" e non un colore soltanto: dei piani in elenco uno solo e' quello
+                         che l'atleta sta seguendo, ed e' l'unico che eliminando si perde qualcosa
+                         di voluto. Gli altri dicono che sono chiusi: una colonna vuota accanto a
+                         una che ha la parola si legge come un difetto di allineamento. */-->
+                    <span class="record-state programme-plan-now" th:if="${plan.active()}"
+                          th:text="#{programme.plans.active}">current</span>
+                    <span class="record-state" th:unless="${plan.active()}"
+                          th:text="#{programme.plans.closed}">closed</span>
                 </button>
                 <!--/*
                   LA CONFERMA E' QUELLA DI CASA, con le sue parole: "se uno schiaccia elimina mostra

@@ -2357,7 +2357,7 @@ modifica di dipendenza+config, non di codice.
 > nome, o quella da cui si arriva con `?evento`) resta com'è (`raceOn` e `raceName` non esistono
 > più). Il programma si apre prima
 > di segnare la gara: un programma rifiutato non lascia una data nel calendario. Sotto il comando,
-> la carta delle gare (la riga della home, come prima) e i piani come righe con la X. Sullo storico
+> la carta delle gare (la riga della home, come prima) e i piani come righe con la X (la data e il numero di allenamenti nella riga piccola, «in corso» o «chiuso» a destra). Sullo storico
 > gare il foglio è lo stesso, al solo passo 1. Senza JavaScript i passi si vedono tutti e il foglio
 > aperto è un pannello sotto il comando.
 
