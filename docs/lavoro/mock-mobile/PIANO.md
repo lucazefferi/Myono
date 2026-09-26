@@ -11,6 +11,11 @@ di [`DA-FARE.md`](../DA-FARE.md).
   grafica nuova ci arriva con una pull request, quando Luca decide, e non prima.
   Luca, 25/09: *«non fate merge in master finché non è tutto finito e funzionante, ti dico io quando
   farlo»*. Niente merge, niente pull request da unire, niente push su `main` senza il suo via.
+- **Si va avanti da soli, taglio dopo taglio.** Luca, 26/09: *«non ti devo dire io andare avanti … io ti
+  dico solo push su main»*. Finito un taglio (suite verde, documenti, push sul ramo) si comincia il
+  successivo senza chiedere; la sola cosa che si aspetta da lui è il via per `main`. Le domande vere -
+  una funzione «Nuovo», una regola che il mock contraddice - non fermano il lavoro: si prende il
+  default di questo piano, e la domanda va nell'elenco di cosa resta aperto.
 - **La copia di `main` di prima** è il ramo `backup/main-prima-della-grafica-2026-09-25` (commit
   `b1406e3`); le pagine di prima sono fotografate in
   [`docs/archivio/2026-09-25-pagine-prima-del-mock.md`](../../archivio/2026-09-25-pagine-prima-del-mock.md).
