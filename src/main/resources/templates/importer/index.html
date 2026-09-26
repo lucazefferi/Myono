@@ -9,41 +9,73 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
-    <div class="card">
-        <div class="card-top">
-            <details class="explain">
-                <summary>
-                    <h1 class="page-title" th:text="#{import.heading}">Import activities</h1>
-                    <span class="explain-mark" aria-hidden="true">?</span>
-                </summary>
-                <p class="explain-body" th:text="#{explain.import}">Explanation.</p>
-            </details>
-        </div>
-        <p class="muted" th:text="#{import.intro(${maxFiles})}">
-            Upload your .FIT files. You can select several at once.
-        </p>
+    <!--/* La testata della pagina, fuori da ogni carta, come le altre pagine della grafica nuova
+         (.page-top; mock 26, taglio 5 del 26/09): il titolo con il suo «?», che apre la spiegazione
+         lunga, e una riga. Era una carta con un paragrafo di istruzioni. */-->
+    <header class="page-top">
+        <details class="explain">
+            <summary>
+                <h1 class="page-title" th:text="#{import.heading}">Import activities</h1>
+                <span class="explain-mark" aria-hidden="true">?</span>
+            </summary>
+            <p class="explain-body" th:text="#{explain.import}">Explanation.</p>
+        </details>
+        <p class="muted" th:text="#{import.intro(${maxFiles})}">From your watch or bike computer, up to 20 files at a time.</p>
+    </header>
 
-        <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Upload failed.</div>
-        <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Done.</div>
+    <!--/* Un caricamento respinto (troppi file, nessun file, il limite dell'ora) si porta in vista
+         all'arrivo: la pagina che torna al pixel di prima lo lasciava sopra lo schermo. Nessun avviso di
+         successo: nessun redirect verso questa pagina ne mette uno, e l'esito di ogni file e' l'elenco
+         qui sotto. */-->
+    <div class="alert alert-error" data-arrive-here th:if="${errorKey}" th:text="#{${errorKey}}">Upload failed.</div>
 
-        <!--/* Per-file feedback: one bad export in a batch of twenty must not hide
-             the nineteen that worked (spec RF-05). */-->
-        <ul class="upload-results" th:if="${results}">
-            <li th:each="result : ${results}">
-                <span th:text="${result.filename()}">file.fit</span>
-                <span th:if="${result.outcome().name() == 'QUEUED'}"
-                      class="badge badge-pending" th:text="#{import.upload.queued}">Queued</span>
-                <span th:if="${result.outcome().name() != 'QUEUED'}"
-                      class="badge badge-failed" th:text="#{${result.messageKey()}}">Rejected</span>
-            </li>
-        </ul>
+    <!--/* Per-file feedback: one bad export in a batch of twenty must not hide
+         the nineteen that worked (spec RF-05). */-->
+    <ul class="upload-results" th:if="${results}">
+        <li th:each="result : ${results}">
+            <span th:text="${result.filename()}">file.fit</span>
+            <span th:if="${result.outcome().name() == 'QUEUED'}"
+                  class="badge badge-pending" th:text="#{import.upload.queued}">Queued</span>
+            <span th:if="${result.outcome().name() != 'QUEUED'}"
+                  class="badge badge-failed" th:text="#{${result.messageKey()}}">Rejected</span>
+        </li>
+    </ul>
 
-        <form th:action="@{/import}" method="post" enctype="multipart/form-data">
-            <label for="files" th:text="#{import.field.files}">Files (.fit)</label>
+    <!--/*
+      L'area da toccare del mock: E' L'ETICHETTA DEL CAMPO DEI FILE, come la carta della foto di
+      /plans/new (.magic-fill-drop), quindi un tocco ovunque apre la scelta dei file senza una riga di
+      script, e il campo resta raggiungibile con la tastiera. Senza script il campo nativo si vede
+      dentro all'area (.import-drop, scripting: none): e' l'unico modo di sapere cosa si e' scelto.
+      Con lo script sotto c'e' il nome del file, o quanti sono (.magic-fill-chosen, lo script di
+      sempre; la parola la da' la pagina, e si usa solo da due file in su, quindi niente choice).
+
+      Il mock carica appena scelti, senza un secondo bottone: e' Nuovo, e resta una proposta. «Dal
+      computer puoi anche trascinarli qui» non si scrive: l'area intera un file trascinato non lo
+      riceve senza script. «Carica» dice che sta caricando, come ogni salva (data-sheet-save).
+    */-->
+    <form class="import-form" th:action="@{/import}" method="post" enctype="multipart/form-data">
+        <label class="magic-fill-drop import-drop" for="files">
+            <span class="import-drop-ico" aria-hidden="true">
+                <span th:replace="~{fragments/icons :: icon('upload')}"></span>
+            </span>
+            <span class="import-drop-title" th:text="#{import.drop}">Choose the .FIT files</span>
+            <span class="import-drop-hint" th:text="#{import.drop.hint}">Uploading the same file twice is harmless.</span>
             <input type="file" id="files" name="files" accept=".fit" multiple required>
-            <button class="btn btn-primary" type="submit" th:text="#{import.submit}">Upload</button>
-        </form>
-    </div>
+        </label>
+        <p class="magic-fill-chosen" hidden th:attr="data-many=#{import.chosen.many}"></p>
+        <!--/* Che fine fanno: si leggono sul server, e il file si butta quando l'importazione finisce
+             (FitImportService.forgetTheFile, riuscita o no) - "una volta che l'abbiamo letto perche'
+             non scartare?". */-->
+        <p class="import-kept">
+            <span th:replace="~{fragments/icons :: icon('info')}"></span>
+            <span th:text="#{import.kept}">They are read even if you leave the page, and each file is deleted when its import ends.</span>
+        </p>
+        <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                th:attr="data-saving-label=#{import.uploading}">
+            <span data-sheet-save-label th:text="#{import.submit}">Upload</span>
+            <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+        </button>
+    </form>
 
     <div class="card">
         <h3 th:text="#{import.jobs.heading}">Recent imports</h3>

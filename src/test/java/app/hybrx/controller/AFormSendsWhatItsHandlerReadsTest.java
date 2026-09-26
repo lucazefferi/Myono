@@ -58,7 +58,7 @@ class AFormSendsWhatItsHandlerReadsTest {
      * Una casella di durata, che il frammento {@code fragments/time-box} scrive con il nome dato come
      * primo argomento: nel sorgente della pagina il suo {@code name=} non c'e'.
      */
-    private static final Pattern DURATION_BOX = Pattern.compile("time-box :: (?:box|textBox)\\('([^']+)'");
+    private static final Pattern DURATION_BOX = Pattern.compile("time-box :: (?:box|textBox|formBox)\\('([^']+)'");
 
     /**
      * Un modulo e il metodo a cui manda.
@@ -94,7 +94,13 @@ class AFormSendsWhatItsHandlerReadsTest {
                 // Taglio 4a (26/09): il modulo della foto ha cambiato pagina - dalla piega della
                 // libreria al pannello #foto di /plans/new - e deve mandare ancora «photo».
                 new Pair("plan/new.html", "th:action=\"@{/plans/import}\"",
-                        TrainingPlanController.class, "importPlan"));
+                        TrainingPlanController.class, "importPlan"),
+                // Taglio 5 (26/09): il foglio manuale manda da dove parte (back), e il tempo
+                // effettivo le tre caselle di testo del frammento (formBox).
+                new Pair("fragments/manual-activity.html", "class=\"manual-entry-form",
+                        ManualActivityController.class, "record"),
+                new Pair("activity/detail.html", "+ '/time'}\"",
+                        ActivityController.class, "setEffectiveTime"));
     }
 
     @ParameterizedTest(name = "{0}")

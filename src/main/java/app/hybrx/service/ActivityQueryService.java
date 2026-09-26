@@ -89,6 +89,8 @@ public class ActivityQueryService {
                 activity.getId(),
                 activity.getStartTime(),
                 activity.getSportType(),
+                // Il nome, dalla riga che il controllo di proprieta' ha gia' caricato: nessuna query.
+                activity.getTitle(),
                 // Il tempo di lavoro, non il trascorso con le pause (ActivityTime).
                 activity.getWorkSeconds(),
                 toDouble(activity.getDistanceMeters()),

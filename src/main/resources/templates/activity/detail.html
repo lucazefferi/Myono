@@ -12,13 +12,25 @@
          dovunque sia la pagina. Il rifiuto no: sta nella carta del tempo, qui sotto. */-->
     <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
 
-    <div class="card">
-        <div class="detail-head">
-            <h1 class="page-title" th:text="#{'sport.' + ${#strings.toLowerCase(activity.sportType())}}">Running</h1>
-            <span class="muted"
-                  th:text="${when.format(activity.startTime(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
-        </div>
+    <!--/* La testata della pagina, fuori da ogni carta, come le altre pagine della grafica nuova
+         (.page-top; mock 12 e 13, taglio 5 del 26/09): l'occhiello con la disciplina e la data, e il
+         titolo, che e' IL NOME DELL'ATTIVITA'. Prima il titolo era la disciplina («Corsa») e la data
+         stava a destra: il nome («Corsa facile») non si leggeva da nessuna parte, e lo storico lo
+         taglia con i puntini - tagliare si puo' solo se aprendo il nome si legge intero ("il nome lo
+         vedi in visualizza"). Senza un nome, la disciplina, come la riga dello storico.
+         La disciplina si risolve una riga sopra: un #{...} dentro a un altro tronca la pagina. */-->
+    <header class="page-top"
+            th:with="disciplina=#{'sport.' + ${#strings.toLowerCase(activity.sportType())}}">
+        <p class="eyebrow"
+           th:text="${disciplina} + ' · ' + ${when.format(activity.startTime(), 'dd/MM/yyyy HH:mm')}">Running · 01/01/2026 10:00</p>
+        <h1 class="page-title" th:text="${activity.title()} ?: ${disciplina}">Easy run</h1>
+    </header>
 
+    <!--/* Le caselle sono quelle di prima, le stesse della carta dell'ultima seduta sulla home (una
+         definizione sola, .metric-grid): la carta dei numeri del mock - la cifra grande e tre caselle
+         per riga - a 360 punti non teneva «Tempo effettivo» su una riga, e una classe nuova nasce solo
+         se non c'e' niente di equivalente. La proposta e' in DA-FARE §23. */-->
+    <div class="card">
         <div class="metric-grid">
             <div class="metric" th:if="${activity.distanceMeters() != null}">
                 <span class="metric-label" th:text="#{metric.distance}">Distance</span>
@@ -159,7 +171,7 @@
 
       "Hybrx non mostra i lap nei dettagli attivita', aggiungere" (Luca, 25/09), con la tabella di
       Garmin accanto: Lap, Tempo, Distanza, Passo medio, e il totale in fondo. I lap li ha segnati
-      l'orologio - a mano, o da solo ogni chilometro - e arrivano dal .FIT o da Strava
+      l'orologio - a mano, o da solo ogni chilometro - e arrivano dal .FIT, da Strava o dal telefono
       (activity_laps). I conti, totale compreso, li fa ActivityLaps: qui si scrivono e basta.
       Senza lap la carta non c'e': una schermata che dice "nessun lap" a ogni corsa scritta a mano
       direbbe una cosa che non manca.
@@ -211,12 +223,14 @@
         </ul>
     </div>
 
-    <div class="card">
-        <form th:action="@{'/activities/' + ${activity.id()} + '/delete'}" method="post"
-              th:attr="data-confirm=#{activity.delete.confirm}">
-            <button class="btn btn-danger" type="submit" th:text="#{activity.delete}">Delete activity</button>
-        </form>
-    </div>
+    <!--/* «Elimina attività» in fondo alla pagina, in vista e quieto, fuori da una carta sua: come
+         «Elimina» di una seduta di palestra finita (taglio 4b). Era un bottone rosso pieno in una
+         carta, l'ultima cosa della pagina e la piu' accesa. Il mock lo mette nel ⋯, che non entra (il
+         default del piano); la conferma e' quella di sempre, e diventa rosso sotto il dito. */-->
+    <form class="activity-delete" th:action="@{'/activities/' + ${activity.id()} + '/delete'}" method="post"
+          th:attr="data-confirm=#{activity.delete.confirm}">
+        <button class="btn btn-quiet" type="submit" th:text="#{activity.delete}">Delete activity</button>
+    </form>
 </main>
 </body>
 </html>

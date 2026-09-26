@@ -274,8 +274,12 @@ informativo senza vendor lock-in.
   il file nello storage privato, crea un `import_job` in stato `PENDING` e risponde
   *immediatamente* (< 500 ms) mostrando il job in coda. Il parsing avviene in modo
   asincrono (§8.2).
-- Duplicati: se esiste già un job con lo stesso SHA-256 per lo stesso utente, il job
-  nasce in stato `DUPLICATE` e nessun dato viene reimportato.
+- Duplicati: se esiste già un job con lo stesso SHA-256 per lo stesso utente, **non nasce
+  nessun job** e nessun dato viene reimportato: il caricamento risponde «Già importato» per
+  quel file.
+  > **[v4.31] (2026-09-26)** Diceva che il job nasceva in stato `DUPLICATE`: non è così
+  > (`ImportJobRepository`, `ON CONFLICT DO NOTHING`), e nessuno scrive quello stato. Il doppione è
+  > un esito del caricamento, non una riga dell'elenco.
 
 > **[v1.1] Stato implementazione:** completo.
 
@@ -297,8 +301,13 @@ informativo senza vendor lock-in.
 
 ### RF-06 — Stato di elaborazione import
 
-- Lista degli ultimi job con stato (`PENDING`, `RUNNING`, `COMPLETED`, `FAILED`,
-  `DUPLICATE`), nome file originale, esito e link all'attività creata.
+- Lista degli ultimi job con stato (`PENDING`, `RUNNING`, `COMPLETED`, `FAILED`), nome file
+  originale, esito e link all'attività creata.
+  > **[v4.31] (2026-09-26)** Ogni job è una riga (la schermata 26 del mock): il nome del file, che va a
+  > capo, la data con l'anno e lo stato in coda nel suo colore; un job con l'attività è un collegamento
+  > a lei, con «Vedi attività»; l'errore sotto. Sopra, l'area da toccare per scegliere i file (è
+  > l'etichetta del campo: funziona senza script, e senza script si vede il campo del browser) e la riga
+  > che dice che ogni file si cancella quando l'importazione finisce.
 - La lista si auto-aggiorna via polling HTMX ogni 3 s finché esistono job attivi.
   L'endpoint REST JSON gemello (`GET /api/import-jobs`) è stato rimosso nella revisione
   di agosto 2026: in un anno non l'ha chiamato nessuno — la pagina usa il frammento — e
@@ -350,6 +359,9 @@ informativo senza vendor lock-in.
   > **Un tempo respinto torna nella sua carta** (`#tempo`), con la frase e con quello che era stato scritto:
   > prima la frase stava in cima alla pagina, fuori schermo, e le caselle tornavano vuote. «Tempo salvato»
   > resta l'avviso che compare in cima.
+- **[v4.31] (2026-09-26)** La testata è il nome dell'attività («Corsa facile»), con la disciplina e la
+  data nell'occhiello; senza un nome, la disciplina. Lo storico taglia i nomi lunghi con i puntini, e
+  aprendo si legge intero. «Elimina attività» sta in fondo, in vista e quieto, con la conferma.
 - Header con metriche di sintesi; grafici temporali (Chart.js) per FC, passo/velocità,
   potenza, cadenza e quota, ove presenti nel file.
   > **[v4.8] (2026-09-24)** Promesso qui dall'inizio, disegnato solo da oggi: i grafici erano FC,
@@ -2425,13 +2437,13 @@ modifica di dipendenza+config, non di codice.
 | `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua | pubblico |
 | **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: corpo, discipline, obiettivi, foto, prima scheda | USER |
 | `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, nutrizione, sette giorni, volume, note | USER |
-| `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì | USER (owner) |
+| `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
 | `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi | USER (owner) |
 | **[v1.1]** `/nutrition` | dashboard (frammento) | Pasti di oggi, obiettivi, storico di sette giorni | USER |
 | **[v1.1]** `/diet` | diet/* | Scheda alimentare scritta dal coach | USER |
 | **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», e «Me la scrive Hybrx»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto | USER (owner) |
-| **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti» | USER (owner) |
+| **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti». **[v4.31]** `?inserisci` apre il foglio «Inserisci attività manualmente» | USER (owner) |
 | **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato | USER (owner) |
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro) | USER (owner) |
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato | USER (owner) |
@@ -2490,6 +2502,11 @@ modifica di dipendenza+config, non di codice.
 > Quello che si legge dopo il salvataggio (le cifre dell'attività, l'offerta del programma) resta
 > fuori dal foglio; il foglio si riapre da sé solo su un invio rifiutato — anche di
 > `/programma/apri` — arrivando con `?aggiungi`, o arrivando da una gara con `?evento`.
+>
+> **[v4.31] (2026-09-26)** Sullo storico allenamenti «Inserisci attività manualmente» non è più un
+> bottone ma un collegamento a `/sessions?inserisci=true`, sotto la testata: senza script il server
+> manda il foglio aperto, con la X che torna allo storico; con lo script il foglio si apre come prima e
+> il parametro sparisce dall'indirizzo. Sulla home resta il bottone.
 
 > **[v4.21] (2026-09-25)** **«Gare, eventi e obiettivi» è una pagina che mostra e un foglio che
 > modifica.** Sostituisce, per `/programma`, il «+» dentro la carta delle gare e il modulo del
@@ -2579,6 +2596,14 @@ modifica di dipendenza+config, non di codice.
 > dell'ultima seduta, è nell'accento da leggere (`--accent-text`): nel tema chiaro, con volt o tiffany,
 > non si vedeva.
 
+> **[v4.31] (2026-09-26)** **Lo storico, l'attività e l'importazione sono le schermate 09, 12, 13 e 26 del
+> mock** (`docs/DECISIONI.md`, 2026-09-26 (9)). `/sessions`: il titolo e una riga, «Inserisci attività
+> manualmente» sotto (un collegamento a `?inserisci`), le righe della casa con condividi e la X in una
+> colonna loro, la schermata vuota con «Vai alle schede». `/activities/{id}`: il nome come titolo,
+> l'occhiello con la disciplina e la data, le caselle di prima, «Elimina attività» in fondo. `/import`:
+> l'area da toccare, la riga dei file cancellati, gli import come righe. Nessuna rotta nuova oltre al
+> parametro `inserisci`; il filtro, i totali della settimana e il resto del mock che è Nuovo restano fuori.
+
 > **[v2.9] (2026-09-22)** **Anche lo storico allenamenti è fatto di tessere.** Le righe
 > `.plan-card-*` con i comandi nell'angolo sono diventate la tessera degli altri storici: sagoma
 > della disciplina, nome, data e ora sotto, una cifra a destra (km, serie fatte su previste, o la
@@ -2588,6 +2613,10 @@ modifica di dipendenza+config, non di codice.
 >
 > Le attività importate dal telefono hanno una targhetta: `source.healthkit` e
 > `source.health_connect` non esistevano e a schermo usciva `??SOURCE.HEALTH_CONNECT_IT??`.
+>
+> **[v4.31] (2026-09-26)** Sostituito dal taglio 5 del mock (sotto): il segno della disciplina è quello
+> da 40 di tutte le righe, fuori dal nome, i due comandi prendono 44 punti l'uno in una colonna loro, e
+> la riga piccola ha il giorno e l'ora che non cedono e il record che c'è intero o non c'è.
 
 > **[v3.0] (2026-09-22)** **Gli elenchi si sfogliano: dieci righe per pagina, ovunque.**
 > `/storico/gare`, `/storico/record` e `/storico/infortuni` prendono `p` (i record anche `aperta`,
@@ -2646,11 +2675,17 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 ## 10.3 Pattern HTMX adottati
 
 ```html
-<!-- Import: la lista job si aggiorna da sola finché ci sono job attivi -->
+<!-- Import: la lista job si aggiorna da sola finché ci sono job attivi.
+     hx-trigger lo scrive il server solo se un job è attivo. -->
 <div id="jobs" hx-get="/import/jobs-fragment"
-     hx-trigger="every 3s [document.querySelector('.job-active')]"
+     hx-trigger="every 3s"
      hx-swap="outerHTML"> … </div>
 ```
+
+> **[v4.31] (2026-09-26)** Lo snippet diceva `hx-trigger="every 3s [document.querySelector('.job-active')]"`:
+> un filtro di eventi che htmx compila con `new Function`, bloccato dalla CSP, per cui la condizione non
+> girava e il polling non si fermava mai. Da tempo lo decide il server: l'attributo c'è solo mentre un job
+> è in corso (`fragments/import-jobs.html`), e la classe `.job-active` non esiste più.
 
 > **Perché questa scelta.** Il polling condizionale si spegne da solo quando non ci sono
 > più job attivi: zero richieste inutili senza scrivere una riga di JavaScript. Ogni
@@ -2719,7 +2754,10 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `GET/POST /login` · `POST /logout` | MVC | Autenticazione (Spring Security, throttling) |
 | `GET/POST /register` | MVC | Registrazione (rate limit IP) |
 | `GET /dashboard` | MVC | Dashboard SSR |
-| `GET /activities` · `/activities/{id}` · `POST /activities/{id}/delete` | MVC | Lista/dettaglio/cancellazione |
+| `GET /activities/{id}` · `POST /activities/{id}/delete` | MVC | Dettaglio e cancellazione. **[v4.31]** `GET /activities` non c'è da [v1.1] (l'elenco è lo storico, `GET /sessions`): la riga diceva il contrario |
+| `POST /activities/{id}/time` | MVC | **[v4.30]** Il tempo effettivo: tre caselle di testo; un rifiuto torna a `#tempo` con i valori scritti |
+| `POST /activities/manual` | MVC | **[v4.30]** Un'attività scritta a mano; `back=/sessions` (lista chiusa) torna allo storico, senza torna alla home |
+| `GET /sessions` | MVC | Lo storico allenamenti; **[v4.31]** `?inserisci` manda aperto il foglio «Inserisci attività manualmente» |
 | `GET/POST /import` | MVC | Pagina e upload multiplo (≤ 20 file) |
 | `GET /import/jobs-fragment` | MVC | Fragment lista job (polling) |
 | `GET /api/activities/{id}/telemetry?metrics=…` | REST | Serie decimate (≤ 1.200 punti/serie) |

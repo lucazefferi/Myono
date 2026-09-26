@@ -75,7 +75,45 @@ class TheHomeRowsFollowThePaletteTest {
             ".session-top", ".session-exercise-n", ".recap-head", ".recap-body",
             // E le tre rimaste fuori (verifica delle prove, 26/09): l'elenco e il nome del
             // riepilogo, la frase del rifiuto sotto la griglia.
-            ".recap-list", ".recap-name", ".session-refusal");
+            ".recap-list", ".recap-name", ".session-refusal",
+            // Il taglio 5 (storico, attivita', importazione, 26/09): la riga dello storico e i suoi
+            // comandi, il «+» sotto la testata, la frase di una pagina oltre la fine, l'area da
+            // toccare di /import, la riga dei file cancellati, le righe degli import e il loro stato.
+            ".history-tile", ".history-tools", ".history-commands", ".history-page-empty",
+            ".import-drop", ".import-kept", ".job-row", ".job-line", ".job-state", ".job-error");
+
+    /**
+     * I prefissi del taglio 5 che non hanno un riempimento: su di loro {@code --accent} nudo è sempre
+     * un testo o un segno, e con volt nel chiaro è giallo chiaro su bianco (critica del server al
+     * piano, E10: l'icona condividi, D3, era proprio questo). La guardia di sopra vede il secondo
+     * accento e i colori a mano, non il primo.
+     */
+    private static final List<String> CUT_FIVE = List.of(".history-tile", ".history-tools",
+            ".history-commands", ".history-page-empty", ".import-drop", ".import-kept", ".job-row",
+            ".job-line", ".job-state", ".job-error");
+
+    /** Il primo accento nudo, in qualunque dichiarazione; il suo gemello da leggere no. */
+    private static final Pattern BARE_ACCENT = Pattern.compile("(?<![-\\w])var\\(--accent\\)");
+
+    @Test
+    @DisplayName("le righe e l'area del taglio 5 non hanno --accent nudo: il segno e' --accent-text")
+    void cutFiveReadsInEveryPalette() throws IOException {
+        List<String> rules = new ArrayList<>();
+        for (String rule : rulesNaming(read(CSS))) {
+            if (CUT_FIVE.stream().anyMatch(prefix -> rule.substring(0, rule.indexOf('{')).contains(prefix))) {
+                rules.add(rule);
+            }
+        }
+        assertThat(rules).as("le regole del taglio ci sono").isNotEmpty();
+        for (String rule : rules) {
+            assertThat(BARE_ACCENT.matcher(rule).find())
+                    .as("un segno che con volt nel chiaro sparisce: " + rule).isFalse();
+        }
+        assertThat(BARE_ACCENT.matcher(".job-state-running { color: var(--accent); }").find())
+                .as("e la guardia lo vede").isTrue();
+        assertThat(BARE_ACCENT.matcher(".job-state-running { color: var(--accent-text); }").find())
+                .as("e lascia passare il gemello").isFalse();
+    }
 
     /**
      * Un colore scritto a mano, in ogni grafia che un foglio di stile accetta: esadecimale,

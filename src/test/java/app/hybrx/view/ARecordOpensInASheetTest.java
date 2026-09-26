@@ -59,9 +59,11 @@ class ARecordOpensInASheetTest {
      * riga piccola sotto, un valore a destra e la X; toccarla apre il foglio dal basso.
      *
      * <p><b>La quarta non è qui, ed è voluto:</b> lo storico allenamenti ({@code session/list})
-     * porta le righe {@code .plan-card-*}, che sono il disegno da cui questa tessera è stata
-     * copiata — <i>«prendi spunto da questa»</i>, con quella riga cerchiata. E toccarne una apre
-     * l'allenamento, che è una pagina intera e non sta in un foglio.
+     * porta la stessa tessera dal 22/09, ma toccarne una apre l'allenamento, che è una pagina intera
+     * e non sta in un foglio; e dal 26/09 (taglio 5) è passato dal mock prima dei suoi fratelli, con il
+     * segno da 40 e i comandi in una colonna loro. Le sue righe le tiene {@code TheHistoryRowsTest}; i
+     * tre qui sotto si allineano con il taglio 8. (Fino al 26/09 questo paragrafo diceva che portava
+     * le righe {@code .plan-card-*}: non era vero da quattro giorni.)
      */
     @Test
     @DisplayName("le tre schermate del gruppo sono fatte della stessa tessera e dello stesso foglio")

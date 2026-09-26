@@ -72,7 +72,10 @@ mandare a capo.
   quest'anno). **Una misura per elenco**, o i nomi non si incolonnano; da 40 anche il disco del numero
   di un esercizio nella scheda in lettura (`.plan-read-index`, 26/09), e nel tracker e nel suo
   riepilogo (`.session-exercise-n`, nella stessa regola: un disco, una misura). Nasce con la home del mock 01
-  (26/09); lo storico ha ancora il suo segno da 22 dentro al nome, e si allinea quando passa.
+  (26/09); dal taglio 5 lo portano anche lo storico allenamenti e gli import (era un segno da 22 dentro al
+  nome). **Una sagoma generica prende l'accento del testo nella regola della riga** (`.agenda-list`,
+  `.history-tile`, `.job-row` `.record-ico .ico`): per conto suo `.ico-training` e' il secondo accento, e con
+  volt nel chiaro e' bianco su bianco.
 - **La riga piccola si misura a 360 punti, e se non ci sta si accorcia il contenuto**, non si lascia
   che i puntini mangino la parte che conta: quanto manca a una gara sta in un pezzo che non cede, il
   tipo in uno che c'e' intero o non c'e' (`.event-row-bits`, una riga alta una riga con il resto a
@@ -97,6 +100,13 @@ mandare a capo.
   grande di un 44 per 44, e a 44 di larghezza toglierebbe dodici punti al nome a 360. Senza script
   le due frecce prendono il suo posto, 44 per 44, con sei punti sopra e sotto, e la riga con due
   frecce e' alta 106: la sola riga di altezza diversa, e solo senza script (26/09).
+- **Lo storico allenamenti e' allineato dal 26/09** (`.record-tile.history-tile`, taglio 5): **due comandi,
+  condividi e la X, in una colonna sorella del collegamento**, larga uguale su ogni riga (88 punti, due
+  bersagli da 44, tenuta a 72 con i margini negativi), e non in coda alla riga piccola ne' stesi sopra al
+  collegamento: la cifra resta del collegamento, e un velo e' un impilamento. Il nome cede con i puntini
+  (aprendo, e' il titolo della pagina); **la riga piccola e' in due pezzi**, il giorno e l'ora che non cedono e
+  il record che c'e' intero o non c'e' (a 360 i puntini si mangiavano i minuti). Gli import (`.job-row`) sono
+  l'eccezione dichiarata al «niente va a capo»: non c'e' un foglio che mostri il nome del file intero.
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno
@@ -122,7 +132,9 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
 - **Due moduli in un foglio sono fratelli, mai annidati**, e il salva in fondo manda il suo per
   attributo (`form="..."`), perche' la barra sta sotto al corpo che scorre.
 - **Un foglio che il server manda aperto dice come si chiude senza script, e cosa togliere
-  dall'indirizzo** - dal 26/09 su `/planned` (le abitudini), `/programmazione` («Nuova seduta») e
+  dall'indirizzo** - dal 26/09 su `/planned` (le abitudini), `/programmazione` («Nuova seduta»),
+  `/sessions` (`?inserisci`, «Inserisci attività manualmente»: il comando e' un collegamento, e sulla home
+  resta il bottone, perche' il frammento lo decide da `manualBack`) e
   `/plans/{id}` (`?modifica`, il foglio della scheda: la sua X e' `<a data-plan-edit-close>`, perche' il
   foglio ha il suo modulo di script, che butta la bozza chiudendo, e lo script segna come aperto il
   foglio arrivato aperto, cosi' dopo uno scambio HTMX si riapre); i

@@ -248,4 +248,36 @@ class LastSessionLayoutTest {
         assertThat(regola).as("la regola del collegamento c'e'").isGreaterThan(0);
         assertThat(css.substring(regola, css.indexOf('}', regola))).contains("color: inherit");
     }
+
+    /**
+     * <b>Le caselle della carta dell'ultima seduta non cambiano da fuori</b> (taglio 5, 26/09). La
+     * pagina di un'attività usa le stesse ({@code .metric-grid}, {@code .metric}, {@code .metric-value}:
+     * <i>«cliccando "vedi dettagli attività" deve mostrare le stesse informazioni di storico»</i>, e una
+     * definizione sola), e il ridisegno di quella pagina è il modo più corto di cambiare la home senza
+     * vederlo: una regola nuova su {@code .metric-grid} scritta per l'attività vale anche lì. Quindi le
+     * regole che nominano queste classi sono queste e basta; una nuova si aggiunge qui, sapendo che
+     * tocca anche la home (critica del server al piano del taglio 5, E10).
+     */
+    @Test
+    @DisplayName("the rules that draw the last-session tiles are these, and nothing else touches them")
+    void theSharedTilesAreDrawnInOnePlace() throws IOException {
+        String css = read(STYLESHEET).replaceAll("(?s)/\\*.*?\\*/", "");
+        java.util.List<String> selectors = new java.util.ArrayList<>();
+        java.util.regex.Matcher rule = java.util.regex.Pattern.compile("([^{}]+)\\{[^{}]*\\}").matcher(css);
+        java.util.regex.Pattern shared = java.util.regex.Pattern.compile("\\.(metric-grid|metric|metric-value)(?![-\\w])");
+        while (rule.find()) {
+            String selector = rule.group(1).strip().replaceAll("\\s+", " ");
+            if (shared.matcher(selector).find()) {
+                selectors.add(selector.startsWith(".gauge-score") ? "(la regola delle cifre tabulari)" : selector);
+            }
+        }
+        assertThat(selectors).containsExactlyInAnyOrder(
+                "(la regola delle cifre tabulari)",
+                ".metric-grid",
+                ".metric",
+                ":root[data-theme=\"light\"] .metric",
+                ".metric-value",
+                ".metric-value.metric-missing",
+                ".metric-grid .metric-label, .tile .tile-label");
+    }
 }

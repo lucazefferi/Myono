@@ -20,28 +20,37 @@
       Qui resta lo storico, che e' quello che questa pagina e'.
     */-->
 
-    <div class="card">
-        <div class="card-top">
-            <h1 class="page-title" th:text="#{history.heading}">Workout history</h1>
-            <a class="link-more" th:href="@{/plans}" th:text="#{history.toPlans}">Schedules</a>
-        </div>
-        <p class="muted" th:text="#{history.intro}">
-            Every workout you ran from a schedule, with your notes and the coach's comments.
-        </p>
-    </div>
+    <!--/* La testata della pagina, fuori da ogni carta: il titolo e una riga, come le altre pagine
+         della grafica nuova (.page-top; mock 09, taglio 5 del 26/09). Il titolo resta «Storico
+         allenamenti», il nome che il cassetto le da'; la riga dice cosa c'e' dentro. Il paragrafo di
+         prima diceva anche che un allenamento tracciato qui e importato da Strava compare una volta
+         sola: e' vero, e sta nella specifica. «Schede», che stava a destra del titolo, e' la porta della
+         schermata vuota, dove serve (fragments/workout-history). */-->
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{history.heading}">Workout history</h1>
+        <p class="muted" th:text="#{history.intro}">Gym, runs and everything you import, newest first.</p>
+    </header>
 
     <!--/* «Attività eliminata.»: la pagina di un'attività, eliminata, torna qui con la frase in flash,
          e lo storico non la disegnava - l'attività spariva senza una parola (26/09, taglio 5, D5). */-->
     <div class="alert alert-success" role="status" th:if="${successKey}" th:text="#{${successKey}}">Deleted.</div>
 
+    <!--/* E il "+" per scriverne uno a mano, lo stesso foglio della home: "stesse logiche di penna X e
+         + anche in storico allenamenti". Un allenamento fatto senza orologio si scrive dove stanno gli
+         altri, non in una schermata che bisogna sapere che esiste.
+
+         SOTTO LA TESTATA, nel flusso, e in minuscolo come sulla home: il bottone principale di una
+         pagina sta sotto il titolo (il default del piano del mock), e una frase non e' un'etichetta
+         corta da scrivere in maiuscolo. Stava in fondo, sotto dieci righe e il pager. Qui e' un
+         collegamento a ?inserisci (manualBack, manualOpen dal controller): senza script il server
+         manda il foglio aperto. Il contenitore serve solo al foglio di stile, come .next-commands. */-->
+    <div class="history-commands">
+        <div th:replace="~{fragments/manual-activity :: manualActivity}"></div>
+    </div>
+
     <div class="card">
         <div th:replace="~{fragments/workout-history :: historyList}">History.</div>
     </div>
-
-    <!--/* E il "+" per scriverne uno a mano, lo stesso riquadro della home: "stesse logiche di
-         penna X e + anche in storico allenamenti". Un allenamento fatto senza orologio si scrive
-         dove stanno gli altri, non in una schermata che bisogna sapere che esiste. */-->
-    <div th:replace="~{fragments/manual-activity :: manualActivity}"></div>
 
     <!--/*
       Dove atterra il foglio della condivisione, una volta sola per tutta la lista. Lo script sta

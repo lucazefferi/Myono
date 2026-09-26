@@ -46,7 +46,7 @@ class TheActivityPageAsksStravaForItsChartsTest {
         CurrentUserProvider users = mock(CurrentUserProvider.class);
         when(users.get()).thenReturn(new CurrentUser(athlete, "a@example.com", "A", null));
         when(queries.detail(id, athlete)).thenReturn(new ActivityDetail(id,
-                Instant.parse("2026-09-25T09:35:00Z"), "RUNNING", 1739, 6010.0, 289.3, 158, null, null,
+                Instant.parse("2026-09-25T09:35:00Z"), "RUNNING", null, 1739, 6010.0, 289.3, 158, null, null,
                 null, List.of(), "STRAVA", "15893022411", 1739, false));
         when(telemetry.hasDetailedData(id, athlete)).thenReturn(samples);
         when(queries.laps(id, athlete)).thenReturn(new ActivityLaps(List.of()));

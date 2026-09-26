@@ -80,7 +80,7 @@ proposta. Default decisi il 25/09 («vanno bene i default»):
 | 3 | **Agenda** (fatto) | 03, 03b, 04 | `training/planned.html`, `training/weekly.html`, `fragments/planned-actions.html` | 2 (la settimana a caselle) |
 | 4a | **Schede** (fatto) | 06, 07, 08 | `plan/list.html`, `plan/new.html`, `plan/index.html`, `fragments/plan-create.html`, la parte in lettura e la porta del foglio di `fragments/plan-builder.html` | 2 |
 | 4b | **Tracker** (fatto) | 11, 11b, 10 | `session/index.html`, `fragments/workout-tracker.html` | 4a |
-| 5 | **Storico e attività** | 09, 12, 12b, 12c, 13, 26 | `session/list.html`, `fragments/workout-history.html`, `activity/detail.html`, `importer/index.html` | 4 |
+| 5 | **Storico e attività** (fatto) | 09, 12, 12b, 12c, 13, 26 | `session/list.html`, `fragments/workout-history.html`, `activity/detail.html`, `importer/index.html` | 4 |
 | 6 | **Corpo e cibo** | 14, 14b, 15, 15b, 18 | `weight/index.html`, `diet/index.html` (con il monitor che arriva dalla home), `user/goals.html` | 2 |
 | 7 | **Check-up e coach** | 02, 02b, 22, 23, 24 | `check-up/index.html`, `fragments/daily-check-in.html`, `ai/coach.html`, `chat/index.html`, `ai/memory.html` | 2 |
 | 8 | **Storico e record** | 19, 20, 20b, 21 | `history/*` | 5 |
@@ -227,6 +227,38 @@ Luca).
 `ACardComesBackOpenWithoutAScriptTest`, `TheCoachAtTheEndIsSaidOnceTest`. I modelli delle sedute stanno in
 `TrackerPages` (in `src/test`).
 
+### Il taglio 5, storico e attività, nel dettaglio
+
+**Cosa diventa, nel mock** (09, 12, 12b, 12c, 13, 26): lo storico con il filtro, le righe per settimana e
+l'allenamento aperto in cima; l'attività con il numero grande, il tempo effettivo come riga che apre il
+foglio 12b, condividi tondo ed «Elimina» nel `⋯`; `/import` come un'area da toccare e gli import come righe.
+
+**Fatto il 26/09, in due passi, come il 4b.** **Prima i difetti** (`docs/DECISIONI.md`, 2026-09-26 (8)):
+il foglio manuale che dallo storico finiva sulla home e perdeva i valori, il tempo effettivo respinto che
+tornava vuoto con la frase fuori schermo (e «5.0» una pagina 404), l'icona condividi invisibile nel chiaro,
+la pagina oltre la fine che diceva «nessun allenamento», «Attività eliminata.» che non si vedeva. **Poi il
+ridisegno** (2026-09-26 (9)): lo storico con la testata e una riga, «Inserisci attività manualmente» sotto
+come collegamento (senza script apre il foglio), le righe della casa con condividi e la X in una colonna loro,
+la riga piccola che non perde i minuti; l'attività con il nome come titolo, le caselle di prima, il tempo
+effettivo in vista, grafici e lap identici, «Elimina» quieto in fondo; `/import` con l'area da toccare, la riga
+dei file cancellati e gli import come righe. **Con queste differenze**, ognuna per una richiesta scritta o una
+regola: condividi e la X restano sulla riga; il tempo effettivo resta una carta (12b non si porta); niente
+carta dei numeri del mock (a 360 non sta, e le caselle sono quelle della home); niente filtro, totali, righe per
+settimana, allenamento fermo in cima, `⋯`, pastiglia della sorgente, «Quella sera», caricare appena scelti.
+
+**Default presi, da far decidere** (in DA-FARE §23): i comandi sulla riga (D1); la carta dei numeri (D2); le
+righe per settimana e l'allenamento in cima (D3); il foglio 12b (D4); «Schede» fuori dalla testata (D5);
+«Elimina attività» quieto e in fondo (D6); lo storico prima dei suoi fratelli di «Storico e record» (D7); il
+record nella riga piccola solo dove ci sta (D8).
+
+**Le prove che toccano lo storico e le attività**: `TheHistoryRowsTest`, `TheHistoryTakesAFingerTest`,
+`AnEmptyHistorySaysWhereToGoTest`, `TheActivityPageReadsLikeTheMockTest`, `TheImportPageTest`,
+`AManualActivityComesBackWhereItWasWrittenTest` (nuove); `TheEffectiveTimeFormTest`,
+`TheSheetArrivesOpenWhereItWasAskedTest`, `PowerAndCadenceReachTheWorkoutPageTest`, `TheHomeRowsFollowThePaletteTest`,
+`LastSessionLayoutTest`, `ShareIsAlwaysColouredTest`, `TheHomeTakesAFingerTest`, `HistoryDeleteTest`,
+`AFormSendsWhatItsHandlerReadsTest`, `TheWholePageRendersTest`, `EveryChartOnTheWorkoutPageIsServedTest` (le altre).
+I modelli stanno in `HistoryPages` e `ActivityPages` (in `src/test`), con i controller veri.
+
 ## Cosa non fa questo piano
 
 - **Non porta su `main`.** La pull request è una decisione di Luca, dopo aver visto le pagine sul ramo.
@@ -242,5 +274,6 @@ Luca).
 | 3 | Agenda | **fatto** (26/09): DECISIONI 2026-09-26 (3) |
 | 4a | Schede | **fatto** (26/09): DECISIONI 2026-09-26 (4) |
 | 4b | Tracker | **fatto** (26/09): DECISIONI 2026-09-26 (5), i difetti, (6), il ridisegno, e (7), la spunta persa trovata dalle verifiche |
-| 5 | Storico e attività | il prossimo |
-| 6–10 | il resto | da fare |
+| 5 | Storico e attività | **fatto** (26/09): DECISIONI 2026-09-26 (8), i difetti, e (9), il ridisegno |
+| 6 | Corpo e cibo | il prossimo |
+| 7–10 | il resto | da fare |

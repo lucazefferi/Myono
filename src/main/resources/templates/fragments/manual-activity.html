@@ -31,10 +31,22 @@
 <th:block th:fragment="manualActivity">
 
 <div class="manual-entry">
-    <button class="manual-entry-open" type="button" data-sheet-open="manual-sheet">
-        <span class="manual-entry-plus" aria-hidden="true">+</span>
-        <span th:text="#{manual.open}">Add an activity by hand</span>
-    </button>
+    <!--/* Sullo storico un collegamento a ?inserisci, con cui il server manda il foglio aperto: senza
+         script un bottone qui non fa niente (26/09, taglio 5). Con lo script data-sheet-open lo apre
+         come prima, e l'indirizzo non cambia. Sulla home il bottone di sempre: la home non cambia in
+         questo taglio. Le due forme sotto un th:block ciascuna, con la condizione attorno. */-->
+    <th:block th:if="${manualBack != null}">
+        <a class="manual-entry-open" th:href="@{${manualBack}(inserisci=true)}" data-sheet-open="manual-sheet">
+            <span class="manual-entry-plus" aria-hidden="true">+</span>
+            <span th:text="#{manual.open}">Add an activity by hand</span>
+        </a>
+    </th:block>
+    <th:block th:unless="${manualBack != null}">
+        <button class="manual-entry-open" type="button" data-sheet-open="manual-sheet">
+            <span class="manual-entry-plus" aria-hidden="true">+</span>
+            <span th:text="#{manual.open}">Add an activity by hand</span>
+        </button>
+    </th:block>
 
     <!--/* QUELLO CHE SI LEGGE STA FUORI DAL FOGLIO. La cifra appena calcolata dentro a un foglio
          che si e' appena chiuso e' una cifra che non esiste: dopo il salvataggio la pagina torna
@@ -72,9 +84,18 @@
 
 <!--/* Il foglio. Si riapre da solo quando l'invio e' stato rifiutato - l'errore sta dentro, e un
      errore dentro a un foglio chiuso non lo legge nessuno - e non dopo un salvataggio riuscito,
-     dove la conferma e' il riquadro qui sopra. */-->
+     dove la conferma e' il riquadro qui sopra.
+
+     SULLO STORICO il server lo manda anche aperto (l'attributo open): arrivando da ?inserisci, e dopo
+     un rifiuto. Senza script e' un pannello nel flusso sotto al comando (checkin.css), e la X e' un
+     collegamento allo storico senza il parametro; con lo script app.js lo apre modale e toglie
+     ?inserisci dall'indirizzo (data-sheet-autoopen-drop), cosi' ricaricando non si riapre. Sulla
+     home resta com'era: solo il segno per lo script, dopo un rifiuto. */-->
 <dialog class="checkin-dialog" id="manual-sheet" data-manual-entry
-        th:attr="data-sheet-autoopen=${manualError != null} ? '1' : null,
+        th:with="apertoQui=${manualBack != null and (manualError != null or manualOpen == true)}"
+        th:attr="open=${apertoQui} ? 'open' : null,
+                 data-sheet-autoopen=${manualError != null or apertoQui} ? '1' : null,
+                 data-sheet-autoopen-drop=${manualBack != null and manualOpen == true} ? 'inserisci' : null,
                  aria-label=#{manual.open}">
     <form th:action="@{/activities/manual}" method="post" class="manual-entry-form checkin-form">
         <!--/* Da dove parte: il controller torna li' (una lista chiusa, non l'indirizzo com'e'). La
@@ -84,10 +105,18 @@
             <div>
                 <h2 th:text="#{manual.open}">Add an activity by hand</h2>
             </div>
-            <button class="orb-x" type="button" data-sheet-close
-                    th:attr="aria-label=#{records.edit.close}">
-                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-            </button>
+            <th:block th:if="${manualBack != null}">
+                <a class="orb-x" data-sheet-close th:href="@{${manualBack}}"
+                   th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </th:block>
+            <th:block th:unless="${manualBack != null}">
+                <button class="orb-x" type="button" data-sheet-close
+                        th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </button>
+            </th:block>
         </header>
 
         <div class="record-sheet-body">

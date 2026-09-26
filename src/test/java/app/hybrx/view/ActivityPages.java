@@ -95,10 +95,37 @@ public final class ActivityPages {
         return TemplatePages.main("activity/detail", all);
     }
 
-    /** Una corsa da un .FIT: 8 km in 49:00, del 24/09 alle 09:10 di Roma. */
+    /** Una corsa da un .FIT, «Corsa facile»: 8 km in 49:00, del 24/09 alle 09:10 di Roma. */
     public static ActivityDetail corsa() {
-        return new ActivityDetail(UUID.randomUUID(), Instant.parse("2026-09-24T07:10:00Z"), "RUNNING",
-                2940, 8000.0, 367.5, 152, null, null, null, List.of(), "FIT_UPLOAD", null, 2940, false);
+        return detail("RUNNING", "Corsa facile", 2940, 8000.0, 367.5, 152, "FIT_UPLOAD", null, false);
+    }
+
+    /** La stessa corsa senza un titolo: la pagina la chiama con il nome della disciplina. */
+    public static ActivityDetail senzaTitolo() {
+        return detail("RUNNING", null, 2940, 8000.0, 367.5, 152, "FIT_UPLOAD", null, false);
+    }
+
+    /** Una seduta di palestra importata dall'orologio: la durata e il battito, niente distanza. */
+    public static ActivityDetail palestra() {
+        return detail("STRENGTH", "Forza A", 3000, null, null, 128, "FIT_UPLOAD", null, false);
+    }
+
+    /** Una corsa arrivata da Strava. */
+    public static ActivityDetail daStrava() {
+        return detail("RUNNING", "Corsa facile", 2940, 8000.0, 367.5, 152, "STRAVA", "123", false);
+    }
+
+    /** Un'attività scritta a mano, «Altro». */
+    public static ActivityDetail altro() {
+        return detail("OTHER", "Padel", 3600, null, null, null, "MANUAL", null, false);
+    }
+
+    /** Il costruttore, in un posto solo: la prossima colonna di {@link ActivityDetail} si aggiunge qui. */
+    private static ActivityDetail detail(String sport, String title, Integer seconds, Double metres,
+            Double pace, Integer heartRate, String source, String externalId, boolean effective) {
+        return new ActivityDetail(UUID.randomUUID(), Instant.parse("2026-09-24T07:10:00Z"), sport, title,
+                seconds, metres, pace, heartRate, null, null, null, List.of(), source, externalId,
+                seconds, effective);
     }
 
     /** Tre lap, due con la distanza e l'ultimo corto. */

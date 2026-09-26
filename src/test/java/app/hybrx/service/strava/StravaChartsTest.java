@@ -70,7 +70,7 @@ class StravaChartsTest {
     }
 
     private static ActivityDetail fromStrava(Instant startedAt) {
-        return new ActivityDetail(WORKOUT, startedAt, "RUNNING", 1739, 6010.0, 289.3, 158, null, null,
+        return new ActivityDetail(WORKOUT, startedAt, "RUNNING", null, 1739, 6010.0, 289.3, 158, null, null,
                 null, List.of(), "STRAVA", Long.toString(OBJECT), 1739, false);
     }
 
@@ -169,7 +169,7 @@ class StravaChartsTest {
     @Test
     @DisplayName("non da Strava, piu' vecchia dei tredici mesi, o senza collegamento: la pagina non chiede niente")
     void thePageAsksOnlyWhenItMakesSense() {
-        ActivityDetail typedIn = new ActivityDetail(WORKOUT, THIS_MORNING, "RUNNING", 1739, 6010.0,
+        ActivityDetail typedIn = new ActivityDetail(WORKOUT, THIS_MORNING, "RUNNING", null, 1739, 6010.0,
                 289.3, 158, null, null, null, List.of(), "SELF_REPORT", null, 1739, false);
         assertThat(charts.askFor(USER, typedIn)).isNull();
 

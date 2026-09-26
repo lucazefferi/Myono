@@ -1003,7 +1003,8 @@ solo caricando a mano il `.FIT`.
 **Stato:** in corso dal 25/09: **il primo taglio, la pagina C, è fatto** (sotto), **il secondo, la
 home, il 26/09** (sotto anche lui), **il terzo, l'agenda, lo stesso giorno** (sotto), **e la prima metà
 del quarto, le schede (4a), lo stesso giorno** (sotto), **e la seconda metà, il tracker (4b), lo stesso
-giorno** (sotto: prima i difetti, poi il ridisegno). Prossimo: lo storico e le attività (5). In lista il 25/09 con la
+giorno** (sotto: prima i difetti, poi il ridisegno), **e il quinto, lo storico e le attività, lo stesso
+giorno** (sotto, anche lui in due passi). Prossimo: corpo e cibo (6). In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
 mi piace molto»*, e subito dopo il mock di tutta l'applicazione, *«più user friendly, gradevole
@@ -1445,6 +1446,53 @@ Luca**, ed è la più grave trovata nel taglio:
   e il taglio non cambia la frequenza. *Se non si fa:* una richiesta ripetuta a mano scrive quante attività
   vuole e fa lavorare gli ascolti a ogni riga.
 
+**E il ridisegno, fatto lo stesso giorno** (`docs/DECISIONI.md`, 2026-09-26 (9)): `/sessions` come la schermata
+09, `/activities/{id}` come la 12, la 12c e la 13, `/import` come la 26, dove le richieste scritte non dicono
+altro. La testata con una riga; «Inserisci attività manualmente» sotto, un collegamento che senza script apre il
+foglio; le righe della casa con condividi e la X in una colonna loro; il nome dell'attività come titolo; il tempo
+effettivo in vista; «Elimina attività» quieto in fondo; l'area da toccare e gli import come righe. La 12b non è
+portata.
+
+**In lista dopo il ridisegno dello storico (5)**: le domande del taglio, con il default preso senza fermarsi, e
+quello che resta; ognuna con il «se non si fa».
+- **D1, condividi e la X sulla riga dello storico.** Il mock li porta nel dettaglio; restano sulla riga per due
+  richieste scritte, in una colonna da 88 punti: a 360 il nome ha da 71 a 82 punti e «Forza A — spinta» si taglia.
+  *Se non si fa* (cioè se resta così): i nomi lunghi si leggono aprendo la riga; la domanda a Luca è se condividi
+  possa passare al dettaglio, che darebbe al nome 44 punti in più.
+- **D2, la carta dei numeri del mock** (la cifra grande, tre caselle per riga). Non portata: «Tempo effettivo»
+  non sta in una casella da 90 punti, e le caselle sono quelle della home. *Se non si fa:* la pagina di
+  un'attività tiene le caselle due per riga.
+- **D3, le righe raggruppate per settimana, l'allenamento aperto fermo in cima, il filtro e i totali** (il filtro
+  e i totali sono Nuovi). *Se non si fa:* lo storico resta un elenco unico dal più recente, dieci per pagina.
+- **D4, il tempo effettivo nel foglio 12b.** *Se non si fa:* resta la carta in vista che Luca ha chiesto.
+- **D5, «Schede» fuori dalla testata dello storico** (nella schermata vuota e nel cassetto). *Se non si fa:* chi
+  ha già allenamenti va alle schede dal cassetto.
+- **D6, «Elimina attività» quieto, in fondo** (il README del mock lo vuole rosso, nel `⋯`): scelto come la seduta
+  finita del 4b. *Se non si fa:* resta così.
+- **D7, lo storico prima dei suoi fratelli di «Storico e record»**: fino al taglio 8 gare, record e infortuni
+  hanno il disegno di prima (e il «+» maiuscolo). *Se non si fa:* il gruppo ha due disegni.
+- **D8, il record nella riga piccola dello storico.** Il giorno e l'ora non cedono, e il record c'è intero o non
+  c'è: a 360 e a 390 non ci sta. *Se non si fa:* sul telefono il record si legge solo nei record personali e
+  aprendo l'allenamento; le strade sono la corona senza la parola (contro *«mai la coppa da sola»*) o il giorno
+  senza l'ora sulle righe con un record.
+- **La carta dei numeri, «Quella sera», la pastiglia della sorgente, il titolo e i km negli import recenti, caricare
+  appena scelti** (Nuovi o letture nuove). *Se non si fa:* le pagine dicono quello che dicono oggi.
+- **Il «+» della home è alto 37**, dentro alla carta della settimana (sullo storico 44). *Se non si fa:* sulla home
+  resta un bersaglio più piccolo di un dito.
+- **`.alert-error` ha i colori scritti a mano** (`rgba(255, 92, 92, …)`): a gettoni cambierebbe il colore di ogni
+  errore dell'applicazione nel tema chiaro, dove `--danger` è più scuro. *Se non si fa:* resta così, ed è l'ultimo
+  colore a mano di una classe di tutta l'app.
+- **`/sessions?page=abc` risponde 404** (come `?week=abc` sulla home); **la prima pagina in un browser nuovo scrive
+  le ore in UTC** finché lo script non ha messo il fuso; **«Indietro» è alto 36**: di tutta l'applicazione. *Se
+  non si fa:* un indirizzo scritto a mano dà la pagina non trovata; la prima visita mostra le ore sbagliate di
+  due; il ritorno è più piccolo di un dito.
+- **I colori delle linee dei grafici sono scritti a mano in `app.js`** (`#2ee6ff` e compagni, anche nel chiaro), e
+  **la carta «Grafici» resta con il titolo e le due frasi quando Chart.js non arriva**: non toccati, i grafici sono
+  un'eccezione dichiarata. *Se non si fa:* nel chiaro una linea chiara su bianco; senza la libreria una carta
+  vuota sotto il titolo.
+- **Lo stato `DUPLICATE` di un import e la sua chiave** (`import.status.duplicate`) non li scrive nessuno: un
+  doppione non fa nascere un job. *Se non si fa:* un valore dell'enum e una chiave che non si usano.
+
 ---
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
@@ -1477,7 +1525,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
-| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a) e il tracker (4b) anche (26/09)**, poi lo storico e le attività (5). Da decidere: il menu; quello che i mock 01, 03, 06-08 e 10-11b propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
+| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b) e lo storico con le attività (5) anche (26/09)**, poi corpo e cibo (6). Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
@@ -1787,9 +1835,9 @@ Con i lap del .FIT e di Strava non succede, perché la distanza c'è sempre.
 
 **Come si farebbe.** Il passo del Totale sul tempo e sulla distanza dei soli lap che hanno una
 distanza, oppure niente passo (e «—» nella distanza) quando anche un solo lap non ce l'ha; da
-scegliere guardando cosa fa Garmin. Una prova con due lap, uno senza distanza. Nello stesso commit, il
-commento di `activity/detail.html` (riga 144) che dice ancora che i lap «arrivano dal .FIT o da
-Strava»: dal 7bab415 arrivano anche dal telefono.
+scegliere guardando cosa fa Garmin. Una prova con due lap, uno senza distanza. (Il commento di
+`activity/detail.html` che diceva che i lap «arrivano dal .FIT o da Strava» dice anche il telefono dal
+26/09, taglio 5.)
 
 **Se non si fa.** Chi importa dal telefono un allenamento con qualche lap senza distanza legge nel
 Totale un passo sbagliato, senza niente che lo segnali.

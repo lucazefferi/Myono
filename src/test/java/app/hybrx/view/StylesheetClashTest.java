@@ -59,10 +59,11 @@ class StylesheetClashTest {
      * listed before it was built, which every section outgrew. {@code hero} went on 26/09: its two
      * paddings (the second replacing the first outright) became none when the hero turned into a
      * card with the home of mock 01 - the card's padding is the only one, and the class itself went
-     * with its last rule.
+     * with its last rule. {@code job-main} went on 26/09 with the import rows of cut 5, which are the
+     * house's rows now.
      */
     private static final Set<String> KNOWN = Set.of(
-            "app-shell", "site-footer", "job-main", "pager", "pager-position",
+            "app-shell", "site-footer", "pager", "pager-position",
             "card-top", "thread", "bubble-who", "session-set-plan", "session-set-actual",
             "metric-grid", "metric", "metric-value", "memory-add", "macro-name");
 

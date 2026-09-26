@@ -31,6 +31,10 @@ class AnEmptyHistorySaysWhereToGoTest {
 
         assertThat(page).contains("Nessun allenamento registrato");
         assertThat(page).as("niente pager per zero righe").doesNotContain("history-pager");
+        // E la porta: «Schede» stava nella testata e faceva da collegamento per il vuoto. Uscita dalla
+        // testata (taglio 5), la schermata vuota lo porta lei - la regola della schermata vuota.
+        String empty = TemplatePages.element(page, "Nessun allenamento registrato");
+        assertThat(empty).containsPattern("<a[^>]*href=\"/plans\"[^>]*>Vai alle schede</a>");
     }
 
     @Test

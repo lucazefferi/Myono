@@ -11,6 +11,10 @@ import java.util.UUID;
  * {@code /api/activities/{id}/telemetry}, so the page renders immediately and the heavy series
  * arrive afterwards.
  *
+ * @param title          the activity's own name - «Corsa facile», as the watch, Strava or the athlete
+ *                       wrote it - or null; the page makes it its title (26/09, cut 5): the history
+ *                       cuts a long name with an ellipsis, and a cut name is allowed only because the
+ *                       page it opens says it whole
  * @param avgCadence     as stored: per leg for anything on foot ({@link Cadence}); the page prints
  *                       {@link #cadenceAsRead()}
  * @param heartRateZones time spent in each intensity band; empty when the session has no heart-rate data
@@ -24,6 +28,7 @@ public record ActivityDetail(
         UUID id,
         Instant startTime,
         String sportType,
+        String title,
         Integer durationSeconds,
         Double distanceMeters,
         Double paceSecondsPerKm,

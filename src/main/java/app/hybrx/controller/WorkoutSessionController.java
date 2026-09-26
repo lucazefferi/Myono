@@ -124,11 +124,18 @@ public class WorkoutSessionController {
      * <p>The sheet to write one by hand is on this page too, and it says so ({@code manualBack}): its
      * save comes back here, and a refusal comes back here with what was typed. It went to the home
      * whatever happened (26/09, cut 5, D1).
+     *
+     * <p>{@code ?inserisci} sends that sheet open ({@code manualOpen}): the "+" is a link to it, so
+     * without a script the server opens the sheet, where a button did nothing (26/09, cut 5). Any
+     * value opens it, as {@code ?abitudini} and {@code ?nuova} do on the agenda: a boolean here would
+     * answer {@code ?inserisci=abc} with a 404.
      */
     @GetMapping("/sessions")
-    public String history(@RequestParam(defaultValue = "0") int page, Model model) {
+    public String history(@RequestParam(defaultValue = "0") int page,
+            @RequestParam(name = "inserisci", required = false) String inserisci, Model model) {
         addHistory(model, page);
         model.addAttribute("manualBack", "/sessions");
+        model.addAttribute("manualOpen", inserisci != null);
         return "session/list";
     }
 

@@ -180,11 +180,12 @@
   /*
    * Il foglio che deve essere gia' aperto quando la pagina arriva.
    *
-   * Quattro casi, e tutti li decide il SERVER: un invio rifiutato - l'errore sta dentro al foglio, e un
+   * I casi li decide tutti il SERVER: un invio rifiutato - l'errore sta dentro al foglio, e un
    * errore dentro a un foglio chiuso non lo legge nessuno - un comando premuto sull'altra schermata
    * (?aggiungi dalla home), dove chiedere di premerlo di nuovo e' cerimonia, e «Preparala» su una
    * gara appena segnata (?evento), che porta ai passi del programma. E dal 26/09 «Modifica scheda»
-   * senza script (?modifica sulla scheda), che usa queste stesse regole.
+   * senza script (?modifica sulla scheda), che usa queste stesse regole, e «Inserisci attività
+   * manualmente» sullo storico (?inserisci), il cui comando e' un collegamento.
    *
    * Un foglio che si apre da solo e' aggressivo e qui e' voluto in questi casi soltanto: sono quelli
    * in cui l'atleta ha gia' chiesto quel modulo. Una schermata vuota NON lo apre - la si guarda, e

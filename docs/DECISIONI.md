@@ -309,6 +309,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (3) — L'agenda è la pagina 03 del mock: le righe, la scheda della seduta come il foglio 03b, e la seduta nuova nel foglio di /programmazione
 - 2026-09-26 (4) — Le schede sono le pagine 06, 07 e 08 del mock: la libreria a righe, tre strade per una scheda nuova, la scheda che si legge con i suoi numeri e si modifica anche senza script
 - 2026-09-26 (6) — Il tracker è la pagina 11 del mock, e il riepilogo la 10: la testata con il tempo e la barra, il disco sull'esercizio, «La seduta», un segno per serie
+- 2026-09-26 (9) — Lo storico, l'attività e l'importazione sono le pagine 09, 12, 13 e 26 del mock: la testata con una riga, le righe della casa, il nome come titolo, l'area da toccare
 
 ### Mobile e integrazioni
 
@@ -15592,6 +15593,11 @@ importata no. Senza un contenitore largo uguale su ogni riga, la cifra di quella
 trentaquattro pixel più a sinistra di tutte le altre: **252 contro 296**. È la regola della colonna,
 e questa è la quarta porta da cui rientra.
 
+> **Superato dalla 2026-09-26 (9):** i due comandi stanno ancora in una colonna larga uguale su ogni riga,
+> ma da 88 punti e con due bersagli da 44 (erano 34 per 30 l'uno), e il segno della disciplina è quello da
+> 40 di tutte le righe, fuori dal nome. La data non perde l'anno e basta: dal 26/09 sta in un pezzo che non
+> cede, e il record c'è intero o non c'è.
+
 **Il bollo del record personale alzava la sua riga di due pixel** — 67, **69**, 67, 67 — perché una
 scatola in linea alta quanto la riga si appoggia alla linea di base e sporge sotto. `line-height: 1`
 e `vertical-align: middle`, e il bordo con il fondo se ne vanno: dentro alla riga piccola un bollo
@@ -21968,3 +21974,121 @@ e lo storico reso con il suo flash), un caso in `TheHomeRendersWholeTest`; `Shar
   own is attached to a Strava activity»*, falso da V119: corretto, il comportamento no. In DA-FARE §23, in
   cima alla lista del taglio, da dire a Luca; dopo di lei `@DynamicUpdate` su `Activity` (il tempo effettivo
   riscrive l'entità intera) e il limite di richieste su `/activities/manual`, che non ne ha.
+
+## 2026-09-26 (9) — Lo storico, l'attività e l'importazione sono le pagine 09, 12, 13 e 26 del mock: la testata con una riga, le righe della casa, il nome come titolo, l'area da toccare
+
+Il quinto taglio del ridisegno (DA-FARE §23, `docs/lavoro/mock-mobile/PIANO.md`), dopo i suoi difetti (la
+(8)). Il piano è stato attaccato da due scettici (la pagina; il server, le prove e i documenti), e le loro
+critiche sono accolte per intero; dove una richiesta scritta contraddiceva il mock ha vinto la richiesta,
+e dove non c'era richiesta la scelta più conservativa.
+
+**Prima.** Lo storico si apriva con una carta: il titolo, «SCHEDE» a destra e un paragrafo di cinque
+righe; le righe avevano la sagoma da 22 dentro al nome, condividi e la X da 34 per 30, il collegamento
+alto 41 su una riga di 67; «+ INSERISCI ATTIVITÀ MANUALMENTE» in fondo, maiuscolo, un bottone che senza
+script non faceva niente. La pagina di un'attività aveva per titolo la disciplina («Corsa») e la data a
+destra, e «Elimina attività» rosso pieno in una carta sua. `/import` era una carta con un paragrafo, il
+campo dei file del browser («Choose files · No file chosen») e «CARICA»; gli import recenti un elenco con
+la pastiglia maiuscola a destra e «Vedi attività» sotto.
+
+**Ora.**
+- **`/sessions` (09).** La testata fuori dalle carte, «Storico allenamenti» e una riga (*«Palestra, corse
+  e tutto quello che importi, dal più recente.»*); sotto, «Inserisci attività manualmente» in minuscolo,
+  alto 44, ed è **un collegamento a `?inserisci`**: senza script il server manda il foglio aperto, con la
+  X-collegamento e il parametro da togliere (`data-sheet-autoopen-drop`); con lo script si apre come
+  prima. Le righe sono quelle della casa: il segno da 40 nell'accento (anche la sagoma generica di
+  un'attività «Altro», che per conto suo prendeva il secondo accento: con volt nel chiaro bianco su
+  bianco), il nome, la riga piccola, la cifra a destra, il margine sul collegamento (alto 65 su 67).
+  **Condividi e la X restano sulla riga** (*«rimetti l'icona anche nello storico allenamenti»*, *«stesse
+  logiche di penna X e + anche in storico allenamenti»*), contro il mock che li porta nel dettaglio, **in
+  una colonna sorella del collegamento**, come la X di una data e dell'agenda: niente velo, e nessun
+  bersaglio sopra la cifra (critica della pagina, E1: il disegno del piano, i comandi stesi sopra al
+  collegamento, dava a condividi la metà bassa di «4 / 26»). Ognuno 44 per 44; la colonna è larga 88 su
+  ogni riga, con i margini negativi che la tengono a 72. Senza script condividi non si disegna (la
+  cartolina è uno script). La schermata vuota porta alle schede (*«Vai alle schede»*), che non stanno più
+  nella testata. «Più recenti» e «Più vecchi» hanno un bersaglio trasparente da 44 d'altezza, uguale
+  anche sugli storici di gare, record e infortuni (lo stesso pager, foto identiche).
+- **La pagina di un'attività (12, 12c, 13).** La testata con l'occhiello - la disciplina e la data,
+  *«CORSA · 24/09/2026 09:10»* - e **il nome dell'attività come titolo** («Corsa facile»), la disciplina
+  quando non ne ha uno: lo storico il nome lo taglia, e tagliare si può solo se aprendo si legge intero
+  (*«il nome lo vedi in visualizza»*); prima non si leggeva da nessuna parte. `ActivityDetail.title`, dalla
+  riga che il controllo di proprietà ha già caricato: nessuna query in più. Le caselle sono quelle di prima,
+  le stesse della carta dell'ultima seduta sulla home. Il tempo effettivo resta una carta in vista (*«il
+  form per inserire il tempo effettivo deve essere più evidente»*: il foglio 12b non si porta). I grafici,
+  i lap e le zone non cambiano (la tabella dei lap e il grafico del passo sono le due eccezioni dichiarate
+  del mock), e nessuna riga di `app.js` dei grafici cambia: col dito, a 360 e 390, un tocco su un punto
+  apre il suo valore, un tocco fuori lo chiude, uno scorrimento sopra al grafico non apre niente; la tela è
+  larga 290 e 320 come prima. «Vedi su Strava / Powered by Strava» sotto le caselle, dove attribuisce.
+  **«Elimina attività» in fondo, in vista e quieto** (`btn-quiet`, fuori da una carta), come «Elimina» della
+  seduta finita del 4b, con la conferma di sempre; il mock lo mette nel `⋯`, che non entra.
+- **`/import` (26).** La testata con il `?` e una riga (*«Dall'orologio o dal ciclocomputer, fino a 20
+  file per volta.»*). **L'area da toccare è l'etichetta del campo dei file**, come la carta della foto di
+  `/plans/new`: un tocco ovunque apre la scelta senza script, e senza script il campo del browser si vede
+  dentro all'area (l'unico modo di sapere cosa si è scelto). Sotto, il nome del file o *«3 file scelti»*
+  (lo script di sempre), la riga *«Si leggono anche se esci dalla pagina, e ogni file si cancella quando
+  l'importazione finisce.»* (`FitImportService.forgetTheFile`, riuscita o no: «appena letto» del mock non
+  è esatto, il file resta fra un tentativo e l'altro) e «Carica» pieno, che dice «Caricamento…». Gli
+  import recenti sono righe della casa: il segno, il nome del file **che va a capo** (non c'è un foglio
+  che lo mostri intero), la data con l'anno (*«which of these did I already do?»*) e lo stato in coda,
+  nel suo colore; una riga con un'attività è un collegamento, con «Vedi attività» in coda; l'errore sotto,
+  a tutta larghezza. Il polling è identico (`#jobs`, lo stesso elemento e gli stessi attributi). Un
+  caricamento respinto si porta in vista (`data-arrive-here`); l'avviso di successo che nessun redirect
+  metteva è tolto.
+
+**Trovato nel controllo col dito, e corretto:** condividi ereditava `hx-disabled-elt="find button"`
+dall'elenco, che cercato dentro al bottone non trovava niente: un errore in console a ogni tocco (c'era
+anche prima). Ora `hx-disabled-elt="this"`.
+
+**Le misure** (Chromium, 360 e 390, due temi, le sette tavolozze sui segni, con e senza script; la base
+dati di prova, vedi sotto). Il nome ha a 360 da 71 a 82 punti (a 390 da 101 a 112), e «Forza A — spinta»
+si taglia; prima ne aveva 71 con comandi da 34. **La riga piccola** è in due pezzi: il giorno e l'ora,
+che non cedono (71 punti su 71-82: prima i puntini si mangiavano i minuti), e il record, che c'è intero o
+non c'è - a 360 e 390 il record non ci sta, e si legge nei record personali e aprendo l'allenamento (in
+DA-FARE §23). I bordi destri delle cifre allo stesso numero su ogni riga (242 a 360, 272 a 390); con
+`elementFromPoint` il nome, la cifra, il suo bordo destro e i bordi alto e basso aprono la riga, condividi
+e la X prendono il loro dito fino al bordo. Altezze: `/sessions` 1843 → 1684, una corsa 1532 → 1517, una
+palestra 1446 → 1431, `/import` 1123 → 1182. **Fuori dal taglio identico al pixel**, prima e dopo: la carta
+dell'ultima seduta e i comandi della settimana sulla home, `/storico/record`, `/plans/new`, a 360 e 390 nei
+due temi e con volt nel chiaro. La guardia su quelle classi è in `LastSessionLayoutTest`: le regole che
+disegnano le caselle della home sono quelle e basta.
+
+**Le prove**, viste rosse sul codice dei difetti prima del codice nuovo (sedici su quarantacinque, più una di
+compilazione): `TheHistoryRowsTest` (la testata, il «+» come collegamento, ogni riga con il segno, i comandi
+fuori dal collegamento e dopo, condividi dove c'è da condividere, la X sulla palestra, il record dopo il giorno
+e l'ora), `TheHistoryTakesAFingerTest` (il margine sul collegamento anche contro una regola scritta dopo, i
+comandi da 44, condividi nascosto senza script, il «+» e il pager da 44, la riga piccola che non cede),
+`TheActivityPageReadsLikeTheMockTest`, `TheImportPageTest` (la pagina con il controller vero e l'elenco per
+nome di vista, come il polling), e casi nuovi dentro alle classi che c'erano: `TheSheetArrivesOpenWhereItWasAskedTest`
+(`?inserisci`, e la home che non cambia), `AnEmptyHistorySaysWhereToGoTest` (la porta alle schede),
+`PowerAndCadenceReachTheWorkoutPageTest` (il titolo), `TheHomeRowsFollowThePaletteTest` (le classi del taglio,
+e `--accent` nudo con la prova della guardia), `LastSessionLayoutTest` (le caselle condivise),
+`AFormSendsWhatItsHandlerReadsTest` (il foglio manuale e il tempo effettivo). Riscritte con la ragione nuova:
+`TheHomeTakesAFingerTest`, `HistoryDeleteTest`, `StylesheetClashTest` (`job-main` esce dall'elenco),
+`ARecordOpensInASheetTest` (il javadoc diceva `.plan-card-*` da quattro giorni),
+`EveryDurationFieldCarriesItsUnitInsideTest`. Quarantasei mutazioni, nella copia del lavoro, tutte rosse
+(il registro della sessione): una per ogni correzione della (8) e per ogni pezzo di questa, comprese quelle
+che la critica del server chiedeva - il campo `back` tolto, `successKey` tolto, `--accent` nudo, le zone
+nulle, gli interi contro le stringhe, `data-many` con `choice`, una regola nuova su `.metric-grid`.
+
+**Il banco di prova.** Nessun dato di Giulia toccato: un `.fit` generato nello scratchpad con l'inizio a
+ieri (quello del repository è del 2025, oltre i tredici mesi), un file rotto, lo stesso file due volte, i
+lap scritti a mano sull'attività importata, un'attività da Strava e una «Altro» scritta dal foglio, due
+import in coda e in corso con il poller fermo; il tempo effettivo e «Elimina» solo su quelle. Alla fine
+tolte dall'interfaccia (e «Attività eliminata.» si vede, con e senza script) e le righe rimaste per id; la
+seduta programmata che l'import aveva chiuso rimessa com'era. Il confronto per tabella con prima è uguale
+tranne `users.updated_at`, che scrive ogni accesso.
+
+**Non fatto, di proposito** (le proposte in DA-FARE §23, con il default preso):
+- **La carta dei numeri del mock** (la cifra grande e tre caselle per riga): a 360 le caselle sono 90 punti e
+  «TEMPO EFFETTIVO» ne chiede 126 - abbreviare va contro *«tempo effettivo, non tempo considerato»* - e le
+  caselle sono le stesse della home, una definizione sola (critica della pagina, E5 ed E6).
+- Il filtro Tutto/Corsa/Palestra e i totali della settimana (Nuovi), le righe raggruppate per settimana,
+  l'allenamento aperto in cima con il timer, il passo nella riga piccola, la freccia a destra; «dall'orologio»,
+  la zona e «Inizio / Fine» sotto le cifre, la pastiglia della sorgente, «Quella sera» (Nuovo); il foglio 12b;
+  «Dal computer puoi anche trascinarli qui» (senza script l'area un file trascinato non lo riceve); il nome
+  dell'attività e i km negli import recenti (una lettura nuova); caricare appena scelti (Nuovo).
+- `/sessions` passa dal mock prima dei suoi fratelli di «Storico e record» (*«tutte le sezioni sotto storico e
+  record devono avere quello stile»*): fino al taglio 8 il gruppo ha due disegni, e il «+» è minuscolo qui e
+  maiuscolo su record e infortuni.
+- «Tempo salvato» resta l'avviso che compare in cima; «Schede» esce dalla testata (resta nel cassetto e nella
+  schermata vuota); `.alert-error` ha ancora i colori scritti a mano (a gettoni cambierebbe l'aspetto di ogni
+  errore dell'applicazione nel tema chiaro: in lista).

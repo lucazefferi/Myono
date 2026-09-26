@@ -11,7 +11,8 @@ import java.util.UUID;
  * <p>A view model rather than the entity, so templates cannot reach internals such as the stored
  * file path or the content hash (spec §4.4).
  *
- * @param status       current state, whose lower case names the badge and its message key
+ * @param status       current state, whose lower case names the row's state class
+ *                     ({@code job-state-running}) and its message key
  * @param errorMessage what the job recorded when it failed: a message key (see {@link #errorKey()})
  * @param activityId   the workout created, once the job succeeds
  * @param active       still pending or running: the fragment keeps polling while any job is

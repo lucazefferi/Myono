@@ -91,7 +91,7 @@ class TheStravaChartsLandOnceIT extends DatabaseIntegrationTestBase {
     }
 
     private ActivityDetail thePage() {
-        return new ActivityDetail(workout, start, "RUNNING", 1739, 6010.0, 289.3, 158, null, null, null,
+        return new ActivityDetail(workout, start, "RUNNING", null, 1739, 6010.0, 289.3, 158, null, null, null,
                 List.of(), "STRAVA", Long.toString(OBJECT), 1739, false);
     }
 

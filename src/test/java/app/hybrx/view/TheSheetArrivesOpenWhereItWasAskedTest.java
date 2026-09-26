@@ -97,6 +97,58 @@ class TheSheetArrivesOpenWhereItWasAskedTest {
                 .doesNotContain("data-sheet-autoopen");
     }
 
+    /**
+     * <b>Il «+» dello storico apre il foglio anche senza script</b> (taglio 5, 26/09): era un bottone
+     * che senza script non faceva niente. Ora è un collegamento a {@code /sessions?inserisci=true}, e il
+     * server manda il foglio aperto, con il parametro da togliere e la X-collegamento; con lo script il
+     * collegamento apre il foglio come prima. <b>La home non cambia</b>: il suo frammento non ha
+     * {@code manualBack}, e resta il bottone con la X-bottone, anche dopo un rifiuto.
+     */
+    @Test
+    @DisplayName("?inserisci manda aperto il foglio manuale sullo storico, con la X-collegamento; la home resta com'era")
+    void theManualSheetArrivesOpenOnTheHistory() {
+        String page = HistoryPages.render(new HistoryPages.Server()
+                .list(0, 5, HistoryPages.giulia(), java.util.Map.of(), "inserisci", "true"));
+
+        String sheet = TemplatePages.element(page, "id=\"manual-sheet\"");
+        assertThat(sheet).startsWith("<dialog").containsPattern("\\sopen[\\s=>]")
+                .contains("data-sheet-autoopen=\"1\"")
+                .contains("data-sheet-autoopen-drop=\"inserisci\"");
+        assertThat(count(page, "data-sheet-autoopen=")).as("uno solo").isEqualTo(1);
+        assertThat(sheet).as("la X riporta allo storico, senza ?inserisci")
+                .containsPattern("<a class=\"orb-x\" data-sheet-close[^>]*href=\"/sessions\"");
+
+        String plain = HistoryPages.render(new HistoryPages.Server().list(HistoryPages.giulia()));
+        String closed = TemplatePages.element(plain, "id=\"manual-sheet\"");
+        assertThat(closed.substring(0, closed.indexOf('>'))).isNotEmpty()
+                .doesNotContain("data-sheet-autoopen").doesNotContainPattern("\\sopen[\\s=>]");
+        assertThat(closed).as("la X-collegamento c'e' anche a foglio chiuso: e' quella che lo chiude")
+                .contains("<a class=\"orb-x\" data-sheet-close");
+
+        String refused = TemplatePages.element(HistoryPages.render(new HistoryPages.Server().list(0, 5,
+                HistoryPages.giulia(), java.util.Map.of("manualError", "manual.error.duration"))),
+                "id=\"manual-sheet\"");
+        assertThat(refused.substring(0, refused.indexOf('>')))
+                .as("un rifiuto sullo storico arriva aperto anche senza script, ma non toglie niente dall'indirizzo")
+                .containsPattern("\\sopen[\\s=>]").contains("data-sheet-autoopen")
+                .doesNotContain("data-sheet-autoopen-drop");
+
+        for (java.util.Map<String, Object> model : java.util.List.<java.util.Map<String, Object>>of(
+                java.util.Map.of(), java.util.Map.of("manualError", "manual.error.duration"))) {
+            String home = TemplatePages.view("fragments/manual-activity :: manualActivity",
+                    new java.util.HashMap<>(model));
+            String homeSheet = TemplatePages.element(home, "id=\"manual-sheet\"");
+            assertThat(home).as("la home: il comando e' ancora il bottone")
+                    .containsPattern("<button class=\"manual-entry-open\" type=\"button\" data-sheet-open=\"manual-sheet\">")
+                    .doesNotContain("inserisci");
+            assertThat(homeSheet).as("e la X del foglio e' ancora il bottone")
+                    .contains("<button class=\"orb-x\" type=\"button\" data-sheet-close")
+                    .doesNotContain("<a class=\"orb-x\"");
+            assertThat(homeSheet.substring(0, homeSheet.indexOf('>'))).isNotEmpty()
+                    .doesNotContainPattern("\\sopen[\\s=>]").doesNotContain("data-sheet-autoopen-drop");
+        }
+    }
+
     @Test
     @DisplayName("un errore di «Modifica» torna nel pannello aperto della sua seduta, non in cima")
     void aPanelErrorIsInsideThePanel() {

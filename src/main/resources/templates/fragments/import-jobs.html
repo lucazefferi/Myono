@@ -30,38 +30,59 @@
         No imports yet.
     </p>
 
-    <ul class="job-list" th:unless="${#lists.isEmpty(jobs)}">
-        <li th:each="job : ${jobs}"
-            th:class="${job.active()} ? 'job job-active' : 'job'">
+    <!--/*
+      Gli import come righe della casa (mock 26, taglio 5 del 26/09): il segno da 40, il nome del file,
+      la riga piccola con la data e, IN CODA, lo stato - come «Modifica» nella riga di una gara. Era
+      una lista con la pastiglia maiuscola a destra e «Vedi attività» sotto.
 
-            <div class="job-main">
-                <div class="job-title">
-                    <!--/* th:text escapes the filename: it comes from the uploader and is
-                         display data only, never trusted markup. */-->
-                    <span class="job-name" th:text="${job.filename()}">activity.fit</span>
-                    <!--/* When it was imported. Uploading a year of history in batches makes
-                         "which of these did I already do?" a real question. */-->
-                    <span class="job-time"
-                          th:text="${when.format(job.createdAt(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
+      IL NOME DEL FILE VA A CAPO, e qui non si taglia: non c'e' un foglio che lo mostri intero, e la
+      regola della casa e' che senza il foglio si torna a mandare a capo. th:text e mai utext: il nome
+      viene da chi carica, ed e' un dato da mostrare, non markup.
+
+      Un import con l'attivita' e' UN COLLEGAMENTO alla sua pagina, con «Vedi attività» in coda al
+      posto di «Importata»; uno senza e' la stessa riga, senza comando. La frase di un errore sta
+      sotto, a tutta larghezza nella tessera.
+    */-->
+    <ul class="record-list" th:unless="${#lists.isEmpty(jobs)}">
+        <li class="record-tile job-row" th:each="job : ${jobs}"
+            th:with="stato=${#strings.toLowerCase(job.status())}">
+            <th:block th:if="${job.activityId() != null}">
+                <a class="record-open" th:href="@{'/activities/' + ${job.activityId()}}">
+                    <th:block th:replace="~{fragments/import-jobs :: jobBody}"></th:block>
+                </a>
+            </th:block>
+            <th:block th:unless="${job.activityId() != null}">
+                <div class="record-open">
+                    <th:block th:replace="~{fragments/import-jobs :: jobBody}"></th:block>
                 </div>
-
-                <span th:class="'badge badge-' + ${#strings.toLowerCase(job.status())}"
-                      th:text="#{'import.status.' + ${#strings.toLowerCase(job.status())}}">
-                    Queued
-                </span>
-            </div>
-
-            <p class="job-error muted" th:if="${job.errorKey() != null}" th:text="#{${job.errorKey()}}">
+            </th:block>
+            <p class="job-error" th:if="${job.errorKey() != null}" th:text="#{${job.errorKey()}}">
                 Something went wrong.
             </p>
-
-            <a class="job-link"
-               th:if="${job.activityId() != null}"
-               th:href="@{'/activities/' + ${job.activityId()}}"
-               th:text="#{import.jobs.viewActivity}">View activity</a>
         </li>
     </ul>
 </div>
+
+<!--/* Il corpo della riga, uno per le due forme (collegamento o no). Senza parametri: legge job e
+     stato dal ciclo che lo include, e un frammento con i parametri dentro a una pagina resa per nome
+     sarebbe un'altra trappola. */-->
+<th:block th:fragment="jobBody">
+    <span class="record-ico" aria-hidden="true">
+        <span th:replace="~{fragments/icons :: icon('upload')}"></span>
+    </span>
+    <span class="record-head">
+        <span class="record-what" th:text="${job.filename()}">activity.fit</span>
+        <span class="record-sub job-line">
+            <!--/* Quando, con l'anno: caricando un anno di storia a lotti, "which of these did I already
+                 do?" e' una domanda vera, e un anno fa ha lo stesso giorno di oggi. */-->
+            <span th:text="${when.format(job.createdAt(), 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</span>
+            <span th:if="${job.activityId() != null}" class="job-state job-state-open"
+                  th:text="#{import.jobs.viewActivity}">View activity</span>
+            <span th:unless="${job.activityId() != null}" th:class="'job-state job-state-' + ${stato}"
+                  th:text="#{'import.status.' + ${stato}}">Queued</span>
+        </span>
+    </span>
+</th:block>
 
 </body>
 </html>

@@ -293,7 +293,7 @@ class TheWholePageRendersTest {
     void aRunDetailRendersToTheEnd() {
         String main = render("activity/detail", context -> {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
-                    java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 10000.0,
+                    java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", null, 3000, 10000.0,
                             300.0, 150, null, null, null, List.of(),
                     "FIT_UPLOAD", null, 3000, false));
             context.setVariable("hasDetailedData", false);
@@ -315,7 +315,7 @@ class TheWholePageRendersTest {
     void theEffectiveTimeIsOffered() throws Exception {
         String main = render("activity/detail", context -> {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
-                    java.time.Instant.parse("2026-09-25T06:00:00Z"), "RUNNING", 1500, 6000.0,
+                    java.time.Instant.parse("2026-09-25T06:00:00Z"), "RUNNING", null, 1500, 6000.0,
                             250.0, 160, null, null, null, List.of(),
                     "STRAVA", "123", 1739, true));
             context.setVariable("hasDetailedData", false);
@@ -356,7 +356,7 @@ class TheWholePageRendersTest {
     void theMissingChartsSayWhy() {
         String main = render("activity/detail", context -> {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
-                    java.time.Instant.parse("2026-09-25T09:35:00Z"), "RUNNING", 1739, 6010.0,
+                    java.time.Instant.parse("2026-09-25T09:35:00Z"), "RUNNING", null, 1739, 6010.0,
                             289.3, 158, null, null, null, List.of(),
                     "STRAVA", "123", 1739, false));
             context.setVariable("hasDetailedData", false);
@@ -379,7 +379,7 @@ class TheWholePageRendersTest {
     void theLapsAreATable() {
         java.util.function.Function<app.hybrx.dto.ActivityLaps, String> page = laps -> render("activity/detail", context -> {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
-                    java.time.Instant.parse("2026-09-25T09:35:00Z"), "RUNNING", 628, 2007.5,
+                    java.time.Instant.parse("2026-09-25T09:35:00Z"), "RUNNING", null, 628, 2007.5,
                             313.0, 158, null, null, null, List.of(),
                     "FIT_UPLOAD", null, 628, false));
             context.setVariable("hasDetailedData", false);
@@ -420,7 +420,7 @@ class TheWholePageRendersTest {
     private static String renderAsked(app.hybrx.service.strava.StravaCharts.Asked asked) {
         return render("activity/detail", context -> {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
-                    java.time.Instant.parse("2026-09-25T09:35:00Z"), "RUNNING", 1739, 6010.0,
+                    java.time.Instant.parse("2026-09-25T09:35:00Z"), "RUNNING", null, 1739, 6010.0,
                             289.3, 158, null, null, null, List.of(),
                     "STRAVA", "123", 1739, false));
             context.setVariable("hasDetailedData", false);
@@ -439,7 +439,7 @@ class TheWholePageRendersTest {
     void aRunWithChartsSaysUntilWhen() {
         String main = render("activity/detail", context -> {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
-                    java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 10000.0,
+                    java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", null, 3000, 10000.0,
                             300.0, 150, null, null, null, List.of(),
                     "FIT_UPLOAD", null, 3000, false));
             context.setVariable("hasDetailedData", true);
@@ -459,7 +459,7 @@ class TheWholePageRendersTest {
     void aRunShowsPowerAndCadence() {
         String main = render("activity/detail", context -> {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
-                    java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 10000.0,
+                    java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", null, 3000, 10000.0,
                             300.0, 150, 250, 410, 88, List.of(),
                     "FIT_UPLOAD", null, 3000, false));
             context.setVariable("hasDetailedData", true);

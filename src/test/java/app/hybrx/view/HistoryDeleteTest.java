@@ -11,19 +11,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * The delete button on a workout in the history sits in the card's own top-right corner.
+ * The delete button on a workout in the history, and the row it sits on.
  *
- * <p>Reported from a live screen. It was laid out as a column beside the card, and on a phone the row
- * wrapped: the × came to rest on its own line, a lone circle under one workout and above the next,
- * belonging to neither. Every athlete who pressed it was guessing which one it would delete.
- *
- * <p>Absolutely positioned rather than moved inside the card, because the card is a link and a form
- * inside an anchor is not valid markup. That leaves three things that have to stay true together, and
- * they are what this pins: the button is scoped to the history so the schedule library beside it is
- * untouched, the card leaves room on its right so a long title never runs under the ×, the control keeps eight
- * pixels of clearance from the card edge, and the box is given an explicit size —
- * shrink-to-fit produced a form as wide as the whole card, which put the button over the title while
- * every source-level rule about it was satisfied.
+ * <p>Reported from a live screen, long ago: laid out as a column beside the card, on a phone the row
+ * wrapped and the × came to rest on its own line, a lone circle under one workout and above the next,
+ * belonging to neither. It was then absolutely positioned in the card's corner, then (22/09) the row
+ * became the tile of every history, with the commands as siblings of the link in a flex row - nothing
+ * positioned, so nothing can overlap. Since 26/09 (cut 5) the commands have a column of their own,
+ * the same width on every row, and each takes a 44-point finger.
  */
 class HistoryDeleteTest {
 
@@ -63,6 +58,10 @@ class HistoryDeleteTest {
      * cifra e i comandi sono elementi in fila dentro a un contenitore flex, e il nome cede
      * ({@code flex: 1 1 0}) invece di passare sotto. Il caso che era costato un giro — la X larga
      * quanto la carta, disegnata sopra al titolo — qui non è rappresentabile.
+     *
+     * <p>La misura detta della X ({@code .record-tile .orb-x}, 34 per 30) vale ancora per gli storici
+     * di gare, record e infortuni; lo storico allenamenti dal 26/09 ha la sua colonna, larga 88 su ogni
+     * riga, e i comandi da 44 ({@code .history-tools}, {@code TheHistoryTakesAFingerTest}).
      */
     @Test
     @DisplayName("il nome cede, e i comandi hanno una larghezza loro")
@@ -87,6 +86,12 @@ class HistoryDeleteTest {
                         + " manteneva la X fuori dal titolo quando l'angolo era assoluto")
                 .contains("width: 34px")
                 .contains("height: 30px");
+
+        int colonna = css.indexOf("\n.history-tools {");
+        assertThat(colonna).as("la colonna dei comandi dello storico").isPositive();
+        assertThat(css.substring(colonna, css.indexOf('}', colonna)))
+                .as("larga uguale su ogni riga, o la cifra di una riga con un comando solo esce di colonna")
+                .contains("flex: 0 0 88px");
     }
 
     /**

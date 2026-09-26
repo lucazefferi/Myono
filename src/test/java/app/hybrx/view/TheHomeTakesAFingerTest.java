@@ -38,11 +38,14 @@ class TheHomeTakesAFingerTest {
         String css = read(CSS);
         // Dal taglio 4a (26/09) anche le righe della libreria delle schede e «Me la scrive Hybrx»:
         // la riga di una scheda ha il suo margine accanto alla presa (TheLibraryTakesAFingerTest).
+        // Dal taglio 5 lo storico allenamenti e gli import, nella stessa regola (TheHistoryTakesAFingerTest).
         assertThat(body(css, ".home-today .record-tile,\n.record-tile.event-row,\n.record-tile.agenda-row,"
-                + "\n.record-tile.plan-row,\n.record-tile.plan-way"))
+                + "\n.record-tile.plan-row,\n.record-tile.plan-way,\n.record-tile.history-tile,"
+                + "\n.record-tile.job-row"))
                 .containsPattern("(?<![-\\w])padding:\\s*0\\s*;");
         assertThat(body(css, ".home-today .record-tile > .record-open,\n.record-tile.event-row > .record-open,"
-                + "\n.record-tile.agenda-row > .record-open,\n.record-tile.plan-way > .record-open"))
+                + "\n.record-tile.agenda-row > .record-open,\n.record-tile.plan-way > .record-open,"
+                + "\n.record-tile.history-tile > .record-open,\n.record-tile.job-row > .record-open"))
                 .containsPattern("(?<![-\\w])padding:\\s*12px")
                 .contains("align-self: stretch");
     }

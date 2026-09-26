@@ -78,6 +78,20 @@ class PowerAndCadenceReachTheWorkoutPageTest {
         assertThat(run.cadenceUnitKey()).isEqualTo("cadence.unit.steps");
     }
 
+    /**
+     * Il nome dell'attività arriva alla pagina, che lo fa titolo (taglio 5, 26/09): lo storico lo taglia
+     * con i puntini, e un nome tagliato si può solo se aprendo si legge intero. Letto dalla riga che il
+     * controllo di proprietà ha già caricato: nessuna query in più.
+     */
+    @Test
+    @DisplayName("il nome dell'attivita' arriva alla pagina; senza nome resta vuoto")
+    void theTitleReachesThePage() {
+        Activity named = workout("RUNNING");
+        named.setTitle("Corsa facile");
+        assertThat(detailOf(named).title()).isEqualTo("Corsa facile");
+        assertThat(detailOf(workout("RUNNING")).title()).isNull();
+    }
+
     @Test
     @DisplayName("una bici: la cadenza è quella della pedivella, giri al minuto, e non si raddoppia")
     void aRideShowsRevolutionsPerMinute() {

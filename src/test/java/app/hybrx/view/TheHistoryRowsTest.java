@@ -3,7 +3,10 @@ package app.hybrx.view;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,6 +14,13 @@ import org.springframework.test.web.servlet.MvcResult;
 
 /**
  * Lo storico allenamenti, {@code /sessions}, reso con il controller vero ({@link HistoryPages}).
+ *
+ * <p>Dal 26/09 è la schermata 09 del mock dove le richieste scritte non dicono altro (taglio 5,
+ * DECISIONI 2026-09-26 (9)): la testata con il titolo e una riga, il «+» sotto, le righe della casa -
+ * il segno da 40 nell'accento, il nome, la riga piccola con la data e il record, la cifra a destra - e
+ * i due comandi, condividi e la X, in una colonna sorella del collegamento, come l'agenda e le gare.
+ * Condividi resta sulla riga per richiesta (<i>«rimetti l'icona anche nello storico allenamenti»</i>),
+ * la X anche (<i>«stesse logiche di penna X e + anche in storico allenamenti»</i>), contro il mock.
  */
 class TheHistoryRowsTest {
 
@@ -35,5 +45,82 @@ class TheHistoryRowsTest {
                 .contains("alert-success").contains("Attività eliminata.");
         assertThat(HistoryPages.render(new HistoryPages.Server().list(0, 5, HistoryPages.giulia(), Map.of())))
                 .as("e senza niente da dire, niente avviso").doesNotContain("alert-success");
+    }
+
+    @Test
+    @DisplayName("la testata e' il titolo e una riga, fuori da ogni carta, e il «+» sta sotto")
+    void theHeadIsATitleAndOneLine() {
+        String page = HistoryPages.render(new HistoryPages.Server().list(HistoryPages.giulia()));
+
+        String head = TemplatePages.element(page, "<header class=\"page-top\"");
+        assertThat(head).contains("<h1 class=\"page-title\">Storico allenamenti</h1>")
+                .contains("Palestra, corse e tutto quello che importi, dal più recente.");
+        assertThat(page).as("niente carta di testata con il paragrafo e «Schede»")
+                .doesNotContain("card-top").doesNotContain("link-more");
+
+        String commands = TemplatePages.element(page, "class=\"history-commands\"");
+        assertThat(commands).as("il «+» e' un collegamento: senza script il server apre il foglio")
+                .containsPattern("<a class=\"manual-entry-open\" href=\"/sessions\\?inserisci=true\""
+                        + " data-sheet-open=\"manual-sheet\">")
+                .contains("manual-entry-plus");
+        assertThat(page.indexOf("class=\"history-commands\""))
+                .as("sotto la testata e sopra l'elenco (il bottone principale nel flusso, sotto il titolo)")
+                .isGreaterThan(page.indexOf("</header>"))
+                .isLessThan(page.indexOf("id=\"workout-history\""));
+    }
+
+    @Test
+    @DisplayName("ogni riga e' la riga della casa: il segno da 40, il nome, la riga piccola, la cifra, i comandi accanto")
+    void everyRowIsTheHouseRow() {
+        List<app.hybrx.dto.HistoryRow> rows = HistoryPages.giulia();
+        String page = HistoryPages.render(new HistoryPages.Server().list(rows));
+
+        List<String> tiles = tiles(page);
+        assertThat(tiles).hasSize(rows.size());
+        for (int i = 0; i < rows.size(); i++) {
+            app.hybrx.dto.HistoryRow row = rows.get(i);
+            String tile = tiles.get(i);
+            String link = TemplatePages.element(tile, "class=\"record-open\"");
+            assertThat(link).as("%s: il collegamento", row.label()).startsWith("<a").isNotEmpty();
+            assertThat(link).as("%s: il segno da 40, nell'accento, con la sagoma della disciplina", row.label())
+                    .containsPattern("<span class=\"record-ico sport-ink\" data-sport=\"" + row.sportSuffix() + "\">");
+            assertThat(link).as("%s: niente segno da 22 dentro al nome", row.label())
+                    .doesNotContain("history-tile-ico");
+            assertThat(link).as("%s: i comandi stanno fuori dal collegamento", row.label())
+                    .doesNotContain("history-tools").doesNotContain("<button").doesNotContain("<form");
+            String tools = TemplatePages.element(tile, "class=\"history-tools\"");
+            assertThat(tile.indexOf("class=\"history-tools\""))
+                    .as("%s: la colonna dei comandi, sorella e dopo il collegamento", row.label())
+                    .isGreaterThan(tile.indexOf("</a>"));
+            boolean share = !row.inProgress() && (row.durationMin() != null || row.distanceKm() != null);
+            assertThat(tools.contains("history-share"))
+                    .as("%s: condividi dove c'e' una durata o una distanza e la seduta non e' aperta", row.label())
+                    .isEqualTo(share);
+            if (share) {
+                assertThat(TemplatePages.element(tools, "history-share"))
+                        .as("%s: condividi non eredita «find button» dall'elenco (un errore in console a ogni tocco)", row.label())
+                        .contains("hx-disabled-elt=\"this\"");
+            }
+            assertThat(tools.contains("history-delete"))
+                    .as("%s: la X solo su una seduta di palestra", row.label()).isEqualTo(row.isGym());
+            if (row.inProgress()) {
+                assertThat(link).contains("record-state history-open").contains("Ancora aperto");
+            }
+        }
+        String withRecord = tiles.get(1);
+        String sub = TemplatePages.element(withRecord, "class=\"record-sub history-sub\"");
+        assertThat(sub).as("il record sta nella riga piccola, con la parola: «mai la coppa da sola»")
+                .contains("history-pb").contains("10K");
+        assertThat(sub.indexOf("history-when")).as("prima il giorno e l'ora, che non cedono; poi il record")
+                .isPositive().isLessThan(sub.indexOf("history-pb"));
+    }
+
+    private static List<String> tiles(String page) {
+        List<String> tiles = new java.util.ArrayList<>();
+        Matcher m = Pattern.compile("<li class=\"record-tile history-tile\"").matcher(page);
+        while (m.find()) {
+            tiles.add(TemplatePages.whole(page, m.start()));
+        }
+        return tiles;
     }
 }

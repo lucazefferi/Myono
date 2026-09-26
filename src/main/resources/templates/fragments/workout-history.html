@@ -18,8 +18,12 @@
          registrato» a chi ne aveva diciassette, sopra il pager che li contava (26/09, taglio 5, D4).
          Una pagina oltre la fine lo dice, e porta all'ultima con righe; e da li' anche «Piu' recenti»,
          che da ?page=5 portava a 4, vuota anche lei. */-->
-    <p class="muted" th:if="${total == 0}" th:text="#{history.empty}">
-        No workouts yet.
+    <!--/* E la schermata vuota porta dove si comincia: «Schede» stava nella testata e faceva da porta;
+         uscita da li' (taglio 5), la porta e' qui - una schermata vuota nomina l'azione e la rende
+         raggiungibile. Il «+» per scriverne uno a mano sta gia' sopra. */-->
+    <p class="muted history-empty" th:if="${total == 0}">
+        <th:block th:text="#{history.empty}">No workouts yet.</th:block>
+        <a th:href="@{/plans}" th:text="#{history.toPlans}">Go to your schedules</a>
     </p>
     <th:block th:with="lastPage=${total > 0 ? (total - 1) / pageSize : 0}">
     <p class="muted history-page-empty" th:if="${total > 0 and #lists.isEmpty(workouts)}">
@@ -40,10 +44,11 @@
         <li class="record-tile history-tile" th:each="workout : ${workouts}">
 
             <!--/*
-              La tessera dello storico: la stessa di record, gare e infortuni - nome su una riga,
-              la data sotto a sinistra, un numero a destra, i comandi in fondo. "Le card non
-              rispettano le regole": erano tre righe e tre icone nell'angolo, cioe' l'ultima
-              schermata del gruppo con un disegno suo.
+              La riga dello storico: la riga della casa, come la home, l'agenda e le schede (mock
+              09, taglio 5 del 26/09) - il segno da 40 a sinistra, il nome su una riga, sotto la riga
+              piccola, la cifra a destra, e i comandi in una colonna loro, sorella del collegamento.
+              "Le card non rispettano le regole": erano tre righe e tre icone nell'angolo, cioe'
+              l'ultima schermata del gruppo con un disegno suo.
 
               QUI IL TOCCO APRE UNA PAGINA e non un foglio, ed e' l'unica differenza: un
               allenamento ha dentro le serie, i carichi, le note e il commento del coach - una
@@ -57,9 +62,11 @@
             <a class="record-open" th:href="@{${workout.href()}}">
                 <!--/* La sagoma della disciplina, la stessa che si vede dove le discipline si
                      scelgono: quale sia lo dice la riga, perche' e' una regola sui dati - "fagli
-                     mettere queste icone nello storico". Accesa nel colore della disciplina, che e'
-                     il terzo strato dopo la sagoma e la parola: "devono essere colorate". */-->
-                <span class="history-tile-ico sport-ink"
+                     mettere queste icone nello storico". Nel segno da 40 di tutte le righe
+                     (.record-ico: una misura per elenco, o i nomi non si incolonnano) e
+                     nell'accento: "le icone delle discipline devono avere il colore dell'accento
+                     ovunque, tranne nel calendario mensile". Era un segno da 22 dentro al nome. */-->
+                <span class="record-ico sport-ink"
                       th:attr="data-sport=${workout.sportSuffix()}">
                     <th:block th:replace="~{fragments/icons :: icon(${workout.iconName()})}"></th:block>
                 </span>
@@ -81,20 +88,23 @@
                       e alzarla su UNA tessera e' esattamente lo scalino che la regola vieta. Resta
                       la corona con la parola accanto - "mai la coppa da sola" - nel colore
                       dell'accento.
+
+                      IN DUE PEZZI, dal taglio 5: il giorno e l'ora, che non cedono, e il record, che
+                      c'e' intero o non c'e' (la riga piccola di una gara, .event-row-bits). Il giorno
+                      e l'ora chiedono 71 punti, e a 360 la riga piccola ne ha da 71 a 82 (misurato):
+                      con i puntini se ne andavano i MINUTI, l'unica cosa che distingue due sedute
+                      dello stesso giorno. Il record, dove non ci sta, si legge aprendo l'allenamento
+                      e nei record personali.
                     */-->
-                    <span class="record-sub">
+                    <span class="record-sub history-sub">
+                        <!--/* Il giorno e l'ora, senza l'anno: l'anno si legge aprendo l'allenamento, e
+                             qui l'elenco e' in ordine di data e si sfoglia una pagina per volta. */-->
+                        <span class="history-when" th:text="${when.format(workout.when(), 'dd/MM HH:mm')}">01/01 18:30</span>
                         <span class="history-pb" th:if="${workout.isPersonalBest()}"
                               th:attr="title=#{'pb.title.' + ${workout.personalBest()}}">
                             <span th:replace="~{fragments/icons :: icon('record')}"></span>
                             <span th:text="#{'pb.' + ${workout.personalBest()}}">10K</span>
                         </span>
-                        <!--/* Il giorno e l'ora, senza l'anno. "22/09/2026 19:07" sono sedici
-                             caratteri e su uno schermo da 360 la riga ne tiene undici: misurato, e
-                             quello che usciva con i puntini erano i MINUTI - cioe' l'unica cosa
-                             che distingue due sedute dello stesso giorno, che e' il caso per cui
-                             l'ora c'e'. L'anno si legge aprendo l'allenamento; qui l'elenco e' in
-                             ordine di data e si sfoglia una pagina per volta. */-->
-                        <span th:text="${when.format(workout.when(), 'dd/MM HH:mm')}">01/01 18:30</span>
                     </span>
                 </span>
 
@@ -127,16 +137,17 @@
             </a>
 
             <!--/*
-              I comandi della riga, accanto alla cifra e fuori dal collegamento: un modulo dentro a
-              un'ancora non e' markup valido, e due elementi posizionati nello stesso angolo
-              finiscono uno sopra l'altro - il difetto che l'angolo assoluto e' costato una volta.
-              In fila, non si sovrappongono per costruzione.
+              I comandi della riga, in una colonna SORELLA del collegamento, come la X di una data e
+              di una seduta dell'agenda: un modulo dentro a un'ancora non e' markup valido, e il
+              collegamento steso sotto ai comandi sarebbe un velo - un impilamento da tenere in
+              ordine, e uno sbagliato e' un comando che non prende il dito (la critica del piano del
+              taglio 5 l'ha misurato: la meta' bassa della cifra prendeva «condividi»). Il nome cede
+              con i puntini: aprendo, la pagina lo ha intero nel titolo.
 
               IN UN CONTENITORE LARGO UGUALE SU OGNI RIGA, e non due elementi affiancati: una seduta
-              di palestra ha due comandi e un'attivita' importata uno solo, quindi senza il
-              contenitore la cifra di QUELLA riga cade trentaquattro pixel piu' a sinistra di tutte
-              le altre. Misurato: 252 contro 296. E' la regola della colonna, che qui si e'
-              ripresentata da una porta nuova.
+              di palestra ha due comandi e un'attivita' importata uno solo, e senza il contenitore la
+              cifra di QUELLA riga cadrebbe piu' a sinistra di tutte le altre. Ogni comando prende 44
+              punti (il foglio di stile, .history-tools).
             */-->
             <div class="history-tools">
             <!--/*
@@ -157,9 +168,12 @@
             */-->
             <th:block th:if="${!workout.inProgress()
                               and (workout.durationMin() != null or workout.distanceKm() != null)}">
+                <!--/* hx-disabled-elt="this": altrimenti eredita "find button" dall'elenco, che
+                     cercato dentro a questo bottone non trova niente e scrive un errore in console
+                     a ogni tocco (26/09, taglio 5). */-->
                 <button class="rbtn orb-x history-share" type="button"
                         th:hx-get="@{'/story/' + ${workout.id()}}"
-                        hx-target="#story-slot" hx-swap="innerHTML"
+                        hx-target="#story-slot" hx-swap="innerHTML" hx-disabled-elt="this"
                         th:attr="aria-label=#{story.share}">
                     <span th:replace="~{fragments/icons :: icon('share')}"></span>
                 </button>
@@ -170,9 +184,10 @@
               irreversible, so data-confirm says what goes with it: the sets, the notes and the
               coach's analysis, not just the row.
 
-              Gym sessions only. An imported activity is deleted where it was imported - deleting it
-              here would leave the import job that produced it pointing at nothing, and the next sync
-              would bring it straight back.
+              Gym sessions only. An imported activity is deleted from its own page, with the same
+              question: that page says what the workout was, and a second X here would be a second
+              way to the same deletion, a tap away. Deleting it leaves the import job without an
+              activity (the column goes null) and makes the same file uploadable again.
 
               The page number rides along so the swap comes back showing the page the athlete was
               reading rather than the first one.

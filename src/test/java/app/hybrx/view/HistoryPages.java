@@ -10,7 +10,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import org.springframework.ui.ExtendedModelMap;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.servlet.ModelAndView;
 
 import app.hybrx.controller.WorkoutSessionController;
 import app.hybrx.dto.HistoryRow;
@@ -37,33 +42,50 @@ public final class HistoryPages {
     private HistoryPages() {
     }
 
-    /** Il controller vero, con i servizi finti che una prova può ancora istruire. */
+    /**
+     * Il controller vero, con i servizi finti che una prova può ancora istruire, e chiamato per HTTP
+     * ({@code MockMvc}): i parametri arrivano come li manda il browser ({@code ?inserisci}), e il
+     * flash di un redirect entra nel modello come lo mette Spring.
+     */
     public static final class Server {
         public final TrainingHistoryService history = mock(TrainingHistoryService.class);
         public final WorkoutSessionService sessions = mock(WorkoutSessionService.class);
         public final WorkoutSessionController controller;
+        private final MockMvc mvc;
 
         public Server() {
             CurrentUserProvider current = mock(CurrentUserProvider.class);
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
             controller = new WorkoutSessionController(sessions, history, current);
+            mvc = MockMvcBuilders.standaloneSetup(controller).build();
         }
 
         /**
          * {@code /sessions?page=N}, con queste righe e questo totale, dopo un redirect con questo
-         * flash: gli attributi del flash Spring li mette nel modello prima di chiamare il controller.
+         * flash, e con i parametri in più dati a coppie ({@code "inserisci", "true"}).
          */
         public Map<String, Object> list(int page, long total, List<HistoryRow> rows,
-                Map<String, Object> flash) {
+                Map<String, Object> flash, String... params) {
             when(history.page(ATHLETE, Pages.within(page))).thenReturn(rows);
             when(history.count(ATHLETE)).thenReturn(total);
-            ExtendedModelMap model = new ExtendedModelMap();
-            model.addAllAttributes(flash);
-            String view = controller.history(page, model);
-            if (!"session/list".equals(view)) {
-                throw new IllegalStateException("lo storico non si e' aperto: " + view);
+            MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get("/sessions")
+                    .param("page", String.valueOf(page));
+            if (!flash.isEmpty()) {
+                get = get.flashAttrs(new HashMap<>(flash));
             }
-            return new HashMap<>(model);
+            for (int i = 0; i + 1 < params.length; i += 2) {
+                get = get.param(params[i], params[i + 1]);
+            }
+            try {
+                MvcResult result = mvc.perform(get).andReturn();
+                ModelAndView view = result.getModelAndView();
+                if (view == null || !"session/list".equals(view.getViewName())) {
+                    throw new IllegalStateException("lo storico non si e' aperto: " + view);
+                }
+                return new HashMap<>(view.getModel());
+            } catch (Exception broken) {
+                throw new IllegalStateException("/sessions non risponde", broken);
+            }
         }
 
         public Map<String, Object> list(List<HistoryRow> rows) {
