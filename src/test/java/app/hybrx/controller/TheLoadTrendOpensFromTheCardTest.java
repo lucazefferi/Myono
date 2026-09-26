@@ -436,8 +436,7 @@ class TheLoadTrendOpensFromTheCardTest {
 
     private static String card(LoadTrendView andamento, boolean conAndamento) {
         return render("fragments/workout-tracker", "tracker", ctx -> {
-            WorkoutSetLogView serie = new WorkoutSetLogView(UUID.randomUUID(), (short) 1,
-                    "8", new BigDecimal("70"), (short) 90,
+            WorkoutSetLogView serie = new WorkoutSetLogView(UUID.randomUUID(), "8", new BigDecimal("70"), (short) 90,
                     "8", new BigDecimal("70"), (short) 90, true);
             WorkoutExerciseLogView esercizio = new WorkoutExerciseLogView(ESERCIZIO,
                     "Panca piana", null, null, false, null, false, List.of(serie));

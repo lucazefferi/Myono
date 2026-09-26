@@ -79,7 +79,7 @@ proposta. Default decisi il 25/09 («vanno bene i default»):
 | 2 | **La home** (fatto) | 01 | `dashboard/index.html` e i suoi frammenti (`readiness-hero`, `running-workout`, `next-workout`, `week-strip` con `eventRow` e `nextDates`, `home-today`, `daily-check-in`) | 1 |
 | 3 | **Agenda** (fatto) | 03, 03b, 04 | `training/planned.html`, `training/weekly.html`, `fragments/planned-actions.html` | 2 (la settimana a caselle) |
 | 4a | **Schede** (fatto) | 06, 07, 08 | `plan/list.html`, `plan/new.html`, `plan/index.html`, `fragments/plan-create.html`, la parte in lettura e la porta del foglio di `fragments/plan-builder.html` | 2 |
-| 4b | **Tracker** | 11, 11b, 10 | `session/index.html`, `fragments/workout-tracker.html` | 4a |
+| 4b | **Tracker** (fatto) | 11, 11b, 10 | `session/index.html`, `fragments/workout-tracker.html` | 4a |
 | 5 | **Storico e attività** | 09, 12, 12b, 12c, 13, 26 | `session/list.html`, `fragments/workout-history.html`, `activity/detail.html`, `importer/index.html` | 4 |
 | 6 | **Corpo e cibo** | 14, 14b, 15, 15b, 18 | `weight/index.html`, `diet/index.html` (con il monitor che arriva dalla home), `user/goals.html` | 2 |
 | 7 | **Check-up e coach** | 02, 02b, 22, 23, 24 | `check-up/index.html`, `fragments/daily-check-in.html`, `ai/coach.html`, `chat/index.html`, `ai/memory.html` | 2 |
@@ -199,10 +199,29 @@ su `/plans`; l'icona della palestra sulle righe; «3 × 8» in una riga (Davide)
 (le altre). Il motore delle prove che rendono sta in `TemplatePages`, i modelli delle schede in
 `GymPages` (in `src/test`).
 
-**4b, il prossimo**: le voci «4b» delle due critiche del 26/09 restano valide (il contatore fuori banda
-in un frammento solo e nella forma che `FragmentPrecedenceTest` accetta, le classi del contatore che la
-home condivide, «2 / 3» contro la regola del titolo, il disco dell'esercizio nella risposta a una
-spunta, la durata respinta che si vede).
+**4b, fatto il 26/09, in due passi** (`docs/DECISIONI.md`, 2026-09-26 (5) e (6); il dettaglio in
+`SCHERMATE.md`, righe 10, 11 e 11b). **Prima i difetti** che perdevano dati o rompevano la pagina,
+riprodotti e corretti (il carico che diventava NULL, la virgola, il recupero da 20 s, la pillola dopo
+«Termina», le sedute chiuse o sparite sotto la pagina, «Rimuovi esercizio» che raddoppiava la pagina).
+**Poi il ridisegno**: la testata della 11 (l'occhiello, il nome una volta, il tempo a 46, «3 / 15 serie»
+e la barra), un markup e due stati; il disco con il numero su ogni esercizio e nel riepilogo (1..N di
+seguito); la carta «La seduta»; il riepilogo come righe con un segno per serie; la spunta alta come le
+scatole; il carico nella scatola con la virgola; i segni in `--accent-text`. **Con queste differenze**, ognuna
+per una richiesta scritta di Davide o una regola: la testata non è ferma, «Termina» resta in alto, il
+recupero resta la pillola sopra la barra, niente conto sulla riga del nome, un segno per serie, il punto
+che non pulsa, e **11b non si porta** (il foglio cambierebbe il gesto centrale).
+
+**Default presi, da far decidere** (in DA-FARE §23): la testata ferma (D1); «Termina» in basso e il
+recupero dentro all'esercizio (D2); il foglio della serie 11b (D3); «il 2 di 5» e la serie dopo accesa
+(D4); il conto di un esercizio (D5); il disco pieno sull'esercizio aperto (D6); il punto che pulsa
+(D7); volume, confronto, «Carichi saliti», Condividi e `⋯` sulla seduta finita (D9); la spunta 56 × 56
+(D11).
+
+**Le prove che toccano il tracker**: `TheTrackerHeadTest`, `TheExerciseCardHeadTest`,
+`AFinishedWorkoutReadsTest`, `TheTrackerTakesAFingerTest`, `TheLoadInTheBoxSavesAsItWasTest` (nuove);
+`TrackerSetRowTest`, `TheRestStartsByItselfTest`, `SessionCounterTest`, `AnExerciseSaysItIsDoneTest`,
+`EveryLoadIsWrittenOneWayTest`, `EveryTrackerFieldValidatesOnItsWayOutTest`, `TheHomeRowsFollowThePaletteTest`,
+`WeekVerdictWordingTest` (le altre). I modelli delle sedute stanno in `TrackerPages` (in `src/test`).
 
 ## Cosa non fa questo piano
 
@@ -218,5 +237,6 @@ spunta, la durata respinta che si vede).
 | 2 | La home | **fatto** (26/09): DECISIONI 2026-09-26 (2); il percorso morto del polling tolto a parte, 2026-09-26 (1) |
 | 3 | Agenda | **fatto** (26/09): DECISIONI 2026-09-26 (3) |
 | 4a | Schede | **fatto** (26/09): DECISIONI 2026-09-26 (4) |
-| 4b | Tracker | il prossimo |
-| 5–10 | il resto | da fare |
+| 4b | Tracker | **fatto** (26/09): DECISIONI 2026-09-26 (5), i difetti, e (6), il ridisegno |
+| 5 | Storico e attività | il prossimo |
+| 6–10 | il resto | da fare |

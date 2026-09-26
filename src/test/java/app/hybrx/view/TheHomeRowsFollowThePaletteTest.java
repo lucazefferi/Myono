@@ -68,7 +68,11 @@ class TheHomeRowsFollowThePaletteTest {
             // tre carte e il pannello della foto di /plans/new, il disco del numero dell'esercizio,
             // l'occhiello della testata.
             ".plan-row", ".plan-way", ".plan-create-choice", ".plan-create-photo",
-            ".plan-read-index", ".page-top");
+            ".plan-read-index", ".page-top",
+            // Il taglio 4b (il tracker, 26/09): la testata con l'occhiello, i numeri e la barra, il
+            // disco dell'esercizio, la riga del riepilogo. Che i segni del tracker non siano in
+            // --accent nudo lo tiene TheTrackerTakesAFingerTest.
+            ".session-top", ".session-exercise-n", ".recap-head", ".recap-body");
 
     /**
      * Un colore scritto a mano, in ogni grafia che un foglio di stile accetta: esadecimale,

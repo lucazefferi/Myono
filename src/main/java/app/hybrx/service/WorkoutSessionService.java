@@ -1376,9 +1376,8 @@ public class WorkoutSessionService {
      *                 Ripetizioni e recuperi restano, sono il ritmo della seduta.
      */
     private static WorkoutSetLogView toView(WorkoutSetLog set, boolean replaced) {
-        return new WorkoutSetLogView(set.getId(), set.getPosition(),
-                set.getPlannedReps(), replaced ? null : set.getPlannedWeightKg(),
-                set.getPlannedRestSeconds(),
+        return new WorkoutSetLogView(set.getId(),
+                set.getPlannedReps(), replaced ? null : set.getPlannedWeightKg(), set.getPlannedRestSeconds(),
                 set.getReps(), set.getWeightKg(), set.getRestSeconds(), set.isCompleted());
     }
 }

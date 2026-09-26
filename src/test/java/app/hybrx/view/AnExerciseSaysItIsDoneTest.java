@@ -36,7 +36,7 @@ class AnExerciseSaysItIsDoneTest {
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
 
     private static WorkoutSetLogView set(boolean completed) {
-        return new WorkoutSetLogView(UUID.randomUUID(), (short) 1, "8", null, (short) 90,
+        return new WorkoutSetLogView(UUID.randomUUID(), "8", null, (short) 90,
                 "8", null, (short) 90, completed);
     }
 
@@ -104,12 +104,14 @@ class AnExerciseSaysItIsDoneTest {
 
         // Il grigio in questa applicazione vuol dire anche "non disponibile", e uno stato non puo'
         // rispondere a due domande: il filo e' nell'accento, cioe' il colore di cio' che e' fatto.
+        // In --accent-text dal 26/09: con volt nel chiaro l'accento pieno era un filo giallo chiaro
+        // su una carta bianca, cioe' nessun filo (critica della pagina al ridisegno, E8).
         int filo = css.indexOf(".session-exercise.is-done::after {");
         assertThat(filo).as("il filo sul fianco c'e'").isGreaterThan(0);
         assertThat(css.substring(filo, css.indexOf('}', filo)))
                 .contains("position: absolute")
                 .contains("left: 0")
-                .contains("background: var(--accent)");
+                .contains("background: var(--accent-text)");
 
         assertThat(css).doesNotContain("session-done-badge");
     }

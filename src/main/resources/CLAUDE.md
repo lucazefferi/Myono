@@ -67,7 +67,8 @@ mandare a capo.
 - **A sinistra, quando la riga ne ha uno, un segno da 40 punti** (`.record-ico`): l'icona di quello
   che e', o la casella del giorno (`.record-ico-day`, giorno e mese, e l'anno sotto quando non e'
   quest'anno). **Una misura per elenco**, o i nomi non si incolonnano; da 40 anche il disco del numero
-  di un esercizio nella scheda in lettura (`.plan-read-index`, 26/09). Nasce con la home del mock 01
+  di un esercizio nella scheda in lettura (`.plan-read-index`, 26/09), e nel tracker e nel suo
+  riepilogo (`.session-exercise-n`, nella stessa regola: un disco, una misura). Nasce con la home del mock 01
   (26/09); lo storico ha ancora il suo segno da 22 dentro al nome, e si allinea quando passa.
 - **La riga piccola si misura a 360 punti, e se non ci sta si accorcia il contenuto**, non si lascia
   che i puntini mangino la parte che conta: quanto manca a una gara sta in un pezzo che non cede, il
@@ -146,8 +147,11 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   frase (`WorkoutSessionController`, 26/09).
 - **Un carico si scrive con la virgola**: il campo è di testo, con `inputmode="decimal"` e la forma del
   server come `pattern` (`SetFields.WEIGHT_PATTERN`). In un `type="number"` Chromium in italiano perde la
-  virgola scritta con la tastiera, e «62,5» è 625, valido (26/09). Gli altri campi decimali non ci sono
-  ancora arrivati (DA-FARE §23).
+  virgola scritta con la tastiera, e «62,5» è 625, valido (26/09). **E il valore si scrive come si
+  legge**: nella scatola del tracker «62,5» e non «62.5», sotto il «62,5» del piano (lo stesso numero
+  scritto in due modi uno sopra l'altro); il server legge l'una e l'altra, quindi salvare senza toccare
+  non cambia niente (`TheLoadInTheBoxSavesAsItWasTest`). Il foglio della scheda tiene ancora il punto, e
+  gli altri campi decimali non ci sono ancora arrivati (DA-FARE §23).
 
 **Un foglio a passi e' un foglio solo, completo nel markup.** Il primo e' «Fissa una gara o un
 evento» (`fragments/athlete-events :: eventSheet`, 25/09): tre `fieldset.event-step`, un modulo, due

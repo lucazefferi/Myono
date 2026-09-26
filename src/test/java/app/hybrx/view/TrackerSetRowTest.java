@@ -54,14 +54,16 @@ class TrackerSetRowTest {
                 html.indexOf("</div>", html.indexOf("plan-tick")));
 
         // Il carico del piano come testo, con la virgola della lingua (#locale): un carico si scrive
-        // in un modo solo dal 26/09 (EveryLoadIsWrittenOneWayTest). Nel campo resta il punto.
+        // in un modo solo dal 26/09 (EveryLoadIsWrittenOneWayTest). E dal ridisegno del tracker anche
+        // quello nel campo, che e' di testo: «62,5» sotto il «62,5» del piano, non «62.5»
+        // (TheLoadInTheBoxSavesAsItWasTest lo rende e lo salva).
         for (String planned : new String[] {
                 "${set.plannedReps()}", "${set.plannedWeightForDisplay(#locale)}",
                 "${set.plannedRestSeconds()}" }) {
             assertThat(grid).as("il piano di QUESTA serie, colonna per colonna").contains(planned);
         }
         for (String actual : new String[] {
-                "${set.reps()}", "${set.weightForInput()}", "${set.restSeconds()}" }) {
+                "${set.reps()}", "${set.weightForInput(#locale)}", "${set.restSeconds()}" }) {
             assertThat(grid).as("e quello che e' stato fatto, nel campo").contains(actual);
         }
         assertThat(count(grid, "class=\"session-plan\""))
@@ -109,11 +111,12 @@ class TrackerSetRowTest {
      *
      * <p>Ed è un comando che si vede: per mesi {@code .plan-tick} non ha avuto <b>nessuna</b> regola
      * di stile — sul tema chiaro quella premuta usciva come un quadratino di sistema e quella da
-     * premere come un trattino grigio. Quarantaquattro pixel, che è la misura di un bersaglio per un
-     * pollice.
+     * premere come un trattino grigio. Larga quarantaquattro pixel, la misura di un bersaglio per un
+     * pollice, e dal ridisegno del 26/09 alta come le scatole accanto: la faccia 52 e il fianco della
+     * tessera 4 fanno i 56 della scatola ({@code TheTrackerTakesAFingerTest} tiene le misure).
      */
     @Test
-    @DisplayName("la spunta e' l'ultima della riga, ed e' un cerchio da 44 che si accende")
+    @DisplayName("la spunta e' l'ultima della riga, ed e' una casella larga 44 che si accende")
     void theTickIsTheLastThingInTheRow() throws IOException {
         String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
         String css = Files.readString(CSS, StandardCharsets.UTF_8);
@@ -127,15 +130,15 @@ class TrackerSetRowTest {
 
         String tick = cssRule(css, ".plan-tick {");
         assertThat(tick)
-                .as("un bersaglio da 44, non un bottone nudo")
+                .as("un bersaglio largo 44 e alto come le scatole, non un bottone nudo")
                 .contains("width: 44px")
-                .contains("height: 44px")
+                .contains("height: 52px")
                 .as("e una casella, non un cerchio: un cerchio vuoto non dice cosa fa premerlo")
                 .doesNotContain("border-radius: 50%")
                 .contains("border-radius: var(--r-sm)");
         assertThat(cssRule(css, ".plan-tick[aria-pressed=\"true\"] {"))
-                .as("e accesa quando la serie e' fatta")
-                .contains("background: var(--accent)");
+                .as("e accesa quando la serie e' fatta: la tessera piena nell'accento")
+                .contains("--solid: var(--accent)");
 
         // Il segno spento si deve VEDERE. "Schiarisci un po' le checkbox non attive, che servono a
         // spuntare esercizio fatto", con le due spente cerchiate: erano al 30%, cioe' un segno che a

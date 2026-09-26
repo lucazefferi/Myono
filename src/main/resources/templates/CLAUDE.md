@@ -43,7 +43,11 @@ in the file — the classic `hx-swap-oob` companion — is simply not in the res
 so: the swap works, the companion never arrives. The tracker's sets counter sat under the card
 fragment for months and never updated; ticking a set left "0 / 20 serie" in the header until the
 next full page load. Put both inside a `<th:block th:fragment="...">` so the response carries the
-element *and* its out-of-band passengers.
+element *and* its out-of-band passengers. **E se il passeggero è lo stesso markup della pagina, `oob` è
+un parametro del frammento, mai una variabile del modello** (`setsCounter(oob)`: i numeri e la barra
+delle serie, 26/09): htmx estrae gli elementi fuori banda anche annidati, quindi una risposta con il
+tracker intero che portasse il segnale nel modello farebbe viaggiare fuori banda anche la testata, e il
+contatore sparirebbe dalla pagina. La testata passa `false`, la carta `true` (`TheTrackerHeadTest`).
 
 **Quello che deve sopravvivere a uno scambio HTMX vive FUORI dal bersaglio.** Spuntare una serie
 fa rimpiazzare la carta di quell'esercizio; un timer del recupero scritto dentro a quella carta si

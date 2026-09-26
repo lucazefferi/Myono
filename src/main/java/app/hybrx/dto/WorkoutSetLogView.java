@@ -10,7 +10,7 @@ import java.util.UUID;
  * @param plannedReps the reps snapshotted from the template when the workout started
  * @param reps        what the athlete actually did, editable in real time on the tracker
  */
-public record WorkoutSetLogView(UUID id, short position,
+public record WorkoutSetLogView(UUID id,
         String plannedReps, BigDecimal plannedWeightKg, Short plannedRestSeconds,
         String reps, BigDecimal weightKg, Short restSeconds, boolean completed) {
 
@@ -20,23 +20,20 @@ public record WorkoutSetLogView(UUID id, short position,
     }
 
     /**
-     * The weight as a number input should show it: "30", not "30,00" — and with a point in every
-     * language, which is what the {@code value} of a {@code type="number"} field takes.
+     * Il carico nella scatola del tracker, come si legge nella lingua della pagina: «62,5» in italiano,
+     * «60» e non «60,00».
      *
-     * <p>Reported from a phone. The column is {@code NUMERIC(6,2)}, so the value arrives as 30.00,
-     * and a 72px field on a 390px screen shows "30,0(" — a figure clipped mid-digit, which reads as
-     * a rendering fault and makes the athlete wonder what the real value is. Two decimal places
-     * exist for 17.5 kg dumbbells, not to be printed on round numbers.
+     * <p>Riportato da un telefono: la colonna è {@code NUMERIC(6,2)}, il valore arriva 30.00, e una
+     * scatola stretta mostrava «30,0(» - una cifra tagliata a metà, che si legge come un guasto.
+     *
+     * <p>Con la virgola e non col punto dal 26/09 (ridisegno del tracker). Il campo è di testo da quando
+     * in un {@code type="number"} la virgola scritta con la tastiera si perdeva, e il valore era rimasto
+     * col punto: sopra, piccolo, il piano diceva «62,5», e sotto, grande, la scatola «62.5» - lo stesso
+     * numero scritto in due modi uno sopra l'altro. Il server legge l'una e l'altra
+     * ({@code SetFields}), quindi salvare senza toccarla non cambia il carico
+     * ({@code TheLoadInTheBoxSavesAsItWasTest}).
      */
-    public String weightForInput() {
-        return SetDescription.forField(weightKg);
-    }
-
-    /**
-     * Il carico fatto come si legge, nella tabella di una seduta finita: «62,5», come il trend.
-     * Era {@link #weightForInput()}, cioè il valore del campo col punto, stampato come testo.
-     */
-    public String weightForDisplay(java.util.Locale locale) {
+    public String weightForInput(java.util.Locale locale) {
         return SetDescription.kg(weightKg, locale);
     }
 
@@ -46,7 +43,7 @@ public record WorkoutSetLogView(UUID id, short position,
      * <p>La colonna è {@code NUMERIC(6,2)} e il numero arriva con due decimali che non dicono niente
      * su un carico tondo. Qui sta sopra al numero scritto, in corpo piccolo, quindi "60,00" sarebbe
      * anche più largo della scatola; ed è testo, quindi prende la virgola della lingua, come il
-     * valore dentro alla scatola che il browser mostra in italiano (taglio 4a, 26/09).
+     * valore dentro alla scatola ({@link #weightForInput}).
      */
     public String plannedWeightForDisplay(java.util.Locale locale) {
         return SetDescription.kg(plannedWeightKg, locale);

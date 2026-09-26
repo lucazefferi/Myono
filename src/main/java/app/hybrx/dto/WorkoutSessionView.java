@@ -38,17 +38,6 @@ public record WorkoutSessionView(UUID id, String planName,
     }
 
     /**
-     * How long the workout lasted, in whole minutes.
-     *
-     * <p>For the recap. Null while it is still running: a duration that grows every time the page is
-     * refreshed is a figure about the reading, not about the training.
-     */
-    public Long minutes() {
-        return finishedAt == null ? null
-                : java.time.Duration.between(startedAt, finishedAt).toMinutes();
-    }
-
-    /**
      * When the workout started, in epoch milliseconds, for the counter in the tracker.
      *
      * <p>A number rather than a formatted time because the only reader is a script, and a script
@@ -65,9 +54,10 @@ public record WorkoutSessionView(UUID id, String planName,
      * correct if none ever does. On a finished workout this is the final duration and nothing moves
      * it; while it is running it is the time up to this render, and app.js takes over from there.
      *
-     * <p>The same subtraction {@link #minutes()} makes, deliberately: the figure ticking upwards
-     * during the session has to be the one that ends up in the recap, or the athlete watches one
-     * number for an hour and is shown another at the end.
+     * <p>On a finished workout it is the recorded duration, under «Durata» in the head: the figure
+     * ticking upwards during the session is the one the athlete finds there at the end, or they watch
+     * one number for an hour and are shown another. Since 26/09 it is the only place the recap says
+     * how long: «62 min» beside «Cosa hai fatto» said the same thing a second time, in another shape.
      *
      * <p>Clamped at zero. An athlete correcting the start time can type one in the future, and a
      * counter running backwards is a bug that looks like a haunting.

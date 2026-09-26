@@ -30,9 +30,9 @@ class AFinishedWorkoutIsItsRecapTest {
 
     private static WorkoutSessionView workout(Instant finishedAt) {
         List<WorkoutSetLogView> sets = List.of(
-                new WorkoutSetLogView(UUID.randomUUID(), (short) 1, "12", new BigDecimal("67.5"), (short) 90,
+                new WorkoutSetLogView(UUID.randomUUID(), "12", new BigDecimal("67.5"), (short) 90,
                         "12", new BigDecimal("67.5"), (short) 90, true),
-                new WorkoutSetLogView(UUID.randomUUID(), (short) 2, "12", new BigDecimal("67.5"), (short) 90,
+                new WorkoutSetLogView(UUID.randomUUID(), "12", new BigDecimal("67.5"), (short) 90,
                         "12", new BigDecimal("67.5"), (short) 90, true));
         return new WorkoutSessionView(SESSION, "Metabolico", Instant.parse("2026-09-25T16:55:00Z"),
                 finishedAt, null, null, false,
@@ -75,7 +75,7 @@ class AFinishedWorkoutIsItsRecapTest {
     void aSetNotDoneIsNotInTheRecap() {
         WorkoutSessionView done = workout(Instant.parse("2026-09-25T16:57:00Z"));
         List<WorkoutSetLogView> sets = new java.util.ArrayList<>(done.exercises().get(0).sets());
-        sets.add(new WorkoutSetLogView(UUID.randomUUID(), (short) 3, "12", new BigDecimal("67.5"),
+        sets.add(new WorkoutSetLogView(UUID.randomUUID(), "12", new BigDecimal("67.5"),
                 (short) 90, "12", new BigDecimal("67.5"), (short) 90, false));
         WorkoutExerciseLogView press = new WorkoutExerciseLogView(PRESS, "Distensioni - presa stretta",
                 null, null, false, null, false, sets);

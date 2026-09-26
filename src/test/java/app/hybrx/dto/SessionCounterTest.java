@@ -27,8 +27,6 @@ import org.junit.jupiter.api.Test;
  */
 class SessionCounterTest {
 
-    private static final Path TRACKER =
-            Path.of("src/main/resources/templates/fragments/workout-tracker.html");
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/app.js");
 
     private static WorkoutSessionView workout(Instant startedAt, Instant finishedAt) {
@@ -47,8 +45,10 @@ class SessionCounterTest {
     }
 
     /**
-     * The same subtraction the recap prints, so the figure that ticked upwards all session is the
-     * figure that is stored.
+     * The figure that ticked upwards all session is the figure that is stored: on a finished workout
+     * the head reads the span from start to finish, under «Durata», and it is the only place the recap
+     * says how long since the minutes beside «Cosa hai fatto» went (26/09). Started three hours ago
+     * and finished after 1:02:05, it reads 1:02:05 - not the three hours up to now.
      */
     @Test
     @DisplayName("what it counts up to is the duration that gets recorded")
@@ -56,8 +56,7 @@ class SessionCounterTest {
         Instant start = Instant.now().minusSeconds(3 * 3600);
         WorkoutSessionView done = workout(start, start.plusSeconds(3725));
 
-        assertThat(done.elapsedLabel()).startsWith("1:02");
-        assertThat(done.minutes()).isEqualTo(62);
+        assertThat(done.elapsedLabel()).isEqualTo("1:02:05");
     }
 
     /**
@@ -76,32 +75,19 @@ class SessionCounterTest {
     /**
      * A finished workout's figure is a fact about the training. Left ticking it would be a measure of
      * how long the page stayed open, which is not a training figure at all — so the attribute the
-     * script counts on is absent once the session is over.
+     * script counts on is absent once the session is over, and the script counts only boxes carrying
+     * it.
+     *
+     * <p>The markup half is rendered, not read, since the head became the one of mock page 11 (26/09):
+     * {@code TheTrackerHeadTest} renders a running and a finished workout and looks for the attribute,
+     * and for the figure the server prints before any script runs - with the schedule's name, the
+     * other half of the ask. Here stays the script's half, which is a fact about the script.
      */
     @Test
     @DisplayName("the clock stops when the workout does")
     void aFinishedWorkoutDoesNotTick() throws IOException {
-        String tracker = Files.readString(TRACKER, StandardCharsets.UTF_8);
-
-        assertThat(tracker)
-                .as("the running flag is set only while the workout is unfinished")
-                .contains("data-session-running=${workout.isFinished()} ? null : 'yes'");
         assertThat(Files.readString(SCRIPT, StandardCharsets.UTF_8))
-                .as("and the script counts only boxes carrying it")
+                .as("the script counts only boxes carrying the running flag")
                 .contains(".session-counter[data-session-running]");
-    }
-
-    /**
-     * The server prints a readable figure and the script replaces it every second. Without that
-     * order the counter is empty until the first tick, and empty for good wherever the script never
-     * runs.
-     */
-    @Test
-    @DisplayName("the figure is rendered by the server before any script runs")
-    void itReadsCorrectlyWithoutTheScript() throws IOException {
-        assertThat(Files.readString(TRACKER, StandardCharsets.UTF_8))
-                .contains("th:text=\"${workout.elapsedLabel()}\"")
-                .as("and it says which schedule is being run, which is the other half of the ask")
-                .contains("class=\"session-counter-plan\" th:text=\"${workout.planName()}\"");
     }
 }

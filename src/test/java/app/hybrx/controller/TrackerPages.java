@@ -96,9 +96,21 @@ final class TrackerPages {
             return TemplatePages.main("session/index", page);
         }
 
+        /** La pagina intera resa dal gestore che la apre: il suo {@code <main>}. */
+        String page() {
+            Map<String, Object> page = new HashMap<>(model);
+            page.put("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));
+            return TemplatePages.main(view, page);
+        }
+
         String header(String name) {
             return response.getHeader(name);
         }
+    }
+
+    /** La pagina della seduta, come la apre il browser ({@code GET /sessions/{id}}). */
+    Answer open(UUID sessionId) {
+        return answer((model, flash, response) -> controller.open(sessionId, model));
     }
 
     /** Il salvataggio di un esercizio: la spunta ({@code toggle}) o l'uscita da un campo. */
@@ -164,15 +176,15 @@ final class TrackerPages {
     // ---------- le sedute di prova ----------
 
     /** Una serie seminata dal piano: 8 × 62,5, 90 s. */
-    static WorkoutSetLogView serie(int n, boolean done) {
-        return new WorkoutSetLogView(UUID.randomUUID(), (short) n, "8", new BigDecimal("62.5"),
+    static WorkoutSetLogView serie(boolean done) {
+        return new WorkoutSetLogView(UUID.randomUUID(), "8", new BigDecimal("62.5"),
                 (short) 90, "8", new BigDecimal("62.5"), (short) 90, done);
     }
 
     static WorkoutExerciseLogView esercizio(String name, int sets) {
         List<WorkoutSetLogView> rows = new ArrayList<>();
-        for (int i = 1; i <= sets; i++) {
-            rows.add(serie(i, false));
+        for (int i = 0; i < sets; i++) {
+            rows.add(serie(false));
         }
         return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, null, false, null, false, rows);
     }
@@ -186,7 +198,7 @@ final class TrackerPages {
     /** Un esercizio aggiunto in palestra, con una serie vuota. */
     static WorkoutExerciseLogView aggiunto() {
         return new WorkoutExerciseLogView(UUID.randomUUID(), "Nuovo esercizio", null, null, true, null,
-                false, List.of(new WorkoutSetLogView(UUID.randomUUID(), (short) 1, null, null, null,
+                false, List.of(new WorkoutSetLogView(UUID.randomUUID(), null, null, null,
                         null, null, null, false)));
     }
 
@@ -202,5 +214,61 @@ final class TrackerPages {
         return new WorkoutSessionView(open.id(), open.planName(), open.startedAt(),
                 Instant.parse("2026-09-26T10:00:00Z"), open.notes(), null, false, open.exercises(),
                 open.statedMinutes());
+    }
+
+    /** Una serie con i suoi numeri, fatta o no. */
+    static WorkoutSetLogView serie(String reps, String kg, boolean done) {
+        BigDecimal load = kg == null ? null : new BigDecimal(kg);
+        return new WorkoutSetLogView(UUID.randomUUID(), reps, load, (short) 90, reps, load,
+                (short) 90, done);
+    }
+
+    static WorkoutExerciseLogView esercizio(String name, List<WorkoutSetLogView> sets) {
+        return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, null, false, null, false, sets);
+    }
+
+    /**
+     * In corso, per il disegno: il primo esercizio fatto tutto, il secondo con un carico cambiato
+     * rispetto al piano (102,5 su 100), il terzo da fare, con 61,25: i due carichi che a 360 non
+     * stavano interi nella scatola.
+     */
+    static WorkoutSessionView perIlDisegno() {
+        WorkoutSetLogView changed = new WorkoutSetLogView(UUID.randomUUID(), "8",
+                new BigDecimal("100"), (short) 90, "8", new BigDecimal("102.5"), (short) 90, false);
+        return new WorkoutSessionView(UUID.randomUUID(), "Forza B — tirata",
+                Instant.parse("2026-09-26T09:00:00Z"), null, null, null, false,
+                List.of(esercizio("Squat", List.of(serie("8", "62.5", true), serie("8", "62.5", true),
+                                serie("8", "62.5", true))),
+                        esercizio("Panca piana", List.of(serie("8", "100", false), changed,
+                                serie("8", "100", false))),
+                        esercizio("Stacco rumeno", List.of(serie("8", "61.25", false),
+                                serie("8", "61.25", false), serie("8", "61.25", false)))),
+                null);
+    }
+
+    /** In corso, e niente da spuntare: la scheda svuotata, o solo un esercizio aggiunto senza serie. */
+    static WorkoutSessionView senzaSerie() {
+        return new WorkoutSessionView(UUID.randomUUID(), "Vuota",
+                Instant.parse("2026-09-26T09:00:00Z"), null, null, null, false,
+                List.of(esercizio("Nuovo esercizio", List.<WorkoutSetLogView>of())), null);
+    }
+
+    /**
+     * Finita: quattro serie uguali fatte, un esercizio non fatto in mezzo, uno con una serie saltata,
+     * uno aggiunto in palestra (la domanda di fine seduta), la nota e il riepilogo del coach.
+     */
+    static WorkoutSessionView finita() {
+        WorkoutExerciseLogView croci = new WorkoutExerciseLogView(UUID.randomUUID(), "Croci ai cavi",
+                null, null, true, null, false, List.of(serie("12", "15", true)));
+        return new WorkoutSessionView(UUID.randomUUID(), "Forza A — spinta",
+                Instant.parse("2026-09-23T18:30:00Z"), Instant.parse("2026-09-23T19:25:00Z"),
+                "Seduta buona.", "<p>Squat su di 2,5 kg.</p>", true,
+                List.of(esercizio("Squat", List.of(serie("8", "62.5", true), serie("8", "62.5", true),
+                                serie("8", "62.5", true), serie("8", "62.5", true))),
+                        esercizio("Panca piana", List.of(serie("8", "40", false))),
+                        esercizio("Stacco rumeno", List.of(serie("8", "102.5", true),
+                                serie("6", "110", false))),
+                        croci),
+                null);
     }
 }

@@ -37,10 +37,10 @@ class EveryTrackerFieldValidatesOnItsWayOutTest {
 
     /** Una serie da 20 s e una da 61,25: valori che il server prende e il foglio della scheda salva. */
     private WorkoutSessionView withOddValues() {
-        WorkoutSetLogView twenty = new WorkoutSetLogView(UUID.randomUUID(), (short) 1, "8",
+        WorkoutSetLogView twenty = new WorkoutSetLogView(UUID.randomUUID(), "8",
                 new BigDecimal("61.25"), (short) 20, "8", new BigDecimal("61.25"), (short) 20, false);
         WorkoutExerciseLogView squat = new WorkoutExerciseLogView(UUID.randomUUID(), "Squat", null, null,
-                false, null, false, List.of(twenty, TrackerPages.serie(2, false)));
+                false, null, false, List.of(twenty, TrackerPages.serie(false)));
         return new WorkoutSessionView(UUID.randomUUID(), "Forza B", java.time.Instant.parse("2026-09-26T09:00:00Z"),
                 null, null, null, false, List.of(squat, TrackerPages.aggiunto()), null);
     }
@@ -97,7 +97,10 @@ class EveryTrackerFieldValidatesOnItsWayOutTest {
         assertThat(attr(load, "pattern")).as("la forma che legge il server").isEqualTo(SetFields.WEIGHT_PATTERN);
         assertThat(attr(load, "maxlength")).isEqualTo(String.valueOf(app.hybrx.dto.TextLimits.SET_WEIGHT));
         assertThat(attr(load, "title")).as("la frase per chi sbaglia").contains("virgola");
-        assertThat(attr(load, "value")).as("il valore resta col punto").isEqualTo("61.25");
+        // Nella forma della lingua, come il numero del piano sopra (26/09, ridisegno): deve passare il
+        // pattern, o il browser fermerebbe l'uscita dal campo su un valore che l'atleta non ha toccato.
+        assertThat(attr(load, "value")).as("il valore con la virgola, come il piano").isEqualTo("61,25")
+                .matches(SetFields.WEIGHT_PATTERN);
         assertThat(attr(load, "min")).isNull();
         assertThat(attr(load, "step")).isNull();
     }

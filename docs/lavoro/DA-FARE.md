@@ -1002,7 +1002,8 @@ solo caricando a mano il `.FIT`.
 
 **Stato:** in corso dal 25/09: **il primo taglio, la pagina C, è fatto** (sotto), **il secondo, la
 home, il 26/09** (sotto anche lui), **il terzo, l'agenda, lo stesso giorno** (sotto), **e la prima metà
-del quarto, le schede (4a), lo stesso giorno** (sotto). Prossimo: il tracker (4b). In lista il 25/09 con la
+del quarto, le schede (4a), lo stesso giorno** (sotto), **e la seconda metà, il tracker (4b), lo stesso
+giorno** (sotto: prima i difetti, poi il ridisegno). Prossimo: lo storico e le attività (5). In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
 mi piace molto»*, e subito dopo il mock di tutta l'applicazione, *«più user friendly, gradevole
@@ -1035,7 +1036,8 @@ che è la pagina dove il guadagno si vede di più (da circa 4.800 punti di altez
 - **Le funzioni nuove** che il mock disegna (segnate «Nuovo» in `SCHERMATE.md`): una per una, e
   nessuna di rimbalzo con il ridisegno.
 - **«Termina allenamento» in basso** nel tracker, contro lo spostamento in alto chiesto da Davide: il
-  mock lo rende possibile mettendo il recupero dentro l'esercizio. Si decide con lui.
+  mock lo rende possibile mettendo il recupero dentro l'esercizio. Si decide con lui. (Il 4b ha preso il
+  default: «Termina» resta in alto e il recupero sopra la barra; è D2 sotto.)
 
 **Se non si fa.** L'applicazione resta com'è: funziona, ma ogni pagina si apre con un paragrafo di
 istruzioni, i moduli stanno dentro le pagine, e la home si scorre per quindici riquadri.
@@ -1235,8 +1237,15 @@ i difetti che perdevano dati o rompevano la pagina, ognuno riprodotto sull'app d
 premessa falsa di S-159), la virgola che faceva 625 di 62,5, un recupero da 20 s che fermava la spunta, il
 recupero che partiva su una spunta rifiutata e continuava dopo «Termina», una seduta chiusa o sparita
 sotto la pagina, «Rimuovi esercizio» che raddoppiava la pagina, la data e la durata respinte, il rifiuto
-del coach che non si vedeva, la domanda di fine seduta senza la scheda. Il ridisegno (la testata, i
-dischi, il riepilogo) è il passo dopo.
+del coach che non si vedeva, la domanda di fine seduta senza la scheda.
+
+**E il ridisegno, fatto lo stesso giorno** (`docs/DECISIONI.md`, 2026-09-26 (6)): `/sessions/{id}` come le
+schermate 11 e 10 dove le richieste scritte non dicono altro. La testata con l'occhiello, il nome una
+volta, il tempo grande, «3 / 15 serie» e la barra, in corso e finita; il disco con il numero su ogni
+esercizio e nel riepilogo (1..N di seguito, D8); la carta «La seduta», con «Elimina» in fondo a seduta
+finita; il riepilogo come righe, con un segno per serie; la spunta alta come le scatole; il carico nella
+scatola con la virgola della lingua; i segni del tracker che si leggono con volt nel chiaro. La 11b, il
+foglio della serie, non è portata (D3).
 
 **In lista dopo i difetti del tracker (4b)**, con il perché e il «se non si fa»:
 - **Una sessione HTTP scaduta mette la pagina di accesso dentro alla carta.** È la forma di P8 fuori dal
@@ -1256,6 +1265,46 @@ dischi, il riepilogo) è il passo dopo.
   che resta tolto, solo in quel caso raro.
 - **Due carichi sbagliati sono due frasi uguali**, sotto la griglia, senza il numero della serie (i campi
   sono segnati in rosso). *Se non si fa:* con più campi sbagliati si cerca il rosso invece di leggerlo.
+
+**In lista dopo il ridisegno del tracker (4b)**: le domande del taglio, con il default preso senza
+fermarsi, il perché e il «se non si fa».
+- **D1, la testata ferma mentre si scorre** (Davide), come nel mock 11. Non ferma: con la pillola del
+  recupero e la barra sarebbero tre oggetti fermi - *«non mi piace molto che si sovrappongono timer e
+  chiudi allenamento»* - e a 360 punti la testata del mock è alta 150 su 640 utili. *Se non si fa:* il
+  tempo e le serie fatte si vedono tornando in cima, come prima.
+- **D2, «Termina» fermo in basso e il recupero dentro all'esercizio** (Davide), come nel mock 11. No:
+  *«sposta fine allenamento o termina in alto»* e *«altrimenti devo vedere timer sopra, scomodo»*; e un
+  recupero dentro alla carta si azzererebbe a ogni spunta (la carta si scambia). *Se non si fa:* resta
+  com'è, «Termina» sotto «Quando si è svolto» e la pillola sopra la barra.
+- **D3, il foglio della serie (11b)**, con − e + da 2,5 kg e il recupero a pastiglie (Davide). Non
+  portato: cambierebbe il gesto centrale (si scrive nella riga e si salva uscendo dal campo), il recupero
+  a valori fissi è Nuovo, e il passo di 2,5 kg è una regola di allenamento. *Se non si fa:* le serie si
+  correggono scrivendo nelle scatole, come oggi.
+- **D4, «il 2 di 5» accanto a «Esercizi» e la serie dopo accesa** (Davide). Fuori: uno stato nuovo da
+  calcolare. *Se non si fa:* l'esercizio in corso lo dice la carta aperta, e la serie dopo si trova per
+  la spunta spenta.
+- **D5, il conto «2 / 3» di un esercizio** (Davide). Fuori: *«togli il numero di fianco ai titoli»*. La
+  domanda è se lo vuole in coda a una riga piccola sotto il nome. *Se non si fa:* il conto di un
+  esercizio si legge dalle spunte.
+- **D6, il disco pieno nell'accento sull'esercizio aperto** (Luca). Tenue come la scheda: *«quindici
+  dischi pieni gridano»*. *Se non si fa:* l'esercizio aperto si riconosce perché è aperto.
+- **D7, il punto che pulsa accanto a «In esecuzione»** (Luca). Fermo: *una pillola che pulsa sopra a una
+  seduta di un'ora è un difetto, non un avviso*. *Se non si fa:* niente si muove nella testata tranne il
+  tempo.
+- **D9, sulla seduta finita: il volume, il confronto con la volta prima, «Carichi saliti», Condividi e il
+  `⋯`** (Luca, Davide). Nuovi: conti nuovi e una porta nuova. *Se non si fa:* il riepilogo dice cosa si è
+  fatto, non quanto rispetto all'altra volta; si condivide dallo storico.
+- **D11, la spunta 56 × 56 del mock**. È 44 × 56 (la faccia 52 e il fianco della tessera 4): alta come le
+  scatole, larga come la sua colonna, perché allargarla stringerebbe le tre scatole e «102,5» non starebbe
+  intero a 360. *Se non si fa:* resta 44 di larghezza, che è la misura di un bersaglio.
+- **Il campo del carico nel foglio della scheda scrive ancora «62.5»** (il punto), sotto una scheda che
+  legge «62,5»: il 26/09 il valore nella forma della lingua è stato deciso per la scatola del tracker, e il
+  foglio (e la creazione guidata) sono un altro modulo, con `TypedSheet` che rimanda indietro quello che
+  era scritto. Il server legge l'una e l'altra. *Se non si fa:* nel foglio lo stesso carico è scritto col
+  punto, e si salva uguale.
+- **La barra delle serie è un `<progress>`** disegnato con le pseudo-parti di Chromium, Safari e Firefox;
+  provato solo in Chromium. *Se non si fa:* su un iPhone la barra potrebbe avere l'aspetto di sistema;
+  il ripiego è un `<svg>` con la larghezza come attributo.
 
 **Quarto taglio, prima metà (4a), fatto il 26/09: le schede.** `/plans` come la schermata 06 dove le
 richieste scritte non dicono altro: la testata con una riga, «Crea una nuova scheda» sotto, le schede
@@ -1303,7 +1352,9 @@ da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche
 - **Volt nel chiaro sul foglio della scheda**: la freccia della piega e il bordo dell'esercizio aperto
   sono giallo chiaro su bianco, quasi invisibili (`--accent` e `--accent-line`). La correzione tocca i
   gettoni dell'accento di un pezzo del foglio condiviso col tracker. *Se non si fa:* con volt nel chiaro
-  l'esercizio aperto si distingue poco da quelli chiusi.
+  l'esercizio aperto si distingue poco da quelli chiusi. (Nel tracker i segni sono in `--accent-text` dal
+  26/09, taglio 4b: l'anello e il bordo della pillola, il fuoco, la serie fatta, il filo della carta fatta,
+  il segno del coach, la barra e il punto. Resta il foglio della scheda.)
 - **I record della palestra scrivono «62.5 kg»** (`GymRecord.loadAsWritten`, `RecordMeasure.format`)
   mentre la scheda, il tracker e il trend scrivono «62,5»: la riga di un record la scrive il servizio
   senza una lingua, e va anche allo strumento del coach. Va fatto con la pagina dei record (taglio 8),
@@ -1355,7 +1406,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
-| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda e le schede (4a) anche (26/09)**, poi il tracker (4b: i suoi difetti fatti il 26/09, il ridisegno dopo). Da decidere: il menu; quello che i mock 01, 03 e 06-08 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
+| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a) e il tracker (4b) anche (26/09)**, poi lo storico e le attività (5). Da decidere: il menu; quello che i mock 01, 03, 06-08 e 10-11b propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

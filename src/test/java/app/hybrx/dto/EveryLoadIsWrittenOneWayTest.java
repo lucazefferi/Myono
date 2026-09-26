@@ -20,8 +20,9 @@ import org.junit.jupiter.api.Test;
  * <p>La scheda in lettura stampava {@code 60.00} - il numero com'è nella colonna - mentre sotto lo
  * stesso esercizio il foglio del trend scriveva «62,5 kg» e il coach «sali di 2,5 kg». Decisione del
  * 26/09 (D14 del piano del taglio 4a, critica del server E1): il testo che si legge prende la virgola
- * della lingua, come il trend, il coach e SPECIFICA RF-14; il punto resta solo nel {@code value} di un
- * campo {@code type="number"}, che lo vuole così qualunque sia la lingua ({@link #theFieldValueKeepsThePoint}).
+ * della lingua, come il trend, il coach e SPECIFICA RF-14. Dal ridisegno del tracker (26/09) anche il
+ * {@code value} della scatola del carico, che è un campo di testo: «62,5» sotto il «62,5» del piano. Il
+ * punto resta nel campo del foglio della scheda ({@link #theSheetFieldKeepsThePoint}).
  *
  * <p>La forma è quella di {@code NoteAgeingTest}: la regola vive in più metodi, e questa prova li tiene
  * in riga passando gli stessi valori a tutti - non un grep di {@code stripTrailingZeros}, che non
@@ -46,7 +47,7 @@ class EveryLoadIsWrittenOneWayTest {
         TEXTS.put("WorkoutSetLogView.describeActual", (kg, locale) -> kgOf(log(kg).describeActual(locale)));
         TEXTS.put("WorkoutSetLogView.plannedWeightForDisplay", (kg, locale) ->
                 log(kg).plannedWeightForDisplay(locale));
-        TEXTS.put("WorkoutSetLogView.weightForDisplay", (kg, locale) -> log(kg).weightForDisplay(locale));
+        TEXTS.put("WorkoutSetLogView.weightForInput", (kg, locale) -> log(kg).weightForInput(locale));
         TEXTS.put("WorkoutExerciseLogView.topWeight", (kg, locale) ->
                 exercise(kg, null).topWeight(locale));
         TEXTS.put("WorkoutExerciseLogView.coachRaiseLabel", (kg, locale) ->
@@ -56,7 +57,7 @@ class EveryLoadIsWrittenOneWayTest {
     }
 
     private static WorkoutSetLogView log(BigDecimal kg) {
-        return new WorkoutSetLogView(UUID.randomUUID(), (short) 1, "8", kg, null, "8", kg, null, true);
+        return new WorkoutSetLogView(UUID.randomUUID(), "8", kg, null, "8", kg, null, true);
     }
 
     private static WorkoutExerciseLogView exercise(BigDecimal kg, BigDecimal raise) {
@@ -88,16 +89,14 @@ class EveryLoadIsWrittenOneWayTest {
     }
 
     /**
-     * Il valore di un campo {@code number} vuole il punto in ogni lingua, e niente zeri di coda: il
-     * campo del tracker e quello del foglio della scheda (verifiche del taglio 4a, 26/09: il foglio
-     * scriveva «60.00», e con la virgola il browser butterebbe il valore - che il salva leggerebbe
-     * come un campo svuotato).
+     * Il campo del foglio della scheda tiene il punto in ogni lingua, e niente zeri di coda
+     * (verifiche del taglio 4a, 26/09: scriveva «60.00»). Il server legge virgola e punto; la
+     * scatola del tracker, dal 26/09, scrive con la virgola della lingua (sopra, in {@code TEXTS}).
      */
     @Test
-    @DisplayName("il valore di un campo è «62.5» in ogni lingua, nel tracker e nel foglio della scheda")
-    void theFieldValueKeepsThePoint() {
+    @DisplayName("il valore del campo del foglio della scheda è «62.5» in ogni lingua")
+    void theSheetFieldKeepsThePoint() {
         Map<String, java.util.function.Function<BigDecimal, String>> fields = new LinkedHashMap<>();
-        fields.put("WorkoutSetLogView.weightForInput", kg -> log(kg).weightForInput());
         fields.put("PlanSetView.weightForInput", kg ->
                 new PlanSetView(UUID.randomUUID(), (short) 1, "8", kg, null).weightForInput());
         fields.forEach((name, field) -> {

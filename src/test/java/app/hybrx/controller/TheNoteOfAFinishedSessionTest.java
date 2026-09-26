@@ -131,7 +131,7 @@ class TheNoteOfAFinishedSessionTest {
     }
 
     private static WorkoutSessionView workout(Instant finishedAt, String notes) {
-        WorkoutSetLogView set = new WorkoutSetLogView(UUID.randomUUID(), (short) 1,
+        WorkoutSetLogView set = new WorkoutSetLogView(UUID.randomUUID(),
                 "8", null, (short) 90, "8", null, (short) 90, true);
         WorkoutExerciseLogView exercise = new WorkoutExerciseLogView(UUID.randomUUID(),
                 "Panca piana", null, null, false, null, false, List.of(set));

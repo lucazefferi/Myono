@@ -104,8 +104,11 @@ class TheRestStartsByItselfTest {
 
         // E la pista dietro all'arco e' l'accento spento, non una riga di grigio: con --line-soft -
         // sei centesimi di bianco sul tema scuro - l'anello sembrava pieno per meta' recupero e poi
-        // finiva di colpo, cioe' il contrario di uno che si svuota.
-        assertThat(anello).contains("color-mix(in srgb, var(--accent)");
+        // finiva di colpo, cioe' il contrario di uno che si svuota. Su --accent-text, l'arco e la
+        // pista, dal 26/09: con volt nel chiaro l'accento pieno era giallo chiaro su una pillola
+        // bianca, e il vuoto che avanza non si vedeva (critica della pagina al ridisegno, E8).
+        assertThat(anello).contains("conic-gradient(var(--accent-text)")
+                .contains("color-mix(in srgb, var(--accent-text)");
         assertThat(anello).doesNotContain("var(--line-soft)");
     }
 
@@ -123,8 +126,10 @@ class TheRestStartsByItselfTest {
         assertThat(js).contains("modulo ? modulo.dataset.exerciseName : null");
 
         // Il numero della serie ce l'ha solo la riga, e l'aria-label non si legge con
-        // un'espressione regolare per ricavarlo.
-        assertThat(tracker).contains("data-set-n=${set.position()}");
+        // un'espressione regolare per ricavarlo. Che sia il numero che si vede accanto alla serie lo
+        // dice la pagina resa, non il sorgente: TheExerciseCardHeadTest.theSetsCountFromOne (dal
+        // 26/09 e' il posto nell'elenco, non la posizione salvata, che la vista non porta piu').
+        assertThat(tracker).contains("data-set-n=");
         assertThat(js).contains("premuto.dataset.setN");
 
         // E i due stanno in due posti diversi della pillola: il nome nell'occhiello, la serie

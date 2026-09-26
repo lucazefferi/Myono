@@ -306,6 +306,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (2) — La home è la pagina 01 del mock: l'anello con le sue parole, i numeri, «Oggi», la settimana
 - 2026-09-26 (3) — L'agenda è la pagina 03 del mock: le righe, la scheda della seduta come il foglio 03b, e la seduta nuova nel foglio di /programmazione
 - 2026-09-26 (4) — Le schede sono le pagine 06, 07 e 08 del mock: la libreria a righe, tre strade per una scheda nuova, la scheda che si legge con i suoi numeri e si modifica anche senza script
+- 2026-09-26 (6) — Il tracker è la pagina 11 del mock, e il riepilogo la 10: la testata con il tempo e la barra, il disco sull'esercizio, «La seduta», un segno per serie
 
 ### Mobile e integrazioni
 
@@ -21580,3 +21581,161 @@ garanzia - una serie non fatta non si legge come fatta - è ora
 rosse (il registro del lavoro); ognuna toglie una correzione o la storce, e le prime di ogni difetto sono la
 prova vista rossa senza la sua correzione. Una era verde al primo giro - il modulo senza `data-refused`, cioè
 il 422 muto -: la prova ora guarda la frase sul modulo, e rifatta è rossa.
+
+## 2026-09-26 (6) — Il tracker è la pagina 11 del mock, e il riepilogo la 10: la testata con il tempo e la barra, il disco sull'esercizio, «La seduta», un segno per serie
+
+La seconda metà del taglio 4b (`docs/lavoro/mock-mobile/PIANO.md`, DA-FARE §23), dopo i difetti della
+sezione (5): il ridisegno di `/sessions/{id}`, in corso e finita, **senza cambiare un gesto**. La spunta,
+il salvataggio all'uscita dal campo, il recupero che parte da solo, il contatore e la carta che si scambia
+da sola sono quelli di prima, con le stesse classi-gancio; nessuna riga di `app.js` è cambiata. Il piano è
+stato attaccato da due scettici (la pagina; il server, le prove e i documenti) e le critiche accolte; dove
+una richiesta scritta di Davide o di Luca contraddiceva il mock ha vinto la richiesta, e dove non c'era
+richiesta la scelta più conservativa, con la domanda in DA-FARE §23.
+
+**Prima.** La carta in cima aveva il titolo con «3 / 12 serie» in una pastiglia accanto, poi il
+contatore con un occhiello che ripeteva il nome della scheda («In esecuzione · Forza B — tirata»), il
+tempo a 38 punti, e sotto il paragrafo *«In corso — modifica quello che differisce dal piano man mano che
+vai avanti»*. Le carte degli esercizi avevano il nome e basta, e le serie erano numerate dalla loro
+posizione salvata. La spunta era alta 44 in una fila di scatole da 56. Nella scatola del carico il valore
+era col punto, «62.5», sotto il «62,5» del piano. A seduta finita: la stessa carta con «Allenamento
+terminato.», «Cosa hai fatto» con «62 min» accanto al titolo e il nome in fila con il massimo, e in fondo
+una carta senza titolo con la nota, «Chiedi al coach», **«Elimina questo allenamento» e sotto il
+riepilogo del coach**. Con volt nel tema chiaro l'anello del recupero, il filo della carta fatta, il segno
+del coach, il fuoco da tastiera e la tinta della serie fatta erano giallo chiaro su bianco (la critica
+della pagina, E8).
+
+**Ora.**
+- **La testata, un markup e due stati** (`.session-top`): l'occhiello con lo stato - un punto fermo e «In
+  esecuzione», o la spunta e «Terminato» (`session.finishedBadge`, accorciata) -, il nome della scheda una
+  volta sola, e sotto una griglia: **il tempo a 46 punti**, a destra **«3 / 15» e «serie»**, sotto **la
+  barra** a tutta riga, poi la riga piccola («Da quando hai iniziato…», o «Durata» a seduta finita). Il
+  paragrafo sotto il titolo se n'è andato: il titolo e una riga, come ogni testata del mock. Sotto restano
+  «Quando si è svolto» e, a seduta aperta, «Termina» ed «Elimina».
+- **I numeri e la barra sono un frammento solo** (`setsCounter(oob)`), che la testata disegna e la carta
+  porta con sé fuori banda a ogni spunta: *«quando spunto una serie si deve aggiornare anche il numero di
+  serie»*. `oob` è un **parametro**, non una variabile del modello (critica della pagina, rischio 1): htmx
+  estrae gli elementi fuori banda anche annidati, e una risposta con il tracker intero che portasse il
+  segnale nel modello faceva sparire contatore e barra dalla pagina (simulato dallo scettico). La barra è un
+  `<progress>` (la CSP non ammette `style=`), con il massimo almeno 1 - `max="0"` è una barra indeterminata
+  che scorre avanti e indietro - e `aria-hidden`, perché «3 / 15 serie» è già testo.
+- **Il disco con il numero su ogni esercizio**, 40 punti nell'accento tenue, la stessa regola del disco
+  della scheda in lettura (`.plan-read-index, .session-exercise-n`). Il numero viene dal ciclo della pagina,
+  e per la carta scambiata a una spunta dal controller (`exerciseNumber` in `answerWithCard`): la carta sola
+  non sa dove sta, e sulla terza carta la risposta l'avrebbe rimessa senza il suo «3». **L'esercizio fatto
+  si spegne e il disco tiene il numero**, mai una spunta: *«la spunta accanto al nome non mi piace tanto»*.
+- **Le serie si numerano 1..n nell'elenco** (`setStat.count`), e così `data-set-n` e la pillola che scrive
+  «Serie 2». La posizione salvata non c'è più nella vista (`WorkoutSetLogView.position` era letto solo da lì).
+- **Nella scatola il carico si scrive come si legge**: «62,5» in italiano, come il numero del piano sopra
+  (deciso il 26/09, con il ridisegno). Il campo era diventato di testo nella sezione (5) e il valore era
+  rimasto col punto; il server legge virgola e punto, quindi salvare senza toccarla non cambia il carico
+  (`TheLoadInTheBoxSavesAsItWasTest`, sul servizio vero: la carta resa, i campi presi dal markup come li
+  manda il browser, il salvataggio). `WorkoutSetLogView` ha un metodo solo per il carico nella scatola,
+  `weightForInput(Locale)`: quello col punto e `weightForDisplay` (della tabella in lettura, tolta nella
+  (5)) se ne sono andati.
+- **La spunta è alta come le scatole**: la faccia 52 e il fianco della tessera 4 fanno i 56 della scatola,
+  appoggiata in alto come lei; larga 44 come la sua colonna, perché allargarla stringerebbe le scatole.
+  **Premuta tiene il fianco**: prima l'ombra del bagliore sostituiva quella della tessera, e la spunta
+  affondava di quattro punti sotto il dito, mentre i bottoni qui non si muovono alla pressione. Adesso è la
+  tessera di un bottone pieno (`--solid: var(--accent)`, la faccia metallica).
+- **La carta «La seduta»** chiude la pagina: il titolo, la nota con il suo bottone (*«rimetti il tasto per
+  salvare la nota»*), la casella del coach. A seduta finita l'ordine è quello del mock: la nota, **il
+  riepilogo del coach**, «Chiedi al coach», **e «Elimina» in fondo** - quello che distrugge sta in fondo; il
+  riepilogo stava sotto «Elimina».
+- **Il riepilogo come righe** (la pagina 10): il disco con il numero, **1..N di seguito** (D8, deciso: un
+  «1, 3» si legge come un difetto, e dopo «Termina» le carte non si vedono per confrontare), il nome che va a
+  capo, a destra «max 62,5 kg» largo quanto il testo, e sotto, al rientro del disco, **un segno per serie
+  fatta** anche quando sono uguali, la nota, il commento del coach e «Trend carichi». Niente minuti accanto
+  a «Cosa hai fatto»: la durata la dice la testata (`WorkoutSessionView.minutes()` e `session.recap.minutes`
+  se ne sono andati).
+- **I segni si leggono con volt nel chiaro**: l'anello del recupero e la sua pista, il bordo della pillola
+  a recupero finito, il fuoco da tastiera della spunta e della carta, la tinta e il bordo della serie fatta,
+  il filo della carta fatta, il segno del coach, la barra e il punto della testata sono in
+  `--accent-text`, che nel chiaro si scurisce (nello scuro è l'accento stesso). Il pieno della spunta
+  premuta resta l'accento: è un pieno.
+- **I bersagli**: «+30s» e «Salta» restano disegnati a 36 (la pillola resta alta 60) e prendono 44 punti con
+  uno pseudo-elemento trasparente; i `btn-sm` (le gambe pesanti, il carico alzato) disegnati a 40 e presi a
+  44. Misurati col dito a 360 e 390 con `elementFromPoint`: la spunta 44 × 52 (più il fianco), la freccia
+  della carta 46, «Trend carichi», «Chiedi al coach», «Rimuovi esercizio», «Termina», «Elimina» e la freccia
+  della casella 44.
+- **P13, un carico lungo tagliato nella scatola a 360** (critica della pagina, E7): lo spazio per il numero
+  era 50 punti e «102,5» ne misura 53,1, «61,25» 53,3 (19 punti, peso 650): uscivano «102,». Sotto i 380
+  punti l'imbottitura di lato scende da 6 a 2, e lo spazio è 58; a 390 era 60 e resta.
+- **La parola sotto «3 / 15» è contata anche in inglese** (E10): `{0,choice,0#sets|1#set|1<sets}`, perché
+  un `choice` che parte da `1#` dice «0 / 0 set» su una seduta senza serie.
+
+**Perché contro il mock, punto per punto.**
+- **La testata non è ferma** mentre si scorre (D1): con la pillola del recupero e la barra sarebbero tre
+  oggetti fermi, *«non mi piace molto che si sovrappongono timer e chiudi allenamento»*; a 360 la testata
+  del mock è alta 150 su 640 utili.
+- **«Termina» resta in alto e il recupero resta la pillola sopra la barra** (D2): *«sposta fine
+  allenamento o termina in alto, sotto a quando si è svolto»*, *«altrimenti devo vedere timer sopra,
+  scomodo»*; e un recupero dentro alla carta si azzererebbe a ogni spunta, perché la carta si scambia
+  (`templates/CLAUDE.md`, «chi lo rimpiazza, e quando?»).
+- **La 11b, il foglio della serie, non c'è** (D3): cambierebbe il gesto centrale - si scrive nella riga e si
+  salva uscendo, *«se cambio il valore si deve aggiornare automaticamente»* -, il recupero a pastiglie è
+  Nuovo e il passo di 2,5 kg del − e + è una regola di allenamento, di Davide.
+- **Niente «0 / 3» sulla riga del nome** (D5): *«togli il numero di fianco ai titoli»*, *«una riga di titolo
+  ha una cosa sola da dire, e quella cosa è il nome»*. Niente riga piccola «3 × 8 · 60 kg»: *«4x8 non è
+  vero»*. E nel riepilogo un segno per serie e non «8 × 60 · 8 × 62,5» in una riga: *«ogni serie deve essere
+  esplicita anche se sono uguali»*.
+- **Il punto non pulsa** (D7): *una pillola che pulsa sopra a una seduta di un'ora è un difetto, non un
+  avviso*. **Il disco è tenue** anche sull'esercizio aperto (D6), come la scheda del 4a.
+- **Tre colonne con il numero del piano sopra** e non due: *«devo vedere semplicemente la input vuota, e
+  questo vale per tutti i campi»*, *«è importante sapere quante ripetizioni sono da fare e quante ne ho fatte
+  realmente»*. **La nota, «Trend carichi» e «Chiedi al coach» restano nella carta** come campo e bottoni, e
+  data e durata nella piega in cima, non righe che aprono un foglio (D10).
+- **Fuori perché Nuovi** (D4, D9): «il 2 di 5» e la serie dopo accesa; il volume, il confronto con la volta
+  prima, «Carichi saliti», Condividi e il `⋯` sulla seduta finita. La data con l'ora come occhiello della 10
+  non c'è: la data sta nella piega, e due posti per la stessa data si allontanano.
+
+**Cambiamenti da sapere.**
+- La testata è più bassa: a 360 punti, con le gambe pesanti, da 360 a 318 punti, e la prima spunta da 1613 a
+  1581 (a 390: 341 → 299, 1535 → 1503). La pagina in corso è più lunga di 73 punti a 360: otto punti per
+  riga di serie, la spunta più alta.
+- **La carta della home con l'allenamento aperto non cambia**: le classi del contatore (`.session-counter`,
+  `-time`, `-eyebrow`) sono anche sue, e ogni regola nuova sta sotto `.session-top`; misurata prima e dopo,
+  alta 107 con il tempo a 38 punti, uguale. `/connections` (`.status`) uguale. Le due regole nude del
+  contatore finito (il bordo e l'occhiello) se ne sono andate, la terza è sotto `.session-top`.
+- **Il dito, prima e dopo** (8081 con il jar della (5), 8080 con il ridisegno; 360 e 390): la spunta con la
+  pillola e «Serie 1», la grazia, «+30s» da 88 a 118, la seconda spunta con «Serie 2», un campo lasciato che
+  dice «Esercizio salvato», la spunta tolta che spegne la pillola, «Salta», lo schermo congelato 20 s (73 al
+  risveglio, atteso 73), la piega: uguali. «Termina» annullato lascia il recupero acceso; confermato lo
+  spegne, un tracker solo, lo scorrimento fermo.
+- **P11 non si riproduce** (il margine sotto la pillola, lasciato al ridisegno dalla (5)): scorsa in fondo
+  con il recupero acceso, a 360 e 390 per 800, la casella del coach sta a 290-341 e l'ultimo comando della
+  pagina (i collegamenti del piè di pagina) finisce a 586, la pillola comincia a 640: non copre niente, perché
+  il piè di pagina tiene già in fondo il posto della barra. Non si aggiunge niente.
+
+**Non fatto, di proposito** (in DA-FARE §23 con il «se non si fa»): D1-D7, D9, D11 qui sopra; **il campo del
+carico nel foglio della scheda** scrive ancora «62.5» (la decisione era sulla scatola del tracker, e il
+foglio è un altro modulo, con `TypedSheet`); **la barra `<progress>` è provata solo in Chromium** (Safari su
+iPhone no; il ripiego è un `<svg>` con la larghezza come attributo).
+
+**Le prove.** Nuove, viste rosse prima del codice: `TheTrackerHeadTest` (la testata resa dal controller vero,
+in corso, finita e senza serie; un `id` di numeri e uno di barra nella pagina con tre carte; la risposta a una
+spunta resa per nome di vista con i due passeggeri e solo loro; la testata che non viaggia fuori banda nemmeno
+con `oobCounter` nel modello; il punto fermo; e **la guardia delle classi condivise**: ogni selettore che nomina
+`.status`, `.session-counter*`, `.session-sets*`, `.session-meter` o `.session-live*` fuori da un elenco chiuso
+di quelli di prima sta sotto `.session-top`, con la prova della guardia), `TheExerciseCardHeadTest` (il disco
+1..n, **la terza carta** che dice ancora «3» nella risposta a una spunta, le serie 1..n uguali a `data-set-n`,
+niente spunta nel disco della carta fatta, niente numero sulla riga del nome, i ganci di `app.js`, la griglia
+della `summary`), `AFinishedWorkoutReadsTest` (l'ordine fino a «Elimina» in fondo, quattro serie uguali in
+quattro segni, 1..N con un esercizio non fatto in mezzo, niente minuti né volume),
+`TheLoadInTheBoxSavesAsItWasTest` (sopra), `TheTrackerTakesAFingerTest` (la spunta e ogni regola che la
+nomina, la premuta che tiene il fianco, «+30s» e «Salta», i `btn-sm`, lo spazio del carico a 360, i segni in
+`--accent-text`). Riscritte con la ragione nuova: `TrackerSetRowTest` (la spunta alta come le scatole, il
+valore nella lingua), `TheRestStartsByItselfTest` (l'anello in `--accent-text`; il numero della serie lo dice
+la pagina resa), `SessionCounterTest` (il tempo fermo è la durata registrata, dopo che i minuti del
+riepilogo se ne sono andati; il markup del contatore si rende in `TheTrackerHeadTest`),
+`AnExerciseSaysItIsDoneTest` (il filo in `--accent-text`), `EveryLoadIsWrittenOneWayTest` (la scatola del
+tracker fra i testi con la virgola; il punto resta nel foglio della scheda),
+`EveryTrackerFieldValidatesOnItsWayOutTest` (il valore «61,25», che passa il `pattern`),
+`TheHomeRowsFollowThePaletteTest` (le classi nuove), `WeekVerdictWordingTest` (la parola contata con 0, 1 e
+15). **Trentadue mutazioni** in una copia del ramo, una alla volta, tutte rosse (il registro del lavoro): il
+passeggero sullo stesso tag e la barra fuori dal frammento, `hx-swap-oob` sulla testata o letto dal modello,
+`exerciseNumber` tolto o sbagliato di uno, `data-set-n` dall'indice, la pillola dentro al tracker, il
+riepilogo con il buco, le serie raccolte, il riepilogo del coach dopo «Elimina», i minuti, la spunta nel disco,
+il conto sul nome, un gancio tolto, `max="0"`, il paragrafo di prima, `style=` sulla barra, la scatola col
+punto, «0 / 0 set», la regola nuda sul tempo, il punto che pulsa, la barra in `--accent`, la spunta a 44 da una
+regola scritta dopo e senza fianco da premuta, «+30s» a 44 o senza bersaglio, i `btn-sm` senza bersaglio, la
+scatola a 360 con 6 di lato, la serie fatta e l'anello in `--accent`, i segni sotto il disco.

@@ -31,13 +31,31 @@
         The coach could not answer.
     </div>
 
-    <div class="card">
-        <div class="card-top">
-            <h1 class="page-title" th:text="${workout.planName()}">Push Day</h1>
-            <!--/* id, because a per-exercise swap updates this out of band: see exerciseCard. */-->
-            <span class="status" id="session-sets-done"
-                  th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
-        </div>
+    <!--/*
+      ---------- la testata: la pagina 11 del mock, un markup e due stati ----------
+
+      L'occhiello dice lo stato (in corso, con il punto; finita, con la spunta), il titolo il nome
+      della scheda UNA volta - stava anche nell'occhiello del contatore -, e sotto il tempo grande con
+      a destra le serie fatte e la barra. Il paragrafo "in corso, modifica quello che differisce dal
+      piano" se n'e' andato: il titolo e una riga, come ogni testata del mock.
+
+      La testata NON e' ferma mentre si scorre, come la vuole il mock: rimetterebbe tre oggetti fermi
+      - testata, pillola del recupero, barra - cioe' la cosa di cui Davide si e' lamentato ("non mi
+      piace molto che si sovrappongono timer e chiudi allenamento"). A 360 la testata del mock e' alta
+      150 punti su 640 utili. Il punto non pulsa: una pillola che pulsa per un'ora e' un difetto, non
+      un avviso (DA-FARE §23, D1 e D7).
+
+      Le classi del contatore (.session-counter, -time, -hint) sono anche della carta della home
+      (fragments/running-workout.html): le regole nuove stanno sotto .session-top, e
+      TheTrackerHeadTest tiene la guardia.
+    */-->
+    <div class="card session-top">
+        <p class="session-live" th:classappend="${workout.isFinished()} ? 'is-finished' : ''">
+            <span class="session-live-dot" aria-hidden="true" th:unless="${workout.isFinished()}"></span>
+            <span class="session-live-mark" aria-hidden="true" th:if="${workout.isFinished()}">&#10003;</span>
+            <span th:text="${workout.isFinished()} ? #{session.finishedBadge} : #{session.counter.running}">In esecuzione</span>
+        </p>
+        <h1 class="page-title" th:text="${workout.planName()}">Push Day</h1>
         <!--/*
           ---------- il contatore ----------
 
@@ -47,34 +65,33 @@
           Che cosa conta, esattamente: il tempo fra l'inizio della sessione e adesso - cioe' la stessa
           sottrazione che al termine diventa la durata registrata. Non e' un cronometro a parte che
           potrebbe dire una cosa diversa da quella che finisce nello storico: e' quella cifra, in
-          anticipo. Percio' se l'atleta corregge l'ora di inizio qui sopra, il contatore si sposta con
+          anticipo. Percio' se l'atleta corregge l'ora di inizio qui sotto, il contatore si sposta con
           lei, ed e' giusto cosi' - sta mostrando la durata che si sta per registrare.
 
-          Su una sessione finita non conta piu': mostra la durata definitiva e si ferma. Un numero che
-          cresce a scheda chiusa sarebbe una cifra su quanto e' rimasta aperta la pagina.
+          Su una sessione finita non conta piu': mostra la durata definitiva e si ferma, con sotto
+          "Durata". Un numero che cresce a scheda chiusa sarebbe una cifra su quanto e' rimasta aperta la
+          pagina.
 
           data-session-started e' l'inizio in millisecondi epoch. Sta in un attributo perche' il
           foglio dei messaggi non arriva a uno script e la CSP non ammette JavaScript in linea: il
           server dice quando, app.js dice quanto. Senza JavaScript resta scritto il valore stampato
           dal server, che a scheda finita e' gia' la risposta giusta.
+
+          Una griglia (.session-top .session-counter): il tempo a sinistra, i numeri delle serie a
+          destra, la barra a tutta riga sotto, poi la riga piccola. I numeri e la barra sono il
+          frammento setsCounter, lo stesso che viaggia con la carta a ogni spunta.
         */-->
         <div class="session-counter"
              th:classappend="${workout.isFinished()} ? 'session-counter-done' : ''"
              th:attr="data-session-started=${workout.startedAtEpochMs()},
                       data-session-running=${workout.isFinished()} ? null : 'yes'">
-            <span class="session-counter-eyebrow">
-                <span th:if="${workout.isFinished()}" th:text="#{session.counter.done}">Duration</span>
-                <span th:unless="${workout.isFinished()}" th:text="#{session.counter.running}">Running</span>
-                <span class="session-counter-plan" th:text="${workout.planName()}">Push Day</span>
-            </span>
             <!--/* Il valore stampato dal server e' quello che si vede prima che lo script parta, e
                  quello che resta se non parte affatto. */-->
             <span class="session-counter-time" data-session-clock
                   th:text="${workout.elapsedLabel()}">0:00:00</span>
+            <th:block th:replace="~{fragments/workout-tracker :: setsCounter(false)}"></th:block>
             <span class="session-counter-hint">
-                <span th:if="${workout.isFinished()}" th:text="#{session.finishedBadge}">
-                    Workout finished.
-                </span>
+                <span th:if="${workout.isFinished()}" th:text="#{session.counter.done}">Duration</span>
                 <span th:unless="${workout.isFinished() or workout.statedMinutes() != null}"
                       th:text="#{session.counter.hint}">
                     Since you opened this schedule. It is the duration that will be recorded.
@@ -87,10 +104,6 @@
                 </span>
             </span>
         </div>
-
-        <p class="muted" th:unless="${workout.isFinished()}" th:text="#{session.inProgress}">
-            In progress — edit anything that differs from the plan as you go.
-        </p>
 
         <!--/*
           When the training happened, and the ability to correct it.
@@ -207,49 +220,58 @@
 
       Asked for by Davide: at the end, a recap of the exercises done with their reps and weights.
       Only on a finished workout, and only the exercises that were actually trained - a recap that
-      lists what was skipped is the plan again, and the plan is above.
+      lists what was skipped is the plan again.
 
-      First on the page, because on a finished workout this is what the athlete opened it for - and
+      First after the head, because on a finished workout this is what the athlete opened it for - and
       since 25/09 the only account of the exercises: the per-exercise cards are not drawn once the
       workout is finished, and each exercise here carries its load trend and the coach's comment.
 
-      The top set is quoted per exercise because that is how a session is remembered - "panca, 3 per
-      8 a 60" - and it is what says at a glance whether the load went up.
+      La pagina 10 del mock, come righe: il disco con il numero, il nome (che va a capo: qui nessun
+      foglio lo mostra intero), a destra il massimo; sotto, un segno per serie fatta. Il numero va da 1
+      a N di seguito, come il mock: dopo «Termina» le carte non si vedono piu', e "1, 3" si legge come
+      un difetto - dov'e' il 2? Senza i minuti accanto a «Cosa hai fatto»: li dice la testata, e una
+      cosa detta una volta non si contraddice.
     */-->
     <section class="card session-recap" th:if="${workout.isFinished()}">
         <div class="card-top">
             <h2 th:text="#{session.recap.heading}">What you did</h2>
-            <span class="muted" th:if="${workout.minutes() != null}"
-                  th:text="#{session.recap.minutes(${workout.minutes()})}">62 min</span>
         </div>
 
         <p class="muted" th:if="${#lists.isEmpty(workout.exercisesTrained())}"
            th:text="#{session.recap.nothing}">Nothing was ticked off in this workout.</p>
 
         <ul class="recap-list" th:unless="${#lists.isEmpty(workout.exercisesTrained())}">
-            <li th:each="exercise : ${workout.exercisesTrained()}" class="recap-exercise">
+            <li th:each="exercise, ex : ${workout.exercisesTrained()}" class="recap-exercise">
                 <div class="recap-head">
+                    <span class="session-exercise-n" aria-hidden="true" th:text="${ex.count}">1</span>
                     <span class="recap-name" th:text="${exercise.exerciseName()}">Panca piana</span>
+                    <!--/* The top set, which is how a session is quoted - "max 62,5 kg": the word says
+                         which set the figure is (D12). */-->
                     <span class="recap-top" th:if="${exercise.topWeight(#locale) != null}"
                           th:text="#{session.recap.top(${exercise.topWeight(#locale)})}">
                         top 60 kg
                     </span>
                 </div>
-                <!--/* One chip per set done, in the order they were done. Chips rather than rows: four
-                     sets of "8 × 60 kg" as four rows is a table, and a table of four short facts is
-                     three lines of chrome for one line of content. */-->
-                <ul class="recap-sets">
-                    <li th:each="set : ${exercise.setsDone()}" class="recap-set"
-                        th:text="${set.describeActual(#locale)} ?: #{session.recap.done}">8 × 60 kg</li>
-                </ul>
-                <!--/* The athlete's own note, so the recap carries why as well as what. */-->
-                <p class="recap-note muted" th:if="${exercise.note() != null}"
-                   th:text="${exercise.note()}">Felt strong today.</p>
-                <!--/* Il commento del coach gia' scritto su questo esercizio resta leggibile: e'
-                     stato pagato, e nessun'altra parte della pagina lo dice. */-->
-                <div class="ai-feedback-body recap-coach" th:if="${exercise.aiFeedback() != null}"
-                     th:utext="${exercise.aiFeedback()}">Coach's comment.</div>
-                <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
+                <div class="recap-body">
+                    <!--/* UN SEGNO PER SERIE FATTA, nell'ordine in cui sono state fatte, anche quando
+                         sono uguali: "4x8 non e' vero perche' potrei avere 4 serie con ripetizioni
+                         diverse", "ogni serie deve essere esplicita anche se sono uguali". Il mock
+                         scrive "3 × 8": qui vince la richiesta. Segni e non righe: quattro serie di
+                         "8 × 60 kg" in quattro righe sono una tabella, tre righe di cornice per una
+                         riga di contenuto. */-->
+                    <ul class="recap-sets">
+                        <li th:each="set : ${exercise.setsDone()}" class="recap-set"
+                            th:text="${set.describeActual(#locale)} ?: #{session.recap.done}">8 × 60 kg</li>
+                    </ul>
+                    <!--/* The athlete's own note, so the recap carries why as well as what. */-->
+                    <p class="recap-note muted" th:if="${exercise.note() != null}"
+                       th:text="${exercise.note()}">Felt strong today.</p>
+                    <!--/* Il commento del coach gia' scritto su questo esercizio resta leggibile: e'
+                         stato pagato, e nessun'altra parte della pagina lo dice. */-->
+                    <div class="ai-feedback-body recap-coach" th:if="${exercise.aiFeedback() != null}"
+                         th:utext="${exercise.aiFeedback()}">Coach's comment.</div>
+                    <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
+                </div>
             </li>
         </ul>
     </section>
@@ -335,7 +357,8 @@
          25/09). Il trend e il commento del coach di ogni esercizio sono passati nel riepilogo. */-->
     <th:block th:unless="${workout.isFinished()}">
     <th:block th:each="exercise, ex : ${workout.exercises()}"
-              th:with="cardOpen=${ex.first or (openExerciseId != null and openExerciseId == exercise.id())}">
+              th:with="cardOpen=${ex.first or (openExerciseId != null and openExerciseId == exercise.id())},
+                       exerciseNumber=${ex.count}">
         <th:block th:replace="~{fragments/workout-tracker :: exerciseCard}"></th:block>
     </th:block>
     </th:block>
@@ -450,7 +473,20 @@
         At the end you will be asked which of these to keep in the schedule.
     </p>
 
-    <div class="card">
+    <!--/*
+      ---------- la seduta: la nota, il coach, e in fondo quello che distrugge ----------
+
+      Una carta con il suo titolo, «La seduta», come la sezione del mock 11 e 10. Le righe del mock che
+      aprono un foglio (nota, coach, «Quando e quanto») restano campi e bottoni: "rimetti il tasto per
+      salvare la nota", "box di testo qua per far capire che e' un posto di interazione con coach", e
+      la data e la durata stanno nella piega in cima, sotto a quando si e' svolto (DA-FARE §23, D10).
+
+      A seduta finita l'ordine e' quello del mock: la nota, il riepilogo del coach, «Chiedi al coach»,
+      e «Elimina» in fondo - quello che distrugge sta in fondo. Prima il riepilogo stava sotto
+      «Elimina».
+    */-->
+    <div class="card session-final">
+        <h2 th:text="#{session.card.heading}">The session</h2>
         <!--/*
           The session note, on its own form.
 
@@ -518,6 +554,18 @@
                     th:text="#{session.notes.save}">Save note</button>
         </form>
 
+        <!--/* The final analysis: generated once at "Termina Allenamento" and cached on the
+             session, so re-opening this page later never spends another call to show it again. */-->
+        <div class="ai-feedback ai-summary" th:if="${workout.isFinished()}">
+            <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
+            <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
+                 th:utext="${workout.aiSummary()}">Overall analysis.</div>
+            <p class="muted" th:if="${workout.aiSummary() == null}"
+               th:text="#{session.summary.unavailable}">
+                No comment available for this workout.
+            </p>
+        </div>
+
         <!--/*
           ---------- parlare con il coach di questo allenamento ----------
 
@@ -569,30 +617,20 @@
           stava il promemoria "in esecuzione": tornarci e' vedere che la cosa appena eliminata e'
           davvero sparita.
         */-->
-        <!--/* A seduta finita il comando resta qui, dov'era: la barra fissa c'e' solo mentre si
-             sta allenando, e un solo tasto distruttivo appiccicato in fondo allo schermo su un
-             allenamento gia' chiuso sarebbe una barra che esiste per eliminare. */-->
-        <!--/* La condizione sta su un blocco ATTORNO all'inclusione e non sullo stesso tag:
+        <!--/* A seduta finita il comando sta qui, in fondo alla carta: dopo il riepilogo del coach e
+             la casella, perche' quello che distrugge sta in fondo. Mentre ci si allena lo stesso
+             modulo sta nella testata, accanto a «Termina».
+
+             La condizione sta su un blocco ATTORNO all'inclusione e non sullo stesso tag:
              th:replace vale 100 e th:if 300, quindi sullo stesso elemento il frammento entra prima
              che la condizione decida - e il modulo comparirebbe anche a seduta aperta, dove c'e'
-             gia' nella barra fissa. Preso da FragmentPrecedenceTest, che e' li' per questo. */-->
+             gia' nella testata. Preso da FragmentPrecedenceTest, che e' li' per questo. */-->
         <th:block th:if="${workout.isFinished()}">
             <th:block th:replace="~{fragments/workout-tracker ::
                     deleteWorkout('mt-24', ${#messages.msg('history.delete')})}">
             </th:block>
         </th:block>
 
-        <!--/* The final analysis: generated once at "Termina Allenamento" and cached on the
-             session, so re-opening this page later never spends another call to show it again. */-->
-        <div class="ai-feedback ai-summary" th:if="${workout.isFinished()}">
-            <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
-            <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
-                 th:utext="${workout.aiSummary()}">Overall analysis.</div>
-            <p class="muted" th:if="${workout.aiSummary() == null}"
-               th:text="#{session.summary.unavailable}">
-                No comment available for this workout.
-            </p>
-        </div>
     </div>
 
 </div>
@@ -656,8 +694,10 @@
   the bottom bar stopped answering taps.
 
   Now a tick, a save, a note or the coach's raise sends back this card alone - about 8 KB. The one
-  thing outside it that changes, the sets counter in the header, is updated out of band. See
-  answerWithCard in WorkoutSessionController.
+  thing outside it that changes, the sets counter in the header (the numbers and the bar,
+  setsCounter), is updated out of band; and the card is told its number in the workout
+  (exerciseNumber), which a card on its own cannot know. See answerWithCard in
+  WorkoutSessionController.
 
   SOLO A SEDUTA APERTA. Il tracker a seduta finita non disegna le carte (e' «Cosa hai fatto»), e
   un'azione su una carta di una seduta chiusa sotto la pagina risponde con il tracker intero e
@@ -724,6 +764,14 @@
          th:attr="open=${cardOpen == false} ? null : 'open'"
          th:id="'session-exercise-' + ${exercise.id()}">
         <summary class="card-top session-exercise-head">
+            <!--/* IL DISCO CON IL NUMERO, come la scheda in lettura (.plan-read-index, 40 punti,
+                 l'accento tenue): dice l'ordine, che il nome da solo non dice. Sulla carta fatta si
+                 spegne con la testata e tiene il numero - mai una spunta: "la spunta accanto al nome
+                 non mi piace tanto", e il mock la rimetteva nel cerchio. Il numero arriva dal ciclo
+                 della pagina, o dal controller per la carta scambiata a una spunta (exerciseNumber in
+                 answerWithCard): la carta sola non sa dove sta. aria-hidden: il lettore di schermo
+                 legge il nome, e "3" da solo sarebbe una cifra in mezzo alle altre. */-->
+            <span class="session-exercise-n" aria-hidden="true" th:text="${exerciseNumber}">1</span>
             <h3 class="session-exercise-name">
                 <span th:text="${exercise.exerciseName()}">Panca piana</span>
                 <!--/* UN TONO PIU' BASSO NON SI SENTE. La carta spenta dice "fatto" a chi guarda e
@@ -957,10 +1005,12 @@
                 <span class="session-grid-h" th:text="#{plan.field.restShort}">Sec</span>
                 <span class="session-grid-h" aria-hidden="true"></span>
 
-                <th:block th:each="set : ${exercise.sets()}">
+                <th:block th:each="set, setStat : ${exercise.sets()}">
+                    <!--/* Il numero della serie e' il suo posto nell'elenco, 1..n: e' quello che si
+                         vede, e la pillola del recupero scrive "Serie 2" leggendo data-set-n. */-->
                     <span class="session-row-n"
                           th:classappend="${set.completed()} ? 'is-done' : ''"
-                          th:text="${set.position()}">1</span>
+                          th:text="${setStat.count}">1</span>
 
                     <!--/* Il numero del piano e' aria-hidden e accanto c'e' la stessa cosa detta a
                          parole - "Piano 8" - perche' un numerino solo, letto ad alta voce prima del
@@ -1002,8 +1052,13 @@
                          con la tastiera si perdeva e «62,5» diventava 625 - valido, sotto i 1000, e
                          salvato da solo all'uscita (26/09). La forma del carico la dice il pattern,
                          lo stesso che legge il server (SetFields.WEIGHT_PATTERN): virgola o punto,
-                         fino a 1000, due decimali al piu'. Il valore resta col punto; il title e' la
-                         frase che app.js mostra, e che il browser mostra senza script. */-->
+                         fino a 1000, due decimali al piu'. Il title e' la frase che app.js mostra, e
+                         che il browser mostra senza script.
+
+                         IL VALORE NELLA FORMA DELLA LINGUA, «62,5» in italiano, come il numero del
+                         piano sopra: col punto la scatola diceva «62.5» sotto un «62,5», lo stesso
+                         numero scritto in due modi (26/09). Il server legge tutti e due, quindi
+                         salvare senza toccarlo non cambia niente. */-->
                     <span class="session-cell"
                           th:classappend="(${set.completed()} ? 'is-done ' : '')
                                           + (${set.weightDiffers()} ? 'is-changed' : '')">
@@ -1019,7 +1074,7 @@
                                th:pattern="${T(app.hybrx.dto.SetFields).WEIGHT_PATTERN}"
                                th:maxlength="${T(app.hybrx.dto.TextLimits).SET_WEIGHT}"
                                th:title="#{plan.field.weightFormat}"
-                               th:value="${set.weightForInput()}"
+                               th:value="${set.weightForInput(#locale)}"
                                th:attr="aria-label=#{plan.field.weight}" data-autosave-field
                                th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
                                hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"
@@ -1064,8 +1119,8 @@
                          con un'espressione regolare per ricavarlo. */-->
                     <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}"
                             th:attr="aria-pressed=${set.completed()},
-                                     data-set-n=${set.position()},
-                                     aria-label=#{plan.set.toggle(${set.position()})}">
+                                     data-set-n=${setStat.count},
+                                     aria-label=#{plan.set.toggle(${setStat.count})}">
                         <span aria-hidden="true">&#10003;</span>
                     </button>
                 </th:block>
@@ -1274,22 +1329,57 @@
     </details>
 
 <!--/*
-  The sets counter, riding along with the card.
+  The sets counter, riding along with the card: the numbers and the bar, the same fragment the head
+  draws (setsCounter, below).
 
-  hx-swap-oob="true" makes HTMX place this by id wherever it already is on the page, rather than
+  hx-swap-oob="true" makes HTMX place each by id wherever it already is on the page, rather than
   inside the swap target. Without it, ticking a set updated the set and left "4 / 32 serie" in the
   header saying what it said before - a figure that is wrong until the next full page load, which is
   worse than not having it.
 
-  Only rendered when this fragment is the whole response. On a full page render the header draws its
-  own, and a second element with the same id would be invalid.
+  Only rendered when this fragment is the whole response (oobCounter, which answerWithCard sets). On
+  a full page render the header draws its own, and a second element with the same id would be
+  invalid. The condition sits on a block AROUND the inclusion: on the same tag th:replace (100) runs
+  before th:if (300) and the passenger would ride with every card of the page - FragmentPrecedenceTest.
 */-->
-
-<span th:if="${oobCounter}" id="session-sets-done" class="status" hx-swap-oob="true"
-      th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
+<th:block th:if="${oobCounter}">
+    <th:block th:replace="~{fragments/workout-tracker :: setsCounter(true)}"></th:block>
+</th:block>
 </th:block>
 
+<!--/*
+  ---------- le serie fatte: i numeri e la barra, scritti una volta ----------
 
+  La testata li disegna (oob false), e la carta di un esercizio li porta con se' fuori banda a ogni
+  spunta (oob true): "quando spunto una serie si deve aggiornare anche il numero di serie". Due
+  elementi e non uno perche' nella griglia della testata la barra sta a tutta riga sotto i numeri, e
+  tutti e due hanno il loro id, che HTMX usa per rimetterli al loro posto.
+
+  oob e' un PARAMETRO e non una variabile del modello: una risposta con il tracker intero che portasse
+  oobCounter nel modello farebbe viaggiare fuori banda anche la testata, e htmx estrae gli elementi
+  fuori banda anche annidati - il contatore e la barra sparivano dalla pagina (critica del piano).
+
+  Fuori dal frammento "tracker" perche' ha un parametro: dentro sarebbe reso dove sta, con il
+  parametro vuoto (vedi src/main/resources/templates/CLAUDE.md).
+
+  Uno spazio prima della parola: e' su una riga sua (display: block) e lo spazio non si vede, ma un
+  lettore di schermo senza leggeva «15serie».
+
+  La barra e' un <progress>, non un div con una larghezza: la CSP non ammette style=, e il valore e il
+  massimo sono due attributi. Il massimo e' almeno 1: con zero serie max="0" e' un <progress> non
+  valido, e il browser lo disegna indeterminato - una barra che scorre avanti e indietro. aria-hidden,
+  perche' "3 / 15 serie" e' gia' testo, e letti due volte i numeri sono rumore.
+*/-->
+<th:block th:fragment="setsCounter(oob)">
+<span id="session-sets-done" class="session-sets"
+      th:attr="hx-swap-oob=${oob} ? 'true' : null"><b th:text="${workout.completedSets()}">3</b><small
+      th:text="' / ' + ${workout.totalSets()}"> / 15</small> <span class="session-sets-label"
+      th:text="#{session.sets.label(${workout.totalSets()})}">serie</span></span>
+<progress id="session-sets-bar" class="session-meter" aria-hidden="true"
+          th:value="${workout.completedSets()}"
+          th:max="${workout.totalSets() > 0 ? workout.totalSets() : 1}"
+          th:attr="hx-swap-oob=${oob} ? 'true' : null"></progress>
+</th:block>
 
 </body>
 </html>

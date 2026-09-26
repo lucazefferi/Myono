@@ -120,9 +120,10 @@
     <span th:replace="~{fragments/icons :: icon(${andamento.isUp()} ? 'trend-up' : 'trend-down')}"></span>
 </span>
 
-<!--/* Niente da mostrare: la scritta che apre il foglio compare solo dove un andamento c'e', quindi
-     questo e' il caso della pagina lasciata aperta mentre la seduta cambiava sotto. Uno slot vuoto
-     non apre niente, che e' meglio di un foglio che dice "niente". */-->
+<!--/* Niente da mostrare: la voce che apre il foglio c'e' sempre, e dove un andamento non c'e' ancora e'
+     il foglio a dirlo; questo e' il caso di un esercizio che non si trova piu' - la pagina lasciata
+     aperta mentre la seduta o la scheda cambiava sotto. Uno slot vuoto non apre niente, che e' meglio
+     di un foglio che dice "niente". */-->
 <th:block th:fragment="nothing"></th:block>
 
 </body>

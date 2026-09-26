@@ -114,9 +114,9 @@ class TheQuestionAtTheEndOfTheWorkoutTest {
                 new ThymeleafEvaluationContext(spring, null));
         context.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));
 
-        WorkoutSetLogView done = new WorkoutSetLogView(UUID.randomUUID(), (short) 1,
+        WorkoutSetLogView done = new WorkoutSetLogView(UUID.randomUUID(),
                 "8", null, (short) 90, "8", null, (short) 90, true);
-        WorkoutSetLogView addedSet = new WorkoutSetLogView(UUID.randomUUID(), (short) 1,
+        WorkoutSetLogView addedSet = new WorkoutSetLogView(UUID.randomUUID(),
                 null, null, null, "5", new java.math.BigDecimal("5"), (short) 90, true);
         WorkoutExerciseLogView planned = new WorkoutExerciseLogView(UUID.randomUUID(),
                 "Distensioni sopra la testa", null, null, false, null, false, List.of(done));

@@ -19,6 +19,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import app.hybrx.dto.GymCoachReply;
 import app.hybrx.dto.Pages;
+import app.hybrx.dto.WorkoutExerciseLogView;
 import app.hybrx.dto.WorkoutSessionView;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.TrainingHistoryService;
@@ -555,8 +556,11 @@ public class WorkoutSessionController {
      *
      * <p>For every action whose effect is contained in one card: saving its sets, ticking one of
      * them, writing its note, the coach's raise, asking the coach about it. The sets counter in the
-     * header travels with the card as an out-of-band swap — see {@code oobCounter} in the fragment —
-     * so the response carries both and the page cannot end up half-updated.
+     * header - the numbers and the bar - travels with the card as an out-of-band swap (see
+     * {@code oobCounter} and {@code setsCounter} in the fragment), so the response carries both and
+     * the page cannot end up half-updated. And the card is told its number in the workout
+     * ({@code exerciseNumber}), which the disc in its head shows and which a card on its own cannot
+     * know.
      *
      * <p><b>The whole tracker, retargeted, when the card is not the answer.</b> On a workout closed
      * under the page (another tab, the sweep), with «Questo allenamento è già chiuso»: the card came
@@ -587,13 +591,15 @@ public class WorkoutSessionController {
         if (workout.isFinished()) {
             return onTheTracker(workout, ALREADY_CLOSED, model, response);
         }
-        var card = workout.exercises().stream()
-                .filter(e -> e.id().equals(exerciseId)).findFirst().orElse(null);
-        if (card == null) {
+        int at = workout.exercises().stream().map(WorkoutExerciseLogView::id).toList().indexOf(exerciseId);
+        if (at < 0) {
             return onTheTracker(workout, errorKey, model, response);
         }
         fill(model, workout, errorKey);
-        model.addAttribute("exercise", card);
+        model.addAttribute("exercise", workout.exercises().get(at));
+        // Il numero del disco: la carta sola non sa dove sta nella seduta, e la risposta a una spunta
+        // sulla terza carta la rimetterebbe senza il suo «3» (ridisegno del tracker, 26/09).
+        model.addAttribute("exerciseNumber", at + 1);
         // Tells the fragment to include the header's counter. On a full page render the header
         // draws its own, and two elements with one id is invalid markup.
         model.addAttribute("oobCounter", true);

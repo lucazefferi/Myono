@@ -91,9 +91,9 @@ class TheStatedDurationSitsUnderTheDateTest {
         context.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));
 
         List<WorkoutSetLogView> sets = List.of(
-                new WorkoutSetLogView(UUID.randomUUID(), (short) 1, "8", null, (short) 90,
+                new WorkoutSetLogView(UUID.randomUUID(), "8", null, (short) 90,
                         "8", null, (short) 90, true),
-                new WorkoutSetLogView(UUID.randomUUID(), (short) 2, "8", null, (short) 90,
+                new WorkoutSetLogView(UUID.randomUUID(), "8", null, (short) 90,
                         "8", null, (short) 90, false));
         WorkoutExerciseLogView one = new WorkoutExerciseLogView(UUID.randomUUID(),
                 "Distensioni sopra la testa con manubri", "Spalla destra un po' tesa.", null,

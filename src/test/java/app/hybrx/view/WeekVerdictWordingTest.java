@@ -120,4 +120,20 @@ class WeekVerdictWordingTest {
         assertThat(render(Locale.ENGLISH, "plan.exerciseSets", 1, 1)).isEqualTo("1 exercise · 1 set");
         assertThat(render(Locale.ENGLISH, "history.count", 2)).isEqualTo("2 workouts in total");
     }
+
+    /**
+     * La parola sotto «3 / 15» nella testata del tracker (taglio 4b, 26/09): contata sul totale, in
+     * tutte e due le lingue. In inglese «1 / 1 sets» era l'errore di prima, e con zero serie (la scheda
+     * svuotata) un choice che parte da {@code 1#} avrebbe detto «0 / 0 set» (critica del server, E10).
+     */
+    @Test
+    @DisplayName("the sets under the head counter agree with the total, zero included")
+    void theHeadCounterAgrees() {
+        assertThat(render(IT, "session.sets.label", 0)).isEqualTo("serie");
+        assertThat(render(IT, "session.sets.label", 1)).isEqualTo("serie");
+        assertThat(render(IT, "session.sets.label", 15)).isEqualTo("serie");
+        assertThat(render(Locale.ENGLISH, "session.sets.label", 0)).isEqualTo("sets");
+        assertThat(render(Locale.ENGLISH, "session.sets.label", 1)).isEqualTo("set");
+        assertThat(render(Locale.ENGLISH, "session.sets.label", 15)).isEqualTo("sets");
+    }
 }

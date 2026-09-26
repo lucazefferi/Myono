@@ -540,6 +540,10 @@ informativo senza vendor lock-in.
   > commento del coach stanno nel riepilogo, e il coach non si chiede più esercizio per esercizio
   > (resta il commento della seduta intera). Ci si arriva dallo storico e da «Vedi dettagli
   > attività» sulla home.
+  > **[v4.28] (2026-09-26)** Il riepilogo è una riga per esercizio fatto, come la schermata 10 del mock:
+  > il disco con il numero, **1..N di seguito** (un esercizio non fatto non lascia un buco), il nome che
+  > va a capo, a destra «max 62,5 kg», e sotto **un segno per serie** anche quando sono uguali. I minuti
+  > accanto a «Cosa hai fatto» non ci sono più: la durata la dice la testata, sotto il tempo fermo.
 - **Scansione di una scheda da fotografia** (fino a dieci immagini in una richiesta, che conta come
   una sola interazione) e **scrittura assistita** di una scheda a partire dalle discipline dichiarate.
   > **[v4.25] (2026-09-26)** La fotografia non si legge più dalla libreria (la piega «Importa una
@@ -655,6 +659,24 @@ informativo senza vendor lock-in.
     com'era scritto, anche senza script.
   - **Il rifiuto di «Chiedi al coach»** si legge nella carta dell'esercizio, sopra al bottone.
   - **Senza la scheda** (eliminata a seduta aperta) la fine non chiede quali esercizi aggiunti tenere.
+- **[v4.28] (2026-09-26) Il tracker è la schermata 11 del mock, e il riepilogo la 10**, dove le richieste
+  scritte non dicono altro.
+  - **La testata**: l'occhiello con lo stato («In esecuzione» con un punto fermo; «Terminato» a seduta
+    finita), il nome della scheda una volta, il tempo grande e a destra «3 / 15 serie», sotto la barra
+    delle serie fatte. I numeri e la barra si aggiornano insieme a ogni spunta. Il paragrafo «In corso,
+    modifica quello che differisce dal piano» non c'è più. Sotto restano «Quando si è svolto» e, a
+    seduta aperta, «Termina» ed «Elimina» ([v3.4]). La testata non resta ferma mentre si scorre.
+  - **Ogni esercizio ha il suo numero** in un disco (1..n nell'ordine della seduta), che resta anche
+    quando l'esercizio è fatto e si spegne ([v3.5]); la riga del nome non porta un conto delle serie. Le
+    serie si numerano 1..n nell'elenco, e la pillola del recupero scrive lo stesso numero.
+  - **Nella scatola il carico si legge come nella lingua**, «62,5», come il numero del piano sopra; il
+    server legge virgola e punto, e salvare senza toccarlo non cambia niente. La spunta è alta come le
+    scatole accanto.
+  - **«La seduta»** è l'ultima carta: la nota (con il suo bottone), la casella del coach, e a seduta
+    finita il riepilogo del coach prima della casella e **«Elimina questo allenamento» in fondo**.
+  - **Non ci sono** (DA-FARE §23): la testata ferma, «Termina» in basso e il recupero dentro
+    all'esercizio, il foglio della serie con − e + (11b), il volume, il confronto con la volta prima,
+    «Carichi saliti», Condividi e il `⋯` sulla seduta finita.
 - **[v1.5] (2026-09-20) In fondo alla seduta si scrive al coach in una casella**, non in un
   collegamento: *"box di testo qua per far capire che è un posto di interazione con coach"*. È la
   stessa riga della home, la domanda arriva già scritta e nomina la scheda, e premendo la freccia
@@ -2509,6 +2531,10 @@ modifica di dipendenza+config, non di codice.
 > torna com'era scritto (prima cancellava il carico della serie); **una scheda senza esercizi non si
 > esegue** nemmeno con una richiesta a mano (si torna alla scheda con la frase); «Crea una nuova
 > scheda» è una tessera come ogni bottone, alta 54.
+
+> **[v4.28] (2026-09-26)** **Il tracker è la schermata 11 del mock, e la seduta finita la 10** (RF-14).
+> Nessuna rotta cambia (`/sessions/{id}`, in corso e finita). Fuori dalla pagina non cambia niente: la
+> carta della home con l'allenamento aperto usa le stesse classi del contatore e resta com'era.
 
 > **[v2.9] (2026-09-22)** **Anche lo storico allenamenti è fatto di tessere.** Le righe
 > `.plan-card-*` con i comandi nell'angolo sono diventate la tessera degli altri storici: sagoma

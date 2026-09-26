@@ -137,7 +137,7 @@ class TheHeavyLegsCardRendersTest {
 
     private static WorkoutExerciseLogView exercise(UUID id, String name, boolean leftOut,
             String replacedFrom) {
-        WorkoutSetLogView set = new WorkoutSetLogView(UUID.randomUUID(), (short) 1,
+        WorkoutSetLogView set = new WorkoutSetLogView(UUID.randomUUID(),
                 "5", new java.math.BigDecimal("100"), (short) 120, "5", null, (short) 120, false);
         return new WorkoutExerciseLogView(id, name, null, null, false, null, false, List.of(set),
                 leftOut, replacedFrom);

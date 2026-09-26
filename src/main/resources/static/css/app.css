@@ -2909,6 +2909,13 @@ input.session-box {
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
+/* Sotto i 380 punti l'imbottitura di lato scende da 6 a 2: a 360 lo spazio per il numero era 50
+   punti, e «102,5» e «61,25» ne misurano 53 a 19 punti - uscivano «102,» e «61,2», lo stesso taglio
+   di «62.» gia' segnalato una volta (P13, 26/09). A 390 lo spazio e' 60 e resta com'era. Non si
+   prende niente alla colonna della spunta. */
+@media (max-width: 379px) {
+  input.session-box { padding-inline: 2px; }
+}
 /* Via le frecce del campo numerico: su un telefono non compaiono, su un desktop compaiono appena
    si entra nel campo e si mangiano la meta' destra di un numero centrato - "62,5" con le frecce
    accanto torna a essere stretto come prima. */
@@ -2927,11 +2934,13 @@ input.session-box:focus {
    bordo a dire quale serie. La regola generale [aria-invalid] pesa meno di input.session-box e
    perdeva il bordo (26/09). */
 input.session-box[aria-invalid="true"] { border-color: var(--danger); }
-/* La serie fatta si tinge appena: a che punto sei si vede senza contare le spunte. */
+/* La serie fatta si tinge appena: a che punto sei si vede senza contare le spunte. Su
+   --accent-text e non su --accent: nel scuro sono lo stesso colore, e nel chiaro volt al 9% su
+   bianco non si vedeva - la promessa qui sopra non era mantenuta (26/09). */
 .session-cell.is-done .session-box,
 .session-cell.is-done input.session-box {
-  border-color: var(--accent-line);
-  background: color-mix(in srgb, var(--accent) 9%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--accent-text) 50%, transparent);
+  background: color-mix(in srgb, var(--accent-text) 10%, var(--surface-2));
 }
 
 /*
@@ -2950,13 +2959,19 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   spunta spenta dice "qui si spunta" prima ancora di provarci. Lo stesso raggio delle scatole che
   ha di fianco, cosi' la riga e' una fila di rettangoli e non due forme diverse.
 */
+/* ALTA COME LE SCATOLE ACCANTO: la faccia 52 e il fianco della tessera 4 (la regola di tutti i
+   bottoni, in fondo al foglio), cioe' i 56 della scatola, appoggiata in alto come lei. Era 44 in una fila di scatole da
+   56, un bersaglio piu' basso proprio dove il pollice cerca. Larga 44 come la sua colonna: allargarla
+   stringerebbe le tre scatole, e «102,5» non ci starebbe piu' (il mock la vuole 56 per 56;
+   DA-FARE §23, D11). */
 .plan-tick {
   box-sizing: border-box;
   display: inline-grid;
   place-items: center;
   width: 44px;
   min-width: 44px;
-  height: 44px;
+  height: 52px;
+  align-self: start;
   justify-self: center;
   padding: 0;
   border: 1.5px solid var(--line);
@@ -2975,14 +2990,20 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
    su fondo bianco il segno regge, e la spuntata resta l'unica accesa. */
 .plan-tick > span { opacity: .55; }
 .plan-tick[aria-pressed="true"] > span { opacity: 1; }
+/* Premuta: piena nell'accento, e TIENE IL FIANCO. Prima l'ombra del bagliore sostituiva quella della
+   tessera, e la spunta affondava di quattro punti sotto il dito - mentre i bottoni qui non si
+   muovono alla pressione (src/main/resources/CLAUDE.md). La stessa tessera di un bottone pieno:
+   --solid e' l'accento, e la faccia metallica e il fianco si calcolano da lui. Il bordo e' un segno,
+   e prende --accent-text. */
 .plan-tick[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent);
+  --solid: var(--accent);
+  border-color: var(--accent-text);
+  background: var(--metal-face);
   color: var(--on-accent);
   font-weight: 700;
-  box-shadow: var(--glow-accent);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card), var(--glow-accent);
 }
-.plan-tick:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.plan-tick:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 
 /*
   ---------- una scatola per valore ----------
@@ -3077,17 +3098,26 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   of content, and the question this answers - "what did I lift" - is read across, not down.
 */
 .session-recap .card-top { align-items: baseline; }
-.recap-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.recap-list {
+  /* Il rientro di quello che sta sotto al nome: il disco (40) e il suo spazio (9), come
+     --plan-read-indent nella scheda in lettura. */
+  --recap-indent: 49px;
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
 .recap-exercise { padding: 12px 0; border-top: 1px solid var(--line-soft); }
 .recap-exercise:first-child { border-top: none; padding-top: 4px; }
+/* La riga della pagina 10: il disco con il numero, il nome che va a capo (qui nessun foglio lo mostra
+   intero), e a destra il massimo, largo quanto il suo testo. Quello che sta sotto - i segni delle
+   serie, la nota, il coach, «Trend carichi» - comincia al rientro del disco. */
 .recap-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
 }
-.recap-name { font-weight: 600; font-size: 15.5px; }
+.recap-name { flex: 1 1 0; min-width: 0; font-weight: 600; font-size: 15.5px; line-height: 1.25; }
+.recap-body { padding-left: var(--recap-indent); }
 /* The top set, which is how a session is quoted. Accent, because it is the figure the athlete came
    back to read. */
 .recap-top {
@@ -3189,6 +3219,9 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 
   I numeri sono tabular-nums, altrimenti a ogni secondo la cifra cambia larghezza e l'orologio balla.
   Il bordo a sinistra invece di una scatola colorata: e' un valore che sta cambiando, non un avviso.
+
+  Queste regole nude sono quelle della carta della home (fragments/running-workout.html). Nel tracker
+  il contatore e' la griglia della testata, scritta piu' giu' sotto .session-top.
 */
 .session-counter {
   display: flex;
@@ -3219,11 +3252,108 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   font-variant-numeric: tabular-nums;
 }
 .session-counter-hint { font-size: 12.5px; color: var(--mut2); }
+
+/*
+  ---------- la testata del tracker: la pagina 11 del mock ----------
+
+  L'occhiello con lo stato, il nome della scheda una volta, e sotto il tempo grande con a destra le
+  serie fatte («3 / 15 serie») e la barra a tutta riga. Un markup e due stati: a seduta finita il
+  tempo si ferma, sotto c'e' «Durata», e l'occhiello dice «Terminato».
+
+  TUTTO SOTTO .session-top. .session-counter, -time e -hint sono anche della carta della home, e una
+  regola nuda qui cambierebbe l'aspetto di una pagina che il ridisegno non tocca: TheTrackerHeadTest
+  tiene la guardia. Per lo stesso motivo la griglia RIDICHIARA quello che la regola nuda mette e qui
+  non serve (il bordo a sinistra, l'imbottitura): una regola che perde perde solo quello che il
+  vincitore ripete.
+
+  I SEGNI SONO IN --accent-text, il punto e la barra: con volt nel chiaro --accent e' un giallo chiaro
+  su una carta bianca, e non si vedevano.
+
+  NON E' FERMA mentre si scorre, come la vuole il mock: con la pillola del recupero e la barra
+  sarebbero tre cose ferme, la cosa di cui Davide si e' lamentato (DA-FARE §23, D1).
+*/
+.session-top > .page-title { margin: 0; line-height: 1.15; }
+.session-top .session-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 5px;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+/* Finita: lo stato e' un fatto dello storico e si spegne, come il tempo che non corre piu'. */
+.session-top .session-live.is-finished { color: var(--mut2); }
+/* IL PUNTO E' FERMO: una pillola che pulsa sopra a una seduta di un'ora e' un difetto, non un
+   avviso (la regola della pillola del recupero; DA-FARE §23, D7). */
+.session-top .session-live-dot {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-text);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.session-top .session-live-mark { font-size: 13px; line-height: 1; }
+.session-top .session-counter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "time sets"
+    "bar  bar"
+    "hint hint";
+  align-items: end;
+  gap: 0 12px;
+  margin-top: 10px;
+  padding: 0;
+  border-left: 0;
+}
+.session-top .session-counter-time {
+  grid-area: time;
+  font-size: 46px;
+  line-height: .95;
+  letter-spacing: -.5px;
+}
 /* Finita: la cifra e' un dato dello storico, non piu' un valore che si muove, e smette di essere la
    cosa piu' luminosa dello schermo. */
-.session-counter-done { border-left-color: var(--line); }
-.session-counter-done .session-counter-eyebrow { color: var(--mut2); }
-.session-counter-done .session-counter-time { color: var(--ink-2); }
+.session-top .session-counter-done .session-counter-time { color: var(--ink-2); }
+.session-top .session-sets {
+  grid-area: sets;
+  text-align: right;
+  line-height: 1;
+  white-space: nowrap;
+}
+.session-top .session-sets b { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.session-top .session-sets small {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+.session-top .session-sets-label { display: block; margin-top: 4px; font-size: 12.5px; color: var(--mut); }
+/* La barra e' un <progress>: il valore e il massimo sono due attributi, e la CSP non ammette lo
+   style= che una larghezza vorrebbe. Il browser lo disegna a modo suo finche' non gli si toglie
+   l'aspetto; Chromium e Safari dipingono le due pseudo-parti -webkit-, Firefox la sua. */
+.session-top .session-meter {
+  grid-area: bar;
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--track);
+  -webkit-appearance: none;
+  appearance: none;
+  overflow: hidden;
+}
+.session-top .session-meter::-webkit-progress-bar { background: var(--track); border-radius: 6px; }
+.session-top .session-meter::-webkit-progress-value { background: var(--accent-text); border-radius: 6px; }
+.session-top .session-meter::-moz-progress-bar { background: var(--accent-text); border-radius: 6px; }
+.session-top .session-counter-hint { grid-area: hint; margin-top: 8px; }
 
 /*
   Lo stesso contatore, in home, come promemoria di un allenamento aperto.
@@ -6583,8 +6713,11 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    diceva, e da' alla riga il segno di partenza che una scheda su carta ha sempre. 40 punti, la
    misura del segno a sinistra di ogni riga di elenco (mock 08, taglio 4a): era 24. Nell'accento
    tenue e non pieno - quindici dischi pieni gridano, "un bordo intero in accento avrebbe fatto
-   quattro riquadri che gridano" - e con --accent-text, che nel chiaro si scurisce. */
-.plan-read-index {
+   quattro riquadri che gridano" - e con --accent-text, che nel chiaro si scurisce.
+   Lo stesso disco sulla carta di un esercizio del tracker e nel suo riepilogo (.session-exercise-n,
+   taglio 4b): un disco, una misura, una regola. */
+.plan-read-index,
+.session-exercise-n {
   display: inline-grid;
   place-items: center;
   width: 40px;
@@ -10784,7 +10917,8 @@ a.session-title-link:focus-visible {
   bottom: 14px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: var(--accent);
+  /* --accent-text: con volt nel chiaro l'accento pieno e' un filo giallo chiaro su bianco. */
+  background: var(--accent-text);
 }
 
 .rest-timer {
@@ -10824,8 +10958,10 @@ a.session-title-link:focus-visible {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: conic-gradient(var(--accent) calc(var(--rest-progress, 1) * 360deg),
-                             color-mix(in srgb, var(--accent) 26%, transparent) 0);
+  /* --accent-text: con volt nel chiaro l'anello pieno era giallo chiaro su una pillola bianca, e il
+     vuoto che avanza non si vedeva (26/09). Nel scuro e' l'accento stesso. */
+  background: conic-gradient(var(--accent-text) calc(var(--rest-progress, 1) * 360deg),
+                             color-mix(in srgb, var(--accent-text) 26%, transparent) 0);
 }
 /* Il buco prende il fondo della pillola, non un colore scritto a mano: la pillola e' --panel e
    l'anello ci sta sopra. */
@@ -10913,11 +11049,16 @@ a.session-title-link:focus-visible {
   font-size: 12.5px;
   letter-spacing: .4px;
   white-space: nowrap;
+  position: relative;
 }
+/* Disegnati a 36, presi a 44: uno pseudo-elemento trasparente allarga il bersaglio di quattro punti
+   sopra e sotto, e la pillola resta alta com'e' - piu' alta coprirebbe la carta che si sta leggendo.
+   Solo in verticale: fra «+30s» e «Salta» ci sono sei punti, e il dito non deve prendere l'altro. */
+.rest-timer .btn::after { content: ''; position: absolute; inset: -4px 0; }
 /* Finita: l'anello si spegne e il numero prende l'accento, insieme alla parola che sta al posto
    della serie. Nessun lampeggio - una pillola che pulsa sopra a una seduta di un'ora e' un
    difetto, non un avviso. */
-.rest-timer.is-done { border-color: var(--accent); }
+.rest-timer.is-done { border-color: var(--accent-text); }
 .rest-timer.is-done .rest-timer-n,
 .rest-timer.is-done .rest-timer-set { color: var(--accent-text); }
 .save-float .btn {
@@ -12909,11 +13050,11 @@ h3.session-exercise-name {
      il segno in fondo a destra - e i segni dell'esercizio vanno sotto, a tutta larghezza. In fila,
      "MODIFICATO RISPETTO AL PIANO" mandava a capo tutto quello che aveva dopo, segno compreso. */
   display: grid;
-  /* Tre colonne: il nome, una vuota - ci stava la miniatura dei carichi, tolta da ogni titolo
-     ([v1.5]) - e il segno della piega. Il nome e' l'unico che
-     si stringe - minmax(0, 1fr) e non 1fr, perche' 1fr non scende sotto la parola piu' lunga e
-     "Distensioni sopra la testa con manubri" spingerebbe fuori carta tutto il resto. */
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  /* Tre colonne: il disco con il numero (40, come la scheda in lettura), il nome, e il segno della
+     piega. Il nome e' l'unico che si stringe - minmax(0, 1fr) e non 1fr, perche' 1fr non scende
+     sotto la parola piu' lunga e "Distensioni sopra la testa con manubri" spingerebbe fuori carta
+     tutto il resto: va a capo, e la carta non ha un foglio che lo mostri intero. */
+  grid-template-columns: 40px minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px 10px;
   list-style: none;
@@ -12921,8 +13062,8 @@ h3.session-exercise-name {
 }
 /* Due righe, e ognuno al suo posto:
 
-     riga 1   il nome                          il segno della piega
-     riga 2   i segni dell'esercizio
+     riga 1   il disco   il nome                          il segno della piega
+     riga 2              i segni dell'esercizio
 
    Il segno della piega e' parallelo al nome - "i simboli espandi devono essere paralleli al nome
    esercizio" - e la riga del titolo non ha altro: il comando che toglie un esercizio aggiunto sta
@@ -12935,14 +13076,15 @@ h3.session-exercise-name {
    Posizionati a mano e non lasciati al riempimento automatico: il segno "modificato" c'e' solo
    quando serve, e con una cella che compare e sparisce l'automatico mette quello che resta dove
    capita. */
-.session-exercise > summary > h3 { grid-column: 1; grid-row: 1; }
+.session-exercise > summary > .session-exercise-n { grid-column: 1; grid-row: 1; align-self: center; }
+.session-exercise > summary > h3 { grid-column: 2; grid-row: 1; }
 .session-exercise > summary > .session-detail-mark {
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
 }
 .session-exercise > summary > .session-source {
-  grid-column: 1 / -1;
+  grid-column: 2 / -1;
   grid-row: 2;
   justify-self: start;
   margin-left: 0;
@@ -13055,7 +13197,7 @@ h3.session-exercise-name {
 
    E sotto a ogni esercizio di «Cosa hai fatto», a seduta finita: la stessa voce (25/09). */
 .session-exercise > button.session-trend-entry,
-.recap-exercise > button.session-trend-entry {
+.recap-body > button.session-trend-entry {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -13071,7 +13213,7 @@ h3.session-exercise-name {
   text-align: left;
 }
 .session-exercise > button.session-trend-entry .microlbl,
-.recap-exercise > button.session-trend-entry .microlbl { margin: 0; }
+.recap-body > button.session-trend-entry .microlbl { margin: 0; }
 /*
   Il segno dell'andamento accanto alla voce: verde se e' salito, rosso se e' sceso. Se e' fermo non
   c'e' segno - la riga parla solo quando ha qualcosa da dire.
@@ -13199,7 +13341,7 @@ h3.session-exercise-name {
 
 .session-exercise > summary::-webkit-details-marker { display: none; }
 .session-exercise > summary::marker { content: ""; }
-.session-exercise > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.session-exercise > summary:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; }
 .session-exercise[open] > summary .session-detail-mark {
   transform: rotate(-135deg) translateY(3px);
 }
@@ -13212,7 +13354,7 @@ h3.session-exercise-name {
   align-items: center;
   gap: 1px;
   line-height: 1;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 /* display: block sull'svg: in linea si siede sulla linea di base e la riga tiene sotto lo spazio
    per le pance delle lettere che non ci sono, quindi il segno risulta alto nella sua cella - e'
@@ -13221,7 +13363,7 @@ h3.session-exercise-name {
 .coach-raise-plus {
   font-size: 12px;
   font-weight: 800;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .coach-raise-ask {
   margin-top: 12px;
@@ -13249,7 +13391,11 @@ h3.session-exercise-name {
   font-size: 12px;
   line-height: 1.45;
 }
-.btn-sm { padding: 9px 14px; font-size: 13px; min-height: 40px; }
+/* Disegnato a 40, bersaglio a 44: uno pseudo-elemento trasparente prende due punti sopra e sotto,
+   senza cambiare il disegno (src/main/resources/CLAUDE.md, «ogni comando piccolo prende 44 punti»).
+   Solo il tracker lo usa: le gambe pesanti e il carico alzato dal coach. */
+.btn-sm { padding: 9px 14px; font-size: 13px; min-height: 40px; position: relative; }
+.btn-sm::after { content: ''; position: absolute; inset: -2px 0; }
 
 /* ---------- inserimento manuale di un'attività ----------
    Un <details> sotto la striscia della settimana: chiuso è un comando discreto con un "+", aperto
