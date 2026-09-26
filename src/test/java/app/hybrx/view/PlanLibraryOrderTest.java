@@ -175,35 +175,29 @@ class PlanLibraryOrderTest {
     }
 
     /**
-     * Sul telefono si stacca "esegui", non le frecce.
-     *
-     * <p>Sotto i 520px la riga si impila. Un comando che sposta la scheda deve restare accanto alla
-     * scheda che sposta, altrimenti diventa la freccia di quale delle tre.
+     * <b>La riga ha i suoi due gesti e basta</b>: toccarla apre la scheda, «Esegui» la esegue. Niente
+     * «Modifica», niente elimina, niente anteprime degli esercizi (<i>"togli le anteprime degli
+     * esercizi"</i>). Dal 26/09 è una riga di elenco ({@code li.record-tile}) invece di una carta
+     * con il collegamento a velo: la pagina resa, il velo che non c'è e «Esegui» fuori dal
+     * collegamento li prova {@code TheLibraryRowsTest}.
      */
     @Test
-    @DisplayName("la preview e' una card cliccabile con esegui separato e senza modifica o elimina")
+    @DisplayName("la riga ha il collegamento ed «Esegui» a parte, senza modifica, elimina o anteprime")
     void previewCardHasOnlyThePrimaryActions() throws IOException {
         String list = read(LIST);
-        String css = read(Path.of("src/main/resources/static/css/app.css"));
 
         assertThat(list)
-                .contains("class=\"plan-cards plan-library-cards\"")
-                .contains("class=\"plan-card-row plan-library-card\"")
-                .contains("class=\"plan-card-run\"")
-                .contains("class=\"btn btn-primary btn-run\"")
-                .as("di una scheda vuota la card dice perche' non si puo' eseguire")
-                .contains("plan-card-preview-empty")
+                .contains("class=\"record-list plan-cards\"")
+                .contains("class=\"record-tile plan-row plan-card-row\"")
+                .contains("class=\"plan-row-run\"")
+                .contains("class=\"btn btn-primary plan-row-go\"")
+                .as("di una scheda vuota la riga dice cosa fare, ed e' il perche' di «Esegui» spento")
+                .contains("#{plan.card.emptyHint}")
                 .doesNotContain("class=\"plan-card-delete\"");
         assertThat(list.replaceAll("(?s)<!--.*?-->", ""))
-                .as("i primi tre nomi degli esercizi non ci sono piu': su una card larga quanto un"
+                .as("i primi tre nomi degli esercizi non ci sono piu': su una riga larga quanto un"
                         + " telefono uscivano tutti troncati")
-                .doesNotContain("plan-card-preview-name")
-                .doesNotContain("plan-card-preview-more");
-        assertThat(css)
-                .contains(".plan-library-cards .plan-card-link::after")
-                .contains("inset: 0;")
-                .contains(".plan-library-cards .plan-card-run")
-                .contains("z-index: 2;");
+                .doesNotContain("plan-card-preview");
     }
 
     @Test
@@ -221,17 +215,19 @@ class PlanLibraryOrderTest {
                 .contains("renumber();");
     }
 
+    /**
+     * <b>Le frecce di chi non ha lo script stanno dove sta la presa che sostituiscono</b>: a
+     * sinistra, e con loro la presa non si disegna. La riga non si impila piu' (il blocco a 520
+     * punti se n'e' andato con la carta, 26/09), quindi le frecce non hanno una riga da cui
+     * staccarsi: la garanzia di prima - una freccia accanto alla scheda che sposta - resta.
+     */
     @Test
-    @DisplayName("le frecce restano accanto al nome anche quando la riga si impila")
+    @DisplayName("senza script le frecce prendono il posto della presa, accanto al nome")
     void theArrowsStayWithTheirSchedule() throws IOException {
         String css = read(Path.of("src/main/resources/static/css/app.css"));
-        String list = read(LIST);
 
-        assertThat(list).contains("class=\"plan-card-main\"");
-        assertThat(css).contains(".plan-card-main {");
         assertThat(css)
-                .as("la libreria ha il proprio layout responsivo e non perde la presa")
-                .contains(".plan-library-cards > .plan-card-row {")
-                .contains(".plan-library-cards .plan-grip");
+                .contains(".plan-row > .plan-move { order: -1;")
+                .contains(".plan-row:has(> .plan-move:not([hidden])) > .plan-grip { display: none; }");
     }
 }

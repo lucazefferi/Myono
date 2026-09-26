@@ -33,13 +33,16 @@ class TheHomeTakesAFingerTest {
     private static final Path CHECKIN = Path.of("src/main/resources/static/css/checkin.css");
 
     @Test
-    @DisplayName("sulle righe di «Oggi», delle date e dell'agenda il margine sta sul collegamento, non sulla tessera")
+    @DisplayName("sulle righe di «Oggi», delle date, dell'agenda e delle schede il margine sta sul collegamento, non sulla tessera")
     void theWholeTileIsTheTarget() throws IOException {
         String css = read(CSS);
-        assertThat(body(css, ".home-today .record-tile,\n.record-tile.event-row,\n.record-tile.agenda-row"))
+        // Dal taglio 4a (26/09) anche le righe della libreria delle schede e «Me la scrive Hybrx»:
+        // la riga di una scheda ha il suo margine accanto alla presa (TheLibraryTakesAFingerTest).
+        assertThat(body(css, ".home-today .record-tile,\n.record-tile.event-row,\n.record-tile.agenda-row,"
+                + "\n.record-tile.plan-row,\n.record-tile.plan-way"))
                 .containsPattern("(?<![-\\w])padding:\\s*0\\s*;");
         assertThat(body(css, ".home-today .record-tile > .record-open,\n.record-tile.event-row > .record-open,"
-                + "\n.record-tile.agenda-row > .record-open"))
+                + "\n.record-tile.agenda-row > .record-open,\n.record-tile.plan-way > .record-open"))
                 .containsPattern("(?<![-\\w])padding:\\s*12px")
                 .contains("align-self: stretch");
     }

@@ -41,11 +41,7 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, 
      * scatole, il trend, il peso.
      */
     public String coachRaiseLabel(java.util.Locale locale) {
-        if (coachRaiseStepKg == null) {
-            return null;
-        }
-        return coachRaiseStepKg.stripTrailingZeros().toPlainString()
-                .replace('.', new java.text.DecimalFormatSymbols(locale).getDecimalSeparator());
+        return SetDescription.kg(coachRaiseStepKg, locale);
     }
 
     /** Whether anything in this exercise was actually done differently from the plan. */
@@ -84,16 +80,17 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, 
      * <p>The top set is what an athlete quotes about a session — "panca 3 per 8 a 60" — and it is
      * what tells them at a glance whether they went up. Null for a bodyweight exercise, where there
      * is no weight to be heaviest.
+     *
+     * <p>Formatted here, not in the template. {@code #numbers.formatDecimal} with no decimals turns a
+     * 17.5 kg dumbbell into "18", and with one decimal it turns 50 into "50,0" - so the template
+     * cannot get both right with one call. The one text of a load does, with the language's comma.
      */
-    public String topWeight() {
+    public String topWeight(java.util.Locale locale) {
         return setsDone().stream()
                 .map(WorkoutSetLogView::weightKg)
                 .filter(java.util.Objects::nonNull)
                 .max(java.math.BigDecimal::compareTo)
-                // Formatted here, not in the template. #numbers.formatDecimal with no decimals turns
-                // a 17.5 kg dumbbell into "18", and with one decimal it turns 50 into "50,0" - so the
-                // template cannot get both right with one call. Stripping the zeros does.
-                .map(top -> top.stripTrailingZeros().toPlainString())
+                .map(top -> SetDescription.kg(top, locale))
                 .orElse(null);
     }
 }

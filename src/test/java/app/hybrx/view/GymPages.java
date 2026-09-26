@@ -1,0 +1,175 @@
+package app.hybrx.view;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.ui.ExtendedModelMap;
+
+import app.hybrx.controller.PhotoIntake;
+import app.hybrx.controller.PhotoUploadLimit;
+import app.hybrx.controller.TrainingPlanController;
+import app.hybrx.dto.AthleteIntake;
+import app.hybrx.dto.PlanExerciseView;
+import app.hybrx.dto.PlanSetView;
+import app.hybrx.dto.TrainingPlanView;
+import app.hybrx.model.Role;
+import app.hybrx.security.CurrentUser;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.GymPlanWriter;
+import app.hybrx.service.ScheduleVisionService;
+import app.hybrx.service.TrainingPlanService;
+import app.hybrx.service.UserService;
+import app.hybrx.service.WorkoutSessionService;
+
+/**
+ * Le schede rese davvero, per le prove del taglio 4a (26/09): {@code /plans}, {@code /plans/new},
+ * {@code /plans/{id}} e la risposta HTMX del costruttore.
+ *
+ * <p><b>Il modello lo scrive il controller vero</b>, costruito qui con i servizi finti: una prova che
+ * rende un modello scritto a mano resta verde il giorno in cui il controller si dimentica
+ * {@code writeAvailable} o {@code scanAvailable}, e la pagina vera perde una carta (critica del
+ * server al piano, E11; la lezione di {@code TheHomeBannersAreLitTest}). Le schede sono dati di
+ * prova: «Forza A — spinta» con cinque esercizi e quindici serie, un nome di ventidue lettere, una
+ * scheda vuota; e una scheda letta con le serie scritte come le scrivevano i dati di prima -
+ * posizioni da 0, un buco, i carichi a due decimali come li restituisce la colonna.
+ */
+public final class GymPages {
+
+    public static final UUID ATHLETE = UUID.randomUUID();
+
+    private GymPages() {
+    }
+
+    /** Il controller vero, con i servizi finti che una prova può ancora istruire. */
+    public static final class Server {
+        public final TrainingPlanService plans = mock(TrainingPlanService.class);
+        public final WorkoutSessionService sessions = mock(WorkoutSessionService.class);
+        public final ScheduleVisionService vision = mock(ScheduleVisionService.class);
+        public final GymPlanWriter writer = mock(GymPlanWriter.class);
+        public final UserService users = mock(UserService.class);
+        public final PhotoUploadLimit photoLimit = mock(PhotoUploadLimit.class);
+        public final PhotoIntake intake = mock(PhotoIntake.class);
+        public final TrainingPlanController controller;
+
+        /** Con il modello e la lettura delle foto accesi: le tre strade ci sono tutte. */
+        public Server() {
+            this(true, true);
+        }
+
+        public Server(boolean writeAvailable, boolean scanAvailable) {
+            CurrentUserProvider current = mock(CurrentUserProvider.class);
+            when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
+            when(writer.isAvailable()).thenReturn(writeAvailable);
+            when(vision.isAvailable()).thenReturn(scanAvailable);
+            when(users.getIntake(ATHLETE)).thenReturn(AthleteIntake.empty());
+            controller = new TrainingPlanController(plans, sessions, vision, writer, users, current,
+                    photoLimit, intake);
+        }
+
+        /** {@code /plans} con queste schede: il modello che il controller ha scritto. */
+        public Map<String, Object> list(List<TrainingPlanView> library) {
+            when(plans.all(ATHLETE)).thenReturn(library);
+            ExtendedModelMap model = new ExtendedModelMap();
+            controller.list(model);
+            return new HashMap<>(model);
+        }
+
+        /** {@code /plans/new}, con o senza {@code ?strada=}. */
+        public Map<String, Object> newPlan(String strada) {
+            ExtendedModelMap model = new ExtendedModelMap();
+            controller.newPlan(strada, model);
+            return new HashMap<>(model);
+        }
+
+        /** {@code /plans/{id}}, con o senza {@code ?modifica=}. */
+        public Map<String, Object> open(TrainingPlanView plan, String modifica) {
+            when(plans.find(ATHLETE, plan.id())).thenReturn(Optional.of(plan));
+            ExtendedModelMap model = new ExtendedModelMap();
+            String view = controller.open(plan.id(), modifica, model);
+            if (!"plan/index".equals(view)) {
+                throw new IllegalStateException("la scheda non si e' aperta: " + view);
+            }
+            return new HashMap<>(model);
+        }
+    }
+
+    /** Una serie come la scrive la colonna: il carico con due decimali. */
+    public static PlanSetView serie(int position, String reps, String kg, Integer rest) {
+        return new PlanSetView(UUID.randomUUID(), (short) position, reps,
+                kg == null ? null : new BigDecimal(kg), rest == null ? null : rest.shortValue());
+    }
+
+    /** Un esercizio con {@code sets} serie uguali, numerate da 1 come le scrive oggi il servizio. */
+    public static PlanExerciseView esercizio(String name, int sets) {
+        List<PlanSetView> rows = new ArrayList<>();
+        for (int i = 1; i <= sets; i++) {
+            rows.add(serie(i, "8", "60.00", 90));
+        }
+        return new PlanExerciseView(UUID.randomUUID(), name, null, rows);
+    }
+
+    public static TrainingPlanView scheda(String name, PlanExerciseView... exercises) {
+        long sets = java.util.Arrays.stream(exercises).mapToLong(e -> e.sets().size()).sum();
+        return new TrainingPlanView(UUID.randomUUID(), name, null, List.of(exercises), sets);
+    }
+
+    /** «Forza A — spinta»: cinque esercizi, quindici serie. */
+    public static TrainingPlanView forzaA() {
+        return scheda("Forza A — spinta", esercizio("Squat", 3), esercizio("Panca piana", 3),
+                esercizio("Affondi con manubri", 3), esercizio("Military press", 3),
+                esercizio("Plank", 3));
+    }
+
+    /** Un nome di ventidue lettere, che a 360 punti non sta intero accanto a «Esegui». */
+    public static TrainingPlanView lunga() {
+        return scheda("Spinta e trazioni lunga", esercizio("Trazioni", 4), esercizio("Rematore", 4));
+    }
+
+    public static TrainingPlanView vuota() {
+        return scheda("Nuova scheda");
+    }
+
+    /**
+     * Una scheda da leggere, scritta come la scrivevano i dati di prima: le serie della panca alle
+     * posizioni 0-3 con i carichi «60.00» e «62.50», quelle dello squat con un buco (1 e 3, la
+     * seconda tolta senza salvare), un esercizio con la nota e uno senza serie.
+     */
+    public static TrainingPlanView daLeggere() {
+        PlanExerciseView panca = new PlanExerciseView(UUID.randomUUID(), "Panca piana",
+                "Scapole addotte.", List.of(
+                        serie(0, "8", "60.00", 90), serie(1, "8", "62.50", 90),
+                        serie(2, "8", "62.50", 90), serie(3, "8", "62.50", 90)));
+        PlanExerciseView squat = new PlanExerciseView(UUID.randomUUID(), "Squat", null, List.of(
+                serie(1, "12", "102.50", 120), serie(3, "10", "17.5", null)));
+        PlanExerciseView plank = new PlanExerciseView(UUID.randomUUID(), "Plank", null, List.of());
+        return new TrainingPlanView(UUID.randomUUID(), "Forza A — spinta", null,
+                List.of(panca, squat, plank), 6);
+    }
+
+    /** La stessa scheda, scritta da Hybrx: con il perché. */
+    public static TrainingPlanView diHybrx() {
+        TrainingPlanView plan = daLeggere();
+        return new TrainingPlanView(plan.id(), plan.name(), "Spinta e gambe, per la base dell'Hyrox.",
+                plan.exercises(), plan.totalSets());
+    }
+
+    public static String listPage(Map<String, Object> model) {
+        return TemplatePages.main("plan/list", model);
+    }
+
+    public static String newPage(Map<String, Object> model) {
+        return TemplatePages.main("plan/new", model);
+    }
+
+    public static String planPage(Map<String, Object> model) {
+        return TemplatePages.main("plan/index", model);
+    }
+}

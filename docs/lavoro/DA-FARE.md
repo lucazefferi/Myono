@@ -1001,8 +1001,8 @@ solo caricando a mano il `.FIT`.
 ## 23. L'applicazione più da telefono: il mock completo, dalla proposta C
 
 **Stato:** in corso dal 25/09: **il primo taglio, la pagina C, è fatto** (sotto), **il secondo, la
-home, il 26/09** (sotto anche lui), **e il terzo, l'agenda, lo stesso giorno** (sotto). Prossimo:
-schede e tracker (taglio 4). In lista il 25/09 con la
+home, il 26/09** (sotto anche lui), **il terzo, l'agenda, lo stesso giorno** (sotto), **e la prima metà
+del quarto, le schede (4a), lo stesso giorno** (sotto). Prossimo: il tracker (4b). In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
 mi piace molto»*, e subito dopo il mock di tutta l'applicazione, *«più user friendly, gradevole
@@ -1228,6 +1228,51 @@ mese. Il perché, le misure e i compromessi in `docs/DECISIONI.md`, 2026-09-26 (
   come il giorno di oggi (prima era `--tiffany` per tutti): sul bianco il volt è pallido, e la seduta
   presa resta un quadrato trasparente sopra la sagoma del giorno. *Se non si fa:* nel chiaro con volt
   il giorno sotto il dito si vede poco.
+
+**Quarto taglio, prima metà (4a), fatto il 26/09: le schede.** `/plans` come la schermata 06 dove le
+richieste scritte non dicono altro: la testata con una riga, «Crea una nuova scheda» sotto, le schede
+come righe con la presa a sinistra e «Esegui» in coda, la riga «Me la scrive Hybrx». `/plans/new`
+resta una pagina, con le tre strade del mock 07 (la foto è la terza, e non sta più nella libreria).
+`/plans/{id}` come la 08 per la testata e il disco del numero, ma con una riga per serie, numerata da 1
+e con «60» e «62,5», e «Modifica scheda» che apre il foglio anche senza script. Il perché, le misure e i
+compromessi in `docs/DECISIONI.md`, 2026-09-26 (4). Il 4b, il tracker, è il prossimo, con le voci «4b»
+delle due critiche del piano.
+
+**In lista dopo il quarto taglio (4a)**, ognuna con il perché e cosa succede se non si fa:
+- **Le domande del taglio per Luca** (default presi senza fermarsi): **il foglio dal basso** aperto
+  dal `+` per una scheda nuova, al posto della pagina `/plans/new`; **«Gli ultimi allenamenti»** e
+  **«In corso»** sulla libreria (Nuovi); **«Esegui scheda» fermo sopra la barra**, la penna e il `⋯`
+  sulla scheda (contro «run it, edit it, delete it … belong together» e «modifica scheda in basso»);
+  **la riga «Fotografa una scheda» su `/plans`**; **l'icona della palestra** sulle righe della libreria.
+  *Se non si fa:* le schede restano quelle del 26/09, che fanno tutto quello che facevano prima.
+- **«3 × 8» in una riga**, come il mock 08: è una regola di allenamento, quindi di Davide, e va contro
+  «ogni serie deve essere esplicita anche se sono uguali». *Se non si fa:* la scheda resta una tabella
+  con una riga per serie.
+- **Senza script i «+» e le «×» del foglio di una scheda buttano via quello che si è scritto e non
+  salvato.** I campi appartengono al modulo del salva (`form="plan-save"`) e i moduli dei comandi
+  mandano solo se stessi; con lo script `hx-include` li porta, senza no. La correzione è far mandare ai
+  comandi il modulo del salva (`formaction`), con la sua prova: è un cambio dentro al costruttore. Prima
+  del 26/09 senza script la scheda non si modificava affatto. *Se non si fa:* senza script si salva
+  prima di aggiungere una serie o un esercizio, o si riscrive.
+- **I record della palestra scrivono «62.5 kg»** (`GymRecord.loadAsWritten`, `RecordMeasure.format`)
+  mentre la scheda, il tracker e il trend scrivono «62,5»: la riga di un record la scrive il servizio
+  senza una lingua, e va anche allo strumento del coach. Va fatto con la pagina dei record (taglio 8),
+  portando la lingua fino al servizio. *Se non si fa:* sulla pagina dei record un carico con i decimali
+  ha il punto.
+- **«Trend carichi» senza script non si vede** (è un `hx-get` senza indirizzo). La pagina del trend
+  senza script vorrebbe dire un indirizzo che la rende intera. *Se non si fa:* senza script il trend
+  di un esercizio non si legge da nessuna parte.
+- **Senza script le carte-radio del primo passo scelgono senza che cambi niente**, e la presa degli
+  esercizi nel foglio non fa niente (l'ordine senza script non si cambia). *Se non si fa:* due comandi
+  che senza script non fanno niente, e che non si possono nascondere senza nascondere la scelta.
+- **Senza script una riga della libreria con due frecce è alta 94 punti** e le altre 67: le frecce da
+  44 in colonna. *Se non si fa:* senza script la libreria si legge a scalini.
+- **Un nome lungo si taglia sulla riga della libreria a 360 punti** («Spinta e trazioni lunga» chiede
+  173 punti e ne ha 165, accanto a «Esegui»): deciso il 26/09 (toccando, il nome è intero nel titolo).
+  *Se non si fa:* resta così; la domanda a Luca è se «Esegui» debba scendere nella riga piccola.
+- **«Esegui» su una scheda vuota è spento solo nella pagina**: `WorkoutSessionService.start` non
+  controlla che la scheda abbia esercizi. C'era già prima. *Se non si fa:* una richiesta a mano avvia un
+  allenamento vuoto.
 
 ---
 

@@ -45,7 +45,7 @@ ad A, B e C, la C con il foglio aperto, e tutte e tre in tema chiaro.
 | I moduli stanno dentro le pagine: il profilo è un modulo lungo tre schermate con un Salva in fondo | Le pagine **mostrano**; si **modifica** in un foglio dal basso, una cosa per foglio |
 | Comandi in maiuscolo a tutta riga: «INSERISCI ATTIVITÀ MANUALMENTE», «AGGIUNGI UNA GARA, EVENTO O OBIETTIVO», «MODIFICA, ELIMINA O SPOSTA ATTIVITÀ» | Un `+` tondo accanto al titolo; sulla riga, un tocco apre il foglio con le azioni |
 | «Elimina» è un bottone rosso grande in fondo alle pagine di dettaglio | Sta nel `⋯` o in fondo al foglio di modifica, con la conferma di sempre |
-| La scheda è una tabella per esercizio, con le serie numerate 0, 1, 2 e i carichi «60.00» | Una riga per esercizio: «3 × 8 · recupero 90″», e a destra **60 kg**. **Da decidere**: va contro «ogni serie deve essere esplicita anche se sono uguali» (fragments/plan-builder.html) |
+| La scheda è una tabella per esercizio, con le serie numerate 0, 1, 2 e i carichi «60.00» | Una riga per esercizio: «3 × 8 · recupero 90″», e a destra **60 kg**. **Da decidere**: va contro «ogni serie deve essere esplicita anche se sono uguali» (fragments/plan-builder.html). *Dal 26/09 (taglio 4a) la scheda numera le serie 1, 2, 3 e scrive «60» e «62,5»; resta una riga per serie, come chiede la frase.* |
 | Sincronizzazioni mostra tabelle di dati grezzi (data, sorgente, passi, fuso orario) | Due riquadri con il numero e la tendenza; il dato grezzo, se serve, dietro a un tocco |
 | Il menu laterale: undici voci maiuscole con sottomenu che si aprono | Il menu diventa una pagina di riquadri a icone, raggruppati |
 | Il tono del coach: sei riquadri con frasi intere in maiuscolo | Due controlli a segmenti, con una riga sotto che dice cosa cambia |

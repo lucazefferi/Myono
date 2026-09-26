@@ -39,7 +39,10 @@
 */-->
 <div th:fragment="builder" id="plan-builder" hx-disabled-elt="find button">
 
-    <div class="alert alert-error" th:if="${builderError}" th:text="#{${builderError}}">
+    <!--/* Il rifiuto di un comando (la scheda piena), in cima: e' dove lo legge chi non ha lo script,
+         portato in vista all'arrivo (data-arrive-here). Con lo script il foglio modale lo coprirebbe,
+         e per quello la stessa frase sta anche in cima al corpo del foglio, qui sotto. */-->
+    <div class="alert alert-error" data-arrive-here th:if="${builderError}" th:text="#{${builderError}}">
         This schedule cannot take that.
     </div>
 
@@ -58,8 +61,8 @@
       C'erano due cose in cima a questa pagina, e tutte e due se ne sono andate per la stessa
       ragione: non e' qui che si chiedono.
 
-      L'importazione da foto e' scesa nella libreria, accanto a "Crea una nuova scheda", quando ha
-      smesso di modificare la scheda aperta e ha cominciato a crearne una nuova.
+      L'importazione da foto e' uscita da qui quando ha smesso di modificare la scheda aperta e ha
+      cominciato a crearne una nuova: dal 26/09 e' la terza strada della creazione guidata.
 
       E "fattela scrivere da Hybrx" e' diventata il primo passo della creazione guidata. Stava qui,
       chiusa, su OGNI scheda - anche su quella che si apre tre volte a settimana per allenarsi, dove
@@ -68,131 +71,101 @@
       che non sapeva fare. Adesso la domanda "come la vuoi fare" si pone dove ha senso porla, cioe'
       mentre la scheda si sta creando, e questa pagina e' tornata a essere la scheda e basta.
     */-->
-    <div class="card plan-builder-overview">
+    <!--/*
+      ---------- la testata: che cos'e', il nome, quanto e' grossa ----------
+
+      Fuori da ogni carta, come le altre pagine della grafica nuova (.page-top; mock 08, taglio 4a
+      del 26/09): l'occhiello «Scheda palestra», il nome come titolo - l'unico h1 - e sotto il conto.
+      Il conto stava accanto a «Esercizi», due righe piu' giu': sale qui, e li' non si ripete.
+
+      IL NOME SI LEGGE, e si cambia dal foglio di modifica come tutto il resto: la pagina si apre per
+      guardare la scheda - tre volte a settimana, per mesi - e si modifica quando lo si chiede. E' il
+      modo di fare del check-up giornaliero, chiesto per nome: "la scheda e' solo in visualizzazione
+      poi clicco modifica scheda in basso ed entro in modifica come succede per check-up".
+    */-->
+    <header class="page-top">
+        <p class="eyebrow" th:text="#{plan.kind}">Gym schedule</p>
+        <h1 class="page-title" th:text="${plan.name()}">Push Day</h1>
+        <p class="muted" th:unless="${plan.isEmpty()}"
+           th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">5 esercizi · 15 serie</p>
+    </header>
+
+    <!--/*
+      ---------- Esegui ed elimina: solo su una scheda che esiste ----------
+
+      "Non ha senso avere comandi per eseguire eliminare e modificare una scheda che NON ESISTE
+      ANCORA". Una scheda vuota ha solo la riga che dice cosa fare, e «Elimina» - la scheda aperta
+      per sbaglio si toglie da qui, e sulla libreria le righe non hanno un comando rosso.
+
+      Sotto il titolo e non nella penna e nel ⋯ del mock: Davide ha indicato questa fila - "run it,
+      edit it, delete it are the three things you can do to a schedule, and they belong together" -
+      e «Modifica scheda» resta in fondo alla carta degli esercizi, dove l'ha chiesta la frase sul
+      check-up. «Esegui scheda» nel flusso e non fermo sopra la barra: il bottone principale sta
+      fermo solo dove c'era gia' (il default del piano del mock).
+
+      Il th:unless sta su un th:block e non sulla stessa riga del div, per l'abitudine di questo
+      file: th:if ha precedenza 300 e perde contro qualsiasi inclusione sullo stesso tag.
+    */-->
+    <!--/* No hx-post: this one leaves for the Tracker, which is a navigation, not a swap. */-->
+    <th:block th:unless="${plan.isEmpty()}">
+    <div class="plan-actions">
+        <form th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
+            <button class="btn btn-primary" type="submit"
+                    th:disabled="${plan.isEmpty()}" th:text="#{plan.execute}">Esegui Scheda</button>
+        </form>
         <!--/*
-          ---------- il titolo E' il campo del nome ----------
+          Deleting the schedule, here rather than at the foot of the page.
 
-          Erano due cose: un <h1> con dentro "Spinta" e, quattro righe sotto, un'etichetta "NOME
-          DELLA SCHEDA" con un campo che conteneva "Spinta". Lo stesso nome due volte in novanta
-          pixel, e nessuno dei due che dicesse di essere quello buono da cambiare.
+          It used to be the last thing on a page that can run to twenty exercises, which meant
+          scrolling past the whole schedule to remove it - Davide pointed at this row instead, and
+          he is right: run it, edit it, delete it are the three things you can do to a schedule,
+          and they belong together.
 
-          Adesso è uno solo, e si scrive dentro. L'etichetta resta per chi legge con uno screen
-          reader - un campo di testo senza nome non si può usare - ma non si disegna: il titolo
-          della pagina è il nome della scheda, e dirlo due volte era il modo di non dirlo.
+          Sotto "esegui", a tutta larghezza e con la stessa altezza che i bottoni hanno gia':
+          la gerarchia resta nel colore, non nella misura. "Elimina" conserva bordo e testo rossi.
 
-          form="plan-save" hands this field to the one form at the bottom of the page; it is not
-          inside that form in the markup because the add and remove buttons below have forms of
-          their own, and a form inside a form is not valid HTML - the browser drops the inner one
-          and its button stops working.
+          Red, and it asks first. No hx-post: deleting leaves this page for the library.
         */-->
-        <!--/*
-          L'intestazione della pagina resta, e non si disegna.
-
-          Il nome si vede una volta sola - dentro al campo - ma una pagina senza <h1> e' una pagina
-          senza titolo per chi la ascolta invece di guardarla, e un campo di testo non fa da
-          intestazione: il suo contenuto e' un valore, non un titolo. Quindi il titolo c'e', dice il
-          nome della scheda, e sta solo nell'albero di accessibilita'. PageHeadingTest lo pretende,
-          ed e' la prova che ha trovato questa mancanza.
-        */-->
-        <!--/*
-          IL NOME SI LEGGE, e si cambia dal foglio di modifica come tutto il resto: la pagina si
-          apre per guardare la scheda - tre volte a settimana, per mesi - e si modifica quando lo si
-          chiede. E' il modo di fare del check-up giornaliero, chiesto per nome: "la scheda e' solo
-          in visualizzazione poi clicco modifica scheda in basso ed entro in modifica come succede
-          per check-up".
-        */-->
-        <div class="plan-overview-head">
-            <h1 class="page-title" th:text="${plan.name()}">Push Day</h1>
-            <span class="plan-overview-kind" th:text="#{plan.kind}">Gym schedule</span>
-        </div>
-
-        <!--/*
-          Perché questa scheda, quando l'ha scritta Hybrx.
-
-          Solo su quelle sue: una scheda scritta a mano o fotografata dal foglio dell'istruttore non
-          ha una spiegazione, e il blocco non si disegna invece di disegnarsi vuoto. È la ragione
-          per cui la spiegazione è una colonna e non un testo mostrato una volta nel modulo di
-          creazione: lì si legge mentre si corregge la proposta e poi sparisce, mentre la scheda si
-          apre tre volte a settimana per mesi.
-        */-->
-        <!--/*
-          Richiudibile, e nasce chiusa: chiesto così - "perché questa scheda deve essere espandibile
-          e chiudibile". Ha ragione: sono cinque righe che si leggono una volta, il giorno che la
-          scheda arriva, e poi stanno fra il nome e "Esegui scheda" ogni volta che si apre questa
-          pagina per andare ad allenarsi. Il perché resta a portata, non più sulla strada.
-
-          <details> è nativo: si apre senza JavaScript e non ha nessuno stato parallelo da tenere in
-          passo.
-        */-->
-        <details class="plan-why" th:if="${plan.hasSummary()}">
-            <summary class="plan-why-label">
-                <!--/* La scintilla: in questa applicazione la porta ogni frase che ha scritto il
-                     modello, e questo riquadro e' esattamente quello. */-->
-                <span class="plan-why-what">
-                    <th:block th:replace="~{fragments/icons :: icon('ai')}"></th:block>
-                    <span th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
-                </span>
-                <span class="plan-why-chevron" aria-hidden="true"></span>
-            </summary>
-            <p th:text="${plan.summary()}">Two or three sentences.</p>
-        </details>
-
-        <!--/*
-          ---------- Esegui, elimina, modifica: solo su una scheda che esiste ----------
-
-          "Non ha senso avere comandi per eseguire eliminare e modificare una scheda che NON ESISTE
-          ANCORA". Il "+" della libreria crea la riga e porta qui, quindi la prima cosa che si vede
-          di una scheda nuova erano tre comandi: "Esegui" spento, "Elimina" rosso e "Modifica" su
-          zero esercizi. Tre bottoni che non fanno niente in cima alla pagina dove si sta scrivendo
-          la scheda.
-
-          Spariscono finche' non c'e' almeno un esercizio, e al loro posto resta una riga che dice
-          cosa fare. Nessun "Annulla": la scheda aperta per sbaglio si elimina dalla libreria, dove
-          ogni riga ha adesso il suo comando rosso - il che e' anche il posto giusto, visto che e'
-          guardandole tutte insieme che ci si accorge che una e' di troppo.
-
-          Il th:unless sta su un th:block e non sulla stessa riga del div, per l'abitudine di
-          questo file: th:if ha precedenza 300 e perde contro qualsiasi inclusione sullo stesso tag.
-        */-->
-        <!--/* No hx-post: this one leaves for the Tracker, which is a navigation, not a swap. */-->
-        <th:block th:unless="${plan.isEmpty()}">
-        <div class="plan-actions">
-            <form th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
-                <button class="btn btn-primary" type="submit"
-                        th:disabled="${plan.isEmpty()}" th:text="#{plan.execute}">Esegui Scheda</button>
-            </form>
-            <!--/*
-              Deleting the schedule, here rather than at the foot of the page.
-
-              It used to be the last thing on a page that can run to twenty exercises, which meant
-              scrolling past the whole schedule to remove it - Davide pointed at this row instead, and
-              he is right: run it, edit it, delete it are the three things you can do to a schedule,
-              and they belong together.
-
-              Sotto "esegui", a tutta larghezza e con la stessa altezza che i bottoni hanno gia':
-              la gerarchia resta nel colore, non nella misura. "Elimina" conserva bordo e testo rossi,
-              mentre "Modifica" resta secondario sulla riga sotto. Le tre azioni sono cosi' leggibili
-              nello stesso ordine dell'anteprima, senza cambiare le dimensioni verticali dei controlli.
-
-              Red, and it asks first. No hx-post: deleting leaves this page for the library.
-            */-->
-            <form th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
-                  method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
-                <button class="btn btn-danger" type="submit"
-                        th:text="#{plan.delete}">Delete schedule</button>
-            </form>
-        </div>
-        </th:block>
-
-        <p class="muted plan-unborn" th:if="${plan.isEmpty()}" th:text="#{plan.unborn}">
-            Name it and add the first exercise: it can be run once it has one.
-        </p>
-        <form th:if="${plan.isEmpty()}"
-              th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
+        <form th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
               method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
             <button class="btn btn-danger" type="submit"
                     th:text="#{plan.delete}">Delete schedule</button>
         </form>
+    </div>
+    </th:block>
+
+    <p class="muted plan-unborn" th:if="${plan.isEmpty()}" th:text="#{plan.unborn}">
+        Name it and add the first exercise: it can be run once it has one.
+    </p>
+    <form th:if="${plan.isEmpty()}"
+          th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
+          method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
+        <button class="btn btn-danger" type="submit"
+                th:text="#{plan.delete}">Delete schedule</button>
+    </form>
+
+    <!--/*
+      Perché questa scheda, quando l'ha scritta Hybrx: una riga che si apre, nella sua carta.
+
+      Solo sulle sue: una scheda scritta a mano o fotografata non ha una spiegazione, e la carta non
+      si disegna invece di disegnarsi vuota. Richiudibile, e nasce chiusa: "perché questa scheda
+      deve essere espandibile e chiudibile" - sono cinque righe che si leggono una volta, il giorno
+      che la scheda arriva. La riga ha il segno del modello a sinistra (la scintilla: in questa
+      applicazione la porta ogni frase che ha scritto il modello) e la freccia a destra, come nel
+      mock 08.
+
+      <details> è nativo: si apre senza JavaScript e non ha nessuno stato parallelo da tenere in
+      passo.
+    */-->
+    <div class="card plan-why-card" th:if="${plan.hasSummary()}">
+        <details class="plan-why">
+            <summary class="plan-why-label">
+                <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+                <span class="plan-why-what" th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
+                <span class="plan-why-chevron" aria-hidden="true"></span>
+            </summary>
+            <p th:text="${plan.summary()}">Two or three sentences.</p>
+        </details>
     </div>
 
     <!--/*
@@ -215,13 +188,12 @@
       richiude.
     */-->
     <div class="card plan-read" id="plan-read">
+        <!--/* «Esercizi» senza il conto: lo dice la testata, sotto al nome. */-->
         <div class="plan-exercise-list-head">
             <h2>
                 <th:block th:replace="~{fragments/icons :: icon('gym')}"></th:block>
                 <span th:text="#{plan.exercises.heading}">Esercizi</span>
             </h2>
-            <span class="plan-exercise-count"
-                  th:text="#{plan.exerciseCount(${plan.exercises().size()})}">3 esercizi</span>
         </div>
 
         <div class="plan-exercise-empty" th:if="${plan.exercises().isEmpty()}">
@@ -247,6 +219,11 @@
           e poi occuperebbe meta' della riga per mesi.
         */-->
         <ol class="plan-read-list" th:unless="${plan.exercises().isEmpty()}">
+            <!--/* Il disco del numero, 40 punti come il segno di ogni riga di elenco, nell'accento
+                 tenue di sempre (--accent-soft con --accent-text): pieno, quindici dischi
+                 gridavano - "un bordo intero in accento avrebbe fatto quattro riquadri che gridano"
+                 (20/09). Il nome va a capo: qui non c'e' un foglio che lo mostri intero - "deve
+                 andare a capo, devo leggere tutto il nome". */-->
             <li class="plan-read-item" th:each="exercise, ex : ${plan.exercises()}">
                 <span class="plan-read-top">
                     <span class="plan-read-index" aria-hidden="true"
@@ -296,11 +273,17 @@
                         <span th:text="#{plan.read.restShort}">Rec</span>
                     </span>
                     <!--/* Il trattino dove il valore non c'e': una cella vuota in una colonna di
-                         numeri si legge come un errore di disegno, non come "niente". */-->
-                    <th:block th:each="set : ${exercise.sets()}">
-                        <span class="plan-read-n" th:text="${set.position()}">1</span>
+                         numeri si legge come un errore di disegno, non come "niente".
+
+                         Il numero della serie e' il suo posto nell'elenco (setStat.count), non la
+                         sua position: nei dati di prima le posizioni partono da 0, e togliere una
+                         serie lascia un buco finche' non si salva - la scheda diceva «0, 1, 2». Il
+                         carico e' il testo che si legge, «60» e «62,5», e non il numero della
+                         colonna, «60.00» (taglio 4a, 26/09). */-->
+                    <th:block th:each="set, setStat : ${exercise.sets()}">
+                        <span class="plan-read-n" th:text="${setStat.count}">1</span>
                         <span class="plan-read-value" th:text="${set.reps()} ?: '—'">8</span>
-                        <span class="plan-read-value" th:text="${set.weightKg()} ?: '—'">60</span>
+                        <span class="plan-read-value" th:text="${set.weightForDisplay(#locale)} ?: '—'">60</span>
                         <span class="plan-read-value"
                               th:text="${set.restSeconds() != null}
                                        ? ${set.restSeconds()} + 's' : '—'">90s</span>
@@ -344,10 +327,18 @@
             </li>
         </ol>
 
-        <!--/* Il comando che apre il foglio. In fondo alla carta, pieno e a tutta larghezza, come
-             "Inizia il check-up" sulla sua. */-->
-        <button class="btn btn-primary plan-edit-open" type="button" data-plan-edit-open
-                th:text="#{plan.editSchedule}">Modifica scheda</button>
+        <!--/*
+          Il comando che apre il foglio. In fondo alla carta, pieno e a tutta larghezza, come
+          "Inizia il check-up" sulla sua.
+
+          UN COLLEGAMENTO, e non piu' un bottone: senza script un <button type="button"> non faceva
+          niente, e la scheda non si modificava affatto. Con lo script lo ferma app.js e apre il
+          foglio come prima; senza, porta a ?modifica=true e il server manda il foglio gia' aperto,
+          come pannello nella pagina, con l'ancora che ci arriva (taglio 4a, 26/09).
+        */-->
+        <a class="btn btn-primary plan-edit-open" data-plan-edit-open
+           th:href="@{'/plans/' + ${plan.id()}(modifica='true')} + '#plan-edit'"
+           th:text="#{plan.editSchedule}">Modifica scheda</a>
     </div>
 
     <!--/*
@@ -362,22 +353,41 @@
       Il modulo del salvataggio (#plan-save) resta FUORI dal foglio, dov'era: i campi gli sono
       legati per attributo form, che funziona attraverso tutto il documento, e un modulo dentro a un
       <dialog> dentro a una pagina piena di altri moduli e' la strada per annidarne uno per sbaglio.
+
+      IL SERVER LO MANDA APERTO con ?modifica=true (editOpen): e' dove porta «Modifica scheda» senza
+      script, e dove tornano i comandi del foglio. Il patto dei fogli aperti dal server
+      (src/main/resources/CLAUDE.md): open, per chi non ha lo script, che lo vede come pannello nel
+      flusso; data-sheet-autoopen, che app.js riapre modale; e data-sheet-autoopen-drop, il
+      parametro da togliere dall'indirizzo, cosi' ricaricando non si riapre. La risposta HTMX di un
+      comando non ha editOpen, quindi torna chiusa, e la riapre riapri() in app.js.
     */-->
-    <dialog class="plan-edit-dialog checkin-dialog" data-plan-edit-dialog
-            aria-labelledby="plan-edit-title">
+    <dialog class="plan-edit-dialog checkin-dialog" id="plan-edit" data-plan-edit-dialog
+            aria-labelledby="plan-edit-title"
+            th:attr="open=${editOpen == true} ? 'open' : null,
+                     data-sheet-autoopen=${editOpen == true} ? 'true' : null,
+                     data-sheet-autoopen-drop=${editOpen == true} ? 'modifica' : null">
         <div class="plan-edit-sheet checkin-form">
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{plan.kind}">Scheda palestra</p>
                     <h2 id="plan-edit-title" th:text="#{plan.editSchedule}">Modifica scheda</h2>
                 </div>
-                <button class="orb-x plan-edit-close" type="button" data-plan-edit-close
-                        th:attr="aria-label=#{plan.editClose}">
+                <!--/* La X e' un collegamento alla scheda senza ?modifica: senza script chiude
+                     davvero (checkin.css nasconde solo la X-bottone), con lo script la ferma app.js,
+                     che chiude il foglio e butta la bozza. Un gancio solo, data-plan-edit-close: con
+                     anche data-sheet-close lo chiuderebbero in due. */-->
+                <a class="orb-x plan-edit-close" data-plan-edit-close
+                   th:href="@{'/plans/' + ${plan.id()}}"
+                   th:attr="aria-label=#{plan.editClose}">
                     <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                </button>
+                </a>
             </header>
 
             <div class="plan-edit-body">
+                <!--/* Il rifiuto di un comando del foglio, dentro al foglio: con il foglio modale
+                     riaperto dopo lo scambio, quello in cima alla pagina sta dietro allo sfondo. */-->
+                <div class="alert alert-error plan-edit-error" th:if="${builderError}"
+                     th:text="#{${builderError}}">This schedule cannot take that.</div>
                 <label class="plan-edit-field plan-edit-field-name">
                     <span class="plan-field-label" th:text="#{plan.field.name}">Name</span>
                     <input class="plan-name-input" type="text" id="plan-name" name="name"
@@ -568,7 +578,9 @@
                 th:classappend="${set.isVirgin()} ? 'plan-set-blank' : ''">
                 <div class="plan-set-head">
                     <span class="plan-set-title">
-                        <span class="plan-set-index" th:text="${set.position()}">1</span>
+                        <!--/* Il posto nell'elenco, come nella scheda in lettura: la position dei dati
+                             di prima parte da 0, e un buco resta finche' non si salva. */-->
+                        <span class="plan-set-index" th:text="${st.count}">1</span>
                         <span class="plan-set-word" th:text="#{plan.field.sets}">Sets</span>
                     </span>
                     <form class="plan-set-remove" data-plan-draft-remove-set
@@ -582,8 +594,8 @@
                 </div>
 
                 <span class="plan-set-read">
-                    <span th:if="${set.describe() != null}"
-                          th:text="${set.describe()}">8 × 10 kg</span>
+                    <span th:if="${set.describe(#locale) != null}"
+                          th:text="${set.describe(#locale)}">8 × 10 kg</span>
                     <span th:if="${set.restSeconds() != null}"
                           th:text="${set.restSeconds()} + 's'">90s</span>
                 </span>

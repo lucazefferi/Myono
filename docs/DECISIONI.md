@@ -304,6 +304,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (1) — L'anello della home non si rinfresca più dall'importazione: quella strada non c'era più
 - 2026-09-26 (2) — La home è la pagina 01 del mock: l'anello con le sue parole, i numeri, «Oggi», la settimana
 - 2026-09-26 (3) — L'agenda è la pagina 03 del mock: le righe, la scheda della seduta come il foglio 03b, e la seduta nuova nel foglio di /programmazione
+- 2026-09-26 (4) — Le schede sono le pagine 06, 07 e 08 del mock: la libreria a righe, tre strade per una scheda nuova, la scheda che si legge con i suoi numeri e si modifica anche senza script
 
 ### Mobile e integrazioni
 
@@ -21149,3 +21150,204 @@ con un dito vero, le prove con le mutazioni) hanno trovato difetti, tutti accolt
   pagina non scorre ai comandi; la seduta mancata ieri aperta dalla home non apre niente (c'era già);
   le righe alte 67,2 e 66; sfogliando, le sedute di questa settimana si vedono solo nel mese; le frecce
   della home; i fogli aperti dal server su `/programma` e sul check-up.
+
+## 2026-09-26 (4) — Le schede sono le pagine 06, 07 e 08 del mock: la libreria a righe, tre strade per una scheda nuova, la scheda che si legge con i suoi numeri e si modifica anche senza script
+
+Il quarto taglio del ridisegno (DA-FARE §23, `docs/lavoro/mock-mobile/PIANO.md`) è diviso in due: **4a,
+le schede** (`/plans`, `/plans/new`, `/plans/{id}`), qui; **4b, il tracker**, il prossimo, con un piano
+rivisto sulle critiche. Il piano è stato attaccato da due scettici (le regole e la pagina; il server,
+le prove e i documenti) e le due critiche si sono accolte, salvo dove le decisioni del 26/09 hanno
+scelto altro; dove una richiesta scritta contraddiceva il mock ha vinto la richiesta, con la scelta più
+conservativa.
+
+**Prima.** `/plans` si apriva con una carta: il titolo, un paragrafo di due frasi, «+ Crea una nuova
+scheda» e la piega «Importa una scheda». Poi una carta per scheda, alta 95 punti, con il collegamento
+esteso da un velo (`::after`, `inset: 0`) e «Esegui scheda» e la presa sopra con uno `z-index`.
+`/plans/new` teneva la testata dentro una carta e due carte-radio; **il pannello di Hybrx nasceva con
+`hidden` nel markup**, quindi senza script non si vedeva mai (il commento accanto diceva il contrario),
+e «Avanti», «Indietro», i «+» e le «×» del passo 2 senza script erano bottoni morti. `/plans/{id}` aveva
+la testata in una carta con «Scheda palestra» in una pastiglia, il conto accanto a «Esercizi», e la
+tabella **stampava il carico com'è nella colonna, «60.00»**, e **numerava le serie dalla loro
+`position`**: nei dati di prima parte da 0, e togliere una serie lascia un buco finché non si salva (è la
+scheda che il README del mock fotografa, «0, 1, 2» e «60.00»). **«Modifica scheda» era un
+`<button type="button">`: senza script la scheda non si modificava affatto.**
+
+**Ora, su `/plans`.**
+- **La testata** (`.page-top`): «Schede palestra» e una riga, *«Quello che hai in programma, una scheda
+  per seduta.»* (`plan.intro`, riscritta: la usava solo questa pagina). Sotto, nel flusso, **«Crea una
+  nuova scheda»**, pieno nell'accento (*«rendi più evidente il comando per creare una nuova scheda e
+  ingrandiscilo»*). Le ancore del menu restano: `#schede` sulla testata, che c'è anche con zero schede,
+  `#nuova` sul comando.
+- **Le schede sono una carta di righe** (`li.record-tile.plan-row`), come la home e l'agenda: **la
+  presa a sinistra**, prima nel markup (*«l'icona per spostare le schede deve stare a sinistra»*, *«deve
+  essere sempre presente anche quando c'è solo una scheda»*), il collegamento con il nome e la riga
+  piccola («5 esercizi · 15 serie»; su una scheda vuota *«Aggiungi un esercizio»*), e in coda
+  **«Esegui»**, il suo modulo **fratello** del collegamento. Il mock toglieva «Esegui» dalla riga; il
+  default del piano lo tiene (*«metti esegui scheda più a destra»*). Niente velo, niente icona a
+  sinistra (uguale su ogni riga, toglieva al nome quaranta punti), niente anteprime degli esercizi.
+  Le classi che lo script del trascinamento legge sono tutte al loro posto, e **nessuna riga di quello
+  script è cambiata**.
+- **«Me la scrive Hybrx»** è una riga sotto le schede, come nel mock, e porta a
+  `/plans/new?strada=hybrx` (la sceglie; la proposta la chiede ancora «Scrivimela»). Solo con il
+  modello configurato. **La foto non ha una riga qui** (decisioni del 26/09, D3: è un'aggiunta al mock, e
+  a 360 punti non ci stava): è la terza strada di `/plans/new`, e basta.
+- **Un rifiuto di «Esegui»** (un allenamento già aperto) porta `data-arrive-here`: la pagina che torna
+  al pixel di prima lo lasciava sopra lo schermo.
+
+**Ora, su `/plans/new`.** La testata fuori dalla carta, con l'occhiello «Nuova scheda» (`.page-top
+.eyebrow`, una regola sola: `.eyebrow` da sola non disegnava niente). Il primo passo ha **tre carte**,
+come il mock 07: la scrivo io, me la scrive Hybrx, **fotografa una scheda** - l'icona da 44 a sinistra,
+il titolo e la riga, il pallino del radio a destra, in `--accent-text` (con volt nel chiaro `--accent`
+era un giallo chiaro su bianco). **L'ordine e la scelta di partenza sono quelli di prima** (la scrivo
+io, scelta); `?strada=hybrx` e `?strada=foto` scelgono la carta. Una carta che non può funzionare non si
+disegna: Hybrx senza il modello, la foto senza la lettura delle foto. **La foto ha il modulo di prima in
+un pannello suo** (`#foto`), fratello del modulo della creazione e fuori da lui; con lo script si vede
+quando la sua carta è scelta, e allora «Avanti», le domande di Hybrx e la barra dei passi non si
+vedono. **Una foto respinta torna a `/plans/new?strada=foto#foto`**, con la carta scelta e la frase nel
+pannello, portata in vista: tornava a `/plans#nuova`, dentro a una piega che non c'è più. **Il pannello
+di Hybrx non nasce più `hidden`**: senza script si vede, e «Scrivimela» manda la pagina intera per il
+suo `formaction`; con lo script non lampeggia, perché finché il modulo non è pronto il foglio di stile
+non lo disegna. **Senza script i sei comandi che vivono di script non si disegnano** (`@media
+(scripting: none)`): la scheda si crea con l'esercizio e la serie che ci sono, e il resto si aggiunge
+dal foglio della scheda, che adesso si apre anche senza script.
+
+**Perché `/plans/new` resta una pagina, contro il mock** (D2): la creazione è un modulo lungo, con due
+stampi `<template>`, le tre domande di Hybrx e uno scambio HTMX; un foglio si inietta quando diventa
+pesante (`src/main/resources/CLAUDE.md`). La testata e le carte sono quelle del foglio.
+
+**Ora, su `/plans/{id}`.**
+- **La testata**: l'occhiello «Scheda palestra», il nome come unico `h1`, e sotto **«5 esercizi · 15
+  serie»**, che non si ripete più accanto a «Esercizi». Sotto, **«Esegui scheda» ed «Elimina»** come
+  prima (*«run it, edit it, delete it … belong together»*): la penna e il `⋯` del mock non entrano, e
+  «Esegui» non sta fermo sopra la barra. **«Perché questa scheda»** è una riga-piega nella sua carta,
+  con il segno del modello e la freccia, chiusa.
+- **Ogni esercizio**: il disco del numero a **40 punti** (era 24), nell'accento tenue di sempre
+  (`--accent-soft` con `--accent-text`: quindici dischi pieni gridano), **il nome intero**, che va a capo
+  (*«deve andare a capo, devo leggere tutto il nome»*), e la tabella di prima - una riga per serie
+  (*«ogni serie deve essere esplicita anche se sono uguali»*), le tre colonne con le icone - con **le
+  serie numerate dal loro posto nell'elenco** e **il carico come si legge: «60», «62,5»**. Anche nel
+  foglio di modifica la serie dice il suo posto. «Come si esegue» e «Trend carichi» alti 44. Le icone
+  delle colonne e il manubrio di «Esercizi», nel chiaro con volt, prendono l'accento da leggere.
+- **«Modifica scheda» è un collegamento** a `/plans/{id}?modifica=true#plan-edit`: con lo script apre il
+  foglio come prima; senza, **il server manda il foglio già aperto**, come pannello nella pagina, con
+  l'ancora che ci arriva, e la sua X è un collegamento alla scheda (il patto dei fogli aperti dal server,
+  `src/main/resources/CLAUDE.md`). Con lo script `modifica` si toglie dall'indirizzo aprendolo, e
+  ricaricando non si riapre; `?modifica=false` non apre. **I comandi del foglio senza script** (una
+  serie in più o in meno, un esercizio in più o in meno) **tornano con il foglio aperto**, sull'esercizio
+  e con la sua piega aperta; il salva no: torna alla scheda da leggere, con «Scheda salvata».
+- **Un foglio aperto dal server si riapre dopo un comando, come quello aperto a mano.** `riapri()`
+  riapre il foglio dopo uno scambio HTMX solo se trova il segno sul documento, e il segno lo metteva solo
+  l'apertura a mano: arrivato da `?modifica` (una scheda aperta in un'altra finestra, il tasto
+  indietro), il primo «+ Aggiungi esercizio» chiudeva il foglio - il difetto scritto in testa al modulo.
+  Una riga in `app.js` segna il foglio che il server manda aperto.
+- **«La scheda è piena» si legge dentro al foglio.** Stava solo in cima al costruttore, fuori dal
+  `<dialog>`: con il foglio modale riaperto dopo lo scambio era dietro allo sfondo. Adesso anche in
+  cima al corpo del foglio; quella in cima alla pagina resta, portata in vista, e senza script si torna
+  al foglio (`#plan-edit`).
+
+**Cambiamenti da sapere.**
+- **Un carico si scrive in un modo solo** (decisioni del 26/09, D14; critica del server E1 ed E2): il
+  testo con la virgola della lingua, «62,5» in italiano e «62.5» in inglese, mai «62,50»; il punto solo
+  nel `value` di un campo `number`. Una funzione per il testo e una per il campo (`SetDescription.kg`,
+  `SetDescription.forField`), e ogni metodo che stampa un carico passa di lì: la scheda in lettura, la
+  riga di una serie nel foglio, il carico alzato dal coach, il trend. **Anche il tracker, fuori dal
+  taglio**: il numero del piano sopra le scatole, il riepilogo «12 × 67,5 kg», il carico più alto e la
+  tabella di una seduta finita dicevano «67.5»; il trend accanto diceva già «67,5». Dentro alle scatole
+  il valore resta quello di prima, che Chrome in italiano mostra già con la virgola.
+- **L'altezza di «Crea una nuova scheda»**: 54 punti li dava un gettone dichiarato solo sulla carta
+  della libreria, che se n'è andata, e fuori da lì - «Aggiungi esercizio» nel foglio e nel tracker - non
+  valeva già niente. Il gettone e la riga che lo leggeva sono tolti: il comando è alto 51 dappertutto,
+  e il foglio e il tracker non cambiano.
+- **La presa non ha più `order: 9`**: nella riga nuova la mandava in fondo, dopo «Esegui». Nella riga
+  di un esercizio la porta a sinistra la sua regola, come prima.
+- **Il contenuto delle pagine sta sopra al piè di pagina** (`.app-shell` a `z-index: 2`, il piè di
+  pagina a 1, le due barre a 30). Trovato col dito: la barra «Non salvato / Annulla / Salva modifiche»
+  vive dentro a `<main>`, e sulla libreria nuova, più corta (996 punti con due schede), scorsa in fondo il
+  piè di pagina le si dipingeva sopra, e il tocco su «Annulla» prendeva il marchio del piè di pagina.
+  Vale per ogni pagina con la barra del salva.
+- **Senza script «Trend carichi» non si disegna** (un `hx-get` senza indirizzo: senza script non apriva
+  niente), anche nel tracker.
+- **Su una scheda vuota «Esegui» è spento e si vede**: nessuna regola disegnava un bottone spento.
+- `GET /plans/new` prende `strada`, `GET /plans/{id}` prende `modifica`; i comandi del foglio senza
+  script tornano a `/plans/{id}?modifica=true#exercise-…` (o `#plan-edit`), con `openExerciseId` in
+  flash; una foto respinta a `/plans/new?strada=foto#foto`. Chiavi: `plan.intro`,
+  `plan.createWizard.intro` e `plan.card.emptyHint` riscritte; nuove `plan.run.short`,
+  `plan.run.named`, `plan.createWizard.how.photo` (e `.copy`), `plan.way.hybrx.sub`; tolte
+  `plan.scan.heading` e `plan.editNamed` (l'etichetta della riga diceva «Modifica», e la riga apre la
+  scheda da leggere).
+- Via, con i loro `@media`: la carta della libreria (`.plan-library-cards` e tutto il suo prefisso, il
+  blocco a 520 punti), `.plan-card-main`, `.plan-card-link`, `.plan-card-head`, `.plan-card-name`,
+  `.plan-card-count`, `.btn-run`, `.plan-head`, `.plan-import`, `.plan-create-card`,
+  `.plan-create-heading`, `.plan-create-kicker`, `.plan-overview-head`, `.plan-overview-kind`: 438 righe
+  tolte dal foglio di stile, 243 aggiunte (commenti compresi).
+- **Misure** (Giulia, 360 e 390 punti, nei due temi, volt e mono nel chiaro, pink nello scuro): le righe
+  della libreria alte 67, i bordi destri allineati (325 a 360), il collegamento che prende il dito fino al
+  bordo della riga, «Esegui» 71×44, la presa 32×65; il nome ha 165 punti a 360 («Forza A — spinta» e «5
+  ESERCIZI · 15 SERIE» interi, «Spinta e trazioni lunga» ne chiede 173 e si taglia) e 195 a 390 (interi
+  tutti). Le tre carte di `/plans/new` 90, 109 e 90 punti, il pallino a 15 dal bordo. La scheda: il
+  disco 40×40, «Trend carichi» 44. Altezze a 390: `/plans` da 1.173 a 996, `/plans/new` da 1.175 a
+  1.141 (una carta sola, in locale non c'è il modello), la scheda di Giulia da 2.272 a 2.422.
+
+**Non fatto, di proposito** (in DA-FARE §23, con il «se non si fa»): il foglio dal basso aperto dal `+`
+(D2); «Gli ultimi allenamenti» e «In corso» su `/plans` (Nuovi); «Esegui» fermo sopra la barra, la penna
+e il `⋯` (R27, R28); «3 × 8» in una riga (R5); la riga «Fotografa» su `/plans` (D3); l'icona della
+palestra sulle righe (D5). E due limiti trovati e lasciati:
+- **Senza script i «+» e le «×» del foglio buttano via quello che si è scritto e non salvato.** I campi
+  appartengono al modulo del salva (`form="plan-save"`), e i moduli dei comandi mandano solo se stessi:
+  con lo script `hx-include` li porta con sé, senza no. Rifare il foglio perché i comandi mandino il
+  modulo del salva (`formaction`) è un cambio dentro al costruttore, che questo taglio non tocca. Il
+  foglio aperto senza script è una cosa che prima non c'era affatto (senza script la scheda non si
+  modificava): si salva prima di aggiungere.
+- **I record della palestra scrivono ancora «62.5 kg»** (`GymRecord.loadAsWritten`,
+  `RecordMeasure.format`): la riga la scrive il servizio dei record senza una lingua, e la stessa riga va
+  allo strumento del coach. Si porta con la pagina dei record (taglio 8). `EveryLoadIsWrittenOneWayTest`
+  dice perché sono fuori.
+
+**Le prove.** Nuove, viste rosse prima del codice (con le sole firme; `scratchpad/schede-rosso.log` della
+sessione): `TheLibraryRowsTest` (la pagina resa dal modello del controller vero: la testata, le ancore
+anche senza schede, la riga con la presa per prima, il collegamento senza modulo e senza etichetta,
+«Esegui» fratello, la scheda vuota, le frecce da due schede, la riga di Hybrx solo col modello, il
+rifiuto in vista; nel foglio di stile nessun velo, nessuna regola vecchia sulla forma della riga, la
+presa senza `order` positivo con la prova della guardia, la riga in aria piena),
+`TheLibraryTakesAFingerTest` (i margini sul collegamento, «Esegui», le frecce, «Come si esegue» e «Trend
+carichi» a 44, nessun'altra regola sull'altezza di «Esegui» con la guardia, il contenuto sopra al piè
+di pagina), `ANewPlanHasThreeWaysTest` (le tre carte e quando ci sono, `?strada` anche nullo, vuoto o
+sconosciuto, nessuna chiamata al modello, il modulo della foto fratello, i tre rifiuti che tornano alla
+foto con la frase in vista, Hybrx non nascosto nel markup, i sei comandi senza script, la risposta
+senza script di «Scrivimela»), `ThePlanEditOpensWithoutAScriptTest` (il foglio aperto da `?modifica`, e
+chiuso altrimenti; «Modifica scheda» e la X collegamenti; la risposta HTMX resa per nome di vista e
+chiusa; i comandi senza script con la stringa esatta del redirect e l'esercizio aperto; il salva che
+chiude; la scheda piena dentro al foglio; lo script che segna il foglio aperto dal server, con la
+guardia), `ThePlanReadsItsNumbersTest` («60» e «62,5», le serie da 1 anche da posizioni 0-3 e con un
+buco, anche nel foglio, quattro serie uguali quattro righe, il conto una volta), `EveryLoadIsWrittenOneWayTest`
+(sul modello di `NoteAgeingTest`: gli stessi carichi a ogni metodo, in italiano e in inglese); casi nuovi
+in `PlanCreateWizardTest` (lo script mostra la foto cercandola nel documento, con la guardia),
+`TheHomeRowsFollowThePaletteTest` (le classi nuove, il trascinamento della libreria nell'accento, il radio
+delle carte) e `AFormSendsWhatItsHandlerReadsTest` (il modulo della foto ↔ `importPlan`). Le prove
+rendono con un motore comune, `TemplatePages` (in `src/test`, tirato fuori da `AgendaPages`), che sa
+rendere anche un nome di vista attraverso `ThymeleafViewResolver`; i modelli li scrive il controller vero
+(`GymPages`). Riscritte con la ragione nuova: `PlanLibraryOrderTest`, `PlanImportPlacementTest` (la
+prova dell'altezza della piega chiusa è uscita con la piega), `PhotoUploadTest`, `WaitingAnimationTest`,
+`TheBuilderSaysWhyAfterARedirectTest`, `LiftedRowStaysInItsListTest`, `PlanCardFoldTest`,
+`FigureStyleTest`, `TheHomeTakesAFingerTest`, `ThePlanIsReadUntilYouEditItTest`, `TrackerSetRowTest`,
+`AFinishedWorkoutIsItsRecapTest`, `ThreeColumnsAcrossTheRowTest`, `TypingSurvivesThePlusTest` (le firme).
+**Le mutazioni**, in una copia del ramo (`git worktree`), una alla volta: quarantuno, tutte rosse - le
+ventuno chiave del piano e della critica del server (la riga senza `record-tile`, «Esegui» dentro al
+collegamento, il velo, la presa o il gancio del trascinamento tolti, `strada` letta con
+`List.of(...).contains` o con uno `switch` senza `case null`, la foto che torna a `/plans#nuova` o
+dentro al modulo della creazione, `hidden` sul pannello di Hybrx, il foglio senza
+`data-sheet-autoopen-drop` o con la X-bottone, il comando senza `?modifica`, «60.00», le serie da
+`position()`, «Esegui» a 36 anche da una regola scritta dopo, un colore a mano nelle carte, `list()`
+senza `writeAvailable`, `newPlan` e «Scrivimela» senza `scanAvailable`, Hybrx scelta senza modello, la
+risposta HTMX aperta, il salva con `?modifica`, la query dopo l'ancora, il modello chiamato da
+`?strada`) e venti sulle correzioni (lo script che non segna il foglio, la foto cercata nel modulo,
+`order: 9`, il radio in `--accent`, la riga in aria senza fondo, la frase fuori dal foglio, la X di una
+serie senza esercizio aperto, il piè di pagina sopra al contenuto, il campo della foto rinominato,
+`#schede` sulla carta, i comandi morti senza script, il conto due volte, il punto al posto della
+virgola, il foglio da `position()`). Una, il radio in `--accent`, era verde al primo giro: la
+sostituzione aveva preso la prima regola con quel testo, di un altro elenco; rifatta sulla regola
+giusta, rossa.
+Il trascinamento col dito (CDP `Input.dispatchTouchEvent`), prima e dopo, a 360 e 390: una scheda
+spostata sotto l'altra, «Annulla» al primo tocco, lo scorrimento partendo da una riga, e salvato e
+rimesso com'era; nel foglio un esercizio trascinato, e la bozza buttata chiudendo. Uguale a prima,
+tranne «Annulla» in fondo alla pagina (sopra, «il contenuto sopra al piè di pagina»).

@@ -1,0 +1,266 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.dto.RunningWorkout;
+import app.hybrx.dto.TrainingPlanView;
+
+/**
+ * <b>La libreria delle schede è una carta di righe, come nel mock 06</b> (taglio 4a, 26/09).
+ *
+ * <p>Prima ogni scheda era una carta a sé, con il collegamento esteso a velo ({@code ::after} con
+ * {@code inset: 0}) e il bottone largo «Esegui scheda» sopra con uno {@code z-index}. Adesso è una
+ * riga di elenco come quelle della home e dell'agenda ({@code li.record-tile}): <b>la presa a
+ * sinistra</b> (<i>«l'icona per spostare le schede deve stare a sinistra»</i>, <i>«deve essere sempre
+ * presente anche quando c'è solo una scheda»</i>), il collegamento con il nome e la riga piccola
+ * («5 esercizi · 15 serie»), e in coda <b>«Esegui»</b>, un modulo <b>fratello</b> del collegamento -
+ * un {@code <form>} dentro a un {@code <a>} non è markup valido. Il default del piano vince sul mock,
+ * che toglieva «Esegui» dalla riga.
+ *
+ * <p>Le classi che lo script del trascinamento legge restano tutte ({@code .plan-cards},
+ * {@code .plan-card-row}, {@code .plan-grip}, {@code .plan-place-field}, {@code .plan-move}):
+ * nessuna riga di quello script è cambiata. Il modello è quello del controller vero.
+ */
+class TheLibraryRowsTest {
+
+    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
+
+    private static String page(GymPages.Server server, TrainingPlanView... library) {
+        return GymPages.listPage(server.list(List.of(library)));
+    }
+
+    /** Le righe delle schede, intere. */
+    private static List<String> rows(String page) {
+        List<String> found = new ArrayList<>();
+        Matcher li = Pattern.compile("<li class=\"[^\"]*\\bplan-row\\b[^\"]*\"").matcher(page);
+        while (li.find()) {
+            found.add(TemplatePages.whole(page, li.start()));
+        }
+        return found;
+    }
+
+    private static String css() throws IOException {
+        return Files.readString(CSS, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
+    }
+
+    @Test
+    @DisplayName("la testata ha il titolo e una riga, e sotto il comando per crearne una")
+    void theHeadAndTheCommand() {
+        String page = page(new GymPages.Server(), GymPages.forzaA());
+        String head = TemplatePages.element(page, "class=\"page-top\"");
+        assertThat(head).contains("<h1").contains("Schede palestra")
+                .contains("Quello che hai in programma, una scheda per seduta.");
+        assertThat(page.split("<h1", -1)).as("un titolo solo").hasSize(2);
+        assertThat(page).containsPattern("<a[^>]*class=\"plan-new plan-new-link\"[^>]*href=\"/plans/new\"");
+        assertThat(page).as("la foto non sta più qui: è la terza strada di /plans/new")
+                .doesNotContain("/plans/import")
+                .doesNotContain("plan-import");
+    }
+
+    /**
+     * Le due voci del menu che portano qui ({@code /plans#schede}, {@code /plans#nuova}) trovano la
+     * loro ancora anche quando le schede sono zero: {@code #schede} stava sulla carta dell'elenco, e
+     * {@code #nuova} sulla carta che il ridisegno toglie (critiche P 13 e S E14).
+     */
+    @Test
+    @DisplayName("le ancore del menu ci sono sempre, anche senza schede")
+    void theMenuAnchorsAreAlwaysThere() {
+        for (String page : List.of(page(new GymPages.Server()), page(new GymPages.Server(), GymPages.forzaA()))) {
+            assertThat(page).contains("id=\"schede\"").contains("id=\"nuova\"");
+        }
+        assertThat(page(new GymPages.Server())).as("la frase del vuoto dice cosa fare")
+                .contains("Nessuna scheda.")
+                .doesNotContain("plan-cards");
+    }
+
+    @Test
+    @DisplayName("ogni scheda è una riga: la presa per prima, il collegamento, «Esegui» accanto e fuori")
+    void everyPlanIsARow() {
+        TrainingPlanView forza = GymPages.forzaA();
+        TrainingPlanView lunga = GymPages.lunga();
+        TrainingPlanView vuota = GymPages.vuota();
+        String page = page(new GymPages.Server(), forza, lunga, vuota);
+        assertThat(page).containsPattern("<ul class=\"[^\"]*\\brecord-list\\b[^\"]*\\bplan-cards\\b");
+
+        List<String> rows = rows(page);
+        assertThat(rows).hasSize(3);
+        List<TrainingPlanView> plans = List.of(forza, lunga, vuota);
+        for (int i = 0; i < 3; i++) {
+            String row = rows.get(i);
+            TrainingPlanView plan = plans.get(i);
+            assertThat(row.substring(0, row.indexOf('>')))
+                    .as("una tessera di elenco, e il gancio del trascinamento")
+                    .containsPattern("\\brecord-tile\\b").containsPattern("\\bplan-card-row\\b");
+            String inside = row.substring(row.indexOf('>') + 1).strip();
+            assertThat(inside).as("la presa per prima, a sinistra")
+                    .startsWith("<span class=\"plan-grip\"");
+
+            String link = TemplatePages.element(row, "class=\"record-open plan-card-link\"");
+            assertThat(link).startsWith("<a")
+                    .contains("href=\"/plans/" + plan.id() + "\"")
+                    .contains("<span class=\"record-what\">" + plan.name() + "</span>")
+                    .contains("record-sub")
+                    .as("nessun modulo dentro al collegamento").doesNotContain("<form")
+                    .as("il nome è già nel collegamento: un'etichetta lo sostituirebbe, e «Modifica» mentirebbe")
+                    .doesNotContain("aria-label");
+
+            String run = TemplatePages.element(row, "/plans/" + plan.id() + "/execute");
+            assertThat(run).as("«Esegui», un modulo suo, dopo il collegamento").startsWith("<form");
+            assertThat(row.indexOf("/execute")).isGreaterThan(row.indexOf("</a>"));
+            assertThat(run).contains(">Esegui</button>")
+                    .contains("aria-label=\"Esegui " + plan.name() + "\"");
+            assertThat(row).as("dove finirà salvando").contains("class=\"plan-place-field\"");
+        }
+        assertThat(TemplatePages.element(rows.get(0), "record-sub")).contains("5 esercizi · 15 serie");
+        String empty = rows.get(2);
+        assertThat(TemplatePages.element(empty, "/execute")).containsPattern("<button[^>]*\\bdisabled\\b");
+        assertThat(TemplatePages.element(empty, "record-sub"))
+                .as("la riga piccola dice cosa fare, corta perche' a 360 punti ci stia")
+                .contains("Aggiungi un esercizio");
+    }
+
+    @Test
+    @DisplayName("le frecce di chi non ha lo script solo da due schede in su")
+    void theArrowsOnlyWithTwo() {
+        assertThat(page(new GymPages.Server(), GymPages.forzaA()))
+                .contains("class=\"plan-grip\"")
+                .doesNotContain("class=\"plan-move\"");
+        String two = page(new GymPages.Server(), GymPages.forzaA(), GymPages.lunga());
+        assertThat(two).contains("class=\"plan-move\"").contains("id=\"plan-order\"");
+    }
+
+    /**
+     * «Me la scrive Hybrx» è la riga del mock 06, e porta dritto alla sua strada. C'è solo col
+     * modello: se il controller si dimentica {@code writeAvailable}, sparisce (A15). La foto invece
+     * non ha la sua riga qui (decisione D3 del 26/09: è un'aggiunta, e a 360 punti non ci sta).
+     */
+    @Test
+    @DisplayName("«Me la scrive Hybrx» c'è solo col modello, e porta alla sua strada")
+    void theHybrxRow() {
+        String with = page(new GymPages.Server(true, true), GymPages.forzaA());
+        String row = TemplatePages.element(with, "class=\"record-tile plan-way\"");
+        assertThat(row).contains("href=\"/plans/new?strada=hybrx\"").contains("Me la scrive Hybrx")
+                .contains("Dai tuoi obiettivi");
+        assertThat(with).doesNotContain("strada=foto");
+
+        assertThat(page(new GymPages.Server(false, true), GymPages.forzaA()))
+                .doesNotContain("strada=hybrx");
+    }
+
+    @Test
+    @DisplayName("«Esegui» rifiutato: l'avviso nomina l'allenamento aperto e si porta in vista")
+    void aRefusedRunIsSeen() {
+        Map<String, Object> model = new GymPages.Server().list(List.of(GymPages.forzaA()));
+        model.put("workoutAlreadyRunning",
+                new RunningWorkout(UUID.randomUUID(), "Forza B", Instant.parse("2026-09-26T08:00:00Z"), true));
+        String alert = TemplatePages.element(GymPages.listPage(model), "running-blocked");
+        assertThat(alert).startsWith("<a").contains("data-arrive-here").contains("Forza B");
+    }
+
+    /**
+     * <b>La presa sta a sinistra sullo schermo, non solo nel markup</b> (critiche P E1, S E13): la
+     * regola di tutte le prese la mandava in fondo alla riga ({@code order: 9}), e in una riga flex
+     * una prova sull'ordine del markup resta verde con la presa a destra. Nessuna regola che raggiunge
+     * la presa della libreria le dà un {@code order} positivo; la misura vera è nel browser.
+     */
+    @Test
+    @DisplayName("nessuna regola manda in fondo la presa della libreria")
+    void theGripStaysOnTheLeft() throws IOException {
+        assertThat(orderedGrips(css())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("la guardia vede la presa mandata in fondo, e lascia stare quella dell'esercizio")
+    void theGuardSeesAGripSentRight() {
+        String sheet = String.join("\n",
+                ".plan-grip { flex: 0 0 auto; order: 9; }",
+                ".plan-row > .plan-grip { order: 2 }",
+                ".plan-exercise-summary > .plan-grip { order: -1; }",
+                ".plan-row > .plan-grip { margin-left: 4px; }");
+        assertThat(orderedGrips(sheet)).hasSize(2);
+    }
+
+    /**
+     * <b>Niente velo, e la riga non torna la carta di prima</b> (critica P E2): con le regole di
+     * {@code .plan-library-cards} ancora nel foglio la riga restava una griglia alta 92 con
+     * {@code overflow: hidden}, cioè un contenitore che scorre nella catena della presa; con il
+     * blocco a 520 punti si impilava, alta 189. Nessuna regola fuori da {@code .plan-row} dà alla
+     * riga un {@code display} o una direzione, e nessuna stende il collegamento con un
+     * {@code ::after}.
+     */
+    @Test
+    @DisplayName("nessun velo sul collegamento, e nessuna regola vecchia sulla forma della riga")
+    void noVeilAndNoOldCard() throws IOException {
+        String css = css();
+        assertThat(css).doesNotContain("plan-library-card");
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        while (rule.find()) {
+            String selector = rule.group(1).strip();
+            for (String one : selector.split(",")) {
+                String part = one.strip();
+                if ((part.contains(".plan-card-link") || part.contains(".plan-row")) && part.contains("::after")) {
+                    throw new AssertionError("un velo sulla riga della libreria: " + selector);
+                }
+                if (part.matches(".*\\.plan-card-row(?:[.:][\\w-]+)*$") && !part.contains(".plan-row")
+                        && rule.group(2).matches("(?s).*(?:^|[;\\s])(?:display|flex-direction|grid-template-columns)\\s*:.*")) {
+                    throw new AssertionError("una regola che ridisegna la riga fuori da .plan-row: " + selector);
+                }
+            }
+        }
+    }
+
+    /**
+     * <b>La riga presa col dito è piena</b> (critica P E14): una tessera d'elenco non ha fondo, e la
+     * riga in aria mostrava attraverso quella che stava scavalcando - «due nomi sovrapposti nello
+     * stesso rettangolo». In aria e trasparente ai puntatori, perché {@code elementFromPoint} veda la
+     * riga sotto.
+     */
+    @Test
+    @DisplayName("la riga trascinata ha un fondo pieno, un'ombra e non prende il puntatore")
+    void theLiftedRowIsOpaque() throws IOException {
+        String css = css();
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        String body = null;
+        while (rule.find()) {
+            if (rule.group(1).strip().equals(".plan-row.is-dragging")) {
+                body = rule.group(2);
+            }
+        }
+        assertThat(body).as("la regola della riga in aria").isNotNull()
+                .contains("background: var(--surface-2)")
+                .contains("pointer-events: none")
+                .contains("box-shadow:");
+    }
+
+    /** I selettori che raggiungono la presa della libreria con un order positivo. */
+    private static List<String> orderedGrips(String css) {
+        List<String> found = new ArrayList<>();
+        Pattern positive = Pattern.compile("(?:^|[;\\s])order\\s*:\\s*[1-9]");
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        while (rule.find()) {
+            for (String one : rule.group(1).split(",")) {
+                String part = one.strip();
+                if (part.matches(".*\\.plan-grip(?:[.:][\\w-]+)*$") && !part.contains("plan-exercise-summary")
+                        && positive.matcher(rule.group(2)).find()) {
+                    found.add(part);
+                }
+            }
+        }
+        return found;
+    }
+}

@@ -63,7 +63,12 @@ class TheHomeRowsFollowThePaletteTest {
             // Dopo le verifiche del 26/09: le frasi del foglio delle abitudini, la schermata vuota,
             // la frase sopra la tendina e il corpo del pannello - nuove del taglio e fuori elenco.
             ".agenda-habits", ".agenda-empty", ".agenda-move-hint", ".agenda-manage-body",
-            ".agenda-row-end");
+            ".agenda-row-end",
+            // Il taglio 4a (le schede, 26/09): la riga della libreria e la sua riga di Hybrx, le
+            // tre carte e il pannello della foto di /plans/new, il disco del numero dell'esercizio,
+            // l'occhiello della testata.
+            ".plan-row", ".plan-way", ".plan-create-choice", ".plan-create-photo",
+            ".plan-read-index", ".page-top");
 
     /**
      * Un colore scritto a mano, in ogni grafia che un foglio di stile accetta: esadecimale,
@@ -153,14 +158,36 @@ class TheHomeRowsFollowThePaletteTest {
         Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
         List<String> drag = new ArrayList<>();
         while (rule.find()) {
-            if (rule.group(1).contains(".agenda-day.is-target") || rule.group(1).contains(".agenda-item.is-dragging")) {
+            if (rule.group(1).contains(".agenda-day.is-target") || rule.group(1).contains(".agenda-item.is-dragging")
+                    || rule.group(1).contains(".plan-row.is-target") || rule.group(1).contains(".plan-row.is-dragging")) {
                 drag.add(rule.group(1).strip() + " {" + rule.group(2) + "}");
             }
         }
-        assertThat(drag).as("le regole del trascinamento ci sono").isNotEmpty();
+        assertThat(drag).as("le regole del trascinamento ci sono, dell'agenda e della libreria delle schede")
+                .anyMatch(one -> one.contains(".agenda-"))
+                .anyMatch(one -> one.contains(".plan-row.is-target"));
         for (String one : drag) {
             assertThat(one).as(one).doesNotContain("var(--tiffany").contains("var(--accent");
         }
+    }
+
+    /**
+     * <b>Il pallino della carta scelta si vede anche con volt nel chiaro</b> (critica della pagina,
+     * B4). {@code accent-color} disegna il radio scelto: con {@code --accent}, che per volt nel tema
+     * chiaro resta {@code #d7ff2e}, era un giallo chiaro su bianco. {@code --accent-text} nel chiaro
+     * si scurisce, come per ogni segno da leggere.
+     */
+    @Test
+    @DisplayName("il radio delle carte di /plans/new è nell'accento da leggere")
+    void theChoiceRadioIsReadable() throws IOException {
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(read(CSS));
+        List<String> radios = new ArrayList<>();
+        while (rule.find()) {
+            if (rule.group(2).contains("accent-color") && rule.group(1).contains(".plan-create-choice")) {
+                radios.add(rule.group(2));
+            }
+        }
+        assertThat(radios).isNotEmpty().allMatch(body -> body.contains("accent-color: var(--accent-text)"));
     }
 
     /** Il corpo di una regola, cioè le dichiarazioni: il selettore non ha colori. */

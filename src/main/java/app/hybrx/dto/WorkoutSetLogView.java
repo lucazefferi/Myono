@@ -14,13 +14,14 @@ public record WorkoutSetLogView(UUID id, short position,
         String plannedReps, BigDecimal plannedWeightKg, Short plannedRestSeconds,
         String reps, BigDecimal weightKg, Short restSeconds, boolean completed) {
 
-    /** "8 × 10 kg" for what was actually logged. */
-    public String describeActual() {
-        return SetDescription.of(reps, weightKg);
+    /** "8 × 62,5 kg" for what was actually logged, with the language's decimal separator. */
+    public String describeActual(java.util.Locale locale) {
+        return SetDescription.of(reps, weightKg, locale);
     }
 
     /**
-     * The weight as a number input should show it: "30", not "30,00".
+     * The weight as a number input should show it: "30", not "30,00" — and with a point in every
+     * language, which is what the {@code value} of a {@code type="number"} field takes.
      *
      * <p>Reported from a phone. The column is {@code NUMERIC(6,2)}, so the value arrives as 30.00,
      * and a 72px field on a 390px screen shows "30,0(" — a figure clipped mid-digit, which reads as
@@ -28,18 +29,27 @@ public record WorkoutSetLogView(UUID id, short position,
      * exist for 17.5 kg dumbbells, not to be printed on round numbers.
      */
     public String weightForInput() {
-        return weightKg == null ? null : weightKg.stripTrailingZeros().toPlainString();
+        return SetDescription.forField(weightKg);
     }
 
     /**
-     * Il carico previsto come lo stampa la scatola: "60", non "60,00".
-     *
-     * <p>Stessa ragione di {@link #weightForInput()} — la colonna è {@code NUMERIC(6,2)} e il numero
-     * arriva con due decimali che non dicono niente su un carico tondo. Qui sta sopra al numero
-     * scritto, in corpo piccolo, quindi "60,00" sarebbe anche più largo della scatola.
+     * Il carico fatto come si legge, nella tabella di una seduta finita: «62,5», come il trend.
+     * Era {@link #weightForInput()}, cioè il valore del campo col punto, stampato come testo.
      */
-    public String plannedWeightForDisplay() {
-        return plannedWeightKg == null ? null : plannedWeightKg.stripTrailingZeros().toPlainString();
+    public String weightForDisplay(java.util.Locale locale) {
+        return SetDescription.kg(weightKg, locale);
+    }
+
+    /**
+     * Il carico previsto come lo stampa la scatola: "60" e "62,5", non "60,00" né "62.5".
+     *
+     * <p>La colonna è {@code NUMERIC(6,2)} e il numero arriva con due decimali che non dicono niente
+     * su un carico tondo. Qui sta sopra al numero scritto, in corpo piccolo, quindi "60,00" sarebbe
+     * anche più largo della scatola; ed è testo, quindi prende la virgola della lingua, come il
+     * valore dentro alla scatola che il browser mostra in italiano (taglio 4a, 26/09).
+     */
+    public String plannedWeightForDisplay(java.util.Locale locale) {
+        return SetDescription.kg(plannedWeightKg, locale);
     }
 
     /**

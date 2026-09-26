@@ -82,8 +82,9 @@ class ThePlanIsReadUntilYouEditItTest {
         String readCard = markup.substring(card, markup.indexOf("data-plan-edit-dialog"));
 
         assertThat(readCard)
-                .as("una tabella sola, un ciclo su tutte le serie")
-                .contains("th:each=\"set : ${exercise.sets()}\"")
+                .as("una tabella sola, un ciclo su tutte le serie (con il contatore: il numero della"
+                        + " serie e' il suo posto nell'elenco, ThePlanReadsItsNumbersTest)")
+                .contains("th:each=\"set, setStat : ${exercise.sets()}\"")
                 .contains("#{plan.field.repsShort}")
                 .contains("#{plan.field.weight}")
                 .contains("#{plan.read.restShort}");

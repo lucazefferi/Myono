@@ -117,6 +117,15 @@
     if (dialog && document.body.dataset[RIAPRI] === '1') apri(dialog);
   }
 
+  /*
+   * Il foglio che il server manda aperto (?modifica, dove porta «Modifica scheda» senza script) lo
+   * apre modale l'apertura generica qui sotto, che non sa niente di questo segno: senza, il primo
+   * «+ Aggiungi esercizio» rimpiazzava il costruttore e il foglio restava chiuso - il difetto scritto
+   * in testa a questo modulo, tornato per un'altra strada (taglio 4a, 26/09).
+   */
+  var marcato = foglio();
+  if (marcato && marcato.hasAttribute('data-sheet-autoopen')) document.body.dataset[RIAPRI] = '1';
+
   document.addEventListener('DOMContentLoaded', riapri);
   document.body.addEventListener('htmx:afterSwap', riapri);
   riapri();
@@ -4638,13 +4647,14 @@
 /* ---------------------------------------------------------------------------
  * First schedule wizard.
  *
- * Three steps: how you want to build it, the name, then the schedule itself. The last one is an
+ * Two steps: how you want to build it, then the name and the schedule itself. The second one is an
  * accordion of complete exercises - name, note and individual sets. The summary mirrors the typed
  * name and current set count; nested field names are reindexed after every structural change so the
  * final post keeps the PlanSaveForm shape used by the normal editor.
  *
- * Il primo passo e' una scelta fra due strade, e la seconda passa dal server: Hybrx propone una
- * scheda e la risposta RIMPIAZZA i due passi successivi, gia' compilati. Quindi qui c'e' anche il
+ * Il primo passo e' una scelta fra tre strade - la scrivo io, me la scrive Hybrx, la fotografo - e
+ * la seconda passa dal server: Hybrx propone una scheda e la risposta RIMPIAZZA il passo dopo, gia'
+ * compilato. La terza ha un modulo suo, fuori da questo. Quindi qui c'e' anche il
  * riaggancio dopo lo swap - il modulo resta lo stesso, le righe dentro no.
  * ------------------------------------------------------------------------ */
 (function () {
@@ -4872,6 +4882,10 @@
     Sparisce perche' andrebbe al passo del nome su un modulo vuoto, cioe' esattamente la strada che
     l'atleta ha appena detto di non volere - due bottoni primari uno sopra l'altro che portano in due
     posti diversi sono la scelta fatta due volte.
+
+    Scelta "foto" (la terza strada, dal 26/09): compare il pannello della foto con il suo modulo, e
+    spariscono Avanti, le domande e la barra dei passi. Senza script il pannello si vede sempre,
+    sotto al modulo della creazione.
   */
   function chosenWay(form) {
     var picked = form.querySelector('[data-plan-create-how]:checked');
@@ -4881,10 +4895,17 @@
   function showTheWay(form) {
     var hybrx = form.querySelector('[data-plan-create-hybrx]');
     var ownNav = form.querySelector('[data-plan-create-own-nav]');
-    var wantsHybrx = chosenWay(form) === 'hybrx';
+    var progress = form.querySelector('[data-plan-create-progress]');
+    // Il pannello della foto sta FUORI dal modulo - un <form> dentro a un <form> il browser lo butta
+    // - quindi si cerca nel documento: cercato in form non si troverebbe mai.
+    var photo = document.querySelector('[data-plan-create-photo]');
+    var way = chosenWay(form);
 
-    if (hybrx) hybrx.hidden = !wantsHybrx;
-    if (ownNav) ownNav.hidden = wantsHybrx;
+    if (hybrx) hybrx.hidden = way !== 'hybrx';
+    if (ownNav) ownNav.hidden = way !== 'own';
+    // La foto ha il suo modulo e nessun passo 2: la barra dei passi ne annuncerebbe uno che non arriva.
+    if (progress) progress.hidden = way === 'photo';
+    if (photo) photo.hidden = way !== 'photo';
   }
 
   function prepare(form) {

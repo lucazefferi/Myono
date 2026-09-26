@@ -33,8 +33,10 @@ class PhotoUploadTest {
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/app.js");
     private static final Path NUTRITION =
             Path.of("src/main/resources/templates/fragments/nutrition-card.html");
-    private static final Path PLAN_LIST =
-            Path.of("src/main/resources/templates/plan/list.html");
+    /* L'importazione di una scheda da foto: stava in una piega della libreria (plan/list.html), e dal
+       26/09 e' la terza strada della creazione guidata, con lo stesso modulo in un pannello suo. */
+    private static final Path PLAN_NEW =
+            Path.of("src/main/resources/templates/plan/new.html");
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
@@ -61,7 +63,7 @@ class PhotoUploadTest {
     @Test
     @DisplayName("every form that takes a photo has somewhere to say which one was chosen")
     void everyUploadFormReportsItsChoice() throws IOException {
-        for (Path fragment : new Path[] {NUTRITION, PLAN_LIST}) {
+        for (Path fragment : new Path[] {NUTRITION, PLAN_NEW}) {
             String markup = read(fragment);
             assertThat(markup)
                     .as("%s has a file input", fragment.getFileName())
@@ -227,7 +229,7 @@ class PhotoUploadTest {
     void manyFilesAreCounted() throws IOException {
         assertThat(read(SCRIPT)).contains("data-many");
 
-        for (Path fragment : new Path[] {NUTRITION, PLAN_LIST}) {
+        for (Path fragment : new Path[] {NUTRITION, PLAN_NEW}) {
             assertThat(read(fragment))
                     .as("%s does not pass the translated wording to the script", fragment.getFileName())
                     .contains("data-many=#{photo.chosen.many}");
@@ -280,7 +282,7 @@ class PhotoUploadTest {
     void everyUploadFormEncodesItsFile() throws IOException {
         Pattern formTag = Pattern.compile("<form[^>]*>", Pattern.DOTALL);
 
-        for (Path fragment : new Path[] {NUTRITION, PLAN_LIST}) {
+        for (Path fragment : new Path[] {NUTRITION, PLAN_NEW}) {
             Matcher form = formTag.matcher(read(fragment));
             boolean sawUploadForm = false;
             while (form.find()) {

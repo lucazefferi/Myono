@@ -258,6 +258,59 @@ class PlanCreateWizardTest {
                 .doesNotContain("plan-create-set-unit");
     }
 
+    /**
+     * <b>La terza strada, la foto, la mostra lo script quando la si sceglie</b> (taglio 4a, 26/09).
+     * Il pannello {@code #foto} sta FUORI dal modulo della creazione - un {@code <form>} dentro a un
+     * {@code <form>} il browser lo butta - quindi {@code showTheWay} lo cerca nel documento e non nel
+     * modulo: cercato in {@code form} non lo troverebbe mai, e la foto resterebbe sempre visibile o
+     * sempre nascosta. Con la foto scelta si nascondono «Avanti», le domande di Hybrx e la barra dei
+     * passi, che parlerebbe di un passo 2 che non arriva.
+     */
+    @Test
+    @DisplayName("lo script mostra il pannello della foto, cercandolo nel documento")
+    void theScriptShowsThePhotoWay() throws IOException {
+        assertThat(knowsThePhoto(showTheWay(read(JS)))).isTrue();
+    }
+
+    @Test
+    @DisplayName("la guardia non passa sullo script di prima, che conosceva due strade")
+    void theGuardSeesTheTwoWayScript() {
+        String before = String.join("\n",
+                "function showTheWay(form) {",
+                "    var hybrx = form.querySelector('[data-plan-create-hybrx]');",
+                "    var ownNav = form.querySelector('[data-plan-create-own-nav]');",
+                "    var wantsHybrx = chosenWay(form) === 'hybrx';",
+                "    if (hybrx) hybrx.hidden = !wantsHybrx;",
+                "    if (ownNav) ownNav.hidden = wantsHybrx;",
+                "  }");
+        assertThat(knowsThePhoto(before)).isFalse();
+        String inTheForm = before.replace("var wantsHybrx",
+                "var photo = form.querySelector('[data-plan-create-photo]'); if (photo) photo.hidden = chosenWay(form) !== 'photo';\n    var wantsHybrx");
+        assertThat(knowsThePhoto(inTheForm)).as("cercato nel modulo non lo trova").isFalse();
+    }
+
+    private static boolean knowsThePhoto(String function) {
+        String code = function.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", "");
+        return code.contains("document.querySelector('[data-plan-create-photo]')")
+                && code.matches("(?s).*\\.hidden\\s*=\\s*[^;]*'photo'.*")
+                && !code.contains("form.querySelector('[data-plan-create-photo]')");
+    }
+
+    /** Il corpo di showTheWay, dalla sua riga alla graffa che la chiude. */
+    private static String showTheWay(String js) {
+        int start = js.indexOf("function showTheWay(form) {");
+        assertThat(start).isPositive();
+        int depth = 0;
+        for (int i = js.indexOf('{', start); i < js.length(); i++) {
+            if (js.charAt(i) == '{') {
+                depth++;
+            } else if (js.charAt(i) == '}' && --depth == 0) {
+                return js.substring(start, i + 1);
+            }
+        }
+        return js.substring(start);
+    }
+
     @Test
     @DisplayName("il backend riceve il form annidato dell'editor")
     void finalSubmitUsesNestedPlanForm() throws IOException {

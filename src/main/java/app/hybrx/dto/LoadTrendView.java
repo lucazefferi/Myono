@@ -49,8 +49,7 @@ public record LoadTrendView(String exerciseName, List<Session> sessions) {
 
         /** «62,5» e non «62.5» né «62,50»: il numero come lo scrive l'atleta. */
         public String kgLabel(Locale locale) {
-            return String.format(locale, "%s", kg.stripTrailingZeros().toPlainString())
-                    .replace('.', decimalSeparator(locale));
+            return SetDescription.kg(kg, locale);
         }
 
         public String dayLabel(Locale locale) {

@@ -8,6 +8,19 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
+    <!--/*
+      La testata della pagina, fuori da ogni carta: il titolo e una riga, come le altre pagine della
+      grafica nuova (.page-top; mock 06, taglio 4a del 26/09). Del paragrafo di prima resta la sua
+      ultima idea, in una riga.
+
+      #schede sta qui e non sulla carta dell'elenco: il menu porta a /plans#schede («Le tue schede»,
+      «Inizia un allenamento»), e con zero schede la carta non c'e'. Un'ancora sta su un elemento
+      che c'e' sempre (la lezione di #oggi sulla home).
+    */-->
+    <header class="page-top" id="schede">
+        <h1 class="page-title" th:text="#{plan.heading}">Gym schedules</h1>
+        <p class="muted" th:text="#{plan.intro}">What you have planned, one schedule per session.</p>
+    </header>
 
     <!--/*
       "Hai gia' un allenamento in corso": il rifiuto di "Esegui" quando ce n'e' uno aperto.
@@ -17,9 +30,12 @@
       messaggio che dice "termina quello gia' avviato" senza dire quale ne' dove, in un'applicazione
       dove quell'allenamento poteva essere aperto la settimana scorsa, e' un vicolo cieco con l'aria
       di una spiegazione.
+
+      data-arrive-here: la pagina che torna al pixel di prima lo lasciava sopra lo schermo, a chi
+      aveva premuto «Esegui» sulla quinta riga. app.js lo porta in vista.
     */-->
     <a class="alert alert-error running-blocked" th:if="${workoutAlreadyRunning != null}"
-       th:href="@{'/sessions/' + ${workoutAlreadyRunning.id()}}">
+       data-arrive-here th:href="@{'/sessions/' + ${workoutAlreadyRunning.id()}}">
         <span th:text="#{session.alreadyRunning(${workoutAlreadyRunning.planName()})}">
             You already have a workout open.
         </span>
@@ -27,169 +43,115 @@
     </a>
 
     <!--/*
-      La creazione, compressa. Prima era un campo "Nome della scheda" piu' un bottone Crea a tutta
-      larghezza, che occupavano piu' spazio del resto della pagina; chiesto di stringerli in un "+"
-      di lato. Il nome non si chiede piu' qui: il "+" crea la scheda e porta dritto all'editor
-      dettagliato - dove il nome, gli esercizi e la lettura da foto ci sono gia' - cosi' c'e' un
-      solo posto dove una scheda si compila, invece di due passaggi. Il POST senza nome vale una
-      scheda "Scheda" che si rinomina nell'editor, la stessa cosa che faceva Crea con il campo
-      vuoto.
+      Il comando, nel flusso sotto al titolo: il default del piano del mock («il bottone principale
+      nel flusso, sotto il titolo»), e pieno nell'accento - "Rendi piu' evidente il comando per creare
+      una nuova scheda e ingrandiscilo". Porta alla creazione guidata, dove si sceglie come farla: a
+      mano, da Hybrx o da una foto.
+
+      #nuova e' l'altra ancora del menu («Crea una scheda» porta a /plans#nuova): due voci che
+      atterrano nello stesso punto sembrerebbero un errore, e questa atterra sul comando.
     */-->
-    <!--/* Due ancore, perche' il menu ha due voci che portano qui: "crea una scheda" e "inizia un
-         allenamento" sono due gesti diversi su una pagina sola, e due voci che atterrano nello
-         stesso punto sono due voci che sembrano un errore. */-->
-    <div class="card plan-head" id="nuova">
-        <div class="plan-head-text">
-            <h1 class="page-title" th:text="#{plan.heading}">Gym schedules</h1>
-            <p class="muted" th:text="#{plan.intro}">
-                One schedule per session. Nothing here counts towards your training load.
-            </p>
-        </div>
-        <a class="plan-new plan-new-link" th:href="@{/plans/new}">
-            <span class="plan-new-plus" aria-hidden="true">+</span>
-            <span class="plan-new-label" th:text="#{plan.createNew}">Create a new schedule</span>
-        </a>
+    <a class="plan-new plan-new-link" id="nuova" th:href="@{/plans/new}">
+        <span class="plan-new-plus" aria-hidden="true">+</span>
+        <span class="plan-new-label" th:text="#{plan.createNew}">Create a new schedule</span>
+    </a>
 
-        <!--/* Import is the second way to create a schedule, so it sits directly under Create. */-->
-        <details class="plan-import card-fold" id="plan-import"
-                 th:if="${scanAvailable}"
-                 th:attr="open=${scanError != null} ? 'open' : null">
-            <summary>
-                <span th:text="#{plan.scan.heading}">Import a schedule</span>
-                <span class="session-detail-mark" aria-hidden="true"></span>
-            </summary>
+    <p class="muted plan-empty" th:if="${#lists.isEmpty(plans)}" th:text="#{plan.empty}">No schedules yet.</p>
 
-            <div class="alert alert-error plan-import-error"
-                 th:if="${scanError}" th:text="#{${scanError}}">
-                The photo could not be read.
-            </div>
-            <p class="muted" th:text="#{plan.scan.explain}">
-                Photograph an existing schedule and a new schedule will be created from it.
-            </p>
-            <p class="muted scan-warning" th:text="#{plan.scan.oneDay}">
-                Import one training day at a time.
-            </p>
-            <p class="muted scan-warning" th:text="#{plan.scan.check}">
-                Check the imported schedule afterwards.
-            </p>
+    <!--/*
+      ---------- le schede: una carta di righe ----------
 
-            <!--/*
-              data-waiting: LEGGERE UNA FOTO E' UNA CHIAMATA AL MODELLO, e dura dei secondi.
+      Una riga per scheda, come le righe della home e dell'agenda (li.record-tile): il nome, la riga
+      piccola, il bersaglio che e' la tessera intera. Era una carta per scheda con il collegamento
+      esteso da un velo (::after, inset: 0) e «Esegui scheda» sopra con uno z-index: un impilamento da
+      tenere in ordine, e uno sbagliato e' un comando che non prende il dito.
 
-              L'animazione c'era, e si e' persa nel trasloco: l'importazione stava nel costruttore
-              della scheda, dove il modulo era un hx-post e l'indicatore lo accendeva HTMX da solo.
-              Qui il modulo e' un post normale che atterra su un redirect, e un post normale non ha
-              niente - la pagina resta ferma per venti secondi e il bottone si preme una seconda
-              volta. E' lo stesso meccanismo del piano alimentare, che e' l'altra lettura di foto
-              lunga di questa applicazione: l'attributo nomina l'elemento da scoprire, e app.js lo
-              scopre al momento dell'invio senza uno script nella pagina.
-            */-->
-            <form th:action="@{/plans/import}" method="post" data-waiting="plan-import-wait"
-                  enctype="multipart/form-data" class="magic-fill-form plan-import-form">
-                <label class="magic-fill-drop" for="plan-import-photo">
-                    <input type="file" id="plan-import-photo" name="photo"
-                           accept="image/*" multiple required>
-                    <span th:text="#{plan.scan.upload}">Choose one or more photos</span>
-                </label>
-                <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
-                <p class="magic-fill-hint muted" th:text="#{plan.scan.hint}">
-                    Up to 10 images. They are read once and never saved.
-                </p>
-                <button class="btn btn-secondary" type="submit"
-                        th:text="#{plan.scan.submit}">Analyse</button>
-                <p class="magic-fill-status waiting-wrap" id="plan-import-wait" hidden>
-                    <th:block th:replace="~{fragments/waiting :: wait('barbell', #{plan.scan.analyzing})}"></th:block>
-                </p>
-            </form>
-        </details>
-    </div>
-
-    <div class="card" id="schede">
-        <p class="muted" th:if="${#lists.isEmpty(plans)}" th:text="#{plan.empty}">No schedules yet.</p>
-
-        <ul class="plan-cards plan-library-cards" th:unless="${#lists.isEmpty(plans)}">
-            <li th:each="plan, row : ${plans}" class="plan-card-row plan-library-card">
+      Le classi che lo script del trascinamento legge restano tutte: .plan-cards sulla lista,
+      .plan-card-row sulla riga, .plan-grip, .plan-place-field, .plan-move. Nessuna riga di quello
+      script e' cambiata.
+    */-->
+    <div class="card plan-library" th:unless="${#lists.isEmpty(plans)}">
+        <ul class="record-list plan-cards">
+            <li th:each="plan, row : ${plans}" class="record-tile plan-row plan-card-row">
                 <!--/*
-                  La riga e' una sola card: toccarla apre l'editor, "Esegui scheda" resta un'azione
-                  separata e la presa continua a trascinare l'intera scheda. Il link viene esteso
-                  all'intera superficie via CSS, ma bottone e grip stanno sopra e restano indipendenti.
+                  La stessa presa della programmazione settimanale, chiesta per nome: "la sezione
+                  schede deve avere icona per spostare le schede uguale a quella nella
+                  programmazione settimanale". A SINISTRA - "l'icona per spostare le schede deve
+                  stare a sinistra" - e per prima nel markup, cosi' ci sta senza un order. E' aria-
+                  hidden: per chi legge con la voce la riga comincia dal nome.
+
+                  C'E' SEMPRE, anche con una scheda sola: "deve essere sempre presente anche quando
+                  c'e' solo una scheda". Una presa che non ha niente da riordinare non fa danni; una
+                  riga che cambia forma da sola quando ne nasce una seconda si nota.
                 */-->
-                <span class="plan-card-main">
-                    <a class="plan-card-link" th:href="@{'/plans/' + ${plan.id()}}"
-                       th:attr="aria-label=#{plan.editNamed(${plan.name()})}">
-                        <span class="plan-card-head">
-                            <span class="plan-card-name" th:text="${plan.name()}">Push Day</span>
-                            <span class="plan-card-count"
-                                  th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
-                            <!--/*
-                              NIENTE ANTEPRIMA DEI NOMI, chiesto cosi': "togli le anteprime degli
-                              esercizi". Erano i primi tre nomi con i puntini, e su una card larga
-                              quanto un telefono uscivano tutti troncati - "Distensio... . Pie... .
-                              ... ..." - cioe' tre mezze parole che non bastano a riconoscere la
-                              scheda e le tolgono aria al nome, che invece la riconosce da solo.
-                              Il conteggio sopra dice gia' quanto e' grossa.
+                <span class="plan-grip" aria-hidden="true"></span>
+                <!--/*
+                  Il collegamento e' la riga: apre la scheda in lettura. Niente aria-label - il nome
+                  e' gia' qui dentro, e un'etichetta sostituirebbe anche la riga piccola; «Modifica
+                  {nome}» diceva il falso, perche' la scheda si apre da leggere.
 
-                              Resta la riga di una scheda VUOTA: non e' un'anteprima, e' il motivo
-                              per cui "Esegui scheda" li' e' spento.
-                            */-->
-                            <span class="plan-card-preview plan-card-preview-empty"
-                                  th:if="${plan.exercises().isEmpty()}"
-                                  th:text="#{plan.card.emptyHint}">Add exercises to get started</span>
-                        </span>
-                    </a>
-                    <!--/*
-                      La stessa presa della programmazione settimanale, chiesta per nome: "la sezione
-                      schede deve avere icona per spostare le schede uguale a quella nella
-                      programmazione settimanale". Stesso disegno, stessa classe di regole, stesso
-                      gesto - si trascina la scheda dove va e si salva una volta sola.
+                  NIENTE ANTEPRIMA DEI NOMI, chiesto cosi': "togli le anteprime degli esercizi".
+                  Erano i primi tre nomi con i puntini, tre mezze parole che non riconoscevano la
+                  scheda e toglievano aria al nome. Il conto dice gia' quanto e' grossa; su una
+                  scheda vuota la riga piccola dice cosa fare, ed e' il perche' di «Esegui» spento.
 
-                      C'E' SEMPRE, anche con una scheda sola: "deve essere sempre presente anche
-                      quando c'e' solo una scheda". Prima spariva - un comando che non puo' fare
-                      niente e' un comando da spiegare - ma il costo era peggiore del difetto che
-                      evitava: la colonna della presa resta comunque nella griglia, quindi con una
-                      scheda sola "Esegui scheda" si trovava quaranta pixel dal bordo con accanto un
-                      vuoto, e la riga si rimpaginava sotto appena ne nasceva una seconda. Una presa
-                      che non ha niente da riordinare non fa danni; una riga che cambia forma da sola
-                      si nota.
-                    */-->
-                    <span class="plan-grip" aria-hidden="true"></span>
-                    <!--/*
-                      Dove finira' questa scheda quando si salva, riscritta dal trascinamento. Come
-                      nell'agenda, agganciata al modulo per id: i campi stanno dentro alle righe, e
-                      ogni riga ha gia' i propri moduli.
-                    */-->
-                    <input type="hidden" class="plan-place-field" form="plan-order"
-                           th:name="'place-' + ${plan.id()}" th:value="${row.index}">
-                    <!--/*
-                      Le due frecce restano per chi non ha JavaScript, che non ha nemmeno il
-                      trascinamento: app.js le nasconde quando la presa funziona. Stessa scelta - e
-                      stessa ragione - dello spostamento a mano sotto la settimana proposta.
-
-                      Queste si' che restano condizionate: con una scheda sola non c'e' ne' un sopra
-                      ne' un sotto dove mandarla, e una freccia che punta fuori dalla lista e' un
-                      bottone che fa un giro sul server per non muovere niente.
-                    */-->
-                    <span class="plan-move" th:if="${plans.size() > 1}">
-                        <form th:if="${!row.first}" method="post"
-                              th:action="@{'/plans/' + ${plan.id()} + '/move'}">
-                            <input type="hidden" name="direction" value="up">
-                            <button class="btn btn-quiet exercise-move-btn" type="submit"
-                                    th:attr="aria-label=#{plan.exercise.moveUp}">&#8593;</button>
-                        </form>
-                        <form th:if="${!row.last}" method="post"
-                              th:action="@{'/plans/' + ${plan.id()} + '/move'}">
-                            <input type="hidden" name="direction" value="down">
-                            <button class="btn btn-quiet exercise-move-btn" type="submit"
-                                    th:attr="aria-label=#{plan.exercise.moveDown}">&#8595;</button>
-                        </form>
+                  Un nome lungo si taglia con i puntini (a 360 punti «Spinta e trazioni lunga» non
+                  sta accanto a «Esegui»): si puo' perche' toccando si apre la pagina della scheda,
+                  che ha il nome intero nel titolo (decisioni del 26/09).
+                */-->
+                <a class="record-open plan-card-link" th:href="@{'/plans/' + ${plan.id()}}">
+                    <span class="record-head">
+                        <span class="record-what" th:text="${plan.name()}">Push Day</span>
+                        <span class="record-sub" th:unless="${plan.isEmpty()}"
+                              th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
+                        <span class="record-sub" th:if="${plan.isEmpty()}"
+                              th:text="#{plan.card.emptyHint}">Add an exercise</span>
                     </span>
+                </a>
+                <!--/*
+                  Dove finira' questa scheda quando si salva, riscritta dal trascinamento. Come
+                  nell'agenda, agganciata al modulo per id: i campi stanno dentro alle righe, e
+                  ogni riga ha gia' i propri moduli.
+                */-->
+                <input type="hidden" class="plan-place-field" form="plan-order"
+                       th:name="'place-' + ${plan.id()}" th:value="${row.index}">
+                <!--/*
+                  Le due frecce restano per chi non ha JavaScript, che non ha nemmeno il
+                  trascinamento: app.js le nasconde quando la presa funziona, e finche' ci sono
+                  prendono il posto della presa, a sinistra (app.css). Stessa scelta - e stessa
+                  ragione - dello spostamento a mano sotto la settimana proposta.
+
+                  Queste si' che restano condizionate: con una scheda sola non c'e' ne' un sopra
+                  ne' un sotto dove mandarla, e una freccia che punta fuori dalla lista e' un
+                  bottone che fa un giro sul server per non muovere niente.
+                */-->
+                <span class="plan-move" th:if="${plans.size() > 1}">
+                    <form th:if="${!row.first}" method="post"
+                          th:action="@{'/plans/' + ${plan.id()} + '/move'}">
+                        <input type="hidden" name="direction" value="up">
+                        <button class="btn btn-quiet exercise-move-btn" type="submit"
+                                th:attr="aria-label=#{plan.exercise.moveUp}">&#8593;</button>
+                    </form>
+                    <form th:if="${!row.last}" method="post"
+                          th:action="@{'/plans/' + ${plan.id()} + '/move'}">
+                        <input type="hidden" name="direction" value="down">
+                        <button class="btn btn-quiet exercise-move-btn" type="submit"
+                                th:attr="aria-label=#{plan.exercise.moveDown}">&#8595;</button>
+                    </form>
                 </span>
-                <!--/* The bridge to the Tracker: this is the only place "Esegui Scheda" appears
-                     besides the dashboard card, and it is the whole reason the library exists. */-->
-                <form class="plan-card-run" th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
-                    <button class="btn btn-primary btn-run" type="submit"
+                <!--/*
+                  «Esegui», in coda alla riga: il ponte verso l'allenamento, ed e' la ragione per cui
+                  la libreria esiste - "metti esegui scheda piu' a destra". Il mock lo toglieva dalla
+                  riga; il default del piano lo tiene ("«Esegui scheda» resta anche sulla riga
+                  dell'elenco"). FRATELLO del collegamento e mai dentro: un <form> dentro a un <a>
+                  non e' markup valido. La parola corta perche' a 360 punti «Esegui scheda» si
+                  prendeva il nome; il nome intero lo dice l'etichetta, per chi legge con la voce.
+                */-->
+                <form class="plan-row-run" th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
+                    <button class="btn btn-primary plan-row-go" type="submit"
                             th:disabled="${plan.isEmpty()}"
-                            th:text="#{plan.execute}">Esegui Scheda</button>
+                            th:attr="aria-label=#{plan.run.named(${plan.name()})}"
+                            th:text="#{plan.run.short}">Run</button>
                 </form>
             </li>
         </ul>
@@ -210,6 +172,28 @@
             <div th:replace="~{fragments/save-bar :: floating('plan-order')}"></div>
         </th:block>
     </div>
+
+    <!--/*
+      «Me la scrive Hybrx»: la riga del mock 06, che porta dritto alla sua strada della creazione
+      guidata (?strada=hybrx sceglie la carta; la proposta la chiede «Scrivimela», non questa riga).
+      Solo col modello: una riga verso una carta che non si disegna sarebbe un vicolo cieco. La riga
+      piccola e' corta di proposito: a 360 punti «Te ne propone una dai tuoi obiettivi» si tagliava.
+
+      La foto non ha una riga qui (decisioni del 26/09): e' la terza strada di /plans/new, e basta.
+    */-->
+    <section class="card plan-ways" th:if="${writeAvailable}">
+        <ul class="record-list">
+            <li class="record-tile plan-way">
+                <a class="record-open" th:href="@{/plans/new(strada='hybrx')}">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{plan.createWizard.how.hybrx}">Hybrx writes it</span>
+                        <span class="record-sub" th:text="#{plan.way.hybrx.sub}">From your goals</span>
+                    </span>
+                </a>
+            </li>
+        </ul>
+    </section>
 </main>
 </body>
 </html>

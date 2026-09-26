@@ -77,12 +77,14 @@ class WaitingAnimationTest {
      *
      * <p>Questa prova ha fatto il suo mestiere: e' fallita sul trasloco. Quello che e' cambiato qui
      * e' solo dove guarda - e il meccanismo, perche' fuori da HTMX l'attesa si scopre con
-     * {@code data-waiting}, come fa gia' il piano alimentare.
+     * {@code data-waiting}, come fa gia' il piano alimentare. E di nuovo il 26/09: la foto e' la terza
+     * strada della creazione guidata, e il suo modulo sta in {@code plan/new.html}. La prova e'
+     * fallita anche su questo trasloco, e guarda di la'.
      */
     @Test
     @DisplayName("only the model calls get an animation; fast swaps keep their sentence")
     void onlyTheSlowWaits() throws IOException {
-        assertThat(read(Path.of("src/main/resources/templates/plan/list.html")))
+        assertThat(read(Path.of("src/main/resources/templates/plan/new.html")))
                 .as("reading a photo is a model call and gets one")
                 .contains("waiting :: wait('barbell'")
                 .as("e fuori da HTMX qualcuno deve pur scoprirla")

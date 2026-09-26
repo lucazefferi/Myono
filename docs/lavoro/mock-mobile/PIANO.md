@@ -78,7 +78,8 @@ proposta. Default decisi il 25/09 («vanno bene i default»):
 | 1 | **Gare, eventi e obiettivi** (fatto) | 05, 05b–05d | `training/programme.html`, `fragments/athlete-events.html`, il foglio a passi in `app.js` | — |
 | 2 | **La home** (fatto) | 01 | `dashboard/index.html` e i suoi frammenti (`readiness-hero`, `running-workout`, `next-workout`, `week-strip` con `eventRow` e `nextDates`, `home-today`, `daily-check-in`) | 1 |
 | 3 | **Agenda** (fatto) | 03, 03b, 04 | `training/planned.html`, `training/weekly.html`, `fragments/planned-actions.html` | 2 (la settimana a caselle) |
-| 4 | **Schede e tracker** | 06, 07, 08, 11, 11b, 10 | `plan/*`, `fragments/plan-*`, `session/index.html`, `fragments/workout-tracker.html` | 2 |
+| 4a | **Schede** (fatto) | 06, 07, 08 | `plan/list.html`, `plan/new.html`, `plan/index.html`, `fragments/plan-create.html`, la parte in lettura e la porta del foglio di `fragments/plan-builder.html` | 2 |
+| 4b | **Tracker** | 11, 11b, 10 | `session/index.html`, `fragments/workout-tracker.html` | 4a |
 | 5 | **Storico e attività** | 09, 12, 12b, 12c, 13, 26 | `session/list.html`, `fragments/workout-history.html`, `activity/detail.html`, `importer/index.html` | 4 |
 | 6 | **Corpo e cibo** | 14, 14b, 15, 15b, 18 | `weight/index.html`, `diet/index.html` (con il monitor che arriva dalla home), `user/goals.html` | 2 |
 | 7 | **Check-up e coach** | 02, 02b, 22, 23, 24 | `check-up/index.html`, `fragments/daily-check-in.html`, `ai/coach.html`, `chat/index.html`, `ai/memory.html` | 2 |
@@ -161,6 +162,44 @@ passati fra le pastiglie.
 `TheWholePageRendersTest`, `SaveFloatTest`, `AgendaGripSideTest`, `TheHomeRowsFollowThePaletteTest`
 (le altre). Il render delle pagine per le prove sta in `AgendaPages` (in `src/test`).
 
+### Il taglio 4, schede e tracker, diviso in due
+
+Il più grosso: quattro pagine, circa tremila righe di template, oltre sessanta prove sul markup e due
+gesti col dito. **Si divide**: 4a le schede, che hanno un gesto solo (il trascinamento, che non si
+tocca) e fissano la forma dell'esercizio in lettura; 4b il tracker, il più usato e il più delicato, su
+una base già provata, con un piano rivisto sulle critiche del 26/09.
+
+**Cosa diventa, nel mock** (06, 07, 08): la libreria come righe con la presa e «Me la scrive Hybrx»;
+la scheda nuova in un foglio a tre strade (Hybrx, a mano, la foto); la scheda come una riga per
+esercizio («3 × 8 · recupero 90″»), «Esegui scheda» fermo sopra la barra, modifica ed elimina nella
+penna e nel `⋯`.
+
+**4a, fatto il 26/09, con queste differenze** (il dettaglio in `SCHERMATE.md`, righe 06, 07 e 08, e in
+`docs/DECISIONI.md`, 2026-09-26 (4)): la libreria è una carta di righe con la presa a sinistra e
+**«Esegui» in coda** alla riga; «Crea una nuova scheda» pieno sotto il titolo; la riga di Hybrx; **niente
+riga della foto** su `/plans`. **`/plans/new` resta una pagina**, a due passi, con **tre carte** nell'ordine
+di prima e la foto nel suo pannello. La scheda: la testata con il conto, «Esegui scheda» ed «Elimina»
+sotto il titolo, **una riga per serie** nella tabella di prima, numerata da 1 e con «60» e «62,5»,
+«Modifica scheda» in fondo, che **apre il foglio anche senza script** (`?modifica=true`). Il carico si
+legge con la virgola ovunque, tracker compreso.
+
+**Default presi, da far decidere** (in DA-FARE §23): il foglio dal `+` per una scheda nuova; «Gli
+ultimi allenamenti» e «In corso» sulla libreria; «Esegui» fermo, la penna e il `⋯`; la riga della foto
+su `/plans`; l'icona della palestra sulle righe; «3 × 8» in una riga (Davide).
+
+**Le prove che toccano le schede**: `TheLibraryRowsTest`, `TheLibraryTakesAFingerTest`,
+`ANewPlanHasThreeWaysTest`, `ThePlanEditOpensWithoutAScriptTest`, `ThePlanReadsItsNumbersTest`,
+`EveryLoadIsWrittenOneWayTest` (nuove); `PlanLibraryOrderTest`, `PlanImportPlacementTest`,
+`PlanCreateWizardTest`, `PhotoUploadTest`, `WaitingAnimationTest`, `TheBuilderSaysWhyAfterARedirectTest`,
+`LiftedRowStaysInItsListTest`, `ThePlanIsReadUntilYouEditItTest`, `TheHomeRowsFollowThePaletteTest`
+(le altre). Il motore delle prove che rendono sta in `TemplatePages`, i modelli delle schede in
+`GymPages` (in `src/test`).
+
+**4b, il prossimo**: le voci «4b» delle due critiche del 26/09 restano valide (il contatore fuori banda
+in un frammento solo e nella forma che `FragmentPrecedenceTest` accetta, le classi del contatore che la
+home condivide, «2 / 3» contro la regola del titolo, il disco dell'esercizio nella risposta a una
+spunta, la durata respinta che si vede).
+
 ## Cosa non fa questo piano
 
 - **Non porta su `main`.** La pull request è una decisione di Luca, dopo aver visto le pagine sul ramo.
@@ -174,5 +213,6 @@ passati fra le pastiglie.
 | 1 | Gare, eventi e obiettivi | **fatto** (25/09): DECISIONI 2026-09-25 (28) |
 | 2 | La home | **fatto** (26/09): DECISIONI 2026-09-26 (2); il percorso morto del polling tolto a parte, 2026-09-26 (1) |
 | 3 | Agenda | **fatto** (26/09): DECISIONI 2026-09-26 (3) |
-| 4 | Schede e tracker | il prossimo |
+| 4a | Schede | **fatto** (26/09): DECISIONI 2026-09-26 (4) |
+| 4b | Tracker | il prossimo |
 | 5–10 | il resto | da fare |

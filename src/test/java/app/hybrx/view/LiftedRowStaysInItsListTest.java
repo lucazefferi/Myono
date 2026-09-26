@@ -86,14 +86,15 @@ class LiftedRowStaysInItsListTest {
     /**
      * La riga in aria non deve essere il bersaglio di se stessa: senza
      * {@code pointer-events: none} il browser restituisce lei a ogni movimento e il vicino non si
-     * illumina mai.
+     * illumina mai. Nella libreria la regola sta sulla riga nuova ({@code .plan-row}, dal 26/09): il
+     * gancio che lo script legge resta {@code .plan-card-row}, ma la forma la decide la riga.
      */
     @Test
     @DisplayName("la riga sollevata e' invisibile al puntatore in tutte e due le liste")
     void theLiftedRowIsTransparentToThePointer() throws IOException {
         String css = read(CSS);
 
-        int library = css.indexOf(".plan-card-row.is-dragging {");
+        int library = css.indexOf(".plan-row.is-dragging {");
         int exercise = css.indexOf(".plan-builder-exercise.is-dragging {");
         assertThat(library).isGreaterThan(0);
         assertThat(exercise).isGreaterThan(0);

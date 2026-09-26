@@ -18,20 +18,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 
-import org.springframework.context.support.GenericApplicationContext;
-import org.springframework.context.support.ResourceBundleMessageSource;
-import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.mock.web.MockServletContext;
-import org.thymeleaf.TemplateEngine;
-import org.thymeleaf.context.WebContext;
-import org.thymeleaf.spring6.SpringTemplateEngine;
-import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
-import org.thymeleaf.spring6.messageresolver.SpringMessageResolver;
-import org.thymeleaf.templatemode.TemplateMode;
-import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
-import org.thymeleaf.web.IWebExchange;
-import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
 import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.model.PlannedStatus;
@@ -47,7 +33,8 @@ import app.hybrx.service.TrainingPlanService;
 
 /**
  * L'agenda e «Programma una settimana» rese davvero, con il motore di Spring e i messaggi veri, per
- * le prove del taglio 3 (26/09).
+ * le prove del taglio 3 (26/09). Il motore sta in {@link TemplatePages} dal taglio 4a, che lo usa
+ * anche per le schede.
  *
  * <p>Una prova sul markup rende e non legge il sorgente: un'espressione sbagliata tronca la pagina
  * con stato 200 (vedi {@link TheWholePageRendersTest}), e una frase nel sorgente non è la pagina.
@@ -136,40 +123,14 @@ public final class AgendaPages {
         return render("training/weekly", model);
     }
 
-    /** L'elemento intero che contiene il primo {@code marker}, dal suo tag d'apertura. */
+    /** L'elemento intero che contiene il primo {@code marker}: vedi {@link TemplatePages#element}. */
     public static String element(String page, String marker) {
-        int at = page.indexOf(marker);
-        return at < 0 ? "" : whole(page, page.lastIndexOf('<', at));
+        return TemplatePages.element(page, marker);
     }
 
-    /**
-     * Un elemento intero dal suo tag d'apertura, contando le aperture e le chiusure dello stesso
-     * nome: un {@code <div>} con dentro altri {@code <div>} finisce al suo {@code </div>}, non al
-     * primo che si incontra.
-     */
+    /** Un elemento intero dal suo tag d'apertura: vedi {@link TemplatePages#whole}. */
     public static String whole(String page, int start) {
-        if (start < 0) {
-            return "";
-        }
-        java.util.regex.Matcher name = java.util.regex.Pattern.compile("<([a-zA-Z0-9-]+)")
-                .matcher(page);
-        if (!name.find(start)) {
-            return "";
-        }
-        String tag = name.group(1);
-        java.util.regex.Matcher tags = java.util.regex.Pattern
-                .compile("<(/?)" + tag + "(?=[\\s>/])").matcher(page);
-        int depth = 0;
-        int from = start;
-        while (tags.find(from)) {
-            depth += tags.group(1).isEmpty() ? 1 : -1;
-            from = tags.end();
-            if (depth == 0) {
-                int close = page.indexOf('>', tags.end());
-                return page.substring(start, close + 1);
-            }
-        }
-        return page.substring(start);
+        return TemplatePages.whole(page, start);
     }
 
     private static PlannedSessionService.MonthGrid mese() {
@@ -186,40 +147,8 @@ public final class AgendaPages {
                 .month(ATHLETE, 0);
     }
 
+    /** Il {@code <main>} della pagina: il motore è in {@link TemplatePages}, comune alle prove che rendono. */
     public static String render(String template, Map<String, Object> model) {
-        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
-        templates.setPrefix("templates/");
-        templates.setSuffix(".html");
-        templates.setTemplateMode(TemplateMode.HTML);
-        templates.setCharacterEncoding("UTF-8");
-        templates.setOrder(1);
-
-        GenericApplicationContext spring = new GenericApplicationContext();
-        spring.refresh();
-
-        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
-        messages.setBasename("messages");
-        messages.setDefaultEncoding("UTF-8");
-        messages.setFallbackToSystemLocale(false);
-
-        SpringMessageResolver copy = new SpringMessageResolver();
-        copy.setMessageSource(messages);
-
-        SpringTemplateEngine engine = new SpringTemplateEngine();
-        engine.addTemplateResolver(templates);
-        engine.setMessageResolver(copy);
-
-        MockServletContext servletContext = new MockServletContext();
-        IWebExchange exchange = JakartaServletWebApplication
-                .buildApplication(servletContext)
-                .buildExchange(
-                        new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
-
-        WebContext context = new WebContext(exchange, Locale.ITALIAN);
-        context.setVariable(
-                ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
-                new ThymeleafEvaluationContext(spring, null));
-        model.forEach(context::setVariable);
-        return ((TemplateEngine) engine).process(template, java.util.Set.of("main"), context);
+        return TemplatePages.main(template, model);
     }
 }

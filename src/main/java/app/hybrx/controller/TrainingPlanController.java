@@ -26,15 +26,18 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * The gym schedules: the library, the builder, and every edit to a template.
+ * The gym schedules: the library, the three ways to create one, the builder, and every edit to a
+ * template.
  *
  * <p>Every edit answers in two ways, and the reason is the athlete's place on the page. A plain
  * form post replies with a redirect, which reloads the whole builder and jumps back to the top —
  * fine for a page with one form, wrong for a schedule where removing the third set of the fifth
  * exercise threw the athlete back to the plan's title. When the request comes from HTMX the
  * builder fragment alone comes back and is swapped in place, so the page does not move. Without
- * JavaScript the redirect is still the only sane answer to a form post, and every button keeps
- * working — which matters in a gym, on whatever connection the gym has.
+ * JavaScript the redirect is still the only sane answer to a form post: it comes back to the edit
+ * sheet, open, on the exercise just worked on ({@code ?modifica=true}, taglio 4a, 26/09). One thing
+ * does not survive it: without a script a "+" or an "×" of the sheet sends only its own form, so
+ * what was typed and not saved is lost - written down as not done (DECISIONI 2026-09-26 (4)).
  *
  * <p>No method takes a user id from the request. It always comes from the security context, and
  * the service reaches exercises and sets through the caller's own plan, so an id from somebody
@@ -46,8 +49,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class TrainingPlanController {
 
-    /** The fragment every in-place edit answers with. */
-    private static final String BUILDER = "fragments/plan-builder :: builder";
+    /**
+     * The fragment every in-place edit answers with. Package-visible so that a test resolves the very
+     * name the server returns ({@code ThePlanEditOpensWithoutAScriptTest}).
+     */
+    static final String BUILDER = "fragments/plan-builder :: builder";
 
     /**
      * The one line of error above the builder: in the model for HTMX, as a flash attribute across
@@ -70,6 +76,9 @@ public class TrainingPlanController {
      * tredici frammenti restituiti dai controller qui dentro.
      */
     static final String PLAN_CREATE_STEPS = "fragments/plan-create :: steps";
+
+    /** Dove torna una foto respinta: la sua carta di {@code /plans/new}, scelta, e il suo pannello. */
+    private static final String PHOTO_REFUSED = "redirect:/plans/new?strada=foto#foto";
 
     /**
      * Quanti giorni chiedere a Hybrx dalla creazione guidata.
@@ -105,10 +114,18 @@ public class TrainingPlanController {
         this.currentUser = currentUser;
     }
 
+    /**
+     * The library: one row per schedule, and the row «Me la scrive Hybrx» when the model is there.
+     *
+     * <p>The photo is not read from here any more: it is the third way of {@code /plans/new}, and
+     * this page has no row for it (decisions of 26/09, D3: the mock does not have one, and at 360
+     * points it did not fit).
+     */
     @GetMapping("/plans")
     public String list(Model model) {
         model.addAttribute("plans", plans.all(currentUser.get().id()));
-        model.addAttribute("scanAvailable", vision.isAvailable());
+        // Without the model the row would lead to a card that is not drawn.
+        model.addAttribute("writeAvailable", writer.isAvailable());
         return "plan/list";
     }
 
@@ -117,13 +134,21 @@ public class TrainingPlanController {
      *
      * <p>A schedule that is not the caller's produces the same redirect as one that never existed:
      * telling the two apart would confirm that somebody else's id is real.
+     *
+     * @param modifica {@code "true"} to send the edit sheet already open: that is where «Modifica
+     *                 scheda» leads without a script, and where the sheet's commands come back to.
+     *                 Anything else - absent, {@code false}, garbage - leaves it closed.
      */
     @GetMapping("/plans/{planId}")
-    public String open(@PathVariable UUID planId, Model model) {
+    public String open(@PathVariable UUID planId,
+            @RequestParam(required = false) String modifica, Model model) {
         UUID userId = currentUser.get().id();
         return plans.find(userId, planId)
                 .map(plan -> {
                     model.addAttribute("plan", plan);
+                    // Il foglio di modifica arriva aperto solo se lo si e' chiesto: "true" e
+                    // nient'altro, cosi' ?modifica=false non apre (e un null non e' un 500).
+                    model.addAttribute("editOpen", "true".equals(modifica));
                     // Gli andamenti dei carichi, per voce di scheda: "devo poter vedere il trend
                     // anche in modifica scheda". Una lettura sola per tutta la pagina, la stessa
                     // che fa la schermata dell'allenamento.
@@ -153,17 +178,51 @@ public class TrainingPlanController {
      * esattamente come si disegnava prima che Hybrx potesse proporre qualcosa. Il ripiego sta qui e
      * non nel template perche' cosi' il frammento dei due passi non ha nessun ramo fra "proposta" e
      * "vuoto" - cicla e basta.
+     *
+     * @param strada la carta scelta all'arrivo: {@code hybrx} dalla riga «Me la scrive Hybrx» di
+     *               {@code /plans}, {@code foto} dal ritorno di una foto respinta. Scegliere la carta
+     *               non chiama il modello: lo chiama «Scrivimela».
      */
     @GetMapping("/plans/new")
-    public String newPlan(Model model) {
+    public String newPlan(@RequestParam(required = false) String strada, Model model) {
         UUID userId = currentUser.get().id();
         model.addAttribute("draft", PlanDraftView.blank());
-        // Se il modello non c'e', la seconda carta del primo passo non si disegna: un'opzione che
-        // non puo' funzionare e' peggio di un'opzione che non c'e'.
-        model.addAttribute("writeAvailable", writer.isAvailable());
+        firstStep(userId, wayOf(strada), model);
+        return "plan/new";
+    }
+
+    /**
+     * Quello che serve al primo passo: le carte che ci sono, quella scelta, le tre domande.
+     *
+     * <p>Una carta che non puo' funzionare non si disegna - senza modello niente «Me la scrive
+     * Hybrx», senza la lettura delle foto niente «Fotografa una scheda» - e quindi non si sceglie:
+     * un radio scelto che non c'e' e' nessun radio scelto. Un'opzione che non puo' funzionare e'
+     * peggio di un'opzione che non c'e'.
+     */
+    private void firstStep(UUID userId, String how, Model model) {
+        boolean writeAvailable = writer.isAvailable();
+        boolean scanAvailable = vision.isAvailable();
+        model.addAttribute("writeAvailable", writeAvailable);
+        model.addAttribute("scanAvailable", scanAvailable);
+        boolean offered = ("hybrx".equals(how) && writeAvailable) || ("photo".equals(how) && scanAvailable);
+        model.addAttribute("how", offered ? how : "own");
         // Le tre domande, gia' compilate con quello che era stato risposto l'ultima volta.
         model.addAttribute("intake", users.getIntake(userId));
-        return "plan/new";
+    }
+
+    /**
+     * La strada che l'indirizzo chiede, in una delle tre parole del modulo ({@code own},
+     * {@code hybrx}, {@code photo}).
+     *
+     * <p>Con {@code equals} su una costante, e non {@code List.of(...).contains(strada)} ne' uno
+     * {@code switch}: tutti e due lanciano su un valore nullo, cioe' un 500 su {@code /plans/new}
+     * senza parametri ({@code src/main/java/CLAUDE.md}). Nullo, vuoto o sconosciuto e' «la scrivo io».
+     */
+    private static String wayOf(String strada) {
+        if ("hybrx".equals(strada)) {
+            return "hybrx";
+        }
+        return "foto".equals(strada) ? "photo" : "own";
     }
 
     /**
@@ -205,9 +264,9 @@ public class TrainingPlanController {
         if (htmx != null) {
             return PLAN_CREATE_STEPS;
         }
-        // Senza script torna la pagina intera, quindi le servono anche le cose del primo passo.
-        model.addAttribute("writeAvailable", writer.isAvailable());
-        model.addAttribute("intake", users.getIntake(userId));
+        // Senza script torna la pagina intera, quindi le servono anche le cose del primo passo: le
+        // tre carte, e scelta quella di Hybrx, da cui la proposta e' partita.
+        firstStep(userId, "hybrx", model);
         return "plan/new";
     }
 
@@ -261,6 +320,10 @@ public class TrainingPlanController {
         // scripting follows.
         model.addAttribute("savedKey", "saved.plan");
         redirect.addFlashAttribute("savedKey", "saved.plan");
+        // Saved, the sheet closes: back to the schedule to read, without ?modifica.
+        if (htmx == null) {
+            return "redirect:/plans/" + planId;
+        }
         return answer(planId, null, null, htmx, model);
     }
 
@@ -296,10 +359,14 @@ public class TrainingPlanController {
     }
 
     /**
-     * Imports a photographed schedule from the library as a brand-new plan.
+     * Imports a photographed schedule as a brand-new plan: the third way of {@code /plans/new}.
      *
      * <p>The slow vision request happens before the short database transaction that stores the
      * imported plan, so reading a photo never holds a connection from the application pool.
+     *
+     * <p>A refusal comes back where it was written: to the photo's card, chosen, with the sentence in
+     * its panel ({@code #foto}). It used to come back to a fold of the library, which the redesign of
+     * 26/09 took away.
      */
     @PostMapping("/plans/import")
     public String importPlan(
@@ -309,7 +376,7 @@ public class TrainingPlanController {
         UUID userId = currentUser.get().id();
         if (photoLimit.blocks(userId, photos)) {
             redirect.addFlashAttribute("scanError", "photo.error.tooMany");
-            return "redirect:/plans#nuova";
+            return PHOTO_REFUSED;
         }
 
         ScannedSchedule scanned = read(userId, photos);
@@ -317,14 +384,14 @@ public class TrainingPlanController {
             if (scanned.messageKey() != null) {
                 redirect.addFlashAttribute("scanError", scanned.messageKey());
             }
-            return "redirect:/plans#nuova";
+            return PHOTO_REFUSED;
         }
 
         return plans.createScanned(userId, scanned.exercises())
                 .map(id -> "redirect:/plans/" + id)
                 .orElseGet(() -> {
                     redirect.addFlashAttribute("scanError", "plan.scan.error.couldNotCreate");
-                    return "redirect:/plans#nuova";
+                    return PHOTO_REFUSED;
                 });
     }
 
@@ -382,9 +449,11 @@ public class TrainingPlanController {
         }
         model.addAttribute("savedKey", "saved.exercise");
         // La carta appena creata arriva APERTA - "e la card deve essere aperta" - e senza script la
-        // risposta e' un redirect con l'ancora su di lei. Deciso qui e non dallo script, cosi' la
+        // risposta e' un redirect con l'ancora su di lei, e la stessa marca nel flash: l'ancora
+        // porta alla piega, ma e' la marca che la apre. Deciso qui e non dallo script, cosi' la
         // regola e' una sola e vale su tutte e due le strade.
         model.addAttribute("openExerciseId", added);
+        redirect.addFlashAttribute("openExerciseId", added);
         return answer(planId, added, null, htmx, model);
     }
 
@@ -464,30 +533,41 @@ public class TrainingPlanController {
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         keepWhatWasTyped(planId, form);
         plans.removeExercise(currentUser.get().id(), planId, exerciseId);
-        return answer(planId, null, htmx, model);
+        return answer(planId, null, null, htmx, model);
     }
 
     /**
      * The "+" under an exercise: one more blank set to fill in.
      *
      * <p>No fields left to take. The row of fields is the set itself now, so this only has to open
-     * another one — the athlete types into the row that appears.
+     * another one — the athlete types into the row that appears. With a script the "+" is a draft in
+     * the page and never reaches here; this is the road without one, and it comes back with the
+     * exercise open (the flash mark), or the new set would sit inside a closed fold.
      */
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/sets")
     public String addSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
             @ModelAttribute PlanSaveForm form,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect) {
         keepWhatWasTyped(planId, form);
         plans.addSet(currentUser.get().id(), planId, exerciseId);
+        redirect.addFlashAttribute("openExerciseId", exerciseId);
         return answer(planId, exerciseId, null, htmx, model);
     }
 
+    /**
+     * The "×" of a set. With a script it is a draft in the page too; without one it comes back to
+     * its exercise, open (the flash mark), like the "+": landing on a closed fold would hide the
+     * very list the athlete was editing.
+     */
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/sets/{setId}/delete")
     public String removeSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
             @PathVariable UUID setId, @ModelAttribute PlanSaveForm form,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect) {
         keepWhatWasTyped(planId, form);
         plans.removeSet(currentUser.get().id(), planId, exerciseId, setId);
+        redirect.addFlashAttribute("openExerciseId", exerciseId);
         return answer(planId, exerciseId, null, htmx, model);
     }
 
@@ -525,9 +605,17 @@ public class TrainingPlanController {
     /**
      * The builder in place for HTMX, a redirect for everyone else.
      *
+     * <p>The redirect is for the commands of the edit sheet, and it comes back to the sheet, open
+     * ({@code ?modifica=true}): without a script the sheet is a panel in the page, and landing on
+     * the schedule to read with the panel gone would be the command undoing the reason it was
+     * pressed. The query goes before the anchor, or it would be part of the anchor. The fragment for
+     * HTMX comes back closed - with {@code open} it would be open and not modal, which
+     * {@code checkin.css} hides with a script - and {@code riapri()} in app.js reopens it.
+     *
      * @param exerciseId the exercise just worked on, so the redirect lands there rather than at
-     *                   the top of a long schedule; null when the edit was not about one
-     * @param errorKey   i18n key to show above the builder, or null
+     *                   the top of a long schedule; null when the edit was not about one, and then
+     *                   it lands on the sheet ({@code #plan-edit})
+     * @param errorKey   i18n key to show above the builder and inside the sheet, or null
      * @param htmx       set by HTMX on requests it makes; absent for a plain form post
      */
     private String answer(UUID planId, UUID exerciseId, String errorKey, String htmx, Model model) {
@@ -540,7 +628,7 @@ public class TrainingPlanController {
                 return BUILDER;
             }).orElse("redirect:/plans");
         }
-        String anchor = exerciseId == null ? "" : "#exercise-" + exerciseId;
-        return "redirect:/plans/" + planId + anchor;
+        String anchor = exerciseId == null ? "#plan-edit" : "#exercise-" + exerciseId;
+        return "redirect:/plans/" + planId + "?modifica=true" + anchor;
     }
 }

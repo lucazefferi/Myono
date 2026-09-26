@@ -109,8 +109,9 @@ class PlanCardFoldTest {
      * below it.
      *
      * <p>The two doors at the top of a gym schedule - read a schedule, have Hybrx write it - joined
-     * it for the same reason: folded, the title is the only thing that card shows, and at 13px
-     * uppercase in the far corner it read as an "expand" hanging off an empty card.
+     * it for the same reason, and both have left since: Hybrx became the first step of the wizard,
+     * and on 26/09 the photo became its third way, with a panel of its own. The rule is the goals
+     * fold's alone again.
      *
      * <p>Guarded here because the fix is three declarations that look redundant next to the shared
      * rule and read like something to tidy away. They are what keeps these rows the right way
@@ -121,7 +122,7 @@ class PlanCardFoldTest {
     void theGoalsFoldIsAHeading() throws IOException {
         String css = read(CSS);
 
-        int rule = css.indexOf(".discipline-card > summary,");
+        int rule = css.indexOf(".discipline-card > summary {");
         assertThat(rule).as("the heading-shaped folds have their own rule").isGreaterThan(0);
         String block = css.substring(rule, css.indexOf('}', rule));
 
@@ -131,15 +132,9 @@ class PlanCardFoldTest {
                 .contains("text-align: left");
 
         // L'ordine e' dichiarato: nel markup la freccia viene per prima, come serve a tutte le
-        // altre pieghe, e qui invece va in fondo.
-        // La porta era due: .plan-import e .magic-write. La seconda non esiste piu' - nessun
-        // elemento la portava - e con lei e' uscita dall'elenco condiviso. Quello che questo
-        // controllo dice non cambia: la porta CONDIVIDE la regola del titolo invece di copiarsela.
-        assertThat(css.substring(rule, css.indexOf('{', rule)))
-                .as("the schedule's door shares the rule rather than copying it")
-                .contains(".plan-import > summary");
-
-        assertThat(css).contains(".discipline-card > summary .session-detail-mark,");
+        // altre pieghe, e qui invece va in fondo. Le porte della scheda che dividevano questa regola
+        // (.plan-import, .magic-write) non ci sono piu': la foto dal 26/09 sta in /plans/new.
+        assertThat(css).contains(".discipline-card > summary .session-detail-mark {");
         assertThat(css).contains(".discipline-card > summary .card-fold-count {");
 
         String goals = read(Path.of("src/main/resources/templates/user/goals.html"));

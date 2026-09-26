@@ -219,8 +219,8 @@
             <li th:each="exercise : ${workout.exercisesTrained()}" class="recap-exercise">
                 <div class="recap-head">
                     <span class="recap-name" th:text="${exercise.exerciseName()}">Panca piana</span>
-                    <span class="recap-top" th:if="${exercise.topWeight() != null}"
-                          th:text="#{session.recap.top(${exercise.topWeight()})}">
+                    <span class="recap-top" th:if="${exercise.topWeight(#locale) != null}"
+                          th:text="#{session.recap.top(${exercise.topWeight(#locale)})}">
                         top 60 kg
                     </span>
                 </div>
@@ -229,7 +229,7 @@
                      three lines of chrome for one line of content. */-->
                 <ul class="recap-sets">
                     <li th:each="set : ${exercise.setsDone()}" class="recap-set"
-                        th:text="${set.describeActual()} ?: #{session.recap.done}">8 × 60 kg</li>
+                        th:text="${set.describeActual(#locale)} ?: #{session.recap.done}">8 × 60 kg</li>
                 </ul>
                 <!--/* The athlete's own note, so the recap carries why as well as what. */-->
                 <p class="recap-note muted" th:if="${exercise.note() != null}"
@@ -966,12 +966,12 @@
                           th:classappend="(${set.completed()} ? 'is-done ' : '')
                                           + (${set.weightDiffers()} ? 'is-changed' : '')">
                         <span class="session-plan" aria-hidden="true"
-                              th:if="${set.plannedWeightForDisplay() != null}"
-                              th:text="${set.plannedWeightForDisplay()}">60</span>
+                              th:if="${set.plannedWeightForDisplay(#locale) != null}"
+                              th:text="${set.plannedWeightForDisplay(#locale)}">60</span>
                         <span class="session-plan is-none" aria-hidden="true"
-                              th:unless="${set.plannedWeightForDisplay() != null}">&mdash;</span>
-                        <span class="sr-only" th:if="${set.plannedWeightForDisplay() != null}"
-                              th:text="#{session.set.planned} + ' ' + ${set.plannedWeightForDisplay()}">Piano 60</span>
+                              th:unless="${set.plannedWeightForDisplay(#locale) != null}">&mdash;</span>
+                        <span class="sr-only" th:if="${set.plannedWeightForDisplay(#locale) != null}"
+                              th:text="#{session.set.planned} + ' ' + ${set.plannedWeightForDisplay(#locale)}">Piano 60</span>
                         <input class="session-box" type="number" th:name="'weight-' + ${set.id()}"
                                min="0" max="1000" step="0.5" inputmode="decimal"
                                th:value="${set.weightForInput()}"
@@ -1221,12 +1221,12 @@
                       th:classappend="(${set.completed()} ? 'is-done ' : '')
                                       + (${set.completed() and set.weightDiffers()} ? 'is-changed' : '')">
                     <span class="session-plan" aria-hidden="true"
-                          th:if="${set.plannedWeightForDisplay() != null}"
-                          th:text="${set.plannedWeightForDisplay()}">60</span>
+                          th:if="${set.plannedWeightForDisplay(#locale) != null}"
+                          th:text="${set.plannedWeightForDisplay(#locale)}">60</span>
                     <span class="session-plan is-none" aria-hidden="true"
-                          th:unless="${set.plannedWeightForDisplay() != null}">&mdash;</span>
+                          th:unless="${set.plannedWeightForDisplay(#locale) != null}">&mdash;</span>
                     <span class="session-box"
-                          th:text="${set.completed()} ? (${set.weightForInput()} ?: '—') : '—'">60</span>
+                          th:text="${set.completed()} ? (${set.weightForDisplay(#locale)} ?: '—') : '—'">60</span>
                 </span>
 
                 <span class="session-cell"

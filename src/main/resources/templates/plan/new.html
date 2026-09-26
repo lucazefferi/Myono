@@ -6,29 +6,33 @@
 </head>
 <body>
 <main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/plans})}">Back.</div>
+
     <!--/*
-      Tre passi: come la vuoi fare, il nome, la scheda.
+      Due passi: come la vuoi fare, e la scheda (il nome e gli esercizi).
 
-      IL PRIMO PASSO E' NUOVO, e il resto del modulo è quello di prima. Fino a qui c'era una strada
-      sola - si scriveva tutto a mano - e la scrittura di Hybrx viveva dentro una scheda GIA' CREATA,
-      in fondo a un cassetto del costruttore. Che è il posto sbagliato due volte: chi non ha mai
-      avuto una scheda deve prima crearne una vuota per scoprire che qualcuno può scrivergliela, e
-      chi apre una scheda che usa da mesi si trova quel comando in cima a ogni visita.
+      IL PRIMO PASSO SCEGLIE LA STRADA, e le strade sono tre come nel mock 07: la scrivo io, me la
+      scrive Hybrx, la fotografo. Fino al 26/09 la foto stava in una piega della libreria («Importa una
+      scheda»), e chi non la conosceva non la trovava; e prima ancora la scrittura di Hybrx viveva
+      dentro una scheda GIA' CREATA, in fondo a un cassetto del costruttore - chi non aveva mai avuto
+      una scheda doveva crearne una vuota per scoprire che qualcuno poteva scrivergliela.
 
-      Gli ultimi due passi sono un frammento perché arrivano in due modi: vuoti da qui, oppure già
-      compilati dalla proposta che rimpiazza #plan-create-steps. Vedi fragments/plan-create.html.
+      RESTA UNA PAGINA, e non il foglio dal basso del mock (decisioni del 26/09, D2): la creazione e'
+      un modulo lungo, con due stampi, le tre domande di Hybrx e uno scambio HTMX, e un foglio si
+      inietta quando diventa pesante. La testata e le carte sono quelle del foglio.
+
+      Il passo 2 e' un frammento perche' arriva in due modi: vuoto da qui, oppure gia' compilato
+      dalla proposta che rimpiazza #plan-create-steps. Vedi fragments/plan-create.html.
     */-->
-    <section class="card plan-create-card">
-        <div th:replace="~{fragments/back-link :: back(@{/plans})}">Back.</div>
+    <header class="page-top">
+        <p class="eyebrow" th:text="#{plan.createWizard.kicker}">New schedule</p>
+        <h1 class="page-title" th:text="#{plan.createNew}">Create a new schedule</h1>
+        <p class="muted" th:text="#{plan.createWizard.intro}">
+            Choose how to build it, then the name and the exercises.
+        </p>
+    </header>
 
-        <div class="plan-create-heading">
-            <span class="plan-create-kicker" th:text="#{plan.createWizard.kicker}">New schedule</span>
-            <h1 class="page-title" th:text="#{plan.createNew}">Create a new schedule</h1>
-            <p class="muted" th:text="#{plan.createWizard.intro}">
-                Choose how to build it, name it, then configure exercises, sets, loads and recovery.
-            </p>
-        </div>
-
+    <section class="card plan-create">
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1"
               data-plan-create-max-exercises="12" data-plan-create-max-sets="12"
               th:attr="data-plan-create-exercise-label=#{plan.field.exercise},
@@ -36,8 +40,10 @@
                        data-plan-create-set-many=#{plan.createWizard.manySets('__COUNT__')}"
               th:action="@{/plans/new}" method="post">
 
-            <!--/* Same progress component used by "Aggiungi esercizio" in an existing schedule. */-->
-            <ol class="plan-add-progress plan-create-progress"
+            <!--/* Same progress component used by "Aggiungi esercizio" in an existing schedule. Lo
+                 nasconde lo script con la foto scelta: la foto ha il suo modulo, e un passo 2 che
+                 non arriva. */-->
+            <ol class="plan-add-progress plan-create-progress" data-plan-create-progress
                 th:attr="aria-label=#{plan.createWizard.progress}">
                 <li data-plan-create-progress-step="1" aria-current="step">
                     <span class="plan-add-progress-dot">1</span>
@@ -63,19 +69,25 @@
                 </p>
 
                 <!--/*
-                  Due carte e non due pastiglie: le due strade non si distinguono da una parola, e
+                  Tre carte e non tre pastiglie: le strade non si distinguono da una parola, e
                   "Hybrx te la scrive" senza dire che poi si corregge è la promessa che fa premere
-                  indietro. La forma è quella di casa - una <label> che avvolge il radio, la faccia
-                  metallica, e il bordo dell'accento quando è scelta - solo alta abbastanza da
-                  starci una riga di spiegazione.
+                  indietro. La forma è quella del mock 07 - l'icona da 44 a sinistra, il titolo e la
+                  riga, il pallino del radio a destra - e resta una <label> che avvolge il radio: il
+                  bordo dell'accento quando è scelta.
 
-                  LA SECONDA CARTA SPARISCE dove il modello non è configurato: un'opzione che non
-                  può funzionare è peggio di un'opzione che non c'è. E allora il primo passo resta
-                  con una scelta sola, che è comunque la verità - si va avanti e basta.
+                  L'ordine e la scelta di partenza sono quelli di prima (la scrivo io, scelta): il
+                  mock mette Hybrx per prima e scelta, ed è una spesa del modello a un tocco da
+                  «Avanti». ?strada= la cambia (how, dal controller): «Me la scrive Hybrx» dalla
+                  libreria, la foto al ritorno di una foto respinta.
+
+                  UNA CARTA CHE NON PUÒ FUNZIONARE NON SI DISEGNA: Hybrx senza il modello, la foto
+                  senza la lettura delle foto. Un'opzione che non c'è è meglio di una che non va.
                 */-->
                 <div class="plan-create-choice">
                     <label class="plan-create-choice-card">
-                        <input type="radio" name="how" value="own" checked data-plan-create-how>
+                        <input type="radio" name="how" value="own" data-plan-create-how
+                               th:checked="${how == 'own'}">
+                        <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
                         <span class="plan-create-choice-body">
                             <span class="plan-create-choice-title"
                                   th:text="#{plan.createWizard.how.own}">I write it</span>
@@ -87,13 +99,29 @@
                     </label>
 
                     <label class="plan-create-choice-card" th:if="${writeAvailable}">
-                        <input type="radio" name="how" value="hybrx" data-plan-create-how>
+                        <input type="radio" name="how" value="hybrx" data-plan-create-how
+                               th:checked="${how == 'hybrx'}">
+                        <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                         <span class="plan-create-choice-body">
                             <span class="plan-create-choice-title"
                                   th:text="#{plan.createWizard.how.hybrx}">Hybrx writes it</span>
                             <span class="plan-create-choice-copy"
                                   th:text="#{plan.createWizard.how.hybrx.copy}">
                                 It proposes one from your goals. You change it in the next step.
+                            </span>
+                        </span>
+                    </label>
+
+                    <label class="plan-create-choice-card" th:if="${scanAvailable}">
+                        <input type="radio" name="how" value="photo" data-plan-create-how
+                               th:checked="${how == 'photo'}">
+                        <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('camera')}"></span></span>
+                        <span class="plan-create-choice-body">
+                            <span class="plan-create-choice-title"
+                                  th:text="#{plan.createWizard.how.photo}">Photograph a schedule</span>
+                            <span class="plan-create-choice-copy"
+                                  th:text="#{plan.createWizard.how.photo.copy}">
+                                Photo or screenshot, one day at a time.
                             </span>
                         </span>
                     </label>
@@ -105,10 +133,13 @@
                   segue. Stesso frammento della carta che stava nel costruttore, così le risposte
                   date una volta restano scritte ovunque le si richieda.
 
-                  Nel markup e nascosto dallo script, non creato dallo script: senza JavaScript si
-                  vede tutto e il bottone qui sotto funziona lo stesso - vedi il formaction.
+                  NEL MARKUP E NASCOSTO DALLO SCRIPT, non nascosto dal server: senza JavaScript si vede
+                  e il bottone qui sotto funziona lo stesso - vedi il formaction. Nasceva con hidden,
+                  cioè senza script non si vedeva mai, contro quello che questa frase diceva già
+                  (corretto il 26/09). Con lo script non lampeggia: finché app.js non ha preparato il
+                  modulo, app.css non lo disegna.
                 */-->
-                <div class="plan-create-hybrx" data-plan-create-hybrx hidden>
+                <div class="plan-create-hybrx" data-plan-create-hybrx th:if="${writeAvailable}">
                     <th:block th:replace="~{fragments/intake :: questions('plan-new')}"></th:block>
 
                     <p class="muted" th:text="#{plan.createWizard.how.hybrx.cost}">
@@ -146,6 +177,63 @@
             </fieldset>
 
             <th:block th:replace="~{fragments/plan-create :: steps}"></th:block>
+        </form>
+    </section>
+
+    <!--/*
+      ---------- la terza strada: la foto ----------
+
+      Il modulo di prima, com'era (/plans/import, multipart, lo stesso campo e la stessa attesa), in
+      un pannello suo. FRATELLO del modulo della creazione e fuori da lui: un <form> dentro a un
+      <form> il browser lo butta, e il suo bottone diventerebbe un invio dell'altro. Con lo script si
+      vede quando la carta «Fotografa una scheda» è scelta (showTheWay in app.js, che lo cerca nel
+      documento); senza, si vede sempre, dopo il modulo della creazione.
+
+      L'errore della foto sta qui dentro, portato in vista all'arrivo (data-arrive-here): il rifiuto
+      torna a /plans/new?strada=foto#foto, con questa carta scelta.
+    */-->
+    <section class="card plan-create-photo" id="foto" data-plan-create-photo th:if="${scanAvailable}">
+        <h2 class="plan-create-photo-title" th:text="#{plan.createWizard.how.photo}">Photograph a schedule</h2>
+
+        <div class="alert alert-error" data-arrive-here
+             th:if="${scanError}" th:text="#{${scanError}}">
+            The photo could not be read.
+        </div>
+        <p class="muted" th:text="#{plan.scan.explain}">
+            Photograph an existing schedule and a new schedule will be created from it.
+        </p>
+        <p class="muted scan-warning" th:text="#{plan.scan.oneDay}">
+            Import one training day at a time.
+        </p>
+        <p class="muted scan-warning" th:text="#{plan.scan.check}">
+            Check the imported schedule afterwards.
+        </p>
+
+        <!--/*
+          data-waiting: LEGGERE UNA FOTO E' UNA CHIAMATA AL MODELLO, e dura dei secondi.
+
+          Il modulo e' un post normale che atterra su un redirect, e un post normale non ha niente -
+          la pagina resterebbe ferma per venti secondi e il bottone si premerebbe una seconda volta.
+          E' lo stesso meccanismo del piano alimentare, che e' l'altra lettura di foto lunga di questa
+          applicazione: l'attributo nomina l'elemento da scoprire, e app.js lo scopre al momento
+          dell'invio senza uno script nella pagina.
+        */-->
+        <form th:action="@{/plans/import}" method="post" data-waiting="plan-import-wait"
+              enctype="multipart/form-data" class="magic-fill-form">
+            <label class="magic-fill-drop" for="plan-import-photo">
+                <input type="file" id="plan-import-photo" name="photo"
+                       accept="image/*" multiple required>
+                <span th:text="#{plan.scan.upload}">Choose one or more photos</span>
+            </label>
+            <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
+            <p class="magic-fill-hint muted" th:text="#{plan.scan.hint}">
+                Up to 10 images. They are read once and never saved.
+            </p>
+            <button class="btn btn-secondary" type="submit"
+                    th:text="#{plan.scan.submit}">Analyse</button>
+            <p class="magic-fill-status waiting-wrap" id="plan-import-wait" hidden>
+                <th:block th:replace="~{fragments/waiting :: wait('barbell', #{plan.scan.analyzing})}"></th:block>
+            </p>
         </form>
     </section>
 </main>

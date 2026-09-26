@@ -98,6 +98,10 @@ class ThreeColumnsAcrossTheRowTest {
      * colore dell'allenamento — è così che una dashboard dice a colpo d'occhio di che famiglia è una
      * riga — ma qui le tre non sono tre famiglie: sono i titoli di tre colonne della stessa tabella,
      * e una in un altro colore si legge come una colonna a parte.
+     *
+     * <p>Dal 26/09 nell'accento da leggere, {@code --accent-text}: con volt nel tema chiaro
+     * l'accento pieno è un giallo chiaro su una carta bianca, e le tre icone non si vedevano (il
+     * controllo nel browser del taglio 4a). Resta un solo colore per tutte e tre.
      */
     @Test
     @DisplayName("le tre icone della tabella sono dello stesso colore")
@@ -107,7 +111,7 @@ class ThreeColumnsAcrossTheRowTest {
         assertThat(rule(css, ".plan-read-lbl > .ico"))
                 .as("la tinta riscritta, non il colore: una regola che dipinge d'accento ignorando"
                         + " la tinta rimanda all'accento ogni icona di categoria che ci finisce")
-                .contains("--ico-tint: var(--accent);")
+                .contains("--ico-tint: var(--accent-text);")
                 .contains("color: var(--ico-tint, var(--accent))");
     }
 }

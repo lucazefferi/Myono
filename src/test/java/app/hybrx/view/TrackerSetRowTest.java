@@ -53,8 +53,10 @@ class TrackerSetRowTest {
         String grid = html.substring(html.indexOf("<div class=\"session-grid session-grid-kg\""),
                 html.indexOf("</div>", html.indexOf("plan-tick")));
 
+        // Il carico del piano come testo, con la virgola della lingua (#locale): un carico si scrive
+        // in un modo solo dal 26/09 (EveryLoadIsWrittenOneWayTest). Nel campo resta il punto.
         for (String planned : new String[] {
-                "${set.plannedReps()}", "${set.plannedWeightForDisplay()}",
+                "${set.plannedReps()}", "${set.plannedWeightForDisplay(#locale)}",
                 "${set.plannedRestSeconds()}" }) {
             assertThat(grid).as("il piano di QUESTA serie, colonna per colonna").contains(planned);
         }
@@ -239,7 +241,8 @@ class TrackerSetRowTest {
         assertThat(tabella)
                 .as("il trattino dove la serie non e' stata fatta, e non il numero seminato dal piano")
                 .contains("${set.completed()} ? (${set.reps()} ?: '—') : '—'")
-                .contains("${set.completed()} ? (${set.weightForInput()} ?: '—') : '—'")
+                // Testo e non il valore di un campo: «62,5» come il trend, non «62.5» (26/09).
+                .contains("${set.completed()} ? (${set.weightForDisplay(#locale)} ?: '—') : '—'")
                 .contains("${set.completed()} ? (${set.restSeconds()} ?: '—') : '—'");
         assertThat(html)
                 .as("e le due righe per serie di prima non ci sono piu'")

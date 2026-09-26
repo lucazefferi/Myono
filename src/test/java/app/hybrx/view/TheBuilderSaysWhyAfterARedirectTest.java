@@ -77,24 +77,28 @@ class TheBuilderSaysWhyAfterARedirectTest {
 
         String view = controller.addExercise(PLAN, new PlanSaveForm(), null, new ExtendedModelMap(), redirect);
 
-        assertThat(view).isEqualTo("redirect:/plans/" + PLAN);
+        // Di là il foglio, aperto: il comando era suo, e senza script il foglio è un pannello nella
+        // pagina (?modifica=true, #plan-edit - taglio 4a, 26/09).
+        assertThat(view).isEqualTo("redirect:/plans/" + PLAN + "?modifica=true#plan-edit");
         assertThat(builderAfter(redirect)).contains("alert-error").contains("plan.exercise.full");
     }
 
     /**
-     * La foto si legge solo dalla libreria, da quando l'«Analizza» della scheda aperta è stato tolto
-     * insieme al suo endpoint (scan S-139): la garanzia - senza script, di là la pagina dice perché -
-     * si è spostata con lei. {@code scanError} è il nome che {@code plan/list.html} legge.
+     * La foto si legge solo dalla terza strada della creazione guidata: prima dalla libreria, da
+     * quando l'«Analizza» della scheda aperta è stato tolto insieme al suo endpoint (scan S-139), e
+     * dal 26/09 da {@code /plans/new}. La garanzia - senza script, di là la pagina dice perché - si è
+     * spostata con lei: {@code scanError} è il nome che {@code plan/new.html} legge, nel pannello
+     * {@code #foto}.
      */
     @Test
-    @DisplayName("una foto che non si legge, senza script: la libreria dice perché")
+    @DisplayName("una foto che non si legge, senza script: la sua carta dice perché")
     void anUnreadPhotoSaysWhyAfterTheRedirect() {
         when(intake.from(List.of())).thenReturn(new PhotoIntake.Taken(List.of(), null));
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
         String view = controller.importPlan(List.of(), redirect);
 
-        assertThat(view).isEqualTo("redirect:/plans#nuova");
+        assertThat(view).isEqualTo("redirect:/plans/new?strada=foto#foto");
         assertThat(redirect.getFlashAttributes().get("scanError"))
                 .isEqualTo("plan.scan.error.noPhoto");
     }

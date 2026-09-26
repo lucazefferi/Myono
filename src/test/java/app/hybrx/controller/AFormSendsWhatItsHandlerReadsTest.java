@@ -90,7 +90,11 @@ class AFormSendsWhatItsHandlerReadsTest {
                 new Pair("fragments/planned-actions.html", "th:action=\"@{'/planned/' + ${entry.id()}}\"",
                         PlannedSessionController.class, "edit"),
                 new Pair("training/weekly.html", "id=\"new-session-form\"",
-                        PlannedSessionController.class, "add"));
+                        PlannedSessionController.class, "add"),
+                // Taglio 4a (26/09): il modulo della foto ha cambiato pagina - dalla piega della
+                // libreria al pannello #foto di /plans/new - e deve mandare ancora «photo».
+                new Pair("plan/new.html", "th:action=\"@{/plans/import}\"",
+                        TrainingPlanController.class, "importPlan"));
     }
 
     @ParameterizedTest(name = "{0}")

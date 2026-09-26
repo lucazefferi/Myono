@@ -50,7 +50,9 @@ class AFinishedWorkoutIsItsRecapTest {
         assertThat(recap).as("il riepilogo c'è").isPositive();
         String riepilogo = html.substring(recap, html.indexOf("</section>", recap));
         assertThat(riepilogo)
-                .contains("12 × 67.5 kg")
+                .as("con la virgola della lingua, come il trend: un carico si scrive in un modo solo "
+                        + "(EveryLoadIsWrittenOneWayTest, 26/09)")
+                .contains("12 × 67,5 kg")
                 .as("il tasto del trend, come durante la seduta")
                 .contains("session-trend-entry")
                 .contains("/sessions/" + SESSION + "/exercises/" + PRESS + "/trend")

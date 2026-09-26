@@ -542,6 +542,10 @@ informativo senza vendor lock-in.
   > attività» sulla home.
 - **Scansione di una scheda da fotografia** (fino a dieci immagini in una richiesta, che conta come
   una sola interazione) e **scrittura assistita** di una scheda a partire dalle discipline dichiarate.
+  > **[v4.25] (2026-09-26)** La fotografia non si legge più dalla libreria (la piega «Importa una
+  > scheda» di `/plans`): è la terza strada di «Crea una nuova scheda», `/plans/new`, con lo stesso
+  > modulo in un pannello suo. Una foto respinta torna a `/plans/new?strada=foto`, con quella strada
+  > scelta e la frase nel pannello.
 - **[v1.5] (2026-09-20) La creazione guidata ha due passi, non tre.** Il primo chiede come farla
   (scriverla o farsela proporre), il secondo è la scheda: il nome è il primo campo della schermata
   degli esercizi e non una schermata per sé — *"step due e tre li unirei insieme, inutile avere una
@@ -549,6 +553,11 @@ informativo senza vendor lock-in.
   aspettare**: *"puoi inserire il carico ora oppure la prima volta che la esegui"*, perché la
   scatola dei chili è vuota di proposito su una proposta di Hybrx e si legge come una cosa lasciata
   a metà.
+  > **[v4.25] (2026-09-26)** Il primo passo sceglie fra **tre** strade: scriverla, farsela proporre,
+  > fotografarla. Quella di Hybrx c'è solo con il modello configurato, quella della foto solo con la
+  > lettura delle foto; `?strada=hybrx` e `?strada=foto` arrivano con la strada scelta. Senza script il
+  > passo 2 si vede subito e la scheda si crea con l'esercizio e la serie che ci sono: il resto si
+  > aggiunge dalla scheda.
 - **[v1.4] (2026-09-20) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e
@@ -771,6 +780,10 @@ informativo senza vendor lock-in.
   scheda è una sequenza, non un insieme, e la progressione (riscaldamento, fondamentale, isolamento)
   è parte di ciò che la scheda dice. Il modulo manda una direzione e mai una posizione, quindi da
   fuori non si può nominare un posto nella scheda di qualcun altro.
+  > **[v4.25] (2026-09-26)** Le frecce degli esercizi non ci sono più da tempo: l'ordine si cambia
+  > trascinando nel foglio di modifica, e si salva con «Aggiorna la scheda». Il foglio si apre anche
+  > senza script (`/plans/{id}?modifica=true`), ma lì l'ordine degli esercizi non si cambia. Le frecce
+  > restano sulla libreria, per spostare una scheda intera senza script.
 - **[v1.1] Verificato sull'applicazione:** esercizi aggiunti, serie aggiunte e le modifiche a
   ripetizioni, carico, recupero, nome e nota dell'esercizio sopravvivono al ricaricamento della
   pagina, e lo spostamento con esse. Il commento del coach arriva in fondo alla seduta, dopo che la
@@ -2328,7 +2341,7 @@ modifica di dipendenza+config, non di codice.
 | `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi | USER (owner) |
 | **[v1.1]** `/nutrition` | dashboard (frammento) | Pasti di oggi, obiettivi, storico di sette giorni | USER |
 | **[v1.1]** `/diet` | diet/* | Scheda alimentare scritta dal coach | USER |
-| **[v1.1]** `/plans`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione | USER (owner) |
+| **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», e «Me la scrive Hybrx»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto | USER (owner) |
 | **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti» | USER (owner) |
 | **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato | USER (owner) |
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro) | USER (owner) |
@@ -2442,6 +2455,19 @@ modifica di dipendenza+config, non di codice.
 > scheda aperta e la frase in vista, e in cima se la seduta non c'è più; `?seduta` insieme ad
 > `?abitudini` apre la sola scheda; «Piano di allenamento AI» nella chat porta a
 > `/programmazione#propose`. La tabella qui sopra aveva una riga sola per le due pagine: ora sono due.
+
+> **[v4.25] (2026-09-26)** **Le schede sono le schermate 06, 07 e 08 del mock** (RF-14). La libreria
+> (`/plans`) è una carta di righe: la presa a sinistra, il nome e «N esercizi · M serie», «Esegui» in
+> coda; «Me la scrive Hybrx» è una riga che porta a `/plans/new?strada=hybrx`. La creazione guidata ha
+> tre strade, e la fotografia è la terza (non sta più nella libreria). Sulla scheda il carico si legge
+> come si scrive, **«60» e «62,5»**, e non «60.00», e **le serie si contano dal loro posto** nell'elenco
+> (1, 2, 3), non dalla posizione salvata, che nei dati di prima partiva da 0; il carico si legge con la
+> virgola anche nel tracker (il numero del piano sopra le scatole, il riepilogo, il carico più alto).
+> «Modifica scheda» porta a `/plans/{id}?modifica=true`, che manda il foglio aperto: **la scheda si
+> modifica anche senza script**, e i comandi del foglio senza script (una serie o un esercizio in più
+> o in meno) tornano con il foglio aperto sull'esercizio. Senza script quello che si è scritto e non
+> salvato si perde a ogni «+» o «×»: si salva prima. «Esegui scheda» ed «Elimina» restano sotto il
+> titolo, «Modifica scheda» in fondo agli esercizi.
 
 > **[v2.9] (2026-09-22)** **Anche lo storico allenamenti è fatto di tessere.** Le righe
 > `.plan-card-*` con i comandi nell'angolo sono diventate la tessera degli altri storici: sagoma

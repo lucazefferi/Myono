@@ -37,8 +37,9 @@ in tema scuro e in tema chiaro, perche' su fondo bianco una rampa che regge sul 
 **Una tessera DENTRO a una carta non ha una faccia sua: ha un filo.** Il gradino di chiaro vale per
 *una* tessera sopra a un'altra. Trenta di fila dentro alla stessa carta non sono un rilievo, sono una
 carta schiarita con dentro dei nomi — *"lo sfondo delle card non deve essere chiaro"*. Una riga di
-elenco quindi e' `1px solid var(--line-soft)` e raggio 12, che e' la riga di una scheda
-(`.plan-card-link`), il disegno da cui questa famiglia viene.
+elenco quindi e' `1px solid var(--line-soft)` e raggio 12 (`.record-tile`), che era la riga di una
+scheda palestra, il disegno da cui questa famiglia viene; dal 26/09 le schede della libreria sono di
+nuovo righe di questa famiglia.
 
 **Una riga di elenco e' fatta sempre allo stesso modo, e tutte le righe sono alte uguale.**
 Nome su UNA riga tagliato con i puntini, sotto una riga piccola in condensato maiuscolo (la data, o
@@ -65,7 +66,8 @@ mandare a capo.
   allineamento.
 - **A sinistra, quando la riga ne ha uno, un segno da 40 punti** (`.record-ico`): l'icona di quello
   che e', o la casella del giorno (`.record-ico-day`, giorno e mese, e l'anno sotto quando non e'
-  quest'anno). **Una misura per elenco**, o i nomi non si incolonnano. Nasce con la home del mock 01
+  quest'anno). **Una misura per elenco**, o i nomi non si incolonnano; da 40 anche il disco del numero
+  di un esercizio nella scheda in lettura (`.plan-read-index`, 26/09). Nasce con la home del mock 01
   (26/09); lo storico ha ancora il suo segno da 22 dentro al nome, e si allinea quando passa.
 - **La riga piccola si misura a 360 punti, e se non ci sta si accorcia il contenuto**, non si lascia
   che i puntini mangino la parte che conta: quanto manca a una gara sta in un pezzo che non cede, il
@@ -81,6 +83,12 @@ mandare a capo.
   destra quando il nome non ci starebbe: misurato a 360, «Chiedi una settimana a Hybrx» chiedeva 220
   punti e ne aveva 186. Le sedute fuori settimana dicono lo stato in coda alla riga piccola, come le
   gare: in una colonna a destra si prendeva il nome («Forza…», 26/09).
+- **La libreria delle schede e' allineata dal 26/09** (`.record-tile.plan-row`): la presa a sinistra e
+  prima nel markup (nessun `order`: `.plan-grip` non ne ha piu'), il collegamento con il nome e la riga
+  piccola, e **«Esegui» in coda, fratello del collegamento**. E' l'eccezione al comando in coda alla
+  riga piccola: «Esegui» e' un modulo con un'altra azione, e un `<form>` dentro a un `<a>` non e'
+  markup valido. Il margine del collegamento e' di due punti dal lato della presa, e un nome lungo si
+  taglia con i puntini (la pagina della scheda ha il nome intero nel titolo).
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno
@@ -106,7 +114,10 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
 - **Due moduli in un foglio sono fratelli, mai annidati**, e il salva in fondo manda il suo per
   attributo (`form="..."`), perche' la barra sta sotto al corpo che scorre.
 - **Un foglio che il server manda aperto dice come si chiude senza script, e cosa togliere
-  dall'indirizzo** - dal 26/09 su `/planned` (le abitudini) e `/programmazione` («Nuova seduta»); i
+  dall'indirizzo** - dal 26/09 su `/planned` (le abitudini), `/programmazione` («Nuova seduta») e
+  `/plans/{id}` (`?modifica`, il foglio della scheda: la sua X e' `<a data-plan-edit-close>`, perche' il
+  foglio ha il suo modulo di script, che butta la bozza chiudendo, e lo script segna come aperto il
+  foglio arrivato aperto, cosi' dopo uno scambio HTMX si riapre); i
   fogli di `/programma` (`?aggiungi`, `?evento`) e del check-up (`?compila`, con `checkin.js`) non ci
   sono ancora arrivati, e sono in DA-FARE §23. Senza script la X-bottone non chiude niente
   (`checkin.css` la nasconde), quindi dove un foglio arriva aperto da un parametro la X e' un

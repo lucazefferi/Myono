@@ -14,9 +14,21 @@ import java.util.UUID;
  */
 public record PlanSetView(UUID id, short position, String reps, BigDecimal weightKg, Short restSeconds) {
 
-    /** "8 × 10 kg" — or whichever half of it exists. */
-    public String describe() {
-        return SetDescription.of(reps, weightKg);
+    /** "8 × 62,5 kg" — or whichever half of it exists: the line the builder's sheet reads. */
+    public String describe(java.util.Locale locale) {
+        return SetDescription.of(reps, weightKg, locale);
+    }
+
+    /**
+     * Il carico nella tabella della scheda in lettura: «60» e «62,5», non «60.00» e «62.50».
+     *
+     * <p>La tabella stampava il numero com'è nella colonna ({@code NUMERIC(6,2)}), e sotto lo stesso
+     * esercizio il foglio del trend scriveva «62,5 kg»: due numeri per lo stesso carico sulla stessa
+     * pagina. Il testo prende la virgola della lingua come il trend (taglio 4a, 26/09); il campo del
+     * foglio, che vuole il punto, non passa di qui.
+     */
+    public String weightForDisplay(java.util.Locale locale) {
+        return SetDescription.kg(weightKg, locale);
     }
 
     /**
