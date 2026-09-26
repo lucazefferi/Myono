@@ -514,7 +514,10 @@ public class ActivityService {
         activity.setMergedExternalId(null);
         activity.setStartTime(named.startTime());
         activity.setSportType(named.sportType());
-        activity.setTitle(identity.title());
+        // Per cleanTitle, come ogni titolo di un'attivita': la sorgente lo tiene com'era scritto, e un
+        // nome vuoto o di soli spazi (Strava lo permette) diventava il titolo vuoto della pagina, che
+        // ripiega sulla disciplina solo per un null (verifica del server del taglio 5, B2).
+        activity.setTitle(cleanTitle(identity.title()));
 
         activity.setDurationSeconds(first(remaining, NewActivity::durationSeconds));
         activity.setMovingTimeSeconds(first(remaining, NewActivity::movingTimeSeconds));
@@ -573,6 +576,10 @@ public class ActivityService {
         return (short) clamped;
     }
 
+    /**
+     * Il titolo di un'attivita', da qualunque strada arrivi - un import, la sorgente che resta dopo
+     * averne tolta una: senza caratteri di controllo, al massimo 120, e null se non dice niente.
+     */
     private static String cleanTitle(String value) {
         if (value == null || value.isBlank()) {
             return null;

@@ -101,12 +101,21 @@ mandare a capo.
   le due frecce prendono il suo posto, 44 per 44, con sei punti sopra e sotto, e la riga con due
   frecce e' alta 106: la sola riga di altezza diversa, e solo senza script (26/09).
 - **Lo storico allenamenti e' allineato dal 26/09** (`.record-tile.history-tile`, taglio 5): **due comandi,
-  condividi e la X, in una colonna sorella del collegamento**, larga uguale su ogni riga (88 punti, due
-  bersagli da 44, tenuta a 72 con i margini negativi), e non in coda alla riga piccola ne' stesi sopra al
-  collegamento: la cifra resta del collegamento, e un velo e' un impilamento. Il nome cede con i puntini
-  (aprendo, e' il titolo della pagina); **la riga piccola e' in due pezzi**, il giorno e l'ora che non cedono e
-  il record che c'e' intero o non c'e' (a 360 i puntini si mangiavano i minuti). Gli import (`.job-row`) sono
-  l'eccezione dichiarata al «niente va a capo»: non c'e' un foglio che mostri il nome del file intero.
+  condividi e la X, in una colonna sorella del collegamento**, e non in coda alla riga piccola ne' stesi sopra al
+  collegamento: la cifra resta del collegamento, e un velo e' un impilamento. **Ogni punto della riga risponde**:
+  i comandi sono alti quanto la riga, e **il posto di un comando che manca lo prende un altro** - condividi
+  dove manca la X, il collegamento dove manca condividi (una seduta aperta, e senza script, dove condividi non
+  si disegna) - con la cifra nello stesso punto su ogni riga. Una colonna larga 88 con un quadrato vuoto era
+  un posto morto (misurato col dito, 26/09); una colonna che si stringe dove un comando manca da' 44 punti al
+  nome e manda la cifra di quella riga fuori colonna (provato: le cifre a zig-zag). La riga dice cosa ha
+  (`.history-no-share`, `.history-no-x`), e `TheHistoryTakesAFingerTest` fa il conto dalla cascata per i
+  quattro tipi di riga, con e senza script. Il nome cede con i puntini (aprendo, e' il titolo della pagina);
+  **la riga piccola e' in pezzi che non cedono**: il giorno e l'ora (a 360 i puntini si mangiavano i minuti),
+  e **su una riga con un record la corona con «Record» al posto dell'ora**, poi il giorno se ci sta - dopo il
+  giorno e l'ora «RECORD 10K» a 360 e 390 non ci stava mai, e il record non si vedeva su nessun telefono. La
+  distanza la dice la cifra; la frase intera sta sotto il titolo della pagina dell'attivita'. Gli import
+  (`.job-row`) sono l'eccezione dichiarata al «niente va a capo»: non c'e' un foglio che mostri il nome del
+  file intero.
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno

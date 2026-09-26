@@ -3,189 +3,274 @@ package app.hybrx.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import app.hybrx.view.Cascade.Context;
+import app.hybrx.view.Cascade.El;
+import app.hybrx.view.Cascade.Winner;
+
 /**
- * <b>Lo storico prende il dito</b> (taglio 5, 26/09): il bersaglio è la tessera intera, e ogni comando
- * piccolo prende 44 punti. Misurato il 26/09 prima del taglio: collegamento alto 41 su una riga di 67
- * (i dodici punti sopra e sotto erano della tessera e non aprivano niente), condividi e la X 34×30, il
- * «+» in fondo a tutta riga, «Più vecchi» 56×20.
+ * <b>Lo storico prende il dito</b> (taglio 5, 26/09): il bersaglio è la tessera intera, ogni comando
+ * piccolo prende 44 punti, e ogni punto della riga risponde. Misurato il 26/09 prima del taglio:
+ * collegamento alto 41 su una riga di 67 (i dodici punti sopra e sotto erano della tessera e non
+ * aprivano niente), condividi e la X 34×30, il «+» in fondo a tutta riga, «Più vecchi» 56×20.
  *
- * <p>Sono fatti del foglio di stile, e si leggono lì, <b>stretti sul selettore e larghi sulle regole
- * scritte dopo</b> (la lezione dei tagli prima): una regola aggiunta più giù con un altro selettore che
- * rimette il margine sulla tessera, o la misura sulla X, va rossa anche lei. Che a schermo sia così lo
- * misura il controllo col dito (skill {@code controllo-ui}).
+ * <p><b>E dopo il taglio, la zona morta</b> (verifica nel browser, D1): la colonna dei comandi era
+ * larga 88 su ogni riga, e sulle righe con un comando solo il quadrato fra la cifra e condividi non
+ * rispondeva al dito; i bottoni alti 44 su una riga di 67 lasciavano morte le fasce sopra e sotto; senza
+ * script la colonna era vuota e morta, e il nome si tagliava per lei. Col dito vero (CDP) sul punto:
+ * niente, a 360 e 390, con e senza script.
+ *
+ * <p>Sono fatti del foglio di stile, e qui <b>si calcola chi vince</b> ({@link Cascade}) per gli
+ * elementi veri della riga - la tessera, il collegamento, la colonna, condividi, la X, il «+» - con e
+ * senza script: una regola scritta dopo con un altro selettore che rimette la X a 34, il «+» a 37 o il
+ * margine sulla tessera va rossa (la verifica delle prove: tre prove su cinque cercavano solo che
+ * esistesse una regola col valore giusto). Che a schermo sia così lo misura il controllo col dito
+ * (skill {@code controllo-ui}).
  */
 class TheHistoryTakesAFingerTest {
 
-    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
+    private static final List<El> LIST = Cascade.chain("html", "body", "main.app-shell",
+            "div#workout-history", "ul.record-list");
 
-    /** Una regola: i selettori, uno per uno, e il corpo; e se sta dentro a un {@code @media}. */
-    record Rule(List<String> selectors, String body, String media) {
-    }
+    /** I quattro tipi di riga, per quello che il server disegna nella colonna dei comandi. */
+    private enum Row {
+        SHARE_AND_X("", true, true),
+        SHARE_ONLY(" history-no-x", true, false),
+        X_ONLY(" history-no-share", false, true),
+        NOTHING(" history-no-share history-no-x", false, false);
 
-    static List<Rule> rules() throws IOException {
-        String css = Files.readString(CSS, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
-        List<Rule> rules = new ArrayList<>();
-        collect(css, "", rules);
-        return rules;
-    }
+        final String classes;
+        final boolean share;
+        final boolean x;
 
-    private static void collect(String css, String media, List<Rule> rules) {
-        int i = 0;
-        while (i < css.length()) {
-            int open = css.indexOf('{', i);
-            if (open < 0) {
-                return;
-            }
-            String head = css.substring(i, open).trim();
-            int depth = 0;
-            int close = open;
-            for (; close < css.length(); close++) {
-                if (css.charAt(close) == '{') {
-                    depth++;
-                } else if (css.charAt(close) == '}' && --depth == 0) {
-                    break;
-                }
-            }
-            String body = css.substring(open + 1, Math.min(close, css.length()));
-            if (head.startsWith("@")) {
-                collect(body, head, rules);
-            } else {
-                List<String> selectors = new ArrayList<>();
-                for (String one : head.split(",")) {
-                    selectors.add(one.strip().replaceAll("\\s+", " "));
-                }
-                rules.add(new Rule(selectors, body, media));
-            }
-            i = close + 1;
+        Row(String classes, boolean share, boolean x) {
+            this.classes = classes;
+            this.share = share;
+            this.x = x;
+        }
+
+        List<El> tile() {
+            List<El> chain = new ArrayList<>(LIST);
+            chain.add(El.of("li.record-tile.history-tile" + classes.replace(' ', '.').replace("..", ".")));
+            return chain;
+        }
+
+        List<El> link() {
+            return with(tile(), El.of("a.record-open").at(true, false));
+        }
+
+        List<El> tools() {
+            return with(tile(), El.of("div.history-tools").at(false, true));
+        }
+
+        List<El> shareButton() {
+            return with(tools(), El.of("button.rbtn.orb-x.history-share").at(true, !x));
+        }
+
+        List<El> form() {
+            return with(tools(), El.of("form.history-delete").at(!share, true));
+        }
+
+        List<El> xButton() {
+            return with(form(), El.of("button.rbtn.delete-x.orb-x"));
         }
     }
 
-    /** L'ultimo pezzo di un selettore, quello che dice a chi si applica la regola. */
-    private static String subject(String selector) {
-        String[] parts = selector.split("\\s*[ >+~]\\s*");
-        return parts[parts.length - 1];
+    private static List<El> with(List<El> chain, El last) {
+        List<El> out = new ArrayList<>(chain);
+        out.add(last);
+        return out;
     }
 
-    private static boolean names(String compound, String cls) {
-        return Pattern.compile("\\." + Pattern.quote(cls) + "(?![-\\w])").matcher(compound).find();
+    private static String value(Cascade css, List<El> el, String property, Context context) {
+        Winner winner = css.winner(el, property, context);
+        return winner == null ? null : winner.value();
+    }
+
+    private static int px(Cascade css, List<El> el, String property, Context context) {
+        Winner winner = css.winner(el, property, context);
+        Integer px = Cascade.px(winner);
+        assertThat(px).as("%s di %s: «%s» non e' un numero di punti", property, el.get(el.size() - 1),
+                winner == null ? null : winner.value() + " da " + winner.selector()).isNotNull();
+        return px;
+    }
+
+    private static boolean drawn(Cascade css, List<El> el, Context context) {
+        return !"none".equals(value(css, el, "display", context));
+    }
+
+    @Test
+    @DisplayName("la guardia calcola la cascata come il browser")
+    void theGuardComputesTheCascade() {
+        Cascade.selfCheck();
     }
 
     @Test
     @DisplayName("il margine sta sul collegamento e non sulla tessera, anche con una regola scritta dopo")
     void theMarginIsOnTheLink() throws IOException {
-        boolean linkHasIt = false;
-        for (Rule rule : rules()) {
-            for (String selector : rule.selectors()) {
-                String subject = subject(selector);
-                if (names(subject, "history-tile") && rule.body().matches("(?s).*\\bpadding(-[a-z]+)?\\s*:.*")) {
-                    assertThat(rule.body().replaceAll("\\s+", " "))
-                            .as("«%s» rimette un margine sulla tessera: i punti sopra e sotto non aprirebbero niente", selector)
-                            .containsPattern("padding\\s*:\\s*0\\s*;");
+        Cascade css = Cascade.app();
+        for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
+            for (Row row : Row.values()) {
+                for (String side : List.of("top", "right", "bottom", "left")) {
+                    assertThat(px(css, row.tile(), "padding-" + side, context))
+                            .as("%s, %s: la tessera non ha margine, o i punti del bordo non aprono niente", row, side)
+                            .isZero();
                 }
-                if (selector.contains("history-tile") && names(subject, "record-open")
-                        && rule.body().contains("padding:") && !rule.body().matches("(?s).*padding\\s*:\\s*0\\s*;.*")) {
-                    linkHasIt = true;
+                for (String side : List.of("top", "bottom", "left", "right")) {
+                    assertThat(px(css, row.link(), "padding-" + side, context))
+                            .as("%s: il margine %s lo ha il collegamento", row, side).isGreaterThanOrEqualTo(8);
                 }
+                assertThat(value(css, row.link(), "align-self", context))
+                        .as("%s: il collegamento e' alto quanto la riga", row).isEqualTo("stretch");
             }
         }
-        assertThat(linkHasIt).as("il margine lo ha il collegamento della riga dello storico").isTrue();
     }
 
+    /**
+     * Condividi e la X prendono 44 punti di larghezza e tutta l'altezza della riga: un bottone alto 44
+     * su una riga di 67 lasciava undici punti morti sopra e sotto (D1).
+     */
     @Test
-    @DisplayName("condividi e la X prendono 44 punti, e nessuna regola dopo li rimpicciolisce")
-    void theCommandsTake44() throws IOException {
-        boolean sized = false;
-        for (Rule rule : rules()) {
-            for (String selector : rule.selectors()) {
-                if (!selector.contains("history-t") || !names(subject(selector), "orb-x")) {
-                    continue;
+    @DisplayName("condividi e la X prendono 44 punti e tutta l'altezza, e nessuna regola dopo li rimpicciolisce")
+    void theCommandsTake44AndTheWholeHeight() throws IOException {
+        Cascade css = Cascade.app();
+        for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
+            for (Row row : Row.values()) {
+                List<List<El>> buttons = new ArrayList<>();
+                if (row.share && context.script()) {
+                    buttons.add(row.shareButton());
                 }
-                Matcher width = Pattern.compile("(?<![-\\w])(min-)?(width|height)\\s*:\\s*(\\d+)px").matcher(rule.body());
-                while (width.find()) {
-                    assertThat(Integer.parseInt(width.group(3)))
-                            .as("«%s» %s", selector, width.group()).isGreaterThanOrEqualTo(44);
-                    sized = true;
+                if (row.x) {
+                    buttons.add(row.xButton());
+                    assertThat(value(css, row.form(), "align-items", context))
+                            .as("%s: il modulo della X stende il bottone", row).isEqualTo("stretch");
+                }
+                if (!buttons.isEmpty()) {
+                    assertThat(value(css, row.tools(), "align-items", context))
+                            .as("%s: la colonna stende i comandi per tutta l'altezza", row).isEqualTo("stretch");
+                    assertThat(value(css, row.tools(), "align-self", context)).isEqualTo("stretch");
+                }
+                for (List<El> button : buttons) {
+                    String name = row + " " + button.get(button.size() - 1).classes();
+                    assertThat(Math.max(px(css, button, "min-width", context), basis(css, button, context)))
+                            .as("%s: largo 44", name).isGreaterThanOrEqualTo(44);
+                    assertThat(px(css, button, "min-height", context)).as("%s: alto almeno 44", name)
+                            .isGreaterThanOrEqualTo(44);
+                    assertThat(value(css, button, "height", context))
+                            .as("%s: alto quanto la riga, non una misura", name).isEqualTo("auto");
+                    for (String most : List.of("max-width", "max-height")) {
+                        Integer cap = Cascade.px(css.winner(button, most, context));
+                        assertThat(cap == null || cap >= 44).as("%s: %s %s", name, most, cap).isTrue();
+                    }
                 }
             }
         }
-        assertThat(sized).as("una regola da' la misura ai comandi della riga dello storico").isTrue();
+    }
+
+    /**
+     * <b>Ogni punto della riga risponde, e la cifra cade nello stesso punto su ogni riga</b> (D1, e la
+     * regola della casa: <i>«i bordi destri devono stampare lo stesso numero su ogni riga»</i>). La
+     * colonna è piena di quello che c'è - due comandi, o condividi che prende anche il posto della X, o
+     * la X sola - e dove un comando manca il posto lo prende il collegamento, con il suo margine: la
+     * distanza della cifra dal bordo della tessera è la stessa per i quattro tipi di riga, con lo script
+     * e senza. Senza script condividi non si disegna, e la colonna è quella della X o niente.
+     */
+    @Test
+    @DisplayName("la colonna e' piena di quello che c'e', e la cifra sta nello stesso punto su ogni riga")
+    void theColumnIsFullAndTheFigureStaysPut() throws IOException {
+        Cascade css = Cascade.app();
+        for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
+            Integer reach = null;
+            for (Row row : Row.values()) {
+                int column = 0;
+                int margins = 0;
+                if (drawn(css, row.tools(), context)) {
+                    column = basis(css, row.tools(), context);
+                    margins = px(css, row.tools(), "margin-left", context) + px(css, row.tools(), "margin-right", context);
+                    int filled = 0;
+                    if (row.share && drawn(css, row.shareButton(), context)) {
+                        filled += basis(css, row.shareButton(), context);
+                    }
+                    if (row.x) {
+                        filled += basis(css, row.xButton(), context);
+                    }
+                    assertThat(filled).as("%s%s: la colonna (%d) e' piena dei comandi, nessun posto morto", row,
+                            context.script() ? "" : " senza script", column).isEqualTo(column);
+                }
+                int figure = column + margins + px(css, row.link(), "padding-right", context);
+                if (reach == null) {
+                    reach = figure;
+                }
+                assertThat(figure).as("%s%s: la cifra a %d punti dal bordo, come sulle altre righe", row,
+                        context.script() ? "" : " senza script", figure).isEqualTo(reach);
+            }
+        }
+    }
+
+    /** La misura lungo la riga: la base se c'è, altrimenti la larghezza. */
+    private static int basis(Cascade css, List<El> el, Context context) {
+        Winner basis = css.winner(el, "flex-basis", context);
+        if (basis != null && !"auto".equals(basis.value())) {
+            return px(css, el, "flex-basis", context);
+        }
+        return px(css, el, "width", context);
     }
 
     /**
      * La cartolina è uno script: senza, «condividi» è un bottone che non fa niente, e non si disegna.
-     * Il gancio sta nel selettore di una regola con {@code display: none} dentro al {@code @media}.
      */
     @Test
-    @DisplayName("senza script condividi non si disegna")
+    @DisplayName("senza script condividi non si disegna, con lo script si'")
     void shareIsNotDrawnWithoutAScript() throws IOException {
-        boolean hidden = false;
-        for (Rule rule : rules()) {
-            if (!rule.media().contains("scripting: none")) {
-                continue;
-            }
-            for (String selector : rule.selectors()) {
-                if (names(subject(selector), "history-share") && rule.body().matches("(?s).*display\\s*:\\s*none.*")) {
-                    hidden = true;
-                }
-            }
+        Cascade css = Cascade.app();
+        for (Row row : List.of(Row.SHARE_AND_X, Row.SHARE_ONLY)) {
+            assertThat(drawn(css, row.shareButton(), Context.PHONE_WITHOUT_SCRIPT)).as("%s", row).isFalse();
+            assertThat(drawn(css, row.shareButton(), Context.PHONE)).as("%s", row).isTrue();
         }
-        assertThat(hidden).isTrue();
     }
 
     @Test
-    @DisplayName("il «+» dello storico e «Più vecchi» prendono 44 punti d'altezza")
+    @DisplayName("il «+» dello storico e «Più vecchi» prendono 44 punti d'altezza, anche contro una regola dopo")
     void thePlusAndThePagerTake44() throws IOException {
-        boolean plus = false;
-        boolean pager = false;
-        for (Rule rule : rules()) {
-            for (String selector : rule.selectors()) {
-                if (selector.contains(".history-commands") && names(subject(selector), "manual-entry-open")
-                        && rule.body().matches("(?s).*min-height\\s*:\\s*44px.*")) {
-                    plus = true;
-                }
-                if (selector.matches(".*\\.history-pager a::after")
-                        && rule.body().contains("position: absolute")
-                        && rule.body().matches("(?s).*inset\\s*:\\s*-12px.*")) {
-                    pager = true;
-                }
-            }
+        Cascade css = Cascade.app();
+        List<El> plus = Cascade.chain("html", "body", "main.app-shell", "div.history-commands",
+                "div.manual-entry", "a.manual-entry-open");
+        for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
+            assertThat(px(css, plus, "min-height", context)).as("il «+», alto 44").isGreaterThanOrEqualTo(44);
+            Integer height = Cascade.px(css.winner(plus, "height", context));
+            assertThat(height == null || height >= 44).as("il «+» non ha un'altezza piu' bassa: %s", height).isTrue();
         }
-        assertThat(plus).as("il «+» sotto la testata, alto 44").isTrue();
-        assertThat(pager).as("un bersaglio trasparente attorno a «Più recenti» e «Più vecchi»").isTrue();
+        List<El> older = Cascade.chain("html", "body", "main.app-shell", "div#workout-history", "nav.history-pager", "a");
+        assertThat(css.winner(older, "position", Context.PHONE, "::after").value()).isEqualTo("absolute");
+        assertThat(css.winner(older, "inset", Context.PHONE, "::after").value())
+                .as("un bersaglio trasparente attorno a «Più recenti» e «Più vecchi»").startsWith("-12px");
     }
 
     /**
-     * La riga piccola in due pezzi: il giorno e l'ora non cedono, il record c'è intero o non c'è. Con i
-     * puntini se ne andavano i minuti, l'unica cosa che distingue due sedute dello stesso giorno.
+     * La riga piccola in pezzi che non cedono, alta una riga: quello che non ci sta va a capo dove non
+     * si vede. Con i puntini se ne andavano i minuti, l'unica cosa che distingue due sedute dello
+     * stesso giorno; e il record, che c'era intero o niente, a 360 non c'era mai (M1).
      */
     @Test
-    @DisplayName("nella riga piccola il giorno e l'ora non cedono, e la riga resta alta una riga")
-    void theDayAndTheHourDoNotGiveWay() throws IOException {
-        boolean pieces = false;
-        boolean oneLine = false;
-        for (Rule rule : rules()) {
-            for (String selector : rule.selectors()) {
-                if (selector.equals(".record-sub.history-sub > *") && rule.body().matches("(?s).*flex\\s*:\\s*none.*")) {
-                    pieces = true;
-                }
-                if (selector.equals(".record-sub.history-sub") && rule.body().contains("flex-wrap: wrap")
-                        && rule.body().contains("height: 1.4em")) {
-                    oneLine = true;
-                }
-            }
+    @DisplayName("nella riga piccola i pezzi non cedono, e la riga resta alta una riga")
+    void thePiecesDoNotGiveWay() throws IOException {
+        Cascade css = Cascade.app();
+        List<El> sub = with(with(Row.SHARE_ONLY.link(), El.of("span.record-head")), El.of("span.record-sub.history-sub"));
+        assertThat(value(css, sub, "flex-wrap", Context.PHONE)).isEqualTo("wrap");
+        assertThat(value(css, sub, "height", Context.PHONE)).isEqualTo("1.4em");
+        assertThat(value(css, sub, "overflow", Context.PHONE)).isEqualTo("hidden");
+        for (String piece : List.of("span", "span.history-pb", "span.history-day")) {
+            assertThat(value(css, with(sub, El.of(piece)), "flex", Context.PHONE)).as(piece).isEqualTo("none");
+            // Ogni pezzo alto quanto la riga: la corona e «Record» hanno una riga di un em, e da soli sulla
+            // prima riga la facevano piu' bassa - la cima del giorno, mandato a capo, si vedeva sotto (visto
+            // nel browser dopo le verifiche del 26/09).
+            assertThat(value(css, with(sub, El.of(piece)), "height", Context.PHONE))
+                    .as("%s: alto quanto la riga piccola", piece).isEqualTo("1.4em");
         }
-        assertThat(pieces).as("i pezzi non cedono").isTrue();
-        assertThat(oneLine).as("e quello che non ci sta va a capo dove non si vede").isTrue();
     }
 }

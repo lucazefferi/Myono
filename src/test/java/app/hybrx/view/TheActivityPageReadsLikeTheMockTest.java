@@ -42,6 +42,23 @@ class TheActivityPageReadsLikeTheMockTest {
                 .doesNotContain("detail-head");
     }
 
+    /**
+     * <b>Il record si legge aprendo l'allenamento</b> (verifica delle regole, M1): tre posti lo dicevano,
+     * e la pagina non lo mostrava da nessuna parte. Una riga sotto il titolo, la coppa con la parola e
+     * la frase intera; niente su un'attivita' che non e' un record.
+     */
+    @Test
+    @DisplayName("un record si legge sotto il titolo, con la coppa e la frase; senza record niente")
+    void aRecordIsReadUnderTheTitle() {
+        String head = TemplatePages.element(page(ActivityPages.record("10k")), "<header class=\"page-top\"");
+        String line = TemplatePages.element(head, "class=\"activity-record\"");
+        assertThat(line).as("la coppa con la parola: «mai la coppa da sola»").contains("<svg")
+                .contains("Record").contains("I tuoi 10 km più veloci");
+        assertThat(head.indexOf("activity-record")).as("sotto il titolo").isGreaterThan(head.indexOf("page-title"));
+
+        assertThat(page(ActivityPages.corsa())).doesNotContain("activity-record");
+    }
+
     @Test
     @DisplayName("le caselle sono quelle di oggi, in una carta, e la durata non si ripete")
     void theFiguresAreTodaysTiles() {

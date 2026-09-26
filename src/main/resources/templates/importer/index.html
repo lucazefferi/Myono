@@ -30,14 +30,21 @@
     <div class="alert alert-error" data-arrive-here th:if="${errorKey}" th:text="#{${errorKey}}">Upload failed.</div>
 
     <!--/* Per-file feedback: one bad export in a batch of twenty must not hide
-         the nineteen that worked (spec RF-05). */-->
+         the nineteen that worked (spec RF-05).
+
+         Quello che e' successo AL CARICAMENTO, che non cambia: «Caricato», «Già importato», o «Non
+         caricato» con il perche' sotto, come l'errore di un import. Diceva «IN CODA» a pastiglia - lo
+         stato di un job scritto una volta sola - mentre sotto lo stesso file era gia' «NON RIUSCITA» o
+         «VEDI ATTIVITÀ»; e il doppione era una pastiglia rossa, sotto la riga che dice che ricaricare e'
+         innocuo (verifica nel browser del 26/09, D4). Lo stato vero sta negli import recenti; qui la
+         forma e i colori della riga dello stato, senza pastiglie. */-->
     <ul class="upload-results" th:if="${results}">
-        <li th:each="result : ${results}">
-            <span th:text="${result.filename()}">file.fit</span>
-            <span th:if="${result.outcome().name() == 'QUEUED'}"
-                  class="badge badge-pending" th:text="#{import.upload.queued}">Queued</span>
-            <span th:if="${result.outcome().name() != 'QUEUED'}"
-                  class="badge badge-failed" th:text="#{${result.messageKey()}}">Rejected</span>
+        <li th:each="result : ${results}" th:with="esito=${#strings.toLowerCase(result.outcome().name())}">
+            <span class="upload-name" th:text="${result.filename()}">file.fit</span>
+            <span th:class="'upload-outcome upload-outcome-' + ${esito}"
+                  th:text="${esito == 'queued'} ? #{import.upload.accepted}
+                           : (${esito == 'duplicate'} ? #{import.upload.duplicate} : #{import.upload.refused})">Uploaded</span>
+            <p class="upload-reason" th:if="${esito == 'rejected'}" th:text="#{${result.messageKey()}}">Why.</p>
         </li>
     </ul>
 

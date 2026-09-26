@@ -43,7 +43,8 @@ public class ManualActivityController {
      *
      * <p>A refusal goes back with the sentence and with the form as it arrived ({@code manualTyped}),
      * so the sheet opens again as it was written - the discipline, both wheels, the hours and minutes,
-     * the muscle groups, the words.
+     * the muscle groups, the words - cut to what the sheet can show ({@link ManualActivityForm#forTheFlash}):
+     * the flash lives in the session, and it carried whatever the request carried.
      *
      * @param back the page the sheet was on, from an allow-list ({@link #returnTo})
      */
@@ -65,7 +66,7 @@ public class ManualActivityController {
 
         if (!recorded.isSaved()) {
             redirect.addFlashAttribute("manualError", recorded.errorKey());
-            redirect.addFlashAttribute("manualTyped", form);
+            redirect.addFlashAttribute("manualTyped", form.forTheFlash());
             return "redirect:" + returnTo(back);
         }
         // What the session came to, handed straight back rather than read out of the row that was

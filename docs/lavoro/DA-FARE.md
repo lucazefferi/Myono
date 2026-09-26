@@ -1004,7 +1004,15 @@ solo caricando a mano il `.FIT`.
 home, il 26/09** (sotto anche lui), **il terzo, l'agenda, lo stesso giorno** (sotto), **e la prima metà
 del quarto, le schede (4a), lo stesso giorno** (sotto), **e la seconda metà, il tracker (4b), lo stesso
 giorno** (sotto: prima i difetti, poi il ridisegno), **e il quinto, lo storico e le attività, lo stesso
-giorno** (sotto, anche lui in due passi). Prossimo: corpo e cibo (6). In lista il 25/09 con la
+giorno** (sotto, anche lui in due passi). Prossimo: corpo e cibo (6).
+
+**Difetti di produzione corretti sul ramo, che aspettano il «push su main»** (Luca, 26/09: *«no per ora
+non portare su main»*): la spunta di una serie persa se si tocca subito dopo aver scritto il carico
+(DECISIONI 2026-09-26 (7)); «62,5» che diventa 625 nei carichi e «1,5» che diventa 15 nel recupero
+(5), (7); un carico cancellato da un valore sbagliato, nel tracker (5) e nel foglio della scheda (4);
+«Chiedi al coach» pagato su una seduta già chiusa (5); «Esegui» su una scheda vuota (4); «Rimuovi
+esercizio» che raddoppia la pagina (5); il tempo effettivo che porta alla pagina «non trovata» (8).
+Se non si fa: ognuno resta in produzione finché il ramo non arriva su `main`. In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
 mi piace molto»*, e subito dopo il mock di tutta l'applicazione, *«più user friendly, gradevole
@@ -1454,29 +1462,39 @@ effettivo in vista; «Elimina attività» quieto in fondo; l'area da toccare e g
 portata.
 
 **In lista dopo il ridisegno dello storico (5)**: le domande del taglio, con il default preso senza fermarsi, e
-quello che resta; ognuna con il «se non si fa».
-- **D1, condividi e la X sulla riga dello storico.** Il mock li porta nel dettaglio; restano sulla riga per due
-  richieste scritte, in una colonna da 88 punti: a 360 il nome ha da 71 a 82 punti e «Forza A — spinta» si taglia.
-  *Se non si fa* (cioè se resta così): i nomi lunghi si leggono aprendo la riga; la domanda a Luca è se condividi
-  possa passare al dettaglio, che darebbe al nome 44 punti in più.
-- **D2, la carta dei numeri del mock** (la cifra grande, tre caselle per riga). Non portata: «Tempo effettivo»
+quello che resta; ognuna con il «se non si fa». Si chiamano `S5-D1…S5-D8`: nel codice del taglio «D1…D5» sono
+i difetti della (8), un'altra cosa.
+- **S5-D1, condividi e la X sulla riga dello storico.** Il mock li porta nel dettaglio; restano sulla riga per due
+  richieste scritte, in una colonna loro. Dopo le verifiche (26/09) **ogni punto della riga risponde**: i comandi
+  sono alti quanto la riga, e dove un comando manca il posto lo prende condividi (senza la X) o il collegamento
+  (senza condividi; senza script la colonna è la X o niente). **La colonna non si stringe dove la X manca**, con lo
+  script: il nome guadagnerebbe 44 punti su quelle righe, e la loro cifra finirebbe 44 punti più in là delle
+  altre - provato, le cifre a zig-zag, contro *«i bordi destri devono stampare lo stesso numero su ogni riga»*.
+  Con i dati di prova, con lo script si tagliano 6 nomi su 10 a 360 e 4 a 390 (senza script 2 e nessuno).
+  *Se non si fa* (cioè se resta così): i nomi lunghi si leggono aprendo la riga; le domande a Luca sono se
+  condividi possa passare al dettaglio (44 punti al nome su ogni riga), o se le cifre possano stare in due
+  colonne, una per le sedute con la X e una per le altre.
+- **S5-D2, la carta dei numeri del mock** (la cifra grande, tre caselle per riga). Non portata: «Tempo effettivo»
   non sta in una casella da 90 punti, e le caselle sono quelle della home. *Se non si fa:* la pagina di
   un'attività tiene le caselle due per riga.
-- **D3, le righe raggruppate per settimana, l'allenamento aperto fermo in cima, il filtro e i totali** (il filtro
-  e i totali sono Nuovi). *Se non si fa:* lo storico resta un elenco unico dal più recente, dieci per pagina.
-- **D4, il tempo effettivo nel foglio 12b.** *Se non si fa:* resta la carta in vista che Luca ha chiesto.
-- **D5, «Schede» fuori dalla testata dello storico** (nella schermata vuota e nel cassetto). *Se non si fa:* chi
-  ha già allenamenti va alle schede dal cassetto.
-- **D6, «Elimina attività» quieto, in fondo** (il README del mock lo vuole rosso, nel `⋯`): scelto come la seduta
-  finita del 4b. *Se non si fa:* resta così.
-- **D7, lo storico prima dei suoi fratelli di «Storico e record»**: fino al taglio 8 gare, record e infortuni
+- **S5-D3, le righe raggruppate per settimana, l'allenamento aperto fermo in cima, il filtro e i totali** (il
+  filtro e i totali sono Nuovi). *Se non si fa:* lo storico resta un elenco unico dal più recente, dieci per
+  pagina.
+- **S5-D4, il tempo effettivo nel foglio 12b.** *Se non si fa:* resta la carta in vista che Luca ha chiesto.
+- **S5-D5, «Schede» fuori dalla testata dello storico** (nella schermata vuota e nel cassetto). *Se non si fa:*
+  chi ha già allenamenti va alle schede dal cassetto.
+- **S5-D6, «Elimina attività» quieto, in fondo** (il README del mock lo vuole rosso, nel `⋯`): scelto come la
+  seduta finita del 4b. *Se non si fa:* resta così.
+- **S5-D7, lo storico prima dei suoi fratelli di «Storico e record»**: fino al taglio 8 gare, record e infortuni
   hanno il disegno di prima (e il «+» maiuscolo). *Se non si fa:* il gruppo ha due disegni.
-- **D8, il record nella riga piccola dello storico.** Il giorno e l'ora non cedono, e il record c'è intero o non
-  c'è: a 360 e a 390 non ci sta. *Se non si fa:* sul telefono il record si legge solo nei record personali e
-  aprendo l'allenamento; le strade sono la corona senza la parola (contro *«mai la coppa da sola»*) o il giorno
-  senza l'ora sulle righe con un record.
-- **La carta dei numeri, «Quella sera», la pastiglia della sorgente, il titolo e i km negli import recenti, caricare
-  appena scelti** (Nuovi o letture nuove). *Se non si fa:* le pagine dicono quello che dicono oggi.
+- ~~**S5-D8, il record nella riga piccola dello storico.**~~ Chiusa dopo le verifiche (26/09): dopo il giorno e
+  l'ora, «RECORD 10K» a 360 e a 390 non ci stava mai, e sul telefono lo storico non mostrava nessun record
+  (la frase «si legge aprendo l'allenamento» era falsa: la pagina non lo mostrava). Ora sulla riga con un
+  record la corona con «Record» prende il posto dell'ora, e il giorno segue se ci sta (con lo script, sul
+  telefono non ci sta: la riga dice «Record», e il giorno lo dice la pagina); la pagina dell'attività lo dice
+  sotto il titolo, con la frase intera. DECISIONI 2026-09-26 (9), «Dopo le verifiche».
+- **«Quella sera», la pastiglia della sorgente, il titolo e i km negli import recenti, caricare appena scelti**
+  (Nuovi o letture nuove; la carta dei numeri è S5-D2). *Se non si fa:* le pagine dicono quello che dicono oggi.
 - **Il «+» della home è alto 37**, dentro alla carta della settimana (sullo storico 44). *Se non si fa:* sulla home
   resta un bersaglio più piccolo di un dito.
 - **`.alert-error` ha i colori scritti a mano** (`rgba(255, 92, 92, …)`): a gettoni cambierebbe il colore di ogni
@@ -1490,8 +1508,34 @@ quello che resta; ognuna con il «se non si fa».
   **la carta «Grafici» resta con il titolo e le due frasi quando Chart.js non arriva**: non toccati, i grafici sono
   un'eccezione dichiarata. *Se non si fa:* nel chiaro una linea chiara su bianco; senza la libreria una carta
   vuota sotto il titolo.
-- **Lo stato `DUPLICATE` di un import e la sua chiave** (`import.status.duplicate`) non li scrive nessuno: un
-  doppione non fa nascere un job. *Se non si fa:* un valore dell'enum e una chiave che non si usano.
+- **Lo stato `DUPLICATE` di un import e la sua chiave** (`import.status.duplicate`): oggi non li scrive
+  nessuno, un doppione non fa nascere un job. **È la voce S-162 J12 dello scan** (`SCAN-PRODUZIONE.md`), con la
+  sua condizione: prima di toglierli si contano le righe `DUPLICATE` in produzione, perché righe di prima
+  possono esserci. Finché il conteggio non è fatto, una riga così si legge «Duplicato», quieta
+  (`.job-state-duplicate`, dopo le verifiche del 26/09: prima usciva nel colore del testo). *Se non si fa:*
+  un valore dell'enum e una chiave che restano, e il giorno che si tolgono senza contare una riga vecchia
+  perde la parola.
+
+**In lista dopo le verifiche dello storico (5)**, viste nel browser e fuori da quello che il taglio corregge;
+ognuna con il «se non si fa». (L'errore htmx di `nutrition-card.html` è già in lista, sopra, dal secondo
+taglio.)
+- **Senza script, i cinque riquadri dei grafici di una corsa restano vuoti**: 5 tele da 210 punti (circa 1.050
+  punti di vuoto) e nessuna frase (`shots/corsa-nojs-360.png` della verifica). I grafici sono uno script, e il
+  loro codice è un'eccezione dichiarata del taglio. *Se non si fa:* senza script la pagina di una corsa ha un
+  buco lungo quanto uno schermo e mezzo, senza dire perché.
+- **La frase dei grafici si contraddice su una palestra arrivata da un .FIT** senza campioni («Forza A»): *«Per
+  ora non importiamo i grafici tramite sincronizzazione, ma solo tramite file .FIT»*, su un'attività che è un
+  .FIT. *Se non si fa:* una frase falsa su quella pagina, per chi importa la palestra dall'orologio.
+- **La X dello storico non dice niente**: con e senza script toglie la riga in silenzio, mentre «Elimina
+  attività» dice «Attività eliminata.». *Se non si fa:* una seduta sparisce senza una parola, e chi ha sbagliato
+  riga se ne accorge dopo.
+- **«Elimina attività» senza script parte senza conferma** (la conferma è uno script). *Se non si fa:* senza
+  script un tocco cancella un'attività e i suoi dati, senza una domanda.
+- **L'import di un'attività eliminata resta «Importata»**, senza collegamento (il job ha `activity_id` null);
+  ricaricare lo stesso file funziona. *Se non si fa:* l'elenco dice «Importata» di una cosa che non c'è più.
+- **Il nome del file scelto, sotto l'area di `/import`, perde `.fit`** («corsa-verifica», non «corsa-verifica.fit»):
+  è lo script della foto delle schede, che toglie l'estensione. *Se non si fa:* il nome sotto l'area non è quello
+  del file, e due file con lo stesso nome e un'altra estensione non si distinguono.
 
 ---
 

@@ -54,6 +54,10 @@ class PowerAndCadenceReachTheWorkoutPageTest {
     }
 
     private static ActivityDetail detailOf(Activity activity) {
+        return detailOf(activity, mock(ActivityQueryRepository.class));
+    }
+
+    private static ActivityDetail detailOf(Activity activity, ActivityQueryRepository queries) {
         ActivityService activities = mock(ActivityService.class);
         when(activities.requireOwned(WORKOUT, ATHLETE)).thenReturn(activity);
         UserService users = mock(UserService.class);
@@ -61,7 +65,7 @@ class PowerAndCadenceReachTheWorkoutPageTest {
                 LocalDate.of(1990, 5, 1), new BigDecimal("80"), new BigDecimal("180"), (short) 190,
                 SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, Sex.MALE, Lifestyle.ACTIVE,
                 null, null, null, null, null, false));
-        return new ActivityQueryService(mock(ActivityQueryRepository.class),
+        return new ActivityQueryService(queries,
                 mock(TelemetryQueryRepository.class), activities, users,
                 mock(HeartRateZoneCalculator.class), mock(app.hybrx.repository.ActivityLapRepository.class))
                 .detail(WORKOUT, ATHLETE);
@@ -90,6 +94,23 @@ class PowerAndCadenceReachTheWorkoutPageTest {
         named.setTitle("Corsa facile");
         assertThat(detailOf(named).title()).isEqualTo("Corsa facile");
         assertThat(detailOf(workout("RUNNING")).title()).isNull();
+    }
+
+    /**
+     * Il record arriva alla pagina (verifica delle regole, M1: «si legge aprendo l'allenamento» era
+     * falso). Deciso sull'account intero dalla stessa query dello storico e della cartolina, che torna
+     * al massimo quattro righe: una query in più per pagina, non una per riga.
+     */
+    @Test
+    @DisplayName("il record dell'atleta arriva alla pagina; un'attivita' che non lo e' non ne ha")
+    void theRecordReachesThePage() {
+        ActivityQueryRepository queries = mock(ActivityQueryRepository.class);
+        when(queries.personalBests(ATHLETE)).thenReturn(java.util.Map.of(WORKOUT, "10k", UUID.randomUUID(), "5k"));
+        ActivityDetail best = detailOf(workout("RUNNING"), queries);
+        assertThat(best.personalBest()).isEqualTo("10k");
+        assertThat(best.isPersonalBest()).isTrue();
+
+        assertThat(detailOf(workout("RUNNING")).isPersonalBest()).isFalse();
     }
 
     @Test

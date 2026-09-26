@@ -15596,7 +15596,9 @@ e questa è la quarta porta da cui rientra.
 > **Superato dalla 2026-09-26 (9):** i due comandi stanno ancora in una colonna larga uguale su ogni riga,
 > ma da 88 punti e con due bersagli da 44 (erano 34 per 30 l'uno), e il segno della disciplina è quello da
 > 40 di tutte le righe, fuori dal nome. La data non perde l'anno e basta: dal 26/09 sta in un pezzo che non
-> cede, e il record c'è intero o non c'è.
+> cede. Dopo le verifiche dello stesso giorno la colonna è piena di quello che c'è (dove un comando manca, il
+> posto lo prende condividi o il collegamento, e la cifra resta dov'è) e su una riga con un record la corona
+> con «Record» prende il posto dell'ora.
 
 **Il bollo del record personale alzava la sua riga di due pixel** — 67, **69**, 67, 67 — perché una
 scatola in linea alta quanto la riga si appoggia alla linea di base e sporge sotto. `line-height: 1`
@@ -21958,7 +21960,8 @@ foglio reso con il flash che il controller ha messo, sulla home e sullo storico,
 palestra con le zone, «Altro» con le parole escapate, e il caso senza rifiuto; `back` nel modulo dello storico e
 non in quello della home), casi nuovi in `TheEffectiveTimeFormTest` (il rifiuto nella carta con i valori,
 «5.0», «1e1», «abc», «-5» e «75» senza 404, la forma della pagina uguale a quella del server valore per valore,
-«Tempo salvato» come prima), `AnEmptyHistorySaysWhereToGoTest`, `TheHistoryRowsTest` (l'eliminazione per HTTP
+«Tempo salvato» come prima; `EveryDurationFieldCarriesItsUnitInsideTest` segue le caselle di testo),
+`AnEmptyHistorySaysWhereToGoTest`, `TheHistoryRowsTest` (l'eliminazione per HTTP
 e lo storico reso con il suo flash), un caso in `TheHomeRendersWholeTest`; `ShareIsAlwaysColouredTest` chiede
 `--accent-text`. Nuovi i modelli di prova `HistoryPages` e `ActivityPages`, con i controller veri.
 
@@ -21974,6 +21977,27 @@ e lo storico reso con il suo flash), un caso in `TheHomeRendersWholeTest`; `Shar
   own is attached to a Strava activity»*, falso da V119: corretto, il comportamento no. In DA-FARE §23, in
   cima alla lista del taglio, da dire a Luca; dopo di lei `@DynamicUpdate` su `Activity` (il tempo effettivo
   riscrive l'entità intera) e il limite di richieste su `/activities/manual`, che non ne ha.
+
+**Dopo le verifiche** (quattro verifiche indipendenti dello stesso giorno: il server, le regole, il browser,
+le prove). Sul server niente di grave né di medio; si correggono:
+- **Il flash di un rifiuto portava tutto quello che arrivava** (verifica del server, B3). 200.000 caratteri
+  nelle ore tornavano interi nella sessione e nel `value` della pagina, e lo stesso la descrizione e le zone
+  del foglio manuale. Il tetto c'era (256 KB per corpo, cinque flash per sessione), ma S-201 era stato chiuso
+  anche tagliando quello che va nel flash: ora `EffectiveTimeForm.forTheFlash` taglia ogni casella a una cifra
+  più della sua misura, così il rifiuto resta un rifiuto, e `ManualActivityForm.forTheFlash` taglia le parole
+  alla misura del campo, tiene le sole zone che il foglio conosce, una volta, e le altre caselle a 8 caratteri.
+- **Sei prove non vedevano quello che dicevano** (verifica delle prove): una mutazione ciascuna restava verde
+  anche sulla suite intera - la forma allargata a 60 minuti per la pagina e il server insieme (V5), un server
+  che legge con `parseInt` e prende «+5» e «٥», che la pagina ferma (V6), l'ultima pagina con righe sbagliata
+  con dieci o venti allenamenti (V10), il riquadro del salvataggio che non si disegna sullo storico (V22),
+  `EffectiveTimeForm` non serializzabile (V23), `?inserisci` letto come booleano, cioè 400 su `?inserisci=abc`
+  (V24). Ora ognuna ha il suo caso: i bordi dell'intervallo per HTTP (24 sì e 25 no, 59 sì e 60 no), le
+  grafie che il server rifiuta come la pagina (il segno, gli spazi, la virgola, le cifre che non sono ASCII),
+  i totali multipli della pagina, lo storico reso con il flash del salvataggio, il modulo serializzato
+  davvero, `?inserisci` vuoto e con un valore qualunque. La prova di «Attività eliminata.» sulla home fa il
+  giro per HTTP, come il gemello sullo storico, invece di scrivere il flash a mano.
+- Il javadoc di `WorkoutSessionController.delete` dice anche la frase della pagina vuota e il collegamento
+  all'ultima con righe (B4).
 
 ## 2026-09-26 (9) — Lo storico, l'attività e l'importazione sono le pagine 09, 12, 13 e 26 del mock: la testata con una riga, le righe della casa, il nome come titolo, l'area da toccare
 
@@ -22003,7 +22027,8 @@ la pastiglia maiuscola a destra e «Vedi attività» sotto.
   una colonna sorella del collegamento**, come la X di una data e dell'agenda: niente velo, e nessun
   bersaglio sopra la cifra (critica della pagina, E1: il disegno del piano, i comandi stesi sopra al
   collegamento, dava a condividi la metà bassa di «4 / 26»). Ognuno 44 per 44; la colonna è larga 88 su
-  ogni riga, con i margini negativi che la tengono a 72. Senza script condividi non si disegna (la
+  ogni riga, con i margini negativi che la tengono a 72 (dopo le verifiche, sotto: i comandi sono alti quanto
+  la riga, e dove uno manca il suo posto lo prende un altro). Senza script condividi non si disegna (la
   cartolina è uno script). La schermata vuota porta alle schede (*«Vai alle schede»*), che non stanno più
   nella testata. «Più recenti» e «Più vecchi» hanno un bersaglio trasparente da 44 d'altezza, uguale
   anche sugli storici di gare, record e infortuni (lo stesso pager, foto identiche).
@@ -22039,11 +22064,12 @@ dall'elenco, che cercato dentro al bottone non trovava niente: un errore in cons
 anche prima). Ora `hx-disabled-elt="this"`.
 
 **Le misure** (Chromium, 360 e 390, due temi, le sette tavolozze sui segni, con e senza script; la base
-dati di prova, vedi sotto). Il nome ha a 360 da 71 a 82 punti (a 390 da 101 a 112), e «Forza A — spinta»
-si taglia; prima ne aveva 71 con comandi da 34. **La riga piccola** è in due pezzi: il giorno e l'ora,
-che non cedono (71 punti su 71-82: prima i puntini si mangiavano i minuti), e il record, che c'è intero o
-non c'è - a 360 e 390 il record non ci sta, e si legge nei record personali e aprendo l'allenamento (in
-DA-FARE §23). I bordi destri delle cifre allo stesso numero su ogni riga (242 a 360, 272 a 390); con
+dati di prova, vedi sotto). Il nome ha a 360 da 71 a 82 punti (a 390 da 101 a 112), e non si taglia solo
+«Forza A — spinta»: con lo script, 6 nomi su 10 a 360 e 4 a 390 (dopo le verifiche, sotto); prima ne aveva
+71 con comandi da 34. **La riga piccola** è in due pezzi: il giorno e l'ora, che non cedono (71 punti su
+71-82: prima i puntini si mangiavano i minuti), e il record, che c'è intero o non c'è - a 360 e 390 il
+record non ci stava mai. Qui c'era scritto che si leggeva aprendo l'allenamento: era falso, la pagina non lo
+mostrava (corretto dopo le verifiche, sotto). I bordi destri delle cifre allo stesso numero su ogni riga (242 a 360, 272 a 390); con
 `elementFromPoint` il nome, la cifra, il suo bordo destro e i bordi alto e basso aprono la riga, condividi
 e la X prendono il loro dito fino al bordo. Altezze: `/sessions` 1843 → 1684, una corsa 1532 → 1517, una
 palestra 1446 → 1431, `/import` 1123 → 1182. **Fuori dal taglio identico al pixel**, prima e dopo: la carta
@@ -22063,8 +22089,9 @@ nome di vista, come il polling), e casi nuovi dentro alle classi che c'erano: `T
 e `--accent` nudo con la prova della guardia), `LastSessionLayoutTest` (le caselle condivise),
 `AFormSendsWhatItsHandlerReadsTest` (il foglio manuale e il tempo effettivo). Riscritte con la ragione nuova:
 `TheHomeTakesAFingerTest`, `HistoryDeleteTest`, `StylesheetClashTest` (`job-main` esce dall'elenco),
-`ARecordOpensInASheetTest` (il javadoc diceva `.plan-card-*` da quattro giorni),
-`EveryDurationFieldCarriesItsUnitInsideTest`. Quarantasei mutazioni, nella copia del lavoro, tutte rosse
+`ARecordOpensInASheetTest` (il javadoc diceva `.plan-card-*` da quattro giorni), `TheWholePageRendersTest`,
+`StravaChartsTest`, `TheStravaChartsLandOnceIT` e `TheActivityPageAsksStravaForItsChartsTest` (il costruttore di
+`ActivityDetail` con il titolo). Quarantasei mutazioni, nella copia del lavoro, tutte rosse
 (il registro della sessione): una per ogni correzione della (8) e per ogni pezzo di questa, comprese quelle
 che la critica del server chiedeva - il campo `back` tolto, `successKey` tolto, `--accent` nudo, le zone
 nulle, gli interi contro le stringhe, `data-many` con `choice`, una regola nuova su `.metric-grid`.
@@ -22092,3 +22119,103 @@ tranne `users.updated_at`, che scrive ogni accesso.
 - «Tempo salvato» resta l'avviso che compare in cima; «Schede» esce dalla testata (resta nel cassetto e nella
   schermata vuota); `.alert-error` ha ancora i colori scritti a mano (a gettoni cambierebbe l'aspetto di ogni
   errore dell'applicazione nel tema chiaro: in lista).
+- *«Quando elimino qualcosa non deve riportarmi in cima alla schermata»*: «Elimina attività» torna in cima a
+  `/sessions`, e la X senza script in cima a `/sessions?page=N`. La pagina da cui si parte non c'è più (quella
+  dell'attività) o ha una riga in meno, e sotto la testata c'è subito l'elenco: il posto dove stava la riga è
+  quello che si vede.
+
+**Dopo le verifiche** (le quattro verifiche indipendenti dello stesso giorno: il server, le regole, il
+browser, le prove). Quello che conta per chi usa l'app:
+- **Il record non si vedeva sul telefono** (verifica delle regole, M1). Con la riga piccola «il giorno e
+  l'ora, poi il record intero o niente», a 360 e a 390 «RECORD 10K» non ci stava mai, e tre posti - il commento
+  della riga, questa voce, DA-FARE - dicevano che si leggeva aprendo l'allenamento, dove la pagina non lo
+  mostrava. Ora **sulla riga con un record la corona con «Record» prende il posto dell'ora**, e il giorno
+  segue se ci sta (il punto che lo separa lo scrive il foglio di stile sul giorno): la distanza la dice la
+  cifra della stessa riga, la frase intera il `title`. *«Mai la coppa da sola»*: la corona ha sempre la
+  parola. **E la pagina dell'attività lo dice sotto il titolo**, «Record · I tuoi 10 km più veloci»
+  (`ActivityDetail.personalBest`), dalla stessa query dello storico e della cartolina, che per l'account intero
+  torna al massimo quattro righe: una query in più per pagina, non una per riga. Le chiavi `pb.5k`, `pb.10k`,
+  `pb.half`, `pb.marathon` escono; entra `pb.row`. Misurato con due corse da 5 km e due da 42,2 km scritte a
+  mano per le prove: il record c'è intero su ogni riga che lo ha, a 360 e 390, nei due temi, con e senza
+  script («Record» con la corona è largo 65 punti, e la riga piccola ne ha da 71 a 112 con lo script); il
+  giorno ci sta senza script (da 115 a 156 punti) e non con lo script, dove la riga dice «Record» e il giorno
+  lo dice la pagina. Le righe restano alte 67,19 come le altre: nel browser la cima del giorno mandato a
+  capo si vedeva sotto la corona, che ha una riga di un em, e ora ogni pezzo della riga piccola è alto
+  quanto lei. Sotto il titolo la riga è alta 21, nell'accento da leggere di tiffany, volt, mono e pink, senza
+  sforo.
+- **Nella colonna dei comandi c'era una zona morta** (verifica nel browser, D1). Sulle righe con un comando
+  solo il quadrato fra la cifra e condividi non rispondeva, le fasce di undici punti sopra e sotto i bottoni
+  nemmeno, e senza script la colonna era vuota e morta mentre il nome si tagliava per lei: su una pagina, con
+  `elementFromPoint` su una griglia di 3 punti, 3.360 punti morti a 360 con lo script e 5.355 senza, e il dito
+  vero (CDP) su quel punto non faceva niente. Ora **i comandi sono alti quanto la riga**, e **il posto di un
+  comando che manca lo prende un altro**: condividi dove manca la X, largo tutta la colonna e con il segno dove
+  sta sulle altre righe (così condividi è in una colonna sola, D5); il collegamento, con il suo margine, dove
+  manca condividi (una seduta ancora aperta; e senza script, dove la colonna è la X o niente). La riga dice al
+  foglio di stile cosa ha (`.history-no-share`, `.history-no-x`). Zero punti morti, a 360 e 390, con e senza
+  script; col dito, il posto della X, il bordo destro, le fasce sopra e sotto e il punto subito dopo la cifra
+  aprono la cartolina (o la conferma della X, che «Annulla» chiude) con lo script, e l'attività senza.
+  **La correzione chiedeva anche la colonna larga quanto quello che c'è con lo script, e così non si è fatta**:
+  dove manca la X il nome avrebbe preso 44 punti, e la cifra di quella riga sarebbe finita 44 punti più in
+  là di quelle delle sedute di palestra. Provato nel browser, le cifre a zig-zag: contro *«i bordi destri
+  devono stampare lo stesso numero su ogni riga»*, la regola nata da *«si sputtana tutto e disallinea i
+  numeri»*. Con lo script la colonna resta di 88; è una domanda per Luca (DA-FARE §23, S5-D1).
+- **I nomi tagliati erano più di quanti la voce ne diceva** (verifica nel browser, D2). Con i dati di prova, con
+  lo script si tagliano 6 nomi su 10 a 360 (anche «Corsa facile» e «Ripetute 6x800») e 4 a 390, come prima;
+  senza script, dove la colonna è la X o niente, 2 a 360 (le due «Forza A — spinta») e nessuno a 390.
+- **`/import`**: il «?» della testata torna alto 44 (era 33: la regola che alza i riassunti valeva solo dentro a
+  una carta, ora anche nella testata della pagina); **gli esiti di un caricamento dicono che cosa è successo al
+  caricamento, e non cambiano**: «Caricato» (lo stato vero è sotto), «Già importato» quieto, «Non caricato» con
+  il perché sotto, nella forma e nei colori della riga dello stato. Restava «IN CODA» a pastiglia mentre sotto
+  lo stesso file era già «NON RIUSCITA» o «VEDI ATTIVITÀ», e il doppione era una pastiglia rossa sotto la riga
+  che dice che ricaricare è innocuo. «Caricato» è nell'inchiostro e non nel verde di «Importata»: è una
+  ricevuta, e un file caricato può ancora non riuscire, come quello rotto delle prove, che sotto diventa «Non
+  riuscita». Misurato a 360 e 390, con e senza script: il «?» 328×44 e 358×44; caricati un `.fit` generato,
+  uno rotto e di nuovo il primo, in cima «Caricato», «Caricato», «Già importato» subito e dopo che sotto gli
+  stati sono diventati «Non riuscita» e «Vedi attività».
+- Una riga `DUPLICATE` di prima - nessun job nasce più così, ma il conteggio di S-162 J12 non è fatto - si
+  legge «Duplicato», quieta: la sua classe non aveva una regola, e lo stato usciva nel colore del testo.
+- Un titolo vuoto o di soli spazi (Strava lo permette) arrivava alla pagina come un titolo vuoto, quando lo
+  portava la sorgente rimasta dopo averne tolta un'altra (verifica del server, B2): ora ogni titolo di
+  un'attività passa da `cleanTitle`, che lo fa null, e la pagina dice la disciplina.
+
+**Le prove e le mutazioni.** Viste rosse prima delle correzioni - tredici casi in dieci classi - e nel browser
+col dito (il registro della sessione, `correzioni-storico-rosso.log`). Nuova, in `src/test`, **`Cascade`**:
+chi vince nel foglio di stile per un elemento vero, con la catena dei suoi antenati, con e senza script, e che
+**fallisce su un selettore che nomina l'elemento e che non sa valutare** invece di saltarlo; è la forma di
+`ShareIsAlwaysColouredTest`, che adesso la usa e guarda anche il segno dentro al bottone. Su di lei è riscritta
+`TheHistoryTakesAFingerTest`: il margine sulla tessera e sul collegamento, i comandi larghi 44 e alti quanto la
+riga, **la colonna piena di quello che c'è e la cifra alla stessa distanza dal bordo per i quattro tipi di
+riga**, con e senza script, il «+» e il pager - contro qualunque regola scritta dopo (la verifica delle prove:
+tre prove su cinque cercavano solo che esistesse una regola col valore giusto). `TheImportPageTest` chiede
+l'elenco a `/import/jobs-fragment` e rende il nome di vista che il controller restituisce (prima lo scriveva
+la prova), il «?», gli esiti, la riga `DUPLICATE`; `LastSessionLayoutTest` vede anche `.metric-label`, con la
+prova del suo pattern; `TheHomeRowsFollowThePaletteTest` vede `--accent` anche con il ripiego e con gli spazi,
+ha le classi del taglio che mancavano e calcola chi colora la sagoma generica di una riga «Altro». Casi nuovi
+in `TheHistoryRowsTest`, `TheActivityPageReadsLikeTheMockTest`, `PowerAndCadenceReachTheWorkoutPageTest`,
+`ActivityServiceSourcesTest`, `PersonalBestTest`, `SharingAWorkoutTest`; `HistoryDeleteTest` lascia la «prima
+regola e basta» alla cascata. **Trentuno mutazioni nella copia, tutte rosse**: le quattordici che la verifica
+delle prove aveva trovato verdi anche sulla suite intera (V5, V6, V9, V10, V13, V14b, V15, V16, V18, V20, V21,
+V22, V23, V24) e diciassette sulle correzioni di questo giro.
+
+**I documenti che dicevano il falso**: SPECIFICA §2.3.1 (il doppione che nasceva `DUPLICATE`, la risposta con
+la lista dei job, la dashboard che rifletteva i dati) e la riga delle prove d'integrazione; RF-06 ora rimanda
+alla nota di RF-04; la nota [v1.5] sulla sagoma «accesa nel colore della disciplina»; la nota sotto la [v2.9]
+rimandava «sotto». Il commento della X solo sulla palestra diceva un perché inventato: è la richiesta e il
+default del piano (R3). Le decisioni del taglio in DA-FARE e nel PIANO si chiamano `S5-D1…S5-D8` (nel codice
+«D1…D5» sono i difetti della (8)); la voce `DUPLICATE` rimanda a S-162 J12 con la sua condizione; la carta dei
+numeri sta una volta sola.
+
+**Il banco di prova.** Nessuna delle attività di Giulia toccata: quattro corse scritte a mano dal foglio dello
+storico, col dito (per i due record), e il `.fit` generato con l'inizio a ieri, con un file rotto e lo stesso
+file due volte. Tolte dall'interfaccia con «Elimina attività» e la conferma, col dito («Attività eliminata.»
+ogni volta), i due import per id, e la seduta programmata del 25/09, che l'import aveva chiuso e
+l'eliminazione riaperto, rimessa com'era (`updated_at`, con il trigger fermo per quella riga). La X è stata
+provata solo con lo script, fino alla conferma e ad «Annulla». Il confronto per tabella con prima è uguale
+tranne `users`, che scrive ogni accesso (l'app riavviata chiede di rientrare).
+
+**Non fatto dopo le verifiche, di proposito**: la colonna larga quanto quello che c'è con lo script (sopra, una
+domanda per Luca). In lista, con il «se non si fa» (DA-FARE §23): senza script i cinque riquadri vuoti dei
+grafici di una corsa; la frase dei grafici che si contraddice su una palestra da .FIT; la X dello storico che
+toglie la riga senza dire niente; «Elimina attività» senza conferma senza script; l'import di un'attività
+eliminata che resta «Importata»; il nome del file scelto senza `.fit`. L'errore htmx di `nutrition-card.html`
+era già in lista.

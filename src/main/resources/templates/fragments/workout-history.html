@@ -41,7 +41,14 @@
       two loops one after the other, would put this week's runs below last month's gym sessions.
     */-->
     <ul class="record-list" th:unless="${#lists.isEmpty(workouts)}">
-        <li class="record-tile history-tile" th:each="workout : ${workouts}">
+        <!--/* Quello che la colonna dei comandi ha, la riga lo dice al foglio di stile: dove un comando
+             manca, il suo posto lo prende condividi (la X manca) o il collegamento (condividi manca), e
+             la cifra resta nella colonna di tutte le altre righe (.history-no-share, .history-no-x). */-->
+        <li class="record-tile history-tile" th:each="workout : ${workouts}"
+            th:with="share=${!workout.inProgress()
+                             and (workout.durationMin() != null or workout.distanceKm() != null)}"
+            th:classappend="${share} ? (${workout.isGym()} ? '' : 'history-no-x')
+                                     : (${workout.isGym()} ? 'history-no-share' : 'history-no-share history-no-x')">
 
             <!--/*
               La riga dello storico: la riga della casa, come la home, l'agenda e le schede (mock
@@ -80,7 +87,7 @@
                                    ?: #{'sport.' + ${#strings.toLowerCase(workout.sport())}}">Push Day</span>
 
                     <!--/*
-                      Quando, e la cifra che non sta a destra.
+                      Quando, o il record.
 
                       UNA RIGA SOLA, come su ogni altra tessera: sotto al nome ci sta quello, e una
                       riga che ne occupa due fa una tessera piu' alta delle altre. Il record
@@ -89,22 +96,30 @@
                       la corona con la parola accanto - "mai la coppa da sola" - nel colore
                       dell'accento.
 
-                      IN DUE PEZZI, dal taglio 5: il giorno e l'ora, che non cedono, e il record, che
-                      c'e' intero o non c'e' (la riga piccola di una gara, .event-row-bits). Il giorno
-                      e l'ora chiedono 71 punti, e a 360 la riga piccola ne ha da 71 a 82 (misurato):
-                      con i puntini se ne andavano i MINUTI, l'unica cosa che distingue due sedute
-                      dello stesso giorno. Il record, dove non ci sta, si legge aprendo l'allenamento
-                      e nei record personali.
+                      IN PEZZI CHE NON CEDONO (la riga piccola di una gara, .event-row-bits): con i
+                      puntini se ne andavano i MINUTI, l'unica cosa che distingue due sedute dello
+                      stesso giorno. Il giorno e l'ora chiedono 71 punti, e a 360 la riga piccola ne ha
+                      da 75 a 82 (misurato).
+
+                      SULLA RIGA CON UN RECORD, IL RECORD PRENDE IL POSTO DELL'ORA (dopo le verifiche del
+                      26/09): la corona e «Record» per primi, poi il giorno, che c'e' intero o non c'e'.
+                      Dopo il giorno e l'ora, «RECORD 10K» a 360 e a 390 non ci stava mai, e sul
+                      telefono il record non si vedeva da nessuna parte. La distanza la dice la cifra
+                      della stessa riga; la frase intera ce l'ha il title, e la pagina dell'attivita'
+                      sotto il suo titolo.
                     */-->
                     <span class="record-sub history-sub">
+                        <th:block th:if="${workout.isPersonalBest()}">
+                            <span class="history-pb" th:attr="title=#{'pb.title.' + ${workout.personalBest()}}">
+                                <span th:replace="~{fragments/icons :: icon('record')}"></span>
+                                <span th:text="#{pb.row}">Record</span>
+                            </span>
+                            <span class="history-day" th:text="${when.format(workout.when(), 'dd/MM')}">01/01</span>
+                        </th:block>
                         <!--/* Il giorno e l'ora, senza l'anno: l'anno si legge aprendo l'allenamento, e
                              qui l'elenco e' in ordine di data e si sfoglia una pagina per volta. */-->
-                        <span class="history-when" th:text="${when.format(workout.when(), 'dd/MM HH:mm')}">01/01 18:30</span>
-                        <span class="history-pb" th:if="${workout.isPersonalBest()}"
-                              th:attr="title=#{'pb.title.' + ${workout.personalBest()}}">
-                            <span th:replace="~{fragments/icons :: icon('record')}"></span>
-                            <span th:text="#{'pb.' + ${workout.personalBest()}}">10K</span>
-                        </span>
+                        <span th:unless="${workout.isPersonalBest()}"
+                              th:text="${when.format(workout.when(), 'dd/MM HH:mm')}">01/01 18:30</span>
                     </span>
                 </span>
 
@@ -144,10 +159,11 @@
               taglio 5 l'ha misurato: la meta' bassa della cifra prendeva «condividi»). Il nome cede
               con i puntini: aprendo, la pagina lo ha intero nel titolo.
 
-              IN UN CONTENITORE LARGO UGUALE SU OGNI RIGA, e non due elementi affiancati: una seduta
-              di palestra ha due comandi e un'attivita' importata uno solo, e senza il contenitore la
-              cifra di QUELLA riga cadrebbe piu' a sinistra di tutte le altre. Ogni comando prende 44
-              punti (il foglio di stile, .history-tools).
+              UNA COLONNA PIENA DI QUELLO CHE C'E' (dopo le verifiche del 26/09): una seduta di
+              palestra ha due comandi, un'attivita' importata uno solo, e senza script condividi non
+              si disegna. Dove un comando manca, il suo posto non resta vuoto e morto: lo prende
+              condividi, o il collegamento (le classi sulla riga, sopra). Ogni comando prende 44 punti
+              e tutta l'altezza della riga (il foglio di stile, .history-tools).
             */-->
             <div class="history-tools">
             <!--/*
@@ -166,8 +182,7 @@
               pagina: venti righe con dentro venti tele sarebbero venti volte quel markup per
               l'unica che forse verra' aperta.
             */-->
-            <th:block th:if="${!workout.inProgress()
-                              and (workout.durationMin() != null or workout.distanceKm() != null)}">
+            <th:block th:if="${share}">
                 <!--/* hx-disabled-elt="this": altrimenti eredita "find button" dall'elenco, che
                      cercato dentro a questo bottone non trova niente e scrive un errore in console
                      a ogni tocco (26/09, taglio 5). */-->
@@ -184,10 +199,12 @@
               irreversible, so data-confirm says what goes with it: the sets, the notes and the
               coach's analysis, not just the row.
 
-              Gym sessions only. An imported activity is deleted from its own page, with the same
-              question: that page says what the workout was, and a second X here would be a second
-              way to the same deletion, a tap away. Deleting it leaves the import job without an
-              activity (the column goes null) and makes the same file uploadable again.
+              Gym sessions only, and it is a decision, not a necessity: the request («stesse logiche di
+              penna X e + anche in storico allenamenti») and the default the plan of cut 5 took with it
+              (R3) - the X stays on the row of a gym session, as it was, and an imported activity is
+              deleted from its own page, with the confirmation (DECISIONI 2026-09-26 (9)). Deleting it
+              leaves the import job without an activity (the column goes null) and makes the same file
+              uploadable again.
 
               The page number rides along so the swap comes back showing the page the athlete was
               reading rather than the first one.

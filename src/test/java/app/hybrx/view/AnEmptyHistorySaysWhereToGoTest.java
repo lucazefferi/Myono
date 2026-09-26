@@ -58,6 +58,25 @@ class AnEmptyHistorySaysWhereToGoTest {
         }
     }
 
+    /**
+     * <b>Un totale che è un multiplo della pagina</b> (verifica delle prove, V10): è proprio lì che
+     * cancellare l'ultima riga lascia una pagina vuota, e un conto dell'ultima pagina fatto con
+     * {@code total / pageSize} porterebbe da una pagina vuota a un'altra pagina vuota.
+     */
+    @Test
+    @DisplayName("con dieci o venti allenamenti, l'ultima pagina con righe e' la giusta")
+    void aTotalThatFillsThePagesExactly() {
+        int[][] cases = {{10, 1, 0}, {10, 3, 0}, {20, 2, 1}, {20, 7, 1}, {11, 2, 1}, {30, 3, 2}};
+        for (int[] c : cases) {
+            String html = HistoryPages.render(new HistoryPages.Server().list(c[1], c[0], List.of(), Map.of()));
+            String expected = "/sessions?page=" + c[2];
+            assertThat(link(TemplatePages.element(html, "class=\"muted history-page-empty\"")))
+                    .as("%d allenamenti, ?page=%d: l'ultima con righe", c[0], c[1]).isEqualTo(expected);
+            assertThat(link(TemplatePages.element(html, "class=\"history-pager\"")))
+                    .as("%d allenamenti, ?page=%d: «Più recenti»", c[0], c[1]).isEqualTo(expected);
+        }
+    }
+
     @Test
     @DisplayName("una pagina dentro la fine sfoglia come prima")
     void aPageInsideTheEndPagesAsBefore() {

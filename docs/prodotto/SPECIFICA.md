@@ -307,7 +307,15 @@ informativo senza vendor lock-in.
   > capo, la data con l'anno e lo stato in coda nel suo colore; un job con l'attività è un collegamento
   > a lei, con «Vedi attività»; l'errore sotto. Sopra, l'area da toccare per scegliere i file (è
   > l'etichetta del campo: funziona senza script, e senza script si vede il campo del browser) e la riga
-  > che dice che ogni file si cancella quando l'importazione finisce.
+  > che dice che ogni file si cancella quando l'importazione finisce. `DUPLICATE` è uscito dall'elenco
+  > degli stati perché nessun job nasce così (la nota di RF-04); una riga di prima, se c'è, si legge
+  > quieta, «Duplicato», finché il conteggio di S-162 J12 non dice che non ce ne sono.
+  >
+  > Dopo le verifiche (26/09), **l'esito di ogni file del caricamento dice che cosa è successo al
+  > caricamento, e non cambia**: «Caricato» (lo stato vero è negli import recenti, sotto), «Già
+  > importato», o «Non caricato» con il perché sotto, nella forma e nei colori della riga dello stato.
+  > Diceva «In coda» a pastiglia - uno stato del job scritto una volta sola - mentre sotto lo stesso file
+  > era già «Non riuscita» o «Vedi attività».
 - La lista si auto-aggiorna via polling HTMX ogni 3 s finché esistono job attivi.
   L'endpoint REST JSON gemello (`GET /api/import-jobs`) è stato rimosso nella revisione
   di agosto 2026: in un anno non l'ha chiamato nessuno — la pagina usa il frammento — e
@@ -361,7 +369,10 @@ informativo senza vendor lock-in.
   > resta l'avviso che compare in cima.
 - **[v4.31] (2026-09-26)** La testata è il nome dell'attività («Corsa facile»), con la disciplina e la
   data nell'occhiello; senza un nome, la disciplina. Lo storico taglia i nomi lunghi con i puntini, e
-  aprendo si legge intero. «Elimina attività» sta in fondo, in vista e quieto, con la conferma.
+  aprendo si legge intero. «Elimina attività» sta in fondo, in vista e quieto, con la conferma. Dopo le
+  verifiche, **un record si legge sotto il titolo** («Record · I tuoi 10 km più veloci»): lo storico lo
+  mostra dove ci sta, e sul telefono prima non ci stava mai. Un titolo vuoto o di soli spazi, da una
+  sorgente rimasta dopo averne tolta un'altra, è un titolo che non c'è.
 - Header con metriche di sintesi; grafici temporali (Chart.js) per FC, passo/velocità,
   potenza, cadenza e quota, ove presenti nel file.
   > **[v4.8] (2026-09-24)** Promesso qui dall'inizio, disegnato solo da oggi: i grafici erano FC,
@@ -590,6 +601,10 @@ informativo senza vendor lock-in.
   > battito per tutto: *"anche qui devi usare icone in base alla disciplina e devono essere
   > colorate"*. Il colore è il terzo strato dopo la sagoma e la parola, quindi nessuno deve
   > riconoscere una disciplina dal colore — che è la condizione per poterlo usare.
+  > **[v4.31] (2026-09-26)** Non più: le sagome delle discipline hanno il colore dell'accento ovunque,
+  > tranne nel calendario mensile (*«le icone delle discipline devono avere il colore dell'accento
+  > ovunque, tranne nel calendario mensile»*, `docs/DECISIONI.md`), e nello storico sono nel segno da
+  > 40 di tutte le righe, in `--accent-text`, anche la sagoma generica.
 - **[v1.4] (2026-09-20) Quando il coach consiglia di salire di carico: doppia progressione.** Il
   consiglio arriva quando nell'ultima seduta di quell'esercizio sono state **chiuse tutte le
   ripetizioni previste su tutte le serie previste**, e l'incremento è il passo abituale
@@ -1225,17 +1240,22 @@ informativo senza vendor lock-in.
 
 1. L'atleta seleziona 20 file .FIT e invia il form (multipart, CSRF token incluso).
 2. Il controller valida ogni file (estensione, magic number, dimensione), calcola gli
-   SHA-256, salva i file in `storage/{userId}/` e inserisce 20 righe in
-   `import_jobs` (stato `PENDING`, o `DUPLICATE` se hash già noto). Risposta immediata
-   con la lista dei job.
+   SHA-256, salva i file in `storage/{userId}/` e inserisce una riga in `import_jobs` per
+   ogni file nuovo (stato `PENDING`; un hash già noto non crea un job: quel file torna
+   «Già importato»). Risposta immediata: un redirect a `/import` con l'esito di ogni file.
+   > **[v4.31] (2026-09-26)** Diceva «stato `PENDING`, o `DUPLICATE` se hash già noto» e «risposta
+   > immediata con la lista dei job»: lo stesso errore corretto in RF-04 (nessuno scrive `DUPLICATE`,
+   > `ON CONFLICT DO NOTHING`), e la risposta è un redirect con gli esiti per file.
 3. Il poller degli import (§8.2) preleva i job `PENDING` con `FOR UPDATE SKIP LOCKED`,
    li marca `RUNNING` e li elabora sull'executor dedicato: parsing FIT → insert
    attività → batch insert telemetria (1.000 righe per batch) → calcolo metriche
    derivate → stato `COMPLETED`.
 4. A ogni completamento: evict delle cache dashboard dell'utente e refresh mirato
    dell'aggregato continuo per l'intervallo interessato.
-5. Il frontend, in polling ogni 3 s, mostra l'avanzamento; al termine la dashboard
-   riflette i nuovi dati.
+5. `/import`, in polling ogni 3 s finché un job è attivo, mostra l'avanzamento negli
+   import recenti; al termine le cache della dashboard sono già state svuotate (passo 4).
+   > **[v4.31] (2026-09-26)** Diceva «al termine la dashboard riflette i nuovi dati», come se l'elenco
+   > stesse sulla dashboard: sta solo su `/import`.
 
 ### 2.3.2 Domanda al coach ("Sono migliorato rispetto a un mese fa?")
 
@@ -2603,6 +2623,10 @@ modifica di dipendenza+config, non di codice.
 > l'occhiello con la disciplina e la data, le caselle di prima, «Elimina attività» in fondo. `/import`:
 > l'area da toccare, la riga dei file cancellati, gli import come righe. Nessuna rotta nuova oltre al
 > parametro `inserisci`; il filtro, i totali della settimana e il resto del mock che è Nuovo restano fuori.
+> Dopo le verifiche (26/09): **ogni punto di una riga dello storico risponde** (la colonna dei comandi
+> non ha più un quadrato morto dove un comando manca, e senza script è la X o niente); **il record si
+> vede sul telefono**, sulla riga al posto dell'ora e sotto il titolo della pagina dell'attività; il
+> «?» di `/import` è alto 44; gli esiti di un caricamento non restano «In coda».
 
 > **[v2.9] (2026-09-22)** **Anche lo storico allenamenti è fatto di tessere.** Le righe
 > `.plan-card-*` con i comandi nell'angolo sono diventate la tessera degli altri storici: sagoma
@@ -2614,9 +2638,11 @@ modifica di dipendenza+config, non di codice.
 > Le attività importate dal telefono hanno una targhetta: `source.healthkit` e
 > `source.health_connect` non esistevano e a schermo usciva `??SOURCE.HEALTH_CONNECT_IT??`.
 >
-> **[v4.31] (2026-09-26)** Sostituito dal taglio 5 del mock (sotto): il segno della disciplina è quello
-> da 40 di tutte le righe, fuori dal nome, i due comandi prendono 44 punti l'uno in una colonna loro, e
-> la riga piccola ha il giorno e l'ora che non cedono e il record che c'è intero o non c'è.
+> **[v4.31] (2026-09-26)** Sostituito dal taglio 5 del mock (sopra): il segno della disciplina è quello
+> da 40 di tutte le righe, fuori dal nome, i due comandi prendono 44 punti l'uno e tutta l'altezza della
+> riga in una colonna loro, dove il posto di un comando che manca lo prende condividi o il collegamento,
+> e la riga piccola ha il giorno e l'ora che non cedono; su una riga con un record, il record al posto
+> dell'ora.
 
 > **[v3.0] (2026-09-22)** **Gli elenchi si sfogliano: dieci righe per pagina, ovunque.**
 > `/storico/gare`, `/storico/record` e `/storico/infortuni` prendono `p` (i record anche `aperta`,
@@ -2853,7 +2879,7 @@ verdi su SQL che poi fallisce in produzione.
 
 | Flusso | Verifiche |
 |---|---|
-| Import .FIT end-to-end | job → COMPLETED/FAILED, attività e conteggio sample esatti, metriche derivate, idempotenza al secondo upload (DUPLICATE) |
+| Import .FIT end-to-end | job → COMPLETED/FAILED, attività e conteggio sample esatti, metriche derivate, idempotenza al secondo upload («Già importato»: nessun job nuovo; **[v4.31]** era «(DUPLICATE)», uno stato che nessuno scrive) |
 | Registrazione + login | Happy path, email duplicata (messaggio generico), throttling che scatta al 6° tentativo |
 | Chat con AI mockata | ChatModel fake deterministico: pipeline RAG col filtro utente, tool eseguiti con ToolContext corretto, risposta sanificata |
 | Cancellazione account | Nessuna riga residua in alcuna tabella, file storage rimossi |

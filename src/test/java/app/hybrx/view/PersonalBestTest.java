@@ -43,6 +43,7 @@ class PersonalBestTest {
             Path.of("src/main/java/app/hybrx/service/TrainingHistoryService.java");
     private static final Path FRAGMENT =
             Path.of("src/main/resources/templates/fragments/workout-history.html");
+    private static final Path PAGE = Path.of("src/main/resources/templates/activity/detail.html");
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
 
     /** A row with no record on it, which is almost every row. */
@@ -106,22 +107,33 @@ class PersonalBestTest {
                 .contains("history.findPage(userId, PAGE_SIZE, wanted * PAGE_SIZE)");
     }
 
-    /** The badge names the distance in words, in both languages, and never relies on the trophy. */
+    /**
+     * The badge is a word beside the trophy, never the trophy alone, in both languages; the distance in
+     * words is on the activity page, and in the row's tooltip.
+     *
+     * <p>Since 26/09 the row says «Record» and not «RECORD 10K» (the rules check of cut 5, M1): the
+     * distance is the figure on the same row, and «RECORD 10K» after the day and the hour did not fit
+     * at 360 or 390 points, so no phone ever showed a record. The page of the activity names it whole.
+     */
     @Test
-    @DisplayName("the badge carries the distance as text, in English and Italian")
+    @DisplayName("the badge is a word beside the trophy, and the page names the distance, in English and Italian")
     void theBadgeIsReadable() throws IOException {
         assertThat(Files.readString(FRAGMENT, StandardCharsets.UTF_8))
                 .contains("th:if=\"${workout.isPersonalBest()}\"")
                 .as("icon plus word, never the icon alone")
                 .contains("icon('record')")
-                .contains("#{'pb.' + ${workout.personalBest()}}");
+                .contains("#{pb.row}")
+                .contains("#{'pb.title.' + ${workout.personalBest()}}");
+        assertThat(Files.readString(PAGE, StandardCharsets.UTF_8))
+                .contains("th:if=\"${activity.isPersonalBest()}\"")
+                .contains("icon('record')")
+                .contains("#{'pb.title.' + ${activity.personalBest()}}");
 
         for (String bundle : new String[] {"/messages.properties", "/messages_it.properties"}) {
             Properties labels = bundle(bundle);
+            assertThat(labels).as("the word, in %s", bundle).containsKey("pb.row");
             for (String distance : new String[] {"5k", "10k", "half", "marathon"}) {
-                assertThat(labels).as("%s in %s", distance, bundle)
-                        .containsKey("pb." + distance)
-                        .containsKey("pb.title." + distance);
+                assertThat(labels).as("%s in %s", distance, bundle).containsKey("pb.title." + distance);
             }
         }
     }

@@ -38,9 +38,11 @@ import app.hybrx.util.RateLimiter;
  * non scartare?»</i>); gli import recenti come righe della casa, con lo stato in coda alla riga piccola.
  *
  * <p>La pagina con il controller vero ({@code MockMvc}, il modello e il flash di un redirect), e
- * l'elenco reso <b>per nome di vista</b>, come lo chiede il polling ({@code
- * fragments/import-jobs :: jobList}): un frammento che si rende a mano non prova che il controller lo
- * possa restituire.
+ * l'elenco <b>chiesto per HTTP a {@code /import/jobs-fragment}, come lo chiede il polling, e reso con il
+ * nome di vista che il controller restituisce</b>: un frammento che si rende a mano non prova che il
+ * controller lo possa restituire. Fino alla verifica delle prove del 26/09 il nome lo scriveva la prova,
+ * e un controller che restituiva {@code jobsList} restava verde mentre il polling rimandava un errore ogni
+ * tre secondi.
  */
 class TheImportPageTest {
 
@@ -78,12 +80,14 @@ class TheImportPageTest {
         return TemplatePages.main("importer/index", model);
     }
 
-    /** L'elenco come lo manda il polling. */
-    private static String polled(List<ImportJobView> recent) {
-        Map<String, Object> model = new HashMap<>();
-        model.put("jobs", recent);
+    /** L'elenco come lo manda il polling: chiesto al controller, e reso con il nome che restituisce. */
+    private String polled(List<ImportJobView> recent) throws Exception {
+        when(jobs.recentFor(ATHLETE)).thenReturn(recent);
+        ModelAndView view = mvc.perform(MockMvcRequestBuilders.get("/import/jobs-fragment")).andReturn()
+                .getModelAndView();
+        Map<String, Object> model = new HashMap<>(view.getModel());
         model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
-        return TemplatePages.view("fragments/import-jobs :: jobList", model);
+        return TemplatePages.view(view.getViewName(), model);
     }
 
     @Test
@@ -93,6 +97,26 @@ class TheImportPageTest {
         assertThat(head).contains("<details class=\"explain\">").contains("Importa attività")
                 .as("l'apostrofo e il numero: un messaggio con un argomento passa da MessageFormat")
                 .contains("Dall&#39;orologio o dal ciclocomputer, fino a 20 file per volta.");
+    }
+
+    /**
+     * <b>Il «?» della testata prende il dito</b> (verifica nel browser, D3): fuori dalla carta il riassunto
+     * era alto 33, sotto i 44 di ogni altro {@code details.explain} dell'app - la regola che lo alza stava
+     * solo su quelli dentro a una carta. Chi vince per il riassunto vero, dentro la testata.
+     */
+    @Test
+    @DisplayName("il «?» della testata e' alto 44, come ogni spiegazione dell'app")
+    void theQuestionMarkTakesAFinger() throws Exception {
+        Cascade css = Cascade.app();
+        List<Cascade.El> summary = Cascade.chain("html", "body", "main.app-shell", "header.page-top",
+                "details.explain", "summary");
+        for (Cascade.Context context : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
+            assertThat(Cascade.px(css.winner(summary, "min-height", context))).as("alto almeno 44")
+                    .isNotNull().isGreaterThanOrEqualTo(44);
+        }
+        assertThat(TemplatePages.element(page(List.of(), Map.of()), "<header class=\"page-top\""))
+                .as("ed e' proprio quella la forma della testata")
+                .containsPattern("<details class=\"explain\">\\s*<summary>");
     }
 
     @Test
@@ -118,15 +142,47 @@ class TheImportPageTest {
     }
 
     @Test
-    @DisplayName("un caricamento respinto si porta in vista, e i risultati per file restano")
+    @DisplayName("un caricamento respinto si porta in vista")
     void aRefusalIsBroughtIntoView() throws Exception {
         String refused = page(List.of(), Map.of("errorKey", "import.upload.too-many"));
         assertThat(refused).containsPattern("<div class=\"alert alert-error\" data-arrive-here[^>]*>Troppi file");
+    }
 
-        String results = page(List.of(), Map.of("results", List.of(UploadResult.queued("a.fit"),
-                UploadResult.duplicate("b.fit"))));
-        assertThat(TemplatePages.element(results, "class=\"upload-results\""))
-                .contains("a.fit").contains("In coda").contains("b.fit").contains("Già importato");
+    /**
+     * <b>L'esito di ogni file non resta indietro rispetto all'elenco sotto</b> (verifica nel browser, D4).
+     * In cima restava «IN CODA», a pastiglia, per un file che sotto era già «NON RIUSCITA» o «VEDI
+     * ATTIVITÀ»: lo stato di un job scritto una volta sola, al caricamento, mentre il suo stato vero
+     * cambia sotto. E il doppione era la pastiglia rossa del disegno di prima, mentre la riga sopra dice
+     * che ricaricare è innocuo. Ora la riga dice quello che è successo al caricamento, e non cambia:
+     * «Caricato» (lo stato vero è negli import recenti), «Già importato» quieto, e un file respinto «Non
+     * caricato» con il perché sotto, come l'errore di un import. Nel colore e nella forma della riga dello
+     * stato, niente pastiglie.
+     */
+    @Test
+    @DisplayName("gli esiti del caricamento dicono cosa e' successo al caricamento, come la riga dello stato")
+    void theOutcomesSayWhatTheUploadDid() throws Exception {
+        String results = TemplatePages.element(page(List.of(), Map.of("results", List.of(UploadResult.queued("a.fit"),
+                UploadResult.duplicate("b.fit"), UploadResult.overTheDailyLimit("c.fit")))), "class=\"upload-results\"");
+
+        assertThat(results).as("nessuno stato di un job che sotto cambia, e nessuna pastiglia")
+                .doesNotContain("In coda").doesNotContain("badge");
+        assertThat(results).containsPattern("a\\.fit</span>\\s*<span class=\"upload-outcome upload-outcome-queued\">Caricato</span>")
+                .containsPattern("b\\.fit</span>\\s*<span class=\"upload-outcome upload-outcome-duplicate\">Già importato</span>")
+                .containsPattern("c\\.fit</span>\\s*<span class=\"upload-outcome upload-outcome-rejected\">Non caricato</span>")
+                .contains("<p class=\"upload-reason\">Hai caricato il massimo di file per oggi");
+        assertThat(results.indexOf("upload-reason")).as("il perche' sotto al suo file").isGreaterThan(results.indexOf("c.fit"));
+
+        Cascade css = Cascade.app();
+        List<Cascade.El> list = Cascade.chain("html", "body", "main.app-shell", "ul.upload-results", "li");
+        for (String[] outcome : new String[][] {{"queued", "var(--ink-2)"}, {"duplicate", "var(--mut)"},
+                {"rejected", "var(--danger-ink)"}}) {
+            List<Cascade.El> state = new java.util.ArrayList<>(list);
+            state.add(Cascade.El.of("span.upload-outcome.upload-outcome-" + outcome[0]));
+            assertThat(css.winner(state, "color", Cascade.Context.PHONE).value()).as(outcome[0])
+                    .isEqualTo(outcome[1]);
+            assertThat(css.winner(state, "text-transform", Cascade.Context.PHONE).value())
+                    .as("%s: il maiuscolo condensato della riga dello stato", outcome[0]).isEqualTo("uppercase");
+        }
     }
 
     @Test
@@ -156,9 +212,27 @@ class TheImportPageTest {
         }
     }
 
+    /**
+     * <b>Una riga {@code DUPLICATE} di prima si legge nel suo colore</b> (verifica delle regole, M3). Oggi
+     * nessuno scrive quello stato - un doppione non fa nascere un job - ma righe vecchie possono esserci
+     * finché il conteggio di S-162 J12 non è fatto, e la riga prendeva {@code job-state-duplicate}, una
+     * classe senza regola: lo stato usciva nel colore del testo.
+     */
+    @Test
+    @DisplayName("una riga DUPLICATE di prima dice «Duplicato», quieta")
+    void anOldDuplicateRowIsQuiet() throws Exception {
+        String row = rows(page(List.of(new ImportJobView("vecchio.fit", "DUPLICATE", null, null, WHEN, false)),
+                Map.of())).get(0);
+        assertThat(row).contains("job-state job-state-duplicate").contains("Duplicato");
+        List<Cascade.El> state = Cascade.chain("html", "body", "main.app-shell", "div.card", "div#jobs",
+                "ul.record-list", "li.record-tile.job-row", "div.record-open", "span.record-head",
+                "span.record-sub.job-line", "span.job-state.job-state-duplicate");
+        assertThat(Cascade.app().winner(state, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--mut2)");
+    }
+
     @Test
     @DisplayName("l'elenco chiede ogni 3 secondi solo finche' un import e' in corso")
-    void itPollsOnlyWhileSomethingRuns() {
+    void itPollsOnlyWhileSomethingRuns() throws Exception {
         String running = TemplatePages.element(polled(RECENT), "id=\"jobs\"");
         assertThat(running.substring(0, running.indexOf('>')))
                 .contains("hx-get=\"/import/jobs-fragment\"").contains("hx-trigger=\"every 3s\"")

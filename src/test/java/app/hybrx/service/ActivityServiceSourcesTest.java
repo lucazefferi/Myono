@@ -166,6 +166,35 @@ class ActivityServiceSourcesTest {
         verify(events, never()).publishEvent(new ActivityRemovedEvent(USER, ACTIVITY));
     }
 
+    /**
+     * <b>Un nome vuoto, o di soli spazi, diventa null</b> (verifica del server, B2): la sorgente rimasta
+     * portava il suo titolo così com'era scritto - Strava permette un nome vuoto - e la pagina
+     * dell'attività, che ripiega sulla disciplina solo per un titolo null, aveva un titolo vuoto. Il vuoto
+     * diventa null dove ogni titolo di un'attività passa, {@code cleanTitle}, come per un import.
+     */
+    @Test
+    @DisplayName("a blank title of the remaining provider becomes no title, not an empty one")
+    void aBlankTitleBecomesNull() {
+        for (String blank : new String[] {"", "   ", "\t\n"}) {
+            Activity canonical = canonical("STRAVA", "991");
+            canonical.setTitle("Corsa facile");
+            when(sources.deleteOne(USER, "STRAVA", "991")).thenReturn(Optional.of(ACTIVITY));
+            when(activities.findByIdAndUserId(ACTIVITY, USER)).thenReturn(Optional.of(canonical));
+            when(sources.findForActivity(USER, ACTIVITY))
+                    .thenReturn(List.of(new StoredSource(workout("HEALTHKIT", "apple-1", 8_050.0), blank)));
+
+            service.deleteFromSource(USER, "STRAVA", "991");
+
+            assertThat(canonical.getTitle()).as("«%s»", blank).isNull();
+        }
+        Activity named = canonical("STRAVA", "991");
+        when(activities.findByIdAndUserId(ACTIVITY, USER)).thenReturn(Optional.of(named));
+        when(sources.findForActivity(USER, ACTIVITY))
+                .thenReturn(List.of(new StoredSource(workout("HEALTHKIT", "apple-1", 8_050.0), "  Lungo  ")));
+        service.deleteFromSource(USER, "STRAVA", "991");
+        assertThat(named.getTitle()).as("un nome vero resta, pulito").isEqualTo("Lungo");
+    }
+
     @Test
     @DisplayName("removing the last provider removes the canonical workout")
     void removingLastProviderDeletesTheWorkout() {

@@ -71,7 +71,8 @@ class TheHomeRowsFollowThePaletteTest {
             ".plan-read-index", ".page-top",
             // Il taglio 4b (il tracker, 26/09): la testata con l'occhiello, i numeri e la barra, il
             // disco dell'esercizio, la riga del riepilogo. Che i segni del tracker non siano in
-            // --accent nudo lo tiene TheTrackerTakesAFingerTest.
+            // --accent nudo lo tiene TheTrackerTakesAFingerTest; per i prefissi del taglio 5 lo tiene
+            // questa classe (cutFiveReadsInEveryPalette).
             ".session-top", ".session-exercise-n", ".recap-head", ".recap-body",
             // E le tre rimaste fuori (verifica delle prove, 26/09): l'elenco e il nome del
             // riepilogo, la frase del rifiuto sotto la griglia.
@@ -80,7 +81,12 @@ class TheHomeRowsFollowThePaletteTest {
             // comandi, il «+» sotto la testata, la frase di una pagina oltre la fine, l'area da
             // toccare di /import, la riga dei file cancellati, le righe degli import e il loro stato.
             ".history-tile", ".history-tools", ".history-commands", ".history-page-empty",
-            ".import-drop", ".import-kept", ".job-row", ".job-line", ".job-state", ".job-error");
+            ".import-drop", ".import-kept", ".job-row", ".job-line", ".job-state", ".job-error",
+            // E quelle rimaste fuori (verifica delle prove, 26/09): la schermata vuota e la riga piccola
+            // dello storico, il pager, «Elimina attività», il modulo di /import; dopo le verifiche, gli
+            // esiti di un caricamento e il record sotto il titolo di un'attivita'.
+            ".history-empty", ".history-sub", ".history-pager", ".activity-delete", ".import-form",
+            ".upload-outcome", ".upload-reason", ".activity-record");
 
     /**
      * I prefissi del taglio 5 che non hanno un riempimento: su di loro {@code --accent} nudo è sempre
@@ -90,10 +96,16 @@ class TheHomeRowsFollowThePaletteTest {
      */
     private static final List<String> CUT_FIVE = List.of(".history-tile", ".history-tools",
             ".history-commands", ".history-page-empty", ".import-drop", ".import-kept", ".job-row",
-            ".job-line", ".job-state", ".job-error");
+            ".job-line", ".job-state", ".job-error", ".history-empty", ".history-sub", ".history-pager",
+            ".activity-delete", ".import-form", ".upload-outcome", ".upload-reason", ".activity-record");
 
-    /** Il primo accento nudo, in qualunque dichiarazione; il suo gemello da leggere no. */
-    private static final Pattern BARE_ACCENT = Pattern.compile("(?<![-\\w])var\\(--accent\\)");
+    /**
+     * Il primo accento nudo, in qualunque dichiarazione e in ogni grafia: con gli spazi dentro alle
+     * parentesi, e con un ripiego ({@code var(--accent, currentColor)}), che il browser legge come
+     * l'accento pieno. La prima stesura vedeva solo {@code var(--accent)} (verifica delle prove, V9).
+     * Il suo gemello da leggere no.
+     */
+    private static final Pattern BARE_ACCENT = Pattern.compile("(?<![-\\w])var\\(\\s*--accent\\s*[,)]");
 
     @Test
     @DisplayName("le righe e l'area del taglio 5 non hanno --accent nudo: il segno e' --accent-text")
@@ -109,10 +121,36 @@ class TheHomeRowsFollowThePaletteTest {
             assertThat(BARE_ACCENT.matcher(rule).find())
                     .as("un segno che con volt nel chiaro sparisce: " + rule).isFalse();
         }
-        assertThat(BARE_ACCENT.matcher(".job-state-running { color: var(--accent); }").find())
-                .as("e la guardia lo vede").isTrue();
-        assertThat(BARE_ACCENT.matcher(".job-state-running { color: var(--accent-text); }").find())
-                .as("e lascia passare il gemello").isFalse();
+        for (String seen : List.of(".job-state-running { color: var(--accent); }",
+                ".history-tile svg.ico { color: var(--accent, currentColor) }",
+                ".history-empty a { color: var( --accent ) }", ".x { border: 1px solid var(--accent,#fff) }")) {
+            assertThat(BARE_ACCENT.matcher(seen).find()).as("e la guardia lo vede: " + seen).isTrue();
+        }
+        for (String passes : List.of(".job-state-running { color: var(--accent-text); }",
+                ".x { color: var(--accent-2-text) }", ".x { background: var(--accent-soft) }")) {
+            assertThat(BARE_ACCENT.matcher(passes).find()).as("e lascia passare il gemello: " + passes).isFalse();
+        }
+    }
+
+    /**
+     * <b>La sagoma generica di una riga «Altro» dello storico è nell'accento da leggere</b> (verifica
+     * delle prove, V13): per conto suo {@code .ico-training} prende il secondo accento, che con volt nel
+     * chiaro è bianco su bianco, e la regola della riga lo copre. Tolto lo storico da quella regola, niente
+     * andava rosso. Qui chi vince, per la sagoma vera dentro alla riga vera.
+     */
+    @Test
+    @DisplayName("la sagoma generica di una riga dello storico e degli import vince con l'accento da leggere")
+    void theGenericShapeOfAHistoryRowReads() throws IOException {
+        Cascade css = Cascade.app();
+        for (String[] row : new String[][] {{"li.record-tile.history-tile", "a.record-open", "span.record-ico.sport-ink"},
+                {"li.record-tile.job-row", "a.record-open", "span.record-ico"}}) {
+            List<Cascade.El> shape = Cascade.chain("html", "body", "main.app-shell", "ul.record-list", row[0],
+                    row[1], row[2], "svg.ico.ico-training");
+            Cascade.Winner colour = css.winner(shape, "color", Cascade.Context.PHONE);
+            assertThat(colour.value()).as("%s: vince «%s»", row[0], colour.selector()).isEqualTo("var(--ico-tint)");
+            Cascade.Winner tint = css.inherited(shape, "--ico-tint", Cascade.Context.PHONE);
+            assertThat(tint.value()).as("%s: la tinta la da' «%s»", row[0], tint.selector()).isEqualTo("var(--accent-text)");
+        }
     }
 
     /**

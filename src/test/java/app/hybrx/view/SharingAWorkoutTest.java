@@ -260,16 +260,20 @@ class SharingAWorkoutTest {
                 .as("un allenamento ancora aperto non ha una durata da scrivere")
                 .contains("!workout.inProgress()");
 
-        // Lo scan e' ristretto al blocco del tasto: "durationMin() != null" compare anche nelle
-        // righe che stampano i minuti, e una ricerca sul file intero direbbe di si' comunque.
-        // La chiusura si cerca a partire dall'apertura e non dall'inizio del file: da quando
-        // l'icona della disciplina e' avvolta in un <th:block th:replace> piu' in alto, il primo
-        // </th:block> del file sta prima del blocco che interessa qui.
-        int apre = markup.indexOf("<th:block th:if=");
-        String blocco = markup.substring(apre, markup.indexOf("</th:block>", apre));
-        assertThat(blocco)
+        // Lo scan e' ristretto alla condizione del tasto: "durationMin() != null" compare anche nelle
+        // righe che stampano i minuti, e una ricerca sul file intero direbbe di si' comunque. Dal 26/09
+        // la condizione sta una volta sulla riga (share, che dice anche al foglio di stile se il tasto
+        // c'e'), e il blocco del tasto la usa.
+        int definita = markup.indexOf("th:with=\"share=");
+        assertThat(definita).as("la condizione, una volta sulla riga").isPositive();
+        String condizione = markup.substring(definita, markup.indexOf('"', definita + "th:with=\"".length()));
+        assertThat(condizione)
+                .contains("!workout.inProgress()")
                 .as("ne' distanza ne' durata vorrebbe dire una cartolina con la sola cornice")
                 .contains("workout.durationMin() != null or workout.distanceKm() != null");
+        int tasto = markup.indexOf("icon('share')");
+        assertThat(markup.lastIndexOf("<th:block th:if=\"${share}\">", tasto))
+                .as("e il tasto sta dentro al blocco che la usa").isGreaterThan(definita);
     }
 
     /**

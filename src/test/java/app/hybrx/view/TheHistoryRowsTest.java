@@ -103,21 +103,48 @@ class TheHistoryRowsTest {
             }
             assertThat(tools.contains("history-delete"))
                     .as("%s: la X solo su una seduta di palestra", row.label()).isEqualTo(row.isGym());
+            // Quello che la colonna ha lo dice la riga al foglio di stile: dove un comando manca, il
+            // posto lo prende il collegamento (o condividi), e la cifra resta in colonna (D1).
+            String open = tile.substring(0, tile.indexOf('>'));
+            assertThat(open.contains("history-no-share")).as("%s: la riga dice se ha condividi", row.label())
+                    .isEqualTo(!share);
+            assertThat(open.contains("history-no-x")).as("%s: la riga dice se ha la X", row.label())
+                    .isEqualTo(!row.isGym());
             if (row.inProgress()) {
                 assertThat(link).contains("record-state history-open").contains("Ancora aperto");
             }
         }
-        String withRecord = tiles.get(1);
-        String sub = TemplatePages.element(withRecord, "class=\"record-sub history-sub\"");
-        assertThat(sub).as("il record sta nella riga piccola, con la parola: «mai la coppa da sola»")
-                .contains("history-pb").contains("10K");
-        assertThat(sub.indexOf("history-when")).as("prima il giorno e l'ora, che non cedono; poi il record")
-                .isPositive().isLessThan(sub.indexOf("history-pb"));
+    }
+
+    /**
+     * <b>Il record si vede sul telefono</b> (verifica delle regole, M1). Era nella riga piccola dopo il
+     * giorno e l'ora, intero o niente, e a 360 e a 390 non c'era mai: tre posti dicevano che si leggeva
+     * aprendo l'allenamento, e la pagina dell'attivita' non lo mostrava. Ora, sulla riga con un record,
+     * il record prende il posto dell'ora: prima la coppa con la parola - <i>«mai la coppa da sola»</i> -
+     * e poi il giorno, che c'e' intero o non c'e'. La distanza la dice la cifra della stessa riga.
+     */
+    @Test
+    @DisplayName("sulla riga con un record, il record al posto dell'ora; sulle altre il giorno e l'ora")
+    void theRecordTakesThePlaceOfTheHour() {
+        List<String> tiles = tiles(HistoryPages.render(new HistoryPages.Server().list(HistoryPages.giulia())));
+
+        String sub = TemplatePages.element(tiles.get(1), "class=\"record-sub history-sub\"");
+        String record = TemplatePages.element(sub, "class=\"history-pb\"");
+        assertThat(record).as("la coppa con la parola").contains("<svg").contains(">Record<")
+                .as("e la frase intera dove un dito si appoggia").contains("title=\"I tuoi 10 km più veloci\"");
+        assertThat(sub.indexOf("history-pb")).as("prima il record, poi il giorno")
+                .isLessThan(sub.indexOf("history-day"));
+        assertThat(TemplatePages.element(sub, "history-day")).contains(">24/09<");
+        assertThat(sub).as("l'ora no: il record ne prende il posto").doesNotContain("09:10");
+
+        String plain = TemplatePages.element(tiles.get(0), "class=\"record-sub history-sub\"");
+        assertThat(plain).as("una riga senza record: il giorno e l'ora").contains(">26/09 18:00<")
+                .doesNotContain("history-pb");
     }
 
     private static List<String> tiles(String page) {
         List<String> tiles = new java.util.ArrayList<>();
-        Matcher m = Pattern.compile("<li class=\"record-tile history-tile\"").matcher(page);
+        Matcher m = Pattern.compile("<li class=\"record-tile history-tile[\" ]").matcher(page);
         while (m.find()) {
             tiles.add(TemplatePages.whole(page, m.start()));
         }

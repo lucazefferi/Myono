@@ -149,6 +149,22 @@ class TheSheetArrivesOpenWhereItWasAskedTest {
         }
     }
 
+    /**
+     * <b>Qualunque {@code ?inserisci} apre il foglio</b>, anche vuoto o con un valore che non e' un
+     * booleano (verifica delle prove, V24): il javadoc di {@code history} lo promette, e un parametro letto
+     * come {@code Boolean} risponderebbe 400 a {@code ?inserisci=abc} - la prova usava solo {@code true}.
+     */
+    @Test
+    @DisplayName("?inserisci vuoto o con un valore qualunque apre il foglio, non una pagina d'errore")
+    void anyInsertOpensTheSheet() {
+        for (String value : new String[] {"", "abc", "1", "false"}) {
+            String sheet = TemplatePages.element(HistoryPages.render(new HistoryPages.Server()
+                    .list(0, 5, HistoryPages.giulia(), java.util.Map.of(), "inserisci", value)), "id=\"manual-sheet\"");
+            assertThat(sheet.substring(0, sheet.indexOf('>'))).as("?inserisci=%s", value)
+                    .containsPattern("\\sopen[\\s=>]").contains("data-sheet-autoopen-drop=\"inserisci\"");
+        }
+    }
+
     @Test
     @DisplayName("un errore di «Modifica» torna nel pannello aperto della sua seduta, non in cima")
     void aPanelErrorIsInsideThePanel() {

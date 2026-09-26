@@ -1,6 +1,11 @@
 package app.hybrx.dto;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import app.hybrx.model.SorenessArea;
 
 /**
  * What the "inserisci attività manualmente" box collects.
@@ -31,8 +36,37 @@ public record ManualActivityForm(
         String durationH, String durationMin,
         List<String> areas, String description) implements java.io.Serializable {
 
+    /**
+     * Quanto tiene nel flash una casella che non e' la descrizione: piu' di ogni valore che il foglio
+     * sa scrivere («STRENGTH», «720» minuti), meno di quello che una richiesta fatta a mano puo' mandare.
+     */
+    public static final int BOX = 8;
+
+    /** Le zone che il foglio sa spuntare: le sole che il flash di un rifiuto riporta. */
+    private static final Set<String> KNOWN_AREAS = Arrays.stream(SorenessArea.values()).map(Enum::name)
+            .collect(Collectors.toUnmodifiableSet());
+
     public ManualActivityForm {
         areas = areas == null ? List.of() : List.copyOf(areas);
+    }
+
+    /**
+     * Il modulo come torna nel flash di un rifiuto, tagliato alla misura del foglio: le parole a quella
+     * del campo, le zone a quelle che il foglio conosce e una volta sola, ogni altra casella a
+     * {@link #BOX} caratteri. E' quello che il foglio mostra; il salvataggio dopo lo rilegge il servizio
+     * da capo, come ogni volta. Arrivava intero nella sessione:
+     * la descrizione e le zone come erano state mandate (verifica del server del taglio 5, B3; la regola
+     * di S-201).
+     */
+    public ManualActivityForm forTheFlash() {
+        return new ManualActivityForm(cut(sport, BOX), cut(distanceKm, BOX), cut(distanceM, BOX),
+                cut(durationH, BOX), cut(durationMin, BOX),
+                areas.stream().filter(KNOWN_AREAS::contains).distinct().toList(),
+                cut(description, TextLimits.MANUAL_ACTIVITY_DESCRIPTION));
+    }
+
+    private static String cut(String typed, int most) {
+        return typed == null || typed.length() <= most ? typed : typed.substring(0, most);
     }
 
     /**

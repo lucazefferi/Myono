@@ -23,6 +23,10 @@ import java.util.UUID;
  * @param recordedSeconds the device's own working time, without the athlete's correction - where the
  *                       "tempo effettivo" field starts, and what an empty field goes back to
  * @param effective      whether {@code durationSeconds} is the athlete's own
+ * @param personalBest   the classic distance this workout is the athlete's fastest at - {@code "5k"},
+ *                       {@code "10k"}, {@code "half"}, {@code "marathon"} - or null; the page says it under
+ *                       its title (26/09, after the checks of cut 5): the history had it only where it
+ *                       fitted, which on a phone was never, and three places said the page showed it
  */
 public record ActivityDetail(
         UUID id,
@@ -40,7 +44,8 @@ public record ActivityDetail(
         String source,
         String externalId,
         Integer recordedSeconds,
-        boolean effective) {
+        boolean effective,
+        String personalBest) {
 
     /**
      * How long the second-by-second samples are kept: thirteen months, then TimescaleDB drops them
@@ -48,6 +53,11 @@ public record ActivityDetail(
      * two in step.
      */
     public static final int TELEMETRY_KEPT_MONTHS = 13;
+
+    /** Whether this workout is the athlete's fastest at a classic distance ({@link #personalBest}). */
+    public boolean isPersonalBest() {
+        return personalBest != null;
+    }
 
     /** The working time as the page writes it, "28:59" or "1:05:12". */
     public String timeAsWritten() {

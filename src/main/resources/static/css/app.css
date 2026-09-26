@@ -3848,6 +3848,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 */
 .card .explain > summary,
 .load-block .explain > summary,
+.page-top .explain > summary,
 .nutrition-accordion > summary,
 .macro-edit > summary {
   display: flex;
@@ -4749,9 +4750,9 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .zone-pct { font-size: 13px; color: var(--mut); }
 
 /* ---------- import ---------- */
-/* Le righe degli import sono righe della casa dal 26/09 (.record-tile.job-row, taglio 5): le loro
-   regole stanno con le altre del taglio, in fondo al foglio. Qui restano le pastiglie dei risultati
-   di un caricamento. */
+/* Le righe degli import sono righe della casa dal 26/09 (.record-tile.job-row, taglio 5), e gli esiti
+   di un caricamento hanno la forma della loro riga dello stato: le regole stanno con le altre del
+   taglio, in fondo al foglio. Qui resta la pastiglia che usa la memoria del coach. */
 .badge {
   flex: 0 0 auto;
   border-radius: 999px;
@@ -4763,18 +4764,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   text-transform: uppercase;
   color: var(--mut);
 }
-.badge-pending { color: var(--accent-text); border-color: var(--accent-line); background: var(--accent-soft); }
-/* Il bordo con il gettone del pericolo, non scritto a mano (taglio 5, 26/09). */
-.badge-failed { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
 
-.upload-results { list-style: none; padding: 0; margin: 0 0 16px; font-size: 14px; }
-.upload-results li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 7px 0;
-}
 
 /* ---------- chat ---------- */
 .thread { display: flex; flex-direction: column; gap: 12px; margin: 18px 0; }
@@ -6914,7 +6904,6 @@ body { overflow-x: clip; }
 */
 .bubble-text table { display: block; max-width: 100%; overflow-x: auto; }
 .bubble-text img { max-width: 100%; height: auto; }
-.upload-results li span:first-child { min-width: 0; overflow-wrap: anywhere; }
 
 
 /* ---------- readiness ring ---------- */
@@ -7846,9 +7835,10 @@ input, select, textarea { color-scheme: inherit; }
 /* The × that removes a logged workout. Deliberately quiet and at the end of the row:
    destructive, so it must be reachable but never the thing the thumb lands on when the
    athlete meant to open the workout. */
-/* Il modulo della X dello storico: un <form> che non aggiunge niente alla riga (la colonna e la
-   misura dei comandi stanno con le righe del taglio 5, in fondo al foglio). */
-.history-delete { flex: 0 0 auto; margin: 0; display: flex; align-items: center; }
+/* Il modulo della X dello storico: un <form> che non aggiunge niente alla riga, e stende la X per
+   tutta l'altezza (la colonna e la misura dei comandi stanno con le righe del taglio 5, in fondo al
+   foglio). */
+.history-delete { flex: 0 0 auto; margin: 0; display: flex; align-items: stretch; }
 
 /*
   ---------- a record, marked ----------
@@ -7897,12 +7887,13 @@ input, select, textarea { color-scheme: inherit; }
    riga cresce di due pixel - su UNA tessera, quella con il record. Misurato: 67, 69, 67, 67. */
 .record-sub .history-pb { line-height: 1; vertical-align: middle; }
 
-/* La riga piccola dello storico in due pezzi (taglio 5, 26/09): il giorno e l'ora, che non cedono, e
-   il record, che c'e' intero o non c'e' - una riga sola alta una riga, con il resto a capo dove non si
-   vede, come la riga piccola di una gara (.event-row-bits). Giorno e ora sono la riga piccola piu'
-   lunga dell'applicazione, undici caratteri. Due classi nel selettore: `.record-sub`, mille righe piu'
-   giu', pesa quanto `.history-sub` e rimetterebbe la sua spaziatura. Misurato su tutte le righe a 360,
-   la piu' stretta con «16,0 km». */
+/* La riga piccola dello storico in pezzi che non cedono (taglio 5, 26/09): il giorno e l'ora; su una
+   riga con un record, la corona con «Record» al posto dell'ora e poi il giorno, che c'e' intero o non
+   c'e' - una riga sola alta una riga, con il resto a capo dove non si vede, come la riga piccola di una
+   gara (.event-row-bits). Giorno e ora sono la riga piccola piu' lunga dell'applicazione, undici
+   caratteri; dopo di loro «RECORD 10K» a 360 e 390 non ci stava mai (verifiche del 26/09). Due classi
+   nel selettore: `.record-sub`, mille righe piu' giu', pesa quanto `.history-sub` e rimetterebbe la sua
+   spaziatura. Misurato su tutte le righe a 360, la piu' stretta con «16,0 km». */
 .record-sub.history-sub {
   display: flex;
   flex-wrap: wrap;
@@ -7911,7 +7902,13 @@ input, select, textarea { color-scheme: inherit; }
   height: 1.4em;
   letter-spacing: .4px;
 }
-.record-sub.history-sub > * { flex: none; }
+/* Ogni pezzo alto quanto la riga: la corona e «Record» hanno una riga di un em (`.record-sub .history-pb`),
+   e da soli sulla prima riga la facevano piu' bassa - la cima del giorno, mandato a capo, si vedeva sotto
+   (visto nel browser dopo le verifiche del 26/09). */
+.record-sub.history-sub > * { flex: none; height: 1.4em; }
+/* Sulla riga con un record il giorno viene dopo, e il punto che lo separa lo scrive il foglio di stile
+   sul giorno: se il giorno non ci sta, se ne va con lui. */
+.history-pb + .history-day::before { content: "\00b7\00a0"; }
 
 /* Un <svg> in linea si siede sulla linea di base, e la riga tiene sotto di lui lo spazio per le
    pance delle lettere che non ci sono: il segno risulta alto nella sua cella. display:block toglie
@@ -15553,23 +15550,32 @@ button.session-share {
 
 /* I COMANDI DELLO STORICO IN UNA COLONNA SORELLA DEL COLLEGAMENTO, come la X di una data e di una
    seduta dell'agenda. Condividi resta sulla riga («rimetti l'icona anche nello storico allenamenti»),
-   la X anche, contro il mock che li porta nel dettaglio. Ognuno prende 44 punti, e i due non si
-   sovrappongono: il bersaglio dell'uno non ruba il dito all'altro. Era 34 per 30 l'uno.
+   la X anche, contro il mock che li porta nel dettaglio. Ognuno prende 44 punti di larghezza e TUTTA
+   L'ALTEZZA DELLA RIGA: alti 44 su una riga di 67, le fasce di undici punti sopra e sotto non
+   prendevano il dito (verifica nel browser del 26/09, D1). Era 34 per 30 l'uno.
 
-   LARGA UGUALE SU OGNI RIGA (88 punti, due bersagli): una seduta di palestra ha due comandi e
-   un'attivita' importata uno solo, e senza la colonna fissa la cifra di QUELLA riga cadrebbe piu' a
-   sinistra delle altre. I margini negativi tengono l'ingombro a 72: a sinistra il bersaglio di
-   condividi copre il margine destro del collegamento (10 punti) e finisce dove finisce la cifra,
-   senza coprirla; a destra quello della X esce di cinque punti oltre il bordo della tessera, nel
-   margine della carta, come la X di una data (misurato con elementFromPoint a 360 e 390). Il nome
-   cede: a 360 «Forza A — spinta» si taglia, e si legge intero nel titolo della pagina che si apre.
-   NIENTE VELO: il collegamento non passa sotto ai comandi. Il nome cede con i puntini, e aprendo la
-   riga il nome e' intero nel titolo della pagina. */
+   NESSUN POSTO MORTO, E LA CIFRA NELLO STESSO PUNTO SU OGNI RIGA. Una seduta di palestra ha due
+   comandi, un'attivita' importata uno solo, e senza script condividi non si disegna. La colonna era
+   larga 88 su ogni riga, e dove un comando mancava il suo quadrato non rispondeva al dito; senza script
+   era vuota e morta, e il nome si tagliava per lei. Ora il posto di un comando che manca lo prende un
+   altro:
+   - con lo script la colonna e' di 88, tenuta a 72 dai margini negativi (a sinistra il bersaglio di
+     condividi copre il margine del collegamento e finisce dove finisce la cifra; a destra quello della
+     X esce di sei punti oltre il bordo della tessera, come la X di una data). Senza la X condividi e'
+     largo tutta la colonna, con il segno dov'e' sulle altre righe; senza condividi (una seduta ancora
+     aperta) la colonna e' la X, e il collegamento prende il resto con il suo margine;
+   - senza script la colonna e' la X o niente, e il collegamento prende il posto che manca: il nome ha
+     44 punti in piu'.
+   Stringere la colonna solo dove un comando manca darebbe al nome 44 punti su quelle righe e porterebbe
+   la loro cifra 44 punti piu' in la' delle altre: provato, le cifre a zig-zag, contro «i bordi destri
+   devono stampare lo stesso numero su ogni riga». TheHistoryTakesAFingerTest fa il conto per i quattro
+   tipi di riga, con e senza script. NIENTE VELO: il collegamento non passa sotto ai comandi. Il nome
+   cede con i puntini, e aprendo la riga il nome e' intero nel titolo della pagina. */
 .history-tools {
   flex: 0 0 88px;
   align-self: stretch;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: flex-end;
   margin: 0 -6px 0 -10px;
 }
@@ -15578,16 +15584,29 @@ button.session-share {
 .record-tile.history-tile > .record-open { gap: 6px; padding-left: 10px; }
 .record-tile.history-tile .history-tools .orb-x {
   width: 44px;
-  height: 44px;
+  height: auto;
   min-width: 44px;
   min-height: 44px;
   flex: 0 0 44px;
   margin: 0;
 }
-/* La cartolina e' uno script: senza, «condividi» e' un bottone che non fa niente, e non si disegna.
-   Un antenato nel selettore: `button.orb-x` pesa 0-1-1 e rimetterebbe il suo display. */
+/* Senza la X, condividi prende anche il suo posto, con il segno dove sta sulle altre righe. */
+.record-tile.history-tile.history-no-x .history-tools .history-share { flex-basis: 88px; width: 88px; padding-right: 44px; }
+/* Senza condividi la colonna e' la X, e il collegamento prende il resto; senza niente, tutto. */
+.history-tile.history-no-share > .history-tools { flex-basis: 44px; }
+.record-tile.history-tile.history-no-share > .record-open { padding-right: 54px; }
+.history-tile.history-no-share.history-no-x > .history-tools { display: none; }
+.record-tile.history-tile.history-no-share.history-no-x > .record-open { padding-right: 82px; }
+/* La cartolina e' uno script: senza, «condividi» e' un bottone che non fa niente, e non si disegna; la
+   colonna e' la X o niente. Un antenato nel selettore: `button.orb-x` pesa 0-1-1 e rimetterebbe il suo
+   display. */
 @media (scripting: none) {
   .history-tools .history-share { display: none; }
+  .history-tile .history-tools { flex-basis: 44px; }
+  .history-tile.history-no-x > .history-tools { display: none; }
+  .record-tile.history-tile.history-no-share > .record-open { padding-right: 10px; }
+  .record-tile.history-tile.history-no-x > .record-open,
+  .record-tile.history-tile.history-no-share.history-no-x > .record-open { padding-right: 38px; }
 }
 
 /* Il «+» sotto la testata dello storico: la stessa scatola della home, alta 44 (sulla home e' 37, in
@@ -15612,6 +15631,23 @@ button.session-share {
 
 /* «Elimina attività» in fondo alla pagina di un'attivita', fuori da una carta. */
 .activity-delete { margin: 4px 0 8px; }
+
+/* Il record sotto il titolo di un'attivita': la corona con la parola e la frase intera, nell'accento
+   da leggere (dopo le verifiche del 26/09: «si legge aprendo l'allenamento» era scritto in tre posti,
+   e la pagina non lo mostrava). Il punto che separa la frase lo scrive il foglio di stile. */
+.page-top .activity-record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.activity-record .ico { display: block; width: 16px; height: 16px; }
+.activity-record-word { font-family: var(--cond); letter-spacing: 1.1px; text-transform: uppercase; }
+.activity-record-what::before { content: "\00b7\00a0"; }
 
 /* L'AREA DA TOCCARE DI /import: l'etichetta del campo dei file (.magic-fill-drop, la carta della foto
    di /plans/new, che non cambia), in colonna, con il segno, la frase e la riga sotto. Il tratteggio
@@ -15668,6 +15704,35 @@ button.session-share {
 }
 .import-kept .ico { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 2px; color: var(--accent-text); }
 
+/* GLI ESITI DI UN CARICAMENTO, in cima: il nome del file e, in coda, quello che e' successo al
+   caricamento, nella forma e nei colori della riga dello stato degli import - «Caricato», «Già
+   importato» quieto, «Non caricato» con il perche' sotto. Erano pastiglie, e «IN CODA» restava li'
+   mentre sotto lo stato cambiava (verifica nel browser del 26/09, D4). Il nome va a capo: non c'e' un
+   foglio che lo mostri intero. */
+.upload-results { list-style: none; padding: 0; margin: 0 0 16px; font-size: 14px; }
+.upload-results li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  padding: 7px 0;
+}
+.upload-name { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.upload-outcome {
+  flex: none;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+/* «Caricato» nell'inchiostro e non nel verde di «Importata»: e' una ricevuta, e un file caricato puo' ancora
+   non riuscire - lo dice lo stato vero, sotto. */
+.upload-outcome-queued { color: var(--ink-2); }
+.upload-outcome-duplicate { color: var(--mut); }
+.upload-outcome-rejected { color: var(--danger-ink); }
+.upload-reason { flex: 1 0 100%; margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--mut); }
+
 /* LE RIGHE DEGLI IMPORT. Il nome del file VA A CAPO, e anche la riga piccola se non ci sta: qui non c'e'
    un foglio che li mostri interi, e la regola della casa e' che senza il foglio si manda a capo. Lo
    stato in coda alla riga piccola, nel colore che gli spetta; l'errore sotto, a tutta larghezza. Una
@@ -15692,6 +15757,9 @@ button.session-share {
 .job-state-open { color: var(--accent-text); }
 .job-state-completed { color: var(--ok); }
 .job-state-failed { color: var(--danger-ink); }
+/* Nessun job nasce piu' DUPLICATE (un doppione e' un esito del caricamento), ma una riga di prima puo'
+   esserci finche' il conteggio di S-162 J12 non e' fatto: quieta, come un'attesa. */
+.job-state-duplicate { color: var(--mut2); }
 .job-row > div.record-open { cursor: default; }
 .job-row > .job-error {
   flex: 1 0 calc(100% - 24px);

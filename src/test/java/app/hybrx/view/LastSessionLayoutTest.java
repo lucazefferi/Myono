@@ -264,20 +264,46 @@ class LastSessionLayoutTest {
         String css = read(STYLESHEET).replaceAll("(?s)/\\*.*?\\*/", "");
         java.util.List<String> selectors = new java.util.ArrayList<>();
         java.util.regex.Matcher rule = java.util.regex.Pattern.compile("([^{}]+)\\{[^{}]*\\}").matcher(css);
-        java.util.regex.Pattern shared = java.util.regex.Pattern.compile("\\.(metric-grid|metric|metric-value)(?![-\\w])");
         while (rule.find()) {
             String selector = rule.group(1).strip().replaceAll("\\s+", " ");
-            if (shared.matcher(selector).find()) {
-                selectors.add(selector.startsWith(".gauge-score") ? "(la regola delle cifre tabulari)" : selector);
+            if (SHARED_TILES.matcher(selector).find()) {
+                selectors.add(selector.startsWith(".gauge-score") ? "(la regola delle cifre tabulari)"
+                        : selector.startsWith(".microlbl") ? "(la regola delle etichette)" : selector);
             }
         }
         assertThat(selectors).containsExactlyInAnyOrder(
                 "(la regola delle cifre tabulari)",
+                "(la regola delle etichette)",
                 ".metric-grid",
                 ".metric",
                 ":root[data-theme=\"light\"] .metric",
+                ".metric-label",
                 ".metric-value",
                 ".metric-value.metric-missing",
-                ".metric-grid .metric-label, .tile .tile-label");
+                ".metric-grid .metric-label, .tile .tile-label",
+                ".metric-label > .ico, .tile-label > .ico");
+    }
+
+    /**
+     * Le classi delle caselle condivise, <b>etichetta compresa</b>: la prima stesura vedeva
+     * {@code .metric} con un confine dopo, e {@code .metric-label} - l'etichetta delle stesse caselle -
+     * passava, perché dopo {@code .metric} viene un trattino (verifica delle prove, V18: una regola
+     * nuova sulle etichette cambiava la home dalla pagina dell'attività, e restava verde).
+     */
+    private static final java.util.regex.Pattern SHARED_TILES =
+            java.util.regex.Pattern.compile("\\.(metric-grid|metric|metric-value|metric-label)(?![-\\w])");
+
+    /** La guardia prova il suo pattern: ogni grafia che promette di vedere, e quelle che lascia passare. */
+    @Test
+    @DisplayName("la guardia delle caselle vede ogni classe delle caselle, e non le altre")
+    void theGuardSeesEverySpelling() {
+        for (String seen : new String[] {".metric-grid", ".card .metric", ".metric-value.metric-missing",
+                ".card .metric-label", ".metric-label > .ico", "div.metric", ".metric:hover"}) {
+            assertThat(SHARED_TILES.matcher(seen).find()).as(seen).isTrue();
+        }
+        for (String passes : new String[] {".metrics", ".metric-labels", ".body-metric", ".metric_x",
+                ".tile-label"}) {
+            assertThat(SHARED_TILES.matcher(passes).find()).as(passes).isFalse();
+        }
     }
 }

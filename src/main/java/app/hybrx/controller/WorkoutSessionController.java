@@ -146,9 +146,10 @@ public class WorkoutSessionController {
      * athlete is standing, and a redirect for a plain form post.
      *
      * <p>The page number travels with the request so the athlete stays on the page they were
-     * reading. Deleting the last row of page 3 can leave page 3 empty, which is honest — the pager
-     * still offers "newer", and inventing a jump to another page would move them somewhere they did
-     * not ask to be.
+     * reading. Deleting the last row of page 3 can leave page 3 empty, which is honest - inventing a
+     * jump to another page would move them somewhere they did not ask to be - and since 26/09 (cut 5,
+     * D4) the empty page says so, «Niente in questa pagina», with a link to the last page that has
+     * rows; «Più recenti» goes there too, not to the page before.
      */
     @PostMapping("/sessions/{sessionId}/delete")
     public String delete(@PathVariable UUID sessionId,

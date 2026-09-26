@@ -167,8 +167,12 @@ class TheEffectiveTimeFormTest {
             Matcher pattern = Pattern.compile("pattern=\"([^\"]+)\"").matcher(box);
             assertThat(pattern.find()).as("%s: la forma del server nel campo", name).isTrue();
             assertThat(box).as("e la frase che dice cosa scrivere").contains("title=\"Ore, minuti e secondi");
+            // E le grafie che un server che legge con parseInt accetterebbe e la pagina no (verifica
+            // delle prove, V6): il segno, gli spazi, la virgola di una tastiera italiana, le cifre che non
+            // sono ASCII. Il browser compila il `pattern` con il flag `v`, piu' severo di Java su alcune
+            // classi di caratteri: le nostre due forme non ne usano, e qui si valutano con Java.
             for (String typed : List.of("0", "5", "05", "9", "24", "25", "59", "60", "99", "5.0", "1e1",
-                    "-1", "abc", "123")) {
+                    "-1", "abc", "123", "+5", " 5", "5 ", "1,5", "-0", "\u0665", "\uFF15")) {
                 boolean pageTakesIt = typed.matches(pattern.group(1));
                 MvcResult result = send(run.id(), name.equals("hours") ? typed : "",
                         name.equals("minutes") ? typed : "", name.equals("seconds") ? typed : "");
@@ -177,6 +181,48 @@ class TheEffectiveTimeFormTest {
                         pageTakesIt ? "lo lascia partire" : "lo ferma").isEqualTo(pageTakesIt);
             }
         }
+    }
+
+    /**
+     * <b>L'intervallo lo tiene il server, non la costante che pagina e server leggono insieme</b>
+     * (verifica delle prove, V5): allargata la forma a {@code [0-6]?[0-9]}, pagina e server restavano
+     * d'accordo e 60 minuti passavano, senza che niente andasse rosso. Qui i bordi, per HTTP.
+     */
+    @Test
+    @DisplayName("le ore vanno da 0 a 24, i minuti e i secondi da 0 a 59: il bordo passa, quello dopo no")
+    void theServerKeepsTheRange() throws Exception {
+        var run = ActivityPages.corsa();
+        String[][] edges = {{"hours", "24", "25"}, {"minutes", "59", "60"}, {"seconds", "59", "60"}};
+        for (String[] edge : edges) {
+            for (int i = 1; i <= 2; i++) {
+                String typed = edge[i];
+                MvcResult result = send(run.id(), edge[0].equals("hours") ? typed : "",
+                        edge[0].equals("minutes") ? typed : "", edge[0].equals("seconds") ? typed : "");
+                boolean refused = "activity.time.boxes".equals(result.getFlashMap().get("timeError"));
+                assertThat(refused).as("%s «%s»", edge[0], typed).isEqualTo(i == 2);
+            }
+        }
+    }
+
+    /**
+     * <b>Il flash di un rifiuto non porta tutto quello che arriva</b> (verifica del server, B3, e la regola
+     * di S-201): 200.000 caratteri nelle ore tornavano interi nella sessione e nel {@code value} della
+     * pagina. Ogni casella si taglia a una cifra più della sua misura - il rifiuto resta un rifiuto - e il
+     * modulo si serializza davvero, come il flash nella sessione (V23: era solo detto nel javadoc).
+     */
+    @Test
+    @DisplayName("un rifiuto mette nel flash le caselle tagliate, e il flash si serializza")
+    void aRefusalCarriesBoundedBoxes() throws Exception {
+        var run = ActivityPages.corsa();
+        MvcResult refused = send(run.id(), "9".repeat(200_000), "5", "");
+
+        assertThat((Map<String, Object>) refused.getFlashMap()).containsEntry("timeError", "activity.time.boxes");
+        EffectiveTimeForm typed = (EffectiveTimeForm) refused.getFlashMap().get("timeTyped");
+        assertThat(typed.hours()).as("tagliate a una cifra in piu' della casella")
+                .hasSize(app.hybrx.dto.TextLimits.TIME_BOX + 1);
+        assertThat(typed.readable()).as("e ancora un rifiuto").isFalse();
+        assertThat(typed.minutes()).isEqualTo("5");
+        new java.io.ObjectOutputStream(new java.io.ByteArrayOutputStream()).writeObject(typed);
     }
 
     @Test

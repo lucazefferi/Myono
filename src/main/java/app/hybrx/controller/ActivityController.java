@@ -125,10 +125,10 @@ public class ActivityController {
         return "redirect:/activities/" + id;
     }
 
-    /** Back to the card of the time, with the sentence and what was typed. */
+    /** Back to the card of the time, with the sentence and what was typed, cut to the boxes' size. */
     private static String refuse(UUID id, EffectiveTimeForm typed, String key, RedirectAttributes redirect) {
         redirect.addFlashAttribute("timeError", key);
-        redirect.addFlashAttribute("timeTyped", typed);
+        redirect.addFlashAttribute("timeTyped", typed.forTheFlash());
         return "redirect:/activities/" + id + "#tempo";
     }
 

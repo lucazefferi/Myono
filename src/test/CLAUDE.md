@@ -63,6 +63,14 @@ dà al pattern ogni forma che promette di vedere, e una che deve lasciare passar
 poi, sono due liste che si allontanano: `UnescapedHtmlTest` aveva lo stesso pattern sbagliato, ed è
 stata fusa nell'altra (S-128).
 
+**Una misura o un colore di un elemento si chiede alla cascata, non a una regola.** Una prova che cerca
+«una regola con `min-height: 44px`» resta verde quando una regola scritta dopo, con un altro selettore, la
+batte: il 26/09 il «+» dello storico a 37 punti, condividi e la X a 34 per 30 e il margine tolto dal
+collegamento passavano tutti e tre. `Cascade` (in `src/test/.../view`) calcola chi vince per un elemento
+vero - il tag, le classi, gli antenati, con e senza script - per importanza, specificità e posizione, anche
+dentro a un `@media`, e **fallisce su un selettore che nomina l'elemento e che non sa valutare** (un
+fratello, `:has()`), invece di saltarlo. `TheHistoryTakesAFingerTest` e `ShareIsAlwaysColouredTest` la usano.
+
 **A test that reads the real clock beside a fixed fixture is a time bomb.** One had a workout dated
 12 September and asked the prompt for "the seven days ending today": green until the 18th, red on the
 19th, on a Saturday, over a commit that never touched it. The rule the code follows — *one reference

@@ -53,6 +53,21 @@ quattro prove chiave fatte diventare rosse togliendo il codice che proteggono); 
 verifica finale con la suite pulita. È più lento, e lo è di proposito: ogni taglio deve poter andare su
 `main` senza rompere niente.
 
+**Dal taglio 6 il metodo segue il rischio.** Luca, 26/09: *«procedi con modalità semplice per 8 e 9»*,
+dopo aver visto che cosa trovava ogni verifica nei tagli 1-5 (il browser col dito i difetti veri, il
+server e la sicurezza solo difetti bassi). I tagli 6 (corpo e cibo), 7 (check-up e coach) e 10
+(ingresso) restano con il metodo completo, perché scrivono dati, chiamano il modello o toccano
+l'accesso. Gli 8 (storico e record) e 9 (account) vanno con il **metodo semplice**: un piano con una
+critica sola; prima i difetti che ci sono già, in un commit a parte; il codice; due verifiche, il
+browser col dito e una che unisce server, regole e documenti con una decina di mutazioni; le
+correzioni. Nel 9 la verifica unica guarda apposta le tre azioni che non si annullano: «Elimina
+l'account», «Ricomincia da zero», «Elimina i dati importati».
+
+**Niente su `main` prima della fine.** Luca, 26/09, quando gli è stato proposto di portare subito le
+correzioni dei difetti di produzione trovati nei tagli (la spunta persa, la virgola dei carichi, il
+carico cancellato, il coach pagato su una seduta chiusa): *«no per ora non portare su main»*.
+Restano sul ramo, elencate in `DA-FARE.md` §23, e arrivano con il resto.
+
 ## Le regole che valgono finché Luca non decide diversamente
 
 Dove il mock va contro una regola scritta dell'applicazione, **vince la regola**; il mock resta la
@@ -80,7 +95,7 @@ proposta. Default decisi il 25/09 («vanno bene i default»):
 | 3 | **Agenda** (fatto) | 03, 03b, 04 | `training/planned.html`, `training/weekly.html`, `fragments/planned-actions.html` | 2 (la settimana a caselle) |
 | 4a | **Schede** (fatto) | 06, 07, 08 | `plan/list.html`, `plan/new.html`, `plan/index.html`, `fragments/plan-create.html`, la parte in lettura e la porta del foglio di `fragments/plan-builder.html` | 2 |
 | 4b | **Tracker** (fatto) | 11, 11b, 10 | `session/index.html`, `fragments/workout-tracker.html` | 4a |
-| 5 | **Storico e attività** (fatto) | 09, 12, 12b, 12c, 13, 26 | `session/list.html`, `fragments/workout-history.html`, `activity/detail.html`, `importer/index.html` | 4 |
+| 5 | **Storico e attività** (fatto) | 09, 12, 12b, 12c, 13, 26 | `session/list.html`, `fragments/workout-history.html`, `activity/detail.html`, `importer/index.html`, `fragments/import-jobs.html`, `fragments/manual-activity.html` | 4 |
 | 6 | **Corpo e cibo** | 14, 14b, 15, 15b, 18 | `weight/index.html`, `diet/index.html` (con il monitor che arriva dalla home), `user/goals.html` | 2 |
 | 7 | **Check-up e coach** | 02, 02b, 22, 23, 24 | `check-up/index.html`, `fragments/daily-check-in.html`, `ai/coach.html`, `chat/index.html`, `ai/memory.html` | 2 |
 | 8 | **Storico e record** | 19, 20, 20b, 21 | `history/*` | 5 |
@@ -246,10 +261,17 @@ regola: condividi e la X restano sulla riga; il tempo effettivo resta una carta 
 carta dei numeri del mock (a 360 non sta, e le caselle sono quelle della home); niente filtro, totali, righe per
 settimana, allenamento fermo in cima, `⋯`, pastiglia della sorgente, «Quella sera», caricare appena scelti.
 
-**Default presi, da far decidere** (in DA-FARE §23): i comandi sulla riga (D1); la carta dei numeri (D2); le
-righe per settimana e l'allenamento in cima (D3); il foglio 12b (D4); «Schede» fuori dalla testata (D5);
-«Elimina attività» quieto e in fondo (D6); lo storico prima dei suoi fratelli di «Storico e record» (D7); il
-record nella riga piccola solo dove ci sta (D8).
+**Default presi, da far decidere** (in DA-FARE §23; `S5-` perché «D1…D5» nel codice del taglio sono i difetti
+della (8)): i comandi sulla riga (S5-D1); la carta dei numeri (S5-D2); le righe per settimana e l'allenamento in
+cima (S5-D3); il foglio 12b (S5-D4); «Schede» fuori dalla testata (S5-D5); «Elimina attività» quieto e in fondo
+(S5-D6); lo storico prima dei suoi fratelli di «Storico e record» (S5-D7); il record nella riga piccola (S5-D8,
+chiusa dopo le verifiche: la corona con «Record» al posto dell'ora, e sotto il titolo della pagina).
+
+**Dopo le verifiche (26/09, DECISIONI 2026-09-26 (9))**: nessun punto morto sulla riga dello storico (i comandi
+alti quanto la riga, e dove un comando manca il posto lo prende condividi o il collegamento, con la cifra ferma
+nella sua colonna); il record sul telefono; il «?» di `/import` a 44; gli esiti di un caricamento che non
+restano «In coda». Le prove in più: `Cascade` (chi vince nel foglio di stile, per un elemento vero),
+`TheHistoryTakesAFingerTest` riscritta su di lei, `SharingAWorkoutTest`, `ActivityServiceSourcesTest`.
 
 **Le prove che toccano lo storico e le attività**: `TheHistoryRowsTest`, `TheHistoryTakesAFingerTest`,
 `AnEmptyHistorySaysWhereToGoTest`, `TheActivityPageReadsLikeTheMockTest`, `TheImportPageTest`,

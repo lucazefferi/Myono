@@ -120,12 +120,23 @@ public final class ActivityPages {
         return detail("OTHER", "Padel", 3600, null, null, null, "MANUAL", null, false);
     }
 
-    /** Il costruttore, in un posto solo: la prossima colonna di {@link ActivityDetail} si aggiunge qui. */
+    /** La stessa corsa, che e' il record dell'atleta su quella distanza ({@code "10k"}). */
+    public static ActivityDetail record(String distance) {
+        return detail("RUNNING", "Corsa facile", 2940, 10000.0, 294.0, 152, "FIT_UPLOAD", null, false, distance);
+    }
+
     private static ActivityDetail detail(String sport, String title, Integer seconds, Double metres,
             Double pace, Integer heartRate, String source, String externalId, boolean effective) {
+        return detail(sport, title, seconds, metres, pace, heartRate, source, externalId, effective, null);
+    }
+
+    /** Il costruttore, in un posto solo: la prossima colonna di {@link ActivityDetail} si aggiunge qui. */
+    private static ActivityDetail detail(String sport, String title, Integer seconds, Double metres,
+            Double pace, Integer heartRate, String source, String externalId, boolean effective,
+            String personalBest) {
         return new ActivityDetail(UUID.randomUUID(), Instant.parse("2026-09-24T07:10:00Z"), sport, title,
                 seconds, metres, pace, heartRate, null, null, null, List.of(), source, externalId,
-                seconds, effective);
+                seconds, effective, personalBest);
     }
 
     /** Tre lap, due con la distanza e l'ultimo corto. */

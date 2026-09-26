@@ -18,7 +18,8 @@ import org.junit.jupiter.api.Test;
  * belonging to neither. It was then absolutely positioned in the card's corner, then (22/09) the row
  * became the tile of every history, with the commands as siblings of the link in a flex row - nothing
  * positioned, so nothing can overlap. Since 26/09 (cut 5) the commands have a column of their own,
- * the same width on every row, and each takes a 44-point finger.
+ * each takes a 44-point finger and the whole height of the row, and where a command is missing its
+ * place is taken by another or by the link ({@code TheHistoryTakesAFingerTest}, which computes it).
  */
 class HistoryDeleteTest {
 
@@ -60,8 +61,10 @@ class HistoryDeleteTest {
      * quanto la carta, disegnata sopra al titolo — qui non è rappresentabile.
      *
      * <p>La misura detta della X ({@code .record-tile .orb-x}, 34 per 30) vale ancora per gli storici
-     * di gare, record e infortuni; lo storico allenamenti dal 26/09 ha la sua colonna, larga 88 su ogni
-     * riga, e i comandi da 44 ({@code .history-tools}, {@code TheHistoryTakesAFingerTest}).
+     * di gare, record e infortuni; lo storico allenamenti dal 26/09 ha la sua colonna e i comandi da 44
+     * ({@code .history-tools}). Quanto e' larga e chi prende il posto di un comando che manca lo calcola
+     * {@code TheHistoryTakesAFingerTest} dalla cascata: qui si guardava la prima regola e basta, e una
+     * scritta dopo passava (verifica delle prove del 26/09).
      */
     @Test
     @DisplayName("il nome cede, e i comandi hanno una larghezza loro")
@@ -86,12 +89,6 @@ class HistoryDeleteTest {
                         + " manteneva la X fuori dal titolo quando l'angolo era assoluto")
                 .contains("width: 34px")
                 .contains("height: 30px");
-
-        int colonna = css.indexOf("\n.history-tools {");
-        assertThat(colonna).as("la colonna dei comandi dello storico").isPositive();
-        assertThat(css.substring(colonna, css.indexOf('}', colonna)))
-                .as("larga uguale su ogni riga, o la cifra di una riga con un comando solo esce di colonna")
-                .contains("flex: 0 0 88px");
     }
 
     /**

@@ -292,17 +292,26 @@ class TheHomeRendersWholeTest {
                 SportType.RUNNING), SATURDAY);
     }
 
-    /** Il controller vero, poi la vista come la risolve il DispatcherServlet: solo {@code <main>}. */
     /**
      * <b>«Attività eliminata.» sulla home</b> (taglio 5, D5, 26/09). «Elimina» sulla carta dell'ultima
      * seduta torna qui ({@code /dashboard#last-session}) con la frase in flash, e la home non disegnava
      * {@code successKey}: l'attività spariva senza una parola. Lo stesso per «Perché l'hai saltato?»,
      * che torna qui con {@code planned.explained}. Sotto la testata, come il check-up salvato.
+     *
+     * <p>Il giro intero, come il gemello sullo storico (verifica delle prove, 8): l'eliminazione per HTTP
+     * con {@code back=/dashboard}, il suo redirect e il suo flash, e la home resa con quel flash - un
+     * flash scritto a mano restava verde il giorno che il controller ne metteva un altro.
      */
     @Test
     @DisplayName("eliminata un'attivita' dalla home, la home lo dice, sotto la testata")
     void aDeletionOnTheHomeSaysSo() throws Exception {
-        String main = home(java.util.Map.of("successKey", "activity.deleted"));
+        ActivityPages.Server server = new ActivityPages.Server();
+        org.springframework.test.web.servlet.MvcResult deleted = server.mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .post("/activities/" + ActivityPages.corsa().id() + "/delete").param("back", "/dashboard"))
+                .andReturn();
+        assertThat(deleted.getResponse().getRedirectedUrl()).isEqualTo("/dashboard#last-session");
+        String main = home(deleted.getFlashMap());
 
         String said = main.substring(main.indexOf("</header>"), main.indexOf("readiness"));
         assertThat(said).as("sotto la testata, prima dell'anello")
@@ -314,6 +323,7 @@ class TheHomeRendersWholeTest {
         return home(java.util.Map.of());
     }
 
+    /** Il controller vero, poi la vista come la risolve il DispatcherServlet: solo {@code <main>}. */
     private String home(java.util.Map<String, Object> flash) throws Exception {
         ExtendedModelMap model = new ExtendedModelMap();
         // Il flash di un redirect: Spring lo mette nel modello prima di chiamare il controller.

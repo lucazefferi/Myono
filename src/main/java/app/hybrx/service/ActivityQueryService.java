@@ -77,7 +77,8 @@ public class ActivityQueryService {
     }
 
     /**
-     * Full detail of one workout, including its heart-rate zone distribution.
+     * Full detail of one workout, including its heart-rate zone distribution and, when it is one, the
+     * athlete's record it holds.
      *
      * @throws app.hybrx.exception.NotFoundException when the activity does not exist or belongs
      *     to another athlete
@@ -103,7 +104,11 @@ public class ActivityQueryService {
                 activity.getSource(),
                 activity.getExternalId(),
                 activity.getRecordedWorkSeconds(),
-                activity.getEffectiveTimeSeconds() != null);
+                activity.getEffectiveTimeSeconds() != null,
+                // Il record, deciso sull'account intero dalla stessa query dello storico e della
+                // cartolina (al massimo quattro righe): una query in piu' per pagina, non per riga. Il
+                // record e' un fatto del posto di questa corsa fra tutte le altre, non della sua riga.
+                activityQueries.personalBests(userId).get(activity.getId()));
     }
 
     /**

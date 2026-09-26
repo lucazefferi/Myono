@@ -3,14 +3,8 @@ package app.hybrx.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,6 +29,11 @@ import org.junit.jupiter.api.Test;
  * bottone, si ordinano per specificità e poi per posizione, e si guarda chi vince. Che è quello che
  * fa il browser.
  *
+ * <p>Dal 26/09 la cascata la calcola {@link Cascade}, con la catena vera degli antenati del bottone,
+ * e guarda anche il segno dentro: prima un selettore con un antenato faceva fallire la prova, e il
+ * segno si poteva ricolorare con una regola che non nominava il bottone (verifica delle prove del
+ * taglio 5: {@code .history-tile svg.ico} nell'accento pieno restava verde).
+ *
  * <p>Il riposo e il passaggio del dito sono due domande diverse e si chiedono tutte e due:
  * {@code .orb-x:hover} pesa 0-2-0, più di quanto pesasse ciascuna delle due regole giuste, e su un
  * telefono lo stato {@code :hover} resta appiccicato dopo il tocco.
@@ -49,201 +48,37 @@ import org.junit.jupiter.api.Test;
  */
 class ShareIsAlwaysColouredTest {
 
-    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
-
-    /** I due bottoni, con le classi che portano nel markup. */
-    private static final List<Set<String>> BOTTONI = List.of(
-            Set.of("rbtn", "orb-x", "history-share"),
-            Set.of("rbtn", "orb-x", "session-share"));
+    /** I due bottoni, con le classi e gli antenati che portano nel markup. */
+    private static final List<List<Cascade.El>> BOTTONI = List.of(
+            Cascade.chain("html", "body", "main.app-shell", "div#workout-history", "ul.record-list",
+                    "li.record-tile.history-tile", "div.history-tools", "button.rbtn.orb-x.history-share"),
+            Cascade.chain("html", "body", "main.app-shell", "section#last-session.card.last-session", "div.last-session-block",
+                    "div.card-head", "div.card-title-row", "button.rbtn.orb-x.session-share"));
 
     @Test
     @DisplayName("il comando condividi vince con l'accento da leggere, da fermo e sotto al dito")
     void theShareCommandKeepsTheAccent() throws IOException {
-        List<Regola> regole = regoleCheAssegnanoIlColore(senzaCommenti(Files.readString(CSS,
-                StandardCharsets.UTF_8)));
-        assertThat(regole).as("il foglio ha regole che assegnano un colore").isNotEmpty();
-
-        for (Set<String> bottone : BOTTONI) {
+        Cascade css = Cascade.app();
+        for (List<Cascade.El> bottone : BOTTONI) {
+            String nome = bottone.get(bottone.size() - 1).classes().toString();
             for (boolean sottoIlDito : new boolean[] {false, true}) {
-                Regola vincitrice = vincitrice(regole, bottone, sottoIlDito);
-                assertThat(vincitrice)
-                        .as("%s%s: nessuna regola gli dà un colore", bottone,
-                                sottoIlDito ? " (hover)" : "")
-                        .isNotNull();
-                assertThat(vincitrice.colore())
-                        .as("%s%s: vince «%s», che non è l'accento da leggere", bottone,
-                                sottoIlDito ? " (hover)" : "", vincitrice.selettore())
-                        .isEqualTo("var(--accent-text)");
+                Cascade.Context dove = new Cascade.Context(360, true, sottoIlDito);
+                Cascade.Winner vincitrice = css.winner(bottone, "color", dove);
+                assertThat(vincitrice).as("%s%s: nessuna regola gli dà un colore", nome,
+                        sottoIlDito ? " (hover)" : "").isNotNull();
+                assertThat(vincitrice.value()).as("%s%s: vince «%s», che non è l'accento da leggere", nome,
+                        sottoIlDito ? " (hover)" : "", vincitrice.selector()).isEqualTo("var(--accent-text)");
+
+                // Il segno dentro: eredita dal bottone, o si colora con lo stesso gettone.
+                List<Cascade.El> segno = new ArrayList<>(bottone);
+                segno.add(Cascade.El.of("svg.ico"));
+                Cascade.Winner delSegno = css.winner(segno, "color", dove);
+                assertThat(delSegno == null || List.of("var(--accent-text)", "currentColor", "inherit")
+                        .contains(delSegno.value()))
+                        .as("%s%s: il segno lo colora «%s»", nome, sottoIlDito ? " (hover)" : "",
+                                delSegno == null ? null : delSegno.selector() + " { color: " + delSegno.value() + " }")
+                        .isTrue();
             }
         }
-    }
-
-    /** Una regola che assegna un colore: il selettore così com'è scritto, e dove sta. */
-    private record Regola(String selettore, String colore, int specificita, int posizione) {
-    }
-
-    /**
-     * Chi vince: specificità, e a parità la posizione nel foglio.
-     *
-     * <p>Le regole con uno stato che non è quello chiesto non partecipano — {@code :active} e
-     * {@code :focus-visible} rispondono ad altre domande.
-     */
-    private static Regola vincitrice(List<Regola> regole, Set<String> classi, boolean sottoIlDito) {
-        Regola migliore = null;
-        for (Regola regola : regole) {
-            boolean haHover = regola.selettore().contains(":hover");
-            if (haHover && !sottoIlDito) {
-                continue;
-            }
-            if (regola.selettore().contains(":active")
-                    || regola.selettore().contains(":focus")) {
-                continue;
-            }
-            if (!combacia(regola.selettore().replace(":hover", ""), classi)) {
-                continue;
-            }
-            if (migliore == null || regola.specificita() > migliore.specificita()
-                    || (regola.specificita() == migliore.specificita()
-                        && regola.posizione() > migliore.posizione())) {
-                migliore = regola;
-            }
-        }
-        return migliore;
-    }
-
-    /**
-     * Se un selettore semplice si applica a un {@code <button>} con quelle classi.
-     *
-     * <p>Semplice: nessun combinatore. Un selettore con un antenato che nomina una di quelle classi
-     * <b>fa fallire il test</b> invece di essere saltato in silenzio — è una regola che potrebbe
-     * vincere, e saltarla renderebbe questo controllo verde su un foglio in cui il colore è di
-     * nuovo sbagliato. Lo stesso per una pseudo-classe che non si sa valutare.
-     */
-    private static boolean combacia(String selettore, Set<String> classi) {
-        String s = selettore.trim();
-        boolean parlaDiNoi = classi.stream().anyMatch(c -> s.contains("." + c));
-        if (s.matches(".*[ >+~].*")) {
-            assertThat(parlaDiNoi)
-                    .as("«%s» ha un antenato e nomina il bottone: questo test non lo sa valutare,"
-                            + " e saltarlo lo renderebbe verde su un colore sbagliato", s)
-                    .isFalse();
-            return false;
-        }
-        // Il resto è un compound: un nome di elemento facoltativo, poi classi, attributi e
-        // pseudo-classi.
-        Matcher m = Pattern.compile("^([a-zA-Z][\\w-]*)?((?:[.\\[:][^.\\[:]*)*)$").matcher(s);
-        if (!m.matches()) {
-            assertThat(parlaDiNoi).as("«%s» non si sa leggere", s).isFalse();
-            return false;
-        }
-        String elemento = m.group(1);
-        if (elemento != null && !elemento.equals("button")) {
-            return false;
-        }
-        Matcher pezzo = Pattern.compile("[.\\[:][^.\\[:]*").matcher(m.group(2));
-        while (pezzo.find()) {
-            String p = pezzo.group();
-            if (p.startsWith(".")) {
-                if (!classi.contains(p.substring(1))) {
-                    return false;
-                }
-            } else if (p.equals("[class]")) {
-                continue;               // il bottone ha delle classi
-            } else if (p.equals(":not([class])")) {
-                return false;           // ...quindi questo non lo prende
-            } else if (p.startsWith("[")) {
-                return false;           // altri attributi: il bottone non ne porta
-            } else {
-                assertThat(parlaDiNoi)
-                        .as("«%s» porta la pseudo-classe «%s», che questo test non sa valutare", s, p)
-                        .isFalse();
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /** Le regole che assegnano {@code color}, in ordine di foglio, anche dentro a un {@code @}. */
-    private static List<Regola> regoleCheAssegnanoIlColore(String css) {
-        List<Regola> regole = new ArrayList<>();
-        raccogli(css, 0, regole, new int[] {0});
-        return regole;
-    }
-
-    private static void raccogli(String css, int da, List<Regola> regole, int[] posizione) {
-        int i = da;
-        while (i < css.length()) {
-            int apre = css.indexOf('{', i);
-            if (apre < 0) {
-                return;
-            }
-            String testa = css.substring(i, apre).trim();
-            int chiude = chiusura(css, apre);
-            if (chiude < 0) {
-                return;
-            }
-            String corpo = css.substring(apre + 1, chiude);
-            if (testa.startsWith("@")) {
-                // Una regola annidata: dentro ci sono altre regole, e l'ordine continua.
-                if (corpo.contains("{")) {
-                    raccogli(corpo, 0, regole, posizione);
-                }
-            } else if (!testa.isEmpty()) {
-                posizione[0]++;
-                Matcher colore = Pattern
-                        .compile("(?:^|;)\\s*color\\s*:\\s*([^;]+)").matcher(corpo);
-                if (colore.find()) {
-                    String valore = colore.group(1).trim();
-                    for (String selettore : testa.split(",")) {
-                        regole.add(new Regola(selettore.trim(), valore,
-                                specificita(selettore.trim()), posizione[0]));
-                    }
-                }
-            }
-            i = chiude + 1;
-        }
-    }
-
-    private static int chiusura(String css, int apre) {
-        int livello = 0;
-        for (int i = apre; i < css.length(); i++) {
-            if (css.charAt(i) == '{') {
-                livello++;
-            } else if (css.charAt(i) == '}' && --livello == 0) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    /** Id, poi classi/attributi/pseudo-classi, poi elementi: il conto del browser, in un numero. */
-    private static int specificita(String selettore) {
-        int id = conta(selettore, "#[\\w-]+");
-        String senzaId = selettore.replaceAll("#[\\w-]+", " ");
-        int classi = conta(senzaId, "\\.[\\w-]+|\\[[^\\]]*\\]|:(?!:)[\\w-]+(?:\\([^)]*\\))?");
-        String senzaClassi = senzaId
-                .replaceAll("\\.[\\w-]+|\\[[^\\]]*\\]|:(?!:)[\\w-]+(?:\\([^)]*\\))?", " ");
-        int elementi = conta(senzaClassi, "\\b[a-zA-Z][\\w-]*\\b");
-        return id * 10000 + classi * 100 + elementi;
-    }
-
-    private static int conta(String testo, String regex) {
-        Matcher m = Pattern.compile(regex).matcher(testo);
-        int n = 0;
-        while (m.find()) {
-            n++;
-        }
-        return n;
-    }
-
-    /**
-     * Via i commenti, prima di tutto il resto.
-     *
-     * <p>Questo foglio spiega a parole i selettori che nomina, quindi un commento contiene
-     * selettori veri — e uno di quelli, letto come regola, direbbe qualunque cosa. È la trappola
-     * dei controlli sul testo, e qui morderebbe forte.
-     */
-    private static String senzaCommenti(String css) {
-        return css.replaceAll("(?s)/\\*.*?\\*/", "");
     }
 }

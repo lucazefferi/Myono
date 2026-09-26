@@ -24,6 +24,15 @@
         <p class="eyebrow"
            th:text="${disciplina} + ' · ' + ${when.format(activity.startTime(), 'dd/MM/yyyy HH:mm')}">Running · 01/01/2026 10:00</p>
         <h1 class="page-title" th:text="${activity.title()} ?: ${disciplina}">Easy run</h1>
+        <!--/* Il record, sotto il titolo: la corona con la parola - "mai la coppa da sola" - e la frase
+             intera. Nello storico, a 360 punti, la riga piccola ha posto solo per la parola; qui c'e' la
+             distanza. Tre posti dicevano che il record «si legge aprendo l'allenamento», e questa pagina
+             non lo mostrava (verifiche del 26/09). */-->
+        <p class="activity-record" th:if="${activity.isPersonalBest()}">
+            <span th:replace="~{fragments/icons :: icon('record')}"></span>
+            <span class="activity-record-word" th:text="#{pb.row}">Record</span>
+            <span class="activity-record-what" th:text="#{'pb.title.' + ${activity.personalBest()}}">Your fastest 10 km</span>
+        </p>
     </header>
 
     <!--/* Le caselle sono quelle di prima, le stesse della carta dell'ultima seduta sulla home (una

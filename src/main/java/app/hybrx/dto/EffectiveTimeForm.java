@@ -34,10 +34,26 @@ public record EffectiveTimeForm(String hours, String minutes, String seconds)
 
     /**
      * Se ogni casella è vuota o ha la sua forma. Il testo com'è, senza togliere gli spazi: il campo
-     * del browser non li toglie nemmeno lui, e una forma sola vuol dire anche questo.
+     * del browser non li toglie nemmeno lui, e una forma sola vuol dire anche questo. Solo cifre ASCII:
+     * «+5», «٥» e «５», che {@code Integer.parseInt} leggerebbe, la pagina li ferma, e il server anche.
      */
     public boolean readable() {
         return fits(hours, HOURS) && fits(minutes, SIXTY) && fits(seconds, SIXTY);
+    }
+
+    /**
+     * Il modulo come torna nel flash di un rifiuto: ogni casella tagliata a una cifra più della sua
+     * misura, così una casella illeggibile resta illeggibile, e la sessione non porta quello che è
+     * arrivato - 200.000 caratteri nelle ore tornavano interi nel flash e nel {@code value} della pagina
+     * (verifica del server del taglio 5, B3; la regola di S-201).
+     */
+    public EffectiveTimeForm forTheFlash() {
+        return new EffectiveTimeForm(cut(hours), cut(minutes), cut(seconds));
+    }
+
+    private static String cut(String typed) {
+        return typed == null || typed.length() <= TextLimits.TIME_BOX + 1 ? typed
+                : typed.substring(0, TextLimits.TIME_BOX + 1);
     }
 
     /**

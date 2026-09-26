@@ -12,7 +12,8 @@ import java.util.UUID;
  * file path or the content hash (spec §4.4).
  *
  * @param status       current state, whose lower case names the row's state class
- *                     ({@code job-state-running}) and its message key
+ *                     ({@code job-state-running}) and its message key, unless the job has an
+ *                     activity: that row says «Vedi attività», with {@code job-state-open}
  * @param errorMessage what the job recorded when it failed: a message key (see {@link #errorKey()})
  * @param activityId   the workout created, once the job succeeds
  * @param active       still pending or running: the fragment keeps polling while any job is

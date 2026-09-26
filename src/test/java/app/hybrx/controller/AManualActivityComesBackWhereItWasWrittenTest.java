@@ -103,6 +103,26 @@ class AManualActivityComesBackWhereItWasWrittenTest {
         assertThat((Map<String, Object>) refused.getFlashMap()).containsEntry("manualError", "manual.error.duration");
     }
 
+    /**
+     * <b>Salvata dallo storico, lo storico dice che cosa e' venuto fuori</b> (verifica delle prove, V22):
+     * il riquadro con il passo, la velocita' e le calorie - <i>«il box deve restituire la velocita' media e
+     * calcolare il dispendio calorico»</i> - dal taglio sta anche li', e nessuna prova lo rendeva. Il giro
+     * intero: il salvataggio per HTTP, il suo flash, lo storico reso con quel flash.
+     */
+    @Test
+    @DisplayName("salvata dallo storico, lo storico mostra il passo, la velocita' e le calorie")
+    void aSaveFromTheHistoryShowsWhatItCameTo() throws Exception {
+        when(manual.record(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
+                new ManualEffort.Effort(new java.math.BigDecimal("351"), 368, 42.0)));
+        Map<String, Object> flash = send(walk("/sessions")).getFlashMap();
+
+        String box = TemplatePages.element(history(flash), "class=\"manual-entry-body\"");
+        assertThat(box).contains("Attività registrata").contains("Passo medio 5:51 /km")
+                .contains("Velocità media").contains("368 kcal");
+        assertThat(TemplatePages.element(history(Map.of()), "class=\"history-commands\""))
+                .as("e senza salvataggio niente riquadro").doesNotContain("manual-entry-body");
+    }
+
     @Test
     @DisplayName("senza back, o con un indirizzo che non e' in lista, si torna sulla home come prima")
     void anythingElseIsTheHome() throws Exception {
@@ -138,6 +158,34 @@ class AManualActivityComesBackWhereItWasWrittenTest {
         assertThat((Map<String, Object>) send(walk("/sessions")).getFlashMap())
                 .as("un salvataggio riuscito non riapre il foglio con i valori: la conferma e' il riquadro")
                 .doesNotContainKey("manualTyped");
+    }
+
+    /**
+     * <b>Il flash di un rifiuto non porta tutto quello che arriva</b> (verifica del server, B3, e la regola
+     * di S-201): la descrizione e le zone andavano nella sessione così com'erano arrivate. Tagliate prima
+     * del flash: le parole alla misura del campo, le zone a quelle che il foglio conosce, ogni altra
+     * casella a poche cifre - il foglio le mostra, e un valore così resta rifiutato.
+     */
+    @Test
+    @DisplayName("un rifiuto mette nel flash il modulo tagliato alla misura del foglio")
+    void aRefusalCarriesABoundedForm() throws Exception {
+        refuses("manual.error.duration");
+        MockHttpServletRequestBuilder huge = post("/activities/manual").param("back", "/sessions")
+                .param("sport", "S".repeat(50_000)).param("distanceKm", "9".repeat(50_000))
+                .param("distanceM", "300").param("durationH", "1".repeat(50_000)).param("durationMin", "5")
+                .param("description", "x".repeat(200_000));
+        for (int i = 0; i < 2_000; i++) {
+            huge = huge.param("areas", i % 2 == 0 ? "LEGS" : "ZONA-" + i);
+        }
+        ManualActivityForm typed = (ManualActivityForm) send(huge).getFlashMap().get("manualTyped");
+
+        assertThat(typed.description()).hasSize(app.hybrx.dto.TextLimits.MANUAL_ACTIVITY_DESCRIPTION);
+        assertThat(typed.areas()).as("solo le zone che il foglio conosce, una volta").containsExactly("LEGS");
+        for (String box : new String[] {typed.sport(), typed.distanceKm(), typed.durationH()}) {
+            assertThat(box.length()).as("una casella tagliata").isLessThanOrEqualTo(ManualActivityForm.BOX);
+        }
+        assertThat(typed.distanceM()).isEqualTo("300");
+        assertThat(typed.durationMin()).isEqualTo("5");
     }
 
     /**
