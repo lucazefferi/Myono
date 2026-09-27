@@ -22,7 +22,7 @@ import java.util.List;
 /** Summary-only native workouts. Device input is untrusted and never supplies the owner or load. */
 public record HealthWorkoutUpload(
         @NotBlank @Size(max = 36) String ticket,
-        // See HealthStepsUpload: consent is asserted per upload and recorded per scope.
+        // See HealthStepsUpload: asserted per upload, and checked against the consent kept per scope.
         @NotNull @AssertTrue Boolean consent,
         @NotBlank @Pattern(regexp = "HEALTHKIT|HEALTH_CONNECT") String provider,
         @NotNull @Size(min = 1, max = 100) List<@NotNull @Valid Workout> workouts) {

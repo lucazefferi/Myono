@@ -43,6 +43,16 @@ public class HealthConsentService {
     }
 
     /**
+     * Whether the phone may be read now: every reading agreed to, to the text of today. Asked by the
+     * start of a read ({@code POST /api/health/context}), which a page drawn before a withdrawal on
+     * another device can still call (taglio 9, D6).
+     */
+    @Transactional(readOnly = true)
+    public boolean mayRead(UUID userId) {
+        return state(userId).complete();
+    }
+
+    /**
      * The athlete said yes, to every reading, in the dialogue that names them all.
      *
      * <p>Written at the moment of the answer rather than at the first upload. An agreement that is

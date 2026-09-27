@@ -25,7 +25,7 @@ import app.hybrx.repository.AccountResetRepository;
  * every table that hangs off {@code users} is either cleared or named here as deliberately kept,
  * with the reason.
  */
-class AccountResetTest {
+public class AccountResetTest {
 
     /**
      * Ogni tabella che pende direttamente da {@code users}, letta dalle migrazioni.
@@ -51,7 +51,12 @@ class AccountResetTest {
         return app.hybrx.EveryTableGoesWithTheAccountTest.directlyUnderUsers();
     }
 
-    private static final List<String> DELIBERATELY_KEPT = List.of(
+    /**
+     * Le tabelle tenute di proposito. Pubblica perché la leggono altre due prove invece di riscriverla
+     * (taglio 9, 27/09): {@code TheResetKeepsWhatItPromisesIT}, che le guarda intatte dopo il reset su
+     * PostgreSQL, e {@link TheResetSaysWhatItErasesTest}, che le cerca nella frase di quello che resta.
+     */
+    public static final List<String> DELIBERATELY_KEPT = List.of(
             // The spending ledger. The daily cap is counted from it, so clearing it would make this
             // button a way of buying a fresh allowance.
             "ai_calls",

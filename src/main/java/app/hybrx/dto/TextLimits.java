@@ -143,6 +143,11 @@ public final class TextLimits {
      * testo dal 26/09 (taglio 6): in un campo numerico «62,5» diventava 625 ({@code BodyWeightField}).
      */
     public static final int BODY_WEIGHT = 6;
+    /**
+     * L'altezza e le tre circonferenze del profilo come si scrivono: «168,50» al massimo. Campi di testo
+     * dal 27/09 (taglio 9, D2): in un campo numerico «168,5» diventava 1685 ({@code BodyMeasureField}).
+     */
+    public static final int BODY_MEASURE = 6;
 
     // ---------- gare e storico ----------
 

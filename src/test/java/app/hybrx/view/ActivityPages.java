@@ -63,7 +63,7 @@ public final class ActivityPages {
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
             controller = new ActivityController(queries, activities, dashboard, telemetry, current, strava);
             mvc = MockMvcBuilders.standaloneSetup(controller)
-                    .setControllerAdvice(new GlobalMvcExceptionHandler())
+                    .setControllerAdvice(new GlobalMvcExceptionHandler(app.hybrx.controller.LayoutModels.anonymous()))
                     .build();
         }
 

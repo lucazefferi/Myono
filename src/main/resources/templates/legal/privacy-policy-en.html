@@ -64,7 +64,7 @@
             </p>
             <p>
                 For anything about this notice or about your data, write to
-                <a href="mailto:info@hybrx.it">info@hybrx.it</a>. We answer within one month, as the
+                <a href="mailto:info@hybrx.it" th:href="'mailto:' + ${privacyEmail}" th:text="${privacyEmail}">info@hybrx.it</a>. We answer within one month, as the
                 GDPR requires, and usually sooner.
             </p>
             <p>
@@ -133,8 +133,9 @@
                 read while the application is closed. Steps and sleep are kept for twelve months, and older
                 ones are deleted by themselves every night; imported workouts are activities, and stay like
                 the others. Within the twelve months imports remain until you erase the relevant source
-                in Connections, reset your data or delete your account; erasing a source also withdraws
-                its consent, and the next reading asks you again. Revoking phone permission stops future
+                with “Delete imported data” in Connections, reset your data or delete your account;
+                deleting the imported data also withdraws their consents, and the next reading asks you
+                again. Revoking phone permission stops future
                 reads but does not delete previous imports.
             </p>
 
@@ -306,8 +307,10 @@
                     summaries stay.</li>
                 <li><strong>"Keep me signed in": 30 days.</strong> The cookie that keeps you signed in
                     expires after thirty days and is invalidated when you sign out.</li>
-                <li><strong>On account deletion: immediately.</strong> Account, activities, telemetry, the
-                    coach's memory, conversations and your profile photo are deleted. It cannot be
+                <li><strong>On account deletion: immediately.</strong> The account and all your data
+                    are deleted: activities and telemetry, workouts and schedules, meals, weigh-ins and
+                    check-ups, steps, nights and workouts from the phone with their consents, races,
+                    injuries and records, conversations, the coach's memory and your profile photo. It cannot be
                     undone and there is no bin to recover them from.</li>
                 <li><strong>What has already been sent to the provider in section 5</strong> is not
                     deleted from here: the provider keeps it for the time set in its contract with us,
@@ -329,7 +332,7 @@
             </p>
             <p>
                 To exercise access, portability, restriction, objection or any other right, write to
-                <a href="mailto:info@hybrx.it">info@hybrx.it</a>: we answer
+                <a href="mailto:info@hybrx.it" th:href="'mailto:' + ${privacyEmail}" th:text="${privacyEmail}">info@hybrx.it</a>: we answer
                 within one month, as art. 12 GDPR requires.
             </p>
             <p>

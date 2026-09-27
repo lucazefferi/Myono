@@ -204,9 +204,11 @@ class BrandLookTest {
 
         for (String page : new String[] {"auth/login", "auth/register",
                 "error/403", "error/404", "error/500"}) {
+            // Le pagine d'errore lo portano solo per chi non ha fatto l'accesso (th:unless): con
+            // l'accesso la barra c'e', con il marchio (taglio 9, D1).
             assertThat(read(Path.of("src/main/resources/templates/" + page + ".html")))
-                    .as("%s has no top bar, so the logo goes in its hero", page)
-                    .contains("<h1 class=\"brand\">")
+                    .as("%s has no top bar for whoever reaches it signed out, so the logo goes in its hero", page)
+                    .containsPattern("<h1 class=\"brand\"[\\s>]")
                     .contains("~{fragments/brand :: mark}");
         }
 

@@ -63,7 +63,14 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
 
     private record Read(MockHttpSession session, JsonNode context) {}
 
+    /**
+     * Il sì alla conferma, poi il biglietto. Il sì prima: dal taglio 9 (27/09, D6) il consenso è il
+     * cancello della lettura, e senza il contesto risponde 409 {@code CONSENT} - prima un caricamento
+     * scriveva da sé il consenso che mancava, e queste prove non lo davano mai.
+     */
     private Read context(CurrentUserPrincipal who) throws Exception {
+        mvc.perform(post("/api/health/consent").with(user(who)).with(csrf()))
+                .andExpect(status().isNoContent());
         var result = mvc.perform(post("/api/health/context")
                         .with(user(who)).with(csrf()))
                 .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
@@ -127,8 +134,10 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
         // Gli attributi della carta di oggi: una lettura sola, una conferma sola, un comando per
         // cancellare tutto. La carta di prima (un consenso e un bottone per ambito) non c'e' piu'
         // dal 21/09, e questa prova la cercava ancora: la CI era rossa per questo (S-002).
+        // Dal taglio 9 (27/09, D5) la cancellazione non e' piu' una conferma della carta ma un modulo
+        // vero in un foglio, fuori dalla carta: data-health-confirm non c'e' piu'.
         assertThat(response).contains("data-health-card", "data-health-sync-root",
-                "data-health-sync", "data-health-consent-dialog", "data-health-confirm",
+                "data-health-sync", "data-health-consent-dialog",
                 "href=\"/css/health-sync-", "src=\"/js/health-sync-");
         assertThat(response).doesNotContain("??health.");
     }
@@ -149,6 +158,28 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.removed").value(0));
         mvc.perform(get("/api/health/steps").with(user(first)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].steps").value(1234));
+    }
+
+    /**
+     * «Elimina i dati importati» dalla pagina, il modulo vero del taglio 9 (D5, 27/09): cancella solo i
+     * dati di chi lo manda, e torna alla pagina.
+     */
+    @Test
+    void theFormOnThePageErasesOnlyTheSendersData() throws Exception {
+        var read = context(first);
+        mvc.perform(upload(read, first, body(read, 1234))).andExpect(status().isOk());
+
+        mvc.perform(post("/connections/phone/erase").with(user(second)).with(csrf()))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/connections"));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM health_daily_steps WHERE user_id = ?",
+                Integer.class, first.userId())).as("i passi della prima, dopo l'invio della seconda").isEqualTo(1);
+
+        mvc.perform(post("/connections/phone/erase").with(user(first)).with(csrf()))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/connections"));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM health_daily_steps WHERE user_id = ?",
+                Integer.class, first.userId())).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM health_consents WHERE user_id = ?",
+                Integer.class, first.userId())).as("e i consensi, ritirati").isZero();
     }
 
     @Test

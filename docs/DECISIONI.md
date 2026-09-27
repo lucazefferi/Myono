@@ -328,6 +328,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-21 — Il pilota mobile rimesso in piedi: dove abita, chi ha acconsentito, chi firma
 - 2026-09-21 — La metà iOS del pilota non ha mai compilato
 - 2026-09-21 — Una Sync sola, e che parta anche da sé
+- 2026-09-27 (3) — Prima dell'account, i difetti: il consenso alla salute che una pagina aperta ridava, «Elimina i dati importati» morto senza script, le pagine d'errore che non sapevano chi le guardava, la virgola e i rifiuti del profilo
 - 2026-09-21 — L'APK di debug sta anche su una release, perche' uno zip non si installa
 - 2026-09-21 — La prima prova sul telefono, e le quattro cose che ha trovato
 - 2026-09-21 — Il ponte dice cosa sa fare, perché da qui non si vede
@@ -23168,3 +23169,126 @@ per guardarlo sono state tolte.
 il cui foglio è passato di pagina si perde senza frase; la correzione di un record tolto in un'altra scheda torna
 alla carta muta; un risultato di oltre 24 ore blocca il salvataggio del suo foglio (una query in lettura per Luca);
 il doppio tocco a 60 ms che in locale finisce sul microfono della barra, che riguarda tutta l'app.
+
+## 2026-09-27 (3) — Prima dell'account, i difetti: il consenso alla salute che una pagina aperta ridava, «Elimina i dati importati» morto senza script, le pagine d'errore che non sapevano chi le guardava, la virgola e i rifiuti del profilo
+
+Il primo passo del taglio 9 (l'account: `/profile`, `/connections`, `/privacy`, le pagine d'errore, il cassetto;
+DA-FARE §23, `docs/lavoro/mock-mobile/PIANO.md`), **con il metodo semplice** deciso da Luca il 26/09 per 8 e 9: un
+piano, una critica sola accolta per intero (`piano-account-decisioni` del lavoro: vince la richiesta scritta, la
+scelta più conservativa, niente di quello che riguarda il consenso ai dati della salute resta aperto, mai le tre
+azioni che non si annullano sui dati di Giulia), prima i difetti, poi il ridisegno. Il piano era scritto su
+`f743f5e`; i tagli 7 e 8 non hanno toccato queste pagine, e vale com'era. Ogni difetto ha una prova vista rossa: sul
+codice di prima dove la prova non chiede un'interfaccia nuova (il consenso, la cancellazione a metà, il `.FIT` a metà,
+la seconda cancellazione, le frasi), togliendo la correzione nella copia di lavoro per le altre (il registro è
+`account-difetti-rosso.log` del lavoro). Le prove d'integrazione girano su PostgreSQL, con due transazioni
+intrecciate che si aspettano sul lucchetto e mai su un'attesa scelta a occhio.
+
+**Prima, e ora.**
+- **Un consenso ai dati della salute ritirato lo ridava una pagina rimasta aperta** (D6, con la critica E1-E4). Il
+  server accettava un caricamento con `consent: true` nel corpo e lo registrava con un `INSERT … ON CONFLICT`, senza
+  guardare se il consenso c'era ancora: la home rimasta aperta nell'app, al primo ritorno in primo piano, rileggeva il
+  telefono e **riscriveva il consenso** che l'atleta aveva appena ritirato da un altro dispositivo, con «Elimina i dati
+  importati» o con «Ricomincia da zero». Lo stesso faceva il collegamento rapido che dà il permesso del telefono, che
+  partiva senza la conferma. E un consenso al testo di prima (S-130) bastava. Ora il consenso tenuto dal server è il
+  cancello: `POST /api/health/context` risponde `409 CONSENT` senza i tre consensi al testo di oggi, e ogni caricamento
+  comincia con `UPDATE health_consents SET last_read_at … WHERE … AND text_version >= 2` - zero righe, 409 e niente
+  scritto. Il ramo che scriveva il consenso non c'è più. **E chi cancella lo toglie per primo** (E1): toglieva prima i
+  dati e poi il consenso, e la `DELETE` dei passi non vedeva le righe di un caricamento non ancora chiuso - restavano,
+  sotto un consenso ritirato; ora il caricamento tiene la riga del consenso dal primo passo, la cancellazione la
+  aspetta e poi porta via anche quello che ha scritto (`AWithdrawnConsentIsNotGivenBackIT`, cinque casi, con le due
+  transazioni intrecciate per la cancellazione dei dati e per il reset; sul codice di prima 5 su 5 rossi: 200 invece
+  di 409, e i passi rimasti). Lo script legge il corpo del 409 prima di tutto: `CONSENT` è «chiedi di nuovo» - la
+  pagina smette di crederci, il prossimo tocco apre la conferma, la lettura all'apertura non riparte -, il resto è la
+  lettura scaduta. Il permesso del telefono passa dalla conferma quando il consenso non c'è.
+- **«Elimina i dati importati» si faceva a metà** (D10): tre servizi, tre transazioni; se il terzo falliva, allenamenti
+  e passi erano andati e le notti con il loro consenso restavano, sotto «qualcosa è andato storto». Ora
+  `PhoneImports.eraseAll`, una transazione (`ThePhoneErasureIsOneTransactionIT`, rossa sul codice di prima: i passi
+  cancellati a metà).
+- **«Elimina i dati importati» era morto senza script, e mancava a chi aveva i dati** (D5, con E5). Era un
+  `type=button` con `fetch(DELETE)`; e compariva solo con un consenso al testo di oggi. Giulia sull'app di prova ha 21
+  giorni di passi, 21 notti e nessun consenso registrato: la pagina le diceva di usare «Elimina i dati importati», e il
+  bottone non c'era. In produzione succede a chi ha dati arrivati prima della V91 o un consenso al testo di prima. Ora
+  la riga c'è quando c'è qualcosa da cancellare o un consenso di qualunque testo da ritirare (una query, quattro
+  `EXISTS` sugli indici dell'atleta), il comando è un modulo vero (`POST /connections/phone/erase`, CSRF, cinque al
+  minuto) in un foglio che il server manda aperto da `?elimina-dati`, e il redirect torna con la frase in vista. **Anche
+  a pilota spento** (la critica): cancellare non legge niente e non costa niente, e il ritiro di un consenso dell'art. 9
+  non dipende da un interruttore del gestore. L'API `DELETE /api/health/imports` resta, contratto di APP-MOBILE, dietro
+  il pilota. `ErasingThePhoneDataWorksWithoutAScriptTest`, e in `HealthSyncIT` il modulo che non cancella i dati di
+  un'altra atleta.
+- **Un `.FIT` a metà sopravviveva a «Ricomincia da zero»** (D9, con E6). L'importazione non toccava la riga del suo
+  lavoro, e un reset che arrivava a metà cancellava lavori e attività senza vedere quella non ancora chiusa. Ora
+  l'importazione prende la riga del lavoro (`FOR SHARE`) per prima e non importa niente se non c'è più; il reset
+  toglie **`health_consents` e `import_jobs` per primi**, i due cancelli, e aspetta. Con le sedute pianificate prima
+  dei lavori, come era, l'importazione che chiude la seduta del giorno e il reset che la teneva sotto lucchetto erano
+  un deadlock: **sul codice di prima la IT lo ha trovato così** («deadlock detected», cioè un 500 su «Ricomincia da
+  zero»), prima ancora dell'allenamento sopravvissuto (`AnImportDoesNotOutliveTheResetIT`, con una seduta pianificata
+  nel giorno del file). Il default del piano (T9-D17: si fa se la IT regge senza un'attesa come unico sostegno) è
+  quindi preso: si fa.
+- **La seconda richiesta di «Elimina l'account» finiva su «Non trovato», o su un 500** (D8, con E10). Senza script il
+  doppio tocco manda due richieste: la seconda chiedeva il profilo di un account appena cancellato
+  (`NotFoundException`); due che passavano la password insieme arrivavano tutte e due alla `DELETE`, e la seconda
+  trovava zero righe (`StaleStateException`, un 500 dopo una cancellazione riuscita). Ora «non c'è più» è un esito
+  (`GdprService.Deletion.ALREADY_GONE`, e la riga si cancella con una `DELETE` che conta): tutte e due all'accesso con
+  «Il tuo account e tutti i dati sono stati eliminati», e Strava non si chiama per niente
+  (`ASecondDeletionLandsOnTheSignInTest`, `TwoDeletionsOfOneAccountIT`, rosse sul codice di prima).
+- **Un gettone CSRF rifiutato, per chi ha l'accesso, diceva «Non trovato»** (E7). La sicurezza manda il rifiuto a
+  `/error/403`, e nessuno serviva quell'indirizzo: sull'app di prova, con Giulia, un invio senza gettone rispondeva
+  404 «Non trovato» (misurato su un invio che il server rifiuta e che non cambia niente). È il caso della pagina
+  rimasta aperta prima di un nuovo accesso fatto in un'altra scheda, e poi uno dei tre bottoni che non si annullano:
+  niente cancellato, e la pagina sbagliata. Ora `ForbiddenPageController` rende «Accesso negato» con il 403;
+  `TheErasuresNeedTheTokenIT` prova le tre azioni senza gettone con una sessione vera (niente cancellato) e la pagina.
+- **Le pagine d'errore non sapevano chi le guardava** (D1). Giulia (scuro, tiffany) su un indirizzo che non c'è: la
+  pagina rosa e senza `data-theme` (chi ha il chiaro la vedeva scura), il cassetto con «MENU» e senza la foto né «Uso di
+  oggi», il selettore del colore con un bottone invece di otto, e il marchio due volte. I metodi `@ModelAttribute` degli
+  advice non girano per un gestore d'eccezione. Ora `GlobalMvcExceptionHandler` chiede il modello a `LayoutModel`, che
+  chiama gli stessi metodi degli advice: tutto per i 4xx, dentro un `try` che al primo errore tiene quello che ha; **sul
+  500 niente database** (il profilo può essere proprio quello che si è rotto, e con il pool esaurito ogni 500 ne
+  raddoppierebbe l'attesa): il tema e il colore dal cookie che `ThemeAdvice` tiene allineato, il nome dal principal. Il
+  marchio grande solo per chi non ha fatto l'accesso; i tre commenti che dicevano «This page has no bar» sono
+  corretti (`AnErrorPageWearsTheAthletesLookTest`, rossa togliendo il riempimento; `PageHeadingTest` e `BrandLookTest`
+  riscritte con la ragione vera: l'h1 si conta sulla pagina resa, con e senza accesso).
+- **La virgola nel profilo** (D2; DA-FARE §23). Peso, altezza e circonferenze erano `type="number"`: con la tastiera
+  vera a 360, «62,5» nel peso diventava 625 e tornava con «Inserisci un peso tra 25 e 400 kg» - il motivo sbagliato;
+  «168,5» 1685, «80,5» 805; e dal codice «39,5» diventava 395, valido, salvato nel profilo e come pesata di oggi. Ora
+  sono di testo con `inputmode="decimal"` e la forma del server come `pattern` (`BodyWeightField` per il peso,
+  `BodyMeasureField` per altezza e circonferenze, con il loro limite in `TextLimits`), il valore scritto come si legge
+  («62», non «62.00»), e il server guarda la forma prima del numero (`ProfileNumbers`): «٦٢», «+62», «6.25e1» sono
+  rifiutati con «Scrivi un numero come 62,5.». La scala resta nelle annotazioni di `ProfileForm`. **L'iscrizione non si
+  tocca** (la sua virgola è del taglio 10). `TheProfileTakesACommaTest`.
+- **I rifiuti del profilo non si vedevano** (D3). Il peso rifiutato con la frase 1.093 punti sopra lo schermo; la
+  password attuale sbagliata con la frase a 2.540 punti dall'alto; dal codice, «Ricomincia da zero» con la password
+  sbagliata tornava con la frase **dentro a una piega chiusa** in fondo alla pagina - il rifiuto di un'azione
+  irreversibile non si vedeva, e chi riprovava consumava i cinque tentativi del minuto -, e riuscito portava in fondo
+  alla pagina mentre la conferma stava in cima; e ricaricando una pagina resa da un POST si leggeva «Non trovato».
+  Ora ogni rifiuto rimanda (PRG) con la frase in flash e l'ancora della sua carta, la frase porta `data-arrive-here`, la
+  piega del reset arriva aperta, e il reset riuscito torna in cima: la pagina cambia tutta e la conferma sta in cima -
+  la regola *«quando elimino qualcosa non deve riportarmi in cima»* è per una riga tolta da un elenco, qui se ne va
+  tutto quello che la pagina mostrava sotto. **Le password non vanno nel flash** (E9): solo la chiave della frase.
+  `TheProfileRefusalsAreInViewTest`.
+- **Frasi false davanti a un'azione che non si annulla** (D7, con E11). «Ricomincia da zero» elencava sette cose, e il
+  reset ne cancella di più: le pesate, i check-up, le gare e i loro risultati, gli infortuni, i record, i passi e le
+  notti con il loro consenso; «Mantenuti: obiettivi», e le gare e gli obiettivi con una data se ne vanno; la foto, che
+  resta, non c'era. «Elimina l'account» e l'informativa §7 non nominavano i dati della salute. «Elimina i dati
+  importati» diceva «passi e allenamenti», e cancella anche le notti; e la spiegazione della carta diceva che i passi si
+  mostrano e basta, e dal 24/09 li legge anche il coach. Ora le frasi dicono tutto, nei due pacchetti, e
+  `TheResetSaysWhatItErasesTest` le tiene con il codice come `NoteAgeingTest`: ogni tabella che il reset svuota ha la
+  sua parola, e una tabella nuova senza voce fa rosso; quelle tenute di proposito si leggono da
+  `AccountResetTest.DELIBERATELY_KEPT` (rossa sulle frasi di prima, 4 casi su 4). L'indirizzo dei diritti
+  dell'informativa (`info@hybrx.it`, scritto a mano quattro volte nelle pagine legali) viene dalla configurazione
+  (`PRIVACY_EMAIL`, lo stesso indirizzo se non c'è).
+- **E la prova che mancava**: il reset non aveva una prova su un database vero. `TheResetKeepsWhatItPromisesIT`: l'atleta
+  con una riga in ogni tabella, il reset con la password vera, vuote tutte le tabelle dell'elenco e il suo testo in
+  nessuna colonna fuori da quello che resta (le figlie senza `user_id` comprese), intatte quelle tenute di proposito,
+  lo spettatore intero, la cartella dei file sparita. Una regola `[hidden]` morta del cassetto è uscita (D11).
+
+**Cosa resta in memoria dopo «Elimina l'account»**, senza dati personali salvo dove detto, fino alla sua scadenza: il
+fuso (un minuto), i secchi dei limiti chiavati sull'id (al più due ore), i voti illeggibili (un giorno), i giri del
+coach, «illimitato», gli esercizi letti; **e il limitatore dell'accesso chiavato su `IP|email` in chiaro, fino a due
+ore**. Nessuna correzione: sono in memoria, con un tetto e una scadenza, e spariscono al riavvio.
+
+*Non fatto, di proposito* (DA-FARE §23, «In lista dopo i difetti dell'account»): la home che si svuota dentro la
+transazione che cancella (lo schema di S-178, per ogni strada che cancella un'attività); `effectiveMaxHr` con il giorno
+del server; la frase di una cancellazione fallita a metà; il file che arriva mentre la cartella si cancella; la prova
+del gettone con il cookie «mantieni l'accesso»; il reset su un account cancellato altrove; l'API di cancellazione
+dietro il pilota. E D4 - due schede del profilo che si disfano a vicenda - non si corregge qui: è il ridisegno stesso,
+dove ogni foglio scrive le sue colonne.

@@ -1030,6 +1030,12 @@ nuoto da 1500 m come 0,15 m e perdeva un carico con i decimali, il risultato di 
 illeggibile, «1.0» nelle ore della durata che era una pagina 404, i due doppi tocchi che erano una pagina d'errore;
 dopo le verifiche (DECISIONI 2026-09-27 (2)), il doppio tocco su «Salva» del «+» dei record e degli infortuni che
 scriveva due righe anche con lo script.
+**E quelli del taglio 9** (DECISIONI 2026-09-27 (3)): il consenso ai dati della salute ritirato che una pagina
+rimasta aperta ridava, «Elimina i dati importati» che senza script non faceva niente e mancava a chi aveva dati
+senza un consenso al testo di oggi, la cancellazione del telefono fatta a metà, un `.FIT` a metà che sopravviveva
+a «Ricomincia da zero», la seconda cancellazione dell'account su «Non trovato» o su un 500, il gettone CSRF
+rifiutato su «Non trovato», le pagine d'errore senza l'aspetto dell'atleta, la virgola del profilo, i rifiuti del
+profilo fuori schermo, le frasi false davanti al reset e all'eliminazione dell'account.
 Se non si fa: restano in produzione finché il secondo merge non arriva su `main`. In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
@@ -1408,14 +1414,15 @@ da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche
   DECISIONI 2026-09-26 (5)), e dallo stesso giorno il peso di `/weight`, il peso target e i km degli
   obiettivi (`BodyWeightField`, `DisciplineChoice.KM_PATTERN`, DECISIONI 2026-09-26 (10)). Restano
   `type="number"`, dove Chromium in italiano perde la virgola scritta con la tastiera («70,5» diventa
-  705), il peso del corpo dell'iscrizione e del profilo, il peso target dell'iscrizione, i km
-  dell'iscrizione (`onboarding/sports.html`, lo stesso `DisciplineChoice`), le circonferenze, il passo, e
+  705), il peso del corpo dell'iscrizione, il peso target dell'iscrizione, i km
+  dell'iscrizione (`onboarding/sports.html`, lo stesso `DisciplineChoice`), il passo, e
   **il recupero del foglio della scheda e della creazione
   guidata** («1,5» fa 15; nel foglio c'è anche un `step="15"` che un recupero da 20 non rispetta, e che il
   salva del foglio scavalca con `formnovalidate`: il recupero del tracker è di testo dal 26/09,
   `SetFields.REST_PATTERN`). La correzione è la stessa - un campo di testo con
   `inputmode="decimal"`, una forma scritta una volta per la pagina e il server, il rifiuto di quello che
-  non si legge - modulo per modulo, ognuno con il suo limite, e guardata su un telefono vero (Safari su
+  non si legge - modulo per modulo, ognuno con il suo limite (il profilo l'ha avuta il 27/09, taglio 9, D2:
+  peso, altezza e circonferenze, `BodyWeightField` e `BodyMeasureField`), e guardata su un telefono vero (Safari su
   iPhone non è stato provato nemmeno per i carichi). *Se non si fa:* chi scrive la virgola in quei campi
   si ritrova un numero decuplicato, che vede nel campo solo se lo guarda, o un campo che lo ferma sul
   limite senza dire che era la virgola.
@@ -1935,6 +1942,32 @@ Ognuna con il «se non si fa».
   pagina nuova arriva in meno di 30 ms, e il secondo tocco a 60 ms cade sul bottone del microfono che nella pagina
   nuova sta sotto al dito. Con la latenza di un telefono (600 ms) non succede. Riguarda ogni foglio, non il taglio
   8. *Se non si fa:* su una rete molto veloce un doppio tocco su «Salva» porta alla chat.
+
+**In lista dopo i difetti dell'account (9, 27/09)**, letti e non corretti in quel lavoro; ognuna con il «se non si
+fa». Le correzioni sono in DECISIONI 2026-09-27 (3).
+- **La home si svuota dentro la transazione che cancella** (D10, seconda metà). `ImportCacheInvalidator` pulisce la
+  cache della home a un `ActivityRemovedEvent` con un `@EventListener`, non dopo il commit: una home resa in quello
+  stesso istante si riempie dalle righe che stanno per sparire, per un quarto d'ora al più. È lo schema di S-178, e
+  tocca ogni strada che cancella un'attività, non solo questa. *Se non si fa:* per un quarto d'ora la home può
+  mostrare un allenamento appena cancellato.
+- **L'età della frequenza massima stimata usa il giorno del server** (`effectiveMaxHr`, `LocalDate.now()`): sbaglia
+  di un anno per poche ore attorno al compleanno. *Se non si fa:* per qualche ora l'anno del compleanno la stima è
+  di un battito.
+- **Una cancellazione dell'account fallita a metà dice «Qualcosa è andato storto»** (critica al piano): Strava è già
+  scollegato (fuori dalla transazione) e i `.FIT` in coda cancellati, le righe restano. Una frase sua («Non è stato
+  eliminato niente dei tuoi dati; Strava è stato scollegato») è una pagina in più. *Se non si fa:* nel caso raro in
+  cui il database fallisce l'atleta legge l'errore generico, e riprova.
+- **Un file che arriva mentre la cartella si cancella** (`FitFileStorage.deleteAllFor`, un caricamento in un'altra
+  scheda, o due reset insieme): la cartella non si toglie, la transazione torna indietro e la pagina è un 500. Raro.
+  *Se non si fa:* chi riprova ci riesce.
+- **La prova del gettone con il cookie «mantieni l'accesso»** (critica al piano, §0): la pagina rimasta aperta con
+  la sessione scaduta e il cookie valido. Ferma tutto il `CsrfFilter`, che viene prima di remember-me, e la prova c'è
+  con una sessione vera (`TheErasuresNeedTheTokenIT`); quella con il cookie no. *Se non si fa:* nessuna differenza
+  per l'atleta; manca una prova.
+- **«Ricomincia da zero» su un account cancellato da un altro dispositivo** risponde «Non trovato» (la sessione di
+  quel dispositivo cade al tocco dopo). *Se non si fa:* nel caso raro, una pagina d'errore invece dell'accesso.
+- **`DELETE /api/health/imports` resta dietro il pilota** (a pilota spento risponde 404); il modulo della pagina no.
+  *Se non si fa:* un'app che chiamasse l'API a pilota spento non cancellerebbe; nessuna pagina la chiama.
 
 ---
 

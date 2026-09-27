@@ -263,7 +263,9 @@
        th:if="${#authorization.expression('isAuthenticated()')}"></label>
 
 <aside class="menu-panel" th:if="${#authorization.expression('isAuthenticated()')}">
-    <div class="menu-head">
+    <!--/* Il nome dal profilo, o dal principal quando il profilo non si legge: la pagina del 500 non
+         chiede niente al database (taglio 9, D1), e il cassetto diceva «MENU». */-->
+    <div class="menu-head" th:with="shownName=${athlete != null} ? ${athlete.displayName()} : ${drawerName}">
         <!--/*
           La foto del profilo, e nient'altro del ridisegno che c'era qui: "annulla i commit grafici
           sul menu laterale e rimettilo com'era, lascia solo la foto profilo a vista". Uno span e
@@ -276,15 +278,15 @@
           un 404 a ogni pagina. Senza foto /profile/photo risponde 404, lo script toglie
           l'immagine e resta l'iniziale; senza script, l'iniziale.
         */-->
-        <span class="menu-avatar" th:if="${athlete != null}" aria-hidden="true"><span
-              th:text="${#strings.isEmpty(athlete.displayName())} ? '' : ${#strings.toUpperCase(#strings.substring(athlete.displayName(), 0, 1))}">A</span><img
+        <span class="menu-avatar" th:if="${shownName != null}" aria-hidden="true"><span
+              th:text="${#strings.isEmpty(shownName)} ? '' : ${#strings.toUpperCase(#strings.substring(shownName, 0, 1))}">A</span><img
               class="menu-avatar-photo" th:attr="data-src=@{/profile/photo}" alt="" hidden
               decoding="async" data-hide-on-error></span>
         <!--/* Il nome al posto di "MENU", e solo il nome: "menu sostituiscilo con nome utente, solo
              nome non cognome". La prima parola di come si e' chiamato; "MENU" se non c'e'. */-->
         <span class="menu-title"
-              th:text="${athlete != null and !#strings.isEmpty(#strings.trim(athlete.displayName()))}
-                       ? ${#strings.arraySplit(#strings.trim(athlete.displayName()), ' ')[0]}
+              th:text="${shownName != null and !#strings.isEmpty(#strings.trim(shownName))}
+                       ? ${#strings.arraySplit(#strings.trim(shownName), ' ')[0]}
                        : #{nav.menu}">Menu</span>
         <label for="menu-toggle" class="rbtn menu-close orb-x" th:attr="aria-label=#{nav.close}">
             <span th:replace="~{fragments/icons :: icon('remove')}"></span>

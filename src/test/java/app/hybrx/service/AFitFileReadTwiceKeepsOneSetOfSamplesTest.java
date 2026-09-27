@@ -52,6 +52,7 @@ class AFitFileReadTwiceKeepsOneSetOfSamplesTest {
 
     @BeforeEach
     void setUp() {
+        var jobs = mock(app.hybrx.repository.ImportJobRepository.class);
         FitParser parser = mock(FitParser.class);
         List<ParsedSample> readings = List.of(
                 new ParsedSample(START, 140, 3.0f, 333f, 250, 86, 120f, 0f),
@@ -69,7 +70,8 @@ class AFitFileReadTwiceKeepsOneSetOfSamplesTest {
         events = mock(ApplicationEventPublisher.class);
         importer = new FitImportService(parser, storage, activities, samples,
                 mock(TrainingLoadCalculator.class), users, mock(ImportMetrics.class), events,
-                mock(app.hybrx.repository.ActivityLapRepository.class));
+                mock(app.hybrx.repository.ActivityLapRepository.class), jobs);
+        when(jobs.holdForImport(any(), any())).thenReturn(1L);
     }
 
     private void theWorkoutIs(WriteDisposition disposition) {

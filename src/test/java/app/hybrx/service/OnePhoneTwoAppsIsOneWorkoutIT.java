@@ -52,11 +52,23 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
     private ActivityService activities;
     @Autowired
     private ApplicationEvents events;
+    @Autowired
+    private HealthConsentService consents;
+
+    /**
+     * L'atleta che ha detto sì alla conferma: dal taglio 9 (27/09, D6) il consenso tenuto dal server è il
+     * cancello di ogni caricamento, e prima il caricamento lo scriveva da sé.
+     */
+    private UUID agreed(String tag) {
+        UUID athlete = ItUsers.insert(jdbc, tag);
+        consents.grantAll(athlete, NOW);
+        return athlete;
+    }
 
     @Test
     @DisplayName("Garmin e Strava nello stesso Health Connect: una corsa, rimandata non cambia niente, cancellata non lascia niente")
     void oneRunFromTwoApps() {
-        UUID athlete = ItUsers.insert(jdbc, "due-app");
+        UUID athlete = agreed("due-app");
         HealthWorkoutUpload both = upload(garmin(), stravaApp());
 
         phone.save(athlete, both, window());
@@ -104,7 +116,7 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("con Strava collegato: la corsa di Strava accoglie le due app, e cancellato il telefono torna quella di Strava")
     void theStravaRunKeepsItsOwnNumbers() {
-        UUID athlete = ItUsers.insert(jdbc, "due-app-strava");
+        UUID athlete = agreed("due-app-strava");
         activities.create(athlete, new NewActivity(RAN, "RUNNING", 2700, 2640, 8_030.0, 151, 176, null,
                 null, null, null, null, 610, null, "st-1", "STRAVA"));
 

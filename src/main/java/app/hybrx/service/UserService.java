@@ -156,12 +156,18 @@ public class UserService {
      * address within thirty days, because the series was still in the table and the username
      * resolved to whoever owned it now. Security audit of September 2026, M-2. The email is read
      * before the row goes, because afterwards there is nothing to read it from.
+     *
+     * <p>The row goes with a {@code DELETE} that counts ({@link UserAccountRepository#deleteTheAccountRow}),
+     * not with Hibernate's {@code remove}: a second deletion that waited on the first finds nothing, and
+     * that is an answer rather than a 500 (taglio 9, D8, E10).
+     *
+     * @return true when this call deleted the account, false when it was already gone
      */
     @Transactional
-    public void deleteAccount(UUID userId) {
+    public boolean deleteAccount(UUID userId) {
         users.findById(userId).ifPresent(account ->
                 rememberedDevices.removeUserTokens(account.getEmail()));
-        users.deleteById(userId);
+        return users.deleteTheAccountRow(userId) > 0;
     }
 
     /**
@@ -207,6 +213,15 @@ public class UserService {
     @Transactional(readOnly = true)
     public AthleteProfile getProfile(UUID userId) {
         return AthleteProfile.from(require(userId));
+    }
+
+    /**
+     * The profile, or nothing when the account is gone: for the one caller for which that is an answer
+     * and not an error, the second «Elimina l'account» of a double tap ({@code GdprService}, taglio 9, D8).
+     */
+    @Transactional(readOnly = true)
+    public Optional<AthleteProfile> findProfile(UUID userId) {
+        return users.findById(userId).map(AthleteProfile::from);
     }
 
     @Transactional

@@ -96,8 +96,9 @@ class AvailableInTheAppTest {
                 .contains("hidden");
         assertThat(page)
                 .as("ma quello che la sezione fa si legge lo stesso, passi e allenamenti insieme -"
-                        + " «perché parla solo di passi? a me servono gli allenamenti anche»")
-                .contains("passi e allenamenti");
+                        + " «perché parla solo di passi? a me servono gli allenamenti anche»; e dal"
+                        + " taglio 9 anche le notti, che legge")
+                .contains("passi e le notti degli ultimi sette giorni e gli allenamenti");
         assertThat(commands(page))
                 .as("e il comando è uno solo: «gli allenamenti servono per forza, quindi tanto vale"
                         + " avere una sola Sync»")
@@ -190,15 +191,16 @@ class AvailableInTheAppTest {
         String page = render(context -> {
             context.setVariable("healthEnabled", true);
             context.setVariable("nativeApp", false);
+            context.setVariable("phoneDataToErase", true);
             context.setVariable("healthConsent", new app.hybrx.repository.HealthConsentRepository
                     .State(java.util.Set.of("steps", "workouts"), java.util.Map.of()));
         });
 
-        assertThat(count(page, "data-health-erase")).isEqualTo(1);
-        assertThat(count(page, "data-health-confirm"))
-                .as("e una conferma sola, che nomina tutte e due le letture")
-                .isEqualTo(1);
-        assertThat(page).doesNotContain("data-health-workout-erase");
+        // Dal taglio 9 (27/09, D5) e' un modulo vero, fuori dalla carta, in un foglio che il server manda
+        // aperto: il bottone data-health-erase e la sua conferma nella carta sono usciti.
+        assertThat(count(page, "action=\"/connections/phone/erase\"")).isEqualTo(1);
+        assertThat(page).doesNotContain("data-health-erase").doesNotContain("data-health-confirm")
+                .doesNotContain("data-health-workout-erase");
     }
 
     /**

@@ -69,8 +69,12 @@ public class HealthWorkoutService {
         for (var workout : upload.workouts()) {
             validate(workout, window, seen);
         }
-        // See HealthStepsService: the consent is recorded with the data it was given for.
-        consents.record(userId, HealthConsentRepository.WORKOUTS, java.time.Instant.now());
+        // See HealthStepsService: the consent is the gate, taken before the provider's lock (D6), so a
+        // withdrawal takes the two in the same order and never waits on one while holding the other.
+        if (!consents.readUnderConsent(userId, HealthConsentRepository.WORKOUTS,
+                java.time.Instant.now())) {
+            throw new NoHealthConsent();
+        }
         activities.lockSource(userId, upload.provider());
         if (activities.countFromSource(userId, upload.provider()) + upload.workouts().size()
                 > MAX_STORED_PER_PROVIDER) {
@@ -150,11 +154,11 @@ public class HealthWorkoutService {
      * facile quanto darlo"*. Nominarli tutti e due e' anche la risposta giusta a chi cambia
      * telefono: le importazioni non sono la stessa cosa del telefono da cui sono venute.
      *
-     * <p>Il consenso si ritira una volta: e' uno per ambito, non per provider.
+     * <p>Il consenso lo ritira {@link PhoneImports#eraseAll}, per primo e per tutti e tre gli ambiti, nella
+     * stessa transazione.
      */
     @Transactional
     public long deleteAll(UUID userId) {
-        consents.revoke(userId, HealthConsentRepository.WORKOUTS);
         return activities.deleteAllFromSource(userId, "HEALTHKIT")
                 + activities.deleteAllFromSource(userId, "HEALTH_CONNECT");
     }

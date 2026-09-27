@@ -42,8 +42,11 @@ import jakarta.validation.Validator;
  * mittente: abilitava un bottone e non arrivava da nessuna parte. Il server accettava l'upload che
  * fosse stata spuntata o no, e dopo nessuno poteva dire quando l'atleta avesse acconsentito —
  * mentre l'art. 7(1) chiede al titolare di essere in grado di dimostrarlo, e questi sono dati
- * dell'art. 9. Adesso l'affermazione viaggia con l'upload, il server rifiuta senza, e quello che
- * resta e' la cosa piu' piccola che risponde alla domanda: un atleta, un ambito, un momento.
+ * dell'art. 9. Adesso il consenso si scrive quando l'atleta risponde, quello che resta e' la cosa piu'
+ * piccola che risponde alla domanda - un atleta, un ambito, un momento - e dal taglio 9 (27/09, D6) e'
+ * il cancello di ogni caricamento: una lettura aggiorna un consenso che c'e', al testo di oggi, e senza
+ * non scrive niente. Prima lo scriveva lei se mancava, e una pagina rimasta aperta ridava il consenso
+ * appena ritirato.
  *
  * <p><b>Il tetto.</b> I limiti per richiesta limitano una raffica e non dicono niente di una
  * storia: sei richieste al minuto da cento riepiloghi sono trentaseimila righe l'ora, e ognuna e'
@@ -80,37 +83,61 @@ class HealthConsentAndCeilingTest {
     }
 
     @Test
-    @DisplayName("i passi salvati lasciano dietro il momento in cui l'atleta ha acconsentito")
-    void savingStepsRecordsTheConsent() {
+    @DisplayName("i passi si salvano sotto un consenso che c'e', e ne lasciano il momento")
+    void savingStepsPassesTheGate() {
+        var repository = mock(HealthStepsRepository.class);
+        var service = new HealthStepsService(repository, consents, true);
+        var plan = HealthReadPlan.windows(ZoneId.of("UTC"), NOW);
+        var day = new HealthStepsUpload.Day(plan.get(plan.size() - 1).date(), 4200);
+        when(consents.readUnderConsent(USER, HealthConsentRepository.STEPS, NOW)).thenReturn(true);
+
+        service.save(USER, new HealthStepsUpload("ticket", true, "HEALTHKIT", List.of(day)),
+                "UTC", NOW, plan);
+
+        verify(consents).readUnderConsent(USER, HealthConsentRepository.STEPS, NOW);
+        verify(repository).save(eq(USER), eq("HEALTHKIT"), eq("UTC"), eq(NOW), any());
+    }
+
+    @Test
+    @DisplayName("senza il consenso i passi non si scrivono, anche con consent: true nel corpo")
+    void withoutTheConsentNothingIsWritten() {
         var repository = mock(HealthStepsRepository.class);
         var service = new HealthStepsService(repository, consents, true);
         var plan = HealthReadPlan.windows(ZoneId.of("UTC"), NOW);
         var day = new HealthStepsUpload.Day(plan.get(plan.size() - 1).date(), 4200);
 
-        service.save(USER, new HealthStepsUpload("ticket", true, "HEALTHKIT", List.of(day)),
-                "UTC", NOW, plan);
-
-        verify(consents).record(USER, HealthConsentRepository.STEPS, NOW);
-        verify(repository).save(eq(USER), eq("HEALTHKIT"), eq("UTC"), eq(NOW), any());
+        assertThatThrownBy(() -> service.save(USER,
+                new HealthStepsUpload("ticket", true, "HEALTHKIT", List.of(day)), "UTC", NOW, plan))
+                .isInstanceOf(NoHealthConsent.class);
+        verify(repository, never()).save(any(), any(), any(), any(), any());
     }
 
     @Test
-    @DisplayName("cancellare quello che e' stato importato ritira anche il consenso")
-    void erasingWithdrawsTheConsent() {
-        var repository = mock(HealthStepsRepository.class);
-        new HealthStepsService(repository, consents, true).delete(USER);
+    @DisplayName("cancellare quello che e' stato importato ritira i consensi, per primi")
+    void erasingWithdrawsTheConsentFirst() {
+        var steps = mock(HealthStepsService.class);
+        var sleep = mock(HealthSleepService.class);
+        var workouts = mock(HealthWorkoutService.class);
 
-        verify(repository).deleteForUser(USER);
-        verify(consents).revoke(USER, HealthConsentRepository.STEPS);
+        new PhoneImports(consents, workouts, steps, sleep).eraseAll(USER);
+
+        var order = org.mockito.Mockito.inOrder(consents, workouts, steps, sleep);
+        order.verify(consents).revokeAll(USER);
+        order.verify(workouts).deleteAll(USER);
+        order.verify(steps).delete(USER);
+        order.verify(sleep).delete(USER);
     }
 
     @Test
-    @DisplayName("e lo stesso vale per gli allenamenti, che hanno il loro ambito")
-    void workoutsHaveTheirOwnScope() {
-        workoutService(0).deleteAll(USER);
+    @DisplayName("e un allenamento senza consenso non si scrive, e non prende il lucchetto del provider")
+    void aWorkoutWithoutConsentIsNotWritten() {
+        var activities = mock(ActivityService.class);
+        var service = new HealthWorkoutService(activities, mock(TrainingLoadCalculator.class),
+                mock(UserService.class), mock(ApplicationEventPublisher.class), consents,
+                mock(app.hybrx.repository.ActivityLapRepository.class));
 
-        verify(consents).revoke(USER, HealthConsentRepository.WORKOUTS);
-        verify(consents, never()).revoke(USER, HealthConsentRepository.STEPS);
+        assertThatThrownBy(() -> service.save(USER, upload(), window())).isInstanceOf(NoHealthConsent.class);
+        verify(activities, never()).lockSource(any(), any());
     }
 
     // ---------- il tetto ----------
@@ -125,11 +152,11 @@ class HealthConsentAndCeilingTest {
     }
 
     @Test
-    @DisplayName("sotto il tetto passa, e l'import lascia il consenso degli allenamenti")
+    @DisplayName("sotto il tetto passa, e l'import passa dal consenso degli allenamenti")
     void theCeilingLetsOrdinaryImportsThrough() {
         assertThat(workoutService(10).save(USER, upload(), window())).isEqualTo(1);
 
-        verify(consents).record(eq(USER), eq(HealthConsentRepository.WORKOUTS), any());
+        verify(consents).readUnderConsent(eq(USER), eq(HealthConsentRepository.WORKOUTS), any());
     }
 
     private HealthWorkoutService workoutService(long alreadyStored) {
@@ -138,6 +165,7 @@ class HealthConsentAndCeilingTest {
         var users = mock(UserService.class);
         when(users.getProfile(USER)).thenReturn(profile());
         when(load.calculate(any(), any(), any(), any())).thenReturn(42.0);
+        when(consents.readUnderConsent(eq(USER), eq(HealthConsentRepository.WORKOUTS), any())).thenReturn(true);
         when(activities.countFromSource(eq(USER), anyString())).thenReturn(alreadyStored);
         when(activities.alreadyObserved(eq(USER), anyString(), any())).thenReturn(java.util.Map.of());
         when(activities.createKnownNewWithResult(eq(USER), any(), any()))

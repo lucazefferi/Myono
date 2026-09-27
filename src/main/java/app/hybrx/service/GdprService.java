@@ -92,6 +92,19 @@ public class GdprService {
         return true;
     }
 
+    /** What asking to delete the account came to. */
+    public enum Deletion {
+        /** Gone, with everything under it. */
+        DELETED,
+        /** The password did not match: nothing was touched. */
+        WRONG_PASSWORD,
+        /**
+         * There was no account to delete: an earlier request of the same athlete - the second tap of a
+         * double tap without a script, or two devices - got there first. The page after is the same.
+         */
+        ALREADY_GONE
+    }
+
     /**
      * Deletes the account and everything attached to it.
      *
@@ -99,16 +112,29 @@ public class GdprService {
      * path can forget a table. Stored files are removed separately, since the filesystem has no
      * foreign keys.
      *
+     * <p><b>An account already gone is an answer, not an error</b> (taglio 9, D8, 27/09). Without a script
+     * a double tap sends two requests: the second, already in, asked for the profile of an account the
+     * first had just deleted, and the athlete who had just erased everything read «Non trovato». And two
+     * that both passed the password reached the deletion together: the second found no row, and that
+     * was a 500 (E10). Now both land on the sign-in page, like the first; and Strava is not asked
+     * again, there is nothing left to disconnect.
+     *
      * @param rawPassword the athlete's current password, re-entered to confirm
-     * @return true when the account was deleted; false when the password did not match
      */
-    public boolean deleteAccount(UUID userId, String rawPassword) {
-        var account = users.findForAuthentication(users.getProfile(userId).email())
-                .orElseThrow(() -> new NotFoundException("No account " + userId));
+    public Deletion deleteAccount(UUID userId, String rawPassword) {
+        var profile = users.findProfile(userId);
+        if (profile.isEmpty()) {
+            securityLog.info("Account deletion asked for an account already gone userId={}", userId);
+            return Deletion.ALREADY_GONE;
+        }
+        var account = users.findForAuthentication(profile.get().email()).orElse(null);
+        if (account == null) {
+            return Deletion.ALREADY_GONE;
+        }
 
         if (!passwordEncoder.matches(rawPassword, account.passwordHash())) {
             securityLog.info("Account deletion refused, wrong password userId={}", userId);
-            return false;
+            return Deletion.WRONG_PASSWORD;
         }
 
         // Strava before the rows go, and through the same path as the Disconnect button: it revokes
@@ -124,7 +150,7 @@ public class GdprService {
         // giro 3, S-178). If the deletion then fails, the account is still there and unlinked from
         // Strava - which the athlete asked for anyway, and can undo by connecting again.
         stravaSync.disconnect(userId);
-        inOneTransaction.executeWithoutResult(status -> {
+        boolean deleted = Boolean.TRUE.equals(inOneTransaction.execute(status -> {
             // Files first: if this fails the transaction rolls back and the account still exists,
             // which is recoverable. The reverse - rows gone, files orphaned - would leave health
             // data on disk belonging to nobody.
@@ -135,12 +161,16 @@ public class GdprService {
             // One DELETE that cascades to every table, the telemetry of a year of training
             // included: past the thirty seconds every connection has, and it must not fail (S-135).
             reset.allowALongErasure();
-            users.deleteAccount(userId);
-        });
+            return users.deleteAccount(userId);
+        }));
         forgetWhatIsInMemory(userId);
 
+        if (!deleted) {
+            securityLog.info("Account deletion found the account already gone userId={}", userId);
+            return Deletion.ALREADY_GONE;
+        }
         securityLog.info("Account deleted userId={}", userId);
-        return true;
+        return Deletion.DELETED;
     }
 
     /**

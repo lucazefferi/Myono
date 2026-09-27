@@ -80,7 +80,7 @@ class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
                 .isEqualTo(new TreeSet<>(WITHOUT_USER_ID));
         int bActivities = countOf("activities", b);
 
-        assertThat(gdpr.deleteAccount(a, "la-password")).isTrue();
+        assertThat(gdpr.deleteAccount(a, "la-password")).isEqualTo(GdprService.Deletion.DELETED);
 
         List<String> left = new ArrayList<>();
         for (String table : withUserId) {

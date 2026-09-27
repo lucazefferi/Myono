@@ -43,9 +43,11 @@ public class HealthStepsService {
                 throw new IllegalArgumentException("Invalid health read window");
             }
         }
-        // The moment they agreed, written in the same transaction as the data read under it: a
-        // consent nobody can produce afterwards is a consent that was never demonstrated.
-        consents.record(userId, HealthConsentRepository.STEPS, observedAt);
+        // The consent is the gate, and the first thing written: no consent to the text of today, nothing
+        // read (D6). The row's lock is what makes a withdrawal arriving now wait, and take these days too.
+        if (!consents.readUnderConsent(userId, HealthConsentRepository.STEPS, observedAt)) {
+            throw new NoHealthConsent();
+        }
         repository.save(userId, upload.provider(), zone, observedAt, upload.days());
     }
 
@@ -105,10 +107,12 @@ public class HealthStepsService {
         return enabled ? repository.latest(userId) : java.util.Optional.empty();
     }
 
-    /** Erasing the imports withdraws the consent with them: one button, both meanings. */
+    /**
+     * Every day of steps of this athlete. Called by {@link PhoneImports#eraseAll}, which withdraws the
+     * consent first and holds the three deletions in one transaction.
+     */
     @Transactional
     public void delete(UUID userId) {
         repository.deleteForUser(userId);
-        consents.revoke(userId, HealthConsentRepository.STEPS);
     }
 }

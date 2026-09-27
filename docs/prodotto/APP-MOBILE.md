@@ -270,10 +270,25 @@ button, and says it from the server rather than after a script has run.
 
 Consent is a single explicit answer covering both readings, recorded when it is given rather than
 when data arrives: the first tap opens a confirmation that names both, and `POST /api/health/consent`
-writes `health_consents` for both scopes without reading anything. Both uploads still assert consent
-in the request body and the server still refuses without it. Erasing a source revokes that scope, so
-the next reading asks again. A checkbox that only enables a button is evidence of nothing, and
-article 7(1) asks the controller to be able to demonstrate consent.
+writes `health_consents` for both scopes without reading anything. A checkbox that only enables a button
+is evidence of nothing, and article 7(1) asks the controller to be able to demonstrate consent.
+
+**The kept consent is the gate of every read** (taglio 9, D6, 27/09/2026). The uploads still assert
+`consent: true` in the body, and that assertion is no longer believed: `POST /api/health/context`
+answers `409 {"code":"CONSENT"}` unless the three consents are there, to the text of today, and each
+upload's first statement updates its scope's row (`HealthConsentRepository.readUnderConsent`,
+`UPDATE … WHERE text_version >= TEXT_VERSION`) - no row, the same 409 and nothing written. Until then
+an upload *wrote* the consent when it was missing (an upsert), so the home left open in the app, back
+in the foreground after the athlete had withdrawn on another device, read the phone and gave the
+consent back; and the quick link that grants the phone's permission started a read without the
+confirmation. The script reads the 409's body before anything else: `CONSENT` means «ask again»
+(the page stops believing it was agreed, the next tap opens the confirmation, the reading on opening
+does not start), anything else is a stale read. A page drawn before this release reads every 409 as
+`SESSION`: it says the session expired and writes nothing. **Whoever erases takes the consents first**
+(`PhoneImports.eraseAll`, and «Ricomincia da zero» with `health_consents` at the head of its list): an
+upload in flight holds its consent's row, so the erasure waits for it and then takes what it wrote.
+The other way round, a `DELETE` of the steps did not see an upload not yet committed, and its rows
+stayed under a consent withdrawn.
 
 **The consent remembers which text it answered** (`health_consents.text_version`, V112;
 `HealthConsentRepository.TEXT_VERSION`). Version 1 said steps and sleep did not reach the AI coach,
@@ -303,7 +318,7 @@ button ignores the window. **Nothing is read while the application is closed**: 
    200,000. The server owns tenant, zone, periods and observation time. Batch upsert is idempotent by
    `(user_id, provider, day)` and rejects older observations; Apple and Google rows are never summed.
 4. `GET /api/health/steps` returns at most fourteen recent rows. `DELETE /api/health/imports`
-   erases both readings and the current ticket — see **Erasure** below.
+   erases every reading and the current ticket — see **Erasure** below.
 
 Steps are shown on Connections and, since 2026-09-21, as a tile on the home — the most recent
 imported day, with its source named and its date when it is not today. Since 2026-09-26 (mock 01)
@@ -433,12 +448,21 @@ again - see the consent paragraph above.
    the Swift was not checked at all. Compile both and try one watch per platform before a pilot build
    (`OPERAZIONI.md` §9bis).
 
-**Erasure is one command.** `DELETE /api/health/imports` removes the step rows and every workout
-observation from both phone providers, rebuilds shared canonical activities from the sources that
-remain, revokes both consents and drops the ticket. It used to be two endpoints, and the workout one
+**Erasure is one command.** `DELETE /api/health/imports` withdraws the three consents first, then
+removes the step rows, the nights and every workout observation from both phone providers, rebuilds
+shared canonical activities from the sources that remain, and drops the ticket - **in one transaction**
+(`PhoneImports.eraseAll`, taglio 9, D10: it was three, and a failure of the third left the nights and
+their consent behind a withdrawal done by half). It used to be two endpoints, and the workout one
 took the provider in its path — which only the native bridge knows, so erasure was reachable only
 from the device that had granted consent. That is the opposite of withdrawal being as easy as
-consent, so the page now draws one button, server-side, whenever there is any consent to withdraw.
+consent. **Since 27/09/2026 the page erases with a form** (`POST /connections/phone/erase`, CSRF, five a
+minute per athlete), in a sheet the server can also send open (`/connections?elimina-dati`): the button
+was a `fetch(DELETE)` that did nothing without a script. The row shows whenever there is anything to
+erase or withdraw - a consent of any text, steps, nights or phone workouts - and it showed only with a
+consent to the text of today, so data read before V91 or under the text of before could not be erased
+from the page (D5). Unlike the rest of this section, **the erasure works with the pilot off**: erasing
+reads nothing, and withdrawing an article 9 consent must not depend on an operator's switch. The API
+stays, as the contract of this document, behind the flag.
 
 The native plugin keeps pending results in memory only and JS has no persistent health cache.
 Withdrawing OS permissions prevents future reads but does not erase imports. Account reset/deletion

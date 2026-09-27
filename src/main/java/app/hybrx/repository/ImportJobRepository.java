@@ -98,4 +98,24 @@ public interface ImportJobRepository extends JpaRepository<ImportJob, UUID> {
     int forgetWhatKeptNothing(@Param("userId") UUID userId, @Param("fileSha256") String fileSha256);
 
     List<ImportJob> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable pageable);
+
+    /**
+     * Holds this athlete's job row for the length of the import's transaction ({@code FOR SHARE}), and
+     * says whether it is still there.
+     *
+     * <p>Taglio 9, D9 (27/09): the import read the file and wrote the workout in a transaction that
+     * never touched its job, and a «Ricomincia da zero» arriving half way cleared the jobs and the
+     * workouts without seeing one not yet committed - the import committed after, and the workout
+     * outlived the reset. With the row held, the reset (which clears {@code import_jobs} second, see
+     * {@code AccountResetRepository}) waits for the import and then takes what it wrote; and an import
+     * that starts after the reset finds nothing to hold and writes nothing.
+     *
+     * @return 1 when the job is there and now held, 0 when it is gone
+     */
+    @Query(value = """
+            SELECT count(*) FROM (
+                SELECT 1 FROM import_jobs WHERE id = :id AND user_id = :userId FOR SHARE
+            ) held
+            """, nativeQuery = true)
+    long holdForImport(@Param("id") UUID id, @Param("userId") UUID userId);
 }

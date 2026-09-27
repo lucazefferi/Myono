@@ -66,6 +66,14 @@ cambia; una colonna che un gesto solo deve scrivere si può anche aprire con un 
 una IT che intreccia le due transazioni (`ATickIsNotLostToTheFieldLeftIT`), non con i mock: la riga intera
 la scrive Hibernate al commit.
 
+**Un gestore d'eccezione non ha gli advice.** I metodi `@ModelAttribute` dei `@ControllerAdvice` (il tema,
+il colore, il cassetto, «Uso di oggi») girano per un handler, non per un `@ExceptionHandler`: le pagine
+d'errore uscivano rosa, senza tema, con «MENU» nel cassetto e un bottone solo nel selettore del colore
+(taglio 9, D1, 27/09). Una pagina resa da `GlobalMvcExceptionHandler` prende il modello da `LayoutModel`, che
+chiama gli stessi metodi degli advice; sul 500 senza toccare il database. E un indirizzo a cui la sicurezza
+manda (`setErrorPage("/error/403")`) va servito da un controller, o il forward finisce su «Non trovato»
+(`ForbiddenPageController`, E7). `AnErrorPageWearsTheAthletesLookTest`.
+
 **Chi sposta o toglie un metodo si porta dietro il suo javadoc.** Lasciato li', resta impilato sopra
 il javadoc del metodo dopo: non documenta niente, e chi legge lo prende per la descrizione di quello
 sotto. Lo scan del 23/09 ne ha trovati trenta, e in un caso su tre descrivevano un comportamento che
@@ -106,6 +114,11 @@ constructors and the `@Bean` methods and prints the whole circle when there is o
 - **Never trust what came in.** Every request parameter is validated server-side — a disabled field,
   a hidden input and a client-side check are all things the sender controls. Identifiers come from
   the session, not from the form.
+  **Nemmeno un consenso**: `consent: true` nel corpo di un caricamento della salute lo scrive il mittente,
+  e bastava - una pagina rimasta aperta ridava un consenso appena ritirato (taglio 9, D6). Il consenso che
+  vale è quello tenuto dal server, letto nella stessa transazione della scrittura
+  (`HealthConsentRepository.readUnderConsent`), e chi cancella lo toglie per primo
+  (`AWithdrawnConsentIsNotGivenBackIT`).
 - **The CSP is strict and fails silently**, CSRF stays on for `/api/**` because those endpoints are
   called with the session cookie and are exactly as forgeable as a form, and the session is
   server-side on purpose (instant revocation, no token in the browser). Any of these is easy to

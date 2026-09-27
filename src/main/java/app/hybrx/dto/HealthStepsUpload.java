@@ -14,9 +14,10 @@ import java.io.IOException;
 /** Device data is untrusted input; ownership and time windows are supplied by the server. */
 public record HealthStepsUpload(
         @NotBlank @Size(max = 36) String ticket,
-        // The athlete's own assertion, refused when absent: a checkbox that only enables a button
-        // is evidence of nothing, and these are article 9 data. Recorded with a moment by
-        // HealthConsentRepository.
+        // The page's word that the athlete agreed, refused when absent - and not enough: since
+        // taglio 9 (D6, 27/09) the server reads the consent it keeps before writing anything
+        // (HealthConsentRepository.readUnderConsent), and a withdrawn one is a 409 CONSENT whatever
+        // the body says. The body used to be believed, and a page left open gave a consent back.
         @NotNull @AssertTrue Boolean consent,
         @NotBlank @Pattern(regexp = "HEALTHKIT|HEALTH_CONNECT") String provider,
         @NotNull @Size(min = 1, max = 7) List<@NotNull @Valid Day> days) {

@@ -578,6 +578,18 @@ informativo senza vendor lock-in.
   > — revoca dell'autorizzazione su Strava, connessione, ricevute — prima che le righe vadano;
   > di notte si svuotano i dispositivi non usati da 30 giorni e le ricevute PENDING di chi non
   > ha più una connessione. `DeletingTheAccountForgetsEverythingTest`.
+  > **[v4.41] (2026-09-27)** Taglio 9, i difetti. **Due richieste di cancellazione** - il doppio tocco
+  > senza script, o due dispositivi - arrivano tutte e due all'accesso con «eliminato»: la seconda finiva
+  > su «Non trovato», o su un 500 se passavano la password insieme (una `DELETE` che conta, e zero è «già
+  > fatto»). **La frase davanti al bottone dice tutto**, i dati della salute per nome, come l'informativa §7.
+  > **Un gettone CSRF che non combacia** (una pagina aperta prima di un nuovo accesso) finisce su «Accesso
+  > negato» (`/error/403`, che nessuno serviva: diceva «Non trovato»), e non cancella niente. E
+  > **«Ricomincia da zero»** dice tutto quello che cancella (le pesate, i check-up, le gare, gli infortuni,
+  > i passi e le notti con il loro consenso, che la frase taceva) e quello che resta (la foto, le
+  > discipline); toglie per primi i consensi del telefono e i lavori d'importazione, così un caricamento o
+  > un `.FIT` a metà finiscono prima e se ne vanno con il resto; il rifiuto e la conferma si vedono
+  > all'arrivo. L'indirizzo dei diritti dell'informativa viene dalla configurazione (`PRIVACY_EMAIL`,
+  > `info@hybrx.it` se non c'è).
 
 > **[v1.1] Da RF-13 in poi: quello che il prodotto è diventato.** I dodici requisiti qui sopra
 > sono l'MVP di luglio — importa i file, guarda i numeri, fai una domanda. Quello in produzione fa
@@ -1292,6 +1304,17 @@ informativo senza vendor lock-in.
 > primo pixel e giusto anche con gli script bloccati; quello che è già stato importato resta
 > leggibile e cancellabile dal browser. E `health_request_limits` ha la chiave esterna su `users`
 > che non aveva.
+
+> **[v4.41] (2026-09-27)** Superata su «viaggia con ogni upload, il server rifiuta senza»: l'affermazione
+> nel corpo non basta più (taglio 9, D6). **Il consenso tenuto in `health_consents` è il cancello di ogni
+> lettura**: `POST /api/health/context` risponde `409 CONSENT` senza i tre consensi al testo di oggi, e
+> ogni caricamento aggiorna il suo consenso prima di scrivere (`UPDATE … WHERE text_version >= …`, zero
+> righe = 409 e niente scritto). Prima un caricamento scriveva il consenso che mancava, e la home rimasta
+> aperta nell'app lo ridava dopo un ritiro fatto da un altro dispositivo. **Cancellare i dati importati**
+> ritira i tre consensi per primi e cancella passi, notti e allenamenti del telefono **in una transazione
+> sola** (erano tre); dalla pagina è un modulo vero (`POST /connections/phone/erase`), anche senza script
+> e anche a pilota spento, e la riga c'è quando c'è qualcosa da cancellare o un consenso di qualunque
+> testo da ritirare (c'era solo con un consenso al testo di oggi).
 
 > **[v1.6] (2026-09-20)** Ogni chiamata nativa a passi o workout richiede anche una conferma di
 > sistema Android/iOS: il JavaScript remoto non può riusare in silenzio un permesso OS già concesso.
@@ -2614,11 +2637,11 @@ modifica di dipendenza+config, non di codice.
 | **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta, e il foglio «Nuova seduta» (`?nuova=GIORNO` lo apre su quel giorno) | USER |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio. **[v4.33]** `?pesa` apre «Pesati oggi», `?promemoria` i giorni del promemoria | USER |
-| **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti | USER |
-| `/profile` | user/profile | Dati atleta, **[v1.1]** lingua, tema, foto, cambio password | USER |
+| **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti. **[v4.41]** E il telefono (a pilota acceso); «Elimina i dati importati» quando c'è qualcosa da cancellare, anche a pilota spento: `?elimina-dati` apre il suo foglio | USER |
+| `/profile` | user/profile | Dati atleta, **[v1.1]** lingua, foto, cambio password (*[v4.41] il tema sta nella barra in alto, non qui*). **[v4.41]** Peso, altezza e circonferenze con la virgola; un rifiuto torna con un redirect, com'era scritto e con la frase in vista | USER |
 | `/memory` | ai/memory | Ricordi del coach: scriverne uno, correggerlo, cancellarlo, proporlo da una foto. **[v4.37]** `?aggiungi=true` apre il foglio «Aggiungi una nota», `?nota={id}` «Modifica la nota» con quella nota (una nota non sua non apre niente) | USER |
 | `/privacy` | user/privacy | Cancellazione account (*[v4.6] l'export ZIP non c'è, RF-12*) | USER |
-| `/error/*` | error/403\|404\|500 | Pagine errore pulite | — |
+| `/error/*` | error/403\|404\|500 | Pagine errore pulite. **[v4.41]** Con l'aspetto dell'atleta (tema, colore, cassetto; sul 500 senza chiedere niente al database), il marchio grande solo per chi non ha fatto l'accesso; `/error/403` è servita (il rifiuto dei filtri di sicurezza per chi ha l'accesso) | — |
 
 > **[v2.5] (2026-09-22)** **«Storico e record» è un gruppo del cassetto, non una schermata sola.**
 > Lo storico degli allenamenti stava sotto «Allenamenti», accanto alle attività *programmate* — cioè
@@ -2968,9 +2991,11 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `POST /chat/messages` | MVC | Invio di una domanda, o di una decisione su una proposta (`decision=yes\|no`, mai al modello). **[v4.35]** Con HTMX il frammento del filo; senza, PRG verso la conversazione, con la domanda rifiutata in flash. `POST /api/chat/messages` («la stessa operazione in JSON») non è mai esistita |
 | `POST /events` · `POST /events/{id}` · `POST /events/{id}/result` · `POST /events/{id}/delete` | MVC | Una data segnata: scriverla, correggerla, il suo risultato, toglierla. **[v4.38]** `from` dice la pagina a cui tornare (`storico`, `dashboard`, se no `/programma`) e sullo storico anche `p`; `expectedHours`/`expectedMinutes` sono testo con la forma di `EventDuration`; il risultato si scrive solo se ogni campo ha la sua forma (`RaceResultForm`), se no torna com'era scritto |
 | `GET/POST /storico/gare`, `/storico/record`, `/storico/infortuni` e le loro azioni | MVC | **[v4.38]** Le tre pagine prendono `p` e il parametro del foglio da aprire; i moduli rimandano `p`. `POST /storico/record` e `/storico/record/{id}` leggono `load` o `metres` secondo l'area (non più `value`), e `riga`; un rifiuto torna al foglio con la frase e i valori |
-| `GET/POST /profile` · `POST /profile/password` | MVC | Profilo e password |
+| `GET/POST /profile` · `POST /profile/password` · **[v4.41]** `POST /profile/reset` | MVC | Profilo, password e «Ricomincia da zero». **[v4.41]** Ogni rifiuto rimanda al profilo (PRG) con la frase in flash e l'ancora della sua carta; le password non vanno nel flash |
 | `GET /memory` (**[v4.36]** `?aggiungi=true`, `?nota={id}`: il foglio aperto) · `POST /memory` · `POST /memory/{id}` · `POST /memory/{id}/delete` · `POST /memory/{id}/reopen` · `POST /memory/photo` | MVC | Memoria del coach: la pagina, una nota nuova, la correzione, la cancellazione, la riapertura, la lettura di una foto. **[v4.35]** Mancavano tutte tranne la prima e la cancellazione; un rifiuto torna con il testo scritto. **[v4.36]** Le tre scritture rispondono con un redirect anche a HTMX; un rifiuto riapre il suo foglio |
-| `POST /privacy/export` · `POST /privacy/delete-account` | MVC | GDPR |
+| ~~`POST /privacy/export`~~ · `POST /privacy/delete-account` | MVC | GDPR. *[v4.41] L'export non esiste (v4.6, RF-12): la riga lo nominava ancora* |
+| **[v4.41]** `POST /connections/phone/erase` | MVC | «Elimina i dati importati»: ritira i tre consensi e cancella passi, notti e allenamenti del telefono in una transazione; CSRF, cinque al minuto, anche a pilota spento. L'API `DELETE /api/health/imports` resta, dietro il pilota |
+| **[v4.41]** `/error/403` | MVC | La pagina del rifiuto dei filtri di sicurezza per chi ha l'accesso (il gettone CSRF che non combacia) |
 
 ## 11.3 DTO ed error handling
 

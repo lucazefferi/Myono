@@ -5507,7 +5507,6 @@ nav.top {
   height: 100%;
   object-fit: cover;
 }
-.menu-avatar-photo[hidden] { display: none; }
 .menu-head .menu-title { flex: 1 1 0; }
 .menu-title {
   font-family: var(--cond);

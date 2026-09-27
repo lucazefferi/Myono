@@ -10,6 +10,7 @@ import app.hybrx.exception.FitParsingException;
 import app.hybrx.model.Activity;
 import app.hybrx.model.ImportJob;
 import app.hybrx.repository.ActivityLapRepository;
+import app.hybrx.repository.ImportJobRepository;
 import app.hybrx.service.fit.FitParser;
 
 import java.nio.file.Path;
@@ -45,6 +46,7 @@ public class FitImportService {
     private final ImportMetrics metrics;
     private final ApplicationEventPublisher events;
     private final ActivityLapRepository laps;
+    private final ImportJobRepository jobs;
 
     public FitImportService(
             FitParser parser,
@@ -55,7 +57,8 @@ public class FitImportService {
             UserService users,
             ImportMetrics metrics,
             ApplicationEventPublisher events,
-            ActivityLapRepository laps) {
+            ActivityLapRepository laps,
+            ImportJobRepository jobs) {
         this.parser = parser;
         this.storage = storage;
         this.activities = activities;
@@ -65,6 +68,7 @@ public class FitImportService {
         this.metrics = metrics;
         this.events = events;
         this.laps = laps;
+        this.jobs = jobs;
     }
 
     /**
@@ -79,13 +83,22 @@ public class FitImportService {
      * first, every second twice in the charts and in the time per zone (found on 24/09, bringing
      * power and cadence onto the charts).
      *
+     * <p><b>The job's row is held first</b> ({@link ImportJobRepository#holdForImport}, taglio 9, D9): a
+     * «Ricomincia da zero» arriving half way waits for this import and takes its workout with the rest,
+     * and a job the reset has already cleared imports nothing - the athlete has just read «i tuoi dati
+     * sono stati azzerati».
+     *
      * @param job a job already marked {@code RUNNING} by the poller
-     * @return the id of the created activity
+     * @return the id of the created activity, or null when the job is no longer there
      * @throws FitParsingException when the file cannot be decoded; the caller decides whether to
      *     retry or give up
      */
     @Transactional
     public UUID importJob(ImportJob job) {
+        if (jobs.holdForImport(job.getId(), job.getUserId()) == 0) {
+            log.info("Job {} is gone (a reset cleared it): nothing imported", job.getId());
+            return null;
+        }
         Path file = storage.resolve(job.getStoredPath());
         ParsedActivity parsed = parser.parse(file);
 

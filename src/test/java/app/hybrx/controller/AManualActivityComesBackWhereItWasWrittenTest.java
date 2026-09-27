@@ -62,7 +62,7 @@ class AManualActivityComesBackWhereItWasWrittenTest {
         CurrentUserProvider current = mock(CurrentUserProvider.class);
         when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
         mvc = MockMvcBuilders.standaloneSetup(new ManualActivityController(manual, current))
-                .setControllerAdvice(new GlobalMvcExceptionHandler())
+                .setControllerAdvice(new GlobalMvcExceptionHandler(app.hybrx.controller.LayoutModels.anonymous()))
                 .build();
     }
 

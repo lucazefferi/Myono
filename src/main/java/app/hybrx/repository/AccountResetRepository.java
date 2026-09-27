@@ -50,10 +50,20 @@ public class AccountResetRepository {
      *
      * <p>{@code import_jobs} is cleared explicitly rather than left to the {@code SET NULL} on its
      * activity: a job whose activity has gone is a row saying a file was once imported, pointing at
-     * nothing.
+     * nothing. It comes second, with the health consents first: see the head of the list.
      */
     private static final String[] TABLES = {
-        // Prima le sedute pianificate e la settimana proposta, che puntano a righe qui sotto:
+        // Per primi i due cancelli (taglio 9, 27/09): le righe che un lavoro in corso tiene sotto
+        // lucchetto dal suo primo passo. Un caricamento dal telefono aggiorna il suo consenso prima di
+        // scrivere (HealthConsentRepository.readUnderConsent), un'importazione .FIT prende la riga del
+        // suo lavoro (ImportJobRepository.holdForImport): il reset li aspetta qui, senza tenere niente,
+        // e le cancellazioni che seguono vedono quello che hanno scritto. Dopo, come erano prima, i
+        // passi di un caricamento a meta' restavano sotto un consenso ritirato (critica al piano, E1),
+        // e le sedute cancellate prima dei lavori erano un deadlock con l'importazione che ne chiude una
+        // (E6): un 500 su «Ricomincia da zero».
+        "health_consents",
+        "import_jobs",
+        // Poi le sedute pianificate e la settimana proposta, che puntano a righe qui sotto:
         // planned_sessions ha ON DELETE SET NULL verso training_plans e activities, quindi
         // cancellarle dopo lascerebbe per un istante righe che indicano il nulla. L'ordine costa
         // niente e toglie il dubbio.
@@ -70,7 +80,6 @@ public class AccountResetRepository {
         // striscia vuota.
         "macro_cycles",
         "telemetry_samples",
-        "import_jobs",
         "activity_sources",
         "activities",
         "workout_sessions",
@@ -81,7 +90,6 @@ public class AccountResetRepository {
         "daily_check_ins",
         "health_daily_steps",
         "health_sleep_nights",
-        "health_consents",
         "chat_messages",
         "chat_conversations",
         "ai_memory",

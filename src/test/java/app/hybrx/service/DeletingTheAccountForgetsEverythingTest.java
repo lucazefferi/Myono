@@ -67,14 +67,17 @@ class DeletingTheAccountForgetsEverythingTest {
         // Prima, perche' dopo non c'e' piu' niente da cui leggere l'email.
         var order = inOrder(devices, accounts);
         order.verify(devices).removeUserTokens("atleta@example.com");
-        order.verify(accounts).deleteById(userId);
+        order.verify(accounts).deleteTheAccountRow(userId);
     }
 
     @Test
     @DisplayName("Strava viene scollegata - revoca, connessione, ricevute - prima della cancellazione")
     void stravaIsDisconnectedFirst() {
         UserService users = mock(UserService.class);
-        when(users.getProfile(userId)).thenReturn(mock(app.hybrx.dto.AthleteProfile.class));
+        var profile = mock(app.hybrx.dto.AthleteProfile.class);
+        when(profile.email()).thenReturn("a@example.com");
+        when(users.findProfile(userId)).thenReturn(Optional.of(profile));
+        when(users.deleteAccount(userId)).thenReturn(true);
         when(users.findForAuthentication(any())).thenReturn(Optional.of(
                 new app.hybrx.dto.AuthenticationView(userId, "a@example.com", "A",
                         app.hybrx.model.Role.USER, "{bcrypt}hash", true)));
@@ -88,7 +91,7 @@ class DeletingTheAccountForgetsEverythingTest {
         GdprService gdpr = new GdprService(users, erasure, dashboard, charts,
                 mock(FitFileStorage.class), encoder, strava, transactions);
 
-        assertThat(gdpr.deleteAccount(userId, "la-password")).isTrue();
+        assertThat(gdpr.deleteAccount(userId, "la-password")).isEqualTo(GdprService.Deletion.DELETED);
 
         var order = inOrder(strava, transactions, erasure, users, charts, dashboard);
         // Fuori dalla transazione: e' una chiamata a Strava, e dentro teneva occupata una delle

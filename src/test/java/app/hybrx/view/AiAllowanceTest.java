@@ -60,7 +60,7 @@ class AiAllowanceTest {
         // In cima al menu, che sta nel layout: sulla home lo si e' provato come blocco e come riga,
         // e tutte e due le volte spingeva in basso le cifre di cui l'anello e' fatto.
         String layout = read(LAYOUT);
-        int testataDelMenu = layout.indexOf("<div class=\"menu-head\">");
+        int testataDelMenu = layout.indexOf("<div class=\"menu-head\"");
         int contatori = layout.indexOf("~{fragments/ai-allowance :: counters}");
         int primaVoce = layout.indexOf("th:href=\"@{/dashboard}\"", testataDelMenu);
         assertThat(contatori).as("the drawer draws it").isGreaterThan(0);

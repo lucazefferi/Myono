@@ -60,6 +60,7 @@ class ThePasswordCannotBeGuessedTest {
         CurrentUserProvider users = mock(CurrentUserProvider.class);
         when(users.get()).thenReturn(new CurrentUser(athlete, "a@b.c", "A", Role.USER));
         GdprService gdpr = mock(GdprService.class);
+        when(gdpr.deleteAccount(eq(athlete), anyString())).thenReturn(GdprService.Deletion.WRONG_PASSWORD);
         PrivacyController controller = new PrivacyController(gdpr, users,
                 mock(SessionTerminator.class), new PasswordAttempts(new RateLimiter()));
 
@@ -87,15 +88,17 @@ class ThePasswordCannotBeGuessedTest {
         Profile page = new Profile();
         when(page.users.changePassword(eq(page.athlete), anyString(), anyString())).thenReturn(false);
 
-        ExtendedModelMap last = null;
+        // Dal taglio 9 (27/09, D3) il rifiuto torna con un redirect e la frase nel flash, non nel modello
+        // di una pagina resa dal POST.
+        RedirectAttributesModelMap last = null;
         for (int attempt = 1; attempt <= 6; attempt++) {
-            last = new ExtendedModelMap();
-            page.controller.changePassword(page.form("sbagliata" + attempt), page.bound(), last,
-                    new MockHttpServletRequest(), new RedirectAttributesModelMap());
+            last = new RedirectAttributesModelMap();
+            page.controller.changePassword(page.form("sbagliata" + attempt), page.bound(),
+                    new MockHttpServletRequest(), last);
         }
 
         verify(page.users, times(5)).changePassword(eq(page.athlete), anyString(), anyString());
-        assertThat(last.get("passwordErrorKey")).isEqualTo("password.tooManyAttempts");
+        assertThat(last.getFlashAttributes().get("passwordErrorKey")).isEqualTo("password.tooManyAttempts");
     }
 
     @Test
@@ -104,14 +107,14 @@ class ThePasswordCannotBeGuessedTest {
         Profile page = new Profile();
         when(page.gdpr.resetRecordedData(eq(page.athlete), anyString())).thenReturn(false);
 
-        ExtendedModelMap last = null;
+        RedirectAttributesModelMap last = null;
         for (int attempt = 1; attempt <= 6; attempt++) {
-            last = new ExtendedModelMap();
-            page.controller.resetData("sbagliata" + attempt, last, new RedirectAttributesModelMap());
+            last = new RedirectAttributesModelMap();
+            page.controller.resetData("sbagliata" + attempt, last);
         }
 
         verify(page.gdpr, times(5)).resetRecordedData(eq(page.athlete), anyString());
-        assertThat(last.get("resetErrorKey")).isEqualTo("password.tooManyAttempts");
+        assertThat(last.getFlashAttributes().get("resetErrorKey")).isEqualTo("password.tooManyAttempts");
     }
 
     /**
@@ -125,12 +128,12 @@ class ThePasswordCannotBeGuessedTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
 
         when(page.users.changePassword(eq(page.athlete), anyString(), anyString())).thenReturn(false);
-        page.controller.changePassword(page.form("sbagliata"), page.bound(), new ExtendedModelMap(),
+        page.controller.changePassword(page.form("sbagliata"), page.bound(),
                 request, new RedirectAttributesModelMap());
         verify(page.terminator, never()).endOtherSessions(any());
 
         when(page.users.changePassword(eq(page.athlete), anyString(), anyString())).thenReturn(true);
-        page.controller.changePassword(page.form("giusta"), page.bound(), new ExtendedModelMap(),
+        page.controller.changePassword(page.form("giusta"), page.bound(),
                 request, new RedirectAttributesModelMap());
         verify(page.terminator).endOtherSessions(request);
     }
@@ -153,7 +156,8 @@ class ThePasswordCannotBeGuessedTest {
             controller = new ProfileController(users, current, new PasswordPolicy(),
                     mock(LocaleResolver.class), mock(CurrentAthlete.class), mock(BodyComposition.class),
                     mock(ProfilePhotoService.class), gdpr, mock(OnboardingService.class),
-                    new PasswordAttempts(new RateLimiter()), terminator);
+                    new PasswordAttempts(new RateLimiter()), terminator,
+                    jakarta.validation.Validation.buildDefaultValidatorFactory().getValidator());
         }
 
         ChangePasswordForm form(String current) {

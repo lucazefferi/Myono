@@ -215,7 +215,6 @@
   var whenLine = card.querySelector('[data-health-when]');
   var state = card.querySelector('[data-health-state]');
   var stateText = card.querySelector('[data-health-state-text]');
-  var erase = card.querySelector('[data-health-erase]');
   var detailLine = card.querySelector('[data-health-detail]');
   var hint = card.querySelector('[data-health-hint]');
   var openSettings = card.querySelector('[data-health-open]');
@@ -256,7 +255,6 @@
   function setBusy(value) {
     busy = value;
     if (sync) sync.disabled = value;
-    if (erase) erase.disabled = value;
     card.setAttribute('aria-busy', String(value));
   }
 
@@ -277,7 +275,17 @@
         redirect: 'manual', signal: controller.signal,
         body: payload === undefined ? undefined : JSON.stringify(payload)
       });
-      if (response.type === 'opaqueredirect' || [401, 403, 409].includes(response.status)) throw new Error('SESSION');
+      // Un 409 ha due significati, e si legge il corpo per sapere quale: «CONSENT» e' il consenso che
+      // non c'e' piu' - ritirato da un altro dispositivo dopo che questa pagina e' stata disegnata, o
+      // dato al testo di prima - e vuol dire «chiedi di nuovo»; il resto e' la lettura scaduta
+      // (taglio 9, D6). Letto prima di tutto il resto: detto «sessione scaduta» mandava a rifare
+      // l'accesso chi doveva solo rispondere alla conferma.
+      if (response.status === 409) {
+        var refusal = null;
+        try { refusal = await response.json(); } catch (unreadable) { refusal = null; }
+        throw new Error(refusal && refusal.code === 'CONSENT' ? 'CONSENT' : 'SESSION');
+      }
+      if (response.type === 'opaqueredirect' || [401, 403].includes(response.status)) throw new Error('SESSION');
       if (response.status === 429) throw new Error('RATE_LIMIT');
       if (response.status === 422) throw new Error('STORED_LIMIT');
       if (!response.ok) throw new Error('REQUEST_FAILED');
@@ -293,10 +301,14 @@
   function messageKey(code) {
     return code === 'SESSION' ? 'session' : code === 'RATE_LIMIT' ? 'rateLimit' :
       code === 'PERMISSION' ? 'permission' : code === 'UNAVAILABLE' ? 'unavailable' :
-      code === 'UPDATE' ? 'update' : code === 'STORED_LIMIT' ? 'storedLimit' : 'error';
+      code === 'UPDATE' ? 'update' : code === 'STORED_LIMIT' ? 'storedLimit' :
+      code === 'CONSENT' ? 'consentAgain' : 'error';
   }
   function failure(error) {
     var code = codeOf(error);
+    // Il consenso non c'e' piu' sul server: la pagina smette di crederci, il prossimo tocco apre la
+    // conferma e la lettura all'apertura non riparte da sola (dueForAutoSync lo guarda).
+    if (code === 'CONSENT') consented = false;
     message(messageKey(code));
     // Il permesso negato e' il caso in cui i collegamenti rapidi servono di piu': la frase dice
     // «controlla i permessi salute del telefono» e fino a ieri non dava nessun modo di arrivarci.
@@ -511,7 +523,14 @@
     if (busy || !provider) return;
     try {
       var answer = await withTimeout(native.requestWorkoutAccess(), 180000);
-      if (answer && answer.granted === true) { message('grantDone'); run(false); }
+      // Dopo il permesso del telefono la lettura parte - ma solo sotto il consenso di Hybrx: senza,
+      // prima la conferma. Qui partiva senza guardare, e il server scriveva un consenso che nessuno
+      // aveva dato (critica al piano, E3); ora il server rifiuterebbe, e la pagina chiede.
+      if (answer && answer.granted === true) {
+        message('grantDone');
+        if (!consented && consentDialog) consentDialog.showModal();
+        else run(false);
+      }
       else message('grantRefused');
     } catch (error) { failure(error); }
   });
@@ -531,35 +550,6 @@
     consented = true;
     run(false);
   });
-
-  // Un comando solo, come la lettura: cancella i passi e gli allenamenti di tutti e due i
-  // provider e ritira i due consensi. Erano due bottoni, e il secondo prendeva il provider dal
-  // ponte nativo - cioe' era irraggiungibile da un browser, che e' il posto da cui uno si aspetta
-  // di poter cancellare i propri dati.
-  var dialog = card.querySelector('[data-health-confirm]');
-  if (erase && dialog) {
-    erase.addEventListener('click', function () { if (!busy) dialog.showModal(); });
-    dialog.addEventListener('close', async function () {
-      if (dialog.returnValue !== 'erase' || busy) return;
-      setBusy(true);
-      try {
-        await api('imports', 'DELETE');
-        await history();
-        // Cancellare ritira il consenso: la prossima sincronizzazione torna a chiedere, altrimenti
-        // il bottone rileggerebbe cio' che e' appena stato ritirato.
-        consented = false;
-        if (detailLine) detailLine.textContent = '';
-        if (whenLine) whenLine.textContent = card.dataset.never || '';
-        if (state) {
-          state.className = 'status health-status is-idle';
-          if (stateText) stateText.textContent = card.dataset.stateNever || stateText.textContent;
-        }
-        message('deleted');
-      }
-      catch (error) { failure(error); }
-      finally { setBusy(false); }
-    });
-  }
 
   /**
    * La sincronizzazione all'apertura.

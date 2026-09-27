@@ -72,7 +72,7 @@ class AClientMistakeIsNotOurErrorTest {
     }
 
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new Api(), new Page())
-            .setControllerAdvice(new GlobalApiExceptionHandler(), new GlobalMvcExceptionHandler())
+            .setControllerAdvice(new GlobalApiExceptionHandler(), new GlobalMvcExceptionHandler(app.hybrx.controller.LayoutModels.anonymous()))
             .build();
 
     @Test

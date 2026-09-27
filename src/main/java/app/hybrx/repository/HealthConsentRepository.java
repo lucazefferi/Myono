@@ -16,9 +16,18 @@ import org.springframework.stereotype.Repository;
  * not it had ever been ticked and afterwards nobody could say when the athlete had agreed.
  * Article 7(1) asks the controller to be able to demonstrate consent, and these are article 9 data.
  *
- * <p>So the assertion travels with the upload, the server refuses without it, and what is kept is
- * the smallest thing that answers the question: an athlete, a scope, a moment. Erasing that source
- * deletes the row — withdrawal has to be as easy as giving, and here it is the same button.
+ * <p>So the answer to the dialogue is written when it is given ({@link #grant}), what is kept is the
+ * smallest thing that answers the question - an athlete, a scope, a moment - and erasing the data
+ * deletes the rows: withdrawal has to be as easy as giving, and here it is the same button.
+ *
+ * <p><b>And the row is the gate every upload passes (taglio 9, D6, 27/09).</b> The assertion in the
+ * body ({@code consent: true}) is the sender's word, and it used to be enough: a read that arrived was
+ * recorded with an upsert that wrote the consent if it was not there - so a page left open on the home,
+ * back in the foreground after the athlete had withdrawn on another device, read the phone again and
+ * <i>gave the consent back</i>. Now an upload only updates a row that is there, for the text of today
+ * ({@link #readUnderConsent}); none is the 409 {@code CONSENT}, and nothing is written. Whoever erases
+ * takes these rows first ({@link #revokeAll}), so an upload half way through finishes before the
+ * erasure goes on, and goes with it.
  *
  * <p>Every query names the athlete, like the other forty-three.
  */
@@ -118,20 +127,24 @@ public class HealthConsentRepository {
     }
 
     /**
-     * Records the moment of this read, and the consent under it if it is somehow not there already.
+     * The gate of an upload: the moment of this read, written only on a consent that is there, to the
+     * text of today.
      *
-     * <p>The assertion travels with every upload and the server refuses without it, so a row that
-     * is missing here is a row that should exist: writing it is the safe half of the answer. The
-     * read time is what the card shows and what the sync on opening compares against. A row already
-     * there keeps its text: a read is not an answer, and only {@link #grant} renews a consent.
+     * <p>One statement, and the first of the upload's transaction. It takes the lock on the consent's
+     * row, so a withdrawal that arrives half way through ({@link #revokeAll}, which whoever erases calls
+     * first) waits for the upload to finish and then takes its data too; and one that arrived before
+     * leaves nothing to update. There used to be an {@code INSERT … ON CONFLICT} here, «the consent
+     * under it if it is somehow not there already»: that was the door through which a withdrawn
+     * consent came back (D6), and through which the quick link that grants the phone's permission
+     * wrote a consent nobody had given (critica al piano, E3).
+     *
+     * @return false when there is no consent for this scope to the text of today: nothing may be read
      */
-    public void record(UUID userId, String scope, Instant when) {
-        jdbc.update("""
-                INSERT INTO health_consents (user_id, scope, granted_at, last_read_at, text_version)
-                VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT (user_id, scope) DO UPDATE SET last_read_at = EXCLUDED.last_read_at
-                """, userId, scope(scope), java.sql.Timestamp.from(when),
-                java.sql.Timestamp.from(when), TEXT_VERSION);
+    public boolean readUnderConsent(UUID userId, String scope, Instant when) {
+        return jdbc.update("""
+                UPDATE health_consents SET last_read_at = ?
+                 WHERE user_id = ? AND scope = ? AND text_version >= ?
+                """, java.sql.Timestamp.from(when), userId, scope(scope), TEXT_VERSION) > 0;
     }
 
     /** Both answers the card needs, in one query. */
@@ -151,10 +164,36 @@ public class HealthConsentRepository {
         return new State(Set.copyOf(granted), Map.copyOf(reads));
     }
 
-    /** Withdrawal. Called by the same request that erases the data read under it. */
-    public void revoke(UUID userId, String scope) {
-        jdbc.update("DELETE FROM health_consents WHERE user_id = ? AND scope = ?",
-                userId, scope(scope));
+    /**
+     * Withdrawal of every reading at once, whatever the text it was given to: the first thing
+     * «Elimina i dati importati» and «Ricomincia da zero» do.
+     *
+     * <p>First, and one statement: it takes the rows an upload in flight holds ({@link
+     * #readUnderConsent}) and waits for it, and the deletions that follow see what it wrote. The other
+     * way round - the data, then the consent - the {@code DELETE} of the steps did not see the rows of
+     * an upload not yet committed, and they stayed under a consent withdrawn (critica al piano, E1).
+     */
+    public void revokeAll(UUID userId) {
+        jdbc.update("DELETE FROM health_consents WHERE user_id = ?", userId);
+    }
+
+    /**
+     * Whether there is anything to erase or withdraw: a consent, of any text, or something the phone
+     * sent - steps, nights, workouts.
+     *
+     * <p>For the row «Elimina i dati importati», which was drawn only with a consent to the text of today:
+     * data arrived before the consents were recorded (V91), or under the text of before (S-130), could
+     * not be erased from the page at all (taglio 9, D5 and the critica, E5). One query, each branch on
+     * an index that starts with the athlete.
+     */
+    public boolean anythingToErase(UUID userId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM health_consents WHERE user_id = ?)
+                    OR EXISTS (SELECT 1 FROM health_daily_steps WHERE user_id = ?)
+                    OR EXISTS (SELECT 1 FROM health_sleep_nights WHERE user_id = ?)
+                    OR EXISTS (SELECT 1 FROM activity_sources
+                                WHERE user_id = ? AND provider IN ('HEALTHKIT', 'HEALTH_CONNECT'))
+                """, Boolean.class, userId, userId, userId, userId));
     }
 
     private static String scope(String raw) {

@@ -13,6 +13,8 @@ import app.hybrx.service.HealthReadPlan;
 import app.hybrx.service.HealthSleepService;
 import app.hybrx.service.HealthStepsService;
 import app.hybrx.service.HealthWorkoutService;
+import app.hybrx.service.NoHealthConsent;
+import app.hybrx.service.PhoneImports;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import java.time.Duration;
@@ -39,11 +41,12 @@ public class HealthSyncController {
     private final HealthWorkoutService workouts;
     private final HealthSleepService sleep;
     private final HealthConsentService consent;
+    private final PhoneImports phoneImports;
     private final boolean enabled;
 
     public HealthSyncController(CurrentUserProvider currentUser, CurrentAthlete athlete,
             HealthStepsService health, HealthWorkoutService workouts, HealthSleepService sleep,
-            HealthConsentService consent,
+            HealthConsentService consent, PhoneImports phoneImports,
             @Value("${app.health.enabled:false}") boolean enabled) {
         this.currentUser = currentUser;
         this.athlete = athlete;
@@ -51,7 +54,19 @@ public class HealthSyncController {
         this.workouts = workouts;
         this.sleep = sleep;
         this.consent = consent;
+        this.phoneImports = phoneImports;
         this.enabled = enabled;
+    }
+
+    /**
+     * Drops the read this session had open: after an erasure, a ticket issued before it must not carry
+     * an upload in. Here because the ticket's name is this controller's; the erasure from the page
+     * ({@code ConnectionsController}) calls it too.
+     */
+    static void forgetTheRead(HttpSession session) {
+        if (session != null) {
+            session.removeAttribute(TICKET);
+        }
     }
 
     /**
@@ -70,11 +85,20 @@ public class HealthSyncController {
         return ResponseEntity.noContent().build();
     }
 
-    /** A fresh context invalidates an older tab's read rather than importing into a changed account. */
+    /**
+     * A fresh context invalidates an older tab's read rather than importing into a changed account.
+     *
+     * <p>And none without a consent to the text of today (taglio 9, D6): the page that asks may have
+     * been drawn before a withdrawal on another device, and the phone is not read on its word. The 409
+     * {@code CONSENT} is what the script reads as «ask again».
+     */
     @PostMapping("/context")
     public ResponseEntity<?> context(HttpSession session) {
         if (!enabled) return ResponseEntity.notFound().build();
         var user = currentUser.get();
+        if (!consent.mayRead(user.id())) {
+            return consentMissing();
+        }
         var zone = athlete.now().zone();
         var now = Instant.now();
         var workoutWindow = HealthReadPlan.workoutWindow(now);
@@ -151,7 +175,7 @@ public class HealthSyncController {
     }
 
     /**
-     * Tutto quello che e' arrivato dal telefono, in un colpo solo: passi e allenamenti.
+     * Tutto quello che e' arrivato dal telefono, in un colpo solo: passi, notti e allenamenti.
      *
      * <p>Erano due comandi, uno per ambito, e il secondo prendeva il provider dall'URL. Due
      * problemi: *"perche' due bottoni, se tanto la Sync e' una?"* - e il provider lo conosce solo il
@@ -159,19 +183,34 @@ public class HealthSyncController {
      * Una lettura sola merita una cancellazione sola, e la revoca dev'essere raggiungibile da dove
      * si guarda, non da dove si e' letto.
      *
-     * <p>Cancellare ritira anche i due consensi, quindi la prossima lettura torna a chiederli.
-     * Non tocca i permessi del sistema operativo, e nessun lavoro in background puo' rimetterli:
-     * le letture le chiede l'atleta.
+     * <p>Cancellare ritira anche i tre consensi, per primi e nella stessa transazione
+     * ({@link PhoneImports#eraseAll}), quindi la prossima lettura torna a chiederli. Non tocca i
+     * permessi del sistema operativo, e nessun lavoro in background puo' rimetterli: le letture le
+     * chiede l'atleta. Dal taglio 9 (27/09) la pagina non la chiama piu': cancella con un modulo vero
+     * ({@code POST /connections/phone/erase}), che funziona anche senza script. Questa resta, perche'
+     * e' il contratto di {@code docs/prodotto/APP-MOBILE.md}.
      */
     @DeleteMapping("/imports")
     public ResponseEntity<?> deleteImports(HttpSession session) {
         if (!enabled) return ResponseEntity.notFound().build();
-        session.removeAttribute(TICKET);
-        var userId = currentUser.get().id();
-        long removed = workouts.deleteAll(userId);
-        health.delete(userId);
-        sleep.delete(userId);
+        forgetTheRead(session);
+        long removed = phoneImports.eraseAll(currentUser.get().id());
         return ResponseEntity.ok(Map.of("removed", removed));
+    }
+
+    /**
+     * An upload with no consent under it: withdrawn since the page was drawn, or given to the text of
+     * before (taglio 9, D6). A 409 like a stale read, because nothing is wrong with the request - but
+     * with its own code, which the script reads before anything else: «ask again», not «your session
+     * went».
+     */
+    @ExceptionHandler(NoHealthConsent.class)
+    public ResponseEntity<?> noConsent() {
+        return consentMissing();
+    }
+
+    private static ResponseEntity<?> consentMissing() {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("code", "CONSENT"));
     }
 
     /**

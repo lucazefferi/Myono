@@ -3,9 +3,20 @@ package app.hybrx.controller;
 import app.hybrx.service.strava.StravaProperties;
 import app.hybrx.service.strava.StravaSubscription;
 
+import java.time.Duration;
+import java.util.Map;
+import java.util.UUID;
+
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import app.hybrx.service.PhoneImports;
+import app.hybrx.util.RateLimiter;
 
 /**
  * Where an athlete connects the accounts their workouts arrive from.
@@ -34,13 +45,24 @@ public class ConnectionsController {
     private final app.hybrx.service.HealthConsentService healthConsent;
     private final app.hybrx.security.CurrentUserProvider currentUser;
     private final app.hybrx.service.HealthSleepService sleep;
+    private final PhoneImports phoneImports;
+    private final RateLimiter limiter;
+
+    /**
+     * How many erasures of the phone's data an athlete may ask for in a minute. Erasing a thousand
+     * workouts is not free, and a page that is not the app does not need more than a few.
+     */
+    static final int ERASURES_PER_MINUTE = 5;
 
     public ConnectionsController(StravaProperties stravaProperties,
             StravaSubscription stravaSubscription, CurrentAthlete athlete,
             app.hybrx.service.HealthConsentService healthConsent,
             app.hybrx.security.CurrentUserProvider currentUser,
-            app.hybrx.service.HealthSleepService sleep) {
+            app.hybrx.service.HealthSleepService sleep,
+            PhoneImports phoneImports, RateLimiter limiter) {
         this.sleep = sleep;
+        this.phoneImports = phoneImports;
+        this.limiter = limiter;
         this.stravaProperties = stravaProperties;
         this.stravaSubscription = stravaSubscription;
         this.athlete = athlete;
@@ -48,18 +70,31 @@ public class ConnectionsController {
         this.currentUser = currentUser;
     }
 
+    /**
+     * The page, and the one sheet the server can open on it: {@code ?elimina-dati} opens «Elimina i dati
+     * importati», because without a script its command is a link (taglio 9, D5, 27/09).
+     */
     @GetMapping("/connections")
-    public String connections(Model model) {
+    public String connections(@RequestParam Map<String, String> asked, Model model) {
+        UUID userId = currentUser.get().id();
         model.addAttribute("healthEnabled", healthEnabled);
+        // Whether there is anything the phone sent, or a consent of any text, to erase: the row
+        // «Elimina i dati importati» shows then, with the pilot on or off. It showed only with a consent
+        // to the text of today, and data read before V91 or under the text of before could not be
+        // erased from the page (D5, and the critica, E5).
+        boolean somethingToErase = phoneImports.somethingToErase(userId);
+        model.addAttribute("phoneDataToErase", somethingToErase);
+        boolean eraseAsked = asked.containsKey("elimina-dati") || model.getAttribute("healthEraseError") != null;
+        model.addAttribute("openSheet", somethingToErase && eraseAsked ? "elimina-dati" : null);
         // A cosa ha acconsentito e quando ognuna delle due letture e' arrivata l'ultima volta. Il
         // primo decide se il prossimo tocco deve passare dalla conferma; il secondo e' la riga che
         // lo dice e il paragone che fa la sincronizzazione all'apertura - senza, rileggerebbe a
         // ogni apertura: gratis per noi, non per la batteria di chi ci sta davanti.
-        model.addAttribute("healthConsent", healthConsent.state(currentUser.get().id()));
+        model.addAttribute("healthConsent", healthConsent.state(userId));
         // La media del sonno sui dodici mesi che si tengono (Davide, 25/09, S-188): una query sola,
         // e niente a pilota spento. Scritta dal server sopra alla tabella delle notti, che invece
         // disegna lo script.
-        model.addAttribute("sleepAverage", sleep.yearAverage(currentUser.get().id()).orElse(null));
+        model.addAttribute("sleepAverage", sleep.yearAverage(userId).orElse(null));
         model.addAttribute("stravaEnabled", stravaProperties.enabled());
         model.addAttribute("stravaConnection", athlete.stravaConnection());
         // Whether Strava is pushing, which otherwise only the server log knows. An athlete whose
@@ -67,6 +102,32 @@ public class ConnectionsController {
         // the setting that turns pushing on is the operator's, not theirs.
         model.addAttribute("stravaPushActive", stravaSubscription.registered());
         return "connections/index";
+    }
+
+    /**
+     * «Elimina i dati importati», as a real form (taglio 9, D5, 27/09).
+     *
+     * <p>It was a {@code type=button} calling {@code fetch(DELETE)}: without a script, tapped, it did
+     * nothing, and a withdrawal of an article 9 consent depended on a script loading. Now it is a POST
+     * with its token, from a sheet the server can also send open, and a redirect with the sentence; the
+     * same with a script and without. The API ({@code DELETE /api/health/imports}) stays, as the contract
+     * of {@code docs/prodotto/APP-MOBILE.md}.
+     *
+     * <p>No password: withdrawing has to be as easy as giving (V91, GDPR art. 7(3)). No pilot flag
+     * either: erasing reads nothing and costs nothing ({@link PhoneImports}). A limit per athlete,
+     * because erasing a thousand workouts is not free. The read this session had open goes with it.
+     */
+    @PostMapping("/connections/phone/erase")
+    public String erasePhoneData(HttpSession session, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        if (!limiter.tryConsumeFor(userId, "phone-erase", ERASURES_PER_MINUTE, Duration.ofMinutes(1))) {
+            redirect.addFlashAttribute("healthEraseError", "health.erase.tooMany");
+            return "redirect:/connections?elimina-dati=true#elimina-dati";
+        }
+        HealthSyncController.forgetTheRead(session);
+        phoneImports.eraseAll(userId);
+        redirect.addFlashAttribute("healthErased", true);
+        return "redirect:/connections";
     }
 
     /**

@@ -27,8 +27,11 @@ import org.junit.jupiter.api.Test;
  * {@code h1}. Same size, same place, a different tag — so a screen reader is told where it is instead of
  * which product it is, and the page keeps exactly one h1.
  *
- * <p>The sign-in and registration pages keep the wordmark, and so do the error pages. There is no top bar
- * on them: it is the only place the brand appears, and dropping it there would be dropping it.
+ * <p>The sign-in and registration pages keep the wordmark, and so do the error pages - but these only for
+ * whoever has not signed in: with the access made the bar is there, with the mark in it, and the big one
+ * was a double (taglio 9, D1, 27/09). So an error page holds two {@code h1} in its source, the wordmark
+ * for the anonymous and the title for the athlete, and renders one: that is counted on the rendered page,
+ * signed in and not, by {@code AnErrorPageWearsTheAthletesLookTest}.
  */
 class PageHeadingTest {
 
@@ -93,6 +96,10 @@ class PageHeadingTest {
                 String relative = TEMPLATES.relativize(file).toString().replace('\\', '/');
                 // Fragments are pieces of a page, and the page that includes one owns the heading.
                 if (relative.startsWith("fragments/") || relative.equals("layout.html")) {
+                    continue;
+                }
+                // The error pages choose their h1 by who is looking: counted rendered, see the javadoc.
+                if (relative.startsWith("error/")) {
                     continue;
                 }
                 String html = withoutComments(Files.readString(file, StandardCharsets.UTF_8));

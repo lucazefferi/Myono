@@ -69,4 +69,17 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
     @Query("SELECT u.id FROM UserAccount u WHERE u.id IN :ids AND u.accountStatus = :status")
     java.util.Set<UUID> findIdsInState(@Param("ids") java.util.Collection<UUID> ids,
             @Param("status") String status);
+
+    /**
+     * Deletes the account's row, and says how many went: one, or none when it had already gone.
+     *
+     * <p>Taglio 9, D8 with the critica, E10 (27/09): two «Elimina l'account» that both passed the
+     * password before the first committed both reached the deletion, and the second - after waiting on
+     * the row - found none: Hibernate's {@code remove} made that a {@code StaleStateException}, a 500 after a
+     * deletion that had worked, and the athlete thought it had not. A counting {@code DELETE} makes it
+     * an answer. Every table under {@code users} goes with it by {@code ON DELETE CASCADE}.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "DELETE FROM users WHERE id = :id", nativeQuery = true)
+    int deleteTheAccountRow(@Param("id") UUID id);
 }

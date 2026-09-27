@@ -60,7 +60,9 @@ public class PrivacyController {
             redirectAttributes.addFlashAttribute("errorKey", "password.tooManyAttempts");
             return "redirect:/privacy";
         }
-        if (!gdpr.deleteAccount(user.id(), password)) {
+        // DELETED and ALREADY_GONE end the same way: the second request of a double tap lands where the
+        // first did, on «Il tuo account e tutti i dati sono stati eliminati» (taglio 9, D8).
+        if (gdpr.deleteAccount(user.id(), password) == GdprService.Deletion.WRONG_PASSWORD) {
             redirectAttributes.addFlashAttribute("errorKey", "privacy.delete.wrongPassword");
             return "redirect:/privacy";
         }

@@ -3,6 +3,9 @@ package app.hybrx.exception;
 
 
 import app.hybrx.config.CorrelationIdFilter;
+import app.hybrx.controller.LayoutModel;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,25 +31,40 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  * <p>Users get a clean page with no stack trace, framework version or other implementation detail
  * (spec §7.13). The diagnostic detail lives only in the server logs, findable through the
  * correlation id added by {@link CorrelationIdFilter}.
+ *
+ * <p><b>And the page wears the athlete's look</b> (taglio 9, D1, 27/09). The advices that fill the
+ * layout's model - the theme, the drawer, «Uso di oggi», the colour selector - do not run for an
+ * exception handler, and every page from here came out pink, untitled and half-drawn. Each branch now
+ * asks {@link LayoutModel} for them: all of them for the client's mistakes, and none that needs the
+ * database for the 500, where reading the profile may be what broke.
  */
 @ControllerAdvice
 public class GlobalMvcExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalMvcExceptionHandler.class);
 
+    private final LayoutModel layout;
+
+    public GlobalMvcExceptionHandler(LayoutModel layout) {
+        this.layout = layout;
+    }
+
+    /** A page for a client's mistake, with everything the layout draws for this athlete. */
+    private ModelAndView page(String view, HttpStatus status, HttpServletRequest request) {
+        ModelAndView mav = new ModelAndView(view);
+        mav.setStatus(status);
+        return layout.withTheAthlete(mav, request);
+    }
+
     @ExceptionHandler(NotFoundException.class)
-    public ModelAndView handleNotFound(NotFoundException ex) {
+    public ModelAndView handleNotFound(NotFoundException ex, HttpServletRequest request) {
         log.warn("Resource missing or not owned by the current user: {}", ex.getMessage());
-        ModelAndView mav = new ModelAndView("error/404");
-        mav.setStatus(HttpStatus.NOT_FOUND);
-        return mav;
+        return page("error/404", HttpStatus.NOT_FOUND, request);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ModelAndView handleAccessDenied(AccessDeniedException ex) {
-        ModelAndView mav = new ModelAndView("error/403");
-        mav.setStatus(HttpStatus.FORBIDDEN);
-        return mav;
+    public ModelAndView handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        return page("error/403", HttpStatus.FORBIDDEN, request);
     }
 
     /**
@@ -68,14 +86,12 @@ public class GlobalMvcExceptionHandler {
             NoHandlerFoundException.class,
             TypeMismatchException.class,
             HttpRequestMethodNotSupportedException.class})
-    public ModelAndView handleClientError(Exception ex) {
+    public ModelAndView handleClientError(Exception ex, HttpServletRequest request) {
         // info, not error, and no stack trace: this is a client mistake, not a fault of ours.
         log.info("Nothing to serve for this request: {}", ex.getClass().getSimpleName());
-        ModelAndView mav = new ModelAndView("error/404");
-        mav.setStatus(ex instanceof HttpRequestMethodNotSupportedException
+        return page("error/404", ex instanceof HttpRequestMethodNotSupportedException
                 ? HttpStatus.METHOD_NOT_ALLOWED
-                : HttpStatus.NOT_FOUND);
-        return mav;
+                : HttpStatus.NOT_FOUND, request);
     }
 
     /**
@@ -86,11 +102,9 @@ public class GlobalMvcExceptionHandler {
      * request larger than the container itself accepts — a client problem, reported as one.
      */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ModelAndView handleTooLarge(MaxUploadSizeExceededException ex) {
+    public ModelAndView handleTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request) {
         log.info("Upload rejected: larger than the configured multipart limit");
-        ModelAndView mav = new ModelAndView("error/404");
-        mav.setStatus(HttpStatus.PAYLOAD_TOO_LARGE);
-        return mav;
+        return page("error/404", HttpStatus.PAYLOAD_TOO_LARGE, request);
     }
 
     /**
@@ -110,20 +124,22 @@ public class GlobalMvcExceptionHandler {
             ServletRequestBindingException.class,
             BindException.class,
             HttpMediaTypeNotSupportedException.class})
-    public ModelAndView handleBadRequest(Exception ex) {
+    public ModelAndView handleBadRequest(Exception ex, HttpServletRequest request) {
         log.info("Unreadable request: {}", ex.getClass().getSimpleName());
-        ModelAndView mav = new ModelAndView("error/404");
-        mav.setStatus(ex instanceof HttpMediaTypeNotSupportedException
+        return page("error/404", ex instanceof HttpMediaTypeNotSupportedException
                 ? HttpStatus.UNSUPPORTED_MEDIA_TYPE
-                : HttpStatus.BAD_REQUEST);
-        return mav;
+                : HttpStatus.BAD_REQUEST, request);
     }
 
+    /**
+     * Something of ours broke. The page still wears the athlete's look, from the cookie and the principal:
+     * nothing here reads the database, because the database may be what broke.
+     */
     @ExceptionHandler(Exception.class)
-    public ModelAndView handleGeneric(Exception ex) {
+    public ModelAndView handleGeneric(Exception ex, HttpServletRequest request) {
         log.error("Unhandled exception while rendering a view", ex);
         ModelAndView mav = new ModelAndView("error/500");
         mav.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
-        return mav;
+        return layout.withoutTheDatabase(mav, request);
     }
 }

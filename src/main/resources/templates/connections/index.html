@@ -17,6 +17,10 @@
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
 
+    <!--/* Dopo «Elimina i dati importati» (D5): la frase in vista, anche senza script. */-->
+    <div class="alert alert-success" role="status" data-arrive-here th:if="${healthErased}"
+         th:text="#{health.deleted}">Imported steps, nights and workouts deleted.</div>
+
     <div class="card">
         <div class="card-top">
             <h1 class="page-title" th:text="#{connections.heading}">Connections</h1>
@@ -37,7 +41,7 @@
                  th:attr="data-error=#{health.error},data-session=#{health.session},data-rate-limit=#{health.rateLimit},
                           data-permission=#{health.permission},data-unavailable=#{health.unavailable},
                           data-reading=#{health.reading},data-empty=#{health.empty},data-success=#{health.success},data-steps-only=#{health.stepsOnly},data-grant-done=#{health.grantDone},data-grant-refused=#{health.grantRefused},
-                          data-deleted=#{health.deleted},data-update=#{health.update},data-ready=#{health.ready},
+                          data-consent-again=#{health.consentAgain},data-update=#{health.update},data-ready=#{health.ready},
                           data-auto-sync=#{health.autoSync},
                           data-workout-reading=#{health.workout.reading},
                           data-stored-limit=#{health.storedLimit},
@@ -140,9 +144,10 @@
               pollice che ha appena premuto l'altro. Stessa regola della coppia
               «Sincronizza / Disconnetti» qui sopra.
 
-              Il comando di lettura nasce chiuso e lo apre il ponte; quello di cancellazione lo
-              disegna il server quando c'è un consenso da ritirare, e quindi si raggiunge anche da
-              un browser — la revoca non può dipendere dal telefono che l'ha concesso.
+              Il comando di lettura nasce chiuso e lo apre il ponte. Quello di cancellazione non sta
+              più qui: è la riga «Elimina i dati importati» sotto la carta, un modulo vero, disegnata
+              dal server quando c'è qualcosa da cancellare - si raggiunge anche da un browser, e
+              senza script: la revoca non può dipendere dal telefono che l'ha concessa (taglio 9, D5).
             */-->
             <div class="health-body">
                 <p class="muted health-line" data-health-when-line>
@@ -160,9 +165,6 @@
                         <span th:replace="~{fragments/icons :: icon('sync')}"></span>
                         <span th:text="#{health.sync}">Sync</span>
                     </button>
-                    <button type="button" class="btn btn-quiet" data-health-erase
-                            th:unless="${healthConsent.granted().isEmpty()}"
-                            th:text="#{health.erase}">Delete imported data</button>
                 </div>
             </div>
 
@@ -284,17 +286,55 @@
                  sembra la didascalia del bottone invece che la riga dopo. */-->
             <p class="muted health-foot" th:text="#{health.permissionsHelp}">Manage permissions in your phone's health settings.</p>
             <a th:href="@{/privacy-policy}" th:text="#{health.privacy}">How your data is used</a>
-            <dialog class="confirm-dialog" data-health-confirm>
-                <form method="dialog" class="confirm-form">
-                    <p class="confirm-question" th:text="#{health.eraseConfirm}">Delete everything imported from your phone?</p>
-                    <div class="confirm-actions">
-                        <button class="btn btn-secondary" value="cancel" th:text="#{confirm.cancel}">Cancel</button>
-                        <button class="btn btn-danger" value="erase" th:text="#{confirm.ok}">Confirm</button>
-                    </div>
-                </form>
-            </dialog>
         </section>
         <script th:src="@{/js/health-sync.js}" defer></script>
+    </th:block>
+
+    <!--/*
+      ---------- «Elimina i dati importati», anche senza script e con il pilota spento ----------
+
+      Taglio 9, D5 (27/09). Era un bottone type=button che chiamava fetch(DELETE): senza script non faceva
+      niente. E c'era solo con un consenso al testo di oggi: chi aveva dati del telefono arrivati prima
+      della V91, o un consenso al testo di prima (S-130), li vedeva scritti nella frase qui sotto e non
+      aveva un modo di cancellarli. Ora la riga c'e' quando c'e' qualcosa da cancellare o un consenso da
+      ritirare (phoneDataToErase, dal server, anche a pilota spento: ritirare non legge niente), il
+      comando e' un modulo vero con il suo gettone, in un foglio che il server manda aperto da
+      ?elimina-dati; la X e' un collegamento alla pagina senza il parametro.
+    */-->
+    <th:block th:if="${phoneDataToErase}">
+        <a class="sync-line" th:href="@{/connections(elimina-dati=true)} + '#elimina-dati'"
+           data-sheet-open="elimina-dati">
+            <span class="sync-dot sync-off" aria-hidden="true"></span>
+            <span th:text="#{health.erase}">Delete imported data</span>
+            <span class="sync-go" aria-hidden="true">&#8250;</span>
+        </a>
+        <dialog class="checkin-dialog" id="elimina-dati"
+                th:with="apre=${openSheet == 'elimina-dati'}"
+                th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                         data-sheet-autoopen-drop=${apre} ? 'elimina-dati' : null, aria-label=#{health.erase}">
+            <form class="checkin-form" th:action="@{/connections/phone/erase}" method="post" data-send-once>
+                <header class="checkin-dialog-head">
+                    <div>
+                        <h2 th:text="#{health.erase}">Delete imported data</h2>
+                    </div>
+                    <a class="orb-x" data-sheet-close th:href="@{/connections}" th:attr="aria-label=#{records.edit.close}">
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                    </a>
+                </header>
+                <div class="record-sheet-body">
+                    <p class="alert alert-error" data-arrive-here th:if="${healthEraseError}"
+                       th:text="#{${healthEraseError}}">Too many deletions.</p>
+                    <p th:text="#{health.eraseConfirm}">Everything that came from your phone is erased.</p>
+                </div>
+                <div class="checkin-save-row">
+                    <button class="btn btn-danger checkin-submit" type="submit" data-sheet-save
+                            th:attr="data-saving-label=#{records.saving}">
+                        <span data-sheet-save-label th:text="#{health.erase.go}">Delete everything</span>
+                        <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                    </button>
+                </div>
+            </form>
+        </dialog>
     </th:block>
 
     <!--/* The manual way in, for anybody without one of the accounts above. */-->

@@ -84,7 +84,7 @@
             </p>
             <p>
                 Per qualsiasi cosa riguardi questa informativa o i tuoi dati puoi scrivere a
-                <a href="mailto:info@hybrx.it">info@hybrx.it</a>. Rispondiamo entro un mese, come
+                <a href="mailto:info@hybrx.it" th:href="'mailto:' + ${privacyEmail}" th:text="${privacyEmail}">info@hybrx.it</a>. Rispondiamo entro un mese, come
                 prevede il GDPR, e di solito prima.
             </p>
             <p>
@@ -156,8 +156,9 @@
                 sincronizzazione in background né a applicazione chiusa. I passi e il sonno si tengono dodici
                 mesi, e quelli più vecchi si cancellano da soli ogni notte; gli allenamenti importati sono
                 attività, e restano come le altre. Prima dei dodici mesi le importazioni restano finché
-                cancelli la relativa sorgente da Connessioni, azzeri i dati o elimini l'account; cancellare
-                una sorgente ne ritira anche il consenso, e la lettura successiva torna a chiedertelo.
+                usi «Elimina i dati importati» da Sincronizzazioni, azzeri i dati o elimini l'account;
+                eliminare i dati importati ne ritira anche i consensi, e la lettura successiva torna a
+                chiedertelo.
                 Revocare il permesso sul telefono ferma le letture future, ma non cancella quelle
                 precedenti.
             </p>
@@ -338,8 +339,10 @@
                     mesi. I riepiloghi delle attività restano.</li>
                 <li><strong>"Mantieni l'accesso": 30 giorni.</strong> Il cookie che ti tiene collegato
                     scade dopo trenta giorni e viene invalidato quando esci.</li>
-                <li><strong>Alla cancellazione dell'account: subito.</strong> Account, attività,
-                    telemetria, memoria del coach, conversazioni e foto del profilo vengono eliminati.
+                <li><strong>Alla cancellazione dell'account: subito.</strong> L'account e tutti i dati
+                    vengono eliminati: attività e telemetria, sedute e schede, pasti, pesate e check-up,
+                    passi, notti e allenamenti dal telefono con i loro consensi, gare, infortuni e record,
+                    conversazioni, memoria del coach e foto del profilo.
                     L'operazione è irreversibile e non c'è un cestino da cui recuperarli.</li>
                 <li><strong>Quello che è già stato mandato al fornitore del punto 5</strong> non si
                     cancella da qui: lo tiene lui per il tempo previsto dal contratto con noi, e non lo
@@ -361,7 +364,7 @@
             </p>
             <p>
                 Per esercitare accesso, portabilità, limitazione, opposizione o qualsiasi altro diritto,
-                scrivi a <a href="mailto:info@hybrx.it">info@hybrx.it</a>:
+                scrivi a <a href="mailto:info@hybrx.it" th:href="'mailto:' + ${privacyEmail}" th:text="${privacyEmail}">info@hybrx.it</a>:
                 rispondiamo entro un mese, come previsto dall'art. 12 GDPR.
             </p>
             <p>

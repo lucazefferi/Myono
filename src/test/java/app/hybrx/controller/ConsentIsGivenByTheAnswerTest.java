@@ -115,7 +115,8 @@ class ConsentIsGivenByTheAnswerTest {
 
         MockMvcBuilders.standaloneSetup(new HealthSyncController(currentUser,
                         mock(CurrentAthlete.class), steps, workouts,
-                        mock(HealthSleepService.class), consent, true))
+                        mock(HealthSleepService.class), consent,
+                        mock(app.hybrx.service.PhoneImports.class), true))
                 .build()
                 .perform(post("/api/health/consent"))
                 .andExpect(status().isNoContent());
@@ -124,7 +125,8 @@ class ConsentIsGivenByTheAnswerTest {
 
         MockMvcBuilders.standaloneSetup(new HealthSyncController(currentUser,
                         mock(CurrentAthlete.class), steps, workouts,
-                        mock(HealthSleepService.class), consent, false))
+                        mock(HealthSleepService.class), consent,
+                        mock(app.hybrx.service.PhoneImports.class), false))
                 .build()
                 .perform(post("/api/health/consent"))
                 .andExpect(status().isNotFound());

@@ -56,6 +56,10 @@ class HealthWorkoutServiceTest {
                 .thenReturn(new WriteResult(ACTIVITY, WriteDisposition.CREATED));
         events = mock(ApplicationEventPublisher.class);
         consents = mock(app.hybrx.repository.HealthConsentRepository.class);
+        // Il consenso c'e': dal taglio 9 (D6) e' il cancello di ogni caricamento, e queste prove guardano
+        // cosa si scrive sotto un consenso dato.
+        org.mockito.Mockito.when(consents.readUnderConsent(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any())).thenReturn(true);
         laps = mock(app.hybrx.repository.ActivityLapRepository.class);
         service = new HealthWorkoutService(activities, load, users, events, consents, laps);
     }

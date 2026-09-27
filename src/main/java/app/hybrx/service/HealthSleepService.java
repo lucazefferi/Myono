@@ -53,7 +53,10 @@ public class HealthSleepService {
                 throw new IllegalArgumentException("Invalid health read window");
             }
         }
-        consents.record(userId, HealthConsentRepository.SLEEP, observedAt);
+        // Il consenso fa da cancello, come per i passi (D6): senza, niente di letto si scrive.
+        if (!consents.readUnderConsent(userId, HealthConsentRepository.SLEEP, observedAt)) {
+            throw new NoHealthConsent();
+        }
         repository.save(userId, upload.provider(), zone, observedAt, upload.nights());
     }
 
@@ -106,10 +109,12 @@ public class HealthSleepService {
         return enabled ? repository.latest(userId) : java.util.Optional.empty();
     }
 
-    /** Cancellare ritira il consenso del sonno, e solo quello. */
+    /**
+     * Tutte le notti dell'atleta. La chiama {@link PhoneImports#eraseAll}, che ritira il consenso per
+     * primo e tiene le tre cancellazioni in una transazione.
+     */
     @Transactional
     public void delete(UUID userId) {
         repository.deleteForUser(userId);
-        consents.revoke(userId, HealthConsentRepository.SLEEP);
     }
 }
