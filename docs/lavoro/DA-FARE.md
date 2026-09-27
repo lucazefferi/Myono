@@ -1063,7 +1063,8 @@ scelta), poi le regole del kit entrano in `app.css` e in `src/main/resources/CLA
 che è la pagina dove il guadagno si vede di più (da circa 4.800 punti di altezza a circa 1.800).
 
 **Da decidere prima.** L'ordine è deciso: la home dopo la C (`mock-mobile/PIANO.md`). Restano:
-- **Il menu**: pagina di riquadri, come nel mock, o cassetto laterale con gli stessi gruppi.
+- ~~**Il menu**: pagina di riquadri, come nel mock, o cassetto laterale con gli stessi gruppi.~~ **Deciso da Luca il
+  27/09**, «Menù laterale usa i blocchi, ok»: il cassetto laterale con i gruppi del mock (T9-D1, sotto).
 - ~~**Cosa si toglie dalla home**~~: con il taglio 2 non si toglie niente e non si piega niente di
   nuovo (sotto). Il monitor nutrizionale è passato a `/diet` con il taglio 6 (26/09), e sulla home
   resta una porta; volume e sette giorni restano finché la loro pagina non c'è.
@@ -1974,7 +1975,8 @@ fa». Le correzioni sono in DECISIONI 2026-09-27 (3).
 **In lista dopo il ridisegno dell'account (9, 27/09)**: le domande del taglio, con il default preso senza fermarsi
 (DECISIONI 2026-09-27 (4)), e quello che resta; ognuna con il «se non si fa». Si chiamano `T9-D1…T9-D17`, quelle del
 piano. Tutte di **Luca**, salvo dove è scritto.
-- **T9-D1, il cassetto con i gruppi del mock e l'aspetto di sempre**: Home, Check-up e Attività programmate in cima;
+- ~~**T9-D1, il cassetto con i gruppi del mock e l'aspetto di sempre**~~ — **decisa da Luca il 27/09**, «Menù laterale usa i blocchi, ok»: resta
+  com'è sul ramo. Home, Check-up e Attività programmate in cima;
   «Allenamenti» con le schede dentro e senza il sottogruppo del piano AI; «Corpo e cibo»; le note con il coach; lo
   storico con gli infortuni; l'account singolo. *Alternativa*: com'era (due gruppi per l'allenamento, le note da
   sole). *Se non si fa:* undici righe chiuse, due gruppi per l'allenamento.

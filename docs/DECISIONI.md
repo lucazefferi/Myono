@@ -23368,7 +23368,7 @@ stato scritto su `f743f5e`; i tagli 7 e 8, arrivati dopo, non hanno toccato ques
   riprova»: il 403 più frequente è una pagina rimasta aperta, E7) / «Qualcosa è andato storto», **«Torna alla home»**
   pieno, e con l'accesso **«Oppure apri il menu»**, una `label` della casella del cassetto: funziona senza script.
   Senza l'accesso il marchio resta e il menu no. 400, 405, 413 e 415 usano le parole della 404 (T9-D14).
-- **Il cassetto ha i gruppi del mock, con l'aspetto di sempre** (T9-D1; il 23/09 Luca ha annullato un ridisegno del
+- **Il cassetto ha i gruppi del mock, con l'aspetto di sempre** (T9-D1, confermata da Luca il 27/09: «Menù laterale usa i blocchi, ok»; il 23/09 Luca ha annullato un ridisegno del
   cassetto): in cima Home, Check-up e Attività programmate; «Allenamenti» con le gare, la settimana, le discipline e le
   tre voci delle schede, senza il sottogruppo del piano AI; «Corpo e cibo» (era «Alimentazione», che dal taglio 6 è il
   nome di una pagina); il coach con le note; lo storico com'era, **con gli infortuni** (la richiesta scritta vince sul
