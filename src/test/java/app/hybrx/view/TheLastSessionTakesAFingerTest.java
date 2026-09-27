@@ -189,6 +189,27 @@ class TheLastSessionTakesAFingerTest {
     }
 
     /**
+     * La X e l'origine sono grigie: <i>«Sulla carta X è origine grigie»</i> (Luca, 27/09). Nel mock A la X
+     * era grigia e l'origine nell'accento; la carta le aveva messe tutte e due nell'accento. Grigie da
+     * ferme e sotto al dito: {@code .orb-x:hover} porterebbe la X all'accento.
+     */
+    @Test
+    @DisplayName("la X e l'origine sono grigie, da ferme e sotto al dito")
+    void theXAndTheSourceAreGrey() throws IOException {
+        Cascade css = Cascade.app();
+        for (List<El> row : rows()) {
+            List<El> source = with(with(link(row), El.of("span.record-sub.last-session-sub")),
+                    El.of("span.last-session-source"));
+            for (boolean hover : new boolean[] {false, true}) {
+                Context where = new Context(360, true, hover);
+                assertThat(value(css, x(row), "color", where)).as(hover ? "la X sotto al dito" : "la X da ferma")
+                        .isEqualTo("var(--mut)");
+                assertThat(value(css, source, "color", where)).as("l'origine").isEqualTo("var(--mut)");
+            }
+        }
+    }
+
+    /**
      * <b>Una freccia sola</b>, in fondo alla riga-piega, che gira quando la piega è aperta; e niente
      * binario: dentro ci sono righe della stessa carta, e i sedici punti del binario erano i punti che il
      * nome «Trail e trekking» chiede a 360 (lo stesso caso di «e altri N» dei pasti, 26/09).

@@ -15105,7 +15105,8 @@ button.plan-create-remove-exercise.badge-delete {
 .last-session-ico .ico { width: 22px; height: 22px; }
 /* La riga piccola in pezzi che non cedono, come quella di una gara o dell'agenda: una riga alta una
    riga, e quello che non ci sta va a capo dove non si vede. Il punto lo scrive il foglio sul pezzo che
-   separa. L'origine nell'accento, come nel mock: e' la parola che dice se il collegamento funziona. */
+   separa. L'origine e' GRIGIA, come la X: «Sulla carta X è origine grigie» (Luca, 27/09). Nel mock era
+   nell'accento, e la carta l'aveva presa cosi'. */
 .last-session-sub {
   display: flex;
   flex-wrap: wrap;
@@ -15113,7 +15114,7 @@ button.plan-create-remove-exercise.badge-delete {
   height: 1.4em;
 }
 .last-session-sub > * { flex: none; }
-.last-session-source { color: var(--accent-text); }
+.last-session-source { color: var(--mut); }
 .last-session-source::before { content: "\00b7\00a0"; margin-left: .35em; color: var(--mut2); }
 
 .last-session-tools {
@@ -15136,6 +15137,11 @@ button.plan-create-remove-exercise.badge-delete {
   flex: 0 0 44px;
   margin: 0;
 }
+/* LA X E' GRIGIA, da ferma e sotto al dito (Luca, 27/09: «Sulla carta X è origine grigie»): toglie, e
+   accanto a condividi e ai grafici nell'accento il grigio dice che non porta da nessuna parte. Un antenato
+   nel selettore, perche' `.orb-x:hover` (0-2-0) la riporterebbe all'accento. */
+.last-session-tools .session-delete .orb-x,
+.last-session-tools .session-delete .orb-x:hover { color: var(--mut); }
 /* I grafici sono una porta, come condividi: nell'accento da leggere, anche sotto al dito (.orb-x:hover
    lo porterebbe al riempimento, che sul chiaro con volt non si vede). */
 .last-session-tools .last-session-charts,

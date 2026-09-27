@@ -1012,7 +1012,10 @@ sono su `main` e in produzione dal 27/09** (Luca, 27/09: *«quando hai finito 7 
 2026-09-27 (1) e (2)), con il metodo semplice; le verifiche indipendenti vengono dopo. **Il nono, l'account, è fatto
 il 27/09 sul ramo** (sotto, in due passi: DECISIONI 2026-09-27 (3) e (4)), con il metodo semplice anche lui; il 10
 (l'ingresso) con il metodo completo (PIANO). **L'8 e il 9 sono su `main` e in produzione dal 27/09** (Luca: *«Ok
-porta in main»*, *«8 e 9»*; `d17a35b`, deploy `138a0b2f` SUCCESS); il 10 arriva dopo.
+porta in main»*, *«8 e 9»*; `d17a35b`, deploy `138a0b2f` SUCCESS); il 10 arriva dopo. **Su `main` e in produzione dal
+27/09 anche** lo stile di bottoni e riquadri, il monitor del cibo sulla home con «Registra un pasto» e la carta
+«Ultima sessione» (DECISIONI 2026-09-27 (7), (8), (9); Luca: *«Carta e monitor push su main»*; `216508c`, deploy
+`3e44b35b` SUCCESS).
 
 **Aspettano una decisione di Luca (riepilogo del 27/09).** Chiesto così: *«le cose che aspettano una mia decisione
 mettile in da fare»*. Ognuna ha la sua voce più sotto, con il perché e il «se non si fa»; qui c'è l'elenco, perché

@@ -23712,7 +23712,7 @@ delle cifre: «+ Registra un pasto», che si apriva sul posto con una riga sola.
   bottoni della casa, con la regola comune della (7) e non una copia: `label.meal-photo` entra nella lista di
   `button[class]`, `button.meal-send` in quella dei pieni nell'accento. La macchina fotografica è la stessa anche
   nel foglio di `/diet`, che quindi diventa metallo anche lì (era un quadrato con il filo: un bottone rimasto fuori
-  dalla (7)). Solo gettoni; `details#pasto` nel gruppo dello scarto sotto la barra in alto.
+  dalla (7)); confermato da Luca il 27/09: *«Fotocamera metallo anche si diet»*. Solo gettoni; `details#pasto` nel gruppo dello scarto sotto la barra in alto.
 
 **Superato** della 2026-09-26 (11): il `+` della porta e il foglio del pasto sulla home, e «la frase sul piatto sta
 sopra ai pasti» sulla home; il resto dei fogli della (11) non cambia (le note in quella sezione lo dicono).
@@ -23788,5 +23788,11 @@ conteggio, rese), `TheLastSessionTakesAFingerTest` (44 punti e l'altezza della r
 piega, con e senza script; una freccia sola; il punto che se ne va), `LastSessionLayoutTest.noRuleForTheOldHead`.
 
 *Non fatto, di proposito*: il nome grande del mock (22 punti) - a 360 con tre comandi «Altro allenamento» non ci
-starebbe. *Preso dal mock senza chiedere*: l'origine nella riga piccola è nell'accento, come nel mock A, e non più nel
-Tiffany del badge; la X è nell'accento come ogni X della casa (nel mock era grigia).
+starebbe. ~~*Preso dal mock senza chiedere*: l'origine nella riga piccola è nell'accento, come nel mock A, e non più nel
+Tiffany del badge; la X è nell'accento come ogni X della casa (nel mock era grigia).~~
+
+**Dopo, le risposte di Luca (27/09).** *«Il nome della carta va a 16 punti»*: i 16 punti restano, confermati. *«Sulla
+carta X è origine grigie»*: la X e l'origine nella riga piccola sono grigie (`--mut`), da ferme e sotto al dito
+(`.orb-x:hover` le riportava all'accento: una regola con l'antenato, `.last-session-tools .session-delete .orb-x`);
+condividi e i grafici restano nell'accento, perché portano da qualche parte. La prova:
+`TheLastSessionTakesAFingerTest.theXAndTheSourceAreGrey`, vista rossa (l'accento) e poi verde.
