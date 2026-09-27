@@ -100,7 +100,15 @@ class AFormSendsWhatItsHandlerReadsTest {
                 new Pair("fragments/manual-activity.html", "class=\"manual-entry-form",
                         ManualActivityController.class, "record"),
                 new Pair("activity/detail.html", "+ '/time'}\"",
-                        ActivityController.class, "setEffectiveTime"));
+                        ActivityController.class, "setEffectiveTime"),
+                // Taglio 7 (26/09): i due toni in un modulo solo - con due moduli un invio con un tono
+                // solo rimetteva l'altro a «Bilanciato» -, e i fogli delle note (la foto e' un bottone
+                // dello stesso modulo della nota, con formaction: manda anche lui la casella).
+                new Pair("ai/coach.html", "id=\"coach-tone-form\"", CoachToneController.class, "save"),
+                new Pair("ai/memory.html", "th:action=\"@{/memory}\"", MemoryController.class, "add"),
+                new Pair("ai/memory.html", "th:action=\"@{/memory}\"", MemoryController.class, "readPhoto"),
+                new Pair("ai/memory.html", "th:action=\"@{'/memory/' + ${editing.id()}}\"",
+                        MemoryController.class, "edit"));
     }
 
     @ParameterizedTest(name = "{0}")

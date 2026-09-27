@@ -9,17 +9,6 @@
     if (typeof dialog.close === 'function') dialog.close();
     else dialog.removeAttribute('open');
   }
-  /* ?compila=true ha fatto il suo lavoro quando la pagina e' arrivata: il server ha mandato il
-     foglio aperto. Lasciato nell'indirizzo, dopo aver chiuso il foglio con la X ricaricare lo
-     riapriva da solo (verifiche del 26/09). Via con replaceState, senza ricaricare e senza toccare
-     gli altri parametri (?range=). */
-  function forgetTheAsk() {
-    if (!window.history || typeof window.history.replaceState !== 'function') return;
-    var url = new URL(window.location.href);
-    if (!url.searchParams.has('compila')) return;
-    url.searchParams.delete('compila');
-    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
-  }
   function initialise(card) {
     var dialog = card.querySelector('[data-checkin-dialog]');
     var form = card.querySelector('[data-checkin-form]');
@@ -99,11 +88,9 @@
     });
     // L'avanzamento e' dello script: il server lo manda nascosto, perche' senza script restava «0/5».
     if (progress) progress.hidden = false;
-    dialog.addEventListener('close', forgetTheAsk);
     syncDomsAreas();
     syncCompletion();
     if (dialog.dataset.openOnError === 'true') openDialog(dialog);
-    forgetTheAsk();
   }
   function initialiseTrendSeries(series) {
     var output = series.querySelector('[data-checkin-trend-output]');

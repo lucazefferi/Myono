@@ -7,7 +7,6 @@ import static org.mockito.Mockito.when;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
@@ -28,9 +27,11 @@ import app.hybrx.model.MemorySource;
  * frase stava in cima all'elenco e il modulo in fondo. Per «Modifica» il {@code <details>} si richiudeva
  * con il testo vecchio.
  *
- * <p><b>Ora.</b> Il riempitore non scrive sopra a un flash; il testo rifiutato torna nella casella che
- * l'ha mandato ({@code memoryDraft}, un carattere oltre il campo al più), la frase sta accanto a quel
- * modulo e porta {@code data-arrive-here}; per la modifica, dentro al {@code <details>} riaperto.
+ * <p><b>Ora.</b> Il riempitore non scrive sopra a un flash, e il testo rifiutato torna nella casella che
+ * l'ha mandato ({@code memoryDraft}, un carattere oltre il campo al più), con la frase accanto e
+ * {@code data-arrive-here}. <b>Riscritta con il ridisegno</b> (mock 24): la casella sta in un foglio, e un
+ * rifiuto - con e senza script, la stessa strada - riapre quel foglio, «Aggiungi una nota» o «Modifica la
+ * nota», con le parole e la frase dentro.
  */
 class ARefusedNoteKeepsItsWordsTest {
 
@@ -38,60 +39,50 @@ class ARefusedNoteKeepsItsWordsTest {
             + "soprattutto dopo le ripetute in pista, e il fisioterapista mi ha detto di tenere i lunghi in piano.";
 
     @Test
-    @DisplayName("con lo script: il testo torna nella casella, la frase accanto al modulo che l'ha mandato")
-    void withTheScriptTheWordsComeBack() {
-        CoachPages.Memory page = withNotes();
-        when(page.memory.addNote(any(), any())).thenReturn("memory.error.tooMany");
-
-        BodyPages.Answer refused = page.post("/memory", true, "content", NOTE);
-        String list = CoachPages.render(refused);
-
-        assertThat(TemplatePages.element(list, "id=\"memory-content\"")).contains("il ginocchio destro");
-        String error = TemplatePages.element(list, "Hai raggiunto il limite di note");
-        assertThat(error).contains("data-arrive-here");
-        assertThat(list.indexOf("Hai raggiunto il limite di note"))
-                .as("la frase sta dopo l'ultima nota, accanto al modulo, non in cima all'elenco")
-                .isGreaterThan(list.indexOf("Terza nota"))
-                .isLessThan(list.indexOf("id=\"memory-content\""));
-    }
-
-    @Test
-    @DisplayName("senza script: la frase e il testo arrivano sulla pagina, e nessuno li scrive a null")
-    void withoutAScriptTheFlashSurvives() {
+    @DisplayName("«Ricorda questo» rifiutato: il foglio di nuovo aperto, con il testo e la frase dentro")
+    void aRefusedNoteComesBackToItsSheet() {
         CoachPages.Memory page = withNotes();
         when(page.memory.addNote(any(), any())).thenReturn("memory.error.unavailable");
 
-        BodyPages.Answer refused = page.post("/memory", false, "content", NOTE);
-        assertThat(refused.redirect()).startsWith("/memory");
-        assertThat(refused.flash()).containsEntry("memoryError", "memory.error.unavailable")
-                .containsEntry("memoryDraft", NOTE);
+        for (boolean htmx : new boolean[] {false, true}) {
+            BodyPages.Answer refused = page.post("/memory", htmx, "content", NOTE);
+            assertThat(refused.redirect()).as(htmx ? "anche da una pagina vecchia con htmx" : "senza script")
+                    .isEqualTo("/memory?aggiungi=true#nota-nuova");
+            assertThat(refused.flash()).containsEntry("memoryError", "memory.error.unavailable")
+                    .containsEntry("memoryDraft", NOTE);
 
-        String main = CoachPages.render(page.get(refused.flash()));
-        assertThat(main).contains("Le note non si possono salvare in questo momento");
-        assertThat(TemplatePages.element(main, "id=\"memory-content\"")).contains("il ginocchio destro");
+            String main = CoachPages.render(page.get(refused.flash(), "aggiungi", "true"));
+            String sheet = TemplatePages.element(main, "id=\"nota-nuova\"");
+            assertThat(sheet.substring(0, sheet.indexOf('>'))).contains("open=\"open\"")
+                    .contains("data-sheet-autoopen-drop=\"aggiungi\"");
+            assertThat(TemplatePages.element(sheet, "id=\"memory-content\"")).contains("il ginocchio destro");
+            assertThat(TemplatePages.element(sheet, "id=\"memory-errore\""))
+                    .as("la frase nel foglio, e il flash non è scritto a null dal riempitore")
+                    .contains("data-arrive-here")
+                    .contains("Le note non si possono salvare in questo momento");
+        }
     }
 
     @Test
-    @DisplayName("una modifica rifiutata riapre la sua piega, con quello che era stato scritto e la frase dentro")
-    void aRefusedEditReopensItsFold() {
+    @DisplayName("una correzione rifiutata riapre «Modifica la nota», con quello che era stato scritto e la frase")
+    void aRefusedEditReopensItsSheet() {
         CoachPages.Memory page = withNotes();
         UUID second = page.memory.listOldestFirst(CoachPages.ATHLETE).get(1).id();
         when(page.memory.editNote(any(), eq(second), any())).thenReturn("memory.error.tooLong");
 
-        for (boolean htmx : new boolean[] {true, false}) {
-            BodyPages.Answer refused = page.post("/memory/" + second, htmx, "content", "Seconda nota, corretta");
-            BodyPages.Answer shown = htmx ? refused : page.get(refused.flash());
-            String main = CoachPages.render(shown);
-            String fold = TemplatePages.element(main, "action=\"/memory/" + second + "\"");
-            String details = main.substring(main.lastIndexOf("<details", main.indexOf("action=\"/memory/" + second + "\"")));
-            details = TemplatePages.whole(details, 0);
-            assertThat(details).as(htmx ? "con lo script" : "senza script").startsWith("<details")
-                    .contains(" open")
-                    .contains("Seconda nota, corretta")
-                    .contains("È troppo lunga per una nota")
-                    .contains("data-arrive-here");
-            assertThat(fold).isNotEmpty();
-        }
+        BodyPages.Answer refused = page.post("/memory/" + second, false, "content", "Seconda nota, corretta");
+        assertThat(refused.redirect()).isEqualTo("/memory?nota=" + second + "#nota-modifica");
+
+        String main = CoachPages.render(page.get(refused.flash(), "nota", second.toString()));
+        String sheet = TemplatePages.element(main, "id=\"nota-modifica\"");
+        assertThat(sheet.substring(0, sheet.indexOf('>'))).contains("open=\"open\"");
+        assertThat(sheet).contains("action=\"/memory/" + second + "\"")
+                .contains("Seconda nota, corretta")
+                .contains("È troppo lunga per una nota")
+                .contains("data-arrive-here");
+        assertThat(TemplatePages.element(main, "id=\"nota-nuova\""))
+                .as("e la frase non compare anche nell'altro foglio")
+                .doesNotContain("È troppo lunga per una nota");
     }
 
     @Test
@@ -114,9 +105,5 @@ class ARefusedNoteKeepsItsWordsTest {
                 new MemoryEntry(UUID.randomUUID(), "Terza nota", MemorySource.CHAT_NOTE, at, at, null));
         when(page.memory.listOldestFirst(CoachPages.ATHLETE)).thenReturn(notes);
         return page;
-    }
-
-    static Map<String, Object> none() {
-        return Map.of();
     }
 }

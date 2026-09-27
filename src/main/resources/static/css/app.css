@@ -1174,6 +1174,46 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   text-transform: uppercase;
   color: var(--mut2);
 }
+/* La testata con i segni nell'angolo (taglio 7, mock 02, 22, 23, 24): il «?» che apre la spiegazione, il
+   `+` di una cosa nuova. Stanno in alto a destra, fuori dal flusso, e il titolo e la riga lasciano loro
+   il posto; quello che il «?» apre scorre sotto la riga, a tutta larghezza. Ogni segno prende 44 punti.
+   Due segni insieme solo sulle note (il «?» e il `+`): il «?» si sposta a sinistra del `+`, e il titolo
+   lascia il posto a tutti e due; lo dice la classe `has-two-signs`. */
+.page-top.has-sign { position: relative; }
+.page-top.has-sign > .eyebrow,
+.page-top.has-sign > .page-title,
+.page-top.has-sign > .muted { padding-right: 50px; }
+.page-top .page-top-explain > summary {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  justify-content: center;
+}
+.page-top .page-top-explain > p { margin: 12px 0 0; color: var(--mut); font-size: 14px; line-height: 1.5; }
+.page-top .page-top-explain[open] { margin-top: 10px; }
+.page-top.has-two-signs > .eyebrow,
+.page-top.has-two-signs > .page-title,
+.page-top.has-two-signs > .muted { padding-right: 94px; }
+.page-top.has-two-signs .page-top-explain > summary { right: 36px; }
+.page-top-signs {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  display: flex;
+}
+.page-top-sign {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--accent-text);
+}
+.page-top-sign:hover { color: var(--accent-text); opacity: .8; }
+.page-top-sign:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -4px; border-radius: 50%; }
 
 /*
   ---------- figures line up ----------
@@ -4493,9 +4533,6 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   and a chat stretched across a 27-inch monitor would be harder to read than the phone was.
 */
 .chat-shell { max-width: 860px; }
-/* The card's own heading, promoted to the page's h1 now the wordmark above it is gone. Sized like
-   the h2 it replaced, because nothing about the page changed except which tag carries the name. */
-.chat-heading { font-size: 24px; font-weight: 800; letter-spacing: -.2px; }
 /* The bar has to move with it or the wordmark sits in the middle of the page above content that
    starts at the edge. :has on the body because nav.top is the layout's, outside this main. */
 body:has(.chat-shell) nav.top { max-width: 860px; }
@@ -4519,7 +4556,8 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
     about three characters - and the unreadable version is still seventy pixels behind.
   */
   .chat-shell { padding-left: 12px; padding-right: 12px; }
-  .chat-shell > .chat-page { padding-left: 12px; padding-right: 12px; }
+  /* Since 26/09 (taglio 7, mock 23) the conversation is not inside a card, so the card's own padding
+     is gone and the shell's 12 is the whole margin: the bubbles have the width the card took. */
   .chat-page .bubble { max-width: 96%; padding: 12px 13px; }
 }
 
@@ -4539,8 +4577,9 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
   position: fixed;
   right: 14px;
   bottom: calc(var(--bar-h) + 28px);
-  width: 38px;
-  height: 38px;
+  /* 44, the measure of a finger (taglio 7: it was 38). */
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--accent-line);
   background: var(--accent);
@@ -4550,7 +4589,6 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
   box-shadow: var(--glow-accent-soft);
   z-index: 2;
 }
-.chat-jump[hidden] { display: none; }
 
 /* "Show earlier messages", centred at the top of the thread. Scrolls away with the conversation
    rather than floating: it is a boundary marker, and its place is where the history stops. */
@@ -4646,59 +4684,23 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .avatar-input { position: absolute; left: -9999px; }
 .avatar-hint { flex: 1 1 100%; margin: 0; font-size: 12px; }
 
-/* ---------- coach tone ---------- */
-.tone-group { border: none; margin: 0 0 18px; padding: 0; }
-.tone-group legend {
-  padding: 0;
-  font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
-/* Each option is the whole row, so there is no small radio to aim at on a phone. */
-.tone {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 4px 12px;
-  align-items: baseline;
-  margin-top: 8px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  cursor: pointer;
-}
-.tone:hover { border-color: var(--accent-line); }
-.tone:has(input:checked) { border-color: var(--accent-line); background: var(--accent-soft); }
-.tone input { margin: 0; grid-row: span 2; }
-.tone-name {
-  font-family: var(--cond);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-}
-.tone:has(input:checked) .tone-name { color: var(--accent-text); }
-.tone-what { grid-column: 2; font-size: 13px; color: var(--mut); }
+/* ---------- coach tone (taglio 7, mock 22) ----------
 
-/* ---------- notes the athlete writes ----------
+   Two controls of three pills (`.programme-pill` in a `.programme-kinds` row, the pills of the house) and
+   under each the line of the chosen level: three lines in the markup, the stylesheet shows the one whose
+   radio is checked. `:has()` - without it all three show, which is what they were before. The pill
+   chosen takes the accent's soft ground, so the chosen level reads as chosen with every palette. */
+.coach-tone-card .programme-pill:has(input:checked) { background: var(--accent-soft); }
+.coach-tone-card:has(input[value="easy"]:checked) .tone-what:not([data-tone-what="easy"]),
+.coach-tone-card:has(input[value="balanced"]:checked) .tone-what:not([data-tone-what="balanced"]),
+.coach-tone-card:has(input[value="strict"]:checked) .tone-what:not([data-tone-what="strict"]) { display: none; }
+.tone-what { margin: 12px 2px 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+.coach-tone-why { margin: -4px 0 10px; font-size: 13.5px; line-height: 1.45; }
+.app-shell .coach-tone-save { width: 100%; margin: 20px 0 0; }
+/* The note last, with its sign: the mock's shield is not among the icons, and `info` is (T7-D5). */
+.coach-tone-limits { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; }
+.coach-tone-limits > .ico { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; color: var(--accent-text); }
 
-   The edit form is a <details> so the list is not a wall of textareas, and the add form is pushed
-   below the list behind a rule: reading what is already remembered comes before writing more. */
-.memory-edit { margin: 6px 0 2px; }
-.memory-edit > summary {
-  display: inline-block;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--mut2);
-  cursor: pointer;
-}
-.memory-edit > summary:hover { color: var(--accent-text); }
-.memory-edit textarea { margin: 8px 0; }
-.memory-add { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
 
 
 /* ---------- activity detail ---------- */
@@ -4936,8 +4938,10 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   margin-top: 16px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--field);
+  /* The mock's box, drawn on the two floors of before: the sheet's ground and a fixed radius. A pill
+     (999) cut the corners of two lines of text (critica della pagina, E1). */
+  border-radius: 24px;
+  background: var(--panel);
   scroll-margin-bottom: calc(var(--bar-h) + 24px);
 }
 /* Tutta la prima riga per se': e' il pezzo che si legge mentre si scrive. */
@@ -5001,10 +5005,11 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 }
 /* Nessun alone qui. L'alone e' il segno di "questa e' la cosa da premere" e sulla pagina ne esiste
    uno solo per volta: il bottone pieno di una scheda, e quello che riporta in fondo alla chat.
-   Questo e' gia' pieno, tondo e nel colore dell'accento - si vede senza. Alla pressione stringe
-   appena, come ogni altro bottone del foglio. */
+   Questo e' gia' pieno, tondo e nel colore dell'accento - si vede senza. Alla pressione non si muove,
+   come ogni bottone dal 25/09 (stringeva, fino al taglio 7). Spento mentre la domanda viaggia
+   (hx-disabled-elt), e si vede: prima spento era uguale ad acceso. */
 .chat-send:hover { filter: brightness(1.08); }
-.chat-send:active { transform: scale(.94); }
+.chat-send:disabled { opacity: .45; filter: none; cursor: default; }
 
 /*
   ---------- the clip in the chat composer ----------
@@ -5041,13 +5046,14 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 /*
   ---------- a photograph offered as a note ----------
 
-  Under the note box, because it fills it: the reading comes back with the sentence already in the
-  field above and the athlete presses the button that was already there. In the note's own form since
-  26/09 (the box is the caption, and a form of its own lost it without the script).
+  In the sheet «Aggiungi una nota», under the box, because it fills it: the reading comes back with the
+  sentence already in the box and the athlete presses the button that was already there. A button of
+  the note's own form since 26/09 (the box is the caption, and a form of its own lost it without the
+  script).
 */
-.memory-add input[type="file"] { margin-top: 8px; }
+.memory-sheet input[type="file"] { margin-top: 4px; }
 .memory-photo-hint { font-size: 12.5px; margin-top: 8px; }
-.memory-add .memory-photo-read { margin-top: 12px; }
+.memory-sheet .memory-photo-read { width: 100%; margin-top: 12px; }
 .memory-photo-reading { margin-top: 14px; }
 .memory-photo-nothing { font-size: 12.5px; margin-top: 8px; }
 .htmx-indicator { display: none; margin-top: 12px; font-size: 13.5px; }
@@ -5206,24 +5212,43 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
   form.htmx-request button, button.htmx-request { animation: none; }
 }
 
-.conversation-list { list-style: none; padding: 0; margin: 0 0 14px; }
-.conversation-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 14px;
-}
-.conversation-list li:last-child { border-bottom: none; }
+/* The earlier conversations, rows of the house (taglio 7): the title cut with dots, the day on the right.
+   Under them the cap said, and «Nuova conversazione» at full width. */
+.chat-conversations-cap { margin: 10px 2px 0; font-size: 12.5px; }
+.chat-conversations > .chat-new { display: flex; justify-content: center; width: 100%; margin: 14px 0 0; }
+.chat-top-list { color: var(--accent-text); white-space: nowrap; }
 
-/* ---------- coach memory ---------- */
-.memory-list { list-style: none; padding: 0; margin: 16px 0 0; }
-.memory { border-bottom: 1px solid var(--line-soft); padding: 13px 0; }
-.memory:last-child { border-bottom: none; }
-.memory-text { margin: 0 0 9px; font-size: 15.5px; color: var(--ink-2); }
-.memory-meta { display: flex; align-items: center; gap: 12px; font-size: 12.5px; }
-.memory-meta form { margin: 0; }
+/* ---------- coach memory (taglio 7, mock 24) ----------
+
+   A note is a row of the house (`.record-tile.memory-row`, in the group of the rows further down). What
+   it has more: THE NOTE WHOLE, on as many lines as it takes - the content, not a name, on the page of
+   the transparency owed to the athlete; an address pasted without spaces breaks where it must (T7-D9) -
+   and «Modifica» at the end of the small line, in the accent, as on the dates of the home. */
+.record-tile.memory-row .record-what {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.record-tile.memory-row .record-ico { align-self: flex-start; }
+.record-tile.memory-row > .record-open { align-items: flex-start; }
+/* Chi, quando e «Modifica»: a 360 punti con la X accanto non ci stanno in una riga, e «Modifica» si
+   tagliava a «MOD» (misurato il 27/09). Va a capo, e resta a destra. */
+.memory-row-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px .6em; }
+.memory-row-sub > * { flex: none; }
+.memory-row-when::before { content: "\00b7\00a0"; }
+.memory-row-edit { margin-left: auto; color: var(--accent-text); }
+.memory-row-anchor { display: block; height: 0; scroll-margin-top: 90px; }
+.record-tile.memory-row > .record-erase { align-self: flex-start; padding: 6px 4px 0 0; }
+.record-tile.memory-row .orb-x { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+/* A note no longer true stays on the page - it is the athlete's, and the day a pain began is worth
+   knowing after it ended - but stops weighing like the others: struck through, quieter, in a section of
+   its own under the open ones, which answer first the question "what holds now". */
+.memory-row.is-closed .record-what { color: var(--mut); text-decoration: line-through; text-decoration-color: var(--mut2); }
+.memory-row.is-closed > .record-erase { align-self: center; }
 /*
   "Forget" and its kind: a quiet pill, not underlined red text.
 
@@ -5251,8 +5276,6 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
   border-color: rgba(255, 92, 92, .5);
   color: var(--danger);
 }
-/* Pushed to the far end of the metadata line, away from the badge and date. */
-.memory-meta .link-button, .memory-meta form { margin-left: auto; }
 
 /* ---------- footer ---------- */
 .site-footer {
@@ -6631,7 +6654,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .manual-entry-plus,
 .agenda-add,
 .story-plus,
-.nutrition-door-plus {
+.nutrition-door-plus,
+.page-top-plus {
   position: relative;
   font-size: 0;
 }
@@ -6640,7 +6664,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .manual-entry-plus::before, .manual-entry-plus::after,
 .agenda-add::before, .agenda-add::after,
 .story-plus::before, .story-plus::after,
-.nutrition-door-plus::before, .nutrition-door-plus::after {
+.nutrition-door-plus::before, .nutrition-door-plus::after,
+.page-top-plus::before, .page-top-plus::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -6663,6 +6688,9 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .story-plus::after { width: 2.4px; height: 17px; }
 .nutrition-door-plus::before { width: 16px; height: 2px; }
 .nutrition-door-plus::after { width: 2px; height: 16px; }
+.page-top-plus { display: block; width: 20px; height: 20px; }
+.page-top-plus::before { width: 18px; height: 2.2px; }
+.page-top-plus::after { width: 2.2px; height: 18px; }
 
 /* ---------------------------------------------------------------------------
    La scheda in sola lettura, e il foglio che la modifica.
@@ -6908,8 +6936,8 @@ html { touch-action: manipulation; }
 */
 html { overflow-x: clip; }
 body { overflow-x: clip; }
-.card, .bubble, .memory { min-width: 0; }
-.bubble-text, .memory-text, .muted, p {
+.card, .bubble { min-width: 0; }
+.bubble-text, .muted, p {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -8746,18 +8774,6 @@ input, select, textarea { color-scheme: inherit; }
 }
 .reset-list li + li { margin-top: 6px; }
 
-/*
-  The note composer keeps clear of the bottom bar when the page scrolls to it.
-
-  app.js brings this into view on load with block:'end', which aligns the bottom of the element
-  with the bottom of the viewport - and the bottom of the viewport is where the floating bar is.
-  Measured: the textarea sat half under it and the "remember this" button was off the screen
-  entirely, so the page scrolled to the composer and then hid it.
-
-  scroll-margin-bottom is the native answer and needs no arithmetic in the script: 120px is the
-  bar's 68 plus the room it floats in plus a gap that leaves the button obviously tappable.
-*/
-.memory-add { scroll-margin-bottom: 120px; }
 
 /* ---------- the schedule builder's one Save ---------- */
 /*
@@ -11073,7 +11089,6 @@ a.session-title-link:focus-visible {
 .card-fold > summary,
 .advice-more > summary,
 .last-session-more > summary,
-.memory-edit > summary,
 .session-bars > summary {
   display: flex;
   align-items: center;
@@ -11098,17 +11113,14 @@ a.session-title-link:focus-visible {
 .card-fold > summary::-webkit-details-marker,
 .advice-more > summary::-webkit-details-marker,
 .last-session-more > summary::-webkit-details-marker,
-.memory-edit > summary::-webkit-details-marker,
 .session-bars > summary::-webkit-details-marker { display: none; }
 .card-fold > summary:hover,
 .advice-more > summary:hover,
 .last-session-more > summary:hover,
-.memory-edit > summary:hover,
 .session-bars > summary:hover { color: var(--accent); }
 .card-fold > summary:focus-visible,
 .advice-more > summary:focus-visible,
 .last-session-more > summary:focus-visible,
-.memory-edit > summary:focus-visible,
 .session-bars > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Le quattro che non avevano una freccina se la prendono qui: il segno e' del controllo, non della
@@ -11120,7 +11132,6 @@ a.session-title-link:focus-visible {
    dire cosa succede a premerla. */
 .advice-more > summary::after,
 .last-session-more > summary::after,
-.memory-edit > summary::after,
 .session-bars > summary::after {
   content: "";
   flex: 0 0 auto;
@@ -11133,11 +11144,9 @@ a.session-title-link:focus-visible {
 }
 .advice-more[open] > summary::after,
 .last-session-more[open] > summary::after,
-.memory-edit[open] > summary::after,
 .session-bars[open] > summary::after { transform: rotate(-135deg) translateY(3px); }
 @media (prefers-reduced-motion: reduce) {
-  .advice-more > summary::after, .last-session-more > summary::after,
-  .memory-edit > summary::after { transition: none; }
+  .advice-more > summary::after, .last-session-more > summary::after { transition: none; }
 }
 
 /*
@@ -12083,7 +12092,9 @@ a.session-title-link:focus-visible {
 .record-tile.history-tile,
 .record-tile.job-row,
 .record-tile.body-row,
-.record-tile.meal-row { padding: 0; gap: 0; }
+.record-tile.meal-row,
+.record-tile.conversation-row,
+.record-tile.memory-row { padding: 0; gap: 0; }
 .home-today .record-tile > .record-open,
 .record-tile.event-row > .record-open,
 .record-tile.agenda-row > .record-open,
@@ -12091,7 +12102,9 @@ a.session-title-link:focus-visible {
 .record-tile.history-tile > .record-open,
 .record-tile.job-row > .record-open,
 .record-tile.body-row > .record-open,
-.record-tile.meal-row > .record-open {
+.record-tile.meal-row > .record-open,
+.record-tile.conversation-row > .record-open,
+.record-tile.memory-row > .record-open {
   align-self: stretch;
   gap: 8px;
   padding: 12px 10px 12px 12px;
@@ -12278,7 +12291,7 @@ a.session-title-link:focus-visible {
 :where(.card-eyebrow + *) { margin-top: 8px; }
 
 /* Un titolo di sezione e l'elenco che apre. */
-:where(.card h3 + ul, .card h3 + ol, .card h3 + .goal-list, h3 + .conversation-list) { margin-top: 10px; }
+:where(.card h3 + ul, .card h3 + ol, .card h3 + .goal-list) { margin-top: 10px; }
 
 /* Un campo e il suggerimento che lo segue; e lo stacco prima di una nuova sezione del modulo. */
 :where(input + .muted, select + .muted, textarea + .muted, .pick-row + .muted,
@@ -12318,7 +12331,7 @@ a.session-title-link:focus-visible {
    pollice - quindi lo stacco sopra puo' essere piccolo senza che si attacchi a niente. Dodici
    sommati ai suoi quarantaquattro lo allontanavano piu' del dovuto dalla cosa che apre. */
 :where(details.card-fold, details.advice-more, details.last-session-more,
-       details.memory-edit, details.session-bars) { margin-top: 6px; }
+       details.session-bars) { margin-top: 6px; }
 
 /*
   Il binario dell'accento su tutto cio' che si apre.
@@ -12354,7 +12367,6 @@ a.session-title-link:focus-visible {
 */
 details.card-fold:not(.card)[open],
 details.last-session-more[open],
-details.memory-edit[open],
 details.session-bars[open],
 details.explain[open],
 details.planned-edit[open],
@@ -12369,7 +12381,6 @@ details.proposal-move-by-hand[open] {
 }
 details.card-fold:not(.card)[open] > summary,
 details.last-session-more[open] > summary,
-details.memory-edit[open] > summary,
 details.session-bars[open] > summary,
 details.explain[open] > summary,
 details.planned-edit[open] > summary,
@@ -12410,20 +12421,6 @@ details.proposal-move-by-hand[open] > summary {
 .consent-link { margin: -4px 0 14px; font-size: 14px; }
 .checkbox-row + .consent-link { margin-left: 30px; }
 
-/*
-  Una nota che non e' piu' vera.
-
-  Resta in pagina - e' roba dell'atleta, e la data in cui un fastidio e' cominciato vale anche dopo
-  che e' finito - ma smette di pesare quanto le altre: testo barrato, colore piu' quieto, e sotto la
-  riga che dice quando e' finita. Le aperte restano in cima, le chiuse scendono in fondo: la lista
-  risponde per prima alla domanda "cosa vale adesso".
-*/
-.memory-closed .memory-text {
-  text-decoration: line-through;
-  text-decoration-color: var(--line);
-  color: var(--mut2);
-}
-.memory-closed-note { margin: 4px 0 0; font-size: 13px; }
 
 
 /* ---------- weekly weight reminder ---------- */

@@ -36,17 +36,25 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
   20 s» sotto e «Da fare» a destra, nella carta «Oggi». Il foglio è uno solo, dentro alla pastiglia.
   Dopo il salvataggio tutte e due scompaiono dalla Home. La pastiglia è disegnata alta 32 punti e
   prende il dito su 46. Senza JavaScript sono collegamenti a `/check-up?compila=true`, che manda il
-  foglio già aperto come pannello nella pagina; con lo script `checkin.js` ferma il collegamento,
-  apre il foglio sul posto e toglie `?compila=true` dall'indirizzo (ricaricando, il foglio non si
-  riapre da solo). La pagina `/check-up`, raggiungibile dal menu e dai link brevi della chat,
+  foglio già aperto come pannello nella pagina; con lo script `checkin.js` ferma il collegamento e
+  apre il foglio sul posto. Arrivato aperto dal server, `?compila=true` lo toglie dall'indirizzo la strada
+  generica dei fogli (`data-sheet-autoopen-drop` in `app.js`; fino al taglio 7 lo faceva `checkin.js` per
+  conto suo), e la X è un collegamento a `/check-up`, che chiude anche senza script; sulla Home la X resta
+  il bottone che chiude il foglio lì. La pagina `/check-up`, raggiungibile dal menu e dai link brevi della chat,
   conserva il riepilogo e permette sempre di riaprire l'editor: anche il suo «Inizia il check-up» è
   un collegamento a `?compila=true`, e un salvataggio respinto (troppi in un'ora, valori non validi)
   torna con il foglio aperto e l'errore dentro, con o senza script: all'ancora della frase
   (`/check-up#checkin-errore`, sotto la barra in alto; dal 26/09, taglio 7 - senza script era a 736 punti
   su 800, sotto la barra in basso), e con lo script portata in vista (`data-arrive-here`, solo su questa
   pagina). «Tue considerazioni» resta chiusa anche allora (*«chiuso di default ed espandibile»*), con dentro
-  le parole scritte; la frase sta fuori dalla piega. Lo stato resta nell'angolo
-  superiore destro della card. (Fino al 26/09 in Home c'era una card compatta, espandibile e
+  le parole scritte; la frase sta fuori dalla piega.
+- **La pagina `/check-up`** (26/09, taglio 7, mock 02): la testata con il giorno del check-up come occhiello,
+  il titolo, una riga e il «?» che apre la spiegazione e come leggere l'andamento. La carta «Oggi» non si
+  piega: lo stato nell'angolo, **cinque cerchi** - tratteggiati e vuoti finché il check-up non c'è, poi con
+  il valore («4/5»), nell'accento e non nei colori di significato delle scale - con il nome corto sotto,
+  le zone DOMS, l'avvertenza e il comando («Inizia il check-up» o «Modifica il check-up di oggi»).
+  «Andamento» è una sezione con i tre intervalli (7, 30, 90 giorni) e una carta sola con una riga per
+  segnale: il nome e la direzione, l'ultimo valore grande con il suo giorno, e sotto la curva. (Fino al 26/09 in Home c'era una card compatta, espandibile e
   richiudibile, sotto lo stato di prontezza.)
 - **Il salva parte una volta** (26/09, taglio 7): tre tocchi a 150 ms erano tre POST. `checkin.js` segna il
   modulo al primo invio e ferma gli altri, senza spegnere il bottone prima che parta; «Indietro» (una pagina
@@ -66,7 +74,8 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
 - `static/css/checkin.css`: la pastiglia della Home (`.checkin-door`), il foglio aperto senza
   script, layout mobile, target touch, colori semantici, micro-interazioni e small multiple dello
   storico;
-- `templates/check-up/index.html`: sezione dedicata di lettura/modifica e grafici 7/30/90 giorni;
+- `templates/check-up/index.html`: la testata, la carta di oggi (dal frammento) e «Andamento», con i
+  grafici 7/30/90 giorni in una carta a righe;
 - `DailyCheckInTrendView`: modello immutabile che trasforma date e valori 1–5 in coordinate SVG
   senza inventare un punteggio aggregato.
 

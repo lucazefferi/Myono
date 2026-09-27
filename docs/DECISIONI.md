@@ -313,6 +313,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (6) — Il tracker è la pagina 11 del mock, e il riepilogo la 10: la testata con il tempo e la barra, il disco sull'esercizio, «La seduta», un segno per serie
 - 2026-09-26 (9) — Lo storico, l'attività e l'importazione sono le pagine 09, 12, 13 e 26 del mock: la testata con una riga, le righe della casa, il nome come titolo, l'area da toccare
 - 2026-09-26 (11) — Corpo e cibo sono le pagine 14, 15 e 18 del mock: il monitor del cibo va su «Alimentazione», la home tiene una porta, tutto quello che si scrive si scrive in un foglio
+- 2026-09-26 (13) — Check-up e coach sono le pagine 02, 22, 23 e 24 del mock: la carta di oggi con cinque cerchi, i toni in due controlli, la chat senza tessera, le note come righe e i loro fogli
 
 ### Mobile e integrazioni
 
@@ -22732,3 +22733,98 @@ senza script due «Sì» di fila, 0 al fornitore; senza script una pagina vera; 
   contrario («the next thing they write is another chance»), ed è corretto.
 - La modifica di una nota resta una piega nella riga, e la pagina delle note ha ancora le sue caselle: il ridisegno
   (la (13)) le porta in un foglio. Anche i rami HTMX di «Ricorda questo» e della modifica restano, per questo.
+
+## 2026-09-26 (13) — Check-up e coach sono le pagine 02, 22, 23 e 24 del mock: la carta di oggi con cinque cerchi, i toni in due controlli, la chat senza tessera, le note come righe e i loro fogli
+
+Il secondo passo del taglio 7 (DA-FARE §23, `docs/lavoro/mock-mobile/PIANO.md`), dopo i suoi difetti (la (12)).
+Il piano è quello attaccato dai due scettici, con le critiche accolte per intero; dove una richiesta scritta
+contraddiceva il mock ha vinto la richiesta, e dove non c'era la scelta più conservativa, scritta come default da
+far decidere (`T7-D1…T7-D19` in DA-FARE §23). Come nella (12), nessuna chiamata al fornitore vero: il banco con il
+fornitore finto su 127.0.0.1.
+
+**Prima.** `/check-up` diceva «Check-up giornaliero» tre volte (la pagina, la carta, il foglio), apriva con due
+paragrafi di spiegazione, e la carta di oggi era una piega sempre aperta; «Andamento» erano cinque carte con una
+nota a piè di pagina che ripeteva il «?». `/coach` erano sei riquadri, ognuno con il nome e la frase intera in
+un'etichetta in maiuscolo spaziato («PAZIENTE E SPIEGA IL PERCHÉ…»). `/chat` metteva titolo, conversazione e
+casella in una tessera, e le conversazioni precedenti in un elenco a parte. `/memory` era un elenco di caselle,
+con la modifica in una piega dentro la nota e l'aggiunta in fondo alla pagina.
+
+**Ora.**
+- **`/check-up` (02, 02b).** La testata fuori dalle carte: il giorno del check-up come occhiello, il titolo una
+  volta, una riga («Come stai oggi, in cinque tocchi.») e il «?» che apre la spiegazione di prima (T7-D17), il confine e
+  come leggere l'andamento. La carta «Oggi» senza piega: lo stato, **cinque cerchi** - vuoti e tratteggiati, o il
+  valore «4/5», nell'accento e non nel colore del significato (T7-D14) - con il nome sotto (intero: «STANCHEZZA»
+  esce di qualche punto dalla sua colonna invece di tagliarsi, T7-D18), le zone e l'avvertenza come prima, e il comando. «Andamento» è una sezione con
+  il suo titolo, i tre intervalli a 44 punti e **una carta sola con una riga per segnale**: il nome, la direzione,
+  l'ultimo valore grande a destra con il suo giorno, e sotto la curva di prima. La nota a piè di pagina è tolta
+  (diceva il «?»). Il foglio resta il foglio di prima: arrivato aperto dal server (`?compila=true`) la X è un
+  collegamento a `/check-up` e `?compila` lo toglie la strada generica dei fogli (`data-sheet-autoopen-drop`,
+  com'era già per le gare), non più un pezzo di `checkin.js`; il «3» scelto si legge con volt nel chiaro
+  (`--accent-text`: critica della pagina, E8).
+- **`/coach` (22).** Due controlli, «Allenamento» e «Alimentazione», ognuno con **tre pastiglie** che portano il
+  nome del livello e una riga sotto, una per livello, legata al suo radio (`aria-describedby`): si vede quella del
+  livello scelto (`:has()`, senza script). Un modulo solo; **il salva resta** la barra in sovraimpressione con
+  «Annulla» e il bottone per chi non ha lo script (la richiesta scritta, contro il «si salva al tocco» del mock:
+  T7-D1). I limiti in fondo, in una carta con il segno «i».
+- **`/chat` (23).** La testata fuori dalla conversazione, con il `+` di una conversazione nuova e «Conversazioni»,
+  che scende all'elenco. **La conversazione non sta più in una tessera**: le bolle hanno il loro bordo. **La casella
+  resta a due piani, nel flusso sotto il filo** (T7-D3 e T7-D13; critica della pagina, E1: Luca ha chiesto *«largo quanto il
+  messaggio precedente»*, e una casella ferma sopra la barra la tastiera la copre insieme alla barra), con gli
+  angoli a 24 invece della pillola. «Hybrx sta scrivendo…» sta fra il filo e la casella: sotto la casella finiva
+  sotto la barra (E6; misurato con un filo lungo: a 548 punti, la barra a 722). La freccia spenta in volo si vede
+  spenta; il salto in fondo è 44 (era 38). Le conversazioni sono **righe della casa**, il titolo tagliato e il
+  giorno a destra; con dieci la pagina dice che sono le più recenti (non c'è un pager: DA-FARE §23), e «Nuova
+  conversazione» c'è anche in fondo, dove la conversazione finisce (E2, T7-D16).
+- **`/memory` (24).** La testata con il «?» e il `+`. **Una riga per nota**: il segno di dove viene (tre icone che
+  esistono: T7-D5), **la nota intera** (T7-D9) - è il contenuto, e la pagina è la trasparenza dovuta all'atleta - e sotto chi e
+  quando, con «Modifica» in coda (va a capo a 360, dove si tagliava a «MOD»); la tessera apre «Modifica la nota», la
+  X accanto chiede prima. **Aggiungere e correggere stanno in due fogli dal basso**, fuori dall'elenco che la X
+  scambia; il server li manda aperti con `?aggiungi=true` e `?nota=<id>` (la nota si cerca nell'elenco già letto: un
+  id d'altri o scritto a mano non apre niente, critica del server E8), e la X è un collegamento alla pagina. **Le
+  tre scritture - «Ricorda questo», «Salva», «Leggi la foto» - sono moduli veri con un redirect**, con e senza
+  script: un rifiuto riapre il suo foglio con le parole e la frase (flash), una nota salvata porta all'ultima riga
+  (`#nota-ultima`), una correzione alla sua. Così i rami HTMX della (12) per le note non servono più, e sono tolti.
+  I due fogli partono una volta (`data-send-once`, e «Indietro» toglie il segno). Le note chiuse hanno una sezione
+  solo se ce n'è una. L'ordine è quello di prima, la più recente in fondo (E12, T7-D15: niente inversione non chiesta).
+- **Le righe non stanno in una carta** (misurato a 360 il 27/09: una carta intorno alle tessere era una cornice
+  dentro alla cornice), come lo storico.
+- **Il codice morto di `app.js`** (E12): i suggerimenti a pastiglie della chat (non c'erano più nel markup), la
+  pagina delle note che si apriva in fondo; e le due regole `[hidden]` del taglio (`.chat-jump`,
+  `.checkin-doms-areas`: vinceva già quella in cima al foglio; DA-FARE §23 ne elencava otto, ne restano sei).
+- **Le classi della home non cambiano**: la porta e la riga del check-up sono quelle di prima, con il foglio che si
+  chiude con il suo bottone (`TheHomeKeepsItsCheckUpDoorsTest`, che guarda anche che ogni classe che la home
+  disegna abbia ancora la sua regola).
+
+**Le prove.** Nuove, viste rosse sul codice dei soli difetti (HEAD più la patch della (12): 41 casi, 23 rossi e 2
+errori; verde per costruzione solo la guardia della home): `TheCheckUpPageReadsLikeTheMockTest`,
+`TheCoachTonesAreTwoControlsTest`, `TheChatPageReadsLikeTheMockTest`, `TheNotesAreRowsTest`,
+`CoachAndChatTakeAFingerTest` (con `Cascade`: ogni comando piccolo a 44, con e senza script, e il «?» delle note che
+non sta sotto il `+`), `ThePhotoOfANoteComesBackToItsSheetTest` (al posto di `NoRedirectForAPhotoRefusedToHtmxTest`:
+un redirect ora è la risposta giusta), `TheHomeKeepsItsCheckUpDoorsTest`, e in `TheHomeRowsFollowThePaletteTest` i
+prefissi del taglio (nessun `--accent` nudo su un segno, e il «3» scelto). Riscritte con la ragione nuova:
+`ARefusedNoteKeepsItsWordsTest` (il foglio che si riapre), `DailyCheckInComponentTest`, `AFormSendsWhatItsHandlerReadsTest`,
+`PhotoUploadControlsTest`, `TheHomeTakesAFingerTest`, `LastSessionLayoutTest`, `MemoryPersistenceFlowIT` (la nota salvata porta
+all'ultima riga). **Le mutazioni** (43 nella copia del
+ramo, più 4 dello script col dito; il registro è `coach-rosso.log` del lavoro): tutte rosse. Due erano verdi alla
+prima corsa e hanno reso più forte una prova: la bozza di una foto sola (il campo vuoto come lo manda un browser,
+non assente) e `requireOwned` in testa a `sendMessage`, che nessuna prova guardava
+(`AStrangersConversationIsNotAnsweredTest`). Una dello script non si vede col dito: il secondo tocco di «Ricorda
+questo» arriva quando la pagina è già cambiata; con il fornitore lento, su «Leggi la foto», due POST senza il
+segno e uno con.
+
+**Col dito, sul banco** (390 e 360, `t7/dito-ridisegno.log`): gli scenari della (12) ripetuti sul jar del ridisegno,
+con gli stessi numeri (doppio tocco un POST e una domanda al fornitore; la domanda rifiutata nella casella con 0
+richieste; «Sì» scaduto 0; senza script una pagina vera); e le note: il `+` apre il foglio, la nota arriva in fondo
+con «Annotato.», un rifiuto riapre il foglio con 501 caratteri e la frase in vista, «Modifica» apre il suo foglio e
+torna alla riga, la X chiede e toglie, con e senza script; il check-up con `?compila` perde il parametro e la X lo
+chiude, anche senza script. Le sette tavolozze nei due temi: i segni nuovi sopra 3:1 (volt nel chiaro 4,1).
+
+**Non fatto, di proposito.**
+- **La casella ferma sopra la barra, «si salva al tocco» dei toni, le note dalla più recente**: tre cose del mock
+  contro una richiesta scritta o un'abitudine (T7-D3, T7-D1, T7-D15); e il foglio del check-up a passi (T7-D2), le
+  tre domande suggerite (T7-D10), il riepilogo della proposta in un riquadro (T7-D12).
+- **«Tue considerazioni» nel foglio del check-up** ha il sommario alto 20 punti: è il campo di `your-take`, uguale su
+  ogni pagina (`YourTakeIsOneFieldEverywhereTest`), e fuori dal taglio (DA-FARE §23).
+- **Una pagina `/memory` aperta prima del rilascio** manda la X con htmx come prima (la X scambia ancora l'elenco),
+  ma «Ricorda questo» e «Modifica» di una pagina vecchia, con htmx, ricevono un redirect che htmx mette dentro
+  all'elenco: si ricarica e passa (`OPERAZIONI.md`, §13).

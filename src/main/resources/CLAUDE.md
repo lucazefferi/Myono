@@ -153,9 +153,10 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   foglio ha il suo modulo di script, che butta la bozza chiudendo, e lo script segna come aperto il
   foglio arrivato aperto, cosi' dopo uno scambio HTMX si riapre); i
   fogli di `/weight` (`?pesa`, `?promemoria`), di `/diet` (`?pasto`, `?correggi=id`, `?obiettivi`,
-  `?settimana`, `?scheda`) e il foglio del pasto sulla home (`/dashboard?pasto`) dal taglio 6; i
-  fogli di `/programma` (`?aggiungi`, `?evento`) e del check-up (`?compila`, con `checkin.js`) non ci
-  sono ancora arrivati, e sono in DA-FARE §23. Senza script la X-bottone non chiude niente
+  `?settimana`, `?scheda`) e il foglio del pasto sulla home (`/dashboard?pasto`) dal taglio 6; il foglio
+  del check-up (`/check-up?compila`: sulla home la X resta il bottone) e i due fogli delle note
+  (`/memory?aggiungi`, `/memory?nota=id`) dal taglio 7; i fogli di `/programma` (`?aggiungi`, `?evento`)
+  non ci sono ancora arrivati, e sono in DA-FARE §23. Senza script la X-bottone non chiude niente
   (`checkin.css` la nasconde), quindi dove un foglio arriva aperto da un parametro la X e' un
   collegamento (`<a class="orb-x" data-sheet-close>`) alla pagina senza quel parametro; e il foglio
   porta `data-sheet-autoopen-drop="parametro"`, che `app.js` toglie dall'indirizzo quando lo apre,

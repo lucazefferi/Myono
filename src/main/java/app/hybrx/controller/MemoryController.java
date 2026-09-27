@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.hybrx.dto.MemoryEntry;
 import app.hybrx.dto.PhotoReading;
 import app.hybrx.dto.TextLimits;
 import app.hybrx.security.CurrentUser;
@@ -27,6 +28,14 @@ import app.hybrx.service.PhotoReadingService;
  * about a person's health and habits, and GDPR gives them the right to see and correct that. It is
  * also simply good practice: an athlete who can read "tends to fade after 60 minutes" understands
  * why the coach says what it says.
+ *
+ * <p><b>Since the taglio 7 (mock 24, 26/09)</b> writing and correcting a note happen in two sheets,
+ * «Aggiungi una nota» ({@code ?aggiungi=true}) and «Modifica la nota» ({@code ?nota=<id>}), and the
+ * three posts that write - a note, a correction, the reading of a photograph - answer with a redirect,
+ * with or without the script: the page comes back with the sheet open and the words in it on a refusal,
+ * or with the sentence on success. The sheets are the pact of {@code /programmazione} and
+ * {@code /plans/{id}}: the same with and without the script, nothing swapped out from under a box being
+ * written in. The X stays an htmx post that swaps the list.
  */
 @Controller
 public class MemoryController {
@@ -48,20 +57,44 @@ public class MemoryController {
         this.photos = photos;
     }
 
+    /**
+     * The page, with one of the two sheets open when it was asked for.
+     *
+     * @param aggiungi {@code ?aggiungi=true}: «Aggiungi una nota» arrives open (the `+` without the
+     *     script, a refused note, a photograph read)
+     * @param nota {@code ?nota=<id>}: «Modifica la nota» arrives open with that note. Found in the list
+     *     this page already reads, which is the athlete's own: an id that is not theirs - or not an id at
+     *     all - opens nothing and says nothing, and costs no query (critica del server al piano, E8).
+     *     Read as text, so a malformed value is not a 400 page
+     */
     @GetMapping("/memory")
-    public String memoryPage(Model model) {
+    public String memoryPage(@RequestParam(required = false) String aggiungi,
+            @RequestParam(required = false) String nota, Model model) {
         putListOnModel(model, currentUserProvider.get(), null);
+        @SuppressWarnings("unchecked")
+        List<MemoryEntry> notes = (List<MemoryEntry>) model.getAttribute("memories");
+        MemoryEntry editing = notes == null || nota == null ? null : notes.stream()
+                .filter(entry -> entry.id().toString().equals(nota))
+                .findFirst().orElse(null);
+        model.addAttribute("editing", editing);
+        model.addAttribute("openSheet", editing != null ? EDIT_SHEET
+                : "true".equals(aggiungi) ? ADD_SHEET : null);
         return "ai/memory";
     }
+
+    /** The ids of the two sheets, which are also their anchors. */
+    private static final String ADD_SHEET = "nota-nuova";
+    private static final String EDIT_SHEET = "nota-modifica";
 
     /**
      * Everything the notes list draws, in one place.
      *
-     * <p>One place because the list is rendered from five routes and one of the values is easy to
-     * forget. It was: {@code canReadPhotos} was set on the page load alone, so the photograph control
-     * appeared on arrival and then vanished the first time anything swapped the list — including the
-     * swap that came back from reading a photograph. Found by using it, which is the only way a value
-     * that is merely absent ever gets found.
+     * <p>One place because the list is rendered from three routes - the page, the X and «È tornato» -
+     * and one of the values is easy to forget. It was, when there were five: {@code canReadPhotos} was
+     * set on the page load alone, so the photograph control appeared on arrival and then vanished the
+     * first time anything swapped the list — including the swap that came back from reading a
+     * photograph. Found by using it, which is the only way a value that is merely absent ever gets
+     * found.
      *
      * <p><b>It writes no sentence over one already there.</b> A refusal without the script arrives in
      * the flash, which Spring puts in the model before the page handler runs, and this wrote
@@ -110,33 +143,27 @@ public class MemoryController {
     @PostMapping("/memory/photo")
     public String readPhoto(@RequestParam(name = "photo", required = false) List<MultipartFile> uploads,
             @RequestParam(required = false) String content,
-            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
-            Model model, RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes) {
 
         CurrentUser user = currentUserProvider.get();
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(user.id(), uploads)) {
-            return refused(user, "photo.error.tooMany", content, null, htmxRequest, model, redirectAttributes);
+            return refused("photo.error.tooMany", content, null, redirectAttributes);
         }
         PhotoIntake.Taken taken = imagesIn(uploads);
         if (taken.refused()) {
-            return refused(user, taken.errorKey(), content, null, htmxRequest, model, redirectAttributes);
+            return refused(taken.errorKey(), content, null, redirectAttributes);
         }
         PhotoReading reading = photos.read(user.id(), content, taken.images());
         if (reading.messageKey() != null) {
-            return refused(user, reading.messageKey(), content, null, htmxRequest, model, redirectAttributes);
+            return refused(reading.messageKey(), content, null, redirectAttributes);
         }
-
-        if (htmxRequest == null) {
-            // Without HTMX there is nowhere to put a proposal that is not stored yet, so the reading
-            // is carried across the redirect and the note box comes back pre-filled from it.
-            redirectAttributes.addFlashAttribute("photoReading", reading);
-            return "redirect:/memory";
-        }
-        putListOnModel(model, user, null);
-        model.addAttribute("photoReading", reading.isRead() ? reading : null);
-        return "fragments/memory-list :: memoryList";
+        // Back to the sheet it came from, with the proposal in the box and what the coach saw under
+        // it: after the reading the athlete presses the button that was already there (critica della
+        // pagina al piano, E11 - it went back to the page with the sheet closed).
+        redirectAttributes.addFlashAttribute("photoReading", reading);
+        return "redirect:/memory?aggiungi=true#" + ADD_SHEET;
     }
 
     /**
@@ -153,19 +180,22 @@ public class MemoryController {
      * complains on stairs, a shift pattern, a race in June. Until now the only way to get one of
      * those in here was to mention it in conversation and hope the coach chose to keep it.
      *
-     * <p>Answers the same two ways as every other action on this list: the list alone for HTMX, a
-     * redirect for a plain form post. A refusal comes back as a sentence beside the form, with the
-     * words still in the box, rather than as an error page — being at the note ceiling is not an
-     * exception, it is an answer (see {@link #refused}).
+     * <p>From the sheet «Aggiungi una nota», with a redirect: to the new note on success, back to the
+     * open sheet with the words in the box on a refusal, rather than an error page — being at the note
+     * ceiling is not an exception, it is an answer (see {@link #refused}).
      */
     @PostMapping("/memory")
-    public String add(@RequestParam(required = false) String content,
-            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
-            Model model, RedirectAttributes redirectAttributes) {
+    public String add(@RequestParam(required = false) String content, RedirectAttributes redirectAttributes) {
 
         CurrentUser user = currentUserProvider.get();
         String errorKey = memory.addNote(user.id(), content);
-        return answer(user, errorKey, "memory.added", content, null, htmxRequest, model, redirectAttributes);
+        if (errorKey != null) {
+            return refused(errorKey, content, null, redirectAttributes);
+        }
+        // The list reads oldest first, as it always has (T7-D15): the new note is the last one, and the
+        // page lands on it rather than at the top of a long list.
+        redirectAttributes.addFlashAttribute("successKey", "memory.added");
+        return "redirect:/memory#nota-ultima";
     }
 
     /**
@@ -175,60 +205,40 @@ public class MemoryController {
      * one bad week should be able to fix it; a record you can only delete is one people delete
      * instead of correcting, and then the coach knows less than it did.
      *
-     * <p>An id that is not theirs changes nothing and reports nothing — the list simply comes back
-     * as it was. There is nothing to learn by guessing.
+     * <p>From the sheet «Modifica la nota», with a redirect to the note. An id that is not theirs
+     * changes nothing and says nothing about it: the page comes back as after any correction, and
+     * there is nothing to learn by guessing.
      */
     @PostMapping("/memory/{id}")
     public String edit(@PathVariable UUID id, @RequestParam(required = false) String content,
-            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
-            Model model, RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes) {
 
         CurrentUser user = currentUserProvider.get();
         String errorKey = memory.editNote(user.id(), id, content);
-        return answer(user, errorKey, "memory.saved", content, id, htmxRequest, model, redirectAttributes);
-    }
-
-    /** The list in place for HTMX, a redirect for everyone else; a refusal as {@link #refused}. */
-    private String answer(CurrentUser user, String errorKey, String successKey, String typed, UUID editing,
-            String htmxRequest, Model model, RedirectAttributes redirectAttributes) {
         if (errorKey != null) {
-            return refused(user, errorKey, typed, editing, htmxRequest, model, redirectAttributes);
+            return refused(errorKey, content, id, redirectAttributes);
         }
-        if (htmxRequest != null) {
-            putListOnModel(model, user, null, successKey);
-            return "fragments/memory-list :: memoryList";
-        }
-        redirectAttributes.addFlashAttribute("successKey", successKey);
-        return "redirect:/memory";
+        redirectAttributes.addFlashAttribute("successKey", "memory.saved");
+        return "redirect:/memory#nota-" + id;
     }
 
     /**
-     * A refusal comes back with what was written, next to the form that sent it (taglio 7, D7 e D8).
+     * A refusal comes back with what was written, in the sheet that sent it (taglio 7, D7 e D8).
      *
-     * <p>The words go back into the box they came from - {@code memoryDraft}, and {@code memoryEditId}
-     * for a correction, whose fold opens again with them - and the sentence sits beside that form,
-     * where the athlete is looking, not above a list of thirty notes. Without the script in the flash,
-     * to the sentence ({@code #memory-errore}); with it, the list fragment, never a {@code redirect:}:
-     * htmx follows one and puts the whole page inside {@code #memory-list}, which the two photograph
-     * refusals did until 26/09.
+     * <p>The sheet opens again ({@code ?aggiungi=true}, or {@code ?nota=<id>} for a correction) with the
+     * words in its box - {@code memoryDraft} - and the sentence inside it, at its anchor. Until 26/09
+     * the box came back empty and the sentence stood above the list; and the photograph's two refusals
+     * answered htmx with a {@code redirect:}, which put the whole page inside the list.
      */
-    private String refused(CurrentUser user, String errorKey, String typed, UUID editing, String htmxRequest,
-            Model model, RedirectAttributes redirectAttributes) {
-        String draft = draftOf(typed);
-        if (htmxRequest != null) {
-            putListOnModel(model, user, errorKey);
-            model.addAttribute("memoryDraft", draft);
-            model.addAttribute("memoryEditId", editing);
-            return "fragments/memory-list :: memoryList";
-        }
+    private String refused(String errorKey, String typed, UUID editing, RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("memoryError", errorKey);
+        String draft = draftOf(typed);
         if (draft != null) {
             redirectAttributes.addFlashAttribute("memoryDraft", draft);
         }
-        if (editing != null) {
-            redirectAttributes.addFlashAttribute("memoryEditId", editing);
-        }
-        return "redirect:/memory#memory-errore";
+        return editing == null
+                ? "redirect:/memory?aggiungi=true#" + ADD_SHEET
+                : "redirect:/memory?nota=" + editing + "#" + EDIT_SHEET;
     }
 
     /**

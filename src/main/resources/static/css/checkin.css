@@ -11,55 +11,6 @@
   scroll-margin-top: calc(var(--bar-h) + 16px);
 }
 
-.checkin-disclosure { margin: 0; }
-
-.checkin-card-toggle {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 12px;
-  list-style: none;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.checkin-card-toggle::-webkit-details-marker { display: none; }
-
-.checkin-card-heading {
-  display: grid;
-  min-width: 0;
-  gap: 3px;
-}
-
-.checkin-card-heading .eyebrow { margin: 0; }
-
-.checkin-card-heading .card-h {
-  display: block;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -.2px;
-}
-
-.checkin-card-toggle .checkin-state {
-  align-self: start;
-  justify-self: end;
-}
-
-.checkin-disclosure-mark {
-  width: 7px;
-  height: 7px;
-  margin: -3px 1px 0 3px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform 140ms ease;
-}
-
-.checkin-disclosure[open] .checkin-disclosure-mark { transform: rotate(225deg); }
-
-.checkin-card-body { padding-top: 2px; }
-
 /* La porta del check-up sulla home (26/09, mock 01): una pastiglia subito sotto la parola dello
    stato, accanto all'anello. E' la stessa pastiglia «Da fare» che la carta della home portava nella
    sua testata, ed e' un collegamento vero (a /check-up?compila=true, per chi non ha lo script):
@@ -112,46 +63,75 @@
   box-shadow: 0 0 10px color-mix(in srgb, var(--ok) 60%, transparent);
 }
 
-.checkin-intro {
-  max-width: 58ch;
-  margin: 8px 0 16px;
+/* La carta di oggi sulla pagina del check-up (taglio 7, mock 02): «Oggi» e lo stato sulla stessa riga,
+   poi cinque cerchi da 44 - il valore di oggi, o tratteggiati e vuoti finche' non c'e' - con il nome
+   corto sotto. «Oggi» e' un titolo di sezione scritto come un'etichetta corta: il maiuscolo va bene
+   (regola 7 del mock). */
+.checkin-today-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.checkin-today-title {
+  margin: 0;
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
   color: var(--mut);
-  font-size: 14px;
-  line-height: 1.55;
 }
 
 .checkin-snapshot {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  margin: 2px 0 14px;
+  gap: 4px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
 }
 
 .checkin-snapshot-item {
+  display: flex;
   min-width: 0;
-  padding: 9px 4px 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  text-align: center;
-  background: color-mix(in srgb, var(--surface-2) 82%, transparent);
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
 }
 
-.checkin-snapshot-item span {
-  display: block;
-  overflow: hidden;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: .7px;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
+.checkin-slot {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px dashed var(--line);
+  border-radius: 50%;
   color: var(--mut2);
+  font-variant-numeric: tabular-nums;
 }
 
-.checkin-snapshot-item strong {
-  display: block;
-  margin-top: 3px;
-  font-size: 16px;
-  color: var(--ink);
+.checkin-snapshot-item.is-done .checkin-slot {
+  border: 1.5px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.checkin-slot strong { font-size: 18px; font-weight: 700; line-height: 1; }
+.checkin-slot small { font-size: 10px; color: var(--mut); }
+
+/* Il nome sotto il cerchio, intero. «STANCHEZZA» e' larga 66 punti e la colonna 55 a 360 (misurato il
+   27/09): tagliata diceva «STANCHE…». Esce di qualche punto dalla sua colonna, centrata, e c'e' posto:
+   i vicini sono «SONNO» e «DOMS», corti. */
+.checkin-slot-name {
+  font-family: var(--cond);
+  font-size: 10.5px;
+  letter-spacing: .3px;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--mut2);
 }
 
 .checkin-area-summary {
@@ -349,6 +329,11 @@
   gap: 7px;
 }
 
+/* Le scelte e le zone sono <label>: la regola globale dei campi (16 punti sopra, 8 sotto) le staccava
+   dalla domanda - circa 45 punti vuoti per voce (DA-FARE §23; il mock 02b lo dice e lo toglie, 26/09). */
+.checkin-choice,
+.checkin-area-chip { margin: 0; }
+
 .checkin-choice {
   position: relative;
   min-width: 0;
@@ -406,6 +391,10 @@
   animation: checkin-choice-pop 150ms ease-out;
 }
 
+/* Il livello di mezzo e' l'accento: con volt nel chiaro «3» scritto in #d7ff2e sul bianco non si leggeva
+   (critica della pagina, E8). Il numero prende l'accento da leggere; il bordo e il fondo restano. */
+.checkin-scale .checkin-choice:nth-child(3) input:checked + .checkin-choice-face { color: var(--accent-text); }
+
 .checkin-scale-ends {
   display: flex;
   justify-content: space-between;
@@ -419,8 +408,6 @@
   padding-top: 12px;
   border-top: 1px dashed var(--line);
 }
-
-.checkin-doms-areas[hidden] { display: none; }
 
 .checkin-doms-areas p {
   margin: 0 0 9px;
@@ -551,21 +538,10 @@
   }
 }
 
-/* Read-only Check-up history. Five small multiples keep opposite metric directions honest. */
-.checkin-history {
-  margin-top: 18px;
-  overflow: hidden;
-}
-
-.checkin-history-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 18px;
-}
-
-.checkin-history-head .eyebrow { margin: 0 0 4px; }
-.checkin-history-head .card-h { margin: 0; }
+/* Read-only Check-up history. Five small multiples keep opposite metric directions honest. Dal taglio 7
+   (mock 02) la sezione sta fuori dalle carte, con il suo titolo, e i cinque segnali sono righe di una carta
+   sola. */
+.checkin-history { margin-top: 8px; }
 
 .checkin-range {
   display: grid;
@@ -577,10 +553,11 @@
   background: color-mix(in srgb, var(--surface-2) 88%, transparent);
 }
 
+/* 44, la misura di un dito (taglio 7: era 38, sotto la regola dei comandi piccoli). */
 .checkin-range a {
   display: grid;
   place-items: center;
-  min-height: 38px;
+  min-height: 44px;
   padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -609,36 +586,25 @@
   outline-offset: 2px;
 }
 
-.checkin-history-intro {
-  max-width: 68ch;
-  margin: 12px 0 4px;
-  color: var(--mut);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
 .checkin-history-empty {
-  margin-top: 18px;
-  padding: 22px 18px;
-  border: 1px dashed var(--line);
-  border-radius: 12px;
+  margin-top: 14px;
   text-align: center;
   color: var(--mut);
-  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
 }
 
 .checkin-history-empty p { margin: 0; }
 
-.checkin-trend-list {
-  margin-top: 18px;
-  border-top: 1px solid var(--line);
-}
+.checkin-trend-card { margin-top: 14px; }
 
 .checkin-trend {
-  --trend-color: var(--accent);
-  padding: 19px 0 17px;
-  border-bottom: 1px solid var(--line);
+  --trend-color: var(--accent-text);
+  padding: 16px 0 14px;
 }
+
+/* Il filo fra una riga e l'altra: righe di una carta, non tessere dentro alla tessera. */
+.checkin-trend + .checkin-trend { border-top: 1px solid var(--line-soft); }
+.checkin-trend:first-child { padding-top: 0; }
+.checkin-trend:last-child { padding-bottom: 0; }
 
 .checkin-trend--sleep,
 .checkin-trend--motivation { --trend-color: var(--ok); }
@@ -650,23 +616,52 @@
 
 .checkin-trend-head {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 14px;
   margin-bottom: 8px;
 }
 
+.checkin-trend-name { display: grid; min-width: 0; gap: 2px; }
+
 .checkin-trend-head h3 {
   margin: 0;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 16px;
 }
 
-.checkin-trend-head span {
+.checkin-trend-name span {
   color: var(--mut2);
-  font-size: 11px;
-  text-align: right;
+  font-size: 12px;
 }
+
+/* L'ultimo valore, grande a destra, con il suo giorno sotto: il numero del mock, nell'inchiostro. Il colore
+   del segnale lo porta la curva sotto, e un numero colorato accanto a lei direbbe la stessa cosa due volte. */
+.checkin-trend-latest {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+  gap: 2px;
+  margin: 0;
+  color: var(--mut2);
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+.checkin-trend-latest strong {
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.checkin-trend-latest small { font-size: 12px; font-weight: 500; color: var(--mut); }
 
 .checkin-chart-wrap { min-width: 0; }
 
@@ -762,20 +757,7 @@
   color: var(--ink);
 }
 
-.checkin-history-footnote {
-  margin: 15px 0 0;
-  color: var(--mut2);
-  font-size: 11px;
-  line-height: 1.45;
-  text-align: center;
-}
-
 @media (max-width: 620px) {
-  .checkin-history-head {
-    display: grid;
-    gap: 13px;
-  }
-
   .checkin-range {
     width: 100%;
     grid-template-columns: repeat(3, 1fr);
@@ -785,13 +767,6 @@
     min-width: 0;
     padding-inline: 7px;
   }
-
-  .checkin-trend-head {
-    display: grid;
-    gap: 3px;
-  }
-
-  .checkin-trend-head span { text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {

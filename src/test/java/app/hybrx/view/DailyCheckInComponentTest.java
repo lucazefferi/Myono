@@ -86,11 +86,13 @@ class DailyCheckInComponentTest {
         String page = read(PAGE);
         String dashboard = read(DASHBOARD);
 
+        // Dal taglio 7 (mock 02) la carta non si piega: con `open` fisso era una piega che non si
+        // piegava. «Oggi», lo stato, i cinque cerchi e il comando (TheCheckUpPageReadsLikeTheMockTest).
         assertThat(html)
-                .as("la carta della pagina dedicata, con la sua piega")
+                .as("la carta della pagina dedicata, aperta")
                 .contains("th:fragment=\"card\"")
-                .contains("<details class=\"checkin-disclosure\"")
-                .contains("<summary class=\"checkin-card-toggle\"")
+                .doesNotContain("checkin-disclosure")
+                .contains("class=\"checkin-snapshot\"")
                 .as("le due porte della home, che spariscono a check-up fatto")
                 .containsPattern("th:fragment=\"door\"[^>]*th:if=\"\\$\\{dailyCheckIn == null}\"")
                 .containsPattern("th:fragment=\"row\"[^>]*th:if=\"\\$\\{dailyCheckIn == null}\"")
@@ -139,16 +141,29 @@ class DailyCheckInComponentTest {
     /**
      * <b>{@code ?compila=true} non resta nell'indirizzo.</b> Chiuso il foglio con la X, l'indirizzo
      * diceva ancora {@code ?compila=true}, e ricaricando il foglio si riapriva da solo (verifiche del
-     * 26/09). Il parametro ha fatto il suo lavoro quando la pagina e' arrivata: lo script lo toglie
-     * con {@code history.replaceState}, senza ricaricare e senza toccare gli altri parametri.
+     * 26/09). Dal taglio 7 lo toglie la strada generica dei fogli aperti dal server: il foglio porta
+     * {@code data-sheet-autoopen-drop="compila"}, e {@code app.js} lo toglie aprendolo. Prima lo toglieva
+     * un pezzo di {@code checkin.js}, la seconda strada per la stessa cosa (DA-FARE §23). La X, arrivato
+     * aperto, e' un collegamento alla pagina senza il parametro: senza script chiude davvero.
      */
     @Test
-    @DisplayName("aperto il foglio, lo script toglie ?compila dall'indirizzo")
-    void theAskIsForgotten() throws IOException {
-        String script = read(SCRIPT).replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", "");
-        assertThat(script)
-                .contains("searchParams.delete('compila')")
-                .contains("history.replaceState(");
+    @DisplayName("aperto dal server, il foglio dice quale parametro togliere e si chiude anche senza script")
+    void theAskIsForgotten() throws Exception {
+        java.util.Map<String, Object> model = new java.util.HashMap<>();
+        model.put("checkInForm", new app.hybrx.dto.DailyCheckInForm());
+        model.put("standaloneCheckUp", true);
+        model.put("checkInSheetOpen", true);
+        String open = TemplatePages.view("fragments/daily-check-in :: dialog", model);
+        assertThat(open.substring(0, open.indexOf('>'))).contains("data-sheet-autoopen-drop=\"compila\"");
+        String x = TemplatePages.element(open, "checkin-close");
+        assertThat(x).startsWith("<a").contains("href=\"/check-up\"").contains("data-sheet-close")
+                .doesNotContain("data-checkin-close");
+
+        model.put("checkInSheetOpen", false);
+        String closed = TemplatePages.view("fragments/daily-check-in :: dialog", model);
+        assertThat(closed.substring(0, closed.indexOf('>'))).doesNotContain("data-sheet-autoopen");
+        assertThat(TemplatePages.element(closed, "checkin-close")).startsWith("<button").contains("data-checkin-close");
+        assertThat(read(SCRIPT)).as("la seconda strada e' tolta").doesNotContain("searchParams.delete('compila')");
     }
 
     @Test

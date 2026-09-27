@@ -86,7 +86,12 @@ class TheHomeRowsFollowThePaletteTest {
             // dello storico, il pager, «Elimina attività», il modulo di /import; dopo le verifiche, gli
             // esiti di un caricamento e il record sotto il titolo di un'attivita'.
             ".history-empty", ".history-sub", ".history-pager", ".activity-delete", ".import-form",
-            ".upload-outcome", ".upload-reason", ".activity-record");
+            ".upload-outcome", ".upload-reason", ".activity-record",
+            // Il taglio 7 (check-up e coach, 26/09): i cerchi della carta di oggi, le righe
+            // dell'andamento, i toni del coach, la chat e le sue conversazioni, le note e i loro fogli.
+            ".checkin-today", ".checkin-snapshot", ".checkin-slot", ".checkin-history", ".checkin-trend",
+            ".coach-tone", ".tone-what", ".chat-top", ".chat-conversations", ".conversation-row",
+            ".bubble-not-sent", ".memory-row", ".memory-sheet", ".memory-photo");
 
     /**
      * I prefissi del taglio 5 che non hanno un riempimento: su di loro {@code --accent} nudo è sempre
@@ -98,6 +103,16 @@ class TheHomeRowsFollowThePaletteTest {
             ".history-commands", ".history-page-empty", ".import-drop", ".import-kept", ".job-row",
             ".job-line", ".job-state", ".job-error", ".history-empty", ".history-sub", ".history-pager",
             ".activity-delete", ".import-form", ".upload-outcome", ".upload-reason", ".activity-record");
+
+    /**
+     * I prefissi del taglio 7 che non hanno un riempimento, come quelli del taglio 5: il «+» e il «?»
+     * della testata, «Conversazioni», i cerchi e le righe del check-up, le righe dei toni, le note.
+     * La freccia della chat e il salto no: sono pieni nell'accento, e il loro segno è {@code --on-accent}.
+     */
+    private static final List<String> CUT_SEVEN = List.of(".page-top-sign", ".page-top-plus", ".chat-top-list",
+            ".checkin-today", ".checkin-snapshot", ".checkin-slot", ".checkin-history", ".checkin-trend",
+            ".coach-tone", ".tone-what", ".conversation-row", ".chat-conversations", ".bubble-not-sent",
+            ".memory-row", ".memory-sheet", ".memory-photo");
 
     /**
      * Il primo accento nudo, in qualunque dichiarazione e in ogni grafia: con gli spazi dentro alle
@@ -130,6 +145,50 @@ class TheHomeRowsFollowThePaletteTest {
                 ".x { color: var(--accent-2-text) }", ".x { background: var(--accent-soft) }")) {
             assertThat(BARE_ACCENT.matcher(passes).find()).as("e lascia passare il gemello: " + passes).isFalse();
         }
+    }
+
+    /**
+     * <b>Il taglio 7 si legge in ogni tavolozza</b> (26/09): nessun segno in {@code --accent} nudo, e il
+     * livello di mezzo del check-up scritto nell'accento da leggere - con volt nel chiaro il «3» scelto era
+     * {@code #d7ff2e} su bianco (critica della pagina, E8), e il suo bordo e il suo fondo restano l'accento.
+     */
+    @Test
+    @DisplayName("il taglio 7 non ha --accent nudo sui segni, e il «3» scelto del check-up si legge")
+    void cutSevenReadsInEveryPalette() throws IOException {
+        List<String> rules = new ArrayList<>();
+        for (String sheet : List.of(read(CSS), read(CHECKIN))) {
+            Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(sheet);
+            while (rule.find()) {
+                String selector = rule.group(1);
+                if (CUT_SEVEN.stream().anyMatch(prefix -> Pattern.compile(Pattern.quote(prefix) + "[-\\w]*").matcher(selector).find())) {
+                    rules.add(selector.strip() + " {" + rule.group(2) + "}");
+                }
+            }
+        }
+        assertThat(rules).as("le regole del taglio ci sono").hasSizeGreaterThan(20);
+        for (String rule : rules) {
+            assertThat(BARE_ACCENT.matcher(rule).find()).as("un segno che con volt nel chiaro sparisce: " + rule).isFalse();
+        }
+
+        // La cascata non valuta un fratello (`+`): si guarda che ogni regola che colora il volto scelto,
+        // tranne quella del livello di mezzo, sia più debole di lei, e che lei dica l'accento da leggere.
+        String middle = ".checkin-scale .checkin-choice:nth-child(3) input:checked + .checkin-choice-face";
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(read(CHECKIN));
+        boolean found = false;
+        while (rule.find()) {
+            String selector = rule.group(1).strip();
+            if (!selector.contains(":checked + .checkin-choice-face") || Cascade.declared(rule.group(2), "color") == null) {
+                continue;
+            }
+            if (selector.equals(middle)) {
+                found = true;
+                assertThat(Cascade.declared(rule.group(2), "color")).isEqualTo("var(--accent-text)");
+            } else {
+                assertThat(Cascade.specificity(selector)).as("«%s» batterebbe il livello di mezzo", selector)
+                        .isLessThan(Cascade.specificity(middle));
+            }
+        }
+        assertThat(found).as("la regola del livello di mezzo c'è").isTrue();
     }
 
     /**

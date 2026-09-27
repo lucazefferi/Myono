@@ -1005,7 +1005,8 @@ home, il 26/09** (sotto anche lui), **il terzo, l'agenda, lo stesso giorno** (so
 del quarto, le schede (4a), lo stesso giorno** (sotto), **e la seconda metà, il tracker (4b), lo stesso
 giorno** (sotto: prima i difetti, poi il ridisegno), **e il quinto, lo storico e le attività, lo stesso
 giorno** (sotto, anche lui in due passi), **e il sesto, corpo e cibo, lo stesso giorno** (sotto, in due
-passi). Prossimo: check-up e coach (7).
+passi), **e il settimo, check-up e coach, lo stesso giorno** (sotto, in due passi: DECISIONI 2026-09-26 (12) e
+(13)). Prossimo: storico e record (8), con il metodo semplice (PIANO).
 
 **Difetti di produzione corretti sul ramo, che aspettano il «push su main»** (Luca, 26/09: *«no per ora
 non portare su main»*): la spunta di una serie persa se si tocca subito dopo aver scritto il carico
@@ -1160,9 +1161,9 @@ si fa. Le correzioni fatte sono in DECISIONI 2026-09-26 (2), «Dopo le verifiche
   553 punti e l'allenamento in corso finisce a 830, sotto il primo schermo. È la pila degli avvisi
   (decisione 9: in questo taglio non si tocca). *Se non si fa:* chi ha tre cose da completare vede
   l'anello a metà schermo.
-- **Lo spazio nel foglio del check-up** fra il suggerimento e la scala 1-5 di ogni voce, circa 45
-  punti (`checkin.css`, non toccato qui). *Se non si fa:* il foglio è più lungo di una schermata di
-  quanto serve.
+- ~~**Lo spazio nel foglio del check-up** fra il suggerimento e la scala 1-5 di ogni voce, circa 45
+  punti.~~ Chiusa con il taglio 7 (26/09): era il margine delle etichette della casa sulle scelte, tolto; ora 26
+  punti, misurato a 390 il 27/09 (DECISIONI 2026-09-26 (13)).
 - **Due gettoni che non esistono e due regole del programma nel secondo colore nudo.** `var(--card2)`
   e `var(--txt)` (app.css, fuori dalla home) valgono `inherit`, come valeva `--muted`;
   `EveryVarHasItsTokenTest` li tiene in un elenco che può solo accorciarsi. E
@@ -1233,11 +1234,11 @@ mese. Il perché, le misure e i compromessi in `docs/DECISIONI.md`, 2026-09-26 (
   un'altra settimana e l'elenco fuori settimana esclude quella di oggi, e il titolo «Fuori da questa
   settimana» si legge come «fuori dalla settimana mostrata». *Se non si fa:* dalla settimana prossima,
   domani non è da nessuna parte fuori dal calendario del mese.
-- **I fogli aperti dal server su `/programma` e sul check-up** non seguono ancora la regola di
+- **I fogli aperti dal server su `/programma`** non seguono ancora la regola di
   `src/main/resources/CLAUDE.md` (la X-collegamento senza script, `data-sheet-autoopen-drop`,
-  `openSheet`): `fragments/athlete-events.html` (`?aggiungi`, `?evento`) e
-  `fragments/daily-check-in.html` (`?compila`, con `checkin.js`). *Se non si fa:* senza script quei
-  fogli arrivati aperti non si chiudono dalla X, e ricaricando `/programma?aggiungi` si riaprono.
+  `openSheet`): `fragments/athlete-events.html` (`?aggiungi`, `?evento`). Il foglio del check-up (`?compila`) la
+  segue dal taglio 7 (26/09), e `checkin.js` non toglie più il parametro per conto suo. *Se non si fa:* senza
+  script quei fogli arrivati aperti non si chiudono dalla X, e ricaricando `/programma?aggiungi` si riaprono.
 - **Il giorno d'arrivo del trascinamento, con volt nel chiaro**, ha il bordo e la tinta dell'accento
   come il giorno di oggi (prima era `--tiffany` per tutti): sul bianco il volt è pallido, e la seduta
   presa resta un quadrato trasparente sopra la sagoma del giorno. *Se non si fa:* nel chiaro con volt
@@ -1650,12 +1651,12 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
   trovano tutte e due da scrivere. Serve un lucchetto sulla riga del riquadro, o una scrittura «prenotata». *Se
   non si fa:* due schede aperte nello stesso secondo pagano due completamenti; il tetto del riquadro ferma alla
   sesta.
-- **Otto regole `[hidden]` per classe sono codice morto** (dopo le verifiche): `.plan-series-empty`,
-  `.chat-jump`, `.menu-avatar-photo`, `.rest-timer`, `.manual-field`, `.plan-create-wizard-ready
-  .plan-create-step`, `.story-empty` in `app.css`, `.checkin-doms-areas` in `checkin.css`. Vince già
-  `[hidden] { display: none !important }` in cima al foglio. Fuori dal taglio: da togliere in un giro di
-  potatura, a compilazione pulita. *Se non si fa:* otto regole che non fanno niente, e chi le legge crede che
-  servano.
+- **Sei regole `[hidden]` per classe sono codice morto** (dopo le verifiche): `.plan-series-empty`,
+  `.menu-avatar-photo`, `.rest-timer`, `.manual-field`, `.plan-create-wizard-ready .plan-create-step`,
+  `.story-empty` in `app.css`. Vince già `[hidden] { display: none !important }` in cima al foglio. Erano otto:
+  `.chat-jump` e `.checkin-doms-areas` le ha tolte il taglio 7, che toccava le loro pagine. Fuori dal taglio: da
+  togliere in un giro di potatura, a compilazione pulita. *Se non si fa:* sei regole che non fanno niente, e chi
+  le legge crede che servano.
 - **«Oggi mangi» scende sotto il monitor** (dopo le verifiche; Davide, R14, lo voleva sopra la scheda, e sopra la
   scheda sta): per chi ha una scheda è circa 1800 punti più giù di prima, dopo il cibo di oggi. *Se non si fa:*
   chi apre la pagina per sapere cosa mangia adesso scorre fino al piano.
@@ -1686,6 +1687,77 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
   sbagliata; niente si scrive.
 - **SPECIFICA §9.1 dice ancora «RAG memoria top-5»** nel disegno del turno: superato dal 23/09 (§9.5, [v3.21]),
   corretto nel taglio 7 in RF-11 e §2.3.2 ma non nel disegno. *Se non si fa:* un disegno che dice il vecchio.
+
+**In lista dopo il ridisegno del check-up e del coach (7, 26/09)**: le domande del taglio, con il default preso
+senza fermarsi (DECISIONI 2026-09-26 (13)), e quello che resta; ognuna con il «se non si fa». Si chiamano
+`T7-D1…T7-D19` (le prime dodici sono quelle del piano, le altre le hanno aggiunte le due critiche e il lavoro).
+Tutte di **Luca**, salvo dove è scritto.
+- **T7-D1, i toni si salvano con «Salva»** e la barra con «Annulla» (la richiesta scritta), non al tocco come nel
+  mock. *Se non si fa:* un tocco in più per cambiare il tono.
+- **T7-D2, il foglio del check-up resta una colonna**, non una domanda per passo (02b; Luca e **Davide**): *«The
+  twenty-second interaction remains five explicit taps»* (DECISIONI 2026-08-26); a passi sarebbero dieci tocchi,
+  o cinque con l'avanzamento automatico alla scelta. *Se non si fa:* il foglio è lungo una schermata e mezzo.
+- **T7-D3, la casella della chat nel flusso sotto il filo**, non ferma sopra la barra (la tastiera coprirebbe
+  una casella ferma insieme alla barra). *Se non si fa:* in un filo lungo la casella è in fondo, e ci porta il
+  salto.
+- **T7-D4, i punti del grafico del check-up** restano com'erano, con il bersaglio di 20 punti: un'eccezione ai 44,
+  come la presa della libreria. L'altra strada è un cerchio trasparente più grande sui 7 giorni. *Se non si fa:*
+  toccare un punto della curva a 30 e 90 giorni chiede precisione.
+- **T7-D5, nessuna icona nuova** (i cinque segnali, l'orologio delle conversazioni, lo scudo dei limiti): il testo
+  dove manca il glifo, `info` per i limiti. *Se non si fa:* i cerchi del check-up hanno solo il nome, e le
+  conversazioni un collegamento a parole.
+- **T7-D6, «Cosa ricorda» non sta su `/coach`**: costerebbe un conteggio, e il menu porta alle note. *Se non si
+  fa:* dal coach alle note si passa dal menu.
+- **T7-D7, «Uso di oggi» resta in cima al menu** (*«mettilo nel menu laterale in cima»*), non anche su `/coach`;
+  il taglio 9 decide il menu. *Se non si fa:* quanto resta del giorno si legge nel menu, non dove si sceglie il
+  tono.
+- **T7-D8, la chat senza fornitore non lo dice prima di scrivere**: in produzione il fornitore c'è, e il testo non
+  si perde più (la (12)). *Se non si fa:* se il fornitore manca, lo si scopre dopo aver scritto.
+- **T7-D9, la nota intera sulla riga**, non tagliata a due righe: è la trasparenza dovuta all'atleta. *Se non si
+  fa:* con note lunghe la pagina è lunga.
+- **T7-D10, le tre domande suggerite** della chat (Nuovo) non entrano. *Se non si fa:* la chat vuota non propone
+  niente.
+- **T7-D11, il pager delle note**: fino a 500 note sono tutte su una pagina (ora righe, non caselle). *Se non si
+  fa:* chi ha centinaia di note ha una pagina molto lunga.
+- **T7-D12, il riepilogo della proposta in un riquadro**: no, il testo del server com'è. *Se non si fa:* la
+  proposta è una bolla come le altre, con «Sì» e «No» sotto.
+- **T7-D13, la casella a due piani** (il testo su tutta la prima riga, la foto e la freccia sotto), con il bordo e
+  il fondo del mock e gli angoli a 24, non la pillola: *«largo quanto il messaggio precedente»*. *Se non si fa:*
+  la casella è più alta di quella del mock.
+- **T7-D14, i cerchi della carta di oggi nell'accento**, non nei colori di significato delle scale (cinque colori
+  in fila dicevano cinque cose). *Se non si fa:* un valore alto di stanchezza si legge dal numero, non dal colore.
+- **T7-D15, le note dalla più vecchia**, come prima: la nota appena scritta è l'ultima, e la pagina ci arriva. *Se
+  non si fa:* le note recenti stanno in fondo.
+- **T7-D16, «Nuova conversazione» anche in fondo alla pagina**, oltre al `+` in testata (il mock ha solo il `+`).
+  *Se non si fa:* due comandi per la stessa cosa.
+- **T7-D17, le spiegazioni nel «?»**: quella del check-up, dei toni e delle note (prima due paragrafi in vista).
+  *Se non si fa:* chi arriva la prima volta legge solo la riga sotto il titolo, finché non tocca il «?».
+- **T7-D18, «STANCHEZZA» intera sotto il suo cerchio**: a 360 esce di qualche punto dalla colonna (66 su 55),
+  centrata, invece di «STANCHE…». L'altra strada è un nome corto («Fatica»), che non è la parola del foglio. *Se
+  non si fa:* il nome è più largo del cerchio.
+- **T7-D19, «Tue considerazioni» chiusa anche quando ha un valore** (la richiesta scritta: *«chiuso di default ed
+  espandibile»*); dentro c'è il testo, e dopo un rifiuto la frase sta fuori. *Se non si fa:* chi corregge il
+  check-up non vede le sue parole finché non apre.
+
+E quello che resta fuori, visto nel lavoro:
+- **Le conversazioni sono dieci, senza pager** (`chat.previous.cap` lo dice quando sono dieci). *Se non si fa:*
+  l'undicesima conversazione non si riapre dalla pagina.
+- **Il sommario di «Tue considerazioni» è alto 20 punti** (nel foglio del check-up e ovunque ci sia `your-take`,
+  che è un campo uguale su ogni pagina: `YourTakeIsOneFieldEverywhereTest`). *Se non si fa:* un bersaglio più
+  piccolo di un dito, su tutte le pagine che lo hanno.
+- **«Hybrx sta scrivendo…» compare dopo lo scorrimento**: la pagina porta la casella sopra la barra, poi l'attesa
+  la spinge giù di 42 punti, e la riga «Puoi scrivere un messaggio…» finisce sotto la barra (la freccia no:
+  misurato a 390 e 360 con un filo lungo). *Se non si fa:* la riga piccola sotto la freccia è coperta finché la
+  risposta non arriva.
+- **Senza script la X di una nota toglie senza chiedere**: la domanda è il dialogo dell'applicazione, che è uno
+  script (come per ogni X dell'app). *Se non si fa:* senza script un tocco dimentica una nota.
+- **L'occhiello di `/check-up` è il giorno del check-up**, che comincia al risveglio: fra mezzanotte e il
+  risveglio dice ancora ieri, come il foglio. *Se non si fa:* alle due di notte la pagina dice «sabato» di
+  domenica.
+- **«Indietro» dopo un modulo mandato**: il segno che ferma il secondo invio lo toglie `pageshow` quando la pagina
+  torna dalla cache del browser; nel Chromium di prova le pagine con la sessione non ci tornano (si ricaricano),
+  quindi il ramo non si è visto col dito. *Se non si fa:* niente, finché un browser non tiene quelle pagine in
+  cache; se lo fa, il ramo c'è.
 
 ---
 

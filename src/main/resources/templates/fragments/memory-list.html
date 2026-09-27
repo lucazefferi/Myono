@@ -1,15 +1,25 @@
 <!DOCTYPE html>
 <!--
-  What Hybrx remembers about the athlete.
+  What Hybrx remembers about the athlete: the list of /memory, and what the X swaps.
 
-  Extracted into a fragment so the dashboard section and the standalone /memory
-  page render from one definition - the same reason the chat thread and the
-  import job list are fragments (spec §10.3). Two copies of this markup would
-  drift, and the copy nobody looks at is the one that breaks.
+  Extracted into a fragment so the page and the answer to the X render from one definition - the same
+  reason the chat thread and the import job list are fragments (spec §10.3). Two copies of this markup
+  would drift, and the copy nobody looks at is the one that breaks.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
+<!--/*
+  Since the taglio 7 (mock 24, 26/09) a note is a row of the house: the sign of where it comes from on
+  the left, the note, and under it the small line - who wrote it and when, and «Modifica» at its end,
+  in the accent, as on the dates of the home; the whole tile opens the sheet «Modifica la nota»
+  (?nota=<id>). The X beside it, outside the link.
+
+  THE NOTE IS WRITTEN WHOLE, and goes to a second line: it is the content, not a name, and this page is
+  the transparency the athlete is owed - a note cut with dots is a note nobody reads. The declared
+  exception to «niente dentro a una tessera va a capo», like the import rows (T7-D9). Oldest first, as
+  before (T7-D15): the note just written is the last one, and the page lands on it (#nota-ultima).
+*/-->
 <div th:fragment="memoryList" id="memory-list">
 
     <div class="alert alert-success" role="status" th:if="${memorySuccess}"
@@ -17,159 +27,76 @@
         Saved.
     </div>
 
+    <!--/* The empty state names what fills it, and the `+` in the heading is the way to write one. */-->
     <p class="muted" th:if="${#lists.isEmpty(memories)}" th:text="#{memory.empty}">
         Nothing remembered yet.
     </p>
 
-    <ul class="memory-list" th:unless="${#lists.isEmpty(memories)}">
-        <li th:each="entry : ${memories}" class="memory"
-            th:classappend="${entry.isOpen()} ? '' : 'memory-closed'">
-            <!--/* th:text, not th:utext: a memory can contain whatever the athlete typed. */-->
-            <p class="memory-text" th:text="${entry.content()}">Note.</p>
-
-            <!--/*
-              Una nota chiusa resta qui, barrata e con la data in cui e' finita.
-
-              Il coach puo' chiuderne una quando l'atleta dice che un fastidio e' passato, e da quel
-              momento smette di essere un vincolo nei suoi consigli. Ma resta roba dell'atleta: se la
-              vede, sa quando e' finita, e se il fastidio torna la riapre da qui - senza doverla
-              cancellare e riscrivere, che perderebbe la data in cui era cominciata.
-            */-->
-            <p class="muted memory-closed-note" th:unless="${entry.isOpen()}"
-               th:text="#{memory.closedOn(${when.format(entry.resolvedAt(), 'dd/MM/yyyy')})}">
-                Closed on 01/01/2026.
-            </p>
-
-            <!--/*
-              Correcting a note, rather than only deleting it. Any of them, including one the coach
-              wrote about the athlete: reading "tends to fade after 60 minutes" and knowing it was
-              one bad week, the useful thing to do is fix it. A record you can only delete is one
-              people delete instead of correcting, and then the coach knows less than it did.
-
-              A <details>, so the whole list is not a wall of textareas and nothing needs a script.
-            */-->
-            <!--/* A correction refused (memoryEditId) opens again, with what was written and the sentence
-                 inside: it closed on the old text (taglio 7, D7). */-->
-            <details class="memory-edit" th:with="refused=${memoryEditId != null and memoryEditId == entry.id()}"
-                     th:attr="open=${refused} ? 'open' : null">
-                <summary th:text="#{memory.edit}">Edit</summary>
-                <p class="alert alert-error" id="memory-errore" data-arrive-here
-                   th:if="${refused and memoryError != null}" th:text="#{${memoryError}}">Too long.</p>
-                <form th:action="@{'/memory/' + ${entry.id()}}" method="post"
-                      th:hx-post="@{'/memory/' + ${entry.id()}}"
-                      hx-target="#memory-list" hx-swap="outerHTML">
-                    <textarea name="content" rows="3" th:maxlength="${T(app.hybrx.dto.TextLimits).MEMORY_NOTE}" required
-                              th:text="${refused} ? ${memoryDraft} : ${entry.content()}"></textarea>
-                    <button class="btn btn-secondary" type="submit"
-                            th:text="#{memory.save}">Save</button>
-                </form>
-            </details>
-
-            <div class="memory-meta">
-                <span class="badge"
-                      th:text="#{'memory.source.' + ${#strings.toLowerCase(entry.source().name())}}">Observed</span>
-                <span class="muted"
-                      th:text="${when.format(entry.createdAt(), 'dd/MM/yyyy')}">01/01/2026</span>
-                <!--/* Swaps the list in place, so forgetting a note leaves the athlete exactly
-                     where they were. th:action stays as the no-JavaScript fallback. */-->
-                <form th:unless="${entry.isOpen()}"
-                      th:action="@{'/memory/' + ${entry.id()} + '/reopen'}" method="post"
-                      th:hx-post="@{'/memory/' + ${entry.id()} + '/reopen'}"
-                      hx-target="#memory-list" hx-swap="outerHTML">
-                    <button class="link-button" type="submit"
-                            th:text="#{memory.reopen}">Reopen</button>
-                </form>
-                <form th:action="@{'/memory/' + ${entry.id()} + '/delete'}" method="post"
-                      th:hx-post="@{'/memory/' + ${entry.id()} + '/delete'}"
-                      th:attr="data-confirm=#{memory.deleteConfirm}"
-                      hx-target="#memory-list"
-                      hx-swap="outerHTML">
-                    <button class="link-button" type="submit" th:text="#{memory.delete}">Forget</button>
-                </form>
-            </div>
-        </li>
-    </ul>
-
-    <!--/*
-      Writing one by hand. The coach records what it notices, and the athlete knows things it never
-      will - a knee that complains on stairs, a shift pattern, a race in June. Before this the only
-      way to put something in here was to say it in a conversation and hope the coach chose to keep
-      it.
-
-      A refusal says so here, beside the form that sent it, with the words back in the box
-      (memoryDraft): the sentence sat above the list and the box came back empty (taglio 7, D7).
-    */-->
-    <p class="alert alert-error" id="memory-errore" data-arrive-here
-       th:if="${memoryError != null and memoryEditId == null}" th:text="#{${memoryError}}">
-        That note could not be saved.
-    </p>
-    <form class="memory-add" th:action="@{/memory}" method="post"
-          th:hx-post="@{/memory}" hx-target="#memory-list" hx-swap="outerHTML">
-        <label for="memory-content" th:text="#{memory.add}">Add a note</label>
-        <!--/*
-          Pre-filled from a photograph when there is one to propose, and empty otherwise. The same
-          field either way: what the coach read out of an image is a draft of the same sentence the
-          athlete would have typed, so it belongs in the box they were already going to press the
-          button under - not in a second form that saves without being read.
-        */-->
-        <textarea id="memory-content" name="content" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).MEMORY_NOTE}" required
-                  th:text="${memoryDraft != null and memoryEditId == null} ? ${memoryDraft}
-                          : (${photoReading != null} ? ${photoReading.note()} : null)"
-                  th:attr="placeholder=#{memory.add.placeholder}"></textarea>
-        <button class="btn btn-primary" type="submit" th:text="#{memory.add.submit}">Remember this</button>
+    <th:block th:with="open=${memories.?[isOpen()]}, closed=${memories.?[!isOpen()]}">
+        <!--/* The house's rows, without a card around them: each tile is its own frame, as in the
+             history (a card around tiles was a frame inside a frame, seen at 360 on 27/09). */-->
+        <ul class="record-list" th:unless="${#lists.isEmpty(open)}">
+                <li class="record-tile memory-row" th:each="entry, state : ${open}"
+                    th:id="'nota-' + ${entry.id()}">
+                    <span id="nota-ultima" class="memory-row-anchor" th:if="${state.last}"></span>
+                    <a class="record-open" th:href="@{/memory(nota=${entry.id()})} + '#nota-modifica'">
+                        <!--/* Where it comes from, as a sign: what the athlete said or wrote, what the coach
+                             noticed, the profile. Three icons that exist; no new ones (T7-D5). */-->
+                        <span class="record-ico" aria-hidden="true">
+                            <th:block th:switch="${entry.source().name()}">
+                                <th:block th:case="'INSIGHT'"><span th:replace="~{fragments/icons :: icon('ai')}"></span></th:block>
+                                <th:block th:case="'CHAT_SUMMARY'"><span th:replace="~{fragments/icons :: icon('ai')}"></span></th:block>
+                                <th:block th:case="'PROFILE'"><span th:replace="~{fragments/icons :: icon('person')}"></span></th:block>
+                                <th:block th:case="*"><span th:replace="~{fragments/icons :: icon('chat')}"></span></th:block>
+                            </th:block>
+                        </span>
+                        <span class="record-head">
+                            <!--/* th:text, not th:utext: a memory can contain whatever the athlete typed. */-->
+                            <span class="record-what" th:text="${entry.content()}">Note.</span>
+                            <span class="record-sub memory-row-sub">
+                                <span th:text="#{'memory.source.' + ${#strings.toLowerCase(entry.source().name())}}">Observed</span>
+                                <span class="memory-row-when" th:text="${when.format(entry.createdAt(), 'dd/MM')}">20/08</span>
+                                <span class="memory-row-edit" th:text="#{memory.edit}">Edit</span>
+                            </span>
+                        </span>
+                    </a>
+                    <!--/* The X: swaps the list in place, so forgetting a note leaves the athlete exactly
+                         where they were; th:action stays as the no-JavaScript fallback. Asks first. */-->
+                    <form class="record-erase" th:action="@{'/memory/' + ${entry.id()} + '/delete'}" method="post"
+                          th:hx-post="@{'/memory/' + ${entry.id()} + '/delete'}"
+                          hx-target="#memory-list" hx-swap="outerHTML">
+                        <button class="orb-x" type="submit" th:attr="aria-label=#{memory.delete},data-confirm=#{memory.deleteConfirm}">
+                            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                        </button>
+                    </form>
+                </li>
+        </ul>
 
         <!--/*
-          ---------- a photograph, read and offered as a note ----------
-
-          What athletes actually have to hand is a picture: the physiotherapist's sheet, the race entry
-          screenshot, the knee after a fall, the label on the tub. Typing that out is the reason it never
-          reaches the coach at all.
-
-          The reading is shown once and thrown away with the request. Only the note survives, and only if
-          they press the button above - see MemoryController#readPhoto for why nothing is saved for them.
-          The image itself is never stored anywhere.
-
-          A button of this same form, not a form of its own: the box above is the caption, and a second
-          form sent it only through htmx (hx-include) - without the script the words were lost (taglio 7,
-          critica della pagina E11). formaction and formenctype send it to the reading, formnovalidate
-          because the box is required for a note and not for a photograph; with the script the button's
-          own hx-post does the same, with the form's values.
+          The notes that are no longer true: under, only if there are any - and today there never are.
+          The coach could close one when the athlete said a pain had passed; no version of the
+          application ever did (S-100, open), and «È tornato» puts one back among the open ones.
         */-->
-        <th:block th:if="${canReadPhotos}">
-            <label for="memory-photo" th:text="#{memory.photo.label}">Or send a photo</label>
-            <!--
-              accept="image/*" and nothing else. On a phone that is what makes the sheet offer the camera
-              and the library together, which is the whole request: scattare o caricare. multiple, capped
-              at three by the service, because two angles of the same document is normal and ten is a
-              schedule scan - a different feature, on the schedules page.
-            -->
-            <input type="file" id="memory-photo" name="photo" accept="image/*" multiple>
-            <p class="muted memory-photo-hint" th:text="#{memory.photo.hint}">
-                Hybrx reads it and proposes a note. The photo is not saved.
-            </p>
-            <button class="btn btn-secondary memory-photo-read" type="submit"
-                    th:formaction="@{/memory/photo}" formenctype="multipart/form-data" formnovalidate
-                    th:hx-post="@{/memory/photo}" hx-encoding="multipart/form-data"
-                    hx-target="#memory-list" hx-swap="outerHTML" hx-indicator="#memory-photo-wait"
-                    th:text="#{memory.photo.submit}">Read the photo</button>
-            <span class="muted htmx-indicator waiting-wrap" id="memory-photo-wait">
-                <th:block th:replace="~{fragments/waiting :: wait('fork', #{memory.photo.reading})}"></th:block>
-            </span>
-        </th:block>
-    </form>
-
-    <!--/* What the coach saw. Not stored, and said in its own words rather than dressed up as a note:
-         the note is in the box above, and this is the reason it says what it says. */-->
-    <div class="ai-feedback memory-photo-reading" th:if="${photoReading != null and photoReading.isRead()}">
-        <span class="set-label">
-            <span th:replace="~{fragments/icons :: icon('ai')}"></span>
-            <span th:text="#{memory.photo.read}">Hybrx read</span>
-        </span>
-        <!--/* th:text: this sentence came from a model reading an image somebody else printed. */-->
-        <div class="ai-feedback-body" th:text="${photoReading.reading()}">A shoulder scan.</div>
-        <p class="muted memory-photo-nothing" th:unless="${photoReading.worthRemembering()}"
-           th:text="#{memory.photo.nothingToKeep}">Nothing here is worth remembering.</p>
-    </div>
+        <section class="memory-closed" th:unless="${#lists.isEmpty(closed)}">
+            <h2 class="page-section-h" th:text="#{memory.closed.heading}">No longer true</h2>
+            <ul class="record-list">
+                    <li class="record-tile memory-row is-closed" th:each="entry : ${closed}">
+                        <span class="record-open">
+                            <span class="record-head">
+                                <span class="record-what" th:text="${entry.content()}">Note.</span>
+                                <span class="record-sub"
+                                      th:text="#{memory.closedOn(${when.format(entry.resolvedAt(), 'dd/MM/yyyy')})}">Closed on 01/01/2026.</span>
+                            </span>
+                        </span>
+                        <form class="record-erase" th:action="@{'/memory/' + ${entry.id()} + '/reopen'}" method="post"
+                              th:hx-post="@{'/memory/' + ${entry.id()} + '/reopen'}"
+                              hx-target="#memory-list" hx-swap="outerHTML">
+                            <button class="link-button" type="submit" th:text="#{memory.reopen}">Reopen</button>
+                        </form>
+                    </li>
+            </ul>
+        </section>
+    </th:block>
 </div>
 
 </body>

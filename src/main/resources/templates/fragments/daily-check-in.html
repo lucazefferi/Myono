@@ -7,54 +7,42 @@
 
   Solo /check-up. Fino al 26/09 la includeva anche la home, sotto la parola dello stato, con una
   classe e tre rami suoi (--home, il collegamento «Modifica», la piega chiusa); dal mock 01 la home
-  ha due porte leggere - `door` e `row` qui sotto - e la carta resta com'era sulla sua pagina:
-  aperta, con il riepilogo di oggi e il comando per scriverlo o correggerlo.
+  ha due porte leggere - `door` e `row` qui sotto.
+
+  Dal taglio 7 (mock 02, 26/09) la carta non e' piu' una piega: con `open` fisso era una piega che non
+  si piegava, e il titolo lo dice gia' la pagina. In alto «Oggi» e lo stato; sotto i cinque cerchi -
+  il valore di oggi, o un cerchio tratteggiato vuoto finche' non c'e' - con il nome corto; le zone dei
+  DOMS, l'avvertenza, e il comando, un collegamento a ?compila=true (senza script il server manda il
+  foglio aperto; con lo script checkin.js lo ferma e apre il foglio sul posto). I cerchi prendono
+  l'accento e non i colori di significato delle scale: cinque colori in una fila di cerchi da 44
+  dicevano cinque cose diverse a colpo d'occhio (T7-D14, da far decidere).
 */-->
 <section class="card daily-checkin-card" id="daily-check-in" data-checkin-card
          th:fragment="card">
-    <details class="checkin-disclosure" open>
-        <summary class="checkin-card-toggle">
-            <span class="checkin-card-heading">
-                <span class="eyebrow" th:text="#{checkin.eyebrow}">TODAY · 20 SEC</span>
-                <span class="card-h" role="heading" aria-level="2"
-                      th:text="#{checkin.title}">Daily check-up</span>
-            </span>
-            <span class="checkin-state"
-                  th:classappend="${dailyCheckIn != null} ? ' is-done' : ''">
-                <span class="checkin-state-dot" aria-hidden="true"></span>
-                <span th:text="${dailyCheckIn != null} ? #{checkin.done} : #{checkin.pending}">Pending</span>
-                <span class="checkin-disclosure-mark" aria-hidden="true"></span>
-            </span>
-        </summary>
-        <div class="checkin-card-body">
-
-    <p class="checkin-intro" th:text="#{checkin.intro}">
-        Five taps give your coach today's subjective context.
-    </p>
-
-    <div class="checkin-snapshot" th:if="${dailyCheckIn != null}"
-         th:attr="aria-label=#{checkin.summary}">
-        <div class="checkin-snapshot-item">
-            <span th:text="#{checkin.metric.sleep.short}">Sleep</span>
-            <strong th:text="${dailyCheckIn.sleepQuality()} + '/5'">4/5</strong>
-        </div>
-        <div class="checkin-snapshot-item">
-            <span th:text="#{checkin.metric.fatigue.short}">Fatigue</span>
-            <strong th:text="${dailyCheckIn.fatigueLevel()} + '/5'">2/5</strong>
-        </div>
-        <div class="checkin-snapshot-item">
-            <span th:text="#{checkin.metric.soreness.short}">DOMS</span>
-            <strong th:text="${dailyCheckIn.sorenessLevel()} + '/5'">2/5</strong>
-        </div>
-        <div class="checkin-snapshot-item">
-            <span th:text="#{checkin.metric.stress.short}">Stress</span>
-            <strong th:text="${dailyCheckIn.stressLevel()} + '/5'">2/5</strong>
-        </div>
-        <div class="checkin-snapshot-item">
-            <span th:text="#{checkin.metric.motivation.short}">Drive</span>
-            <strong th:text="${dailyCheckIn.motivationLevel()} + '/5'">5/5</strong>
-        </div>
+    <div class="checkin-today-head">
+        <h2 class="checkin-today-title" th:text="#{checkin.today}">Today</h2>
+        <span class="checkin-state"
+              th:classappend="${dailyCheckIn != null} ? 'is-done'">
+            <span class="checkin-state-dot" aria-hidden="true"></span>
+            <span th:text="${dailyCheckIn != null} ? #{checkin.done} : #{checkin.pending}">Pending</span>
+        </span>
     </div>
+
+    <ul class="checkin-snapshot" th:attr="aria-label=#{checkin.summary}"
+        th:with="levels=${dailyCheckIn == null ? null : {dailyCheckIn.sleepQuality(), dailyCheckIn.fatigueLevel(),
+                 dailyCheckIn.sorenessLevel(), dailyCheckIn.stressLevel(), dailyCheckIn.motivationLevel()}},
+                 names=${ {'checkin.metric.sleep.short', 'checkin.metric.fatigue.short',
+                 'checkin.metric.soreness.short', 'checkin.metric.stress.short',
+                 'checkin.metric.motivation.short'} }">
+        <li class="checkin-snapshot-item" th:each="name, state : ${names}"
+            th:classappend="${levels != null} ? 'is-done'">
+            <span class="checkin-slot" th:if="${levels != null}">
+                <strong th:text="${levels[state.index]}">4</strong><small>/5</small>
+            </span>
+            <span class="checkin-slot" th:if="${levels == null}" aria-hidden="true">—</span>
+            <span class="checkin-slot-name" th:text="#{${name}}">Sleep</span>
+        </li>
+    </ul>
 
     <div class="checkin-area-summary"
          th:if="${dailyCheckIn != null and dailyCheckIn.hasSorenessAreas()}">
@@ -79,9 +67,6 @@
        th:text="${dailyCheckIn == null} ? #{checkin.start} : #{checkin.edit}">
         Start check-up
     </a>
-
-        </div>
-    </details>
 
     <th:block th:replace="~{fragments/daily-check-in :: dialog}"></th:block>
 </section>
@@ -132,14 +117,21 @@
   Aperto dal server quando /check-up e' chiesta con ?compila=true (le porte senza script) o torna
   da un salvataggio rifiutato (checkInErrorKey, DailyCheckInController.page): `open` lo disegna come
   pannello nel flusso per chi non ha lo script, e `data-sheet-autoopen` lo fa riaprire modale ad
-  app.js per chi ce l'ha - lo stesso patto del foglio delle gare. `data-open-on-error` resta per la
-  home, dove l'errore di un salvataggio non passa di qui: lo riapre checkin.js.
+  app.js per chi ce l'ha - lo stesso patto del foglio delle gare, con la X-collegamento e
+  `data-sheet-autoopen-drop` (dal taglio 7: prima ?compila lo toglieva un pezzo di checkin.js, la
+  seconda strada per la stessa cosa). `data-open-on-error` resta per la home, dove l'errore di un
+  salvataggio non passa di qui: lo riapre checkin.js.
+
+  Una colonna, cinque tocchi: il mock 02b lo fa a passi, una domanda per volta, e sarebbero dieci
+  tocchi contro «The twenty-second interaction remains five explicit taps» (DECISIONI 2026-08-26;
+  T7-D2, da far decidere). Dal mock prende lo spazio giusto fra la domanda e la scala.
 */-->
 <dialog class="checkin-dialog" data-checkin-dialog th:fragment="dialog"
         aria-labelledby="checkin-dialog-title"
         th:attr="data-open-on-error=${checkInErrorKey != null},
                  open=${checkInSheetOpen == true} ? 'open' : null,
-                 data-sheet-autoopen=${checkInSheetOpen == true} ? 'true' : null">
+                 data-sheet-autoopen=${checkInSheetOpen == true} ? 'true' : null,
+                 data-sheet-autoopen-drop=${checkInSheetOpen == true} ? 'compila' : null">
     <form class="checkin-form" data-checkin-form method="post" th:object="${checkInForm}"
           th:action="${standaloneCheckUp == true} ? @{/check-up} : @{/check-in}">
         <header class="checkin-dialog-head">
@@ -147,8 +139,18 @@
                 <p class="eyebrow" th:text="#{checkin.eyebrow}">TODAY · 20 SEC</p>
                 <h2 id="checkin-dialog-title" th:text="#{checkin.title}">Daily check-up</h2>
             </div>
+            <!--/* Arrivato aperto dal server (?compila, o un rifiuto) la X e' un collegamento alla pagina
+                 senza il parametro: senza script la X-bottone non chiude niente (checkin.css la
+                 nasconde), e con lo script data-sheet-close la chiude sul posto e app.js toglie
+                 ?compila dall'indirizzo (data-sheet-autoopen-drop), come i fogli di /programmazione.
+                 NON porta data-checkin-close, che senza script checkin.css nasconde. Sulla home il
+                 foglio non arriva mai aperto dal server, e la X resta il bottone (taglio 7, 26/09). */-->
+            <a class="checkin-close orb-x" th:if="${checkInSheetOpen == true}" data-sheet-close
+               th:href="@{/check-up}" th:attr="aria-label=#{checkin.close}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </a>
             <button class="checkin-close orb-x" type="button" data-checkin-close
-                    th:attr="aria-label=#{checkin.close}">
+                    th:unless="${checkInSheetOpen == true}" th:attr="aria-label=#{checkin.close}">
                 <span th:replace="~{fragments/icons :: icon('remove')}"></span>
             </button>
         </header>

@@ -40,15 +40,18 @@ class TheHomeTakesAFingerTest {
         // la riga di una scheda ha il suo margine accanto alla presa (TheLibraryTakesAFingerTest).
         // Dal taglio 5 lo storico allenamenti e gli import, nella stessa regola (TheHistoryTakesAFingerTest).
         // Dal taglio 6 le righe del corpo e del cibo: le impostazioni del peso, la porta della home e i
-        // pasti (TheFoodPageTakesAFingerTest).
+        // pasti (TheFoodPageTakesAFingerTest). Dal taglio 7 le conversazioni precedenti e le note
+        // (CoachAndChatTakeAFingerTest).
         assertThat(body(css, ".home-today .record-tile,\n.record-tile.event-row,\n.record-tile.agenda-row,"
                 + "\n.record-tile.plan-row,\n.record-tile.plan-way,\n.record-tile.history-tile,"
-                + "\n.record-tile.job-row,\n.record-tile.body-row,\n.record-tile.meal-row"))
+                + "\n.record-tile.job-row,\n.record-tile.body-row,\n.record-tile.meal-row,"
+                + "\n.record-tile.conversation-row,\n.record-tile.memory-row"))
                 .containsPattern("(?<![-\\w])padding:\\s*0\\s*;");
         assertThat(body(css, ".home-today .record-tile > .record-open,\n.record-tile.event-row > .record-open,"
                 + "\n.record-tile.agenda-row > .record-open,\n.record-tile.plan-way > .record-open,"
                 + "\n.record-tile.history-tile > .record-open,\n.record-tile.job-row > .record-open,"
-                + "\n.record-tile.body-row > .record-open,\n.record-tile.meal-row > .record-open"))
+                + "\n.record-tile.body-row > .record-open,\n.record-tile.meal-row > .record-open,"
+                + "\n.record-tile.conversation-row > .record-open,\n.record-tile.memory-row > .record-open"))
                 .containsPattern("(?<![-\\w])padding:\\s*12px")
                 .contains("align-self: stretch");
     }

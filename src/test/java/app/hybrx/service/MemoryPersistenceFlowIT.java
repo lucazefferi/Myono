@@ -114,7 +114,9 @@ class MemoryPersistenceFlowIT extends DatabaseIntegrationTestBase {
                         .param("content", marker)
                         .param("userId", UUID.randomUUID().toString()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/memory"))
+                // The page lands on the note just written, the last row (taglio 7, 26/09: the list reads
+                // oldest first, and it used to open at the top).
+                .andExpect(redirectedUrl("/memory#nota-ultima"))
                 .andExpect(flash().attribute("successKey", "memory.added"));
 
         Map<String, Object> row = jdbc.queryForMap("""

@@ -7,19 +7,35 @@
 <body>
 <main class="app-shell chat-shell">
     <!--/*
-      The chat, on its own screen. It is the same thread and the same endpoint the dashboard card
-      used to embed; what it has that the card could not is room - the whole page, with the thread
-      as tall as the conversation and the page itself doing the scrolling.
-    */-->
-    <div class="card chat-page">
-        <!--/*
-          The page's heading, and the only one. It was an <h2> under an <h1 class="brand">Hybrx</h1>
-          at 53px - measured 330px of a 844px phone spent saying the product's name a second time,
-          directly below the HYBRX already in the bar, on the one page that exists to hold as much
-          conversation as it can. The dashboard lost the same duplicate for the same reason.
-        */-->
-        <h1 class="chat-heading" th:text="#{chat.heading}">Your coach</h1>
+      The chat, on its own screen: the mock's page 23 (taglio 7, 26/09). It is the same thread and the
+      same endpoint the dashboard card used to embed; what it has that the card could not is room - the
+      whole page, with the thread as tall as the conversation and the page itself doing the scrolling.
 
+      The heading outside the conversation, the page's only h1: «Chiedi a Hybrx», one line, and the `+`
+      of a new conversation in the corner (/chat?nuova=true; the mock's clock for the earlier ones is
+      not among the icons, so it is the word «Conversazioni» at the end of the line, a link to the list
+      at the foot: T7-D5). The conversation is no longer inside a card - the bubbles carry their own
+      ground, as in the mock - and the box stays as it is, two floors in the flow under the thread:
+      *«Il box di testo deve essere largo quanto il messaggio precedente»*, and a box fixed over the bar
+      goes under the keyboard with the bar (T7-D3, T7-D13). Not brought: the three suggested questions
+      (Nuovo, T7-D10) and the summary of a proposal in a frame (the server's text as it is, T7-D12).
+    */-->
+    <header class="page-top has-sign chat-top">
+        <h1 class="page-title" th:text="#{chat.heading}">Ask Hybrx</h1>
+        <p class="muted">
+            <span th:text="#{chat.sub}">About your training, your data, your week.</span>
+            <a class="chat-top-list" th:if="${!#lists.isEmpty(conversations)}" href="#conversazioni"
+               th:text="#{chat.conversations}">Conversations</a>
+        </p>
+        <div class="page-top-signs">
+            <a class="page-top-sign" th:href="@{/chat(nuova=true)}"
+               th:attr="aria-label=#{chat.new}" th:title="#{chat.new}">
+                <span class="page-top-plus" aria-hidden="true">+</span>
+            </a>
+        </div>
+    </header>
+
+    <div class="chat-page">
         <div th:replace="~{fragments/chat-messages :: thread}"></div>
 
         <!--/*
@@ -35,6 +51,14 @@
                 th:attr="aria-label=#{chat.jumpToLatest}" th:title="#{chat.jumpToLatest}">
             <span aria-hidden="true">&#8595;</span>
         </button>
+
+        <!--/* Shoes, because what the coach is reading while you wait is your running. The
+             sentence beside them still carries the meaning on its own. Between the thread and the
+             box since 26/09: under the box it finished under the floating bar, 82 to 58 points from
+             the bottom, while the question was waiting (critica della pagina, E6). */-->
+        <p id="typing" class="muted htmx-indicator waiting-wrap">
+            <th:block th:replace="~{fragments/waiting :: wait('shoes', #{chat.typing})}"></th:block>
+        </p>
 
         <!--/* hx-post swaps only the thread; hx-indicator shows the "typing" hint
              while the model works, which can take a few seconds. */-->
@@ -146,11 +170,6 @@
             </p>
         </form>
 
-        <!--/* Shoes, because what the coach is reading while you wait is your running. The
-             sentence beside them still carries the meaning on its own. */-->
-        <p id="typing" class="muted htmx-indicator waiting-wrap">
-            <th:block th:replace="~{fragments/waiting :: wait('shoes', #{chat.typing})}"></th:block>
-        </p>
     </div>
 
     <!--/*
@@ -162,18 +181,32 @@
       coach and now has one, and it opens this thread. What used to be recapped here is here.
     */-->
 
-    <div class="card" th:if="${!#lists.isEmpty(conversations)}">
-        <h3 th:text="#{chat.previous}">Earlier conversations</h3>
-        <ul class="conversation-list">
-            <li th:each="conversation : ${conversations}">
-                <a th:href="@{'/chat/' + ${conversation.id()}}" th:text="${conversation.title()}">Question</a>
-                <span class="muted"
-                      th:text="${when.format(conversation.createdAt(), 'dd/MM')}">01/01</span>
-            </li>
+    <!--/*
+      The earlier conversations, as the house's rows (no card around them: each tile is its own frame,
+      as in the history): the title cut with dots - opening one shows it
+      whole, in its first bubble - and the day on the right. Ten, the most recent: the list has no pager,
+      and says so when it is full (a cap without a pager, in DA-FARE §23 with its «se non si fa»).
+      «Nuova conversazione» stays here too, at the foot of the page where the conversation ends: the
+      `+` is at the top, above up to fifty messages (critica della pagina, E2).
+    */-->
+    <section class="chat-conversations" id="conversazioni" th:if="${!#lists.isEmpty(conversations)}">
+        <h2 class="page-section-h" th:text="#{chat.previous}">Earlier conversations</h2>
+        <ul class="record-list">
+                <li class="record-tile conversation-row" th:each="conversation : ${conversations}">
+                    <a class="record-open" th:href="@{'/chat/' + ${conversation.id()}}">
+                        <span class="record-head">
+                            <span class="record-what" th:text="${conversation.title()}">Question</span>
+                        </span>
+                        <span class="record-state"
+                              th:text="${when.format(conversation.createdAt(), 'dd/MM')}">01/01</span>
+                    </a>
+                </li>
         </ul>
+        <p class="muted chat-conversations-cap" th:if="${#lists.size(conversations) >= 10}"
+           th:text="#{chat.previous.cap}">The ten most recent.</p>
         <!--/* ?nuova=true: /chat opens the most recent, and this was a link to it (taglio 7, D6). */-->
-        <a class="btn btn-secondary" th:href="@{/chat(nuova=true)}" th:text="#{chat.new}">New conversation</a>
-    </div>
+        <a class="btn btn-secondary chat-new" th:href="@{/chat(nuova=true)}" th:text="#{chat.new}">New conversation</a>
+    </section>
 </main>
 </body>
 </html>

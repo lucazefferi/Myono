@@ -254,8 +254,23 @@
     salva.classList.add('is-saving');
     salva.setAttribute('aria-busy', 'true');
     var parola = salva.querySelector('[data-sheet-save-label]');
-    if (parola && salva.dataset.savingLabel) parola.textContent = salva.dataset.savingLabel;
+    if (parola && salva.dataset.savingLabel) {
+      salva.dataset.restingLabel = parola.textContent;
+      parola.textContent = salva.dataset.savingLabel;
+    }
   }, true);
+
+  /* Una pagina tornata dalla cache con «Indietro» torna com'era lasciata: il salva fermo su
+     «Salvataggio…» per sempre. Si rimette a riposo (taglio 7, critica della pagina E9). */
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) return;
+    document.querySelectorAll('[data-sheet-save].is-saving').forEach(function (salva) {
+      salva.classList.remove('is-saving');
+      salva.removeAttribute('aria-busy');
+      var parola = salva.querySelector('[data-sheet-save-label]');
+      if (parola && salva.dataset.restingLabel) parola.textContent = salva.dataset.restingLabel;
+    });
+  });
 })();
 
 /* ---------------------------------------------------------------------------
@@ -479,12 +494,12 @@
     }
     var thread = document.getElementById("thread");
     if (text && thread) {
-      var provisional = pendingBubble(text, thread);
-      thread.appendChild(provisional);
-      // scrollIntoView rather than setting scrollTop, because which element scrolls depends on the
-      // page: the thread is a scroll container where it is embedded in a card, and on /chat it is
-      // not - there the page itself scrolls. This brings the bubble into view either way.
-      provisional.scrollIntoView({ block: "end" });
+      thread.appendChild(pendingBubble(text, thread));
+      // The box into view, not the bubble: the box carries the margin that clears the floating bar,
+      // and above it sit the bubble and «Hybrx sta scrivendo…». Brought into view by its own end the
+      // bubble kept its last 88 points under the bar for the whole wait (taglio 7, critica della
+      // pagina E6). scrollIntoView rather than scrollTop, because the page is what scrolls here.
+      form.scrollIntoView({ block: "end" });
     }
     if (input && input.value) {
       input.value = "";
@@ -1086,23 +1101,6 @@
 })();
 
 /* ---------------------------------------------------------------------------
- * Suggested questions: tapping a chip fills the input rather than sending it,
- * so the athlete can adjust the wording before asking.
- * ------------------------------------------------------------------------ */
-(function () {
-  const input = document.getElementById('chat-input');
-  if (!input) {
-    return;
-  }
-  document.querySelectorAll('.chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      input.value = chip.textContent.trim();
-      input.focus();
-    });
-  });
-})();
-
-/* ---------------------------------------------------------------------------
  * Confirmation before anything destructive.
  *
  * These forms carried onsubmit="return confirm(this.dataset.confirm)". Inline
@@ -1354,6 +1352,30 @@
     });
   });
 
+  /* -------------------------------------------------------------------------
+   * A form that is sent once.
+   *
+   * data-send-once on a form that pays or writes: after the first submit that goes (not one that
+   * validation stops), the next ones stop here. A second tap on «Leggi la foto» before the page
+   * changed was a second reading, paid (taglio 7, the sheets of /memory). The button is not disabled
+   * before the form leaves - that is the classic way of sending nothing, and it would also drop the
+   * pressed button's formaction. «Indietro» puts it back (pageshow, below).
+   * ----------------------------------------------------------------------- */
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-send-once')) {
+      return;
+    }
+    if (window.hybrxRefuses(form, event.submitter)) {
+      return;
+    }
+    if (form.dataset.sent === '1') {
+      event.preventDefault();
+      return;
+    }
+    form.dataset.sent = '1';
+  });
+
   /* And back to rest when the page returns from the browser's cache with «Indietro»: it comes back as
      it was left, spinner shown and buttons out, and nothing would ever put them back (taglio 7, critica
      della pagina E9). */
@@ -1361,6 +1383,9 @@
     if (!event.persisted) {
       return;
     }
+    document.querySelectorAll('form[data-send-once]').forEach(function (form) {
+      delete form.dataset.sent;
+    });
     document.querySelectorAll('form[data-waiting]').forEach(function (form) {
       var waiting = document.getElementById(form.getAttribute('data-waiting'));
       if (waiting) {
@@ -2397,45 +2422,6 @@
     }
     loadingEarlier = false;
     watch();
-  });
-})();
-
-/* ---------------------------------------------------------------------------
- * The notes page opens at the bottom, where you write.
- *
- * The list reads oldest to newest, like a conversation, so the box you type
- * into is at the end of it and on an account with a few months of notes that
- * is several screens down. Arriving at the top means scrolling past everything
- * you already know to reach the one control on the page.
- *
- * Instant, not smooth: the stylesheet turns smooth scrolling on for in-page
- * anchors, and a smooth scroll across four screens on load looks like the page
- * is running away. And the same jump after a note is added, because HTMX swaps
- * the list and the browser keeps the old offset - which after adding a note is
- * a few hundred pixels above the note you just wrote.
- * ------------------------------------------------------------------------- */
-(function () {
-  function composer() {
-    return document.querySelector('.memory-add');
-  }
-
-  function toComposer() {
-    var el = composer();
-    if (el) {
-      el.scrollIntoView({ block: 'end', behavior: 'auto' });
-    }
-  }
-
-  if (composer()) {
-    // After paint: the fonts and the cards decide the real height, and scrolling
-    // before they have is scrolling to the wrong place.
-    window.requestAnimationFrame(toComposer);
-  }
-
-  document.body.addEventListener('htmx:afterSwap', function (event) {
-    if (event.target && event.target.id === 'memory-list') {
-      window.requestAnimationFrame(toComposer);
-    }
   });
 })();
 

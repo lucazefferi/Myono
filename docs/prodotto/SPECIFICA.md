@@ -510,6 +510,14 @@ informativo senza vendor lock-in.
   *sanificato lato server* (§7.8).
   > **[v4.35] (2026-09-26)** «Nuova conversazione» portava a `/chat`, che apre la più
   > recente: dopo la prima non se ne poteva cominciare un'altra (DECISIONI 2026-09-26 (12), D6).
+- **[v4.36]** La pagina (mock 23): la testata fuori dalla conversazione, con il `+` di una
+  conversazione nuova e «Conversazioni» che scende all'elenco; la conversazione a tutta pagina,
+  le bolle con il loro bordo; la casella **a due piani nel flusso sotto il filo** (il testo su
+  tutta la riga, la foto e la freccia sotto), con «il coach sta scrivendo…» fra il filo e la
+  casella; le dieci conversazioni più recenti come righe, con il giorno, e «Nuova
+  conversazione» anche in fondo.
+  > **[v4.36] (2026-09-26)** Titolo, conversazione e casella stavano in una tessera, e le
+  > conversazioni precedenti in un elenco a parte (DECISIONI 2026-09-26 (13)).
 - **[v4.35]** Una proposta di modifica si conferma con «Sì» o si annulla con «No», due bottoni
   che mandano una decisione chiusa e **non arrivano mai al modello**: su una proposta scaduta,
   o già confermata in un'altra scheda, rispondono con una frase fissa e non scrivono niente
@@ -533,6 +541,15 @@ informativo senza vendor lock-in.
   "Note automatiche AI" (`/memory`, trasparenza GDPR), e proporne uno da una foto. Una nota
   rifiutata torna con quello che era stato scritto, e la frase accanto al modulo; la foto è un
   bottone del modulo della nota, così la didascalia parte anche senza JavaScript.
+- **[v4.36]** La pagina (mock 24) è un elenco di righe, una per nota: il segno di dove viene,
+  la nota intera, chi e quando, «Modifica»; la X la dimentica, dopo una domanda. Aggiungere e
+  correggere stanno in due fogli dal basso, che il server manda aperti con `?aggiungi=true` e
+  `?nota={id}` (una nota che non è dell'atleta non apre niente). Le tre scritture - la nota,
+  la correzione, la foto - sono moduli con un redirect, con e senza JavaScript: un rifiuto
+  riapre il suo foglio con il testo e la frase, una nota salvata porta all'ultima riga.
+  > **[v4.36] (2026-09-26)** Erano caselle: la correzione in una piega dentro la nota,
+  > l'aggiunta in fondo alla pagina, e con HTMX la risposta era il frammento dell'elenco
+  > (DECISIONI 2026-09-26 (13)).
 
 ### RF-12 — Export e cancellazione dati (GDPR)
 
@@ -1308,6 +1325,12 @@ informativo senza vendor lock-in.
   considerazioni scritte dentro la loro piega chiusa. Con lo script `?compila=true` si toglie
   dall'indirizzo appena il foglio si apre. Il salva parte una volta sola: i tocchi dopo il primo
   si fermano, e le considerazioni si rileggono per le note solo quando sono cambiate.
+  **[v4.36]** La pagina dedicata (mock 02): la testata con il giorno del check-up, una riga e il
+  «?»; la carta «Oggi» con cinque cerchi, vuoti o con il valore; «Andamento» in una carta con
+  una riga per segnale, l'ultimo valore e la curva. Il foglio arrivato aperto dal server si
+  chiude anche senza script (la X è un collegamento a `/check-up`).
+  > **[v4.36] (2026-09-26)** La carta di oggi era una piega sempre aperta con il titolo ripetuto,
+  > e l'andamento cinque carte (DECISIONI 2026-09-26 (13)).
   > **[v4.35] (2026-09-26)** Diceva «nessuna tastiera e nessun testo libero», falso dalla V62. E
   > senza script la frase di un rifiuto finiva sotto la barra in basso; tre tocchi sul salva erano
   > tre POST, e ogni salvataggio con le stesse parole ne ripagava la lettura (DECISIONI
@@ -2895,10 +2918,10 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `GET/POST /import` | MVC | Pagina e upload multiplo (≤ 20 file) |
 | `GET /import/jobs-fragment` | MVC | Fragment lista job (polling) |
 | `GET /api/activities/{id}/telemetry?metrics=…` | REST | Serie decimate (≤ 1.200 punti/serie) |
-| `GET /chat` · `GET /chat/{id}` | MVC | La conversazione più recente, o una per id; **[v4.35]** `?nuova=true`, una conversazione nuova |
+| `GET /chat` · `GET /chat/{id}` | MVC | La conversazione più recente, o una per id; **[v4.35]** `?nuova=true`, una conversazione nuova. Legge soltanto |
 | `POST /chat/messages` | MVC | Invio di una domanda, o di una decisione su una proposta (`decision=yes\|no`, mai al modello). **[v4.35]** Con HTMX il frammento del filo; senza, PRG verso la conversazione, con la domanda rifiutata in flash. `POST /api/chat/messages` («la stessa operazione in JSON») non è mai esistita |
 | `GET/POST /profile` · `POST /profile/password` | MVC | Profilo e password |
-| `GET /memory` · `POST /memory` · `POST /memory/{id}` · `POST /memory/{id}/delete` · `POST /memory/{id}/reopen` · `POST /memory/photo` | MVC | Memoria del coach: la pagina, una nota nuova, la correzione, la cancellazione, la riapertura, la lettura di una foto. **[v4.35]** Mancavano tutte tranne la prima e la cancellazione; un rifiuto torna con il testo scritto |
+| `GET /memory` (**[v4.36]** `?aggiungi=true`, `?nota={id}`: il foglio aperto) · `POST /memory` · `POST /memory/{id}` · `POST /memory/{id}/delete` · `POST /memory/{id}/reopen` · `POST /memory/photo` | MVC | Memoria del coach: la pagina, una nota nuova, la correzione, la cancellazione, la riapertura, la lettura di una foto. **[v4.35]** Mancavano tutte tranne la prima e la cancellazione; un rifiuto torna con il testo scritto. **[v4.36]** Le tre scritture rispondono con un redirect anche a HTMX; un rifiuto riapre il suo foglio |
 | `POST /privacy/export` · `POST /privacy/delete-account` | MVC | GDPR |
 
 ## 11.3 DTO ed error handling

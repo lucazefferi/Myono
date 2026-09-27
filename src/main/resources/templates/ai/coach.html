@@ -1,4 +1,23 @@
 <!DOCTYPE html>
+<!--/*
+  How direct the coach is: the mock's page 22 (taglio 7, 26/09).
+
+  The heading outside the cards, with one line and the «?» that holds what the paragraph said. Two
+  sections, «Allenamento» and «Alimentazione», each a control of three pills - the level's name, a short
+  label, in capitals like every label - and under it one line that says what the chosen level does.
+  Six boxes with whole sentences in capitals became two controls and a line.
+
+  What stays against the mock, for a written request: the save. The mock saves at a tap; the rule is
+  *«ogni sezione che prevede la modifica di qualcosa deve avere bottone salva modifiche in
+  sovraimpressione»*, *«Salva, ma anche annulla modifiche»* - so the floating bar with «Annulla» stays,
+  and the «Salva» inside the form for whoever has no script (T7-D1). «Uso di oggi» stays at the top of
+  the drawer, with its «?» (*«mettilo nel menu laterale in cima»*; T7-D7), and «Cosa ricorda» is not
+  here: the drawer leads to the notes, and the row would cost a count (T7-D6).
+
+  ONE form for the two groups: with two forms a post carrying one tone would put the other back to
+  «Bilanciato» (CoachToneController.save reads both, and a missing one is the default). The pair is in
+  AFormSendsWhatItsHandlerReadsTest.
+*/-->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
@@ -8,56 +27,76 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
+    <header class="page-top has-sign">
+        <h1 class="page-title" th:text="#{coach.tone.heading}">Your coach</h1>
+        <p class="muted" th:text="#{coach.tone.sub}">How direct you want it to be.</p>
+        <details class="explain page-top-explain">
+            <summary>
+                <span class="explain-mark" aria-hidden="true">?</span>
+                <span class="sr-only" th:text="#{coach.tone.explain}">What the tone changes</span>
+            </summary>
+            <p th:text="#{coach.tone.intro}">It changes the wording, not the advice.</p>
+        </details>
+    </header>
+
     <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
 
-    <div class="card">
-        <h1 class="page-title" th:text="#{coach.tone.heading}">Your coach</h1>
-        <p class="muted" th:text="#{coach.tone.intro}">
-            How direct you want the coach to be. It changes the wording, not the advice.
-        </p>
-
-        <!--/*
-          Two groups, one form. Radios rather than a select for the same reason as the sex control on
-          the profile: three options all worth reading, and a group that works without opening
-          anything. Each carries its own description, because "Strict" alone does not tell anybody
-          what they are about to get.
-        */-->
-        <form id="coach-tone-form" th:action="@{/coach}" method="post">
-            <fieldset class="tone-group">
-                <legend th:text="#{coach.tone.general}">Coach</legend>
-                <label class="tone" th:each="choice : ${choices}">
-                    <input type="radio" name="coachTone" th:value="${choice.id()}"
-                           th:checked="${choice == tones.coach()}">
-                    <span class="tone-name"
-                          th:text="#{'coach.tone.' + ${choice.messageSuffix()}}">Balanced</span>
-                    <span class="tone-what"
-                          th:text="#{'coach.tone.' + ${choice.messageSuffix()} + '.what'}">
-                        Direct and practical.
-                    </span>
-                </label>
-            </fieldset>
-
-            <fieldset class="tone-group">
-                <legend th:text="#{coach.tone.nutrition}">Nutrition</legend>
-                <p class="muted" th:text="#{coach.tone.nutrition.why}">
-                    A separate choice: being pushed in the gym is not the same as being pushed about
-                    what you eat.
+    <!--/*
+      autocomplete="off": «Annulla» reloads the page, and Firefox reloading puts back the radio chosen
+      and not saved, with the bar gone and the pill lit on the wrong value (critica della pagina).
+    */-->
+    <form id="coach-tone-form" th:action="@{/coach}" method="post" autocomplete="off">
+        <section class="coach-tone">
+            <h2 class="page-section-h" id="tono-allenamento" th:text="#{coach.tone.general}">Training</h2>
+            <!--/*
+              The line under the pills is the chosen level's: three lines in the markup, written by the
+              server, and the stylesheet shows the one whose radio is checked (:has, no script and no
+              state). Each radio names its line (aria-describedby), because "Strict" alone does not tell
+              anybody what they are about to get - and the line is read even while it is hidden.
+            */-->
+            <div class="card coach-tone-card">
+                <fieldset class="programme-kinds coach-tone-choice" aria-labelledby="tono-allenamento">
+                    <label class="programme-pill" th:each="choice : ${choices}">
+                        <input type="radio" name="coachTone" th:value="${choice.id()}"
+                               th:checked="${choice == tones.coach()}"
+                               th:attr="aria-describedby='tono-allenamento-' + ${choice.id()}">
+                        <span th:text="#{'coach.tone.' + ${choice.messageSuffix()}}">Balanced</span>
+                    </label>
+                </fieldset>
+                <p class="tone-what" th:each="choice : ${choices}"
+                   th:id="'tono-allenamento-' + ${choice.id()}" th:attr="data-tone-what=${choice.id()}"
+                   th:text="#{'coach.tone.' + ${choice.messageSuffix()} + '.what'}">
+                    Direct and practical.
                 </p>
-                <label class="tone" th:each="choice : ${choices}">
-                    <input type="radio" name="nutritionTone" th:value="${choice.id()}"
-                           th:checked="${choice == tones.nutrition()}">
-                    <span class="tone-name"
-                          th:text="#{'coach.tone.' + ${choice.messageSuffix()}}">Balanced</span>
-                    <span class="tone-what"
-                          th:text="#{'coach.tone.' + ${choice.messageSuffix()} + '.nutrition'}">
-                        States the gap and leaves it there.
-                    </span>
-                </label>
-            </fieldset>
+            </div>
+        </section>
 
-            <button class="btn btn-primary" type="submit" th:text="#{coach.tone.save}">Save</button>
-        </form>
-    </div>
+        <section class="coach-tone">
+            <h2 class="page-section-h" id="tono-alimentazione" th:text="#{coach.tone.nutrition}">Nutrition</h2>
+            <p class="muted coach-tone-why" th:text="#{coach.tone.nutrition.why}">
+                A separate choice: being pushed in the gym is not the same as being pushed about what you
+                eat.
+            </p>
+            <div class="card coach-tone-card">
+                <fieldset class="programme-kinds coach-tone-choice" aria-labelledby="tono-alimentazione">
+                    <label class="programme-pill" th:each="choice : ${choices}">
+                        <input type="radio" name="nutritionTone" th:value="${choice.id()}"
+                               th:checked="${choice == tones.nutrition()}"
+                               th:attr="aria-describedby='tono-alimentazione-' + ${choice.id()}">
+                        <span th:text="#{'coach.tone.' + ${choice.messageSuffix()}}">Balanced</span>
+                    </label>
+                </fieldset>
+                <p class="tone-what" th:each="choice : ${choices}"
+                   th:id="'tono-alimentazione-' + ${choice.id()}" th:attr="data-tone-what=${choice.id()}"
+                   th:text="#{'coach.tone.' + ${choice.messageSuffix()} + '.nutrition'}">
+                    States the gap and leaves it there.
+                </p>
+            </div>
+        </section>
+
+        <!--/* Without the script the only save; with it the floating bar takes over (app.js). */-->
+        <button class="btn btn-primary coach-tone-save" type="submit" th:text="#{coach.tone.save}">Save</button>
+    </form>
     <div th:replace="~{fragments/save-bar :: floating('coach-tone-form')}"></div>
 
     <!--/*
@@ -65,7 +104,8 @@
       recommend would be a way of talking the application out of its own limits, and an athlete
       choosing "strict" is entitled to know that is not what they are buying.
     */-->
-    <div class="card disclaimer">
+    <div class="card disclaimer coach-tone-limits">
+        <span th:replace="~{fragments/icons :: icon('info')}"></span>
         <p th:text="#{coach.tone.limits}">
             No setting changes the advice itself, only how it is worded.
         </p>

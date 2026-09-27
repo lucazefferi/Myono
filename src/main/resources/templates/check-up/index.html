@@ -1,4 +1,21 @@
 <!DOCTYPE html>
+<!--/*
+  The daily check-up page: the mock's page 02 (taglio 7, 26/09).
+
+  The heading outside the cards, with the day the check-up writes as its eyebrow (the waking day, the
+  last day of the chart: at 01:30 the sheet still fills the day before), one line and the «?» with the
+  explanation that was a paragraph in the card. The title was written three times - page, card, sheet -
+  and is written twice now: here, and in the sheet, which opens over the page.
+
+  Today's card, then «Andamento»: the three ranges, and one card with a row per signal - the name, which
+  way is better, the last value big with its day - and under each row its curve at full width. The
+  curves, the points to touch and the table for the screen reader are the ones of before: "tutti i
+  grafici periodizzati in app devono avere andamento tangenziale curvo", and CHECK-UP.md wants every
+  point reachable by touch and keyboard. Not brought from the mock: the dashes over the missing days (a
+  day without a check-up stays an empty stretch), the icons in the five circles (the five signals have
+  no glyph among the icons: T7-D5), «Inizia il check-up» fixed at the foot (the PIANO's default: the
+  command in the flow, under the card).
+*/-->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head><title th:text="#{checkin.title}">Daily check-up</title></head>
@@ -6,64 +23,75 @@
 <main class="app-shell checkup-page">
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
-    <div class="page-head">
-        <div>
-            <p class="eyebrow" th:text="#{checkin.eyebrow}">TODAY · 20 SEC</p>
-            <h1 class="page-title" th:text="#{checkin.title}">Daily check-up</h1>
-        </div>
-    </div>
+    <header class="page-top has-sign">
+        <p class="eyebrow" th:if="${checkInHistory != null}"
+           th:text="${when.formatDate(checkInHistory.endDate(), 'EEEE d MMMM')}">Friday 25 September</p>
+        <h1 class="page-title" th:text="#{checkin.title}">Daily check-up</h1>
+        <p class="muted" th:text="#{checkin.sub}">How you feel today, in five taps.</p>
+        <!--/* The «?»: its summary sits in the heading's corner, and what it opens flows under the line. */-->
+        <details class="explain page-top-explain">
+            <summary>
+                <span class="explain-mark" aria-hidden="true">?</span>
+                <span class="sr-only" th:text="#{checkin.explain}">What the check-up is</span>
+            </summary>
+            <p th:text="#{checkin.intro}">Five taps give your coach today's subjective context.</p>
+            <p th:text="#{checkin.boundary}">Subjective context only.</p>
+            <p th:text="#{checkin.trend.intro}">Each signal keeps its own 1–5 scale.</p>
+        </details>
+    </header>
 
     <div class="alert alert-success" role="status" th:if="${checkUpSaved}"
          th:text="#{checkin.saved}">Daily check-up saved.</div>
     <div th:replace="~{fragments/daily-check-in :: card}"></div>
 
-    <section id="checkup-history" class="card checkin-history"
-             th:if="${checkInHistory != null}">
-        <div class="checkin-history-head">
-            <div>
-                <p class="eyebrow" th:text="#{checkin.trend.eyebrow}">HISTORY</p>
-                <h2 class="card-h" th:text="#{checkin.trend.title}">Trends</h2>
-            </div>
-            <nav class="checkin-range" th:attr="aria-label=#{checkin.trend.range}">
-                <a th:href="@{/check-up(range=7)}"
-                   th:classappend="${checkInHistory.days() == 7} ? ' is-active'"
-                   th:attr="aria-current=${checkInHistory.days() == 7 ? 'page' : null}"
-                   th:text="#{checkin.trend.days7}">7 days</a>
-                <a th:href="@{/check-up(range=30)}"
-                   th:classappend="${checkInHistory.days() == 30} ? ' is-active'"
-                   th:attr="aria-current=${checkInHistory.days() == 30 ? 'page' : null}"
-                   th:text="#{checkin.trend.days30}">30 days</a>
-                <a th:href="@{/check-up(range=90)}"
-                   th:classappend="${checkInHistory.days() == 90} ? ' is-active'"
-                   th:attr="aria-current=${checkInHistory.days() == 90 ? 'page' : null}"
-                   th:text="#{checkin.trend.days90}">90 days</a>
-            </nav>
-        </div>
+    <section id="checkup-history" class="checkin-history" th:if="${checkInHistory != null}">
+        <h2 class="page-section-h" th:text="#{checkin.trend.title}">Trends</h2>
+        <nav class="checkin-range" th:attr="aria-label=#{checkin.trend.range}">
+            <a th:href="@{/check-up(range=7)}"
+               th:classappend="${checkInHistory.days() == 7} ? ' is-active'"
+               th:attr="aria-current=${checkInHistory.days() == 7 ? 'page' : null}"
+               th:text="#{checkin.trend.days7}">7 days</a>
+            <a th:href="@{/check-up(range=30)}"
+               th:classappend="${checkInHistory.days() == 30} ? ' is-active'"
+               th:attr="aria-current=${checkInHistory.days() == 30 ? 'page' : null}"
+               th:text="#{checkin.trend.days30}">30 days</a>
+            <a th:href="@{/check-up(range=90)}"
+               th:classappend="${checkInHistory.days() == 90} ? ' is-active'"
+               th:attr="aria-current=${checkInHistory.days() == 90 ? 'page' : null}"
+               th:text="#{checkin.trend.days90}">90 days</a>
+        </nav>
 
-        <p class="checkin-history-intro" th:text="#{checkin.trend.intro}">
-            Each signal keeps its own 1–5 scale; no combined readiness score is created.
-        </p>
-
-        <div class="checkin-history-empty" th:unless="${checkInHistory.hasData()}">
+        <!--/* The empty state names the command, and the command is on this page, in the card above. */-->
+        <div class="card checkin-history-empty" th:unless="${checkInHistory.hasData()}">
             <p th:text="#{checkin.trend.empty}">
                 Complete a few daily Check-ups to see your trends here.
             </p>
         </div>
 
-        <div class="checkin-trend-list" th:if="${checkInHistory.hasData()}">
+        <!--/* One card, a row per signal: the tile of the mock, with the curve under the row rather than
+             a 156-point sparkline beside it - the points are touched, and at 156 points they would be
+             four millimetres apart. The signals keep their colours of meaning (.checkin-trend--sleep and
+             company), which is what the colours of the sheet's scales say too. */-->
+        <div class="card checkin-trend-card" th:if="${checkInHistory.hasData()}">
             <article class="checkin-trend"
                      th:each="series : ${checkInHistory.series()}"
                      th:classappend="${' checkin-trend--' + series.metric().cssName()}"
                      data-checkin-trend-series>
                 <header class="checkin-trend-head">
-                    <h3 th:text="${#messages.msg(series.metric().messageKey())}">
-                        Sleep quality
-                    </h3>
-                    <span th:text="${series.metric().positive()
-                            ? #messages.msg('checkin.trend.higherBetter')
-                            : #messages.msg('checkin.trend.higherWorse')}">
-                        Higher is better
-                    </span>
+                    <div class="checkin-trend-name">
+                        <h3 th:text="${#messages.msg(series.metric().messageKey())}">
+                            Sleep quality
+                        </h3>
+                        <span th:text="${series.metric().positive()
+                                ? #messages.msg('checkin.trend.higherBetter')
+                                : #messages.msg('checkin.trend.higherWorse')}">
+                            Higher is better
+                        </span>
+                    </div>
+                    <p class="checkin-trend-latest" th:if="${series.latest() != null}">
+                        <strong><span th:text="${series.latest().value()}">4</span><small>/5</small></strong>
+                        <span th:text="${when.formatDate(series.latest().day(), 'd MMM')}">24 Sep</span>
+                    </p>
                 </header>
 
                 <div class="checkin-chart-wrap">
@@ -95,9 +123,9 @@
                                     th:attr="cx=${point.x()},cy=${point.y()}" r="3.2"></circle>
                         </g>
                     </svg>
+                    <!--/* Date scritte per le persone, nella lingua della pagina: erano
+                         «2026-08-28», il toString() di un LocalDate (taglio 7, D11). */-->
                     <div class="checkin-trend-dates" aria-hidden="true">
-                        <!--/* Date scritte per le persone, nella lingua della pagina: erano
-                             «2026-08-28», il toString() di un LocalDate (taglio 7, D11). */-->
                         <span th:text="${when.formatDate(checkInHistory.startDate(), 'd MMM')}">29 Jul</span>
                         <span th:text="${when.formatDate(checkInHistory.middleDate(), 'd MMM')}">12 Aug</span>
                         <span th:text="${when.formatDate(checkInHistory.endDate(), 'd MMM')}">26 Aug</span>
@@ -150,10 +178,6 @@
                 </table>
             </article>
         </div>
-
-        <p class="checkin-history-footnote" th:text="#{checkin.trend.footnote}">
-            Historical values come from completed daily Check-ups.
-        </p>
     </section>
 </main>
 </body>

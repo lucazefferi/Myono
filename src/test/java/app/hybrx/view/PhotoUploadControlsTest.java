@@ -19,8 +19,9 @@ import org.junit.jupiter.api.Test;
 class PhotoUploadControlsTest {
 
     private static final Path CHAT = Path.of("src/main/resources/templates/chat/index.html");
+    /** Dal taglio 7 la foto delle note sta nel foglio «Aggiungi una nota», sulla pagina. */
     private static final Path NOTES =
-            Path.of("src/main/resources/templates/fragments/memory-list.html");
+            Path.of("src/main/resources/templates/ai/memory.html");
 
     /**
      * A form that uploads has to say so twice.
@@ -33,12 +34,15 @@ class PhotoUploadControlsTest {
     @Test
     @DisplayName("both upload forms declare the encoding for HTMX and for a plain submit")
     void bothEncodingsAreDeclared() throws IOException {
-        for (Path form : new Path[] {CHAT, NOTES}) {
-            assertThat(read(form))
-                    .as("%s must carry both encodings", form.getFileName())
-                    .contains("enctype=\"multipart/form-data\"")
-                    .contains("hx-encoding=\"multipart/form-data\"");
-        }
+        assertThat(read(CHAT))
+                .as("the chat must carry both encodings")
+                .contains("enctype=\"multipart/form-data\"")
+                .contains("hx-encoding=\"multipart/form-data\"");
+        // The notes' photograph posts without htmx since 26/09 (taglio 7: the sheet, PRG), from a button
+        // of the note's own form: the encoding is the button's (formenctype), and there is no htmx path.
+        assertThat(read(NOTES))
+                .contains("formenctype=\"multipart/form-data\"")
+                .doesNotContain("hx-encoding=\"");
     }
 
     /**

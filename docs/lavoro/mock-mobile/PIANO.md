@@ -97,7 +97,7 @@ proposta. Default decisi il 25/09 («vanno bene i default»):
 | 4b | **Tracker** (fatto) | 11, 11b, 10 | `session/index.html`, `fragments/workout-tracker.html` | 4a |
 | 5 | **Storico e attività** (fatto) | 09, 12, 12b, 12c, 13, 26 | `session/list.html`, `fragments/workout-history.html`, `activity/detail.html`, `importer/index.html`, `fragments/import-jobs.html`, `fragments/manual-activity.html` | 4 |
 | 6 | **Corpo e cibo** (fatto) | 14, 14b, 15, 15b, 18 | `weight/index.html`, `diet/index.html` (con il monitor che arriva dalla home), `user/goals.html` | 2 |
-| 7 | **Check-up e coach** | 02, 02b, 22, 23, 24 | `check-up/index.html`, `fragments/daily-check-in.html`, `ai/coach.html`, `chat/index.html`, `ai/memory.html` | 2 |
+| 7 | **Check-up e coach** (fatto) | 02, 02b, 22, 23, 24 | `check-up/index.html`, `fragments/daily-check-in.html`, `ai/coach.html`, `chat/index.html`, `ai/memory.html` | 2 |
 | 8 | **Storico e record** | 19, 20, 20b, 21 | `history/*` | 5 |
 | 9 | **Account** | 27, 27b, 25, 28, 30, 00 | `user/profile.html`, `connections/index.html`, `user/privacy.html`, `error/*`, il cassetto in `layout.html` | 2 |
 | 10 | **Ingresso** | 40–43, 50, 51 | `onboarding/*`, `fragments/onboarding-shell.html`, `auth/*` | — |
@@ -330,6 +330,37 @@ scritto, la carta senza la lettura delle foto, la cifra sotto zero).
 tale) e `ASheetOpenedByTheServerStartsBelowTheBarTest`. I modelli stanno in `BodyPages` e `HomePages` (in `src/test`), con i
 controller veri.
 
+### Il taglio 7, check-up e coach, nel dettaglio
+
+**Cosa diventa, nel mock** (02, 02b, 22, 23, 24): la carta di oggi con i cinque valori e un bottone, i cinque
+grafici come righe di una carta; il foglio a passi; i toni come due controlli a segmenti; la chat a tutta pagina
+con la casella ferma sopra la barra; le note come righe.
+
+**Fatto il 26/09, in due passi, come il 4b, il 5 e il 6.** **Prima i difetti** (`docs/DECISIONI.md`, 2026-09-26
+(12)): la domanda della chat rifiutata che spariva, quella scritta durante l'attesa, il doppio tocco, «Sì» su una
+proposta scaduta che pagava il modello, «Nuova conversazione» che riapriva l'ultima, la nota rifiutata, il
+check-up mandato tre volte e riletto con le stesse parole, il rifiuto sotto la barra, le date da macchina. Con
+un banco nuovo: una seconda istanza con un fornitore finto su 127.0.0.1 che conta le richieste, e nessuna chiamata
+al fornitore vero. **Poi il ridisegno** (2026-09-26 (13)): `/check-up` con la testata, la carta «Oggi» senza piega
+con cinque cerchi e «Andamento» in una carta sola a righe; `/coach` con due controlli a tre pastiglie e la riga del
+livello sotto; `/chat` senza tessera, la testata con il `+`, le conversazioni come righe; `/memory` a righe, con
+aggiungere e correggere in due fogli aperti anche dal server (`?aggiungi`, `?nota=`) e tre scritture che sono
+moduli veri. **Con queste differenze**, ognuna per una richiesta scritta o una regola: la casella a due piani nel
+flusso (*«largo quanto il messaggio precedente»*), il salva dei toni con la barra, il foglio del check-up in una
+colonna (cinque tocchi), «Tue considerazioni» chiusa, niente domande suggerite, niente `⋯` sulle note.
+
+**Default presi, da far decidere** (in DA-FARE §23, `T7-D1` … `T7-D19`); nessuno ha fermato il lavoro.
+
+**Le prove che toccano check-up e coach**: `TheCheckUpPageReadsLikeTheMockTest`, `TheCoachTonesAreTwoControlsTest`,
+`TheChatPageReadsLikeTheMockTest`, `TheNotesAreRowsTest`, `CoachAndChatTakeAFingerTest`,
+`ThePhotoOfANoteComesBackToItsSheetTest`, `TheHomeKeepsItsCheckUpDoorsTest` (il ridisegno);
+`ARefusedQuestionComesBackTest`, `ANewConversationIsNewTest`, `OneTapOneQuestionTest`,
+`AStaleYesNeverReachesTheModelTest`, `AStrangersConversationIsNotAnsweredTest`, `ARefusedNoteKeepsItsWordsTest`,
+`ARefusedCheckUpIsInViewTest`, `TheCheckUpDatesAreWrittenForPeopleTest`, `TheCheckUpReadsOnlyNewWordsTest`,
+`TheSameWordsAreReadOnceIT`, `TheChatHasADailyPaceTest`, e le due guardie sul sorgente
+`WhatYouTypeWhileItAnswersStaysTest` e `TheCheckUpIsSentOnceTest` (i difetti). I modelli stanno in `CoachPages`
+(in `src/test`), con i controller veri.
+
 ## Cosa non fa questo piano
 
 - **Non porta su `main`.** La pull request è una decisione di Luca, dopo aver visto le pagine sul ramo.
@@ -347,5 +378,6 @@ controller veri.
 | 4b | Tracker | **fatto** (26/09): DECISIONI 2026-09-26 (5), i difetti, (6), il ridisegno, e (7), la spunta persa trovata dalle verifiche |
 | 5 | Storico e attività | **fatto** (26/09): DECISIONI 2026-09-26 (8), i difetti, e (9), il ridisegno |
 | 6 | Corpo e cibo | **fatto** (26/09): DECISIONI 2026-09-26 (10), i difetti, e (11), il ridisegno |
-| 7 | Check-up e coach | il prossimo |
-| 8–10 | il resto | da fare |
+| 7 | Check-up e coach | **fatto** (26/09): DECISIONI 2026-09-26 (12), i difetti, e (13), il ridisegno |
+| 8 | Storico e record | il prossimo, con il metodo semplice |
+| 9–10 | il resto | da fare |

@@ -160,10 +160,13 @@ class LastSessionLayoutTest {
         // this" in this interface.
         assertThat(css).contains(".last-session-more > summary::before");
         assertThat(css).contains(".last-session-more[open] > summary::before");
+        // Una regola di due selettori soli, non la famiglia delle pieghe dove le due righe stanno
+        // insieme con le altre: tolta la modifica delle note (taglio 7, 26/09), nel gruppo sono
+        // diventate vicine, e la ricerca per sottostringa le scambiava per la regola che vieta.
         assertThat(css)
                 .as("styled in one place: two rules setting the same row is how a control ends up "
                         + "half-restyled")
-                .doesNotContain(".last-session-more > summary,\n.session-bars > summary");
+                .doesNotContainPattern("(?:^|[}/])\\s*\\.last-session-more > summary,\\s*\\.session-bars > summary\\s*\\{");
     }
 
     private static String read(Path path) throws IOException {
