@@ -5291,7 +5291,11 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
 .memory-row-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px .6em; }
 .memory-row-sub > * { flex: none; }
 .memory-row-when::before { content: "\00b7\00a0"; }
-.memory-row-edit { margin-left: auto; color: var(--accent-text); }
+/* «Modifica» e' la tessera con la penna, come sulle date (.event-row-edit, 27/09): qui la X sta in cima alla
+   riga, perche' una nota puo' andare a capo, e la penna le sta accanto alla stessa altezza. Il collegamento le
+   lascia il posto, cosi' che il testo della nota non le passi sotto. */
+.memory-row-edit { color: var(--accent-text); position: absolute; top: 6px; right: 0; width: 44px; height: 44px; font-size: 0; }
+.record-tile.memory-row > .record-open { position: relative; padding-right: 54px; }
 .memory-row-anchor { display: block; height: 0; scroll-margin-top: 90px; }
 .record-tile.memory-row > .record-erase { align-self: flex-start; padding: 6px 4px 0 0; }
 .record-tile.memory-row .orb-x { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
@@ -12077,8 +12081,11 @@ body.is-dragging-session * {
   gap: 8px;
   padding: 12px 10px 12px 12px;
 }
-/* Sulle date la X segue il collegamento, e il suo margine basta per due. */
-.record-tile.event-row > .record-open { padding-right: 6px; }
+/* Sulle date la X segue il collegamento. Dal 27/09 sera prima della X c'e' anche la tessera di «Modifica»
+   (sotto, .event-row-edit), fuori dal flusso: il collegamento le lascia il posto - 44 del bersaglio e i
+   ventidue fra lui e il bordo del collegamento, cioe' la X spostata di otto - cosi' che il nome non ci passi
+   sotto. I centri, misurati a 390: penna 278 e X 322, come grafici e X della carta sotto. */
+.record-tile.event-row > .record-open { position: relative; padding-right: 70px; }
 
 /* La riga si apre sotto se stessa - la correzione, "com'e' andata" - a tutta larghezza: e' la riga
    che si apre, non una seconda tessera accanto. Il margine che la tessera non ha piu' lo portano
@@ -12125,8 +12132,51 @@ body.is-dragging-session * {
 .event-row-kind::before { content: "\00b7\00a0"; }
 .event-row-end { flex: none; margin-left: auto; }
 /* «Modifica» nell'accento del testo perche' e' un comando e non uno stato; «senza tempo» resta
-   grigio, come nello storico; il tempo scritto nel colore del testo, perche' e' il dato. */
-.event-row-edit { color: var(--accent-text); }
+   grigio, come nello storico; il tempo scritto nel colore del testo, perche' e' il dato.
+
+   «MODIFICA» E' UNA TESSERA CON LA PENNA, accanto alla X (Luca, 27/09: «Ovunque c'è il modifica che vedi a
+   fianco la X deve diventare una nuova tessera con sfondo come la x, icona modifica di colore accento […] lo
+   spazio tra le tessere deve essere coerente uguale a quella che c'è nelle tessere sotto»). Solo CSS: la
+   parola resta nel collegamento per chi legge con lo schermo, a corpo zero; la tessera e' quella delle icone
+   (32 su un bersaglio da 44, ::before), la penna una maschera nell'accento da leggere (::after, 17 come le
+   altre icone). Fuori dalla riga piccola, che e' alta una riga e taglia: sta nel collegamento, a destra,
+   centrata sulla sua altezza, subito prima del bersaglio della X - come condividi, grafici e X della carta
+   «Ultima sessione». Tutta la riga resta il collegamento che apre la correzione. */
+.event-row-edit {
+  color: var(--accent-text);
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0;
+  font-size: 0;
+}
+.event-row-edit::before,
+.memory-row-edit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 32px;
+  height: 32px;
+  margin: auto;
+  border-radius: 10px;
+  --solid: var(--surface-2);
+  background: var(--button-face);
+  box-shadow: var(--button-bevel), var(--sign-edge), var(--shadow-tile);
+}
+.event-row-edit::after,
+.memory-row-edit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13v5.6a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2H11'/%3E%3Cpath d='M18.4 3.2 20.8 5.6 11.5 14.9 8.6 15.4 9.1 12.5Z'/%3E%3Cpath d='M9.1 12.5 11.5 14.9'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13v5.6a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2H11'/%3E%3Cpath d='M18.4 3.2 20.8 5.6 11.5 14.9 8.6 15.4 9.1 12.5Z'/%3E%3Cpath d='M9.1 12.5 11.5 14.9'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .event-row-time { color: var(--ink); font-weight: 700; }
 /* SULLO STORICO DELLE GARE il tipo viene per primo e sempre (*"tag sopra gara o test in piccolo"*: li'
    si mescolano), e quanto e' passato dopo: il punto passa su quel pezzo, che e' quello che cede per

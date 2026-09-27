@@ -23758,7 +23758,12 @@ cifra, condividi e la X, e la X delle righe di una data (home e agenda), si spos
 come sulla carta, con `translate`. E: *«Le x devono essere allineate verticalmente nella home […] stessa grandezza dello sfondo di tutti i
 bottoni a icona singola e di tutte le x»*: la tessera è 32 fissa ovunque (prima «al massimo 32», più piccola dove il
 bersaglio era stretto), e la riga di una data perde i 4 punti di margine a destra, così la sua X è nella colonna di
-quella della carta sotto.
+quella della carta sotto. Poi: *«Ovunque c'è il modifica che vedi a fianco la X deve diventare una nuova tessera con sfondo come la x,
+icona modifica di colore accento […] lo spazio tra le tessere deve essere coerente uguale a quella che c'è nelle
+tessere sotto»*: «Modifica» sulle date (home, `/programma`, agenda) e sulle note diventa una tessera da 32 con la
+penna nell'accento, accanto alla X, 44 punti fra i centri come grafici e X della carta (misurato a 390 sulla home:
+penna 278, X 322). Solo CSS: la parola resta per chi legge con lo schermo; la riga resta il collegamento che apre
+la correzione. Le note non le ho viste rese (l'atleta di prova non ne ha).
 
 ## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 
