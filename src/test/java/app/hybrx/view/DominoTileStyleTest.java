@@ -84,8 +84,10 @@ class DominoTileStyleTest {
                 List<Cascade.El> chain = chiaro ? ButtonDominoStyleTest.inLight(riquadro) : riquadro;
                 String dove = riquadro.get(riquadro.size() - 1) + (chiaro ? " in chiaro" : " in scuro");
 
-                assertThat(sheet.winner(chain, "background", Cascade.Context.PHONE).value())
-                        .as("la faccia metallica di %s", dove).isEqualTo("var(--metal-face)");
+                // La carta di primo livello ha sopra al metallo la luce dell'accento dall'angolo in alto a
+                // sinistra (Luca, 27/09: «un leggero irradiamento del colore»): il metallo resta l'ultimo strato.
+                assertThat(sheet.winner(chain, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
+                        .as("la faccia metallica di %s", dove).endsWith("var(--metal-face)");
                 Cascade.Winner ombre = sheet.winner(chain, "box-shadow", Cascade.Context.PHONE);
                 assertThat(ombre.value().replaceAll("\\s+", " "))
                         .as("il filo di luce, il fianco da due e l'ombra, in quest'ordine: %s (vince «%s»)",
@@ -238,6 +240,27 @@ class DominoTileStyleTest {
                 assertThat(strati.get(1)).isEqualTo("linear-gradient(var(--solid), var(--solid))");
             }
         }
+    }
+
+    /**
+     * Il bordo della carta di primo livello e' nell'accento da leggere, piu' spesso a sinistra, e dall'angolo in
+     * alto a sinistra si irradia il colore. Luca, 27/09, su una foto di esempio: <i>«il bordo colorato che
+     * hanno le card più spesso a sinistra e meno spesso a destra […] in base al colore tema, e se vedi in alto
+     * a sinistra c'è un leggero irradiamento del colore fai anche quello»</i>. Una carta dentro a una carta
+     * tiene il filo.
+     */
+    @Test
+    @DisplayName("la carta ha il bordo nell'accento, piu' spesso a sinistra, e la luce del colore in alto a sinistra")
+    void theCardHasAnAccentEdge() throws IOException {
+        Cascade dark = Cascade.app();
+        List<Cascade.El> carta = Cascade.chain("html", "body", "main.app-shell", "section.card");
+        assertThat(dark.winner(carta, "border", Cascade.Context.PHONE).value()).contains("var(--accent-text)");
+        assertThat(dark.winner(carta, "border-width", Cascade.Context.PHONE).value()).isEqualTo("1.5px 1px 1.5px 3px");
+        assertThat(dark.winner(carta, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
+                .startsWith("radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent)");
+        List<Cascade.El> dentro = Cascade.chain("html", "body", "main.app-shell", "section.card", "div.card");
+        assertThat(dark.winner(dentro, "border", Cascade.Context.PHONE).value()).isEqualTo("1px solid var(--line-soft)");
+        assertThat(dark.winner(dentro, "background", Cascade.Context.PHONE).value()).isEqualTo("var(--metal-face)");
     }
 
     /**

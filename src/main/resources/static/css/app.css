@@ -1218,9 +1218,19 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   border-radius: var(--r);
   /* Metallo piatto (27/09): la luce che scende dall'alto a sinistra e si spegne in basso a destra,
      ma non bombato - la bombatura e' dei bottoni, e un riquadro non si preme. La luce la dicono
-     anche il filo in alto e a sinistra e il fianco in basso a destra. */
-  background: var(--metal-face);
-  border: 1px solid var(--line-soft);
+     anche il filo in alto e a sinistra e il fianco in basso a destra.
+
+     IL BORDO NELL'ACCENTO, PIU' SPESSO A SINISTRA, e la luce del colore che si irradia dall'angolo in
+     alto a sinistra, sopra al metallo (Luca, 27/09, su una foto di esempio: «il bordo colorato che hanno
+     le card più spesso a sinistra e meno spesso a destra […] in base al colore tema, e se vedi in alto a
+     sinistra c'è un leggero irradiamento del colore fai anche quello»). Il colore e' --accent-text,
+     quello da leggere: con volt sul chiaro l'accento pieno sul bianco sparirebbe. Solo le carte di primo
+     livello: una carta dentro a una carta tiene il filo (qui sotto). */
+  background:
+    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
+    var(--metal-face);
+  border: 1px solid color-mix(in srgb, var(--accent-text) 60%, transparent);
+  border-width: 1.5px 1px 1.5px 3px;
   /* La faccia e' PIU' CHIARA DELLA PAGINA, ed e' la condizione perche' ci sia una tessera: con
      --surface-2 (#0e1625 contro un fondo #0b1220) la faccia e il piano erano lo stesso colore a
      occhio, e il fianco scuro cadeva fra due cose scure - il rilievo c'era nel foglio di stile e
@@ -1234,7 +1244,11 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
    interna sparisce dentro a quella che la contiene: e' il caso di ogni esercizio dentro alla
    scheda, che e' la schermata in cui si passa piu' tempo. Un gradino di chiaro per ogni livello,
    che e' come si impilano gli oggetti veri. */
-.card .card { --solid: color-mix(in srgb, var(--surface) 88%, #ffffff); }
+.card .card {
+  --solid: color-mix(in srgb, var(--surface) 88%, #ffffff);
+  background: var(--metal-face);
+  border: 1px solid var(--line-soft);
+}
 /*
   A page's own title, and it is an h1 because it is the page's heading.
 

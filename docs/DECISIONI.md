@@ -23737,6 +23737,14 @@ della settimana, grigio scuro e grigio chiaro nei rispettivi modalità sfondo»*
 fondo scuro non si vedeva: ora `--week-outline`, `#3a3f4b` nel tema scuro e `#cfd3db` nel chiaro. La data segnata,
 oggi e il giorno aperto tengono il loro colore. Prova: `DominoTileStyleTest.theWeekDaysHaveAnOutline`, vista rossa.
 
+**Il bordo nell'accento (27/09, sera).** Luca, su una foto di esempio: *«Vedi il bordo colorato che hanno le card più
+spesso a sinistra e meno spesso a destra […] Devi usare lo stesso stile anche su tutte le card attuali, ovviamente in
+base al colore tema, e se vedi in alto a sinistra c'è un leggero irradiamento del colore fai anche quello»*. Le carte
+di primo livello (`.card`) hanno il bordo in `--accent-text` al 60% (quello da leggere: volt pieno sul bianco
+sparirebbe), largo 3 a sinistra, 1,5 sopra e sotto, 1 a destra, e sopra al metallo una luce radiale dell'accento al
+16% dall'angolo in alto a sinistra. Una carta dentro a una carta tiene il filo e il solo metallo. Solo CSS. Prova:
+`DominoTileStyleTest.theCardHasAnAccentEdge`; `theCardIsATile` chiede ora che il metallo sia l'ultimo strato.
+
 ## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 
 Chiesto da Luca il 27/09: *«Poi rimetti il monitor nutrizionale nella home»*, e poi *«E rimetti il monitor
