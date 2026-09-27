@@ -122,6 +122,20 @@ class WeekVerdictWordingTest {
     }
 
     /**
+     * La riga-piega del giorno prima sulla carta «Ultima sessione» (27/09): «Giovedì 24 settembre · 1
+     * allenamento». Era «Altri 1», che non accordava niente perché non diceva di cosa; ora dice
+     * «allenamento», e un giorno con un allenamento solo è il caso di tutti i giorni.
+     */
+    @Test
+    @DisplayName("the day before on the home card reads \"1 allenamento\", and \"2 allenamenti\"")
+    void theDayBeforeAgrees() {
+        assertThat(render(IT, "lastSession.before.count", 1)).isEqualTo("1 allenamento");
+        assertThat(render(IT, "lastSession.before.count", 2)).isEqualTo("2 allenamenti");
+        assertThat(render(Locale.ENGLISH, "lastSession.before.count", 1)).isEqualTo("1 workout");
+        assertThat(render(Locale.ENGLISH, "lastSession.before.count", 3)).isEqualTo("3 workouts");
+    }
+
+    /**
      * La parola sotto «3 / 15» nella testata del tracker (taglio 4b, 26/09): contata sul totale, in
      * tutte e due le lingue. In inglese «1 / 1 sets» era l'errore di prima, e con zero serie (la scheda
      * svuotata) un choice che parte da {@code 1#} avrebbe detto «0 / 0 set» (critica del server, E10).

@@ -104,18 +104,25 @@ class LastSessionLayoutTest {
      * The date is printed once per day, not once per workout.
      *
      * <p>The block used to carry "dd/MM HH:mm". With a whole day on the card that is the same date
-     * under every workout on it, so the day moved up to the eyebrow and each block keeps its time.
+     * under every workout on it, so the day moved up to the eyebrow and each row keeps its time. The
+     * rows inside the fold add the short date (<i>«aggiungi la data affianco all'orario»</i>): opened
+     * and scrolled, a time alone is cut off from the line that dates it. And the fold's own row says the
+     * day in full, like the eyebrow (27/09: «Giovedì 24 settembre · 1 allenamento»).
      */
     @Test
-    @DisplayName("a block says the time; the day says the date")
+    @DisplayName("a row says the time; the day says the date")
     void theDateBelongsToTheDay() throws IOException {
         String card = read(CARD);
 
         assertThat(card).contains("${when.format(block.activity().startTime(), 'HH:mm')}");
         assertThat(card)
-                .as("the eyebrow names the day the blocks under it belong to")
+                .as("the short date, only where the row is drawn inside the fold")
+                .contains("th:if=\"${withDate}\"")
+                .contains("${when.format(block.activity().startTime(), 'd MMM')}");
+        assertThat(card)
+                .as("the eyebrow and the fold name the day the rows under them belong to")
                 .contains("${when.formatDate(latest.day(), 'EEEE d MMMM')}")
-                .contains("${when.formatDate(earlier.day(), 'EEE d MMM')}");
+                .contains("when.formatDate(earlier.day(), 'EEEE d MMMM')");
     }
 
     /**
@@ -141,32 +148,72 @@ class LastSessionLayoutTest {
                 .doesNotContain(".session-detail[open]");
     }
 
+    /**
+     * The fold over the day before looks like something that opens, and says what it holds.
+     *
+     * <p>It was an uppercase line in muted type with no marker, read as a heading; then «› ALTRI 1 gio 24
+     * set ⌄», and Luca on 27/09: <i>«non mi piace "altri" perché di fianco c'è la data con un altro
+     * simbolo espandi»</i>. Now a row: «Il giorno prima» small above, the day and its count below, one
+     * arrow at the end ({@code TheLastSessionTakesAFingerTest} asks the cascade for the arrow).
+     */
     @Test
-    @DisplayName("the fold over the older sessions looks like something that opens")
+    @DisplayName("the fold over the day before says which day and how many, in words")
     void theFoldAdvertisesItself() throws IOException {
-        String card = read(CARD);
-        String css = read(STYLESHEET);
+        String card = read(CARD).replaceAll("(?s)<!--.*?-->", "");
 
-        // A label that counts what it hides cannot be read as a title. It counts the workouts of
-        // the day it holds, which is what is behind it.
-        assertThat(card).contains("#{lastSession.others(${earlier.count()})}");
+        assertThat(card)
+                .as("it counts the workouts of the day it holds, with a key that agrees in number")
+                .contains("#{lastSession.before.count(${earlier.count()})}")
+                .contains("#{lastSession.before}")
+                .doesNotContain("lastSession.others");
         assertThat(card)
                 .as("and it is not drawn at all when there is no earlier day")
                 .contains("th:if=\"${earlier != null}\"");
-        assertThat(card)
-                .as("one chevron: the summary draws its own in CSS")
-                .doesNotContain("<span class=\"session-detail-mark\" aria-hidden=\"true\"></span>");
-        // The chevron every other disclosure here uses, and the accent that means "you can press
-        // this" in this interface.
-        assertThat(css).contains(".last-session-more > summary::before");
-        assertThat(css).contains(".last-session-more[open] > summary::before");
-        // Una regola di due selettori soli, non la famiglia delle pieghe dove le due righe stanno
-        // insieme con le altre: tolta la modifica delle note (taglio 7, 26/09), nel gruppo sono
-        // diventate vicine, e la ricerca per sottostringa le scambiava per la regola che vieta.
+        String summary = card.substring(card.indexOf("<summary"), card.indexOf("</summary>"));
+        assertThat(summary)
+                .as("one arrow: the stylesheet draws it, and nothing in the markup draws a second")
+                .doesNotContain("icons ::")
+                .doesNotContain("mark");
+
+        // Styled in one place: the row of the fold is one rule, not a member of the family of the
+        // right-aligned folds (which would push the day to the right) plus a second rule undoing it.
+        String css = read(STYLESHEET).replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(count(css, ".last-session-more > summary {"))
+                .as("one rule lays the row out").isEqualTo(1);
         assertThat(css)
-                .as("styled in one place: two rules setting the same row is how a control ends up "
-                        + "half-restyled")
-                .doesNotContainPattern("(?:^|[}/])\\s*\\.last-session-more > summary,\\s*\\.session-bars > summary\\s*\\{");
+                .as("and no group of selectors carries it along")
+                .doesNotContainPattern("\\.last-session-more > summary,")
+                .doesNotContainPattern(",\\s*\\.last-session-more > summary\\s*[,{]");
+    }
+
+    /**
+     * <b>No rule for a class nobody draws.</b> The 27/09 row replaced the title, the badge, «Vedi dettagli
+     * attività», «Elimina» and the line of the date; their rules go with them, and so do the two chevrons
+     * of the old fold. A rule left behind styles nothing today and restyles the next element that happens
+     * to take the name.
+     */
+    @Test
+    @DisplayName("the classes the old card head used are gone from the templates and from the stylesheet")
+    void noRuleForTheOldHead() throws IOException {
+        String css = read(STYLESHEET).replaceAll("(?s)/\\*.*?\\*/", "");
+        StringBuilder templates = new StringBuilder();
+        try (java.util.stream.Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".html")).toList()) {
+                templates.append(read(file).replaceAll("(?s)<!--.*?-->", ""));
+            }
+        }
+        for (String dead : java.util.List.of("last-session-open", "last-session-actions", "last-session-when",
+                "session-title-link")) {
+            java.util.regex.Pattern word = java.util.regex.Pattern.compile("(?<![\\w-])" + dead + "(?![\\w-])");
+            assertThat(word.matcher(templates).find()).as("%s in a template", dead).isFalse();
+            assertThat(word.matcher(css).find()).as("a rule for %s, which nothing draws", dead).isFalse();
+        }
+        assertThat(css)
+                .as("the chevron before the fold's label, and the date inside it")
+                .doesNotContain(".last-session-more > summary::before")
+                .doesNotContain(".last-session-more > summary .last-session-day")
+                .as("and the 34-point share of the old title row")
+                .doesNotContainPattern("button\\.session-share\\s*\\{");
     }
 
     private static String read(Path path) throws IOException {
@@ -197,22 +244,30 @@ class LastSessionLayoutTest {
      * <p>Measured in the browser before and after, on an athlete with two activities on the same
      * day: nothing between the blocks and the badges flush against the card above, then 18 pixels
      * and a rule, with the badges 35 pixels clear.
+     *
+     * <p>Dal 27/09 ogni blocco comincia con la sua riga incorniciata, che dice da se' dove comincia: il
+     * filo sopra a una cornice erano due righe, e sotto alla riga-piega un filo, trentatre punti vuoti e
+     * la riga. Resta lo stacco fra due blocchi, e la riga ha il suo margine sopra - anche la prima dentro
+     * alla piega, che fratello di un blocco non e'.
      */
     @Test
     @DisplayName("consecutive sessions are separated wherever they are drawn")
     void twoSessionsOnTheSameDayDoNotTouch() throws IOException {
         String css = Files.readString(
-                Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+                Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "");
 
         assertThat(css)
-                .as("the sibling case - two sessions on the newest day - and the first block "
-                        + "inside the fold, which is nobody's sibling, share one rule")
-                .contains(".last-session-block + .last-session-block,\n"
-                        + ".last-session-more .last-session-block {\n"
-                        + "  margin-top: 18px;\n"
-                        + "  padding-top: 16px;\n"
-                        + "  border-top: 1px solid var(--line-soft);\n"
-                        + "}");
+                .as("two sessions on the newest day are kept apart")
+                .contains(".last-session-block + .last-session-block { margin-top: 18px; }")
+                .as("and the rule over each block went with the framed row")
+                .doesNotContain(".last-session-more .last-session-block");
+        java.util.List<Cascade.El> row = Cascade.chain("html", "body", "main.app-shell",
+                "section#last-session.card.last-session", "details.last-session-more[open]",
+                "div.last-session-block", "div.record-tile.last-session-row");
+        row.set(row.size() - 1, row.get(row.size() - 1).at(true, false));
+        assertThat(Cascade.px(Cascade.app().winner(row, "margin-top", Cascade.Context.PHONE)))
+                .as("the row keeps its own margin, first child or not").isEqualTo(12);
     }
 
     /**
@@ -225,7 +280,8 @@ class LastSessionLayoutTest {
      *
      * <p>Dove porta lo decide la carta ({@code LastSessionCard.detailsHref}), come lo storico: la
      * pagina della seduta per la palestra fatta qui, il dettaglio dell'attività per il resto
-     * ({@code TheWorkoutSaysWhereItsDetailsAreTest} la rende).
+     * ({@code TheWorkoutSaysWhereItsDetailsAreTest} la rende). Dal 27/09 il nome sta nel collegamento
+     * della riga, come nello storico: la sagoma, il nome e la riga piccola sono un bersaglio solo.
      */
     @Test
     @DisplayName("il nome della disciplina e' un link al dettaglio")
@@ -240,16 +296,10 @@ class LastSessionLayoutTest {
         int apertura = card.lastIndexOf("<a ", titolo);
         assertThat(apertura).as("il nome sta dentro a un collegamento").isGreaterThan(0);
         assertThat(card.substring(apertura, titolo))
+                .contains("class=\"record-open\"")
                 .contains("th:href=\"@{${block.detailsHref()}}\"")
-                .as("e dentro alla riga del titolo, non da un'altra parte")
-                .doesNotContain("</h3>");
-
-        // E si vede come il titolo che era, non come l'unica parola colorata della pagina: il
-        // colore lo prende sotto al dito.
-        String css = read(STYLESHEET);
-        int regola = css.indexOf("a.session-title-link {");
-        assertThat(regola).as("la regola del collegamento c'e'").isGreaterThan(0);
-        assertThat(css.substring(regola, css.indexOf('}', regola))).contains("color: inherit");
+                .as("e il collegamento non si chiude prima del nome")
+                .doesNotContain("</a>");
     }
 
     /**

@@ -1845,7 +1845,7 @@ input[type="file"] {
 /* .card-fold folds a whole card - the gym schedules use it, and so does the goals page's "what do
    you train". It used to be grouped here with .session-detail, the fold over one session's figures;
    that one is gone, because the last-session card now opens the newest workout outright and puts
-   the others behind a single "altri X". */
+   the day before behind a single fold. */
 /*
   ---------- un solo "espandi", sempre nello stesso posto ----------
 
@@ -4416,75 +4416,9 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 .load-estimate-note { margin-top: 10px; font-size: 13px; }
 .load-estimate-note a { margin-left: 6px; }
 
-/* The last-session card opens onto the recent list. A summary styled like the section links
-   elsewhere, and the button to the full history at the bottom of it. */
-/*
-  ---------- the recent list, and the fact that it opens ----------
+/* La piega del giorno prima, sulla carta dell'ultima sessione: dal 27/09 una riga-piega, nel blocco
+   «la carta dell'ultima sessione» in fondo al foglio. */
 
-  It was an uppercase line in muted type with no marker, and the athlete read it as a heading. Fair:
-  nothing about it said there was anything behind it, and a disclosure nobody can see is a disclosure
-  nobody opens.
-
-  Three things fix it, and they are the same three the rest of the interface already uses: the chevron
-  from the ask fold, drawn in text so it needs no asset and turns with the state; the accent colour,
-  which in this interface means "you can press this"; and a label that counts what it hides.
-*/
-.last-session-more { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
-.last-session-more > summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-  cursor: pointer;
-  list-style: none;
-}
-.last-session-more > summary::-webkit-details-marker { display: none; }
-.last-session-more > summary::before {
-  content: "\203A";
-  display: inline-block;
-  font-size: 17px;
-  line-height: 1;
-  transition: transform .15s ease;
-}
-.last-session-more[open] > summary::before { transform: rotate(90deg); }
-.last-session-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  .last-session-more > summary::before { transition: none; }
-}
-
-/*
-  ---------- one block per discipline ----------
-
-  The newest workout sits at the top of the card on its own; every other discipline is inside the
-  fold, and each one needs a line saying where the previous one ended. A rule and space rather than
-  a nested card: they are the same kind of thing at the same level, and boxing each one would put
-  two borders round every set of figures.
-*/
-/*
-  Una sessione dall'altra: un filo e un po' d'aria.
-
-  La regola valeva solo dentro alla piega, e fuori le sessioni dello stesso giorno si toccavano: il
-  titolo della seconda partiva attaccato alle caselle della prima, e la colonna del marchio e di
-  "elimina" - che sta in alto a destra - finiva appiccicata alla scheda sopra. "Sistema la
-  spaziatura, non deve sovrapporsi alla scheda sopra": due allenamenti nello stesso pomeriggio sono
-  il caso normale, non quello raro.
-
-  Il selettore fratello copre quel caso, quello con la piega copre il primo blocco dentro di essa -
-  che fratello di un blocco non e'. Insieme dicono una regola sola: fra due sessioni ci va sempre lo
-  stesso stacco, ovunque siano disegnate.
-*/
-.last-session-block + .last-session-block,
-.last-session-more .last-session-block {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line-soft);
-}
 /* The eyebrow belongs to the card, not to the block, so the first block's own heading sits directly
    under it without the gap a second card head would carry. */
 .last-session > .card-eyebrow {
@@ -4496,16 +4430,15 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 }
 /* Which day the workouts under it are from. In the ink colour, not the eyebrow's muted grey: the
    eyebrow labels the card and this is a fact about the training, so it has to outrank the label
-   beside it rather than read as more of it. Also on the fold's summary, where it says what the
-   count is other than - e adesso anche accanto all'ora di ogni seduta, che e' il terzo posto in cui
-   serve la stessa cosa e il motivo per cui questa classe esiste invece di essere uno stile in linea. */
+   beside it rather than read as more of it. Dal 27/09 solo nell'occhiello: la riga-piega del giorno
+   prima dice il suo giorno da se' (.last-session-fold-day), e le righe degli allenamenti dicono l'ora
+   nella loro riga piccola. */
 .last-session-day {
   font-family: var(--cond);
   letter-spacing: 1.2px;
   color: var(--ink-2);
   text-transform: none;
 }
-.last-session-more > summary .last-session-day { color: inherit; opacity: .75; }
 .last-session-more .btn { margin-top: 10px; }
 
 /* The chat page gives the thread the screen. On the dashboard it had whatever was left under a bar
@@ -8005,11 +7938,13 @@ input, select, textarea { color-scheme: inherit; }
   the same colour as them.
 */
 /*
-  Both pills in the session's right-hand column, and they are one rule because they have to be exactly
-  the same height. Davide asked for that in those words - "esattamente alto quanto il bottone del
-  dispositivo" - and two rules with the same numbers written twice is two rules that drift apart the
-  first time one of them is touched. Everything that decides the height lives here; only the colour
-  differs below.
+  Both pills, one rule, because they had to be exactly the same height: they stood in the right-hand
+  column of a workout on the last-session card. Davide asked for that in those words - "esattamente
+  alto quanto il bottone del dispositivo" - and two rules with the same numbers written twice is two
+  rules that drift apart the first time one of them is touched. Everything that decides the height
+  lives here; only the colour differs below. Dal 27/09 la carta non le usa piu' (l'origine sta nella
+  riga piccola, l'eliminazione e' la X): il badge resta a /diet, la pillola rossa nel costruttore delle
+  schede.
 */
 .badge-synced,
 .badge-delete {
@@ -8063,93 +7998,11 @@ input, select, textarea { color-scheme: inherit; }
   cursor: pointer;
 }
 .badge-delete:hover { color: var(--danger); border-color: var(--danger); }
-/* The column itself: the badge, then the delete under it, both to the right edge. */
-/* Sulla riga del titolo resta il solo badge, alto quanto il titolo: si allineano da soli. */
+/* L'origine accanto al nome di un esercizio del tracker, con «aggiunto» o «modificato»: si allinea
+   da sola al titolo. */
 .session-source {
   display: inline-flex;
   align-items: center;
-}
-/* Sotto alla riga del titolo, una riga per i due comandi della seduta: a sinistra la porta al
-   dettaglio, a destra l'elimina, a filo del badge sopra di lui. */
-.last-session-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 8px 0 12px;
-}
-/* La data accanto all'ora, sotto il nome della disciplina.
-
-   Prima c'era solo l'ora, e il ragionamento era buono finche' la carta si legge dall'alto: la data
-   sta sull'occhiello, e ogni blocco sotto e' dello stesso giorno per costruzione. Ma chi apre la
-   piega "altri 2" e scorre si ritrova sotto gli occhi un "17:56" staccato dall'occhiello che lo
-   data - e la prima cosa che una seduta deve dire e' quando. La data e' la parte accesa delle due:
-   l'ora, da sola, non colloca niente. */
-.last-session-when {
-  font-size: 13px;
-  display: inline-flex;
-  gap: 7px;
-  align-items: baseline;
-}
-/* "Vedi dettagli attivita'": la porta al dettaglio, sotto al nome. Il nome ci porta gia', ma un
-   titolo non si legge come una porta - "non e' intuitivo" (25/09).
-
-   UNA TESSERA, E NON UN BOTTONE DI QUESTO FOGLIO. Chiesto cosi': "rendilo in bottone, tessera
-   mosaico effetto metallico, 4px di spessore luci e ombre realistiche". E' nata come eccezione alla
-   regola dei bottoni, che allora erano piatti, e lo stesso giorno e' diventata la regola: ogni
-   bottone ha ora il fianco da 4px (vedi «ogni bottone e' una tessera»). La materia e' quella
-   delle caselle qui sotto - la stessa faccia, il filo di luce, l'ombra corta di una cosa appoggiata
-   sulla carta - con il fianco da quattro pixel della carta e non quello da tre delle caselle, perche'
-   quattro e' il numero chiesto. La scritta e' nell'accento, con la voce delle etichette delle caselle
-   (12 pixel, maiuscolo spaziato): e' la misura con cui sta su una riga accanto a "Elimina" anche su
-   un telefono da 360; su uno piu' stretto va a capo dentro alla tessera invece di uscire dalla
-   carta. Alta 44 pixel, il bersaglio minimo di un pollice. Nessun movimento alla pressione, come
-   ogni altro comando. */
-.last-session-open {
-  --solid: var(--surface-2);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 12px 0 14px;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: var(--metal-face);
-  box-shadow:
-    var(--edge-lit),
-    var(--lift-edge),
-    0 1px 2px rgba(0, 0, 0, .22),
-    0 4px 8px -3px rgba(0, 0, 0, .24);
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.3px;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: var(--accent-text);
-}
-:root[data-theme="light"] .last-session-open {
-  box-shadow:
-    var(--edge-lit),
-    var(--lift-edge),
-    0 1px 2px rgba(16, 16, 28, .06),
-    0 4px 8px -3px rgba(16, 16, 28, .07);
-}
-.last-session-open:hover,
-.last-session-open:focus-visible {
-  border-color: var(--accent-line);
-  text-decoration: none;
-}
-/* Il triangolino: "con vertice verso destra nella parte destra del bottone, dopo il testo". Pieno e
-   disegnato coi bordi, nel colore della scritta: un carattere come il triangolo nero cambia forma,
-   altezza e peso con il carattere tipografico, e su un telefono senza Jost non sarebbe lo stesso. */
-.last-session-open::after {
-  content: "";
-  flex: 0 0 auto;
-  border-top: 5px solid;
-  border-bottom: 5px solid;
-  border-left: 7px solid currentColor;
-  border-top-color: transparent;
-  border-bottom-color: transparent;
 }
 .metric-grid {
   list-style: none;
@@ -10491,22 +10344,6 @@ body.is-dragging-session * {
   un fotogramma tardi durante lo scorrimento e si vede ballare. Il translateX centra e basta, ed e'
   l'asse su cui nessuno scorre.
 */
-/* Il nome della disciplina sulla carta dell'ultima sessione porta al dettaglio dell'allenamento.
-   Prende il colore e il corpo del titolo che era prima - un link che si vede come un link in mezzo
-   a una carta di titoli sarebbe l'unica parola blu della pagina - e lo dice toccandolo:
-   sottolineatura nell'accento sotto al dito, che e' quello che fa gia' ogni altro collegamento
-   dentro a una carta. */
-a.session-title-link {
-  color: inherit;
-  text-decoration: none;
-}
-a.session-title-link:hover,
-a.session-title-link:focus-visible {
-  color: var(--accent-text);
-  text-decoration: underline;
-  text-decoration-color: var(--accent-line);
-  text-underline-offset: 3px;
-}
 
 /*
   ---------- l'esercizio finito si spegne ----------
@@ -11075,10 +10912,14 @@ a.session-title-link:focus-visible {
       che gira, niente altro - allineate a destra e con la stessa area da toccare.
 
       Una regola sola per tutte e cinque le famiglie. Un controllo che compare in cinque punti e ha
-      cinque regole e' un controllo che diverge al primo che se ne tocca una. */
+      cinque regole e' un controllo che diverge al primo che se ne tocca una.
+
+      Dal 27/09 la piega del giorno prima dell'ultima sessione ne e' uscita: non e' piu' un'etichetta
+      allineata a destra ma una riga, il giorno a sinistra e la freccia in fondo (mock A, Luca). Da
+      qui prende solo la freccina, che e' lo stesso disegno; la riga la dispone il suo blocco, «la
+      carta dell'ultima sessione», in fondo al foglio. */
 .card-fold > summary,
 .advice-more > summary,
-.last-session-more > summary,
 .session-bars > summary {
   display: flex;
   align-items: center;
@@ -11106,7 +10947,6 @@ a.session-title-link:focus-visible {
 .session-bars > summary::-webkit-details-marker { display: none; }
 .card-fold > summary:hover,
 .advice-more > summary:hover,
-.last-session-more > summary:hover,
 .session-bars > summary:hover { color: var(--accent); }
 .card-fold > summary:focus-visible,
 .advice-more > summary:focus-visible,
@@ -12329,8 +12169,7 @@ a.session-title-link:focus-visible {
 /* Sei, non quattro: il controllo e' gia' alto 44 pixel di suo - l'area minima da toccare con un
    pollice - quindi lo stacco sopra puo' essere piccolo senza che si attacchi a niente. Dodici
    sommati ai suoi quarantaquattro lo allontanavano piu' del dovuto dalla cosa che apre. */
-:where(details.card-fold, details.advice-more, details.last-session-more,
-       details.session-bars) { margin-top: 6px; }
+:where(details.card-fold, details.advice-more, details.session-bars) { margin-top: 6px; }
 
 /*
   Il binario dell'accento su tutto cio' che si apre.
@@ -12365,7 +12204,6 @@ a.session-title-link:focus-visible {
   dentro altre tre pieghe che il binario ce l'hanno per davvero. Viste in pagina prima di toglierle.
 */
 details.card-fold:not(.card)[open],
-details.last-session-more[open],
 details.session-bars[open],
 details.explain[open],
 details.planned-edit[open],
@@ -12378,7 +12216,6 @@ details.proposal-move-by-hand[open] {
   border-left: 2px solid var(--accent-line);
 }
 details.card-fold:not(.card)[open] > summary,
-details.last-session-more[open] > summary,
 details.session-bars[open] > summary,
 details.explain[open] > summary,
 details.planned-edit[open] > summary,
@@ -14454,24 +14291,6 @@ button.plan-create-remove-exercise.badge-delete {
    La tela e' 1080x1920 nei suoi attributi - quella e' la dimensione dell'immagine che l'atleta si
    salva - e qui viene solo rimpicciolita per starci dentro. Le due misure sono cose diverse: la
    prima decide la qualita' del file, la seconda quanto spazio occupa sullo schermo. */
-/* ---------- il tasto della cartolina, accanto al nome della disciplina ----------
-
-   Non prende il posto del titolo: il titolo mantiene il suo min-width:0 e il tasto non si stira.
-   Quarantaquattro pixel sarebbero troppi in mezzo a una riga di testo alta trentaquattro, quindi
-   qui l'area tattile e' quella e il glifo resta piccolo - e' l'unico orb-x della pagina che non
-   sta in un angolo.
-
-   display:block sul glifo: un <svg> in linea si siede sulla linea di base e la riga tiene sotto
-   di lui lo spazio per le pance delle lettere che non ci sono, cosi' il segno risulta alto nella
-   sua cella. E' la trappola scritta in CLAUDE.md. */
-button.session-share {
-  width: 34px;
-  height: 34px;
-  min-width: 34px;
-  min-height: 34px;
-  flex: 0 0 34px;
-}
-.session-share .ico { display: block; width: 19px; height: 19px; }
 
 .story-dialog {
   /* Centrata a mano, per la stessa ragione della finestra di conferma: un <dialog> modale viene
@@ -15175,6 +14994,148 @@ button.session-share {
   .record-tile.history-tile.history-no-x > .record-open,
   .record-tile.history-tile.history-no-share.history-no-x > .record-open { padding-right: 38px; }
 }
+
+/* ---------- la carta dell'ultima sessione (27/09, mock A) ----------
+
+   «A con aggiunta dell'icona in foto come collegamento ai grafici e dettagli. Ordine: condividi,
+   grafici, x» (Luca, 27/09). In cima a ogni allenamento una riga della casa, come quelle dello
+   storico: la sagoma, il nome, la riga piccola con l'ora e l'origine, e i tre comandi in una colonna
+   SORELLA del collegamento. Al posto di titolo, badge, «Vedi dettagli attivita'», «Elimina» e della
+   riga della data: le loro regole (.last-session-open, .last-session-actions, .last-session-when,
+   a.session-title-link, il condividi da 34) sono andate con loro.
+
+   IL MARGINE SUL COLLEGAMENTO, non sulla tessera: la sagoma, il nome e la riga piccola sono un
+   bersaglio solo, alto quanto la riga. OGNI COMANDO E' LARGO 44 E ALTO QUANTO LA RIGA, come nello
+   storico: alti 44 su una riga di 67 lasciavano due fasce morte. Qui non c'e' una cifra da tenere in
+   colonna, quindi la colonna e' larga quanto quello che ha: tre comandi, o due dove condividi non si
+   disegna (un allenamento senza durata ne' distanza, e senza script), e il nome prende il resto.
+   TheLastSessionTakesAFingerTest fa il conto dalla cascata, in cima e nella piega, con e senza script.
+
+   IL NOME NON SI TAGLIA A 360, per nessuna disciplina: misurato il 27/09, la riga e' larga 290 e al
+   nome restano 130 punti con tre comandi, 174 senza script (due). Nel corpo 16, «Altro allenamento»
+   ne chiede 127,7, «Trail and hiking» 111,4, «Trail e trekking» 108,3; nel 17 delle righe dello storico
+   «Altro allenamento» ne chiedeva 135,7, e con la casella da 40 attorno alla sagoma ne restavano 108.
+   Quindi: il corpo 16 (come le righe dell'agenda che portano altrove), niente casella, sei punti fra
+   la sagoma e il nome e dieci davanti (come lo storico), e la colonna dei comandi che rientra di sei
+   punti per lato - a sinistra copre il margine del collegamento, a destra la X esce di sei oltre il
+   bordo della tessera, come la X di una data e quella dello storico. Il segno di condividi resta a
+   dodici punti dalla fine del nome. */
+.record-tile.last-session-row {
+  padding: 0;
+  gap: 0;
+  margin-top: 12px;
+}
+.record-tile.last-session-row > .record-open {
+  align-self: stretch;
+  gap: 6px;
+  padding: 12px 0 12px 10px;
+}
+.record-tile.last-session-row .record-what { font-size: 16px; }
+/* UN ALLENAMENTO DALL'ALTRO: lo stacco, e niente filo. Era «un filo e un po' d'aria» fra due blocchi
+   e sopra al primo dentro alla piega («Sistema la spaziatura, non deve sovrapporsi alla scheda sopra»:
+   due allenamenti nello stesso pomeriggio sono il caso normale). Dal 27/09 ogni blocco comincia con la
+   sua riga incorniciata, che dice gia' dove comincia: un filo sopra a una cornice erano due righe, e
+   sotto alla piega un filo, trentatre punti vuoti e la riga. Il primo blocco nella piega sta sotto
+   alla riga-piega con il solo margine della sua riga. */
+.last-session-block + .last-session-block { margin-top: 18px; }
+.last-session-ico .ico { width: 22px; height: 22px; }
+/* La riga piccola in pezzi che non cedono, come quella di una gara o dell'agenda: una riga alta una
+   riga, e quello che non ci sta va a capo dove non si vede. Il punto lo scrive il foglio sul pezzo che
+   separa. L'origine nell'accento, come nel mock: e' la parola che dice se il collegamento funziona. */
+.last-session-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  height: 1.4em;
+}
+.last-session-sub > * { flex: none; }
+.last-session-source { color: var(--accent-text); }
+.last-session-source::before { content: "\00b7\00a0"; margin-left: .35em; color: var(--mut2); }
+
+.last-session-tools {
+  flex: 0 0 auto;
+  align-self: stretch;
+  display: flex;
+  align-items: stretch;
+  margin: 0 -6px;
+}
+.last-session-tools > .session-delete {
+  display: flex;
+  align-items: stretch;
+  margin: 0;
+}
+.record-tile.last-session-row .last-session-tools .orb-x {
+  width: 44px;
+  height: auto;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  margin: 0;
+}
+/* I grafici sono una porta, come condividi: nell'accento da leggere, anche sotto al dito (.orb-x:hover
+   lo porterebbe al riempimento, che sul chiaro con volt non si vede). */
+.last-session-tools .last-session-charts,
+.last-session-tools .last-session-charts:hover { color: var(--accent-text); }
+/* La cartolina e' uno script: senza, condividi non si disegna, e il nome prende il suo posto. */
+@media (scripting: none) {
+  .last-session-tools .session-share { display: none; }
+}
+
+/* LA PIEGA DEL GIORNO PRIMA E' UNA RIGA: sopra, piccolo, «Il giorno prima»; sotto il giorno e quanti
+   allenamenti; una freccia sola in fondo, quella delle pieghe (la disegna ::after nel gruppo delle
+   pieghe di testo), che gira aperta. Era «› ALTRI 1 gio 24 set ⌄», due frecce: «non mi piace "altri"
+   perche' di fianco c'e' la data con un altro simbolo espandi».
+
+   NIENTE BINARIO: dentro ci sono righe della stessa carta, e i sedici punti del rientro erano i punti
+   del nome a 360 (come «e altri N» dei pasti). */
+.last-session-more { margin-top: 14px; padding-top: 2px; border-top: 1px solid var(--line-soft); }
+.last-session-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 0;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+.last-session-fold {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+.last-session-fold-label {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+/* Il giorno e il conteggio: due pezzi che non cedono, e a 360 il conteggio va a capo intero
+   («Mercoledì 23 settembre · 2 allenamenti» chiede circa 280 punti e ne ha 255). IL PUNTO LO SCRIVE IL
+   FOGLIO, nello spazio prima del conteggio: la riga sta 1,2em a sinistra della colonna, ogni pezzo ha
+   1,2em di margine, e il punto sta in quel margine - accanto al giorno sulla stessa riga, fuori dalla
+   colonna (che taglia) quando il conteggio comincia la riga sua. Non pende e non apre una riga. */
+.last-session-fold-day {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -1.2em;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.last-session-fold-day > * { flex: none; margin-left: 1.2em; }
+.last-session-fold-count::before {
+  content: "\00b7";
+  display: inline-block;
+  width: 1.2em;
+  margin-left: -1.2em;
+  text-align: center;
+}
+.last-session-more > summary::after { color: var(--accent-text); margin-right: 14px; }
 
 /* Il «+» sotto la testata dello storico: la stessa scatola della home, alta 44 (sulla home e' 37, in
    una carta: in DA-FARE §23). E' un collegamento, quindi niente sottolineatura. */

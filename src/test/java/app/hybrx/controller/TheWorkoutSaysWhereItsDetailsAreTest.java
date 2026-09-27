@@ -2,128 +2,244 @@ package app.hybrx.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.LastSessionCard;
+import app.hybrx.dto.TrainingDay;
 import app.hybrx.dto.WorkoutRating;
 import app.hybrx.model.SportType;
 
 /**
- * La carta dell'ultima sessione dice, in una parola, dove sono i dettagli dell'allenamento.
+ * <b>La riga in cima a ogni allenamento della carta «Ultima sessione»</b> (27/09), e la porta ai suoi
+ * grafici e dettagli.
  *
- * <p>Chiesto il 25/09 da Luca, con la carta di una corsa sul telefono e una riga tracciata accanto
- * alla data: <i>«l'attività si apre cliccando il nome ma non è intuitivo, aggiungi una scritta
- * piccola in colore accento "vedi dettagli attività" che rimanda ai dettagli dell'attività e al
- * form dove poter modificare il tempo effettivo»</i>. Il nome portava già al dettaglio, ma un titolo
- * non si legge come una porta.
+ * <p>La scelta, parola per parola (Luca, 27/09): <i>«A con aggiunta dell'icona in foto come collegamento
+ * ai grafici e dettagli. Ordine: condividi, grafici, x»</i>. Prima aveva detto cosa non gli piaceva:
+ * <i>«non mi piace il bottone vedi attività, non mi piace "altri" perché di fianco c'è la data con un
+ * altro simbolo espandi, non mi piace il bottone elimina»</i>.
  *
- * <p>Reso e non letto: la domanda è se sulla carta vera c'è il bottone, dove l'ha messo, e porta
- * alla stessa pagina del nome.
+ * <p>Quindi al posto di titolo, badge, «Vedi dettagli attività», «Elimina» e la riga della data, una
+ * riga come quelle dello storico: la sagoma, il nome che porta al dettaglio (25/09: <i>«il nome deve
+ * essere un link che porta al dettaglio allenamento»</i>), sotto l'ora e l'origine, e in coda i tre
+ * comandi. La porta ai dettagli resta evidente - era la ragione del bottone del 25/09, <i>«l'attività si
+ * apre cliccando il nome ma non è intuitivo»</i> - ed è l'icona dei grafici.
+ *
+ * <p>Reso e non letto: la domanda è in che ordine stanno i comandi sulla riga vera, e dove portano.
  */
 class TheWorkoutSaysWhereItsDetailsAreTest {
 
-    @Test
-    @DisplayName("sotto al nome, sulla riga di «Elimina», c'e' il bottone «Vedi dettagli attività»")
-    void theWayInSitsUnderTheName() {
-        UUID id = UUID.randomUUID();
-        String html = TheGymCardAlwaysHasFourTilesTest.render(
-                new LastSessionCard(run(id), 4, WorkoutRating.none(), null));
+    @AfterEach
+    void resetLocale() {
+        LocaleContextHolder.resetLocaleContext();
+    }
 
-        // Prima accanto alla data; poi, sul telefono, una freccia l'ha portato sotto al nome, nello
-        // spazio vuoto a sinistra di «Elimina»: «spostalo qua sotto». Una riga sola per i due
-        // comandi, fra il titolo e la data.
-        int titolo = html.indexOf("</h3>");
-        int riga = html.indexOf("class=\"last-session-actions\"");
-        int data = html.indexOf("last-session-when");
-        assertThat(riga).as("la riga dei comandi viene dopo il titolo e prima della data")
-                .isGreaterThan(titolo).isLessThan(data);
-        String comandi = html.substring(riga, data);
-        assertThat(comandi)
-                .as("il bottone porta dove porta il nome, e sta prima di «Elimina»")
-                .containsPattern("<a class=\"last-session-open\"\\s+href=\"/activities/" + id + "\">")
-                .contains("class=\"session-delete\"");
-        assertThat(comandi.indexOf("last-session-open"))
-                .isLessThan(comandi.indexOf("session-delete"));
-        int porta = comandi.indexOf("class=\"last-session-open\"");
-        assertThat(comandi.substring(porta, comandi.indexOf("</a>", porta)))
-                .contains("Vedi dettagli attività");
-        assertThat(html.substring(data, html.indexOf("<ul class=\"metric-grid\"", data)))
-                .as("la riga della data torna a dire solo quando")
-                .doesNotContain("last-session-open");
+    @Test
+    @DisplayName("in coda alla riga, in quest'ordine: condividi, grafici, X")
+    void shareThenChartsThenX() {
+        UUID id = UUID.randomUUID();
+        String row = row(TheGymCardAlwaysHasFourTilesTest.render(
+                new LastSessionCard(run(id), 4, WorkoutRating.none(), null)));
+
+        int share = row.indexOf("session-share");
+        int charts = row.indexOf("last-session-charts");
+        int x = row.indexOf("session-delete");
+        assertThat(share).as("condividi c'e'").isPositive();
+        assertThat(charts).as("dopo condividi, i grafici").isGreaterThan(share);
+        assertThat(x).as("e in fondo la X").isGreaterThan(charts);
+        assertThat(row.indexOf("class=\"record-open\"")).as("tutti e tre dopo il nome").isLessThan(share);
+    }
+
+    @Test
+    @DisplayName("l'icona dei grafici porta a detailsHref, e ha un nome")
+    void theChartsOpenTheDetails() {
+        UUID id = UUID.randomUUID();
+        String row = row(TheGymCardAlwaysHasFourTilesTest.render(
+                new LastSessionCard(run(id), 4, WorkoutRating.none(), null)));
+
+        String charts = element(row, "a", "last-session-charts");
+        assertThat(charts)
+                .contains("href=\"/activities/" + id + "\"")
+                .contains("aria-label=\"Grafici e dettagli\"")
+                .as("le tre barre, disegnate: nessuna parola accanto")
+                .contains("<rect");
+        // Il nome resta il collegamento al dettaglio, e alla stessa pagina.
+        assertThat(element(row, "a", "record-open"))
+                .contains("href=\"/activities/" + id + "\"")
+                .contains("Corsa");
     }
 
     /**
      * Una seduta di palestra fatta qui porta alla pagina della seduta, quella dello storico.
      *
-     * <p>Luca, 25/09, con le due schermate accanto: <i>«Palestra no, se clicco "vedi dettagli
-     * attività" mi fa vedere solo un badge "palestra" e modificare la durata, mentre da storico mi fa
-     * correttamente vedere tutti gli esercizi fatti»</i>. La carta portava alla riga compagna in
-     * {@code activities}, che per una seduta di palestra ha la durata e nient'altro; lo storico porta
-     * a {@code /sessions/{id}}, con le serie. Stessa porta per il nome e per il bottone.
+     * <p>Luca, 25/09, con le due schermate accanto: <i>«Palestra no, se clicco "vedi dettagli attività" mi
+     * fa vedere solo un badge "palestra" e modificare la durata, mentre da storico mi fa correttamente
+     * vedere tutti gli esercizi fatti»</i>. Spostata dal bottone all'icona dei grafici (27/09): la stessa
+     * porta per il nome e per l'icona.
      */
     @Test
-    @DisplayName("una seduta di palestra fatta qui apre la pagina della seduta, come dallo storico")
+    @DisplayName("una seduta di palestra fatta qui apre la pagina della seduta, dal nome e dai grafici")
     void aGymSessionOpensItsSessionPage() {
         UUID session = UUID.randomUUID();
-        ActivitySummary gym = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-09-25T16:55:00Z"),
-                SportType.STRENGTH.id(), "Metabolico", 99, null, null, null, null, null, null, null, 40,
+        ActivitySummary gym = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-09-25T15:41:00Z"),
+                SportType.STRENGTH.id(), "Metabolico", 1200, null, null, null, null, null, null, null, 54,
                 "IN_APP", session, null);
 
-        String html = TheGymCardAlwaysHasFourTilesTest.render(new LastSessionCard(gym, null, WorkoutRating.none(), 2970));
+        String row = row(TheGymCardAlwaysHasFourTilesTest.render(
+                new LastSessionCard(gym, null, WorkoutRating.none(), 1440)));
 
-        assertThat(html).containsPattern("<a class=\"last-session-open\"\\s+href=\"/sessions/" + session + "\">")
-                .containsPattern("<a class=\"session-title-link\"\\s+href=\"/sessions/" + session + "\">")
-                .doesNotContain("href=\"/activities/" + gym.id() + "\"");
+        assertThat(element(row, "a", "last-session-charts")).contains("href=\"/sessions/" + session + "\"");
+        assertThat(element(row, "a", "record-open")).contains("href=\"/sessions/" + session + "\"");
+        assertThat(row).doesNotContain("href=\"/activities/" + gym.id() + "\"");
+        // La riga piccola: l'ora e l'origine, «17:41 · HYBRX» (maiuscolo lo fa il foglio di stile).
+        assertThat(text(element(row, "span", "record-sub"))).isEqualTo("17:41 Hybrx");
+    }
+
+    @Test
+    @DisplayName("senza durata e senza distanza non c'e' condividi, e i grafici e la X restano in coda")
+    void withoutFiguresThereIsNoShare() {
+        UUID id = UUID.randomUUID();
+        ActivitySummary bare = new ActivitySummary(id, Instant.parse("2026-09-25T09:35:00Z"),
+                SportType.WALKING.id(), null, null, null, null, null, null, null, null, null, null,
+                "STRAVA", null, null);
+
+        String row = row(TheGymCardAlwaysHasFourTilesTest.render(
+                new LastSessionCard(bare, null, WorkoutRating.none(), null)));
+
+        assertThat(row).doesNotContain("session-share");
+        assertThat(row.indexOf("last-session-charts")).isPositive().isLessThan(row.indexOf("session-delete"));
     }
 
     /**
-     * E la porta è un bottone, fatto come le tessere della carta: <i>«rendilo in bottone, tessera
-     * mosaico effetto metallico, 4px di spessore luci e ombre realistiche»</i>, con <i>«un piccolo
-     * triangolino con vertice verso destra nella parte destra del bottone, dopo il testo»</i>
-     * (25/09).
-     *
-     * <p>Era nata come eccezione alla regola dei bottoni piatti, e lo stesso giorno è diventata la
-     * regola di tutti ({@code ButtonDominoStyleTest}). Qui si tiene la sua forma; se è quella giusta
-     * lo dice il rendering, guardato nei due temi.
+     * La X è l'eliminazione di prima, con la X della casa al posto della pillola rossa di Davide: lo
+     * stesso modulo, la stessa conferma, il ritorno sulla home. Un doppio tocco manda la richiesta una
+     * volta sola.
      */
     @Test
-    @DisplayName("e la porta e' una tessera da 4px con il triangolino a destra")
-    void theWayInIsATile() throws IOException {
-        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"),
-                StandardCharsets.UTF_8);
-        assertThat(rule(css, ".last-session-open {"))
-                .as("un --solid suo, altrimenti faccia e fianco leggono quello della pagina")
-                .contains("--solid:")
-                .contains("background: var(--metal-face)")
-                .as("il filo di luce, il fianco da quattro pixel (non quello da tre delle caselle)")
-                .contains("var(--edge-lit)")
-                .containsPattern("var\\(--lift-edge\\)")
-                .contains("min-height: 44px");
-        assertThat(rule(css, ".last-session-open::after {"))
-                .as("un triangolo pieno, dopo il testo, col vertice a destra: il lato sinistro pieno"
-                        + " e i due verticali trasparenti")
-                .containsPattern("border-left:\\s*\\d+px solid currentColor")
-                .contains("border-top-color: transparent")
-                .contains("border-bottom-color: transparent");
+    @DisplayName("la X e' il modulo di prima, con la conferma, e si manda una volta sola")
+    void theXIsTheDeleteItWas() {
+        UUID id = UUID.randomUUID();
+        String html = TheGymCardAlwaysHasFourTilesTest.render(
+                new LastSessionCard(run(id), 4, WorkoutRating.none(), null));
+        String form = element(row(html), "form", "session-delete");
+
+        assertThat(form)
+                .contains("method=\"post\"")
+                .contains("action=\"/activities/" + id + "/delete\"")
+                .contains("name=\"back\" value=\"/dashboard\"")
+                .contains("data-confirm=\"Sei sicuro di voler eliminare questo allenamento?")
+                .contains("data-send-once")
+                .containsPattern("<button class=\"rbtn delete-x orb-x\" type=\"submit\"\\s+aria-label=\"Elimina questo allenamento\"");
+        assertThat(html)
+                .as("la pillola rossa e il bottone del 25/09 non ci sono piu'")
+                .doesNotContain("badge-delete")
+                .doesNotContain("last-session-open")
+                .doesNotContain("Vedi dettagli attività")
+                .doesNotContain("badge-synced");
     }
 
-    private static String rule(String css, String selector) {
-        int inizio = css.indexOf(selector);
-        assertThat(inizio).as("la regola %s", selector).isPositive();
-        return css.substring(inizio, css.indexOf('}', inizio));
+    /**
+     * <b>Il giorno prima</b>: al posto di <i>«› ALTRI 1 gio 24 set ⌄»</i> - la parola che non piaceva, e
+     * una seconda freccia accanto alla data - una riga-piega: sopra, piccolo, «Il giorno prima»; sotto il
+     * giorno e quanti allenamenti, contati; una freccia sola, che il foglio di stile disegna in fondo.
+     */
+    @Test
+    @DisplayName("il giorno prima: il giorno per esteso e il conteggio, senza «altri» e senza una seconda freccia")
+    void theDayBeforeIsOneFold() {
+        LocaleContextHolder.setLocale(Locale.ITALIAN);
+        String card = TheGymCardAlwaysHasFourTilesTest.renderCard(List.of(
+                new TrainingDay(LocalDate.of(2026, 9, 25), List.of(
+                        new LastSessionCard(run(UUID.randomUUID()), 4, WorkoutRating.none(), null))),
+                new TrainingDay(LocalDate.of(2026, 9, 24), List.of(
+                        new LastSessionCard(run(UUID.randomUUID(), "2026-09-24T09:35:00Z"), 4,
+                                WorkoutRating.none(), null)))));
+
+        Matcher summary = Pattern.compile("(?s)<summary[^>]*>(.*?)</summary>").matcher(card);
+        assertThat(summary.find()).as("la piega ha la sua riga").isTrue();
+        // Il punto fra il giorno e il conteggio lo scrive il foglio di stile, che a 360 lo toglie quando
+        // il conteggio va a capo (TheLastSessionTakesAFingerTest).
+        assertThat(text(summary.group(1))).isEqualTo("Il giorno prima Giovedì 24 settembre 1 allenamento");
+        assertThat(summary.group(1))
+                .as("una freccia sola, quella del foglio di stile: nessun segno nel markup")
+                .doesNotContain("<svg")
+                .doesNotContain("mark");
+        assertThat(card).doesNotContain("Altri 1");
+
+        // Dentro, le righe del giorno prima dicono anche il giorno; quelle in cima no.
+        String inside = card.substring(card.indexOf("</summary>"), card.indexOf("</details>"));
+        String outside = card.substring(0, card.indexOf("<details"));
+        assertThat(text(element(inside, "span", "record-sub"))).isEqualTo("24 set 11:35 Strava");
+        assertThat(text(element(outside, "span", "record-sub"))).isEqualTo("11:35 Strava");
+        assertThat(inside).as("e in fondo lo storico intero").contains("href=\"/sessions\"");
+    }
+
+    @Test
+    @DisplayName("due allenamenti il giorno prima: «2 allenamenti»")
+    void twoWorkoutsAreCounted() {
+        LocaleContextHolder.setLocale(Locale.ITALIAN);
+        LastSessionCard one = new LastSessionCard(run(UUID.randomUUID()), 4, WorkoutRating.none(), null);
+        String card = TheGymCardAlwaysHasFourTilesTest.renderCard(List.of(
+                new TrainingDay(LocalDate.of(2026, 9, 25), List.of(one)),
+                new TrainingDay(LocalDate.of(2026, 9, 23), List.of(
+                        new LastSessionCard(run(UUID.randomUUID(), "2026-09-23T17:00:00Z"), 4,
+                                WorkoutRating.none(), null),
+                        new LastSessionCard(run(UUID.randomUUID(), "2026-09-23T07:00:00Z"), 4,
+                                WorkoutRating.none(), null)))));
+
+        Matcher summary = Pattern.compile("(?s)<summary[^>]*>(.*?)</summary>").matcher(card);
+        assertThat(summary.find()).isTrue();
+        assertThat(text(summary.group(1))).endsWith("Mercoledì 23 settembre 2 allenamenti");
+    }
+
+    /** La riga in cima al blocco: dal suo tag d'apertura alla chiusura del div. */
+    private static String row(String html) {
+        int start = html.indexOf("<div class=\"record-tile last-session-row\">");
+        assertThat(start).as("la riga della casa in cima al blocco").isGreaterThanOrEqualTo(0);
+        int metrics = html.indexOf("<ul class=\"metric-grid\"", start);
+        return html.substring(start, metrics);
+    }
+
+    /**
+     * Il primo elemento con quella classe, dall'apertura alla SUA chiusura: contando quelli dello stesso
+     * tag annidati dentro, perche' la riga piccola e' uno span di span.
+     */
+    private static String element(String html, String tag, String cls) {
+        Matcher m = Pattern.compile("<" + tag + "\\b[^>]*class=\"[^\"]*\\b" + Pattern.quote(cls)
+                + "\\b[^\"]*\"[^>]*>").matcher(html);
+        assertThat(m.find()).as("<%s class=%s>", tag, cls).isTrue();
+        Matcher tags = Pattern.compile("<(/?)" + tag + "\\b[^>]*>").matcher(html);
+        int depth = 0;
+        tags.region(m.start(), html.length());
+        while (tags.find()) {
+            depth += tags.group(1).isEmpty() ? 1 : -1;
+            if (depth == 0) {
+                return html.substring(m.start(), tags.end());
+            }
+        }
+        throw new AssertionError("<" + tag + " class=" + cls + "> non si chiude");
+    }
+
+    private static String text(String html) {
+        return html.replaceAll("(?s)<[^>]+>", " ").replaceAll("\\s+", " ").strip();
     }
 
     private static ActivitySummary run(UUID id) {
-        return new ActivitySummary(id, Instant.parse("2026-09-25T09:35:00Z"),
+        return run(id, "2026-09-25T09:35:00Z");
+    }
+
+    private static ActivitySummary run(UUID id, String start) {
+        return new ActivitySummary(id, Instant.parse(start),
                 SportType.RUNNING.id(), null, 1739, 6010.0, 289.3, 158, 171, 62.0, 89, 400, 540,
                 "STRAVA", null, null);
     }

@@ -25,8 +25,8 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
         Integer volumeKg) {
 
     /**
-     * Dove portano il nome e «Vedi dettagli attività»: la pagina che lo storico apre per lo stesso
-     * allenamento.
+     * Dove portano il nome e l'icona dei grafici della riga (dal 27/09; prima «Vedi dettagli attività»):
+     * la pagina che lo storico apre per lo stesso allenamento.
      *
      * <p>Una seduta fatta qui ha la sua pagina, {@code /sessions/{id}}, con le serie, le note e
      * l'analisi del coach; la sua riga compagna in {@code activities} ha la durata e nient'altro.

@@ -159,6 +159,14 @@ class TheGymCardAlwaysHasFourTilesTest {
         });
     }
 
+    /** La carta intera, con i suoi giorni: la riga-piega del giorno prima la guarda {@link TheWorkoutSaysWhereItsDetailsAreTest}. */
+    static String renderCard(List<app.hybrx.dto.TrainingDay> days) {
+        return process("fragments/last-session", "lastSession", context -> {
+            context.setVariable("trainingDays", days);
+            context.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));
+        });
+    }
+
     private static String process(String template, String fragment,
             java.util.function.Consumer<WebContext> variables) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();

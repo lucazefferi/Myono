@@ -686,8 +686,8 @@ informativo senza vendor lock-in.
   > durante l'esecuzione, è una ripetizione di informazioni. Deve mantenere però il tasto del
   > trend»*. Le carte ci sono solo mentre la seduta è in corso; a seduta finita il trend e il
   > commento del coach stanno nel riepilogo, e il coach non si chiede più esercizio per esercizio
-  > (resta il commento della seduta intera). Ci si arriva dallo storico e da «Vedi dettagli
-  > attività» sulla home.
+  > (resta il commento della seduta intera). Ci si arriva dallo storico e dalla home: dal nome o
+  > dall'icona dei grafici sulla riga dell'allenamento (era «Vedi dettagli attività», fino a [v4.44]).
   > **[v4.28] (2026-09-26)** Il riepilogo è una riga per esercizio fatto, come la schermata 10 del mock:
   > il disco con il numero, **1..N di seguito** (un esercizio non fatto non lascia un buco), il nome che
   > va a capo, a destra «max 62,5 kg», e sotto **un segno per serie** anche quando sono uguali. I minuti
@@ -880,6 +880,14 @@ informativo senza vendor lock-in.
   > per una seduta di palestra, dove c'erano solo la durata e il badge «Palestra»: *«da storico mi fa
   > correttamente vedere tutti gli esercizi fatti»*. Adesso portano dove porta lo storico - la
   > pagina della seduta, con le serie - e `/activities/{id}` resta per gli allenamenti importati.
+  >
+  > **[v4.44] (2026-09-27)** Il bottone «Vedi dettagli attività ▸» e la pillola «Elimina» non ci sono più
+  > (Luca: *«non mi piace il bottone vedi attività… non mi piace il bottone elimina»*). In cima a ogni
+  > allenamento della carta c'è una riga come quelle dello storico: la sagoma, il nome che porta alla stessa
+  > pagina, sotto l'ora e l'origine («17:41 · HYBRX»), e in coda **condividi, grafici, X** - l'icona dei
+  > grafici (tre barre) porta alla stessa pagina del nome, la X elimina con la conferma. Il giorno prima
+  > sta in una riga-piega, «Il giorno prima» e «Giovedì 24 settembre · 1 allenamento», con una freccia sola
+  > (era «Altri 1»). `docs/DECISIONI.md`, 2026-09-27 (9).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.

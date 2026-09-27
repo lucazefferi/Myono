@@ -12,12 +12,12 @@
 
   So: the last day open, whole, with every workout on it and no control over any of them, because a
   fold on the thing the card is named after is a fold nobody wants closed. The day before it is
-  inside one <details> that counts what it holds. Which rows fall on which day is worked out in the
-  athlete's own zone - see LastSessionsService.
+  inside one <details> that says which day it is and counts what it holds. Which rows fall on which
+  day is worked out in the athlete's own zone - see LastSessionsService.
 
-  The badge names the source rather than saying "synced". An athlete who uses both Strava and file
-  uploads wants to know which of the two brought this one in - that is what tells them whether the
-  connector is working.
+  The small line under each workout's name says the source rather than "synced". An athlete who uses
+  both Strava and file uploads wants to know which of the two brought this one in - that is what tells
+  them whether the connector is working. It was a badge in the top right corner until 27/09.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -50,33 +50,47 @@
       is the only reason this is a comment rather than a bug report.
     */-->
     <th:block th:each="done : ${latest.sessions()}">
-        <th:block th:with="block=${done}">
+        <th:block th:with="block=${done}, withDate=false">
             <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
         </th:block>
     </th:block>
 
     <!--/*
-      The day before, behind one control that says how many workouts are in it.
+      ---------- il giorno prima: una riga-piega ----------
 
-      A count and not the word "espandi": the number is the reason to press it, and a control whose
-      label counts what it hides cannot be mistaken for a heading - which is exactly how the bare
-      uppercase line it replaced was read. The date is beside it, because "altri 2" alone does not
-      say what they are other than.
+      Una riga, come nel mock A scelto da Luca il 27/09: sopra, piccolo, «Il giorno prima»; sotto il
+      giorno per esteso e quanti allenamenti ha, «Giovedì 24 settembre · 1 allenamento»; una freccia
+      sola in fondo, che gira quando la piega e' aperta (la disegna il foglio di stile, e nel markup
+      non ce n'e' una seconda).
+
+      SUPERATO «› ALTRI 1 gio 24 set ⌄», del 20/09: un conteggio al posto della parola «espandi», con
+      la data accanto. Il conteggio resta - il numero e' la ragione per premerla, e un controllo che
+      conta quello che nasconde non si legge come un titolo - ma «altri» non diceva di cosa, e le
+      frecce erano due: «non mi piace "altri" perche' di fianco c'e' la data con un altro simbolo
+      espandi» (Luca, 27/09). Ora dice il giorno e «allenamento», accordato nel pacchetto.
+
+      Resta un <details>: si apre anche senza script.
 
       The link out is inside, at the foot: /sessions is where the rest of the history is, and it is
       the answer to "and before these" rather than to "what did I just do".
     */-->
     <details class="last-session-more" th:if="${earlier != null}">
-        <!--/* No mark span: this summary draws its own chevron in CSS, and adding one here is how a
-             control ends up with two of them pointing opposite ways. */-->
         <summary>
-            <span th:text="#{lastSession.others(${earlier.count()})}">2 more</span>
-            <span class="last-session-day"
-                  th:text="${when.formatDate(earlier.day(), 'EEE d MMM')}">Wed 12 Aug</span>
+            <span class="last-session-fold">
+                <span class="last-session-fold-label" th:text="#{lastSession.before}">The day before</span>
+                <!--/* In due pezzi che non cedono: a 360 «Giovedì 24 settembre · 1 allenamento» non sta
+                     in una riga, e va a capo fra il giorno e il conteggio, non dentro a «1 allenamento».
+                     Il punto lo scrive il foglio di stile sul conteggio, e a capo non pende. */-->
+                <span class="last-session-fold-day">
+                    <span th:text="${#strings.capitalize(when.formatDate(earlier.day(), 'EEEE d MMMM'))}">Thursday 24 September</span>
+                    <span class="last-session-fold-count"
+                          th:text="#{lastSession.before.count(${earlier.count()})}">1 workout</span>
+                </span>
+            </span>
         </summary>
 
         <th:block th:each="done : ${earlier.sessions()}">
-            <th:block th:with="block=${done}">
+            <th:block th:with="block=${done}, withDate=true">
                 <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
             </th:block>
         </th:block>
@@ -97,142 +111,118 @@
 
 
 <!--/*
-  One workout: what it was, where it came from, and its four figures.
+  One workout: its row, and its four figures.
 
   A fragment because the card draws it in two places - the last day at the top, the day before it
   inside the fold - and two copies of a block carrying a delete form is two blocks that will
-  disagree.
+  disagree. `withDate` says which of the two: inside the fold the row says the day too.
 */-->
 <div th:fragment="sessionBlock" class="last-session-block">
 
-    <div class="card-head">
-        <div class="card-title-row">
-            <!--/* La sagoma della disciplina, accesa nel suo colore: "anche qui devi usare icone
-                 in base alla disciplina e devono essere colorate". Il colore e' il terzo strato -
-                 la sagoma e la parola accanto dicono gia' tutto - quindi nessuno deve riconoscere
-                 una disciplina dal colore, che e' la condizione per poterlo usare. */-->
-            <span class="sport-ink" th:attr="data-sport=${block.sportSuffix()}">
+    <!--/*
+      ---------- la riga dell'allenamento (27/09) ----------
+
+      «A con aggiunta dell'icona in foto come collegamento ai grafici e dettagli. Ordine: condividi,
+      grafici, x» (Luca, 27/09). Una riga come quelle dello storico allenamenti: la sagoma della
+      disciplina, il nome, sotto la riga piccola con l'ora e l'origine, e in coda i tre comandi, in
+      quest'ordine, in una colonna SORELLA del collegamento - un modulo dentro a un'ancora non e'
+      markup valido, e un collegamento steso sotto ai comandi sarebbe un velo.
+
+      SUPERATI, e da che cosa:
+      - il titolo con il badge dell'origine a destra (HYBRX, STRAVA): l'origine sta nella riga
+        piccola, «17:41 · HYBRX»;
+      - «Vedi dettagli attivita'», il bottone-tessera del 25/09 («l'attivita' si apre cliccando il
+        nome ma non e' intuitivo»): «non mi piace il bottone vedi attivita'». La porta evidente ai
+        dettagli e' ora l'icona dei grafici, in coda alla riga;
+      - «Elimina», la pillola rossa che Davide aveva voluto accanto al badge, di una parola, perche'
+        sotto alle caselle costava una riga: «non mi piace il bottone elimina». E' la X della casa,
+        l'ultima della riga;
+      - la riga della data sotto al nome: l'ora sta nella riga piccola, e la data corta solo dentro
+        alla piega, dove serve («aggiungi la data affianco all'orario degli ultimi allenamenti»:
+        aperta la piega e scorsa la carta, un'ora da sola non dice di che giorno e').
+    */-->
+    <div class="record-tile last-session-row">
+        <!--/* IL NOME PORTA AL DETTAGLIO: "il nome deve essere un link che porta al dettaglio
+             allenamento". Tutta la riga, come nello storico: la sagoma, il nome e la riga piccola sono
+             un bersaglio solo, e il margine sta sul collegamento e non sulla tessera.
+
+             La pagina e' quella che apre lo storico (LastSessionCard.detailsHref): una seduta di
+             palestra fatta qui va a /sessions/{id}, con le serie; il resto a /activities/{id}. Portava
+             tutto a /activities/{id}, e per la palestra la riga compagna ha la durata e basta (Luca,
+             25/09). La cartolina e la X lavorano invece sull'id dell'attivita', che e' quello che
+             toccano. */-->
+        <a class="record-open" th:href="@{${block.detailsHref()}}">
+            <!--/* La sagoma della disciplina, nell'accento: "le icone delle discipline devono avere il
+                 colore dell'accento ovunque, tranne nel calendario mensile". Senza la casella da 40
+                 delle righe dello storico, come nel mock A: la casella toglieva al nome i punti che
+                 «Trail e trekking» chiede a 360, con tre comandi in coda (misurato, 27/09). */-->
+            <span class="last-session-ico sport-ink" th:attr="data-sport=${block.sportSuffix()}">
                 <th:block th:replace="~{fragments/icons :: icon(${block.iconName()})}"></th:block>
             </span>
-            <!--/* IL NOME PORTA AL DETTAGLIO: "il nome deve essere un link che porta al dettaglio
-                 allenamento". La carta diceva com'e' andata e non aveva nessuna porta verso
-                 l'allenamento di cui parlava: per aprirlo si passava dallo storico, cioe' da una
-                 schermata che l'atleta apre per cercare, non per continuare quello che sta
-                 guardando.
+            <span class="record-head">
+                <span class="record-what"
+                      th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</span>
+                <!--/* La riga piccola IN PEZZI CHE NON CEDONO, come quella dello storico: quando, e da
+                     dove. Quello che non ci sta va a capo dove non si vede, e il punto che separa lo
+                     scrive il foglio di stile sul pezzo che separa. Corta e senza anno: «24 SET 09:10».
+                     La data per esteso c'e' gia' in cima, o sulla riga della piega. */-->
+                <span class="record-sub last-session-sub">
+                    <span><th:block th:if="${withDate}" th:text="${when.format(block.activity().startTime(), 'd MMM')} + ' '">14 set </th:block><th:block
+                          th:text="${when.format(block.activity().startTime(), 'HH:mm')}">07:12</th:block></span>
+                    <span class="last-session-source"
+                          th:text="#{'source.' + ${#strings.toLowerCase(block.activity().source())}}">Strava</span>
+                </span>
+            </span>
+        </a>
 
-                 La pagina e' quella che apre lo storico (LastSessionCard.detailsHref): una seduta
-                 di palestra fatta qui va a /sessions/{id}, con le serie; il resto a
-                 /activities/{id}. Portava tutto a /activities/{id}, e per la palestra la riga
-                 compagna ha la durata e basta (Luca, 25/09). La cartolina e l'elimina qui accanto
-                 lavorano invece sull'id dell'attivita', che e' quello che toccano. */-->
-            <h3><a class="session-title-link"
-                   th:href="@{${block.detailsHref()}}"
-                   th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</a></h3>
-
+        <div class="last-session-tools">
             <!--/*
-              ---------- la cartolina da condividere ----------
+              ---------- condividi ----------
 
-              Accanto al nome della disciplina, dove l'ha chiesta Davide indicando quel punto: e'
-              l'unico posto della carta che parla dell'allenamento e non di dove e' arrivato o di
-              come si toglie. Quei due stanno a destra, e mescolarci in mezzo un comando che non
-              modifica niente li confonderebbe.
-
-              Solo dove c'e' qualcosa da scriverci sopra: un allenamento senza durata e senza
-              distanza darebbe una cartolina con la sola cornice. Le sedute di palestra ci passano
-              lo stesso - finire un allenamento scrive una riga compagna in activities, quindi
+              Il primo dei tre. Solo dove c'e' qualcosa da scriverci sopra: un allenamento senza durata
+              e senza distanza darebbe una cartolina con la sola cornice. Le sedute di palestra ci
+              passano lo stesso - finire un allenamento scrive una riga compagna in activities, quindi
               anche qui l'id e' sempre un id di attivita'.
 
-              Il foglio arriva su richiesta dentro #story-slot, che sta una volta sola in fondo
-              alla pagina: una giornata di tre allenamenti vorrebbe dire tre tele per l'unica che
-              forse verra' aperta.
+              Il foglio arriva su richiesta dentro #story-slot, che sta una volta sola in fondo alla
+              pagina: una giornata di tre allenamenti vorrebbe dire tre tele per l'unica che forse
+              verra' aperta. Senza script non si disegna, come nello storico: il nome prende il suo
+              posto.
             */-->
-            <th:block th:if="${block.activity().durationSeconds() != null
-                              or block.activity().distanceMeters() != null}">
-                <button class="rbtn orb-x session-share" type="button"
-                        th:hx-get="@{'/story/' + ${block.activity().id()}}"
-                        hx-target="#story-slot" hx-swap="innerHTML"
-                        th:attr="aria-label=#{story.share}">
-                    <span th:replace="~{fragments/icons :: icon('share')}"></span>
-                </button>
-            </th:block>
+            <button class="rbtn orb-x session-share" type="button"
+                    th:if="${block.activity().durationSeconds() != null
+                            or block.activity().distanceMeters() != null}"
+                    th:hx-get="@{'/story/' + ${block.activity().id()}}"
+                    hx-target="#story-slot" hx-swap="innerHTML" hx-disabled-elt="this"
+                    th:attr="aria-label=#{story.share}">
+                <span th:replace="~{fragments/icons :: icon('share')}"></span>
+            </button>
+
+            <!--/* I grafici e i dettagli: la stessa pagina del nome, con l'icona della foto di Luca -
+                 tre barre - per chi non sa che il nome si tocca. */-->
+            <a class="orb-x last-session-charts" th:href="@{${block.detailsHref()}}"
+               th:attr="aria-label=#{lastSession.charts}">
+                <span th:replace="~{fragments/icons :: icon('bars')}"></span>
+            </a>
+
             <!--/*
-              ---------- where it came from, and the way to remove it ----------
+              ---------- la X ----------
 
-              Stacked in one right-hand column: the badge says which device recorded the session,
-              the delete says it can go, and both are about the session rather than about the
-              reader - the left edge is where the session itself is written.
-
-              The delete used to be at the foot of the figures. Davide asked for it here and for the
-              label to be one word, and the reason is the height: a full-width red button and the
-              sentence "elimina questo allenamento" cost a row of their own under every session on
-              the card. Beside the badge it costs nothing, because that corner was empty.
-
-              Exactly the badge's height, by sharing its rules - see .badge-synced in app.css. This
-              column will hold GARMIN, APPLE and the rest when they arrive.
-
-              "back" says which page to return to, and the controller matches it against two names
-              rather than redirecting to it - see ActivityController.returnTo.
+              L'eliminazione di prima, con la conferma che nomina la cosa. "back" dice su quale pagina
+              tornare, e il controller lo confronta con due nomi invece di andarci - vedi
+              ActivityController.returnTo. data-send-once: un doppio tocco sulla conferma manda la
+              richiesta una volta sola.
             */-->
-            <span class="card-head-end session-source">
-                <span class="badge-synced"
-                      th:text="#{'source.' + ${#strings.toLowerCase(block.activity().source())}}">Strava</span>
-            </span>
-        </div>
-
-        <!--/*
-          L'ELIMINA STA SOTTO ALLA RIGA, non dentro.
-
-          I due segni erano impilati in una colonna sola, dentro alla riga del titolo: la colonna e'
-          alta quanto due pillole, la riga si adegua, e la riga centra i suoi figli - quindi il nome
-          della disciplina e la cartolina finivano a meta' strada fra i due segni, cioe' allineati a
-          niente. "Palestra e condividi deve essere allineato al tag Hybrx."
-
-          Adesso sulla riga c'e' solo il badge, che e' una pillola alta quanto il titolo: si
-          allineano da soli, perche' la riga li centra tutti e due sulla stessa altezza. L'allineamento
-          e' una conseguenza di come sono messi e non uno scostamento scritto a mano, che sarebbe da
-          ricalcolare il giorno che il titolo o la pillola cambiano corpo.
-        */-->
-        <!--/*
-          E SULLA STESSA RIGA, A SINISTRA, LA PORTA AL DETTAGLIO. Il nome qui sopra porta gia' li',
-          ma un titolo non si legge come una porta: "l'attivita' si apre cliccando il nome ma non
-          e' intuitivo" (25/09). Prima era una scritta accanto alla data; sul telefono una freccia
-          l'ha portata qui, nello spazio vuoto sotto al nome - "spostalo qua sotto" - e l'ha voluta
-          bottone, una tessera come le caselle qui sotto, col triangolino a destra. Stessa pagina
-          del nome e dello storico: per un allenamento importato i dettagli e il modulo del tempo
-          effettivo, per una seduta di palestra le serie fatte.
-        */-->
-        <div class="last-session-actions">
-            <a class="last-session-open"
-               th:href="@{${block.detailsHref()}}"
-               th:text="#{lastSession.details}">See activity details</a>
             <form class="session-delete" method="post"
                   th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
-                  th:attr="data-confirm=#{lastSession.deleteConfirm}">
+                  th:attr="data-confirm=#{lastSession.deleteConfirm}" data-send-once>
                 <input type="hidden" name="back" value="/dashboard">
-                <button class="badge-delete" type="submit"
-                        th:text="#{lastSession.delete}">Delete</button>
+                <button class="rbtn delete-x orb-x" type="submit"
+                        th:attr="aria-label=#{lastSession.delete}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </button>
             </form>
         </div>
-        <!--/*
-          LA DATA ACCANTO ALL'ORA, e prima c'era solo l'ora.
-
-          Il ragionamento vecchio non era sbagliato ed era incompleto: la data sta sull'occhiello
-          della carta, e ogni blocco sotto e' dello stesso giorno per costruzione - quindi ripeterla
-          sotto ognuno voleva dire stamparla tre volte. Vero finche' si legge la carta dall'alto.
-
-          Chi la guarda non la legge dall'alto. Si apre la piega "altri 2", si scorre, e sotto gli
-          occhi resta un "17:56" solo, staccato dall'occhiello che lo data - e l'unica cosa che una
-          seduta deve dire prima di tutto e' QUANDO. Chiesto guardandola: "aggiungi la data affianco
-          all'orario degli ultimi allenamenti".
-
-          Corta e senza anno: "14 set 17:56". La data per esteso c'e' gia' in cima, e qui serve a
-          collocare la riga, non a presentarla.
-        */-->
-        <span class="muted last-session-when">
-            <span class="last-session-day"
-                  th:text="${when.format(block.activity().startTime(), 'd MMM')}">14 set</span>
-            <span th:text="${when.format(block.activity().startTime(), 'HH:mm')}">07:12</span>
-        </span>
     </div>
 
     <!--/*
