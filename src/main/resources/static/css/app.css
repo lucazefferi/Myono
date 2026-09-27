@@ -13941,8 +13941,9 @@ a.orb-x::before,
   position: absolute;
   inset: 0;
   z-index: -1;
-  width: min(36px, 100% - 4px);
-  height: min(36px, 100% - 4px);
+  /* 32 dal 27/09 sera, per tutte le icone: «Tutti i bottoni x si devono allineare alla nuova grandezza» (Luca). */
+  width: min(32px, 100% - 4px);
+  height: min(32px, 100% - 4px);
   margin: auto;
   border-radius: 10px;
   background: var(--button-face);
@@ -15315,9 +15316,9 @@ button.plan-create-remove-exercise.badge-delete {
    anche le icone dei bottoni» - di sei punti verso l'interno, tutti e tre, con `translate`, che non cambia
    l'impaginazione: restano alla stessa distanza fra loro e il nome non perde niente. */
 /* E un po' piu' piccole, e un po' piu' dentro: «Rendi i bottoni leggermente di poco più piccoli, sono ancora
-   troppo attaccati al bordo destro» - tessera da 32 invece di 36, otto punti invece di sei. */
+   troppo attaccati al bordo destro» - tessera da 32 invece di 36 (dal 27/09 sera per tutte le icone, nella
+   regola comune), otto punti invece di sei. */
 .last-session-tools .orb-x { translate: -8px 0; }
-.last-session-tools .orb-x::before { width: 32px; height: 32px; }
 .last-session-tools > .session-delete {
   display: flex;
   align-items: stretch;
