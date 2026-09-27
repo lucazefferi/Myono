@@ -23764,7 +23764,9 @@ tessere sotto»*: «Modifica» sulle date (home, `/programma`, agenda) e sulle n
 penna nell'accento, accanto alla X, 44 punti fra i centri come grafici e X della carta (misurato a 390 sulla home:
 penna 286, X 330, come grafici 286 e X 330 della carta; il primo giro le aveva a 52 punti per un conto sbagliato,
 corretto dopo «lo spazio che separa la x dal tasto modifica ovunque essi siano deve essere uguale»). Solo CSS: la parola resta per chi legge con lo schermo; la riga resta il collegamento che apre
-la correzione. Le note non le ho viste rese (l'atleta di prova non ne ha).
+la correzione. Le note non le ho viste rese (l'atleta di prova non ne ha). E: *«la x deve avere il colore della terza X che ti ho mandato nelle immagini perché continui a fare la x
+con il colore accentato»*: tutte le X (`.orb-x`) sono grigie (`--mut`) nella regola comune, anche sotto al dito;
+la regola della sola carta non serve più. Condividi, grafici e la penna restano nell'accento.
 
 ## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 

@@ -13933,10 +13933,12 @@ a.orb-x {
   color: var(--ink);
   background: transparent;
   box-shadow: none;
-  /* Il colore dell'accento scelto, e non l'inchiostro della pagina: "icone modifica e cancella
-     cosi' in tutta la app, sempre del colore dell'accento scelto". Da `currentColor` la prende il
-     disegno, quindi qui si decide una volta per tutte e per tutte e due. */
-  color: var(--accent-text);
+  /* GRIGIA, una volta per tutte (Luca, 27/09: «la x deve avere il colore della terza X che ti ho mandato
+     nelle immagini perché continui a fare la x con il colore accentato» - la X grigia della carta «Ultima
+     sessione»). Tutte le `.orb-x` sono X (icon('remove')), tranne condividi e grafici, che portano da
+     qualche parte e hanno la loro regola nell'accento. Era l'accento («icone modifica e cancella […]
+     sempre del colore dell'accento scelto»): superato per la X; la penna di «Modifica» resta nell'accento. */
+  color: var(--mut);
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -13953,7 +13955,7 @@ a.orb-x {
   transform: none;
 }
 .orb-x:hover {
-  color: var(--accent);
+  color: var(--mut);
 }
 button.orb-x:active {
   background: transparent;
@@ -15400,11 +15402,6 @@ button.plan-create-remove-exercise.badge-delete {
   flex: 0 0 44px;
   margin: 0;
 }
-/* LA X E' GRIGIA, da ferma e sotto al dito (Luca, 27/09: «Sulla carta X è origine grigie»): toglie, e
-   accanto a condividi e ai grafici nell'accento il grigio dice che non porta da nessuna parte. Un antenato
-   nel selettore, perche' `.orb-x:hover` (0-2-0) la riporterebbe all'accento. */
-.last-session-tools .session-delete .orb-x,
-.last-session-tools .session-delete .orb-x:hover { color: var(--mut); }
 /* I grafici sono una porta, come condividi: nell'accento da leggere, anche sotto al dito (.orb-x:hover
    lo porterebbe al riempimento, che sul chiaro con volt non si vede). */
 .last-session-tools .last-session-charts,
