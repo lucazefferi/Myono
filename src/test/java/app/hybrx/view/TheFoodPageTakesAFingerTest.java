@@ -13,8 +13,8 @@ import org.junit.jupiter.api.Test;
  * Le righe del corpo e del cibo prendono il dito dappertutto (taglio 6, 26/09), chiesto alla cascata.
  *
  * <p>La regola del taglio 5 (<i>«ogni punto della riga risponde, e il posto di un comando che manca lo
- * prende un altro»</i>): la X di un pasto e il {@code +} della porta sono alti quanto la riga, larghi 44;
- * la porta senza {@code +} (niente modello) non tiene un posto vuoto a destra; il margine sta sul
+ * prende un altro»</i>): la X di un pasto è alta quanto la riga, larga 44; la porta della home, che dal 27/09
+ * non ha più il {@code +}, non tiene un posto vuoto a destra; il margine sta sul
  * collegamento e non sulla tessera. E «Registra» e «Analizza foto», che lo script alterna con
  * {@code hidden}: vince {@code [hidden] { display: none !important }} in cima al foglio, e la riga dello
  * script che nasconde «Registra» quando c'è una foto deve esserci, o i due bottoni pieni starebbero sotto
@@ -114,36 +114,21 @@ class TheFoodPageTakesAFingerTest {
     }
 
     @Test
-    @DisplayName("la porta: il + alto quanto la riga e largo 44; senza, il collegamento prende la riga")
+    @DisplayName("la porta della home: il collegamento prende la riga intera, con il segno del cibo nell'accento")
     void theDoor() throws IOException {
+        // Dal 27/09 la riga «Alimentazione» non ha più il +: il pasto si registra nella piega in fondo al monitor
+        // (il + disegnato con le due barre della casa sta lì: TheMealLogIsInTheMonitorTest.theHouseSigns).
         Cascade css = Cascade.app();
-        List<Cascade.El> tile = Cascade.chain("html", "body", "main.app-shell",
-                "section.card.nutrition-door", "ul.record-list", "li.record-tile.body-row");
-        List<Cascade.El> plus = with(tile, "a.orb-x.nutrition-door-add");
+        List<Cascade.El> link = Cascade.chain("html", "body", "main.app-shell",
+                "section.card.nutrition-door", "ul.record-list", "li.record-tile.body-row", "a.record-open");
         for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
-            assertThat(Cascade.px(css.winner(plus, "width", where))).isEqualTo(44);
-            assertThat(css.winner(plus, "align-self", where).value()).isEqualTo("stretch");
-            assertThat(css.winner(plus, "color", where).value()).isEqualTo("var(--accent-text)");
+            assertThat(css.winner(link, "flex-grow", where).value()).as("il collegamento è la riga").isEqualTo("1");
+            assertThat(Cascade.px(css.winner(link, "padding-right", where)))
+                    .as("nessun posto tenuto a destra").isLessThanOrEqualTo(12);
         }
-        List<Cascade.El> alone = Cascade.chain("html", "body", "main.app-shell",
-                "section.card.nutrition-door", "ul.record-list", "li.record-tile.body-row.nutrition-door-alone", "a.record-open");
-        assertThat(Cascade.px(css.winner(alone, "padding-right", Cascade.Context.PHONE)))
-                .as("senza + nessun posto tenuto a destra").isLessThanOrEqualTo(12);
-        List<Cascade.El> icon = with(with(Cascade.chain("html", "body", "main.app-shell",
-                "section.card.nutrition-door", "ul.record-list", "li.record-tile.body-row", "a.record-open"),
-                "span.record-ico"), "svg.ico.ico-intake");
+        List<Cascade.El> icon = with(with(link, "span.record-ico"), "svg.ico.ico-intake");
         assertThat(css.winner(icon, "--ico-tint", Cascade.Context.PHONE).value())
                 .as("il segno del cibo nell'accento da leggere: --accent-3 con volt è quasi bianco").isEqualTo("var(--accent-text)");
-        // Il «+» disegnato come lo disegna la casa, con due barre: il carattere del font sta un terzo di pixel
-        // fuori centro (verifica delle regole, B5).
-        List<Cascade.El> sign = with(plus, "span.nutrition-door-plus");
-        assertThat(Cascade.px(css.winner(sign, "font-size", Cascade.Context.PHONE))).as("il glifo non si vede").isZero();
-        for (String bar : List.of("::before", "::after")) {
-            assertThat(css.winner(sign, "background", Cascade.Context.PHONE, bar).value()).as(bar).isEqualTo("currentColor");
-            assertThat(css.winner(sign, "margin", Cascade.Context.PHONE, bar).value()).as(bar).isEqualTo("auto");
-        }
-        assertThat(Cascade.px(css.winner(sign, "width", Cascade.Context.PHONE, "::before")))
-                .isEqualTo(Cascade.px(css.winner(sign, "height", Cascade.Context.PHONE, "::after")));
     }
 
     @Test

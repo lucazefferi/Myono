@@ -5325,6 +5325,7 @@ html { scroll-behavior: smooth; }
    messaggio dopo una risposta. */
 section[id],
 dialog[id],
+details#pasto,
 #nuova,
 #schede,
 #checkin-errore,
@@ -6648,7 +6649,7 @@ body.has-save-float .site-footer {
 .manual-entry-plus,
 .agenda-add,
 .story-plus,
-.nutrition-door-plus,
+.meal-log-plus,
 .page-top-plus {
   position: relative;
   font-size: 0;
@@ -6658,7 +6659,7 @@ body.has-save-float .site-footer {
 .manual-entry-plus::before, .manual-entry-plus::after,
 .agenda-add::before, .agenda-add::after,
 .story-plus::before, .story-plus::after,
-.nutrition-door-plus::before, .nutrition-door-plus::after,
+.meal-log-plus::before, .meal-log-plus::after,
 .page-top-plus::before, .page-top-plus::after {
   content: "";
   position: absolute;
@@ -6680,8 +6681,8 @@ body.has-save-float .site-footer {
 .agenda-add::after { width: 1.8px; height: 10px; }
 .story-plus::before { width: 17px; height: 2.4px; }
 .story-plus::after { width: 2.4px; height: 17px; }
-.nutrition-door-plus::before { width: 16px; height: 2px; }
-.nutrition-door-plus::after { width: 2px; height: 16px; }
+.meal-log-plus::before { width: 16px; height: 2px; }
+.meal-log-plus::after { width: 2px; height: 16px; }
 .page-top-plus { display: block; width: 20px; height: 20px; }
 .page-top-plus::before { width: 18px; height: 2.2px; }
 .page-top-plus::after { width: 2.2px; height: 18px; }
@@ -8432,16 +8433,19 @@ input, select, textarea { color-scheme: inherit; }
 .fill-100 { width: 100%; }
 
 /*
-  La riga che registra un pasto, nel suo foglio (26/09, taglio 6): la macchina fotografica e il campo.
-  Il salva e «Analizza foto» stanno nella barra in fondo al foglio, come ogni salva. Il campo prende
-  quello che resta dopo la macchina fotografica: «il box di scrittura deve essere largo quanto il box
-  totale, meno un bordo a dx uguale al bordo che c'e' a sx».
+  La riga che registra un pasto: la macchina fotografica e il campo, e nella piega della home (27/09)
+  l'invio in fondo. Nel foglio di /diet il salva e «Analizza foto» stanno nella barra in fondo, come ogni
+  salva. Il campo prende quello che resta: «il box di scrittura deve essere largo quanto il box totale,
+  meno un bordo a dx uguale al bordo che c'e' a sx». Otto punti fra l'uno e l'altro: il fianco da sei
+  della macchina fotografica cade nel vuoto, non sul campo.
 */
 .meal-row-fields {
   display: flex;
   align-items: center;
   gap: 8px;
 }
+/* Un bottone della casa dal 27/09: la materia la da' la regola comune (label.meal-photo, in fondo al
+   foglio); qui la forma, 44 per 44, e il segno nell'accento. */
 .meal-photo {
   flex: 0 0 auto;
   display: inline-flex;
@@ -8450,12 +8454,12 @@ input, select, textarea { color-scheme: inherit; }
   width: 44px;
   height: 44px;
   margin: 0;
-  border: 1px solid var(--accent-line);
+  border: 0;
   border-radius: 12px;
   color: var(--accent-text);
   cursor: pointer;
 }
-.meal-photo:hover { background: var(--accent-soft); }
+.meal-photo:hover { filter: brightness(1.08); }
 .meal-photo input[type="file"] {
   /* Not display:none: a hidden input is not focusable, which would drop keyboard access to
      the camera entirely. Visually hidden, still reachable by tab. */
@@ -12251,6 +12255,7 @@ details.propose-card[open],
 details.diet-alt[open],
 details.session-when[open],
 details.goal-fold[open],
+details.meal-log[open],
 details.proposal-move-by-hand[open] {
   padding-left: 14px;
   border-left: 2px solid var(--accent-line);
@@ -12263,6 +12268,7 @@ details.propose-card[open] > summary,
 details.diet-alt[open] > summary,
 details.session-when[open] > summary,
 details.goal-fold[open] > summary,
+details.meal-log[open] > summary,
 details.proposal-move-by-hand[open] > summary {
   /*
     Il titolo torna dov'era e il suo testo si incolonna con il contenuto.
@@ -13644,6 +13650,9 @@ h3.session-exercise-name {
   collegamento pieno «Crea una nuova scheda» (26/09: era rimasto piatto, sopra a righe con «Esegui»
   che la tessera ce l'hanno). «Vedi dettagli attivita'» (a.last-session-open), che stava qui, e' uscito
   con la carta dell'ultima sessione del mock A (27/09): la sua porta e' l'icona dei grafici sulla riga.
+  label.meal-photo e' la macchina fotografica del pasto, un <label> su un campo nascosto che fa il
+  mestiere di un bottone (27/09, con «Registra un pasto» tornato nel monitor della home: era rimasta un
+  quadrato con il filo).
 
   Restano piatti, di proposito, con regole loro che vincono su questa: i segni (+, x, la penna:
   .orb-x), le voci di menu, i chip di scelta e i passi dei programmi, le righe di elenco
@@ -13654,6 +13663,7 @@ button[class],
 button:not([class]),
 .btn,
 a.plan-new,
+label.meal-photo,
 .mic-fab {
   --solid: var(--surface-2);
   --button-glow: 0 0 0 transparent;
@@ -13671,7 +13681,8 @@ button.btn-primary,
 button.plan-new,
 a.plan-new,
 button.plan-set-plus,
-button.chat-send {
+button.chat-send,
+button.meal-send {
   --solid: var(--accent);
   --button-glow: var(--glow-accent-strong);
 }
@@ -15811,24 +15822,62 @@ input.weight-sheet-field {
 .diet-scan-unavailable { margin: 12px 0 0; }
 .diet-plan-section .diet-empty { margin: 12px 0 0; }
 
-/* ---------- la riga del cibo sulla home, sopra al monitor ---------- */
-/* Il + alto quanto la riga e largo 44, fratello del collegamento: nessuna striscia morta sopra e sotto.
-   Senza modello non c'e', e il collegamento prende la riga intera con il suo margine. */
-.record-tile.body-row > .nutrition-door-add {
-  align-self: stretch;
-  width: 44px;
-  height: auto;
-  min-width: 44px;
-  min-height: 44px;
-  flex: 0 0 44px;
-  margin: 0 2px 0 0;
-  color: var(--accent-text);
+/* ---------- «+ Registra un pasto», in fondo al monitor sulla home (27/09) ----------
+
+   Com'era prima del taglio 6 - una piega in fondo alla carta delle cifre, che si apre sul posto con la
+   riga macchina fotografica, casella, invio - con i segni della casa di oggi (Luca, 27/09: «al massimo
+   migliora un po la grafica basandoti sulle nuove grafiche»): la riga alta 44 e tutta bersaglio, sotto un
+   filo come le righe delle barre sopra; il + disegnato con le due barre del gruppo di casa, nell'accento,
+   pulito e senza il bollo pieno che aveva (i segni «mai un bollo pieno»), che aprendo diventa un −; la
+   macchina fotografica e l'invio con la regola comune dei bottoni (metallo bombato, sei pixel), l'invio pieno
+   nell'accento. Sulla home il + della riga «Alimentazione» non c'e' piu': era il secondo modo della stessa
+   cosa. */
+.meal-log {
+  margin-top: 6px;
+  border-top: 1px solid var(--line-soft);
 }
-/* Il segno disegnato, con le due barre del gruppo di casa («Il "+" dentro a un cerchio: disegnato, non
-   scritto»): il carattere del font sta fuori centro di un terzo di pixel (verifica delle regole, B5).
-   Venti di scatola, come i segni. */
-.nutrition-door-plus { display: block; width: 20px; height: 20px; }
-.record-tile.body-row.nutrition-door-alone > .record-open { padding-right: 12px; }
+.meal-log > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.meal-log > summary::-webkit-details-marker { display: none; }
+.meal-log > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Venti di scatola, come i segni; le barre sono quelle del gruppo «Il "+" dentro a un cerchio: disegnato,
+   non scritto». Aperta, la barra verticale se ne va: il segno dice cosa fa toccarlo di nuovo. */
+.meal-log-plus { display: block; flex: 0 0 20px; width: 20px; height: 20px; color: var(--accent-text); }
+.meal-log[open] .meal-log-plus::after { display: none; }
+/* Il corpo: la riga, poi «Analizza foto» quando c'e' una foto, il come e il costo. Sotto, lo spazio per il
+   fianco da sei dei bottoni della riga. */
+.meal-log-body { padding: 2px 0 8px; }
+.meal-log .meal-analyse { margin: 12px 0 0; }
+.meal-log .meal-advice { margin: 4px 0 10px; }
+/* L'invio: tondo, 44, come quello della chat. La materia - la faccia bombata, il taglio, il fianco - e il
+   pieno nell'accento vengono dalla regola comune dei bottoni (button[class], button.meal-send). */
+.meal-send {
+  flex: 0 0 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--on-accent);
+  cursor: pointer;
+}
+.meal-send svg { display: block; }
+.meal-send:hover { filter: brightness(1.08); }
 
 /* ---------- l'account: profilo, sincronizzazioni, i tuoi dati, le pagine d'errore (taglio 9, 27/09) ----------
 

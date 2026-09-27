@@ -30,8 +30,9 @@ import app.hybrx.dto.MealLogged;
  * le quattro barre, la carta del coach, i pasti di oggi, i sette giorni e gli obiettivi, con i loro fogli.
  * <b>Lo stesso frammento</b> ({@code nutrition-card :: nutritionCard}), riempito dallo stesso
  * {@code NutritionCardModel}: la cifra non può essere due numeri. Sopra resta la riga «Alimentazione», senza
- * più la cifra (la dice il monitor, subito sotto): porta alla pagina, con il piano del nutrizionista, e il
- * suo {@code +} apre il foglio del pasto qui.
+ * più la cifra (la dice il monitor, subito sotto): porta alla pagina, con il piano del nutrizionista. Il pasto
+ * dalla home si registra nella piega in fondo alle cifre, come prima del taglio, e la riga non ha più il
+ * {@code +} (27/09, {@code TheMealLogIsInTheMonitorTest}).
  *
  * <p>Senza script ogni comando del monitor torna sulla pagina da cui è partito: le righe, i fogli e le loro X
  * portano a {@code /dashboard?…} sulla home e a {@code /diet?…} su Alimentazione, e ogni modulo dice da dove
@@ -124,17 +125,28 @@ class TheHomeHoldsTheMonitorTest {
 
     /**
      * Un frammento solo, e la prova che sulla home è lo stesso: il contenitore della home è quello di
-     * {@code /diet} parola per parola, tranne la pagina a cui tornano i suoi collegamenti.
+     * {@code /diet} parola per parola, tranne la pagina a cui tornano i suoi collegamenti e la forma del pasto -
+     * sulla home la piega in fondo alle cifre, su {@code /diet} il foglio (27/09, «Registra un pasto deve rimanere
+     * in home col monitor come era prima»; lo stesso modulo, {@code TheMealLogIsInTheMonitorTest}).
      */
     @Test
-    @DisplayName("il monitor della home è quello di /diet, salvo la pagina a cui torna senza script")
+    @DisplayName("il monitor della home è quello di /diet, salvo la pagina a cui torna senza script e la forma del pasto")
     void oneMonitorTwoPages() throws Exception {
         String home = monitor(new HomePages().render(Map.of()));
         String diet = monitor(BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()));
 
         assertThat(home).isNotEmpty();
-        assertThat(home.replace("\"/dashboard\"", "\"/diet\"").replace("\"/dashboard?", "\"/diet?")
-                .replace("\"/dashboard#", "\"/diet#")).isEqualTo(diet);
+        String fold = TemplatePages.element(home, "<details class=\"meal-log\"");
+        String sheet = TheWeightSheetComesBackAsTypedTest.sheet(diet, "pasto");
+        assertThat(fold).isNotEmpty();
+        assertThat(withoutBlankLines(home.replace(fold, "").replace("\"/dashboard\"", "\"/diet\"")
+                .replace("\"/dashboard?", "\"/diet?").replace("\"/dashboard#", "\"/diet#")))
+                .isEqualTo(withoutBlankLines(diet.replace(sheet, "")));
+    }
+
+    /** Le righe vuote che un {@code th:if} o un {@code th:block} lascia al posto di quello che non rende. */
+    private static String withoutBlankLines(String markup) {
+        return markup.replaceAll("(?m)^[ \\t]*\\r?\\n", "");
     }
 
     /**
@@ -158,28 +170,27 @@ class TheHomeHoldsTheMonitorTest {
     }
 
     @Test
-    @DisplayName("sopra al monitor la riga «Alimentazione»: porta a /diet, e il + apre il foglio del pasto qui")
+    @DisplayName("sopra al monitor la riga «Alimentazione»: porta a /diet; il pasto si registra nella piega del monitor")
     void theRowAboveIt() throws Exception {
         String main = new HomePages().render(Map.of());
 
         String door = TemplatePages.element(main, "class=\"card nutrition-door\"");
         assertThat(door).containsPattern("<a class=\"record-open\" href=\"/diet\">")
                 .contains("<span class=\"record-what\">Alimentazione</span>")
-                .contains("<a class=\"orb-x nutrition-door-add\" href=\"/dashboard?pasto=true#pasto\" data-sheet-open=\"pasto\"");
+                .as("dal 27/09 niente +: il pasto è nella piega in fondo al monitor, a un palmo").doesNotContain("pasto");
         assertThat(door).as("la cifra la dice il monitor, subito sotto: non due volte").doesNotContain("2200")
                 .doesNotContain("1060");
         assertThat(main.indexOf("class=\"card nutrition-door\"")).isLessThan(main.indexOf("<div id=\"nutrition\""));
 
-        assertThat(count(main, "<dialog class=\"checkin-dialog\" id=\"pasto\"")).as("un foglio del pasto solo").isEqualTo(1);
-        String sheet = TheWeightSheetComesBackAsTypedTest.sheet(main, "pasto");
-        assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(sheet, "<form class=\"checkin-form meal-form\"")))
+        assertThat(main).as("sulla home il pasto non è un foglio").doesNotContain("<dialog class=\"checkin-dialog\" id=\"pasto\"");
+        String fold = TemplatePages.element(monitor(main), "<details class=\"meal-log\" id=\"pasto\"");
+        assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(fold, "<form class=\"meal-form\"")))
                 .as("il pasto dalla home scambia il monitor della home").contains("hx-target=\"#nutrition\"");
-        assertThat(sheet).contains("name=\"back\" value=\"/dashboard\"").contains("name=\"meal\"")
-                .contains("<a class=\"orb-x\" data-sheet-close href=\"/dashboard\"");
+        assertThat(fold).contains("name=\"back\" value=\"/dashboard\"").contains("name=\"meal\"");
     }
 
     @Test
-    @DisplayName("senza modello niente +, niente foglio del pasto, e il collegamento prende la riga intera")
+    @DisplayName("senza modello niente piega del pasto e niente foglio, e la riga resta la porta")
     void withoutTheModelNoPlus() throws Exception {
         HomePages home = new HomePages();
         when(home.nutrition.isEstimateAvailable()).thenReturn(false);
@@ -187,8 +198,8 @@ class TheHomeHoldsTheMonitorTest {
         String main = home.render(Map.of());
 
         String door = TemplatePages.element(main, "class=\"card nutrition-door\"");
-        assertThat(door).doesNotContain("nutrition-door-add").contains("nutrition-door-alone");
-        assertThat(main).doesNotContain("<dialog class=\"checkin-dialog\" id=\"pasto\"");
+        assertThat(door).contains("href=\"/diet\"").doesNotContain("pasto");
+        assertThat(main).doesNotContain("id=\"pasto\"");
         assertThat(monitor(main)).as("il monitor resta").contains("class=\"nutrition-head\"");
     }
 
@@ -199,7 +210,7 @@ class TheHomeHoldsTheMonitorTest {
     @Test
     @DisplayName("senza script: ?pasto, ?obiettivi, ?settimana e ?correggi aprono il loro foglio sulla home")
     void theSheetsOpenFromTheHome() throws Exception {
-        String[][] asked = {{"pasto", "true", "pasto"}, {"obiettivi", "true", "obiettivi"},
+        String[][] asked = {{"obiettivi", "true", "obiettivi"},
                 {"settimana", "true", "settimana"}, {"correggi", BodyPages.Food.RISO.toString(), "fix-" + BodyPages.Food.RISO}};
         for (String[] one : asked) {
             HomePages home = new HomePages();
@@ -208,6 +219,10 @@ class TheHomeHoldsTheMonitorTest {
             assertThat(TheWeightSheetComesBackAsTypedTest.opening(TheWeightSheetComesBackAsTypedTest.sheet(main, one[2])))
                     .as("?%s sulla home", one[0]).contains(" open").contains("data-sheet-autoopen=\"1\"");
         }
+        // ?pasto apre la piega del pasto del monitor, che sulla home è dove un pasto si registra (27/09).
+        String meal = new HomePages().render(Map.of(), "pasto", "true");
+        assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(meal,
+                "<details class=\"meal-log\" id=\"pasto\""))).as("?pasto sulla home").contains(" open");
 
         String monitor = monitor(new HomePages().render(Map.of()));
         assertThat(monitor).contains("href=\"/dashboard?settimana=true#settimana\"")
@@ -257,11 +272,12 @@ class TheHomeHoldsTheMonitorTest {
 
     /**
      * Senza pasti, la frase dice dove sta il comando: su {@code /diet} è «Aggiungi un pasto» in cima alla pagina,
-     * sulla home è il {@code +} della riga «Alimentazione», subito sopra. Visto sul banco il 27/09: la home diceva
-     * «con il comando in cima alla pagina», e in cima alla home non c'è.
+     * sulla home è «Registra un pasto», la piega in fondo alle cifre subito sopra (fino al 27/09 il {@code +} della
+     * riga «Alimentazione»). Visto sul banco il 27/09: la home diceva «con il comando in cima alla pagina», e in cima
+     * alla home non c'è.
      */
     @Test
-    @DisplayName("senza pasti, sulla home la frase indica il + qui sopra, non un comando in cima alla pagina")
+    @DisplayName("senza pasti, sulla home la frase indica «Registra un pasto» qui sopra, non un comando in cima alla pagina")
     void theEmptyDaySaysWhereTheCommandIs() throws Exception {
         HomePages home = new HomePages();
         when(home.nutrition.today(BodyPages.ATHLETE)).thenReturn(new app.hybrx.dto.NutritionDay(BodyPages.NOW.today(),
@@ -269,7 +285,7 @@ class TheHomeHoldsTheMonitorTest {
 
         String meals = TemplatePages.element(home.render(Map.of()), "<section class=\"nutrition-meals\"");
 
-        assertThat(meals).contains("Niente registrato oggi.").contains("con il + di «Alimentazione», qui sopra")
+        assertThat(meals).contains("Niente registrato oggi.").contains("con «Registra un pasto», qui sopra")
                 .doesNotContain("in cima alla pagina");
         String diet = TemplatePages.element(BodyPages.render("diet/index", emptyDiet()), "<section class=\"nutrition-meals\"");
         assertThat(diet).contains("in cima alla pagina");

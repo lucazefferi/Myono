@@ -1612,7 +1612,9 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
 (DECISIONI 2026-09-26 (10) e (11), «Dopo le verifiche»).
 - ~~**S6-D1, la porta del cibo sulla home**~~: decisa da Luca il 27/09, *«E rimetti il monitor nutrizionale
   esteso in homepage»*: il monitor intero su tutte e due le pagine (DECISIONI 2026-09-27 (8)). Sopra al monitor
-  della home resta la riga «Alimentazione», senza la cifra: porta a `/diet` e il `+` apre il foglio del pasto.
+  della home resta la riga «Alimentazione», senza la cifra: porta a `/diet`. Il `+` che apriva il foglio del
+  pasto se n'è andato lo stesso giorno: *«Registra un pasto deve rimanere in home col monitor come era prima»*, la
+  piega in fondo alle cifre (DECISIONI 2026-09-27 (8), «Registra un pasto»).
 - **S6-D2, «Alimentazione»** come nome di `/diet`, e «Pasti e scheda alimentare» nel cassetto (Luca). *Se non
   si fa:* restano questi; «Scheda alimentare» non diceva più cosa c'è nella pagina.
 - **S6-D3, «Monitoraggio peso»** resta il nome di `/weight` (il mock dice «Peso»; Luca). *Se non si fa:* il nome

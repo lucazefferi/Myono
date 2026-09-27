@@ -128,8 +128,10 @@ class AMealIsASheetTest {
 
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "x"))
                 .redirect()).isEqualTo("/diet#pasti");
+        // Dalla home, sulla piega del pasto del monitor, dove il parere arriva (27/09: «Registra un pasto» è di
+        // nuovo nel monitor della home, TheMealLogIsInTheMonitorTest).
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "x")
-                .param("back", "/dashboard")).redirect()).isEqualTo("/dashboard#pasti");
+                .param("back", "/dashboard")).redirect()).isEqualTo("/dashboard#pasto");
     }
 
     @Test

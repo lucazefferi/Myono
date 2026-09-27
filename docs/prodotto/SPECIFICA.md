@@ -466,6 +466,14 @@ informativo senza vendor lock-in.
 > del pasto sulla home. Senza script i comandi del monitor della home tornano sulla home (`?pasto`, `?obiettivi`,
 > `?settimana`, `?correggi=id`).
 
+> **[v4.48] (2026-09-27)** Superato il `+` della nota v4.44 qui sopra (Luca: *«Registra un pasto deve rimanere in
+> home col monitor come era prima»*): **sulla home il pasto si registra dentro al monitor, come prima del 26/09**,
+> in una piega «+ Registra un pasto» in fondo alla carta delle cifre, che si apre sul posto con una riga sola - la
+> macchina fotografica, la casella (la foto scelta nel segnaposto, la X grigia che la toglie), l'invio - e si apre
+> da sola con un rifiuto o con il parere sul piatto appena registrato, che sulla home sta lì. La riga
+> «Alimentazione» non ha più il `+` e porta a `/diet`; sulla home non c'è il foglio del pasto, e `?pasto` apre la
+> piega. Su `/diet` il foglio resta: la piega e il foglio sono lo stesso modulo.
+
 ### RF-10 — Chat AI
 
 - Interfaccia chat nella dashboard e in pagina dedicata: input testuale + pulsante di
@@ -679,6 +687,10 @@ informativo senza vendor lock-in.
   > stesso segno (`?auto=true`), e il server guarda di nuovo se è ancora da scrivere prima di pagarlo. Diceva
   > (v4.33) che chi non apre «Alimentazione» non lo paga: chi apre la home, ora, lo paga una volta al giorno,
   > com'era prima del 26/09 (`docs/DECISIONI.md`, 2026-09-27 (8)).
+  > **[v4.48] (2026-09-27)** Sulla home **un pasto non si scrive in un foglio**: si scrive nella piega «+ Registra
+  > un pasto» in fondo alle cifre del monitor, come prima del 26/09, e lì arrivano il rifiuto e il parere sul piatto
+  > (RF-09); il `+` della porta, che apriva il foglio, non c'è più. Su `/diet` il pasto resta un foglio, con lo stesso
+  > modulo (`docs/DECISIONI.md`, 2026-09-27 (8), «Registra un pasto»).
 - **Quattro barre sull'obiettivo del giorno**: le calorie e i tre macronutrienti, ognuna con il suo
   numero («521 / 2300 kcal», «120 / 300 g»). Nessuna barra prima del primo pasto del giorno.
   > **[v4.15] (2026-09-25)** Erano tre, i soli macronutrienti. **La barra delle calorie** è nuova, sopra
@@ -2676,11 +2688,11 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/privacy-policy` | legal/privacy | Informativa, collegata da dove si dà il consenso | pubblico |
 | `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua | pubblico |
 | **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: corpo, discipline, obiettivi, foto, prima scheda | USER |
-| `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), sette giorni, volume, note | USER |
+| `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), **[v4.44]** il monitor del cibo, **[v4.48]** con il pasto nella piega in fondo alle cifre (`?pasto` apre la piega), sette giorni, volume, note | USER |
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
 | `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi. **[v4.37]** `/chat?nuova=true` apre una conversazione nuova (`/chat` apre la più recente); in fondo le dieci più recenti | USER (owner) |
-| **[v1.1]** `/nutrition` | fragments/nutrition-card | Solo `POST`: un pasto, la sua correzione e cancellazione, gli obiettivi. **[v4.33]** Risponde con il monitor di `/diet`, o con la porta della home (`back=/dashboard`); **[v4.44]** dal 27/09 con il monitor della pagina da cui arriva, `/diet` o la home (`back=/dashboard` su ogni modulo del monitor della home); un rifiuto con script entra nel foglio (`HX-Retarget`), senza script torna alla pagina con il foglio aperto | USER |
+| **[v1.1]** `/nutrition` | fragments/nutrition-card | Solo `POST`: un pasto, la sua correzione e cancellazione, gli obiettivi. **[v4.33]** Risponde con il monitor di `/diet`, o con la porta della home (`back=/dashboard`); **[v4.44]** dal 27/09 con il monitor della pagina da cui arriva, `/diet` o la home (`back=/dashboard` su ogni modulo del monitor della home); un rifiuto con script entra nel foglio (`HX-Retarget`), senza script torna alla pagina con il foglio aperto; **[v4.48]** sulla home il pasto è la piega del monitor: il rifiuto entra lì, e un pasto riuscito senza script torna a `/dashboard#pasto`, dove sta il parere | USER |
 | **[v1.1]** `/diet` | diet/* | **[v4.33]** «Alimentazione»: il monitor di oggi (pasti, parere, obiettivi, sette giorni) e sotto il piano del nutrizionista; `?pasto`, `?correggi=id`, `?obiettivi`, `?settimana`, `?scheda` aprono i fogli. Diceva «scritta dal coach»: la scheda è quella del nutrizionista, trascritta | USER |
 | **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», e «Me la scrive Hybrx»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto | USER (owner) |
 | **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti». **[v4.31]** `?inserisci` apre il foglio «Inserisci attività manualmente» | USER (owner) |

@@ -1786,7 +1786,8 @@
     if (analyse) {
       analyse.hidden = names.length === 0;
       // E «Registra» gli lascia il posto: nel foglio del pasto il salva pieno e' uno alla volta
-      // (26/09, taglio 6). Senza script resta «Registra», che manda anche la foto.
+      // (26/09, taglio 6). Senza script resta «Registra», che manda anche la foto. Nella piega della
+      // home (27/09) non c'e' «Registra»: la freccia resta sulla riga e «Analizza foto» va sotto.
       var send = form.querySelector('.meal-log-save');
       if (send) send.hidden = names.length > 0;
     }
@@ -1826,9 +1827,10 @@
 /* ---------------------------------------------------------------------------
  * Il cibo di oggi dopo uno scambio (26/09, taglio 6).
  *
- * Il pasto, la correzione e gli obiettivi si scrivono in un foglio, e HTMX risponde in due modi:
+ * Il pasto, la correzione e gli obiettivi si scrivono in un foglio (il pasto, sulla home, nella piega
+ * del monitor: dal 27/09 lo stesso modulo), e HTMX risponde in due modi:
  *
- *  - RIFIUTATO: la sola frase, dentro al posto dell'errore di quel foglio (HX-Retarget su
+ *  - RIFIUTATO: la sola frase, dentro al posto dell'errore di quel foglio o della piega (HX-Retarget su
  *    #pasto-error, #fix-…-error, #obiettivi-error). Il foglio non si scambia - il testo e la foto
  *    restano - quindi il salva direbbe «Salvataggio…» per sempre: la regola di casa lo mette al submit
  *    e nessuno lo toglie, perche' e' pensata per moduli che navigano (critica della pagina, E1). Qui
@@ -1855,7 +1857,7 @@
     var where = event.target;
     if (!(where instanceof HTMLElement)) return;
 
-    if (/-error$/.test(where.id) && where.closest('dialog')) {
+    if (/-error$/.test(where.id) && where.closest('dialog, details.meal-log')) {
       var form = where.closest('form');
       if (form) {
         form.querySelectorAll('[data-sheet-save].is-saving').forEach(function (save) {
