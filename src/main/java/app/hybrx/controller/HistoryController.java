@@ -1,6 +1,7 @@
 package app.hybrx.controller;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.format.annotation.DateTimeFormat;
@@ -10,8 +11,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.hybrx.dto.AthleteEventView;
+import app.hybrx.dto.InjuryTyped;
 import app.hybrx.dto.Pages;
+import app.hybrx.dto.RecordForm;
+import app.hybrx.dto.RecordRow;
+import app.hybrx.model.RecordArea;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.AthleteResultService;
@@ -27,6 +34,17 @@ import app.hybrx.service.HistoryAndRecordsService;
  * {@code /sessions}, e si è solo spostata nel menu: un secondo elenco delle stesse sedute sotto un
  * indirizzo nuovo sarebbe il difetto già riferito una volta come <i>«questa schermata è un casino,
  * ripete le stesse cose»</i>. Ciò che cambia è dove la si trova, non cosa mostra.
+ *
+ * <p><b>Senza script si scrive come con lo script</b> (27/09, taglio 8, D3). Le righe e i «+» erano
+ * bottoni che aprivano un foglio solo con lo script: senza, le tre pagine si leggevano e basta. Adesso
+ * sono collegamenti, e il server manda aperto il foglio chiesto dall'indirizzo ({@code openSheet}, uno
+ * per volta) - {@code ?risultato=}, {@code ?infortunio=}, {@code ?aperta=&riga=}, {@code ?aggiungi} -
+ * come {@code /sessions?inserisci} e i fogli del taglio 6. Un valore che non è su questa pagina, o non si
+ * legge, non apre niente e non rompe niente: letti come testo, niente 400.
+ *
+ * <p><b>E ogni invio torna dove è partito</b>: alla stessa pagina dell'elenco (i moduli rimandano
+ * {@code p}), e un rifiuto nel suo foglio con la frase e quello che si era scritto. Tornavano alla prima
+ * pagina, o in silenzio (D4, D5, D6, E5).
  */
 @Controller
 public class HistoryController {
@@ -48,18 +66,27 @@ public class HistoryController {
         this.athlete = athlete;
     }
 
+    /** Nessun foglio aperto: una parola sola, perché il foglio delle date guarda se il server ha deciso. */
+    private static final String NO_SHEET = "";
+
     /**
      * Le gare e i test conclusi, con il loro risultato quando c'è.
      *
      * <p>Solo quelli <b>passati</b>: le date che devono ancora arrivare stanno sul calendario e
      * sulla pagina del programma, che è dove si guarda cosa c'è davanti. Uno storico che mostra
      * anche il futuro non è uno storico.
+     *
+     * @param risultato {@code ?risultato=<id>}: il foglio di quella gara arriva aperto, se è su questa
+     *     pagina - il tocco sulla riga senza script, e un risultato o una correzione respinti
+     * @param aggiungi {@code ?aggiungi}: il foglio «Fissa una gara o un evento» arriva aperto, dal «+»
+     *     senza script e dopo un rifiuto
      */
     @GetMapping("/storico/gare")
-    public String races(@RequestParam(required = false) UUID risultato,
-            @RequestParam(required = false, name = "p") Integer page, Model model) {
+    public String races(@RequestParam(required = false) String risultato,
+            @RequestParam(required = false) String aggiungi,
+            @RequestParam(required = false, name = "p") String page, Model model) {
         UUID userId = currentUser.get().id();
-        int wanted = Pages.within(page);
+        int wanted = Pages.read(page);
         var past = events.pastRaces(userId, wanted, HistoryAndRecordsService.A_PAGE);
         // Una pagina oltre la fine e' un indirizzo vecchio, non un errore: si torna alla prima.
         if (past.isEmpty() && wanted > 0) {
@@ -70,9 +97,17 @@ public class HistoryController {
         // Una query per la pagina, non una per riga - e adesso per le dieci righe della pagina,
         // non per tutto lo storico.
         model.addAttribute("results", results.byEvent(userId,
-                past.stream().map(app.hybrx.dto.AthleteEventView::id).toList()));
-        model.addAttribute("resultOpen", risultato);
+                past.stream().map(AthleteEventView::id).toList()));
         pager(model, wanted, events.pastRaceCount(userId));
+        // Il foglio delle date sa da dove parte: il salvataggio torna qui (D2), e la sua X senza
+        // script e' un collegamento a questa pagina.
+        model.addAttribute("eventFrom", "storico");
+        model.addAttribute("eventSheetClose", "/storico/gare");
+        String opened = past.stream().map(race -> race.id().toString())
+                .filter(id -> id.equals(risultato)).findFirst()
+                .map(id -> "race-" + id)
+                .orElse(aggiungi != null ? "event-sheet" : NO_SHEET);
+        model.addAttribute("openSheet", opened);
         return "history/races";
     }
 
@@ -88,17 +123,24 @@ public class HistoryController {
         model.addAttribute("pageSize", HistoryAndRecordsService.A_PAGE);
     }
 
-    /** I record: calcolati dove si può, dichiarati dove l'applicazione non ha visto niente. */
+    /**
+     * I record: calcolati dove si può, dichiarati dove l'applicazione non ha visto niente.
+     *
+     * @param riga {@code ?aperta=<area>&riga=<n>}: il foglio della riga n di quella carta arriva aperto
+     * @param aggiungi {@code ?aggiungi}: il foglio «Aggiungi un record a mano» arriva aperto
+     */
     @GetMapping("/storico/record")
     public String records(@RequestParam(required = false) String aperta,
-            @RequestParam(required = false, name = "p") Integer page, Model model) {
+            @RequestParam(required = false, name = "p") String page,
+            @RequestParam(required = false) String riga,
+            @RequestParam(required = false) String aggiungi, Model model) {
         var onScreen = history.recordsPage(currentUser.get().id(), athlete.now().zone(),
-                aperta, page == null ? 0 : page);
+                aperta, Pages.read(page));
         model.addAttribute("records", onScreen.rows());
         model.addAttribute("recordTotal", onScreen.total());
         model.addAttribute("page", onScreen.page());
         model.addAttribute("pageSize", HistoryAndRecordsService.A_PAGE);
-        model.addAttribute("areas", app.hybrx.model.RecordArea.values());
+        model.addAttribute("areas", RecordArea.values());
         // Quale carta si riapre: quella su cui si è appena salvato, e nessun'altra. Senza, si torna
         // qui con tutte le aree chiuse e la correzione appena fatta è sotto a una piega — cioè, per
         // chi guarda, un salvataggio che non è successo. È il difetto riferito come «se tocco la
@@ -107,47 +149,120 @@ public class HistoryController {
         // Un valore che non è un'area non apre niente e non rompe niente: passa da RecordArea.from,
         // che risponde OTHER a tutto quello che non riconosce, e solo ciò che torna identico a sé
         // stesso arriva alla pagina.
-        model.addAttribute("open", app.hybrx.model.RecordArea.from(aperta).id().equals(aperta)
-                ? aperta : null);
+        String open = RecordArea.from(aperta).id().equals(aperta) ? aperta : null;
+        model.addAttribute("open", open);
+        model.addAttribute("openSheet", aggiungi != null ? "rec-add"
+                : recordSheet(onScreen.rows(), open, riga, model.getAttribute("recordTyped")));
         return "history/records";
+    }
+
+    /**
+     * Il foglio di una riga dei record da aprire, o nessuno.
+     *
+     * <p>Dopo un rifiuto <b>per nome</b>, quello che il modulo ha mandato: la palestra è ordinata per
+     * carico, e un massimale rilevato fra la resa e l'invio sposta le righe - riaperto per posizione, il
+     * foglio sarebbe quello di un altro esercizio (critica al piano, E9). Senza un rifiuto, la riga
+     * chiesta dall'indirizzo, se c'è.
+     */
+    private static String recordSheet(java.util.Map<RecordArea, List<RecordRow>> rows, String area,
+            String riga, Object typed) {
+        if (area == null) {
+            return typed instanceof RecordForm.Refused refused && refused.isForTheNewOne() ? "rec-add" : NO_SHEET;
+        }
+        List<RecordRow> shown = rows.getOrDefault(RecordArea.from(area), List.of());
+        if (typed instanceof RecordForm.Refused refused) {
+            if (refused.isForTheNewOne()) {
+                return "rec-add";
+            }
+            for (int i = 0; i < shown.size(); i++) {
+                if (refused.isFor(area, shown.get(i).name())) {
+                    return "rec-" + area + "-" + i;
+                }
+            }
+            return NO_SHEET;
+        }
+        int at = Pages.read(riga);
+        return riga != null && at < shown.size() ? "rec-" + area + "-" + at : NO_SHEET;
     }
 
     /**
      * Ne corregge uno scritto a mano.
      *
      * <p>Chiesto così: <i>«pennina per modificarlo, se faccio un nuovo record devo poterlo
-     * scrivere»</i>. Nessun campo può rifiutare il modulo: ogni numero arriva come testo e
-     * «illeggibile» vuol dire «non l'ha detto», esattamente come nel modulo che lo crea.
+     * scrivere»</i>. Un campo che non ha la sua forma, o il numero che manca, rifiutano il modulo e non
+     * scrivono niente: il foglio torna com'era scritto, con la frase (taglio 8, E6). Era «illeggibile
+     * vuol dire non l'ha detto», e «1.0» nelle ore scriveva 0:30:00.
      */
     @PostMapping("/storico/record/{recordId}")
     public String rewrite(@PathVariable UUID recordId,
             @RequestParam(required = false) String area,
             @RequestParam(required = false) String label,
             @RequestParam(required = false) String distance,
-            @RequestParam(required = false) String value,
+            @RequestParam(required = false) String load,
+            @RequestParam(required = false) String metres,
             @RequestParam(required = false) String hours,
             @RequestParam(required = false) String minutes,
             @RequestParam(required = false) String seconds,
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn) {
-        history.rewrite(currentUser.get().id(), recordId, label, distance, value,
-                hours, minutes, seconds, achievedOn);
-        return backToTheArea(area);
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn,
+            @RequestParam(required = false) String riga,
+            @RequestParam(required = false) String p,
+            RedirectAttributes redirect) {
+        RecordForm typed = new RecordForm(area, label, distance, load, metres, hours, minutes, seconds,
+                achievedOn);
+        var outcome = history.rewrite(currentUser.get().id(), recordId, typed);
+        return answer(outcome, typed, riga, p, redirect);
     }
 
+    /**
+     * Ne scrive uno a mano, dal foglio «+» o dal foglio di un record calcolato.
+     *
+     * <p>Il carico e la distanza hanno due nomi, {@code load} e {@code metres}: si chiamavano tutti e due
+     * {@code value}, e dal «+» partivano tutti e due - Spring li univa con la virgola, e un nuoto da
+     * 1500 m si salvava 0,15 m (critica al piano, E1). Un rifiuto torna nel foglio da cui si è partiti -
+     * quello della riga ({@code riga}) o quello d'aggiunta - con la frase e i valori (D4).
+     */
     @PostMapping("/storico/record")
     public String declare(@RequestParam(required = false) String area,
             @RequestParam(required = false) String label,
             @RequestParam(required = false) String distance,
-            @RequestParam(required = false) String value,
+            @RequestParam(required = false) String load,
+            @RequestParam(required = false) String metres,
             @RequestParam(required = false) String hours,
             @RequestParam(required = false) String minutes,
             @RequestParam(required = false) String seconds,
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn) {
-        history.declare(currentUser.get().id(), area, label, distance, value,
-                hours, minutes, seconds, achievedOn);
-        return backToTheArea(area);
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn,
+            @RequestParam(required = false) String riga,
+            @RequestParam(required = false) String p,
+            RedirectAttributes redirect) {
+        RecordForm typed = new RecordForm(area, label, distance, load, metres, hours, minutes, seconds,
+                achievedOn);
+        var outcome = history.declare(currentUser.get().id(), typed);
+        return answer(outcome, typed, riga, p, redirect);
+    }
+
+    /**
+     * La risposta a un salvataggio di un record, in un posto solo per i due indirizzi: salvato, si torna
+     * alla carta e alla pagina; respinto, al foglio da cui si è partiti, con la frase e i valori.
+     */
+    private static String answer(HistoryAndRecordsService.RecordOutcome outcome, RecordForm typed,
+            String riga, String p, RedirectAttributes redirect) {
+        String area = typed.area();
+        int page = Pages.read(p);
+        String sentence = outcome.sentence(RecordArea.from(area));
+        if (sentence == null) {
+            return backToTheArea(area, page);
+        }
+        boolean fromARow = riga != null && knownArea(area);
+        redirect.addFlashAttribute("recordTyped",
+                new RecordForm.Refused(fromARow ? typed.label() : null, sentence, typed.forTheFlash()));
+        if (!fromARow) {
+            return "redirect:/storico/record?aggiungi=true#rec-add";
+        }
+        int row = Pages.read(riga);
+        return "redirect:/storico/record?aperta=" + area + (page > 0 ? "&p=" + page : "")
+                + "&riga=" + row + "#rec-" + area + "-" + row;
     }
 
     /**
@@ -160,31 +275,47 @@ public class HistoryController {
     @PostMapping("/storico/record/elimina")
     public String forget(@RequestParam(required = false) UUID recordId,
             @RequestParam(required = false) String area,
-            @RequestParam(required = false) String label) {
+            @RequestParam(required = false) String label,
+            @RequestParam(required = false) String p) {
         history.forget(currentUser.get().id(), recordId, area, label);
-        return backToTheArea(area);
+        return backToTheArea(area, Pages.read(p));
     }
 
     /**
-     * Torna ai record con aperta la carta su cui si è appena lavorato.
+     * Torna ai record con aperta la carta su cui si è appena lavorato, alla pagina da cui si è partiti.
      *
      * <p>L'area arriva da un campo nascosto del modulo, cioè da fuori: non viene interpolata in
      * niente, si confronta con le aree vere e quello che non è una di loro non torna. Un solo
      * posto, perché le tre strade che finiscono qui — scriverne uno, correggerne uno, toglierne
-     * uno — devono riaprire la stessa carta o la pagina si comporta in tre modi diversi.
+     * uno — devono riaprire la stessa carta o la pagina si comporta in tre modi diversi. La pagina
+     * perché dalla seconda si tornava alla prima, dove la riga appena scritta non c'è (taglio 8, E5).
      */
-    private static String backToTheArea(String area) {
-        return app.hybrx.model.RecordArea.from(area).id().equals(area)
-                ? "redirect:/storico/record?aperta=" + area
+    private static String backToTheArea(String area, int page) {
+        return knownArea(area)
+                ? "redirect:/storico/record?aperta=" + area + (page > 0 ? "&p=" + page : "")
+                        + "#rec-card-" + area
                 : "redirect:/storico/record";
+    }
+
+    private static boolean knownArea(String area) {
+        return RecordArea.from(area).id().equals(area);
     }
 
     // ------------------------------------------------------------- gli infortuni
 
+    /**
+     * Gli infortuni, dal più recente.
+     *
+     * @param infortunio {@code ?infortunio=<id>}: il foglio di quell'infortunio arriva aperto, se è su
+     *     questa pagina
+     * @param aggiungi {@code ?aggiungi}: il foglio «Aggiungi un infortunio» arriva aperto
+     */
     @GetMapping("/storico/infortuni")
-    public String injuries(@RequestParam(required = false, name = "p") Integer page, Model model) {
+    public String injuries(@RequestParam(required = false, name = "p") String page,
+            @RequestParam(required = false) String infortunio,
+            @RequestParam(required = false) String aggiungi, Model model) {
         UUID userId = currentUser.get().id();
-        int wanted = Pages.within(page);
+        int wanted = Pages.read(page);
         var rows = history.injuries(userId, wanted);
         if (rows.isEmpty() && wanted > 0) {
             wanted = 0;
@@ -192,26 +323,38 @@ public class HistoryController {
         }
         model.addAttribute("injuries", rows);
         pager(model, wanted, history.injuryCount(userId));
+        String opened = HistoryAndRecordsService.onThePage(rows, infortunio)
+                .map(id -> "inj-" + id)
+                .orElse(aggiungi != null ? "inj-add" : NO_SHEET);
+        model.addAttribute("openSheet", opened);
         return "history/injuries";
     }
 
     /**
-     * Ne scrive uno nuovo. Con {@value HistoryAndRecordsService#MOST_OPEN_INJURIES} già aperti la
-     * pagina dice perché non l'ha scritto, invece di tornare come se niente fosse.
+     * Ne scrive uno nuovo.
+     *
+     * <p>Un rifiuto dice perché - {@value HistoryAndRecordsService#MOST_OPEN_INJURIES} già aperti, o il
+     * nome e il giorno che mancano - <b>dentro al foglio</b>, che torna aperto con quello che si era
+     * scritto (taglio 8, D5): un nome di soli spazi tornava sulla pagina senza una parola, e con dieci
+     * aperti la frase stava in cima alla pagina con il foglio chiuso e i campi vuoti.
      */
     @PostMapping("/storico/infortuni")
     public String hurt(@RequestParam(required = false) String name,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startedOn,
             @RequestParam(required = false) String note,
-            org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
+            RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
-        if (!history.hasRoomForAnOpenInjury(userId)) {
-            redirect.addFlashAttribute("injuryError", "injuries.error.full");
-        } else {
-            history.hurt(userId, name, startedOn, note);
+        boolean room = history.hasRoomForAnOpenInjury(userId);
+        if (room && history.hurt(userId, name, startedOn, note).isPresent()) {
+            return "redirect:/storico/infortuni#elenco";
         }
-        return "redirect:/storico/infortuni";
+        // Senza posto, o il nome e il giorno che mancano. Il tetto si guarda anche dopo: un decimo
+        // scritto in un'altra scheda fra le due letture e' «pieno», non «manca il nome».
+        String why = room && history.hasRoomForAnOpenInjury(userId)
+                ? "injuries.error.incomplete" : "injuries.error.full";
+        redirect.addFlashAttribute("injuryTyped", InjuryTyped.added(why, name, startedOn, note));
+        return "redirect:/storico/infortuni?aggiungi=true#inj-add";
     }
 
     /**
@@ -225,26 +368,47 @@ public class HistoryController {
      * {@code LocalDate.now()}: il server sta in un fuso che non è il suo, e alle 23:30 di Roma per
      * chi è a New York è ancora il giorno prima. È la regola dell'orologio letto una volta sola per
      * richiesta, e questo metodo l'aveva già violata una volta prima di essere riletto.
+     *
+     * <p>Un rifiuto - riaprirlo passerebbe i dieci aperti, o il giorno viene prima dell'inizio - riapre
+     * il foglio di quell'infortunio con la frase e il giorno scritto (taglio 8, D5 e D6): il giorno
+     * prima dell'inizio non diceva niente, e su un infortunio guarito lo riapriva in silenzio.
      */
     @PostMapping("/storico/infortuni/{injuryId}/resolved")
     public String healed(@PathVariable UUID injuryId,
             @RequestParam(required = false) String resolved,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate resolvedOn,
-            org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
+            @RequestParam(required = false) String p,
+            RedirectAttributes redirect) {
         boolean ticked = resolved != null;
-        boolean done = history.healed(currentUser.get().id(), injuryId,
+        int page = Pages.read(p);
+        var outcome = history.healed(currentUser.get().id(), injuryId,
                 ticked ? (resolvedOn == null ? athlete.now().today() : resolvedOn) : null);
-        if (!done && !ticked) {
-            // Riaprirlo avrebbe passato i dieci aperti: lo si dice, come per uno nuovo.
-            redirect.addFlashAttribute("injuryError", "injuries.error.full");
+        String why = switch (outcome) {
+            case FULL -> "injuries.error.full";
+            case BEFORE_START -> "injuries.error.beforeStart";
+            case DONE, NOT_FOUND -> null;
+        };
+        if (why == null) {
+            return backToTheInjuries(page);
         }
-        return "redirect:/storico/infortuni";
+        redirect.addFlashAttribute("injuryTyped", InjuryTyped.ofRow(injuryId, why, resolvedOn));
+        return "redirect:/storico/infortuni?infortunio=" + injuryId + (page > 0 ? "&p=" + page : "")
+                + "#inj-" + injuryId;
     }
 
     @PostMapping("/storico/infortuni/{injuryId}/delete")
-    public String forgetInjury(@PathVariable UUID injuryId) {
+    public String forgetInjury(@PathVariable UUID injuryId,
+            @RequestParam(required = false) String p) {
         history.forgetInjury(currentUser.get().id(), injuryId);
-        return "redirect:/storico/infortuni";
+        return backToTheInjuries(Pages.read(p));
+    }
+
+    /**
+     * Agli infortuni, alla pagina da cui si è premuto e all'elenco: tornava alla prima, in cima - <i>«quando
+     * elimino qualcosa non deve riportarmi in cima alla schermata»</i> (taglio 8, E5).
+     */
+    private static String backToTheInjuries(int page) {
+        return "redirect:/storico/infortuni" + (page > 0 ? "?p=" + page : "") + "#elenco";
     }
 }

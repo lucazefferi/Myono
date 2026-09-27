@@ -41,6 +41,8 @@
     */-->
     <th:block th:each="area : ${areas}">
         <details class="card card-fold record-card" th:if="${records.containsKey(area)}"
+                 th:id="'rec-card-' + ${area.id()}"
+                 th:with="qui=${area.id() == open} ? ${page} : 0"
                  th:attr="open=${open != null and open == area.id()} ? 'open' : null">
             <summary class="record-card-open">
                 <span class="card-title-row">
@@ -61,10 +63,16 @@
                      succede in silenzio. Il #{...} risolto in una variabile e mai annidato dentro
                      agli argomenti di un altro #{...}: e' la prima trappola di CLAUDE.md, e tronca
                      la pagina con stato 200. */-->
+                <!--/* `typed`: quello che si era scritto in QUESTO foglio e il server ha respinto, legato
+                     per area e per nome della riga - mai per posizione, che una sincronizzazione fra la
+                     resa e l'invio sposta (taglio 8, critica al piano E9). */-->
                 <li class="record-tile" th:each="row, st : ${records.get(area)}"
                     th:with="visto=${row.labelKey() != null}
                              ? #{${row.labelKey()}} : ${row.label()},
-                             foglio='rec-' + ${area.id()} + '-' + ${st.index}">
+                             foglio='rec-' + ${area.id()} + '-' + ${st.index},
+                             apre=${openSheet == 'rec-' + area.id() + '-' + st.index},
+                             typed=${recordTyped != null and recordTyped.isFor(area.id(), row.name())}
+                                   ? ${recordTyped} : null">
 
                     <!--/*
                       ---------- la tessera, e il foglio che apre ----------
@@ -78,8 +86,13 @@
                       FUORI dal bottone - un bottone dentro a un bottone non e' markup valido, e un
                       <form> dentro a un altro elemento interattivo e' la trappola gia' pagata con
                       il "rimuovi esercizio" che salvava l'esercizio.
+
+                      UN COLLEGAMENTO e non un bottone (taglio 8, D3): con lo script apre il foglio qui,
+                      senza porta a ?aperta=&riga=, e il server lo manda aperto. Da bottone, senza
+                      script la pagina si leggeva e basta.
                     */-->
-                    <button class="record-open" type="button" th:attr="data-sheet-open=${foglio}">
+                    <a class="record-open" th:attr="data-sheet-open=${foglio}"
+                       th:href="@{/storico/record(aperta=${area.id()}, p=${qui}, riga=${st.index})} + '#' + ${foglio}">
                         <span class="record-head">
                             <span class="record-what" th:text="${visto}">Panca piana</span>
                             <!--/* La data sotto al nome, piccola e a sinistra. E' il giorno in cui
@@ -93,7 +106,7 @@
                                            : #{records.recordedOn.unknown}">2 SET 2026</span>
                         </span>
                         <span class="record-time" th:text="${row.value()}">110 kg</span>
-                    </button>
+                    </a>
 
                     <!--/*
                       LA X SULLA TESSERA, allineata al nome e al numero.
@@ -109,6 +122,7 @@
                                th:if="${row.hasMine()}" th:value="${row.mine().id()}">
                         <input type="hidden" name="area" th:value="${area.id()}">
                         <input type="hidden" name="label" th:value="${row.name()}">
+                        <input type="hidden" name="p" th:value="${qui}">
                         <button class="orb-x" type="submit"
                                 th:attr="data-confirm=#{records.drop.confirm(${visto})},
                                          aria-label=#{records.drop}">
@@ -134,7 +148,9 @@
                       mano a quella calcolata, e non sono qualcosa che si ribatte.
                     */-->
                     <dialog class="checkin-dialog" th:id="${foglio}"
-                            th:attr="aria-label=${visto}">
+                            th:attr="aria-label=${visto}, open=${apre} ? 'open' : null,
+                                     data-sheet-autoopen=${apre} ? '1' : null,
+                                     data-sheet-autoopen-drop=${apre} ? 'riga' : null">
                         <form class="record-edit-form checkin-form" method="post"
                               th:action="${row.hasMine()}
                                          ? @{'/storico/record/' + ${row.mine().id()}}
@@ -145,42 +161,64 @@
                                        th:text="#{'records.area.' + ${area.id()}}">Gym</p>
                                     <h2 th:text="${visto}">Panca piana</h2>
                                 </div>
-                                <button class="orb-x" type="button" data-sheet-close
-                                        th:attr="aria-label=#{records.edit.close}">
+                                <a class="orb-x" data-sheet-close
+                                   th:href="@{/storico/record(aperta=${area.id()}, p=${qui})} + '#rec-card-' + ${area.id()}"
+                                   th:attr="aria-label=#{records.edit.close}">
                                     <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                                </button>
+                                </a>
                             </header>
 
                             <div class="record-sheet-body">
+                                <!--/* Respinto: la frase in cima al foglio, e i campi com'erano scritti
+                                     (taglio 8, D4). Spariva in silenzio. */-->
+                                <p class="alert alert-error" role="alert" data-arrive-here th:if="${typed != null}"
+                                   th:text="#{${typed.error()}}">Something needs changing.</p>
                                 <input type="hidden" name="area" th:value="${area.id()}">
                                 <input type="hidden" name="label" th:value="${row.name()}">
+                                <!--/* La riga e la pagina da cui si parte: un rifiuto torna a questo foglio,
+                                     e un salvataggio a questa pagina della carta (E5). */-->
+                                <input type="hidden" name="riga" th:value="${st.index}">
+                                <input type="hidden" name="p" th:value="${qui}">
                                 <input type="hidden" name="distance"
                                        th:if="${!area.fixedLabels().isEmpty()}"
                                        th:value="${row.name()}">
 
+                                <!--/* Le tre caselle del tempo con la forma del server (time-box ::
+                                     formBox), e il numero con il suo nome - load o metres - e la sua
+                                     forma: RecordForm, lo stesso lettore del «+». */-->
                                 <th:block th:if="${area.measure().name() == 'TIME'}">
                                     <label th:for="${foglio} + '-h'"
                                            th:text="#{records.field.time}">Your time</label>
-                                    <div class="record-hms">
-                                        <span th:replace="~{fragments/time-box :: box('hours', ${foglio} + '-h', #{unit.hours}, ${row.hasMine()} ? ${row.mine().hours()} : null, #{records.field.hours}, 24)}"></span>
-                                        <span th:replace="~{fragments/time-box :: box('minutes', null, #{unit.minutes}, ${row.hasMine()} ? ${row.mine().minutes()} : null, #{records.field.minutes}, 59)}"></span>
-                                        <span th:replace="~{fragments/time-box :: box('seconds', null, #{unit.seconds}, ${row.hasMine()} ? ${row.mine().seconds()} : null, #{records.field.seconds}, 59)}"></span>
-                                    </div>
+                                    <div class="record-hms"
+                                         th:insert="~{history/records :: timeBoxes(${foglio} + '-h',
+                                                 ${typed != null} ? ${typed.form().hours()} : (${row.hasMine()} ? ${row.mine().hours()} : null),
+                                                 ${typed != null} ? ${typed.form().minutes()} : (${row.hasMine()} ? ${row.mine().minutes()} : null),
+                                                 ${typed != null} ? ${typed.form().seconds()} : (${row.hasMine()} ? ${row.mine().seconds()} : null))}"></div>
                                 </th:block>
-                                <th:block th:unless="${area.measure().name() == 'TIME'}">
-                                    <label th:for="${foglio} + '-v'"
-                                           th:text="${area.measure().name() == 'LOAD'}
-                                                    ? #{records.field.load}
-                                                    : #{records.field.distance}">The load</label>
-                                    <input type="text" name="value" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
+                                <th:block th:if="${area.measure().name() == 'LOAD'}">
+                                    <label th:for="${foglio} + '-v'" th:text="#{records.field.load}">The load</label>
+                                    <input type="text" name="load" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
                                            inputmode="decimal" th:id="${foglio} + '-v'"
-                                           th:value="${row.hasMine()} ? ${row.mine().typed()} : null">
+                                           th:pattern="${T(app.hybrx.dto.RecordForm).LOAD_PATTERN}"
+                                           th:title="#{records.field.load.shape}"
+                                           th:value="${typed != null} ? ${typed.form().load()}
+                                                     : (${row.hasMine()} ? ${row.mine().typed()} : null)">
+                                </th:block>
+                                <th:block th:if="${area.measure().name() == 'DISTANCE'}">
+                                    <label th:for="${foglio} + '-v'" th:text="#{records.field.distance}">The distance</label>
+                                    <input type="text" name="metres" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
+                                           inputmode="decimal" th:id="${foglio} + '-v'"
+                                           th:pattern="${T(app.hybrx.dto.RecordForm).METRES_PATTERN}"
+                                           th:title="#{records.field.distance.shape}"
+                                           th:value="${typed != null} ? ${typed.form().metres()}
+                                                     : (${row.hasMine()} ? ${row.mine().typed()} : null)">
                                 </th:block>
 
                                 <label th:for="${foglio} + '-d'"
                                        th:text="#{records.field.day}">When</label>
                                 <input type="date" name="achievedOn" th:id="${foglio} + '-d'"
-                                       th:value="${row.hasMine()} ? ${row.mine().achievedOn()} : null">
+                                       th:value="${typed != null} ? ${typed.form().achievedOn()}
+                                                 : (${row.hasMine()} ? ${row.mine().achievedOn()} : null)">
 
                                 <!--/* La stessa data della tessera, scritta per intero, e da
                                      dove viene il numero. La sorgente sta QUI e non sulla tessera:
@@ -235,8 +273,7 @@
                  le parole del pager sono "precedenti" e "successivi". "Piu' vecchi" su una
                  classifica per carico non vuol dire niente. */-->
             <th:block th:with="quanti=#{records.count(${recordTotal.get(area)})},
-                               indietro=#{pager.prev}, avanti=#{pager.next},
-                               qui=${area.id() == open} ? ${page} : 0">
+                               indietro=#{pager.prev}, avanti=#{pager.next}">
                 <div th:replace="~{fragments/pager :: pager(
                         back=${qui > 0}
                              ? @{/storico/record(aperta=${area.id()}, p=${qui - 1})} : null,
@@ -255,18 +292,26 @@
       dire permettere un Hyrox misurato in chilogrammi, che poi finisce in un elenco accanto ai
       tempi veri.
 
-      Nessun vincolo del browser sui numeri: un tempo si scrive 1:42:07 e un carico 82,5, e a
-      leggerli e' il server. Un pattern qui rifiuterebbe meta' dei modi di scrivere la stessa cosa.
+      OGNI NUMERO HA LA FORMA DEL SERVER (RecordForm), come pattern e con la frase nel title: un tempo
+      in tre caselle, un carico 82,5, una distanza in metri. Qui c'era scritto «nessun vincolo del
+      browser, un pattern rifiuterebbe meta' dei modi» quando il tempo si scriveva 1:42:07 in una
+      casella sola; e un numero che il server non leggeva spariva in silenzio (taglio 8, D4).
     */-->
     <div class="card manual-entry">
-        <button class="manual-entry-open" type="button" data-sheet-open="rec-add">
+        <!--/* Un collegamento a ?aggiungi: senza script il server manda il foglio aperto (D3). */-->
+        <a class="manual-entry-open" th:href="@{/storico/record(aggiungi=true)} + '#rec-add'"
+           data-sheet-open="rec-add">
             <span class="manual-entry-plus" aria-hidden="true">+</span>
             <span th:text="#{records.add.open}">Add a record by hand</span>
-        </button>
+        </a>
     </div>
 
     <dialog class="checkin-dialog" id="rec-add"
-            th:attr="aria-label=#{records.add.open}">
+            th:with="apre=${openSheet == 'rec-add'},
+                     typed=${recordTyped != null and recordTyped.isForTheNewOne()} ? ${recordTyped.form()} : null"
+            th:attr="aria-label=#{records.add.open}, open=${apre} ? 'open' : null,
+                     data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'aggiungi' : null">
         <form th:action="@{/storico/record}" method="post"
               class="manual-entry-form checkin-form">
             <header class="checkin-dialog-head">
@@ -274,13 +319,15 @@
                     <p class="eyebrow" th:text="#{records.page.title}">Personal records</p>
                     <h2 th:text="#{records.add.open}">Add a record by hand</h2>
                 </div>
-                <button class="orb-x" type="button" data-sheet-close
-                        th:attr="aria-label=#{records.edit.close}">
+                <a class="orb-x" data-sheet-close th:href="@{/storico/record}"
+                   th:attr="aria-label=#{records.edit.close}">
                     <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                </button>
+                </a>
             </header>
 
             <div class="record-sheet-body">
+                <p class="alert alert-error" role="alert" data-arrive-here th:if="${typed != null}"
+                   th:text="#{${recordTyped.error()}}">Something needs changing.</p>
                 <p class="manual-entry-hint" th:text="#{records.add.hint}">
                     For what Hybrx has not seen.
                 </p>
@@ -291,6 +338,7 @@
                 <label for="rec-area" th:text="#{records.field.area}">Where</label>
                 <select id="rec-area" name="area" required data-record-area>
                     <option th:each="a : ${areas}" th:value="${a.id()}"
+                            th:selected="${typed != null and typed.area() == a.id()}"
                             th:attr="data-measure=${a.measure().id()},
                                      data-labels=${a.fixedLabels().isEmpty()} ? 'free' : 'fixed'"
                             th:text="#{'records.area.' + ${a.id()}}">Running</option>
@@ -319,6 +367,7 @@
                     <select id="rec-distance" name="distance">
                         <option th:each="d : ${T(app.hybrx.model.RunDistance).values()}"
                                 th:value="${d.id()}"
+                                th:selected="${typed != null and typed.distance() == d.id()}"
                                 th:text="#{'records.' + ${d.id()}}">10 km</option>
                     </select>
                 </div>
@@ -326,7 +375,8 @@
                 <div data-record-labels="free">
                     <label for="rec-label" th:text="#{records.field.label}">What</label>
                     <input id="rec-label" name="label" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_LABEL}"
-                           autocomplete="off"
+                           autocomplete="off" th:value="${typed != null} ? ${typed.label()} : null"
+                           th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
                            th:attr="placeholder=#{records.field.label.hint}">
                 </div>
 
@@ -345,30 +395,44 @@
                   servono; senza script restano visibili e funzionano, e il server prende solo
                   quello che l'area prevede - un campo che esiste solo con lo script e' un campo che
                   non esiste. E' la stessa regola dei campi del modulo delle gare.
+
+                  E OGNI CAMPO HA UN NOME SUO: il carico `load`, la distanza `metres`. Si chiamavano
+                  tutti e due `value`, lo script svuotava quello nascosto ma il browser lo mandava lo
+                  stesso, e Spring univa i due valori con la virgola: un nuoto da 1500 m arrivava
+                  «,1500» e si salvava 0,15 m, una panca da 62,5 arrivava «62,5,» e si perdeva (taglio 8,
+                  critica al piano E1; AFormSendsWhatItsHandlerReadsTest guarda che nessun nome si
+                  ripeta).
                 */-->
                 <div data-record-measure="time">
                     <label for="rec-h" th:text="#{records.field.time}">Your time</label>
-                    <div class="record-hms">
-                        <span th:replace="~{fragments/time-box :: box('hours', 'rec-h', #{unit.hours}, null, #{records.field.hours}, 24)}"></span>
-                        <span th:replace="~{fragments/time-box :: box('minutes', null, #{unit.minutes}, null, #{records.field.minutes}, 59)}"></span>
-                        <span th:replace="~{fragments/time-box :: box('seconds', null, #{unit.seconds}, null, #{records.field.seconds}, 59)}"></span>
-                    </div>
+                    <div class="record-hms"
+                         th:insert="~{history/records :: timeBoxes('rec-h',
+                                 ${typed != null} ? ${typed.hours()} : null,
+                                 ${typed != null} ? ${typed.minutes()} : null,
+                                 ${typed != null} ? ${typed.seconds()} : null)}"></div>
                 </div>
 
                 <div data-record-measure="load">
                     <label for="rec-load" th:text="#{records.field.load}">The load</label>
-                    <input id="rec-load" name="value" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
-                           inputmode="decimal" th:attr="placeholder=#{records.field.load.hint}">
+                    <input id="rec-load" name="load" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
+                           inputmode="decimal" th:pattern="${T(app.hybrx.dto.RecordForm).LOAD_PATTERN}"
+                           th:title="#{records.field.load.shape}"
+                           th:value="${typed != null} ? ${typed.load()} : null"
+                           th:attr="placeholder=#{records.field.load.hint}">
                 </div>
 
                 <div data-record-measure="distance">
                     <label for="rec-dist" th:text="#{records.field.distance}">The distance</label>
-                    <input id="rec-dist" name="value" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
-                           inputmode="decimal" th:attr="placeholder=#{records.field.distance.hint}">
+                    <input id="rec-dist" name="metres" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
+                           inputmode="decimal" th:pattern="${T(app.hybrx.dto.RecordForm).METRES_PATTERN}"
+                           th:title="#{records.field.distance.shape}"
+                           th:value="${typed != null} ? ${typed.metres()} : null"
+                           th:attr="placeholder=#{records.field.distance.hint}">
                 </div>
 
                 <label for="rec-day" th:text="#{records.field.day}">When</label>
-                <input id="rec-day" name="achievedOn" type="date">
+                <input id="rec-day" name="achievedOn" type="date"
+                       th:value="${typed != null} ? ${typed.achievedOn()} : null">
             </div>
 
             <div class="checkin-save-row">
@@ -389,5 +453,19 @@
         </p>
     </div>
 </main>
+
+<!--/* Le tre caselle del tempo di un record, una volta sola per i due fogli: di testo, con la forma
+     del tempo effettivo (EffectiveTimeForm, le ore fino a 24, minuti e secondi fino a 59) e la frase
+     nel title. Dopo </main>: un frammento con parametri dentro al <main> della pagina si renderebbe
+     li' con i parametri nudi, e la pagina si troncherebbe (src/main/resources/templates/CLAUDE.md). */-->
+<th:block th:fragment="timeBoxes(firstId, hours, minutes, seconds)"
+          th:with="boxMax=${T(app.hybrx.dto.TextLimits).TIME_BOX},
+                   hoursForm=${T(app.hybrx.dto.EffectiveTimeForm).HOURS_PATTERN},
+                   sixtyForm=${T(app.hybrx.dto.EffectiveTimeForm).SIXTY_PATTERN},
+                   boxSays=#{activity.time.boxes}">
+    <span th:replace="~{fragments/time-box :: formBox('hours', ${firstId}, #{unit.hours}, ${hours}, #{records.field.hours}, ${boxMax}, ${hoursForm}, ${boxSays})}"></span>
+    <span th:replace="~{fragments/time-box :: formBox('minutes', null, #{unit.minutes}, ${minutes}, #{records.field.minutes}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>
+    <span th:replace="~{fragments/time-box :: formBox('seconds', null, #{unit.seconds}, ${seconds}, #{records.field.seconds}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>
+</th:block>
 </body>
 </html>

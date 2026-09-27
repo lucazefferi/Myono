@@ -220,6 +220,36 @@ class AFormSendsWhatItsHandlerReadsTest {
                 : parameter.getName();
     }
 
+    /**
+     * Nessun nome parte due volte da un modulo delle tre pagine dello storico, resi davvero e letti come li
+     * manda il browser (le scelte solo spuntate). Il «+» dei record aveva due campi {@code value}, il carico e
+     * la distanza: lo script svuotava quello nascosto ma il browser lo mandava lo stesso, e Spring univa i due
+     * valori con la virgola - un nuoto da 1500 m si salvava 0,15 m, una panca da 62,5 si perdeva (taglio 8,
+     * critica al piano E1).
+     */
+    @Test
+    @DisplayName("nessun nome parte due volte da un modulo dello storico")
+    void noNameIsSentTwiceOnTheHistoryPages() {
+        app.hybrx.view.HistoryPages.Storico storico = new app.hybrx.view.HistoryPages.Storico();
+        storico.race("Mezza di Verona", 35);
+        storico.injury("Ginocchio", 13, null);
+        storico.lifted("Panca piana", "62.5", 10);
+        storico.written(app.hybrx.model.RecordArea.SWIM, "1500 in vasca", "1500");
+        storico.written(app.hybrx.model.RecordArea.HYROX, "Hyrox Milano", "4360");
+        int forms = 0;
+        for (String page : List.of("/storico/gare", "/storico/infortuni", "/storico/record")) {
+            for (app.hybrx.view.HistoryPages.Form form : app.hybrx.view.HistoryPages.Form.all(
+                    storico.render(storico.get(page)))) {
+                java.util.Map<String, Long> times = form.names().stream()
+                        .collect(Collectors.groupingBy(name -> name, Collectors.counting()));
+                assertThat(times.values()).as("%s, %s: ogni nome una volta, %s", page, form.action(), times)
+                        .allMatch(n -> n == 1);
+                forms++;
+            }
+        }
+        assertThat(forms).as("i moduli delle tre pagine").isGreaterThanOrEqualTo(10);
+    }
+
     @Test
     @DisplayName("la guardia conta i campi, non gli attributi che finiscono in name")
     void theGuardCountsFieldsOnly() {

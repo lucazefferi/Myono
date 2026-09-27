@@ -150,7 +150,7 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
     void theDetailsReachTheRow() {
         theProgrammeOpens();
         send(race().title("Granfondo").sport("CYCLING").startsAt(LocalTime.of(9, 30))
-                .lasting((short) 1, (short) 35).note("griglia 3"));
+                .lasting("1", "35").note("griglia 3"));
 
         verify(events).markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "Granfondo", "griglia 3",
                 SportType.CYCLING, LocalTime.of(9, 30), (short) 95);

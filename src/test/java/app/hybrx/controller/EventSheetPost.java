@@ -23,8 +23,8 @@ final class EventSheetPost {
     String title;
     String sport;
     LocalTime startsAt;
-    Short expectedHours;
-    Short expectedMinutes;
+    String expectedHours;
+    String expectedMinutes;
     String note;
     String goal = "hyrox";
     Short daysPerWeek = 5;
@@ -59,7 +59,7 @@ final class EventSheetPost {
         return this;
     }
 
-    EventSheetPost lasting(Short hours, Short minutes) {
+    EventSheetPost lasting(String hours, String minutes) {
         expectedHours = hours;
         expectedMinutes = minutes;
         return this;

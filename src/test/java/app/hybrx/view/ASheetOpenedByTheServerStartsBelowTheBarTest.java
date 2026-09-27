@@ -37,4 +37,32 @@ class ASheetOpenedByTheServerStartsBelowTheBarTest {
             }
         }
     }
+
+    /**
+     * E i fogli dello storico (taglio 8, D3), dove stanno davvero: quello di una gara e di un infortunio dentro
+     * alla loro riga, nella carta dell'elenco; quello di un record dentro alla carta piegata della sua area; i
+     * fogli d'aggiunta nel {@code <main>}.
+     */
+    @Test
+    @DisplayName("i fogli dello storico, aperti dall'indirizzo, si fermano sotto la barra in alto")
+    void theHistorySheetsToo() throws IOException {
+        Cascade css = Cascade.app();
+        List<List<Cascade.El>> sheets = List.of(
+                Cascade.chain("html", "body", "main.app-shell", "div#elenco.card", "ul.record-list",
+                        "li.record-tile", "dialog#race-1.checkin-dialog[id][open]"),
+                Cascade.chain("html", "body", "main.app-shell", "div#elenco.card", "ul.record-list",
+                        "li.record-tile.injury", "dialog#inj-1.checkin-dialog[id][open]"),
+                Cascade.chain("html", "body", "main.app-shell", "details#rec-card-gym.card.card-fold.record-card[open]",
+                        "ul.record-list", "li.record-tile", "dialog#rec-gym-0.checkin-dialog[id][open]"),
+                Cascade.chain("html", "body", "main.app-shell", "dialog#event-sheet.checkin-dialog[id][open]"),
+                Cascade.chain("html", "body", "main.app-shell", "dialog#inj-add.checkin-dialog[id][open]"),
+                Cascade.chain("html", "body", "main.app-shell", "dialog#rec-add.checkin-dialog[id][open]"));
+        for (List<Cascade.El> sheet : sheets) {
+            for (Cascade.Context where : List.of(Cascade.Context.PHONE_WITHOUT_SCRIPT, Cascade.Context.PHONE)) {
+                Cascade.Winner margin = css.winner(sheet, "scroll-margin-top", where);
+                assertThat(margin).as(sheet + ": nessuno scarto").isNotNull();
+                assertThat(Cascade.px(margin)).as(sheet.toString()).isGreaterThanOrEqualTo(80);
+            }
+        }
+    }
 }

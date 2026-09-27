@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.hybrx.dto.EventDuration;
+import app.hybrx.dto.Pages;
+import app.hybrx.dto.RaceResultForm;
 import app.hybrx.model.EventKind;
 import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUserProvider;
@@ -21,13 +24,14 @@ import app.hybrx.service.AthleteEventService;
  *
  * <p>Nessuna pagina sua: il modulo è il foglio «Fissa una gara o un evento»
  * ({@code fragments/athlete-events :: eventSheet}), che sta su «Gare, eventi e obiettivi» sotto il
- * comando in cima e sullo storico delle gare. La risposta giusta a "salvato" è quella pagina, con la
- * data nella carta delle gare - e, per una gara o un test che deve ancora arrivare, l'offerta di un
- * programma.
+ * comando in cima e sullo storico delle gare. La risposta a "salvato" è la pagina da cui si è
+ * partiti: «Gare, eventi e obiettivi», con la data nella carta delle gare - e, per una gara o un test
+ * che deve ancora arrivare, l'offerta di un programma; lo storico, per una gara già corsa segnata da
+ * lì (taglio 8, D2).
  *
  * <p>Lo stesso foglio manda anche a {@code POST /programma/apri} («Costruisci il programma»): i campi
- * del passo 1 si chiamano come qui, e {@link #discipline(String)} e {@link #howLong(Short, Short)} li
- * legge anche {@code ProgrammeController.open}.
+ * del passo 1 si chiamano come qui, e {@link #discipline(String)} e {@code EventDuration} li legge
+ * anche {@code ProgrammeController.open}.
  *
  * <p>La data arriva legata da Spring e non parsata a mano: viene da {@code <input type="date">}, che
  * manda sempre ISO. Una data storta - che si ottiene solo scrivendola a mano nella richiesta -
@@ -60,9 +64,15 @@ public class AthleteEventController {
     /**
      * Ne registra una.
      *
-     * <p>Se manca la data o il titolo la pagina torna con il foglio aperto e la frase dentro, che
-     * dice cosa manca, invece di una pagina d'errore: sono i due campi obbligatori e sono gli unici
-     * due modi di sbagliare qui (piu' il limite di frequenza).
+     * <p>Se manca la data o il titolo, o la durata non si legge, la pagina torna con il foglio aperto e
+     * la frase dentro, che dice cosa manca, invece di una pagina d'errore (più il limite di frequenza).
+     *
+     * <p><b>Si torna da dove si è partiti</b> (taglio 8, D2). Dallo storico delle gare ({@code from=storico})
+     * una gara già corsa si salva e si resta sullo storico, con la frase che lo dice - la riga può
+     * stare a pagina tre; un rifiuto riapre il foglio sullo storico. Tornava sempre su «Gare, eventi e
+     * obiettivi», dove una gara di un anno fa non c'è: <i>«se inserisco una gara passata… serve solo per
+     * metterla a storico»</i>. Una data che sullo storico non si vedrebbe - futura, di oggi, un intervento -
+     * va su «Gare, eventi e obiettivi» come prima, con l'offerta.
      */
     @PostMapping("/events")
     public String add(
@@ -74,26 +84,36 @@ public class AthleteEventController {
             @RequestParam(required = false) String sport,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
-            @RequestParam(required = false) Short expectedMinutes,
-            @RequestParam(required = false) Short expectedHours,
+            @RequestParam(required = false) String expectedMinutes,
+            @RequestParam(required = false) String expectedHours,
+            @RequestParam(required = false) String from,
             RedirectAttributes redirect) {
 
         java.util.UUID userId = currentUser.get().id();
+        boolean fromHistory = "storico".equals(from);
         // Prima del salvataggio, perche' e' il salvataggio a scrivere la riga e a mandare la nota al
         // modello per l'embedding - che qui non sta dentro a nessuna domanda gia' contata. Senza, uno
         // script con la sessione chiamava il fornitore senza limite e faceva crescere la tabella
-        // senza tetto (scan S-097). Per atleta, come il check-up.
+        // senza tetto (scan S-097). Per atleta, come il check-up. Anche lui torna da dove si e'
+        // partiti: dallo storico finiva su /programma (critica al piano, R4).
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, java.time.Duration.ofHours(1))) {
-            redirect.addFlashAttribute("eventError", "event.error.tooFast");
-            return "redirect:/programma#gare";
+            return addRefused("event.error.tooFast", fromHistory, redirect);
+        }
+        EventDuration duration = new EventDuration(expectedHours, expectedMinutes);
+        if (!duration.readable()) {
+            return addRefused("event.error.duration", fromHistory, redirect);
         }
         EventKind what = EventKind.from(kind);
         var saved = events.add(userId, eventOn, what, title, note,
-                discipline(sport), startsAt, howLong(expectedHours, expectedMinutes));
+                discipline(sport), startsAt, duration.inMinutes());
 
         if (saved.isEmpty()) {
-            redirect.addFlashAttribute("eventError", "event.error.incomplete");
-            return "redirect:/programma#gare";
+            return addRefused("event.error.incomplete", fromHistory, redirect);
+        }
+
+        if (fromHistory && events.belongsToTheHistory(userId, eventOn, what)) {
+            redirect.addFlashAttribute("successKey", "races.added");
+            return "redirect:/storico/gare";
         }
 
         // Niente "eventSaved": nessuno lo leggeva piu'. Riapriva il riquadro dopo il salvataggio,
@@ -137,6 +157,15 @@ public class AthleteEventController {
     }
 
     /**
+     * Un foglio d'aggiunta respinto: la frase dentro al foglio, che si riapre da solo, sulla pagina da
+     * cui si è partiti. Sullo storico con {@code ?aggiungi}, perché lì il foglio si apre dall'indirizzo.
+     */
+    private static String addRefused(String why, boolean fromHistory, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("eventError", why);
+        return fromHistory ? "redirect:/storico/gare?aggiungi=true#event-sheet" : "redirect:/programma#gare";
+    }
+
+    /**
      * Ne corregge una.
      *
      * <p><b>Chiesto così:</b> <i>"gli eventi pianificati devono essere modificabili e/o
@@ -146,6 +175,11 @@ public class AthleteEventController {
      *
      * <p>Un id che non è di questo atleta non cambia niente: il servizio cerca per id <em>e</em> per
      * atleta, come ogni cosa qui dentro.
+     *
+     * <p><b>Un rifiuto dallo storico torna nel foglio di quella gara</b>, con la piega della correzione
+     * aperta e la frase dentro ({@code raceError}): apriva il foglio d'aggiunta con una frase che non
+     * parlava di lui (taglio 8, D1). Da «Gare, eventi e obiettivi» cade ancora nel foglio d'aggiunta:
+     * è la voce di DA-FARE §23. Una gara che non c'è più lo dice sotto la testata ({@link #gone}).
      */
     @PostMapping("/events/{eventId}")
     public String edit(@PathVariable UUID eventId,
@@ -157,31 +191,74 @@ public class AthleteEventController {
             @RequestParam(required = false) String sport,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
-            @RequestParam(required = false) Short expectedMinutes,
-            @RequestParam(required = false) Short expectedHours,
+            @RequestParam(required = false) String expectedMinutes,
+            @RequestParam(required = false) String expectedHours,
             @RequestParam(required = false) String from,
+            @RequestParam(required = false) String p,
             RedirectAttributes redirect) {
 
-        boolean saved = events.change(currentUser.get().id(), eventId, eventOn,
-                EventKind.from(kind), title, note, discipline(sport), startsAt,
-                howLong(expectedHours, expectedMinutes));
-
-        if (!saved) {
-            redirect.addFlashAttribute("eventError", "event.error.incomplete");
+        int page = Pages.read(p);
+        EventDuration duration = new EventDuration(expectedHours, expectedMinutes);
+        if (!duration.readable()) {
+            return editRefused(eventId, "event.error.duration", from, page, redirect);
         }
-        return backTo(from);
+        var changed = events.change(currentUser.get().id(), eventId, eventOn,
+                EventKind.from(kind), title, note, discipline(sport), startsAt, duration.inMinutes());
+
+        return switch (changed) {
+            case CHANGED -> backTo(from, page);
+            case INCOMPLETE -> editRefused(eventId, "event.error.incomplete", from, page, redirect);
+            case NOT_FOUND -> gone(from, page, redirect);
+        };
+    }
+
+    /**
+     * Una correzione respinta. Dallo storico riapre il foglio di quella gara con la piega della
+     * correzione e la frase; da «Gare, eventi e obiettivi» la frase va nel foglio d'aggiunta, come prima
+     * (la voce di DA-FARE §23: la piega della riga non ha ancora un posto per lei).
+     */
+    private static String editRefused(UUID eventId, String why, String from, int page,
+            RedirectAttributes redirect) {
+        if ("storico".equals(from)) {
+            redirect.addFlashAttribute("raceError", why);
+            redirect.addFlashAttribute("eventEditing", eventId);
+            return "redirect:" + raceSheet(eventId, page);
+        }
+        redirect.addFlashAttribute("eventError", why);
+        return backTo(from, page);
+    }
+
+    /**
+     * Una gara che non c'è più - tolta in un'altra scheda, o un id non suo: la stessa frase, sotto la
+     * testata della pagina da cui si è partiti, su tutte e due le pagine. Prima un risultato su una gara
+     * tolta, da «Gare, eventi e obiettivi», tornava con {@code ?risultato=} di una riga che non c'era: nessuna
+     * frase da nessuna parte (critica al piano, E4).
+     */
+    private static String gone(String from, int page, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("raceGone", Boolean.TRUE);
+        return "storico".equals(from)
+                ? "redirect:/storico/gare" + (page > 0 ? "?p=" + page : "")
+                : "redirect:/programma#gare";
+    }
+
+    /** Il foglio di una gara sullo storico, alla sua pagina e alla sua ancora. */
+    private static String raceSheet(UUID eventId, int page) {
+        return "/storico/gare?risultato=" + eventId + (page > 0 ? "&p=" + page : "") + "#race-" + eventId;
     }
 
     /**
      * Registra com'è andata.
      *
-     * <p>Un modulo solo, e nessun campo può rifiutarlo: ogni numero arriva come testo e
-     * «illeggibile» vuol dire «non l'ha detto». Si compila la sera di una gara, e chi viene
-     * respinto non riprova — il risultato sarebbe perso, e l'avviso in home si spegne da solo dopo
-     * tre giorni senza che nessuno sappia perché.
+     * <p><b>Un rifiuto non scrive niente, e torna com'era scritto</b> (taglio 8, D7): le tre caselle, i
+     * km, la frequenza e il dislivello arrivano al servizio come scritti ({@link RaceResultForm}), e se
+     * uno non ha la sua forma niente si scrive e il modulo torna aperto, con la frase e i valori, nel
+     * foglio di quella gara sullo storico o nella sua piega su «Gare, eventi e obiettivi» - legati alla
+     * gara, e a nessun'altra. Era «nessun campo può rifiutarlo: illeggibile vuol dire non l'ha detto», e
+     * un numero illeggibile cancellava quello che c'era, in silenzio. Il {@code pattern} della pagina fa
+     * sì che dal telefono il rifiuto non arrivi quasi mai.
      *
-     * <p>Un id che non è di questo atleta, o una data che non è una gara né un test, non scrive
-     * niente e torna dove si era: nessuna risposta da indovinare.
+     * <p>Una gara che non c'è più - o non è di questo atleta, o non chiede un risultato - lo dice sotto la
+     * testata ({@link #gone}): apriva il foglio d'aggiunta con «Servono il giorno e il nome» (D1).
      */
     @PostMapping("/events/{eventId}/result")
     public String recordResult(@PathVariable UUID eventId,
@@ -193,20 +270,13 @@ public class AthleteEventController {
             @RequestParam(required = false) String elevation,
             @RequestParam(required = false) String note,
             @RequestParam(required = false) String from,
+            @RequestParam(required = false) String p,
             RedirectAttributes redirect) {
 
-        // Le tre caselle diventano il tempo che il servizio sa gia' leggere: "1:42:07". Un solo
-        // lettore, quello di sempre, invece di un secondo che legge i numeri interi - due letture
-        // dello stesso dato divergono al primo formato aggiunto da una parte sola. (C'era anche un
-        // campo "duration", il tempo scritto intero, che nessun modulo manda dalle tre caselle in
-        // poi: tolto, giro 3.)
-        String time = app.hybrx.service.Durations.fromParts(hours, minutes, seconds);
-        boolean written = results.record(currentUser.get().id(), eventId,
-                time, distanceKm, heartRate, elevation, note)
-                .isPresent();
-        if (!written) {
-            redirect.addFlashAttribute("eventError", "event.error.incomplete");
-        }
+        int page = Pages.read(p);
+        RaceResultForm typed = new RaceResultForm(hours, minutes, seconds, distanceKm, heartRate,
+                elevation, note);
+        var outcome = results.record(currentUser.get().id(), eventId, typed);
         /*
           SALVATO, IL MODULO SI CHIUDE. "Dopo aver salvato, il form deve chiudersi." Si tornava con
           `?risultato=<id>`, che e' il parametro con cui l'avviso in home APRE il modulo: usato anche
@@ -219,13 +289,20 @@ public class AthleteEventController {
           Riaperto invece quando il salvataggio NON e' passato: li' l'errore sta dentro al modulo, e
           lasciarlo chiuso vorrebbe dire dire "manca qualcosa" senza mostrare dove.
 
-          Si resta sulla pagina da cui si stava scrivendo: mandare altrove chi ha appena registrato
-          il proprio tempo e' un cambio di schermata che nessuno ha chiesto.
+          Si resta sulla pagina da cui si stava scrivendo, e sulla stessa pagina dell'elenco: dalla
+          pagina 2 dello storico si tornava alla prima, dove la riga appena scritta non si vede (E5).
         */
-        String reopen = written ? "" : "?risultato=" + eventId;
-        return "storico".equals(from)
-                ? "redirect:/storico/gare" + reopen
-                : "redirect:/programma" + reopen + "#gare";
+        return switch (outcome) {
+            case WRITTEN -> backTo(from, page);
+            case NOT_FOUND -> gone(from, page, redirect);
+            case UNREADABLE -> {
+                redirect.addFlashAttribute("resultTyped",
+                        new RaceResultForm.Refused(eventId, "result.error.shape", typed.forTheFlash()));
+                yield "storico".equals(from)
+                        ? "redirect:" + raceSheet(eventId, page)
+                        : "redirect:/programma?risultato=" + eventId + "#gare";
+            }
+        };
     }
 
     /**
@@ -237,7 +314,8 @@ public class AthleteEventController {
      */
     @PostMapping("/events/{eventId}/delete")
     public String remove(@PathVariable UUID eventId,
-            @RequestParam(required = false) String from) {
+            @RequestParam(required = false) String from,
+            @RequestParam(required = false) String p) {
         events.remove(currentUser.get().id(), eventId);
         /*
           DOVE SI TORNA E' DOVE SI E' PREMUTO. Le gare si eliminano da tre posti - la riga sotto la
@@ -252,9 +330,10 @@ public class AthleteEventController {
           L'ancora e' quella dell'elenco, non la cima: "quando elimino qualcosa non deve riportarmi
           in cima alla schermata". Sulla home sono le date sotto la settimana (#date-segnate), un
           elemento che c'e' anche quando la data tolta era l'ultima: un'ancora che sparisse con lei
-          riporterebbe in cima proprio nel caso che la frase descrive.
+          riporterebbe in cima proprio nel caso che la frase descrive. Sullo storico e' #elenco,
+          alla pagina da cui si e' premuto: tornava alla prima (taglio 8, E5).
         */
-        return backTo(from);
+        return backTo(from, Pages.read(p));
     }
 
     /**
@@ -263,39 +342,19 @@ public class AthleteEventController {
      * <p><b>Un valore noto e non un indirizzo.</b> Il parametro dice «da quale pagina», e questo
      * metodo traduce; accettare un indirizzo e rimandarci sopra sarebbe un redirect aperto.
      *
-     * <p>In un posto solo perché adesso lo chiedono in due — la X che toglie la data e «Modifica»
-     * che apre il modulo — e due elenchi di pagine conosciute divergono al primo che se ne tocca
-     * uno: «storico» aggiunto a una delle due liste vorrebbe dire una X che torna e una matita che
-     * porta altrove.
+     * <p>In un posto solo perché lo chiedono in quattro — la X che toglie la data, la correzione, il
+     * risultato e «Modifica» che apre il modulo — e due elenchi di pagine conosciute divergono al primo
+     * che se ne tocca uno: «storico» aggiunto a una delle due liste vorrebbe dire una X che torna e una
+     * matita che porta altrove. Sullo storico con la sua pagina e l'ancora dell'elenco (taglio 8, E5).
      */
-    private static String backTo(String from) {
+    private static String backTo(String from, int page) {
         if ("dashboard".equals(from)) {
             return "redirect:/dashboard#date-segnate";
         }
         if ("storico".equals(from)) {
-            return "redirect:/storico/gare";
+            return "redirect:/storico/gare" + (page > 0 ? "?p=" + page : "") + "#elenco";
         }
         return "redirect:/programma#gare";
-    }
-
-    /**
-     * Quanto dura, da due caselle: ore per sessanta più i minuti.
-     *
-     * <p>Due caselle e non «quanti minuti»: per una maratona bisognava fare una moltiplicazione a
-     * mente. I <b>secondi no</b>, e non è una svista — questa è una stima fatta mesi prima, e la
-     * colonna che la tiene sono minuti interi: una casella che accetta secondi e poi li butta è
-     * una bugia.
-     *
-     * <p>Tutte e due vuote restano vuote: la durata è facoltativa, e zero non è «non l'ha detto».
-     *
-     * <p>Lo usa anche {@code ProgrammeController.open}: un foglio, una lettura.
-     */
-    static Short howLong(Short hours, Short minutes) {
-        if (hours == null && minutes == null) {
-            return null;
-        }
-        int total = (hours == null ? 0 : hours) * 60 + (minutes == null ? 0 : minutes);
-        return total > 0 && total <= 1440 ? (short) total : null;
     }
 
     /**
@@ -330,7 +389,7 @@ public class AthleteEventController {
      *
      * <p>L'id viaggia come parametro e non come percorso perché non è una risorsa diversa: è la
      * stessa pagina, con una riga aperta. E <b>quale</b> pagina lo dice {@code from}, tradotto da
-     * {@link #backTo(String)}: dallo storico delle gare si torna nello storico, perché il modulo
+     * {@link #backTo(String, int)}: dallo storico delle gare si torna nello storico, perché il modulo
      * di correzione se lo porta la riga e la riga è già lì.
      *
      * <p><b>Tranne la home.</b> Dal 26/09 la riga della home (sotto la settimana, mock 01) non ha
@@ -344,6 +403,6 @@ public class AthleteEventController {
         if (edit != null) {
             redirect.addFlashAttribute("eventEditing", edit);
         }
-        return "dashboard".equals(from) ? backTo("programma") : backTo(from);
+        return "dashboard".equals(from) ? backTo("programma", 0) : backTo(from, 0);
     }
 }

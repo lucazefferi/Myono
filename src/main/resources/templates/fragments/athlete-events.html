@@ -40,10 +40,14 @@
 <th:block th:fragment="athleteEvents">
 
 <div class="manual-entry event-entry" id="evento">
-    <button class="manual-entry-open" type="button" data-sheet-open="event-sheet">
+    <!--/* Un collegamento a ?aggiungi, e non un bottone (taglio 8, D3): senza script un bottone qui non
+         apriva niente, e lo storico si leggeva e basta. Con lo script data-sheet-open apre il foglio
+         come prima, e l'indirizzo non cambia. */-->
+    <a class="manual-entry-open" th:href="@{/storico/gare(aggiungi=true)} + '#event-sheet'"
+       data-sheet-open="event-sheet">
         <span class="manual-entry-plus" aria-hidden="true">+</span>
         <span th:text="#{event.open}">Add a race or an event</span>
-    </button>
+    </a>
 </div>
 
 <th:block th:replace="~{fragments/athlete-events :: eventSheet}"></th:block>
@@ -71,7 +75,8 @@
 
   FUORI DAL FOGLIO: l'offerta arriva DOPO il salvataggio, cioe' quando il foglio si e' appena chiuso.
   Dentro non la leggerebbe nessuno. Un frammento suo perche' la mette la pagina delle gare nella
-  carta delle gare: POST /events rimanda sempre li', quindi sullo storico non si leggerebbe mai.
+  carta delle gare: POST /events rimanda li' ogni data che puo' avere un programma - dallo storico
+  torna sullo storico solo una gara gia' corsa, a cui un programma non si offre (taglio 8, D2).
 */-->
 <th:block th:fragment="eventOffer">
     <!--/* alert-NOTICE e non alert-success: in questo foglio .alert-success e' un avviso a
@@ -106,12 +111,17 @@
   segna la data e non costruisce un programma, ed e' una scelta.
 
   SI APRE DA SOLO in tre casi, tutti decisi dal server: quando l'invio e' stato rifiutato (l'errore
-  sta dentro, e un errore dentro a un foglio chiuso non lo legge nessuno), quando si arriva dalla home
-  con ?aggiungi, dove il comando e' gia' stato premuto, e quando si arriva da una gara con ?evento
-  («Preparala»). NON dopo un salvataggio riuscito: li' la conferma e' la riga nuova nell'elenco, e un
-  modulo vuoto che si riapre direbbe che non e' successo niente. L'attributo open lo scrive il server
-  per chi non ha lo script - il foglio e' un pannello nel flusso, sotto il comando (checkin.css) - e
-  app.js lo riapre modale.
+  sta dentro, e un errore dentro a un foglio chiuso non lo legge nessuno), quando si arriva con
+  ?aggiungi, dove il comando e' gia' stato premuto (dalla home, e sullo storico dal «+» senza script), e
+  quando si arriva da una gara con ?evento («Preparala»). NON dopo un salvataggio riuscito: li' la
+  conferma e' la riga nuova nell'elenco, e un modulo vuoto che si riapre direbbe che non e' successo
+  niente. L'attributo open lo scrive il server per chi non ha lo script - il foglio e' un pannello nel
+  flusso, sotto il comando (checkin.css) - e app.js lo riapre modale.
+
+  SULLO STORICO LO DECIDE openSheet, come ogni altro foglio di quella pagina: un foglio aperto per volta,
+  e app.js apre il primo che trova marcato (taglio 8, R12). Li' la X e' un collegamento alla pagina
+  (eventSheetClose) e ?aggiungi se ne va dall'indirizzo quando lo script lo apre; e il modulo dice da
+  dove parte (eventFrom), cosi' una gara gia' corsa salvata da li' resta sullo storico.
 
   ARRIVANDO DA UNA GARA (fromEvent) restano solo Gara e Test, senza nome, senza piega e senza «Salva
   la data» o «Fissa la data»: la data e' gia' segnata, e si parte dal passo 2. La data e' in sola
@@ -123,8 +133,10 @@
 */-->
 <th:block th:fragment="eventSheet">
 <dialog class="checkin-dialog" id="event-sheet"
-        th:with="apre=${eventError != null or eventAdding != null or fromEvent != null}"
+        th:with="apre=${openSheet != null} ? ${openSheet == 'event-sheet'}
+                     : ${eventError != null or eventAdding != null or fromEvent != null}"
         th:attr="data-sheet-autoopen=${apre} ? '1' : null, open=${apre} ? 'open' : null,
+                 data-sheet-autoopen-drop=${apre and eventSheetClose != null} ? 'aggiungi' : null,
                  aria-label=#{programme.setup.heading}">
     <div class="checkin-form">
         <header class="checkin-dialog-head">
@@ -137,7 +149,14 @@
                             data-event-name=${fromEvent != null ? fromEvent.title() : null}"></p>
                 <h2 data-event-sheet-title th:text="#{programme.setup.heading}">Mark a race or an event</h2>
             </div>
-            <button class="orb-x" type="button" data-sheet-close
+            <!--/* Dove il foglio arriva aperto dall'indirizzo (lo storico), la X e' un collegamento alla
+                 pagina: senza script la X-bottone non chiude niente (checkin.css la nasconde). Su «Gare,
+                 eventi e obiettivi» e' ancora il bottone: la voce di DA-FARE §23 (S8-D7). */-->
+            <a class="orb-x" data-sheet-close th:if="${eventSheetClose != null}" th:href="@{${eventSheetClose}}"
+               th:attr="aria-label=#{records.edit.close}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </a>
+            <button class="orb-x" type="button" data-sheet-close th:unless="${eventSheetClose != null}"
                     th:attr="aria-label=#{records.edit.close}">
                 <span th:replace="~{fragments/icons :: icon('remove')}"></span>
             </button>
@@ -150,8 +169,11 @@
 
         <!--/* data-event-step-first: da dove parte lo script, e lo decide il server - il passo 2
              arrivando da una gara gia' segnata. data-plan-kinds: quali tipi hanno i passi 2 e 3,
-             da EventKind.deservesAPlan() (ProgrammeController), e solo dove i passi ci sono. */-->
-        <form id="event-sheet-form" th:action="@{/events}" method="post"
+             da EventKind.deservesAPlan() (ProgrammeController), e solo dove i passi ci sono.
+             data-send-once: il secondo tocco su «Fissa la data» prima che la pagina cambi non parte -
+             POST /events non cerca doppioni, e due tocchi erano due gare uguali (taglio 8, critica al
+             piano R8). Senza script il doppio tocco resta: DA-FARE §23. */-->
+        <form id="event-sheet-form" th:action="@{/events}" method="post" data-send-once
               class="programme-setup event-sheet-form" data-event-form data-event-steps
               th:with="idPrefix='event-', chosenSport=null"
               th:attr="data-plan-kinds=${planKinds}, data-event-step-first=${fromEvent != null ? 2 : 1}">
@@ -165,6 +187,9 @@
               E FUORI DAI PASSI ANCHE L'AVVISO: con lo script si parte dal passo 2, e dentro al passo
               1 l'avviso «Programma per ...» non si vedeva mai.
             */-->
+            <!--/* Da quale pagina si parte, dove non e' «Gare, eventi e obiettivi»: lo storico. Un valore
+                 noto e non un indirizzo - il server traduce (taglio 8, D2). */-->
+            <input type="hidden" name="from" th:if="${eventFrom != null}" th:value="${eventFrom}">
             <th:block th:if="${fromEvent}">
                 <input type="hidden" name="eventId" th:value="${fromEvent.id()}">
                 <p class="alert alert-notice"
@@ -202,7 +227,8 @@
                   E IL NOME, obbligatorio: senza, la riga direbbe "GARA" e basta, e fra un mese non si
                   saprebbe quale. Arrivando dal calendario il nome c'e' gia' e non si richiede: e'
                   scritto nella riga sopra, e chiederlo di nuovo sarebbe il modo di ritrovarsi due
-                  nomi per la stessa domenica.
+                  nomi per la stessa domenica. Non di soli spazi (pattern): required li lascia partire,
+                  e il server li rifiutava con una frase sul giorno e sul nome (taglio 8, D1).
                 */-->
                 <fieldset class="programme-when">
                     <legend th:text="#{programme.setup.when}">The date you are marking</legend>
@@ -215,6 +241,7 @@
                     <th:block th:unless="${fromEvent}">
                         <label for="event-title" th:text="#{event.field.title}">What do you call it</label>
                         <input id="event-title" name="title" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}" required
+                               th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
                                autocomplete="off" th:attr="placeholder=#{event.field.title.hint}">
                     </th:block>
                 </fieldset>
@@ -270,15 +297,24 @@
                       corretta se la partenza slitta. Ore e minuti, non "quanti minuti": per una
                       maratona bisognava fare una moltiplicazione a mente. I secondi no - questa e' una
                       STIMA, e la colonna che la tiene sono minuti interi.
+
+                      CASELLE DI TESTO con la forma del server (EventDuration): in una numerica «1.0»
+                      nelle ore passava il browser e il server rispondeva con la pagina non trovata
+                      (taglio 8, D11). I minuti fino a 1440, come prima: stringerli a 59 sarebbe un
+                      rifiuto nuovo che nessuno ha deciso.
                     */-->
                     <div data-event-timing>
                         <label for="event-start" th:text="#{event.field.startsAt}">Start time</label>
                         <input id="event-start" name="startsAt" type="time">
 
                         <label for="event-minutes" th:text="#{event.field.expectedMinutes}">How long</label>
-                        <div class="record-hms">
-                            <span th:replace="~{fragments/time-box :: box('expectedHours', 'event-hours', #{unit.hours}, null, #{records.field.hours}, 24)}"></span>
-                            <span th:replace="~{fragments/time-box :: box('expectedMinutes', 'event-minutes', #{unit.minutes}, null, #{records.field.minutes}, 1440)}"></span>
+                        <div class="record-hms" th:with="hoursMax=${T(app.hybrx.dto.TextLimits).TIME_BOX},
+                                minutesMax=${T(app.hybrx.dto.TextLimits).EVENT_MINUTES},
+                                hoursForm=${T(app.hybrx.dto.EffectiveTimeForm).HOURS_PATTERN},
+                                minutesForm=${T(app.hybrx.dto.EventDuration).MINUTES_PATTERN},
+                                boxSays=#{event.duration.boxes}">
+                            <span th:replace="~{fragments/time-box :: formBox('expectedHours', 'event-hours', #{unit.hours}, null, #{records.field.hours}, ${hoursMax}, ${hoursForm}, ${boxSays})}"></span>
+                            <span th:replace="~{fragments/time-box :: formBox('expectedMinutes', 'event-minutes', #{unit.minutes}, null, #{records.field.minutes}, ${minutesMax}, ${minutesForm}, ${boxSays})}"></span>
                         </div>
                     </div>
 
@@ -496,8 +532,10 @@
                           class="manual-entry-form" data-event-form
                           th:with="idPrefix='edit-' + ${event.id()} + '-', chosenSport=${event.sport()}">
                         <!--/* Da quale pagina si sta correggendo: si torna qui. Un valore noto e non
-                             un indirizzo, che sarebbe un redirect aperto. */-->
+                             un indirizzo, che sarebbe un redirect aperto. Sullo storico anche la pagina
+                             dell'elenco (taglio 8, E5). */-->
                         <input type="hidden" name="from" th:value="${from}">
+                        <input type="hidden" name="p" th:if="${from == 'storico'}" th:value="${page}">
                         <label th:for="'edit-day-' + ${event.id()}"
                                th:text="#{event.field.day}">The day</label>
                         <input type="date" name="eventOn" th:id="'edit-day-' + ${event.id()}"
@@ -540,20 +578,26 @@
                         <label th:for="'edit-title-' + ${event.id()}"
                                th:text="#{event.field.title}">What do you call it</label>
                         <input name="title" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}" required autocomplete="off"
+                               th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
                                th:id="'edit-title-' + ${event.id()}" th:value="${event.title()}">
 
                         <!--/* L'ORA E LA DURATA, come nel modulo che la segna, e precompilate. Il
                              server le legge anche qui: senza queste caselle correggere il titolo
                              di una gara le cancellava, e "com'e' andata" arrivava a mezzanotte
-                             invece che dopo l'arrivo (scan S-147). */-->
+                             invece che dopo l'arrivo (scan S-147). Caselle di testo con la forma
+                             del server, come nel foglio (taglio 8, D11). */-->
                         <div data-event-timing>
                             <label th:for="${idPrefix} + 'start'" th:text="#{event.field.startsAt}">Start time</label>
                             <input name="startsAt" type="time" th:id="${idPrefix} + 'start'"
                                    th:value="${event.startsAt()}">
                             <label th:for="${idPrefix} + 'minutes'" th:text="#{event.field.expectedMinutes}">How long</label>
-                            <div class="record-hms">
-                                <span th:replace="~{fragments/time-box :: box('expectedHours', ${idPrefix} + 'hours', #{unit.hours}, ${event.expectedHoursPart()}, #{records.field.hours}, 24)}"></span>
-                                <span th:replace="~{fragments/time-box :: box('expectedMinutes', ${idPrefix} + 'minutes', #{unit.minutes}, ${event.expectedMinutesPart()}, #{records.field.minutes}, 1440)}"></span>
+                            <div class="record-hms" th:with="hoursMax=${T(app.hybrx.dto.TextLimits).TIME_BOX},
+                                    minutesMax=${T(app.hybrx.dto.TextLimits).EVENT_MINUTES},
+                                    hoursForm=${T(app.hybrx.dto.EffectiveTimeForm).HOURS_PATTERN},
+                                    minutesForm=${T(app.hybrx.dto.EventDuration).MINUTES_PATTERN},
+                                    boxSays=#{event.duration.boxes}">
+                                <span th:replace="~{fragments/time-box :: formBox('expectedHours', ${idPrefix} + 'hours', #{unit.hours}, ${event.expectedHoursPart()}, #{records.field.hours}, ${hoursMax}, ${hoursForm}, ${boxSays})}"></span>
+                                <span th:replace="~{fragments/time-box :: formBox('expectedMinutes', ${idPrefix} + 'minutes', #{unit.minutes}, ${event.expectedMinutesPart()}, #{records.field.minutes}, ${minutesMax}, ${minutesForm}, ${boxSays})}"></span>
                             </div>
                         </div>
 
@@ -591,10 +635,12 @@
   th:fragment con parametri dentro al <main> che una pagina consegna al layout viene reso li' dov'e'
   con i parametri nudi, e la pagina si tronca con stato 200.
 
-  NESSUN VINCOLO DEL BROWSER SU NESSUN CAMPO. Il tempo si scrive come viene - 1:42:07, 1h42, 95 - e
-  a leggerlo e' il server; un pattern qui rifiuterebbe tre modi su quattro di scrivere la stessa
-  cosa, e chi viene respinto la sera di una gara non riprova. maxlength si', perche' taglia invece
-  di rifiutare.
+  OGNI CAMPO HA LA FORMA DEL SERVER (RaceResultForm), come pattern e con la frase nel title, e un
+  modulo che non la rispetta il server lo rifiuta intero: niente scritto, e il modulo torna com'era
+  scritto con la frase (taglio 8, D7). Qui c'era scritto il contrario - «nessun vincolo del browser,
+  un pattern rifiuterebbe tre modi su quattro» - quando il tempo era una casella sola che si scriveva
+  1:42:07 o 1h42; dalle tre caselle i modi sono uno, e senza la forma un numero illeggibile cancellava
+  in silenzio quello che c'era.
 */-->
 <!--/* card-fold e non una piega a se': senza, il riassunto resta quello che il browser disegna da
      solo - il triangolino nero accanto alla parola - e accanto gli si sommava la freccina
@@ -650,42 +696,58 @@
   foglio ha il suo in fondo, nella barra ferma del check-up.
 */-->
 <th:block th:fragment="resultFields(event, result)">
+<!--/* Il rifiuto di QUESTA gara, e di nessun'altra: sullo storico ogni foglio della pagina rende questi
+     campi, e senza la chiave i numeri scritti per una gara finivano precompilati in tutte (taglio 8,
+     critica al piano E3). Con lui la frase in cima e i valori com'erano scritti. */-->
+<th:block th:with="typed=${resultTyped != null and resultTyped.isFor(event.id())} ? ${resultTyped.form()} : null">
+    <p class="alert alert-error" role="alert" data-arrive-here th:if="${typed != null}"
+       th:text="#{${resultTyped.error()}}">A number does not read.</p>
 <!--/* Il tempo in tre caselle: "in tutte le sezioni in cui va inserito un tempo deve
          essere h:m:s". Era una casella sola, e una casella sola non ha un formato da
          indovinare solo per chi lo conosce: "42:07" e "1:42" sono due cose diverse a seconda
          di come le si legge, e chi le scrive non sa quale delle due il server capira'. E
-         questo modulo si compila la sera di una gara - chi viene respinto non riprova. */-->
+         questo modulo si compila la sera di una gara - chi viene respinto non riprova. Caselle di
+         testo con la forma del tempo effettivo: in una numerica «5.0» passava il browser, e 1:47
+         diventava 0:47:00 (D7). */-->
     <label th:for="'res-h-' + ${event.id()}" th:text="#{result.field.duration}">Time</label>
+    <th:block th:with="boxMax=${T(app.hybrx.dto.TextLimits).TIME_BOX},
+                       hoursForm=${T(app.hybrx.dto.EffectiveTimeForm).HOURS_PATTERN},
+                       sixtyForm=${T(app.hybrx.dto.EffectiveTimeForm).SIXTY_PATTERN},
+                       boxSays=#{activity.time.boxes}">
     <div class="record-hms">
-        <span th:replace="~{fragments/time-box :: box('hours', 'res-h-' + ${event.id()}, #{unit.hours}, ${result != null} ? ${result.hours()} : null, #{records.field.hours}, 24)}"></span>
-        <span th:replace="~{fragments/time-box :: box('minutes', null, #{unit.minutes}, ${result != null} ? ${result.minutes()} : null, #{records.field.minutes}, 59)}"></span>
-        <span th:replace="~{fragments/time-box :: box('seconds', null, #{unit.seconds}, ${result != null} ? ${result.seconds()} : null, #{records.field.seconds}, 59)}"></span>
+        <span th:replace="~{fragments/time-box :: formBox('hours', 'res-h-' + ${event.id()}, #{unit.hours}, ${typed != null} ? ${typed.hours()} : (${result != null} ? ${result.hours()} : null), #{records.field.hours}, ${boxMax}, ${hoursForm}, ${boxSays})}"></span>
+        <span th:replace="~{fragments/time-box :: formBox('minutes', null, #{unit.minutes}, ${typed != null} ? ${typed.minutes()} : (${result != null} ? ${result.minutes()} : null), #{records.field.minutes}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>
+        <span th:replace="~{fragments/time-box :: formBox('seconds', null, #{unit.seconds}, ${typed != null} ? ${typed.seconds()} : (${result != null} ? ${result.seconds()} : null), #{records.field.seconds}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>
     </div>
+    </th:block>
 
     <label th:for="'res-km-' + ${event.id()}" th:text="#{result.field.distance}">Distance</label>
     <input type="text" name="distanceKm" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_DISTANCE_KM}" inputmode="decimal"
+           th:pattern="${T(app.hybrx.dto.RaceResultForm).DISTANCE_PATTERN}" th:title="#{result.field.distance.shape}"
            th:id="'res-km-' + ${event.id()}"
-           th:value="${result != null} ? ${result.distanceAsWritten()} : null">
+           th:value="${typed != null} ? ${typed.distanceKm()} : (${result != null} ? ${result.distanceAsWritten()} : null)">
 
     <label th:for="'res-hr-' + ${event.id()}" th:text="#{result.field.heartRate}">Average HR</label>
     <input type="text" name="heartRate" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_HEART_RATE}" inputmode="numeric"
+           th:pattern="${T(app.hybrx.dto.RaceResultForm).HEART_RATE_PATTERN}" th:title="#{result.field.heartRate.shape}"
            th:id="'res-hr-' + ${event.id()}"
-           th:value="${result != null} ? ${result.averageHeartRate()} : null">
+           th:value="${typed != null} ? ${typed.heartRate()} : (${result != null} ? ${result.averageHeartRate()} : null)">
 
     <!--/* Il dislivello solo dove vuol dire qualcosa: su un Hyrox si corre al chiuso. */-->
     <th:block th:if="${event.sport() == null or event.sport().isDistanceBased()}">
         <label th:for="'res-up-' + ${event.id()}" th:text="#{result.field.elevation}">Climb</label>
         <input type="text" name="elevation" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_ELEVATION}" inputmode="numeric"
+               th:pattern="${T(app.hybrx.dto.RaceResultForm).ELEVATION_PATTERN}" th:title="#{result.field.elevation.shape}"
                th:id="'res-up-' + ${event.id()}"
-               th:value="${result != null} ? ${result.elevationAsWritten()} : null">
+               th:value="${typed != null} ? ${typed.elevation()} : (${result != null} ? ${result.elevationAsWritten()} : null)">
     </th:block>
 
     <!--/* Il tetto da TextLimits, passato con un th:with: negli argomenti di un frammento Thymeleaf
          3.1 non lascia usare T(...). */-->
     <th:block th:with="takeMost=${T(app.hybrx.dto.TextLimits).RESULT_NOTE}">
         <div th:replace="~{fragments/your-take :: take(
-                'note', ${result != null} ? ${result.note()} : null, ${takeMost},
+                'note', ${typed != null} ? ${typed.note()} : (${result != null} ? ${result.note()} : null), ${takeMost},
                 'res-note-' + ${event.id()})}">Your take.</div>
     </th:block>
 </th:block>
-
+</th:block>

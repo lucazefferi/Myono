@@ -30,21 +30,25 @@
         <p class="muted" th:text="#{injuries.page.intro}">
             What hurt, since when, and whether it has passed.
         </p>
-        <!--/* Dieci aperti al più (25/09): quando un undicesimo non entra, la pagina dice perché. */-->
-        <p class="alert alert-error" th:if="${injuryError}" th:text="#{${injuryError}}">
-            You already have ten open injuries.
-        </p>
+        <!--/* Qui stava la frase dei dieci aperti (25/09). Adesso sta dentro al foglio da cui si e'
+             partiti, che torna aperto con quello che si era scritto: in cima alla pagina, con il
+             foglio chiuso e i campi vuoti, si leggeva dopo aver perso tutto (taglio 8, D5). */-->
     </div>
 
-    <div class="card" th:if="${!#lists.isEmpty(injuries)}">
+    <div class="card" id="elenco" th:if="${!#lists.isEmpty(injuries)}">
         <ul class="record-list">
-            <li class="record-tile injury" th:each="hurt, st : ${injuries}"
+            <!--/* Il foglio si chiama con l'id dell'infortunio: un rifiuto torna al foglio di QUELLO
+                 (?infortunio=<id>), e l'ancora dell'indirizzo lo nomina. */-->
+            <li class="record-tile injury" th:each="hurt : ${injuries}"
                 th:classappend="${hurt.isResolved()} ? 'injury-healed' : ''"
-                th:with="foglio='inj-' + ${st.index}">
+                th:with="foglio='inj-' + ${hurt.getId()}, apre=${openSheet == 'inj-' + hurt.getId()},
+                         typed=${injuryTyped != null and injuryTyped.isFor(hurt.getId())} ? ${injuryTyped} : null">
 
                 <!--/* Il bersaglio e' la tessera intera, come sui record: un'icona da venti pixel
-                     e' il modo di mancare il comando. */-->
-                <button class="record-open" type="button" th:attr="data-sheet-open=${foglio}">
+                     e' il modo di mancare il comando. Un collegamento e non un bottone (taglio 8,
+                     D3): senza script il server manda aperto il foglio di ?infortunio=. */-->
+                <a class="record-open" th:attr="data-sheet-open=${foglio}"
+                   th:href="@{/storico/infortuni(infortunio=${hurt.getId()}, p=${page})} + '#' + ${foglio}">
                     <span class="record-head">
                         <span class="record-what injury-name"
                               th:text="${hurt.getName()}">Soleo destro</span>
@@ -60,10 +64,11 @@
                           th:text="#{injuries.stillOpen}">still open</span>
                     <span class="record-state" th:if="${hurt.isResolved()}"
                           th:text="#{injuries.healed}">healed</span>
-                </button>
+                </a>
 
                 <form class="record-erase" method="post"
                       th:action="@{'/storico/infortuni/' + ${hurt.getId()} + '/delete'}">
+                    <input type="hidden" name="p" th:value="${page}">
                     <button class="orb-x" type="submit"
                             th:attr="data-confirm=#{injuries.drop.confirm(${hurt.getName()})},
                                      aria-label=#{injuries.drop}">
@@ -81,7 +86,9 @@
                   costringe a cancellare e riscrivere tutto.
                 */-->
                 <dialog class="checkin-dialog" th:id="${foglio}"
-                        th:attr="aria-label=${hurt.getName()}">
+                        th:attr="aria-label=${hurt.getName()}, open=${apre} ? 'open' : null,
+                                 data-sheet-autoopen=${apre} ? '1' : null,
+                                 data-sheet-autoopen-drop=${apre} ? 'infortunio' : null">
                     <form class="injury-resolve checkin-form" method="post"
                           th:action="@{'/storico/infortuni/' + ${hurt.getId()} + '/resolved'}">
                         <header class="checkin-dialog-head">
@@ -89,17 +96,27 @@
                                 <p class="eyebrow" th:text="#{injuries.page.title}">Injuries</p>
                                 <h2 th:text="${hurt.getName()}">Soleo destro</h2>
                             </div>
-                            <button class="orb-x" type="button" data-sheet-close
-                                    th:attr="aria-label=#{records.edit.close}">
+                            <a class="orb-x" data-sheet-close
+                               th:href="@{/storico/infortuni(p=${page})} + '#elenco'"
+                               th:attr="aria-label=#{records.edit.close}">
                                 <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                            </button>
+                            </a>
                         </header>
 
                         <div class="record-sheet-body">
+                            <!--/* Respinto - riaprirlo passerebbe i dieci aperti, o il giorno viene
+                                 prima dell'inizio - con la frase e il giorno scritto (taglio 8, D5 e
+                                 D6): il giorno prima dell'inizio non diceva niente, e su un guarito lo
+                                 riapriva in silenzio. */-->
+                            <p class="alert alert-error" role="alert" data-arrive-here th:if="${typed != null}"
+                               th:text="#{${typed.error()}}">Something needs changing.</p>
+                            <input type="hidden" name="p" th:value="${page}">
                             <label th:for="${foglio} + '-d'"
                                    th:text="#{injuries.field.resolvedOn}">Healed on</label>
+                            <!--/* Non prima di quando e' cominciato: il browser lo dice sotto al campo. */-->
                             <input type="date" name="resolvedOn" th:id="${foglio} + '-d'"
-                                   th:value="${hurt.getResolvedOn()}">
+                                   th:min="${hurt.getStartedOn()}"
+                                   th:value="${typed != null} ? ${typed.day()} : ${hurt.getResolvedOn()}">
 
                             <p class="record-note">
                                 <span th:text="#{injuries.since(${T(app.hybrx.dto.Days)
@@ -127,8 +144,10 @@
                                       th:text="#{injuries.resolve}">Mark it resolved</span>
                                 <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
                             </button>
+                            <!--/* formnovalidate: riaprirlo non guarda il giorno, e un giorno
+                                 sbagliato nel campo non deve fermare anche questo (critica, R1). */-->
                             <button class="link-button" type="submit" th:if="${hurt.isResolved()}"
-                                    th:text="#{injuries.reopen}">Still open</button>
+                                    formnovalidate th:text="#{injuries.reopen}">Still open</button>
                         </div>
                     </form>
                 </dialog>
@@ -144,15 +163,22 @@
         </th:block>
     </div>
 
-    <!--/* Aggiungerne uno: lo stesso foglio dal basso dei record, vuoto. */-->
+    <!--/* Aggiungerne uno: lo stesso foglio dal basso dei record, vuoto. Un collegamento a ?aggiungi:
+         senza script il server manda il foglio aperto (taglio 8, D3). */-->
     <div class="card manual-entry">
-        <button class="manual-entry-open" type="button" data-sheet-open="inj-add">
+        <a class="manual-entry-open" th:href="@{/storico/infortuni(aggiungi=true)} + '#inj-add'"
+           data-sheet-open="inj-add">
             <span class="manual-entry-plus" aria-hidden="true">+</span>
             <span th:text="#{injuries.add.open}">Add an injury</span>
-        </button>
+        </a>
     </div>
 
-    <dialog class="checkin-dialog" id="inj-add" th:attr="aria-label=#{injuries.add.open}">
+    <dialog class="checkin-dialog" id="inj-add"
+            th:with="apre=${openSheet == 'inj-add'},
+                     typed=${injuryTyped != null and injuryTyped.isForTheNewOne()} ? ${injuryTyped} : null"
+            th:attr="aria-label=#{injuries.add.open}, open=${apre} ? 'open' : null,
+                     data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'aggiungi' : null">
         <form th:action="@{/storico/infortuni}" method="post"
               class="manual-entry-form checkin-form">
             <header class="checkin-dialog-head">
@@ -160,26 +186,34 @@
                     <p class="eyebrow" th:text="#{injuries.page.title}">Injuries</p>
                     <h2 th:text="#{injuries.add.open}">Add an injury</h2>
                 </div>
-                <button class="orb-x" type="button" data-sheet-close
-                        th:attr="aria-label=#{records.edit.close}">
+                <a class="orb-x" data-sheet-close th:href="@{/storico/infortuni}"
+                   th:attr="aria-label=#{records.edit.close}">
                     <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                </button>
+                </a>
             </header>
 
             <div class="record-sheet-body">
+                <!--/* Respinto, con la frase dentro e quello che si era scritto (taglio 8, D5): un nome
+                     di soli spazi tornava sulla pagina senza una parola. */-->
+                <p class="alert alert-error" role="alert" data-arrive-here th:if="${typed != null}"
+                   th:text="#{${typed.error()}}">You already have ten open injuries.</p>
                 <p class="manual-entry-hint" th:text="#{injuries.add.hint}">
                     The coach takes it into account while it is open.
                 </p>
 
                 <label for="inj-name" th:text="#{injuries.field.name}">What</label>
                 <input id="inj-name" name="name" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).INJURY_NAME}" required
+                       th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
+                       th:value="${typed != null} ? ${typed.name()} : null"
                        autocomplete="off" th:attr="placeholder=#{injuries.field.name.hint}">
 
                 <label for="inj-day" th:text="#{injuries.field.startedOn}">Since when</label>
-                <input id="inj-day" name="startedOn" type="date" required>
+                <input id="inj-day" name="startedOn" type="date" required
+                       th:value="${typed != null} ? ${typed.day()} : null">
 
                 <label for="inj-note" th:text="#{injuries.field.note}">Anything to add?</label>
-                <textarea id="inj-note" name="note" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).INJURY_NOTE}"></textarea>
+                <textarea id="inj-note" name="note" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).INJURY_NOTE}"
+                          th:text="${typed != null} ? ${typed.note()} : null"></textarea>
             </div>
 
             <div class="checkin-save-row">

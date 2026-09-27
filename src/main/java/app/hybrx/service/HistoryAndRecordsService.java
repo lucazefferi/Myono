@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.GymRecord;
 import app.hybrx.dto.PersonalRecord;
+import app.hybrx.dto.RecordForm;
 import app.hybrx.dto.RecordMine;
 import app.hybrx.dto.RecordRow;
 import app.hybrx.model.AthleteInjury;
@@ -333,43 +334,69 @@ public class HistoryAndRecordsService {
     }
 
     /**
+     * Com'è finito un salvataggio di un record, e quale frase lo dice.
+     *
+     * <p>Nasce il 27/09 (taglio 8, D4): {@code declare} rispondeva «vuoto» a ogni rifiuto e il
+     * controller non lo guardava, quindi un «110 kg» nel carico, o il foglio di un record calcolato
+     * salvato con la sola data, tornavano alla carta come salvati - niente scritto, niente detto.
+     */
+    public enum RecordOutcome {
+        SAVED(null),
+        /** Il nome manca, o la distanza del menu non è una delle cinque. */
+        NO_NAME("records.error.name"),
+        /** Un campo di numero non ha la sua forma. */
+        UNREADABLE("records.error.shape"),
+        /** Il numero della misura dell'area manca, o non è un record possibile (zero, oltre il tetto). */
+        NO_NUMBER("records.error.number"),
+        /** Il record da correggere non c'è, o non è dell'atleta. */
+        NOT_FOUND(null);
+
+        private final String sentence;
+
+        RecordOutcome(String sentence) {
+            this.sentence = sentence;
+        }
+
+        /** La chiave della frase, o null dove non c'è niente da dire. */
+        public String sentence(RecordArea area) {
+            return this == NO_NUMBER ? sentence + "." + area.measure().id() : sentence;
+        }
+    }
+
+    /**
      * Ne scrive uno a mano.
      *
-     * <p>Il numero arriva come testo e <b>illeggibile vuol dire «non l'ha detto»</b>: un tempo
-     * battuto {@code 42:07} e un carico battuto {@code 82,5} sono due formati diversi della stessa
-     * casella, e rifiutare il modulo per uno dei due è il modo di non ricevere mai il record.
+     * <p><b>Un rifiuto non scrive niente, e dice perché</b> (27/09, taglio 8, D4). Era «il numero
+     * arriva come testo e illeggibile vuol dire non l'ha detto», e un record illeggibile spariva in
+     * silenzio; adesso la forma sta in {@link RecordForm}, la pagina la chiede con un {@code pattern}, e
+     * quello che non la rispetta torna nel foglio com'era scritto, con la frase.
      *
-     * @return vuoto quando non c'è né un nome né un numero leggibile
+     * <p>Il numero lo sceglie l'area: il carico dove è a carico, i metri dove è a distanza, le tre
+     * caselle dove è a tempo. Due campi con lo stesso nome {@code value} partivano tutti e due, e Spring
+     * li univa con la virgola: un nuoto da 1500 m si salvava 0,15 m (critica al piano, E1).
      */
     @Transactional
-    public java.util.Optional<UUID> declare(UUID userId, String area, String label, String distance,
-            String value, String hours, String minutes, String seconds, LocalDate achievedOn) {
-        RecordArea where = RecordArea.from(area);
+    public RecordOutcome declare(UUID userId, RecordForm typed) {
+        RecordArea where = RecordArea.from(typed.area());
         // Dove l'elenco e' chiuso vale il menu, e la casella di testo - che senza script e' ancora
         // li' - viene ignorata: due nomi per la stessa cosa sono due righe per la stessa cosa, ed e'
         // esattamente il difetto che il menu e' li' per chiudere.
-        String named = where.fixedLabels().isEmpty()
-                ? label
-                : java.util.Optional.ofNullable(RunDistance.from(distance))
-                        .map(RunDistance::id).orElse(null);
-        if (named == null || named.isBlank()) {
-            return java.util.Optional.empty();
+        String named = nameIn(where, typed);
+        if (named == null) {
+            return RecordOutcome.NO_NAME;
         }
-        Integer fromParts = secondsFromParts(hours, minutes, seconds);
-        BigDecimal number = where.measure() == app.hybrx.model.RecordMeasure.TIME
-                && fromParts != null
-                ? BigDecimal.valueOf(fromParts)
-                // Piu' lungo di quanto la pagina lascia scrivere non e' un valore da leggere.
-                : TextLimits.fits(value, TextLimits.RECORD_VALUE) ? numberFor(where, value) : null;
+        if (!typed.readable()) {
+            return RecordOutcome.UNREADABLE;
+        }
+        BigDecimal number = typed.numberFor(where.measure());
         if (number == null) {
-            return java.util.Optional.empty();
+            return RecordOutcome.NO_NUMBER;
         }
         // Tagliato come lo taglia la pagina (TextLimits): senza, una richiesta scritta a mano
         // arrivava a label VARCHAR(120) e diventava un 500.
-        AthleteRecord record = new AthleteRecord(userId, where,
-                TextLimits.clip(named, TextLimits.RECORD_LABEL), number, achievedOn);
-        declared.save(record);
-        return java.util.Optional.of(record.getId());
+        declared.save(new AthleteRecord(userId, where,
+                TextLimits.clip(named, TextLimits.RECORD_LABEL), number, typed.achievedOn()));
+        return RecordOutcome.SAVED;
     }
 
     /**
@@ -379,33 +406,43 @@ public class HistoryAndRecordsService {
      * scrivere»</i>. Un record si batte, e ribatterlo non deve voler dire cancellare la riga e
      * riscriverla da capo con la sua data.
      *
-     * <p><b>Un campo illeggibile lascia stare quel campo</b>, non rifiuta il modulo: è la stessa
-     * regola del modulo che lo crea e di quello del risultato di una gara. Correggere la data e
-     * sbagliare a ribattere il numero deve salvare la data, non perdere tutto.
+     * <p><b>La stessa regola del modulo che lo crea</b>: un campo che non ha la sua forma, o il numero
+     * che manca, rifiutano tutto e non scrivono niente. Fino al 27/09 qui «un campo illeggibile lascia
+     * stare quel campo», e «1.0» nelle ore con 30 minuti scriveva 0:30:00 sopra al tempo - un numero
+     * sbagliato scritto, non un campo lasciato stare (critica al piano, E6). Chi corregge la data e
+     * sbaglia il numero ritrova il foglio com'era scritto, con la frase.
      *
      * <p>L'area non si cambia: è lei a decidere la misura, e spostare un tempo di Hyrox in palestra
      * vorrebbe dire un carico di 4360 kg. Chi ha sbagliato area toglie e riscrive — due gesti per
      * una cosa che si fa una volta.
-     *
-     * @return falso quando quel record non è di questo atleta, o non esiste
      */
     @Transactional
-    public boolean rewrite(UUID userId, UUID recordId, String label, String distance, String value,
-            String hours, String minutes, String seconds, LocalDate achievedOn) {
-        return declared.findByIdAndUserId(recordId, userId).map(record -> {
-            String named = record.getArea().fixedLabels().isEmpty()
-                    ? label
-                    : java.util.Optional.ofNullable(RunDistance.from(distance))
-                            .map(RunDistance::id).orElse(null);
-            Integer fromParts = secondsFromParts(hours, minutes, seconds);
-            BigDecimal number = record.getMeasure() == app.hybrx.model.RecordMeasure.TIME
-                    && fromParts != null
-                    ? BigDecimal.valueOf(fromParts)
-                    : numberFor(record.getArea(), value);
-            record.rewrite(named == null || named.isBlank() ? null : named.trim(), number,
-                    achievedOn);
-            return true;
-        }).orElse(false);
+    public RecordOutcome rewrite(UUID userId, UUID recordId, RecordForm typed) {
+        var found = declared.findByIdAndUserId(recordId, userId);
+        if (found.isEmpty()) {
+            return RecordOutcome.NOT_FOUND;
+        }
+        AthleteRecord record = found.get();
+        if (!typed.readable()) {
+            return RecordOutcome.UNREADABLE;
+        }
+        BigDecimal number = typed.numberFor(record.getMeasure());
+        if (number == null) {
+            return RecordOutcome.NO_NUMBER;
+        }
+        String named = nameIn(record.getArea(), typed);
+        record.rewrite(named == null ? null : TextLimits.clip(named, TextLimits.RECORD_LABEL), number,
+                typed.achievedOn());
+        return RecordOutcome.SAVED;
+    }
+
+    /** Il nome del record in quest'area: la distanza del menu dove l'elenco è chiuso, se no quello scritto. */
+    private static String nameIn(RecordArea where, RecordForm typed) {
+        String named = where.fixedLabels().isEmpty()
+                ? typed.label()
+                : java.util.Optional.ofNullable(RunDistance.from(typed.distance()))
+                        .map(RunDistance::id).orElse(null);
+        return named == null || named.isBlank() ? null : named.strip();
     }
 
     /**
@@ -425,6 +462,9 @@ public class HistoryAndRecordsService {
      *
      * <p>Le due cose insieme e non in alternativa: su una riga dove il calcolato e lo scritto a mano
      * parlano della stessa cosa, toglierne uno solo la lascerebbe lì con l'altro numero.
+     *
+     * <p><b>Due volte è una volta</b>: la decisione si scrive con {@link HiddenRecordRepository#hideOnce},
+     * e la X premuta due volte non è più una pagina d'errore (taglio 8, D8).
      */
     @Transactional
     public void forget(UUID userId, UUID recordId, String area, String label) {
@@ -432,9 +472,9 @@ public class HistoryAndRecordsService {
             declared.deleteByIdAndUserId(recordId, userId);
         }
         RecordArea where = RecordArea.from(area);
-        if (label != null && !label.isBlank()
-                && !hidden.existsByUserIdAndAreaAndLabelIgnoreCase(userId, where, label.strip())) {
-            hidden.save(new app.hybrx.model.HiddenRecord(userId, where, label.strip()));
+        String named = TextLimits.clip(label, TextLimits.RECORD_LABEL);
+        if (named != null) {
+            hidden.hideOnce(UUID.randomUUID(), userId, where.name(), named);
         }
     }
 
@@ -449,6 +489,16 @@ public class HistoryAndRecordsService {
     public List<AthleteInjury> injuries(UUID userId, int page) {
         return injuries.findByUserIdOrderByStartedOnDescIdDesc(userId,
                 PageRequest.of(Pages.within(page), A_PAGE));
+    }
+
+    /**
+     * L'infortunio di questa pagina che l'indirizzo chiede ({@code ?infortunio=<id>}), se c'è. Qui e non
+     * nel controller, che le entità non le vede; e sulle righe già lette per l'atleta, quindi un id non
+     * suo, o non di questa pagina, o che non è un id, non trova niente e non costa una query.
+     */
+    public static java.util.Optional<UUID> onThePage(List<AthleteInjury> page, String asked) {
+        return page.stream().map(AthleteInjury::getId)
+                .filter(id -> id.toString().equals(asked)).findFirst();
     }
 
     /** Quanti ne ha in tutto: è il numero che dice se c'è una pagina dopo. */
@@ -500,6 +550,17 @@ public class HistoryAndRecordsService {
         return java.util.Optional.of(injury.getId());
     }
 
+    /** Com'è finito «Segna risolto» o «No, è ancora aperto». */
+    public enum Healing {
+        DONE,
+        /** Riaprirlo passerebbe i {@value HistoryAndRecordsService#MOST_OPEN_INJURIES} aperti. */
+        FULL,
+        /** Il giorno della guarigione viene prima di quello in cui è cominciato. */
+        BEFORE_START,
+        /** Non c'è, o non è dell'atleta. */
+        NOT_FOUND
+    }
+
     /**
      * Lo segna guarito, o lo riapre.
      *
@@ -508,91 +569,26 @@ public class HistoryAndRecordsService {
      * cancellare e riscrivere tutto. Ma riaprirne uno è averne uno aperto in più, quindi con
      * {@value #MOST_OPEN_INJURIES} già aperti non si riapre.
      *
-     * @return falso quando non è suo, o quando riaprirlo passerebbe il tetto
+     * <p><b>Un giorno prima dell'inizio si rifiuta prima di toccare la riga</b> (27/09, taglio 8, D6).
+     * L'entità lo scriveva {@code null}, cioè «ancora aperto»: su un infortunio aperto non succedeva
+     * niente, e su uno guarito lo <i>riapriva</i> in silenzio - e il coach tornava a tenerne conto.
      */
     @Transactional
-    public boolean healed(UUID userId, UUID injuryId, LocalDate when) {
+    public Healing healed(UUID userId, UUID injuryId, LocalDate when) {
         return injuries.findByIdAndUserId(injuryId, userId).map(injury -> {
+            if (when != null && when.isBefore(injury.getStartedOn())) {
+                return Healing.BEFORE_START;
+            }
             if (when == null && injury.isResolved() && !hasRoomForAnOpenInjury(userId)) {
-                return false;
+                return Healing.FULL;
             }
             injury.resolvedOn(when);
-            return true;
-        }).orElse(false);
+            return Healing.DONE;
+        }).orElse(Healing.NOT_FOUND);
     }
 
     @Transactional
     public void forgetInjury(UUID userId, UUID injuryId) {
         injuries.deleteByIdAndUserId(injuryId, userId);
-    }
-
-    /**
-     * Il numero di quest'area, letto dal testo — o {@code null}, che vuol dire «non l'ha detto».
-     *
-     * <p>In un posto solo perché lo chiedono in due, chi scrive e chi corregge: due letture dello
-     * stesso campo divergono al primo formato aggiunto da una parte sola, e il formato di questi
-     * campi è l'unica cosa che decide se un record entra o sparisce.
-     */
-    private static BigDecimal numberFor(RecordArea area, String value) {
-        return switch (area.measure()) {
-            case TIME -> {
-                Integer seconds = Durations.secondsFrom(value);
-                yield seconds == null ? null : BigDecimal.valueOf(seconds);
-            }
-            case LOAD -> positive(value, 1000);
-            case DISTANCE -> positive(value, 1000000);
-        };
-    }
-
-    /**
-     * Il tempo battuto in tre caselle: ore, minuti, secondi.
-     *
-     * <p><i>«"Il numero" non vuol dire niente; con discipline di velocità deve chiedere "il tuo
-     * tempo" e tre sezioni apposite h:m:s.»</i> Tre caselle non hanno un formato da indovinare — non
-     * c'è differenza fra {@code 42:07} e {@code 1:42}, e non c'è modo di scrivere un tempo che il
-     * server legga come un altro.
-     *
-     * <p><b>Tutte e tre vuote vuol dire «non l'ha detto»</b>, e si torna al campo unico: il modulo
-     * che corregge un carico manda un numero solo, e questo metodo deve poter dire «qui non c'è un
-     * tempo» senza inventarne uno da zero.
-     *
-     * <p>Nessun vincolo sui minuti e sui secondi: chi scrive «90» nei minuti intende un'ora e
-     * mezza, e rifiutarlo vorrebbe dire rimandarlo a fare una divisione a mano.
-     */
-    private static Integer secondsFromParts(String hours, String minutes, String seconds) {
-        Integer h = digits(hours);
-        Integer m = digits(minutes);
-        Integer s = digits(seconds);
-        if (h == null && m == null && s == null) {
-            return null;
-        }
-        long total = (h == null ? 0L : h) * 3600L + (m == null ? 0L : m) * 60L
-                + (s == null ? 0L : s);
-        return total > 0 && total <= 24 * 3600L ? (int) total : null;
-    }
-
-    private static Integer digits(String typed) {
-        if (typed == null || typed.isBlank()) {
-            return null;
-        }
-        try {
-            int value = Integer.parseInt(typed.strip());
-            return value >= 0 && value <= 86400 ? value : null;
-        } catch (NumberFormatException notANumber) {
-            return null;
-        }
-    }
-
-    private static BigDecimal positive(String typed, int most) {
-        if (typed == null || typed.isBlank()) {
-            return null;
-        }
-        try {
-            BigDecimal value = app.hybrx.dto.Decimals.parse(typed);
-            return value.signum() > 0 && value.compareTo(BigDecimal.valueOf(most)) <= 0
-                    ? value : null;
-        } catch (NumberFormatException notANumber) {
-            return null;
-        }
     }
 }

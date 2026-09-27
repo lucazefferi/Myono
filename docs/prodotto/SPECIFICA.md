@@ -2607,9 +2607,9 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/diet` | diet/* | **[v4.33]** «Alimentazione»: il monitor di oggi (pasti, parere, obiettivi, sette giorni) e sotto il piano del nutrizionista; `?pasto`, `?correggi=id`, `?obiettivi`, `?settimana`, `?scheda` aprono i fogli. Diceva «scritta dal coach»: la scheda è quella del nutrizionista, trascritta | USER |
 | **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», e «Me la scrive Hybrx»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto | USER (owner) |
 | **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti». **[v4.31]** `?inserisci` apre il foglio «Inserisci attività manualmente» | USER (owner) |
-| **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato | USER (owner) |
-| **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro) | USER (owner) |
-| **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato | USER (owner) |
+| **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato. **[v4.38]** `?risultato={id}` apre il foglio di quella gara, `?aggiungi` il foglio «Fissa una gara o un evento» (anche senza script) | USER (owner) |
+| **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
+| **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana | USER |
 | **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta, e il foglio «Nuova seduta» (`?nuova=GIORNO` lo apre su quel giorno) | USER |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
@@ -2830,6 +2830,21 @@ modifica di dipendenza+config, non di codice.
 > sta nella carta in cima, e sopra la barra c'è solo la pillola. La pillola si spegne quando la seduta si
 > chiude (RF-14, [v3.3]).
 
+> **[v4.38] (2026-09-27)** **Lo storico di gare, infortuni e record si scrive anche senza script, e un rifiuto
+> torna nel suo foglio.** Le righe e i «+» sono collegamenti, e il server manda aperto il foglio chiesto
+> dall'indirizzo, uno per volta (i parametri nella tabella sopra); la X del foglio è un collegamento alla pagina.
+> Ogni modulo delle tre pagine rimanda la sua pagina (`p`) e si torna all'elenco, non alla prima pagina. Un
+> invio respinto torna nel foglio da cui è partito, con la frase e i valori scritti, e **non scrive niente**:
+> il risultato di una gara (ogni campo ha la forma del server, `RaceResultForm`: prima un numero illeggibile
+> cancellava quello che c'era, e «5.0» nelle ore trasformava 1:47 in 0:47:00), un record (`RecordForm`: il carico
+> si chiama `load` e la distanza `metres` - si chiamavano tutti e due `value`, e dal «+» un nuoto da 1500 m si
+> salvava 0,15 m), un infortunio (un nome di soli spazi, l'undicesimo aperto, una guarigione prima dell'inizio,
+> che su un guarito lo riapriva). «Fissa una gara o un evento» dallo storico (`from=storico` su `POST /events`)
+> resta sullo storico per una gara già corsa. La durata stimata di una gara è di testo (`EventDuration`: le ore
+> fino a 24, i minuti fino a 1440): «1.0» nelle ore era una pagina non trovata. Una gara tolta nel frattempo lo
+> dice sotto la testata. La X di un record calcolato e «Salva com'è andata» premuti due volte non sono più una
+> pagina d'errore (`ON CONFLICT DO NOTHING`). `docs/DECISIONI.md`, 2026-09-27 (1).
+
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,
 > correggere una voce, cancellare un esercizio) e i frammenti HTMX, che non sono pagine e non hanno
@@ -2932,6 +2947,8 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `GET /api/activities/{id}/telemetry?metrics=…` | REST | Serie decimate (≤ 1.200 punti/serie) |
 | `GET /chat` · `GET /chat/{id}` | MVC | La conversazione più recente, o una per id; **[v4.35]** `?nuova=true`, una conversazione nuova. Legge soltanto |
 | `POST /chat/messages` | MVC | Invio di una domanda, o di una decisione su una proposta (`decision=yes\|no`, mai al modello). **[v4.35]** Con HTMX il frammento del filo; senza, PRG verso la conversazione, con la domanda rifiutata in flash. `POST /api/chat/messages` («la stessa operazione in JSON») non è mai esistita |
+| `POST /events` · `POST /events/{id}` · `POST /events/{id}/result` · `POST /events/{id}/delete` | MVC | Una data segnata: scriverla, correggerla, il suo risultato, toglierla. **[v4.38]** `from` dice la pagina a cui tornare (`storico`, `dashboard`, se no `/programma`) e sullo storico anche `p`; `expectedHours`/`expectedMinutes` sono testo con la forma di `EventDuration`; il risultato si scrive solo se ogni campo ha la sua forma (`RaceResultForm`), se no torna com'era scritto |
+| `GET/POST /storico/gare`, `/storico/record`, `/storico/infortuni` e le loro azioni | MVC | **[v4.38]** Le tre pagine prendono `p` e il parametro del foglio da aprire; i moduli rimandano `p`. `POST /storico/record` e `/storico/record/{id}` leggono `load` o `metres` secondo l'area (non più `value`), e `riga`; un rifiuto torna al foglio con la frase e i valori |
 | `GET/POST /profile` · `POST /profile/password` | MVC | Profilo e password |
 | `GET /memory` (**[v4.36]** `?aggiungi=true`, `?nota={id}`: il foglio aperto) · `POST /memory` · `POST /memory/{id}` · `POST /memory/{id}/delete` · `POST /memory/{id}/reopen` · `POST /memory/photo` | MVC | Memoria del coach: la pagina, una nota nuova, la correzione, la cancellazione, la riapertura, la lettura di una foto. **[v4.35]** Mancavano tutte tranne la prima e la cancellazione; un rifiuto torna con il testo scritto. **[v4.36]** Le tre scritture rispondono con un redirect anche a HTMX; un rifiuto riapre il suo foglio |
 | `POST /privacy/export` · `POST /privacy/delete-account` | MVC | GDPR |

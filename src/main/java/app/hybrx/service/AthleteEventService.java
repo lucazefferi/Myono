@@ -276,13 +276,26 @@ public class AthleteEventService {
     private static final java.time.format.DateTimeFormatter DAY =
             java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+    /**
+     * Com'è finita una correzione. Tre esiti e non un {@code boolean}: una gara tolta in un'altra scheda
+     * e un modulo senza nome dicevano tutti e due «falso», e la pagina rispondeva a tutti e due con la
+     * frase del modulo incompleto (taglio 8, critica al piano, E4).
+     */
+    public enum Change {
+        CHANGED,
+        /** Manca il giorno o il nome. */
+        INCOMPLETE,
+        /** Non c'è, o non è dell'atleta: la stessa risposta, come {@link #remove}. */
+        NOT_FOUND
+    }
+
     /** La stessa, con l'ora e la durata. */
     @Transactional
-    public boolean change(UUID userId, UUID eventId, LocalDate when, EventKind kind,
+    public Change change(UUID userId, UUID eventId, LocalDate when, EventKind kind,
             String title, String note, SportType sport,
             java.time.LocalTime startsAt, Short expectedMinutes) {
         if (when == null || title == null || title.isBlank()) {
-            return false;
+            return Change.INCOMPLETE;
         }
         return events.findByIdAndUserId(eventId, userId).map(event -> {
             String name = trimmed(title, TextLimits.EVENT_TITLE);
@@ -291,8 +304,8 @@ public class AthleteEventService {
             event.planTiming(startsAt, minutesWithin(expectedMinutes));
             remember(userId, when, kind, name, extra);
             dashboard.invalidate(userId);
-            return true;
-        }).orElse(false);
+            return Change.CHANGED;
+        }).orElse(Change.NOT_FOUND);
     }
 
     /**
@@ -358,6 +371,18 @@ public class AthleteEventService {
                 .stream()
                 .map(event -> AthleteEventView.of(event, today))
                 .toList();
+    }
+
+    /**
+     * Se una data così sta sullo storico delle gare: un tipo che ha un risultato, e un giorno prima di
+     * oggi. <b>Lo stesso giorno di {@link #pastRaces}</b>, letto dallo stesso orologio: con un secondo
+     * orologio, alle 23:30 di Roma per chi è a New York, una gara di ieri si sarebbe salvata dallo
+     * storico e poi non ci sarebbe stata (taglio 8, D2 e la critica, R4).
+     */
+    @Transactional(readOnly = true)
+    public boolean belongsToTheHistory(UUID userId, LocalDate day, EventKind kind) {
+        return day != null && kind != null && kind.canHaveAResult()
+                && day.isBefore(clock.today(userId));
     }
 
     /** Quante ne ha concluse in tutto: il numero che dice se esiste una pagina dopo. */

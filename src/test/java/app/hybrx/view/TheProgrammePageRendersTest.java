@@ -251,6 +251,18 @@ class TheProgrammePageRendersTest {
     }
 
     private static String render(int shown) {
+        return render(shown, java.util.Map.of());
+    }
+
+    /**
+     * La pagina con qualcosa in più nel modello, come lo mette un flash: la frase di una gara tolta
+     * (taglio 8, critica al piano E4), un risultato respinto.
+     */
+    static String renderWith(java.util.Map<String, Object> extra) {
+        return render(4, extra);
+    }
+
+    private static String render(int shown, java.util.Map<String, Object> extra) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -310,6 +322,7 @@ class TheProgrammePageRendersTest {
                         "31 agosto 2026", false, 1, 3)));
         context.setVariable("unavailable", Set.of(DayOfWeek.SATURDAY));
         context.setVariable("weekdays", DayOfWeek.values());
+        extra.forEach(context::setVariable);
         /*
           Solo <main>, non la pagina dentro al layout. Il layout chiede #authorization, che vuole un
           contesto di sicurezza vero: montarlo qui vorrebbe dire che questo test fallisce per una

@@ -93,6 +93,11 @@
             </div>
         </div>
         <th:block th:replace="~{fragments/athlete-events :: eventOffer}"></th:block>
+        <!--/* Una gara che non c'e' piu' - un risultato o una correzione su una gara tolta in un'altra
+             scheda: la frase qui, dove stava. Prima tornava con ?risultato= di una riga che non c'era,
+             e non si leggeva niente da nessuna parte (taglio 8, critica al piano E4). */-->
+        <p class="alert alert-error" role="alert" data-arrive-here th:if="${raceGone}"
+           th:text="#{races.error.gone}">This race is no longer here.</p>
         <!--/* La riga e' il <li> (dal 26/09 una riga di elenco, come i piani qui sotto): il ciclo sta
              su un th:block e il frammento dentro, perche' th:replace vale 100 e th:each 200 -
              sullo stesso tag il frammento verrebbe incluso prima che la variabile esista. */-->

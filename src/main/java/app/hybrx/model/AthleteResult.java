@@ -72,15 +72,6 @@ public class AthleteResult {
         // JPA.
     }
 
-    public AthleteResult(UUID userId, UUID eventId, LocalDate happenedOn, SportType sport) {
-        this.id = UUID.randomUUID();
-        this.userId = userId;
-        this.eventId = eventId;
-        this.happenedOn = happenedOn;
-        this.sport = sport;
-        this.createdAt = Instant.now();
-    }
-
     /** I numeri, tutti insieme: è un modulo solo e si salva in un colpo. */
     public void record(Integer durationSeconds, BigDecimal distanceMetres, Short averageHeartRate,
             BigDecimal elevationMetres, String note) {

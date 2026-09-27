@@ -71,20 +71,24 @@ class TheServerStopsWhereThePageStopsTest {
     }
 
     @Test
-    @DisplayName("un record: il nome tagliato alla sua colonna, e un valore piu' lungo della casella non si legge")
+    @DisplayName("un record: il nome tagliato alla sua colonna, e un valore piu' lungo della casella rifiuta tutto")
     void aRecordIsCut() {
         AthleteRecordRepository records = mock(AthleteRecordRepository.class);
         HistoryAndRecordsService history = history(mock(AthleteInjuryRepository.class), records);
 
-        history.declare(ATHLETE, "gym", "p".repeat(500), null, "100", null, null, null, TODAY);
+        assertThat(history.declare(ATHLETE, new app.hybrx.dto.RecordForm("gym", "p".repeat(500), null,
+                "100", null, null, null, null, TODAY))).isEqualTo(HistoryAndRecordsService.RecordOutcome.SAVED);
         ArgumentCaptor<AthleteRecord> saved = ArgumentCaptor.forClass(AthleteRecord.class);
         verify(records).save(saved.capture());
         assertThat(saved.getValue().getLabel()).hasSize(TextLimits.RECORD_LABEL);
 
-        // Un valore vero, ma con piu' cifre di quante la casella ne lasci scrivere: non si legge,
-        // come ogni valore illeggibile, e il record non si scrive.
-        assertThat(history.declare(ATHLETE, "gym", "Panca", null,
-                "0".repeat(TextLimits.RECORD_VALUE) + "1", null, null, null, TODAY)).isEmpty();
+        // Un valore vero, ma con piu' cifre di quante la casella ne lasci scrivere: non ha la forma, e
+        // dal 27/09 (taglio 8, D4) il modulo e' rifiutato con la frase - niente scritto, com'era, ma
+        // non piu' in silenzio.
+        assertThat(history.declare(ATHLETE, new app.hybrx.dto.RecordForm("gym", "Panca", null,
+                "0".repeat(TextLimits.RECORD_VALUE) + "1", null, null, null, null, TODAY)))
+                .isEqualTo(HistoryAndRecordsService.RecordOutcome.UNREADABLE);
+        verify(records).save(any());
     }
 
     @Test
@@ -110,8 +114,13 @@ class TheServerStopsWhereThePageStopsTest {
                 .hasSize(TextLimits.PROGRAMME_FEEDBACK);
     }
 
+    /**
+     * Fino al 27/09 un numero troppo lungo «non si leggeva» e il risultato si scriveva con quel campo
+     * vuoto - cioe' cancellava quello che c'era. La regola nuova (taglio 8, D7): un campo senza la sua
+     * forma rifiuta il modulo intero, e niente si scrive.
+     */
     @Test
-    @DisplayName("un risultato di gara: un numero piu' lungo della sua casella non si legge")
+    @DisplayName("un risultato di gara: un numero piu' lungo della sua casella rifiuta tutto, e non scrive niente")
     void aResultNumberLongerThanItsBoxIsNotRead() {
         UUID eventId = UUID.randomUUID();
         AthleteEventRepository events = mock(AthleteEventRepository.class);
@@ -120,16 +129,15 @@ class TheServerStopsWhereThePageStopsTest {
         when(race.getKind()).thenReturn(EventKind.RACE);
         when(race.getEventOn()).thenReturn(TODAY);
         when(events.findByIdAndUserId(eventId, ATHLETE)).thenReturn(Optional.of(race));
-        when(results.findByEventIdAndUserId(eventId, ATHLETE)).thenReturn(Optional.empty());
 
         // «00042.195»: 42,195 km, ma in piu' caratteri di quanti la casella ne lasci scrivere.
-        new AthleteResultService(results, events, mock(DashboardService.class))
-                .record(ATHLETE, eventId, "3:30:00", "0".repeat(TextLimits.RESULT_DISTANCE_KM) + "42",
-                        null, null, null);
+        assertThat(new AthleteResultService(results, events, mock(DashboardService.class))
+                .record(ATHLETE, eventId, new app.hybrx.dto.RaceResultForm("3", "30", "00",
+                        "0".repeat(TextLimits.RESULT_DISTANCE_KM) + "42", null, null, null)))
+                .isEqualTo(AthleteResultService.Outcome.UNREADABLE);
 
-        ArgumentCaptor<AthleteResult> saved = ArgumentCaptor.forClass(AthleteResult.class);
-        verify(results).save(saved.capture());
-        assertThat(saved.getValue().getDistanceMetres()).isNull();
+        verify(results, never()).claim(any(), any(), any(), any(), any());
+        verify(results, never()).save(any());
     }
 
     @Test

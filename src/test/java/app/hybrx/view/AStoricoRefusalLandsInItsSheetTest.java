@@ -1,0 +1,119 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
+import java.util.Map;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.model.AthleteEvent;
+
+/**
+ * Un risultato o una correzione respinti dallo storico delle gare tornano nel foglio di QUELLA gara, con
+ * la frase e quello che si era scritto (taglio 8, D1, e la critica al piano E3 ed E4).
+ *
+ * <p><b>Prima.</b> Riprodotto il 26/09 ({@code t8/rifiuti.mjs}): un risultato o una correzione rifiutati
+ * tornavano su {@code /storico/gare} con aperto il foglio «Fissa una gara o un evento» e dentro «Servono
+ * il giorno e il nome…» - la frase del foglio d'aggiunta, su un invio che non ne parlava - e i valori
+ * scritti persi. Una gara tolta in un'altra scheda non si distingueva da un modulo incompleto; da
+ * «Gare, eventi e obiettivi» non si leggeva niente da nessuna parte. E i valori di un rifiuto, senza la
+ * chiave della gara, sarebbero finiti precompilati in tutti i fogli della pagina.
+ *
+ * <p>Per HTTP, con i controller e i servizi veri ({@link HistoryPages.Storico}): il redirect, il flash, e la
+ * pagina che il browser apre subito dopo, resa.
+ */
+class AStoricoRefusalLandsInItsSheetTest {
+
+    @Test
+    @DisplayName("un risultato illeggibile dallo storico: il foglio di quella gara, la frase, i valori scritti; niente scritto")
+    void aRefusedResultComesBackToItsRace() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+        AthleteEvent verona = storico.race("Mezza di Verona", 35);
+        AthleteEvent bergamo = storico.race("Mezza di Bergamo", 70);
+
+        BodyPages.Answer sent = storico.post("/events/" + verona.getId() + "/result",
+                "hours", "5.0", "minutes", "47", "seconds", "00", "distanceKm", "21,1",
+                "heartRate", "", "elevation", "", "note", "caldo", "from", "storico", "p", "0");
+
+        assertThat(sent.redirect()).as("al foglio di quella gara, alla sua ancora")
+                .startsWith("/storico/gare?risultato=" + verona.getId())
+                .endsWith("#race-" + verona.getId());
+        verify(storico.resultRows, never()).claim(any(), any(), any(), any(), any());
+
+        String page = storico.render(storico.follow(sent));
+        String itsSheet = TemplatePages.element(page, "id=\"race-" + verona.getId() + "\"");
+        String theOther = TemplatePages.element(page, "id=\"race-" + bergamo.getId() + "\"");
+        assertThat(itsSheet).as("aperto dal server").contains(" open=\"open\"")
+                .contains("data-arrive-here")
+                .as("con la frase del risultato").contains("Un numero non si legge")
+                .as("e le ore com'erano scritte").contains("value=\"5.0\"").contains("caldo");
+        assertThat(page).as("il foglio d'aggiunta resta chiuso, e la sua frase non c'e'")
+                .doesNotContain("Servono il giorno e il nome");
+        assertThat(TemplatePages.element(page, "id=\"event-sheet\"")).doesNotContain(" open=\"open\"");
+        assertThat(theOther).as("l'altra gara non si apre, e non si prende i numeri scritti per questa (E3)")
+                .doesNotContain(" open=\"open\"")
+                .doesNotContain("Un numero non si legge")
+                .doesNotContain("value=\"5.0\"")
+                .doesNotContain("caldo");
+    }
+
+    @Test
+    @DisplayName("una correzione respinta dallo storico: il foglio della gara con la piega della correzione aperta")
+    void aRefusedCorrectionComesBackToItsRace() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+        AthleteEvent verona = storico.race("Mezza di Verona", 35);
+
+        BodyPages.Answer sent = storico.post("/events/" + verona.getId(),
+                "eventOn", HistoryPages.TODAY.minusDays(35).toString(), "kind", "RACE", "title", "   ",
+                "from", "storico", "p", "0");
+
+        assertThat(sent.redirect()).startsWith("/storico/gare?risultato=" + verona.getId());
+        String page = storico.render(storico.follow(sent));
+        String itsSheet = TemplatePages.element(page, "id=\"race-" + verona.getId() + "\"");
+        assertThat(itsSheet).contains(" open=\"open\"").contains("Servono il giorno e il nome")
+                .as("la piega della correzione aperta")
+                .containsPattern("<details[^>]*class=\"event-edit card-fold\"[^>]*open=\"open\"");
+        assertThat(TemplatePages.element(page, "id=\"event-sheet\"")).doesNotContain(" open=\"open\"");
+        assertThat(verona.getTitle()).isEqualTo("Mezza di Verona");
+    }
+
+    @Test
+    @DisplayName("una gara che non c'e' piu': la frase sotto la testata, sullo storico e su «Gare, eventi e obiettivi»")
+    void aRaceThatIsGoneIsSaid() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+        storico.race("Mezza di Verona", 35);
+        String gone = java.util.UUID.randomUUID().toString();
+
+        BodyPages.Answer fromTheHistory = storico.post("/events/" + gone + "/result",
+                "hours", "1", "minutes", "47", "from", "storico");
+        assertThat(fromTheHistory.flash()).containsEntry("raceGone", Boolean.TRUE);
+        assertThat(fromTheHistory.redirect()).isEqualTo("/storico/gare");
+        String page = storico.render(storico.follow(fromTheHistory));
+        assertThat(page).contains("Questa gara non c’è più")
+                .doesNotContain("Servono il giorno e il nome")
+                .doesNotContain(" open=\"open\"");
+
+        BodyPages.Answer fromTheProgramme = storico.post("/events/" + gone + "/result",
+                "hours", "1", "minutes", "47", "from", "programma");
+        assertThat(fromTheProgramme.flash()).containsEntry("raceGone", Boolean.TRUE)
+                .doesNotContainKey("eventError");
+        assertThat(fromTheProgramme.redirect()).isEqualTo("/programma#gare");
+
+        BodyPages.Answer correction = storico.post("/events/" + gone,
+                "eventOn", "2026-08-22", "kind", "RACE", "title", "Mezza", "from", "storico");
+        assertThat(correction.flash()).as("anche una correzione su una gara tolta")
+                .containsEntry("raceGone", Boolean.TRUE).doesNotContainKey("raceError");
+    }
+
+    @Test
+    @DisplayName("sulla pagina del programma la frase della gara tolta si legge nella carta delle gare")
+    void theProgrammePageSaysItToo() {
+        String page = TheProgrammePageRendersTest.renderWith(Map.of("raceGone", Boolean.TRUE));
+        assertThat(TemplatePages.element(page, "id=\"gare\""))
+                .contains("Questa gara non c’è più");
+    }
+}

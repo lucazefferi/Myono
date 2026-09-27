@@ -289,7 +289,7 @@ public class ProgrammeController {
      * <p><b>Lo manda il foglio «Fissa una gara o un evento»</b>, lo stesso che con «Salva la data» e
      * «Fissa la data» manda a {@code POST /events}: i campi del passo 1 hanno i nomi di quello, e si
      * leggono con le stesse due funzioni ({@link AthleteEventController#discipline(String)},
-     * {@link AthleteEventController#howLong(Short, Short)}). Il vecchio modulo del programma aveva
+     * {@code EventDuration}). Il vecchio modulo del programma aveva
      * nomi suoi - {@code raceOn}, {@code raceName} - e perdeva disciplina, ora, durata e nota. Nessun
      * alias per i nomi vecchi: li mandava solo quel modulo, e il modulo non c'e' piu'.
      *
@@ -311,8 +311,8 @@ public class ProgrammeController {
             @RequestParam(required = false) String sport,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
-            @RequestParam(required = false) Short expectedHours,
-            @RequestParam(required = false) Short expectedMinutes,
+            @RequestParam(required = false) String expectedHours,
+            @RequestParam(required = false) String expectedMinutes,
             @RequestParam(required = false) String note,
             @RequestParam(required = false) String goal,
             @RequestParam(required = false) Short daysPerWeek,
@@ -388,7 +388,13 @@ public class ProgrammeController {
                 ? java.util.Optional.ofNullable(AthleteEventController.discipline(sport))
                         .orElse(SportType.RUNNING)
                 : null;
-        Short minutes = AthleteEventController.howLong(expectedHours, expectedMinutes);
+        // Le due caselle come scritte, con la loro forma: «1.0» nelle ore era una pagina 404, prima di
+        // arrivare qui (taglio 8, D11). Un rifiuto torna nel foglio, sulla gara da cui si e' partiti.
+        app.hybrx.dto.EventDuration duration = new app.hybrx.dto.EventDuration(expectedHours, expectedMinutes);
+        if (!duration.readable()) {
+            return refused("event.error.duration", race.isPresent(), eventId, redirect);
+        }
+        Short minutes = duration.inMinutes();
 
         if (!marked.deservesAPlan()) {
             /*

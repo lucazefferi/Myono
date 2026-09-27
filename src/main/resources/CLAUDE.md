@@ -162,8 +162,10 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   fogli di `/weight` (`?pesa`, `?promemoria`), di `/diet` (`?pasto`, `?correggi=id`, `?obiettivi`,
   `?settimana`, `?scheda`) e il foglio del pasto sulla home (`/dashboard?pasto`) dal taglio 6; il foglio
   del check-up (`/check-up?compila`: sulla home la X resta il bottone) e i due fogli delle note
-  (`/memory?aggiungi`, `/memory?nota=id`) dal taglio 7; i fogli di `/programma` (`?aggiungi`, `?evento`)
-  non ci sono ancora arrivati, e sono in DA-FARE §23. Senza script la X-bottone non chiude niente
+  (`/memory?aggiungi`, `/memory?nota=id`) dal taglio 7; i fogli dello storico di gare, infortuni e record
+  (`?risultato=id`, `?infortunio=id`, `?aperta=area&riga=n`, `?aggiungi`) dal taglio 8 - le righe e i «+» sono
+  collegamenti, e senza script le tre pagine erano in sola lettura; i fogli di `/programma` (`?aggiungi`,
+  `?evento`) non ci sono ancora arrivati, e sono in DA-FARE §23. Senza script la X-bottone non chiude niente
   (`checkin.css` la nasconde), quindi dove un foglio arriva aperto da un parametro la X e' un
   collegamento (`<a class="orb-x" data-sheet-close>`) alla pagina senza quel parametro; e il foglio
   porta `data-sheet-autoopen-drop="parametro"`, che `app.js` toglie dall'indirizzo quando lo apre,
@@ -185,7 +187,19 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   intero e il foglio torna con i valori del modulo (`TrainingPlanService.refusalOf`, `TypedSheet`). **E
   il tracker** (stesso giorno): «1025» nel carico diventava NULL uscendo dalle ripetizioni; la regola
   del numero è una, in `SetFields` (`unreadableWeight`, `unreadableRest`, `anyUnreadable`), e con lo
-  script il rifiuto è un 422 senza corpo, che non scambia niente.
+  script il rifiuto è un 422 senza corpo, che non scambia niente. **E il risultato di una gara e i record**
+  (taglio 8, 27/09): «illeggibile vuol dire non l'ha detto» cancellava il valore salvato (una frequenza «300»
+  diventava NULL, «5.0» nelle ore faceva di 1:47 0:47:00); la forma sta in `RaceResultForm` e `RecordForm`.
+  **E un rifiuto torna nel foglio che l'ha mandato, e in nessun altro**: dove una pagina rende lo stesso
+  modulo più volte (dieci gare, trenta record), i valori scritti e la frase sono legati alla loro riga per
+  id o per nome, **mai per posizione** - senza la chiave i numeri scritti per una gara si precompilavano in
+  tutte, e salvando l'altra si scrivevano lì; per posizione, una riga nuova fra la resa e l'invio li sposta
+  sull'esercizio accanto (`RaceResultForm.Refused`, `RecordForm.Refused`).
+- **Due campi dello stesso modulo non hanno mai lo stesso nome**, anche quando lo script ne nasconde uno: un
+  campo nascosto parte lo stesso, e Spring unisce i valori ripetuti con la virgola. Il «+» dei record aveva il
+  carico e la distanza tutti e due `value`, e un nuoto da 1500 m si salvava 0,15 m (taglio 8, in produzione;
+  `AFormSendsWhatItsHandlerReadsTest` rende le pagine dello storico e guarda ogni modulo). Le eccezioni sono le
+  scelte (radio, caselle), che partono solo spuntate.
 - **Un rifiuto di una carta scambiata si legge nella carta**, accanto a quello che si è appena toccato
   (le serie, il bottone del coach): la risposta HTMX è la carta sola, e una frase in cima alla pagina non
   arriva - «Chiedi al coach» rifiutato non si vedeva affatto. `data-arrive-here` conta al caricamento

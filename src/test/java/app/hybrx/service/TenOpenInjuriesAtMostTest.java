@@ -59,12 +59,14 @@ class TenOpenInjuriesAtMostTest {
         when(injuries.findByIdAndUserId(healed.getId(), athlete)).thenReturn(Optional.of(healed));
         when(injuries.countByUserIdAndResolvedOnIsNull(athlete)).thenReturn(10L);
 
-        assertThat(history.healed(athlete, healed.getId(), null)).as("riaperto").isFalse();
+        assertThat(history.healed(athlete, healed.getId(), null)).as("riaperto")
+                .isEqualTo(HistoryAndRecordsService.Healing.FULL);
         assertThat(healed.getResolvedOn()).isEqualTo(today.minusDays(10));
 
         AthleteInjury open = new AthleteInjury(athlete, "Caviglia", today.minusDays(3), null);
         when(injuries.findByIdAndUserId(open.getId(), athlete)).thenReturn(Optional.of(open));
-        assertThat(history.healed(athlete, open.getId(), today)).as("segnato guarito").isTrue();
+        assertThat(history.healed(athlete, open.getId(), today)).as("segnato guarito")
+                .isEqualTo(HistoryAndRecordsService.Healing.DONE);
         verify(injuries, never()).deleteByIdAndUserId(any(), any());
     }
 }

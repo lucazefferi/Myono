@@ -208,6 +208,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (5) — Il tracker non perde più un carico
 - 2026-09-26 (7) — La spunta persa: il salvataggio del campo riscriveva la serie con la spunta di prima
 - 2026-09-26 (8) — Prima dello storico, i difetti: il foglio manuale che tornava sulla home, il tempo respinto che perdeva i valori, l'icona condividi nel chiaro, la pagina che diceva zero allenamenti
+- 2026-09-27 (1) — Prima dello storico e dei record, i difetti: il «+» che salvava un nuoto da 1500 m come 0,15 m, i rifiuti che aprivano il foglio sbagliato o sparivano, un numero illeggibile che cancellava il risultato
 
 ### Nutrizione, peso, check-up e salute
 
@@ -14832,6 +14833,13 @@ eccezione, la `h`, che dice *quale* pezzo è — `1h42` è un'ora e quarantadue 
 scritta nel commento **perché smentisce la regola sopra**, e una regola con un'eccezione taciuta è
 peggio di nessuna regola.
 
+> **Superato dalla 2026-09-27 (1):** il tempo del risultato si scrive in tre caselle, e dal 27/09 ogni campo del
+> modulo ha la forma del server (`RaceResultForm`): un campo che non la rispetta rifiuta il modulo intero, niente
+> scritto, e il foglio torna com'era scritto con la frase. «Illeggibile vuol dire non l'ha detto» cancellava in
+> silenzio quello che c'era: una frequenza «300» diventava `NULL` sopra al valore salvato, e «5.0» nelle ore
+> trasformava 1:47 in 0:47:00. La lettura dei separatori qui sotto resta per i tempi scritti interi che
+> `Durations` legge ancora.
+
 ### L'avviso scade, il modulo no
 
 La finestra dell'avviso in home è di tre giorni: un promemoria che non scade diventa arredamento, e
@@ -22926,3 +22934,104 @@ resta leggibile; con un antenato in più (V21b) il «3» torna volt su bianco, e
 pesa `:has()`, `:is()` e `:not()` come il loro argomento più pesante (prima `:has(input:checked)` contava una
 classe). La casella a due piani e la fila di «Sì»/«No» si chiedono alla cascata; il foglio del check-up entra nel
 controllo dei colori (V18); «Tue considerazioni» non la apre nessuno script (V17).
+
+## 2026-09-27 (1) — Prima dello storico e dei record, i difetti: il «+» che salvava un nuoto da 1500 m come 0,15 m, i rifiuti che aprivano il foglio sbagliato o sparivano, un numero illeggibile che cancellava il risultato
+
+Il primo passo del taglio 8 (storico e record: `/storico/gare`, `/storico/infortuni`, `/storico/record`; DA-FARE
+§23, `docs/lavoro/mock-mobile/PIANO.md`), **con il metodo semplice** deciso da Luca il 26/09 per 8 e 9: un piano,
+una critica sola accolta per intero (`piano-record-decisioni` del lavoro: vince la richiesta scritta, la scelta più
+conservativa, nessun dato perso in silenzio), prima i difetti, poi il ridisegno. Ogni difetto è riprodotto con una
+prova vista rossa sul codice di prima, per HTTP con i controller e i servizi veri (`HistoryPages.Storico`, nuovo), e
+i due doppi tocchi su PostgreSQL (il registro è `record-rosso.log` del lavoro: 66 casi, 44 rossi, e le due IT
+rosse). Qui il disegno delle tre pagine non cambia: i collegamenti, i fogli aperti dal server, le frasi e le forme.
+
+**Prima, e ora.**
+- **Il «+» dei record salvava un nuoto da 1500 m come 0,15 m, e perdeva una panca da 62,5** (critica al piano, E1:
+  un difetto già in produzione, che il piano non aveva). Il foglio d'aggiunta aveva due campi con lo stesso nome
+  `value`, il carico e la distanza; lo script svuotava quello nascosto ma il browser lo mandava lo stesso, e Spring
+  unisce i valori ripetuti con la virgola: «,1500» letto 0,15 m e salvato, «62,5,» illeggibile e perso in silenzio,
+  «110» salvato per caso. Ora i due campi si chiamano `load` e `metres`, il numero lo sceglie l'area
+  (`RecordForm.numberFor`), e la prova manda il modulo **come lo manda il browser**, preso dalla pagina resa con
+  tutti i suoi campi, anche quello nascosto e vuoto (sul codice di prima: «expected 1500, but was 0.1500»).
+  `AFormSendsWhatItsHandlerReadsTest` guarda che nessun nome parta due volte da un modulo delle tre pagine rese.
+  **Quanti record di produzione sono stati salvati così non si sa**: una query in lettura per contarli è in DA-FARE
+  §23, da far girare a Luca; correggerli è suo.
+- **Un risultato o una correzione respinti dallo storico aprivano il foglio sbagliato e perdevano quello che si era
+  scritto** (D1). Tornavano con aperto «Fissa una gara o un evento» e dentro «Servono il giorno e il nome…», la
+  frase del foglio d'aggiunta: un solo `eventError` per tre moduli. Ora il risultato respinto porta la frase e i
+  valori **legati alla sua gara** (`RaceResultForm.Refused`, con l'id: senza, sullo storico dieci fogli rendono gli
+  stessi campi e i numeri scritti per una gara finivano in tutte - critica, E3) e riapre il foglio di quella gara
+  (`?risultato=<id>`), su `/programma` la sua piega; la correzione respinta dallo storico riapre il foglio della
+  gara con la piega della correzione aperta e la frase (`raceError`). I fogli si chiamano con l'id della gara, non
+  con la posizione. **Una gara che non c'è più** (tolta in un'altra scheda, o un id non suo: la stessa risposta)
+  lo dice sotto la testata, sullo storico e nella carta delle gare di `/programma`, dove prima non si leggeva niente
+  (critica, E4): `AthleteEventService.change` e `AthleteResultService.record` rispondono con un esito, non con un
+  `boolean` che confondeva la gara tolta con il modulo incompleto.
+- **Un numero illeggibile nel risultato cancellava quello che c'era** (D7, e la critica E2). Il servizio riscriveva
+  ogni colonna con quello che leggeva, e «illeggibile vuol dire non l'ha detto»: frequenza «300», km «21.1.1»,
+  dislivello «1 200» diventavano `NULL` sopra al valore salvato; «5.0» nelle ore - una casella numerica, che il
+  browser lascia partire - trasformava 1:47 in 0:47:00, perché il controller componeva «h:mm:ss» prima del servizio.
+  Ora le tre caselle e i tre numeri arrivano al servizio **come scritti** (`RaceResultForm`), ognuno con la sua
+  forma - la stessa per il `pattern` della pagina e per il server, con la frase nel `title` -, e un modulo che non la
+  rispetta **non scrive niente** e torna com'era scritto. È la regola del 26/09 per la scheda e il tracker; quella di
+  prima era un ragionamento scritto in un javadoc, non una richiesta (la sezione del 22/09 ha la nota). Le forme
+  seguono le scale del server e le colonne: il dislivello tiene un decimale, perché un «1200,5» già salvato torna nel
+  campo e non deve bloccare il salvataggio (R3; `TheStoricoFieldsCarryTheServersShapeTest` rende i valori salvati e
+  li confronta con il loro `pattern`).
+- **Un record respinto spariva in silenzio** (D4). «110 kg» nel carico, o il foglio di un record calcolato salvato
+  con la sola data, tornavano alla carta come salvati. Ora `declare` risponde con il perché (il nome, la forma, il
+  numero che manca, con la frase della misura dell'area) e il foglio si riapre com'era scritto: quello d'aggiunta, o
+  quello della riga **ritrovato per nome e non per posizione** - la palestra è ordinata per carico, e un massimale
+  rilevato fra la resa e l'invio sposta le righe (critica, E9). **La correzione segue la stessa regola** (E6): era
+  «un campo illeggibile lascia stare quel campo», e «1.0» nelle ore con 30 minuti scriveva 0:30:00 sopra al tempo.
+  I minuti e i secondi di un record ora vanno fino a 59, come nelle caselle del tempo effettivo (dalla pagina già
+  non si poteva altro: la casella numerica aveva il tetto a 59).
+- **Un infortunio respinto spariva, o diceva perché a foglio chiuso** (D5): un nome di soli spazi (che `required`
+  lascia partire) tornava sulla pagina senza una parola; con dieci aperti la frase stava in cima alla pagina, il
+  foglio chiuso e i campi vuoti. Ora la frase sta dentro al foglio da cui si è partiti, con quello che si era
+  scritto tagliato alla misura dei campi (`InjuryTyped`: 200.000 caratteri nella nota non vanno nella sessione).
+- **«Segna risolto» con un giorno prima dell'inizio non diceva niente, e su un guarito lo riapriva** (D6):
+  l'entità scriveva `null`, cioè «ancora aperto», e il coach tornava a tenerne conto. Ora `healed` rifiuta prima di
+  toccare la riga (`Healing.BEFORE_START`), il foglio si riapre con il giorno scritto e la frase, e il campo porta
+  `min` = il giorno d'inizio. «No, è ancora aperto» ha `formnovalidate` (un giorno sbagliato nel campo non deve
+  fermare anche lui, R1).
+- **«1.0» nelle ore della durata di una gara era una pagina non trovata** (D11): il binding di `Short` falliva prima
+  dell'handler, dal foglio d'aggiunta e dalla correzione, sullo storico e su `/programma` (anche «Costruisci il
+  programma»). Ora caselle di testo con la forma di `EventDuration`; **i minuti restano fino a 1440** come prima
+  (critica, E7: stringerli a 59 sarebbe stato un rifiuto nuovo, su un campo condiviso, che nessuno ha deciso), e
+  oltre un giorno in tutto è un rifiuto con la frase invece di un `null` in silenzio.
+- **«Fissa una gara o un evento» dallo storico portava su `/programma`** (D2): una gara di un anno fa salvata spariva
+  su una pagina dove non c'è. Ora il foglio dice da dove parte (`from=storico`): una gara o un test già corsi restano
+  sullo storico con «Gara segnata: la trovi qui»; una data futura, di oggi o un intervento vanno su `/programma` con
+  l'offerta, come prima; un rifiuto - anche il limite dei 30 all'ora (R4) - riapre il foglio sullo storico. «Già
+  corsa» la decide `AthleteEventService.belongsToTheHistory`, con lo stesso orologio dell'elenco. Il modulo parte una
+  volta sola (`data-send-once`): due tocchi su «Fissa la data» erano due gare uguali (R8).
+- **Senza script le tre pagine erano in sola lettura** (D3): righe e «+» erano bottoni. Ora sono collegamenti e il
+  server manda aperto il foglio chiesto, uno per volta (`openSheet`): `?risultato=`, `?infortunio=`,
+  `?aperta=&riga=`, `?aggiungi`; la X è un collegamento alla pagina, e lo script toglie il parametro aprendolo. Un
+  valore che non è su questa pagina, o non si legge, non apre niente e non è un errore (letti come testo).
+- **Salvare, togliere o respingere dalla pagina 2 riportava alla pagina 1** (critica, E5), dove la riga appena
+  scritta non si vede: ogni modulo delle tre pagine rimanda la sua pagina (`p`, letto da `Pages.read`) e si torna
+  all'elenco (`#elenco`, o la carta dell'area).
+- **La X di un record calcolato premuta due volte, e «Salva com'è andata» premuto due volte su una gara senza
+  risultato, erano una pagina d'errore** (D8, D10): «c'è già? se no salvo», e il secondo `INSERT` urtava l'indice
+  unico - sopra al salvataggio riuscito del primo. Ora decide il database: `HiddenRecordRepository.hideOnce` e
+  `AthleteResultRepository.claim`, `INSERT … ON CONFLICT DO NOTHING`, e il risultato si scrive sulla riga presa.
+  `TwoHidesOfOneRecordIT` e `TwoSavesOfOneResultIT` passano dal servizio, con due transazioni che si aspettano davvero
+  sul lucchetto (`pg_stat_activity`) e un tempo massimo: rosse sul codice di prima con l'errore di chiave duplicata,
+  e costruite perché non si blocchino (critica, E8).
+
+**I commenti che sarebbero diventati falsi** (critica, E10): il javadoc di `AthleteResultService` (la classe e
+`record`), di `AthleteEventController` (la classe, `add`, `edit`, `recordResult`, `backTo`), di `HistoryController`,
+di `HistoryAndRecordsService` (`declare`, `rewrite`, `forget`, `healed`), di `AthleteRecord.rewrite`; in
+`athlete-events.html` «nessun vincolo del browser su nessun campo», «POST /events rimanda sempre lì» e «si apre da solo
+in tre casi»; in `records.html` «nessun vincolo del browser sui numeri». `howLong(Short, Short)` non c'è più: la
+lettura è `EventDuration`, anche per `ProgrammeController.open`.
+
+**Non fatto, di proposito** (DA-FARE §23, con il «se non si fa»): **D9**, un record scritto due volte per nome e
+area (doppio tocco senza script, o lo stesso nome riaggiunto) resta due righe, e togliendone una ricompare l'altra -
+la correzione è un indice unico, cioè una migrazione che prima toglie i doppioni di produzione, e cancellare dati è
+di Luca (la query in lettura per contarli è lì). Il doppio tocco su «Fissa la data» senza script scrive ancora due
+gare. Una correzione respinta su `/programma` cade ancora nel foglio d'aggiunta, e sullo storico la piega della
+correzione si riapre con i valori salvati e non con quelli scritti (R9: col `pattern` ci si arriva solo a mano). Lo
+strumento del coach che scrive «62.5 kg» non cambia qui.

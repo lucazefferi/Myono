@@ -31,13 +31,28 @@
         </p>
     </div>
 
-    <div class="card" th:if="${!#lists.isEmpty(races)}">
-        <ul class="record-list">
-            <li class="record-tile" th:each="race, st : ${races}"
-                th:with="foglio='race-' + ${st.index},
-                         done=${results != null} ? ${results.get(race.id())} : null">
+    <!--/* Una gara corsa segnata da qui (taglio 8, D2): si resta qui, e la frase lo dice - la riga
+         puo' stare a pagina tre. E una gara che non c'e' piu' (tolta in un'altra scheda) lo dice qui,
+         sotto la testata: un risultato o una correzione su di lei aprivano il foglio d'aggiunta con una
+         frase che non parlava di lei (D1). */-->
+    <div class="alert alert-success" role="status" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
+    <p class="alert alert-error" role="alert" th:if="${raceGone}" data-arrive-here
+       th:text="#{races.error.gone}">This race is no longer here.</p>
 
-                <button class="record-open" type="button" th:attr="data-sheet-open=${foglio}">
+    <div class="card" id="elenco" th:if="${!#lists.isEmpty(races)}">
+        <ul class="record-list">
+            <!--/* Il foglio si chiama con l'id della gara e non con la sua posizione: un rifiuto torna
+                 al foglio di QUELLA gara (?risultato=<id>), e l'ancora dell'indirizzo lo nomina. */-->
+            <li class="record-tile" th:each="race : ${races}"
+                th:with="foglio='race-' + ${race.id()},
+                         done=${results != null} ? ${results.get(race.id())} : null,
+                         apre=${openSheet == 'race-' + race.id()}">
+
+                <!--/* Un collegamento e non un bottone (taglio 8, D3): con lo script apre il foglio qui
+                     (data-sheet-open), senza porta a ?risultato=, e il server lo manda aperto. Era un
+                     bottone, e senza script la pagina si leggeva e basta. */-->
+                <a class="record-open" th:attr="data-sheet-open=${foglio}"
+                   th:href="@{/storico/gare(risultato=${race.id()}, p=${page})} + '#' + ${foglio}">
                     <span class="record-head">
                         <span class="record-what" th:text="${race.title()}">Mezza di Verona</span>
                         <!--/* Che cos'era e quando: su questa pagina sono tutte passate e tutte in
@@ -66,7 +81,7 @@
                     </th:block>
                     <span class="record-state" th:unless="${done != null and done.saysAnything()}"
                           th:text="#{races.noResult}">no time yet</span>
-                </button>
+                </a>
 
                 <!--/* Chiede prima, come ogni comando che cancella qualcosa, e con le parole
                      dell'azione: il dialogo dell'applicazione e' uno solo e le prende dal bottone
@@ -75,6 +90,9 @@
                 <form class="record-erase" method="post"
                       th:action="@{'/events/' + ${race.id()} + '/delete'}">
                     <input type="hidden" name="from" value="storico">
+                    <!--/* La pagina da cui si e' premuto: «quando elimino qualcosa non deve riportarmi
+                         in cima alla schermata» (E5). */-->
+                    <input type="hidden" name="p" th:value="${page}">
                     <button class="orb-x" type="submit"
                             th:attr="data-confirm=#{event.drop.confirm(${race.title()})},
                                      data-confirm-yes=#{event.drop.confirm.yes},
@@ -96,8 +114,13 @@
                   del check-up: e' fuori dal modulo perche' la barra sta sotto al corpo che scorre,
                   ed e' la stessa forma con cui "Aggiorna la scheda" manda il suo.
                 */-->
+                <!--/* Aperto dal server quando l'indirizzo lo chiede (openSheet): senza script e' un
+                     pannello sotto la riga, la X e' un collegamento alla pagina senza ?risultato, e lo
+                     script lo toglie dall'indirizzo aprendolo, cosi' ricaricando non si riapre. */-->
                 <dialog class="checkin-dialog" th:id="${foglio}"
-                        th:attr="aria-label=${race.title()}">
+                        th:attr="aria-label=${race.title()}, open=${apre} ? 'open' : null,
+                                 data-sheet-autoopen=${apre} ? '1' : null,
+                                 data-sheet-autoopen-drop=${apre} ? 'risultato' : null">
                     <div class="checkin-form">
                         <header class="checkin-dialog-head">
                             <div>
@@ -105,13 +128,20 @@
                                    th:text="#{'event.kind.' + ${race.kind().messageSuffix()}}">Gara</p>
                                 <h2 th:text="${race.title()}">Mezza di Verona</h2>
                             </div>
-                            <button class="orb-x" type="button" data-sheet-close
-                                    th:attr="aria-label=#{records.edit.close}">
+                            <a class="orb-x" data-sheet-close
+                               th:href="@{/storico/gare(p=${page})} + '#elenco'"
+                               th:attr="aria-label=#{records.edit.close}">
                                 <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                            </button>
+                            </a>
                         </header>
 
                         <div class="record-sheet-body">
+                            <!--/* Una correzione respinta da qui: la frase in cima al foglio di questa
+                                 gara, con la piega della correzione aperta (D1). */-->
+                            <p class="alert alert-error" role="alert" data-arrive-here
+                               th:if="${raceError != null and eventEditing != null
+                                        and eventEditing.toString() == race.id().toString()}"
+                               th:text="#{${raceError}}">Something needs changing.</p>
                             <form th:id="${foglio} + '-res'" method="post"
                                   class="manual-entry-form"
                                   th:action="@{'/events/' + ${race.id()} + '/result'}"
@@ -120,6 +150,7 @@
                                      noto e non un indirizzo - il server traduce - perche' un
                                      indirizzo che arriva dal modulo e' un redirect aperto. */-->
                                 <input type="hidden" name="from" value="storico">
+                                <input type="hidden" name="p" th:value="${page}">
                                 <th:block th:replace="~{fragments/athlete-events :: resultFields(
                                         ${race}, ${done})}"></th:block>
                             </form>

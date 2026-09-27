@@ -44,3 +44,10 @@ così e toglieva quelle degli altri in Java (S-172). Si dichiara `findByUserIdAn
 come secondo criterio** (`...OrderByStartedOnDescIdDesc`): due righe dello stesso giorno sono pari
 merito, e il piano le mette in un ordine qualunque - una passa di pagina o compare due volte (S-046,
 S-173).
+
+**Una riga che due richieste possono creare insieme la crea il database.** «C'è già? se no salvo» non regge
+al doppio tocco: tutte e due leggono «non c'è», e il secondo `INSERT` urta l'indice unico - una pagina
+d'errore sopra al salvataggio riuscito del primo (la X di un record calcolato, il primo «Salva com'è andata»:
+taglio 8, 27/09). Si scrive `INSERT … ON CONFLICT DO NOTHING` e poi si legge la riga
+(`HiddenRecordRepository.hideOnce`, `AthleteResultRepository.claim`); senza bersaglio quando l'indice è su
+un'espressione. Si prova con una IT che intreccia due transazioni sul lucchetto (`TwoSavesOfOneResultIT`).

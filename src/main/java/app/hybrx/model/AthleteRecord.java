@@ -81,9 +81,10 @@ public class AthleteRecord {
     /**
      * Lo riscrive: un record battuto è lo stesso record con un numero nuovo.
      *
-     * <p><b>Un campo nullo lascia stare quel campo</b>, non lo svuota. Il modulo manda quello che
-     * riesce a leggere e «illeggibile vuol dire non l'ha detto»: correggere la data e sbagliare a
-     * ribattere il numero deve salvare la data, non azzerare il record.
+     * <p><b>Un campo nullo lascia stare quel campo</b>, non lo svuota: una data lasciata vuota non
+     * cancella quella che c'era. Il numero arriva sempre letto - un numero illeggibile il servizio lo
+     * rifiuta prima, senza scrivere niente (27/09, taglio 8: prima «illeggibile vuol dire non l'ha
+     * detto», e «1.0» nelle ore scriveva 0:30:00 sopra al tempo).
      *
      * <p>L'area non si tocca ed è per questo che non è un parametro: è lei a decidere la misura, e
      * spostare un tempo in palestra vorrebbe dire un carico di 4360 kg.

@@ -64,10 +64,10 @@ class ARaceTappedOnTheHomeOpensOnItsPageTest {
     }
 
     @Test
-    @DisplayName("dallo storico e da /programma resta dov'era")
+    @DisplayName("dallo storico e da /programma resta dov'era: sullo storico all'elenco (taglio 8, E5)")
     void theOtherPagesKeepTheirOwnRow() {
         assertThat(controller().open(race, "storico", new RedirectAttributesModelMap()))
-                .isEqualTo("redirect:/storico/gare");
+                .isEqualTo("redirect:/storico/gare#elenco");
         assertThat(controller().open(race, "programma", new RedirectAttributesModelMap()))
                 .isEqualTo("redirect:/programma#gare");
     }
@@ -75,7 +75,7 @@ class ARaceTappedOnTheHomeOpensOnItsPageTest {
     @Test
     @DisplayName("tolta dalla home, si torna sulle date sotto la settimana e non in cima")
     void removedFromTheHomeItComesBackToTheDates() {
-        assertThat(controller().remove(race, "dashboard")).isEqualTo("redirect:/dashboard#date-segnate");
+        assertThat(controller().remove(race, "dashboard", null)).isEqualTo("redirect:/dashboard#date-segnate");
     }
 
     @Test
@@ -97,11 +97,11 @@ class ARaceTappedOnTheHomeOpensOnItsPageTest {
                 mock(AthleteResultService.class), users, now, limiter, 30);
 
         RedirectAttributesModelMap tonight = new RedirectAttributesModelMap();
-        controller.add(today, "RACE", "5k del parco", null, null, null, null, null, tonight);
+        controller.add(today, "RACE", "5k del parco", null, null, null, null, null, null, tonight);
         assertThat(tonight.getFlashAttributes()).doesNotContainKey("programmeOffer");
 
         RedirectAttributesModelMap tomorrow = new RedirectAttributesModelMap();
-        controller.add(today.plusDays(1), "RACE", "5k del parco", null, null, null, null, null, tomorrow);
+        controller.add(today.plusDays(1), "RACE", "5k del parco", null, null, null, null, null, null, tomorrow);
         assertThat(tomorrow.getFlashAttributes()).containsKey("programmeOffer");
     }
 }

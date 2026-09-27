@@ -1,15 +1,12 @@
 package app.hybrx.service;
 
-import app.hybrx.dto.TextLimits;
-
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.hybrx.dto.RaceResultForm;
 import app.hybrx.dto.ResultView;
 import app.hybrx.model.AthleteResult;
 import app.hybrx.repository.AthleteEventRepository;
@@ -18,15 +15,32 @@ import app.hybrx.repository.AthleteResultRepository;
 /**
  * Registra com'è andata una gara o un test, e rilegge lo storico.
  *
- * <p><b>Ogni numero arriva come testo e "illeggibile" vuol dire "non l'ha detto".</b> È la scelta
- * che questo progetto ha già preso due volte — {@code PlanSaveForm}, il livello dichiarato — e qui
- * pesa di più: il modulo si compila la sera di una gara, con il telefono in mano e la testa
- * altrove. Un errore di binding che respinge l'intero modulo perché il tempo è scritto «1:42:07»
- * invece che in secondi sarebbe un risultato perso per sempre, perché nessuno lo riscrive.
+ * <p><b>Un rifiuto non scrive niente</b> (27/09, taglio 8, D7). Fino ad allora qui c'era la regola
+ * opposta, «ogni numero arriva come testo e illeggibile vuol dire non l'ha detto»: un ragionamento
+ * scritto in questo javadoc per non perdere un risultato la sera di una gara. Perdeva invece quello che
+ * c'era, in silenzio: il servizio riscrive ogni colonna, e una frequenza «300» o dei km «21.1.1»
+ * diventavano {@code NULL} sopra al valore salvato, «5.0» nelle ore trasformava 1:47 in 0:47:00. Adesso
+ * vale la regola del resto dell'applicazione ({@code src/main/resources/CLAUDE.md}): la forma di ogni
+ * campo sta in {@link RaceResultForm}, la pagina la chiede con un {@code pattern} - dal telefono il
+ * rifiuto del server non arriva quasi mai - e un modulo che non la rispetta torna com'era scritto, con
+ * la frase, e niente scritto.
  */
 @Service
 public class AthleteResultService {
 
+    /** Com'è finito un salvataggio del risultato: tre esiti, e ognuno ha la sua risposta sulla pagina. */
+    public enum Outcome {
+        /** Scritto. */
+        WRITTEN,
+        /** Un campo scritto non ha la sua forma: niente scritto, e il modulo torna com'era. */
+        UNREADABLE,
+        /**
+         * La gara non c'è: tolta in un'altra scheda, non dell'atleta, o una data che un risultato non
+         * lo chiede. La stessa risposta per tutti e tre, perché «non è tua» e «non esiste» detti in
+         * due modi direbbero a chi prova quale dei due (come {@code AthleteEventController.remove}).
+         */
+        NOT_FOUND
+    }
 
     private final AthleteResultRepository results;
     private final AthleteEventRepository events;
@@ -42,36 +56,34 @@ public class AthleteResultService {
     /**
      * Scrive il risultato di una data segnata, o corregge quello che c'è già.
      *
-     * <p><b>Sicuro da premere due volte</b>, che è la regola di ogni riga scritta per conto
-     * dell'atleta vista da qui: l'unico modulo che scrive in questa tabella è legato a una data, e
-     * ricaricare la pagina dopo il salvataggio non deve produrre due tempi per la stessa gara. Lo
-     * tiene anche un {@code UNIQUE} sulla colonna, perché una regola che vive solo in Java è una
-     * regola che il giorno di una richiesta concorrente non c'è.
+     * <p><b>Prima la forma, poi la gara, poi la riga.</b> Un modulo illeggibile non tocca niente; una
+     * gara che non c'è nemmeno.
      *
-     * @return vuoto se la data non è di questo atleta, o non è una cosa di cui si chiede il
-     *     risultato
+     * <p><b>Sicuro da premere due volte</b>, anche nello stesso istante: la riga si crea con
+     * {@link AthleteResultRepository#claim}, che la seconda richiesta aspetta e salta, e poi si rilegge
+     * e si scrive. Era «c'è già? se no la creo», e il secondo di due tocchi urtava il {@code UNIQUE}
+     * della colonna: una pagina d'errore sopra al salvataggio riuscito del primo (D10).
      */
     @Transactional
-    public Optional<UUID> record(UUID userId, UUID eventId, String duration, String distanceKm,
-            String heartRate, String elevation, String note) {
-        return events.findByIdAndUserId(eventId, userId)
-                .filter(event -> event.getKind().canHaveAResult())
-                .map(event -> {
-                    AthleteResult result = results.findByEventIdAndUserId(eventId, userId)
-                            .orElseGet(() -> new AthleteResult(
-                                    userId, eventId, event.getEventOn(), event.getSport()));
-                    result.record(
-                            Durations.secondsFrom(duration),
-                            kilometresAsMetres(within(distanceKm, TextLimits.RESULT_DISTANCE_KM)),
-                            small(within(heartRate, TextLimits.RESULT_HEART_RATE), 30, 250),
-                            decimal(within(elevation, TextLimits.RESULT_ELEVATION), 0, 30000),
-                            note == null || note.isBlank() ? null : trimmed(note));
-                    results.save(result);
-                    // Il coach legge lo storico: una gara appena registrata cambia quello che ha da
-                    // dire, quindi la sua lettura va rifatta.
-                    dashboard.invalidate(userId);
-                    return result.getId();
-                });
+    public Outcome record(UUID userId, UUID eventId, RaceResultForm typed) {
+        if (!typed.readable()) {
+            return Outcome.UNREADABLE;
+        }
+        var event = events.findByIdAndUserId(eventId, userId)
+                .filter(found -> found.getKind().canHaveAResult());
+        if (event.isEmpty()) {
+            return Outcome.NOT_FOUND;
+        }
+        results.claim(UUID.randomUUID(), userId, eventId, event.get().getEventOn(),
+                event.get().getSport() == null ? null : event.get().getSport().name());
+        AthleteResult result = results.findByEventIdAndUserId(eventId, userId).orElseThrow();
+        result.record(typed.durationSeconds(), typed.distanceMetres(), typed.averageHeartRate(),
+                typed.elevationMetres(), typed.cleanNote());
+        results.save(result);
+        // Il coach legge lo storico: una gara appena registrata cambia quello che ha da dire, quindi
+        // la sua lettura va rifatta.
+        dashboard.invalidate(userId);
+        return Outcome.WRITTEN;
     }
 
     /**
@@ -88,52 +100,5 @@ public class AthleteResultService {
         return results.findByUserIdAndEventIdIn(userId, eventIds).stream()
                 .collect(java.util.stream.Collectors.toMap(
                         AthleteResult::getEventId, ResultView::of));
-    }
-
-    private static String trimmed(String note) {
-        String clean = note.trim();
-        return clean.length() <= TextLimits.RESULT_NOTE
-                ? clean : clean.substring(0, TextLimits.RESULT_NOTE);
-    }
-
-    /**
-     * Il numero scritto, o null se e' piu' lungo di quanto la pagina lascia scrivere: vale come un
-     * numero che non si legge, cioe' il campo resta vuoto. Chiesto prima di costruire il numero,
-     * perche' dopo e' tardi: {@code kilometresAsMetres} fa {@code setScale} anche su un valore che il
-     * controllo d'intervallo ha lasciato passare, e su {@code 1e-9999999} ci mette secondi.
-     */
-    private static String within(String typed, int most) {
-        return TextLimits.fits(typed, most) ? typed : null;
-    }
-
-    /**
-     * I chilometri che l'atleta scrive, in metri.
-     *
-     * <p>Si chiedono in chilometri perché è così che si parla di una gara — «la 21 di Verona» — e
-     * si tengono in metri perché è così che li tiene {@code activities}, e due unità per la stessa
-     * grandezza sono una conversione dimenticata da qualche parte.
-     */
-    private static BigDecimal kilometresAsMetres(String typed) {
-        BigDecimal km = decimal(typed, 0, 1000);
-        return km == null ? null : km.multiply(BigDecimal.valueOf(1000)).setScale(1,
-                java.math.RoundingMode.HALF_UP);
-    }
-
-    private static Short small(String typed, int least, int most) {
-        BigDecimal value = decimal(typed, least, most);
-        return value == null ? null : value.shortValue();
-    }
-
-    private static BigDecimal decimal(String typed, int least, int most) {
-        if (typed == null || typed.isBlank()) {
-            return null;
-        }
-        try {
-            BigDecimal value = app.hybrx.dto.Decimals.parse(typed);
-            return value.compareTo(BigDecimal.valueOf(least)) >= 0
-                    && value.compareTo(BigDecimal.valueOf(most)) <= 0 ? value : null;
-        } catch (NumberFormatException notANumber) {
-            return null;
-        }
     }
 }

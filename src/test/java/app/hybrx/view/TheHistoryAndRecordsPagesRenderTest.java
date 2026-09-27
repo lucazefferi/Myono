@@ -95,7 +95,9 @@ class TheHistoryAndRecordsPagesRenderTest {
                 .as("il salva e' quello del check-up e manda il modulo per attributo, perche' la"
                         + " barra sta fuori dal modulo")
                 .contains("data-sheet-save")
-                .containsPattern("form=\"race-0-res\"");
+                .as("il foglio si chiama con l'id della gara, non con la sua posizione: un rifiuto torna"
+                        + " al foglio di quella gara (taglio 8, D1)")
+                .containsPattern("form=\"race-[0-9a-f-]{36}-res\"");
     }
 
     /**
@@ -334,14 +336,16 @@ class TheHistoryAndRecordsPagesRenderTest {
         });
 
         finishes(main);
-        // Sull'attributo e non sulla parola: "gym" compare in ogni campo nascosto di quella carta.
-        assertThat(main.split("record-card\" open", -1).length - 1)
-                .as("una sola carta aperta, e nessun'altra")
-                .isEqualTo(1);
-        // E proprio quella: la palestra e' la seconda area, quindi l'apertura cade dopo la corsa.
-        assertThat(main.indexOf("record-card\" open"))
-                .as("l'apertura sta nella carta della palestra")
-                .isGreaterThan(main.indexOf("Corsa"));
+        // Sull'attributo della carta e non sulla parola: "gym" compare in ogni campo nascosto di quella
+        // carta. Dal taglio 8 la carta porta anche il suo id, l'ancora a cui si torna (E5).
+        java.util.regex.Matcher opened = java.util.regex.Pattern
+                .compile("<details class=\"[^\"]*record-card\"[^>]*id=\"rec-card-(\\w+)\"[^>]*open=\"open\"")
+                .matcher(main);
+        java.util.List<String> areas = new java.util.ArrayList<>();
+        while (opened.find()) {
+            areas.add(opened.group(1));
+        }
+        assertThat(areas).as("una sola carta aperta, e proprio quella della palestra").containsExactly("gym");
     }
 
     @Test

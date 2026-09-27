@@ -554,7 +554,7 @@ class CoachOperationsTest {
         assertThat(proposed).containsEntry("status", "confirmation_required");
         assertThat(proposed.get("summary").toString()).contains("Polpaccio sinistro").contains("Ginocchio destro");
 
-        when(history.healed(athlete, calf.injury().getId(), TODAY)).thenReturn(true);
+        when(history.healed(athlete, calf.injury().getId(), TODAY)).thenReturn(HistoryAndRecordsService.Healing.DONE);
         when(history.hurt(any(), any(), any(), any())).thenReturn(java.util.Optional.of(java.util.UUID.randomUUID()));
         assertThat(operations.confirmPendingChange(context("sì")))
                 .containsEntry("status", "applied").containsEntry("action", "injury_created");

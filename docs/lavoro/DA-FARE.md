@@ -1087,6 +1087,11 @@ ora rilegge dalla riga. Il perché in `docs/DECISIONI.md`, 2026-09-25 (28).
   anche la correzione di una gara e il risultato (solo in casi rari: un nome di soli spazi, una gara
   che non c'è più), e riapre il foglio «Fissa una gara» al passo 1 con quella frase. *Se non si fa:*
   in quei due casi la frase giusta compare nel foglio sbagliato; toccarli cambia anche la home.
+  **Chiusa a metà il 27/09 (taglio 8, D1):** il risultato respinto torna nel foglio di quella gara sullo
+  storico e nella sua piega su `/programma`, con i valori; la correzione respinta dallo storico nel foglio della
+  gara; una gara che non c'è più lo dice sotto la testata, sulle due pagine. **Resta la correzione respinta su
+  `/programma`** (un nome di soli spazi scritto a mano, una durata oltre un giorno): cade ancora nel foglio
+  d'aggiunta, con la sua frase.
 - **«Preparala» con un blocco aperto.** L'offerta compare anche a chi ha già un programma in corso, e
   porta a una pagina dove il foglio non ha i passi del programma. *Se non si fa:* un tocco che non
   porta dove promette.
@@ -1151,7 +1156,8 @@ si fa. Le correzioni fatte sono in DECISIONI 2026-09-26 (2), «Dopo le verifiche
 - **`/dashboard?week=abc` risponde 404.** Un parametro illeggibile dovrebbe riportare alla settimana
   di oggi. *Se non si fa:* un indirizzo sbagliato a mano è una pagina d'errore invece della home.
 - **I comandi morti senza script.** Sulla home «+ Inserisci attività manualmente» e «Condividi questo
-  allenamento», su `/programma` la riga di un piano: senza script non fanno niente. *Se non si fa:*
+  allenamento», su `/programma` la riga di un piano: senza script non fanno niente. (Lo storico di gare,
+  infortuni e record risponde senza script dal 27/09, taglio 8, D3.) *Se non si fa:*
   chi non ha lo script vede comandi che non rispondono (le porte del check-up, invece, adesso
   rispondono).
 - **La X senza script cancella senza chiedere.** La conferma è quella dell'applicazione, fatta dallo
@@ -1822,6 +1828,39 @@ fa». Le correzioni sono in DECISIONI 2026-09-26 (12) e (13), «Dopo le verifich
   automatico non ha niente da spingere): c'era già; in produzione il fornitore c'è. *Se non si fa:* solo su
   un'installazione senza modello.
 
+**In lista dopo i difetti dello storico e dei record (8, 27/09)**, letti e non corretti in quel lavoro; ognuna con il
+«se non si fa». Le correzioni sono in DECISIONI 2026-09-27 (1). **Le prime due sono per Luca: toccano dati di
+produzione.**
+- **S8-D8 (D9), un record scritto due volte, per Luca.** `athlete_records` non ha un indice unico per atleta, area e
+  nome: il doppio tocco su «Salva» senza script, o lo stesso nome riaggiunto dal «+», sono due righe. Su corsa e
+  palestra se ne vede una sola (la mappa tiene l'ultima) e **togliendola ricompare l'altra**. La correzione vera è
+  un indice unico `(user_id, area, lower(btrim(label)))`, cioè una migrazione che prima deve togliere i doppioni
+  che ci sono: cancellare dati è di Luca. Per contarli, **una query in lettura** (conta e basta, niente di
+  personale):
+  ```sql
+  SELECT count(*) AS gruppi_doppi, coalesce(sum(righe - 1), 0) AS righe_in_piu
+  FROM (SELECT count(*) AS righe FROM athlete_records
+        GROUP BY user_id, area, lower(btrim(label)) HAVING count(*) > 1) doppi;
+  ```
+  *Se non si fa:* chi ha un doppione toglie un record e se lo ritrova; il coach li legge tutti e due.
+- **I record di nuoto salvati come 0,15 m dal «+», prima del 27/09, per Luca** (critica al piano, E1). Il foglio
+  d'aggiunta mandava `value` due volte, e Spring univa i valori: una distanza scritta dal «+» (l'unica area a
+  distanza è il nuoto) si salvava divisa per mille e più, 1500 m come 0,15 m; un carico con i decimali si perdeva
+  (quelli non ci sono da contare). **Una query in lettura, da far girare a Luca e non da qui**:
+  ```sql
+  SELECT count(*) AS record_sospetti, count(DISTINCT user_id) AS atleti
+  FROM athlete_records WHERE area = 'SWIM' AND measure = 'DISTANCE' AND value < 1;
+  ```
+  Una distanza sotto il metro non è un record di nessuno. Correggerli (moltiplicare, o chiedere agli atleti di
+  riscriverli) è una decisione sua. *Se non si fa:* quei record restano sulla pagina e nel coach come 0,15 m.
+- **Il doppio tocco su «Fissa la data» senza script scrive due gare uguali** (critica, R8): con lo script il
+  modulo parte una volta (`data-send-once`), senza no - `POST /events` non cerca doppioni, di proposito (due date
+  uguali a mano sono una scelta dell'atleta). *Se non si fa:* senza script, un doppio tocco lascia un doppione
+  da togliere con la X.
+- **Una correzione respinta sullo storico riapre la piega con i valori salvati**, non con quelli scritti
+  (critica, R9): `eventEdit` rilegge la riga. Col `pattern` sul nome e sulla durata ci si arriva solo scrivendo
+  la richiesta a mano. *Se non si fa:* in quel caso raro la frase è giusta e i campi tornano com'erano.
+
 ---
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
@@ -1877,6 +1916,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.14** | Il passo del Totale dei lap, con lap senza distanza | **in lista** (25/09): vedi §13.14 | — |
 | **§23, taglio 5** | **Un evento `update` di Strava cancella e reimporta l'attività** (il tempo effettivo, i lap e i grafici si perdono) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico (5)» | — |
 | **§23, taglio 7** | **Due decisioni di Luca**: il doppio tocco senza script che paga due volte (una domanda, una nota, una lettura della foto), e quanto vale oggi su Railway il tetto delle chiamate di tutta la piattaforma (2000 nel codice, 1000 messo il 23/09) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti del check-up e del coach (7)» | — |
+| **§23, taglio 8** | **Due query in lettura per Luca**: quanti record sono scritti due volte (D9, e l'indice unico che li eviterebbe), e quanti record di nuoto il «+» ha salvato come 0,15 m prima del 27/09 | **in lista** (27/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico e dei record» | Luca le fa girare, e decide se e come correggere |
 
 ### Le due voci ferme, per esteso
 

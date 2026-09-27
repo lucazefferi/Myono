@@ -21,6 +21,29 @@ public interface AthleteResultRepository extends JpaRepository<AthleteResult, UU
     Optional<AthleteResult> findByEventIdAndUserId(UUID eventId, UUID userId);
 
     /**
+     * La riga del risultato di una gara, creata vuota se non c'è ancora, <b>una volta sola</b> anche con
+     * due salvataggi nello stesso istante.
+     *
+     * <p>Era «c'è già? se no ne creo una»: premuto due volte «Salva com'è andata» su una gara senza
+     * risultato, le due richieste leggevano tutte e due «non c'è», e il secondo {@code INSERT} urtava
+     * {@code uq_athlete_results_event}: una pagina d'errore sopra a un salvataggio riuscito (taglio 8,
+     * D10, 27/09). Adesso decide il database: la seconda aspetta la prima sul vincolo, non scrive niente,
+     * e poi legge la riga che la prima ha scritto. Chi la chiama ha già controllato che la gara sia
+     * dell'atleta; i numeri li scrive dopo, sulla riga letta.
+     *
+     * @param sport il nome dell'enum, o null
+     * @return le righe scritte: 1, o 0 se c'era già
+     */
+    @org.springframework.data.jpa.repository.Modifying
+    @Query(value = """
+            INSERT INTO athlete_results (id, user_id, event_id, happened_on, sport, created_at)
+            VALUES (:id, :userId, :eventId, :happenedOn, :sport, now())
+            ON CONFLICT (event_id) DO NOTHING
+            """, nativeQuery = true)
+    int claim(@Param("id") UUID id, @Param("userId") UUID userId, @Param("eventId") UUID eventId,
+            @Param("happenedOn") LocalDate happenedOn, @Param("sport") String sport);
+
+    /**
      * I risultati già registrati fra le date segnate che una pagina sta per disegnare.
      *
      * <p><b>Una query per la pagina, non una per riga.</b> È la forma che arriva in produzione

@@ -1220,7 +1220,8 @@ public class CoachOperations {
         if (payload.healInjuryId() != null) {
             boolean stillOpen = history.openInjuries(userId).stream()
                     .anyMatch(open -> open.getId().equals(payload.healInjuryId()));
-            if (!stillOpen || !history.healed(userId, payload.healInjuryId(), clock.today(userId))) {
+            if (!stillOpen || history.healed(userId, payload.healInjuryId(), clock.today(userId))
+                    != HistoryAndRecordsService.Healing.DONE) {
                 return Map.of("status", "not_applied", "reason", "injury_not_open");
             }
         } else if (!history.hasRoomForAnOpenInjury(userId)) {

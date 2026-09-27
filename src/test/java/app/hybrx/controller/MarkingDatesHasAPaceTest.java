@@ -56,7 +56,7 @@ class MarkingDatesHasAPaceTest {
         RedirectAttributesModelMap last = new RedirectAttributesModelMap();
         for (int i = 0; i <= PER_HOUR; i++) {
             last = new RedirectAttributesModelMap();
-            controller.add(LocalDate.of(2026, 10, 4), "RACE", "Gara " + i, null, null, null, null, null, last);
+            controller.add(LocalDate.of(2026, 10, 4), "RACE", "Gara " + i, null, null, null, null, null, null, last);
         }
 
         verify(events, times((int) PER_HOUR)).add(any(), any(), any(), any(), any(), any(), any(), any());
@@ -104,7 +104,7 @@ class MarkingDatesHasAPaceTest {
                 mock(AthleteResultService.class), currentUser, mock(CurrentAthlete.class), limiter,
                 PER_HOUR);
         RedirectAttributesModelMap after = new RedirectAttributesModelMap();
-        marking.add(LocalDate.of(2026, 10, 5), "RACE", "Gara", null, null, null, null, null, after);
+        marking.add(LocalDate.of(2026, 10, 5), "RACE", "Gara", null, null, null, null, null, null, after);
         assertThat(after.getFlashAttributes().get("eventError"))
                 .as("e /events trova il secchio gia' pieno")
                 .isEqualTo("event.error.tooFast");

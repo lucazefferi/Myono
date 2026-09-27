@@ -16,10 +16,26 @@ class APageNumberStaysInScaleTest {
 
     @Test
     void anyNumberIsAPageTheDatabaseCanRead() {
-        assertThat(Pages.within(null)).isZero();
+        assertThat(Pages.within((Integer) null)).isZero();
         assertThat(Pages.within(-3)).isZero();
         assertThat(Pages.within(4)).isEqualTo(4);
         assertThat(Pages.within(Integer.MAX_VALUE)).isEqualTo(Pages.LAST);
         assertThat((long) Pages.LAST * 100).as("anche per cento righe a pagina").isLessThan(Integer.MAX_VALUE);
+    }
+
+    /**
+     * La pagina che i moduli dello storico rimandano in un campo nascosto (taglio 8, E5): quello che non
+     * si legge è la prima pagina, non una risposta 400, e un numero enorme è l'ultima.
+     */
+    @Test
+    void aPageTypedInAFieldIsAPageToo() {
+        assertThat(Pages.read(null)).isZero();
+        assertThat(Pages.read("")).isZero();
+        assertThat(Pages.read("-3")).isZero();
+        assertThat(Pages.read("2.0")).isZero();
+        assertThat(Pages.read("٣")).as("solo cifre ASCII").isZero();
+        assertThat(Pages.read("2")).isEqualTo(2);
+        assertThat(Pages.read("999999")).isEqualTo(Pages.LAST);
+        assertThat(Pages.read("99999999999")).as("troppo lungo per un int").isZero();
     }
 }

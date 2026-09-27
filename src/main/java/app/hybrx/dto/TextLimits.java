@@ -101,6 +101,11 @@ public final class TextLimits {
      * non il server, e la pagina rispondeva 404 ({@code EffectiveTimeForm}).
      */
     public static final int TIME_BOX = 2;
+    /**
+     * I minuti della durata stimata di una gara: fino a 1440, quattro cifre. Una casella di testo dal
+     * 27/09: in una numerica «1.0» nelle ore era una pagina 404 ({@code EventDuration}).
+     */
+    public static final int EVENT_MINUTES = 4;
     /** La nota dell'atleta su un esercizio, durante la seduta. */
     public static final int EXERCISE_NOTE = 500;
     /** Le note di tutta la seduta. */
