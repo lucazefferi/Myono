@@ -23,8 +23,15 @@ class ChatActionButtonsTest {
     private static final Path ITALIAN =
             Path.of("src/main/resources/messages_it.properties");
 
+    /**
+     * <b>Riscritta il 26/09 (taglio 7, D5).</b> I bottoni mandavano la parola tradotta come
+     * {@code message}, e una parola su una proposta scaduta arrivava al modello come una domanda; ora
+     * mandano una decisione chiusa ({@code decision=yes|no}) e la parola resta quello che mostrano.
+     * Il comportamento a runtime è in {@code OneTapOneQuestionTest} e
+     * {@code app.hybrx.service.AStaleYesNeverReachesTheModelTest}.
+     */
     @Test
-    @DisplayName("a live proposal renders two translated server-bound decision buttons")
+    @DisplayName("a live proposal renders two translated buttons that send a closed decision")
     void pendingActionHasUnambiguousYesAndNoButtons() throws IOException {
         String thread = Files.readString(THREAD, StandardCharsets.UTF_8);
 
@@ -33,9 +40,10 @@ class ChatActionButtonsTest {
                 .contains("class=\"chat-action-choices\"")
                 .contains("th:hx-post=\"@{/chat/messages}\"")
                 .contains("name=\"conversationId\"")
-                .contains("name=\"message\"")
-                .contains("th:value=\"#{chat.action.confirmYes}\"")
-                .contains("th:value=\"#{chat.action.confirmNo}\"");
+                .contains("name=\"decision\" value=\"yes\"")
+                .contains("name=\"decision\" value=\"no\"")
+                .contains("th:text=\"#{chat.action.confirmYes}\"")
+                .contains("th:text=\"#{chat.action.confirmNo}\"");
     }
 
     @Test

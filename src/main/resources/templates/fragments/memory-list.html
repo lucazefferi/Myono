@@ -17,10 +17,6 @@
         Saved.
     </div>
 
-    <div class="alert alert-error" th:if="${memoryError}" th:text="#{${memoryError}}">
-        That note could not be saved.
-    </div>
-
     <p class="muted" th:if="${#lists.isEmpty(memories)}" th:text="#{memory.empty}">
         Nothing remembered yet.
     </p>
@@ -52,13 +48,18 @@
 
               A <details>, so the whole list is not a wall of textareas and nothing needs a script.
             */-->
-            <details class="memory-edit">
+            <!--/* A correction refused (memoryEditId) opens again, with what was written and the sentence
+                 inside: it closed on the old text (taglio 7, D7). */-->
+            <details class="memory-edit" th:with="refused=${memoryEditId != null and memoryEditId == entry.id()}"
+                     th:attr="open=${refused} ? 'open' : null">
                 <summary th:text="#{memory.edit}">Edit</summary>
+                <p class="alert alert-error" id="memory-errore" data-arrive-here
+                   th:if="${refused and memoryError != null}" th:text="#{${memoryError}}">Too long.</p>
                 <form th:action="@{'/memory/' + ${entry.id()}}" method="post"
                       th:hx-post="@{'/memory/' + ${entry.id()}}"
                       hx-target="#memory-list" hx-swap="outerHTML">
                     <textarea name="content" rows="3" th:maxlength="${T(app.hybrx.dto.TextLimits).MEMORY_NOTE}" required
-                              th:text="${entry.content()}"></textarea>
+                              th:text="${refused} ? ${memoryDraft} : ${entry.content()}"></textarea>
                     <button class="btn btn-secondary" type="submit"
                             th:text="#{memory.save}">Save</button>
                 </form>
@@ -94,7 +95,14 @@
       will - a knee that complains on stairs, a shift pattern, a race in June. Before this the only
       way to put something in here was to say it in a conversation and hope the coach chose to keep
       it.
+
+      A refusal says so here, beside the form that sent it, with the words back in the box
+      (memoryDraft): the sentence sat above the list and the box came back empty (taglio 7, D7).
     */-->
+    <p class="alert alert-error" id="memory-errore" data-arrive-here
+       th:if="${memoryError != null and memoryEditId == null}" th:text="#{${memoryError}}">
+        That note could not be saved.
+    </p>
     <form class="memory-add" th:action="@{/memory}" method="post"
           th:hx-post="@{/memory}" hx-target="#memory-list" hx-swap="outerHTML">
         <label for="memory-content" th:text="#{memory.add}">Add a note</label>
@@ -105,46 +113,49 @@
           button under - not in a second form that saves without being read.
         */-->
         <textarea id="memory-content" name="content" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).MEMORY_NOTE}" required
-                  th:text="${photoReading != null} ? ${photoReading.note()} : null"
+                  th:text="${memoryDraft != null and memoryEditId == null} ? ${memoryDraft}
+                          : (${photoReading != null} ? ${photoReading.note()} : null)"
                   th:attr="placeholder=#{memory.add.placeholder}"></textarea>
         <button class="btn btn-primary" type="submit" th:text="#{memory.add.submit}">Remember this</button>
-    </form>
 
-    <!--/*
-      ---------- a photograph, read and offered as a note ----------
+        <!--/*
+          ---------- a photograph, read and offered as a note ----------
 
-      What athletes actually have to hand is a picture: the physiotherapist's sheet, the race entry
-      screenshot, the knee after a fall, the label on the tub. Typing that out is the reason it never
-      reaches the coach at all.
+          What athletes actually have to hand is a picture: the physiotherapist's sheet, the race entry
+          screenshot, the knee after a fall, the label on the tub. Typing that out is the reason it never
+          reaches the coach at all.
 
-      The reading is shown once and thrown away with the request. Only the note survives, and only if
-      they press the button above - see MemoryController#readPhoto for why nothing is saved for them.
-      The image itself is never stored anywhere.
+          The reading is shown once and thrown away with the request. Only the note survives, and only if
+          they press the button above - see MemoryController#readPhoto for why nothing is saved for them.
+          The image itself is never stored anywhere.
 
-      A separate form because it posts somewhere else, and it comes second because it fills the field
-      above it: the order on screen is the order the two things happen in.
-    */-->
-    <form class="memory-photo" th:if="${canReadPhotos}" th:action="@{/memory/photo}" method="post"
-          enctype="multipart/form-data"
-          th:hx-post="@{/memory/photo}" hx-encoding="multipart/form-data"
-          hx-target="#memory-list" hx-swap="outerHTML" hx-indicator="#memory-photo-wait"
-          hx-include="#memory-content">
-
-        <label for="memory-photo" th:text="#{memory.photo.label}">Or send a photo</label>
-        <!--
-          accept="image/*" and nothing else. On a phone that is what makes the sheet offer the camera
-          and the library together, which is the whole request: scattare o caricare. multiple, capped
-          at three by the service, because two angles of the same document is normal and ten is a
-          schedule scan - a different feature, on the schedules page.
-        -->
-        <input type="file" id="memory-photo" name="photo" accept="image/*" multiple>
-        <p class="muted memory-photo-hint" th:text="#{memory.photo.hint}">
-            Hybrx reads it and proposes a note. The photo is not saved.
-        </p>
-        <button class="btn btn-secondary" type="submit" th:text="#{memory.photo.submit}">Read the photo</button>
-        <span class="muted htmx-indicator waiting-wrap" id="memory-photo-wait">
-            <th:block th:replace="~{fragments/waiting :: wait('fork', #{memory.photo.reading})}"></th:block>
-        </span>
+          A button of this same form, not a form of its own: the box above is the caption, and a second
+          form sent it only through htmx (hx-include) - without the script the words were lost (taglio 7,
+          critica della pagina E11). formaction and formenctype send it to the reading, formnovalidate
+          because the box is required for a note and not for a photograph; with the script the button's
+          own hx-post does the same, with the form's values.
+        */-->
+        <th:block th:if="${canReadPhotos}">
+            <label for="memory-photo" th:text="#{memory.photo.label}">Or send a photo</label>
+            <!--
+              accept="image/*" and nothing else. On a phone that is what makes the sheet offer the camera
+              and the library together, which is the whole request: scattare o caricare. multiple, capped
+              at three by the service, because two angles of the same document is normal and ten is a
+              schedule scan - a different feature, on the schedules page.
+            -->
+            <input type="file" id="memory-photo" name="photo" accept="image/*" multiple>
+            <p class="muted memory-photo-hint" th:text="#{memory.photo.hint}">
+                Hybrx reads it and proposes a note. The photo is not saved.
+            </p>
+            <button class="btn btn-secondary memory-photo-read" type="submit"
+                    th:formaction="@{/memory/photo}" formenctype="multipart/form-data" formnovalidate
+                    th:hx-post="@{/memory/photo}" hx-encoding="multipart/form-data"
+                    hx-target="#memory-list" hx-swap="outerHTML" hx-indicator="#memory-photo-wait"
+                    th:text="#{memory.photo.submit}">Read the photo</button>
+            <span class="muted htmx-indicator waiting-wrap" id="memory-photo-wait">
+                <th:block th:replace="~{fragments/waiting :: wait('fork', #{memory.photo.reading})}"></th:block>
+            </span>
+        </th:block>
     </form>
 
     <!--/* What the coach saw. Not stored, and said in its own words rather than dressed up as a note:

@@ -14,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.hybrx.dto.PhotoReading;
+import app.hybrx.dto.TextLimits;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.MemoryService;
@@ -61,6 +62,11 @@ public class MemoryController {
      * appeared on arrival and then vanished the first time anything swapped the list — including the
      * swap that came back from reading a photograph. Found by using it, which is the only way a value
      * that is merely absent ever gets found.
+     *
+     * <p><b>It writes no sentence over one already there.</b> A refusal without the script arrives in
+     * the flash, which Spring puts in the model before the page handler runs, and this wrote
+     * {@code memoryError=null} over it: «Ricorda questo» refused showed no sentence and an empty box
+     * (taglio 7, D7, 26/09 - the shape of the food card's refusal in the taglio 6).
      */
     private void putListOnModel(Model model, CurrentUser user, String errorKey) {
         putListOnModel(model, user, errorKey, null);
@@ -72,8 +78,12 @@ public class MemoryController {
             String errorKey,
             String successKey) {
         model.addAttribute("memories", memory.listOldestFirst(user.id()));
-        model.addAttribute("memoryError", errorKey);
-        model.addAttribute("memorySuccess", successKey);
+        if (errorKey != null || !model.containsAttribute("memoryError")) {
+            model.addAttribute("memoryError", errorKey);
+        }
+        if (successKey != null || !model.containsAttribute("memorySuccess")) {
+            model.addAttribute("memorySuccess", successKey);
+        }
         // Whether to draw the photograph control at all. There is nothing to press when no provider
         // is configured, and a button that can only fail is worse than no button.
         model.addAttribute("canReadPhotos", photos.isAvailable());
@@ -92,7 +102,10 @@ public class MemoryController {
      *
      * <p>The text already in the note box travels as the caption, which is why there is no second
      * field: "this is my shoulder scan" written above the upload is exactly the context the coach
-     * needs, and asking for it twice would be asking the same question twice.
+     * needs, and asking for it twice would be asking the same question twice. «Leggi la foto» is a
+     * button of the note's own form ({@code formaction}): in a form of its own it sent the caption
+     * only through htmx's {@code hx-include}, and without the script the words were lost (taglio 7,
+     * critica della pagina E11). A refusal gives them back, as {@link #refused} does for a note.
      */
     @PostMapping("/memory/photo")
     public String readPhoto(@RequestParam(name = "photo", required = false) List<MultipartFile> uploads,
@@ -104,27 +117,24 @@ public class MemoryController {
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(user.id(), uploads)) {
-            redirectAttributes.addFlashAttribute("memoryError", "photo.error.tooMany");
-            return "redirect:/memory";
+            return refused(user, "photo.error.tooMany", content, null, htmxRequest, model, redirectAttributes);
         }
         PhotoIntake.Taken taken = imagesIn(uploads);
         if (taken.refused()) {
-            redirectAttributes.addFlashAttribute("memoryError", taken.errorKey());
-            return "redirect:/memory";
+            return refused(user, taken.errorKey(), content, null, htmxRequest, model, redirectAttributes);
         }
         PhotoReading reading = photos.read(user.id(), content, taken.images());
+        if (reading.messageKey() != null) {
+            return refused(user, reading.messageKey(), content, null, htmxRequest, model, redirectAttributes);
+        }
 
         if (htmxRequest == null) {
             // Without HTMX there is nowhere to put a proposal that is not stored yet, so the reading
             // is carried across the redirect and the note box comes back pre-filled from it.
-            if (reading.messageKey() != null) {
-                redirectAttributes.addFlashAttribute("memoryError", reading.messageKey());
-            } else {
-                redirectAttributes.addFlashAttribute("photoReading", reading);
-            }
+            redirectAttributes.addFlashAttribute("photoReading", reading);
             return "redirect:/memory";
         }
-        putListOnModel(model, user, reading.messageKey());
+        putListOnModel(model, user, null);
         model.addAttribute("photoReading", reading.isRead() ? reading : null);
         return "fragments/memory-list :: memoryList";
     }
@@ -144,8 +154,9 @@ public class MemoryController {
      * those in here was to mention it in conversation and hope the coach chose to keep it.
      *
      * <p>Answers the same two ways as every other action on this list: the list alone for HTMX, a
-     * redirect for a plain form post. A refusal comes back as a message above the list rather than
-     * as an error page — being at the note ceiling is not an exception, it is an answer.
+     * redirect for a plain form post. A refusal comes back as a sentence beside the form, with the
+     * words still in the box, rather than as an error page — being at the note ceiling is not an
+     * exception, it is an answer (see {@link #refused}).
      */
     @PostMapping("/memory")
     public String add(@RequestParam(required = false) String content,
@@ -154,7 +165,7 @@ public class MemoryController {
 
         CurrentUser user = currentUserProvider.get();
         String errorKey = memory.addNote(user.id(), content);
-        return answer(user, errorKey, "memory.added", htmxRequest, model, redirectAttributes);
+        return answer(user, errorKey, "memory.added", content, null, htmxRequest, model, redirectAttributes);
     }
 
     /**
@@ -174,23 +185,61 @@ public class MemoryController {
 
         CurrentUser user = currentUserProvider.get();
         String errorKey = memory.editNote(user.id(), id, content);
-        return answer(user, errorKey, "memory.saved", htmxRequest, model, redirectAttributes);
+        return answer(user, errorKey, "memory.saved", content, id, htmxRequest, model, redirectAttributes);
     }
 
-    /** The list in place for HTMX, a redirect for everyone else. */
-    private String answer(CurrentUser user, String errorKey, String successKey,
+    /** The list in place for HTMX, a redirect for everyone else; a refusal as {@link #refused}. */
+    private String answer(CurrentUser user, String errorKey, String successKey, String typed, UUID editing,
             String htmxRequest, Model model, RedirectAttributes redirectAttributes) {
-
+        if (errorKey != null) {
+            return refused(user, errorKey, typed, editing, htmxRequest, model, redirectAttributes);
+        }
         if (htmxRequest != null) {
-            putListOnModel(model, user, errorKey, errorKey == null ? successKey : null);
+            putListOnModel(model, user, null, successKey);
             return "fragments/memory-list :: memoryList";
         }
-        if (errorKey != null) {
-            redirectAttributes.addFlashAttribute("memoryError", errorKey);
-        } else {
-            redirectAttributes.addFlashAttribute("successKey", successKey);
-        }
+        redirectAttributes.addFlashAttribute("successKey", successKey);
         return "redirect:/memory";
+    }
+
+    /**
+     * A refusal comes back with what was written, next to the form that sent it (taglio 7, D7 e D8).
+     *
+     * <p>The words go back into the box they came from - {@code memoryDraft}, and {@code memoryEditId}
+     * for a correction, whose fold opens again with them - and the sentence sits beside that form,
+     * where the athlete is looking, not above a list of thirty notes. Without the script in the flash,
+     * to the sentence ({@code #memory-errore}); with it, the list fragment, never a {@code redirect:}:
+     * htmx follows one and puts the whole page inside {@code #memory-list}, which the two photograph
+     * refusals did until 26/09.
+     */
+    private String refused(CurrentUser user, String errorKey, String typed, UUID editing, String htmxRequest,
+            Model model, RedirectAttributes redirectAttributes) {
+        String draft = draftOf(typed);
+        if (htmxRequest != null) {
+            putListOnModel(model, user, errorKey);
+            model.addAttribute("memoryDraft", draft);
+            model.addAttribute("memoryEditId", editing);
+            return "fragments/memory-list :: memoryList";
+        }
+        redirectAttributes.addFlashAttribute("memoryError", errorKey);
+        if (draft != null) {
+            redirectAttributes.addFlashAttribute("memoryDraft", draft);
+        }
+        if (editing != null) {
+            redirectAttributes.addFlashAttribute("memoryEditId", editing);
+        }
+        return "redirect:/memory#memory-errore";
+    }
+
+    /**
+     * What was typed, for the way back: at most one character past the field, so a refusal for being
+     * too long is still one, and a megabyte sent by hand does not travel in the session (S-201).
+     */
+    private static String draftOf(String typed) {
+        if (typed == null || typed.isBlank()) {
+            return null;
+        }
+        return typed.length() > TextLimits.MEMORY_NOTE + 1 ? typed.substring(0, TextLimits.MEMORY_NOTE + 1) : typed;
     }
 
     /**

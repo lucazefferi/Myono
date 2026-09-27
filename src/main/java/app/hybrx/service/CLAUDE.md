@@ -26,6 +26,10 @@ deployment. Four, and not one, so that no single mistake removes them all.
   rather than resent; an answer that can be cached under a fingerprint of the athlete's facts is —
   and the prompt's own text is part of that key (`PROMPT_FINGERPRINT`), so rewording an instruction
   retires the sentences written against the old one without anybody having to remember.
+- **Un bottone che conferma non parla al modello.** «Sì» e «No» sotto una proposta mandano una decisione
+  chiusa, e `ChatService.decide` la applica o risponde con una frase fissa: mandati come messaggio, su una
+  proposta scaduta diventavano una domanda pagata, per una parola (26/09, taglio 7, D5). Un comando che ha una
+  risposta scritta dal server non passa dal modello per arrivarci.
 - **`AiMetrics` is how any of this is known to be true.** A limit with no counter behind it is a
   belief. A counter nothing ever increments is worse — somebody will read the zero and believe it.
 

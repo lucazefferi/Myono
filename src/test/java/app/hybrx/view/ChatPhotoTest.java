@@ -30,8 +30,6 @@ import org.junit.jupiter.api.Test;
  */
 class ChatPhotoTest {
 
-    private static final Path CONTROLLER =
-            Path.of("src/main/java/app/hybrx/controller/ChatController.java");
     private static final Path PAGE = Path.of("src/main/resources/templates/chat/index.html");
     private static final Path JS = Path.of("src/main/resources/static/js/app.js");
 
@@ -44,26 +42,35 @@ class ChatPhotoTest {
      *
      * <p>La regola vale per tutto l'endpoint e non solo per i due casi corretti: qualunque uscita
      * futura che rimandi altrove rimette la pagina dentro alla conversazione.
+     *
+     * <p><b>Riscritta il 26/09 (taglio 7, D2)</b>, per HTTP sul controller vero: senza script il POST
+     * adesso risponde con un redirect (la pagina vera, non il frammento nudo), quindi «nessun
+     * {@code redirect:} nel metodo» non è più la regola. La regola è che <i>a htmx</i> il rifiuto
+     * risponde il filo, con la chiave che il frammento disegna.
      */
     @Test
     @DisplayName("una foto rifiutata risponde con il filo, non con la pagina intera")
-    void arefusedPhotoAnswersWithTheThread() throws IOException {
-        String controller = read(CONTROLLER);
-        int send = controller.indexOf("public String sendMessage(");
-        assertThat(send).isGreaterThan(0);
-        String method = controller.substring(send, controller.indexOf("\n    }", send));
+    void arefusedPhotoAnswersWithTheThread() {
+        CoachPages.Chat chat = new CoachPages.Chat();
+        org.mockito.Mockito.when(chat.intake.from(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new app.hybrx.controller.PhotoIntake.Taken(java.util.List.of(), "photo.error.notAnImage"));
+        org.mockito.Mockito.when(chat.photoLimit.blocks(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any())).thenReturn(false);
 
-        assertThat(method)
-                .as("un redirect qui finisce dentro a #thread come documento intero")
-                .doesNotContain("redirect:");
-        assertThat(controller).contains(
-                "private String refuse(Model model, UUID userId, UUID conversationId, String errorKey)");
-        assertThat(controller)
-                .as("e la chiave e' quella che il frammento disegna davvero. Cercata come chiamata e"
-                        + " non come parola: il commento qui sopra nomina quella vecchia per"
-                        + " raccontare cosa non andava")
-                .contains("model.addAttribute(\"errorKey\", errorKey);")
-                .doesNotContain("model.addAttribute(\"chatError\"");
+        BodyPages.Answer refused = chat.sendWithPhoto(true, "guarda");
+
+        assertThat(refused.redirect()).as("un redirect qui finisce dentro a #thread come documento intero").isNull();
+        assertThat(refused.view()).isEqualTo("fragments/chat-messages :: threadRefresh");
+        assertThat(refused.model().get("errorKey"))
+                .as("e la chiave e' quella che il frammento disegna davvero")
+                .isEqualTo("photo.error.notAnImage");
+        assertThat(CoachPages.render(refused)).contains("Questo non è un formato che possiamo leggere");
+
+        org.mockito.Mockito.when(chat.photoLimit.blocks(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any())).thenReturn(true);
+        BodyPages.Answer tooMany = chat.sendWithPhoto(true, "guarda");
+        assertThat(tooMany.redirect()).isNull();
+        assertThat(tooMany.model().get("errorKey")).isEqualTo("photo.error.tooMany");
     }
 
     /**

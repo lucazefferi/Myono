@@ -96,15 +96,17 @@
                         </g>
                     </svg>
                     <div class="checkin-trend-dates" aria-hidden="true">
-                        <span th:text="${checkInHistory.startDate()}">29 Jul</span>
-                        <span th:text="${checkInHistory.middleDate()}">12 Aug</span>
-                        <span th:text="${checkInHistory.endDate()}">26 Aug</span>
+                        <!--/* Date scritte per le persone, nella lingua della pagina: erano
+                             «2026-08-28», il toString() di un LocalDate (taglio 7, D11). */-->
+                        <span th:text="${when.formatDate(checkInHistory.startDate(), 'd MMM')}">29 Jul</span>
+                        <span th:text="${when.formatDate(checkInHistory.middleDate(), 'd MMM')}">12 Aug</span>
+                        <span th:text="${when.formatDate(checkInHistory.endDate(), 'd MMM')}">26 Aug</span>
                     </div>
                 </div>
 
                 <div class="checkin-trend-tooltip" data-checkin-trend-output aria-live="polite">
                     <span data-checkin-trend-output-date
-                          th:text="${series.latest().day()}">26 Aug</span>
+                          th:text="${when.formatDate(series.latest().day(), 'd MMM')}">26 Aug</span>
                     <strong data-checkin-trend-output-value
                             th:text="|${series.latest().value()}/5|">3/5</strong>
                     <span data-checkin-trend-output-detail
@@ -121,7 +123,7 @@
                          th:each="point, pointState : ${series.points()}"
                          th:attr="data-point-index=${pointState.index}">
                         <span data-copy-date
-                              th:text="${point.day()}">26 Aug</span>
+                              th:text="${when.formatDate(point.day(), 'd MMM')}">26 Aug</span>
                         <span data-copy-value th:text="|${point.value()}/5|">3/5</span>
                         <span data-copy-detail
                               th:if="${series.metric().cssName() == 'soreness'
@@ -139,7 +141,7 @@
                     </caption>
                     <tbody>
                     <tr th:each="point : ${series.points()}">
-                        <th scope="row" th:text="${point.day()}">
+                        <th scope="row" th:text="${when.formatDate(point.day(), 'd MMMM yyyy')}">
                             26 Aug 2026
                         </th>
                         <td th:text="|${point.value()}/5|">3/5</td>

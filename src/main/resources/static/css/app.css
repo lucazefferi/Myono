@@ -4890,10 +4890,18 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 
 /* A pending coach write has two unambiguous choices, kept beside the proposal. */
 .chat-action-choices {
-  display: flex;
-  gap: 10px;
   width: min(100%, 280px);
   margin: 12px 0 4px;
+}
+/* The row is the fieldset's: it is there so that one hx-disabled-elt puts both buttons out (taglio 7,
+   D5), and a bare fieldset brings a border, a padding, a margin and a min-inline-size of its own. */
+.chat-action-choices fieldset {
+  display: flex;
+  gap: 10px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 .chat-action-choices .btn {
   flex: 1 1 0;
@@ -5034,17 +5042,12 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   ---------- a photograph offered as a note ----------
 
   Under the note box, because it fills it: the reading comes back with the sentence already in the
-  field above and the athlete presses the button that was already there. Bordered off from the form
-  above it so the two are visibly separate actions rather than one long form.
+  field above and the athlete presses the button that was already there. In the note's own form since
+  26/09 (the box is the caption, and a form of its own lost it without the script).
 */
-.memory-photo {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line-soft);
-}
-.memory-photo input[type="file"] { margin-top: 8px; }
+.memory-add input[type="file"] { margin-top: 8px; }
 .memory-photo-hint { font-size: 12.5px; margin-top: 8px; }
-.memory-photo .btn { margin-top: 12px; }
+.memory-add .memory-photo-read { margin-top: 12px; }
 .memory-photo-reading { margin-top: 14px; }
 .memory-photo-nothing { font-size: 12.5px; margin-top: 8px; }
 .htmx-indicator { display: none; margin-top: 12px; font-size: 13.5px; }
@@ -5310,11 +5313,17 @@ html { scroll-behavior: smooth; }
    scarto atterrava sotto la barra, coperto (verifiche del taglio 4a). E ogni foglio con un id: senza
    script un foglio aperto dal server e' un pannello nel flusso, e l'indirizzo porta alla sua ancora -
    l'occhiello, il titolo e la X finivano dietro la barra, 16 casi su 16 col dito a 360 e 390 (verifica
-   del browser del taglio 6, D1, 26/09). */
+   del browser del taglio 6, D1, 26/09). E le frasi dove un rifiuto senza script riporta (taglio 7): quella
+   del check-up era a 736 punti su 800, sotto la barra in basso; quella della chat e delle note, e l'ultimo
+   messaggio dopo una risposta. */
 section[id],
 dialog[id],
 #nuova,
-#schede { scroll-margin-top: 90px; }
+#schede,
+#checkin-errore,
+#chat-errore,
+#chat-ultimo,
+#memory-errore { scroll-margin-top: 90px; }
 /* Il rifiuto di un esercizio del tracker, dove il redirect senza script porta (26/09): a un terzo
    dello schermo e non sotto la barra, dove atterrava coperto, cosi' sopra si vedono le serie da
    correggere, o sotto il bottone del coach appena premuto. */
@@ -7576,6 +7585,10 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
    faded so the difference is visible without being alarming; the swap that brings
    the real thread back replaces it. */
 .bubble-pending { opacity: .55; }
+/* A refused question that could not go back into a box already written in again: it stays on screen,
+   and says it did not leave (taglio 7, D1; app.js, rimettiLaDomanda). */
+.bubble-not-sent { border-style: dashed; }
+.bubble-not-sent .bubble-who { color: var(--danger-ink); }
 
 /* ---------- native dropdowns and pickers ---------- */
 /*

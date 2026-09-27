@@ -183,8 +183,9 @@ public class SelfReportNotes {
             }
         } catch (RuntimeException e) {
             // Their words are saved where they wrote them; only the note is lost, and the next
-            // thing they write is another chance. Never propagated: this runs behind a reply that
-            // has already been given.
+            // thing they write is another chance - not the same check-up words saved again, which are
+            // not read twice (DailyCheckInService.saveToday). Never propagated: this runs behind a
+            // reply that has already been given.
             log.warn("Could not read the {} of user {} for notes: {}", where, userId, e.toString());
         } finally {
             budget.releaseCallSlot(userId);

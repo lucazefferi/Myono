@@ -363,6 +363,15 @@ strumento che le cancellava ne cancellava tre per una; e «chiudere» una nota, 
 si può. Il bottone «È tornato» riapre una nota chiusa, ma nessuna versione dell'app ne ha mai chiusa
 una: è con la decisione di S-100).
 
+**I due bottoni sotto una proposta non arrivano mai al modello (26/09, taglio 7).** «Sì» e «No» mandano una
+decisione chiusa (`decision=yes|no`), e `ChatService.decide` la applica o la annulla senza nessuna chiamata:
+con la proposta viva, con la parola del pacchetto nella lingua dell'atleta, che `CoachOperations` ricontrolla
+sotto il lucchetto della conversazione; senza - scaduta, confermata in un'altra scheda, un secondo tocco senza
+script - una frase fissa del server e nessuna riga. Prima i bottoni mandavano la parola come un messaggio, e su
+una proposta che non c'era più «Sì» diventava una domanda: il confine, il budget e il modello, pagati per una
+parola (sul banco con il fornitore finto, la domanda e il secondo controllo). «Sì» scritto nella casella resta
+com'era: si risolve con una proposta viva, altrimenti è una domanda, e l'ha scritta l'atleta.
+
 **Gli infortuni (25/09).** Quando l'atleta racconta un infortunio o un dolore che dura, il coach
 propone di segnarlo fra i suoi infortuni, con le sue parole e il giorno in cui è cominciato, e lo
 scrive solo al sì. Un indolenzimento dopo una seduta resta conversazione. Gli aperti sono **al più
@@ -392,7 +401,9 @@ male, e il coach che credeva alla nota. Così:
 Quattro tetti indipendenti in `AiBudgetGuard`: 10 chiamate al minuto per atleta, 25 domande in una
 finestra di circa un giorno per atleta, 20 chiamate contemporanee in tutto (e al più 8 dello stesso
 atleta, scan S-216), e un tetto giornaliero
-per tutta la piattaforma (oggi **1000**, `AI_DAILY_PLATFORM_CALL_CAP`). Foto, commenti della home,
+per tutta la piattaforma (`AI_DAILY_PLATFORM_CALL_CAP`: il default del codice è **2000**; su Railway è stato
+messo a 1000 il 23/09 per la beta, e il valore di oggi va chiesto a Luca - DA-FARE §23, `OPERAZIONI.md` §8;
+fino al 26/09 qui c'era scritto «oggi 1000» come fosse il codice). Foto, commenti della home,
 lettura delle note e il lavoro che nessuno ha chiesto in quel momento (l'analisi e la compattazione
 della notte, la lettura dei carichi degli esercizi) hanno corsie loro e non consumano le 25 domande;
 il lavoro notturno prende al più il 30% del tetto di piattaforma, così la notte non spende il giorno
@@ -429,6 +440,17 @@ il parere è da scrivere - prima la richiesta non partiva più, o la risposta pa
 che non c'era. `COMMENT_RULES` dice ancora «under one section of an athlete's dashboard» anche per il cibo,
 che sta su «Alimentazione»: **lasciato così di proposito**, perché riscriverlo sposta l'impronta del prompt e
 ogni atleta pagherebbe una riscrittura di tutti i riquadri per una parola (DECISIONI 2026-09-26 (11)).
+
+**Il check-up rilegge le considerazioni solo quando cambiano (26/09, taglio 7).** Le parole di «Tue
+considerazioni» si leggono per le note (una chiamata nella corsia delle note, 30 al giorno), e si leggevano a ogni
+salvataggio: correggere il sonno da 3 a 4 ripagava la stessa frase, e tre tocchi sul salva erano tre POST. Ora le
+parole le scrive un `UPDATE … WHERE feedback IS DISTINCT FROM :f` sotto il lucchetto della riga, e si legge solo se
+quella riga è cambiata: due salvataggi nello stesso istante con le stesse parole pagano una lettura
+(`TheSameWordsAreReadOnceIT`). Il rovescio, scritto: una lettura saltata (nessun posto libero, il tetto delle note)
+non si riprova salvando le stesse parole. **La chat, con lo script, non paga due volte un doppio tocco**: la freccia
+si spegne in volo e i moduli della chat sono un gruppo solo (`hx-sync`). **Senza script sì**: due POST della stessa
+domanda sono due domande, e lo stesso per «Ricorda questo» e «Leggi la foto» - una decisione per Luca, in DA-FARE
+§23.
 
 **Il secondo controllo (25/09)** è una chiamata in più per ogni consiglio, un decimo della risposta o
 meno: le regole e la risposta in ingresso, una parola in uscita. Sta nel registro come

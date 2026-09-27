@@ -10,7 +10,14 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<div th:fragment="thread" id="thread" class="thread" aria-live="polite">
+<!--/*
+  data-question-kept="false" soltanto sul filo di un rifiuto che la domanda non l'ha salvata (il
+  tetto, il ritmo, le foto: taglio 7, D1). Lo script che l'aveva tolta dalla casella la rimette; il
+  testo non torna nella risposta, che lo scriverebbe sopra a quello scritto nel frattempo. Mai su un
+  GET ne' su «messaggi precedenti»: il modello non ha l'attributo.
+*/-->
+<div th:fragment="thread" id="thread" class="thread" aria-live="polite"
+     th:attr="data-question-kept=${questionKept == false} ? 'false' : null">
 
     <p class="muted" th:if="${#lists.isEmpty(messages)}" th:text="#{chat.empty}">
         Ask your coach anything about your training.
@@ -32,13 +39,15 @@
     <p class="thread-earlier" th:if="${hasEarlier}">
         <button type="button" class="btn btn-secondary btn-small" data-earlier="1"
                 th:hx-get="@{'/chat/' + ${conversationId} + '/earlier'(shown=${shownCount})}"
-                hx-target="#thread" hx-swap="outerHTML"
+                hx-target="#thread" hx-swap="outerHTML" hx-sync="closest main:drop"
                 th:text="#{chat.earlier}">Show earlier messages</button>
     </p>
 
     <!--/* Grouped by day, with a separator between groups. ChatDay does the date
          work; this only chooses which of the three labels to print. */-->
-    <div th:each="day : ${chatDays}" class="chat-day">
+    <!--/* L'ultimo messaggio porta l'ancora del ritorno senza script (#chat-ultimo): dopo una risposta
+         il PRG arriva li', e non in cima a una conversazione di sessanta messaggi. */-->
+    <div th:each="day, dayState : ${chatDays}" class="chat-day">
         <p class="day-sep">
             <span th:if="${day.isToday()}" th:text="#{chat.today}">Today</span>
             <span th:if="${day.isYesterday()}" th:text="#{chat.yesterday}">Yesterday</span>
@@ -46,8 +55,9 @@
                   th:text="${#temporals.format(day.date(), 'd MMMM yyyy')}">1 January 2026</span>
         </p>
 
-        <div th:each="message : ${day.messages()}"
-             th:class="${message.fromCoach()} ? 'bubble bubble-coach' : 'bubble bubble-athlete'">
+        <div th:each="message, messageState : ${day.messages()}"
+             th:class="${message.fromCoach()} ? 'bubble bubble-coach' : 'bubble bubble-athlete'"
+             th:attr="id=${dayState.last and messageState.last} ? 'chat-ultimo' : null">
 
             <!--/* The time costs nothing to show: createdAt is already loaded, already in
                  memory and already used to group the thread by day. Only the hour and
@@ -120,7 +130,7 @@
     </div>
     <form th:if="${pendingAsk}" class="chat-pending-send"
           th:hx-post="@{/chat/messages}" hx-target="#thread" hx-swap="outerHTML"
-          hx-trigger="load"
+          hx-trigger="load" hx-sync="closest main:drop"
           th:action="@{/chat/messages}" method="post">
         <input type="hidden" name="conversationId" th:value="${conversationId}">
         <input type="hidden" name="message" th:value="${pendingAsk}">
@@ -140,26 +150,33 @@
     </form>
 
     <!--/*
-      A pending write is a decision, not another free-form AI turn. These two values are translated
-      but closed: the clicked button sends exactly Yes/Sì or No, which the server binds to the one
-      immutable proposal in this conversation. The form disappears as soon as that proposal is
-      applied, cancelled or expires.
+      A pending write is a decision, not another free-form AI turn. The two buttons send a closed
+      decision (decision=yes|no), never the word as a message: the server decides with its own words
+      and never asks the model, also when the proposal has expired or was confirmed in another tab
+      (ChatService.decide; until 26/09 a «Sì» on an expired proposal was a paid question, taglio 7 D5).
+      A button carries one name and one value, so the word the thread shows comes from the bundle.
+
+      In a fieldset because hx-disabled-elt="find fieldset" puts both out while the decision travels -
+      "find button" finds the first one only - and htmx does it after it has read the value of the
+      button that was pressed. hx-sync is the chat's one group (closest main): a «Sì» while a question
+      is in flight is dropped, and so is the other way round.
     */-->
     <form class="chat-action-choices" th:if="${hasPendingAction}"
           th:hx-post="@{/chat/messages}"
           hx-target="#thread" hx-swap="outerHTML" hx-indicator="#typing"
-          th:action="@{/chat/messages}" method="post"
-          th:attr="aria-label=#{chat.action.confirmChoice}">
+          hx-sync="closest main:drop" hx-disabled-elt="find fieldset"
+          th:action="@{/chat/messages}" method="post">
         <input type="hidden" name="conversationId" th:value="${conversationId}">
-        <button type="submit" name="message" class="btn btn-primary btn-small"
-                th:value="#{chat.action.confirmYes}"
-                th:text="#{chat.action.confirmYes}">Yes</button>
-        <button type="submit" name="message" class="btn btn-secondary btn-small"
-                th:value="#{chat.action.confirmNo}"
-                th:text="#{chat.action.confirmNo}">No</button>
+        <fieldset th:attr="aria-label=#{chat.action.confirmChoice}">
+            <button type="submit" name="decision" value="yes" class="btn btn-primary btn-small"
+                    th:text="#{chat.action.confirmYes}">Yes</button>
+            <button type="submit" name="decision" value="no" class="btn btn-secondary btn-small"
+                    th:text="#{chat.action.confirmNo}">No</button>
+        </fieldset>
     </form>
 
-    <p class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">
+    <!--/* id: the anchor of the way back without the script, under the bar with its margin. */-->
+    <p class="alert alert-error" id="chat-errore" th:if="${errorKey}" th:text="#{${errorKey}}">
         The coach is unavailable right now.
     </p>
 </div>

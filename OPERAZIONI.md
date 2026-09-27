@@ -599,7 +599,7 @@ Typical Railway application variables:
 | `HEALTH_SYNC_ENABLED` | `false` by default. The single switch for the native health pilot: the Connections card, `/api/health/**` and its filter all read it, and with it off every one of them answers 404. |
 | `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
 | `MOBILE_ANDROID_PACKAGE`, `MOBILE_ANDROID_FINGERPRINTS`, `MOBILE_APPLE_APP_ID` | Optional. The published app identity, from the **signed** build. They make `/.well-known/assetlinks.json` and `/apple-app-site-association` answer, which is what lets a phone verify that an https link to this site belongs to our app rather than to whoever registered the same custom scheme. Unset, both answer 404. See `docs/prodotto/APP-MOBILE.md`. |
-| `AI_DAILY_PLATFORM_CALL_CAP` | `2000` by default: the whole deployment's AI calls per day. At about 15 ledger rows per active athlete a day it runs out near **130 active athletes**, and past that chat, photos and plans are refused for everybody until enough of the day's calls are more than twenty-four hours old: the window rolls, it has no midnight (scan S-129). Raise it with the user base, together with `AI_DAILY_PLATFORM_TOKEN_CAP` (scan S-007). |
+| `AI_DAILY_PLATFORM_CALL_CAP` | **The value on Railway is Luca's to confirm** (26/09): S-007 below says it was set to `1000` on 2026-09-23 for the beta, and `docs/prodotto/MODELLO.md` §8 had written that number as if it were the code's - the documents now say the code's default and ask (DA-FARE §23). `2000` by default: the whole deployment's AI calls per day. At about 15 ledger rows per active athlete a day it runs out near **130 active athletes**, and past that chat, photos and plans are refused for everybody until enough of the day's calls are more than twenty-four hours old: the window rolls, it has no midnight (scan S-129). Raise it with the user base, together with `AI_DAILY_PLATFORM_TOKEN_CAP` (scan S-007). |
 | `APP_FLYWAY_REPAIR_ON_BOOT` | `false` by default, and it should stay unset. **Emergency only**: `true` runs `flyway repair` before migrating, which removes a failed entry from the history - the one case it is for - but also silently accepts an edited or renamed migration that was already applied. Set it for the one deploy that needs it, then remove it. Scan S-029. |
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 
@@ -1203,6 +1203,11 @@ configure. Two operational facts:
   moment writes no row. Under load the log says `Did not read the <surface> of user <id> for notes:
   no call slot free`; at the ceiling it says `... for notes: DAILY_CAP_REACHED`. The athlete's own
   text is saved either way; only the derived note is skipped.
+- **The check-up's words are read only when they change** (26/09, taglio 7). Saving the same words again
+  - a corrected rating, a double tap, a second tab - reads nothing (`DailyCheckInRepository.writeFeedback`
+  changes no row). So a reading skipped for a busy slot or the ceiling is **not** retried by saving the
+  same check-up again; new words are, and so is anything the athlete writes elsewhere. Nothing to
+  configure, no migration.
 
 Migration `V72` widens the `ai_memory` source constraint to accept `SELF_REPORT`. Requires a restart
 to apply, like every migration here.

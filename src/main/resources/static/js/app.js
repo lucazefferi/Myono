@@ -433,28 +433,36 @@
   })();
 
   /*
-   * Show the question immediately, and empty the box immediately.
+   * Show the question immediately, and empty the box immediately - and give it back if the server
+   * did not keep it.
    *
-   * The coach takes a few seconds to answer. Waiting for the response to do both
-   * meant the athlete pressed send and nothing happened at all: their text still
-   * sitting in the input, the thread unchanged, no sign the message had gone
-   * anywhere. So the bubble is added and the input cleared the moment the request
-   * leaves, and the swap that brings the real thread back replaces the placeholder
-   * with the stored message.
+   * The coach takes a few seconds to answer. Waiting for the response to do both meant the athlete
+   * pressed send and nothing happened at all: their text still sitting in the input, the thread
+   * unchanged, no sign the message had gone anywhere. So the bubble is added and the input (and the
+   * photograph chosen with it) cleared the moment the request leaves, and the swap that brings the
+   * real thread back replaces the placeholder with the stored message.
    *
-   * Safe if the request fails: the server writes the question before calling the
-   * model, so the thread it returns contains it either way. And if the request is
-   * refused before anything is stored - too long, daily cap reached - the
-   * placeholder disappears with the swap and the explanation takes its place,
-   * which is the correct outcome.
+   * What left is kept here until the answer says what became of it. A question refused before it was
+   * stored - the daily cap, the pace, a photograph - comes back with data-question-kept="false" on the
+   * thread, and a request that fails (an error status, no network) comes back with nothing: in both
+   * cases the words are put back. Until 26/09 this comment called the lost question "the correct
+   * outcome", and the athlete at the cap lost what they had just written (taglio 7, D1; SPECIFICA
+   * RF-10: an error must not delete what was just dictated).
    *
-   * Bound to htmx:beforeRequest rather than the form's submit event because HTMX
-   * has already collected the parameters by then, so clearing the input cannot
-   * race with sending it.
+   * Bound to htmx:beforeRequest rather than the form's submit event because HTMX has already collected
+   * the parameters by then, so clearing the input cannot race with sending it. And a request dropped
+   * by hx-sync never gets here: the chat's forms are one group, and a second tap or a dictation sent
+   * while an answer travels leaves the box alone.
    */
+  var sent = null; // { text, photos } of the question in flight, from the box or from the home
+
   document.body.addEventListener("htmx:beforeRequest", function (event) {
     var form = event.target;
-    if (!form || form.tagName !== "FORM" || !form.classList.contains("chat-form")) {
+    if (!form || form.tagName !== "FORM") {
+      return;
+    }
+    var fromTheBox = form.classList.contains("chat-form");
+    if (!fromTheBox && !form.classList.contains("chat-pending-send")) {
       return;
     }
     // [name="message"] senza il tipo: il campo della chat e' un <textarea>, non un <input>, quindi
@@ -462,20 +470,106 @@
     // scriveva vedeva il proprio messaggio sparire dalla casella e ricomparire solo a risposta
     // arrivata, che sui secondi di attesa del modello si legge come "non e' partito".
     var input = form.querySelector('[name="message"]');
-    var thread = document.getElementById("thread");
-    if (!input || !input.value.trim()) {
-      return;
+    var file = fromTheBox ? form.querySelector('input[type="file"]') : null;
+    var text = input ? input.value.trim() : "";
+    var photos = file && file.files ? Array.prototype.slice.call(file.files) : [];
+    sent = { text: text, photos: photos };
+    if (!fromTheBox) {
+      return; // the question from the home is already on screen, in its own bubble
     }
-    if (thread) {
-      var provisional = pendingBubble(input.value.trim(), thread);
+    var thread = document.getElementById("thread");
+    if (text && thread) {
+      var provisional = pendingBubble(text, thread);
       thread.appendChild(provisional);
       // scrollIntoView rather than setting scrollTop, because which element scrolls depends on the
       // page: the thread is a scroll container where it is embedded in a card, and on /chat it is
       // not - there the page itself scrolls. This brings the bubble into view either way.
       provisional.scrollIntoView({ block: "end" });
     }
-    input.value = "";
+    if (input && input.value) {
+      input.value = "";
+      // The box grows with its content, and shrinks back only on an input event (taglio 7, E5).
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    // The photograph left with the question: a file left chosen would go again with the next one. And
+    // taken here, not when the answer arrives, or a photograph chosen during the wait would be the
+    // one thrown away (taglio 7, E5). "change" is what clears the name shown in the box.
+    if (file && file.value) {
+      file.value = "";
+      file.dispatchEvent(new Event("change", { bubbles: true }));
+    }
   });
+
+  document.body.addEventListener("htmx:afterSwap", function (event) {
+    if (!event.target || event.target.id !== "thread" || !sent) {
+      return;
+    }
+    var thread = document.getElementById("thread");
+    if (thread && thread.getAttribute("data-question-kept") === "false") {
+      rimettiLaDomanda();
+    } else {
+      sent = null; // in the thread now, answered or not
+    }
+  });
+
+  ["htmx:responseError", "htmx:sendError"].forEach(function (name) {
+    document.body.addEventListener(name, function (event) {
+      var form = event.target;
+      if (form && form.classList && (form.classList.contains("chat-form")
+          || form.classList.contains("chat-pending-send"))) {
+        rimettiLaDomanda();
+      }
+    });
+  });
+
+  /*
+   * The question goes back where it was, and nothing written meanwhile is written over.
+   *
+   * Only into an empty box, and never while the microphone is listening: its next result rewrites
+   * the box as "what was there when dictation started + what has been said", and would delete the
+   * question just put back (taglio 7, critica della pagina E4). Otherwise the question stays on screen
+   * in a bubble marked as not sent, to be copied from - the provisional bubble died with the swap.
+   * The photographs the same way, into an empty file input.
+   */
+  function rimettiLaDomanda() {
+    var back = sent;
+    sent = null;
+    if (!back) {
+      return;
+    }
+    var box = document.getElementById("chat-input");
+    var listening = document.querySelector("#mic-button.listening");
+    // A failed request swaps nothing, and the provisional bubble would stay there faded, as if the
+    // question had left. The words are going back into the box, or into a bubble that says they did not.
+    Array.prototype.forEach.call(document.querySelectorAll("#thread .bubble-pending"), function (bubble) {
+      bubble.remove();
+    });
+    if (back.text) {
+      if (box && !box.value.trim() && !listening) {
+        box.value = back.text;
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+      } else {
+        var thread = document.getElementById("thread");
+        var form = document.querySelector(".chat-form");
+        if (thread) {
+          var bubble = pendingBubble(back.text, thread);
+          bubble.className = "bubble bubble-athlete bubble-not-sent";
+          var label = form && form.getAttribute("data-not-sent");
+          if (label) {
+            bubble.querySelector(".bubble-who").textContent = label;
+          }
+          thread.appendChild(bubble);
+        }
+      }
+    }
+    var file = document.querySelector('.chat-form input[type="file"]');
+    if (back.photos.length && file && !file.files.length && typeof DataTransfer === "function") {
+      var chosen = new DataTransfer();
+      back.photos.forEach(function (photo) { chosen.items.add(photo); });
+      file.files = chosen.files;
+      file.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
 
   /**
    * A provisional copy of the athlete's message.
@@ -1257,6 +1351,24 @@
     }
     form.querySelectorAll('button[type="submit"]').forEach(function (button) {
       button.disabled = true;
+    });
+  });
+
+  /* And back to rest when the page returns from the browser's cache with «Indietro»: it comes back as
+     it was left, spinner shown and buttons out, and nothing would ever put them back (taglio 7, critica
+     della pagina E9). */
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) {
+      return;
+    }
+    document.querySelectorAll('form[data-waiting]').forEach(function (form) {
+      var waiting = document.getElementById(form.getAttribute('data-waiting'));
+      if (waiting) {
+        waiting.hidden = true;
+      }
+      form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+        button.disabled = false;
+      });
     });
   });
 
@@ -4006,48 +4118,6 @@
   }
   document.addEventListener('DOMContentLoaded', all_avvio);
   document.body.addEventListener('htmx:afterSwap', all_avvio);
-})();
-
-/*
-  Mandato il messaggio, la casella si svuota.
-
-  "Quando invio un messaggio non deve rimanere il testo nel box scrittura." Restava, e il motivo e'
-  la cosa che rende la chat veloce: HTMX sostituisce solo il filo dei messaggi, non il modulo sotto,
-  quindi la casella e' sempre la stessa e nessuno l'aveva mai svuotata. Il risultato e' la domanda
-  scritta due volte sullo schermo - una nella bolla appena arrivata e una ancora nel campo - e la
-  seconda pressione della freccia che la manda daccapo.
-
-  Solo se la richiesta e' andata a buon fine. Se la rete cade a meta' invio, quello che si e'
-  scritto e' l'unica copia che esiste: cancellarlo per pulizia sarebbe buttare via il lavoro di chi
-  scrive proprio nel momento in cui serve riprovare.
-
-  Anche la foto: e' partita con il messaggio, e un allegato che resta scelto verrebbe rimandato con
-  la domanda successiva. L'evento "change" e' finto apposta, perche' e' quello che spegne il nome
-  del file e il bottone "analizza" - svuotare il campo senza avvisarli lascerebbe scritto a schermo
-  il nome di una foto che non c'e' piu'.
-*/
-(function () {
-  'use strict';
-
-  document.body.addEventListener('htmx:afterRequest', function (event) {
-    var modulo = event.detail && event.detail.elt;
-    if (!modulo || !modulo.classList || !modulo.classList.contains('chat-form')) {
-      return;
-    }
-    if (!event.detail.successful) {
-      return; // non e' partita: quello che c'e' scritto e' l'unica copia
-    }
-    var casella = modulo.querySelector('#chat-input');
-    if (casella) {
-      casella.value = '';
-      casella.style.height = 'auto'; // e torna alta una riga, come da vuota
-    }
-    var foto = modulo.querySelector('input[type="file"]');
-    if (foto && foto.value) {
-      foto.value = '';
-      foto.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-  });
 })();
 
 /*

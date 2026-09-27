@@ -86,8 +86,12 @@ class PhotoUploadControlsTest {
                 .doesNotContain("th:utext=\"${photoReading");
         // The proposal fills the existing note field: one form, one button, nothing stored until the
         // athlete presses it.
-        assertThat(notes).contains("th:text=\"${photoReading != null} ? ${photoReading.note()} : null\"");
-        assertThat(notes).contains("hx-include=\"#memory-content\"");
+        assertThat(notes).contains("${photoReading != null} ? ${photoReading.note()} : null");
+        // The photograph is a button of the note's own form since 26/09 (taglio 7, critica della pagina
+        // E11): the box is the caption, and in a form of its own it travelled only with htmx's
+        // hx-include - without the script the words were lost. NoRedirectForAPhotoRefusedToHtmxTest
+        // renders the page and checks it.
+        assertThat(notes).contains("th:formaction=\"@{/memory/photo}\"").doesNotContain("hx-include=\"");
     }
 
     private static String read(Path path) throws IOException {

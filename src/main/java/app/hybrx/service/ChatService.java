@@ -463,6 +463,36 @@ public class ChatService {
     }
 
     /**
+     * «Sì» or «No» on the coach's proposal, from the two buttons under it: never a model call.
+     *
+     * <p>The buttons sent the word as a message, and {@link #ask} resolves a word only while the
+     * proposal is alive. On one that had expired - the page left open, the proposal confirmed in
+     * another tab, without the script a second tap - «Sì» went on as an ordinary question: the
+     * perimeter, the budget and a paid call, for one word (taglio 7, D5, 26/09; measured on the bench
+     * with a fake provider: two requests, the answer and its second check).
+     *
+     * <p>With a live proposal it is applied or cancelled by {@link CoachActionTurns#decide}, with the
+     * word the bundle shows the athlete, and the turn is written as a typed «Sì» would be. Without one
+     * nothing is written and the reply is a fixed sentence - for «No» a different one, since telling
+     * somebody who wanted to cancel to ask for the proposal again would be the wrong answer. The
+     * conversation is resolved first, so a stranger's id is the same {@code NotFoundException} as
+     * everywhere else.
+     */
+    public ChatReply decide(UUID userId, UUID conversationId, boolean yes) {
+        String closed = yes ? "chat.action.expired" : "chat.action.alreadyClosed";
+        if (conversationId == null) {
+            return ChatReply.unavailable(closed);
+        }
+        ChatConversation conversation = resolveConversation(userId, conversationId, null);
+        Optional<CoachActionTurns.ResolvedAction> action =
+                actionTurns.decide(userId, conversation.getId(), yes);
+        if (action.isEmpty()) {
+            return ChatReply.unavailableInThread(conversation.getId(), closed);
+        }
+        return storeResolvedAction(userId, conversation, actionTurns.wordFor(userId, yes), action.get());
+    }
+
+    /**
      * A turn the server answers by itself, with words no model wrote: the topic refusal, the reply
      * to a diet request, the introduction of Hybrx. Stored as an ordinary pair - an assistant bubble
      * rather than a transient form error - so the athlete sees what happened and can go on with a
@@ -731,7 +761,12 @@ public class ChatService {
     /** Stores a confirmation/cancellation turn that needed no provider call. */
     private ChatReply storeResolvedAction(UUID userId, UUID conversationId, String question,
             CoachActionTurns.ResolvedAction action) {
-        ChatConversation conversation = resolveConversation(userId, conversationId, question);
+        return storeResolvedAction(userId, resolveConversation(userId, conversationId, question), question,
+                action);
+    }
+
+    private ChatReply storeResolvedAction(UUID userId, ChatConversation conversation, String question,
+            CoachActionTurns.ResolvedAction action) {
         storeMessage(conversation, userId, ChatMessage.Role.USER, question);
         ChatMessage reply =
                 storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, action.markdown());

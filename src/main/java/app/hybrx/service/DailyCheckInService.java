@@ -141,19 +141,22 @@ public class DailyCheckInService {
         }
 
         String feedback = cleanFeedback(form.getFeedback());
+        java.time.LocalDate day = athleteClock.wakingDay(userId);
         int changed = checkIns.upsert(
                 userId,
-                athleteClock.wakingDay(userId),
+                day,
                 sleep,
                 fatigue,
                 soreness,
                 stress,
                 motivation,
-                SorenessArea.maskOf(areas),
-                feedback);
+                SorenessArea.maskOf(areas));
         if (changed != 1) {
             throw new IllegalStateException("Daily check-up upsert affected " + changed + " rows");
         }
+        // The words after the numbers, under the lock the upsert took: 1 when they changed, 0 when they
+        // are the ones already saved - the same words saved again, or a second tap on the same form.
+        boolean newWords = checkIns.writeFeedback(userId, day, feedback) == 1;
         log.info("Daily check-up saved for user {}", userId);
 
         // The free-text box, read for anything worth keeping. Reported as "il check-up deve
@@ -166,7 +169,12 @@ public class DailyCheckInService {
         // are already safe at this point; reading the words is a second, best-effort thing that
         // happens on another thread and cannot fail the save. Null only in the tests that build
         // this service with a fixed clock and no interest in notes.
-        if (selfReports != null && feedback != null) {
+        //
+        // Only words that changed (taglio 7, D9 b, 26/09): correcting the sleep from 3 to 4 re-read and
+        // paid for the same sentence, and a double tap paid for it twice. A reading that was skipped -
+        // no free slot, the day's cap of notes - is not tried again by saving the same words: new words
+        // are, and so is the next thing the athlete writes anywhere else.
+        if (selfReports != null && feedback != null && newWords) {
             selfReports.readAndRemember(userId, feedback, "check-up");
         }
     }

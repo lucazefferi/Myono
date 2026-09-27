@@ -50,4 +50,15 @@ public record ChatReply(UUID conversationId, String messageKey) {
     public boolean isAnswered() {
         return messageKey == null;
     }
+
+    /**
+     * Whether what the athlete sent is in the thread now - answered, or stored before the failure.
+     *
+     * <p>False only for {@link #unavailable}: refused before anything was written, so the words exist
+     * nowhere but in the request. The chat page puts them back in the box, and without this it did
+     * not: «la casella vuota, il messaggio da nessuna parte» (taglio 7, D1, 26/09).
+     */
+    public boolean questionKept() {
+        return conversationId != null;
+    }
 }

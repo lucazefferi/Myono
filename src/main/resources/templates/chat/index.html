@@ -44,11 +44,23 @@
           needs telling - and the browser does not read hx-encoding. One without the other is a photo
           that silently never arrives in one of the two paths.
         */-->
+        <!--/*
+          One question per tap (taglio 7, D4): two taps at 120 ms sent two posts, and the send
+          button never went out. hx-disabled-elt puts it out while the question travels; hx-sync is
+          the chat's one group - this form, the question from the home, «Sì»/«No» and «messaggi
+          precedenti» - on an ancestor no swap replaces, and "drop" stops a second request before
+          htmx:beforeRequest, so a dictation sent while an answer is on its way stays in the box.
+          data-not-sent is the label of a refused question that could not go back in a box already
+          written in again (app.js).
+        */-->
         <form class="chat-form"
               th:hx-post="@{/chat/messages}"
               hx-target="#thread"
               hx-swap="outerHTML"
               hx-indicator="#typing"
+              hx-disabled-elt="find .chat-send"
+              hx-sync="closest main:drop"
+              th:attr="data-not-sent=#{chat.notSent}"
               th:action="@{/chat/messages}" method="post"
               enctype="multipart/form-data" hx-encoding="multipart/form-data">
 
@@ -71,9 +83,11 @@
               rows="1" e non "2": da vuota deve essere una riga sola. Senza JavaScript resta una riga
               che scorre, cioe' esattamente il campo di prima - il peggio che puo' succedere e' ieri.
             */-->
+            <!--/* chatDraft: a question refused before it was stored, back from the flash without the
+                 script (ChatController.sendMessage). */-->
             <textarea name="message" id="chat-input" rows="1"
                       th:maxlength="${T(app.hybrx.dto.TextLimits).CHAT_QUESTION}" autocomplete="off"
-                      th:placeholder="#{chat.placeholder}"></textarea>
+                      th:placeholder="#{chat.placeholder}" th:text="${chatDraft}"></textarea>
 
             <!--
               The clip. A label styled as a button with the file input inside it, because a bare file
@@ -157,7 +171,8 @@
                       th:text="${when.format(conversation.createdAt(), 'dd/MM')}">01/01</span>
             </li>
         </ul>
-        <a class="btn btn-secondary" th:href="@{/chat}" th:text="#{chat.new}">New conversation</a>
+        <!--/* ?nuova=true: /chat opens the most recent, and this was a link to it (taglio 7, D6). */-->
+        <a class="btn btn-secondary" th:href="@{/chat(nuova=true)}" th:text="#{chat.new}">New conversation</a>
     </div>
 </main>
 </body>

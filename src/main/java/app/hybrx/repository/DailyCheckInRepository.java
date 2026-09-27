@@ -38,6 +38,11 @@ public interface DailyCheckInRepository extends Repository<DailyCheckIn, DailyCh
             """, nativeQuery = true)
     Optional<DailyCheckIn> findLatestByUserId(@Param("userId") UUID userId);
 
+    /**
+     * Writes the five ratings and the areas of one day: the row for a new day, the numbers of an
+     * existing one. <b>Not the words</b>: a new row starts without them and an existing one keeps its
+     * own, and {@link #writeFeedback} writes them under the lock this statement takes (taglio 7, D9 b).
+     */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = """
             INSERT INTO daily_check_ins (
@@ -61,7 +66,7 @@ public interface DailyCheckInRepository extends Repository<DailyCheckIn, DailyCh
                 CAST(:stressLevel AS smallint),
                 CAST(:motivationLevel AS smallint),
                 :areasMask,
-                :feedback,
+                NULL,
                 NOW(),
                 NOW())
             ON CONFLICT (user_id, check_in_date) DO UPDATE SET
@@ -71,7 +76,6 @@ public interface DailyCheckInRepository extends Repository<DailyCheckIn, DailyCh
                 stress_level = EXCLUDED.stress_level,
                 motivation_level = EXCLUDED.motivation_level,
                 soreness_areas_mask = EXCLUDED.soreness_areas_mask,
-                feedback = EXCLUDED.feedback,
                 updated_at = NOW()
             """, nativeQuery = true)
     int upsert(
@@ -82,6 +86,26 @@ public interface DailyCheckInRepository extends Repository<DailyCheckIn, DailyCh
             @Param("sorenessLevel") int sorenessLevel,
             @Param("stressLevel") int stressLevel,
             @Param("motivationLevel") int motivationLevel,
-            @Param("areasMask") int areasMask,
+            @Param("areasMask") int areasMask);
+
+    /**
+     * The athlete's words for one day, <b>only when they are not the ones already there</b>: the
+     * number of rows changed says whether there is anything new to read for notes.
+     *
+     * <p>After {@link #upsert}, in the same transaction: the row is locked, so a second save of the
+     * same words - a double tap without the script, two tabs - waits for the first to commit and then
+     * changes nothing. Reading the row before the upsert did not hold: in READ COMMITTED two
+     * overlapping saves both read the old row, and both paid (critica del server al piano, E3).
+     * {@code CAST} because a null parameter has no type PostgreSQL can infer.
+     */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = """
+            UPDATE daily_check_ins
+            SET feedback = CAST(:feedback AS text), updated_at = NOW()
+            WHERE user_id = :userId
+              AND check_in_date = :day
+              AND feedback IS DISTINCT FROM CAST(:feedback AS text)
+            """, nativeQuery = true)
+    int writeFeedback(@Param("userId") UUID userId, @Param("day") LocalDate day,
             @Param("feedback") String feedback);
 }

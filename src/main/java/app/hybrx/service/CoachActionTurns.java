@@ -20,6 +20,10 @@ import app.hybrx.model.AppSection;
  * conversation has one live proposal, an exact confirmation or cancellation is classified and
  * executed here before another provider call can happen. That makes "sì" apply the summary that was
  * shown instead of occasionally making the model propose the same change a second time.
+ *
+ * <p>Two ways in: a typed word ({@link #resolve}, only while a proposal is alive, otherwise the word is
+ * an ordinary question) and the two buttons under the proposal ({@link #decide}, which never become a
+ * question: with no live proposal the caller answers a fixed sentence, 26/09).
  */
 @Service
 public class CoachActionTurns {
@@ -61,6 +65,34 @@ public class CoachActionTurns {
                 ? operations.confirmPendingChange(context)
                 : operations.cancelPendingChange(context);
         return Optional.of(replyFor(userId, result));
+    }
+
+    /**
+     * Applies or cancels the live proposal for one of the two buttons under it, or returns empty when
+     * there is none to decide: the caller answers that with a fixed sentence and no provider call.
+     *
+     * <p>The word travels as the athlete's message, in their language from the bundle - the same one
+     * the button shows - because {@link CoachOperations#confirmPendingChange} checks it again under the
+     * conversation's lock: a context without the word answers {@code explicit_confirmation_required},
+     * and nothing would ever be applied (taglio 7, critica del server E1).
+     */
+    public Optional<ResolvedAction> decide(UUID userId, UUID conversationId, boolean yes) {
+        if (conversationId == null || pending.current(userId, conversationId, Instant.now()).isEmpty()) {
+            return Optional.empty();
+        }
+        ToolContext context = new ToolContext(Map.of(
+                CoachTools.USER_ID_KEY, userId,
+                CoachOperations.CONVERSATION_ID_KEY, conversationId,
+                CoachTools.USER_MESSAGE_KEY, wordFor(userId, yes)));
+        Map<String, Object> result = yes
+                ? operations.confirmPendingChange(context)
+                : operations.cancelPendingChange(context);
+        return Optional.of(replyFor(userId, result));
+    }
+
+    /** «Sì» or «No» in the athlete's language: what the button says, and the turn written for it. */
+    public String wordFor(UUID userId, boolean yes) {
+        return message(userId, yes ? "chat.action.confirmYes" : "chat.action.confirmNo");
     }
 
     /** The live proposal, used to guarantee that its exact summary is the first-turn reply. */

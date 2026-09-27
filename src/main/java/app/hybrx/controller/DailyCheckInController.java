@@ -52,9 +52,10 @@ public class DailyCheckInController {
      * Dedicated page for reading or editing today's check-up.
      *
      * <p>Il foglio arriva aperto anche dopo un salvataggio rifiutato ({@code checkInErrorKey} nel
-     * flash): il rifiuto rimanda qui senza {@code compila}, e l'errore sta dentro al foglio. Con lo
-     * script lo riapriva {@code data-open-on-error}; senza, chi aveva appena premuto «Salva» non
-     * vedeva né l'errore né i valori scritti (verifiche del 26/09). Il foglio delle gare fa gia' cosi'.
+     * flash): il rifiuto rimanda qui senza {@code compila}, all'ancora della frase
+     * ({@code #checkin-errore}), e l'errore sta dentro al foglio. Con lo script lo riapriva
+     * {@code data-open-on-error}; senza, chi aveva appena premuto «Salva» non vedeva né l'errore né i
+     * valori scritti (verifiche del 26/09). Il foglio delle gare fa gia' cosi'.
      *
      * @param compila chiesto dalle due porte della home e da «Inizia il check-up» di questa pagina
      *     ({@code ?compila=true}): la pagina manda il foglio gia' aperto. Con lo script le porte
@@ -85,13 +86,19 @@ public class DailyCheckInController {
         return "check-up/index";
     }
 
-    /** Saves from the dedicated page and keeps the athlete on that page. */
+    /**
+     * Saves from the dedicated page and keeps the athlete on that page.
+     *
+     * <p>A refusal lands on its sentence ({@code #checkin-errore}): without the script the sheet comes
+     * back open as a panel in the flow, and the sentence was 736 points down an 800-point screen, under
+     * the bottom bar (taglio 7, D10, 26/09).
+     */
     @PostMapping("/check-up")
     public String saveFromCheckUpPage(
             @Valid @ModelAttribute("checkInForm") DailyCheckInForm form,
             BindingResult validation,
             RedirectAttributes redirect) {
-        return save(form, validation, redirect, "redirect:/check-up");
+        return save(form, validation, redirect, "redirect:/check-up", "redirect:/check-up#checkin-errore");
     }
 
     /**
@@ -103,17 +110,19 @@ public class DailyCheckInController {
             @Valid @ModelAttribute("checkInForm") DailyCheckInForm form,
             BindingResult validation,
             RedirectAttributes redirect) {
-        return save(form, validation, redirect, "redirect:/dashboard");
+        // Senza ancora: sulla home il foglio lo riapre data-open-on-error, e la frase e' dentro.
+        return save(form, validation, redirect, "redirect:/dashboard", "redirect:/dashboard");
     }
 
     private String save(
             DailyCheckInForm form,
             BindingResult validation,
             RedirectAttributes redirect,
-            String destination) {
+            String destination,
+            String refusedTo) {
         if (validation.hasErrors()) {
             carryValidationFailure(form, redirect);
-            return destination;
+            return refusedTo;
         }
 
         var userId = currentUser.get().id();
@@ -122,7 +131,7 @@ public class DailyCheckInController {
         if (!rateLimiter.tryConsumeFor(userId, "check-in", checkInsPerHour, Duration.ofHours(1))) {
             redirect.addFlashAttribute("checkInForm", form);
             redirect.addFlashAttribute("checkInErrorKey", TOO_FAST_MESSAGE_KEY);
-            return destination;
+            return refusedTo;
         }
 
         try {
@@ -131,6 +140,7 @@ public class DailyCheckInController {
         } catch (IllegalArgumentException invalid) {
             // Fail closed for tampered values without reflecting the submitted value into a log.
             carryValidationFailure(form, redirect);
+            return refusedTo;
         }
         return destination;
     }

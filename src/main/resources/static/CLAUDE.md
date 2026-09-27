@@ -62,6 +62,13 @@ piu' nuova. La spunta persa del 26/09 (7 su 30 col dito): la regola che la chiud
 aggiunge un salvataggio all'uscita da un campo accanto a un bottone dello stesso modulo lo prova col dito,
 senza uscire dal campo prima del tocco.
 
+**Una pulizia dopo una richiesta tocca solo quello che la richiesta ha portato via.** La chat svuotava la
+casella alla partenza e di nuovo all'arrivo della risposta: il secondo svuotamento toglieva solo quello che
+l'atleta aveva scritto nell'attesa, e dieci secondi di modello sono proprio il momento in cui si scrive la
+domanda dopo (26/09, taglio 7, D3). E un rifiuto è una risposta riuscita: «solo se riuscita» non proteggeva
+niente. Si toglie una volta, quando la cosa parte, si tiene da parte, e si rimette se il server dice che non
+l'ha tenuta - in un posto vuoto, mai sopra a quello scritto dopo (`rimettiLaDomanda` in `app.js`).
+
 **Uno `stopPropagation` in cattura non ferma gli altri ascolti dello stesso nodo.** La validazione ferma
 l'invio sul documento, in cattura; il recupero del tracker ascoltava lo stesso invio sullo stesso
 documento e partiva sopra a una spunta rifiutata (26/09). Chi reagisce a un invio chiede

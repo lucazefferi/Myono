@@ -73,14 +73,32 @@
       syncDomsAreas();
       syncCompletion();
     });
+    /* Una volta sola. Tre tocchi sul salva a 150 ms erano tre POST (taglio 7, D9 a): ognuno con le
+       considerazioni pagava una lettura, e consumava uno dei dodici salvataggi dell'ora. Il segno sul
+       modulo ferma gli invii dopo il primo, senza spegnere il bottone prima che il modulo parta (la
+       regola del salva). E «Indietro» lo toglie: una pagina tornata dalla cache ha ancora il segno, e il
+       salva resterebbe fermo su «Salvataggio…» per sempre (critica della pagina, E9). */
+    var label = submit ? submit.querySelector('[data-checkin-save-label]') : null;
+    var restingLabel = label ? label.textContent : '';
     form.addEventListener('submit', function (event) {
+      if (form.dataset.sent === '1') { event.preventDefault(); return; }
       syncCompletion();
       if (!submit || submit.disabled) { event.preventDefault(); return; }
+      form.dataset.sent = '1';
       submit.classList.add('is-saving');
       submit.setAttribute('aria-busy', 'true');
-      var label = submit.querySelector('[data-checkin-save-label]');
       if (label && submit.dataset.savingLabel) label.textContent = submit.dataset.savingLabel;
     });
+    window.addEventListener('pageshow', function (event) {
+      if (!event.persisted) return;
+      delete form.dataset.sent;
+      if (!submit) return;
+      submit.classList.remove('is-saving');
+      submit.removeAttribute('aria-busy');
+      if (label) label.textContent = restingLabel;
+    });
+    // L'avanzamento e' dello script: il server lo manda nascosto, perche' senza script restava «0/5».
+    if (progress) progress.hidden = false;
     dialog.addEventListener('close', forgetTheAsk);
     syncDomsAreas();
     syncCompletion();

@@ -1014,7 +1014,10 @@ non portare su main»*): la spunta di una serie persa se si tocca subito dopo av
 della scheda alimentare perso fra due modifiche nello stesso istante (10); un carico cancellato da un valore
 sbagliato, nel tracker (5) e nel foglio della scheda (4);
 «Chiedi al coach» pagato su una seduta già chiusa (5); «Esegui» su una scheda vuota (4); «Rimuovi
-esercizio» che raddoppia la pagina (5); il tempo effettivo che porta alla pagina «non trovata» (8).
+esercizio» che raddoppia la pagina (5); il tempo effettivo che porta alla pagina «non trovata» (8); la
+domanda della chat rifiutata al tetto che spariva, e quella scritta durante l'attesa; «Sì» su una proposta
+scaduta che pagava il modello; «Nuova conversazione» che riapriva l'ultima; la nota rifiutata che perdeva il
+testo; il check-up che rileggeva e ripagava le stesse parole (12).
 Se non si fa: ognuno resta in produzione finché il ramo non arriva su `main`. In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
@@ -1664,6 +1667,25 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
 - **La X che toglie la foto nel campo del pasto è 26 per 26** (dopo le verifiche; chiesta «piccola X grigia»
   da Davide): sotto i 44 della casa. Uno pseudo-elemento trasparente allarga il bersaglio senza cambiare il
   disegno. *Se non si fa:* il dito la manca, e tocca il campo.
+
+**In lista dopo i difetti del check-up e del coach (7, 26/09)**, letti e non corretti in quel lavoro; ognuna con il
+«se non si fa». Le correzioni sono in DECISIONI 2026-09-26 (12).
+- **Il doppio tocco senza script paga due volte** (per **Luca**; critica del server al piano, E6). Con lo script la
+  freccia si spegne in volo e i moduli della chat sono un gruppo solo; senza, due POST della stessa domanda sono due
+  domande (due chiamate, due righe), due «Ricorda questo» due note e due embedding, due «Leggi la foto» due letture
+  della corsia delle foto. La strada: in `ask`, se l'ultimo messaggio dell'atleta nella stessa conversazione ha lo
+  stesso testo ed è di pochi secondi fa, si ridà il filo senza chiamare (la query c'è già); per le note un
+  confronto esatto sul testo. *Se non si fa:* chi usa l'app senza script e tocca due volte paga due domande (e
+  consuma due delle 25).
+- **Il valore del tetto di piattaforma su Railway** (per **Luca**): il codice ha `2000` di default
+  (`AI_DAILY_PLATFORM_CALL_CAP`); `OPERAZIONI.md` (S-007) dice che il 23/09 su Railway è stato messo a `1000`, e
+  `MODELLO.md` §8 lo scriveva come il valore del codice. Adesso i documenti dicono il default e rimandano qui.
+  *Se non si fa:* i documenti non dicono quanto vale oggi in produzione, e chi lo cerca apre Railway.
+- **«No» su una proposta sparita fra il controllo e l'annullamento** (una corsa di millisecondi con un'altra scheda)
+  risponde «Non ho potuto applicare la proposta», la frase del «Sì». *Se non si fa:* in quel caso raro la frase è
+  sbagliata; niente si scrive.
+- **SPECIFICA §9.1 dice ancora «RAG memoria top-5»** nel disegno del turno: superato dal 23/09 (§9.5, [v3.21]),
+  corretto nel taglio 7 in RF-11 e §2.3.2 ma non nel disegno. *Se non si fa:* un disegno che dice il vecchio.
 
 ---
 

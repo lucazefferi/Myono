@@ -107,6 +107,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (8) — Il contesto del coach, passo 3: la storia lunga, quando la domanda la chiede
 - 2026-09-25 (11) — Le note tornano a dire quello che nessun'altra parte dell'app sa
 - 2026-09-25 (9) — Al più dieci infortuni aperti, e il coach chiede quale è guarito
+- 2026-09-26 (12) — Prima del check-up e del coach, i difetti: la domanda rifiutata che spariva, il «Sì» scaduto che pagava il modello, la conversazione nuova che riapriva l'ultima, il check-up letto due volte
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -22606,3 +22607,128 @@ per md5.
   scende sotto il monitor, «Oggi» nel foglio del pasto fra mezzanotte e le 04:00, l'ultima pesata detta due volte
   nel foglio del peso, la X della foto a 26 punti: in DA-FARE §23, ognuna con il «se non si fa». Sono i rischi
   minori delle critiche che la sezione sopra diceva «accolti dove piccoli» senza dire quali no.
+
+## 2026-09-26 (12) — Prima del check-up e del coach, i difetti: la domanda rifiutata che spariva, il «Sì» scaduto che pagava il modello, la conversazione nuova che riapriva l'ultima, il check-up letto due volte
+
+Il primo passo del taglio 7 (check-up e coach: `/check-up`, il foglio del check-up, `/coach`, `/chat`,
+`/memory`; DA-FARE §23, `docs/lavoro/mock-mobile/PIANO.md`): **prima i difetti, in un lavoro loro, poi il
+ridisegno**, come il 4b, il 5 e il 6. Il piano è stato attaccato da due scettici (la pagina; il server, le prove
+e i documenti) e le loro critiche sono accolte per intero, con le scelte scritte in
+`piano-coach-decisioni` (la più conservativa, nessun testo perso, nessuna chiamata pagata in più). Ogni difetto
+è riprodotto e visto rosso prima della correzione. **Nessuna chiamata al fornitore vero**: per il comportamento
+della chat c'è un banco nuovo - una seconda istanza sul database copiato, con il jar costruito da una copia del
+ramo, una chiave non valida e un fornitore finto su 127.0.0.1 che risponde come OpenAI e scrive ogni richiesta
+che riceve; il suo registro è il contatore dei doppi invii (una domanda sono tre richieste: la lettura per le
+note, la domanda, il secondo controllo). Qui niente del disegno cambia.
+
+**Prima, e ora.**
+- **La chat perdeva la domanda rifiutata** (D1, grave: perdeva quello che l'atleta aveva scritto). `/chat`, 146
+  caratteri, la freccia: al tetto delle 25 il server rispondeva «Hai raggiunto il limite di messaggi per oggi», la
+  casella era vuota e il messaggio non era da nessuna parte - a 390 e a 360, col dito, sul banco. Stessa strada
+  per ogni rifiuto che arriva prima di salvare la domanda (il ritmo, i 300 messaggi del giorno, le foto) e per la
+  domanda arrivata dalla home; e con la rete giù la domanda restava solo nella bolla provvisoria. Il commento di
+  `app.js` chiamava la perdita «the correct outcome», contro SPECIFICA RF-10. Ora il server dice soltanto se ha
+  tenuto la domanda (`data-question-kept="false"` sul filo di un rifiuto, `ChatReply.questionKept`) e lo script,
+  che l'aveva tolta dalla casella, la rimette: su un rifiuto, su un errore del server, senza rete. **Il testo non
+  torna nella risposta** (critica del server, E4): scritto sopra alla casella avrebbe cancellato quello scritto
+  nel frattempo, e sarebbe arrivato anche con «messaggi precedenti». Lo rimette solo in una casella vuota e senza
+  una dettatura in corso (il prossimo risultato del microfono riscrive la casella da capo: critica della pagina,
+  E4); altrimenti la domanda resta sullo schermo in una bolla «Non inviato». La foto torna con lei.
+- **Senza script la chat mandava su una pagina nuda** (D2): «Invia» portava su `/chat/messages`, il frammento del
+  filo senza pagina, senza casella, senza barra, e un rifiuto perdeva il messaggio. Ora `sendMessage` guarda
+  `HX-Request`: senza, **PRG** verso `/chat/{id}` - o `/chat?nuova=true` se la conversazione non c'è ancora, così
+  un rifiuto sulla conversazione nuova non finisce nella casella di quella vecchia (critica del server, E5) - con la
+  frase e la domanda in flash (`chatDraft`, tagliata un carattere oltre la casella, S-201), e la pagina la rimette
+  nella casella. L'ancora è la frase (`#chat-errore`) o l'ultimo messaggio (`#chat-ultimo`), sotto la barra.
+- **Quello che si scriveva mentre il coach rispondeva spariva all'arrivo della risposta** (D3): «E quante di
+  palestra?» scritto nei tre secondi del fornitore finto, casella vuota all'arrivo, a 390 e a 360. Un secondo
+  ascolto svuotava la casella a risposta arrivata. Tolto: la casella e la foto si svuotano una volta, quando la
+  domanda parte, e una foto scelta durante l'attesa resta (critica della pagina, E5).
+- **Il doppio tocco sulla freccia mandava due richieste** (D4): due POST a 60, 120 e 250 ms, il secondo vuoto -
+  corretto D1 senza questo, un doppio tocco avrebbe pagato la stessa domanda due volte. E la domanda della home, la
+  freccia e «Sì»/«No» erano tre moduli che htmx non metteva in fila (critica della pagina, E13). Ora un gruppo
+  solo, `hx-sync="closest main:drop"`, sui tre moduli e su «Mostra i messaggi precedenti», e la freccia si spegne in
+  volo. In htmx 2.0.4 una richiesta scartata si ferma prima di `htmx:beforeRequest`, quindi una dettatura mandata
+  mentre la risposta viaggia resta nella casella (misurato: prima partiva vuota e la dettatura si perdeva).
+- **«Sì» su una proposta scaduta pagava il modello** (D5). I bottoni mandavano `message=Sì`; senza proposta viva
+  - la pagina rimasta aperta, la proposta confermata in un'altra scheda, senza script il secondo tocco - «Sì»
+  proseguiva come una domanda: sul banco, due richieste pagate (la domanda e il secondo controllo) per una parola.
+  Ora i bottoni mandano `decision=yes|no` (un bottone porta un nome solo: critica della pagina, E3) e
+  `ChatService.decide` **non chiama mai il modello**: con la proposta viva la applica o la annulla con la parola
+  del pacchetto nella lingua dell'atleta - la stessa che `CoachOperations` ricontrolla sotto il lucchetto, senza la
+  quale niente si applicava (critica del server, E1) - e scrive il turno; senza, una frase fissa
+  (`chat.action.expired`, e per il «No» `chat.action.alreadyClosed`: dire a chi voleva annullare di chiederla di
+  nuovo era la frase sbagliata) e nessuna riga. Il limitatore dei 300 viene prima anche della decisione, e un
+  `conversationId` di un'altra atleta è un 404 come il GET (`requireOwned` in testa a `sendMessage`). «Sì» scritto
+  a mano resta com'è: l'ha scritto l'atleta. I due bottoni stanno in una `fieldset` che si spegne tutta, dopo che
+  htmx ha letto il valore di quello premuto.
+- **«Nuova conversazione» riapriva l'ultima** (D6): era `<a href="/chat">`, e `/chat` apre la più recente; dopo la
+  prima non se ne poteva cominciare un'altra. Ora `/chat?nuova=true` disegna la pagina senza conversazione (un GET
+  che legge soltanto; un valore scritto a mano non è una pagina d'errore), e la prima risposta porta `HX-Replace-Url`
+  verso `/chat/{id}`, così ricaricare non rimostra una chat vuota (critica della pagina, E2).
+- **La nota rifiutata perdeva il testo, e senza script il rifiuto non si vedeva** (D7). «Ricorda questo» respinto:
+  con lo script la frase in cima all'elenco e la casella vuota; senza, nessuna frase - `putListOnModel` scriveva
+  `memoryError=null` sopra al flash, la forma della carta del cibo nel taglio 6. «Modifica» si richiudeva con il
+  testo vecchio. Ora il riempitore non scrive sopra a un flash, il testo torna nella casella che l'ha mandato
+  (`memoryDraft`, un carattere oltre il campo al più) e la frase sta accanto a quel modulo, con `data-arrive-here`
+  e l'ancora `#memory-errore`; una correzione respinta riapre la sua piega.
+- **La foto delle note rifiutata rispondeva a htmx con un redirect** (D8): 302 verso `/memory`, e htmx metteva la
+  pagina intera dentro all'elenco. Ora il frammento con la frase e la didascalia. E **«Leggi la foto» è un bottone
+  del modulo della nota** (`formaction`, `formenctype`, `formnovalidate`: critica della pagina, E11): in un modulo
+  suo la didascalia partiva solo con htmx (`hx-include`), e senza script si perdeva.
+- **Il check-up partiva due o tre volte, e ogni volta rileggeva le parole** (D9). Tre tocchi sul salva a 150 ms:
+  tre POST. Ogni salvataggio con «Tue considerazioni» pagava una lettura per le note, **anche con le stesse
+  parole**: correggere il sonno da 3 a 4 ripagava la stessa frase. Ora (a) `checkin.js` segna il modulo al primo
+  invio e ferma gli altri, senza spegnere il bottone prima che parta, e «Indietro» toglie il segno (`pageshow`
+  con `persisted`: critica della pagina, E9 - lo stesso per i moduli con `data-waiting`); (b) l'upsert scrive i
+  numeri e lascia le parole come sono, e le parole le scrive un `UPDATE … WHERE feedback IS DISTINCT FROM :f`
+  sotto il lucchetto della riga (`DailyCheckInRepository.writeFeedback`): si legge solo se quella riga è
+  cambiata. Leggere la riga prima dell'upsert, come diceva il piano, non reggeva a due richieste sovrapposte:
+  tutte e due leggevano la riga vecchia (critica del server, E3).
+- **`/check-up` senza script: il rifiuto sotto la barra** (D10): la frase a 736 punti su 800. Ora il rifiuto rimanda
+  a `/check-up#checkin-errore` (misurato: a 90 punti, sotto la barra in alto, a 360 e a 390), la frase porta
+  `data-arrive-here` sulla pagina del check-up e non sulla home (dove il foglio è chiuso e il segno spegnerebbe il
+  ripristino della posizione). **«Tue considerazioni» resta chiusa** - la richiesta scritta è *«chiuso di default
+  ed espandibile»* - con dentro il testo scritto, e la frase sta fuori dalla piega. L'avanzamento («0/5» e le
+  cinque barre) nasce `hidden` e lo scopre lo script: senza script diceva «0 di 5» con quattro scelte fatte, anche
+  allo screen reader (critica della pagina, E10).
+- **Le date del check-up erano scritte da macchina** (D11): «2026-08-28 2026-09-11 2026-09-26» sotto ogni grafico e
+  nel riquadro del punto. Ora `when.formatDate` nella lingua della pagina («28 ago»), anche nella tabella per lo
+  screen reader («24 settembre 2026»).
+- **I commenti che dicevano il falso** (critica del server, E9): il javadoc di `ChatController` (la classe,
+  `chatPage`, `sendMessage`, il doppio «One conversation by its id.»), di `CoachActionTurns`, di
+  `MemoryController` (`add`, `readPhoto`, `putListOnModel`), di `DailyCheckInService.saveToday` e di
+  `DailyCheckInController.page`, i commenti di `chat-messages.html` sui bottoni e i due di `app.js` sulla casella.
+
+**Le prove**, viste rosse sul codice di prima (il registro, `coach-rosso.log`: 41 casi, 34 rossi, più la IT): con
+i controller veri per HTTP (`CoachPages`, nuovo in `src/test`, come `BodyPages`) `ARefusedQuestionComesBackTest`,
+`ANewConversationIsNewTest`, `OneTapOneQuestionTest`, `ARefusedNoteKeepsItsWordsTest`,
+`NoRedirectForAPhotoRefusedToHtmxTest`, `ARefusedCheckUpIsInViewTest`, `TheCheckUpDatesAreWrittenForPeopleTest`;
+con il servizio vero `AStaleYesNeverReachesTheModelTest` (nessuna interazione con il client del modello e con
+`AiBudgetGuard`, nessuna riga; e le parole dei due pacchetti riconosciute dalla conferma) e
+`TheCheckUpReadsOnlyNewWordsTest`; **`TheSameWordsAreReadOnceIT`** su PostgreSQL con failsafe (rossa sul codice di
+prima, *Tests run: 2, Failures: 2*, due letture invece di una, anche con due transazioni intrecciate che aspettano
+davvero sul lucchetto; poi verde). Due guardie sul sorgente, dette tali: `WhatYouTypeWhileItAnswersStaysTest` e
+`TheCheckUpIsSentOnceTest` - la garanzia è il dito. Riscritte con la ragione nuova: `TheChatHasADailyPaceTest` (per
+HTTP, e anche il «Sì» conta), `ChatActionButtonsTest`, `ChatPhotoTest`, `BottomBarTest` (il blocco che svuotava
+la casella a risposta arrivata era il difetto), `PhotoUploadControlsTest`, `DailyCheckInServiceTest`.
+
+**Col dito, sul banco** (CDP, 390 e 360; `t7/dito-prima.log` e `dito-difetti.log` nel lavoro del taglio): doppio
+tocco a 60/120/250 ms, prima 2 POST e poi 1, una domanda al fornitore; la domanda scritta durante l'attesa, prima
+persa e poi al suo posto; il rifiuto al tetto, prima la casella vuota e poi il testo nella casella con 0 richieste
+al fornitore; con la foto, testo e foto di nuovo al loro posto; la domanda dalla home rifiutata, nella casella; la
+rete giù, il testo nella casella e nessuna bolla provvisoria; il microfono (un riconoscimento finto: il Chromium
+senza testa non ne ha uno vero) con una risposta in volo, prima la dettatura persa e poi nella casella; «Sì» in
+una scheda rimasta aperta dopo la conferma nell'altra, prima 2 richieste al fornitore e poi 0 con la frase fissa;
+senza script due «Sì» di fila, 0 al fornitore; senza script una pagina vera; il check-up, tre tocchi e un POST.
+
+**Non fatto, di proposito.**
+- **Il doppio tocco senza script sulla freccia paga due volte** (critica del server, E6): due POST della stessa
+  domanda sono due domande - `ask` non ha un'idempotenza, «Ricorda questo» non cerca doppioni, «Leggi la foto»
+  paga due letture. Con lo script `hx-sync` e il bottone spento lo fermano; senza, no. È un meccanismo nuovo (una
+  domanda uguale di pochi secondi fa che ridà il filo), e va a Luca in DA-FARE §23 con il suo costo.
+- **Una lettura delle parole saltata non si riprova salvando le stesse parole** (nessun posto libero, il tetto
+  delle note): le parole nuove sì, e ogni altra cosa che l'atleta scrive altrove. `OPERAZIONI.md` diceva il
+  contrario («the next thing they write is another chance»), ed è corretto.
+- La modifica di una nota resta una piega nella riga, e la pagina delle note ha ancora le sue caselle: il ridisegno
+  (la (13)) le porta in un foglio. Anche i rami HTMX di «Ricorda questo» e della modifica restano, per questo.

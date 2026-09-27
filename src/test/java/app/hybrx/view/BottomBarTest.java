@@ -104,7 +104,7 @@ class BottomBarTest {
     }
 
     /**
-     * Sent means gone from the box.
+     * Sent means gone from the box - and refused means back in it.
      *
      * <p>"Quando invio un messaggio non deve rimanere il testo nel box scrittura." It stayed, and
      * the reason is the thing that makes the chat quick: HTMX swaps the thread and not the form
@@ -112,34 +112,37 @@ class BottomBarTest {
      * emptied it. The athlete saw their question twice — once in the new bubble and once still in
      * the field — and a second press of the arrow sent it again.
      *
-     * <p>The condition is the half worth guarding. Cleared only when the request actually
-     * succeeded: if the network drops mid-send, what is in the box is the only copy of it that
-     * exists, and tidying it away would throw the athlete's words out at the moment they need to
-     * try again.
+     * <p><b>Rewritten on 26/09 (taglio 7, D1 e D3).</b> It guarded a second emptying on
+     * {@code htmx:afterRequest}, "only when the request succeeded", and that was two defects: a
+     * question refused before it was stored is a 200, so it was emptied and lost (the athlete at the
+     * daily cap lost what they had just written), and what was typed during the wait was emptied when
+     * the answer arrived. Now the box and the photograph empty once, when the request leaves, and a
+     * refusal or a failed request gives them back. The behaviour is proved with a finger on the bench
+     * with a fake provider, and {@code WhatYouTypeWhileItAnswersStaysTest} keeps the shape.
      */
     @Test
-    @DisplayName("a sent message leaves the box empty, and a failed one leaves it alone")
+    @DisplayName("a sent message leaves the box empty, and a refused or failed one comes back")
     void theComposerEmptiesOnlyOnASend() throws IOException {
         String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
 
-        int block = script.indexOf("Mandato il messaggio, la casella si svuota.");
+        int block = script.indexOf("Show the question immediately, and empty the box immediately");
         assertThat(block).as("the block that empties the composer").isGreaterThan(0);
-        String rules = script.substring(block);
+        String rules = script.substring(block, script.indexOf("function pendingBubble", block));
 
         assertThat(rules)
-                .as("hung on the request rather than on the swap: the form is not in what is swapped")
-                .contains("htmx:afterRequest")
-                .as("and only for the chat's own form")
-                .contains("contains('chat-form')");
+                .as("when the request leaves, and only for the chat's forms")
+                .contains("htmx:beforeRequest")
+                .contains("classList.contains(\"chat-form\")");
         assertThat(rules)
-                .as("nothing is thrown away when the send failed")
-                .contains("if (!event.detail.successful)");
+                .as("the box and the photograph go with the question")
+                .contains("input.value = \"\"")
+                .contains("file.value = \"\"");
         assertThat(rules)
-                .as("the box goes back to one line, not to the height the long question gave it")
-                .contains("casella.style.height = 'auto'");
-        assertThat(rules)
-                .as("and the photograph went with the message, so it stops being attached")
-                .contains("foto.value = ''");
+                .as("and come back when the server did not keep it, or the request failed")
+                .contains("data-question-kept")
+                .contains("htmx:responseError")
+                .contains("htmx:sendError")
+                .contains("rimettiLaDomanda()");
     }
 
     /**

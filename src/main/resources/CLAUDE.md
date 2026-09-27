@@ -168,6 +168,10 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   fatto, con i valori scritti (in flash) e sul passo del campo sbagliato; la frase porta
   `data-arrive-here`, e `app.js` la porta in vista invece di rimettere la pagina al pixel di prima.
   Tornava sul passo 1 con la disciplina rimessa a «Corsa», o 600 punti sopra lo schermo (26/09).
+  **Vale anche per quello che si scrive e basta**: la domanda della chat rifiutata al tetto spariva, e la nota
+  rifiutata tornava con la casella vuota (taglio 7): la chat la rimette nella casella con lo script
+  (`data-question-kept`) e dal flash senza (`chatDraft`), le note con `memoryDraft`. E **il riempitore di una
+  pagina non scrive a null un valore che il flash ha già messo** (`putListOnModel`, come `NutritionCardModel`).
   **E un rifiuto non scrive niente**: il foglio della scheda leggeva «5000 kg» come «niente carico» e
   lo scriveva sopra al 62,5 della serie, sotto «Scheda salvata». Dal 26/09 il server rifiuta il salva
   intero e il foglio torna con i valori del modulo (`TrainingPlanService.refusalOf`, `TypedSheet`). **E

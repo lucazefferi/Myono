@@ -41,9 +41,17 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
   riapre da solo). La pagina `/check-up`, raggiungibile dal menu e dai link brevi della chat,
   conserva il riepilogo e permette sempre di riaprire l'editor: anche il suo «Inizia il check-up» è
   un collegamento a `?compila=true`, e un salvataggio respinto (troppi in un'ora, valori non validi)
-  torna con il foglio aperto e l'errore dentro, con o senza script. Lo stato resta nell'angolo
+  torna con il foglio aperto e l'errore dentro, con o senza script: all'ancora della frase
+  (`/check-up#checkin-errore`, sotto la barra in alto; dal 26/09, taglio 7 - senza script era a 736 punti
+  su 800, sotto la barra in basso), e con lo script portata in vista (`data-arrive-here`, solo su questa
+  pagina). «Tue considerazioni» resta chiusa anche allora (*«chiuso di default ed espandibile»*), con dentro
+  le parole scritte; la frase sta fuori dalla piega. Lo stato resta nell'angolo
   superiore destro della card. (Fino al 26/09 in Home c'era una card compatta, espandibile e
   richiudibile, sotto lo stato di prontezza.)
+- **Il salva parte una volta** (26/09, taglio 7): tre tocchi a 150 ms erano tre POST. `checkin.js` segna il
+  modulo al primo invio e ferma gli altri, senza spegnere il bottone prima che parta; «Indietro» (una pagina
+  tornata dalla cache) toglie il segno, o il salva resterebbe fermo. L'avanzamento «0/5» è dello script: il
+  server lo manda nascosto, perché senza script restava a zero con le scelte fatte.
 - Tutte le stringhe visibili sono nei bundle principali `messages.properties` e
   `messages_it.properties`. JavaScript non contiene testo utente e non richiede nuove librerie.
 
@@ -52,8 +60,9 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
 - `templates/fragments/daily-check-in.html`: la card di `/check-up` con il riepilogo, le due porte
   della Home (`door`, `row`) e il foglio (`dialog`, scritto una volta: scale, DOMS e textarea);
 - `static/js/checkin.js`: apertura/chiusura (le porte si agganciano su tutta la pagina, perché in
-  Home la riga di «Oggi» sta fuori dalla pastiglia che porta il foglio), completamento, vincolo DOMS,
-  feedback di invio e selezione accessibile dei punti dello storico;
+  Home la riga di «Oggi» sta fuori dalla pastiglia che porta il foglio), completamento e avanzamento,
+  vincolo DOMS, feedback di invio (un invio solo, anche dopo «Indietro») e selezione accessibile dei
+  punti dello storico;
 - `static/css/checkin.css`: la pastiglia della Home (`.checkin-door`), il foglio aperto senza
   script, layout mobile, target touch, colori semantici, micro-interazioni e small multiple dello
   storico;
@@ -67,13 +76,23 @@ Il browser non invia mai `user_id` né la data da salvare. Il controller prende 
 `CurrentUserProvider` e il servizio calcola il giorno percepito con `AthleteClock`.
 
 - `POST /check-in`: salvataggio dalla Home e redirect a `/dashboard`;
-- `POST /check-up`: salvataggio dalla pagina dedicata e redirect a `/check-up`;
+- `POST /check-up`: salvataggio dalla pagina dedicata e redirect a `/check-up`; un rifiuto a
+  `/check-up#checkin-errore`;
 - entrambi chiamano lo stesso metodo validato del controller e lo stesso servizio transazionale.
 
 `daily_check_ins` usa la chiave composta `(user_id, check_in_date)`. L'upsert PostgreSQL
 `INSERT ... ON CONFLICT DO UPDATE` mantiene una sola riga mutabile per atleta e giorno locale:
 `created_at` conserva la prima creazione, mentre `updated_at` cambia a ogni modifica. Scale, mask
 DOMS e lunghezza del feedback sono vincolati anche nel database.
+
+**Le parole si scrivono dopo i numeri, e si leggono solo se sono cambiate** (26/09, taglio 7). L'upsert
+scrive le cinque scale e le zone, e lascia il feedback com'è (nullo per un giorno nuovo);
+`DailyCheckInRepository.writeFeedback` lo scrive con `WHERE feedback IS DISTINCT FROM :f`, nella stessa
+transazione e sotto il lucchetto della riga che l'upsert ha preso. Una riga cambiata vuol dire parole
+nuove, e solo allora `SelfReportNotes` le legge (una chiamata pagata): prima ogni salvataggio le rileggeva, e un
+doppio tocco le pagava due volte. Due salvataggi nello stesso istante con le stesse parole: il secondo aspetta
+il primo, trova le parole già scritte e non legge (`TheSameWordsAreReadOnceIT`). Una lettura saltata - nessun
+posto libero, il tetto delle note - non si riprova salvando le stesse parole.
 
 ## Storico e grafici
 
@@ -86,6 +105,9 @@ La pagina `/check-up` mostra intervalli allow-listed di 7, 30 o 90 giorni. Il br
 l'intervallo; `user_id`, data finale e data iniziale vengono derivati lato server da
 `CurrentUserProvider` e `AthleteClock`. La query applica contemporaneamente tenant e intervallo,
 ordina per `check_in_date` e non restituisce righe di altri atleti o date future.
+
+Le date sono scritte per le persone, nella lingua della pagina («28 ago»; nella tabella per lo screen reader
+«24 settembre 2026»): fino al 26/09 erano «2026-08-28», il `toString()` di un `LocalDate`.
 
 Le cinque metriche sono cinque small multiple SVG distinti sulla scala originale 1–5. Sonno e
 motivazione dichiarano che un valore alto è migliore; stanchezza, DOMS e stress dichiarano

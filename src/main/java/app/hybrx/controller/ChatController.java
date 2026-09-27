@@ -16,6 +16,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -32,12 +33,16 @@ import app.hybrx.service.ChatService;
 import app.hybrx.service.DashboardCommentService;
 import app.hybrx.service.PhotoReadingService;
 import app.hybrx.util.RateLimiter;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * The chat screen (RF-10).
  *
- * <p>Sending a message returns only the thread fragment, so the page never reloads. The same
- * fragment renders on a full page load, which keeps the markup for a message defined once.
+ * <p>Sending a message with the script returns only the thread fragment, so the page never reloads.
+ * The same fragment renders on a full page load, which keeps the markup for a message defined once.
+ * Without the script the same post answers with a redirect to the conversation's page (PRG): it used
+ * to answer the fragment to everybody, and a browser without htmx showed the bare thread with no page
+ * around it, no box and the refused words gone (taglio 7, D2, 26/09).
  */
 @Controller
 public class ChatController {
@@ -77,15 +82,27 @@ public class ChatController {
     }
 
     /**
-     * The chat, on its own screen, on the latest conversation.
+     * The chat, on its own screen, on the latest conversation - or on none, for a new one.
      *
      * <p>It took an {@code ask}, a question carried in by a link from the dashboard and typed into
      * the box; the last such link went on 20/09, when the question became a POST to
      * {@code /chat/ask}, and the parameter stayed with nobody sending it (scan round 3).
+     *
+     * <p>A question refused before it was stored comes back here in the flash, without the script
+     * ({@code chatDraft}, with {@code errorKey}), and the page puts it back in the box: nothing on
+     * this path writes over them.
+     *
+     * @param nuova {@code ?nuova=true}, from «Nuova conversazione»: the page with no conversation, and
+     *     the first question starts one. It was a link to {@code /chat}, which opens the most recent,
+     *     so after the first conversation a new one could not be started from anywhere (taglio 7, D6).
+     *     Read as text: anything but {@code true} is the most recent, never a 400 page
      */
     @GetMapping("/chat")
-    public String chatPage(Model model) {
+    public String chatPage(@RequestParam(name = "nuova", required = false) String nuova, Model model) {
         CurrentUser user = currentUserProvider.get();
+        if ("true".equals(nuova)) {
+            return renderThread(model, user.id(), null);
+        }
         UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
         return renderThread(model, user.id(), latest);
     }
@@ -180,7 +197,6 @@ public class ChatController {
     }
 
     /**
-     * One conversation by its id.    /**
      * One conversation by its id.
      *
      * <p>Ownership is checked before anything is read. Every query below already filters by user,
@@ -219,21 +235,36 @@ public class ChatController {
     }
 
     /**
-     * Sends a question and returns the updated thread — the thread alone.
+     * Sends a question, or a decision on the coach's proposal, and answers with the updated thread.
      *
-     * <p>This used to return {@code "chat/index"}, the whole page. The form posts with
-     * {@code hx-target="#thread"}, so HTMX dutifully swapped an entire page — navbar, hero, chat
-     * card and all — inside the chat card, and the interface appeared twice, nested. The two GET
-     * handlers below genuinely do want the full page; only this one does not, which is why the
-     * model population and the view name are now separate.
+     * <p><b>With the script</b> (htmx, {@code HX-Request}) the answer is the thread fragment alone. It
+     * used to be {@code "chat/index"}, the whole page, and htmx swapped an entire page inside the chat
+     * card: the interface appeared twice, nested. Every outcome answers the same way - an answer, a
+     * provider failure, a refusal - so the athlete always sees their thread and a sentence, never an
+     * error page; and never a {@code redirect:}, which htmx would follow and put a whole document inside
+     * {@code #thread} («la chat non carica correttamente le foto», the refused photographs of 20/09).
+     * A question refused before it was stored carries {@code data-question-kept="false"} on the thread
+     * and nothing else: the words are in the page already, and the script that took them out of the box
+     * puts them back (taglio 7, D1; the server does not send them, or they would land on top of what the
+     * athlete typed meanwhile). The first answer of a new conversation gives the page its address
+     * ({@code HX-Replace-Url}), so reloading reads that conversation instead of an empty chat.
      *
-     * <p>Renders the same fragment when the coach could not answer, so the athlete sees their own
-     * message plus an explanation rather than an error page.
+     * <p><b>Without the script</b> it is a PRG to the conversation's page - {@code /chat/{id}}, or
+     * {@code /chat?nuova=true} when no conversation exists yet, so a refused first question does not
+     * land in the box of an older one - with the sentence in the flash and, when the question was not
+     * stored, the question itself ({@code chatDraft}, cut one character past the box: S-201). The
+     * anchor is the sentence, or the last message of an answer.
+     *
+     * <p><b>A decision</b> ({@code decision=yes|no}, the two buttons under a proposal) never reaches the
+     * model: see {@link ChatService#decide}. The buttons sent {@code message=Sì}, and a «Sì» on a
+     * proposal that had expired, or been confirmed in another tab, went on as an ordinary paid question
+     * (taglio 7, D5). A «Sì» typed in the box is still a message, and the athlete wrote it.
      *
      * @param box the dashboard card being answered, when the question came from the home page.
      *     Only the card's name travels; the question itself is read from the athlete's own stored
      *     advice by {@link #askedBy}, never from the request — a sentence posted by a browser and
      *     written into the thread as the coach's own turn would let anybody put words in its mouth.
+     * @param decision {@code yes} or {@code no}; anything else is no decision at all
      */
     @PostMapping("/chat/messages")
     public String sendMessage(
@@ -241,26 +272,73 @@ public class ChatController {
             @RequestParam(name = "photo", required = false) List<MultipartFile> photos,
             @RequestParam(required = false) UUID conversationId,
             @RequestParam(required = false) String box,
-            Model model) {
+            @RequestParam(required = false) String decision,
+            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
+            Model model, RedirectAttributes redirect, HttpServletResponse response) {
 
         CurrentUser user = currentUserProvider.get();
+        // Somebody else's conversation is a 404, as the GET: its id would otherwise travel back into the
+        // hidden field of the form (see conversation), and a decision would answer "expired" about it.
+        history.requireOwned(conversationId, user.id());
+        Boolean yes = decisionOf(decision);
+        ChatReply reply = answer(user.id(), message, photos, conversationId, box, yes);
+
+        // The reply's own id when it has one - it is authoritative, including on failures that
+        // happened after the thread was created. Falling back to the incoming id lost the thread
+        // on every provider error, so the question was stored and then unreachable.
+        UUID thread = reply.conversationId() != null ? reply.conversationId() : conversationId;
+        if (htmxRequest == null) {
+            if (!reply.isAnswered()) {
+                redirect.addFlashAttribute("errorKey", reply.messageKey());
+            }
+            String draft = yes == null && !reply.questionKept() ? draftOf(message) : null;
+            if (draft != null) {
+                redirect.addFlashAttribute("chatDraft", draft);
+            }
+            String page = thread == null ? "/chat?nuova=true" : "/chat/" + thread;
+            return "redirect:" + page + (reply.isAnswered() ? "#chat-ultimo" : "#chat-errore");
+        }
+        if (conversationId == null && thread != null) {
+            response.setHeader("HX-Replace-Url", "/chat/" + thread);
+        }
+        model.addAttribute("errorKey", reply.messageKey());
+        if (!reply.questionKept()) {
+            model.addAttribute("questionKept", false);
+        }
+        putThreadOnModel(model, user.id(), thread);
+        return "fragments/chat-messages :: threadRefresh";
+    }
+
+    /**
+     * What one post asks for, with every refusal that comes before the service as a reply of its own.
+     *
+     * <p>A photograph refused, the daily pace, the photo limit: they returned {@code "redirect:/chat"}
+     * once, to an htmx post, and the conversation was replaced by a second copy of the application.
+     * As replies they are answered the way every other outcome is.
+     */
+    private ChatReply answer(UUID userId, String message, List<MultipartFile> photos, UUID conversationId,
+            String box, Boolean yes) {
         // Per atleta, al giorno, e prima di tutto. Ogni messaggio scrive due righe, e le risposte
         // fisse del server - fuori tema, dieta, «chi sei» - non passano da nessun tetto AI: uno
         // script con la sessione riempiva il disco del database senza spendere un centesimo (scan
         // S-089). I tetti AI restano quelli che contano le chiamate al modello. Il messaggio e' suo e
         // non quello del ritmo al minuto: il secchio si riempie tutto insieme a fine giornata, e
         // «aspetta un momento» detto a chi deve aspettare ore e' un errore che non dice cosa fare.
-        if (!rateLimiter.tryConsumeFor(user.id(), "chat", messagesPerDay, Duration.ofDays(1))) {
-            return refuse(model, user.id(), conversationId, "chat.error.dailyLimit");
+        // Anche un «Sì» dei bottoni e' un messaggio: scrive due righe come gli altri.
+        if (!rateLimiter.tryConsumeFor(userId, "chat", messagesPerDay, Duration.ofDays(1))) {
+            return ChatReply.unavailable("chat.error.dailyLimit");
+        }
+        if (yes != null) {
+            return chat.decide(userId, conversationId, yes);
         }
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
-        if (photoLimit.blocks(user.id(), photos)) {
-            return refuse(model, user.id(), conversationId, "photo.error.tooMany");
+        if (photoLimit.blocks(userId, photos)) {
+            return ChatReply.unavailable("photo.error.tooMany");
         }
         PhotoIntake.Taken taken = imagesIn(photos);
         if (taken.refused()) {
-            return refuse(model, user.id(), conversationId, taken.errorKey());
+            return ChatReply.unavailable(taken.errorKey());
         }
         List<UploadedImage> images = taken.images();
         // A photograph with nothing written is a whole turn: "look at this" is what people do with a
@@ -272,37 +350,28 @@ public class ChatController {
                 ? (images.isEmpty() ? message : messages.getMessage(
                         "chat.photo.sent", null, LocaleContextHolder.getLocale()))
                 : message;
-        ChatReply reply = chat.ask(user.id(), conversationId, said, images,
-                askedBy(user.id(), box));
+        return chat.ask(userId, conversationId, said, images, askedBy(userId, box));
+    }
 
-        // The reply's own id when it has one - it is authoritative, including on failures that
-        // happened after the thread was created. Falling back to the incoming id lost the thread
-        // on every provider error, so the question was stored and then unreachable.
-        UUID thread = reply.conversationId() != null ? reply.conversationId() : conversationId;
-        model.addAttribute("errorKey", reply.messageKey());
-        putThreadOnModel(model, user.id(), thread);
-        return "fragments/chat-messages :: threadRefresh";
+    /** {@code yes} and {@code no}, the values of the two buttons; null for anything else. */
+    private static Boolean decisionOf(String decision) {
+        if ("yes".equals(decision)) {
+            return Boolean.TRUE;
+        }
+        return "no".equals(decision) ? Boolean.FALSE : null;
     }
 
     /**
-     * A photograph refused, answered the way every other outcome of this endpoint is answered.
-     *
-     * <p>These two paths returned {@code "redirect:/chat"}, and this is an HTMX post that swaps its
-     * answer into {@code #thread} with {@code outerHTML}. HTMX follows the redirect, receives the
-     * whole page, and puts an entire document inside the thread: the conversation is replaced by a
-     * second copy of the application. Reported as "la chat non carica correttamente le foto", which
-     * is exactly what it looks like from outside.
-     *
-     * <p>The message was lost as well: {@code model.addAttribute} before a redirect is discarded -
-     * it needs flash attributes - so the athlete saw the page break and was told nothing about why.
-     *
-     * <p>{@code errorKey} and not {@code chatError}: the thread fragment reads the first, and the
-     * second was a name nothing rendered.
+     * What the athlete wrote, for the way back: never the line the server writes for a photograph
+     * alone, and at most one character past the box, so a refusal for length is still one and a
+     * megabyte sent by hand does not travel in the session (S-201).
      */
-    private String refuse(Model model, UUID userId, UUID conversationId, String errorKey) {
-        model.addAttribute("errorKey", errorKey);
-        putThreadOnModel(model, userId, conversationId);
-        return "fragments/chat-messages :: threadRefresh";
+    private static String draftOf(String message) {
+        if (message == null || message.isBlank()) {
+            return null;
+        }
+        return message.length() > TextLimits.CHAT_QUESTION + 1
+                ? message.substring(0, TextLimits.CHAT_QUESTION + 1) : message;
     }
 
     /**

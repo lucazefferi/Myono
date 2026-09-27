@@ -43,8 +43,14 @@ class DailyCheckInServiceTest {
                 Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
+    /**
+     * Riscritta il 26/09 (taglio 7, D9 b): le parole non viaggiano più con l'upsert. Lo scrive
+     * {@code writeFeedback}, sotto il lucchetto della riga, solo quando cambiano - e da lì il servizio sa
+     * se c'è qualcosa di nuovo da leggere ({@code TheCheckUpReadsOnlyNewWordsTest},
+     * {@code TheSameWordsAreReadOnceIT}).
+     */
     @Test
-    @DisplayName("one atomic upsert uses the authenticated athlete, waking day and feedback")
+    @DisplayName("one atomic upsert uses the authenticated athlete and waking day; the feedback follows it")
     void writesOneTenantScopedDay() {
         UUID athlete = UUID.randomUUID();
         LocalDate day = LocalDate.of(2026, 8, 26);
@@ -54,16 +60,12 @@ class DailyCheckInServiceTest {
         int mask = SorenessArea.maskOf(form.getSorenessAreas());
 
         when(athleteClock.wakingDay(athlete)).thenReturn(day);
-        when(repository.upsert(
-                athlete, day, 4, 2, 3, 1, 5, mask,
-                "Gambe pesanti dopo le scale."))
-                .thenReturn(1);
+        when(repository.upsert(athlete, day, 4, 2, 3, 1, 5, mask)).thenReturn(1);
 
         service.saveToday(athlete, form);
 
-        verify(repository).upsert(
-                athlete, day, 4, 2, 3, 1, 5, mask,
-                "Gambe pesanti dopo le scale.");
+        verify(repository).upsert(athlete, day, 4, 2, 3, 1, 5, mask);
+        verify(repository).writeFeedback(athlete, day, "Gambe pesanti dopo le scale.");
     }
 
     @Test
@@ -100,11 +102,12 @@ class DailyCheckInServiceTest {
         form.setSorenessAreas(EnumSet.of(SorenessArea.BACK));
 
         when(athleteClock.wakingDay(athlete)).thenReturn(day);
-        when(repository.upsert(athlete, day, 4, 2, 1, 1, 5, 0, null)).thenReturn(1);
+        when(repository.upsert(athlete, day, 4, 2, 1, 1, 5, 0)).thenReturn(1);
 
         service.saveToday(athlete, form);
 
-        verify(repository).upsert(athlete, day, 4, 2, 1, 1, 5, 0, null);
+        verify(repository).upsert(athlete, day, 4, 2, 1, 1, 5, 0);
+        verify(repository).writeFeedback(athlete, day, null);
     }
 
     @Test

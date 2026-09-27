@@ -471,15 +471,32 @@ informativo senza vendor lock-in.
   il testo provvisorio compare nella casella e viene riscritto quando il riconoscitore
   si corregge, così un nome capito male si vede subito invece che alla fine. Mentre
   ascolta, il microfono *è* il pulsante d'invio: una seconda pressione chiude la
-  dettatura e manda la domanda, senza spostare il pollice. Alla fine di un invio
-  riuscito la casella si svuota (solo se riuscito: un errore di rete non deve
-  cancellare quello che l'atleta ha appena dettato).
+  dettatura e manda la domanda, senza spostare il pollice. La casella si svuota quando la
+  domanda parte; se il server non la tiene (un rifiuto prima di salvarla: il tetto, il
+  ritmo, le foto) o la richiesta non arriva, **la domanda torna nella casella**, con la sua
+  foto - solo se la casella è ancora vuota e non si sta dettando, altrimenti resta sullo
+  schermo in una bolla «Non inviato». Quello che si scrive mentre il coach risponde resta.
+  > **[v4.35] (2026-09-26)** Diceva «alla fine di un invio riuscito la casella si svuota (solo
+  > se riuscito: un errore di rete non deve cancellare quello che l'atleta ha appena
+  > dettato)». Non era così: la casella si svuotava alla partenza e di nuovo all'arrivo di ogni
+  > risposta, e un rifiuto è una risposta riuscita. Chi arrivava al tetto perdeva la domanda,
+  > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - Invio senza ricaricamento pagina (HTMX → fragment Thymeleaf). Indicatore "il coach
-  sta scrivendo…" durante l'elaborazione.
+  sta scrivendo…" durante l'elaborazione. Un tocco è una domanda: la freccia si spegne in
+  volo, e la casella, la domanda arrivata dalla home, «Sì»/«No» e «messaggi precedenti»
+  sono un gruppo solo che non parte due volte (`hx-sync`). **Senza JavaScript** l'invio è
+  un modulo vero che torna sulla pagina della conversazione (PRG), con la frase del
+  rifiuto e la domanda di nuovo nella casella.
+  > **[v4.35] (2026-09-26)** Senza JavaScript l'invio mostrava il solo frammento del filo,
+  > senza pagina; e un doppio tocco mandava due richieste (DECISIONI 2026-09-26 (12), D2, D4).
 - Il backend risponde applicando la pipeline RAG + Tool Calling (§9): l'AI non accede
   mai al DB direttamente, usa solo tool Java con `userId` imposto dal server.
-- Rate limit: 10 messaggi/minuto e 100 messaggi/giorno per utente, con messaggio di
-  cortesia al superamento.
+- Limiti, con un messaggio di cortesia al superamento: **300 messaggi al giorno** per
+  atleta, contati prima di tutto e anche per le risposte fisse del server e per «Sì»/«No»;
+  **25 domande al modello** in una finestra di circa un giorno, **10 chiamate al minuto**,
+  più i tetti di piattaforma (§8 di `docs/prodotto/MODELLO.md`).
+  > **[v4.35] (2026-09-26)** Diceva «10 messaggi/minuto e 100 messaggi/giorno»: nessuno dei
+  > due numeri era nel codice.
 - **[v1.1]** Sotto una risposta il coach può proporre fino a tre **collegamenti rapidi**
   alle sezioni dove quello che è stato detto si mette in pratica: «voglio perdere 4 kg»
   porta a obiettivi e scheda alimentare. Il modello sceglie *quali* schermate (tool
@@ -488,8 +505,16 @@ informativo senza vendor lock-in.
   I nomi accettati sono persistiti sul messaggio, così i bottoni restano quando la
   conversazione viene riletta.
 - Cronologia persistita per conversazione; l'utente può iniziare una nuova
-  conversazione. Le risposte del modello sono renderizzate da Markdown a HTML
+  conversazione (`/chat?nuova=true`; la prima risposta dà alla conversazione il suo
+  indirizzo, `/chat/{id}`). Le risposte del modello sono renderizzate da Markdown a HTML
   *sanificato lato server* (§7.8).
+  > **[v4.35] (2026-09-26)** «Nuova conversazione» portava a `/chat`, che apre la più
+  > recente: dopo la prima non se ne poteva cominciare un'altra (DECISIONI 2026-09-26 (12), D6).
+- **[v4.35]** Una proposta di modifica si conferma con «Sì» o si annulla con «No», due bottoni
+  che mandano una decisione chiusa e **non arrivano mai al modello**: su una proposta scaduta,
+  o già confermata in un'altra scheda, rispondono con una frase fissa e non scrivono niente
+  (prima «Sì» diventava una domanda pagata; DECISIONI 2026-09-26 (12), D5). «Sì» scritto a
+  mano resta un messaggio.
 - Se il provider LLM non è disponibile, la chat degrada con un messaggio esplicito
   senza impattare il resto dell'applicazione.
 
@@ -499,10 +524,15 @@ informativo senza vendor lock-in.
   (pgvector): insight generati dal batch notturno (es. "tende a calare dopo 60' nei
   lunghi"), note dichiarate in chat (es. infortuni, preferenze) salvate tramite tool
   dedicato, e note di profilo.
-- Ogni risposta della chat recupera i ricordi semanticamente rilevanti (top-5) e li
-  fornisce al modello come contesto.
-- L'utente può visualizzare e cancellare i propri ricordi da una pagina "Memoria del
-  coach" (trasparenza GDPR).
+- Ogni risposta della chat riceve **tutte le note aperte** dell'atleta (al più
+  `AthleteNotes.MOST`), non le più simili alla domanda: «come imposto la settimana?» non
+  trovava «ho mal di gamba», che era proprio la nota che doveva cambiare la risposta.
+  > **[v4.35] (2026-09-26)** Diceva «recupera i ricordi semanticamente rilevanti (top-5)»: è
+  > superato dal 23/09 (§9.5, [v3.21]), e questo passaggio non era stato corretto.
+- L'utente può visualizzare, scrivere, correggere e cancellare i propri ricordi da una pagina
+  "Note automatiche AI" (`/memory`, trasparenza GDPR), e proporne uno da una foto. Una nota
+  rifiutata torna con quello che era stato scritto, e la frase accanto al modulo; la foto è un
+  bottone del modulo della nota, così la didascalia parte anche senza JavaScript.
 
 ### RF-12 — Export e cancellazione dati (GDPR)
 
@@ -1262,7 +1292,8 @@ informativo senza vendor lock-in.
 - **Scopo:** raccogliere in circa venti secondi cinque segnali dichiarati dall'atleta: qualità del
   sonno, stanchezza generale, indolenzimento muscolare/DOMS, stress e motivazione. Non sono misure
   cliniche né dati del sensore.
-- **Interazione:** nessuna tastiera e nessun testo libero. Ogni metrica usa una scala a cinque
+- **Interazione:** cinque tocchi, e un campo libero facoltativo, «Tue considerazioni», chiuso di
+  default (V62). Ogni metrica usa una scala a cinque
   pulsanti da almeno 44 px, priva di un valore iniziale; il bottone finale rimane disabilitato finché
   tutte e cinque le scelte non sono state effettuate (lo spegne lo script; senza script lo fermano i
   cinque `required`, e poi il server). Le aree DOMS sono chip opzionali scelti da un
@@ -1273,7 +1304,14 @@ informativo senza vendor lock-in.
   riepilogo resta su `/check-up`, la pagina dedicata. Senza JavaScript le porte - e «Inizia il
   check-up» della pagina dedicata - portano a `/check-up?compila=true`, che manda il foglio già
   aperto come pannello nella pagina; un salvataggio respinto torna con il foglio aperto e l'errore
-  dentro. Con lo script `?compila=true` si toglie dall'indirizzo appena il foglio si apre.
+  dentro, all'ancora della frase (`/check-up#checkin-errore`, sotto la barra in alto), con le
+  considerazioni scritte dentro la loro piega chiusa. Con lo script `?compila=true` si toglie
+  dall'indirizzo appena il foglio si apre. Il salva parte una volta sola: i tocchi dopo il primo
+  si fermano, e le considerazioni si rileggono per le note solo quando sono cambiate.
+  > **[v4.35] (2026-09-26)** Diceva «nessuna tastiera e nessun testo libero», falso dalla V62. E
+  > senza script la frase di un rifiuto finiva sotto la barra in basso; tre tocchi sul salva erano
+  > tre POST, e ogni salvataggio con le stesse parole ne ripagava la lettura (DECISIONI
+  > 2026-09-26 (12), D9 e D10).
   > **[v4.23] (2026-09-26)** Era «una card compatta sotto il readiness hero… il riepilogo resta
   > visibile nella dashboard… il menu e i link brevi della chat puntano a `/dashboard#daily-check-in`»:
   > la carta sulla home spariva già a check-up fatto, e nessun collegamento puntava a quell'ancora.
@@ -1325,11 +1363,13 @@ informativo senza vendor lock-in.
 
 ### 2.3.2 Domanda al coach ("Sono migliorato rispetto a un mese fa?")
 
-1. Il messaggio arriva a `POST /api/chat/messages`; l'interceptor Bucket4j verifica il
-   rate limit.
-2. Il servizio chat carica le ultime 10 coppie della conversazione, calcola
-   l'embedding della domanda e recupera i top-5 ricordi dell'utente da pgvector
-   (filtro `user_id` obbligatorio).
+1. Il messaggio arriva a `POST /chat/messages` (MVC, con HTMX); il controller conta i 300
+   messaggi del giorno dell'atleta (`RateLimiter`), poi il servizio le 25 domande e il ritmo
+   al minuto (`AiBudgetGuard`).
+2. Il servizio chat carica le ultime 10 coppie della conversazione e tutte le note aperte
+   dell'atleta (filtro `user_id` obbligatorio).
+   > **[v4.35] (2026-09-26)** Diceva `POST /api/chat/messages` (non esiste), «l'interceptor
+   > Bucket4j» (è il limitatore nel controller) e «recupera i top-5 ricordi» (§9.5, [v3.21]).
 3. Il `ChatClient` invoca l'LLM con: system prompt (App. E), memoria recuperata,
    cronologia, domanda, e il catalogo tool. Il modello decide di chiamare
    `comparePeriods(30)`.
@@ -1575,8 +1615,9 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 - I controller MVC sono *adapter sottili*: nessuna logica di business, solo binding
   form → chiamata al service → selezione vista. I service ritornano DTO già
   serializzabili in JSON.
-- Le interazioni dinamiche nascono già come REST JSON: chat (`/api/chat/**`), serie per
-  grafici (`/api/activities/{id}/telemetry`). Lo stato degli import era fra queste ed è
+- Le interazioni dinamiche nascono già come REST JSON: le serie per i grafici
+  (`/api/activities/{id}/telemetry`). **[v4.35]** La chat no: `/api/chat/**` non è mai esistita,
+  la chat è `POST /chat/messages` con HTMX. Lo stato degli import era fra queste ed è
   stato tolto: vedi §4.6.
 - Contratti documentati dal codice dei controller (§11.1).
 
@@ -1981,7 +2022,8 @@ Interagisce solo con tool Java tipizzati.
   > consenso ex art. 9.2.a è stato dato sulle parole dell'informativa, e cambiare ciò che si
   > trasferisce sotto quel consenso vuol dire richiederlo. Il coach perde il vocativo e
   > nient'altro. `CoachPromptTest` lo pretende eseguendo il prompt.
-- **Budget**: rate limit per utente (10/min, 100/giorno), semaforo globale di 20
+- **Budget**: rate limit per utente (10 chiamate al minuto, 25 domande in circa un giorno, 300
+  messaggi al giorno; **[v4.35]** diceva «10/min, 100/giorno»), semaforo globale di 20
   chiamate concorrenti, cap di spesa giornaliero con kill-switch (§9.9).
   > **[v1.5] (2026-09-20)** **Contare e scrivere sono un passo solo** (audit di settembre 2026,
   > M-7): ogni tetto era leggi-confronta-scrivi con niente in mezzo, e due schede aperte bastavano
@@ -2024,7 +2066,7 @@ Interagisce solo con tool Java tipizzati.
 |---|---|---|---|
 | Login | 5/min (e 30/min per IP) | IP+email | 429 + attesa |
 | Registrazione | 3/ora | IP | 429 |
-| Chat AI | 10/min e 100/giorno | userId | Messaggio di cortesia |
+| Chat AI | **[v4.35]** 300 messaggi/giorno (anche le risposte fisse e «Sì»/«No»), 25 domande al modello, 10 chiamate/min (diceva «10/min e 100/giorno») | userId | Messaggio di cortesia |
 | Upload | 10 richieste/ora | userId | 429 |
 | Export GDPR | 1/giorno | userId | Messaggio informativo |
 | Check-up salvato | 12/ora | userId | Messaggio di cortesia |
@@ -2539,7 +2581,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio. **[v4.33]** `?pesa` apre «Pesati oggi», `?promemoria` i giorni del promemoria | USER |
 | **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti | USER |
 | `/profile` | user/profile | Dati atleta, **[v1.1]** lingua, tema, foto, cambio password | USER |
-| `/memory` | ai/memory | Ricordi del coach, cancellazione singola | USER |
+| `/memory` | ai/memory | Ricordi del coach: scriverne uno, correggerlo, cancellarlo, proporlo da una foto | USER |
 | `/privacy` | user/privacy | Cancellazione account (*[v4.6] l'export ZIP non c'è, RF-12*) | USER |
 | `/error/*` | error/403\|404\|500 | Pagine errore pulite | — |
 
@@ -2853,10 +2895,10 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `GET/POST /import` | MVC | Pagina e upload multiplo (≤ 20 file) |
 | `GET /import/jobs-fragment` | MVC | Fragment lista job (polling) |
 | `GET /api/activities/{id}/telemetry?metrics=…` | REST | Serie decimate (≤ 1.200 punti/serie) |
-| `POST /chat/messages` · `GET /chat/{id}` | MVC | Invio messaggio (fragment), thread |
-| `POST /api/chat/messages` | REST | Stessa operazione in JSON |
+| `GET /chat` · `GET /chat/{id}` | MVC | La conversazione più recente, o una per id; **[v4.35]** `?nuova=true`, una conversazione nuova |
+| `POST /chat/messages` | MVC | Invio di una domanda, o di una decisione su una proposta (`decision=yes\|no`, mai al modello). **[v4.35]** Con HTMX il frammento del filo; senza, PRG verso la conversazione, con la domanda rifiutata in flash. `POST /api/chat/messages` («la stessa operazione in JSON») non è mai esistita |
 | `GET/POST /profile` · `POST /profile/password` | MVC | Profilo e password |
-| `GET /memory` · `POST /memory/{id}/delete` | MVC | Memoria del coach |
+| `GET /memory` · `POST /memory` · `POST /memory/{id}` · `POST /memory/{id}/delete` · `POST /memory/{id}/reopen` · `POST /memory/photo` | MVC | Memoria del coach: la pagina, una nota nuova, la correzione, la cancellazione, la riapertura, la lettura di una foto. **[v4.35]** Mancavano tutte tranne la prima e la cancellazione; un rifiuto torna con il testo scritto |
 | `POST /privacy/export` · `POST /privacy/delete-account` | MVC | GDPR |
 
 ## 11.3 DTO ed error handling
