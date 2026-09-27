@@ -19,11 +19,11 @@
 <main class="app-shell">
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.sports.heading}">What do you train?</h1>
+        <p class="muted step-heading" th:text="#{onboarding.sports.intro}">
+            Pick what applies and say how much you are aiming for each week.
+        </p>
 
         <div class="step-body">
-            <p class="muted" th:text="#{onboarding.sports.intro}">
-                Pick what applies and say how much you are aiming for each week.
-            </p>
             <!--/* Detto una volta sopra all'elenco invece che sotto a ogni campo: dieci
                  "facoltativo" sono dieci volte la stessa parola, e nessuno la legge dalla
                  seconda in poi. */-->
@@ -61,17 +61,29 @@
                 </th:block>
                 <input type="hidden" th:field="*{targetWeightKg}">
 
-                <ul class="discipline-list">
+                <ul class="discipline-list onboarding-disciplines">
                     <li class="discipline" th:each="row, i : *{disciplines}">
                         <!--/* L'icona accanto al nome, come sulla pagina obiettivi: e' la stessa
                              domanda fatta due volte nella vita di un account, e due risposte con
                              due aspetti diversi sono due schermate da imparare. */-->
+                        <!--/*
+                          LA DISCIPLINA COME TESSERA, la schermata 42 del mock, in una colonna (T10-D23): la tessera e'
+                          l'etichetta intera, alta 64, con l'icona, il nome e la spunta - un segno nell'accento del
+                          testo, senza bollo (con volt nel chiaro un bollo pieno non si vede). La casella c'e' ancora,
+                          fuori dalla vista e non dall'accessibilita'; senza script funziona. Sotto la tessera
+                          scelta, la sua carta: sedute, km, livello. Il 3+2 del mock e' una proposta: con le carte
+                          sotto le tessere chiede due giri sulle discipline o un ordine a schermo diverso da quello
+                          della tastiera (critica della pagina, E12).
+                        */-->
                         <label class="discipline-pick">
                             <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
                             <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
                             <th:block th:replace="~{fragments/icons :: icon('sport-' + ${row.messageSuffix})}"></th:block>
-                            <span th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
+                            <span class="discipline-pick-name" th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
+                            <span class="discipline-pick-tick" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
                         </label>
+
+                        <div class="discipline-body">
 
                         <!--/* Sessions for every sport, kilometres only where they mean something -
                              the same rule as /goals, and for the reason written there: a week is a
@@ -206,10 +218,11 @@
                                 </span>
                             </th:block>
                         </div>
+                        </div>
                     </li>
                 </ul>
 
-                <button class="btn btn-primary btn-block mt-24" type="submit"
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>
             <!--/* Indietro, senza un modo di saltare: questa domanda regge quello che viene dopo. */-->

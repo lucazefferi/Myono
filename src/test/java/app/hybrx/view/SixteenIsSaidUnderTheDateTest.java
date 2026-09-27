@@ -62,12 +62,20 @@ class SixteenIsSaidUnderTheDateTest {
         assertThat(fields.getValue()).containsExactlyInAnyOrder("neckCm", "waistCm", "hipCm");
     }
 
-    /** Il campo della data dice fino a quando: il selettore del telefono non lascia scegliere un rifiuto (D14). */
+    /**
+     * Il campo della data dice fino a quando: il selettore del telefono non lascia scegliere un rifiuto (D14). Sulla
+     * registrazione, dove la data e' un campo in vista; nella configurazione la data sta nella piega della riga del
+     * nome (mock 41), e li' non porta vincoli del browser - un max rifiutato in una piega chiusa ferma «Avanti»
+     * senza una parola - e la frase la dice il server, sotto il campo (la prova qui sopra).
+     */
     @Test
-    @DisplayName("il campo della data ha il max dei sedici anni, e la frase sua")
+    @DisplayName("il campo della data ha il max dei sedici anni, e la frase sua; nella piega nessun vincolo")
     void theDateFieldHasItsMax() {
-        String field = OnboardingPages.field(new OnboardingPages().page(OnboardingStep.BODY), "birthDate");
-        assertThat(field).contains("max=\"" + LocalDate.now(java.time.ZoneId.of("Europe/Rome")).minusYears(16) + "\"")
-                .contains("data-invalid-message=\"Per usare Hybrx bisogna avere almeno 16 anni.\"");
+        String field = OnboardingPages.field(new AuthPages().register(java.util.Map.of()), "birthDate");
+        assertThat(field).contains("max=\"2010-09-27\"")
+                .contains("data-invalid-message=\"Per aprire un account bisogna avere almeno 16 anni.\"");
+
+        String folded = OnboardingPages.field(new OnboardingPages().page(OnboardingStep.BODY), "birthDate");
+        assertThat(folded).doesNotContain("max=").doesNotContain("required");
     }
 }

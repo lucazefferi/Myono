@@ -249,6 +249,15 @@ mandare a capo.
   margine, e la colonna taglia (`overflow: hidden`). Sulla stessa riga il punto sta fra i due pezzi; a capo resta
   fuori dalla colonna. Dove una riga deve restare alta una riga, invece, i pezzi vanno dove non si vede
   (`.event-row-bits`).
+- **L'ingresso è allineato dal 27/09** (taglio 10): accesso e registrazione sotto `.auth`, la configurazione sotto
+  `.onboarding`, e **tutto il disegno nuovo lì sotto**: le tessere delle discipline, le pastiglie e le righe hanno le
+  classi di `/goals` e del profilo, e una regola senza il contenitore davanti le ridisegnerebbe anche lì
+  (`TheEntranceTakesAFingerTest` guarda la riga di `/goals` e l'ambito della sezione). Un bottone a forma di riga
+  figlio diretto della tessera (`.record-tile > button.record-open`, le uscite della fine) perde la faccia metallica
+  **anche alla pressione**: `button[class]:active` pesa (0,2,1) e batte `.record-tile > .record-open`, e senza la
+  regola con `:active` la riga diventa una tessera metallica sotto il dito. E **una classe che sembra giusta può non
+  avere nessuna regola**: `<p class="field-label">` non ne ha (l'etichetta della casa è `label`), e «Il tuo colore»
+  si leggeva come testo; si cerca la regola prima di usare il nome.
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno

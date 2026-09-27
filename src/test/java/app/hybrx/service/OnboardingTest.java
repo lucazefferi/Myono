@@ -558,15 +558,15 @@ class OnboardingTest {
      * The closing button's destination comes from the page, so it is matched against a list.
      *
      * <p>It exists because the last screen leads to the proposed week when there is one, and to the
-     * dashboard otherwise. A path taken from a request and put after {@code redirect:} is exactly the
+     * dashboard otherwise - and, since taglio 10, «Nel tuo profilo» to the profile. A path taken from a request and put after {@code redirect:} is exactly the
      * shape of an open redirect, and this is the assertion that stops the list being replaced by "any
      * path starting with a slash".
      */
     @Test
-    @DisplayName("the way out can only lead to one of two known pages")
+    @DisplayName("the way out can only lead to one of three known pages")
     void theExitIsNotAnOpenRedirect() throws IOException {
         assertThat(Files.readString(CONTROLLER, StandardCharsets.UTF_8))
-                .contains("EXITS = List.of(\"/dashboard\", \"/planned\")")
+                .contains("EXITS = List.of(\"/dashboard\", \"/planned\", \"/profile\")")
                 .contains("EXITS.contains(to) ? to : \"/dashboard\"");
     }
 
@@ -581,10 +581,11 @@ class OnboardingTest {
                     .containsKey("onboarding." + step.id() + ".title")
                     .containsKey("onboarding." + step.id() + ".heading");
             if (step.asksSomething()) {
-                assertThat(labels).as("%s needs a name in the progress bar, a line on the welcome"
-                                + " screen and a cost on the closing one", step)
+                // The welcome screen names the step by its tab since taglio 10 (three rows, the mock's 40),
+                // so the tab is also its line there.
+                assertThat(labels).as("%s needs a name in the progress bar and on the welcome screen,"
+                                + " and a cost on the closing one", step)
                         .containsKey("onboarding." + step.id() + ".tab")
-                        .containsKey("onboarding.welcome.why." + step.id())
                         .containsKey("onboarding.done.missing." + step.id());
             }
         }

@@ -131,18 +131,24 @@ class AccountStatusTest {
                 .contains("failure instanceof DisabledException")
                 .contains("passwords.matches(presented, users.loadUserByUsername(username).getPassword())")
                 .contains("\"pending\"").contains("\"/login?\"");
-        String login = read(Path.of("src/main/resources/templates/auth/login.html"));
-        assertThat(login).contains("th:if=\"${param.pending}\"");
         /*
+         * Dal taglio 10 l'avviso e' uno solo, scelto dal controller (AuthController.chooseTheNotice): «in
+         * attesa» e' una notizia, non un allarme, e la pagina la disegna .alert-notice. Resa per davvero in
+         * TheEntranceSaysWhatIsTrueTest e TheDeletedAccountNoticeStaysTest; qui le due meta' del contratto.
+         *
          * .alert-notice e non .alert-success: quest'ultima e' l'avviso a comparsa che sfuma dopo
          * quattro secondi. Va bene per "salvato" - la conferma di un gesto appena fatto - e non va
          * bene per una notizia da leggere: "l'account esiste ma va attivato" sfumato via mentre gli
          * occhi sono ancora sul modulo e' un messaggio che non e' mai stato dato.
          */
+        String login = read(Path.of("src/main/resources/templates/auth/login.html"))
+                .replaceAll("(?s)<!--.*?-->", "");
         assertThat(login)
-                .as("le due notizie sulla beta restano in pagina, non sfumano")
-                .contains("<div class=\"alert alert-notice\" th:if=\"${param.pending}\"")
-                .contains("<div class=\"alert alert-notice\" th:if=\"${successKey}\"");
+                .as("le notizie sulla beta restano in pagina, non sfumano")
+                .contains("th:classappend=\"${signInNoticeIsAlert} ? 'alert-error' : 'alert-notice'\"")
+                .doesNotContain("alert-success");
+        assertThat(read(Path.of("src/main/java/app/hybrx/controller/AuthController.java")))
+                .contains("} else if (asked.containsKey(\"pending\")) {\n            key = \"login.pending\";\n        } else");
         /*
          * SENZA I COMMENTI. Questa e' un'asserzione di ASSENZA - ".alert-notice" non deve comparire
          * in un selettore raggruppato, o si prenderebbe la posizione e l'animazione del gruppo - e le

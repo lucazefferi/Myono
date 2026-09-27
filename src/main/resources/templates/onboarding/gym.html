@@ -25,11 +25,11 @@
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.gym.heading}">Your gym schedule</h1>
 
+        <p class="muted step-heading" th:text="#{onboarding.gym.intro}">
+            Photograph the sheet you already train from, or type it in. Hybrx cannot invent your
+            schedule.
+        </p>
         <div class="step-body">
-            <p class="muted" th:text="#{onboarding.gym.intro}">
-                Photograph the sheet you already train from, or type it in. Hybrx cannot invent your
-                schedule.
-            </p>
 
             <!--/* Already has one. Said plainly, with the way to another: an athlete who trains two
                  splits will want a second, and one who does not can walk on. */-->

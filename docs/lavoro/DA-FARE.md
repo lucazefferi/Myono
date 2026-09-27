@@ -1018,8 +1018,9 @@ sono su `main` e in produzione dal 27/09** (Luca, 27/09: *«quando hai finito 7 
 `870b221d` SUCCESS). **L'ottavo, storico e record, è fatto il 27/09 sul ramo** (sotto, in due passi: DECISIONI
 2026-09-27 (1) e (2)), con il metodo semplice; le verifiche indipendenti vengono dopo. **Il nono, l'account, è fatto
 il 27/09 sul ramo** (sotto, in due passi: DECISIONI 2026-09-27 (3) e (4)), con il metodo semplice anche lui; il 10
-(l'ingresso) con il metodo completo (PIANO): **i suoi difetti il 27/09 sul ramo** (DECISIONI 2026-09-27 (5)). **L'8 e il 9 sono su `main` e in produzione dal 27/09** (Luca: *«Ok
-porta in main»*, *«8 e 9»*; `d17a35b`, deploy `138a0b2f` SUCCESS); il 10 arriva dopo. **Su `main` e in produzione dal
+(l'ingresso) con il metodo completo (PIANO): **fatto il 27/09 sul ramo**, i difetti e il ridisegno (DECISIONI
+2026-09-27 (5) e (6)); le sue verifiche vengono dopo. **L'8 e il 9 sono su `main` e in produzione dal 27/09** (Luca: *«Ok
+porta in main»*, *«8 e 9»*; `d17a35b`, deploy `138a0b2f` SUCCESS); il 10 resta sul ramo finché Luca non lo dice (*«punto 10 no»*). **Su `main` e in produzione dal
 27/09 anche** lo stile di bottoni e riquadri, il monitor del cibo sulla home con «Registra un pasto» e la carta
 «Ultima sessione» (DECISIONI 2026-09-27 (7), (8), (9); Luca: *«Carta e monitor push su main»*; `216508c`, deploy
 `3e44b35b` SUCCESS).
@@ -1050,7 +1051,7 @@ sparse in quaranta voci non si vedono.
   metallico ora sono piatte, adeguare sennò i bottoni ora risultano fuori luogo»* (stessa parte).
 - **Con Davide**: le «limitazioni» scritte all'iscrizione che restano dopo «Ricomincia da zero», e quello che il coach
   ha ricavato dai dati del telefono che resta dopo «Elimina i dati importati» (sotto, stesso elenco).
-- **Le domande dei tagli** (S5-D, S6-D, T7-D, S8-D, T9-D, e le T10-D quando il 10 arriva) hanno già il loro default,
+- **Le domande dei tagli** (S5-D, S6-D, T7-D, S8-D, T9-D, T10-D) hanno già il loro default,
   preso senza fermarsi: vale finché Luca non dice altro.
 
 **Difetti di produzione corretti sul ramo, in produzione dal 27/09** (Luca, 26/09: *«no per ora
@@ -2126,6 +2127,65 @@ fa». Le correzioni sono in DECISIONI 2026-09-27 (5).
   la configurazione non c'è) e il profilo rimanda alla domanda obbligatoria, quindi finché le due obbligatorie sono
   aperte non c'è un modo di uscire dall'account; «Elimina l'account» c'è (dal piè di pagina, `/privacy`). T10-D22.
   *Se non si fa:* su un dispositivo condiviso, chi lascia a metà resta dentro fino alla scadenza della sessione.
+
+**In lista dopo il ridisegno dell'ingresso (10, 27/09)**: le domande del taglio, con il default preso senza fermarsi
+(DECISIONI 2026-09-27 (6)), e quello che resta; ognuna con il «se non si fa». Si chiamano `T10-D1…T10-D25`: le venti del
+piano e le cinque aggiunte dalla critica della pagina. Tutte di **Luca**, salvo dove è scritto.
+- **T10-D1, la barra in alto durante la configurazione** (il mock la toglie): **resta**, con il marchio, l'aspetto e il
+  profilo; il guscio non ripete il marchio. Il cassetto non si apre (T10-D22). *Se non si fa:* nessuna differenza.
+- **T10-D2, il corpo su una schermata**, i tre facoltativi sotto un divisore (il mock ne fa due). *Se non si fa:* resta
+  una schermata in meno da cui uscire.
+- **T10-D3, niente − e + su peso, altezza e km**: il campo di testo con la virgola (taglio 6). *Se non si fa:* nessuna
+  differenza; i segni sarebbero un componente nuovo.
+- **T10-D4, le sedute come numero 0-21** e non pastiglie 1-7 (**Davide**): un valore salvato oltre 7 si perderebbe al
+  primo salvataggio. *Se non si fa:* resta il numero.
+- **T10-D5, il livello in vista** sotto la disciplina scelta e non dietro a un foglio (**Davide**; la richiesta del
+  22/09, «una domanda che non si vede è una domanda che non è stata fatta»). *Se non si fa:* resta in vista.
+- **T10-D6, «Indietro» e «Avanti» in colonna e nel flusso**, non affiancati e fermi in fondo (DECISIONI 30/08). *Se non
+  si fa:* resta la colonna.
+- **T10-D7, il benvenuto a tre righe** con i titoli fissi e i nomi dei passi veri. *Se non si fa:* resta così.
+- **T10-D8, «Cosa hai impostato» con i valori che il modello ha già** (corpo, allenamento, obiettivi) e «Fatto» per gli
+  altri; le schede per nome e la prima nota costerebbero una lettura in più. *Se non si fa:* resta «Fatto».
+- **T10-D9, «Mantieni l'accesso» spento**, con la casella di sempre (il mock: interruttore acceso). *Se non si fa:*
+  resta spento; acceso, un telefono prestato resterebbe dentro trenta giorni.
+- **T10-D10, niente tessera intorno ai moduli** dell'ingresso (il precedente di `/chat`); le liste in una carta. *Se
+  non si fa:* resta come il mock.
+- **T10-D11, il piè di pagina resta** sulle pagine anonime e in configurazione (il mock non lo mostra): dice dove stanno
+  i dati di salute (§7.12 della specifica). *Se non si fa:* resta.
+- **T10-D12, i consensi dopo un rifiuto** tornano come li ha lasciati la persona in quell'invio, mai dopo un gettone
+  scaduto. *Se non si fa:* resta così.
+- **T10-D13, la frase del consenso sanitario mancante**: «Senza questo consenso non possiamo aprire l'account: Hybrx
+  lavora con dati di salute.» *Se non si fa:* resta questa.
+- **T10-D14, l'accesso di un account sospeso**: «Questo account è sospeso.» e, se c'è `SUPPORT_EMAIL`, a chi scrivere;
+  solo con la password giusta. *Se non si fa:* resta.
+- **T10-D15, la settimana già proposta**: «Avanti» pieno, «Chiedine un'altra» secondario; nessuna guardia nuova nel
+  server. *Se non si fa:* una seconda richiesta costa un'interazione, come sulla pagina del piano.
+- **T10-D16, la nota della beta** con le parole che la pagina dice già dopo l'invio («ti contattiamo all'indirizzo che
+  ci lasci»); il mock dice «ti scriviamo noi»: vero solo se chi attiva scrive davvero (OPERAZIONI §1.1). *Se non si
+  fa:* la frase promette un messaggio che dipende da chi attiva.
+- **T10-D17, il limite delle registrazioni contato solo sui moduli che arrivano al database** (con un tetto di venti
+  rifiuti all'ora per rete): è la correzione D4, una scelta di sicurezza da confermare. *Se non si fa:* resta così.
+- **T10-D18, chi è già dentro e apre `/login`** vede la pagina di accesso invece della home: non in questo taglio. *Se
+  non si fa:* un accesso in più, senza danno.
+- **T10-D19, `?error` resta nell'indirizzo**, e ricaricando si rilegge l'avviso. *Se non si fa:* nessuna differenza.
+- **T10-D20, le note oltre la decima** tornano nella casella con la frase del tetto (**Davide** per il numero, Luca). *Se
+  non si fa:* resta.
+- **T10-D21, «Nel tuo profilo» chiude la configurazione** come ogni uscita della fine (era un collegamento che la
+  lasciava aperta). *Se non si fa:* resta così; tornare indietro sarebbe riaprire il difetto.
+- **T10-D22, «Esci» durante la configurazione**: sopra, nei difetti.
+- **T10-D23, le tessere delle discipline in una colonna**, con la carta sotto la tessera scelta (il mock: 3+2 con le
+  carte dopo). *Se non si fa:* resta la colonna; il 3+2 chiede un ordine a schermo diverso da quello della tastiera.
+- **T10-D24, «Analizza» accanto alla sua casella**, con un «Avanti» invisibile primo nel modulo (per Invio). *Se non si
+  fa:* resta.
+- **T10-D25, il pieno della fine è «Vai alla home»** anche con una settimana proposta, che è la prima riga in evidenza.
+  *Alternativa*: il pieno porta alla settimana. *Se non si fa:* resta come il mock.
+- **Un nome e una data di nascita rifiutati nella piega del corpo** riaprono la piega; un campo della piega scritto e
+  poi richiuso parte lo stesso con «Avanti». *Se non si fa:* nessuna differenza; è voluto.
+- **Il sesso nel foglio «Età e sesso» del profilo** ha la stessa etichetta senza regola che la registrazione aveva nel
+  primo giro (`<p class="field-label">`, trovata qui e fuori da questo taglio): si legge come testo e non come
+  etichetta. *Se non si fa:* una parola scritta diversa dalle altre etichette del foglio.
+- **Il conto del benvenuto cambia dopo lo sport**: «8 domande» diventa «Passo 4 di 9» se si spunta la palestra (il
+  passo della scheda si aggiunge). Vero ogni volta, ma il numero si muove. *Se non si fa:* nessun danno.
 
 ---
 

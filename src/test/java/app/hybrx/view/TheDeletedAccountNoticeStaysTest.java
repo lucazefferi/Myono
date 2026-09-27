@@ -22,7 +22,9 @@ class TheDeletedAccountNoticeStaysTest {
         String main = LayoutPages.main(new AuthPages().login(Map.of(), "deleted", ""));
         int at = main.indexOf("Il tuo account e tutti i dati sono stati eliminati");
         assertThat(at).isNotNegative();
-        String tag = main.substring(main.lastIndexOf('<', at), main.indexOf('>', main.lastIndexOf('<', at)) + 1);
+        // La frase sta in uno span dentro all'avviso (con il sospeso ci sono due frasi): conta il riquadro.
+        int box = main.lastIndexOf("<div class=\"alert", at);
+        String tag = main.substring(box, main.indexOf('>', box) + 1);
         assertThat(tag).doesNotContain("alert-success").contains("alert-notice");
     }
 }

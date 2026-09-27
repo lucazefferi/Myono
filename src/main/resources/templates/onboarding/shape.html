@@ -25,11 +25,11 @@
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.shape.heading}">A few measurements</h1>
 
+        <p class="muted step-heading" th:text="#{onboarding.shape.intro}">
+            Optional. With these three Hybrx can estimate your body fat, which the height and
+            weight alone cannot give.
+        </p>
         <div class="step-body">
-            <p class="muted" th:text="#{onboarding.shape.intro}">
-                Optional. With these three Hybrx can estimate your body fat, which the height and
-                weight alone cannot give.
-            </p>
 
             <!--/* Di testo, con la virgola e la forma del server (taglio 10, D6): «80,5» in un campo numerico era
                  805. Il valore come si legge, e dopo un rifiuto come era scritto, con la frase sotto. */-->
@@ -64,7 +64,7 @@
                        th:text="#{${bodyErrors['hipCm']}}">Write a number like 80,5.</p>
                 </th:block>
 
-                <button class="btn btn-primary btn-block mt-24" type="submit"
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>
 

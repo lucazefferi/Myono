@@ -77,6 +77,8 @@ public final class OnboardingPages {
 
     /** I passi fatti a metà: gli essenziali ci sono, il resto no (il corpo senza stile di vita). */
     public final java.util.Set<OnboardingStep> essentialsOnly = new java.util.HashSet<>();
+    /** I passi che a questa atleta non si chiedono (chi non alza pesi, un server senza modello). */
+    public final java.util.Set<OnboardingStep> notAsked = new java.util.HashSet<>();
 
     public OnboardingPages() {
         this(giulia());
@@ -97,7 +99,8 @@ public final class OnboardingPages {
         when(onboarding.progress(any(), any())).thenAnswer(ask -> progress(ask.getArgument(1)));
         when(onboarding.nextAfter(any(), any())).thenAnswer(ask -> next(ask.getArgument(1)));
         when(onboarding.previousBefore(any(), any())).thenReturn(Optional.empty());
-        when(onboarding.appliesTo(any(), any())).thenReturn(true);
+        when(onboarding.appliesTo(any(), any())).thenAnswer(ask ->
+                !notAsked.contains((OnboardingStep) ask.getArgument(1)));
         when(onboarding.isSatisfied(any(), any())).thenAnswer(ask ->
                 satisfied.getOrDefault((OnboardingStep) ask.getArgument(1), false));
         when(memory.addNote(any(), anyString())).thenReturn(null);
@@ -144,10 +147,11 @@ public final class OnboardingPages {
     private List<OnboardingService.StepState> progress(OnboardingStep current) {
         List<OnboardingService.StepState> all = new ArrayList<>();
         for (OnboardingStep step : OnboardingStep.values()) {
-            if (step.asksSomething()) {
+            if (step.asksSomething() && !notAsked.contains(step)) {
                 boolean done = satisfied.getOrDefault(step, false);
-                all.add(new OnboardingService.StepState(step, done, step == current,
-                        done || essentialsOnly.contains(step)));
+                boolean essentials = done || essentialsOnly.contains(step);
+                all.add(new OnboardingService.StepState(step, done, step == current, essentials,
+                        !essentials && step.ordinal() < current.ordinal()));
             }
         }
         return all;

@@ -25,10 +25,10 @@
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.notes.heading}">Anything I should know?</h1>
 
+        <p class="muted step-heading" th:text="#{onboarding.notes.intro}">
+            Injuries, allergies, shift work, anything that changes how you train. One per line.
+        </p>
         <div class="step-body">
-            <p class="muted" th:text="#{onboarding.notes.intro}">
-                Injuries, allergies, shift work, anything that changes how you train. One per line.
-            </p>
 
             <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}" data-arrive-here>
                 Not right now.
@@ -46,7 +46,7 @@
                     Each line is kept as its own note. You can read, change and delete them later.
                 </p>
 
-                <button class="btn btn-primary btn-block mt-24" type="submit"
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>
 

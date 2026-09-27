@@ -64,7 +64,10 @@ public final class AuthPages {
         }
         try {
             ModelAndView view = mvc.perform(get).andReturn().getModelAndView();
-            return LayoutPages.render(view.getViewName(), new HashMap<>(view.getModel()), false, query);
+            Map<String, Object> model = new HashMap<>(view.getModel());
+            // Quello che ThemeAdvice mette su ogni pagina: i pallini del colore della registrazione.
+            model.putIfAbsent("accents", java.util.List.of(app.hybrx.model.Accent.values()));
+            return LayoutPages.render(view.getViewName(), model, false, query);
         } catch (Exception broken) {
             throw new IllegalStateException(path + " non risponde", broken);
         }

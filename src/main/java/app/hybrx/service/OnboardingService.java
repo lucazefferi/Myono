@@ -293,8 +293,11 @@ public class OnboardingService {
                 .filter(step -> appliesTo(userId, step))
                 .map(step -> {
                     boolean satisfied = isSatisfied(userId, step);
-                    return new StepState(step, satisfied, step == current,
-                            satisfied || (step.required() && requiredAnswerPresent(userId, step)));
+                    boolean essentials = satisfied || (step.required() && requiredAnswerPresent(userId, step));
+                    // Saltato: prima di questa schermata, e senza risposta. Si ricava, come ogni passo: niente
+                    // nel database (taglio 10, le barre a quattro stati del mock 42 e 43).
+                    return new StepState(step, satisfied, step == current, essentials,
+                            !essentials && step.ordinal() < current.ordinal());
                 })
                 .toList();
     }
@@ -379,12 +382,16 @@ public class OnboardingService {
      *                       27/09). The bar of a required step lights on this, and the last screen says what is
      *                       left of a step done by half - not «senza peso e altezza» to somebody who gave both.
      *                       Its own field, because {@code satisfied} decides the road and must not move.
+     * @param skipped        before the screen being looked at and not answered: left for later on the way here.
+     *                       The bars say it apart from «still to come» (the mock's dashes, taglio 10), and the last
+     *                       screen lists exactly these under «Lasciate per dopo».
      */
-    public record StepState(OnboardingStep step, boolean satisfied, boolean current, boolean essentialsDone) {
+    public record StepState(OnboardingStep step, boolean satisfied, boolean current, boolean essentialsDone,
+            boolean skipped) {
 
-        /** A step whose essentials are its answer: every step but a required one done by half. */
+        /** A step whose essentials are its answer, and that nobody walked past: what a test can say in a line. */
         public StepState(OnboardingStep step, boolean satisfied, boolean current) {
-            this(step, satisfied, current, satisfied);
+            this(step, satisfied, current, satisfied, false);
         }
 
         /** Answered by half: the essentials are there, the rest of the step is not. */

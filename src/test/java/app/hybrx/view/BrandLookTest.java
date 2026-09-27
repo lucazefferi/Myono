@@ -212,9 +212,13 @@ class BrandLookTest {
             // Le pagine d'errore lo portano solo per chi non ha fatto l'accesso (th:unless): con
             // l'accesso la barra c'e', con il marchio (taglio 9, D1). Tutte e tre dal loro frammento, dal
             // ridisegno dello stesso giorno.
+            // Dal taglio 10 (mock 50 e 51) l'accesso e la registrazione hanno per titolo la loro frase («Ciao di
+            // nuovo»), e il marchio sta sopra in un <div>, con la stessa classe e lo stesso frammento.
             assertThat(read(Path.of("src/main/resources/templates/" + page + ".html")))
                     .as("%s has no top bar for whoever reaches it signed out, so the logo goes in its hero", page)
-                    .containsPattern("<h1 class=\"brand\"[\\s>]")
+                    .containsPattern(page.startsWith("auth/")
+                            ? "<div class=\"brand auth-mark\">"
+                            : "<h1 class=\"brand\"[\\s>]")
                     .contains("~{fragments/brand :: mark}");
         }
 

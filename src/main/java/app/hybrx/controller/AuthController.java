@@ -65,8 +65,42 @@ public class AuthController {
      * in the model before this runs.
      */
     @GetMapping("/login")
-    public String loginPage() {
+    public String loginPage(HttpServletRequest request, Model model) {
+        chooseTheNotice(request, model);
         return "auth/login";
+    }
+
+    /**
+     * The one notice the sign-in page shows above its fields, chosen here (taglio 10, mock 50): too many
+     * attempts, the session gone, a suspended account, one waiting to be activated, the wrong credentials, an
+     * account deleted, a registration just done - in this order, the first that applies. The page used to test
+     * each parameter by itself, and {@code ?error&expired} showed two. Whether it is an alert (something to do
+     * now) or a notice (something to know) goes with it: never the notice that fades, which is for «salvato».
+     */
+    static void chooseTheNotice(HttpServletRequest request, Model model) {
+        java.util.Map<String, String[]> asked = request.getParameterMap();
+        String key = null;
+        boolean alert = false;
+        if (Boolean.TRUE.equals(model.getAttribute("throttled"))) {
+            key = "login.throttled";
+            alert = true;
+        } else if (asked.containsKey("expired")) {
+            key = "login.expired";
+            alert = true;
+        } else if (asked.containsKey("suspended")) {
+            key = "login.suspended";
+        } else if (asked.containsKey("pending")) {
+            key = "login.pending";
+        } else if (asked.containsKey("error")) {
+            key = "login.error";
+            alert = true;
+        } else if (asked.containsKey("deleted")) {
+            key = "login.accountDeleted";
+        } else if (model.getAttribute("successKey") instanceof String done) {
+            key = done;
+        }
+        model.addAttribute("signInNotice", key);
+        model.addAttribute("signInNoticeIsAlert", alert);
     }
 
     /**
@@ -82,8 +116,10 @@ public class AuthController {
      */
     @RequestMapping("/login/throttled")
     public String throttledLoginPage(@RequestParam(name = "username", required = false) String username,
-            @RequestParam(name = "remember-me", required = false) String remember, Model model) {
+            @RequestParam(name = "remember-me", required = false) String remember, HttpServletRequest request,
+            Model model) {
         model.addAttribute("throttled", true);
+        chooseTheNotice(request, model);
         // The forward is the refused POST itself, so what was typed is still in it: the address goes back
         // into its field, cut where the field stops, and never anything from the password (D2).
         model.addAttribute("signInEmail", app.hybrx.dto.TextLimits.clip(username, app.hybrx.dto.TextLimits.EMAIL));

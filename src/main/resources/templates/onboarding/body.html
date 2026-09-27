@@ -24,19 +24,15 @@
 <main class="app-shell">
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.body.heading}">About you</h1>
+        <p class="muted step-heading" th:text="#{onboarding.body.intro}">
+            Weight and height give the calories; the date of birth gives the heart-rate zones.
+        </p>
 
         <div class="step-body">
-            <p class="muted" th:text="#{onboarding.body.intro}">
-                Weight and height give the calories; the date of birth gives the heart-rate zones.
-            </p>
-
             <!--/*
-              Quali campi sono obbligatori, detto prima di chiederli.
-
-              La procedura gia' rifiutava di andare avanti senza, e lo diceva solo dopo: si premeva
-              "Continua", si tornava sulla stessa schermata e si andava a cercare quale riga si fosse
-              colorata. L'asterisco lo dice prima, la legenda dice che cosa significa, e insieme
-              rendono il rifiuto prevedibile invece che sorprendente.
+              Quali campi sono obbligatori, detto prima di chiederli. La procedura gia' rifiutava di andare
+              avanti senza, e lo diceva solo dopo: l'asterisco lo dice prima, la legenda dice che cosa
+              significa, e insieme rendono il rifiuto prevedibile invece che sorprendente.
             */-->
             <p class="required-legend">
                 <span class="field-req" aria-hidden="true">*</span>
@@ -46,48 +42,84 @@
             <!--/*
               I campi si scrivono dalla mappa bodyTyped e non con th:field (taglio 10, D6): il valore e' quello
               che si legge - «62,5» e non «62.50» - e dopo un rifiuto quello scritto; la frase di ogni campo sta
-              sotto di lui (bodyErrors), con data-arrive-here, e la pagina ci arriva (D7).
+              sotto di lui (bodyErrors), con data-arrive-here, e la pagina ci arriva (D7). Parte una volta.
             */-->
-            <form th:action="@{/welcome/body}" method="post" data-send-once>
-                <label for="displayName">
-                    <span th:text="#{field.displayName}">Display name</span>
-                    <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
-                </label>
-                <input th:maxlength="${T(app.hybrx.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName"
-                       name="displayName" th:value="${bodyTyped['displayName']}" required>
-                <p class="field-error" data-arrive-here th:if="${bodyErrors['displayName']}"
-                   th:text="#{${bodyErrors['displayName']}}">Write your name.</p>
+            <form class="onboarding-form" th:action="@{/welcome/body}" method="post" data-send-once>
+                <!--/*
+                  NOME E NASCITA COME UNA RIGA, la schermata 41 del mock: arrivano dalla registrazione, e
+                  chiederli di nuovo in due campi pieni era una schermata in piu' da leggere. La riga e' il
+                  summary di una piega chiusa, la penna un segno: toccandola si aprono i due campi QUI, senza
+                  cambiare pagina - un collegamento buttava quello che si era gia' scritto sotto (critica della
+                  pagina, E4). Senza script funziona.
 
-                <!--/* required on the four the setup insists on, so the browser says so before the
-                     round trip. The server refuses them as well: a required attribute is a courtesy,
-                     not a rule - it is absent from any request made by hand. The max is the newest date the
-                     service accepts (D14), with its sentence for the script. */-->
-                <label for="birthDate">
-                    <span th:text="#{field.birthDate}">Date of birth</span>
-                    <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
-                </label>
-                <input type="date" id="birthDate" name="birthDate" th:value="${bodyTyped['birthDate']}" required
-                       th:max="${latestBirthDate}"
-                       th:attr="data-invalid-message=#{validation.birthDate.tooYoung}">
-                <p class="field-error" data-arrive-here th:if="${bodyErrors['birthDate']}"
-                   th:text="#{${bodyErrors['birthDate']}}">You must be at least 16.</p>
-                <!--/* The age is never asked. It is the birth date and today, which means it is right
-                     next year too - and a stored age is wrong within twelve months of being typed. */-->
-                <p class="muted" th:text="#{onboarding.body.ageHint}">
-                    Your age comes from this, so it stays right.
-                </p>
+                  I DUE CAMPI NELLA PIEGA NON PORTANO VINCOLI DEL BROWSER - niente required, niente max: un campo
+                  invalido dentro una piega chiusa ferma «Avanti» senza una parola (src/main/resources/templates/CLAUDE.md). Li guarda
+                  il server (il nome, la data, i sedici anni nell'oggi del servizio), e la piega arriva aperta
+                  quando uno dei due manca o e' stato rifiutato.
+
+                  La data scritta dal server nella lingua della pagina, dopo «Nascita»: non «Nato il», che sbaglia
+                  meta' delle volte proprio sulla schermata che chiede il sesso, e non «· data di nascita» dopo la
+                  data, che a 360 finiva nei puntini (controllo col dito, 27/09).
+                */-->
+                <details class="onboarding-who"
+                         th:with="whoOpen=${bodyErrors['displayName'] != null or bodyErrors['birthDate'] != null
+                                          or #strings.isEmpty(bodyTyped['displayName'])
+                                          or #strings.isEmpty(bodyTyped['birthDate'])}"
+                         th:attr="open=${whoOpen} ? 'open' : null">
+                    <summary class="record-tile body-row">
+                        <span class="record-open">
+                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('person')}"></span></span>
+                            <span class="record-head">
+                                <span class="record-what" th:text="${profile.displayName()}">Giulia Rossi</span>
+                                <span class="record-sub" th:if="${birthDateShown != null}"
+                                      th:text="#{onboarding.body.who.sub(${birthDateShown})}">Born 14 May 1990</span>
+                            </span>
+                            <span class="onboarding-who-pen" th:attr="aria-label=#{onboarding.body.who.edit}">
+                                <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+                            </span>
+                        </span>
+                    </summary>
+                    <div class="onboarding-who-fields">
+                        <label for="displayName">
+                            <span th:text="#{field.displayName}">Display name</span>
+                            <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
+                        </label>
+                        <input th:maxlength="${T(app.hybrx.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName"
+                               name="displayName" th:value="${bodyTyped['displayName']}">
+                        <p class="field-error" data-arrive-here th:if="${bodyErrors['displayName']}"
+                           th:text="#{${bodyErrors['displayName']}}">Write your name.</p>
+
+                        <label for="birthDate">
+                            <span th:text="#{field.birthDate}">Date of birth</span>
+                            <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
+                        </label>
+                        <input type="date" id="birthDate" name="birthDate" th:value="${bodyTyped['birthDate']}">
+                        <p class="field-error" data-arrive-here th:if="${bodyErrors['birthDate']}"
+                           th:text="#{${bodyErrors['birthDate']}}">You must be at least 16.</p>
+                        <!--/* The age is never asked. It is the birth date and today, which means it is right
+                             next year too - and a stored age is wrong within twelve months of being typed. */-->
+                        <p class="muted" th:text="#{onboarding.body.ageHint}">
+                            Your age comes from this, so it stays right.
+                        </p>
+                    </div>
+                </details>
 
                 <!--/* Di testo, con la virgola: in un campo numerico Chromium in italiano perdeva la virgola, e
                      «39,5» si salvava 395 kg, nel profilo e come pesata di oggi (taglio 10, D6). La forma e' quella
-                     del server, e la frase del server nel title per lo script. */-->
+                     del server, e la sua frase nel title per lo script. Grandi, con l'unita' accanto, come il mock;
+                     niente − e + (T10-D3: il campo con la virgola, taglio 6). Sono in vista, quindi portano required
+                     e pattern: il browser lo dice prima del giro. */-->
                 <label for="weightKg">
                     <span th:text="#{field.weight}">Weight (kg)</span>
                     <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                 </label>
-                <input type="text" inputmode="decimal" autocomplete="off" id="weightKg" name="weightKg"
-                       th:pattern="${T(app.hybrx.dto.BodyWeightField).PATTERN}"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_WEIGHT}"
-                       th:title="#{profile.error.unreadable}" th:value="${bodyTyped['weightKg']}" required>
+                <div class="onboarding-big">
+                    <input type="text" inputmode="decimal" autocomplete="off" id="weightKg" name="weightKg"
+                           th:pattern="${T(app.hybrx.dto.BodyWeightField).PATTERN}"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_WEIGHT}"
+                           th:title="#{profile.error.unreadable}" th:value="${bodyTyped['weightKg']}" required>
+                    <span class="onboarding-big-unit" aria-hidden="true">kg</span>
+                </div>
                 <p class="field-error" data-arrive-here th:if="${bodyErrors['weightKg']}"
                    th:text="#{${bodyErrors['weightKg']}}">Write a number like 62,5.</p>
 
@@ -95,34 +127,37 @@
                     <span th:text="#{field.height}">Height (cm)</span>
                     <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                 </label>
-                <input type="text" inputmode="decimal" autocomplete="off" id="heightCm" name="heightCm"
-                       th:pattern="${T(app.hybrx.dto.BodyMeasureField).HEIGHT}"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_MEASURE}"
-                       th:title="#{profile.error.unreadable.height}" th:value="${bodyTyped['heightCm']}" required>
+                <div class="onboarding-big">
+                    <input type="text" inputmode="decimal" autocomplete="off" id="heightCm" name="heightCm"
+                           th:pattern="${T(app.hybrx.dto.BodyMeasureField).HEIGHT}"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_MEASURE}"
+                           th:title="#{profile.error.unreadable.height}" th:value="${bodyTyped['heightCm']}" required>
+                    <span class="onboarding-big-unit" aria-hidden="true">cm</span>
+                </div>
                 <p class="field-error" data-arrive-here th:if="${bodyErrors['heightCm']}"
                    th:text="#{${bodyErrors['heightCm']}}">Write a number like 168,5.</p>
 
-                <!--/* Radios rather than a select, as on the profile page: two options both worth
-                     seeing, and a group that works without opening anything. */-->
+                <!--/* Il sesso a pastiglie, quelle della casa (i toni del coach, il profilo): due radio veri alti 44,
+                     che funzionano senza script. */-->
                 <label>
                     <span th:text="#{field.sex}">Sex</span>
                     <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                 </label>
-                <div class="pick-row">
-                    <label class="pick" th:each="option : ${sexes}">
+                <fieldset class="programme-kinds profile-sex">
+                    <label class="programme-pill" th:each="option : ${sexes}">
                         <input type="radio" name="sex" th:value="${option.id()}"
                                th:checked="${bodyTyped['sex'] == option.id()}" required>
                         <span th:text="#{'sex.' + ${option.messageSuffix()}}">Male</span>
                     </label>
-                </div>
+                </fieldset>
                 <p class="field-error" data-arrive-here th:if="${bodyErrors['sex']}"
                    th:text="#{${bodyErrors['sex']}}">Choose one.</p>
                 <p class="muted" th:text="#{profile.sexHint}">Used by the formulas, nothing else.</p>
 
-                <!--/* Che atleta e'. Qui e non su una schermata sua: e' una domanda sola con un
-                     menu, e una schermata in piu' nella procedura e' una schermata in piu' da cui
-                     uscire. Sta accanto allo stile di vita perche' sono le due domande di questa
-                     pagina a cui si risponde scegliendo invece che misurando. */-->
+                <!--/* Le tre facoltative sotto un divisore, sulla stessa schermata (T10-D2): il mock le mette su
+                     una seconda schermata dello stesso passo, cioe' una schermata in piu' da cui uscire. */-->
+                <p class="onboarding-divider" th:text="#{onboarding.body.optional}">Optional</p>
+
                 <label for="athleteType">
                     <span th:text="#{field.athleteType}">What kind of athlete</span>
                     <span class="field-optional" th:text="#{onboarding.optional.mark}">optional</span>
@@ -163,7 +198,7 @@
                 <p class="field-error" data-arrive-here th:if="${bodyErrors['maxHr']}"
                    th:text="#{${bodyErrors['maxHr']}}">Between 100 and 230.</p>
 
-                <button class="btn btn-primary btn-block mt-24" type="submit"
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>
             <!--/* Indietro, senza un modo di saltare: questa domanda regge quello che viene dopo. */-->

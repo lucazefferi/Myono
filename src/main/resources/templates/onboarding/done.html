@@ -7,12 +7,12 @@
   questions should leave here knowing exactly which two and what they cost - and be able to fix one of
   them in a tap - rather than discovering it later through a figure that never appears.
 
-  When the coach has just proposed a week, the way out leads to it. That is the payoff of the whole walk,
-  and sending the athlete to the dashboard to go looking for it would waste it. The target travels in a
-  hidden field and is matched against a list in the controller: a path taken from a request is the shape
-  of an open redirect.
+  When the coach has just proposed a week, it is the first row, in evidence, and it leads there closing the
+  setup. The main button is «Vai alla home» (taglio 10, the mock's 43). Every way off this screen is a button
+  of the form that closes: the target travels in the button's value and is matched against a list in the
+  controller, because a path taken from a request is the shape of an open redirect.
 
-  The button is what closes the setup. Reaching this screen is not enough on its own: an athlete who
+  Closing is what the buttons do. Reaching this screen is not enough on its own: an athlete who
   lands here and wanders off should be brought back to the door next time rather than have the guided
   setup silently marked as finished behind them.
 -->
@@ -24,61 +24,137 @@
 <body>
 <main class="app-shell">
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
-        <h1 class="page-title step-heading" th:text="#{onboarding.done.heading}">You are set up</h1>
+        <!--/* L'anello pieno con la spunta (il disegno dell'anello della home, a gettoni; la spunta un segno), il
+             titolo con il nome, la riga di oggi. */-->
+        <div class="step-heading onboarding-done-head">
+            <div class="onboarding-ring" aria-hidden="true">
+                <span th:replace="~{fragments/icons :: icon('check')}"></span>
+            </div>
+            <header class="page-top">
+                <h1 class="page-title" th:text="#{onboarding.done.heading(${profile.displayName()})}">All set, Giulia</h1>
+                <p class="muted" th:text="#{onboarding.done.intro}">
+                    Hybrx can now read your week and answer with your own numbers.
+                </p>
+            </header>
+        </div>
 
         <div class="step-body">
-            <p th:text="#{onboarding.done.intro}">
-                Hybrx can now read your week and answer with your own numbers.
-            </p>
-
-            <p th:if="${hasProposal}" th:text="#{onboarding.done.proposal}">
-                Your first week is waiting for you to approve it, session by session.
-            </p>
-
             <!--/*
-              What is still open, if anything. Each line is the question that went unanswered, what it
-              costs, and a way straight back to it. Nothing here nags: the athlete chose to skip, and
-              this is the receipt for that choice rather than a second attempt at asking.
+              OGNI USCITA DA QUI CHIUDE LA CONFIGURAZIONE: sono tutte bottoni dell'unico modulo che la chiude
+              (/welcome/close), con la destinazione in «to», confrontata con un elenco chiuso nel controller
+              (OnboardingController.EXITS: un percorso che arriva da una richiesta e finisce in un redirect e' un
+              open redirect finche' qualcuno non lo confronta con qualcosa). Un collegamento a /planned o a
+              /profile lascerebbe la configurazione aperta, e al prossimo accesso si tornerebbe su /welcome
+              (T10-D21, critica della pagina E7). Parte una volta.
+
+              Il bottone pieno e' «Vai alla home», anche con una settimana proposta (T10-D25, il mock): la
+              settimana e' la prima riga, in evidenza, e porta a /planned chiudendo.
             */-->
-            <ul class="onboarding-list" th:if="${!missing.isEmpty()}">
-                <li th:each="dot : ${missing}">
-                    <span class="onboarding-list-what"
-                          th:text="#{'onboarding.' + ${dot.step().id()} + '.tab'}">Body</span>
-                    <!--/* Un passo fatto a meta' dice cosa gli manca: il corpo con i quattro essenziali e senza stile
-                         di vita non e' «senza peso e altezza» (taglio 10, D11). */-->
-                    <span class="muted"
-                          th:text="${dot.partly()} ? #{onboarding.done.missing.lifestyle}
-                                   : #{'onboarding.done.missing.' + ${dot.step().id()}}">What it costs.</span>
-                    <a class="link-more" th:href="@{'/welcome/' + ${dot.step().id()}}"
-                       th:text="#{onboarding.done.fix}">Do it now</a>
-                </li>
-            </ul>
+            <form id="onboarding-close" class="onboarding-close" method="post" th:action="@{/welcome/close}"
+                  data-send-once>
+                <th:block th:if="${hasProposal}">
+                    <div class="card profile-rows onboarding-week">
+                        <ul class="record-list">
+                            <li class="record-tile body-row">
+                                <button class="record-open" type="submit" name="to" value="/planned">
+                                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
+                                    <span class="record-head">
+                                        <span class="record-what" th:text="#{onboarding.done.week.title}">Your first week</span>
+                                        <span class="record-sub" th:text="#{onboarding.done.week.sub}">To approve, one by one</span>
+                                    </span>
+                                    <span class="record-state record-go" aria-hidden="true">›</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </th:block>
 
-            <p class="muted" th:if="${missing.isEmpty()}"
-               th:text="#{onboarding.done.complete}">Everything is answered.</p>
+                <!--/*
+                  COSA HAI IMPOSTATO: una riga per passo fatto, con la spunta a destra (un segno). La riga piccola
+                  dice il valore solo dove il modello lo ha gia' - il corpo dal profilo, l'allenamento e gli
+                  obiettivi dal modulo degli obiettivi - e «Fatto» per gli altri: nessuna lettura in piu' (T10-D8).
+                  Il separatore lo scrive il foglio di stile sul pezzo che separa.
+                */-->
+                <th:block>
+                    <th:block th:if="${!setUp.isEmpty()}">
+                        <h2 class="page-section-h" th:text="#{onboarding.done.set.title}">What you set up</h2>
+                        <div class="card profile-rows">
+                            <ul class="record-list">
+                                <li class="record-tile body-row" th:each="dot : ${setUp}">
+                                    <span class="record-open">
+                                        <span class="record-head">
+                                            <span class="record-what" th:text="#{'onboarding.' + ${dot.step().id()} + '.tab'}">You</span>
+                                            <span class="record-sub onboarding-values" th:switch="${dot.step().id()}">
+                                                <th:block th:case="'body'">
+                                                    <span th:if="${profile.weightKg() != null}"
+                                                          th:text="${bodyTyped['weightKg']} + ' kg'">62 kg</span>
+                                                    <span th:if="${profile.heightCm() != null}"
+                                                          th:text="${bodyTyped['heightCm']} + ' cm'">168 cm</span>
+                                                    <span th:if="${profile.sex() != null}"
+                                                          th:text="#{'sex.' + ${profile.sex().messageSuffix()}}">female</span>
+                                                </th:block>
+                                                <th:block th:case="'sports'">
+                                                    <span th:each="row : ${goalsForm.disciplines}" th:if="${row.selected}"
+                                                          th:with="sport=#{'sport.' + ${row.messageSuffix}}"
+                                                          th:text="${row.weeklySessions != null} ? #{onboarding.done.sessions(${sport}, ${row.weeklySessions})} : ${sport}">Running 3</span>
+                                                </th:block>
+                                                <th:block th:case="'goals'">
+                                                    <span th:each="goal : ${goalsForm.selected()}"
+                                                          th:text="#{'goals.goal.' + ${goal.messageSuffix()}}">Marathon</span>
+                                                </th:block>
+                                                <span th:case="*" th:text="#{onboarding.done.set.done}">Done</span>
+                                            </span>
+                                        </span>
+                                        <span class="record-state onboarding-tick" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </th:block>
+                </th:block>
 
-            <!--/*
-              "Niente di questo e' definitivo", detto anche alla fine.
+                <!--/*
+                  LASCIATE PER DOPO: il passo, quello che costa, e «Fallo ora» in coda alla riga piccola (il comando
+                  in coda, non in una colonna); la riga intera porta al passo, e resta nella configurazione. Niente
+                  qui insiste: l'atleta ha scelto di saltare, e questa e' la ricevuta. Un passo fatto a meta' dice
+                  cosa gli manca (D11).
+                */-->
+                <th:block th:if="${!missing.isEmpty()}">
+                    <h2 class="page-section-h" th:text="#{onboarding.done.later.title}">Left for later</h2>
+                    <div class="card profile-rows">
+                        <ul class="record-list">
+                            <li class="record-tile body-row" th:each="dot : ${missing}">
+                                <a class="record-open" th:href="@{'/welcome/' + ${dot.step().id()}}">
+                                    <span class="record-head">
+                                        <span class="record-what" th:text="#{'onboarding.' + ${dot.step().id()} + '.tab'}">Measurements</span>
+                                        <span class="onboarding-cost"
+                                              th:text="${dot.partly()} ? #{onboarding.done.missing.lifestyle}
+                                                       : #{'onboarding.done.missing.' + ${dot.step().id()}}">What it costs.</span>
+                                    </span>
+                                    <span class="record-state onboarding-fix" th:text="#{onboarding.done.fix}">Do it now</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </th:block>
+                <p class="muted" th:if="${missing.isEmpty()}"
+                   th:text="#{onboarding.done.complete}">Everything is answered.</p>
 
-              Chiesto da Davide: il promemoria va sulla prima schermata e su questa. Sulla prima
-              serve a far rispondere - una domanda che sembra irreversibile e' una domanda a cui si
-              risponde male o non si risponde. Qui serve a chi ha risposto in fretta per arrivare in
-              fondo: e' l'ultimo momento in cui possiamo dire dove si torna, e senza questa riga la
-              risposta e' cercare per conto proprio.
-            */-->
-            <p class="setup-note">
-                <span th:text="#{onboarding.editable}">You can change all of this later.</span>
-                <a th:href="@{/profile}" th:text="#{onboarding.editable.where}">In your profile</a>
-            </p>
+                <!--/*
+                  "Niente di questo e' definitivo", detto anche alla fine (Davide): e' l'ultimo momento in cui
+                  possiamo dire dove si torna. «Nel tuo profilo» porta al profilo chiudendo, come ogni uscita di qui.
+                */-->
+                <p class="setup-note">
+                    <span class="setup-note-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('info')}"></span></span>
+                    <span>
+                        <span th:text="#{onboarding.editable}">You can change all of this later.</span>
+                        <button class="onboarding-note-link" type="submit" name="to" value="/profile"
+                                th:text="#{onboarding.editable.where}">In your profile</button>
+                    </span>
+                </p>
 
-            <!--/* Staccato sopra e sotto: e' l'ultimo elemento della schermata, e senza lo spazio
-                 sotto restava appoggiato al bordo della card. */-->
-            <form class="onboarding-done-go" method="post" th:action="@{/welcome/close}" data-send-once>
-                <input type="hidden" name="to" th:if="${hasProposal}" value="/planned">
-                <button class="btn btn-primary btn-block" type="submit"
-                        th:text="${hasProposal} ? #{onboarding.done.goPlan} : #{onboarding.done.go}">
-                    Go to the dashboard
-                </button>
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"
+                        th:text="#{onboarding.done.go}">Go to the home</button>
             </form>
         </div>
     </div>

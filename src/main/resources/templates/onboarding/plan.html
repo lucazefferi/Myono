@@ -25,11 +25,11 @@
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.plan.heading}">Your first week</h1>
 
+        <p class="muted step-heading" th:text="#{onboarding.plan.intro}">
+            Hybrx can propose a week from everything you have just told it. You approve it session
+            by session — nothing is added to your plan on its own.
+        </p>
         <div class="step-body">
-            <p th:text="#{onboarding.plan.intro}">
-                Hybrx can propose a week from everything you have just told it. You approve it session
-                by session — nothing is added to your plan on its own.
-            </p>
 
             <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">
                 Not right now.
@@ -41,12 +41,26 @@
                 You already have a week planned. Have a look at it whenever you like.
             </p>
 
+            <!--/*
+              CON UNA SETTIMANA GIA' PROPOSTA IL PRIMO COMANDO E' «AVANTI» (T10-D15): «Proponimi la settimana»
+              restava pieno e ripagava una lettura per sostituire una settimana che l'atleta non aveva ancora
+              guardato. «Avanti» porta al passo dopo senza chiudere niente - chiudere da qui salterebbe note, foto
+              e sincronizzazione e la fine, l'uscita a meta' tolta il 30/08 (critica della pagina, E15) - e la
+              settimana si vede dalla riga della fine. «Chiedine un'altra» resta, secondario.
+            */-->
+            <form th:if="${stepDone}" method="post" th:action="@{'/welcome/' + ${stepId} + '/skip'}"
+                  class="onboarding-plan-next" data-send-once>
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"
+                        th:text="#{onboarding.next}">Continue</button>
+            </form>
+
             <!--/* Stessa attesa, stessa ragione: e' l'altra chiamata al modello della procedura,
-                 e senza un segno la settimana proposta si chiede due volte. */-->
+                 e senza un segno la settimana proposta si chiede due volte. Parte una volta. */-->
             <form method="post" th:action="@{/welcome/plan}" class="onboarding-plan-form"
-                  data-waiting="plan-propose-wait">
-                <button class="btn btn-primary btn-block" type="submit"
-                        th:text="#{onboarding.plan.ask}">Propose my week</button>
+                  data-waiting="plan-propose-wait" data-send-once>
+                <button class="btn btn-block" type="submit"
+                        th:classappend="${stepDone} ? 'btn-secondary' : 'btn-primary onboarding-go'"
+                        th:text="${stepDone} ? #{onboarding.plan.again} : #{onboarding.plan.ask}">Propose my week</button>
                 <p class="waiting-wrap" id="plan-propose-wait" hidden>
                     <th:block th:replace="~{fragments/waiting :: wait('shoes', #{onboarding.plan.writing})}"></th:block>
                 </p>
@@ -55,7 +69,8 @@
                 </p>
             </form>
 
-            <div th:replace="~{fragments/onboarding-shell :: nav(${stepId}, true)}"></div>
+            <!--/* «Lo inserisco dopo» solo senza una settimana: con, «Avanti» fa gia' la stessa cosa. */-->
+            <div th:replace="~{fragments/onboarding-shell :: nav(${stepId}, ${!stepDone})}"></div>
         </div>
     </div>
 </main>

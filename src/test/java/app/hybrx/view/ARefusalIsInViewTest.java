@@ -28,7 +28,8 @@ class ARefusalIsInViewTest {
         AuthPages pages = new AuthPages();
         String page = AuthPages.render(pages.post("/register", AuthPages.signUp("healthConsent", null)));
 
-        int arrive = page.indexOf("data-arrive-here");
+        // Da <main>: il commento in testa al template (quello HTML, che arriva al browser) nomina l'attributo.
+        int arrive = page.indexOf("data-arrive-here", page.indexOf("<main"));
         assertThat(arrive).as("una frase portata in vista").isNotNegative();
         assertThat(page.substring(arrive, page.indexOf('<', arrive) > 0 ? page.indexOf("</", arrive) : arrive))
                 .contains("Senza questo consenso");

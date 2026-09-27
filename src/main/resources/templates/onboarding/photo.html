@@ -21,10 +21,10 @@
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.photo.heading}">A picture of you</h1>
 
+        <p class="muted step-heading" th:text="#{onboarding.photo.intro}">
+            Entirely optional, and it changes nothing Hybrx calculates.
+        </p>
         <div class="step-body">
-            <p class="muted" th:text="#{onboarding.photo.intro}">
-                Entirely optional, and it changes nothing Hybrx calculates.
-            </p>
 
             <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">
                 That file was not an image.

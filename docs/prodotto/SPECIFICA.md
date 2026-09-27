@@ -229,6 +229,10 @@ informativo senza vendor lock-in.
   pagina aperta a lungo, un rilascio) torna a `/register?scaduta` con nome, email, data e
   colore - mai le password né i consensi, e solo se l'invio viene da questa origine - e
   non all'accesso.
+- **[v4.71]** La pagina dice **prima dei campi** che Hybrx è in beta chiusa e che gli
+  account si attivano a mano, con le parole che dice dopo l'invio: prima lo si leggeva
+  solo dopo. Il campo della data porta il `max` qui; la configurazione guidata, dove la
+  data sta in una piega, non ne porta, e i sedici anni li dice il server sotto il campo.
 
   > **[v4.70] (2026-09-27)** Superata su «il controllo sta in `RegistrationService`»: la regola
   > dei sedici anni sta in `AccountAge`, con l'oggi del servizio, e la chiede anche
@@ -275,6 +279,10 @@ informativo senza vendor lock-in.
 - **[v4.70]** Dopo un accesso sbagliato l'indirizzo scritto e «Mantieni l'accesso»
   restano nel modulo (mai la password). Un account sospeso, con la password giusta,
   legge che è sospeso (`/login?suspended`) e non che deve aspettare.
+- **[v4.71]** Sopra i campi c'è **un avviso solo**, scelto dal server in quest'ordine:
+  troppi tentativi, sessione scaduta, sospeso, in attesa, credenziali, account eliminato,
+  registrazione fatta (con `?error&expired` se ne leggevano due). «Mantieni l'accesso» è
+  spento di default.
 
 > **[v1.1] Stato implementazione:** completo, con in più la scelta della lingua
 > applicata al login (§3.5).
@@ -2818,7 +2826,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/` | landing | Vetrina pubblica: cosa fa il prodotto, i piani, le due porte | pubblico |
 | **[v1.1]** `/privacy-policy` | legal/privacy | Informativa, collegata da dove si dà il consenso | pubblico |
 | `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua. **[v4.70]** `/login?suspended`; `/register?scaduta` (il modulo scaduto torna com'era scritto); da anonimi il piè di pagina porta all'informativa | pubblico |
-| **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: corpo, discipline, obiettivi, foto, prima scheda. **[v4.70]** I numeri con la virgola, e il server che guarda la forma (i campi che si possono nascondere senza vincoli del browser); ogni passo scrive solo i suoi campi; le note che non si salvano tornano nella casella (PRG) | USER |
+| **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: corpo, discipline, obiettivi, foto, prima scheda. **[v4.70]** I numeri con la virgola, e il server che guarda la forma (i campi che si possono nascondere senza vincoli del browser); ogni passo scrive solo i suoi campi; le note che non si salvano tornano nella casella (PRG) **[v4.71]** Le barre in quattro stati (fatta, saltata, questa, da fare); il benvenuto nomina solo i passi che l'atleta farà; alla fine ogni uscita - la settimana proposta, il profilo, la home - chiude la configurazione (`POST /welcome/close` con `to` fra `/dashboard`, `/planned`, `/profile`) | USER |
 | `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), **[v4.44]** il monitor del cibo, **[v4.48]** con il pasto nella piega in fondo alle cifre (`?pasto` apre la piega), sette giorni, volume, note | USER |
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |

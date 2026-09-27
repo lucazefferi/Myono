@@ -119,6 +119,21 @@ public enum OnboardingStep {
         return required;
     }
 
+    /**
+     * Which of the three rows of the welcome screen this step belongs to (taglio 10, mock 40): who they are
+     * and what they train - the two required questions are here -, what they want to get to, and the rest.
+     * Zero for the door and the way out. The rows' titles are fixed; the names under them are the steps this
+     * athlete will really be asked, so somebody who does not lift is not promised a schedule.
+     */
+    public int welcomeRow() {
+        return switch (this) {
+            case BODY, SHAPE, SPORTS -> 1;
+            case GOALS, GYM, PLAN -> 2;
+            case NOTES, PHOTO, SYNC -> 3;
+            case WELCOME, DONE -> 0;
+        };
+    }
+
     /** Whether this step has a question on it, and therefore a place in the progress indicator. */
     public boolean asksSomething() {
         return this != WELCOME && this != DONE;

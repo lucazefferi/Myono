@@ -77,12 +77,13 @@ public class OnboardingController {
     /**
      * Where the closing button may send the athlete.
      *
-     * <p>The target arrives in a form field so the last screen can offer "see my plan" when there is a
-     * plan to see, and the dashboard otherwise. A path from a request is exactly the shape of an open
-     * redirect, so it is matched against this list rather than validated: anything else is the
-     * dashboard.
+     * <p>The target arrives in a form field because every way off the last screen is a button of the one
+     * form that closes the setup (taglio 10, T10-D21 and D25): «Vai alla home», the row of the first week,
+     * and «Nel tuo profilo» in the note. A link would leave the setup open, and the next sign-in would land
+     * on {@code /welcome} again. A path from a request is exactly the shape of an open redirect, so it is
+     * matched against this list rather than validated: anything else is the dashboard.
      */
-    private static final List<String> EXITS = List.of("/dashboard", "/planned");
+    private static final List<String> EXITS = List.of("/dashboard", "/planned", "/profile");
 
     /**
      * How many notes one screenful may add.
@@ -758,6 +759,10 @@ public class OnboardingController {
         // template: a filter written in the view is a rule the view now owns, and this one is read by
         // the closing screen to say what was skipped and what it costs.
         model.addAttribute("missing", progress.stream().filter(dot -> !dot.satisfied()).toList());
+        // And what is set up, for the last screen's «Cosa hai impostato» (taglio 10, mock 43): a step whose
+        // essentials are there. One rule each, so a body with its four figures and no lifestyle is in both - set
+        // up, and with «Manca lo stile di vita» among what is left (D11) - which is what it is.
+        model.addAttribute("setUp", progress.stream().filter(OnboardingService.StepState::essentialsDone).toList());
         // "Step 3 of 7", counted over the steps this athlete is actually asked - the gym schedule is
         // not one of them for somebody who only runs. A fixed total would promise a question that
         // never comes.
@@ -792,9 +797,24 @@ public class OnboardingController {
         if (!model.containsAttribute("goalsErrors")) {
             model.addAttribute("goalsErrors", Map.of());
         }
+        if (step == OnboardingStep.WELCOME) {
+            // The three rows of the welcome and the steps under each, as this athlete will be asked them; and
+            // whether a week is offered at all: the mock promises one also where no model can write it.
+            List<List<String>> rows = new java.util.ArrayList<>(List.of(
+                    new java.util.ArrayList<>(), new java.util.ArrayList<>(), new java.util.ArrayList<>()));
+            progress.forEach(dot -> rows.get(dot.step().welcomeRow() - 1).add(dot.step().id()));
+            model.addAttribute("welcomeRows", rows);
+            model.addAttribute("weekOffered", onboarding.appliesTo(userId, OnboardingStep.PLAN));
+        }
 
         var profile = users.getProfile(userId);
         model.addAttribute("profile", profile);
+        // The birth date as the athlete reads it, written by the server in the language of the page: the row of
+        // the name on the body step (taglio 10, mock 41). No #temporals in the view, whose zone is not ours.
+        model.addAttribute("birthDateShown", profile.birthDate() == null ? null
+                : profile.birthDate().format(java.time.format.DateTimeFormatter
+                        .ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
+                        .withLocale(org.springframework.context.i18n.LocaleContextHolder.getLocale())));
         model.addAttribute("stravaEnabled", strava.enabled());
         model.addAttribute("stravaConnected",
                 strava.enabled() && athlete.stravaConnection() != null);

@@ -350,6 +350,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (13) — Check-up e coach sono le pagine 02, 22, 23 e 24 del mock: la carta di oggi con cinque cerchi, i toni in due controlli, la chat senza tessera, le note come righe e i loro fogli
 - 2026-09-27 (2) — Storico e record sono le pagine 19, 20, 20b e 21 del mock: la testata con una riga, il comando sotto, le righe della casa con le cifre allineate
 - 2026-09-27 (4) — L'account è le pagine 00, 25, 27, 27b, 28 e 30 del mock: il profilo a righe e un foglio per ogni cosa, quello che il telefono ha letto scritto dal server, l'abbonamento «In arrivo», le pagine d'errore che dicono dove ripartire
+- 2026-09-27 (6) — L'ingresso è le pagine 40-43, 50 e 51 del mock: l'accesso e la registrazione senza tessera, la beta chiusa detta prima, la configurazione con il conto e le barre in quattro stati, le discipline come tessere, ogni uscita della fine che chiude
 - 2026-09-27 (7) — I bottoni sono metallo bombato con il bordo tagliato e sei pixel, i riquadri tessere di mosaico piatte da quattro
 - 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 - 2026-09-27 (9) — La carta «Ultima sessione» è il mock A: una riga per allenamento con condividi, grafici e X, e il giorno prima in una riga-piega
@@ -23707,6 +23708,88 @@ di aprirne una copia. Ogni difetto ha una prova vista rossa, sul codice di prima
 server conta i byte; il doppio tocco senza script; la guardia nel server per le note doppie (una proposta per Luca,
 critica del server E17); un `POST` senza cookie che apre una sessione, e da un altro sito può chiudere quella
 dell'atleta (S-238 dello scan, da verificare in un browser, critica del server E5); i valori ×10 già salvati.
+
+## 2026-09-27 (6) — L'ingresso è le pagine 40-43, 50 e 51 del mock: l'accesso e la registrazione senza tessera, la beta chiusa detta prima, la configurazione con il conto e le barre in quattro stati, le discipline come tessere, ogni uscita della fine che chiude
+
+Il secondo passo del taglio 10, dopo i difetti della (5), con il metodo completo. Vince la richiesta scritta di Luca o
+Davide; dove non c'è, il default del piano, corretto dalle due critiche; dove non c'è nemmeno quello, il più
+conservativo. Le venticinque domande del taglio sono in DA-FARE §23 (`T10-D1…T10-D25`), con il default preso senza
+fermarsi.
+
+**Com'era, e ora** (a 360 e 390 punti, su un database e un'istanza a parte, con un'atleta registrata apposta).
+- **L'accesso** aveva per titolo il marchio, un `<h1>`, e sotto una tessera «Bentornato» con cinque avvisi indipendenti
+  (`?error&expired` ne mostrava due). Ora è la 50: il marchio in alto che porta alla vetrina (con il suo nome, «Hybrx,
+  la pagina di presentazione»: diceva «torna in cima», la frase della vetrina), il titolo «Ciao di nuovo» - la pagina
+  non sa chi sta entrando, e «Bentornato» sbagliava metà delle volte -, **un avviso solo**, scelto dal server
+  (`AuthController.chooseTheNotice`), i campi sulla pagina senza tessera (T10-D10), la riga di «Mantieni l'accesso» alta
+  64 con il suo perché e **la casella di sempre, spenta** (T10-D9), «Accedi» da 56, l'altra porta e la lingua in uso
+  detta e non premibile. Il piè di pagina resta (T10-D11).
+- **La registrazione** diceva che l'account nasce in attesa solo dopo l'invio: la domanda del primo contatto, «perché
+  mi registro ma non entro?». Ora la 51 lo dice **prima dei campi**, con le parole che la pagina dice già dopo
+  (T10-D16). Le password stanno una sotto l'altra (il mock le affianca: a 360 «CONFERMA PASSWORD» in mezza riga va a
+  capo), i pallini del colore sono da 34 in un bersaglio da 44, i documenti si leggono da due collegamenti fuori
+  dall'etichetta del consenso, alti 44 e con uno spazio vero fra loro. «Il tuo colore» è di nuovo un'etichetta della
+  casa: un `<p class="field-label">` scritto nel primo giro non aveva nessuna regola, e si leggeva come testo.
+- **Il guscio della configurazione** aveva il marchio (con la barra in alto e il piè di pagina erano tre), le barre in
+  due stati - fatta e questa - e una tessera intorno al passo. Ora, come nei mock 40-43: il conto in alto a destra
+  («9 domande» sul benvenuto, «Passo 3 di 9», «Fatto» alla fine: non più «Passo 0 di 9» a chi legge con uno screen
+  reader), **le barre in quattro stati** - fatta, saltata (a trattini: si ricava, nel database non c'è), questa (larga
+  il doppio), da fare - con la forma che dice lo stato anche senza i colori e i colori nell'accento del testo (con volt
+  nel chiaro l'accento pieno è un filo giallo su bianco); ogni barra dice il suo nome e il suo stato a chi non la vede.
+  Sulle domande la testata della casa, con l'occhiello che dice se la domanda si può lasciare («Tu · obbligatoria»,
+  «Misure · facoltativa»). Niente tessera intorno al passo (T10-D10). La barra in alto dell'app resta (T10-D1).
+- **Il benvenuto** elencava i nove passi con una frase ciascuno. Ora tre righe con titoli fissi (T10-D7) e sotto **i
+  nomi dei passi che questa atleta farà davvero**: chi non alza pesi non legge «Scheda», e un server senza modello non
+  promette la settimana - la regola che il benvenuto aveva già scritta, che il mock rompeva. La riga sotto le barre
+  nomina le due obbligatorie (D12). Il disegno usa le icone che ci sono.
+- **Il corpo** chiedeva di nuovo nome e nascita in due campi pieni. Ora sono una riga, come nella 41 («Nascita 14 mag
+  1994»: «· data di nascita» dopo la data finiva nei puntini a 360), e **la penna apre i due campi sul posto**: il mock
+  cambia pagina, e buttava quello che si era già scritto sotto (critica della pagina, E4). Nella piega **nessun vincolo
+  del browser** - nemmeno il `max` della data che la (5) aveva messo: lo tiene la registrazione, e qui i sedici anni
+  li dice il server sotto il campo -; la piega arriva aperta quando uno dei due manca o è rifiutato. Peso e altezza grandi, di testo con la
+  virgola e l'unità accanto, senza − e + (T10-D3); il sesso a pastiglie; i tre facoltativi sulla stessa schermata sotto
+  un divisore (T10-D2).
+- **Le discipline** erano righe con una casella. Ora sono **tessere in una colonna** alte 64 - l'icona, il nome, la
+  spunta - e sotto la tessera scelta la sua carta: le sedute come numero (T10-D4, di Davide), i km con la virgola, il
+  livello in vista (T10-D5, di Davide). Il 3+2 del mock chiede un ordine a schermo diverso da quello della tastiera, o
+  due giri sulle discipline (T10-D23). La carta di una disciplina non scelta la nasconde il foglio di stile, e i suoi
+  campi non portano vincoli.
+- **La fine** aveva «Portami alla settimana» e un collegamento «Nel tuo profilo» che **lasciava la configurazione
+  aperta**: al prossimo accesso si tornava su `/welcome` (critica della pagina, E7). Ora ogni uscita è un bottone
+  dell'unico modulo che chiude - la riga della settimana in evidenza (a `/planned`), «Nel tuo profilo» (a `/profile`,
+  aggiunto all'elenco chiuso del controller), «Vai alla home», il pieno anche con una settimana proposta (T10-D21,
+  T10-D25). «Cosa hai impostato» dice i valori che il modello ha già e «Fatto» per gli altri (T10-D8); «Lasciate per
+  dopo» dice quanto costa ogni passo, con «Fallo ora» a destra e la frase che va a capo intera (l'eccezione scritta al
+  «niente va a capo», come le note: è una frase da leggere). Un passo obbligatorio fatto a metà sta in tutte e due.
+- **Il passo della settimana** con una settimana già proposta ha «Avanti» come comando pieno, e «Chiedine un'altra»
+  secondario (T10-D15). Ogni «Avanti» è alto 56.
+
+**Il foglio di stile**: tutto il disegno nuovo sta sotto `.onboarding` o `.auth`, perché le classi dei campi, delle righe,
+delle pastiglie e delle discipline sono quelle del profilo e di `/goals`, e un nome condiviso ridisegnato da solo
+cambierebbe anche quelle pagine (`TheEntranceTakesAFingerTest` guarda la riga di `/goals` e l'ambito di ogni regola
+della sezione). Solo gettoni, e l'accento pieno mai come inchiostro (`TheEntranceFollowsThePaletteTest`, che ha trovato
+l'icona delle vie di sincronizzazione in `--accent-2` nudo). Potato quello che è rimasto senza pagina: il marchio del
+guscio, la riga «Passo 3 di 7 — Misure», la tessera del passo, l'elenco del benvenuto, il comando della fine,
+`.consent-link` e `.center-text`.
+
+**Guardato col dito** (Chromium, `hasTouch`, fuso di Roma, 360 e 390, scuro e chiaro, le sette tavolozze, con e senza
+script, su `hybrx_t10` e una seconda istanza): nessuna pagina più larga dello schermo; la riga di «Mantieni l'accesso»
+si spunta toccando il suo perché, anche senza script; i bersagli misurati tutti da 44 in su dopo due correzioni - il
+marchio (34, ora 44) e la riga del nome della 41 nei puntini -, e «La tua prima settimana» con «Da approvare, una per
+una» (la frase di prima finiva nei puntini). Senza script: la piega del nome si apre, la tessera spunta la disciplina e
+la sua carta compare, la riga della settimana chiude e porta a `/planned`. Due `POST /register`, un rifiuto e una
+registrazione: il rifiuto torna con i valori, le password vuote, il colore scelto e la frase in vista.
+
+**Le prove**: `TheSignInReadsLikeTheMockTest`, `TheSignUpReadsLikeTheMockTest`, `TheSetupShellReadsLikeTheMockTest`,
+`TheWelcomePromisesOnlyItsStepsTest`, `TheDisciplinesAreTilesTest`, `TheBodyNameRowTest`,
+`EveryExitOfTheLastScreenClosesTest`, `TheEntranceTakesAFingerTest` (sulla cascata), `TheEntranceFollowsThePaletteTest`;
+spostate e non cancellate quelle che guardavano il markup di prima (`BrandLookTest`, `AccountStatusTest`,
+`OnboardingNavTest`, `RequiredFieldsTest`, `EveryOnboardingStepRendersTest`, `OnboardingExitTest`, `OnboardingTest`,
+`SixteenIsSaidUnderTheDateTest`: il `max` della data ora si prova sulla registrazione, e la piega del corpo non ne ha).
+
+**Nuovi del mock, non portati** (DA-FARE §23): la seconda schermata del corpo, − e + su peso, altezza e km, le sedute a
+pastiglie 1-7, il livello dietro a un foglio, l'interruttore di «Mantieni l'accesso», i valori di ogni passo nella fine
+(le schede per nome, la prima nota), «Indietro» e «Avanti» fermi in fondo.
 
 ## 2026-09-27 (7) — I bottoni sono metallo bombato con il bordo tagliato e sei pixel, i riquadri tessere di mosaico piatte da quattro
 

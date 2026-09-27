@@ -30,10 +30,10 @@
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.goals.heading}">What are you training for?</h1>
 
+        <p class="muted step-heading" th:text="#{onboarding.goals.intro}">
+            Tick what you are working towards. The coach reads this before it answers.
+        </p>
         <div class="step-body">
-            <p class="muted" th:text="#{onboarding.goals.intro}">
-                Tick what you are working towards. The coach reads this before it answers.
-            </p>
 
             <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Not allowed.</div>
 
@@ -199,7 +199,7 @@
                     </p>
                 </div>
 
-                <button class="btn btn-primary btn-block mt-24" type="submit"
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>
 
