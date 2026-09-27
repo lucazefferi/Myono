@@ -279,7 +279,6 @@ class LastSessionLayoutTest {
                 "(la regola delle etichette)",
                 ".metric-grid",
                 ".metric",
-                ":root[data-theme=\"light\"] .metric",
                 ".metric-label",
                 ".metric-value",
                 ".metric-value.metric-missing",

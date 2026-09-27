@@ -65,6 +65,7 @@ class OrbXStyleTest {
                 .contains("background: transparent;")
                 .contains("box-shadow: none;")
                 .doesNotContain("var(--metal-face)")
+                .doesNotContain("var(--button-")
                 .doesNotContain("var(--lift-edge)")
                 .doesNotContain("var(--shadow-card)");
     }

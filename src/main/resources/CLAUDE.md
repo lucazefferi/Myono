@@ -3,12 +3,19 @@
 Si carica quando Claude Code lavora in `src/main/resources/` (template, fogli di stile, script, messaggi, migrazioni); le regole di Thymeleaf e di CSS e JavaScript sono nelle due cartelle sotto. Le regole che valgono ovunque sono nel
 `CLAUDE.md` in radice, che ha anche la mappa di tutti gli altri.
 
-**Ogni riquadro e' una tessera di domino.** Faccia metallica, quattro pixel di spessore sul fianco
-destro e basso, un filo di luce sul bordo alto e un'ombra sotto: `--metal-face`, `--lift-edge`,
-`--edge-lit`, `--shadow-card`, in quest'ordine. Non e' decorazione di una schermata, e' *la*
-superficie dell'applicazione — chiesto cosi': *"le card devono essere tutte cosi', mettilo come
-regola"*. Un riquadro nuovo si scrive `class="card"` e ha finito; una classe nuova che disegna una
-scatola per conto suo e' una superficie che il resto dell'applicazione non ha.
+**Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico.** Faccia metallica
+**piatta**, quattro pixel di spessore sul fianco destro e basso, un filo di luce sul bordo alto e su
+quello sinistro e un'ombra in basso a destra: `--metal-face`, `--lift-edge`, `--edge-lit`,
+`--shadow-card` (o `--shadow-tile`, l'ombra corta di una casella dentro una carta), in quest'ordine.
+Non e' decorazione di una schermata, e' *la* superficie dell'applicazione — chiesto cosi': *"le card
+devono essere tutte cosi', mettilo come regola"*, e precisato da Luca il 27/09: *«I box non
+interagibili devono avere effetto metallico, superficie piatta stile tessera mosaico, bordo spessore
+4px e ombreggiatura e illuminazione coerente»*. Quindi la carta, le caselle dei numeri (`.metric`) e
+quelle di un foglio (`.tile`) hanno tutte il fianco da quattro (le caselle ne avevano tre), e la
+faccia non ha piu' la fascia di luce ne' lo spegnimento verso il basso: il metallo e' la
+spazzolatura, i bordi fanno il resto. Un riquadro nuovo si scrive `class="card"` e ha finito; una
+classe nuova che disegna una scatola per conto suo e' una superficie che il resto
+dell'applicazione non ha.
 
 Tre cose la fanno funzionare, e ognuna saltata la spegne senza rompere niente:
 
@@ -17,22 +24,43 @@ Tre cose la fanno funzionare, e ognuna saltata la spegne senza rompere niente:
   mesi, con `--solid: var(--surface-2)` su un fondo `--bg` che a occhio e' lo stesso scuro.
 - **Una tessera sopra a un'altra prende un gradino di chiaro** (`.card .card`), altrimenti quella
   dentro sparisce in quella fuori: e' il caso di ogni esercizio dentro alla scheda.
-- **Il fianco parte sotto al punto piu' scuro della faccia.** La faccia si spegne del 17% verso il
-  basso; un primo gradino piu' chiaro di li' e' un filo di luce fra la tessera e il proprio
-  spessore, cioe' il contrario di uno spessore.
+- **Il fianco parte sotto al punto piu' scuro della faccia.** La faccia di un riquadro e' piatta al
+  cento per cento e il primo gradino e' all'80%: un fianco a un soffio dalla faccia si legge come la
+  faccia che continua. Per un bottone il punto piu' scuro e' la faccetta in ombra del taglio (intorno
+  al 70%), e il fianco parte al 64.
 
-**E dal 25/09 anche i bottoni.** Tutti, pieni nell'accento compresi, hanno la stessa tessera: faccia
-metallica, filo di luce, fianco da quattro pixel (`--lift-edge`, calcolato dal `--solid` del
-bottone) e nessun movimento alla pressione. Dal 18/09 era il contrario - *"una pila di tessere una
-dietro l'altra"* - poi «Vedi dettagli attivita'» e' nato tessera (*«tessera mosaico effetto
-metallico, 4px di spessore»*) e Luca l'ha estesa a tutti i bottoni. La regola sta una volta sola, in
-`button[class], .btn` in fondo al foglio, e `ButtonDominoStyleTest` la tiene. Restano piatti di
-proposito i segni (`+`, `×`, la penna: `.orb-x`), le voci di menu come «Trend carichi» e i chip di
-scelta: non sono bottoni da premere ma segni e scelte.
+**I bottoni cliccabili sono metallo bombato, con il bordo tagliato e sei pixel di spessore** (dal
+27/09). Parole di Luca: *«Nuova regola: tutti i bottoni cliccabili devono avere effetto metallico,
+superficie lievemente bombata, tridimensionalita' e bordo tagliato con spessore di 6px con
+ombreggiatura e illuminazione coerente»*. Sostituisce la tessera da quattro del 25/09, che era la
+stessa dei riquadri: un bottone e un riquadro con la stessa faccia e lo stesso spessore non dicono
+quale si preme. Tutti, pieni nell'accento compresi: `--button-face` (una radiale col colmo di luce al
+40% e al 22%, che si spegne verso i bordi), `--button-bevel` (il taglio: una faccetta chiara da due
+pixel in alto a sinistra e una scura in basso a destra), `--button-edge` (sei gradini dal `--solid`
+del bottone), `--shadow-button`, e nessun movimento alla pressione. La regola sta una volta sola, in
+`button[class], .btn, a.plan-new, a.last-session-open, .mic-fab` in fondo al foglio, e
+`ButtonDominoStyleTest` la chiede alla cascata nei due temi; una regola del componente che ridisegna
+faccia o ombre e' una seconda copia (quella di «Vedi dettagli attivita'» e' stata tolta).
 
-`DominoTileStyleTest` tiene i numeri — quattro gradini, l'ultimo a `4px 4px`, in tutti e due i temi —
-ma i numeri giusti li decide solo il rendering: **questa e' una regola che si verifica guardandola**,
-in tema scuro e in tema chiaro, perche' su fondo bianco una rampa che regge sul nero diventa un buco.
+- **Restano piatti di proposito** i segni (`+`, `×`, la penna: `.orb-x`), le voci di menu come «Trend
+  carichi», i chip di scelta e i passi dei programmi («‹ Precedente», «Successiva ›»), e le righe di
+  elenco (`.record-tile`, collegamenti ma righe, con un filo e non una faccia): sono segni, scelte e
+  righe, e un cuscino da sei pixel li farebbe leggere come il comando della pagina.
+- **I sei pixel sono un'ombra, non occupano posto**: non spostano niente, e dove un bottone sta a meno
+  di sei punti da una cosa sotto o a destra il fianco ci cade sopra. «Chiedi una settimana a Hybrx»
+  toccava «Programma una seduta» (`.propose-card` ha dodici punti sotto); la spunta del tracker e'
+  alta 50 perche' 50 piu' 6 fanno i 56 delle scatole accanto. Un bottone nuovo in una fila stretta si
+  misura nel browser: niente di disegnato nei sei punti sotto e a destra, e nessun antenato con
+  `overflow` che li taglia (27/09: 24 pagine a 360 e 390, nei due temi).
+- **Una luce sola, in alto a sinistra**: il filo di luce dei riquadri prende il bordo alto e quello
+  sinistro, il taglio dei bottoni ha la faccetta chiara dallo stesso lato, e ogni ombra portata
+  (`--shadow-card`, `--shadow-tile`, `--shadow-button`) cade in basso a destra.
+
+`DominoTileStyleTest` e `ButtonDominoStyleTest` tengono i numeri — quattro gradini fino a `4px 4px` per
+i riquadri, sei fino a `6px 6px` per i bottoni, la faccia piatta e quella bombata, in tutti e due i temi,
+e che i due spessori non siano lo stesso — ma i numeri giusti li decide solo il rendering: **questa e'
+una regola che si verifica guardandola**, in tema scuro e in tema chiaro e nei sette accenti, perche'
+su fondo bianco una rampa che regge sul nero diventa un buco.
 
 **Una tessera DENTRO a una carta non ha una faccia sua: ha un filo.** Il gradino di chiaro vale per
 *una* tessera sopra a un'altra. Trenta di fila dentro alla stessa carta non sono un rilievo, sono una

@@ -329,18 +329,48 @@
     Una sola direzione per tutta l'applicazione: due oggetti sullo stesso piano con due soli diversi
     si leggono come un collage, ed e' la cosa che l'occhio nota per prima senza saper dire cosa.
 
-    Tre misure perche' le scatole non sono tutte alte uguale: quattro pixel su una carta, tre su una
-    casella dentro la carta, due su una colonna della settimana larga quaranta pixel - dove quattro
+    Le misure: quattro pixel su ogni riquadro che non si preme, la carta e le caselle dentro la carta
+    (dal 27/09: le caselle avevano tre); sei sui bottoni (--button-edge); tre sulle tessere dentro una
+    carta che si premono senza essere bottoni (l'allenamento in corso, la carta dell'esercizio nel
+    costruttore della scheda); due su una colonna della settimana larga quaranta pixel - dove quattro
     sarebbero un decimo della larghezza.
   */
   --solid: var(--surface-2);
 
+  /*
+    ---------- dal 27/09: i riquadri sono mosaico, i bottoni sono metallo bombato ----------
 
+    "Tutti i bottoni cliccabili devono avere effetto metallico, superficie lievemente bombata,
+    tridimensionalita' e bordo tagliato con spessore di 6px con ombreggiatura e illuminazione
+    coerente. I box non interagibili devono avere effetto metallico, superficie piatta stile tessera
+    mosaico, bordo spessore 4px e ombreggiatura e illuminazione coerente." (Luca)
+
+    UNA LUCE SOLA, IN ALTO A SINISTRA, per tutti e due. Quindi il filo di luce prende il bordo alto E
+    quello sinistro (era solo l'alto), ogni ombra portata cade in basso a destra (era solo in basso,
+    mentre questo commento lo diceva gia' "verso destra di un soffio"), e il taglio dei bottoni ha la
+    faccetta chiara in alto a sinistra e quella scura in basso a destra.
+
+    --shadow-card e' l'ombra di un riquadro alto quattro pixel; --shadow-tile quella corta di una
+    casella appoggiata su una carta (era scritta a mano due volte per tema, sotto .metric e .tile);
+    --shadow-button quella di un bottone alto sei, piu' lontana e piu' netta al contatto.
+    --button-bevel e' il bordo tagliato: due faccette da due pixel dentro al bottone, fra la faccia e
+    il fianco. Non leggono --solid (sono bianco e nero con alfa), quindi stanno qui e non su `*`.
+  */
   --shadow-card:
-    0 1px 2px rgba(0, 0, 0, .34),
-    0 4px 8px -2px rgba(0, 0, 0, .38),
-    0 12px 26px -8px rgba(0, 0, 0, .34);
-  --edge-lit: inset 0 1px 0 rgba(255, 255, 255, .10);
+    1px 1px 2px rgba(0, 0, 0, .34),
+    2px 4px 8px -2px rgba(0, 0, 0, .38),
+    4px 12px 26px -8px rgba(0, 0, 0, .34);
+  --shadow-tile:
+    1px 1px 2px rgba(0, 0, 0, .24),
+    2px 4px 8px -3px rgba(0, 0, 0, .26);
+  --shadow-button:
+    1px 2px 3px rgba(0, 0, 0, .36),
+    4px 8px 12px -4px rgba(0, 0, 0, .40),
+    6px 14px 24px -10px rgba(0, 0, 0, .34);
+  --edge-lit: inset 1px 1px 0 rgba(255, 255, 255, .10);
+  --button-bevel:
+    inset 2px 2px 0 rgba(255, 255, 255, .13),
+    inset -2px -2px 0 rgba(0, 0, 0, .20);
   --shadow-panel: 0 18px 44px rgba(0, 0, 0, .6);
 
   /*
@@ -501,82 +531,83 @@
    non hanno questo problema e ricalcolarle su ogni elemento sarebbe lavoro per niente. */
 *, *::before, *::after {
   /*
-    ---------- la faccia metallica ----------
+    ---------- la faccia dei riquadri: metallo piatto, una tessera di mosaico ----------
 
-    "Fai un test e dagli un aspetto metallico."
+    "Fai un test e dagli un aspetto metallico." E dal 27/09 (Luca): "superficie piatta stile tessera
+    mosaico".
 
-    UN METALLO NON HA UN COLORE, HA UNA CURVA DI LUCE. E' questa la differenza con una superficie
-    opaca: la plastica restituisce quasi lo stesso tono da ogni angolo - una sfumatura da chiaro a
-    scuro e basta - mentre il metallo riflette, quindi lungo la faccia si alternano una fascia molto
-    chiara dove la luce batte di striscio, il tono proprio, e una parte che si spegne in fretta dove
-    la superficie si volta. Cinque fermate e non due: sono loro il metallo, non il grigio.
+    Fino al 27/09 questa faccia aveva una curva di luce - una fascia chiara nei primi 78 pixel e uno
+    spegnimento del 17% verso il nero negli ultimi 64 - ed era la stessa dei bottoni. Adesso la curva
+    e' solo dei bottoni (--button-face, sotto), perche' e' lei a dire "questa superficie si volta": un
+    riquadro che non si preme e' una lastra piana, e una lastra piana sotto una luce sola restituisce
+    lo stesso tono da un bordo all'altro. Il metallo di un riquadro sta nella materia e nei bordi, non
+    in un riflesso.
 
-    LA FASCIA CHIARA NON STA IN CIMA MA POCO SOTTO, al diciotto per cento. Una lucentezza attaccata
-    al bordo si legge come un filo di luce sul bordo - che c'e' gia', ed e' un'altra cosa. Staccata,
-    si legge come un riflesso sulla faccia, ed e' quello che fa sembrare la superficie curva e
-    lucida invece che stampata.
-
-    LO SPEGNIMENTO E' PIU' RAPIDO DELLA SALITA: il metallo perde luce in fretta. Una sfumatura
-    simmetrica torna a sembrare plastica.
-
-    LA SPAZZOLATURA E' UN SECONDO STRATO, righe da un pixel ogni tre, a un'opacita' cosi' bassa da
-    non vedersi come righe: si vede come materia. Nella stessa direzione della luce, perche' e' il
-    verso in cui un metallo viene spazzolato e in cui i suoi riflessi si allungano. A un'opacita'
-    piu' alta diventerebbe una trama, e una trama su un'interfaccia e' rumore sotto al testo.
+    LA MATERIA E' LA SPAZZOLATURA: righe da un pixel ogni tre, a un'opacita' cosi' bassa da non
+    vedersi come righe - si vede come metallo. Nella direzione della luce, 168 gradi dall'alto a
+    sinistra, perche' e' il verso in cui un metallo viene spazzolato e in cui i suoi riflessi si
+    allungano. Piu' alta diventerebbe una trama, e una trama sotto al testo e' rumore. I BORDI sono il
+    filo di luce in alto e a sinistra (--edge-lit) e il fianco in basso a destra (--lift-edge).
 
     IL COLORE RESTA --solid, cioe' quello del riquadro: e' l'anodizzazione, non la vernice. Ogni
-    tessera resta del proprio colore e cambia solo il modo in cui lo restituisce - che e' anche cio'
-    che tiene in piedi la regola del fianco, perche' fianco e faccia continuano a essere la stessa
-    materia.
-  */
-  /*
-    IN PIXEL E NON IN PERCENTUALE, ed e' la correzione che ha rimesso in piedi l'effetto.
-
-    Le fermate erano percentuali, quindi la stessa sfumatura si comprimeva in novanta pixel su una
-    casella e si stirava su seicento in una carta alta. Su una casella si leggeva come un riflesso;
-    su una carta diventava una transizione cosi' lenta da non essere piu' luce - solo un colore che
-    cambia. Riferito esattamente cosi': "sui box piu' grandi non va bene, e' troppo lunga la
-    sfumatura e sembra solo scolorito e slavato; dagli la stessa lunghezza e gradiente dei box piu'
-    piccoli."
-
-    UN RIFLESSO HA UNA LUNGHEZZA SUA, non una frazione dell'oggetto. La luce che batte sul bordo alto
-    di una lastra illumina i primi centimetri allo stesso modo, che la lastra sia alta dieci
-    centimetri o un metro. Adesso e' cosi': settantotto pixel di lucentezza dal bordo alto e
-    sessantaquattro di spegnimento da quello basso, su ogni riquadro, e nel mezzo il colore proprio.
-
-    TRE STRATI INVECE DI UNA SFUMATURA SOLA, ed e' cio' che rende possibile ancorare i due capi: la
-    lucentezza parte dal bordo alto, lo spegnimento parte da quello basso - 348 gradi e' 168 piu'
-    mezzo giro, cioe' lo stesso asse letto dall'altra parte - e sotto c'e' il colore pieno. Con una
-    sfumatura sola i due capi sono legati fra loro e uno dei due deve cedere.
-
-    In bianco e nero con alfa e non in color-mix: cosi' gli stessi due strati funzionano su qualunque
-    --solid, compreso quello tinto del giorno con una data segnata, senza una variante per colore.
+    tessera resta del proprio colore, e fianco e faccia continuano a essere la stessa materia.
   */
   --metal-face:
     repeating-linear-gradient(
       168deg,
-      rgba(255, 255, 255, .016) 0 1px,
+      rgba(255, 255, 255, .02) 0 1px,
       rgba(0, 0, 0, 0) 1px 3px),
-    linear-gradient(
-      168deg,
-      rgba(255, 255, 255, .085) 0,
-      rgba(255, 255, 255, .036) 26px,
-      rgba(255, 255, 255, 0) 78px),
-    linear-gradient(
-      348deg,
-      rgba(0, 0, 0, .17) 0,
-      rgba(0, 0, 0, 0) 64px),
     linear-gradient(var(--solid), var(--solid));
 
-  /* I quattro pixel di spessore. Partono a 80 e non a 90 perche' il fondo della faccia e' gia'
-     sceso del 17% verso il nero: un primo gradino piu' chiaro di li' e' un filo di luce fra la
-     tessera e il proprio fianco, cioe' il contrario di uno spessore. Da li' in giu' ogni gradino
-     e' una faccia che riceve meno luce dell'altra. */
+  /*
+    ---------- la faccia dei bottoni: metallo lievemente bombato ----------
+
+    "Superficie lievemente bombata." Una superficie convessa sotto una luce in alto a sinistra ha il
+    colmo di luce poco sopra e a sinistra del centro, e si spegne verso i bordi, dove si volta: e' una
+    radiale e non una lineare, perche' una lineare e' una lastra inclinata. Il colmo sta al 40% della
+    larghezza e al 22% dell'altezza. LIEVEMENTE: al colmo un bianco al 16%, al bordo un nero al 16%.
+
+    IN PERCENTUALE, E QUI VA BENE. Il riflesso dei riquadri era in pixel perche' su una carta alta
+    seicento pixel una sfumatura in percentuale diventava "scolorito e slavato"; un bottone e' alto
+    44, e una bombatura e' una frazione dell'oggetto: un cuscino largo e' bombato quanto uno stretto.
+
+    La spazzolatura e --solid sono quelli dei riquadri: per un bottone pieno --solid e' l'accento,
+    per uno distruttivo una tinta del rosso. Il bordo tagliato e' --button-bevel (in :root, perche'
+    non legge --solid) e lo spessore --button-edge.
+  */
+  --button-face:
+    radial-gradient(
+      ellipse farthest-corner at 40% 22%,
+      rgba(255, 255, 255, .16) 0,
+      rgba(255, 255, 255, .05) 34%,
+      rgba(255, 255, 255, 0) 56%,
+      rgba(0, 0, 0, .16) 100%),
+    repeating-linear-gradient(
+      168deg,
+      rgba(255, 255, 255, .02) 0 1px,
+      rgba(0, 0, 0, 0) 1px 3px),
+    linear-gradient(var(--solid), var(--solid));
+
+  /* I quattro pixel dei riquadri. Il primo gradino e' all'80% e non al 90: la faccia e' piatta al
+     cento per cento, e un fianco che parte a un soffio da lei si legge come la faccia che continua -
+     lo spessore si vede dal salto fra le due. Da li' in giu' ogni gradino e' una faccia che riceve
+     meno luce dell'altra. */
   --lift-edge:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 66%, #000),
     3px 3px 0 0 color-mix(in srgb, var(--solid) 54%, #000),
     4px 4px 0 0 color-mix(in srgb, var(--solid) 44%, #000);
+  /* I sei pixel dei bottoni. Il fianco parte sotto al punto piu' scuro della faccia, che qui e' la
+     faccetta in ombra del taglio sopra al bordo gia' spento dalla bombatura - intorno al 70% - quindi
+     il primo gradino e' al 64. Sei gradini e non una sagoma sola sfalsata di sei, per la stessa ragione
+     della rampa da quattro: il passo corto chiude gli angoli lungo la curva della pillola. */
+  --button-edge:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 64%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 57%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--solid) 51%, #000),
+    4px 4px 0 0 color-mix(in srgb, var(--solid) 46%, #000),
+    5px 5px 0 0 color-mix(in srgb, var(--solid) 42%, #000),
+    6px 6px 0 0 color-mix(in srgb, var(--solid) 38%, #000);
   --lift-edge-sm:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 89%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 77%, #000),
@@ -598,33 +629,28 @@
 :root[data-theme="light"] *,
 :root[data-theme="light"] *::before,
 :root[data-theme="light"] *::after {
-  /* Gli stessi tre strati, molto piu' leggeri: su un fondo chiaro un'ombra che regge in modalita'
-     scura diventa una macchia sporca. Il filo chiaro sul bordo qui non serve - un bianco su un
-     bianco non e' luce, e' niente - quindi e' un filo scuro appena accennato, che e' come si legge
-     lo spessore di un oggetto chiaro su un piano chiaro. */
-  /* La stessa rampa, molto piu' corta. Su una faccia bianca il 62% verso il nero e' un grigio medio:
-     il fianco peserebbe piu' della tessera, e una tessera il cui spessore e' piu' scuro del piano su
-     cui poggia non si legge come sollevata, si legge come un buco. */
-  /* Su fondo chiaro la lucentezza e' la meta' e lo spegnimento un terzo: su una faccia bianca un
-     bianco piu' bianco non e' un riflesso, e' uno strappo - e una scura di troppo fa una macchia. La
-     spazzolatura passa a righe scure, perche' su un metallo chiaro il solco e' l'ombra e non la
-     luce. */
-  /* Le stesse lunghezze, con la luce quasi tolta e l'ombra dimezzata: su una faccia bianca un bianco
-     piu' bianco non e' un riflesso, e' uno strappo. */
+  /* Su fondo chiaro la spazzolatura passa a righe scure, perche' su un metallo chiaro il solco e'
+     l'ombra e non la luce; e la bombatura ha il colmo a meta' e il bordo a poco piu' di meta': su una
+     faccia bianca un bianco piu' bianco non e' un riflesso, e' uno strappo - e una scura di troppo fa
+     una macchia. Su un bottone bianco il colmo non si vede, e si vede il bordo che si volta; su un
+     pieno nell'accento si vedono tutti e due. */
   --metal-face:
     repeating-linear-gradient(
       168deg,
       rgba(16, 16, 28, .012) 0 1px,
       rgba(0, 0, 0, 0) 1px 3px),
-    linear-gradient(
+    linear-gradient(var(--solid), var(--solid));
+  --button-face:
+    radial-gradient(
+      ellipse farthest-corner at 40% 22%,
+      rgba(255, 255, 255, .30) 0,
+      rgba(255, 255, 255, .10) 34%,
+      rgba(255, 255, 255, 0) 56%,
+      rgba(16, 16, 28, .09) 100%),
+    repeating-linear-gradient(
       168deg,
-      rgba(255, 255, 255, .75) 0,
-      rgba(255, 255, 255, .30) 26px,
-      rgba(255, 255, 255, 0) 78px),
-    linear-gradient(
-      348deg,
-      rgba(16, 16, 28, .045) 0,
-      rgba(16, 16, 28, 0) 64px),
+      rgba(16, 16, 28, .012) 0 1px,
+      rgba(0, 0, 0, 0) 1px 3px),
     linear-gradient(var(--solid), var(--solid));
   /* I quattro pixel anche qui, ma la rampa resta corta: su una faccia bianca il 44% verso il nero
      sarebbe un grigio medio, e una tessera il cui spessore e' piu' scuro del piano su cui poggia
@@ -635,6 +661,15 @@
     2px 2px 0 0 color-mix(in srgb, var(--solid) 86%, #000),
     3px 3px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
     4px 4px 0 0 color-mix(in srgb, var(--solid) 75%, #000);
+  /* E i sei dei bottoni, per la stessa ragione piu' corti del tema scuro: partono sotto alla faccetta
+     in ombra (intorno all'85%) e si fermano al 72, appena sotto all'ultimo gradino dei riquadri. */
+  --button-edge:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 83%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--solid) 78%, #000),
+    4px 4px 0 0 color-mix(in srgb, var(--solid) 76%, #000),
+    5px 5px 0 0 color-mix(in srgb, var(--solid) 74%, #000),
+    6px 6px 0 0 color-mix(in srgb, var(--solid) 72%, #000);
   --lift-edge-sm:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 94%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 89%, #000),
@@ -707,10 +742,22 @@
   --panel: #ffffff;
   --scrim: rgba(16, 16, 28, .38);
   --shadow-card:
-    0 1px 2px rgba(16, 16, 28, .07),
-    0 4px 8px -2px rgba(16, 16, 28, .08),
-    0 12px 26px -8px rgba(16, 16, 28, .10);
-  --edge-lit: inset 0 1px 0 rgba(255, 255, 255, .9);
+    1px 1px 2px rgba(16, 16, 28, .07),
+    2px 4px 8px -2px rgba(16, 16, 28, .08),
+    4px 12px 26px -8px rgba(16, 16, 28, .10);
+  --shadow-tile:
+    1px 1px 2px rgba(16, 16, 28, .06),
+    2px 4px 8px -3px rgba(16, 16, 28, .07);
+  --shadow-button:
+    1px 2px 3px rgba(16, 16, 28, .09),
+    4px 8px 12px -4px rgba(16, 16, 28, .10),
+    6px 14px 24px -10px rgba(16, 16, 28, .12);
+  --edge-lit: inset 1px 1px 0 rgba(255, 255, 255, .9);
+  /* Su una faccia bianca la faccetta alla luce e' il bianco pieno, e quella in ombra un grigio appena:
+     una scura di troppo su un bottone chiaro disegna un contorno, non un taglio. */
+  --button-bevel:
+    inset 2px 2px 0 rgba(255, 255, 255, .85),
+    inset -2px -2px 0 rgba(16, 16, 28, .09);
   --shadow-panel: 0 18px 44px rgba(16, 16, 28, .18);
 
   /*
@@ -1112,9 +1159,9 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   margin-top: 16px;
   padding: 20px 18px;
   border-radius: var(--r);
-  /* 168 gradi e non 180: la luce viene dall'alto a SINISTRA, quindi anche il piano schiarisce da
-     quella parte. Una sfumatura perfettamente verticale su un oggetto illuminato di sbieco e' la
-     cosa che si legge come "colore" invece che come "superficie". */
+  /* Metallo piatto, una tessera di mosaico (27/09): la bombatura e' dei bottoni, e un riquadro non
+     si preme. La luce viene dall'alto a SINISTRA, e lo dicono la spazzolatura a 168 gradi, il filo
+     di luce in alto e a sinistra e il fianco in basso a destra. */
   background: var(--metal-face);
   border: 1px solid var(--line-soft);
   /* La faccia e' PIU' CHIARA DELLA PAGINA, ed e' la condizione perche' ci sia una tessera: con
@@ -2996,8 +3043,9 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   spunta spenta dice "qui si spunta" prima ancora di provarci. Lo stesso raggio delle scatole che
   ha di fianco, cosi' la riga e' una fila di rettangoli e non due forme diverse.
 */
-/* ALTA COME LE SCATOLE ACCANTO: la faccia 52 e il fianco della tessera 4 (la regola di tutti i
-   bottoni, in fondo al foglio), cioe' i 56 della scatola, appoggiata in alto come lei. Era 44 in una fila di scatole da
+/* ALTA COME LE SCATOLE ACCANTO: la faccia 50 e il fianco del bottone 6 (la regola di tutti i
+   bottoni, in fondo al foglio; era 52 piu' 4 fino al 27/09), cioe' i 56 della scatola, appoggiata in
+   alto come lei. Era 44 in una fila di scatole da
    56, un bersaglio piu' basso proprio dove il pollice cerca. Larga 44 come la sua colonna: allargarla
    stringerebbe le tre scatole, e «102,5» non ci starebbe piu' (il mock la vuole 56 per 56;
    DA-FARE §23, D11). */
@@ -3007,7 +3055,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   place-items: center;
   width: 44px;
   min-width: 44px;
-  height: 52px;
+  height: 50px;
   align-self: start;
   justify-self: center;
   padding: 0;
@@ -3408,9 +3456,12 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   /* Il fondo e' una velatura su trasparente, quindi il colore VERO di questa faccia e' la velatura
-     posata sulla carta. Dare --solid trasparente darebbe un fianco che non c'e'. */
+     posata sulla carta. Dare --solid trasparente darebbe un fianco che non c'e'.
+     Si preme (porta all'allenamento) ma e' un riquadro e non un bottone: resta il fianco da tre di
+     prima, con l'ombra corta in basso a destra come le altre dal 27/09. Se debba diventare un
+     bottone da sei e' una domanda per Luca (DECISIONI, 27/09). */
   --solid: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
-  box-shadow: var(--lift-edge-sm), 0 2px 6px -2px rgba(0, 0, 0, .22);
+  box-shadow: var(--lift-edge-sm), var(--shadow-tile);
 }
 /* "Hai gia' un allenamento in corso": l'avviso che rifiuta "Esegui", ed e' il link per andarci. */
 .running-blocked {
@@ -3929,26 +3980,16 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 */
 /* Le caselle dentro una carta si sollevano anche loro, ma di meno: sono appoggiate SULLA carta e
    non sulla pagina, e dargli la stessa ombra le farebbe galleggiare alla stessa altezza di cio' su
-   cui poggiano. Due terzi dell'offset e un'ombra piu' corta - la gerarchia di altezza e' la stessa
-   gerarchia che c'e' gia' fra i due elementi. */
+   cui poggiano. Un'ombra piu' corta, --shadow-tile - la gerarchia di altezza e' la stessa gerarchia
+   che c'e' gia' fra i due elementi. Il fianco e' da quattro come quello della carta (era da tre fino
+   al 27/09: "i box non interagibili ... bordo spessore 4px"), quindi la differenza la dice l'ombra. */
 .tile {
   --solid: var(--field);
   background: var(--metal-face);
   border: 1px solid var(--line-soft);
   border-radius: var(--r-sm);
   padding: 14px 16px;
-  box-shadow:
-    var(--edge-lit),
-    var(--lift-edge-sm),
-    0 1px 2px rgba(0, 0, 0, .26),
-    0 4px 8px -3px rgba(0, 0, 0, .28);
-}
-:root[data-theme="light"] .tile {
-  box-shadow:
-    var(--edge-lit),
-    var(--lift-edge-sm),
-    0 1px 2px rgba(16, 16, 28, .06),
-    0 4px 8px -3px rgba(16, 16, 28, .07);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
 @supports (grid-template-rows: subgrid) {
   .tiles { align-items: stretch; }
@@ -8094,19 +8135,17 @@ input, select, textarea { color-scheme: inherit; }
 /* "Vedi dettagli attivita'": la porta al dettaglio, sotto al nome. Il nome ci porta gia', ma un
    titolo non si legge come una porta - "non e' intuitivo" (25/09).
 
-   UNA TESSERA, E NON UN BOTTONE DI QUESTO FOGLIO. Chiesto cosi': "rendilo in bottone, tessera
-   mosaico effetto metallico, 4px di spessore luci e ombre realistiche". E' nata come eccezione alla
-   regola dei bottoni, che allora erano piatti, e lo stesso giorno e' diventata la regola: ogni
-   bottone ha ora il fianco da 4px (vedi «ogni bottone e' una tessera»). La materia e' quella
-   delle caselle qui sotto - la stessa faccia, il filo di luce, l'ombra corta di una cosa appoggiata
-   sulla carta - con il fianco da quattro pixel della carta e non quello da tre delle caselle, perche'
-   quattro e' il numero chiesto. La scritta e' nell'accento, con la voce delle etichette delle caselle
-   (12 pixel, maiuscolo spaziato): e' la misura con cui sta su una riga accanto a "Elimina" anche su
-   un telefono da 360; su uno piu' stretto va a capo dentro alla tessera invece di uscire dalla
-   carta. Alta 44 pixel, il bersaglio minimo di un pollice. Nessun movimento alla pressione, come
-   ogni altro comando. */
+   UN BOTTONE DELLA CASA. Nato il 25/09 come tessera ("rendilo in bottone, tessera mosaico effetto
+   metallico, 4px di spessore luci e ombre realistiche"), eccezione ai bottoni piatti di allora; lo
+   stesso giorno la sua tessera e' diventata quella di tutti i bottoni, e dal 27/09 i bottoni sono
+   metallo bombato con il bordo tagliato e sei pixel di fianco. La materia quindi la disegna la
+   regola di tutti i bottoni in fondo al foglio, che lo nomina (a.last-session-open): una seconda
+   copia qui era quella che restava indietro. Qui la forma: la scritta nell'accento, con la voce
+   delle etichette delle caselle (12 pixel, maiuscolo spaziato), la misura con cui sta su una riga
+   accanto a "Elimina" anche su un telefono da 360; su uno piu' stretto va a capo dentro al bottone
+   invece di uscire dalla carta. Alta 44 pixel, il bersaglio minimo di un pollice. Nessun movimento
+   alla pressione, come ogni altro comando. */
 .last-session-open {
-  --solid: var(--surface-2);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -8114,25 +8153,12 @@ input, select, textarea { color-scheme: inherit; }
   padding: 0 12px 0 14px;
   border: 1px solid var(--line-soft);
   border-radius: 12px;
-  background: var(--metal-face);
-  box-shadow:
-    var(--edge-lit),
-    var(--lift-edge),
-    0 1px 2px rgba(0, 0, 0, .22),
-    0 4px 8px -3px rgba(0, 0, 0, .24);
   font-family: var(--cond);
   font-size: 12px;
   letter-spacing: 1.3px;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--accent-text);
-}
-:root[data-theme="light"] .last-session-open {
-  box-shadow:
-    var(--edge-lit),
-    var(--lift-edge),
-    0 1px 2px rgba(16, 16, 28, .06),
-    0 4px 8px -3px rgba(16, 16, 28, .07);
 }
 .last-session-open:hover,
 .last-session-open:focus-visible {
@@ -8174,7 +8200,11 @@ input, select, textarea { color-scheme: inherit; }
    diceva var(--field), ma non e' mai stata in vigore - il var() dentro --metal-face si risolveva su
    :root - e adesso che il meccanismo funziona quella riga cambierebbe l'aspetto invece di
    confermarlo. Fra la dichiarazione e cio' che si vede da mesi vince cio' che si vede; e' scritta
-   qui per intero perche' il prossimo che legge "com'era prima" non la ripristini all'incontrario. */
+   qui per intero perche' il prossimo che legge "com'era prima" non la ripristini all'incontrario.
+
+   IL FIANCO E' DA QUATTRO, come la carta (27/09): era da tre, e la regola di Luca vuole i riquadri che
+   non si premono tutti a "bordo spessore 4px". L'ombra resta quella corta di una casella appoggiata,
+   --shadow-tile, che vale per i due temi: prima era scritta a mano qui e ripetuta sotto per il chiaro. */
 .metric {
   --solid: var(--surface-2);
   display: flex;
@@ -8185,18 +8215,7 @@ input, select, textarea { color-scheme: inherit; }
   background: var(--metal-face);
   border: 1px solid var(--line-soft);
   border-radius: 12px;
-  box-shadow:
-    var(--edge-lit),
-    var(--lift-edge-sm),
-    0 1px 2px rgba(0, 0, 0, .22),
-    0 4px 8px -3px rgba(0, 0, 0, .24);
-}
-:root[data-theme="light"] .metric {
-  box-shadow:
-    var(--edge-lit),
-    var(--lift-edge-sm),
-    0 1px 2px rgba(16, 16, 28, .06),
-    0 4px 8px -3px rgba(16, 16, 28, .07);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
 .metric-label {
   font-family: var(--cond);
@@ -9070,10 +9089,14 @@ input, select, textarea { color-scheme: inherit; }
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   /* Il fondo e' una velatura su trasparente, quindi il colore VERO di questa faccia e' la velatura
-     posata sulla carta: --solid trasparente darebbe un fianco che non c'e'. */
+     posata sulla carta: --solid trasparente darebbe un fianco che non c'e'.
+     Un riquadro che non si preme (e' il pannello che il giorno della settimana apre), quindi dal 27/09
+     il fianco da quattro dei riquadri e l'ombra corta di una casella, in basso a destra come le altre.
+     La faccia resta la velatura dell'accento e non il metallo: e' una scelta da chiedere (DECISIONI,
+     27/09). */
   --solid: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
   background: color-mix(in srgb, var(--accent) 8%, transparent);
-  box-shadow: var(--lift-edge-sm), 0 2px 6px -2px rgba(0, 0, 0, .22);
+  box-shadow: var(--lift-edge), var(--shadow-tile);
 }
 .next-planned-eyebrow {
   display: block;
@@ -11214,7 +11237,9 @@ a.session-title-link:focus-visible {
   rosa torna in fondo al modulo, dove sta quello che invia davvero - due bottoni rosa identici sullo
   stesso schermo, uno che apre e uno che spende un'interazione, sarebbero indistinguibili.
 */
-.propose-card { margin-top: 18px; }
+/* Dodici sotto: «Programma una seduta» viene subito dopo, e con zero punti il fianco da sei del
+   bottone chiuso cadeva sulla faccia dell'altro - due bottoni incollati, misurati col banco (27/09). */
+.propose-card { margin: 18px 0 12px; }
 .propose-open { margin-top: 0; cursor: pointer; list-style: none; }
 .propose-open::-webkit-details-marker { display: none; }
 .propose-card[open] > .propose-open {
@@ -13742,36 +13767,50 @@ h3.session-exercise-name {
 
 
 /*
-  ---------- ogni bottone e' una tessera da quattro pixel ----------
+  ---------- ogni bottone e' metallo bombato, con il bordo tagliato e sei pixel di spessore ----------
 
-  Dal 18/09 al 25/09 era il contrario: niente fianco sui bottoni, perche' i quattro gradini di
-  --lift-edge li facevano sembrare "una pila di tessere". Il 25/09 la tessera da 4px e' tornata
-  per «Vedi dettagli attivita'», chiesta cosi' ("tessera mosaico effetto metallico, 4px di
-  spessore luci e ombre realistiche"), e lo stesso giorno Luca l'ha estesa a TUTTI i bottoni,
-  anche i pieni nell'accento. Il fianco si calcola dal --solid di ciascuno: scuro sotto uno
-  metallico, accento scurito sotto uno pieno, rosso spento sotto uno distruttivo.
+  "Tutti i bottoni cliccabili devono avere effetto metallico, superficie lievemente bombata,
+  tridimensionalita' e bordo tagliato con spessore di 6px con ombreggiatura e illuminazione
+  coerente." (Luca, 27/09)
 
-  Restano il filo di luce, l'ombra morbida e l'eventuale glow dell'accento. Nessun movimento alla
-  pressione: il bottone resta dov'e', con il suo spessore.
+  Dal 25/09 al 27/09 i bottoni avevano la tessera dei riquadri - la stessa faccia, il fianco da 4px -
+  e un bottone e un riquadro si distinguevano solo dalla forma. Adesso sono due materie: il riquadro
+  e' una tessera di mosaico piatta con quattro pixel, il bottone un cuscino di metallo con sei. In
+  quest'ordine: il taglio (--button-bevel, una faccetta alla luce in alto a sinistra e una in ombra in
+  basso a destra, due pixel dentro al bordo), il fianco da sei (--button-edge, dal --solid di ciascuno:
+  scuro sotto uno metallico, accento scurito sotto uno pieno, rosso spento sotto uno distruttivo),
+  l'ombra di una cosa alta sei (--shadow-button) e l'eventuale bagliore dell'accento. Il filo di luce
+  dei riquadri qui non c'e': la faccetta alla luce del taglio e' lui, piu' largo.
+
+  Nessun movimento alla pressione: il bottone resta dov'e', con il suo spessore. I sei pixel sono
+  un'ombra e non occupano posto: non spostano niente, e dove un bottone sta a meno di sei punti da
+  una cosa sotto o a destra il fianco la tocca (misurato col banco il 27/09).
 
   button[class] ha intenzionalmente piu' specificita' delle singole classi dei controlli speciali:
   anche i bottoni tondi, le frecce della chat e i comandi piccoli ricevono la stessa materia. .btn
-  copre inoltre link e label che nel markup fanno il mestiere di un bottone, e a.plan-new il
+  copre inoltre link e label che nel markup fanno il mestiere di un bottone, a.plan-new il
   collegamento pieno «Crea una nuova scheda» (26/09: era rimasto piatto, sopra a righe con «Esegui»
-  che la tessera ce l'hanno).
+  che la tessera ce l'hanno) e a.last-session-open «Vedi dettagli attivita'», che aveva una copia
+  sua di questa materia (27/09).
+
+  Restano piatti, di proposito, con regole loro che vincono su questa: i segni (+, x, la penna:
+  .orb-x), le voci di menu, i chip di scelta e i passi dei programmi, le righe di elenco
+  (.record-tile, collegamenti ma righe, con un filo e non una faccia). Sono segni, scelte e righe:
+  dargli un cuscino da sei pixel li farebbe leggere come il comando della pagina.
 */
 button[class],
 button:not([class]),
 .btn,
 a.plan-new,
+a.last-session-open,
 .mic-fab {
   --solid: var(--surface-2);
   --button-glow: 0 0 0 transparent;
-  background: var(--metal-face);
+  background: var(--button-face);
   box-shadow:
-    var(--edge-lit),
-    var(--lift-edge),
-    var(--shadow-card),
+    var(--button-bevel),
+    var(--button-edge),
+    var(--shadow-button),
     var(--button-glow);
 }
 
@@ -13812,14 +13851,14 @@ a.mic-fab {
   --button-glow: 0 8px 18px -8px rgba(0, 0, 0, .55);
 }
 
-/* Alla pressione il bottone resta com'e', spessore compreso. */
+/* Alla pressione il bottone resta com'e', taglio e spessore compresi. */
 button[class]:active,
 button:not([class]):active,
 .btn:active {
   box-shadow:
-    var(--edge-lit),
-    var(--lift-edge),
-    var(--shadow-card),
+    var(--button-bevel),
+    var(--button-edge),
+    var(--shadow-button),
     var(--button-glow);
 }
 

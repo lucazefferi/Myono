@@ -83,7 +83,7 @@ class TheLibraryTakesAFingerTest {
             }
         }
         assertThat(others).as("regole che rimettono l'altezza del comando").isEmpty();
-        assertThat(selectorsOf(css, "background: var(--metal-face);")).as("la tessera di ogni bottone")
+        assertThat(selectorsOf(css, "background: var(--button-face);")).as("la faccia bombata di ogni bottone")
                 .containsPattern("(?m)(?:^|,\\s*)a\\.plan-new(?![\\w-])");
         assertThat(selectorsOf(css, "--solid: var(--accent);")).as("piena nell'accento, come button.plan-new")
                 .containsPattern("(?m)(?:^|,\\s*)a\\.plan-new(?![\\w-])");

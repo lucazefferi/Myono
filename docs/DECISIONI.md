@@ -317,6 +317,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (13) — Check-up e coach sono le pagine 02, 22, 23 e 24 del mock: la carta di oggi con cinque cerchi, i toni in due controlli, la chat senza tessera, le note come righe e i loro fogli
 - 2026-09-27 (2) — Storico e record sono le pagine 19, 20, 20b e 21 del mock: la testata con una riga, il comando sotto, le righe della casa con le cifre allineate
 - 2026-09-27 (4) — L'account è le pagine 00, 25, 27, 27b, 28 e 30 del mock: il profilo a righe e un foglio per ogni cosa, quello che il telefono ha letto scritto dal server, l'abbonamento «In arrivo», le pagine d'errore che dicono dove ripartire
+- 2026-09-27 (7) — I bottoni sono metallo bombato con il bordo tagliato e sei pixel, i riquadri tessere di mosaico piatte da quattro
 
 ### Mobile e integrazioni
 
@@ -6304,6 +6305,10 @@ non sono scadute — devono ancora arrivare, che è il contrario di ciò che la 
 ---
 
 ## 2026-09-13 (21) — Un riflesso ha una lunghezza sua
+
+> **Superato dalla 2026-09-27 (7):** la faccia dei riquadri è piatta, senza riflesso né spegnimento
+> (*«superficie piatta stile tessera mosaico»*); la curva di luce è solo dei bottoni, ed è una radiale
+> in percentuale, perché un bottone è alto 44 e una bombatura è una frazione dell'oggetto.
 
 *«L'effetto metallico sui box più grandi non va bene: è troppo lunga la sfumatura e sembra solo
 scolorito e slavato. Dagli la stessa lunghezza e gradiente dei box più piccoli.»*
@@ -20387,6 +20392,9 @@ template di prima. Vista in Chromium a 360 px, scuro e chiaro.
 
 ## 2026-09-25 (23) — Ogni bottone è una tessera da quattro pixel
 
+> **Superato dalla 2026-09-27 (7):** i bottoni non hanno più la tessera dei riquadri. Sono metallo
+> lievemente bombato, con il bordo tagliato e sei pixel di fianco; i riquadri restano da quattro, piatti.
+
 **Da dove viene.** La tessera metallica da 4px era nata la mattina per un bottone solo, «Vedi
 dettagli attività», come eccezione dichiarata alla regola del 18/09 (*«I bottoni non hanno più
 l'effetto domino»*: i quattro gradini li facevano sembrare *«una pila di tessere»*). La sera Luca ha
@@ -23514,3 +23522,64 @@ della cancellazione, è corretto là. Qui il resto, e **le tre decisioni di Luca
 e la frase di Strava nel reset (Luca); le «limitazioni» dell'iscrizione che restano dopo il reset (Davide); quello che
 il coach ha ricavato dal telefono; la Whitelabel Error Page di un 400 del firewall; la revoca su Strava fallita detta
 solo quando succede; il foglio della foto senza `data-send-once`.
+
+## 2026-09-27 (7) — I bottoni sono metallo bombato con il bordo tagliato e sei pixel, i riquadri tessere di mosaico piatte da quattro
+
+**Da dove viene.** Luca, 27/09: *«Nuova regola: tutti i bottoni cliccabili devono avere effetto
+metallico, superficie lievemente bombata, tridimensionalità e bordo tagliato con spessore di 6px con
+ombreggiatura e illuminazione coerente. I box non interagibili devono avere effetto metallico,
+superficie piatta stile tessera mosaico, bordo spessore 4px e ombreggiatura e illuminazione coerente.
+Applica»*. Dal 25/09 (23) i bottoni avevano la tessera dei riquadri, la stessa faccia e lo stesso
+fianco da quattro: un bottone e un riquadro si distinguevano solo dalla forma.
+
+**Cosa fa adesso.** Due materie, un gettone per ogni cosa, dichiarati una volta sola in `app.css` (quelli
+che leggono `--solid` su `*`, gli altri su `:root`, per tema):
+
+- **I riquadri** (`.card`, le caselle dei numeri `.metric`, le caselle dei fogli `.tile`, il pannello del
+  giorno `.next-planned`): `--metal-face` è **piatta** - la spazzolatura a 168 gradi e il colore del
+  riquadro, senza la fascia di luce dei primi 78 pixel e senza lo spegnimento del 17% verso il basso;
+  `--lift-edge` resta **quattro gradini fino a `4px 4px`** (80, 66, 54, 44% del colore in scuro; 93, 86,
+  80, 75 in chiaro). Le caselle avevano il fianco da tre (`--lift-edge-sm`) e passano a quattro: la
+  regola dice 4px per ogni riquadro che non si preme, e la differenza d'altezza con la carta la dice
+  l'ombra, `--shadow-tile` (nuova: era scritta a mano due volte per tema sotto `.metric` e `.tile`).
+- **I bottoni** (`button[class]`, `.btn`, `a.plan-new`, `a.last-session-open`, `.mic-fab`, pieni
+  nell'accento compresi): `--button-face` è **bombata**, una radiale col colmo di luce al 40% della
+  larghezza e al 22% dell'altezza (bianco al 16% in scuro, al 30% in chiaro) che si spegne verso i
+  bordi (nero al 16% in scuro, al 9% in chiaro), sopra la stessa spazzolatura e il `--solid` del
+  bottone; `--button-bevel` è **il bordo tagliato**, una faccetta chiara di due pixel in alto a
+  sinistra e una scura in basso a destra; `--button-edge` è **il fianco da sei gradini fino a `6px 6px`**
+  (64, 57, 51, 46, 42, 38% in scuro; 83, 80, 78, 76, 74, 72 in chiaro); `--shadow-button` l'ombra di una
+  cosa alta sei. In percentuale e non in pixel, al contrario della vecchia faccia: un bottone è alto 44 e
+  una bombatura è una frazione dell'oggetto.
+- **Una luce sola, in alto a sinistra.** `--edge-lit` prende il bordo alto *e quello sinistro* (era solo
+  l'alto); `--shadow-card`, `--shadow-tile` e `--shadow-button` cadono in basso *a destra* (erano solo in
+  basso, mentre il commento del foglio le diceva già «verso destra di un soffio»).
+- «Vedi dettagli attività» aveva una copia sua della materia, con la variante del tema chiaro: è uscita,
+  e il collegamento è nella lista della regola di tutti i bottoni.
+
+**Cosa resta com'era, di proposito.** Piatti: i segni (`+`, `×`, la penna: `.orb-x`), le voci di menu, i
+chip di scelta e i passi dei programmi («‹ Precedente», «Successiva ›»), le righe di elenco
+(`.record-tile`, collegamenti ma righe, con un filo). Con il fianco di prima: le colonne della
+settimana e le caselle dell'agenda (due pixel, larghe quaranta), l'allenamento in corso
+(`.running-workout`) e la carta dell'esercizio nel costruttore (tre pixel: si premono ma sono riquadri,
+non bottoni). La barra in basso ha la rampa sua, e il microfono dentro prende quella dei bottoni.
+
+**Il posto dei sei pixel.** Sono un'ombra e non occupano posto: non spostano niente, ma dove un bottone
+sta a meno di sei punti da una cosa sotto o a destra ci cadono sopra. Misurato nel browser su 24 pagine
+in GET, a 360 e a 390, nei due temi: cosa è disegnato nei sei punti, e quale antenato con `overflow` li
+taglia. Due casi: «Chiedi una settimana a Hybrx» era incollato a «Programma una seduta» (`.propose-card`
+ha dodici punti sotto), e la spunta del tracker, che era 52 più 4 per stare alta come le scatole da 56,
+è 50 più 6 (non vista resa: il tracker vuole un allenamento aperto). Nessun taglio, bersagli invariati.
+
+**Il testo si legge.** Il contrasto fra la scritta e la faccia bombata letto sui pixel resi, nei sette
+accenti e nei due temi, su 190 bottoni di `/programma`, `/diet` e `/programmazione`: il peggiore al
+quinto percentile è 5,07 (rosa scuro, «Porta il programma nel calendario»); volt e ice sopra. Con mono
+nel chiaro la vecchia fascia di luce faceva una striscia grigia sul pieno nero, e ora non c'è.
+
+**Le prove.** `ButtonDominoStyleTest` chiede alla cascata (`Cascade`, nei due temi, con la catena vera)
+la faccia e le ombre di otto bottoni, i sei gradini, la radiale, il taglio, la direzione delle ombre, e
+che bottone e riquadro non abbiano lo stesso spessore; `DominoTileStyleTest` lo stesso per carta,
+casella dei numeri e casella del foglio, la faccia piatta e il filo in alto a sinistra. Rosse sul foglio
+di prima, verdi su questo. *Da chiedere a Luca*: se l'allenamento in corso e la carta dell'esercizio,
+che si premono, debbano diventare bottoni da sei; se il pannello del giorno debba prendere il metallo
+invece della velatura dell'accento; se i passi «Precedente/Successiva» restino piatti.

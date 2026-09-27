@@ -61,18 +61,20 @@ class TheTrackerTakesAFingerTest {
     private static final String TICK = "\\.plan-tick(?![\\w-])";
 
     @Test
-    @DisplayName("la spunta e' alta come le scatole: faccia 52 e fianco 4, e nessuna regola la riabbassa")
+    @DisplayName("la spunta e' alta come le scatole: faccia 50 e fianco 6, e nessuna regola la riabbassa")
     void theTickIsAsTallAsTheBoxes() throws IOException {
         String sheet = css();
         List<String> tick = rules(sheet, TICK);
-        assertThat(tick).anyMatch(r -> r.contains("height: 52px") && r.contains("align-self: start"));
+        // 50 e non 52 dal 27/09: il fianco dei bottoni e' passato da quattro a sei, e la spunta resta
+        // alta 56 come la scatola accanto, fianco compreso.
+        assertThat(tick).anyMatch(r -> r.contains("height: 50px") && r.contains("align-self: start"));
         for (String rule : tick) {
             // Ogni grafia dell'altezza: max-height e block-size la riabbassavano in silenzio (verifica
             // delle prove, V22: «max-height: 44px» era verde).
             Matcher height = Pattern.compile("(?<![\\w-])(?:min-|max-)?(?:height|block-size):\\s*(\\d+)px")
                     .matcher(rule);
             while (height.find()) {
-                assertThat(Integer.parseInt(height.group(1))).as(rule).isGreaterThanOrEqualTo(52);
+                assertThat(Integer.parseInt(height.group(1))).as(rule).isGreaterThanOrEqualTo(50);
             }
         }
         assertThat(rules(sheet, "\\.session-grid-kg(?![\\w-])"))

@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -19,6 +20,11 @@ import org.junit.jupiter.api.Test;
  * domino, 4px di spessore, illuminazione e ombre realistiche, le card devono essere tutte così,
  * mettilo come regola"</i>. La regola a parole sta in {@code CLAUDE.md}; questa è la metà che non
  * si può dimenticare.
+ *
+ * <p><b>E dal 27/09 la tessera dei riquadri è di mosaico</b> (Luca): <i>«I box non interagibili devono
+ * avere effetto metallico, superficie piatta stile tessera mosaico, bordo spessore 4px e ombreggiatura
+ * e illuminazione coerente»</i>. La faccia è piatta; bombata e con sei pixel di fianco è quella dei
+ * bottoni ({@code ButtonDominoStyleTest}), perché un riquadro non si preme.
  *
  * <p>La macchina c'era già — {@code --metal-face}, {@code --lift-edge}, {@code --edge-lit},
  * {@code --shadow-card} — e non si vedeva: la faccia della carta era {@code --surface-2}
@@ -43,18 +49,76 @@ class DominoTileStyleTest {
         return Files.readString(CSS, StandardCharsets.UTF_8);
     }
 
-    @Test
-    @DisplayName("la carta è una tessera: faccia, spessore, filo di luce e ombra")
-    void theCardIsATile() throws IOException {
-        String regola = regola(css(), ".card {");
+    /** I riquadri che non si premono: la carta, le caselle dei numeri, le caselle di un foglio. */
+    private static final List<List<Cascade.El>> RIQUADRI = List.of(
+            Cascade.chain("html", "body", "main.app-shell", "section.card"),
+            Cascade.chain("html", "body", "main.app-shell", "div.card", "div.metric-grid", "div.metric"),
+            Cascade.chain("html", "body", "main.app-shell", "dialog.checkin-dialog", "div.tiles", "div.tile"));
 
-        assertThat(regola)
-                .as("la faccia metallica")
-                .contains("background: var(--metal-face)")
-                .as("il filo di luce sul bordo alto, il fianco e l'ombra, in quest'ordine")
-                .contains("box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card)")
-                .as("e un --solid suo, altrimenti faccia e fianco leggono quello della pagina")
-                .contains("--solid:");
+    /**
+     * La carta, la casella dei numeri e la casella di un foglio sono tessere di mosaico: faccia metallica
+     * piatta, il filo di luce, il fianco da quattro e l'ombra - chiesto alla cascata, nei due temi, perché
+     * una regola scritta dopo, o una del tema chiaro, che rimette il fianco da tre resterebbe invisibile a
+     * una prova che cerca «una regola con…». Le caselle avevano il fianco da tre ({@code --lift-edge-sm})
+     * fino al 27/09: <i>«I box non interagibili devono avere effetto metallico, superficie piatta stile
+     * tessera mosaico, bordo spessore 4px»</i>.
+     */
+    @Test
+    @DisplayName("ogni riquadro è una tessera: faccia piatta, filo di luce, fianco da 4px e ombra, nei due temi")
+    void theCardIsATile() throws IOException {
+        Cascade dark = Cascade.app();
+        Cascade light = ButtonDominoStyleTest.light();
+        for (List<Cascade.El> riquadro : RIQUADRI) {
+            for (boolean chiaro : new boolean[] {false, true}) {
+                Cascade sheet = chiaro ? light : dark;
+                List<Cascade.El> chain = chiaro ? ButtonDominoStyleTest.inLight(riquadro) : riquadro;
+                String dove = riquadro.get(riquadro.size() - 1) + (chiaro ? " in chiaro" : " in scuro");
+
+                assertThat(sheet.winner(chain, "background", Cascade.Context.PHONE).value())
+                        .as("la faccia metallica di %s", dove).isEqualTo("var(--metal-face)");
+                Cascade.Winner ombre = sheet.winner(chain, "box-shadow", Cascade.Context.PHONE);
+                assertThat(ombre.value().replaceAll("\\s+", " "))
+                        .as("il filo di luce, il fianco da quattro e l'ombra, in quest'ordine: %s (vince «%s»)",
+                                dove, ombre.selector())
+                        .startsWith("var(--edge-lit), var(--lift-edge),")
+                        .doesNotContain("--lift-edge-")
+                        .doesNotContain("--button-");
+                assertThat(sheet.inherited(chain, "--solid", Cascade.Context.PHONE))
+                        .as("un --solid suo, altrimenti faccia e fianco leggono quello della pagina: %s", dove)
+                        .isNotNull();
+            }
+        }
+    }
+
+    /**
+     * Piatta, stile tessera di mosaico: la faccia non si spegne più verso il basso e non ha una fascia di
+     * luce. Resta la spazzolatura, che è il metallo, e sotto il colore del riquadro. La bombatura è dei
+     * bottoni: una faccia che si volta dice «premimi», e un riquadro non si preme.
+     */
+    @Test
+    @DisplayName("la faccia dei riquadri è piatta: spazzolata, senza fascia di luce né spegnimento")
+    void theBoxFaceIsFlat() throws IOException {
+        String css = css();
+        for (boolean light : new boolean[] {false, true}) {
+            String faccia = ButtonDominoStyleTest.token(ButtonDominoStyleTest.perElementBlock(css, light), "--metal-face");
+            assertThat(faccia).as("metallo: la spazzolatura").contains("repeating-linear-gradient(");
+            assertThat(faccia).as("nessuna bombatura").doesNotContain("radial-gradient(");
+            assertThat(faccia.split("(?<!repeating-)linear-gradient\\(", -1).length - 1)
+                    .as("una sola sfumatura lineare, il colore pieno: niente fascia di luce né spegnimento in «%s»", faccia)
+                    .isEqualTo(1);
+            assertThat(faccia).endsWith("linear-gradient(var(--solid), var(--solid))");
+        }
+    }
+
+    /** Il filo di luce prende il bordo alto e quello sinistro: la luce viene da lì, come per il taglio dei bottoni. */
+    @Test
+    @DisplayName("il filo di luce prende il bordo alto e quello sinistro, nei due temi")
+    void theLitEdgeFacesTheLight() throws IOException {
+        String css = css();
+        for (boolean light : new boolean[] {false, true}) {
+            assertThat(ButtonDominoStyleTest.token(ButtonDominoStyleTest.rootBlock(css, light), "--edge-lit"))
+                    .startsWith("inset 1px 1px 0 rgba(255, 255, 255,");
+        }
     }
 
     /**

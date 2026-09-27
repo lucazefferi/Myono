@@ -92,21 +92,24 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
      * (25/09).
      *
      * <p>Era nata come eccezione alla regola dei bottoni piatti, e lo stesso giorno è diventata la
-     * regola di tutti ({@code ButtonDominoStyleTest}). Qui si tiene la sua forma; se è quella giusta
-     * lo dice il rendering, guardato nei due temi.
+     * regola di tutti. Dal 27/09 i bottoni sono metallo bombato con il bordo tagliato e sei pixel di
+     * fianco (<i>«tutti i bottoni cliccabili»</i>, Luca), e la porta è uno di loro: la sua materia la
+     * disegna la regola di casa, che la nomina ({@code ButtonDominoStyleTest} la chiede alla cascata,
+     * nei due temi). Qui si tiene la sua forma; se è quella giusta lo dice il rendering.
      */
     @Test
-    @DisplayName("e la porta e' una tessera da 4px con il triangolino a destra")
+    @DisplayName("e la porta e' un bottone della casa, alto 44, con il triangolino a destra")
     void theWayInIsATile() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"),
                 StandardCharsets.UTF_8);
+        String house = css.substring(0, css.indexOf("background: var(--button-face)"));
+        assertThat(house.substring(house.lastIndexOf('}') + 1))
+                .as("la regola di tutti i bottoni nomina la porta")
+                .containsPattern("(?m)^a\\.last-session-open,?$");
         assertThat(rule(css, ".last-session-open {"))
-                .as("un --solid suo, altrimenti faccia e fianco leggono quello della pagina")
-                .contains("--solid:")
-                .contains("background: var(--metal-face)")
-                .as("il filo di luce, il fianco da quattro pixel (non quello da tre delle caselle)")
-                .contains("var(--edge-lit)")
-                .containsPattern("var\\(--lift-edge\\)")
+                .as("e la regola sua non ridisegna la materia: una seconda copia resterebbe indietro")
+                .doesNotContain("background:")
+                .doesNotContain("box-shadow:")
                 .contains("min-height: 44px");
         assertThat(rule(css, ".last-session-open::after {"))
                 .as("un triangolo pieno, dopo il testo, col vertice a destra: il lato sinistro pieno"
