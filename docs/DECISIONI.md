@@ -23772,7 +23772,10 @@ la regola della sola carta non serve più. Condividi, grafici e la penna restano
 illuminazione ed ombre ed effetto metallico, ma piatto non bombato. È un test per vedere come viene e nel caso
 implementare a tutto»*: le colonne della settimana (`.week-day`) e le righe delle date hanno un fianco da un pixel
 (`--lift-edge-1`); la casella del giorno di una data è una tessera di metallo piatto con il fianco da due. Solo lì,
-finché Luca non dice di estenderla.
+finché Luca non dice di estenderla. Poi, la sera stessa: *«Bordi 1px e metallo sui box date in home estendilo a tutto. […] le tessere dei giorni
+della settimana dagli 2px di spessore, ombre e luci senza effetto metallico»*: ogni riga (`.record-tile`) ha il fianco
+da un pixel e l'ombra corta, ogni casella di una data (`.record-ico-day`) è metallo piatto da due; le colonne della
+settimana (home e agenda) tornano a due pixel, con il filo di luce e l'ombra, e la faccia senza luce.
 
 ## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 

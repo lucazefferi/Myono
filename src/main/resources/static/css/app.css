@@ -9888,9 +9888,10 @@ body.is-dragging-session * {
   /* Dichiarata qui e non su :root: le composite che la leggono sono dichiarate su "*" apposta,
      perche' un var() dentro una custom property si risolve dove la property e' DICHIARATA. */
   --solid: var(--field);
-  /* Senza la luce del metallo, come la colonna della home (27/09, --plain-face). */
+  /* Senza la luce del metallo, come la colonna della home (27/09, --plain-face); due pixel con il filo di luce
+     e l'ombra, come lei. */
   background: var(--plain-face);
-  box-shadow: var(--lift-edge-xs), 0 1px 2px rgba(0, 0, 0, .20);
+  box-shadow: var(--edge-lit), var(--lift-edge-xs), 0 1px 2px rgba(0, 0, 0, .20);
 }
 .agenda-day-today { border-color: var(--accent); }
 
@@ -11406,9 +11407,10 @@ body.is-dragging-session * {
   /* Senza la luce del metallo (27/09, --plain-face): la colonna e' larga una quarantina, piu' corta
      della fascia di luce, che cadeva sul nome del giorno - il «DOM» di oggi nel rosa da 4,2 a 3,6. */
   background: var(--plain-face);
-  /* Un pixel (prova del 27/09 sera, Luca: «Dai 1px di spessore a questi riquadri»): era due, e prima
-     ancora quattro - uno spessore da quattro su una colonna larga una quarantina era un cuneo. */
-  box-shadow: var(--lift-edge-1), 0 1px 2px rgba(0, 0, 0, .20);
+  /* Due pixel, il filo di luce e l'ombra, senza la luce del metallo sulla faccia (Luca, 27/09: «le tessere
+     dei giorni della settimana dagli 2px di spessore, ombre e luci senza effetto metallico»; la prova da un
+     pixel della sera stessa e' superata). */
+  box-shadow: var(--edge-lit), var(--lift-edge-xs), 0 1px 2px rgba(0, 0, 0, .20);
 }
 
 /* ---------- il giorno in cui c'e' una gara, un test, un rientro, un intervento ----------
@@ -15003,6 +15005,10 @@ button.plan-create-remove-exercise.badge-delete {
   padding: 12px 14px;
   border: 1px solid var(--line-soft);
   border-radius: 12px;
+  /* Un fianco da un pixel e un'ombra corta su ogni riga (Luca, 27/09: la prova sulle date della home, poi
+     «Bordi 1px e metallo sui box date in home estendilo a tutto»). */
+  --solid: var(--surface);
+  box-shadow: var(--lift-edge-1), 0 1px 2px rgba(0, 0, 0, .18);
 }
 .record-tile:first-child { margin-top: 0; }
 /* Il bersaglio e' la tessera intera: su un telefono un'icona da venti pixel e' il modo di mancare
@@ -15131,23 +15137,13 @@ button.plan-create-remove-exercise.badge-delete {
   gap: 0;
   color: var(--ink);
   line-height: 1;
-}
-.record-ico-day > b { font-size: 16px; font-weight: 700; }
-/* PROVA (Luca, 27/09 sera, su una foto della settimana della home): «Dai 1px di spessore a questi riquadri, la
-   data deve avere 2px con spessore, illuminazione ed ombre ed effetto metallico, ma piatto non bombato. È un
-   test per vedere come viene e nel caso implementare a tutto». Le colonne della settimana (.week-day) e le
-   righe delle date prendono un fianco da un pixel; la casella del giorno e' una tessera di metallo piatto,
-   come le carte: la faccia con la luce, il filo in alto a sinistra, il fianco da due, l'ombra corta. Il
-   giorno di oggi tiene la sua velatura. */
-.record-tile.event-row {
-  --solid: var(--surface);
-  box-shadow: var(--lift-edge-1), 0 1px 2px rgba(0, 0, 0, .18);
-}
-.event-row:not(.event-row-today) .record-ico-day {
+  /* Una tessera di metallo piatto con il fianco da due, ovunque ci sia una data (27/09: «estendilo a tutto»).
+     Il giorno di oggi tiene la sua velatura (.event-row-today .record-ico-day, piu' specifica). */
   --solid: var(--field);
   background: var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
+.record-ico-day > b { font-size: 16px; font-weight: 700; }
 /* Con l'anno sotto (una data che non e' di quest'anno) le tre righe devono stare nei 40 punti: il
    giorno scende di un punto. */
 .record-ico-day:has(> span + span) > b { font-size: 14px; }
