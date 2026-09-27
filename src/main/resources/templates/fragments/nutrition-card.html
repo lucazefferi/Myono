@@ -7,7 +7,12 @@
   esteso in homepage»): this fragment, filled by the same NutritionCardModel, so the two pages cannot say
   two numbers. `foodPage` is the page it is on (/dashboard or /diet): its links, the X of its sheets and
   its forms without a script go back there. Above it, on the home, the row `door` (at the foot of this
-  file): the way to /diet, and the + that opens the meal sheet.
+  file): the way to /diet.
+
+  A MEAL IS LOGGED IN TWO SHAPES OF ONE FORM (`mealForm`): on the home a fold at the foot of the card of the
+  figures, «+ Registra un pasto», opening in place as it did before the taglio (Luca, 27/09: «Registra un
+  pasto deve rimanere in home col monitor come era prima»); on /diet the sheet from the bottom, opened by
+  the command at the top of the page. One page, one shape: the home has no meal sheet, /diet no fold.
 
   A fragment because every action on it answers twice - the container alone for HTMX, swapped in place,
   and a redirect for a plain form post - and both have to render the same thing. What the container
@@ -16,9 +21,9 @@
   THE HEAD AND THE FOUR BARS ARE THE ONES OF BEFORE, class for class: four written requests on the head
   (the figure on the title's line, "NUM/valore obiettivo", the invisible line in the middle, further to the
   right) and Davide's on the bars, their colours and the orange past the target. What changed is around
-  them: no fold (on its own page the monitor is the content), no «Cosa mangiare oggi?» (it pointed at
-  the page it is now on), and every thing written here is written in a sheet from the bottom - a meal,
-  the correction of one, the targets, the week before.
+  them: no fold around it (on its own page the monitor is the content), no «Cosa mangiare oggi?» (it
+  pointed at the page it is now on), and the rest of what is written here is written in a sheet from the
+  bottom - the correction of a meal, the targets, the week before; a meal too, on /diet.
 
   The four bar colours are the one place in the application where an icon is not monochrome.
   Calories, carbohydrate, protein and fat are four quantities read at a glance, and a colour tells
@@ -33,7 +38,8 @@
   looked for a button INSIDE the card's first element and found none - an error in the console on every
   visit, and nothing switched off while sending. Each sheet's form says what it switches off itself.
 */-->
-<div th:fragment="nutritionCard" id="nutrition" class="nutrition-page">
+<div th:fragment="nutritionCard" id="nutrition" class="nutrition-page"
+     th:with="mealFold=${nutritionEstimateAvailable and foodPage == '/dashboard'}">
     <section class="card nutrition-today">
         <!--/* In cima alla carta solo un rifiuto che non ha un foglio suo (la X non ne ha): quelli del
              pasto, di una correzione e degli obiettivi si leggono dentro al foglio che li ha fatti. */-->
@@ -248,6 +254,41 @@
                 </span>
             </li>
         </ul>
+
+        <!--/*
+          ---------- log a meal, behind a "+": on the home ----------
+
+          Back where it was before the taglio 6, at the foot of the card of the figures (Luca, 27/09:
+          «Registra un pasto deve rimanere in home col monitor come era prima, al massimo migliora un po la
+          grafica basandoti sulle nuove grafiche»). From 26/09 the home opened a sheet from the + of the
+          «Alimentazione» row: that + is gone, two ways of the same thing a hand apart.
+
+          A <details> and not a sheet, as it was: the four bars and a "+", the logging out of the way until it
+          is wanted, opening in place with no JavaScript and no second behaviour without it. The row of the
+          house: the + drawn with two bars, 44 high.
+
+          OPEN BY ITSELF WHEN THERE IS SOMETHING TO READ: a refused meal (without a script from the flash -
+          openSheet is the refusal's sheet; with one the sentence lands in #pasto-error of the fold, which is
+          open and is not swapped) and the coach's sentence about the plate just logged, which on the home is
+          here, under the form, and not above the meals: a reply inside something the athlete has to reopen is
+          a reply nobody sees. `?pasto` opens it too - an address of before, or a refusal's way back.
+        */-->
+        <details class="meal-log" id="pasto" th:if="${mealFold}"
+                 th:attr="open=${openSheet == 'pasto' or nutritionAdvice != null} ? 'open' : null">
+            <summary>
+                <!--/* Empty on purpose: the + is drawn by the stylesheet with the bars of the house, and it
+                     becomes a − when the fold is open. */-->
+                <span class="meal-log-plus" aria-hidden="true"></span>
+                <span th:text="#{nutrition.log.heading}">Log a meal</span>
+            </summary>
+            <th:block th:replace="~{fragments/nutrition-card :: mealForm(true)}"></th:block>
+            <!--/* What the coach made of the meal just logged: on the swap that logged it, or in the flash of
+                 the redirect, and gone at the next load. Under the form, where the athlete is looking when
+                 the wait ends. */-->
+            <p class="meal-advice" data-arrive-here th:if="${nutritionAdvice}" th:text="${nutritionAdvice}">
+                Good plate: high in protein, low in fat.
+            </p>
+        </details>
     </section>
 
     <!--/*
@@ -276,13 +317,15 @@
       no macros on them, whatever the mock drew), the calories on the right, and the X beside the link.
       The row opens its correction sheet.
 
-      The coach's sentence about the meal just logged sits above the list, where the athlete looks after
-      the sheet closes, and the page brings it into view after the swap (app.js, data-arrive-here on
-      #nutrition). It is not stored: it is about the plate in front of them, for as long as they look.
+      The coach's sentence about the meal just logged sits above the list on /diet, where the athlete looks
+      after the sheet closes, and the page brings it into view after the swap (app.js, data-arrive-here on
+      #nutrition); on the home it is in the meal's fold, at the foot of the figures. It is not stored: it is
+      about the plate in front of them, for as long as they look.
     */-->
     <section class="nutrition-meals" id="pasti">
         <h2 class="page-section-h" th:text="#{nutrition.meals.heading}">Today's meals</h2>
-        <p class="meal-advice" data-arrive-here th:if="${nutritionAdvice}" th:text="${nutritionAdvice}">
+        <p class="meal-advice" data-arrive-here th:if="${nutritionAdvice != null and !mealFold}"
+           th:text="${nutritionAdvice}">
             Good plate: high in protein, low in fat.
         </p>
         <div class="card meal-card" th:unless="${nutrition.isEmpty()}">
@@ -309,9 +352,9 @@
                 </ul>
             </details>
         </div>
-        <!--/* Nothing yet: with the model, the command is at the top of /diet, and on the home it is the + of
-             the «Alimentazione» row just above (the home said «in cima alla pagina», where there is none,
-             27/09); without it, the page already says why there is none, and this does not name one. */-->
+        <!--/* Nothing yet: with the model, the command is at the top of /diet, and on the home it is «Registra
+             un pasto» at the foot of the figures just above (the home said «in cima alla pagina», where there
+             is none, 27/09); without it, the page already says why there is none, and this does not name one. */-->
         <p class="muted nutrition-meals-empty" th:if="${nutrition.isEmpty()}"
            th:text="${!nutritionEstimateAvailable} ? #{nutrition.meals.none}
                     : (${foodPage == '/dashboard'} ? #{nutrition.meals.empty.home} : #{nutrition.meals.empty})">
@@ -358,8 +401,12 @@
         </ul>
     </section>
 
-    <!--/* ---------- the sheets, inside the container: a swap that went through draws them closed ---------- */-->
-    <th:block th:replace="~{fragments/nutrition-card :: mealSheet}"></th:block>
+    <!--/* ---------- the sheets, inside the container: a swap that went through draws them closed ----------
+         The meal's only on /diet: on the home a meal is logged in the fold of the monitor. The condition on a
+         block around the inclusion, not on its tag (FragmentPrecedenceTest). */-->
+    <th:block th:unless="${mealFold}">
+        <th:block th:replace="~{fragments/nutrition-card :: mealSheet}"></th:block>
+    </th:block>
 
     <th:block th:each="entry : ${nutrition.entries()}">
         <th:block th:replace="~{fragments/nutrition-card :: fixSheet}"></th:block>
@@ -474,108 +521,136 @@
 
 
 <!--/*
-  ---------- the meal sheet (15b) ----------
+  ---------- the meal sheet (15b), on /diet ----------
 
-  One field and a photograph, as before: the words of the meal, the camera beside them, the photo named
-  in the field's placeholder with its X ("quando carico una foto questa deve apparire nel box di testo",
-  "una piccola X grigia affianco"), not the mock's Scrivi/Fotografa segments, and no figures typed by hand
-  (Davide: "i macro deve poi ricalcolarli lui"). Two saves at the foot: «Registra», and «Analizza foto»,
-  which takes its place when a photo is chosen - the script shows one and hides the other, and without
-  it «Registra» sends the photo too.
-
-  Drawn inside the container, on /diet and on the home: a meal logged from the home goes back to the home
-  (back, from foodPage, which NutritionController reads from a closed list). The attente switches off
-  both saves: htmx's "find" is one element, and with a photo the first one is hidden
-  (critica della pagina, E2: a second tap would be a second paid estimate).
-
-  A refusal with a script does not swap the sheet: the sentence arrives in #pasto-error, and what was
-  typed and the photo stay. Without a script the sheet comes back open with the words in the field
-  (mealTyped), and says the photo has to be chosen again.
+  The sheet from the bottom, opened by «Aggiungi un pasto» at the top of /diet (or by ?pasto without a
+  script), with the one meal form inside (`mealForm`, below). On the home the same form is in the fold of
+  the monitor since 27/09, and the home draws no sheet.
 */-->
 <dialog th:fragment="mealSheet" class="checkin-dialog" id="pasto" th:if="${nutritionEstimateAvailable}"
-        th:with="apre=${openSheet == 'pasto'}, refused=${nutritionSheet == 'pasto'}"
+        th:with="apre=${openSheet == 'pasto'}"
         th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                  data-sheet-autoopen-drop=${apre} ? 'pasto' : null, aria-label=#{nutrition.log.heading}">
-    <form class="checkin-form meal-form" th:action="@{/nutrition}" method="post"
-          enctype="multipart/form-data"
-          th:hx-post="@{/nutrition}" hx-encoding="multipart/form-data"
-          hx-target="#nutrition"
-          hx-swap="outerHTML" hx-disabled-elt="find .meal-log-save, find .meal-analyse"
-          hx-indicator="#meal-status">
-        <input type="hidden" name="back" th:value="${foodPage}">
-        <header class="checkin-dialog-head">
-            <div>
-                <p class="eyebrow" th:text="#{nutrition.log.eyebrow}">Today</p>
-                <h2 th:text="#{nutrition.log.heading}">Log a meal</h2>
-            </div>
-            <a class="orb-x" data-sheet-close th:href="@{${foodPage}}"
-               th:attr="aria-label=#{records.edit.close}">
-                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-            </a>
-        </header>
-        <div class="record-sheet-body">
-            <div id="pasto-error">
-                <p class="alert alert-error" data-arrive-here th:if="${refused}"
-                   th:text="#{${nutritionError}}">That could not be read.</p>
-                <p class="alert alert-error" th:if="${refused and photoAgain == true}"
-                   th:text="#{nutrition.log.photoAgain}">The photo has to be chosen again.</p>
-            </div>
-            <!--/* One row: the camera, then the words. A label wrapping a hidden file input, so tapping
-                 the square opens the camera with no script at all; data-chosen-name is where app.js
-                 writes the photo's name - in the placeholder, never in the value, because the value
-                 travels to the model as what the athlete said they ate. */-->
-            <div class="meal-row-fields">
-                <label class="meal-photo" for="meal-photo" th:attr="aria-label=#{nutrition.log.photo}">
-                    <input type="file" id="meal-photo" name="photo" accept="image/*" multiple>
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-                         aria-hidden="true">
-                        <path d="M3 8.5A2 2 0 0 1 5 6.5h1.6l1-1.6h4.8l1 1.6H15a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                        <circle cx="10" cy="12.5" r="3"/><path d="M19 9h2M20 8v2"/>
-                    </svg>
-                </label>
-                <span class="meal-field">
-                    <input type="text" name="meal" th:maxlength="${T(app.hybrx.dto.TextLimits).MEAL_TEXT}"
-                           autocomplete="off" data-chosen-name
-                           th:value="${refused ? mealTyped : null}"
-                           th:attr="placeholder=#{nutrition.log.placeholder},aria-label=#{nutrition.log.placeholder},data-many=#{photo.chosen.many}">
-                    <!--/* The way out of the photo, inside the box that names it; type="button", or it
-                         would send the meal instead of dropping the photo. */-->
-                    <button type="button" class="meal-photo-clear" data-chosen-clear hidden
-                            th:attr="aria-label=#{nutrition.log.photo.clear}">
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
-                             stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                             aria-hidden="true">
-                            <path d="M6 6l12 12M18 6L6 18"/>
-                        </svg>
-                    </button>
-                </span>
-            </div>
-            <p class="muted meal-help" th:text="#{nutrition.log.help}">With amounts, even by eye.</p>
-            <!--/* What logging a meal costs, said where it is spent - with the two ways to spend less. */-->
-            <p class="muted nutrition-cost" th:text="#{nutrition.log.cost}">
-                Each meal logged uses one AI interaction.
-            </p>
-            <p class="magic-fill-status htmx-indicator waiting-wrap" id="meal-status">
-                <th:block th:replace="~{fragments/waiting :: wait('fork', #{nutrition.log.estimating})}"></th:block>
-            </p>
-        </div>
-        <div class="checkin-save-row">
-            <button class="btn btn-primary checkin-submit meal-log-save" type="submit" data-sheet-save
-                    th:attr="data-saving-label=#{records.saving},data-idle-label=#{nutrition.log.send}">
-                <span data-sheet-save-label th:text="#{nutrition.log.send}">Log</span>
-                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
-            </button>
-            <!--/* What to do with the photograph just chosen: "Analizza foto" takes the place of
-                 "Registra" once a file is picked (the same handler that prints the file's name). */-->
-            <button class="btn btn-primary checkin-submit meal-analyse" type="submit" hidden data-sheet-save
-                    th:attr="data-saving-label=#{records.saving},data-idle-label=#{nutrition.log.analyse}">
-                <span data-sheet-save-label th:text="#{nutrition.log.analyse}">Analyse photo</span>
-                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
-            </button>
-        </div>
-    </form>
+    <th:block th:replace="~{fragments/nutrition-card :: mealForm(false)}"></th:block>
 </dialog>
+
+
+<!--/*
+  ---------- the meal form: one, for the fold on the home and the sheet on /diet ----------
+
+  Two shapes of one form (27/09), because two copies of it are two forms that will disagree within a month:
+  the photo, its name in the placeholder, the grey X, the limit of the words, what htmx swaps and the waiting.
+  `folded` is the fold of the home: one row - the camera, the words, the send arrow - and «Analizza foto»
+  under it; otherwise the sheet of /diet: its head with the X, the camera and the words, and two saves in the
+  bar at the foot.
+
+  One field and a photograph: the words of the meal, the camera beside them, the photo named in the field's
+  placeholder with its X ("quando carico una foto questa deve apparire nel box di testo", "una piccola X grigia
+  affianco"), not the mock's Scrivi/Fotografa segments, and no figures typed by hand (Davide: "i macro deve poi
+  ricalcolarli lui"). «Analizza foto» appears when a photo is chosen (app.js, the same handler that writes the
+  name): in the sheet it takes the place of «Registra»; in the fold the arrow stays, and it is the row under.
+  Without a script neither moves, and the arrow or «Registra» sends the photo too.
+
+  hx-encoding is required for the photo to travel at all: without it htmx would url-encode the form and send
+  the filename instead of the image. A meal goes back to the page it came from (back, from foodPage, read by
+  NutritionController from a closed list). The waiting switches off every submit of the shape: htmx's "find"
+  is one element, and with a photo the first one may be hidden (critica della pagina, E2: a second tap would
+  be a second paid estimate).
+
+  A refusal with a script does not swap the form: the sentence arrives in #pasto-error, and what was typed and
+  the photo stay. Without a script the page comes back with the sheet or the fold open, the words in the field
+  (mealTyped), and says the photo has to be chosen again.
+*/-->
+<form th:fragment="mealForm(folded)" th:class="${folded} ? 'meal-form' : 'checkin-form meal-form'"
+      th:with="refused=${nutritionSheet == 'pasto'}"
+      th:action="@{/nutrition}" method="post" enctype="multipart/form-data"
+      th:hx-post="@{/nutrition}" hx-encoding="multipart/form-data" hx-target="#nutrition" hx-swap="outerHTML"
+      th:hx-disabled-elt="${folded} ? 'find .meal-send, find .meal-analyse' : 'find .meal-log-save, find .meal-analyse'"
+      hx-indicator="#meal-status">
+    <input type="hidden" name="back" th:value="${foodPage}">
+    <header class="checkin-dialog-head" th:unless="${folded}">
+        <div>
+            <p class="eyebrow" th:text="#{nutrition.log.eyebrow}">Today</p>
+            <h2 th:text="#{nutrition.log.heading}">Log a meal</h2>
+        </div>
+        <a class="orb-x" data-sheet-close th:href="@{${foodPage}}"
+           th:attr="aria-label=#{records.edit.close}">
+            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+        </a>
+    </header>
+    <div th:class="${folded} ? 'meal-log-body' : 'record-sheet-body'">
+        <div id="pasto-error">
+            <p class="alert alert-error" data-arrive-here th:if="${refused}"
+               th:text="#{${nutritionError}}">That could not be read.</p>
+            <p class="alert alert-error" th:if="${refused and photoAgain == true}"
+               th:text="#{nutrition.log.photoAgain}">The photo has to be chosen again.</p>
+        </div>
+        <!--/* One row: the camera, the words, and in the fold the arrow. A label wrapping a hidden file input,
+             so tapping the square opens the camera with no script at all; data-chosen-name is where app.js
+             writes the photo's name - in the placeholder, never in the value, because the value travels to the
+             model as what the athlete said they ate. */-->
+        <div class="meal-row-fields">
+            <label class="meal-photo" for="meal-photo" th:attr="aria-label=#{nutrition.log.photo}">
+                <input type="file" id="meal-photo" name="photo" accept="image/*" multiple>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M3 8.5A2 2 0 0 1 5 6.5h1.6l1-1.6h4.8l1 1.6H15a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <circle cx="10" cy="12.5" r="3"/><path d="M19 9h2M20 8v2"/>
+                </svg>
+            </label>
+            <span class="meal-field">
+                <input type="text" name="meal" th:maxlength="${T(app.hybrx.dto.TextLimits).MEAL_TEXT}"
+                       autocomplete="off" data-chosen-name
+                       th:value="${refused ? mealTyped : null}"
+                       th:attr="placeholder=#{nutrition.log.placeholder},aria-label=#{nutrition.log.placeholder},data-many=#{photo.chosen.many}">
+                <!--/* The way out of the photo, inside the box that names it; type="button", or it would send
+                     the meal instead of dropping the photo. */-->
+                <button type="button" class="meal-photo-clear" data-chosen-clear hidden
+                        th:attr="aria-label=#{nutrition.log.photo.clear}">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
+                         stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                         aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18"/>
+                    </svg>
+                </button>
+            </span>
+            <button class="meal-send" type="submit" th:if="${folded}" th:attr="aria-label=#{nutrition.log.send}">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M5 12h13M12 5.5 18.5 12 12 18.5"/>
+                </svg>
+            </button>
+        </div>
+        <!--/* What to do with the photograph just chosen, in the fold: the arrow beside an empty field does not
+             read as "now analyse this" (reported with a screenshot, before the taglio). */-->
+        <button class="btn btn-primary meal-analyse" type="submit" hidden th:if="${folded}"
+                th:text="#{nutrition.log.analyse}">Analyse photo</button>
+        <p class="muted meal-help" th:text="#{nutrition.log.help}">With amounts, even by eye.</p>
+        <!--/* What logging a meal costs, said where it is spent - with the two ways to spend less. */-->
+        <p class="muted nutrition-cost" th:text="#{nutrition.log.cost}">
+            Each meal logged uses one AI interaction.
+        </p>
+        <p class="magic-fill-status htmx-indicator waiting-wrap" id="meal-status">
+            <th:block th:replace="~{fragments/waiting :: wait('fork', #{nutrition.log.estimating})}"></th:block>
+        </p>
+    </div>
+    <div class="checkin-save-row" th:unless="${folded}">
+        <button class="btn btn-primary checkin-submit meal-log-save" type="submit" data-sheet-save
+                th:attr="data-saving-label=#{records.saving},data-idle-label=#{nutrition.log.send}">
+            <span data-sheet-save-label th:text="#{nutrition.log.send}">Log</span>
+            <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+        </button>
+        <!--/* What to do with the photograph just chosen: "Analizza foto" takes the place of "Registra" once
+             a file is picked (the same handler that prints the file's name). */-->
+        <button class="btn btn-primary checkin-submit meal-analyse" type="submit" hidden data-sheet-save
+                th:attr="data-saving-label=#{records.saving},data-idle-label=#{nutrition.log.analyse}">
+            <span data-sheet-save-label th:text="#{nutrition.log.analyse}">Analyse photo</span>
+            <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+        </button>
+    </div>
+</form>
 
 
 <!--/*
@@ -683,30 +758,25 @@
   ---------- the row above the monitor, on the home ----------
 
   The home draws the monitor whole since 27/09, and above it this row: «Alimentazione», which goes to
-  /diet - the plan of the nutritionist is there and only there - and the + that opens the meal sheet of
-  the monitor right here (on /diet that command is «Aggiungi un pasto» under the title). From 26/09 to
-  27/09 it was the whole of the food on the home, a door with the figure of the head of /diet; the figure
-  is not here any more, because the monitor right under it says it, large: the same number twice, a
-  hand's width apart, is the defect this card has already had once.
+  /diet - the plan of the nutritionist is there and only there. From 26/09 to 27/09 it was the whole of
+  the food on the home, a door with the figure of the head of /diet; the figure is not here any more,
+  because the monitor right under it says it, large: the same number twice, a hand's width apart, is the
+  defect this card has already had once. And since 27/09 no + either: it opened the meal sheet, and a meal
+  is logged again in the fold at the foot of the monitor (Luca: «Registra un pasto deve rimanere in home
+  col monitor come era prima») - two ways of the same thing a hand apart. On the right the arrow of the
+  rows that go somewhere else, as on the profile.
 
-  Without the model there is no +, and the link takes its place: no dead square (the rule of the row
-  since taglio 5). Static: nothing in it changes with a meal, so it is outside the container the actions
-  swap.
+  Static: nothing in it changes with a meal, so it is outside the container the actions swap.
 */-->
 <section th:fragment="door" class="card nutrition-door">
     <ul class="record-list">
-        <li class="record-tile body-row"
-            th:classappend="${nutritionEstimateAvailable} ? '' : 'nutrition-door-alone'">
+        <li class="record-tile body-row">
             <a class="record-open" th:href="@{/diet}">
                 <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('nutrition')}"></span></span>
                 <span class="record-head">
                     <span class="record-what" th:text="#{nutrition.door.name}">Food</span>
                 </span>
-            </a>
-            <a class="orb-x nutrition-door-add" th:if="${nutritionEstimateAvailable}"
-               th:href="@{/dashboard(pasto=true)} + '#pasto'" data-sheet-open="pasto"
-               th:attr="aria-label=#{nutrition.log.heading}">
-                <span class="nutrition-door-plus" aria-hidden="true">+</span>
+                <span class="record-state record-go" aria-hidden="true">&#8250;</span>
             </a>
         </li>
     </ul>

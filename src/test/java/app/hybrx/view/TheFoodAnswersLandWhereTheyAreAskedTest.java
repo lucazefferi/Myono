@@ -21,8 +21,8 @@ import app.hybrx.dto.MealLogged;
  * <b>Ogni risposta del cibo arriva dove la pagina la aspetta</b> (taglio 6, verifica delle prove, 26/09).
  *
  * <p>Le risposte e i loro bersagli stanno in due file: il controller dice {@code HX-Retarget: #fix-…-error}, il
- * template scrive {@code id="fix-…-error"}; il foglio del pasto dice {@code hx-target="#nutrition"}, anche sulla
- * home dal 27/09, e il contenitore si chiama così. Le prove guardavano un lato solo: rinominare un id nel template
+ * template scrive {@code id="fix-…-error"}; il modulo del pasto dice {@code hx-target="#nutrition"} - nel foglio di
+ * {@code /diet} e, dal 27/09, nella piega del monitor della home - e il contenitore si chiama così. Le prove guardavano un lato solo: rinominare un id nel template
  * spegneva il rifiuto senza una parola, con il salva che girava (V9, V9b), e un {@code hx-target} che punta a
  * un contenitore che sulla home non c'è registrava il pasto, lo pagava, e la home non cambiava (V13). Qui si
  * legano i due lati sulla pagina resa: ogni {@code hx-target} ha il suo elemento, e ogni {@code HX-Retarget}
@@ -51,9 +51,22 @@ class TheFoodAnswersLandWhereTheyAreAskedTest {
             assertThat(seen).isPositive();
         }
         assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(
-                TheWeightSheetComesBackAsTypedTest.sheet(home, "pasto"), "<form class=\"checkin-form meal-form\"")))
-                .as("il foglio del pasto della home scambia il monitor della home (dal 27/09)")
+                where(home, "pasto", true), "<form class=\"meal-form\"")))
+                .as("il pasto della home - la piega del monitor dal 27/09 - scambia il monitor della home")
                 .contains("hx-target=\"#nutrition\"");
+    }
+
+    /**
+     * Dove un modulo sta sulla pagina: il suo foglio, e sulla home il pasto nella piega del monitor (27/09:
+     * «Registra un pasto deve rimanere in home col monitor come era prima»).
+     */
+    private static String where(String page, String id, boolean home) {
+        if (home && id.equals("pasto")) {
+            String fold = TemplatePages.element(page, "<details class=\"meal-log\" id=\"pasto\"");
+            assertThat(fold).as("la piega del pasto sulla home").isNotEmpty();
+            return fold;
+        }
+        return TheWeightSheetComesBackAsTypedTest.sheet(page, id);
     }
 
     @Test
@@ -84,7 +97,7 @@ class TheFoodAnswersLandWhereTheyAreAskedTest {
             MvcResult refused = food.mvc.perform(request.header("HX-Request", "true")).andReturn();
             String retarget = refused.getResponse().getHeader("HX-Retarget");
             assertThat(retarget).as(one[0]).isEqualTo("#" + one[1] + "-error");
-            String sheet = TheWeightSheetComesBackAsTypedTest.sheet(one[2].equals("home") ? home : diet, one[1]);
+            String sheet = where(one[2].equals("home") ? home : diet, one[1], one[2].equals("home"));
             assertThat(sheet).as("%s: il posto della frase dentro al foglio %s", one[0], one[1])
                     .contains("id=\"" + retarget.substring(1) + "\"");
         }
@@ -119,7 +132,8 @@ class TheFoodAnswersLandWhereTheyAreAskedTest {
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pasta"))
                 .redirect()).isEqualTo("/diet#pasti");
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pasta")
-                .param("back", "/dashboard")).redirect()).isEqualTo("/dashboard#pasti");
+                .param("back", "/dashboard")).redirect()).as("dalla home, la piega del pasto del monitor")
+                .isEqualTo("/dashboard#pasto");
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pasta")
                 .param("back", "https://altrove.example")).redirect()).as("un posto fuori dall'elenco è /diet")
                 .isEqualTo("/diet#pasti");

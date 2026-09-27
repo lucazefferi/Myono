@@ -56,8 +56,10 @@ class TheFoodSheetsSettleAfterASwapTest {
         if (!block.contains("document.body.addEventListener('htmx:afterSettle'")) {
             missing.add("l'ascolto di htmx:afterSettle");
         }
-        if (!block.matches("(?s).*if \\(/-error\\$/\\.test\\(where\\.id\\) && where\\.closest\\('dialog'\\)\\).*")) {
-            missing.add("il ramo del rifiuto, sul posto della frase dentro a un foglio");
+        // Dentro a un foglio, o dentro alla piega del pasto della home (27/09): lo stesso modulo, lo stesso posto
+        // della frase. Senza la piega, una foto rifiutata dalla home restava scelta, e la si ripagava.
+        if (!block.matches("(?s).*if \\(/-error\\$/\\.test\\(where\\.id\\) && where\\.closest\\('dialog, details\\.meal-log'\\)\\).*")) {
+            missing.add("il ramo del rifiuto, sul posto della frase dentro a un foglio o alla piega del pasto");
         }
         if (!block.contains("form.querySelectorAll('[data-sheet-save].is-saving')")
                 || !block.contains("save.classList.remove('is-saving');")

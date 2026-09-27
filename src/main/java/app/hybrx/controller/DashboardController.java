@@ -501,8 +501,9 @@ public class DashboardController {
         // nutrizionale esteso in homepage»; from 26/09 it had been a door here). The same filler as that
         // page, with the training already read above, so today's energy is not read twice; the advice of
         // its coach card is in boxComments and whether it is due in boxPending, with the rule /diet asks.
-        // Its sheets open from the address without a script (?pasto, ?obiettivi, ?settimana,
-        // ?correggi=id), like every sheet the server sends open; a refusal comes back to its own.
+        // Its sheets open from the address without a script (?obiettivi, ?settimana, ?correggi=id), like
+        // every sheet the server sends open, and ?pasto the fold where a meal is logged here (27/09); a
+        // refusal comes back to its own.
         trace.mark("plans");
         cardModel.putOnTheHome(model, user.id(), energy.trainedKcal());
         java.util.Map<String, String> address = new java.util.HashMap<>();

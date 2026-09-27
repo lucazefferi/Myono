@@ -36,13 +36,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *   <li><b>done, with HTMX</b>: the container swapped where the athlete is standing - the whole food of
  *       the day ({@link #CARD}), on either page, with its links pointing back to that page - with the
  *       coach's sentence about the meal just logged;</li>
- *   <li><b>refused, with HTMX</b>: the sentence alone, into the sheet that sent it
+ *   <li><b>refused, with HTMX</b>: the sentence alone, into the sheet that sent it - or, for a meal on the
+ *       home, the fold of the monitor, which has the same form and the same slot since 27/09
  *       ({@code HX-Retarget} on its error slot, {@code HX-Reswap: innerHTML}). The sheet is not swapped,
  *       so what was typed and the photo chosen stay where they are (piano del taglio, J4). Which sheet
  *       is said by the method answering, never by the browser. A refusal about the photo says the photo
  *       has to be chosen again, and the page drops it: sending it again would be paid again;</li>
- *   <li><b>without HTMX</b>: a redirect to the page it came from; a refusal reopens its sheet
- *       ({@code ?pasto}, {@code ?correggi}, {@code ?obiettivi}) with what was typed in the flash - cut one
+ *   <li><b>without HTMX</b>: a redirect to the page it came from - a meal logged from the home to its
+ *       fold ({@code #pasto}), where the coach's sentence about it is; a refusal reopens its sheet
+ *       ({@code ?pasto}, the fold on the home; {@code ?correggi}, {@code ?obiettivi}) with what was typed in the flash - cut one
  *       character past its field (S-201: the meal form is multipart, and the form ceiling does not hold
  *       there). A file cannot travel in the flash: the sheet says to choose it again.</li>
  * </ul>
@@ -103,7 +105,7 @@ public class NutritionController {
      * call to the model takes seconds and a database connection held that long is one another
      * athlete cannot have.
      *
-     * @param back {@code /dashboard} when the sheet was the home's; anything else is {@code /diet} - the
+     * @param back {@code /dashboard} when the form was the home's (the fold of its monitor); anything else is {@code /diet} - the
      *             same on every form of the card
      */
     @PostMapping("/nutrition")
@@ -277,8 +279,9 @@ public class NutritionController {
             if (advice != null) {
                 redirect.addFlashAttribute("nutritionAdvice", advice);
             }
-            // A meal lands on the meals, where the coach's sentence about it is; anything else on the card.
-            return "redirect:" + page() + (MEAL.equals(sheet) ? "#pasti" : "#nutrition");
+            // A meal lands where the coach's sentence about it is: above the meals on /diet, in the meal's
+            // fold on the home (27/09), which the sentence opens. Anything else lands on the card.
+            return "redirect:" + page() + (MEAL.equals(sheet) ? (fromHome ? "#" + MEAL : "#pasti") : "#nutrition");
         }
 
         /** The page the form was sent from: the home, or {@code /diet}. */

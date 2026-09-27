@@ -322,14 +322,14 @@ class TheHomeRendersWholeTest {
     }
 
     /**
-     * <b>Senza script, un pasto rifiutato dalla home torna sulla home, nel suo foglio</b> (taglio 6, 26/09;
-     * dal 27/09 con il monitor intero sulla home). Il {@code +} della riga «Alimentazione» apre il foglio
-     * del pasto qui ({@code back=/dashboard}): un rifiuto torna nel foglio aperto con le parole scritte e
-     * la frase dentro, non su /diet e non in cima al monitor. Il giro intero: il
+     * <b>Senza script, un pasto rifiutato dalla home torna sulla home, dove è stato scritto</b> (taglio 6, 26/09;
+     * dal 27/09 con il monitor intero sulla home, e il pasto di nuovo nella piega in fondo alle sue cifre -
+     * «Registra un pasto deve rimanere in home col monitor come era prima»). Un rifiuto torna nella piega
+     * aperta con le parole scritte e la frase dentro, non su /diet e non in cima al monitor. Il giro intero: il
      * controller vero, il suo redirect e il suo flash, la home resa con quel flash.
      */
     @Test
-    @DisplayName("senza script, un pasto rifiutato dalla home torna nel foglio della home, aperto, con le parole scritte")
+    @DisplayName("senza script, un pasto rifiutato dalla home torna nella piega del monitor, aperta, con le parole scritte")
     void aRefusedMealFromTheHomeComesBackInItsSheet() throws Exception {
         when(nutrition.isEstimateAvailable()).thenReturn(true);
         when(nutrition.log(eq(ATHLETE), any(), any())).thenReturn(
@@ -342,25 +342,27 @@ class TheHomeRendersWholeTest {
         assertThat(view).isEqualTo("redirect:/dashboard?pasto=true#pasto");
         String main = home(new java.util.HashMap<String, Object>(redirect.getFlashAttributes()));
 
-        String sheet = TemplatePages.element(main, "<dialog class=\"checkin-dialog\" id=\"pasto\"");
-        assertThat(sheet).as("il foglio del pasto, aperto dal server").contains(" open");
-        assertThat(sheet).as("con la frase dentro, dove si guarda")
+        String fold = TemplatePages.element(main, "<details class=\"meal-log\" id=\"pasto\"");
+        assertThat(fold.substring(0, fold.indexOf('>'))).as("la piega del pasto, aperta dal server").contains(" open");
+        assertThat(fold).as("con la frase dentro, dove si guarda")
                 .containsPattern("<p class=\"alert alert-error\"[^>]*data-arrive-here");
-        assertThat(sheet).contains("value=\"un piatto di qualcosa\"");
-        assertThat(TemplatePages.element(main, "<section class=\"card nutrition-today\""))
+        assertThat(fold).contains("value=\"un piatto di qualcosa\"");
+        String today = TemplatePages.element(main, "<section class=\"card nutrition-today\"");
+        assertThat(today.replace(fold, ""))
                 .as("e la frase una volta sola: non anche in cima al monitor (sulla home dal 27/09)")
                 .isNotEmpty().doesNotContain("alert alert-error");
     }
 
     @Test
-    @DisplayName("senza script, la frase del coach su un pasto appena registrato arriva sui pasti del monitor della home")
+    @DisplayName("senza script, la frase del coach su un pasto appena registrato arriva nella piega del pasto della home, aperta")
     void theCoachsSentenceAboutAMealReachesTheHome() throws Exception {
         when(nutrition.isEstimateAvailable()).thenReturn(true);
 
         String main = home(java.util.Map.of("nutritionAdvice", "Buon piatto: tante proteine."));
 
-        assertThat(TemplatePages.element(main, "<section class=\"nutrition-meals\""))
-                .contains("Buon piatto: tante proteine.");
+        String fold = TemplatePages.element(main, "<details class=\"meal-log\" id=\"pasto\"");
+        assertThat(fold.substring(0, fold.indexOf('>'))).contains(" open");
+        assertThat(fold).contains("Buon piatto: tante proteine.");
     }
 
     /** Il controller del cibo, con lo stesso riempitore della home. */

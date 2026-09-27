@@ -22422,11 +22422,17 @@ alimentare» ed era solo il piano del nutrizionista, con la scansione in una pie
   > stessa cifra, e sulla home la porta resta come riga sopra di lui, senza la cifra. Con lui è tornato sulla home
   > anche il parere del mattino sul cibo (il punto sotto, «si scrive su «Alimentazione»»): una volta al giorno,
   > sulla prima delle due pagine aperta.
+  > **E superato il `+` lo stesso giorno** (2026-09-27 (8), «Registra un pasto»): *«Registra un pasto deve
+  > rimanere in home col monitor come era prima»*. Sulla home il pasto si registra nella piega in fondo alle cifre
+  > del monitor, come prima di questo taglio, e la riga «Alimentazione» non ha più il `+`.
 - **Tutto quello che si scrive si scrive in un foglio dal basso** (il foglio della casa, `checkin-dialog`): un
   pasto (`?pasto`), la correzione di uno (toccando la riga, `?correggi=id`), gli obiettivi (`?obiettivi`), i
   sette giorni (`?settimana`), la scansione (`?scheda`), la pesata (`?pesa`), i giorni del promemoria
   (`?promemoria`). Senza script il comando è un collegamento, il server manda il foglio aperto con la X che è
   un collegamento, e `data-sheet-autoopen-drop` toglie il parametro.
+  > **Salvo il pasto sulla home, dal 27/09** (2026-09-27 (8), «Registra un pasto»): lì è di nuovo una piega che si
+  > apre sul posto, con lo stesso modulo del foglio di `/diet`; `/dashboard?pasto` apre la piega. Il rifiuto con lo
+  > script entra nello stesso posto (`#pasto-error`, dentro alla piega), e il parere sul piatto sta nella piega.
 - **Un rifiuto torna nel foglio che l'ha fatto**, e con lo script **il foglio non si scambia**: la risposta è
   la frase sola, ritargata nel suo posto (`HX-Retarget: #pasto-error`, `HX-Reswap: innerHTML`), così il testo
   scritto e la foto scelta restano; il salva torna a dire «Registra» (`app.js`, sullo scambio dell'errore), e
@@ -23611,7 +23617,8 @@ cibo (`:: door`). Chi guardava le quattro barre dalla home le trovava con un toc
   (`TheHomeHoldsTheMonitorTest` confronta i due contenitori resi; `TheFoodMonitorIsWrittenOnceTest` guarda che il
   markup stia in un file solo e che il controller risponda con un contenitore solo).
 - **La porta resta, come riga sopra al monitor, senza la cifra.** Porta a `/diet`, dove c'è quello che la home non
-  ha - il piano del nutrizionista - e il suo `+` apre il foglio del pasto qui. La cifra no: la dice il monitor, grande,
+  ha - il piano del nutrizionista - e il suo `+` apre il foglio del pasto qui (il `+` e il foglio sulla home sono
+  superati lo stesso giorno: sotto, «Registra un pasto»). La cifra no: la dice il monitor, grande,
   subito sotto, e lo stesso numero detto due volte a un palmo di distanza è il difetto che questa carta ha già avuto.
   Senza modello non c'è il `+`, e il collegamento prende la riga (la regola della riga dal taglio 5). `NutritionDoor`,
   le parole corte «Assunte»/«Effettive» e le tre regole del CSS della cifra sono tolte con lei.
@@ -23665,3 +23672,68 @@ nuova: `AMealIsASheetTest`, `TheFoodAnswersLandWhereTheyAreAskedTest`, `TheFoodP
 *Non fatto, di proposito.* Il monitor non si piega sulla home («esteso»). La cifra sotto zero resta come la (11)
 (S6-D24, Davide), ora uguale sulle due pagine. `app.css` perde solo le regole della cifra della porta: lo stile di
 bottoni e riquadri è la (7), unita prima di questa.
+
+**Registra un pasto: di nuovo dentro al monitor, sulla home.**
+
+Chiesto da Luca il 27/09, dopo il monitor: *«Registra un pasto deve rimanere in home col monitor come era prima, al
+massimo migliora un po la grafica basandoti sulle nuove grafiche»*.
+
+**Prima.** Dal taglio 6 (la (11) del 26/09, «tutto quello che si scrive si scrive in un foglio dal basso») un pasto
+dalla home si scriveva nel foglio `<dialog>` «Registra un pasto», aperto dal `+` della riga «Alimentazione» sopra al
+monitor; il parere sul piatto arrivava sopra a «I pasti di oggi». Prima del taglio era una piega in fondo alla carta
+delle cifre: «+ Registra un pasto», che si apriva sul posto con una riga sola.
+
+**Ora.**
+- **Sulla home il pasto è di nuovo la piega** (`details.meal-log#pasto`) in fondo alla carta delle cifre, sotto le
+  quattro barre: chiusa è una riga, il `+` e le parole; aperta è una riga sola - la macchina fotografica (una
+  `label` su un campo file nascosto, `multiple`, che senza script apre la fotocamera), la casella con la foto
+  scelta nel segnaposto e la X grigia che la toglie, l'invio - e sotto, con una foto scelta, «Analizza foto»,
+  poi il come e il costo. Il modulo è quello di prima: `hx-post /nutrition`, `hx-encoding=multipart/form-data`,
+  `hx-target="#nutrition"`, `hx-swap="outerHTML"`, `back=/dashboard`.
+- **Si apre da sola quando c'è da leggere.** Il parere sul piatto appena registrato sta nella piega, sotto al
+  modulo (sulla home non più sopra ai pasti), e la apre: dopo lo scambio del contenitore con lo script, e senza
+  script, dove il pasto riuscito torna a `/dashboard#pasto` (era `#pasti`). Il rifiuto di un pasto la apre senza
+  script (`/dashboard?pasto=true#pasto`, con le parole scritte); con lo script la frase entra in `#pasto-error`
+  dentro alla piega già aperta, che non si scambia, e la foto e il testo restano - `app.js` tratta quel posto
+  come quello di un foglio (la foto rifiutata si toglie), `closest('dialog, details.meal-log')`. `?pasto` sulla
+  home apre la piega. Nessuna chiamata al modello in più: il parere è quello che il pasto già portava.
+- **La riga «Alimentazione» non ha più il `+`**: due modi della stessa cosa a due palmi. Resta la porta verso
+  `/diet`, con la freccia `›` delle righe che portano altrove (come nel profilo); la frase dei pasti vuoti dice
+  «con «Registra un pasto», qui sopra».
+- **Un modulo solo.** Su `/diet` il pasto resta il foglio dal comando in alto, e il foglio e la piega rendono lo
+  stesso frammento, `nutrition-card :: mealForm(folded)`: la piega ha l'invio sulla riga e «Analizza foto» sotto
+  (la freccia resta: è la riga di prima), il foglio ha la testata con la X e i due salva in fondo. Due copie del
+  modulo sarebbero state due modi di perdere la foto, il segnaposto o il limite del testo. La pagina ne rende uno
+  solo (`mealFold`, sulla home con il modello): nessun id doppio.
+- **La grafica, poco.** Il `+` disegnato con le due barre del gruppo di casa, nell'accento, pulito (aveva un bollo
+  pieno; i segni «mai un bollo pieno»), che aperta diventa un −; la riga alta 44 e tutta bersaglio, sotto un filo
+  come le righe delle barre, con il binario delle pieghe quando è aperta. La macchina fotografica e l'invio sono
+  bottoni della casa, con la regola comune della (7) e non una copia: `label.meal-photo` entra nella lista di
+  `button[class]`, `button.meal-send` in quella dei pieni nell'accento. La macchina fotografica è la stessa anche
+  nel foglio di `/diet`, che quindi diventa metallo anche lì (era un quadrato con il filo: un bottone rimasto fuori
+  dalla (7)). Solo gettoni; `details#pasto` nel gruppo dello scarto sotto la barra in alto.
+
+**Superato** della 2026-09-26 (11): il `+` della porta e il foglio del pasto sulla home, e «la frase sul piatto sta
+sopra ai pasti» sulla home; il resto dei fogli della (11) non cambia (le note in quella sezione lo dicono).
+
+**Le prove**, scritte prima e viste rosse (7 casi su 8 sul codice di prima; l'ottavo, senza modello niente piega,
+era verde perché la piega non c'era): `TheMealLogIsInTheMonitorTest` - la piega in fondo alla carta, chiusa, senza
+il `+` e senza il foglio; la riga sola e il modulo che manda la foto; l'apertura con il rifiuto, il parere e
+`?pasto`, e non con un rifiuto degli obiettivi; lo scambio con lo script (il parere nella piega aperta, il
+`HX-Retarget` su un id della piega); il ritorno senza script; un modulo solo nel sorgente; la grafica chiesta a
+`Cascade` nei due temi, con e senza script. Spostate, non cancellate: `TheHomeHoldsTheMonitorTest` (il confronto
+home e `/diet` ora toglie la piega e il foglio), `TheFoodAnswersLandWhereTheyAreAskedTest` (il bersaglio e il
+rifiuto sulla home cercati nella piega), `AMealIsASheetTest` e i due casi di `TheHomeRendersWholeTest` (il
+ritorno a `#pasto`, la piega aperta), `TheFoodSheetsSettleAfterASwapTest` (il ramo del rifiuto anche nella piega),
+`TheFoodPageTakesAFingerTest.theDoor` (la porta senza `+`; il `+` disegnato è misurato nella piega).
+
+**Visto** (Chromium, Giulia, solo GET e nessun pasto registrato; 360 e 390, scuro+orange e chiaro+volt, con e
+senza script): nessuno scorrimento orizzontale, nessun errore in console; la riga della piega 290 per 44 a 360
+(320 a 390), i quattro angoli prendono il dito e il tocco la apre; macchina fotografica e invio 44 per 44, la
+casella 170 a 360 e 200 a 390 da aperta; scelta una foto, «IMG_2307» nel segnaposto, la X e «Analizza foto», e la X
+toglie tutto; senza script `?pasto` arriva con la piega aperta; su `/diet` il comando apre ancora il foglio.
+
+*Non fatto, di proposito.* Il parere di una **correzione** fatta dalla home arriva anche lui nella piega del pasto
+(il modello non distingue da quale azione viene la frase; prima del taglio era lo stesso). Una piega che si apre
+per un pasto riuscito **senza** parere (le stesse parole di un pasto già registrato, che non costano) torna chiusa:
+non c'è niente da leggere, e il pasto è nella lista.

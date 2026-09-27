@@ -56,7 +56,8 @@ public class NutritionCardModel {
 
     /**
      * The card's sheets that an address opens without a script, in the order a clash is settled:
-     * {@code ?pasto}, {@code ?obiettivi}, {@code ?settimana}; {@code ?correggi=id} after them.
+     * {@code ?pasto}, {@code ?obiettivi}, {@code ?settimana}; {@code ?correggi=id} after them. On the home
+     * {@code ?pasto} opens the meal's fold of the monitor, which is where a meal is logged there (27/09).
      */
     private static final List<String> SHEETS = List.of("pasto", "obiettivi", "settimana");
 
