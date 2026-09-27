@@ -9,9 +9,17 @@ import java.util.regex.Pattern;
  * scrive quanto ci ha messo, e rifiutarne tre su quattro vuol dire un risultato perso: il modulo si
  * compila la sera di una gara, e chi viene respinto non riprova.
  *
- * <p>Una classe sua e non un metodo privato, perché lo stesso conto serve a chi <b>mostra</b> un
- * tempo quanto a chi lo legge, e due implementazioni della stessa conversione divergono sempre — di
- * solito sul caso limite delle ore.
+ * <p><b>Dal taglio 8 (27/09) nessun modulo scrive più un tempo in una casella sola</b>: il risultato di una
+ * gara e un record lo chiedono in tre caselle, lette da {@code EffectiveTimeForm} con la loro forma. Qui
+ * restano i due versi della stessa conversione: {@link #asWritten} per chi <b>mostra</b> un tempo (un
+ * risultato, un record), e {@link #secondsFrom} per chi lo rilegge da quella forma
+ * ({@code ResultView}, che ne ricava le tre caselle). Il ponte dalle tre caselle alla stringa
+ * ({@code fromParts}) è uscito dopo le verifiche del taglio: il suo solo chiamante leggeva il risultato
+ * di una gara, e il taglio lo ha riscritto con {@code RaceResultForm}.
+ *
+ * <p>Una classe sua e non un metodo privato, perché lo stesso conto serve a chi mostra un tempo quanto a
+ * chi lo rilegge, e due implementazioni della stessa conversione divergono sempre — di solito sul caso
+ * limite delle ore.
  *
  * <p><b>Il conto sta in Java</b>, che è la regola di questo progetto su ogni numero derivato: un
  * tempo non si fa calcolare al modello e non si formatta in un template.
@@ -78,38 +86,5 @@ public final class Durations {
         return hours > 0
                 ? "%d:%02d:%02d".formatted(hours, minutes, rest)
                 : "%d:%02d".formatted(minutes, rest);
-    }
-
-    /**
-     * Le tre caselle di un modulo — ore, minuti, secondi — nel tempo che {@link #secondsFrom} legge.
-     *
-     * <p>Così i moduli che chiedono un tempo in tre caselle non hanno un lettore loro: compongono
-     * la stringa che questo file sa già leggere, e la lettura resta una sola. Due letture dello
-     * stesso dato divergono al primo formato aggiunto da una parte sola.
-     *
-     * @return {@code null} quando non c'è nessuna delle tre, che vuol dire «non l'ha detto»
-     */
-    public static String fromParts(String hours, String minutes, String seconds) {
-        Integer h = whole(hours);
-        Integer m = whole(minutes);
-        Integer s = whole(seconds);
-        if (h == null && m == null && s == null) {
-            return null;
-        }
-        return (h == null ? 0 : h) + ":"
-                + String.format("%02d", m == null ? 0 : m) + ":"
-                + String.format("%02d", s == null ? 0 : s);
-    }
-
-    private static Integer whole(String typed) {
-        if (typed == null || typed.isBlank()) {
-            return null;
-        }
-        try {
-            int value = Integer.parseInt(typed.strip());
-            return value >= 0 ? value : null;
-        } catch (NumberFormatException notANumber) {
-            return null;
-        }
     }
 }

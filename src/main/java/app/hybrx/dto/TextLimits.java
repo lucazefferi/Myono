@@ -150,8 +150,13 @@ public final class TextLimits {
     public static final int RESULT_DISTANCE_KM = 7;
     /** Il battito medio di un risultato. */
     public static final int RESULT_HEART_RATE = 3;
-    /** Il dislivello di un risultato in metri. */
-    public static final int RESULT_ELEVATION = 6;
+    /**
+     * Il dislivello di un risultato in metri, come si scrive: «29999,9», quanto tiene la colonna
+     * ({@code NUMERIC(6,1)}) e dice {@code RaceResultForm.ELEVATION_PATTERN}. Era 6: la forma lasciava
+     * passare «12000,5», la casella smetteva di prendere l'ultima cifra e il server rifiutava il risultato
+     * intero (verifica del codice del taglio 8, 27/09).
+     */
+    public static final int RESULT_ELEVATION = 7;
     /** Il nome di un infortunio; {@code athlete_injuries.name VARCHAR(120)}. */
     public static final int INJURY_NAME = 120;
     /** La nota di un infortunio; {@code athlete_injuries.note VARCHAR(1000)}. */

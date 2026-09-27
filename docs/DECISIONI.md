@@ -23033,7 +23033,9 @@ lettura è `EventDuration`, anche per `ProgrammeController.open`.
 area (doppio tocco senza script, o lo stesso nome riaggiunto) resta due righe, e togliendone una ricompare l'altra -
 la correzione è un indice unico, cioè una migrazione che prima toglie i doppioni di produzione, e cancellare dati è
 di Luca (la query in lettura per contarli è lì). Il doppio tocco su «Fissa la data» senza script scrive ancora due
-gare. Una correzione respinta su `/programma` cade ancora nel foglio d'aggiunta, e sullo storico la piega della
+gare, e quello sul «+» degli infortuni due infortuni. (Fino alle verifiche il «+» dei record, il foglio di un record
+calcolato e il «+» degli infortuni scrivevano due righe **anche con lo script**, e qui c'era scritto «senza script»:
+sotto, nella (2), «Dopo le verifiche».) Una correzione respinta su `/programma` cade ancora nel foglio d'aggiunta, e sullo storico la piega della
 correzione si riapre con i valori salvati e non con quelli scritti (R9: col `pattern` ci si arriva solo a mano). Lo
 strumento del coach che scrive «62.5 kg» non cambia qui.
 
@@ -23107,3 +23109,62 @@ cambiato nel solo foglio «+» passava: la prova cercava la forma **una volta su
 foglio della panca; ora ogni campo `load` e `metres` porta la sua, e si contano. E il numero di pagina tolto dal
 modulo del risultato, o ignorato al salvataggio, passava tutte e due: nessuna prova salvava un risultato dalla
 seconda pagina. `aResultSavedOnPageTwoStaysOnPageTwo` legge il modulo dalla pagina resa e lo manda com'è.
+
+**Dopo le verifiche (27/09).** Due verifiche indipendenti del taglio - il codice, le regole, i documenti e le prove
+(29 mutazioni, una verde); il browser col dito a 360 e 390, nei due temi e in due tavolozze - senza niente che
+bloccasse. Accolte tutte; il registro è `correzioni-record-rosso.log` del lavoro, ogni prova vista rossa sul codice
+di prima.
+
+*Per chi usa l'app.*
+- **La X nella testa del foglio di un infortunio e di un record era 34×30** (browser 1), e senza script è l'unico
+  modo di chiudere il foglio. Il foglio sta dentro alla sua riga, e `.record-tile .orb-x` - la X di una riga di
+  prima - prendeva anche lei; la gara si salvava perché la sua regola vale per ogni X della riga. Ora 44 per 44,
+  con una regola sua (`.record-tile.injury-row` / `.pr-row .checkin-dialog-head > .orb-x`), senza toccare la X
+  delle righe né le altre. `TheStoricoTakesAFingerTest.theSheetsXTakes44` la chiede alla cascata, con e senza
+  script, per le quattro righe.
+- **Il doppio tocco su «Salva» scriveva due righe anche con lo script** (codice 3): il «+» dei record, il foglio di
+  un record calcolato (che va a `declare`) e il «+» degli infortuni. `[data-sheet-save]` cambia la parola del
+  bottone e di proposito non ferma il secondo invio. Un record doppio, togliendolo, ricompare (D9); un infortunio
+  doppio il coach lo conta due volte, e occupa due dei dieci posti degli aperti. Ora i tre moduli partono una volta
+  (`data-send-once`, come «Fissa la data»; anche il foglio di un record scritto a mano, dove un secondo invio
+  riscriverebbe lo stesso numero). La (1) diceva «senza script»: era falso, ora è vero. Senza script resta, in
+  DA-FARE §23 con il «se non si fa», anche per gli infortuni.
+- **La distanza e il dislivello di un risultato si leggevano col punto** (browser 2): «5.5 KM» sulla riga dello
+  storico e di `/programma`, «21.1» e «120.5» nei campi, accanto al «62,5 kg» dei record. Ora con la virgola, nella
+  lingua dell'atleta (`ResultView.distanceAsWritten(locale)`, `elevationAsWritten(locale)`); il server legge le due
+  forme, quindi salvare il foglio senza toccarlo non cambia niente. Il dislivello ha la tastiera dei decimali
+  (`inputmode="decimal"`): su quella delle sole cifre la virgola di un «120,5» salvato non si scriveva.
+- **«Togli» dentro al foglio di una gara riportava alla prima pagina** (browser 3, la regola E5): il modulo della
+  piega «Modifica» non mandava `p`, la X della riga sì. Ora lo manda sullo storico.
+- **Il dislivello**: il `pattern` lasciava passare «12000,5»-«29999,9», ma la casella (`maxlength` 6) smetteva di
+  prendere l'ultima cifra, e il server rifiutava il risultato intero con una frase che diceva «fino a 30000 m»
+  (codice 2). Ora `TextLimits.RESULT_ELEVATION` è 7, quanto tiene la colonna (`NUMERIC(6,1)`). La prova delle forme
+  diceva il contrario sotto il titolo «le forme dicono di sì a quello che il server legge»: guardava solo il
+  `pattern`. Ora ogni caso passa dai due lati - la casella e il `pattern`, e `readable()` del server.
+
+*Il resto.*
+- **La chiave di un record respinto entrava nel flash senza taglio** (codice 5, la regola di S-201): i valori
+  passavano da `forTheFlash`, il nome della riga che fa da chiave no, e una richiesta scritta a mano con `riga` e un
+  nome da due megabyte li metteva nella sessione. Ora la chiave è il nome già tagliato (120, la misura di una riga
+  vera, che ritrova il suo foglio).
+- **`Durations.fromParts` e il suo `whole` erano morti**, con un javadoc che diceva il falso («i moduli che chiedono
+  un tempo in tre caselle non hanno un lettore loro»: dal taglio lo hanno, `EffectiveTimeForm` e `RaceResultForm`).
+  Tolti; il javadoc della classe dice a cosa serve ora - mostrare un tempo e rileggerlo - e la suite è passata
+  compilata da pulito.
+- **`formnovalidate` su «No, è ancora aperto» non lo teneva nessuna prova** (mutazione M16 della verifica, verde):
+  ora `reopeningSkipsTheDaysCheck`, vista rossa togliendolo.
+- `TheHistoryAndRecordsPagesRenderTest` non imposta più `resultOpen`, che le pagine dello storico non leggono.
+- `OPERAZIONI.md`, la riga del record respinto dopo il rilascio: il campo del numero torna **vuoto**, con la frase,
+  sulla pagina nuova (diceva «come scritto, e ricaricando si sistema»).
+
+*Guardato col dito* (Chromium, `hasTouch`, fuso di Roma, i dati di Giulia): la X della testa è 44×44 e prende il
+dito su 44×45, su ogni riga di infortuni e record aperta, a 360 e 390, con e senza script (44 casi su 44; un tocco a
+18 punti dal centro chiude il foglio, e senza script torna all'elenco); «5,5 km» sulla riga dello storico e di
+`/programma`, «5,5» e «120,5» nei campi riaperti, e «12000,5» entra intero nella casella del dislivello; il doppio
+tocco a 60 ms sui tre «Salva», anche con 600 ms di latenza, manda un POST solo e scrive una riga sola. Le righe scritte
+per guardarlo sono state tolte.
+
+*In lista* (DA-FARE §23, «In lista dopo le verifiche dello storico e dei record», con il «se non si fa»): un rifiuto
+il cui foglio è passato di pagina si perde senza frase; la correzione di un record tolto in un'altra scheda torna
+alla carta muta; un risultato di oltre 24 ore blocca il salvataggio del suo foglio (una query in lettura per Luca);
+il doppio tocco a 60 ms che in locale finisce sul microfono della barra, che riguarda tutta l'app.

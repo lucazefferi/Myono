@@ -1027,7 +1027,9 @@ nota non cambiata o d'altri che pagava un embedding e una domanda, la didascalia
 senza testo che pagava una lettura delle note (12), e la carta «Nuove note» della home (13).
 **Sul ramo, e non ancora su `main`, quelli del taglio 8** (DECISIONI 2026-09-27 (1)): il «+» dei record che salvava un
 nuoto da 1500 m come 0,15 m e perdeva un carico con i decimali, il risultato di una gara cancellato da un numero
-illeggibile, «1.0» nelle ore della durata che era una pagina 404, i due doppi tocchi che erano una pagina d'errore.
+illeggibile, «1.0» nelle ore della durata che era una pagina 404, i due doppi tocchi che erano una pagina d'errore;
+dopo le verifiche (DECISIONI 2026-09-27 (2)), il doppio tocco su «Salva» del «+» dei record e degli infortuni che
+scriveva due righe anche con lo script.
 Se non si fa: restano in produzione finché il secondo merge non arriva su `main`. In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
@@ -1838,7 +1840,9 @@ fa». Le correzioni sono in DECISIONI 2026-09-26 (12) e (13), «Dopo le verifich
 «se non si fa». Le correzioni sono in DECISIONI 2026-09-27 (1). **Le prime due sono per Luca: toccano dati di
 produzione.**
 - **S8-D8 (D9), un record scritto due volte, per Luca.** `athlete_records` non ha un indice unico per atleta, area e
-  nome: il doppio tocco su «Salva» senza script, o lo stesso nome riaggiunto dal «+», sono due righe. Su corsa e
+  nome: il doppio tocco su «Salva» senza script, o lo stesso nome riaggiunto dal «+», sono due righe (con lo
+  script il «+» e il foglio di un record calcolato partono una volta dal 27/09, dopo le verifiche: fino ad allora
+  il doppio tocco scriveva due righe anche con lo script). Su corsa e
   palestra se ne vede una sola (la mappa tiene l'ultima) e **togliendola ricompare l'altra**. La correzione vera è
   un indice unico `(user_id, area, lower(btrim(label)))`, cioè una migrazione che prima deve togliere i doppioni
   che ci sono: cancellare dati è di Luca. Per contarli, **una query in lettura** (conta e basta, niente di
@@ -1863,6 +1867,11 @@ produzione.**
   modulo parte una volta (`data-send-once`), senza no - `POST /events` non cerca doppioni, di proposito (due date
   uguali a mano sono una scelta dell'atleta). *Se non si fa:* senza script, un doppio tocco lascia un doppione
   da togliere con la X.
+- **Il doppio tocco sul «+» degli infortuni senza script apre due infortuni uguali** (verifica del codice, 27/09):
+  con lo script il modulo parte una volta dal 27/09 (`data-send-once`; fino ad allora ne scriveva due anche con lo
+  script), senza no - `POST /storico/infortuni` non cerca doppioni. *Se non si fa:* senza script un doppio tocco
+  lascia un doppione che il coach conta due volte, e che occupa due dei dieci posti degli aperti, finché non lo si
+  toglie con la X.
 - **Una correzione respinta sullo storico riapre la piega con i valori salvati**, non con quelli scritti
   (critica, R9): `eventEdit` rilegge la riga. Col `pattern` sul nome e sulla durata ci si arriva solo scrivendo
   la richiesta a mano. *Se non si fa:* in quel caso raro la frase è giusta e i campi tornano com'erano.
@@ -1904,6 +1913,28 @@ fermarsi (DECISIONI 2026-09-27 (2)), e i Nuovi del mock. Ognuna con il «se non 
 - **Un infortunio guarito a cavallo di due anni** a 360 punti: «28 DIC 2025 → 17 GEN» ci sta, ma due date di un altro
   anno e «guarito» chiedono circa 200 punti su 186, e le date finiscono coi puntini (l'anno è scritto una volta sola).
   *Se non si fa:* in quel caso la riga piccola si taglia; il foglio ha le date intere.
+
+**In lista dopo le verifiche dello storico e dei record (8, 27/09)**: trovate dalle due verifiche (il codice e il
+browser col dito) e non corrette in quel giro; le correzioni sono in DECISIONI 2026-09-27 (2), «Dopo le verifiche».
+Ognuna con il «se non si fa».
+- **Un rifiuto il cui foglio non è più sulla pagina si perde senza frase.** Il flash (`recordTyped`, `resultTyped`)
+  si lega alla sua riga per nome o per id; se fra la resa e l'invio la riga è passata di pagina (una
+  sincronizzazione, una gara aggiunta in un'altra scheda), `HistoryController` non trova il foglio (`NO_SHEET`) e la
+  pagina arriva senza la frase e senza i valori scritti. Non si scrive niente. *Se non si fa:* in quel caso raro il
+  salvataggio sembra andato, e non lo è.
+- **La correzione di un record tolto in un'altra scheda torna alla carta muta** (`rewrite` →
+  `RecordOutcome.NOT_FOUND`, senza frase), mentre la gara tolta lo dice (E4). *Se non si fa:* la correzione sembra
+  salvata e il record non c'è più; ricaricando si vede.
+- **Un risultato di oltre 24 ore blocca il salvataggio del suo foglio.** La colonna tiene fino a sette giorni, e dal
+  campo unico di prima del taglio un tempo così si poteva scrivere: le ore tornano nella casella (25 e oltre) e il
+  `pattern` delle ore (0-24) ferma ogni salvataggio di quel foglio, anche solo della frequenza. Non è una
+  regressione (la casella numerica di prima aveva `max=24`). Per contarli, **una query in lettura**, da far girare a
+  Luca: `SELECT count(*) FROM athlete_results WHERE duration_s >= 90000;` *Se non si fa:* chi ha un risultato così
+  deve riscrivere il tempo per salvare il resto.
+- **Il doppio tocco su un salva in fondo a un foglio può finire sul microfono della barra** (`/chat`): in locale la
+  pagina nuova arriva in meno di 30 ms, e il secondo tocco a 60 ms cade sul bottone del microfono che nella pagina
+  nuova sta sotto al dito. Con la latenza di un telefono (600 ms) non succede. Riguarda ogni foglio, non il taglio
+  8. *Se non si fa:* su una rete molto veloce un doppio tocco su «Salva» porta alla chat.
 
 ---
 
@@ -1960,7 +1991,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.14** | Il passo del Totale dei lap, con lap senza distanza | **in lista** (25/09): vedi §13.14 | — |
 | **§23, taglio 5** | **Un evento `update` di Strava cancella e reimporta l'attività** (il tempo effettivo, i lap e i grafici si perdono) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico (5)» | — |
 | **§23, taglio 7** | **Due decisioni di Luca**: il doppio tocco senza script che paga due volte (una domanda, una nota, una lettura della foto), e quanto vale oggi su Railway il tetto delle chiamate di tutta la piattaforma (2000 nel codice, 1000 messo il 23/09) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti del check-up e del coach (7)» | — |
-| **§23, taglio 8** | **Due query in lettura per Luca**: quanti record sono scritti due volte (D9, e l'indice unico che li eviterebbe), e quanti record di nuoto il «+» ha salvato come 0,15 m prima del 27/09 | **in lista** (27/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico e dei record» | Luca le fa girare, e decide se e come correggere |
+| **§23, taglio 8** | **Tre query in lettura per Luca**: quanti record sono scritti due volte (D9, e l'indice unico che li eviterebbe), quanti record di nuoto il «+» ha salvato come 0,15 m prima del 27/09, e quanti risultati di oltre 24 ore bloccano il salvataggio del loro foglio | **in lista** (27/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico e dei record» e «… dopo le verifiche» | Luca le fa girare, e decide se e come correggere |
 
 ### Le due voci ferme, per esteso
 

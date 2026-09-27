@@ -154,4 +154,24 @@ class ARefusedRecordComesBackAsTypedTest {
                 .isEqualTo("/storico/record?aperta=hyrox&p=2#rec-card-hyrox");
     }
 
+    /**
+     * <b>La chiave di un rifiuto entra nella sessione tagliata come i valori</b> (verifica del codice del taglio 8,
+     * 27/09; la regola di S-201, «la sessione non porta quello che è arrivato»). I valori passavano da
+     * {@code forTheFlash}, il nome della riga che fa da chiave no: una richiesta scritta a mano con {@code riga} e
+     * un nome da due megabyte li metteva interi nella sessione. Il nome di una riga vera sta nei 120, quindi la
+     * chiave trova ancora il suo foglio.
+     */
+    @Test
+    @DisplayName("un rifiuto con un nome enorme: la chiave nel flash tagliata alla misura del nome")
+    void theKeyOfARefusalIsCutLikeTheValues() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+
+        BodyPages.Answer sent = storico.post("/storico/record", "area", "gym", "label", "x".repeat(200_000),
+                "load", "110 kg", "riga", "0");
+
+        verify(storico.recordRows, never()).save(any());
+        app.hybrx.dto.RecordForm.Refused refused = (app.hybrx.dto.RecordForm.Refused) sent.flash().get("recordTyped");
+        assertThat(refused.row()).hasSize(app.hybrx.dto.TextLimits.RECORD_LABEL);
+        assertThat(refused.form().label()).hasSize(app.hybrx.dto.TextLimits.RECORD_LABEL);
+    }
 }

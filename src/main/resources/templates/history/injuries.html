@@ -200,14 +200,16 @@
     </div>
 
     <!--/* Aggiungerne uno: lo stesso foglio dal basso dei record, vuoto. Lo apre il comando sotto la
-         testata. */-->
+         testata. Parte una volta (data-send-once): il doppio tocco su «Salva» apriva due infortuni
+         uguali anche con lo script, e il coach li contava due volte, su due dei dieci posti degli aperti
+         (verifica del codice del taglio 8, 27/09). Senza script il doppio tocco resta: DA-FARE §23. */-->
     <dialog class="checkin-dialog" id="inj-add"
             th:with="apre=${openSheet == 'inj-add'},
                      typed=${injuryTyped != null and injuryTyped.isForTheNewOne()} ? ${injuryTyped} : null"
             th:attr="aria-label=#{injuries.add.open}, open=${apre} ? 'open' : null,
                      data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'aggiungi' : null">
-        <form th:action="@{/storico/infortuni}" method="post"
+        <form th:action="@{/storico/infortuni}" method="post" data-send-once
               class="manual-entry-form checkin-form">
             <header class="checkin-dialog-head">
                 <div>

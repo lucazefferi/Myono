@@ -618,6 +618,9 @@
                           th:attr="data-confirm=#{event.removeConfirm(${event.title()})}"
                           class="event-drop">
                         <input type="hidden" name="from" th:value="${from}">
+                        <!--/* Sullo storico anche la pagina, come la X della riga: da pagina 2 si tornava
+                             alla prima (verifica col dito del taglio 8, 27/09; E5). */-->
+                        <input type="hidden" name="p" th:if="${from == 'storico'}" th:value="${page}">
                         <button class="link-button" type="submit"
                                 th:text="#{event.remove}">Remove</button>
                     </form>
@@ -725,7 +728,7 @@
     <input type="text" name="distanceKm" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_DISTANCE_KM}" inputmode="decimal"
            th:pattern="${T(app.hybrx.dto.RaceResultForm).DISTANCE_PATTERN}" th:title="#{result.field.distance.shape}"
            th:id="'res-km-' + ${event.id()}"
-           th:value="${typed != null} ? ${typed.distanceKm()} : (${result != null} ? ${result.distanceAsWritten()} : null)">
+           th:value="${typed != null} ? ${typed.distanceKm()} : (${result != null} ? ${result.distanceAsWritten(#locale)} : null)">
 
     <label th:for="'res-hr-' + ${event.id()}" th:text="#{result.field.heartRate}">Average HR</label>
     <input type="text" name="heartRate" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_HEART_RATE}" inputmode="numeric"
@@ -733,13 +736,15 @@
            th:id="'res-hr-' + ${event.id()}"
            th:value="${typed != null} ? ${typed.heartRate()} : (${result != null} ? ${result.averageHeartRate()} : null)">
 
-    <!--/* Il dislivello solo dove vuol dire qualcosa: su un Hyrox si corre al chiuso. */-->
+    <!--/* Il dislivello solo dove vuol dire qualcosa: su un Hyrox si corre al chiuso. Con la tastiera dei
+         decimali: la colonna tiene un decimale, e un «120,5» salvato torna qui con la virgola (verifica col
+         dito del taglio 8, 27/09) - sulla tastiera delle sole cifre la virgola non si scrive. */-->
     <th:block th:if="${event.sport() == null or event.sport().isDistanceBased()}">
         <label th:for="'res-up-' + ${event.id()}" th:text="#{result.field.elevation}">Climb</label>
-        <input type="text" name="elevation" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_ELEVATION}" inputmode="numeric"
+        <input type="text" name="elevation" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_ELEVATION}" inputmode="decimal"
                th:pattern="${T(app.hybrx.dto.RaceResultForm).ELEVATION_PATTERN}" th:title="#{result.field.elevation.shape}"
                th:id="'res-up-' + ${event.id()}"
-               th:value="${typed != null} ? ${typed.elevation()} : (${result != null} ? ${result.elevationAsWritten()} : null)">
+               th:value="${typed != null} ? ${typed.elevation()} : (${result != null} ? ${result.elevationAsWritten(#locale)} : null)">
     </th:block>
 
     <!--/* Il tetto da TextLimits, passato con un th:with: negli argomenti di un frammento Thymeleaf

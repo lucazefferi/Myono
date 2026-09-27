@@ -99,25 +99,73 @@ class TheStoricoFieldsCarryTheServersShapeTest {
         assertThat(everyFieldNamed(page, "elevation", RaceResultForm.ELEVATION_PATTERN)).isPositive();
     }
 
+    /**
+     * Un valore scritto, dai due lati: la pagina lo lascia partire (entra nella casella, {@code maxlength}, e
+     * passa il {@code pattern}) e il server lo legge ({@code readable()}), o tutti e due lo fermano.
+     *
+     * <p>Guardava solo il {@code pattern}, e diceva vero il falso (verifica del codice del taglio 8, 27/09): il
+     * dislivello «29999,5» passava la forma, ma la casella da 6 caratteri smetteva di prendere l'ultima cifra, e il
+     * server rifiutava tutto il risultato con una frase che diceva «fino a 30000 m».
+     */
+    private static void bothSides(String typed, String pattern, int maxlength,
+            java.util.function.Predicate<String> server, boolean reads) {
+        assertThat(typed.length() <= maxlength && typed.matches(pattern)).as("la pagina, «%s»", typed)
+                .isEqualTo(reads);
+        assertThat(server.test(typed)).as("il server, «%s»", typed).isEqualTo(reads);
+    }
+
+    private static boolean km(String typed) {
+        return new RaceResultForm(null, null, null, typed, null, null, null).readable();
+    }
+
+    private static boolean heartRate(String typed) {
+        return new RaceResultForm(null, null, null, null, typed, null, null).readable();
+    }
+
+    private static boolean climb(String typed) {
+        return new RaceResultForm(null, null, null, null, null, typed, null).readable();
+    }
+
+    private static boolean metres(String typed) {
+        return new RecordForm(null, null, null, null, typed, null, null, null, null).readable();
+    }
+
+    private static boolean load(String typed) {
+        return new RecordForm(null, null, null, typed, null, null, null, null, null).readable();
+    }
+
     @Test
-    @DisplayName("le forme dicono di si' a quello che il server legge e di no a quello che rifiuta")
+    @DisplayName("le forme e le caselle dicono di si' a quello che il server legge e di no a quello che rifiuta")
     void theShapesAreTheServersLimits() {
-        assertThat("1000").matches(RaceResultForm.DISTANCE_PATTERN);
-        assertThat("21,097").matches(RaceResultForm.DISTANCE_PATTERN);
-        assertThat("1000,5").doesNotMatch(RaceResultForm.DISTANCE_PATTERN);
-        assertThat("30").matches(RaceResultForm.HEART_RATE_PATTERN);
-        assertThat("250").matches(RaceResultForm.HEART_RATE_PATTERN);
-        assertThat("29").doesNotMatch(RaceResultForm.HEART_RATE_PATTERN);
-        assertThat("251").doesNotMatch(RaceResultForm.HEART_RATE_PATTERN);
-        assertThat("30000").matches(RaceResultForm.ELEVATION_PATTERN);
-        assertThat("29999,5").matches(RaceResultForm.ELEVATION_PATTERN);
-        assertThat("30001").doesNotMatch(RaceResultForm.ELEVATION_PATTERN);
-        assertThat("1000000").matches(RecordForm.METRES_PATTERN);
-        assertThat("1.500").as("non 1,5 m").doesNotMatch(RecordForm.METRES_PATTERN);
-        assertThat("1000001").doesNotMatch(RecordForm.METRES_PATTERN);
+        int kmBox = app.hybrx.dto.TextLimits.RESULT_DISTANCE_KM;
+        bothSides("1000", RaceResultForm.DISTANCE_PATTERN, kmBox, TheStoricoFieldsCarryTheServersShapeTest::km, true);
+        bothSides("21,097", RaceResultForm.DISTANCE_PATTERN, kmBox, TheStoricoFieldsCarryTheServersShapeTest::km, true);
+        bothSides("1000,5", RaceResultForm.DISTANCE_PATTERN, kmBox, TheStoricoFieldsCarryTheServersShapeTest::km, false);
+        int hrBox = app.hybrx.dto.TextLimits.RESULT_HEART_RATE;
+        for (String reads : new String[] {"30", "250"}) {
+            bothSides(reads, RaceResultForm.HEART_RATE_PATTERN, hrBox,
+                    TheStoricoFieldsCarryTheServersShapeTest::heartRate, true);
+        }
+        for (String refused : new String[] {"29", "251"}) {
+            bothSides(refused, RaceResultForm.HEART_RATE_PATTERN, hrBox,
+                    TheStoricoFieldsCarryTheServersShapeTest::heartRate, false);
+        }
+        int climbBox = app.hybrx.dto.TextLimits.RESULT_ELEVATION;
+        for (String reads : new String[] {"30000", "29999,5", "29999.9", "12000,5", "120,5"}) {
+            bothSides(reads, RaceResultForm.ELEVATION_PATTERN, climbBox,
+                    TheStoricoFieldsCarryTheServersShapeTest::climb, true);
+        }
+        for (String refused : new String[] {"30001", "30000,5", "1200,55"}) {
+            bothSides(refused, RaceResultForm.ELEVATION_PATTERN, climbBox,
+                    TheStoricoFieldsCarryTheServersShapeTest::climb, false);
+        }
+        int valueBox = app.hybrx.dto.TextLimits.RECORD_VALUE;
+        bothSides("1000000", RecordForm.METRES_PATTERN, valueBox, TheStoricoFieldsCarryTheServersShapeTest::metres, true);
+        bothSides("1.500", RecordForm.METRES_PATTERN, valueBox, TheStoricoFieldsCarryTheServersShapeTest::metres, false);
+        bothSides("1000001", RecordForm.METRES_PATTERN, valueBox, TheStoricoFieldsCarryTheServersShapeTest::metres, false);
         assertThat(RecordForm.LOAD_PATTERN).as("il carico di un record si legge come quello di una serie")
                 .isEqualTo(app.hybrx.dto.SetFields.WEIGHT_PATTERN);
-        assertThat("62,5").matches(RecordForm.LOAD_PATTERN);
+        bothSides("62,5", RecordForm.LOAD_PATTERN, valueBox, TheStoricoFieldsCarryTheServersShapeTest::load, true);
         assertThat("   ").doesNotMatch(RecordForm.NAME_PATTERN);
         assertThat(" Panca ").matches(RecordForm.NAME_PATTERN);
     }

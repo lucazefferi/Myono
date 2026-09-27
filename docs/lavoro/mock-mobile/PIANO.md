@@ -388,7 +388,9 @@ senza script, la pagina persa dopo ogni salvataggio, due doppi tocchi che erano 
 (2): le tre pagine con `.page-top` e il comando sotto, le gare con la riga di `/programma`, infortuni e record come
 righe della casa con la cifra a destra e la X alta quanto la riga, le cifre allineate, il carico con la virgola; le
 carte chiuse dei record restano. Le dieci domande del taglio (S8-D1…S8-D10), i Nuovi e le proposte non portate sono in
-DA-FARE §23.
+DA-FARE §23. **Dopo le verifiche** (27/09, la (2), «Dopo le verifiche»): la X della testa del foglio di un infortunio
+e di un record a 44, il «+» dei record e degli infortuni e il foglio di un record che partono una volta, la distanza e
+il dislivello di un risultato con la virgola, «Togli» nel foglio di una gara che resta sulla sua pagina.
 
 ## Cosa non fa questo piano
 
@@ -408,5 +410,5 @@ DA-FARE §23.
 | 5 | Storico e attività | **fatto** (26/09): DECISIONI 2026-09-26 (8), i difetti, e (9), il ridisegno |
 | 6 | Corpo e cibo | **fatto** (26/09): DECISIONI 2026-09-26 (10), i difetti, e (11), il ridisegno |
 | 7 | Check-up e coach | **fatto** (26/09): DECISIONI 2026-09-26 (12), i difetti, e (13), il ridisegno; le correzioni dopo le verifiche il 27/09; **su `main` e in produzione con i tagli 1-6 il 27/09** |
-| 8 | Storico e record | **fatto** (27/09) sul ramo, con il metodo semplice: DECISIONI 2026-09-27 (1), i difetti, e (2), il ridisegno; le verifiche indipendenti dopo; su `main` con il secondo merge |
+| 8 | Storico e record | **fatto** (27/09) sul ramo, con il metodo semplice: DECISIONI 2026-09-27 (1), i difetti, e (2), il ridisegno; le correzioni dopo le due verifiche indipendenti nella (2); su `main` con il secondo merge |
 | 9–10 | il resto | da fare |

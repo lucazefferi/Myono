@@ -462,7 +462,7 @@
                               th:text="${done.durationAsWritten()}">1:42:07</span>
                         <span class="event-row-end event-row-time" th:unless="${done.durationAsWritten() != null}"
                               th:text="${done.distanceKm() != null}
-                                       ? ${done.distanceAsWritten()} + ' km' : ''">21,1 km</span>
+                                       ? ${done.distanceAsWritten(#locale)} + ' km' : ''">21,1 km</span>
                     </th:block>
                     <span class="event-row-end" th:unless="${done != null and done.saysAnything()}"
                           th:text="#{races.noResult}">no time yet</span>

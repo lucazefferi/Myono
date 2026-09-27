@@ -165,12 +165,18 @@
 
                       L'area e il nome viaggiano nascosti: sono quello che lega la riga scritta a
                       mano a quella calcolata, e non sono qualcosa che si ribatte.
+
+                      PARTE UNA VOLTA (data-send-once): sul numero calcolato scrive una riga nuova, e il
+                      doppio tocco su «Salva» ne scriveva due anche con lo script - [data-sheet-save]
+                      cambia la parola e di proposito non ferma il secondo invio. Un record doppio,
+                      togliendolo, ricompare (verifica del codice del taglio 8, 27/09). Senza script il
+                      doppio tocco resta: DA-FARE §23.
                     */-->
                     <dialog class="checkin-dialog" th:id="${foglio}"
                             th:attr="aria-label=${visto}, open=${apre} ? 'open' : null,
                                      data-sheet-autoopen=${apre} ? '1' : null,
                                      data-sheet-autoopen-drop=${apre} ? 'riga' : null">
-                        <form class="record-edit-form checkin-form" method="post"
+                        <form class="record-edit-form checkin-form" method="post" data-send-once
                               th:action="${row.hasMine()}
                                          ? @{'/storico/record/' + ${row.mine().id()}}
                                          : @{/storico/record}">
@@ -315,6 +321,8 @@
       in tre caselle, un carico 82,5, una distanza in metri. Qui c'era scritto «nessun vincolo del
       browser, un pattern rifiuterebbe meta' dei modi» quando il tempo si scriveva 1:42:07 in una
       casella sola; e un numero che il server non leggeva spariva in silenzio (taglio 8, D4).
+
+      PARTE UNA VOLTA (data-send-once), come il foglio della riga: ogni invio e' una riga nuova.
     */-->
     <dialog class="checkin-dialog" id="rec-add"
             th:with="apre=${openSheet == 'rec-add'},
@@ -322,7 +330,7 @@
             th:attr="aria-label=#{records.add.open}, open=${apre} ? 'open' : null,
                      data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'aggiungi' : null">
-        <form th:action="@{/storico/record}" method="post"
+        <form th:action="@{/storico/record}" method="post" data-send-once
               class="manual-entry-form checkin-form">
             <header class="checkin-dialog-head">
                 <div>

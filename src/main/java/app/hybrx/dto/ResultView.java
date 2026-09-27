@@ -28,7 +28,8 @@ public record ResultView(String durationAsWritten, java.math.BigDecimal distance
     }
 
     /**
-     * I chilometri come si scrivono: {@code 10}, non {@code 1E+1}.
+     * I chilometri come si scrivono, nella lingua dell'atleta: {@code 10}, non {@code 1E+1}; {@code 21,1} e
+     * non {@code 21.1}.
      *
      * <p><b>Il difetto era vero e si vedeva:</b> scritto 10, salvato, e sulla riga usciva
      * <i>«1E+1 km»</i>. {@code stripTrailingZeros()} su {@code 10.00} dà un {@code BigDecimal} con
@@ -40,15 +41,31 @@ public record ResultView(String durationAsWritten, java.math.BigDecimal distance
      * conversione in una vista è una conversione che vive nella vista, e il prossimo posto che
      * stampa questo numero ricasca nello stesso buco. Gli altri numeri di questo progetto lo fanno
      * già così — {@code GymRecord.loadAsWritten}, {@code RecordMeasure.format}.
+     *
+     * <p><b>E con la virgola</b> (verifica col dito del taglio 8, 27/09): sulla riga dello storico e di
+     * «Gare, eventi e obiettivi» si leggeva «5.5 KM», e nel campo «21.1», accanto al «62,5 kg» dei record -
+     * <i>«il valore si scrive come si legge»</i>, e la virgola della casa (Luca, 26/09: <i>«virgola ok»</i>).
+     * Il server legge le due forme ({@link RaceResultForm#DISTANCE_PATTERN}), quindi salvare il foglio senza
+     * toccarlo non cambia niente.
+     *
+     * @param locale la lingua dell'atleta, che sceglie il separatore dei decimali
      */
-    public String distanceAsWritten() {
-        return distanceKm == null ? null : distanceKm.toPlainString();
+    public String distanceAsWritten(java.util.Locale locale) {
+        return distanceKm == null ? null : inTheLanguage(distanceKm.toPlainString(), locale);
     }
 
-    /** Il dislivello come si scrive: {@code 90}, non {@code 90.0}. Un metro non ha decimali. */
-    public String elevationAsWritten() {
+    /**
+     * Il dislivello come si scrive: {@code 90}, non {@code 90.0}, e {@code 120,5} nella lingua dell'atleta.
+     * Come i chilometri, qui sopra: il server legge anche la virgola ({@link RaceResultForm#ELEVATION_PATTERN}).
+     */
+    public String elevationAsWritten(java.util.Locale locale) {
         return elevationMetres == null ? null
-                : elevationMetres.stripTrailingZeros().toPlainString();
+                : inTheLanguage(elevationMetres.stripTrailingZeros().toPlainString(), locale);
+    }
+
+    /** Il punto di {@code toPlainString} nel separatore dei decimali di questa lingua, come {@code RecordMine.typedFor}. */
+    private static String inTheLanguage(String plain, java.util.Locale locale) {
+        return plain.replace('.', java.text.DecimalFormatSymbols.getInstance(locale).getDecimalSeparator());
     }
 
     /**

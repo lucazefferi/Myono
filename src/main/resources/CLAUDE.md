@@ -137,6 +137,9 @@ mandare a capo.
   di gare e infortuni hanno sei punti di margine (`.card.history-rows`): a 360 con dodici le date di un
   infortunio finivano nei puntini. L'infortunio dice le date e lo stato nella riga piccola, l'anno una volta
   sola, e mai «risolto» su un aperto. `TheStoricoTakesAFingerTest` fa i conti dalla cascata, con e senza script.
+  **Un foglio scritto dentro alla sua riga prende le regole della riga**: `.record-tile .orb-x` (34 per 30) teneva
+  a 34 la X della testa del foglio di un infortunio e di un record, che senza script è l'unico modo di chiuderlo -
+  la X della testa vuole una regola sua (verifiche del taglio 8, 27/09).
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno

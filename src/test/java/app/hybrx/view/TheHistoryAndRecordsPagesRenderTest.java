@@ -69,7 +69,6 @@ class TheHistoryAndRecordsPagesRenderTest {
         String main = render("history/races", context -> {
             context.setVariable("races", List.of(gara()));
             context.setVariable("results", Map.of());
-            context.setVariable("resultOpen", null);
             context.setVariable("today", OGGI);
         });
 
@@ -117,7 +116,6 @@ class TheHistoryAndRecordsPagesRenderTest {
         String main = render("history/races", context -> {
             context.setVariable("races", List.of(AthleteEventView.of(verona, OGGI)));
             context.setVariable("results", Map.of());
-            context.setVariable("resultOpen", null);
             context.setVariable("today", OGGI);
         });
 
@@ -141,7 +139,6 @@ class TheHistoryAndRecordsPagesRenderTest {
         String mezzo = render("history/races", context -> {
             context.setVariable("races", List.of(gara()));
             context.setVariable("results", Map.of());
-            context.setVariable("resultOpen", null);
             context.setVariable("today", OGGI);
             context.setVariable("page", 1);
             context.setVariable("total", 25L);
@@ -159,7 +156,6 @@ class TheHistoryAndRecordsPagesRenderTest {
         String primaPagina = render("history/races", context -> {
             context.setVariable("races", List.of(gara()));
             context.setVariable("results", Map.of());
-            context.setVariable("resultOpen", null);
             context.setVariable("today", OGGI);
             context.setVariable("page", 0);
             context.setVariable("total", 25L);
@@ -172,7 +168,6 @@ class TheHistoryAndRecordsPagesRenderTest {
         String tuttaQui = render("history/races", context -> {
             context.setVariable("races", List.of(gara()));
             context.setVariable("results", Map.of());
-            context.setVariable("resultOpen", null);
             context.setVariable("today", OGGI);
             context.setVariable("page", 0);
             context.setVariable("total", 1L);
@@ -188,7 +183,6 @@ class TheHistoryAndRecordsPagesRenderTest {
         String main = render("history/races", context -> {
             context.setVariable("races", List.of());
             context.setVariable("results", Map.of());
-            context.setVariable("resultOpen", null);
             context.setVariable("today", OGGI);
         });
 
@@ -223,7 +217,6 @@ class TheHistoryAndRecordsPagesRenderTest {
         String main = render("history/races", context -> {
             context.setVariable("races", List.of());
             context.setVariable("results", Map.of());
-            context.setVariable("resultOpen", null);
             context.setVariable("today", OGGI);
         });
 
@@ -460,7 +453,6 @@ class TheHistoryAndRecordsPagesRenderTest {
                 "history/races", model -> {
                     model.addAttribute("races", List.of(gara()));
                     model.addAttribute("results", Map.of());
-                    model.addAttribute("resultOpen", null);
                     model.addAttribute("today", OGGI);
                 },
                 // La stessa pagina con la correzione aperta: e' li' che si scrive, ed e' li' che il
@@ -469,7 +461,6 @@ class TheHistoryAndRecordsPagesRenderTest {
                     var race = gara();
                     model.addAttribute("races", List.of(race));
                     model.addAttribute("results", Map.of());
-                    model.addAttribute("resultOpen", null);
                     model.addAttribute("eventEditing", race.id());
                     model.addAttribute("today", OGGI);
                 },

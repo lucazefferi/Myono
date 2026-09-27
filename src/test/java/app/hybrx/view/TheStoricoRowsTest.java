@@ -108,6 +108,40 @@ class TheStoricoRowsTest {
         assertThat(page).as("e nel campo, come si legge").containsPattern("name=\"load\"[^>]*value=\"62,5\"");
     }
 
+    /**
+     * <b>La distanza e il dislivello di un risultato con la virgola</b>, sulla riga e nei campi (verifica col dito
+     * del taglio 8, 27/09): si leggevano «5.5 KM», «21.1» e «120.5», accanto al «62,5 kg» dei record - la virgola
+     * della casa (Luca, 26/09: <i>«virgola ok»</i>). Il server legge tutte e due, quindi salvare senza toccare
+     * non cambia niente.
+     */
+    @Test
+    @DisplayName("il risultato: la distanza e il dislivello con la virgola, sulla riga e nei campi")
+    void aResultReadsWithTheComma() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+        AthleteEvent trail = storico.race("Trail del Garda", 35);
+        storico.resultOf(trail, null, new BigDecimal("5500.0"), null, new BigDecimal("120.5"));
+        String page = storico.render(storico.get("/storico/gare"));
+
+        String row = rowOf(page, "Trail del Garda");
+        assertThat(TemplatePages.element(row, "class=\"record-open\""))
+                .containsPattern("event-row-time[^>]*>5,5 km<").doesNotContain("5.5");
+        assertThat(row).containsPattern("name=\"distanceKm\"[^>]*value=\"5,5\"")
+                .containsPattern("name=\"elevation\"[^>]*value=\"120,5\"");
+    }
+
+    @Test
+    @DisplayName("e sulla riga di «Gare, eventi e obiettivi» la distanza con la virgola")
+    void theProgrammeRowReadsWithTheCommaToo() {
+        java.util.UUID id = java.util.UUID.randomUUID();
+        var race = new app.hybrx.dto.AthleteEventView(id, HistoryPages.TODAY.minusDays(10), EventKind.RACE,
+                "Trail del Garda", null, app.hybrx.model.SportType.RUNNING, -10, null, null);
+        String page = TheProgrammePageRendersTest.renderWith(java.util.Map.of("races", java.util.List.of(race),
+                "results", java.util.Map.of(id, new app.hybrx.dto.ResultView(null, new BigDecimal("5.5"), null,
+                        null, null))));
+
+        assertThat(rowOf(page, "Trail del Garda")).containsPattern("event-row-time[^>]*>5,5 km<");
+    }
+
     /** La riga (il suo {@code <li>}) che contiene questo nome. */
     static String rowOf(String page, String name) {
         int at = page.indexOf(">" + name + "<");

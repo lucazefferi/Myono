@@ -255,8 +255,12 @@ public class HistoryController {
             return backToTheArea(area, page);
         }
         boolean fromARow = riga != null && knownArea(area);
+        // La chiave è il nome della riga, e arriva dal modulo come i valori: tagliata con loro, o una
+        // richiesta scritta a mano con due megabyte di nome li metteva nella sessione (S-201; verifica del
+        // codice del taglio 8, 27/09). Il nome di una riga vera sta nei 120, e ritrova il suo foglio.
+        RecordForm kept = typed.forTheFlash();
         redirect.addFlashAttribute("recordTyped",
-                new RecordForm.Refused(fromARow ? typed.label() : null, sentence, typed.forTheFlash()));
+                new RecordForm.Refused(fromARow ? kept.label() : null, sentence, kept));
         if (!fromARow) {
             return "redirect:/storico/record?aggiungi=true#rec-add";
         }

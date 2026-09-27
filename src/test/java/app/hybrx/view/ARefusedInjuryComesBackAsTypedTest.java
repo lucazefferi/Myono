@@ -107,4 +107,30 @@ class ARefusedInjuryComesBackAsTypedTest {
         assertThat(storico.post("/storico/infortuni/" + knee.getId() + "/delete", "p", "2").redirect())
                 .isEqualTo("/storico/infortuni?p=2#elenco");
     }
+
+    /**
+     * <b>«No, è ancora aperto» parte anche con un giorno sbagliato nel campo</b> (verifica del codice del taglio 8,
+     * 27/09, mutazione M16): riaprirlo non guarda il giorno, e il campo ha un {@code min} - l'inizio. Senza
+     * {@code formnovalidate} il browser fermava il modulo e non diceva niente, perché il bottone non è un
+     * {@code data-sheet-save} (critica al piano, R1). Togliendolo nessuna prova andava rossa.
+     */
+    @Test
+    @DisplayName("«No, è ancora aperto» non si ferma sulla validazione del giorno")
+    void reopeningSkipsTheDaysCheck() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+        AthleteInjury healed = storico.injury("Soleo destro", 60, 20);
+        String sheet = TemplatePages.element(storico.render(storico.get("/storico/infortuni")),
+                "id=\"inj-" + healed.getId() + "\"");
+
+        java.util.regex.Matcher button = java.util.regex.Pattern.compile("<button\\b[^>]*>").matcher(sheet);
+        int reopen = 0;
+        while (button.find()) {
+            if (!button.group().contains("name=\"resolved\"")) {
+                assertThat(button.group()).as("il bottone che lo riapre").containsPattern("\\sformnovalidate[\\s>=]");
+                reopen++;
+            }
+        }
+        assertThat(reopen).as("su un guarito c'e' «No, è ancora aperto»").isEqualTo(1);
+        assertThat(sheet).as("e il giorno ha il suo limite, che fermerebbe l'altro").contains("min=\"");
+    }
 }

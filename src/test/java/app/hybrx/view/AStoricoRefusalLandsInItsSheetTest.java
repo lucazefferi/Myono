@@ -131,6 +131,30 @@ class AStoricoRefusalLandsInItsSheetTest {
         assertThat(saved.redirect()).isEqualTo("/storico/gare?p=1#elenco");
     }
 
+    /**
+     * <b>«Togli» dentro al foglio di una gara, dalla seconda pagina, torna alla seconda pagina</b> (verifica col
+     * dito del taglio 8, 27/09; la regola E5, <i>«quando elimino qualcosa non deve riportarmi in cima»</i>). La X
+     * della riga il numero di pagina lo portava, il modulo della piega «Modifica» no: si tornava alla prima, e
+     * la gara che restava sulla seconda non si vedeva. Il modulo si prende dal foglio reso e si manda com'è.
+     */
+    @Test
+    @DisplayName("«Togli» nel foglio di una gara della seconda pagina torna alla seconda pagina (E5)")
+    void aRaceDroppedFromItsSheetOnPageTwoStaysOnPageTwo() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+        AthleteEvent last = null;
+        for (int day = 1; day <= app.hybrx.service.HistoryAndRecordsService.A_PAGE + 3; day++) {
+            last = storico.race("Gara " + day, day);
+        }
+        String page = storico.render(storico.get("/storico/gare", "p", "1", "risultato", last.getId().toString()));
+        String sheet = TemplatePages.element(page, "id=\"race-" + last.getId() + "\"");
+
+        HistoryPages.Form drop = HistoryPages.Form.around(sheet, "class=\"event-drop\"");
+        assertThat(drop.action()).isEqualTo("/events/" + last.getId() + "/delete");
+        BodyPages.Answer dropped = storico.post(drop);
+
+        assertThat(dropped.redirect()).isEqualTo("/storico/gare?p=1#elenco");
+    }
+
     @Test
     @DisplayName("sulla pagina del programma la frase della gara tolta si legge nella carta delle gare")
     void theProgrammePageSaysItToo() {

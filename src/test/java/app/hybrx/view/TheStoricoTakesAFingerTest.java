@@ -39,17 +39,20 @@ class TheStoricoTakesAFingerTest {
 
     /** Le righe dello storico, con le classi che il server scrive. */
     private enum Row {
-        RACE(RACES, "li.record-tile.event-row.race-row"),
-        INJURY_OPEN(RACES, "li.record-tile.injury-row.injury-open-row"),
-        INJURY_HEALED(RACES, "li.record-tile.injury-row.injury-healed"),
-        RECORD(RECORDS, "li.record-tile.pr-row");
+        RACE(RACES, "li.record-tile.event-row.race-row", "div.checkin-form"),
+        INJURY_OPEN(RACES, "li.record-tile.injury-row.injury-open-row", "form.injury-resolve.checkin-form"),
+        INJURY_HEALED(RACES, "li.record-tile.injury-row.injury-healed", "form.injury-resolve.checkin-form"),
+        RECORD(RECORDS, "li.record-tile.pr-row", "form.record-edit-form.checkin-form");
 
         final List<El> list;
         final String tile;
+        /** Il contenitore del foglio, sotto al {@code <dialog>}: un modulo, o un {@code div} dove i moduli sono due. */
+        final String sheetForm;
 
-        Row(List<El> list, String tile) {
+        Row(List<El> list, String tile, String sheetForm) {
             this.list = list;
             this.tile = tile;
+            this.sheetForm = sheetForm;
         }
 
         List<El> tile() {
@@ -70,6 +73,12 @@ class TheStoricoTakesAFingerTest {
 
         List<El> sheet() {
             return with(tile(), El.of("dialog.checkin-dialog[id][open]").at(false, true));
+        }
+
+        /** La X nella testa del foglio: {@code <a class="orb-x" data-sheet-close>}, l'ultima della testata. */
+        List<El> sheetX() {
+            return with(with(with(sheet(), El.of(sheetForm)), El.of("header.checkin-dialog-head").at(true, false)),
+                    El.of("a.orb-x[data-sheet-close]").at(false, true));
         }
     }
 
@@ -137,6 +146,32 @@ class TheStoricoTakesAFingerTest {
                 }
             }
         }
+    }
+
+    /**
+     * <b>La X nella testa del foglio prende 44 punti</b> (verifica col dito del taglio 8, 27/09): il foglio di un
+     * infortunio e di un record sta dentro alla sua riga, e {@code .record-tile .orb-x} - 34 per 30, la X di una
+     * riga di prima - prendeva anche lei. Senza script è un collegamento, e l'unico modo di chiudere il foglio.
+     * Misurata a schermo 34×31 su tutte le righe, mentre quella di una gara (che ha la sua regola) era 44×45.
+     */
+    @Test
+    @DisplayName("la X nella testa del foglio di una riga prende 44 punti, con e senza script")
+    void theSheetsXTakes44() throws IOException {
+        Cascade css = Cascade.app();
+        for (Context context : CONTEXTS) {
+            for (Row row : Row.values()) {
+                List<El> x = row.sheetX();
+                int wide = Math.max(orZero(css, x, "min-width", context), basis(css, x, context));
+                int tall = Math.max(orZero(css, x, "min-height", context), orZero(css, x, "height", context));
+                assertThat(wide).as("%s, %s: la X del foglio larga 44", row, context).isGreaterThanOrEqualTo(44);
+                assertThat(tall).as("%s, %s: la X del foglio alta 44", row, context).isGreaterThanOrEqualTo(44);
+            }
+        }
+    }
+
+    private static int orZero(Cascade css, List<El> el, String property, Context context) {
+        Integer px = Cascade.px(css.winner(el, property, context));
+        return px == null ? 0 : px;
     }
 
     /**

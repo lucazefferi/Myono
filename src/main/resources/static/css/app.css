@@ -15543,6 +15543,19 @@ button.session-share {
   flex: 0 0 44px;
   margin: 0;
 }
+/* La X nella testa del foglio di un infortunio e di un record: il foglio sta dentro alla sua riga, e
+   `.record-tile .orb-x` - la X di una riga di prima, 34 per 30 - prendeva anche lei. Senza script e' un
+   collegamento, e l'unico modo di chiudere il foglio: 44 per 44, come la X del foglio di una gara (verifica
+   col dito del taglio 8, 27/09: misurata 34×31 su tutte le righe). */
+.record-tile.injury-row .checkin-dialog-head > .orb-x,
+.record-tile.pr-row .checkin-dialog-head > .orb-x {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  margin: 0;
+}
 /* La carta delle gare e degli infortuni tiene le righe a 6 punti dal bordo (il raggio della carta meno
    quello della riga, come i pasti di /diet): a 360 la riga piccola di un infortunio guarito - «28 MAG →
    17 LUG» e «guarito» - chiede 181 punti, e con il rientro di 18 la testa della riga ne aveva 162: le

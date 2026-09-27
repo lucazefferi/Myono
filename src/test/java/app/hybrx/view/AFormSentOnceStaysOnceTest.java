@@ -3,6 +3,8 @@ package app.hybrx.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,5 +50,44 @@ class AFormSentOnceStaysOnceTest {
         assertThat(each).isGreaterThan(persisted);
         assertThat(ScriptSource.block(back, back.indexOf('{', each)))
                 .as("e per ognuno il segno si toglie").contains("delete form.dataset.sent;");
+    }
+
+    private static final Pattern FORM_TAG = Pattern.compile("<form\\b[^>]*>");
+
+    /**
+     * Quanti moduli della pagina resa vanno a questo indirizzo, controllando che ognuno porti {@code data-send-once}.
+     */
+    private static int everyFormTo(String page, String action) {
+        Matcher tag = FORM_TAG.matcher(page);
+        int seen = 0;
+        while (tag.find()) {
+            if (action.equals(HistoryPages.Form.attribute(tag.group(), "action"))) {
+                assertThat(tag.group()).as("il modulo che scrive, %s", action).containsPattern("\\sdata-send-once[\\s>=]");
+                seen++;
+            }
+        }
+        return seen;
+    }
+
+    /**
+     * <b>Il «+» dei record, il foglio di un record calcolato e il «+» degli infortuni partono una volta</b>
+     * (verifica del codice del taglio 8, 27/09). Scrivono una riga nuova a ogni invio, e il doppio tocco su
+     * «Salva» ne scriveva due <b>anche con lo script</b>: {@code [data-sheet-save]} cambia la parola del bottone e
+     * di proposito non ferma il secondo invio. Un record doppio, togliendolo, ricompare (DA-FARE §23, D9); un
+     * infortunio doppio il coach lo conta due volte, e occupa due dei dieci posti degli aperti.
+     */
+    @Test
+    @DisplayName("i fogli dello storico che scrivono una riga nuova partono una volta")
+    void theStoricoSheetsThatWriteARowGoOnce() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+        storico.lifted("Panca piana", "62.5", 10);
+        storico.written(app.hybrx.model.RecordArea.SWIM, "1500 in vasca", "1500");
+        storico.injury("Soleo", 20, null);
+
+        String records = storico.render(storico.get("/storico/record", "aperta", "gym"));
+        assertThat(everyFormTo(records, "/storico/record"))
+                .as("il «+» e il foglio della panca, che è calcolata").isGreaterThanOrEqualTo(2);
+        String injuries = storico.render(storico.get("/storico/infortuni"));
+        assertThat(everyFormTo(injuries, "/storico/infortuni")).as("il «+» degli infortuni").isEqualTo(1);
     }
 }

@@ -2855,6 +2855,14 @@ modifica di dipendenza+config, non di codice.
 > passato, e in coda il tempo o «Com'è andata?»; toccandola si apre il foglio. Gli infortuni dicono a destra i giorni
 > (da quanti è aperto, o quanto è durato) e lo stato in coda alla riga piccola; i record restano nelle carte chiuse per
 > area, con il carico nella lingua dell'atleta («16,5 kg»). `docs/DECISIONI.md`, 2026-09-27 (2).
+>
+> **[v4.40] (2026-09-27)** **Dopo le verifiche del taglio 8.** Il «+» dei record, il foglio di una riga dei record e
+> il «+» degli infortuni partono una volta con lo script (`data-send-once`): il doppio tocco su «Salva» scriveva due
+> righe anche con lo script; senza script resta (DA-FARE §23). La distanza e il dislivello di un risultato si
+> leggono con la virgola, sulla riga (anche di `/programma` e della home) e nei campi («5,5 km», «120,5»; erano col
+> punto), e il dislivello entra nella casella fino a «29999,9», quanto tiene la colonna (la casella si fermava a 6
+> caratteri e il server rifiutava il risultato). «Togli» dentro al foglio di una gara rimanda la sua pagina (`p`).
+> `docs/DECISIONI.md`, 2026-09-27 (2), «Dopo le verifiche».
 
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,
