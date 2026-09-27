@@ -12148,8 +12148,10 @@ body.is-dragging-session * {
    segno - prende il dito su un quadrato piu' largo. Era 34 per 30, sotto la misura di un dito
    (verifiche del 26/09). L'ingombro stretto e' quello che lascia «35 GIORNI FA» e «SENZA TEMPO» sulla
    stessa riga piccola a 360 punti: misurati, 184 punti su 186. */
+/* Senza il margine a destra che aveva (4 punti): la X di una data sta nella stessa colonna di quella della
+   carta «Ultima sessione» sotto - «Le x devono essere allineate verticalmente nella home» (Luca, 27/09). */
 .event-row > .record-erase,
-.agenda-row > .record-erase { align-self: stretch; padding-right: 4px; }
+.agenda-row > .record-erase { align-self: stretch; padding-right: 0; }
 .record-tile.event-row .orb-x,
 .record-tile.agenda-row > .record-erase .orb-x {
   width: 44px;
@@ -13947,8 +13949,11 @@ a.orb-x::before,
   inset: 0;
   z-index: -1;
   /* 32 dal 27/09 sera, per tutte le icone: «Tutti i bottoni x si devono allineare alla nuova grandezza» (Luca). */
-  width: min(32px, 100% - 4px);
-  height: min(32px, 100% - 4px);
+  /* Fissa, e non piu' «al massimo 32»: dove il bersaglio era stretto (le righe vecchie da 34 per 30) la
+     tessera usciva piu' piccola, e Luca: «stessa grandezza dello sfondo di tutti i bottoni a icona singola e
+     di tutte le x» (27/09). Centrata sul bersaglio, anche se lo supera di qualche punto. */
+  width: 32px;
+  height: 32px;
   margin: auto;
   border-radius: 10px;
   background: var(--button-face);

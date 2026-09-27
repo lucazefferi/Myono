@@ -23755,7 +23755,10 @@ piccoli, sono ancora troppo attaccati al bordo destro»*: tessera da 32 invece d
 quella di tutte le icone cliccabili, nella regola comune. Poi, su due foto: *«Sposta km icona condividi x piu a sinistra!!! Non devono toccare il bordo
 esterno, inoltre […] la x che vedi sottolineata deve essere in linea con la x del blocco sotto»*: nello storico la
 cifra, condividi e la X, e la X delle righe di una data (home e agenda), si spostano di otto punti verso l'interno
-come sulla carta, con `translate`.
+come sulla carta, con `translate`. E: *«Le x devono essere allineate verticalmente nella home […] stessa grandezza dello sfondo di tutti i
+bottoni a icona singola e di tutte le x»*: la tessera è 32 fissa ovunque (prima «al massimo 32», più piccola dove il
+bersaglio era stretto), e la riga di una data perde i 4 punti di margine a destra, così la sua X è nella colonna di
+quella della carta sotto.
 
 ## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 
