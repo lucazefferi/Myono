@@ -74,7 +74,7 @@ class WithdrawingConsentIsOneSweepIT extends DatabaseIntegrationTestBase {
                 INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, status, done_activity_id)
                 VALUES (?, ?, 'RUNNING', current_date - 2, 'DONE', ?)""", planned, athlete, closer);
 
-        CountedStatements.STATEMENTS.set(0);
+        CountedStatements.startOnThisThread();
         long started = System.nanoTime();
         long removed = activities.deleteAllFromSource(athlete, "HEALTH_CONNECT");
         long millis = (System.nanoTime() - started) / 1_000_000;

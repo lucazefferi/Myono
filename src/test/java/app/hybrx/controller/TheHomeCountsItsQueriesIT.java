@@ -56,7 +56,7 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
     void theHomeIsCounted() throws Exception {
         CurrentUserPrincipal athlete = anAthleteWhoTrains();
 
-        CountedStatements.STATEMENTS.set(0);
+        CountedStatements.startOnThisThread();
         mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
         int first = CountedStatements.STATEMENTS.getAndSet(0);
         String page = mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk())

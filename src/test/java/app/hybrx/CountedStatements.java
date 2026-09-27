@@ -20,11 +20,25 @@ import org.springframework.context.annotation.Bean;
  * importa questa configurazione ({@code @Import}) e legge {@link #STATEMENTS}. Era dentro
  * {@code TheHomeCountsItsQueriesIT}; la seconda prova che ne aveva bisogno l'ha portata qui invece di
  * copiarla (scan, giro 5).
+ *
+ * <p><b>Solo le istruzioni del thread che conta</b> ({@link #startOnThisThread()}). Il contatore è
+ * statico, e nella corsa intera delle IT restano vivi nella stessa JVM altri contesti di Spring che
+ * importano questa configurazione, con i loro poller in sottofondo: il 27/09 la home ne ha contate due
+ * in più alla prima apertura e due alla seconda (56 e 46 invece di 54 e 44), rossa sulla soglia con un
+ * cambiamento di solo CSS. MockMvc e i servizi chiamati dalla prova girano sul thread della prova.
  */
 @TestConfiguration
 public class CountedStatements {
 
     public static final AtomicInteger STATEMENTS = new AtomicInteger();
+
+    private static volatile Thread counted;
+
+    /** Azzera il contatore e conta da qui in poi solo le istruzioni di questo thread. */
+    public static void startOnThisThread() {
+        counted = Thread.currentThread();
+        STATEMENTS.set(0);
+    }
 
     @Bean
     static BeanPostProcessor countStatements() {
@@ -48,8 +62,8 @@ public class CountedStatements {
         return (Connection) Proxy.newProxyInstance(Connection.class.getClassLoader(),
                 new Class<?>[] {Connection.class}, (proxy, method, args) -> {
                     String name = method.getName();
-                    if (name.equals("prepareStatement") || name.equals("createStatement")
-                            || name.equals("prepareCall")) {
+                    if ((name.equals("prepareStatement") || name.equals("createStatement")
+                            || name.equals("prepareCall")) && Thread.currentThread() == counted) {
                         STATEMENTS.incrementAndGet();
                     }
                     return invoke(target, method, args);
