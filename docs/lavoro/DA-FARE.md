@@ -1011,7 +1011,30 @@ sono su `main` e in produzione dal 27/09** (Luca, 27/09: *«quando hai finito 7 
 `870b221d` SUCCESS). **L'ottavo, storico e record, è fatto il 27/09 sul ramo** (sotto, in due passi: DECISIONI
 2026-09-27 (1) e (2)), con il metodo semplice; le verifiche indipendenti vengono dopo. **Il nono, l'account, è fatto
 il 27/09 sul ramo** (sotto, in due passi: DECISIONI 2026-09-27 (3) e (4)), con il metodo semplice anche lui; il 10
-(l'ingresso) con il metodo completo (PIANO); 8, 9 e 10 arrivano su `main` con un secondo merge.
+(l'ingresso) con il metodo completo (PIANO). **L'8 e il 9 sono su `main` e in produzione dal 27/09** (Luca: *«Ok
+porta in main»*, *«8 e 9»*; `d17a35b`, deploy `138a0b2f` SUCCESS); il 10 arriva dopo.
+
+**Aspettano una decisione di Luca (riepilogo del 27/09).** Chiesto così: *«le cose che aspettano una mia decisione
+mettile in da fare»*. Ognuna ha la sua voce più sotto, con il perché e il «se non si fa»; qui c'è l'elenco, perché
+sparse in quaranta voci non si vedono.
+- **Per quanto si tengono le copie di sicurezza del database**, da scrivere nel foglio di «Elimina l'account» e
+  nell'informativa §7 (sotto, «In lista dopo le verifiche dell'account»).
+- **Strava dopo «Ricomincia da zero»**: tenere il punto da cui riprende la sincronizzazione, com'è oggi, o azzerarlo
+  e riportare gli ultimi trenta giorni (stesso elenco).
+- **T9-D11, la copia dei dati**: per email com'è oggi, o un modulo nell'app (una funzione nuova).
+- **Le tre query in lettura del taglio 8** (i record scritti due volte, i nuoti salvati come 0,15 m, i risultati di
+  oltre 24 ore: §13, riga «§23, taglio 8»), e dopo di loro se cancellare i doppioni e mettere l'indice unico.
+- **Lo stile di bottoni e riquadri** (DECISIONI 2026-09-27 (7)), tre domande:
+  - l'allenamento in corso e la carta dell'esercizio nel costruttore si premono ma sono disegnati come riquadri:
+    diventano bottoni da 6 px? *Se non si fa:* restano riquadri, con il fianco di prima (3 px);
+  - il pannello del giorno sotto la settimana ha il fianco da 4 px ma la faccia velata dell'accento: la vuole di
+    metallo come le carte? *Se non si fa:* resta velato;
+  - pastiglie di scelta, «‹ Precedente / Successiva ›», i segni `+` `×` e la penna restano piatti come dal 25/09:
+    confermato? *Se non si fa:* restano piatti.
+- **Con Davide**: le «limitazioni» scritte all'iscrizione che restano dopo «Ricomincia da zero», e quello che il coach
+  ha ricavato dai dati del telefono che resta dopo «Elimina i dati importati» (sotto, stesso elenco).
+- **Le domande dei tagli** (S5-D, S6-D, T7-D, S8-D, T9-D, e le T10-D quando il 10 arriva) hanno già il loro default,
+  preso senza fermarsi: vale finché Luca non dice altro.
 
 **Difetti di produzione corretti sul ramo, in produzione dal 27/09** (Luca, 26/09: *«no per ora
 non portare su main»*; 27/09: *«quando hai finito 7 fai merge»*; su `main` con i tagli 1-7, deploy `870b221d`): la spunta di una serie persa se si tocca subito dopo aver scritto il carico

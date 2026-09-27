@@ -21,7 +21,9 @@ di [`DA-FARE.md`](../DA-FARE.md).
   i tagli 1-7 e i difetti di produzione corretti lungo la strada (DA-FARE §23). I tagli 8, 9 e 10 ripartono da
   `main`, su un ramo loro, con la stessa regola: su `main` quando Luca lo dice. **Fatto il 27/09**: `ced9c9d` su
   `main` alle 03:25 UTC, deploy Railway `870b221d` SUCCESS, nessuna migrazione (la CI di GitHub è caduta in tre
-  secondi senza partire, come dal 25/09). I tagli 8, 9 e 10 lavorano sul ramo e arrivano con un secondo merge.
+  secondi senza partire, come dal 25/09). I tagli 8, 9 e 10 lavorano sul ramo e arrivano con un secondo merge. **L'8 e il 9 sono su `main` il 27/09**
+  (Luca: *«Ok porta in main»*, *«8 e 9»*): `d17a35b`, deploy Railway `138a0b2f` SUCCESS alle 12:34 UTC, nessuna
+  migrazione; il 10 arriva dopo.
 - **La copia di `main` di prima** è il ramo `backup/main-prima-della-grafica-2026-09-25` (commit
   `b1406e3`); le pagine di prima sono fotografate in
   [`docs/archivio/2026-09-25-pagine-prima-del-mock.md`](../../archivio/2026-09-25-pagine-prima-del-mock.md).
