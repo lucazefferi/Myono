@@ -324,7 +324,8 @@ public class ChatController {
         // S-089). I tetti AI restano quelli che contano le chiamate al modello. Il messaggio e' suo e
         // non quello del ritmo al minuto: il secchio si riempie tutto insieme a fine giornata, e
         // «aspetta un momento» detto a chi deve aspettare ore e' un errore che non dice cosa fare.
-        // Anche un «Sì» dei bottoni e' un messaggio: scrive due righe come gli altri.
+        // Anche un «Sì» dei bottoni conta come un messaggio: su una proposta viva scrive due righe, e
+        // su una chiusa nessuna, ma il secchio lo conta lo stesso.
         if (!rateLimiter.tryConsumeFor(userId, "chat", messagesPerDay, Duration.ofDays(1))) {
             return ChatReply.unavailable("chat.error.dailyLimit");
         }
@@ -346,11 +347,10 @@ public class ChatController {
         // is not kept - so one is supplied here, in their language, from the bundle. Doing it in the
         // controller rather than in the service keeps interface wording out of the service layer and
         // out of the database's only copy of what they said.
-        String said = message == null || message.isBlank()
-                ? (images.isEmpty() ? message : messages.getMessage(
-                        "chat.photo.sent", null, LocaleContextHolder.getLocale()))
-                : message;
-        return chat.ask(userId, conversationId, said, images, askedBy(userId, box));
+        boolean written = message != null && !message.isBlank();
+        String said = written || images.isEmpty() ? message
+                : messages.getMessage("chat.photo.sent", null, LocaleContextHolder.getLocale());
+        return chat.ask(userId, conversationId, said, images, askedBy(userId, box), written);
     }
 
     /** {@code yes} and {@code no}, the values of the two buttons; null for anything else. */
@@ -385,6 +385,14 @@ public class ChatController {
     }
 
     /**
+     * How many earlier conversations the page lists, with no pager: the page says so when they are this
+     * many ({@code chat.previous.cap}, «Qui le dieci più recenti», kept in step by
+     * {@code TheChatPageReadsLikeTheMockTest}). One number, read by the template from the model (verifica
+     * delle regole, B2, 27/09: it was written three times).
+     */
+    static final int RECENT_CONVERSATIONS = 10;
+
+    /**
      * Puts one conversation on the model and returns the full page that draws it.
      *
      * <p>The list of conversations and the camera's clip are for the page, not for the thread: they
@@ -394,7 +402,8 @@ public class ChatController {
     private String renderThread(Model model, UUID userId, UUID conversationId) {
         putThreadOnModel(model, userId, conversationId);
         model.addAttribute("conversations",
-                history.recentConversations(userId, PageRequest.of(0, 10)));
+                history.recentConversations(userId, PageRequest.of(0, RECENT_CONVERSATIONS)));
+        model.addAttribute("conversationsCap", RECENT_CONVERSATIONS);
         // Whether to draw the clip. Nothing to attach a photograph to when no provider is
         // configured, and a control that can only fail is worse than no control.
         model.addAttribute("canSendPhotos", photos.isAvailable());

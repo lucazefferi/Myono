@@ -89,9 +89,71 @@ class AStaleYesNeverReachesTheModelTest {
         ChatReply reply = service.decide(athlete, conversationId, false);
 
         assertThat(reply.messageKey()).isEqualTo("chat.action.alreadyClosed");
-        verifyNoInteractions(coach, budget);
+        verifyNoInteractions(coach, budget, topicPolicy, selfReports);
         verify(messages, never()).save(any());
         verify(operations, never()).cancelPendingChange(any());
+    }
+
+    /**
+     * La corsa del «Sì» doppio senza script (verifica del server, D1, 27/09): la seconda richiesta ha letto
+     * la proposta viva senza lucchetto, poi sotto il lucchetto l'ha trovata già applicata dalla prima. Prima
+     * il filo guadagnava per sempre «Sì» e «Non ho potuto applicare la proposta. Chiedimi di prepararla di
+     * nuovo.» - falso, e un invito a pagare la stessa proposta un'altra volta.
+     */
+    @Test
+    @DisplayName("«Sì» che perde la corsa col primo: nessuna riga nel filo, la frase fissa, nessun invito a richiederla")
+    void aYesThatLosesTheRaceWritesNothing() {
+        when(pending.current(any(), any(), any()))
+                .thenReturn(Optional.of(new CoachPendingActions.Pending("Segnare la mezza.", Instant.now())));
+        when(operations.confirmPendingChange(any()))
+                .thenReturn(Map.of("status", "not_applied", "reason", "no_live_proposal"));
+
+        ChatReply reply = service.decide(athlete, conversationId, true);
+
+        assertThat(reply.isAnswered()).as("una proposta già chiusa non è una risposta nel filo").isFalse();
+        assertThat(reply.messageKey()).isEqualTo("chat.action.expired");
+        assertThat(reply.conversationId()).isEqualTo(conversationId);
+        verify(messages, never()).save(any());
+        verifyNoInteractions(coach, budget, topicPolicy, selfReports);
+        for (Locale locale : List.of(Locale.ITALIAN, Locale.ENGLISH)) {
+            assertThat(bundle().getMessage("chat.action.expired", null, locale))
+                    .as("la frase di una proposta chiusa non invita a chiederla di nuovo (%s)", locale)
+                    .doesNotContainIgnoringCase("chiedi").doesNotContainIgnoringCase("ask me");
+        }
+    }
+
+    @Test
+    @DisplayName("«No» che perde la corsa col primo: nessuna riga, la frase del «No»")
+    void aNoThatLosesTheRaceWritesNothing() {
+        when(pending.current(any(), any(), any()))
+                .thenReturn(Optional.of(new CoachPendingActions.Pending("Segnare la mezza.", Instant.now())));
+        when(operations.cancelPendingChange(any())).thenReturn(Map.of("status", "nothing_to_cancel"));
+
+        ChatReply reply = service.decide(athlete, conversationId, false);
+
+        assertThat(reply.isAnswered()).isFalse();
+        assertThat(reply.messageKey()).isEqualTo("chat.action.alreadyClosed");
+        verify(messages, never()).save(any());
+        verifyNoInteractions(coach, budget, topicPolicy, selfReports);
+    }
+
+    /**
+     * La scadenza la guarda {@link CoachActionTurns#decide}, con l'istante di adesso: nelle altre prove
+     * {@code pending.current} è finto e nessuna vedeva con quale istante lo si chiede (verifica delle prove,
+     * V24: all'istante zero una proposta di ieri era viva, e il «Sì» arrivava alla conferma).
+     */
+    @Test
+    @DisplayName("una proposta scaduta da un'ora non arriva alla conferma: la scadenza la guarda decide, adesso")
+    void anExpiredProposalIsSeenAsExpired() {
+        ChatConversation old = new ChatConversation(conversationId, athlete, "Segna la gara");
+        old.proposeAction("EVENT_CREATE", "{}", "Segnare la mezza.",
+                Instant.now().minus(CoachPendingActions.LIFETIME).minusSeconds(3600));
+        ChatRepository rows = mock(ChatRepository.class);
+        when(rows.findByIdAndUserId(conversationId, athlete)).thenReturn(Optional.of(old));
+        CoachActionTurns real = new CoachActionTurns(new CoachPendingActions(rows), operations, language, bundle());
+
+        assertThat(real.decide(athlete, conversationId, true)).isEmpty();
+        verify(operations, never()).confirmPendingChange(any());
     }
 
     @Test

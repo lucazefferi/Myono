@@ -75,6 +75,12 @@ public class CoachActionTurns {
      * the button shows - because {@link CoachOperations#confirmPendingChange} checks it again under the
      * conversation's lock: a context without the word answers {@code explicit_confirmation_required},
      * and nothing would ever be applied (taglio 7, critica del server E1).
+     *
+     * <p>A proposal found alive here and closed under the lock is empty too, like one never found. The
+     * check above reads without the lock: two taps on «Sì» without the script, 150 ms apart, both see
+     * it alive, the first applies it, and the second found it gone and wrote «Non ho potuto applicare
+     * la proposta. Chiedimi di prepararla di nuovo.» into the thread for good - under a proposal that
+     * had just been applied, inviting a second paid request for it (verifica del server, D1, 27/09).
      */
     public Optional<ResolvedAction> decide(UUID userId, UUID conversationId, boolean yes) {
         if (conversationId == null || pending.current(userId, conversationId, Instant.now()).isEmpty()) {
@@ -87,7 +93,16 @@ public class CoachActionTurns {
         Map<String, Object> result = yes
                 ? operations.confirmPendingChange(context)
                 : operations.cancelPendingChange(context);
+        if (closedMeanwhile(result)) {
+            return Optional.empty();
+        }
         return Optional.of(replyFor(userId, result));
+    }
+
+    /** The proposal was closed between the unlocked check and the lock: another request decided it. */
+    private static boolean closedMeanwhile(Map<String, Object> result) {
+        return "no_live_proposal".equals(result.get("reason"))
+                || "nothing_to_cancel".equals(result.get("status"));
     }
 
     /** «Sì» or «No» in the athlete's language: what the button says, and the turn written for it. */

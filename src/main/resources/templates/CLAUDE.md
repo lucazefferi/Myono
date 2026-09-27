@@ -25,7 +25,9 @@ set had: «5000 kg» turned 62,5 into nothing, under «Scheda salvata».
 **Una richiesta HTMX non riceve mai un `redirect:`.** L'XHR lo segue, e la pagina dove arriva - la
 libreria delle schede intera, con i suoi script - finisce nel bersaglio: dentro alla carta di un
 esercizio, su una seduta eliminata da un'altra scheda (26/09). Si risponde `HX-Redirect` (con un 204,
-come `OnboardingGate`). E **una risposta più grande del bersaglio si ritarga**: il tracker intero a una
+come `OnboardingGate`). **Vale anche per una strada che nessun template chiama più con htmx**: una pagina aperta
+prima del rilascio la chiama ancora, e le note del taglio 7 le mettevano la pagina intera nell'elenco (27/09). E
+**il flash va salvato a mano** (`MemoryController.answer`): Spring lo salva solo per una vista `redirect:`. E **una risposta più grande del bersaglio si ritarga**: il tracker intero a una
 richiesta che puntava a una carta va dentro alla carta - due tracker, due contatori - se non porta
 `HX-Retarget` e `HX-Reswap`, che vincono anche su `hx-swap="none"`; o il modulo punta al contenitore
 giusto, come «Rimuovi esercizio», che raddoppiava la pagina (`WorkoutSessionController.onTheTracker`).

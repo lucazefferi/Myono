@@ -112,7 +112,7 @@ class TheHomeRowsFollowThePaletteTest {
     private static final List<String> CUT_SEVEN = List.of(".page-top-sign", ".page-top-plus", ".chat-top-list",
             ".checkin-today", ".checkin-snapshot", ".checkin-slot", ".checkin-history", ".checkin-trend",
             ".coach-tone", ".tone-what", ".conversation-row", ".chat-conversations", ".bubble-not-sent",
-            ".memory-row", ".memory-sheet", ".memory-photo");
+            ".memory-row", ".memory-sheet", ".memory-photo", ".bubble-link");
 
     /**
      * Il primo accento nudo, in qualunque dichiarazione e in ogni grafia: con gli spazi dentro alle
@@ -170,25 +170,110 @@ class TheHomeRowsFollowThePaletteTest {
             assertThat(BARE_ACCENT.matcher(rule).find()).as("un segno che con volt nel chiaro sparisce: " + rule).isFalse();
         }
 
-        // La cascata non valuta un fratello (`+`): si guarda che ogni regola che colora il volto scelto,
-        // tranne quella del livello di mezzo, sia più debole di lei, e che lei dica l'accento da leggere.
+        assertThat(facesBeatingTheMiddle(read(CHECKIN))).as("regole che battono il «3» scelto").isEmpty();
+    }
+
+    /**
+     * Il «3» scelto: ogni regola che colora il volto di una scelta fatta - con {@code input:checked +} o con
+     * {@code :has(input:checked)} - e che lo batterebbe, per specificità o, a pari, per posizione. La cascata non
+     * valuta un fratello né {@code :has()}, quindi si confrontano le regole; la specificità di {@code :has()} è
+     * quella del suo argomento, come nel browser. Fino al 27/09 si guardavano solo le regole con la stringa
+     * {@code :checked + .checkin-choice-face}: una con {@code :has()} passava senza essere vista (verifica delle
+     * prove, V21).
+     */
+    static List<String> facesBeatingTheMiddle(String sheet) {
         String middle = ".checkin-scale .checkin-choice:nth-child(3) input:checked + .checkin-choice-face";
-        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(read(CHECKIN));
-        boolean found = false;
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(sheet.replaceAll("(?s)/\\*.*?\\*/", ""));
+        List<String[]> faces = new ArrayList<>();
+        int middleAt = -1;
         while (rule.find()) {
-            String selector = rule.group(1).strip();
-            if (!selector.contains(":checked + .checkin-choice-face") || Cascade.declared(rule.group(2), "color") == null) {
-                continue;
-            }
-            if (selector.equals(middle)) {
-                found = true;
-                assertThat(Cascade.declared(rule.group(2), "color")).isEqualTo("var(--accent-text)");
-            } else {
-                assertThat(Cascade.specificity(selector)).as("«%s» batterebbe il livello di mezzo", selector)
-                        .isLessThan(Cascade.specificity(middle));
+            String color = Cascade.declared(rule.group(2), "color");
+            for (String selector : rule.group(1).split(",")) {
+                String one = selector.strip().replaceAll("\\s+", " ");
+                if (color == null || !one.matches(".*\\.checkin-choice-face$") || !one.contains(":checked")) {
+                    continue;
+                }
+                if (one.equals(middle)) {
+                    middleAt = faces.size();
+                    assertThat(color).as("il livello di mezzo nell'accento da leggere").isEqualTo("var(--accent-text)");
+                }
+                faces.add(new String[] {one, color});
             }
         }
-        assertThat(found).as("la regola del livello di mezzo c'è").isTrue();
+        assertThat(middleAt).as("la regola del livello di mezzo c'è").isNotNegative();
+        int weight = Cascade.specificity(middle);
+        List<String> beating = new ArrayList<>();
+        for (int i = 0; i < faces.size(); i++) {
+            int other = Cascade.specificity(faces.get(i)[0]);
+            if (i != middleAt && (other > weight || other == weight && i > middleAt)) {
+                beating.add(faces.get(i)[0] + " { color: " + faces.get(i)[1] + " }");
+            }
+        }
+        return beating;
+    }
+
+    @Test
+    @DisplayName("la guardia del «3» vede una regola con :has() che lo batte, e lascia passare quella che perde")
+    void theMiddleGuardSeesHas() throws IOException {
+        String sheet = read(CHECKIN);
+        // V21 com'era nella verifica: con :has() e una classe in meno pesa (0,4,1) e perde - nel browser il «3»
+        // resta nell'accento da leggere (misurato il 27/09) - quindi la guardia la lascia passare.
+        assertThat(facesBeatingTheMiddle(sheet
+                + "\n.checkin-scale .checkin-choice:has(input:checked) .checkin-choice-face { color: var(--checkin-level); }"))
+                .isEmpty();
+        // Con un antenato in più pesa quanto lei e viene dopo: nel browser il «3» torna volt su bianco.
+        assertThat(facesBeatingTheMiddle(sheet + "\n.checkin-dialog .checkin-scale .checkin-choice:has(input:checked)"
+                + " .checkin-choice-face { color: var(--checkin-level); }")).hasSize(1);
+        assertThat(facesBeatingTheMiddle(sheet + "\n.checkin-dialog .checkin-choice:nth-child(3) input:checked"
+                + " + .checkin-choice-face { color: var(--accent); }")).hasSize(1);
+    }
+
+    /**
+     * <b>Il foglio del check-up si legge in ogni tavolozza</b> (verifica delle prove del taglio 7, V18, 27/09): la
+     * scansione del taglio lasciava fuori il foglio - {@code .checkin-dialog}, {@code .checkin-choice},
+     * {@code .checkin-area-chip}, {@code .checkin-progress}, {@code .checkin-metric} - e un {@code --accent} nudo come
+     * colore del testo della zona scelta dei DOMS passava. Qui il colore del testo, del riempimento e del tratto di
+     * ogni regola che nomina il foglio: il bordo e il fondo restano l'accento, come deciso (E8).
+     */
+    @Test
+    @DisplayName("il foglio del check-up: nessun testo in --accent nudo, in tutte e due i fogli di stile")
+    void theCheckUpSheetReadsInEveryPalette() throws IOException {
+        List<String> rules = sheetRules(read(CSS) + "\n" + read(CHECKIN));
+        assertThat(rules).as("le regole del foglio ci sono").hasSizeGreaterThan(20);
+        for (String rule : rules) {
+            assertThat(bareInk(rule)).as("un testo che con volt nel chiaro sparisce: " + rule).isNull();
+        }
+        assertThat(bareInk(sheetRules(".checkin-area-chip input:checked + span { border-color: var(--accent);"
+                + " color: var(--accent); }").get(0))).as("e la guardia lo vede").isEqualTo("color");
+        assertThat(bareInk(sheetRules(".checkin-area-chip input:checked + span { border-color: var(--accent);"
+                + " color: var(--accent-text); }").get(0))).as("e lascia passare il bordo").isNull();
+    }
+
+    private static final List<String> THE_SHEET = List.of(".checkin-dialog", ".checkin-choice", ".checkin-area-chip",
+            ".checkin-progress", ".checkin-metric", ".checkin-scale", ".checkin-doms");
+
+    private static List<String> sheetRules(String css) {
+        List<String> rules = new ArrayList<>();
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css.replaceAll("(?s)/\\*.*?\\*/", ""));
+        while (rule.find()) {
+            String selector = rule.group(1);
+            if (THE_SHEET.stream().anyMatch(prefix -> Pattern.compile(Pattern.quote(prefix) + "(?![-\\w])").matcher(selector).find())) {
+                rules.add(selector.strip() + " {" + rule.group(2) + "}");
+            }
+        }
+        return rules;
+    }
+
+    /** La prima proprietà di inchiostro (testo, riempimento, tratto) in {@code --accent} nudo, o null. */
+    private static String bareInk(String rule) {
+        String body = rule.substring(rule.indexOf('{') + 1, rule.lastIndexOf('}'));
+        for (String property : List.of("color", "fill", "stroke", "-webkit-text-fill-color")) {
+            String value = Cascade.declared(body, property);
+            if (value != null && BARE_ACCENT.matcher(value).find()) {
+                return property;
+            }
+        }
+        return null;
     }
 
     /**

@@ -1,6 +1,7 @@
 package app.hybrx.repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.StringJoiner;
 import java.util.UUID;
 
@@ -174,6 +175,16 @@ public class AiMemoryRepository {
                 UPDATE ai_memory SET content = ?, embedding = ?::vector
                 WHERE id = ? AND user_id = ?
                 """, content, toVectorLiteral(embedding), id, userId) > 0;
+    }
+
+    /**
+     * The words of one note, if it is this athlete's: what a correction compares with before it pays for
+     * an embedding (verifica del server del taglio 7, D2). Scoped by user id as well as memory id, like
+     * every read here.
+     */
+    public Optional<String> contentOf(UUID id, UUID userId) {
+        return jdbc.query("SELECT content FROM ai_memory WHERE id = ? AND user_id = ?",
+                (rs, row) -> rs.getString("content"), id, userId).stream().findFirst();
     }
 
     /** How many memories this athlete wrote themselves, for the ceiling on manual notes. */

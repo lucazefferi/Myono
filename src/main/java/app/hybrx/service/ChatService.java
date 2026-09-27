@@ -267,6 +267,18 @@ public class ChatService {
      */
     public ChatReply ask(UUID userId, UUID conversationId, String question,
             List<UploadedImage> images, String coachQuestion) {
+        return ask(userId, conversationId, question, images, coachQuestion, true);
+    }
+
+    /**
+     * The same, saying whether the question is the athlete's own words.
+     *
+     * @param theirWords false when the line is the one the caller writes for a photograph sent alone:
+     *     nobody wrote it, and reading it for notes paid a call of the notes' lane and a row of the
+     *     ledger on every photograph without text (verifica del server del taglio 7, D4, 27/09)
+     */
+    public ChatReply ask(UUID userId, UUID conversationId, String question,
+            List<UploadedImage> images, String coachQuestion, boolean theirWords) {
         String cleaned = question == null ? "" : question.strip();
         List<UploadedImage> photos = images == null ? List.of() : images;
         if (cleaned.isBlank()) {
@@ -360,8 +372,11 @@ public class ChatService {
         // of being added to it. And here rather than further down on purpose: from this line on
         // every path can return early - a busy slot, a rejected answer, a provider failure - and a
         // note that only gets written when the reply succeeds is a note lost exactly when the
-        // athlete has to say the thing twice.
-        selfReports.readAndRemember(userId, cleaned, "chat");
+        // athlete has to say the thing twice. Only their own words: the line written for a photograph
+        // alone says nothing about them.
+        if (theirWords) {
+            selfReports.readAndRemember(userId, cleaned, "chat");
+        }
 
         // From here on the thread exists and holds the athlete's question, so every failure has
         // to carry its id back or the conversation becomes invisible to them.
@@ -472,11 +487,13 @@ public class ChatService {
      * with a fake provider: two requests, the answer and its second check).
      *
      * <p>With a live proposal it is applied or cancelled by {@link CoachActionTurns#decide}, with the
-     * word the bundle shows the athlete, and the turn is written as a typed «Sì» would be. Without one
-     * nothing is written and the reply is a fixed sentence - for «No» a different one, since telling
-     * somebody who wanted to cancel to ask for the proposal again would be the wrong answer. The
-     * conversation is resolved first, so a stranger's id is the same {@code NotFoundException} as
-     * everywhere else.
+     * word the bundle shows the athlete, and the turn is written as a typed «Sì» would be. Without one -
+     * expired, or decided by another request between the check and the lock - nothing is written and the
+     * reply is a fixed sentence that says the tap changed nothing, and for «No» that there was nothing to
+     * cancel. Neither invites the athlete to ask for the proposal again: after a double «Sì» it has just
+     * been applied, and asking again is a paid request that applies it twice (verifica del server, D1,
+     * 27/09). The conversation is resolved first, so a stranger's id is the same
+     * {@code NotFoundException} as everywhere else.
      */
     public ChatReply decide(UUID userId, UUID conversationId, boolean yes) {
         String closed = yes ? "chat.action.expired" : "chat.action.alreadyClosed";

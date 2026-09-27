@@ -33,7 +33,8 @@ import app.hybrx.dto.PhotoReading;
  * bottone del suo modulo, che si manda senza htmx - con e senza script la stessa strada, un redirect al
  * foglio aperto: con la frase e la didascalia su un rifiuto, con la proposta nella casella e quello che
  * il coach ha visto dopo una lettura. Nessun template chiama più con htmx le tre strade che scrivono; la
- * prova sulla forma del modulo resta, sulla pagina resa.
+ * prova sulla forma del modulo resta, sulla pagina resa. E una pagina aperta prima del rilascio, che le chiama
+ * ancora con htmx, riceve {@code HX-Redirect} e non un 302 ({@link AnOldNotesPageGetsNoWholePageTest}).
  */
 class ThePhotoOfANoteComesBackToItsSheetTest {
 
@@ -59,12 +60,12 @@ class ThePhotoOfANoteComesBackToItsSheetTest {
     }
 
     @Test
-    @DisplayName("il tetto delle foto, anche a una pagina vecchia con htmx: il foglio, e il file non si legge")
+    @DisplayName("il tetto delle foto: il foglio, e il file non si legge")
     void theCapComesBackToTheSheet() {
         CoachPages.Memory page = new CoachPages.Memory();
         when(page.photoLimit.blocks(any(), any())).thenReturn(true);
 
-        BodyPages.Answer refused = page.photo(true, null);
+        BodyPages.Answer refused = page.photo(false, null);
 
         assertThat(refused.redirect()).isEqualTo("/memory?aggiungi=true#nota-nuova");
         assertThat(refused.flash()).containsEntry("memoryError", "photo.error.tooMany");
@@ -85,6 +86,26 @@ class ThePhotoOfANoteComesBackToItsSheetTest {
         String sheet = TemplatePages.element(main, "id=\"nota-nuova\"");
         assertThat(TemplatePages.element(sheet, "id=\"memory-content\"")).contains("Fa fisioterapia per il ginocchio destro.");
         assertThat(sheet).contains("Una scheda di fisioterapia.");
+    }
+
+    /**
+     * La didascalia arriva al modello lunga quanto la casella, non di più (verifica del server, D5, 27/09): il
+     * modulo è multipart, il tetto dei 256 KB di un modulo non vale, e una didascalia da 400 KB mandata a mano
+     * andava intera nel prompt. Indietro, nel foglio, torna com'era scritta (tagliata un carattere oltre il
+     * campo, S-201).
+     */
+    @Test
+    @DisplayName("la didascalia arriva al modello tagliata alla lunghezza di una nota")
+    void theCaptionIsCutBeforeTheModel() {
+        CoachPages.Memory page = new CoachPages.Memory();
+        String huge = "la scheda del fisioterapista ".repeat(20_000);
+
+        page.photo(false, huge);
+
+        org.mockito.ArgumentCaptor<String> caption = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(page.photos).read(any(), caption.capture(), any());
+        assertThat(caption.getValue()).hasSize(app.hybrx.dto.TextLimits.MEMORY_NOTE)
+                .isEqualTo(huge.substring(0, app.hybrx.dto.TextLimits.MEMORY_NOTE));
     }
 
     @Test

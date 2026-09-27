@@ -298,6 +298,7 @@ class MemoryNotesTest {
     @DisplayName("editing rewrites the vector along with the text")
     void editRecomputesTheEmbedding() {
         UUID noteId = UUID.randomUUID();
+        when(memories.contentOf(noteId, athlete)).thenReturn(java.util.Optional.of("Il ginocchio fa male"));
 
         assertThat(service.editNote(athlete, noteId, "Il ginocchio sta bene ora")).isNull();
 
@@ -306,15 +307,49 @@ class MemoryNotesTest {
                 eq("Il ginocchio sta bene ora"), any());
     }
 
+    /**
+     * An id that is not the athlete's is read as theirs and found missing, before anything is paid: it
+     * used to reserve one of the twenty-five and pay an embedding, then change nothing (verifica del
+     * server del taglio 7, D2, 27/09).
+     */
     @Test
-    @DisplayName("an edit is scoped to the athlete, so a guessed id changes nothing")
+    @DisplayName("an edit is scoped to the athlete: a guessed id changes nothing and pays nothing")
     void editIsScopedToTheAthlete() {
         UUID somebodyElses = UUID.randomUUID();
-        when(memories.updateContent(any(), any(), any(), any())).thenReturn(false);
+        app.hybrx.repository.AiCallRepository calls = mock(app.hybrx.repository.AiCallRepository.class);
 
         // No error: there is nothing to tell somebody about an id that is not theirs.
-        assertThat(service.editNote(athlete, somebodyElses, "mine now")).isNull();
-        verify(memories).updateContent(eq(somebodyElses), eq(athlete), anyString(), any());
+        assertThat(ledgered(calls).editNote(athlete, somebodyElses, "mine now")).isEqualTo(MemoryService.NO_SUCH_NOTE);
+        verify(memories).contentOf(somebodyElses, athlete);
+        verify(memories, never()).updateContent(any(), any(), any(), any());
+        verify(embeddings, never()).embed(anyString());
+        verify(calls, never()).save(any());
+    }
+
+    /**
+     * «Salva» on a sheet opened to read the note: the same words, and nothing to pay for. The redesign
+     * opens the sheet from the whole row, and this paid an embedding and one of the twenty-five (verifica
+     * del server del taglio 7, D2, 27/09).
+     */
+    @Test
+    @DisplayName("the same words saved again: «Salvata», and no embedding, no row in the ledger")
+    void theSameWordsCostNothing() {
+        UUID noteId = UUID.randomUUID();
+        when(memories.contentOf(noteId, athlete)).thenReturn(java.util.Optional.of("Il ginocchio fa male "));
+        app.hybrx.repository.AiCallRepository calls = mock(app.hybrx.repository.AiCallRepository.class);
+
+        assertThat(ledgered(calls).editNote(athlete, noteId, "  Il ginocchio fa male")).isNull();
+        verify(memories, never()).updateContent(any(), any(), any(), any());
+        verify(embeddings, never()).embed(anyString());
+        verify(calls, never()).save(any());
+    }
+
+    /** The service with a ledger the test can read. */
+    private MemoryService ledgered(app.hybrx.repository.AiCallRepository calls) {
+        AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), mock(IdGenerator.class),
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(app.hybrx.repository.UserAccountRepository.class), "", 10, 100, 10, 100, 100, 10, 100, 0, 5, 0, 30);
+        return new MemoryService(memories, provider, guard, mock(IdGenerator.class), 0.70,
+                mock(org.springframework.context.ApplicationEventPublisher.class));
     }
 
     @Test

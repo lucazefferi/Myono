@@ -2,6 +2,7 @@ package app.hybrx.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -70,7 +71,7 @@ class HomeAnswerOpensTheChatTest {
 
         String view = controller.askFromDashboard("Le mie schede non sono per gambe", "LOAD", redirect);
 
-        verify(chat, never()).ask(any(), any(), any(), any(), any());
+        verify(chat, never()).ask(any(), any(), any(), any(), any(), anyBoolean());
         assertThat(view)
                 .as("si arriva sulla chat, sul thread che si stava gia' leggendo")
                 .isEqualTo("redirect:/chat/" + THREAD);
@@ -98,7 +99,7 @@ class HomeAnswerOpensTheChatTest {
 
         assertThat(view).isEqualTo("redirect:/chat");
         assertThat(redirect.getFlashAttributes()).doesNotContainKey("pendingAsk");
-        verify(chat, never()).ask(any(), any(), any(), any(), any());
+        verify(chat, never()).ask(any(), any(), any(), any(), any(), anyBoolean());
     }
 
     /** Senza thread precedente si arriva comunque sulla chat, con la domanda in mano. */

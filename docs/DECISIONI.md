@@ -22659,7 +22659,7 @@ note, la domanda, il secondo controllo). Qui niente del disegno cambia.
   del pacchetto nella lingua dell'atleta - la stessa che `CoachOperations` ricontrolla sotto il lucchetto, senza la
   quale niente si applicava (critica del server, E1) - e scrive il turno; senza, una frase fissa
   (`chat.action.expired`, e per il «No» `chat.action.alreadyClosed`: dire a chi voleva annullare di chiederla di
-  nuovo era la frase sbagliata) e nessuna riga. Il limitatore dei 300 viene prima anche della decisione, e un
+  nuovo era la frase sbagliata; dopo le verifiche nemmeno il «Sì» invita più a richiederla, sotto) e nessuna riga. Il limitatore dei 300 viene prima anche della decisione, e un
   `conversationId` di un'altra atleta è un 404 come il GET (`requireOwned` in testa a `sendMessage`). «Sì» scritto
   a mano resta com'è: l'ha scritto l'atleta. I due bottoni stanno in una `fieldset` che si spegne tutta, dopo che
   htmx ha letto il valore di quello premuto.
@@ -22734,6 +22734,48 @@ senza script due «Sì» di fila, 0 al fornitore; senza script una pagina vera; 
 - La modifica di una nota resta una piega nella riga, e la pagina delle note ha ancora le sue caselle: il ridisegno
   (la (13)) le porta in un foglio. Anche i rami HTMX di «Ricorda questo» e della modifica restano, per questo.
 
+**Dopo le verifiche (27/09).** Quattro verifiche indipendenti del taglio (il server e i costi del modello, le regole e
+i documenti, il browser col dito, le prove con le mutazioni), accolte tutte. Ogni difetto riprodotto prima con una
+prova vista rossa - nel browser col dito vero (CDP) dove si vede lì, sul banco con il fornitore finto - e poi
+corretto; il registro è `correzioni-coach-rosso.log` del lavoro. Nessuna chiamata al fornitore vero.
+- **Il «Sì» doppio senza script scriveva nel filo una frase falsa** (server, D1). Due tocchi su «Sì» a 150 ms:
+  tutte e due le richieste trovano la proposta viva senza lucchetto, la prima la applica, la seconda sotto il
+  lucchetto non la trova più - e `replyFor` scriveva per sempre «Sì» e «Non ho potuto applicare la proposta.
+  Chiedimi di prepararla di nuovo.» sotto una proposta appena applicata, che il modello rileggeva ai turni dopo.
+  Fuori dalla finestra del lucchetto la frase era «Questa proposta non vale più: chiedimela di nuovo se ti
+  serve.»: in tutti e due i casi un invito a pagare di nuovo una proposta già applicata, e il «Sì» dopo l'avrebbe
+  scritta due volte. DA-FARE diceva che succedeva solo col «No» e che «niente si scrive». Ora una proposta chiusa
+  fra il controllo e il lucchetto (`no_live_proposal`, `nothing_to_cancel`) è per `CoachActionTurns.decide` come
+  una che non c'è: nessuna riga, e la frase fissa è «Questa proposta è già chiusa: questo tocco non ha cambiato
+  niente.», vera per una scaduta e per una appena decisa. Un «sì» **scritto** che perde la stessa corsa scrive
+  ancora la frase di prima: lì la parola senza proposta prosegue come domanda, e resta in DA-FARE §23.
+- **«Salva» su una nota non cambiata, o di un'altra atleta, pagava** (server, D2): un embedding, una riga del
+  registro e una delle 25 domande - e il ridisegno apre il foglio a chi tocca la riga per leggerla. Ora la nota si
+  legge prima (`AiMemoryRepository.contentOf`, per id e atleta): le stesse parole sono «Salvata» senza pagare, una
+  nota che non c'è (non sua, o tolta in un'altra scheda) non paga e torna all'elenco senza una parola.
+- **La didascalia di «Leggi la foto» andava al modello senza tetto** (server, D5): il modulo è multipart, il tetto
+  dei 256 KB non vale, e 400 KB scritti a mano erano circa centomila token. Ora tagliata a `MEMORY_NOTE`, la
+  lunghezza della casella, prima di `photos.read` (come la chat taglia la domanda).
+- **Una foto mandata senza testo pagava una lettura delle note** (server, D4): la riga «Guarda questa foto e dimmi
+  cosa ne pensi.» la scrive il controller, ed era letta come parole dell'atleta (41 caratteri, sopra i 20 della
+  soglia). Ora il controller dice a `ask` se le parole sono dell'atleta, e solo quelle si leggono.
+- **I commenti** (server, D6 e D7): «un "Sì" dei bottoni scrive due righe come gli altri» (su una proposta chiusa
+  non ne scrive); `putListOnModel` con un parametro che riceveva sempre `null`, e il ramo che proteggeva un
+  attributo che l'elenco non legge più (tolti; la regola «non si scrive sopra al flash» regge perché il
+  riempitore non scrive più il rifiuto).
+- **Scritto, non corretto**: la domanda rimessa nella casella dopo un errore di rete si può pagare due volte, se il
+  server l'aveva tenuta (D3: il rovescio di non perdere mai il testo); la stessa conversazione letta due o tre
+  volte per messaggio (D8). Tutte e due in DA-FARE §23 con la strada e il «se non si fa».
+- **Le prove che restavano verdi con il difetto rimesso** (prove): il «non paga» era provato solo su finti - ora
+  `AButtonUnderAProposalIsNeverPaidIT` compone l'applicazione intera su PostgreSQL, con il fornitore finto dentro
+  la prova che conta le richieste: «Sì» applica una volta, il secondo «Sì» e il «No» non scrivono, zero richieste
+  e zero righe di `ai_calls`. La scadenza la guarda `decide` con l'istante di adesso (con `Instant.EPOCH` passava).
+  Le guardie sullo script leggono il codice senza commenti, le condizioni e l'ordine (`ScriptSource`): il valore
+  che il server scrive sul filo di un rifiuto, il gestore degli errori che rimette la domanda a ogni stato, la
+  classe della dettatura che il microfono mette davvero, il segno del check-up dopo il controllo e tolto da
+  «Indietro», `data-send-once` che segna il modulo. `HX-Replace-Url` solo quando c'è un filo. **La didascalia
+  dopo un rifiuto del lettore** torna (le prove passavano solo dai rifiuti di `PhotoIntake`).
+
 ## 2026-09-26 (13) — Check-up e coach sono le pagine 02, 22, 23 e 24 del mock: la carta di oggi con cinque cerchi, i toni in due controlli, la chat senza tessera, le note come righe e i loro fogli
 
 Il secondo passo del taglio 7 (DA-FARE §23, `docs/lavoro/mock-mobile/PIANO.md`), dopo i suoi difetti (la (12)).
@@ -22764,8 +22806,8 @@ con la modifica in una piega dentro la nota e l'aggiunta in fondo alla pagina.
 - **`/coach` (22).** Due controlli, «Allenamento» e «Alimentazione», ognuno con **tre pastiglie** che portano il
   nome del livello e una riga sotto, una per livello, legata al suo radio (`aria-describedby`): si vede quella del
   livello scelto (`:has()`, senza script). Un modulo solo; **il salva resta** la barra in sovraimpressione con
-  «Annulla» e il bottone per chi non ha lo script (la richiesta scritta, contro il «si salva al tocco» del mock:
-  T7-D1). I limiti in fondo, in una carta con il segno «i».
+  «Annulla» e il «Salva» del modulo, visibile a tutti - senza script è l'unico, con lo script la barra si aggiunge
+  al primo cambio (la richiesta scritta, contro il «si salva al tocco» del mock: T7-D1). I limiti in fondo, in una carta con il segno «i».
 - **`/chat` (23).** La testata fuori dalla conversazione, con il `+` di una conversazione nuova e «Conversazioni»,
   che scende all'elenco. **La conversazione non sta più in una tessera**: le bolle hanno il loro bordo. **La casella
   resta a due piani, nel flusso sotto il filo** (T7-D3 e T7-D13; critica della pagina, E1: Luca ha chiesto *«largo quanto il
@@ -22792,8 +22834,9 @@ con la modifica in una piega dentro la nota e l'aggiunta in fondo alla pagina.
   pagina delle note che si apriva in fondo; e le due regole `[hidden]` del taglio (`.chat-jump`,
   `.checkin-doms-areas`: vinceva già quella in cima al foglio; DA-FARE §23 ne elencava otto, ne restano sei).
 - **Le classi della home non cambiano**: la porta e la riga del check-up sono quelle di prima, con il foglio che si
-  chiude con il suo bottone (`TheHomeKeepsItsCheckUpDoorsTest`, che guarda anche che ogni classe che la home
-  disegna abbia ancora la sua regola).
+  chiude con il suo bottone (`TheHomeKeepsItsCheckUpDoorsTest`). Qui c'era scritto che la prova guardava anche ogni
+  classe della home: guardava solo quelle del check-up, e il taglio si era portato via `.memory-text` della carta
+  «Nuove note»; dal 27/09 guarda davvero tutta la home resa (sotto, «Dopo le verifiche»).
 
 **Le prove.** Nuove, viste rosse sul codice dei soli difetti (HEAD più la patch della (12): 41 casi, 23 rossi e 2
 errori; verde per costruzione solo la guardia della home): `TheCheckUpPageReadsLikeTheMockTest`,
@@ -22825,6 +22868,61 @@ chiude, anche senza script. Le sette tavolozze nei due temi: i segni nuovi sopra
   tre domande suggerite (T7-D10), il riepilogo della proposta in un riquadro (T7-D12).
 - **«Tue considerazioni» nel foglio del check-up** ha il sommario alto 20 punti: è il campo di `your-take`, uguale su
   ogni pagina (`YourTakeIsOneFieldEverywhereTest`), e fuori dal taglio (DA-FARE §23).
-- **Una pagina `/memory` aperta prima del rilascio** manda la X con htmx come prima (la X scambia ancora l'elenco),
-  ma «Ricorda questo» e «Modifica» di una pagina vecchia, con htmx, ricevono un redirect che htmx mette dentro
-  all'elenco: si ricarica e passa (`OPERAZIONI.md`, §13).
+- ~~**Una pagina `/memory` aperta prima del rilascio**~~ riceveva la pagina intera dentro all'elenco: corretta il
+  27/09 con `HX-Redirect` (sotto, «Dopo le verifiche»).
+- **La tastiera aperta su iOS e la risposta che arriva** (critica della pagina, E7): la casella in cui si scrive può
+  finire dietro la tastiera quando la risposta porta la pagina in fondo. Il Chromium di prova non lo riproduce, e
+  il comportamento di prima (`toBottom`) non si è cambiato senza poterlo provare: da guardare su un telefono
+  (DA-FARE §23; scritto dopo le verifiche, regole M2).
+
+**Dopo le verifiche (27/09).** Le quattro verifiche indipendenti della (12), sullo stesso lavoro; accolte tutte, con
+il registro in `correzioni-coach-rosso.log`.
+
+*Per chi usa l'app.*
+- **La carta «Nuove note» della home aveva perso il suo stile** (regole A1, browser 2): `.memory-text` stava nella
+  regola delle vecchie caselle di `/memory`, tolta con loro, e sulla home il testo della nota era passato da 15,5 a
+  16 punti, dal secondo inchiostro a quello del testo, con il margine di un paragrafo - in tutti e due i temi. Ora
+  `.memory-card .memory-text`, e `TheHomeKeepsItsCheckUpDoorsTest` rende la home intera, con una nota nuova, e
+  chiede una regola per ogni sua classe (sette nomi di prima senza regola per scelta, scritti con il perché) e alla
+  cascata la misura e il colore del testo della nota.
+- **Su `/coach` la barra «Salva» copriva le pillole appena toccate** (browser 1): con l'avviso del profilo, senza
+  scorrere, le pillole di «Alimentazione» a 642-686 (390) e la barra che compare a 630-686; cambiando idea il dito
+  su «Severo» prendeva «Salva modifiche» e salvava la scelta che stava cambiando, a 360 non faceva niente. Ora,
+  alla prima comparsa, una pillola, una casella o un menu che la barra coprirebbe fa salire la pagina quanto
+  basta, subito (col dito: 84 punti a 360, 64 a 390, e «Severo» sotto il dito è «Severo»); e con la barra in vista
+  la fine della pagina tiene anche il suo spazio (`body.has-save-float .site-footer`), che oggi non cambia niente -
+  in fondo nessun comando restava coperto, grazie alle righe del piè - ma lo dà per costruzione. Vale per ogni
+  pagina con la barra. Per un campo di testo no (la tastiera): DA-FARE §23.
+- **«7 / 30 / 90 giorni» riportavano in cima** (browser 3): dal ridisegno stanno sotto la carta di oggi, e a 360 con
+  l'avviso erano sotto la barra; ogni tocco ricaricava a `scrollY = 0`. Ora portano `#checkup-history`.
+- **«Conversazioni» era 84×20** (browser 4): ora 100×44, con i margini ripresi (la riga e il titolo non si muovono).
+- **Una `/memory` aperta prima del rilascio riceveva la pagina intera dentro all'elenco** (prove, «guardia
+  rovesciata»; regole M7): i suoi moduli mandano ancora «Ricorda questo», «Salva» e «Leggi la foto» con htmx, e le
+  tre strade rispondono con un redirect che htmx segue. La prova della (12) che lo guardava era stata tolta, e due
+  prove chiedevano il 302 anche a htmx, contro la regola di `src/main/resources/templates/CLAUDE.md`. Ora a htmx `HX-Redirect` con un
+  204, e il flash salvato a mano per l'indirizzo che htmx chiederà (Spring lo salva solo per un `redirect:`); senza
+  htmx il redirect di sempre (`AnOldNotesPageGetsNoWholePageTest`, tutte e tre le strade e i quattro rifiuti).
+- **Il collegamento sotto una risposta della chat** diventava volt nudo sotto il dito, con volt nel chiaro (regole
+  B8): ora resta nell'accento da leggere, e il contorno anche.
+- **I commenti che dicevano il falso** (regole M4, B8; browser 6): il «Salva» dei toni «che la barra sostituisce»
+  (restano tutti e due), la chat «dentro una carta» (non c'è più) con una misura di una pagina che non esiste, i
+  javadoc di `MemoryController`, il «riepilogo sotto la casella» della chat (tolto prima del taglio), e il check-up
+  che diceva «un giorno senza check-up resta un tratto vuoto» (la curva passa sopra: un solo tracciato).
+
+*Le decisioni in più* (DA-FARE §23): **T7-D20**, «Modifica» apre un foglio mandato dal server, un caricamento intero
+per ogni correzione (regole M1); **T7-D21**, la chat tiene il margine di 12 contro il 16 delle altre pagine, che ora
+dà circa un carattere di riga e sposta la testata di 4 punti (regole M5, browser 5; il commento del foglio dice il
+perché vero, con le misure). Il «?» della testata ha due forme (gli import e il taglio 7): una pagina nuova usa
+l'angolo (`src/main/resources/CLAUDE.md`, regole B6). Le righe delle note sono l'eccezione a due regole delle righe,
+ora scritte nella cartella (M8). Il «dieci» delle conversazioni è una costante che il template legge, e la frase
+che lo dice a parole è tenuta insieme da una prova (B2).
+
+*Le prove.* Le mutazioni della verifica sono rifatte nella copia del ramo con le correzioni (il registro è
+`corr-mut.log` del lavoro): 39 in tutto - le 26 della verifica, V1 sulla catena vera con la IT, una variante di V21, e
+le undici correzioni tolte una per una - **38 rosse**. Delle 15 rimaste verdi nella verifica 14 sono rosse, ognuna
+con la prova che la vede; la quindicesima è V21. Per V21 - una regola con `:has()` sul
+«3» scelto - il verde era giusto: misurata nel browser la regola della verifica pesa (0,4,1) contro (0,5,1) e il «3»
+resta leggibile; con un antenato in più (V21b) il «3» torna volt su bianco, e quella la prova la vede. `Cascade` ora
+pesa `:has()`, `:is()` e `:not()` come il loro argomento più pesante (prima `:has(input:checked)` contava una
+classe). La casella a due piani e la fila di «Sì»/«No» si chiedono alla cascata; il foglio del check-up entra nel
+controllo dei colori (V18); «Tue considerazioni» non la apre nessuno script (V17).

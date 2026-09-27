@@ -523,6 +523,11 @@ informativo senza vendor lock-in.
   o già confermata in un'altra scheda, rispondono con una frase fissa e non scrivono niente
   (prima «Sì» diventava una domanda pagata; DECISIONI 2026-09-26 (12), D5). «Sì» scritto a
   mano resta un messaggio.
+  > **[v4.37] (2026-09-27)** Anche una proposta chiusa da un'altra richiesta nel mezzo (il doppio
+  > tocco senza script) non scrive niente, e la frase fissa non invita più a richiederla («Questa
+  > proposta è già chiusa: questo tocco non ha cambiato niente.»): prima il filo guadagnava «Non ho
+  > potuto applicare la proposta. Chiedimi di prepararla di nuovo.» sotto una proposta appena
+  > applicata (DECISIONI 2026-09-26 (12), «Dopo le verifiche»).
 - Se il provider LLM non è disponibile, la chat degrada con un messaggio esplicito
   senza impattare il resto dell'applicazione.
 
@@ -2305,7 +2310,7 @@ Compressione gzip per HTML/JSON (> 1 KB); asset statici con fingerprint e
 
 ```
 Utente → ChatOrchestrator (rate limit, budget, cronologia 10 coppie,
-                           RAG memoria top-5 da pgvector WHERE user_id=?)
+                           tutte le note aperte, WHERE user_id=?)
        → LLM (system prompt + contesto; decide le tool call)
        ⇄ Tool Java @Tool (userId dal ToolContext, mai dal modello;
                           ownership check; max 5 giri/turno;
@@ -2313,6 +2318,10 @@ Utente → ChatOrchestrator (rate limit, budget, cronologia 10 coppie,
        → Risposta → Markdown → sanitizer OWASP → fragment HTML
                   → persistenza messaggi + token
 ```
+
+> **[v4.37] (2026-09-27)** Il disegno diceva «RAG memoria top-5 da pgvector»: dal 23/09 ogni turno
+> riceve tutte le note aperte dell'atleta (`AthleteNotes`, §9.5, [v3.21]), e la ricerca per
+> somiglianza resta solo nello strumento `searchTrainingMemory`.
 
 L'AI **non genera query SQL né accede ai database**: interpreta la domanda, sceglie i
 tool, riceve risultati calcolati dal backend e sintetizza la risposta.
@@ -2359,8 +2368,11 @@ tool, riceve risultati calcolati dal backend e sintetizza la risposta.
 Ogni turno assembla, nell'ordine: (1) system prompt fisso (App. E); (2) profilo
 sintetico dell'atleta (età, obiettivi, FC max — mai nome, email o ID; il nome è uscito dal prompt
 il 20/09, **[v4.6]**); (3) sezione
-"Memoria dell'atleta": i top-5 ricordi RAG con data; (4) cronologia recente (ultime 10
+"Memoria dell'atleta": tutte le note aperte, con la data e i giorni contati in Java (`AthleteNotes`,
+fino a 60 e il conto di quelle oltre); (4) cronologia recente (ultime 10
 coppie); (5) messaggio utente corrente. Budget: input troncato a ~8.000 token.
+
+> **[v4.37] (2026-09-27)** Diceva «i top-5 ricordi RAG con data»: superato dal 23/09 (§9.5, [v3.21]).
 
 ## 9.4 Catalogo dei tool
 
@@ -2590,7 +2602,7 @@ modifica di dipendenza+config, non di codice.
 | `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), sette giorni, volume, note | USER |
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
-| `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi | USER (owner) |
+| `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi. **[v4.37]** `/chat?nuova=true` apre una conversazione nuova (`/chat` apre la più recente); in fondo le dieci più recenti | USER (owner) |
 | **[v1.1]** `/nutrition` | fragments/nutrition-card | Solo `POST`: un pasto, la sua correzione e cancellazione, gli obiettivi. **[v4.33]** Risponde con il monitor di `/diet`, o con la porta della home (`back=/dashboard`); un rifiuto con script entra nel foglio (`HX-Retarget`), senza script torna alla pagina con il foglio aperto | USER |
 | **[v1.1]** `/diet` | diet/* | **[v4.33]** «Alimentazione»: il monitor di oggi (pasti, parere, obiettivi, sette giorni) e sotto il piano del nutrizionista; `?pasto`, `?correggi=id`, `?obiettivi`, `?settimana`, `?scheda` aprono i fogli. Diceva «scritta dal coach»: la scheda è quella del nutrizionista, trascritta | USER |
 | **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», e «Me la scrive Hybrx»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto | USER (owner) |
@@ -2604,7 +2616,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio. **[v4.33]** `?pesa` apre «Pesati oggi», `?promemoria` i giorni del promemoria | USER |
 | **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti | USER |
 | `/profile` | user/profile | Dati atleta, **[v1.1]** lingua, tema, foto, cambio password | USER |
-| `/memory` | ai/memory | Ricordi del coach: scriverne uno, correggerlo, cancellarlo, proporlo da una foto | USER |
+| `/memory` | ai/memory | Ricordi del coach: scriverne uno, correggerlo, cancellarlo, proporlo da una foto. **[v4.37]** `?aggiungi=true` apre il foglio «Aggiungi una nota», `?nota={id}` «Modifica la nota» con quella nota (una nota non sua non apre niente) | USER |
 | `/privacy` | user/privacy | Cancellazione account (*[v4.6] l'export ZIP non c'è, RF-12*) | USER |
 | `/error/*` | error/403\|404\|500 | Pagine errore pulite | — |
 
@@ -3334,9 +3346,12 @@ STILE DELLE RISPOSTE
 
 CONTESTO ATLETA
 {profilo: nome, età, obiettivi, FC max}
-MEMORIA DELL'ATLETA (ricordi rilevanti, con data)
-{top-5 ricordi RAG}
+MEMORIA DELL'ATLETA (le note aperte, con data)
+{tutte le note aperte, AthleteNotes}
 ```
+
+> **[v4.37] (2026-09-27)** Diceva «{top-5 ricordi RAG}» e «ricordi rilevanti»: dal 23/09 il blocco sono
+> tutte le note aperte (§9.5, [v3.21]).
 
 > **[v1.1]** Rispetto alla v1.0, la prima riga dice "parli la lingua dell'utente"
 > invece di "parli italiano", coerentemente con l'interfaccia bilingue (§3.5).

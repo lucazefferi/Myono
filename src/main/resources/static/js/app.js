@@ -2299,9 +2299,9 @@
   /*
     Where "the end of the conversation" is.
 
-    Not the bottom of the page: below the composer sit the recap of what was asked from the
-    dashboard and the list of earlier conversations, so scrolling to the page's own end lands the
-    athlete on a list of links with the newest message two screens above them. Measured at 390x844
+    Not the bottom of the page: below the composer sit «Nuova conversazione» and the list of earlier
+    conversations, so scrolling to the page's own end lands the athlete on a list of links with the
+    newest message screens above them. Measured at 390x844
     the miss was 162 pixels, and it was the whole reason the thread used to have a height of its
     own - the input has to be the last thing on screen.
 
@@ -2640,10 +2640,35 @@
       return;
     }
     bars.forEach(function (bar) {
-      if (bar.dataset.watch === owner) {
+      if (bar.dataset.watch === owner && bar.hidden) {
         bar.hidden = false;
+        document.body.classList.add('has-save-float');
+        keepAbove(bar, field);
       }
     });
+  }
+
+  /*
+   * The choice just tapped stays in sight. The bar appears where the finger was: on /coach, with the
+   * profile warning at the top, the pills of «Alimentazione» sat at 642-686 and the bar came up at
+   * 630-686 over them - a second tap to change one's mind landed on «Salva modifiche» and saved the
+   * choice being changed, and at 360 it did nothing at all (verifica del browser del taglio 7, 1,
+   * 27/09). So once, when the bar first shows, a pill, a box or a menu under it lifts the page just
+   * above it; the class on the body gives the end of the page the bar's room (app.css), so there is
+   * always somewhere to lift it to. Instantly: a smooth lift leaves the bar over the choice for half a
+   * second, and that is where the next tap goes. Not for a text field: the keyboard moves the viewport
+   * on its own, and this has not been seen on a phone.
+   */
+  function keepAbove(bar, field) {
+    var choice = field.type === 'radio' || field.type === 'checkbox' || field.tagName === 'SELECT';
+    if (!choice) {
+      return;
+    }
+    var shown = field.closest('label') || field;
+    var under = shown.getBoundingClientRect().bottom - bar.getBoundingClientRect().top + 8;
+    if (under > 0) {
+      window.scrollBy({ top: under, behavior: 'instant' });
+    }
   }
 
   // Capture, so a handler that stops the event on its way up cannot also stop the

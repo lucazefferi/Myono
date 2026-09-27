@@ -4523,10 +4523,9 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   reasonable for a dashboard tile beside eleven others; on the one page whose entire content is
   prose, together they left the prose a third of the screen.
 
-  So the chat page - and only the chat page - undoes them. The shell narrows its gutter, the card
-  pulls out past what is left of it, and the bubbles take almost the full width of what remains.
-  The card keeps its border: it is still recognisably the same surface as everywhere else, just not
-  holding the text away from the edge.
+  So the chat page - and only the chat page - undid them: a narrower gutter, and the bubbles taking
+  almost the full width of what remains. Since the taglio 7 (26/09) there is no card at all: the
+  bubbles carry their own ground, as in the mock.
 
   Wider than 520px on a desktop rather than "the whole window", and that is the "or nearly" part.
   Prose is read fastest at roughly 60-80 characters a line; 860px of shell works out at about 80,
@@ -4543,21 +4542,17 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
 
 @media (max-width: 560px) {
   /*
-    A margin either side, restored on report: the card ran to within four pixels of the screen
-    edge and the text looked like it was falling off it.
-
-    The pull-out this replaces existed to win back characters per line - the measurement that
-    started it was 228px of text on a 390px phone, which is unreadable. That is still true, so the
-    gutter is 12px rather than the 16 the rest of the application uses, and the card no longer
-    reaches back out past it.
-
-    Measured at 390px afterwards: a coach's bubble is 326px wide with 300px of text in it. The
-    pull-out gave 321px of text, so a visible margin on both sides costs twenty-one pixels of line -
-    about three characters - and the unreadable version is still seventy pixels behind.
+    The gutter is 12 here, not the 16 of every other page. It was chosen when the conversation sat in
+    a card, to win back characters from four stacked paddings (228px of text on a 390px phone, at the
+    start). The card went with the taglio 7, and what 12 buys now is small: measured on 27/09, the
+    coach's widest bubble has 325px of text at 390 and 297 at 360, against 318 and 289 with 16 - about
+    one character a line. And it costs the heading: title, rows and bubbles start 4 points left of the
+    logo and of the profile warning above them, and opening /chat from any other page they move.
+    Kept as it was, as a decision to take (T7-D21 in DA-FARE §23): 16 everywhere, or 16 for the heading
+    and the list and 12 for the thread alone.
   */
   .chat-shell { padding-left: 12px; padding-right: 12px; }
-  /* Since 26/09 (taglio 7, mock 23) the conversation is not inside a card, so the card's own padding
-     is gone and the shell's 12 is the whole margin: the bubbles have the width the card took. */
+  /* No card: the shell's 12 is the whole margin, and the bubbles have the width the card took. */
   .chat-page .bubble { max-width: 96%; padding: 12px 13px; }
 }
 
@@ -4653,6 +4648,10 @@ a.memory-card:hover { text-decoration: none; border-color: var(--accent-line); }
 a.memory-card:hover .memory-more { color: var(--accent-text); }
 .memory-more { font-family: var(--cond); font-size: 12.5px; letter-spacing: 1.2px; color: var(--mut); }
 .memory-when { display: block; margin-top: 3px; font-size: 12px; }
+/* The note itself, in the second ink. It shared `.memory-text` with the old tiles of /memory; the
+   redesign of 26/09 took that rule away with the tiles and the home card lost it (16px, the body
+   ink, a paragraph's margin) - hence scoped to the card now (verifiche del taglio 7, 27/09). */
+.memory-card .memory-text { margin: 0 0 9px; font-size: 15.5px; color: var(--ink-2); }
 
 /* ---------- profile picture ---------- */
 .avatar-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin: 14px 0 4px; }
@@ -4881,12 +4880,13 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   text-decoration-color: var(--accent-line);
   text-underline-offset: 3px;
 }
+/* The accent to read, not the bare one: with volt in the light theme the bare accent is yellow on white,
+   and the link vanished under the pointer (verifiche del taglio 7, 27/09). */
 .bubble-link:hover {
-  color: var(--accent);
   text-decoration-color: currentColor;
 }
 .bubble-link:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 3px;
 }
 
@@ -4915,7 +4915,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   scroll-margin-bottom, and it is load-bearing rather than cosmetic.
 
   app.js brings the conversation's end into view by scrolling this form to the bottom of the
-  viewport - the page's own bottom is past the recap cards, several screens below the newest
+  viewport - the page's own bottom is past the list of earlier conversations, below the newest
   message. Without a margin the browser tucks the form exactly against the bottom edge, which is
   where the floating bottom bar sits, so the input the athlete was sent to would be underneath it.
 */
@@ -5216,7 +5216,19 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
    Under them the cap said, and «Nuova conversazione» at full width. */
 .chat-conversations-cap { margin: 10px 2px 0; font-size: 12.5px; }
 .chat-conversations > .chat-new { display: flex; justify-content: center; width: 100%; margin: 14px 0 0; }
-.chat-top-list { color: var(--accent-text); white-space: nowrap; }
+/* «Conversazioni», at the end of the line under the title: a finger's 44 as a box, with the same
+   margins taken back so the line keeps its height and the word its place (84×20 until the checks of
+   27/09). */
+.chat-top-list {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -12px -8px;
+  padding: 0 8px;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
 
 /* ---------- coach memory (taglio 7, mock 24) ----------
 
@@ -6460,6 +6472,14 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 */
 .app-shell { padding-bottom: 56px; }
 .site-footer { padding-bottom: calc(var(--bar-h) + 28px + env(safe-area-inset-bottom, 0px)); }
+/* And the floating «Salva» too, once it shows (app.js puts the class on the body): it sits 44 points
+   above the bar and is 56 tall. Until 27/09 the last command cleared it only because the footer's own
+   lines happen to be taller than that - nobody had sized them for it - and when the bar appears over a
+   pill, app.js lifts the page, which needs room below. So while it is there the end of the page keeps
+   its room by construction, 44 + 56 and 12 of air (verifiche del taglio 7, 27/09). */
+body.has-save-float .site-footer {
+  padding-bottom: calc(var(--bar-h) + 112px + env(safe-area-inset-bottom, 0px));
+}
 
 /*
   ---------- rimosso: html { overscroll-behavior-y: none } ----------

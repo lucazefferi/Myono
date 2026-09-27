@@ -62,13 +62,30 @@ class WhatYouTypeWhileItAnswersStaysTest {
         assertThat(emptiersAfterTheAnswer(THE_OLD_BLOCK)).hasSize(1);
     }
 
+    /**
+     * Le condizioni, sul codice senza commenti (verifica delle prove, V19, 27/09): prima la prova chiedeva le
+     * parole {@code .value.trim()}, {@code listening} e {@code bubble-not-sent} nel corpo, e con la classe della
+     * dettatura sbagliata ({@code #mic-button.is-listening}, che il microfono non mette mai) la domanda si
+     * riscriveva sotto una dettatura in corso, verde. Ora la classe è quella che il microfono mette davvero - il
+     * legame sui due lati - e la domanda torna nella casella solo se è vuota e il microfono non ascolta.
+     */
     @Test
     @DisplayName("la domanda rifiutata torna solo in una casella vuota, e mai durante una dettatura")
     void theRefusedQuestionComesBackOnlyToAnEmptyBox() throws IOException {
-        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
-        String body = functionBody(script, "rimettiLaDomanda");
+        String code = ScriptSource.code(ScriptSource.APP);
+        String body = ScriptSource.function(code, "rimettiLaDomanda");
         assertThat(body).as("la funzione che rimette la domanda").isNotEmpty();
-        assertThat(body).contains(".value.trim()").contains("listening").contains("bubble-not-sent");
+
+        Matcher listening = Pattern.compile("var listening = document\\.querySelector\\(\"#mic-button\\.([\\w-]+)\"\\);")
+                .matcher(body);
+        assertThat(listening.find()).as("la dettatura in corso si legge dal microfono").isTrue();
+        String micBlock = code.substring(code.indexOf("document.getElementById('mic-button')"));
+        assertThat(micBlock).as("ed è la classe che il microfono mette quando ascolta")
+                .contains("button.classList.add('" + listening.group(1) + "')");
+
+        assertThat(ScriptSource.at(body, "if\\s*\\(box && !box\\.value\\.trim\\(\\) && !listening\\)\\s*\\{\\s*box\\.value = back\\.text;"))
+                .as("nella casella solo se è vuota e nessuno detta").isPositive();
+        assertThat(body).as("altrimenti in una bolla «Non inviato»").contains("bubble-not-sent");
     }
 
     /** Gli ascolti di {@code htmx:afterRequest}/{@code afterSwap} che parlano della chat e scrivono {@code value = ''}. */

@@ -66,10 +66,13 @@ class TheCoachTonesAreTwoControlsTest {
     }
 
     @Test
-    @DisplayName("il salva resta: la barra in sovraimpressione e il bottone per chi non ha lo script; la nota ultima")
+    @DisplayName("il salva resta: la barra con «Annulla» e «Salva», e il bottone del modulo visibile a tutti; la nota ultima")
     void theSaveStays() {
         String main = page();
-        assertThat(main).contains("data-watch=\"coach-tone-form\"").contains("class=\"btn btn-primary coach-tone-save\"");
+        String bar = TemplatePages.element(main, "data-watch=\"coach-tone-form\"");
+        assertThat(bar).as("la barra, con l'uscita e il salva (la richiesta scritta: «Salva, ma anche annulla»)")
+                .contains("data-discard").contains("form=\"coach-tone-form\"");
+        assertThat(main).contains("class=\"btn btn-primary coach-tone-save\"");
         assertThat(main.lastIndexOf("coach-tone-limits")).isGreaterThan(main.indexOf("coach-tone-form"));
     }
 

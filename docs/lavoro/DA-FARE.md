@@ -1006,10 +1006,12 @@ del quarto, le schede (4a), lo stesso giorno** (sotto), **e la seconda metà, il
 giorno** (sotto: prima i difetti, poi il ridisegno), **e il quinto, lo storico e le attività, lo stesso
 giorno** (sotto, anche lui in due passi), **e il sesto, corpo e cibo, lo stesso giorno** (sotto, in due
 passi), **e il settimo, check-up e coach, lo stesso giorno** (sotto, in due passi: DECISIONI 2026-09-26 (12) e
-(13)). Prossimo: storico e record (8), con il metodo semplice (PIANO).
+(13)), **con le correzioni dopo le quattro verifiche il 27/09** («Dopo le verifiche» in tutte e due). **Il ramo va su
+`main` dopo il 7** (Luca, 27/09: *«quando hai finito 7 fai merge»*). Prossimo: storico e record (8), da `main`, con
+il metodo semplice; il 9 (account) semplice anche lui, il 10 (l'ingresso) con il metodo completo (PIANO).
 
-**Difetti di produzione corretti sul ramo, che aspettano il «push su main»** (Luca, 26/09: *«no per ora
-non portare su main»*): la spunta di una serie persa se si tocca subito dopo aver scritto il carico
+**Difetti di produzione corretti sul ramo, che arrivano su `main` con il taglio 7** (Luca, 26/09: *«no per ora
+non portare su main»*; 27/09: *«quando hai finito 7 fai merge»*): la spunta di una serie persa se si tocca subito dopo aver scritto il carico
 (DECISIONI 2026-09-26 (7)); «62,5» che diventa 625 nei carichi e «1,5» che diventa 15 nel recupero
 (5), (7); «62,5» che diventa 625 nel peso e nel peso target, e «12,5» km che diventano 125 (10); il pasto
 della scheda alimentare perso fra due modifiche nello stesso istante (10); un carico cancellato da un valore
@@ -1018,7 +1020,9 @@ sbagliato, nel tracker (5) e nel foglio della scheda (4);
 esercizio» che raddoppia la pagina (5); il tempo effettivo che porta alla pagina «non trovata» (8); la
 domanda della chat rifiutata al tetto che spariva, e quella scritta durante l'attesa; «Sì» su una proposta
 scaduta che pagava il modello; «Nuova conversazione» che riapriva l'ultima; la nota rifiutata che perdeva il
-testo; il check-up che rileggeva e ripagava le stesse parole (12).
+testo; il check-up che rileggeva e ripagava le stesse parole (12); dopo le verifiche del 7 (27/09), «Salva» su una
+nota non cambiata o d'altri che pagava un embedding e una domanda, la didascalia di una foto senza tetto, la foto
+senza testo che pagava una lettura delle note (12), e la carta «Nuove note» della home (13).
 Se non si fa: ognuno resta in produzione finché il ramo non arriva su `main`. In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
@@ -1196,9 +1200,9 @@ mese. Il perché, le misure e i compromessi in `docs/DECISIONI.md`, 2026-09-26 (
 - **Le frecce della home** restano 24×22 (in lista sopra): l'agenda ha le sue a 44, la home no.
   *Se non si fa:* sulla home le frecce della settimana si prendono di sbieco, e un tocco a due punti
   dal disegno va a vuoto.
-- **Due strade per togliere dall'indirizzo il parametro di un foglio aperto**: quella generica
-  (`data-sheet-autoopen-drop`, app.js) e quella di `?compila` in `checkin.js`, del taglio 2. Unirle
-  vuol dire toccare il check-up. *Se non si fa:* due righe che fanno la stessa cosa.
+- ~~**Due strade per togliere dall'indirizzo il parametro di un foglio aperto**~~: chiusa con il taglio 7 (26/09):
+  `checkin.js` non toglie più `?compila` per conto suo, e la strada è una sola, quella generica
+  (`data-sheet-autoopen-drop`, app.js). DECISIONI 2026-09-26 (13).
 - **Una seduta di un giorno passato di questa settimana, aperta dalla home, non apre niente.** La
   griglia disegna il consuntivo (nessun cerchio, nessun pannello), e l'elenco fuori settimana esclude
   la settimana di oggi. C'era già prima. *Se non si fa:* dalla home «modifica, elimina o sposta» su
@@ -1682,15 +1686,18 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
   (`AI_DAILY_PLATFORM_CALL_CAP`); `OPERAZIONI.md` (S-007) dice che il 23/09 su Railway è stato messo a `1000`, e
   `MODELLO.md` §8 lo scriveva come il valore del codice. Adesso i documenti dicono il default e rimandano qui.
   *Se non si fa:* i documenti non dicono quanto vale oggi in produzione, e chi lo cerca apre Railway.
-- **«No» su una proposta sparita fra il controllo e l'annullamento** (una corsa di millisecondi con un'altra scheda)
-  risponde «Non ho potuto applicare la proposta», la frase del «Sì». *Se non si fa:* in quel caso raro la frase è
-  sbagliata; niente si scrive.
-- **SPECIFICA §9.1 dice ancora «RAG memoria top-5»** nel disegno del turno: superato dal 23/09 (§9.5, [v3.21]),
-  corretto nel taglio 7 in RF-11 e §2.3.2 ma non nel disegno. *Se non si fa:* un disegno che dice il vecchio.
+- ~~**«No» su una proposta sparita fra il controllo e l'annullamento**~~: corretta il 27/09, e non era solo il «No».
+  Questa voce diceva «niente si scrive»: si scrivevano due righe per sempre, e con il «Sì» doppio senza script la
+  frase era «Non ho potuto applicare la proposta. Chiedimi di prepararla di nuovo.» sotto una proposta appena
+  applicata (verifica del server, D1). Ora la proposta chiusa fra il controllo e il lucchetto è come una che non
+  c'è: nessuna riga, e la frase fissa non invita a richiederla. DECISIONI 2026-09-26 (12), «Dopo le verifiche».
+- ~~**SPECIFICA dice ancora «RAG memoria top-5»**~~: corretta il 27/09 anche nel disegno del turno (§9.1), nella
+  composizione del prompt (§9.3) e nell'Appendice E, con la nota [v4.37].
 
 **In lista dopo il ridisegno del check-up e del coach (7, 26/09)**: le domande del taglio, con il default preso
 senza fermarsi (DECISIONI 2026-09-26 (13)), e quello che resta; ognuna con il «se non si fa». Si chiamano
-`T7-D1…T7-D19` (le prime dodici sono quelle del piano, le altre le hanno aggiunte le due critiche e il lavoro).
+`T7-D1…T7-D21` (le prime dodici sono quelle del piano, le altre le hanno aggiunte le due critiche, il lavoro e le
+verifiche del 27/09).
 Tutte di **Luca**, salvo dove è scritto.
 - **T7-D1, i toni si salvano con «Salva»** e la barra con «Annulla» (la richiesta scritta), non al tocco come nel
   mock. *Se non si fa:* un tocco in più per cambiare il tono.
@@ -1738,6 +1745,17 @@ Tutte di **Luca**, salvo dove è scritto.
 - **T7-D19, «Tue considerazioni» chiusa anche quando ha un valore** (la richiesta scritta: *«chiuso di default ed
   espandibile»*); dentro c'è il testo, e dopo un rifiuto la frase sta fuori. *Se non si fa:* chi corregge il
   check-up non vede le sue parole finché non apre.
+- **T7-D20, «Modifica» su una nota apre un foglio mandato dal server** (`?nota=<id>`), cioè anche con lo script **un
+  caricamento intero della pagina per ogni correzione**; prima era una piega dentro la riga. Le altre strade: la
+  piega nella riga (il mock ha il foglio), o il foglio riempito dallo script con htmx senza ricaricare. Il default è
+  il più semplice e lo stesso con e senza script. *Se non si fa:* toccare «Modifica» ricarica la pagina, e con
+  molte note si aspetta un attimo (dopo le verifiche, regole M1).
+- **T7-D21, la chat tiene il margine di 12**, contro il 16 di ogni altra pagina. Nato quando la conversazione stava
+  in una carta, per dare caratteri alla bolla; la carta non c'è più, e 12 dà ora 7-8 punti di riga, circa un
+  carattere (misurato il 27/09: 325 punti di testo a 390 e 297 a 360, contro 318 e 289 con 16). Le strade: 16
+  dappertutto, o 16 per la testata e per l'elenco e 12 per il filo. *Se non si fa:* titolo, righe e bolle della
+  chat stanno 4 punti a sinistra del logo e dell'avviso del profilo, e aprendo `/chat` si spostano (dopo le
+  verifiche, regole M5 e browser 5).
 
 E quello che resta fuori, visto nel lavoro:
 - **Le conversazioni sono dieci, senza pager** (`chat.previous.cap` lo dice quando sono dieci). *Se non si fa:*
@@ -1758,6 +1776,51 @@ E quello che resta fuori, visto nel lavoro:
   torna dalla cache del browser; nel Chromium di prova le pagine con la sessione non ci tornano (si ricaricano),
   quindi il ramo non si è visto col dito. *Se non si fa:* niente, finché un browser non tiene quelle pagine in
   cache; se lo fa, il ramo c'è.
+
+**In lista dopo le verifiche del taglio 7 (27/09)**, lette e non corrette in quel lavoro; ognuna con il «se non si
+fa». Le correzioni sono in DECISIONI 2026-09-26 (12) e (13), «Dopo le verifiche».
+- **La domanda rimessa nella casella dopo un errore di rete può essere pagata due volte** (server, D3). Se la rete
+  cade mentre il coach risponde ma la richiesta era arrivata, il server salva la domanda, paga e risponde; il
+  browser vede solo l'errore e rimette il testo nella casella, e l'atleta lo rimanda: due domande pagate, la
+  stessa due volte nel filo. È il rovescio scelto per non perdere mai quello che si è scritto o dettato (D1 della
+  (12), SPECIFICA RF-10). La strada: dopo un `sendError` rileggere il filo (`GET /chat/{id}`) e rimettere il testo
+  solo se l'ultima domanda non è quella. *Se non si fa:* con la rete che cade a metà, a volte una domanda in più
+  pagata, e doppia nel filo.
+- **La stessa conversazione letta più volte per un messaggio** (server, D8): `requireOwned` del controller, poi
+  `ask` o `decide` che la risolvono di nuovo; sul ramo del «Sì» anche la proposta e il lucchetto. Non è una query
+  per riga, e a 300 messaggi al giorno pesa poco; la strada è passare a `ask` e a `decide` la conversazione già
+  letta, e tocca una ventina di prove. *Se non si fa:* una o due letture per chiave primaria in più per messaggio.
+- **La tastiera aperta su iOS e la risposta che arriva** (regole, M2; critica della pagina E7): arrivata la
+  risposta, la pagina porta la casella in vista con `toBottom` sulla finestra d'impaginazione, e su iOS con la
+  tastiera aperta la casella in cui si scrive può finire dietro la tastiera. Il Chromium di prova non lo
+  riproduce (ridimensiona la finestra visiva, non quella d'impaginazione), e il piano diceva di non cambiare il
+  comportamento senza poterlo provare. **Da guardare su un telefono.** *Se non si fa:* su iPhone, scrivendo la
+  domanda dopo mentre arriva la risposta, a volte si scrive alla cieca finché non si scorre.
+- **La barra «Salva» e un campo di testo** (dopo le verifiche, browser 1): la pagina sale sopra la barra quando la
+  barra compare su una pillola, una casella o un menu appena toccati; per un campo di testo no, perché con la
+  tastiera la finestra si muove da sola e non si è visto su un telefono. *Se non si fa:* scrivendo in un campo
+  basso di `/goals` o `/profile`, al primo tasto la barra può coprire il campo finché non si scorre.
+- **Un «sì» scritto nella casella che perde la corsa** con un altro «sì» (due schede): come per i bottoni prima
+  del 27/09, il secondo scrive «Non ho potuto applicare la proposta. Chiedimi di prepararla di nuovo.». I bottoni
+  non lo fanno più; per la parola scritta la strada è la stessa (una proposta chiusa sotto il lucchetto è come
+  nessuna), ma allora la parola proseguirebbe come domanda, pagata. *Se non si fa:* in quella corsa rara la frase
+  è sbagliata, e invita a pagare.
+- **«È tornato» sulle note chiuse è alto circa 30 punti** (un `link-button`): nessuna versione dell'app ha mai
+  chiuso una nota (S-100, aperta), quindi la sezione «Non più vere» oggi non compare. *Se non si fa:* se S-100
+  decide che il coach chiude le note, il comando è sotto i 44.
+- **Il menu segna «Chiedi a Hybrx» solo su `/chat`**, non su `/chat/{id}`, dove si sta di più (critica della
+  pagina; regole B5). *Se non si fa:* dentro una conversazione il menu non dice dove si è.
+- **Tre bersagli della chat non sono nella prova dei 44** (regole B5): il collegamento sotto una risposta
+  (`.bubble-link`, 36 per scelta, scritto nel foglio di stile), «Sì»/«No» e «Mostra i messaggi precedenti».
+  *Se non si fa:* se uno scende sotto i 44 nessuna prova lo dice.
+- **A 90 giorni i punti del grafico del check-up sono 450 fermate di tabulazione** (regole B5; T7-D4 non lo
+  dice). *Se non si fa:* con la tastiera per arrivare alla carta dopo si passa per ogni punto.
+- **Due titoli e le note del mock non scritti fra le differenze** (browser): la pagina dice «Check-up giornaliero» e
+  «Note automatiche AI» dove il mock dice «Check-up» e «Note AI» (a 390 «AI» va a capo da sola), e le note non
+  hanno «Attive / Non più vere» come segmenti. *Se non si fa:* i titoli lunghi di sempre.
+- **Senza il fornitore la freccia della chat sta a sinistra** nel piano di sotto (senza la graffetta, il margine
+  automatico non ha niente da spingere): c'era già; in produzione il fornitore c'è. *Se non si fa:* solo su
+  un'installazione senza modello.
 
 ---
 
@@ -1791,7 +1854,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
-| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b), lo storico con le attività (5) e corpo e cibo (6) anche (26/09)**, poi check-up e coach (7). Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
+| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b), lo storico con le attività (5), corpo e cibo (6) e check-up e coach (7) anche (26/09), il 7 corretto dopo le verifiche il 27/09 e su `main` (Luca, 27/09)**, poi storico e record (8), da `main`. Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
@@ -1813,6 +1876,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.13** | Conferma dell'email prima di entrare | **in lista** (25/09): vedi §13.13 | un fornitore email (lo stesso della §13.8) e la decisione sull'attivazione a mano |
 | **13.14** | Il passo del Totale dei lap, con lap senza distanza | **in lista** (25/09): vedi §13.14 | — |
 | **§23, taglio 5** | **Un evento `update` di Strava cancella e reimporta l'attività** (il tempo effettivo, i lap e i grafici si perdono) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico (5)» | — |
+| **§23, taglio 7** | **Due decisioni di Luca**: il doppio tocco senza script che paga due volte (una domanda, una nota, una lettura della foto), e quanto vale oggi su Railway il tetto delle chiamate di tutta la piattaforma (2000 nel codice, 1000 messo il 23/09) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti del check-up e del coach (7)» | — |
 
 ### Le due voci ferme, per esteso
 
@@ -1939,8 +2003,9 @@ Con centinaia che aprono la home più volte al giorno è il carico principale de
 
 ### 13.8 Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) — *da fare*
 
-**Cos'è.** Il tetto giornaliero delle chiamate al modello per tutta la piattaforma è a 1000
-(`AI_DAILY_PLATFORM_CALL_CAP`). Al 100% il coach risponde «riprova più tardi» a tutti gli atleti, e
+**Cos'è.** Il tetto giornaliero delle chiamate al modello per tutta la piattaforma è
+`AI_DAILY_PLATFORM_CALL_CAP`: 2000 di default nel codice, 1000 messo su Railway il 23/09 (S-007), e quanto vale
+oggi è da confermare con Luca (§23, taglio 7). Al 100% il coach risponde «riprova più tardi» a tutti gli atleti, e
 oggi nessuno lo sa finché qualcuno non se ne lamenta. L'avviso è **per noi sviluppatori, mai per
 l'atleta**: l'atleta al tetto legge il solito messaggio, e il tetto della piattaforma non è affar suo.
 Con dieci atleti all'80% non si arriva a meno di un difetto - un ciclo che chiama il modello - ed è

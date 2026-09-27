@@ -11,8 +11,9 @@
   way is better, the last value big with its day - and under each row its curve at full width. The
   curves, the points to touch and the table for the screen reader are the ones of before: "tutti i
   grafici periodizzati in app devono avere andamento tangenziale curvo", and CHECK-UP.md wants every
-  point reachable by touch and keyboard. Not brought from the mock: the dashes over the missing days (a
-  day without a check-up stays an empty stretch), the icons in the five circles (the five signals have
+  point reachable by touch and keyboard. Not brought from the mock: the dashes over the missing days (the
+  days are placed by their date, but the curve runs on over a missing one - one path, measured in the
+  browser on 27/09 - so a gap is a longer stretch, not an empty one), the icons in the five circles (the five signals have
   no glyph among the icons: T7-D5), «Inizia il check-up» fixed at the foot (the PIANO's default: the
   command in the flow, under the card).
 */-->
@@ -46,16 +47,18 @@
 
     <section id="checkup-history" class="checkin-history" th:if="${checkInHistory != null}">
         <h2 class="page-section-h" th:text="#{checkin.trend.title}">Trends</h2>
+        <!--/* Back to the curves, not to the top: under today's card the row sits below the bar on a phone,
+             and a reload at the top showed no chart at all (verifica del browser, 27/09). */-->
         <nav class="checkin-range" th:attr="aria-label=#{checkin.trend.range}">
-            <a th:href="@{/check-up(range=7)}"
+            <a th:href="@{/check-up(range=7)} + '#checkup-history'"
                th:classappend="${checkInHistory.days() == 7} ? ' is-active'"
                th:attr="aria-current=${checkInHistory.days() == 7 ? 'page' : null}"
                th:text="#{checkin.trend.days7}">7 days</a>
-            <a th:href="@{/check-up(range=30)}"
+            <a th:href="@{/check-up(range=30)} + '#checkup-history'"
                th:classappend="${checkInHistory.days() == 30} ? ' is-active'"
                th:attr="aria-current=${checkInHistory.days() == 30 ? 'page' : null}"
                th:text="#{checkin.trend.days30}">30 days</a>
-            <a th:href="@{/check-up(range=90)}"
+            <a th:href="@{/check-up(range=90)} + '#checkup-history'"
                th:classappend="${checkInHistory.days() == 90} ? ' is-active'"
                th:attr="aria-current=${checkInHistory.days() == 90 ? 'page' : null}"
                th:text="#{checkin.trend.days90}">90 days</a>

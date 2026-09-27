@@ -84,7 +84,7 @@ public final class BodyPages {
 
     /** Il risultato di una richiesta: la vista, il modello, il redirect e il suo flash. */
     public record Answer(String view, Map<String, Object> model, String redirect,
-            Map<String, Object> flash, int status) {
+            Map<String, Object> flash, int status, String hxRedirect) {
     }
 
     static Answer perform(MockMvc mvc, MockHttpServletRequestBuilder request) {
@@ -94,7 +94,8 @@ public final class BodyPages {
             return new Answer(view == null ? null : view.getViewName(),
                     view == null ? Map.of() : new HashMap<>(view.getModel()),
                     result.getResponse().getRedirectedUrl(),
-                    new HashMap<>(result.getFlashMap()), result.getResponse().getStatus());
+                    new HashMap<>(result.getFlashMap()), result.getResponse().getStatus(),
+                    result.getResponse().getHeader("HX-Redirect"));
         } catch (Exception broken) {
             throw new IllegalStateException("la richiesta non risponde", broken);
         }

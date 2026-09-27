@@ -96,6 +96,28 @@ class TheCheckUpPageReadsLikeTheMockTest {
     }
 
     /** La pagina con tre check-up negli ultimi giorni, e quello di oggi dato (o nessuno). */
+    /**
+     * «7 / 30 / 90 giorni» tornano alle curve, non in cima (verifica del browser del taglio 7, 3, 27/09). Dal
+     * ridisegno la fila sta sotto la carta di oggi: a 360 chiaro con l'avviso del profilo era a 795 punti,
+     * sotto la barra, e ogni tocco ricaricava la pagina a {@code scrollY = 0}, senza un grafico sullo schermo.
+     * Il legame sui due lati: ogni intervallo porta l'ancora, e l'ancora è la sezione che li contiene.
+     */
+    @Test
+    @DisplayName("i tre intervalli tornano all'andamento: l'ancora c'è, ed è la sezione delle curve")
+    void theRangesComeBackToTheirCurves() {
+        String main = page(null);
+        String section = TemplatePages.element(main, "id=\"checkup-history\"");
+        assertThat(section).as("la sezione dell'andamento, con dentro gli intervalli")
+                .startsWith("<section").contains("class=\"checkin-range\"");
+        Matcher link = Pattern.compile("<a href=\"(/check-up\\?range=\\d+[^\"]*)\"").matcher(section);
+        int ranges = 0;
+        while (link.find()) {
+            ranges++;
+            assertThat(link.group(1)).as("un intervallo torna alle sue curve").endsWith("#checkup-history");
+        }
+        assertThat(ranges).isEqualTo(3);
+    }
+
     static String page(DailyCheckInView today) {
         CoachPages.CheckUp page = new CoachPages.CheckUp();
         when(page.checkIns.today(CoachPages.ATHLETE)).thenReturn(Optional.ofNullable(today));

@@ -49,6 +49,8 @@ class CoachAndChatTakeAFingerTest {
             square(css, with(Cascade.chain("html", "body", "main.app-shell.chat-shell", "div.chat-page"),
                     "button.chat-jump"), context);
             square(css, with(with(chatTop, "div.page-top-signs"), "a.page-top-sign"), context);
+            // «Conversazioni», in coda alla riga sotto il titolo: 84×20 fino alle verifiche del 27/09.
+            square(css, with(with(chatTop, "p.muted"), "a.chat-top-list"), context);
             square(css, with(with(memoryTop, "div.page-top-signs"), "a.page-top-sign"), context);
             square(css, with(with(memoryTop, "details.explain.page-top-explain"), "summary"), context);
         }

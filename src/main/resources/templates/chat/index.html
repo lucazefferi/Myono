@@ -202,7 +202,7 @@
                     </a>
                 </li>
         </ul>
-        <p class="muted chat-conversations-cap" th:if="${#lists.size(conversations) >= 10}"
+        <p class="muted chat-conversations-cap" th:if="${#lists.size(conversations) >= conversationsCap}"
            th:text="#{chat.previous.cap}">The ten most recent.</p>
         <!--/* ?nuova=true: /chat opens the most recent, and this was a link to it (taglio 7, D6). */-->
         <a class="btn btn-secondary chat-new" th:href="@{/chat(nuova=true)}" th:text="#{chat.new}">New conversation</a>

@@ -10,7 +10,8 @@
   What stays against the mock, for a written request: the save. The mock saves at a tap; the rule is
   *«ogni sezione che prevede la modifica di qualcosa deve avere bottone salva modifiche in
   sovraimpressione»*, *«Salva, ma anche annulla modifiche»* - so the floating bar with «Annulla» stays,
-  and the «Salva» inside the form for whoever has no script (T7-D1). «Uso di oggi» stays at the top of
+  and the «Salva» inside the form, seen by everybody - the only save without the script, and beside the
+  bar with it (T7-D1). «Uso di oggi» stays at the top of
   the drawer, with its «?» (*«mettilo nel menu laterale in cima»*; T7-D7), and «Cosa ricorda» is not
   here: the drawer leads to the notes, and the row would cost a count (T7-D6).
 
@@ -94,7 +95,8 @@
             </div>
         </section>
 
-        <!--/* Without the script the only save; with it the floating bar takes over (app.js). */-->
+        <!--/* Seen by everybody: without the script the only save; with it the floating bar is added at the
+             first change (app.js), and this one stays - as on /goals and /profile. */-->
         <button class="btn btn-primary coach-tone-save" type="submit" th:text="#{coach.tone.save}">Save</button>
     </form>
     <div th:replace="~{fragments/save-bar :: floating('coach-tone-form')}"></div>

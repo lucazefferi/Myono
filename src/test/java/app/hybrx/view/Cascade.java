@@ -573,17 +573,27 @@ final class Cascade {
         return out;
     }
 
-    /** Id, poi classi, attributi e pseudo-classi, poi elementi e pseudo-elementi; {@code :not()} pesa quanto il suo argomento. */
+    /**
+     * Id, poi classi, attributi e pseudo-classi, poi elementi e pseudo-elementi. {@code :not()}, {@code :is()} e
+     * {@code :has()} pesano quanto il più pesante dei loro argomenti, {@code :where()} niente: come il browser.
+     * Fino al 27/09 {@code :has(input:checked)} contava una classe sola, e una regola con {@code :has()} che
+     * batteva il «3» scelto del check-up sembrava più debole di lui (verifica delle prove, V21).
+     */
     static int specificity(String selector) {
         String s = selector;
         int ids = 0;
         int classes = 0;
         int elements = 0;
-        Matcher not = Pattern.compile(":not\\(([^()]*)\\)").matcher(s);
+        Matcher not = Pattern.compile(":(not|is|has|where)\\(([^()]*)\\)").matcher(s);
         StringBuilder rest = new StringBuilder();
         int last = 0;
         while (not.find()) {
-            int inner = specificity(not.group(1));
+            int inner = 0;
+            if (!"where".equals(not.group(1))) {
+                for (String argument : not.group(2).split(",")) {
+                    inner = Math.max(inner, specificity(argument.strip()));
+                }
+            }
             ids += inner / 10000;
             classes += inner % 10000 / 100;
             elements += inner % 100;

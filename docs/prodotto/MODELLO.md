@@ -367,7 +367,10 @@ una: è con la decisione di S-100).
 decisione chiusa (`decision=yes|no`), e `ChatService.decide` la applica o la annulla senza nessuna chiamata:
 con la proposta viva, con la parola del pacchetto nella lingua dell'atleta, che `CoachOperations` ricontrolla
 sotto il lucchetto della conversazione; senza - scaduta, confermata in un'altra scheda, un secondo tocco senza
-script - una frase fissa del server e nessuna riga. Prima i bottoni mandavano la parola come un messaggio, e su
+script, o chiusa da un'altra richiesta fra il controllo e il lucchetto - una frase fissa del server e nessuna
+riga; la frase dice che quel tocco non ha cambiato niente, e non invita a richiedere la proposta (27/09: dopo un
+«Sì» doppio diceva «Chiedimi di prepararla di nuovo» sotto una proposta appena applicata, e chiederla di nuovo è
+una domanda pagata). Prima i bottoni mandavano la parola come un messaggio, e su
 una proposta che non c'era più «Sì» diventava una domanda: il confine, il budget e il modello, pagati per una
 parola (sul banco con il fornitore finto, la domanda e il secondo controllo). «Sì» scritto nella casella resta
 com'era: si risolve con una proposta viva, altrimenti è una domanda, e l'ha scritta l'atleta.
@@ -451,6 +454,16 @@ non si riprova salvando le stesse parole. **La chat, con lo script, non paga due
 si spegne in volo e i moduli della chat sono un gruppo solo (`hx-sync`). **Senza script sì**: due POST della stessa
 domanda sono due domande, e lo stesso per «Ricorda questo» e «Leggi la foto» - una decisione per Luca, in DA-FARE
 §23.
+
+**Tre cose che si pagavano senza motivo, dopo le verifiche del taglio 7 (27/09).** «Salva» su una nota con le stesse
+parole - il foglio si apre anche a chi tocca la riga per leggerla - pagava un embedding e una delle 25 domande, e lo
+stesso un id che non era dell'atleta: ora la nota si legge prima, e solo una correzione vera paga. **La foto mandata
+senza testo** in chat pagava una lettura delle note sulla riga che scrive il server («Guarda questa foto e dimmi cosa
+ne pensi.»): ora si leggono solo le parole dell'atleta. **La didascalia di «Leggi la foto»** andava al modello
+intera - un campo di un modulo multipart può essere lungo quanto un file, e 400 KB scritti a mano erano circa
+centomila token - e ora è tagliata alla lunghezza di una nota, come la chat taglia la domanda. E un rovescio,
+scritto: la domanda rimessa nella casella dopo un errore di rete si può pagare due volte, se il server l'aveva già
+tenuta (DA-FARE §23).
 
 **Il secondo controllo (25/09)** è una chiamata in più per ogni consiglio, un decimo della risposta o
 meno: le regole e la risposta in ingresso, una parola in uscita. Sta nel registro come

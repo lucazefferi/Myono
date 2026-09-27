@@ -77,6 +77,23 @@ class ANewConversationIsNewTest {
                 .isNull();
     }
 
+    /**
+     * Un rifiuto su una conversazione nuova non ha un filo: niente indirizzo nella barra (verifica delle prove,
+     * V10, 27/09 - con la condizione sul solo {@code conversationId} la barra diceva {@code /chat/null}, e
+     * ricaricare era una pagina d'errore).
+     */
+    @Test
+    @DisplayName("un rifiuto su una conversazione nuova non cambia l'indirizzo: non c'è un filo da nominare")
+    void aRefusalOnANewConversationKeepsTheAddress() throws Exception {
+        CoachPages.Chat chat = new CoachPages.Chat().answering(ChatReply.unavailable("chat.error.dailyCap"));
+
+        MvcResult refused = chat.mvc.perform(MockMvcRequestBuilders.multipart("/chat/messages")
+                .param("message", "Come imposto la settimana?").header("HX-Request", "true")).andReturn();
+
+        assertThat(refused.getResponse().getStatus()).isEqualTo(200);
+        assertThat(refused.getResponse().getHeader("HX-Replace-Url")).isNull();
+    }
+
     @Test
     @DisplayName("senza script un rifiuto su una conversazione nuova resta sulla conversazione nuova")
     void aRefusalOnANewConversationStaysNew() {

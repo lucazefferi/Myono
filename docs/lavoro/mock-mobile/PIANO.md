@@ -16,6 +16,10 @@ di [`DA-FARE.md`](../DA-FARE.md).
   successivo senza chiedere; la sola cosa che si aspetta da lui è il via per `main`. Le domande vere -
   una funzione «Nuovo», una regola che il mock contraddice - non fermano il lavoro: si prende il
   default di questo piano, e la domanda va nell'elenco di cosa resta aperto.
+- **Il via per `main` è arrivato dopo il taglio 7.** Luca, 27/09: *«quando hai finito 7 fai merge»*. Finite le
+  correzioni del 7 dopo le quattro verifiche - la suite e le IT verdi, i documenti - il ramo va su `main` con
+  i tagli 1-7 e i difetti di produzione corretti lungo la strada (DA-FARE §23). I tagli 8, 9 e 10 ripartono da
+  `main`, su un ramo loro, con la stessa regola: su `main` quando Luca lo dice.
 - **La copia di `main` di prima** è il ramo `backup/main-prima-della-grafica-2026-09-25` (commit
   `b1406e3`); le pagine di prima sono fotografate in
   [`docs/archivio/2026-09-25-pagine-prima-del-mock.md`](../../archivio/2026-09-25-pagine-prima-del-mock.md).
@@ -66,7 +70,9 @@ l'account», «Ricomincia da zero», «Elimina i dati importati».
 **Niente su `main` prima della fine.** Luca, 26/09, quando gli è stato proposto di portare subito le
 correzioni dei difetti di produzione trovati nei tagli (la spunta persa, la virgola dei carichi, il
 carico cancellato, il coach pagato su una seduta chiusa): *«no per ora non portare su main»*.
-Restano sul ramo, elencate in `DA-FARE.md` §23, e arrivano con il resto.
+Restano sul ramo, elencate in `DA-FARE.md` §23, e arrivano con il resto. **Il 27/09 la fine è il taglio 7**
+(*«quando hai finito 7 fai merge»*): il metodo per i tagli dopo resta quello deciso il 26/09 - **8 e 9 con il
+metodo semplice, 10 (l'ingresso) con quello completo**.
 
 ## Le regole che valgono finché Luca non decide diversamente
 
@@ -349,7 +355,15 @@ moduli veri. **Con queste differenze**, ognuna per una richiesta scritta o una r
 flusso (*«largo quanto il messaggio precedente»*), il salva dei toni con la barra, il foglio del check-up in una
 colonna (cinque tocchi), «Tue considerazioni» chiusa, niente domande suggerite, niente `⋯` sulle note.
 
-**Default presi, da far decidere** (in DA-FARE §23, `T7-D1` … `T7-D19`); nessuno ha fermato il lavoro.
+**Default presi, da far decidere** (in DA-FARE §23, `T7-D1` … `T7-D21`); nessuno ha fermato il lavoro.
+
+**Le correzioni dopo le quattro verifiche, il 27/09** (DECISIONI 2026-09-26 (12) e (13), «Dopo le verifiche»):
+il «Sì» doppio senza script che scriveva nel filo una frase falsa, la carta «Nuove note» della home senza stile,
+la barra «Salva» dei toni che copriva le pillole appena toccate, «7/30/90» che riportavano in cima, una `/memory`
+aperta prima del rilascio che riceveva la pagina intera dentro all'elenco (ora `HX-Redirect`), «Salva» su una nota
+non cambiata che pagava, la didascalia di una foto senza tetto, la foto senza testo letta per le note,
+«Conversazioni» a 44; e le prove che restavano verdi con il difetto rimesso (le mutazioni della verifica, rifatte
+nella copia: tutte rosse, o verdi per la ragione giusta e scritta). Dopo queste il ramo va su `main`.
 
 **Le prove che toccano check-up e coach**: `TheCheckUpPageReadsLikeTheMockTest`, `TheCoachTonesAreTwoControlsTest`,
 `TheChatPageReadsLikeTheMockTest`, `TheNotesAreRowsTest`, `CoachAndChatTakeAFingerTest`,
@@ -378,6 +392,6 @@ colonna (cinque tocchi), «Tue considerazioni» chiusa, niente domande suggerite
 | 4b | Tracker | **fatto** (26/09): DECISIONI 2026-09-26 (5), i difetti, (6), il ridisegno, e (7), la spunta persa trovata dalle verifiche |
 | 5 | Storico e attività | **fatto** (26/09): DECISIONI 2026-09-26 (8), i difetti, e (9), il ridisegno |
 | 6 | Corpo e cibo | **fatto** (26/09): DECISIONI 2026-09-26 (10), i difetti, e (11), il ridisegno |
-| 7 | Check-up e coach | **fatto** (26/09): DECISIONI 2026-09-26 (12), i difetti, e (13), il ridisegno |
-| 8 | Storico e record | il prossimo, con il metodo semplice |
+| 7 | Check-up e coach | **fatto** (26/09): DECISIONI 2026-09-26 (12), i difetti, e (13), il ridisegno; le correzioni dopo le verifiche il 27/09; poi su `main` (Luca, 27/09) |
+| 8 | Storico e record | il prossimo, da `main`, con il metodo semplice |
 | 9–10 | il resto | da fare |

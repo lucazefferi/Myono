@@ -54,7 +54,10 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
   il valore («4/5»), nell'accento e non nei colori di significato delle scale - con il nome corto sotto,
   le zone DOMS, l'avvertenza e il comando («Inizia il check-up» o «Modifica il check-up di oggi»).
   «Andamento» è una sezione con i tre intervalli (7, 30, 90 giorni) e una carta sola con una riga per
-  segnale: il nome e la direzione, l'ultimo valore grande con il suo giorno, e sotto la curva. (Fino al 26/09 in Home c'era una card compatta, espandibile e
+  segnale: il nome e la direzione, l'ultimo valore grande con il suo giorno, e sotto la curva. Un intervallo
+  ricarica la pagina sull'andamento (`#checkup-history`), non in cima: sotto la carta di oggi la fila sta sotto la
+  barra di un telefono, e tornare in cima non mostrava nessun grafico (27/09, dopo le verifiche del taglio). La
+  curva passa sopra un giorno senza check-up: le ascisse seguono le date, ma il vuoto non si disegna. (Fino al 26/09 in Home c'era una card compatta, espandibile e
   richiudibile, sotto lo stato di prontezza.)
 - **Il salva parte una volta** (26/09, taglio 7): tre tocchi a 150 ms erano tre POST. `checkin.js` segna il
   modulo al primo invio e ferma gli altri, senza spegnere il bottone prima che parta; «Indietro» (una pagina

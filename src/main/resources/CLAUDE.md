@@ -121,6 +121,13 @@ mandare a capo.
   distanza la dice la cifra; la frase intera sta sotto il titolo della pagina dell'attivita'. Gli import
   (`.job-row`) sono l'eccezione dichiarata al «niente va a capo»: non c'e' un foglio che mostri il nome del
   file intero.
+- **Le note e le conversazioni sono allineate dal 26/09** (`.record-tile.memory-row`,
+  `.record-tile.conversation-row`, taglio 7). Le conversazioni seguono la regola: il titolo con i puntini, il
+  giorno a destra. **Le note fanno due eccezioni, scritte**: la nota **va a capo intera** (T7-D9: e' il contenuto,
+  non un nome, sulla pagina della trasparenza dovuta all'atleta, e nessun foglio la mostra piu' intera - quello
+  di «Modifica» la mostra in una casella); e **la riga piccola va a capo** (`.memory-row-sub`, `flex-wrap: wrap`):
+  a 360 «Modifica» scende sotto la data invece di accorciare il contenuto, perche' li' non c'e' niente da
+  accorciare - la data e la fonte sono gia' corte (verifica delle regole del taglio 7, M8, 27/09).
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno
@@ -250,6 +257,14 @@ e' stato premuto e' peggio che non dire niente. (`ARecordOpensInASheetTest`,
 non quindici: sotto, sono segni che si indovinano. Le sagome delle discipline prendono l'accento
 ovunque, **tranne nel calendario mensile**, dove tengono i loro colori distintivi perche' li' la
 sagoma e' sola dentro a una casella da quaranta pixel (`TheDisciplineWearsItsColourTest`).
+
+**Il «?» della testata ha due forme, e una sola si usa d'ora in poi.** Gli import (taglio 5) mettono il titolo
+dentro al `summary` con il «?» accanto; dal taglio 7 il check-up, il coach e le note lo mettono nell'angolo in
+alto a destra (`.page-top-explain`, con `.page-top-sign`/`.page-top-signs` per il `+` e `has-two-signs` quando
+sono due), fuori dal titolo, che resta un `<h1>` e non un bottone. **Una pagina nuova usa l'angolo**: il titolo
+dentro a un `summary` e' un titolo che si apre, e la spiegazione spingeva giu' la pagina. Gli import passano
+all'angolo quando la loro testata si ritocca (verifica delle regole del taglio 7, B6, 27/09; il `+` e il «?»
+misurati in `CoachAndChatTakeAFingerTest`).
 
 **La barra in basso non si muove mai.** Quando si apre la tastiera la tastiera la COPRE e la barra
 resta attaccata al fondo — su iOS vuol dire scendere dello stesso scarto di cui il browser l'ha

@@ -30,6 +30,11 @@ deployment. Four, and not one, so that no single mistake removes them all.
   chiusa, e `ChatService.decide` la applica o risponde con una frase fissa: mandati come messaggio, su una
   proposta scaduta diventavano una domanda pagata, per una parola (26/09, taglio 7, D5). Un comando che ha una
   risposta scritta dal server non passa dal modello per arrivarci.
+- **Si paga solo quello che cambia, e solo le parole dell'atleta.** Prima di un embedding o di una lettura si
+  guarda se c'è qualcosa di nuovo: le stesse considerazioni del check-up non si rileggono, la stessa nota salvata
+  di nuovo non si ricalcola, e la riga che scrive il server per una foto sola non si legge per le note (26-27/09,
+  taglio 7). Un campo multipart non ha il tetto di un modulo: il testo che va al modello si taglia alla lunghezza
+  della sua casella.
 - **`AiMetrics` is how any of this is known to be true.** A limit with no counter behind it is a
   belief. A counter nothing ever increments is worse — somebody will read the zero and believe it.
 

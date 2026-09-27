@@ -122,6 +122,25 @@ class ARefusedQuestionComesBackTest {
                     .as("«Guarda questa foto» l'ha scritta il server, non l'atleta («%s»)", message)
                     .isNull();
         }
+        // E la riga del server va al servizio detta tale: non si legge per le note (verifica del server, D4).
+        org.mockito.Mockito.verify(chat.chat, org.mockito.Mockito.times(3)).ask(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq(false));
+    }
+
+    @Test
+    @DisplayName("una foto con parole: le parole sono dell'atleta, e il servizio lo sa")
+    void aPhotoWithWordsIsTheirs() {
+        CoachPages.Chat chat = new CoachPages.Chat().answering(ChatReply.answered(UUID.randomUUID()));
+        org.mockito.Mockito.when(chat.intake.from(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new app.hybrx.controller.PhotoIntake.Taken(java.util.List.of(
+                        new app.hybrx.dto.UploadedImage("image/jpeg", new byte[] {1, 2, 3})), null));
+
+        chat.sendWithPhoto(false, "Il ginocchio dopo il lungo");
+
+        org.mockito.Mockito.verify(chat.chat).ask(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.eq("Il ginocchio dopo il lungo"), org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq(true));
     }
 
     @Test

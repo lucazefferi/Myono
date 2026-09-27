@@ -119,30 +119,53 @@ class BottomBarTest {
      * the answer arrived. Now the box and the photograph empty once, when the request leaves, and a
      * refusal or a failed request gives them back. The behaviour is proved with a finger on the bench
      * with a fake provider, and {@code WhatYouTypeWhileItAnswersStaysTest} keeps the shape.
+     *
+     * <p><b>And on 27/09 the guard reads conditions, not words</b> (verifica delle prove, V6 and V7): on the code
+     * without comments, the refused thread compared with the very value the controller writes, and the failure
+     * handler putting the question back for any status. Before, it found {@code data-question-kept} in a comment
+     * and the handler's name in a list, and a comparison broken to {@code === "no"} or a handler limited to a 422
+     * stayed green.
      */
     @Test
     @DisplayName("a sent message leaves the box empty, and a refused or failed one comes back")
     void theComposerEmptiesOnlyOnASend() throws IOException {
-        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
+        // The code without its comments (verifica delle prove del taglio 7, V7, 27/09): the slice used to start
+        // at a comment that names data-question-kept, and a comparison broken to === "no" stayed green on the
+        // word in the comment.
+        String code = ScriptSource.code(ScriptSource.APP);
 
-        int block = script.indexOf("Show the question immediately, and empty the box immediately");
-        assertThat(block).as("the block that empties the composer").isGreaterThan(0);
-        String rules = script.substring(block, script.indexOf("function pendingBubble", block));
-
-        assertThat(rules)
-                .as("when the request leaves, and only for the chat's forms")
-                .contains("htmx:beforeRequest")
+        String leaving = ScriptSource.handler(code, "htmx:beforeRequest", "chat-form");
+        assertThat(leaving).as("when the request leaves, and only for the chat's forms")
                 .contains("classList.contains(\"chat-form\")");
-        assertThat(rules)
-                .as("the box and the photograph go with the question")
+        assertThat(leaving).as("the box and the photograph go with the question")
                 .contains("input.value = \"\"")
                 .contains("file.value = \"\"");
-        assertThat(rules)
-                .as("and come back when the server did not keep it, or the request failed")
-                .contains("data-question-kept")
-                .contains("htmx:responseError")
-                .contains("htmx:sendError")
-                .contains("rimettiLaDomanda()");
+
+        // Refused: the thread the server sends back says so, and the script reads exactly what it writes.
+        String swapped = ScriptSource.handler(code, "htmx:afterSwap", "data-question-kept");
+        Matcher kept = Pattern.compile("if\\s*\\(thread && thread\\.getAttribute\\(\"data-question-kept\"\\)\\s*===\\s*"
+                + "\"([^\"]*)\"\\)\\s*\\{\\s*rimettiLaDomanda\\(\\);").matcher(swapped);
+        assertThat(kept.find()).as("a refused thread puts the question back: " + swapped).isTrue();
+        assertThat(kept.group(1)).as("the value the server writes on a refused thread").isEqualTo(refusedThreadMark());
+
+        // Failed: an error status or no network, whatever the status - a 5xx and a lost connection are the
+        // ones where the words were lost (V6: the handler that put them back on a 422 only stayed green).
+        Matcher failed = Pattern.compile("\\[\\s*\"htmx:responseError\"\\s*,\\s*\"htmx:sendError\"\\s*\\]\\.forEach\\(")
+                .matcher(code);
+        assertThat(failed.find()).as("both failures, in one list").isTrue();
+        String onFailure = ScriptSource.block(code, code.indexOf('{', code.indexOf("function", failed.end())));
+        assertThat(onFailure).as("the failure puts the question back").contains("rimettiLaDomanda()");
+        assertThat(onFailure).as("for any status and for no status at all: the handler reads no status")
+                .doesNotContain("status").doesNotContain("xhr");
+    }
+
+    /** What the thread of a refusal carries, rendered by the real controller: the other side of the link. */
+    private static String refusedThreadMark() {
+        CoachPages.Chat chat = new CoachPages.Chat().answering(app.hybrx.dto.ChatReply.unavailable("chat.error.dailyCap"));
+        String thread = CoachPages.render(chat.send(true, null, "message", "Quanti chilometri domenica?"));
+        Matcher mark = Pattern.compile("data-question-kept=\"([^\"]*)\"").matcher(thread);
+        assertThat(mark.find()).as("the refused thread carries the mark").isTrue();
+        return mark.group(1);
     }
 
     /**

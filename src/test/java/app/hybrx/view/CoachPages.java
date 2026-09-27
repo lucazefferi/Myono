@@ -1,6 +1,7 @@
 package app.hybrx.view;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -100,7 +101,7 @@ public final class CoachPages {
 
         /** Il servizio risponde così a ogni domanda. */
         public Chat answering(ChatReply reply) {
-            when(chat.ask(any(), any(), any(), any(), any())).thenReturn(reply);
+            when(chat.ask(any(), any(), any(), any(), any(), anyBoolean())).thenReturn(reply);
             return this;
         }
 

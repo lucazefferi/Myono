@@ -5,6 +5,7 @@ import app.hybrx.dto.TextLimits;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -480,6 +481,12 @@ public class MemoryService {
     }
 
     /**
+     * Not a message: what {@link #editNote} answers for a note that is not this athlete's, or not there any
+     * more. Nothing was written or paid, and there is nothing to tell them.
+     */
+    public static final String NO_SUCH_NOTE = "memory.noSuchNote";
+
+    /**
      * Rewrites a note the athlete is correcting.
      *
      * <p>Any memory may be edited, including one the coach wrote about them. That is the point of
@@ -489,7 +496,15 @@ public class MemoryService {
      * <p>The vector is recomputed with the text — see {@code AiMemoryRepository.updateContent} for
      * why leaving the old one would be worse than refusing the edit.
      *
-     * @return null when it was saved, or a message key explaining why it was not
+     * <p><b>The note is read first, and only a change is paid for.</b> The redesign opens the sheet to
+     * whoever taps a row to read it, and «Salva» with the same words paid an embedding, wrote a row of
+     * the ledger and took one of the twenty-five questions; an id that is not the athlete's paid the same
+     * and changed nothing (verifica del server, D2, 27/09). Now the same words are saved as they are, and
+     * a note that is not there - not theirs, or deleted in another tab - is {@link #NO_SUCH_NOTE}, which
+     * the page answers with the list and no sentence.
+     *
+     * @return null when it was saved (or already said that), {@link #NO_SUCH_NOTE}, or a message key
+     *     explaining why it was not saved
      */
     public String editNote(UUID userId, UUID memoryId, String content) {
         String cleaned = content == null ? "" : content.strip();
@@ -498,6 +513,13 @@ public class MemoryService {
         }
         if (cleaned.length() > MAX_CONTENT_LENGTH) {
             return "memory.error.tooLong";
+        }
+        Optional<String> stored = memories.contentOf(memoryId, userId);
+        if (stored.isEmpty()) {
+            return NO_SUCH_NOTE;
+        }
+        if (stored.get().strip().equals(cleaned)) {
+            return null;
         }
         String refusal = refusalFor(userId);
         if (refusal != null) {
@@ -514,8 +536,7 @@ public class MemoryService {
         }
 
         try {
-            // A false return is an id that is not this athlete's, which is not an error worth
-            // explaining: the list simply comes back unchanged.
+            // A false return is the note gone between the reading above and here: nothing to explain.
             memories.updateContent(memoryId, userId, cleaned, model.embed(cleaned));
             return null;
         } catch (RuntimeException e) {

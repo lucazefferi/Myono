@@ -46,7 +46,8 @@ class ARefusedNoteKeepsItsWordsTest {
 
         for (boolean htmx : new boolean[] {false, true}) {
             BodyPages.Answer refused = page.post("/memory", htmx, "content", NOTE);
-            assertThat(refused.redirect()).as(htmx ? "anche da una pagina vecchia con htmx" : "senza script")
+            assertThat(htmx ? refused.hxRedirect() : refused.redirect())
+                    .as(htmx ? "anche da una pagina vecchia con htmx, con HX-Redirect" : "senza script")
                     .isEqualTo("/memory?aggiungi=true#nota-nuova");
             assertThat(refused.flash()).containsEntry("memoryError", "memory.error.unavailable")
                     .containsEntry("memoryDraft", NOTE);
@@ -83,6 +84,24 @@ class ARefusedNoteKeepsItsWordsTest {
         assertThat(TemplatePages.element(main, "id=\"nota-nuova\""))
                 .as("e la frase non compare anche nell'altro foglio")
                 .doesNotContain("È troppo lunga per una nota");
+    }
+
+    /**
+     * Una correzione di una nota che non c'è - non sua, o tolta in un'altra scheda - torna all'elenco senza
+     * una parola: prima diceva «Salvata» su una nota che non era cambiata, dopo aver pagato (verifica del
+     * server, D2, 27/09; il «non paga» è in {@code MemoryNotesTest}).
+     */
+    @Test
+    @DisplayName("una correzione di una nota che non c'è: l'elenco, e nessuna frase")
+    void aCorrectionOfNoNoteSaysNothing() {
+        CoachPages.Memory page = withNotes();
+        UUID stranger = UUID.randomUUID();
+        when(page.memory.editNote(any(), eq(stranger), any())).thenReturn(app.hybrx.service.MemoryService.NO_SUCH_NOTE);
+
+        BodyPages.Answer answer = page.post("/memory/" + stranger, false, "content", "mia adesso");
+
+        assertThat(answer.redirect()).isEqualTo("/memory");
+        assertThat(answer.flash()).isEmpty();
     }
 
     @Test

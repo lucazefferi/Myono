@@ -39,7 +39,7 @@ class AStrangersConversationIsNotAnsweredTest {
             assertThatThrownBy(() -> chat.send(true, strangers, fields))
                     .rootCause().isInstanceOf(NotFoundException.class);
         }
-        verify(chat.chat, never()).ask(any(), any(), any(), any(), any());
+        verify(chat.chat, never()).ask(any(), any(), any(), any(), any(), anyBoolean());
         verify(chat.chat, never()).decide(any(), any(), anyBoolean());
 
         UUID mine = UUID.randomUUID();
