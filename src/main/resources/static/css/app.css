@@ -12083,9 +12083,11 @@ body.is-dragging-session * {
 }
 /* Sulle date la X segue il collegamento. Dal 27/09 sera prima della X c'e' anche la tessera di «Modifica»
    (sotto, .event-row-edit), fuori dal flusso: il collegamento le lascia il posto - 44 del bersaglio e i
-   ventidue fra lui e il bordo del collegamento, cioe' la X spostata di otto - cosi' che il nome non ci passi
-   sotto. I centri, misurati a 390: penna 278 e X 322, come grafici e X della carta sotto. */
-.record-tile.event-row > .record-open { position: relative; padding-right: 70px; }
+   quattordici fra lui e il bordo del collegamento - cosi' che il nome non ci passi sotto. I centri, misurati
+   a 390 con getBoundingClientRect (che conta gia' il translate della X): penna 286 e X 330, 44 punti come
+   condividi 242, grafici 286 e X 330 della carta sotto - «lo spazio che separa la x dal tasto modifica […]
+   deve essere uguale allo spazio che separa i tre bottoni che vedi sotto» (Luca, 27/09). */
+.record-tile.event-row > .record-open { position: relative; padding-right: 62px; }
 
 /* La riga si apre sotto se stessa - la correzione, "com'e' andata" - a tutta larghezza: e' la riga
    che si apre, non una seconda tessera accanto. Il margine che la tessera non ha piu' lo portano
@@ -12146,7 +12148,7 @@ body.is-dragging-session * {
   color: var(--accent-text);
   position: absolute;
   top: 50%;
-  right: 22px;
+  right: 14px;
   width: 44px;
   height: 44px;
   margin: -22px 0 0;

@@ -23762,7 +23762,8 @@ quella della carta sotto. Poi: *«Ovunque c'è il modifica che vedi a fianco la 
 icona modifica di colore accento […] lo spazio tra le tessere deve essere coerente uguale a quella che c'è nelle
 tessere sotto»*: «Modifica» sulle date (home, `/programma`, agenda) e sulle note diventa una tessera da 32 con la
 penna nell'accento, accanto alla X, 44 punti fra i centri come grafici e X della carta (misurato a 390 sulla home:
-penna 278, X 322). Solo CSS: la parola resta per chi legge con lo schermo; la riga resta il collegamento che apre
+penna 286, X 330, come grafici 286 e X 330 della carta; il primo giro le aveva a 52 punti per un conto sbagliato,
+corretto dopo «lo spazio che separa la x dal tasto modifica ovunque essi siano deve essere uguale»). Solo CSS: la parola resta per chi legge con lo schermo; la riga resta il collegamento che apre
 la correzione. Le note non le ho viste rese (l'atleta di prova non ne ha).
 
 ## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
