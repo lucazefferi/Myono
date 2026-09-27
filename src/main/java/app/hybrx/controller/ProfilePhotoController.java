@@ -77,31 +77,37 @@ public class ProfilePhotoController {
                 .body(photo.bytes());
     }
 
+    /**
+     * Where a refused picture goes back to: the sheet «La tua foto», opened by the server (taglio 9,
+     * 27/09). The profile is rows and sheets now, and the anchor {@code #identity} it pointed at is gone.
+     */
+    private static final String BACK_TO_THE_SHEET = "redirect:/profile?foto=true#foto";
+
     @PostMapping("/profile/photo")
     public String upload(MultipartFile photo, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
 
         if (photo == null || photo.isEmpty()) {
             redirect.addFlashAttribute("photoError", "photo.error.missing");
-            return "redirect:/profile#identity";
+            return BACK_TO_THE_SHEET;
         }
 
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(userId, java.util.List.of(photo))) {
             redirect.addFlashAttribute("photoError", "photo.error.tooMany");
-            return "redirect:/profile#identity";
+            return BACK_TO_THE_SHEET;
         }
 
         // Dimensione e tipo giudicati prima di copiare: vedi PhotoIntake.
         PhotoIntake.Taken taken = intake.from(java.util.List.of(photo));
         if (taken.refused()) {
             redirect.addFlashAttribute("photoError", taken.errorKey());
-            return "redirect:/profile#identity";
+            return BACK_TO_THE_SHEET;
         }
         if (taken.images().isEmpty()) {
             redirect.addFlashAttribute("photoError", "photo.error.missing");
-            return "redirect:/profile#identity";
+            return BACK_TO_THE_SHEET;
         }
 
         app.hybrx.dto.UploadedImage picture = taken.images().get(0);
@@ -109,16 +115,16 @@ public class ProfilePhotoController {
 
         if (errorKey != null) {
             redirect.addFlashAttribute("photoError", errorKey);
-        } else {
-            redirect.addFlashAttribute("successKey", "photo.saved");
+            return BACK_TO_THE_SHEET;
         }
-        return "redirect:/profile#identity";
+        redirect.addFlashAttribute("successKey", "photo.saved");
+        return "redirect:/profile";
     }
 
     @PostMapping("/profile/photo/delete")
     public String remove(RedirectAttributes redirect) {
         photos.remove(currentUser.get().id());
         redirect.addFlashAttribute("successKey", "photo.removed");
-        return "redirect:/profile#identity";
+        return "redirect:/profile";
     }
 }

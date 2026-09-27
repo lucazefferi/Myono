@@ -250,12 +250,11 @@ class SaveFloatTest {
      * "principale" da indicare.
      */
     @Test
-    @DisplayName("obiettivi, profilo e coach hanno la barra, e ognuna dice quale modulo salva")
+    @DisplayName("obiettivi e coach hanno la barra, e ognuna dice quale modulo salva; il profilo no")
     void everyEditablePageCarriesIt() throws IOException {
         record Page(String file, String formId) { }
         for (Page page : new Page[] {
                 new Page("user/goals.html", "goals-form"),
-                new Page("user/profile.html", "profile-form"),
                 new Page("ai/coach.html", "coach-tone-form"),
                 new Page("training/planned.html", "agenda-moves") }) {
 
@@ -289,6 +288,16 @@ class SaveFloatTest {
                 .contains("class=\"btn btn-primary checkin-submit\"")
                 .as("non restano i vecchi comandi permanenti di modifica e salvataggio")
                 .doesNotContain("plan-edit-btn", "plan-save-bar", "#{plan.saveAll}");
+
+        // E IL PROFILO NEMMENO, dal taglio 9 (27/09): era un modulo lungo tre schermate con la barra;
+        // ora ogni cosa si cambia nel suo foglio, e ogni foglio ha il suo salva in fondo. Una barra che
+        // salvasse «il profilo» non avrebbe un modulo da indicare.
+        String profile = withoutMarkupComments(read(
+                Path.of("src/main/resources/templates/user/profile.html")));
+        assertThat(profile)
+                .as("i salva del profilo stanno nei fogli")
+                .doesNotContain("save-bar :: floating", "profile-form")
+                .contains("class=\"btn btn-primary checkin-submit\"");
     }
 
     /**

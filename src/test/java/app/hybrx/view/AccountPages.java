@@ -50,6 +50,7 @@ public final class AccountPages {
         public final PhoneImports phoneImports = mock(PhoneImports.class);
         public final HealthConsentService consent = mock(HealthConsentService.class);
         public final HealthSleepService sleep = mock(HealthSleepService.class);
+        public final app.hybrx.service.HealthStepsService steps = mock(app.hybrx.service.HealthStepsService.class);
         public final RateLimiter limiter = new RateLimiter();
         public final ConnectionsController controller;
         private final MockMvc mvc;
@@ -61,9 +62,12 @@ public final class AccountPages {
             when(sleep.yearAverage(ATHLETE)).thenReturn(java.util.Optional.empty());
             controller = new ConnectionsController(
                     new StravaProperties(null, null, null, null, null), mock(StravaSubscription.class),
-                    mock(CurrentAthlete.class), consent, current, sleep, phoneImports, limiter);
+                    mock(CurrentAthlete.class), consent, current, sleep, steps, phoneImports, limiter);
             ReflectionTestUtils.setField(controller, "healthEnabled", healthEnabled);
-            mvc = MockMvcBuilders.standaloneSetup(controller).build();
+            mvc = MockMvcBuilders.standaloneSetup(controller)
+                    .setControllerAdvice(new app.hybrx.exception.GlobalMvcExceptionHandler(
+                            app.hybrx.controller.LayoutModels.anonymous()))
+                    .build();
         }
 
         /** La pagina, con i parametri dati a coppie ({@code "elimina-dati", "true"}) e questo flash. */
@@ -83,6 +87,15 @@ public final class AccountPages {
                 return new HashMap<>(view.getModel());
             } catch (Exception broken) {
                 throw new IllegalStateException("/connections non risponde", broken);
+            }
+        }
+
+        /** Una richiesta GET qualunque, con la risposta intera. */
+        public MvcResult fetch(String path) {
+            try {
+                return mvc.perform(MockMvcRequestBuilders.get(path)).andReturn();
+            } catch (Exception broken) {
+                throw new IllegalStateException(path + " non risponde", broken);
             }
         }
 
@@ -112,6 +125,8 @@ public final class AccountPages {
             when(users.getPreferredLanguage(ATHLETE)).thenReturn(app.hybrx.model.SupportedLanguage.ITALIAN);
             CurrentAthlete athlete = mock(CurrentAthlete.class);
             when(athlete.profile()).thenReturn(java.util.Optional.of(giulia()));
+            when(athlete.now()).thenReturn(new app.hybrx.dto.AthleteNow(ZoneId.of("Europe/Rome"),
+                    LocalDate.of(2026, 9, 27), java.time.LocalTime.of(9, 30)));
             controller = new app.hybrx.controller.ProfileController(users, current,
                     new app.hybrx.security.PasswordPolicy(),
                     mock(org.springframework.web.servlet.LocaleResolver.class), athlete,
@@ -119,7 +134,10 @@ public final class AccountPages {
                     gdpr, onboarding, new app.hybrx.security.PasswordAttempts(new RateLimiter()),
                     mock(app.hybrx.security.SessionTerminator.class),
                     jakarta.validation.Validation.buildDefaultValidatorFactory().getValidator());
-            mvc = MockMvcBuilders.standaloneSetup(controller).build();
+            mvc = MockMvcBuilders.standaloneSetup(controller)
+                    .setControllerAdvice(new app.hybrx.exception.GlobalMvcExceptionHandler(
+                            app.hybrx.controller.LayoutModels.anonymous()))
+                    .build();
         }
 
         /** Il profilo dell'app di prova: 62 kg, 168 cm, donna, attiva, ibrida. */
@@ -147,7 +165,15 @@ public final class AccountPages {
 
         /** La pagina, dopo un redirect con questo flash, resa intera con il layout. */
         public String page(Map<String, ?> flash) {
+            return page(flash, new String[0]);
+        }
+
+        /** Lo stesso, con i parametri a coppie ({@code "corpo", "true"}). */
+        public String page(Map<String, ?> flash, String... params) {
             MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get("/profile");
+            for (int i = 0; i + 1 < params.length; i += 2) {
+                get = get.param(params[i], params[i + 1]);
+            }
             if (!flash.isEmpty()) {
                 get = get.flashAttrs(new HashMap<>(flash));
             }
@@ -169,6 +195,54 @@ public final class AccountPages {
         }
     }
 
+    /** {@code /privacy}: il controller vero, la cancellazione finta. */
+    public static final class Privacy {
+        public final app.hybrx.service.GdprService gdpr = mock(app.hybrx.service.GdprService.class);
+        private final MockMvc mvc;
+
+        public Privacy() {
+            CurrentUserProvider current = mock(CurrentUserProvider.class);
+            when(current.get()).thenReturn(new CurrentUser(ATHLETE, "giulia@example.com", "Giulia", Role.USER));
+            mvc = MockMvcBuilders.standaloneSetup(new app.hybrx.controller.PrivacyController(gdpr, current,
+                    mock(app.hybrx.security.SessionTerminator.class),
+                    new app.hybrx.security.PasswordAttempts(new RateLimiter()))).build();
+        }
+
+        /** Un invio, con i campi a coppie. */
+        public MvcResult post(String path, String... fields) {
+            MockHttpServletRequestBuilder post = MockMvcRequestBuilders.post(path);
+            for (int i = 0; i + 1 < fields.length; i += 2) {
+                post = post.param(fields[i], fields[i + 1]);
+            }
+            try {
+                return mvc.perform(post).andReturn();
+            } catch (Exception broken) {
+                throw new IllegalStateException(path + " non risponde", broken);
+            }
+        }
+
+        /** La pagina resa intera con il layout, con questo flash e questi parametri a coppie. */
+        public String page(Map<String, ?> flash, String... params) {
+            MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get("/privacy");
+            for (int i = 0; i + 1 < params.length; i += 2) {
+                get = get.param(params[i], params[i + 1]);
+            }
+            if (!flash.isEmpty()) {
+                get = get.flashAttrs(new HashMap<>(flash));
+            }
+            try {
+                ModelAndView view = mvc.perform(get).andReturn().getModelAndView();
+                Map<String, Object> model = new HashMap<>(view.getModel());
+                model.putIfAbsent("privacyEmail", "privacy@example.com");
+                model.putIfAbsent("when", new AvailableInTheAppTest.Clock(ZoneId.of("Europe/Rome")));
+                model.putIfAbsent("today", LocalDate.of(2026, 9, 27));
+                return LayoutPages.render(view.getViewName(), model, true);
+            } catch (Exception broken) {
+                throw new IllegalStateException("/privacy non risponde", broken);
+            }
+        }
+    }
+
     /**
      * Il {@code <main>} di {@code /connections}, con quello che nella pagina vera mettono gli advice: l'ora
      * di Roma, il giorno, e un browser (non l'app).
@@ -178,6 +252,7 @@ public final class AccountPages {
         all.putIfAbsent("when", new AvailableInTheAppTest.Clock(ZoneId.of("Europe/Rome")));
         all.putIfAbsent("today", LocalDate.of(2026, 9, 27));
         all.putIfAbsent("nativeApp", false);
+        all.putIfAbsent("timeZone", "Europe/Rome");
         return TemplatePages.main("connections/index", all);
     }
 }

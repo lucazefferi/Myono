@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!--/* La pagina d'errore 404: il disegno e il perche' sono in fragments/error-page (taglio 9, mock 30). */-->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}"
       lang="en">
@@ -6,23 +7,8 @@
     <title th:text="#{error.404.title}">Error 404</title>
 </head>
 <body>
-<main class="app-shell" th:with="signedIn=${#authorization.expression('isAuthenticated()')}">
-    <!--/*
-      Il marchio grande solo per chi non ha fatto l'accesso: per lui non c'e' la barra in alto, e questo
-      e' l'unico posto dove il marchio compare. Con l'accesso la barra c'e' - con il marchio, la foto e
-      il cassetto - e il marchio due volte era un doppione (taglio 9, D1, 27/09: qui c'era scritto «This
-      page has no bar», vero solo per chi non ha fatto l'accesso). Il titolo e' l'h1 della pagina quando
-      il marchio non c'e', e un h2 sotto al marchio quando c'e': un h1 solo, in tutti e due i casi.
-    */-->
-    <h1 class="brand" th:unless="${signedIn}">
-        <span th:replace="~{fragments/brand :: mark}"></span>
-    </h1>
-    <div class="card center-text">
-        <h1 th:if="${signedIn}" th:text="#{error.404.title}">Error 404</h1>
-        <h2 th:unless="${signedIn}" th:text="#{error.404.title}">Error 404</h2>
-        <p class="muted" th:text="#{error.404.body}">Something went wrong.</p>
-        <a class="btn btn-secondary" th:href="@{/dashboard}" th:text="#{error.backHome}">Back to dashboard</a>
-    </div>
+<main class="app-shell">
+    <th:block th:replace="~{fragments/error-page :: page('404', 'error.404', 'compass')}"></th:block>
 </main>
 </body>
 </html>

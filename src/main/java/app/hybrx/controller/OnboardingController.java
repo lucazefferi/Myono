@@ -346,7 +346,7 @@ public class OnboardingController {
      * The profile picture, through the same service as the profile page.
      *
      * <p>Its own handler rather than a reuse of {@code POST /profile/photo} for one reason: that one
-     * redirects to {@code /profile#identity}, and an athlete halfway through the setup would find
+     * redirects to the profile ({@code /profile?foto=true#foto} since 27/09), and an athlete halfway through the setup would find
      * themselves on the profile page with the wizard abandoned behind them. The saving is the service's;
      * only where to go next is different.
      *

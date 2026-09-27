@@ -40,7 +40,9 @@ class PageHeadingTest {
     /** Where the wordmark still belongs: the front door, and the pages shown without a bar. */
     private static final List<String> KEEPS_THE_WORDMARK =
             List.of("auth/login.html", "auth/register.html",
-                    "error/403.html", "error/404.html", "error/500.html");
+                    // the three error pages carry it through their one fragment (taglio 9, 27/09), and
+                    // only for whoever is signed out: TheErrorPagesReadLikeTheMockTest renders both
+                    "fragments/error-page.html");
 
     @Test
     @DisplayName("no signed-in page repeats the wordmark that is already in the bar")

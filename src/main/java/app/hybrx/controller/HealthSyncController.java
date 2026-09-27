@@ -147,12 +147,18 @@ public class HealthSyncController {
         return ResponseEntity.ok(Map.of("received", upload.nights().size()));
     }
 
+    /**
+     * The last fourteen nights, as the contract of {@code docs/prodotto/APP-MOBILE.md} promises. No page asks for
+     * them since taglio 9 (27/09): {@code /connections} draws what was read on the server
+     * ({@code ConnectionsController}, {@code fragments/health-read}); the route stays for the app (T9-D7).
+     */
     @GetMapping("/sleep")
     public ResponseEntity<List<HealthSleepView>> recentSleep() {
         if (!enabled) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(sleep.recent(currentUser.get().id()));
     }
 
+    /** The last fourteen days of steps: the same contract, and no page caller, as {@link #recentSleep()}. */
     @GetMapping("/steps")
     public ResponseEntity<List<HealthStepsView>> recent() {
         if (!enabled) return ResponseEntity.notFound().build();

@@ -28,41 +28,35 @@ import app.hybrx.dto.ProfileForm;
  *
  * <p><b>Ora</b> i cinque numeri sono campi di testo con la forma del server come {@code pattern}, e il server
  * guarda la forma prima del numero: «٦٢», «+62», «6.25e1», che il convertitore dei decimali leggeva, sono
- * rifiutati con la frase della forma, e quello che era scritto torna nel campo.
+ * rifiutati con la frase della forma, e quello che era scritto torna nel campo. Dal ridisegno (27/09) i
+ * campi stanno nei fogli «Peso e altezza» e «Circonferenze», e ognuno si salva per conto suo.
  */
 class TheProfileTakesACommaTest {
 
-    private static final String[] GIULIA = {"displayName", "Giulia Rossi", "birthDate", "1993-04-12",
-        "sex", "female", "lifestyle", "active", "preferredLanguage", "it"};
-
-    private static String[] with(String... more) {
-        String[] all = new String[GIULIA.length + more.length];
-        System.arraycopy(GIULIA, 0, all, 0, GIULIA.length);
-        System.arraycopy(more, 0, all, GIULIA.length, more.length);
-        return all;
-    }
-
-    private static ProfileForm saved(AccountPages.Profile page) {
+    private static ProfileForm saved(AccountPages.Profile page, java.util.List<String> fields) {
         ArgumentCaptor<ProfileForm> form = ArgumentCaptor.forClass(ProfileForm.class);
-        verify(page.users).updateProfile(eq(AccountPages.ATHLETE), form.capture());
+        verify(page.users).updateProfile(eq(AccountPages.ATHLETE), form.capture(), eq(fields));
         return form.getValue();
     }
 
     @Test
-    @DisplayName("62,5 kg, 168,5 cm, 80,5 di addome: letti come si scrivono")
+    @DisplayName("62,5 kg e 168,5 cm, 80,5 di addome: letti come si scrivono")
     void theCommaIsRead() {
         var page = new AccountPages.Profile();
 
-        MvcResult result = page.post("/profile", with("weightKg", "62,5", "heightCm", "168,5",
-                "waistCm", "80,5", "neckCm", "33,5", "hipCm", "95"));
+        MvcResult body = page.post("/profile/corpo", "weightKg", "62,5", "heightCm", "168,5");
+        MvcResult measures = page.post("/profile/circonferenze", "waistCm", "80,5", "neckCm", "33,5",
+                "hipCm", "95");
 
-        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/profile");
-        ProfileForm form = saved(page);
+        assertThat(body.getResponse().getRedirectedUrl()).isEqualTo("/profile");
+        assertThat(measures.getResponse().getRedirectedUrl()).isEqualTo("/profile");
+        ProfileForm form = saved(page, java.util.List.of("weightKg", "heightCm"));
         assertThat(form.getWeightKg()).isEqualByComparingTo("62.5");
         assertThat(form.getHeightCm()).isEqualByComparingTo("168.5");
-        assertThat(form.getWaistCm()).isEqualByComparingTo("80.5");
-        assertThat(form.getNeckCm()).isEqualByComparingTo("33.5");
-        assertThat(form.getHipCm()).isEqualByComparingTo("95");
+        ProfileForm around = saved(page, java.util.List.of("waistCm", "neckCm", "hipCm"));
+        assertThat(around.getWaistCm()).isEqualByComparingTo("80.5");
+        assertThat(around.getNeckCm()).isEqualByComparingTo("33.5");
+        assertThat(around.getHipCm()).isEqualByComparingTo("95");
     }
 
     @Test
@@ -70,26 +64,29 @@ class TheProfileTakesACommaTest {
     void notTenTimesAsMuch() {
         var page = new AccountPages.Profile();
 
-        page.post("/profile", with("weightKg", "39,5", "heightCm", "168"));
+        page.post("/profile/corpo", "weightKg", "39,5", "heightCm", "168");
 
-        assertThat(saved(page).getWeightKg()).isEqualByComparingTo(new BigDecimal("39.5"));
+        assertThat(saved(page, java.util.List.of("weightKg", "heightCm")).getWeightKg())
+                .isEqualByComparingTo(new BigDecimal("39.5"));
     }
 
     @Test
-    @DisplayName("«abc», «٦٢», «+62», «6.25e1»: rifiutati con la frase della forma, e il testo torna nel campo")
+    @DisplayName("«abc», «٦٢», «+62», «6.25e1»: rifiutati con la frase della forma, e il testo torna nel foglio")
     void aNumberWithoutItsShapeIsRefused() {
         for (String typed : new String[] {"abc", "٦٢", "+62", "6.25e1"}) {
             var page = new AccountPages.Profile();
 
-            MvcResult result = page.post("/profile", with("weightKg", typed, "heightCm", "168"));
+            MvcResult result = page.post("/profile/corpo", "weightKg", typed, "heightCm", "168");
 
-            verify(page.users, never()).updateProfile(any(), any());
+            verify(page.users, never()).updateProfile(any(), any(), any());
             assertThat(result.getResponse().getRedirectedUrl()).as(typed)
-                    .isEqualTo("/profile#biometrics-required");
-            String field = AccountPages.Profile.field(page.page(result.getFlashMap()), "weightKg");
-            assertThat(field).as(typed).contains("value=\"" + typed + "\"");
+                    .isEqualTo("/profile?corpo=true#corpo");
             String rendered = page.page(result.getFlashMap());
-            assertThat(TemplatePages.element(rendered, "data-arrive-here")).as(typed)
+            String sheet = TemplatePages.element(rendered, "id=\"corpo\"");
+            assertThat(sheet).as(typed).containsPattern("<dialog[^>]*\\sopen[\\s=>]");
+            assertThat(AccountPages.Profile.field(rendered, "weightKg")).as(typed)
+                    .contains("value=\"" + typed + "\"");
+            assertThat(TemplatePages.element(sheet, "data-arrive-here")).as(typed)
                     .contains("Scrivi un numero come 62,5.");
         }
     }
@@ -109,5 +106,8 @@ class TheProfileTakesACommaTest {
             assertThat(AccountPages.Profile.field(page, circumference)).as(circumference)
                     .contains("type=\"text\"").contains("pattern=\"" + BodyMeasureField.CIRCUMFERENCE + "\"");
         }
+        assertThat(AccountPages.Profile.field(page, "maxHr")).as("la frequenza, un intero di testo")
+                .contains("type=\"text\"").contains("inputmode=\"numeric\"");
+        assertThat(page).as("nessun campo numerico nel profilo").doesNotContain("type=\"number\"");
     }
 }

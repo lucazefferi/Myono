@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!--
+  Le pagine d'errore: la schermata 30 del mock (taglio 9, 27/09), una sola volta per le tre.
+
+  Era una carta con il marchio grande, «Non trovato», una frase e un bottone grigio «Torna alla dashboard».
+  Ora la regola della schermata vuota: il numero sbiadito (il 404 e il 403; il 500 no: dire «500» a un
+  atleta non aiuta, T9-D15), un segno, una frase che dice cosa e' successo con le parole di chi guarda, un
+  bottone che porta dove si riparte, e «Oppure apri il menu» - una label per la casella del cassetto, quindi
+  anche senza script, e solo con l'accesso, perche' senza il cassetto non c'e'.
+
+  Il marchio grande solo per chi non ha fatto l'accesso: per lui non c'e' la barra in alto, e questo e'
+  l'unico posto dove il marchio compare. Il titolo e' l'h1 della pagina quando il marchio non c'e', e un h2
+  sotto al marchio quando c'e': un h1 solo, in tutti e due i casi (D1).
+
+  I parametri: il numero da mostrare (vuoto per nessuno), il prefisso delle chiavi (error.404) e il segno.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<th:block th:fragment="page(number, key, sign)"
+          th:with="signedIn=${#authorization.expression('isAuthenticated()')}">
+    <h1 class="brand" th:unless="${signedIn}">
+        <span th:replace="~{fragments/brand :: mark}"></span>
+    </h1>
+    <section class="error-page">
+        <p class="error-page-number" aria-hidden="true" th:if="${!#strings.isEmpty(number)}" th:text="${number}">404</p>
+        <span class="error-page-sign" th:classappend="${#strings.isEmpty(number)} ? 'is-alone'" aria-hidden="true">
+            <span th:replace="~{fragments/icons :: icon(${sign})}"></span>
+        </span>
+        <h1 th:if="${signedIn}" th:text="#{${key} + '.title'}">Nothing here</h1>
+        <h2 th:unless="${signedIn}" th:text="#{${key} + '.title'}">Nothing here</h2>
+        <p class="error-page-line" th:text="#{${key} + '.body'}">This page does not exist, or it has moved.</p>
+        <a class="btn btn-primary error-page-home" th:href="@{/dashboard}">
+            <span th:replace="~{fragments/icons :: icon('home')}"></span>
+            <span th:text="#{error.backHome}">Back to the home</span>
+        </a>
+        <label class="error-page-menu" for="menu-toggle" th:if="${signedIn}" th:text="#{error.openMenu}">Or open the menu</label>
+    </section>
+</th:block>
+</body>
+</html>

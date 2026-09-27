@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!--
+  Quello che il telefono ha letto, scritto dal server (taglio 9, 27/09; il mock 25).
+
+  Erano due tabelle disegnate dallo script dopo due richieste all'apertura della pagina - data, sorgente,
+  passi, fuso; risveglio, sorgente, dormito, fuso -, lunghe tre schermate a 360 e con «2026-09-25» che andava
+  a capo. Ora due caselle (i passi dell'ultimo giorno letto, la media del sonno dei dodici mesi di Davide),
+  due righe, e il dato grezzo nel foglio «I dati letti», che il server manda aperto da ?dati: si legge anche
+  senza script. Dopo una lettura riuscita lo script chiede di nuovo questo frammento
+  (GET /connections/phone-fragment) e lo mette al posto del contenitore: niente righe costruite in
+  JavaScript, la regola «il contenuto lo scrive il server».
+
+  Niente barre dei 21 giorni del mock (T9-D12): una query e un grafico in piu' per una tendenza a colpo
+  d'occhio che nessuno ha chiesto.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<div th:fragment="read" id="letto" data-health-read
+     th:with="stepsRead=${healthSteps != null and !healthSteps.isEmpty()},
+              nightsRead=${healthNights != null and !healthNights.isEmpty()}">
+    <th:block th:if="${stepsRead or nightsRead}">
+        <h2 class="page-section-h" th:text="#{health.read.heading}">Read from your phone</h2>
+        <div class="tiles health-tiles">
+            <div class="tile" th:if="${stepsRead}" th:with="last=${healthSteps[0]}">
+                <span class="tile-label"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span><span th:text="#{health.label.steps}">Steps</span></span>
+                <span class="tile-value"><b th:text="${#numbers.formatInteger(last.steps(), 1, 'DEFAULT')}">6,200</b></span>
+                <span class="tile-foot"><span class="tile-hint" th:text="#{health.read.stepsFoot(${last.dayLabel()})}">last day read: 25/09</span></span>
+            </div>
+            <div class="tile" th:if="${nightsRead}">
+                <span class="tile-label"><span th:replace="~{fragments/icons :: icon('moon')}"></span><span th:text="#{health.label.sleep}">Nights</span></span>
+                <span class="tile-value" th:if="${sleepAverage != null}">
+                    <b th:text="${sleepAverage.hours()} + 'h ' + ${#numbers.formatInteger(sleepAverage.minutesPastTheHour(), 2)} + 'm'">7h 12m</b>
+                </span>
+                <span class="tile-value" th:unless="${sleepAverage != null}">
+                    <b th:text="${healthNights[0].asHoursAndMinutes()}">6h 20m</b>
+                </span>
+                <span class="tile-foot">
+                    <span class="tile-hint" th:if="${sleepAverage != null}"
+                          th:text="#{health.read.sleepFoot(${sleepAverage.nights()})}">a night on average, over 200 nights</span>
+                    <span class="tile-hint" th:unless="${sleepAverage != null}"
+                          th:text="#{health.read.nightFoot(${healthNights[0].dayLabel()})}">last night read: 25/09</span>
+                </span>
+            </div>
+        </div>
+        <div class="card profile-rows health-read-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row">
+                    <a class="record-open" th:href="@{/connections(dati=true)} + '#dati'" data-sheet-open="dati">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{health.read.see}">See what was read</span>
+                            <span class="record-sub" th:text="#{health.read.seeSub}">Day by day, by source</span>
+                        </span>
+                        <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                    </a>
+                </li>
+                <li class="record-tile body-row">
+                    <a class="record-open" th:href="@{/sessions}">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('session')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{health.read.workouts}">Workouts from your phone</span>
+                            <span class="record-sub" th:text="#{health.read.workoutsSub}">They become activities</span>
+                        </span>
+                        <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!--/*
+          «I dati letti»: una riga per giorno e per sorgente, le due sorgenti mai sommate. Il fuso nella riga
+          piccola solo quando non e' quello dell'atleta: un giorno letto in viaggio e' un altro giorno.
+        */-->
+        <dialog class="checkin-dialog" id="dati"
+                th:with="apre=${openSheet == 'dati'}"
+                th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                         data-sheet-autoopen-drop=${apre} ? 'dati' : null, aria-label=#{health.read.sheet}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{health.read.heading}">Read from your phone</p>
+                    <h2 th:text="#{health.read.sheet}">What was read</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/connections}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <th:block th:if="${stepsRead}">
+                    <h3 class="page-section-h" th:text="#{health.label.steps}">Steps</h3>
+                    <ul class="record-list">
+                        <li class="record-tile body-row" th:each="day : ${healthSteps}">
+                            <div class="record-open">
+                                <span class="record-head">
+                                    <span class="record-what" th:text="${day.dayLabel()}">25/09</span>
+                                    <span class="record-sub"
+                                          th:text="${day.provider() == 'HEALTHKIT' ? 'Apple Health' : 'Health Connect'}
+                                                   + (${day.timeZone() != timeZone} ? ' · ' + ${day.timeZone()} : '')">Health Connect</span>
+                                </span>
+                                <span class="record-state" th:text="${#numbers.formatInteger(day.steps(), 1, 'DEFAULT')}">6,200</span>
+                            </div>
+                        </li>
+                    </ul>
+                </th:block>
+                <th:block th:if="${nightsRead}">
+                    <h3 class="page-section-h" th:text="#{health.label.sleep}">Nights</h3>
+                    <ul class="record-list">
+                        <li class="record-tile body-row" th:each="night : ${healthNights}">
+                            <div class="record-open">
+                                <span class="record-head">
+                                    <span class="record-what" th:text="${night.dayLabel()}">25/09</span>
+                                    <span class="record-sub"
+                                          th:text="${night.provider() == 'HEALTHKIT' ? 'Apple Health' : 'Health Connect'}
+                                                   + (${night.timeZone() != timeZone} ? ' · ' + ${night.timeZone()} : '')">Health Connect</span>
+                                </span>
+                                <span class="record-state" th:text="${night.asHoursAndMinutes()}">6h 20m</span>
+                            </div>
+                        </li>
+                    </ul>
+                    <p class="muted profile-sheet-note" th:if="${sleepAverage != null}"
+                       th:text="#{health.sleep.average(${sleepAverage.hours()}, ${sleepAverage.minutesPastTheHour()}, ${sleepAverage.nights()})}">
+                        Last 12 months: 7 h 12 min a night on average, over 200 nights.
+                    </p>
+                </th:block>
+                <p class="muted profile-sheet-note" th:text="#{health.workoutsGo}">Imported workouts become activities.</p>
+            </div>
+        </dialog>
+    </th:block>
+</div>
+</body>
+</html>

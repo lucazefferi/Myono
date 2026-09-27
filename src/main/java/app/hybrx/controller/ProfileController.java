@@ -24,15 +24,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.Validator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.validation.FieldError;
-import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.InitBinder;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -41,7 +40,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 /**
- * Athlete profile screen: personal data, goals and password change (RF-03).
+ * Athlete profile screen: personal data, the photo, the password and «Ricomincia da zero» (RF-03). Since
+ * taglio 9 (27/09) it is the mock's 27: rows, and a sheet for each thing that is changed.
  *
  * <p>Note that no method takes a user id parameter. The id always comes from {@link
  * CurrentUserProvider} — that is the rule that makes it impossible to edit someone else's profile
@@ -94,16 +94,6 @@ public class ProfileController {
     }
 
     /**
-     * The five numbers with a decimal part are not bound: the converter registered for every form reads
-     * «+62», «٦٢» and «6.25e1», which the field stops, and «abc» became a conversion error with a
-     * sentence of Spring's. The handler reads them as typed, shape first ({@link ProfileNumbers}, D2).
-     */
-    @InitBinder("form")
-    void numbersAsTyped(WebDataBinder binder) {
-        binder.setDisallowedFields(ProfileNumbers.FIELDS.toArray(String[]::new));
-    }
-
-    /**
      * The vocabularies the biometric block renders, and what the athlete's own numbers work out to.
      *
      * <p>Derived here rather than in the template because the template's job is to lay them out, and
@@ -145,116 +135,214 @@ public class ProfileController {
         model.addAttribute("hasPhoto", photos.hasPhoto(user.id()));
     }
 
+    /** The sheets that are not a part of the profile form: their own routes, their own parameter. */
+    static final List<String> OTHER_SHEETS = List.of("foto", "password", "ricomincia");
+
     /**
-     * The page. A refused save comes back with the form as it was sent, its errors and the numbers as
-     * typed (flash, taglio 9, D3); otherwise the form is the stored profile, the numbers written as they
-     * are read («62,5»).
+     * The page: the mock's 27, rows grouped in four sections, and a sheet for each thing that is
+     * changed (taglio 9, 27/09).
+     *
+     * <p><b>The sheets the server opens.</b> Each row is a link to {@code /profile?<sheet>=true#<sheet>}, so
+     * without a script the server sends that sheet open; a refusal comes back to the sheet that made it,
+     * with what was typed (the flash) and its sentence - the passwords excepted, which never travel in
+     * the flash (critica al piano, E9). One sheet at a time: a refusal's first, then the parameter.
      */
     @GetMapping("/profile")
-    public String profilePage(Model model, Locale locale) {
+    public String profilePage(@RequestParam Map<String, String> asked, Model model, Locale locale) {
         CurrentUser user = currentUserProvider.get();
         AthleteProfile profile = profileOf(user);
 
         model.addAttribute("profile", profile);
-        if (!model.containsAttribute("form")) {
-            model.addAttribute("form", ProfileForm.from(profile));
+        // The rows say what is saved, the fields what was typed: after «620» refused, the row still
+        // reads 62 kg and the sheet comes back with 620 in its field.
+        Map<String, String> saved = asTyped(ProfileForm.from(profile), locale);
+        model.addAttribute("profileSaved", saved);
+        Map<String, String> typed = new java.util.HashMap<>(saved);
+        Object refused = model.getAttribute("profileTyped");
+        if (refused instanceof Map<?, ?> flashed) {
+            flashed.forEach((field, text) -> typed.put(String.valueOf(field), (String) text));
         }
-        if (!model.containsAttribute("profileTyped")) {
-            model.addAttribute("profileTyped", ProfileNumbers.forInput(ProfileForm.from(profile), locale));
-        }
-        model.addAttribute("passwordForm", new ChangePasswordForm());
+        model.addAttribute("profileTyped", typed);
+        model.addAttribute("profileAge", profile.birthDate() == null ? null
+                : java.time.Period.between(profile.birthDate(), athlete.now().today()).getYears());
         model.addAttribute("passwordMinLength", passwordPolicy.minLength());
+        model.addAttribute("openSheet", sheetToOpen(model, asked));
         addBiometrics(model, profile);
         addPhoto(model, user);
         return "user/profile";
     }
 
+    /** The sheet the server sends open: the one a refusal came back to, or the one asked for. */
+    private static String sheetToOpen(Model model, Map<String, String> asked) {
+        if (model.getAttribute("profileSheet") instanceof String refused) {
+            return refused;
+        }
+        if (model.getAttribute("passwordErrorKey") != null) {
+            return "password";
+        }
+        if (model.getAttribute("resetErrorKey") != null) {
+            return "ricomincia";
+        }
+        if (model.getAttribute("photoError") != null) {
+            return "foto";
+        }
+        for (ProfileSheet sheet : ProfileSheet.values()) {
+            if (asked.containsKey(sheet.id())) {
+                return sheet.id();
+            }
+        }
+        return OTHER_SHEETS.stream().filter(asked::containsKey).findFirst().orElse(null);
+    }
+
+    /** Every field of the form as the page writes it in its field: the numbers as they are read («62,5»). */
+    private static Map<String, String> asTyped(ProfileForm form, Locale locale) {
+        Map<String, String> typed = new java.util.LinkedHashMap<>(ProfileNumbers.forInput(form, locale));
+        typed.put("displayName", form.getDisplayName());
+        typed.put("birthDate", form.getBirthDate() == null ? null : form.getBirthDate().toString());
+        typed.put("maxHr", form.getMaxHr() == null ? null : form.getMaxHr().toString());
+        typed.put("sex", form.getSex());
+        typed.put("lifestyle", form.getLifestyle());
+        typed.put("athleteType", form.getAthleteType());
+        typed.put("preferredLanguage", form.getPreferredLanguage());
+        return typed;
+    }
+
     /**
-     * Saves the profile.
+     * Saves one sheet of the profile, and only its fields (taglio 9, J2 and D4, 27/09).
      *
-     * <p><b>A refusal comes back as typed, and in view</b> (taglio 9, D2 and D3, 27/09). It used to render
-     * the page from the POST: the sentence 1.093 points above the screen, the address left on a POST route,
-     * and a number typed with the comma - «62,5», which the number field turned into 625 - refused with
-     * «Inserisci un peso tra 25 e 400 kg», the wrong reason. Now the numbers are read as typed, shape first
-     * ({@link ProfileNumbers}), then their scale; a refusal redirects with the form, its errors and the
-     * numbers in the flash, to the section of the first error, where the sentence carries
-     * {@code data-arrive-here}. Nothing is written.
+     * <p>The fields arrive as text and are read here, the numbers shape first ({@link ProfileNumbers}:
+     * in a number field Chromium in Italian lost the comma, D2), then each constraint of
+     * {@link ProfileForm} on the properties the sheet answers to - the scale stays in one place, the
+     * annotations. A refusal writes nothing and goes back to the sheet, opened by the server, with what
+     * was typed and the sentence under its field ({@code data-arrive-here}). A success writes the
+     * sheet's columns only ({@code UserService.updateProfile}) and lands on the page with «Profilo
+     * salvato»; the language applies at once.
+     *
+     * <p><b>During the guided setup</b> (T9-D3): the next step of the setup only when this sheet has just
+     * completed the last required answer. Davide asked for it - «dopo aver salvato il profilo deve
+     * automaticamente portare alla sezione obiettivi» - of the one form there was; with sheets, saving the
+     * language would otherwise throw the athlete into the setup too.
+     *
+     * <p>{@code POST /profile}, the long form, is gone: a tab opened before the release that sent it
+     * would write every column again, which is D4 through the back door (critica al piano). It is a 405.
      */
-    @PostMapping("/profile")
-    public String updateProfile(
-            @Valid @ModelAttribute("form") ProfileForm form,
-            BindingResult bindingResult,
+    @PostMapping("/profile/{part}")
+    public String saveSheet(
+            @PathVariable String part,
             @RequestParam Map<String, String> typed,
             HttpServletRequest request,
             HttpServletResponse response,
             RedirectAttributes redirectAttributes) {
 
+        ProfileSheet sheet = ProfileSheet.of(part)
+                .orElseThrow(() -> new app.hybrx.exception.NotFoundException("No profile sheet " + part));
         CurrentUser user = currentUserProvider.get();
-        readTheNumbers(form, typed, bindingResult);
 
-        if (bindingResult.hasErrors()) {
-            redirectAttributes.addFlashAttribute("form", form);
-            redirectAttributes.addFlashAttribute(BindingResult.MODEL_KEY_PREFIX + "form", bindingResult);
-            redirectAttributes.addFlashAttribute("profileTyped",
-                    ProfileNumbers.forTheFlash(typed, ProfileNumbers.FIELDS));
-            return "redirect:/profile#" + sectionOf(bindingResult.getFieldErrors().get(0).getField());
+        ProfileForm form = new ProfileForm();
+        Map<String, String> errors = read(sheet, typed, form);
+        if (!errors.isEmpty()) {
+            redirectAttributes.addFlashAttribute("profileSheet", sheet.id());
+            redirectAttributes.addFlashAttribute("profileErrors", errors);
+            redirectAttributes.addFlashAttribute("profileTyped", forTheFlash(sheet, typed));
+            return "redirect:/profile?" + sheet.id() + "=true#" + sheet.id();
         }
 
-        userService.updateProfile(user.id(), form);
+        // Only a sheet with required data can complete the setup: the others do not ask its state at all.
+        boolean setupWasMissingSomething = sheet.required() && onboarding.isOpen(user.id())
+                && onboarding.firstMissingRequired(user.id()).isPresent();
+        userService.updateProfile(user.id(), form, sheet.fields());
 
-        // Apply the language right away rather than only at the next login, otherwise saving the
-        // form would appear to have done nothing.
-        localeResolver.setLocale(request, response, userService.getPreferredLanguage(user.id()).toLocale());
-
-        // The setup, if it is still open, rather than back to the page they just filled in. Asked
-        // for by Davide: "completata la fase di onboarding dopo aver salvato il profilo deve
-        // automaticamente portare alla sezione obiettivi e poi alla pianificazione settimanale".
-        // From here the wizard's own order carries them on - goals, then the week.
-        //
-        // Only while it is open. An athlete who has been using the application for months and comes
-        // here to correct their weight is not starting anything, and dropping them into a wizard for
-        // it would be the application deciding it knows better.
-        if (onboarding.isOpen(user.id())) {
-            return "redirect:/welcome/"
-                    + onboarding.nextAfter(user.id(), OnboardingStep.SPORTS).id();
+        if (sheet == ProfileSheet.LINGUA) {
+            // Apply the language right away rather than only at the next login, otherwise saving it
+            // would appear to have done nothing.
+            localeResolver.setLocale(request, response, userService.getPreferredLanguage(user.id()).toLocale());
+        }
+        if (setupWasMissingSomething && onboarding.firstMissingRequired(user.id()).isEmpty()) {
+            return "redirect:/welcome/" + onboarding.nextAfter(user.id(), OnboardingStep.SPORTS).id();
         }
         redirectAttributes.addFlashAttribute("successKey", "profile.saved");
         return "redirect:/profile";
     }
 
     /**
-     * The five numbers as typed: the shape first, then the scale of {@link ProfileForm}. An unreadable
-     * one is an error with the typed text as its rejected value; a readable one is written on the form.
+     * The sheet's fields, read from what was typed onto the form; the refusals, by field, as message keys.
+     * Nothing is written here.
      */
-    private void readTheNumbers(ProfileForm form, Map<String, String> typed, BindingResult errors) {
-        for (String field : ProfileNumbers.FIELDS) {
+    private Map<String, String> read(ProfileSheet sheet, Map<String, String> typed, ProfileForm form) {
+        Map<String, String> errors = new java.util.LinkedHashMap<>();
+        for (String field : sheet.fields()) {
             String text = typed.get(field);
-            if (ProfileNumbers.unreadable(field, text)) {
-                errors.addError(new FieldError("form", field, text, true,
-                        new String[] {ProfileNumbers.UNREADABLE}, null, ProfileNumbers.UNREADABLE));
-                continue;
-            }
-            ProfileNumbers.apply(form, field, ProfileNumbers.parse(field, text));
-            for (var violation : validator.validateProperty(form, field)) {
-                String key = violation.getMessageTemplate().replaceAll("^\\{|\\}$", "");
-                // The typed text as the rejected value, marked as a binding failure so the page shows
-                // it as it is and does not try to format a String as the field's BigDecimal.
-                errors.addError(new FieldError("form", field, text, true, new String[] {key}, null, key));
+            switch (field) {
+                case "weightKg", "heightCm", "waistCm", "neckCm", "hipCm" -> {
+                    if (ProfileNumbers.unreadable(field, text)) {
+                        errors.put(field, ProfileNumbers.UNREADABLE);
+                    } else {
+                        ProfileNumbers.apply(form, field, ProfileNumbers.parse(field, text));
+                    }
+                }
+                case "displayName" -> form.setDisplayName(text == null ? "" : text);
+                case "birthDate" -> {
+                    if (text == null || text.isBlank()) {
+                        form.setBirthDate(null);
+                    } else {
+                        try {
+                            form.setBirthDate(java.time.LocalDate.parse(text.strip()));
+                        } catch (java.time.format.DateTimeParseException unreadable) {
+                            errors.put(field, "profile.error.date");
+                        }
+                    }
+                }
+                case "maxHr" -> {
+                    if (text == null || text.isBlank()) {
+                        form.setMaxHr(null);
+                    } else if (text.strip().matches(MAX_HR_PATTERN)) {
+                        form.setMaxHr(Short.valueOf(text.strip()));
+                    } else {
+                        errors.put(field, "profile.error.wholeNumber");
+                    }
+                }
+                case "sex" -> form.setSex(text);
+                case "lifestyle" -> form.setLifestyle(text);
+                case "athleteType" -> form.setAthleteType(text);
+                case "preferredLanguage" -> form.setPreferredLanguage(text);
+                default -> throw new IllegalStateException("A sheet names a field nobody reads: " + field);
             }
         }
-    }
-
-    /** The anchor of the part of the page a field is in, for a refusal to land next to its sentence. */
-    private static String sectionOf(String field) {
-        return switch (field) {
-            case "displayName" -> "identity";
-            case "maxHr", "waistCm", "neckCm", "hipCm", "preferredLanguage" -> "biometrics-optional";
-            default -> "biometrics-required";
-        };
+        for (String property : sheet.validated()) {
+            for (var violation : validator.validateProperty(form, property)) {
+                String field = "oldEnough".equals(property) ? "birthDate" : property;
+                errors.putIfAbsent(field, violation.getMessageTemplate().replaceAll("^\\{|\\}$", ""));
+            }
+        }
+        return errors;
     }
 
     /**
-     * Changes the password. A refusal redirects to the card with the sentence in view (taglio 9, D3):
+     * The maximum heart rate as it is typed: two or three digits, a whole number. The field is text with
+     * {@code inputmode="numeric"} and this {@code pattern}: in a number field «187,5» became 1875.
+     */
+    public static final String MAX_HR_PATTERN = "[0-9]{2," + app.hybrx.dto.TextLimits.HEART_RATE + "}";
+
+    /**
+     * What was typed in this sheet, for the flash of a refusal: each field cut one character past its
+     * limit (the rule of S-201), so a refusal stays a refusal and the session does not carry what a
+     * request written by hand put in it.
+     */
+    private static Map<String, String> forTheFlash(ProfileSheet sheet, Map<String, String> typed) {
+        Map<String, String> kept = new java.util.LinkedHashMap<>();
+        for (String field : sheet.fields()) {
+            String text = typed.get(field);
+            if (text == null) {
+                continue;
+            }
+            int most = "displayName".equals(field) ? app.hybrx.dto.TextLimits.DISPLAY_NAME : 20;
+            kept.put(field, text.length() > most + 1 ? text.substring(0, most + 1) : text);
+        }
+        return kept;
+    }
+
+    /**
+     * Changes the password. A refusal redirects to its sheet with the sentence in view (taglio 9, D3):
      * it rendered the page from the POST, the sentence 2.540 points from the top, and a reload read «Non
      * trovato». The passwords are never in the flash: only the sentence's key (critica al piano, E9).
      */
@@ -277,7 +365,7 @@ public class ProfileController {
         }
         if (errorKey != null) {
             redirectAttributes.addFlashAttribute("passwordErrorKey", errorKey);
-            return "redirect:/profile#password";
+            return "redirect:/profile?password=true#password";
         }
 
         // Whoever the athlete was shutting out keeps no session either (S-024).
@@ -295,7 +383,7 @@ public class ProfileController {
      * <p>A redirect either way (taglio 9, D3, 27/09). A refusal rendered the page from the POST with its
      * sentence inside a closed fold at the bottom of a page that stood at the top: the refusal of an
      * irreversible action could not be seen at all, and whoever tried again spent the five attempts of
-     * the minute. Now it goes back to the card with the fold open and the sentence in view. And success
+     * the minute. Now it goes back to its sheet, opened by the server, with the sentence in view. And success
      * lands at the top, without the anchor that took it to the bottom of the page while «I tuoi dati
      * sono stati azzerati» stood at the top: half of what the page draws has just gone, and the honest
      * way to show it is the page again, from the sentence that says so.
@@ -311,7 +399,7 @@ public class ProfileController {
         if (!allowed || !gdpr.resetRecordedData(user.id(), password)) {
             redirectAttributes.addFlashAttribute("resetErrorKey",
                     allowed ? "reset.wrongPassword" : "password.tooManyAttempts");
-            return "redirect:/profile#reset";
+            return "redirect:/profile?ricomincia=true#ricomincia";
         }
 
         redirectAttributes.addFlashAttribute("successKey", "reset.done");

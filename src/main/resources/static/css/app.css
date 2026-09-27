@@ -4675,13 +4675,11 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   color: var(--accent-text);
 }
 .avatar-actions { flex: 1 1 200px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.avatar-actions form { margin: 0; }
 .avatar-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .avatar-form label { margin: 0; cursor: pointer; }
 /* The input is driven by the label above it, and parked off-screen rather than hidden so it stays
    in the tab order - the same reasoning as the drawer's checkbox. */
 .avatar-input { position: absolute; left: -9999px; }
-.avatar-hint { flex: 1 1 100%; margin: 0; font-size: 12px; }
 
 /* ---------- coach tone (taglio 7, mock 22) ----------
 
@@ -8752,36 +8750,6 @@ input, select, textarea { color-scheme: inherit; }
 .disclaimer p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--mut); }
 
 /* ---------- start again ---------- */
-/*
-  Folded, and it looks folded. The one irreversible control on the profile page should take a
-  deliberate tap to reveal, and should not be the loudest thing on a page whose other two sections
-  are "your weight" and "change your password".
-*/
-.danger-zone > summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  cursor: pointer;
-  list-style: none;
-  font-family: var(--cond);
-  font-size: 15px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--danger-ink);
-}
-.danger-zone > summary::-webkit-details-marker { display: none; }
-.danger-zone > summary::before {
-  content: "\203A";
-  font-size: 17px;
-  line-height: 1;
-  transition: transform .15s ease;
-}
-.danger-zone[open] > summary::before { transform: rotate(90deg); }
-.danger-zone > summary:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  .danger-zone > summary::before { transition: none; }
-}
 /* What goes and what stays, as two lines rather than a paragraph: this is the part somebody
    actually reads before pressing the button, and a list is read where prose is skimmed. */
 .reset-list { list-style: none; margin: 12px 0; padding: 0; font-size: 14px; }
@@ -12322,10 +12290,9 @@ a.session-title-link:focus-visible {
 /* Un titolo di sezione e l'elenco che apre. */
 :where(.card h3 + ul, .card h3 + ol, .card h3 + .goal-list) { margin-top: 10px; }
 
-/* Un campo e il suggerimento che lo segue; e lo stacco prima di una nuova sezione del modulo. */
+/* Un campo e il suggerimento che lo segue. */
 :where(input + .muted, select + .muted, textarea + .muted, .pick-row + .muted,
-       input + .derived, .muted + .empty, .muted + div) { margin-top: 10px; }
-:where(.form-section) { margin-top: 22px; }
+       .muted + .empty, .muted + div) { margin-top: 10px; }
 
 /* Due righe di modulo di seguito. */
 /*
@@ -12401,7 +12368,6 @@ details.explain[open],
 details.planned-edit[open],
 details.propose-card[open],
 details.diet-alt[open],
-details.danger-zone[open],
 details.session-when[open],
 details.goal-fold[open],
 details.proposal-move-by-hand[open] {
@@ -12415,7 +12381,6 @@ details.explain[open] > summary,
 details.planned-edit[open] > summary,
 details.propose-card[open] > summary,
 details.diet-alt[open] > summary,
-details.danger-zone[open] > summary,
 details.session-when[open] > summary,
 details.goal-fold[open] > summary,
 details.proposal-move-by-hand[open] > summary {
@@ -15851,3 +15816,171 @@ input.weight-sheet-field {
 .nutrition-door-plus { display: block; width: 20px; height: 20px; }
 .record-tile.body-row.nutrition-door-alone > .record-open { padding-right: 12px; }
 .nutrition-door .meal-advice { margin: 12px 0 0; }
+
+/* ---------- l'account: profilo, sincronizzazioni, i tuoi dati, le pagine d'errore (taglio 9, 27/09) ----------
+
+   Le righe sono quelle di /weight (`.record-tile.body-row`), i fogli quelli del check-up: qui c'e' solo
+   quello che le pagine dell'account hanno di loro. Nessun colore scritto a mano: l'accento, il pericolo e
+   l'avviso vengono dai gettoni, e seguono le sette tavolozze nei due temi. */
+
+/* La testata del profilo: la foto (o l'iniziale) a sinistra del nome, come nel mock 27. Da 56, in una
+   colonna sua: il titolo e l'email le stanno accanto, e il segno della foto nell'angolo. */
+.page-top.profile-top { min-height: 56px; padding-left: 70px; }
+.page-top.profile-top > .profile-avatar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 56px;
+  font-size: 24px;
+}
+.page-top.profile-top > .page-title { font-size: 26px; overflow-wrap: anywhere; }
+
+/* La colonna di destra di una riga del profilo: il valore, o dove manca, «Manca» nell'avviso - una colonna
+   vuota accanto a una di numeri si legge come un difetto di allineamento. La freccia di una riga che porta
+   su un'altra pagina e' nella stessa colonna, larga uguale. */
+/* Le carte di righe dell'account tengono le tessere a sei punti, come /diet e lo storico: con i dodici della
+   carta e i dodici del collegamento, a 360 «Peso e altezza» e «Frequenza massima» finivano nei puntini. */
+.card.profile-rows { padding: 6px; }
+/* Tutte le righe alte uguale: una con la riga piccola era alta 67,2, una con il solo nome 66 (il segno da 40
+   e i margini). Il collegamento tiene l'altezza della piu' alta, e il nome solo sta nel mezzo. */
+.card.profile-rows .record-tile.body-row > .record-open { min-height: 66px; }
+.record-tile.body-row .record-state.is-missing { color: var(--warn); }
+.record-tile.body-row .record-state.record-go { min-width: 20px; font-size: 20px; line-height: 1; color: var(--mut2); }
+.record-tile.body-row .record-state.record-name { text-transform: none; letter-spacing: 0; font-family: inherit; font-size: 14px; }
+.record-tile .record-what .field-req { margin-left: 3px; }
+
+/* La riga rossa, «Ricomincia da zero» ed «Elimina l'account»: il nome e il segno nel colore del pericolo,
+   e nient'altro - una riga come le altre, che dice che cosa fa. */
+.record-tile.is-danger .record-what,
+.record-tile.is-danger .record-ico { color: var(--danger-ink); }
+
+/* «Esci»: un modulo vero con il bottone a forma di riga. Il collegamento delle altre righe e' figlio
+   diretto della tessera; qui c'e' il modulo in mezzo, e il bottone perde la faccia metallica che
+   `button[class]` da' a ogni bottone (la trappola di CLAUDE.md dal lato dei bottoni: un antenato nel
+   selettore). */
+.record-tile > .record-open-form { flex: 1 1 0; min-width: 0; display: flex; margin: 0; }
+.record-tile > .record-open-form > button.record-open {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 10px 12px 12px;
+  min-height: 66px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Le scelte di un foglio del profilo sono le pastiglie della casa (`.programme-pill`, quelle dei toni del
+   coach); in colonna dove sono poche e con i nomi lunghi («Non l'ho deciso»), in fila per il sesso. */
+.programme-kinds.profile-picks { flex-direction: column; align-items: stretch; }
+.programme-kinds.profile-picks > .programme-pill { justify-content: flex-start; padding-left: 16px; }
+.programme-kinds.profile-sex > .programme-pill { flex: 1 1 0; }
+.profile-sheet-note { margin: 8px 0 14px; font-size: 13px; line-height: 1.45; }
+
+/* /connections (mock 25): quello che il telefono ha letto - due caselle della casa (`.tiles`), sotto le sue
+   righe - poi la via a mano e la riga rossa, ognuna nella sua carta, e la riga su di chi sono i dati, con il
+   segno nell'accento come nel mock. Staccate di quanto si staccano le sezioni della pagina. */
+.health-read-rows,
+.connections-erase { margin-top: 14px; }
+.health-privacy-line {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 14px 4px 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mut);
+}
+.health-privacy-line > .ico { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; color: var(--accent-text); }
+.health-privacy-line a { color: var(--accent-text); }
+
+/* /privacy (mock 28): l'abbonamento e' un segnaposto, e la carta lo dice con il disegno oltre che con le
+   parole - un bordo tratteggiato e nessuna faccia metallica: non e' una tessera da premere, e dentro non
+   c'e' niente da premere (T9-D10, TheSubscriptionDoesNotLookLikeItWorksTest). La riga rossa si stacca come
+   quella di /connections. */
+.card.soon-card { border: 1px dashed var(--line); background: var(--field); box-shadow: none; }
+.soon-card-top { display: flex; align-items: center; justify-content: space-between; margin: 0; }
+.soon-card-ico { display: inline-flex; color: var(--accent-text); }
+.soon-card-chip {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.soon-card h3 { margin: 12px 0 0; font-size: 19px; }
+.soon-card p.muted { margin: 6px 0 0; font-size: 14px; line-height: 1.45; }
+.privacy-erase { margin-top: 22px; }
+
+/* Le pagine d'errore (mock 30): il numero sbiadito nell'accento, il segno a cavallo del numero, la frase, e i
+   due modi di ripartire. Il numero e' disegno (aria-hidden): quello che si legge e' il titolo. Il 500 non ha
+   il numero, e il segno non ha niente da scavalcare (`is-alone`). */
+.error-page { position: relative; margin: 72px 0 0; text-align: center; }
+.error-page-number {
+  margin: 0;
+  font-size: 116px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  color: color-mix(in srgb, var(--accent-text) 16%, transparent);
+}
+.error-page-sign {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: -34px auto 0;
+  border-radius: 20px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--accent-line), 0 0 0 8px var(--bg);
+  color: var(--accent-text);
+}
+.error-page-sign.is-alone { margin-top: 0; }
+.error-page-sign::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent-soft); }
+.error-page-sign .ico { position: relative; display: block; width: 30px; height: 30px; }
+.error-page h1,
+.error-page h2 { margin: 22px 0 0; font-size: 26px; font-weight: 700; }
+.error-page-line { margin: 8px auto 0; max-width: 330px; font-size: 15px; line-height: 1.45; color: var(--mut); }
+.error-page .btn.error-page-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 26px;
+  min-height: 54px;
+  font-size: 16px;
+}
+.error-page .btn.error-page-home .ico { width: 20px; height: 20px; }
+/* Una label e non un collegamento: apre il cassetto con la sua casella, anche senza script. Il modulo
+   globale darebbe a una label il maiuscolo spaziato e il margine di un campo: qui e' una riga di testo nel
+   colore dei comandi, alta 44. */
+label.error-page-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  min-height: 44px;
+  margin: 10px auto 0;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent-text);
+  cursor: pointer;
+}

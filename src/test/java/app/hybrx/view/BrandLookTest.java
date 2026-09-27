@@ -202,10 +202,10 @@ class BrandLookTest {
                 .as("the bar renders the fragment rather than a copy of it")
                 .contains("~{fragments/brand :: mark}");
 
-        for (String page : new String[] {"auth/login", "auth/register",
-                "error/403", "error/404", "error/500"}) {
+        for (String page : new String[] {"auth/login", "auth/register", "fragments/error-page"}) {
             // Le pagine d'errore lo portano solo per chi non ha fatto l'accesso (th:unless): con
-            // l'accesso la barra c'e', con il marchio (taglio 9, D1).
+            // l'accesso la barra c'e', con il marchio (taglio 9, D1). Tutte e tre dal loro frammento, dal
+            // ridisegno dello stesso giorno.
             assertThat(read(Path.of("src/main/resources/templates/" + page + ".html")))
                     .as("%s has no top bar for whoever reaches it signed out, so the logo goes in its hero", page)
                     .containsPattern("<h1 class=\"brand\"[\\s>]")

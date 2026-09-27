@@ -95,6 +95,7 @@ class OnboardingGateTest {
         assertThat(allowed("/logout")).isTrue();
         assertThat(allowed("/privacy")).as("where the delete-my-account button is").isTrue();
         assertThat(allowed("/privacy-policy")).isTrue();
+        assertThat(allowed("/terms")).as("linked from /privacy since taglio 9").isTrue();
     }
 
     /**

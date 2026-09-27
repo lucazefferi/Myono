@@ -1009,8 +1009,9 @@ passi), **e il settimo, check-up e coach, lo stesso giorno** (sotto, in due pass
 (13)), **con le correzioni dopo le quattro verifiche il 27/09** («Dopo le verifiche» in tutte e due). **I tagli 1-7
 sono su `main` e in produzione dal 27/09** (Luca, 27/09: *«quando hai finito 7 fai merge»*; `ced9c9d`, deploy
 `870b221d` SUCCESS). **L'ottavo, storico e record, è fatto il 27/09 sul ramo** (sotto, in due passi: DECISIONI
-2026-09-27 (1) e (2)), con il metodo semplice; le verifiche indipendenti vengono dopo. Il 9 (account) semplice anche
-lui, il 10 (l'ingresso) con il metodo completo (PIANO); 8, 9 e 10 arrivano su `main` con un secondo merge.
+2026-09-27 (1) e (2)), con il metodo semplice; le verifiche indipendenti vengono dopo. **Il nono, l'account, è fatto
+il 27/09 sul ramo** (sotto, in due passi: DECISIONI 2026-09-27 (3) e (4)), con il metodo semplice anche lui; il 10
+(l'ingresso) con il metodo completo (PIANO); 8, 9 e 10 arrivano su `main` con un secondo merge.
 
 **Difetti di produzione corretti sul ramo, in produzione dal 27/09** (Luca, 26/09: *«no per ora
 non portare su main»*; 27/09: *«quando hai finito 7 fai merge»*; su `main` con i tagli 1-7, deploy `870b221d`): la spunta di una serie persa se si tocca subito dopo aver scritto il carico
@@ -1737,8 +1738,8 @@ Tutte di **Luca**, salvo dove è scritto.
 - **T7-D6, «Cosa ricorda» non sta su `/coach`**: costerebbe un conteggio, e il menu porta alle note. *Se non si
   fa:* dal coach alle note si passa dal menu.
 - **T7-D7, «Uso di oggi» resta in cima al menu** (*«mettilo nel menu laterale in cima»*), non anche su `/coach`;
-  il taglio 9 decide il menu. *Se non si fa:* quanto resta del giorno si legge nel menu, non dove si sceglie il
-  tono.
+  il taglio 9 decide il menu (27/09: resta in cima al cassetto, che tiene l'aspetto di sempre). *Se non si fa:*
+  quanto resta del giorno si legge nel menu, non dove si sceglie il tono.
 - **T7-D8, la chat senza fornitore non lo dice prima di scrivere**: in produzione il fornitore c'è, e il testo non
   si perde più (la (12)). *Se non si fa:* se il fornitore manca, lo si scopre dopo aver scritto.
 - **T7-D9, la nota intera sulla riga**, non tagliata a due righe: è la trasparenza dovuta all'atleta. *Se non si
@@ -1820,7 +1821,8 @@ fa». Le correzioni sono in DECISIONI 2026-09-26 (12) e (13), «Dopo le verifich
 - **La barra «Salva» e un campo di testo** (dopo le verifiche, browser 1): la pagina sale sopra la barra quando la
   barra compare su una pillola, una casella o un menu appena toccati; per un campo di testo no, perché con la
   tastiera la finestra si muove da sola e non si è visto su un telefono. *Se non si fa:* scrivendo in un campo
-  basso di `/goals` o `/profile`, al primo tasto la barra può coprire il campo finché non si scorre.
+  basso di `/goals`, al primo tasto la barra può coprire il campo finché non si scorre (`/profile` non ha più la
+  barra dal taglio 9: ogni foglio ha il suo salva).
 - **Un «sì» scritto nella casella che perde la corsa** con un altro «sì» (due schede): come per i bottoni prima
   del 27/09, il secondo scrive «Non ho potuto applicare la proposta. Chiedimi di prepararla di nuovo.». I bottoni
   non lo fanno più; per la parola scritta la strada è la stessa (una proposta chiusa sotto il lucchetto è come
@@ -1968,6 +1970,53 @@ fa». Le correzioni sono in DECISIONI 2026-09-27 (3).
   quel dispositivo cade al tocco dopo). *Se non si fa:* nel caso raro, una pagina d'errore invece dell'accesso.
 - **`DELETE /api/health/imports` resta dietro il pilota** (a pilota spento risponde 404); il modulo della pagina no.
   *Se non si fa:* un'app che chiamasse l'API a pilota spento non cancellerebbe; nessuna pagina la chiama.
+
+**In lista dopo il ridisegno dell'account (9, 27/09)**: le domande del taglio, con il default preso senza fermarsi
+(DECISIONI 2026-09-27 (4)), e quello che resta; ognuna con il «se non si fa». Si chiamano `T9-D1…T9-D17`, quelle del
+piano. Tutte di **Luca**, salvo dove è scritto.
+- **T9-D1, il cassetto con i gruppi del mock e l'aspetto di sempre**: Home, Check-up e Attività programmate in cima;
+  «Allenamenti» con le schede dentro e senza il sottogruppo del piano AI; «Corpo e cibo»; le note con il coach; lo
+  storico con gli infortuni; l'account singolo. *Alternativa*: com'era (due gruppi per l'allenamento, le note da
+  sole). *Se non si fa:* undici righe chiuse, due gruppi per l'allenamento.
+- **T9-D2, la pagina di riquadri del mock al posto del cassetto**: no (il 23/09 Luca ha annullato un ridisegno del
+  menu). *Se non si fa:* il menu resta il cassetto.
+- **T9-D3, il profilo durante la configurazione guidata** porta al passo dopo solo dal foglio che completa l'ultimo
+  dato richiesto (Luca e **Davide**). *Se non si fa:* chi completa il profilo a fogli resta sul profilo finché non
+  ha finito.
+- **T9-D4, «Obiettivi» e «Il tono del coach» senza valore a destra**: costerebbero una lettura in più. *Se non si
+  fa:* le due righe dicono dove portano, non cosa c'è.
+- **T9-D5, una riga «Nome» nell'account**: il nome è richiesto e il mock non ha un posto per cambiarlo.
+  *Alternativa*: toccare il nome nella testata. *Se non si fa:* una riga in più.
+- **T9-D6, «Tema e colore» non sta nel profilo** (sta nella barra in alto). *Se non si fa:* il colore si cambia solo
+  dall'alto.
+- **T9-D7, `DELETE /api/health/imports`, `GET /api/health/steps` e `GET /api/health/sleep` restano come API**
+  (il contratto di `APP-MOBILE.md`) e nessuna pagina le chiama più. *Alternativa*: toglierle. *Se non si fa:* tre
+  strade senza chiamanti.
+- **T9-D8, Strava con la sua carta di sempre, sopra al telefono** (E12: *«stessa grafica sotto strava»*, e §15,
+  *«Strava andrà tolto»*). *Alternativa*: l'ordine del mock, il telefono in cima e Strava come riga. *Se non si fa:*
+  su `/connections` due carte prima dei dati.
+- **T9-D9, «Indietro» su `/privacy` porta al profilo** (il mock), non alla home.
+- **T9-D10, l'abbonamento «In arrivo» senza «Il tuo piano»**: esistono account `PAID` scritti a mano, e «Gratuito»
+  sarebbe falso per loro. *Se non si fa:* la carta non dice il piano di chi guarda.
+- **T9-D11, la copia dei dati si chiede per email** (`mailto:` all'indirizzo dell'informativa, con l'oggetto), nessun
+  download. *Se si vuole un modulo di richiesta nell'app*, è una funzione nuova.
+- **T9-D12, passi e sonno nelle caselle**: l'ultimo giorno dei passi, la media dei dodici mesi del sonno (**Davide**);
+  niente barre dei 21 giorni. *Se non si fa:* niente tendenza a colpo d'occhio.
+- **T9-D13, «Sincronizza ora» nella carta del telefono**, non come segno tondo nella testata.
+- **T9-D14, le parole della 404 anche per 400, 405, 413 e 415.** *Se non si fa:* un caricamento troppo grosso dice
+  «Qui non c'è niente».
+- **T9-D15, il 403 con il numero grande come il 404; il 500 senza.**
+- **T9-D16, «Termini di servizio» come riga di `/privacy`** verso `/terms` (che ora passa anche il cancello della
+  configurazione).
+- **T9-D17, l'importazione a metà durante il reset** (D9): fatta in questo taglio (la IT regge).
+- **La riga «Consensi» del mock** (Nuovo): non c'è una pagina che mostri e ritiri i consensi uno per uno; oggi si
+  ritirano cancellando i dati del telefono. *Se non si fa:* i consensi si leggono solo nell'informativa.
+- **«Quanto ti muovi» al posto di «Attività nella settimana»**, e la stima della frequenza nella riga piccola: a 360 i
+  nomi del mock finivano nei puntini. *Se non si fa:* nessuna differenza; si torna alle parole del mock se Luca le
+  preferisce con i puntini.
+- **I fogli del profilo senza script arrivano in fondo alla pagina**: sono scritti dopo le righe, e senza script un
+  foglio aperto è un pannello nel flusso; l'indirizzo porta alla sua ancora, sotto la barra. *Se non si fa:* senza
+  script, salvando si torna in cima.
 
 ---
 

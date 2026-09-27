@@ -61,6 +61,10 @@ class RequiredFieldsTest {
      * The profile page carries the marks and a different legend, because there the fields do not
      * block: clearing a weight six months in is allowed and shows a banner. The mark says the coach
      * reads them; the legend says what stops working.
+     *
+     * <p>Since the redesign (taglio 9, 27/09) the profile is rows, one per sheet, and a mark sits on the
+     * row: «Peso e altezza», «Età e sesso» and «Nome» carry the same five fields as the setup (weight and
+     * height, birth date and sex, the name) - three marks and the legend's own.
      */
     @Test
     @DisplayName("the profile marks the same fields, and does not call them blocking")
@@ -68,7 +72,8 @@ class RequiredFieldsTest {
         String profile = read("user/profile.html");
 
         assertThat(profile).contains("#{profile.needed.legend}");
-        assertThat(profile.split("class=\"field-req\"", -1).length - 1).isEqualTo(6);
+        assertThat(profile.split("class=\"field-req\"", -1).length - 1)
+                .as("three rows - body, age and sex, name - and the legend").isEqualTo(4);
         assertThat(profile)
                 .as("the setup's wording belongs to the setup, where it is true")
                 .doesNotContain("#{onboarding.required.legend}");

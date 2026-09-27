@@ -590,7 +590,7 @@ Typical Railway application variables:
 | `OPENAI_API_KEY` | OpenAI provider key |
 | `SPRING_PROFILES_ACTIVE` | `prod` |
 | `SUPPORT_EMAIL` | reachable support address |
-| `PRIVACY_EMAIL` | Optional, `info@hybrx.it` by default (27/09/2026, taglio 9). The one address where the privacy notice's rights are exercised: the notice and the terms name it (they used to write it by hand, four times). Change it only together with whoever answers those requests (§1.1): a copy asked there is prepared by a person. |
+| `PRIVACY_EMAIL` | Optional, `info@hybrx.it` by default (27/09/2026, taglio 9). The one address where the privacy notice's rights are exercised: the notice and the terms name it (they used to write it by hand, four times), and since the redesign of the same day the row «Chiedi una copia dei dati» on `/privacy` opens an email to it, with the subject already written. Change it only together with whoever answers those requests (§1.1): a copy asked there is prepared by a person. |
 | `HEALTH_SYNC_ENABLED` | `false` by default. The single switch for the native health pilot: the Connections card, `/api/health/**` and its filter all read it, and with it off every one of them answers 404. **Except the erasure** (27/09/2026, taglio 9): «Elimina i dati importati» on `/connections` and its route work with the pilot off too, so an athlete who synced before it was closed can still withdraw the consent and erase what the phone sent. |
 | `AI_DAILY_BOX_ADVICE_CAP` | optional dashboard-advice cap (the home's cards, and since 26/09 the food card on `/diet`) |
 | `AI_UNLIMITED_ACCOUNTS` | optional comma-separated developer/test accounts |

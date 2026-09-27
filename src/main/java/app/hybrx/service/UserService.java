@@ -224,48 +224,87 @@ public class UserService {
         return users.findById(userId).map(AthleteProfile::from);
     }
 
+    /**
+     * Writes every field of the profile form: the guided setup's screens, which ask for the body in one
+     * go ({@code OnboardingController}).
+     */
     @Transactional
     public void updateProfile(UUID userId, ProfileForm form) {
-        UserAccount account = require(userId);
-        account.setDisplayName(form.getDisplayName().trim());
-        account.setBirthDate(form.getBirthDate());
+        updateProfile(userId, form, ProfileForm.FIELDS);
+    }
 
-        BigDecimal requestedWeight = form.getWeightKg();
-        BigDecimal previousWeight = account.getWeightKg();
-        if (requestedWeight == null) {
-            // Clearing the current profile value is not a weigh-in and must not erase history.
-            account.setWeightKg(null);
-        } else if (previousWeight == null || previousWeight.compareTo(requestedWeight) != 0) {
-            // WeightLogService owns rounding, validation and the one-row-per-local-day upsert. Calling
-            // it here makes the reverse direction as strong as a weigh-in: both writes share this
-            // transaction, so a profile save cannot leave today's chart on another value.
-            String refusal = weights.record(userId, requestedWeight);
-            if (refusal != null) {
-                throw new IllegalArgumentException("Validated profile weight was rejected: " + refusal);
+    /**
+     * Writes these fields of the profile form, and no other (taglio 9, D4 and J2, 27/09).
+     *
+     * <p>The profile page was one long form writing every column: open in two tabs, whoever saved second
+     * wrote back the values of their page - and the old weight of the second tab came back and was
+     * recorded as today's weigh-in. A sheet of the profile now sends its own fields and writes only
+     * those; with {@code @DynamicUpdate} on the account the UPDATE names only the columns that changed,
+     * so two sheets saved at the same instant both land ({@code TwoProfileSheetsBothLandIT}). The rule of
+     * {@code src/main/java/CLAUDE.md}, «due gesti sulla stessa riga».
+     *
+     * @param fields the names of {@link ProfileForm} properties to write
+     */
+    @Transactional
+    public void updateProfile(UUID userId, ProfileForm form, java.util.Collection<String> fields) {
+        UserAccount account = require(userId);
+        if (fields.contains("displayName")) {
+            account.setDisplayName(form.getDisplayName().trim());
+        }
+        if (fields.contains("birthDate")) {
+            account.setBirthDate(form.getBirthDate());
+        }
+        if (fields.contains("weightKg")) {
+            BigDecimal requestedWeight = form.getWeightKg();
+            BigDecimal previousWeight = account.getWeightKg();
+            if (requestedWeight == null) {
+                // Clearing the current profile value is not a weigh-in and must not erase history.
+                account.setWeightKg(null);
+            } else if (previousWeight == null || previousWeight.compareTo(requestedWeight) != 0) {
+                // WeightLogService owns rounding, validation and the one-row-per-local-day upsert. Calling
+                // it here makes the reverse direction as strong as a weigh-in: both writes share this
+                // transaction, so a profile save cannot leave today's chart on another value.
+                String refusal = weights.record(userId, requestedWeight);
+                if (refusal != null) {
+                    throw new IllegalArgumentException("Validated profile weight was rejected: " + refusal);
+                }
             }
         }
-        account.setHeightCm(form.getHeightCm());
-        account.setMaxHr(form.getMaxHr());
+        if (fields.contains("heightCm")) {
+            account.setHeightCm(form.getHeightCm());
+        }
+        if (fields.contains("maxHr")) {
+            account.setMaxHr(form.getMaxHr());
+        }
         // Validated against the enums here, so a hand-made request can only ever clear them: an
         // unrecognised value becomes "unset", never a stored string the formulas would trip over.
-        account.setSex(Sex.fromId(form.getSex()).orElse(null));
-        account.setLifestyle(Lifestyle.fromId(form.getLifestyle()).orElse(null));
+        if (fields.contains("sex")) {
+            account.setSex(Sex.fromId(form.getSex()).orElse(null));
+        }
+        if (fields.contains("lifestyle")) {
+            account.setLifestyle(Lifestyle.fromId(form.getLifestyle()).orElse(null));
+        }
         // Un valore che non e' dell'elenco diventa "non l'ha detto", non un errore: l'elenco chiuso
         // sta nel menu, e quello che arriva da una richiesta fatta a mano non deve poter scrivere
         // un'etichetta che il coach poi legge come se fosse dell'atleta.
-        account.setAthleteType(
-                app.hybrx.model.AthleteType.fromId(form.getAthleteType()).orElse(null));
-        account.setWaistCm(form.getWaistCm());
-        account.setNeckCm(form.getNeckCm());
-        account.setHipCm(form.getHipCm());
-        account.setPreferredLanguage(SupportedLanguage.fromTagOrDefault(form.getPreferredLanguage()));
-        // Not the theme: the appearance controls live in the top bar (AppearanceController), and this
-        // form stopped sending one. It kept a field for it, written only when present so that saving
-        // your weight could not reset your appearance - a field nobody sent, gone in round 3.
-        // Disciplines live in their own table, so unlike the fields above they need a write. Same
-        // transaction, so the profile and the sports it claims can never disagree.
-        // No explicit save() for the account: the entity is managed inside this transaction, so
-        // JPA flushes the changes on commit.
+        if (fields.contains("athleteType")) {
+            account.setAthleteType(app.hybrx.model.AthleteType.fromId(form.getAthleteType()).orElse(null));
+        }
+        if (fields.contains("waistCm")) {
+            account.setWaistCm(form.getWaistCm());
+        }
+        if (fields.contains("neckCm")) {
+            account.setNeckCm(form.getNeckCm());
+        }
+        if (fields.contains("hipCm")) {
+            account.setHipCm(form.getHipCm());
+        }
+        if (fields.contains("preferredLanguage")) {
+            account.setPreferredLanguage(SupportedLanguage.fromTagOrDefault(form.getPreferredLanguage()));
+        }
+        // Not the theme: the appearance controls live in the top bar (AppearanceController). No explicit
+        // save() for the account: the entity is managed inside this transaction, so JPA flushes the
+        // changes on commit - and only the columns that changed (@DynamicUpdate).
     }
 
     /** The goals this athlete has selected, in the vocabulary's order. */

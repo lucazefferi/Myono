@@ -316,6 +316,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (11) — Corpo e cibo sono le pagine 14, 15 e 18 del mock: il monitor del cibo va su «Alimentazione», la home tiene una porta, tutto quello che si scrive si scrive in un foglio
 - 2026-09-26 (13) — Check-up e coach sono le pagine 02, 22, 23 e 24 del mock: la carta di oggi con cinque cerchi, i toni in due controlli, la chat senza tessera, le note come righe e i loro fogli
 - 2026-09-27 (2) — Storico e record sono le pagine 19, 20, 20b e 21 del mock: la testata con una riga, il comando sotto, le righe della casa con le cifre allineate
+- 2026-09-27 (4) — L'account è le pagine 00, 25, 27, 27b, 28 e 30 del mock: il profilo a righe e un foglio per ogni cosa, quello che il telefono ha letto scritto dal server, l'abbonamento «In arrivo», le pagine d'errore che dicono dove ripartire
 
 ### Mobile e integrazioni
 
@@ -23292,3 +23293,131 @@ del server; la frase di una cancellazione fallita a metà; il file che arriva me
 del gettone con il cookie «mantieni l'accesso»; il reset su un account cancellato altrove; l'API di cancellazione
 dietro il pilota. E D4 - due schede del profilo che si disfano a vicenda - non si corregge qui: è il ridisegno stesso,
 dove ogni foglio scrive le sue colonne.
+
+## 2026-09-27 (4) — L'account è le pagine 00, 25, 27, 27b, 28 e 30 del mock: il profilo a righe e un foglio per ogni cosa, quello che il telefono ha letto scritto dal server, l'abbonamento «In arrivo», le pagine d'errore che dicono dove ripartire
+
+Il secondo passo del taglio 9, dopo i difetti della (3), con il metodo semplice. Vince la richiesta scritta di Luca o
+Davide; dove non c'è, il default del piano del taglio; dove non c'è nemmeno quello, il più conservativo. Le
+diciassette domande del taglio sono in DA-FARE §23 (`T9-D1…T9-D17`), con il default preso senza fermarsi. Il piano è
+stato scritto su `f743f5e`; i tagli 7 e 8, arrivati dopo, non hanno toccato queste pagine, e resta valido.
+
+**Com'era, e ora** (a 360 e 390 punti con i dati di Giulia, prima e dopo).
+- **Il profilo era un modulo solo lungo tre schermate** (3.280 punti a 390), i richiesti in cima e i facoltativi sotto,
+  con la barra del salva ferma in basso; salvando scriveva ogni colonna (D4). Ora è la 27: la testata con la foto (o
+  l'iniziale), il nome e l'email, il segno della macchina fotografica; quattro sezioni di righe della casa - **Il tuo
+  corpo** (peso e altezza, età e sesso, frequenza massima, circonferenze), **Come ti alleni** (che atleta sei, quanto ti
+  muovi, obiettivi), **L'app** (il tono del coach, la lingua), **Account** (il nome, la password, i tuoi dati e
+  l'abbonamento, esci, «Ricomincia da zero» in rosso) - con il valore a destra, «Manca» nell'avviso dove un campo
+  richiesto non c'è, e l'asterisco dei richiesti sulla riga. **Ogni cosa si cambia nel suo foglio dal basso**, aperto
+  anche dal server (`/profile?corpo=true#corpo`): otto fogli del profilo (`ProfileSheet`), più la foto, la password e
+  il reset. 2.017 punti a 360.
+- **Un foglio scrive i suoi campi e nessun altro** (D4, J2): `POST /profile/{foglio}` legge i campi di quel foglio -
+  i numeri con la forma prima del numero, come nei difetti - li valida uno per uno con le annotazioni di
+  `ProfileForm` (le scale restano in un posto; «Età e sesso» chiede anche i sedici anni, E8), e
+  `UserService.updateProfile(id, form, campi)` scrive quelle colonne. Una parte che non c'è è un 404, e il modulo
+  lungo (`POST /profile`) non c'è più: una scheda aperta prima del rilascio che lo mandasse riscriverebbe tutto, e
+  riceve un 405. Due schede che salvano due fogli restano tutte e due, e il peso vecchio della seconda non torna né
+  diventa la pesata di oggi (`TwoProfileSheetsBothLandIT`, su PostgreSQL, anche con le due transazioni intrecciate).
+  L'iscrizione usa ancora l'aggiornamento con tutti i campi, e le sue prove sono verdi senza essere toccate.
+- **Un rifiuto torna nel suo foglio com'era scritto**, con la frase sotto al campo (`data-arrive-here`); **la riga
+  sotto dice quello che è salvato**: dopo «620» rifiutato il foglio riporta 620 e la riga 62 kg (`profileSaved` e
+  `profileTyped`, due mappe: con una sola la riga avrebbe scritto «620 kg» di un valore mai salvato). Le password non
+  tornano mai. `AProfileSheetComesBackAsTypedTest`, uno per foglio.
+- **Durante la configurazione guidata** si va al passo dopo solo dal foglio che completa l'ultimo dato richiesto
+  (T9-D3; Davide: *«dopo aver salvato il profilo deve automaticamente portare alla sezione obiettivi»*): con i fogli,
+  salvare la lingua ci avrebbe buttato dentro ogni volta. Era una lettura del sorgente in `OnboardingTest`; ora
+  chiama il controller.
+- **I nomi delle righe ci stanno a 360**: le carte di righe tengono le tessere a sei punti, come `/diet` e lo storico;
+  «187 STIMATA» nella colonna del valore toglieva a «Frequenza massima» i suoi punti, e ora il numero sta a destra e
+  «stimata dall'età» nella riga piccola; «Attività nella settimana» del mock è «Quanto ti muovi»; il nome della riga
+  dell'account è «Nome» e non «Nome visualizzato». Le etichette a destra di «che atleta sei» e «quanto ti muovi» sono
+  corte («Ibrido», «Attivo»): quelle lunghe restano nelle pastiglie del foglio. Misurato: nessun nome e nessuna riga
+  piccola nei puntini, a 360 e 390, sulle tre pagine; tutte le righe alte 68, e il bordo destro dei valori nello
+  stesso punto su ogni riga.
+- **`/connections` era una carta con un paragrafo, e sotto la carta del telefono due tabelle** che lo script
+  disegnava dopo due richieste a ogni apertura - data, sorgente, passi, fuso; risveglio, sorgente, dormito, fuso -,
+  3.601 punti a 390, vuote senza script. Ora la testata della casa; **Strava e il telefono come prima, uno sotto
+  l'altro, con la stessa grammatica** (E12: Luca, *«metti lo stesso widget anche per health, stessa grafica sotto
+  strava»*, e DA-FARE §15, *«Strava andrà tolto»* - l'ordine del mock, il telefono in cima e Strava come riga, è
+  l'alternativa in DA-FARE); poi «Letto dal telefono», **scritto dal server**: due caselle della casa (i passi
+  dell'ultimo giorno letto, la media del sonno dei dodici mesi di Davide con le notti che la fanno, o l'ultima notte
+  se non c'è ancora una media), due righe («Vedi i dati letti», il foglio `?dati` con una riga per giorno e per
+  sorgente, il fuso solo quando non è quello dell'atleta; «Allenamenti dal telefono» verso `/sessions`); la via a mano,
+  una riga verso `/import`; in fondo, in rosso, «Elimina i dati importati» (il modulo dei difetti, D5) e la riga su di
+  chi sono i dati e dove si cambiano i permessi. 1.934 punti a 360. Dopo una lettura riuscita lo script chiede
+  `GET /connections/phone-fragment` e mette il blocco al posto del vecchio: nessuna riga costruita in JavaScript, e
+  all'apertura nessuna richiesta. Le due letture per la pagina sono per indice e solo a pilota acceso. Niente barre
+  dei 21 giorni del mock (T9-D12). `GET /api/health/steps` e `/sleep` restano come API di `APP-MOBILE.md`, senza più
+  una pagina che le chiami (T9-D7).
+- **`/privacy` era un collegamento all'informativa e il modulo con la password e il bottone rosso in vista**, con
+  «Indietro» verso la home. Ora la 28: «Indietro» verso il profilo (T9-D9), la testata «I tuoi dati», tre righe -
+  **«Chiedi una copia dei dati»** (un `mailto:` all'indirizzo dei diritti dell'informativa, `PRIVACY_EMAIL`, con
+  l'oggetto già scritto: la copia la prepara una persona entro un mese, e la riga non promette un download, T9-D11),
+  l'informativa, i **termini** (T9-D16; `/terms` ora passa anche il cancello della configurazione, dove `/privacy` si
+  raggiunge) -, la carta dell'abbonamento e in fondo la riga rossa «Elimina l'account», che apre il foglio con tutto
+  quello che se ne va, la password e la conferma con le parole dell'azione («Sì, eliminalo» / «No, tienilo»); il
+  rifiuto torna al foglio aperto. Niente riga «Consensi» del mock: non c'è una pagina dei consensi da aprire.
+- **L'abbonamento è un segnaposto, e la carta lo dice** (la regola della radice): «In arrivo», «Oggi Hybrx non si
+  paga», *«Non ti chiediamo una carta. Se un giorno ci sarà un prezzo, lo diremo prima»*; bordo tratteggiato, nessuna
+  faccia metallica, **niente da premere, nessuna cifra, nessun «Il tuo piano»** (T9-D10: esistono account `PAID`
+  scritti a mano, e «Gratuito» sarebbe falso per loro). `TheSubscriptionDoesNotLookLikeItWorksTest` lo guarda sulla
+  pagina resa.
+- **Le pagine d'errore erano una carta** con il marchio grande, «Non trovato» e un bottone grigio «Torna alla
+  dashboard». Ora la 30, **un frammento solo per le tre** (`fragments/error-page`): il numero sbiadito nell'accento
+  (404 e 403; il 500 senza, T9-D15), la bussola, «Qui non c'è niente» / «Questa pagina non è tua» (con «ricaricala e
+  riprova»: il 403 più frequente è una pagina rimasta aperta, E7) / «Qualcosa è andato storto», **«Torna alla home»**
+  pieno, e con l'accesso **«Oppure apri il menu»**, una `label` della casella del cassetto: funziona senza script.
+  Senza l'accesso il marchio resta e il menu no. 400, 405, 413 e 415 usano le parole della 404 (T9-D14).
+- **Il cassetto ha i gruppi del mock, con l'aspetto di sempre** (T9-D1; il 23/09 Luca ha annullato un ridisegno del
+  cassetto): in cima Home, Check-up e Attività programmate; «Allenamenti» con le gare, la settimana, le discipline e le
+  tre voci delle schede, senza il sottogruppo del piano AI; «Corpo e cibo» (era «Alimentazione», che dal taglio 6 è il
+  nome di una pagina); il coach con le note; lo storico com'era, **con gli infortuni** (la richiesta scritta vince sul
+  mock); le quattro dell'account singole. Nessuna regola CSS nuova per il cassetto.
+- **I colori sono solo gettoni**: guardate le sette tavolozze nei due temi (la 404, `/privacy`, le righe
+  dell'account); il numero della 404 con `color-mix` dell'accento del testo, che in volt e bianco e nero nel chiaro
+  resta leggibile come disegno e non come testo.
+
+**Guardato col dito** (Chromium, `hasTouch`, fuso di Roma, i dati di Giulia, 360 e 390, con e senza script): ogni
+angolo di ogni riga delle tre pagine apre la riga (`elementFromPoint`, nessun punto morto); i fogli aperti
+dall'indirizzo arrivano con la X in vista e 44×44; il peso rifiutato, la password sbagliata del reset e dell'account
+tornano al loro foglio con la frase in vista; «62,5» è valido per il browser e «62.5.1» no; «Oppure apri il menu» apre
+il cassetto anche senza script. **Con un ponte finto e le risposte di `/api/health/**` finte** (niente è arrivato al
+server di Giulia): all'apertura di `/connections` nessuna richiesta; dopo «Sincronizza» il blocco di quello che è stato
+letto è un nodo nuovo; un `409 CONSENT` dice «Serve di nuovo il tuo consenso». **Le tre azioni che non si annullano**
+su un'atleta usa e getta, in un database a parte (`hybrx_t9`, una seconda istanza con le chiavi del modello vuote):
+«Elimina i dati importati» senza script (passi e consensi a zero, la pesata no), «Ricomincia da zero» con lo script
+(tutto a zero, l'account resta, la frase in cima), «Elimina l'account» con lo script (`/login?deleted`, la riga
+sparita); e il foglio «Peso e altezza» con «72,5» ha scritto 72,50 e la pesata di oggi, senza toccare il nome né
+l'attività. Su Giulia solo letture e invii rifiutati.
+
+**Le prove**: `TheProfilePageReadsLikeTheMockTest`, `EveryProfileSheetWritesOnlyItsFieldsTest` (con la configurazione
+che continua dal foglio giusto), `AProfileSheetComesBackAsTypedTest`, `TwoProfileSheetsBothLandIT`,
+`TheConnectionsPageReadsLikeTheMockTest` (anche la strada che lo script chiede), `TheDataPageReadsLikeTheMockTest`,
+`TheSubscriptionDoesNotLookLikeItWorksTest`, `TheErrorPagesReadLikeTheMockTest`, `TheDrawerHasTheMockGroupsTest`,
+`AccountPagesTakeAFingerTest` (dalla cascata), e `ASheetOpenedByTheServerStartsBelowTheBarTest` estesa ai quattordici
+fogli dell'account. **Riscritte con la ragione nuova**: `RequiredFieldsTest` (tre righe segnate e la legenda),
+`SaveFloatTest` (il profilo non ha più la barra), `WhatKindOfAthleteTest` (il tipo nel profilo è un foglio di
+pastiglie, guardato sulla pagina resa), `EveryFormHasADoorTest` (la porta di `/profile/{foglio}` è l'elenco
+dell'enum, non il segnaposto), `PageHeadingTest` e `BrandLookTest` (il marchio delle pagine d'errore sta nel loro
+frammento), `TheDrawerRendersTest` (undici voci di primo livello, un pavimento), `AvailableInTheAppTest` (il blocco
+scritto dal server al posto delle tabelle), `OnboardingGateTest` (`/terms`). **Una trappola trovata dalla prova**:
+nel foglio delle circonferenze `profileTyped[measure]` leggeva la chiave «measure» - in SpEL un nome nudo fra
+parentesi quadre è una parola, non una variabile - e il rifiuto rompeva la pagina (`src/main/resources/templates/CLAUDE.md`).
+**E una IT della (3) era fragile**: nella corsa intera `AnImportDoesNotOutliveTheResetIT` è andata rossa una volta,
+perché il poller delle importazioni (ogni cinque secondi) prendeva anche lui il lavoro della prova, e le due
+importazioni dello stesso file si scontravano su `uq_activities_dedup`. Ora la prova tiene il poller fermo
+(`app.import.poll-interval-ms`); la mutazione di D9 resta rossa, e la corsa intera verde (158 IT, nessuna saltata).
+
+**Le mutazioni** (in una copia, il registro è `account-mutazioni.log` del lavoro): le diciassette del ridisegno - il servizio
+e il controller che scrivono tutte le colonne, il reset e l'account che non riaprono il foglio, la riga che dice il
+digitato, `profileTyped[measure]`, la riga rossa tornata al consenso, un bottone e un prezzo nell'abbonamento, gli
+infortuni in «Corpo e cibo», `/terms` chiuso, il frammento su un'altra strada, le letture a pilota spento, «apri il
+menu» senza accesso, il 500 con il numero, la configurazione da ogni foglio, il peso `type="number"` - e di nuovo
+quelle dei difetti che valgono ancora (quindici): tutte rosse, **una dopo aver corretto la prova**. La configurazione
+che continuava da ogni foglio passava: un foglio senza dati richiesti non può completare la configurazione, e la
+condizione tolta cambiava solo le due letture dello stato spese a ogni lingua salvata. Ora la prova chiede che quel
+foglio non le faccia.
+
+**Nuovi del mock, non portati** (DA-FARE §23): le barre dei 21 giorni, il segno tondo «Sincronizza» in testa, la riga
+«Consensi», il − e il + del foglio del corpo, «Tema e colore» e «Promemoria del peso» nel profilo, la pagina di
+riquadri al posto del cassetto (T9-D2).

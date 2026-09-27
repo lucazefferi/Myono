@@ -106,8 +106,8 @@ proposta. Default decisi il 25/09 («vanno bene i default»):
 | 5 | **Storico e attività** (fatto) | 09, 12, 12b, 12c, 13, 26 | `session/list.html`, `fragments/workout-history.html`, `activity/detail.html`, `importer/index.html`, `fragments/import-jobs.html`, `fragments/manual-activity.html` | 4 |
 | 6 | **Corpo e cibo** (fatto) | 14, 14b, 15, 15b, 18 | `weight/index.html`, `diet/index.html` (con il monitor che arriva dalla home), `user/goals.html` | 2 |
 | 7 | **Check-up e coach** (fatto) | 02, 02b, 22, 23, 24 | `check-up/index.html`, `fragments/daily-check-in.html`, `ai/coach.html`, `chat/index.html`, `ai/memory.html` | 2 |
-| 8 | **Storico e record** | 19, 20, 20b, 21 | `history/*` | 5 |
-| 9 | **Account** | 27, 27b, 25, 28, 30, 00 | `user/profile.html`, `connections/index.html`, `user/privacy.html`, `error/*`, il cassetto in `layout.html` | 2 |
+| 8 | **Storico e record** (fatto) | 19, 20, 20b, 21 | `history/*` | 5 |
+| 9 | **Account** (fatto) | 27, 27b, 25, 28, 30, 00 | `user/profile.html`, `connections/index.html`, `user/privacy.html`, `error/*`, il cassetto in `layout.html` | 2 |
 | 10 | **Ingresso** | 40–43, 50, 51 | `onboarding/*`, `fragments/onboarding-shell.html`, `auth/*` | — |
 
 **Le fondamenta passano con i tagli, non prima.** La testata di pagina (`.page-top`, titolo grande e una
@@ -392,6 +392,20 @@ DA-FARE §23. **Dopo le verifiche** (27/09, la (2), «Dopo le verifiche»): la X
 e di un record a 44, il «+» dei record e degli infortuni e il foglio di un record che partono una volta, la distanza e
 il dislivello di un risultato con la virgola, «Togli» nel foglio di una gara che resta sulla sua pagina.
 
+### Il taglio 9, l'account, nel dettaglio
+
+Con il **metodo semplice**: un piano (scritto su `f743f5e`, ancora valido dopo i tagli 7 e 8, che queste pagine non le
+toccano), una critica sola accolta per intero, prima i difetti, poi il ridisegno; le tre azioni che non si annullano
+provate su un database a parte, mai sui dati di Giulia. **I difetti** (DECISIONI 2026-09-27 (3)): il consenso ai dati
+della salute ritirato che una pagina rimasta aperta ridava, «Elimina i dati importati» morto senza script e assente a
+chi aveva dati, la cancellazione del telefono in tre transazioni, un `.FIT` a metà che sopravviveva al reset, la
+seconda cancellazione dell'account su «Non trovato», il gettone CSRF rifiutato su «Non trovato», le pagine d'errore
+senza l'aspetto dell'atleta, la virgola e i rifiuti del profilo, le frasi false davanti al reset e all'eliminazione.
+**Il ridisegno** (4): il profilo a righe con un foglio per ogni cosa, che scrive solo i suoi campi (D4); `/connections`
+con quello che il telefono ha letto scritto dal server; `/privacy` con la copia per email e l'abbonamento «In arrivo»;
+le pagine d'errore del mock 30; il cassetto con i gruppi del mock e l'aspetto di sempre. Le diciassette domande
+(T9-D1…T9-D17) e i Nuovi non portati sono in DA-FARE §23.
+
 ## Cosa non fa questo piano
 
 - **Non porta su `main`.** La pull request è una decisione di Luca, dopo aver visto le pagine sul ramo.
@@ -411,4 +425,5 @@ il dislivello di un risultato con la virgola, «Togli» nel foglio di una gara c
 | 6 | Corpo e cibo | **fatto** (26/09): DECISIONI 2026-09-26 (10), i difetti, e (11), il ridisegno |
 | 7 | Check-up e coach | **fatto** (26/09): DECISIONI 2026-09-26 (12), i difetti, e (13), il ridisegno; le correzioni dopo le verifiche il 27/09; **su `main` e in produzione con i tagli 1-6 il 27/09** |
 | 8 | Storico e record | **fatto** (27/09) sul ramo, con il metodo semplice: DECISIONI 2026-09-27 (1), i difetti, e (2), il ridisegno; le correzioni dopo le due verifiche indipendenti nella (2); su `main` con il secondo merge |
-| 9–10 | il resto | da fare |
+| 9 | Account | **fatto** (27/09) sul ramo, con il metodo semplice: DECISIONI 2026-09-27 (3), i difetti, e (4), il ridisegno; su `main` con il secondo merge |
+| 10 | Ingresso | da fare |

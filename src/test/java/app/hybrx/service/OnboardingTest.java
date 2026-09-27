@@ -661,32 +661,6 @@ class OnboardingTest {
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GYM)).isEqualTo(OnboardingStep.PLAN);
     }
 
-    /**
-     * Filling the profile from /profile carries on into the setup instead of stopping there.
-     *
-     * <p>The other half of the same request. Somebody who fills their profile on its own page rather
-     * than inside the wizard was redirected back to the page they had just filled in, which is the
-     * setup ending in a cul-de-sac.
-     *
-     * <p>Only while the setup is open. An athlete who has been using the application for months and
-     * comes here to correct their weight is not starting anything, and dropping them into a wizard
-     * for it would be the application deciding it knows better.
-     */
-    @Test
-    @DisplayName("saving the profile continues the setup, unless the setup is finished")
-    void theProfilePageFeedsTheSetup() throws IOException {
-        String controller = Files.readString(
-                Path.of("src/main/java/app/hybrx/controller/ProfileController.java"),
-                StandardCharsets.UTF_8);
-
-        assertThat(controller)
-                .contains("if (onboarding.isOpen(user.id())) {")
-                .contains("onboarding.nextAfter(user.id(), OnboardingStep.SPORTS)");
-        assertThat(controller)
-                .as("and the ordinary save still lands on the profile")
-                .contains("return \"redirect:/profile\";");
-    }
-
     /** And the setup banners keep quiet while the setup itself is on screen. */
     @Test
     @DisplayName("no chore banners on top of the guided setup")

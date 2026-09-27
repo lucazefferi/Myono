@@ -318,7 +318,10 @@ button ignores the window. **Nothing is read while the application is closed**: 
    200,000. The server owns tenant, zone, periods and observation time. Batch upsert is idempotent by
    `(user_id, provider, day)` and rejects older observations; Apple and Google rows are never summed.
 4. `GET /api/health/steps` returns at most fourteen recent rows. `DELETE /api/health/imports`
-   erases every reading and the current ticket — see **Erasure** below.
+   erases every reading and the current ticket — see **Erasure** below. Since 27/09/2026 (taglio 9) no page
+   calls the two `GET`s (`/steps`, `/sleep`): Connections is drawn by the server, and after a successful read
+   the page script asks `GET /connections/phone-fragment` for the block of what was read and swaps it in. The
+   endpoints stay, as this contract (DA-FARE §23, T9-D7).
 
 Steps are shown on Connections and, since 2026-09-21, as a tile on the home — the most recent
 imported day, with its source named and its date when it is not today. Since 2026-09-26 (mock 01)

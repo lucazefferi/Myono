@@ -266,6 +266,11 @@ informativo senza vendor lock-in.
 - Gli obiettivi sono usati dal modulo AI come contesto (§9.3) e il peso per il
   calcolo delle calorie/W·kg quando assente nel file.
 - Cambio password con verifica della password attuale. Cambio email fuori scope MVP.
+  > **[v4.42] (2026-09-27)** Taglio 9, il ridisegno. Il profilo non è più un modulo solo: è una pagina di righe
+  > (il corpo, come ti alleni, l'app, l'account) e ogni cosa si cambia nel suo foglio, che scrive **solo i suoi
+  > campi** (`POST /profile/{foglio}`, gli otto di `ProfileSheet`; il modulo lungo `POST /profile` non c'è più,
+  > 405). Durante la configurazione guidata si passa al passo dopo dal foglio che completa l'ultimo dato
+  > richiesto. Gli obiettivi non sono qui da tempo: stanno in `/goals`, e il profilo ha una riga che ci porta.
 
 ### RF-04 — Upload file .FIT (singolo)
 
@@ -2637,11 +2642,11 @@ modifica di dipendenza+config, non di codice.
 | **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta, e il foglio «Nuova seduta» (`?nuova=GIORNO` lo apre su quel giorno) | USER |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio. **[v4.33]** `?pesa` apre «Pesati oggi», `?promemoria` i giorni del promemoria | USER |
-| **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti. **[v4.41]** E il telefono (a pilota acceso); «Elimina i dati importati» quando c'è qualcosa da cancellare, anche a pilota spento: `?elimina-dati` apre il suo foglio | USER |
-| `/profile` | user/profile | Dati atleta, **[v1.1]** lingua, foto, cambio password (*[v4.41] il tema sta nella barra in alto, non qui*). **[v4.41]** Peso, altezza e circonferenze con la virgola; un rifiuto torna con un redirect, com'era scritto e con la frase in vista | USER |
+| **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti. **[v4.41]** E il telefono (a pilota acceso); «Elimina i dati importati» quando c'è qualcosa da cancellare, anche a pilota spento: `?elimina-dati` apre il suo foglio. **[v4.42]** Quello che il telefono ha letto lo scrive il server (i passi dell'ultimo giorno, la media del sonno; `?dati` apre «I dati letti», una riga per giorno e sorgente), e dopo una lettura lo script chiede `GET /connections/phone-fragment`; le due tabelle dello script non ci sono più | USER |
+| `/profile` | user/profile | Dati atleta, **[v1.1]** lingua, foto, cambio password (*[v4.41] il tema sta nella barra in alto, non qui*). **[v4.41]** Peso, altezza e circonferenze con la virgola; un rifiuto torna con un redirect, com'era scritto e con la frase in vista. **[v4.42]** Righe e un foglio per ogni cosa (`?corpo`, `?eta`, `?fc`, `?circonferenze`, `?tipo`, `?attivita`, `?lingua`, `?nome`, `?foto`, `?password`, `?ricomincia`), aperto anche dal server; un rifiuto torna nel suo foglio | USER |
 | `/memory` | ai/memory | Ricordi del coach: scriverne uno, correggerlo, cancellarlo, proporlo da una foto. **[v4.37]** `?aggiungi=true` apre il foglio «Aggiungi una nota», `?nota={id}` «Modifica la nota» con quella nota (una nota non sua non apre niente) | USER |
-| `/privacy` | user/privacy | Cancellazione account (*[v4.6] l'export ZIP non c'è, RF-12*) | USER |
-| `/error/*` | error/403\|404\|500 | Pagine errore pulite. **[v4.41]** Con l'aspetto dell'atleta (tema, colore, cassetto; sul 500 senza chiedere niente al database), il marchio grande solo per chi non ha fatto l'accesso; `/error/403` è servita (il rifiuto dei filtri di sicurezza per chi ha l'accesso) | — |
+| `/privacy` | user/privacy | Cancellazione account (*[v4.6] l'export ZIP non c'è, RF-12*). **[v4.42]** «I tuoi dati e abbonamento»: la copia dei dati si chiede per email (un `mailto:` all'indirizzo dei diritti, `PRIVACY_EMAIL`), l'informativa, i termini, la carta dell'abbonamento «In arrivo» (niente prezzo, niente da premere), e «Elimina l'account» in un foglio (`?elimina`) | USER |
+| `/error/*` | error/403\|404\|500 | Pagine errore pulite. **[v4.41]** Con l'aspetto dell'atleta (tema, colore, cassetto; sul 500 senza chiedere niente al database), il marchio grande solo per chi non ha fatto l'accesso; `/error/403` è servita (il rifiuto dei filtri di sicurezza per chi ha l'accesso). **[v4.42]** Il disegno del mock 30: il numero (404, 403), la frase, «Torna alla home» e, con l'accesso, «Oppure apri il menu» | — |
 
 > **[v2.5] (2026-09-22)** **«Storico e record» è un gruppo del cassetto, non una schermata sola.**
 > Lo storico degli allenamenti stava sotto «Allenamenti», accanto alle attività *programmate* — cioè
@@ -2991,10 +2996,11 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `POST /chat/messages` | MVC | Invio di una domanda, o di una decisione su una proposta (`decision=yes\|no`, mai al modello). **[v4.35]** Con HTMX il frammento del filo; senza, PRG verso la conversazione, con la domanda rifiutata in flash. `POST /api/chat/messages` («la stessa operazione in JSON») non è mai esistita |
 | `POST /events` · `POST /events/{id}` · `POST /events/{id}/result` · `POST /events/{id}/delete` | MVC | Una data segnata: scriverla, correggerla, il suo risultato, toglierla. **[v4.38]** `from` dice la pagina a cui tornare (`storico`, `dashboard`, se no `/programma`) e sullo storico anche `p`; `expectedHours`/`expectedMinutes` sono testo con la forma di `EventDuration`; il risultato si scrive solo se ogni campo ha la sua forma (`RaceResultForm`), se no torna com'era scritto |
 | `GET/POST /storico/gare`, `/storico/record`, `/storico/infortuni` e le loro azioni | MVC | **[v4.38]** Le tre pagine prendono `p` e il parametro del foglio da aprire; i moduli rimandano `p`. `POST /storico/record` e `/storico/record/{id}` leggono `load` o `metres` secondo l'area (non più `value`), e `riga`; un rifiuto torna al foglio con la frase e i valori |
-| `GET/POST /profile` · `POST /profile/password` · **[v4.41]** `POST /profile/reset` | MVC | Profilo, password e «Ricomincia da zero». **[v4.41]** Ogni rifiuto rimanda al profilo (PRG) con la frase in flash e l'ancora della sua carta; le password non vanno nel flash |
+| `GET /profile` · ~~`POST /profile`~~ · **[v4.42]** `POST /profile/{foglio}` · `POST /profile/password` · **[v4.41]** `POST /profile/reset` | MVC | Profilo, password e «Ricomincia da zero». **[v4.41]** Ogni rifiuto rimanda al profilo (PRG) con la frase in flash e l'ancora della sua carta; le password non vanno nel flash. **[v4.42]** Un foglio scrive solo i suoi campi (`ProfileSheet`; un nome che non c'è è 404, il modulo lungo è 405) e il rifiuto torna al suo foglio aperto (`/profile?corpo=true#corpo`) |
 | `GET /memory` (**[v4.36]** `?aggiungi=true`, `?nota={id}`: il foglio aperto) · `POST /memory` · `POST /memory/{id}` · `POST /memory/{id}/delete` · `POST /memory/{id}/reopen` · `POST /memory/photo` | MVC | Memoria del coach: la pagina, una nota nuova, la correzione, la cancellazione, la riapertura, la lettura di una foto. **[v4.35]** Mancavano tutte tranne la prima e la cancellazione; un rifiuto torna con il testo scritto. **[v4.36]** Le tre scritture rispondono con un redirect anche a HTMX; un rifiuto riapre il suo foglio |
-| ~~`POST /privacy/export`~~ · `POST /privacy/delete-account` | MVC | GDPR. *[v4.41] L'export non esiste (v4.6, RF-12): la riga lo nominava ancora* |
+| ~~`POST /privacy/export`~~ · `POST /privacy/delete-account` | MVC | GDPR. *[v4.41] L'export non esiste (v4.6, RF-12): la riga lo nominava ancora*. **[v4.42]** La password sbagliata torna al foglio aperto (`/privacy?elimina=true#elimina`) |
 | **[v4.41]** `POST /connections/phone/erase` | MVC | «Elimina i dati importati»: ritira i tre consensi e cancella passi, notti e allenamenti del telefono in una transazione; CSRF, cinque al minuto, anche a pilota spento. L'API `DELETE /api/health/imports` resta, dietro il pilota |
+| **[v4.42]** `GET /connections/phone-fragment` | MVC | Il blocco di quello che il telefono ha letto, per lo script dopo una lettura; 404 a pilota spento |
 | **[v4.41]** `/error/403` | MVC | La pagina del rifiuto dei filtri di sicurezza per chi ha l'accesso (il gettone CSRF che non combacia) |
 
 ## 11.3 DTO ed error handling

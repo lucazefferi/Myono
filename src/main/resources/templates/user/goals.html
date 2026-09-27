@@ -285,9 +285,10 @@
                     Not below 58.4 kg for your height.
                 </span>
                 <!--/* Un collegamento e non una frase: dice dove sta l'altezza e ci porta, invece di
-                     mandare a cercarla. E' nel profilo, e ci e' sempre stata. */-->
+                     mandare a cercarla - dal taglio 9 (27/09) al foglio «Peso e altezza» del profilo,
+                     aperto dal server. */-->
                 <a class="muted goal-hint" th:if="${minimumSafeWeightKg == null}"
-                   th:href="@{/profile}" th:text="#{goals.targetWeight.noHeight}">
+                   th:href="@{/profile(corpo=true)} + '#corpo'" th:text="#{goals.targetWeight.noHeight}">
                     Add your height so the safe range can be worked out.
                 </a>
             </span>
@@ -310,7 +311,7 @@
                 <span th:text="#{goals.recomposition.needsMeasurements}">
                     Body fat cannot be estimated yet.
                 </span>
-                <a th:href="@{'/profile#biometrics-optional'}"
+                <a th:href="@{/profile(circonferenze=true)} + '#circonferenze'"
                    th:text="#{goals.recomposition.link}">Add your measurements</a>
             </p>
         </div>

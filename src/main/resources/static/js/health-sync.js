@@ -219,8 +219,6 @@
   var hint = card.querySelector('[data-health-hint]');
   var openSettings = card.querySelector('[data-health-open]');
   var grant = card.querySelector('[data-health-grant]');
-  var body = card.querySelector('[data-health-history]');
-  var sleepBody = card.querySelector('[data-health-sleep-history]');
   var controls = card.querySelector('[data-health-controls]');
   var nativeOnly = card.querySelector('[data-health-native-only]');
   var providers = { HEALTHKIT: 'Apple Health', HEALTH_CONNECT: 'Health Connect' };
@@ -359,45 +357,31 @@
     return names.length ? ': ' + names.sort().join(' ') : '';
   }
 
-  async function history() {
-    if (!body) return;
-    var rows = await api('steps', 'GET');
-    if (!Array.isArray(rows)) throw new Error('INVALID');
-    body.replaceChildren();
-    rows.slice(0, 14).forEach(function (row) {
-      if (!providers[row.provider] || !Number.isSafeInteger(row.steps)) return;
-      var tr = root.document.createElement('tr');
-      [row.date, providers[row.provider], String(row.steps), row.timeZone].forEach(function (value) {
-        var td = root.document.createElement('td');
-        td.textContent = value;
-        tr.appendChild(td);
+  /**
+   * Quello che il telefono ha letto, di nuovo dal server dopo una lettura riuscita: il blocco
+   * [data-health-read] (le caselle, le righe, il foglio «I dati letti») si chiede intero e si mette al
+   * posto di quello della pagina. Erano due tabelle costruite qui, riga per riga, dopo due richieste a
+   * ogni apertura (taglio 9, 27/09): ora le scrive il server, anche senza script, e qui si scambia e
+   * basta. Sulla home il blocco non c'e', e non si chiede niente.
+   */
+  async function refreshRead() {
+    var shown = root.document.querySelector('[data-health-read]');
+    if (!shown) return;
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 15000);
+    try {
+      var response = await root.fetch('/connections/phone-fragment', {
+        headers: { Accept: 'text/html' }, credentials: 'same-origin', cache: 'no-store',
+        redirect: 'manual', signal: controller.signal
       });
-      body.appendChild(tr);
-    });
-    card.querySelector('[data-health-saved]').hidden = rows.length === 0;
-    await sleepHistory();
-  }
-
-  /** Le notti, nella loro tabella: una notte non e' una riga di un giorno solare. */
-  async function sleepHistory() {
-    if (!sleepBody) return;
-    var rows = await api('sleep', 'GET');
-    if (!Array.isArray(rows)) throw new Error('INVALID');
-    sleepBody.replaceChildren();
-    rows.slice(0, 14).forEach(function (row) {
-      if (!providers[row.provider] || !Number.isSafeInteger(row.minutes)) return;
-      var tr = root.document.createElement('tr');
-      [row.date, providers[row.provider],
-        Math.floor(row.minutes / 60) + 'h ' + ('0' + (row.minutes % 60)).slice(-2) + 'm',
-        row.timeZone].forEach(function (value) {
-        var td = root.document.createElement('td');
-        td.textContent = value;
-        tr.appendChild(td);
-      });
-      sleepBody.appendChild(tr);
-    });
-    var wrap = card.querySelector('[data-health-sleep-saved]');
-    if (wrap) wrap.hidden = rows.length === 0;
+      if (!response.ok) return;
+      var holder = root.document.createElement('template');
+      holder.innerHTML = await response.text();
+      var fresh = holder.content.querySelector('[data-health-read]');
+      if (fresh) shown.replaceWith(fresh);
+    } catch (error) {
+      // Il blocco vecchio resta: la lettura e' salvata, e la prossima apertura lo mostra giusto.
+    } finally { clearTimeout(timer); }
   }
 
   /**
@@ -488,7 +472,7 @@
           workouts = read.length;
         } catch (error) { failed = codeOf(error); }
       }
-      await history();
+      await refreshRead();
       touch(Date.now());
       detail(days.length, nights, workouts, failed, unfinished);
       // Il consiglio su come collegare l'app compare solo dopo una lettura riuscita che non ha
@@ -625,8 +609,7 @@
   }
   root.document.addEventListener('visibilitychange', maybeAuto);
 
-  // Exactly one bounded history request; no polling and no permission request during page load.
-  history().catch(failure);
+  // No request during page load: what was read is on the page already, written by the server.
   if (native && typeof native.status === 'function' && typeof native.readSteps === 'function') {
     withTimeout(native.status(), 10000).then(function (result) {
       if (result.version !== 1) { message('update'); return; }

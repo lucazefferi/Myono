@@ -140,6 +140,13 @@ mandare a capo.
   **Un foglio scritto dentro alla sua riga prende le regole della riga**: `.record-tile .orb-x` (34 per 30) teneva
   a 34 la X della testa del foglio di un infortunio e di un record, che senza script è l'unico modo di chiuderlo -
   la X della testa vuole una regola sua (verifiche del taglio 8, 27/09).
+- **L'account è allineato dal 27/09** (`.record-tile.body-row` in `.card.profile-rows`, taglio 9): il profilo,
+  `/connections` e `/privacy` sono righe di impostazioni - il nome, la riga piccola quando serve, il valore o la
+  freccia a destra - in carte che tengono le tessere a sei punti, e **tutte alte uguale** (il collegamento ha il
+  minimo della riga con la riga piccola: 68 con e senza). Un valore lungo sta nel foglio, non a destra: «187
+  STIMATA» toglieva al nome «Frequenza massima» i suoi punti a 360, e ora il numero sta a destra e «stimata
+  dall'età» nella riga piccola. La riga che fa una cosa che non si annulla è `.is-danger`, in fondo, e apre un
+  foglio con la conferma; «Esci» è un modulo con il bottone a forma di riga (`.record-open-form`).
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno
@@ -177,7 +184,9 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   (`/memory?aggiungi`, `/memory?nota=id`) dal taglio 7; i fogli dello storico di gare, infortuni e record
   (`?risultato=id`, `?infortunio=id`, `?aperta=area&riga=n`, `?aggiungi`) dal taglio 8 - le righe e i «+» sono
   collegamenti, e senza script le tre pagine erano in sola lettura; i fogli di `/programma` (`?aggiungi`,
-  `?evento`) non ci sono ancora arrivati, e sono in DA-FARE §23. Senza script la X-bottone non chiude niente
+  `?evento`) non ci sono ancora arrivati, e sono in DA-FARE §23; e i fogli dell'account dal taglio 9 (27/09): gli
+  otto del profilo (`?nome`, `?corpo`, `?eta`, `?fc`, `?circonferenze`, `?tipo`, `?attivita`, `?lingua`, uno per
+  `ProfileSheet`) più `?foto`, `?password`, `?ricomincia`; `/connections?dati` e `?elimina-dati`; `/privacy?elimina`. Senza script la X-bottone non chiude niente
   (`checkin.css` la nasconde), quindi dove un foglio arriva aperto da un parametro la X e' un
   collegamento (`<a class="orb-x" data-sheet-close>`) alla pagina senza quel parametro; e il foglio
   porta `data-sheet-autoopen-drop="parametro"`, che `app.js` toglie dall'indirizzo quando lo apre,

@@ -120,6 +120,12 @@ class EveryFormHasADoorTest {
         // Scritto qui e non saltato in silenzio: un elenco di eccezioni che si legge e' la
         // differenza fra "questa prova sa una cosa" e "questa prova ne ignora un'altra".
         doors.add("/logout");
+        // E /profile/{part} risponde solo ai fogli del profilo, gli altri nomi sono un 404 (taglio 9,
+        // 27/09): la porta vera e' l'elenco dell'enum, non il segnaposto, che qui accetterebbe tutto.
+        doors.remove(shape("/profile/{part}"));
+        for (app.hybrx.controller.ProfileSheet sheet : app.hybrx.controller.ProfileSheet.values()) {
+            doors.add("/profile/" + sheet.id());
+        }
 
         Set<String> orphans = new LinkedHashSet<>();
         for (Path template : filesUnder(TEMPLATES, ".html")) {

@@ -104,8 +104,9 @@ class AvailableInTheAppTest {
                         + " avere una sola Sync»")
                 .isEqualTo(1);
         assertThat(page)
-                .as("e quello che è già stato importato resta leggibile anche dal sito")
-                .contains("data-health-saved");
+                .as("e quello che è già stato importato resta leggibile anche dal sito: dal taglio 9 lo"
+                        + " scrive il server, nel blocco che lo script rinnova dopo una lettura")
+                .contains("data-health-read");
     }
 
     @Test
@@ -205,23 +206,31 @@ class AvailableInTheAppTest {
 
     /**
      * La media del sonno sui dodici mesi che si tengono, con quante notti la fanno (S-188, Davide
-     * 25/09), e niente quando non ce n'è una.
+     * 25/09), e niente quando non ce n'è una. Dal taglio 9 (27/09) nella casella «Notti» di quello che il
+     * telefono ha letto, e per intero nel foglio «I dati letti»: le notti non sono più una tabella dello
+     * script.
      */
     @Test
-    @DisplayName("la media del sonno dei dodici mesi sta sopra alle notti")
+    @DisplayName("la media del sonno dei dodici mesi sta nella casella delle notti e nel foglio")
     void theSleepAverageSitsAboveTheNights() {
+        var night = new app.hybrx.dto.HealthSleepView("HEALTH_CONNECT", java.time.LocalDate.of(2026, 9, 25),
+                "Europe/Rome", 380, java.time.Instant.parse("2026-09-25T06:00:00Z"));
         String page = render(context -> {
             context.setVariable("healthEnabled", true);
             context.setVariable("nativeApp", false);
+            context.setVariable("healthNights", java.util.List.of(night));
             context.setVariable("sleepAverage", new app.hybrx.dto.SleepAverage(432, 200));
         });
-        assertThat(page).contains("Ultimi 12 mesi: in media 7 h 12 min a notte, su 200 notti.");
+        assertThat(page).contains("Ultimi 12 mesi: in media 7 h 12 min a notte, su 200 notti.")
+                .contains("7h 12m").contains("media a notte, su 200 notti");
 
         String without = render(context -> {
             context.setVariable("healthEnabled", true);
             context.setVariable("nativeApp", false);
+            context.setVariable("healthNights", java.util.List.of(night));
         });
-        assertThat(without).doesNotContain("health-sleep-average");
+        assertThat(without).doesNotContain("Ultimi 12 mesi")
+                .as("senza una media, l'ultima notte").contains("6h 20m").contains("ultima notte letta: 25/09");
     }
 
     /**
@@ -329,7 +338,7 @@ class AvailableInTheAppTest {
         // Ristretto al riquadro, non a tutta la pagina: «Health Connect» compare anche altrove
         // quando il ponte ha risposto, e una ricerca larga direbbe di sì anche a riquadro vuoto.
         String block = page.substring(page.indexOf("data-health-hint"),
-                page.indexOf("data-health-saved"));
+                page.indexOf("data-health-read"));
         assertThat(block)
                 .as("le istruzioni a parole ci sono comunque: valgono anche senza bottone")
                 .contains("Health Connect")

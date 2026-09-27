@@ -66,4 +66,27 @@ class ASheetOpenedByTheServerStartsBelowTheBarTest {
             }
         }
     }
+    /**
+     * E quelli dell'account (taglio 9, 27/09): i fogli del profilo, «I dati letti» dentro al blocco di quello
+     * che il telefono ha letto, «Elimina i dati importati» e «Elimina l'account», tutti aperti dall'indirizzo.
+     */
+    @Test
+    @DisplayName("i fogli dell'account, aperti dall'indirizzo, si fermano sotto la barra in alto")
+    void theAccountSheetsToo() throws IOException {
+        Cascade css = Cascade.app();
+        List<List<Cascade.El>> sheets = new java.util.ArrayList<>();
+        for (String id : List.of("nome", "corpo", "eta", "fc", "circonferenze", "tipo", "attivita", "lingua",
+                "foto", "password", "ricomincia", "elimina-dati", "elimina")) {
+            sheets.add(Cascade.chain("html", "body", "main.app-shell", "dialog#" + id + ".checkin-dialog[id][open]"));
+        }
+        sheets.add(Cascade.chain("html", "body", "main.app-shell", "div#letto",
+                "dialog#dati.checkin-dialog[id][open]"));
+        for (List<Cascade.El> sheet : sheets) {
+            for (Cascade.Context where : List.of(Cascade.Context.PHONE_WITHOUT_SCRIPT, Cascade.Context.PHONE)) {
+                Cascade.Winner margin = css.winner(sheet, "scroll-margin-top", where);
+                assertThat(margin).as(sheet + ": nessuno scarto").isNotNull();
+                assertThat(Cascade.px(margin)).as(sheet.toString()).isGreaterThanOrEqualTo(80);
+            }
+        }
+    }
 }

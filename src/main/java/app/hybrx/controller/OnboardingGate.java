@@ -45,7 +45,8 @@ public class OnboardingGate implements HandlerInterceptor {
      * "delete my account" button lives, because an athlete who decides against this on the second
      * screen must not have to answer three questions in order to leave. And the documents somebody
      * may want to read before answering anything: the privacy notice above all, since every question
-     * behind this gate is about a body.
+     * behind this gate is about a body - and the terms, which {@code /privacy} links since taglio 9
+     * (27/09): a row there that sent back to the setup question would be a row that lies.
      *
      * <p>And the assets, which are the reason this list is longer than it looks like it should be. A
      * stylesheet is served by a handler like anything else, so an interceptor that redirects it
@@ -53,7 +54,7 @@ public class OnboardingGate implements HandlerInterceptor {
      * black text on white. A gate that breaks the page it sends people to is not a gate.
      */
     private static final List<String> ALWAYS_OPEN = List.of(
-            "/welcome", "/logout", "/privacy", "/privacy-policy", "/legal", "/error",
+            "/welcome", "/logout", "/privacy", "/privacy-policy", "/terms", "/legal", "/error",
             "/css", "/js", "/fonts", "/img", "/vendor", "/favicon.ico");
 
     private static final Logger log = LoggerFactory.getLogger(OnboardingGate.class);

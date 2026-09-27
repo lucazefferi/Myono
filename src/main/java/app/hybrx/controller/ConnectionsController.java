@@ -45,6 +45,7 @@ public class ConnectionsController {
     private final app.hybrx.service.HealthConsentService healthConsent;
     private final app.hybrx.security.CurrentUserProvider currentUser;
     private final app.hybrx.service.HealthSleepService sleep;
+    private final app.hybrx.service.HealthStepsService steps;
     private final PhoneImports phoneImports;
     private final RateLimiter limiter;
 
@@ -59,8 +60,10 @@ public class ConnectionsController {
             app.hybrx.service.HealthConsentService healthConsent,
             app.hybrx.security.CurrentUserProvider currentUser,
             app.hybrx.service.HealthSleepService sleep,
+            app.hybrx.service.HealthStepsService steps,
             PhoneImports phoneImports, RateLimiter limiter) {
         this.sleep = sleep;
+        this.steps = steps;
         this.phoneImports = phoneImports;
         this.limiter = limiter;
         this.stravaProperties = stravaProperties;
@@ -71,8 +74,9 @@ public class ConnectionsController {
     }
 
     /**
-     * The page, and the one sheet the server can open on it: {@code ?elimina-dati} opens «Elimina i dati
-     * importati», because without a script its command is a link (taglio 9, D5, 27/09).
+     * The page, and the sheets the server can open on it, because without a script their commands are
+     * links: {@code ?elimina-dati} opens «Elimina i dati importati» (taglio 9, D5, 27/09), {@code ?dati}
+     * «I dati letti» (the redesign, same day).
      */
     @GetMapping("/connections")
     public String connections(@RequestParam Map<String, String> asked, Model model) {
@@ -85,16 +89,14 @@ public class ConnectionsController {
         boolean somethingToErase = phoneImports.somethingToErase(userId);
         model.addAttribute("phoneDataToErase", somethingToErase);
         boolean eraseAsked = asked.containsKey("elimina-dati") || model.getAttribute("healthEraseError") != null;
-        model.addAttribute("openSheet", somethingToErase && eraseAsked ? "elimina-dati" : null);
+        addWhatWasRead(userId, model);
+        model.addAttribute("openSheet", somethingToErase && eraseAsked ? "elimina-dati"
+                : healthEnabled && asked.containsKey("dati") ? "dati" : null);
         // A cosa ha acconsentito e quando ognuna delle due letture e' arrivata l'ultima volta. Il
         // primo decide se il prossimo tocco deve passare dalla conferma; il secondo e' la riga che
         // lo dice e il paragone che fa la sincronizzazione all'apertura - senza, rileggerebbe a
         // ogni apertura: gratis per noi, non per la batteria di chi ci sta davanti.
         model.addAttribute("healthConsent", healthConsent.state(userId));
-        // La media del sonno sui dodici mesi che si tengono (Davide, 25/09, S-188): una query sola,
-        // e niente a pilota spento. Scritta dal server sopra alla tabella delle notti, che invece
-        // disegna lo script.
-        model.addAttribute("sleepAverage", sleep.yearAverage(userId).orElse(null));
         model.addAttribute("stravaEnabled", stravaProperties.enabled());
         model.addAttribute("stravaConnection", athlete.stravaConnection());
         // Whether Strava is pushing, which otherwise only the server log knows. An athlete whose
@@ -128,6 +130,38 @@ public class ConnectionsController {
         phoneImports.eraseAll(userId);
         redirect.addFlashAttribute("healthErased", true);
         return "redirect:/connections";
+    }
+
+    /**
+     * What the phone has read, drawn by the server: the steps of the last day, the sleep of the twelve
+     * months (Davide, 25/09, S-188), and the rows behind «Vedi i dati letti» - fourteen of each, the two
+     * sources never added together (taglio 9, 27/09).
+     *
+     * <p>They were two tables the script drew after two requests at every opening of the page, three
+     * screens long at 360. Three reads by index, only on this page and only with the pilot on: with it
+     * off there is nothing to read, and the page says nothing about it.
+     */
+    private void addWhatWasRead(UUID userId, Model model) {
+        if (!healthEnabled) {
+            return;
+        }
+        model.addAttribute("healthSteps", steps.recent(userId));
+        model.addAttribute("healthNights", sleep.recent(userId));
+        model.addAttribute("sleepAverage", sleep.yearAverage(userId).orElse(null));
+    }
+
+    /**
+     * The block of what was read, on its own: the script asks for it after a read has gone through and
+     * puts it in place of the one on the page ({@code [data-health-read]}), so the new day is there
+     * without a reload and no row is built in JavaScript. A 404 with the pilot off, like the rest of it.
+     */
+    @GetMapping("/connections/phone-fragment")
+    public String phoneFragment(Model model) {
+        if (!healthEnabled) {
+            throw new app.hybrx.exception.NotFoundException("Health sync is off");
+        }
+        addWhatWasRead(currentUser.get().id(), model);
+        return "fragments/health-read :: read";
     }
 
     /**

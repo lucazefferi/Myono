@@ -27,6 +27,14 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 public class ProfileForm {
 
+    /**
+     * Every property the profile writes, by name: what the guided setup writes in one go, and the
+     * vocabulary a sheet of the profile page names its own fields in ({@code UserService.updateProfile}).
+     */
+    public static final java.util.List<String> FIELDS = java.util.List.of(
+            "displayName", "birthDate", "weightKg", "heightCm", "maxHr", "sex", "lifestyle",
+            "athleteType", "waistCm", "neckCm", "hipCm", "preferredLanguage");
+
     @NotBlank(message = "{validation.displayName.required}")
     @Size(max = TextLimits.DISPLAY_NAME, message = "{validation.displayName.tooLong}")
     private String displayName;

@@ -108,3 +108,9 @@ was green the whole time, because it hands the parameter over by hand. **Renderi
 not prove a controller can return it**: the piece that broke was the view *name*, and only resolving
 it finds that. `TheProposalReachesThePageTest` goes through `ThymeleafViewResolver`, and also
 asserts that no controller anywhere returns a view name with a `(` in it.
+
+**`${mappa[variabile]}` legge la chiave «variabile», non il suo valore.** In SpEL un nome nudo fra parentesi quadre
+su una mappa è una parola: dentro un `th:each="measure : ..."`, `profileTyped[measure]` cercava la chiave
+`"measure"`, trovava null, e il campo delle circonferenze usciva sempre vuoto - e `#{${profileErrors[measure]}}`
+con una chiave nulla fermava la pagina a metà (taglio 9, 27/09, trovato da `AProfileSheetComesBackAsTypedTest`).
+Con una chiave che viene da una variabile si scrive `mappa.get(variabile)`; `mappa['letterale']` va bene.

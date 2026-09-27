@@ -35,10 +35,20 @@ public class PrivacyController {
         this.sessionTerminator = sessionTerminator;
     }
 
+    /**
+     * The page, the mock's 28 (taglio 9, 27/09), and its one sheet: «Elimina l'account», which the server
+     * sends open for {@code ?elimina} - the row is a link, so without a script the sheet is reached too - and
+     * for a refusal, which comes back to it with its sentence.
+     */
     @GetMapping("/privacy")
-    public String privacyPage() {
+    public String privacyPage(@RequestParam java.util.Map<String, String> asked, org.springframework.ui.Model model) {
+        boolean open = asked.containsKey("elimina") || model.getAttribute("errorKey") != null;
+        model.addAttribute("openSheet", open ? "elimina" : null);
         return "user/privacy";
     }
+
+    /** A refusal goes back to the sheet that sent it, open, with the sentence in view (taglio 9, 27/09). */
+    static final String BACK_TO_THE_SHEET = "redirect:/privacy?elimina=true#elimina";
 
     /**
      * Deletes the account after confirming the password.
@@ -58,13 +68,13 @@ public class PrivacyController {
 
         if (!passwordAttempts.allow(user.id())) {
             redirectAttributes.addFlashAttribute("errorKey", "password.tooManyAttempts");
-            return "redirect:/privacy";
+            return BACK_TO_THE_SHEET;
         }
         // DELETED and ALREADY_GONE end the same way: the second request of a double tap lands where the
         // first did, on «Il tuo account e tutti i dati sono stati eliminati» (taglio 9, D8).
         if (gdpr.deleteAccount(user.id(), password) == GdprService.Deletion.WRONG_PASSWORD) {
             redirectAttributes.addFlashAttribute("errorKey", "privacy.delete.wrongPassword");
-            return "redirect:/privacy";
+            return BACK_TO_THE_SHEET;
         }
 
         sessionTerminator.endSession(request, response);

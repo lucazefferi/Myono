@@ -303,24 +303,6 @@
     <div th:replace="~{fragments/ai-allowance :: counters}"></div>
 
     <!--/*
-      Eleven destinations, one line each, every one of them a link.
-
-      It was briefly a tree: numbered sections that expanded inside the drawer onto their
-      sub-entries and sub-sub-entries. That is a table of contents, not a menu - it read as a
-      specification, the numbers down the side made it look like a form, the longer labels wrapped
-      onto two lines, and opening a section moved everything below it while the athlete was trying
-      to reach something else. A menu's job is to get you out of the menu.
-
-      So each entry now goes straight to the page that owns it, and the detail lives on that page
-      where there is room for it: the goals page groups the goals, the profile page splits the
-      required data from the optional. Nothing was lost - it moved to where it is readable.
-
-      Every entry is a link now. Two of them land on the same page, which the flattening rule allows
-      when they are two jobs the athlete thinks of separately: writing your own week, and asking the
-      coach for one. The second anchors to the button that does it rather than to the top of the
-      page, so the entry leads to the thing it names.
-    */-->
-    <!--/*
       The way back into the guided setup, and only while it is open. An athlete who pressed "later" on
       question two has no other route back to question two, and the setup banners point at the pages
       rather than at the walk-through. It disappears for good once the setup is closed, which is why
@@ -345,28 +327,6 @@
       L'ordine e' quello dettato con le quattro inserite dove appartengono: la home in cima, la chat
       accanto al coach di cui e' la voce, le schede accanto al piano che le riempie, e il profilo
       accanto ai dati e all'abbonamento - l'altra meta' della stessa cosa, chi sei.
-    */-->
-    <!--/*
-      L'ordine, rifatto per gruppi invece che per come sono nate le pagine.
-
-      Quindici voci di fila sono un elenco che si legge tutto ogni volta. Restano quindici e restano
-      piatte - nessun titolo, nessuna piega, niente da aprire per vedere cosa c'e' dentro - ma sono
-      in cinque blocchi, e i blocchi sono le cinque domande che uno si fa arrivando qui:
-
-        cosa alleno      obiettivi, cosa ho in programma, la settimana che scrive Hybrx, le schede,
-                         cos'e' successo davvero. E' il ciclo intero, nell'ordine in cui accade:
-                         si decide, si programma, si esegue, si guarda indietro.
-        chi mi allena    il coach, la conversazione con lui, e cio' che si ricorda di me. La chat
-                         sta subito sotto al coach perche' e' la sua voce, e le note subito sotto
-                         alla chat perche' sono cio' che resta di quelle conversazioni.
-        come sto         il cibo e il peso: le due cose che si misurano sul corpo e non sul lavoro.
-        da dove arrivano gli allenamenti   le sincronizzazioni e il caricamento a mano.
-        chi sono         il profilo e i dati con l'abbonamento.
-
-      Il piano AI e' salito accanto alle attivita' programmate: era /planned#propose, cioe' la stessa
-      pagina, e due voci che vanno nello stesso posto non possono stare lontane (dal 14/09 la
-      proposta sta su /programmazione, e #propose e' li': vedi AppSection.AI_PLAN). Lo storico
-      chiude il primo blocco perche' e' il consuntivo di tutto quello che c'e' sopra.
     */-->
     <!--/*
       La pagina in cui sei, evidenziata.
@@ -402,6 +362,13 @@
 
       Ogni gruppo si apre da solo quando si e' dentro a una delle sue voci, cosi' chi ci arriva vede
       dov'e' invece di trovare una riga chiusa che non sembra riguardarlo.
+
+      I GRUPPI DEL MOCK, CON L'ASPETTO DI SEMPRE (taglio 9, 27/09, T9-D1; il mock 00). Il 23/09 Luca ha
+      annullato un ridisegno del cassetto, quindi cambia solo chi sta con chi: in cima le tre cose di oggi
+      (home, check-up, attivita' programmate), poi «Allenamenti» con le schede dentro e senza il
+      sottogruppo del piano AI (il mock ha un gruppo solo e non annida), «Corpo e cibo» (era
+      «Alimentazione», che dal taglio 6 e' il nome di una pagina), il coach con le note, lo storico com'era,
+      e le quattro dell'account singole. Com'era prima e' l'alternativa scritta in DA-FARE §23.
     */-->
     <a class="menu-top" th:href="@{/dashboard}"
        th:attr="aria-current=${currentPath == '/dashboard'} ? 'page' : null">
@@ -415,62 +382,41 @@
         <span class="menu-label" th:text="#{menu.checkIn}">Daily check-up</span>
     </a>
 
+    <a class="menu-top" th:href="@{/planned}"
+       th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null">
+        <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
+        <span class="menu-label" th:text="#{menu.scheduled}">Scheduled sessions</span>
+    </a>
+
     <!--/*
       ---------- allenamenti ----------
 
-      Dentro c'e' anche il piano AI, che e' un gruppo dentro un gruppo. Due livelli sono uno di
-      troppo quasi sempre, e qui no: "prepara una gara" e "programma una settimana" sono la stessa
-      cosa - far scrivere il piano a Hybrx - su due scale di tempo, e appiattirle accanto a
-      "obiettivi" e "storico" direbbe che sono cinque destinazioni pari quando sono quattro piu' due.
+      Quello che si decide e si prepara: le gare e gli eventi, la settimana che scrive Hybrx, le discipline,
+      e le schede della palestra con i loro tre accessi - la libreria, la creazione di una scheda nuova,
+      l'avvio di un allenamento, nell'ordine in cui vengono cercati. «Le tue schede» e' una voce propria:
+      chi vuole solo rivedere quello che ha non deve passare mentalmente da «crea» o «inizia».
 
-      Le sincronizzazioni e il caricamento dei file .FIT stavano qui, per la ragione che sembra
-      ovvia - e' la stessa domanda, come entra qui dentro un allenamento. Sono uscite: "sincronizza e
-      carica file .fit fuori, singoli, sotto profilo". Ha ragione, ed e' la differenza fra cosa
-      contiene una cosa e quando la si tocca - queste due si impostano una volta e poi non si
-      aprono piu', mentre tutto quello che resta qui dentro si apre ogni settimana. Un gruppo che si
-      consulta spesso non deve portarsi dietro due voci che si visitano una volta l'anno.
+      Erano due gruppi, «Allenamenti» con dentro il sottogruppo «Piano di allenamento AI», e «Schede
+      palestra» (taglio 9: il mock ha un gruppo solo, e non annida). Le sincronizzazioni e il .FIT stanno
+      fuori, singoli, sotto il profilo: si impostano una volta, e un gruppo che si apre ogni settimana non
+      si porta dietro due voci che si visitano una volta l'anno.
     */-->
     <details class="menu-group"
-             th:attr="open=${currentPath == '/goals' or currentPath == '/planned'
-                      or currentPath == '/programma' or currentPath == '/programmazione'
-                      } ? 'open' : null">
+             th:attr="open=${currentPath == '/goals' or currentPath == '/programma'
+                      or currentPath == '/programmazione' or currentPath == '/plans'} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('session')}"></span>
             <span class="menu-label" th:text="#{menu.group.training}">Training</span>
         </summary>
+        <a th:href="@{/programma}"
+           th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"
+           th:text="#{programme.link}">Races, events and goals</a>
+        <a th:href="@{/programmazione}"
+           th:attr="aria-current=${currentPath == '/programmazione'} ? 'page' : null"
+           th:text="#{weekly.link}">Plan a week</a>
         <a th:href="@{/goals}"
            th:attr="aria-current=${currentPath == '/goals'} ? 'page' : null"
-           th:text="#{menu.goals}">Goals</a>
-        <a th:href="@{/planned}"
-           th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null"
-           th:text="#{menu.scheduled}">Scheduled sessions</a>
-
-        <details class="menu-group menu-group-inner"
-                 th:attr="open=${currentPath == '/programma'
-                          or currentPath == '/programmazione'} ? 'open' : null">
-            <summary th:text="#{menu.aiPlan}">AI training plan</summary>
-            <a th:href="@{/programma}"
-               th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"
-               th:text="#{programme.link}">Prepare for a race</a>
-            <a th:href="@{/programmazione}"
-               th:attr="aria-current=${currentPath == '/programmazione'} ? 'page' : null"
-               th:text="#{weekly.link}">Plan a week</a>
-        </details>
-
-    </details>
-
-    <!--/*
-      Tre accessi alla sezione palestra, nell'ordine in cui vengono cercati:
-      la libreria che gia' esiste, la creazione di una nuova scheda e l'avvio di un allenamento.
-      "Le tue schede" e' volutamente una voce propria: chi vuole solo rivedere o modificare quello
-      che ha gia' non deve passare mentalmente da "crea" o "inizia".
-    */-->
-    <details class="menu-group"
-             th:attr="open=${currentPath == '/plans'} ? 'open' : null">
-        <summary class="menu-top">
-            <span th:replace="~{fragments/icons :: icon('gym')}"></span>
-            <span class="menu-label" th:text="#{menu.group.gym}">Gym schedules</span>
-        </summary>
+           th:text="#{menu.goals}">Disciplines</a>
         <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.mine}">Your schedules</a>
         <a th:href="@{/plans} + '#nuova'" th:text="#{menu.plan.create}">Create a schedule</a>
         <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.start}">Start a workout</a>
@@ -480,7 +426,7 @@
              th:attr="open=${currentPath == '/diet' or currentPath == '/weight'} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
-            <span class="menu-label" th:text="#{menu.group.eating}">Eating</span>
+            <span class="menu-label" th:text="#{menu.group.body}">Body and food</span>
         </summary>
         <a th:href="@{/diet}"
            th:attr="aria-current=${currentPath == '/diet'} ? 'page' : null"
@@ -490,8 +436,11 @@
            th:text="#{menu.weight}">Weight</a>
     </details>
 
+    <!--/* Il coach, la sua voce e cio' che si ricorda: le note stavano da sole piu' in basso, e sono
+         quello che resta delle conversazioni (taglio 9, il mock le mette con il coach). */-->
     <details class="menu-group"
-             th:attr="open=${currentPath == '/coach' or currentPath == '/chat'} ? 'open' : null">
+             th:attr="open=${currentPath == '/coach' or currentPath == '/chat'
+                      or currentPath == '/memory'} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('chat')}"></span>
             <span class="menu-label" th:text="#{menu.group.coach}">Your coach</span>
@@ -502,6 +451,9 @@
         <a th:href="@{/chat}"
            th:attr="aria-current=${currentPath == '/chat'} ? 'page' : null"
            th:text="#{menu.chat}">Talk to Hybrx</a>
+        <a th:href="@{/memory}"
+           th:attr="aria-current=${currentPath == '/memory'} ? 'page' : null"
+           th:text="#{menu.memory}">AI notes</a>
     </details>
 
     <!--/*
@@ -536,12 +488,6 @@
            th:attr="aria-current=${currentPath == '/storico/infortuni'} ? 'page' : null"
            th:text="#{menu.history.injuries}">Injuries</a>
     </details>
-
-    <a class="menu-top" th:href="@{/memory}"
-       th:attr="aria-current=${currentPath == '/memory'} ? 'page' : null">
-        <span th:replace="~{fragments/icons :: icon('edit')}"></span>
-        <span class="menu-label" th:text="#{menu.memory}">AI notes</span>
-    </a>
 
 
     <a class="menu-top" th:href="@{/profile}"

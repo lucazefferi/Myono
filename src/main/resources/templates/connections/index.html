@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <!--
-  The accounts a workout can arrive from.
+  Da dove arrivano gli allenamenti: la schermata 25 del mock (taglio 9, 27/09).
 
-  One card today, and the page is laid out for the ones coming after it: Garmin, Apple and Google
-  are the same shape - a connection, its state, and two buttons. The .FIT upload is the fallback
-  underneath rather than a card of its own, because dragging files across is what somebody does
-  when none of the connections above apply to them.
+  L'ordine e' quello di prima e Strava non si ridisegna (E12, da confermare con Luca: la salute «con la stessa
+  grafica di Strava, sotto Strava», e «Strava andra' tolto»): la carta di Strava, sotto la carta del telefono
+  con la stessa grammatica. Poi quello che il telefono ha letto, scritto dal server (fragments/health-read:
+  erano due tabelle disegnate dallo script); la via a mano, il file .FIT; in fondo, in rosso, «Elimina i dati
+  importati», un modulo vero in un foglio (D5), e la riga su di chi sono i dati.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -17,18 +18,15 @@
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
 
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{connections.heading}">Connections</h1>
+        <p class="muted" th:text="#{connections.intro}">Where your workouts come from.</p>
+    </header>
+
     <!--/* Dopo «Elimina i dati importati» (D5): la frase in vista, anche senza script. */-->
     <div class="alert alert-success" role="status" data-arrive-here th:if="${healthErased}"
          th:text="#{health.deleted}">Imported steps, nights and workouts deleted.</div>
 
-    <div class="card">
-        <div class="card-top">
-            <h1 class="page-title" th:text="#{connections.heading}">Connections</h1>
-        </div>
-        <p class="muted" th:text="#{connections.intro}">
-            Connect an account and your workouts arrive on their own.
-        </p>
-    </div>
 
     <div th:replace="~{fragments/strava-card :: stravaCard}"></div>
 
@@ -229,66 +227,29 @@
                 </div>
             </div>
 
-            <div data-health-saved hidden>
-                <div class="table-wrap">
-                    <table>
-                        <caption th:text="#{health.history}">Recent daily totals, separated by source</caption>
-                        <thead><tr>
-                            <th scope="col" th:text="#{health.date}">Date</th>
-                            <th scope="col" th:text="#{health.source}">Source</th>
-                            <th scope="col" th:text="#{health.steps}">Steps</th>
-                            <th scope="col" th:text="#{health.zone}">Time zone</th>
-                        </tr></thead>
-                        <tbody data-health-history></tbody>
-                    </table>
-                </div>
-                <!--/* Perche' questa tabella ha solo i passi. Chiesto cosi': «la tabella sopra
-                     riporta anche gli allenamenti recenti?». No, e non e' una dimenticanza: un
-                     allenamento importato diventa un'attivita' come una da FIT o da Strava, quindi
-                     vive dove vivono le attivita'. Una seconda lista qui vorrebbe dire la stessa
-                     riga in due posti, e prima o poi due posti che non concordano. */-->
-                <p class="muted" th:text="#{health.workoutsGo}">Imported workouts become activities.</p>
-            </div>
-
-            <!--/*
-              Le notti, nella loro tabella.
-
-              Non una colonna in quella dei passi: una notte non è un giorno solare - comincia la
-              sera prima e finisce al risveglio - e infilarla nella riga del giorno vorrebbe dire
-              spezzare ogni notte normale a mezzanotte. Mostrata e basta, come i passi: non entra
-              nella prontezza, nel carico né nel coach, ed è una decisione, non una dimenticanza.
-            */-->
-            <div data-health-sleep-saved hidden>
-                <!--/* La media dei dodici mesi che si tengono, con quante notti la fanno (Davide, 25/09,
-                     S-188). Scritta dal server: la tabella sotto la disegna lo script con le ultime
-                     notti, e la media di un anno non e' una cosa da chiedere a lui. */-->
-                <p class="health-sleep-average" th:if="${sleepAverage != null}"
-                   th:text="#{health.sleep.average(${sleepAverage.hours()}, ${sleepAverage.minutesPastTheHour()}, ${sleepAverage.nights()})}">
-                    Last 12 months: 7 h 12 min a night on average, over 200 nights.
-                </p>
-                <div class="table-wrap">
-                    <table>
-                        <caption th:text="#{health.sleep.history}">Recent nights, separated by source</caption>
-                        <thead><tr>
-                            <th scope="col" th:text="#{health.sleep.day}">Woke up</th>
-                            <th scope="col" th:text="#{health.source}">Source</th>
-                            <th scope="col" th:text="#{health.sleep.asleep}">Asleep</th>
-                            <th scope="col" th:text="#{health.zone}">Time zone</th>
-                        </tr></thead>
-                        <tbody data-health-sleep-history></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!--/* Aria fra i comandi e questa riga: *"«Gestisci l'accesso...» è troppo attaccato
-                 al bottone"*. Un `p` porta il margine di default del browser - un `em` del proprio
-                 corpo, cioè quattordici pixel a `font-size: 14px` - e sotto a un bersaglio alto 44
-                 sembra la didascalia del bottone invece che la riga dopo. */-->
-            <p class="muted health-foot" th:text="#{health.permissionsHelp}">Manage permissions in your phone's health settings.</p>
-            <a th:href="@{/privacy-policy}" th:text="#{health.privacy}">How your data is used</a>
         </section>
+        <!--/* Quello che il telefono ha letto: fuori dalla carta, perche' e' il dato e non il comando. Lo
+             script lo chiede di nuovo dopo una lettura e lo scambia intero ([data-health-read]). */-->
+        <div th:replace="~{fragments/health-read :: read}"></div>
         <script th:src="@{/js/health-sync.js}" defer></script>
     </th:block>
+
+    <!--/* La via a mano, per chi non ha una delle sorgenti sopra. */-->
+    <h2 class="page-section-h" th:text="#{connections.byHand}">By hand</h2>
+    <div class="card profile-rows">
+        <ul class="record-list">
+            <li class="record-tile body-row">
+                <a class="record-open" th:href="@{/import}">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('upload')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{connections.manual}">Upload .FIT files by hand</span>
+                        <span class="record-sub" th:text="#{connections.manualSub}">From a watch or a bike computer</span>
+                    </span>
+                    <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                </a>
+            </li>
+        </ul>
+    </div>
 
     <!--/*
       ---------- «Elimina i dati importati», anche senza script e con il pilota spento ----------
@@ -302,12 +263,20 @@
       ?elimina-dati; la X e' un collegamento alla pagina senza il parametro.
     */-->
     <th:block th:if="${phoneDataToErase}">
-        <a class="sync-line" th:href="@{/connections(elimina-dati=true)} + '#elimina-dati'"
-           data-sheet-open="elimina-dati">
-            <span class="sync-dot sync-off" aria-hidden="true"></span>
-            <span th:text="#{health.erase}">Delete imported data</span>
-            <span class="sync-go" aria-hidden="true">&#8250;</span>
-        </a>
+        <div class="card profile-rows connections-erase">
+            <ul class="record-list">
+                <li class="record-tile body-row is-danger">
+                    <a class="record-open" th:href="@{/connections(elimina-dati=true)} + '#elimina-dati'"
+                       data-sheet-open="elimina-dati">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('remove')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{health.erase}">Delete imported data</span>
+                            <span class="record-sub" th:text="#{health.erase.sub}">Steps, nights and workouts from your phone</span>
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
         <dialog class="checkin-dialog" id="elimina-dati"
                 th:with="apre=${openSheet == 'elimina-dati'}"
                 th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
@@ -337,12 +306,13 @@
         </dialog>
     </th:block>
 
-    <!--/* The manual way in, for anybody without one of the accounts above. */-->
-    <a class="sync-line" th:href="@{/import}">
-        <span class="sync-dot sync-off" aria-hidden="true"></span>
-        <span th:text="#{connections.manual}">Upload .FIT files by hand</span>
-        <span class="sync-go" aria-hidden="true">&#8250;</span>
-    </a>
+    <!--/* Di chi sono i dati, e dove si cambiano i permessi: sotto la riga rossa, dove c'e' un telefono di
+         mezzo (il pilota acceso, o dati da cancellare anche a pilota spento). */-->
+    <p class="health-privacy-line" th:if="${healthEnabled == true or phoneDataToErase == true}">
+        <span th:replace="~{fragments/icons :: icon('info')}"></span>
+        <span><span th:text="#{health.permissionsHelp}">Health data stays yours.</span>
+            <a th:href="@{/privacy-policy}" th:text="#{health.privacy}">How we use it</a></span>
+    </p>
 
 </main>
 </body>

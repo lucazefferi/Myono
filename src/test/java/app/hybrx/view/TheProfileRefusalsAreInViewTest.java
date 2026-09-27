@@ -19,9 +19,10 @@ import org.springframework.test.web.servlet.MvcResult;
  * password sbagliata tornava con la frase <b>dentro a una piega chiusa</b> in fondo a una pagina ferma in cima
  * - il rifiuto di un'azione irreversibile non si vedeva affatto -, e riuscito portava in fondo alla pagina
  * mentre «I tuoi dati sono stati azzerati» stava in cima. E le pagine rese da un POST: ricaricando si leggeva
- * «Non trovato». Ora ogni rifiuto rimanda con il flash e l'ancora della sua carta, la frase porta
- * {@code data-arrive-here}, la piega del reset arriva aperta, e il reset riuscito torna in cima. Le password
- * non viaggiano nel flash (critica al piano, E9).
+ * «Non trovato». Ora ogni rifiuto rimanda con il flash, la frase porta {@code data-arrive-here}, e il reset
+ * riuscito torna in cima. Le password non viaggiano nel flash (critica al piano, E9). Nel commit dei difetti
+ * il rifiuto tornava alla sua carta e la piega del reset si apriva; dal ridisegno (27/09) torna al foglio che
+ * l'ha mandato, aperto dal server.
  */
 class TheProfileRefusalsAreInViewTest {
 
@@ -34,29 +35,29 @@ class TheProfileRefusalsAreInViewTest {
         MvcResult result = page.post("/profile/password", "currentPassword", "sbagliata-123",
                 "newPassword", "Un-cavallo-verde-2026", "confirmPassword", "Un-cavallo-verde-2026");
 
-        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/profile#password");
+        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/profile?password=true#password");
         assertThat((Map<String, Object>) result.getFlashMap()).containsOnlyKeys("passwordErrorKey");
         assertThat(result.getFlashMap().toString()).doesNotContain("sbagliata-123", "Un-cavallo-verde-2026");
         String rendered = page.page(result.getFlashMap());
-        assertThat(TemplatePages.element(rendered, "data-arrive-here"))
+        assertThat(TemplatePages.element(TemplatePages.element(rendered, "id=\"password\""), "data-arrive-here"))
                 .contains("La password attuale non è corretta.");
         assertThat(AccountPages.Profile.field(rendered, "currentPassword"))
                 .as("il campo torna vuoto").doesNotContain("value=\"sbagliata-123\"");
     }
 
     @Test
-    @DisplayName("«Ricomincia da zero» rifiutato: la piega arriva aperta, con la frase in vista")
+    @DisplayName("«Ricomincia da zero» rifiutato: il suo foglio arriva aperto, con la frase in vista")
     void aRefusedResetOpensItsFold() {
         var page = new AccountPages.Profile();
         when(page.gdpr.resetRecordedData(eq(AccountPages.ATHLETE), anyString())).thenReturn(false);
 
         MvcResult result = page.post("/profile/reset", "password", "sbagliata");
 
-        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/profile#reset");
+        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/profile?ricomincia=true#ricomincia");
         assertThat((Map<String, Object>) result.getFlashMap()).containsOnlyKeys("resetErrorKey");
         String rendered = page.page(result.getFlashMap());
-        assertThat(TemplatePages.element(rendered, "class=\"danger-zone\"")).containsPattern("<details[^>]*\\sopen");
-        assertThat(TemplatePages.element(rendered, "data-arrive-here"))
+        assertThat(TemplatePages.element(rendered, "id=\"ricomincia\"")).containsPattern("<dialog[^>]*\\sopen[\\s=>]");
+        assertThat(TemplatePages.element(TemplatePages.element(rendered, "id=\"ricomincia\""), "data-arrive-here"))
                 .contains("La password non è corretta, non è stato cancellato niente.");
     }
 
@@ -72,19 +73,18 @@ class TheProfileRefusalsAreInViewTest {
         String rendered = page.page(result.getFlashMap());
         assertThat(TemplatePages.element(rendered, "data-arrive-here"))
                 .contains("I tuoi dati sono stati azzerati");
-        assertThat(TemplatePages.element(rendered, "class=\"danger-zone\""))
-                .doesNotContainPattern("<details[^>]*\\sopen");
+        assertThat(TemplatePages.element(rendered, "id=\"ricomincia\""))
+                .doesNotContainPattern("<dialog[^>]*\\sopen[\\s=>]");
     }
 
     @Test
-    @DisplayName("un profilo rifiutato rimanda alla sua sezione, e ricaricando non si legge «Non trovato»")
+    @DisplayName("un foglio del profilo rifiutato rimanda al foglio, e ricaricando non si legge «Non trovato»")
     void aRefusedProfileRedirects() {
         var page = new AccountPages.Profile();
 
-        MvcResult result = page.post("/profile", "displayName", "Giulia Rossi", "weightKg", "620",
-                "heightCm", "168");
+        MvcResult result = page.post("/profile/corpo", "weightKg", "620", "heightCm", "168");
 
-        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/profile#biometrics-required");
+        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/profile?corpo=true#corpo");
         String rendered = page.page(result.getFlashMap());
         assertThat(TemplatePages.element(rendered, "data-arrive-here")).contains("Inserisci un peso tra 25 e 400 kg.");
         assertThat(AccountPages.Profile.field(rendered, "weightKg")).contains("value=\"620\"");
