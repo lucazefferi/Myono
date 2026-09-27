@@ -15308,6 +15308,12 @@ button.plan-create-remove-exercise.badge-delete {
   align-items: stretch;
   margin: 0 -6px;
 }
+/* LE TESSERE DENTRO AL BORDO (Luca, 27/09, su una foto: «Sposta i bottoni leggermente a destra, escono dal
+   bordo»). La colonna rientra di sei punti per lato, come nello storico, cosi' che il nome abbia i suoi
+   130 punti a 360: a destra la X esce di sei oltre il bordo della riga, e con le icone su tessera (27/09)
+   quella della X ci cadeva sopra. Si spostano le tessere disegnate, non i bersagli: sei punti verso
+   l'interno, tutte e tre, cosi' che restino alla stessa distanza fra loro e il nome non perda niente. */
+.last-session-tools .orb-x::before { inset: 0 6px 0 -6px; }
 .last-session-tools > .session-delete {
   display: flex;
   align-items: stretch;

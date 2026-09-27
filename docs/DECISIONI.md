@@ -23745,6 +23745,12 @@ sparirebbe), largo 3 a sinistra, 1,5 sopra e sotto, 1 a destra, e sopra al metal
 16% dall'angolo in alto a sinistra. Una carta dentro a una carta tiene il filo e il solo metallo. Solo CSS. Prova:
 `DominoTileStyleTest.theCardHasAnAccentEdge`; `theCardIsATile` chiede ora che il metallo sia l'ultimo strato.
 
+**Le tessere dentro al bordo (27/09, sera).** *«Sposta i bottoni leggermente a destra, escono dal bordo»* (Luca, su una
+foto della carta «Ultima sessione»): la colonna dei comandi rientra di sei punti per lato come nello storico (il nome
+tiene i suoi 130 punti a 360), e la tessera della X cadeva sul bordo destro della riga. Si spostano le tessere
+disegnate di sei punti verso l'interno, tutte e tre, e non i bersagli da 44: la X finisce sul bordo, non oltre
+(misurato a 390: riga 37-355, tessera della X 319-355).
+
 ## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 
 Chiesto da Luca il 27/09: *«Poi rimetti il monitor nutrizionale nella home»*, e poi *«E rimetti il monitor
