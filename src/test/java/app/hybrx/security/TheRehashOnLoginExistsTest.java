@@ -37,7 +37,7 @@ class TheRehashOnLoginExistsTest {
         UserService users = mock(UserService.class);
         when(users.findForAuthentication("a@example.com")).thenReturn(Optional.of(
                 new AuthenticationView(UUID.randomUUID(), "a@example.com", "A", Role.USER,
-                        "{bcrypt}nuovo", true)));
+                        "{bcrypt}nuovo", app.hybrx.model.AccountStatus.ACTIVE)));
         DatabaseUserDetailsService service = new DatabaseUserDetailsService(users);
 
         assertThat(service).isInstanceOf(UserDetailsPasswordService.class);

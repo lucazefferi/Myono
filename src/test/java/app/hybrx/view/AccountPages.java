@@ -123,6 +123,12 @@ public final class AccountPages {
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "giulia@example.com", "Giulia", Role.USER));
             when(users.getProfile(ATHLETE)).thenReturn(giulia());
             when(users.getPreferredLanguage(ATHLETE)).thenReturn(app.hybrx.model.SupportedLanguage.ITALIAN);
+            // I sedici anni sono del servizio dal taglio 10 (D5): la regola vera, sull'oggi del servizio.
+            app.hybrx.service.UserService rule = app.hybrx.service.UserServiceForTests.with(
+                    mock(app.hybrx.repository.UserAccountRepository.class),
+                    app.hybrx.service.AthleteClockForTests.rome());
+            when(users.ageRefusal(org.mockito.ArgumentMatchers.any()))
+                    .thenAnswer(ask -> rule.ageRefusal(ask.getArgument(0)));
             CurrentAthlete athlete = mock(CurrentAthlete.class);
             when(athlete.profile()).thenReturn(java.util.Optional.of(giulia()));
             when(athlete.now()).thenReturn(new app.hybrx.dto.AthleteNow(ZoneId.of("Europe/Rome"),

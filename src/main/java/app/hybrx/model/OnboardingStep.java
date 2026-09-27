@@ -6,10 +6,11 @@ import java.util.Optional;
 /**
  * The guided setup, one screen at a time.
  *
- * <p>Registration asks for an email and a password and nothing else, on purpose: nobody should have to
- * fill in a form about their body before seeing what the product does. The cost of that landed on the
- * first screen after login — a dashboard with no readiness, no load, no activities and no explanation —
- * and the banners that patched it are a list of chores, not a welcome.
+ * <p>Registration asks for what an account cannot be opened without - a name, an email, a password, the
+ * birth date (the sixteen years), the colour and the two consents - and nothing about the body, on
+ * purpose: nobody should have to fill in a form about their body before seeing what the product does. The
+ * cost of that landed on the first screen after login — a dashboard with no readiness, no load, no
+ * activities and no explanation — and the banners that patched it are a list of chores, not a welcome.
  *
  * <p>So: nine questions, in the order in which the answers become useful, ending with the one they are
  * all for.
@@ -32,8 +33,10 @@ import java.util.Optional;
  *       compute, and asking a stranger for their face on the second screen is how a setup starts
  *       feeling like a social network;
  *   <li>{@link #SYNC} — where the workouts will come from: a connected account, or a file;
- *   <li>{@link #PLAN} — the week the coach proposes. Last because it reads every answer above, and it
- *       is the reason the setup asks for any of them.
+ *   <li>{@link #PLAN} — the week the coach proposes, right after the goals and the schedule: it reads
+ *       every answer above, and it is the reason the setup asks for any of them;
+ *   <li>{@link #NOTES}, {@link #PHOTO}, {@link #SYNC} — anything else the coach should know, the picture, and
+ *       where the workouts will come from. After the week, because the week is not built from them.
  * </ul>
  *
  * <p>{@link #WELCOME} is the door and {@link #DONE} is the way out. Neither asks for anything.
@@ -109,8 +112,8 @@ public enum OnboardingStep {
      * asking for a plan would produce a week built on nothing. Everything else can be left for later,
      * and says so on its own screen.
      *
-     * <p>"Required" is about the order, not about being trapped: the way out sits at the bottom of every
-     * screen, and taking it closes the setup rather than looping back.
+     * <p>"Required" is about the order and about closing: the setup does not go past them, and it cannot
+     * be closed while one of them is open (DECISIONI 30/08, «Dalla configurazione non si esce più a metà»).
      */
     public boolean required() {
         return required;

@@ -31,7 +31,10 @@
                 The rest is optional: how long you have been training, and how fast or strong you are.
             </p>
 
-            <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Not allowed.</div>
+            <!--/* Portata in vista quando non c'e' una frase di riga che lo fa (la frase della disciplina sta
+                 sotto il suo campo, piu' giu'). */-->
+            <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}"
+                 th:attr="data-arrive-here=${goalsErrors.isEmpty()} ? '' : null">Not allowed.</div>
 
             <!--/* La domanda obbligatoria di questa schermata, detta prima di rifiutarla e non dopo:
                  almeno una disciplina, altrimenti la procedura non va avanti. Stessa marcatura della
@@ -41,7 +44,7 @@
                 <span th:text="#{goals.disciplines.required}">Pick at least one to continue.</span>
             </p>
 
-            <form th:action="@{/welcome/sports}" th:object="${goalsForm}" method="post">
+            <form th:action="@{/welcome/sports}" th:object="${goalsForm}" method="post" data-send-once>
                 <!--/*
                   Every goal row travels as a hidden field even though this screen shows none of them.
                   The two halves live in one form object because they are stored together, and a post
@@ -72,19 +75,40 @@
 
                         <!--/* Sessions for every sport, kilometres only where they mean something -
                              the same rule as /goals, and for the reason written there: a week is a
-                             number of sessions whatever the sport. */-->
-                        <span class="discipline-target">
-                            <input type="number" step="1" min="0" max="21"
-                                   th:field="*{disciplines[__${i.index}__].weeklySessions}"
+                             number of sessions whatever the sport.
+
+                             DI TESTO, SENZA VINCOLI DEL BROWSER (taglio 10, D6 e critica della pagina E1-E3):
+                             un campo numerico perdeva la virgola («12,5» km erano 125, salvati), e ha sempre uno
+                             step; un pattern, un min o un max su un campo che il foglio di stile puo' nascondere
+                             ferma «Avanti» senza una parola. Li guarda il server, per le discipline spuntate: una
+                             seduta di troppo torna con la frase, non sparisce. Il valore e' quello scritto dopo un
+                             rifiuto (goalsTyped, per disciplina e non per indice). */-->
+                        <span class="discipline-target"
+                              th:with="typedSessions=${goalsTyped.get(row.sport + '.weeklySessions')}">
+                            <input type="text" inputmode="numeric" autocomplete="off"
+                                   th:maxlength="${T(app.hybrx.dto.TextLimits).WHOLE_COUNT}"
+                                   th:id="${'disciplines' + i.index + '.weeklySessions'}"
+                                   th:name="${'disciplines[' + i.index + '].weeklySessions'}"
+                                   th:value="${typedSessions != null ? typedSessions : row.weeklySessions}"
                                    th:attr="aria-label=#{field.weeklySessions}">
                             <span class="discipline-unit" th:text="#{unit.sessionsPerWeek}">sessions / week</span>
                         </span>
-                        <span class="discipline-target" th:if="${row.distanceBased}">
-                            <input type="number" step="0.5" min="0" max="2000"
-                                   th:field="*{disciplines[__${i.index}__].weeklyKm}"
+                        <span class="discipline-target" th:if="${row.distanceBased}"
+                              th:with="typedKm=${goalsTyped.get(row.sport + '.weeklyKm')}">
+                            <input type="text" inputmode="decimal" autocomplete="off"
+                                   th:maxlength="${T(app.hybrx.dto.TextLimits).WEEKLY_KM}"
+                                   th:id="${'disciplines' + i.index + '.weeklyKm'}"
+                                   th:name="${'disciplines[' + i.index + '].weeklyKm'}"
+                                   th:value="${typedKm != null ? typedKm
+                                           : T(app.hybrx.dto.DisciplineChoice).kmForInput(row.weeklyKm, #locale)}"
                                    th:attr="aria-label=#{field.weeklyKm}">
                             <span class="discipline-unit" th:text="#{unit.kmPerWeek}">km / week</span>
                         </span>
+                        <th:block th:each="field : ${ {'weeklySessions', 'weeklyKm', 'yearsTraining'} }">
+                            <p class="field-error" data-arrive-here
+                               th:if="${goalsErrors.get(row.sport + '.' + field) != null}"
+                               th:text="#{${goalsErrors.get(row.sport + '.' + field)}}">Write a number.</p>
+                        </th:block>
 
                         <!--/*
                           Il livello, dichiarato: da quanto ti alleni, a che passo vai, e per la
@@ -129,9 +153,13 @@
                                 Your level — running
                             </p>
 
-                            <span class="discipline-target">
-                                <input type="number" inputmode="numeric" maxlength="2"
-                                       th:field="*{disciplines[__${i.index}__].yearsTraining}"
+                            <span class="discipline-target"
+                                  th:with="typedYears=${goalsTyped.get(row.sport + '.yearsTraining')}">
+                                <input type="text" inputmode="numeric" autocomplete="off"
+                                   th:maxlength="${T(app.hybrx.dto.TextLimits).WHOLE_COUNT}"
+                                       th:id="${'disciplines' + i.index + '.yearsTraining'}"
+                                       th:name="${'disciplines[' + i.index + '].yearsTraining'}"
+                                       th:value="${typedYears != null ? typedYears : row.yearsTraining}"
                                        th:attr="aria-label=#{field.yearsTraining}">
                                 <label class="discipline-unit"
                                        th:for="${'disciplines' + i.index + '.yearsTraining'}"

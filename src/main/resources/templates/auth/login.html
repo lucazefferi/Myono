@@ -35,6 +35,13 @@
         <div class="alert alert-notice" th:if="${param.pending}" th:text="#{login.pending}">
             Your account is waiting to be activated.
         </div>
+        <!--/* Sospeso, e non «in attesa»: chi e' stato sospeso leggeva di aspettare una mail che non sarebbe
+             arrivata (taglio 10, D3). Solo con la password giusta, come l'attesa; l'indirizzo di assistenza
+             quando c'e'. */-->
+        <div class="alert alert-notice" th:if="${param.suspended}">
+            <span th:text="#{login.suspended}">This account is suspended.</span>
+            <span th:if="${supportEmail}" th:text="#{login.suspended.write(${supportEmail})}">Write to us.</span>
+        </div>
         <div class="alert alert-error" th:if="${param.error}" th:text="#{login.error}">
             Invalid credentials.
         </div>
@@ -66,7 +73,10 @@
           saw a bare login form after the most irreversible action in the application. Found by
           hunting unused message keys - the key was not dead, the confirmation was missing.
         */-->
-        <div class="alert alert-success" th:if="${param.deleted}" th:text="#{login.accountDeleted}">
+        <!--/* .alert-notice, fermo: .alert-success e' l'avviso a comparsa che sfuma in quattro secondi, e la
+             conferma dell'azione piu' irreversibile spariva mentre la si leggeva (taglio 10, critica della
+             pagina E9). */-->
+        <div class="alert alert-notice" th:if="${param.deleted}" th:text="#{login.accountDeleted}">
             Your account and all its data have been deleted.
         </div>
         <!--/*
@@ -82,10 +92,16 @@
 
         <form th:action="@{/login}" method="post">
             <label for="username" th:text="#{field.email}">Email</label>
-            <input th:maxlength="${T(app.hybrx.dto.TextLimits).EMAIL}" type="email" id="username" name="username" autocomplete="username" required autofocus>
+            <!--/* Dopo un accesso sbagliato l'indirizzo torna nel campo (taglio 10, D2), e il fuoco va sulla
+                 password: e' il campo da riscrivere. Scelto dal server, non da uno script. */-->
+            <input th:maxlength="${T(app.hybrx.dto.TextLimits).EMAIL}" type="email" id="username" name="username"
+                   autocomplete="username" required th:value="${signInEmail}"
+                   th:attr="autofocus=${signInEmail == null} ? 'autofocus' : null">
 
             <label for="password" th:text="#{field.password}">Password</label>
-            <input th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="password" name="password" autocomplete="current-password" required>
+            <input th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="password" name="password"
+                   autocomplete="current-password" required
+                   th:attr="autofocus=${signInEmail != null} ? 'autofocus' : null">
 
             <!--/*
               Stay signed in.
@@ -101,7 +117,7 @@
               The parameter name is Spring's, because that is what the remember-me service reads.
             */-->
             <div class="checkbox-row">
-                <input type="checkbox" id="remember-me" name="remember-me">
+                <input type="checkbox" id="remember-me" name="remember-me" th:checked="${signInRemember == true}">
                 <label for="remember-me" th:text="#{login.rememberMe}">Keep me signed in</label>
             </div>
 

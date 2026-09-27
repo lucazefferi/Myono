@@ -44,7 +44,7 @@ class RegistrationAgeTest {
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
     private final PasswordPolicy policy = mock(PasswordPolicy.class);
     private final RegistrationService registration =
-            new RegistrationService(users, encoder, policy, 1_000);
+            new RegistrationService(users, encoder, policy, AthleteClockForTests.rome(), 1_000);
 
     private RegistrationForm formBornOn(LocalDate birthDate) {
         RegistrationForm form = new RegistrationForm();

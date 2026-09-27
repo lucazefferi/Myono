@@ -13,9 +13,10 @@ import java.util.Optional;
  * it as today's weigh-in. A sheet writes its own fields and no other ({@code UserService.updateProfile}
  * with the names below), so a sheet saved in one tab cannot touch what another saved.
  *
- * <p>{@link #validated} can name more than {@link #fields}: «Età e sesso» also asks {@code oldEnough},
- * the sixteen years of registration, which is a property of its own on {@code ProfileForm} and which a
- * validation field by field would skip (critica al piano, E8).
+ * <p>{@link #validated} names the properties whose annotations a sheet answers to. The sixteen years of
+ * «Età e sesso» are not among them since taglio 10 (D5, 27/09): they were an {@code @AssertTrue} on the form,
+ * with the machine's clock, and are now the service's rule on the service's day
+ * ({@code UserService.ageRefusal}), which every road that writes a birth date asks.
  *
  * <p>The id is the parameter that opens the sheet ({@code /profile?corpo=true#corpo}) and the last part
  * of the route that saves it ({@code POST /profile/corpo}): an Italian word, like the other sheets'
@@ -25,7 +26,7 @@ public enum ProfileSheet {
 
     NOME("nome", List.of("displayName"), List.of("displayName"), true),
     CORPO("corpo", List.of("weightKg", "heightCm"), List.of("weightKg", "heightCm"), true),
-    ETA("eta", List.of("birthDate", "sex"), List.of("birthDate", "oldEnough", "sex"), true),
+    ETA("eta", List.of("birthDate", "sex"), List.of("birthDate", "sex"), true),
     FC("fc", List.of("maxHr"), List.of("maxHr"), false),
     CIRCONFERENZE("circonferenze", List.of("waistCm", "neckCm", "hipCm"),
             List.of("waistCm", "neckCm", "hipCm"), false),

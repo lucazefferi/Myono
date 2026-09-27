@@ -130,7 +130,7 @@ class AccountStatusTest {
         assertThat(read(Path.of("src/main/java/app/hybrx/security/FailedLoginHandler.java")))
                 .contains("failure instanceof DisabledException")
                 .contains("passwords.matches(presented, users.loadUserByUsername(username).getPassword())")
-                .contains("\"/login?pending\"");
+                .contains("\"pending\"").contains("\"/login?\"");
         String login = read(Path.of("src/main/resources/templates/auth/login.html"));
         assertThat(login).contains("th:if=\"${param.pending}\"");
         /*

@@ -30,11 +30,14 @@
                 Injuries, allergies, shift work, anything that changes how you train. One per line.
             </p>
 
-            <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">
+            <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}" data-arrive-here>
                 Not right now.
             </div>
 
-            <form th:action="@{/welcome/notes}" method="post">
+            <!--/* Parte una volta (taglio 10, D9): «addNote» non toglie i doppioni, e un doppio tocco salvava - e
+                 pagava - ogni nota due volte. Le righe che non diventano note tornano qui, nella casella, con la
+                 frase (D10, dal flash di un redirect). */-->
+            <form th:action="@{/welcome/notes}" method="post" data-send-once>
                 <label for="notes" th:text="#{onboarding.notes.label}">One thing per line</label>
                 <textarea th:maxlength="${T(app.hybrx.dto.TextLimits).ONBOARDING_NOTES}" id="notes" name="notes" rows="5"
                           th:attr="placeholder=#{onboarding.notes.placeholder}"

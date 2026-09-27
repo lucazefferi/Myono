@@ -21,7 +21,12 @@ AI chat and memory, EN/IT localisation, metrics and account controls.
 
 **Registration succeeds; signing in does not.** (Registration is refused only past its limits: three
 an hour from one network - an IPv6 /64 counts as one - and `APP_RATELIMIT_REGISTRATIONS_PER_HOUR`
-across the platform.) Every new account is created `PENDING` and
+across the platform. Since 2026-09-27 (taglio 10, D4) the three are counted on the forms that reach the
+database: a form refused before - passwords that differ, under sixteen, a common password, a consent left
+unticked - no longer spends the network's hour, and those refusals have a ceiling of their own, twenty an
+hour per network (`app.ratelimit.registration-refusals-per-hour-per-ip`). So the `SECURITY` log shows fewer
+«rate limit» lines for registrations than before, and a line «Registration refused: below the minimum age»
+per refused date, at most twenty an hour from a network.) Every new account is created `PENDING` and
 cannot sign in until somebody sets `users.account_status` to `ACTIVE`. Today that is a manual step:
 
 ```sql
@@ -34,12 +39,34 @@ UPDATE users SET account_status = 'ACTIVE' WHERE email = 'someone@example.com';
 
 The value is case-sensitive and constrained to `PENDING`, `ACTIVE`, `SUSPENDED`. Anything the
 application does not recognise is read as `PENDING`, so a hand-edited row fails closed rather than
-open. `SUSPENDED` is the deliberate lock-out and is not undone by waiting. The sessions the account
+open. `SUSPENDED` is the deliberate lock-out and is not undone by waiting. **What the athlete reads**
+(since 2026-09-27, taglio 10, D3): with the right password, «Questo account è sospeso.» and, when
+`SUPPORT_EMAIL` is set, «Scrivici a … per saperne di più.»; with a wrong one, «Credenziali non valide.» like
+any other address. Until then a suspended account read that it was waiting to be activated. The sessions the account
 already has open end within a minute, with no restart (scan S-114): `SessionTerminator` asks once a
 minute which of the signed-in accounts are still `ACTIVE`, and the same goes for an account deleted
 from another device. The column replaced
 `users.enabled` in migration `V70`; when email confirmation arrives it will be the link in the email
 that writes `ACTIVE`, and nothing around it has to change.
+
+**Numbers saved ten times too big, to look at (taglio 10, D6; read-only, not run).** Until 2026-09-27 the
+guided setup's weight, target weight and weekly kilometres were number fields, and Chromium in Italian drops
+the comma typed on the keyboard: «39,5» kg was saved as 395, and as that day's weigh-in; «12,5» km as 125.
+Height and circumferences ten times too big were out of bounds and refused. Nothing is corrected by the
+release: whether to fix a row by hand or to ask the athlete is Luca's decision (DA-FARE §23), and the
+kilometre threshold that looks wrong is Davide's.
+
+```sql
+-- body weights of 250 kg or more on the profile, and the weigh-ins that went with them
+SELECT u.email, u.weight_kg, u.created_at FROM users u WHERE u.weight_kg >= 250;
+SELECT u.email, w.weighed_on, w.weight_kg FROM weight_entries w JOIN users u ON u.id = w.user_id
+ WHERE w.weight_kg >= 250 ORDER BY w.weighed_on;
+-- target weights of 250 kg or more
+SELECT email, target_weight_kg FROM users WHERE target_weight_kg >= 250;
+-- weekly kilometres above a threshold Davide chooses (here 150)
+SELECT u.email, d.discipline, d.weekly_km FROM user_disciplines d JOIN users u ON u.id = d.user_id
+ WHERE d.weekly_km > 150 ORDER BY d.weekly_km DESC;
+```
 
 Hybrx does **not** expose a synchronous self-service ZIP export endpoint. The former
 `POST /privacy/export` route and ZIP-generation code were removed because a very large account should

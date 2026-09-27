@@ -212,7 +212,7 @@ class RememberMeTest {
     void theControlIsLive() throws IOException {
         String login = read(LOGIN);
 
-        assertThat(login).contains("<input type=\"checkbox\" id=\"remember-me\" name=\"remember-me\">");
+        assertThat(login).contains("<input type=\"checkbox\" id=\"remember-me\" name=\"remember-me\"");
         assertThat(login).doesNotContain("disabled").doesNotContain("upcoming");
         for (String bundle : new String[] {"messages.properties", "messages_it.properties"}) {
             assertThat(read(Path.of("src/main/resources/" + bundle)))

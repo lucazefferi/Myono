@@ -3633,6 +3633,22 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   lettura limitata a quello che il coach usa. Quanti infortuni aperti può avere un atleta è una regola
   del prodotto: la cifra la decide Luca, con Davide se serve.
 
+### S-238 — Un POST senza cookie apre una sessione, e da un altro sito può chiudere quella dell'atleta
+**BASSO · PLAUSIBILE (27/09, critica del server al piano del taglio 10, E5: la prima metà verificata sul banco - `POST /qualunque` senza cookie risponde con `Set-Cookie: JSESSIONID=…` nuovo; la seconda metà, la sessione dell'atleta chiusa da un altro sito, da verificare in un browser) · APERTO**
+
+- **Dove**: `HttpSessionCsrfTokenRepository.saveToken` fa `getSession()` sul gettone appena generato, e
+  la strategia della sessione non valida (`StaleVisit`, dal taglio 10; prima `invalidSessionUrl`) ne apre
+  una per rimandare a una pagina con il gettone nuovo.
+- **Cosa**: S-202 è chiusa per i `GET` (`ThePublicFormsDoNotOpenASessionPerVisitTest`); per i `POST` no:
+  mille `POST` senza cookie sono mille sessioni in memoria per mezz'ora, ognuna con il gettone (2,5 KB) e
+  - dal taglio 10, per `POST /register` - un flash piccolo e tagliato.
+- **E da un altro sito**: un `POST` di primo livello verso Hybrx non porta il cookie `SameSite=Lax`, e la
+  risposta ne scrive uno nuovo con lo stesso nome: un'atleta senza «Mantieni l'accesso» potrebbe ritrovarsi
+  fuori. Da provare in un browser prima di correggere.
+- **Correzione proposta**: non aprire una sessione per un `POST` rifiutato che non torna a un modulo (lo
+  strato giusto è la strategia della sessione non valida, che ha le regole in un posto solo), e il caso del
+  sito terzo guardato con `Sec-Fetch-Site`. Fuori dal taglio 10: da decidere e verificare a parte.
+
 ## Codice morto (giro 1)
 
 Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,

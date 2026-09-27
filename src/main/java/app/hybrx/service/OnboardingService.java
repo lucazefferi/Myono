@@ -45,13 +45,13 @@ import app.hybrx.service.strava.StravaSyncService;
  *       with no model configured. Both are left out of the walk and out of the progress indicator, so
  *       nobody counts eight dots and answers seven;
  *   <li><b>two questions are required</b> — the body figures and the disciplines — and the setup will
- *       not jump past them. Not because a first-run wizard should trap anybody: the way out is at the
- *       bottom of every screen. Because the setup <em>ends</em> by asking the coach for a week of
- *       training, and a week built with no weight and no declared sport is a week built on nothing.
+ *       not jump past them, nor close before they are answered (DECISIONI 30/08, «Dalla configurazione non
+ *       si esce più a metà»): the setup <em>ends</em> by asking the coach for a week of training, and a
+ *       week built with no weight and no declared sport is a week built on nothing.
  * </ul>
  *
- * <p>Everything else has a "later" on it, and the cost of skipping is stated on the screen that asks,
- * in the terms it costs: without a weight there are no calories, without a target there are no
+ * <p>Every optional step has «Lo inserisco dopo» on it, which moves on and leaves the setup running; what
+ * skipping costs is said on the last screen, in the terms it costs: without a target there are no
  * percentages, without the three circumferences there is a BMI but no body-fat estimate.
  */
 @Service
@@ -291,23 +291,27 @@ public class OnboardingService {
         return java.util.Arrays.stream(OnboardingStep.values())
                 .filter(OnboardingStep::asksSomething)
                 .filter(step -> appliesTo(userId, step))
-                .map(step -> new StepState(step, isSatisfied(userId, step), step == current))
+                .map(step -> {
+                    boolean satisfied = isSatisfied(userId, step);
+                    return new StepState(step, satisfied, step == current,
+                            satisfied || (step.required() && requiredAnswerPresent(userId, step)));
+                })
                 .toList();
     }
 
     /**
      * Closes the guided setup, whether it was finished or waved away.
      *
-     * <p>Idempotent, and deliberately so: the last screen and the "later" link both land here, and an
-     * athlete who presses the browser's back button and finishes again should not have the date moved.
+     * <p>Idempotent, and deliberately so: every way off the last screen lands here, and an athlete who
+     * presses the browser's back button and finishes again should not have the date moved.
      */
     @Transactional
     public boolean close(UUID userId) {
         if (firstMissingRequired(userId).isPresent()) {
-            // Not while the two required questions are open. "Later" is an honest offer for the
-            // optional half of the walk and was a hole underneath the required half: it wrote the
-            // done-date, and the done-date was the only thing standing between a brand-new account
-            // and the whole application with no weight and no declared sport in it.
+            // Not while the two required questions are open. A "later" that closed the setup was a hole
+            // underneath the required half until 30/08: it wrote the done-date, and the done-date was the
+            // only thing standing between a brand-new account and the whole application with no weight
+            // and no declared sport in it. A stale page or a hand-made request still meets this.
             return false;
         }
         UserAccount account = require(userId);
@@ -366,10 +370,26 @@ public class OnboardingService {
     /**
      * One dot in the progress indicator.
      *
-     * @param step      which question
-     * @param satisfied whether the account already holds an answer to it
-     * @param current   whether this is the screen being looked at
+     * @param step           which question
+     * @param satisfied      whether the account already holds an answer to it - what the walk reads to decide
+     *                       where to go ({@link #nextAfter})
+     * @param current        whether this is the screen being looked at
+     * @param essentialsDone whether what the setup cannot continue without is there: for the body, the four
+     *                       figures of {@link #hasEssentials} even when the lifestyle is not (taglio 10, D11,
+     *                       27/09). The bar of a required step lights on this, and the last screen says what is
+     *                       left of a step done by half - not «senza peso e altezza» to somebody who gave both.
+     *                       Its own field, because {@code satisfied} decides the road and must not move.
      */
-    public record StepState(OnboardingStep step, boolean satisfied, boolean current) {
+    public record StepState(OnboardingStep step, boolean satisfied, boolean current, boolean essentialsDone) {
+
+        /** A step whose essentials are its answer: every step but a required one done by half. */
+        public StepState(OnboardingStep step, boolean satisfied, boolean current) {
+            this(step, satisfied, current, satisfied);
+        }
+
+        /** Answered by half: the essentials are there, the rest of the step is not. */
+        public boolean partly() {
+            return essentialsDone && !satisfied;
+        }
     }
 }

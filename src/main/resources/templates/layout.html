@@ -595,7 +595,13 @@
         </div>
 
         <nav class="footer-links">
-            <a th:href="@{/privacy}" th:text="#{footer.privacy}">Your data</a>
+            <!--/* Da anonimi l'informativa, che e' pubblica: «I tuoi dati» portava a /privacy, autenticata, cioe'
+                 di nuovo alla pagina di accesso da cui si partiva - sulla pagina dove chi si registra cerca che
+                 cosa succede ai suoi dati di salute (taglio 10, D15). */-->
+            <a th:if="${#authorization.expression('isAuthenticated()')}" th:href="@{/privacy}"
+               th:text="#{footer.privacy}">Your data</a>
+            <a th:unless="${#authorization.expression('isAuthenticated()')}" th:href="@{/privacy-policy}"
+               th:text="#{footer.privacyNotice}">Privacy notice</a>
             <!--/* Shown only when an address is configured: a "Support" link that opens a mail
                  client addressed to nobody is worse than no link. */-->
             <a th:if="${supportEmail}" th:href="'mailto:' + ${supportEmail}"

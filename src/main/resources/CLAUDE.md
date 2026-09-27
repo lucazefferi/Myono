@@ -354,7 +354,14 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   guarda **la forma prima del numero**, perché il convertitore dei decimali registrato per ogni modulo legge
   anche «٦٢», «6.25e1» e «+62», che il campo ferma. E **un campo dentro una piega chiusa non porta
   `pattern`** (i km, dentro «Cosa alleni?»): il browser lo rifiuterebbe senza poterlo mostrare
-  (`src/main/resources/templates/CLAUDE.md`); lo rifiuta il server, che riapre la piega con il testo scritto.
+  (`src/main/resources/templates/CLAUDE.md`); lo rifiuta il server, che riapre la piega con il testo scritto. **E
+  nemmeno `min`, `max`, `step` o `type="number"`, e vale per tutto quello che si chiude o si nasconde** (taglio 10,
+  27/09): il peso target dentro l'area chiusa della configurazione, e sedute, anni e km in una riga che il foglio di
+  stile nasconde - un campo numerico ha sempre uno step, e «2,5» anni in una riga nascosta fermavano «Avanti» senza
+  una parola. Di testo con `inputmode`, solo `maxlength`; il server rifiuta con la frase, e solo le righe che
+  salva (una disciplina non spuntata non rifiuta niente). **E la configurazione guidata** prende la virgola dal
+  taglio 10 (D6): peso, altezza e circonferenze con la lettura del profilo (`ProfileController.readFields`), peso
+  target e km con la forma di `/goals`.
 
 **Un foglio a passi e' un foglio solo, completo nel markup.** Il primo e' «Fissa una gara o un
 evento» (`fragments/athlete-events :: eventSheet`, 25/09): tre `fieldset.event-step`, un modulo, due

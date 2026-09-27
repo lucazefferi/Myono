@@ -12,9 +12,8 @@
   to be nowhere in the setup at all, which is how three fields that feed the body-fat estimate stayed
   empty forever.
 
-  Same form object and same service as /profile, so the rules are defined once. The fields not shown here
-  keep the values they already had - see the seeding in OnboardingController, which is what stops a
-  second run through the setup from erasing them.
+  Same reading and same service as /profile, so the rules are defined once. The step writes the fields it
+  shows and no other (OnboardingController.BODY_FIELDS), so a second run through the setup erases nothing.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -44,46 +43,64 @@
                 <span th:text="#{onboarding.required.legend}">Required to continue.</span>
             </p>
 
-            <form th:action="@{/welcome/body}" th:object="${bodyForm}" method="post">
+            <!--/*
+              I campi si scrivono dalla mappa bodyTyped e non con th:field (taglio 10, D6): il valore e' quello
+              che si legge - «62,5» e non «62.50» - e dopo un rifiuto quello scritto; la frase di ogni campo sta
+              sotto di lui (bodyErrors), con data-arrive-here, e la pagina ci arriva (D7).
+            */-->
+            <form th:action="@{/welcome/body}" method="post" data-send-once>
                 <label for="displayName">
                     <span th:text="#{field.displayName}">Display name</span>
                     <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                 </label>
-                <input th:maxlength="${T(app.hybrx.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName" th:field="*{displayName}" required>
-                <div class="field-error" th:if="${#fields.hasErrors('displayName')}"
-                     th:errors="*{displayName}"></div>
+                <input th:maxlength="${T(app.hybrx.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName"
+                       name="displayName" th:value="${bodyTyped['displayName']}" required>
+                <p class="field-error" data-arrive-here th:if="${bodyErrors['displayName']}"
+                   th:text="#{${bodyErrors['displayName']}}">Write your name.</p>
 
                 <!--/* required on the four the setup insists on, so the browser says so before the
                      round trip. The server refuses them as well: a required attribute is a courtesy,
-                     not a rule - it is absent from any request made by hand. */-->
+                     not a rule - it is absent from any request made by hand. The max is the newest date the
+                     service accepts (D14), with its sentence for the script. */-->
                 <label for="birthDate">
                     <span th:text="#{field.birthDate}">Date of birth</span>
                     <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                 </label>
-                <input type="date" id="birthDate" th:field="*{birthDate}" required>
-                <div class="field-error" th:if="${#fields.hasErrors('birthDate')}"
-                     th:errors="*{birthDate}"></div>
+                <input type="date" id="birthDate" name="birthDate" th:value="${bodyTyped['birthDate']}" required
+                       th:max="${latestBirthDate}"
+                       th:attr="data-invalid-message=#{validation.birthDate.tooYoung}">
+                <p class="field-error" data-arrive-here th:if="${bodyErrors['birthDate']}"
+                   th:text="#{${bodyErrors['birthDate']}}">You must be at least 16.</p>
                 <!--/* The age is never asked. It is the birth date and today, which means it is right
                      next year too - and a stored age is wrong within twelve months of being typed. */-->
                 <p class="muted" th:text="#{onboarding.body.ageHint}">
                     Your age comes from this, so it stays right.
                 </p>
 
+                <!--/* Di testo, con la virgola: in un campo numerico Chromium in italiano perdeva la virgola, e
+                     «39,5» si salvava 395 kg, nel profilo e come pesata di oggi (taglio 10, D6). La forma e' quella
+                     del server, e la frase del server nel title per lo script. */-->
                 <label for="weightKg">
                     <span th:text="#{field.weight}">Weight (kg)</span>
                     <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                 </label>
-                <input type="number" step="0.1" id="weightKg" th:field="*{weightKg}" required>
-                <div class="field-error" th:if="${#fields.hasErrors('weightKg')}"
-                     th:errors="*{weightKg}"></div>
+                <input type="text" inputmode="decimal" autocomplete="off" id="weightKg" name="weightKg"
+                       th:pattern="${T(app.hybrx.dto.BodyWeightField).PATTERN}"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_WEIGHT}"
+                       th:title="#{profile.error.unreadable}" th:value="${bodyTyped['weightKg']}" required>
+                <p class="field-error" data-arrive-here th:if="${bodyErrors['weightKg']}"
+                   th:text="#{${bodyErrors['weightKg']}}">Write a number like 62,5.</p>
 
                 <label for="heightCm">
                     <span th:text="#{field.height}">Height (cm)</span>
                     <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                 </label>
-                <input type="number" step="0.1" id="heightCm" th:field="*{heightCm}" required>
-                <div class="field-error" th:if="${#fields.hasErrors('heightCm')}"
-                     th:errors="*{heightCm}"></div>
+                <input type="text" inputmode="decimal" autocomplete="off" id="heightCm" name="heightCm"
+                       th:pattern="${T(app.hybrx.dto.BodyMeasureField).HEIGHT}"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_MEASURE}"
+                       th:title="#{profile.error.unreadable.height}" th:value="${bodyTyped['heightCm']}" required>
+                <p class="field-error" data-arrive-here th:if="${bodyErrors['heightCm']}"
+                   th:text="#{${bodyErrors['heightCm']}}">Write a number like 168,5.</p>
 
                 <!--/* Radios rather than a select, as on the profile page: two options both worth
                      seeing, and a group that works without opening anything. */-->
@@ -93,11 +110,13 @@
                 </label>
                 <div class="pick-row">
                     <label class="pick" th:each="option : ${sexes}">
-                        <input type="radio" th:field="*{sex}" th:value="${option.id()}" required>
+                        <input type="radio" name="sex" th:value="${option.id()}"
+                               th:checked="${bodyTyped['sex'] == option.id()}" required>
                         <span th:text="#{'sex.' + ${option.messageSuffix()}}">Male</span>
                     </label>
                 </div>
-                <div class="field-error" th:if="${#fields.hasErrors('sex')}" th:errors="*{sex}"></div>
+                <p class="field-error" data-arrive-here th:if="${bodyErrors['sex']}"
+                   th:text="#{${bodyErrors['sex']}}">Choose one.</p>
                 <p class="muted" th:text="#{profile.sexHint}">Used by the formulas, nothing else.</p>
 
                 <!--/* Che atleta e'. Qui e non su una schermata sua: e' una domanda sola con un
@@ -108,9 +127,10 @@
                     <span th:text="#{field.athleteType}">What kind of athlete</span>
                     <span class="field-optional" th:text="#{onboarding.optional.mark}">optional</span>
                 </label>
-                <select id="athleteType" th:field="*{athleteType}">
+                <select id="athleteType" name="athleteType">
                     <option value="" th:text="#{field.athleteType.unset}">Not stated</option>
                     <option th:each="option : ${athleteTypes}" th:value="${option.id()}"
+                            th:selected="${bodyTyped['athleteType'] == option.id()}"
                             th:text="#{'athleteType.' + ${option.messageSuffix()}}">Hybrid</option>
                 </select>
                 <p class="muted" th:text="#{profile.athleteTypeHint}">
@@ -121,21 +141,27 @@
                     <span th:text="#{field.lifestyle}">Lifestyle</span>
                     <span class="field-optional" th:text="#{onboarding.optional.mark}">optional</span>
                 </label>
-                <select id="lifestyle" th:field="*{lifestyle}">
+                <select id="lifestyle" name="lifestyle">
                     <option value="" th:text="#{field.lifestyle.unset}">Not stated</option>
                     <option th:each="option : ${lifestyles}" th:value="${option.id()}"
+                            th:selected="${bodyTyped['lifestyle'] == option.id()}"
                             th:text="#{'lifestyle.' + ${option.messageSuffix()}}">Active</option>
                 </select>
 
                 <!--/* Optional, and said so: an athlete who has never had it measured should skip this
-                     rather than invent a number the training load would then be computed from. */-->
+                     rather than invent a number the training load would then be computed from. Text, a whole
+                     number: in a number field «187,5» was 1875 (the profile's rule, MAX_HR_PATTERN). */-->
                 <label for="maxHr">
                     <span th:text="#{field.maxHr}">Max heart rate (bpm)</span>
                     <span class="field-optional" th:text="#{onboarding.optional.mark}">optional</span>
                 </label>
-                <input type="number" id="maxHr" th:field="*{maxHr}">
+                <input type="text" inputmode="numeric" autocomplete="off" id="maxHr" name="maxHr"
+                       th:pattern="${T(app.hybrx.controller.ProfileController).MAX_HR_PATTERN}"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).HEART_RATE}"
+                       th:title="#{profile.error.wholeNumber}" th:value="${bodyTyped['maxHr']}">
                 <p class="muted" th:text="#{profile.maxHrHint}">Leave empty to estimate it as 220 − age.</p>
-                <div class="field-error" th:if="${#fields.hasErrors('maxHr')}" th:errors="*{maxHr}"></div>
+                <p class="field-error" data-arrive-here th:if="${bodyErrors['maxHr']}"
+                   th:text="#{${bodyErrors['maxHr']}}">Between 100 and 230.</p>
 
                 <button class="btn btn-primary btn-block mt-24" type="submit"
                         th:text="#{onboarding.next}">Continue</button>

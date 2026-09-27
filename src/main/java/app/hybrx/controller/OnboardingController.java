@@ -46,8 +46,8 @@ import app.hybrx.service.UserService;
 import app.hybrx.service.strava.StravaProperties;
 
 /**
- * The guided setup: eight questions, in the order in which the answers become useful, ending with the
- * week of training they are all for.
+ * The guided setup: nine questions, in the order in which the answers become useful, with the week of
+ * training they are all for after the goals.
  *
  * <p>Every screen is a real page with a real form. No wizard state in the session, no step counter in
  * a hidden field: where the athlete is comes from the URL, and what to ask next is derived from what
@@ -66,10 +66,10 @@ import app.hybrx.service.strava.StravaProperties;
  * that, a screen that asks for four of the profile's fifteen fields would write null over the other
  * eleven — which is how a "guided setup" run twice could quietly erase a maximum heart rate.
  *
- * <p>Three ways off a screen, and they are three different intentions: <b>Continue</b> answers,
- * <b>skip this step</b> moves on and leaves the setup running, and <b>I'll do this later</b> closes the
- * setup altogether. Only the first two exist on the required steps, and there the form refuses an empty
- * answer — see {@link OnboardingService#hasEssentials}.
+ * <p>Three ways off a screen, and none of them leaves the setup half done (DECISIONI 30/08): <b>Avanti</b>
+ * answers, <b>Lo inserisco dopo</b> moves on and leaves the setup running, <b>Indietro</b> goes back a step.
+ * The required steps have no «dopo», and there the form refuses an empty answer — see
+ * {@link OnboardingService#hasEssentials}. Only the last screen closes the setup.
  */
 @Controller
 public class OnboardingController {
@@ -109,12 +109,14 @@ public class OnboardingController {
     private final MemoryService memory;
     private final PhotoUploadLimit photoLimit;
     private final PhotoIntake intake;
+    /** The scales of {@link ProfileForm}, asked of the body's numbers after their shape was read (D6). */
+    private final jakarta.validation.Validator validator;
 
     public OnboardingController(OnboardingService onboarding, UserService users,
             CurrentUserProvider currentUser, CurrentAthlete athlete, StravaProperties strava,
             LocaleResolver locales, GoalTextReader goalReader, ProfilePhotoService photos,
             PlanProposalService proposals, GymPlanWriter gymWriter, MemoryService memory,
-            PhotoUploadLimit photoLimit, PhotoIntake intake) {
+            PhotoUploadLimit photoLimit, PhotoIntake intake, jakarta.validation.Validator validator) {
         this.onboarding = onboarding;
         this.users = users;
         this.currentUser = currentUser;
@@ -128,7 +130,19 @@ public class OnboardingController {
         this.memory = memory;
         this.photoLimit = photoLimit;
         this.intake = intake;
+        this.validator = validator;
     }
+
+    /**
+     * What «Parlami di te» sends and writes: the four essentials, the name, and the three optional answers.
+     * Only these: a step writes what it asked (taglio 10, D5), and a field it did not send is not erased.
+     */
+    static final List<String> BODY_FIELDS = List.of("displayName", "birthDate", "weightKg", "heightCm", "sex",
+            "athleteType", "lifestyle", "maxHr");
+
+    /** The constraints of {@link ProfileForm} the body answers to; the sixteen years are the service's. */
+    private static final List<String> BODY_CHECKED = List.of("displayName", "birthDate", "weightKg", "heightCm",
+            "maxHr");
 
     /**
      * The two forms, seeded from what is already stored, before any request binds over them.
@@ -179,54 +193,84 @@ public class OnboardingController {
     }
 
     /**
-     * The body figures, saved through the same form and service the profile page uses.
+     * The body figures, saved through the same reading and the same service the profile page uses.
      *
      * <p>Four of them are refused when empty: the birth date, the weight, the height and the sex. Every
      * estimate in the application reads them, and the plan this setup ends with cannot be shaped without
      * them — so this is the one screen that insists, and it says so in the field that is missing rather
      * than in a sentence at the top.
      *
-     * <p>The profile page stays permissive on purpose. There, clearing a field is an athlete editing
-     * their own record; here it is a question going unanswered on the way to a plan.
+     * <p><b>The fields arrive as text</b> (taglio 10, D6, 27/09): in a number field Chromium in Italian lost
+     * the comma, and «39,5» was saved as 395 kg, in the profile and as today's weigh-in. The shape is read
+     * before the number ({@code ProfileController.readFields}, the profile's reading), and what cannot be read
+     * comes back in its field as typed, with the sentence under it. The sixteen years are the service's rule
+     * ({@code UserService.ageRefusal}, on the service's day), said under the date: they were an annotation
+     * whose error no template drew, and «Avanti» brought the screen back with nothing to read (D5).
      *
-     * <p>On a validation error the step is re-rendered with what they typed still in the fields. The
-     * alternative — bouncing to the next question and losing it — would teach an athlete that this
-     * form eats input, on their first two minutes with the application.
+     * <p>On a refusal the step is re-rendered with what they typed still in the fields. The alternative —
+     * bouncing to the next question and losing it — would teach an athlete that this form eats input, on
+     * their first two minutes with the application.
      */
     @PostMapping("/welcome/body")
-    public String saveBody(@Valid @ModelAttribute("bodyForm") ProfileForm form, BindingResult errors,
-            HttpServletRequest request, HttpServletResponse response, Model model) {
+    public String saveBody(@RequestParam Map<String, String> typed, HttpServletRequest request,
+            HttpServletResponse response, Model model) {
 
         CurrentUser user = currentUser.get();
+        ProfileForm form = bodyForm();
+        Map<String, String> errors = ProfileController.readFields(BODY_FIELDS, BODY_CHECKED, typed, form, validator);
         requireEssentials(form, errors);
-        if (errors.hasErrors()) {
-            return render(OnboardingStep.BODY, model);
+        if (!errors.containsKey("birthDate") && users.ageRefusal(form.getBirthDate()) != null) {
+            errors.put("birthDate", users.ageRefusal(form.getBirthDate()));
         }
-        users.updateProfile(user.id(), form);
-        // The language can be part of this form, and applying it only at the next login would make the
-        // rest of the setup answer in the language they just stopped using.
+        String refused = errors.isEmpty() ? users.updateProfile(user.id(), form, BODY_FIELDS) : null;
+        if (refused != null) {
+            errors.put("birthDate", refused);
+        }
+        if (!errors.isEmpty()) {
+            return refuseBody(OnboardingStep.BODY, BODY_FIELDS, typed, errors, model);
+        }
+        // The stored language, applied: the rest of the setup answers in the language of the account.
         locales.setLocale(request, response, users.getPreferredLanguage(user.id()).toLocale());
         return forward(user.id(), OnboardingStep.BODY);
     }
 
     /**
-     * The three circumferences, on the same form and through the same service.
+     * The three circumferences, through the same reading and the same service.
      *
      * <p>Optional, all of them, and the screen says what they buy: a body-fat percentage, which is a
-     * different figure from the BMI the height and weight already give. Nothing is refused here — an
-     * athlete who fills in the waist and not the neck has given us a measurement to keep and one
-     * question still open, which is a better outcome than an error page.
+     * different figure from the BMI the height and weight already give. An empty field is not refused - an
+     * athlete who fills in the waist and not the neck has given us a measurement to keep and one question
+     * still open. What cannot be read as a measurement comes back as typed (D6).
+     *
+     * <p><b>Only the measures are written</b> (taglio 10, D5 with critica del server E6): the step bound the
+     * whole seeded form and wrote it all, so a {@code POST /welcome/shape} written by hand with a birth date
+     * wrote the date. The hip only where it is asked, or a man's step would write it empty.
      */
     @PostMapping("/welcome/shape")
-    public String saveShape(@Valid @ModelAttribute("bodyForm") ProfileForm form, BindingResult errors,
-            Model model) {
-
+    public String saveShape(@RequestParam Map<String, String> typed, Model model) {
         UUID userId = currentUser.get().id();
-        if (errors.hasErrors()) {
-            return render(OnboardingStep.SHAPE, model);
+        List<String> fields = users.getProfile(userId).sex() == Sex.FEMALE
+                ? List.of("neckCm", "waistCm", "hipCm") : List.of("neckCm", "waistCm");
+        ProfileForm form = bodyForm();
+        Map<String, String> errors = ProfileController.readFields(fields, fields, typed, form, validator);
+        if (!errors.isEmpty()) {
+            return refuseBody(OnboardingStep.SHAPE, fields, typed, errors, model);
         }
-        users.updateProfile(userId, form);
+        users.updateProfile(userId, form, fields);
         return forward(userId, OnboardingStep.SHAPE);
+    }
+
+    /** The body or measures step again, with what was typed in its fields and each sentence under its own. */
+    private String refuseBody(OnboardingStep step, List<String> fields, Map<String, String> typed,
+            Map<String, String> errors, Model model) {
+        Map<String, String> shown = new java.util.HashMap<>(
+                ProfileController.asTyped(bodyForm(), org.springframework.context.i18n.LocaleContextHolder.getLocale()));
+        for (String field : fields) {
+            shown.put(field, typed.get(field));
+        }
+        model.addAttribute("bodyTyped", shown);
+        model.addAttribute("bodyErrors", errors);
+        return render(step, model);
     }
 
     /**
@@ -241,19 +285,21 @@ public class OnboardingController {
      * answer here is what produces a plan with nothing in it two screens later.
      */
     @PostMapping("/welcome/sports")
-    public String saveSports(@ModelAttribute("goalsForm") GoalsForm form, Model model) {
+    public String saveSports(@ModelAttribute("goalsForm") GoalsForm form, BindingResult binding,
+            @RequestParam Map<String, String> typed, Model model) {
         if (form.selectedDisciplines().isEmpty()) {
             model.addAttribute("goalsForm", form.complete());
             model.addAttribute("errorKey", "onboarding.sports.error.none");
             return render(OnboardingStep.SPORTS, model);
         }
-        return saveGoalsForm(OnboardingStep.SPORTS, form, model);
+        return saveGoalsForm(OnboardingStep.SPORTS, form, binding, typed, model);
     }
 
     /** What they are training for, and a target weight if they have one. Same form, other half. */
     @PostMapping("/welcome/goals")
-    public String saveGoals(@ModelAttribute("goalsForm") GoalsForm form, Model model) {
-        return saveGoalsForm(OnboardingStep.GOALS, form, model);
+    public String saveGoals(@ModelAttribute("goalsForm") GoalsForm form, BindingResult binding,
+            @RequestParam Map<String, String> typed, Model model) {
+        return saveGoalsForm(OnboardingStep.GOALS, form, binding, typed, model);
     }
 
     /**
@@ -268,8 +314,8 @@ public class OnboardingController {
      * <p>It costs one interaction from their daily allowance, as every call to the model does.
      */
     @PostMapping("/welcome/goals/read")
-    public String readGoalText(@ModelAttribute("goalsForm") GoalsForm form,
-            @RequestParam(required = false) String goalText, Model model) {
+    public String readGoalText(@ModelAttribute("goalsForm") GoalsForm form, BindingResult binding,
+            @RequestParam(required = false) String goalText, @RequestParam Map<String, String> typed, Model model) {
 
         UUID userId = currentUser.get().id();
         GoalTextReader.Reading reading = goalReader.read(userId, goalText);
@@ -287,6 +333,12 @@ public class OnboardingController {
             model.addAttribute("suggested", reading.goals());
         }
         model.addAttribute("goalsForm", rebuilt);
+        // The target weight as typed: nothing is saved by a reading, and a number the binder could not read
+        // (the BindingResult above keeps it from being a 400) goes back into its field as it was.
+        String target = typed.get("targetWeightKg");
+        if (target != null && !target.isBlank()) {
+            model.addAttribute("goalsTyped", Map.of("targetWeightKg", app.hybrx.dto.BodyWeightField.forTheFlash(target)));
+        }
         return render(OnboardingStep.GOALS, model);
     }
 
@@ -304,15 +356,24 @@ public class OnboardingController {
      * mechanical, visible while typing, and never a surprise. It costs no interaction of its own to
      * decide: an AI that separated the facts would be a call spent on punctuation.
      *
-     * <p>Each note goes through {@link MemoryService}, which embeds it so the coach can recall it, and
-     * which has its own rules about how many and how long. A line it refuses is reported and the rest
-     * are still kept: losing four notes because the fifth was too long would be the worst of both.
+     * <p>Each note goes through {@link MemoryService}, which embeds it so the coach can recall it - one
+     * interaction from the day's allowance and one of the ten a minute, for every line - and which has its
+     * own rules about how many and how long. <b>Every line is kept or comes back</b> (taglio 10, D10, 27/09):
+     * the lines it refuses, and those past the tenth, go back into the box with the first reason, and the
+     * others are kept. Until then a refused line vanished whenever another had been kept, and past the tenth
+     * they were dropped without a word. The ten of a screenful meet the ten a minute of the limiter: a week
+     * asked for in the minute before leaves room for nine, and the tenth comes back with «Una alla volta».
+     *
+     * <p>Post/Redirect/Get, like the photo: a page rendered on the POST would be reloaded with the whole
+     * text again, and the notes already kept would be saved - and paid for - a second time (critica del
+     * server, E10). What comes back travels in the flash, cut where the box stops.
      */
     @PostMapping("/welcome/notes")
-    public String saveNotes(@RequestParam(required = false) String notes, Model model) {
+    public String saveNotes(@RequestParam(required = false) String notes, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         String refusal = null;
         int kept = 0;
+        List<String> back = new java.util.ArrayList<>();
 
         // Tagliate dove la pagina smette di lasciar scrivere: una richiesta scritta a mano non fa
         // spezzare in righe un testo di qualunque lunghezza.
@@ -322,22 +383,25 @@ public class OnboardingController {
                 continue;
             }
             if (kept >= MOST_NOTES) {
-                break;
+                back.add(line.strip());
+                refusal = refusal == null ? "onboarding.notes.tooMany" : refusal;
+                continue;
             }
             String problem = memory.addNote(userId, line.strip());
             if (problem == null) {
                 kept++;
-            } else if (refusal == null) {
-                refusal = problem;
+            } else {
+                back.add(line.strip());
+                refusal = refusal == null ? problem : refusal;
             }
         }
 
-        if (kept == 0 && refusal != null) {
-            // Nothing was kept and there is a reason. Their text stays in the box: it is theirs, and
+        if (!back.isEmpty()) {
+            // The lines that did not become notes, in the box again, with the reason: they are theirs, and
             // the reason is usually one they can act on - too long, too many, one moment please.
-            model.addAttribute("notesText", notes);
-            model.addAttribute("errorKey", refusal);
-            return render(OnboardingStep.NOTES, model);
+            redirect.addFlashAttribute("notesText", TextLimits.clip(String.join("\n", back), TextLimits.ONBOARDING_NOTES));
+            redirect.addFlashAttribute("errorKey", refusal);
+            return "redirect:/welcome/" + OnboardingStep.NOTES.id();
         }
         return forward(userId, OnboardingStep.NOTES);
     }
@@ -451,12 +515,12 @@ public class OnboardingController {
     }
 
     /**
-     * "Skip this step" — move on, and leave the setup running.
+     * «Lo inserisco dopo» — move on, and leave the setup running.
      *
-     * <p>Different from the "later" at the bottom of the screen, which closes the setup altogether.
-     * Davide's request was for optional questions to carry an "I'll add it later" that does not cost the
-     * athlete the rest of the walk, and this is it: one handler, because every optional step means the
-     * same thing by it.
+     * <p>It writes nothing, and it does not close the setup: nothing on the walk does but the last screen
+     * (DECISIONI 30/08). Davide's request was for optional questions to carry an "I'll add it later" that
+     * does not cost the athlete the rest of the walk, and this is it: one handler, because every optional
+     * step means the same thing by it.
      *
      * <p>Required steps have no skip button on them. One arriving anyway — a stale page, a hand-made
      * request — meets the same gate as everything else and comes back to the question.
@@ -470,10 +534,10 @@ public class OnboardingController {
     }
 
     /**
-     * Finished, or "later" — the same thing to the database, on purpose.
+     * Finished: the last screen's way out, and the only way the setup closes.
      *
-     * <p>Both mean "do not put this in front of me again". What is still missing keeps being said by
-     * the setup banners, which say it in place and without blocking anything.
+     * <p>It means "do not put this in front of me again", whatever was skipped on the way. What is still
+     * missing keeps being said by the setup banners, which say it in place and without blocking anything.
      *
      * @param to where to land, matched against {@link #EXITS} because a path from a request is the
      *     shape of an open redirect
@@ -496,9 +560,10 @@ public class OnboardingController {
      *
      * <p>Il controllo su null non e' una cautela di stile: {@code EXITS} e' una {@code List.of}, e
      * {@code contains(null)} su una lista immutabile del JDK lancia NullPointerException invece di
-     * rispondere false. Il bottone "esci dalla configurazione" non manda nessun {@code to} - non ha
-     * un posto preferito dove andare - quindi ogni singola pressione finiva in una pagina di errore.
-     * Segnalato cosi': <i>"il tasto esci dalla configurazione mi porta su una pagina di errore"</i>.
+     * rispondere false. Il bottone che usciva dalla configurazione non mandava nessun {@code to} - non
+     * aveva un posto preferito dove andare - quindi ogni singola pressione finiva in una pagina di errore.
+     * Segnalato cosi': <i>"il tasto esci dalla configurazione mi porta su una pagina di errore"</i>. Oggi
+     * «Vai alla home» dell'ultima schermata fa lo stesso.
      *
      * <p>Un metodo suo perche' cosi' e' verificabile senza montare il controller, ed e' la stessa
      * ragione per cui il difetto era invisibile: era un'espressione dentro a un return.
@@ -510,21 +575,118 @@ public class OnboardingController {
         return to != null && EXITS.contains(to) ? to : "/dashboard";
     }
 
-    /** Saves whichever half of the goals form was posted, then moves to the next open question. */
-    private String saveGoalsForm(OnboardingStep step, GoalsForm form, Model model) {
+    /**
+     * Saves whichever half of the goals form was posted, then moves to the next open question.
+     *
+     * <p><b>The numbers are read as typed first</b> (taglio 10, D6, 27/09), as {@code GoalsController.save}
+     * does: the target weight with {@link app.hybrx.dto.BodyWeightField}, and for each discipline <b>that is
+     * ticked</b> the sessions, the kilometres and the years. They are text fields with no constraint the browser
+     * can check - they sit in rows the page can hide, and a hidden invalid field stops «Avanti» without a word
+     * (critica della pagina, E1 and E2) - so the server refuses what it cannot read, with the sentence and the
+     * text back in its field, bound to the discipline and not to the index. Twenty-two sessions are refused, not
+     * turned into «not said» ({@code DisciplineChoice.within}, which is silent). An unticked row is not stored
+     * and not shown, so nothing typed in it can refuse the step (E3).
+     */
+    private String saveGoalsForm(OnboardingStep step, GoalsForm form, BindingResult binding,
+            Map<String, String> typed, Model model) {
         UUID userId = currentUser.get().id();
-        // La pagina degli sport chiede il livello: li' svuotarlo lo svuota (scan S-148).
-        String refusal = users.updateGoals(userId, form, step == OnboardingStep.SPORTS
-                ? app.hybrx.dto.AthleteDiscipline.Asked.LEVEL : app.hybrx.dto.AthleteDiscipline.Asked.NOTHING);
+        Map<String, String> kept = new LinkedHashMap<>();
+        Map<String, String> errors = new LinkedHashMap<>();
+        String refusal = readTheNumbers(typed, binding, kept, errors);
+        if (refusal == null) {
+            // La pagina degli sport chiede il livello: li' svuotarlo lo svuota (scan S-148).
+            refusal = users.updateGoals(userId, form, step == OnboardingStep.SPORTS
+                    ? app.hybrx.dto.AthleteDiscipline.Asked.LEVEL : app.hybrx.dto.AthleteDiscipline.Asked.NOTHING);
+        }
         if (refusal != null) {
             // Rebuilt rather than re-rendered as it arrived: Spring grows a posted list to reach
             // whichever indices it names, so the object can have holes in it. Same reasoning, and the
             // same past 500, as the goals page.
             model.addAttribute("goalsForm", form.complete());
             model.addAttribute("errorKey", refusal);
+            model.addAttribute("goalsTyped", kept);
+            model.addAttribute("goalsErrors", errors);
+            if (typed.get("targetWeightKg") != null && !typed.get("targetWeightKg").isBlank()) {
+                kept.putIfAbsent("targetWeightKg", app.hybrx.dto.BodyWeightField.forTheFlash(typed.get("targetWeightKg")));
+            }
             return render(step, model);
         }
         return forward(userId, step);
+    }
+
+    /**
+     * A discipline's number field, with its index as the binder reads it - any index, the zeros in front
+     * ignored: the binder reads {@code disciplines[001]} as row 1 (verifica del server del taglio 6, M1).
+     */
+    private static final java.util.regex.Pattern DISCIPLINE_NUMBER =
+            java.util.regex.Pattern.compile("disciplines\\[0*(\\d+)]\\.(weeklySessions|weeklyKm|yearsTraining)");
+
+    /** A discipline's field of any kind, for a binding error: which row it belongs to. */
+    private static final java.util.regex.Pattern DISCIPLINE_FIELD =
+            java.util.regex.Pattern.compile("disciplines\\[0*(\\d+)]\\..*");
+
+    /**
+     * The numbers of the goals form as they were typed: the refusal's key, or null. What cannot be read is
+     * kept in {@code kept} and its sentence in {@code errors}, both by name - {@code targetWeightKg}, or the
+     * discipline's sport and the field ({@code RUNNING.weeklyKm}) - for the page to put back where it was.
+     */
+    private static String readTheNumbers(Map<String, String> typed, BindingResult binding,
+            Map<String, String> kept, Map<String, String> errors) {
+        String target = typed.get("targetWeightKg");
+        if (app.hybrx.dto.BodyWeightField.unreadable(target)) {
+            kept.put("targetWeightKg", app.hybrx.dto.BodyWeightField.forTheFlash(target));
+            errors.put("targetWeightKg", "goals.error.targetWeightInvalid");
+        }
+        Set<String> ticked = new LinkedHashSet<>();
+        typed.forEach((name, value) -> {
+            java.util.regex.Matcher row = java.util.regex.Pattern.compile("disciplines\\[0*(\\d+)]\\.selected")
+                    .matcher(name);
+            if (row.matches() && "true".equals(value)) {
+                ticked.add(row.group(1));
+            }
+        });
+        Set<String> read = new LinkedHashSet<>();
+        typed.forEach((name, value) -> {
+            java.util.regex.Matcher number = DISCIPLINE_NUMBER.matcher(name);
+            if (!number.matches() || !ticked.contains(number.group(1))) {
+                return;
+            }
+            read.add(name);
+            String field = number.group(2);
+            String key = switch (field) {
+                case "weeklySessions" -> wholeUpTo(value, 21) ? null : "onboarding.sports.error.sessions";
+                case "yearsTraining" -> wholeUpTo(value, 80) ? null : "onboarding.sports.error.years";
+                default -> app.hybrx.dto.DisciplineChoice.unreadableKm(value) ? "goals.error.kmInvalid" : null;
+            };
+            if (key != null) {
+                String sport = typed.getOrDefault("disciplines[" + number.group(1) + "].sport", "");
+                kept.put(sport + "." + field, value.length() > TextLimits.WEEKLY_KM + 1
+                        ? value.substring(0, TextLimits.WEEKLY_KM + 1) : value);
+                errors.put(sport + "." + field, key);
+            }
+        });
+        if (!errors.isEmpty()) {
+            return errors.values().iterator().next();
+        }
+        // A binding error the reading above does not explain - a hidden field written by hand - refuses the form
+        // rather than writing a half of it. One in a row that is not ticked is nothing: that row is not stored.
+        for (org.springframework.validation.FieldError wrong : binding.getFieldErrors()) {
+            java.util.regex.Matcher row = DISCIPLINE_FIELD.matcher(wrong.getField());
+            boolean untickedRow = row.matches() && !ticked.contains(row.group(1));
+            if (!untickedRow && !read.contains(wrong.getField())) {
+                return "goals.error.unreadable";
+            }
+        }
+        return null;
+    }
+
+    /** Empty (not said), or a whole number from 0 to {@code most}, as typed: «3», not «3,5» nor «22» for 21. */
+    private static boolean wholeUpTo(String typed, int most) {
+        if (typed == null || typed.isBlank()) {
+            return true;
+        }
+        String text = typed.strip();
+        return text.matches("[0-9]{1," + TextLimits.WHOLE_COUNT + "}") && Integer.parseInt(text) <= most;
     }
 
     /**
@@ -532,20 +694,21 @@ public class OnboardingController {
      *
      * <p>Field by field rather than one message at the top, because "fill in the required fields" on a
      * form with eight of them is a puzzle. The rule itself lives in {@link OnboardingService} for the
-     * gate; what is here is which field to attach the complaint to.
+     * gate; what is here is which field to attach the complaint to. A field already refused for its shape
+     * keeps that sentence: «Scrivi il peso come 62,5» says more than «Inserisci il peso».
      */
-    private static void requireEssentials(ProfileForm form, BindingResult errors) {
+    private static void requireEssentials(ProfileForm form, Map<String, String> errors) {
         if (form.getBirthDate() == null) {
-            errors.rejectValue("birthDate", "validation.birthDate.required", "Required");
+            errors.putIfAbsent("birthDate", "validation.birthDate.required");
         }
         if (form.getWeightKg() == null) {
-            errors.rejectValue("weightKg", "validation.weight.required", "Required");
+            errors.putIfAbsent("weightKg", "validation.weight.required");
         }
         if (form.getHeightCm() == null) {
-            errors.rejectValue("heightCm", "validation.height.required", "Required");
+            errors.putIfAbsent("heightCm", "validation.height.required");
         }
         if (form.getSex() == null || form.getSex().isBlank()) {
-            errors.rejectValue("sex", "validation.sex.required", "Required");
+            errors.putIfAbsent("sex", "validation.sex.required");
         }
     }
 
@@ -609,6 +772,26 @@ public class OnboardingController {
         // invece di essere disegnato e non fare niente.
         model.addAttribute("previousStepId", onboarding.previousBefore(userId, step)
                 .map(OnboardingStep::id).orElse(null));
+        // The two questions that cannot be left, by name, for the welcome: «le prime due» was false - the
+        // second is the optional measures, the required ones are the first and the third (taglio 10, D12).
+        model.addAttribute("requiredSteps", progress.stream().map(OnboardingService.StepState::step)
+                .filter(OnboardingStep::required).map(OnboardingStep::id).toList());
+        // The fields of the body and the measures as they are written: «62,5», not «62.50» - and after a
+        // refusal as they were typed (refuseBody). The newest birth date the service accepts, for the max.
+        if (!model.containsAttribute("bodyTyped") && model.getAttribute("bodyForm") instanceof ProfileForm seeded) {
+            model.addAttribute("bodyTyped", ProfileController.asTyped(seeded,
+                    org.springframework.context.i18n.LocaleContextHolder.getLocale()));
+        }
+        if (!model.containsAttribute("bodyErrors")) {
+            model.addAttribute("bodyErrors", Map.of());
+        }
+        model.addAttribute("latestBirthDate", users.latestBirthDate());
+        if (!model.containsAttribute("goalsTyped")) {
+            model.addAttribute("goalsTyped", Map.of());
+        }
+        if (!model.containsAttribute("goalsErrors")) {
+            model.addAttribute("goalsErrors", Map.of());
+        }
 
         var profile = users.getProfile(userId);
         model.addAttribute("profile", profile);
@@ -678,6 +861,14 @@ public class OnboardingController {
         }
         if (model.getAttribute("goalsForm") instanceof GoalsForm form) {
             form.selected().forEach(goal -> open.add(goal.category().messageSuffix()));
+            // The target weight is an answer too, and it sits inside the weight area: a target stored, or
+            // one refused and put back as typed, keeps that area open - closed, the refusal would be under a
+            // fold, and the field that holds it hidden (taglio 10, critica della pagina E1).
+            boolean targetTyped = model.getAttribute("goalsTyped") instanceof Map<?, ?> typed
+                    && typed.get("targetWeightKg") != null;
+            if (form.getTargetWeightKg() != null || targetTyped) {
+                open.add(AthleteGoal.Category.WEIGHT.messageSuffix());
+            }
         }
         return open;
     }

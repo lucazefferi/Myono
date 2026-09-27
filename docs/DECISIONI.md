@@ -445,6 +445,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (1) — Un atleta può avere i suoi dati, e il consenso dice a quale testo
 - 2026-09-25 (2) — La home legge una volta quello che le serve una volta
 - 2026-09-25 (3) — Il resto della potatura: tre parametri sempre uguali, e una regola che sembrava morta
+- 2026-09-27 (5) — Prima dell'ingresso, i difetti: la registrazione scaduta che finiva sull'accesso, l'indirizzo perso a ogni errore, il sospeso che aspettava, tre errori che chiudevano l'ora della rete, i sedici anni muti, la virgola della configurazione
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -23603,6 +23604,109 @@ della cancellazione, è corretto là. Qui il resto, e **le tre decisioni di Luca
 e la frase di Strava nel reset (Luca); le «limitazioni» dell'iscrizione che restano dopo il reset (Davide); quello che
 il coach ha ricavato dal telefono; la Whitelabel Error Page di un 400 del firewall; la revoca su Strava fallita detta
 solo quando succede; il foglio della foto senza `data-send-once`.
+
+## 2026-09-27 (5) — Prima dell'ingresso, i difetti: la registrazione scaduta che finiva sull'accesso, l'indirizzo perso a ogni errore, il sospeso che aspettava, tre errori che chiudevano l'ora della rete, i sedici anni muti, la virgola della configurazione
+
+Il primo passo del taglio 10 (l'ingresso: accesso, registrazione, configurazione guidata; DA-FARE §23,
+`docs/lavoro/mock-mobile/PIANO.md`), **con il metodo completo** (Luca, 26/09: il 10 tocca l'accesso e scrive i dati del
+corpo): un piano, due critiche (regole e pagina; server, prove e documenti) accolte per intero, prima i difetti, poi il
+ridisegno. Il piano era scritto su `5ada574`; il taglio 9 l'ha preceduto nel ramo, e il ripiano sul codice di oggi ha
+cambiato tre cose: `/terms` era già aperto dal cancello, la virgola del profilo aveva già la sua forma
+(`BodyMeasureField`, `ProfileNumbers`) e il profilo scriveva già un foglio per volta - la configurazione li riusa invece
+di aprirne una copia. Ogni difetto ha una prova vista rossa, sul codice di prima o togliendo la correzione.
+
+**Prima, e ora.**
+- **La registrazione con il gettone scaduto finiva sull'accesso, e perdeva tutto** (D1, con la critica del server E1-E4
+  ed E16). Chi lasciava aperta la pagina più di trenta minuti, o la compilava durante un rilascio (le sessioni vivono in
+  memoria), premeva «Crea account» e si ritrovava sulla pagina di **accesso** con «La sessione è scaduta. Inserisci di
+  nuovo le credenziali.» - senza un account e senza credenziali. Il piano correggeva `staleFormOr403`, e non sarebbe
+  cambiato niente: **un modulo scaduto ha due porte**. Un gettone che non c'è più in sessione
+  (`MissingCsrfTokenException`) Spring lo manda alla strategia della sessione non valida, non al gestore degli accessi
+  negati; e il caso che succede è quello. Ora un oggetto solo, `StaleVisit`, è la strategia della sessione non valida
+  (al posto di `invalidSessionUrl`) e il ramo anonimo di `staleFormOr403`: `POST /register` torna a
+  `/register?scaduta` con nome, indirizzo, data e colore come erano scritti (mai le password, mai i consensi), **solo se
+  la richiesta viene da qui** (`Sec-Fetch-Site: same-origin`, o l'`Origin` di `app.public-base-url`: un altro sito
+  potrebbe riempire il modulo della vittima con il suo indirizzo); un `GET` di una pagina pubblica con un cookie morto
+  torna a sé stesso (l'invito a `/register` aperto da un telefono con il cookie di una visita di prima finiva
+  sull'accesso con «La sessione è scaduta», prima di scrivere una lettera); il resto va a `/login?expired` come prima.
+  Il flash passa da `BoundedFlashMaps` (al più cinque per sessione, S-201) e nomina la sua pagina. L'elenco delle
+  pagine pubbliche è una costante sola (`SecurityConfig.PUBLIC_PAGES`), letta da `permitAll()` e da `StaleVisit`.
+  `WebSecurityIT`, sulla catena vera: i casi «senza sessione», «gettone sbagliato», «da un altro sito», la data scritta a
+  mano, la pagina pubblica con il cookie morto, l'accesso che resta `?expired` (cinque rossi sul codice di prima).
+  `rejectsPostWithoutCsrfToken` si è spostata lì: nessun account nasce, com'era.
+- **Un accesso sbagliato perdeva l'indirizzo e «Mantieni l'accesso»** (D2, E3). Ora il gestore lascia un flash per
+  `/login` - l'indirizzo tagliato al campo, la spunta, niente dal campo password - e il fuoco va sulla password; lo
+  stesso dopo «troppi tentativi», che è un inoltro della stessa richiesta. `ARefusedSignInKeepsTheAddressTest`.
+- **Un account sospeso con la password giusta leggeva «ti contattiamo a breve»** (D3, E8). Lo stato arrivava come un
+  booleano, falso per l'attesa e per la sospensione. Ora `AuthenticationView` porta lo stato, il principal dice
+  *locked* per il sospeso (Spring lo guarda prima della password, come *disabled*: i tempi sono quelli dell'attesa), e
+  il gestore sceglie `?suspended` solo con la password giusta: «Questo account è sospeso.» e, se c'è l'indirizzo di
+  assistenza, a chi scrivere. Sulla catena vera: `ASuspendedAccountIsNotToldToWaitTest` (il provider di Spring) e il
+  caso in `RegistrationIT` (la riga `SUSPENDED` nel database).
+- **Tre errori di battitura chiudevano la registrazione di tutta la rete per un'ora** (D4, E9, E16 della pagina). Il
+  secchio della rete (tre all'ora) si consumava prima di guardare il modulo: le password diverse, la data sotto i sedici
+  anni, una password comune, un consenso non spuntato spendevano un posto, e il quarto modulo - quello giusto - leggeva
+  «Troppi tentativi da questa rete». Ora `RegistrationService.refusal` dice i rifiuti che non toccano il database e il
+  controller li guarda **prima** del secchio, che conta solo i moduli che arrivano al database; `register` li ripete. I
+  rifiuti hanno un tetto loro, più largo: **venti all'ora per rete** (`app.ratelimit.registration-refusals-per-hour-per-ip`),
+  perché ogni «troppo giovane» scrive una riga nel registro. `ATypoDoesNotSpendTheHourTest`, con il servizio vero; e
+  «Crea account» parte una volta (`data-send-once`). *Una scelta di sicurezza, T10-D17 per Luca.*
+- **I sedici anni nella configurazione rimandavano la schermata senza una parola** (D5 con E6, E7, E12; D14). Il
+  controllo era un `@AssertTrue` di `ProfileForm`: l'errore stava su `oldEnough`, che nessun template disegna, e contava
+  sull'orologio della macchina (UTC su Railway: chi compie sedici anni oggi e si registra fra mezzanotte e l'una a Roma
+  era rifiutato). E «Le misure» legavano tutto il modulo seminato: un `POST /welcome/shape` scritto a mano con una data
+  la scriveva. Ora la regola ha una casa sola (`AccountAge.oldEnough(nascita, oggi)`) e **un oggi solo, quello del
+  servizio** (`AthleteClock.serviceToday`, il fuso di `app.time-zone`; mai quello che dichiara il browser): la
+  registrazione e `UserService.updateProfile` - da cui passano la configurazione e «Età e sesso» del profilo - la
+  chiedono prima di scrivere una data, e ogni passo scrive solo i campi che chiede. La frase sta sotto la data; il
+  campo ha il `max` e la sua frase anche con lo script. *Scelta la (b) della critica, e non l'annotazione disegnata
+  dove appare*: con l'annotazione restavano due oggi. `SixteenIsSaidUnderTheDateTest`, `SixteenIsCountedInRomeTest`,
+  `MinimumAgeTest` spostata sulla regola nuova.
+- **La virgola della configurazione** (D6, con E1-E3 della pagina, E12-E13 del server). Peso, altezza, circonferenze,
+  km e peso target erano `type="number"`: «62,5» diventava 625, rifiutato con il motivo sbagliato; **«39,5» diventava
+  395, valido, salvato nel profilo e come pesata di oggi**; «12,5» km erano 125. Ora sono campi di testo; il corpo e le
+  misure si leggono con la lettura del profilo (`ProfileController.readFields`), il resto con la forma di
+  `BodyWeightField` e dei km. **E nessun vincolo del browser su un campo che si può nascondere**: il peso target sta
+  nell'area del peso, che si chiude (25 scritto e l'area richiusa: «Avanti» non partiva, senza una parola - riprodotto
+  dalla critica), e sedute, anni e km stanno in righe nascondibili (un campo numerico ha sempre uno step: 2,5 anni
+  fermavano il modulo). Lo guarda il server, **solo per le discipline spuntate**: ventidue sedute tornano con la frase
+  invece di diventare «non detto» in silenzio, e un km illeggibile su una disciplina non scelta non ferma niente. Il
+  peso target rifiutato riapre la sua area. `TheSetupTakesACommaTest`. *I valori ×10 già salvati non si toccano*: una
+  query in lettura per Luca (OPERAZIONI §1.1 e DA-FARE §23).
+- **I rifiuti fuori dallo schermo, i consensi scoperti dopo l'invio** (D7, con E10 della pagina). `/register` a 360 è
+  alta 1600 punti: un consenso non spuntato tornava in cima con la frase in fondo. Ora ogni frase di rifiuto porta
+  `data-arrive-here`, i consensi sono `required` e con lo script leggono la frase del server (`data-invalid-message`,
+  che `messageFor` legge prima di «Compila questo campo.»). `ARefusalIsInViewTest`.
+- **Invio nel peso target lanciava «Analizza»** (D8, con E11 del server e della pagina): il primo bottone d'invio del
+  modulo era lui, e con del testo scritto si pagava una lettura del modello. «Analizza» resta accanto alla sua casella;
+  il primo bottone del modulo è un «Avanti» fuori dalla vista e dalla tastiera. La prova calcola il proprietario di
+  ogni bottone, anche con `form=` (`EnterOnTheGoalsIsContinueTest`). «Analizza» dice che sta leggendo, da solo.
+- **Un doppio tocco pagava due letture, e le note raddoppiavano** (D9): ogni modulo dell'ingresso che scrive parte una
+  volta. Senza script resta la voce di tutta l'app (DA-FARE §23). `TheSetupPaysOnceTest`.
+- **Una nota rifiutata spariva se le altre erano passate, e l'undicesima riga non andava da nessuna parte** (D10, E10).
+  Ora le righe non salvate - troppo lunghe, oltre la decima, fermate dal limite al minuto - tornano nella casella con
+  la prima frase, **con un redirect** (una pagina resa sul `POST` si ricaricava rimandando tutte le righe: le note già
+  salvate si salvavano e si pagavano due volte). Le dieci righe di una schermata incontrano i dieci al minuto del
+  limitatore: la decima torna con «Una alla volta». `EveryNoteLineIsAccountedForTest`.
+- **La fine diceva «Senza peso e altezza non ci sono calorie» a chi li aveva dati** (D11, E15): il corpo era «fatto»
+  solo con lo stile di vita. Ora un passo dice anche se i suoi essenziali ci sono (`StepState.essentialsDone`), la
+  barra di «Tu» si accende su quelli e la fine nomina lo stile di vita; `isSatisfied`, che decide la strada, non cambia.
+  `TheLastScreenSaysWhatIsMissingTest`.
+- **Frasi false** (D12, D16): «Solo le prime due servono davvero» (le obbligatorie sono la prima e la terza), «Questi
+  quattro campi» sopra cinque asterischi, il consenso sanitario «necessario per usare il coach» (serve ad aprire
+  l'account: «Senza questo consenso non possiamo aprire l'account: Hybrx lavora con dati di salute.», T10-D13), e i
+  commenti di `OnboardingStep`, `OnboardingController`, `OnboardingService`, del guscio, di `RegistrationService`,
+  `AuthenticationView`, `FailedLoginHandler`, `SecurityConfig` che descrivevano un'uscita a metà che non c'è dal 30/08.
+  `TheEntranceSaysWhatIsTrueTest`.
+- **«I tuoi dati» delle pagine anonime portava all'accesso** (D15): da anonimi il piè di pagina porta all'informativa.
+  **E «Account eliminato» sfumava in quattro secondi** (critica della pagina, E9): è un avviso fermo.
+  `TheFooterGoesWhereItCanTest`, `TheDeletedAccountNoticeStaysTest`. **Le password non tornano mai**: il tipo è scritto
+  nel tag, perché è lui che sceglie il processore di Thymeleaf che le rimanda vuote (`ThePasswordNeverComesBackTest`).
+
+**Non fatto, di proposito** (DA-FARE §23): la password di 72 caratteri accentati, rifiutata come «troppo lunga» perché il
+server conta i byte; il doppio tocco senza script; la guardia nel server per le note doppie (una proposta per Luca,
+critica del server E17); un `POST` senza cookie che apre una sessione, e da un altro sito può chiudere quella
+dell'atleta (S-238 dello scan, da verificare in un browser, critica del server E5); i valori ×10 già salvati.
 
 ## 2026-09-27 (7) — I bottoni sono metallo bombato con il bordo tagliato e sei pixel, i riquadri tessere di mosaico piatte da quattro
 

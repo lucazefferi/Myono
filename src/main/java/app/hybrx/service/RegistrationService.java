@@ -36,8 +36,9 @@ import org.springframework.transaction.annotation.Transactional;
  * one thing. The operator still sees it in the security log.
  *
  * <p>No email verification in the MVP: it would need an SMTP provider, templates and recovery flows
- * for little value with a small invite-only user base. The {@code enabled} column already exists, so
- * adding it later will not touch the schema.
+ * for little value with a small invite-only user base. Every account starts {@code PENDING}
+ * ({@code users.account_status}, V70) and is activated by hand; the link in a confirmation email would
+ * write the same column, so adding it later will not touch the schema.
  */
 @Service
 public class RegistrationService {
@@ -48,15 +49,45 @@ public class RegistrationService {
     private final UserService users;
     private final PasswordEncoder passwordEncoder;
     private final PasswordPolicy passwordPolicy;
+    private final AthleteClock clock;
     private final long signUpsPerHour;
 
     public RegistrationService(UserService users, PasswordEncoder passwordEncoder,
-            PasswordPolicy passwordPolicy,
+            PasswordPolicy passwordPolicy, AthleteClock clock,
             @Value("${app.ratelimit.registrations-per-hour:50}") long signUpsPerHour) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.passwordPolicy = passwordPolicy;
+        this.clock = clock;
         this.signUpsPerHour = signUpsPerHour;
+    }
+
+    /**
+     * Why this form cannot become an account, or null: the passwords that differ, an age under sixteen, a
+     * password the policy refuses. Nothing here reads the database, computes a hash or says anything about
+     * any address, which is why the controller asks it <b>before</b> the network's hourly bucket (taglio 10,
+     * D4, 27/09): three typing mistakes spent the hour of a whole family's network, and the fourth form - the
+     * right one - read «Troppi tentativi da questa rete». {@link #register} asks it again, so a caller that
+     * does not go through the controller is still covered: the rule is here once.
+     */
+    public String refusal(RegistrationForm form) {
+        if (!form.isPasswordConfirmed()) {
+            return "registration.failed.password-mismatch";
+        }
+        // Sedici anni compiuti, contati sull'oggi del servizio (AccountAge). Prima della password e prima
+        // della verifica sull'email di proposito - chi non puo' iscriversi non deve nemmeno sapere se un
+        // indirizzo e' gia' registrato.
+        if (!AccountAge.oldEnough(form.getBirthDate(), clock.serviceToday())) {
+            securityLog.info("Registration refused: below the minimum age");
+            return "registration.failed.tooYoung";
+        }
+        PasswordPolicy.ValidationResult passwordCheck = passwordPolicy.validate(form.getPassword());
+        return passwordCheck.valid() ? null : passwordCheck.messageKey();
+    }
+
+    /** The most recent birth date the form accepts today, for the {@code max} of its field (D14). */
+    public java.time.LocalDate latestBirthDate() {
+        return AccountAge.latestBirthDate(clock.serviceToday());
     }
 
     /**
@@ -67,22 +98,9 @@ public class RegistrationService {
      */
     @Transactional
     public RegistrationResult register(RegistrationForm form) {
-        if (!form.isPasswordConfirmed()) {
-            return RegistrationResult.failed("registration.failed.password-mismatch");
-        }
-
-        // Sedici anni compiuti, e il conto si fa qui perche' e' una domanda su oggi: un'annotazione
-        // sul form non ha un orologio. Il controllo sta prima della password e prima della verifica
-        // sull'email di proposito - chi non puo' iscriversi non deve nemmeno sapere se un indirizzo
-        // e' gia' registrato.
-        if (!AccountAge.oldEnough(form.getBirthDate())) {
-            securityLog.info("Registration refused: below the minimum age");
-            return RegistrationResult.failed("registration.failed.tooYoung");
-        }
-
-        PasswordPolicy.ValidationResult passwordCheck = passwordPolicy.validate(form.getPassword());
-        if (!passwordCheck.valid()) {
-            return RegistrationResult.failed(passwordCheck.messageKey());
+        String refused = refusal(form);
+        if (refused != null) {
+            return RegistrationResult.failed(refused);
         }
 
         // Un tetto per tutta la piattaforma, prima del BCrypt e prima di guardare l'email: il limite

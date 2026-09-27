@@ -129,7 +129,17 @@ constructors and the `@Bean` methods and prints the whole circle when there is o
   (verifiche del taglio 9, `AnAccountDeletionWaitsForTheWorkInFlightIT`).
 - **Una sessione chiusa dal registro ha la sua strategia** (`SecurityConfig.expiredSession`): senza, la quarta
   sessione, il cambio della password e l'account cancellato altrove rispondevano 200 con la frase inglese di Spring,
-  anche all'API. Non e' la sessione *non valida* (`invalidSessionUrl`): due porte diverse (taglio 9, `WebSecurityIT`).
+  anche all'API. Non e' la sessione *non valida* (`StaleVisit`): due porte diverse (taglio 9, `WebSecurityIT`).
+- **Un modulo scaduto ha due porte anche lui.** Un gettone CSRF che non c'e' piu' in sessione
+  (`MissingCsrfTokenException`: la sessione e' finita, o un rilascio) Spring lo manda alla **strategia della sessione
+  non valida**; solo un gettone che non combacia con una sessione viva arriva al gestore degli accessi negati. Il piano
+  del taglio 10 correggeva la seconda, e la registrazione scaduta avrebbe continuato a finire sull'accesso: il caso che
+  succede e' il primo (critica del server, E1). Le regole stanno in un oggetto solo che fa tutte e due (`StaleVisit`),
+  e si provano sulla catena vera (`WebSecurityIT`, MockMvc con i filtri di Spring): una catena di filtri costruita a
+  mano non ha il cablaggio di `CsrfConfigurer`, ed e' verde anche sulla porta sbagliata. **E un flash scritto da un
+  filtro** passa dal gestore del DispatcherServlet (`BoundedFlashMaps`, al piu' cinque per sessione, S-201) con la
+  pagina di arrivo dichiarata (`setTargetRequestPath`): un `new SessionFlashMapManager()` non ha tetto, e senza
+  destinazione il flash lo prende la prima richiesta della sessione (`FailedLoginHandler`, `StaleVisit`).
 - **The CSP is strict and fails silently**, CSRF stays on for `/api/**` because those endpoints are
   called with the session cookie and are exactly as forgeable as a form, and the session is
   server-side on purpose (instant revocation, no token in the browser). Any of these is easy to

@@ -517,6 +517,17 @@ centomila token - e ora è tagliata alla lunghezza di una nota, come la chat tag
 scritto: la domanda rimessa nella casella dopo un errore di rete si può pagare due volte, se il server l'aveva già
 tenuta (DA-FARE §23).
 
+**La configurazione guidata (27/09, taglio 10).** Due cose ci pagano: «Analizza» degli obiettivi (una lettura
+del modello, una delle 25) e le note del passo «C'è qualcosa che devo sapere?» - **ogni riga è una nota, e ogni nota
+è un embedding**: un'interazione delle 25 e un gettone dei 10 al minuto, per riga. Tre difetti lo facevano pagare
+senza che l'atleta l'avesse chiesto: il tasto Invio nel peso target partiva da «Analizza», che era il primo bottone
+del modulo (ora il primo è «Avanti»); un doppio tocco su «Analizza» o su «Avanti» delle note mandava due volte (ora
+partono una volta, con lo script); e una pagina delle note resa dopo un salvataggio parziale, ricaricata, salvava e
+ripagava le righe già salvate (ora un redirect). Il tetto delle dieci righe di una schermata e i dieci al minuto del
+limitatore si incontrano: una settimana chiesta nel minuto prima lascia posto a nove righe, e la decima torna nella
+casella con «Una alla volta». Senza script il doppio tocco resta (DA-FARE §23, con la proposta di una guardia sulle
+note doppie).
+
 **Il secondo controllo (25/09)** è una chiamata in più per ogni consiglio, un decimo della risposta o
 meno: le regole e la risposta in ingresso, una parola in uscita. Sta nel registro come
 `check:<superficie>` e non conta né fra le 25 domande né nel tetto delle chiamate della piattaforma,

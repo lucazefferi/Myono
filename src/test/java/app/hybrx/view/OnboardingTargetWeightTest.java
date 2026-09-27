@@ -43,8 +43,8 @@ class OnboardingTargetWeightTest {
     @DisplayName("the setup writes the target the weight page reads")
     void oneNumberOnePlace() throws IOException {
         assertThat(read(STEP))
-                .as("the setup screen binds the same property the goals page does")
-                .contains("th:field=\"*{targetWeightKg}\"")
+                .as("the setup screen sends the same property the goals page does (a text field since taglio 10)")
+                .contains("name=\"targetWeightKg\"")
                 .as("and posts it to the handler that saves goals")
                 .contains("@{/welcome/goals}");
         assertThat(read(WEIGHT_CONTROLLER))

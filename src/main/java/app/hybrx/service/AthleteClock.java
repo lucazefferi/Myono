@@ -94,6 +94,20 @@ public class AthleteClock {
         });
     }
 
+    /**
+     * Today where the service is ({@code app.time-zone}), for the rules that cannot depend on the zone an
+     * athlete's browser reports: the sixteen years of an account (taglio 10, D14 and critica del server E7).
+     * Not the machine's zone either, which is UTC on Railway.
+     */
+    public LocalDate serviceToday() {
+        return serviceTodayAt(java.time.Instant.now());
+    }
+
+    /** The service's day at this instant. */
+    public LocalDate serviceTodayAt(java.time.Instant moment) {
+        return LocalDate.ofInstant(moment, defaultZone);
+    }
+
     /** Today, where the athlete is. */
     public LocalDate today(UUID userId) {
         return LocalDate.now(zoneOf(userId));

@@ -163,6 +163,12 @@ public final class TextLimits {
      * ({@code ProfileController.MAX_HR_PATTERN}).
      */
     public static final int HEART_RATE = 3;
+    /**
+     * Le sedute a settimana e gli anni d'allenamento dell'iscrizione come si scrivono: due cifre, un numero intero.
+     * Campi di testo dal 27/09 (taglio 10, D6): un campo numerico ha sempre uno step, e dentro una riga che il foglio
+     * di stile nasconde «2,5» anni fermava «Avanti» senza una parola ({@code OnboardingController.wholeUpTo}).
+     */
+    public static final int WHOLE_COUNT = 2;
 
     // ---------- gare e storico ----------
 

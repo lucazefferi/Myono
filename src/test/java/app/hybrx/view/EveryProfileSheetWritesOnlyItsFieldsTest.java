@@ -124,7 +124,6 @@ class EveryProfileSheetWritesOnlyItsFieldsTest {
         assertThat(page.post("/profile", everything()).getResponse().getStatus())
                 .as("POST /profile: una scheda aperta prima del rilascio non riscrive tutte le colonne").isEqualTo(405);
         verify(page.users, never()).updateProfile(any(), any(), any());
-        verify(page.users, never()).updateProfile(any(), any());
     }
 
     @Test

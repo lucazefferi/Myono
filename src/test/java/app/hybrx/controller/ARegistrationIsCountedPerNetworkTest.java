@@ -40,7 +40,7 @@ class ARegistrationIsCountedPerNetworkTest {
         when(ips.resolve(any())).thenReturn("2001:db8:0:1::1", "2001:db8:0:1::2",
                 "2001:db8:0:1::3", "2001:db8:0:1::4");
         AuthController controller = new AuthController(registrations, mock(PasswordPolicy.class),
-                new RateLimiter(), ips, 3);
+                new RateLimiter(), ips, 3, 20);
 
         ExtendedModelMap last = new ExtendedModelMap();
         for (int i = 0; i < 4; i++) {

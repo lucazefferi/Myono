@@ -480,7 +480,7 @@ class OnboardingTest {
         String controller = Files.readString(CONTROLLER, StandardCharsets.UTF_8);
 
         assertThat(controller)
-                .contains("users.updateProfile(user.id(), form)")
+                .contains("users.updateProfile(user.id(), form, BODY_FIELDS)")
                 .contains("users.updateGoals(userId, form, ")
                 .contains("photos.replace(userId, picture.contentType(), picture.content())")
                 .contains("proposals.propose(userId)");

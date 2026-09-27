@@ -88,7 +88,7 @@ class DeletingTheAccountForgetsEverythingTest {
         when(users.deleteAccount(userId)).thenReturn(true);
         when(users.findForAuthentication(any())).thenReturn(Optional.of(
                 new app.hybrx.dto.AuthenticationView(userId, "a@example.com", "A",
-                        app.hybrx.model.Role.USER, "{bcrypt}hash", true)));
+                        app.hybrx.model.Role.USER, "{bcrypt}hash", app.hybrx.model.AccountStatus.ACTIVE)));
         PasswordEncoder encoder = mock(PasswordEncoder.class);
         when(encoder.matches(anyString(), any())).thenReturn(true);
         StravaSyncService strava = mock(StravaSyncService.class);

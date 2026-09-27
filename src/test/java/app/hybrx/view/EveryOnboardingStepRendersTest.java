@@ -117,127 +117,40 @@ class EveryOnboardingStepRendersTest {
     }
 
     /**
-     * La schermata intera, risolta come la risolve il DispatcherServlet.
+     * La schermata intera, aperta come la apre il browser: il controller vero con i servizi finti
+     * ({@link OnboardingPages}), e la vista risolta e resa con il layout.
      *
-     * <p>Attraverso {@link ThymeleafViewResolver} e non con il motore nudo, per due ragioni che
-     * hanno già fatto danno qui: senza il {@code RequestContext} di Spring, {@code th:field} non
-     * ha un {@code BindStatus} e ogni campo di questi moduli muore; e <b>rendere un frammento non
-     * dimostra che una vista si risolva</b> — il pezzo che si era rotto una volta era il nome
-     * della vista, e solo risolverlo lo trova.
-     */
-    private static String render(OnboardingStep step) throws Exception {
-        MockServletContext servletContext = new MockServletContext();
-        GenericWebApplicationContext spring = new GenericWebApplicationContext(servletContext);
-        // `#authorization.expression(...)` cerca un gestore nel contesto: senza, non risponde
-        // "no", solleva.
-        spring.registerBean("webSecurityExpressionHandler",
-                org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler.class);
-        spring.refresh();
-        servletContext.setAttribute(
-                org.springframework.web.context.WebApplicationContext
-                        .ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE, spring);
-
-        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
-        templates.setPrefix("templates/");
-        templates.setSuffix(".html");
-        templates.setTemplateMode(TemplateMode.HTML);
-        templates.setCharacterEncoding("UTF-8");
-
-        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
-        messages.setBasename("messages");
-        messages.setDefaultEncoding("UTF-8");
-        SpringMessageResolver resolver = new SpringMessageResolver();
-        resolver.setMessageSource(messages);
-
-        SpringTemplateEngine engine = new SpringTemplateEngine();
-        engine.addTemplateResolver(templates);
-        engine.setMessageResolver(resolver);
-        // Il guscio chiede se l'atleta e' autenticato per disegnare la barra in basso: senza il
-        // dialetto, quella domanda non e' un falso, e' un errore.
-        engine.addDialect(new SpringSecurityDialect());
-
-        ThymeleafViewResolver views = new ThymeleafViewResolver();
-        views.setTemplateEngine(engine);
-        views.setApplicationContext(spring);
-        views.setCharacterEncoding("UTF-8");
-
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken("atleta@example.com", "n/a",
-                        AuthorityUtils.createAuthorityList("ROLE_USER")));
-        try {
-            View view = views.resolveViewName("onboarding/" + step.id(), Locale.ITALIAN);
-            assertThat(view).as(step.id() + ": il nome della vista si risolve").isNotNull();
-
-            MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
-            MockHttpServletResponse response = new MockHttpServletResponse();
-            view.render(model(step), request, response);
-            return response.getContentAsString();
-        } finally {
-            SecurityContextHolder.clearContext();
-        }
-    }
-
-    /**
-     * Quello che il controller mette nel modello, con un atleta a metà strada.
+     * <p>Dal taglio 10 (27/09) non più un modello scritto a mano: quello aveva il passo precedente «body»
+     * anche sul corpo e tutte le discipline con le sedute, e una prova sul modello a mano è verde su un
+     * controller che non mette nel modello quello che la pagina legge (i campi del corpo, le due obbligatorie
+     * del benvenuto, le barre).
      *
-     * <p>A metà strada e non vuoto di proposito: un modulo vuoto non mostra come si vede una
-     * risposta già data, e "ce l'hai già" è uno stato che queste schermate sanno dire.
+     * <p>Un atleta a metà strada, e non vuoto di proposito: un modulo vuoto non mostra come si vede una
+     * risposta già data, e "ce l'hai già" è uno stato che queste schermate sanno dire. Il livello dichiarato
+     * (i due passi e il massimale) e la palestra con il coach disponibile, perché un banco che non semina
+     * l'elenco rende un {@code <select>} vuoto ed è verde su un controllo senza scelte dentro.
      */
-    private static Map<String, Object> model(OnboardingStep step) {
-        List<OnboardingService.StepState> progress = new ArrayList<>();
-        for (OnboardingStep other : OnboardingStep.values()) {
-            if (!other.asksSomething()) {
-                continue;
+    private static String render(OnboardingStep step) {
+        OnboardingPages pages = new OnboardingPages();
+        for (OnboardingStep before : OnboardingStep.values()) {
+            if (before.ordinal() < step.ordinal() && before.asksSomething()) {
+                pages.satisfied.put(before, true);
             }
-            progress.add(new OnboardingService.StepState(other,
-                    other.ordinal() < step.ordinal(), other == step));
         }
-
-        AthleteProfile profile = new AthleteProfile(
-                "Luca", "atleta@example.com", LocalDate.of(1990, 5, 14),
-                new BigDecimal("78.5"), new BigDecimal("181"), (short) 190,
-                SupportedLanguage.ITALIAN, Theme.DARK, Accent.TIFFANY, Sex.MALE, Lifestyle.ACTIVE, null,
-                new BigDecimal("82"), new BigDecimal("38"), null, "Europe/Rome", true);
-
-        Map<String, Object> model = new java.util.HashMap<>();
-        model.put("step", step);
-        model.put("stepId", step.id());
-        model.put("progress", progress);
-        model.put("missing", progress.stream().filter(dot -> !dot.satisfied()).toList());
-        model.put("stepCount", progress.size());
-        model.put("stepNumber", Math.max(1, (int) progress.stream()
-                .takeWhile(dot -> !dot.current()).count() + 1));
-        model.put("stepDone", false);
-        model.put("previousStepId", step == OnboardingStep.WELCOME ? null : "body");
-        model.put("profile", profile);
-        model.put("stravaEnabled", true);
-        model.put("stravaConnected", false);
-        model.put("askHip", false);
-        model.put("goalTextAvailable", true);
-        model.put("gymWriteAvailable", true);
-        model.put("gymWriteDays", 3);
-        model.put("gymSplits", app.hybrx.model.GymSplit.values());
-        model.put("gymFocuses", app.hybrx.model.GymFocus.values());
-        model.put("gymMostDays", 6);
-        model.put("goalTextMax", 500);
-        model.put("bodyForm", ProfileForm.from(profile));
-        model.put("goalsForm", GoalsForm.of(List.of(), new java.math.BigDecimal("74"), List.of(
-                new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.RUNNING,
-                        new BigDecimal("35"), 4, null,
-                        new app.hybrx.dto.AthleteDiscipline.Level(6, 220, 255, null, null)),
-                new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.STRENGTH,
-                        null, 3, null,
-                        new app.hybrx.dto.AthleteDiscipline.Level(2, null, null,
-                                new BigDecimal("110"), new BigDecimal("80"))))));
-        model.put("sexes", Sex.values());
-        model.put("lifestyles", Lifestyle.values());
-        model.put("categories", AthleteGoal.Category.values());
-        model.put("openCategories", List.of());
-        model.put("chosenPerArea", Map.of());
-        model.put("hasProposal", true);
-        model.put("healthEnabled", false);
-        model.put("duringSetup", true);
-        return model;
+        org.mockito.Mockito.when(pages.users.getGoalsForm(OnboardingPages.ATHLETE)).thenAnswer(ask ->
+                GoalsForm.of(List.of(), new java.math.BigDecimal("74"), List.of(
+                        new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.RUNNING,
+                                new BigDecimal("35"), 4, null,
+                                new app.hybrx.dto.AthleteDiscipline.Level(6, 220, 255, null, null)),
+                        new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.STRENGTH,
+                                null, 3, null,
+                                new app.hybrx.dto.AthleteDiscipline.Level(2, null, null,
+                                        new BigDecimal("110"), new BigDecimal("80"))))));
+        org.mockito.Mockito.when(pages.gym.isAvailable()).thenReturn(true);
+        org.mockito.Mockito.when(pages.gym.suggestedDays(OnboardingPages.ATHLETE)).thenReturn(3);
+        org.mockito.Mockito.when(pages.proposals.current(OnboardingPages.ATHLETE))
+                .thenReturn(java.util.Optional.of(org.mockito.Mockito.mock(app.hybrx.service.PlanProposalService.ProposedWeek.class)));
+        return pages.page(step);
     }
 
     /**

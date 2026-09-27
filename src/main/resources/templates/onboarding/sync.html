@@ -69,7 +69,7 @@
 
             <!--/* Continue and skip are the same act on this screen: there is nothing here to save, so
                  one button posting to the skip handler rather than two that do the same thing. */-->
-            <form method="post" th:action="@{'/welcome/' + ${stepId} + '/skip'}">
+            <form method="post" th:action="@{'/welcome/' + ${stepId} + '/skip'}" data-send-once>
                 <button class="btn btn-primary btn-block mt-24" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>

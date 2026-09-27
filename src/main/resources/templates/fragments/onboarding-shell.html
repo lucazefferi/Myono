@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <!--
-  The frame every step of the guided setup is drawn in: the logo, how far along it is, and the ways out.
+  The frame every step of the guided setup is drawn in: the logo, how far along it is, and the way back.
 
   One fragment rather than nine copies, because the frame is the thing that has to be identical across
   the steps - a progress indicator that moves by a different amount on one screen is a progress
   indicator nobody trusts.
 
-  Usage: <div th:replace="~{fragments/onboarding-shell :: shell(~{::title}, ~{::body})}">
+  Usage: <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -24,18 +24,18 @@
       because a step number on a screen with nothing to answer makes the setup look longer than it is -
       and the last screen is a receipt, not a step.
 
-      The bars carry no words any more. There are up to eight questions now, and eight labels across a
+      The bars carry no words any more. There are up to nine questions now, and nine labels across a
       phone came out at five characters each - so the name of the step moved to the line underneath,
       where it can be read, and the bars do what a bar does: how much is behind you.
 
-      Each bar still says three things, and they are all needed: which question it is (in the hidden
-      label, for a screen reader), whether it has already been answered, and whether it is the one on
-      screen. Colour alone says none of that.
+      Each bar says which question it is (in the hidden label, for a screen reader), whether it has been
+      answered, and whether it is the one on screen. A required step is lit on its essentials: the body with
+      its four figures and no lifestyle is answered as far as the setup is concerned (taglio 10, D11).
     */-->
     <ol class="onboarding-progress" th:if="${step.asksSomething()}"
         th:attr="aria-label=#{onboarding.progress(${stepNumber}, ${stepCount})}">
         <li th:each="dot : ${progress}"
-            th:classappend="(${dot.current()} ? 'is-current ' : '') + (${dot.satisfied()} ? 'is-done' : '')"
+            th:classappend="(${dot.current()} ? 'is-current ' : '') + (${dot.essentialsDone()} ? 'is-done' : '')"
             th:attr="aria-current=${dot.current()} ? 'step' : null">
             <span class="sr-only" th:text="#{'onboarding.' + ${dot.step().id()} + '.tab'}">Body</span>
         </li>
@@ -84,9 +84,8 @@
   chiude tutta la procedura - e il pollice doveva attraversare la card per raggiungere il piu' innocuo
   dei due.
 
-  Ora sotto la domanda c'e' la sua riga: Avanti pieno, e sotto due mezze larghezze che si leggono per
-  quello che sono, alternative all'andare avanti. L'uscita resta sola sotto la card, che e' l'unica
-  cosa che fa davvero categoria a se'.
+  Ora sotto la domanda c'e' la sua colonna: Avanti pieno, e sotto le due alternative all'andare avanti.
+  Un'uscita a meta' non c'e' piu' dal 30/08: la configurazione si chiude solo dall'ultima schermata.
 
   UN th:block INTORNO, e non th:if sul tag del frammento. Le due cose insieme sono la trappola di
   precedenza che questo progetto ha gia' incontrato cinque volte: l'inclusione vale 100, la condizione
@@ -112,9 +111,10 @@
             <span th:text="#{onboarding.back}">Back</span>
         </a>
 
-        <!--/* Saltare scrive - e' la decisione dell'atleta, registrata - quindi e' un POST, e un
-             modulo suo perche' quello della domanda porta altrove. */-->
-        <form th:if="${canSkip}" method="post"
+        <!--/* Saltare non scrive niente: porta al passo dopo e lascia la configurazione aperta. E' un POST
+             perche' passa dal cancello come ogni altro comando del passo, e un modulo suo perche' quello della
+             domanda porta altrove. Parte una volta, come ogni modulo dell'ingresso. */-->
+        <form th:if="${canSkip}" method="post" data-send-once
               th:action="@{'/welcome/' + ${stepId} + '/skip'}">
             <button type="submit" class="btn btn-quiet"
                     th:text="#{onboarding.skip}">I'll add it later</button>

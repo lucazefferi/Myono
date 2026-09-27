@@ -807,7 +807,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 16** — CRITICO 0 · ALTO 2 · MEDIO 5 · BASSO 7 · altre 2
+**Aperte: 17** — CRITICO 0 · ALTO 2 · MEDIO 5 · BASSO 8 · altre 2
 **Critiche e alte ancora aperte:** S-002, S-131
 <!-- scan-memo:end -->
 
@@ -1018,7 +1018,7 @@ sono su `main` e in produzione dal 27/09** (Luca, 27/09: *«quando hai finito 7 
 `870b221d` SUCCESS). **L'ottavo, storico e record, è fatto il 27/09 sul ramo** (sotto, in due passi: DECISIONI
 2026-09-27 (1) e (2)), con il metodo semplice; le verifiche indipendenti vengono dopo. **Il nono, l'account, è fatto
 il 27/09 sul ramo** (sotto, in due passi: DECISIONI 2026-09-27 (3) e (4)), con il metodo semplice anche lui; il 10
-(l'ingresso) con il metodo completo (PIANO). **L'8 e il 9 sono su `main` e in produzione dal 27/09** (Luca: *«Ok
+(l'ingresso) con il metodo completo (PIANO): **i suoi difetti il 27/09 sul ramo** (DECISIONI 2026-09-27 (5)). **L'8 e il 9 sono su `main` e in produzione dal 27/09** (Luca: *«Ok
 porta in main»*, *«8 e 9»*; `d17a35b`, deploy `138a0b2f` SUCCESS); il 10 arriva dopo. **Su `main` e in produzione dal
 27/09 anche** lo stile di bottoni e riquadri, il monitor del cibo sulla home con «Registra un pasto» e la carta
 «Ultima sessione» (DECISIONI 2026-09-27 (7), (8), (9); Luca: *«Carta e monitor push su main»*; `216508c`, deploy
@@ -1077,6 +1077,12 @@ senza un consenso al testo di oggi, la cancellazione del telefono fatta a metà,
 a «Ricomincia da zero», la seconda cancellazione dell'account su «Non trovato» o su un 500, il gettone CSRF
 rifiutato su «Non trovato», le pagine d'errore senza l'aspetto dell'atleta, la virgola del profilo, i rifiuti del
 profilo fuori schermo, le frasi false davanti al reset e all'eliminazione dell'account.
+**E quelli del taglio 10** (DECISIONI 2026-09-27 (5)): la registrazione con il gettone scaduto che finiva
+sull'accesso e perdeva tutto, l'indirizzo perso a ogni accesso sbagliato, il sospeso che leggeva di aspettare, tre
+errori di battitura che chiudevano la registrazione della rete per un'ora, i sedici anni muti nella configurazione e
+contati nel fuso della macchina, la virgola della configurazione («39,5» kg salvato 395), i campi che fermavano
+«Avanti» senza una parola dentro un'area chiusa, «Analizza» lanciato da Invio, le note rifiutate che sparivano, le
+frasi false dell'ingresso, «I tuoi dati» che dalle pagine anonime portava all'accesso, «Account eliminato» che sfumava.
 Se non si fa: restano in produzione finché il secondo merge non arriva su `main`. In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
@@ -1455,8 +1461,9 @@ da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche
   DECISIONI 2026-09-26 (5)), e dallo stesso giorno il peso di `/weight`, il peso target e i km degli
   obiettivi (`BodyWeightField`, `DisciplineChoice.KM_PATTERN`, DECISIONI 2026-09-26 (10)). Restano
   `type="number"`, dove Chromium in italiano perde la virgola scritta con la tastiera («70,5» diventa
-  705), il peso del corpo dell'iscrizione, il peso target dell'iscrizione, i km
-  dell'iscrizione (`onboarding/sports.html`, lo stesso `DisciplineChoice`), il passo, e
+  705), ~~il peso del corpo dell'iscrizione, il peso target dell'iscrizione, i km
+  dell'iscrizione~~ (**la configurazione guidata l'ha avuta il 27/09, taglio 10, D6**: peso, altezza, circonferenze,
+  km, sedute, anni e peso target, DECISIONI 2026-09-27 (5)), il passo, e
   **il recupero del foglio della scheda e della creazione
   guidata** («1,5» fa 15; nel foglio c'è anche un `step="15"` che un recupero da 20 non rispetta, e che il
   salva del foglio scavalca con `formnovalidate`: il recupero del tracker è di testo dal 26/09,
@@ -2096,6 +2103,29 @@ fa». Le correzioni sono in DECISIONI 2026-09-27 (3) e (4), «Dopo le verifiche�
   nessuna differenza.
 - **Il foglio della foto del profilo senza `data-send-once`**: un doppio tocco carica la stessa foto due volte, e la
   seconda sostituisce la prima. *Se non si fa:* nessun danno, un caricamento in più.
+
+**In lista dopo i difetti dell'ingresso (10, 27/09)**, letti e non corretti in quel lavoro; ognuna con il «se non si
+fa». Le correzioni sono in DECISIONI 2026-09-27 (5).
+- **I valori ×10 già salvati dalla configurazione** (**Luca**; la soglia dei km, **Davide**; critica del server E13):
+  fino al 27/09 «39,5» kg si salvava 395 (anche come pesata del giorno), «12,5» km 125, un peso target fino a 39,9
+  come 399. Il rilascio non tocca i dati: `OPERAZIONI.md` §1.1 ha le query in lettura, **non eseguite in produzione**.
+  *Da decidere*: correggere a mano o chiederlo all'atleta. *Se non si fa:* un peso di 395 kg resta nel profilo, nel
+  grafico e nel prompt del coach, e le percentuali della settimana contano 125 km.
+- **Una guardia nel server per le note doppie** (**Luca**, proposta della critica del server, E17): con lo script le
+  note partono una volta (`data-send-once`); senza script un doppio tocco, e dopo il PRG di D10 niente più il
+  ricarica, le salva due volte, e ogni riga costa un'interazione. La proposta: in `saveNotes` una riga uguale (senza
+  spazi e maiuscole) a una nota scritta dall'atleta, o ripetuta nello stesso invio, si salta - una query per indice
+  con la sua IT. *Se non si fa:* senza script un doppio tocco raddoppia le note e il loro costo.
+- **La password di 72 caratteri con lettere accentate** è rifiutata come «troppo lunga (massimo 72 caratteri)»: il
+  server conta i byte (BCrypt), la pagina i caratteri. Raro. *Se non si fa:* chi sceglie una frase lunghissima con
+  molte accentate legge un numero che non torna.
+- **Un `POST` senza cookie apre una sessione, e da un altro sito può chiudere quella dell'atleta**: S-238 dello scan
+  (critica del server, E5), da verificare in un browser e decidere a parte. *Se non si fa:* mille `POST` senza cookie
+  sono mille sessioni per mezz'ora; e forse un sito terzo può far uscire un'atleta senza «Mantieni l'accesso».
+- **«Esci» durante la configurazione**: il cassetto non si apre (il suo comando sta nella barra in basso, che durante
+  la configurazione non c'è) e il profilo rimanda alla domanda obbligatoria, quindi finché le due obbligatorie sono
+  aperte non c'è un modo di uscire dall'account; «Elimina l'account» c'è (dal piè di pagina, `/privacy`). T10-D22.
+  *Se non si fa:* su un dispositivo condiviso, chi lascia a metà resta dentro fino alla scadenza della sessione.
 
 ---
 

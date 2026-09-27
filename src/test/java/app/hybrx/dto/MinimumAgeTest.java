@@ -8,6 +8,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.hybrx.model.AccountAge;
+import app.hybrx.service.AthleteClockForTests;
+import app.hybrx.service.UserService;
+import app.hybrx.service.UserServiceForTests;
 
 /**
  * Sixteen, everywhere the birth date is asked for.
@@ -20,20 +23,23 @@ import app.hybrx.model.AccountAge;
  * <p>Sixteen is not a product preference. It is the age at which a minor can consent to their own
  * data being processed under the GDPR in Italy, and this application asks for health data on the
  * first screen with no guardian anywhere in the flow.
+ *
+ * <p>Moved on 27/09 (taglio 10, D5): the rule was an {@code @AssertTrue} on {@code ProfileForm}, with the
+ * machine's clock, and its error was drawn by no template. It is now {@code UserService.ageRefusal}, on the
+ * service's day, asked by every road that writes a birth date - the same four facts, asked of the new home.
  */
 class MinimumAgeTest {
 
-    private static ProfileForm bornOn(LocalDate day) {
-        ProfileForm form = new ProfileForm();
-        form.setBirthDate(day);
-        return form;
-    }
+    private static final LocalDate TODAY = LocalDate.of(2026, 9, 27);
+
+    private final UserService users = UserServiceForTests.with(
+            org.mockito.Mockito.mock(app.hybrx.repository.UserAccountRepository.class), AthleteClockForTests.rome());
 
     @Test
     @DisplayName("somebody under sixteen is refused")
     void underSixteenIsRefused() {
-        assertThat(bornOn(LocalDate.now().minusYears(15)).isOldEnough()).isFalse();
-        assertThat(bornOn(LocalDate.now().minusYears(16).plusDays(1)).isOldEnough())
+        assertThat(AccountAge.oldEnough(TODAY.minusYears(15), TODAY)).isFalse();
+        assertThat(AccountAge.oldEnough(TODAY.minusYears(16).plusDays(1), TODAY))
                 .as("a day short of the birthday is still a day short")
                 .isFalse();
     }
@@ -41,8 +47,8 @@ class MinimumAgeTest {
     @Test
     @DisplayName("sixteen today is old enough")
     void sixteenTodayPasses() {
-        assertThat(bornOn(LocalDate.now().minusYears(16)).isOldEnough()).isTrue();
-        assertThat(bornOn(LocalDate.of(1990, 4, 2)).isOldEnough()).isTrue();
+        assertThat(AccountAge.oldEnough(TODAY.minusYears(16), TODAY)).isTrue();
+        assertThat(AccountAge.oldEnough(LocalDate.of(1990, 4, 2), TODAY)).isTrue();
     }
 
     /**
@@ -52,20 +58,18 @@ class MinimumAgeTest {
     @Test
     @DisplayName("a blank field is not an accusation")
     void aBlankDateIsNotTooYoung() {
-        assertThat(bornOn(null).isOldEnough()).isTrue();
+        assertThat(users.ageRefusal(null)).isNull();
     }
 
     /** One rule, one definition — the loophole was having it in only one of the two places. */
     @Test
-    @DisplayName("the form and the account rule are the same rule")
+    @DisplayName("the setup's and the profile's rule is the account's rule")
     void oneDefinition() {
-        LocalDate tooYoung = LocalDate.now().minusYears(14);
-
-        assertThat(AccountAge.oldEnough(tooYoung)).isFalse();
-        assertThat(bornOn(tooYoung).isOldEnough()).isFalse();
+        assertThat(users.ageRefusal(LocalDate.now().minusYears(14))).isEqualTo("validation.birthDate.tooYoung");
+        assertThat(users.ageRefusal(LocalDate.of(1990, 4, 2))).isNull();
         assertThat(AccountAge.MINIMUM).isEqualTo(16);
-        assertThat(AccountAge.oldEnough(null))
-                .as("the account rule does require a date; the form's leniency is the form's own")
+        assertThat(AccountAge.oldEnough(null, TODAY))
+                .as("the account rule does require a date; the profile's leniency is the service's own")
                 .isFalse();
     }
 }

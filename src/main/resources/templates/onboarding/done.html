@@ -44,8 +44,11 @@
                 <li th:each="dot : ${missing}">
                     <span class="onboarding-list-what"
                           th:text="#{'onboarding.' + ${dot.step().id()} + '.tab'}">Body</span>
+                    <!--/* Un passo fatto a meta' dice cosa gli manca: il corpo con i quattro essenziali e senza stile
+                         di vita non e' «senza peso e altezza» (taglio 10, D11). */-->
                     <span class="muted"
-                          th:text="#{'onboarding.done.missing.' + ${dot.step().id()}}">What it costs.</span>
+                          th:text="${dot.partly()} ? #{onboarding.done.missing.lifestyle}
+                                   : #{'onboarding.done.missing.' + ${dot.step().id()}}">What it costs.</span>
                     <a class="link-more" th:href="@{'/welcome/' + ${dot.step().id()}}"
                        th:text="#{onboarding.done.fix}">Do it now</a>
                 </li>
@@ -70,7 +73,7 @@
 
             <!--/* Staccato sopra e sotto: e' l'ultimo elemento della schermata, e senza lo spazio
                  sotto restava appoggiato al bordo della card. */-->
-            <form class="onboarding-done-go" method="post" th:action="@{/welcome/close}">
+            <form class="onboarding-done-go" method="post" th:action="@{/welcome/close}" data-send-once>
                 <input type="hidden" name="to" th:if="${hasProposal}" value="/planned">
                 <button class="btn btn-primary btn-block" type="submit"
                         th:text="${hasProposal} ? #{onboarding.done.goPlan} : #{onboarding.done.go}">

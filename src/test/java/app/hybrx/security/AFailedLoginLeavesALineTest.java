@@ -50,7 +50,7 @@ class AFailedLoginLeavesALineTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         new FailedLoginHandler(new ClientIpResolver(), mock(UserDetailsService.class),
-                mock(PasswordEncoder.class))
+                mock(PasswordEncoder.class), new app.hybrx.config.BoundedFlashMaps())
                 .onAuthenticationFailure(request, response, new BadCredentialsException("no"));
 
         List<String> written = lines.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
@@ -77,7 +77,8 @@ class AFailedLoginLeavesALineTest {
                 org.springframework.security.core.userdetails.User.withUsername("mario@example.com")
                         .password("hash").disabled(true).build());
         org.mockito.Mockito.when(passwords.matches("giusta", "hash")).thenReturn(true);
-        FailedLoginHandler handler = new FailedLoginHandler(new ClientIpResolver(), users, passwords);
+        FailedLoginHandler handler = new FailedLoginHandler(new ClientIpResolver(), users, passwords,
+                new app.hybrx.config.BoundedFlashMaps());
 
         assertThat(redirectFor(handler, "giusta")).isEqualTo("/login?pending");
         assertThat(redirectFor(handler, "sbagliata")).isEqualTo("/login?error");

@@ -198,10 +198,14 @@ informativo senza vendor lock-in.
   completa l'iscrizione. È l'età a cui in Italia un minore presta da sé il consenso
   (art. 8 GDPR, art. 2-quinquies del Codice privacy), e qui i dati sulla salute si
   chiedono dalla prima schermata senza nessun genitore nel percorso a cui chiederli.
-  Il controllo sta in `RegistrationService` e non fra le annotazioni del form: «sedici
-  anni fa» è una domanda su oggi, e un'annotazione non ha un orologio. Corre **prima**
-  della password e prima della verifica sull'email, perché chi non può iscriversi non
-  deve poter dedurre dalla risposta se un indirizzo è già registrato.
+  Il controllo sta nel servizio e non fra le annotazioni del form: «sedici anni fa» è
+  una domanda su oggi, e un'annotazione non ha un orologio. **[v4.70]** L'oggi è quello
+  del servizio, nel fuso di `app.time-zone` (Roma), mai quello della macchina né quello
+  che dichiara il browser; la regola è una (`AccountAge`) e la chiedono la registrazione
+  e ogni altra strada che scrive la data (la configurazione guidata, il profilo). Corre
+  **prima** della password e prima della verifica sull'email, perché chi non può
+  iscriversi non deve poter dedurre dalla risposta se un indirizzo è già registrato. Il
+  campo della data porta come `max` la data più recente accettata.
 - **[v1.1]** La data di nascita non serve solo al limite: zone di frequenza cardiaca,
   fabbisogno calorico e punteggio di condizione fisica dipendono dall'età, e chiederla
   qui è ciò che fa funzionare la prima schermata dopo l'accesso.
@@ -216,6 +220,22 @@ informativo senza vendor lock-in.
   > dire una cosa sola, e il ramo «libera» impiegava ~250 ms di BCrypt in più. Scan S-026.
 - Accettazione: dato inserito → record in `users` con hash BCrypt, redirect al login
   con esito; l'utente non è autenticato automaticamente.
+- **[v4.70]** Limite: tre registrazioni all'ora per rete, contate sui **moduli che
+  arrivano al database**; un modulo rifiutato prima (password diverse, meno di sedici
+  anni, password comune, un consenso mancante) non spende il posto, e i rifiuti hanno un
+  tetto loro di venti all'ora per rete. Dopo un rifiuto il modulo torna com'era scritto,
+  tranne le password, con la frase in vista.
+- **[v4.70]** Un modulo partito con il gettone di una sessione che non c'è più (una
+  pagina aperta a lungo, un rilascio) torna a `/register?scaduta` con nome, email, data e
+  colore - mai le password né i consensi, e solo se l'invio viene da questa origine - e
+  non all'accesso.
+
+  > **[v4.70] (2026-09-27)** Superata su «il controllo sta in `RegistrationService`»: la regola
+  > dei sedici anni sta in `AccountAge`, con l'oggi del servizio, e la chiede anche
+  > `UserService.updateProfile`; prima l'età della configurazione era un'annotazione con
+  > l'orologio della macchina, muta sulla pagina. E il limite di rete contava anche i
+  > moduli rifiutati: tre errori di battitura chiudevano la registrazione della rete per
+  > un'ora. DECISIONI 2026-09-27 (5).
 
 > **[v1.1] Stato implementazione:** completo. La blocklist embedded contiene ~530
 > voci; il documento originale indicava top-1000. Da ampliare prima della beta
@@ -243,10 +263,18 @@ informativo senza vendor lock-in.
   con invalidazione sessione e pulizia cookie.
 - Messaggio di errore unico e generico ("credenziali non valide") per email
   inesistente e password errata.
-- Throttling: massimo 5 tentativi falliti al minuto per coppia (IP, email); oltre,
-  risposta 429 con attesa (§7.2).
-- Timeout sessione di inattività: 30 minuti. Al timeout, redirect al login con
-  ritorno alla pagina richiesta.
+- Throttling: ~~massimo 5 tentativi falliti al minuto per coppia (IP, email)~~
+  **[v4.70]** cinque tentativi al minuto per coppia (rete, email), trenta al minuto per
+  rete e venti in quindici minuti per account; oltre, risposta 429 con attesa (§7.2).
+- Timeout sessione di inattività: 30 minuti. Al timeout, redirect al login ~~con
+  ritorno alla pagina richiesta~~ **[v4.70]** con «La sessione è scaduta»: nessun ritorno
+  alla pagina richiesta (dal giro 4 dello scan non c'è la cache delle richieste). Un
+  `GET` di una pagina pubblica con il cookie di una sessione che non c'è più torna a
+  quella pagina, non all'accesso; una registrazione scaduta torna alla registrazione
+  (RF-01).
+- **[v4.70]** Dopo un accesso sbagliato l'indirizzo scritto e «Mantieni l'accesso»
+  restano nel modulo (mai la password). Un account sospeso, con la password giusta,
+  legge che è sospeso (`/login?suspended`) e non che deve aspettare.
 
 > **[v1.1] Stato implementazione:** completo, con in più la scelta della lingua
 > applicata al login (§3.5).
@@ -255,6 +283,12 @@ informativo senza vendor lock-in.
 > che la password è stata verificata. Spring controlla `disabled` prima delle credenziali:
 > usare direttamente `DisabledException` permetteva a una password errata di distinguere
 > un indirizzo registrato. Ogni altro fallimento continua a usare l'errore generico.
+
+> **[v4.70] (2026-09-27)** Superate «ritorno alla pagina richiesta» e «5 tentativi falliti per
+> coppia (IP, email)»: la prima non c'era più dal giro 4 dello scan, e i limiti sono tre.
+> Nuovi: l'indirizzo che resta dopo un errore, `?suspended` (con la stessa regola della
+> password giusta di `?pending`: Spring guarda lo stato *locked* prima delle credenziali), e
+> le due porte di un modulo scaduto. DECISIONI 2026-09-27 (5).
 
 ### RF-03 — Profilo atleta e obiettivi
 
@@ -2783,8 +2817,8 @@ modifica di dipendenza+config, non di codice.
 |---|---|---|---|
 | **[v1.1]** `/` | landing | Vetrina pubblica: cosa fa il prodotto, i piani, le due porte | pubblico |
 | **[v1.1]** `/privacy-policy` | legal/privacy | Informativa, collegata da dove si dà il consenso | pubblico |
-| `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua | pubblico |
-| **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: corpo, discipline, obiettivi, foto, prima scheda | USER |
+| `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua. **[v4.70]** `/login?suspended`; `/register?scaduta` (il modulo scaduto torna com'era scritto); da anonimi il piè di pagina porta all'informativa | pubblico |
+| **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: corpo, discipline, obiettivi, foto, prima scheda. **[v4.70]** I numeri con la virgola, e il server che guarda la forma (i campi che si possono nascondere senza vincoli del browser); ogni passo scrive solo i suoi campi; le note che non si salvano tornano nella casella (PRG) | USER |
 | `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), **[v4.44]** il monitor del cibo, **[v4.48]** con il pasto nella piega in fondo alle cifre (`?pasto` apre la piega), sette giorni, volume, note | USER |
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
@@ -3147,7 +3181,7 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | Metodo e path | Tipo | Descrizione |
 |---|---|---|
 | `GET/POST /login` · `POST /logout` | MVC | Autenticazione (Spring Security, throttling) |
-| `GET/POST /register` | MVC | Registrazione (rate limit IP) |
+| `GET/POST /register` | MVC | Registrazione (rate limit ~~IP~~ **[v4.70]** per rete sui moduli che arrivano al database, venti rifiuti all'ora per rete). **[v4.70]** `?scaduta`: il modulo rifiutato per il gettone torna com'era scritto (`StaleVisit`) |
 | `GET /dashboard` | MVC | Dashboard SSR |
 | `GET /activities/{id}` · `POST /activities/{id}/delete` | MVC | Dettaglio e cancellazione. **[v4.31]** `GET /activities` non c'è da [v1.1] (l'elenco è lo storico, `GET /sessions`): la riga diceva il contrario |
 | `POST /activities/{id}/time` | MVC | **[v4.30]** Il tempo effettivo: tre caselle di testo; un rifiuto torna a `#tempo` con i valori scritti |

@@ -1534,6 +1534,23 @@ window.hybrxPagina = (function () {
     });
   });
 
+  /* The same wait for one button of a form rather than for the form: «Analizza» of the goals reads with the model
+     and takes seconds, «Avanti» beside it does not, and the whole form saying «sto leggendo» on «Avanti» would be
+     false (taglio 10, critica della pagina E11). Only the wait: the form's data-send-once keeps the second tap. */
+  document.addEventListener('submit', function (event) {
+    var button = event.submitter;
+    if (!button || !button.hasAttribute || !button.hasAttribute('data-waiting')) {
+      return;
+    }
+    if (window.hybrxRefuses(event.target, button)) {
+      return;
+    }
+    var waiting = document.getElementById(button.getAttribute('data-waiting'));
+    if (waiting) {
+      waiting.hidden = false;
+    }
+  });
+
   /* -------------------------------------------------------------------------
    * A form that is sent once.
    *
@@ -1567,6 +1584,12 @@ window.hybrxPagina = (function () {
     }
     document.querySelectorAll('form[data-send-once]').forEach(function (form) {
       delete form.dataset.sent;
+    });
+    document.querySelectorAll('button[data-waiting]').forEach(function (button) {
+      var waiting = document.getElementById(button.getAttribute('data-waiting'));
+      if (waiting) {
+        waiting.hidden = true;
+      }
     });
     document.querySelectorAll('form[data-waiting]').forEach(function (form) {
       var waiting = document.getElementById(form.getAttribute('data-waiting'));
@@ -1620,6 +1643,12 @@ window.hybrxPagina = (function () {
   function messageFor(field) {
     var source = document.getElementById('validation-messages');
     var own = source ? source.dataset : {};
+    // La frase del campo, quando il server ne ha scritta una (data-invalid-message): un consenso non spuntato
+    // leggeva «Compila questo campo.» sotto una casella, e la data oltre il max la frase del browser nella sua
+    // lingua, senza i sedici anni (taglio 10, critica della pagina E10).
+    if ((field.validity.valueMissing || field.validity.rangeOverflow) && field.dataset.invalidMessage) {
+      return field.dataset.invalidMessage;
+    }
     if (field.validity.valueMissing && own.required) {
       return own.required;
     }

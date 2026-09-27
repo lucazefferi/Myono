@@ -136,7 +136,7 @@
             <p class="onboarding-or" th:if="${gymWriteAvailable}"
                th:text="#{onboarding.gym.or}">or</p>
 
-            <form th:action="@{/plans}" method="post">
+            <form th:action="@{/plans}" method="post" data-send-once>
                 <label for="planName" th:text="#{onboarding.gym.nameLabel}">Name it</label>
                 <input type="text" id="planName" name="name" th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}"
                        th:attr="placeholder=#{onboarding.gym.namePlaceholder}">

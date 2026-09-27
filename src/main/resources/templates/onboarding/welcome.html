@@ -24,7 +24,12 @@
             th:text="#{onboarding.welcome.heading(${profile.displayName()})}">Welcome, Davide</h1>
 
         <div class="step-body">
-            <p th:text="#{onboarding.welcome.intro(${stepCount})}">
+            <!--/* Le due obbligatorie per nome, dal server: «le prime due» era falso - la seconda sono le misure,
+                 facoltative (taglio 10, D12). I nomi risolti prima, con th:with: un #{...} dentro gli argomenti
+                 di un altro ferma la pagina a meta'. */-->
+            <p th:with="first=#{'onboarding.' + ${requiredSteps[0]} + '.tab'},
+                        second=#{'onboarding.' + ${requiredSteps[1]} + '.tab'}"
+               th:text="#{onboarding.welcome.intro(${stepCount}, ${first}, ${second})}">
                 Seven questions, about five minutes. Two of them are needed; the rest can wait.
             </p>
 

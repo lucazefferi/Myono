@@ -3,6 +3,8 @@ package app.hybrx.security;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+
+import app.hybrx.model.AccountStatus;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -18,12 +20,22 @@ public class CurrentUserPrincipal implements UserDetails {
 
     private final CurrentUser currentUser;
     private final String passwordHash;
-    private final boolean enabled;
+    private final AccountStatus status;
 
-    public CurrentUserPrincipal(CurrentUser currentUser, String passwordHash, boolean enabled) {
+    /**
+     * @param status whether the account may sign in: {@link AccountStatus#SUSPENDED} is reported as
+     *               <em>locked</em>, {@link AccountStatus#PENDING} as <em>disabled</em>, so that the sign-in page
+     *               can tell the two apart ({@code FailedLoginHandler}, taglio 10, D3)
+     */
+    public CurrentUserPrincipal(CurrentUser currentUser, String passwordHash, AccountStatus status) {
         this.currentUser = currentUser;
         this.passwordHash = passwordHash;
-        this.enabled = enabled;
+        this.status = status;
+    }
+
+    /** An account that may sign in, or one waiting to be activated: what the tests and a session need. */
+    public CurrentUserPrincipal(CurrentUser currentUser, String passwordHash, boolean enabled) {
+        this(currentUser, passwordHash, enabled ? AccountStatus.ACTIVE : AccountStatus.PENDING);
     }
 
     public CurrentUser currentUser() {
@@ -51,7 +63,7 @@ public class CurrentUserPrincipal implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return enabled;
+        return status.canSignIn();
     }
 
     @Override
@@ -61,7 +73,9 @@ public class CurrentUserPrincipal implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        // Locked is the state Spring checks first, before the password and with the same cost as disabled:
+        // a suspended account says so only to whoever then proves the password (FailedLoginHandler).
+        return status != AccountStatus.SUSPENDED;
     }
 
     @Override
