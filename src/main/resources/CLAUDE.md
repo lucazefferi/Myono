@@ -79,8 +79,10 @@ mandare a capo.
   riepilogo (`.session-exercise-n`, nella stessa regola: un disco, una misura). Nasce con la home del mock 01
   (26/09); dal taglio 5 lo portano anche lo storico allenamenti e gli import (era un segno da 22 dentro al
   nome). **Una sagoma generica prende l'accento del testo nella regola della riga** (`.agenda-list`,
-  `.history-tile`, `.job-row` `.record-ico .ico`): per conto suo `.ico-training` e' il secondo accento, e con
-  volt nel chiaro e' bianco su bianco.
+  `.history-tile`, `.job-row`, `.record-tile.body-row` `.record-ico .ico`): per conto suo `.ico-training` e' il
+  secondo accento, e con volt nel chiaro e' bianco su bianco - «Che atleta sei» era una casella vuota perche' la
+  regola non copriva le righe dell'account (verifiche del taglio 9, `TheAccountIconsReadInTheLightTest`). La riga
+  rossa riporta la sua sagoma al colore del pericolo.
 - **La riga piccola si misura a 360 punti, e se non ci sta si accorcia il contenuto**, non si lascia
   che i puntini mangino la parte che conta: quanto manca a una gara sta in un pezzo che non cede, il
   tipo in uno che c'e' intero o non c'e' (`.event-row-bits`, una riga alta una riga con il resto a

@@ -74,6 +74,46 @@ class EveryProfileSheetWritesOnlyItsFieldsTest {
         assertThat(result.getFlashMap().get("profileErrors").toString()).contains("birthDate");
     }
 
+    /**
+     * «Peso e altezza» risponde alla scala dell'altezza, non solo alla sua forma (verifiche del taglio 9, M18):
+     * «999» ha la forma di un'altezza, e nel database non c'è un vincolo che la fermi - il foglio senza la scala
+     * la salvava.
+     */
+    @Test
+    @DisplayName("«Peso e altezza»: un'altezza fuori scala, «999», è rifiutata dal server")
+    void theHeightHasItsScale() {
+        var page = new AccountPages.Profile();
+
+        MvcResult result = page.post("/profile/corpo", "weightKg", "62", "heightCm", "999");
+
+        verify(page.users, never()).updateProfile(any(), any(), any());
+        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/profile?corpo=true#corpo");
+        assertThat(((Map<?, ?>) result.getFlashMap().get("profileErrors")).get("heightCm"))
+                .isEqualTo("validation.height.range");
+    }
+
+    /**
+     * Il flash di un rifiuto tiene al più un carattere oltre il campo, per il limite di quel campo (la regola di
+     * S-201; verifiche del taglio 9, M09): tagliava ogni numero a 21, e il peso ha un campo di 6.
+     */
+    @Test
+    @DisplayName("il flash di un rifiuto taglia ogni campo al suo limite, più uno")
+    void theFlashIsCutByTheField() {
+        var page = new AccountPages.Profile();
+
+        MvcResult body = page.post("/profile/corpo", "weightKg", "6".repeat(100), "heightCm", "1".repeat(100));
+        MvcResult heart = page.post("/profile/fc", "maxHr", "9".repeat(100));
+        MvcResult name = page.post("/profile/nome", "displayName", " ".repeat(500));
+
+        Map<?, ?> typed = (Map<?, ?>) body.getFlashMap().get("profileTyped");
+        assertThat(typed.get("weightKg").toString()).hasSize(app.hybrx.dto.TextLimits.BODY_WEIGHT + 1);
+        assertThat(typed.get("heightCm").toString()).hasSize(app.hybrx.dto.TextLimits.BODY_MEASURE + 1);
+        assertThat(((Map<?, ?>) heart.getFlashMap().get("profileTyped")).get("maxHr").toString())
+                .hasSize(app.hybrx.dto.TextLimits.HEART_RATE + 1);
+        assertThat(((Map<?, ?>) name.getFlashMap().get("profileTyped")).get("displayName").toString())
+                .hasSize(app.hybrx.dto.TextLimits.DISPLAY_NAME + 1);
+    }
+
     @Test
     @DisplayName("una parte che non c'è è un 404, e il modulo lungo non c'è più")
     void unknownPartsAndTheLongForm() {

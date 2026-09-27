@@ -1,13 +1,11 @@
 package app.hybrx.dto;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/** A bounded history response. Provider totals are separate and must never be added together. */
-public record HealthStepsView(String provider, LocalDate date, String timeZone,
-        int steps, Instant observedAt) {
+/** Un giorno di passi letto, gia' pronto da stampare. Le sorgenti restano distinte e non si sommano mai. */
+public record HealthStepsView(String provider, LocalDate date, String timeZone, int steps) {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
 

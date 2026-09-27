@@ -2,8 +2,6 @@ package app.hybrx.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.time.Instant;
-import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 
@@ -19,12 +17,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 /**
  * The records a script reads as JSON keep the names it reads.
  *
- * <p>Nothing in Java calls {@code TelemetrySeries.offsets()} or {@code HealthStepsView.timeZone()}:
- * Jackson reads them by reflection and {@code app.js} / {@code health-sync.js} read the result by
- * name. So a bytecode search for dead code finds them unread - the pruning of scan S-139 had them on
- * its list - and a rename leaves the suite green and the charts and the health tables empty. This
- * pins the names the scripts use, through the {@code ObjectMapper} Spring Boot builds, so the date
- * format counts too: the script prints {@code date} as it arrives.
+ * <p>Nothing in Java calls {@code TelemetrySeries.offsets()}: Jackson reads it by reflection and
+ * {@code app.js} reads the result by name. So a bytecode search for dead code finds it unread - the
+ * pruning of scan S-139 had it on its list - and a rename leaves the suite green and the charts empty.
+ * This pins the names the script uses, through the {@code ObjectMapper} Spring Boot builds.
  */
 class TheJsonTheScriptsReadKeepsItsNamesTest {
 
@@ -42,24 +38,6 @@ class TheJsonTheScriptsReadKeepsItsNamesTest {
             assertThat(series.get("values").get(1).isNull())
                     .as("a gap is a null, which Chart.js draws as a gap")
                     .isTrue();
-        });
-    }
-
-    @Test
-    @DisplayName("the health tables get provider, date, timeZone and the amount (health-sync.js)")
-    void theHealthTablesGetTheirRows() {
-        boot.run(context -> {
-            ObjectMapper mapper = context.getBean(ObjectMapper.class);
-            JsonNode steps = json(mapper, new HealthStepsView("HEALTHKIT",
-                    LocalDate.of(2026, 9, 24), "Europe/Rome", 8200, Instant.EPOCH));
-            JsonNode sleep = json(mapper, new HealthSleepView("HEALTH_CONNECT",
-                    LocalDate.of(2026, 9, 24), "Europe/Rome", 431, Instant.EPOCH));
-
-            assertThat(names(steps)).contains("provider", "date", "timeZone", "steps");
-            assertThat(names(sleep)).contains("provider", "date", "timeZone", "minutes");
-            assertThat(steps.get("date").asText())
-                    .as("printed as it arrives, so a date and not an array of numbers")
-                    .isEqualTo("2026-09-24");
         });
     }
 

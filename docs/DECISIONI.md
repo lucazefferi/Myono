@@ -329,7 +329,6 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-21 — Il pilota mobile rimesso in piedi: dove abita, chi ha acconsentito, chi firma
 - 2026-09-21 — La metà iOS del pilota non ha mai compilato
 - 2026-09-21 — Una Sync sola, e che parta anche da sé
-- 2026-09-27 (3) — Prima dell'account, i difetti: il consenso alla salute che una pagina aperta ridava, «Elimina i dati importati» morto senza script, le pagine d'errore che non sapevano chi le guardava, la virgola e i rifiuti del profilo
 - 2026-09-21 — L'APK di debug sta anche su una release, perche' uno zip non si installa
 - 2026-09-21 — La prima prova sul telefono, e le quattro cose che ha trovato
 - 2026-09-21 — Il ponte dice cosa sa fare, perché da qui non si vede
@@ -344,6 +343,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (19) — I grafici arrivano anche da Strava, e ogni serie entra da una porta sola
 - 2026-09-25 (25) — Due app nello stesso telefono sono un allenamento solo
 - 2026-09-25 (26) — I lap arrivano anche dal telefono
+- 2026-09-27 (3) — Prima dell'account, i difetti: il consenso alla salute che una pagina aperta ridava, «Elimina i dati importati» morto senza script, le pagine d'errore che non sapevano chi le guardava, la virgola e i rifiuti del profilo
 
 ### Sicurezza, dati e produzione
 
@@ -14350,6 +14350,10 @@ Due richieste, una regola sola: **la stessa cosa si disegna nello stesso modo.**
 
 *«Metti lo stesso widget anche per health, stessa grafica sotto strava.»*
 
+> **Superato per l'ordine su `/connections`** dalla 2026-09-27 (4), «Dopo le verifiche» (T9-D8, Luca, 27/09:
+> *«In connection metti salute in cima»*): lì il telefono sta in cima e Strava sotto, con la sua carta di sempre.
+> La grafica comune resta.
+
 Stesse classi e non una copia somigliante — `.sync-line`, `.sync-dot`, `.sync-go` — perché le classi
 *sono* il disegno: copiarlo a mano vuol dire due pastiglie che fra un mese non si somigliano più.
 Stessa destinazione, `/connections`, dove la carta della salute ha preso un `id="salute"` su cui
@@ -23193,7 +23197,8 @@ intrecciate che si aspettano sul lucchetto e mai su un'attesa scelta a occhio.
   partiva senza la conferma. E un consenso al testo di prima (S-130) bastava. Ora il consenso tenuto dal server è il
   cancello: `POST /api/health/context` risponde `409 CONSENT` senza i tre consensi al testo di oggi, e ogni caricamento
   comincia con `UPDATE health_consents SET last_read_at … WHERE … AND text_version >= 2` - zero righe, 409 e niente
-  scritto. Il ramo che scriveva il consenso non c'è più. **E chi cancella lo toglie per primo** (E1): toglieva prima i
+  scritto. Il ramo che scriveva il consenso non c'è più. **E chi cancella lo toglie per primo** (E1; *la cancellazione
+  dell'account no, fino alle verifiche: qui sotto, «Dopo le verifiche»*): toglieva prima i
   dati e poi il consenso, e la `DELETE` dei passi non vedeva le righe di un caricamento non ancora chiuso - restavano,
   sotto un consenso ritirato; ora il caricamento tiene la riga del consenso dal primo passo, la cancellazione la
   aspetta e poi porta via anche quello che ha scritto (`AWithdrawnConsentIsNotGivenBackIT`, cinque casi, con le due
@@ -23214,7 +23219,7 @@ intrecciate che si aspettano sul lucchetto e mai su un'attesa scelta a occhio.
   minuto) in un foglio che il server manda aperto da `?elimina-dati`, e il redirect torna con la frase in vista. **Anche
   a pilota spento** (la critica): cancellare non legge niente e non costa niente, e il ritiro di un consenso dell'art. 9
   non dipende da un interruttore del gestore. L'API `DELETE /api/health/imports` resta, contratto di APP-MOBILE, dietro
-  il pilota. `ErasingThePhoneDataWorksWithoutAScriptTest`, e in `HealthSyncIT` il modulo che non cancella i dati di
+  il pilota *(tolta dopo le verifiche, T9-D7: la (4), «Dopo le verifiche»)*. `ErasingThePhoneDataWorksWithoutAScriptTest`, e in `HealthSyncIT` il modulo che non cancella i dati di
   un'altra atleta.
 - **Un `.FIT` a metà sopravviveva a «Ricomincia da zero»** (D9, con E6). L'importazione non toccava la riga del suo
   lavoro, e un reset che arrivava a metà cancellava lavori e attività senza vedere quella non ancora chiusa. Ora
@@ -23231,7 +23236,9 @@ intrecciate che si aspettano sul lucchetto e mai su un'attesa scelta a occhio.
   trovava zero righe (`StaleStateException`, un 500 dopo una cancellazione riuscita). Ora «non c'è più» è un esito
   (`GdprService.Deletion.ALREADY_GONE`, e la riga si cancella con una `DELETE` che conta): tutte e due all'accesso con
   «Il tuo account e tutti i dati sono stati eliminati», e Strava non si chiama per niente
-  (`ASecondDeletionLandsOnTheSignInTest`, `TwoDeletionsOfOneAccountIT`, rosse sul codice di prima).
+  (`ASecondDeletionLandsOnTheSignInTest`, `TwoDeletionsOfOneAccountIT`, rosse sul codice di prima). *Vero per la
+  seconda che arriva dopo; per due davvero insieme la seconda chiamava Strava prima di trovare zero righe. Dopo le
+  verifiche la revoca viene dopo il commit e solo da chi ha cancellato la riga: vero anche per due insieme.*
 - **Un gettone CSRF rifiutato, per chi ha l'accesso, diceva «Non trovato»** (E7). La sicurezza manda il rifiuto a
   `/error/403`, e nessuno serviva quell'indirizzo: sull'app di prova, con Giulia, un invio senza gettone rispondeva
   404 «Non trovato» (misurato su un invio che il server rifiuta e che non cambia niente). È il caso della pagina
@@ -23291,8 +23298,35 @@ ore**. Nessuna correzione: sono in memoria, con un tetto e una scadenza, e spari
 transazione che cancella (lo schema di S-178, per ogni strada che cancella un'attività); `effectiveMaxHr` con il giorno
 del server; la frase di una cancellazione fallita a metà; il file che arriva mentre la cartella si cancella; la prova
 del gettone con il cookie «mantieni l'accesso»; il reset su un account cancellato altrove; l'API di cancellazione
-dietro il pilota. E D4 - due schede del profilo che si disfano a vicenda - non si corregge qui: è il ridisegno stesso,
+dietro il pilota *(tolta dopo le verifiche, T9-D7)*. E D4 - due schede del profilo che si disfano a vicenda - non si corregge qui: è il ridisegno stesso,
 dove ogni foglio scrive le sue colonne.
+
+**Dopo le verifiche** (27/09). Tre verifiche del taglio - il codice, il browser col dito, le tre azioni che non si
+annullano su un'istanza a parte - hanno trovato un difetto di questa sezione, che si corregge qui.
+- **«Elimina l'account» mentre un `.FIT` si importa, o mentre il telefono carica, era un deadlock.** La cancellazione
+  cominciava da `DELETE FROM users`: prendeva la riga dell'atleta, e la cascata aspettava la riga che il lavoro tiene
+  dal suo primo passo (il lavoro dell'importazione, `FOR SHARE`, o il consenso del caricamento); il lavoro, alla sua
+  prima riga figlia di `users`, aspettava la riga dell'atleta. *«deadlock detected»*, e tre volte su cinque
+  PostgreSQL sceglieva la cancellazione: l'atleta leggeva «Qualcosa è andato storto» con l'account ancora lì, **dopo** che Strava era stato
+  scollegato e i `.FIT` in coda cancellati dal disco, perché venivano prima. Il reset non l'aveva, perché toglie i due
+  cancelli per primi e non tocca mai `users`: **ora anche la cancellazione passa da `AccountResetRepository.takeTheGates`
+  per prima cosa**, lo stesso elenco del reset (`GATES`, due tabelle; il reset le toglie con lo stesso metodo). Scelto
+  al posto di `deleteRecordedDataOf` intero: basta togliere i cancelli, il resto lo porta la cascata, e una cascata
+  sola resta un'istruzione sola. **E quello che sta fuori dal database viene dopo il commit** - i file dal disco e la
+  revoca su Strava (le ricevute di Strava, chiavate sul suo id e non raggiunte da nessuna cascata, dentro la
+  transazione): una cancellazione che fallisce lascia l'account intero, collegato e con i suoi file. Un file che non si
+  cancella dopo il commit non è più un 500 su una cancellazione riuscita: il registro `SECURITY` nomina la cartella per
+  il gestore (`OPERAZIONI.md` §1.1). Lo stesso ordine per il reset. `AnAccountDeletionWaitsForTheWorkInFlightIT`, le due
+  transazioni intrecciate per il `.FIT` e per il telefono, rossa sul codice di prima (tutte e due: *deadlock
+  detected*); `DeletingTheAccountForgetsEverythingTest` tiene l'ordine. La frase «Strava non si chiama per niente»
+  qui sopra ora è vera anche per due richieste insieme: chiama Strava solo chi ha cancellato la riga. *Non fatto, di
+  proposito*: un nuovo tentativo su `CannotAcquireLockException` - con i cancelli per primi non c'è più un ordine che
+  si incroci.
+- **Le prove che mancavano**, ognuna vista rossa con la sua mutazione: il 403 anche in POST (il rifiuto del filtro è un
+  forward che tiene il metodo, e con la pagina servita solo in GET era di nuovo «Qui non c'è niente»); il ritiro dei
+  consensi di una sola atleta (una query che li ritirava tutti passava); la riga «Elimina i dati importati» su
+  PostgreSQL, un caso per ramo (`SomethingToEraseIT`: senza il ramo degli allenamenti del telefono tornava E5); la
+  cancellazione a pilota spento; un consenso al testo di prima al cancello del caricamento.
 
 ## 2026-09-27 (4) — L'account è le pagine 00, 25, 27, 27b, 28 e 30 del mock: il profilo a righe e un foglio per ogni cosa, quello che il telefono ha letto scritto dal server, l'abbonamento «In arrivo», le pagine d'errore che dicono dove ripartire
 
@@ -23337,7 +23371,7 @@ stato scritto su `f743f5e`; i tagli 7 e 8, arrivati dopo, non hanno toccato ques
 - **`/connections` era una carta con un paragrafo, e sotto la carta del telefono due tabelle** che lo script
   disegnava dopo due richieste a ogni apertura - data, sorgente, passi, fuso; risveglio, sorgente, dormito, fuso -,
   3.601 punti a 390, vuote senza script. Ora la testata della casa; **Strava e il telefono come prima, uno sotto
-  l'altro, con la stessa grammatica** (E12: Luca, *«metti lo stesso widget anche per health, stessa grafica sotto
+  l'altro, con la stessa grammatica** (*superato dopo le verifiche, T9-D8: il telefono in cima*) (E12: Luca, *«metti lo stesso widget anche per health, stessa grafica sotto
   strava»*, e DA-FARE §15, *«Strava andrà tolto»* - l'ordine del mock, il telefono in cima e Strava come riga, è
   l'alternativa in DA-FARE); poi «Letto dal telefono», **scritto dal server**: due caselle della casa (i passi
   dell'ultimo giorno letto, la media del sonno dei dodici mesi di Davide con le notti che la fanno, o l'ultima notte
@@ -23348,7 +23382,7 @@ stato scritto su `f743f5e`; i tagli 7 e 8, arrivati dopo, non hanno toccato ques
   `GET /connections/phone-fragment` e mette il blocco al posto del vecchio: nessuna riga costruita in JavaScript, e
   all'apertura nessuna richiesta. Le due letture per la pagina sono per indice e solo a pilota acceso. Niente barre
   dei 21 giorni del mock (T9-D12). `GET /api/health/steps` e `/sleep` restano come API di `APP-MOBILE.md`, senza più
-  una pagina che le chiami (T9-D7).
+  una pagina che le chiami (T9-D7; *tolte dopo le verifiche*).
 - **`/privacy` era un collegamento all'informativa e il modulo con la password e il bottone rosso in vista**, con
   «Indietro» verso la home. Ora la 28: «Indietro» verso il profilo (T9-D9), la testata «I tuoi dati», tre righe -
   **«Chiedi una copia dei dati»** (un `mailto:` all'indirizzo dei diritti dell'informativa, `PRIVACY_EMAIL`, con
@@ -23360,7 +23394,7 @@ stato scritto su `f743f5e`; i tagli 7 e 8, arrivati dopo, non hanno toccato ques
 - **L'abbonamento è un segnaposto, e la carta lo dice** (la regola della radice): «In arrivo», «Oggi Hybrx non si
   paga», *«Non ti chiediamo una carta. Se un giorno ci sarà un prezzo, lo diremo prima»*; bordo tratteggiato, nessuna
   faccia metallica, **niente da premere, nessuna cifra, nessun «Il tuo piano»** (T9-D10: esistono account `PAID`
-  scritti a mano, e «Gratuito» sarebbe falso per loro). `TheSubscriptionDoesNotLookLikeItWorksTest` lo guarda sulla
+  scritti a mano, e «Gratuito» sarebbe falso per loro; *superato dopo le verifiche: la carta dice il piano*). `TheSubscriptionDoesNotLookLikeItWorksTest` lo guarda sulla
   pagina resa.
 - **Le pagine d'errore erano una carta** con il marchio grande, «Non trovato» e un bottone grigio «Torna alla
   dashboard». Ora la 30, **un frammento solo per le tre** (`fragments/error-page`): il numero sbiadito nell'accento
@@ -23421,3 +23455,62 @@ foglio non le faccia.
 **Nuovi del mock, non portati** (DA-FARE §23): le barre dei 21 giorni, il segno tondo «Sincronizza» in testa, la riga
 «Consensi», il − e il + del foglio del corpo, «Tema e colore» e «Promemoria del peso» nel profilo, la pagina di
 riquadri al posto del cassetto (T9-D2).
+
+**Dopo le verifiche** (27/09). Tre verifiche - il codice (`git diff 74fb5db..6a9fa3c`, mutazioni in una copia), il
+browser col dito (24 giri a 360 e 390, due temi, tre tavolozze, con e senza script), le tre azioni che non si
+annullano su un'istanza a parte con diciannove atlete usa e getta - accolte tutte. Il difetto della (3), il deadlock
+della cancellazione, è corretto là. Qui il resto, e **le tre decisioni di Luca arrivate intanto**.
+- **T9-D8, *«In connection metti salute in cima»***: su `/connections` il telefono in cima, con quello che ha letto, e
+  Strava sotto con la sua carta di sempre - solo l'ordine, Strava non diventa una riga. Supera E12 e l'ordine della
+  2026-09-22 (*«stessa grafica sotto strava»*, la nota lì).
+- **T9-D10, *«Carta abbonamento deve dire che abbonamento sei»***: la carta dice «Il tuo piano» con il piano di chi
+  guarda, letto dall'account (`users.plan`): «Gratuito» solo per chi lo è, «Con abbonamento» per un `PAID` scritto a
+  mano; il resto com'era - «In arrivo», nessun prezzo, niente da premere, nessun rinnovo o scadenza che non esistono
+  (la regola della radice: i pagamenti sono segnaposto). Ogni valore del piano ha la sua parola nei due pacchetti, e
+  uno nuovo senza parola fa rosso (`TheSubscriptionDoesNotLookLikeItWorksTest`, sulla pagina resa per ogni valore). I
+  termini e l'informativa dicono che un piano diverso da quello gratuito lo scriviamo noi, senza un pagamento.
+- **T9-D7, *«Ok togli le api salute»***: tolte `GET /api/health/steps`, `GET /api/health/sleep` e
+  `DELETE /api/health/imports` - dal taglio 9 nessuna pagina le chiamava, e nessun codice nativo le ha mai chiamate -
+  con quello che restava senza chiamanti: il campo `observedAt` delle due viste (lo leggeva solo Jackson), il valore
+  di ritorno di `PhoneImports.eraseAll` e di `HealthWorkoutService.deleteAll` («per la risposta dell'API»), il ramo
+  `GET` dello script, la prova dei nomi JSON dei passi e delle notti. Restano le strade che scrivono. Le prove che le
+  chiamavano sono spostate sulla strada vera, `POST /connections/phone/erase` (i consensi tolti per primi, la
+  lettura aperta che si chiude, la cancellazione a metà di un caricamento); una prova che le tre rispondano 405/404.
+  La parte sottrattiva: 39 righe aggiunte (commenti compresi) e 123 tolte, e la compilazione pulita.
+- **La sessione chiusa dal limite di tre** (e dal cambio della password, e dall'account cancellato da un altro
+  dispositivo) rispondeva 200 con la frase inglese di Spring, *«This session has been expired…»*, e solo il tocco dopo
+  arrivava all'accesso; sull'API del telefono era un esito positivo per una richiesta che non aveva fatto niente. Ora
+  una strategia sua: la pagina a `/login?expired`, htmx con `HX-Redirect`, `/api/**` 401 con `{"code":"SESSION"}`
+  (`WebSecurityIT`, sulla catena vera). Non la sessione *non valida* (`invalidSessionUrl`), che è del taglio 10.
+- **«Strava riporta la sua cronologia alla prossima sincronizzazione» era falso**: il reset tiene la connessione e il
+  suo cursore, e la sincronizzazione chiede a Strava solo quello che è venuto dopo. La frase ora dice che Strava resta
+  collegato e che gli allenamenti Strava cancellati non tornano (il default conservativo: il comportamento non cambia;
+  riportarne trenta giorni è una domanda per Luca, DA-FARE §23). `TheResetSaysWhatItErasesTest` e il cursore
+  intatto su PostgreSQL in `TheResetKeepsWhatItPromisesIT`.
+- **La conferma «Sei sicuro…? Non si può annullare» si apriva con la password vuota**, sopra a «Compila questo campo.»:
+  il gestore della conferma e la validazione ascoltano lo stesso invio sullo stesso documento, e uno
+  `stopPropagation` non ferma l'altro. Ora la conferma chiede `window.hybrxRefuses` prima di fermare l'invio.
+- **Per chi usa l'app**: l'icona di «Che atleta sei» e di «Allenamenti dal telefono» (il secondo accento: su chiaro
+  con volt una casella vuota) e le sagome di «Passi» e «Notti» (l'accento pieno, 1,2 a 1) nell'accento da leggere,
+  con la regola della riga che ora copre `.body-row` (`TheAccountIconsReadInTheLightTest`, dalla cascata); i fogli
+  del profilo si mandano una volta; «Come li usiamo» non va a capo e prende 44 punti; l'esempio della frase di un
+  numero illeggibile è del campo (80,5 una circonferenza, 168,5 un'altezza, 62,5 il peso); **il foglio di «Elimina
+  l'account» dice tutto quello che se ne va, con le parole del reset, e cosa resta** - le copie di sicurezza fatte
+  prima, senza un numero di giorni che OPERAZIONI non scrive (DA-FARE §23, Luca), e «Strava viene scollegato» con la
+  frase vera quando Strava non risponde; «Ricomincia da zero», che diceva «non ne resta una copia», dice lo stesso delle
+  copie di sicurezza; «I dati letti» dice quante letture mostra; dopo una password sbagliata il
+  rifiuto sta sotto al campo, e il campo arriva in vista con lui (in cima, a 360x780 restava dietro la fila del
+  bottone); «Troppe cancellazioni» si legge anche quando non c'è più niente da cancellare; il cassetto tiene per sé lo
+  scorrimento; lo striscione «profilo incompleto» nomina quello che manca davvero (a Giulia chiedeva peso e altezza,
+  che ha; gli obiettivi non sono nemmeno fra le cose che lo accendono).
+- **Il resto**: via il codice morto (`ProfileNumbers.FIELDS`, `ProfileNumbers.forTheFlash`), e il flash di un rifiuto
+  taglia ogni campo al suo limite più uno (tagliava ogni numero a 21: il peso ha un campo di sei); i nomi dei campi del
+  profilo, in quattro posti, tenuti al passo da `EveryProfileSheetWritesOnlyItsFieldsIT` - ogni foglio, dal modulo
+  vero al database, scrive le sue colonne e nessun'altra (un servizio che scriveva «Quanto ti muovi» da ogni foglio
+  passava tutte le prove); la scala dell'altezza provata («999» rifiutato dal server); i commenti che dicevano altro
+  (Strava «non chiesto di nuovo», «lo stesso ordine» dell'importazione dal telefono, «chi cancella»).
+
+*Non fatto, di proposito* (DA-FARE §23, «In lista dopo le verifiche dell'account»): la durata delle copie di sicurezza
+e la frase di Strava nel reset (Luca); le «limitazioni» dell'iscrizione che restano dopo il reset (Davide); quello che
+il coach ha ricavato dal telefono; la Whitelabel Error Page di un 400 del firewall; la revoca su Strava fallita detta
+solo quando succede; il foglio della foto senza `data-send-once`.

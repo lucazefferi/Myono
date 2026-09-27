@@ -3,7 +3,6 @@ package app.hybrx.security;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -102,8 +101,8 @@ class AWithdrawnConsentIsNotGivenBackIT extends DatabaseIntegrationTestBase {
         Read read = context();
 
         // Un altro dispositivo, un'altra sessione: «Elimina i dati importati».
-        mvc.perform(delete("/api/health/imports").with(user(who)).with(csrf()))
-                .andExpect(status().isOk());
+        mvc.perform(post("/connections/phone/erase").with(user(who)).with(csrf()))
+                .andExpect(status().is3xxRedirection());
 
         mvc.perform(post("/api/health/steps").session(read.session).with(user(who)).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(stepsBody(read, 4321)))
@@ -160,8 +159,8 @@ class AWithdrawnConsentIsNotGivenBackIT extends DatabaseIntegrationTestBase {
     void anEraseMidUploadTakesTheUploadWithIt() throws Exception {
         agree();
 
-        race(() -> mvc.perform(delete("/api/health/imports").with(user(who)).with(csrf()))
-                .andExpect(status().isOk()));
+        race(() -> mvc.perform(post("/connections/phone/erase").with(user(who)).with(csrf()))
+                .andExpect(status().is3xxRedirection()));
 
         assertThat(rows("health_consents")).as("il consenso, ritirato").isZero();
         assertThat(rows("health_daily_steps"))

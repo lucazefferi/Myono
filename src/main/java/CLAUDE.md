@@ -66,6 +66,12 @@ cambia; una colonna che un gesto solo deve scrivere si può anche aprire con un 
 una IT che intreccia le due transazioni (`ATickIsNotLostToTheFieldLeftIT`), non con i mock: la riga intera
 la scrive Hibernate al commit.
 
+**Quello che sta fuori dal database viene dopo il commit.** Un file cancellato dal disco o una chiamata a un
+fornitore (la revoca su Strava) non tornano indietro con la transazione: fatti prima, una cancellazione
+dell'account fallita lasciava l'account senza i suoi file e scollegato (verifiche del taglio 9, 27/09). Si fanno
+dopo, solo se la riga se n'e' andata davvero, e un loro fallimento si scrive nel registro invece di diventare un
+500 su un lavoro riuscito (`GdprService.forgetTheFiles`).
+
 **Un gestore d'eccezione non ha gli advice.** I metodi `@ModelAttribute` dei `@ControllerAdvice` (il tema,
 il colore, il cassetto, «Uso di oggi») girano per un handler, non per un `@ExceptionHandler`: le pagine
 d'errore uscivano rosa, senza tema, con «MENU» nel cassetto e un bottone solo nel selettore del colore
@@ -118,7 +124,12 @@ constructors and the `@Bean` methods and prints the whole circle when there is o
   e bastava - una pagina rimasta aperta ridava un consenso appena ritirato (taglio 9, D6). Il consenso che
   vale è quello tenuto dal server, letto nella stessa transazione della scrittura
   (`HealthConsentRepository.readUnderConsent`), e chi cancella lo toglie per primo
-  (`AWithdrawnConsentIsNotGivenBackIT`).
+  (`AWithdrawnConsentIsNotGivenBackIT`) - tutte e tre le strade: `PhoneImports`, il reset e l'account
+  (`AccountResetRepository.takeTheGates`). L'account non lo faceva, e con un caricamento a metà era un deadlock
+  (verifiche del taglio 9, `AnAccountDeletionWaitsForTheWorkInFlightIT`).
+- **Una sessione chiusa dal registro ha la sua strategia** (`SecurityConfig.expiredSession`): senza, la quarta
+  sessione, il cambio della password e l'account cancellato altrove rispondevano 200 con la frase inglese di Spring,
+  anche all'API. Non e' la sessione *non valida* (`invalidSessionUrl`): due porte diverse (taglio 9, `WebSecurityIT`).
 - **The CSP is strict and fails silently**, CSRF stays on for `/api/**` because those endpoints are
   called with the session cookie and are exactly as forgeable as a form, and the session is
   server-side on purpose (instant revocation, no token in the browser). Any of these is easy to

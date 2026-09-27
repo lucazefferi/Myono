@@ -275,7 +275,7 @@ public class ProfileController {
             switch (field) {
                 case "weightKg", "heightCm", "waistCm", "neckCm", "hipCm" -> {
                     if (ProfileNumbers.unreadable(field, text)) {
-                        errors.put(field, ProfileNumbers.UNREADABLE);
+                        errors.put(field, ProfileNumbers.unreadableSentence(field));
                     } else {
                         ProfileNumbers.apply(form, field, ProfileNumbers.parse(field, text));
                     }
@@ -326,19 +326,37 @@ public class ProfileController {
     /**
      * What was typed in this sheet, for the flash of a refusal: each field cut one character past its
      * limit (the rule of S-201), so a refusal stays a refusal and the session does not carry what a
-     * request written by hand put in it.
+     * request written by hand put in it. The limit of each field is the one the page gives it - the name,
+     * the weight, the other numbers, the heart rate from {@code TextLimits} - and it cut every number at 21
+     * until the verifications of taglio 9 (27/09, M09): a weight field is six.
      */
     private static Map<String, String> forTheFlash(ProfileSheet sheet, Map<String, String> typed) {
         Map<String, String> kept = new java.util.LinkedHashMap<>();
         for (String field : sheet.fields()) {
             String text = typed.get(field);
-            if (text == null) {
-                continue;
+            if (text != null) {
+                kept.put(field, switch (field) {
+                    case "weightKg" -> app.hybrx.dto.BodyWeightField.forTheFlash(text);
+                    case "heightCm", "waistCm", "neckCm", "hipCm" -> app.hybrx.dto.BodyMeasureField.forTheFlash(text);
+                    case "displayName" -> cut(text, app.hybrx.dto.TextLimits.DISPLAY_NAME);
+                    case "maxHr" -> cut(text, app.hybrx.dto.TextLimits.HEART_RATE);
+                    default -> cut(text, A_DATE_OR_A_CHOICE);
+                });
             }
-            int most = "displayName".equals(field) ? app.hybrx.dto.TextLimits.DISPLAY_NAME : 20;
-            kept.put(field, text.length() > most + 1 ? text.substring(0, most + 1) : text);
         }
         return kept;
+    }
+
+    /**
+     * The fields of a sheet that are neither a name nor a number: a date ({@code 1993-04-12}, ten characters)
+     * and the ids of a closed choice (the longest, {@code bodybuilder}, eleven). Twenty keeps any of them
+     * whole, and nothing a request written by hand can make big.
+     */
+    private static final int A_DATE_OR_A_CHOICE = 20;
+
+    /** At most one character past {@code most}. */
+    private static String cut(String text, int most) {
+        return text.length() > most + 1 ? text.substring(0, most + 1) : text;
     }
 
     /**

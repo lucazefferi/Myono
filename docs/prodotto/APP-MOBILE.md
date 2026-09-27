@@ -317,11 +317,12 @@ button ignores the window. **Nothing is read while the application is closed**: 
 3. `POST /api/health/steps` accepts at most seven unique ticket dates and strict integers from 0 to
    200,000. The server owns tenant, zone, periods and observation time. Batch upsert is idempotent by
    `(user_id, provider, day)` and rejects older observations; Apple and Google rows are never summed.
-4. `GET /api/health/steps` returns at most fourteen recent rows. `DELETE /api/health/imports`
-   erases every reading and the current ticket — see **Erasure** below. Since 27/09/2026 (taglio 9) no page
-   calls the two `GET`s (`/steps`, `/sleep`): Connections is drawn by the server, and after a successful read
-   the page script asks `GET /connections/phone-fragment` for the block of what was read and swaps it in. The
-   endpoints stay, as this contract (DA-FARE §23, T9-D7).
+4. Nothing in the API reads the history back. Connections is drawn by the server - a tile with the last day,
+   and the last fourteen rows of each reading in «I dati letti» - and after a successful read the page script
+   asks `GET /connections/phone-fragment` for the block of what was read and swaps it in. The two `GET`s
+   (`/steps`, `/sleep`) and `DELETE /api/health/imports` are gone since 27/09/2026 (T9-D7, Luca: *«Ok togli le
+   api salute»*): after taglio 9 no page called them, and no native code ever had; they answer 405 and 404.
+   Erasure is the page's form - see **Erasure** below.
 
 Steps are shown on Connections and, since 2026-09-21, as a tile on the home — the most recent
 imported day, with its source named and its date when it is not today. Since 2026-09-26 (mock 01)
@@ -346,9 +347,9 @@ again - see the consent paragraph above.
    ceiling the native reader accepts, so the same window parser reads them.
 2. `readSleep({windows})` asks Health Connect for `SLEEP_DURATION_TOTAL` per window: **one number
    per night**, never stages and never samples. `POST /api/health/sleep` takes at most seven nights
-   of 0–1200 minutes, upserted by `(user_id, provider, day)` like steps; `GET /api/health/sleep`
-   returns at most fourteen rows.
-3. Sleep is shown — a table on Connections, a tile on the home — and, like steps, it reaches the
+   of 0–1200 minutes, upserted by `(user_id, provider, day)` like steps.
+3. Sleep is shown — on Connections (a tile with the twelve-month average, the last fourteen nights in
+   «I dati letti»; the table went with taglio 9), a tile on the home — and, like steps, it reaches the
    coach since 2026-09-21 (the last night and the average of the week), and so the model provider. It
    does not feed readiness or training load: the daily check-in already asks the athlete how they
    slept, measured and declared are two answers to one question, and a score that added them could no
@@ -407,8 +408,9 @@ again - see the consent paragraph above.
    Import and erase take a PostgreSQL transaction advisory lock for the account/provider, and the
    database also enforces one provider observation per canonical activity. No background cursor or
    native cache exists. Imported workouts become ordinary activities, so they appear with the
-   athlete's other activities and not in the steps table on Connections; the card says so, because
-   a table headed "recent daily totals" was read as "everything that was imported".
+   athlete's other activities and not among the steps on Connections; the page says so («Allenamenti dal
+   telefono», a row to `/sessions`), because a table headed "recent daily totals" was read as "everything that
+   was imported" (the tables went with taglio 9).
 
 6. **One phone is many apps, and one run written by two of them is one workout** (since
    2026-09-25). Health Connect and HealthKit are shared stores: Garmin Connect and the Strava app can
@@ -451,7 +453,8 @@ again - see the consent paragraph above.
    the Swift was not checked at all. Compile both and try one watch per platform before a pilot build
    (`OPERAZIONI.md` §9bis).
 
-**Erasure is one command.** `DELETE /api/health/imports` withdraws the three consents first, then
+**Erasure is one command.** `POST /connections/phone/erase`, the page's form (it was `DELETE /api/health/imports`
+until 27/09/2026, T9-D7), withdraws the three consents first, then
 removes the step rows, the nights and every workout observation from both phone providers, rebuilds
 shared canonical activities from the sources that remain, and drops the ticket - **in one transaction**
 (`PhoneImports.eraseAll`, taglio 9, D10: it was three, and a failure of the third left the nights and
@@ -464,8 +467,9 @@ was a `fetch(DELETE)` that did nothing without a script. The row shows whenever 
 erase or withdraw - a consent of any text, steps, nights or phone workouts - and it showed only with a
 consent to the text of today, so data read before V91 or under the text of before could not be erased
 from the page (D5). Unlike the rest of this section, **the erasure works with the pilot off**: erasing
-reads nothing, and withdrawing an article 9 consent must not depend on an operator's switch. The API
-stays, as the contract of this document, behind the flag.
+reads nothing, and withdrawing an article 9 consent must not depend on an operator's switch
+(`ErasingThePhoneDataWorksWithoutAScriptTest`). The API that erased too, behind the flag, is gone (T9-D7):
+nothing called it.
 
 The native plugin keeps pending results in memory only and JS has no persistent health cache.
 Withdrawing OS permissions prevents future reads but does not erase imports. Account reset/deletion

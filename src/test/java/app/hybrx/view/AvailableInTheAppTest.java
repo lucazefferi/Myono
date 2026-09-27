@@ -214,7 +214,7 @@ class AvailableInTheAppTest {
     @DisplayName("la media del sonno dei dodici mesi sta nella casella delle notti e nel foglio")
     void theSleepAverageSitsAboveTheNights() {
         var night = new app.hybrx.dto.HealthSleepView("HEALTH_CONNECT", java.time.LocalDate.of(2026, 9, 25),
-                "Europe/Rome", 380, java.time.Instant.parse("2026-09-25T06:00:00Z"));
+                "Europe/Rome", 380);
         String page = render(context -> {
             context.setVariable("healthEnabled", true);
             context.setVariable("nativeApp", false);

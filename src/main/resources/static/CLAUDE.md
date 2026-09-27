@@ -143,7 +143,9 @@ fills it; `data-confirm-yes` / `data-confirm-no` rename its two answers for one 
 renames them has to put them back, and the way it does is that the same branch assigns and restores —
 `(button.dataset.confirmYes) || yesByDefault`, with the defaults read once at load. Miss that and the
 next confirmation, somewhere else entirely, asks about deleting an account and offers "No, tienilo".
-Renders, so nothing goes red. `DeleteAPlanAsksFirstTest` guards the restore.
+Renders, so nothing goes red. `DeleteAPlanAsksFirstTest` guards the restore. **And it does not open on a form
+the validation stops**: it asks `window.hybrxRefuses` first. With the password empty it asked «Sei sicuro…? Non si
+può annullare» above «Compila questo campo.», and a «sì» sent nothing (taglio 9, `ConfirmDialogTest`).
 
 **`html { scroll-behavior: smooth }` turns every programmatic `scrollTo` into an animation.** A page
 putting itself back where it was does not scroll there - it is *already* there at the first frame, or

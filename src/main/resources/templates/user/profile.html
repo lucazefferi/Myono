@@ -257,7 +257,7 @@
             th:with="apre=${openSheet == 'nome'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'nome' : null, aria-label=#{field.displayName}">
-        <form class="checkin-form" th:action="@{/profile/nome}" method="post">
+        <form class="checkin-form" th:action="@{/profile/nome}" method="post" data-send-once>
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{profile.section.account}">Account</p>
@@ -296,7 +296,7 @@
             th:with="apre=${openSheet == 'corpo'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'corpo' : null, aria-label=#{profile.row.body}">
-        <form class="checkin-form" th:action="@{/profile/corpo}" method="post">
+        <form class="checkin-form" th:action="@{/profile/corpo}" method="post" data-send-once>
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{profile.section.body}">Your body</p>
@@ -330,12 +330,12 @@
                            id="heightCm" name="heightCm"
                            th:pattern="${T(app.hybrx.dto.BodyMeasureField).HEIGHT}"
                            th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_MEASURE}"
-                           th:title="#{profile.error.unreadable}"
+                           th:title="#{profile.error.unreadable.height}"
                            th:value="${profileTyped['heightCm']}">
                     <span class="weight-sheet-unit">cm</span>
                 </div>
                 <p class="field-error" data-arrive-here th:if="${profileErrors?.get('heightCm')}"
-                   th:text="#{${profileErrors['heightCm']}}">Write a number like 168.</p>
+                   th:text="#{${profileErrors['heightCm']}}">Write a number like 168,5.</p>
                 <p class="muted profile-sheet-note" th:if="${bmi != null}"
                    th:text="#{profile.body.bmi(${#numbers.formatDecimal(bmi, 1, 1)})}">BMI 22.0</p>
             </div>
@@ -354,7 +354,7 @@
             th:with="apre=${openSheet == 'eta'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'eta' : null, aria-label=#{profile.row.ageSex}">
-        <form class="checkin-form" th:action="@{/profile/eta}" method="post">
+        <form class="checkin-form" th:action="@{/profile/eta}" method="post" data-send-once>
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{profile.section.body}">Your body</p>
@@ -395,7 +395,7 @@
             th:with="apre=${openSheet == 'fc'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'fc' : null, aria-label=#{profile.row.maxHr}">
-        <form class="checkin-form" th:action="@{/profile/fc}" method="post">
+        <form class="checkin-form" th:action="@{/profile/fc}" method="post" data-send-once>
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{profile.section.body}">Your body</p>
@@ -435,7 +435,7 @@
             th:with="apre=${openSheet == 'circonferenze'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'circonferenze' : null, aria-label=#{profile.row.measurements}">
-        <form class="checkin-form" th:action="@{/profile/circonferenze}" method="post">
+        <form class="checkin-form" th:action="@{/profile/circonferenze}" method="post" data-send-once>
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{profile.section.body}">Your body</p>
@@ -457,7 +457,7 @@
                                th:id="${measure}" th:name="${measure}"
                                th:pattern="${T(app.hybrx.dto.BodyMeasureField).CIRCUMFERENCE}"
                                th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_MEASURE}"
-                               th:title="#{profile.error.unreadable}"
+                               th:title="#{profile.error.unreadable.measure}"
                                th:value="${profileTyped.get(measure)}">
                         <span class="weight-sheet-unit">cm</span>
                     </div>
@@ -496,7 +496,7 @@
             th:with="apre=${openSheet == 'tipo'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'tipo' : null, aria-label=#{profile.row.athleteType}">
-        <form class="checkin-form" th:action="@{/profile/tipo}" method="post">
+        <form class="checkin-form" th:action="@{/profile/tipo}" method="post" data-send-once>
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{profile.section.training}">How you train</p>
@@ -536,7 +536,7 @@
             th:with="apre=${openSheet == 'attivita'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'attivita' : null, aria-label=#{profile.row.lifestyle}">
-        <form class="checkin-form" th:action="@{/profile/attivita}" method="post">
+        <form class="checkin-form" th:action="@{/profile/attivita}" method="post" data-send-once>
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{profile.section.training}">How you train</p>
@@ -576,7 +576,7 @@
             th:with="apre=${openSheet == 'lingua'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'lingua' : null, aria-label=#{field.language}">
-        <form class="checkin-form" th:action="@{/profile/lingua}" method="post">
+        <form class="checkin-form" th:action="@{/profile/lingua}" method="post" data-send-once>
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{profile.section.app}">The app</p>
@@ -717,7 +717,7 @@
       finita, un account pieno di prove, sei mesi dell'orologio di un altro importati per sbaglio. Tiene
       l'account e il profilo, toglie quello che e' stato registrato. Le due liste dicono tutto
       (TheResetSaysWhatItErasesTest), la password e' la conferma - con lo script anche il dialogo, con le
-      parole dell'azione -, e un rifiuto torna qui con la frase.
+      parole dell'azione -, e un rifiuto torna qui con la frase sotto al campo.
     */-->
     <dialog class="checkin-dialog" id="ricomincia"
             th:with="apre=${openSheet == 'ricomincia'}"
@@ -734,9 +734,6 @@
                 </a>
             </header>
             <div class="record-sheet-body">
-                <p class="alert alert-error" data-arrive-here th:if="${resetErrorKey}" th:text="#{${resetErrorKey}}">
-                    Wrong password.
-                </p>
                 <p th:text="#{reset.body}">Erases everything you have recorded and keeps your account.</p>
                 <ul class="reset-list">
                     <li th:text="#{reset.goes}">Erased: …</li>
@@ -748,6 +745,11 @@
                 <label class="field-label" for="resetPassword" th:text="#{reset.password}">Confirm your password</label>
                 <input th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="resetPassword"
                        name="password" required autocomplete="current-password">
+                <!--/* Sotto al campo, non in cima: la frase portata in vista porta con se' il campo da riscrivere. In
+                     cima, a 360x780, il campo restava dietro la fila del bottone (verifiche del taglio 9). */-->
+                <p class="alert alert-error" data-arrive-here th:if="${resetErrorKey}" th:text="#{${resetErrorKey}}">
+                    Wrong password.
+                </p>
             </div>
             <div class="checkin-save-row">
                 <button class="btn btn-danger checkin-submit" type="submit" data-sheet-save

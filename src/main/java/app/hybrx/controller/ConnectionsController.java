@@ -112,8 +112,8 @@ public class ConnectionsController {
      * <p>It was a {@code type=button} calling {@code fetch(DELETE)}: without a script, tapped, it did
      * nothing, and a withdrawal of an article 9 consent depended on a script loading. Now it is a POST
      * with its token, from a sheet the server can also send open, and a redirect with the sentence; the
-     * same with a script and without. The API ({@code DELETE /api/health/imports}) stays, as the contract
-     * of {@code docs/prodotto/APP-MOBILE.md}.
+     * same with a script and without. It is the only erasure: the API ({@code DELETE /api/health/imports})
+     * went with T9-D7 (27/09), no page and no app called it.
      *
      * <p>No password: withdrawing has to be as easy as giving (V91, GDPR art. 7(3)). No pilot flag
      * either: erasing reads nothing and costs nothing ({@link PhoneImports}). A limit per athlete,

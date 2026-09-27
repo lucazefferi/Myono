@@ -1174,6 +1174,12 @@
     if (!text) {
       return;
     }
+    // Un modulo che la validazione ferma non si conferma: con la password vuota si apriva «Sei
+    // sicuro…? Non si può annullare» sopra a «Compila questo campo.», e il «sì» non mandava niente
+    // (verifiche del taglio 9, 27/09). La domanda di casa, e la parola alla validazione qui sotto.
+    if (window.hybrxRefuses && window.hybrxRefuses(form, button)) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
 

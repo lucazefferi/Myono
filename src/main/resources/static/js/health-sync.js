@@ -260,11 +260,9 @@
     var token = root.document.querySelector('meta[name="_csrf"]');
     var header = root.document.querySelector('meta[name="_csrf_header"]');
     var headers = { Accept: 'application/json' };
-    if (method !== 'GET') {
-      if (!token || !token.content || !header || !header.content) throw new Error('SESSION');
-      headers[header.content] = token.content;
-      headers['Content-Type'] = 'application/json';
-    }
+    if (!token || !token.content || !header || !header.content) throw new Error('SESSION');
+    headers[header.content] = token.content;
+    headers['Content-Type'] = 'application/json';
     var controller = new AbortController();
     var timer = setTimeout(function () { controller.abort(); }, timeoutMs || 15000);
     try {

@@ -297,16 +297,47 @@ public class StravaSyncService {
      */
     public void disconnect(UUID userId) {
         connections.findForUser(userId).ifPresent(connection -> {
-            // Outside the transaction on purpose: this is a call across the internet, and holding a
-            // database connection open for its duration is how a slow provider becomes our outage.
-            try {
-                client.revoke(validAccessToken(connection));
-            } catch (RuntimeException e) {
-                log.warn("Strava revocation failed for connection {}; deleting local data anyway",
-                        connection.id());
-            }
+            revoke(connection);
             forget(connection, "disconnected by the athlete");
         });
+    }
+
+    /**
+     * The connection an account deletion has to take care of, read while it is still there.
+     *
+     * <p>The deletion does the Disconnect button's work in two halves, and not in its order (verifiche del
+     * taglio 9, 27/09): the receipts inside its transaction ({@link #forgetReceiptsOf}), the connection and
+     * the workouts by the cascade from {@code users}, and the call to Strava after the commit
+     * ({@link #revoke}) - so an account that is not deleted in the end stays connected, and one that is has
+     * nothing left to be half-deleted.
+     */
+    public java.util.Optional<StravaConnection> connectionOf(UUID userId) {
+        return connections.findForUser(userId);
+    }
+
+    /**
+     * Forgets the event receipts keyed on the athlete's Strava id: rows no cascade reaches, because they
+     * carry Strava's id and not ours (security audit of September 2026, M-3). In the caller's transaction.
+     */
+    public void forgetReceiptsOf(StravaConnection connection) {
+        connections.forgetEvents(connection.athleteId());
+    }
+
+    /**
+     * Asks Strava to withdraw our authorisation, tolerating a Strava that does not answer: the local data
+     * goes anyway, because the alternative is keeping credentials the athlete asked us to destroy.
+     *
+     * <p>Outside any transaction on purpose: this is a call across the internet, and holding a database
+     * connection open for its duration is how a slow provider becomes our outage. After an account
+     * deletion the connection's row is already gone, and a token refreshed here updates nothing.
+     */
+    public void revoke(StravaConnection connection) {
+        try {
+            client.revoke(validAccessToken(connection));
+        } catch (RuntimeException e) {
+            log.warn("Strava revocation failed for connection {}; deleting local data anyway",
+                    connection.id());
+        }
     }
 
     /**

@@ -69,7 +69,9 @@
 
         <!--/*
           «I dati letti»: una riga per giorno e per sorgente, le due sorgenti mai sommate. Il fuso nella riga
-          piccola solo quando non e' quello dell'atleta: un giorno letto in viaggio e' un altro giorno.
+          piccola solo quando non e' quello dell'atleta: un giorno letto in viaggio e' un altro giorno. Ogni elenco
+          dice quante letture mostra, le ultime (al piu' quattordici): accanto a una casella «su 21 notti» le
+          quattordici righe sembravano tutto (verifiche del taglio 9).
         */-->
         <dialog class="checkin-dialog" id="dati"
                 th:with="apre=${openSheet == 'dati'}"
@@ -87,6 +89,7 @@
             <div class="record-sheet-body">
                 <th:block th:if="${stepsRead}">
                     <h3 class="page-section-h" th:text="#{health.label.steps}">Steps</h3>
+                    <p class="muted profile-sheet-note" th:text="#{health.read.latest(${healthSteps.size()})}">The last 14 readings, newest first.</p>
                     <ul class="record-list">
                         <li class="record-tile body-row" th:each="day : ${healthSteps}">
                             <div class="record-open">
@@ -103,6 +106,7 @@
                 </th:block>
                 <th:block th:if="${nightsRead}">
                     <h3 class="page-section-h" th:text="#{health.label.sleep}">Nights</h3>
+                    <p class="muted profile-sheet-note" th:text="#{health.read.latest(${healthNights.size()})}">The last 14 readings, newest first.</p>
                     <ul class="record-list">
                         <li class="record-tile body-row" th:each="night : ${healthNights}">
                             <div class="record-open">

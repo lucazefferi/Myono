@@ -2,7 +2,6 @@ package app.hybrx.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
@@ -50,7 +49,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
     @DisplayName("la casella si disegna da sola, con il numero e la sua sorgente")
     void theTileStandsOnItsOwn() {
         String tile = render(new HealthStepsView("HEALTH_CONNECT", LocalDate.of(2026, 9, 20),
-                "Europe/Rome", 8432, Instant.parse("2026-09-20T18:00:00Z")),
+                "Europe/Rome", 8432),
                 LocalDate.of(2026, 9, 21));
 
         assertThat(tile).contains("8432");
@@ -79,7 +78,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
     @DisplayName("i passi si vedono senza allenamenti, e una volta sola con gli allenamenti")
     void oneGridShowsTheStepsWithOrWithoutTraining() {
         HealthStepsView steps = new HealthStepsView("HEALTH_CONNECT", LocalDate.of(2026, 9, 21),
-                "Europe/Rome", 8432, Instant.parse("2026-09-21T18:00:00Z"));
+                "Europe/Rome", 8432);
 
         String nothingTrained = renderNumbers(steps, false);
         assertThat(nothingTrained)

@@ -5455,6 +5455,9 @@ nav.top {
   width: min(300px, 84vw);
   padding: 18px 16px calc(24px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
+  /* Lo scorrimento resta nel cassetto: trascinato oltre la fine portava con se' la pagina sotto (verifiche
+     del taglio 9, 27/09). Come i fogli. */
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -15069,10 +15072,12 @@ button.session-share {
 /* La sagoma di una riga nell'accento del testo, come la home: anche quella di un allenamento
    generico, che per conto suo prende la tinta del secondo accento (.ico-training) - con volt nel
    chiaro, quasi bianco su bianco. Una regola per l'agenda, lo storico (un'attivita' «Altro» ha il
-   segno generico) e gli import (taglio 5). */
+   segno generico), gli import (taglio 5) e le righe dell'account (`.body-row`: «Che atleta sei» e
+   «Allenamenti dal telefono» erano una casella vuota su chiaro con volt, verifiche del taglio 9). */
 .agenda-list .record-ico .ico,
 .history-tile .record-ico .ico,
-.job-row .record-ico .ico { --ico-tint: var(--accent-text); color: var(--ico-tint); }
+.job-row .record-ico .ico,
+.record-tile.body-row .record-ico .ico { --ico-tint: var(--accent-text); color: var(--ico-tint); }
 /* Come e' finita una seduta, nel colore che le spetta: fatta e' una rassicurazione, saltata un
    fatto, "non registrata" l'unica su cui l'atleta deve fare qualcosa - --danger-ink e non --danger,
    una spinta e non un errore. «Proposta in attesa» nell'accento: e' quello che aspetta. */
@@ -15854,6 +15859,8 @@ input.weight-sheet-field {
    e nient'altro - una riga come le altre, che dice che cosa fa. */
 .record-tile.is-danger .record-what,
 .record-tile.is-danger .record-ico { color: var(--danger-ink); }
+/* E la sua sagoma, che la regola delle righe dell'account porterebbe nell'accento. */
+.record-tile.body-row.is-danger .record-ico .ico { --ico-tint: var(--danger-ink); }
 
 /* «Esci»: un modulo vero con il bottone a forma di riga. Il collegamento delle altre righe e' figlio
    diretto della tessera; qui c'e' il modulo in mezzo, e il bottone perde la faccia metallica che
@@ -15901,7 +15908,19 @@ input.weight-sheet-field {
   color: var(--mut);
 }
 .health-privacy-line > .ico { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; color: var(--accent-text); }
-.health-privacy-line a { color: var(--accent-text); }
+/* «Come li usiamo»: in coda alla frase, alto una riga di testo, e a 360 andava a capo in due pezzi da 19 punti -
+   il dito al centro della scatola cadeva fra i due. Una parola sola, e uno pseudo-elemento trasparente da 44
+   che non cambia la frase (verifiche del taglio 9, 27/09). */
+.health-privacy-line a { position: relative; white-space: nowrap; color: var(--accent-text); }
+.health-privacy-line a::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 50%;
+  height: 44px;
+  margin-top: -22px;
+}
 
 /* /privacy (mock 28): l'abbonamento e' un segnaposto, e la carta lo dice con il disegno oltre che con le
    parole - un bordo tratteggiato e nessuna faccia metallica: non e' una tessera da premere, e dentro non
@@ -15922,6 +15941,21 @@ input.weight-sheet-field {
 }
 .soon-card h3 { margin: 12px 0 0; font-size: 19px; }
 .soon-card p.muted { margin: 6px 0 0; font-size: 14px; line-height: 1.45; }
+/* Le caselle «Passi» e «Notti» di quello che il telefono ha letto: la sagoma nell'accento da leggere, come le
+   righe. Nell'accento pieno, su chiaro con volt era circa 1,2 a 1 (verifiche del taglio 9, 27/09). */
+.health-tiles .tile-label > .ico { --ico-tint: var(--accent-text); }
+/* Il piano di chi guarda (T9-D10): una riga sotto il filo, il nome a sinistra e il valore a destra. */
+.soon-card-plan {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 14px;
+  color: var(--mut);
+}
+.soon-card-plan b { color: var(--ink); font-weight: 700; }
 .privacy-erase { margin-top: 22px; }
 
 /* Le pagine d'errore (mock 30): il numero sbiadito nell'accento, il segno a cavallo del numero, la frase, e i

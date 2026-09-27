@@ -46,7 +46,7 @@ public class HealthSleepRepository {
 
     public List<HealthSleepView> recent(UUID userId) {
         return jdbc.query("""
-                SELECT provider, day, time_zone, minutes_asleep, observed_at
+                SELECT provider, day, time_zone, minutes_asleep
                 FROM health_sleep_nights WHERE user_id = ?
                 ORDER BY day DESC, provider LIMIT 14
                 """, HealthSleepRepository::read, userId);
@@ -62,7 +62,7 @@ public class HealthSleepRepository {
      */
     public List<HealthSleepView> forTheCoach(UUID userId) {
         return jdbc.query("""
-                SELECT provider, day, time_zone, minutes_asleep, observed_at
+                SELECT provider, day, time_zone, minutes_asleep
                 FROM health_sleep_nights r WHERE r.user_id = ?
                   AND EXISTS (SELECT 1 FROM health_consents c WHERE c.user_id = r.user_id
                               AND c.scope = ? AND c.text_version >= ?)
@@ -74,7 +74,7 @@ public class HealthSleepRepository {
     /** L'ultima notte, per la home: una riga sull'indice con cui la tabella e' nata. */
     public java.util.Optional<HealthSleepView> latest(UUID userId) {
         return jdbc.query("""
-                SELECT provider, day, time_zone, minutes_asleep, observed_at
+                SELECT provider, day, time_zone, minutes_asleep
                 FROM health_sleep_nights WHERE user_id = ?
                 ORDER BY day DESC, observed_at DESC LIMIT 1
                 """, HealthSleepRepository::read, userId).stream().findFirst();
@@ -115,7 +115,6 @@ public class HealthSleepRepository {
 
     private static HealthSleepView read(java.sql.ResultSet row, int index) throws java.sql.SQLException {
         return new HealthSleepView(row.getString("provider"), row.getObject("day", LocalDate.class),
-                row.getString("time_zone"), row.getInt("minutes_asleep"),
-                row.getTimestamp("observed_at").toInstant());
+                row.getString("time_zone"), row.getInt("minutes_asleep"));
     }
 }

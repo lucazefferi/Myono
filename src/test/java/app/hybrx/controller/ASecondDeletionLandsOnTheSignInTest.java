@@ -1,10 +1,9 @@
 package app.hybrx.controller;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -65,12 +64,12 @@ class ASecondDeletionLandsOnTheSignInTest {
         when(attempts.allow(athlete)).thenReturn(true);
         SessionTerminator sessions = mock(SessionTerminator.class);
         MockMvc mvc = MockMvcBuilders.standaloneSetup(
-                new PrivacyController(gdpr, current, sessions, attempts)).build();
+                new PrivacyController(gdpr, users, current, sessions, attempts)).build();
 
         mvc.perform(post("/privacy/delete-account").param("password", "la-stessa-di-prima"))
                 .andExpect(redirectedUrl("/login?deleted"));
 
         verify(sessions).endSession(any(), any());
-        verify(strava, never()).disconnect(eq(athlete));
+        verifyNoInteractions(strava);
     }
 }

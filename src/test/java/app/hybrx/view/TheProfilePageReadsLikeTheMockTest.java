@@ -92,6 +92,22 @@ class TheProfilePageReadsLikeTheMockTest {
         assertThat(opened).isEqualTo(1);
     }
 
+    /**
+     * Ogni foglio del profilo parte una volta (verifiche del taglio 9, 27/09): due tocchi a 60 ms su «Salva» in
+     * «Circonferenze» e in «Peso e altezza» mandavano due POST. Oggi senza danno - la seconda scrittura trova lo
+     * stesso numero - ma il modulo che scrive un peso scrive anche una pesata, e la regola della casa
+     * ({@code data-send-once}) vale per ogni modulo che scrive.
+     */
+    @Test
+    @DisplayName("ogni foglio del profilo si manda una volta sola")
+    void everySheetIsSentOnce() {
+        String page = new AccountPages.Profile().page(Map.of());
+        for (app.hybrx.controller.ProfileSheet sheet : app.hybrx.controller.ProfileSheet.values()) {
+            String form = TemplatePages.element(page, "action=\"/profile/" + sheet.id() + "\"");
+            assertThat(form).as(sheet.id()).startsWith("<form").containsPattern("<form[^>]*\\sdata-send-once[\\s>=]");
+        }
+    }
+
     private static void stubAthlete(AccountPages.Profile profile, app.hybrx.dto.AthleteProfile shown) {
         // Il profilo della pagina viene dal CurrentAthlete del controller: lo si ricostruisce con quello nuovo.
         app.hybrx.controller.CurrentAthlete athlete =

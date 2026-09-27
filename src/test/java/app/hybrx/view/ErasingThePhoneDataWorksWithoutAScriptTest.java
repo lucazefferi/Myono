@@ -110,4 +110,36 @@ class ErasingThePhoneDataWorksWithoutAScriptTest {
         assertThat(sixth.getResponse().getRedirectedUrl()).isEqualTo("/connections?elimina-dati=true#elimina-dati");
         assertThat((Map<String, Object>) sixth.getFlashMap()).containsEntry("healthEraseError", "health.erase.tooMany");
     }
+
+    /**
+     * A pilota spento la cancellazione funziona lo stesso (verifiche del taglio 9, 27/09, M17): cancellare non legge
+     * niente e non costa niente, e il ritiro di un consenso dell'art. 9 non può dipendere da un interruttore del
+     * gestore. Lo dicevano OPERAZIONI, APP-MOBILE, la SPECIFICA e le DECISIONI, e nessuna prova lo teneva.
+     */
+    @Test
+    @DisplayName("a pilota spento l'invio cancella lo stesso, e torna alla pagina")
+    void theErasureWorksWithThePilotOff() {
+        var server = new AccountPages.Connections(false);
+
+        MvcResult result = server.post("/connections/phone/erase");
+
+        verify(server.phoneImports, times(1)).eraseAll(AccountPages.ATHLETE);
+        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/connections");
+    }
+
+    /**
+     * «Troppe cancellazioni» si legge anche quando non c'è più niente da cancellare (verifiche del taglio 9): la
+     * frase stava solo dentro al foglio, e il foglio si disegna solo con qualcosa da cancellare - dopo la prima
+     * cancellazione il sesto tocco atterrava su una pagina senza una parola.
+     */
+    @Test
+    @DisplayName("il rifiuto del limite si legge anche senza il foglio")
+    void theRefusalIsReadWithoutTheSheet() {
+        var server = new AccountPages.Connections(true);
+
+        String page = AccountPages.connections(server.get(Map.of("healthEraseError", "health.erase.tooMany")));
+
+        assertThat(page).doesNotContain("id=\"elimina-dati\"");
+        assertThat(TemplatePages.element(page, "data-arrive-here")).contains("Troppe cancellazioni");
+    }
 }

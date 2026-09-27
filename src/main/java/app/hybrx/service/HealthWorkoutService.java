@@ -69,8 +69,9 @@ public class HealthWorkoutService {
         for (var workout : upload.workouts()) {
             validate(workout, window, seen);
         }
-        // See HealthStepsService: the consent is the gate, taken before the provider's lock (D6), so a
-        // withdrawal takes the two in the same order and never waits on one while holding the other.
+        // See HealthStepsService: the consent is the gate, taken before the provider's lock (D6). An
+        // erasure takes only the consent, first, and waits there for this upload to finish: it never holds
+        // anything this upload needs next, so the two cannot wait on each other.
         if (!consents.readUnderConsent(userId, HealthConsentRepository.WORKOUTS,
                 java.time.Instant.now())) {
             throw new NoHealthConsent();
@@ -158,9 +159,9 @@ public class HealthWorkoutService {
      * stessa transazione.
      */
     @Transactional
-    public long deleteAll(UUID userId) {
-        return activities.deleteAllFromSource(userId, "HEALTHKIT")
-                + activities.deleteAllFromSource(userId, "HEALTH_CONNECT");
+    public void deleteAll(UUID userId) {
+        activities.deleteAllFromSource(userId, "HEALTHKIT");
+        activities.deleteAllFromSource(userId, "HEALTH_CONNECT");
     }
 
     private void validate(HealthWorkoutUpload.Workout workout, HealthWorkoutWindow window,

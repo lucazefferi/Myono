@@ -13,12 +13,14 @@ import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.security.PasswordAttempts;
 import app.hybrx.security.SessionTerminator;
 import app.hybrx.service.GdprService;
+import app.hybrx.service.UserService;
 
 /** Account-data controls that remain available in the product. */
 @Controller
 public class PrivacyController {
 
     private final GdprService gdpr;
+    private final UserService users;
     private final CurrentUserProvider currentUserProvider;
     private final SessionTerminator sessionTerminator;
     /** A limit on typing the password again: see {@link PasswordAttempts}. */
@@ -26,10 +28,12 @@ public class PrivacyController {
 
     public PrivacyController(
             GdprService gdpr,
+            UserService users,
             CurrentUserProvider currentUserProvider,
             SessionTerminator sessionTerminator,
             PasswordAttempts passwordAttempts) {
         this.gdpr = gdpr;
+        this.users = users;
         this.passwordAttempts = passwordAttempts;
         this.currentUserProvider = currentUserProvider;
         this.sessionTerminator = sessionTerminator;
@@ -39,11 +43,16 @@ public class PrivacyController {
      * The page, the mock's 28 (taglio 9, 27/09), and its one sheet: «Elimina l'account», which the server
      * sends open for {@code ?elimina} - the row is a link, so without a script the sheet is reached too - and
      * for a refusal, which comes back to it with its sentence.
+     *
+     * <p>And the plan of whoever is looking, read from the account (T9-D10, Luca, 27/09: «Carta abbonamento deve
+     * dire che abbonamento sei»): the subscription card says it with the word of its value. Nothing else about
+     * subscriptions is there, because nothing else exists (payments are placeholders).
      */
     @GetMapping("/privacy")
     public String privacyPage(@RequestParam java.util.Map<String, String> asked, org.springframework.ui.Model model) {
         boolean open = asked.containsKey("elimina") || model.getAttribute("errorKey") != null;
         model.addAttribute("openSheet", open ? "elimina" : null);
+        model.addAttribute("plan", users.planOf(currentUserProvider.get().id()));
         return "user/privacy";
     }
 

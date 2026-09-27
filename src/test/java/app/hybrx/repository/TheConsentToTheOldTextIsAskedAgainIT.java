@@ -71,6 +71,14 @@ class TheConsentToTheOldTextIsAskedAgainIT extends DatabaseIntegrationTestBase {
         assertThat(nights.forTheCoach(athlete)).as("il sonno non va al coach").isEmpty();
         assertThat(days.forTheCoach(athlete)).as("i passi non vanno al coach").isEmpty();
         assertThat(nights.recent(athlete)).as("ma l'atleta li vede ancora").hasSize(1);
+        // E il cancello del caricamento non si apre su un consenso al testo di prima: la difesa per una pagina
+        // rimasta aperta al cambio del testo, dopo il biglietto (verifiche del taglio 9, M03).
+        for (String scope : SCOPES) {
+            assertThat(consents.readUnderConsent(athlete, scope, Instant.now()))
+                    .as("un caricamento di %s sul testo di prima", scope).isFalse();
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM health_consents WHERE user_id = ? AND last_read_at IS NOT NULL",
+                Integer.class, athlete)).as("e nessuna lettura segnata").isZero();
 
         Instant again = Instant.parse("2026-09-25T08:00:00Z");
         for (String scope : SCOPES) {

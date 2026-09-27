@@ -32,15 +32,36 @@ import org.springframework.stereotype.Repository;
  *       done. Somebody starting their season again wants an empty history, not to re-enter their
  *       height.
  *   <li><b>{@code provider_connections}</b>. Unlinking somebody's Strava account without being
- *       asked is a surprise, and the card that connects it also disconnects it. Note the
- *       consequence and state it in the interface: the next sync brings history back.
+ *       asked is a surprise, and the card that connects it also disconnects it. It keeps its cursor
+ *       ({@code last_synced_at}), and the next sync asks Strava only for what came after it: the
+ *       Strava workouts erased do not come back, new ones do. The interface says so ({@code reset.stays});
+ *       until the verifications of taglio 9 (27/09) it promised «the history back», which never came.
  * </ul>
  */
 @Repository
 public class AccountResetRepository {
 
     /**
-     * The tables, in the order they are cleared.
+     * The two gates, cleared first by both erasures: the rows a job in flight holds from its first step.
+     *
+     * <p>Per primi i due cancelli (taglio 9, 27/09). Un caricamento dal telefono aggiorna il suo consenso prima
+     * di scrivere (HealthConsentRepository.readUnderConsent), un'importazione .FIT prende la riga del suo lavoro
+     * (ImportJobRepository.holdForImport): chi cancella li aspetta qui, senza tenere niente, e le cancellazioni
+     * che seguono vedono quello che hanno scritto. Dopo, come erano prima nel reset, i passi di un caricamento a
+     * meta' restavano sotto un consenso ritirato (critica al piano, E1), e le sedute cancellate prima dei lavori
+     * erano un deadlock con l'importazione che ne chiude una (E6): un 500 su «Ricomincia da zero». <b>E la
+     * cancellazione dell'account</b>, che cominciava da {@code DELETE FROM users}: prendeva la riga dell'atleta,
+     * la cascata aspettava il cancello, e il lavoro, alla sua prima riga figlia di {@code users}, aspettava la
+     * riga dell'atleta - un deadlock, e l'account restava (verifiche del taglio 9, 27/09). Anche lei passa da
+     * {@link #takeTheGates} per prima cosa.
+     */
+    private static final String[] GATES = {
+        "health_consents",
+        "import_jobs",
+    };
+
+    /**
+     * The tables after the gates, in the order they are cleared.
      *
      * <p>Every table here with a {@code user_id} of its own, children before parents where one
      * points at another ({@code telemetry_samples} before {@code activities}, {@code chat_messages}
@@ -50,19 +71,9 @@ public class AccountResetRepository {
      *
      * <p>{@code import_jobs} is cleared explicitly rather than left to the {@code SET NULL} on its
      * activity: a job whose activity has gone is a row saying a file was once imported, pointing at
-     * nothing. It comes second, with the health consents first: see the head of the list.
+     * nothing. It is one of the {@link #GATES}, with the health consents.
      */
     private static final String[] TABLES = {
-        // Per primi i due cancelli (taglio 9, 27/09): le righe che un lavoro in corso tiene sotto
-        // lucchetto dal suo primo passo. Un caricamento dal telefono aggiorna il suo consenso prima di
-        // scrivere (HealthConsentRepository.readUnderConsent), un'importazione .FIT prende la riga del
-        // suo lavoro (ImportJobRepository.holdForImport): il reset li aspetta qui, senza tenere niente,
-        // e le cancellazioni che seguono vedono quello che hanno scritto. Dopo, come erano prima, i
-        // passi di un caricamento a meta' restavano sotto un consenso ritirato (critica al piano, E1),
-        // e le sedute cancellate prima dei lavori erano un deadlock con l'importazione che ne chiude una
-        // (E6): un 500 su «Ricomincia da zero».
-        "health_consents",
-        "import_jobs",
         // Poi le sedute pianificate e la settimana proposta, che puntano a righe qui sotto:
         // planned_sessions ha ON DELETE SET NULL verso training_plans e activities, quindi
         // cancellarle dopo lascerebbe per un istante righe che indicano il nulla. L'ordine costa
@@ -134,7 +145,8 @@ public class AccountResetRepository {
      * deliberately kept".
      */
     public static java.util.List<String> clearedTables() {
-        return java.util.List.of(TABLES);
+        return java.util.stream.Stream.concat(java.util.Arrays.stream(GATES), java.util.Arrays.stream(TABLES))
+                .toList();
     }
 
     private final JdbcTemplate jdbc;
@@ -159,6 +171,20 @@ public class AccountResetRepository {
     }
 
     /**
+     * Clears the two {@link #GATES} of this athlete, waiting for a job in flight that holds one: the first
+     * thing of the reset and of the deletion of the account, in the caller's transaction.
+     *
+     * @return how many rows went
+     */
+    public int takeTheGates(UUID userId) {
+        int removed = 0;
+        for (String gate : GATES) {
+            removed += jdbc.update("DELETE FROM " + gate + " WHERE user_id = ?", userId);
+        }
+        return removed;
+    }
+
+    /**
      * Deletes this athlete's recorded data.
      *
      * <p>Every statement filters on the user id and nothing else is ever interpolated — the table
@@ -168,7 +194,7 @@ public class AccountResetRepository {
      */
     public int deleteRecordedDataOf(UUID userId) {
         allowALongErasure();
-        int removed = 0;
+        int removed = takeTheGates(userId);
         for (String table : TABLES) {
             removed += jdbc.update("DELETE FROM " + table + " WHERE user_id = ?", userId);
         }

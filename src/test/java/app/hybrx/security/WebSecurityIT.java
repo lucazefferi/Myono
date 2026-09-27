@@ -42,6 +42,9 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     @Autowired
     private UserAccountRepository userAccounts;
 
+    @Autowired
+    private org.springframework.security.core.session.SessionRegistry sessions;
+
     @BeforeEach
     void resetRateLimits() {
         // Buckets are process-wide; without this, tests would interfere with each other depending
@@ -205,5 +208,47 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                         .param("healthConsent", "true"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
+    }
+
+    /**
+     * Una sessione scaduta dal registro - la quarta sessione, il cambio della password, l'account cancellato
+     * da un altro dispositivo - risponde come una sessione che non c'è più (verifiche del taglio 9, 27/09).
+     *
+     * <p><b>Prima</b> {@code maximumSessions(3)} non aveva una strategia sua, e Spring rispondeva 200 con la sua
+     * frase inglese in testo semplice, «This session has been expired (possibly due to multiple concurrent logins
+     * being attempted as the same user).»: l'altro dispositivo la leggeva al primo tocco dopo la cancellazione, e
+     * il telefono, sull'API, riceveva un esito positivo per una richiesta che non aveva fatto niente.
+     */
+    @Test
+    @DisplayName("una sessione scaduta: la pagina va a /login?expired")
+    void anExpiredSessionGoesToSignIn() throws Exception {
+        mockMvc.perform(get("/dashboard").session(anExpiredSession()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?expired"));
+    }
+
+    @Test
+    @DisplayName("una sessione scaduta: l'API risponde 401, con il codice che lo script legge")
+    void anExpiredSessionIsA401OnTheApi() throws Exception {
+        mockMvc.perform(post("/api/health/context").session(anExpiredSession()).with(csrf()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .jsonPath("$.code").value("SESSION"));
+    }
+
+    @Test
+    @DisplayName("una sessione scaduta: una richiesta htmx riceve HX-Redirect, non la pagina d'accesso nel bersaglio")
+    void anExpiredSessionRedirectsHtmx() throws Exception {
+        mockMvc.perform(get("/dashboard").header("HX-Request", "true").session(anExpiredSession()))
+                .andExpect(status().isNoContent())
+                .andExpect(header().string("HX-Redirect", "/login?expired"));
+    }
+
+    /** Una sessione che il registro ha chiuso, come la chiude il limite di tre o il cambio della password. */
+    private org.springframework.mock.web.MockHttpSession anExpiredSession() {
+        var session = new org.springframework.mock.web.MockHttpSession(null, "scaduta-" + java.util.UUID.randomUUID());
+        sessions.registerNewSession(session.getId(), "un-altro-dispositivo");
+        sessions.getSessionInformation(session.getId()).expireNow();
+        return session;
     }
 }

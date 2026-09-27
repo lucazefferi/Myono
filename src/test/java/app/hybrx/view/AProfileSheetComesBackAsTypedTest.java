@@ -54,12 +54,17 @@ class AProfileSheetComesBackAsTypedTest {
         assertThat(errorIn(page, "eta")).isNotBlank();
     }
 
+    /**
+     * Quattro caratteri, uno oltre il campo: il flash di un rifiuto tiene al più il limite del campo più uno (la
+     * regola di S-201), e il campo ne prende tre. Con «187,5» la prova passava solo perché il flash tagliava ogni
+     * numero a 21 (verifiche del taglio 9, M09).
+     */
     @Test
-    @DisplayName("la frequenza con la virgola: «187,5» torna scritto così, con la frase del numero intero")
+    @DisplayName("la frequenza con la virgola: «18,5» torna scritto così, con la frase del numero intero")
     void theHeartRate() {
-        String page = refused("fc", "maxHr", "187,5");
+        String page = refused("fc", "maxHr", "18,5");
 
-        assertThat(AccountPages.Profile.field(page, "maxHr")).contains("value=\"187,5\"");
+        assertThat(AccountPages.Profile.field(page, "maxHr")).contains("value=\"18,5\"");
         assertThat(errorIn(page, "fc")).contains("Scrivi un numero intero, come 187.");
     }
 
@@ -70,7 +75,20 @@ class AProfileSheetComesBackAsTypedTest {
 
         assertThat(AccountPages.Profile.field(page, "waistCm")).contains("value=\"ottanta\"");
         assertThat(AccountPages.Profile.field(page, "neckCm")).contains("value=\"34,5\"");
-        assertThat(errorIn(page, "circonferenze")).contains("Scrivi un numero come 62,5.");
+        // L'esempio è una circonferenza, non un peso: «62,5» nel foglio delle circonferenze dava come esempio
+        // il peso (verifiche del taglio 9, 27/09). E la frase del campo, con e senza script, è la stessa.
+        assertThat(errorIn(page, "circonferenze")).contains("Scrivi un numero come 80,5.").doesNotContain("62,5");
+        assertThat(AccountPages.Profile.field(page, "waistCm")).contains("title=\"Scrivi un numero come 80,5.\"");
+    }
+
+    @Test
+    @DisplayName("l'altezza illeggibile: l'esempio è un'altezza")
+    void theHeightExample() {
+        String page = refused("corpo", "weightKg", "62", "heightCm", "centosessanta");
+
+        assertThat(errorIn(page, "corpo")).contains("Scrivi un numero come 168,5.").doesNotContain("62,5");
+        assertThat(AccountPages.Profile.field(page, "heightCm")).contains("title=\"Scrivi un numero come 168,5.\"");
+        assertThat(AccountPages.Profile.field(page, "weightKg")).contains("title=\"Scrivi un numero come 62,5.\"");
     }
 
     /**

@@ -79,14 +79,10 @@ public class GdprService {
             return false;
         }
 
-        // Files first, for the same reason as deletion: rows gone with files left behind would
-        // leave health data on disk belonging to a history that no longer exists. Failing here
-        // rolls the transaction back, which is the recoverable direction.
-        int rows = inOneTransaction.execute(status -> {
-            storage.deleteAllFor(userId);
-            return reset.deleteRecordedDataOf(userId);
-        });
+        // The rows, then the files: see forgetTheFiles.
+        int rows = inOneTransaction.execute(status -> reset.deleteRecordedDataOf(userId));
         forgetWhatIsInMemory(userId);
+        forgetTheFiles(userId);
 
         securityLog.warn("Recorded data reset userId={} rows={}", userId, rows);
         return true;
@@ -116,8 +112,20 @@ public class GdprService {
      * a double tap sends two requests: the second, already in, asked for the profile of an account the
      * first had just deleted, and the athlete who had just erased everything read «Non trovato». And two
      * that both passed the password reached the deletion together: the second found no row, and that
-     * was a 500 (E10). Now both land on the sign-in page, like the first; and Strava is not asked
-     * again, there is nothing left to disconnect.
+     * was a 500 (E10). Now both land on the sign-in page, like the first; and only the request that
+     * deleted the row tells Strava and clears the disk, so the second - after the first, or at the same
+     * moment - asks Strava nothing.
+     *
+     * <p><b>The gates first, and what is outside the database after the commit</b> (verifiche del taglio
+     * 9, 27/09). It began with {@code DELETE FROM users}, and with a {@code .FIT} being imported or the
+     * phone uploading that was a deadlock: the deletion held the athlete's row and waited for the job's,
+     * the job held its own and waited for the athlete's to write its first row. PostgreSQL killed the
+     * deletion three times out of five, and the athlete read «Qualcosa è andato storto» with the account
+     * still there - after Strava had been unlinked and the files removed, because those came first. Now
+     * the transaction takes the two gates first, like the reset ({@link AccountResetRepository#takeTheGates}):
+     * it waits for the job, which finishes, and takes what it wrote with the rest. And Strava and the disk
+     * come after the commit: a deletion that fails leaves the account whole, still connected, files
+     * included.
      *
      * @param rawPassword the athlete's current password, re-entered to confirm
      */
@@ -137,30 +145,24 @@ public class GdprService {
             return Deletion.WRONG_PASSWORD;
         }
 
-        // Strava before the rows go, and through the same path as the Disconnect button: it revokes
-        // our authorisation on Strava's side, deletes the connection, and forgets the event receipts
-        // keyed on the athlete's Strava id - rows no cascade reaches, because they carry their id
-        // and not ours. Without this an athlete who deleted the account without pressing Disconnect
-        // first left Hybrx authorised on Strava with activity:read_all, and a register of when they
-        // had trained under a public id. Security audit of September 2026, M-3. Tolerant of there
-        // being no connection at all, which is most accounts.
-        //
-        // And before the transaction opens, not inside it: the revocation is a call across the
-        // internet, and inside it held one of the ten database connections for up to ~26 s (scan,
-        // giro 3, S-178). If the deletion then fails, the account is still there and unlinked from
-        // Strava - which the athlete asked for anyway, and can undo by connecting again.
-        stravaSync.disconnect(userId);
+        // Strava's half of the Disconnect button, in the order a deletion needs (StravaSyncService.connectionOf):
+        // the connection read now, while it is there; its receipts inside the transaction - keyed on the
+        // athlete's Strava id, no cascade reaches them (security audit of September 2026, M-3); the connection
+        // and the Strava workouts by the cascade; and the revocation after the commit, so Hybrx does not stay
+        // authorised with activity:read_all on the account of somebody who left. Outside the transaction,
+        // because it is a call across the internet, and inside it held one of the ten database connections
+        // for up to ~26 s (scan, giro 3, S-178). Tolerant of there being no connection, which is most accounts.
+        var strava = stravaSync.connectionOf(userId);
         boolean deleted = Boolean.TRUE.equals(inOneTransaction.execute(status -> {
-            // Files first: if this fails the transaction rolls back and the account still exists,
-            // which is recoverable. The reverse - rows gone, files orphaned - would leave health
-            // data on disk belonging to nobody.
-            storage.deleteAllFor(userId);
-            // I contatori del limite di richieste della salute li porta via la cascata della V91
-            // (fk_health_request_limits_owner): qui c'era una DELETE a mano, nata quando la chiave
-            // non c'era, rimasta ridondante (scan, giro 3).
             // One DELETE that cascades to every table, the telemetry of a year of training
             // included: past the thirty seconds every connection has, and it must not fail (S-135).
             reset.allowALongErasure();
+            // The gates first: a job in flight finishes, and its rows go with the account.
+            reset.takeTheGates(userId);
+            strava.ifPresent(stravaSync::forgetReceiptsOf);
+            // I contatori del limite di richieste della salute li porta via la cascata della V91
+            // (fk_health_request_limits_owner): qui c'era una DELETE a mano, nata quando la chiave
+            // non c'era, rimasta ridondante (scan, giro 3).
             return users.deleteAccount(userId);
         }));
         forgetWhatIsInMemory(userId);
@@ -169,8 +171,30 @@ public class GdprService {
             securityLog.info("Account deletion found the account already gone userId={}", userId);
             return Deletion.ALREADY_GONE;
         }
+        forgetTheFiles(userId);
+        strava.ifPresent(stravaSync::revoke);
         securityLog.info("Account deleted userId={}", userId);
         return Deletion.DELETED;
+    }
+
+    /**
+     * The files on disk, after the rows: a {@code .FIT} waiting in the queue is all there can be, since an
+     * imported one is thrown away when its job ends ({@code FitImportService.forgetTheFile}).
+     *
+     * <p>After the commit, and no longer first inside the transaction (verifiche del taglio 9, 27/09): first,
+     * a transaction that failed afterwards - the deadlock of the deletion, before the gates - left the account
+     * and its jobs standing with the files gone. Now a failure of the database leaves everything as it was, and
+     * a failure here leaves files the athlete asked to erase: they are named in the log - the athlete's id and
+     * nothing else - for the operator to remove ({@code OPERAZIONI.md}), and the page is not a 500 over an
+     * erasure that did happen.
+     */
+    private void forgetTheFiles(UUID userId) {
+        try {
+            storage.deleteAllFor(userId);
+        } catch (RuntimeException e) {
+            securityLog.error("Files left on disk after an erasure userId={} ({})", userId,
+                    e.getClass().getSimpleName());
+        }
     }
 
     /**

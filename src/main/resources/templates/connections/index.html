@@ -2,11 +2,11 @@
 <!--
   Da dove arrivano gli allenamenti: la schermata 25 del mock (taglio 9, 27/09).
 
-  L'ordine e' quello di prima e Strava non si ridisegna (E12, da confermare con Luca: la salute «con la stessa
-  grafica di Strava, sotto Strava», e «Strava andra' tolto»): la carta di Strava, sotto la carta del telefono
-  con la stessa grammatica. Poi quello che il telefono ha letto, scritto dal server (fragments/health-read:
-  erano due tabelle disegnate dallo script); la via a mano, il file .FIT; in fondo, in rosso, «Elimina i dati
-  importati», un modulo vero in un foglio (D5), e la riga su di chi sono i dati.
+  La salute in cima, Strava sotto (T9-D8, Luca: «In connection metti salute in cima»; superava E12, Strava sopra):
+  la carta del telefono, e sotto quello che ha letto, scritto dal server (fragments/health-read: erano due
+  tabelle disegnate dallo script); poi la carta di Strava di sempre, che non si ridisegna; la via a mano, il
+  file .FIT; in fondo, in rosso, «Elimina i dati importati», un modulo vero in un foglio (D5), e la riga su di
+  chi sono i dati.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -26,9 +26,12 @@
     <!--/* Dopo «Elimina i dati importati» (D5): la frase in vista, anche senza script. */-->
     <div class="alert alert-success" role="status" data-arrive-here th:if="${healthErased}"
          th:text="#{health.deleted}">Imported steps, nights and workouts deleted.</div>
+    <!--/* E il rifiuto del limite quando non c'e' piu' niente da cancellare: nel foglio, che allora non si
+         disegna, si perdeva, e il sesto tocco atterrava su una pagina senza una parola (verifiche del taglio 9). */-->
+    <div class="alert alert-error" role="alert" data-arrive-here
+         th:if="${healthEraseError != null and phoneDataToErase != true}"
+         th:text="#{${healthEraseError}}">Too many deletions.</div>
 
-
-    <div th:replace="~{fragments/strava-card :: stravaCard}"></div>
 
     <th:block th:if="${healthEnabled}">
         <link rel="stylesheet" th:href="@{/css/health-sync.css}">
@@ -74,7 +77,7 @@
             <!--/*
               ---------- la testata, come quella di Strava ----------
 
-              Stessa grammatica della carta qui sopra, perché le due carte rispondono alla stessa
+              Stessa grammatica della carta di Strava, qui sotto, perché le due carte rispondono alla stessa
               domanda — «questa sorgente è viva?» — e due risposte disegnate in due modi diversi si
               leggono come due cose diverse. Titolo dentro a un `<details class="explain">` con il
               «?» che apre cosa fa la sezione, e lo stato come chip a destra del titolo.
@@ -140,7 +143,7 @@
               I due comandi non pesano uguale: sincronizzare è quello di tutti i giorni e tiene il
               bottone pieno; cancellare si fa una volta e sta in fondo alla riga, lontano dal
               pollice che ha appena premuto l'altro. Stessa regola della coppia
-              «Sincronizza / Disconnetti» qui sopra.
+              «Sincronizza / Disconnetti» di Strava, qui sotto.
 
               Il comando di lettura nasce chiuso e lo apre il ponte. Quello di cancellazione non sta
               più qui: è la riga «Elimina i dati importati» sotto la carta, un modulo vero, disegnata
@@ -233,6 +236,9 @@
         <div th:replace="~{fragments/health-read :: read}"></div>
         <script th:src="@{/js/health-sync.js}" defer></script>
     </th:block>
+
+    <!--/* Strava sotto la salute (T9-D8), con la sua carta di sempre. */-->
+    <div th:replace="~{fragments/strava-card :: stravaCard}"></div>
 
     <!--/* La via a mano, per chi non ha una delle sorgenti sopra. */-->
     <h2 class="page-section-h" th:text="#{connections.byHand}">By hand</h2>

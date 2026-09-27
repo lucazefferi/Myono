@@ -3,6 +3,9 @@ package app.hybrx.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -33,10 +36,12 @@ public class ProfileSetupAdvice {
 
     private final CurrentAthlete athlete;
     private final StravaProperties stravaProperties;
+    private final MessageSource messages;
 
-    public ProfileSetupAdvice(CurrentAthlete athlete, StravaProperties stravaProperties) {
+    public ProfileSetupAdvice(CurrentAthlete athlete, StravaProperties stravaProperties, MessageSource messages) {
         this.athlete = athlete;
         this.stravaProperties = stravaProperties;
+        this.messages = messages;
     }
 
     /**
@@ -95,9 +100,10 @@ public class ProfileSetupAdvice {
         // includes the context path, so the comparison has to as well.
         boolean onProfilePage = request.getRequestURI().startsWith(request.getContextPath() + "/profile");
         if (profile.isIncomplete() && !onProfilePage) {
-            banners.add(new SetupBanner(
-                    profile.cannotComputeTrainingLoad() ? "setup.banner.noMaxHr" : "setup.banner.incomplete",
-                    "setup.banner.action.profile", "/profile"));
+            banners.add(profile.cannotComputeTrainingLoad()
+                    ? new SetupBanner("setup.banner.noMaxHr", "setup.banner.action.profile", "/profile")
+                    : new SetupBanner("setup.banner.incomplete", "setup.banner.action.profile", "/profile",
+                            List.of(missing(profile))));
         }
 
         // Only when the server can actually offer it. Without the STRAVA_* variables there is no
@@ -108,5 +114,37 @@ public class ProfileSetupAdvice {
                     "setup.banner.action.strava", "/connections"));
         }
         return banners;
+    }
+
+    /**
+     * What the profile still lacks for the estimates, in the athlete's words: «quanto ti muovi», «il peso,
+     * l'altezza e quanto ti muovi».
+     *
+     * <p>The banner said «Aggiungi peso, altezza e obiettivi» to everybody with an incomplete profile: to an athlete
+     * who had weight and height and lacked only how active she is, on every page, the error pages included - and
+     * goals are not even part of what makes a profile incomplete, they have their own reminder on the home
+     * (verifiche del taglio 9, 27/09). The four fields of {@link AthleteProfile#isIncomplete} other than the heart
+     * rate, which has its own banner.
+     */
+    private String missing(AthleteProfile profile) {
+        Locale locale = LocaleContextHolder.getLocale();
+        List<String> words = new ArrayList<>(4);
+        if (profile.weightKg() == null) {
+            words.add(messages.getMessage("setup.missing.weight", null, locale));
+        }
+        if (profile.heightCm() == null) {
+            words.add(messages.getMessage("setup.missing.height", null, locale));
+        }
+        if (profile.sex() == null) {
+            words.add(messages.getMessage("setup.missing.sex", null, locale));
+        }
+        if (profile.lifestyle() == null) {
+            words.add(messages.getMessage("setup.missing.lifestyle", null, locale));
+        }
+        if (words.size() <= 1) {
+            return words.isEmpty() ? "" : words.get(0);
+        }
+        String allButLast = String.join(", ", words.subList(0, words.size() - 1));
+        return messages.getMessage("setup.missing.last", new Object[] {allButLast, words.get(words.size() - 1)}, locale);
     }
 }

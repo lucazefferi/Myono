@@ -1,13 +1,11 @@
 package app.hybrx.dto;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /** Una notte letta, gia' pronta da stampare. Le sorgenti restano distinte e non si sommano mai. */
-public record HealthSleepView(String provider, LocalDate date, String timeZone,
-        int minutes, Instant observedAt) {
+public record HealthSleepView(String provider, LocalDate date, String timeZone, int minutes) {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
 

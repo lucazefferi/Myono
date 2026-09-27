@@ -34,6 +34,9 @@ import org.springframework.security.web.authentication.RememberMeServices;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.security.web.session.ConcurrentSessionFilter;
+import org.springframework.security.web.session.SessionInformationExpiredStrategy;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.web.SecurityFilterChain;
@@ -320,7 +323,12 @@ public class SecurityConfig {
                         .maximumSessions(3)
                         // A bean, not the private one Spring would build: changing the password
                         // has to find the athlete's other sessions to expire them (S-024).
-                        .sessionRegistry(sessionRegistry))
+                        .sessionRegistry(sessionRegistry)
+                        // And what that session answers afterwards: see expiredSession. Not the
+                        // same thing as invalidSessionUrl above - that one is a cookie for a session
+                        // the server no longer has; this one is a session the server still has and
+                        // has closed. Two doors, and taglio 10 works on the first.
+                        .expiredSessionStrategy(expiredSession()))
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
                         .httpStrictTransportSecurity(hsts -> hsts
@@ -459,6 +467,41 @@ public class SecurityConfig {
         registration.addUrlPatterns(WebhookBodyLimitFilter.PATH);
         registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 2);
         return registration;
+    }
+
+    /**
+     * What a session closed by the registry answers, after {@link #expiredSessionLogout} has signed this
+     * device out: the fourth sign-in, a password changed elsewhere (S-024), an account deleted from another
+     * device.
+     *
+     * <p>Spring's default answered 200 with its own English sentence in plain text - «This session has been
+     * expired (possibly due to multiple concurrent logins being attempted as the same user).» - and only the
+     * tap after landed on the sign-in page; on the phone's API it was a success for a request that had done
+     * nothing (verifiche del taglio 9, 27/09). Now a page goes to {@code /login?expired}, like a session the
+     * server has lost; an htmx request gets {@code HX-Redirect} with a 204, because a redirect followed by the
+     * XHR would put the sign-in page inside the target; and {@code /api/**} gets a 401 with the code the
+     * script reads as «sign in again» ({@code health-sync.js}).
+     *
+     * <p>Not the invalid session of {@code invalidSessionUrl}: that is a cookie for a session the server no
+     * longer has (a restart, a timeout), and it has its own door.
+     */
+    static SessionInformationExpiredStrategy expiredSession() {
+        return event -> {
+            HttpServletRequest request = event.getRequest();
+            HttpServletResponse response = event.getResponse();
+            String signIn = request.getContextPath() + "/login?expired";
+            String path = request.getRequestURI().substring(request.getContextPath().length());
+            if (path.startsWith("/api/")) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json");
+                response.getWriter().write("{\"code\":\"SESSION\"}");
+            } else if (request.getHeader("HX-Request") != null) {
+                response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                response.setHeader("HX-Redirect", signIn);
+            } else {
+                response.sendRedirect(signIn);
+            }
+        };
     }
 
     /**

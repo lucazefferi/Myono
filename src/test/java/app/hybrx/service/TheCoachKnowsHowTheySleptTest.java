@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -32,11 +31,11 @@ class TheCoachKnowsHowTheySleptTest {
     private static final LocalDate OGGI = LocalDate.of(2026, 9, 21);
 
     private static HealthSleepView notte(LocalDate day, int minutes, String provider) {
-        return new HealthSleepView(provider, day, "Europe/Rome", minutes, Instant.EPOCH);
+        return new HealthSleepView(provider, day, "Europe/Rome", minutes);
     }
 
     private static HealthStepsView giorno(LocalDate day, int steps, String provider) {
-        return new HealthStepsView(provider, day, "Europe/Rome", steps, Instant.EPOCH);
+        return new HealthStepsView(provider, day, "Europe/Rome", steps);
     }
 
     private static String blocco(List<HealthSleepView> nights, List<HealthStepsView> days) {

@@ -47,7 +47,14 @@ not be able to turn a single browser request into an unbounded database, memory 
 
 The following self-service controls remain:
 
-- delete the account and its stored data after password confirmation;
+- delete the account and its stored data after password confirmation. Since 2026-09-27 (taglio 9, after the
+  verifications) the transaction takes the health consents and the import jobs first, like the reset, so a
+  `.FIT` being imported or a phone upload half way through finishes and goes with the account (it was a
+  deadlock, and the account stayed); the files on disk and the revocation on Strava come **after** the commit.
+  **If the `SECURITY` log says `Files left on disk after an erasure userId=…`**, the rows are gone and that
+  athlete's folder could not be removed: delete `APP_STORAGE_PATH/<userId>/` by hand. The same line comes from
+  the reset. And Strava may keep Hybrx authorised when it does not answer the revocation (a `WARN`
+  «Strava revocation failed»): the sheet tells the athlete to remove it from Strava's settings;
 - erase recorded history while keeping the account/profile after password confirmation. It clears
   every table of recorded history - the list is `AccountResetRepository`'s, and a test checks it
   against the schema - the weight log, the planned/proposed week and the health readings among
@@ -444,6 +451,11 @@ Copy backups off the machine that made them. A backup on the same disk as the da
 protect against disk or server loss, and one that only ever lived on the deploy host does not protect
 against losing the host.
 
+**How long a backup is kept is not decided yet** (Luca, `docs/lavoro/DA-FARE.md` §23). It matters beyond the
+disk: an account deleted today is still in the backups made before, and the deletion sheet and the privacy
+notice (§7) say so without a number of days - they will say the number when there is one. A backup kept for
+ever keeps every deleted account for ever.
+
 Test restoring regularly, for example into a disposable database:
 
 ```bash
@@ -783,6 +795,10 @@ three sessions, each with at most five redirects' worth of flash attributes stil
 urlencoded form is read up to 256 KB (`server.tomcat.max-http-form-post-size`, S-203): a bigger one
 arrives with no parameters, so its CSRF token is missing and it is refused with a 403. If a real form
 ever gets there, that is the number to raise - uploads are multipart and have their own limits.
+
+**A session closed by the three-session limit, by a password change or by the account's deletion on another
+device** (2026-09-27): its next page goes to `/login?expired`, an htmx request gets `HX-Redirect`, and `/api/**`
+answers 401 with `{"code":"SESSION"}`. Until then it was a 200 with Spring's English sentence in plain text.
 
 To revoke all remembered devices operationally:
 
@@ -1453,22 +1469,24 @@ window estimate rather than assuming it is instant. It does not enable native re
 change the shape of any existing query: `activities` stays the projection everything reads.
 
 Turning the flag off hides the card and closes the API; it does not delete anything already
-imported. Erasure stays with the athlete (the card's own buttons), with the data reset and with
-account deletion. Do not edit an applied migration.
+imported. Erasure stays with the athlete - «Elimina i dati importati» on `/connections`, a form that works with
+the pilot off too - with the data reset and with account deletion. Do not edit an applied migration.
 
 **What the athlete sees on the web.** The same pages are served to the browser and to the
 container. Sections that need the phone's health store say *available in the app* rather than
 offering controls that reach no bridge, decided on the server from the container's User-Agent
 marker. Imports already made stay readable and erasable from the browser.
 
-**Consent is recorded, not just ticked.** Each upload asserts it, the server refuses without it,
-and `health_consents` keeps one row per athlete and scope with the moment it was given — article
-7(1) asks the controller to be able to demonstrate consent, and these are article 9 data. Erasing
-that source deletes the row.
+**Consent is recorded, not just ticked.** `health_consents` keeps one row per athlete and scope with the
+moment it was given — article 7(1) asks the controller to be able to demonstrate consent, and these are
+article 9 data — and since taglio 9 (2026-09-27) that row, to the text of today, is the gate of every read:
+without it `POST /api/health/context` and every upload answer `409 CONSENT`. Erasing deletes the rows first.
 
 **Bounds, and what they cost.** Step uploads: 4 KiB and seven daily aggregates. Workout uploads:
 64 KiB and 100 summaries inside a server-issued 30-day window; a native read may return 500 and the
-browser splits them. History reads return fourteen rows. PostgreSQL holds a per-account budget
+browser splits them. The API has no history reads since 2026-09-27 (T9-D7: `GET /api/health/steps`,
+`/sleep` and `DELETE /api/health/imports` are gone, nothing called them); the page shows the last fourteen
+rows of each. PostgreSQL holds a per-account budget
 shared by every replica: six workout requests and twelve other health requests a minute. An account
 keeps at most **5,000 workout summaries per provider** — a ceiling a phone cannot reach, there for a
 client that is not the app. Expired rate-limit windows are dropped nightly at 03:45

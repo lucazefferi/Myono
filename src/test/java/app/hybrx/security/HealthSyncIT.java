@@ -142,22 +142,21 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
         assertThat(response).doesNotContain("??health.");
     }
 
+    /**
+     * Un caricamento ripetuto scrive una riga, e un'altra atleta non la legge. Si leggeva con
+     * {@code GET /api/health/steps}, tolto con T9-D7 (27/09): la lettura vera è la pagina, che il server
+     * scrive per chi la chiede.
+     */
     @Test
-    void replayIsIdempotentAndOtherAthletesCannotReadOrDeleteTheData() throws Exception {
+    void replayIsIdempotentAndOtherAthletesCannotReadTheData() throws Exception {
         var read = context(first);
         String payload = body(read, 1234);
         mvc.perform(upload(read, first, payload)).andExpect(status().isOk());
         mvc.perform(upload(read, first, payload)).andExpect(status().isOk());
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM health_daily_steps WHERE user_id = ?",
-                Integer.class, first.userId())).isEqualTo(1);
-        mvc.perform(get("/api/health/steps").with(user(second)))
-                .andExpect(status().isOk()).andExpect(content().json("[]"));
-        // La cancellazione e' una sola dal 21/09 (/imports) e porta via solo i dati di chi la
-        // chiede: il secondo atleta non cancella niente del primo.
-        mvc.perform(delete("/api/health/imports").with(user(second)).with(csrf()))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.removed").value(0));
-        mvc.perform(get("/api/health/steps").with(user(first)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$[0].steps").value(1234));
+        assertThat(jdbc.queryForObject("SELECT steps FROM health_daily_steps WHERE user_id = ?",
+                Integer.class, first.userId())).isEqualTo(1234);
+        mvc.perform(get("/connections").with(user(second)))
+                .andExpect(status().isOk()).andExpect(model().attribute("healthSteps", List.of()));
     }
 
     /**
@@ -169,10 +168,18 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
         var read = context(first);
         mvc.perform(upload(read, first, body(read, 1234))).andExpect(status().isOk());
 
+        context(second);
         mvc.perform(post("/connections/phone/erase").with(user(second)).with(csrf()))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/connections"));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM health_daily_steps WHERE user_id = ?",
                 Integer.class, first.userId())).as("i passi della prima, dopo l'invio della seconda").isEqualTo(1);
+        // E i suoi consensi: il ritiro è la query più distruttiva del taglio (consensi dell'art. 9 di un'altra
+        // persona), e una prova che guardava solo i passi restava verde con un ritiro di tutte le atlete
+        // (verifiche del taglio 9, M19).
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM health_consents WHERE user_id = ?",
+                Integer.class, first.userId())).as("i consensi della prima, dopo l'invio della seconda").isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM health_consents WHERE user_id = ?",
+                Integer.class, second.userId())).as("e quelli della seconda, ritirati").isZero();
 
         mvc.perform(post("/connections/phone/erase").with(user(first)).with(csrf()))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/connections"));
@@ -284,9 +291,9 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
                 workoutBody(read, "HEALTH_CONNECT", "android-workout-1")))
                 .andExpect(status().isOk());
 
-        mvc.perform(delete("/api/health/imports")
+        mvc.perform(post("/connections/phone/erase")
                         .session(read.session()).with(user(first)).with(csrf()))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.removed").value(1));
+                .andExpect(status().is3xxRedirection());
 
         assertThat(jdbc.queryForObject(
                 "SELECT count(*) FROM activity_sources WHERE user_id = ? AND provider = 'HEALTH_CONNECT'",
@@ -295,7 +302,7 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
 
     @Test
     void requiresAuthenticationAndCsrf() throws Exception {
-        mvc.perform(get("/api/health/steps"))
+        mvc.perform(post("/api/health/context").with(csrf()))
                 .andExpect(status().is3xxRedirection());
         mvc.perform(post("/api/health/context").with(user(first)))
                 // The application's anonymous CSRF handler returns a fresh login instead of a dead-end 403.
@@ -322,18 +329,42 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     @Test
     void deletingDataAlsoInvalidatesThePendingRead() throws Exception {
         var read = context(first);
-        mvc.perform(delete("/api/health/imports")
-                .session(read.session()).with(user(first)).with(csrf())).andExpect(status().isOk());
+        mvc.perform(post("/connections/phone/erase")
+                .session(read.session()).with(user(first)).with(csrf())).andExpect(status().is3xxRedirection());
         mvc.perform(upload(read, first, body(read, 1234))).andExpect(status().isConflict());
     }
 
     @Test
     void excessiveRequestsStopBeforeDatabaseWork() throws Exception {
         for (int i = 0; i < 12; i++) {
-            mvc.perform(get("/api/health/steps").with(user(first)))
-                    .andExpect(status().isOk());
+            mvc.perform(post("/api/health/context").with(user(first)).with(csrf()))
+                    .andExpect(status().isConflict());
         }
-        mvc.perform(get("/api/health/steps").with(user(first)))
+        mvc.perform(post("/api/health/context").with(user(first)).with(csrf()))
                 .andExpect(status().isTooManyRequests()).andExpect(header().string("Retry-After", "60"));
+    }
+
+    /**
+     * Le tre API della salute che non scrivono non ci sono più (T9-D7, Luca, 27/09: <i>«Ok togli le api
+     * salute»</i>): dal taglio 9 nessuna pagina le chiamava - «I dati letti» li scrive il server, e la pagina
+     * cancella con {@code POST /connections/phone/erase}, che funziona anche senza script - e nessuna app nativa.
+     * Restano quelle che scrivono: consenso, contesto, passi, notti, allenamenti.
+     */
+    @Test
+    void theThreeRoutesThatDoNotWriteAreGone() throws Exception {
+        var read = context(first);
+        mvc.perform(upload(read, first, body(read, 1234))).andExpect(status().isOk());
+
+        assertThat(mvc.perform(get("/api/health/steps").with(user(first))).andReturn().getResponse().getStatus())
+                .as("GET /api/health/steps").isIn(404, 405);
+        assertThat(mvc.perform(get("/api/health/sleep").with(user(first))).andReturn().getResponse().getStatus())
+                .as("GET /api/health/sleep").isIn(404, 405);
+        assertThat(mvc.perform(delete("/api/health/imports").with(user(first)).with(csrf()))
+                .andReturn().getResponse().getStatus()).as("DELETE /api/health/imports").isIn(404, 405);
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM health_daily_steps WHERE user_id = ?",
+                Integer.class, first.userId())).as("e niente cancellato").isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM health_consents WHERE user_id = ?",
+                Integer.class, first.userId())).isEqualTo(3);
     }
 }

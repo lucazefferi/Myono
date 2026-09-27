@@ -104,13 +104,60 @@ class TheResetSaysWhatItErasesTest {
         }
     }
 
+    /**
+     * «Strava riporta la sua cronologia alla prossima sincronizzazione» era falso (verifiche del taglio 9, 27/09).
+     * Il reset tiene la connessione, e con lei il suo cursore ({@code last_synced_at}, provato su PostgreSQL in
+     * {@code TheResetKeepsWhatItPromisesIT}); la sincronizzazione chiede a Strava solo quello che è arrivato dopo
+     * il cursore: gli allenamenti Strava cancellati non tornano, arrivano quelli nuovi. La frase dice questo, e
+     * non promette una cronologia che non arriva. Riportarli indietro (il cursore azzerato: trenta giorni) è una
+     * domanda per Luca (DA-FARE §23).
+     */
     @Test
-    @DisplayName("«Elimina l'account» dice tutto, i dati della salute per nome")
+    @DisplayName("Strava resta collegato, e la frase non promette che gli allenamenti cancellati tornino")
+    void stravaDoesNotBringTheErasedWorkoutsBack() throws IOException {
+        assertThat(AccountResetRepository.clearedTables()).as("la connessione resta, con il suo cursore")
+                .doesNotContain("provider_connections");
+        String it = bundle("messages_it.properties").getProperty("reset.stays");
+        String en = bundle("messages.properties").getProperty("reset.stays");
+
+        assertThat(it).doesNotContain("cronologia").contains("Strava resta collegato")
+                .contains("gli allenamenti Strava cancellati non tornano");
+        assertThat(en).doesNotContain("history").contains("Strava stays connected")
+                .contains("the Strava workouts erased do not come back");
+    }
+
+    /**
+     * «Elimina l'account» dice tutto quello che se ne va, con le parole del reset, e quello che resta (verifiche
+     * del taglio 9, 27/09). Diceva «tutti i tuoi dati» e poi un elenco più corto di quello del reset: mancavano gli
+     * obiettivi e le discipline, le attività programmate e i programmi, la scheda alimentare, i commenti della home,
+     * i bersagli delle settimane, i conteggi del coach, il profilo - letto come elenco, sembrava che restassero. E non
+     * diceva cosa resta: le copie di sicurezza del database fatte prima (OPERAZIONI §4), senza un numero di giorni
+     * perché OPERAZIONI non lo scrive (una domanda per Luca, DA-FARE §23).
+     */
+    @Test
+    @DisplayName("«Elimina l'account» dice tutto, con le parole del reset, e cosa resta")
     void theDeletionSaysEverything() throws IOException {
-        assertThat(bundle("messages_it.properties").getProperty("privacy.delete.body"))
-                .contains("tutti i tuoi dati", "passi", "notti", "consensi", "pesate", "Strava");
-        assertThat(bundle("messages.properties").getProperty("privacy.delete.body"))
-                .contains("all your data", "steps", "nights", "consents", "weigh-ins", "Strava");
+        Properties it = bundle("messages_it.properties");
+        Properties en = bundle("messages.properties");
+        String goesIt = it.getProperty("privacy.delete.goes");
+        String goesEn = en.getProperty("privacy.delete.goes");
+        for (String table : AccountResetRepository.clearedTables()) {
+            assertThat(goesIt).as("privacy.delete.goes in italiano, per %s", table).contains(GOES.get(table).get(0));
+            assertThat(goesEn).as("privacy.delete.goes in inglese, per %s", table).contains(GOES.get(table).get(1));
+        }
+        for (String table : AccountResetTest.DELIBERATELY_KEPT) {
+            if (!"provider_connections".equals(table)) {
+                assertThat(goesIt).as("privacy.delete.goes in italiano, per %s", table).contains(STAYS.get(table).get(0));
+                assertThat(goesEn).as("privacy.delete.goes in inglese, per %s", table).contains(STAYS.get(table).get(1));
+            }
+        }
+        assertThat(goesIt).contains("l'account e il profilo", "Strava viene scollegato", "impostazioni di Strava");
+        assertThat(goesEn).contains("your account and profile", "Strava is disconnected", "Strava's settings");
+        assertThat(it.getProperty("privacy.delete.stays")).contains("copie di sicurezza").doesNotContainPattern("[0-9]");
+        // E il reset: diceva «non ne resta una copia», e le copie di sicurezza fatte prima la tengono.
+        assertThat(it.getProperty("reset.exportFirst")).contains("copie di sicurezza").doesNotContain("non ne resta una copia");
+        assertThat(en.getProperty("reset.exportFirst")).contains("backups").doesNotContain("there is no copy");
+        assertThat(en.getProperty("privacy.delete.stays")).contains("backups").doesNotContainPattern("[0-9]");
     }
 
     @Test

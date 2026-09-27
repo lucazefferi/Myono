@@ -2,7 +2,6 @@ package app.hybrx.dto;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -14,16 +13,25 @@ import java.util.Map;
  * {@code pattern}, because in a number field Chromium in Italian lost the comma («62,5» was 625). The
  * shape is read <b>before</b> the number - the weight's from {@link BodyWeightField}, the others from
  * {@link BodyMeasureField} - and a text that does not have it is refused with its own sentence
- * ({@code profile.error.unreadable}), not read as something else. The scale stays in the annotations of
+ * ({@link #unreadableSentence}), not read as something else. The scale stays in the annotations of
  * {@link ProfileForm}: one place for how big a number may be.
  */
 public final class ProfileNumbers {
 
-    /** The fields, by the name the form sends and {@link ProfileForm} carries. */
-    public static final List<String> FIELDS = List.of("weightKg", "heightCm", "waistCm", "neckCm", "hipCm");
-
-    /** The sentence of a number whose shape the server does not read. */
-    public static final String UNREADABLE = "profile.error.unreadable";
+    /**
+     * The sentence of a number whose shape the server does not read, with an example of that field: a weight for
+     * the weight, a height for the height, a circumference for the three circumferences. One sentence for all five
+     * gave «62,5», a weight, under the waist (verifiche del taglio 9, 27/09). The page gives the field the same
+     * key as its {@code title}, which is what the browser says without the script.
+     */
+    public static String unreadableSentence(String field) {
+        return switch (field) {
+            case "weightKg" -> "profile.error.unreadable";
+            case "heightCm" -> "profile.error.unreadable.height";
+            case "waistCm", "neckCm", "hipCm" -> "profile.error.unreadable.measure";
+            default -> throw new IllegalArgumentException("Not a number of the profile: " + field);
+        };
+    }
 
     private ProfileNumbers() {
     }
@@ -53,21 +61,6 @@ public final class ProfileNumbers {
             case "hipCm" -> form.setHipCm(value);
             default -> throw new IllegalArgumentException("Not a number of the profile: " + field);
         }
-    }
-
-    /**
-     * What was typed in these fields, cut to one character past the field (the rule of S-201): for the
-     * flash of a refusal, so the numbers come back as they were written.
-     */
-    public static Map<String, String> forTheFlash(Map<String, String> typed, List<String> fields) {
-        Map<String, String> kept = new LinkedHashMap<>();
-        for (String field : fields) {
-            String value = typed.get(field);
-            if (value != null) {
-                kept.put(field, BodyMeasureField.forTheFlash(value));
-            }
-        }
-        return kept;
     }
 
     /** The five numbers of this form as they are read, «62,5» and not «62.50», for the fields' values. */

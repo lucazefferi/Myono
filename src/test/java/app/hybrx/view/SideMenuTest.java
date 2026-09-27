@@ -371,4 +371,17 @@ class SideMenuTest {
                         + " e' DENTRO l'albero")
                 .contains("var(--accent)");
     }
+
+    /**
+     * Il cassetto tiene per sé lo scorrimento (verifiche del taglio 9, 27/09): trascinato col dito oltre la fine,
+     * portava con sé la pagina sotto - dopo quattro trascinamenti il cassetto era in fondo e la pagina scesa di
+     * 1.294 punti. I fogli lo fanno già; il cassetto no.
+     */
+    @Test
+    @DisplayName("il cassetto non passa lo scorrimento alla pagina sotto")
+    void theDrawerKeepsItsScroll() throws java.io.IOException {
+        Cascade css = Cascade.app();
+        var panel = Cascade.chain("html", "body", "aside.menu-panel");
+        assertThat(css.winner(panel, "overscroll-behavior", Cascade.Context.PHONE).value()).isEqualTo("contain");
+    }
 }

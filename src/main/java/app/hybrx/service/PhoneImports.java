@@ -20,8 +20,8 @@ import app.hybrx.repository.HealthConsentRepository;
  * <p><b>The consents go first</b> ({@link HealthConsentRepository#revokeAll}): an upload holds its
  * consent's row from its first statement, so the erasure waits for it to finish and then takes what it
  * wrote. Data first and consent after, a {@code DELETE} did not see the rows of an upload still open, and
- * they stayed under a consent withdrawn (critica al piano, E1). «Ricomincia da zero» follows the same
- * order ({@code AccountResetRepository}).
+ * they stayed under a consent withdrawn (critica al piano, E1). «Ricomincia da zero» and «Elimina
+ * l'account» follow the same order ({@code AccountResetRepository.takeTheGates}).
  *
  * <p><b>Not behind the pilot's flag.</b> Erasing reads nothing and costs nothing, and withdrawing a
  * consent to health data must not depend on a switch of the operator: an athlete who synced before the
@@ -49,16 +49,13 @@ public class PhoneImports {
      * <p>A workout seen by the phone only goes with its telemetry and laps; one seen by Strava or a
      * {@code .FIT} too is rebuilt from the sources that remain ({@code ActivityService.deleteAllFromSource}).
      * The phone's own permissions and its originals are not touched: they are the phone's.
-     *
-     * @return how many workouts the phone had sent, for the API's answer
      */
     @Transactional
-    public long eraseAll(UUID userId) {
+    public void eraseAll(UUID userId) {
         consents.revokeAll(userId);
-        long removed = workouts.deleteAll(userId);
+        workouts.deleteAll(userId);
         steps.delete(userId);
         sleep.delete(userId);
-        return removed;
     }
 
     /**

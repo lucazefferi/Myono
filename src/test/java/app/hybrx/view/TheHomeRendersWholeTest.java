@@ -215,7 +215,7 @@ class TheHomeRendersWholeTest {
         when(events.forTheDashboard(ATHLETE)).thenReturn(List.of(morning, today, soon, later));
         when(waiting.waitingFor(any(), any())).thenReturn(List.of(new ResultPrompt(today.id(), today.title())));
         when(steps.latest(ATHLETE)).thenReturn(Optional.of(new HealthStepsView("HEALTH_CONNECT",
-                SATURDAY, "Europe/Rome", 8432, Instant.parse("2026-09-26T18:00:00Z"))));
+                SATURDAY, "Europe/Rome", 8432)));
         when(workouts.inProgress(ATHLETE)).thenReturn(Optional.of(
                 new RunningWorkout(UUID.randomUUID(), "Forza B", Instant.parse("2026-09-26T19:05:00Z"), true)));
 

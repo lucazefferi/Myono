@@ -61,6 +61,27 @@ class TheProfileRefusalsAreInViewTest {
                 .contains("La password non è corretta, non è stato cancellato niente.");
     }
 
+    /**
+     * Il rifiuto di un'azione che non si annulla sta sotto al campo della password, nei due fogli (verifiche del
+     * taglio 9, 27/09): in cima, a 360x780 la frase portata in vista lasciava il campo a y=769, dietro la fila del
+     * bottone. Sotto al campo, portare in vista la frase è portare in vista il campo da riscrivere.
+     */
+    @Test
+    @DisplayName("il rifiuto del reset e della cancellazione sta sotto al campo della password")
+    void theRefusalSitsUnderThePassword() {
+        var page = new AccountPages.Profile();
+        when(page.gdpr.resetRecordedData(eq(AccountPages.ATHLETE), anyString())).thenReturn(false);
+        String reset = TemplatePages.element(page.page(page.post("/profile/reset", "password", "sbagliata")
+                .getFlashMap()), "id=\"ricomincia\"");
+        assertThat(reset.indexOf("data-arrive-here")).as("dopo il campo").isGreaterThan(reset.indexOf("id=\"resetPassword\""))
+                .isLessThan(reset.indexOf("checkin-save-row"));
+
+        String deletion = TemplatePages.element(new AccountPages.Privacy()
+                .page(Map.of("errorKey", "privacy.delete.wrongPassword")), "id=\"elimina\"");
+        assertThat(deletion.indexOf("data-arrive-here")).as("dopo il campo").isGreaterThan(deletion.indexOf("id=\"password\""))
+                .isLessThan(deletion.indexOf("checkin-save-row"));
+    }
+
     @Test
     @DisplayName("«Ricomincia da zero» riuscito: in cima, senza ancora, con la conferma in vista")
     void aResetLandsOnTop() {

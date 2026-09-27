@@ -61,7 +61,7 @@ class ThePasswordCannotBeGuessedTest {
         when(users.get()).thenReturn(new CurrentUser(athlete, "a@b.c", "A", Role.USER));
         GdprService gdpr = mock(GdprService.class);
         when(gdpr.deleteAccount(eq(athlete), anyString())).thenReturn(GdprService.Deletion.WRONG_PASSWORD);
-        PrivacyController controller = new PrivacyController(gdpr, users,
+        PrivacyController controller = new PrivacyController(gdpr, mock(app.hybrx.service.UserService.class), users,
                 mock(SessionTerminator.class), new PasswordAttempts(new RateLimiter()));
 
         RedirectAttributesModelMap last = null;

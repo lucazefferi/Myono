@@ -4,9 +4,10 @@
 
   Era un collegamento all'informativa e, subito sotto, il modulo con la password e il bottone rosso in vista.
   Ora righe per quello che si fa con i propri dati; l'abbonamento come una tessera «In arrivo», senza prezzo,
-  senza bottone, senza «Il tuo piano» (T9-D10: esistono account PAID scritti a mano, e «Gratuito» sarebbe
-  falso per loro, «Pagante» sembrerebbe un abbonamento che funziona); «Elimina l'account» in fondo, in rosso,
-  che apre il foglio con la password e la conferma, aperto anche dal server (?elimina).
+  senza bottone, e con il piano di chi guarda letto dal suo account (T9-D10, Luca: «Carta abbonamento deve dire
+  che abbonamento sei»: «Gratuito» solo per chi lo e', un account PAID scritto a mano legge il suo); «Elimina
+  l'account» in fondo, in rosso, che apre il foglio con la password e la conferma, aperto anche dal server
+  (?elimina).
 
   La copia dei dati non si scarica: si chiede per email, all'indirizzo dell'informativa, e la prepara una
   persona entro un mese (T9-D11). La riga dice questo, non promette un download. Niente riga «Consensi» del
@@ -62,7 +63,9 @@
         </ul>
     </div>
 
-    <!--/* L'abbonamento e' un segnaposto, e la carta lo dice: niente da premere, niente cifre. */-->
+    <!--/* L'abbonamento e' un segnaposto, e la carta lo dice: niente da premere, niente cifre. Dice il piano
+         (T9-D10), con la parola del suo valore: privacy.plan.<id>, una per ogni AthletePlan
+         (TheSubscriptionDoesNotLookLikeItWorksTest); non un rinnovo o una scadenza, che non esistono. */-->
     <h2 class="page-section-h" th:text="#{privacy.plan.heading}">Subscription</h2>
     <section class="card soon-card">
         <p class="soon-card-top">
@@ -71,6 +74,10 @@
         </p>
         <h3 th:text="#{privacy.plan.title}">Hybrx costs nothing today</h3>
         <p class="muted" th:text="#{privacy.plan.body}">We do not ask for a card.</p>
+        <p class="soon-card-plan" th:with="planKey=${'privacy.plan.' + plan.id()}">
+            <span th:text="#{privacy.plan.yours}">Your plan</span>
+            <b th:text="#{${planKey}}">Free</b>
+        </p>
     </section>
 
     <div class="card profile-rows privacy-erase">
@@ -90,8 +97,11 @@
     <!--/*
       ---------- elimina l'account ----------
 
-      Cosa se ne va, tutto (D7: la frase nomina i dati della salute e gli altri), la password, e la conferma
-      con le parole dell'azione. Un rifiuto torna qui, con il foglio aperto dal server e la frase in vista.
+      Cosa se ne va, tutto, con le parole del reset (D7, e le verifiche del taglio 9: l'elenco era piu' corto di
+      quello di «Ricomincia da zero», e letto come elenco sembrava che obiettivi, programmi e profilo restassero), e
+      cosa resta: le copie di sicurezza, senza un numero che OPERAZIONI non scrive. La password, e la conferma con
+      le parole dell'azione. Un rifiuto torna qui, con il foglio aperto dal server e la frase sotto al campo: sopra,
+      a 360x780 il campo finiva dietro la fila del bottone.
     */-->
     <dialog class="checkin-dialog" id="elimina"
             th:with="apre=${openSheet == 'elimina'}"
@@ -108,11 +118,15 @@
                 </a>
             </header>
             <div class="record-sheet-body">
-                <p class="alert alert-error" data-arrive-here th:if="${errorKey}" th:text="#{${errorKey}}">Wrong password.</p>
                 <p th:text="#{privacy.delete.body}">This removes your account and all your data.</p>
+                <ul class="reset-list">
+                    <li th:text="#{privacy.delete.goes}">Erased: …</li>
+                    <li th:text="#{privacy.delete.stays}">What remains: …</li>
+                </ul>
                 <label class="field-label" for="password" th:text="#{privacy.delete.password}">Confirm your password</label>
                 <input th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="password"
                        name="password" required autocomplete="current-password">
+                <p class="alert alert-error" data-arrive-here th:if="${errorKey}" th:text="#{${errorKey}}">Wrong password.</p>
             </div>
             <div class="checkin-save-row">
                 <button class="btn btn-danger checkin-submit" type="submit" data-sheet-save

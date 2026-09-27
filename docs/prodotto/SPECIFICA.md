@@ -595,6 +595,20 @@ informativo senza vendor lock-in.
   > un `.FIT` a metà finiscono prima e se ne vanno con il resto; il rifiuto e la conferma si vedono
   > all'arrivo. L'indirizzo dei diritti dell'informativa viene dalla configurazione (`PRIVACY_EMAIL`,
   > `info@hybrx.it` se non c'è).
+  > **[v4.43] (2026-09-27)** Taglio 9, dopo le verifiche. **La cancellazione dell'account toglie per primi i
+  > due cancelli** (i consensi della salute e i lavori d'importazione), come il reset: cominciava da
+  > `DELETE FROM users`, e con un `.FIT` in importazione o un caricamento dal telefono a metà era un deadlock -
+  > l'account restava, dopo che Strava era stato scollegato e i file cancellati. Ora aspetta il lavoro e se lo
+  > porta via. **E quello che sta fuori dal database viene dopo il commit**: i file dal disco e la revoca
+  > dell'autorizzazione su Strava (le ricevute di Strava si cancellano nella transazione). Superata quindi, per
+  > la cancellazione, la frase qui sopra «prima che le righe vadano»: una cancellazione che fallisce lascia
+  > l'account intero, collegato e con i suoi file. **Il foglio dice tutto**, con le parole del reset (anche
+  > obiettivi, discipline, programmi, scheda alimentare, profilo), **e cosa resta**: le copie di sicurezza del
+  > database fatte prima, senza un numero di giorni che OPERAZIONI non scrive. «Ricomincia da zero» dice che
+  > Strava resta collegato e che gli allenamenti Strava cancellati non tornano: diceva che Strava riportava la
+  > sua cronologia, e il cursore della connessione resta; e al posto di «non ne resta una copia» dice le copie di
+  > sicurezza, come l'account. La conferma non si apre su un modulo con la password
+  > vuota, e il rifiuto sta sotto al campo della password.
 
 > **[v1.1] Da RF-13 in poi: quello che il prodotto è diventato.** I dodici requisiti qui sopra
 > sono l'MVP di luglio — importa i file, guarda i numeri, fai una domanda. Quello in produzione fa
@@ -1321,6 +1335,13 @@ informativo senza vendor lock-in.
 > e anche a pilota spento, e la riga c'è quando c'è qualcosa da cancellare o un consenso di qualunque
 > testo da ritirare (c'era solo con un consenso al testo di oggi).
 
+> **[v4.43] (2026-09-27)** **Tolte le tre API della salute che non scrivono** (T9-D7, Luca: *«Ok togli le api
+> salute»*): `GET /api/health/steps`, `GET /api/health/sleep` e `DELETE /api/health/imports`. Dal taglio 9
+> nessuna pagina le chiamava - quello che il telefono ha letto lo scrive il server, e la pagina cancella con
+> `POST /connections/phone/erase` - e nessun codice nativo le ha mai chiamate; rispondono 405 e 404. Superata la
+> [v1.9] qui sopra su «la cancellazione è un comando solo, `DELETE /api/health/imports`»: il comando solo è il
+> modulo della pagina. Restano le strade che scrivono: consenso, contesto, passi, notti, allenamenti.
+
 > **[v1.6] (2026-09-20)** Ogni chiamata nativa a passi o workout richiede anche una conferma di
 > sistema Android/iOS: il JavaScript remoto non può riusare in silenzio un permesso OS già concesso.
 > Android attraversa i `pageToken` di Health Connect e iOS usa una riga sentinella; il bridge accetta
@@ -1936,6 +1957,12 @@ insider infrastrutturale.
   > `CookieFlagsTest` adesso scrive il cookie e rilegge l'attributo.
 - Session fixation protection: nuova sessione al login, esplicitata in configurazione.
 - Timeout di inattività 30 minuti; massimo 3 sessioni concorrenti per utente.
+  > **[v4.43] (2026-09-27)** Una sessione chiusa dal registro - la quarta, il cambio della password, l'account
+  > cancellato da un altro dispositivo - manda la pagina a `/login?expired`, una richiesta htmx con
+  > `HX-Redirect`, e `/api/**` risponde 401 con `{"code":"SESSION"}`. Rispondeva 200 con la frase inglese di
+  > Spring, e sull'API era un esito positivo per una richiesta che non aveva fatto niente
+  > (`SecurityConfig.expiredSession`, `WebSecurityIT`). La sessione *non valida* (un cookie di una sessione che
+  > il server non ha più) è un'altra porta, `invalidSessionUrl`.
 - Nessun dato di business in sessione: solo il principal.
 
 ## 7.4 CSRF
@@ -2642,10 +2669,10 @@ modifica di dipendenza+config, non di codice.
 | **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta, e il foglio «Nuova seduta» (`?nuova=GIORNO` lo apre su quel giorno) | USER |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio. **[v4.33]** `?pesa` apre «Pesati oggi», `?promemoria` i giorni del promemoria | USER |
-| **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti. **[v4.41]** E il telefono (a pilota acceso); «Elimina i dati importati» quando c'è qualcosa da cancellare, anche a pilota spento: `?elimina-dati` apre il suo foglio. **[v4.42]** Quello che il telefono ha letto lo scrive il server (i passi dell'ultimo giorno, la media del sonno; `?dati` apre «I dati letti», una riga per giorno e sorgente), e dopo una lettura lo script chiede `GET /connections/phone-fragment`; le due tabelle dello script non ci sono più | USER |
+| **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti. **[v4.41]** E il telefono (a pilota acceso; **[v4.43]** in cima, Strava sotto con la sua carta, T9-D8); «Elimina i dati importati» quando c'è qualcosa da cancellare, anche a pilota spento: `?elimina-dati` apre il suo foglio. **[v4.42]** Quello che il telefono ha letto lo scrive il server (i passi dell'ultimo giorno, la media del sonno; `?dati` apre «I dati letti», una riga per giorno e sorgente), e dopo una lettura lo script chiede `GET /connections/phone-fragment`; le due tabelle dello script non ci sono più | USER |
 | `/profile` | user/profile | Dati atleta, **[v1.1]** lingua, foto, cambio password (*[v4.41] il tema sta nella barra in alto, non qui*). **[v4.41]** Peso, altezza e circonferenze con la virgola; un rifiuto torna con un redirect, com'era scritto e con la frase in vista. **[v4.42]** Righe e un foglio per ogni cosa (`?corpo`, `?eta`, `?fc`, `?circonferenze`, `?tipo`, `?attivita`, `?lingua`, `?nome`, `?foto`, `?password`, `?ricomincia`), aperto anche dal server; un rifiuto torna nel suo foglio | USER |
 | `/memory` | ai/memory | Ricordi del coach: scriverne uno, correggerlo, cancellarlo, proporlo da una foto. **[v4.37]** `?aggiungi=true` apre il foglio «Aggiungi una nota», `?nota={id}` «Modifica la nota» con quella nota (una nota non sua non apre niente) | USER |
-| `/privacy` | user/privacy | Cancellazione account (*[v4.6] l'export ZIP non c'è, RF-12*). **[v4.42]** «I tuoi dati e abbonamento»: la copia dei dati si chiede per email (un `mailto:` all'indirizzo dei diritti, `PRIVACY_EMAIL`), l'informativa, i termini, la carta dell'abbonamento «In arrivo» (niente prezzo, niente da premere), e «Elimina l'account» in un foglio (`?elimina`) | USER |
+| `/privacy` | user/privacy | Cancellazione account (*[v4.6] l'export ZIP non c'è, RF-12*). **[v4.42]** «I tuoi dati e abbonamento»: la copia dei dati si chiede per email (un `mailto:` all'indirizzo dei diritti, `PRIVACY_EMAIL`), l'informativa, i termini, la carta dell'abbonamento «In arrivo» (niente prezzo, niente da premere), e «Elimina l'account» in un foglio (`?elimina`). **[v4.43]** La carta dice il piano di chi guarda (`users.plan`, con la parola di ogni valore, T9-D10); il foglio dice tutto quello che se ne va e cosa resta | USER |
 | `/error/*` | error/403\|404\|500 | Pagine errore pulite. **[v4.41]** Con l'aspetto dell'atleta (tema, colore, cassetto; sul 500 senza chiedere niente al database), il marchio grande solo per chi non ha fatto l'accesso; `/error/403` è servita (il rifiuto dei filtri di sicurezza per chi ha l'accesso). **[v4.42]** Il disegno del mock 30: il numero (404, 403), la frase, «Torna alla home» e, con l'accesso, «Oppure apri il menu» | — |
 
 > **[v2.5] (2026-09-22)** **«Storico e record» è un gruppo del cassetto, non una schermata sola.**
@@ -2999,7 +3026,7 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `GET /profile` · ~~`POST /profile`~~ · **[v4.42]** `POST /profile/{foglio}` · `POST /profile/password` · **[v4.41]** `POST /profile/reset` | MVC | Profilo, password e «Ricomincia da zero». **[v4.41]** Ogni rifiuto rimanda al profilo (PRG) con la frase in flash e l'ancora della sua carta; le password non vanno nel flash. **[v4.42]** Un foglio scrive solo i suoi campi (`ProfileSheet`; un nome che non c'è è 404, il modulo lungo è 405) e il rifiuto torna al suo foglio aperto (`/profile?corpo=true#corpo`) |
 | `GET /memory` (**[v4.36]** `?aggiungi=true`, `?nota={id}`: il foglio aperto) · `POST /memory` · `POST /memory/{id}` · `POST /memory/{id}/delete` · `POST /memory/{id}/reopen` · `POST /memory/photo` | MVC | Memoria del coach: la pagina, una nota nuova, la correzione, la cancellazione, la riapertura, la lettura di una foto. **[v4.35]** Mancavano tutte tranne la prima e la cancellazione; un rifiuto torna con il testo scritto. **[v4.36]** Le tre scritture rispondono con un redirect anche a HTMX; un rifiuto riapre il suo foglio |
 | ~~`POST /privacy/export`~~ · `POST /privacy/delete-account` | MVC | GDPR. *[v4.41] L'export non esiste (v4.6, RF-12): la riga lo nominava ancora*. **[v4.42]** La password sbagliata torna al foglio aperto (`/privacy?elimina=true#elimina`) |
-| **[v4.41]** `POST /connections/phone/erase` | MVC | «Elimina i dati importati»: ritira i tre consensi e cancella passi, notti e allenamenti del telefono in una transazione; CSRF, cinque al minuto, anche a pilota spento. L'API `DELETE /api/health/imports` resta, dietro il pilota |
+| **[v4.41]** `POST /connections/phone/erase` | MVC | «Elimina i dati importati»: ritira i tre consensi e cancella passi, notti e allenamenti del telefono in una transazione; CSRF, cinque al minuto, anche a pilota spento. ~~L'API `DELETE /api/health/imports` resta, dietro il pilota~~ **[v4.43]** È la sola: l'API non c'è più (T9-D7) |
 | **[v4.42]** `GET /connections/phone-fragment` | MVC | Il blocco di quello che il telefono ha letto, per lo script dopo una lettura; 404 a pilota spento |
 | **[v4.41]** `/error/403` | MVC | La pagina del rifiuto dei filtri di sicurezza per chi ha l'accesso (il gettone CSRF che non combacia) |
 

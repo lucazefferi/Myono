@@ -69,6 +69,25 @@ class AccountPagesTakeAFingerTest {
         }
     }
 
+    /**
+     * «Come li usiamo», in coda alla frase su di chi sono i dati di {@code /connections}, era alto una riga di
+     * testo e a 360 andava a capo in due pezzi di 19 punti: il dito al centro della sua scatola cadeva fra i due
+     * (verifiche del taglio 9, 27/09). Non va a capo, e il bersaglio è uno pseudo-elemento da 44 che non cambia la
+     * frase.
+     */
+    @Test
+    @DisplayName("«Come li usiamo»: una parola sola, e 44 punti di bersaglio")
+    void theHowWeUseItLinkTakes44() throws IOException {
+        Cascade css = Cascade.app();
+        List<El> link = Cascade.chain("html", "body", "main.app-shell", "p.health-privacy-line", "span", "a");
+        for (Context context : CONTEXTS) {
+            assertThat(css.winner(link, "white-space", context).value()).isEqualTo("nowrap");
+            assertThat(css.winner(link, "position", context).value()).isEqualTo("relative");
+            assertThat(css.winner(link, "position", context, "::after").value()).isEqualTo("absolute");
+            assertThat(Cascade.px(css.winner(link, "height", context, "::after"))).isGreaterThanOrEqualTo(44);
+        }
+    }
+
     @Test
     @DisplayName("il valore a destra di una riga del profilo ha un tetto: il nome resta il primo")
     void theValueLeavesRoomForTheName() throws IOException {

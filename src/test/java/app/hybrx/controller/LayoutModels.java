@@ -48,7 +48,16 @@ public final class LayoutModels {
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
         StravaProperties strava = new StravaProperties(null, null, null, null, null);
         return new LayoutModel(new ThemeAdvice(athlete, clock, false),
-                new ProfileSetupAdvice(athlete, strava), new AiAllowanceAdvice(current, budget),
+                new ProfileSetupAdvice(athlete, strava, messages()), new AiAllowanceAdvice(current, budget),
                 new NativeAppAdvice(""), new SupportContactAdvice("", "info@hybrx.it"), current);
+    }
+
+    /** I due pacchetti veri, come li legge l'applicazione. */
+    private static org.springframework.context.MessageSource messages() {
+        var messages = new org.springframework.context.support.ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        messages.setFallbackToSystemLocale(false);
+        return messages;
     }
 }

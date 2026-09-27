@@ -45,7 +45,7 @@ public class HealthStepsRepository {
 
     public List<HealthStepsView> recent(UUID userId) {
         return jdbc.query("""
-                SELECT provider, day, time_zone, steps, observed_at
+                SELECT provider, day, time_zone, steps
                 FROM health_daily_steps WHERE user_id = ?
                 ORDER BY day DESC, provider LIMIT 14
                 """, HealthStepsRepository::read, userId);
@@ -61,7 +61,7 @@ public class HealthStepsRepository {
      */
     public List<HealthStepsView> forTheCoach(UUID userId) {
         return jdbc.query("""
-                SELECT provider, day, time_zone, steps, observed_at
+                SELECT provider, day, time_zone, steps
                 FROM health_daily_steps r WHERE r.user_id = ?
                   AND EXISTS (SELECT 1 FROM health_consents c WHERE c.user_id = r.user_id
                               AND c.scope = ? AND c.text_version >= ?)
@@ -72,7 +72,7 @@ public class HealthStepsRepository {
 
     private static HealthStepsView read(java.sql.ResultSet row, int index) throws java.sql.SQLException {
         return new HealthStepsView(row.getString("provider"), row.getObject("day", LocalDate.class),
-                row.getString("time_zone"), row.getInt("steps"), row.getTimestamp("observed_at").toInstant());
+                row.getString("time_zone"), row.getInt("steps"));
     }
 
     /**
@@ -85,7 +85,7 @@ public class HealthStepsRepository {
      */
     public java.util.Optional<HealthStepsView> latest(UUID userId) {
         return jdbc.query("""
-                SELECT provider, day, time_zone, steps, observed_at
+                SELECT provider, day, time_zone, steps
                 FROM health_daily_steps WHERE user_id = ?
                 ORDER BY day DESC, observed_at DESC LIMIT 1
                 """, HealthStepsRepository::read, userId).stream().findFirst();

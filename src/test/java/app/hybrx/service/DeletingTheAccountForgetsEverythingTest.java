@@ -70,9 +70,17 @@ class DeletingTheAccountForgetsEverythingTest {
         order.verify(accounts).deleteTheAccountRow(userId);
     }
 
+    /**
+     * L'ordine della cancellazione (verifiche del taglio 9, 27/09). Prima Strava veniva scollegata e i file
+     * cancellati per primi, e poi la transazione cominciava da {@code DELETE FROM users}: con un {@code .FIT} in
+     * importazione era un deadlock, e l'account restava - scollegato e senza i suoi file. Ora i due cancelli per
+     * primi dentro la transazione, le ricevute di Strava con loro, e quello che sta fuori dal database - i file e
+     * la revoca su Strava - solo dopo il commit. Le due transazioni intrecciate sono in
+     * {@code AnAccountDeletionWaitsForTheWorkInFlightIT}.
+     */
     @Test
-    @DisplayName("Strava viene scollegata - revoca, connessione, ricevute - prima della cancellazione")
-    void stravaIsDisconnectedFirst() {
+    @DisplayName("i cancelli per primi nella transazione; i file e la revoca a Strava dopo il commit")
+    void theGatesFirstAndTheOutsideAfter() {
         UserService users = mock(UserService.class);
         var profile = mock(app.hybrx.dto.AthleteProfile.class);
         when(profile.email()).thenReturn("a@example.com");
@@ -84,31 +92,43 @@ class DeletingTheAccountForgetsEverythingTest {
         PasswordEncoder encoder = mock(PasswordEncoder.class);
         when(encoder.matches(anyString(), any())).thenReturn(true);
         StravaSyncService strava = mock(StravaSyncService.class);
+        var connection = mock(app.hybrx.dto.StravaConnection.class);
+        when(strava.connectionOf(userId)).thenReturn(Optional.of(connection));
         AccountResetRepository erasure = mock(AccountResetRepository.class);
         TelemetryQueryService charts = mock(TelemetryQueryService.class);
         DashboardService dashboard = mock(DashboardService.class);
+        FitFileStorage storage = mock(FitFileStorage.class);
         PlatformTransactionManager transactions = mock(PlatformTransactionManager.class);
         GdprService gdpr = new GdprService(users, erasure, dashboard, charts,
-                mock(FitFileStorage.class), encoder, strava, transactions);
+                storage, encoder, strava, transactions);
 
         assertThat(gdpr.deleteAccount(userId, "la-password")).isEqualTo(GdprService.Deletion.DELETED);
 
-        var order = inOrder(strava, transactions, erasure, users, charts, dashboard);
-        // Fuori dalla transazione: e' una chiamata a Strava, e dentro teneva occupata una delle
-        // connessioni al database fino a ~26 s (scan, giro 3, S-178).
-        order.verify(strava).disconnect(userId);
+        var order = inOrder(strava, transactions, erasure, users, charts, dashboard, storage);
+        order.verify(strava).connectionOf(userId);
         order.verify(transactions).getTransaction(any());
-        // I contatori del limite della salute non si toccano qui: dalla V91 li porta via la
-        // cascata, e EveryTableGoesWithTheAccountTest lo legge dalle migrazioni.
         // Un DELETE solo, a cascata su un anno di telemetria: oltre i trenta secondi di ogni
         // connessione, e non deve fallire (scan S-135).
         order.verify(erasure).allowALongErasure();
+        // I cancelli per primi: un lavoro in corso finisce, e se ne va con l'account.
+        order.verify(erasure).takeTheGates(userId);
+        // Le ricevute chiavate sull'id Strava: nessuna cascata le raggiunge (M-3).
+        order.verify(strava).forgetReceiptsOf(connection);
         order.verify(users).deleteAccount(userId);
         order.verify(transactions).commit(any());
         // Le memorie, dopo il commit: prima, una richiesta nello stesso istante le ripopolava da
         // righe che stavano per sparire. I grafici (S-137) e, fino al 24/09 dimenticata, la home.
         order.verify(charts).forget(userId);
         order.verify(dashboard).invalidate(userId);
+        // Fuori dal database, dopo: una cancellazione fallita lascia l'account intero, collegato e con i
+        // suoi file. La revoca fuori dalla transazione, perché dentro teneva occupata una delle
+        // connessioni al database fino a ~26 s (scan, giro 3, S-178).
+        order.verify(storage).deleteAllFor(userId);
+        order.verify(strava).revoke(connection);
+        // E solo lì: una volta ciascuno, nessuno dei due prima della transazione.
+        verify(storage).deleteAllFor(userId);
+        verify(strava).revoke(connection);
+        verify(strava, org.mockito.Mockito.never()).disconnect(any());
     }
 
     /**

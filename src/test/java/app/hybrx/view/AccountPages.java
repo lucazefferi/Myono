@@ -198,12 +198,14 @@ public final class AccountPages {
     /** {@code /privacy}: il controller vero, la cancellazione finta. */
     public static final class Privacy {
         public final app.hybrx.service.GdprService gdpr = mock(app.hybrx.service.GdprService.class);
+        public final app.hybrx.service.UserService users = mock(app.hybrx.service.UserService.class);
         private final MockMvc mvc;
 
         public Privacy() {
             CurrentUserProvider current = mock(CurrentUserProvider.class);
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "giulia@example.com", "Giulia", Role.USER));
-            mvc = MockMvcBuilders.standaloneSetup(new app.hybrx.controller.PrivacyController(gdpr, current,
+            when(users.planOf(ATHLETE)).thenReturn(app.hybrx.model.AthletePlan.FREE);
+            mvc = MockMvcBuilders.standaloneSetup(new app.hybrx.controller.PrivacyController(gdpr, users, current,
                     mock(app.hybrx.security.SessionTerminator.class),
                     new app.hybrx.security.PasswordAttempts(new RateLimiter()))).build();
         }

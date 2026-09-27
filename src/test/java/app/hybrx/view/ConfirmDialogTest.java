@@ -183,6 +183,29 @@ class ConfirmDialogTest {
         }
     }
 
+    /**
+     * Un modulo che la validazione ferma non chiede la conferma (verifiche del taglio 9, 27/09).
+     *
+     * <p><b>Prima</b>, con la password vuota, «Elimina il mio account» e «Azzera i miei dati» aprivano insieme la
+     * conferma «Sei sicuro…? Non si può annullare» e, sotto, «Compila questo campo.»: i due ascolti stanno sullo
+     * stesso documento in cattura, e lo {@code stopPropagation} della conferma non ferma quello della validazione.
+     * Chi confermava vedeva la pagina non rispondere - un «sì» a un'azione irreversibile che non partiva. Ora la
+     * conferma chiede la domanda di casa ({@code window.hybrxRefuses}) prima di fermare l'invio, e con un campo
+     * rifiutato lascia la parola alla validazione, che dice la frase sotto al campo.
+     */
+    @Test
+    @DisplayName("con un campo rifiutato la conferma non si apre: si vede la frase del campo")
+    void aRefusedFormIsNotConfirmed() throws IOException {
+        String handler = ScriptSource.handler(ScriptSource.code(SCRIPT), "submit", "dialog.showModal()");
+
+        int asks = ScriptSource.at(handler,
+                "if \\(window\\.hybrxRefuses && window\\.hybrxRefuses\\(form, button\\)\\)\\s*\\{\\s*return;");
+        assertThat(asks).as("la conferma chiede alla validazione, e se il modulo è rifiutato si fa da parte")
+                .isPositive();
+        assertThat(asks).as("prima di fermare l'invio e di aprire il dialogo")
+                .isLessThan(handler.indexOf("event.preventDefault()"));
+    }
+
     private static String readQuietly(Path path) {
         try {
             return read(path);

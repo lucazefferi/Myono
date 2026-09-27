@@ -1,6 +1,7 @@
 package app.hybrx.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -103,6 +104,12 @@ class TheErasuresNeedTheTokenIT extends DatabaseIntegrationTestBase {
     @DisplayName("e la pagina 403 c'è: «Accesso negato», non «Non trovato»")
     void theForbiddenPageIsServed() throws Exception {
         mvc.perform(get("/error/403").with(user(who)))
+                .andExpect(status().isForbidden())
+                .andExpect(view().name("error/403"));
+        // E in POST: il rifiuto del filtro è un forward, che tiene il metodo della richiesta rifiutata - un
+        // invio. Con la pagina servita solo in GET era un 405 reso come «Qui non c'è niente» (E7), sulle tre
+        // azioni che non si annullano, e la prova in GET restava verde (verifiche del taglio 9, M07).
+        mvc.perform(post("/error/403").with(user(who)).with(csrf()))
                 .andExpect(status().isForbidden())
                 .andExpect(view().name("error/403"));
     }

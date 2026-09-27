@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -61,7 +60,7 @@ class ThePhoneErasureIsOneTransactionIT extends DatabaseIntegrationTestBase {
                 """, athlete);
         doThrow(new IllegalStateException("il disco delle notti")).when(sleep).delete(any());
 
-        mvc.perform(delete("/api/health/imports").with(user(who)).with(csrf()));
+        mvc.perform(post("/connections/phone/erase").with(user(who)).with(csrf()));
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM health_daily_steps WHERE user_id = ?",
                 Integer.class, athlete)).as("i passi, non cancellati a metà").isEqualTo(1);

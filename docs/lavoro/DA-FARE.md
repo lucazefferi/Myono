@@ -1956,21 +1956,25 @@ fa». Le correzioni sono in DECISIONI 2026-09-27 (3).
 - **L'età della frequenza massima stimata usa il giorno del server** (`effectiveMaxHr`, `LocalDate.now()`): sbaglia
   di un anno per poche ore attorno al compleanno. *Se non si fa:* per qualche ora l'anno del compleanno la stima è
   di un battito.
-- **Una cancellazione dell'account fallita a metà dice «Qualcosa è andato storto»** (critica al piano): Strava è già
-  scollegato (fuori dalla transazione) e i `.FIT` in coda cancellati, le righe restano. Una frase sua («Non è stato
-  eliminato niente dei tuoi dati; Strava è stato scollegato») è una pagina in più. *Se non si fa:* nel caso raro in
-  cui il database fallisce l'atleta legge l'errore generico, e riprova.
+- **Una cancellazione dell'account fallita a metà dice «Qualcosa è andato storto»** (critica al piano). ~~Strava è già
+  scollegato e i `.FIT` in coda cancellati~~: **dopo le verifiche (27/09) non più** - Strava e i file vengono dopo il
+  commit, e una cancellazione che fallisce lascia tutto com'era; e il caso che la faceva fallire davvero, il deadlock
+  con un `.FIT` o un caricamento a metà, non c'è più (DECISIONI (3), «Dopo le verifiche»). Resta la frase: una sua
+  («Non è stato eliminato niente») è una pagina in più. *Se non si fa:* nel caso raro in cui il database fallisce
+  l'atleta legge l'errore generico, e riprova.
 - **Un file che arriva mentre la cartella si cancella** (`FitFileStorage.deleteAllFor`, un caricamento in un'altra
-  scheda, o due reset insieme): la cartella non si toglie, la transazione torna indietro e la pagina è un 500. Raro.
-  *Se non si fa:* chi riprova ci riesce.
+  scheda, o due reset insieme): la cartella non si toglie. **Dopo le verifiche (27/09)** i file si cancellano dopo il
+  commit e un fallimento non è più un 500: resta la cartella, e il registro `SECURITY` la nomina per il gestore
+  (`OPERAZIONI.md` §1.1). Raro. *Se non si fa:* una cartella da togliere a mano, che il prossimo reset o la
+  cancellazione portano via.
 - **La prova del gettone con il cookie «mantieni l'accesso»** (critica al piano, §0): la pagina rimasta aperta con
   la sessione scaduta e il cookie valido. Ferma tutto il `CsrfFilter`, che viene prima di remember-me, e la prova c'è
   con una sessione vera (`TheErasuresNeedTheTokenIT`); quella con il cookie no. *Se non si fa:* nessuna differenza
   per l'atleta; manca una prova.
 - **«Ricomincia da zero» su un account cancellato da un altro dispositivo** risponde «Non trovato» (la sessione di
   quel dispositivo cade al tocco dopo). *Se non si fa:* nel caso raro, una pagina d'errore invece dell'accesso.
-- **`DELETE /api/health/imports` resta dietro il pilota** (a pilota spento risponde 404); il modulo della pagina no.
-  *Se non si fa:* un'app che chiamasse l'API a pilota spento non cancellerebbe; nessuna pagina la chiama.
+- ~~**`DELETE /api/health/imports` resta dietro il pilota**~~ — **tolta** con T9-D7 (27/09): la cancellazione è il
+  modulo della pagina, anche a pilota spento.
 
 **In lista dopo il ridisegno dell'account (9, 27/09)**: le domande del taglio, con il default preso senza fermarsi
 (DECISIONI 2026-09-27 (4)), e quello che resta; ognuna con il «se non si fa». Si chiamano `T9-D1…T9-D17`, quelle del
@@ -1991,15 +1995,21 @@ piano. Tutte di **Luca**, salvo dove è scritto.
   *Alternativa*: toccare il nome nella testata. *Se non si fa:* una riga in più.
 - **T9-D6, «Tema e colore» non sta nel profilo** (sta nella barra in alto). *Se non si fa:* il colore si cambia solo
   dall'alto.
-- **T9-D7, `DELETE /api/health/imports`, `GET /api/health/steps` e `GET /api/health/sleep` restano come API**
-  (il contratto di `APP-MOBILE.md`) e nessuna pagina le chiama più. *Alternativa*: toglierle. *Se non si fa:* tre
-  strade senza chiamanti.
-- **T9-D8, Strava con la sua carta di sempre, sopra al telefono** (E12: *«stessa grafica sotto strava»*, e §15,
-  *«Strava andrà tolto»*). *Alternativa*: l'ordine del mock, il telefono in cima e Strava come riga. *Se non si fa:*
-  su `/connections` due carte prima dei dati.
+- ~~**T9-D7, `DELETE /api/health/imports`, `GET /api/health/steps` e `GET /api/health/sleep` restano come API**~~ —
+  **decisa da Luca il 27/09**, *«Ok togli le api salute»*: **tolte** (l'alternativa). Nessuna pagina le chiamava dal
+  taglio 9 e nessun codice nativo le ha mai chiamate; restano le strade che scrivono (consenso, contesto, passi,
+  notti, allenamenti), e le tre rispondono 405 e 404 (`HealthSyncIT`). DECISIONI 2026-09-27 (4), «Dopo le verifiche».
+- ~~**T9-D8, Strava con la sua carta di sempre, sopra al telefono**~~ — **decisa da Luca il 27/09**, *«In connection
+  metti salute in cima»*: su `/connections` il telefono in cima, con quello che ha letto, e Strava sotto **con la sua
+  carta di sempre** (solo l'ordine: Strava non diventa una riga, non chiesto). Supera l'ordine di E12 (*«stessa
+  grafica sotto strava»*, DECISIONI 2026-09-22). `TheConnectionsPageReadsLikeTheMockTest`.
 - **T9-D9, «Indietro» su `/privacy` porta al profilo** (il mock), non alla home.
-- **T9-D10, l'abbonamento «In arrivo» senza «Il tuo piano»**: esistono account `PAID` scritti a mano, e «Gratuito»
-  sarebbe falso per loro. *Se non si fa:* la carta non dice il piano di chi guarda.
+- ~~**T9-D10, l'abbonamento «In arrivo» senza «Il tuo piano»**~~ — **decisa da Luca il 27/09**, *«Carta abbonamento
+  deve dire che abbonamento sei»*: la carta dice «Il tuo piano» con il piano di chi guarda, letto dal suo account
+  (`users.plan`: «Gratuito» solo per chi lo è, «Con abbonamento» per un `PAID` scritto a mano). Il resto com'era: «In
+  arrivo», nessun prezzo, niente da premere, nessun rinnovo né scadenza. Ogni valore del piano ha la sua parola, e uno
+  nuovo senza parola fa rosso (`TheSubscriptionDoesNotLookLikeItWorksTest`). I termini e l'informativa dicono che un
+  piano diverso da quello gratuito lo scriviamo noi, senza un pagamento.
 - **T9-D11, la copia dei dati si chiede per email** (`mailto:` all'indirizzo dell'informativa, con l'oggetto), nessun
   download. *Se si vuole un modulo di richiesta nell'app*, è una funzione nuova.
 - **T9-D12, passi e sonno nelle caselle**: l'ultimo giorno dei passi, la media dei dodici mesi del sonno (**Davide**);
@@ -2019,6 +2029,35 @@ piano. Tutte di **Luca**, salvo dove è scritto.
 - **I fogli del profilo senza script arrivano in fondo alla pagina**: sono scritti dopo le righe, e senza script un
   foglio aperto è un pannello nel flusso; l'indirizzo porta alla sua ancora, sotto la barra. *Se non si fa:* senza
   script, salvando si torna in cima.
+
+**In lista dopo le verifiche dell'account (9, 27/09)**, lette e non corrette in quel giro; ognuna con il «se non si
+fa». Le correzioni sono in DECISIONI 2026-09-27 (3) e (4), «Dopo le verifiche».
+- **Per quanto si tengono le copie di sicurezza del database** (**Luca**). `OPERAZIONI.md` §4 non lo scrive, e un account
+  cancellato oggi è nelle copie fatte prima: il foglio di «Elimina l'account» e l'informativa §7 lo dicono **senza un
+  numero di giorni**. *Se non si fa:* le due frasi restano vere ma vaghe, e una copia tenuta per sempre tiene per
+  sempre ogni account cancellato.
+- **Strava dopo «Ricomincia da zero»** (**Luca**). Oggi la connessione tiene il suo cursore (`last_synced_at`) e la
+  frase lo dice: gli allenamenti Strava cancellati non tornano, arrivano quelli nuovi. *Alternativa*: il reset azzera
+  il cursore, e la prima sincronizzazione riporta gli ultimi trenta giorni (non tutta la cronologia); la frase
+  cambierebbe con lui. *Se non si fa:* chi azzera e vuole indietro i suoi allenamenti Strava scollega e ricollega.
+- **Le «limitazioni» scritte all'iscrizione restano dopo «Ricomincia da zero»** (**Davide**, e Luca): `users.intake_limitations`
+  è testo libero sulla salute, tenuto come profilo («Account e profilo restano»), mentre gli infortuni se ne vanno. Chi
+  azzera per dimenticare un infortunio lo ritrova lì. *Se non si fa:* il coach può continuare a leggere un limite che
+  l'atleta credeva cancellato; la frase del reset non lo nomina.
+- **Quello che il coach ha ricavato dai dati del telefono resta** dopo «Elimina i dati importati» (**Luca**, **Davide**):
+  le note della memoria e i commenti della home scritti leggendo passi e sonno. La promessa è «quello che è arrivato dal
+  telefono», e i dati ricavati non lo sono. *Se non si fa:* dopo il ritiro del consenso il coach può ancora ricordare
+  una frase sul sonno.
+- **Un 400 del firewall è la «Whitelabel Error Page» di Spring** (`/profile;x=1`): senza tema, senza barra, in inglese.
+  Non passa da `GlobalMvcExceptionHandler`, e `error/4xx` non c'è. *Se non si fa:* un indirizzo scritto male a mano
+  mostra una pagina in inglese; nessun collegamento dell'app ci porta.
+- **La revoca su Strava fallita detta solo quando succede.** Oggi il foglio lo dice sempre («se non risponde, lo togli
+  dalle impostazioni di Strava»); la pagina d'accesso dopo la cancellazione potrebbe dirlo solo quando Strava non ha
+  risposto. *Se non si fa:* la frase la legge anche chi non ne ha bisogno.
+- **«Elimina i dati importati» ripetuta a vuoto dice di nuovo «eliminati».** Vero quanto basta. *Se non si fa:*
+  nessuna differenza.
+- **Il foglio della foto del profilo senza `data-send-once`**: un doppio tocco carica la stessa foto due volte, e la
+  seconda sostituisce la prima. *Se non si fa:* nessun danno, un caricamento in più.
 
 ---
 

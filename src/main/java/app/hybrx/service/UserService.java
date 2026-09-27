@@ -19,6 +19,7 @@ import app.hybrx.model.Lifestyle;
 import app.hybrx.model.Sex;
 import app.hybrx.model.SupportedLanguage;
 import app.hybrx.model.Theme;
+import app.hybrx.model.AthletePlan;
 import app.hybrx.model.UserAccount;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.repository.UserDisciplineRepository;
@@ -168,6 +169,15 @@ public class UserService {
         users.findById(userId).ifPresent(account ->
                 rememberedDevices.removeUserTokens(account.getEmail()));
         return users.deleteTheAccountRow(userId) > 0;
+    }
+
+    /**
+     * The athlete's plan, for the subscription card on {@code /privacy} (T9-D10, 27/09): the value written by
+     * hand in {@code users.plan}, or {@link AthletePlan#FREE} - the closed side - for anything else.
+     */
+    @Transactional(readOnly = true)
+    public AthletePlan planOf(UUID userId) {
+        return users.findById(userId).map(UserAccount::getPlan).orElse(AthletePlan.FREE);
     }
 
     /**

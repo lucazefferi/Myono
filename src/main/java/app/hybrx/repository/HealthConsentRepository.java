@@ -26,8 +26,11 @@ import org.springframework.stereotype.Repository;
  * back in the foreground after the athlete had withdrawn on another device, read the phone again and
  * <i>gave the consent back</i>. Now an upload only updates a row that is there, for the text of today
  * ({@link #readUnderConsent}); none is the 409 {@code CONSENT}, and nothing is written. Whoever erases
- * takes these rows first ({@link #revokeAll}), so an upload half way through finishes before the
- * erasure goes on, and goes with it.
+ * takes these rows first - «Elimina i dati importati» with {@link #revokeAll}, «Ricomincia da zero» and
+ * «Elimina l'account» with {@code AccountResetRepository.takeTheGates} - so an upload half way through
+ * finishes before the erasure goes on, and goes with it. The deletion of the account did not until the
+ * verifications of taglio 9 (27/09): it began with the athlete's row, and an upload half way through was
+ * a deadlock.
  *
  * <p>Every query names the athlete, like the other forty-three.
  */
@@ -131,8 +134,8 @@ public class HealthConsentRepository {
      * text of today.
      *
      * <p>One statement, and the first of the upload's transaction. It takes the lock on the consent's
-     * row, so a withdrawal that arrives half way through ({@link #revokeAll}, which whoever erases calls
-     * first) waits for the upload to finish and then takes its data too; and one that arrived before
+     * row, so a withdrawal that arrives half way through - whoever erases takes these rows first, see the
+     * head of the class - waits for the upload to finish and then takes its data too; and one that arrived before
      * leaves nothing to update. There used to be an {@code INSERT … ON CONFLICT} here, «the consent
      * under it if it is somehow not there already»: that was the door through which a withdrawn
      * consent came back (D6), and through which the quick link that grants the phone's permission
@@ -166,7 +169,8 @@ public class HealthConsentRepository {
 
     /**
      * Withdrawal of every reading at once, whatever the text it was given to: the first thing
-     * «Elimina i dati importati» and «Ricomincia da zero» do.
+     * «Elimina i dati importati» does. The reset and the deletion of the account take the same rows first
+     * with {@code AccountResetRepository.takeTheGates}, together with the import jobs.
      *
      * <p>First, and one statement: it takes the rows an upload in flight holds ({@link
      * #readUnderConsent}) and waits for it, and the deletions that follow see what it wrote. The other
