@@ -93,7 +93,7 @@
                                             under them
         schedules   what am I meant to do   the one card with a button that starts something
         last        what did I just do      and the coach's reading of it
-        food        what have I eaten       a door to /diet, with the + that logs a meal here
+        food        what have I eaten       the monitor of /diet, whole, and the row that goes there
         days        what has this week been seven columns, one per day
         volume      how has the month gone  a consultation, not a decision
         notes       what has it noticed
@@ -224,12 +224,16 @@
       legge dall'alto e le prime carte rispondono tutte alla stessa domanda - cosa sto facendo con
       l'allenamento - mentre questa ne apre un'altra.
 
-      DAL 26/09 UNA PORTA, NON IL MONITOR (taglio 6): il monitor, le barre, il parere del coach sul cibo, i
-      pasti e gli obiettivi stanno su /diet, «Alimentazione». Qui resta una riga con la cifra della testata
-      di quella pagina - la stessa, dallo stesso conto - e il + che apre il foglio del pasto qui, sulla
-      home: registrare un pasto dalla home non si perde. Da far vedere a Luca (DA-FARE §23, S6-D1).
+      IL MONITOR INTERO E APERTO, DAL 27/09: «E rimetti il monitor nutrizionale esteso in homepage»
+      (Luca). Dal 26/09 (taglio 6) qui c'era solo una porta verso /diet, con la cifra della sua testata;
+      ora c'e' il monitor di quella pagina com'e' oggi - la testata con la cifra, le quattro barre, il
+      coach sul cibo, i pasti di oggi, i sette giorni e gli obiettivi, con i loro fogli - lo stesso
+      frammento e lo stesso riempitore (NutritionCardModel), quindi la stessa cifra. Sopra, la riga
+      «Alimentazione»: porta a /diet, dove c'e' il piano del nutrizionista, e il suo + apre il foglio del
+      pasto qui. Nel posto dove stavano tutti e due, sotto l'ultima seduta.
     */-->
-    <div th:replace="~{fragments/nutrition-card :: door}"></div>
+    <section th:replace="~{fragments/nutrition-card :: door}"></section>
+    <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
     <!--/*
       ---------- the last seven days ----------
 

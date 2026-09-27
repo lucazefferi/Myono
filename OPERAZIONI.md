@@ -821,8 +821,8 @@ The application has per-user, per-feature and platform-wide limits so one accoun
 unbounded provider capacity.
 
 `app.ai.daily-user-call-cap` covers athlete-triggered AI interactions. `AI_DAILY_BOX_ADVICE_CAP`
-controls the cards' advice separately: the home's cards and, since 26/09/2026, the food card on
-«Alimentazione» (`/diet`). `AI_UNLIMITED_ACCOUNTS` may exempt selected development/test
+controls the cards' advice separately: the home's cards and the food card, on «Alimentazione» (`/diet`)
+since 26/09/2026 and on the home again since 27/09/2026 (one advice a day for both pages). `AI_UNLIMITED_ACCOUNTS` may exempt selected development/test
 accounts from the daily user cap, but rate/concurrency/platform protections still apply.
 
 Example:
@@ -1001,7 +1001,11 @@ Per athlete, per day, counted in three lanes that do not borrow from each other:
   ceiling per card (a workout recorded rewrites them), and, since 26/09/2026, the food card
   (`advice:box-nutrition`), at most 6 a day, on «Alimentazione» (`/diet`), where the food monitor moved. It is written the first time that page is opened after 04:00, no longer on the
   first visit to the home: **expect `advice:box-nutrition` to fall** after that deploy, to the athletes who
-  open the food page. Nothing to set.
+  open the food page. Nothing to set. **Since 27/09/2026 the food monitor is on the home again** (the same one,
+  coach card included), and the morning advice is written on the first opening after 04:00 of the home *or*
+  of `/diet`, once a day - the same rule on both pages, and the same re-check before paying: **expect
+  `advice:box-nutrition` to rise back** after that deploy to about one a day per athlete who opens the home,
+  which is what it was before 26/09. Still nothing to set; `AI_DAILY_BOX_ADVICE_CAP` still bounds it.
 - **5 photographs** (`photo:*`) — `photo-read`, `diet-scan`, `gym-scan`, and a chat message that
   carries images. An image is folded into the prompt as tokens and costs several times a sentence,
   so counting one as a question bounded the number of requests and not the bill.

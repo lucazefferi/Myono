@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Dal ridisegno (taglio 6, 26/09) il monitor sta su {@code /diet}, e il posto della frase è quello del
  * comando che manca: sotto il titolo, dove c'è «Registra un pasto». Sulla home la porta perde il suo
- * {@code +} ({@code TheHomeKeepsADoorToFoodTest}).
+ * {@code +} ({@code TheHomeHoldsTheMonitorTest}, dal 27/09 con il monitor intero sotto di lei).
  */
 class TheMonitorSaysWhenMealsCannotBeEstimatedTest {
 

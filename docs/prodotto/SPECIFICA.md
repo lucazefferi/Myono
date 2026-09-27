@@ -458,6 +458,14 @@ informativo senza vendor lock-in.
 > pasti, gli obiettivi e i sette giorni stanno su `/diet` (RF-13). Il passaggio qui sopra diceva «la
 > nutrizione».
 
+> **[v4.44] (2026-09-27)** Superata la nota v4.33 qui sopra (Luca: *«E rimetti il monitor nutrizionale esteso
+> in homepage»*): **sulla home c'è di nuovo il monitor del cibo, intero e aperto**, nel posto dove stava la
+> porta, sotto l'ultima seduta. È quello di `/diet` (RF-13) - la testata con la cifra, le quattro barre, il
+> parere del coach, i pasti di oggi, i sette giorni e gli obiettivi, con i loro fogli - lo stesso frammento con
+> la stessa cifra. Sopra, la riga «Alimentazione» senza più la cifra: porta a `/diet` e il suo `+` apre il foglio
+> del pasto sulla home. Senza script i comandi del monitor della home tornano sulla home (`?pasto`, `?obiettivi`,
+> `?settimana`, `?correggi=id`).
+
 ### RF-10 — Chat AI
 
 - Interfaccia chat nella dashboard e in pagina dedicata: input testuale + pulsante di
@@ -634,7 +642,7 @@ informativo senza vendor lock-in.
   > confine, non da mezzanotte (Davide, S-080: «per i pasti e per l'allenamento»): fra le 00:00 e le
   > 03:00 il monitor metteva i pasti di un giorno contro l'allenamento di un altro. E il confine passa
   > dalle 03:00 alle **04:00**: proposto da Davide, confermato da Luca il 25/09.
-- Consiglio del mattino riscritto alla prima apertura di «Alimentazione» (`/diet`) dopo le 04:00;
+- Consiglio del mattino riscritto alla prima apertura dopo le 04:00 della home o di «Alimentazione» (`/diet`), una volta;
   storico di sette giorni con i macro; correzione di una voce senza spendere una nuova stima quando le
   parole sono già note.
   > **[v4.32] (2026-09-26)** Diceva «dopo le 05:00»: il consiglio del mattino segue la giornata
@@ -665,6 +673,12 @@ informativo senza vendor lock-in.
   > arrivano sotto la barra in alto**, con il titolo e la X in vista (erano coperti). «e un altro», non «e
   > altri 1». La barra «Calorie» e le cifre dei sette giorni si leggono nel tema chiaro (`docs/DECISIONI.md`,
   > 2026-09-26 (11), «Dopo le verifiche»).
+  > **[v4.44] (2026-09-27)** **Il monitor è anche sulla home**, intero e aperto (RF-09), lo stesso di `/diet`; e
+  > quindi **il consiglio del mattino si scrive alla prima apertura dopo le 04:00 della home o di
+  > «Alimentazione», quella che viene prima, una volta sola**: la home lo chiede con la regola di `/diet` e lo
+  > stesso segno (`?auto=true`), e il server guarda di nuovo se è ancora da scrivere prima di pagarlo. Diceva
+  > (v4.33) che chi non apre «Alimentazione» non lo paga: chi apre la home, ora, lo paga una volta al giorno,
+  > com'era prima del 26/09 (`docs/DECISIONI.md`, 2026-09-27 (8)).
 - **Quattro barre sull'obiettivo del giorno**: le calorie e i tre macronutrienti, ognuna con il suo
   numero («521 / 2300 kcal», «120 / 300 g»). Nessuna barra prima del primo pasto del giorno.
   > **[v4.15] (2026-09-25)** Erano tre, i soli macronutrienti. **La barra delle calorie** è nuova, sopra
@@ -2658,7 +2672,7 @@ modifica di dipendenza+config, non di codice.
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
 | `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi. **[v4.37]** `/chat?nuova=true` apre una conversazione nuova (`/chat` apre la più recente); in fondo le dieci più recenti | USER (owner) |
-| **[v1.1]** `/nutrition` | fragments/nutrition-card | Solo `POST`: un pasto, la sua correzione e cancellazione, gli obiettivi. **[v4.33]** Risponde con il monitor di `/diet`, o con la porta della home (`back=/dashboard`); un rifiuto con script entra nel foglio (`HX-Retarget`), senza script torna alla pagina con il foglio aperto | USER |
+| **[v1.1]** `/nutrition` | fragments/nutrition-card | Solo `POST`: un pasto, la sua correzione e cancellazione, gli obiettivi. **[v4.33]** Risponde con il monitor di `/diet`, o con la porta della home (`back=/dashboard`); **[v4.44]** dal 27/09 con il monitor della pagina da cui arriva, `/diet` o la home (`back=/dashboard` su ogni modulo del monitor della home); un rifiuto con script entra nel foglio (`HX-Retarget`), senza script torna alla pagina con il foglio aperto | USER |
 | **[v1.1]** `/diet` | diet/* | **[v4.33]** «Alimentazione»: il monitor di oggi (pasti, parere, obiettivi, sette giorni) e sotto il piano del nutrizionista; `?pasto`, `?correggi=id`, `?obiettivi`, `?settimana`, `?scheda` aprono i fogli. Diceva «scritta dal coach»: la scheda è quella del nutrizionista, trascritta | USER |
 | **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», e «Me la scrive Hybrx»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto | USER (owner) |
 | **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti». **[v4.31]** `?inserisci` apre il foglio «Inserisci attività manualmente» | USER (owner) |

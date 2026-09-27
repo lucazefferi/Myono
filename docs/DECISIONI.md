@@ -318,6 +318,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-27 (2) — Storico e record sono le pagine 19, 20, 20b e 21 del mock: la testata con una riga, il comando sotto, le righe della casa con le cifre allineate
 - 2026-09-27 (4) — L'account è le pagine 00, 25, 27, 27b, 28 e 30 del mock: il profilo a righe e un foglio per ogni cosa, quello che il telefono ha letto scritto dal server, l'abbonamento «In arrivo», le pagine d'errore che dicono dove ripartire
 - 2026-09-27 (7) — I bottoni sono metallo bombato con il bordo tagliato e sei pixel, i riquadri tessere di mosaico piatte da quattro
+- 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 
 ### Mobile e integrazioni
 
@@ -22416,6 +22417,11 @@ alimentare» ed era solo il piano del nutrizionista, con la scansione in una pie
   **apre il foglio del pasto sulla home**: registrare un pasto dalla home resta un gesto. Senza modello il `+`
   non c'è e il collegamento prende la riga. Il commit che toglie il monitor dalla home è quello che lo mette su
   `/diet`: non è mai stato da nessuna parte.
+  > **Superato il 27/09** (2026-09-27 (8)), per una decisione di Luca: *«E rimetti il monitor nutrizionale
+  > esteso in homepage»*. Il monitor non lascia più la home: è su tutte e due le pagine, lo stesso frammento con la
+  > stessa cifra, e sulla home la porta resta come riga sopra di lui, senza la cifra. Con lui è tornato sulla home
+  > anche il parere del mattino sul cibo (il punto sotto, «si scrive su «Alimentazione»»): una volta al giorno,
+  > sulla prima delle due pagine aperta.
 - **Tutto quello che si scrive si scrive in un foglio dal basso** (il foglio della casa, `checkin-dialog`): un
   pasto (`?pasto`), la correzione di uno (toccando la riga, `?correggi=id`), gli obiettivi (`?obiettivi`), i
   sette giorni (`?settimana`), la scansione (`?scheda`), la pesata (`?pesa`), i giorni del promemoria
@@ -23583,3 +23589,79 @@ casella dei numeri e casella del foglio, la faccia piatta e il filo in alto a si
 di prima, verdi su questo. *Da chiedere a Luca*: se l'allenamento in corso e la carta dell'esercizio,
 che si premono, debbano diventare bottoni da sei; se il pannello del giorno debba prendere il metallo
 invece della velatura dell'accento; se i passi «Precedente/Successiva» restino piatti.
+
+## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
+
+Chiesto da Luca il 27/09: *«Poi rimetti il monitor nutrizionale nella home»*, e poi *«E rimetti il monitor
+nutrizionale esteso in homepage»*. «Esteso» vuol dire intero e aperto: non piegato, non ridotto a una porta. Supera
+la porta della 2026-09-26 (11) (S6-D1 in DA-FARE §23, il default «la porta» che Luca doveva decidere: l'ha deciso
+così).
+
+**Prima.** Dal taglio 6 (26/09) il monitor stava solo su `/diet`; sulla home, sotto l'ultima seduta, una riga
+«Alimentazione» con la cifra della testata di `/diet` («Assunte 0 / 2200», dal record `NutritionDoor`) e il `+` che
+apriva il foglio del pasto lì, dentro un contenitore suo (`#nutrition-door`) con una risposta sua del controller del
+cibo (`:: door`). Chi guardava le quattro barre dalla home le trovava con un tocco in più.
+
+**Ora.**
+- **Il monitor è sulla home, nello stesso posto**: sotto l'ultima seduta, dove stava prima del taglio 6 e dove stava
+  la porta. È quello di `/diet` com'è oggi - la testata con la cifra, le quattro barre, la carta del coach, «I pasti
+  di oggi», «I 7 giorni precedenti» e «Imposta i miei obiettivi», con i loro fogli. **Un frammento solo**
+  (`nutrition-card :: nutritionCard`) per le due pagine, **un riempitore solo** (`NutritionCardModel.fill`, dalla
+  home per `putOnTheHome` con l'allenamento che la home ha già letto): la cifra è la stessa perché è lo stesso conto
+  (`TheHomeHoldsTheMonitorTest` confronta i due contenitori resi; `TheFoodMonitorIsWrittenOnceTest` guarda che il
+  markup stia in un file solo e che il controller risponda con un contenitore solo).
+- **La porta resta, come riga sopra al monitor, senza la cifra.** Porta a `/diet`, dove c'è quello che la home non
+  ha - il piano del nutrizionista - e il suo `+` apre il foglio del pasto qui. La cifra no: la dice il monitor, grande,
+  subito sotto, e lo stesso numero detto due volte a un palmo di distanza è il difetto che questa carta ha già avuto.
+  Senza modello non c'è il `+`, e il collegamento prende la riga (la regola della riga dal taglio 5). `NutritionDoor`,
+  le parole corte «Assunte»/«Effettive» e le tre regole del CSS della cifra sono tolte con lei.
+- **Ogni comando del monitor torna sulla pagina da cui parte.** La pagina viaggia nel modello (`foodPage`:
+  `/dashboard` o `/diet`, messo dal riempitore) e in ogni modulo (`back`, letto dal controller da un elenco chiuso di
+  uno come prima): le righe, i fogli e le loro X portano a `/dashboard?pasto`, `?obiettivi`, `?settimana`,
+  `?correggi=id` sulla home; il pasto, la correzione, la cancellazione e gli obiettivi tornano lì, con lo script (il
+  contenitore `#nutrition` scambiato, con i collegamenti verso la home) e senza (il redirect con il foglio aperto, o
+  `#pasti`). **L'`hx-target` di ogni modulo è `#nutrition`, che ora c'è su tutte e due le pagine**
+  (`TheFoodAnswersLandWhereTheyAreAskedTest`, sulla home resa). Quale foglio si apre dall'indirizzo lo decide un metodo
+  solo (`NutritionCardModel.sheetToOpen`), che `/diet` chiama prima di aggiungere la sua scansione.
+- **Il pasto vuoto dice dov'è il comando**: su `/diet` «con il comando in cima alla pagina», sulla home «con il + di
+  «Alimentazione», qui sopra» - in cima alla home non c'è.
+
+**Il parere del mattino: una volta al giorno, sulla prima delle due pagine aperta** (il default preso, S6-D17 riscritta).
+La carta del coach è nel monitor e chiede da sola il parere quando è da scrivere. Sulla home lo decideva
+`needingAdvice`, con l'impronta dei fatti dell'allenamento; su `/diet` `nutritionAdviceDue`, senza: con l'allenamento
+cambiato nello stesso giorno la home diceva «da scrivere» o «no» in modo diverso da `/diet`
+(`TheHomeAsksTheFoodPagesQuestionTest`, rossa sul codice di prima). Ora il riquadro del cibo è deciso da un metodo solo
+(`eatingAdviceDue`) su tutte e due le pagine, e la richiesta della home porta lo stesso segno (`?auto=true`), quindi
+`generate` guarda di nuovo prima di pagare (la B1 della (11), «Dopo le verifiche»). Provato con il fornitore finto, le
+due pagine rese dai loro controller veri e le richieste prese dal loro markup (`TheMonitorOnTheHomePaysNothingMoreTest`):
+home e poi `/diet` una chiamata, `/diet` e poi home una, le due aperte insieme una, già scritto nessuna. **Chi apre
+solo la home ora lo paga, una volta al giorno**, com'era prima del 26/09: dal 26/09 non lo pagava. L'altra strada, una
+riga (la home non mette `NUTRITION` fra i riquadri da scrivere): la home lo mostra se c'è e non lo chiede mai, e la
+mattina, prima di aprire «Alimentazione», la carta del coach sulla home resta vuota. È una domanda per Luca (DA-FARE
+§23, S6-D17). La carta del coach resta dentro al contenitore `#nutrition`, con `hx-preserve` negli scambi finché il
+parere è da scrivere, come su `/diet`; `AthleteNow` resta uno per richiesta.
+
+**Trovato guardandola, e corretto.** La striscia della settimana aveva `id="settimana"`, un'ancora a cui nessun
+collegamento porta più, e il foglio «I 7 giorni precedenti» del monitor si chiama così: sulla home, senza script,
+`?settimana#settimana` portava alla striscia, la prima delle due. L'id della striscia è tolto (lo script la trova per
+`data-week-track`), e `TheHomeHoldsTheMonitorTest.everyIdOnce` guarda che sulla home resa nessun id sia ripetuto.
+
+**Le misure.** Le query della seconda apertura della home, su PostgreSQL (`TheHomeCountsItsQueriesIT`): 42 con la porta,
+**44** col monitor (la prima apertura da 52 a 54) - le letture del monitor che la porta non faceva, obiettivi e sette
+giorni, una volta per pagina e non per riga; la soglia della IT è 44, ed è quella di prima del taglio 6. L'altezza della
+home con i dati di Giulia e nessun pasto: da 4173 a 4814 a 360, da 4103 a 4744 a 390; il cibo da 109 punti a 625 più la
+riga. A 360 e 390, scuro e chiaro, volt e tiffany: nessuno scorrimento orizzontale, niente coperto dalla barra, nessun
+errore in console; il `+` 44 per 64, alto quanto la riga; col dito il `+` apre il foglio del pasto modale con
+`hx-target="#nutrition"` e la X verso la home; senza script i fogli del pasto, degli obiettivi e dei sette giorni
+arrivano aperti con la X sotto la barra in alto.
+
+**Le prove**, scritte prima del codice e viste rosse: `TheHomeHoldsTheMonitorTest` (7 casi su 9 rossi; poi due casi,
+il pasto vuoto e gli id ripetuti, rossi ciascuno prima della sua correzione), `TheFoodMonitorIsWrittenOnceTest` (2 su 2),
+`TheMonitorOnTheHomePaysNothingMoreTest` (4 su 4), `TheHomeAsksTheFoodPagesQuestionTest` (1). Riscritte con la ragione
+nuova: `AMealIsASheetTest`, `TheFoodAnswersLandWhereTheyAreAskedTest`, `TheFoodPageTakesAFingerTest`,
+`TheFoodSheetsSettleAfterASwapTest`, `TheHomeKeepsItsCheckUpDoorsTest`, `TheHomeRendersWholeTest`,
+`TheMonitorSaysWhenMealsCannotBeEstimatedTest`, `HomePages`; tolta con il suo oggetto `TheHomeKeepsADoorToFoodTest`.
+
+*Non fatto, di proposito.* Il monitor non si piega sulla home («esteso»). La cifra sotto zero resta come la (11)
+(S6-D24, Davide), ora uguale sulle due pagine. `app.css` perde solo le regole della cifra della porta: lo stile di
+bottoni e riquadri è la (7), unita prima di questa.

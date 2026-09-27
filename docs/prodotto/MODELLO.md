@@ -13,7 +13,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | Superficie | Cosa scrive | Dove nasce il prompt |
 |---|---|---|
 | **Chat con il coach** | risposte, proposte di modifica (settimana, schede, obiettivi) | `CoachPrompt` + `SecureCoachPrompt` |
-| **Riquadri della home** | un commento sotto ogni riquadro; dal 26/09 quello del cibo sta su `/diet` («Alimentazione») | `DashboardCommentService` → `OneShotCoach` |
+| **Riquadri della home** | un commento sotto ogni riquadro; quello del cibo sta su `/diet` («Alimentazione») e, dal 27/09, di nuovo anche sulla home con il monitor: si scrive una volta, sulla prima delle due aperta | `DashboardCommentService` → `OneShotCoach` |
 | **Coach della palestra** | commento alla seduta, voto della seduta | `GymCoachPrompt` → `OneShotCoach` |
 | **Programma di allenamento** | una settimana o un blocco di settimane | `PlanProposalService` |
 | **Schede di palestra** | una scheda con esercizi, serie e ripetizioni | `GymPlanWriter` |
@@ -429,6 +429,15 @@ scritture del riquadro - senza leggere il riepilogo dell'allenamento, le sedute,
 che la home legge per gli altri riquadri. La corsia è la stessa dei commenti della home (non tocca le 25
 domande), e quando è finita la carta lo dice («I commenti automatici di oggi finiscono qui») invece di
 restare vuota. La frase sul piatto appena registrato resta quella della stima del pasto, sopra ai pasti.
+
+> **Superato il 27/09 per la home** (DECISIONI 2026-09-27 (8)): il monitor è tornato sulla home, intero, con la
+> carta del coach, e la home chiede il parere del mattino **con la stessa regola di `/diet`** (la home lo decide con
+> `needingAdvice`, che per il cibo usa lo stesso metodo di `nutritionAdviceDue`) e con lo stesso segno
+> (`?auto=true`), quindi `generate` guarda di nuovo se è ancora da scrivere prima di pagarlo. **Si paga una volta al
+> giorno, sulla prima delle due pagine aperta dopo le 04:00**, e l'altra lo legge: chi apre la home ora lo paga,
+> come prima del 26/09; chi non apre né l'una né l'altra no. Provato con il fornitore finto, le due pagine rese dai
+> loro controller e le loro richieste mandate al controller dei pareri (`TheMonitorOnTheHomePaysNothingMoreTest`).
+> Resta il caso delle due richieste nello stesso istante, sotto.
 
 **Dopo le verifiche (26/09): il parere del mattino si paga una volta.** La richiesta che la pagina manda da
 sola dice di essere sua (`POST /dashboard/comment/nutrition?auto=true`), e con quel segno `generate` guarda se

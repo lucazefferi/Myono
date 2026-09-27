@@ -74,7 +74,9 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // Misurato in CI il 23/09: first=64, second=53, soglia a 60. Il 25/09 (S-042) note e
         // infortuni si leggono una volta per pagina e non una per riquadro, e la carta della
         // nutrizione legge l'account una volta invece di quattro: second=44 sul banco, e la soglia
-        // scende li'. Chi la supera o toglie query o la alza qui, dicendo perche'.
+        // scende li'. Chi la supera o toglie query o la alza qui, dicendo perche'. Dal 26/09, con
+        // la sola porta del cibo, 42; dal 27/09 il monitor intero e' di nuovo sulla home e legge
+        // anche gli obiettivi e i sette giorni: 44 (DECISIONI 2026-09-27 (8)).
         assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(44);
     }
 

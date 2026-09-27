@@ -15836,12 +15836,7 @@ input.weight-sheet-field {
 .diet-scan-unavailable { margin: 12px 0 0; }
 .diet-plan-section .diet-empty { margin: 12px 0 0; }
 
-/* ---------- la porta del cibo sulla home ---------- */
-/* La riga dice la cifra della testata di /diet in due pezzi: l'etichetta cede con i puntini, la cifra
-   non cede mai. */
-.nutrition-door-sub { display: flex; gap: .5em; }
-.nutrition-door-label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.nutrition-door-figure { flex: none; color: var(--ink-2); }
+/* ---------- la riga del cibo sulla home, sopra al monitor ---------- */
 /* Il + alto quanto la riga e largo 44, fratello del collegamento: nessuna striscia morta sopra e sotto.
    Senza modello non c'e', e il collegamento prende la riga intera con il suo margine. */
 .record-tile.body-row > .nutrition-door-add {
@@ -15859,7 +15854,6 @@ input.weight-sheet-field {
    Venti di scatola, come i segni. */
 .nutrition-door-plus { display: block; width: 20px; height: 20px; }
 .record-tile.body-row.nutrition-door-alone > .record-open { padding-right: 12px; }
-.nutrition-door .meal-advice { margin: 12px 0 0; }
 
 /* ---------- l'account: profilo, sincronizzazioni, i tuoi dati, le pagine d'errore (taglio 9, 27/09) ----------
 

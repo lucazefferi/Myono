@@ -137,7 +137,8 @@ piegato. L'avviso del profilo e `layout.html` non sono stati toccati.
 - **Il monitor del cibo resta in home**, aperto e com'era, finché il taglio 6 non lo porta in
   `/diet`: toglierlo prima vorrebbe dire che per qualche giorno non sta da nessuna parte. **Chiuso il
   26/09 con il taglio 6**: lo stesso commit lo toglie dalla home e lo mette su «Alimentazione», e sulla
-  home resta una porta. Stessa cosa
+  home resta una porta. **Superato il 27/09** (Luca: «E rimetti il monitor nutrizionale esteso in
+  homepage»): il monitor è su tutte e due le pagine, lo stesso (DECISIONI 2026-09-27 (8)). Stessa cosa
   per il volume settimanale e i «sette giorni»: restano finché la loro pagina non c'è, i sette giorni
   aperti e non pieghevoli (Davide), il volume piegato come prima.
 - **L'avviso del profilo** non si chiude (regola di `layout.html`).
@@ -332,7 +333,7 @@ obiettivi a riquadri, le macro sulla riga, il messaggio intero, e dopo le verifi
 scritto, la carta senza la lettura delle foto, la cifra sotto zero).
 
 **Le prove che toccano corpo e cibo**: `TheWeightPageReadsLikeTheMockTest`, `TheWeightSheetComesBackAsTypedTest`,
-`TheFoodPageHoldsTheMonitorTest`, `TheHomeKeepsADoorToFoodTest`, `AMealIsASheetTest`, `TheMealRowsTest`,
+`TheFoodPageHoldsTheMonitorTest`, `TheHomeKeepsADoorToFoodTest` (dal 27/09 `TheHomeHoldsTheMonitorTest`), `AMealIsASheetTest`, `TheMealRowsTest`,
 `TheNutritionAdviceLivesOnTheFoodPageTest`, `TheGoalsPageTest`, `TheFoodPageTakesAFingerTest`,
 `TheFoodPageAsksOnlyForItsAdviceTest` (il ridisegno); `TheBodyWeightTakesACommaTest`,
 `ARefusedTargetComesBackAsTypedTest`, `ARefusedMealKeepsItsWordsTest`, `TheMonitorSaysWhenMealsCannotBeEstimatedTest`,

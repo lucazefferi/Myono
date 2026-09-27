@@ -74,7 +74,7 @@ fratello, `:has()`), invece di saltarlo. `TheHistoryTakesAFingerTest` e `ShareIs
 dopo con l'antenato vero rimetteva l'accento nudo sulla linea del peso, e la prova restava verde (26/09).
 
 **Un legame fra due file si prova sui due lati.** Il controller dice `HX-Retarget: #fix-…-error`, il template
-scrive `id="fix-…-error"`; il foglio dice `hx-target="#nutrition-door"`, e il contenitore si chiama così. Le
+scrive `id="fix-…-error"`; il foglio dice `hx-target="#nutrition"`, e il contenitore si chiama così (sulla home era `#nutrition-door` fino al 27/09). Le
 prove guardavano un lato solo: rinominare l'id nel template spegneva il rifiuto senza una parola, e un
 `hx-target` verso un contenitore che sulla pagina non c'è registrava il pasto, lo pagava, e non cambiava niente
 (26/09, `TheFoodAnswersLandWhereTheyAreAskedTest`: ogni `hx-target` della pagina resa ha il suo elemento, ogni

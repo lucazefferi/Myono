@@ -27,12 +27,12 @@ import app.hybrx.service.DietVisionService;
 /**
  * «Alimentazione»: the food of today, and the plan a nutritionist wrote.
  *
- * <p>Since 26/09 (taglio 6, the mock's page 15) the nutrition monitor lives here, and the home keeps a
- * door to it: what was eaten today against the target, the coach's reading of it, the meals, the
- * seven days before and the athlete's own targets - and under them the written plan, which is what the
- * day was supposed to be. It was «Scheda alimentare», a page for the plan alone, and the monitor was a
- * card on the home; the commit that took the monitor off the home is the one that put it here, so it
- * was never nowhere (the PIANO's rule).
+ * <p>Since 26/09 (taglio 6, the mock's page 15) the nutrition monitor lives here: what was eaten today
+ * against the target, the coach's reading of it, the meals, the seven days before and the athlete's own
+ * targets - and under them the written plan, which is what the day was supposed to be. It was «Scheda
+ * alimentare», a page for the plan alone. Since 27/09 the same monitor, the same fragment and the same
+ * filler, is on the home again as well (Luca: <i>«E rimetti il monitor nutrizionale esteso in
+ * homepage»</i>); what only this page has is the plan.
  *
  * <p><b>The sheets the server opens.</b> Every thing written on this page is written in a sheet - a
  * meal, the correction of one, the targets, the week, the scan - and each opens from its parameter as
@@ -43,9 +43,9 @@ import app.hybrx.service.DietVisionService;
  * another athlete's id, yesterday's, a typo - opens nothing, and is not an error page.
  *
  * <p><b>The coach's reading of the food.</b> The eating box's advice is written the first time this
- * page is opened after the day of eating turns at 04:00, not on the home any more: whoever never opens
- * «Alimentazione» never pays for it. The page asks the service one thing, whether that box is due
- * ({@link DashboardCommentService#nutritionAdviceDue}), without the home's summary or fingerprints.
+ * page or the home is opened after the day of eating turns at 04:00, once: the page asks the service one
+ * thing, whether that box is due ({@link DashboardCommentService#nutritionAdviceDue}), without the home's
+ * summary or fingerprints - and the home asks the same rule for the same box.
  *
  * <p>No method takes a user id from the request: it comes from the security context every time
  * (spec §7.6).
@@ -104,23 +104,19 @@ public class DietPlanController {
     }
 
     /**
-     * Which sheet the page arrives with open, if any: a refusal's own (in the flash), else the one the
-     * address asks for. The order of the parameters is fixed here, so two of them open one sheet.
+     * Which sheet the page arrives with open, if any: the food's, as the home decides it too
+     * ({@link NutritionCardModel#sheetToOpen}: a refusal's own, then the address), and this page's scan -
+     * a refused scan first, then {@code ?scheda}. The order is fixed, so two parameters open one sheet.
      */
     private static String sheetToOpen(Model model, Map<String, String> asked) {
-        if (model.getAttribute("nutritionSheet") instanceof String refused) {
-            return refused;
-        }
-        if (model.getAttribute("dietScanError") != null) {
+        if (model.getAttribute("dietScanError") != null && model.getAttribute("nutritionSheet") == null) {
             return "scheda";
         }
-        for (String sheet : List.of("pasto", "obiettivi", "settimana", "scheda")) {
-            if (asked.containsKey(sheet)) {
-                return sheet;
-            }
+        String food = NutritionCardModel.sheetToOpen(model, asked);
+        if (food != null) {
+            return food;
         }
-        String fix = asked.get("correggi");
-        return fix == null ? null : "fix-" + fix.strip();
+        return asked.containsKey("scheda") ? "scheda" : null;
     }
 
     /**

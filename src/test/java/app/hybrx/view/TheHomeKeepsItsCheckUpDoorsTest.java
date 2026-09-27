@@ -147,10 +147,14 @@ class TheHomeKeepsItsCheckUpDoorsTest {
      * pasto in volo), li cercano le prove per trovare una carta ({@code next-workout},
      * {@code dashboard-empty}, disegnate da {@code .card}), o sono il gruppo e la prima delle stelle
      * dell'anello ({@code gauge-stars}; {@code gauge-star--1} parte senza ritardo, le altre due lo
-     * hanno). Più il gruppo dei DOMS nel foglio ({@link #NAMES_ONLY}).
+     * hanno). Più il gruppo dei DOMS nel foglio ({@link #NAMES_ONLY}). E dal 27/09, con il monitor del cibo
+     * tornato sulla home, due nomi che su {@code /diet} erano già senza regola: {@code nutrition-today}, la carta
+     * delle cifre, disegnata da {@code .card} e cercata dalle prove, e {@code delete-x}, la X di un pasto, che
+     * prende l'aspetto da {@code .orb-x} e il nome che {@code OrbXStyleTest} cerca.
      */
     private static final Set<String> HOME_NAMES_ONLY = Set.of("checkin-doms", "week-plans", "meal-log-save",
-            "meal-analyse", "next-workout", "dashboard-empty", "gauge-stars", "gauge-star--1");
+            "meal-analyse", "next-workout", "dashboard-empty", "gauge-stars", "gauge-star--1",
+            "nutrition-today", "delete-x");
 
     /** La home come la vede Giulia, con una nota nuova e altre due. */
     private static String wholeHome() throws Exception {
