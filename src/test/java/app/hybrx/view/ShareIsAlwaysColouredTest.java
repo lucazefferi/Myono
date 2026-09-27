@@ -53,7 +53,7 @@ class ShareIsAlwaysColouredTest {
             Cascade.chain("html", "body", "main.app-shell", "div#workout-history", "ul.record-list",
                     "li.record-tile.history-tile", "div.history-tools", "button.rbtn.orb-x.history-share"),
             Cascade.chain("html", "body", "main.app-shell", "section#last-session.card.last-session", "div.last-session-block",
-                    "div.card-head", "div.card-title-row", "button.rbtn.orb-x.session-share"));
+                    "div.record-tile.last-session-row", "div.last-session-tools", "button.rbtn.orb-x.session-share"));
 
     @Test
     @DisplayName("il comando condividi vince con l'accento da leggere, da fermo e sotto al dito")

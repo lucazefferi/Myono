@@ -154,7 +154,7 @@ class DashboardShapeTest {
                 .isEqualTo(1);
         assertThat(fragment)
                 .as("and it counts the workouts of the day it holds")
-                .contains("#{lastSession.others(${earlier.count()})}")
+                .contains("#{lastSession.before.count(${earlier.count()})}")
                 .contains("th:each=\"done : ${earlier.sessions()}\"");
         assertThat(fragment)
                 .as("the second list of recent workouts went with the old shape")

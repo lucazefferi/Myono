@@ -1,0 +1,231 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.view.Cascade.Context;
+import app.hybrx.view.Cascade.El;
+import app.hybrx.view.Cascade.Winner;
+
+/**
+ * <b>La riga di un allenamento sulla carta «Ultima sessione» prende il dito</b> (27/09), come quelle
+ * dello storico: il margine sta sul collegamento e non sulla tessera, e condividi, i grafici e la X
+ * prendono 44 punti di larghezza e tutta l'altezza della riga - ogni punto della riga risponde.
+ *
+ * <p>La scelta di Luca: <i>«A con aggiunta dell'icona in foto come collegamento ai grafici e dettagli.
+ * Ordine: condividi, grafici, x»</i>. Tre comandi piccoli in coda a una riga sono tre bersagli da
+ * mancare, e una regola scritta dopo con un altro selettore - {@code .record-tile .orb-x}, 34 per 30,
+ * c'e' gia' - li rimpicciolirebbe senza che una prova che cerca «una regola con 44» se ne accorga. Quindi
+ * si chiede alla cascata ({@link Cascade}), sulla catena vera: la riga in cima e quella dentro alla
+ * piega aperta del giorno prima, con e senza script.
+ *
+ * <p>E la piega del giorno prima ha <b>una freccia sola</b>: <i>«non mi piace "altri" perché di fianco
+ * c'è la data con un altro simbolo espandi»</i> - erano due, un «›» davanti e la «v» delle pieghe dopo.
+ */
+class TheLastSessionTakesAFingerTest {
+
+    private static final List<El> CARD = Cascade.chain("html", "body", "main.app-shell",
+            "section#last-session.card.last-session");
+
+    /** La riga in cima, e quella dentro alla piega aperta del giorno prima. */
+    private static List<List<El>> rows() {
+        List<El> top = with(CARD, El.of("div.last-session-block"));
+        List<El> fold = with(with(CARD, El.of("details.last-session-more[open]")), El.of("div.last-session-block"));
+        return List.of(with(top, El.of("div.record-tile.last-session-row").at(true, false)),
+                with(fold, El.of("div.record-tile.last-session-row").at(true, false)));
+    }
+
+    private static List<El> link(List<El> row) {
+        return with(row, El.of("a.record-open").at(true, false));
+    }
+
+    private static List<El> tools(List<El> row) {
+        return with(row, El.of("div.last-session-tools").at(false, true));
+    }
+
+    private static List<El> share(List<El> row) {
+        return with(tools(row), El.of("button.rbtn.orb-x.session-share").at(true, false));
+    }
+
+    private static List<El> charts(List<El> row) {
+        return with(tools(row), El.of("a.orb-x.last-session-charts").at(false, false));
+    }
+
+    private static List<El> form(List<El> row) {
+        return with(tools(row), El.of("form.session-delete").at(false, true));
+    }
+
+    private static List<El> x(List<El> row) {
+        return with(form(row), El.of("button.rbtn.delete-x.orb-x"));
+    }
+
+    private static List<El> with(List<El> chain, El last) {
+        List<El> out = new ArrayList<>(chain);
+        out.add(last);
+        return out;
+    }
+
+    private static String value(Cascade css, List<El> el, String property, Context context) {
+        Winner winner = css.winner(el, property, context);
+        return winner == null ? null : winner.value();
+    }
+
+    private static int px(Cascade css, List<El> el, String property, Context context) {
+        Winner winner = css.winner(el, property, context);
+        Integer px = Cascade.px(winner);
+        assertThat(px).as("%s di %s: «%s» non e' un numero di punti", property, el.get(el.size() - 1),
+                winner == null ? null : winner.value() + " da " + winner.selector()).isNotNull();
+        return px;
+    }
+
+    /** La misura lungo la riga: la base se c'è, altrimenti la larghezza. */
+    private static int basis(Cascade css, List<El> el, Context context) {
+        Winner basis = css.winner(el, "flex-basis", context);
+        if (basis != null && !"auto".equals(basis.value())) {
+            return px(css, el, "flex-basis", context);
+        }
+        return px(css, el, "width", context);
+    }
+
+    private static boolean drawn(Cascade css, List<El> el, Context context) {
+        return !"none".equals(value(css, el, "display", context));
+    }
+
+    @Test
+    @DisplayName("il margine sta sul collegamento e non sulla tessera, in cima e nella piega")
+    void theMarginIsOnTheLink() throws IOException {
+        Cascade css = Cascade.app();
+        for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
+            for (List<El> row : rows()) {
+                for (String side : List.of("top", "right", "bottom", "left")) {
+                    assertThat(px(css, row, "padding-" + side, context))
+                            .as("la tessera non ha margine %s, o i punti del bordo non aprono niente", side).isZero();
+                }
+                for (String side : List.of("top", "bottom", "left")) {
+                    assertThat(px(css, link(row), "padding-" + side, context))
+                            .as("il margine %s lo ha il collegamento", side).isGreaterThanOrEqualTo(8);
+                }
+                assertThat(value(css, link(row), "align-self", context))
+                        .as("il collegamento e' alto quanto la riga").isEqualTo("stretch");
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("condividi, i grafici e la X prendono 44 punti e tutta l'altezza della riga")
+    void theCommandsTake44AndTheWholeHeight() throws IOException {
+        Cascade css = Cascade.app();
+        for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
+            for (List<El> row : rows()) {
+                assertThat(value(css, tools(row), "display", context)).isEqualTo("flex");
+                assertThat(value(css, tools(row), "align-self", context))
+                        .as("la colonna dei comandi e' alta quanto la riga").isEqualTo("stretch");
+                assertThat(value(css, tools(row), "align-items", context))
+                        .as("e stende i comandi per tutta l'altezza").isEqualTo("stretch");
+                assertThat(value(css, form(row), "display", context)).isEqualTo("flex");
+                assertThat(value(css, form(row), "align-items", context))
+                        .as("il modulo della X stende il bottone").isEqualTo("stretch");
+
+                List<List<El>> commands = new ArrayList<>(List.of(charts(row), x(row)));
+                if (context.script()) {
+                    commands.add(0, share(row));
+                }
+                for (List<El> command : commands) {
+                    String name = command.get(command.size() - 1).classes().toString()
+                            + (context.script() ? "" : " senza script");
+                    assertThat(drawn(css, command, context)).as("%s si disegna", name).isTrue();
+                    assertThat(Math.max(px(css, command, "min-width", context), basis(css, command, context)))
+                            .as("%s: largo 44", name).isGreaterThanOrEqualTo(44);
+                    assertThat(px(css, command, "min-height", context)).as("%s: alto almeno 44", name)
+                            .isGreaterThanOrEqualTo(44);
+                    assertThat(value(css, command, "height", context))
+                            .as("%s: alto quanto la riga, non una misura", name).isEqualTo("auto");
+                    for (String most : List.of("max-width", "max-height")) {
+                        Integer cap = Cascade.px(css.winner(command, most, context));
+                        assertThat(cap == null || cap >= 44).as("%s: %s %s", name, most, cap).isTrue();
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * La cartolina è uno script: senza, «condividi» è un bottone che non fa niente, e non si disegna -
+     * come nello storico. Il suo posto lo prende il collegamento, che cede con {@code flex: 1 1 0}: nessun
+     * quadrato morto in coda alla riga.
+     */
+    @Test
+    @DisplayName("senza script condividi non si disegna, e il nome prende il suo posto")
+    void shareIsNotDrawnWithoutAScript() throws IOException {
+        Cascade css = Cascade.app();
+        for (List<El> row : rows()) {
+            assertThat(drawn(css, share(row), Context.PHONE_WITHOUT_SCRIPT)).isFalse();
+            assertThat(drawn(css, share(row), Context.PHONE)).isTrue();
+            assertThat(value(css, tools(row), "flex-basis", Context.PHONE_WITHOUT_SCRIPT))
+                    .as("la colonna e' larga quanto quello che ha dentro, non una misura fissa")
+                    .isIn(null, "auto");
+            assertThat(value(css, link(row), "flex-grow", Context.PHONE_WITHOUT_SCRIPT)).isEqualTo("1");
+        }
+    }
+
+    /** I grafici sono una porta, come condividi: nel colore dell'accento da leggere, anche sotto al dito. */
+    @Test
+    @DisplayName("l'icona dei grafici e' nell'accento da leggere, da ferma e sotto al dito")
+    void theChartsWearTheAccent() throws IOException {
+        Cascade css = Cascade.app();
+        for (List<El> row : rows()) {
+            for (boolean hover : new boolean[] {false, true}) {
+                Context where = new Context(360, true, hover);
+                assertThat(value(css, charts(row), "color", where)).as(hover ? "sotto al dito" : "da ferma")
+                        .isEqualTo("var(--accent-text)");
+            }
+        }
+    }
+
+    /**
+     * <b>Una freccia sola</b>, in fondo alla riga-piega, che gira quando la piega è aperta; e niente
+     * binario: dentro ci sono righe della stessa carta, e i sedici punti del binario erano i punti che il
+     * nome «Trail e trekking» chiede a 360 (lo stesso caso di «e altri N» dei pasti, 26/09).
+     */
+    @Test
+    @DisplayName("la piega del giorno prima ha una freccia sola, che gira, e nessun binario")
+    void theFoldHasOneArrow() throws IOException {
+        Cascade css = Cascade.app();
+        List<El> closed = with(with(CARD, El.of("details.last-session-more")), El.of("summary").at(true, false));
+        List<El> open = with(with(CARD, El.of("details.last-session-more[open]")), El.of("summary").at(true, false));
+        for (List<El> summary : List.of(closed, open)) {
+            Winner before = css.winner(summary, "content", Context.PHONE, "::before");
+            assertThat(before == null || "none".equals(before.value()))
+                    .as("nessun segno davanti: «%s»", before == null ? null : before.selector()).isTrue();
+            assertThat(value(css, summary, "justify-content", Context.PHONE))
+                    .as("il giorno a sinistra, la freccia in fondo").isEqualTo("space-between");
+        }
+        Winner after = css.winner(closed, "content", Context.PHONE, "::after");
+        assertThat(after).as("la freccia").isNotNull();
+        assertThat(after.value()).isEqualTo("\"\"");
+        assertThat(css.winner(open, "transform", Context.PHONE, "::after").value())
+                .as("aperta, la freccia gira")
+                .isNotEqualTo(css.winner(closed, "transform", Context.PHONE, "::after").value());
+
+        // Il punto fra il giorno e il conteggio lo scrive il foglio sul conteggio, nel margine davanti: a
+        // 360 il conteggio va a capo intero, e il punto resta fuori dalla colonna, che taglia.
+        List<El> column = with(closed, El.of("span.last-session-fold"));
+        List<El> count = with(with(column, El.of("span.last-session-fold-day")),
+                El.of("span.last-session-fold-count").at(false, true));
+        assertThat(css.winner(count, "content", Context.PHONE, "::before").value()).isEqualTo("\"\\00b7\"");
+        assertThat(value(css, column, "overflow", Context.PHONE)).isEqualTo("hidden");
+        assertThat(value(css, with(column, El.of("span.last-session-fold-day")), "flex-wrap", Context.PHONE))
+                .isEqualTo("wrap");
+
+        List<El> fold = with(CARD, El.of("details.last-session-more[open]"));
+        Integer rail = Cascade.px(css.winner(fold, "padding-left", Context.PHONE));
+        assertThat(rail == null || rail == 0).as("nessun rientro del binario: %s", rail).isTrue();
+        assertThat(value(css, fold, "border-left", Context.PHONE)).isIn(null, "0", "none");
+    }
+}

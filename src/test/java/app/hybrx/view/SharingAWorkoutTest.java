@@ -212,25 +212,25 @@ class SharingAWorkoutTest {
     }
 
     /**
-     * Il tasto sta accanto al nome della disciplina, e non appare dove non avrebbe niente da
+     * Il tasto sta sulla riga dell'allenamento, e non appare dove non avrebbe niente da
      * scrivere: un allenamento senza durata e senza distanza darebbe una cartolina con la sola
-     * cornice.
+     * cornice. Dal 27/09 e' il primo dei tre comandi in coda alla riga - <i>«Ordine: condividi,
+     * grafici, x»</i> - e non piu' accanto al nome, con il badge a destra.
      */
     @Test
-    @DisplayName("il tasto sta nella carta dell'ultima sessione, accanto alla disciplina")
+    @DisplayName("il tasto sta nella carta dell'ultima sessione, primo dei comandi dopo la disciplina")
     void theButtonSitsBesideTheDiscipline() throws IOException {
         String markup = withoutComments(read(CARTA));
 
-        // Il nome della disciplina, comunque sia avvolto: da quando porta al dettaglio
-        // dell'allenamento e' un <a> dentro all'<h3>, e ancorarsi al tag invece che alla parola
+        // Il nome della disciplina, comunque sia avvolto: ancorarsi al tag invece che alla parola
         // faceva fallire questa prova su un cambiamento che non la riguarda.
         int titolo = markup.indexOf("#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}");
-        int badge = markup.indexOf("card-head-end session-source");
+        int grafici = markup.indexOf("fragments/icons :: icon('bars')");
         int tasto = markup.indexOf("fragments/icons :: icon('share')");
         assertThat(titolo).isGreaterThan(0);
         assertThat(tasto)
-                .as("dopo il nome della disciplina, e prima della colonna di destra")
-                .isGreaterThan(titolo).isLessThan(badge);
+                .as("dopo il nome della disciplina, e prima dei grafici")
+                .isGreaterThan(titolo).isLessThan(grafici);
         assertThat(markup)
                 .contains("hx-target=\"#story-slot\"")
                 .as("l'id e' sempre un id di attivita': anche la palestra ne ha uno")

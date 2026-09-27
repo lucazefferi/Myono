@@ -319,6 +319,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-27 (4) — L'account è le pagine 00, 25, 27, 27b, 28 e 30 del mock: il profilo a righe e un foglio per ogni cosa, quello che il telefono ha letto scritto dal server, l'abbonamento «In arrivo», le pagine d'errore che dicono dove ripartire
 - 2026-09-27 (7) — I bottoni sono metallo bombato con il bordo tagliato e sei pixel, i riquadri tessere di mosaico piatte da quattro
 - 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
+- 2026-09-27 (9) — La carta «Ultima sessione» è il mock A: una riga per allenamento con condividi, grafici e X, e il giorno prima in una riga-piega
 
 ### Mobile e integrazioni
 
@@ -23665,3 +23666,55 @@ nuova: `AMealIsASheetTest`, `TheFoodAnswersLandWhereTheyAreAskedTest`, `TheFoodP
 *Non fatto, di proposito.* Il monitor non si piega sulla home («esteso»). La cifra sotto zero resta come la (11)
 (S6-D24, Davide), ora uguale sulle due pagine. `app.css` perde solo le regole della cifra della porta: lo stile di
 bottoni e riquadri è la (7), unita prima di questa.
+
+## 2026-09-27 (9) — La carta «Ultima sessione» è il mock A: una riga per allenamento con condividi, grafici e X, e il giorno prima in una riga-piega
+
+Tre proposte per la carta della home, disegnate sui dati di Giulia; la scelta, parola per parola (Luca, 27/09):
+*«A con aggiunta dell'icona in foto come collegamento ai grafici e dettagli. Ordine: condividi, grafici, x»*. Prima
+aveva detto cosa non andava: *«non mi piace il bottone vedi attività, non mi piace "altri" perché di fianco c'è la data
+con un altro simbolo espandi, non mi piace il bottone elimina»*. L'icona della foto sono tre barre piene, bassa, alta e
+media: `icon('bars')`, in fondo a `fragments/icons.html`.
+
+**Com'era, e ora.**
+- **In cima a ogni allenamento** c'erano il titolo con il badge dell'origine a destra (HYBRX, STRAVA), sotto la data e
+  l'ora, poi una fila con **«Vedi dettagli attività ▸»** - la tessera del 25/09 (2026-09-25, «il nome non è
+  intuitivo») - e la pillola rossa **«Elimina»** che Davide aveva voluto accanto al badge. Ora è **una riga come quelle
+  dello storico**: la sagoma della disciplina nell'accento, il nome che porta al dettaglio (lo stesso `detailsHref`
+  dello storico: la seduta per la palestra fatta qui, l'attività per il resto), sotto la riga piccola «17:41 · HYBRX»
+  (nella piega anche la data corta, «24 SET 09:10 · STRAVA»), e in coda **condividi, grafici, X**, ognuno largo 44 e
+  alto quanto la riga (65 punti). Condividi è quello di prima e c'è solo dove la cartolina ha qualcosa da dire; i
+  grafici portano alla stessa pagina del nome («Grafici e dettagli» per chi non vede l'icona), e sono la porta evidente
+  che il bottone del 25/09 voleva essere; la X è l'eliminazione di prima, con la conferma, il ritorno sulla home e
+  l'invio una volta sola (`data-send-once`).
+- **Il giorno prima** era *«› ALTRI 1 gio 24 set ⌄»*: una parola che non diceva di cosa, e due frecce. Ora è una
+  riga-piega: sopra, piccolo, «Il giorno prima»; sotto «Giovedì 24 settembre · 1 allenamento» (contato, `choice`,
+  in italiano e in inglese); **una freccia sola** in fondo, quella delle pieghe, che gira aperta. Resta un
+  `<details>`, quindi si apre senza script; dentro, le righe di quel giorno e «Tutti gli allenamenti» verso /sessions.
+  Niente binario: dentro ci sono righe della stessa carta (come «e altri N» dei pasti).
+- Le quattro caselle e «Hybrx dice» restano come sono.
+
+**Misurato a 360 e 390** (Giulia, scuro con orange e chiaro con volt, con e senza script, col dito via
+`elementFromPoint`): nessuno scorrimento orizzontale; ogni comando prende il dito su tutta la sua area, e sulla riga non
+c'è un punto che non apra o non faccia qualcosa (0 su 216 a 360). **Il nome non si taglia per nessuna disciplina**: a
+360 al nome restano 130 punti con tre comandi (174 senza script), e nel corpo 16 «Altro allenamento» ne chiede 127,7,
+«Trail and hiking» 111,4, «Trail e trekking» 108,3. Per arrivarci: il corpo 16 invece del 17 dello storico (a 17
+«Altro allenamento» ne chiedeva 135,7), nessuna casella da 40 attorno alla sagoma (con quella ne restavano 108), e la
+colonna dei comandi che rientra di sei punti per lato, come nello storico. La riga-piega a 360 va a capo fra il giorno
+e il conteggio, mai dentro a «1 allenamento», e il punto se ne va con l'a capo (lo scrive il foglio nel margine davanti
+al conteggio, e la colonna lo taglia). Dentro alla piega, a 360, la riga piccola di un allenamento importato da file
+dice «24 SET 09:10» e non l'origine: i pezzi non cedono, e quello che non ci sta va dove non si vede - l'origine resta
+nella pagina del dettaglio.
+
+**Superati, e da cosa.** Il bottone «Vedi dettagli attività» del 25/09 (dall'icona dei grafici); la pillola «Elimina»
+accanto al badge (dalla X della casa, ultima della riga); il badge dell'origine sulla carta (dalla riga piccola); «altri
+N» con la seconda freccia (dalla riga-piega). Con loro se ne vanno le regole che non disegnavano più niente
+(`.last-session-open`, `.last-session-actions`, `.last-session-when`, `a.session-title-link`, il condividi da 34 punti,
+la freccina davanti alla piega e il suo posto nel gruppo delle pieghe allineate a destra e nel binario) e il filo fra
+due allenamenti, che sopra a una riga incorniciata erano due righe. `.badge-delete` resta: la usa il costruttore delle
+schede. Le prove: `TheWorkoutSaysWhereItsDetailsAreTest` (l'ordine, dove portano i grafici, la X, la riga-piega e il
+conteggio, rese), `TheLastSessionTakesAFingerTest` (44 punti e l'altezza della riga dalla cascata, in cima e nella
+piega, con e senza script; una freccia sola; il punto che se ne va), `LastSessionLayoutTest.noRuleForTheOldHead`.
+
+*Non fatto, di proposito*: il nome grande del mock (22 punti) - a 360 con tre comandi «Altro allenamento» non ci
+starebbe. *Preso dal mock senza chiedere*: l'origine nella riga piccola è nell'accento, come nel mock A, e non più nel
+Tiffany del badge; la X è nell'accento come ogni X della casa (nel mock era grigia).

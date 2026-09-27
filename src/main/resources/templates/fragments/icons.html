@@ -449,6 +449,24 @@
     </svg>
 
     <!--/*
+      I grafici: tre barre piene, bassa, alta, media (27/09). La porta ai grafici e al dettaglio di un
+      allenamento sulla carta dell'ultima sessione, fra condividi e la X: «A con aggiunta dell'icona in
+      foto come collegamento ai grafici e dettagli». La foto erano tre barre piene con gli angoli
+      arrotondati.
+
+      PIENE, come le sagome delle discipline e la stella: tre tratti da 1,9 a venti pixel sono tre
+      stecchini, e la foto e' di tre blocchi. CALCOLATE, non ricalcate: tre rettangoli larghi 5 a passo
+      7,5 (2 + 5 + 2,5 + 5 + 2,5 + 5 + 2 = 24), con la base comune a 21 e le cime a 13, 3 e 8 - le
+      proporzioni della foto - e il raggio 1,4. Numeri che si verificano a mente.
+    */-->
+    <svg th:case="'bars'" class="ico" viewBox="0 0 24 24" fill="currentColor" stroke="none"
+         aria-hidden="true">
+        <rect x="2" y="13" width="5" height="8" rx="1.4"/>
+        <rect x="9.5" y="3" width="5" height="18" rx="1.4"/>
+        <rect x="17" y="8" width="5" height="13" rx="1.4"/>
+    </svg>
+
+    <!--/*
       Nothing matched. Renders no element at all rather than a placeholder box: a name this file
       does not know is a typo in a template, and an empty space is a quieter way to be wrong than a
       grey square repeated down a column.

@@ -38,7 +38,7 @@ quale si preme. Tutti, pieni nell'accento compresi: `--button-face` (una radiale
 40% e al 22%, che si spegne verso i bordi), `--button-bevel` (il taglio: una faccetta chiara da due
 pixel in alto a sinistra e una scura in basso a destra), `--button-edge` (sei gradini dal `--solid`
 del bottone), `--shadow-button`, e nessun movimento alla pressione. La regola sta una volta sola, in
-`button[class], .btn, a.plan-new, a.last-session-open, .mic-fab` in fondo al foglio, e
+`button[class], .btn, a.plan-new, .mic-fab` in fondo al foglio, e
 `ButtonDominoStyleTest` la chiede alla cascata nei due temi; una regola del componente che ridisegna
 faccia o ombre e' una seconda copia (quella di «Vedi dettagli attivita'» e' stata tolta).
 
@@ -177,6 +177,17 @@ mandare a capo.
   STIMATA» toglieva al nome «Frequenza massima» i suoi punti a 360, e ora il numero sta a destra e «stimata
   dall'età» nella riga piccola. La riga che fa una cosa che non si annulla è `.is-danger`, in fondo, e apre un
   foglio con la conferma; «Esci» è un modulo con il bottone a forma di riga (`.record-open-form`).
+- **La carta «Ultima sessione» è allineata dal 27/09** (`.record-tile.last-session-row`, mock A): la riga dello
+  storico in cima a ogni allenamento, con **tre comandi - condividi, grafici, X - in una colonna sorella**, ognuno
+  44 e alto quanto la riga. Qui non c'è una cifra da incolonnare, quindi la colonna è larga quanto quello che ha
+  (senza script due comandi, e il nome prende il posto). **Tre comandi a 360 costano al nome**: 130 punti, e il nome
+  sta nel corpo 16 senza casella attorno alla sagoma perché «Altro allenamento» ne chiede 127,7 (a 17, 135,7). Chi
+  aggiunge un quarto comando o una disciplina dal nome più lungo rifà il conto (`TheLastSessionTakesAFingerTest`).
+- **Due pezzi che vanno a capo senza lasciare il punto appeso** (la riga-piega del giorno prima, 27/09): la riga
+  sta 1,2em a sinistra della sua colonna, ogni pezzo ha 1,2em di margine, il punto lo scrive `::before` in quel
+  margine, e la colonna taglia (`overflow: hidden`). Sulla stessa riga il punto sta fra i due pezzi; a capo resta
+  fuori dalla colonna. Dove una riga deve restare alta una riga, invece, i pezzi vanno dove non si vede
+  (`.event-row-bits`).
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno
