@@ -661,6 +661,8 @@
   --lift-edge-xs:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 88%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 74%, #000);
+  /* Un pixel solo: le colonne della settimana e le righe delle date (prova del 27/09 sera). */
+  --lift-edge-1: 1px 1px 0 0 color-mix(in srgb, var(--solid) 74%, #000);
 }
 
 /* Le stesse in chiaro. La lista di selettori e' quella del blocco del tema con ` *` in coda:
@@ -733,6 +735,7 @@
   --lift-edge-xs:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 93%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 87%, #000);
+  --lift-edge-1: 1px 1px 0 0 color-mix(in srgb, var(--solid) 87%, #000);
 }
 /* La rotazione vera, dove la sintassi relativa esiste. Fuori di qui resta la mescola, che e' un
    ripiego e non un errore: si vede un colore in meno, non un colore sbagliato. */
@@ -11403,10 +11406,9 @@ body.is-dragging-session * {
   /* Senza la luce del metallo (27/09, --plain-face): la colonna e' larga una quarantina, piu' corta
      della fascia di luce, che cadeva sul nome del giorno - il «DOM» di oggi nel rosa da 4,2 a 3,6. */
   background: var(--plain-face);
-  /* Due pixel e non quattro: la colonna e' larga una quarantina, e uno spessore da quattro sarebbe
-     un decimo della sua larghezza - un fianco piu' grosso della faccia non e' una tessera, e' un
-     cuneo. */
-  box-shadow: var(--lift-edge-xs), 0 1px 2px rgba(0, 0, 0, .20);
+  /* Un pixel (prova del 27/09 sera, Luca: «Dai 1px di spessore a questi riquadri»): era due, e prima
+     ancora quattro - uno spessore da quattro su una colonna larga una quarantina era un cuneo. */
+  box-shadow: var(--lift-edge-1), 0 1px 2px rgba(0, 0, 0, .20);
 }
 
 /* ---------- il giorno in cui c'e' una gara, un test, un rientro, un intervento ----------
@@ -15131,6 +15133,21 @@ button.plan-create-remove-exercise.badge-delete {
   line-height: 1;
 }
 .record-ico-day > b { font-size: 16px; font-weight: 700; }
+/* PROVA (Luca, 27/09 sera, su una foto della settimana della home): «Dai 1px di spessore a questi riquadri, la
+   data deve avere 2px con spessore, illuminazione ed ombre ed effetto metallico, ma piatto non bombato. È un
+   test per vedere come viene e nel caso implementare a tutto». Le colonne della settimana (.week-day) e le
+   righe delle date prendono un fianco da un pixel; la casella del giorno e' una tessera di metallo piatto,
+   come le carte: la faccia con la luce, il filo in alto a sinistra, il fianco da due, l'ombra corta. Il
+   giorno di oggi tiene la sua velatura. */
+.record-tile.event-row {
+  --solid: var(--surface);
+  box-shadow: var(--lift-edge-1), 0 1px 2px rgba(0, 0, 0, .18);
+}
+.event-row:not(.event-row-today) .record-ico-day {
+  --solid: var(--field);
+  background: var(--metal-face);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
+}
 /* Con l'anno sotto (una data che non e' di quest'anno) le tre righe devono stare nei 40 punti: il
    giorno scende di un punto. */
 .record-ico-day:has(> span + span) > b { font-size: 14px; }

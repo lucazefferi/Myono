@@ -23768,6 +23768,12 @@ la correzione. Le note non le ho viste rese (l'atleta di prova non ne ha). E: *�
 con il colore accentato»*: tutte le X (`.orb-x`) sono grigie (`--mut`) nella regola comune, anche sotto al dito;
 la regola della sola carta non serve più. Condividi, grafici e la penna restano nell'accento.
 
+**Una prova sulla home (27/09, sera).** *«Dai 1px di spessore a questi riquadri, la data deve avere 2px con spessore,
+illuminazione ed ombre ed effetto metallico, ma piatto non bombato. È un test per vedere come viene e nel caso
+implementare a tutto»*: le colonne della settimana (`.week-day`) e le righe delle date hanno un fianco da un pixel
+(`--lift-edge-1`); la casella del giorno di una data è una tessera di metallo piatto con il fianco da due. Solo lì,
+finché Luca non dice di estenderla.
+
 ## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 
 Chiesto da Luca il 27/09: *«Poi rimetti il monitor nutrizionale nella home»*, e poi *«E rimetti il monitor
