@@ -5,7 +5,7 @@
   "description": "What src/main/resources/static/vendor holds and where it came from (scan S-094). Never installed: Dependabot watches the versions, DependabotSeesEveryPinTest holds each file to its version and SHA-256. To update one: take 'from' out of the package's npm tarball, copy it to 'file', write its SHA-256 here.",
   "dependencies": {
     "chart.js": "4.4.7",
-    "htmx.org": "2.0.4"
+    "htmx.org": "2.0.11"
   },
   "vendored": {
     "chart.js": {
