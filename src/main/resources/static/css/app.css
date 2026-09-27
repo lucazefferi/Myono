@@ -15314,7 +15314,10 @@ button.plan-create-remove-exercise.badge-delete {
    quella della X ci cadeva sopra. Si sposta il bottone intero - tessera e icona insieme, «ovviamente sposta
    anche le icone dei bottoni» - di sei punti verso l'interno, tutti e tre, con `translate`, che non cambia
    l'impaginazione: restano alla stessa distanza fra loro e il nome non perde niente. */
-.last-session-tools .orb-x { translate: -6px 0; }
+/* E un po' piu' piccole, e un po' piu' dentro: «Rendi i bottoni leggermente di poco più piccoli, sono ancora
+   troppo attaccati al bordo destro» - tessera da 32 invece di 36, otto punti invece di sei. */
+.last-session-tools .orb-x { translate: -8px 0; }
+.last-session-tools .orb-x::before { width: 32px; height: 32px; }
 .last-session-tools > .session-delete {
   display: flex;
   align-items: stretch;

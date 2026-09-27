@@ -23750,7 +23750,8 @@ foto della carta «Ultima sessione»): la colonna dei comandi rientra di sei pun
 tiene i suoi 130 punti a 360), e la tessera della X cadeva sul bordo destro della riga. Si spostano le tessere
 disegnate di sei punti verso l'interno, tutte e tre: la X finisce sul bordo, non oltre (misurato a 390: riga
 37-355, tessera della X 319-355). Il primo giro spostava solo la tessera, e l'icona restava fuori centro: *«Ovviamente
-sposta anche le icone dei bottoni»* - ora si sposta il bottone intero (`translate: -6px 0`), tessera e icona insieme.
+sposta anche le icone dei bottoni»* - ora si sposta il bottone intero (`translate: -6px 0`), tessera e icona insieme. Poi *«Rendi i bottoni leggermente di poco più
+piccoli, sono ancora troppo attaccati al bordo destro»*: tessera da 32 invece di 36, e otto punti verso l'interno.
 
 ## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 
