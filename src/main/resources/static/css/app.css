@@ -12159,6 +12159,11 @@ body.is-dragging-session * {
   flex: 0 0 44px;
   margin: -7px -6px;
 }
+/* LA X DENTRO AL BORDO, IN LINEA CON QUELLA DELLA CARTA «ULTIMA SESSIONE» (Luca, 27/09: «la x che vedi
+   sottolineata deve essere in linea con la x del blocco sotto»): lo stesso spostamento di otto punti
+   verso l'interno, con translate, che non cambia l'impaginazione. */
+.record-tile.event-row .orb-x,
+.record-tile.agenda-row > .record-erase .orb-x { translate: -8px 0; }
 
 /* A destra nelle righe di «Oggi»: lo stato, «Da fare» su tutte e due. Piu' piccolo dello stato delle
    altre righe e senza la sua larghezza minima da 62, perche' a 360 punti quella misura si prendeva
@@ -15211,6 +15216,12 @@ button.plan-create-remove-exercise.badge-delete {
   justify-content: flex-end;
   margin: 0 -6px 0 -10px;
 }
+/* LA CIFRA, CONDIVIDI E LA X PIU' A SINISTRA, lontani dal bordo della riga (Luca, 27/09: «Sposta km icona
+   condividi x piu a sinistra!!! Non devono toccare il bordo esterno»): otto punti verso l'interno, come
+   sulla carta «Ultima sessione», con translate - l'impaginazione e il nome non cambiano. */
+.history-tile > .record-open > .record-time,
+.history-tile > .record-open > .history-open,
+.history-tile > .history-tools { translate: -8px 0; }
 /* E il collegamento stringe i suoi spazi, per la riga piccola: sei punti fra il segno, il nome e la
    cifra invece di otto, dieci a sinistra invece di dodici. */
 .record-tile.history-tile > .record-open { gap: 6px; padding-left: 10px; }

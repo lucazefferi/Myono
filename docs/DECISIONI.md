@@ -23752,7 +23752,10 @@ disegnate di sei punti verso l'interno, tutte e tre: la X finisce sul bordo, non
 37-355, tessera della X 319-355). Il primo giro spostava solo la tessera, e l'icona restava fuori centro: *«Ovviamente
 sposta anche le icone dei bottoni»* - ora si sposta il bottone intero (`translate: -6px 0`), tessera e icona insieme. Poi *«Rendi i bottoni leggermente di poco più
 piccoli, sono ancora troppo attaccati al bordo destro»*: tessera da 32 invece di 36, e otto punti verso l'interno. E subito dopo: *«Tutti i bottoni x si devono allineare alla nuova grandezza»*: la tessera da 32 è
-quella di tutte le icone cliccabili, nella regola comune.
+quella di tutte le icone cliccabili, nella regola comune. Poi, su due foto: *«Sposta km icona condividi x piu a sinistra!!! Non devono toccare il bordo
+esterno, inoltre […] la x che vedi sottolineata deve essere in linea con la x del blocco sotto»*: nello storico la
+cifra, condividi e la X, e la X delle righe di una data (home e agenda), si spostano di otto punti verso l'interno
+come sulla carta, con `translate`.
 
 ## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 
