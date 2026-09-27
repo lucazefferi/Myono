@@ -151,8 +151,8 @@ piegato. L'avviso del profilo e `layout.html` non sono stati toccati.
   `TheHomeRowsFollowThePaletteTest` lo tiene.
 - **La carta dell'ultima seduta** tiene i lap (b1406e3) e «Vedi dettagli attività» con la tessera da
   4px (eccezione voluta, `src/main/resources/CLAUDE.md`). *(27/09: dalla regola nuova di Luca è un
-  bottone della casa - metallo bombato, bordo tagliato, sei pixel - e la sua copia della materia è
-  uscita dal foglio; DECISIONI 2026-09-27 (7).)*
+  bottone della casa - metallo bombato, bordo tagliato, sei pixel e poi quattro - e la sua copia della
+  materia è uscita dal foglio; DECISIONI 2026-09-27 (7).)*
 
 **Le prove che toccano la home** (da riscrivere, non cancellare): `DashboardShapeTest` (l'ordine delle
 carte), `DashboardBoxesTest`, `LastSessionLayoutTest`, `LoadTilesTest`, `ReadinessRingAlwaysTest`,
@@ -215,8 +215,8 @@ sotto il titolo, **una riga per serie** nella tabella di prima, numerata da 1 e 
 legge con la virgola ovunque, tracker compreso, tranne la pagina dei record (taglio 8). Dopo le quattro
 verifiche: il salva del foglio con un valore fuori limite non scrive niente e torna com'era scritto (prima
 cancellava il carico della serie), una scheda vuota non si esegue nemmeno con una richiesta a mano, e
-«Crea una nuova scheda» è una tessera alta 54 (dal 27/09 un bottone bombato con il fianco da sei, come
-tutti: DECISIONI 2026-09-27 (7)).
+«Crea una nuova scheda» è una tessera alta 54 (dal 27/09 un bottone bombato con il fianco da quattro,
+come tutti: DECISIONI 2026-09-27 (7)).
 
 **Default presi, da far decidere** (in DA-FARE §23): il foglio dal `+` per una scheda nuova; «Gli
 ultimi allenamenti» e «In corso» sulla libreria; «Esegui» fermo, la penna e il `⋯`; la riga della foto

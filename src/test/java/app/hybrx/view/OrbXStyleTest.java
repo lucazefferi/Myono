@@ -6,15 +6,22 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Every literal X control is one component.
+ * Every literal X control is one component, and every icon that can be pressed sits on a small tile.
  *
- * <p>The visible control is deliberately just the X. The 44px box remains as an invisible touch
- * target, but it has no face, border, shadow, glow, circle or animation.
+ * <p>Until 27/09 the visible control was deliberately just the X: the 44px box an invisible touch
+ * target, with no face, border or shadow. Then Luca, circling share, charts and X on the last-session
+ * card: <i>«Queste tre icone includile in riquadri e rendili bombati con spessore ma da 2px anziché 4
+ * (tutte le icone cliccabili devono avere spessore 2px e bombatura, ombre luci e bordi)»</i>. The box
+ * is still the target and still draws nothing itself; the tile is its {@code ::before}, at most 36
+ * points and centred, so that no row changes size - and the tests ask the cascade for it.
  */
 class OrbXStyleTest {
 
@@ -51,7 +58,7 @@ class OrbXStyleTest {
     }
 
     @Test
-    @DisplayName("X controls keep a 44px target but draw no button surface")
+    @DisplayName("X controls keep a 44px target, and the element itself draws no button surface")
     void xIsOnlyAVisibleGlyph() throws IOException {
         String css = read(APP);
         int start = css.indexOf("button.orb-x,");
@@ -97,9 +104,9 @@ class OrbXStyleTest {
                 .contains("background: transparent;")
                 .contains("box-shadow: none;");
         assertThat(rules)
-                .as("niente cerchio disegnato attorno al glifo")
-                .doesNotContain("::before")
+                .as("la tessera e' il ::before, e nient'altro disegna attorno al glifo: niente cerchio")
                 .doesNotContain("::after")
+                .doesNotContain("border-radius: 50%")
                 .as("e niente che giri o che si accenda")
                 .doesNotContain("rotate(")
                 .doesNotContain("--orb-x-color")
@@ -108,6 +115,82 @@ class OrbXStyleTest {
                 .as("questa invece riguarda tutto il foglio: delete-x non deve tornare a"
                         + " disegnarsi un bottone suo")
                 .doesNotContain("button.delete-x {");
+    }
+
+    /** I segni che si premono, con la catena vera: condividi, grafici e X sulla carta dell'ultima sessione,
+     * condividi e X nello storico, la X di un foglio, il + della testata, la X del menu. */
+    private static final List<List<Cascade.El>> SEGNI = List.of(
+            Cascade.chain("html", "body", "main.app-shell", "section#last-session.card.last-session",
+                    "div.last-session-block", "div.record-tile.last-session-row", "div.last-session-tools",
+                    "button.rbtn.orb-x.session-share"),
+            Cascade.chain("html", "body", "main.app-shell", "section#last-session.card.last-session",
+                    "div.last-session-block", "div.record-tile.last-session-row", "div.last-session-tools",
+                    "a.orb-x.last-session-charts"),
+            Cascade.chain("html", "body", "main.app-shell", "section#last-session.card.last-session",
+                    "div.last-session-block", "div.record-tile.last-session-row", "div.last-session-tools",
+                    "form.session-delete", "button.rbtn.delete-x.orb-x"),
+            Cascade.chain("html", "body", "main.app-shell", "section.card", "ul.record-list", "li.record-tile.history-tile",
+                    "div.history-tools", "button.rbtn.orb-x.history-share"),
+            Cascade.chain("html", "body", "main.app-shell", "section.card", "ul.record-list", "li.record-tile.history-tile",
+                    "div.history-tools", "form", "button.rbtn.delete-x.orb-x"),
+            Cascade.chain("html", "body", "main.app-shell", "dialog.checkin-dialog", "header.checkin-dialog-head", "a.orb-x"),
+            Cascade.chain("html", "body", "main.app-shell", "header.page-top.has-sign", "div.page-top-signs", "a.page-top-sign"),
+            Cascade.chain("html", "body", "aside.menu-panel", "div.menu-head", "label.rbtn.menu-close.orb-x"));
+
+    /**
+     * Ogni segno poggia su una tessera: la faccia bombata dei bottoni, il loro taglio, il fianco da due dei
+     * segni e l'ombra corta - chiesto alla cascata sul {@code ::before}, nei due temi, perché una regola
+     * scritta dopo che la spegne resterebbe invisibile a una prova che cerca «una regola con…». E
+     * l'elemento stesso resta senza fondo né ombre: la tessera è una, sotto al glifo.
+     */
+    @Test
+    @DisplayName("ogni icona che si preme poggia su una tessera bombata da 2px, nei due temi")
+    void everySignSitsOnADomedTile() throws IOException {
+        Cascade dark = Cascade.app();
+        Cascade light = ButtonDominoStyleTest.light();
+        for (List<Cascade.El> segno : SEGNI) {
+            for (boolean chiaro : new boolean[] {false, true}) {
+                Cascade sheet = chiaro ? light : dark;
+                List<Cascade.El> chain = chiaro ? ButtonDominoStyleTest.inLight(segno) : segno;
+                String dove = segno.get(segno.size() - 1) + (chiaro ? " in chiaro" : " in scuro");
+
+                Cascade.Winner faccia = sheet.winner(chain, "background", Cascade.Context.PHONE, "::before");
+                assertThat(faccia).as("la tessera di %s", dove).isNotNull();
+                assertThat(faccia.value()).as("la faccia bombata di %s (vince «%s»)", dove, faccia.selector())
+                        .isEqualTo("var(--button-face)");
+                Cascade.Winner ombre = sheet.winner(chain, "box-shadow", Cascade.Context.PHONE, "::before");
+                assertThat(ombre.value().replaceAll("\\s+", " "))
+                        .as("il taglio, il fianco da due, l'ombra corta: %s (vince «%s»)", dove, ombre.selector())
+                        .isEqualTo("var(--button-bevel), var(--sign-edge), var(--shadow-tile)");
+                assertThat(sheet.winner(chain, "content", Cascade.Context.PHONE, "::before").value())
+                        .as("la tessera si disegna: %s", dove).isEqualTo("\"\"");
+
+                Cascade.Winner fondo = sheet.winner(chain, "background", Cascade.Context.PHONE);
+                if (fondo != null) {
+                    assertThat(fondo.value()).as("l'elemento stesso non ha fondo: %s (vince «%s»)", dove, fondo.selector())
+                            .isEqualTo("transparent");
+                }
+            }
+        }
+    }
+
+    /** Due gradini fino a {@code 2px 2px}, del colore della tessera: più sottile dei bottoni, come chiesto. */
+    @Test
+    @DisplayName("il fianco dei segni è di due gradini e arriva a 2px, più sottile dei bottoni, nei due temi")
+    void theSignSideIsTwoPixelsThick() throws IOException {
+        String css = read(APP);
+        for (boolean light : new boolean[] {false, true}) {
+            String block = ButtonDominoStyleTest.perElementBlock(css, light);
+            String rampa = ButtonDominoStyleTest.token(block, "--sign-edge");
+            assertThat(rampa.split("px 0 0", -1).length - 1).as("i gradini di «%s»", rampa).isEqualTo(2);
+            assertThat(rampa).contains("1px 1px 0 0").contains("2px 2px 0 0").contains("var(--solid)");
+            Matcher last = Pattern.compile("(\\d+)px \\1px 0 0").matcher(ButtonDominoStyleTest.token(block, "--button-edge"));
+            int bottone = 0;
+            while (last.find()) {
+                bottone = Math.max(bottone, Integer.parseInt(last.group(1)));
+            }
+            assertThat(bottone).as("un segno è più sottile di un bottone").isGreaterThan(2);
+        }
     }
 
     /**

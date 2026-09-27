@@ -1024,13 +1024,16 @@ sparse in quaranta voci non si vedono.
 - **T9-D11, la copia dei dati**: per email com'è oggi, o un modulo nell'app (una funzione nuova).
 - **Le tre query in lettura del taglio 8** (i record scritti due volte, i nuoti salvati come 0,15 m, i risultati di
   oltre 24 ore: §13, riga «§23, taglio 8»), e dopo di loro se cancellare i doppioni e mettere l'indice unico.
-- **Lo stile di bottoni e riquadri** (DECISIONI 2026-09-27 (7)), tre domande:
-  - l'allenamento in corso e la carta dell'esercizio nel costruttore si premono ma sono disegnati come riquadri:
-    diventano bottoni da 6 px? *Se non si fa:* restano riquadri, con il fianco di prima (3 px);
+- **Lo stile di bottoni e riquadri** (DECISIONI 2026-09-27 (7)), due domande (la terza è chiusa):
+  - ~~l'allenamento in corso e la carta dell'esercizio nel costruttore si premono ma sono disegnati come
+    riquadri: diventano bottoni?~~ Chiusa da Luca il 27/09: *«Anche allenamento e carta esercizio 4px»* -
+    sono bottoni, da quattro come tutti (DECISIONI 2026-09-27 (7), «Gli spessori»);
   - il pannello del giorno sotto la settimana ha il fianco da 4 px ma la faccia velata dell'accento: la vuole di
     metallo come le carte? *Se non si fa:* resta velato;
-  - pastiglie di scelta, «‹ Precedente / Successiva ›», i segni `+` `×` e la penna restano piatti come dal 25/09:
-    confermato? *Se non si fa:* restano piatti.
+  - pastiglie di scelta e «‹ Precedente / Successiva ›» restano piatti come dal 25/09: confermato? *Se non si
+    fa:* restano piatti. (I segni `+`, `×`, condividi e grafici non sono più piatti: *«tutte le icone cliccabili
+    devono avere spessore 2px e bombatura»*, 27/09; restano fuori il «?» delle testate e le frecce delle
+    settimane, da confermare.)
 - **Con Davide**: le «limitazioni» scritte all'iscrizione che restano dopo «Ricomincia da zero», e quello che il coach
   ha ricavato dai dati del telefono che resta dopo «Elimina i dati importati» (sotto, stesso elenco).
 - **Le domande dei tagli** (S5-D, S6-D, T7-D, S8-D, T9-D, e le T10-D quando il 10 arriva) hanno già il loro default,

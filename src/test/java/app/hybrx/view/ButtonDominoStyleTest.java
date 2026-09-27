@@ -14,13 +14,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Ogni bottone cliccabile è metallo bombato, con il bordo tagliato e sei pixel di spessore.
+ * Ogni bottone cliccabile è metallo bombato, con il bordo tagliato e quattro pixel di spessore.
  *
  * <p><b>Chiesto così</b> (Luca, 27/09): <i>«tutti i bottoni cliccabili devono avere effetto metallico,
  * superficie lievemente bombata, tridimensionalità e bordo tagliato con spessore di 6px con
  * ombreggiatura e illuminazione coerente»</i>. Sostituisce la tessera da quattro pixel del 25/09, che
  * era la stessa dei riquadri: un bottone e un riquadro con lo stesso spessore e la stessa faccia non
- * dicono quale dei due si preme.
+ * dicono quale dei due si preme. E lo stesso giorno gli spessori: <i>«Bottoni principali 4px spessore,
+ * schede ecc 2px»</i> - il bottone scende da sei a quattro, il riquadro da quattro a due, e la
+ * distanza fra i due resta.
  *
  * <p>Le prove chiedono alla cascata chi vince per un bottone vero ({@link Cascade}), nei due temi: una
  * prova che cerca «una regola con {@code --button-face}» resta verde il giorno che una regola scritta
@@ -31,7 +33,20 @@ class ButtonDominoStyleTest {
 
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
 
-    /** I bottoni della casa, con la catena vera: pieno, secondario, piccolo, distruttivo, i collegamenti a bottone. */
+    /** L'allenamento in corso, in home: un collegamento intero, sotto l'anello. */
+    private static final List<Cascade.El> ALLENAMENTO =
+            Cascade.chain("html", "body", "main.app-shell", "section#load.card", "a.running-workout.session-counter");
+
+    /** La carta dell'esercizio nel costruttore delle schede, chiusa: una piega che si preme. */
+    private static final List<Cascade.El> CARTA_ESERCIZIO = Cascade.chain("html", "body", "main.app-shell",
+            "section.card.plan-create", "form.plan-create-wizard", "div#plan-create-steps", "fieldset.plan-create-step",
+            "div.plan-create-exercise-list", "details.plan-create-exercise-card");
+
+    /**
+     * I bottoni della casa, con la catena vera: pieno, secondario, piccolo, distruttivo, i collegamenti a
+     * bottone, e le due cose che si premono senza chiamarsi bottone - l'allenamento in corso (anche rimasto
+     * aperto) e la carta dell'esercizio: <i>«Anche allenamento e carta esercizio 4px»</i> (Luca, 27/09).
+     */
     private static final List<List<Cascade.El>> BOTTONI = List.of(
             Cascade.chain("html", "body", "main.app-shell", "section.card", "form", "button.btn.btn-primary"),
             Cascade.chain("html", "body", "main.app-shell", "section.card", "a.btn.btn-secondary"),
@@ -39,7 +54,11 @@ class ButtonDominoStyleTest {
             Cascade.chain("html", "body", "main.app-shell", "section.card", "form", "button.btn.btn-danger"),
             Cascade.chain("html", "body", "main.app-shell", "a.plan-new"),
             Cascade.chain("html", "body", "nav.bottom-bar", "a#mic-button.mic-fab"),
-            Cascade.chain("html", "body", "main.app-shell", "form", "button.chat-send"));
+            Cascade.chain("html", "body", "main.app-shell", "form", "button.chat-send"),
+            ALLENAMENTO,
+            Cascade.chain("html", "body", "main.app-shell", "section#load.card",
+                    "a.running-workout.session-counter.running-workout-stale"),
+            CARTA_ESERCIZIO);
 
     private static String css() throws IOException {
         return Files.readString(CSS, StandardCharsets.UTF_8);
@@ -88,8 +107,8 @@ class ButtonDominoStyleTest {
     }
 
     @Test
-    @DisplayName("ogni bottone ha la faccia bombata, il taglio e il fianco da sei pixel, nei due temi")
-    void everyButtonIsDomedAndSixPixelsThick() throws IOException {
+    @DisplayName("ogni bottone ha la faccia bombata, il taglio e il fianco da quattro pixel, nei due temi")
+    void everyButtonIsDomedAndFourPixelsThick() throws IOException {
         Cascade dark = Cascade.app();
         Cascade light = light();
         for (List<Cascade.El> bottone : BOTTONI) {
@@ -106,22 +125,22 @@ class ButtonDominoStyleTest {
                 Cascade.Winner ombre = sheet.winner(chain, "box-shadow", Cascade.Context.PHONE);
                 assertThat(ombre).as("le ombre di %s", dove).isNotNull();
                 assertThat(ombre.value().replaceAll("\\s+", " "))
-                        .as("il taglio, il fianco da sei, l'ombra alta: %s (vince «%s»)", dove, ombre.selector())
+                        .as("il taglio, il fianco da quattro, l'ombra alta: %s (vince «%s»)", dove, ombre.selector())
                         .startsWith("var(--button-bevel), var(--button-edge), var(--shadow-button)")
                         .doesNotContain("var(--lift-edge");
             }
         }
     }
 
-    /** Sei gradini, un pixel l'uno, fino a {@code 6px 6px}: in basso a destra, come ogni ombra. */
+    /** Quattro gradini, un pixel l'uno, fino a {@code 4px 4px}: in basso a destra, come ogni ombra. */
     @Test
-    @DisplayName("il fianco dei bottoni è di sei gradini e arriva a 6px, in tutti e due i temi")
-    void theButtonSideIsSixPixelsThick() throws IOException {
+    @DisplayName("il fianco dei bottoni è di quattro gradini e arriva a 4px, in tutti e due i temi")
+    void theButtonSideIsFourPixelsThick() throws IOException {
         String css = css();
         for (boolean light : new boolean[] {false, true}) {
             String rampa = token(perElementBlock(css, light), "--button-edge");
-            assertThat(rampa.split("px 0 0", -1).length - 1).as("i gradini di «%s»", rampa).isEqualTo(6);
-            for (int i = 1; i <= 6; i++) {
+            assertThat(rampa.split("px 0 0", -1).length - 1).as("i gradini di «%s»", rampa).isEqualTo(4);
+            for (int i = 1; i <= 4; i++) {
                 assertThat(rampa).as("il gradino a %dpx in «%s»", i, rampa).contains(i + "px " + i + "px 0 0");
             }
             assertThat(rampa).as("il fianco è del colore del bottone").contains("var(--solid)");
@@ -183,15 +202,15 @@ class ButtonDominoStyleTest {
         }
     }
 
-    /** Il bottone e il riquadro non hanno lo stesso spessore: sei contro quattro, e due gettoni diversi. */
+    /** Il bottone e il riquadro non hanno lo stesso spessore: quattro contro due, e due gettoni diversi. */
     @Test
     @DisplayName("un bottone e un riquadro non hanno lo stesso spessore")
     void aButtonIsThickerThanABox() throws IOException {
         String css = css();
         for (boolean light : new boolean[] {false, true}) {
             String block = perElementBlock(css, light);
-            assertThat(lastStep(token(block, "--button-edge"))).isEqualTo(6);
-            assertThat(lastStep(token(block, "--lift-edge"))).isEqualTo(4);
+            assertThat(lastStep(token(block, "--button-edge"))).isEqualTo(4);
+            assertThat(lastStep(token(block, "--lift-edge"))).isEqualTo(2);
         }
         Cascade sheet = Cascade.app();
         String carta = sheet.winner(Cascade.chain("html", "body", "main.app-shell", "section.card"),
@@ -199,6 +218,52 @@ class ButtonDominoStyleTest {
         String bottone = sheet.winner(BOTTONI.get(0), "box-shadow", Cascade.Context.PHONE).value();
         assertThat(carta).contains("var(--lift-edge)").doesNotContain("--button-edge");
         assertThat(bottone).contains("var(--button-edge)").doesNotContain("--lift-edge");
+    }
+
+    /**
+     * L'allenamento in corso e la carta dell'esercizio erano riquadri con un fianco da tre tutto loro, e si
+     * premono: dal 27/09 sono bottoni (<i>«Anche allenamento e carta esercizio 4px»</i>). Due cose loro
+     * restano, e si chiedono alla cascata: l'allenamento in corso tiene la velatura dell'accento come colore
+     * del bottone (rimasto aperto torna al metallo di tutti), e la carta aperta tiene fianco e taglio ma ha
+     * la faccia piatta - sotto c'è un modulo, e una bombatura in percentuale su cinquecento punti è una
+     * vignetta sotto ai campi.
+     */
+    @Test
+    @DisplayName("l'allenamento in corso e la carta dell'esercizio si premono: sono bottoni da quattro")
+    void whatIsPressedIsAButton() throws IOException {
+        Cascade dark = Cascade.app();
+        Cascade light = light();
+        for (boolean chiaro : new boolean[] {false, true}) {
+            Cascade sheet = chiaro ? light : dark;
+            String tema = chiaro ? " in chiaro" : " in scuro";
+
+            List<Cascade.El> allenamento = chiaro ? inLight(ALLENAMENTO) : ALLENAMENTO;
+            assertThat(sheet.winner(allenamento, "--solid", Cascade.Context.PHONE).value())
+                    .as("l'allenamento in corso ha il colore della velatura dell'accento" + tema)
+                    .contains("var(--accent)");
+            List<Cascade.El> fermo = new java.util.ArrayList<>(allenamento);
+            Cascade.El a = fermo.get(fermo.size() - 1);
+            java.util.Set<String> classi = new java.util.LinkedHashSet<>(a.classes());
+            classi.add("running-workout-stale");
+            fermo.set(fermo.size() - 1, new Cascade.El(a.tag(), a.id(), classi, a.attributes(), a.first(), a.last()));
+            assertThat(sheet.winner(fermo, "--solid", Cascade.Context.PHONE).value())
+                    .as("rimasto aperto torna al metallo di tutti" + tema)
+                    .isEqualTo("var(--surface-2)");
+
+            List<Cascade.El> aperta = new java.util.ArrayList<>(chiaro ? inLight(CARTA_ESERCIZIO) : CARTA_ESERCIZIO);
+            Cascade.El d = aperta.get(aperta.size() - 1);
+            aperta.set(aperta.size() - 1, new Cascade.El(d.tag(), d.id(), d.classes(), java.util.Set.of("open"), d.first(), d.last()));
+            Cascade.Winner ombre = sheet.winner(aperta, "box-shadow", Cascade.Context.PHONE);
+            assertThat(ombre.value().replaceAll("\\s+", " "))
+                    .as("aperta tiene il taglio e il fianco da quattro%s (vince «%s»)", tema, ombre.selector())
+                    .startsWith("var(--button-bevel), var(--button-edge), var(--shadow-button)");
+            assertThat(sheet.winner(aperta, "background", Cascade.Context.PHONE).value())
+                    .as("aperta la faccia è piatta, sotto c'è un modulo" + tema)
+                    .isEqualTo("var(--metal-face)");
+            assertThat(sheet.winner(aperta, "--button-glow", Cascade.Context.PHONE).value())
+                    .as("e l'anello dell'accento passa dal bagliore del bottone" + tema)
+                    .contains("var(--accent-line)");
+        }
     }
 
     private static int lastStep(String ramp) {
@@ -221,7 +286,11 @@ class ButtonDominoStyleTest {
                 .doesNotContain("var(--lift-edge");
     }
 
-    /** I segni, le scelte e le righe restano piatti: non sono bottoni da premere. */
+    /**
+     * Le scelte e le righe restano piatte: non sono bottoni da premere. I segni ({@code .orb-x}) non prendono
+     * la materia dei bottoni sull'elemento: dal 27/09 hanno una tessera loro, più sottile, sul
+     * {@code ::before} ({@code OrbXStyleTest}).
+     */
     @Test
     @DisplayName("segni, chip e comandi compatti non prendono la materia dei bottoni")
     void compactControlsAreFlat() throws IOException {

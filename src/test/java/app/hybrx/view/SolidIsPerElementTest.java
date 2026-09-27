@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * Lo spessore di una tessera e' del suo stesso colore — e per un pezzo non lo e' stato, senza che
  * niente si rompesse.
  *
- * <p>{@code --metal-face} e le tre rampe {@code --lift-edge*} leggono {@code --solid}. Un
+ * <p>{@code --metal-face} e le rampe {@code --lift-edge*} leggono {@code --solid}. Un
  * {@code var()} dentro una custom property si risolve DOVE LA CUSTOM PROPERTY E' DICHIARATA, non
  * dove viene usata: dichiarate su {@code :root}, leggevano il {@code --solid} di {@code :root} e ci
  * restavano anche quando l'elemento che le usa ne aveva dichiarato un altro tre righe sopra. Ogni
@@ -40,8 +40,8 @@ class SolidIsPerElementTest {
 
     /** Le proprieta' composte che leggono --solid, e che percio' vanno calcolate per elemento. */
     private static final List<String> READ_SOLID =
-            List.of("--metal-face:", "--lift-edge:", "--lift-edge-sm:", "--lift-edge-xs:",
-                    "--button-face:", "--button-edge:");
+            List.of("--metal-face:", "--lift-edge:", "--lift-edge-xs:",
+                    "--button-face:", "--button-edge:", "--sign-edge:");
 
     private static String css() throws IOException {
         return Files.readString(CSS, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
