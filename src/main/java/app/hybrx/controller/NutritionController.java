@@ -25,16 +25,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /**
  * Logging what the athlete ate, correcting it, removing a mistake, and the athlete's own targets.
  *
- * <p>Since 26/09 (taglio 6) the food of the day lives on {@code /diet}, «Alimentazione»; the home keeps
- * a door to it, with the {@code +} that opens the meal sheet right there. So every answer knows where it
- * goes back to: {@code /diet}, or the home when the meal sheet was the home's ({@code back}, read from a
- * closed list - anything else is {@code /diet}, as the manual activity reads its own).
+ * <p>The food of the day lives on {@code /diet}, «Alimentazione», since 26/09 (taglio 6), and since 27/09
+ * the same monitor is on the home again (Luca: <i>«E rimetti il monitor nutrizionale esteso in
+ * homepage»</i>). So every answer knows where it goes back to: {@code /diet}, or the home when the form
+ * was the home's ({@code back}, on every form of the card, read from a closed list - anything else is
+ * {@code /diet}, as the manual activity reads its own).
  *
  * <p>Three ways out, like every sheet of the application:
  * <ul>
  *   <li><b>done, with HTMX</b>: the container swapped where the athlete is standing - the whole food of
- *       the day on {@code /diet} ({@link #CARD}), the door on the home ({@link #DOOR}) - with the coach's
- *       sentence about the meal just logged;</li>
+ *       the day ({@link #CARD}), on either page, with its links pointing back to that page - with the
+ *       coach's sentence about the meal just logged;</li>
  *   <li><b>refused, with HTMX</b>: the sentence alone, into the sheet that sent it
  *       ({@code HX-Retarget} on its error slot, {@code HX-Reswap: innerHTML}). The sheet is not swapped,
  *       so what was typed and the photo chosen stay where they are (piano del taglio, J4). Which sheet
@@ -52,17 +53,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class NutritionController {
 
-    /** The food of the day, on {@code /diet}: what every action answers with there. */
+    /** The food of the day, on {@code /diet} and on the home: what every action answers with. */
     private static final String CARD = "fragments/nutrition-card :: nutritionCard";
-
-    /** The door on the home, with its meal sheet: what logging a meal answers with there. */
-    private static final String DOOR = "fragments/nutrition-card :: door";
 
     /** A refusal, alone, for the error slot of the sheet that sent it. */
     private static final String SHEET_ERROR = "fragments/nutrition-card :: sheetError";
 
-    /** The home, the one other page a meal is logged from. Anything else goes back to {@code /diet}. */
-    private static final String HOME = "/dashboard";
+    /** The home, the one other page the card is on. Anything else goes back to {@code /diet}. */
+    private static final String HOME = NutritionCardModel.HOME;
+
+    /** «Alimentazione», the card's own page. */
+    private static final String FOOD_PAGE = NutritionCardModel.FOOD_PAGE;
 
     /** The meal sheet: its id, its parameter, and its anchor. */
     private static final String MEAL = "pasto";
@@ -102,7 +103,8 @@ public class NutritionController {
      * call to the model takes seconds and a database connection held that long is one another
      * athlete cannot have.
      *
-     * @param back {@code /dashboard} when the sheet was the home's; anything else is {@code /diet}
+     * @param back {@code /dashboard} when the sheet was the home's; anything else is {@code /diet} - the
+     *             same on every form of the card
      */
     @PostMapping("/nutrition")
     public String logMeal(
@@ -141,22 +143,25 @@ public class NutritionController {
      */
     @PostMapping("/nutrition/targets")
     public String saveTargets(@ModelAttribute MacroTargetForm form,
+            @RequestParam(value = "back", required = false) String back,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
 
         String errorKey = users.updateMacroTargets(currentUser.get().id(), form);
-        return new Answer(TARGETS, false, false, Map.of("macroTyped", form), htmx, model, redirect, response)
-                .with(errorKey, null);
+        return new Answer(TARGETS, fromTheHome(back), false, Map.of("macroTyped", form), htmx, model, redirect,
+                response).with(errorKey, null);
     }
 
     /** Removes one entry, for something logged that should not have been. It has no refusal. */
     @PostMapping("/nutrition/{entryId}/delete")
     public String delete(@PathVariable UUID entryId,
+            @RequestParam(value = "back", required = false) String back,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
 
         nutrition.delete(currentUser.get().id(), entryId);
-        return new Answer(null, false, false, Map.of(), htmx, model, redirect, response).with(null, null);
+        return new Answer(null, fromTheHome(back), false, Map.of(), htmx, model, redirect, response)
+                .with(null, null);
     }
 
     /**
@@ -173,11 +178,12 @@ public class NutritionController {
      */
     @PostMapping("/nutrition/{entryId}/correct")
     public String correct(@PathVariable UUID entryId, @ModelAttribute MealCorrectionForm form,
+            @RequestParam(value = "back", required = false) String back,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
 
         MealLogged corrected = nutrition.correct(currentUser.get().id(), entryId, form);
-        return new Answer(FIX + entryId, false, false,
+        return new Answer(FIX + entryId, fromTheHome(back), false,
                 java.util.Collections.singletonMap("fixTyped", cut(form.getDescription())),
                 htmx, model, redirect, response).with(corrected.errorKey(), corrected.advice());
     }
@@ -193,7 +199,7 @@ public class NutritionController {
         return intake.from(photos);
     }
 
-    /** Whether the meal sheet was the home's: a closed list of one, like the manual activity's. */
+    /** Whether the form was the home's: a closed list of one, like the manual activity's. */
     private static boolean fromTheHome(String back) {
         return HOME.equals(back);
     }
@@ -232,7 +238,7 @@ public class NutritionController {
         /**
          * @param sheet     the sheet whose refusal this is ({@link #MEAL}, {@link #TARGETS}, {@link #FIX}
          *                  and the row), or null for an action that has none (the X)
-         * @param fromHome  the meal sheet was the home's
+         * @param fromHome  the form was the home's
          * @param withPhoto a photograph was sent: it has to be chosen again after a refusal
          * @param typed     what the athlete wrote, under the name the sheet reads it by; it comes back
          *                  only with a refusal
@@ -266,30 +272,29 @@ public class NutritionController {
                         redirect.addFlashAttribute(name, value);
                     }
                 });
-                return "redirect:" + (fromHome ? HOME : "/diet") + "?" + parameterOf(sheet) + "#" + sheet;
+                return "redirect:" + page() + "?" + parameterOf(sheet) + "#" + sheet;
             }
             if (advice != null) {
                 redirect.addFlashAttribute("nutritionAdvice", advice);
             }
-            if (fromHome) {
-                return "redirect:" + HOME + "#nutrition-door";
-            }
-            return MEAL.equals(sheet) ? "redirect:/diet#pasti" : "redirect:/diet#nutrition";
+            // A meal lands on the meals, where the coach's sentence about it is; anything else on the card.
+            return "redirect:" + page() + (MEAL.equals(sheet) ? "#pasti" : "#nutrition");
+        }
+
+        /** The page the form was sent from: the home, or {@code /diet}. */
+        private String page() {
+            return fromHome ? HOME : FOOD_PAGE;
         }
 
         /**
          * The container swapped, with everything the page draws in it. Through the shared filler, not
          * by listing attributes here: listing them here is what made the photo control vanish after
-         * the first swap - see {@link NutritionCardModel}.
+         * the first swap - see {@link NutritionCardModel}. The same container on both pages, with its
+         * links pointing back to the one it was sent from.
          */
         private String done(String advice) {
             model.addAttribute("nutritionAdvice", advice);
-            UUID userId = currentUser.get().id();
-            if (fromHome) {
-                cardModel.putDoorOn(model, userId);
-                return DOOR;
-            }
-            cardModel.putSwapOn(model, userId);
+            cardModel.putSwapOn(model, currentUser.get().id(), fromHome);
             return CARD;
         }
 

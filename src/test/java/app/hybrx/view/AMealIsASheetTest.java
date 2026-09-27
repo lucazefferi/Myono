@@ -112,7 +112,7 @@ class AMealIsASheetTest {
     }
 
     @Test
-    @DisplayName("riusciti: sulla pagina il contenitore intero, dalla home la porta; senza script la pagina da cui si è partiti")
+    @DisplayName("riusciti: il contenitore intero, sulla pagina e sulla home; senza script la pagina da cui si è partiti")
     void successGoesBackWhereItCameFrom() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
         when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.of("Buon piatto."));
@@ -122,14 +122,14 @@ class AMealIsASheetTest {
         assertThat(page.getModelAndView().getViewName()).isEqualTo("fragments/nutrition-card :: nutritionCard");
         MvcResult home = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition").param("meal", "x")
                 .param("back", "/dashboard").header("HX-Request", "true")).andReturn();
-        assertThat(home.getModelAndView().getViewName()).isEqualTo("fragments/nutrition-card :: door");
-        String door = BodyPages.Food.card(home.getModelAndView().getViewName(), home.getModelAndView().getModel());
-        assertThat(door).contains("id=\"nutrition-door\"").contains("Buon piatto.");
+        assertThat(home.getModelAndView().getViewName()).isEqualTo("fragments/nutrition-card :: nutritionCard");
+        String monitor = BodyPages.Food.card(home.getModelAndView().getViewName(), home.getModelAndView().getModel());
+        assertThat(monitor).contains("id=\"nutrition\"").contains("Buon piatto.");
 
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "x"))
                 .redirect()).isEqualTo("/diet#pasti");
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "x")
-                .param("back", "/dashboard")).redirect()).isEqualTo("/dashboard#nutrition-door");
+                .param("back", "/dashboard")).redirect()).isEqualTo("/dashboard#pasti");
     }
 
     @Test

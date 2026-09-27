@@ -1,0 +1,302 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+
+import app.hybrx.dto.DailyEnergy;
+import app.hybrx.dto.MealLogged;
+
+/**
+ * <b>Il monitor del cibo torna sulla home, intero e aperto</b> (Luca, 27/09: <i>«Poi rimetti il monitor
+ * nutrizionale nella home»</i>, e <i>«E rimetti il monitor nutrizionale esteso in homepage»</i>).
+ *
+ * <p>Dal taglio 6 (26/09) la home aveva una porta sola: la riga «Alimentazione» con la cifra della testata
+ * di {@code /diet} e il {@code +} del pasto. Ora, dove stava la porta - sotto l'ultima seduta, il posto che
+ * il monitor aveva prima del taglio - c'è il monitor di {@code /diet} com'è oggi: la testata con la cifra,
+ * le quattro barre, la carta del coach, i pasti di oggi, i sette giorni e gli obiettivi, con i loro fogli.
+ * <b>Lo stesso frammento</b> ({@code nutrition-card :: nutritionCard}), riempito dallo stesso
+ * {@code NutritionCardModel}: la cifra non può essere due numeri. Sopra resta la riga «Alimentazione», senza
+ * più la cifra (la dice il monitor, subito sotto): porta alla pagina, con il piano del nutrizionista, e il
+ * suo {@code +} apre il foglio del pasto qui.
+ *
+ * <p>Senza script ogni comando del monitor torna sulla pagina da cui è partito: le righe, i fogli e le loro X
+ * portano a {@code /dashboard?…} sulla home e a {@code /diet?…} su Alimentazione, e ogni modulo dice da dove
+ * viene ({@code back}).
+ */
+class TheHomeHoldsTheMonitorTest {
+
+    /** Il contenitore del cibo, dal suo tag d'apertura alla sua chiusura. */
+    private static String monitor(String page) {
+        return TemplatePages.element(page, "<div id=\"nutrition\" class=\"nutrition-page\"");
+    }
+
+    @Test
+    @DisplayName("sulla home il monitor intero: la testata, le barre, il coach, i pasti, i sette giorni e gli obiettivi")
+    void theWholeMonitorIsOnTheHome() throws Exception {
+        String main = new HomePages().render(Map.of());
+
+        String monitor = monitor(main);
+        assertThat(monitor).as("il contenitore del cibo sulla home").isNotEmpty();
+        assertThat(monitor).contains("class=\"nutrition-head\"").contains("class=\"macro-list\"")
+                .contains("id=\"comment-nutrition\"").contains("id=\"pasti\"")
+                .contains("Riso, pollo e zucchine").contains("Yogurt greco, avena e mirtilli")
+                .contains("class=\"card nutrition-more\"")
+                .contains("id=\"obiettivi\"").contains("id=\"settimana\"").contains("id=\"pasto\"");
+        // Aperto: non dentro a una piega, e senza la piega di prima del taglio 6 (data-remember="nutrition").
+        String before = main.substring(0, main.indexOf("<div id=\"nutrition\""));
+        assertThat(count(before, "<details")).as("il monitor non sta dentro a una piega")
+                .isEqualTo(count(before, "</details>"));
+        assertThat(monitor).doesNotContain("nutrition-accordion").doesNotContain("data-remember=\"nutrition\"");
+        // Dove stava la porta: dopo l'ultima seduta (il posto del monitor prima del taglio), prima dei sette giorni.
+        assertThat(main.indexOf("id=\"story-slot\"")).isLessThan(main.indexOf("<div id=\"nutrition\""));
+    }
+
+    /**
+     * Aperto anche per il foglio di stile: nessuna regola lo nasconde o lo piega sulla home, con e senza
+     * script. Chiesto alla cascata, sulla catena vera della home ({@code main.app-shell}, dove la porta stava).
+     */
+    @Test
+    @DisplayName("la cascata: sulla home il monitor, la testata e le barre si disegnano, con e senza script")
+    void theCascadeDrawsIt() throws IOException {
+        Cascade css = Cascade.app();
+        List<Cascade.El> container = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page");
+        List<List<Cascade.El>> parts = List.of(container,
+                chain(container, "section.card.nutrition-today"),
+                chain(chain(container, "section.card.nutrition-today"), "ul.macro-list"),
+                chain(container, "section.card.nutrition-coach"),
+                chain(container, "section.nutrition-meals"),
+                chain(container, "section.card.nutrition-more"));
+        for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
+            for (List<Cascade.El> part : parts) {
+                Cascade.Winner display = css.winner(part, "display", where);
+                assertThat(display == null ? "block" : display.value()).as("%s", part).isNotEqualTo("none");
+                Cascade.Winner height = css.winner(part, "max-height", where);
+                assertThat(height == null ? "none" : height.value()).as("%s, non tagliato", part).isIn("none", "unset");
+            }
+        }
+    }
+
+    private static List<Cascade.El> chain(List<Cascade.El> chain, String spec) {
+        List<Cascade.El> longer = new java.util.ArrayList<>(chain);
+        longer.add(Cascade.El.of(spec));
+        return longer;
+    }
+
+    /**
+     * La cifra delle calorie uguale sulle due pagine, anche con un allenamento e sotto zero: la testata della
+     * home è quella di {@code /diet} carattere per carattere, e le barre pure.
+     */
+    @Test
+    @DisplayName("la testata e le barre della home sono quelle di /diet: senza allenamento, con, e sotto zero")
+    void theSameFigureOnBothPages() throws Exception {
+        for (int burned : new int[] {0, 389, 1500}) {
+            HomePages home = new HomePages();
+            when(home.dailyEnergy.today(any(), any(), anyBoolean())).thenReturn(new DailyEnergy(burned, true, true));
+            String onTheHome = home.render(Map.of());
+
+            BodyPages.Diet diet = new BodyPages.Diet();
+            when(diet.food.energy.today(any(), any(), anyBoolean())).thenReturn(new DailyEnergy(burned, true, true));
+            String onTheFoodPage = BodyPages.render("diet/index", diet.get(Map.of()).model());
+
+            String head = TemplatePages.element(onTheHome, "class=\"nutrition-head");
+            assertThat(head).as("la testata sulla home, con %d kcal di allenamento", burned).isNotEmpty()
+                    .contains(burned > 0 ? "Calorie effettive" : "Calorie assunte")
+                    .containsPattern(">" + (burned > 0 ? 1060 - burned : 1060) + "<");
+            assertThat(head).isEqualTo(TemplatePages.element(onTheFoodPage, "class=\"nutrition-head"));
+            assertThat(TemplatePages.element(onTheHome, "class=\"macro-list\""))
+                    .isEqualTo(TemplatePages.element(onTheFoodPage, "class=\"macro-list\""));
+        }
+    }
+
+    /**
+     * Un frammento solo, e la prova che sulla home è lo stesso: il contenitore della home è quello di
+     * {@code /diet} parola per parola, tranne la pagina a cui tornano i suoi collegamenti.
+     */
+    @Test
+    @DisplayName("il monitor della home è quello di /diet, salvo la pagina a cui torna senza script")
+    void oneMonitorTwoPages() throws Exception {
+        String home = monitor(new HomePages().render(Map.of()));
+        String diet = monitor(BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()));
+
+        assertThat(home).isNotEmpty();
+        assertThat(home.replace("\"/dashboard\"", "\"/diet\"").replace("\"/dashboard?", "\"/diet?")
+                .replace("\"/dashboard#", "\"/diet#")).isEqualTo(diet);
+    }
+
+    /**
+     * Ogni id della home una volta sola, ora che il monitor porta i suoi: i fogli si aprono per id
+     * ({@code data-sheet-open}, {@code getElementById}) e un indirizzo con l'ancora ci arriva per id. Trovato col
+     * dito il 27/09: la pista della settimana si chiamava {@code settimana} come il foglio «I 7 giorni
+     * precedenti», e toccare la riga sulla home non apriva niente - lo script prendeva la pista, la prima delle
+     * due.
+     */
+    @Test
+    @DisplayName("sulla home ogni id c'è una volta sola: il foglio dei sette giorni non ha un gemello")
+    void everyIdOnce() throws Exception {
+        String main = new HomePages().render(Map.of());
+        Matcher id = Pattern.compile("\\sid=\"([^\"]+)\"").matcher(main);
+        java.util.Map<String, Integer> seen = new java.util.TreeMap<>();
+        while (id.find()) {
+            seen.merge(id.group(1), 1, Integer::sum);
+        }
+        seen.values().removeIf(times -> times == 1);
+        assertThat(seen).as("id ripetuti sulla home").isEmpty();
+    }
+
+    @Test
+    @DisplayName("sopra al monitor la riga «Alimentazione»: porta a /diet, e il + apre il foglio del pasto qui")
+    void theRowAboveIt() throws Exception {
+        String main = new HomePages().render(Map.of());
+
+        String door = TemplatePages.element(main, "class=\"card nutrition-door\"");
+        assertThat(door).containsPattern("<a class=\"record-open\" href=\"/diet\">")
+                .contains("<span class=\"record-what\">Alimentazione</span>")
+                .contains("<a class=\"orb-x nutrition-door-add\" href=\"/dashboard?pasto=true#pasto\" data-sheet-open=\"pasto\"");
+        assertThat(door).as("la cifra la dice il monitor, subito sotto: non due volte").doesNotContain("2200")
+                .doesNotContain("1060");
+        assertThat(main.indexOf("class=\"card nutrition-door\"")).isLessThan(main.indexOf("<div id=\"nutrition\""));
+
+        assertThat(count(main, "<dialog class=\"checkin-dialog\" id=\"pasto\"")).as("un foglio del pasto solo").isEqualTo(1);
+        String sheet = TheWeightSheetComesBackAsTypedTest.sheet(main, "pasto");
+        assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(sheet, "<form class=\"checkin-form meal-form\"")))
+                .as("il pasto dalla home scambia il monitor della home").contains("hx-target=\"#nutrition\"");
+        assertThat(sheet).contains("name=\"back\" value=\"/dashboard\"").contains("name=\"meal\"")
+                .contains("<a class=\"orb-x\" data-sheet-close href=\"/dashboard\"");
+    }
+
+    @Test
+    @DisplayName("senza modello niente +, niente foglio del pasto, e il collegamento prende la riga intera")
+    void withoutTheModelNoPlus() throws Exception {
+        HomePages home = new HomePages();
+        when(home.nutrition.isEstimateAvailable()).thenReturn(false);
+
+        String main = home.render(Map.of());
+
+        String door = TemplatePages.element(main, "class=\"card nutrition-door\"");
+        assertThat(door).doesNotContain("nutrition-door-add").contains("nutrition-door-alone");
+        assertThat(main).doesNotContain("<dialog class=\"checkin-dialog\" id=\"pasto\"");
+        assertThat(monitor(main)).as("il monitor resta").contains("class=\"nutrition-head\"");
+    }
+
+    /**
+     * Senza script i comandi del monitor della home tornano sulla home: il server apre il foglio chiesto
+     * dall'indirizzo, e i collegamenti, le X e i moduli nominano la home.
+     */
+    @Test
+    @DisplayName("senza script: ?pasto, ?obiettivi, ?settimana e ?correggi aprono il loro foglio sulla home")
+    void theSheetsOpenFromTheHome() throws Exception {
+        String[][] asked = {{"pasto", "true", "pasto"}, {"obiettivi", "true", "obiettivi"},
+                {"settimana", "true", "settimana"}, {"correggi", BodyPages.Food.RISO.toString(), "fix-" + BodyPages.Food.RISO}};
+        for (String[] one : asked) {
+            HomePages home = new HomePages();
+            when(home.nutrition.recentDays(any())).thenReturn(List.of());
+            String main = home.render(Map.of(), one[0], one[1]);
+            assertThat(TheWeightSheetComesBackAsTypedTest.opening(TheWeightSheetComesBackAsTypedTest.sheet(main, one[2])))
+                    .as("?%s sulla home", one[0]).contains(" open").contains("data-sheet-autoopen=\"1\"");
+        }
+
+        String monitor = monitor(new HomePages().render(Map.of()));
+        assertThat(monitor).contains("href=\"/dashboard?settimana=true#settimana\"")
+                .contains("href=\"/dashboard?obiettivi=true#obiettivi\"")
+                .contains("href=\"/dashboard?correggi=" + BodyPages.Food.RISO + "#fix-" + BodyPages.Food.RISO + "\"")
+                .doesNotContain("href=\"/diet?").doesNotContain("href=\"/diet\"").doesNotContain("href=\"/diet#");
+        // Ogni modulo del monitor dice da dove viene: il pasto, la correzione, la X di un pasto, gli obiettivi.
+        Matcher forms = Pattern.compile("<form [^>]*action=\"/nutrition[^\"]*\"").matcher(monitor);
+        int seen = 0;
+        while (forms.find()) {
+            seen++;
+            String form = TemplatePages.whole(monitor, forms.start());
+            assertThat(form).as(forms.group()).contains("name=\"back\" value=\"/dashboard\"");
+        }
+        assertThat(seen).as("pasto, due correzioni, due X, obiettivi").isGreaterThanOrEqualTo(6);
+    }
+
+    /**
+     * Con lo script, un gesto sul monitor della home scambia il monitor della home: il contenitore intero,
+     * con la cifra di {@code /diet} (con un allenamento, le effettive) e i collegamenti che tornano alla home.
+     */
+    @Test
+    @DisplayName("con lo script, un pasto dalla home torna nel monitor della home, con la cifra di /diet")
+    void aMealFromTheHomeSwapsTheMonitor() throws Exception {
+        BodyPages.Food food = new BodyPages.Food();
+        when(food.energy.today(any(), any(), anyBoolean())).thenReturn(new DailyEnergy(389, true, true));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.of("Buon piatto."));
+
+        MvcResult swap = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition")
+                .param("meal", "pane e marmellata").param("back", "/dashboard").header("HX-Request", "true")).andReturn();
+
+        assertThat(swap.getModelAndView().getViewName()).isEqualTo("fragments/nutrition-card :: nutritionCard");
+        String card = BodyPages.Food.card(swap.getModelAndView().getViewName(), swap.getModelAndView().getModel());
+        assertThat(TemplatePages.element(card, "class=\"nutrition-head")).contains("Calorie effettive").contains(">671<");
+        assertThat(card).contains("Buon piatto.").contains("name=\"back\" value=\"/dashboard\"")
+                .contains("href=\"/dashboard?obiettivi=true#obiettivi\"").doesNotContain("href=\"/diet?");
+
+        for (var other : List.of(
+                MockMvcRequestBuilders.post("/nutrition/" + BodyPages.Food.RISO + "/delete"),
+                MockMvcRequestBuilders.post("/nutrition/targets").param("kcal", "2100"))) {
+            when(food.users.updateMacroTargets(eq(BodyPages.ATHLETE), any())).thenReturn(null);
+            MvcResult answer = food.mvc.perform(other.param("back", "/dashboard").header("HX-Request", "true")).andReturn();
+            assertThat(BodyPages.Food.card(answer.getModelAndView().getViewName(), answer.getModelAndView().getModel()))
+                    .contains("href=\"/dashboard?obiettivi=true#obiettivi\"");
+        }
+    }
+
+    /**
+     * Senza pasti, la frase dice dove sta il comando: su {@code /diet} è «Aggiungi un pasto» in cima alla pagina,
+     * sulla home è il {@code +} della riga «Alimentazione», subito sopra. Visto sul banco il 27/09: la home diceva
+     * «con il comando in cima alla pagina», e in cima alla home non c'è.
+     */
+    @Test
+    @DisplayName("senza pasti, sulla home la frase indica il + qui sopra, non un comando in cima alla pagina")
+    void theEmptyDaySaysWhereTheCommandIs() throws Exception {
+        HomePages home = new HomePages();
+        when(home.nutrition.today(BodyPages.ATHLETE)).thenReturn(new app.hybrx.dto.NutritionDay(BodyPages.NOW.today(),
+                List.of(), new app.hybrx.dto.NutritionDay.Targets(2200, 280, 120, 65, false, false)));
+
+        String meals = TemplatePages.element(home.render(Map.of()), "<section class=\"nutrition-meals\"");
+
+        assertThat(meals).contains("Niente registrato oggi.").contains("con il + di «Alimentazione», qui sopra")
+                .doesNotContain("in cima alla pagina");
+        String diet = TemplatePages.element(BodyPages.render("diet/index", emptyDiet()), "<section class=\"nutrition-meals\"");
+        assertThat(diet).contains("in cima alla pagina");
+    }
+
+    private static Map<String, Object> emptyDiet() {
+        BodyPages.Diet diet = new BodyPages.Diet();
+        when(diet.food.nutrition.today(BodyPages.ATHLETE)).thenReturn(new app.hybrx.dto.NutritionDay(
+                BodyPages.NOW.today(), List.of(), new app.hybrx.dto.NutritionDay.Targets(2200, 280, 120, 65, false, false)));
+        return diet.get(Map.of()).model();
+    }
+
+    @Test
+    @DisplayName("l'avviso del peso apre ancora il foglio della pesata")
+    void theWeightBannerStillOpensItsSheet() {
+        HomePages due = new HomePages();
+        when(due.weights.reminderDue(any())).thenReturn(true);
+        List<?> banners = (List<?>) due.model(Map.of()).getAttribute("setupBanners");
+        assertThat(banners).extracting(banner -> ((app.hybrx.dto.SetupBanner) banner).href())
+                .contains("/weight?pesa=true#pesa");
+    }
+
+    private static int count(String text, String what) {
+        int n = 0;
+        for (int at = text.indexOf(what); at >= 0; at = text.indexOf(what, at + 1)) {
+            n++;
+        }
+        return n;
+    }
+}

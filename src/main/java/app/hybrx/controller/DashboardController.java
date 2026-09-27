@@ -410,9 +410,9 @@ public class DashboardController {
         // Today's advice under each box. Read only: a box with nothing written for today renders a
         // placeholder that asks for it once the page has painted, so the athlete never waits on a
         // provider to see their numbers, and a dashboard opened ten times in a day costs the same
-        // completions it cost the first time - one per box on it. The eating box is not on it any
-        // more (26/09, taglio 6): it lives on /diet with the monitor, which asks for its own advice,
-        // and nothing here draws it, so nothing here asks for it.
+        // completions it cost the first time - one per box on it. The eating box is on it again since
+        // 27/09, with the monitor, and it asks by the rule /diet asks (needingAdvice): the morning advice is
+        // written once, on whichever of the two pages is opened first after 04:00.
         //
         // The advice, and nothing else. The questions asked under a box used to be put on the model
         // here too, so every card carried its last exchange for the rest of the day: a card about
@@ -497,16 +497,17 @@ public class DashboardController {
             model.addAttribute("workoutCount", workouts.count(user.id()));
         }
 
-        // The door to the food of the day. The monitor lives on /diet since 26/09 (taglio 6): here one
-        // row says what the head of that page says, from the same filler, and its + opens the meal
-        // sheet right here - logging a meal from the home is not lost. With the training already read
-        // above, so today's energy is not read twice. ?pasto opens the sheet without a script, like
-        // every sheet the server sends open; a refused meal comes back to it from the flash.
+        // The food of the day: the monitor of /diet, whole and open (Luca, 27/09: «E rimetti il monitor
+        // nutrizionale esteso in homepage»; from 26/09 it had been a door here). The same filler as that
+        // page, with the training already read above, so today's energy is not read twice; the advice of
+        // its coach card is in boxComments and whether it is due in boxPending, with the rule /diet asks.
+        // Its sheets open from the address without a script (?pasto, ?obiettivi, ?settimana,
+        // ?correggi=id), like every sheet the server sends open; a refusal comes back to its own.
         trace.mark("plans");
-        cardModel.putDoorOn(model, user.id(), energy.trainedKcal());
-        boolean mealAsked = request.getParameter("pasto") != null
-                || "pasto".equals(model.getAttribute("nutritionSheet"));
-        model.addAttribute("openSheet", mealAsked ? "pasto" : null);
+        cardModel.putOnTheHome(model, user.id(), energy.trainedKcal());
+        java.util.Map<String, String> address = new java.util.HashMap<>();
+        request.getParameterMap().forEach((name, values) -> address.put(name, values.length == 0 ? "" : values[0]));
+        model.addAttribute("openSheet", NutritionCardModel.sheetToOpen(model, address));
         trace.mark("nutrition");
 
         // Whether the dot on the Strava line at the foot of the page is lit. The card that used to live there - last

@@ -54,7 +54,7 @@ import app.hybrx.service.strava.StravaProperties;
 /**
  * La home resa davvero, per le prove del taglio 6 (26/09): il controller vero, con i servizi finti, e la
  * giornata del cibo di Giulia - due pasti, 1.060 kcal su 2.200, il modello configurato. Lo stesso banco di
- * {@link TheHomeRendersWholeTest}, con le mani sui servizi che la porta del cibo legge.
+ * {@link TheHomeRendersWholeTest}, con le mani sui servizi che il monitor del cibo legge (sulla home dal 27/09).
  */
 final class HomePages {
 

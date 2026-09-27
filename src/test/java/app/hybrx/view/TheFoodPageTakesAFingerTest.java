@@ -117,7 +117,7 @@ class TheFoodPageTakesAFingerTest {
     @DisplayName("la porta: il + alto quanto la riga e largo 44; senza, il collegamento prende la riga")
     void theDoor() throws IOException {
         Cascade css = Cascade.app();
-        List<Cascade.El> tile = Cascade.chain("html", "body", "main.app-shell", "div#nutrition-door",
+        List<Cascade.El> tile = Cascade.chain("html", "body", "main.app-shell",
                 "section.card.nutrition-door", "ul.record-list", "li.record-tile.body-row");
         List<Cascade.El> plus = with(tile, "a.orb-x.nutrition-door-add");
         for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
@@ -125,11 +125,11 @@ class TheFoodPageTakesAFingerTest {
             assertThat(css.winner(plus, "align-self", where).value()).isEqualTo("stretch");
             assertThat(css.winner(plus, "color", where).value()).isEqualTo("var(--accent-text)");
         }
-        List<Cascade.El> alone = Cascade.chain("html", "body", "main.app-shell", "div#nutrition-door",
+        List<Cascade.El> alone = Cascade.chain("html", "body", "main.app-shell",
                 "section.card.nutrition-door", "ul.record-list", "li.record-tile.body-row.nutrition-door-alone", "a.record-open");
         assertThat(Cascade.px(css.winner(alone, "padding-right", Cascade.Context.PHONE)))
                 .as("senza + nessun posto tenuto a destra").isLessThanOrEqualTo(12);
-        List<Cascade.El> icon = with(with(Cascade.chain("html", "body", "main.app-shell", "div#nutrition-door",
+        List<Cascade.El> icon = with(with(Cascade.chain("html", "body", "main.app-shell",
                 "section.card.nutrition-door", "ul.record-list", "li.record-tile.body-row", "a.record-open"),
                 "span.record-ico"), "svg.ico.ico-intake");
         assertThat(css.winner(icon, "--ico-tint", Cascade.Context.PHONE).value())

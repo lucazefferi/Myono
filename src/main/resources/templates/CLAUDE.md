@@ -114,3 +114,10 @@ su una mappa è una parola: dentro un `th:each="measure : ..."`, `profileTyped[m
 `"measure"`, trovava null, e il campo delle circonferenze usciva sempre vuoto - e `#{${profileErrors[measure]}}`
 con una chiave nulla fermava la pagina a metà (taglio 9, 27/09, trovato da `AProfileSheetComesBackAsTypedTest`).
 Con una chiave che viene da una variabile si scrive `mappa.get(variabile)`; `mappa['letterale']` va bene.
+
+**Un frammento che due pagine includono sa su quale sta, e non scrive sopra al modello dell'altra.** Il monitor
+del cibo è su `/diet` e, dal 27/09, sulla home: i suoi collegamenti, le X dei fogli e i moduli senza script
+tornavano tutti a `/diet`, e il riempitore di `/diet` metteva `boxComments` con il solo riquadro del cibo - sulla
+home avrebbe cancellato il parere degli altri riquadri. La pagina viaggia nel modello (`foodPage`, messo dal
+riempitore, e `back` su ogni modulo), e la home ha il suo riempitore (`NutritionCardModel.putOnTheHome`), che non
+tocca quello che la home mette per tutti. `TheHomeHoldsTheMonitorTest` confronta i due contenitori resi.

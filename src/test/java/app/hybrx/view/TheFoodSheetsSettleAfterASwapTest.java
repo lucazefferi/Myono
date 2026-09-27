@@ -68,7 +68,7 @@ class TheFoodSheetsSettleAfterASwapTest {
         if (!block.contains("where.querySelector('[data-photo-again]')") || !block.contains("if (clear) clear.click();")) {
             missing.add("la foto tolta dopo un rifiuto della foto");
         }
-        if (!block.contains("where.id === 'nutrition' || where.id === 'nutrition-door'")
+        if (!block.contains("if (where.id === 'nutrition') {")
                 || !block.contains("inView(where.querySelector('.meal-advice[data-arrive-here], .card > .alert[data-arrive-here]'));")) {
             missing.add("la frase del coach in vista dopo lo scambio del contenitore");
         }

@@ -1587,10 +1587,9 @@ senza fermarsi (DECISIONI 2026-09-26 (11)), e quello che resta; ognuna con il «
 `S6-D1…S6-D24`, perché nel codice del taglio «D1…D10» sono i difetti della (10). Le ultime tre (S6-D22…D24) e
 le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifiche indipendenti del 26/09
 (DECISIONI 2026-09-26 (10) e (11), «Dopo le verifiche»).
-- **S6-D1, la porta del cibo sulla home** (Luca). Il monitor è su `/diet`; sulla home una riga con la cifra e
-  il `+` che apre il foglio del pasto lì. Le altre strade: la casella «Calorie» fra «I tuoi numeri» (il mock
-  01), o il monitor intero su tutte e due le pagine. *Se non si fa:* resta la porta; chi guardava le quattro
-  barre dalla home le trova con un tocco in più.
+- ~~**S6-D1, la porta del cibo sulla home**~~: decisa da Luca il 27/09, *«E rimetti il monitor nutrizionale
+  esteso in homepage»*: il monitor intero su tutte e due le pagine (DECISIONI 2026-09-27 (8)). Sopra al monitor
+  della home resta la riga «Alimentazione», senza la cifra: porta a `/diet` e il `+` apre il foglio del pasto.
 - **S6-D2, «Alimentazione»** come nome di `/diet`, e «Pasti e scheda alimentare» nel cassetto (Luca). *Se non
   si fa:* restano questi; «Scheda alimentare» non diceva più cosa c'è nella pagina.
 - **S6-D3, «Monitoraggio peso»** resta il nome di `/weight` (il mock dice «Peso»; Luca). *Se non si fa:* il nome
@@ -1621,16 +1620,22 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
   resta aperto.
 - **S6-D16, il pasto della scheda alimentare in una piega**, non in un foglio (Luca): è un documento, e il
   foglio sarebbe un secondo cambiamento sulla scheda. *Se non si fa:* resta la piega.
-- **S6-D17, il parere del coach sul cibo solo su `/diet`** (Luca): si scrive aprendo «Alimentazione», e costa
-  meno. *Se non si fa:* resta così; chi apre solo la home non ha più il parere del mattino sul cibo.
+- **S6-D17, il parere del coach sul cibo anche sulla home** (Luca; rifatta il 27/09 con il monitor tornato sulla
+  home). Il default preso: la carta del coach è nel monitor, e la home chiede il parere del mattino con la stessa
+  regola di `/diet` e lo stesso ricontrollo prima di pagare - **una chiamata al giorno, sulla prima delle due
+  pagine aperta**; chi apre solo la home ora lo paga, come prima del 26/09. L'altra strada: la home mostra il
+  parere se c'è e non lo chiede mai (una riga: niente `NUTRITION` fra i riquadri da scrivere della home), e la
+  mattina, prima di aprire «Alimentazione», la carta del coach sulla home è vuota. *Se non si fa:* resta il
+  default, al più una chiamata al giorno per atleta, dentro al tetto dei riquadri.
 - **S6-D18, il foglio del peso parte dall'ultima pesata** (Luca): un «Salva» per sbaglio scrive oggi il peso di
   ieri. *Se non si fa:* resta così, come prima e come il mock.
 - **S6-D19, le barre con tiffany e ghiaccio**, calorie e proteine dello stesso colore (DECISIONI 2026-09-25 (21),
   **Davide**). Non in questo taglio. *Se non si fa:* con quelle due tavolozze due barre hanno lo stesso colore.
 - **S6-D20, i pasti più vecchi senza il binario delle pieghe** (Luca): aperta «e altri N», le righe restano
   nella colonna del pasto sopra. *Se non si fa:* resta così; il binario le spostava di 16 punti.
-- **S6-D21, le parole corte**: la porta dice «Assunte» / «Effettive», e la riga del promemoria «Promemoria» con
-  sotto «Un avviso in Home» (Luca): a 360 punti quelle lunghe si tagliavano. *Se non si fa:* restano corte.
+- **S6-D21, le parole corte**: la riga del promemoria «Promemoria» con sotto «Un avviso in Home» (Luca): a 360
+  punti quelle lunghe si tagliavano. *Se non si fa:* restano corte. (La porta della home diceva «Assunte» /
+  «Effettive»: dal 27/09 non ha più la cifra, che dice il monitor sotto di lei.)
 - **S6-D22, il messaggio di Davide sul piano, com'è scritto** (**Davide**; dopo le verifiche). Lui ha scritto:
   *«un piano alimentare è una questione seria, rivolgiti a un nutrizionista per non rischiare conseguenze sulla
   tua salute»*. La pagina dice, dal primo commit della storia: «Un piano alimentare è una **cosa** seria:
@@ -1644,20 +1649,17 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
   chiedergli se va bene, o se vuole un'altra frase per le installazioni senza lettura. *Se non si fa:* resta
   così, e la carta non si contraddice.
 - **S6-D24, la cifra sotto zero** (**Davide**, se è una regola del netto; dopo le verifiche). Con un
-  allenamento che costa più di quanto si è mangiato, la testata di `/diet` e la porta sulla home dicono
-  «Effettive −498 / 2200»: le effettive sono assunte meno consumate, come chiesto, e sotto zero sono un numero
-  negativo. Prima il monitor della home diceva lo stesso; ora la cifra è anche sulla porta. Le strade: il
-  numero com'è, zero, o una frase («498 sotto») - ognuna dice una cosa diversa del netto, e il netto è suo.
-  *Se non si fa:* resta il numero negativo, uguale sulla porta e sulla pagina (`TheHomeKeepsADoorToFoodTest`).
+  allenamento che costa più di quanto si è mangiato, la testata del monitor (su `/diet` e, dal 27/09, sulla
+  home) dice «Effettive −498 / 2200»: le effettive sono assunte meno consumate, come chiesto, e sotto zero sono
+  un numero negativo. Le strade: il numero com'è, zero, o una frase («498 sotto») - ognuna dice una cosa diversa
+  del netto, e il netto è suo. *Se non si fa:* resta il numero negativo, uguale sulle due pagine
+  (`TheHomeHoldsTheMonitorTest`).
 - **Senza script, i pareri dei riquadri restano «Hybrx sta guardando…»** (anche sulla home): li chiede HTMX, e
   il `POST` senza HTMX risponde con il frammento nudo. *Se non si fa:* senza script nessun parere automatico si
   legge, e la frase dice che sta guardando.
 - **Il parere del cibo arriva 4,2 secondi dopo la pagina** (`loadDelay` del riquadro, pensato per scaglionare
   i riquadri della home; su `/diet` è solo). *Se non si fa:* chi apre «Alimentazione» la prima volta del giorno
   aspetta quattro secondi il parere.
-- **La home mette ancora il riquadro del cibo fra quelli da scrivere** (`needingAdvice`, in `boxPending`):
-  nessuna lettura in più e nessuna chiamata, perché la home non lo disegna e niente lo chiede. *Se non si fa:*
-  un elenco che dice una cosa non più vera, e chi lo legge nel codice può credere che la home paghi il parere.
 - **Lo strumento della chat che suggerisce le pagine** descrive `DIET` come «the eating plan»
   (`AiCoachToolCatalog.suggestSections`): con il monitor la pagina ha anche i pasti di oggi. È testo che legge
   il modello: si cambia con `docs/prodotto/MODELLO.md`. *Se non si fa:* il coach può non proporre

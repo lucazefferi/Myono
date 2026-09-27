@@ -322,10 +322,10 @@ class TheHomeRendersWholeTest {
     }
 
     /**
-     * <b>Senza script, un pasto rifiutato dalla porta della home torna sulla home, nel suo foglio</b>
-     * (taglio 6, 26/09). Dal ridisegno sulla home non c'è più il monitor ma la porta, e il suo {@code +}
-     * apre il foglio del pasto qui ({@code back=/dashboard}): un rifiuto torna nel foglio aperto con le
-     * parole scritte e la frase dentro, non su /diet e non in cima alla pagina. Il giro intero: il
+     * <b>Senza script, un pasto rifiutato dalla home torna sulla home, nel suo foglio</b> (taglio 6, 26/09;
+     * dal 27/09 con il monitor intero sulla home). Il {@code +} della riga «Alimentazione» apre il foglio
+     * del pasto qui ({@code back=/dashboard}): un rifiuto torna nel foglio aperto con le parole scritte e
+     * la frase dentro, non su /diet e non in cima al monitor. Il giro intero: il
      * controller vero, il suo redirect e il suo flash, la home resa con quel flash.
      */
     @Test
@@ -347,18 +347,19 @@ class TheHomeRendersWholeTest {
         assertThat(sheet).as("con la frase dentro, dove si guarda")
                 .containsPattern("<p class=\"alert alert-error\"[^>]*data-arrive-here");
         assertThat(sheet).contains("value=\"un piatto di qualcosa\"");
-        assertThat(main).as("e la frase una volta sola: non anche in cima alla pagina")
-                .doesNotContain("nutrition-page");
+        assertThat(TemplatePages.element(main, "<section class=\"card nutrition-today\""))
+                .as("e la frase una volta sola: non anche in cima al monitor (sulla home dal 27/09)")
+                .isNotEmpty().doesNotContain("alert alert-error");
     }
 
     @Test
-    @DisplayName("senza script, la frase del coach su un pasto appena registrato arriva sulla porta della home")
+    @DisplayName("senza script, la frase del coach su un pasto appena registrato arriva sui pasti del monitor della home")
     void theCoachsSentenceAboutAMealReachesTheHome() throws Exception {
         when(nutrition.isEstimateAvailable()).thenReturn(true);
 
         String main = home(java.util.Map.of("nutritionAdvice", "Buon piatto: tante proteine."));
 
-        assertThat(TemplatePages.element(main, "<div id=\"nutrition-door\""))
+        assertThat(TemplatePages.element(main, "<section class=\"nutrition-meals\""))
                 .contains("Buon piatto: tante proteine.");
     }
 

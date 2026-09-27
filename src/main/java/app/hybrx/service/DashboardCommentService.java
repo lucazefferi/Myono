@@ -462,12 +462,13 @@ public class DashboardCommentService {
      * something has happened to, a box whose day or week has turned — minus any that has spent its
      * writes for the day.
      *
-     * <p>The eating card is in the set, and on the home nothing asks for it any more: since 26/09
-     * (taglio 6) the card lives on {@code /diet}, which asks {@link #nutritionAdviceDue} instead - at
-     * 04:00 what is on file stops being about the current day, and the first visit to that page after
-     * it has the morning advice written. No scheduled job, and nothing at all spent for somebody who does
-     * not open the page that day — which a 04:00 cron over every account would have spent on all of
-     * them.
+     * <p>The eating card is decided by the rule {@code /diet} asks ({@link #nutritionAdviceDue}), not by the
+     * facts of the other boxes: since 27/09 the whole food monitor is on the home again, coach card and
+     * all, and one card cannot have two rules. At 04:00 what is on file stops being about the current day,
+     * and the first visit after it - to the home or to {@code /diet}, whichever comes first - has the
+     * morning advice written, once: the page's request says it is its own ({@code auto=true}) and
+     * {@link #generate} looks again before paying. No scheduled job, and nothing spent for somebody who
+     * opens neither page that day — which a 04:00 cron over every account would have spent on all of them.
      */
     public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary) {
         // Un istante solo per tutto il giro: la data che decide quali riquadri sono da riscrivere e
@@ -498,6 +499,16 @@ public class DashboardCommentService {
             }
             LocalDate day = days.of(box);
             BoxAdvice advice = stored.get(box);
+            // Il riquadro del cibo con la domanda di /diet, non con questa: dal 27/09 la sua carta e'
+            // anche sulla home, e due regole per la stessa carta davano due risposte - con l'impronta
+            // dell'allenamento cambiata nello stesso giorno la home diceva «non da scrivere» e /diet
+            // «da scrivere» (TheHomeAsksTheFoodPagesQuestionTest).
+            if (box == DashboardBox.NUTRITION) {
+                if (eatingAdviceDue(advice, day)) {
+                    pending.add(box);
+                }
+                continue;
+            }
             String facts = factsFor(userId, box, shared);
             boolean wanted = advice == null || advice.needsRewriting(box, day, facts);
             boolean affordable = advice == null
@@ -512,9 +523,9 @@ public class DashboardCommentService {
     /**
      * Whether the eating box's advice is due: what {@code /diet} asks before it paints (26/09, taglio 6).
      *
-     * <p>The eating card left the home for «Alimentazione», and its advice went with it: it is written
-     * the first time that page is opened after the day of eating turns, and not on the home - whoever
-     * never opens the page never pays for it. For a box about one day the facts do not decide anything
+     * <p>The eating card lives on «Alimentazione» and, since 27/09, on the home again, with the same rule
+     * ({@link #eatingAdviceDue}, which {@link #needingAdvice} asks too): the advice is written the first
+     * time either page is opened after the day of eating turns, and once. For a box about one day the facts do not decide anything
      * ({@link BoxAdvice#needsRewriting}: the day turned, rewrite; the same day, only when marked stale),
      * so this reads the one row on file, the day of eating and the writes left - and nothing of what
      * {@link #needingAdvice} reads for the home: no summary, no schedule, no notes, no injuries
@@ -528,8 +539,19 @@ public class DashboardCommentService {
      * @param now the moment the page was drawn at ({@code CurrentAthlete.now()})
      */
     public boolean nutritionAdviceDue(UUID userId, AthleteNow now) {
-        LocalDate day = daysFor(now).of(DashboardBox.NUTRITION);
-        BoxAdvice advice = comments.advice(userId).get(DashboardBox.NUTRITION);
+        return eatingAdviceDue(comments.advice(userId).get(DashboardBox.NUTRITION),
+                daysFor(now).of(DashboardBox.NUTRITION));
+    }
+
+    /**
+     * La regola del parere del cibo, in un posto solo: quella che chiede {@code /diet}
+     * ({@link #nutritionAdviceDue}) e quella che chiede la home ({@link #needingAdvice}), dove dal 27/09 c'e'
+     * di nuovo il monitor con la sua carta. Niente scritto, o scritto per un altro giorno di alimentazione,
+     * o segnato da rifare: da scrivere, se restano scritture.
+     *
+     * @param day il giorno di alimentazione di adesso
+     */
+    private static boolean eatingAdviceDue(BoxAdvice advice, LocalDate day) {
         if (advice == null) {
             return true;
         }

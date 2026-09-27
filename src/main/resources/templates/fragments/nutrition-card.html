@@ -2,10 +2,12 @@
 <!--
   The food of the day: the monitor, the meals, the athlete's own targets, and the sheets that write them.
 
-  Since 26/09 (taglio 6, the mock's page 15) it lives on /diet, «Alimentazione», and the home keeps a
-  door to it (the fragment `door`, at the foot of this file). The commit that took it off the home is the
-  one that put it there: the PIANO's rule, "taking it away first would mean that for a few days it is
-  nowhere".
+  Since 26/09 (taglio 6, the mock's page 15) it lives on /diet, «Alimentazione», and since 27/09 the home
+  draws it too, whole and open, where it stood before the taglio (Luca: «E rimetti il monitor nutrizionale
+  esteso in homepage»): this fragment, filled by the same NutritionCardModel, so the two pages cannot say
+  two numbers. `foodPage` is the page it is on (/dashboard or /diet): its links, the X of its sheets and
+  its forms without a script go back there. Above it, on the home, the row `door` (at the foot of this
+  file): the way to /diet, and the + that opens the meal sheet.
 
   A fragment because every action on it answers twice - the container alone for HTMX, swapped in place,
   and a redirect for a plain form post - and both have to render the same thing. What the container
@@ -307,10 +309,12 @@
                 </ul>
             </details>
         </div>
-        <!--/* Nothing yet: with the model, the command is at the top of the page; without it, the page
-             already says why there is none, and this does not name one. */-->
+        <!--/* Nothing yet: with the model, the command is at the top of /diet, and on the home it is the + of
+             the «Alimentazione» row just above (the home said «in cima alla pagina», where there is none,
+             27/09); without it, the page already says why there is none, and this does not name one. */-->
         <p class="muted nutrition-meals-empty" th:if="${nutrition.isEmpty()}"
-           th:text="${nutritionEstimateAvailable} ? #{nutrition.meals.empty} : #{nutrition.meals.none}">
+           th:text="${!nutritionEstimateAvailable} ? #{nutrition.meals.none}
+                    : (${foodPage == '/dashboard'} ? #{nutrition.meals.empty.home} : #{nutrition.meals.empty})">
             Nothing logged today.
         </p>
     </section>
@@ -326,7 +330,7 @@
         <ul class="record-list">
             <li class="record-tile body-row" th:if="${nutritionHistory != null}"
                 th:with="yesterday=${nutritionHistory.isEmpty() ? null : nutritionHistory[0]}">
-                <a class="record-open" th:href="@{/diet(settimana=true)} + '#settimana'" data-sheet-open="settimana">
+                <a class="record-open" th:href="@{${foodPage}(settimana=true)} + '#settimana'" data-sheet-open="settimana">
                     <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
                     <span class="record-head">
                         <span class="record-what" th:text="#{nutrition.history}">The last seven days</span>
@@ -340,7 +344,7 @@
             <!--/* Three states under the name: the athlete's own, worked out from the profile, and nothing
                  to work them out from (no weight on the profile). */-->
             <li class="record-tile body-row">
-                <a class="record-open" th:href="@{/diet(obiettivi=true)} + '#obiettivi'" data-sheet-open="obiettivi">
+                <a class="record-open" th:href="@{${foodPage}(obiettivi=true)} + '#obiettivi'" data-sheet-open="obiettivi">
                     <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
                     <span class="record-head">
                         <span class="record-what" th:text="#{nutrition.targets.edit}">Set my targets</span>
@@ -376,12 +380,13 @@
               th:object="${macroTargets}"
               th:hx-post="@{/nutrition/targets}" hx-target="#nutrition" hx-swap="outerHTML"
               hx-disabled-elt="find .checkin-submit">
+            <input type="hidden" name="back" th:value="${foodPage}">
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{nutrition.targets.eyebrow}">Your targets</p>
                     <h2 th:text="#{nutrition.targets.edit}">Set my targets</h2>
                 </div>
-                <a class="orb-x" data-sheet-close th:href="@{/diet}" th:attr="aria-label=#{records.edit.close}">
+                <a class="orb-x" data-sheet-close th:href="@{${foodPage}}" th:attr="aria-label=#{records.edit.close}">
                     <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                 </a>
             </header>
@@ -442,7 +447,7 @@
                 <div>
                     <h2 th:text="#{nutrition.history}">The last seven days</h2>
                 </div>
-                <a class="orb-x" data-sheet-close th:href="@{/diet}" th:attr="aria-label=#{records.edit.close}">
+                <a class="orb-x" data-sheet-close th:href="@{${foodPage}}" th:attr="aria-label=#{records.edit.close}">
                     <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                 </a>
             </header>
@@ -478,9 +483,9 @@
   which takes its place when a photo is chosen - the script shows one and hides the other, and without
   it «Registra» sends the photo too.
 
-  Drawn on /diet, inside the container, and on the home, inside the door: a meal logged from the home
-  goes back to the home (mealBack, which NutritionController reads from a closed list). The attente
-  switches off both saves: htmx's "find" is one element, and with a photo the first one is hidden
+  Drawn inside the container, on /diet and on the home: a meal logged from the home goes back to the home
+  (back, from foodPage, which NutritionController reads from a closed list). The attente switches off
+  both saves: htmx's "find" is one element, and with a photo the first one is hidden
   (critica della pagina, E2: a second tap would be a second paid estimate).
 
   A refusal with a script does not swap the sheet: the sentence arrives in #pasto-error, and what was
@@ -494,16 +499,16 @@
     <form class="checkin-form meal-form" th:action="@{/nutrition}" method="post"
           enctype="multipart/form-data"
           th:hx-post="@{/nutrition}" hx-encoding="multipart/form-data"
-          th:attr="hx-target=${mealBack != null} ? '#nutrition-door' : '#nutrition'"
+          hx-target="#nutrition"
           hx-swap="outerHTML" hx-disabled-elt="find .meal-log-save, find .meal-analyse"
           hx-indicator="#meal-status">
-        <input type="hidden" name="back" th:if="${mealBack != null}" th:value="${mealBack}">
+        <input type="hidden" name="back" th:value="${foodPage}">
         <header class="checkin-dialog-head">
             <div>
                 <p class="eyebrow" th:text="#{nutrition.log.eyebrow}">Today</p>
                 <h2 th:text="#{nutrition.log.heading}">Log a meal</h2>
             </div>
-            <a class="orb-x" data-sheet-close th:href="@{${mealBack != null ? mealBack : '/diet'}}"
+            <a class="orb-x" data-sheet-close th:href="@{${foodPage}}"
                th:attr="aria-label=#{records.edit.close}">
                 <span th:replace="~{fragments/icons :: icon('remove')}"></span>
             </a>
@@ -594,12 +599,13 @@
           th:action="@{'/nutrition/' + ${entry.id()} + '/correct'}" method="post"
           th:hx-post="@{'/nutrition/' + ${entry.id()} + '/correct'}"
           hx-target="#nutrition" hx-swap="outerHTML" hx-disabled-elt="find .checkin-submit">
+        <input type="hidden" name="back" th:value="${foodPage}">
         <header class="checkin-dialog-head">
             <div>
                 <p class="eyebrow" th:text="${when.format(entry.loggedAt(), 'HH:mm')}">13:20</p>
                 <h2 th:text="#{nutrition.entry.edit}">Correct this meal</h2>
             </div>
-            <a class="orb-x" data-sheet-close th:href="@{/diet} + '#pasti'" th:attr="aria-label=#{records.edit.close}">
+            <a class="orb-x" data-sheet-close th:href="@{${foodPage}} + '#pasti'" th:attr="aria-label=#{records.edit.close}">
                 <span th:replace="~{fragments/icons :: icon('remove')}"></span>
             </a>
         </header>
@@ -638,7 +644,7 @@
   it: a form inside an interactive element is the trap already paid for.
 */-->
 <li th:fragment="mealRow" class="record-tile meal-row">
-    <a class="record-open" th:href="@{/diet(correggi=${entry.id()})} + '#fix-' + ${entry.id()}"
+    <a class="record-open" th:href="@{${foodPage}(correggi=${entry.id()})} + '#fix-' + ${entry.id()}"
        th:attr="data-sheet-open='fix-' + ${entry.id()}">
         <!--/* Where the figures came from: a photograph deserves more scepticism than words the athlete
              typed, and only they can judge. */-->
@@ -664,6 +670,7 @@
     <form class="record-erase meal-erase" th:action="@{'/nutrition/' + ${entry.id()} + '/delete'}" method="post"
           th:hx-post="@{'/nutrition/' + ${entry.id()} + '/delete'}"
           hx-target="#nutrition" hx-swap="outerHTML" hx-disabled-elt="this">
+        <input type="hidden" name="back" th:value="${foodPage}">
         <button class="rbtn delete-x orb-x" type="submit"
                 th:attr="data-confirm=#{nutrition.entry.deleteConfirm},aria-label=#{nutrition.entry.delete}">
             <span th:replace="~{fragments/icons :: icon('remove')}"></span>
@@ -673,51 +680,37 @@
 
 
 <!--/*
-  ---------- the door, on the home ----------
+  ---------- the row above the monitor, on the home ----------
 
-  Where the monitor was, under the last session (*«Box nutrizione spostalo sotto box ultima sessione»*):
-  one row that says what the head of /diet says - the calories eaten, or the effective ones after a
-  workout, against the target - from the same day and the same balance (NutritionDoor), so the door and
-  the page cannot say two numbers. The row goes to /diet; its + opens the meal sheet right here, so
-  logging a meal from the home is not lost. Without the model there is no +, and the link takes its
-  place: no dead square (the rule of the row since taglio 5). Always here, for everybody: eating is not an
-  advanced feature.
+  The home draws the monitor whole since 27/09, and above it this row: «Alimentazione», which goes to
+  /diet - the plan of the nutritionist is there and only there - and the + that opens the meal sheet of
+  the monitor right here (on /diet that command is «Aggiungi un pasto» under the title). From 26/09 to
+  27/09 it was the whole of the food on the home, a door with the figure of the head of /diet; the figure
+  is not here any more, because the monitor right under it says it, large: the same number twice, a
+  hand's width apart, is the defect this card has already had once.
 
-  The container a meal logged from here swaps, with the coach's sentence about it under the row.
+  Without the model there is no +, and the link takes its place: no dead square (the rule of the row
+  since taglio 5). Static: nothing in it changes with a meal, so it is outside the container the actions
+  swap.
 */-->
-<div th:fragment="door" id="nutrition-door">
-    <section class="card nutrition-door">
-        <ul class="record-list">
-            <li class="record-tile body-row"
-                th:classappend="${nutritionDoor.estimateAvailable()} ? '' : 'nutrition-door-alone'">
-                <a class="record-open" th:href="@{/diet}">
-                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('nutrition')}"></span></span>
-                    <span class="record-head">
-                        <span class="record-what" th:text="#{nutrition.door.name}">Food</span>
-                        <!--/* Two pieces: the label may give way, the figure never does. */-->
-                        <span class="record-sub nutrition-door-sub">
-                            <span class="nutrition-door-label"
-                                  th:text="${nutritionDoor.net()} ? #{nutrition.door.net} : #{nutrition.door.intake}">Eaten</span>
-                            <span class="nutrition-door-figure"
-                                  th:text="${nutritionDoor.target() != null}
-                                           ? ${nutritionDoor.figure()} + ' / ' + ${nutritionDoor.target()}
-                                           : ${nutritionDoor.figure()} + ' kcal'">1060 / 2200</span>
-                        </span>
-                    </span>
-                </a>
-                <a class="orb-x nutrition-door-add" th:if="${nutritionDoor.estimateAvailable()}"
-                   th:href="@{/dashboard(pasto=true)} + '#pasto'" data-sheet-open="pasto"
-                   th:attr="aria-label=#{nutrition.log.heading}">
-                    <span class="nutrition-door-plus" aria-hidden="true">+</span>
-                </a>
-            </li>
-        </ul>
-        <p class="meal-advice" data-arrive-here th:if="${nutritionAdvice}" th:text="${nutritionAdvice}">
-            Good plate.
-        </p>
-    </section>
-    <th:block th:replace="~{fragments/nutrition-card :: mealSheet}"></th:block>
-</div>
+<section th:fragment="door" class="card nutrition-door">
+    <ul class="record-list">
+        <li class="record-tile body-row"
+            th:classappend="${nutritionEstimateAvailable} ? '' : 'nutrition-door-alone'">
+            <a class="record-open" th:href="@{/diet}">
+                <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('nutrition')}"></span></span>
+                <span class="record-head">
+                    <span class="record-what" th:text="#{nutrition.door.name}">Food</span>
+                </span>
+            </a>
+            <a class="orb-x nutrition-door-add" th:if="${nutritionEstimateAvailable}"
+               th:href="@{/dashboard(pasto=true)} + '#pasto'" data-sheet-open="pasto"
+               th:attr="aria-label=#{nutrition.log.heading}">
+                <span class="nutrition-door-plus" aria-hidden="true">+</span>
+            </a>
+        </li>
+    </ul>
+</section>
 
 
 <!--/*

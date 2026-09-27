@@ -181,7 +181,7 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   foglio ha il suo modulo di script, che butta la bozza chiudendo, e lo script segna come aperto il
   foglio arrivato aperto, cosi' dopo uno scambio HTMX si riapre); i
   fogli di `/weight` (`?pesa`, `?promemoria`), di `/diet` (`?pasto`, `?correggi=id`, `?obiettivi`,
-  `?settimana`, `?scheda`) e il foglio del pasto sulla home (`/dashboard?pasto`) dal taglio 6; il foglio
+  `?settimana`, `?scheda`) e il foglio del pasto sulla home (`/dashboard?pasto`) dal taglio 6 - dal 27/09, con il monitor intero sulla home, anche `/dashboard?obiettivi`, `?settimana`, `?correggi=id`; il foglio
   del check-up (`/check-up?compila`: sulla home la X resta il bottone) e i due fogli delle note
   (`/memory?aggiungi`, `/memory?nota=id`) dal taglio 7; i fogli dello storico di gare, infortuni e record
   (`?risultato=id`, `?infortunio=id`, `?aperta=area&riga=n`, `?aggiungi`) dal taglio 8 - le righe e i «+» sono
