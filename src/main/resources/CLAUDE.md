@@ -3,20 +3,37 @@
 Si carica quando Claude Code lavora in `src/main/resources/` (template, fogli di stile, script, messaggi, migrazioni); le regole di Thymeleaf e di CSS e JavaScript sono nelle due cartelle sotto. Le regole che valgono ovunque sono nel
 `CLAUDE.md` in radice, che ha anche la mappa di tutti gli altri.
 
-**Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico.** Faccia metallica
-**piatta**, due pixel di spessore sul fianco destro e basso, un filo di luce sul bordo alto e su
-quello sinistro e un'ombra in basso a destra: `--metal-face`, `--lift-edge`, `--edge-lit`,
-`--shadow-card` (o `--shadow-tile`, l'ombra corta di una casella dentro una carta), in quest'ordine.
-Non e' decorazione di una schermata, e' *la* superficie dell'applicazione — chiesto cosi': *"le card
-devono essere tutte cosi', mettilo come regola"*, e precisato da Luca il 27/09: *«I box non
-interagibili devono avere effetto metallico, superficie piatta stile tessera mosaico, bordo spessore
-4px e ombreggiatura e illuminazione coerente»*, e lo stesso giorno gli spessori: *«Bottoni principali
-4px spessore, schede ecc 2px»*. Quindi la carta, le caselle dei numeri (`.metric`) e quelle di un
-foglio (`.tile`) hanno tutte lo stesso fianco, da due (erano quattro, e le caselle tre), e la
-faccia non ha piu' la fascia di luce ne' lo spegnimento verso il basso: il metallo e' la
-spazzolatura, i bordi fanno il resto. Un riquadro nuovo si scrive `class="card"` e ha finito; una
-classe nuova che disegna una scatola per conto suo e' una superficie che il resto
+**Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
+bombato.** Faccia di metallo, due pixel di spessore sul fianco destro e basso, un filo di luce sul
+bordo alto e su quello sinistro e un'ombra in basso a destra: `--metal-face`, `--lift-edge`,
+`--edge-lit`, `--shadow-card` (o `--shadow-tile`, l'ombra corta di una casella dentro una carta), in
+quest'ordine. Non e' decorazione di una schermata, e' *la* superficie dell'applicazione — chiesto
+cosi': *"le card devono essere tutte cosi', mettilo come regola"*, e precisato da Luca il 27/09: *«I
+box non interagibili devono avere effetto metallico, superficie piatta stile tessera mosaico, bordo
+spessore 4px e ombreggiatura e illuminazione coerente»*, e lo stesso giorno gli spessori: *«Bottoni
+principali 4px spessore, schede ecc 2px»*. **Piatta vuol dire non convessa, non senza metallo**: per
+qualche ora la faccia e' stata la sola spazzolatura, e Luca l'ha vista in produzione - *«le schede
+contenenti informazioni prima avevano effetto metallico ora sono piatte, adeguare sennò i bottoni ora
+risultano fuori luogo rispetto al resto delle grafiche»*. Quindi `--metal-face` ha la luce di un
+metallo piano: una fascia chiara dall'angolo in alto a sinistra (78 pixel, a 168 gradi), lo
+spegnimento dall'angolo in basso a destra sullo stesso asse (64 pixel, 17% di nero; in chiaro 4,5%), e
+sotto `--plain-face`, la spazzolatura e il colore. In pixel e non in percentuale: un riflesso ha una
+lunghezza sua (13/09). Una lineare, non la radiale dei bottoni: la lastra riflette, il cuscino si
+volta. La carta, le caselle dei numeri (`.metric`) e quelle di un foglio (`.tile`) hanno tutte lo
+stesso fianco, da due (erano quattro, e le caselle tre). Un riquadro nuovo si scrive `class="card"` e
+ha finito; una classe nuova che disegna una scatola per conto suo e' una superficie che il resto
 dell'applicazione non ha.
+
+**Le cose piu' corte della luce hanno `--plain-face`, la faccia senza luce**: le pastiglie di scelta
+(`.programme-pill`, `.programme-goal`, `.programme-chip`), i passi «‹ Precedente / Successiva ›» e le
+colonne della settimana (home e `/planned`). Su una pastiglia da 34 o 44 punti o una colonna larga 40 la
+fascia di luce e lo spegnimento coprono tutta la faccia e cadono sulla scritta: la cifra della settimana
+accesa scendeva da 4,9 a 4,1 a 1 (rosa) e da 11,7 a 3,2 (mono, chiaro), il «DOM» di oggi da 4,2 a 3,6.
+Le pastiglie di scelta hanno il fianco da due dei riquadri, con il filo e l'ombra corta (*«pastiglie con
+bordo 2px»*, Luca, 27/09); i passi restano senza (*«presente e successiva piatti»*). Il pannello del
+giorno sotto la settimana (`.next-planned`) e' **metallo velato**: `--metal-face` con sopra la velatura
+dell'accento (*«Pannelli del giorno velato di metallo»*), e i testi dentro tarati per la luce (`--mut`
+sulle righe grigie, occhiello e collegamento staccati di un quinto dalla faccia).
 
 Tre cose la fanno funzionare, e ognuna saltata la spegne senza rompere niente:
 
@@ -25,9 +42,10 @@ Tre cose la fanno funzionare, e ognuna saltata la spegne senza rompere niente:
   mesi, con `--solid: var(--surface-2)` su un fondo `--bg` che a occhio e' lo stesso scuro.
 - **Una tessera sopra a un'altra prende un gradino di chiaro** (`.card .card`), altrimenti quella
   dentro sparisce in quella fuori: e' il caso di ogni esercizio dentro alla scheda.
-- **Il fianco parte sotto al punto piu' scuro della faccia.** La faccia di un riquadro e' piatta al
-  cento per cento e il primo gradino e' all'80% (poi 60; in chiaro 93 e 82): un fianco a un soffio
-  dalla faccia si legge come la faccia che continua. Per un bottone il punto piu' scuro e' la faccetta
+- **Il fianco parte sotto al punto piu' scuro della faccia.** L'angolo in basso a destra di un
+  riquadro e' spento all'83% e il primo gradino e' all'80% (poi 60; in chiaro la faccia arriva al 95,5
+  e il fianco e' 93 e 82): un fianco piu' chiaro di li' e' un filo di luce fra la tessera e il suo
+  spessore, e uno a un soffio dalla faccia si legge come la faccia che continua. Per un bottone il punto piu' scuro e' la faccetta
   in ombra del taglio (intorno al 70%), e il fianco parte al 64 (poi 53, 45, 38; in chiaro 83, 79, 75,
   72).
 
@@ -51,12 +69,14 @@ faccia o ombre e' una seconda copia (quella di «Vedi dettagli attivita'» e' st
   la carta dell'esercizio nel costruttore delle schede avevano un fianco da tre tutto loro - *«Anche
   allenamento e carta esercizio 4px»* (Luca, 27/09). L'allenamento in corso tiene la velatura
   dell'accento come `--solid` (rimasto aperto, il metallo di tutti); la carta dell'esercizio **aperta**
-  tiene fianco e taglio ma ha la faccia piatta, perche' sotto c'e' un modulo e una bombatura in
-  percentuale su cinquecento punti e' una vignetta sotto ai campi.
-- **Restano piatti di proposito** le voci di menu come «Trend carichi», i chip di scelta e i passi dei
-  programmi («‹ Precedente», «Successiva ›»), e le righe di elenco (`.record-tile`, collegamenti ma
-  righe, con un filo e non una faccia): sono scelte e righe, e un cuscino di metallo li farebbe leggere
-  come il comando della pagina.
+  tiene fianco e taglio ma ha la faccia piatta dei riquadri (*«carta esercizio aperta con faccia
+  piatta»*, Luca, 27/09), perche' sotto c'e' un modulo e una bombatura in percentuale su cinquecento
+  punti e' una vignetta sotto ai campi.
+- **Non prendono la materia dei bottoni, di proposito,** le voci di menu come «Trend carichi», le
+  pastiglie di scelta e i passi dei programmi («‹ Precedente», «Successiva ›»), e le righe di elenco
+  (`.record-tile`, collegamenti ma righe, con un filo e non una faccia): sono scelte e righe, e un
+  cuscino di metallo li farebbe leggere come il comando della pagina. Le pastiglie hanno il fianco da
+  due dei riquadri, i passi niente (sopra).
 - **I quattro pixel sono un'ombra, non occupano posto**: non spostano niente, e dove un bottone sta a
   meno di quattro punti da una cosa sotto o a destra il fianco ci cade sopra. «Chiedi una settimana a
   Hybrx» toccava «Programma una seduta» (`.propose-card` ha dodici punti sotto); la spunta del tracker
@@ -79,12 +99,13 @@ prima) e non disegna niente, la tessera e' al massimo 36 e centrata, con l'aria 
 ombra - cosi' nessuna riga cambia misura («Altro allenamento» resta intero a 360, 127,7 punti su 130).
 Il glifo tiene il suo colore. Un segno con un bersaglio allargato da un `padding` sposta la tessera con
 un `right` sul `::before` (condividi nello storico senza la X). `OrbXStyleTest` chiede la tessera alla
-cascata. *Non ancora dentro*: il «?» delle testate (`.page-top-explain > summary`, disegna gia' un suo
-cerchio) e le frecce delle settimane.
+cascata. *Restano fuori, confermato da Luca*: il «?» delle testate (`.page-top-explain > summary`,
+disegna gia' un suo cerchio) e le frecce delle settimane - *«? e frecce senza tessera»* (27/09).
 
 `DominoTileStyleTest`, `ButtonDominoStyleTest` e `OrbXStyleTest` tengono i numeri — due gradini fino a
-`2px 2px` per i riquadri, quattro fino a `4px 4px` per i bottoni, due per i segni, la faccia piatta e
-quella bombata, in tutti e due i temi, e che bottone e riquadro non abbiano lo stesso spessore — ma i
+`2px 2px` per i riquadri e le pastiglie, quattro fino a `4px 4px` per i bottoni, due per i segni, la
+luce in pixel della faccia dei riquadri e la radiale di quella dei bottoni, la faccia senza luce delle
+cose corte, in tutti e due i temi, e che bottone e riquadro non abbiano lo stesso spessore — ma i
 numeri giusti li decide solo il rendering: **questa e' una regola che si verifica guardandola**, in tema
 scuro e in tema chiaro e nei sette accenti, perche' su fondo bianco una rampa che regge sul nero diventa
 un buco.

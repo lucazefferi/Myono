@@ -537,28 +537,62 @@
    non hanno questo problema e ricalcolarle su ogni elemento sarebbe lavoro per niente. */
 *, *::before, *::after {
   /*
-    ---------- la faccia dei riquadri: metallo piatto, una tessera di mosaico ----------
+    ---------- la faccia dei riquadri: metallo piatto, non bombato ----------
 
-    "Fai un test e dagli un aspetto metallico." E dal 27/09 (Luca): "superficie piatta stile tessera
-    mosaico".
+    "Fai un test e dagli un aspetto metallico." Dal 27/09 (Luca): "superficie piatta stile tessera
+    mosaico". E lo stesso giorno, guardandola in produzione senza la luce: "le schede contenenti
+    informazioni prima avevano effetto metallico ora sono piatte, adeguare sennò i bottoni ora
+    risultano fuori luogo rispetto al resto delle grafiche". PIATTA VUOL DIRE NON CONVESSA, NON SENZA
+    METALLO: per qualche ora questa faccia e' stata solo la spazzolatura sul colore, e accanto ai
+    bottoni bombati le carte si leggevano come carta stampata.
 
-    Fino al 27/09 questa faccia aveva una curva di luce - una fascia chiara nei primi 78 pixel e uno
-    spegnimento del 17% verso il nero negli ultimi 64 - ed era la stessa dei bottoni. Adesso la curva
-    e' solo dei bottoni (--button-face, sotto), perche' e' lei a dire "questa superficie si volta": un
-    riquadro che non si preme e' una lastra piana, e una lastra piana sotto una luce sola restituisce
-    lo stesso tono da un bordo all'altro. Il metallo di un riquadro sta nella materia e nei bordi, non
-    in un riflesso.
+    UN METALLO NON HA UN COLORE, HA UNA CURVA DI LUCE. Una lastra piana di metallo sotto una luce in
+    alto a sinistra ha una fascia chiara dove la luce batte di striscio, il tono proprio, e uno
+    spegnimento in fretta verso l'angolo lontano dalla luce. E' una lineare e non una radiale: una
+    radiale che si spegne ai bordi e' una superficie che si volta, cioe' il bottone (--button-face,
+    sotto). La lastra non si volta, riflette.
 
-    LA MATERIA E' LA SPAZZOLATURA: righe da un pixel ogni tre, a un'opacita' cosi' bassa da non
-    vedersi come righe - si vede come metallo. Nella direzione della luce, 168 gradi dall'alto a
-    sinistra, perche' e' il verso in cui un metallo viene spazzolato e in cui i suoi riflessi si
-    allungano. Piu' alta diventerebbe una trama, e una trama sotto al testo e' rumore. I BORDI sono il
-    filo di luce in alto e a sinistra (--edge-lit) e il fianco in basso a destra (--lift-edge).
+    IN PIXEL E NON IN PERCENTUALE: settantotto pixel di lucentezza dal bordo alto a sinistra e
+    sessantaquattro di spegnimento da quello basso a destra, su ogni riquadro. In percentuale la stessa
+    sfumatura si stirava su una carta alta seicento pixel e diventava "scolorito e slavato" (13/09): un
+    riflesso ha una lunghezza sua, non una frazione dell'oggetto.
 
-    IL COLORE RESTA --solid, cioe' quello del riquadro: e' l'anodizzazione, non la vernice. Ogni
-    tessera resta del proprio colore, e fianco e faccia continuano a essere la stessa materia.
+    UNA LUCE SOLA, IN ALTO A SINISTRA: 168 gradi e' la verticale inclinata di un soffio verso destra,
+    quindi la fascia chiara parte dall'angolo in alto a sinistra, e 348 e' lo stesso asse letto dal
+    basso a destra, dove sta lo spegnimento. E' la stessa luce del taglio dei bottoni e del filo
+    (--edge-lit, in alto e a sinistra); il fianco (--lift-edge) e' in basso a destra.
+
+    SOTTO C'E' --plain-face: la spazzolatura, righe da un pixel ogni tre a un'opacita' cosi' bassa da
+    non vedersi come righe - si vede come materia - e il colore del riquadro, --solid, che e'
+    l'anodizzazione e non la vernice: ogni tessera resta del proprio colore, e fianco e faccia
+    continuano a essere la stessa materia. In bianco e nero con alfa e non in color-mix, cosi' gli
+    stessi strati funzionano su qualunque --solid.
   */
   --metal-face:
+    linear-gradient(
+      168deg,
+      rgba(255, 255, 255, .085) 0,
+      rgba(255, 255, 255, .036) 26px,
+      rgba(255, 255, 255, 0) 78px),
+    linear-gradient(
+      348deg,
+      rgba(0, 0, 0, .17) 0,
+      rgba(0, 0, 0, 0) 64px),
+    var(--plain-face);
+
+  /*
+    ---------- la faccia senza luce: il metallo spazzolato e il colore ----------
+
+    Quello che resta del metallo togliendo la luce: e' stata la faccia di tutti i riquadri per qualche
+    ora del 27/09, e resta quella delle cose in cui la luce in pixel copre tutta la faccia e cade sulla
+    scritta. Una pastiglia da 34 o da 44 punti e una colonna della settimana larga 40 sono piu' corte
+    della fascia di luce (78) e dello spegnimento (64): la cifra della settimana accesa scendeva da 4,9
+    a 4,1 a 1 (rosa), «Successiva ›» da 4,2 a 4,0, il «DOM» di oggi nella colonna da 4,2 a 3,6. La
+    usano le pastiglie di scelta (.programme-pill, .programme-goal, .programme-chip: "la faccia resta
+    com'e' oggi", con il fianco da due), i passi di /programma ("presente e successiva piatti") e le
+    colonne della settimana (home e /planned).
+  */
+  --plain-face:
     repeating-linear-gradient(
       168deg,
       rgba(255, 255, 255, .02) 0 1px,
@@ -595,8 +629,9 @@
     linear-gradient(var(--solid), var(--solid));
 
   /* I due pixel dei riquadri (27/09: erano quattro, "schede ecc 2px"). Il primo gradino e' all'80%
-     e non al 90: la faccia e' piatta al cento per cento, e un fianco che parte a un soffio da lei si
-     legge come la faccia che continua - lo spessore si vede dal salto fra le due. Il secondo e' al 60,
+     e non al 90: nell'angolo in basso a destra la faccia e' gia' scesa del 17% verso il nero, e un
+     fianco che parte piu' chiaro di li' e' un filo di luce fra la tessera e il suo spessore - il
+     contrario di uno spessore. Il secondo e' al 60,
      dove la rampa da quattro stava a meta' strada fra il secondo e il terzo gradino: con due pixel
      l'ultimo porta il buio di tutto il fianco, e al 44 di prima sarebbe un contorno nero. */
   --lift-edge:
@@ -638,11 +673,24 @@
 :root[data-theme="light"] *::before,
 :root[data-theme="light"] *::after {
   /* Su fondo chiaro la spazzolatura passa a righe scure, perche' su un metallo chiaro il solco e'
-     l'ombra e non la luce; e la bombatura ha il colmo a meta' e il bordo a poco piu' di meta': su una
-     faccia bianca un bianco piu' bianco non e' un riflesso, e' uno strappo - e una scura di troppo fa
-     una macchia. Su un bottone bianco il colmo non si vede, e si vede il bordo che si volta; su un
-     pieno nell'accento si vedono tutti e due. */
+     l'ombra e non la luce. La lucentezza dei riquadri e' quasi tutta bianca (su una faccia bianca non
+     si vede, e su una tinta si') e lo spegnimento un quarto di quello scuro: su una faccia chiara una
+     scura di troppo fa una macchia, e un bianco piu' bianco non e' un riflesso, e' uno strappo. Le
+     lunghezze sono quelle del tema scuro. La bombatura dei bottoni ha il colmo a meta' e il bordo a
+     poco piu' di meta': su un bottone bianco il colmo non si vede, e si vede il bordo che si volta; su
+     un pieno nell'accento si vedono tutti e due. */
   --metal-face:
+    linear-gradient(
+      168deg,
+      rgba(255, 255, 255, .75) 0,
+      rgba(255, 255, 255, .30) 26px,
+      rgba(255, 255, 255, 0) 78px),
+    linear-gradient(
+      348deg,
+      rgba(16, 16, 28, .045) 0,
+      rgba(16, 16, 28, 0) 64px),
+    var(--plain-face);
+  --plain-face:
     repeating-linear-gradient(
       168deg,
       rgba(16, 16, 28, .012) 0 1px,
@@ -663,7 +711,8 @@
   /* I due pixel anche qui, ma la rampa resta corta: su una faccia bianca il 60% verso il nero
      sarebbe un grigio medio, e una tessera il cui spessore e' piu' scuro del piano su cui poggia
      non si legge come sollevata, si legge come un buco. Abbastanza da vedersi, non tanto da
-     pesare: 93 e 82, la cima e la meta' scura della rampa da quattro di prima. */
+     pesare: 93 e 82, la cima e la meta' scura della rampa da quattro di prima. Il 93 sta sotto
+     l'angolo spento della faccia, che qui arriva a poco meno del 96. */
   --lift-edge:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 93%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 82%, #000);
@@ -1163,9 +1212,9 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   margin-top: 16px;
   padding: 20px 18px;
   border-radius: var(--r);
-  /* Metallo piatto, una tessera di mosaico (27/09): la bombatura e' dei bottoni, e un riquadro non
-     si preme. La luce viene dall'alto a SINISTRA, e lo dicono la spazzolatura a 168 gradi, il filo
-     di luce in alto e a sinistra e il fianco in basso a destra. */
+  /* Metallo piatto (27/09): la luce che scende dall'alto a sinistra e si spegne in basso a destra,
+     ma non bombato - la bombatura e' dei bottoni, e un riquadro non si preme. La luce la dicono
+     anche il filo in alto e a sinistra e il fianco in basso a destra. */
   background: var(--metal-face);
   border: 1px solid var(--line-soft);
   /* La faccia e' PIU' CHIARA DELLA PAGINA, ed e' la condizione perche' ci sia una tessera: con
@@ -8960,15 +9009,19 @@ input, select, textarea { color-scheme: inherit; }
   margin-bottom: 14px;
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  /* Il fondo e' una velatura su trasparente, quindi il colore VERO di questa faccia e' la velatura
-     posata sulla carta: --solid trasparente darebbe un fianco che non c'e'.
-     Un riquadro che non si preme (e' il pannello che il giorno della settimana apre), quindi dal 27/09
-     il fianco dei riquadri, da due, e l'ombra corta di una casella, in basso a destra come le altre.
-     La faccia resta la velatura dell'accento e non il metallo: e' una scelta da chiedere (DECISIONI,
-     27/09). */
-  --solid: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  box-shadow: var(--lift-edge), var(--shadow-tile);
+  /* METALLO VELATO (27/09, Luca: "Pannelli del giorno velato di metallo"). Un riquadro che non si
+     preme - e' il pannello che il giorno della settimana apre - quindi la faccia di metallo delle carte,
+     con sopra la velatura dell'accento che aveva da sola fino ad allora: il metallo si vede sotto il
+     velo, e il colore resta quello del giorno scelto. Il filo di luce in alto e a sinistra, il fianco
+     dei riquadri da due e l'ombra corta di una casella, in basso a destra come le altre.
+     --solid e' la faccia della carta su cui poggia: il velo e' trasparente, e la lastra sotto e' della
+     stessa materia della carta. Le righe grigie dentro sono --mut e non --mut2 (sotto,
+     .next-planned-what): la fascia di luce cade proprio su di loro. */
+  --solid: var(--surface);
+  background:
+    linear-gradient(color-mix(in srgb, var(--accent) 8%, transparent), color-mix(in srgb, var(--accent) 8%, transparent)),
+    var(--metal-face);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
 .next-planned-eyebrow {
   display: block;
@@ -8977,6 +9030,19 @@ input, select, textarea { color-scheme: inherit; }
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--accent-text);
+}
+/* L'occhiello e il collegamento del pannello si staccano dalla sua faccia di un quinto (27/09): nel
+   buio verso il bianco, nel chiaro verso il nero. Con il pannello di metallo la fascia di luce cade
+   sull'occhiello e lo spegnimento sul collegamento: il rosa nel buio, che sulla velatura stava a 4,51 a
+   1, scendeva a 4,29, e volt nel chiaro da 4,33 a 4,28. Cosi' tornano sopra il 4,5; gli altri accenti
+   erano gia' fra 5,3 e 13. */
+:root:not([data-theme="light"]) .next-planned-eyebrow,
+:root:not([data-theme="light"]) .next-planned-edit {
+  color: color-mix(in srgb, var(--accent-text) 80%, #fff);
+}
+:root[data-theme="light"] .next-planned-eyebrow,
+:root[data-theme="light"] .next-planned-edit {
+  color: color-mix(in srgb, var(--accent-text) 80%, #000);
 }
 .next-planned-when { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); margin-top: 2px; }
 .next-planned-when .muted { font-weight: 400; font-size: 13.5px; }
@@ -9008,7 +9074,7 @@ input, select, textarea { color-scheme: inherit; }
 .week-day.is-open {
   box-shadow: inset 0 0 0 1.5px var(--accent);
   --solid: color-mix(in srgb, var(--accent) 14%, var(--field));
-  background: var(--metal-face);
+  background: var(--plain-face);
 }
 
 /* I riquadri: uno per giorno della finestra, uno solo visibile.
@@ -9076,7 +9142,9 @@ input, select, textarea { color-scheme: inherit; }
   margin-top: 2px;
   font-family: var(--cond);
   font-size: 13px;
-  color: var(--mut2);
+  /* --mut e non --mut2 dal 27/09: con il pannello di metallo la fascia di luce cade su queste righe, e
+     con --mut2 "Corsa 9 km 50 min" scendeva da 4,51 a 4,3 a 1 (tiffany e ice, scuro). */
+  color: var(--mut);
 }
 /* Fra una seduta e l'altra, un filo d'aria in piu' del ritorno a capo di una riga sola: due
    discipline attaccate si leggono come una frase unica, e "camminata 2 km palestra" non e' niente. */
@@ -9795,7 +9863,8 @@ body.is-dragging-session * {
   /* Dichiarata qui e non su :root: le composite che la leggono sono dichiarate su "*" apposta,
      perche' un var() dentro una custom property si risolve dove la property e' DICHIARATA. */
   --solid: var(--field);
-  background: var(--metal-face);
+  /* Senza la luce del metallo, come la colonna della home (27/09, --plain-face). */
+  background: var(--plain-face);
   box-shadow: var(--lift-edge-xs), 0 1px 2px rgba(0, 0, 0, .20);
 }
 .agenda-day-today { border-color: var(--accent); }
@@ -9827,7 +9896,7 @@ body.is-dragging-session * {
 .agenda-day-event {
   border-color: color-mix(in srgb, var(--accent-2-text) 55%, transparent);
   --solid: color-mix(in srgb, var(--accent-2-text) 9%, var(--field));
-  background: var(--metal-face);
+  background: var(--plain-face);
 }
 /* La sagoma della gara, nel colore della stella: una gara di domenica non e' una seduta programmata
    per domenica, e con lo stesso rosa si leggerebbe come un allenamento in piu' da fare. */
@@ -9845,7 +9914,7 @@ body.is-dragging-session * {
 .agenda-day.is-target {
   border-color: var(--accent);
   --solid: color-mix(in srgb, var(--accent) 14%, var(--field));
-  background: var(--metal-face);
+  background: var(--plain-face);
 }
 
 /* Il nome del giorno e la sua cifra, incolonnati come nella striscia della home: e' la stessa
@@ -11309,7 +11378,9 @@ body.is-dragging-session * {
   border-radius: 12px;
   border: 1px solid var(--line-soft);
   --solid: var(--field);
-  background: var(--metal-face);
+  /* Senza la luce del metallo (27/09, --plain-face): la colonna e' larga una quarantina, piu' corta
+     della fascia di luce, che cadeva sul nome del giorno - il «DOM» di oggi nel rosa da 4,2 a 3,6. */
+  background: var(--plain-face);
   /* Due pixel e non quattro: la colonna e' larga una quarantina, e uno spessore da quattro sarebbe
      un decimo della sua larghezza - un fianco piu' grosso della faccia non e' una tessera, e' un
      cuneo. */
@@ -11335,7 +11406,7 @@ body.is-dragging-session * {
 .week-day-event {
   border-color: color-mix(in srgb, var(--accent-2-text) 55%, transparent);
   --solid: color-mix(in srgb, var(--accent-2-text) 9%, var(--field));
-  background: var(--metal-face);
+  background: var(--plain-face);
 }
 .week-event {
   position: absolute;
@@ -13082,9 +13153,14 @@ h3.session-exercise-name {
   padding: 9px 14px;
   box-sizing: border-box;
   --solid: var(--field);
-  background: var(--metal-face);
+  background: var(--plain-face);
   border: 1px solid var(--line-soft);
   border-radius: 999px;
+  /* Il fianco da due (27/09, Luca: "pastiglie con bordo 2px"): piatte dal 25/09, adesso tessere basse,
+     con il filo di luce in alto a sinistra e l'ombra corta in basso a destra. Il fianco dei riquadri e
+     non quello dei segni (--sign-edge): la faccia e' piatta, e il fianco parte sotto al suo punto piu'
+     scuro. Due punti sotto e a destra, dentro al gap di otto delle file: il bersaglio non cambia. */
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -13179,9 +13255,11 @@ h3.session-exercise-name {
   min-height: 44px;
   box-sizing: border-box;
   --solid: var(--field);
-  background: var(--metal-face);
+  background: var(--plain-face);
   border: 1px solid var(--line-soft);
   border-radius: 999px;
+  /* Il fianco da due delle pastiglie di scelta (27/09), come .programme-pill. */
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
   cursor: pointer;
 }
 .programme-goal:has(input:checked) {
@@ -13218,10 +13296,13 @@ h3.session-exercise-name {
   height: 34px;
   flex: 0 0 auto;
   --solid: var(--field);
-  background: var(--metal-face);
+  background: var(--plain-face);
   border: 1px solid var(--line-soft);
   border-radius: 10px;
-  box-shadow: var(--edge-lit), 0 3px 8px -6px rgba(0, 0, 0, .45);
+  /* Il fianco da due delle pastiglie di scelta (27/09, "pastiglie con bordo 2px"): era il filo e
+     un'ombra sotto, senza spessore. La striscia ha sei punti sotto e sei fra una e l'altra, quindi il
+     fianco non tocca la vicina e non lo taglia lo scorrimento. */
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
   font-family: var(--cond);
   font-size: 13px;
   font-weight: 700;
@@ -13234,6 +13315,10 @@ h3.session-exercise-name {
    home: una forma piena si riconosce prima di leggerla. */
 .programme-chip-on {
   --solid: var(--accent);
+  /* Senza la luce del metallo (27/09, --plain-face): su una pastiglia di 34 la luce e lo spegnimento
+     coprono tutta la faccia, e con l'inchiostro scuro sull'accento la cifra scendeva da 4,9 a 4,1 a 1
+     (rosa); nel chiaro con mono la luce bianca sul pieno nero la portava da 11,7 a 3,2. */
+  background: var(--plain-face);
   color: var(--on-accent);
   border-color: transparent;
 }
@@ -13349,7 +13434,10 @@ h3.session-exercise-name {
   padding: 10px 12px;
   box-sizing: border-box;
   --solid: var(--field);
-  background: var(--metal-face);
+  /* Piatti, e senza la luce del metallo (27/09, --plain-face): "presente e successiva piatti" (Luca),
+     e su una pastiglia alta 44 la fascia di luce cade sotto la scritta - «Successiva ›» nel rosa
+     scendeva da 4,2 a 4,0 a 1. */
+  background: var(--plain-face);
   border: 1px solid var(--accent-line);
   border-radius: 999px;
   box-shadow: var(--edge-lit), 0 4px 10px -7px rgba(0, 0, 0, .45);
@@ -13634,7 +13722,7 @@ h3.session-exercise-name {
 
   Dal 25/09 al 27/09 i bottoni avevano la tessera dei riquadri - la stessa faccia, il fianco da 4px -
   e un bottone e un riquadro si distinguevano solo dalla forma. Adesso sono due materie: il riquadro
-  e' una tessera di mosaico piatta con due pixel, il bottone un cuscino di metallo con quattro. In
+  e' una lastra di metallo piatta con due pixel, il bottone un cuscino di metallo con quattro. In
   quest'ordine: il taglio (--button-bevel, una faccetta alla luce in alto a sinistra e una in ombra in
   basso a destra, due pixel dentro al bordo), il fianco da quattro (--button-edge, dal --solid di
   ciascuno: scuro sotto uno metallico, accento scurito sotto uno pieno, rosso spento sotto uno
@@ -13658,10 +13746,11 @@ h3.session-exercise-name {
   details.plan-create-exercise-card (la carta dell'esercizio nel costruttore) si premono, e dal 27/09
   sono bottoni: «Anche allenamento e carta esercizio 4px» (Luca); erano riquadri con il fianco da tre.
 
-  Restano piatti, di proposito, con regole loro che vincono su questa: le voci di menu, i chip di
-  scelta e i passi dei programmi, le righe di elenco (.record-tile, collegamenti ma righe, con un filo
-  e non una faccia). Sono scelte e righe: dargli un cuscino di metallo li farebbe leggere come il
-  comando della pagina. I segni (+, x, condividi, grafici: .orb-x e .page-top-sign) non sono piu'
+  Non prendono questa materia, di proposito: le voci di menu, le pastiglie di scelta e i passi dei
+  programmi, le righe di elenco (.record-tile, collegamenti ma righe, con un filo e non una faccia).
+  Sono scelte e righe: dargli un cuscino di metallo li farebbe leggere come il comando della pagina.
+  Dal 27/09 le pastiglie hanno pero' il fianco da due dei riquadri, sotto una faccia senza luce, e i
+  passi restano piatti ("pastiglie con bordo 2px, presente e successiva piatti", Luca). I segni (+, x, condividi, grafici: .orb-x e .page-top-sign) non sono piu'
   piatti dal 27/09: hanno una tessera loro, piu' sottile, sotto (la materia dei segni).
 */
 button[class],
@@ -14239,11 +14328,11 @@ button.orb-x.session-share:hover {
 /* La carta dell'esercizio si preme (si apre e si chiude), quindi dal 27/09 e' un bottone della casa:
    «Anche allenamento e carta esercizio 4px» (Luca). La materia la da' la regola di tutti i bottoni
    (details.plan-create-exercise-card, in fondo al foglio); fino ad allora aveva il fianco da tre.
-   APERTA TIENE IL FIANCO E IL TAGLIO, E LA FACCIA DIVENTA PIATTA: il bordo in alto resta quello che la
-   richiude, ma sotto c'e' un modulo alto cinquecento punti, e la bombatura e' in percentuale - su
-   quell'altezza non e' piu' "lievemente bombata", e' una vignetta sotto ai campi, lo "scolorito e
-   slavato" per cui i riquadri hanno la faccia piatta. L'anello dell'accento passa dal bagliore del
-   bottone, che e' il suo posto nella pila delle ombre. */
+   APERTA TIENE IL FIANCO E IL TAGLIO, E LA FACCIA DIVENTA QUELLA DEI RIQUADRI: il bordo in alto resta
+   quello che la richiude, ma sotto c'e' un modulo alto cinquecento punti, e la bombatura e' in
+   percentuale - su quell'altezza non e' piu' "lievemente bombata", e' una vignetta sotto ai campi, lo
+   "scolorito e slavato" per cui il riflesso dei riquadri e' in pixel. L'anello dell'accento passa dal
+   bagliore del bottone, che e' il suo posto nella pila delle ombre. */
 .plan-create-exercise-card {
   overflow: hidden;
   border: 1px solid var(--line);

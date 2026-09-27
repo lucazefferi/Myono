@@ -40,7 +40,7 @@ class SolidIsPerElementTest {
 
     /** Le proprieta' composte che leggono --solid, e che percio' vanno calcolate per elemento. */
     private static final List<String> READ_SOLID =
-            List.of("--metal-face:", "--lift-edge:", "--lift-edge-xs:",
+            List.of("--metal-face:", "--plain-face:", "--lift-edge:", "--lift-edge-xs:",
                     "--button-face:", "--button-edge:", "--sign-edge:");
 
     private static String css() throws IOException {

@@ -6308,9 +6308,11 @@ non sono scadute — devono ancora arrivare, che è il contrario di ciò che la 
 
 ## 2026-09-13 (21) — Un riflesso ha una lunghezza sua
 
-> **Superato dalla 2026-09-27 (7):** la faccia dei riquadri è piatta, senza riflesso né spegnimento
-> (*«superficie piatta stile tessera mosaico»*); la curva di luce è solo dei bottoni, ed è una radiale
-> in percentuale, perché un bottone è alto 44 e una bombatura è una frazione dell'oggetto.
+> **Superato per qualche ora dalla 2026-09-27 (7)**, che aveva tolto riflesso e spegnimento dai
+> riquadri (*«superficie piatta stile tessera mosaico»*), **e tornato vero lo stesso giorno** («Le carte di
+> nuovo metalliche», nella stessa sezione): la luce dei riquadri è di nuovo questa, in pixel. La curva dei
+> bottoni è un'altra, una radiale in percentuale, perché un bottone è alto 44 e una bombatura è una
+> frazione dell'oggetto.
 
 *«L'effetto metallico sui box più grandi non va bene: è troppo lunga la sfumatura e sembra solo
 scolorito e slavato. Dagli la stessa lunghezza e gradiente dei box più piccoli.»*
@@ -23549,7 +23551,8 @@ fianco da quattro: un bottone e un riquadro si distinguevano solo dalla forma.
 che leggono `--solid` su `*`, gli altri su `:root`, per tema):
 
 - **I riquadri** (`.card`, le caselle dei numeri `.metric`, le caselle dei fogli `.tile`, il pannello del
-  giorno `.next-planned`): `--metal-face` è **piatta** - la spazzolatura a 168 gradi e il colore del
+  giorno `.next-planned`): `--metal-face` è **piatta** (*superato lo stesso giorno, «Le carte di nuovo
+  metalliche»: la luce torna, piatta vuol dire non bombata*) - la spazzolatura a 168 gradi e il colore del
   riquadro, senza la fascia di luce dei primi 78 pixel e senza lo spegnimento del 17% verso il basso;
   `--lift-edge` resta **quattro gradini fino a `4px 4px`** (80, 66, 54, 44% del colore in scuro; 93, 86,
   80, 75 in chiaro). Le caselle avevano il fianco da tre (`--lift-edge-sm`) e passano a quattro: la
@@ -23595,7 +23598,8 @@ che bottone e riquadro non abbiano lo stesso spessore; `DominoTileStyleTest` lo 
 casella dei numeri e casella del foglio, la faccia piatta e il filo in alto a sinistra. Rosse sul foglio
 di prima, verdi su questo. *Da chiedere a Luca*: se l'allenamento in corso e la carta dell'esercizio,
 che si premono, debbano diventare bottoni da sei; se il pannello del giorno debba prendere il metallo
-invece della velatura dell'accento; se i passi «Precedente/Successiva» restino piatti.
+invece della velatura dell'accento; se i passi «Precedente/Successiva» restino piatti. (Chiuse tutte e
+tre lo stesso giorno: «Gli spessori» e «Le carte di nuovo metalliche», sotto.)
 
 ### Gli spessori (27/09, lo stesso giorno)
 
@@ -23651,9 +23655,80 @@ Undici prove rosse sul foglio di prima, verdi su questo.
 
 **Cosa non è dentro, di proposito.** Il «?» delle testate (`.page-top-explain > summary`) disegna già un
 suo cerchio, e le frecce delle settimane (`.week-nav`) sulla home sono larghe 24 e posate sulla riga
-dell'etichetta con `position: absolute`: tutte e due sono icone che si premono, e restano come sono
-finché Luca non dice se le vuole su una tessera. Il fianco da due delle colonne della settimana
-(`--lift-edge-xs`) resta: ora è lo stesso spessore dei riquadri, con una rampa sua più chiara.
+dell'etichetta con `position: absolute`: tutte e due sono icone che si premono, e restano come sono.
+**Confermato da Luca lo stesso giorno**: *«? e frecce senza tessera»*. Il fianco da due delle colonne
+della settimana (`--lift-edge-xs`) resta: ora è lo stesso spessore dei riquadri, con una rampa sua più
+chiara.
+
+### Le carte di nuovo metalliche (27/09, lo stesso giorno)
+
+**Da dove viene.** Luca, guardando l'app in produzione dopo la parte sopra: *«le schede contenenti
+informazioni prima avevano effetto metallico ora sono piatte, adeguare sennò i bottoni ora risultano
+fuori luogo rispetto al resto delle grafiche»*. E poco dopo, alle domande rimaste aperte: *«Pannelli del
+giorno velato di metallo, carta esercizio aperta con faccia piatta, pastiglie con bordo 2px, presente e
+successiva piatti»*. «Superficie piatta stile tessera mosaico» voleva dire **non convessa**, non senza
+metallo: togliendo la luce la faccia era rimasta la spazzolatura sul colore, e accanto ai bottoni bombati
+le carte si leggevano stampate.
+
+**Cosa è superato.** Della parte sopra, «`--metal-face` è piatta, senza la fascia di luce dei primi 78
+pixel e senza lo spegnimento del 17% verso il basso». La luce torna, con i valori di prima della regola
+(`d17a35b`); restano il fianco da due, il filo in alto e a sinistra e le ombre in basso a destra.
+
+**Cosa fa adesso.**
+- **`--metal-face`**, la faccia delle carte (`.card`), delle caselle (`.metric`, `.tile`), delle scatole
+  dell'accento del programma, della carta di scelta del costruttore e della carta dell'esercizio aperta:
+  la fascia di luce a 168 gradi dall'angolo in alto a sinistra (bianco all'8,5%, al 3,6% a 26 pixel,
+  niente a 78; in chiaro 75% e 30%, che su una faccia bianca non si vede e su una tinta sì), lo
+  spegnimento dall'angolo in basso a destra sullo stesso asse (nero al 17% che si perde in 64 pixel; in
+  chiaro 4,5%), e sotto **`--plain-face`**, la spazzolatura e il colore. In pixel e non in percentuale,
+  come dal 13/09 (21). **Non bombata**: una lineare è una lastra, la radiale che si spegne ai bordi resta
+  dei bottoni. Il fianco da due parte all'80%, sotto l'angolo più spento della faccia (83%; in chiaro 93
+  sotto il 95,5).
+- **`--plain-face`** (gettone nuovo, su `*` come le altre che leggono `--solid`) è la faccia di oggi
+  senza luce, e resta sulle cose **più corte della fascia di luce**, dove la luce copre tutta la faccia e
+  cade sulla scritta: le pastiglie di scelta, i passi «‹ Precedente / Successiva ›» e le colonne della
+  settimana (home e `/planned`). Misurato prima di deciderlo: la cifra della settimana accesa di
+  `/programma` scendeva da 4,9 a 4,1 a 1 (rosa, scuro) e da 11,7 a 3,2 (mono, chiaro: una macchia grigia
+  sul pieno nero), «Successiva ›» da 4,2 a 4,0, il «DOM» di oggi nella colonna da 4,2 a 3,6.
+- **Il pannello del giorno** (`.next-planned`) è **metallo velato**: `--metal-face` sulla faccia della
+  carta, con sopra la velatura dell'accento all'8% che fino ad allora era tutta la sua faccia; il filo di
+  luce, il fianco da due, l'ombra corta. Le righe grigie dentro passano da `--mut2` a `--mut` (con il
+  metallo «Corsa 9 km 50 min» scendeva da 4,51 a 4,3), e occhiello e collegamento si staccano di un
+  quinto dalla faccia, verso il bianco nel buio e verso il nero nel chiaro (il rosa nel buio scendeva da
+  4,51 a 4,29).
+- **Le pastiglie di scelta** (`.programme-pill` - tipi, giorni, tono del coach, profilo, agenda -
+  `.programme-goal`, `.programme-chip` della striscia delle dodici settimane) prendono **il fianco da
+  due dei riquadri**, con il filo e l'ombra corta: *«pastiglie con bordo 2px»*. La faccia resta quella di
+  oggi (`--plain-face`), la scelta resta il bordo e la scritta nell'accento. Il fianco dei riquadri e non
+  `--sign-edge` dei segni: la faccia è piatta, e il fianco parte sotto al suo punto più scuro. I due
+  punti cadono nel gap delle file (otto, sei nella striscia): nessun bersaglio cambia misura.
+- **Confermati senza toccare il codice**: la carta dell'esercizio aperta ha la faccia piatta (la faccia
+  dei riquadri, ora con la luce, non la bombatura: *«carta esercizio aperta con faccia piatta»*); i passi
+  «‹ Precedente / Successiva ›» restano piatti (*«presente e successiva piatti»*), senza fianco.
+
+**Il testo si legge.** Il contrasto di ogni testo visibile dentro carte, caselle e pannello, letto sui
+pixel resi contro la faccia sotto di lui, su sette pagine (`/dashboard`, `/programma`, `/diet`,
+`/programmazione`, `/coach`, `/goals`, `/planned`), nei due temi e nei sette accenti, prima e dopo: circa
+2.600 testi per tema. Nessun testo che era sopra 4,5 va sotto; quelli sotto 4,5 passano da 62 a 53 nel
+buio e da 269 a 267 nel chiaro; minimo, quinto percentile e mediana uguali o migliori. Il calo più grande
+è un testo in alto a sinistra di una carta, sotto la luce (13,96 → 12,66); il più basso fra quelli calati
+resta 4,58. Il pannello del giorno sale dappertutto: il peggiore è il rosa nel buio, da 4,51 a 4,75.
+
+**Le prove.** `DominoTileStyleTest` è riscritta: chiedeva la faccia piatta *senza* luce, e ora chiede
+alla cascata, per la carta, la casella dei numeri e la casella di un foglio, nei due temi, la fascia di
+luce a 150-179 gradi in pixel, lo spegnimento sullo stesso asse dall'altra parte, niente radiale, la
+spazzolatura e il colore, il fianco da due con il primo gradino sotto l'angolo più spento; e il pannello
+velato, le pastiglie con il fianco da due, e `--plain-face` su pastiglie, passi e colonne.
+`ButtonDominoStyleTest` chiede anche che la faccia della carta sia una lineare e quella del bottone una
+radiale; `SolidIsPerElementTest` vuole `--plain-face` su `*`. Sei prove rosse sul foglio di `fa19596`; su
+quello di `d17a35b` la luce della carta passa, e sono rossi il fianco da quattro e il resto della regola
+(7). Verdi su questo.
+
+**Cosa non è dentro.** Le righe «Inserisci attività manualmente» e «Fissa una gara o un evento» sotto il
+pannello del giorno restano come sono: sono collegamenti a riga, non pastiglie né bottoni. La carta di
+scelta del costruttore (`.plan-create-choice-card`) è una carta e prende il metallo, non il fianco delle
+pastiglie. Il bottone ha ancora la sua copia della spazzolatura dentro `--button-face`: è la stessa riga
+di `--plain-face`, e unirle è un'altra modifica.
 
 ## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 

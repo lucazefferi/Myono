@@ -202,9 +202,12 @@ class ButtonDominoStyleTest {
         }
     }
 
-    /** Il bottone e il riquadro non hanno lo stesso spessore: quattro contro due, e due gettoni diversi. */
+    /**
+     * Il bottone e il riquadro non hanno lo stesso spessore né la stessa faccia: quattro contro due, e
+     * metallo bombato contro metallo piatto.
+     */
     @Test
-    @DisplayName("un bottone e un riquadro non hanno lo stesso spessore")
+    @DisplayName("un bottone e un riquadro non hanno lo stesso spessore né la stessa faccia")
     void aButtonIsThickerThanABox() throws IOException {
         String css = css();
         for (boolean light : new boolean[] {false, true}) {
@@ -218,6 +221,16 @@ class ButtonDominoStyleTest {
         String bottone = sheet.winner(BOTTONI.get(0), "box-shadow", Cascade.Context.PHONE).value();
         assertThat(carta).contains("var(--lift-edge)").doesNotContain("--button-edge");
         assertThat(bottone).contains("var(--button-edge)").doesNotContain("--lift-edge");
+        // E la faccia: tutte e due di metallo, dal 27/09 anche la carta con la sua luce («le schede
+        // contenenti informazioni prima avevano effetto metallico ora sono piatte, adeguare»), ma bombata
+        // solo quella del bottone.
+        List<Cascade.El> cartaVera = Cascade.chain("html", "body", "main.app-shell", "section.card");
+        assertThat(sheet.winner(cartaVera, "--metal-face", Cascade.Context.PHONE).value())
+                .as("la luce della carta, una lineare dall'alto a sinistra")
+                .containsPattern("(?<!repeating-)linear-gradient\\(\\s*168deg")
+                .doesNotContain("radial-gradient(");
+        assertThat(sheet.winner(BOTTONI.get(0), "--button-face", Cascade.Context.PHONE).value())
+                .contains("radial-gradient(");
     }
 
     /**
@@ -225,8 +238,8 @@ class ButtonDominoStyleTest {
      * premono: dal 27/09 sono bottoni (<i>«Anche allenamento e carta esercizio 4px»</i>). Due cose loro
      * restano, e si chiedono alla cascata: l'allenamento in corso tiene la velatura dell'accento come colore
      * del bottone (rimasto aperto torna al metallo di tutti), e la carta aperta tiene fianco e taglio ma ha
-     * la faccia piatta - sotto c'è un modulo, e una bombatura in percentuale su cinquecento punti è una
-     * vignetta sotto ai campi.
+     * la faccia dei riquadri, metallo non bombato - sotto c'è un modulo, e una bombatura in percentuale su
+     * cinquecento punti è una vignetta sotto ai campi.
      */
     @Test
     @DisplayName("l'allenamento in corso e la carta dell'esercizio si premono: sono bottoni da quattro")
@@ -287,7 +300,9 @@ class ButtonDominoStyleTest {
     }
 
     /**
-     * Le scelte e le righe restano piatte: non sono bottoni da premere. I segni ({@code .orb-x}) non prendono
+     * Le scelte e le righe non prendono la materia dei bottoni: non sono bottoni da premere. Dal 27/09 le
+     * pastiglie di scelta hanno il fianco da due dei riquadri, e i passi «‹ Precedente / Successiva ›»
+     * restano piatti (Luca: «pastiglie con bordo 2px, presente e successiva piatti»). I segni ({@code .orb-x}) non prendono
      * la materia dei bottoni sull'elemento: dal 27/09 hanno una tessera loro, più sottile, sul
      * {@code ::before} ({@code OrbXStyleTest}).
      */
@@ -296,11 +311,14 @@ class ButtonDominoStyleTest {
     void compactControlsAreFlat() throws IOException {
         String sheet = css();
 
-        for (String selector : List.of(".plan-exercise-remove {", ".programme-chip {", ".programme-step {")) {
+        for (String selector : List.of(".plan-exercise-remove {", ".programme-step {")) {
             assertThat(rule(sheet, selector)).as(selector)
                     .doesNotContain("var(--lift-edge")
                     .doesNotContain("var(--button-");
         }
+        // Le pastiglie della striscia hanno il fianco da due dei riquadri dal 27/09 («pastiglie con bordo
+        // 2px», Luca), ma non la materia dei bottoni (DominoTileStyleTest.theChoicePillsHaveATwoPixelSide).
+        assertThat(rule(sheet, ".programme-chip {")).as(".programme-chip {").doesNotContain("var(--button-");
         Cascade cascade = Cascade.app();
         List<Cascade.El> x = Cascade.chain("html", "body", "main.app-shell", "section.card", "button.orb-x");
         assertThat(cascade.winner(x, "box-shadow", Cascade.Context.PHONE).value()).isEqualTo("none");
