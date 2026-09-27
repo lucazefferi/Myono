@@ -23597,6 +23597,64 @@ di prima, verdi su questo. *Da chiedere a Luca*: se l'allenamento in corso e la 
 che si premono, debbano diventare bottoni da sei; se il pannello del giorno debba prendere il metallo
 invece della velatura dell'accento; se i passi «Precedente/Successiva» restino piatti.
 
+### Gli spessori (27/09, lo stesso giorno)
+
+**Da dove viene.** Luca, guardata la regola resa: *«Bottoni principali 4px spessore, schede ecc 2px»*;
+alla domanda se «principali» volesse dire una parte dei bottoni, *«Tutti i bottoni cliccabili»*; e poi
+*«Anche allenamento e carta esercizio 4px»*. Con una foto della carta «Ultima sessione» e condividi,
+grafici e X cerchiati: *«Queste tre icone includile in riquadri e rendili bombati con spessore ma da 2px
+anziché 4 (tutte le icone cliccabili devono avere spessore 2px e bombatura, ombre luci e bordi)»*.
+
+**Cosa è superato.** I numeri della parte sopra: il fianco dei bottoni **da sei a quattro** gradini
+(64, 53, 45, 38% in scuro; 83, 79, 75, 72 in chiaro: stessi estremi, la curva letta a un terzo e a due
+terzi), quello dei riquadri **da quattro a due** (80 e 60 in scuro; 93 e 82 in chiaro: il secondo è la
+metà scura della rampa di prima, perché con due pixel l'ultimo porta il buio di tutto il fianco, e al 44
+di prima sarebbe un contorno nero). Le ombre portate scalate con lo spessore, sempre in basso a destra:
+metà quelle dei riquadri (`--shadow-card`, `--shadow-tile`), due terzi quella dei bottoni
+(`--shadow-button`). «I segni restano piatti» è superato per le icone che si premono. La domanda «l'allenamento
+in corso e la carta dell'esercizio diventano bottoni?» è chiusa: sì, da quattro. La spunta del tracker
+torna 52 (52 + 4 = i 56 delle scatole); la proposta della settimana tiene i dodici punti sotto, che col
+fianco da quattro servono ancora (a zero il fianco cadrebbe su «Programma una seduta»).
+
+**Cosa fa adesso, oltre ai numeri.**
+- **L'allenamento in corso e la carta dell'esercizio sono nella lista dei bottoni** (`a.running-workout`,
+  `details.plan-create-exercise-card`), con tutta la materia e non solo lo spessore: si premono, e un
+  fianco da bottone sotto una faccia piatta sarebbe una terza materia. Il loro fianco da tre
+  (`--lift-edge-sm`) non lo usava più nessuno ed è uscito. L'allenamento in corso tiene la velatura
+  dell'accento come colore del bottone, e rimasto aperto torna al metallo di tutti. La carta
+  dell'esercizio **aperta** tiene fianco, taglio e l'anello dell'accento (ora nel bagliore del bottone),
+  ma la faccia diventa piatta: sotto c'è un modulo alto cinquecento punti, e una bombatura in percentuale
+  su quell'altezza non è «lievemente bombata», è una vignetta sotto ai campi.
+- **Ogni icona che si preme poggia su una tessera** (`.orb-x`: le X, condividi, i grafici, le X dei fogli e
+  delle righe, quella del menu; `.page-top-sign`: il `+` e la macchina fotografica in testata): la faccia
+  bombata e il taglio dei bottoni, un fianco da due (`--sign-edge`, gettone nuovo: parte al 64 come i
+  bottoni e non all'80 come i riquadri, perché la faccia è bombata) e l'ombra corta. **La tessera è il
+  `::before`, al massimo 36 punti e centrata; il bersaglio resta com'era** (44 per 44, 34 per 30 nelle
+  righe di prima), quindi nessuna riga cambia misura: «Altro allenamento» resta intero a 360, 127,7
+  punti su 130, misurato prima e dopo. Il glifo tiene il suo colore. Condividi nello storico senza la X
+  ha un bersaglio largo 88 con il segno nei primi 44, e la tessera lo segue.
+
+**Misurato.** Nel browser, 24 pagine in GET a 360 e 390, nei due temi: 118 bottoni bombati per larghezza,
+niente di disegnato nei quattro punti del fianco e nessun antenato che lo taglia; 72 segni, nessuna
+tessera tagliata. Il contrasto della scritta sui bottoni nei sette accenti (190 bottoni di `/programma`,
+`/diet`, `/programmazione`): il peggiore al quinto percentile 5,06 (prima 5,07), nessuno sotto 4,5. Il
+glifo dei segni sulla tessera: la mediana più bassa 4,36, come prima sulla carta (la faccia sotto
+cambia poco: il colore del bottone invece di quello della carta). L'allenamento in corso guardato su
+una resa di prova (Giulia non ne ha uno aperto, e aprirlo scrive).
+
+**Le prove.** `ButtonDominoStyleTest` chiede quattro gradini fino a `4px 4px`, e l'allenamento in corso
+(anche rimasto aperto) e la carta dell'esercizio fra i bottoni, con il loro colore e la carta aperta
+piatta; `DominoTileStyleTest` due gradini fino a `2px 2px`; `OrbXStyleTest` è riscritta: l'elemento
+resta senza fondo né ombre, e il `::before` di otto segni veri ha faccia bombata, taglio, fianco da due
+e ombra, nei due temi; la spunta del tracker a 52 in `TrackerSetRowTest` e `TheTrackerTakesAFingerTest`.
+Undici prove rosse sul foglio di prima, verdi su questo.
+
+**Cosa non è dentro, di proposito.** Il «?» delle testate (`.page-top-explain > summary`) disegna già un
+suo cerchio, e le frecce delle settimane (`.week-nav`) sulla home sono larghe 24 e posate sulla riga
+dell'etichetta con `position: absolute`: tutte e due sono icone che si premono, e restano come sono
+finché Luca non dice se le vuole su una tessera. Il fianco da due delle colonne della settimana
+(`--lift-edge-xs`) resta: ora è lo stesso spessore dei riquadri, con una rampa sua più chiara.
+
 ## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 
 Chiesto da Luca il 27/09: *«Poi rimetti il monitor nutrizionale nella home»*, e poi *«E rimetti il monitor

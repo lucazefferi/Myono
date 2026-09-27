@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Ogni riquadro è una tessera: faccia metallica, quattro pixel di spessore, luce e ombra.
+ * Ogni riquadro è una tessera: faccia metallica, due pixel di spessore, luce e ombra.
  *
  * <p><b>Chiesto così:</b> <i>"dai ai box un effetto metallico, sopraelevato come tessere di un
  * domino, 4px di spessore, illuminazione e ombre realistiche, le card devono essere tutte così,
@@ -23,8 +23,10 @@ import org.junit.jupiter.api.Test;
  *
  * <p><b>E dal 27/09 la tessera dei riquadri è di mosaico</b> (Luca): <i>«I box non interagibili devono
  * avere effetto metallico, superficie piatta stile tessera mosaico, bordo spessore 4px e ombreggiatura
- * e illuminazione coerente»</i>. La faccia è piatta; bombata e con sei pixel di fianco è quella dei
- * bottoni ({@code ButtonDominoStyleTest}), perché un riquadro non si preme.
+ * e illuminazione coerente»</i>. La faccia è piatta; bombata e con un fianco più spesso è quella dei
+ * bottoni ({@code ButtonDominoStyleTest}), perché un riquadro non si preme. E lo stesso giorno gli
+ * spessori (Luca): <i>«Bottoni principali 4px spessore, schede ecc 2px»</i> - il fianco dei riquadri
+ * passa da quattro a due.
  *
  * <p>La macchina c'era già — {@code --metal-face}, {@code --lift-edge}, {@code --edge-lit},
  * {@code --shadow-card} — e non si vedeva: la faccia della carta era {@code --surface-2}
@@ -57,14 +59,15 @@ class DominoTileStyleTest {
 
     /**
      * La carta, la casella dei numeri e la casella di un foglio sono tessere di mosaico: faccia metallica
-     * piatta, il filo di luce, il fianco da quattro e l'ombra - chiesto alla cascata, nei due temi, perché
+     * piatta, il filo di luce, il fianco da due e l'ombra - chiesto alla cascata, nei due temi, perché
      * una regola scritta dopo, o una del tema chiaro, che rimette il fianco da tre resterebbe invisibile a
-     * una prova che cerca «una regola con…». Le caselle avevano il fianco da tre ({@code --lift-edge-sm})
+     * una prova che cerca «una regola con…». Le caselle avevano il fianco da tre ({@code --lift-edge-sm}, uscito)
      * fino al 27/09: <i>«I box non interagibili devono avere effetto metallico, superficie piatta stile
-     * tessera mosaico, bordo spessore 4px»</i>.
+     * tessera mosaico, bordo spessore 4px»</i>; e dallo stesso giorno il fianco è da due: <i>«schede ecc
+     * 2px»</i>.
      */
     @Test
-    @DisplayName("ogni riquadro è una tessera: faccia piatta, filo di luce, fianco da 4px e ombra, nei due temi")
+    @DisplayName("ogni riquadro è una tessera: faccia piatta, filo di luce, fianco da 2px e ombra, nei due temi")
     void theCardIsATile() throws IOException {
         Cascade dark = Cascade.app();
         Cascade light = ButtonDominoStyleTest.light();
@@ -78,7 +81,7 @@ class DominoTileStyleTest {
                         .as("la faccia metallica di %s", dove).isEqualTo("var(--metal-face)");
                 Cascade.Winner ombre = sheet.winner(chain, "box-shadow", Cascade.Context.PHONE);
                 assertThat(ombre.value().replaceAll("\\s+", " "))
-                        .as("il filo di luce, il fianco da quattro e l'ombra, in quest'ordine: %s (vince «%s»)",
+                        .as("il filo di luce, il fianco da due e l'ombra, in quest'ordine: %s (vince «%s»)",
                                 dove, ombre.selector())
                         .startsWith("var(--edge-lit), var(--lift-edge),")
                         .doesNotContain("--lift-edge-")
@@ -147,15 +150,15 @@ class DominoTileStyleTest {
     }
 
     /**
-     * Quattro gradini, e l'ultimo a quattro pixel: lo spessore chiesto, in tutti e due i temi.
+     * Due gradini, e l'ultimo a due pixel: lo spessore chiesto, in tutti e due i temi.
      *
-     * <p>Il numero è nella richiesta — <i>"4px di spessore"</i> — quindi è il numero che si
-     * asserisce. E si asserisce in tutte e due le rampe, perché un tema con tre gradini e l'altro
-     * con quattro è la stessa applicazione con due spessori.
+     * <p>Il numero è nella richiesta — era <i>"4px di spessore"</i>, e dal 27/09 <i>«schede ecc
+     * 2px»</i> — quindi è il numero che si asserisce. E si asserisce in tutte e due le rampe, perché
+     * un tema con un gradino e l'altro con due è la stessa applicazione con due spessori.
      */
     @Test
-    @DisplayName("il fianco è di quattro gradini e arriva a 4px, in tutti e due i temi")
-    void theSideIsFourPixelsThick() throws IOException {
+    @DisplayName("il fianco è di due gradini e arriva a 2px, in tutti e due i temi")
+    void theSideIsTwoPixelsThick() throws IOException {
         String css = css();
         Matcher rampe = Pattern.compile("--lift-edge:\\s*([^;]+);").matcher(css);
 
@@ -164,14 +167,12 @@ class DominoTileStyleTest {
             String rampa = rampe.group(1);
             trovate++;
             assertThat(rampa.split("px 0 0", -1).length - 1)
-                    .as("la rampa «%s» non ha quattro gradini", rampa.trim())
-                    .isEqualTo(4);
+                    .as("la rampa «%s» non ha due gradini", rampa.trim())
+                    .isEqualTo(2);
             assertThat(rampa)
-                    .as("l'ultimo gradino porta lo spessore a quattro pixel")
-                    .contains("4px 4px 0 0");
-            for (String passo : new String[] {"1px 1px", "2px 2px", "3px 3px"}) {
-                assertThat(rampa).as("manca il gradino a %s", passo).contains(passo);
-            }
+                    .as("l'ultimo gradino porta lo spessore a due pixel")
+                    .contains("2px 2px 0 0");
+            assertThat(rampa).as("manca il gradino a 1px").contains("1px 1px 0 0");
         }
         assertThat(trovate).as("le due rampe, una per tema").isEqualTo(2);
     }

@@ -112,9 +112,9 @@ class TrackerSetRowTest {
      * <p>Ed è un comando che si vede: per mesi {@code .plan-tick} non ha avuto <b>nessuna</b> regola
      * di stile — sul tema chiaro quella premuta usciva come un quadratino di sistema e quella da
      * premere come un trattino grigio. Larga quarantaquattro pixel, la misura di un bersaglio per un
-     * pollice, e dal ridisegno del 26/09 alta come le scatole accanto: la faccia 50 e il fianco del
-     * bottone 6 (dal 27/09; era 52 più 4) fanno i 56 della scatola ({@code TheTrackerTakesAFingerTest}
-     * tiene le misure).
+     * pollice, e dal ridisegno del 26/09 alta come le scatole accanto: la faccia 52 e il fianco del
+     * bottone 4 fanno i 56 della scatola ({@code TheTrackerTakesAFingerTest} tiene le misure; il 27/09
+     * per qualche ora sono stati 50 più 6).
      */
     @Test
     @DisplayName("la spunta e' l'ultima della riga, ed e' una casella larga 44 che si accende")
@@ -133,7 +133,7 @@ class TrackerSetRowTest {
         assertThat(tick)
                 .as("un bersaglio largo 44 e alto come le scatole, non un bottone nudo")
                 .contains("width: 44px")
-                .contains("height: 50px")
+                .contains("height: 52px")
                 .as("e una casella, non un cerchio: un cerchio vuoto non dice cosa fa premerlo")
                 .doesNotContain("border-radius: 50%")
                 .contains("border-radius: var(--r-sm)");

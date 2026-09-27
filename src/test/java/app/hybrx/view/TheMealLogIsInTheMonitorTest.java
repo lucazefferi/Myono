@@ -188,7 +188,7 @@ class TheMealLogIsInTheMonitorTest {
 
     /**
      * La grafica, chiesta alla cascata sulla catena vera: il {@code +} disegnato come la casa lo disegna, la riga
-     * alta 44; la macchina fotografica e l'invio con la regola comune dei bottoni (metallo bombato, fianco da sei),
+     * alta 44; la macchina fotografica e l'invio con la regola comune dei bottoni (metallo bombato, fianco da quattro),
      * l'invio pieno nell'accento; nei due temi, con e senza script.
      */
     @Test

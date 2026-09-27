@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  * nel browser, a 360 e 390 (DECISIONI 2026-09-26 (6)); qui si tiene quello che, tolto, le rompe.
  *
  * <ul>
- *   <li><b>La spunta è alta come le scatole accanto</b>: la faccia 52 e il fianco della tessera 4,
+ *   <li><b>La spunta è alta come le scatole accanto</b>: la faccia 52 e il fianco del bottone 4,
  *       cioè i 56 della scatola. Era 44 in una fila di scatole da 56. E premuta tiene il fianco:
  *       toglierlo la faceva affondare di quattro punti sotto il dito, e i bottoni qui non si muovono
  *       alla pressione ({@code src/main/resources/CLAUDE.md}).</li>
@@ -61,20 +61,21 @@ class TheTrackerTakesAFingerTest {
     private static final String TICK = "\\.plan-tick(?![\\w-])";
 
     @Test
-    @DisplayName("la spunta e' alta come le scatole: faccia 50 e fianco 6, e nessuna regola la riabbassa")
+    @DisplayName("la spunta e' alta come le scatole: faccia 52 e fianco 4, e nessuna regola la riabbassa")
     void theTickIsAsTallAsTheBoxes() throws IOException {
         String sheet = css();
         List<String> tick = rules(sheet, TICK);
-        // 50 e non 52 dal 27/09: il fianco dei bottoni e' passato da quattro a sei, e la spunta resta
-        // alta 56 come la scatola accanto, fianco compreso.
-        assertThat(tick).anyMatch(r -> r.contains("height: 50px") && r.contains("align-self: start"));
+        // 52 piu' il fianco dei bottoni, da quattro («Bottoni principali 4px spessore», 27/09; per
+        // qualche ora e' stato da sei, e la spunta 50): la spunta resta alta 56 come la scatola
+        // accanto, fianco compreso.
+        assertThat(tick).anyMatch(r -> r.contains("height: 52px") && r.contains("align-self: start"));
         for (String rule : tick) {
             // Ogni grafia dell'altezza: max-height e block-size la riabbassavano in silenzio (verifica
             // delle prove, V22: «max-height: 44px» era verde).
             Matcher height = Pattern.compile("(?<![\\w-])(?:min-|max-)?(?:height|block-size):\\s*(\\d+)px")
                     .matcher(rule);
             while (height.find()) {
-                assertThat(Integer.parseInt(height.group(1))).as(rule).isGreaterThanOrEqualTo(50);
+                assertThat(Integer.parseInt(height.group(1))).as(rule).isGreaterThanOrEqualTo(52);
             }
         }
         assertThat(rules(sheet, "\\.session-grid-kg(?![\\w-])"))
