@@ -119,8 +119,10 @@ class TheDatesTheyMarkedTest {
                 event(TODAY.plusDays(23), EventKind.RACE, "Mezza di Verona")));
 
         assertThat(html)
-                .as("il comando, con le parole con cui è stato chiesto")
-                .contains("Aggiungi una gara, evento o obiettivo");
+                .as("il comando, con le parole della home e di /programma: dal taglio 8 (27/09) lo storico"
+                        + " non dice piu' «Aggiungi una gara, evento o obiettivo»")
+                .contains("Fissa una gara o un evento")
+                .doesNotContain("Aggiungi una gara, evento o obiettivo");
         assertThat(html)
                 .as("il calendario, che è il modo in cui si sceglie la data")
                 .contains("type=\"date\"");
@@ -144,7 +146,7 @@ class TheDatesTheyMarkedTest {
         String html = render(List.of());
 
         assertThat(html).doesNotContain("event-list");
-        assertThat(html).contains("Aggiungi una gara, evento o obiettivo");
+        assertThat(html).contains("Fissa una gara o un evento");
     }
 
     /**

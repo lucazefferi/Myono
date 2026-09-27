@@ -245,7 +245,7 @@ public class HistoryAndRecordsService {
                     // L'ordine della corsa sono i METRI, non il tempo: le cinque distanze si
                     // leggono dalla piu' corta alla piu' lunga, e il tempo di una maratona e' il
                     // numero piu' grande ma la maratona non e' il record "piu' grande" di nessuno.
-                    BigDecimal.valueOf(distance.metres())));
+                    BigDecimal.valueOf(distance.metres()), app.hybrx.model.RecordMeasure.TIME));
         }
         rows.addAll(handRows(freeText, zone));
         return rows;
@@ -281,7 +281,7 @@ public class HistoryAndRecordsService {
                     handWins ? writtenOn(written, zone) : lift.when(),
                     handWins ? PersonalRecord.HAND : PersonalRecord.DETECTED,
                     mine.get(key),
-                    handWins ? written.getValue() : lift.weightKg()));
+                    handWins ? written.getValue() : lift.weightKg(), app.hybrx.model.RecordMeasure.LOAD));
         }
         // Quelli che l'applicazione non ha mai visto restano righe loro.
         for (var entry : rawMine.entrySet()) {
@@ -308,7 +308,8 @@ public class HistoryAndRecordsService {
     private static RecordRow rowOf(AthleteRecord written, java.time.ZoneId zone) {
         return new RecordRow(null, written.getLabel(),
                 written.getMeasure().format(written.getValue()),
-                writtenOn(written, zone), PersonalRecord.HAND, mineOf(written), written.getValue());
+                writtenOn(written, zone), PersonalRecord.HAND, mineOf(written), written.getValue(),
+                written.getMeasure());
     }
 
     /**

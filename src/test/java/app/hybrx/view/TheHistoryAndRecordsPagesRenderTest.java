@@ -75,17 +75,18 @@ class TheHistoryAndRecordsPagesRenderTest {
 
         finishes(main);
         assertThat(main)
-                .as("la tessera e' quella dei record")
-                .contains("<li class=\"record-tile\"")
+                .as("dal taglio 8 la riga e' quella delle date di /programma e della home, con la sua"
+                        + " classe per lo storico")
+                .contains("<li class=\"record-tile event-row race-row\"")
                 .contains("class=\"record-open\"")
                 .contains("class=\"record-erase\"")
                 .as("il cartellino dice cos'e': su questa pagina sono tutte passate e tutte in"
                         + " calendario, quindi \"in calendario\" non distinguerebbe niente")
                 .contains("Gara")
                 .doesNotContain("In calendario")
-                .as("il risultato non c'e' ancora, e la tessera lo dice invece di lasciare"
-                        + " la colonna vuota")
-                .contains("senza tempo")
+                .as("il risultato non c'e' ancora, e la riga lo chiede in coda invece di lasciare"
+                        + " il posto vuoto: e' la meta' «o permettermi di inserirlo»")
+                .contains("event-row-edit").contains("andata?")
                 .as("e il foglio porta i campi del risultato, gli stessi della piega")
                 .contains("checkin-dialog")
                 .contains("data-result-form")
@@ -276,7 +277,7 @@ class TheHistoryAndRecordsPagesRenderTest {
 
         // Sotto al nome c'e' la data e NIENT'ALTRO: una riga che dice due cose ne occupa due su uno
         // schermo stretto, cioe' tessere alte diverse - che e' cio' che si sta tenendo fermo.
-        String primaTessera = main.substring(main.indexOf("<li class=\"record-tile\""),
+        String primaTessera = main.substring(main.indexOf("<li class=\"record-tile pr-row\""),
                 main.indexOf("<dialog"));
         assertThat(primaTessera)
                 .as("la data sotto al nome")
@@ -288,7 +289,7 @@ class TheHistoryAndRecordsPagesRenderTest {
         // era il difetto riferito come "se tocco la penna su un record registrato dall'app non
         // succede nulla" - la penna portava al modulo in fondo alla pagina, che si apriva sempre
         // sulla stessa distanza invece che sui dati di quella riga.
-        int tessereRese = main.split("<li class=\"record-tile\"", -1).length - 1;
+        int tessereRese = main.split("<li class=\"record-tile pr-row\"", -1).length - 1;
         assertThat(tessereRese).as("le tessere rese").isEqualTo(4);
         assertThat(main.split("record-edit-form", -1).length - 1)
                 .as("un foglio di correzione per tessera, calcolata o no")
@@ -358,17 +359,21 @@ class TheHistoryAndRecordsPagesRenderTest {
         passato.resolvedOn(OGGI.minusDays(120));
 
         String main = render("history/injuries",
-                context -> context.setVariable("injuries", List.of(aperto, passato)));
+                context -> {
+                    context.setVariable("injuries", List.of(aperto, passato));
+                    context.setVariable("today", OGGI);
+                });
 
         finishes(main);
         assertThat(main)
-                .as("la tessera e' quella dei record, con le stesse classi")
+                .as("la riga della casa, con la sua classe (taglio 8)")
                 .contains("record-list")
-                .contains("<li class=\"record-tile injury\"")
+                .contains("<li class=\"record-tile injury-row")
                 .contains("class=\"record-open\"")
                 .contains("class=\"record-erase\"")
-                .as("lo stato sta dove sugli altri storici sta il numero")
-                .contains("record-state")
+                .as("lo stato in coda alla riga piccola, e a destra la cifra dei giorni (taglio 8)")
+                .contains("injury-state")
+                .contains("injury-days")
                 .contains("ancora aperto")
                 .contains(">guarito<")
                 .as("e ogni tessera ha il suo foglio, con dentro i dati di QUELLA riga")
@@ -396,7 +401,10 @@ class TheHistoryAndRecordsPagesRenderTest {
     @DisplayName("lo storico infortuni vuoto dice cosa fare, e il comando e' li'")
     void theEmptyInjuriesPageSaysWhatToDo() {
         String main = render("history/injuries",
-                context -> context.setVariable("injuries", List.of()));
+                context -> {
+                    context.setVariable("injuries", List.of());
+                    context.setVariable("today", OGGI);
+                });
 
         finishes(main);
         assertThat(main)
@@ -415,7 +423,10 @@ class TheHistoryAndRecordsPagesRenderTest {
         AthleteInjury aperto = new AthleteInjury(UUID.randomUUID(), "Soleo destro",
                 OGGI.minusDays(10), null);
         String injuries = render("history/injuries",
-                context -> context.setVariable("injuries", List.of(aperto)));
+                context -> {
+                    context.setVariable("injuries", List.of(aperto));
+                    context.setVariable("today", OGGI);
+                });
 
         assertThat(injuries)
                 .as("la CSP li blocca senza dire niente: la spunta si sarebbe messa e non sarebbe"
@@ -479,6 +490,7 @@ class TheHistoryAndRecordsPagesRenderTest {
                             OGGI.minusDays(200), null);
                     passato.resolvedOn(OGGI.minusDays(120));
                     model.addAttribute("injuries", List.of(aperto, passato));
+                    model.addAttribute("today", OGGI);
                 });
 
         for (var page : pages.entrySet()) {
@@ -575,20 +587,21 @@ class TheHistoryAndRecordsPagesRenderTest {
                 OGGI.minusDays(90));
         return new java.util.LinkedHashMap<>(Map.of(
                 RecordArea.RUN, List.of(new RecordRow("records.5k", null, "21:40",
-                        OGGI.minusDays(20), "detected", null, new BigDecimal("5000"))),
+                        OGGI.minusDays(20), "detected", null, new BigDecimal("5000"),
+                        app.hybrx.model.RecordMeasure.TIME)),
                 RecordArea.GYM, List.of(
                         // Il nome piu' lungo che questo elenco ha davvero: e' quello su cui la
                         // riga si spezzava, mandando a capo la penna e portando il numero fuori
                         // colonna. Un banco che non contiene il caso peggiore non puo' vederlo.
                         new RecordRow(null, "Flessioni delle braccia con bilanciere kambered",
                                 "30 kg", OGGI.minusDays(3), "detected", null,
-                                new BigDecimal("30")),
+                                new BigDecimal("30"), app.hybrx.model.RecordMeasure.LOAD),
                         new RecordRow(null, "Panca piana", "140 kg",
-                                OGGI, "detected", mio, new BigDecimal("140"))),
+                                OGGI, "detected", mio, new BigDecimal("140"), app.hybrx.model.RecordMeasure.LOAD)),
                 RecordArea.HYROX, List.of(new RecordRow(null, "Hyrox Milano", "1:12:40",
                         OGGI.minusDays(60), "hand",
                         new RecordMine(UUID.randomUUID(), "1:12:40", 4360,
-                                OGGI.minusDays(60)), new BigDecimal("4360")))));
+                                OGGI.minusDays(60)), new BigDecimal("4360"), app.hybrx.model.RecordMeasure.TIME))));
     }
 
     /** Una gara di tre settimane fa, che e\u0027 il caso per cui questa pagina esiste. */

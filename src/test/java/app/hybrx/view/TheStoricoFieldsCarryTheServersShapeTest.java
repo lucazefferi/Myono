@@ -27,6 +27,25 @@ class TheStoricoFieldsCarryTheServersShapeTest {
 
     private static final Pattern INPUT_WITH_PATTERN = Pattern.compile("<input\\b[^>]*\\spattern=\"([^\"]*)\"[^>]*>");
 
+    private static final Pattern INPUT = Pattern.compile("<input\\b[^>]*>");
+
+    /**
+     * Ogni campo con quel nome porta quella forma, e quanti sono: uno solo con la forma giusta non basta, un
+     * {@code contains} sulla pagina intera restava verde con il foglio d'aggiunta senza (mutazione M6, 27/09).
+     */
+    private static int everyFieldNamed(String page, String name, String pattern) {
+        Matcher input = INPUT.matcher(page);
+        int seen = 0;
+        while (input.find()) {
+            if (name.equals(HistoryPages.Form.attribute(input.group(), "name"))) {
+                assertThat(HistoryPages.Form.attribute(input.group(), "pattern")).as("%s", input.group())
+                        .isEqualTo(pattern);
+                seen++;
+            }
+        }
+        return seen;
+    }
+
     /** Ogni campo con un pattern e un valore: il valore lo passa. */
     private static int everyPrefilledValueFits(String page) {
         Matcher input = INPUT_WITH_PATTERN.matcher(page);
@@ -56,6 +75,10 @@ class TheStoricoFieldsCarryTheServersShapeTest {
                 .contains("pattern=\"" + RecordForm.METRES_PATTERN + "\"")
                 .doesNotContain("name=\"value\"");
         assertThat(everyPrefilledValueFits(page)).as("carico, distanza, ore, minuti, secondi").isGreaterThanOrEqualTo(5);
+        assertThat(everyFieldNamed(page, "load", RecordForm.LOAD_PATTERN))
+                .as("il carico della panca e quello del «+»").isEqualTo(2);
+        assertThat(everyFieldNamed(page, "metres", RecordForm.METRES_PATTERN))
+                .as("la distanza del nuoto e quella del «+»").isEqualTo(2);
     }
 
     @Test
@@ -71,6 +94,9 @@ class TheStoricoFieldsCarryTheServersShapeTest {
                 .contains("pattern=\"" + RaceResultForm.ELEVATION_PATTERN + "\"");
         assertThat(everyPrefilledValueFits(page)).as("ore, minuti, secondi, km, frequenza, dislivello")
                 .isGreaterThanOrEqualTo(6);
+        assertThat(everyFieldNamed(page, "distanceKm", RaceResultForm.DISTANCE_PATTERN)).isPositive();
+        assertThat(everyFieldNamed(page, "heartRate", RaceResultForm.HEART_RATE_PATTERN)).isPositive();
+        assertThat(everyFieldNamed(page, "elevation", RaceResultForm.ELEVATION_PATTERN)).isPositive();
     }
 
     @Test
@@ -89,6 +115,8 @@ class TheStoricoFieldsCarryTheServersShapeTest {
         assertThat("1000000").matches(RecordForm.METRES_PATTERN);
         assertThat("1.500").as("non 1,5 m").doesNotMatch(RecordForm.METRES_PATTERN);
         assertThat("1000001").doesNotMatch(RecordForm.METRES_PATTERN);
+        assertThat(RecordForm.LOAD_PATTERN).as("il carico di un record si legge come quello di una serie")
+                .isEqualTo(app.hybrx.dto.SetFields.WEIGHT_PATTERN);
         assertThat("62,5").matches(RecordForm.LOAD_PATTERN);
         assertThat("   ").doesNotMatch(RecordForm.NAME_PATTERN);
         assertThat(" Panca ").matches(RecordForm.NAME_PATTERN);

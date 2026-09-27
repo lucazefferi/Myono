@@ -12096,8 +12096,8 @@ a.session-title-link:focus-visible {
    «Oggi», per quelle delle date e, dal taglio 3, per quelle dell'agenda; dal taglio 4a per le
    schede della libreria e la riga di «Me la scrive Hybrx» (la riga di una scheda ha il suo margine,
    con la presa accanto: la regola sta con le altre della libreria); dal taglio 5 per lo storico
-   allenamenti e gli import. Gli altri elenchi (gli storici di gare, record e infortuni) hanno ancora
-   il margine sulla tessera.
+   allenamenti e gli import; dal taglio 8 per gli storici di gare (che sono righe di data,
+   .event-row.race-row), infortuni e record.
 
    E 12 E 8 invece di 14 e 10: a 360 punti «Check-up giornaliero» chiedeva 160,8 punti e ne aveva
    155 - misurato, non stimato.
@@ -12114,7 +12114,9 @@ a.session-title-link:focus-visible {
 .record-tile.body-row,
 .record-tile.meal-row,
 .record-tile.conversation-row,
-.record-tile.memory-row { padding: 0; gap: 0; }
+.record-tile.memory-row,
+.record-tile.injury-row,
+.record-tile.pr-row { padding: 0; gap: 0; }
 .home-today .record-tile > .record-open,
 .record-tile.event-row > .record-open,
 .record-tile.agenda-row > .record-open,
@@ -12124,7 +12126,9 @@ a.session-title-link:focus-visible {
 .record-tile.body-row > .record-open,
 .record-tile.meal-row > .record-open,
 .record-tile.conversation-row > .record-open,
-.record-tile.memory-row > .record-open {
+.record-tile.memory-row > .record-open,
+.record-tile.injury-row > .record-open,
+.record-tile.pr-row > .record-open {
   align-self: stretch;
   gap: 8px;
   padding: 12px 10px 12px 12px;
@@ -12180,6 +12184,12 @@ a.session-title-link:focus-visible {
    grigio, come nello storico; il tempo scritto nel colore del testo, perche' e' il dato. */
 .event-row-edit { color: var(--accent-text); }
 .event-row-time { color: var(--ink); font-weight: 700; }
+/* SULLO STORICO DELLE GARE il tipo viene per primo e sempre (*"tag sopra gara o test in piccolo"*: li'
+   si mescolano), e quanto e' passato dopo: il punto passa su quel pezzo, che e' quello che cede per
+   primo - la casella dice gia' la data. Senza, la riga diceva «· GARA», con il punto davanti a niente
+   (critica al piano, R6). */
+.race-row .event-row-kind::before { content: none; }
+.race-row .event-row-away::before { content: "\00b7\00a0"; }
 
 /* Oggi: la casella del giorno nell'accento, il segno che la data e' arrivata. */
 .event-row-today .record-ico-day {
@@ -12987,9 +12997,8 @@ h3.session-exercise-name {
 .next-commands .manual-entry { margin-top: 0; }
 /* E in minuscolo, dal 26/09 (mock 01): «Inserisci attività manualmente» e «Fissa una gara o un
    evento» sono frasi, e il maiuscolo condensato in questa applicazione e' per le etichette corte.
-   Qui dentro e, dal taglio 5, sotto la testata dello storico allenamenti (.history-commands); lo
-   stesso comando sugli storici di gare, record e infortuni resta com'e' finche' non passano dal mock
-   (taglio 8). */
+   Qui dentro e, dal taglio 5, sotto la testata dello storico allenamenti (.history-commands); dal
+   taglio 8 anche sotto quella degli storici di gare, infortuni e record. */
 .next-commands .manual-entry-open,
 .history-commands .manual-entry-open {
   padding: 8px 12px;
@@ -15515,6 +15524,53 @@ button.session-share {
    da disfare - il collegamento che lo riapre. */
 .injury-resolve .checkin-save-row { display: grid; gap: 6px; justify-items: center; }
 
+/* ---------- le righe di infortuni e record (taglio 8, mock 20 e 21, 27/09) ----------
+
+   Righe della casa, come i pasti di /diet: la X alta quanto la riga e larga 44, sorella del
+   collegamento, e il collegamento senza margine a destra - fra la cifra e il segno della X c'e' gia'
+   il vuoto del suo bersaglio. Ogni punto della riga risponde, e la colonna della X e' larga uguale su
+   ogni riga: i bordi destri delle cifre cadono nello stesso punto (Luca, 26/09: *«Cifre allineate»*). */
+.record-tile.injury-row > .record-open,
+.record-tile.pr-row > .record-open { padding-right: 0; }
+.record-tile.injury-row > .record-erase,
+.record-tile.pr-row > .record-erase { align-self: stretch; }
+.record-tile.injury-row > .record-erase .orb-x,
+.record-tile.pr-row > .record-erase .orb-x {
+  width: 44px;
+  height: auto;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  margin: 0;
+}
+/* La carta delle gare e degli infortuni tiene le righe a 6 punti dal bordo (il raggio della carta meno
+   quello della riga, come i pasti di /diet): a 360 la riga piccola di un infortunio guarito - «28 MAG →
+   17 LUG» e «guarito» - chiede 181 punti, e con il rientro di 18 la testa della riga ne aveva 162: le
+   date finivano coi puntini. Il pager ritrova il suo rientro. */
+.card.history-rows { padding: 6px; }
+.history-rows > .history-pager { margin: 10px 12px 6px; }
+
+/* La riga piccola di un infortunio in due pezzi: le date, che cedono, e in coda lo stato, che non cede
+   - «ancora aperto» e' quello che il coach guarda. */
+.injury-sub { display: flex; align-items: baseline; gap: .8em; }
+.injury-when { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.injury-state { flex: none; margin-left: auto; }
+.injury-healed .injury-state { color: var(--mut2); }
+/* La cifra: i giorni di un aperto nel colore dell'avviso, quelli di un guarito quieti. */
+.injury-open-row .injury-days { color: var(--warn); }
+.injury-healed .injury-days { color: var(--mut); }
+
+/* SENZA SCRIPT un foglio che il server manda aperto e' un pannello nel flusso (checkin.css), e qui sta
+   dentro alla sua riga: la riga va a capo e il pannello la prende intera, sotto il collegamento e la X.
+   La riga di una gara va gia' a capo (.event-row). */
+@media (scripting: none) {
+  .record-tile.injury-row,
+  .record-tile.pr-row { flex-wrap: wrap; }
+  .record-tile.race-row > dialog,
+  .record-tile.injury-row > dialog,
+  .record-tile.pr-row > dialog { flex: 1 0 100%; }
+}
+
 /*
   ---------- gambe pesanti prima di una corsa dura (HeavyLegs) ----------
 
@@ -15717,7 +15773,8 @@ input.weight-sheet-field {
 }
 .meal-row .record-sub > * { flex: none; }
 .meal-row .meal-source::before { content: "\00b7\00a0"; }
-.meal-row .record-time > small {
+.meal-row .record-time > small,
+.injury-row .record-time > small {
   margin-left: 2px;
   font-family: var(--cond);
   font-size: 11px;

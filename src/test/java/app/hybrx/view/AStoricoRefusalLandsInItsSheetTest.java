@@ -109,6 +109,28 @@ class AStoricoRefusalLandsInItsSheetTest {
                 .containsEntry("raceGone", Boolean.TRUE).doesNotContainKey("raceError");
     }
 
+    /**
+     * <b>Il risultato salvato dalla seconda pagina torna alla seconda pagina</b> (critica al piano, E5): il
+     * modulo non mandava il numero di pagina, e si tornava alla prima, dove la riga appena scritta non c'e'.
+     * Il modulo si legge dalla pagina resa e si manda cosi' com'e': i due lati, il campo e chi lo legge.
+     */
+    @Test
+    @DisplayName("un risultato salvato dalla seconda pagina torna alla seconda pagina, non in cima (E5)")
+    void aResultSavedOnPageTwoStaysOnPageTwo() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+        AthleteEvent last = null;
+        for (int day = 1; day <= app.hybrx.service.HistoryAndRecordsService.A_PAGE + 3; day++) {
+            last = storico.race("Gara " + day, day);
+        }
+        String page = storico.render(storico.get("/storico/gare", "p", "1", "risultato", last.getId().toString()));
+
+        HistoryPages.Form form = HistoryPages.Form.around(page, "/events/" + last.getId() + "/result")
+                .typing("hours", "1").typing("minutes", "47").typing("seconds", "0");
+        BodyPages.Answer saved = storico.post(form);
+
+        assertThat(saved.redirect()).isEqualTo("/storico/gare?p=1#elenco");
+    }
+
     @Test
     @DisplayName("sulla pagina del programma la frase della gara tolta si legge nella carta delle gare")
     void theProgrammePageSaysItToo() {

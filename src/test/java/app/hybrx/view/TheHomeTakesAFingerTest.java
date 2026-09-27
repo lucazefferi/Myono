@@ -45,13 +45,15 @@ class TheHomeTakesAFingerTest {
         assertThat(body(css, ".home-today .record-tile,\n.record-tile.event-row,\n.record-tile.agenda-row,"
                 + "\n.record-tile.plan-row,\n.record-tile.plan-way,\n.record-tile.history-tile,"
                 + "\n.record-tile.job-row,\n.record-tile.body-row,\n.record-tile.meal-row,"
-                + "\n.record-tile.conversation-row,\n.record-tile.memory-row"))
+                + "\n.record-tile.conversation-row,\n.record-tile.memory-row,\n.record-tile.injury-row,"
+                + "\n.record-tile.pr-row"))
                 .containsPattern("(?<![-\\w])padding:\\s*0\\s*;");
         assertThat(body(css, ".home-today .record-tile > .record-open,\n.record-tile.event-row > .record-open,"
                 + "\n.record-tile.agenda-row > .record-open,\n.record-tile.plan-way > .record-open,"
                 + "\n.record-tile.history-tile > .record-open,\n.record-tile.job-row > .record-open,"
                 + "\n.record-tile.body-row > .record-open,\n.record-tile.meal-row > .record-open,"
-                + "\n.record-tile.conversation-row > .record-open,\n.record-tile.memory-row > .record-open"))
+                + "\n.record-tile.conversation-row > .record-open,\n.record-tile.memory-row > .record-open,"
+                + "\n.record-tile.injury-row > .record-open,\n.record-tile.pr-row > .record-open"))
                 .containsPattern("(?<![-\\w])padding:\\s*12px")
                 .contains("align-self: stretch");
     }

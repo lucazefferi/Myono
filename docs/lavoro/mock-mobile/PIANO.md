@@ -19,7 +19,9 @@ di [`DA-FARE.md`](../DA-FARE.md).
 - **Il via per `main` è arrivato dopo il taglio 7.** Luca, 27/09: *«quando hai finito 7 fai merge»*. Finite le
   correzioni del 7 dopo le quattro verifiche - la suite e le IT verdi, i documenti - il ramo va su `main` con
   i tagli 1-7 e i difetti di produzione corretti lungo la strada (DA-FARE §23). I tagli 8, 9 e 10 ripartono da
-  `main`, su un ramo loro, con la stessa regola: su `main` quando Luca lo dice.
+  `main`, su un ramo loro, con la stessa regola: su `main` quando Luca lo dice. **Fatto il 27/09**: `ced9c9d` su
+  `main` alle 03:25 UTC, deploy Railway `870b221d` SUCCESS, nessuna migrazione (la CI di GitHub è caduta in tre
+  secondi senza partire, come dal 25/09). I tagli 8, 9 e 10 lavorano sul ramo e arrivano con un secondo merge.
 - **La copia di `main` di prima** è il ramo `backup/main-prima-della-grafica-2026-09-25` (commit
   `b1406e3`); le pagine di prima sono fotografate in
   [`docs/archivio/2026-09-25-pagine-prima-del-mock.md`](../../archivio/2026-09-25-pagine-prima-del-mock.md).
@@ -375,6 +377,19 @@ nella copia: tutte rosse, o verdi per la ragione giusta e scritta). Dopo queste 
 `WhatYouTypeWhileItAnswersStaysTest` e `TheCheckUpIsSentOnceTest` (i difetti). I modelli stanno in `CoachPages`
 (in `src/test`), con i controller veri.
 
+### Il taglio 8, storico e record, nel dettaglio
+
+Con il **metodo semplice** (Luca, 26/09): un piano, una critica sola accolta per intero, prima i difetti in un lavoro
+loro, poi il ridisegno. **I difetti** (DECISIONI 2026-09-27 (1)): il «+» dei record che mandava `value` due volte (un
+nuoto da 1500 m salvato 0,15 m: in produzione, e una query in lettura per Luca in DA-FARE §23), i rifiuti che aprivano
+il foglio sbagliato o sparivano (il risultato, la correzione, il record, l'infortunio), un numero illeggibile che
+cancellava il risultato salvato, «1.0» nelle ore della durata che era una pagina 404, le tre pagine in sola lettura
+senza script, la pagina persa dopo ogni salvataggio, due doppi tocchi che erano una pagina d'errore. **Il ridisegno**
+(2): le tre pagine con `.page-top` e il comando sotto, le gare con la riga di `/programma`, infortuni e record come
+righe della casa con la cifra a destra e la X alta quanto la riga, le cifre allineate, il carico con la virgola; le
+carte chiuse dei record restano. Le dieci domande del taglio (S8-D1…S8-D10), i Nuovi e le proposte non portate sono in
+DA-FARE §23.
+
 ## Cosa non fa questo piano
 
 - **Non porta su `main`.** La pull request è una decisione di Luca, dopo aver visto le pagine sul ramo.
@@ -392,6 +407,6 @@ nella copia: tutte rosse, o verdi per la ragione giusta e scritta). Dopo queste 
 | 4b | Tracker | **fatto** (26/09): DECISIONI 2026-09-26 (5), i difetti, (6), il ridisegno, e (7), la spunta persa trovata dalle verifiche |
 | 5 | Storico e attività | **fatto** (26/09): DECISIONI 2026-09-26 (8), i difetti, e (9), il ridisegno |
 | 6 | Corpo e cibo | **fatto** (26/09): DECISIONI 2026-09-26 (10), i difetti, e (11), il ridisegno |
-| 7 | Check-up e coach | **fatto** (26/09): DECISIONI 2026-09-26 (12), i difetti, e (13), il ridisegno; le correzioni dopo le verifiche il 27/09; poi su `main` (Luca, 27/09) |
-| 8 | Storico e record | il prossimo, da `main`, con il metodo semplice |
+| 7 | Check-up e coach | **fatto** (26/09): DECISIONI 2026-09-26 (12), i difetti, e (13), il ridisegno; le correzioni dopo le verifiche il 27/09; **su `main` e in produzione con i tagli 1-6 il 27/09** |
+| 8 | Storico e record | **fatto** (27/09) sul ramo, con il metodo semplice: DECISIONI 2026-09-27 (1), i difetti, e (2), il ridisegno; le verifiche indipendenti dopo; su `main` con il secondo merge |
 | 9–10 | il resto | da fare |

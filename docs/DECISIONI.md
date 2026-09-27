@@ -315,6 +315,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (9) — Lo storico, l'attività e l'importazione sono le pagine 09, 12, 13 e 26 del mock: la testata con una riga, le righe della casa, il nome come titolo, l'area da toccare
 - 2026-09-26 (11) — Corpo e cibo sono le pagine 14, 15 e 18 del mock: il monitor del cibo va su «Alimentazione», la home tiene una porta, tutto quello che si scrive si scrive in un foglio
 - 2026-09-26 (13) — Check-up e coach sono le pagine 02, 22, 23 e 24 del mock: la carta di oggi con cinque cerchi, i toni in due controlli, la chat senza tessera, le note come righe e i loro fogli
+- 2026-09-27 (2) — Storico e record sono le pagine 19, 20, 20b e 21 del mock: la testata con una riga, il comando sotto, le righe della casa con le cifre allineate
 
 ### Mobile e integrazioni
 
@@ -23035,3 +23036,74 @@ di Luca (la query in lettura per contarli è lì). Il doppio tocco su «Fissa la
 gare. Una correzione respinta su `/programma` cade ancora nel foglio d'aggiunta, e sullo storico la piega della
 correzione si riapre con i valori salvati e non con quelli scritti (R9: col `pattern` ci si arriva solo a mano). Lo
 strumento del coach che scrive «62.5 kg» non cambia qui.
+
+## 2026-09-27 (2) — Storico e record sono le pagine 19, 20, 20b e 21 del mock: la testata con una riga, il comando sotto, le righe della casa con le cifre allineate
+
+Il secondo passo del taglio 8, dopo i difetti della (1), con il metodo semplice: le tre pagine diventano le sorelle
+dello storico allenamenti (taglio 5) e della riga di una gara di `/programma` (tagli 1-2). Vince la richiesta
+scritta di Luca o Davide; dove non c'è, il default di `docs/lavoro/mock-mobile/PIANO.md`; dove non c'è nemmeno
+quello, il più conservativo - le dieci domande del taglio sono in DA-FARE §23 (S8-D1…S8-D10), con il default preso
+senza fermarsi.
+
+**Com'era, e ora** (misurato a 360 punti con i dati di Giulia, prima e dopo; `t8/` del lavoro).
+- **La testata era una carta** con il titolo e un paragrafo, e il comando stava in fondo, sotto l'elenco e il pager,
+  in maiuscolo («+ AGGIUNGI UNA GARA, EVENTO O OBIETTIVO» andava su due righe). Ora `.page-top` - il titolo che il
+  cassetto dà alla pagina e una riga - e sotto, nel flusso e in minuscolo, il comando (`.history-commands`, come lo
+  storico allenamenti): «Fissa una gara o un evento» (il nome che ha sulla home e su `/programma`: *«anziché "la gara
+  e i tuoi numeri" metti "fissa una gara o un evento"»*), «Aggiungi un infortunio», «Aggiungi un record a mano».
+- **Le gare sono la riga delle date** (`li.record-tile.event-row.race-row`): la casella del giorno con l'anno sotto
+  quando non è quest'anno, il nome, la riga piccola in pezzi - **il tipo sempre, per primo** (*«tag sopra "gara" o
+  "test" in piccolo»*: qui si mescolano), poi quanto è passato, il pezzo che cede per primo - e in coda il tempo, o
+  **«Com'è andata?»** dove il risultato manca (la metà *«o permettermi di inserirlo»*). La X sorella del collegamento,
+  44 per 44. *«Tutte le sezioni sotto storico e record devono avere quello stile»*: la riga è quella di `/programma`
+  scritta una seconda volta di proposito (sullo storico apre un foglio, dice sempre il tipo, e in coda chiede il
+  risultato: tre rami «storico» dentro al frammento della home), e `TheRaceRowIsTheCalendarRowTest` tiene le classi
+  in riga. Il punto che separa sta su «quanto è passato», non davanti al tipo: sulla home il tipo viene dopo, e
+  la stessa regola avrebbe scritto «· GARA» (critica al piano, R6).
+- **Gli infortuni sono righe con una cifra** (`.injury-row`): sotto il nome «da 13 SET» (aperto) o «28 MAG → 17 LUG»
+  (guarito; l'anno solo quando non è quello che si sa, e una volta sola), in coda lo stato - «ancora aperto»
+  nell'avviso, «guarito» grigio; mai «risolto» sulla riga di un aperto (*«quel risolto scritto lì non ha senso»*). A
+  destra **i giorni**: da quanti è cominciato l'aperto, nel colore dell'avviso; quanto è durato il guarito, quieto
+  (`AthleteInjury.days`, in Java con il giorno dell'atleta; un inizio nel futuro conta zero, R2).
+- **I record restano nelle carte chiuse** (*«Tutte le card dei record devono essere compresse di default»* vince sui
+  segmenti del mock), con righe della casa (`.pr-row`) e **il carico con la virgola**, «16,5 kg» e non «16.5 kg»
+  (Luca, 26/09: *«virgola ok»*; `RecordRow.valueFor`), anche nel campo del foglio (`RecordMine.typedFor`). Lo
+  strumento del coach legge ancora `value()`, con il punto: lì il numero va al modello e non a una persona.
+- **Il bersaglio è la riga intera**: il margine sta sul collegamento e non sulla tessera, la X è alta quanto la
+  riga e larga 44 (era 34 per 30). Col dito vero (CDP) 44 righe per 21 punti ciascuna, a 360 e a 390, con e senza
+  script: **nessun punto morto**.
+- **Le cifre allineate** (Luca, 26/09: *«Cifre allineate»*): la colonna della X è larga uguale su ogni riga, e il
+  collegamento non tiene margine a destra: il bordo destro della cifra cade a 45 punti dal bordo della riga su ogni
+  infortunio e ogni record, a 43 su ogni gara (misurato; `TheStoricoTakesAFingerTest` lo chiede alla cascata).
+- **I nomi**: a 360 punti 210 per le gare (erano 109, «Mezza di B…»), 186 per gli infortuni (89), 155-162 per i
+  record (137); a 390 240, 216, 185-192. Le carte delle gare e degli infortuni tengono le righe a 6 punti dal bordo,
+  come i pasti di `/diet`: con il rientro di 18, la riga piccola di un guarito («28 MAG → 17 LUG» e «guarito», 181
+  punti) finiva coi puntini. Un nome lungo si taglia ancora con i puntini («Fastidio al ginocch…» a 360): toccando,
+  il foglio ha il nome intero.
+- **Senza script** il foglio che il server manda aperto prende la riga intera, sotto il collegamento e la X; arriva
+  sotto la barra in alto (la X a 105-149 punti), la sua X torna all'elenco, e ricaricando non si riapre.
+- **I colori sono solo gettoni**: nelle sette tavolozze e nei due temi, il contrasto peggiore dei segni della riga
+  («Com'è andata?», il tipo, i giorni, lo stato, la cifra, la X, il comando) è 4,8.
+
+**Nuovi del mock, non portati** (DA-FARE §23): il passo sotto il tempo di una gara, la riga del coach sotto
+l'infortunio aperto (una chiamata al modello), «È già passato» e la data di guarigione nel foglio d'aggiunta (20b), il
+record più recente in evidenza con lo scarto dal precedente (l'app non lo conserva), la riga della distanza che manca.
+**Proposte del disegno non portate**, per una richiesta scritta o un default: le gare per anno (la casella porta
+l'anno), «In programma» in fondo alle gare, i segmenti dei record, il `+` in alto, il tempo grande a destra sulla riga
+di una gara, il segno a sinistra su infortuni e record (toglie 48 punti al nome a 360; il cerotto non c'è fra le
+icone), l'infortunio aperto in una carta sua in cima, i titoli corti con l'occhiello «Storico», eliminare solo nel
+foglio (la X resta sulla riga: *«stesse logiche di penna X e + anche in storico allenamenti, gare e test»*).
+
+**Le prove**, viste rosse sul codice dei soli difetti (il registro è `record-rosso.log` del lavoro, 11 casi, 10 rossi):
+`TheStoricoRowsTest` (le tre pagine rese con i controller veri: la testata, il comando, le righe, i giorni, la
+virgola), `TheRaceRowIsTheCalendarRowTest`, `TheStoricoTakesAFingerTest` (dalla cascata: il margine, la X, le cifre, la
+carta a 6, il punto, i colori a gettoni, il foglio senza script). Riscritte con la ragione nuova: `TheHomeTakesAFingerTest`
+(il gruppo delle righe senza margine cresce di due), `TheDatesTheyMarkedTest` (il comando dice «Fissa una gara o un
+evento»), `TheHistoryAndRecordsPagesRenderTest` e `ARecordOpensInASheetTest` (le classi delle righe nuove).
+
+**Le mutazioni** (diciassette, in una copia: le dodici del piano più E1, E3, E5 due volte, E7 e il punto della riga),
+tutte rosse, ma tre solo dopo aver corretto le prove - ed è il motivo per cui si fanno. Il `pattern` del carico
+cambiato nel solo foglio «+» passava: la prova cercava la forma **una volta sulla pagina intera**, e la trovava nel
+foglio della panca; ora ogni campo `load` e `metres` porta la sua, e si contano. E il numero di pagina tolto dal
+modulo del risultato, o ignorato al salvataggio, passava tutte e due: nessuna prova salvava un risultato dalla
+seconda pagina. `aResultSavedOnPageTwoStaysOnPageTwo` legge il modulo dalla pagina resa e lo manda com'è.

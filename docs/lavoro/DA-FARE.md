@@ -1006,12 +1006,14 @@ del quarto, le schede (4a), lo stesso giorno** (sotto), **e la seconda metà, il
 giorno** (sotto: prima i difetti, poi il ridisegno), **e il quinto, lo storico e le attività, lo stesso
 giorno** (sotto, anche lui in due passi), **e il sesto, corpo e cibo, lo stesso giorno** (sotto, in due
 passi), **e il settimo, check-up e coach, lo stesso giorno** (sotto, in due passi: DECISIONI 2026-09-26 (12) e
-(13)), **con le correzioni dopo le quattro verifiche il 27/09** («Dopo le verifiche» in tutte e due). **Il ramo va su
-`main` dopo il 7** (Luca, 27/09: *«quando hai finito 7 fai merge»*). Prossimo: storico e record (8), da `main`, con
-il metodo semplice; il 9 (account) semplice anche lui, il 10 (l'ingresso) con il metodo completo (PIANO).
+(13)), **con le correzioni dopo le quattro verifiche il 27/09** («Dopo le verifiche» in tutte e due). **I tagli 1-7
+sono su `main` e in produzione dal 27/09** (Luca, 27/09: *«quando hai finito 7 fai merge»*; `ced9c9d`, deploy
+`870b221d` SUCCESS). **L'ottavo, storico e record, è fatto il 27/09 sul ramo** (sotto, in due passi: DECISIONI
+2026-09-27 (1) e (2)), con il metodo semplice; le verifiche indipendenti vengono dopo. Il 9 (account) semplice anche
+lui, il 10 (l'ingresso) con il metodo completo (PIANO); 8, 9 e 10 arrivano su `main` con un secondo merge.
 
-**Difetti di produzione corretti sul ramo, che arrivano su `main` con il taglio 7** (Luca, 26/09: *«no per ora
-non portare su main»*; 27/09: *«quando hai finito 7 fai merge»*): la spunta di una serie persa se si tocca subito dopo aver scritto il carico
+**Difetti di produzione corretti sul ramo, in produzione dal 27/09** (Luca, 26/09: *«no per ora
+non portare su main»*; 27/09: *«quando hai finito 7 fai merge»*; su `main` con i tagli 1-7, deploy `870b221d`): la spunta di una serie persa se si tocca subito dopo aver scritto il carico
 (DECISIONI 2026-09-26 (7)); «62,5» che diventa 625 nei carichi e «1,5» che diventa 15 nel recupero
 (5), (7); «62,5» che diventa 625 nel peso e nel peso target, e «12,5» km che diventano 125 (10); il pasto
 della scheda alimentare perso fra due modifiche nello stesso istante (10); un carico cancellato da un valore
@@ -1023,7 +1025,10 @@ scaduta che pagava il modello; «Nuova conversazione» che riapriva l'ultima; la
 testo; il check-up che rileggeva e ripagava le stesse parole (12); dopo le verifiche del 7 (27/09), «Salva» su una
 nota non cambiata o d'altri che pagava un embedding e una domanda, la didascalia di una foto senza tetto, la foto
 senza testo che pagava una lettura delle note (12), e la carta «Nuove note» della home (13).
-Se non si fa: ognuno resta in produzione finché il ramo non arriva su `main`. In lista il 25/09 con la
+**Sul ramo, e non ancora su `main`, quelli del taglio 8** (DECISIONI 2026-09-27 (1)): il «+» dei record che salvava un
+nuoto da 1500 m come 0,15 m e perdeva un carico con i decimali, il risultato di una gara cancellato da un numero
+illeggibile, «1.0» nelle ore della durata che era una pagina 404, i due doppi tocchi che erano una pagina d'errore.
+Se non si fa: restano in produzione finché il secondo merge non arriva su `main`. In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
 mi piace molto»*, e subito dopo il mock di tutta l'applicazione, *«più user friendly, gradevole
@@ -1095,9 +1100,8 @@ ora rilegge dalla riga. Il perché in `docs/DECISIONI.md`, 2026-09-25 (28).
 - **«Preparala» con un blocco aperto.** L'offerta compare anche a chi ha già un programma in corso, e
   porta a una pagina dove il foglio non ha i passi del programma. *Se non si fa:* un tocco che non
   porta dove promette.
-- **Le parole dello storico.** La home dice «Fissa una gara o un evento» dal 26/09; lo storico gare
-  dice ancora «Aggiungi una gara, evento o obiettivo». *Se non si fa:* due nomi per la stessa cosa,
-  finché lo storico non passa dal mock (taglio 8).
+- ~~**Le parole dello storico.**~~ Chiusa il 27/09 (taglio 8): lo storico gare dice «Fissa una gara o un
+  evento», come la home e `/programma`. DECISIONI 2026-09-27 (2).
 - ~~**La riga di un piano, a 360 e anche a 390 punti.**~~ Fatto il 25/09 come nel mock (Luca: *«ok
   come nel mock»*): la data e il conto nella riga piccola, lo stato a destra. DECISIONI 2026-09-25
   (28), in fondo.
@@ -1421,9 +1425,11 @@ da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche
   il segno del coach, la barra e il punto. Resta il foglio della scheda.)
 - **I record della palestra scrivono «62.5 kg»** (`GymRecord.loadAsWritten`, `RecordMeasure.format`)
   mentre la scheda, il tracker e il trend scrivono «62,5»: la riga di un record la scrive il servizio
-  senza una lingua, e va anche allo strumento del coach. Va fatto con la pagina dei record (taglio 8),
-  portando la lingua fino al servizio. *Se non si fa:* sulla pagina dei record un carico con i decimali
-  ha il punto.
+  senza una lingua, e va anche allo strumento del coach. **Sulla pagina dei record fatto il 27/09** (taglio 8,
+  `RecordRow.valueFor`, «16,5 kg», anche nel campo del foglio). **Resta lo strumento del coach**, che legge
+  `value()` con il punto, di proposito: lì il numero va al modello e non a una persona, e una virgola sarebbe un
+  separatore d'elenco. *Se non si fa:* nessuno lo vede; se un giorno il coach ricopia il numero in una risposta,
+  lo scrive col punto.
 - **«Trend carichi» senza script non si vede** (è un `hx-get` senza indirizzo). La pagina del trend
   senza script vorrebbe dire un indirizzo che la rende intera. *Se non si fa:* senza script il trend
   di un esercizio non si legge da nessuna parte.
@@ -1503,8 +1509,8 @@ i difetti della (8), un'altra cosa.
   chi ha già allenamenti va alle schede dal cassetto.
 - **S5-D6, «Elimina attività» quieto, in fondo** (il README del mock lo vuole rosso, nel `⋯`): scelto come la
   seduta finita del 4b. *Se non si fa:* resta così.
-- **S5-D7, lo storico prima dei suoi fratelli di «Storico e record»**: fino al taglio 8 gare, record e infortuni
-  hanno il disegno di prima (e il «+» maiuscolo). *Se non si fa:* il gruppo ha due disegni.
+- ~~**S5-D7, lo storico prima dei suoi fratelli di «Storico e record»**~~: chiusa il 27/09, il taglio 8 porta gare,
+  record e infortuni allo stesso disegno (DECISIONI 2026-09-27 (2)).
 - ~~**S5-D8, il record nella riga piccola dello storico.**~~ Chiusa dopo le verifiche (26/09): dopo il giorno e
   l'ora, «RECORD 10K» a 360 e a 390 non ci stava mai, e sul telefono lo storico non mostrava nessun record
   (la frase «si legge aprendo l'allenamento» era falsa: la pagina non lo mostrava). Ora sulla riga con un
@@ -1860,6 +1866,44 @@ produzione.**
 - **Una correzione respinta sullo storico riapre la piega con i valori salvati**, non con quelli scritti
   (critica, R9): `eventEdit` rilegge la riga. Col `pattern` sul nome e sulla durata ci si arriva solo scrivendo
   la richiesta a mano. *Se non si fa:* in quel caso raro la frase è giusta e i campi tornano com'erano.
+
+**In lista dopo il ridisegno dello storico e dei record (8, 27/09)**: le domande del taglio, con il default preso senza
+fermarsi (DECISIONI 2026-09-27 (2)), e i Nuovi del mock. Ognuna con il «se non si fa».
+- **S8-D1, la riga di una gara come `/programma`** (il tempo in coda alla riga piccola) o come il mock (il tempo grande
+  a destra e il passo sotto). Come `/programma`: *«il box deve essere identico»*, *«tutte le sezioni sotto storico e
+  record devono avere quello stile»*. *Se non si fa:* il tempo sta in coda, a 13 punti, non grande a destra.
+- **S8-D2, «Com'è andata?» anche sulla riga di `/programma`** al posto di «senza tempo». No: il taglio non tocca la
+  riga di `/programma`. *Se non si fa:* le due pagine dicono la stessa mancanza con due parole.
+- **S8-D3, il segno da 40 a sinistra** su infortuni (un cerotto, una spunta) e record (la distanza). No: toglie 48
+  punti al nome a 360, e il cerotto non c'è fra le icone. *Se non si fa:* le righe di infortuni e record non hanno un
+  segno, quelle delle gare hanno la casella del giorno.
+- **S8-D4, l'infortunio aperto in cima, in una carta sua** (il mock). No: l'ordine resta per data (la query non
+  cambia), e l'aperto si riconosce dalla coda e dalla cifra nell'avviso. *Se non si fa:* con molti guariti recenti,
+  l'aperto può stare a metà elenco.
+- **S8-D5, il foglio d'aggiunta dello storico con i soli Gara e Test.** No: tutti i tipi; quello che lo storico non
+  mostra (futuro, oggi, un intervento) va su `/programma` con l'offerta. *Se non si fa:* dallo storico si può segnare
+  un intervento, che finisce su un'altra pagina.
+- **S8-D6, un giorno d'inizio o di guarigione nel futuro.** Resta accettato, come prima; un inizio nel futuro conta
+  zero giorni sulla riga. *Se non si fa:* un infortunio segnato «da domani» è aperto da oggi per il coach.
+- **S8-D7, la X-collegamento e il parametro tolto anche sui fogli di `/programma`** (`?aggiungi`, `?evento`). Non
+  qui: è la voce «I fogli aperti dal server su `/programma`» del taglio 3. *Se non si fa:* senza script su
+  `/programma` quel foglio non si chiude.
+- **S8-D8, una riga a mano per nome e area, con l'indice unico e i doppioni tolti**: la voce D9 qui sopra, per Luca.
+- **S8-D9, la conferma della X senza script.** Resta la voce di tutta l'app («La X senza script cancella senza
+  chiedere»).
+- **S8-D10, i titoli corti del mock** («Gare e test», «Infortuni», «Record») con l'occhiello «Storico». No: i nomi
+  del cassetto, come «Storico allenamenti» nel taglio 5. *Se non si fa:* i titoli lunghi di sempre.
+- **I Nuovi del mock, non portati**: il passo sotto il tempo di una gara (un conto nuovo, dal tempo e dai km); la riga
+  del coach sotto l'infortunio aperto (una chiamata al modello per pagina: da decidere con il suo costo); «È già
+  passato» e la data di guarigione nel foglio d'aggiunta (20b); il record più recente in evidenza con lo scarto dal
+  precedente (l'app non conserva il record di prima); la riga della distanza che manca («La prima: Verona»). *Se non
+  si fa:* le pagine dicono quello che dicevano, nel disegno nuovo.
+- **Le proposte del disegno non portate**: le gare per anno (la casella porta l'anno), «In programma» in fondo alle
+  gare, i segmenti dei record (vince *«compresse di default»*), il `+` in alto (il default del piano: il comando sotto
+  la testata), eliminare solo nel foglio (la X resta sulla riga). *Se non si fa:* restano le forme di oggi.
+- **Un infortunio guarito a cavallo di due anni** a 360 punti: «28 DIC 2025 → 17 GEN» ci sta, ma due date di un altro
+  anno e «guarito» chiedono circa 200 punti su 186, e le date finiscono coi puntini (l'anno è scritto una volta sola).
+  *Se non si fa:* in quel caso la riga piccola si taglia; il foglio ha le date intere.
 
 ---
 

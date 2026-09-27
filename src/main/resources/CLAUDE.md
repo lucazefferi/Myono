@@ -128,6 +128,15 @@ mandare a capo.
   di «Modifica» la mostra in una casella); e **la riga piccola va a capo** (`.memory-row-sub`, `flex-wrap: wrap`):
   a 360 «Modifica» scende sotto la data invece di accorciare il contenuto, perche' li' non c'e' niente da
   accorciare - la data e la fonte sono gia' corte (verifica delle regole del taglio 7, M8, 27/09).
+- **Lo storico di gare, infortuni e record e' allineato dal 27/09** (taglio 8). **La gara e' la riga delle
+  date** (`.record-tile.event-row.race-row`, la stessa di home e `/programma`) con una differenza scritta:
+  **il tipo viene per primo, sempre**, e il punto passa su «quanto e' passato» (`.race-row`), perche' e' il
+  pezzo che cede; in coda il tempo o «Com'e' andata?». **L'infortunio e il record sono righe come quelle
+  dei pasti** (`.injury-row`, `.pr-row`): il margine sul collegamento e non sulla tessera, la X larga 44 e
+  **alta quanto la riga**, la cifra (i giorni, il valore) a destra nello stesso punto su ogni riga. Le carte
+  di gare e infortuni hanno sei punti di margine (`.card.history-rows`): a 360 con dodici le date di un
+  infortunio finivano nei puntini. L'infortunio dice le date e lo stato nella riga piccola, l'anno una volta
+  sola, e mai «risolto» su un aperto. `TheStoricoTakesAFingerTest` fa i conti dalla cascata, con e senza script.
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno

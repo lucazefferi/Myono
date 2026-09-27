@@ -27,12 +27,12 @@
 <body>
 
 <!--/*
-  ---------- il «+» dello storico, e il foglio sotto ----------
+  ---------- il comando dello storico, e il foglio sotto ----------
 
-  STESSA FORMA DEL RIQUADRO SOPRA, di proposito: un bottone che apre il foglio dal basso, quello del
-  check-up. I due riquadri fanno la stessa cosa - scrivere a mano qualcosa che nessun dispositivo ha
-  registrato - e due comandi vicini che si comportano in modo diverso sono due comandi da imparare
-  invece di uno.
+  «Fissa una gara o un evento», lo stesso comando della home e di «Gare, eventi e obiettivi», con lo
+  stesso foglio: "stesse logiche di penna X e + anche in storico allenamenti, gare e test". Dal taglio 8
+  (27/09) sta sotto la testata dello storico, nel flusso, come «Inserisci attivita' manualmente» sullo
+  storico allenamenti (.history-commands): diceva «Aggiungi una gara, evento o obiettivo», e stava in fondo.
 
   Lo usa solo /storico/gare: sulla pagina delle gare il comando e' il bottone sotto il titolo, e il
   foglio lo include la pagina.
@@ -46,7 +46,7 @@
     <a class="manual-entry-open" th:href="@{/storico/gare(aggiungi=true)} + '#event-sheet'"
        data-sheet-open="event-sheet">
         <span class="manual-entry-plus" aria-hidden="true">+</span>
-        <span th:text="#{event.open}">Add a race or an event</span>
+        <span th:text="#{programme.setup.heading}">Mark a race or an event</span>
     </a>
 </div>
 

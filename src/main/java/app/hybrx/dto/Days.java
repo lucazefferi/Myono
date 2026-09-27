@@ -51,4 +51,16 @@ public final class Days {
     public static String month(LocalDate day, Locale locale) {
         return MONTH.withLocale(locale).format(day).replace(".", "").toUpperCase(locale);
     }
+
+    /**
+     * «13 SET», e con l'anno solo quando non è quello del giorno di riferimento - oggi, o l'altra data di un
+     * intervallo: «28 MAG 2025». La riga piccola di un infortunio (taglio 8) ha due date e poco spazio a 360
+     * punti; l'anno che si sa già non dice niente.
+     */
+    public static String shortLabel(LocalDate day, LocalDate today, Locale locale) {
+        if (day == null) {
+            return null;
+        }
+        return day.getYear() == today.getYear() ? number(day) + " " + month(day, locale) : label(day, locale);
+    }
 }

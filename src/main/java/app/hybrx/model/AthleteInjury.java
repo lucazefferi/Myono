@@ -73,6 +73,19 @@ public class AthleteInjury {
         this.resolvedOn = when == null || when.isBefore(startedOn) ? null : when;
     }
 
+    /**
+     * I giorni da contare sulla riga (taglio 8): per un infortunio aperto da quanti giorni è cominciato,
+     * per uno guarito quanto è durato. Il conto in Java, come ogni numero derivato, con il giorno
+     * dell'atleta che arriva da fuori.
+     *
+     * <p>Un inizio nel futuro - accettato di proposito, S8-D6 - conta zero e non un numero sotto zero: un
+     * conto negativo sulla riga direbbe una cosa che non vuol dire niente (critica al piano, R2).
+     */
+    public long days(LocalDate today) {
+        LocalDate end = resolvedOn != null ? resolvedOn : today;
+        return Math.max(0, java.time.temporal.ChronoUnit.DAYS.between(startedOn, end));
+    }
+
     public boolean isResolved() {
         return resolvedOn != null;
     }

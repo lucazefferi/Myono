@@ -26,10 +26,15 @@ import java.time.LocalDate;
  * @param numberForOrder il numero <b>com'è</b>, per metterle in fila: <i>«valori ordinati dal più
  *     piccolo al più grande, sempre»</i>. Serve perché {@code value} è già scritto — «140 kg»,
  *     «1:12:40» — e ordinare quelle stringhe metterebbe 12,5 kg dopo 110. La conversione si fa una
- *     volta, dove il numero è ancora un numero
+ *     volta, dove il numero è ancora un numero. Per un carico e una distanza è anche il numero mostrato
+ *     (il migliore, da qualunque parte venga); per la corsa sono i metri della distanza, e il tempo sta in
+ *     {@code value}
+ * @param measure che genere di numero è il valore mostrato: dice a {@link #valueFor} se c'è una virgola
+ *     da scrivere nella lingua dell'atleta
  */
 public record RecordRow(String labelKey, String label, String value, LocalDate when,
-        String source, RecordMine mine, java.math.BigDecimal numberForOrder) {
+        String source, RecordMine mine, java.math.BigDecimal numberForOrder,
+        app.hybrx.model.RecordMeasure measure) {
 
     /**
      * Il nome con cui questa riga si riconosce: quello scritto, o l'id della distanza canonica.
@@ -64,6 +69,23 @@ public record RecordRow(String labelKey, String label, String value, LocalDate w
      */
     public boolean minePassed() {
         return mine != null && !isMine();
+    }
+
+    /**
+     * Il valore come si legge sulla pagina, nella lingua dell'atleta: «16,5 kg» e non «16.5 kg»; un tempo
+     * resta «1:12:40» (taglio 8, 27/09: Luca, 26/09, <i>«virgola ok»</i>).
+     *
+     * <p>{@link #value} resta com'è, con il punto e senza lingua: lo legge lo strumento del coach
+     * ({@code CoachLongView}), dove il numero va al modello e non a una persona, e dove una virgola
+     * sarebbe un separatore di elenco. La forma della lingua è quella del tracker e della scheda
+     * ({@code SetDescription.kg}).
+     */
+    public String valueFor(java.util.Locale locale) {
+        if (measure == null || measure == app.hybrx.model.RecordMeasure.TIME || numberForOrder == null) {
+            return value;
+        }
+        return SetDescription.kg(numberForOrder, locale)
+                + (measure == app.hybrx.model.RecordMeasure.LOAD ? " kg" : " m");
     }
 
     /** «4 MAG 2026», nella lingua dell'atleta — mai {@code #temporals}, che stampa nel fuso del server. */

@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <!--
-  Lo storico degli infortuni: cosa, da quando, e da quando e' passato.
+  Lo storico degli infortuni: cosa, da quando, e da quando e' passato (mock 20 e 20b, taglio 8 del 27/09).
 
-  LA STESSA TESSERA DEI RECORD, perche' e' la stessa cosa: una voce di uno storico. Nome su una
-  riga, la data sotto a sinistra, lo stato a destra, la X in fondo - e toccandola si apre dal basso
-  il foglio del check-up, con dentro quello che si puo' cambiare. *"Tutte le sezioni sotto storico e
-  record devono avere quello stile."*
+  LA RIGA DELLA CASA, come lo storico allenamenti e le gare: il nome su una riga, sotto la riga piccola
+  con le date e in coda lo stato, a destra la cifra - i giorni da quando e' cominciato, o quanto e'
+  durato -, la X sorella del collegamento. Toccandola si apre dal basso il foglio del check-up, con dentro
+  quello che si puo' cambiare. *"Tutte le sezioni sotto storico e record devono avere quello stile."*
+  Niente segno a sinistra (S8-D3: toglierebbe 48 punti al nome a 360, e il cerotto non c'e' fra le
+  icone), e l'aperto non sta in una carta sua in cima (S8-D4): si riconosce dalla coda e dalla cifra
+  nel colore dell'avviso.
 
   RISOLTO E' UNA DATA E NON UNA SPUNTA. La spunta direbbe "adesso sta bene" e perderebbe QUANDO e'
   guarito, che e' esattamente il numero che serve per sapere quanto e' durato e quanto tempo e'
@@ -25,45 +28,76 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
-    <div class="card">
+    <!--/* La testata fuori da ogni carta, come lo storico allenamenti (.page-top). La frase dei dieci
+         aperti non sta piu' qui: sta dentro al foglio da cui si e' partiti, che torna aperto con quello
+         che si era scritto (taglio 8, D5). */-->
+    <header class="page-top">
         <h1 class="page-title" th:text="#{injuries.page.title}">Injuries</h1>
         <p class="muted" th:text="#{injuries.page.intro}">
             What hurt, since when, and whether it has passed.
         </p>
-        <!--/* Qui stava la frase dei dieci aperti (25/09). Adesso sta dentro al foglio da cui si e'
-             partiti, che torna aperto con quello che si era scritto: in cima alla pagina, con il
-             foglio chiuso e i campi vuoti, si leggeva dopo aver perso tutto (taglio 8, D5). */-->
+    </header>
+
+    <!--/* «Aggiungi un infortunio» sotto la testata, nel flusso e in minuscolo, come il comando dello
+         storico allenamenti; stava in fondo, sotto l'elenco. Un collegamento a ?aggiungi: senza script
+         il server manda il foglio aperto (D3). */-->
+    <div class="history-commands">
+        <div class="manual-entry">
+            <a class="manual-entry-open" th:href="@{/storico/infortuni(aggiungi=true)} + '#inj-add'"
+               data-sheet-open="inj-add">
+                <span class="manual-entry-plus" aria-hidden="true">+</span>
+                <span th:text="#{injuries.add.open}">Add an injury</span>
+            </a>
+        </div>
     </div>
 
-    <div class="card" id="elenco" th:if="${!#lists.isEmpty(injuries)}">
+    <!--/* La carta tiene le righe a 6 punti dal bordo, come i pasti di /diet: a 360 la riga piccola di un
+         infortunio guarito, «28 MAG → 17 LUG» e «guarito», chiede 181 punti, e con il rientro di 18 ne
+         aveva 162 - le date finivano coi puntini. */-->
+    <div class="card history-rows" id="elenco" th:if="${!#lists.isEmpty(injuries)}">
         <ul class="record-list">
             <!--/* Il foglio si chiama con l'id dell'infortunio: un rifiuto torna al foglio di QUELLO
                  (?infortunio=<id>), e l'ancora dell'indirizzo lo nomina. */-->
-            <li class="record-tile injury" th:each="hurt : ${injuries}"
-                th:classappend="${hurt.isResolved()} ? 'injury-healed' : ''"
+            <li class="record-tile injury-row" th:each="hurt : ${injuries}"
+                th:classappend="${hurt.isResolved()} ? 'injury-healed' : 'injury-open-row'"
                 th:with="foglio='inj-' + ${hurt.getId()}, apre=${openSheet == 'inj-' + hurt.getId()},
-                         typed=${injuryTyped != null and injuryTyped.isFor(hurt.getId())} ? ${injuryTyped} : null">
+                         typed=${injuryTyped != null and injuryTyped.isFor(hurt.getId())} ? ${injuryTyped} : null,
+                         dal=${T(app.hybrx.dto.Days).shortLabel(hurt.getStartedOn(), today, #locale)}">
 
-                <!--/* Il bersaglio e' la tessera intera, come sui record: un'icona da venti pixel
-                     e' il modo di mancare il comando. Un collegamento e non un bottone (taglio 8,
-                     D3): senza script il server manda aperto il foglio di ?infortunio=. */-->
+                <!--/* Il bersaglio e' la riga intera: il margine interno sta sul collegamento. Un
+                     collegamento e non un bottone (taglio 8, D3): senza script il server manda aperto
+                     il foglio di ?infortunio=. */-->
                 <a class="record-open" th:attr="data-sheet-open=${foglio}"
                    th:href="@{/storico/infortuni(infortunio=${hurt.getId()}, p=${page})} + '#' + ${foglio}">
                     <span class="record-head">
                         <span class="record-what injury-name"
                               th:text="${hurt.getName()}">Soleo destro</span>
-                        <span class="record-sub"
-                              th:text="#{injuries.since(${T(app.hybrx.dto.Days)
-                                        .label(hurt.getStartedOn(), #locale)})}">da 4 MAG 2026</span>
+                        <!--/* La riga piccola in pezzi: le date, che cedono intere, e in coda lo stato,
+                             che non cede. Sull'aperto «da 13 SET», su un guarito «28 MAG → 17 LUG»
+                             (l'anno solo quando non e' quest'anno). Sulla riga di un aperto la parola
+                             «risolto» non c'e' mai: *"quel risolto scritto li' non ha senso"*. */-->
+                        <span class="record-sub injury-sub">
+                            <span class="injury-when" th:unless="${hurt.isResolved()}"
+                                  th:text="#{injuries.since(${dal})}">da 13 SET</span>
+                            <!--/* Il primo giorno senza l'anno quando e' quello del secondo: «28 MAG → 17 LUG
+                                 2025», non l'anno due volte. */-->
+                            <span class="injury-when" th:if="${hurt.isResolved()}"
+                                  th:with="da=${T(app.hybrx.dto.Days).shortLabel(hurt.getStartedOn(), hurt.getResolvedOn(), #locale)},
+                                           al=${T(app.hybrx.dto.Days).shortLabel(hurt.getResolvedOn(), today, #locale)}"
+                                  th:text="#{injuries.span(${da}, ${al})}">28 MAG → 17 LUG</span>
+                            <span class="injury-state injury-open" th:unless="${hurt.isResolved()}"
+                                  th:text="#{injuries.stillOpen}">still open</span>
+                            <span class="injury-state" th:if="${hurt.isResolved()}"
+                                  th:text="#{injuries.healed}">healed</span>
+                        </span>
                     </span>
-                    <!--/* Lo stato dove sugli altri storici sta il numero: e' l'unica cosa che
-                         questa riga ha da dire in elenco, ed e' quella che il coach guarda. Su una
-                         riga sola, come tutto il resto della tessera: la data della guarigione sta
-                         nel foglio, dove c'e' anche il campo che la corregge. */-->
-                    <span class="record-state injury-open" th:unless="${hurt.isResolved()}"
-                          th:text="#{injuries.stillOpen}">still open</span>
-                    <span class="record-state" th:if="${hurt.isResolved()}"
-                          th:text="#{injuries.healed}">healed</span>
+                    <!--/* La cifra: da quanti giorni (aperto) o quanto e' durato (guarito), contata in
+                         Java (AthleteInjury.days) con il giorno dell'atleta. La parola piccola accanto,
+                         come i grammi di un pasto. */-->
+                    <span class="record-time injury-days"
+                          th:with="giorni=${hurt.days(today)}">
+                        <th:block th:text="${giorni}">12</th:block><small th:text="#{injuries.days(${giorni})}">giorni</small>
+                    </span>
                 </a>
 
                 <form class="record-erase" method="post"
@@ -71,6 +105,8 @@
                     <input type="hidden" name="p" th:value="${page}">
                     <button class="orb-x" type="submit"
                             th:attr="data-confirm=#{injuries.drop.confirm(${hurt.getName()})},
+                                     data-confirm-yes=#{injuries.drop.confirm.yes},
+                                     data-confirm-no=#{injuries.drop.confirm.no},
                                      aria-label=#{injuries.drop}">
                         <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                     </button>
@@ -163,16 +199,8 @@
         </th:block>
     </div>
 
-    <!--/* Aggiungerne uno: lo stesso foglio dal basso dei record, vuoto. Un collegamento a ?aggiungi:
-         senza script il server manda il foglio aperto (taglio 8, D3). */-->
-    <div class="card manual-entry">
-        <a class="manual-entry-open" th:href="@{/storico/infortuni(aggiungi=true)} + '#inj-add'"
-           data-sheet-open="inj-add">
-            <span class="manual-entry-plus" aria-hidden="true">+</span>
-            <span th:text="#{injuries.add.open}">Add an injury</span>
-        </a>
-    </div>
-
+    <!--/* Aggiungerne uno: lo stesso foglio dal basso dei record, vuoto. Lo apre il comando sotto la
+         testata. */-->
     <dialog class="checkin-dialog" id="inj-add"
             th:with="apre=${openSheet == 'inj-add'},
                      typed=${injuryTyped != null and injuryTyped.isForTheNewOne()} ? ${injuryTyped} : null"
@@ -226,7 +254,7 @@
         </form>
     </dialog>
 
-    <!--/* Vuoto: la cosa da fare e' il riquadro qui sopra, che apre il foglio. */-->
+    <!--/* Vuoto: la cosa da fare e' il comando sotto la testata, che apre il foglio. */-->
     <p class="card muted" th:if="${#lists.isEmpty(injuries)}"
        th:text="#{injuries.empty}">Nothing here yet.</p>
 </main>

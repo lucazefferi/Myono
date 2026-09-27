@@ -153,7 +153,8 @@ class ARecordOpensInASheetTest {
     @DisplayName("sulla tessera ci sono il nome, il numero e la X: non un + e non una data")
     void theTileCarriesNameNumberAndTheX() throws IOException {
         String markup = withoutComments(read(PAGE));
-        String tessera = markup.substring(markup.indexOf("<li class=\"record-tile\""),
+        // Dal taglio 8 la tessera e' una riga della casa, con la sua classe (pr-row).
+        String tessera = markup.substring(markup.indexOf("<li class=\"record-tile pr-row\""),
                 markup.indexOf("<dialog"));
 
         assertThat(tessera)

@@ -323,6 +323,8 @@ public class HistoryController {
         }
         model.addAttribute("injuries", rows);
         pager(model, wanted, history.injuryCount(userId));
+        // Il giorno dell'atleta, letto una volta: i giorni sulla riga e l'anno delle date (taglio 8).
+        model.addAttribute("today", athlete.now().today());
         String opened = HistoryAndRecordsService.onThePage(rows, infortunio)
                 .map(id -> "inj-" + id)
                 .orElse(aggiungi != null ? "inj-add" : NO_SHEET);

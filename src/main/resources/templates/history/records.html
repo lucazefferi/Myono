@@ -8,9 +8,10 @@
   quello rilevato: *"se rilevato da app deve sostituirsi automaticamente"*. Due righe per lo stesso
   esercizio sono una pagina che si contraddice da sola.
 
-  OGNI TESSERA DICE DA DOVE VIENE, sotto al nome: e' l'unica cosa che spiega perche' un numero
-  cambia da solo. La data invece non sta qui - *"togli la data da tutti i record, mantienila
-  memorizzata pero'"* - e si legge aprendo la tessera.
+  OGNI RIGA E' UNA RIGA DELLA CASA (taglio 8 del 27/09, mock 21): il nome, sotto la data in cui e'
+  entrata in elenco, a destra il numero - nella lingua dell'atleta, «16,5 kg» - e la X sorella del
+  collegamento, alta quanto la riga. Da dove viene il numero lo dice il foglio. Niente segno a sinistra
+  (S8-D3), e le carte restano invece dei segmenti del mock: la richiesta scritta vince.
 
   LE CARTE SONO CHIUSE. *"Tutte le card dei record devono essere compresse di default con icona per
   espanderle e vedere i dettagli."* Con diciotto esercizi in elenco la pagina era un muro, e la cosa
@@ -25,11 +26,25 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
-    <div class="card">
+    <!--/* La testata fuori da ogni carta, come lo storico allenamenti (.page-top). */-->
+    <header class="page-top">
         <h1 class="page-title" th:text="#{records.page.title}">Personal records</h1>
         <p class="muted" th:text="#{records.page.intro}">
             Calculated from what you have done, plus what you add by hand.
         </p>
+    </header>
+
+    <!--/* «Aggiungi un record a mano» sotto la testata, nel flusso e in minuscolo, come il comando
+         dello storico allenamenti; stava in fondo, sotto le carte. Un collegamento a ?aggiungi: senza
+         script il server manda il foglio aperto (D3). */-->
+    <div class="history-commands">
+        <div class="manual-entry">
+            <a class="manual-entry-open" th:href="@{/storico/record(aggiungi=true)} + '#rec-add'"
+               data-sheet-open="rec-add">
+                <span class="manual-entry-plus" aria-hidden="true">+</span>
+                <span th:text="#{records.add.open}">Add a record by hand</span>
+            </a>
+        </div>
     </div>
 
     <!--/*
@@ -66,7 +81,7 @@
                 <!--/* `typed`: quello che si era scritto in QUESTO foglio e il server ha respinto, legato
                      per area e per nome della riga - mai per posizione, che una sincronizzazione fra la
                      resa e l'invio sposta (taglio 8, critica al piano E9). */-->
-                <li class="record-tile" th:each="row, st : ${records.get(area)}"
+                <li class="record-tile pr-row" th:each="row, st : ${records.get(area)}"
                     th:with="visto=${row.labelKey() != null}
                              ? #{${row.labelKey()}} : ${row.label()},
                              foglio='rec-' + ${area.id()} + '-' + ${st.index},
@@ -105,7 +120,9 @@
                                            ? ${row.dayLabel(#locale)}
                                            : #{records.recordedOn.unknown}">2 SET 2026</span>
                         </span>
-                        <span class="record-time" th:text="${row.value()}">110 kg</span>
+                        <!--/* Nella lingua dell'atleta, «16,5 kg»: il numero sta con la virgola come
+                             sulla scheda e nel tracker (Luca, 26/09: *«virgola ok»*). */-->
+                        <span class="record-time" th:text="${row.valueFor(#locale)}">110 kg</span>
                     </a>
 
                     <!--/*
@@ -125,6 +142,8 @@
                         <input type="hidden" name="p" th:value="${qui}">
                         <button class="orb-x" type="submit"
                                 th:attr="data-confirm=#{records.drop.confirm(${visto})},
+                                         data-confirm-yes=#{records.drop.confirm.yes},
+                                         data-confirm-no=#{records.drop.confirm.no},
                                          aria-label=#{records.drop}">
                             <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                         </button>
@@ -202,7 +221,7 @@
                                            th:pattern="${T(app.hybrx.dto.RecordForm).LOAD_PATTERN}"
                                            th:title="#{records.field.load.shape}"
                                            th:value="${typed != null} ? ${typed.form().load()}
-                                                     : (${row.hasMine()} ? ${row.mine().typed()} : null)">
+                                                     : (${row.hasMine()} ? ${row.mine().typedFor(#locale)} : null)">
                                 </th:block>
                                 <th:block th:if="${area.measure().name() == 'DISTANCE'}">
                                     <label th:for="${foglio} + '-v'" th:text="#{records.field.distance}">The distance</label>
@@ -211,7 +230,7 @@
                                            th:pattern="${T(app.hybrx.dto.RecordForm).METRES_PATTERN}"
                                            th:title="#{records.field.distance.shape}"
                                            th:value="${typed != null} ? ${typed.form().metres()}
-                                                     : (${row.hasMine()} ? ${row.mine().typed()} : null)">
+                                                     : (${row.hasMine()} ? ${row.mine().typedFor(#locale)} : null)">
                                 </th:block>
 
                                 <label th:for="${foglio} + '-d'"
@@ -242,7 +261,7 @@
                                 <!--/* Quello scritto a mano che un numero rilevato ha superato: si
                                      vede qui, dove c'e' anche il modulo che lo corregge. */-->
                                 <p class="record-note" th:if="${row.minePassed()}"
-                                   th:text="#{records.passed(${row.mine().typed()})}">yours: 110</p>
+                                   th:text="#{records.passed(${row.mine().typedFor(#locale)})}">yours: 110</p>
                             </div>
 
                             <!--/* Il salva del check-up, bottone compreso: dice "Salvataggio…" e
@@ -297,15 +316,6 @@
       browser, un pattern rifiuterebbe meta' dei modi» quando il tempo si scriveva 1:42:07 in una
       casella sola; e un numero che il server non leggeva spariva in silenzio (taglio 8, D4).
     */-->
-    <div class="card manual-entry">
-        <!--/* Un collegamento a ?aggiungi: senza script il server manda il foglio aperto (D3). */-->
-        <a class="manual-entry-open" th:href="@{/storico/record(aggiungi=true)} + '#rec-add'"
-           data-sheet-open="rec-add">
-            <span class="manual-entry-plus" aria-hidden="true">+</span>
-            <span th:text="#{records.add.open}">Add a record by hand</span>
-        </a>
-    </div>
-
     <dialog class="checkin-dialog" id="rec-add"
             th:with="apre=${openSheet == 'rec-add'},
                      typed=${recordTyped != null and recordTyped.isForTheNewOne()} ? ${recordTyped.form()} : null"
@@ -445,8 +455,8 @@
         </form>
     </dialog>
 
-    <!--/* Vuoto: dice cosa fare, e lo rende raggiungibile - il comando che apre il foglio e' il
-         riquadro qui sopra. */-->
+    <!--/* Vuoto: dice cosa fare, e lo rende raggiungibile - il comando che apre il foglio e' sotto la
+         testata. */-->
     <div class="card" th:if="${records.isEmpty()}">
         <p class="muted" th:text="#{records.empty}">
             No records yet. They appear as you train, or add one by hand above.

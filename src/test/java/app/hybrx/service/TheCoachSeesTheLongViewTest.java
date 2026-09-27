@@ -80,7 +80,7 @@ class TheCoachSeesTheLongViewTest {
     void recordsAndRaces() {
         List<RecordRow> runs = IntStream.range(0, 30)
                 .mapToObj(i -> new RecordRow(null, "Corsa " + i, "21:4" + (i % 10), today.minusDays(i),
-                        "DETECTED", null, BigDecimal.valueOf(i)))
+                        "DETECTED", null, BigDecimal.valueOf(i), app.hybrx.model.RecordMeasure.TIME))
                 .toList();
         when(history.records(eq(athlete), any())).thenReturn(Map.of(RecordArea.RUN, runs));
         UUID half = UUID.randomUUID();

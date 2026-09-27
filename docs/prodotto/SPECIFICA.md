@@ -2653,6 +2653,9 @@ modifica di dipendenza+config, non di codice.
 > risultato sono un frammento solo, `athlete-events :: resultFields`, usato dalla piega della riga
 > e dal foglio. `GET /storico/infortuni` non prende più `correggi`: ogni tessera porta il proprio
 > foglio.
+>
+> **[v4.39] (2026-09-27)** Superata sulle gare: dal taglio 8 la riga dello storico ha la forma di
+> `week-strip :: eventRow` (scritta nel template dello storico, tenuta in riga da una prova), e apre il foglio.
 
 > **[v2.8] (2026-09-22)** **Tutti i «+» aprono il foglio dal basso.** «Inserisci attività
 > manualmente» e «Aggiungi una gara, evento o obiettivo» erano pieghe dentro alla pagina: ora sono
@@ -2844,6 +2847,14 @@ modifica di dipendenza+config, non di codice.
 > fino a 24, i minuti fino a 1440): «1.0» nelle ore era una pagina non trovata. Una gara tolta nel frattempo lo
 > dice sotto la testata. La X di un record calcolato e «Salva com'è andata» premuti due volte non sono più una
 > pagina d'errore (`ON CONFLICT DO NOTHING`). `docs/DECISIONI.md`, 2026-09-27 (1).
+>
+> **[v4.39] (2026-09-27)** **Le tre pagine sono le 19, 20 e 21 del mock**: la testata fuori dalla carta con una
+> riga, il comando sotto («Fissa una gara o un evento», «Aggiungi un infortunio», «Aggiungi un record a mano»; non
+> più in fondo), righe della casa con la X alta quanto la riga. **Le gare tornano alla riga del calendario**, come
+> dice la tabella sopra e contro la [v2.7], che l'aveva tolta: la casella del giorno, il tipo sempre, quanto è
+> passato, e in coda il tempo o «Com'è andata?»; toccandola si apre il foglio. Gli infortuni dicono a destra i giorni
+> (da quanti è aperto, o quanto è durato) e lo stato in coda alla riga piccola; i record restano nelle carte chiuse per
+> area, con il carico nella lingua dell'atleta («16,5 kg»). `docs/DECISIONI.md`, 2026-09-27 (2).
 
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,

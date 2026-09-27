@@ -1,19 +1,20 @@
 <!DOCTYPE html>
 <!--
-  Lo storico delle gare e dei test conclusi.
+  Lo storico delle gare e dei test conclusi (mock 19, taglio 8 del 27/09).
 
   SOLO QUELLI PASSATI. Le date che devono ancora arrivare stanno sul calendario e sulla pagina del
   programma, che e' dove si guarda cosa c'e' davanti: uno storico che mostra anche il futuro non e'
   uno storico.
 
-  LA TESSERA E' QUELLA DEI RECORD: nome, sotto il tipo e il giorno, a destra il tempo, la X in
-  fondo - e toccandola si apre dal basso il foglio, con dentro il risultato da scrivere o da
-  correggere. *"Tutte le sezioni sotto storico e record devono avere quello stile."*
-
-  QUI LA RIGA DELLE GARE NON C'E' PIU', ed e' voluto: quella (`week-strip :: eventRow`) e' il
-  riquadro con cui la home e il programma dicono COSA ARRIVA - occhiello, quanto manca, la piega
-  che corregge - e su uno storico "fra 23 giorni" non ha niente da dire. I campi del risultato
-  invece sono gli stessi, per frammento: `athlete-events :: resultFields`.
+  LA RIGA E' QUELLA DI /programma E DELLA HOME (week-strip :: eventRow): la casella del giorno, il nome, la
+  riga piccola in pezzi e in coda il tempo o «Com'e' andata?», la X sorella del collegamento. *"Tutte le
+  sezioni sotto storico e record devono avere quello stile"*, *"il box deve essere identico"*. Non e' il
+  frammento stesso, di proposito: qui la riga apre un foglio e non una piega, il tipo si dice sempre
+  (sullo storico si mescolano gare e test) e in coda sta «Com'e' andata?» e non «Modifica» - tre rami
+  «storico» dentro alla riga della home. La stessa struttura di classi, tenuta in riga da una prova
+  (TheRaceRowIsTheCalendarRowTest). Toccandola si apre dal basso il foglio: il risultato, e la gara
+  piegata sotto. I campi del risultato sono gli stessi della piega, per frammento:
+  athlete-events :: resultFields.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -24,11 +25,22 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
-    <div class="card">
+    <!--/* La testata della pagina, fuori da ogni carta: il titolo e una riga, come lo storico
+         allenamenti (.page-top, taglio 5). Il titolo resta il nome che il cassetto le da'. */-->
+    <header class="page-top">
         <h1 class="page-title" th:text="#{races.page.title}">Races and tests</h1>
         <p class="muted" th:text="#{races.page.intro}">
             Everything you have finished, with the result where you recorded one.
         </p>
+    </header>
+
+    <!--/* «Fissa una gara o un evento» sotto la testata, nel flusso e in minuscolo: il bottone principale
+         di una pagina sta sotto il titolo (il default del piano del mock), come «Inserisci attivita'
+         manualmente» sullo storico allenamenti. Stava in fondo, sotto dieci righe e il pager, e diceva
+         «Aggiungi una gara, evento o obiettivo»: «Fissa una gara o un evento» e' il nome che il comando
+         ha sulla home e su /programma, ed e' lo stesso foglio. Il contenitore serve al foglio di stile. */-->
+    <div class="history-commands">
+        <div th:replace="~{fragments/athlete-events :: athleteEvents}"></div>
     </div>
 
     <!--/* Una gara corsa segnata da qui (taglio 8, D2): si resta qui, e la frase lo dice - la riga
@@ -39,11 +51,13 @@
     <p class="alert alert-error" role="alert" th:if="${raceGone}" data-arrive-here
        th:text="#{races.error.gone}">This race is no longer here.</p>
 
-    <div class="card" id="elenco" th:if="${!#lists.isEmpty(races)}">
+    <!--/* La carta tiene le righe a 6 punti dal bordo, come gli infortuni e i pasti di /diet: il nome ha
+         tutto lo spazio che la riga puo' dare. */-->
+    <div class="card history-rows" id="elenco" th:if="${!#lists.isEmpty(races)}">
         <ul class="record-list">
             <!--/* Il foglio si chiama con l'id della gara e non con la sua posizione: un rifiuto torna
                  al foglio di QUELLA gara (?risultato=<id>), e l'ancora dell'indirizzo lo nomina. */-->
-            <li class="record-tile" th:each="race : ${races}"
+            <li class="record-tile event-row race-row" th:each="race : ${races}"
                 th:with="foglio='race-' + ${race.id()},
                          done=${results != null} ? ${results.get(race.id())} : null,
                          apre=${openSheet == 'race-' + race.id()}">
@@ -53,34 +67,43 @@
                      bottone, e senza script la pagina si leggeva e basta. */-->
                 <a class="record-open" th:attr="data-sheet-open=${foglio}"
                    th:href="@{/storico/gare(risultato=${race.id()}, p=${page})} + '#' + ${foglio}">
+                    <!--/* La casella del giorno, come la riga della home e di /programma, con l'anno sotto
+                         quando non e' quest'anno: su uno storico la data e' quella che distingue due
+                         «Mezza di Verona». La data intera sta nella riga piccola per lo screen reader. */-->
+                    <span class="record-ico record-ico-day">
+                        <b aria-hidden="true" th:text="${race.dayNumber()}">22</b>
+                        <span aria-hidden="true" th:text="${race.monthLabel(#locale)}">AGO</span>
+                        <span aria-hidden="true" th:if="${race.yearLabel() != null}"
+                              th:text="${race.yearLabel()}">2025</span>
+                    </span>
                     <span class="record-head">
                         <span class="record-what" th:text="${race.title()}">Mezza di Verona</span>
-                        <!--/* Che cos'era e quando: su questa pagina sono tutte passate e tutte in
-                             calendario, quindi "IN CALENDARIO" non distinguerebbe niente, mentre
-                             "GARA" e "TEST" sono le due cose che l'elenco mescola. Chiesto cosi':
-                             "tag sopra gara o test in piccolo". */-->
+                        <!--/* La riga piccola in pezzi. Il tipo per primo e SEMPRE - *"tag sopra gara o
+                             test in piccolo"*: qui si mescolano gare e test -, poi quanto e' passato,
+                             che e' il pezzo che cede per primo (la casella dice gia' la data); il punto
+                             lo scrive il foglio di stile su quel pezzo, e se ne va con lui. In coda il
+                             tempo, o la distanza su un test di soli chilometri: *"storico gare deve
+                             mostrare risultato"*. Dove non c'e' niente, «Com'e' andata?»: e' la meta'
+                             *"o permettermi di inserirlo"*, e dice che la riga si tocca. */-->
                         <span class="record-sub">
-                            <span th:if="${race.kind() != null}"
-                                  th:text="#{'event.kind.' + ${race.kind().messageSuffix()}}
-                                           + ' · '">Gara · </span>
-                            <span th:text="${race.dayLabel(#locale)}">1 SET 2026</span>
+                            <span class="sr-only" th:text="${race.dayLabel(#locale)} + ' · '">22 AGO 2026 · </span>
+                            <span class="event-row-bits">
+                                <span class="event-row-kind" th:if="${race.kind() != null}"
+                                      th:text="#{'event.kind.' + ${race.kind().messageSuffix()}}">Gara</span>
+                                <span class="event-row-away"
+                                      th:text="#{event.away.past(${race.days()})}">35 days ago</span>
+                            </span>
+                            <th:block th:if="${done != null and done.saysAnything()}">
+                                <span class="event-row-end event-row-time" th:if="${done.durationAsWritten() != null}"
+                                      th:text="${done.durationAsWritten()}">1:42:07</span>
+                                <span class="event-row-end event-row-time" th:unless="${done.durationAsWritten() != null}"
+                                      th:text="${done.distanceKm() != null}
+                                               ? ${done.distanceAsWritten()} + ' km' : ''">21,1 km</span>
+                            </th:block>
+                            <span class="event-row-end event-row-edit" th:unless="${done != null and done.saysAnything()}"
+                                  th:text="#{result.open}">How did it go?</span>
                         </span>
                     </span>
-
-                    <!--/* Il risultato dove sugli altri storici sta il numero, perche' e' il
-                         numero: *"storico gare deve mostrare risultato"*. Il tempo quando c'e', se
-                         no la distanza - su un test di soli chilometri il tempo puo' non esserci -
-                         e dove non c'e' niente lo dice, che e' la meta' *"o permettermi di
-                         inserirlo"*: la tessera si tocca e il foglio e' li'. */-->
-                    <th:block th:if="${done != null and done.saysAnything()}">
-                        <span class="record-time" th:if="${done.durationAsWritten() != null}"
-                              th:text="${done.durationAsWritten()}">1:42:07</span>
-                        <span class="record-time" th:unless="${done.durationAsWritten() != null}"
-                              th:text="${done.distanceKm() != null}
-                                       ? ${done.distanceAsWritten()} + ' km' : ''">21,1 km</span>
-                    </th:block>
-                    <span class="record-state" th:unless="${done != null and done.saysAnything()}"
-                          th:text="#{races.noResult}">no time yet</span>
                 </a>
 
                 <!--/* Chiede prima, come ogni comando che cancella qualcosa, e con le parole
@@ -186,22 +209,12 @@
         </th:block>
     </div>
 
-    <!--/* Vuoto: dice cosa fare, e la cosa da fare e' il riquadro qui sotto, che si apre da se'. */-->
+    <!--/* Vuoto: dice cosa fare, e la cosa da fare e' il comando qui sopra, sotto la testata. */-->
     <div class="card" th:if="${#lists.isEmpty(races)}">
         <p class="muted" th:text="#{races.empty}">
             Nothing finished yet.
         </p>
     </div>
-
-    <!--/* Il "+" che ne segna una, ed e' lo STESSO riquadro della pagina del programma - stesso
-         frammento, stessi campi, stesso indirizzo. "Stesse logiche di penna X e + anche in storico
-         allenamenti, gare e test": stesse logiche vuol dire lo stesso componente, non uno uguale.
-
-         Non si apre piu' da se' sulla schermata vuota, e non e' una perdita: adesso quel modulo e'
-         un foglio modale, e un foglio che si spalanca da solo su chi arriva e' un'altra cosa
-         rispetto a una piega gia' aperta. La schermata vuota dice cosa fare e il comando e' subito
-         sotto - che e' quello che la regola chiede. */-->
-    <div th:replace="~{fragments/athlete-events :: athleteEvents}"></div>
 </main>
 </body>
 </html>

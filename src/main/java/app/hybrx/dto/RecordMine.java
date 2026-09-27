@@ -38,4 +38,14 @@ public record RecordMine(UUID id, String typed, Integer totalSeconds,
     public Integer seconds() {
         return totalSeconds == null ? null : totalSeconds % 60;
     }
+
+    /**
+     * Il numero da rimettere nel campo, nella lingua dell'atleta: «16,5» e non «16.5», come lo si legge
+     * sulla riga (taglio 8). Il server legge l'una e l'altra, quindi salvare senza toccare non cambia
+     * niente; un tempo resta com'è.
+     */
+    public String typedFor(java.util.Locale locale) {
+        return typed == null || totalSeconds != null ? typed
+                : typed.replace('.', java.text.DecimalFormatSymbols.getInstance(locale).getDecimalSeparator());
+    }
 }
