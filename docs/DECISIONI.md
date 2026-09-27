@@ -23730,6 +23730,13 @@ scelta del costruttore (`.plan-create-choice-card`) è una carta e prende il met
 pastiglie. Il bottone ha ancora la sua copia della spazzolatura dentro `--button-face`: è la stessa riga
 di `--plain-face`, e unirle è un'altra modifica.
 
+**Dopo, Luca (27/09).** *«Luce carta discreta, pastiglie e colonne della settimana senza luce»*: resta com'è
+qui sopra, confermato. E, guardando la settimana della home sul telefono: *«Metti dei contorni alle pastiglie e box
+della settimana, grigio scuro e grigio chiaro nei rispettivi modalità sfondo»*. Le caselle dei giorni (la home,
+`.week-day`, e le attività programmate, `.agenda-day`) avevano per contorno `--line-soft`, un bianco al 6% che sul
+fondo scuro non si vedeva: ora `--week-outline`, `#3a3f4b` nel tema scuro e `#cfd3db` nel chiaro. La data segnata,
+oggi e il giorno aperto tengono il loro colore. Prova: `DominoTileStyleTest.theWeekDaysHaveAnOutline`, vista rossa.
+
 ## 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 
 Chiesto da Luca il 27/09: *«Poi rimetti il monitor nutrizionale nella home»*, e poi *«E rimetti il monitor

@@ -241,6 +241,39 @@ class DominoTileStyleTest {
     }
 
     /**
+     * Le caselle dei giorni della settimana hanno un contorno che si vede: grigio scuro nel tema scuro,
+     * grigio chiaro nel chiaro. Luca, 27/09, su una foto della settimana della home: <i>«Metti dei contorni
+     * alle pastiglie e box della settimana, grigio scuro e grigio chiaro nei rispettivi modalità
+     * sfondo»</i>. Era {@code --line-soft}, un bianco al 6% che sul fondo scuro non si vedeva. Vale per la
+     * home e per le attività programmate; la data segnata e il giorno aperto tengono il loro colore.
+     */
+    @Test
+    @DisplayName("le caselle della settimana hanno il contorno grigio del loro tema")
+    void theWeekDaysHaveAnOutline() throws IOException {
+        Cascade dark = Cascade.app();
+        Cascade light = ButtonDominoStyleTest.light();
+        List<List<Cascade.El>> giorni = List.of(
+                Cascade.chain("html", "body", "main.app-shell", "section#next.card.next-workout", "div.week-carousel",
+                        "div.week-track", "section.week-panel", "ul.week-strip", "li.week-day"),
+                Cascade.chain("html", "body", "main.app-shell", "section#settimana.card.agenda-week-card",
+                        "details.card-fold.agenda-week-fold", "ul.agenda-week", "li.agenda-day"));
+        for (List<Cascade.El> giorno : giorni) {
+            for (boolean chiaro : new boolean[] {false, true}) {
+                Cascade sheet = chiaro ? light : dark;
+                List<Cascade.El> chain = chiaro ? ButtonDominoStyleTest.inLight(giorno) : giorno;
+                assertThat(sheet.winner(chain, "border", Cascade.Context.PHONE).value())
+                        .as("il contorno di %s", giorno.get(giorno.size() - 1))
+                        .isEqualTo("1px solid var(--week-outline)");
+            }
+        }
+        List<Cascade.El> radice = Cascade.chain("html");
+        assertThat(dark.winner(radice, "--week-outline", Cascade.Context.PHONE).value())
+                .as("grigio scuro nel tema scuro").isEqualTo("#3a3f4b");
+        assertThat(light.winner(ButtonDominoStyleTest.inLight(radice), "--week-outline", Cascade.Context.PHONE).value())
+                .as("grigio chiaro nel tema chiaro").isEqualTo("#cfd3db");
+    }
+
+    /**
      * Il pannello del giorno, sotto la settimana della home: metallo come le carte, con la velatura
      * dell'accento sopra, il filo di luce e il fianco da due. Luca, 27/09: <i>«Pannelli del giorno
      * velato di metallo»</i>; fino ad allora era la sola velatura su trasparente, con il fianco e senza il

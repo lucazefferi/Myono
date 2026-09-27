@@ -242,6 +242,9 @@
 
   --line: rgba(255, 255, 255, .09);
   --line-soft: rgba(255, 255, 255, .06);
+  /* Il contorno delle caselle della settimana: grigio scuro nel tema scuro, grigio chiaro nel chiaro
+     (Luca, 27/09: «Metti dei contorni alle pastiglie e box della settimana»). */
+  --week-outline: #3a3f4b;
 
   /*
     Card face, top and bottom of its gradient. OPAQUE, and that is the whole point of these two
@@ -784,6 +787,7 @@
 
   --line: rgba(16, 16, 28, .14);
   --line-soft: rgba(16, 16, 28, .09);
+  --week-outline: #cfd3db;
 
   --surface: #ffffff;
   --surface-2: #ffffff;
@@ -9859,7 +9863,7 @@ body.is-dragging-session * {
   gap: 6px;
   padding: 8px 2px;
   border-radius: 12px;
-  border: 1px solid var(--line-soft);
+  border: 1px solid var(--week-outline);
   /* Dichiarata qui e non su :root: le composite che la leggono sono dichiarate su "*" apposta,
      perche' un var() dentro una custom property si risolve dove la property e' DICHIARATA. */
   --solid: var(--field);
@@ -11376,7 +11380,7 @@ body.is-dragging-session * {
   gap: 6px;
   padding: 10px 3px 8px;
   border-radius: 12px;
-  border: 1px solid var(--line-soft);
+  border: 1px solid var(--week-outline);
   --solid: var(--field);
   /* Senza la luce del metallo (27/09, --plain-face): la colonna e' larga una quarantina, piu' corta
      della fascia di luce, che cadeva sul nome del giorno - il «DOM» di oggi nel rosa da 4,2 a 3,6. */
