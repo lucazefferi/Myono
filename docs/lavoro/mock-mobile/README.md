@@ -23,6 +23,12 @@ bottone; il modulo si apre nel **foglio dal basso** che l'applicazione ha già (
 Le tre proposte di quel primo giro sono in [`gare-tre-proposte/`](gare-tre-proposte/): oggi accanto
 ad A, B e C, la C con il foglio aperto, e tutte e tre in tema chiaro.
 
+La carta «Condizione fisica» della home ha un suo mock, in [`condizione/`](condizione/) (28/09): l'anello
+nella metà sinistra, accanto le schede dei numeri con una foto in bianco e nero appena visibile, la
+pista dietro la carta, e la fila di passi e sonno quando ci sono. Le immagini in chiaro e in scuro, le
+pagine che le rendono, le foto lavorate e `ritaglia.py` che le ricava dagli originali: è la versione a
+cui tornare se l'implementazione cambia strada.
+
 ## Cosa si tiene, perché funziona già
 
 - **La materia**: la tessera di domino, l'accento scelto dall'atleta, i due temi, il carattere Jost.
