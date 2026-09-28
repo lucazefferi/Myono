@@ -66,7 +66,11 @@
                 <!--/* What is inside, on the closed row. A fold whose closed state says only its own
                      name is a fold nobody opens: this is the line that reminds the athlete the
                      answer is theirs to change. */-->
-                <span class="card-fold-count" th:text="#{goals.disciplines.summary}">edit</span>
+                <!--/* Dal 28/09 e' la tessera con la penna, come «Modifica» sulle date e sulle note (Luca:
+                     «la scritta tocca per modificare deve essere correttamente sostituita con
+                     l'apposita icona e il bottone con le sue logiche di spessore, gradiente,
+                     bombature»). La parola resta, a corpo zero, per chi legge con lo schermo. */-->
+                <span class="card-fold-count discipline-edit" th:text="#{goals.disciplines.summary}">edit</span>
             </summary>
 
             <p class="muted" th:text="#{goals.disciplinesHint}">

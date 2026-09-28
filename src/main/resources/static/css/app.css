@@ -12172,7 +12172,8 @@ body.is-dragging-session * {
   font-size: 0;
 }
 .event-row-edit::before,
-.memory-row-edit::before {
+.memory-row-edit::before,
+.discipline-edit::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -12185,7 +12186,8 @@ body.is-dragging-session * {
   box-shadow: var(--button-bevel), var(--sign-edge), var(--shadow-tile);
 }
 .event-row-edit::after,
-.memory-row-edit::after {
+.memory-row-edit::after,
+.discipline-edit::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -16540,3 +16542,15 @@ label.error-page-menu {
 /* In chiaro il nero della foto copriva le scritte scure della carta («3», «Tutte», il «?»): li' la foto
    resta in trasparenza sul bianco, un'ombra della figura. */
 :root[data-theme="light"] #plan-card::before { opacity: .2; mix-blend-mode: multiply; }
+
+/* «Cosa alleni?»: al posto di «tocca per modificare», la tessera con la penna (28/09), la stessa di
+   «Modifica» sulle date - disegno e pittura sono nelle regole di .event-row-edit::before/::after. Qui
+   solo il posto: 44 di bersaglio in coda al titolo, prima della freccia della piega. */
+.discipline-card > summary .discipline-edit {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  font-size: 0;
+  letter-spacing: 0;
+}
