@@ -322,6 +322,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-27 (9) — La carta «Ultima sessione» è il mock A: una riga per allenamento con condividi, grafici e X, e il giorno prima in una riga-piega
 - 2026-09-28 — Le gare fissate in home portano la bandiera a scacchi e il bordo nell'accento
 - 2026-09-28 (2) — La carta «Condizione fisica»: i numeri accanto all'anello, in schede con le foto
+- 2026-09-28 (3) — «Schede palestra» con la sua foto, a destra, che sfuma nel nero
 
 ### Mobile e integrazioni
 
@@ -24047,3 +24048,17 @@ niente da allineare.
 Le prove: `DashboardShapeTest.theRunningWorkoutIsRightUnderTheRing` (i numeri accanto all'anello, prima
 dell'allenamento in corso), `TheHomeRendersWholeTest` (la casella delle calorie nella carta), `LoadTilesTest` (un
 piede per casella, con le classi nuove).
+
+## 2026-09-28 (3) — «Schede palestra» con la sua foto, a destra, che sfuma nel nero
+
+Chiesto da Luca, con la foto di un curl con il manubrio: *«Metti questa foto nel box "schede palestra" nella metà dx della
+card, neutralizza lo sfondo e falla sfumare dolcemente in nero assoluto verso sinistra»*.
+
+- **La foto è lavorata una volta, nel file** (`static/img/home/schede-palestra.webp`, 8 KB): bianco e nero, i toni medi
+  abbassati (il muro e gli attrezzi sfocati scendono verso il nero, i chiari della figura restano), e verso sinistra una
+  sfumatura dolce fino al nero assoluto.
+- **Nella carta**: metà destra (55%), sotto al contenuto, e il bordo sinistro del nero sfuma nella carta, che nera non è.
+  Alta quanto la carta chiusa (180 punti al massimo) e sfumata in basso: aperta la piega delle schede, una foto «cover»
+  si sarebbe ingrandita con la carta.
+- **In chiaro la foto è in trasparenza** (20%, moltiplicata sul bianco): piena, il nero copriva le scritte scure della
+  carta («3», «Tutte», il «?»), visto a schermo.
