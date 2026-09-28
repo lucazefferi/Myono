@@ -422,8 +422,10 @@
   segno ce l'ha e la frase no. Il conto dei giorni e' fatto in Java (AthleteEventView).
 */-->
 <li class="record-tile event-row" th:fragment="eventRow(event, from)"
-    th:classappend="${event.isPast()} ? 'event-row-gone' : (${event.isToday()} ? 'event-row-today' : '')"
-    th:with="done=${results != null} ? ${results.get(event.id())} : null,
+    th:classappend="(${event.isPast()} ? 'event-row-gone' : (${event.isToday()} ? 'event-row-today' : ''))
+                    + (${raceAtHome} ? ' event-row-race' : '')"
+    th:with="raceAtHome=${from == 'dashboard' and event.kind() != null and event.kind().name() == 'RACE'},
+             done=${results != null} ? ${results.get(event.id())} : null,
              editing=${eventEditing != null and eventEditing.toString() == event.id().toString()},
              resultAsked=${resultOpen != null and resultOpen.toString() == event.id().toString()},
              over=${event.isPast() or (event.isToday() and endedToday != null and endedToday.contains(event.id()))},
@@ -442,7 +444,16 @@
                   th:text="${event.yearLabel()}">2027</span>
         </span>
         <span class="record-head">
-            <span class="record-what" th:text="${event.title()}">Hyrox Milano</span>
+            <!--/* Una gara fissata, in home: la bandiera a scacchi davanti al nome, e il bordo
+                 nell'accento (.event-row-race). Solo le gare e solo qui (Luca, 28/09: «Le gare
+                 fissate in home»): un test o un rientro restano righe di data come le altre, e su
+                 /programma le righe sono gia' tutte gare. Dentro al nome, perche' il nome taglia
+                 con i puntini dalla coda e la bandiera, prima, resta sempre intera. Tutto su una riga,
+                 senza spazi attorno al nome: le prove cercano «>nome<», e lo stacco lo da' il
+                 margine della bandiera. */-->
+            <span class="record-what"><th:block th:if="${raceAtHome}"><span class="event-row-flag"
+                  th:insert="~{fragments/icons :: icon('race-flag')}"></span></th:block><th:block
+                  th:text="${event.title()}">Hyrox Milano</th:block></span>
             <!--/* La riga piccola in tre pezzi. Quanto manca per primo, e non si taglia: e' quello
                  che la casella non dice. Il tipo dopo, solo quando non e' una gara - che e' quasi
                  sempre, e il nome lo dice gia' - e INTERO O NIENTE: se a 360 punti non ci sta, va a

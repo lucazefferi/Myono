@@ -2808,6 +2808,11 @@ modifica di dipendenza+config, non di codice.
 > (RF-21), e `GET /check-up?compila=true` manda il foglio già aperto, come un salvataggio respinto.
 > Il comando delle date nella carta della settimana dice «Fissa una gara o un evento».
 
+> **[v4.49] (2026-09-28)** **Una gara fissata, sulla home, si distingue dalle altre date**: la sua riga
+> ha il bordo nell'accento e la bandiera a scacchi davanti al nome. Solo le gare (non i test, i
+> rientri, gli interventi) e solo sotto la settimana della home: su `/programma` le righe sono già
+> tutte gare, e la riga resta com'era.
+
 > **[v4.24] (2026-09-26)** **L'agenda è la schermata 03 del mock** (RF-15). Fuori dall'agenda cambia
 > questo: il + di un giorno e la casella del mese portano a `/programmazione?nuova=GIORNO`, dove il
 > foglio «Nuova seduta» arriva aperto (era `?day=` e un modulo); un invio respinto torna con il foglio

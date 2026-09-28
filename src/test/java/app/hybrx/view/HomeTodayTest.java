@@ -258,6 +258,35 @@ class HomeTodayTest {
                 .contains(">oggi</span>");
     }
 
+    /**
+     * <b>Una gara fissata, in home, porta il bordo nell'accento e la bandiera a scacchi davanti al
+     * nome</b> (Luca, 28/09: <i>«Le gare fissate in home devono avere un bordino accentato e questa
+     * icona prima del nome»</i>). Solo le gare: un test sotto la settimana resta una riga di data come
+     * le altre.
+     */
+    @Test
+    @DisplayName("una gara in home ha il bordo nell'accento e la bandiera; un test no")
+    void aRaceAtHomeWearsTheFlag() {
+        AthleteEventView race = on(TODAY.plusDays(6), EventKind.RACE, "10k Sestri Levante");
+        AthleteEventView test = on(TODAY.plusDays(20), EventKind.TEST, "Test dei 5k");
+        String html = renderDates(context -> {
+            context.setVariable("nextEvent", race);
+            context.setVariable("upcomingEvents", List.of(race, test));
+        });
+
+        String raceRow = html.substring(html.indexOf("<li"), html.indexOf("</li>") + 5);
+        assertThat(raceRow)
+                .containsPattern("class=\"record-tile event-row[^\"]*(?<![-\\w])event-row-race(?![-\\w])")
+                .contains("class=\"event-row-flag\"");
+        assertThat(raceRow.indexOf("event-row-flag"))
+                .as("la bandiera prima del nome")
+                .isLessThan(raceRow.indexOf("10k Sestri Levante"));
+
+        String testRow = html.substring(html.lastIndexOf("<li", html.indexOf("Test dei 5k")),
+                html.indexOf("Test dei 5k"));
+        assertThat(testRow).doesNotContain("event-row-race").doesNotContain("event-row-flag");
+    }
+
     /** La casella del giorno, dove stanno giorno, mese e anno. */
     private static String boxOf(String html) {
         int box = html.indexOf("record-ico-day");

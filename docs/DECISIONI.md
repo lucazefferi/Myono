@@ -320,6 +320,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-27 (7) — I bottoni sono metallo bombato con il bordo tagliato e sei pixel, i riquadri tessere di mosaico piatte da quattro
 - 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 - 2026-09-27 (9) — La carta «Ultima sessione» è il mock A: una riga per allenamento con condividi, grafici e X, e il giorno prima in una riga-piega
+- 2026-09-28 — Le gare fissate in home portano la bandiera a scacchi e il bordo nell'accento
 
 ### Mobile e integrazioni
 
@@ -23976,3 +23977,24 @@ carta X è origine grigie»*: la X e l'origine nella riga piccola sono grigie (`
 (`.orb-x:hover` le riportava all'accento: una regola con l'antenato, `.last-session-tools .session-delete .orb-x`);
 condividi e i grafici restano nell'accento, perché portano da qualche parte. La prova:
 `TheLastSessionTakesAFingerTest.theXAndTheSourceAreGrey`, vista rossa (l'accento) e poi verde.
+
+## 2026-09-28 — Le gare fissate in home portano la bandiera a scacchi e il bordo nell'accento
+
+Chiesto da Luca con la riga di «10k Sestri Levante» cerchiata e il disegno della bandiera: *«Le gare fissate in home
+devono avere un bordino accentato e questa icona prima del nome»*. Sotto la settimana una gara, un test e un rientro
+erano la stessa riga di data, e la cosa verso cui ci si allena si leggeva solo dal nome.
+
+- **Il bordo** è quello da un pixel della tessera, nel colore della riga dell'accento (`--accent-line`): cambia colore,
+  non spessore, e la riga resta alta come le altre (`.record-tile.event-row-race`).
+- **La bandiera** è un'icona nuova, `race-flag` in `fragments/icons.html`: piena, con le sei caselle chiare come buchi
+  (`evenodd`) e non bianche, così nel tema scuro sotto c'è lo sfondo della riga e non una macchia. Nell'accento da
+  leggere, 17 punti come le altre icone, **dentro al nome**: il nome si taglia con i puntini dalla coda, e la bandiera,
+  prima, resta sempre intera. Disegnata sui punti del riferimento e guardata a schermo accanto a lui; il ricalco di
+  `tools/trace_icon.py` usciva con maniglie fuori dal riquadro (-2, 26), ed è stato scartato.
+- **Solo le gare, e solo sulla home** (`from == 'dashboard'` e `kind == RACE` in `eventRow`): la richiesta dice «le
+  gare fissate in home». Un test resta una riga di data; su `/programma` la carta è già tutta di gare, e la bandiera
+  su ogni riga non distinguerebbe niente.
+
+*Non fatto, di proposito*: la bandiera anche nello storico delle gare e su `/programma` - lì non c'è niente da cui
+distinguerle. La prova: `HomeTodayTest.aRaceAtHomeWearsTheFlag` (una gara ha bordo e bandiera prima del nome, un test
+no), resa.
