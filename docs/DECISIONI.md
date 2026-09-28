@@ -24059,7 +24059,9 @@ card, neutralizza lo sfondo e falla sfumare dolcemente in nero assoluto verso si
   sfumatura dolce fino al nero assoluto.
 - **Nella carta**: la parte destra (62%), sotto al contenuto. La foto è orizzontale, della forma di quel posto, così
   «cover» non la taglia a caso (*«adatta meglio l'immagine in card»*: la prima era verticale, e si vedevano solo viso e
-  spalle); lampada e muro chiaro, scoperti dal ritaglio nuovo, portati al nero con la figura. Il nero entra nel colore
+  spalle); poi più in alto, dalla fronte al fondo del manubrio, di circa 1,7 per 1 come la carta chiusa (*«spostalo più in
+  su a costo di tagliare parte della testa, si deve vedere bene che ha un manubrio in mano. Non tagliare il viso»*: si
+  taglia il ciuffo, il viso no). Lampada e muro chiaro portati al nero con la figura. Il nero entra nel colore
   della carta per gradi, lungo due terzi della foto (*«la sfumatura del nero verso il colore della card deve essere più
   graduale»*: prima in un terzo). Alta quanto la carta chiusa (170 punti al massimo) e sfumata in basso: aperta la piega delle schede, una foto «cover»
   si sarebbe ingrandita con la carta.

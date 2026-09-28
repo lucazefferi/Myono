@@ -16524,7 +16524,7 @@ label.error-page-menu {
   height: min(100%, 170px);
   z-index: -1;
   border-radius: 0 var(--r) 0 0;
-  background: url('/img/home/schede-palestra.webp') right top / cover no-repeat;
+  background: url('/img/home/schede-palestra.webp') right center / cover no-repeat;
   /* Il nero della foto entra nel colore della carta lungo quasi tutta la sua larghezza, con piu' passi,
      e non in un terzo: «la sfumatura del nero verso il colore della card deve essere piu' graduale». */
   -webkit-mask-image:
