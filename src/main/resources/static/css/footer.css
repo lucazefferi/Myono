@@ -6,3 +6,8 @@
 .footer-links > a:first-child {
   margin-right: auto;
 }
+
+/* Outer cards keep the neutral outline; accent borders stay reserved for inner active states. */
+.app-shell > .card {
+  border-color: var(--line);
+}
