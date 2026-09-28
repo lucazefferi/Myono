@@ -195,7 +195,7 @@ public enum AthleteGoal {
         if (this == AEROBIC) {
             return "goal-aerobic";
         }
-        // E l'ibrido la sua (28/09): la scarpa da corsa e il kettlebell insieme.
+        // E l'ibrido la sua (28/09): nuoto, bici e corsa.
         if (this == HYBRID) {
             return "goal-hybrid";
         }

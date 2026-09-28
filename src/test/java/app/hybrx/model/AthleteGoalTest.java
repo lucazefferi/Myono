@@ -165,6 +165,6 @@ class AthleteGoalTest {
         assertThat(AthleteGoal.HYROX.iconName()).isEqualTo("goal-hyrox");
         assertThat(AthleteGoal.CALISTHENICS.iconName()).as("e calisthenics le parallele").isEqualTo("goal-calisthenics");
         assertThat(AthleteGoal.AEROBIC.iconName()).as("e l'aerobico il salto sulla pedana").isEqualTo("goal-aerobic");
-        assertThat(AthleteGoal.HYBRID.iconName()).as("e l'ibrido scarpa e kettlebell").isEqualTo("goal-hybrid");
+        assertThat(AthleteGoal.HYBRID.iconName()).as("e l'ibrido nuoto, bici e corsa").isEqualTo("goal-hybrid");
     }
 }

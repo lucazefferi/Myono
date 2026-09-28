@@ -24086,8 +24086,8 @@ resta un buco; le parallele costruite sulle misure e più spesse, perché ricalc
 bilanciere della palestra, e si vede nella tendina degli obiettivi della palestra. L'aerobico ha la sua, `goal-aerobic` (la
 figura che salta sulla pedana; mandata prima per l'ibrido, poi *«anzi questo aerobico»*): ricalcata intera, con la pedana a segmenti dritti perché il lisciatore del ricalco la
 arrotondava. Hyrox ha la sua, `goal-hyrox` (il kettlebell con il manubrio davanti), ricalcata, anche nei record
-(`RecordArea`, *«stesse icone»*); il kettlebell resta l'icona degli obiettivi nel profilo. L'ibrido ha la sua, `goal-hybrid`: la scarpa da corsa e il
-kettlebell in un'icona sola (*«Ibrido fai in icona unica con scarpa da corsa e kettlebell»*), composta con le due sagome
-che l'applicazione ha già, ridotte e affiancate senza toccarsi. OCR resta sul bilanciere della palestra finché non ha la
+(`RecordArea`, *«stesse icone»*); il kettlebell resta l'icona degli obiettivi nel profilo. L'ibrido ha la sua, `goal-hybrid`: nuoto, bici e corsa in
+un'icona sola, ricalcata dal disegno di Luca con la tolleranza fine perché le ruote restino tonde. Per poco è stata la
+scarpa da corsa con il kettlebell, poi sostituita dal disegno. OCR resta sul bilanciere della palestra finché non ha la
 sua. `AthleteGoalTest.everyGoalIconIsDrawn`: ogni icona che un obiettivo chiede esiste nel file delle icone (un
 nome senza il suo caso rende un vuoto, e niente va rosso).
