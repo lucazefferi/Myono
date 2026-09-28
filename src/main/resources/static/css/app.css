@@ -16494,13 +16494,21 @@ label.error-page-menu {
   inset: 0;
   z-index: -1;
   background: center / cover no-repeat;
-  /* Quasi nere, piu' scure della pista dietro la carta (Luca, 28/09: «Le immagini nelle card rendile
-     piu' scure dello sfondo. Quasi nere»): la foto abbassata di luce fino a scurire la scheda invece
-     di schiarirla, e la figura si legge come un'ombra. */
-  filter: brightness(.22) contrast(1.15);
-  opacity: .55;
+  /* La foto quasi non si vede: e' la scheda a essere scura (sotto), e la foto ci si perde dentro. */
+  filter: brightness(.6) contrast(.8);
+  opacity: .12;
   pointer-events: none;
 }
+/* LE SCHEDE CON LA FOTO QUASI NERE, piu' scure della carta (Luca, 28/09: «Le immagini nelle card
+   rendile piu' scure dello sfondo. Quasi nere», e poi: «scurire solo le card» - scurire la foto e
+   basta aveva fatto risaltare le sagome sul fondo della scheda, il contrario). E' il fondo della
+   scheda a scendere verso il nero; la pista dietro la carta resta com'era. Solo in scuro: in
+   chiaro una scheda nera sarebbe il buco della pagina. */
+.condition-numbers .tile-photo {
+  --solid: color-mix(in srgb, var(--field) 35%, #000);
+  background: var(--solid);
+}
+:root[data-theme="light"] .condition-numbers .tile-photo { --solid: var(--field); background: var(--metal-face); }
 .tile-photo-run::before { background-image: url('/img/home/condizione-corsa.webp'); }
 .tile-photo-sprint::before { background-image: url('/img/home/condizione-scatto.webp'); }
 :root[data-theme="light"] .condition-card::before { opacity: .08; mix-blend-mode: multiply; }
