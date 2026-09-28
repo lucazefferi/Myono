@@ -23986,6 +23986,10 @@ erano la stessa riga di data, e la cosa verso cui ci si allena si leggeva solo d
 
 - **Il bordo** è quello da un pixel della tessera, nel colore della riga dell'accento (`--accent-line`): cambia colore,
   non spessore, e la riga resta alta come le altre (`.record-tile.event-row-race`).
+- **E lo spessore da due, con la luce e l'ombra** (Luca, subito dopo: *«E spessore 2px con ombre e luci»*): le altre
+  date hanno il fianco da un pixel (`--lift-edge-1`, prova del 27/09 sera); la gara ha quello da due delle lastre
+  (`--lift-edge`), la luce in alto a sinistra (`--edge-lit`) e l'ombra corta di una tessera (`--shadow-tile`). Sono
+  ombre, non bordi: la riga non cresce e non sposta niente.
 - **La bandiera** è un'icona nuova, `race-flag` in `fragments/icons.html`: piena, con le sei caselle chiare come buchi
   (`evenodd`) e non bianche, così nel tema scuro sotto c'è lo sfondo della riga e non una macchia. Nell'accento da
   leggere, 17 punti come le altre icone, **dentro al nome**: il nome si taglia con i puntini dalla coda, e la bandiera,
@@ -23996,5 +24000,6 @@ erano la stessa riga di data, e la cosa verso cui ci si allena si leggeva solo d
   su ogni riga non distinguerebbe niente.
 
 *Non fatto, di proposito*: la bandiera anche nello storico delle gare e su `/programma` - lì non c'è niente da cui
-distinguerle. La prova: `HomeTodayTest.aRaceAtHomeWearsTheFlag` (una gara ha bordo e bandiera prima del nome, un test
-no), resa.
+distinguerle. Le prove: `HomeTodayTest.aRaceAtHomeWearsTheFlag` (una gara ha bordo e bandiera prima del nome, un test
+no, resa) e `aRaceAtHomeIsTwoPixelsThick` (fianco da due, luce e ombra chiesti alla cascata; le altre date restano da
+uno).

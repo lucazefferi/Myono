@@ -12207,8 +12207,16 @@ body.is-dragging-session * {
 /* UNA GARA FISSATA, IN HOME: il bordo nell'accento e la bandiera a scacchi davanti al nome (Luca, 28/09:
    «Le gare fissate in home devono avere un bordino accentato e questa icona prima del nome»). Il bordo e'
    quello da un pixel della tessera, cambiato di colore e non raddoppiato: la riga resta alta uguale alle
-   altre. La bandiera nell'accento da leggere, 17 punti come le altre icone, staccata dal nome di sei. */
-.record-tile.event-row-race { border-color: var(--accent-line); }
+   altre. La bandiera nell'accento da leggere, 17 punti come le altre icone, staccata dal nome di sei.
+
+   E LO SPESSORE DA DUE, con la luce e l'ombra (Luca, 28/09: «E spessore 2px con ombre e luci»): le altre
+   righe di data hanno il fianco da un pixel (--lift-edge-1), la gara quello da due delle lastre
+   (--lift-edge), la luce in alto a sinistra (--edge-lit) e l'ombra corta di una tessera (--shadow-tile).
+   Si stacca dalla carta piu' delle righe accanto, che e' il punto. */
+.record-tile.event-row-race {
+  border-color: var(--accent-line);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
+}
 .event-row-flag {
   display: inline-block;
   width: 17px;

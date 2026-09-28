@@ -287,6 +287,30 @@ class HomeTodayTest {
         assertThat(testRow).doesNotContain("event-row-race").doesNotContain("event-row-flag");
     }
 
+    /**
+     * <b>E lo spessore da due, con la luce e l'ombra</b> (Luca, 28/09: <i>«E spessore 2px con ombre e
+     * luci»</i>): chiesto alla cascata, per la riga vera della home, perche' una regola scritta dopo
+     * con un altro selettore potrebbe rimettere il fianco da un pixel delle altre date.
+     */
+    @Test
+    @DisplayName("la riga di una gara in home ha il fianco da due, la luce e l'ombra")
+    void aRaceAtHomeIsTwoPixelsThick() throws java.io.IOException {
+        Cascade css = Cascade.app();
+        List<Cascade.El> race = Cascade.chain("html", "body", "main.app-shell", "section.week-panel",
+                "div#date-segnate.week-dates", "ul.record-list", "li.record-tile.event-row.event-row-race");
+        List<Cascade.El> date = Cascade.chain("html", "body", "main.app-shell", "section.week-panel",
+                "div#date-segnate.week-dates", "ul.record-list", "li.record-tile.event-row");
+
+        String shadow = css.winner(race, "box-shadow", Cascade.Context.PHONE).value();
+        assertThat(shadow).contains("var(--lift-edge)").contains("var(--edge-lit)")
+                .contains("var(--shadow-tile)").doesNotContain("--lift-edge-1");
+        assertThat(css.winner(race, "border-color", Cascade.Context.PHONE).value())
+                .isEqualTo("var(--accent-line)");
+        assertThat(css.winner(date, "box-shadow", Cascade.Context.PHONE).value())
+                .as("le altre date restano da un pixel")
+                .contains("var(--lift-edge-1)");
+    }
+
     /** La casella del giorno, dove stanno giorno, mese e anno. */
     private static String boxOf(String html) {
         int box = html.indexOf("record-ico-day");
