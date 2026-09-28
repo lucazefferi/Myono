@@ -70,6 +70,7 @@ public class DailyEnergyService {
         // resting metabolism every single day. A run that happened did not cost zero calories, and
         // a zero here is not caution — it is a wrong number presented as a measured one.
         int trainedKcal = 0;
+        int totalKcal = 0;
         boolean anyMeasured = false;
         boolean anyGuessedByUs = false;
         //
@@ -103,6 +104,7 @@ public class DailyEnergyService {
             Integer active = RestingMetabolism.activeKcal(total, workout.durationSeconds(), profile);
             if (active != null) {
                 trainedKcal += active;
+                totalKcal += total;
             }
         }
 
@@ -111,6 +113,6 @@ public class DailyEnergyService {
         // athlete a half-estimated figure was measured is worse than telling them nothing was.
         boolean measured = anyMeasured && !anyGuessedByUs;
 
-        return new DailyEnergy(trainedKcal, measured, deviceConnected);
+        return new DailyEnergy(trainedKcal, measured, deviceConnected, totalKcal);
     }
 }

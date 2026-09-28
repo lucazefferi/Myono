@@ -272,6 +272,25 @@
       </div>
       <th:block th:replace="~{fragments/readiness-hero :: numbers}"></th:block>
     </div>
+    <!--/* La nota della stima e l'avviso del carico, a tutta larghezza sotto l'anello e i numeri: stavano
+         in fondo a «I tuoi numeri», e dal 28/09 quella e' la colonna stretta accanto all'anello, dove una
+         frase lunga andava su dieci righe (visto a schermo). Le condizioni sono quelle di prima. */-->
+    <th:block th:if="${summary.hasData() or todaySteps != null or lastNight != null}">
+        <p class="muted load-estimate-note"
+           th:if="${energy != null and energy.isApproximate() and energy.shouldSuggestConnecting()}">
+            <span th:text="#{dashboard.load.spendEstimated.explain}">
+                This is an algorithmic estimate. Connect a device for a measured figure.
+            </span>
+            <a th:href="@{/connections}" th:text="#{dashboard.load.spendEstimated.link}">
+                Connect an account
+            </a>
+        </p>
+
+        <p class="alert alert-error" th:if="${summary.isLoadSpiking()}"
+           th:text="${summary.isAgainstPlan()}
+                    ? #{dashboard.load.spikeWarning.plan}
+                    : #{dashboard.load.spikeWarning}">Your load rose sharply this week.</p>
+    </th:block>
 
     <!--/*
       L'allenamento aperto, SUBITO SOTTO L'ANELLO: dentro a questa carta, fra l'anello con le sue
@@ -457,15 +476,44 @@
             <div class="tile tile-wide tile-photo tile-photo-sprint">
                 <span class="tile-label">
                     <span th:replace="~{fragments/icons :: icon('load')}"></span>
-                    <span th:text="#{dashboard.load.spend}">Active calories</span>
+                    <span th:text="#{dashboard.load.spend}">Burned in training</span>
                 </span>
-                <span class="tile-value">
-                    <b data-countup th:text="${energy.trainedKcal()}">720</b>
+                <!--/*
+                  L'ANELLO PICCOLO (Luca, 28/09): «un piccolo cerchio, con colore principale accentato
+                  per le attive e altro colore per le basali bruciate durante quel lasso di tempo», e
+                  accanto i due numeri. Al centro il totale, come lo dice un orologio; l'arco
+                  nell'accento sono le attive, quelle che il monitor del cibo toglie; quello nel secondo
+                  colore dell'anello grande e' il riposo dei minuti di allenamento. Era «353 totali»
+                  sulla carta della seduta e «232 bruciate» qui, lo stesso allenamento in due unita' e
+                  niente che lo dicesse. Le lunghezze degli archi dal server (DailyEnergy.activeArc):
+                  la CSP non lascia scrivere uno stile nella pagina.
+                */-->
+                <span class="kcal-row" th:if="${energy.hasTraining()}">
+                    <svg class="kcal-ring" viewBox="0 0 36 36" aria-hidden="true">
+                        <circle class="kcal-ring-track" cx="18" cy="18" r="15"/>
+                        <circle class="kcal-ring-basal" cx="18" cy="18" r="15"
+                                th:attr="stroke-dasharray=${energy.fullArc()}"/>
+                        <circle class="kcal-ring-active" cx="18" cy="18" r="15"
+                                th:attr="stroke-dasharray=${energy.activeArc()}"/>
+                        <text class="kcal-ring-total" x="18" y="21.2" text-anchor="middle"
+                              th:text="${energy.totalKcal()}">353</text>
+                    </svg>
+                    <span class="kcal-legend">
+                        <span class="kcal-line kcal-active">
+                            <b data-countup th:text="${energy.trainedKcal()}">720</b>
+                            <em th:text="#{dashboard.load.spendActive}">active</em>
+                        </span>
+                        <span class="kcal-line kcal-basal">
+                            <b th:text="${energy.basalKcal()}">121</b>
+                            <em th:text="#{dashboard.load.spendBasal}">resting</em>
+                        </span>
+                    </span>
+                </span>
+                <span class="tile-value" th:unless="${energy.hasTraining()}">
+                    <b>0</b>
                     <em th:text="#{dashboard.load.spendUnit}">kcal</em>
                 </span>
                 <span class="tile-foot">
-                    <span class="tile-hint" th:if="${energy.hasTraining()}"
-                          th:text="#{dashboard.load.spendHint}">from today's sessions</span>
                     <span class="tile-hint" th:unless="${energy.hasTraining()}"
                           th:text="#{dashboard.load.spendNone}">nothing recorded yet today</span>
                     <!--/* Said on the tile, not in a footnote: this number sits beside what the
@@ -488,20 +536,7 @@
       them how to improve. Only when nothing is connected - repeating it to somebody who already
       synced a watch that simply has not recorded anything today would be noise.
     */-->
-    <p class="muted load-estimate-note"
-       th:if="${energy != null and energy.isApproximate() and energy.shouldSuggestConnecting()}">
-        <span th:text="#{dashboard.load.spendEstimated.explain}">
-            This is an algorithmic estimate. Connect a device for a measured figure.
-        </span>
-        <a th:href="@{/connections}" th:text="#{dashboard.load.spendEstimated.link}">
-            Connect an account
-        </a>
-    </p>
 
-    <p class="alert alert-error" th:if="${summary.isLoadSpiking()}"
-       th:text="${summary.isAgainstPlan()}
-                ? #{dashboard.load.spikeWarning.plan}
-                : #{dashboard.load.spikeWarning}">Your load rose sharply this week.</p>
 
 </div>
 

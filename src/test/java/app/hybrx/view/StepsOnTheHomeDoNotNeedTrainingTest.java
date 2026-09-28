@@ -115,6 +115,27 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
         assertThat(sleep).contains(">notte del 25/09<");
     }
 
+    /**
+     * <b>L'anello piccolo delle calorie</b> (Luca, 28/09): al centro il totale, accanto le attive e le
+     * basali; senza allenamenti niente anello, ma lo zero e la frase di sempre.
+     */
+    @Test
+    @DisplayName("bruciate in allenamento: il totale nell'anello, attive e basali accanto")
+    void theBurnedTileSplitsTheTotal() {
+        String trained = render("numbers", context -> {
+            context.setVariable("today", LocalDate.of(2026, 9, 28));
+            context.setVariable("summary", new DashboardSummary(0, null, List.of(), null,
+                    List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)),
+                    List.of(), DashboardSummary.PlannedWeek.none()));
+            context.setVariable("energy", new DailyEnergy(232, false, false, 353));
+        });
+        assertThat(trained).contains("class=\"kcal-ring\"").contains(">353<").contains(">232<")
+                .contains(">121<").contains("attive").contains("basali");
+
+        String empty = renderNumbers(null, true);
+        assertThat(empty).doesNotContain("kcal-ring").contains("oggi non hai ancora registrato niente");
+    }
+
     private static int count(String text, String needle) {
         return text.split(Pattern.quote(needle), -1).length - 1;
     }

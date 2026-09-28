@@ -24109,9 +24109,16 @@ misurato), salvata totale come la salva un orologio; 232 sono le stesse 353 meno
 Garmin, che non era arrivata. L'incongruenza era nelle parole: «Calorie totali 353» sulla carta e «Bruciate in allenamento
 232» in home, e niente diceva che sono lo stesso allenamento in due unità.
 
-- **In home la scheda si chiama «Calorie attive»** (era «Bruciate in allenamento»). Non «232 kcal attive» accanto al
-  numero: a 360 punti andava a capo e la scheda cresceva (*«mantieni dimensioni carta»*); il titolo nuovo è più corto e
-  sta su una riga.
+- **In home, «Bruciate in allenamento» ha un anello piccolo** (dopo un passaggio da «Calorie attive», e un mock:
+  *«un piccolo cerchio, con colore principale accentato per le attive e altro colore per le basali bruciate durante quel
+  lasso di tempo […] due numeri affianco piccolini»*). Al centro il totale nel colore del testo; l'arco nell'accento
+  sono le attive, quello nel secondo colore dell'anello grande il riposo dei minuti (`DailyEnergy.basalKcal`); accanto
+  i due numeri, ognuno nel colore del suo arco (*«le attive color accento, le basali con l'altro colore scelto per
+  l'anello e il numero al centro bianco o nero»*), con il bagliore dell'anello grande in scala. Le lunghezze degli archi
+  dal server (`DailyEnergy.activeArc`), perché la CSP non lascia scrivere uno stile. Senza allenamenti niente anello:
+  «0 kcal» e la frase di sempre. La scheda non cresce: 34 punti, niente pallini, «nostra stima» su una riga.
+- **La nota della stima e l'avviso del carico** stavano in fondo alla colonna dei numeri, stretta dal 28/09: una frase
+  lunga andava su dieci righe. Ora sono sotto l'anello, a tutta larghezza.
 - **Sulla carta dell'ultima sessione, sotto «Calorie totali», «di cui 232 attive»** (`LastSessionCard.activeKcal`,
   `lastSession.calories.active`), solo quando le attive sono meno delle totali.
 
@@ -24124,4 +24131,5 @@ La carta mostra ancora la stima, quindi una delle due: l'avviso non è arrivato 
 dall'elenco. *Non fatto, da decidere*: leggere il dettaglio anche per le sedute dell'elenco senza calorie (una chiamata in
 più per allenamento, dentro i limiti di Strava).
 
-Le prove: `TheGymCardAlwaysHasFourTilesTest.theTotalSaysHowManyAreActive` (resa; vista rossa senza la riga).
+Le prove: `TheGymCardAlwaysHasFourTilesTest.theTotalSaysHowManyAreActive` (resa; vista rossa senza la riga),
+`StepsOnTheHomeDoNotNeedTrainingTest.theBurnedTileSplitsTheTotal` (l'anello reso, e la sua assenza senza allenamenti).

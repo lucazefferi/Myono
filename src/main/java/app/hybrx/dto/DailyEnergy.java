@@ -21,11 +21,47 @@ package app.hybrx.dto;
  * minutes is taken off, because the target this is subtracted against already contains resting. Zero before the first session of the day is a true statement, and it moves the moment one
  * lands — which is exactly what the athlete expected the tile to do.
  *
- * @param trainedKcal     what today's workouts cost, summed since the athlete's local midnight
+ * @param trainedKcal     what today's workouts cost, summed since the athlete's local midnight: the
+ *                        ACTIVE calories, the ones the food monitor subtracts
  * @param measured        whether all of the figure came from a device rather than from our estimate
  * @param deviceConnected whether a wearable or provider account is currently syncing
+ * @param totalKcal       the same workouts TOTAL, as a watch reports them: active plus the resting cost
+ *                        of their minutes. The home draws the two halves in a small ring (28/09)
  */
-public record DailyEnergy(int trainedKcal, boolean measured, boolean deviceConnected) {
+public record DailyEnergy(int trainedKcal, boolean measured, boolean deviceConnected, int totalKcal) {
+
+    /** Senza il totale: per chi non disegna l'anello; il totale e' allora le sole attive. */
+    public DailyEnergy(int trainedKcal, boolean measured, boolean deviceConnected) {
+        this(trainedKcal, measured, deviceConnected, trainedKcal);
+    }
+
+    /**
+     * Il riposo dei minuti degli allenamenti: il totale meno le attive, mai sotto zero. E' la meta'
+     * azzurra dell'anello in home (Luca, 28/09: «un piccolo cerchio, con colore principale accentato
+     * per le attive e altro colore per le basali bruciate durante quel lasso di tempo»).
+     */
+    public int basalKcal() {
+        return Math.max(0, totalKcal - trainedKcal);
+    }
+
+    /** Circonferenza dell'anello piccolo (r = 15 nel riquadro 36): la stessa del template. */
+    private static final double RING = 2 * Math.PI * 15;
+
+    /**
+     * Quanto dell'anello e' attivo, come lunghezza dell'arco: dal server e come attributo SVG, perche'
+     * la CSP non lascia scrivere uno stile nella pagina. Tutto l'anello quando non c'e' riposo da
+     * contare (un totale senza durata, o senza peso nel profilo).
+     */
+    public String activeArc() {
+        int total = trainedKcal + basalKcal();
+        double arc = total <= 0 ? 0 : RING * trainedKcal / total;
+        return String.format(java.util.Locale.ROOT, "%.2f %.2f", arc, RING);
+    }
+
+    /** L'anello intero, per l'arco del riposo che sta sotto a quello delle attive. */
+    public String fullArc() {
+        return String.format(java.util.Locale.ROOT, "%.2f %.2f", RING, RING);
+    }
 
     /** Whether anything has been recorded today at all. */
     public boolean hasTraining() {
