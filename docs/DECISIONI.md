@@ -24040,6 +24040,9 @@ da poterci tornare»*).
   stanno, una sotto l'altra quando la colonna è stretta: a 360 punti è larga 124, e due schedine tagliavano «SONNO» e
   mandavano «7h 20m» a capo (misurato). La riga sotto il numero c'è solo quando il dato non è di oggi: «oggi, dal
   telefono» su settanta punti andava su tre righe.
+  Poi (*«passi e sonno devono essere alte uguale le card, elimina "importato da telefono" e lascia solo la data come nel
+  sonno»*): le due schedine affiancate si allineano alla più alta, e sotto i passi di un altro giorno c'è solo la data
+  (`dashboard.steps.on` = «27/09»; il sonno dice «notte del 25/09»).
 
 *Tolti, di proposito*: il titolo «I tuoi numeri» con il suo «?» (le chiavi `home.numbers.heading`, `explain.load`,
 `explain.load.plan`), l'unità «passi» accanto al numero e le due righe «oggi, dal telefono»
