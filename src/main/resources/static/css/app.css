@@ -1219,9 +1219,11 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   margin-top: 16px;
   padding: 20px 18px;
   border-radius: var(--r);
-  /* Metallo piatto: nessun bordo colorato sulle card esterne. L'accento resta riservato agli stati
-     attivi/interattivi interni; il rilievo della card viene dato da luce, spessore e ombra. */
-  background: var(--metal-face);
+  /* Metallo piatto: contorno neutro sulle card esterne. Manteniamo il bagliore accentato
+     nell'angolo alto a sinistra, mentre il rilievo/ombra della card resta verso il basso a destra. */
+  background:
+    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
+    var(--metal-face);
   border: 1px solid var(--line);
   border-width: 1px;
   /* La faccia e' PIU' CHIARA DELLA PAGINA, ed e' la condizione perche' ci sia una tessera: con
