@@ -24147,6 +24147,20 @@ Garmin, che non era arrivata. L'incongruenza era nelle parole: «Calorie totali 
     dividendosi lo spazio - la cifra sul bordo alto, «nostra stima» sul bordo basso. Il riquadro dell'anello è stretto sul
     cerchio (`viewBox` 1,85 - 34,15) perché il bordo del cerchio sia il bordo dell'elemento. Misurato a 360, 390, 430 e
     470: diametro e altezza delle informazioni uguali (48, 69, 91, 92) e i due bordi a zero di distanza;
+  - **all'apertura tutto si muove, e allo stesso modo** (Luca: *«l'animazione del cerchio che si carica ci sia anche
+    nel cerchio più piccolo, senza scintille né battito finali; la barra di completamento della settimana deve caricarsi
+    come quelle del monitor nutrizionale; idem i numeri, tutti devono crescere, ora lo fanno solo alcuni»*). Le due schede
+    con la foto portano `data-when-seen`, come l'anello grande: partono quando sono inquadrate, con la regola generale
+    delle animazioni (la fascia centrale dello schermo). L'anello piccolo si disegna con una maschera - un cerchio
+    bianco il cui tratto cresce dall'alto in senso orario (`kcal-draw`, `stroke-dashoffset`, come `gauge-draw`), stessa
+    durata e stessa curva (2,5 s) - e non ha né raggi né battito. La barra della settimana usa `macro-grow`, la
+    stessa delle barre del monitor. Prima contavano solo il punteggio, la percentuale, «232» e i passi; ora anche il
+    totale nell'anello, le basali, il fatto di ogni riga della settimana («1 / 3», «7,5 / 12,0 km») e ore e minuti del
+    sonno, uno per elemento perché il contatore legge un numero solo. I minuti restano a due cifre («7h 05m», non
+    «7h 5m»): il contatore rimette lo zero davanti a un intero scritto con lo zero (`app.js`, `cifre`). Verificato nel
+    browser con lo `app.js` vero, a 50, 450, 1300 e 3300 ms: l'arco da 95 a 0, la barra da 0 a piena, tutti i numeri
+    da 0 al valore, e a riposo tutto com'era. Con «meno movimento» attivo non parte niente (le animazioni sono nella
+    regola `prefers-reduced-motion`);
   - «Bruciate in allenamento» su una riga: le voci delle due schede con la foto un filo più strette (9 punti), e a 360
     quella delle calorie lascia la sua icona, perché altrimenti andava a capo;
   - le due schede sono alte uguali per costruzione: quando ci sono tutte e due la griglia ha due righe da una frazione
@@ -24168,7 +24182,8 @@ più per allenamento, dentro i limiti di Strava).
 Le prove: `TheGymCardAlwaysHasFourTilesTest.theTotalSaysHowManyAreActive` (resa; vista rossa senza la riga),
 `StepsOnTheHomeDoNotNeedTrainingTest.theBurnedTileSplitsTheTotal` (l'anello reso con le sue sfumature, e la sua assenza
 senza allenamenti), `theTwoPhotoTilesAreAsTallAsEachOther`, `DailyEnergyRingTest` (gli archi e le sfumature) e
-`TheCaloriesTileFillsItselfTest` (la misura fissa, la riga che prende il resto, il cerchio alto quanto le informazioni).
+`TheCaloriesTileFillsItselfTest` (la misura fissa, la riga che prende il resto, il cerchio alto quanto le informazioni) e
+`StepsOnTheHomeDoNotNeedTrainingTest.everyFigureGrowsAndTheDrawingsStartWhenSeen` (ogni numero conta, e la maschera dell'anello).
 
 ## 2026-09-28 (6) — Le righe del monitor del cibo: il colore della macro sull'icona, non su un quadratino
 

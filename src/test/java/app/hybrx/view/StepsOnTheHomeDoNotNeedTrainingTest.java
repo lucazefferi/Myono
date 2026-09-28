@@ -160,6 +160,41 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
         assertThat(caloriesOnly).doesNotContain("tile-photo-run").doesNotContain("tiles-twin");
     }
 
+    /**
+     * <b>Tutte le cifre crescono, e le figure si disegnano</b> (Luca, 28/09: <i>«l'animazione del cerchio che
+     * si carica ci sia anche nel cerchio piu' piccolo, senza scintille ne' battito; la barra della settimana
+     * deve caricarsi come quelle del monitor nutrizionale; i numeri devono crescere tutti, ora solo alcuni»</i>).
+     * Il contatore legge un numero per elemento: il totale nell'anello, le basali, il fatto di ogni riga della
+     * settimana, e ore e minuti del sonno sono uno ciascuno.
+     */
+    @Test
+    @DisplayName("ogni numero della colonna conta, e l'anello e la barra partono quando la scheda e' inquadrata")
+    void everyFigureGrowsAndTheDrawingsStartWhenSeen() {
+        String all = render("numbers", context -> {
+            context.setVariable("today", LocalDate.of(2026, 9, 28));
+            var lead = new DashboardSummary.DisciplineProgress(app.hybrx.model.SportType.STRENGTH,
+                    DashboardSummary.DisciplineProgress.Unit.SESSIONS, 1, 3);
+            var km = new DashboardSummary.DisciplineProgress(app.hybrx.model.SportType.RUNNING,
+                    DashboardSummary.DisciplineProgress.Unit.KILOMETRES, 7.5, 12);
+            context.setVariable("summary", new DashboardSummary(0, 1.0, List.of(), null,
+                    List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)), List.of(),
+                    new DashboardSummary.PlannedWeek(List.of(lead, km))));
+            context.setVariable("energy", new DailyEnergy(232, false, true, 353));
+            context.setVariable("todaySteps", new HealthStepsView("HEALTH_CONNECT", LocalDate.of(2026, 9, 28), "Europe/Rome", 8432));
+            context.setVariable("lastNight", new app.hybrx.dto.HealthSleepView("HEALTH_CONNECT", LocalDate.of(2026, 9, 28), "Europe/Rome", 425));
+        });
+        assertThat(all).containsPattern("<text[^>]*\\bdata-countup\\b[^>]*>353<")
+                .containsPattern("<b[^>]*\\bdata-countup\\b[^>]*>232<").containsPattern("<b[^>]*\\bdata-countup\\b[^>]*>121<")
+                .containsPattern("\\bdata-countup\\b[^>]*>8432<")
+                .containsPattern("\\bdata-countup\\b[^>]*>7</span>h <span[^>]*\\bdata-countup\\b[^>]*>05</span>m")
+                .containsPattern("week-counter\"[^>]*><span data-countup>1</span><span> / 3 ")
+                .containsPattern("week-counter\"[^>]*><span data-countup>7,5</span><span> / 12,0 km ");
+        assertThat(all).as("le due schede con la foto partono quando sono inquadrate")
+                .containsPattern("tile-photo-run\"\\s+data-when-seen").containsPattern("tile-photo-sprint\"\\s+data-when-seen");
+        assertThat(all).as("l'anello piccolo si disegna con la sua maschera").contains("id=\"kcalReveal\"")
+                .contains("mask=\"url(#kcalReveal)\"");
+    }
+
     private static int count(String text, String needle) {
         return text.split(Pattern.quote(needle), -1).length - 1;
     }

@@ -387,7 +387,7 @@
     */-->
     <div class="tiles" th:classappend="${(todaySteps != null or lastNight != null) ? 'tiles-with-pair' : ''} + ${(summary.hasData() and summary.weekPercent() != null) ? ' tiles-twin' : ''}">
         <th:block th:if="${summary.hasData()}">
-            <div class="tile tile-wide tile-photo tile-photo-run" th:if="${summary.weekPercent() != null}"
+            <div class="tile tile-wide tile-photo tile-photo-run" data-when-seen th:if="${summary.weekPercent() != null}"
                  th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
                 <span class="tile-label">
                     <span th:replace="~{fragments/icons :: icon('volume')}"></span>
@@ -473,7 +473,7 @@
               measured figure and an estimate added together stop being distinguishable, and this
               one sits next to what they have eaten, where it reads as permission.
             */-->
-            <div class="tile tile-wide tile-photo tile-photo-sprint">
+            <div class="tile tile-wide tile-photo tile-photo-sprint" data-when-seen>
                 <span class="tile-label">
                     <span th:replace="~{fragments/icons :: icon('load')}"></span>
                     <span th:text="#{dashboard.load.spend}">Burned in training</span>
@@ -502,7 +502,15 @@
                                 <stop class="kcal-stop-basal" offset="1"/>
                             </linearGradient>
                         </defs>
-                        <g class="kcal-ring-arcs">
+                        <!--/* L'anello si disegna come quello grande (Luca, 28/09: «l'animazione del cerchio che si
+                             carica ci sia anche nel cerchio piu' piccolo, senza scintille ne' battito»): una
+                             maschera, un cerchio bianco il cui tratto cresce dall'alto in senso orario
+                             (`.kcal-reveal`, stroke-dashoffset, come `.gauge-arc`). Le sfumature e i due archi
+                             stanno sotto la maschera: si scoprono insieme, e a riposo la maschera e' intera. */-->
+                        <mask id="kcalReveal" maskUnits="userSpaceOnUse" x="-2" y="-2" width="40" height="40">
+                            <circle class="kcal-reveal" cx="18" cy="18" r="15"/>
+                        </mask>
+                        <g class="kcal-ring-arcs" mask="url(#kcalReveal)">
                             <circle class="kcal-ring-basal" cx="18" cy="18" r="15"/>
                             <circle class="kcal-ring-active" cx="18" cy="18" r="15" th:if="${energy.activeIsWhole()}"/>
                             <path class="kcal-ring-active" th:if="${energy.activePath() != null}"
@@ -512,7 +520,7 @@
                             <path class="kcal-ring-blend" stroke="url(#kcalBlendEnd)" th:if="${energy.blendEnd() != null}"
                                   th:attr="d=${energy.blendEnd().path()}"/>
                         </g>
-                        <text class="kcal-ring-total" x="18" y="21" text-anchor="middle"
+                        <text class="kcal-ring-total" data-countup x="18" y="21" text-anchor="middle"
                               th:text="${energy.totalKcal()}">353</text>
                     </svg>
                     <span class="kcal-legend">
@@ -521,7 +529,7 @@
                             <em th:text="#{dashboard.load.spendActive}">active</em>
                         </span>
                         <span class="kcal-line kcal-basal">
-                            <b th:text="${energy.basalKcal()}">121</b>
+                            <b data-countup th:text="${energy.basalKcal()}">121</b>
                             <em th:text="#{dashboard.load.spendBasal}">resting</em>
                         </span>
                         <!--/* «Nostra stima» nella colonna dei numeri, sotto le informazioni e non in
@@ -623,7 +631,10 @@
             <span th:text="#{dashboard.sleep}">Sleep</span>
         </span>
         <span class="tile-value">
-            <b th:text="${lastNight.asHoursAndMinutes()}">7h 20m</b>
+            <!--/* Ore e minuti sono due numeri, e ognuno conta (Luca, 28/09: «i numeri devono crescere tutti»): il
+                 contatore legge un numero per elemento. I minuti a due cifre, «05» e non «5». */-->
+            <b><span data-countup th:text="${lastNight.minutes() / 60}">7</span>h <span data-countup
+               th:text="${#numbers.formatInteger(lastNight.minutes() % 60, 2)}">20</span>m</b>
         </span>
         <span class="tile-foot">
             <span class="tile-hint" th:unless="${lastNight.date().equals(today)}"
@@ -633,15 +644,20 @@
 </th:block>
 
 <th:block th:fragment="counterRow(row)">
+    <!--/* Il numero fatto conta come gli altri (Luca, 28/09), il resto della frase - «/ 3 Camminata» - resta
+         com'e': il messaggio comincia sempre con {0}, quindi il resto e' quello che viene dopo. */-->
     <span class="week-counter"
-          th:text="#{'dashboard.load.counter.' + ${row.unitSuffix()}(
-                       ${row.isWholeUnit()}
+          th:with="sport=#{'sport.' + ${row.sportSuffix()}},
+                   done=${row.isWholeUnit()}
                          ? ${#numbers.formatInteger(row.done(), 1)}
                          : ${#numbers.formatDecimal(row.done(), 1, 'DEFAULT', 1, 'DEFAULT')},
+                   text=#{'dashboard.load.counter.' + ${row.unitSuffix()}(
+                       ${done},
                        ${row.isWholeUnit()}
                          ? ${#numbers.formatInteger(row.planned(), 1)}
                          : ${#numbers.formatDecimal(row.planned(), 1, 'DEFAULT', 1, 'DEFAULT')},
-                       #{'sport.' + ${row.sportSuffix()}})}">1 / 3 gym</span>
+                       ${sport})}"><span data-countup th:text="${done}">1</span><span
+          th:text="${#strings.substring(text, #strings.length(done))}"> / 3 gym</span></span>
 </th:block>
 
 </body>

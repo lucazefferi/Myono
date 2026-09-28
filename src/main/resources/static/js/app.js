@@ -3622,6 +3622,8 @@
       dopo: pezzi[3],
       separatore: pezzi[2].indexOf(',') >= 0 ? ',' : '.',
       decimali: /[.,]/.test(pezzi[2]) ? 1 : 0,
+      // «05» minuti: uno zero davanti a un intero si rimette a ogni fotogramma, o l'ultimo scriverebbe «5».
+      cifre: !/[.,]/.test(pezzi[2]) && /^0\d/.test(pezzi[2]) ? pezzi[2].length : 0,
       target: target
     };
   }
@@ -3630,7 +3632,7 @@
   function scrivi(element, parti, valore) {
     var cifra = parti.decimali
         ? valore.toFixed(1).replace('.', parti.separatore)
-        : String(Math.round(valore));
+        : String(Math.round(valore)).padStart(parti.cifre, '0');
     element.textContent = parti.prima + cifra + parti.dopo;
   }
 

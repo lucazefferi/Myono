@@ -16626,6 +16626,17 @@ label.error-page-menu {
   --kcal-active: color-mix(in srgb, var(--accent) 78%, var(--surface-2));
   --kcal-basal: color-mix(in srgb, var(--accent-2) 72%, var(--surface-2)); }
 .kcal-ring circle, .kcal-ring path { fill: none; stroke-width: 2.3; stroke-linecap: butt; }
+/* Il disegno all'apertura, come l'anello grande e senza le sue scintille ne' il suo battito: la maschera e' un
+   cerchio bianco intero (il tratto piu' largo dell'anello, e due unita' oltre il resto per non lasciare un
+   filo alla giuntura), che a riposo copre tutto; `from` senza `to`, come `gauge-draw`: il valore d'arrivo e'
+   quello scritto qui. Stessa durata e stessa curva dell'anello grande, cosi' si chiudono insieme. */
+.kcal-ring .kcal-reveal { fill: none; stroke: #fff; stroke-width: 8; stroke-dasharray: 95 95; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .tile-photo-sprint.is-visible .kcal-ring .kcal-reveal { animation: kcal-draw 2.5s cubic-bezier(.2, .75, .3, 1); }
+  /* E la barra della settimana cresce come quelle del monitor del cibo (macro-grow, stessa durata). */
+  .tile-photo-run.is-visible .macro-fill { animation: macro-grow 2.5s cubic-bezier(.2, .75, .3, 1); }
+}
+@keyframes kcal-draw { from { stroke-dashoffset: 95; } }
 .kcal-ring circle { transform: rotate(-90deg); transform-origin: 18px 18px; }
 .kcal-ring-arcs { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--accent) 22%, transparent)); }
 .kcal-ring-basal { stroke: var(--kcal-basal); }
