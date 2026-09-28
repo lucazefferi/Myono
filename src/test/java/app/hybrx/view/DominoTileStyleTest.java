@@ -242,22 +242,18 @@ class DominoTileStyleTest {
         }
     }
 
-    /**
-     * Il bordo della carta di primo livello e' nell'accento da leggere, piu' spesso a sinistra, e dall'angolo in
-     * alto a sinistra si irradia il colore. Luca, 27/09, su una foto di esempio: <i>«il bordo colorato che
-     * hanno le card più spesso a sinistra e meno spesso a destra […] in base al colore tema, e se vedi in alto
-     * a sinistra c'è un leggero irradiamento del colore fai anche quello»</i>. Una carta dentro a una carta
-     * tiene il filo.
-     */
+    /** Le card esterne hanno un contorno neutro: l'accento resta agli stati attivi/interattivi interni.
+     * La tridimensionalita' della card arriva dal metallo, dal fianco e dall'ombra in basso a destra. */
     @Test
-    @DisplayName("la carta ha il bordo nell'accento, piu' spesso a sinistra, e la luce del colore in alto a sinistra")
-    void theCardHasAnAccentEdge() throws IOException {
+    @DisplayName("la card esterna ha contorno neutro e rilievo senza bordo accentato")
+    void theCardHasANeutralEdge() throws IOException {
         Cascade dark = Cascade.app();
         List<Cascade.El> carta = Cascade.chain("html", "body", "main.app-shell", "section.card");
-        assertThat(dark.winner(carta, "border", Cascade.Context.PHONE).value()).contains("var(--accent-text)");
-        assertThat(dark.winner(carta, "border-width", Cascade.Context.PHONE).value()).isEqualTo("1.5px 1px 1.5px 3px");
-        assertThat(dark.winner(carta, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
-                .startsWith("radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent)");
+        assertThat(dark.winner(carta, "border", Cascade.Context.PHONE).value()).isEqualTo("1px solid var(--line)");
+        assertThat(dark.winner(carta, "border-width", Cascade.Context.PHONE).value()).isEqualTo("1px");
+        assertThat(dark.winner(carta, "background", Cascade.Context.PHONE).value()).isEqualTo("var(--metal-face)");
+        assertThat(dark.winner(carta, "box-shadow", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
+                .isEqualTo("var(--edge-lit), var(--lift-edge), var(--shadow-card)");
         List<Cascade.El> dentro = Cascade.chain("html", "body", "main.app-shell", "section.card", "div.card");
         assertThat(dark.winner(dentro, "border", Cascade.Context.PHONE).value()).isEqualTo("1px solid var(--line-soft)");
         assertThat(dark.winner(dentro, "background", Cascade.Context.PHONE).value()).isEqualTo("var(--metal-face)");
