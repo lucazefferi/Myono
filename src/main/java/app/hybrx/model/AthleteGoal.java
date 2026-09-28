@@ -187,6 +187,10 @@ public enum AthleteGoal {
         if (this == CROSSFIT) {
             return "goal-crossfit";
         }
+        // E calisthenics la sua (28/09): la figura sulle parallele. Era il bilanciere della palestra.
+        if (this == CALISTHENICS) {
+            return "goal-calisthenics";
+        }
         if (this == HYROX) {
             return "goal-kettlebell";
         }

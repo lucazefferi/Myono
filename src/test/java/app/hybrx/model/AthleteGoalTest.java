@@ -159,9 +159,10 @@ class AthleteGoalTest {
     }
 
     @Test
-    @DisplayName("CrossFit ha la sua icona, Hyrox resta sul kettlebell")
+    @DisplayName("CrossFit e calisthenics hanno la loro icona, Hyrox resta sul kettlebell")
     void crossFitHasItsOwnIcon() {
         assertThat(AthleteGoal.CROSSFIT.iconName()).isEqualTo("goal-crossfit");
         assertThat(AthleteGoal.HYROX.iconName()).isEqualTo("goal-kettlebell");
+        assertThat(AthleteGoal.CALISTHENICS.iconName()).as("e calisthenics le parallele").isEqualTo("goal-calisthenics");
     }
 }
