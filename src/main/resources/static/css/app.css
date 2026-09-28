@@ -640,17 +640,10 @@
   --lift-edge:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 60%, #000);
-  /* I quattro pixel dei bottoni (27/09: erano sei, "Bottoni principali 4px spessore"). Il fianco
-     parte sotto al punto piu' scuro della faccia, che qui e' la faccetta in ombra del taglio sopra al
-     bordo gia' spento dalla bombatura - intorno al 70% - quindi il primo gradino e' al 64 e l'ultimo
-     al 38, come la rampa da sei: i due gradini in mezzo sono quella curva letta a un terzo e a due
-     terzi. Quattro gradini e non una sagoma sola sfalsata di quattro, per la stessa ragione della
-     rampa dei riquadri: il passo corto chiude gli angoli lungo la curva della pillola. */
+  /* Bottoni: fianco ridotto a 2px, così la faccia resta più vicina al piano. */
   --button-edge:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 64%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 53%, #000),
-    3px 3px 0 0 color-mix(in srgb, var(--solid) 45%, #000),
-    4px 4px 0 0 color-mix(in srgb, var(--solid) 38%, #000);
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 45%, #000);
   /* I due pixel dei segni, le icone che si premono (27/09: "tutte le icone cliccabili devono avere
      spessore 2px e bombatura, ombre luci e bordi"). Bombati come i bottoni, quindi il fianco parte
      dove parte il loro, al 64, e il secondo gradino e' il loro terzo: la stessa curva, meta' dei
