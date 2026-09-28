@@ -216,14 +216,22 @@
                    th:id="'wd-' + ${plan.key()}"
                    th:checked="${openDay != null and openDay.equals(plan.day())}">
 
+            <!--/* LA CORSA HA LA SUA FOTO (Luca, 29/09: «la card di allenamento di corsa previsto oggi falla sulla
+                 falsariga di quella della palestra: immagine in b/n a dx, nero che sfuma verso il colore della
+                 card»): quando il giorno ha una corsa il riquadro porta `week-plan-run`, e il foglio di stile
+                 mette la foto a destra e le informazioni a sinistra. Gli altri sport non hanno una foto. */-->
             <div class="next-planned week-plan"
-                 th:classappend="${plan.isToday(today)} ? 'planned-is-today' : ''">
+                 th:with="running=${plan.sessions().?[sportSuffix() == 'running'].size() > 0}"
+                 th:classappend="(${plan.isToday(today)} ? 'planned-is-today' : '') + (${running} ? ' week-plan-run' : '')">
+                <!--/* L'occhiello e il giorno in una testata sola, che non va a capo: «IN PROGRAMMA · OGGI». */-->
+                <span class="next-planned-head">
                 <span class="next-planned-eyebrow" th:text="#{next.planned.eyebrow}">Planned</span>
                 <span class="next-planned-when">
                     <span th:if="${plan.nearnessKey(today) != null}"
                           th:text="#{${plan.nearnessKey(today)}}">tomorrow</span>
                     <span th:unless="${plan.nearnessKey(today) != null}"
                           th:text="${plan.dayName(#locale)} + ' ' + ${plan.dayLabel()}">Thursday 14/08</span>
+                </span>
                 </span>
 
                 <!--/* Una riga per seduta, con la propria ora accanto: l'ora in cima, accanto al
@@ -253,11 +261,13 @@
                          ripetute": gli 8 sono il totale, e il totale si dice di cosa e' fatto - nel
                          verso in cui si corre, una riga per pezzo, perche' su una riga sola a 360 di
                          larghezza andava a capo. */-->
-                    <span class="next-planned-plan" th:if="${booked.hasSplit()}"
+                    <!--/* Ogni pezzo e' una tessera con la sua barra a sinistra: il riscaldamento e il
+                         defaticamento nel secondo colore, quello che si corre davvero nell'accento. */-->
+                    <span class="next-planned-plan is-easy" th:if="${booked.hasSplit()}"
                           th:text="#{planned.warmUp(${booked.warmUpKmLabel(#locale)})}">2 km warm-up</span>
-                    <span class="next-planned-plan" th:if="${booked.hasNote()}"
+                    <span class="next-planned-plan is-main" th:if="${booked.hasNote()}"
                           th:text="${booked.note()}">Fondo lento · 5 km @ 5:55</span>
-                    <span class="next-planned-plan" th:if="${booked.hasSplit()}"
+                    <span class="next-planned-plan is-easy" th:if="${booked.hasSplit()}"
                           th:text="#{planned.coolDown(${booked.warmUpKmLabel(#locale)})}">2 km cool-down</span>
                 </th:block>
 
@@ -286,10 +296,14 @@
                   Niente parametro su un giorno vuoto: il collegamento resta e porta alla griglia, che
                   e' dove si programma - ma non finge di aprire una seduta che non c'e'.
                 */-->
-                <a class="next-planned-edit"
+                <!--/* Dal 29/09 e' la tessera con la penna in alto a destra, come nel mock, e non una riga in
+                     fondo; la scritta resta per chi legge con lo schermo (sr-only) e per il collegamento. */-->
+                <a class="next-planned-edit orb-x"
                    th:with="first=${plan.isEmpty()} ? null : ${plan.sessions()[0]}"
-                   th:href="@{/planned(seduta=${first != null ? first.id() : null})} + '#settimana'"
-                   th:text="#{next.planned.edit}">Move or change it</a>
+                   th:href="@{/planned(seduta=${first != null ? first.id() : null})} + '#settimana'">
+                    <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+                    <span class="sr-only" th:text="#{next.planned.edit}">Move or change it</span>
+                </a>
             </div>
 
         </th:block>

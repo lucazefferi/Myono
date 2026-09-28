@@ -184,7 +184,7 @@ class TapADayOnTheHomeTest {
     void theBoxLinksToTheWeeklyEditor() throws IOException {
         String page = withoutMarkupComments(read(STRIP));
         assertThat(page)
-                .contains("<a class=\"next-planned-edit\"")
+                .containsPattern("<a class=\"next-planned-edit\\b")
                 .contains("th:text=\"#{next.planned.edit}\"");
         // E porta la seduta con se': "deve aprirmi «la tua settimana» con l'attivita' di corsa
         // giovedi' aperta e modificabile". La prima del giorno, perche' quello che si tocca sulla

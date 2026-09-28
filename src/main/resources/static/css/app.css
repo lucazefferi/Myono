@@ -9122,7 +9122,7 @@ input, select, textarea { color-scheme: inherit; }
    Il radio e' fuori schermo e non "hidden": hidden lo toglierebbe dall'ordine di tabulazione, e con
    lui il solo modo di aprire un giorno da tastiera. */
 .week-plan-toggle { position: absolute; left: -9999px; }
-.week-plan { display: none; }
+.week-plan { display: none; position: relative; }
 .week-plan-toggle:checked + .week-plan { display: block; }
 .week-plan-toggle:focus-visible + .week-plan {
   outline: 2px solid var(--accent);
@@ -9134,17 +9134,7 @@ input, select, textarea { color-scheme: inherit; }
 
    Una riga e non un bottone: il riquadro dice cosa c'e' da fare, e questo e' il modo di cambiarlo -
    una cosa che si fa ogni tanto, non ogni volta che si guarda la giornata. */
-.next-planned-edit {
-  display: inline-block;
-  margin-top: 8px;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-  text-decoration: none;
-}
-.next-planned-edit:hover { text-decoration: underline; }
+.next-planned-edit { text-decoration: none; }
 
 /* Cosa e' previsto, dentro il riquadro della home: la stessa riga - e lo stesso peso - che il
    pannello su /planned mostra da ieri. "Toccare un'attivita' dalla settimana in home deve mostrare
@@ -16675,3 +16665,79 @@ label.error-page-menu {
 .condition-numbers .tiles-twin { grid-template-rows: 1fr 1fr; }
 .condition-numbers .tiles-twin > .tile-wide { align-self: stretch; }
 
+
+
+/* ---------- «IN PROGRAMMA · OGGI» COME UNA TESSERA DEL BENTO (Luca, 29/09) ----------
+   La penna sta in alto a destra, in una tessera come le altre X e penne (.orb-x): «Modifica, elimina o sposta»
+   restava una riga in fondo, e nel mock e' un segno accanto al titolo. Gli occhielli le lasciano il posto. Ogni
+   pezzo previsto - riscaldamento, ripetute, defaticamento - e' una tessera con la sua barra a sinistra.
+   E il nome della disciplina e' il titolo: «Corsa» grande, e il resto della riga piu' quieto. */
+.week-plan .next-planned-edit {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  margin: 0;
+  z-index: 1;
+  color: var(--accent-text);
+}
+/* «IN PROGRAMMA · OGGI» su una riga sola, come nel mock: l'occhiello e il giorno con lo stesso carattere. */
+.week-plan .next-planned-eyebrow,
+.week-plan .next-planned-when {
+  display: inline;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.week-plan .next-planned-when::before { content: "\00b7\00a0"; }
+/* La testata non va a capo: sulla corsa la colonna delle informazioni e' meta' carta, e «IN PROGRAMMA · OGGI»
+   esce un poco sulla foto, dove in alto c'e' solo il nero. Un contenitore solo, perche' fra i due pezzi ci
+   sarebbe altrimenti un punto in cui andare a capo. */
+.week-plan .next-planned-head { display: block; white-space: nowrap; }
+.week-plan .next-planned-what:first-of-type { margin-top: 8px; }
+/* Il nome sulla sua riga, e sotto i numeri («8 km in tutto · 60 min»): in mezza carta un titolo e due numeri
+   insieme mandavano a capo l'ultimo, «60 min» da solo. */
+.week-plan-run .next-planned-what > :first-child { flex: 0 0 100%; }
+.week-plan .next-planned-what > :first-child {
+  font-family: var(--sans);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.week-plan .next-planned-plan {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--field) 88%, transparent);
+  border-left: 3px solid var(--accent-2);
+}
+.week-plan .next-planned-plan.is-main { border-left-color: var(--accent); }
+
+/* LA CORSA HA LA SUA FOTO, come la carta delle schede palestra (Luca, 29/09: «immagine in bianco e nero a
+   destra, nero che sfuma verso il colore della card»; «adatta le informazioni alla card e l'immagine in modo
+   che si veda che sto correndo»). Le informazioni stanno nella meta' sinistra, la figura intera - dalla testa
+   alle scarpe, con le gambe in movimento - a destra: e' un ritaglio alto, con il fondo scurito e il bordo
+   sinistro gia' sfumato in trasparenza nel file (static/img/home/corsa-oggi.webp); la maschera aggiunge il resto,
+   cosi' il nero entra nel colore della carta senza uno stacco. Sotto al contenuto (isolation), e il dito non la
+   trova. In chiaro resta in trasparenza sul bianco, un'ombra della figura, come nella carta delle schede. */
+.week-plan-run { isolation: isolate; overflow: hidden; min-height: 208px; padding-right: 46%; }
+.week-plan-run::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 58%;
+  z-index: -1;
+  background: url('/img/home/corsa-oggi.webp') right bottom / auto 100% no-repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, rgba(0,0,0,.35) 24%, #000 52%);
+  mask-image: linear-gradient(to right, transparent 0, rgba(0,0,0,.35) 24%, #000 52%);
+  pointer-events: none;
+}
+:root[data-theme="light"] .week-plan-run::before { opacity: .32; mix-blend-mode: multiply; }

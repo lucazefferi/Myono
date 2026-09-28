@@ -210,6 +210,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (8) — Prima dello storico, i difetti: il foglio manuale che tornava sulla home, il tempo respinto che perdeva i valori, l'icona condividi nel chiaro, la pagina che diceva zero allenamenti
 - 2026-09-27 (1) — Prima dello storico e dei record, i difetti: il «+» che salvava un nuoto da 1500 m come 0,15 m, i rifiuti che aprivano il foglio sbagliato o sparivano, un numero illeggibile che cancellava il risultato
 - 2026-09-29 — «Fuori da questa settimana» si sfoglia, dieci righe per volta
+- 2026-09-29 (2) — «In programma · oggi»: la corsa ha la sua foto, e la carta è fatta a tessere
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24267,3 +24268,32 @@ resta quella di prima (un mese avanti); se un giorno arrivano i mesi avanti, la 
 Le prove: `TheAgendaRowsTest` (la riga è un collegamento, il foglio, arriva aperto quando è chiesto, i km staccati), `OneSessionAtATimeTest` (il gruppo di radio della sola settimana), `TheAgendaListIsPagedTest` (il taglio, la pagina limitata, la seduta chiesta, le frecce, il ritorno; rossa
 senza il taglio), `TheAgendaListPagerTest` (il pager reso: le frecce di ogni pagina, il conto, niente pager sotto le
 dieci righe).
+
+## 2026-09-29 (2) — «In programma · oggi»: la corsa ha la sua foto, e la carta è fatta a tessere
+
+Luca, con la carta delle schede palestra e i mock della home in bento: *«la card di allenamento di corsa previsto
+oggi falla sulla falsariga di quella della palestra (immagine in bianco e nero a destra, nero che sfuma verso il
+colore della card); usa l'immagine di me che corro che stai già usando nella card di completamento settimanale.
+Adatta le informazioni alla card e l'immagine in modo che si veda che sto correndo»*.
+
+- **La foto** è un ritaglio nuovo, `static/img/home/corsa-oggi.webp` (11 KB), dallo stesso originale della scheda della
+  settimana ma **a figura intera** - dalla testa alle scarpe, con le gambe in movimento - e non dalla testa alle
+  ginocchia: è quello che dice che sta correndo. Bianco e nero, il fondo spinto verso il nero con una vignetta intorno
+  alla figura (la corridora dietro è coperta), il bordo sinistro già sfumato in trasparenza nel file. Lo script che la ricava
+  dall'originale è `docs/lavoro/mock-mobile/condizione/corsa-oggi.py`.
+- **La carta** porta `week-plan-run` quando il giorno ha una corsa, e allora: la foto a destra (58% della carta, alta
+  quanto lei, sotto al contenuto e senza prendere il dito), una maschera che porta il nero nel colore della carta come
+  nelle schede palestra, e le informazioni nella metà sinistra. In chiaro la foto resta in trasparenza sul bianco, come
+  la palestra. Gli altri sport non hanno una foto.
+- **Le informazioni a tessere, come nel mock**: «IN PROGRAMMA · OGGI» su una riga (un contenitore solo, che non va a
+  capo), «Corsa» grande e sotto «8 km in tutto · 60 min», e ogni pezzo previsto - riscaldamento, ripetute,
+  defaticamento - una tessera con la sua barra a sinistra (il secondo colore per riscaldamento e defaticamento,
+  l'accento per quello che si corre). «Modifica, elimina o sposta» non è più una riga in fondo ma la penna in una
+  tessera in alto a destra, come quella delle date (la scritta resta per lo schermo).
+
+Non fatto: il mock ha anche una spunta e una X accanto alla penna. La X eliminerebbe una seduta dalla home e il
+gesto atterra su `/planned`; la spunta non ha un significato nel codice (una seduta si chiude da sola quando arriva
+l'allenamento). Restano da decidere.
+
+Le prove: `TheRunCardHasItsPhotoTest` (solo la corsa ha la foto, la testata sta su una riga, la penna è in tessera, il
+file e la maschera ci sono; rossa senza la classe).
