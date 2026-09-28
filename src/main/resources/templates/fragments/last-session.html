@@ -267,6 +267,11 @@
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.calories}">Calories</span></span>
             <span class="metric-value" th:if="${block.hasCalories()}"
                   th:text="${block.activity().calories()} + ' kcal'">420 kcal</span>
+            <!--/* Quante di quelle sono attive, cioe' quelle che la home e il monitor del cibo contano
+                 (Luca, 28/09): «353 totali» qui e «232 bruciate» in home erano lo stesso allenamento
+                 in due unita', e niente lo diceva. */-->
+            <span class="metric-sub" th:if="${block.hasCalories() and block.showsActiveKcal()}"
+                  th:text="#{lastSession.calories.active(${block.activeKcal()})}">di cui 232 attive</span>
             <span class="metric-value metric-missing" th:unless="${block.hasCalories()}"
                   th:text="#{lastSession.missing.calories}">Not estimated</span>
         </li>

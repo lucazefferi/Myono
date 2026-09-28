@@ -87,6 +87,20 @@ class TheGymCardAlwaysHasFourTilesTest {
                 .doesNotContain("Dopo qualche seduta");
     }
 
+    /**
+     * <b>Sotto le calorie totali, quante sono attive</b> (Luca, 28/09): la carta diceva 353 e la home
+     * 232 per lo stesso allenamento, e niente spiegava che la seconda e' la prima senza il riposo.
+     */
+    @Test
+    @DisplayName("le calorie totali dicono quante sono attive, e senza attive non dicono niente in piu'")
+    void theTotalSaysHowManyAreActive() {
+        String html = render(new LastSessionCard(gym(4860, 353), null, WorkoutRating.none(), 7233, 232));
+        assertThat(html).contains("353 kcal").contains("di cui 232 attive");
+
+        assertThat(render(new LastSessionCard(gym(4860, 353), null, WorkoutRating.none(), 7233)))
+                .doesNotContain("attive");
+    }
+
     private static List<String> labels(String html) {
         String grid = html.substring(html.indexOf("<ul class=\"metric-grid\""),
                 html.indexOf("</ul>", html.indexOf("<ul class=\"metric-grid\"")));

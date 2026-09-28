@@ -324,6 +324,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-28 (2) — La carta «Condizione fisica»: i numeri accanto all'anello, in schede con le foto
 - 2026-09-28 (3) — «Schede palestra» con la sua foto, a destra, che sfuma nel nero
 - 2026-09-28 (4) — «Cosa alleni?»: la tessera con la penna al posto di «tocca per modificare», e le icone di CrossFit e compagni
+- 2026-09-28 (5) — Le calorie di un allenamento dette in una unità sola per posto: totali sulla carta, attive in home
 
 ### Mobile e integrazioni
 
@@ -24096,3 +24097,31 @@ un'icona sola, ricalcata dal disegno di Luca con la tolleranza fine perché le r
 scarpa da corsa con il kettlebell, poi sostituita dal disegno. E l'OCR la sua, `goal-ocr` (la figura che scavalca
 l'ostacolo), ricalcata con la base a segmenti dritti. Sul bilanciere della palestra restano funzionale e bodybuilding. `AthleteGoalTest.everyGoalIconIsDrawn`: ogni icona che un obiettivo chiede esiste nel file delle icone (un
 nome senza il suo caso rende un vuoto, e niente va rosso).
+
+## 2026-09-28 (5) — Le calorie di un allenamento dette in una unità sola per posto: totali sulla carta, attive in home
+
+Luca, con tre schermate della stessa seduta di pesi: Garmin 378 kcal, la carta «Ultima sessione» 353 kcal totali, la
+home e il monitor del cibo 232. *«Spiegami questa incongruenza sulle calorie consumate.»*
+
+**Non era un errore di conto.** 353 è la nostra stima della seduta registrata nell'app (fonte HYBRX: nessun battito
+misurato), salvata totale come la salva un orologio; 232 sono le stesse 353 meno il riposo dei suoi 81 minuti
+(`RestingMetabolism.activeKcal`), perché l'obiettivo del monitor contiene già il riposo della giornata. 378 è la misura di
+Garmin, che non era arrivata. L'incongruenza era nelle parole: «Calorie totali 353» sulla carta e «Bruciate in allenamento
+232» in home, e niente diceva che sono lo stesso allenamento in due unità.
+
+- **In home la scheda si chiama «Calorie attive»** (era «Bruciate in allenamento»). Non «232 kcal attive» accanto al
+  numero: a 360 punti andava a capo e la scheda cresceva (*«mantieni dimensioni carta»*); il titolo nuovo è più corto e
+  sta su una riga.
+- **Sulla carta dell'ultima sessione, sotto «Calorie totali», «di cui 232 attive»** (`LastSessionCard.activeKcal`,
+  `lastSession.calories.active`), solo quando le attive sono meno delle totali.
+
+**Perché la seduta di Garmin non arriva, via Strava.** Due strade nel codice, e una non porta le calorie:
+- l'avviso di Strava (webhook) legge il **dettaglio** dell'attività, che ha le calorie: se arriva, la seduta si fonde con
+  quella dell'app e le calorie misurate prendono il posto delle nostre (`DuplicateWorkoutMerge.enrich`);
+- la sincronizzazione a mano e il primo giro leggono l'**elenco** (`/athlete/activities`), che le calorie non le ha: la
+  seduta si fonde, porta il battito, e le calorie restano la nostra stima.
+La carta mostra ancora la stima, quindi una delle due: l'avviso non è arrivato (o è in coda), o la seduta è arrivata
+dall'elenco. *Non fatto, da decidere*: leggere il dettaglio anche per le sedute dell'elenco senza calorie (una chiamata in
+più per allenamento, dentro i limiti di Strava).
+
+Le prove: `TheGymCardAlwaysHasFourTilesTest.theTotalSaysHowManyAreActive` (resa; vista rossa senza la riga).

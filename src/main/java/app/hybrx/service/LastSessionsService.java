@@ -93,6 +93,7 @@ public class LastSessionsService {
         // in every one of them, and the zones are derived from their profile rather than stored, so
         // correcting the maximum corrects every figure on the page at once.
         int[] zoneBounds = zoneBoundsFor(userId);
+        app.hybrx.dto.AthleteProfile profile = profileOf(userId);
         // Their zone, for the same reason: a workout at half past midnight in Rome belongs to a day
         // they would call today, and to yesterday in UTC. Grouping by the wrong one cuts a day in
         // half and shows the halves as two.
@@ -111,12 +112,22 @@ public class LastSessionsService {
                     workout,
                     zoneBounds == null ? null : workout.zoneOf(zoneBounds),
                     effectiveness.ratingFor(userId, workout),
-                    volumeIn(userId, workout)));
+                    volumeIn(userId, workout),
+                    RestingMetabolism.activeKcal(workout.calories(), workout.durationSeconds(), profile)));
         }
 
         return byDay.entrySet().stream()
                 .map(entry -> new TrainingDay(entry.getKey(), List.copyOf(entry.getValue())))
                 .toList();
+    }
+
+    /** Il profilo, per le calorie attive; null se non si legge, e allora le attive non si dicono. */
+    private app.hybrx.dto.AthleteProfile profileOf(UUID userId) {
+        try {
+            return users.getProfile(userId);
+        } catch (RuntimeException noProfile) {
+            return null;
+        }
     }
 
     /** The zone floors for this athlete's own maximum, or null when they have not given one. */

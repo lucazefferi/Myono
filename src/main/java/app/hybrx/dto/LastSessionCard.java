@@ -20,9 +20,26 @@ package app.hybrx.dto;
  * @param volumeKg      il tonnellaggio: ripetizioni per carico, sulle sole serie spuntate. Null
  *                      per un allenamento che non è una seduta di palestra, e zero per una seduta
  *                      fatta a corpo libero — che è un numero da non stampare, vedi hasVolume()
+ * @param activeKcal    le calorie attive dell'allenamento: le totali meno il riposo dei suoi minuti
+ *                      ({@code RestingMetabolism.activeKcal}), quelle che il monitor del cibo e la home
+ *                      contano. Null quando non si possono dire: senza calorie, senza durata, senza peso
  */
 public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating,
-        Integer volumeKg) {
+        Integer volumeKg, Integer activeKcal) {
+
+    /** Senza le attive: per chi costruisce una carta che non le mostra. */
+    public LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating, Integer volumeKg) {
+        this(activity, zone, rating, volumeKg, null);
+    }
+
+    /**
+     * «di cui 232 attive» sotto le calorie totali (Luca, 28/09): la carta dice 353 totali, la home e il
+     * monitor 232 bruciate, e niente diceva che sono lo stesso allenamento in due unita'. Solo quando le
+     * attive sono meno delle totali: uguali, la riga ripeterebbe il numero sopra.
+     */
+    public boolean showsActiveKcal() {
+        return activeKcal != null && activity.calories() != null && activeKcal < activity.calories();
+    }
 
     /**
      * Dove portano il nome e l'icona dei grafici della riga (dal 27/09; prima «Vedi dettagli attività»):
