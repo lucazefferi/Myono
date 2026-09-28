@@ -16595,17 +16595,25 @@ label.error-page-menu {
    tutto l'anello (uno per arco lasciava una cucitura dove si toccano), e fra un colore e l'altro un
    tratto sfumato che arriva dal server (DailyEnergy.blendStart/blendEnd). Il tratto sfumato prende il
    colore dal suo gradiente, attributo `stroke` sul tag: qui non si scrive `stroke`, o lo coprirebbe. */
-/* LA SCHEDA SI RIEMPIE (Luca, 28/09, con la scheda alta perche' «Questa settimana» era aperta: «riempi meglio
-   questa card non vedi che e' mezza vuota? Aumenta dimensioni font e cerchio»). La scheda ha l'altezza della
-   sua gemella, quindi la riga dell'anello prende tutto lo spazio che resta (flex: 1) e se lo misura da se':
-   e' un contenitore (`kcal`, in larghezza e altezza), e l'anello, le cifre e le etichette crescono con
-   quello che c'e', fra un minimo (l'altezza di sempre, 46) e un massimo che non fa uscire niente dalla scheda.
-   Sul telefono da 360, dove la riga e' larga 118, i minimi sono le misure di prima. */
-.condition-numbers .tile-photo-sprint { display: flex; flex-direction: column; }
+/* LE SCHEDE HANNO UNA MISURA FISSA (Luca, 28/09: «devono avere dimensione fissa adatta a ospitare tutte le
+   informazioni necessarie, deve solo abbassarsi quando importati anche passi e sonno. Ottimizzate per avere i
+   font e l'anello piu' grandi possibile mantenendo coerenza grafica con allineamenti e bordi laterali»).
+   La misura e' quella che serve a «Questa settimana» con la sua riga e «e altre N» (misurata: 134 punti, e 128
+   con passi e sonno): un minimo e non un'altezza, cosi' una riga che va a capo la allunga invece di tagliarla,
+   e la gemella la segue (tiles-twin). La riga dell'anello prende quello che resta, ed e' un contenitore
+   (`kcal`, in larghezza e altezza): le cifre e le etichette crescono con la sua larghezza, e l'anello prende
+   tutto il resto - a sinistra sul filo dell'icona della voce, con le cifre a destra sul bordo interno - fino a
+   dove lo ferma l'altezza. A 360 la riga e' larga 118 e l'anello e' 46; a 390, 148 e 69; a 430, 188 e 84. */
+.condition-numbers .tiles > .tile-wide { min-height: 134px; }
+.condition-numbers .tiles-with-pair > .tile-wide { min-height: 128px; }
+.condition-numbers .tile-photo-sprint, .condition-numbers .tile-photo-run { display: flex; flex-direction: column; }
+/* Il piede di «Questa settimana» sta in fondo alla scheda: con una riga sola e senza «e altre N» la scheda
+   e' comunque alta come la gemella, e il vuoto non deve stare sotto il piede. */
+.condition-numbers .tile-photo-run .tile-foot { margin-top: auto; }
 .kcal-row { flex: 1 1 0; min-height: 46px; container: kcal / size; display: flex; align-items: center;
-  gap: clamp(7px, 6cqw, 11px); margin-top: 3px; }
-.kcal-ring { width: clamp(42px, min(100cqh, 38cqw), 84px); height: clamp(42px, min(100cqh, 38cqw), 84px);
-  flex: none; overflow: visible;
+  justify-content: space-between; gap: clamp(7px, 5cqw, 10px); margin-top: 3px; }
+.kcal-ring { flex: 1 1 0; min-width: 42px; max-width: min(100cqh, 92px); aspect-ratio: 1; width: auto; height: auto;
+  overflow: visible;
   --kcal-active: color-mix(in srgb, var(--accent) 78%, var(--surface-2));
   --kcal-basal: color-mix(in srgb, var(--accent-2) 72%, var(--surface-2)); }
 .kcal-ring circle, .kcal-ring path { fill: none; stroke-width: 2.3; stroke-linecap: butt; }
@@ -16616,10 +16624,10 @@ label.error-page-menu {
 .kcal-stop-active { stop-color: var(--kcal-active); }
 .kcal-stop-basal { stop-color: var(--kcal-basal); }
 .kcal-ring-total { font: 700 10px var(--sans); fill: var(--ink); font-variant-numeric: tabular-nums; }
-.kcal-legend { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
+.kcal-legend { display: flex; flex: none; flex-direction: column; align-items: flex-start; gap: 0; }
 .kcal-line { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; line-height: 1.1; }
-.kcal-line b { font-size: clamp(14px, 12cqw, 24px); font-weight: 800; font-variant-numeric: tabular-nums; }
-.kcal-line em { font-style: normal; font-family: var(--cond); font-size: clamp(9px, 6.4cqw, 13px); letter-spacing: .5px;
+.kcal-line b { font-size: clamp(14px, 11cqw, 24px); font-weight: 800; font-variant-numeric: tabular-nums; }
+.kcal-line em { font-style: normal; font-family: var(--cond); font-size: clamp(9px, 6cqw, 13px); letter-spacing: .5px;
   text-transform: uppercase; color: var(--mut); }
 .kcal-active b { color: color-mix(in srgb, var(--accent-text) 88%, var(--surface-2)); }
 .kcal-basal b { color: color-mix(in srgb, var(--accent-2) 85%, var(--surface-2)); }
@@ -16628,7 +16636,7 @@ label.error-page-menu {
 /* «Nostra stima» piu' piccola, e la scritta sulla colonna delle cifre (Luca, 28/09: «più piccolo e allineato
    alla prima cifra a sx delle info»): e' la scritta ad allinearsi, non la pastiglia, che per questo esce a
    sinistra di quanto misurano il suo margine e il suo filo (4 + 1). */
-.kcal-legend .tile-flag { font-size: clamp(7px, 4.8cqw, 10px); line-height: 1.25; letter-spacing: .4px; white-space: nowrap;
+.kcal-legend .tile-flag { font-size: clamp(7px, 4.6cqw, 10px); line-height: 1.25; letter-spacing: .4px; white-space: nowrap;
   padding: 0 4px; margin: 2px 0 0 -5px; }
 /* L'avviso del carico, dal 28/09 sotto l'anello: allineato a sinistra come era in «I tuoi numeri». */
 .condition-card > .alert { text-align: left; margin-top: 12px; }

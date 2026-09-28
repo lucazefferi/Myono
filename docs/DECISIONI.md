@@ -24130,12 +24130,17 @@ Garmin, che non era arrivata. L'incongruenza era nelle parole: «Calorie totali 
   - «nostra stima» sta a destra, sotto i due numeri; poi più piccola (7 punti) e con la scritta sulla colonna delle
     cifre, non la pastiglia: *«più piccolo e allineato alla prima cifra a sx delle info»* - la pastiglia esce a sinistra
     di quanto misurano il suo margine e il suo filo;
-  - **la scheda si riempie** (Luca, con la scheda alta perché «Questa settimana» era aperta: *«riempi meglio questa
-    card non vedi che è mezza vuota? Aumenta dimensioni font e cerchio per riempirla bene»*): la scheda ha l'altezza
-    della gemella, e lo spazio che avanzava restava vuoto. Ora la riga dell'anello prende quello che resta (`flex: 1`,
-    minimo 46) ed è un contenitore (`kcal`, larghezza e altezza): anello (42-84), cifre (14-24) ed etichette crescono con
-    lei, in unità del contenitore. Con la scheda bassa di sempre non cambia niente; con quella alta l'anello arriva a
-    56 (390) o 71 (430) e le cifre a 18 o 23. Misurato: niente esce dalla scheda a 360, 390 e 430;
+  - **le due schede hanno una misura fissa** (Luca: *«devono avere dimensione fissa adatta a ospitare tutte le
+    informazioni necessarie, deve solo abbassarsi quando importati anche passi e sonno. Ottimizzate per avere i font e
+    l'anello più grandi possibile mantenendo comunque coerenza grafica con allineamenti e bordi laterali»*). La misura è
+    quella che serve a «Questa settimana» con la sua riga e «e altre N»: **134 punti, 128 con passi e sonno**, misurati su una
+    settimana pianificata vera; un minimo e non un'altezza, così una riga che va a capo la allunga e la gemella la
+    segue. Una scheda con un giro prima («si riempie», che faceva crescere anello e cifre con lo spazio) aveva il difetto
+    opposto: la misura dipendeva da quello che c'era accanto. Dentro, la riga dell'anello prende lo spazio che resta ed è
+    un contenitore (`kcal`): le cifre e le etichette crescono con la sua larghezza, e **l'anello prende tutta la larghezza che
+    le cifre lasciano**, fino a dove lo ferma l'altezza - sul filo dell'icona della voce a sinistra, con le cifre sul bordo
+    interno a destra. Misurato: anello 48 a 360, 73 a 390, 92 a 430; niente esce dalla scheda. Il piede di «Questa
+    settimana» sta in fondo alla scheda, così senza «e altre N» il vuoto non resta sotto il piede;
   - «Bruciate in allenamento» su una riga: le voci delle due schede con la foto un filo più strette (9 punti), e a 360
     quella delle calorie lascia la sua icona, perché altrimenti andava a capo;
   - le due schede sono alte uguali per costruzione: quando ci sono tutte e due la griglia ha due righe da una frazione
@@ -24157,7 +24162,7 @@ più per allenamento, dentro i limiti di Strava).
 Le prove: `TheGymCardAlwaysHasFourTilesTest.theTotalSaysHowManyAreActive` (resa; vista rossa senza la riga),
 `StepsOnTheHomeDoNotNeedTrainingTest.theBurnedTileSplitsTheTotal` (l'anello reso con le sue sfumature, e la sua assenza
 senza allenamenti), `theTwoPhotoTilesAreAsTallAsEachOther`, `DailyEnergyRingTest` (gli archi e le sfumature) e
-`TheCaloriesTileFillsItselfTest` (la riga cresce, le misure seguono il contenitore).
+`TheCaloriesTileFillsItselfTest` (la misura fissa, la riga che prende il resto, l'anello che prende la larghezza).
 
 ## 2026-09-28 (6) — Le righe del monitor del cibo: il colore della macro sull'icona, non su un quadratino
 
