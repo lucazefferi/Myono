@@ -24085,6 +24085,7 @@ parallele, dal disegno di Luca): la figura ricalcata, perché è fatta di curve,
 resta un buco; le parallele costruite sulle misure e più spesse, perché ricalcate avevano gli angoli a gradini. Era il
 bilanciere della palestra, e si vede nella tendina degli obiettivi della palestra. L'ibrido ha la sua, `goal-hybrid` (la
 figura che salta sulla pedana): ricalcata intera, con la pedana a segmenti dritti perché il lisciatore del ricalco la
-arrotondava. Hyrox resta sul kettlebell e OCR sul
-bilanciere finché non hanno la loro. `AthleteGoalTest.everyGoalIconIsDrawn`: ogni icona che un obiettivo chiede esiste nel file delle icone (un
+arrotondava. Hyrox ha la sua, `goal-hyrox` (il kettlebell con il manubrio davanti), ricalcata, anche nei record
+(`RecordArea`, *«stesse icone»*); il kettlebell resta l'icona degli obiettivi nel profilo. OCR resta sul bilanciere
+finché non ha la sua. `AthleteGoalTest.everyGoalIconIsDrawn`: ogni icona che un obiettivo chiede esiste nel file delle icone (un
 nome senza il suo caso rende un vuoto, e niente va rosso).

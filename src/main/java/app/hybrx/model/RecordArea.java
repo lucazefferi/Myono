@@ -61,7 +61,7 @@ public enum RecordArea {
             case RUN -> "sport-running";
             case GYM -> "sport-strength";
             case SWIM -> "sport-swimming";
-            case HYROX -> "goal-kettlebell";
+            case HYROX -> "goal-hyrox";
             case OTHER -> "record";
         };
     }

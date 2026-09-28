@@ -177,7 +177,7 @@ public enum AthleteGoal {
      * e una seconda divisione qui sarebbe libera di smettere di combaciare con la prima. Le eccezioni
      * sono due sole ed entrambe hanno una ragione: CrossFit e Hyrox sono gare a se' - si allenano in
      * palestra, ma dare loro il bilanciere le confonderebbe con la palestra e basta. CrossFit ha la
-     * sua icona (la sbarra delle trazioni, 28/09); Hyrox il kettlebell, finche' non ne ha una sua.
+     * sua icona (la sbarra delle trazioni, 28/09), e Hyrox la sua (il kettlebell con il manubrio).
      *
      * <p>Il peso non ha icona, di proposito. Perdere o prendere peso non e' un attrezzo ne' un gesto,
      * e l'unica sagoma disponibile - una bilancia - direbbe "pesati", che e' un'altra cosa.
@@ -196,12 +196,12 @@ public enum AthleteGoal {
             return "goal-hybrid";
         }
         if (this == HYROX) {
-            return "goal-kettlebell";
+            return "goal-hyrox";
         }
         return switch (category) {
             case RUNNING -> "sport-running";
             case GYM -> "sport-strength";
-            case HYROX -> "goal-kettlebell";
+            case HYROX -> "goal-hyrox";
             case WEIGHT -> null;
         };
     }
