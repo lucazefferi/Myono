@@ -287,116 +287,118 @@
                 Good plate: high in protein, low in fat.
             </p>
         </details>
-    </section>
 
-    <!--/*
-      The coach on the food, on request and stored; written by itself the first time this page is opened
-      after the day of eating turns (DietPlanController, boxPending). A card of its own, as in the mock,
-      so the comment loses the rule it carries as the foot of a card (.nutrition-coach > .box-comment).
+        <!--/*
+          The coach on the food, on request and stored; written by itself the first time this page is opened
+          after the day of eating turns (DietPlanController, boxPending). It was a card of its own, as in the
+          mock; since 28/09 it is inside the monitor, under the figures, with the foot of a card (the line
+          above): Luca, circling it, the meals and the two rows under them - «queste card devono andare tutte
+          dentro box nutrizione».
 
-      Inside the container every action swaps, so a meal logged while the morning advice waits its 4.2 s,
-      or is being written, would drop the waiting placeholder, or leave the answer to land on nothing -
-      paid and not seen (verifica del server, B2, 26/09). So a swap sends this card with hx-preserve as
-      long as the advice is still due (nutritionCoachKept, NutritionCardModel.putSwapOn): htmx keeps the
-      card that is on the page, with its request, by id. Once written, the swap brings the new one. Not
-      moved out of the container: it sits between the figures and the meals, both swapped.
-    */-->
-    <section class="card nutrition-coach" id="nutrition-coach"
+          Inside the container every action swaps, so a meal logged while the morning advice waits its 4.2 s,
+          or is being written, would drop the waiting placeholder, or leave the answer to land on nothing -
+          paid and not seen (verifica del server, B2, 26/09). So a swap sends this card with hx-preserve as
+          long as the advice is still due (nutritionCoachKept, NutritionCardModel.putSwapOn): htmx keeps the
+          card that is on the page, with its request, by id. Once written, the swap brings the new one. Not
+          moved out of the container: it sits between the figures and the meals, both swapped.
+        */-->
+        <div id="nutrition-coach"
              th:attr="hx-preserve=${nutritionCoachKept == true} ? 'true' : null">
-        <th:block th:replace="~{fragments/box-comment :: forBox('NUTRITION')}"></th:block>
-    </section>
+            <th:block th:replace="~{fragments/box-comment :: forBox('NUTRITION')}"></th:block>
+        </div>
 
-    <!--/*
-      ---------- the meals of today ----------
+        <!--/*
+          ---------- the meals of today ----------
 
-      The newest, and the rest of the day behind a control that says how many there are ("e altri 4":
-      the number is the reason to press it). Rows of the house: the sign of where the figures came from,
-      the words on one line, under them the hour and the source (Davide asked for the rows compressed:
-      no macros on them, whatever the mock drew), the calories on the right, and the X beside the link.
-      The row opens its correction sheet.
+          The newest, and the rest of the day behind a control that says how many there are ("e altri 4":
+          the number is the reason to press it). Rows of the house: the sign of where the figures came from,
+          the words on one line, under them the hour and the source (Davide asked for the rows compressed:
+          no macros on them, whatever the mock drew), the calories on the right, and the X beside the link.
+          The row opens its correction sheet.
 
-      The coach's sentence about the meal just logged sits above the list on /diet, where the athlete looks
-      after the sheet closes, and the page brings it into view after the swap (app.js, data-arrive-here on
-      #nutrition); on the home it is in the meal's fold, at the foot of the figures. It is not stored: it is
-      about the plate in front of them, for as long as they look.
-    */-->
-    <section class="nutrition-meals" id="pasti">
-        <h2 class="page-section-h" th:text="#{nutrition.meals.heading}">Today's meals</h2>
-        <p class="meal-advice" data-arrive-here th:if="${nutritionAdvice != null and !mealFold}"
-           th:text="${nutritionAdvice}">
-            Good plate: high in protein, low in fat.
-        </p>
-        <div class="card meal-card" th:unless="${nutrition.isEmpty()}">
-            <ul class="record-list meal-list">
-                <th:block th:with="entry=${nutrition.newestEntry()}">
-                    <th:block th:replace="~{fragments/nutrition-card :: mealRow}"></th:block>
-                </th:block>
-            </ul>
-            <details class="meal-more" th:if="${nutrition.hiddenEntries() > 0}">
-                <!--/* Due etichette, una per stato: da chiuso dice quanti pasti nasconde, da aperto dice
-                     cosa succede a premerlo di nuovo. */-->
-                <summary>
-                    <span class="meal-more-open"
-                          th:text="#{nutrition.entry.more(${nutrition.hiddenEntries()})}">and 4 more</span>
-                    <span class="meal-more-close" th:text="#{nutrition.entry.less}">Show less</span>
-                    <span class="session-detail-mark" aria-hidden="true"></span>
-                </summary>
+          The coach's sentence about the meal just logged sits above the list on /diet, where the athlete looks
+          after the sheet closes, and the page brings it into view after the swap (app.js, data-arrive-here on
+          #nutrition); on the home it is in the meal's fold, at the foot of the figures. It is not stored: it is
+          about the plate in front of them, for as long as they look.
+        */-->
+        <div class="nutrition-meals" id="pasti">
+            <h3 class="nutrition-meals-h" th:text="#{nutrition.meals.heading}">Today's meals</h3>
+            <p class="meal-advice" data-arrive-here th:if="${nutritionAdvice != null and !mealFold}"
+               th:text="${nutritionAdvice}">
+                Good plate: high in protein, low in fat.
+            </p>
+            <div class="meal-card" th:unless="${nutrition.isEmpty()}">
                 <ul class="record-list meal-list">
-                    <th:block th:each="older : ${nutrition.olderEntries()}">
-                        <th:block th:with="entry=${older}">
-                            <th:block th:replace="~{fragments/nutrition-card :: mealRow}"></th:block>
-                        </th:block>
+                    <th:block th:with="entry=${nutrition.newestEntry()}">
+                        <th:block th:replace="~{fragments/nutrition-card :: mealRow}"></th:block>
                     </th:block>
                 </ul>
-            </details>
+                <details class="meal-more" th:if="${nutrition.hiddenEntries() > 0}">
+                    <!--/* Due etichette, una per stato: da chiuso dice quanti pasti nasconde, da aperto dice
+                         cosa succede a premerlo di nuovo. */-->
+                    <summary>
+                        <span class="meal-more-open"
+                              th:text="#{nutrition.entry.more(${nutrition.hiddenEntries()})}">and 4 more</span>
+                        <span class="meal-more-close" th:text="#{nutrition.entry.less}">Show less</span>
+                        <span class="session-detail-mark" aria-hidden="true"></span>
+                    </summary>
+                    <ul class="record-list meal-list">
+                        <th:block th:each="older : ${nutrition.olderEntries()}">
+                            <th:block th:with="entry=${older}">
+                                <th:block th:replace="~{fragments/nutrition-card :: mealRow}"></th:block>
+                            </th:block>
+                        </th:block>
+                    </ul>
+                </details>
+            </div>
+            <!--/* Nothing yet: with the model, the command is at the top of /diet, and on the home it is «Registra
+                 un pasto» at the foot of the figures just above (the home said «in cima alla pagina», where there
+                 is none, 27/09); without it, the page already says why there is none, and this does not name one. */-->
+            <p class="muted nutrition-meals-empty" th:if="${nutrition.isEmpty()}"
+               th:text="${!nutritionEstimateAvailable} ? #{nutrition.meals.none}
+                        : (${foodPage == '/dashboard'} ? #{nutrition.meals.empty.home} : #{nutrition.meals.empty})">
+                Nothing logged today.
+            </p>
         </div>
-        <!--/* Nothing yet: with the model, the command is at the top of /diet, and on the home it is «Registra
-             un pasto» at the foot of the figures just above (the home said «in cima alla pagina», where there
-             is none, 27/09); without it, the page already says why there is none, and this does not name one. */-->
-        <p class="muted nutrition-meals-empty" th:if="${nutrition.isEmpty()}"
-           th:text="${!nutritionEstimateAvailable} ? #{nutrition.meals.none}
-                    : (${foodPage == '/dashboard'} ? #{nutrition.meals.empty.home} : #{nutrition.meals.empty})">
-            Nothing logged today.
-        </p>
-    </section>
 
-    <!--/*
-      ---------- the week before, and the athlete's own targets: two rows ----------
+        <!--/*
+          ---------- the week before, and the athlete's own targets: two rows ----------
 
-      Each opens its sheet (a link to its parameter, so without a script the server sends it open). The
-      seven days were a fold opening inside the card, and a fold inside a row breaks the two rules of the
-      row - all rows the same height, nothing in a tile wraps (critica della pagina, E9).
-    */-->
-    <section class="card nutrition-more">
-        <ul class="record-list">
-            <li class="record-tile body-row" th:if="${nutritionHistory != null}"
-                th:with="yesterday=${nutritionHistory.isEmpty() ? null : nutritionHistory[0]}">
-                <a class="record-open" th:href="@{${foodPage}(settimana=true)} + '#settimana'" data-sheet-open="settimana">
-                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
-                    <span class="record-head">
-                        <span class="record-what" th:text="#{nutrition.history}">The last seven days</span>
-                        <span class="record-sub" th:if="${yesterday != null and !yesterday.isEmpty()}"
-                              th:text="#{nutrition.week.yesterday(${yesterday.kcal()})}">Yesterday 2150 kcal</span>
-                        <span class="record-sub" th:if="${yesterday == null or yesterday.isEmpty()}"
-                              th:text="#{nutrition.week.yesterdayNothing}">Nothing logged yesterday</span>
-                    </span>
-                </a>
-            </li>
-            <!--/* Three states under the name: the athlete's own, worked out from the profile, and nothing
-                 to work them out from (no weight on the profile). */-->
-            <li class="record-tile body-row">
-                <a class="record-open" th:href="@{${foodPage}(obiettivi=true)} + '#obiettivi'" data-sheet-open="obiettivi">
-                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
-                    <span class="record-head">
-                        <span class="record-what" th:text="#{nutrition.targets.edit}">Set my targets</span>
-                        <span class="record-sub"
-                              th:text="${nutrition.targets().custom()} ? #{nutrition.targets.sub.custom}
-                                       : (${nutrition.targets().exist()} ? #{nutrition.targets.sub.estimated} : #{nutrition.targets.sub.none})">
-                            Worked out from weight, height and age</span>
-                    </span>
-                </a>
-            </li>
-        </ul>
+          Each opens its sheet (a link to its parameter, so without a script the server sends it open). The
+          seven days were a fold opening inside the card, and a fold inside a row breaks the two rules of the
+          row - all rows the same height, nothing in a tile wraps (critica della pagina, E9).
+        */-->
+        <div class="nutrition-more">
+            <ul class="record-list">
+                <li class="record-tile body-row" th:if="${nutritionHistory != null}"
+                    th:with="yesterday=${nutritionHistory.isEmpty() ? null : nutritionHistory[0]}">
+                    <a class="record-open" th:href="@{${foodPage}(settimana=true)} + '#settimana'" data-sheet-open="settimana">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{nutrition.history}">The last seven days</span>
+                            <span class="record-sub" th:if="${yesterday != null and !yesterday.isEmpty()}"
+                                  th:text="#{nutrition.week.yesterday(${yesterday.kcal()})}">Yesterday 2150 kcal</span>
+                            <span class="record-sub" th:if="${yesterday == null or yesterday.isEmpty()}"
+                                  th:text="#{nutrition.week.yesterdayNothing}">Nothing logged yesterday</span>
+                        </span>
+                    </a>
+                </li>
+                <!--/* Three states under the name: the athlete's own, worked out from the profile, and nothing
+                     to work them out from (no weight on the profile). */-->
+                <li class="record-tile body-row">
+                    <a class="record-open" th:href="@{${foodPage}(obiettivi=true)} + '#obiettivi'" data-sheet-open="obiettivi">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{nutrition.targets.edit}">Set my targets</span>
+                            <span class="record-sub"
+                                  th:text="${nutrition.targets().custom()} ? #{nutrition.targets.sub.custom}
+                                           : (${nutrition.targets().exist()} ? #{nutrition.targets.sub.estimated} : #{nutrition.targets.sub.none})">
+                                Worked out from weight, height and age</span>
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
     </section>
 
     <!--/* ---------- the sheets, inside the container: a swap that went through draws them closed ----------

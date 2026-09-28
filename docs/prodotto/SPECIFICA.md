@@ -702,6 +702,10 @@ informativo senza vendor lock-in.
   > un pasto» in fondo alle cifre del monitor, come prima del 26/09, e lì arrivano il rifiuto e il parere sul piatto
   > (RF-09); il `+` della porta, che apriva il foglio, non c'è più. Su `/diet` il pasto resta un foglio, con lo stesso
   > modulo (`docs/DECISIONI.md`, 2026-09-27 (8), «Registra un pasto»).
+  > **[v4.51] (2026-09-28)** **Il monitor è una carta sola**: il parere del coach, «I pasti di oggi», «I 7 giorni»
+  > e «Imposta i miei obiettivi» stanno dentro alla carta delle cifre, ognuno sotto un filo, sulla home e su
+  > `/diet`; erano tre carte sotto a lei. E sulle righe delle barre il colore della macro è sull'icona, non su un
+  > quadratino accanto (`docs/DECISIONI.md`, 2026-09-28 (6) e (7)).
 - **Quattro barre sull'obiettivo del giorno**: le calorie e i tre macronutrienti, ognuna con il suo
   numero («521 / 2300 kcal», «120 / 300 g»). Nessuna barra prima del primo pasto del giorno.
   > **[v4.15] (2026-09-25)** Erano tre, i soli macronutrienti. **La barra delle calorie** è nuova, sopra

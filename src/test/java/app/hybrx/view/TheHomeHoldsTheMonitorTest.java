@@ -55,7 +55,7 @@ class TheHomeHoldsTheMonitorTest {
         assertThat(monitor).contains("class=\"nutrition-head\"").contains("class=\"macro-list\"")
                 .contains("id=\"comment-nutrition\"").contains("id=\"pasti\"")
                 .contains("Riso, pollo e zucchine").contains("Yogurt greco, avena e mirtilli")
-                .contains("class=\"card nutrition-more\"")
+                .contains("class=\"nutrition-more\"")
                 .contains("id=\"obiettivi\"").contains("id=\"settimana\"").contains("id=\"pasto\"");
         // Aperto: non dentro a una piega, e senza la piega di prima del taglio 6 (data-remember="nutrition").
         String before = main.substring(0, main.indexOf("<div id=\"nutrition\""));
@@ -64,6 +64,26 @@ class TheHomeHoldsTheMonitorTest {
         assertThat(monitor).doesNotContain("nutrition-accordion").doesNotContain("data-remember=\"nutrition\"");
         // Dove stava la porta: dopo l'ultima seduta (il posto del monitor prima del taglio), prima dei sette giorni.
         assertThat(main.indexOf("id=\"story-slot\"")).isLessThan(main.indexOf("<div id=\"nutrition\""));
+    }
+
+    /**
+     * <b>Una carta sola</b> (Luca, 28/09, cerchiando il parere del coach, i pasti di oggi e le due righe sotto:
+     * <i>«queste card devono andare tutte dentro box nutrizione»</i>): sulla home e su {@code /diet} stanno
+     * dentro alla carta delle cifre, e nessun'altra carta apre accanto a lei nel contenitore.
+     */
+    @Test
+    @DisplayName("il coach, i pasti e le due righe stanno dentro alla carta del cibo, sulla home e su /diet")
+    void everythingIsInsideTheFoodCard() throws Exception {
+        String home = monitor(new HomePages().render(Map.of()));
+        String diet = monitor(BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()));
+        for (String monitor : List.of(home, diet)) {
+            String card = TemplatePages.element(monitor, "<section class=\"card nutrition-today\"");
+            assertThat(card).contains("id=\"nutrition-coach\"").contains("id=\"pasti\"")
+                    .contains("class=\"nutrition-more\"");
+            String outside = monitor.replace(card, "");
+            assertThat(outside).as("nessuna carta fuori da quella del cibo, fogli a parte")
+                    .doesNotContainPattern("<(section|div)[^>]*class=\"card\\b");
+        }
     }
 
     /**
@@ -78,9 +98,9 @@ class TheHomeHoldsTheMonitorTest {
         List<List<Cascade.El>> parts = List.of(container,
                 chain(container, "section.card.nutrition-today"),
                 chain(chain(container, "section.card.nutrition-today"), "ul.macro-list"),
-                chain(container, "section.card.nutrition-coach"),
-                chain(container, "section.nutrition-meals"),
-                chain(container, "section.card.nutrition-more"));
+                chain(chain(container, "section.card.nutrition-today"), "div#nutrition-coach"),
+                chain(chain(container, "section.card.nutrition-today"), "div.nutrition-meals"),
+                chain(chain(container, "section.card.nutrition-today"), "div.nutrition-more"));
         for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
             for (List<Cascade.El> part : parts) {
                 Cascade.Winner display = css.winner(part, "display", where);
@@ -283,11 +303,11 @@ class TheHomeHoldsTheMonitorTest {
         when(home.nutrition.today(BodyPages.ATHLETE)).thenReturn(new app.hybrx.dto.NutritionDay(BodyPages.NOW.today(),
                 List.of(), new app.hybrx.dto.NutritionDay.Targets(2200, 280, 120, 65, false, false)));
 
-        String meals = TemplatePages.element(home.render(Map.of()), "<section class=\"nutrition-meals\"");
+        String meals = TemplatePages.element(home.render(Map.of()), "<div class=\"nutrition-meals\"");
 
         assertThat(meals).contains("Niente registrato oggi.").contains("con «Registra un pasto», qui sopra")
                 .doesNotContain("in cima alla pagina");
-        String diet = TemplatePages.element(BodyPages.render("diet/index", emptyDiet()), "<section class=\"nutrition-meals\"");
+        String diet = TemplatePages.element(BodyPages.render("diet/index", emptyDiet()), "<div class=\"nutrition-meals\"");
         assertThat(diet).contains("in cima alla pagina");
     }
 

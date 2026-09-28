@@ -326,6 +326,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-28 (4) — «Cosa alleni?»: la tessera con la penna al posto di «tocca per modificare», e le icone di CrossFit e compagni
 - 2026-09-28 (5) — Le calorie di un allenamento dette in una unità sola per posto: totali sulla carta, attive in home
 - 2026-09-28 (6) — Le righe del monitor del cibo: il colore della macro sull'icona, non su un quadratino
+- 2026-09-28 (7) — Il monitor del cibo è una carta sola: il coach, i pasti e le due righe dentro
 
 ### Mobile e integrazioni
 
@@ -24164,3 +24165,22 @@ davanti al nome, il quadratino nel colore della barra e l'icona in grigio: due c
 
 La prova: `TheMacroIconsWearTheirColourTest` (il colore e la misura dalla cascata per le quattro righe, e niente
 quadratino nel template; vista rossa con l'icona grigia).
+
+## 2026-09-28 (7) — Il monitor del cibo è una carta sola: il coach, i pasti e le due righe dentro
+
+Luca, cerchiando sulla home il parere del coach («Come sto andando finora?»), «I pasti di oggi» e le due righe dei
+sette giorni e degli obiettivi: *«Queste card devono andare tutte dentro box nutrizione»*. Erano tre carte sotto
+quella delle cifre - quattro scatole per una cosa sola, il cibo di oggi.
+
+- **Dentro alla carta delle cifre, nello stesso ordine**, ognuna sotto un filo come le righe delle barre: il parere
+  (il commento ha già il filo del piede di una carta, e perde la regola che glielo toglieva), i pasti con il loro
+  titolo piccolo (`.nutrition-meals-h`, al posto del titolo di sezione della pagina), le due righe. Sulla home e su
+  `/diet`, perché il frammento è uno (`TheFoodMonitorIsWrittenOnceTest`).
+- **Le righe restano dove erano**: la carta ha 18 punti di rientro, e un margine negativo di 12 sull'elenco dei
+  pasti e su quello delle due righe le riporta a 6 dal bordo, come nelle carte di prima. Senza, il nome di un pasto
+  perdeva 24 punti a 360 (`TheFoodPageTakesAFingerTest`, il conto dalla cascata; misurato nel browser: 138).
+- **Il parere tiene `hx-preserve` sul suo id** (`#nutrition-coach`), che non cambia: htmx lo tiene dovunque sia nel
+  bersaglio. La classe `nutrition-coach`, senza più una regola, è uscita; le prove cercano l'id.
+
+La prova: `TheHomeHoldsTheMonitorTest.everythingIsInsideTheFoodCard` (sulla home e su `/diet` il coach, i pasti e
+le due righe dentro alla carta, e nessun'altra carta nel contenitore; vista rossa sul template di prima).

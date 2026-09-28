@@ -82,7 +82,7 @@ class TheNutritionAdviceLivesOnTheFoodPageTest {
 
             String card = BodyPages.Food.card(swap.getModelAndView().getViewName(), swap.getModelAndView().getModel());
             String coach = TheWeightSheetComesBackAsTypedTest.opening(
-                    TemplatePages.element(card, "class=\"card nutrition-coach\""));
+                    TemplatePages.element(card, "id=\"nutrition-coach\""));
             assertThat(coach).contains("id=\"nutrition-coach\"");
             if (due) {
                 assertThat(coach).as("da scrivere: htmx tiene la carta che c'è").containsPattern("\\bhx-preserve=\"true\"");
@@ -91,7 +91,7 @@ class TheNutritionAdviceLivesOnTheFoodPageTest {
             }
         }
         String page = TemplatePages.element(BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()),
-                "class=\"card nutrition-coach\"");
+                "id=\"nutrition-coach\"");
         assertThat(TheWeightSheetComesBackAsTypedTest.opening(page)).as("la pagina intera non ha niente da tenere")
                 .doesNotContain("hx-preserve");
     }

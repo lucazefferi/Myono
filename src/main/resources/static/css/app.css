@@ -16067,23 +16067,30 @@ input.weight-sheet-field {
 
 /* ---------- /diet: la pagina del cibo ---------- */
 .nutrition-page > .card + .card { margin-top: 14px; }
-/* La carta del coach e' una carta sua, e il commento perde quello che porta come piede di una carta:
-   il filo e lo spazio sopra (critica della pagina, E12). Il contenitore nel selettore, non un fratello. */
-.nutrition-coach > .box-comment {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
+/* DENTRO ALLA CARTA DEL CIBO, dal 28/09: il parere del coach, i pasti di oggi e le due righe (i sette giorni,
+   gli obiettivi) erano tre carte sotto a quella delle cifre - Luca, cerchiandole: «queste card devono andare
+   tutte dentro box nutrizione». Ognuna e' un tratto della carta sotto un filo, come le righe delle barre: il
+   commento ha gia' il suo (e' il piede di una carta, .box-comment), i pasti lo prendono qui.
+   Le righe restano a 6 punti dal bordo come nelle carte di prima: la carta ha 18 di rientro, e un margine
+   negativo di 12 le riporta dove erano. Senza, il nome di un pasto perdeva 24 punti a 360 («Pane e mar…»,
+   la verifica del browser D2 del 26/09). */
+.nutrition-meals {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.nutrition-meals-h {
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 700;
 }
 .nutrition-meals .meal-advice { margin: 0 0 12px; }
-/* Le carte con le righe di /diet tengono le tessere a 6 punti dal bordo, non a 18: il doppio rientro
-   (18 della carta, poi il filo e i 12 del collegamento) era lo spazio che mancava al nome di un pasto,
-   «Pane e mar…» a 360 punti con le cifre in una colonna sola (verifica del browser, D2, 26/09). Sei e non
-   zero: il raggio della carta (18) meno sei e' quello della tessera (12), e gli angoli restano paralleli. */
-.card.meal-card,
-.card.nutrition-more { padding: 6px; }
+.meal-card,
+.nutrition-more { margin-left: -12px; margin-right: -12px; }
 .meal-card .meal-more > summary { padding: 0 12px; }
 .nutrition-meals-empty { margin: 0; }
-.nutrition-more { margin-top: 16px; }
+.nutrition-more { margin-top: 12px; }
 
 /* La riga di un pasto: la riga piccola in pezzi - l'ora non cede, la fonte e «riusato» ci stanno
    intere o non ci stanno - con il punto che li separa scritto sul pezzo che separa. */
