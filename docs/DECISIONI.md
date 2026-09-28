@@ -24245,9 +24245,25 @@ righe erano trenta pannelli in pagina.
 - **Dopo un gesto sulla riga si torna alla stessa pagina**: eliminare, saltare e spostare ricordano la pagina
   nella sessione come ricordano settimana e mese (`agendaWhereItWas`); la pagina zero non si scrive.
 
+- **Un tocco sulla riga apre il suo foglio dal basso** (Davide, via Luca, subito dopo: *«quando clicchi l'elemento si deve
+  aprire il foglio dal basso»*). Era un pannello dentro la riga, aperto da un radio dello stesso gruppo delle sedute della
+  settimana; ora la riga è un collegamento che apre il suo `<dialog>` (`planned-actions :: sheet`), come le righe di gare,
+  infortuni e record. Senza script il collegamento porta a `?seduta=ID` con settimana, mese e pagina scritti (senza, la
+  pagina salta alla settimana della seduta) e il server manda il foglio aperto, con `data-sheet-autoopen-drop="seduta"`;
+  la X è un collegamento alla pagina senza `?seduta`. Dentro ci sono gli stessi comandi del pannello - salta o rimetti,
+  elimina, «Modifica» - e non «Sposta», che una seduta fuori settimana fa da «Modifica». **Le sedute della settimana
+  in pagina restano il pannello sotto la griglia**: lì serve la settimana viva e visibile mentre si modifica, e sotto il
+  velo di un foglio modale non lo è. Quello che si legge di una seduta (stato, numeri, cosa è previsto) sta in un
+  frammento solo (`detail`), per il pannello e per il foglio. Sono usciti le regole CSS del pannello dentro la riga e il
+  caso `moveDays` nullo, che non ha più chiamanti; il gruppo di radio ora è quello della sola settimana.
+- **I chilometri staccati dalla X** (Davide, via Luca: *«magari stacca anche un po' i km dalla x»*): la X si sposta di otto
+  punti verso l'interno per stare in colonna con quella della carta «Ultima sessione», e il numero le arrivava addosso.
+  Otto punti di margine dal lato del numero (`.agenda-row .record-time`), la X non si muove: da tre a undici punti fra il
+  bordo del numero e la sua tessera. Vale per tutte le righe dell'agenda.
+
 Non fatto: niente pager sulla settimana o sul mese (si sfogliano già con le loro frecce), e la finestra dell'elenco
 resta quella di prima (un mese avanti); se un giorno arrivano i mesi avanti, la paginazione regge.
 
-Le prove: `TheAgendaListIsPagedTest` (il taglio, la pagina limitata, la seduta chiesta, le frecce, il ritorno; rossa
+Le prove: `TheAgendaRowsTest` (la riga è un collegamento, il foglio, arriva aperto quando è chiesto, i km staccati), `OneSessionAtATimeTest` (il gruppo di radio della sola settimana), `TheAgendaListIsPagedTest` (il taglio, la pagina limitata, la seduta chiesta, le frecce, il ritorno; rossa
 senza il taglio), `TheAgendaListPagerTest` (il pager reso: le frecce di ogni pagina, il conto, niente pager sotto le
 dieci righe).

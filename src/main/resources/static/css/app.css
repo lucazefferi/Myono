@@ -15239,9 +15239,6 @@ button.plan-create-remove-exercise.badge-delete {
 }
 .agenda-row-sub > * { flex: none; }
 .agenda-row-sub > * + *:not(.sr-only)::before { content: "\00b7\00a0"; margin-left: .35em; }
-/* Una riga che si apre toccandola e' un'etichetta (le sedute fuori settimana: la riga sceglie il
-   radio del suo pannello), e le etichette dei moduli sono maiuscole e spaziate: qui no. */
-.agenda-row > label.record-open { text-transform: none; letter-spacing: normal; }
 /* Le righe che portano altrove (i piani, le abitudini, chiedere una settimana): nessuna freccia a
    destra, come il mock la disegna, e il nome un punto piu' piccolo. Misurato a 360 punti: dentro la
    carta al nome restavano 186 punti con la freccia, e «Chiedi una settimana a Hybrx» ne chiede 220 a
@@ -15271,16 +15268,14 @@ button.plan-create-remove-exercise.badge-delete {
 .agenda-row-line { display: flex; align-items: baseline; gap: .8em; }
 .agenda-row-line > .agenda-row-sub { flex: 0 1 auto; min-width: 0; }
 .agenda-row-end { flex: none; margin-left: auto; }
-/* Il pannello di una seduta fuori settimana si apre dentro la sua riga, sotto, a tutta larghezza:
-   e' la riga che si apre, non una seconda tessera (come la correzione di una gara, .event-row). */
+/* I chilometri staccati dalla X (Davide, via Luca, 28/09: «magari stacca anche un po' i km dalla x»): la X si
+   sposta di otto punti verso l'interno per stare in colonna con quella della carta «Ultima sessione», e i
+   numeri le arrivavano addosso. Otto punti di margine dal lato del numero, e la X non si muove. */
+.agenda-row .record-time { margin-right: 8px; }
+/* Il foglio di una seduta fuori settimana sta dentro la sua riga (un <dialog>, chiuso non occupa niente; senza
+   script il server lo manda aperto, e allora e' un pannello sotto la riga: la riga va a capo). */
 .agenda-row { flex-wrap: wrap; }
-/* Col pannello aperto la X della riga se ne va: due X una sopra l'altra, una che elimina e una che
-   chiude, sono due segni uguali con due significati (verifiche del 26/09). Resta quella che chiude, e
-   «Elimina» e' nella fila dei comandi del pannello. Senza :has() restano tutte e due, come prima. */
-.agenda-row:has(> .agenda-manage-toggle:checked) > .record-erase { display: none; }
-.agenda-row > .agenda-manage-toggle:checked + .agenda-manage-body { flex: 1 0 calc(100% - 24px); margin: 0 12px 12px; }
-/* La X del pannello e' un segno da 44 anche dentro a una riga: la regola delle X delle righe
-   (.record-tile .orb-x, 34 per 30) la raggiungerebbe. */
+/* La X del pannello sotto la settimana e' un segno da 44, come quella del foglio. */
 .agenda-sheet-head > .orb-x { width: 44px; height: 44px; min-width: 44px; min-height: 44px; flex: 0 0 44px; margin: 0; }
 
 .agenda-empty { margin: 0 0 12px; }
@@ -15858,7 +15853,8 @@ button.plan-create-remove-exercise.badge-delete {
    collegamento, e l'unico modo di chiudere il foglio: 44 per 44, come la X del foglio di una gara (verifica
    col dito del taglio 8, 27/09: misurata 34×31 su tutte le righe). */
 .record-tile.injury-row .checkin-dialog-head > .orb-x,
-.record-tile.pr-row .checkin-dialog-head > .orb-x {
+.record-tile.pr-row .checkin-dialog-head > .orb-x,
+.record-tile.agenda-row .checkin-dialog-head > .orb-x {
   width: 44px;
   height: 44px;
   min-width: 44px;

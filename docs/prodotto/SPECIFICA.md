@@ -1090,6 +1090,10 @@ informativo senza vendor lock-in.
 > tutto ciò che è rimasto indietro, e ogni riga porta il suo pannello. Le frecce tengono la settimana e il mese
 > che si guardano; una pagina oltre la fine è l'ultima; una seduta chiesta (`?seduta=`) apre la pagina che la
 > contiene; dopo eliminare, saltare o spostare si torna alla stessa pagina (`docs/DECISIONI.md`, 2026-09-29).
+> **E il tocco su una di quelle righe apre il suo foglio dal basso**, non più un pannello dentro la riga: salta o
+> rimetti, elimina, «Modifica» (una seduta fuori settimana si sposta di giorno da lì). Senza script il collegamento
+> porta a `?seduta=ID` e il foglio arriva aperto. Le sedute della settimana in pagina restano il pannello sotto la
+> griglia. I chilometri di ogni riga sono staccati dalla X.
 > **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno": la settimana è a sette colonne dal
 > 21/09. E l'agenda è la schermata 03 del mock mobile: gli elenchi sono righe (gli allenamenti
 > registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Hybrx», le sedute fuori

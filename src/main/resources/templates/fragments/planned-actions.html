@@ -35,9 +35,8 @@
   schermo e non "hidden": hidden la toglierebbe dall'ordine di tabulazione, e con lei il solo modo di
   aprire la scheda da tastiera. Nasce scelta quando si arriva con questa seduta da aprire (openSession).
 
-  moveDays: i giorni in cui la tendina "sposta" puo' portarla - quelli della settimana in pagina, per
-  i pannelli sotto la griglia - oppure null, per quelli delle righe fuori settimana, che si spostano
-  da «Modifica».
+  moveDays: i giorni in cui la tendina "sposta" puo' portarla, quelli della settimana in pagina. Le sedute
+  fuori settimana non usano questo pannello: hanno il loro foglio dal basso (sheet), senza «Sposta».
 */-->
 <th:block th:fragment="panel(entry, moveDays)">
 <input type="radio" name="agenda-open" class="agenda-manage-toggle"
@@ -74,6 +73,68 @@
     <p class="alert alert-error" role="alert" data-arrive-here th:if="${aperta and sessionError != null}"
        th:text="#{${sessionError}}">Something was wrong.</p>
 
+    <th:block th:replace="~{fragments/planned-actions :: detail(${entry})}"></th:block>
+
+    <!--/*
+      "Quando apri deve esserci scritto «sposta l'icona o scegli in che giorno spostarla» sopra al
+      box per selezionare la data."
+
+      La frase dice le DUE strade: il trascinamento e' il gesto piu' veloce ma non ha niente che lo
+      annunci qui dentro, e la tendina e' l'unica visibile. Resta un <label> legato alla tendina.
+
+      LA TENDINA STA FUORI DAL SUO MODULO, agganciata per id con l'attributo form: "sposta, salta ed
+      elimina sulla stessa riga", e i tre bottoni appartengono a tre moduli diversi, che si mettono in
+      fila solo se sono fratelli. Con la tendina dentro, il modulo dello sposta si porterebbe dietro
+      anche lei e la riga sarebbe alta due campi. E' la strada di chi non ha JavaScript: senza script
+      non c'e' trascinamento e non c'e' la barra del salva, quindi questo invio e' tutta la funzione.
+
+      Una seduta fatta non si sposta (scan, giro 3, S-168): niente tendina, niente «Sposta», e lo
+      script non la trascina. I giorni passati non si offrono: il server li rifiuta comunque.
+    */-->
+    <th:block th:if="${!entry.isDone()}">
+        <label class="field-label agenda-move-hint" th:for="'to-' + ${entry.id()}"
+               th:text="#{planned.session.moveHint}">Drag the icon, or pick a day</label>
+        <select th:id="'to-' + ${entry.id()}" name="day" th:attr="form='move-' + ${entry.id()}">
+            <option th:each="choice : ${moveDays}" th:unless="${choice.isPast(today)}"
+                    th:value="${choice.day()}"
+                    th:selected="${choice.day().equals(entry.plannedOn())}"
+                    th:text="${choice.dayName(#locale)} + ' ' + ${choice.dayLabel()}">Thursday 14/08</option>
+        </select>
+    </th:block>
+
+    <!--/*
+      I tre comandi, in fila: "Sposta, salta ed elimina sulla stessa riga" (Luca, 14/09). Il mock
+      mette «Elimina» in fondo, in rosso, e «Modifica» nella fila: vince la richiesta. «Modifica» resta
+      fuori e sotto, perche' non e' un'azione ma un modulo che si apre - in fila con gli altri sarebbe
+      il quarto bottone che invece di fare qualcosa scopre sei campi. Il gruppo dei due moduli che
+      arriva dal frammento condiviso diventa parte della riga (display: contents in app.css).
+    */-->
+    <div class="agenda-panel-controls">
+        <form class="agenda-move" method="post" th:if="${!entry.isDone()}"
+              th:id="'move-' + ${entry.id()}"
+              th:attr="data-session=${entry.id()}"
+              th:action="@{'/planned/' + ${entry.id()} + '/move'}">
+            <button class="btn btn-secondary" type="submit"
+                    th:text="#{planned.propose.move}">Move</button>
+        </form>
+        <th:block th:replace="~{fragments/planned-actions :: actions(${entry}, ${sports}, ${plans})}"></th:block>
+    </div>
+
+    <!--/* "Messaggio che dice che puoi modificare solo una seduta alla volta." La regola e' vera per
+         costruzione - un gruppo di radio - e la frase la dice, nel momento in cui serve: quando si sta
+         per toccare un secondo cerchio. */-->
+    <p class="agenda-panel-note" th:text="#{planned.session.oneAtATime}">One session at a time.</p>
+</div>
+</th:block>
+
+<!--/*
+  ---------- cosa dice una seduta: lo stato, i numeri, cosa e' previsto ----------
+
+  Una volta sola, per i due posti dove una seduta si apre: il pannello sotto la settimana (panel) e il
+  foglio dal basso delle righe fuori settimana (sheet). Cambiare cosa si legge di una seduta e' un
+  punto solo.
+*/-->
+<th:block th:fragment="detail(entry)">
     <!--/* Come e' finita, quando e' finita. Fatta la mette l'applicazione quando arriva un
          allenamento che la chiude, e accanto c'e' quello che e' stato registrato: "8 km" era
          l'intenzione, "7,2 km" e' quello che e' successo, e solo i due insieme dicono qualcosa. La
@@ -126,58 +187,59 @@
         <span th:text="#{planned.warmUp(${entry.warmUpKmLabel(#locale)})}">2 km warm-up</span>
         <span th:text="#{planned.coolDown(${entry.warmUpKmLabel(#locale)})}">2 km cool-down</span>
     </p>
-
-    <!--/*
-      "Quando apri deve esserci scritto «sposta l'icona o scegli in che giorno spostarla» sopra al
-      box per selezionare la data."
-
-      La frase dice le DUE strade: il trascinamento e' il gesto piu' veloce ma non ha niente che lo
-      annunci qui dentro, e la tendina e' l'unica visibile. Resta un <label> legato alla tendina.
-
-      LA TENDINA STA FUORI DAL SUO MODULO, agganciata per id con l'attributo form: "sposta, salta ed
-      elimina sulla stessa riga", e i tre bottoni appartengono a tre moduli diversi, che si mettono in
-      fila solo se sono fratelli. Con la tendina dentro, il modulo dello sposta si porterebbe dietro
-      anche lei e la riga sarebbe alta due campi. E' la strada di chi non ha JavaScript: senza script
-      non c'e' trascinamento e non c'e' la barra del salva, quindi questo invio e' tutta la funzione.
-
-      Una seduta fatta non si sposta (scan, giro 3, S-168): niente tendina, niente «Sposta», e lo
-      script non la trascina. I giorni passati non si offrono: il server li rifiuta comunque.
-    */-->
-    <th:block th:if="${moveDays != null and !entry.isDone()}">
-        <label class="field-label agenda-move-hint" th:for="'to-' + ${entry.id()}"
-               th:text="#{planned.session.moveHint}">Drag the icon, or pick a day</label>
-        <select th:id="'to-' + ${entry.id()}" name="day" th:attr="form='move-' + ${entry.id()}">
-            <option th:each="choice : ${moveDays}" th:unless="${choice.isPast(today)}"
-                    th:value="${choice.day()}"
-                    th:selected="${choice.day().equals(entry.plannedOn())}"
-                    th:text="${choice.dayName(#locale)} + ' ' + ${choice.dayLabel()}">Thursday 14/08</option>
-        </select>
-    </th:block>
-
-    <!--/*
-      I tre comandi, in fila: "Sposta, salta ed elimina sulla stessa riga" (Luca, 14/09). Il mock
-      mette «Elimina» in fondo, in rosso, e «Modifica» nella fila: vince la richiesta. «Modifica» resta
-      fuori e sotto, perche' non e' un'azione ma un modulo che si apre - in fila con gli altri sarebbe
-      il quarto bottone che invece di fare qualcosa scopre sei campi. Il gruppo dei due moduli che
-      arriva dal frammento condiviso diventa parte della riga (display: contents in app.css).
-    */-->
-    <div class="agenda-panel-controls">
-        <form class="agenda-move" method="post" th:if="${moveDays != null and !entry.isDone()}"
-              th:id="'move-' + ${entry.id()}"
-              th:attr="data-session=${entry.id()}"
-              th:action="@{'/planned/' + ${entry.id()} + '/move'}">
-            <button class="btn btn-secondary" type="submit"
-                    th:text="#{planned.propose.move}">Move</button>
-        </form>
-        <th:block th:replace="~{fragments/planned-actions :: actions(${entry}, ${sports}, ${plans})}"></th:block>
-    </div>
-
-    <!--/* "Messaggio che dice che puoi modificare solo una seduta alla volta." La regola e' vera per
-         costruzione - un gruppo di radio - e la frase la dice, nel momento in cui serve: quando si sta
-         per toccare un secondo cerchio. */-->
-    <p class="agenda-panel-note" th:text="#{planned.session.oneAtATime}">One session at a time.</p>
-</div>
 </th:block>
+
+<!--/*
+  ---------- il foglio di una seduta fuori settimana ----------
+
+  Un tocco sulla riga apre il suo foglio dal basso (Davide, via Luca, 28/09: «quando clicchi l'elemento si
+  deve aprire il foglio dal basso»). Era un pannello dentro la riga, aperto da un radio; qui e' il foglio di
+  tutte le altre righe che si toccano: un <dialog> per seduta, aperto da data-sheet-open, e chiuso dalla X
+  della testata. Le sedute della settimana in pagina restano il pannello sotto la griglia (panel): li'
+  serve la settimana viva e visibile mentre si modifica, e sotto il velo di un foglio modale non lo e'.
+
+  SENZA SCRIPT il server lo manda aperto quando l'indirizzo lo chiede (?seduta=ID, e un gesto respinto
+  che torna qui): e' un pannello sotto la riga, la X e' un collegamento alla pagina senza ?seduta, e lo
+  script lo toglie dall'indirizzo aprendolo (data-sheet-autoopen-drop), cosi' ricaricando non si riapre.
+  Un foglio aperto per volta: openSession e' una sola.
+
+  I COMANDI sono quelli del pannello - salta o rimetti, elimina, «Modifica» - dallo stesso frammento
+  (actions), e non c'e' «Sposta»: una seduta fuori settimana si sposta di giorno da «Modifica», perche' i
+  giorni di questa settimana non sono i suoi. Un rifiuto di «Modifica» o di un gesto torna qui, con il foglio
+  aperto e la frase dentro.
+*/-->
+<dialog th:fragment="sheet(entry)" class="checkin-dialog agenda-dialog" th:id="'seduta-' + ${entry.id()}"
+        th:with="aperta=${openSession != null and openSession.equals(entry.id())}"
+        th:attr="aria-label=${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}},
+                 open=${aperta} ? 'open' : null,
+                 data-sheet-autoopen=${aperta} ? '1' : null,
+                 data-sheet-autoopen-drop=${aperta} ? 'seduta' : null">
+    <div class="checkin-form">
+        <header class="checkin-dialog-head">
+            <div>
+                <p class="eyebrow"
+                   th:text="${entry.dayName(#locale)} + ' ' + ${entry.dayLabel()} + (${entry.hasTime()} ? ' · ' + ${entry.timeLabel()} : '')">giovedì 17/09 · 18:30</p>
+                <h2 th:text="${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}}">Corsa</h2>
+            </div>
+            <!--/* Un collegamento alla stessa pagina senza ?seduta: senza script e' l'unico modo di chiuderlo.
+                 Settimana, mese e pagina espliciti, anche a zero: una settimana scritta impedisce alla pagina
+                 di saltare alla settimana della seduta. */-->
+            <a class="orb-x" data-sheet-close
+               th:href="@{/planned(settimana=${agendaWeekOffset}, mese=${monthOffset}, pagina=${plannedPage})} + '#fuori'"
+               th:attr="aria-label=#{planned.session.close}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </a>
+        </header>
+        <div class="record-sheet-body agenda-sheet">
+            <p class="alert alert-error" role="alert" data-arrive-here th:if="${aperta and sessionError != null}"
+               th:text="#{${sessionError}}">Something was wrong.</p>
+            <th:block th:replace="~{fragments/planned-actions :: detail(${entry})}"></th:block>
+            <div class="agenda-panel-controls">
+                <th:block th:replace="~{fragments/planned-actions :: actions(${entry}, ${sports}, ${plans})}"></th:block>
+            </div>
+        </div>
+    </div>
+</dialog>
 
 <th:block th:fragment="actions(entry, sports, plans)">
             <div class="planned-actions">

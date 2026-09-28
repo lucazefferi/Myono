@@ -300,9 +300,9 @@ class AgendaPageTest {
         // the source here pinned a local variable's name and proved nothing more (26/09).
         String page = read(PAGE);
         assertThat(page)
-                .as("both places render the same panel from one definition")
+                .as("the week grid renders the panel and the rows outside it the sheet, both from one definition each")
                 .contains("~{fragments/planned-actions :: panel(${booked}, ${agendaWeek})}")
-                .contains("~{fragments/planned-actions :: panel(${entry}, null)}");
+                .contains("~{fragments/planned-actions :: sheet(${entry})}");
         assertThat(read(ACTIONS))
                 .as("and the panel carries the controls: skip, put back, delete and correct")
                 .contains("~{fragments/planned-actions :: actions(${entry}, ${sports}, ${plans})}")

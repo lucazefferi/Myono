@@ -76,11 +76,12 @@ class OneSessionAtATimeTest {
      * documento, anche con i pannelli delle sedute fuori da questa settimana.
      */
     @Test
-    @DisplayName("i pannelli sono un gruppo di radio solo, anche quelli fuori settimana")
+    @DisplayName("i pannelli della settimana sono un gruppo di radio solo; le righe fuori settimana hanno il loro foglio")
     void thePanelsAreOneRadioGroup() {
         List<String> radios = radios(page());
 
-        assertThat(radios).as("«nessuno», giovedì, sabato e la seduta fuori settimana").hasSize(4);
+        assertThat(radios).as("«nessuno», giovedì e sabato: la seduta fuori settimana e' un foglio dal basso, non un radio")
+                .hasSize(3);
         assertThat(radios).allSatisfy(radio -> assertThat(radio)
                 .contains("type=\"radio\"").contains("name=\"agenda-open\""));
     }
@@ -100,11 +101,14 @@ class OneSessionAtATimeTest {
                 .contains("checked");
         assertThat(radios.subList(1, radios.size()))
                 .allSatisfy(radio -> assertThat(radio).doesNotContain("checked"));
-        for (PlannedSessionView session : List.of(GIOVEDI, SABATO, LONTANA)) {
+        for (PlannedSessionView session : List.of(GIOVEDI, SABATO)) {
             assertThat(AgendaPages.element(page, "id=\"seduta-" + session.id() + "\""))
                     .as("la X di ogni pannello sceglie «nessuno»")
                     .containsPattern("<label class=\"orb-x\" for=\"agenda-open-none\"[^>]*aria-label=\"Chiudi editor\"");
         }
+        assertThat(AgendaPages.element(page, "<dialog class=\"checkin-dialog agenda-dialog\" id=\"seduta-" + LONTANA.id() + "\""))
+                .as("e il foglio di una seduta fuori settimana si chiude con la sua X, che e' un collegamento")
+                .containsPattern("<a class=\"orb-x\" data-sheet-close\\s+href=\"[^\"]*#fuori\"");
     }
 
     /**

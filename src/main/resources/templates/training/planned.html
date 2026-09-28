@@ -929,10 +929,12 @@
       per eliminarla, con la sua domanda; col pannello aperto sparisce (app.css), e resta la X che
       lo chiude.
 
-      UN TOCCO APRE IL SUO PANNELLO SOTTO LA RIGA, lo stesso delle sedute della settimana e dello
-      stesso gruppo di radio: la riga e' l'etichetta, e il pannello si apre dentro la tessera, a tutta
-      larghezza. Senza la tendina "sposta": una seduta fuori settimana si sposta di giorno da
-      «Modifica», perche' i giorni di questa settimana non sono i suoi.
+      UN TOCCO APRE IL SUO FOGLIO DAL BASSO (Davide, via Luca, 28/09: «quando clicchi l'elemento si deve
+      aprire il foglio dal basso»): la riga e' un collegamento, con lo script apre il suo <dialog>
+      (data-sheet-open), senza porta a ?seduta=ID e il server lo manda aperto. Era un pannello dentro la
+      riga, aperto da un radio dello stesso gruppo delle sedute della settimana; quelle restano il pannello
+      sotto la griglia, che serve viva e visibile mentre si modifica. Senza la tendina "sposta": una seduta
+      fuori settimana si sposta di giorno da «Modifica», perche' i giorni di questa settimana non sono i suoi.
     */-->
     <section class="card agenda-outside" id="fuori" th:unless="${#lists.isEmpty(planned)}">
         <h2 class="card-h" th:text="#{planned.outside.heading}">Outside this week</h2>
@@ -940,7 +942,10 @@
             <li class="record-tile agenda-row" th:each="entry : ${planned}"
                 th:with="stato=${entry.isDone()} ? 'done' : (${entry.isOverdue(today)} ? 'missed'
                                 : (${entry.isOpen()} ? null : 'skipped'))">
-                <label class="record-open" th:for="'manage-' + ${entry.id()}">
+                <!--/* Settimana, mese e pagina espliciti, anche a zero: con ?seduta e senza ?settimana la pagina
+                     salta alla settimana della seduta, e sfogliando non deve. */-->
+                <a class="record-open" th:attr="data-sheet-open='seduta-' + ${entry.id()}"
+                   th:href="@{/planned(seduta=${entry.id()}, settimana=${agendaWeekOffset}, mese=${monthOffset}, pagina=${plannedPage})} + '#seduta-' + ${entry.id()}">
                     <span class="record-ico record-ico-day">
                         <b aria-hidden="true" th:text="${entry.dayNumber()}">12</b>
                         <span aria-hidden="true" th:text="${entry.monthLabel(#locale)}">OCT</span>
@@ -971,14 +976,14 @@
                           th:text="${entry.distanceLabel(#locale)} + ' km'">8 km</span>
                     <span class="record-time" th:if="${!entry.hasDistance() and entry.hasDuration()}"
                           th:text="#{planned.minutes(${entry.durationMin()})}">45 min</span>
-                </label>
+                </a>
                 <form class="record-erase" th:action="@{'/planned/' + ${entry.id()} + '/delete'}" method="post">
                     <button class="orb-x" type="submit"
                             th:attr="data-confirm=#{planned.deleteConfirm},aria-label=#{planned.delete}">
                         <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                     </button>
                 </form>
-                <th:block th:replace="~{fragments/planned-actions :: panel(${entry}, null)}"></th:block>
+                <th:block th:replace="~{fragments/planned-actions :: sheet(${entry})}"></th:block>
             </li>
         </ul>
         <!--/* Dieci righe per volta, con il pager di tutti gli elenchi (Luca, 28/09). Gli indirizzi li scrive il
