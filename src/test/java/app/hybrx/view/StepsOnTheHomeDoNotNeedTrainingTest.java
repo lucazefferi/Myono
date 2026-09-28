@@ -165,10 +165,11 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
      * si carica ci sia anche nel cerchio piu' piccolo, senza scintille ne' battito; la barra della settimana
      * deve caricarsi come quelle del monitor nutrizionale; i numeri devono crescere tutti, ora solo alcuni»</i>).
      * Il contatore legge un numero per elemento: il totale nell'anello, le basali, il fatto di ogni riga della
-     * settimana, e ore e minuti del sonno sono uno ciascuno.
+     * settimana. <b>Il sonno no</b> (Luca, dopo: <i>«solo le cifre che variano durante la giornata»</i>): e' una
+     * lettura per notte, e i passi si'.
      */
     @Test
-    @DisplayName("ogni numero della colonna conta, e l'anello e la barra partono quando la scheda e' inquadrata")
+    @DisplayName("ogni numero che cambia nella giornata conta, il sonno no, e l'anello e la barra partono quando la scheda e' inquadrata")
     void everyFigureGrowsAndTheDrawingsStartWhenSeen() {
         String all = render("numbers", context -> {
             context.setVariable("today", LocalDate.of(2026, 9, 28));
@@ -186,9 +187,10 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
         assertThat(all).containsPattern("<text[^>]*\\bdata-countup\\b[^>]*>353<")
                 .containsPattern("<b[^>]*\\bdata-countup\\b[^>]*>232<").containsPattern("<b[^>]*\\bdata-countup\\b[^>]*>121<")
                 .containsPattern("\\bdata-countup\\b[^>]*>8432<")
-                .containsPattern("\\bdata-countup\\b[^>]*>7</span>h <span[^>]*\\bdata-countup\\b[^>]*>05</span>m")
                 .containsPattern("week-counter\"[^>]*><span data-countup>1</span><span> / 3 ")
                 .containsPattern("week-counter\"[^>]*><span data-countup>7,5</span><span> / 12,0 km ");
+        assertThat(all).as("il sonno e' la lettura di una notte: non cambia durante la giornata, e non conta")
+                .containsPattern("<b>7h 05m</b>").doesNotContainPattern("data-countup[^>]*>7</span>h");
         assertThat(all).as("le due schede con la foto partono quando sono inquadrate")
                 .containsPattern("tile-photo-run\"\\s+data-when-seen").containsPattern("tile-photo-sprint\"\\s+data-when-seen");
         assertThat(all).as("l'anello piccolo si disegna con la sua maschera").contains("id=\"kcalReveal\"")

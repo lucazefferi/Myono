@@ -631,10 +631,10 @@
             <span th:text="#{dashboard.sleep}">Sleep</span>
         </span>
         <span class="tile-value">
-            <!--/* Ore e minuti sono due numeri, e ognuno conta (Luca, 28/09: «i numeri devono crescere tutti»): il
-                 contatore legge un numero per elemento. I minuti a due cifre, «05» e non «5». */-->
-            <b><span data-countup th:text="${lastNight.minutes() / 60}">7</span>h <span data-countup
-               th:text="${#numbers.formatInteger(lastNight.minutes() % 60, 2)}">20</span>m</b>
+            <!--/* Il sonno non conta (Luca, 28/09: «solo le cifre che variano durante la giornata»): e' la
+                 lettura di una notte, non cambia fino alla prossima. I passi, il carico, le calorie e il
+                 punteggio si muovono con la giornata, e quelli contano. */-->
+            <b th:text="${lastNight.asHoursAndMinutes()}">7h 20m</b>
         </span>
         <span class="tile-foot">
             <span class="tile-hint" th:unless="${lastNight.date().equals(today)}"
