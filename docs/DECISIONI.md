@@ -24023,8 +24023,12 @@ da poterci tornare»*).
   vedeva).
 - **Le foto sono uno sfondo, non un soggetto.** Bianco e nero morbido già nel file, nessuna tinta e nessuna sfumatura di
   colore sopra (*«la stilizzazione nelle card ha creato due gradienti di colore che non vanno bene»*), e poco visibili:
-  15% nelle schede e 13% la pista dietro la carta nel tema scuro, 10% e 8% nel chiaro, dove si moltiplicano sul fondo
-  (*«devono essere meno visibili, altrimenti non fungono più da sfondo ma catturano l'attenzione»*). Servite
+  13% la pista dietro la carta nel tema scuro e 8% nel chiaro, dove si moltiplica sul fondo (*«devono essere meno
+  visibili, altrimenti non fungono più da sfondo ma catturano l'attenzione»*); nelle schede **quasi nere**, più scure
+  della pista (*«rendile più scure dello sfondo. Quasi nere»*): luce al 22% e opacità 55%, così la scheda si scurisce e la
+  figura resta un'ombra. La versione dell'app prima della carta è salvata nel ramo
+  `salvataggio/app-prima-della-carta-condizione` (commit `67cc0b2`), `main` di prima del merge in
+  `salvataggio/main-prima-del-merge-28-09` (`e1b753f`). Servite
   dall'applicazione (`/img/home/`, 33 KB in tutto), perché la CSP non carica immagini da fuori. Le foto sono di Luca.
 - **Passi e sonno solo quando ci sono** (era già così), e quando ci sono le due schede con la foto si abbassano e sotto
   si apre la fila (*«si fanno un pochino più basse le card e si fa spazio lì»*). Due schedine affiancate quando ci

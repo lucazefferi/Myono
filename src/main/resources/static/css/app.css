@@ -16469,7 +16469,7 @@ label.error-page-menu {
 
 /* LE FOTO. Bianco e nero morbido gia' nel file, quindi qui c'e' solo quanto si vedono: poco, perche'
    sono uno sfondo e non un soggetto - «devono essere meno visibili, altrimenti non fungono piu' da
-   sfondo ma catturano l'attenzione». Nessuna tinta e nessuna sfumatura di colore sopra: le fasce di
+   sfondo ma catturano l'attenzione» - e nelle schede quasi nere (sotto). Nessuna tinta e nessuna sfumatura di colore sopra: le fasce di
    colore di una foto stilizzata non andavano bene. In chiaro la foto si moltiplica sul fondo, cosi'
    il bianco della foto non copre la scheda. Un livello sotto al contenuto (isolation sulla scheda), e
    il dito non lo trova. */
@@ -16494,10 +16494,14 @@ label.error-page-menu {
   inset: 0;
   z-index: -1;
   background: center / cover no-repeat;
-  opacity: .15;
+  /* Quasi nere, piu' scure della pista dietro la carta (Luca, 28/09: «Le immagini nelle card rendile
+     piu' scure dello sfondo. Quasi nere»): la foto abbassata di luce fino a scurire la scheda invece
+     di schiarirla, e la figura si legge come un'ombra. */
+  filter: brightness(.22) contrast(1.15);
+  opacity: .55;
   pointer-events: none;
 }
 .tile-photo-run::before { background-image: url('/img/home/condizione-corsa.webp'); }
 .tile-photo-sprint::before { background-image: url('/img/home/condizione-scatto.webp'); }
 :root[data-theme="light"] .condition-card::before { opacity: .08; mix-blend-mode: multiply; }
-:root[data-theme="light"] .tile-photo::before { opacity: .10; mix-blend-mode: multiply; }
+:root[data-theme="light"] .tile-photo::before { filter: brightness(.55); opacity: .14; mix-blend-mode: multiply; }
