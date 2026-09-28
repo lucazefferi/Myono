@@ -97,6 +97,11 @@ public final class AgendaPages {
         model.put("sports", SportType.plannable());
         model.put("plans", List.of());
         model.put("planned", List.of());
+        model.put("plannedTotal", 0);
+        model.put("plannedPage", 0);
+        model.put("plannedLastPage", 0);
+        model.put("plannedBack", null);
+        model.put("plannedForward", null);
         model.put("plansInAgenda", 0L);
         model.put("chosenDay", null);
         model.put("proposal", null);

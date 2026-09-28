@@ -209,6 +209,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (7) — La spunta persa: il salvataggio del campo riscriveva la serie con la spunta di prima
 - 2026-09-26 (8) — Prima dello storico, i difetti: il foglio manuale che tornava sulla home, il tempo respinto che perdeva i valori, l'icona condividi nel chiaro, la pagina che diceva zero allenamenti
 - 2026-09-27 (1) — Prima dello storico e dei record, i difetti: il «+» che salvava un nuoto da 1500 m come 0,15 m, i rifiuti che aprivano il foglio sbagliato o sparivano, un numero illeggibile che cancellava il risultato
+- 2026-09-29 — «Fuori da questa settimana» si sfoglia, dieci righe per volta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24220,3 +24221,33 @@ quella delle cifre - quattro scatole per una cosa sola, il cibo di oggi.
 
 La prova: `TheHomeHoldsTheMonitorTest.everythingIsInsideTheFoodCard` (sulla home e su `/diet` il coach, i pasti e
 le due righe dentro alla carta, e nessun'altra carta nel contenitore; vista rossa sul template di prima).
+
+## 2026-09-29 — «Fuori da questa settimana» si sfoglia, dieci righe per volta
+
+Luca, con la schermata di «Attività programmate» a metà elenco (tre schermi di «Corsa», «Palestra», «Corsa»...):
+*«Aggiungi una logica di paginazione di 10 elementi per volta alla sezione "fuori da questa settimana"»*. L'elenco
+arriva fino a un mese avanti più tutto ciò che è rimasto indietro, e ogni riga porta con sé il suo pannello: trenta
+righe erano trenta pannelli in pagina.
+
+- **Dieci per pagina, con il pager di tutti gli elenchi** (`fragments/pager`, `HistoryAndRecordsService.A_PAGE`): un
+  pager che conta dieci di qua e trenta di là è un pager da imparare due volte. Si taglia nel controller, non con
+  una query: la lista è già una finestra del servizio (`outsideTheWeek`), non uno storico. Il conto dice quante sono
+  in tutto («25 sedute», «1 seduta»).
+- **La pagina la scrive l'indirizzo (`?pagina=`) e si limita**: sotto zero è la prima, oltre la fine è l'ultima
+  (`Pages.within`). Dopo aver eliminato l'ultima riga dell'ultima pagina si torna a quella di prima, non a una
+  pagina vuota.
+- **Le frecce portano la settimana e il mese che si guardano**, più l'ancora dell'elenco (`#fuori`): sfogliare l'elenco
+  non deve riportare alla settimana di oggi, e lo schermo resta sull'elenco. Gli indirizzi li scrive il controller
+  (`plannedBack`, `plannedForward`, `agendaAt`) perché Thymeleaf scrive un parametro nullo come `settimana=` vuoto.
+- **Una seduta chiesta apre la pagina che la contiene** (`?seduta=`, dalla home o da un rifiuto): il pannello che la
+  apre esiste solo se la riga è in pagina, come per la settimana. Con `?pagina=` scritto, invece, si sfoglia e la
+  seduta aperta non riporta indietro a ogni freccia.
+- **Dopo un gesto sulla riga si torna alla stessa pagina**: eliminare, saltare e spostare ricordano la pagina
+  nella sessione come ricordano settimana e mese (`agendaWhereItWas`); la pagina zero non si scrive.
+
+Non fatto: niente pager sulla settimana o sul mese (si sfogliano già con le loro frecce), e la finestra dell'elenco
+resta quella di prima (un mese avanti); se un giorno arrivano i mesi avanti, la paginazione regge.
+
+Le prove: `TheAgendaListIsPagedTest` (il taglio, la pagina limitata, la seduta chiesta, le frecce, il ritorno; rossa
+senza il taglio), `TheAgendaListPagerTest` (il pager reso: le frecce di ogni pagina, il conto, niente pager sotto le
+dieci righe).

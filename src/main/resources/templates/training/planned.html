@@ -981,6 +981,15 @@
                 <th:block th:replace="~{fragments/planned-actions :: panel(${entry}, null)}"></th:block>
             </li>
         </ul>
+        <!--/* Dieci righe per volta, con il pager di tutti gli elenchi (Luca, 28/09). Gli indirizzi li scrive il
+             controller (plannedBack, plannedForward): portano la settimana e il mese che si guardano e
+             l'ancora dell'elenco, e Thymeleaf non sa omettere un parametro nullo. Le parole sono risolte
+             qui sopra, per la regola dei #{...} dentro un altro #{...}. */-->
+        <th:block th:with="quanti=#{planned.outside.count(${plannedTotal})}, indietro=#{pager.prev}, avanti=#{pager.next}">
+            <div th:replace="~{fragments/pager :: pager(
+                    back=${plannedBack}, forward=${plannedForward},
+                    count=${quanti}, backWord=${indietro}, forwardWord=${avanti})}"></div>
+        </th:block>
     </section>
 </main>
 

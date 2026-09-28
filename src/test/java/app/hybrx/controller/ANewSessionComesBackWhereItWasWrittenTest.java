@@ -164,11 +164,11 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     @DisplayName("?abitudini apre il foglio delle abitudini sull'agenda, e niente altro lo apre")
     void theHabitsSheetOpensWhenAsked() {
         ExtendedModelMap asked = new ExtendedModelMap();
-        controller.agenda(null, null, null, "", asked);
+        controller.agenda(null, null, null, "", null, asked);
         assertThat(asked.getAttribute("openSheet")).isEqualTo("week-habits");
 
         ExtendedModelMap plain = new ExtendedModelMap();
-        controller.agenda(null, null, null, null, plain);
+        controller.agenda(null, null, null, null, null, plain);
         assertThat(plain.getAttribute("openSheet")).isNull();
     }
 
@@ -196,7 +196,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         when(planned.weekOffsetOf(ATHLETE, session)).thenReturn(java.util.Optional.of(0));
         when(planned.week(ATHLETE, 0)).thenReturn(weekWith(session, MONDAY.plusDays(3)));
         ExtendedModelMap model = arriving();
-        controller.agenda(null, null, session, null, model);
+        controller.agenda(null, null, session, null, null, model);
         assertThat(model.getAttribute("openSession"))
                 .as("la pagina che arriva non la riscrive a null: il pannello nasce aperto")
                 .isEqualTo(session);
@@ -214,7 +214,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         model.addAttribute("openSession", gone);
         model.addAttribute("sessionError", "planned.error.gone");
 
-        controller.agenda(null, null, gone, null, model);
+        controller.agenda(null, null, gone, null, null, model);
 
         assertThat(model.getAttribute("plannedError"))
                 .as("la seduta non c'e' piu': senza questa riga la frase non si leggeva da nessuna parte")
@@ -226,7 +226,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         ExtendedModelMap past = arriving();
         past.addAttribute("openSession", yesterday);
         past.addAttribute("sessionError", "planned.error.distance");
-        controller.agenda(null, 0, null, null, past);
+        controller.agenda(null, 0, null, null, null, past);
         assertThat(past.getAttribute("plannedError"))
                 .as("un giorno passato della griglia non ha il pannello")
                 .isEqualTo("planned.error.distance");
@@ -239,7 +239,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         ExtendedModelMap listed = arriving();
         listed.addAttribute("openSession", outside);
         listed.addAttribute("sessionError", "planned.error.distance");
-        controller.agenda(null, 0, null, null, listed);
+        controller.agenda(null, 0, null, null, null, listed);
         assertThat(listed.getAttribute("plannedError"))
                 .as("una seduta fuori settimana ha il pannello nella sua riga")
                 .isNull();
@@ -266,7 +266,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     @Test
     @DisplayName("il rifiuto porta con sé il mese che si stava guardando")
     void aRefusalKeepsTheMonth() {
-        controller.agenda(2, null, null, null, arriving());
+        controller.agenda(2, null, null, null, null, arriving());
         UUID session = UUID.randomUUID();
         when(planned.moveTo(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.done");
 
@@ -279,7 +279,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     void theSessionWinsOverTheHabits() {
         UUID session = UUID.randomUUID();
         ExtendedModelMap both = arriving();
-        controller.agenda(null, null, session, "", both);
+        controller.agenda(null, null, session, "", null, both);
 
         assertThat(both.getAttribute("openSession")).isEqualTo(session);
         assertThat(both.getAttribute("openSheet"))
@@ -332,7 +332,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
                 .mapToObj(day -> new PlannedSessionService.AgendaDay(MONDAY.plusDays(14 + day), List.of()))
                 .toList());
 
-        controller.agenda(null, 2, null, null, arriving());
+        controller.agenda(null, 2, null, null, null, arriving());
 
         org.mockito.Mockito.verify(planned).outsideTheWeek(ATHLETE, MONDAY.plusDays(14));
     }

@@ -16,12 +16,14 @@ import app.hybrx.model.SkipReason;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.hybrx.dto.Pages;
 import app.hybrx.dto.TrainingLoadForm;
 import app.hybrx.dto.PlannedSessionForm;
 import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
+import app.hybrx.service.HistoryAndRecordsService;
 import app.hybrx.service.PlanProposalService;
 import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.UserService;
@@ -85,12 +87,16 @@ public class PlannedSessionController {
      * @param abitudini presente (anche vuoto) quando la riga «Come organizzi la settimana» e' stata
      *     toccata senza script: la pagina arriva con il foglio delle abitudini gia' aperto. Il valore
      *     non si legge - decide solo se il foglio nasce aperto.
+     * @param pagina la pagina di «Fuori da questa settimana», da zero, dieci righe l'una. Nullo e' la
+     *     prima, salvo che si arrivi da una seduta che sta in un'altra: allora e' quella. Una pagina
+     *     oltre la fine e' l'ultima ({@link Pages#within}).
      */
     @GetMapping("/planned")
     public String agenda(@RequestParam(required = false) Integer mese,
             @RequestParam(required = false) Integer settimana,
             @RequestParam(required = false) UUID seduta,
-            @RequestParam(required = false) String abitudini, Model model) {
+            @RequestParam(required = false) String abitudini,
+            @RequestParam(required = false) Integer pagina, Model model) {
         CurrentUser user = currentUserProvider.get();
         /*
           LA SEDUTA DA CUI SI ARRIVA, se si arriva da un riquadro della home.
@@ -211,9 +217,38 @@ public class PlannedSessionController {
         // browsed, and next week's sessions were drawn in both - and the Monday the grid actually
         // drew, not a count of weeks, so the two cannot read two different todays (see
         // outsideTheWeek).
-        var outside = planned.outsideTheWeek(user.id(), bareWeek.get(0).day());
+        var everyOutside = planned.outsideTheWeek(user.id(), bareWeek.get(0).day());
+        /*
+          «FUORI DA QUESTA SETTIMANA» SI SFOGLIA, dieci righe per volta (Luca, 28/09: «aggiungi una logica di
+          paginazione di 10 elementi per volta»): l'elenco arriva fino a un mese avanti piu' tutto cio' che
+          e' rimasto indietro, e ogni riga porta con se' il suo pannello - trenta righe erano trenta pannelli
+          in pagina. La lista e' gia' limitata dal servizio (una finestra, non uno storico), quindi si taglia
+          qui e non con una query. Il numero della pagina e' quello di casa (HistoryAndRecordsService.A_PAGE):
+          un pager che conta dieci di qua e trenta di la' e' un pager da imparare due volte.
+
+          La pagina la sceglie chi scrive l'indirizzo, e si limita: sotto zero e' la prima, oltre la fine e'
+          l'ultima - dopo aver eliminato l'ultima riga dell'ultima pagina si torna li', non su una pagina
+          vuota. Senza ?pagina= e con una seduta chiesta, e' la pagina che la contiene: il pannello che la
+          apre esiste solo se la riga e' in pagina, come per la settimana (weekOffsetOf).
+        */
+        int perPage = HistoryAndRecordsService.A_PAGE;
+        int lastPage = Math.max(0, (everyOutside.size() - 1) / perPage);
+        int wantedPage = pagina != null ? Pages.within(pagina) : pageOf(everyOutside, seduta, perPage);
+        int shownPage = Math.min(wantedPage, lastPage);
+        var outside = everyOutside.subList(Math.min(everyOutside.size(), shownPage * perPage),
+                Math.min(everyOutside.size(), (shownPage + 1) * perPage));
         model.addAttribute("planned", outside);
-        int centre = Math.max(-FURTHEST_MONTH, Math.min(FURTHEST_MONTH, mese == null ? 0 : mese));
+        model.addAttribute("plannedTotal", everyOutside.size());
+        model.addAttribute("plannedPage", shownPage);
+        model.addAttribute("plannedLastPage", lastPage);
+        // Le due frecce dell'elenco portano la settimana e il mese che si guardano (sfogliare l'elenco non
+        // deve riportare a oggi) e l'ancora, cosi' lo schermo resta sull'elenco.
+        model.addAttribute("plannedBack", shownPage > 0
+                ? agendaAt(week, centreMonth(mese), shownPage - 1) + "#fuori" : null);
+        model.addAttribute("plannedForward", shownPage < lastPage
+                ? agendaAt(week, centreMonth(mese), shownPage + 1) + "#fuori" : null);
+        rememberWhereTheAgendaIs(AGENDA_PAGE, shownPage);
+        int centre = centreMonth(mese);
         var bareMonth = planned.month(user.id(), centre);
         LocalDate firstShown = earliest(bareWeek.get(0).day(), bareMonth.cells().get(0).day());
         LocalDate lastShown = latest(bareWeek.get(bareWeek.size() - 1).day(),
@@ -280,6 +315,24 @@ public class PlannedSessionController {
         // so without them the button returns an empty week and nothing says why.
         model.addAttribute("load", TrainingLoadForm.of(users.getDisciplines(user.id())));
         return "training/planned";
+    }
+
+    /** Il mese chiesto, entro un anno per parte: e' lo stesso numero che la pagina ricorda. */
+    private static int centreMonth(Integer requested) {
+        return Math.max(-FURTHEST_MONTH, Math.min(FURTHEST_MONTH, requested == null ? 0 : requested));
+    }
+
+    /** La pagina che contiene la seduta chiesta, o la prima se non e' nell'elenco. */
+    private static int pageOf(List<app.hybrx.dto.PlannedSessionView> every, UUID session, int perPage) {
+        if (session == null) {
+            return 0;
+        }
+        for (int i = 0; i < every.size(); i++) {
+            if (session.equals(every.get(i).id())) {
+                return i / perPage;
+            }
+        }
+        return 0;
     }
 
     /**
@@ -364,7 +417,7 @@ public class PlannedSessionController {
      */
     @GetMapping("/programmazione")
     public String weekly(@RequestParam(required = false) String nuova, Model model) {
-        agenda(null, null, null, null, model);
+        agenda(null, null, null, null, null, model);
         /*
           Il foglio arriva aperto quando lo si e' chiesto (?nuova) e quando un invio e' stato
           respinto: la frase sta dentro, e un errore in un foglio chiuso non lo legge nessuno. E il
@@ -825,7 +878,7 @@ public class PlannedSessionController {
     }
 
     /**
-     * L'agenda alla settimana e al mese che si stavano guardando.
+     * L'agenda alla settimana, al mese e alla pagina dell'elenco che si stavano guardando.
      *
      * <p>Ogni gesto sull'agenda - eliminare, saltare, spostare - riportava alla settimana corrente,
      * con lo scroll di prima: su una settimana sfogliata tre in avanti sembrava che il gesto non fosse
@@ -834,8 +887,16 @@ public class PlannedSessionController {
      * niente da fidarsi.
      */
     static String agendaWhereItWas() {
-        Integer week = remembered(AGENDA_WEEK);
-        Integer month = remembered(AGENDA_MONTH);
+        return agendaAt(remembered(AGENDA_WEEK), remembered(AGENDA_MONTH), remembered(AGENDA_PAGE));
+    }
+
+    /**
+     * L'indirizzo dell'agenda a una settimana, un mese e una pagina: quello che vale zero (o manca) non si
+     * scrive, cosi' l'indirizzo di oggi resta {@code /planned}. Lo usano il ritorno dopo un gesto e le due
+     * frecce dell'elenco «Fuori da questa settimana»: Thymeleaf scrive un parametro nullo come
+     * {@code settimana=} vuoto invece di ometterlo.
+     */
+    static String agendaAt(Integer week, Integer month, Integer page) {
         StringBuilder where = new StringBuilder(AGENDA);
         String separator = "?";
         if (week != null && week != 0) {
@@ -844,6 +905,10 @@ public class PlannedSessionController {
         }
         if (month != null && month != 0) {
             where.append(separator).append("mese=").append(month);
+            separator = "&";
+        }
+        if (page != null && page != 0) {
+            where.append(separator).append("pagina=").append(page);
         }
         return where.toString();
     }
@@ -863,6 +928,8 @@ public class PlannedSessionController {
 
     private static final String AGENDA_WEEK = "hybrx.agenda.week";
     private static final String AGENDA_MONTH = "hybrx.agenda.month";
+    /** La pagina di «Fuori da questa settimana»: dopo un gesto sulla riga si torna a quella. */
+    private static final String AGENDA_PAGE = "hybrx.agenda.page";
 
     /**
      * Dove si torna dopo aver toccato la settimana.

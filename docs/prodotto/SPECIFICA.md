@@ -1085,7 +1085,12 @@ informativo senza vendor lock-in.
   cima. Una seduta nuova si scrive nel foglio «Nuova seduta» di `/programmazione`, dove portano il + di
   ogni giorno non passato e la casella libera del mese; respinta, torna com'era scritta, sul passo del
   campo sbagliato. [v4.24]
-> **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno»: la settimana è a sette colonne dal
+> **[v4.52] (2026-09-29)** **«Fuori da questa settimana» si sfoglia, dieci righe per volta** (`?pagina=`, da
+> zero), con il pager di tutti gli elenchi e il conto («25 sedute»): l'elenco arriva fino a un mese avanti più
+> tutto ciò che è rimasto indietro, e ogni riga porta il suo pannello. Le frecce tengono la settimana e il mese
+> che si guardano; una pagina oltre la fine è l'ultima; una seduta chiesta (`?seduta=`) apre la pagina che la
+> contiene; dopo eliminare, saltare o spostare si torna alla stessa pagina (`docs/DECISIONI.md`, 2026-09-29).
+> **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno": la settimana è a sette colonne dal
 > 21/09. E l'agenda è la schermata 03 del mock mobile: gli elenchi sono righe (gli allenamenti
 > registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Hybrx», le sedute fuori
 > da questa settimana), la scheda di una seduta è disegnata come il foglio 03b ma resta un pannello

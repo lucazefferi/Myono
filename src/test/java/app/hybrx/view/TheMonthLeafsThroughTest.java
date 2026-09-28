@@ -202,7 +202,9 @@ class TheMonthLeafsThroughTest {
         assertThat(read(Path.of(
                         "src/main/java/app/hybrx/controller/PlannedSessionController.java")))
                 .as("il parametro è limitato: un calendario infinito è un calendario in cui ci si perde")
-                .contains("Math.max(-FURTHEST_MONTH, Math.min(FURTHEST_MONTH, mese == null ? 0 : mese))");
+                .contains("Math.max(-FURTHEST_MONTH, Math.min(FURTHEST_MONTH, requested == null ? 0 : requested))")
+                .as("e la pagina lo usa per il mese chiesto: le frecce dell'elenco e il calendario leggono lo stesso numero")
+                .contains("int centre = centreMonth(mese);");
     }
 
     /**
