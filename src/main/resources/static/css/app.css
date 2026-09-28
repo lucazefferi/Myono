@@ -16502,10 +16502,11 @@ label.error-page-menu {
 /* LE SCHEDE CON LA FOTO QUASI NERE, piu' scure della carta (Luca, 28/09: «Le immagini nelle card
    rendile piu' scure dello sfondo. Quasi nere», e poi: «scurire solo le card» - scurire la foto e
    basta aveva fatto risaltare le sagome sul fondo della scheda, il contrario). E' il fondo della
-   scheda a scendere verso il nero; la pista dietro la carta resta com'era. Solo in scuro: in
+   scheda a scendere verso il nero (e poi «leggermente meno scure»: dal 35 al 55% del campo); la pista
+   dietro la carta resta com'era. Solo in scuro: in
    chiaro una scheda nera sarebbe il buco della pagina. */
 .condition-numbers .tile-photo {
-  --solid: color-mix(in srgb, var(--field) 35%, #000);
+  --solid: color-mix(in srgb, var(--field) 55%, #000);
   background: var(--solid);
 }
 :root[data-theme="light"] .condition-numbers .tile-photo { --solid: var(--field); background: var(--metal-face); }
