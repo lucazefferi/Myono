@@ -24054,11 +24054,14 @@ piede per casella, con le classi nuove).
 Chiesto da Luca, con la foto di un curl con il manubrio: *«Metti questa foto nel box "schede palestra" nella metà dx della
 card, neutralizza lo sfondo e falla sfumare dolcemente in nero assoluto verso sinistra»*.
 
-- **La foto è lavorata una volta, nel file** (`static/img/home/schede-palestra.webp`, 8 KB): bianco e nero, i toni medi
+- **La foto è lavorata una volta, nel file** (`static/img/home/schede-palestra.webp`): bianco e nero, i toni medi
   abbassati (il muro e gli attrezzi sfocati scendono verso il nero, i chiari della figura restano), e verso sinistra una
   sfumatura dolce fino al nero assoluto.
-- **Nella carta**: metà destra (55%), sotto al contenuto, e il bordo sinistro del nero sfuma nella carta, che nera non è.
-  Alta quanto la carta chiusa (180 punti al massimo) e sfumata in basso: aperta la piega delle schede, una foto «cover»
+- **Nella carta**: la parte destra (62%), sotto al contenuto. La foto è orizzontale, della forma di quel posto, così
+  «cover» non la taglia a caso (*«adatta meglio l'immagine in card»*: la prima era verticale, e si vedevano solo viso e
+  spalle); lampada e muro chiaro, scoperti dal ritaglio nuovo, portati al nero con la figura. Il nero entra nel colore
+  della carta per gradi, lungo due terzi della foto (*«la sfumatura del nero verso il colore della card deve essere più
+  graduale»*: prima in un terzo). Alta quanto la carta chiusa (170 punti al massimo) e sfumata in basso: aperta la piega delle schede, una foto «cover»
   si sarebbe ingrandita con la carta.
 - **In chiaro la foto è in trasparenza** (20%, moltiplicata sul bianco): piena, il nero copriva le scritte scure della
   carta («3», «Tutte», il «?»), visto a schermo.
