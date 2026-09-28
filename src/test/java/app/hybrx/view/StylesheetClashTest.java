@@ -61,12 +61,13 @@ class StylesheetClashTest {
      * card with the home of mock 01 - the card's padding is the only one, and the class itself went
      * with its last rule. {@code job-main} went on 26/09 with the import rows of cut 5, which are the
      * house's rows now. {@code memory-add} went with the notes of cut 7 (26/09), whose box is a sheet now;
-     * the name stayed here a day, and left on 27/09.
+     * the name stayed here a day, and left on 27/09. {@code macro-name} went on 28/09, when the macro icons took
+     * the colour of the square beside them and its two rules became one.
      */
     private static final Set<String> KNOWN = Set.of(
             "app-shell", "site-footer", "pager", "pager-position",
             "card-top", "thread", "bubble-who", "session-set-plan", "session-set-actual",
-            "metric-grid", "metric", "metric-value", "macro-name");
+            "metric-grid", "metric", "metric-value");
 
     @org.junit.jupiter.api.Test
     @org.junit.jupiter.api.DisplayName("no class is defined twice as a bare single-class rule")

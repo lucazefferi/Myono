@@ -325,6 +325,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-28 (3) — «Schede palestra» con la sua foto, a destra, che sfuma nel nero
 - 2026-09-28 (4) — «Cosa alleni?»: la tessera con la penna al posto di «tocca per modificare», e le icone di CrossFit e compagni
 - 2026-09-28 (5) — Le calorie di un allenamento dette in una unità sola per posto: totali sulla carta, attive in home
+- 2026-09-28 (6) — Le righe del monitor del cibo: il colore della macro sull'icona, non su un quadratino
 
 ### Mobile e integrazioni
 
@@ -24147,3 +24148,19 @@ più per allenamento, dentro i limiti di Strava).
 Le prove: `TheGymCardAlwaysHasFourTilesTest.theTotalSaysHowManyAreActive` (resa; vista rossa senza la riga),
 `StepsOnTheHomeDoNotNeedTrainingTest.theBurnedTileSplitsTheTotal` (l'anello reso con le sue sfumature, e la sua assenza
 senza allenamenti), `theTwoPhotoTilesAreAsTallAsEachOther` e `DailyEnergyRingTest` (gli archi e le sfumature).
+
+## 2026-09-28 (6) — Le righe del monitor del cibo: il colore della macro sull'icona, non su un quadratino
+
+Luca, cerchiando i quattro quadratini colorati accanto a «Calorie», «Carboidrati», «Proteine» e «Grassi»: *«Elimina
+questi pallini colorati e dai il colore corrispondente alle icone ingrandendole leggermente»*. Ogni riga aveva due segni
+davanti al nome, il quadratino nel colore della barra e l'icona in grigio: due cose per dire una.
+
+- **Il quadratino non c'è più** (`.macro-icon`, tolto dal template e dal foglio), e la griglia della riga ha due colonne
+  invece di tre.
+- **L'icona prende il colore della sua barra** (`--macro`) ed è 17 punti invece di 14. In chiaro si scurisce come le
+  cifre dello storico (`--macro-shade`), perché il ciano e il giallo sul bianco non si vedevano; le calorie no, perché
+  il loro colore è già l'accento del testo, scurito per il chiaro.
+- Le due regole di `.macro-name` sono diventate una, e il nome è uscito dall'elenco delle doppie di `StylesheetClashTest`.
+
+La prova: `TheMacroIconsWearTheirColourTest` (il colore e la misura dalla cascata per le quattro righe, e niente
+quadratino nel template; vista rossa con l'icona grigia).

@@ -206,7 +206,6 @@
             */-->
             <th:block th:with="kcalBar=${nutritionBalance.netBar(nutrition.targets().kcal())}">
                 <li class="macro macro-kcal" th:if="${kcalBar != null}">
-                    <span class="macro-icon" aria-hidden="true"></span>
                     <span class="macro-name">
                         <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
                         <span th:text="#{nutrition.bar.kcal}">Calories</span>
@@ -223,7 +222,6 @@
             </th:block>
             <li th:each="macro : ${nutrition.macros()}" class="macro"
                 th:classappend="'macro-' + ${macro.id()}">
-                <span class="macro-icon" aria-hidden="true"></span>
                 <span class="macro-name">
                     <span th:replace="~{fragments/icons :: icon(${macro.id()})}"></span>
                     <span th:text="#{'nutrition.macro.' + ${macro.id()}}">Carbohydrate</span>

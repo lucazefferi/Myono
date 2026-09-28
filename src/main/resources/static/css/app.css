@@ -8384,24 +8384,17 @@ input, select, textarea { color-scheme: inherit; }
 .macro-edit-hint { margin: 2px 0 14px; font-size: 12.5px; line-height: 1.5; }
 
 .macro-list { list-style: none; margin: 16px 0 0; padding: 0; }
-/* Two rows in a three-column grid: icon, name, amount on the first; the track spans all
-   three on the second. A bar under its own label is easier to scan down a column than one
-   squeezed to the right of it. */
+/* Two rows in a two-column grid: name (with its icon), amount on the first; the track spans both
+   on the second. A bar under its own label is easier to scan down a column than one squeezed to the
+   right of it. */
 .macro {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 6px 10px;
   padding: 9px 0;
 }
 .macro + .macro { border-top: 1px solid var(--line-soft); }
-.macro-icon {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--macro);
-}
-.macro-name { font-size: 14px; min-width: 0; }
 .macro-amount {
   font-family: var(--cond);
   font-size: 12px;
@@ -8844,8 +8837,14 @@ input, select, textarea { color-scheme: inherit; }
    .box-chat-ask below is what draws the second.
 */
 
-.macro-name { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.macro-name > .ico { width: 14px; height: 14px; color: var(--mut); }
+/* Il colore della macro sta sull'icona, un filo piu' grande, e non su un quadratino accanto (Luca, 28/09:
+   «elimina questi pallini colorati e dai il colore corrispondente alle icone ingrandendole leggermente»).
+   In chiaro il colore si scurisce come le cifre dello storico (--macro-shade): il ciano e il giallo sul
+   bianco non si vedevano. */
+.macro-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; }
+.macro-name > .ico { width: 17px; height: 17px; color: color-mix(in srgb, var(--macro), black var(--macro-shade)); }
+/* Le calorie hanno gia' il colore del testo accentato, scurito per il chiaro: non si scurisce due volte. */
+.macro-kcal .macro-name > .ico { color: var(--macro); }
 .set-label > .ico { width: 13px; height: 13px; color: var(--ico-tint, var(--accent)); }
 
 /* ---------- what is left of the week ---------- */
