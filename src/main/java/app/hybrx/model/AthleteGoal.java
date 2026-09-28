@@ -195,6 +195,10 @@ public enum AthleteGoal {
         if (this == AEROBIC) {
             return "goal-aerobic";
         }
+        // E l'OCR la sua (28/09): la figura che scavalca l'ostacolo.
+        if (this == OCR) {
+            return "goal-ocr";
+        }
         // E l'ibrido la sua (28/09): nuoto, bici e corsa.
         if (this == HYBRID) {
             return "goal-hybrid";
