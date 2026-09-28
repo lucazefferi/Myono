@@ -97,6 +97,24 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
                 .doesNotContain("id=\"numeri\"");
     }
 
+    /**
+     * <b>Sotto i passi solo la data, sotto il sonno «notte del»</b> (Luca, 28/09: <i>«elimina "importato
+     * da telefono" e lascia solo la data come nel sonno»</i>, e il sonno <i>«deve dire "notte del 25/09"»</i>).
+     */
+    @Test
+    @DisplayName("un dato non di oggi: i passi dicono solo la data, il sonno «notte del»")
+    void anOlderDayReadsAsItsDate() {
+        LocalDate today = LocalDate.of(2026, 9, 28);
+        String steps = render(new HealthStepsView("HEALTH_CONNECT", LocalDate.of(2026, 9, 27), "Europe/Rome", 1858), today);
+        assertThat(steps).contains(">27/09<").doesNotContain("telefono");
+        String sleep = render("sleepTile", context -> {
+            context.setVariable("lastNight", new app.hybrx.dto.HealthSleepView("HEALTH_CONNECT",
+                    LocalDate.of(2026, 9, 25), "Europe/Rome", 196));
+            context.setVariable("today", today);
+        });
+        assertThat(sleep).contains(">notte del 25/09<");
+    }
+
     private static int count(String text, String needle) {
         return text.split(Pattern.quote(needle), -1).length - 1;
     }
