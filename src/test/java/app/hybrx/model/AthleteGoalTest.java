@@ -140,4 +140,28 @@ class AthleteGoalTest {
         }
         return properties;
     }
+
+    /**
+     * <b>Ogni icona che un obiettivo chiede esiste nel file delle icone.</b> Un nome senza il suo
+     * {@code th:case} rende un vuoto al posto della sagoma, e niente va rosso: il frammento delle icone
+     * finisce in {@code th:case="*"}. E CrossFit ha la sua (Luca, 28/09: la persona alla sbarra delle
+     * trazioni), non piu' il kettlebell di Hyrox.
+     */
+    @ParameterizedTest
+    @EnumSource(AthleteGoal.class)
+    @DisplayName("ogni icona di un obiettivo e' disegnata nel file delle icone")
+    void everyGoalIconIsDrawn(AthleteGoal goal) throws IOException {
+        String icons = java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/templates/fragments/icons.html"));
+        if (goal.iconName() != null) {
+            assertThat(icons).contains("th:case=\"'" + goal.iconName() + "'\"");
+        }
+    }
+
+    @Test
+    @DisplayName("CrossFit ha la sua icona, Hyrox resta sul kettlebell")
+    void crossFitHasItsOwnIcon() {
+        assertThat(AthleteGoal.CROSSFIT.iconName()).isEqualTo("goal-crossfit");
+        assertThat(AthleteGoal.HYROX.iconName()).isEqualTo("goal-kettlebell");
+    }
 }

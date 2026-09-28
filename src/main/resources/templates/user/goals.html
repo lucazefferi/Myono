@@ -187,6 +187,11 @@
                     <label class="discipline-pick">
                         <input type="checkbox" th:field="*{goals[__${g.index}__].selected}">
                         <input type="hidden" th:field="*{goals[__${g.index}__].goal}">
+                        <!--/* L'icona, come accanto alle discipline sopra (28/09): la riga di OCR,
+                             CrossFit e Hyrox era l'unica senza sagoma. */-->
+                        <th:block th:if="${goal.iconName != null}">
+                            <th:block th:replace="~{fragments/icons :: icon(${goal.iconName})}"></th:block>
+                        </th:block>
                         <span th:text="#{'goals.goal.' + ${goal.messageSuffix}}">CrossFit</span>
                     </label>
 

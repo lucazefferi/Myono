@@ -323,7 +323,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-28 — Le gare fissate in home portano la bandiera a scacchi e il bordo nell'accento
 - 2026-09-28 (2) — La carta «Condizione fisica»: i numeri accanto all'anello, in schede con le foto
 - 2026-09-28 (3) — «Schede palestra» con la sua foto, a destra, che sfuma nel nero
-- 2026-09-28 (4) — «Cosa alleni?»: la tessera con la penna al posto di «tocca per modificare»
+- 2026-09-28 (4) — «Cosa alleni?»: la tessera con la penna al posto di «tocca per modificare», e le icone di CrossFit e compagni
 
 ### Mobile e integrazioni
 
@@ -24069,10 +24069,17 @@ card, neutralizza lo sfondo e falla sfumare dolcemente in nero assoluto verso si
 - **In chiaro la foto è in trasparenza** (20%, moltiplicata sul bianco): piena, il nero copriva le scritte scure della
   carta («3», «Tutte», il «?»), visto a schermo.
 
-## 2026-09-28 (4) — «Cosa alleni?»: la tessera con la penna al posto di «tocca per modificare»
+## 2026-09-28 (4) — «Cosa alleni?»: la tessera con la penna al posto di «tocca per modificare», e le icone di CrossFit e compagni
 
 Luca, sulla piega delle discipline di «Obiettivi»: *«la scritta tocca per modificare deve essere correttamente sostituita
 con l'apposita icona e il bottone con le sue logiche di spessore, gradiente, bombature»*. È la tessera con la penna di
 «Modifica» sulle date e sulle note (`.discipline-edit` si aggiunge alle loro regole `::before`/`::after`, niente disegno
 nuovo), da 44 punti in coda al titolo, prima della freccia della piega. La parola resta a corpo zero per chi legge con
-lo schermo. *In attesa*: le icone di OCR, Hyrox e CrossFit, che Luca manda.
+lo schermo.
+
+**E le icone accanto a OCR, CrossFit e Hyrox**, le sole righe dell'elenco senza sagoma. CrossFit ha la sua,
+`goal-crossfit` (la persona alla sbarra delle trazioni, dal disegno di Luca): costruita sulle misure del disegno al pixel,
+perché il ricalco automatico seghettava gambe e angoli, e con telaio e corpo più spessi dell'originale - accanto alle
+altre, che sono piene, pesava la metà. Hyrox resta sul kettlebell e OCR sul bilanciere della palestra finché non hanno
+la loro. `AthleteGoalTest.everyGoalIconIsDrawn`: ogni icona che un obiettivo chiede esiste nel file delle icone (un
+nome senza il suo caso rende un vuoto, e niente va rosso).

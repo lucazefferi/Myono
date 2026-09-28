@@ -176,13 +176,18 @@ public enum AthleteGoal {
      * <p>Dalla categoria e non da un elenco di sedici righe: corsa e palestra sono gia' divise cosi',
      * e una seconda divisione qui sarebbe libera di smettere di combaciare con la prima. Le eccezioni
      * sono due sole ed entrambe hanno una ragione: CrossFit e Hyrox sono gare a se' - si allenano in
-     * palestra, ma dare loro il bilanciere le confonderebbe con la palestra e basta.
+     * palestra, ma dare loro il bilanciere le confonderebbe con la palestra e basta. CrossFit ha la
+     * sua icona (la sbarra delle trazioni, 28/09); Hyrox il kettlebell, finche' non ne ha una sua.
      *
      * <p>Il peso non ha icona, di proposito. Perdere o prendere peso non e' un attrezzo ne' un gesto,
      * e l'unica sagoma disponibile - una bilancia - direbbe "pesati", che e' un'altra cosa.
      */
     public String iconName() {
-        if (this == CROSSFIT || this == HYROX) {
+        // CrossFit ha la sua dal 28/09: la persona alla sbarra delle trazioni, disegnata da Luca.
+        if (this == CROSSFIT) {
+            return "goal-crossfit";
+        }
+        if (this == HYROX) {
             return "goal-kettlebell";
         }
         return switch (category) {
