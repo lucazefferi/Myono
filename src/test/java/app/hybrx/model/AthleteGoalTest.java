@@ -159,11 +159,11 @@ class AthleteGoalTest {
     }
 
     @Test
-    @DisplayName("CrossFit, calisthenics, ibrido e Hyrox hanno la loro icona")
+    @DisplayName("CrossFit, calisthenics, aerobico e Hyrox hanno la loro icona")
     void crossFitHasItsOwnIcon() {
         assertThat(AthleteGoal.CROSSFIT.iconName()).isEqualTo("goal-crossfit");
         assertThat(AthleteGoal.HYROX.iconName()).isEqualTo("goal-hyrox");
         assertThat(AthleteGoal.CALISTHENICS.iconName()).as("e calisthenics le parallele").isEqualTo("goal-calisthenics");
-        assertThat(AthleteGoal.HYBRID.iconName()).as("e l'ibrido il salto sulla pedana").isEqualTo("goal-hybrid");
+        assertThat(AthleteGoal.AEROBIC.iconName()).as("e l'aerobico il salto sulla pedana").isEqualTo("goal-aerobic");
     }
 }

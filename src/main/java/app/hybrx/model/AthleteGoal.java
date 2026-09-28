@@ -191,9 +191,9 @@ public enum AthleteGoal {
         if (this == CALISTHENICS) {
             return "goal-calisthenics";
         }
-        // E l'ibrido la sua (28/09): la figura che salta sulla pedana.
-        if (this == HYBRID) {
-            return "goal-hybrid";
+        // E l'aerobico la sua (28/09): la figura che salta sulla pedana.
+        if (this == AEROBIC) {
+            return "goal-aerobic";
         }
         if (this == HYROX) {
             return "goal-hyrox";
