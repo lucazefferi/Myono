@@ -24083,6 +24083,8 @@ perché il ricalco automatico seghettava gambe e angoli, e con telaio e corpo pi
 altre, che sono piene, pesava la metà. Calisthenics ha la sua, `goal-calisthenics` (la figura in appoggio sulle
 parallele, dal disegno di Luca): la figura ricalcata, perché è fatta di curve, con il filo bianco fra braccio e corpo che
 resta un buco; le parallele costruite sulle misure e più spesse, perché ricalcate avevano gli angoli a gradini. Era il
-bilanciere della palestra, e si vede nella tendina degli obiettivi della palestra. Hyrox resta sul kettlebell e OCR sul
+bilanciere della palestra, e si vede nella tendina degli obiettivi della palestra. L'ibrido ha la sua, `goal-hybrid` (la
+figura che salta sulla pedana): ricalcata intera, con la pedana a segmenti dritti perché il lisciatore del ricalco la
+arrotondava. Hyrox resta sul kettlebell e OCR sul
 bilanciere finché non hanno la loro. `AthleteGoalTest.everyGoalIconIsDrawn`: ogni icona che un obiettivo chiede esiste nel file delle icone (un
 nome senza il suo caso rende un vuoto, e niente va rosso).
