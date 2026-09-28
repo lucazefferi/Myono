@@ -131,9 +131,33 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
         });
         assertThat(trained).contains("class=\"kcal-ring\"").contains(">353<").contains(">232<")
                 .contains(">121<").contains("attive").contains("basali");
+        // Niente stacco netto fra i colori (28/09): le due sfumature, ognuna col suo gradiente.
+        assertThat(trained).contains("stroke=\"url(#kcalBlendStart)\"").contains("stroke=\"url(#kcalBlendEnd)\"")
+                .contains("id=\"kcalBlendStart\"").contains("id=\"kcalBlendEnd\"");
 
         String empty = renderNumbers(null, true);
         assertThat(empty).doesNotContain("kcal-ring").contains("oggi non hai ancora registrato niente");
+    }
+
+    /**
+     * <b>Le due schede con la foto alte uguali</b> (Luca, 28/09: «card deve mantenere stesse misure
+     * dell'altra»): la griglia le pareggia solo quando ci sono tutte e due, altrimenti la frazione
+     * eguaglierebbe le calorie ai passi.
+     */
+    @Test
+    @DisplayName("la settimana e le calorie hanno la stessa altezza, e solo quando ci sono tutte e due")
+    void theTwoPhotoTilesAreAsTallAsEachOther() {
+        String both = render("numbers", context -> {
+            context.setVariable("today", LocalDate.of(2026, 9, 28));
+            context.setVariable("summary", new DashboardSummary(0, 1.0, List.of(), null,
+                    List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)),
+                    List.of(), DashboardSummary.PlannedWeek.none()));
+            context.setVariable("energy", new DailyEnergy(232, false, false, 353));
+        });
+        assertThat(both).contains("tile-photo-run").containsPattern("class=\"tiles[^\"]*\\btiles-twin\\b");
+
+        String caloriesOnly = renderNumbers(null, true);
+        assertThat(caloriesOnly).doesNotContain("tile-photo-run").doesNotContain("tiles-twin");
     }
 
     private static int count(String text, String needle) {

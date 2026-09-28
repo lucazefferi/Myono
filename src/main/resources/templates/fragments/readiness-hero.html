@@ -385,7 +385,7 @@
       schede si abbassano e sotto si apre la fila (tiles-with-pair); quando non ci sono, la fila non
       c'e' affatto - ogni casella porta la sua condizione.
     */-->
-    <div class="tiles" th:classappend="${todaySteps != null or lastNight != null} ? 'tiles-with-pair' : ''">
+    <div class="tiles" th:classappend="${(todaySteps != null or lastNight != null) ? 'tiles-with-pair' : ''} + ${(summary.hasData() and summary.weekPercent() != null) ? ' tiles-twin' : ''}">
         <th:block th:if="${summary.hasData()}">
             <div class="tile tile-wide tile-photo tile-photo-run" th:if="${summary.weekPercent() != null}"
                  th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
@@ -485,17 +485,34 @@
                   nell'accento sono le attive, quelle che il monitor del cibo toglie; quello nel secondo
                   colore dell'anello grande e' il riposo dei minuti di allenamento. Era «353 totali»
                   sulla carta della seduta e «232 bruciate» qui, lo stesso allenamento in due unita' e
-                  niente che lo dicesse. Le lunghezze degli archi dal server (DailyEnergy.activeArc):
-                  la CSP non lascia scrivere uno stile nella pagina.
+                  niente che lo dicesse. Gli archi e le due sfumature fra i colori dal server
+                  (DailyEnergy.activePath, blendStart, blendEnd): la CSP non lascia scrivere uno stile.
                 */-->
                 <span class="kcal-row" th:if="${energy.hasTraining()}">
                     <svg class="kcal-ring" viewBox="0 0 36 36" aria-hidden="true">
-                        <circle class="kcal-ring-track" cx="18" cy="18" r="15"/>
-                        <circle class="kcal-ring-basal" cx="18" cy="18" r="15"
-                                th:attr="stroke-dasharray=${energy.fullArc()}"/>
-                        <circle class="kcal-ring-active" cx="18" cy="18" r="15"
-                                th:attr="stroke-dasharray=${energy.activeArc()}"/>
-                        <text class="kcal-ring-total" x="18" y="21.2" text-anchor="middle"
+                        <defs th:with="bs=${energy.blendStart()}, be=${energy.blendEnd()}">
+                            <linearGradient id="kcalBlendStart" gradientUnits="userSpaceOnUse" th:if="${bs != null}"
+                                            th:attr="x1=${bs.x1()},y1=${bs.y1()},x2=${bs.x2()},y2=${bs.y2()}">
+                                <stop class="kcal-stop-basal" offset="0"/>
+                                <stop class="kcal-stop-active" offset="1"/>
+                            </linearGradient>
+                            <linearGradient id="kcalBlendEnd" gradientUnits="userSpaceOnUse" th:if="${be != null}"
+                                            th:attr="x1=${be.x1()},y1=${be.y1()},x2=${be.x2()},y2=${be.y2()}">
+                                <stop class="kcal-stop-active" offset="0"/>
+                                <stop class="kcal-stop-basal" offset="1"/>
+                            </linearGradient>
+                        </defs>
+                        <g class="kcal-ring-arcs">
+                            <circle class="kcal-ring-basal" cx="18" cy="18" r="15"/>
+                            <circle class="kcal-ring-active" cx="18" cy="18" r="15" th:if="${energy.activeIsWhole()}"/>
+                            <path class="kcal-ring-active" th:if="${energy.activePath() != null}"
+                                  th:attr="d=${energy.activePath()}"/>
+                            <path class="kcal-ring-blend" stroke="url(#kcalBlendStart)" th:if="${energy.blendStart() != null}"
+                                  th:attr="d=${energy.blendStart().path()}"/>
+                            <path class="kcal-ring-blend" stroke="url(#kcalBlendEnd)" th:if="${energy.blendEnd() != null}"
+                                  th:attr="d=${energy.blendEnd().path()}"/>
+                        </g>
+                        <text class="kcal-ring-total" x="18" y="21" text-anchor="middle"
                               th:text="${energy.totalKcal()}">353</text>
                     </svg>
                     <span class="kcal-legend">
@@ -507,9 +524,9 @@
                             <b th:text="${energy.basalKcal()}">121</b>
                             <em th:text="#{dashboard.load.spendBasal}">resting</em>
                         </span>
-                        <!--/* «Nostra stima» nella colonna dei numeri, a destra dell'anello e non sotto
-                             (Luca, 28/09: «le info spostale a destra anche nostra stima, per riempire
-                             un po' di piu' la card e fare spazio all'anello»). */-->
+                        <!--/* «Nostra stima» nella colonna dei numeri, sotto le informazioni e non in
+                             fondo alla scheda: e' il posto che fa crescere l'anello senza far crescere
+                             la scheda (Luca, 28/09). */-->
                         <span class="tile-flag" th:if="${energy.isApproximate()}"
                               th:text="#{dashboard.load.spendEstimated}">Estimate</span>
                     </span>

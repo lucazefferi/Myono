@@ -16430,7 +16430,7 @@ label.error-page-menu {
    griglia a colonne e niente subgrid - le righe condivise servivano ad allineare due schede
    affiancate, e qui non lo sono. Passi e sonno sono una fila di due, larghe meta', quando ci stanno;
    una sola delle due, larga tutta la fila. */
-.condition-numbers { flex: 1 1 0; min-width: 0; }
+.condition-numbers { flex: 1 1 0; min-width: 0; container-type: inline-size; }
 /* Due colonne per passi e sonno quando ci stanno, una quando no: a 360 punti la colonna dei numeri e'
    larga 124, e due schedine da 57 tagliavano «SONNO» e mandavano «7h 20m» a capo (misurato). Settantadue
    e' la schedina piu' stretta in cui «7h 20m» sta su una riga. */
@@ -16479,7 +16479,7 @@ label.error-page-menu {
 /* Con passi e sonno le due schede con la foto si abbassano, e la fila si apre sotto («si fanno un
    pochino piu' basse le card e si fa spazio li'», 28/09). */
 .condition-numbers .tiles-with-pair { gap: 8px; }
-.condition-numbers .tiles-with-pair .tile-wide { padding: 7px 11px 8px; }
+.condition-numbers .tiles-with-pair .tile-wide { padding: 7px 9px 8px; }
 .condition-numbers .tiles-with-pair .tile-wide .tile-value b { font-size: 16px; }
 .condition-numbers .tiles-with-pair .tile-wide .tile-hint { font-size: 10.5px; }
 
@@ -16582,47 +16582,55 @@ label.error-page-menu {
 
 /* L'ANELLO PICCOLO delle calorie di oggi, in «Bruciate in allenamento» (28/09): le attive nell'accento,
    il riposo dei minuti nel secondo colore dell'anello grande, il totale al centro nel colore del testo;
-   ai lati i due numeri, ognuno nel colore del suo arco. Il bagliore e' quello dell'anello grande in
-   scala (.gauge-arc). 34 punti e niente pallini accanto ai numeri: a 360 la colonna e' larga 124, e con
-   i pallini «attive» si tagliava (misurato); il colore del numero e' gia' la legenda. */
-.kcal-row { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
-.kcal-ring { width: 34px; height: 34px; flex: none; overflow: visible; border-radius: 50%;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 16%, transparent); }
-.kcal-ring circle { fill: none; stroke-width: 4.2; transform: rotate(-90deg); transform-origin: 18px 18px; }
-.kcal-ring-track { stroke: var(--field); }
-.kcal-ring-basal { stroke: var(--accent-2);
-  filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--accent-2) 70%, transparent))
-          drop-shadow(0 0 6px color-mix(in srgb, var(--accent-2) 28%, transparent)); }
-.kcal-ring-active { stroke: var(--accent);
-  filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--accent) 75%, transparent))
-          drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 30%, transparent)); }
-.kcal-ring-total { font: 700 9.5px var(--sans); fill: var(--ink); font-variant-numeric: tabular-nums; }
-.kcal-legend { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.kcal-line { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
-.kcal-line b { font-size: 14.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+   a destra i due numeri, ognuno nel colore del suo arco, e sotto «nostra stima».
+   Il secondo giro (Luca, 28/09): *«anello più sottile e attenua colori perché ora è troppo a risalto, e
+   non mettere stacco netto tra i colori ma sfumatura come l'anello della condizione. Un lavoro un po'
+   più raffinato»*. Quindi i due colori stemperati nel fondo della scheda, un bagliore solo e leggero su
+   tutto l'anello (uno per arco lasciava una cucitura dove si toccano), e fra un colore e l'altro un
+   tratto sfumato che arriva dal server (DailyEnergy.blendStart/blendEnd). Il tratto sfumato prende il
+   colore dal suo gradiente, attributo `stroke` sul tag: qui non si scrive `stroke`, o lo coprirebbe. */
+.kcal-row { display: flex; align-items: center; gap: 9px; margin-top: 3px; }
+.kcal-ring { width: 44px; height: 44px; flex: none; overflow: visible;
+  --kcal-active: color-mix(in srgb, var(--accent) 78%, var(--surface-2));
+  --kcal-basal: color-mix(in srgb, var(--accent-2) 72%, var(--surface-2)); }
+.kcal-ring circle, .kcal-ring path { fill: none; stroke-width: 2.3; stroke-linecap: butt; }
+.kcal-ring circle { transform: rotate(-90deg); transform-origin: 18px 18px; }
+.kcal-ring-arcs { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--accent) 22%, transparent)); }
+.kcal-ring-basal { stroke: var(--kcal-basal); }
+.kcal-ring-active { stroke: var(--kcal-active); }
+.kcal-stop-active { stop-color: var(--kcal-active); }
+.kcal-stop-basal { stop-color: var(--kcal-basal); }
+.kcal-ring-total { font: 700 9px var(--sans); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.kcal-legend { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
+.kcal-line { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; line-height: 1.1; }
+.kcal-line b { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .kcal-line em { font-style: normal; font-family: var(--cond); font-size: 9px; letter-spacing: .5px;
   text-transform: uppercase; color: var(--mut); }
-.kcal-active b { color: var(--accent-text); }
-.kcal-basal b { color: var(--accent-2); }
-/* «nostra stima» su una riga sola, sotto l'anello: a 360 andava a capo e allungava la scheda. */
-.condition-numbers .tile-flag { font-size: 9.5px; letter-spacing: .8px; white-space: nowrap; padding: 2px 8px; margin-top: 5px; }
+.kcal-active b { color: color-mix(in srgb, var(--accent-text) 88%, var(--surface-2)); }
+.kcal-basal b { color: color-mix(in srgb, var(--accent-2) 85%, var(--surface-2)); }
+/* In chiaro il secondo colore sul bianco non si legge: si scurisce verso il testo invece che schiarirsi. */
+:root[data-theme="light"] .kcal-basal b { color: color-mix(in srgb, var(--accent-2) 70%, var(--ink)); }
+.kcal-legend .tile-flag { font-size: 8px; line-height: 1.2; letter-spacing: .4px; white-space: nowrap; padding: 0 6px; margin-top: 2px; }
 /* L'avviso del carico, dal 28/09 sotto l'anello: allineato a sinistra come era in «I tuoi numeri». */
 .condition-card > .alert { text-align: left; margin-top: 12px; }
-/* L'anello piu' grande e piu' sottile, e a destra una colonna sola con i due numeri e «nostra stima»
-   (Luca, 28/09): riempie la scheda invece di lasciare «nostra stima» sotto, e l'altezza resta quella. */
-.kcal-row { gap: 10px; margin-top: 6px; }
-.kcal-ring { width: 52px; height: 52px; }
-.kcal-ring circle { stroke-width: 2.8; }
-.kcal-ring-total { font-size: 9px; }
-.kcal-legend { gap: 1px; }
-.kcal-legend .tile-flag { align-self: flex-start; margin-top: 4px; }
-.kcal-legend .tile-flag { font-size: 8.5px; letter-spacing: .5px; padding: 1px 6px; }
-/* Quando la colonna dei numeri e' stretta (a 360 punti e' larga 124) l'anello cede qualche punto e
-   «nostra stima» si stringe: misurato sulla colonna e non sulla finestra, perche' e' lei a decidere. */
-.condition-numbers { container-type: inline-size; }
-@container (max-width: 140px) {
-  .kcal-ring { width: 42px; height: 42px; }
+/* «Bruciate in allenamento» su una riga (Luca, 28/09: «rimane uguale su una riga»): nella colonna dei
+   numeri a 390 la scheda e' larga 168, e la voce alla misura di sempre ne chiedeva 164 piu' i margini.
+   Le due voci delle schede con la foto un filo piu' strette, uguali fra loro; */
+.condition-numbers .tile-wide .tile-label { white-space: nowrap; font-size: 9px; letter-spacing: .2px; gap: 5px; }
+.condition-numbers .tile-wide { padding-left: 9px; padding-right: 9px; }
+/* e a 360, dove la colonna e' larga 138, la voce delle calorie lascia la sua icona: sarebbe andata a capo.
+   Misurato sulla colonna e non sulla finestra, perche' e' lei a decidere (container-type, sopra). */
+@container (max-width: 150px) {
+  .tile-photo-sprint .tile-label > .ico { display: none; }
+  .condition-numbers .tile-wide .tile-label { font-size: 8.2px; letter-spacing: .1px; }
+  .kcal-ring { width: 40px; height: 40px; }
   .kcal-row { gap: 7px; }
-  .kcal-line b { font-size: 13.5px; }
-  .kcal-legend .tile-flag { font-size: 8px; letter-spacing: .3px; padding: 1px 5px; }
+  .kcal-line b { font-size: 13px; }
 }
+/* LE DUE SCHEDE CON LA FOTO ALTE UGUALI (Luca, 28/09: «card deve mantenere stesse misure dell'altra»):
+   due righe della griglia da una frazione ciascuna si danno la stessa altezza, quella della piu' alta.
+   La classe c'e' solo quando ci sono tutte e due (il template), altrimenti la frazione eguaglierebbe la
+   scheda delle calorie a quella dei passi. */
+.condition-numbers .tiles-twin { grid-template-rows: 1fr 1fr; }
+.condition-numbers .tiles-twin > .tile-wide { align-self: stretch; }
+

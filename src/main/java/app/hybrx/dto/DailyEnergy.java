@@ -44,24 +44,83 @@ public record DailyEnergy(int trainedKcal, boolean measured, boolean deviceConne
         return Math.max(0, totalKcal - trainedKcal);
     }
 
-    /** Circonferenza dell'anello piccolo (r = 15 nel riquadro 36): la stessa del template. */
-    private static final double RING = 2 * Math.PI * 15;
+    /** Il raggio dell'anello piccolo, nel riquadro 36 per 36 del template, centrato in 18,18. */
+    private static final double R = 15;
+
+    /** Mezza ampiezza massima della sfumatura fra i due colori, in gradi. */
+    private static final double BLEND = 22;
+
+    /** Quanto dell'anello e' attivo, in gradi da mezzogiorno in senso orario. */
+    private double activeDegrees() {
+        int total = trainedKcal + basalKcal();
+        return total <= 0 ? 0 : 360.0 * trainedKcal / total;
+    }
 
     /**
-     * Quanto dell'anello e' attivo, come lunghezza dell'arco: dal server e come attributo SVG, perche'
-     * la CSP non lascia scrivere uno stile nella pagina. Tutto l'anello quando non c'e' riposo da
-     * contare (un totale senza durata, o senza peso nel profilo).
+     * Tutto l'anello e' attivo: non c'e' riposo da contare (un totale senza durata, o senza peso nel
+     * profilo). Allora niente arco e niente sfumature, un cerchio solo.
      */
-    public String activeArc() {
-        int total = trainedKcal + basalKcal();
-        double arc = total <= 0 ? 0 : RING * trainedKcal / total;
-        return String.format(java.util.Locale.ROOT, "%.2f %.2f", arc, RING);
+    public boolean activeIsWhole() {
+        return activeDegrees() >= 359.5;
     }
 
-    /** L'anello intero, per l'arco del riposo che sta sotto a quello delle attive. */
-    public String fullArc() {
-        return String.format(java.util.Locale.ROOT, "%.2f %.2f", RING, RING);
+    /**
+     * L'arco delle attive, da mezzogiorno in senso orario, come percorso SVG: dal server e come
+     * attributo, perche' la CSP non lascia scrivere uno stile nella pagina. Nullo quando non c'e' arco
+     * da disegnare (tutto attivo, o niente).
+     */
+    public String activePath() {
+        double a = activeDegrees();
+        return a <= 0.5 || activeIsWhole() ? null : arc(0, a);
     }
+
+    /**
+     * Le due sfumature fra i colori, dove l'arco delle attive comincia (a mezzogiorno, dal riposo alle
+     * attive) e dove finisce (dalle attive al riposo). Luca, 28/09: *«non mettere stacco netto tra i
+     * colori ma sfumatura come l'anello della condizione»*. Un gradiente lineare su un tratto corto
+     * dell'anello: su un tratto corto la corda segue l'arco, e il colore passa senza scalino. Il tratto
+     * e' al piu' un terzo di ciascuno dei due archi, cosi' un arco piccolo resta del suo colore.
+     */
+    public RingBlend blendStart() {
+        double h = blendHalf();
+        return h <= 0 ? null : blend(-h, h);
+    }
+
+    /** La sfumatura dove finiscono le attive: vedi {@link #blendStart()}. */
+    public RingBlend blendEnd() {
+        double h = blendHalf();
+        double a = activeDegrees();
+        return h <= 0 ? null : blend(a - h, a + h);
+    }
+
+    private double blendHalf() {
+        double a = activeDegrees();
+        if (a <= 0.5 || activeIsWhole()) return 0;
+        return Math.min(BLEND, Math.min(a, 360 - a) / 3);
+    }
+
+    private static RingBlend blend(double from, double to) {
+        return new RingBlend(arc(from, to), num(x(from)), num(y(from)), num(x(to)), num(y(to)));
+    }
+
+    /** Un arco in senso orario da {@code from} a {@code to} gradi, zero a mezzogiorno. */
+    private static String arc(double from, double to) {
+        int large = to - from > 180 ? 1 : 0;
+        return "M" + num(x(from)) + " " + num(y(from))
+                + " A15 15 0 " + large + " 1 " + num(x(to)) + " " + num(y(to));
+    }
+
+    private static double x(double deg) { return 18 + R * Math.sin(Math.toRadians(deg)); }
+
+    private static double y(double deg) { return 18 - R * Math.cos(Math.toRadians(deg)); }
+
+    private static String num(double v) { return String.format(java.util.Locale.ROOT, "%.2f", v); }
+
+    /**
+     * Un tratto di sfumatura: il percorso e i due capi del gradiente, dal colore di prima a quello di
+     * dopo nel senso dell'anello.
+     */
+    public record RingBlend(String path, String x1, String y1, String x2, String y2) {}
 
     /** Whether anything has been recorded today at all. */
     public boolean hasTraining() {

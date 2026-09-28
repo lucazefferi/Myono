@@ -24116,11 +24116,20 @@ Garmin, che non era arrivata. L'incongruenza era nelle parole: «Calorie totali 
   i due numeri, ognuno nel colore del suo arco (*«le attive color accento, le basali con l'altro colore scelto per
   l'anello e il numero al centro bianco o nero»*), con il bagliore dell'anello grande in scala. Le lunghezze degli archi
   dal server (`DailyEnergy.activeArc`), perché la CSP non lascia scrivere uno stile. Senza allenamenti niente anello:
-  «0 kcal» e la frase di sempre. La scheda non cresce: niente pallini. Poi *«anello più grande e un po più sottile. Le info
-  spostale a destra anche nostra stima, per riempire un po di più la card e fare spazio all'anello»*: l'anello è 52 punti
-  con il tratto a 2,8, e «nostra stima» sta nella colonna a destra, sotto i due numeri, invece che in fondo alla scheda.
-  Nella colonna stretta (sotto i 140 punti di larghezza, una `@container` sulla griglia dei numeri: il telefono da 360)
-  l'anello scende a 42 e la targhetta si stringe, perché su una riga ci stia.
+  «0 kcal» e la frase di sempre. La scheda non cresce: niente pallini.
+  Il secondo giro, dopo un anello da 52 punti che faceva crescere la scheda e andare a capo il titolo: *«Bruciate in
+  allenamento rimane uguale su una riga […] lo spazio per ingrandire l'anello lo ottieni spostando "la nostra stima"
+  più a destra sotto le informazioni. Card deve mantenere stesse misure dell'altra. Anello più sottile e attenua colori
+  […] non mettere stacco netto tra i colori ma sfumatura come l'anello della condizione»*. Quindi:
+  - l'anello è 44 punti (40 nella colonna stretta del telefono da 360), il tratto più sottile, i due colori stemperati
+    nel fondo della scheda e un bagliore solo e leggero; fra un colore e l'altro, ai due capi dell'arco delle attive, un
+    tratto sfumato che calcola il server (`DailyEnergy.blendStart`/`blendEnd`, al più un terzo di ciascun arco, così un
+    arco piccolo resta del suo colore);
+  - «nostra stima» sta a destra, sotto i due numeri;
+  - «Bruciate in allenamento» su una riga: le voci delle due schede con la foto un filo più strette (9 punti), e a 360
+    quella delle calorie lascia la sua icona, perché altrimenti andava a capo;
+  - le due schede sono alte uguali per costruzione: quando ci sono tutte e due la griglia ha due righe da una frazione
+    (`tiles-twin`), che si pareggiano sulla più alta. Misurate: 82 e 82 punti, 76 e 76 con passi e sonno.
 - **La nota della stima e l'avviso del carico** stavano in fondo alla colonna dei numeri, stretta dal 28/09: una frase
   lunga andava su dieci righe. Ora sono sotto l'anello, a tutta larghezza.
 - **Sulla carta dell'ultima sessione, sotto «Calorie totali», «di cui 232 attive»** (`LastSessionCard.activeKcal`,
@@ -24136,4 +24145,5 @@ dall'elenco. *Non fatto, da decidere*: leggere il dettaglio anche per le sedute 
 più per allenamento, dentro i limiti di Strava).
 
 Le prove: `TheGymCardAlwaysHasFourTilesTest.theTotalSaysHowManyAreActive` (resa; vista rossa senza la riga),
-`StepsOnTheHomeDoNotNeedTrainingTest.theBurnedTileSplitsTheTotal` (l'anello reso, e la sua assenza senza allenamenti).
+`StepsOnTheHomeDoNotNeedTrainingTest.theBurnedTileSplitsTheTotal` (l'anello reso con le sue sfumature, e la sua assenza
+senza allenamenti), `theTwoPhotoTilesAreAsTallAsEachOther` e `DailyEnergyRingTest` (gli archi e le sfumature).
