@@ -24130,6 +24130,12 @@ Garmin, che non era arrivata. L'incongruenza era nelle parole: «Calorie totali 
   - «nostra stima» sta a destra, sotto i due numeri; poi più piccola (7 punti) e con la scritta sulla colonna delle
     cifre, non la pastiglia: *«più piccolo e allineato alla prima cifra a sx delle info»* - la pastiglia esce a sinistra
     di quanto misurano il suo margine e il suo filo;
+  - **la scheda si riempie** (Luca, con la scheda alta perché «Questa settimana» era aperta: *«riempi meglio questa
+    card non vedi che è mezza vuota? Aumenta dimensioni font e cerchio per riempirla bene»*): la scheda ha l'altezza
+    della gemella, e lo spazio che avanzava restava vuoto. Ora la riga dell'anello prende quello che resta (`flex: 1`,
+    minimo 46) ed è un contenitore (`kcal`, larghezza e altezza): anello (42-84), cifre (14-24) ed etichette crescono con
+    lei, in unità del contenitore. Con la scheda bassa di sempre non cambia niente; con quella alta l'anello arriva a
+    56 (390) o 71 (430) e le cifre a 18 o 23. Misurato: niente esce dalla scheda a 360, 390 e 430;
   - «Bruciate in allenamento» su una riga: le voci delle due schede con la foto un filo più strette (9 punti), e a 360
     quella delle calorie lascia la sua icona, perché altrimenti andava a capo;
   - le due schede sono alte uguali per costruzione: quando ci sono tutte e due la griglia ha due righe da una frazione
@@ -24150,7 +24156,8 @@ più per allenamento, dentro i limiti di Strava).
 
 Le prove: `TheGymCardAlwaysHasFourTilesTest.theTotalSaysHowManyAreActive` (resa; vista rossa senza la riga),
 `StepsOnTheHomeDoNotNeedTrainingTest.theBurnedTileSplitsTheTotal` (l'anello reso con le sue sfumature, e la sua assenza
-senza allenamenti), `theTwoPhotoTilesAreAsTallAsEachOther` e `DailyEnergyRingTest` (gli archi e le sfumature).
+senza allenamenti), `theTwoPhotoTilesAreAsTallAsEachOther`, `DailyEnergyRingTest` (gli archi e le sfumature) e
+`TheCaloriesTileFillsItselfTest` (la riga cresce, le misure seguono il contenitore).
 
 ## 2026-09-28 (6) — Le righe del monitor del cibo: il colore della macro sull'icona, non su un quadratino
 
