@@ -1206,6 +1206,34 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   text-decoration: none;
 }
 
+/* Oggi: una silhouette di montagna molto discreta sul fondo della carta, senza coprire il contenuto. */
+.home-today {
+  overflow: hidden;
+}
+.home-today::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: -8%;
+  right: -8%;
+  bottom: -10%;
+  height: 58%;
+  pointer-events: none;
+  opacity: .34;
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      color-mix(in srgb, var(--surface) 58%, transparent));
+  clip-path: polygon(
+    0 100%, 0 78%, 12% 66%, 22% 78%, 34% 42%, 43% 58%,
+    55% 20%, 67% 58%, 77% 38%, 88% 68%, 100% 50%, 100% 100%
+  );
+}
+.home-today > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* ---------- cards ---------- */
 .card {
   position: relative;
