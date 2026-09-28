@@ -132,15 +132,15 @@ class ButtonDominoStyleTest {
         }
     }
 
-    /** Quattro gradini, un pixel l'uno, fino a {@code 4px 4px}: in basso a destra, come ogni ombra. */
+    /** Due gradini, un pixel l'uno, fino a {@code 2px 2px}: il bottone resta compatto. */
     @Test
-    @DisplayName("il fianco dei bottoni è di quattro gradini e arriva a 4px, in tutti e due i temi")
-    void theButtonSideIsFourPixelsThick() throws IOException {
+    @DisplayName("il fianco dei bottoni è di due pixel, in tutti e due i temi")
+    void theButtonSideIsTwoPixelsThick() throws IOException {
         String css = css();
         for (boolean light : new boolean[] {false, true}) {
             String rampa = token(perElementBlock(css, light), "--button-edge");
-            assertThat(rampa.split("px 0 0", -1).length - 1).as("i gradini di «%s»", rampa).isEqualTo(4);
-            for (int i = 1; i <= 4; i++) {
+            assertThat(rampa.split("px 0 0", -1).length - 1).as("i gradini di «%s»", rampa).isEqualTo(2);
+            for (int i = 1; i <= 2; i++) {
                 assertThat(rampa).as("il gradino a %dpx in «%s»", i, rampa).contains(i + "px " + i + "px 0 0");
             }
             assertThat(rampa).as("il fianco è del colore del bottone").contains("var(--solid)");
