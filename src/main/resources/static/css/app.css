@@ -16469,7 +16469,7 @@ label.error-page-menu {
 
 /* LE FOTO. Bianco e nero morbido gia' nel file, quindi qui c'e' solo quanto si vedono: poco, perche'
    sono uno sfondo e non un soggetto - «devono essere meno visibili, altrimenti non fungono piu' da
-   sfondo ma catturano l'attenzione» - e nelle schede quasi nere (sotto). Nessuna tinta e nessuna sfumatura di colore sopra: le fasce di
+   sfondo ma catturano l'attenzione». Nessuna tinta e nessuna sfumatura di colore sopra: le fasce di
    colore di una foto stilizzata non andavano bene. In chiaro la foto si moltiplica sul fondo, cosi'
    il bianco della foto non copre la scheda. Un livello sotto al contenuto (isolation sulla scheda), e
    il dito non lo trova. */
@@ -16494,23 +16494,13 @@ label.error-page-menu {
   inset: 0;
   z-index: -1;
   background: center / cover no-repeat;
-  /* La foto quasi non si vede: e' la scheda a essere scura (sotto), e la foto ci si perde dentro. */
-  filter: brightness(.6) contrast(.8);
-  opacity: .12;
+  /* Come nella versione del mock che andava bene (28/09: «falle come nello screen vecchio»): la foto
+     senza filtri, al 24%, sul fondo di sempre della scheda. Le prove piu' scure - la foto scurita, poi
+     la scheda quasi nera - sono state tolte: «sono troppo scure». */
+  opacity: .24;
   pointer-events: none;
 }
-/* LE SCHEDE CON LA FOTO QUASI NERE, piu' scure della carta (Luca, 28/09: «Le immagini nelle card
-   rendile piu' scure dello sfondo. Quasi nere», e poi: «scurire solo le card» - scurire la foto e
-   basta aveva fatto risaltare le sagome sul fondo della scheda, il contrario). E' il fondo della
-   scheda a scendere verso il nero (e poi «leggermente meno scure»: dal 35 al 55% del campo); la pista
-   dietro la carta resta com'era. Solo in scuro: in
-   chiaro una scheda nera sarebbe il buco della pagina. */
-.condition-numbers .tile-photo {
-  --solid: color-mix(in srgb, var(--field) 55%, #000);
-  background: var(--solid);
-}
-:root[data-theme="light"] .condition-numbers .tile-photo { --solid: var(--field); background: var(--metal-face); }
 .tile-photo-run::before { background-image: url('/img/home/condizione-corsa.webp'); }
 .tile-photo-sprint::before { background-image: url('/img/home/condizione-scatto.webp'); }
 :root[data-theme="light"] .condition-card::before { opacity: .08; mix-blend-mode: multiply; }
-:root[data-theme="light"] .tile-photo::before { filter: brightness(.55); opacity: .14; mix-blend-mode: multiply; }
+:root[data-theme="light"] .tile-photo::before { opacity: .16; mix-blend-mode: multiply; }

@@ -24024,11 +24024,10 @@ da poterci tornare»*).
 - **Le foto sono uno sfondo, non un soggetto.** Bianco e nero morbido già nel file, nessuna tinta e nessuna sfumatura di
   colore sopra (*«la stilizzazione nelle card ha creato due gradienti di colore che non vanno bene»*), e poco visibili:
   13% la pista dietro la carta nel tema scuro e 8% nel chiaro, dove si moltiplica sul fondo (*«devono essere meno
-  visibili, altrimenti non fungono più da sfondo ma catturano l'attenzione»*); nelle schede **quasi nere**, più scure
-  della pista (*«rendile più scure dello sfondo. Quasi nere»*). Il primo tentativo scuriva la foto e basta, e le sagome
-  risaltavano sul fondo della scheda - il contrario (*«scurire solo le card»*): adesso è il fondo della scheda a scendere
-  verso il nero, poi un filo meno (*«leggermente meno scure»*: il colore del campo al 55% sul nero; in chiaro resta la
-  tessera di sempre) e la foto ci si perde dentro, al 12%. La versione dell'app prima della carta è salvata nel ramo
+  visibili, altrimenti non fungono più da sfondo ma catturano l'attenzione»*)
+  (e poi, dopo due prove più scure - la foto scurita, poi la scheda quasi nera - *«sono troppo scure, falle come nello screen
+  vecchio»*): nelle schede la foto senza filtri al 24% in scuro e al 16% in chiaro, sul fondo di sempre della scheda,
+  con il ritaglio che mette chi corre a destra. La versione dell'app prima della carta è salvata nel ramo
   `salvataggio/app-prima-della-carta-condizione` (commit `67cc0b2`), `main` di prima del merge in
   `salvataggio/main-prima-del-merge-28-09` (`e1b753f`). Servite
   dall'applicazione (`/img/home/`, 33 KB in tutto), perché la CSP non carica immagini da fuori. Le foto sono di Luca.
