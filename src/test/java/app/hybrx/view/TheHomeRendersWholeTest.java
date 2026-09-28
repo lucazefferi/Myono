@@ -284,8 +284,8 @@ class TheHomeRendersWholeTest {
         assertInOrder(main, "id=\"load\"", "id=\"numeri\"", "id=\"next\"", "id=\"days\"", "id=\"sync\"");
         int numbers = main.indexOf("id=\"numeri\"");
         assertThat(main.substring(numbers, main.indexOf("</section>", numbers)))
-                .as("la casella di quanto e' costato l'allenamento, dentro «I tuoi numeri»")
-                .contains("class=\"tile\"");
+                .as("la casella di quanto e' costato l'allenamento, accanto all'anello (28/09)")
+                .contains("tile-photo-sprint");
         assertThat(main).contains("class=\"day-bars\"");
     }
 

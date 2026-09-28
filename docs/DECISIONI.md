@@ -321,6 +321,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 - 2026-09-27 (9) — La carta «Ultima sessione» è il mock A: una riga per allenamento con condividi, grafici e X, e il giorno prima in una riga-piega
 - 2026-09-28 — Le gare fissate in home portano la bandiera a scacchi e il bordo nell'accento
+- 2026-09-28 (2) — La carta «Condizione fisica»: i numeri accanto all'anello, in schede con le foto
 
 ### Mobile e integrazioni
 
@@ -24003,3 +24004,41 @@ erano la stessa riga di data, e la cosa verso cui ci si allena si leggeva solo d
 distinguerle. Le prove: `HomeTodayTest.aRaceAtHomeWearsTheFlag` (una gara ha bordo e bandiera prima del nome, un test
 no, resa) e `aRaceAtHomeIsTwoPixelsThick` (fianco da due, luce e ombra chiesti alla cascata; le altre date restano da
 uno).
+
+## 2026-09-28 (2) — La carta «Condizione fisica»: i numeri accanto all'anello, in schede con le foto
+
+Chiesto da Luca il 28/09, a giri, su un mock prima del codice: *«Le informazioni sotto portiamole affianco al
+cerchio, un po' più piccole e con barra percentuale nel completamento settimanale (come macro). Cerchio […] nella metà
+sx»*, poi *«mettile dentro delle schede»*, *«diminuisci tutto, diamo aria»*, e le foto: prima icone ingrandite
+(*«orribili»*), poi linee astratte, poi *«immagini normali non svg»* - le sue. Il mock scelto è salvato in
+`docs/lavoro/mock-mobile/condizione/`, con le foto lavorate e lo script che le ricava (*«salva questa versione in modo
+da poterci tornare»*).
+
+- **Una carta sola.** L'anello, `Condizione fisica`, lo stato e il check-up in una colonna a sinistra; a destra
+  `readiness-hero :: numbers`, che resta un frammento (le prove lo rendono per nome) ma è incluso dentro la carta e
+  non più dalla home dopo di lei. Senza numeri la colonna di sinistra resta sola e si centra nella carta.
+- **La barra della settimana** è quella delle macro, dalla stessa regola (`DashboardSummary.weekBar`, che usa
+  `NutritionDay.Bar`): piena da 100% in su, a passi di cinque, larghezza da una classe `fill-N` per la CSP. Il colore è
+  l'accento: quello delle macro lo dà la classe di ogni macro, che qui non c'è (visto a schermo: la barra non si
+  vedeva).
+- **Le foto sono uno sfondo, non un soggetto.** Bianco e nero morbido già nel file, nessuna tinta e nessuna sfumatura di
+  colore sopra (*«la stilizzazione nelle card ha creato due gradienti di colore che non vanno bene»*), e poco visibili:
+  15% nelle schede e 13% la pista dietro la carta nel tema scuro, 10% e 8% nel chiaro, dove si moltiplicano sul fondo
+  (*«devono essere meno visibili, altrimenti non fungono più da sfondo ma catturano l'attenzione»*). Servite
+  dall'applicazione (`/img/home/`, 33 KB in tutto), perché la CSP non carica immagini da fuori. Le foto sono di Luca.
+- **Passi e sonno solo quando ci sono** (era già così), e quando ci sono le due schede con la foto si abbassano e sotto
+  si apre la fila (*«si fanno un pochino più basse le card e si fa spazio lì»*). Due schedine affiancate quando ci
+  stanno, una sotto l'altra quando la colonna è stretta: a 360 punti è larga 124, e due schedine tagliavano «SONNO» e
+  mandavano «7h 20m» a capo (misurato). La riga sotto il numero c'è solo quando il dato non è di oggi: «oggi, dal
+  telefono» su settanta punti andava su tre righe.
+
+*Tolti, di proposito*: il titolo «I tuoi numeri» con il suo «?» (le chiavi `home.numbers.heading`, `explain.load`,
+`explain.load.plan`), l'unità «passi» accanto al numero e le due righe «oggi, dal telefono»
+(`dashboard.steps.today`, `dashboard.sleep.today`, `dashboard.steps.unit`). La spiegazione di cosa confronta la
+percentuale non ha più un posto: se serve, torna come «?» sulla scheda. *Non fatto*: le righe condivise (subgrid) fra
+le caselle restano nel foglio per le altre griglie di caselle, ma qui le schede sono una sopra l'altra e non hanno
+niente da allineare.
+
+Le prove: `DashboardShapeTest.theRunningWorkoutIsRightUnderTheRing` (i numeri accanto all'anello, prima
+dell'allenamento in corso), `TheHomeRendersWholeTest` (la casella delle calorie nella carta), `LoadTilesTest` (un
+piede per casella, con le classi nuove).

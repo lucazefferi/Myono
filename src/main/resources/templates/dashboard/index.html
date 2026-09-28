@@ -71,23 +71,16 @@
     <div th:replace="~{fragments/readiness-hero :: hero}"></div>
 
     <!--/*
-      I numeri, subito dopo: "questa settimana e bruciate in allenamento rimettila sotto la hero".
-      Sono cio' di cui l'anello e' fatto, e dall'anello non si staccano - il mock 01 li mette dopo la
-      settimana, e qui vince la richiesta. Una sezione loro e non piu' il fondo dell'anello, perche'
-      l'anello e' diventato una carta con le parole accanto.
-    */-->
-    <div th:replace="~{fragments/readiness-hero :: numbers}"></div>
-
-    <!--/*
       ---------- the order of this page ----------
 
       Ordered by how soon the athlete has to decide something, nearest first - and since 26/09 in
       the shape of mock 01 wherever no written request says otherwise:
 
         heading     what day is it           the date, and hello
-        hero        can I train today       readiness, the check-up door, the workout in
-                                            progress (only while one is open), the coach
-        numbers     what is the ring made of this week, burned, steps, sleep
+        hero        can I train today       readiness, the check-up door, and beside the ring
+                                            what it is made of (this week, burned, steps,
+                                            sleep - since 28/09 in the same card); the workout
+                                            in progress (only while one is open), the coach
         today       what is there to do     the check-up, how the race went
         week        what does the week hold the seven columns, the marked dates, the day
                                             under them

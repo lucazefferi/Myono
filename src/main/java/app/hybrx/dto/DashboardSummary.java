@@ -537,6 +537,19 @@ public record DashboardSummary(
         return ratio == null ? null : (int) Math.round(ratio * 100);
     }
 
+    /**
+     * La barra sotto la percentuale della settimana, come quelle delle macro (Luca, 28/09: «con
+     * barra percentuale nel completamento settimanale (come macro)»). La stessa regola delle macro,
+     * dalla stessa classe: piena a 100 e oltre, a passi di cinque, perche' la larghezza la da' una
+     * classe {@code fill-N} e non uno stile scritto nella pagina, che la CSP blocca.
+     *
+     * @return la barra, o null quando non c'e' nessuna percentuale da disegnare
+     */
+    public NutritionDay.Bar weekBar() {
+        Integer percent = weekPercent();
+        return percent == null ? null : NutritionDay.Bar.of(percent, 100);
+    }
+
     /** Top of the range where load matches what the body has adapted to. */
     private static final double ADAPTED_MAX = 1.3;
 

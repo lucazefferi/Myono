@@ -433,12 +433,23 @@ informativo senza vendor lock-in.
 ### RF-09 — Dashboard
 
 - Contenuto, dall'alto: la data e il saluto; la condizione fisica (un anello dal carico degli
-  ultimi 7 e 28 giorni, rapporto acuto:cronico) con il check-up, l'allenamento in corso e la
-  lettura del coach; «I tuoi numeri» (la settimana contro il solito o il piano, le calorie bruciate
-  in allenamento, passi, sonno); «Oggi»; la settimana con le date segnate; l'ultima seduta; la
+  ultimi 7 e 28 giorni, rapporto acuto:cronico) con il check-up e, accanto nella stessa carta, i
+  numeri di cui è fatto (la settimana contro il solito o il piano con la sua barra, le calorie
+  bruciate in allenamento, passi e sonno quando ci sono) [v4.50]; l'allenamento in corso e la
+  lettura del coach; «Oggi»; la settimana con le date segnate; l'ultima seduta; la
   porta dell'alimentazione; i sette giorni; i volumi settimanali (grafico a barre); le note. [v4.33]
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import.
+
+> **[v4.50] (2026-09-28)** **«I tuoi numeri» non è più una sezione sotto la carta dell'anello: sta
+> dentro la carta, accanto all'anello** (mock in `docs/lavoro/mock-mobile/condizione/`). L'anello
+> nella metà sinistra con sotto «Condizione fisica», lo stato e il check-up; a destra due schede,
+> «Questa settimana» (con una barra come quelle delle macro, piena da 100% in su) e «Bruciate in
+> allenamento», ognuna con una foto in bianco e nero appena visibile, e dietro la carta una pista
+> d'atletica. Passi e sonno compaiono solo quando c'è un dato: allora le due schede si abbassano e
+> sotto si apre una fila di schedine, con la data solo quando il dato non è di oggi. Il titolo «I tuoi
+> numeri» e la sua spiegazione non ci sono più. Sostituisce la parte di [v4.23] qui sotto che mette le
+> parole a destra dell'anello e «I tuoi numeri» dopo la carta.
 
 > **[v4.23] (2026-09-26)** La home è la schermata 01 del mock mobile, dove le richieste scritte non
 > dicono altro. Dall'alto: la data e il saluto come testata; l'anello della condizione in una carta,

@@ -36,7 +36,7 @@
   starts at twelve o'clock. The offset travels as an SVG presentation
   attribute, not a style attribute, which is what lets it survive our CSP.
 */-->
-<section class="card" id="load">
+<section class="card condition-card" id="load">
 
     <!--/*
       L'anello c'e' sempre, anche a vuoto.
@@ -52,7 +52,15 @@
       "unknown", che in italiano e' "Dati assenti". Cambia solo il numero al centro, che diventa un
       trattino invece di sparire lasciando "/100" da solo.
     */-->
+    <!--/*
+      LA CARTA DELLA CONDIZIONE, DAL 28/09 (mock in docs/lavoro/mock-mobile/condizione/): l'anello
+      nella meta' sinistra con sotto le sue parole, e accanto i numeri di cui e' fatto, in schede
+      («Le informazioni sotto portiamole affianco al cerchio, un po' piu' piccole […] mettile dentro
+      delle schede»). La colonna di sinistra e' una sola, cosi' senza numeri - un account appena
+      creato - l'anello resta al centro della carta e non appeso a sinistra di uno spazio vuoto.
+    */-->
     <div class="readiness">
+      <div class="readiness-left">
         <!--/* data-when-seen: il disegno dell'arco, la scintilla e il battito cominciano quando
              l'anello e' inquadrato. "Tutte le animazioni devono partire quando vengono inquadrate,
              non devono mai partire fuori schermo": qui di solito lo e' gia', ma chi rientra su un
@@ -220,10 +228,10 @@
         </div>
 
         <!--/*
-          Le parole a destra dell'anello, e non piu' sotto (mock 01, 26/09): cosa misura, com'e'
-          oggi, e la porta del check-up. Una colonna sola, cosi' la porta sta subito sotto la parola
-          dello stato - la regola scritta in DECISIONI («a compact native disclosure immediately below
-          the readiness state word»), che il mock dice con una pastiglia.
+          Le parole sotto l'anello (dal 28/09; dal 26/09 al 28/09 gli stavano a destra, dove ora ci
+          sono i numeri): cosa misura, com'e' oggi, e la porta del check-up. Una colonna sola, cosi'
+          la porta sta subito sotto la parola dello stato - la regola scritta in DECISIONI («a compact
+          native disclosure immediately below the readiness state word»).
         */-->
         <div class="readiness-text">
             <!--/*
@@ -261,6 +269,8 @@
             */-->
             <th:block th:replace="~{fragments/daily-check-in :: door}"></th:block>
         </div>
+      </div>
+      <th:block th:replace="~{fragments/readiness-hero :: numbers}"></th:block>
     </div>
 
     <!--/*
@@ -329,22 +339,8 @@
   vedo i passi". Adesso la sezione c'e' quando c'e' almeno un numero, e ogni casella porta la sua
   condizione: il difetto resta chiuso, e il markup dei passi e' incluso una volta.
 */-->
-<section th:fragment="numbers" class="load-block" id="numeri"
-         th:if="${summary.hasData() or todaySteps != null or lastNight != null}">
-    <details class="explain load-heading" th:if="${summary.hasData()}">
-        <summary>
-            <h3 th:text="#{home.numbers.heading}">Your numbers</h3>
-            <span class="explain-mark" aria-hidden="true">?</span>
-        </summary>
-        <!--/* Which comparison this is. The two denominators mean genuinely different things,
-             and an athlete who cannot tell which one they are looking at cannot judge the
-             number. */-->
-        <p class="explain-body"
-           th:text="${summary.isAgainstPlan()} ? #{explain.load.plan} : #{explain.load}">Explanation.</p>
-    </details>
-    <h3 class="load-heading" th:unless="${summary.hasData()}"
-        th:text="#{home.numbers.heading}">Your numbers</h3>
-
+<div th:fragment="numbers" class="condition-numbers" id="numeri"
+     th:if="${summary.hasData() or todaySteps != null or lastNight != null}">
     <!--/*
       ---------- one figure, in a unit people already own ----------
 
@@ -363,9 +359,16 @@
       the ratio were all derived from this one number - readiness IS a curve over it - so three
       tiles were three views of a single fact, none of them in plain language.
     */-->
-    <div class="tiles">
+    <!--/*
+      LE DUE SCHEDE GRANDI HANNO UNA FOTO, e passi e sonno no (Luca, 28/09). Bianco e nero morbido e
+      appena visibile, scritto dal foglio di stile e non qui: «devono essere meno visibili, altrimenti
+      non fungono piu' da sfondo ma catturano l'attenzione». Quando ci sono passi o sonno le due
+      schede si abbassano e sotto si apre la fila (tiles-with-pair); quando non ci sono, la fila non
+      c'e' affatto - ogni casella porta la sua condizione.
+    */-->
+    <div class="tiles" th:classappend="${todaySteps != null or lastNight != null} ? 'tiles-with-pair' : ''">
         <th:block th:if="${summary.hasData()}">
-            <div class="tile" th:if="${summary.weekPercent() != null}"
+            <div class="tile tile-wide tile-photo tile-photo-run" th:if="${summary.weekPercent() != null}"
                  th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
                 <span class="tile-label">
                     <span th:replace="~{fragments/icons :: icon('volume')}"></span>
@@ -380,6 +383,12 @@
                     <b data-countup th:text="${summary.weekPercent()} + '%'">88%</b>
                 </span>
                 <span class="tile-foot">
+                    <!--/* La barra, come quelle delle macro: la larghezza e' una classe fill-N
+                         (DashboardSummary.weekBar), piena da 100 in su. Nel piede e non accanto,
+                         perche' la casella ha tre righe e le tiene. */-->
+                    <span class="macro-track tile-bar" aria-hidden="true">
+                        <span class="macro-fill" th:classappend="'fill-' + ${summary.weekBar().fill()}"></span>
+                    </span>
                     <!--/* "delle 6 sedute che ti sei dato", not "della tua settimana tipo": the tile
                          is a fraction and it has to name its own denominator. */-->
                     <span class="tile-hint" th:unless="${summary.isAgainstPlan()}"
@@ -445,7 +454,7 @@
               measured figure and an estimate added together stop being distinguishable, and this
               one sits next to what they have eaten, where it reads as permission.
             */-->
-            <div class="tile">
+            <div class="tile tile-wide tile-photo tile-photo-sprint">
                 <span class="tile-label">
                     <span th:replace="~{fragments/icons :: icon('load')}"></span>
                     <span th:text="#{dashboard.load.spend}">Burned in training</span>
@@ -494,7 +503,7 @@
                 ? #{dashboard.load.spikeWarning.plan}
                 : #{dashboard.load.spikeWarning}">Your load rose sharply this week.</p>
 
-</section>
+</div>
 
 <!--/*
   One counter line, defined once and used twice: the one on show and the ones behind "e altre 4".
@@ -523,19 +532,20 @@
 
       La riga e' l'ultimo giorno importato, che non e' detto sia oggi: quando non e' oggi la casella
       lo dice con la data, invece di far passare per oggi un numero di ieri.
+
+      Dal 28/09 e' una schedina piccola, nella fila sotto le due con la foto: il nome e il numero, e
+      la riga sotto solo quando il numero non e' di oggi. «Oggi, dal telefono» su una casella larga
+      settanta punti andava su tre righe per dire la cosa che si da' per scontata.
     */-->
-    <div class="tile" th:if="${todaySteps != null}">
+    <div class="tile tile-small" th:if="${todaySteps != null}">
         <span class="tile-label">
             <span th:replace="~{fragments/icons :: icon('sport-walking')}"></span>
             <span th:text="#{dashboard.steps}">Steps</span>
         </span>
         <span class="tile-value">
             <b data-countup th:text="${todaySteps.steps()}">8432</b>
-            <em th:text="#{dashboard.steps.unit}">steps</em>
         </span>
         <span class="tile-foot">
-            <span class="tile-hint" th:if="${todaySteps.date().equals(today)}"
-                  th:text="#{dashboard.steps.today}">today, from your phone</span>
             <span class="tile-hint" th:unless="${todaySteps.date().equals(today)}"
                   th:text="#{dashboard.steps.on(${todaySteps.dayLabel()})}">on 20/09</span>
         </span>
@@ -555,7 +565,7 @@
   che le sommasse non saprebbe piu' dire quale delle due sta riportando.
 */-->
 <th:block th:fragment="sleepTile">
-    <div class="tile" th:if="${lastNight != null}">
+    <div class="tile tile-small" th:if="${lastNight != null}">
         <span class="tile-label">
             <span th:replace="~{fragments/icons :: icon('moon')}"></span>
             <span th:text="#{dashboard.sleep}">Sleep</span>
@@ -564,8 +574,6 @@
             <b th:text="${lastNight.asHoursAndMinutes()}">7h 20m</b>
         </span>
         <span class="tile-foot">
-            <span class="tile-hint" th:if="${lastNight.date().equals(today)}"
-                  th:text="#{dashboard.sleep.today}">last night, from your phone</span>
             <span class="tile-hint" th:unless="${lastNight.date().equals(today)}"
                   th:text="#{dashboard.sleep.on(${lastNight.dayLabel()})}">on 20/09</span>
         </span>

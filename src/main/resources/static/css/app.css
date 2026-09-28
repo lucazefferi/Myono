@@ -16390,3 +16390,114 @@ label.error-page-menu {
   color: var(--accent-text);
   cursor: pointer;
 }
+
+/*
+  ---------- la carta della condizione, dal 28/09 ----------
+
+  Il mock e' in docs/lavoro/mock-mobile/condizione/, con le foto lavorate e lo script che le ricava.
+  «Le informazioni sotto portiamole affianco al cerchio, un po' piu' piccole e con barra percentuale
+  […] Cerchio un pelo piu' grande nella meta' sinistra», poi «mettile dentro delle schede», poi «diminuisci
+  tutto, diamo aria», e le foto: la pista dietro la carta, chi corre nelle due schede.
+
+  L'ANELLO E LE SUE PAROLE IN UNA COLONNA, I NUMERI NELL'ALTRA. Una fila flessibile e non la griglia
+  di prima: senza numeri (un account nuovo, nessun passo) la colonna di sinistra resta sola, e
+  `justify-content: center` la mette in mezzo alla carta invece di lasciarla appesa a sinistra;
+  con i numeri, la colonna dei numeri prende tutto il resto e il centrare non sposta niente.
+*/
+.condition-card .readiness {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.readiness-left {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.condition-card .gauge-hero { width: min(132px, 36vw); height: min(132px, 36vw); }
+.condition-card .gauge-hero .gauge-score { font-size: clamp(26px, 8.4vw, 32px); }
+.condition-card .gauge-hero .gauge-outof { font-size: 12px; }
+.readiness-left .readiness-text { align-items: center; text-align: center; margin-top: 10px; gap: 2px; }
+.readiness-left .gauge-caption { font-size: 9.5px; letter-spacing: 1.2px; white-space: nowrap; }
+.readiness-left .gauge-state { font-size: 13px; }
+.readiness-left .readiness-state > summary { justify-content: center; }
+
+/* I NUMERI, IN SCHEDE UNA SOPRA L'ALTRA: la colonna e' stretta (134 punti a 360), quindi niente
+   griglia a colonne e niente subgrid - le righe condivise servivano ad allineare due schede
+   affiancate, e qui non lo sono. Passi e sonno sono una fila di due, larghe meta', quando ci stanno;
+   una sola delle due, larga tutta la fila. */
+.condition-numbers { flex: 1 1 0; min-width: 0; }
+/* Due colonne per passi e sonno quando ci stanno, una quando no: a 360 punti la colonna dei numeri e'
+   larga 124, e due schedine da 57 tagliavano «SONNO» e mandavano «7h 20m» a capo (misurato). Settantadue
+   e' la schedina piu' stretta in cui «7h 20m» sta su una riga. */
+.condition-numbers .tiles {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 10px;
+  margin-top: 0;
+  align-items: start;
+}
+.condition-numbers .tile {
+  display: block;
+  grid-row: auto;
+  grid-column: 1 / -1;
+  padding: 9px 11px 10px;
+}
+.condition-numbers .tile-small { grid-column: auto; padding: 7px 9px; }
+.condition-numbers .tile-wide + .tile-small:last-child,
+.condition-numbers .tile-small:first-child:last-child { grid-column: 1 / -1; }
+.condition-numbers .tile-label { font-size: 9.5px; letter-spacing: .7px; line-height: 1.25; }
+.condition-numbers .tile-label > .ico { width: 12px; height: 12px; }
+.condition-numbers .tile-value { margin-top: 3px; }
+.condition-numbers .tile-value b { font-size: 18px; }
+.condition-numbers .tile-value em { font-size: 10px; }
+.condition-numbers .tile-small .tile-value b { font-size: 15px; }
+.condition-numbers .tile-small .tile-value { flex-wrap: nowrap; white-space: nowrap; }
+.condition-numbers .tile-hint { margin-top: 2px; font-size: 11px; line-height: 1.3; }
+.condition-numbers .week-counters { font-size: 11px; }
+.condition-numbers .tile-bar { display: block; width: 100%; height: 3px; margin: 4px 0 3px; }
+/* Il colore: quello delle macro lo da' la classe di ogni macro (--macro), che qui non c'e'. L'accento,
+   come la cifra sopra. */
+.condition-numbers .tile-bar .macro-fill { background: var(--accent); }
+/* Con passi e sonno le due schede con la foto si abbassano, e la fila si apre sotto («si fanno un
+   pochino piu' basse le card e si fa spazio li'», 28/09). */
+.condition-numbers .tiles-with-pair { gap: 8px; }
+.condition-numbers .tiles-with-pair .tile-wide { padding: 7px 11px 8px; }
+.condition-numbers .tiles-with-pair .tile-wide .tile-value b { font-size: 16px; }
+.condition-numbers .tiles-with-pair .tile-wide .tile-hint { font-size: 10.5px; }
+
+/* LE FOTO. Bianco e nero morbido gia' nel file, quindi qui c'e' solo quanto si vedono: poco, perche'
+   sono uno sfondo e non un soggetto - «devono essere meno visibili, altrimenti non fungono piu' da
+   sfondo ma catturano l'attenzione». Nessuna tinta e nessuna sfumatura di colore sopra: le fasce di
+   colore di una foto stilizzata non andavano bene. In chiaro la foto si moltiplica sul fondo, cosi'
+   il bianco della foto non copre la scheda. Un livello sotto al contenuto (isolation sulla scheda), e
+   il dito non lo trova. */
+.condition-card { isolation: isolate; }
+.condition-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 300px;
+  z-index: -1;
+  border-radius: inherit;
+  background: url('/img/home/condizione-pista.webp') center / cover no-repeat;
+  opacity: .13;
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+  pointer-events: none;
+}
+.tile-photo { position: relative; overflow: hidden; isolation: isolate; }
+.tile-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: center / cover no-repeat;
+  opacity: .15;
+  pointer-events: none;
+}
+.tile-photo-run::before { background-image: url('/img/home/condizione-corsa.webp'); }
+.tile-photo-sprint::before { background-image: url('/img/home/condizione-scatto.webp'); }
+:root[data-theme="light"] .condition-card::before { opacity: .08; mix-blend-mode: multiply; }
+:root[data-theme="light"] .tile-photo::before { opacity: .10; mix-blend-mode: multiply; }

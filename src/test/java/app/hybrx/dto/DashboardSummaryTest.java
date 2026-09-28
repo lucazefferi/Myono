@@ -259,4 +259,19 @@ class DashboardSummaryTest {
         assertThat(summary.isAgainstPlan()).isFalse();
         assertThat(summary.weekPercent()).isEqualTo(88);
     }
+
+    /**
+     * <b>La barra della settimana è quella delle macro</b> (Luca, 28/09: «con barra percentuale nel
+     * completamento settimanale (come macro)»): a passi di cinque, piena da 100 in su, e nessuna barra
+     * dove non c'è una percentuale.
+     */
+    @Test
+    @DisplayName("la barra della settimana: a passi di cinque, piena da 100 in su")
+    void theWeekBarFillsLikeAMacro() {
+        assertThat(withLoad(33, 100).weekBar().fill()).isEqualTo(30);
+        assertThat(withLoad(100, 100).weekBar().fill()).isEqualTo(100);
+        assertThat(withLoad(140, 100).weekBar().fill()).as("oltre il solito resta piena").isEqualTo(100);
+        assertThat(withLoad(140, 100).weekBar().over()).isTrue();
+        assertThat(withLoad(10, 0).weekBar()).as("senza storia, niente barra").isNull();
+    }
 }

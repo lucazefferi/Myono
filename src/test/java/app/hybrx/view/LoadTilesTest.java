@@ -106,7 +106,9 @@ class LoadTilesTest {
         // passi dal telefono ne hanno aggiunta una, e un test che fissa un conteggio fallisce
         // sull'aggiunta invece che sulla regola. La regola e' che la terza riga sia un elemento
         // solo in OGNI casella, altrimenti le basi non si allineano.
-        int tiles = hero.split("class=\"tile\"", -1).length - 1;
+        // «class="tile"» oppure «class="tile altre-classi"»: dal 28/09 le caselle della carta della
+        // condizione portano anche la loro forma (tile-wide, tile-small) e la loro foto.
+        int tiles = hero.split("class=\"tile[\" ]", -1).length - 1;
         assertThat(hero.split("class=\"tile-foot\"", -1).length - 1)
                 .as("three rows each, so every tile carries exactly one foot")
                 .isEqualTo(tiles);

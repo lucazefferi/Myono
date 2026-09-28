@@ -59,8 +59,8 @@ class DashboardShapeTest {
 
         List<String> expected = List.of(
                 "class=\"page-top\"",           // what day is it, and hello
-                "readiness-hero :: hero",       // can I train today, how do I feel, what am I doing
-                "readiness-hero :: numbers",    // what the ring is made of
+                "readiness-hero :: hero",       // can I train today, how do I feel, what am I doing,
+                                                // and beside the ring what it is made of (28/09)
                 "home-today :: today",          // what is there to do today
                 "next-workout :: nextWorkout",  // what does the week look like
                 "plan-card :: planCard",        // what am I meant to do
@@ -100,7 +100,12 @@ class DashboardShapeTest {
         String hero = read(HERO).replaceAll("(?s)<!--.*?-->", "");
         hero = hero.substring(hero.indexOf("th:fragment=\"hero\""), hero.indexOf("th:fragment=\"numbers\""));
         int ring = hero.indexOf("class=\"readiness-text\"");
+        int numbers = hero.indexOf("readiness-hero :: numbers");
         int running = hero.indexOf("running-workout :: runningWorkout");
+        // Dal 28/09 i numeri stanno accanto all'anello, nella stessa carta (mock in
+        // docs/lavoro/mock-mobile/condizione/): dopo le sue parole, prima dell'allenamento in corso.
+        assertThat(numbers).as("i numeri accanto all'anello").isGreaterThan(ring);
+        assertThat(running).as("e l'allenamento in corso sotto").isGreaterThan(numbers);
         int coach = hero.indexOf("box-comment :: forBox('LOAD')");
         assertThat(ring).isGreaterThan(-1);
         assertThat(running).as("dentro la carta dell'anello").isGreaterThan(ring);
