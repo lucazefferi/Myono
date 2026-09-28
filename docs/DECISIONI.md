@@ -24141,6 +24141,12 @@ Garmin, che non era arrivata. L'incongruenza era nelle parole: «Calorie totali 
     le cifre lasciano**, fino a dove lo ferma l'altezza - sul filo dell'icona della voce a sinistra, con le cifre sul bordo
     interno a destra. Misurato: anello 48 a 360, 73 a 390, 92 a 430; niente esce dalla scheda. Il piede di «Questa
     settimana» sta in fondo alla scheda, così senza «e altre N» il vuoto non resta sotto il piede;
+  - **il cerchio è alto quanto le informazioni** (Luca, cerchiando il cerchio piccolo fra la riga di «232» e quella di
+    «nostra stima»: *«il cerchio grosso come le informazioni, allineato ai bordi superiore e inferiore»*): la riga è una
+    griglia a due colonne, il cerchio quadrato prende la larghezza e le informazioni si allungano fino alla sua altezza,
+    dividendosi lo spazio - la cifra sul bordo alto, «nostra stima» sul bordo basso. Il riquadro dell'anello è stretto sul
+    cerchio (`viewBox` 1,85 - 34,15) perché il bordo del cerchio sia il bordo dell'elemento. Misurato a 360, 390, 430 e
+    470: diametro e altezza delle informazioni uguali (48, 69, 91, 92) e i due bordi a zero di distanza;
   - «Bruciate in allenamento» su una riga: le voci delle due schede con la foto un filo più strette (9 punti), e a 360
     quella delle calorie lascia la sua icona, perché altrimenti andava a capo;
   - le due schede sono alte uguali per costruzione: quando ci sono tutte e due la griglia ha due righe da una frazione
@@ -24162,7 +24168,7 @@ più per allenamento, dentro i limiti di Strava).
 Le prove: `TheGymCardAlwaysHasFourTilesTest.theTotalSaysHowManyAreActive` (resa; vista rossa senza la riga),
 `StepsOnTheHomeDoNotNeedTrainingTest.theBurnedTileSplitsTheTotal` (l'anello reso con le sue sfumature, e la sua assenza
 senza allenamenti), `theTwoPhotoTilesAreAsTallAsEachOther`, `DailyEnergyRingTest` (gli archi e le sfumature) e
-`TheCaloriesTileFillsItselfTest` (la misura fissa, la riga che prende il resto, l'anello che prende la larghezza).
+`TheCaloriesTileFillsItselfTest` (la misura fissa, la riga che prende il resto, il cerchio alto quanto le informazioni).
 
 ## 2026-09-28 (6) — Le righe del monitor del cibo: il colore della macro sull'icona, non su un quadratino
 

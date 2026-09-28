@@ -13,7 +13,9 @@ import org.junit.jupiter.api.Test;
  * «e altre N» (Luca, 28/09: <i>«devono avere dimensione fissa adatta a ospitare tutte le informazioni
  * necessarie, deve solo abbassarsi quando importati anche passi e sonno. Ottimizzate per avere i font e
  * l'anello piu' grandi possibile»</i>): 134 punti, e 128 con passi e sonno. Dentro, la riga dell'anello prende
- * quello che resta e l'anello prende la larghezza che le cifre lasciano, fino a dove lo ferma l'altezza.
+ * quello che resta e l'anello prende la larghezza che le cifre lasciano, fino a dove lo ferma l'altezza; e le
+ * informazioni a destra sono alte quanto lui (<i>«il cerchio grosso come le informazioni, allineato al bordo
+ * alto e a quello basso»</i>).
  */
 class TheCaloriesTileFillsItselfTest {
 
@@ -57,14 +59,19 @@ class TheCaloriesTileFillsItselfTest {
     }
 
     @Test
-    @DisplayName("l'anello prende la larghezza che resta, fino all'altezza; le cifre seguono la riga")
-    void theRingTakesWhatTheFiguresLeave() throws IOException {
+    @DisplayName("il cerchio e le informazioni hanno la stessa altezza: due colonne, le informazioni si allungano e si dividono lo spazio")
+    void theRingAndTheFiguresAreAsTallAsEachOther() throws IOException {
         Cascade css = Cascade.app();
         List<Cascade.El> row = with(tile("div.tiles"), "span.kcal-row");
         List<Cascade.El> ring = with(row, "svg.kcal-ring");
-        List<Cascade.El> figure = with(with(with(row, "span.kcal-legend"), "span.kcal-line.kcal-active"), "b");
-        assertThat(css.winner(ring, "flex-grow", Context.PHONE).value()).isEqualTo("1");
-        assertThat(css.winner(ring, "max-width", Context.PHONE).value()).contains("cqh");
-        assertThat(css.winner(figure, "font-size", Context.PHONE).value()).contains("cqw");
+        List<Cascade.El> legend = with(row, "span.kcal-legend");
+        List<Cascade.El> figure = with(with(legend, "span.kcal-line.kcal-active"), "b");
+        assertThat(css.winner(row, "display", Context.PHONE).value()).isEqualTo("grid");
+        assertThat(css.winner(ring, "max-width", Context.PHONE).value()).as("il tetto e' l'altezza della riga").contains("cqh");
+        assertThat(css.winner(ring, "aspect-ratio", Context.PHONE).value()).as("quadrato").isEqualTo("1");
+        assertThat(css.winner(legend, "align-self", Context.PHONE).value()).as("alto quanto il cerchio").isEqualTo("stretch");
+        assertThat(css.winner(legend, "justify-content", Context.PHONE).value())
+                .as("la cifra sul bordo alto, «nostra stima» sul basso").isEqualTo("space-between");
+        assertThat(css.winner(figure, "font-size", Context.PHONE).value()).as("le cifre seguono la riga").contains("cqw");
     }
 }

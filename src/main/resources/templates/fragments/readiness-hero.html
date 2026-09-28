@@ -489,7 +489,7 @@
                   (DailyEnergy.activePath, blendStart, blendEnd): la CSP non lascia scrivere uno stile.
                 */-->
                 <span class="kcal-row" th:if="${energy.hasTraining()}">
-                    <svg class="kcal-ring" viewBox="0 0 36 36" aria-hidden="true">
+                    <svg class="kcal-ring" viewBox="1.85 1.85 32.3 32.3" aria-hidden="true">
                         <defs th:with="bs=${energy.blendStart()}, be=${energy.blendEnd()}">
                             <linearGradient id="kcalBlendStart" gradientUnits="userSpaceOnUse" th:if="${bs != null}"
                                             th:attr="x1=${bs.x1()},y1=${bs.y1()},x2=${bs.x2()},y2=${bs.y2()}">

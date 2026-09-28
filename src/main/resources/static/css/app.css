@@ -16610,10 +16610,19 @@ label.error-page-menu {
 /* Il piede di «Questa settimana» sta in fondo alla scheda: con una riga sola e senza «e altre N» la scheda
    e' comunque alta come la gemella, e il vuoto non deve stare sotto il piede. */
 .condition-numbers .tile-photo-run .tile-foot { margin-top: auto; }
-.kcal-row { flex: 1 1 0; min-height: 46px; container: kcal / size; display: flex; align-items: center;
-  justify-content: space-between; gap: clamp(7px, 5cqw, 10px); margin-top: 3px; }
-.kcal-ring { flex: 1 1 0; min-width: 42px; max-width: min(100cqh, 92px); aspect-ratio: 1; width: auto; height: auto;
-  overflow: visible;
+/* IL CERCHIO E LE INFORMAZIONI HANNO LA STESSA ALTEZZA (Luca, 28/09, cerchiando il cerchio piccolo fra la riga
+   di «232» e quella di «nostra stima»: il cerchio grosso come le informazioni, allineato al bordo alto e a
+   quello basso). Due colonne di una griglia: il cerchio, quadrato, prende la larghezza che le cifre lasciano
+   (fino all'altezza della riga), le informazioni a destra si allungano fino alla sua altezza e si dividono lo
+   spazio - la cifra in alto sul bordo alto del cerchio, «nostra stima» in basso sul suo bordo basso. Le cifre
+   crescono in modo che l'altezza naturale delle informazioni e il diametro del cerchio quasi coincidano. Il
+   riquadro dell'anello e' stretto sul cerchio (viewBox 1,85 - 34,15: il raggio 15 piu' meta' del tratto), cosi'
+   il bordo del cerchio e' il bordo dell'elemento. */
+.kcal-row { flex: 1 1 0; min-height: 46px; container: kcal / size; display: grid;
+  grid-template-columns: minmax(42px, 1fr) auto; align-content: center; align-items: stretch;
+  column-gap: clamp(7px, 5cqw, 10px); margin-top: 3px; }
+.kcal-ring { justify-self: start; align-self: center; width: 100%; max-width: min(100cqh, 92px); aspect-ratio: 1;
+  height: auto; overflow: visible;
   --kcal-active: color-mix(in srgb, var(--accent) 78%, var(--surface-2));
   --kcal-basal: color-mix(in srgb, var(--accent-2) 72%, var(--surface-2)); }
 .kcal-ring circle, .kcal-ring path { fill: none; stroke-width: 2.3; stroke-linecap: butt; }
@@ -16624,9 +16633,10 @@ label.error-page-menu {
 .kcal-stop-active { stop-color: var(--kcal-active); }
 .kcal-stop-basal { stop-color: var(--kcal-basal); }
 .kcal-ring-total { font: 700 10px var(--sans); fill: var(--ink); font-variant-numeric: tabular-nums; }
-.kcal-legend { display: flex; flex: none; flex-direction: column; align-items: flex-start; gap: 0; }
-.kcal-line { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; line-height: 1.1; }
-.kcal-line b { font-size: clamp(14px, 11cqw, 24px); font-weight: 800; font-variant-numeric: tabular-nums; }
+.kcal-legend { display: flex; justify-self: end; align-self: stretch; flex-direction: column;
+  justify-content: space-between; align-items: flex-start; gap: 0; }
+.kcal-line { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; line-height: 1; }
+.kcal-line b { font-size: clamp(14px, 12.3cqw, 26px); font-weight: 800; font-variant-numeric: tabular-nums; }
 .kcal-line em { font-style: normal; font-family: var(--cond); font-size: clamp(9px, 6cqw, 13px); letter-spacing: .5px;
   text-transform: uppercase; color: var(--mut); }
 .kcal-active b { color: color-mix(in srgb, var(--accent-text) 88%, var(--surface-2)); }
@@ -16637,7 +16647,7 @@ label.error-page-menu {
    alla prima cifra a sx delle info»): e' la scritta ad allinearsi, non la pastiglia, che per questo esce a
    sinistra di quanto misurano il suo margine e il suo filo (4 + 1). */
 .kcal-legend .tile-flag { font-size: clamp(7px, 4.6cqw, 10px); line-height: 1.25; letter-spacing: .4px; white-space: nowrap;
-  padding: 0 4px; margin: 2px 0 0 -5px; }
+  padding: 0 4px; margin: 0 0 0 -5px; }
 /* L'avviso del carico, dal 28/09 sotto l'anello: allineato a sinistra come era in «I tuoi numeri». */
 .condition-card > .alert { text-align: left; margin-top: 12px; }
 /* «Bruciate in allenamento» su una riga (Luca, 28/09: «rimane uguale su una riga»): nella colonna dei
