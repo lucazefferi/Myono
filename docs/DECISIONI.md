@@ -24116,7 +24116,11 @@ Garmin, che non era arrivata. L'incongruenza era nelle parole: «Calorie totali 
   i due numeri, ognuno nel colore del suo arco (*«le attive color accento, le basali con l'altro colore scelto per
   l'anello e il numero al centro bianco o nero»*), con il bagliore dell'anello grande in scala. Le lunghezze degli archi
   dal server (`DailyEnergy.activeArc`), perché la CSP non lascia scrivere uno stile. Senza allenamenti niente anello:
-  «0 kcal» e la frase di sempre. La scheda non cresce: 34 punti, niente pallini, «nostra stima» su una riga.
+  «0 kcal» e la frase di sempre. La scheda non cresce: niente pallini. Poi *«anello più grande e un po più sottile. Le info
+  spostale a destra anche nostra stima, per riempire un po di più la card e fare spazio all'anello»*: l'anello è 52 punti
+  con il tratto a 2,8, e «nostra stima» sta nella colonna a destra, sotto i due numeri, invece che in fondo alla scheda.
+  Nella colonna stretta (sotto i 140 punti di larghezza, una `@container` sulla griglia dei numeri: il telefono da 360)
+  l'anello scende a 42 e la targhetta si stringe, perché su una riga ci stia.
 - **La nota della stima e l'avviso del carico** stavano in fondo alla colonna dei numeri, stretta dal 28/09: una frase
   lunga andava su dieci righe. Ora sono sotto l'anello, a tutta larghezza.
 - **Sulla carta dell'ultima sessione, sotto «Calorie totali», «di cui 232 attive»** (`LastSessionCard.activeKcal`,

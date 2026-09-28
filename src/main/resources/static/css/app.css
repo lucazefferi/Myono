@@ -16608,3 +16608,21 @@ label.error-page-menu {
 .condition-numbers .tile-flag { font-size: 9.5px; letter-spacing: .8px; white-space: nowrap; padding: 2px 8px; margin-top: 5px; }
 /* L'avviso del carico, dal 28/09 sotto l'anello: allineato a sinistra come era in «I tuoi numeri». */
 .condition-card > .alert { text-align: left; margin-top: 12px; }
+/* L'anello piu' grande e piu' sottile, e a destra una colonna sola con i due numeri e «nostra stima»
+   (Luca, 28/09): riempie la scheda invece di lasciare «nostra stima» sotto, e l'altezza resta quella. */
+.kcal-row { gap: 10px; margin-top: 6px; }
+.kcal-ring { width: 52px; height: 52px; }
+.kcal-ring circle { stroke-width: 2.8; }
+.kcal-ring-total { font-size: 9px; }
+.kcal-legend { gap: 1px; }
+.kcal-legend .tile-flag { align-self: flex-start; margin-top: 4px; }
+.kcal-legend .tile-flag { font-size: 8.5px; letter-spacing: .5px; padding: 1px 6px; }
+/* Quando la colonna dei numeri e' stretta (a 360 punti e' larga 124) l'anello cede qualche punto e
+   «nostra stima» si stringe: misurato sulla colonna e non sulla finestra, perche' e' lei a decidere. */
+.condition-numbers { container-type: inline-size; }
+@container (max-width: 140px) {
+  .kcal-ring { width: 42px; height: 42px; }
+  .kcal-row { gap: 7px; }
+  .kcal-line b { font-size: 13.5px; }
+  .kcal-legend .tile-flag { font-size: 8px; letter-spacing: .3px; padding: 1px 5px; }
+}

@@ -507,6 +507,11 @@
                             <b th:text="${energy.basalKcal()}">121</b>
                             <em th:text="#{dashboard.load.spendBasal}">resting</em>
                         </span>
+                        <!--/* «Nostra stima» nella colonna dei numeri, a destra dell'anello e non sotto
+                             (Luca, 28/09: «le info spostale a destra anche nostra stima, per riempire
+                             un po' di piu' la card e fare spazio all'anello»). */-->
+                        <span class="tile-flag" th:if="${energy.isApproximate()}"
+                              th:text="#{dashboard.load.spendEstimated}">Estimate</span>
                     </span>
                 </span>
                 <span class="tile-value" th:unless="${energy.hasTraining()}">
@@ -516,11 +521,6 @@
                 <span class="tile-foot">
                     <span class="tile-hint" th:unless="${energy.hasTraining()}"
                           th:text="#{dashboard.load.spendNone}">nothing recorded yet today</span>
-                    <!--/* Said on the tile, not in a footnote: this number sits beside what the
-                         athlete has eaten, so it is read as permission. Only when there is
-                         something to qualify - marking a zero as an estimate is noise. */-->
-                    <span class="tile-flag" th:if="${energy.isApproximate()}"
-                          th:text="#{dashboard.load.spendEstimated}">Estimate</span>
                 </span>
             </div>
         </th:block>
