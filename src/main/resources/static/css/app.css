@@ -16445,6 +16445,17 @@ label.error-page-menu {
   grid-row: auto;
   grid-column: 1 / -1;
   padding: 9px 11px 10px;
+  /* La luce delle schede e' quella del mock (docs/lavoro/mock-mobile/condizione/), non la faccia di
+     metallo delle altre caselle: in produzione quella le faceva piu' chiare, e la foto ci si lavava
+     sopra (Luca, 28/09: «correggi illuminazione in queste card, rendila identica a questa»). Il fondo
+     scuro della carta al 80%, una sfocatura leggera di quello che c'e' dietro, il fianco da un pixel. */
+  --solid: var(--surface-2);
+  border-color: var(--line-soft);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  box-shadow: var(--edge-lit), var(--lift-edge-1), var(--shadow-tile);
 }
 .condition-numbers .tile-small { grid-column: auto; padding: 7px 9px; }
 .condition-numbers .tile-wide + .tile-small:last-child,
@@ -16497,15 +16508,16 @@ label.error-page-menu {
   z-index: -1;
   background: center / cover no-repeat;
   /* Come nella versione del mock che andava bene (28/09: «falle come nello screen vecchio»): la foto
-     senza filtri, al 24%, sul fondo di sempre della scheda. Le prove piu' scure - la foto scurita, poi
-     la scheda quasi nera - sono state tolte: «sono troppo scure». */
-  opacity: .24;
+     senza filtri. Le prove piu' scure - la foto scurita, poi
+     la scheda quasi nera - sono state tolte: «sono troppo scure». Al 15% come nel mock, sul fondo
+     scuro della scheda (sotto, .condition-numbers .tile). */
+  opacity: .15;
   pointer-events: none;
 }
 .tile-photo-run::before { background-image: url('/img/home/condizione-corsa.webp'); }
 .tile-photo-sprint::before { background-image: url('/img/home/condizione-scatto.webp'); }
 :root[data-theme="light"] .condition-card::before { opacity: .08; mix-blend-mode: multiply; }
-:root[data-theme="light"] .tile-photo::before { opacity: .16; mix-blend-mode: multiply; }
+:root[data-theme="light"] .tile-photo::before { opacity: .10; mix-blend-mode: multiply; }
 
 /* «SCHEDE PALESTRA» CON LA SUA FOTO, nella meta' destra della carta (Luca, 28/09: «nella metà dx della
    card, neutralizza lo sfondo e falla sfumare dolcemente in nero assoluto verso sinistra»). Lo sfondo
