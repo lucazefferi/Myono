@@ -24127,7 +24127,9 @@ Garmin, che non era arrivata. L'incongruenza era nelle parole: «Calorie totali 
     nel fondo della scheda e un bagliore solo e leggero; fra un colore e l'altro, ai due capi dell'arco delle attive, un
     tratto sfumato che calcola il server (`DailyEnergy.blendStart`/`blendEnd`, al più un terzo di ciascun arco, così un
     arco piccolo resta del suo colore);
-  - «nostra stima» sta a destra, sotto i due numeri;
+  - «nostra stima» sta a destra, sotto i due numeri; poi più piccola (7 punti) e con la scritta sulla colonna delle
+    cifre, non la pastiglia: *«più piccolo e allineato alla prima cifra a sx delle info»* - la pastiglia esce a sinistra
+    di quanto misurano il suo margine e il suo filo;
   - «Bruciate in allenamento» su una riga: le voci delle due schede con la foto un filo più strette (9 punti), e a 360
     quella delle calorie lascia la sua icona, perché altrimenti andava a capo;
   - le due schede sono alte uguali per costruzione: quando ci sono tutte e due la griglia ha due righe da una frazione

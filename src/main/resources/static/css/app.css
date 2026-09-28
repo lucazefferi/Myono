@@ -16616,7 +16616,11 @@ label.error-page-menu {
 .kcal-basal b { color: color-mix(in srgb, var(--accent-2) 85%, var(--surface-2)); }
 /* In chiaro il secondo colore sul bianco non si legge: si scurisce verso il testo invece che schiarirsi. */
 :root[data-theme="light"] .kcal-basal b { color: color-mix(in srgb, var(--accent-2) 70%, var(--ink)); }
-.kcal-legend .tile-flag { font-size: 8px; line-height: 1.2; letter-spacing: .4px; white-space: nowrap; padding: 0 6px; margin-top: 2px; }
+/* «Nostra stima» piu' piccola, e la scritta sulla colonna delle cifre (Luca, 28/09: «più piccolo e allineato
+   alla prima cifra a sx delle info»): e' la scritta ad allinearsi, non la pastiglia, che per questo esce a
+   sinistra di quanto misurano il suo margine e il suo filo (4 + 1). */
+.kcal-legend .tile-flag { font-size: 7px; line-height: 1.25; letter-spacing: .4px; white-space: nowrap;
+  padding: 0 4px; margin: 2px 0 0 -5px; }
 /* L'avviso del carico, dal 28/09 sotto l'anello: allineato a sinistra come era in «I tuoi numeri». */
 .condition-card > .alert { text-align: left; margin-top: 12px; }
 /* «Bruciate in allenamento» su una riga (Luca, 28/09: «rimane uguale su una riga»): nella colonna dei
