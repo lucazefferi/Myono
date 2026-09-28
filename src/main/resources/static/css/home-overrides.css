@@ -1,0 +1,4 @@
+/* Neutral outline for top-level cards: accent colour stays reserved for selected/active inner UI. */
+.app-shell > .card {
+  border-color: var(--line);
+}
