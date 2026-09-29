@@ -348,6 +348,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (7) — La home scattava su Android: le sfocature dietro le tessere, e l'anello che si disegnava con il suo alone
 - 2026-09-29 (16) — Le carte stanno tutte alla stessa distanza: il passo delle sezioni
 - 2026-09-29 (20) — La penna e la X accanto alla gara, in home, sono la stessa pastiglia
+- 2026-09-29 (21) — La cartolina da condividere: angoli e alone del marchio più sfumati
 
 ### Mobile e integrazioni
 
@@ -25026,3 +25027,17 @@ dall'interno del suo bordo da un punto.
 penna sta a -1 e -85 dal collegamento: stesso filo a destra, 72 x 36 tutte e due, dodici punti fra l'una e l'altra
 (`TheRaceCommandsAreOnePillTest`). **Resta diverso, di proposito:** il colore del segno - la penna nell'accento, la X grigia come in tutta
 l'applicazione. Le altre X della regola restano ritagliate. Visto in Chromium su una riga di gara con il foglio vero, non su un telefono.
+
+## 2026-09-29 (21) — La cartolina da condividere: angoli e alone del marchio più sfumati
+
+Luca, con una storia pubblicata: *«la maschera ha i colori agli angoli troppo netti e alone dietro al logo troppo marcato, sistemala
+amalgamando meglio le transizioni di colori e sfumando meglio i colori»*. **Prima** (`story.js`): quattro ellissi d'angolo larghe 300 e
+piene a 0,92, che su una foto chiara erano una striscia di colore pieno lungo il bordo che finiva presto; e dietro al marchio un'ellisse
+scura a 0,62, una macchia sopra un muro chiaro.
+
+**Ora:** gli angoli larghi 520 (alti 820 in cima, 720 in fondo) e con il picco a 0,58-0,62, e la caduta è una curva morbida in undici tappe
+(`caduta`: picco × (1 − t)^2,2) invece di cinque tappe spezzate, che lasciavano vedere dove la pendenza cambiava. L'alone del marchio
+largo 520 e a 0,34 sulla stessa curva. **Resta** la regola del riferimento: il neon sta negli angoli, a metà del fianco non arriva.
+Rigenerate le sei maschere di `docs/prodotto/maschere/` e confrontate prima e dopo su una foto chiara sintetica (nessuna foto vera nel
+repository). **Da guardare:** su una foto molto chiara il claim sotto il marchio si legge un po' meno di prima, perché l'alone scuro era
+anche il suo fondo.

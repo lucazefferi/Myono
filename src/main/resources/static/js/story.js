@@ -109,9 +109,13 @@
     // 0, l'8 e il 9 riaprono il loro buco e il pennello resta pieno.
     PENNELLO_EROSIONE: 0.018,
 
-    GLOW_W: 300,
-    GLOW_TOP_H: 680,
-    GLOW_BOTTOM_H: 560
+    // Piu' larghe e piu' tenui dal 29/09: «la maschera ha i colori agli angoli troppo netti [...] amalgamando meglio le
+    // transizioni di colori e sfumando meglio i colori». Larghe 300 e piene a 0,92 nell'angolo erano una striscia di
+    // colore pieno lungo il bordo, che finiva presto; adesso il colore parte piu' basso e si spegne in piu' spazio, sempre
+    // negli angoli - a meta' del fianco non arriva.
+    GLOW_W: 520,
+    GLOW_TOP_H: 820,
+    GLOW_BOTTOM_H: 720
   };
 
   var VEIL = "4, 7, 20";
@@ -485,10 +489,24 @@
 
   /** Quattro aloni d'angolo: magenta a sinistra, ciano a destra. */
   function aloni() {
-    alone(0, 0, G.GLOW_W, G.GLOW_TOP_H, MAGENTA, 0.92);
-    alone(G.W, 0, -G.GLOW_W, G.GLOW_TOP_H, CIANO, 0.92);
-    alone(0, G.H, G.GLOW_W, -G.GLOW_BOTTOM_H, MAGENTA, 0.85);
-    alone(G.W, G.H, -G.GLOW_W, -G.GLOW_BOTTOM_H, CIANO, 0.88);
+    alone(0, 0, G.GLOW_W, G.GLOW_TOP_H, MAGENTA, 0.62);
+    alone(G.W, 0, -G.GLOW_W, G.GLOW_TOP_H, CIANO, 0.62);
+    alone(0, G.H, G.GLOW_W, -G.GLOW_BOTTOM_H, MAGENTA, 0.58);
+    alone(G.W, G.H, -G.GLOW_W, -G.GLOW_BOTTOM_H, CIANO, 0.60);
+  }
+
+  /*
+   * Una caduta morbida, in undici tappe: picco * (1 - t)^esponente. Cinque tappe spezzate lasciavano
+   * vedere dove la pendenza cambiava - un anello nella sfumatura, che su una foto chiara si legge come
+   * un bordo (29/09, «sfumando meglio i colori»).
+   */
+  function caduta(picco, esponente) {
+    var punti = [];
+    for (var i = 0; i <= 10; i++) {
+      var t = i / 10;
+      punti.push([t, picco * Math.pow(1 - t, esponente)]);
+    }
+    return punti;
   }
 
   /*
@@ -502,8 +520,7 @@
     ctx.translate(x, y);
     ctx.scale(Math.sign(larghezza) || 1, (Math.sign(altezza) || 1) * schiaccia);
     var sfumatura = ctx.createRadialGradient(0, 0, 0, 0, 0, raggio);
-    tappe(sfumatura, [[0, picco], [0.20, picco * 0.60], [0.45, picco * 0.30],
-                      [0.70, picco * 0.11], [1, 0]], colore);
+    tappe(sfumatura, caduta(picco, 2.2), colore);
     ctx.fillStyle = sfumatura;
     ctx.fillRect(0, 0, raggio, raggio);
     ctx.restore();
@@ -557,12 +574,13 @@
     var centroY = (G.LOGO_TOP + baseClaim) / 2;
     ctx.save();
     ctx.translate(centroX, centroY);
-    ctx.scale(1, 0.46);
-    var buio = ctx.createRadialGradient(0, 0, 0, 0, 0, 360);
-    tappe(buio, [[0, 0.62], [0.45, 0.42], [0.72, 0.16], [1, 0]],
-          inchiostroMarchio === "nero" ? VEIL_CHIARO : VEIL);
+    ctx.scale(1, 0.5);
+    // Piu' largo e molto piu' leggero dal 29/09: 0,62 al centro era una macchia dietro al marchio sopra una foto chiara
+    // («alone dietro al logo troppo marcato»). Il velo in alto fa gia' la sua parte; questo aggiunge solo quanto basta.
+    var buio = ctx.createRadialGradient(0, 0, 0, 0, 0, 520);
+    tappe(buio, caduta(0.34, 1.8), inchiostroMarchio === "nero" ? VEIL_CHIARO : VEIL);
     ctx.fillStyle = buio;
-    ctx.fillRect(-360, -360, 720, 720);
+    ctx.fillRect(-520, -520, 1040, 1040);
     ctx.restore();
 
     if (disegno) {
