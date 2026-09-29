@@ -224,6 +224,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (13) — La home è fatta di carte-sezione: una carta per argomento, fuori solo le discipline del giorno
 - 2026-09-29 (14) — L'attività scritta a mano ha i secondi: 54:40 non è 54:00
 - 2026-09-29 (15) — Un esercizio aggiunto in palestra ha «+ Aggiungi serie» e «Termina esercizio»
+- 2026-09-29 (17) — «+ Aggiungi serie» su ogni esercizio, e «Memorizza per prossime sedute» al posto della domanda di fine allenamento
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24920,6 +24921,7 @@ solo bordi e font non accentato»*, e *«pusha su main»*. **Prima:** l'esercizi
   partono con loro e si salvano prima. «Termina» sta fuori dal modulo e lo invia con l'attributo `form`; htmx 2 lo conta come il bottone
   premuto, visto nel browser con la carta resa dal template.
 
+*(Il 29/09 stesso, poco dopo: «+ Aggiungi serie» su ogni esercizio, e la scheda impara le serie in più - 2026-09-29 (17).)*
 **Non fatto, di proposito:** una serie in più su un esercizio **della scheda** resta tolta (*«togli la possibilità di aggiungere una serie
 mentre la scheda è in esecuzione»*): lì la serie ha un piano, e una in più si aggiunge alla scheda. Anche «Termina esercizio» c'è solo
 sull'esercizio aggiunto: uno della scheda si chiude spuntandone le serie. Due differenze dal mock: «Aggiungi un esercizio» resta verde,
@@ -24941,3 +24943,33 @@ Luca: *«solo le [macroschede], dentro le macroschede possiamo variare per ottim
 16, com'era, e si riscrive invece di ereditarsi dalla carta che contiene. Una carta con un margine suo lo dichiara e vince come prima.
 Misurato su una copia della struttura della home con il foglio vero (18 fra le principali, 16 fra due interne), non sulla home resa dal
 server né su un telefono.
+
+## 2026-09-29 (17) — «+ Aggiungi serie» su ogni esercizio, e «Memorizza per prossime sedute» al posto della domanda di fine allenamento
+
+Luca, subito dopo (15): *«aggiungi serie anche sugli esercizi già in scheda e, importantissimo, un testo piccolo "memorizza per prossime
+sedute" con una spunta sempre piccola alla fine, che appare solo quando aggiungo una serie in più a un esercizio già presente o quando
+aggiungo un esercizio nuovo, che se spuntata memorizza la serie o l'esercizio (come con gli incrementi di carico) e inserisce nella scheda
+da quel momento in poi»*. Sul mock: *«la scritta non si amalgama bene allo stile della scheda: fai il font un po' più chiaro e la spunta
+allineata con le spunte delle serie»*.
+
+**Ora:**
+- **«+ Aggiungi serie» su ogni esercizio** che mostra le sue serie (non su uno tolto per oggi). La serie nuova è segnata come aggiunta in
+  seduta (`workout_set_logs.added_during_session`, V125): le colonne del piano non bastavano a dirlo, una serie della scheda lasciata vuota
+  le ha vuote anche lei.
+- **«Memorizza per prossime sedute»**, sotto «+ Aggiungi serie», solo dove c'è qualcosa di nuovo: un esercizio aggiunto in palestra, o uno
+  della scheda con almeno una serie aggiunta (`WorkoutExerciseLog.offersToKeep`). Sulla griglia delle serie: la frase nelle quattro colonne
+  dei numeri, su una riga, nello stile delle etichette della carta ma più chiara; la casella centrata nella colonna delle spunte (misurato:
+  303 px, come ogni spunta). Si salva da sola; `keepAsked` dice al server che la riga c'era, perché una casella tolta non arriva affatto
+  (la trappola «un campo che il modulo non manda»).
+- **Quando l'allenamento si chiude**, come gli incrementi di carico (`writeBackInto`, anche per la seduta chiusa da sola): con la spunta, le
+  serie aggiunte **e fatte** entrano in fondo all'esercizio della scheda, e un esercizio nuovo entra nella scheda con le sue serie fatte
+  (`keepAddedExercises`, collegato alla voce nuova). Senza la spunta restano di questa seduta.
+- **Tolta la domanda di fine allenamento «Li tieni nella scheda?»**, con il suo indirizzo, i due metodi del servizio, il campo del modello e
+  della vista, i messaggi, il foglio di stile e `TheQuestionAtTheEndOfTheWorkoutTest`: due posti per la stessa scelta erano due risposte che
+  potevano dirsi il contrario. La colonna `adoption_answered` resta, non letta, finché V125 non è in produzione (`OPERAZIONI.md`).
+
+**Scelto da Claude, e detto prima del push:** entrano nella scheda solo le serie **fatte**, come per i carichi; un esercizio nuovo senza
+nessuna serie fatta non entra; «Termina esercizio» resta solo sull'esercizio aggiunto. **Non fatto:** una X per togliere una serie aggiunta
+per sbaglio (lasciata vuota non entra nella scheda). **Non verificato:** la migrazione su PostgreSQL (il banco delle IT non c'è in questo
+container: due `ADD COLUMN` con un default costante); sotto i 360 px la frase esce di una ventina di punti verso il bordo. Visto in Chromium
+con htmx 2 sulla carta resa dal template.

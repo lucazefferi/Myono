@@ -116,19 +116,26 @@ final class TrackerPages {
     /** Il salvataggio di un esercizio: la spunta ({@code toggle}) o l'uscita da un campo. */
     Answer save(UUID sessionId, UUID exerciseId, UUID toggle, Map<String, String> fields, boolean htmx) {
         return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, toggle,
-                null, null, null, fields, htmx ? "true" : null, model, flash, response));
+                null, null, null, null, null, fields, htmx ? "true" : null, model, flash, response));
     }
 
     /** «+ Aggiungi serie»: lo stesso modulo, con {@code addSet}. */
     Answer addSet(UUID sessionId, UUID exerciseId, boolean htmx) {
         return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, null,
-                null, "1", null, Map.of("addSet", "1"), htmx ? "true" : null, model, flash, response));
+                null, "1", null, null, null, Map.of("addSet", "1"), htmx ? "true" : null, model, flash, response));
+    }
+
+    /** «Memorizza per prossime sedute», spuntata o tolta: il modulo la manda con {@code keepAsked}. */
+    Answer keep(UUID sessionId, UUID exerciseId, boolean keep, boolean asked) {
+        return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, null,
+                null, null, null, keep ? "1" : null, asked ? "1" : null, Map.of(), "true", model, flash,
+                response));
     }
 
     /** «Termina esercizio»: lo stesso modulo, con {@code finish}. */
     Answer finishExercise(UUID sessionId, UUID exerciseId, boolean htmx) {
         return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, null,
-                null, null, "1", Map.of("finish", "1"), htmx ? "true" : null, model, flash, response));
+                null, null, "1", null, null, Map.of("finish", "1"), htmx ? "true" : null, model, flash, response));
     }
 
     Answer note(UUID sessionId, UUID exerciseId, boolean htmx) {
@@ -232,14 +239,14 @@ final class TrackerPages {
     /** In corso: tre esercizi, l'ultimo tolto per oggi. */
     static WorkoutSessionView inCorso() {
         return new WorkoutSessionView(UUID.randomUUID(), "Forza B — tirata",
-                Instant.parse("2026-09-26T09:00:00Z"), null, null, null, false,
+                Instant.parse("2026-09-26T09:00:00Z"), null, null, null,
                 List.of(esercizio("Squat", 3), esercizio("Rematore", 3), toltoPerOggi("Affondi")), null);
     }
 
     /** La stessa seduta, chiusa: da un'altra scheda del browser, o dalla spazzata. */
     static WorkoutSessionView chiusa(WorkoutSessionView open) {
         return new WorkoutSessionView(open.id(), open.planName(), open.startedAt(),
-                Instant.parse("2026-09-26T10:00:00Z"), open.notes(), null, false, open.exercises(),
+                Instant.parse("2026-09-26T10:00:00Z"), open.notes(), null, open.exercises(),
                 open.statedMinutes());
     }
 
@@ -263,7 +270,7 @@ final class TrackerPages {
         WorkoutSetLogView changed = new WorkoutSetLogView(UUID.randomUUID(), "8",
                 new BigDecimal("100"), (short) 90, "8", new BigDecimal("102.5"), (short) 90, false);
         return new WorkoutSessionView(UUID.randomUUID(), "Forza B — tirata",
-                Instant.parse("2026-09-26T09:00:00Z"), null, null, null, false,
+                Instant.parse("2026-09-26T09:00:00Z"), null, null, null,
                 List.of(esercizio("Squat", List.of(serie("8", "62.5", true), serie("8", "62.5", true),
                                 serie("8", "62.5", true))),
                         esercizio("Panca piana", List.of(serie("8", "100", false), changed,
@@ -276,7 +283,7 @@ final class TrackerPages {
     /** In corso, e niente da spuntare: la scheda svuotata, o solo un esercizio aggiunto senza serie. */
     static WorkoutSessionView senzaSerie() {
         return new WorkoutSessionView(UUID.randomUUID(), "Vuota",
-                Instant.parse("2026-09-26T09:00:00Z"), null, null, null, false,
+                Instant.parse("2026-09-26T09:00:00Z"), null, null, null,
                 List.of(esercizio("Nuovo esercizio", List.<WorkoutSetLogView>of())), null);
     }
 
@@ -289,7 +296,7 @@ final class TrackerPages {
                 null, null, true, null, false, List.of(serie("12", "15", true)));
         return new WorkoutSessionView(UUID.randomUUID(), "Forza A — spinta",
                 Instant.parse("2026-09-23T18:30:00Z"), Instant.parse("2026-09-23T19:25:00Z"),
-                "Seduta buona.", "<p>Squat su di 2,5 kg.</p>", true,
+                "Seduta buona.", "<p>Squat su di 2,5 kg.</p>",
                 List.of(esercizio("Squat", List.of(serie("8", "62.5", true), serie("8", "62.5", true),
                                 serie("8", "62.5", true), serie("8", "62.5", true))),
                         esercizio("Panca piana", List.of(serie("8", "40", false))),

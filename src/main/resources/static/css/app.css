@@ -3278,50 +3278,41 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 .recap-note { margin: 8px 0 0; font-size: 13px; }
 
 /*
-  ---------- keep these in the schedule? ----------
+  ---------- memorizza per prossime sedute ----------
 
-  Asked once when a finished workout holds exercises the schedule does not. A checkbox row each,
-  ticked by default, and two buttons - keep the ticked ones, or none of them.
-
-  The whole row is the label, so the tap target is the row rather than the 20px box.
+  Sotto «+ Aggiungi serie», dove c'e' qualcosa di nuovo da tenere (29/09). La stessa griglia delle serie
+  (.session-grid-kg): la frase nelle quattro colonne dei numeri, allineata a destra contro la casella, e
+  la casella nella colonna delle spunte, centrata come loro - «la spunta di conferma allineata con le
+  spunte delle serie». La frase e' l'etichetta della carta (condensata, maiuscola, come RIP e KG) ma piu'
+  chiara del grigio delle intestazioni: «fai il font un po' più chiaro». Piccola la casella, grande il
+  bersaglio: la <label> intera, alta 44.
 */
-.adopt-list { list-style: none; margin: 12px 0 16px; padding: 0; }
-.adopt-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+label.session-keep {
   min-height: 44px;
-  border-top: 1px solid var(--line-soft);
-}
-.adopt-row:first-child { border-top: none; }
-.adopt-row input[type="checkbox"] {
-  flex: 0 0 auto;
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  /* La casella nel colore dell'applicazione, come ogni altra: senza, il quadratino e' quello
-     azzurro del sistema operativo in mezzo a una pagina che azzurra non e'. */
-  accent-color: var(--accent-text);
-}
-/* Il nome e' una <label for>, quindi va rimessa a posto la regola globale delle etichette - tutta:
-   condensata, maiuscola e spaziata, "Prova" si leggeva PROVA. Stessa medicina di .checkbox-row. */
-.adopt-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  font-family: var(--sans);
-  font-size: 15px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink);
+  margin: 6px 0 0;
   cursor: pointer;
 }
-.adopt-sets {
-  flex: 0 0 auto;
+/* Su una riga sola: a 360 punti, con la spaziatura delle intestazioni, andava a capo e la casella
+   restava a meta' altezza fra due righe. Un po' meno spaziata di RIP e KG, che sono una parola. */
+.session-keep-text {
+  grid-column: 1 / 5;
+  justify-self: end;
+  white-space: nowrap;
   font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: 1.2px;
+  font-size: 12px;
+  letter-spacing: .6px;
   text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+  text-align: right;
+}
+.session-keep-box {
+  grid-column: 5;
+  justify-self: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  /* Nel colore dell'applicazione: senza, il quadratino e' quello azzurro del sistema operativo. */
+  accent-color: var(--accent-text);
 }
 .badge-deviated {
   flex: 0 0 auto;

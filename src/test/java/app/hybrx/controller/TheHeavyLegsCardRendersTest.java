@@ -146,7 +146,7 @@ class TheHeavyLegsCardRendersTest {
     private static String tracker(Locale locale) {
         WebContext context = context(locale);
         context.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), "Gambe A",
-                Instant.parse("2026-09-22T17:00:00Z"), null, null, null, false, List.of(
+                Instant.parse("2026-09-22T17:00:00Z"), null, null, null, List.of(
                         exercise(SQUAT, "Squat", false, null),
                         exercise(STACCO, "Stacco", true, null),
                         exercise(PRESSA, "Leg extension", false, "Leg press")), null));

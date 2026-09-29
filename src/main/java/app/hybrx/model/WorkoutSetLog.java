@@ -80,6 +80,15 @@ public class WorkoutSetLog {
     @Column(name = "completed_at")
     private Instant completedAt;
 
+    /**
+     * Aggiunta durante la seduta con «+ Aggiungi serie», e non copiata dalla scheda (V125). Le colonne
+     * del piano non bastano a dirlo: una serie della scheda lasciata vuota le ha vuote anche lei. E' cio'
+     * che fa comparire «Memorizza per prossime sedute» sotto un esercizio della scheda, e cio' che
+     * l'allenamento finito aggiunge alla scheda quando la spunta c'e'.
+     */
+    @Column(name = "added_during_session", nullable = false, updatable = false)
+    private boolean addedDuringSession;
+
     protected WorkoutSetLog() {
         // for JPA
     }
@@ -104,6 +113,7 @@ public class WorkoutSetLog {
         this.id = id;
         this.exerciseLog = exerciseLog;
         this.position = position;
+        this.addedDuringSession = !fromPlan;
         if (fromPlan) {
             this.plannedReps = reps;
             this.plannedWeightKg = weightKg;
@@ -210,6 +220,10 @@ public class WorkoutSetLog {
 
     public Short getRestSeconds() {
         return restSeconds;
+    }
+
+    public boolean isAddedDuringSession() {
+        return addedDuringSession;
     }
 
     public boolean isCompleted() {

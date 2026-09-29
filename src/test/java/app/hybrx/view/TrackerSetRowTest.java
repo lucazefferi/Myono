@@ -287,14 +287,14 @@ class TrackerSetRowTest {
      *
      * <p>Quello che resta possibile è <b>correggere</b>: è tutto il mestiere di questa schermata.
      *
-     * <p><b>Tranne sotto un esercizio aggiunto in palestra</b>, dal 29/09: quello non ha una scheda da
-     * cui prendere le serie, e fermo alla sua riga sola non si poteva usare (<i>«non c'è la
-     * possibilità di inserire nuove serie»</i>). Il suo «+ Aggiungi serie» c'è solo dentro la
-     * condizione {@code addedDuringSession()}, e che la carta di un esercizio della scheda non lo
-     * abbia lo prova sulla pagina resa {@code AnAddedExerciseGetsMoreSetsTest}.
+     * <p><b>Le serie sono tornate il 29/09</b>, su tutti gli esercizi (<i>«non c'è la possibilità di
+     * inserire nuove serie»</i>, poi <i>«aggiungi serie anche sugli esercizi già in scheda»</i>), con
+     * la risposta alle due ragioni di allora: la serie nuova dice con il trattino che non ha un piano,
+     * e resta di questa seduta a meno che l'atleta non la tenga («Memorizza per prossime sedute»,
+     * {@code KeepItForNextTimeTest}). E' un invio del modulo dell'esercizio, non il «+» della scheda.
      */
     @Test
-    @DisplayName("serie da aggiungere solo sotto l'esercizio aggiunto; la nota c'e', con il suo endpoint")
+    @DisplayName("una serie si aggiunge dal modulo dell'esercizio, non dal «+» della scheda; la nota c'e'")
     void nothingIsAddedWhileTraining() throws IOException {
         String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
         String controller = Files.readString(
@@ -308,9 +308,9 @@ class TrackerSetRowTest {
                 .as("nessun «+» della scheda che apre una riga")
                 .doesNotContain("plan-set-more");
         int addSet = carta.indexOf("name=\"addSet\"");
-        assertThat(addSet).as("«+ Aggiungi serie» c'e', sotto l'esercizio aggiunto").isPositive();
-        String button = carta.substring(carta.lastIndexOf("<button", addSet), carta.indexOf("</button>", addSet));
-        assertThat(button).as("e solo sotto l'esercizio aggiunto").contains("exercise.addedDuringSession()");
+        assertThat(addSet).as("«+ Aggiungi serie» c'e'").isPositive();
+        assertThat(carta.substring(carta.lastIndexOf("<button", addSet), addSet))
+                .as("un bottone di invio del modulo dell'esercizio").contains("type=\"submit\"");
         assertThat(carta)
                 .as("il campo della nota, che si salva uscendo come tutto il resto")
                 .contains("name=\"note\"")
@@ -359,8 +359,10 @@ class TrackerSetRowTest {
         assertThat(html)
                 .as("il modulo dell'esercizio si salva da solo, come quello della nota")
                 .contains("class=\"session-exercise-form\" data-autosave");
+        // Fino a «+ Aggiungi serie»: sotto c'e' la casella «Memorizza», che si salva anche lei ma e'
+        // un'altra cosa (AnAddedExerciseGetsMoreSetsTest).
         String grid = html.substring(html.indexOf("<div class=\"session-grid session-grid-kg\""),
-                html.indexOf("class=\"session-exercise-save\""));
+                html.indexOf("class=\"session-add-set\""));
         assertThat(count(grid, "hx-trigger=\"blur changed\""))
                 .as("uno per campo: ripetizioni, carico, recupero")
                 .isEqualTo(3);

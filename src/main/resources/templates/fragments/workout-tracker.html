@@ -385,64 +385,13 @@
       reads as an exercise with no name.
     */-->
     <!--/*
-      ---------- keep these in the schedule? ----------
+      ---------- rimosso: «Li tieni nella scheda?» ----------
 
-      Shown once, when a finished workout turns out to hold exercises the schedule does not: "alla
-      fine un messaggio deve chiedermi di spuntare gli esercizi nuovi che voglio salvare in quella
-      scheda".
-
-      Asked rather than assumed, because both answers are ordinary. A substitution because a rack was
-      taken belongs to this workout alone; a movement the athlete has decided to keep belongs in the
-      schedule. Ticked by default - somebody who added an exercise and trained it probably wants it -
-      and the second button is the honest way to say no to all of them.
-
-      It disappears once answered, either way: the answer is stored, because "none of these" that is
-      not recorded is a question asked again for ever.
-
-      E STA QUI, dopo il riepilogo: a seduta finita e' la prima cosa che segue «Cosa hai fatto», e le
-      carte degli esercizi non ci sono piu'. Stava sopra a tutte le carte degli esercizi - fuori dallo
-      schermo, dietro a sei tabelle: "E a fine allenamento dove mi chiedi se tenere o meno
-      l'esercizio?" Da nessuna parte che si vedesse.
-
-      E SOLO SE LA SCHEDA C'E' ANCORA (WorkoutSession.awaitingAdoption): eliminata a seduta aperta, la
-      domanda si faceva lo stesso e «Tieni quelli spuntati» non teneva niente senza dirlo (26/09).
+      Una domanda alla fine dell'allenamento, con una spunta per ogni esercizio aggiunto. Dal 29/09 la
+      spunta sta sotto l'esercizio, «Memorizza per prossime sedute», e l'allenamento chiuso fa quello
+      che dice (WorkoutSessionService.keepAddedExercises): due posti per la stessa scelta erano due
+      risposte che potevano dirsi il contrario.
     */-->
-    <section class="card session-adopt" th:if="${workout.awaitingAdoption()}">
-        <h2 th:text="#{session.adopt.heading}">Keep these in the schedule?</h2>
-        <p class="muted" th:text="#{session.adopt.intro(${workout.planName()})}">
-            You added these during the workout. Which should stay in the schedule for next time?
-        </p>
-
-        <form th:action="@{'/sessions/' + ${workout.id()} + '/adopt'}" method="post"
-              th:hx-post="@{'/sessions/' + ${workout.id()} + '/adopt'}"
-              hx-target="#workout-tracker" hx-swap="outerHTML">
-            <ul class="adopt-list">
-                <!--/* La casella e la sua <label for>, affiancate - e non una <label> che avvolge
-                     tutto: avvolgendo, il nome dell'esercizio prendeva la regola globale delle
-                     etichette (condensata, maiuscola, spaziata) e "Prova" si leggeva PROVA, come
-                     un'insegna invece che come il nome di una cosa. E' la trappola scritta in
-                     CLAUDE.md, ed e' la seconda volta che si paga su questa schermata. */-->
-                <li th:each="added : ${workout.addedExercises()}" class="adopt-row">
-                    <input type="checkbox" name="keep" th:id="'keep-' + ${added.id()}"
-                           th:value="${added.id()}" checked>
-                    <label class="adopt-name" th:for="'keep-' + ${added.id()}"
-                           th:text="${added.exerciseName()}">Croci ai cavi</label>
-                    <span class="adopt-sets muted"
-                          th:text="#{session.adopt.sets(${#lists.size(added.setsDone())})}">3 sets</span>
-                </li>
-            </ul>
-
-            <div class="plan-actions">
-                <button class="btn btn-primary" type="submit"
-                        th:text="#{session.adopt.keep}">Keep the ticked ones</button>
-                <!--/* Same endpoint, and the difference travels as a field the server reads rather
-                     than as a script clearing the boxes: with scripts off the ticks would still be
-                     in the payload, and "nessuno di questi" would keep all of them. */-->
-                <button class="btn btn-quiet" type="submit" name="none" value="1"
-                        th:text="#{session.adopt.none}">None of these</button>
-            </div>
-        </form>
-    </section>
 
     <!--/*
       ---------- aggiungere un esercizio in palestra ----------
@@ -1172,21 +1121,51 @@
               prevista si riscrivono, e si salvano da soli. Chi finisce con una serie in piu' la
               aggiunge alla scheda dopo, e la prossima seduta ce l'ha.
 
-              TRANNE SOTTO UN ESERCIZIO AGGIUNTO QUI, dal 29/09: «non c'è la possibilità di inserire
-              nuove serie», con la fotografia di «Nuovo esercizio» fermo alla sua riga sola. Quello
-              non ha una scheda da cui prendere le serie, quindi le ragioni sopra non valgono: nessuna
-              sua riga ha un piano, e non c'e' una scheda dove aggiungerle. Un bottone di invio di
-              questo modulo, perche' quello che era scritto e non ancora salvato parta con lui e si
-              salvi prima (saveExercise, addSet). Trasparente, bordo e testo senza accento: «come
-              bottone trasparente cioè solo bordi e font non accentato». Fino al tetto delle serie,
-              e al tetto sparisce.
+              TORNATA IL 29/09, in due passi: prima sotto l'esercizio aggiunto in palestra («non c'è
+              la possibilità di inserire nuove serie», con «Nuovo esercizio» fermo alla sua riga
+              sola), poi su tutti: «aggiungi serie anche sugli esercizi già in scheda». Le ragioni
+              sopra restano, e cambiano forma: la serie nuova non ha un piano e lo dice con il
+              trattino; e resta di questa seduta, a meno che l'atleta non spunti «Memorizza per
+              prossime sedute» qui sotto - allora entra nella scheda quando l'allenamento si chiude.
+
+              Un bottone di invio di questo modulo, perche' quello che era scritto e non ancora
+              salvato parta con lui e si salvi prima (saveExercise, addSet). Trasparente, bordo e
+              testo senza accento: «come bottone trasparente cioè solo bordi e font non accentato».
+              Fino al tetto delle serie, e al tetto sparisce.
             */-->
             <button class="session-add-set" type="submit" name="addSet" value="1"
-                    th:if="${exercise.addedDuringSession()
-                             and exercise.sets().size() < T(app.hybrx.service.WorkoutSessionService).MAX_SETS_PER_EXERCISE}">
+                    th:if="${exercise.sets().size() < T(app.hybrx.service.WorkoutSessionService).MAX_SETS_PER_EXERCISE}">
                 <span aria-hidden="true">+</span>
                 <span th:text="#{session.set.add}">Add a set</span>
             </button>
+
+            <!--/*
+              ---------- memorizza per prossime sedute ----------
+
+              «Un testo piccolo "memorizza per prossime sedute" con una spunta sempre piccola alla
+              fine, che appare solo quando aggiungo una serie in più a un esercizio già presente o
+              quando aggiungo un esercizio nuovo, che se spuntata memorizza la serie o l'esercizio
+              (come con gli incrementi di carico)» (29/09). E sul mock: «la scritta non si amalgama
+              bene allo stile della scheda: fai il font un po' più chiaro e la spunta allineata con
+              le spunte delle serie».
+
+              Quindi la stessa griglia delle serie: la frase occupa le quattro colonne dei numeri, la
+              casella la colonna delle spunte, centrata come loro. Una <label> intera, perche' la
+              frase si tocca come la casella e prende lo stile delle etichette della carta (RIP, KG,
+              NOTA). Si salva da sola cambiando, come i campi; keepAsked dice al server che la riga
+              c'era, perche' una casella non spuntata non arriva affatto (saveExercise).
+            */-->
+            <th:block th:if="${exercise.offersToKeep()}">
+                <input type="hidden" name="keepAsked" value="1">
+                <label class="session-keep session-grid session-grid-kg">
+                    <span class="session-keep-text" th:text="#{session.exercise.keep}">Keep for next workouts</span>
+                    <input class="session-keep-box" type="checkbox" name="keep" value="1"
+                           th:checked="${exercise.keepInPlan()}"
+                           th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
+                           hx-trigger="change" hx-swap="none" hx-disabled-elt="unset"
+                           hx-include="closest form" hx-validate="true">
+                </label>
+            </th:block>
 
             <!--/*
               ---------- il salva, che con lo script non si vede ----------

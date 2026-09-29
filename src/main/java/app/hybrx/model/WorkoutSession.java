@@ -79,17 +79,6 @@ public class WorkoutSession {
     private String aiSummary;
 
     /**
-     * Whether the athlete has answered "keep these exercises in the schedule?".
-     *
-     * <p>Stored rather than inferred, because "no, none of them" has to be recordable. Without it the
-     * only way to tell an answered prompt from an unanswered one would be that the added exercises
-     * are gone — which is true after keeping all of them and false after declining, so a workout
-     * where the athlete said no would ask again on every visit, for ever.
-     */
-    @Column(name = "adoption_answered", nullable = false)
-    private boolean adoptionAnswered;
-
-    /**
      * Loaded in batches, which is the difference between a page that opens and one that crawls.
      *
      * <p>An eager collection with no batching is fetched with its own query per parent: the workout
@@ -143,30 +132,6 @@ public class WorkoutSession {
     public boolean removeAddedExercise(UUID exerciseLogId) {
         return exercises.removeIf(exercise ->
                 exercise.getId().equals(exerciseLogId) && exercise.isAddedDuringSession());
-    }
-
-    /** The exercises this workout gained that the schedule does not have, in order. */
-    public List<WorkoutExerciseLog> addedExercises() {
-        return exercises.stream().filter(WorkoutExerciseLog::isAddedDuringSession).toList();
-    }
-
-    /**
-     * Whether to ask which added exercises to keep in the schedule.
-     *
-     * <p>Four conditions, and all four are needed. The workout has to be over, because the question
-     * is about what it turned out to contain. There has to be something to offer. The athlete must
-     * not have answered already — including by keeping every one of them, which empties the list above
-     * and would otherwise be indistinguishable from having had none. And the schedule has to still be
-     * there: deleted while the workout was open ({@code ON DELETE SET NULL}), the question was asked
-     * anyway, and «Tieni quelli spuntati» kept nothing without saying so (26/09).
-     */
-    public boolean awaitingAdoption() {
-        return isFinished() && planId != null && !adoptionAnswered && !addedExercises().isEmpty();
-    }
-
-    /** Records that the athlete has answered the "keep these?" prompt, either way. */
-    public void adoptionAnswered() {
-        this.adoptionAnswered = true;
     }
 
     /** Saves the athlete's own note on the session as a whole. */

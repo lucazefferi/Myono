@@ -14,7 +14,7 @@ import java.util.UUID;
  */
 public record WorkoutSessionView(UUID id, String planName,
         Instant startedAt, Instant finishedAt, String notes, String aiSummary,
-        boolean awaitingAdoption, List<WorkoutExerciseLogView> exercises, Integer statedMinutes) {
+        List<WorkoutExerciseLogView> exercises, Integer statedMinutes) {
 
     public boolean isFinished() {
         return finishedAt != null;
@@ -23,18 +23,6 @@ public record WorkoutSessionView(UUID id, String planName,
     /** Only the exercises that were actually trained, for the recap. */
     public List<WorkoutExerciseLogView> exercisesTrained() {
         return exercises.stream().filter(WorkoutExerciseLogView::wasTrained).toList();
-    }
-
-    /**
-     * The exercises added mid-workout, which the prompt at the end offers to keep.
-     *
-     * <p>Lo stesso conto che fa {@code WorkoutSession.awaitingAdoption()} per decidere se mostrare
-     * quel cartello. Deve restare lo stesso: quando qui c'era un filtro in piu' - salta quelli gia'
-     * collegati alla scheda, per la casella "aggiungila anche alla scheda" che stava sul modulo di
-     * aggiunta - la domanda si accendeva su un elenco vuoto.
-     */
-    public List<WorkoutExerciseLogView> addedExercises() {
-        return exercises.stream().filter(WorkoutExerciseLogView::addedDuringSession).toList();
     }
 
     /**

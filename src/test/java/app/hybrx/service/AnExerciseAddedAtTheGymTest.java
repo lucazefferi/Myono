@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -118,86 +117,20 @@ class AnExerciseAddedAtTheGymTest {
     }
 
     /**
-     * <b>Aggiungerlo non tocca la scheda</b>, e non c'è nessuna casella che lo faccia: se tenerlo o
-     * no lo chiede il cartello di fine allenamento, per tutti insieme. C'è stata una casella
-     * «aggiungilo anche alla scheda» su quel modulo, e chiedeva la stessa identica cosa —
-     * <i>"alla fine ti chiederemo quali di questi tenere nella scheda, che senso ha avere la
-     * checkbox se tanto lo scelgo dopo?"</i>.
-     *
-     * <p>Prima di essere inutile era sbagliata: la voce spuntata nasceva già collegata al piano, e
-     * una riga collegata spariva dall'elenco di fine allenamento senza spegnere la domanda — il
-     * cartello «tieni questi?» compariva sopra un elenco vuoto.
+     * <b>Aggiungerlo non tocca la scheda.</b> Ci entra solo se l'atleta spunta «Memorizza per
+     * prossime sedute», e quando l'allenamento si chiude ({@code KeepItForNextTimeTest}). C'è stata
+     * una casella «aggiungilo anche alla scheda» sul modulo di aggiunta che collegava subito la riga
+     * al piano; e poi una domanda di fine allenamento, tolta il 29/09 per la spunta sotto l'esercizio.
      */
     @Test
-    @DisplayName("aggiungerlo non scrive niente nella scheda: quello lo chiede la fine")
+    @DisplayName("aggiungerlo non scrive niente nella scheda: ci entra solo con la spunta, alla fine")
     void addingItLeavesTheScheduleAlone() {
         service.addExercise(athlete, sessionId);
 
         assertThat(plan.getExercises()).hasSize(1);
         assertThat(added().getPlanExerciseId())
-                .as("non collegato: e' cio' che lo fa offrire alla fine")
+                .as("non collegato finche' l'allenamento chiuso non lo tiene")
                 .isNull();
-    }
-
-    /**
-     * <b>E nello storico resta scritto che era un esercizio aggiunto in palestra</b>, anche dopo che
-     * l'atleta ha risposto di sì alla domanda di fine allenamento: è come è nato, e non cambia più.
-     */
-    @Test
-    @DisplayName("nello storico resta \"aggiunto durante l'allenamento\", anche se e' stato tenuto")
-    void theHistoryKeepsSayingItWasAddedAtTheGym() {
-        service.addExercise(athlete, sessionId);
-        session.finish();
-        service.adoptIntoPlan(athlete, sessionId, List.of(added().getId()));
-
-        assertThat(added().isAddedDuringSession())
-                .as("collegato alla scheda, e comunque nato in palestra")
-                .isTrue();
-        assertThat(added().getPlanExerciseId())
-                .as("tenuto: adesso la scheda ce l'ha")
-                .isNotNull();
-    }
-
-    /**
-     * <b>Il cartello e il suo elenco vengono dallo stesso conto</b>, e devono restare lo stesso.
-     *
-     * <p>Se comparire lo decide {@code WorkoutSession.awaitingAdoption()} e cosa elencare lo decide
-     * {@code WorkoutSessionView.addedExercises()}, basta un filtro in più da una parte sola per
-     * avere la domanda «tieni questi nella scheda?» sopra a un elenco vuoto. È successo: la
-     * casella «aggiungilo anche alla scheda» collegava subito la riga al piano, e una riga
-     * collegata spariva dall'elenco senza spegnere la domanda.
-     */
-    @Test
-    @DisplayName("il cartello di fine allenamento non compare mai sopra a un elenco vuoto")
-    void theQuestionAndItsListAgree() {
-        service.addExercise(athlete, sessionId);
-        session.finish();
-
-        assertThat(session.awaitingAdoption())
-                .as("lo stesso conto di quello che l'elenco disegna")
-                .isEqualTo(!service.find(athlete, sessionId).orElseThrow()
-                        .addedExercises().isEmpty());
-    }
-
-    /**
-     * <b>Senza la scheda la domanda non si fa</b> (26/09). Eliminata a seduta aperta, la seduta la
-     * perde ({@code plan_id ON DELETE SET NULL}), e «Terrai questi nella scheda?» compariva lo
-     * stesso: «Tieni quelli spuntati» non teneva niente ({@code adoptIntoPlan} filtra le sedute
-     * senza scheda) e non lo diceva. Riprodotto nel browser prima della correzione. È la prova che il
-     * piano chiamava {@code AQuestionNeedsItsSchedule}: qui, accanto alle altre condizioni della
-     * domanda, perché con quel nome surefire non l'avrebbe mai eseguita.
-     */
-    @Test
-    @DisplayName("una seduta la cui scheda non c'e' piu' non chiede quali esercizi tenere")
-    void noScheduleNoQuestion() {
-        WorkoutSession orphan = new WorkoutSession(UUID.randomUUID(), athlete, null, "Push Day");
-        orphan.addExercise(UUID.randomUUID(), null, "Croci ai cavi");
-        orphan.finish();
-
-        assertThat(orphan.awaitingAdoption()).isFalse();
-        session.addExercise(UUID.randomUUID(), null, "Croci ai cavi");
-        session.finish();
-        assertThat(session.awaitingAdoption()).as("con la scheda, si'").isTrue();
     }
 
     /** Un esercizio copiato dalla scheda all'avvio non lo è, e non deve diventarlo. */

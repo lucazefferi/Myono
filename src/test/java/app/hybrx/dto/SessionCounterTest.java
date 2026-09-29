@@ -31,7 +31,7 @@ class SessionCounterTest {
 
     private static WorkoutSessionView workout(Instant startedAt, Instant finishedAt) {
         return new WorkoutSessionView(UUID.randomUUID(), "Push Day",
-                startedAt, finishedAt, null, null, false, List.of(), null);
+                startedAt, finishedAt, null, null, List.of(), null);
     }
 
     @Test

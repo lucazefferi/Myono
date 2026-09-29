@@ -1427,6 +1427,11 @@ and the column default is `pink`. A constraint swap and an UPDATE over `users`, 
 rows with `lime` go to `neon`, rows with `blueberry` go to `pink`, and `preferred_theme` becomes `dark` for everybody. A constraint swap
 and two UPDATEs over `users`, seconds; cannot be undone row by row. Nothing to do on Railway.
 
+**«Memorizza per prossime sedute» (2026-09-29, V125).** Two boolean columns with a constant default: `workout_exercise_notes.keep_in_plan`
+and `workout_set_logs.added_during_session`. Metadata only on PostgreSQL 16, no table rewrite, seconds. Nothing to do on Railway. The
+end-of-workout question «Li tieni nella scheda?» is gone, and with it every read of `workout_sessions.adoption_answered`: the column stays
+(the old container still maps it during the deploy) and can be dropped by a later migration, once this one is in production.
+
 **The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
 the plugin manifest, and Health Connect never grants a permission an app does not declare, so every
 sleep read on Android failed silently — the page swallows a sleep failure on purpose, so that steps

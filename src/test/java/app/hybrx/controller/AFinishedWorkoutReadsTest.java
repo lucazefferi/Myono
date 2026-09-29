@@ -35,10 +35,10 @@ class AFinishedWorkoutReadsTest {
     }
 
     @Test
-    @DisplayName("l'ordine: testata, cosa hai fatto, la domanda, la nota, il coach, chiedi, elimina in fondo")
+    @DisplayName("l'ordine: testata, cosa hai fatto, la nota, il coach, chiedi, elimina in fondo")
     void itReadsInOrder() {
         String page = page();
-        List<String> order = List.of("session-top", "session-recap", "session-adopt", ">La seduta</h2>",
+        List<String> order = List.of("session-top", "session-recap", ">La seduta</h2>",
                 "session-note-done", "ai-summary", "session-ask", "value=\"tracker\"");
         int last = -1;
         for (String mark : order) {

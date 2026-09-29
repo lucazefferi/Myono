@@ -35,7 +35,7 @@ class AFinishedWorkoutIsItsRecapTest {
                 new WorkoutSetLogView(UUID.randomUUID(), "12", new BigDecimal("67.5"), (short) 90,
                         "12", new BigDecimal("67.5"), (short) 90, true));
         return new WorkoutSessionView(SESSION, "Metabolico", Instant.parse("2026-09-25T16:55:00Z"),
-                finishedAt, null, null, false,
+                finishedAt, null, null,
                 List.of(new WorkoutExerciseLogView(PRESS, "Distensioni - presa stretta", null,
                         "<p>Carico giusto.</p>", false, null, false, sets)),
                 null);
@@ -80,7 +80,7 @@ class AFinishedWorkoutIsItsRecapTest {
         WorkoutExerciseLogView press = new WorkoutExerciseLogView(PRESS, "Distensioni - presa stretta",
                 null, null, false, null, false, sets);
         String html = TheNoteSitsBesideTheSetsTest.render(new WorkoutSessionView(SESSION, "Metabolico",
-                done.startedAt(), done.finishedAt(), null, null, false, List.of(press), null));
+                done.startedAt(), done.finishedAt(), null, null, List.of(press), null));
 
         int recap = html.indexOf("session-recap");
         String riepilogo = html.substring(recap, html.indexOf("</section>", recap));

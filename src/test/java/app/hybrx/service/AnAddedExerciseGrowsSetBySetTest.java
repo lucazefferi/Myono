@@ -84,12 +84,12 @@ class AnAddedExerciseGrowsSetBySetTest {
     }
 
     @Test
-    @DisplayName("un esercizio della scheda non cresce da qui, e una seduta chiusa nemmeno")
-    void onlyAnAddedExerciseOfAnOpenWorkout() {
+    @DisplayName("anche un esercizio della scheda cresce (29/09); una seduta chiusa no")
+    void anyExerciseOfAnOpenWorkout() {
         WorkoutExerciseLog planned = session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Panca piana");
         planned.addSet(UUID.randomUUID(), "8", new BigDecimal("60"), (short) 90);
-        assertThat(service.addSet(athlete, sessionId, planned.getId())).isFalse();
-        assertThat(planned.getSets()).hasSize(1);
+        assertThat(service.addSet(athlete, sessionId, planned.getId())).isTrue();
+        assertThat(planned.getSets()).hasSize(2);
 
         WorkoutExerciseLog exercise = added();
         session.finish();

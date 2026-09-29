@@ -232,7 +232,7 @@ class AStaleTrackerSaysSoTest {
     @DisplayName("«Rimuovi esercizio» punta al tracker, che è quello che gli torna")
     void removingAnExerciseAimsAtTheTracker() {
         WorkoutSessionView withAdded = new WorkoutSessionView(open.id(), open.planName(), open.startedAt(),
-                null, null, null, false, List.of(open.exercises().get(0), TrackerPages.aggiunto()), null);
+                null, null, null, List.of(open.exercises().get(0), TrackerPages.aggiunto()), null);
         pages.with(withAdded);
 
         String card = pages.save(withAdded.id(), withAdded.exercises().get(1).id(), null, Map.of(), true).html();

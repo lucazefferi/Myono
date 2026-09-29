@@ -103,7 +103,7 @@ class CoachSeesTheExercisesTest {
                         startedAt.plusSeconds(4500), 25, 31, 0, false)));
         when(workouts.find(ATHLETE, sessionId)).thenReturn(Optional.of(
                 new WorkoutSessionView(sessionId, "A-Forza", startedAt,
-                        startedAt.plusSeconds(4500), null, null, false,
+                        startedAt.plusSeconds(4500), null, null,
                         List.of(exercise("Squat", "80"), exercise("Panca piana", "60"),
                                 exercise("Trazioni", null)), null)));
     }

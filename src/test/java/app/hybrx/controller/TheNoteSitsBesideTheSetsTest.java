@@ -148,7 +148,7 @@ class TheNoteSitsBesideTheSetsTest {
         WorkoutExerciseLogView two = new WorkoutExerciseLogView(UUID.randomUUID(),
                 "Piegamenti sulle braccia", null, null, false, null, false, sets);
         return render(new WorkoutSessionView(UUID.randomUUID(), "Push Day",
-                Instant.parse("2026-09-20T17:00:00Z"), null, null, null, false,
+                Instant.parse("2026-09-20T17:00:00Z"), null, null, null,
                 List.of(one, two), null));
     }
 }

@@ -46,9 +46,9 @@ public class WorkoutExerciseLog {
      * Which schedule entry this came from, or null for an exercise added during the workout.
      *
      * <p>Writable, and it was not: {@code updatable = false} was right while the only way to set it
-     * was the copy at start, and it silently defeats adoption — Hibernate leaves the column out of
-     * every UPDATE, so keeping an added exercise would create the schedule entry and never link to
-     * it, and the prompt would offer the same exercise again for ever.
+     * was the copy at start, and it silently defeats keeping an added exercise — Hibernate leaves the
+     * column out of every UPDATE, so the schedule entry would be created and never linked, and the
+     * workout would not know it had already given it to the schedule.
      */
     @Column(name = "plan_exercise_id")
     private UUID planExerciseId;
@@ -112,6 +112,15 @@ public class WorkoutExerciseLog {
     /** Null while the raise is still awaiting the athlete's confirmation; true once accepted. */
     @Column(name = "coach_raise_confirmed")
     private Boolean coachRaiseConfirmed;
+
+    /**
+     * «Memorizza per prossime sedute», spuntata (V125, 29/09). Quello che l'allenamento finito ne fa lo
+     * decide {@code WorkoutSessionService}: le serie aggiunte e fatte entrano in fondo alla voce della
+     * scheda, o l'esercizio aggiunto entra nella scheda con le sue serie - come gli incrementi di carico,
+     * alla fine e non subito.
+     */
+    @Column(name = "keep_in_plan", nullable = false)
+    private boolean keepInPlan;
 
     /**
      * Loaded in batches, which is the difference between a page that opens and one that crawls.
@@ -204,6 +213,24 @@ public class WorkoutExerciseLog {
                 .filter(set -> !set.isCompleted())
                 .filter(set -> set.getReps() != null || set.getWeightKg() != null)
                 .forEach(WorkoutSetLog::toggle);
+    }
+
+    /**
+     * Se sotto questo esercizio c'e' qualcosa da tenere per le prossime sedute: e' un esercizio
+     * aggiunto in palestra, o uno della scheda con almeno una serie aggiunta. Su uno della scheda senza
+     * serie in piu' non c'e' niente di nuovo, e la riga «Memorizza» non compare.
+     */
+    public boolean offersToKeep() {
+        return addedDuringSession || sets.stream().anyMatch(WorkoutSetLog::isAddedDuringSession);
+    }
+
+    /** La spunta «Memorizza per prossime sedute», messa o tolta. */
+    public void keepInPlan(boolean keep) {
+        this.keepInPlan = keep;
+    }
+
+    public boolean isKeptInPlan() {
+        return keepInPlan;
     }
 
     private static boolean isBlank(WorkoutSetLog set) {
@@ -315,11 +342,12 @@ public class WorkoutExerciseLog {
     /**
      * Attaches an added exercise to the schedule entry just created for it.
      *
-     * <p>Called once, when the athlete keeps it. It is what stops the same exercise being offered a
-     * second time by a page left open, and it is what lets the next workout's write-back find it.
+     * <p>Called once, when the workout closes with «Memorizza per prossime sedute» ticked. It is what
+     * stops the same exercise being added to the schedule a second time, and it is what lets the next
+     * workout's write-back find it.
      *
      * <p>Guarded so it only ever goes from null to a value, never between two values: nothing should
-     * be able to re-point a planned exercise at a different schedule entry. Adoption is the one
+     * be able to re-point a planned exercise at a different schedule entry. Keeping it is the one
      * legitimate transition, and it happens once.
      */
     public void linkToPlanExercise(UUID planExerciseId) {

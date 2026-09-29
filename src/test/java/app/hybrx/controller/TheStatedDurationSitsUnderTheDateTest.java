@@ -101,7 +101,7 @@ class TheStatedDurationSitsUnderTheDateTest {
         WorkoutExerciseLogView two = new WorkoutExerciseLogView(UUID.randomUUID(),
                 "Piegamenti sulle braccia", null, null, false, null, false, sets);
         context.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), "Push Day",
-                Instant.parse("2026-09-20T17:00:00Z"), finishedAt, null, null, false,
+                Instant.parse("2026-09-20T17:00:00Z"), finishedAt, null, null,
                 List.of(one, two), statedMinutes));
         return ((TemplateEngine) engine).process("fragments/workout-tracker",
                 java.util.Set.of("tracker"), context);

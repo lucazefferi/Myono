@@ -1,6 +1,5 @@
 package app.hybrx.controller;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -227,6 +226,11 @@ public class WorkoutSessionController {
      * si salva prima. La carta torna con la serie nuova, o chiusa.
      *
      * @param toggle the set to flip, sent by the tick button; absent when "Salva" was pressed
+     * <p>E la spunta «Memorizza per prossime sedute» ({@code keep}), che viaggia con ogni invio del
+     * modulo. Si scrive solo quando il modulo dice di averla mostrata ({@code keepAsked}): una casella
+     * non spuntata non arriva affatto, e senza il segno un modulo che non la ha - un esercizio della
+     * scheda senza serie in piu' - la toglierebbe a ogni campo lasciato.
+     *
      * @param addSet present when «+ Aggiungi serie» was pressed
      * @param finish present when «Termina esercizio» was pressed
      * @param fields every field of the form, including the CSRF token and the toggle, which
@@ -238,6 +242,8 @@ public class WorkoutSessionController {
             @RequestParam(name = "name", required = false) String name,
             @RequestParam(name = "addSet", required = false) String addSet,
             @RequestParam(name = "finish", required = false) String finish,
+            @RequestParam(name = "keep", required = false) String keep,
+            @RequestParam(name = "keepAsked", required = false) String keepAsked,
             @RequestParam Map<String, String> fields,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect, HttpServletResponse response) {
@@ -262,6 +268,9 @@ public class WorkoutSessionController {
         // there. Carried by exercise id rather than as a bare flag because on a page rendered whole
         // - no scripting, so a redirect - the card is repeated once per exercise and a flag would
         // put the message under all of them.
+        if (keepAsked != null) {
+            sessions.keepInPlan(userId, sessionId, exerciseId, keep != null);
+        }
         if (addSet != null) {
             sessions.addSet(userId, sessionId, exerciseId);
             return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
@@ -365,32 +374,6 @@ public class WorkoutSessionController {
         sessions.removeAddedExercise(currentUser.get().id(), sessionId, exerciseId);
         // No anchor: the exercise the redirect would have scrolled to is the one just removed.
         return answer(sessionId, null, null, WHILE_OPEN, htmx, model, redirect, response);
-    }
-
-    /**
-     * "Quali di questi tieni nella scheda?" — the answer, either way.
-     *
-     * <p>Asked once, when the workout closes and it turns out to hold exercises the schedule does
-     * not. Both answers are recorded: an empty selection means "none of these", and it has to be
-     * stored, or the question comes back on every visit to a workout that is already closed.
-     */
-    @PostMapping("/sessions/{sessionId}/adopt")
-    public String adopt(@PathVariable UUID sessionId,
-            @RequestParam(name = "keep", required = false) List<UUID> keep,
-            @RequestParam(name = "none", required = false) String none,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
-            RedirectAttributes redirect, HttpServletResponse response) {
-        UUID userId = currentUser.get().id();
-        // "Nessuno di questi" arrives as a field on the button rather than as an empty selection,
-        // because with scripts off the ticks are still in the payload — nothing clears them — and
-        // reading the selection alone would keep everything the athlete just declined.
-        if (none == null) {
-            sessions.adoptIntoPlan(userId, sessionId, keep == null ? List.of() : keep);
-        }
-        // Either way the question has been answered, and an answer that is not recorded is a
-        // question asked again on every visit.
-        sessions.declineAdoption(userId, sessionId);
-        return answer(sessionId, null, null, ANY_STATE, htmx, model, redirect, response);
     }
 
     /**

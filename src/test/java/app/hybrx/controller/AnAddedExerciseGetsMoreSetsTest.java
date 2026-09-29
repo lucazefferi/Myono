@@ -31,7 +31,7 @@ class AnAddedExerciseGetsMoreSetsTest {
     private final WorkoutExerciseLogView added = TrackerPages.aggiunto();
     private final WorkoutExerciseLogView planned = TrackerPages.esercizio("Squat", 3);
     private final WorkoutSessionView workout = new WorkoutSessionView(UUID.randomUUID(), "Forza B",
-            java.time.Instant.parse("2026-09-29T17:00:00Z"), null, null, null, false,
+            java.time.Instant.parse("2026-09-29T17:00:00Z"), null, null, null,
             List.of(planned, added), null);
 
     private String card(String page, WorkoutExerciseLogView exercise) {
@@ -39,13 +39,46 @@ class AnAddedExerciseGetsMoreSetsTest {
     }
 
     @Test
-    @DisplayName("l'esercizio aggiunto ha «+ Aggiungi serie» dentro il suo modulo; quello della scheda no")
-    void onlyTheAddedExerciseGrows() {
+    @DisplayName("ogni esercizio ha «+ Aggiungi serie» nel suo modulo; «Termina» solo quello aggiunto")
+    void everyExerciseGrows() {
         String page = pages.with(workout).open(workout.id()).page();
 
-        String form = TemplatePages.element(card(page, added), "id=\"exercise-form-" + added.id() + "\"");
-        assertThat(form).contains("name=\"addSet\"").contains("Aggiungi serie");
-        assertThat(card(page, planned)).doesNotContain("name=\"addSet\"").doesNotContain("name=\"finish\"");
+        for (WorkoutExerciseLogView exercise : List.of(added, planned)) {
+            String form = TemplatePages.element(card(page, exercise), "id=\"exercise-form-" + exercise.id() + "\"");
+            assertThat(form).contains("name=\"addSet\"").contains("Aggiungi serie");
+        }
+        assertThat(card(page, planned)).doesNotContain("name=\"finish\"");
+    }
+
+    @Test
+    @DisplayName("«Memorizza per prossime sedute» c'e' dove c'e' qualcosa di nuovo, con il segno per il server")
+    void theKeepRowOnlyWhereThereIsSomethingNew() {
+        String page = pages.with(workout).open(workout.id()).page();
+
+        assertThat(card(page, added)).contains("Memorizza per prossime sedute")
+                .contains("name=\"keep\"").contains("name=\"keepAsked\"");
+        assertThat(card(page, planned)).as("della scheda, senza serie in piu'")
+                .doesNotContain("name=\"keep\"").doesNotContain("name=\"keepAsked\"");
+
+        WorkoutExerciseLogView grown = new WorkoutExerciseLogView(planned.id(), planned.exerciseName(), null, null,
+                false, null, false, planned.sets(), false, null, true, true);
+        WorkoutSessionView withGrown = new WorkoutSessionView(workout.id(), workout.planName(), workout.startedAt(),
+                null, null, null, List.of(grown), null);
+        String card = card(new TrackerPages().with(withGrown).open(withGrown.id()).page(), grown);
+        assertThat(card).contains("name=\"keep\"").contains("checked");
+    }
+
+    @Test
+    @DisplayName("la spunta si scrive solo con il segno che la riga c'era: una casella tolta non arriva affatto")
+    void theTickIsWrittenOnlyWhenAsked() {
+        pages.with(workout).keep(workout.id(), added.id(), false, true);
+        org.mockito.Mockito.verify(pages.sessions).keepInPlan(TrackerPages.ATHLETE, workout.id(), added.id(), false);
+
+        TrackerPages other = new TrackerPages();
+        other.with(workout).keep(workout.id(), added.id(), false, false);
+        org.mockito.Mockito.verify(other.sessions, never()).keepInPlan(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.anyBoolean());
     }
 
     @Test
@@ -72,7 +105,7 @@ class AnAddedExerciseGetsMoreSetsTest {
         WorkoutExerciseLogView fullOne = new WorkoutExerciseLogView(UUID.randomUUID(), "Curl", null, null,
                 true, null, false, full);
         WorkoutSessionView session = new WorkoutSessionView(UUID.randomUUID(), "Forza B",
-                java.time.Instant.parse("2026-09-29T17:00:00Z"), null, null, null, false, List.of(fullOne), null);
+                java.time.Instant.parse("2026-09-29T17:00:00Z"), null, null, null, List.of(fullOne), null);
 
         assertThat(card(pages.with(session).open(session.id()).page(), fullOne)).doesNotContain("name=\"addSet\"");
     }

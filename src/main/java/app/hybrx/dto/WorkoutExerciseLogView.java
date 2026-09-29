@@ -13,11 +13,26 @@ import java.util.UUID;
  *                   nello storico di una seduta in cui poi l'esercizio è stato tenuto nella scheda
  * @param leftOut    tolto per questa seduta: gambe pesanti prima di una corsa dura ({@code HeavyLegs})
  * @param replacedFrom il nome della scheda quando qui è stato sostituito con uno più leggero, o null
+ * @param offersToKeep se sotto la carta compare «Memorizza per prossime sedute»: esercizio aggiunto, o
+ *                   della scheda con una serie aggiunta
+ * @param keepInPlan  quella spunta, messa
  */
 public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
         boolean addedDuringSession,
         java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
-        List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom) {
+        List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom,
+        boolean offersToKeep, boolean keepInPlan) {
+
+    /**
+     * Senza la riga «Memorizza per prossime sedute»: le prove e le carte che non la chiedono. La
+     * condizione vera la calcola il modello ({@code WorkoutExerciseLog.offersToKeep}).
+     */
+    public WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
+            boolean addedDuringSession, java.math.BigDecimal coachRaiseStepKg,
+            boolean coachRaisePending, List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom) {
+        this(id, exerciseName, note, aiFeedback, addedDuringSession, coachRaiseStepKg,
+                coachRaisePending, sets, leftOut, replacedFrom, addedDuringSession, false);
+    }
 
     /** Un esercizio come si fa di solito: non tolto, non sostituito. */
     public WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,

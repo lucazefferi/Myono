@@ -458,8 +458,8 @@ public class WorkoutSessionService {
      * che si sta per fare, la spunta la mette l'atleta quando la serie è andata, e un esercizio che
      * la scheda non nomina non ha un piano da cui discostarsi.
      *
-     * <p>Se tenerlo nella scheda non si decide qui: lo chiede il cartello di fine allenamento, che
-     * li offre tutti insieme.
+     * <p>Se tenerlo nella scheda non si decide qui: lo dice la spunta «Memorizza per prossime sedute»
+     * sotto l'esercizio, e la scheda cambia quando l'allenamento si chiude ({@link #keepInPlan}).
      *
      * @return the new exercise's id, or empty when the session is not the caller's, is finished, or
      *         already holds as many exercises as one workout may
@@ -478,23 +478,40 @@ public class WorkoutSessionService {
     }
 
     /**
-     * «+ Aggiungi serie» sotto un esercizio aggiunto in palestra: una serie vuota in fondo.
+     * «+ Aggiungi serie» sotto un esercizio: una serie vuota in fondo, segnata come aggiunta in seduta.
      *
-     * <p>Segnalato il 29/09: <i>«non c'è la possibilità di inserire nuove serie»</i>. L'esercizio
-     * nasceva con una riga ({@link #addExercise}) e restava con quella. Solo su un esercizio aggiunto,
-     * come nel mock approvato: uno della scheda ha le sue serie, e una in piu' la si aggiunge alla
-     * scheda. Fino a {@link #MAX_SETS_PER_EXERCISE}, per la ragione del tetto degli esercizi: un
-     * bottone e' qualcosa che un invio bloccato puo' premere in un giro.
+     * <p>Segnalato il 29/09: <i>«non c'è la possibilità di inserire nuove serie»</i>. Prima solo
+     * sull'esercizio aggiunto in palestra, poi - lo stesso giorno - <i>«aggiungi serie anche sugli
+     * esercizi già in scheda»</i>. La serie resta di questa seduta, a meno che l'atleta non spunti
+     * «Memorizza per prossime sedute» ({@link #keepInPlan}). Non su un esercizio tolto per oggi, che
+     * le serie non le mostra. Fino a {@link #MAX_SETS_PER_EXERCISE}, per la ragione del tetto degli
+     * esercizi: un bottone e' qualcosa che un invio bloccato puo' premere in un giro.
      *
      * @return whether a set was added
      */
     @Transactional
     public boolean addSet(UUID userId, UUID sessionId, UUID exerciseLogId) {
         return openExercise(userId, sessionId, exerciseLogId)
-                .filter(WorkoutExerciseLog::isAddedDuringSession)
+                .filter(exercise -> !exercise.isLeftOut())
                 .filter(exercise -> exercise.getSets().size() < MAX_SETS_PER_EXERCISE)
                 .map(exercise -> exercise.addEmptySet(ids.newId()) != null)
                 .orElse(false);
+    }
+
+    /**
+     * «Memorizza per prossime sedute», messa o tolta.
+     *
+     * <p><i>«Se spuntata memorizza la serie o l'esercizio (come con gli incrementi di carico) e
+     * inserisce nella scheda da quel momento in poi»</i> (29/09). Qui si scrive solo la spunta: la
+     * scheda cambia quando l'allenamento si chiude ({@link #writeBackInto}), come per i carichi. Solo
+     * dove la riga compare ({@link WorkoutExerciseLog#offersToKeep}): da una pagina vecchia, su un
+     * esercizio che non ha niente di nuovo, la spunta non ha niente da tenere.
+     */
+    @Transactional
+    public void keepInPlan(UUID userId, UUID sessionId, UUID exerciseLogId, boolean keep) {
+        openExercise(userId, sessionId, exerciseLogId)
+                .filter(WorkoutExerciseLog::offersToKeep)
+                .ifPresent(exercise -> exercise.keepInPlan(keep));
     }
 
     /**
@@ -980,9 +997,10 @@ public class WorkoutSessionService {
      * plan overwriting itself with itself, and worse, a workout abandoned after two sets would push
      * the remaining plan's own values back over themselves as though they had been performed.
      *
-     * <p>Matched by position within the exercise, which is what the copy at start used. An exercise
-     * added during the session has no {@code planExerciseId} and is skipped here — those are offered
-     * separately, by name, in {@link #adoptIntoPlan}.
+     * <p>Matched by position within the exercise, which is what the copy at start used. A set added
+     * with «+ Aggiungi serie» is not matched: it goes to the end of the schedule's exercise, and only
+     * when «Memorizza per prossime sedute» was ticked. An exercise added during the session has no
+     * {@code planExerciseId}; it joins the schedule the same way, in {@link #keepAddedExercises}.
      */
     private void writeBackInto(UUID userId, WorkoutSession session) {
         if (session.getPlanId() == null) {
@@ -1007,20 +1025,38 @@ public class WorkoutSessionService {
                     if (!set.isCompleted()) {
                         continue;
                     }
+                    if (set.isAddedDuringSession()) {
+                        // Una serie aggiunta con «+ Aggiungi serie»: entra in fondo alla voce della
+                        // scheda solo se l'atleta ha spuntato «Memorizza per prossime sedute», e
+                        // solo fatta. Altrimenti la quarta serie di un esercizio da tre e' affare
+                        // di questa seduta.
+                        if (exercise.isKeptInPlan()
+                                && planSets.size() < MAX_SETS_PER_EXERCISE) {
+                            planExercise.get().addSet(ids.newId(), set.getReps(), set.getWeightKg(),
+                                    set.getRestSeconds());
+                            changed = true;
+                        }
+                        continue;
+                    }
                     int index = set.getPosition() - 1;
                     if (index < 0 || index >= planSets.size()) {
-                        // A set added during the session, past the end of the planned ones. It goes
-                        // into the schedule only if the athlete adopts the exercise; a fourth set on
-                        // an exercise planned for three is this workout's business.
+                        // Past the end of the planned ones without being added here: the schedule
+                        // lost sets since the workout started. Nothing to write back to.
                         continue;
                     }
                     planSets.get(index).update(set.getReps(), set.getWeightKg(), set.getRestSeconds());
                     changed = true;
                 }
             }
-            if (changed) {
+            int kept = keepAddedExercises(plan, session);
+            if (kept > 0) {
+                // Un esercizio nuovo nella scheda, con il nome che aveva in palestra: da leggere.
+                events.publishEvent(new PlanExercisesWritten(userId));
+            }
+            if (changed || kept > 0) {
                 plan.touch();
-                log.info("Schedule {} updated from workout {}", plan.getId(), session.getId());
+                log.info("Schedule {} updated from workout {} ({} exercise(s) kept)", plan.getId(),
+                        session.getId(), kept);
             }
         });
     }
@@ -1290,73 +1326,37 @@ public class WorkoutSessionService {
     }
 
     /**
-     * Keeps the exercises the athlete ticked, adding them to the schedule they were added during.
+     * Gli esercizi aggiunti in palestra con «Memorizza per prossime sedute» spuntata entrano nella
+     * scheda, con le serie fatte come serie della scheda.
      *
-     * <p>The second half of what was asked for: <i>"alla fine un messaggio deve chiedermi di
-     * spuntare gli esercizi nuovi che voglio salvare in quella scheda"</i>. Asking rather than
-     * assuming, because both answers are common — a substitution because a rack was taken is
-     * this-workout-only, and a movement you have decided to keep belongs in the schedule.
+     * <p>Era una domanda alla fine dell'allenamento - «Li tieni nella scheda?», con una spunta per
+     * esercizio - e dal 29/09 e' la spunta sotto l'esercizio: <i>«memorizza la serie o l'esercizio
+     * (come con gli incrementi di carico) e inserisce nella scheda da quel momento in poi»</i>. Quindi
+     * alla chiusura, come i carichi, e non subito: un esercizio lasciato a meta' si puo' ancora
+     * togliere.
      *
-     * <p>Only exercises with no {@code planExerciseId}, and only those named in the request, so a
-     * stale page cannot adopt something twice or adopt a planned exercise into a duplicate. Their
-     * sets travel with them, with what was actually done as the new plan's figures.
+     * <p>Solo le serie fatte, come per le serie in piu' di un esercizio della scheda: una riga
+     * aggiunta e lasciata vuota non diventa una serie della scheda. Un esercizio senza nessuna serie
+     * fatta non entra. Collegato alla voce nuova, cosi' la scrittura dei carichi della prossima
+     * seduta la trova.
      *
-     * @param exerciseLogIds which of the session's added exercises to keep
-     * @return how many were added to the schedule
+     * @return how many exercises were added to the schedule
      */
-    @Transactional
-    public int adoptIntoPlan(UUID userId, UUID sessionId, List<UUID> exerciseLogIds) {
-        if (exerciseLogIds == null || exerciseLogIds.isEmpty()) {
-            return 0;
-        }
-        return sessions.findByIdAndUserId(sessionId, userId)
-                .filter(session -> session.getPlanId() != null)
-                .flatMap(session -> plans.findByIdAndUserId(session.getPlanId(), userId)
-                        .map(plan -> adopt(session, plan, exerciseLogIds)))
-                .map(added -> {
-                    // Un esercizio nuovo nella scheda, con il nome che aveva in palestra: da leggere.
-                    if (added > 0) {
-                        events.publishEvent(new PlanExercisesWritten(userId));
-                    }
-                    return added;
-                })
-                .orElse(0);
-    }
-
-    private int adopt(WorkoutSession session, TrainingPlan plan, List<UUID> wanted) {
+    private int keepAddedExercises(TrainingPlan plan, WorkoutSession session) {
         int added = 0;
         for (WorkoutExerciseLog exercise : session.getExercises()) {
-            if (exercise.getPlanExerciseId() != null || !wanted.contains(exercise.getId())) {
+            if (exercise.getPlanExerciseId() != null || !exercise.isAddedDuringSession()
+                    || !exercise.isKeptInPlan()
+                    || exercise.getSets().stream().noneMatch(WorkoutSetLog::isCompleted)) {
                 continue;
             }
             var planExercise = plan.addExercise(ids.newId(), exercise.getExerciseName(), null);
-            for (WorkoutSetLog set : exercise.getSets()) {
-                planExercise.addSet(ids.newId(), set.getReps(), set.getWeightKg(), set.getRestSeconds());
-            }
-            // Linked, so the same exercise cannot be adopted a second time from a page left open,
-            // and so the next workout's write-back finds it.
+            exercise.getSets().stream().filter(WorkoutSetLog::isCompleted).forEach(set ->
+                    planExercise.addSet(ids.newId(), set.getReps(), set.getWeightKg(), set.getRestSeconds()));
             exercise.linkToPlanExercise(planExercise.getId());
             added++;
         }
-        if (added > 0) {
-            plan.touch();
-            log.info("{} exercise(s) from workout {} kept in schedule {}",
-                    added, session.getId(), plan.getId());
-        }
         return added;
-    }
-
-    /**
-     * Stops offering the added exercises for keeping, without keeping any of them.
-     *
-     * <p>"Nessuno di questi" is an answer, and it has to be recordable — otherwise the prompt comes
-     * back on every visit to a workout that is already closed, which is a question the athlete has
-     * answered being asked again for ever.
-     */
-    @Transactional
-    public void declineAdoption(UUID userId, UUID sessionId) {
-        sessions.findByIdAndUserId(sessionId, userId)
-                .ifPresent(WorkoutSession::adoptionAnswered);
     }
 
     /**
@@ -1401,7 +1401,6 @@ public class WorkoutSessionService {
     private static WorkoutSessionView toView(WorkoutSession session) {
         return new WorkoutSessionView(session.getId(), session.getPlanName(),
                 session.getStartedAt(), session.getFinishedAt(), session.getNotes(), session.getAiSummary(),
-                session.awaitingAdoption(),
                 session.getExercises().stream().map(WorkoutSessionService::toView).toList(), session.getStatedMinutes());
     }
 
@@ -1411,7 +1410,8 @@ public class WorkoutSessionService {
                 exercise.getCoachRaiseStepKg(), exercise.isRaisePending(),
                 exercise.getSets().stream()
                         .map(set -> toView(set, exercise.getReplacedFrom() != null)).toList(),
-                exercise.isLeftOut(), exercise.getReplacedFrom());
+                exercise.isLeftOut(), exercise.getReplacedFrom(),
+                exercise.offersToKeep(), exercise.isKeptInPlan());
     }
 
     /**
