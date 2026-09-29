@@ -24412,4 +24412,9 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
 - **Resta da decidere, e non l'ho fatto**: il riquadro `VOLUME` (enumerazione, `DashboardCommentService`, i suoi prompt,
   `BoxAdviceFreshness`), il foglio di stile `.volume-*` e le due classi `*TargetLineClass()` di `DashboardSummary` sono
   codice senza una pagina che lo usi. Cancellarli tocca i prompt del coach e le righe salvate con l'id `volume`: è di Luca.
+- **«Registra un pasto» aperto: testo e campo neri** (Luca, 29/09, con lo screenshot: *«testo e bordi del campo di
+  testo devono essere neri»*): la tessera aperta è piena nell'accento e dentro il testo, il segnaposto, il bordo e il
+  velo del campo erano rosa su rosa. Le variabili che li leggono sono rimesse su `--on-accent` per quella tessera sola.
+  Il parere del coach senza niente da dire (nessun pasto oggi, quindi nessun bottone) non è più una tessera vuota, e la
+  piega dei pasti resta sola a tutta larghezza.
 

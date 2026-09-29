@@ -16786,6 +16786,27 @@ label.error-page-menu {
 .nutrition-row-go .ico { display: block; width: 18px; height: 18px; }
 
 .nutrition-actions > .meal-log .meal-log-plus { color: inherit; }
+/* Aperta, la tessera e' piena nell'accento e tutto quello che c'e' scritto dentro e' scuro: il testo, il
+   segnaposto, il bordo del campo (Luca, 29/09, con lo screenshot: «testo e bordi del campo di testo devono essere
+   neri»). Il rosa su rosa non si leggeva. Le stesse variabili che leggono i campi e le note, rimesse per questa tessera
+   sola: l'inchiostro e' `--on-accent`, il campo un velo di bianco, il bordo un velo dello stesso inchiostro. */
+.nutrition-actions > .meal-log[open] {
+  --ink: var(--on-accent);
+  --ink-2: var(--on-accent);
+  --mut: color-mix(in srgb, var(--on-accent) 82%, transparent);
+  --mut2: color-mix(in srgb, var(--on-accent) 82%, transparent);
+  --accent-text: var(--on-accent);
+  --line: color-mix(in srgb, var(--on-accent) 50%, transparent);
+  --line-soft: color-mix(in srgb, var(--on-accent) 30%, transparent);
+  --field: rgba(255, 255, 255, .3);
+  color: var(--on-accent);
+}
+:root:not([data-theme="light"]) .nutrition-actions > .meal-log[open] label.meal-photo { color: #f2f3f7; }
+.nutrition-actions > .meal-log[open] ::placeholder { color: color-mix(in srgb, var(--on-accent) 62%, transparent); opacity: 1; }
+/* Il parere del coach senza niente da dire - nessun pasto oggi, quindi nessun bottone - non e' una tessera vuota; e
+   la piega dei pasti resta sola, a tutta larghezza. */
+.nutrition-actions > #nutrition-coach:not(:has(.ai-feedback, .box-comment-wait, form, .alert)) { display: none; }
+.nutrition-actions:has(> #nutrition-coach:not(:has(.ai-feedback, .box-comment-wait, form, .alert))) > .meal-log { grid-column: 1 / -1; }
 
 
 
