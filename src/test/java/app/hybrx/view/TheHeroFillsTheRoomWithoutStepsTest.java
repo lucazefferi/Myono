@@ -70,4 +70,21 @@ class TheHeroFillsTheRoomWithoutStepsTest {
                 .contains(".readiness-roomy .kcal-row { min-height: 84px; }")
                 .as("«Bruciate in allenamento» a 10,5 usciva dalla tessera").doesNotContain(".readiness-roomy .condition-numbers .tile-label");
     }
+
+    /**
+     * Ogni tessera dei numeri ha il suo «?» (Luca, 29/09: <i>«aggiungi dei piccoli "?" alla card che spiegano il contenuto, come era gia'
+     * prima»</i>): erano sul titolo «I tuoi numeri», che nel bento non c'e' piu'. Quattro tessere, quattro spiegazioni, e nessuna scritta
+     * a mano: il testo e' un messaggio.
+     */
+    @Test
+    @DisplayName("le quattro tessere dei numeri hanno il loro «?» con la spiegazione")
+    void everyNumberTileHasItsQuestionMark() {
+        String both = hero(true, true);
+        assertThat(both.split("class=\"explain tile-explain\"", -1).length - 1).as("una piega di spiegazione per tessera").isEqualTo(4);
+        assertThat(both).contains("explain-mark").contains("Le sedute fatte da lunedì")
+                .contains("allenamento di oggi. Attive").contains("I passi di oggi, dal telefono")
+                .contains("notte, dal telefono");
+        assertThat(hero(false, false).split("class=\"explain tile-explain\"", -1).length - 1)
+                .as("senza passi e sonno le due tessere che restano").isEqualTo(2);
+    }
 }

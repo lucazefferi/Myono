@@ -24701,5 +24701,13 @@ con le loro informazioni e mantieni anello calorie. Modifica anche la bar centra
   destra, con il bordo lavanda fra i due, e il filo della carta che passa dal blu al rosa verso quell'angolo. Ora è un `<svg>` nel
   markup della testata (`page-top-wave`, forme che riempiono il riquadro, `preserveAspectRatio="none"`), con i colori nel foglio: la CSP
   non vuole lo stile in linea, e così seguono tavolozza e tema. Nessun colore scritto a mano (`TheHomeRowsFollowThePaletteTest`).
-  **Non fatto:** nel tema chiaro l'onda blu ha il bordo sinistro visibile (una riga verticale a un terzo della carta) e il celeste è
-  spento; da sistemare se il chiaro conta.
+  La sfumatura dell'onda parte dal colore della carta (`--surface-2`), non dal trasparente, e in orizzontale: con il vettore inclinato
+  restava una riga al bordo sinistro. Nel tema chiaro l'onda è grigio-azzurra, non celeste.
+- **I «?» sulle tessere dei numeri, come prima** (Luca, 29/09: *«aggiungi dei piccoli "?" alla card che spiegano il contenuto, come era già
+  prima»*). Stavano sul titolo «I tuoi numeri» (`explain.load`, `explain.load.plan`), che il bento ha tolto. Ora ogni tessera ha il suo
+  segno piccolo a destra dell'etichetta e la spiegazione si apre **sotto, nella tessera** (l'accordion di sempre, mai un pannello sopra
+  la pagina): «Questa settimana» (`explain.week.plan` / `explain.week.usual`), «Bruciate in allenamento» (`explain.burn`), «Passi»
+  (`explain.steps`) e «Sonno» (`explain.sleep`). I testi sono corti - la colonna è larga 140 punti, e la prima prova, con i paragrafi di
+  una volta, apriva la tessera per 300 punti. Le due lunghe di prima non sono tornate. Passi e sonno dicono «solo mostrati: non entrano nel
+  punteggio», com'è (`readiness-hero.html`). **Costi:** «Bruciate in allenamento» va a capo su due righe (accanto al segno non ci sta
+  su una, e l'ordine del 28/09 era «su una riga»); passi e sonno perdono l'icona accanto alla parola.

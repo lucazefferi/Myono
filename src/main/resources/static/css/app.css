@@ -16900,9 +16900,9 @@ label.error-page-menu {
   height: 100%;
   pointer-events: none;
 }
-/* Lo zero della sfumatura e' lo stesso blu, senza opacita': `transparent` e' un nero senza opacita', e nel tema chiaro l'onda
-   sfumava attraverso il grigio. */
-.wave-blue-0 { stop-color: var(--wave-blue); stop-opacity: 0; }
+/* La sfumatura parte dal colore della carta, non dal trasparente: `transparent` e' un nero senza opacita', e nel tema chiaro l'onda
+   sfumava attraverso il grigio; con `stop-opacity: 0` sul blu, invece, restava una riga al bordo sinistro. La carta e' `--surface-2` piena. */
+.wave-blue-0 { stop-color: var(--surface-2); }
 .wave-blue-1 { stop-color: var(--wave-blue); }
 .wave-pink-0 { stop-color: color-mix(in srgb, var(--accent) 88%, var(--accent-2-text)); }
 .wave-pink-1 { stop-color: color-mix(in srgb, var(--accent) 46%, var(--bg)); }
@@ -16930,3 +16930,20 @@ label.error-page-menu {
 .readiness-roomy .condition-numbers .tile-bar { height: 4px; margin: 6px 0 5px; }
 .readiness-roomy .kcal-row { min-height: 84px; }
 .readiness-roomy .kcal-ring { max-width: min(100cqh, 104px); }
+
+/* I «?» DELLE TESSERE (Luca, 29/09: «aggiungi dei piccoli "?" alla card che spiegano il contenuto, come era gia' prima»): erano sul titolo
+   «I tuoi numeri», che nel bento non c'e' piu'. Ora ognuna delle quattro tessere ha il suo: l'etichetta a sinistra, il segno piccolo a
+   destra, e la spiegazione - una riga o due, non un paragrafo: la colonna e' larga 140 punti - che si apre SOTTO, nella tessera, come tutte
+   le altre (`.explain`: mai un pannello sopra alla pagina). Senza il rientro e il filo del corpo di una sezione, e con l'etichetta che puo'
+   andare a capo: «Bruciate in allenamento» accanto al segno non ci sta su una riga a 390. */
+.tile-explain > summary { justify-content: space-between; align-items: flex-start; gap: 6px; }
+.condition-numbers .tile-explain .tile-label { flex: 1 1 auto; min-width: 0; white-space: normal; }
+.tile-explain .explain-mark { width: 16px; height: 16px; font-size: 11px; }
+.tile-explain .explain-body { margin: 6px 0 0; padding: 0; border: 0; font-size: 12px; line-height: 1.4; color: var(--mut); }
+/* Nemmeno il binario delle pieghe aperte (`details.explain[open]`: bordo a sinistra e titolo con margine negativo): sposterebbe l'etichetta. */
+details.tile-explain[open] { padding-left: 0; border-left: 0; }
+details.tile-explain[open] > summary { margin-left: 0; padding-left: 0; }
+/* Nelle schedine di passi e sonno (72 punti) il segno non ci sta accanto all'etichetta intera, con il suo disegno: resta la parola. */
+.condition-numbers .tile-small .tile-explain > summary { gap: 3px; }
+.condition-numbers .tile-small .tile-explain .tile-label > .ico { display: none; }
+.condition-numbers .tile-small .tile-explain .explain-mark { width: 15px; height: 15px; }

@@ -106,7 +106,9 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
     void anOlderDayReadsAsItsDate() {
         LocalDate today = LocalDate.of(2026, 9, 28);
         String steps = render(new HealthStepsView("HEALTH_CONNECT", LocalDate.of(2026, 9, 27), "Europe/Rome", 1858), today);
-        assertThat(steps).contains(">27/09<").doesNotContain("telefono");
+        assertThat(steps).contains(">27/09<");
+        assertThat(steps.replaceAll("(?s)<p class=\"explain-body\".*?</p>", "")).as("la riga sotto non dice «dal telefono»: lo dice il «?»")
+                .doesNotContain("telefono");
         String sleep = render("sleepTile", context -> {
             context.setVariable("lastNight", new app.hybrx.dto.HealthSleepView("HEALTH_CONNECT",
                     LocalDate.of(2026, 9, 25), "Europe/Rome", 196));

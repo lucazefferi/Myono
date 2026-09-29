@@ -392,10 +392,16 @@
         <th:block th:if="${summary.hasData()}">
             <div class="tile tile-wide tile-week" data-when-seen th:if="${summary.weekPercent() != null}"
                  th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
-                <span class="tile-label">
+                <details class="explain tile-explain">
+                    <summary>
+                        <span class="tile-label">
                     <span th:replace="~{fragments/icons :: icon('volume')}"></span>
                     <span th:text="#{dashboard.load.thisWeek}">This week</span>
-                </span>
+                        </span>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                    </summary>
+                    <p class="explain-body" th:text="${summary.isAgainstPlan()} ? #{explain.week.plan} : #{explain.week.usual}">Explanation.</p>
+                </details>
                 <!--/* data-countup, come l'anello sopra: "ogni contatore, che sia di percentuale
                      che sia numerico a calorie eccetera, non deve avere il valore fisso ma deve
                      avere un contatore come quello che ha il cerchio". Il segno di percentuale resta
@@ -477,10 +483,16 @@
               one sits next to what they have eaten, where it reads as permission.
             */-->
             <div class="tile tile-wide tile-burn" data-when-seen>
-                <span class="tile-label">
+                <details class="explain tile-explain">
+                    <summary>
+                        <span class="tile-label">
                     <span th:replace="~{fragments/icons :: icon('load')}"></span>
                     <span th:text="#{dashboard.load.spend}">Burned in training</span>
-                </span>
+                        </span>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{explain.burn}">Explanation.</p>
+                </details>
                 <!--/*
                   L'ANELLO PICCOLO (Luca, 28/09): «un piccolo cerchio, con colore principale accentato
                   per le attive e altro colore per le basali bruciate durante quel lasso di tempo», e
@@ -601,10 +613,16 @@
       settanta punti andava su tre righe per dire la cosa che si da' per scontata.
     */-->
     <div class="tile tile-small" th:if="${todaySteps != null}">
-        <span class="tile-label">
+        <details class="explain tile-explain">
+            <summary>
+                <span class="tile-label">
             <span th:replace="~{fragments/icons :: icon('sport-walking')}"></span>
             <span th:text="#{dashboard.steps}">Steps</span>
-        </span>
+                </span>
+                <span class="explain-mark" aria-hidden="true">?</span>
+            </summary>
+            <p class="explain-body" th:text="#{explain.steps}">Explanation.</p>
+        </details>
         <span class="tile-value">
             <b data-countup th:text="${todaySteps.steps()}">8432</b>
         </span>
@@ -629,10 +647,16 @@
 */-->
 <th:block th:fragment="sleepTile">
     <div class="tile tile-small" th:if="${lastNight != null}">
-        <span class="tile-label">
+        <details class="explain tile-explain">
+            <summary>
+                <span class="tile-label">
             <span th:replace="~{fragments/icons :: icon('moon')}"></span>
             <span th:text="#{dashboard.sleep}">Sleep</span>
-        </span>
+                </span>
+                <span class="explain-mark" aria-hidden="true">?</span>
+            </summary>
+            <p class="explain-body" th:text="#{explain.sleep}">Explanation.</p>
+        </details>
         <span class="tile-value">
             <!--/* Il sonno non conta (Luca, 28/09: «solo le cifre che variano durante la giornata»): e' la
                  lettura di una notte, non cambia fino alla prossima. I passi, il carico, le calorie e il
