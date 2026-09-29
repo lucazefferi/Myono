@@ -53,13 +53,29 @@ class EveryTapIsFeltTest {
     }
 
     @Test
+    @DisplayName("le scritte e i riquadri ruotano di 7,5 gradi, le icone di 15")
+    void biggerThingsRotateHalfAsMuch() throws IOException {
+        String css = css();
+        int at = css.indexOf("@keyframes tap-rotate-soft");
+        assertThat(at).as("l'animazione delle cose grandi c'e'").isPositive();
+        String keyframes = css.substring(at, css.indexOf("\n}", at));
+        assertThat(keyframes).contains("rotate: 7.5deg").contains("rotate: -7.5deg").doesNotContain("15deg")
+                .doesNotContain("transform");
+        assertThat(css).contains(".is-tapped { animation: tap-rotate .5s ease-in-out; }")
+                .containsPattern("\\.is-tapped-soft,\\s*\\.is-tapped-box \\{ animation: tap-rotate-soft");
+        String js = js();
+        assertThat(js).contains("isIcon(el) ? ['is-tapped'] : ['is-tapped', 'is-tapped-soft']")
+                .contains("var ICON_MAX = 64;").contains(".bottom-bar a, .mic-fab");
+    }
+
+    @Test
     @DisplayName("si anima solo se l'atleta non ha chiesto di ridurre il movimento: il comando e il suo riquadro")
     void reducedMotionIsRespected() throws IOException {
         String css = css();
-        int guard = css.indexOf("@media (prefers-reduced-motion: no-preference) {\n  .is-tapped,");
+        int guard = css.indexOf("@media (prefers-reduced-motion: no-preference) {\n  .is-tapped {");
         assertThat(guard).as("l'animazione sta dentro alla guardia").isPositive();
         String block = css.substring(guard, css.indexOf("\n}", guard));
-        assertThat(block).contains(".is-tapped,").contains(".is-tapped-box").contains("animation: tap-rotate");
+        assertThat(block).contains(".is-tapped {").contains(".is-tapped-box").contains("animation: tap-rotate");
         assertThat(css.replaceAll("(?s)@media \\(prefers-reduced-motion: no-preference\\) \\{.*?\\n\\}", ""))
                 .as("fuori dalla guardia nessuno anima niente").doesNotContain("animation: tap-rotate");
         assertThat(css).as("il riquadro sale sopra ai vicini, e prende un position solo se non ne ha").contains(".is-tapped-box { z-index: 4; }")

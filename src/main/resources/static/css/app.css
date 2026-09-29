@@ -16812,8 +16812,8 @@ label.error-page-menu {
 /* ---------- IL TOCCO SI VEDE (Luca, 29/09) ----------
    «Qualsiasi sezione interagibile deve ruotare e deve ruotare anche il box/riquadro che la contiene, anche
    sovrapponendosi momentaneamente alle altre, tanto poi torna a posto»: il comando toccato (`is-tapped`) e il riquadro
-   piu' vicino che lo contiene (`is-tapped-box`) fanno orario, antiorario, orario, antiorario di 15 gradi, in mezzo
-   secondo, e tornano dritti. Le classi le mette `app.js` al `pointerdown` e le toglie a fine animazione.
+   piu' vicino che lo contiene (`is-tapped-box`) fanno orario, antiorario, orario, antiorario, in mezzo secondo, e tornano
+   dritti: 15 gradi un'icona, 7,5 una scritta o un riquadro. Le classi le mette `app.js` al `pointerdown` e le toglie a fine animazione.
    LA PROPRIETA' `rotate`, non `transform`: e' indipendente, si compone con il `transform` che un elemento ha gia' (il
    chevron delle pieghe ruota di 180 gradi per dire aperto/chiuso, e una animazione su `transform` lo raddrizzerebbe per
    mezzo secondo), e non tocca la barra in basso, che di transform non ne vuole (`BottomBarTest`): la barra non e' mai un
@@ -16828,9 +16828,18 @@ label.error-page-menu {
   62.5% { rotate: 15deg; }
   87.5% { rotate: -15deg; }
 }
+/* Gli elementi piu' grandi - una scritta, un riquadro - ruotano della meta': 7,5 gradi (Luca, 29/09). */
+@keyframes tap-rotate-soft {
+  0%, 100% { rotate: 0deg; }
+  12.5% { rotate: 7.5deg; }
+  37.5% { rotate: -7.5deg; }
+  62.5% { rotate: 7.5deg; }
+  87.5% { rotate: -7.5deg; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .is-tapped,
-  .is-tapped-box { animation: tap-rotate .5s ease-in-out; }
+  .is-tapped { animation: tap-rotate .5s ease-in-out; }
+  .is-tapped-soft,
+  .is-tapped-box { animation: tap-rotate-soft .5s ease-in-out; }
 }
 .is-tapped-box { z-index: 4; }
 .is-tapped-box.is-tapped-static { position: relative; }

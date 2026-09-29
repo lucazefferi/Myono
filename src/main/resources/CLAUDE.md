@@ -25,7 +25,7 @@ ha finito; una classe nuova che disegna una scatola per conto suo e' una superfi
 dell'applicazione non ha.
 
 **Ogni comando che si preme risponde al tocco, e con lui il riquadro che lo contiene** (Luca, 29/09): il comando e il
-primo antenato con un'ombra ruotano di 15 gradi orario e antiorario, due volte di fila (`@keyframes tap-rotate` sulla
+primo antenato con un'ombra ruotano orario e antiorario, due volte di fila, **15 gradi un'icona e 7,5 una scritta o un riquadro** (`@keyframes tap-rotate`, e `tap-rotate-soft` sulla
 proprieta' `rotate`, mai `transform`: il chevron delle pieghe ha gia' il suo; le classi `is-tapped` e `is-tapped-box` le
 mette `app.js` al `pointerdown`), sovrapponendosi un istante ai vicini. **La barra in basso, i fogli e la pagina non sono
 mai il riquadro che ruota, e nemmeno un riquadro piu' alto di 260 punti: li' ruota solo la scritta.** Dove il telefono lo sa fare c'e' una vibrazione (Capacitor solo se `isPluginAvailable`,

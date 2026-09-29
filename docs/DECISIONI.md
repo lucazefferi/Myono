@@ -24475,4 +24475,10 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   scritta»*): il riquadro che ruota col comando ha un tetto d'altezza, `MAX_BOX_HEIGHT` = 260 punti (`app.js`); sopra, ruota
   soltanto il comando. È un numero scelto a occhio: sta sopra le tessere del cibo e dei numeri (fino a ~220) e sotto le carte
   lunghe; se una tessera di 280 dovesse ruotare, si alza qui.
+- **7,5 gradi per le scritte e i riquadri, 15 per le icone** (Luca, 29/09: *«elementi più grandi come scritte e box devono
+  ruotare di 7,5 gradi a destra e a sinistra, mentre le icone vanno bene 15»*): due animazioni, `tap-rotate` (15) e
+  `tap-rotate-soft` (7,5), stesso ritmo. **Il riquadro è sempre «grande»: 7,5.** Il comando è un'icona se non ha testo o
+  non è più grande di 64 punti per lato (una freccia, un segno, un comando della barra in basso), e ruota di 15; altrimenti,
+  una scritta, di 7,5 (`is-tapped-soft`). Il 64 è a occhio: un dito è 44. Misurato nel browser: X di una riga 14,9 / riquadro 7,5;
+  «E un altro» 7,2 / 7,2; la domanda del coach 7,5 / 7,5 (i valori sono il massimo di quattro campioni, non il picco esatto).
 

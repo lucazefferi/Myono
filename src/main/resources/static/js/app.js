@@ -5626,6 +5626,9 @@
  * possibile un feedback aptico?» Una regola per tutta l'applicazione, quindi UN ascolto sul documento e non un gancio
  * per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno da subito.
  *
+ *  - I GRADI: 15 per un'icona (un comando senza testo o non piu' grande di 64 punti), 7,5 per una scritta e per ogni
+ *    riquadro (`is-tapped-soft` sul comando, `is-tapped-box` sempre): «elementi piu' grandi come scritte e box devono
+ *    ruotare di 7,5 gradi a destra e a sinistra, mentre le icone vanno bene 15».
  *  - LA ROTAZIONE parte al `pointerdown`, non al click: al rilascio un collegamento sta gia' cambiando pagina. Due
  *    classi: `is-tapped` sul comando e `is-tapped-box` sul riquadro piu' vicino che ha un'ombra (cioe' che si disegna
  *    come una tessera): il foglio di stile le anima, e si tolgono da sole a fine animazione. Un riquadro che ruota si
@@ -5648,7 +5651,8 @@
       + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.plan-new, a.running-workout, '
       + 'a.record-open, a.event-row-open';
   var NOT_A_BOX = '.bottom-bar, dialog, main, body, html, nav, header';
-  var CLASSES = ['is-tapped', 'is-tapped-box', 'is-tapped-static'];
+  var CLASSES = ['is-tapped', 'is-tapped-soft', 'is-tapped-box', 'is-tapped-static'];
+  var ICON_MAX = 64;
   var MAX_BOX_HEIGHT = 260;
   var MIN_GAP_MS = 60;
   var lastTick = 0;
@@ -5678,6 +5682,16 @@
     return null;
   }
 
+  /* Un'icona ruota di 15 gradi; una scritta o un riquadro, che sono piu' grandi, di 7,5 (Luca, 29/09). E' un'icona il
+     comando senza testo, o non piu' grande di un dito (ICON_MAX): una freccia, un segno, la barra in basso. */
+  function isIcon(el) {
+    if (el.matches('.bottom-bar a, .mic-fab')) {
+      return true;
+    }
+    var box = el.getBoundingClientRect();
+    return el.textContent.trim() === '' || (box.width <= ICON_MAX && box.height <= ICON_MAX);
+  }
+
   function restart(el, classes) {
     el.classList.remove.apply(el.classList, CLASSES);
     void el.offsetWidth;
@@ -5692,11 +5706,11 @@
     if (!el) {
       return;
     }
-    restart(el, ['is-tapped']);
+    restart(el, isIcon(el) ? ['is-tapped'] : ['is-tapped', 'is-tapped-soft']);
     var box = boxAround(el);
     if (box) {
       var raise = getComputedStyle(box).position === 'static' ? ['is-tapped-box', 'is-tapped-static'] : ['is-tapped-box'];
-      restart(box, raise);
+      restart(box, raise);  /* il riquadro e' sempre «grande»: 7,5 gradi */
     }
   }, { passive: true });
 
