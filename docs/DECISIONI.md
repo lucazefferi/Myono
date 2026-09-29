@@ -347,6 +347,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-28 (7) — Il monitor del cibo è una carta sola: il coach, i pasti e le due righe dentro
 - 2026-09-29 (7) — La home scattava su Android: le sfocature dietro le tessere, e l'anello che si disegnava con il suo alone
 - 2026-09-29 (16) — Le carte stanno tutte alla stessa distanza: il passo delle sezioni
+- 2026-09-29 (20) — La penna e la X accanto alla gara, in home, sono la stessa pastiglia
 
 ### Mobile e integrazioni
 
@@ -25009,3 +25010,19 @@ nessuna imbottitura verticale sulla tessera del coach finché è il bottone; con
 sono testo, l'aria sopra e sotto torna. Misurati: 64 e 64, a 360 e a 412 (`TheTwoFoodActionsAreOneSizeTest`). **Resta** `align-items:
 start`, chiesto lo stesso giorno: accanto a un rifiuto «Registra un pasto» non si allunga. Visto sulla home resa dal server nel browser,
 non su un telefono.
+
+## 2026-09-29 (20) — La penna e la X accanto alla gara, in home, sono la stessa pastiglia
+
+Luca, con le due pastiglie accanto alla gara cerchiate: *«omologa questi due bottoni»*. **Prima**, misurato in Chromium: la stessa faccia
+(72 x 36, raggio 14, la stessa ombra), ma la X ritagliata di tre punti per lato - piatta, senza fianco e più piccola - e la penna un punto a
+sinistra e uno sotto il filo della tessera.
+
+**Le due cause.** Il ritaglio è quello che rende la X più difficile da prendere (*«la X ovunque, diminuisci leggermente i px di clic»*,
+29/09): `clip-path: inset(3px)` su `.record-erase .orb-x`, pensato per una tessera da 32 dentro un bersaglio da 44, dove si mangia solo il
+margine invisibile. Qui la tessera è grande quanto il bottone, e si mangiava la tessera. La penna sta dentro al collegamento e si misurava
+dall'interno del suo bordo da un punto.
+
+**Ora:** la X della gara in home non è ritagliata (il bersaglio è già la pastiglia che si vede, e dodici punti la separano dalla penna), e la
+penna sta a -1 e -85 dal collegamento: stesso filo a destra, 72 x 36 tutte e due, dodici punti fra l'una e l'altra
+(`TheRaceCommandsAreOnePillTest`). **Resta diverso, di proposito:** il colore del segno - la penna nell'accento, la X grigia come in tutta
+l'applicazione. Le altre X della regola restano ritagliate. Visto in Chromium su una riga di gara con il foglio vero, non su un telefono.

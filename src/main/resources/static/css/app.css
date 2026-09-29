@@ -16894,7 +16894,9 @@ label.error-page-menu {
   padding: 0;
   translate: none;
 }
-.next-workout .record-tile.event-row .event-row-edit { top: 0; right: -84px; }
+/* La penna sta dentro al collegamento, e si misura dall'interno del suo bordo da un punto: -1 e -85 la mettono sul filo della
+   tessera come la X, che si misura dalla riga (era un punto a sinistra e uno sotto, 29/09, «omologa questi due bottoni»). */
+.next-workout .record-tile.event-row .event-row-edit { top: -1px; right: -85px; }
 .next-workout .record-tile.event-row > .record-erase { top: 48px; display: block; }
 .next-workout .record-tile.event-row > .record-erase .orb-x {
   width: 100%;
@@ -16965,6 +16967,11 @@ label.error-page-menu {
 .delete-x,
 .record-erase .orb-x,
 .orb-x[data-sheet-close] { clip-path: inset(3px); }
+/* TRANNE LA X ACCANTO ALLA GARA, IN HOME: li' la tessera e' grande quanto il bottone (72 x 36, la pastiglia sotto la penna),
+   e il ritaglio si mangiava la pastiglia stessa - tre punti per lato, il fianco e l'ombra - e la X sembrava piatta e piu'
+   piccola della penna sopra (Luca, 29/09: «omologa questi due bottoni»). Il bersaglio e' gia' la pastiglia che si vede,
+   senza margine invisibile da togliere, e dodici punti la separano dalla penna. */
+.next-workout .record-tile.event-row > .record-erase .orb-x { clip-path: none; }
 
 /* ---------- LA PRIMA PARTE DELLA HOME COME IL MOCK (Luca, 29/09) ----------
    «Rimodella la prima parte come questo mock, adatta le card attuali con le loro informazioni e mantieni l'anello calorie.»
