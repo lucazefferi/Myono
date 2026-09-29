@@ -24367,3 +24367,11 @@ fianco, luce in alto a sinistra), dove ogni cosa è una tessera.
 - **Il titolo di «In programma · oggi» non prende più niente dalla nota** (stesso giorno: *«se non ci sono tipi di
   seduta per una disciplina metti solo il nome della disciplina e stop»*): il tipo, se c'è (`session_kind`), altrimenti
   la sola disciplina - «Palestra», «Nuoto». Tolto `PlannedSessionView.headline()`.
+- **Le due tessere d'azione più corte, e la domanda del coach senza effetto bottone** (Luca, 29/09: *«queste falle più
+  corte, rimuovi effetto bottone dalla domanda come sto andando finora e togli la scritta "usa una interazione AI"»*):
+  «Registra un pasto» e «Come sto andando finora?» sono in riga - il segno e la scritta affiancati - e alte 83 punti
+  invece di 140. La domanda è la tessera intera, piatta, senza faccia di metallo né fianco (non ha più le classi
+  `btn`), e la riga del costo è tolta con la sua chiave `nutrition.assessSoFar.cost`. Resta la riga del costo del
+  pasto (`nutrition.log.cost`) dove si registra. Non c'è più scritto, sulla domanda, che spende un'interazione: è una
+  scelta di Luca, e il tetto vero sta in `AiBudgetGuard`.
+

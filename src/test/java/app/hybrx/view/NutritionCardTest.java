@@ -78,10 +78,11 @@ class NutritionCardTest {
      * a warning with no remedy is only a worry.
      */
     @Test
-    @DisplayName("both controls that spend an interaction say so where they are")
+    @DisplayName("the meal log says what it costs where it is; the coach tile no longer does")
     void theCostIsStatedAtThePointOfSpending() throws IOException {
         assertThat(read(CARD)).contains("#{nutrition.log.cost}");
-        assertThat(read(BOX)).contains("#{nutrition.assessSoFar.cost}");
+        assertThat(read(BOX)).as("il bottone del coach non ha piu' la riga del costo (Luca, 29/09)")
+                .doesNotContain("assessSoFar.cost");
 
         Properties it = bundle("/messages_it.properties");
         assertThat(it.getProperty("nutrition.log.cost"))
@@ -179,7 +180,7 @@ class NutritionCardTest {
             Properties messages = bundle(bundle);
             assertThat(messages).containsKeys("explain.nutrition", "explain.nutrition.day",
                     "explain.nutrition.advice", "explain.nutrition.cost",
-                    "nutrition.assessSoFar", "nutrition.assessSoFar.cost", "nutrition.log.cost",
+                    "nutrition.assessSoFar", "nutrition.log.cost",
                     "nutrition.entry.reused", "nutrition.entry.edit", "nutrition.entry.edit.save",
                     "nutrition.entry.edit.hint", "nutrition.entry.description",
                     "nutrition.history", "nutrition.history.nothing");
