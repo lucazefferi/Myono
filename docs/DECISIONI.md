@@ -25140,6 +25140,6 @@ colonna (11 punti al massimo, 8 al minimo).
 
 **E passi e sonno con due righe** (Luca, subito dopo: *«card passi deve dire "oggi / data", card sonno deve dire "notte del / data", così
 hanno entrambe due righe sotto, e c'entra il testo nella card con bordi uguali sopra e sotto»*). Sotto il numero, sempre, la parola e la
-data: il sonno «notte del» e la data; i passi «oggi» e la data quando sono di oggi, e **non** «oggi» quando non lo sono: «ieri», o «giorno
-del» per un giorno prima. Deciso qui perché il telefono porta anche i passi di ieri, e un numero di ieri non passa per oggi (la regola della
-schedina dal 26/09). Il testo sta a metà della schedina. Prima i passi dicevano la sola data, e niente quando erano di oggi.
+data: il sonno «notte del» e la data, i passi «del giorno» e la data - anche di oggi (Luca, dopo una prima versione con «oggi», «ieri» e
+«giorno del»: *«card passi metti "del giorno / data"»*). Una parola sola va bene anche per i passi di ieri, che il telefono porta: la data
+dice quale giorno, e un numero di ieri non passa per oggi. Il testo sta a metà della schedina. Prima i passi dicevano la sola data, e niente quando erano di oggi.
