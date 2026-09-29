@@ -24481,4 +24481,21 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   non è più grande di 64 punti per lato (una freccia, un segno, un comando della barra in basso), e ruota di 15; altrimenti,
   una scritta, di 7,5 (`is-tapped-soft`). Il 64 è a occhio: un dito è 44. Misurato nel browser: X di una riga 14,9 / riquadro 7,5;
   «E un altro» 7,2 / 7,2; la domanda del coach 7,5 / 7,5 (i valori sono il massimo di quattro campioni, non il picco esatto).
+- **Una pagina per capire perché l'iPhone non vibra** (Luca, 29/09: *«sempre niente vibrazione»*, dopo il giro del plugin di
+  Capacitor). Senza un iPhone in mano non so quale strada regge, e ho già cambiato due volte a tentoni. Provvisoria:
+  `/js/haptic-test.html` (sta sotto `/js/` perché è l'unico posto statico che si apre senza accesso; nessun dato, non è
+  collegata a niente) con cinque bottoni, ognuno una strada - **A** l'etichetta nascosta con `hidden` nella testata (quella
+  di `app.js`), **B** e **C** la stessa disegnata ma invisibile, **D** `navigator.vibrate`, **E** il plugin dell'app nativa - e
+  **F**, un interruttore vero da toccare a mano. Chi prova dice quali lettere hanno vibrato e manda lo screenshot con
+  le righe in fondo (UA, `standalone`, `Capacitor`). Se vibra solo F, il tick da script non si può fare in quell'ambiente e
+  la strada è un interruttore vero sotto il dito. **Si toglie con `haptic-test.*` e la sua regola in `app.css` appena
+  la vibrazione è sistemata.** E il parere «Questa risposta toccava diete…» dello screenshot è la lettura trattenuta che il
+  server tiene salvata finché i fatti non cambiano, per non pagarla due volte: si riscrive premendo «Come sto andando
+  finora?».
+- **La tessera vuota del coach si nasconde col server, non con `:has()`** (trovato rilanciando la suite completa dopo il push
+  di b77b8ee, che era rimasto rosso su `main`: `TheHomeHoldsTheMonitorTest.theCascadeDrawsIt`): la regola che nascondeva il
+  parere senza niente da dire usava `:has()` sulla tessera, e la prova della cascata rifiuta un selettore che nomina
+  l'elemento e che non sa valutare. Ora la pagina scrive `is-quiet` sul coach e `nutrition-actions-solo` sulla riga quando
+  non c'è niente da mostrare (`AnEmptyCoachTileIsNotDrawnTest`). Il push che l'ha lasciata rossa: era stato fatto dopo prove
+  mirate e non dopo la suite intera.
 

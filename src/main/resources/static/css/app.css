@@ -16802,10 +16802,10 @@ label.error-page-menu {
 }
 :root:not([data-theme="light"]) .nutrition-actions > .meal-log[open] label.meal-photo { color: #f2f3f7; }
 .nutrition-actions > .meal-log[open] ::placeholder { color: color-mix(in srgb, var(--on-accent) 62%, transparent); opacity: 1; }
-/* Il parere del coach senza niente da dire - nessun pasto oggi, quindi nessun bottone - non e' una tessera vuota; e
-   la piega dei pasti resta sola, a tutta larghezza. */
-.nutrition-actions > #nutrition-coach:not(:has(.ai-feedback, .box-comment-wait, form, .alert)) { display: none; }
-.nutrition-actions:has(> #nutrition-coach:not(:has(.ai-feedback, .box-comment-wait, form, .alert))) > .meal-log { grid-column: 1 / -1; }
+/* Il parere del coach senza niente da dire - nessun pasto oggi, quindi nessun bottone - non e' una tessera vuota (la classe
+   la scrive il server: `quiet`, in nutrition-card.html); e la piega dei pasti resta sola, a tutta larghezza. */
+.nutrition-actions > #nutrition-coach.is-quiet { display: none; }
+.nutrition-actions-solo > .meal-log { grid-column: 1 / -1; }
 
 
 
@@ -16843,3 +16843,9 @@ label.error-page-menu {
 }
 .is-tapped-box { z-index: 4; }
 .is-tapped-box.is-tapped-static { position: relative; }
+
+/* La pagina di prova della vibrazione (`/js/haptic-test.html`, 29/09): provvisoria, si toglie quando la vibrazione va. */
+.haptic-test-buttons { display: grid; gap: 10px; margin: 14px 0; }
+.haptic-test-invisible { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: .01; pointer-events: none; }
+.haptic-test-switch { display: flex; align-items: center; gap: 10px; margin: 8px 0 14px; }
+#haptic-report { white-space: pre-wrap; font-size: 12px; }

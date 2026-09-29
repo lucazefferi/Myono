@@ -243,7 +243,15 @@
           here, under the form, and not above the meals: a reply inside something the athlete has to reopen is
           a reply nobody sees. `?pasto` opens it too - an address of before, or a refusal's way back.
         */-->
-        <div class="nutrition-actions">
+        <!--/* `quiet`: il coach non ha niente da mostrare - nessuna lettura, nessuna scrittura in corso, nessun errore, e nessun
+             pasto oggi, quindi nemmeno il bottone (l'ha detto lo screenshot di Luca, 29/09: una tessera vuota accanto a
+             «Registra un pasto»). Calcolato qui e non con `:has()` nel foglio di stile, che la prova della cascata non sa
+             valutare - e che al server basta scrivere una volta. */-->
+        <div class="nutrition-actions"
+             th:with="quiet=${nutrition.totalKcal() == 0 and boxCommentError == null
+                              and (boxComments == null or boxComments.get(T(app.hybrx.model.DashboardBox).NUTRITION) == null)
+                              and (boxPending == null or !boxPending.contains(T(app.hybrx.model.DashboardBox).NUTRITION))}"
+             th:classappend="${quiet} ? 'nutrition-actions-solo'">
         <details class="meal-log" id="pasto" th:if="${mealFold}"
                  th:attr="open=${openSheet == 'pasto' or nutritionAdvice != null} ? 'open' : null">
             <summary>
@@ -277,7 +285,7 @@
           card that is on the page, with its request, by id. Once written, the swap brings the new one. Not
           moved out of the container: it sits between the figures and the meals, both swapped.
         */-->
-        <div id="nutrition-coach"
+        <div id="nutrition-coach" th:classappend="${quiet} ? 'is-quiet'"
              th:attr="hx-preserve=${nutritionCoachKept == true} ? 'true' : null">
             <th:block th:replace="~{fragments/box-comment :: forBox('NUTRITION')}"></th:block>
         </div>
