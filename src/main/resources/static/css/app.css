@@ -2054,7 +2054,7 @@ input[type="file"] {
 .card-fold-bare > summary {
   position: absolute;
   top: 14px;
-  right: 16px;
+  right: 17px;
   z-index: 2;
 }
 
@@ -12229,7 +12229,7 @@ body.is-dragging-session * {
    margine della riga e la sua altezza), allineata al bordo destro della carta, che finisce dove comincia la colonna
    di penna e X (84, sul comando: un elenco aperto tiene il suo). Chiusa non occupa altezza; aperta, l'elenco riparte sotto la carta. */
 .next-workout .week-dates-more { position: relative; margin: -50px 0 6px; }
-.next-workout .week-more-events > summary { justify-content: flex-end; min-height: 32px; margin-right: 84px; padding: 0 14px 0 0; }
+.next-workout .week-more-events > summary { justify-content: flex-end; min-height: 32px; margin-right: 84px; padding: 0 17px 0 0; }
 .next-workout .week-more-events > .record-list { margin-top: 24px; }
 /* La carta che ha sotto «+ un'altra» e' un po' piu' alta (la classe la scrive il server: `week-dates-many`), perche' il
    comando abbia una riga sua in basso: nella riga piccola («Fra 40 giorni») non ci sta. */
@@ -16689,16 +16689,21 @@ label.error-page-menu {
 /* La sola freccia (la scritta «Dettagli» e' tolta, Luca 29/09: «lascia solo una piccola V in basso a destra»), nell'angolo in
    basso a destra, con il bersaglio da 44. Il nome per chi legge con lo schermo e' l'aria-label del summary. Assoluto: la
    piega, chiusa, non occupa niente. */
+/* LA V SULLA RIGA DEL NOME e a 17 punti dal bordo destro, come sulle altre carte (Luca, 29/09: «le V che aprono le schede,
+   allineate tra loro e allineate verticalmente al testo a cui fanno riferimento»): il centro del bersaglio da 44 sta a
+   26,5 dalla cima - il centro del nome, che comincia a 36 ed e' alto 25 (misurato) - e il segno finisce a 17 dal bordo, come
+   quello della carta delle schede (`.card-fold-bare`) e «+ un'altra» sotto la gara. Prima stava in basso a destra, 26
+   punti sotto al nome. */
 .week-plan .next-planned-more > summary {
   position: absolute;
-  bottom: 0;
-  right: 4px;
+  top: 26.5px;
+  right: 0;
   display: inline-flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: flex-end;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 14px 9px;
+  padding: 0 17px 0 0;
   cursor: pointer;
   list-style: none;
   color: var(--accent-text);

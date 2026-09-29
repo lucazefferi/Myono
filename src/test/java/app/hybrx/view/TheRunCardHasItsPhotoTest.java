@@ -157,4 +157,22 @@ class TheRunCardHasItsPhotoTest {
             assertThat(Files.size(path)).as("una foto di sfondo pesa poco").isLessThan(60_000);
         }
     }
+
+    /**
+     * La V che apre la carta sta sulla riga del nome e a 17 punti dal bordo, come le altre carte (Luca, 29/09: <i>«le V che
+     * aprono le schede, allineate tra loro e allineate verticalmente al testo a cui fanno riferimento»</i>). Misurato nel
+     * browser: il centro del segno a 1,2 punti dal centro del nome, su tutte e quattro le carte, a 390 e a 360.
+     */
+    @Test
+    @DisplayName("la V della carta sta sulla riga del nome, a 17 punti dal bordo come quella delle schede e di «+ un'altra»")
+    void theChevronIsOnTheTitleLine() throws Exception {
+        String css = Files.readString(CSS_FILE).replaceAll("(?s)/\\*.*?\\*/", "");
+        int rule = css.indexOf(".week-plan .next-planned-more > summary {");
+        String summary = css.substring(rule, css.indexOf('}', rule));
+        assertThat(summary).contains("top: 26.5px;").contains("align-items: center;").contains("padding: 0 17px 0 0;")
+                .doesNotContain("bottom:");
+        assertThat(css).as("le carte delle schede e «+ un'altra» a 17 anche loro")
+                .contains(".card-fold-bare > summary {\n  position: absolute;\n  top: 14px;\n  right: 17px;")
+                .contains("margin-right: 84px; padding: 0 17px 0 0; }");
+    }
 }

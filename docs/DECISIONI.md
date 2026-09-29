@@ -24655,3 +24655,10 @@ capire che sono interagibili. Manda mock alla fine e attendi mia conferma prima 
   dei giorni riempie il pannello, che la pista stira all'altezza del più alto. **Non fatto:** una settimana senza blocco di
   preparazione accanto a una che lo ha non riserva il posto del blocco (i giorni partono più su); il caso è raro - il blocco copre le
   settimane verso una gara - e si decide quando succede.
+- **Le V che aprono le carte, alla stessa distanza dal bordo e sulla riga del loro testo** (Luca, 29/09: *«le V che aprono le schede,
+  allineate tra loro e allineate verticalmente al testo a cui fanno riferimento»*). Su «In programma» la V stava in basso a destra,
+  26 punti sotto il nome; ora il centro del bersaglio da 44 sta a 26,5 dalla cima - il centro del nome - e il segno a 17 dal bordo
+  destro, come sulla carta delle schede (`.card-fold-bare`, che era a 16) e su «+ un'altra» sotto la gara (era 14). Misurato nel browser
+  su quattro carte, 390 e 360: il segno a 1,2 punti dal centro del nome. **Non fatto:** la V della carta delle schede non è stata
+  guardata in verticale rispetto al suo titolo (nessun rendering della carta con il suo contesto, qui), e il nome molto lungo
+  potrebbe passare sotto al segno; le V nelle pieghe dei contatori («e altri 4») restano in fila con la loro scritta.
