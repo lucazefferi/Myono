@@ -24306,6 +24306,11 @@ sfuma verso il colore della card (ma deve essere sempre scura)»*. Poi le foto p
   lento», «Corsa · Ripetute», Gara, Metcon, con le stesse parole di `programme.kind.*`. Forza e le sedute senza tipo
   (scritte a mano, o nate prima di V106) restano sul nome della nota. Non fatto: ricavare il tipo per le sedute senza
   (`WeekRearranger.kindOf` lo sa fare, ma vuole la settimana intera) e nuovi tipi per nuoto e camminata.
+- **Hyrox e CrossFit: pronte, non collegate** (Luca: *«per ora tieni le card pronte, poi quando implementeremo la
+  logica le useremo»*). Le foto, la regola del foglio di stile e `DayPlan.photo(declared)` restano; il controller non
+  passa più `trainingPhoto`, quindi in produzione una giornata di forza non ha foto. Per accenderle: mettere
+  l'attributo `trainingPhoto` nel modello della home quando c'è la logica che decide Hyrox o CrossFit (l'idea del
+  primo giro, obiettivo dichiarato più seduta di forza, non è stata confermata). Corsa e nuoto sono attive.
 - Tolto codice morto: `DayPlan.isToday` e le classi `planned-is-today` e `next-planned-top`, senza regole.
 
 Non fatto: il mock ha anche una spunta e una X accanto alla penna. La X eliminerebbe una seduta dalla home e il

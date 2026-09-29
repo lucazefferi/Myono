@@ -466,11 +466,10 @@ public class DashboardController {
                 .map(AthleteGoal::category)
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(AthleteGoal.Category.class)));
         boolean nothingChosenYet = chosen.isEmpty();
-        // Quale foto da' alla carta «In programma · oggi» una giornata di forza o di allenamento: Hyrox o CrossFit,
-        // se l'atleta li ha dichiarati (DayPlan.photo). Letto da qui e non dal frammento: e' un fatto dell'atleta.
-        model.addAttribute("trainingPhoto",
-                declaredGoals.contains(AthleteGoal.HYROX) ? "hyrox"
-                        : declaredGoals.contains(AthleteGoal.CROSSFIT) ? "crossfit" : null);
+        // Le foto di Hyrox e CrossFit della carta «In programma · oggi» sono pronte (DayPlan.photo, il foglio di stile
+        // e i file) ma NON collegate: manca la logica che dice quando una giornata e' Hyrox o CrossFit (Luca, 29/09:
+        // «per ora tieni le card pronte, poi quando implementeremo la logica le useremo»). Quando c'e', qui va
+        // l'attributo `trainingPhoto` ("hyrox" | "crossfit"), e nient'altro cambia.
         // Said on the page (gatherBanners): it is the one answer the coach cannot work around, so the
         // home asks for it rather than leaving the coach to guess.
         model.addAttribute("nothingChosenYet", nothingChosenYet);

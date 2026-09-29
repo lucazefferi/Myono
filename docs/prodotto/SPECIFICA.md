@@ -1097,8 +1097,8 @@ informativo senza vendor lock-in.
 > **[v4.53] (2026-09-29)** **«In programma · oggi» è la carta delle schede palestra**: occhiello, nome («Corsa ·
 > Ripetute») e «Dettagli» con la freccia, che apre la piega con i pezzi previsti e «Modifica, elimina o sposta
 > attività»; niente barre né bordi di colore. Ha la foto della disciplina a destra, nera che sfuma nel colore della
-> carta e sempre scura, anche nel tema chiaro: corsa, nuoto, e Hyrox o CrossFit per una seduta di forza o
-> allenamento di chi ha dichiarato quell'obiettivo (`docs/DECISIONI.md`, 2026-09-29 (2)).
+> carta e sempre scura, anche nel tema chiaro: corsa e nuoto; le foto di Hyrox e CrossFit sono pronte ma non
+> ancora collegate, in attesa della logica che le sceglie (`docs/DECISIONI.md`, 2026-09-29 (2)).
 > **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno": la settimana è a sette colonne dal
 > 21/09. E l'agenda è la schermata 03 del mock mobile: gli elenchi sono righe (gli allenamenti
 > registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Hybrx», le sedute fuori
