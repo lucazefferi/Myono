@@ -24376,6 +24376,11 @@ fianco, luce in alto a sinistra), dove ogni cosa è una tessera.
   `btn`), e la riga del costo è tolta con la sua chiave `nutrition.assessSoFar.cost`. Resta la riga del costo del
   pasto (`nutrition.log.cost`) dove si registra. Non c'è più scritto, sulla domanda, che spende un'interazione: è una
   scelta di Luca, e il tetto vero sta in `AiBudgetGuard`.
+- **«Registra un pasto» aperta non si sposta, cambia solo il segno** (Luca, 29/09, con lo screenshot: *«quando aperto la
+  scritta cambia spaziatura e si estende a sinistra, mantenere form e spaziatura fissi e cambiare solo + e - con + per inserire
+  e triangolo in alto per chiudere»*). A spostarla era il binario che ogni piega aperta si disegna (bordo a sinistra, titolo con
+  margine negativo): la tessera ha già il suo filo, e qui il binario è tolto. Il segno: «+» chiusa, triangolo in alto aperta
+  (`clip-path` sulla stessa scatola da venti). Fuori dalla home il «−» della piega resta com'era.
 
 ## 2026-09-29 (5) — Ogni tocco si sente, e le dodici prove rosse riscritte
 

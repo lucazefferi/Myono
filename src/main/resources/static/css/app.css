@@ -16074,7 +16074,7 @@ input.weight-sheet-field {
 .meal-log > summary::-webkit-details-marker { display: none; }
 .meal-log > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Venti di scatola, come i segni; le barre sono quelle del gruppo «Il "+" dentro a un cerchio: disegnato,
-   non scritto». Aperta, la barra verticale se ne va: il segno dice cosa fa toccarlo di nuovo. */
+   non scritto». Aperta, sulla home il segno diventa un triangolo in alto (piu' sotto); altrove la barra verticale se ne va. */
 .meal-log-plus { display: block; flex: 0 0 20px; width: 20px; height: 20px; color: var(--accent-text); }
 .meal-log[open] .meal-log-plus::after { display: none; }
 /* Il corpo: la riga, poi «Analizza foto» quando c'e' una foto, il come e il costo. Sotto, lo spazio per il
@@ -16766,7 +16766,11 @@ label.error-page-menu {
   letter-spacing: 1.1px;
   color: var(--on-accent);
 }
-.nutrition-actions > .meal-log[open] > summary { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 52px; padding: 0; }
+/* Aperta o chiusa la testata e' la stessa: stesso rientro, stesso passo, la scritta ferma dov'era (Luca, 29/09, con lo
+   screenshot: «quando aperto la scritta cambia spaziatura e si estende a sinistra»). Era il binario delle pieghe aperte
+   (bordo a sinistra e titolo con margine negativo) a spostarla: qui la tessera ha il suo filo e non ne vuole un secondo. */
+.nutrition-actions > .meal-log[open] { padding-left: 16px; border-left: 1px solid transparent; }
+.nutrition-actions > .meal-log[open] > summary { margin-left: 0; padding-left: 0; }
 /* Il velo dell'accento sulla testata, dall'angolo in alto a sinistra, come il mock. */
 .nutrition-today > .nutrition-head {
   background:
@@ -16805,6 +16809,15 @@ label.error-page-menu {
 .nutrition-row-go .ico { display: block; width: 18px; height: 18px; }
 
 .nutrition-actions > .meal-log .meal-log-plus { color: inherit; }
+/* Cambia solo il segno: «+» per inserire, un triangolo in alto per chiudere. Stessa scatola da venti, stesso posto. */
+.nutrition-actions > .meal-log[open] .meal-log-plus::before { display: none; }
+.nutrition-actions > .meal-log[open] .meal-log-plus::after {
+  display: block;
+  width: 14px;
+  height: 9px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
 /* Aperta, la tessera e' piena nell'accento e tutto quello che c'e' scritto dentro e' scuro: il testo, il
    segnaposto, il bordo del campo (Luca, 29/09, con lo screenshot: «testo e bordi del campo di testo devono essere
    neri»). Il rosa su rosa non si leggeva. Le stesse variabili che leggono i campi e le note, rimesse per questa tessera

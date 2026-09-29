@@ -240,4 +240,22 @@ class TheMealLogIsInTheMonitorTest {
         }
         return n;
     }
+
+    /**
+     * Aperta o chiusa, la tessera «Registra un pasto» tiene la scritta ferma e cambia solo il segno (Luca, 29/09, con lo
+     * screenshot: «quando aperto la scritta cambia spaziatura e si estende a sinistra»): il binario delle pieghe aperte
+     * (bordo e rientro a sinistra, titolo con margine negativo) la spostava. Il segno: «+» chiuso, triangolo in alto aperto.
+     */
+    @Test
+    @DisplayName("aperta, la testata non si sposta: niente binario, e il + diventa un triangolo in alto")
+    void theOpenSummaryStaysPut() throws IOException {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(css).contains(".nutrition-actions > .meal-log[open] { padding-left: 16px; border-left: 1px solid transparent; }")
+                .contains(".nutrition-actions > .meal-log[open] > summary { margin-left: 0; padding-left: 0; }");
+        int at = css.indexOf(".nutrition-actions > .meal-log[open] .meal-log-plus::after {");
+        assertThat(at).as("il triangolo").isPositive();
+        assertThat(css.substring(at, css.indexOf('}', at))).contains("display: block").contains("clip-path: polygon(50% 0");
+        assertThat(css).contains(".nutrition-actions > .meal-log[open] .meal-log-plus::before { display: none; }");
+    }
 }
