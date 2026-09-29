@@ -243,7 +243,8 @@ class ThePageComesBackWhereItWasTest {
         assertThat(striscia)
                 .as("mentre il collegamento che porta ALTROVE l'ancora la tiene: li' il ripristino"
                         + " non entra in gioco, ed e' l'unica cosa che posiziona chi arriva")
-                .contains("@{/planned(seduta=${first != null ? first.id() : null})} + '#settimana'");
+                .contains("@{/planned(seduta=${first.id()})} + '#settimana'")
+                .contains("@{/planned} + '#settimana'");
 
         assertThat(Files.readString(Path.of(
                         "src/main/java/app/hybrx/controller/PlannedSessionController.java"),

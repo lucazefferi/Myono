@@ -2,10 +2,10 @@ package app.hybrx.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -19,65 +19,88 @@ import app.hybrx.model.PlannedStatus;
 import app.hybrx.model.SportType;
 
 /**
- * La carta «In programma · oggi» di una corsa ha la sua foto, come quella delle schede palestra (Luca,
- * 29/09: <i>«la card di allenamento di corsa previsto oggi falla sulla falsariga di quella della palestra
- * allegata: immagine in bianco e nero a destra, nero che sfuma verso il colore della card»</i>; <i>«adatta le
- * informazioni alla card e l'immagine in modo che si veda che sto correndo»</i>). Solo la corsa: gli altri
- * sport non hanno una foto.
+ * La carta «In programma · oggi» e' quella delle schede palestra, con la foto della disciplina (Luca, 29/09:
+ * <i>«identica a schede palestra ma con immagine di corsa snella con sfondo nero che sfuma verso il colore della
+ * card, sempre scura»</i>; <i>«mettici solo "in programma oggi", "Corsa - ripetute" e il tasto "dettagli" con la
+ * freccia bassa accentata che apre le informazioni espandendo la card. E togli i bordini colorati»</i>), e le foto
+ * di Hyrox, CrossFit e nuoto. La corsa e il nuoto la portano dallo sport; Hyrox e CrossFit da un obiettivo
+ * dichiarato, e solo su una seduta di forza o di allenamento generico.
  */
 class TheRunCardHasItsPhotoTest {
 
     private static final LocalDate OGGI = LocalDate.of(2026, 9, 29);
+    private static final Path CSS_FILE = Path.of("src/main/resources/static/css/app.css");
 
-    private static PlannedSessionView run() {
-        return new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, OGGI, null, new BigDecimal("8.0"),
-                (short) 60, null, null, "Ripetute · 4×1.000 m @ 4:38", PlannedStatus.PLANNED, null, null);
+    private static PlannedSessionView session(SportType sport, String note) {
+        return new PlannedSessionView(UUID.randomUUID(), sport, OGGI, null, null, (short) 60, null, null, note,
+                PlannedStatus.PLANNED, null, null);
     }
 
-    private static PlannedSessionView gym() {
-        return new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, OGGI, null, null, (short) 45, null,
-                "Forza B", null, PlannedStatus.PLANNED, null, null);
+    private static String box(String declared, PlannedSessionView... sessions) {
+        Map<String, Object> model = new HashMap<>();
+        model.put("today", OGGI);
+        model.put("weekPlans", List.of(new DayPlan(OGGI, List.of(sessions))));
+        model.put("openDay", OGGI);
+        model.put("trainingPhoto", declared);
+        String plans = TemplatePages.view("fragments/week-strip :: plans", model);
+        return TemplatePages.element(plans, "<div class=\"card next-planned week-plan");
     }
 
-    private static String box(PlannedSessionView... sessions) {
-        String strip = TemplatePages.view("fragments/week-strip :: strip", Map.of(
-                "today", OGGI,
-                "weekPlans", List.of(new DayPlan(OGGI, List.of(sessions))),
-                "openDay", OGGI));
-        return TemplatePages.element(strip, "<div class=\"next-planned week-plan");
-    }
-
-    @Test
-    @DisplayName("una corsa porta week-plan-run, un altro sport no")
-    void onlyARunHasThePhoto() {
-        assertThat(box(run()).substring(0, box(run()).indexOf('>'))).contains("week-plan-run");
-        assertThat(box(gym()).substring(0, box(gym()).indexOf('>'))).doesNotContain("week-plan-run");
-        assertThat(box(gym(), run()).substring(0, box(gym(), run()).indexOf('>')))
-                .as("un giorno con una corsa fra le sedute ha la foto").contains("week-plan-run");
+    private static String opening(String box) {
+        return box.substring(0, box.indexOf('>'));
     }
 
     @Test
-    @DisplayName("occhiello e giorno in una testata sola, ogni pezzo previsto e' una tessera, la penna e' in tessera")
-    void theInformationFitsTheCard() {
-        String box = box(run());
-        assertThat(box).containsPattern("(?s)<span class=\"next-planned-head\">\\s*<span class=\"next-planned-eyebrow\".*?next-planned-when");
-        assertThat(box).contains("next-planned-plan is-main").contains("Ripetute");
-        assertThat(box).containsPattern("<a class=\"next-planned-edit orb-x\"");
-        assertThat(box).as("la scritta resta per chi legge con lo schermo").contains("sr-only");
+    @DisplayName("la foto viene dallo sport, e da un obiettivo dichiarato solo sulla forza")
+    void thePhotoFollowsTheDiscipline() {
+        assertThat(new DayPlan(OGGI, List.of(session(SportType.RUNNING, null))).photo(null)).isEqualTo("run");
+        assertThat(new DayPlan(OGGI, List.of(session(SportType.SWIMMING, null))).photo("hyrox")).isEqualTo("swim");
+        assertThat(new DayPlan(OGGI, List.of(session(SportType.STRENGTH, null))).photo("hyrox")).isEqualTo("hyrox");
+        assertThat(new DayPlan(OGGI, List.of(session(SportType.STRENGTH, null))).photo("crossfit"))
+                .isEqualTo("crossfit");
+        assertThat(new DayPlan(OGGI, List.of(session(SportType.STRENGTH, null))).photo(null))
+                .as("senza obiettivo dichiarato, la palestra non ha foto").isNull();
+        assertThat(new DayPlan(OGGI, List.of(session(SportType.WALKING, null))).photo("hyrox"))
+                .as("una camminata non e' Hyrox").isNull();
     }
 
     @Test
-    @DisplayName("la foto e' il file che il foglio di stile nomina, a destra, con la maschera che porta il nero nella carta")
-    void thePhotoIsThereAndItFadesIntoTheCard() throws Exception {
-        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"))
-                .replaceAll("(?s)/\\*.*?\\*/", "");
-        int rule = css.indexOf(".week-plan-run::before {");
+    @DisplayName("il titolo e' lo sport e il primo pezzo della nota")
+    void theHeadlineIsTheFirstPieceOfTheNote() {
+        assertThat(session(SportType.RUNNING, "Ripetute · 4×1.000 m @ 4:38").headline()).isEqualTo("Ripetute");
+        assertThat(session(SportType.RUNNING, "Lento").headline()).isEqualTo("Lento");
+        assertThat(session(SportType.RUNNING, null).headline()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("la carta porta data-photo, il titolo, «Dettagli» che apre la piega, e niente tessere colorate")
+    void theCardIsTheCompactOne() {
+        String box = box(null, session(SportType.RUNNING, "Ripetute · 4×1.000 m @ 4:38"));
+        assertThat(opening(box)).contains("data-photo=\"run\"");
+        assertThat(box).contains("next-planned-title").contains("Ripetute")
+                .containsPattern("(?s)<details class=\"next-planned-more\">\\s*<summary")
+                .contains("Dettagli");
+        assertThat(box).doesNotContain("is-main").doesNotContain("orb-x");
+        assertThat(opening(box(null, session(SportType.STRENGTH, "Forza B")))).doesNotContain("data-photo");
+        assertThat(opening(box("crossfit", session(SportType.STRENGTH, "Forza B")))).contains("data-photo=\"crossfit\"");
+    }
+
+    @Test
+    @DisplayName("ogni foto e' il file che il foglio di stile nomina, a destra, con la maschera, scura e leggera")
+    void thePhotosAreThereAndFadeIntoTheCard() throws Exception {
+        String css = Files.readString(CSS_FILE).replaceAll("(?s)/\\*.*?\\*/", "");
+        int rule = css.indexOf(".week-plan[data-photo]::before {");
         assertThat(rule).isPositive();
-        String body = css.substring(rule, css.indexOf('}', rule));
-        assertThat(body).contains("/img/home/corsa-oggi.webp").contains("right: 0").contains("mask-image")
+        assertThat(css.substring(rule, css.indexOf('}', rule))).contains("right: 0").contains("mask-image")
                 .contains("pointer-events: none").contains("z-index: -1");
-        Path file = Path.of("src/main/resources/static/img/home/corsa-oggi.webp");
-        assertThat(file).exists();
-        assertThat(Files.size(file)).as("una foto di sfondo pesa poco").isLessThan(60_000);
+        for (String photo : List.of("run:corsa", "swim:nuoto", "hyrox:hyrox", "crossfit:crossfit")) {
+            String key = photo.substring(0, photo.indexOf(':'));
+            String file = photo.substring(photo.indexOf(':') + 1) + "-oggi.webp";
+            assertThat(css).as("la regola di %s nomina il file", key)
+                    .contains(".week-plan[data-photo=\"" + key + "\"]::before { background-image: url('/img/home/" + file + "');");
+            Path path = Path.of("src/main/resources/static/img/home/" + file);
+            assertThat(path).exists();
+            assertThat(Files.size(path)).as("una foto di sfondo pesa poco").isLessThan(60_000);
+        }
     }
 }

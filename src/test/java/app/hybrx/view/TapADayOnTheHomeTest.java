@@ -184,14 +184,16 @@ class TapADayOnTheHomeTest {
     void theBoxLinksToTheWeeklyEditor() throws IOException {
         String page = withoutMarkupComments(read(STRIP));
         assertThat(page)
-                .containsPattern("<a class=\"next-planned-edit\\b")
+                .contains("<a class=\"next-planned-edit\"")
                 .contains("th:text=\"#{next.planned.edit}\"");
         // E porta la seduta con se': "deve aprirmi «la tua settimana» con l'attivita' di corsa
         // giovedi' aperta e modificabile". La prima del giorno, perche' quello che si tocca sulla
         // home e' la colonna - il riquadro parla della giornata.
         assertThat(page)
-                .contains("th:with=\"first=${plan.isEmpty()} ? null : ${plan.sessions()[0]}\"")
-                .contains("@{/planned(seduta=${first != null ? first.id() : null})} + '#settimana'");
+                .as("con delle sedute il collegamento porta la prima; un giorno vuoto non ne ha e va all'agenda")
+                .contains("th:with=\"first=${plan.sessions()[0]}\"")
+                .contains("@{/planned(seduta=${first.id()})} + '#settimana'")
+                .contains("@{/planned} + '#settimana'");
         assertThat(read(Path.of("src/main/resources/messages_it.properties")))
                 .contains("next.planned.edit=Modifica, elimina o sposta attività");
 

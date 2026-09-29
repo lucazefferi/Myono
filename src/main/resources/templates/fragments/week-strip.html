@@ -192,47 +192,86 @@
 */-->
 <th:block th:replace="~{fragments/week-strip :: nextDates}"></th:block>
 
-    <!--/*
-      ---------- e sotto, cosa c'e' in programma quel giorno ----------
+    
+</th:block>
 
-      Uno per ogni giorno della finestra - tre settimane, ventuno riquadri - e uno solo visibile. Non
-      sono ventuno riquadri disegnati per abbondanza: si scorre di una settimana e si tocca il mercoledi'
-      di quella, e una colonna che non apre niente e' un comando morto.
+<!--/*
+  ---------- e sotto, cosa c'e' in programma quel giorno ----------
 
-      RADIO E NON CASELLE, con un gruppo solo: la mutua esclusione sta dentro al tipo di controllo, e
-      aprirne uno chiude l'altro perche' il browser non sa fare altrimenti. E' la stessa scelta dei
-      pannelli delle sedute su /planned, per la stessa ragione.
+  Uno per ogni giorno della finestra - tre settimane, ventuno riquadri - e uno solo visibile. Non
+  sono ventuno riquadri disegnati per abbondanza: si scorre di una settimana e si tocca il mercoledi'
+  di quella, e una colonna che non apre niente e' un comando morto.
 
-      "+" E NON "~" nel foglio di stile: i riquadri sono tutti fratelli qui dentro, e "~" prende ogni
-      fratello successivo - aprirne uno aprirebbe anche tutti quelli dopo.
+  DAL 29/09 E' UNA CARTA A SE', FUORI DALLA CARTA DELLA SETTIMANA, e fatta come quella delle schede
+  palestra (Luca: «NO, la card che abbiamo per palestra e' piu' sicura e concentrata, mettici solo "in
+  programma oggi", "Corsa - ripetute" e il tasto "dettagli" con la freccia bassa accentata che apre le
+  informazioni piu' dettagliate espandendo la card»): l'occhiello, il nome grosso, e «Dettagli». Il resto
+  - i chilometri, la durata, il riscaldamento, le ripetute, il defaticamento, il collegamento all'agenda -
+  sta dentro la piega, che si apre espandendo la carta. Niente barre colorate ne' bordi di colore.
+  Con la foto, quando la giornata ne ha una (DayPlan.photo): la corsa, il nuoto, Hyrox, CrossFit.
 
-      QUELLO DI PARTENZA e' il giorno di cui la carta parlava gia': oggi se c'e' qualcosa, se no il
-      primo giorno che ne ha. Cosi' chi non tocca niente vede quello che vedeva prima.
-    */-->
-    <div class="week-plans" th:if="${weekPlans != null}">
-        <th:block th:each="plan : ${weekPlans}">
+  Sta dopo la carta della settimana e non dentro: l'etichetta di ogni colonna e il radio del suo riquadro si
+  legano per id, e per farlo non serve che siano nello stesso contenitore. I radio e i riquadri restano tutti
+  fratelli qui dentro, perche' il foglio di stile li apre con "+".
 
-            <input type="radio" name="week-open" class="week-plan-toggle"
-                   th:id="'wd-' + ${plan.key()}"
-                   th:checked="${openDay != null and openDay.equals(plan.day())}">
+  RADIO E NON CASELLE, con un gruppo solo: la mutua esclusione sta dentro al tipo di controllo, e
+  aprirne uno chiude l'altro perche' il browser non sa fare altrimenti. E' la stessa scelta dei
+  pannelli delle sedute su /planned, per la stessa ragione.
 
-            <!--/* LA CORSA HA LA SUA FOTO (Luca, 29/09: «la card di allenamento di corsa previsto oggi falla sulla
-                 falsariga di quella della palestra: immagine in b/n a dx, nero che sfuma verso il colore della
-                 card»): quando il giorno ha una corsa il riquadro porta `week-plan-run`, e il foglio di stile
-                 mette la foto a destra e le informazioni a sinistra. Gli altri sport non hanno una foto. */-->
-            <div class="next-planned week-plan"
-                 th:with="running=${plan.sessions().?[sportSuffix() == 'running'].size() > 0}"
-                 th:classappend="(${plan.isToday(today)} ? 'planned-is-today' : '') + (${running} ? ' week-plan-run' : '')">
-                <!--/* L'occhiello e il giorno in una testata sola, che non va a capo: «IN PROGRAMMA · OGGI». */-->
-                <span class="next-planned-head">
-                <span class="next-planned-eyebrow" th:text="#{next.planned.eyebrow}">Planned</span>
-                <span class="next-planned-when">
-                    <span th:if="${plan.nearnessKey(today) != null}"
-                          th:text="#{${plan.nearnessKey(today)}}">tomorrow</span>
-                    <span th:unless="${plan.nearnessKey(today) != null}"
-                          th:text="${plan.dayName(#locale)} + ' ' + ${plan.dayLabel()}">Thursday 14/08</span>
+  "+" E NON "~" nel foglio di stile: i riquadri sono tutti fratelli qui dentro, e "~" prende ogni
+  fratello successivo - aprirne uno aprirebbe anche tutti quelli dopo.
+
+  QUELLO DI PARTENZA e' il giorno di cui la carta parlava gia': oggi se c'e' qualcosa, se no il
+  primo giorno che ne ha. Cosi' chi non tocca niente vede quello che vedeva prima.
+*/-->
+<th:block th:fragment="plans">
+<div class="week-plans" th:if="${weekPlans != null}">
+    <th:block th:each="plan : ${weekPlans}">
+
+        <input type="radio" name="week-open" class="week-plan-toggle"
+               th:id="'wd-' + ${plan.key()}"
+               th:checked="${openDay != null and openDay.equals(plan.day())}">
+
+        <!--/* La foto: `data-photo` dice (run, swim, hyrox, crossfit) al foglio di stile quale.
+             Un giorno senza foto e' la stessa carta senza la foto. */-->
+        <div class="card next-planned week-plan"
+             th:with="photo=${plan.photo(trainingPhoto)}"
+             th:attr="data-photo=${photo}">
+
+            <div class="card-head">
+                <!--/* L'occhiello e il giorno in una riga sola, che non va a capo: «IN PROGRAMMA · OGGI». */-->
+                <span class="card-eyebrow next-planned-head">
+                    <span class="next-planned-eyebrow" th:text="#{next.planned.eyebrow}">Planned</span>
+                    <span class="next-planned-when">
+                        <span th:if="${plan.nearnessKey(today) != null}"
+                              th:text="#{${plan.nearnessKey(today)}}">tomorrow</span>
+                        <span th:unless="${plan.nearnessKey(today) != null}"
+                              th:text="${plan.dayName(#locale)} + ' ' + ${plan.dayLabel()}">Thursday 14/08</span>
+                    </span>
                 </span>
-                </span>
+                <!--/* Il nome, grosso come «Schede palestra»: la disciplina e, per la corsa, di che seduta si
+                     tratta - «Corsa · Ripetute». Piu' sedute nello stesso giorno, una dopo l'altra. Un giorno senza
+                     niente lo dice, invece di aprire un riquadro vuoto: una colonna che si tocca e non risponde
+                     si legge come un guasto, non come "niente da fare". */-->
+                <h3 class="next-planned-title" th:unless="${plan.isEmpty()}">
+                    <th:block th:each="booked, each : ${plan.sessions()}"><th:block th:if="${!each.first}"> / </th:block><span
+                        th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span><th:block
+                        th:if="${booked.headline() != ''}"> · <span th:text="${booked.headline()}">Ripetute</span></th:block></th:block>
+                </h3>
+                <h3 class="next-planned-title" th:if="${plan.isEmpty()}"
+                    th:text="#{next.planned.nothing}">Nothing planned.</h3>
+            </div>
+
+            <!--/* Il collegamento all'agenda: con un giorno vuoto sta subito sotto il nome, perche' non c'e' nessuna
+                 piega da aprire. */-->
+            <a class="next-planned-edit" th:if="${plan.isEmpty()}"
+               th:href="@{/planned} + '#settimana'" th:text="#{next.planned.edit}">Move or change it</a>
+
+            <details class="next-planned-more" th:unless="${plan.isEmpty()}">
+                <summary th:attr="aria-label=#{next.planned.details}">
+                    <span class="next-planned-more-label" th:text="#{next.planned.details}">Details</span>
+                    <span class="session-detail-mark" aria-hidden="true"></span>
+                </summary>
 
                 <!--/* Una riga per seduta, con la propria ora accanto: l'ora in cima, accanto al
                      giorno, con due sedute dichiarerebbe l'orario della prima sopra tutte e due.
@@ -261,20 +300,13 @@
                          ripetute": gli 8 sono il totale, e il totale si dice di cosa e' fatto - nel
                          verso in cui si corre, una riga per pezzo, perche' su una riga sola a 360 di
                          larghezza andava a capo. */-->
-                    <!--/* Ogni pezzo e' una tessera con la sua barra a sinistra: il riscaldamento e il
-                         defaticamento nel secondo colore, quello che si corre davvero nell'accento. */-->
-                    <span class="next-planned-plan is-easy" th:if="${booked.hasSplit()}"
+                    <span class="next-planned-plan" th:if="${booked.hasSplit()}"
                           th:text="#{planned.warmUp(${booked.warmUpKmLabel(#locale)})}">2 km warm-up</span>
-                    <span class="next-planned-plan is-main" th:if="${booked.hasNote()}"
+                    <span class="next-planned-plan" th:if="${booked.hasNote()}"
                           th:text="${booked.note()}">Fondo lento · 5 km @ 5:55</span>
-                    <span class="next-planned-plan is-easy" th:if="${booked.hasSplit()}"
+                    <span class="next-planned-plan" th:if="${booked.hasSplit()}"
                           th:text="#{planned.coolDown(${booked.warmUpKmLabel(#locale)})}">2 km cool-down</span>
                 </th:block>
-
-                <!--/* Un giorno senza niente lo dice, invece di aprire un riquadro vuoto: una colonna
-                     che si tocca e non risponde si legge come un guasto, non come "niente da fare". */-->
-                <span class="next-planned-what" th:if="${plan.isEmpty()}"
-                      th:text="#{next.planned.nothing}">Nothing planned.</span>
 
                 <!--/*
                   "Un link «modifica, elimina o sposta attivita'» che rimanda alla programmazione
@@ -292,23 +324,16 @@
                   colonna, non una sagoma dentro di essa, quindi il riquadro parla della giornata e il
                   collegamento apre da dove si comincia a guardarla. Le altre sono a un tocco, nella
                   stessa griglia.
-
-                  Niente parametro su un giorno vuoto: il collegamento resta e porta alla griglia, che
-                  e' dove si programma - ma non finge di aprire una seduta che non c'e'.
                 */-->
-                <!--/* Dal 29/09 e' la tessera con la penna in alto a destra, come nel mock, e non una riga in
-                     fondo; la scritta resta per chi legge con lo schermo (sr-only) e per il collegamento. */-->
-                <a class="next-planned-edit orb-x"
-                   th:with="first=${plan.isEmpty()} ? null : ${plan.sessions()[0]}"
-                   th:href="@{/planned(seduta=${first != null ? first.id() : null})} + '#settimana'">
-                    <span th:replace="~{fragments/icons :: icon('edit')}"></span>
-                    <span class="sr-only" th:text="#{next.planned.edit}">Move or change it</span>
-                </a>
-            </div>
+                <a class="next-planned-edit"
+                   th:with="first=${plan.sessions()[0]}"
+                   th:href="@{/planned(seduta=${first.id()})} + '#settimana'"
+                   th:text="#{next.planned.edit}">Move or change it</a>
+            </details>
+        </div>
 
-        </th:block>
-    </div>
-
+    </th:block>
+</div>
 </th:block>
 
 <!--/*

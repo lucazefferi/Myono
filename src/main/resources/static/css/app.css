@@ -8975,22 +8975,8 @@ input, select, textarea { color-scheme: inherit; }
 .planned-field { display: block; flex: 1 1 130px; min-width: 130px; }
 .planned-field input, .planned-field select { width: 100%; }
 
-/*
-  ---------- today has an edge ----------
-
-  A 3px bar down the left of the dashboard's next-session card when that session is today: the
-  cheapest possible answer to "which of these is the one I have to do now" - the eye finds a coloured
-  edge before it reads a single date. The badge saying "oggi" stays, so nothing here is colour on its
-  own carrying meaning. The bar joins the border the card already has, so only the left edge changes
-  weight. (The agenda's list had the same bar until the 26/09; today is never in that list now - it
-  is in the week grid, whose column is lit.)
-*/
-.next-planned.planned-is-today {
-  border-left-width: 3px;
-  border-left-color: var(--accent-text);
-  padding-left: 12px;
-}
-
+/* Il giorno di oggi non ha piu' un bordo di colore sulla carta «In programma» (Luca, 29/09: «togli i bordini vari
+   colorati»): la dice l'occhiello, «In programma · oggi», e la colonna accesa nella striscia. */
 /* The day line. The weekday carries the weight; the date and the hour are its detail. */
 .planned-when { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 .planned-day {
@@ -9034,32 +9020,7 @@ input, select, textarea { color-scheme: inherit; }
   the same question. A link rather than a card of its own - the agenda is where anything is done
   about it.
 */
-.next-planned {
-  display: block;
-  text-decoration: none;
-  padding: 12px 14px;
-  /* Dodici sopra e non zero: qui sopra c'e' il verdetto della settimana, che e' un riquadro con un
-     bordo suo, e i due si toccavano - due scatole attaccate si leggono come una scatola sola divisa
-     male. Sotto ce n'erano gia' quattordici e restano: e' lo stesso stacco, adesso da tutt'e due i
-     lati. */
-  margin-top: 12px;
-  margin-bottom: 14px;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  /* METALLO VELATO (27/09, Luca: "Pannelli del giorno velato di metallo"). Un riquadro che non si
-     preme - e' il pannello che il giorno della settimana apre - quindi la faccia di metallo delle carte,
-     con sopra la velatura dell'accento che aveva da sola fino ad allora: il metallo si vede sotto il
-     velo, e il colore resta quello del giorno scelto. Il filo di luce in alto e a sinistra, il fianco
-     dei riquadri da due e l'ombra corta di una casella, in basso a destra come le altre.
-     --solid e' la faccia della carta su cui poggia: il velo e' trasparente, e la lastra sotto e' della
-     stessa materia della carta. Le righe grigie dentro sono --mut e non --mut2 (sotto,
-     .next-planned-what): la fascia di luce cade proprio su di loro. */
-  --solid: var(--surface);
-  background:
-    linear-gradient(color-mix(in srgb, var(--accent) 8%, transparent), color-mix(in srgb, var(--accent) 8%, transparent)),
-    var(--metal-face);
-  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
-}
+.next-planned { display: block; text-decoration: none; }
 .next-planned-eyebrow {
   display: block;
   font-family: var(--cond);
@@ -9122,7 +9083,7 @@ input, select, textarea { color-scheme: inherit; }
    Il radio e' fuori schermo e non "hidden": hidden lo toglierebbe dall'ordine di tabulazione, e con
    lui il solo modo di aprire un giorno da tastiera. */
 .week-plan-toggle { position: absolute; left: -9999px; }
-.week-plan { display: none; position: relative; }
+.week-plan { display: none; position: relative; isolation: isolate; }
 .week-plan-toggle:checked + .week-plan { display: block; }
 .week-plan-toggle:focus-visible + .week-plan {
   outline: 2px solid var(--accent);
@@ -16398,23 +16359,44 @@ label.error-page-menu {
   `justify-content: center` la mette in mezzo alla carta invece di lasciarla appesa a sinistra;
   con i numeri, la colonna dei numeri prende tutto il resto e il centrare non sposta niente.
 */
+/* DAL 29/09 UN BENTO (Luca: «redesign completo della home basandoti su questo screen stile bento box, aggiungi
+   2px di spessore alle card, illuminazione e ombreggiatura correnti, luce alto sx»): l'anello e i numeri sono
+   tessere una accanto all'altra, alte uguale, con lo stesso fianco da due e la stessa luce. L'anello ha la sua
+   meta' e le sue parole dentro; senza numeri (un account nuovo) resta l'unica tessera, e prende tutta la riga. */
 .condition-card .readiness {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  gap: 20px;
+  gap: 12px;
 }
 .readiness-left {
-  flex: 0 0 auto;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 11px 8px 12px;
 }
 .condition-card .gauge-hero { width: min(132px, 36vw); height: min(132px, 36vw); }
 .condition-card .gauge-hero .gauge-score { font-size: clamp(26px, 8.4vw, 32px); }
 .condition-card .gauge-hero .gauge-outof { font-size: 12px; }
-.readiness-left .readiness-text { align-items: center; text-align: center; margin-top: 10px; gap: 2px; }
-.readiness-left .gauge-caption { font-size: 9.5px; letter-spacing: 1.2px; white-space: nowrap; }
+/* Le parole dell'anello si dispongono da sole nella tessera: la parola che dice cosa misura in alto a sinistra,
+   come l'etichetta di ogni altra tessera; l'anello al centro dello spazio che resta; lo stato e la porta del
+   check-up in basso. */
+.readiness-left .readiness-text { display: contents; }
+.readiness-left .gauge-caption {
+  order: -1;
+  align-self: flex-start;
+  margin: 0 0 4px 4px;
+  font-size: 9.5px;
+  letter-spacing: .8px;
+  white-space: nowrap;
+}
+.readiness-left .gauge-hero { margin: auto 0; }
+.readiness-left .readiness-state { margin-top: 6px; }
 .readiness-left .gauge-state { font-size: 13px; }
 .readiness-left .readiness-state > summary { justify-content: center; }
 
@@ -16437,17 +16419,22 @@ label.error-page-menu {
   grid-row: auto;
   grid-column: 1 / -1;
   padding: 9px 11px 10px;
-  /* La luce delle schede e' quella del mock (docs/lavoro/mock-mobile/condizione/), non la faccia di
-     metallo delle altre caselle: in produzione quella le faceva piu' chiare, e la foto ci si lavava
-     sopra (Luca, 28/09: «correggi illuminazione in queste card, rendila identica a questa»). Il fondo
-     scuro della carta al 80%, una sfocatura leggera di quello che c'e' dietro, il fianco da un pixel. */
+}
+/* IL MATERIALE DEL BENTO, uno solo per l'anello e per le tessere dei numeri.
+   La luce e' quella del mock (docs/lavoro/mock-mobile/condizione/), non la faccia di metallo delle altre caselle:
+   in produzione quella le faceva piu' chiare, e la foto ci si lavava sopra (Luca, 28/09: «correggi illuminazione
+   in queste card, rendila identica a questa»). Il fondo scuro della carta all'80%, una sfocatura leggera di quello
+   che c'e' dietro. Il fianco e' da DUE punti, con il filo di luce in alto a sinistra e l'ombra corta in basso a
+   destra (Luca, 29/09: «aggiungi 2px di spessore alle card, luce alto sx»): era da uno. */
+.bento-tile,
+.condition-numbers .tile {
   --solid: var(--surface-2);
-  border-color: var(--line-soft);
-  border-radius: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
   background: color-mix(in srgb, var(--surface-2) 80%, transparent);
   -webkit-backdrop-filter: blur(1.5px);
   backdrop-filter: blur(1.5px);
-  box-shadow: var(--edge-lit), var(--lift-edge-1), var(--shadow-tile);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
 .condition-numbers .tile-small { grid-column: auto; padding: 7px 9px; }
 /* Passi e sonno alti uguale, affiancati (Luca, 28/09): la fila si allinea alla piu' alta, e la data sotto
@@ -16481,12 +16468,10 @@ label.error-page-menu {
    colore di una foto stilizzata non andavano bene. In chiaro la foto si moltiplica sul fondo, cosi'
    il bianco della foto non copre la scheda. Un livello sotto al contenuto (isolation sulla scheda), e
    il dito non lo trova. */
-.condition-card { isolation: isolate; }
-.condition-card::before {
+.readiness-left::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 300px;
+  inset: 0;
   z-index: -1;
   border-radius: inherit;
   background: url('/img/home/condizione-pista.webp') center / cover no-repeat;
@@ -16511,7 +16496,7 @@ label.error-page-menu {
 }
 .tile-photo-run::before { background-image: url('/img/home/condizione-corsa.webp'); }
 .tile-photo-sprint::before { background-image: url('/img/home/condizione-scatto.webp'); }
-:root[data-theme="light"] .condition-card::before { opacity: .08; mix-blend-mode: multiply; }
+:root[data-theme="light"] .readiness-left::before { opacity: .08; mix-blend-mode: multiply; }
 :root[data-theme="light"] .tile-photo::before { opacity: .10; mix-blend-mode: multiply; }
 
 /* «SCHEDE PALESTRA» CON LA SUA FOTO, nella meta' destra della carta (Luca, 28/09: «nella metà dx della
@@ -16647,6 +16632,13 @@ label.error-page-menu {
   padding: 0 4px; margin: 0 0 0 -5px; }
 /* L'avviso del carico, dal 28/09 sotto l'anello: allineato a sinistra come era in «I tuoi numeri». */
 .condition-card > .alert { text-align: left; margin-top: 12px; }
+/* Quello che segue l'anello e i numeri sta sulla pagina, non dentro una carta: la nota della stima, l'allenamento
+   aperto, la lettura del coach e la frase di riserva prendono lo stacco del bento (12) e perdono quello che
+   avevano da piede di una carta - il filo sopra e il rientro (.box-comment). */
+.condition-card > .load-estimate-note,
+.condition-card > .readiness-note { margin: 12px 4px 0; }
+.condition-card > .running-workout { margin-top: 12px; }
+.condition-card > .box-comment { margin-top: 12px; padding-top: 0; border-top: 0; }
 /* «Bruciate in allenamento» su una riga (Luca, 28/09: «rimane uguale su una riga»): nella colonna dei
    numeri a 390 la scheda e' larga 168, e la voce alla misura di sempre ne chiedeva 164 piu' i margini.
    Le due voci delle schede con la foto un filo piu' strette, uguali fra loro; */
@@ -16665,48 +16657,60 @@ label.error-page-menu {
 .condition-numbers .tiles-twin { grid-template-rows: 1fr 1fr; }
 .condition-numbers .tiles-twin > .tile-wide { align-self: stretch; }
 
-
-
-/* ---------- «IN PROGRAMMA · OGGI» COME UNA TESSERA DEL BENTO (Luca, 29/09) ----------
-   La penna sta in alto a destra, in una tessera come le altre X e penne (.orb-x): «Modifica, elimina o sposta»
-   restava una riga in fondo, e nel mock e' un segno accanto al titolo. Gli occhielli le lasciano il posto. Ogni
-   pezzo previsto - riscaldamento, ripetute, defaticamento - e' una tessera con la sua barra a sinistra.
-   E il nome della disciplina e' il titolo: «Corsa» grande, e il resto della riga piu' quieto. */
-.week-plan .next-planned-edit {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  margin: 0;
-  z-index: 1;
-  color: var(--accent-text);
-}
-/* «IN PROGRAMMA · OGGI» su una riga sola, come nel mock: l'occhiello e il giorno con lo stesso carattere. */
+/* ---------- «IN PROGRAMMA · OGGI», COME LA CARTA DELLE SCHEDE PALESTRA (Luca, 29/09) ----------
+   «NO, la card che abbiamo per palestra e' piu' sicura e concentrata: mettici solo "in programma oggi", "Corsa -
+   ripetute" e il tasto "dettagli" con la freccia bassa accentata che apre le informazioni piu' dettagliate
+   espandendo la card. E togli i bordini vari colorati. Deve essere identica a schede palestra ma con l'immagine
+   di corsa snella, sfondo nero che sfuma verso il colore della card - sempre scura.»
+   Quindi: una carta (.card, la faccia e il fianco di tutte), l'occhiello grigio, il nome grosso e in alto a destra
+   «Dettagli» con la freccia nell'accento; tutto il resto sta nella piega, che espande la carta. Nessuna barra e
+   nessun bordo di colore. La foto e' quella della disciplina (data-photo), a destra, con la stessa maschera. */
+/* L'occhiello e il giorno su una riga: grigio come «PIANO DI ALLENAMENTO», e non a capo. */
+.week-plan .next-planned-head { white-space: nowrap; }
 .week-plan .next-planned-eyebrow,
 .week-plan .next-planned-when {
   display: inline;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+.week-plan .next-planned-when::before { content: "\00b7\00a0"; }
+.week-plan .next-planned-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  line-height: 1.2;
+}
+.week-plan .next-planned-title > * { font-weight: inherit; }
+/* «Dettagli» + la freccia, in alto a destra come il conteggio e la freccia delle schede. Assoluto: la piega, chiusa,
+   non occupa niente, e aperta lascia il pulsante dov'e' e il contenuto scorre sotto il titolo. */
+.week-plan .next-planned-more > summary {
+  position: absolute;
+  top: 20px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: -12px -8px 0 0;
+  padding: 12px 8px 0 12px;
+  cursor: pointer;
+  list-style: none;
   font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 1.5px;
+  font-size: 12.5px;
+  letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--accent-text);
 }
-.week-plan .next-planned-when::before { content: "\00b7\00a0"; }
-/* La testata non va a capo: sulla corsa la colonna delle informazioni e' meta' carta, e «IN PROGRAMMA · OGGI»
-   esce un poco sulla foto, dove in alto c'e' solo il nero. Un contenitore solo, perche' fra i due pezzi ci
-   sarebbe altrimenti un punto in cui andare a capo. */
-.week-plan .next-planned-head { display: block; white-space: nowrap; }
-.week-plan .next-planned-what:first-of-type { margin-top: 8px; }
-/* Il nome sulla sua riga, e sotto i numeri («8 km in tutto · 60 min»): in mezza carta un titolo e due numeri
-   insieme mandavano a capo l'ultimo, «60 min» da solo. */
-.week-plan-run .next-planned-what > :first-child { flex: 0 0 100%; }
-.week-plan .next-planned-what > :first-child {
-  font-family: var(--sans);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--ink);
-}
+.week-plan .next-planned-more > summary::-webkit-details-marker { display: none; }
+.week-plan .next-planned-more[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
+.week-plan .next-planned-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Dentro la piega: le righe di quello che e' previsto, neutre. Una riga per pezzo, senza barra di colore. */
+.week-plan .next-planned-more { margin-top: 12px; }
+.week-plan .next-planned-what { color: var(--mut); }
+.week-plan .next-planned-what:first-of-type { margin-top: 0; }
 .week-plan .next-planned-plan {
   margin-top: 6px;
   padding: 8px 12px;
@@ -16715,29 +16719,52 @@ label.error-page-menu {
   line-height: 1.35;
   color: var(--ink);
   background: color-mix(in srgb, var(--field) 88%, transparent);
-  border-left: 3px solid var(--accent-2);
 }
-.week-plan .next-planned-plan.is-main { border-left-color: var(--accent); }
+.week-plan .next-planned-edit { display: inline-block; margin-top: 10px; }
+.week-plan > .next-planned-edit { margin-top: 8px; }
 
-/* LA CORSA HA LA SUA FOTO, come la carta delle schede palestra (Luca, 29/09: «immagine in bianco e nero a
-   destra, nero che sfuma verso il colore della card»; «adatta le informazioni alla card e l'immagine in modo
-   che si veda che sto correndo»). Le informazioni stanno nella meta' sinistra, la figura intera - dalla testa
-   alle scarpe, con le gambe in movimento - a destra: e' un ritaglio alto, con il fondo scurito e il bordo
-   sinistro gia' sfumato in trasparenza nel file (static/img/home/corsa-oggi.webp); la maschera aggiunge il resto,
-   cosi' il nero entra nel colore della carta senza uno stacco. Sotto al contenuto (isolation), e il dito non la
-   trova. In chiaro resta in trasparenza sul bianco, un'ombra della figura, come nella carta delle schede. */
-.week-plan-run { isolation: isolate; overflow: hidden; min-height: 208px; padding-right: 46%; }
-.week-plan-run::before {
+/* LA FOTO: come #plan-card::before - a destra, alta quanto la carta chiusa e non di piu' (aperta la piega la carta
+   cresce di tutte le righe, e una foto «cover» si ingrandirebbe con lei), il nero che entra nel colore della carta
+   lungo quasi tutta la sua larghezza. Sempre scura, in tutti e due i temi: e' il nero della foto che dice cos'e'. */
+.week-plan[data-photo]::before {
   content: "";
   position: absolute;
   top: 0;
   right: 0;
-  bottom: 0;
-  width: 58%;
+  width: 60%;
+  height: min(100%, 170px);
   z-index: -1;
-  background: url('/img/home/corsa-oggi.webp') right bottom / auto 100% no-repeat;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, rgba(0,0,0,.35) 24%, #000 52%);
-  mask-image: linear-gradient(to right, transparent 0, rgba(0,0,0,.35) 24%, #000 52%);
+  border-radius: 0 var(--r) 0 0;
+  background: center right / cover no-repeat;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, rgba(0,0,0,.08) 12%, rgba(0,0,0,.35) 30%, rgba(0,0,0,.7) 48%, #000 66%),
+    linear-gradient(to bottom, #000 65%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0, rgba(0,0,0,.08) 12%, rgba(0,0,0,.35) 30%, rgba(0,0,0,.7) 48%, #000 66%),
+    linear-gradient(to bottom, #000 65%, transparent);
+  mask-composite: intersect;
   pointer-events: none;
 }
-:root[data-theme="light"] .week-plan-run::before { opacity: .32; mix-blend-mode: multiply; }
+/* Nel tema chiaro la carta con la foto resta SCURA (Luca: «deve essere sempre scura»): un nero che sfuma nel bianco e'
+   una nebbia grigia, e «Dettagli» finiva sopra la foto. Le stesse tinte del tema scuro, solo su questa carta. */
+:root[data-theme="light"] .week-plan[data-photo] {
+  --surface: #131b2a;
+  --ink: #f2f3f7;
+  --ink-2: #dcdfe7;
+  --mut: #a8acba;
+  --line-soft: rgba(255, 255, 255, .06);
+  --field: rgba(255, 255, 255, .03);
+  --accent-text: var(--accent);
+  --mut2: #8b8f9c;
+  --accent-ink: color-mix(in srgb, var(--accent) 55%, white);
+  color: var(--ink);
+}
+:root[data-theme="light"] .week-plan[data-photo] .next-planned-edit,
+:root[data-theme="light"] .week-plan[data-photo] .next-planned-eyebrow {
+  color: color-mix(in srgb, var(--accent-text) 60%, #fff);
+}
+.week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-oggi.webp'); }
+.week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-oggi.webp'); }
+.week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-oggi.webp'); }
+.week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-oggi.webp'); }

@@ -152,6 +152,10 @@
 
     <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
 
+    <!--/* «In programma · oggi» e gli altri giorni: una carta a se', sotto quella della settimana (Luca, 29/09).
+         I radio e i riquadri stanno insieme qui; le colonne che li aprono, nella carta sopra, si legano per id. */-->
+    <th:block th:replace="~{fragments/week-strip :: plans}"></th:block>
+
     <!--/* "Perche' hai saltato?" - il giorno dopo una seduta non fatta, e solo allora. La condizione
          sta dentro il frammento su un th:block, non qui sullo stesso tag del th:replace: th:replace
          ha precedenza 100 e th:if 300, quindi sulla stessa etichetta l'inclusione avviene comunque

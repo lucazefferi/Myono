@@ -153,7 +153,7 @@ class OneDayOnePillTest {
 
         assertThat(card)
                 .as("un riquadro per giorno, e il giorno e' scritto una volta sola in cima")
-                .contains("<div class=\"next-planned week-plan\"")
+                .contains("<div class=\"card next-planned week-plan\"")
                 .contains("${plan.nearnessKey(today)}")
                 .contains("${plan.dayName(#locale)} + ' ' + ${plan.dayLabel()}");
         // Il ciclo sta su un th:block che non emette un tag suo: da quando ogni seduta porta anche

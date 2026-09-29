@@ -36,7 +36,10 @@
   starts at twelve o'clock. The offset travels as an SVG presentation
   attribute, not a style attribute, which is what lets it survive our CSP.
 */-->
-<section class="card condition-card" id="load">
+<!--/* Dal 29/09 il contenitore NON e' una carta: e' la griglia del bento (Luca: «redesign completo della home
+     basandoti su questo screen stile bento box»). L'anello e i due numeri sono tessere una accanto all'altra,
+     e quello che segue - la lettura, l'allenamento aperto, il coach - sta sulla pagina, ognuno nella sua. */-->
+<section class="condition-card" id="load">
 
     <!--/*
       L'anello c'e' sempre, anche a vuoto.
@@ -60,7 +63,7 @@
       creato - l'anello resta al centro della carta e non appeso a sinistra di uno spazio vuoto.
     */-->
     <div class="readiness">
-      <div class="readiness-left">
+      <div class="readiness-left bento-tile">
         <!--/* data-when-seen: il disegno dell'arco, la scintilla e il battito cominciano quando
              l'anello e' inquadrato. "Tutte le animazioni devono partire quando vengono inquadrate,
              non devono mai partire fuori schermo": qui di solito lo e' gia', ma chi rientra su un

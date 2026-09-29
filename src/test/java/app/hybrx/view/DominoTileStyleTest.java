@@ -293,34 +293,34 @@ class DominoTileStyleTest {
     }
 
     /**
-     * Il pannello del giorno, sotto la settimana della home: metallo come le carte, con la velatura
-     * dell'accento sopra, il filo di luce e il fianco da due. Luca, 27/09: <i>«Pannelli del giorno
-     * velato di metallo»</i>; fino ad allora era la sola velatura su trasparente, con il fianco e senza il
-     * filo. E le righe grigie dentro sono {@code --mut} e non {@code --mut2}: sotto la fascia di luce
-     * «Corsa 9 km 50 min» scendeva da 4,51 a 4,3 a 1 (tiffany e ice, scuro).
+     * Il pannello del giorno, sotto la settimana della home, e' una carta come quella delle schede palestra
+     * (Luca, 29/09: <i>«identica a schede palestra»</i>, <i>«togli i bordini vari colorati»</i>): la faccia e il
+     * fianco di tutte, e nessuna velatura dell'accento. Fino al 28/09 era metallo velato (27/09, <i>«Pannelli del
+     * giorno velato di metallo»</i>): la velatura e' la cosa che il 29/09 e' stata tolta. Le righe grigie dentro
+     * restano {@code --mut}, non {@code --mut2}.
      */
     @Test
-    @DisplayName("il pannello del giorno è metallo velato dell'accento, con il filo e il fianco da due, nei due temi")
-    void theDayPanelIsVeiledMetal() throws IOException {
+    @DisplayName("il pannello del giorno e' una carta: faccia di metallo, filo e fianco da due, senza velatura, nei due temi")
+    void theDayPanelIsACard() throws IOException {
         Cascade dark = Cascade.app();
         Cascade light = ButtonDominoStyleTest.light();
-        List<Cascade.El> pannello = Cascade.chain("html", "body", "main.app-shell", "section#next.card.next-workout",
-                "div.week-plans", "div.next-planned.week-plan");
-        List<Cascade.El> righe = Cascade.chain("html", "body", "main.app-shell", "section#next.card.next-workout",
-                "div.week-plans", "div.next-planned.week-plan", "span.next-planned-what");
+        List<Cascade.El> pannello = Cascade.chain("html", "body", "main.app-shell", "div.week-plans",
+                "div.card.next-planned.week-plan");
+        List<Cascade.El> righe = Cascade.chain("html", "body", "main.app-shell", "div.week-plans",
+                "div.card.next-planned.week-plan", "span.next-planned-what");
         for (boolean chiaro : new boolean[] {false, true}) {
             Cascade sheet = chiaro ? light : dark;
             List<Cascade.El> chain = chiaro ? ButtonDominoStyleTest.inLight(pannello) : pannello;
             String dove = chiaro ? "in chiaro" : "in scuro";
 
             String fondo = sheet.winner(chain, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " ");
-            List<String> strati = strati(fondo);
-            assertThat(strati).as("la velatura sopra e il metallo sotto, %s: «%s»", dove, fondo).hasSize(2);
-            assertThat(strati.get(0)).as("la velatura dell'accento, %s", dove)
-                    .startsWith("linear-gradient(color-mix(in srgb, var(--accent)");
-            assertThat(strati.get(1)).as("il metallo delle carte, %s", dove).isEqualTo("var(--metal-face)");
+            List<Cascade.El> carta = chiaro ? ButtonDominoStyleTest.inLight(
+                    Cascade.chain("html", "body", "main.app-shell", "section.card")) : Cascade.chain("html", "body",
+                    "main.app-shell", "section.card");
+            assertThat(fondo).as("la faccia delle carte, identica, senza una velatura sua, %s", dove)
+                    .isEqualTo(sheet.winner(carta, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " "));
             assertThat(sheet.winner(chain, "box-shadow", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
-                    .as("il filo di luce, il fianco da due e l'ombra corta, %s", dove)
+                    .as("il filo di luce, il fianco da due e l'ombra, %s", dove)
                     .startsWith("var(--edge-lit), var(--lift-edge),")
                     .doesNotContain("--button-");
             assertThat(sheet.winner(chiaro ? ButtonDominoStyleTest.inLight(righe) : righe, "color",

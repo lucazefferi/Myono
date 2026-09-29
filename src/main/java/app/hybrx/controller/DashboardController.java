@@ -461,10 +461,16 @@ public class DashboardController {
         // already in use is ever hidden" stayed the rule. What remains is the one thing the page does
         // with the answer: a banner that asks for goals when there are none (26/09, taglio 6, D10 -
         // this comment, and the sentence on the goals page, still promised the sections).
-        Set<AthleteGoal.Category> chosen = users.getGoals(user.id()).stream()
+        var declaredGoals = users.getGoals(user.id());
+        Set<AthleteGoal.Category> chosen = declaredGoals.stream()
                 .map(AthleteGoal::category)
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(AthleteGoal.Category.class)));
         boolean nothingChosenYet = chosen.isEmpty();
+        // Quale foto da' alla carta «In programma · oggi» una giornata di forza o di allenamento: Hyrox o CrossFit,
+        // se l'atleta li ha dichiarati (DayPlan.photo). Letto da qui e non dal frammento: e' un fatto dell'atleta.
+        model.addAttribute("trainingPhoto",
+                declaredGoals.contains(AthleteGoal.HYROX) ? "hyrox"
+                        : declaredGoals.contains(AthleteGoal.CROSSFIT) ? "crossfit" : null);
         // Said on the page (gatherBanners): it is the one answer the coach cannot work around, so the
         // home asks for it rather than leaving the coach to guess.
         model.addAttribute("nothingChosenYet", nothingChosenYet);

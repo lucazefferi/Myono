@@ -134,6 +134,23 @@ public record PlannedSessionView(
     }
 
     /**
+     * Di che seduta si tratta, in due parole: «Ripetute» in «Ripetute · 4×1.000 m @ 4:38 · rec 90″».
+     *
+     * <p>Il titolo della carta «In programma · oggi» (Luca, 29/09: «"Corsa - ripetute"»): la nota è la riga che il
+     * generatore scrive quando porta il programma sul calendario, e comincia sempre dal nome della seduta, poi il
+     * resto dopo un separatore - un punto in mezzo, un trattino, un trattino lungo, con uno spazio per lato.
+     * Il resto sta nei dettagli. Una nota senza separatore è già solo un nome, e si prende intera; senza nota,
+     * niente.
+     */
+    public String headline() {
+        if (!hasNote()) {
+            return "";
+        }
+        String first = note.strip().split("\\s[·\\-–—]\\s", 2)[0].strip();
+        return first;
+    }
+
+    /**
      * "8 km", never "8.0 km" — and "8,5" for an athlete reading in Italian.
      *
      * <p>Two decisions in one method. The trailing zero goes because the column is a one-decimal

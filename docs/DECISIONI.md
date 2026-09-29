@@ -210,7 +210,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (8) — Prima dello storico, i difetti: il foglio manuale che tornava sulla home, il tempo respinto che perdeva i valori, l'icona condividi nel chiaro, la pagina che diceva zero allenamenti
 - 2026-09-27 (1) — Prima dello storico e dei record, i difetti: il «+» che salvava un nuoto da 1500 m come 0,15 m, i rifiuti che aprivano il foglio sbagliato o sparivano, un numero illeggibile che cancellava il risultato
 - 2026-09-29 — «Fuori da questa settimana» si sfoglia, dieci righe per volta
-- 2026-09-29 (2) — «In programma · oggi»: la corsa ha la sua foto, e la carta è fatta a tessere
+- 2026-09-29 (2) — «In programma · oggi»: la carta delle schede palestra, con la foto della disciplina
+- 2026-09-29 (3) — La condizione in cima alla home è un bento
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24269,31 +24270,57 @@ Le prove: `TheAgendaRowsTest` (la riga è un collegamento, il foglio, arriva ape
 senza il taglio), `TheAgendaListPagerTest` (il pager reso: le frecce di ogni pagina, il conto, niente pager sotto le
 dieci righe).
 
-## 2026-09-29 (2) — «In programma · oggi»: la corsa ha la sua foto, e la carta è fatta a tessere
+## 2026-09-29 (2) — «In programma · oggi»: la carta delle schede palestra, con la foto della disciplina
 
-Luca, con la carta delle schede palestra e i mock della home in bento: *«la card di allenamento di corsa previsto
-oggi falla sulla falsariga di quella della palestra (immagine in bianco e nero a destra, nero che sfuma verso il
-colore della card); usa l'immagine di me che corro che stai già usando nella card di completamento settimanale.
-Adatta le informazioni alla card e l'immagine in modo che si veda che sto correndo»*.
+**Com'era e cos'è successo.** Il primo giro (commit 1e58e43) faceva la carta a tessere - una per pezzo, ognuna con la
+sua barra colorata, e la penna in tessera - sul modello del mock della home. Luca l'ha respinta: *«NO porcoddio, la
+card che abbiamo per palestra è più sicura e concentrata: mettici solo "in programma oggi", "Corsa - ripetute" e tasto
+"dettagli" con freccia bassa accentata che apre le informazioni più dettagliate espandendo la card. E togli i bordini
+vari colorati»*, e: *«deve essere identica a schede palestra ma con immagine di corsa snella con sfondo nero che
+sfuma verso il colore della card (ma deve essere sempre scura)»*. Poi le foto per Hyrox, CrossFit e nuoto.
 
-- **La foto** è un ritaglio nuovo, `static/img/home/corsa-oggi.webp` (11 KB), dallo stesso originale della scheda della
-  settimana ma **a figura intera** - dalla testa alle scarpe, con le gambe in movimento - e non dalla testa alle
-  ginocchia: è quello che dice che sta correndo. Bianco e nero, il fondo spinto verso il nero con una vignetta intorno
-  alla figura (la corridora dietro è coperta), il bordo sinistro già sfumato in trasparenza nel file. Lo script che la ricava
-  dall'originale è `docs/lavoro/mock-mobile/condizione/corsa-oggi.py`.
-- **La carta** porta `week-plan-run` quando il giorno ha una corsa, e allora: la foto a destra (58% della carta, alta
-  quanto lei, sotto al contenuto e senza prendere il dito), una maschera che porta il nero nel colore della carta come
-  nelle schede palestra, e le informazioni nella metà sinistra. In chiaro la foto resta in trasparenza sul bianco, come
-  la palestra. Gli altri sport non hanno una foto.
-- **Le informazioni a tessere, come nel mock**: «IN PROGRAMMA · OGGI» su una riga (un contenitore solo, che non va a
-  capo), «Corsa» grande e sotto «8 km in tutto · 60 min», e ogni pezzo previsto - riscaldamento, ripetute,
-  defaticamento - una tessera con la sua barra a sinistra (il secondo colore per riscaldamento e defaticamento,
-  l'accento per quello che si corre). «Modifica, elimina o sposta» non è più una riga in fondo ma la penna in una
-  tessera in alto a destra, come quella delle date (la scritta resta per lo schermo).
+- **La carta** è una `.card` come la scheda palestra (faccia, fianco da due, nessuna velatura dell'accento: quella
+  di 27/09 «metallo velato» è tolta): occhiello grigio «IN PROGRAMMA · OGGI» su una riga, il nome grosso («Corsa ·
+  Ripetute»: lo sport e il primo pezzo della nota, `PlannedSessionView.headline()`; più sedute nello stesso giorno
+  si uniscono con « / »), e in alto a destra **«Dettagli» con la freccia nell'accento**. Chiusa è alta 101 punti,
+  come la palestra. Tutto il resto - il tipo e i km, una riga neutra per pezzo previsto, «Modifica, elimina o sposta
+  attività» - sta in una piega (`<details>`) che espande la carta. **Niente barre e niente bordi di colore**, e la
+  penna in tessera non c'è più. Un giorno vuoto dice «Niente in programma» con il collegamento sotto, senza piega.
+- **Il frammento è uscito dalla striscia**: `week-strip :: plans` (senza parametri, quindi va bene anche dentro
+  `<main>`) è incluso dalla home subito sotto «Oggi», e la carta è un `.card` e non più un pannello sotto la settimana.
+- **La foto** è la disciplina (`data-photo`): `run`, `swim`, `hyrox`, `crossfit`, quattro `webp` da 480×282 in
+  `static/img/home/` (`corsa-oggi`, `nuoto-oggi`, `hyrox-oggi`, `crossfit-oggi`, pochi KB l'uno), tutte scure e nere
+  a sinistra, ricavate dagli originali di Luca con `docs/lavoro/mock-mobile/condizione/foto-oggi.py` (nella corsa la
+  corridora dietro è mascherata). A destra, alta quanto la carta chiusa (170 punti al massimo, per non ingrandirsi
+  quando la piega si apre) e con la stessa maschera della palestra, che porta il nero nel colore della carta.
+  **Nel tema chiaro la carta con la foto resta scura** (`--surface`, testi e accento del tema scuro solo su di lei):
+  un nero che sfuma nel bianco è una nebbia, e «Dettagli» finiva sopra la foto.
+- **Quale foto (`DayPlan.photo`)**: la corsa e il nuoto dallo sport della seduta; **Hyrox e CrossFit dall'obiettivo
+  che l'atleta ha dichiarato** (Hyrox se ha tutti e due) e solo su una seduta di forza o di allenamento. Non esiste
+  una seduta «Hyrox»: è un'assunzione mia, da confermare. La camminata e la palestra di chi non ha dichiarato né
+  l'uno né l'altro non hanno foto. Con più sedute decide la prima che ne ha una.
+- Tolto codice morto: `DayPlan.isToday` e le classi `planned-is-today` e `next-planned-top`, senza regole.
 
 Non fatto: il mock ha anche una spunta e una X accanto alla penna. La X eliminerebbe una seduta dalla home e il
 gesto atterra su `/planned`; la spunta non ha un significato nel codice (una seduta si chiude da sola quando arriva
 l'allenamento). Restano da decidere.
 
-Le prove: `TheRunCardHasItsPhotoTest` (solo la corsa ha la foto, la testata sta su una riga, la penna è in tessera, il
-file e la maschera ci sono; rossa senza la classe).
+Le prove: `TheRunCardHasItsPhotoTest` (la foto per disciplina e la regola di Hyrox/CrossFit, il titolo, la carta
+compatta senza tessere colorate, i quattro file e la regola che li nomina), `DominoTileStyleTest.theDayPanelIsACard`
+(la faccia è quella delle carte, nei due temi), `OneDayOnePillTest`, `TapADayOnTheHomeTest`.
+
+## 2026-09-29 (3) — La condizione in cima alla home è un bento
+
+Luca, con cinque mock: *«fai un redesign completo della home basandoti su questo screen stile bento box, aggiungi 2px
+di spessore alle card, illuminazione e ombreggiatura correnti, luce alto sx»*, e poi: *«le icone devono rimanere
+quelle attuali; i mock prendili solo come spinta su stile e disposizione delle card»*.
+
+- **Fatto in questo giro: solo la testata «Condizione fisica».** Non è più una carta con dentro delle tessere
+  (`section.condition-card`, senza `.card`): sono tre tessere sorelle in una griglia - l'anello grande a sinistra
+  (`.readiness-left.bento-tile`, con la foto della pista dentro e il «?» accanto a «Pronto»), a destra «Questa
+  settimana», «Bruciate in allenamento» e sotto affiancati passi e sonno. Materiale unico
+  (`.bento-tile, .condition-numbers .tile`): raggio 16, faccia di metallo, il filo di luce, il fianco da due e
+  l'ombra corta di tutte le carte, con la luce in alto a sinistra. Le icone sono le stesse di prima.
+- **Non fatto**: il resto della home (la settimana con «IL MESE» e le due tessere d'azione, il cibo). Il mock del cibo
+  contraddice l'ordine precedente, *«queste card devono andare tutte dentro box nutrizione»*: decide Luca.
+

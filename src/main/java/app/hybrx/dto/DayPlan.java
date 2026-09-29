@@ -54,6 +54,45 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
         return day.toString();
     }
 
+    /**
+     * Quale foto ha la carta di questo giorno, o niente (Luca, 29/09: le foto della corsa, del nuoto, di Hyrox e di
+     * CrossFit per la carta «In programma · oggi»).
+     *
+     * <p>La corsa e il nuoto la hanno dalla disciplina della seduta. Hyrox e CrossFit non sono discipline di una
+     * seduta - una seduta è forza o «allenamento» - ma dell'atleta: quando la giornata ha una seduta di forza o di
+     * allenamento e l'atleta ha dichiarato Hyrox, la foto è di Hyrox, e se ha dichiarato CrossFit, quella di CrossFit.
+     * Con tutte e due dichiarate vince Hyrox, che è la più specifica. Il camminare, o una giornata di sola forza per
+     * chi non ha dichiarato né l'uno né l'altro, non ha una foto: una carta senza foto è quella di sempre.
+     *
+     * <p>La prima seduta che ne ha una decide: con una corsa e una palestra nello stesso giorno, e in quest'ordine,
+     * la corsa.
+     *
+     * @param declared la disciplina dell'atleta che dà la foto alla forza e all'allenamento: {@code "hyrox"},
+     *     {@code "crossfit"} o nulla
+     * @return {@code "run"}, {@code "swim"}, {@code "hyrox"}, {@code "crossfit"} o {@code null}
+     */
+    public String photo(String declared) {
+        for (PlannedSessionView session : sessions) {
+            switch (session.sport()) {
+                case RUNNING -> {
+                    return "run";
+                }
+                case SWIMMING -> {
+                    return "swim";
+                }
+                case STRENGTH, TRAINING -> {
+                    if (declared != null) {
+                        return declared;
+                    }
+                }
+                default -> {
+                    // il resto non ha una foto
+                }
+            }
+        }
+        return null;
+    }
+
     /** Niente in programma: il riquadro lo dice, invece di non comparire. */
     public boolean isEmpty() {
         return sessions.isEmpty();
@@ -83,9 +122,5 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
             return "planned.today";
         }
         return day.equals(today.plusDays(1)) ? "planned.tomorrow" : null;
-    }
-
-    public boolean isToday(LocalDate today) {
-        return today != null && day.equals(today);
     }
 }
