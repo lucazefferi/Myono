@@ -17056,3 +17056,16 @@ h2.home-section-title {
 .home-section > .next-workout,
 .home-section > .condition-card { margin-inline: 0; }
 .home-section > :last-child { margin-bottom: 0; }
+/* NIENTE CARTA IN MEZZO, in «Allenamenti» (Luca, 29/09, con le due cerchiate: «elimina queste schede intermedie verdine [...]
+   lascia solo la scheda generale che racchiude tutte le schede con le informazioni, come in quella "questa settimana"»).
+   «Ultima sessione» e «I tuoi ultimi sette giorni» erano carte dentro la carta-sezione, un gradino di chiaro in piu' attorno
+   alle loro tessere; adesso sono solo il loro contenuto, e le tessere stanno nella sezione come in «Programma». Per nome e non
+   su ogni carta della sezione: in «Oggi» la carta del check-up e' una tessera vera. */
+#sezione-allenamenti > .card.last-session,
+#sezione-allenamenti > .card#days {
+  padding: 4px 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}

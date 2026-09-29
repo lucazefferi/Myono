@@ -349,6 +349,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (16) — Le carte stanno tutte alla stessa distanza: il passo delle sezioni
 - 2026-09-29 (20) — La penna e la X accanto alla gara, in home, sono la stessa pastiglia
 - 2026-09-29 (21) — La cartolina da condividere: angoli e alone del marchio più sfumati
+- 2026-09-29 (22) — In «Allenamenti» niente carta fra la sezione e le tessere
 
 ### Mobile e integrazioni
 
@@ -25041,3 +25042,17 @@ largo 520 e a 0,34 sulla stessa curva. **Resta** la regola del riferimento: il n
 Rigenerate le sei maschere di `docs/prodotto/maschere/` e confrontate prima e dopo su una foto chiara sintetica (nessuna foto vera nel
 repository). **Da guardare:** su una foto molto chiara il claim sotto il marchio si legge un po' meno di prima, perché l'alone scuro era
 anche il suo fondo.
+
+## 2026-09-29 (22) — In «Allenamenti» niente carta fra la sezione e le tessere
+
+Luca, con le due carte cerchiate: *«elimina queste schede intermedie verdine ed eliminale da tutte le palette, lascia solo la scheda
+generale che racchiude tutte le schede con le informazioni relative, come in quella "questa settimana"»*. **Prima:** dentro la carta-sezione
+«Allenamenti» (2026-09-29 (13)) «Ultima sessione» e «I tuoi ultimi sette giorni» erano carte a loro volta, con il gradino di chiaro di ogni
+carta dentro una carta (`.card .card`): tre livelli, la sezione, la carta, le tessere. In «Programma» le tessere stanno direttamente nella
+sezione.
+
+**Ora:** le due non hanno fondo, bordo, ombra né imbottitura di carta (`#sezione-allenamenti > .card.last-session`, `… > .card#days`), in
+tutte le tavolozze: restano il loro titolo e le loro tessere, dentro la sezione. **Per nome, e solo lì:** in «Oggi» la carta del check-up è
+una tessera vera, e una regola su ogni carta di ogni sezione l'avrebbe spogliata (`TheWorkoutsSectionHasNoCardInBetweenTest`). Il grafico
+dei sette giorni sta ora sul fondo della sezione. Visto in Chromium su un banco con la carta «Ultima sessione» resa dal template, non sulla
+home intera né su un telefono.
