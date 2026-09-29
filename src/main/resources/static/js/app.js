@@ -5633,8 +5633,9 @@
  *    classi: `is-tapped` sul comando e `is-tapped-box` sul riquadro piu' vicino che ha un'ombra (cioe' che si disegna
  *    come una tessera): il foglio di stile le anima, e si tolgono da sole a fine animazione. Un riquadro che ruota si
  *    sovrappone ai vicini, quindi sale sopra (`is-tapped-static` gli da' un `position` se non ne ha). Non ruotano mai
- *    la barra in basso (di transform non ne vuole), i fogli, la pagina, e un riquadro piu' alto di `MAX_BOX_HEIGHT`:
- *    li' ruota solo la scritta, cioe' il comando.
+ *    la barra in basso (di transform non ne vuole), i fogli, la pagina, un riquadro piu' alto di `MAX_BOX_HEIGHT`
+ *    (li' ruota solo la scritta, cioe' il comando), e niente di quello che sta nel menu laterale (`NEVER_ROTATES`):
+ *    il pannello girato usciva a destra dallo schermo. La vibrazione c'e' anche li'.
  *  - LA VIBRAZIONE, in ordine: il plugin Haptics di Capacitor, SOLO se l'app nativa lo porta davvero
  *    (`isPluginAvailable`: un ponte che risponde a qualunque nome e non fa niente ci si e' preso il tocco, senza che
  *    il tick di iPhone provasse mai); `navigator.vibrate` (Android); e su iPhone, dove quella API non esiste, il tick
@@ -5651,6 +5652,7 @@
       + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.plan-new, a.running-workout, '
       + 'a.record-open, a.event-row-open';
   var NOT_A_BOX = '.bottom-bar, dialog, main, body, html, nav, header';
+  var NEVER_ROTATES = '.menu-panel';
   var CLASSES = ['is-tapped', 'is-tapped-soft', 'is-tapped-box', 'is-tapped-static'];
   var ICON_MAX = 64;
   var MAX_BOX_HEIGHT = 260;
@@ -5703,7 +5705,8 @@
       return;
     }
     var el = tappable(event);
-    if (!el) {
+    /* Le voci del menu laterale non ruotano, ne' il pannello: girato, usciva dallo schermo a destra (Luca, 29/09). */
+    if (!el || el.closest(NEVER_ROTATES)) {
       return;
     }
     restart(el, isIcon(el) ? ['is-tapped'] : ['is-tapped', 'is-tapped-soft']);

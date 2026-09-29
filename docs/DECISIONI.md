@@ -24498,4 +24498,9 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   l'elemento e che non sa valutare. Ora la pagina scrive `is-quiet` sul coach e `nutrition-actions-solo` sulla riga quando
   non c'è niente da mostrare (`AnEmptyCoachTileIsNotDrawnTest`). Il push che l'ha lasciata rossa: era stato fatto dopo prove
   mirate e non dopo la suite intera.
+- **Il menu laterale non ruota** (Luca, 29/09: *«le voci nel menu laterale NON devono ruotare, ora se le tocco ruotano e
+  spariscono a destra»*): toccando una voce, il primo antenato con un'ombra era il pannello del menu, che girato di 7,5 gradi
+  usciva dallo schermo. Ora niente di quello che sta dentro `.menu-panel` ruota - né la voce né il pannello - e la
+  vibrazione resta. Un'eccezione scritta nel punto solo (`NEVER_ROTATES`, `app.js`); un altro contenitore che non deve girare
+  (un foglio, una barra) si aggiunge lì e in `NOT_A_BOX`.
 
