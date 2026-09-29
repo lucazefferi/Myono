@@ -200,3 +200,14 @@ suits everywhere. It surfaced only on an accent fill, and only under measurement
 just "a bit dull". Composites that read `--solid` are declared on `*` so each element recomputes them;
 `--solid` itself stays on `:root`, because that one really does inherit. `SolidIsPerElementTest` guards
 it. The general rule: **a variable that is read by another variable is read once, at the top.**
+
+**Un `backdrop-filter` e' un livello che il compositore rilegge e sfoca a ogni fotogramma di
+scorrimento, e il raggio non conta.** La home ne aveva una trentina - `blur(1.5px)` sulle tessere,
+invisibile - piu' le due barre: disegno GPU per fotogramma 2,8 ms, senza 0,4, e su Android «lagga,
+pochi fps» (29/09, `docs/DECISIONI.md`). Il fondo quasi pieno fa il lavoro da solo, e
+`NothingBlursWhatIsBehindItTest` tiene la proprieta' fuori dai fogli. **E un SVG che anima il
+tratteggio si ridipinge tutto, filtri compresi**: l'arco dell'anello con i suoi `drop-shadow` erano
+due sfocature per fotogramma per due secondi e mezzo; l'alone sta su un `<svg>` suo che anima solo
+opacita' e `scale` (`TheRingDrawsWithoutItsGlowTest`). **E la misura giusta**: `Paint` sul thread
+principale non vede la GPU; una sfocatura di sfondo si vede solo con le categorie `cc,viz,gpu` e il
+tempo di `Display::DrawAndSwap` per fotogramma. La prima traccia diceva «nessuna differenza».

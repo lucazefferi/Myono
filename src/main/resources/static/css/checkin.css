@@ -208,9 +208,11 @@
   .checkin-dialog[open]:not(:modal) { display: none; }
 }
 
+/* Il velo e' solo scuro, senza sfocare la pagina sotto (29/09): un backdrop-filter a tutto schermo
+   si ricalcola a ogni fotogramma in cui il foglio si muove o si scorre, e su Android e' quello che
+   fa scattare (vedi nav.top in app.css). */
 .checkin-dialog::backdrop {
   background: rgba(0, 0, 0, .72);
-  backdrop-filter: blur(3px);
 }
 
 .checkin-form {

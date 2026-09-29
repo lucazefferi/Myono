@@ -126,9 +126,11 @@ class ReadinessSparkTest {
 
         // Copre esattamente la parte disegnata: stesso raggio, stesso scostamento dell'arco vero.
         assertThat(hero).contains("<circle class=\"gauge-pulse\" cx=\"70\" cy=\"70\" r=\"62\"");
+        // Tre: l'arco, il battito e l'alone (TheRingDrawsWithoutItsGlowTest), tutti sullo stesso
+        // scostamento scritto dal server.
         assertThat(hero.split("stroke-dashoffset=\\$\\{summary.readinessDashOffset\\(389.6\\)\\}", -1).length - 1)
                 .as("the beat traces the arc, not the empty circle")
-                .isEqualTo(2);
+                .isEqualTo(3);
         assertThat(hero.indexOf("class=\"gauge-pulse\""))
                 .as("under the solid arc, so the glow grows around it rather than over it")
                 .isLessThan(hero.indexOf("class=\"gauge-arc\""));

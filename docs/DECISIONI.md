@@ -333,6 +333,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-28 (5) — Le calorie di un allenamento dette in una unità sola per posto: totali sulla carta, attive in home
 - 2026-09-28 (6) — Le righe del monitor del cibo: il colore della macro sull'icona, non su un quadratino
 - 2026-09-28 (7) — Il monitor del cibo è una carta sola: il coach, i pasti e le due righe dentro
+- 2026-09-29 (7) — La home scattava su Android: le sfocature dietro le tessere, e l'anello che si disegnava con il suo alone
 
 ### Mobile e integrazioni
 
@@ -24632,3 +24633,47 @@ capire che sono interagibili. Manda mock alla fine e attendi mia conferma prima 
   scritta dal server), perché nella riga piccola non ci sta. Le due tessere hanno il segno a sinistra e il titolo a destra, 76
   punti invece di 132; **l'occhiello («Attività», «Gara o evento») non si vede più**: ripeteva il titolo e costava una riga.
   `manual.open` dice «Aggiungi attività» anche nel foglio. Non fatto: le icone/etichette restano come sono.
+
+## 2026-09-29 (7) — La home scattava su Android: le sfocature dietro le tessere, e l'anello che si disegnava con il suo alone
+
+Luca, 29/09, sulla home: *«su telefono android lagga ed è un po' scattosa come se avesse pochi fps»*. Uno scan della pagina,
+misurato e non dedotto: Chromium headless a 390×844 e scala 3, pagine di prova con il foglio vero, la traccia del compositore e
+della GPU (`devtools.timeline`, `cc`, `viz`, `gpu`).
+
+- **Le sfocature dietro (`backdrop-filter`).** Ce l'avevano circa trenta elementi della home - le tessere del bento (`.bento-tile`
+  e le sue sorelle: i numeri della condizione, testata e macro del cibo, i pasti, le tessere della settimana, «In programma», i
+  due comandi manuali), con `blur(1.5px)`, che non si vedeva - più la barra in alto (`blur(14px)`) e quella in basso
+  (`blur(16px)`, su una superficie fissa e inclinata). Ogni elemento sfocato è un livello che il compositore rilegge e sfoca a
+  ogni fotogramma in cui qualcosa gli scorre sotto, **e il raggio non conta**: il costo è la rilettura. Disegno GPU per
+  fotogramma, su una pagina di venti carte con tre tessere l'una fatta scorrere per quattro secondi: **2,8 ms com'era, 0,4
+  senza sfocature** (0,95 senza quelle delle tessere, 1,1 senza quelle delle barre; tre passaggi di resa per fotogramma invece
+  di due). Sul PC restano 60 fps perché 2,8 sta dentro i 16; una GPU da telefono è dieci, venti volte più lenta sul
+  riempimento, e lì lo stesso lavoro scavalca il fotogramma. È lo scorrimento a scatti.
+- **L'anello che si disegna.** `gauge-draw` anima `stroke-dashoffset`, e in Blink un tratteggio che cambia rifà l'impaginazione
+  dell'SVG e lo ridipinge tutto, con i due `drop-shadow` dell'arco, a ogni fotogramma per due secondi e mezzo. Nei tre secondi e
+  mezzo del disegno: **373 ridisegni e 1.409 rasterizzazioni**. È lo scatto dei primi secondi dopo l'apertura, insieme
+  all'anello delle calorie, alla barra della settimana e ai tredici contatori che partono con lui. Il battito perpetuo
+  (`gauge-heartbeat`) è innocente: a regime zero ridisegni, il browser lo compone da solo, come il commento prometteva.
+- **Cosa si è fatto.** Via `backdrop-filter` da tutti i fogli che il telaio carica (`app.css` e `checkin.css`, anche il velo
+  del foglio del check-up), con il fondo che c'era già a reggere da solo: la barra in alto era al 98% proprio per questo, la
+  faccia della barra in basso è piena, le tessere restano all'80% sul fondo della carta. `NothingBlursWhatIsBehindItTest`
+  tiene la proprietà fuori (la landing ha il suo foglio e non è coperta: una barra su una schermata ferma, e non è la pagina
+  segnalata). L'alone dell'arco è passato su `.gauge-glow`, un secondo `<svg>` sopra all'anello con lo stesso cerchio e lo
+  stesso scostamento scritto dal server: si accende in opacità per i due secondi e mezzo del disegno, con la stessa curva, e
+  dà il colpo del battito con `scale` (non `transform`, che raddrizzerebbe la rotazione di -90 che i due `<svg>` condividono);
+  l'arco anima il tratteggio e nient'altro. Stessa finestra: **43 ridisegni e 364 rasterizzazioni**.
+  `TheRingDrawsWithoutItsGlowTest` tiene la divisione; `ReadinessSparkTest` conta ora tre tracciati dell'arco. Una
+  cautela sul confronto: nel banco headless (renderer software) la versione vecchia non disegnava l'arco - filtro e
+  animazione sullo stesso elemento - mentre quella nuova lo disegna con il suo alone; i due conteggi valgono come ordine
+  di grandezza, non al ridisegno.
+- **Cosa cambia a vedersi.** Le sfocature: niente, erano da un pixel e mezzo o sotto un fondo quasi pieno. L'alone: prima
+  seguiva la testa dell'arco mentre si disegnava, ora è l'alone dell'arco intero che si accende da zero a pieno nello stesso
+  tempo - a metà disegno, metà luce. A riposo è identico, guardato in headless nei due temi. La misura vera la dà il telefono
+  di chi l'ha segnalato: la GPU del PC vale come rapporto, non come valore assoluto.
+- **Cosa resta fuori, di proposito.** Il peso del foglio (788 KB, 2.511 regole) e i diciassette caratteri: pesano all'apertura,
+  non sullo scorrimento, e non erano il difetto segnalato. La scrittura di `--viewport-bottom` su `<html>` a ogni scroll
+  (`app.js`): nel contenitore nativo non c'è barra degli indirizzi, e non cambia mai. Se sul telefono non basta, la traccia si
+  rifà con Chrome collegato al telefono (`chrome://inspect`), che è l'unico strumento che dà il valore vero.
+- **Il metodo, che è la parte trasferibile.** Contare i ridisegni del thread principale (`Paint`) non vede una sfocatura di
+  sfondo: quella sta nel processo GPU, e si vede solo con le categorie `cc`, `viz`, `gpu` e il tempo di `Display::DrawAndSwap`
+  per fotogramma. La prima misura diceva «nessuna differenza», ed era la misura sbagliata.
