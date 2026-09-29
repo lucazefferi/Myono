@@ -16876,20 +16876,20 @@ label.error-page-menu {
   overflow: hidden;
   isolation: isolate;
   margin: 4px 0 12px;
-  padding: 11px 18px 12px;
-  /* Il filo e' blu quasi dappertutto e rosa verso gli angoli di destra, come nel mock: due sfondi, uno nel riquadro e uno sotto il
+  padding: 10px 18px 9px;
+  /* Il filo e' grigio-blu quasi dappertutto (quello del mock: `#2d3a54`, un velo dell'inchiostro sulla carta) e rosa solo verso gli angoli di destra, come nel mock: due sfondi, uno nel riquadro e uno sotto il
      bordo trasparente. */
   border: 1px solid transparent;
   border-radius: 16px;
   background:
     linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
-    linear-gradient(95deg, var(--frame) 62%, var(--accent) 100%) border-box;
+    linear-gradient(95deg, color-mix(in srgb, var(--ink) 15%, var(--surface-2)) 84%, var(--accent) 100%) border-box;
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
-.page-top-hero .greet-today { margin: 0 0 2px; font-size: 12px; letter-spacing: .06em; }
-.page-top-hero .page-title { font-size: 26px; line-height: 1.12; }
+.page-top-hero .greet-today { margin: 0 0 1px; font-size: 11px; letter-spacing: .05em; color: color-mix(in srgb, var(--ink) 72%, var(--frame)); }
+.page-top-hero .page-title { font-size: 24px; line-height: 1.08; }
 /* IL DISEGNO E' L'IMMAGINE DEL MOCK, copiata 1:1 (Luca, 29/09: «card del nome identica a questa, copiala 1:1»): la meta' destra della
-   carta ritagliata dallo screenshot, senza il testo e senza il filo (`saluto-onda.webp`, 2 KB), alta quanto la carta e ancorata a
+   carta ritagliata dallo screenshot, senza il testo e senza il filo (`saluto-onda.webp`, 2 KB, dalla versione a 1080 punti dello screenshot), alta quanto la carta e ancorata a
    destra, con le sue proporzioni. Il bordo sinistro dell'immagine sfuma nel fondo con una maschera sull'immagine stessa (conta il solo
    canale alfa: il colore e' un token qualunque), cosi' non c'e' una cucitura. Un'immagine e non un disegno: le
    due prove fatte a mano (archi a linea, poi forme piene) non gli somigliavano. E' nei colori del mock: non segue l'accento
@@ -16900,7 +16900,7 @@ label.error-page-menu {
   top: 0;
   right: 0;
   bottom: 0;
-  aspect-ratio: 519 / 187;
+  aspect-ratio: 443 / 163;
   z-index: -1;
   background: url('/img/home/saluto-onda.webp') center / 100% 100% no-repeat;
   -webkit-mask-image: linear-gradient(90deg, transparent, var(--bg) 30%);

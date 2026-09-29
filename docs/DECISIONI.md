@@ -24700,7 +24700,9 @@ con le loro informazioni e mantieni anello calorie. Modifica anche la bar centra
   poi *«card del nome deve essere identica a questa, copiala 1:1»*). Due tentativi disegnati a mano - archi a linea, poi forme piene in
   un `<svg>` con i colori della tavolozza - non gli somigliavano. Ora è il ritaglio della metà destra della carta dallo screenshot,
   senza il testo e senza il filo: `static/img/home/saluto-onda.webp` (2 KB), posato da `.page-top-hero::before` alto quanto la carta, con
-  le sue proporzioni e una maschera che ne sfuma il bordo sinistro. Il filo della carta è blu e diventa rosa verso gli angoli di
+  le sue proporzioni e una maschera che ne sfuma il bordo sinistro. Rifatto dal secondo screenshot della sola carta (1080 punti, più nitido):
+  il filo è grigio-blu come il suo (`#2d3a54`, un velo dell'inchiostro sulla carta) e rosa solo verso gli angoli di destra; la data ha il
+  suo grigio-azzurro chiaro. Il filo della carta è blu e diventa rosa verso gli angoli di
   destra (`95deg`), il testo è più piccolo (date 12, nome 26) perché la carta stia alta come nel mock. **Costi:** l'immagine ha i
   colori del mock e non segue l'accento dell'atleta (con un accento verde l'onda resta rosa e blu); nel tema chiaro non c'è, e resta un
   velo dell'accento in basso a destra. Il `<svg>` e le sue regole (`wave-*`) sono tolti.
