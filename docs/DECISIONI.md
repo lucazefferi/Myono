@@ -221,6 +221,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (10) — Il rosa/ciano è la quinta tavolozza e il default, e il marchio ne prende i colori
 - 2026-09-29 (11) — Tirando la home verso il basso la barra non sale più
 - 2026-09-29 (12) — Solo sfondo scuro: via Lime e Blueberry, dentro Neon e Tiffany
+- 2026-09-29 (13) — La home è fatta di carte-sezione: una carta per argomento, fuori solo le discipline del giorno
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24860,3 +24861,24 @@ non un colore da testo lungo.
 - **Non fatto, di proposito:** il tema chiaro come meccanismo (`Theme.LIGHT`, `:root[data-theme="light"]`, i suoi selettori e le sue
   prove) resta nel codice: nessuna tavolozza lo accende più, quindi è codice morto da potare in un giro suo - una potatura sottrattiva
   su seimila righe di foglio di stile non si mescola con l'aggiunta di due tavolozze (`docs/lavoro/DA-FARE.md`).
+
+## 2026-09-29 (13) — La home è fatta di carte-sezione: una carta per argomento, fuori solo le discipline del giorno
+
+Luca, con tre fotografie della home: *«Voglio che una scheda unica racchiuda tutte le schede che si riferiscono a una determinata sezione,
+come accade con "ultimo allenamento". Altrimenti sono troppe schede buttate alla rinfusa ed è difficile fare ordine logico»*, e poi, dopo
+il mock: *«Scheda palestra lasciala fuori; uniche card che non sono rinchiuse in altre sono quelle delle discipline previste per il
+giorno. Applica quella regola»*. **Prima:** una decina di carte in fila, tutte allo stesso livello (l'anello, la lettura, la settimana, la
+gara, i due comandi, «In programma», l'ultima sessione, i sette giorni...).
+
+**La regola:** una carta per argomento, con il titolo in cima e le sue tessere dentro (`section.card.home-section`, `h2.home-section-title`);
+**fuori da ogni sezione restano solo «In programma · oggi» (le discipline del giorno) e la scheda palestra.**
+- **Oggi:** l'anello con i numeri e la lettura del coach, e il check-up (`home-today`).
+- **Programma:** la settimana con la striscia, la gara, i due comandi, e «Perché l'hai saltato?» (`skip-box`, prima dopo «In programma»).
+- **Allenamenti:** l'ultima sessione e **gli ultimi sette giorni, saliti sotto di lei** (stavano dopo l'alimentazione); la sezione c'è solo se
+  ci sono dati.
+- **L'alimentazione** era già una carta sola (il monitor): resta com'è. L'ordine è quello di prima con i sette giorni un posto più su.
+
+Le carte che stanno dentro prendono il gradino di chiaro di ogni carta dentro una carta (`.card .card`), senza regole loro; il foglio toglie
+solo i margini. **Non fatto:** la carta «Oggi» del check-up dentro alla sezione «Oggi» ripete la parola (il titolo del check-up è suo);
+la nota sulla carta del volume e delle note non è toccata; una sezione con il suo «?» e la sua parola a destra, come nel mock, non c'è (solo il
+titolo). Visto a schermo, non su un telefono.

@@ -16933,3 +16933,22 @@ label.error-page-menu {
 /* Nemmeno il binario delle pieghe aperte (`details.explain[open]`: bordo a sinistra e titolo con margine negativo): sposterebbe l'etichetta. */
 details.tile-explain[open] { padding-left: 0; border-left: 0; }
 details.tile-explain[open] > summary { margin-left: 0; padding-left: 0; }
+
+/* ---------- le carte-sezione della home (Luca, 29/09) ----------
+   Una carta per argomento, con dentro le sue tessere: «Oggi», «Programma», «Allenamenti». Il titolo e' un occhiello nell'accento
+   della tavolozza, come quello delle altre carte. Dentro, le carte che c'erano prendono il gradino di chiaro di ogni carta dentro una
+   carta (`.card .card`) e non hanno bisogno di una regola loro; il foglio qui sotto toglie solo i margini di pagina, perche' la
+   distanza fra le tessere la da' la sezione. */
+.home-section { padding: 14px 12px 12px; }
+h2.home-section-title {
+  margin: 0 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.home-section > .card,
+.home-section > .next-workout,
+.home-section > .condition-card { margin-inline: 0; }
+.home-section > :last-child { margin-bottom: 0; }

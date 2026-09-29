@@ -1131,6 +1131,8 @@ informativo senza vendor lock-in.
 > **[v4.62] (2026-09-29)** **Quattro tavolozze al posto delle sette, ognuna con il suo fondo** (Atomic Orange e Ice Cream Blue, Synthetic Lime e BIO Black,
 > Blueberry Void e Lemon Glitch, Chrome Violet e Glass Blue): due scure e due chiare, e la scelta chiaro/scuro è spenta (il tema segue la palette). Chi
 > aveva un'altra palette ha la prima (`atomic`, V122). La card del saluto è ricolorabile con la palette (`docs/DECISIONI.md`, 2026-09-29 (8)).
+> **[v4.66] (2026-09-29)** La home è fatta di carte-sezione (Oggi, Programma, Allenamenti, e l'alimentazione già unica); fuori restano solo le discipline
+> del giorno e la scheda palestra; i sette giorni sono dentro «Allenamenti» (`docs/DECISIONI.md`, 2026-09-29 (13)).
 > **[v4.65] (2026-09-29)** Le tavolozze sono cinque e tutte scure: rosa/ciano (default), Atomic, Chrome, Neon e Tiffany; Lime e Blueberry (chiare) sono tolte
 > (`docs/DECISIONI.md`, 2026-09-29 (12)).
 > **[v4.64] (2026-09-29)** Le tavolozze sono cinque e il default è di nuovo il rosa/ciano; il marchio in alto prende i colori della tavolozza scelta

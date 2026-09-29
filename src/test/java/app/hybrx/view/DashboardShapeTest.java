@@ -59,14 +59,17 @@ class DashboardShapeTest {
 
         List<String> expected = List.of(
                 "class=\"page-top page-top-hero\"",           // what day is it, and hello
+                "id=\"sezione-oggi\"",         // le carte-sezione (29/09): una carta per argomento
                 "readiness-hero :: hero",       // can I train today, how do I feel, what am I doing,
                                                 // and beside the ring what it is made of (28/09)
                 "home-today :: today",          // what is there to do today
+                "id=\"sezione-programma\"",
                 "next-workout :: nextWorkout",  // what does the week look like
                 "plan-card :: planCard",        // what am I meant to do
+                "id=\"sezione-allenamenti\"",
                 "last-session :: lastSession",  // what did I just do
+                "id=\"days\"",                  // what has this week been: dal 29/09 dentro «Allenamenti», sotto l'ultima seduta
                 "nutrition-card :: nutritionCard", // what have I eaten (the monitor, on the home since 27/09)
-                "id=\"days\"",                  // what has this week been
                 "memory-card",                  // what has it noticed
                 "class=\"sync-line\"");         // set up once
 
