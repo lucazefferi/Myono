@@ -355,10 +355,11 @@ class TheHomeHoldsTheMonitorTest {
     }
 
     @Test
-    @DisplayName("l'anello sta al margine destro: il blocco della cifra prende tutta la riga")
+    @DisplayName("l'anello sta a meta' fra la scritta del bersaglio e il bordo destro")
     void theRingHugsTheRightEdge() throws Exception {
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css).contains(".nutrition-hero-main { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between;");
+        assertThat(css).contains(".nutrition-hero-main { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between;")
+                .as("a meta' fra la scritta e il bordo: margini automatici").contains("margin-inline: auto; translate: 2.5px 0;");
     }
 }

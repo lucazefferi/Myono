@@ -8274,10 +8274,14 @@ input, select, textarea { color-scheme: inherit; }
   row-gap: 14px;
 }
 .nutrition-hero-main { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
-.nutrition-hero-text { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.nutrition-hero-text { display: flex; flex-direction: column; gap: 6px; flex: 0 1 auto; min-width: 0; }
 /* L'anello: 56 punti, la percentuale vera al centro, l'arco nell'accento e - oltre l'obiettivo - nel colore del "troppo" (lo
    stesso dei numeri delle barre). L'arco parte dall'alto: si ruota il gruppo, non si scrive un angolo nell'arco. */
-.nutrition-ring { position: relative; flex: 0 0 56px; width: 56px; height: 56px; }
+/* A meta' fra la fine della scritta del bersaglio e il bordo destro della tessera (Luca, 29/09: «anello a equidistanza»): i
+   margini automatici lo mettono a meta' dello spazio che resta fino al rientro; poi due punti e mezzo a destra, perche' i
+   dodici del `gap` stanno tutti a sinistra e i sedici del rientro (piu' il filo) tutti a destra: 2 x 2,5 + 12 = 17 = 16 + 1.
+   Misurato nel browser: 57,1 dal bordo e dalla scritta a 390, 42,1 a 360, per lato. */
+.nutrition-ring { position: relative; flex: 0 0 56px; width: 56px; height: 56px; margin-inline: auto; translate: 2.5px 0; }
 .nutrition-ring svg { display: block; width: 100%; height: 100%; rotate: -90deg; }
 .nutrition-ring circle { fill: none; stroke-width: 5; }
 .nutrition-ring-track { stroke: var(--field); }
