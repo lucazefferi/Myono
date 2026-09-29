@@ -615,11 +615,11 @@
       sorgente e' scritta, perche' Salute Apple e Health Connect restano due letture distinte e non
       si sommano mai.
 
-      La riga e' l'ultimo giorno importato, che non e' detto sia oggi: quando non e' oggi la casella
-      lo dice con la data, invece di far passare per oggi un numero di ieri.
+      La riga e' l'ultimo giorno importato, che non e' detto sia oggi: la casella dice sempre la data,
+      e «oggi» solo quando lo e'.
 
-      Dal 28/09 e' una schedina piccola, nella fila sotto le due con la foto: il nome e il numero, e
-      la riga sotto solo quando il numero non e' di oggi. «Oggi, dal telefono» su una casella larga
+      Dal 28/09 e' una schedina piccola, nella fila sotto le due con la foto: il nome, il numero, e sotto
+      due righe corte (dal 30/09), la parola e la data. «Oggi, dal telefono» su una casella larga
       settanta punti andava su tre righe per dire la cosa che si da' per scontata.
     */-->
     <div class="tile tile-small" th:if="${todaySteps != null}">
@@ -630,9 +630,16 @@
         <span class="tile-value">
             <b data-countup th:text="${todaySteps.steps()}">8432</b>
         </span>
+        <!--/* Due righe sempre, come il sonno (Luca, 30/09: «card passi deve dire "oggi / data", card sonno "notte del /
+             data", cosi' hanno entrambe due righe sotto»): la parola e la data. «Oggi» solo se il numero e' di oggi; di un
+             altro giorno la parola lo dice - «ieri», o «giorno del» - invece di far passare per oggi un numero di ieri. */-->
         <span class="tile-foot">
-            <span class="tile-hint" th:unless="${todaySteps.date().equals(today)}"
-                  th:text="#{dashboard.steps.on(${todaySteps.dayLabel()})}">on 20/09</span>
+            <span class="tile-hint"
+                  th:with="when=${todaySteps.date().equals(today)} ? 'today'
+                               : (${todaySteps.date().equals(today.minusDays(1))} ? 'yesterday' : 'day')">
+                <span class="tile-hint-line" th:text="#{'dashboard.steps.' + ${when}}">today</span>
+                <span class="tile-hint-line" th:text="${todaySteps.dayLabel()}">20/09</span>
+            </span>
         </span>
     </div>
 </th:block>
@@ -662,8 +669,10 @@
             <b th:text="${lastNight.asHoursAndMinutes()}">7h 20m</b>
         </span>
         <span class="tile-foot">
-            <span class="tile-hint" th:unless="${lastNight.date().equals(today)}"
-                  th:text="#{dashboard.sleep.on(${lastNight.dayLabel()})}">on 20/09</span>
+            <span class="tile-hint">
+                <span class="tile-hint-line" th:text="#{dashboard.sleep.night}">night of</span>
+                <span class="tile-hint-line" th:text="${lastNight.dayLabel()}">20/09</span>
+            </span>
         </span>
     </div>
 </th:block>

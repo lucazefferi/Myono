@@ -25137,3 +25137,9 @@ si prendeva tutto lo spazio avanzato. Ora non cresce; la cifra è alta quanto la
 righe del piede sono strette anche senza passi e sonno, il fondo delle tessere è 12 punti, e quello che avanza sta metà sopra la cifra e metà
 sotto il piede. La frase delle calorie a zero è «non hai ancora registrato nulla», su una riga, con la misura che segue la larghezza della
 colonna (11 punti al massimo, 8 al minimo).
+
+**E passi e sonno con due righe** (Luca, subito dopo: *«card passi deve dire "oggi / data", card sonno deve dire "notte del / data", così
+hanno entrambe due righe sotto, e c'entra il testo nella card con bordi uguali sopra e sotto»*). Sotto il numero, sempre, la parola e la
+data: il sonno «notte del» e la data; i passi «oggi» e la data quando sono di oggi, e **non** «oggi» quando non lo sono: «ieri», o «giorno
+del» per un giorno prima. Deciso qui perché il telefono porta anche i passi di ieri, e un numero di ieri non passa per oggi (la regola della
+schedina dal 26/09). Il testo sta a metà della schedina. Prima i passi dicevano la sola data, e niente quando erano di oggi.

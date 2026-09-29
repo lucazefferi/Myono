@@ -98,15 +98,20 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
     }
 
     /**
-     * <b>Sotto i passi solo la data, sotto il sonno «notte del»</b> (Luca, 28/09: <i>«elimina "importato
-     * da telefono" e lascia solo la data come nel sonno»</i>, e il sonno <i>«deve dire "notte del 25/09"»</i>).
+     * <b>Sotto i passi e sotto il sonno due righe, la parola e la data</b> (Luca, 30/09: <i>«card passi deve dire "oggi / data",
+     * card sonno deve dire "notte del / data"»</i>; dal 28/09 i passi dicevano la sola data, e niente quando erano di oggi). Oggi
+     * dice «oggi», ieri «ieri», prima «giorno del»: un numero di ieri non passa per oggi.
      */
     @Test
-    @DisplayName("un dato non di oggi: i passi dicono solo la data, il sonno «notte del»")
+    @DisplayName("passi: «oggi», «ieri» o «giorno del», e la data; sonno: «notte del» e la data")
     void anOlderDayReadsAsItsDate() {
         LocalDate today = LocalDate.of(2026, 9, 28);
         String steps = render(new HealthStepsView("HEALTH_CONNECT", LocalDate.of(2026, 9, 27), "Europe/Rome", 1858), today);
-        assertThat(steps).contains(">27/09<");
+        assertThat(steps).contains(">ieri<").contains(">27/09<");
+        assertThat(render(new HealthStepsView("HEALTH_CONNECT", today, "Europe/Rome", 1858), today))
+                .contains(">oggi<").contains(">28/09<");
+        assertThat(render(new HealthStepsView("HEALTH_CONNECT", LocalDate.of(2026, 9, 20), "Europe/Rome", 1858), today))
+                .contains(">giorno del<").contains(">20/09<").doesNotContain(">oggi<");
         assertThat(steps.replaceAll("(?s)<p class=\"explain-body\".*?</p>", "")).as("la riga sotto non dice «dal telefono»: lo dice il «?»")
                 .doesNotContain("telefono");
         String sleep = render("sleepTile", context -> {
@@ -114,7 +119,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
                     LocalDate.of(2026, 9, 25), "Europe/Rome", 196));
             context.setVariable("today", today);
         });
-        assertThat(sleep).contains(">notte del 25/09<");
+        assertThat(sleep).contains(">notte del<").contains(">25/09<");
     }
 
     /**

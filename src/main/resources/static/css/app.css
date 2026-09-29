@@ -16351,6 +16351,10 @@ label.error-page-menu {
 /* Passi e sonno alti uguale, affiancati (Luca, 28/09): la fila si allinea alla piu' alta, e la data sotto
    il numero e' solo la data, come nel sonno («letti dal telefono, 27/09» andava su due righe). */
 .condition-numbers .tiles > .tile-small { align-self: stretch; }
+/* Passi e sonno con due righe sotto il numero, la parola e la data, e il testo a meta' della schedina: la stessa aria sopra e
+   sotto (Luca, 30/09: «c'entra il testo nella card con bordi uguali sopra e sotto»). */
+.condition-numbers .tile-small { display: flex; flex-direction: column; justify-content: center; }
+.condition-numbers .tile-small .tile-hint-line { display: block; white-space: nowrap; }
 .condition-numbers .tile-wide + .tile-small:last-child,
 .condition-numbers .tile-small:first-child:last-child { grid-column: 1 / -1; }
 .condition-numbers .tile-label { font-size: 9.5px; letter-spacing: .7px; line-height: 1.25; }
