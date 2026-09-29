@@ -24441,4 +24441,20 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   lascia solo una piccola V in basso a destra»*): resta la freccia, piccola, nell'angolo in basso a destra e con il
   bersaglio da 44 punti; ruota quando la carta è aperta. Il nome per chi legge con lo schermo è l'`aria-label` del
   `summary` («Dettagli»), non più una scritta.
+- **«Come sto andando finora?» può consigliare un cibo generico** (Luca, 29/09, con lo screenshot di una risposta
+  trattenuta: *«può rispondere in relazione a cosa l'utente ha già assunto e ai suoi obiettivi di allenamento, può
+  consigliare un pasto generico: assumi una banana prima di andare a correre; concentrati sui carboidrati, ti aspetta una
+  giornata impegnativa, sei basso di proteine»*). **Il confine del cibo non si muove**: è quello di Davide del 25/09
+  (`docs/prodotto/MODELLO.md`), e tutti e tre gli esempi ci stanno già dentro - una sola occasione, o consiglio generale,
+  niente grammi, niente giornata scritta. La regola del server li lascia passare (provato: `CoachTopicPolicy.screen` dà
+  `NONE` su tutti), quindi **quello che cambia è il prompt del riquadro**, che diceva solo «dove sta rispetto ai bersagli e
+  cosa resta da mangiare, non quello che avrebbe dovuto fare»: ora dice di legare quello che ha mangiato agli allenamenti
+  fatti o in programma e di suggerire UN cibo generico per il prossimo pasto o intorno a una seduta, dentro l'`HEALTH
+  BOUNDARY`. Quattro casi nel corpus (`N29-01`…`N29-04`).
+  **Non so perché la risposta dello screenshot sia stata trattenuta**: non ho il testo che il modello aveva scritto. Il
+  sospetto è che elencasse «cosa resta da mangiare» con quantità o pasto per pasto, che è ciò che il server trattiene: se
+  succede ancora, il log di Railway dice il perché (`Model answer on … withheld: DIET|MEDICINE|…`). Non fatto: mostrare
+  il perché all'atleta, o riprovare da soli con un prompt più stretto, che costano un'altra interazione.
+- **Le due tessere d'azione hanno l'altezza del loro contenuto** (stesso screenshot: «Registra un pasto» si allungava a
+  riempire il vuoto accanto a un rifiuto lungo): `align-items: start` sulla griglia.
 

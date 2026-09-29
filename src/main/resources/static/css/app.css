@@ -16725,7 +16725,9 @@ label.error-page-menu {
    bottone «Come sto andando finora?» e la nota che costa un'interazione). Con un parere scritto, o mentre lo
    scrive, il coach prende la riga intera; con la piega dei pasti aperta, la piega. Sulla pagina del cibo il
    pasto si registra da un foglio e resta solo il coach, a tutta larghezza. */
-.nutrition-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* align-items: start: le due tessere hanno l'altezza del proprio contenuto - con un parere lungo o un rifiuto accanto, «Registra un pasto»
+   non si allunga a riempire il vuoto (screenshot di Luca, 29/09). */
+.nutrition-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .nutrition-actions > #nutrition-coach:only-child,
 .nutrition-actions > #nutrition-coach:has(.ai-feedback, .box-comment-wait),
 .nutrition-actions > .meal-log[open] { grid-column: 1 / -1; }

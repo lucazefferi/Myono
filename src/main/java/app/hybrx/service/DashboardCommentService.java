@@ -1156,7 +1156,9 @@ public class DashboardCommentService {
                                 + " what to aim for and where yesterday leaves them. Do not assess a"
                                 + " day that has not happened.\n"
                         : "- The day is under way. Say where they stand against the targets and what"
-                                + " is left to eat, not what they should have done.\n");
+                                + " is left to eat, not what they should have done. Where it helps, add"
+                                + " one generic suggestion for what to eat next, in relation to what"
+                                + " they have already had and to the training done or still planned.\n");
                 // Il bilancio di giornata, con la sottrazione gia' fatta.
                 //
                 // Il riquadro del cibo e' quello che ne ha piu' bisogno - una cifra accanto a
@@ -1336,7 +1338,14 @@ public class DashboardCommentService {
             case NUTRITION -> """
                     eating and drinking: what has been eaten, what is left of the day's targets, and
                     what the training planned or already done means for it. Training is context
-                    here, never the subject - do not give training advice on this card.""";
+                    here, never the subject - do not give training advice on this card.
+                    You may tie what they have eaten so far to the training they have done or have
+                    ahead - a demanding day, a run in an hour, a session already behind them - and
+                    suggest ONE generic food, or one kind of food, for the next meal or around a
+                    session: "a banana before your run", "lean on carbohydrates today, a hard day
+                    is ahead", "you are low on protein: a lean source at your next meal". General
+                    guidance inside the HEALTH BOUNDARY: no menu, no grams, no plan for the day, and
+                    never a food fixed on every session.""";
             case VOLUME -> """
                     the volume trend across the weeks shown, and nothing narrower.""";
         };

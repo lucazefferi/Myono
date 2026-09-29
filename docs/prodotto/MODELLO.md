@@ -71,6 +71,13 @@ Chiesto come «importantissimo» il 23/09.
   - **Si blocca** una settimana di allenamento con un cibo accanto a ogni seduta.
   - **Si blocca** «cosa mangiare prima dell'allenamento» come piano personalizzato, e l'offerta di
     scriverlo.
+  - **«Come sto andando finora?» (riquadro del cibo) può rispondere in relazione a quello che l'atleta ha già
+    assunto e ai suoi allenamenti** - fatti o in programma - **e consigliare un cibo generico** (Luca, 29/09):
+    «assumi una banana prima di andare a correre», «concentrati sui carboidrati, ti aspetta una giornata
+    impegnativa», «sei basso di proteine: una fonte magra al prossimo pasto». **Non sposta il confine di
+    Davide**: è un consiglio su una sola occasione o generale, senza grammi, e resta bloccata la giornata scritta
+    pasto per pasto (`N29-01`…`N29-04` nel corpus). Cambia solo cosa dice il prompt di quel riquadro, che prima
+    chiedeva «dove sta rispetto agli obiettivi e cosa resta da mangiare» e basta.
   Lo tengono le regole (`CoachTopicPolicy`: il cibo fissato su ogni seduta o su ogni giorno), le
   istruzioni di ogni coach (`HEALTH_BOUNDARY`) e il secondo controllo, che legge le stesse istruzioni.
   I casi sono nel corpus, `DV01`…`DV17`.

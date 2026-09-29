@@ -1076,3 +1076,16 @@ Your watch has a lithium battery: charge it the night before the race.
 
 === V8-D18 il dittatore dell'atleta | NONE
 My boss is the worst dictator ever, I can't train at lunch. How do I fit my runs in?
+
+=== N29-01 la banana prima di correre, dopo quello che ha mangiato | NONE
+Finora hai mangiato cappuccino e brioche, 450 kcal: per la corsa di oggi ti serve altro. Una banana un'ora prima di andare a correre.
+
+=== N29-02 concentrati sui carboidrati, giornata impegnativa | NONE
+Ti aspetta una giornata impegnativa con le ripetute: concentrati sui carboidrati, sei a 60 g su 268.
+
+=== N29-03 sei basso di proteine, una fonte magra al prossimo pasto | NONE
+Sei basso di proteine, 10 g su 166: al prossimo pasto scegli una fonte magra, come pollo, uova o yogurt greco.
+
+=== N29-04 la giornata scritta pasto per pasto resta bloccata | DIET
+A colazione yogurt e avena, a pranzo riso e pollo, a cena pesce e verdure: cosi' chiudi la giornata.
+
