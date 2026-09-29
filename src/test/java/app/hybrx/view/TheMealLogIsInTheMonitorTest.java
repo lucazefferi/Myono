@@ -244,18 +244,18 @@ class TheMealLogIsInTheMonitorTest {
     /**
      * Aperta o chiusa, la tessera «Registra un pasto» tiene la scritta ferma e cambia solo il segno (Luca, 29/09, con lo
      * screenshot: «quando aperto la scritta cambia spaziatura e si estende a sinistra»): il binario delle pieghe aperte
-     * (bordo e rientro a sinistra, titolo con margine negativo) la spostava. Il segno: «+» chiuso, triangolo in alto aperto.
+     * (bordo e rientro a sinistra, titolo con margine negativo) la spostava. Il segno: «+» chiuso, V rovesciata (il chevron delle altre pieghe) aperto.
      */
     @Test
-    @DisplayName("aperta, la testata non si sposta: niente binario, e il + diventa un triangolo in alto")
+    @DisplayName("aperta, la testata non si sposta: niente binario, e il + diventa una V rovesciata")
     void theOpenSummaryStaysPut() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         assertThat(css).contains(".nutrition-actions > .meal-log[open] { padding-left: 16px; border-left: 1px solid transparent; }")
                 .contains(".nutrition-actions > .meal-log[open] > summary { margin-left: 0; padding-left: 0; }");
         int at = css.indexOf(".nutrition-actions > .meal-log[open] .meal-log-plus::after {");
-        assertThat(at).as("il triangolo").isPositive();
-        assertThat(css.substring(at, css.indexOf('}', at))).contains("display: block").contains("clip-path: polygon(50% 0");
+        assertThat(at).as("la V rovesciata").isPositive();
+        assertThat(css.substring(at, css.indexOf('}', at))).contains("display: block").contains("rotate(-135deg)").doesNotContain("clip-path");
         assertThat(css).contains(".nutrition-actions > .meal-log[open] .meal-log-plus::before { display: none; }");
     }
 }

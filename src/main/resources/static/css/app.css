@@ -16074,7 +16074,7 @@ input.weight-sheet-field {
 .meal-log > summary::-webkit-details-marker { display: none; }
 .meal-log > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Venti di scatola, come i segni; le barre sono quelle del gruppo «Il "+" dentro a un cerchio: disegnato,
-   non scritto». Aperta, sulla home il segno diventa un triangolo in alto (piu' sotto); altrove la barra verticale se ne va. */
+   non scritto». Aperta, sulla home il segno diventa una V rovesciata (piu' sotto); altrove la barra verticale se ne va. */
 .meal-log-plus { display: block; flex: 0 0 20px; width: 20px; height: 20px; color: var(--accent-text); }
 .meal-log[open] .meal-log-plus::after { display: none; }
 /* Il corpo: la riga, poi «Analizza foto» quando c'e' una foto, il come e il costo. Sotto, lo spazio per il
@@ -16809,14 +16809,17 @@ label.error-page-menu {
 .nutrition-row-go .ico { display: block; width: 18px; height: 18px; }
 
 .nutrition-actions > .meal-log .meal-log-plus { color: inherit; }
-/* Cambia solo il segno: «+» per inserire, un triangolo in alto per chiudere. Stessa scatola da venti, stesso posto. */
+/* Cambia solo il segno: «+» per inserire, una V rovesciata (il chevron delle altre pieghe) per chiudere. Stessa scatola da venti, stesso posto. */
 .nutrition-actions > .meal-log[open] .meal-log-plus::before { display: none; }
 .nutrition-actions > .meal-log[open] .meal-log-plus::after {
   display: block;
-  width: 14px;
+  width: 9px;
   height: 9px;
   border-radius: 0;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: none;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-135deg) translateY(3px);
 }
 /* Aperta, la tessera e' piena nell'accento e tutto quello che c'e' scritto dentro e' scuro: il testo, il
    segnaposto, il bordo del campo (Luca, 29/09, con lo screenshot: «testo e bordi del campo di testo devono essere
