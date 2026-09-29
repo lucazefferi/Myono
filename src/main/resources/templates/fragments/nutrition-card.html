@@ -71,65 +71,46 @@
             <!--/* The explainer keeps its "?" but has no heading of its own: the page's title names the
                  card (it was the fold's summary, when the card was a fold on the home), and two titles one
                  under the other read as a rendering mistake. */-->
-            <details class="explain nutrition-explain">
-                <summary>
-                    <!--/*
-                      IL TITOLO E' L'ETICHETTA DEL NUMERO GRANDE, e cambia con lui: "nutrizione di oggi
-                      sparisce e viene sostituito da «calorie effettive» se c'e' consumo o «calorie
-                      assunte» se non c'e' consumo".
+            <!--/* IL DISEGNO E' QUELLO DEL MOCK DEL BENTO (Luca, 29/09: «fallo come negli ultimi mock bento, identico»):
+                 a sinistra l'etichetta e il numero grande con il suo bersaglio, a destra - se oggi l'allenamento e'
+                 costato qualcosa - le due righe piccole «assunte» e «allenamento (attive)», separate da una linea
+                 verticale. Prima era una griglia a due colonne con il numero sulla riga del titolo e le cifre incolonnate
+                 al 58%; le richieste scritte di allora (numero allineato al titolo, cifre su una linea invisibile) sono
+                 superate dal mock, che le rifa' in un altro modo. */-->
+            <div class="nutrition-hero-main">
+                <details class="explain nutrition-explain">
+                    <summary>
+                        <!--/*
+                          IL TITOLO E' L'ETICHETTA DEL NUMERO GRANDE, e cambia con lui: "nutrizione di oggi
+                          sparisce e viene sostituito da «calorie effettive» se c'e' consumo o «calorie
+                          assunte» se non c'e' consumo".
 
-                      Diceva "Nutrizione di oggi", che e' il nome della carta - e il nome della carta e'
-                      il titolo della pagina, «Alimentazione». Adesso dice che cos'e' la cifra accanto,
-                      che e' l'unica cosa che da qui non si capiva: 1509 con sopra "Nutrizione di oggi"
-                      e' un numero senza unita' di misura.
+                          Diceva "Nutrizione di oggi", che e' il nome della carta - e il nome della carta e'
+                          il titolo della pagina, «Alimentazione». Adesso dice che cos'e' la cifra accanto,
+                          che e' l'unica cosa che da qui non si capiva: 1509 con sopra "Nutrizione di oggi"
+                          e' un numero senza unita' di misura.
 
-                      Per questo la riga delle effettive sotto non ha etichetta: ce l'ha qui, e la
-                      stessa parola due volte a venti pixel di distanza e' il difetto che questa carta
-                      ha gia' avuto una volta, con l'occhiello che ripeteva il titolo.
-                    */-->
-                    <span class="nutrition-title" th:text="${nutritionBalance.hasBurn()}
-                            ? #{nutrition.kcal.net} : #{nutrition.kcal.intake}">Net calories</span>
-                    <span class="explain-mark" aria-hidden="true">?</span>
-                </summary>
-                <!--/* Short paragraphs rather than one: this explains what the target is and what is taken
-                     off it, a day that does not start at midnight, advice that arrives on its own, and a
-                     button that costs something. One block of prose covering all of it is a block
-                     nobody reads. */-->
-                <p class="explain-body" th:text="#{explain.nutrition}">Explanation.</p>
-                <!--/* Cosa e' l'obiettivo e cosa si toglie, perche' due numeri che si chiamano "calorie"
-                     - le totali di un orologio e le attive qui - si confrontano solo se qualcuno dice
-                     quale e' quale. */-->
-                <p class="explain-body" th:text="#{explain.nutrition.energy}">Target and training.</p>
-                <p class="explain-body" th:text="#{explain.nutrition.day}">The day runs 04:00 to 04:00.</p>
-                <p class="explain-body" th:text="#{explain.nutrition.advice}">Advice arrives in the morning.</p>
-                <p class="explain-body" th:text="#{explain.nutrition.cost}">What costs an interaction.</p>
-            </details>
-            <!--/*
-              Due forme dello stesso riquadro, e a decidere e' se oggi l'allenamento e' costato
-              qualcosa.
-
-              SENZA SPESA resta esattamente quello di prima: il totale nel colore dell'accento e il
-              bersaglio accanto in grigio - il primo e' il numero per cui si apre la carta, il secondo
-              e' cosa vuol dire. Tre righe di cui due dicono zero spiegherebbero una sottrazione che
-              non e' avvenuta.
-
-              CON UNA SPESA il numero grande diventa il netto - assunte meno consumate - e sotto ci
-              sono i due addendi, piu' piccoli e nell'inchiostro normale, cosi' si vede da dove esce.
-              Chiesto cosi': "Calorie effettive NUM colore accento (assunte - consumate), Calorie
-              assunte NUM font piu' piccolo, Calorie consumate NUM font piu' piccolo".
-
-              IL BERSAGLIO STA ACCANTO ALLA CIFRA GRANDE, in tutte e due le forme: "deve mostrare
-              NUM/valore obiettivo, come era gia' prima". Per un giro era finito sulla riga delle
-              assunte - l'obiettivo e' un tetto di quanto mangiare, calcolato dal profilo e non
-              dall'allenamento, quindi accanto a un numero da cui la corsa e' gia' stata tolta dice
-              una cosa diversa da quella che e' - ed e' stato rimesso qui su richiesta. Sulla riga
-              delle assunte non c'e' piu': scritto due volte era due volte lo stesso tetto.
-
-              LA CIFRA STA SULLA RIGA DEL TITOLO, non sotto. Per questo la griglia e' .nutrition-head
-              e non il blocco dentro: il titolo occupa la prima colonna della prima riga e la cifra la
-              seconda, quindi "Calorie effettive" e 1509 stanno sulla stessa linea di base e le tre
-              cifre restano incolonnate fra loro. Vedi CalorieBalance, dove la sottrazione e' un metodo.
-            */-->
+                          Per questo la riga delle effettive sotto non ha etichetta: ce l'ha qui, e la
+                          stessa parola due volte a venti pixel di distanza e' il difetto che questa carta
+                          ha gia' avuto una volta, con l'occhiello che ripeteva il titolo.
+                        */-->
+                        <span class="nutrition-title" th:text="${nutritionBalance.hasBurn()}
+                                ? #{nutrition.kcal.net} : #{nutrition.kcal.intake}">Net calories</span>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                    </summary>
+                    <!--/* Short paragraphs rather than one: this explains what the target is and what is taken
+                         off it, a day that does not start at midnight, advice that arrives on its own, and a
+                         button that costs something. One block of prose covering all of it is a block
+                         nobody reads. */-->
+                    <p class="explain-body" th:text="#{explain.nutrition}">Explanation.</p>
+                    <!--/* Cosa e' l'obiettivo e cosa si toglie, perche' due numeri che si chiamano "calorie"
+                         - le totali di un orologio e le attive qui - si confrontano solo se qualcuno dice
+                         quale e' quale. */-->
+                    <p class="explain-body" th:text="#{explain.nutrition.energy}">Target and training.</p>
+                    <p class="explain-body" th:text="#{explain.nutrition.day}">The day runs 04:00 to 04:00.</p>
+                    <p class="explain-body" th:text="#{explain.nutrition.advice}">Advice arrives in the morning.</p>
+                    <p class="explain-body" th:text="#{explain.nutrition.cost}">What costs an interaction.</p>
+                </details>
             <span class="nutrition-kcal" th:unless="${nutritionBalance.hasBurn()}">
                 <span class="nutrition-kcal-value" data-countup
                       th:text="${nutrition.totalKcal()}">0</span>
@@ -138,41 +119,29 @@
                 <span class="nutrition-kcal-target" th:unless="${nutrition.targets().exist()}"
                       th:text="' ' + #{nutrition.kcal}"> KCAL</span>
             </span>
-
-            <span class="nutrition-kcal nutrition-kcal-split" th:if="${nutritionBalance.hasBurn()}">
-                <!--/* Il netto senza etichetta: il titolo, che e' la cella alla sua sinistra, dice
-                     gia' che cos'e'. grid-row: 1 nel foglio di stile lo porta sulla riga del titolo. */-->
-                <span class="nutrition-kcal-figure nutrition-kcal-net">
-                    <span class="nutrition-kcal-value" data-countup
-                          th:text="${nutritionBalance.netKcal()}">0</span>
-                    <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
-                          th:text="' / ' + ${nutrition.targets().kcal()}"> / 2400</span>
-                </span>
-                <!--/* DUE FIGLI PER RIGA, sempre: l'etichetta e la cifra. La riga si scioglie nella
-                     griglia (display: contents) e i suoi figli ne diventano celle, quindi un terzo
-                     figlio scalerebbe di una colonna tutto quello che viene dopo - il bersaglio sta
-                     dentro alla cifra, non accanto ad essa. */-->
+            <!--/* Il netto senza etichetta: il titolo, sopra di lui, dice gia' che cos'e'. Il bersaglio sta una volta
+                 sola, accanto alla cifra grande: l'obiettivo e' un tetto calcolato dal profilo, e scritto anche
+                 sulle righe piccole sarebbe lo stesso 2000 due volte. */-->
+            <span class="nutrition-kcal nutrition-kcal-net" th:if="${nutritionBalance.hasBurn()}">
+                <span class="nutrition-kcal-value" data-countup
+                      th:text="${nutritionBalance.netKcal()}">0</span>
+                <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
+                      th:text="' / ' + ${nutrition.targets().kcal()}"> / 2400</span>
+            </span>
+            </div>
+            <span class="nutrition-kcal-parts" th:if="${nutritionBalance.hasBurn()}">
                 <span class="nutrition-kcal-row">
-                    <span class="nutrition-kcal-label" th:text="#{nutrition.kcal.intake}">Eaten</span>
-                    <span class="nutrition-kcal-figure">
-                        <!--/* Solo la cifra: il tetto sta accanto al netto, sulla riga del titolo, e
-                             scriverlo anche qui vorrebbe dire lo stesso 2000 due volte in due
-                             centimetri. E' anche lo spazio che permette alla colonna delle cifre di
-                             stare piu' a destra. */-->
-                        <span class="nutrition-kcal-partvalue"
-                              th:text="${nutritionBalance.intakeKcal()}">0</span>
-                    </span>
+                    <span class="nutrition-kcal-label" th:text="#{nutrition.kcal.intake.short}">Eaten</span>
+                    <span class="nutrition-kcal-partvalue"
+                          th:text="${nutritionBalance.intakeKcal()}">0</span>
                 </span>
                 <span class="nutrition-kcal-row">
                     <span class="nutrition-kcal-label" th:text="#{nutrition.kcal.burned}">Burned</span>
-                    <span class="nutrition-kcal-figure">
-                        <span class="nutrition-kcal-partvalue"
-                              th:text="${nutritionBalance.burnedKcal()}">0</span>
-                    </span>
+                    <span class="nutrition-kcal-partvalue"
+                          th:text="${nutritionBalance.burnedKcal()}">0</span>
                 </span>
             </span>
         </div>
-
         <!--/* No target is a real state, not an error: without a weight on the profile there is nothing
              honest to measure against, so the card says so once and shows the amounts anyway. */-->
         <p class="muted nutrition-no-target" th:unless="${nutrition.targets().exist()}">
@@ -383,11 +352,13 @@
                         <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
                         <span class="record-head">
                             <span class="record-what" th:text="#{nutrition.history}">The last seven days</span>
-                            <span class="record-sub" th:if="${yesterday != null and !yesterday.isEmpty()}"
-                                  th:text="#{nutrition.week.yesterday(${yesterday.kcal()})}">Yesterday 2150 kcal</span>
-                            <span class="record-sub" th:if="${yesterday == null or yesterday.isEmpty()}"
-                                  th:text="#{nutrition.week.yesterdayNothing}">Nothing logged yesterday</span>
                         </span>
+                        <!--/* Nel mock il dato di ieri sta a destra, sulla stessa riga, con la freccia in accento. */-->
+                        <span class="record-state nutrition-week-yesterday" th:if="${yesterday != null and !yesterday.isEmpty()}"
+                              th:text="#{nutrition.week.yesterday(${yesterday.kcal()})}">Yesterday 2150 kcal</span>
+                        <span class="record-state nutrition-week-yesterday" th:if="${yesterday == null or yesterday.isEmpty()}"
+                              th:text="#{nutrition.week.yesterdayNothing}">Nothing logged yesterday</span>
+                        <span class="nutrition-row-go" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
                     </a>
                 </li>
                 <!--/* Three states under the name: the athlete's own, worked out from the profile, and nothing

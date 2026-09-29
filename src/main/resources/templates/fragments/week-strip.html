@@ -250,14 +250,13 @@
                     </span>
                 </span>
                 <!--/* Il nome, grosso come «Schede palestra»: la disciplina e, per la corsa, di che seduta si
-                     tratta (il tipo scritto dal programma: Ripetute, Lungo, Fondo lento...) o, senza tipo, il nome nella nota. Piu' sedute nello stesso giorno, una dopo l'altra. Un giorno senza
+                     tratta (il tipo scritto dal programma: Ripetute, Lungo, Fondo lento...); senza tipo, la sola disciplina. Piu' sedute nello stesso giorno, una dopo l'altra. Un giorno senza
                      niente lo dice, invece di aprire un riquadro vuoto: una colonna che si tocca e non risponde
                      si legge come un guasto, non come "niente da fare". */-->
                 <h3 class="next-planned-title" th:unless="${plan.isEmpty()}">
                     <th:block th:each="booked, each : ${plan.sessions()}"><th:block th:if="${!each.first}"> / </th:block><span
                         th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span><th:block
-                        th:if="${booked.kindKey() != null}"> · <span th:text="#{${booked.kindKey()}}">Ripetute</span></th:block><th:block
-                        th:if="${booked.kindKey() == null and booked.headline() != ''}"> · <span th:text="${booked.headline()}">Forza B</span></th:block></th:block>
+                        th:if="${booked.kindKey() != null}"> · <span th:text="#{${booked.kindKey()}}">Ripetute</span></th:block></th:block>
                 </h3>
                 <h3 class="next-planned-title" th:if="${plan.isEmpty()}"
                     th:text="#{next.planned.nothing}">Nothing planned.</h3>

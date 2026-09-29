@@ -149,8 +149,8 @@ public record PlannedSessionView(
      * <p>Il titolo della carta «In programma · oggi» si adatta a quello che c'e' in programma (Luca, 29/09:
      * <i>«non sempre le ripetute: "corsa lungo lento", "corsa easy run" ecc., idem per le altre discipline»</i>), e il
      * tipo lo scrive il generatore del programma nella colonna che serve a riorganizzare la settimana, non lo si
-     * indovina da una nota. Forza e riposo no: «Palestra» e' gia' quello che si fa, e la nota (vedi
-     * {@link #headline()}) dice il resto.
+     * indovina da una nota. Forza e riposo no: «Palestra» e' gia' quello che si fa, e senza tipo il titolo e' la sola
+     * disciplina (Luca, 29/09: «se non ci sono tipi di seduta per una disciplina metti solo il nome della disciplina e stop»).
      */
     public String kindKey() {
         if (kind == null) {
@@ -160,23 +160,6 @@ public record PlannedSessionView(
             case EASY_RUN, LONG_RUN, QUALITY, COMPROMISED, RACE, METCON -> "programme.kind." + kind.messageSuffix();
             case STRENGTH, REST -> null;
         };
-    }
-
-    /**
-     * Di che seduta si tratta, in due parole: «Ripetute» in «Ripetute · 4×1.000 m @ 4:38 · rec 90″».
-     *
-     * <p>Il titolo della carta «In programma · oggi» quando il tipo non c'e' (vedi {@link #kindKey()}): la nota è la riga che il
-     * generatore scrive quando porta il programma sul calendario, e comincia sempre dal nome della seduta, poi il
-     * resto dopo un separatore - un punto in mezzo, un trattino, un trattino lungo, con uno spazio per lato.
-     * Il resto sta nei dettagli. Una nota senza separatore è già solo un nome, e si prende intera; senza nota,
-     * niente.
-     */
-    public String headline() {
-        if (!hasNote()) {
-            return "";
-        }
-        String first = note.strip().split("\\s[·\\-–—]\\s", 2)[0].strip();
-        return first;
     }
 
     /**

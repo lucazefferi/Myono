@@ -100,22 +100,15 @@ class TheNutritionCardSubtractsTrainingTest {
     @Test
     @DisplayName("the daily target is written once, beside the big figure")
     void theTargetSitsBesideTheBigFigure() throws IOException {
-        String split = region("<span class=\"nutrition-kcal nutrition-kcal-split\".*?</span>\\s*</div>");
+        String net = region("<span class=\"nutrition-kcal nutrition-kcal-net\".*?</span>\\s*</span>");
+        String parts = region("<span class=\"nutrition-kcal-parts\".*?</span>\\s*</span>\\s*</span>");
 
-        assertThat(split.split("targets\\(\\)\\.kcal\\(\\)", -1).length - 1)
-                .as("il tetto e' scritto una volta sola nel blocco")
-                .isEqualTo(1);
-
-        int net = split.indexOf("nutritionBalance.netKcal()");
-        int target = split.indexOf("targets().kcal()");
-        int intake = split.indexOf("nutritionBalance.intakeKcal()");
-
-        assertThat(net).as("il netto e' nel blocco").isGreaterThan(-1);
-        assertThat(intake).as("le assunte sono nel blocco").isGreaterThan(-1);
-        assertThat(target)
-                .as("il tetto segue il netto, e sta prima della riga delle assunte")
-                .isGreaterThan(net)
-                .isLessThan(intake);
+        assertThat(net).as("il netto e il suo tetto stanno insieme").contains("nutritionBalance.netKcal()");
+        assertThat(net.split("targets\\(\\)\\.kcal\\(\\)", -1).length - 1)
+                .as("il tetto e' scritto una volta sola, accanto al netto").isEqualTo(1);
+        assertThat(parts).as("le due righe piccole hanno le assunte e le consumate, e nessun tetto")
+                .contains("nutritionBalance.intakeKcal()").contains("nutritionBalance.burnedKcal()")
+                .doesNotContain("targets()");
     }
 
     /**
@@ -132,21 +125,17 @@ class TheNutritionCardSubtractsTrainingTest {
      * anche sotto al numero — toccare 1509 aprirebbe la spiegazione.
      */
     @Test
-    @DisplayName("the big figure shares the title's line")
-    void theFigureSitsOnTheTitleLine() throws IOException {
-        String head = cssRule(".nutrition-head-split");
+    @DisplayName("the big figure sits under the title, in the left block of the head")
+    void theFigureSitsUnderTheTitle() throws IOException {
+        String main = region("<div class=\"nutrition-hero-main\">.*?</div>");
+        assertThat(main.indexOf("nutrition-explain")).as("il titolo viene prima").isGreaterThan(-1)
+                .isLessThan(main.indexOf("nutritionBalance.netKcal()"));
 
-        assertThat(head)
-                .as("la testata e' la griglia, non un contenitore flessibile con un blocco sotto")
-                .contains("display: grid");
-        assertThat(head)
-                .as("e ha le stesse colonne del blocco, o le cifre non si incolonnano")
-                .contains("grid-template-columns");
+        String head = cssRule(".nutrition-head-split");
+        assertThat(head).as("la testata e' una griglia a due colonne: il blocco e le righe piccole")
+                .contains("display: grid").contains("grid-template-columns").contains("minmax(0, 1fr)");
 
         String sheet = sheetWithoutComments();
-        assertThat(sheet)
-                .as("la cifra grande e' sulla prima riga, accanto al titolo")
-                .containsPattern("\\.nutrition-kcal-net\\s*\\{[^}]*grid-row:\\s*1");
         assertThat(sheet)
                 .as("il summary non deve coprire la cifra col proprio bersaglio di tocco")
                 .containsPattern("\\.nutrition-explain\\s*>\\s*summary\\s*\\{[^}]*fit-content");
@@ -162,18 +151,15 @@ class TheNutritionCardSubtractsTrainingTest {
      * lunga di quel giorno.
      */
     @Test
-    @DisplayName("the figures share one vertical line, set by a percentage and not by their width")
-    void theFiguresShareOneLine() throws IOException {
-        String rule = cssRule(".nutrition-kcal-split");
-
-        assertThat(rule).as("e' una griglia e non tre righe indipendenti").contains("display: grid");
-        assertThat(rule)
-                .as("la prima colonna e' una percentuale della carta, non la parola piu' lunga")
-                .containsPattern("grid-template-columns:\\s*\\d{2}%");
-        assertThat(rule)
-                .as("la seconda colonna deve poter scendere sotto al proprio contenuto, o la carta"
-                        + " esce dal bordo e body { overflow-x: clip } la taglia senza dirlo")
-                .contains("minmax(0, 1fr)");
+    @DisplayName("the two small rows sit in a column of their own, behind a vertical line")
+    void theSmallRowsHaveTheirOwnColumn() throws IOException {
+        String parts = cssRule(".nutrition-kcal-parts");
+        assertThat(parts).contains("display: flex").contains("flex-direction: column").contains("border-left")
+                .as("e puo' scendere sotto al proprio contenuto, o la carta esce dal bordo e body { overflow-x: clip } la"
+                        + " taglia senza dirlo")
+                .contains("min-width: 0");
+        assertThat(cssRule(".nutrition-kcal-row")).as("l'etichetta a sinistra, la cifra a destra")
+                .contains("justify-content: space-between");
     }
 
     /** Il foglio di stile senza commenti: vedi {@link #cssRule}. */

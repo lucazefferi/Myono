@@ -66,14 +66,6 @@ class TheRunCardHasItsPhotoTest {
     }
 
     @Test
-    @DisplayName("il titolo e' lo sport e il primo pezzo della nota")
-    void theHeadlineIsTheFirstPieceOfTheNote() {
-        assertThat(session(SportType.RUNNING, "Ripetute · 4×1.000 m @ 4:38").headline()).isEqualTo("Ripetute");
-        assertThat(session(SportType.RUNNING, "Lento").headline()).isEqualTo("Lento");
-        assertThat(session(SportType.RUNNING, null).headline()).isEmpty();
-    }
-
-    @Test
     @DisplayName("il titolo segue il tipo di seduta: Lungo, Fondo lento, Ripetute - non sempre le ripetute")
     void theTitleFollowsTheKindOfSession() {
         record Case(SessionKind kind, String expected) { }
@@ -90,7 +82,8 @@ class TheRunCardHasItsPhotoTest {
                 (short) 45, null, null, "Forza B", PlannedStatus.PLANNED, null, null, SessionKind.STRENGTH);
         String title = box(null, gym);
         assertThat(title.substring(title.indexOf("next-planned-title"), title.indexOf("</h3>")))
-                .as("la forza non ha un tipo che dica di piu': resta il nome della nota").contains("Forza B");
+                .as("senza un tipo che dica di piu' il titolo e' la sola disciplina, non la nota")
+                .contains("Palestra").doesNotContain("Forza B");
     }
 
     @Test
@@ -98,7 +91,7 @@ class TheRunCardHasItsPhotoTest {
     void theCardIsTheCompactOne() {
         String box = box(null, session(SportType.RUNNING, "Ripetute · 4×1.000 m @ 4:38"));
         assertThat(opening(box)).contains("data-photo=\"run\"");
-        assertThat(box).contains("next-planned-title").contains("Ripetute")
+        assertThat(box).contains("next-planned-title")
                 .containsPattern("(?s)<details class=\"next-planned-more\">\\s*<summary")
                 .contains("Dettagli");
         assertThat(box).doesNotContain("is-main").doesNotContain("orb-x");

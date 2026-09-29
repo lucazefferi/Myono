@@ -24355,8 +24355,15 @@ fianco, luce in alto a sinistra), dove ogni cosa è una tessera.
   pagina del cibo, dove il pasto si registra da un foglio, resta solo lui a tutta larghezza.
 - **La percentuale** sulle tessere è quella vera (`NutritionDay.Bar.percent`, non tagliata a cento come la barra:
   117% se si è oltre).
-- **Non fatto**: la testata non ha la disposizione del mock (numero a sinistra, «assunte» e «allenamento» a destra con
-  una linea in mezzo), perché l'impaginazione attuale è fissata da quattro richieste scritte di Luca e dalle prove
-  che le tengono; e il bottone del coach resta il bottone di metallo di sempre, non un titolo con la stella.
-  Lo stesso schema vale su `/diet` e sulla home: è lo stesso frammento.
-
+- **Poi «identico al mock»** (Luca, stesso giorno: *«fallo come negli ultimi mock bento, identico»*): la testata è
+  quella del mock - a sinistra «CALORIE EFFETTIVE (?)» e il numero grande nell'accento col suo bersaglio, a destra
+  «ASSUNTE» e «ALLENAMENTO (ATTIVE)» con una linea verticale in mezzo, sopra un velo dell'accento. Le richieste scritte
+  di prima (il numero allineato al titolo, le cifre incolonnate al 58% su una «linea invisibile») sono superate dal
+  mock, e le tre prove che le fissavano (`TheNutritionCardSubtractsTrainingTest`) dicono il disegno nuovo. Il conto
+  dell'accento sta sul netto e basta; il bersaglio è scritto una volta. A 360 punti «Allenamento (attive)» va su due
+  righe, a 390 sta in una. Il coach è la tessera del mock: la stella, «Come sto andando finora?» in grosso, «usa una
+  interazione AI» sotto, e la tessera intera è il bottone (il costo sta dentro al bottone che lo spende). I sette
+  giorni sono la riga del mock: il nome, «IERI 2450 KCAL» a destra e la freccia nell'accento.
+- **Il titolo di «In programma · oggi» non prende più niente dalla nota** (stesso giorno: *«se non ci sono tipi di
+  seduta per una disciplina metti solo il nome della disciplina e stop»*): il tipo, se c'è (`session_kind`), altrimenti
+  la sola disciplina - «Palestra», «Nuoto». Tolto `PlannedSessionView.headline()`.

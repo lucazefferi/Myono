@@ -201,13 +201,14 @@
           th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
           th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML"
           th:hx-indicator="'#closing-' + ${box.id()}">
-        <button class="btn btn-secondary btn-small" type="submit"
-                th:text="#{nutrition.assessSoFar}">How am I doing so far?</button>
-        <!--/* Said next to the button that spends it. The athlete is asked to economise on
-             interactions, so the one control here that costs one has to say so. */-->
-        <span class="muted box-ask-cost" th:text="#{nutrition.assessSoFar.cost}">
-            uses one AI interaction
-        </span>
+        <!--/* Nel mock e' una tessera: la stella, la domanda in grosso e sotto, piccolo, che costa un'interazione. La
+             tessera intera e' il bottone (il bersaglio e' tutta lei), e il costo sta DENTRO al bottone che lo spende:
+             e' il controllo che costa e lo dice, come prima. */-->
+        <button class="btn btn-secondary btn-small box-ask-tile" type="submit">
+            <span class="box-ask-icon" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+            <span class="box-ask-title" th:text="#{nutrition.assessSoFar}">How am I doing so far?</span>
+            <span class="muted box-ask-cost" th:text="#{nutrition.assessSoFar.cost}">uses one AI interaction</span>
+        </button>
         <!--/* A fork, because this is the coach reading what was eaten. Every one of these waits is a
              real model call of several seconds. */-->
         <span class="muted htmx-indicator waiting-wrap" th:id="'closing-' + ${box.id()}">
