@@ -16707,6 +16707,7 @@ label.error-page-menu {
 }
 .week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-oggi.webp'); background-position: right 22%; }
 .week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-oggi.webp'); }
+.week-plan[data-photo="gym"]::before { background-image: url('/img/home/schede-palestra.webp'); }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-oggi.webp'); }
 .week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-oggi.webp'); }
 

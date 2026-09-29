@@ -51,18 +51,27 @@ class TheRunCardHasItsPhotoTest {
         return box.substring(0, box.indexOf('>'));
     }
 
+    private static DayPlan day(SportType... sports) {
+        return new DayPlan(OGGI, java.util.Arrays.stream(sports).map(sport -> session(sport, null)).toList());
+    }
+
     @Test
-    @DisplayName("la foto viene dallo sport, e da un obiettivo dichiarato solo sulla forza")
-    void thePhotoFollowsTheDiscipline() {
-        assertThat(new DayPlan(OGGI, List.of(session(SportType.RUNNING, null))).photo(null)).isEqualTo("run");
-        assertThat(new DayPlan(OGGI, List.of(session(SportType.SWIMMING, null))).photo("hyrox")).isEqualTo("swim");
-        assertThat(new DayPlan(OGGI, List.of(session(SportType.STRENGTH, null))).photo("hyrox")).isEqualTo("hyrox");
-        assertThat(new DayPlan(OGGI, List.of(session(SportType.STRENGTH, null))).photo("crossfit"))
-                .isEqualTo("crossfit");
-        assertThat(new DayPlan(OGGI, List.of(session(SportType.STRENGTH, null))).photo(null))
-                .as("senza obiettivo dichiarato, la palestra non ha foto").isNull();
-        assertThat(new DayPlan(OGGI, List.of(session(SportType.WALKING, null))).photo("hyrox"))
-                .as("una camminata non e' Hyrox").isNull();
+    @DisplayName("la foto e' quella della prima disciplina che ne ha una: camminata e palestra, palestra; nuoto e palestra, nuoto")
+    void thePhotoIsTheFirstDisciplineThatHasOne() {
+        assertThat(day(SportType.RUNNING).photo(null)).isEqualTo("run");
+        assertThat(day(SportType.SWIMMING).photo("hyrox")).as("il nuoto non e' Hyrox").isEqualTo("swim");
+        assertThat(day(SportType.STRENGTH).photo(null)).as("la forza ha la foto della palestra").isEqualTo("gym");
+        assertThat(day(SportType.TRAINING).photo(null)).isEqualTo("gym");
+        assertThat(day(SportType.WALKING, SportType.STRENGTH).photo(null))
+                .as("la camminata non ha la foto: si prende quella della palestra").isEqualTo("gym");
+        assertThat(day(SportType.SWIMMING, SportType.STRENGTH).photo(null)).as("nuoto e palestra: nuoto").isEqualTo("swim");
+        assertThat(day(SportType.STRENGTH, SportType.SWIMMING).photo(null))
+                .as("l'ordine e' quello del titolo: la prima esposta").isEqualTo("gym");
+        assertThat(day(SportType.RUNNING, SportType.STRENGTH).photo(null)).isEqualTo("run");
+        assertThat(day(SportType.WALKING).photo(null)).as("la sola camminata non ha una foto").isNull();
+        assertThat(day(SportType.STRENGTH).photo("hyrox")).as("Hyrox e CrossFit, se la home li passera'")
+                .isEqualTo("hyrox");
+        assertThat(day(SportType.STRENGTH).photo("crossfit")).isEqualTo("crossfit");
     }
 
     @Test
@@ -95,7 +104,8 @@ class TheRunCardHasItsPhotoTest {
                 .containsPattern("(?s)<details class=\"next-planned-more\">\\s*<summary")
                 .contains("aria-label=\"Dettagli\"").doesNotContain("next-planned-more-label");
         assertThat(box).doesNotContain("is-main").doesNotContain("orb-x");
-        assertThat(opening(box(null, session(SportType.STRENGTH, "Forza B")))).doesNotContain("data-photo");
+        assertThat(opening(box(null, session(SportType.STRENGTH, "Forza B")))).contains("data-photo=\"gym\"");
+        assertThat(opening(box(null, session(SportType.WALKING, null)))).doesNotContain("data-photo");
         assertThat(opening(box("crossfit", session(SportType.STRENGTH, "Forza B")))).contains("data-photo=\"crossfit\"");
     }
 
@@ -107,9 +117,10 @@ class TheRunCardHasItsPhotoTest {
         assertThat(rule).isPositive();
         assertThat(css.substring(rule, css.indexOf('}', rule))).contains("right: 0").contains("mask-image")
                 .contains("pointer-events: none").contains("z-index: -1");
-        for (String photo : List.of("run:corsa", "swim:nuoto", "hyrox:hyrox", "crossfit:crossfit")) {
+        for (String photo : List.of("run:corsa-oggi", "swim:nuoto-oggi", "hyrox:hyrox-oggi", "crossfit:crossfit-oggi",
+                "gym:schede-palestra")) {
             String key = photo.substring(0, photo.indexOf(':'));
-            String file = photo.substring(photo.indexOf(':') + 1) + "-oggi.webp";
+            String file = photo.substring(photo.indexOf(':') + 1) + ".webp";
             assertThat(css).as("la regola di %s nomina il file", key)
                     .contains(".week-plan[data-photo=\"" + key + "\"]::before { background-image: url('/img/home/" + file + "');");
             Path path = Path.of("src/main/resources/static/img/home/" + file);

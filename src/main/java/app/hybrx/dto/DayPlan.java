@@ -55,21 +55,21 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
     }
 
     /**
-     * Quale foto ha la carta di questo giorno, o niente (Luca, 29/09: le foto della corsa, del nuoto, di Hyrox e di
-     * CrossFit per la carta «In programma · oggi»).
+     * Quale foto ha la carta di questo giorno, o niente (Luca, 29/09).
      *
-     * <p>La corsa e il nuoto la hanno dalla disciplina della seduta. Hyrox e CrossFit non sono discipline di una
-     * seduta - una seduta è forza o «allenamento» - ma dell'atleta: quando la giornata ha una seduta di forza o di
-     * allenamento e l'atleta ha dichiarato Hyrox, la foto è di Hyrox, e se ha dichiarato CrossFit, quella di CrossFit.
-     * Con tutte e due dichiarate vince Hyrox, che è la più specifica. Il camminare, o una giornata di sola forza per
-     * chi non ha dichiarato né l'uno né l'altro, non ha una foto: una carta senza foto è quella di sempre.
+     * <p><b>Ogni giorno ha la foto della prima disciplina, fra quelle che ne hanno una</b> (Luca: <i>«quando ci sono
+     * diverse attivita' programmate in un giorno si deve mostrare sempre l'immagine della disciplina per cui hai
+     * l'attivita'; se ce ne sono di piu' con l'immagine, solo quella della prima disciplina esposta; camminata e
+     * palestra: l'immagine della palestra, perche' quella della camminata non ce l'abbiamo; nuoto e palestra:
+     * quella del nuoto»</i>). «Prima» e' l'ordine in cui il titolo le scrive. La corsa e il nuoto la hanno dalla
+     * disciplina; la forza e l'allenamento generico hanno quella della palestra (<code>gym</code>), o quella di Hyrox o
+     * di CrossFit se l'atleta ha dichiarato uno dei due ({@code declared}, che oggi la home non passa: le due foto
+     * sono pronte e la logica che le sceglie no). La camminata non ne ha, e si salta: il giorno prende quella della
+     * disciplina dopo di lei. Un giorno di sola camminata non ha una foto: e' la carta di sempre.
      *
-     * <p>La prima seduta che ne ha una decide: con una corsa e una palestra nello stesso giorno, e in quest'ordine,
-     * la corsa.
-     *
-     * @param declared la disciplina dell'atleta che dà la foto alla forza e all'allenamento: {@code "hyrox"},
-     *     {@code "crossfit"} o nulla
-     * @return {@code "run"}, {@code "swim"}, {@code "hyrox"}, {@code "crossfit"} o {@code null}
+     * @param declared la disciplina dell'atleta che da' la foto alla forza e all'allenamento: {@code "hyrox"},
+     *     {@code "crossfit"} o nulla, e allora quella della palestra
+     * @return {@code "run"}, {@code "swim"}, {@code "gym"}, {@code "hyrox"}, {@code "crossfit"} o {@code null}
      */
     public String photo(String declared) {
         for (PlannedSessionView session : sessions) {
@@ -81,12 +81,10 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
                     return "swim";
                 }
                 case STRENGTH, TRAINING -> {
-                    if (declared != null) {
-                        return declared;
-                    }
+                    return declared != null ? declared : "gym";
                 }
                 default -> {
-                    // il resto non ha una foto
+                    // una disciplina senza foto (la camminata): si passa alla prossima
                 }
             }
         }

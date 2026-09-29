@@ -1108,6 +1108,9 @@ informativo senza vendor lock-in.
 > 17.4 o più, non ancora verificato), una vibrazione leggerissima. Il menu laterale non si muove. Non c'è un interruttore. Con
 > «riduci movimento» attivo nel telefono l'animazione non parte (`docs/DECISIONI.md`, 2026-09-29 (5)). *Era una rotazione di 15
 > gradi, poi di 7,5: sostituita dal battito lo stesso giorno.*
+> **[v4.56] (2026-09-29)** **Un giorno con più attività prende la foto della prima disciplina che ne ha una**: corsa, nuoto,
+> palestra (la foto delle schede palestra, che vale anche per l'allenamento generico). La camminata non ha una foto e si salta:
+> «camminata e palestra» ha quella della palestra; un giorno di sola camminata non ne ha (`docs/DECISIONI.md`, 2026-09-29 (5)).
 > **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno": la settimana è a sette colonne dal
 > 21/09. E l'agenda è la schermata 03 del mock mobile: gli elenchi sono righe (gli allenamenti
 > registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Hybrx», le sedute fuori

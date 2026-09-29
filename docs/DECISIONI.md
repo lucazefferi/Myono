@@ -24518,4 +24518,13 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   al `pageshow`; con «riduci movimento» niente. La proprietà è `scale` e non `transform`, per lo stesso motivo di `rotate`: si
   compone col chevron delle pieghe. **Da guardare col dito**: un riquadro che si stringe del 20% è un movimento più grande di
   una rotazione di 7,5 gradi su una tessera larga - se pesa, si tiene il battito sul solo comando.
+- **La foto di un giorno con più attività è quella della prima disciplina che ne ha una** (Luca, 29/09, con lo screenshot di
+  «Camminata / Palestra» senza foto: *«quando ci sono diverse attività programmate in un giorno si deve mostrare sempre
+  l'immagine della disciplina per cui hai l'attività; nel caso di più discipline con l'immagine, solo la prima esposta; la
+  camminata non ce l'abbiamo, quindi la palestra; nuoto e palestra, il nuoto»*). `DayPlan.photo`: corsa → corsa, nuoto → nuoto,
+  **forza e allenamento → la foto della palestra** (`gym`, il file delle schede palestra; prima non avevano una foto, e restavano senza
+  finché non fosse pronta la logica di Hyrox e CrossFit, che ora prendono il posto della palestra solo quando la home
+  passerà `trainingPhoto`), la camminata non ne ha e **si salta**; «prima» è l'ordine in cui il titolo scrive le discipline.
+  Un giorno di sola camminata resta senza foto. Attenzione: con «palestra e nuoto» in quest'ordine vince la palestra, perché è
+  la prima esposta; se l'ordine dovesse essere per foto e non per titolo, va detto.
 
