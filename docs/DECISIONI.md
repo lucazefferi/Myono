@@ -24470,4 +24470,9 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
     `Capacitor.Plugins.Haptics.impact` esisteva, non faceva niente, e il tick di iPhone non veniva mai provato. Ora il plugin
     si usa solo se `isPluginAvailable('Haptics')`, e se la chiamata fallisce si passa al tick dell'interruttore. È un'ipotesi:
     **non l'ho potuta verificare su un iPhone**, e non so se l'app in cui provi è Safari, la schermata Home o l'app nativa.
+- **Un riquadro molto grande non ruota, solo la scritta** (Luca, 29/09, con lo screenshot della carta «Ultima sessione»
+  intera girata dal tocco su «Il giorno prima»: *«nel caso di scritte in box molto grandi deve ruotare solo la
+  scritta»*): il riquadro che ruota col comando ha un tetto d'altezza, `MAX_BOX_HEIGHT` = 260 punti (`app.js`); sopra, ruota
+  soltanto il comando. È un numero scelto a occhio: sta sopra le tessere del cibo e dei numeri (fino a ~220) e sotto le carte
+  lunghe; se una tessera di 280 dovesse ruotare, si alza qui.
 

@@ -28,7 +28,7 @@ dell'applicazione non ha.
 primo antenato con un'ombra ruotano di 15 gradi orario e antiorario, due volte di fila (`@keyframes tap-rotate` sulla
 proprieta' `rotate`, mai `transform`: il chevron delle pieghe ha gia' il suo; le classi `is-tapped` e `is-tapped-box` le
 mette `app.js` al `pointerdown`), sovrapponendosi un istante ai vicini. **La barra in basso, i fogli e la pagina non sono
-mai il riquadro che ruota.** Dove il telefono lo sa fare c'e' una vibrazione (Capacitor solo se `isPluginAvailable`,
+mai il riquadro che ruota, e nemmeno un riquadro piu' alto di 260 punti: li' ruota solo la scritta.** Dove il telefono lo sa fare c'e' una vibrazione (Capacitor solo se `isPluginAvailable`,
 `navigator.vibrate` su Android, su iOS il tick di un `<input switch>`, non verificato senza un telefono). Un ascolto solo
 sul documento, mai un gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno gia'. Con «riduci
 movimento» niente. Un comando nuovo e' coperto se e' un `button`, un `.btn`, un `summary`, uno dei segni o una riga che

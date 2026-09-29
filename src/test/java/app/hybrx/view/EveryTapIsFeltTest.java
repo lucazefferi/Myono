@@ -74,6 +74,8 @@ class EveryTapIsFeltTest {
                 .contains("event.animationName === 'tap-rotate'").contains("addEventListener('click'");
         assertThat(js).as("la barra in basso non e' mai un riquadro che ruota: di transform non ne vuole")
                 .contains("var NOT_A_BOX = '.bottom-bar,").contains("dialog");
+        assertThat(js).as("un riquadro molto grande non ruota: solo la scritta (la carta «Ultima sessione» girata intera)")
+                .contains("var MAX_BOX_HEIGHT = 260;").contains("getBoundingClientRect().height > MAX_BOX_HEIGHT ? null : node");
         assertThat(js).as("in ordine: Capacitor (solo se c'e' davvero), Android, iPhone")
                 .contains("cap.isPluginAvailable('Haptics')").contains("navigator.vibrate(8)").contains("iosTick()")
                 .contains("done.catch(iosTick)");

@@ -5630,7 +5630,8 @@
  *    classi: `is-tapped` sul comando e `is-tapped-box` sul riquadro piu' vicino che ha un'ombra (cioe' che si disegna
  *    come una tessera): il foglio di stile le anima, e si tolgono da sole a fine animazione. Un riquadro che ruota si
  *    sovrappone ai vicini, quindi sale sopra (`is-tapped-static` gli da' un `position` se non ne ha). Non ruotano mai
- *    la barra in basso (di transform non ne vuole), i fogli, la pagina.
+ *    la barra in basso (di transform non ne vuole), i fogli, la pagina, e un riquadro piu' alto di `MAX_BOX_HEIGHT`:
+ *    li' ruota solo la scritta, cioe' il comando.
  *  - LA VIBRAZIONE, in ordine: il plugin Haptics di Capacitor, SOLO se l'app nativa lo porta davvero
  *    (`isPluginAvailable`: un ponte che risponde a qualunque nome e non fa niente ci si e' preso il tocco, senza che
  *    il tick di iPhone provasse mai); `navigator.vibrate` (Android); e su iPhone, dove quella API non esiste, il tick
@@ -5648,6 +5649,7 @@
       + 'a.record-open, a.event-row-open';
   var NOT_A_BOX = '.bottom-bar, dialog, main, body, html, nav, header';
   var CLASSES = ['is-tapped', 'is-tapped-box', 'is-tapped-static'];
+  var MAX_BOX_HEIGHT = 260;
   var MIN_GAP_MS = 60;
   var lastTick = 0;
   var tickLabel = null;
@@ -5668,7 +5670,9 @@
         return null;
       }
       if (getComputedStyle(node).boxShadow !== 'none') {
-        return node;
+        /* Un riquadro molto grande non ruota: solo la scritta, cioe' il comando (Luca, 29/09, con lo screenshot della
+           carta «Ultima sessione» intera girata dal tocco su «Il giorno prima»). */
+        return node.getBoundingClientRect().height > MAX_BOX_HEIGHT ? null : node;
       }
     }
     return null;
