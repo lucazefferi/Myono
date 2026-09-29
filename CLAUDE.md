@@ -61,7 +61,9 @@ Chiesto il 24/09: *«mi interessa creare un flusso di lavoro standard»*. Vale p
 5. **Documentare nello stesso commit**, con la tabella qui sopra.
 6. **Commit, push, CI verde, deploy `SUCCESS`** (skill `rilascio`). Un `main` rosso non aspetta. **Un lavoro
    finito si committa subito, se non dipende da un altro** (Luca, 27/09): lavori paralleli in copie separate,
-   ognuno sul ramo appena è verde; su `main` quando Luca lo dice.
+   ognuno sul ramo appena è verde; su `main` quando Luca lo dice. **Un'interfaccia nuova si mostra prima**
+   (Luca, 30/09: *«attendi mia conferma per fare push e merge su main, prima voglio i mockup»*): mock o
+   catture della cosa fatta, poi si aspetta il via.
 7. **Rispondere** in italiano, sempre nella stessa forma: cosa è cambiato, detto per chi usa l'app;
    i documenti toccati; cosa resta aperto (le tre sezioni qui sotto).
 8. **Chiudere**: la voce esce da `DA-FARE.md` o diventa `CORRETTO` nello scan; chi ha segnalato un
