@@ -24428,4 +24428,11 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   l'app nativa lo porta (non c'è il progetto nativo nel repository: non so se lo porta). **Ancora non verificata su un
   iPhone**: se non vibra nemmeno così, la causa più probabile è fuori dal codice (Impostazioni → Suoni e feedback
   aptico → Feedback aptico del sistema, o il risparmio energia, che lo spegne) e va provata da Safari e dalla schermata Home.
+- **La sfumatura della foto arriva a metà carta ed è graduale** (Luca, 29/09, con lo screenshot: *«sfumatura deve
+  arrivare quasi a metà card ed essere più graduale»*). La foto della carta è larga il 68% (era il 60%) e la maschera
+  ha otto passi che salgono piano (4, 12, 26, 45, 66, 86 e 100%) invece di quattro. Per la corsa serviva anche una foto
+  con qualcosa a sinistra da sfumare: il ritaglio era la sola figura su nero, e la sfumatura passava su nero. Ora è tutta
+  la larghezza dell'originale (il muro e la pista), la figura è a due terzi della carta e la testa resta in campo
+  (`background-position: right 22%`); la corridora dietro resta coperta da una macchia scura, che a un occhio attento
+  si vede come una zona buia vicino alla gamba. `foto-oggi.py` rigenera il file.
 

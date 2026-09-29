@@ -5,7 +5,7 @@ Uso:  python3 foto-oggi.py CARTELLA_ORIGINALI static/img/home
 Gli originali sono le foto di Luca (corsa in pista) e le tre che ha mandato il 29/09 (wall ball per Hyrox, squat per
 CrossFit, nuotatore): cambiare un ritaglio vuol dire cambiare i numeri qui sotto. Serve numpy e Pillow.
 
-Corsa: figura intera, dalla testa alle scarpe, la corridora dietro coperta. Le altre: l'inquadratura intera, tagliata
+Corsa: figura intera con il muro e la pista a sinistra, la corridora dietro coperta. Le altre: l'inquadratura intera, tagliata
 alla forma della carta (1,7 per 1). Tutte con una vignetta e una curva che spinge il fondo verso il nero, cosi'
 restano scure anche dove l'originale e' chiaro (l'acqua del nuoto)."""
 import sys
@@ -38,8 +38,9 @@ def landscape(src, box, gamma, gain, vig, cx, cy, out):
 
 
 def run(src, out):
-    """La corsa e' un ritaglio alto (830 x 1110) messo a destra di una tela nera 480 x 282."""
-    im = Image.open(src).convert('RGB').crop((180, 900, 1010, 2010))
+    """La corsa e' un ritaglio (1290 x 1110: tutta la larghezza della foto, cosi' c'e' la pista e il muro anche a sinistra
+    della figura, e la sfumatura verso il colore della carta ha qualcosa da sfumare) messo a destra di una tela nera."""
+    im = Image.open(src).convert('RGB').crop((0, 900, 1290, 2010))
     h = H
     w = int(im.width * h / im.height)
     im = im.resize((w, h), Image.LANCZOS)
@@ -48,14 +49,14 @@ def run(src, out):
     d = np.sqrt(((xx - .56 * w) / (.42 * w)) ** 2 + ((yy - .53 * h) / (.62 * h)) ** 2)
     g *= np.clip(1 - .9 * np.clip(d - .55, 0, 1) / .6, .10 / .66, 1)
     # la corridora dietro: una macchia scura e sfumata, sopra di lei ma non sul piede della figura
-    d2 = np.sqrt(((xx - .235 * w) / (.085 * w)) ** 2 + ((yy - .69 * h) / (.105 * h)) ** 2)
+    d2 = np.sqrt(((xx - .30 * w) / (.075 * w)) ** 2 + ((yy - .765 * h) / (.19 * h)) ** 2)
     g *= np.clip((d2 - .6) / .5, 0, 1) * .98 + .02
     canvas = np.zeros((H, W))
     canvas[:, W - w:] = g
     # il bordo sinistro del ritaglio non deve fare un gradino: sfuma su un terzo della sua larghezza
-    t = np.clip((xx / (.4 * w)), 0, 1)
+    t = np.clip((xx / (.5 * w)), 0, 1)
     canvas[:, W - w:] *= t * t * (3 - 2 * t)
-    finish(canvas, out, fade=.30)
+    finish(canvas, out, fade=.12)
 
 
 if __name__ == '__main__':
