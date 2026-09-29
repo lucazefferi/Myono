@@ -78,6 +78,7 @@
                  al 58%; le richieste scritte di allora (numero allineato al titolo, cifre su una linea invisibile) sono
                  superate dal mock, che le rifa' in un altro modo. */-->
             <div class="nutrition-hero-main">
+              <div class="nutrition-hero-text">
                 <details class="explain nutrition-explain">
                     <summary>
                         <!--/*
@@ -127,6 +128,20 @@
                       th:text="${nutritionBalance.netKcal()}">0</span>
                 <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
                       th:text="' / ' + ${nutrition.targets().kcal()}"> / 2400</span>
+            </span>
+              </div>
+            <!--/* L'anello accanto alla cifra (Luca, 29/09): quanto dell'obiettivo e' nel piatto, in percentuale vera - oltre
+                 il cento l'arco resta pieno e la scritta dice 115%. `pathLength="100"`: l'arco e' la percentuale, senza
+                 conti sul raggio. Senza obiettivo non si disegna: non c'e' niente di onesto con cui misurare. */-->
+            <span class="nutrition-ring" th:if="${nutrition.intakeBar() != null}"
+                  th:classappend="${nutrition.intakeBar().over()} ? 'is-over'"
+                  th:with="ring=${nutrition.intakeBar()}">
+                <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+                    <circle class="nutrition-ring-track" cx="22" cy="22" r="18" pathLength="100"/>
+                    <circle class="nutrition-ring-arc" cx="22" cy="22" r="18" pathLength="100"
+                            th:attr="stroke-dasharray=${(ring.percent() > 100 ? 100 : ring.percent()) + ' 100'}"/>
+                </svg>
+                <span class="nutrition-ring-pct" th:text="${ring.percent()} + '%'">63%</span>
             </span>
             </div>
             <span class="nutrition-kcal-parts" th:if="${nutritionBalance.hasBurn()}">
@@ -738,35 +753,6 @@
         </button>
     </form>
 </li>
-
-
-<!--/*
-  ---------- the row above the monitor, on the home ----------
-
-  The home draws the monitor whole since 27/09, and above it this row: «Alimentazione», which goes to
-  /diet - the plan of the nutritionist is there and only there. From 26/09 to 27/09 it was the whole of
-  the food on the home, a door with the figure of the head of /diet; the figure is not here any more,
-  because the monitor right under it says it, large: the same number twice, a hand's width apart, is the
-  defect this card has already had once. And since 27/09 no + either: it opened the meal sheet, and a meal
-  is logged again in the fold at the foot of the monitor (Luca: «Registra un pasto deve rimanere in home
-  col monitor come era prima») - two ways of the same thing a hand apart. On the right the arrow of the
-  rows that go somewhere else, as on the profile.
-
-  Static: nothing in it changes with a meal, so it is outside the container the actions swap.
-*/-->
-<section th:fragment="door" class="card nutrition-door">
-    <ul class="record-list">
-        <li class="record-tile body-row">
-            <a class="record-open" th:href="@{/diet}">
-                <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('nutrition')}"></span></span>
-                <span class="record-head">
-                    <span class="record-what" th:text="#{nutrition.door.name}">Food</span>
-                </span>
-                <span class="record-state record-go" aria-hidden="true">&#8250;</span>
-            </a>
-        </li>
-    </ul>
-</section>
 
 
 <!--/*

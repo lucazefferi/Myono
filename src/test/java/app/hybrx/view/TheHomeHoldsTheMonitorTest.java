@@ -213,17 +213,14 @@ class TheHomeHoldsTheMonitorTest {
     }
 
     @Test
-    @DisplayName("sopra al monitor la riga «Alimentazione»: porta a /diet; il pasto si registra nella piega del monitor")
+    @DisplayName("la riga «Alimentazione» non c'è più, c'è l'anello; il pasto si registra nella piega del monitor")
     void theRowAboveIt() throws Exception {
         String main = new HomePages().render(Map.of());
 
-        String door = TemplatePages.element(main, "class=\"card nutrition-door\"");
-        assertThat(door).containsPattern("<a class=\"record-open\" href=\"/diet\">")
-                .contains("<span class=\"record-what\">Alimentazione</span>")
-                .as("dal 27/09 niente +: il pasto è nella piega in fondo al monitor, a un palmo").doesNotContain("pasto");
-        assertThat(door).as("la cifra la dice il monitor, subito sotto: non due volte").doesNotContain("2200")
-                .doesNotContain("1060");
-        assertThat(main.indexOf("class=\"card nutrition-door\"")).isLessThan(main.indexOf("<div id=\"nutrition\""));
+        assertThat(main).as("la riga «Alimentazione» sopra al monitor non c'è più: /diet è nel menu (Luca, 29/09: «non serve a nulla lì»)")
+                .doesNotContain("nutrition-door");
+        assertThat(monitor(main)).as("accanto alla cifra, l'anello con la percentuale delle calorie assunte")
+                .contains("class=\"nutrition-ring\"").containsPattern("nutrition-ring-pct\">\\d+%<");
 
         assertThat(main).as("sulla home il pasto non è un foglio").doesNotContain("<dialog class=\"checkin-dialog\" id=\"pasto\"");
         String fold = TemplatePages.element(monitor(main), "<details class=\"meal-log\" id=\"pasto\"");
@@ -233,15 +230,13 @@ class TheHomeHoldsTheMonitorTest {
     }
 
     @Test
-    @DisplayName("senza modello niente piega del pasto e niente foglio, e la riga resta la porta")
+    @DisplayName("senza modello niente piega del pasto e niente foglio")
     void withoutTheModelNoPlus() throws Exception {
         HomePages home = new HomePages();
         when(home.nutrition.isEstimateAvailable()).thenReturn(false);
 
         String main = home.render(Map.of());
 
-        String door = TemplatePages.element(main, "class=\"card nutrition-door\"");
-        assertThat(door).contains("href=\"/diet\"").doesNotContain("pasto");
         assertThat(main).doesNotContain("id=\"pasto\"");
         assertThat(monitor(main)).as("il monitor resta").contains("class=\"nutrition-head\"");
     }

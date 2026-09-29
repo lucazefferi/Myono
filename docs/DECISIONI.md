@@ -24381,6 +24381,12 @@ fianco, luce in alto a sinistra), dove ogni cosa è una tessera.
   e triangolo in alto per chiudere»*). A spostarla era il binario che ogni piega aperta si disegna (bordo a sinistra, titolo con
   margine negativo): la tessera ha già il suo filo, e qui il binario è tolto. Il segno: «+» chiusa, V rovesciata aperta come il chevron delle
   altre pieghe (Luca: *«rendilo una V rovesciata come le altre schede»*; prima era un triangolo pieno). Fuori dalla home il «−» della piega resta com'era.
+- **Via la riga «Alimentazione» dalla home, e un anello accanto alle calorie** (Luca, 29/09, con lo screenshot: *«Card alimentazione
+  toglila, non serve a nulla lì; affianco alle calorie metti un anello con percentuale calorie assunte rispetto al totale
+  obiettivo»*). La riga portava a `/diet` e non diceva niente di suo: `/diet` resta nel menu. L'anello (`NutritionDay.intakeBar`)
+  misura **il mangiato** sull'obiettivo, non il netto che la cifra grande può mostrare quando c'è stato un allenamento: risponde a
+  «quanto del mio obiettivo c'è nel piatto». La scritta è la percentuale vera (115% oltre l'obiettivo), l'arco si ferma al pieno e
+  passa al colore del «troppo» (`--over`). Senza obiettivo (profilo senza peso) l'anello non c'è. Tolta la chiave `nutrition.door.name`.
 
 ## 2026-09-29 (5) — Ogni tocco si sente, e le dodici prove rosse riscritte
 

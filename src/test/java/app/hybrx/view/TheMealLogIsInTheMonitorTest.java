@@ -63,9 +63,7 @@ class TheMealLogIsInTheMonitorTest {
         assertThat(opening(fold)).contains("id=\"pasto\"").doesNotContain(" open");
         assertThat(TemplatePages.element(fold, "<summary")).contains("class=\"meal-log-plus\"").contains("Registra un pasto");
 
-        String door = TemplatePages.element(main, "class=\"card nutrition-door\"");
-        assertThat(door).as("la riga porta a /diet, e basta").contains("href=\"/diet\"")
-                .doesNotContain("nutrition-door-add").doesNotContain("pasto");
+        assertThat(main).as("la riga «Alimentazione» non c'è più (Luca, 29/09)").doesNotContain("nutrition-door");
         assertThat(main).as("sulla home il pasto non è più un foglio").doesNotContain("<dialog class=\"checkin-dialog\" id=\"pasto\"");
         assertThat(main.split("id=\"pasto\"", -1).length - 1).isEqualTo(1);
     }
@@ -157,13 +155,13 @@ class TheMealLogIsInTheMonitorTest {
     }
 
     @Test
-    @DisplayName("senza modello niente piega, e la riga resta la porta")
+    @DisplayName("senza modello niente piega")
     void withoutTheModelNoFold() throws Exception {
         HomePages home = new HomePages();
         when(home.nutrition.isEstimateAvailable()).thenReturn(false);
         String main = home.render(Map.of());
         assertThat(fold(main)).isEmpty();
-        assertThat(TemplatePages.element(main, "class=\"card nutrition-door\"")).contains("href=\"/diet\"");
+        assertThat(main).doesNotContain("nutrition-door");
     }
 
     /**

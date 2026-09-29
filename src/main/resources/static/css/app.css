@@ -8273,7 +8273,27 @@ input, select, textarea { color-scheme: inherit; }
   column-gap: 14px;
   row-gap: 14px;
 }
-.nutrition-hero-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.nutrition-hero-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.nutrition-hero-text { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-width: 0; }
+/* L'anello: 56 punti, la percentuale vera al centro, l'arco nell'accento e - oltre l'obiettivo - nel colore del "troppo" (lo
+   stesso dei numeri delle barre). L'arco parte dall'alto: si ruota il gruppo, non si scrive un angolo nell'arco. */
+.nutrition-ring { position: relative; flex: 0 0 56px; width: 56px; height: 56px; }
+.nutrition-ring svg { display: block; width: 100%; height: 100%; rotate: -90deg; }
+.nutrition-ring circle { fill: none; stroke-width: 5; }
+.nutrition-ring-track { stroke: var(--field); }
+.nutrition-ring-arc { stroke: var(--accent); stroke-linecap: round; }
+.nutrition-ring.is-over .nutrition-ring-arc { stroke: var(--over); }
+.nutrition-ring-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
 .nutrition-hero-main:has(.nutrition-explain[open]) { grid-column: 1 / -1; }
 .nutrition-kcal-net { display: block; }
 /* Largo quanto la sua scritta: largo come la colonna, il bersaglio del tocco starebbe anche sotto al numero. */
@@ -15981,7 +16001,6 @@ input.weight-sheet-field {
 /* Il segno del cibo nelle righe nell'accento del testo: .ico-intake da' il terzo colore, e con volt nel
    chiaro e' quasi bianco su bianco (critica della pagina, E8). La regola della casa per una sagoma
    generica. */
-.nutrition-door .record-ico .ico,
 .meal-row .record-ico .ico { --ico-tint: var(--accent-text); color: var(--ico-tint); }
 
 /* ---------- /diet: la pagina del cibo ---------- */

@@ -118,24 +118,6 @@ class TheFoodPageTakesAFingerTest {
     }
 
     @Test
-    @DisplayName("la porta della home: il collegamento prende la riga intera, con il segno del cibo nell'accento")
-    void theDoor() throws IOException {
-        // Dal 27/09 la riga «Alimentazione» non ha più il +: il pasto si registra nella piega in fondo al monitor
-        // (il + disegnato con le due barre della casa sta lì: TheMealLogIsInTheMonitorTest.theHouseSigns).
-        Cascade css = Cascade.app();
-        List<Cascade.El> link = Cascade.chain("html", "body", "main.app-shell",
-                "section.card.nutrition-door", "ul.record-list", "li.record-tile.body-row", "a.record-open");
-        for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
-            assertThat(css.winner(link, "flex-grow", where).value()).as("il collegamento è la riga").isEqualTo("1");
-            assertThat(Cascade.px(css.winner(link, "padding-right", where)))
-                    .as("nessun posto tenuto a destra").isLessThanOrEqualTo(12);
-        }
-        List<Cascade.El> icon = with(with(link, "span.record-ico"), "svg.ico.ico-intake");
-        assertThat(css.winner(icon, "--ico-tint", Cascade.Context.PHONE).value())
-                .as("il segno del cibo nell'accento da leggere: --accent-3 con volt è quasi bianco").isEqualTo("var(--accent-text)");
-    }
-
-    @Test
     @DisplayName("«Registra» e «Analizza foto»: hidden vince, e l'uno o l'altro è pieno")
     void theTwoSaves() throws IOException {
         Cascade css = Cascade.app();

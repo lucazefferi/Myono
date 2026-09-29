@@ -66,6 +66,17 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
         }
     }
 
+    /**
+     * The ring beside the big number: what was eaten against the day's target (Luca, 29/09: «un anello con percentuale
+     * calorie assunte rispetto al totale obiettivo»). The eaten, not the net the big figure may show: the ring answers
+     * «how much of my target is on the plate», and a training that cost calories is the two small lines' business.
+     *
+     * @return null without a calorie target - a profile without a weight - and the card draws no ring
+     */
+    public Bar intakeBar() {
+        return targets.kcal() == null || targets.kcal() <= 0 ? null : Bar.of(totalKcal(), targets.kcal());
+    }
+
     public int totalKcal() {
         return entries.stream().filter(e -> e.kcal() != null).mapToInt(Entry::kcal).sum();
     }

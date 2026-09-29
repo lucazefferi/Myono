@@ -65,7 +65,7 @@ class DashboardShapeTest {
                 "next-workout :: nextWorkout",  // what does the week look like
                 "plan-card :: planCard",        // what am I meant to do
                 "last-session :: lastSession",  // what did I just do
-                "nutrition-card :: door",       // what have I eaten (the monitor is on /diet since taglio 6)
+                "nutrition-card :: nutritionCard", // what have I eaten (the monitor, on the home since 27/09)
                 "id=\"days\"",                  // what has this week been
                 "memory-card",                  // what has it noticed
                 "class=\"sync-line\"");         // set up once
