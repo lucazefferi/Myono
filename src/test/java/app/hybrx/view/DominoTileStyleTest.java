@@ -252,15 +252,16 @@ class DominoTileStyleTest {
         assertThat(dark.winner(carta, "border", Cascade.Context.PHONE).value()).isEqualTo("1px solid var(--line)");
         assertThat(dark.winner(carta, "border-width", Cascade.Context.PHONE).value()).isEqualTo("1px");
         // La carta esterna ha sopra al metallo un velo dell'accento dall'angolo in alto a sinistra (la luce della
-        // casa); quella dentro a un'altra carta e' metallo e basta.
+        // casa); quella dentro a un'altra carta non ha faccia sua dal 29/09 (NoCardInsideACardTest).
         assertThat(dark.winner(carta, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
                 .startsWith("radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent)")
                 .endsWith(", var(--metal-face)");
         assertThat(dark.winner(carta, "box-shadow", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
                 .isEqualTo("var(--edge-lit), var(--lift-edge), var(--shadow-card)");
         List<Cascade.El> dentro = Cascade.chain("html", "body", "main.app-shell", "section.card", "div.card");
-        assertThat(dark.winner(dentro, "border", Cascade.Context.PHONE).value()).isEqualTo("1px solid var(--line-soft)");
-        assertThat(dark.winner(dentro, "background", Cascade.Context.PHONE).value()).isEqualTo("var(--metal-face)");
+        assertThat(dark.winner(dentro, "border", Cascade.Context.PHONE).value()).isEqualTo("0");
+        assertThat(dark.winner(dentro, "background", Cascade.Context.PHONE).value()).isEqualTo("none");
+        assertThat(dark.winner(dentro, "box-shadow", Cascade.Context.PHONE).value()).isEqualTo("none");
     }
 
     /**
@@ -487,21 +488,6 @@ class DominoTileStyleTest {
             assertThat(rampa).as("manca il gradino a 1px").contains("1px 1px 0 0");
         }
         assertThat(trovate).as("le due rampe, una per tema").isEqualTo(2);
-    }
-
-    /**
-     * Una tessera sopra a un'altra tessera prende un gradino di chiaro.
-     *
-     * <p>Senza, le due facce sono lo stesso colore e quella dentro sparisce in quella fuori — che è
-     * il caso di ogni esercizio dentro alla scheda, cioè la schermata in cui si passa più tempo, e
-     * quella da cui è arrivata la segnalazione.
-     */
-    @Test
-    @DisplayName("una carta dentro a una carta ha una faccia sua")
-    void anestedCardHasItsOwnFace() throws IOException {
-        assertThat(regola(css(), ".card .card {"))
-                .as("la faccia della tessera interna")
-                .contains("--solid:");
     }
 
     private static String valore(String regola, String proprieta) {

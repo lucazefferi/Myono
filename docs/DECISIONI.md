@@ -351,6 +351,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (20) — La penna e la X accanto alla gara, in home, sono la stessa pastiglia
 - 2026-09-29 (21) — La cartolina da condividere: angoli e alone del marchio più sfumati
 - 2026-09-29 (22) — In «Allenamenti» niente carta fra la sezione e le tessere
+- 2026-09-29 (24) — Nessuna carta dentro una carta, in tutta l'applicazione
 
 ### Mobile e integrazioni
 
@@ -25052,6 +25053,7 @@ generale che racchiude tutte le schede con le informazioni relative, come in que
 carta dentro una carta (`.card .card`): tre livelli, la sezione, la carta, le tessere. In «Programma» le tessere stanno direttamente nella
 sezione.
 
+*(Allargato a tutta l'applicazione poco dopo, con una regola sola: 2026-09-29 (24).)*
 **Ora:** le due non hanno fondo, bordo, ombra né imbottitura di carta (`#sezione-allenamenti > .card.last-session`, `… > .card#days`), in
 tutte le tavolozze: restano il loro titolo e le loro tessere, dentro la sezione. **Per nome, e solo lì:** in «Oggi» la carta del check-up è
 una tessera vera, e una regola su ogni carta di ogni sezione l'avrebbe spogliata (`TheWorkoutsSectionHasNoCardInBetweenTest`). Il grafico
@@ -25071,3 +25073,19 @@ del coach sulle schede - è un frammento senza cornice (`plan-card :: planLinks`
 per la seduta di palestra di oggi e solo quando la home le ha lette (`TheGymCardOpensOntoTheSchedulesTest`). Tolte con la carta: la sua piega
 (`PlanCardFoldTest`, cancellata), l'occhiello «Piano di allenamento» e la spiegazione del «?» (`plan.eyebrow`, `explain.plan`). Visto in
 Chromium sul frammento reso con una palestra oggi e tre schede, non sulla home intera né su un telefono.
+
+## 2026-09-29 (24) — Nessuna carta dentro una carta, in tutta l'applicazione
+
+Luca, subito dopo (22), con «Non hai fatto questo allenamento» dentro la sezione «Programma»: *«elimina TUTTE le schede intermedie con
+accenti sbiaditi dalla app»*. **Prima:** una carta dentro un'altra carta prendeva un gradino di chiaro, fondo, bordo e ombra suoi
+(`.card .card`), nato per gli esercizi dentro una scheda. Con le carte-sezione della home (13) erano diventati tre livelli: la sezione, una
+carta grigia, le tessere. La (22) le aveva tolte per nome in «Allenamenti»; le altre arrivavano da frammenti diversi - `skip-box`,
+`home-today`, `dashboard-empty` - e una regola per nome se ne sarebbe persa una ogni volta.
+
+**Ora:** una regola sola, `.card .card`, senza fondo, bordo né ombra, con quattro punti di rientro (il filo del titolo della sezione): una
+carta dentro una carta è il suo contenuto, in ogni pagina e ogni tavolozza. La regola per nome della (22) è tolta, e con lei la sua prova;
+`DominoTileStyleTest` diceva il contrario (*una carta dentro una carta ha una faccia sua*) e adesso dice questo (`NoCardInsideACardTest`).
+**Restano con la loro faccia** le tessere vere, che non sono `.card`: le righe (`.record-tile`), le cifre, i bottoni della scelta. Nessun
+template di scheda palestra annida oggi una `.card` in un'altra (controllato sui template e sulle loro inclusioni), quindi gli esercizi non
+cambiano. Visto in Chromium su un banco con «Ultima sessione» resa dal template, i sette giorni e «Non hai fatto questo allenamento», non
+sulla home intera né su un telefono.
