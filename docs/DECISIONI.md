@@ -222,6 +222,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (11) — Tirando la home verso il basso la barra non sale più
 - 2026-09-29 (12) — Solo sfondo scuro: via Lime e Blueberry, dentro Neon e Tiffany
 - 2026-09-29 (13) — La home è fatta di carte-sezione: una carta per argomento, fuori solo le discipline del giorno
+- 2026-09-29 (14) — L'attività scritta a mano ha i secondi: 54:40 non è 54:00
 
 ### Nutrizione, peso, check-up e salute
 
@@ -15190,7 +15191,8 @@ un'uscita di due ore e un quarto bisognava fare una moltiplicazione a mente, e �
 dentro è una durata sbagliata che nessuno rifiuta. Adesso sono **ore e minuti**, due caselle come i
 chilometri e i metri della distanza due righe sopra. I secondi no: l'attività si registra in minuti
 interi, e aggiungerli vorrebbe dire toccare il modello di ciò che una seduta è — è una cosa da fare
-di proposito, non di passaggio.
+di proposito, non di passaggio. *(Superato il 29/09, 2026-09-29 (14): la colonna era già in secondi,
+e i secondi ci sono.)*
 
 ---
 
@@ -24882,3 +24884,18 @@ Le carte che stanno dentro prendono il gradino di chiaro di ogni carta dentro un
 solo i margini. **Non fatto:** la carta «Oggi» del check-up dentro alla sezione «Oggi» ripete la parola (il titolo del check-up è suo);
 la nota sulla carta del volume e delle note non è toccata; una sezione con il suo «?» e la sua parola a destra, come nel mock, non c'è (solo il
 titolo). Visto a schermo, non su un telefono.
+
+## 2026-09-29 (14) — L'attività scritta a mano ha i secondi: 54:40 non è 54:00
+
+Luca, con la fotografia del foglio «Aggiungi attività»: *«ho corso 10k in 54:40 ma non ho potuto mettere i 40 e mi sballa il passo
+reale»*. **Prima:** la durata erano due caselle, ore e minuti, e la corsa si salvava da 54:00 - passo 5:24 invece di 5:28, e da quel
+passo partono il carico e le calorie (`ManualEffort`).
+
+**Ora:** tre caselle, ore minuti secondi, le stesse h:m:s del tempo di gara (`fragments/time-box`, `.record-hms`). Il modulo somma in
+secondi (`ManualActivityForm.totalSeconds`), e il servizio scrive quella somma: la colonna (`activities.duration_seconds`) era già in
+secondi, quindi nessuna migrazione. Il motivo scritto il 22/09 per non farlo («l'attività si registra in minuti interi») non era vero
+già allora. Il tetto resta dodici ore, contato in secondi; la frase del rifiuto diceva «da 1 a 720» minuti e ora dice «più di zero, al
+massimo 12 ore». Un invio respinto torna con i secondi scritti, come le ore e i minuti.
+
+**Non fatto:** la casella dei secondi c'è per tutte le discipline, anche la palestra, perché il foglio ha una durata sola; lasciarla vuota
+vale zero. Visto a 316 px nel tema scuro, non su un telefono.

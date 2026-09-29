@@ -36,7 +36,7 @@ class EveryDurationFieldCarriesItsUnitInsideTest {
 
     /** The names a duration box posts, in every form that has one. */
     private static final Pattern A_DURATION_INPUT = Pattern.compile(
-            "<input[^>]*name=\"(hours|minutes|seconds|expectedHours|expectedMinutes|durationH|durationMin)\"");
+            "<input[^>]*name=\"(hours|minutes|seconds|expectedHours|expectedMinutes|durationH|durationMin|durationSec)\"");
 
     @Test
     @DisplayName("no page writes a duration box by hand: every one comes from the fragment")

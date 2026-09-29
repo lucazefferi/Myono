@@ -32,8 +32,8 @@ import app.hybrx.model.SorenessArea;
  */
 public record ManualActivityForm(
         String sport, String distanceKm, String distanceM,
-        /** Le ore, dove ce ne sono: la durata si batte in due caselle come la distanza. */
-        String durationH, String durationMin,
+        /** Le ore, dove ce ne sono: la durata si batte in tre caselle, ore minuti secondi. */
+        String durationH, String durationMin, String durationSec,
         List<String> areas, String description) implements java.io.Serializable {
 
     /**
@@ -60,7 +60,7 @@ public record ManualActivityForm(
      */
     public ManualActivityForm forTheFlash() {
         return new ManualActivityForm(cut(sport, BOX), cut(distanceKm, BOX), cut(distanceM, BOX),
-                cut(durationH, BOX), cut(durationMin, BOX),
+                cut(durationH, BOX), cut(durationMin, BOX), cut(durationSec, BOX),
                 areas.stream().filter(KNOWN_AREAS::contains).distinct().toList(),
                 cut(description, TextLimits.MANUAL_ACTIVITY_DESCRIPTION));
     }
@@ -94,20 +94,25 @@ public record ManualActivityForm(
     }
 
     /**
-     * I minuti in tutto: ore per sessanta piu' i minuti.
+     * I secondi in tutto: ore, minuti e secondi sommati.
      *
-     * <p>Qui e non nel servizio perche' e' la forma del modulo, non una regola: due caselle sono
+     * <p>Qui e non nel servizio perche' e' la forma del modulo, non una regola: tre caselle sono
      * una durata sola, esattamente come i chilometri e i metri della casella sopra sono una
-     * distanza sola. E «illeggibile vuol dire non l'ha detto» vale per tutte e due: quello che non
+     * distanza sola. E «illeggibile vuol dire non l'ha detto» vale per tutte e tre: quello che non
      * si legge conta zero, e il totale a zero e' quello che il servizio rifiuta.
+     *
+     * <p>In secondi dal 29/09: «ho corso 10k in 54:40 ma non ho potuto mettere i 40 e mi sballa il
+     * passo reale». Con i soli minuti la corsa diventava 54:00, e il passo 5:24 invece di 5:28.
      */
-    public Integer totalMinutes() {
+    public Integer totalSeconds() {
         Integer hours = whole(durationH);
         Integer minutes = whole(durationMin);
-        if (hours == null && minutes == null) {
+        Integer seconds = whole(durationSec);
+        if (hours == null && minutes == null && seconds == null) {
             return null;
         }
-        return (hours == null ? 0 : hours) * 60 + (minutes == null ? 0 : minutes);
+        return (hours == null ? 0 : hours) * 3600 + (minutes == null ? 0 : minutes) * 60
+                + (seconds == null ? 0 : seconds);
     }
 
     private static Integer whole(String typed) {
