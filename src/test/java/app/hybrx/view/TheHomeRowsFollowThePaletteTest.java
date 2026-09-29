@@ -324,7 +324,7 @@ class TheHomeRowsFollowThePaletteTest {
             assertThat(BARE_SECOND_ACCENT.matcher(rule).find())
                     .as("un colore che con volt nel chiaro sparisce: " + rule)
                     .isFalse();
-            assertThat(BY_HAND.matcher(body(rule)).find())
+            assertThat(BY_HAND.matcher(withoutDataUris(body(rule))).find())
                     .as("un colore scritto a mano non segue ne' la tavolozza ne' il tema: " + rule)
                     .isFalse();
         }
@@ -441,5 +441,14 @@ class TheHomeRowsFollowThePaletteTest {
             }
         }
         return found;
+    }
+
+    /**
+     * Un'immagine in linea (un segno usato come maschera) porta colori suoi, {@code stroke='black'}: in una
+     * maschera conta il solo canale alfa, il colore non e' mai quello che si vede - lo da' {@code currentColor}, che
+     * segue tavolozza e tema. Non e' un colore scritto a mano, e la guardia non deve leggerlo come tale.
+     */
+    private static String withoutDataUris(String declarations) {
+        return declarations.replaceAll("url\\((\"|')data:[^)]*\\1\\)", "url()");
     }
 }

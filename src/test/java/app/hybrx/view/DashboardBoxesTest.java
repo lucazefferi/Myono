@@ -85,8 +85,14 @@ class DashboardBoxesTest {
         // The helper is what makes that checkable: the locals used to be assembled by hand at each
         // call site, beside a th:replace that outranks th:with and therefore ran first, so every
         // box was handing the fragment a null section and the page would not render at all.
+        // VOLUME e' un riquadro ritirato: la carta dei volumi settimanali e' uscita dalla home (e1b753f) e nessuna
+        // carta lo nomina piu'. Resta nell'enumerazione perche' il suo id puo' essere scritto su righe salvate, e
+        // perche' il servizio dei commenti lo conosce ancora: e' l'unico che puo' mancare, e solo lui.
+        Set<String> retired = Set.of("VOLUME");
         assertThat(named).isEqualTo(Arrays.stream(DashboardBox.values())
-                .map(Enum::name).collect(Collectors.toCollection(LinkedHashSet::new)));
+                .map(Enum::name).filter(name -> !retired.contains(name))
+                .collect(Collectors.toCollection(LinkedHashSet::new)));
+        assertThat(named).as("e nessuna carta nomina un riquadro ritirato").doesNotContainAnyElementsOf(retired);
     }
 
     /**

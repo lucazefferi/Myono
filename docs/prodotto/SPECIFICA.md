@@ -1103,6 +1103,10 @@ informativo senza vendor lock-in.
 > testata con le calorie, le quattro barre in due colonne con la percentuale, «Registra un pasto» e il parere del coach
 > affiancati, i pasti di oggi, e le due righe dei sette giorni e degli obiettivi - sulla home e su `/diet`
 > (`docs/DECISIONI.md`, 2026-09-29 (4)). Sostituisce «tutto dentro box nutrizione» del 28/09.
+> **[v4.55] (2026-09-29)** **Ogni bottone e icona che si preme risponde al tocco**: gli angoli oscillano a turno per un
+> istante e, sui telefoni che lo permettono (Android; iPhone con iOS 17.4 o più, non ancora verificato), una vibrazione
+> leggerissima. Non c'è un interruttore. Con «riduci movimento» attivo nel telefono l'animazione non parte
+> (`docs/DECISIONI.md`, 2026-09-29 (5)).
 > **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno": la settimana è a sette colonne dal
 > 21/09. E l'agenda è la schermata 03 del mock mobile: gli elenchi sono righe (gli allenamenti
 > registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Hybrx», le sedute fuori

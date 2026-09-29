@@ -26,7 +26,6 @@ import org.junit.jupiter.api.Test;
 class TargetLineTest {
 
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
-    private static final Path DASHBOARD = Path.of("src/main/resources/templates/dashboard/index.html");
 
     /** A chart of total bars, scaled the way {@code DashboardService} scales them. */
     private static DashboardSummary totals(double targetKm, boolean fromTarget, double... weekKm) {
@@ -135,9 +134,8 @@ class TargetLineTest {
         // Its own steps: the bar-N classes set a width as well, which would shrink the line.
         assertThat(css).contains(".line-0 { height: 0; }").contains(".line-100 { height: 100%; }");
 
-        assertThat(Files.readString(DASHBOARD, StandardCharsets.UTF_8))
-                .as("both charts draw it, each from its own class")
-                .contains("${summary.disciplineTargetLineClass()}")
-                .contains("${summary.volumeTargetLineClass()}");
+        // Nessun template la disegna piu': il grafico dei volumi e' uscito dalla home (e1b753f), e con lui le due
+        // chiamate `summary.*TargetLineClass()`. Restano il foglio e le due classi che il riepilogo sa calcolare,
+        // provate qui sopra; quando il grafico tornera' in una pagina, tornera' con la sua prova sul template.
     }
 }

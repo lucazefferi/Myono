@@ -251,7 +251,11 @@ class DominoTileStyleTest {
         List<Cascade.El> carta = Cascade.chain("html", "body", "main.app-shell", "section.card");
         assertThat(dark.winner(carta, "border", Cascade.Context.PHONE).value()).isEqualTo("1px solid var(--line)");
         assertThat(dark.winner(carta, "border-width", Cascade.Context.PHONE).value()).isEqualTo("1px");
-        assertThat(dark.winner(carta, "background", Cascade.Context.PHONE).value()).isEqualTo("var(--metal-face)");
+        // La carta esterna ha sopra al metallo un velo dell'accento dall'angolo in alto a sinistra (la luce della
+        // casa); quella dentro a un'altra carta e' metallo e basta.
+        assertThat(dark.winner(carta, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
+                .startsWith("radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent)")
+                .endsWith(", var(--metal-face)");
         assertThat(dark.winner(carta, "box-shadow", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
                 .isEqualTo("var(--edge-lit), var(--lift-edge), var(--shadow-card)");
         List<Cascade.El> dentro = Cascade.chain("html", "body", "main.app-shell", "section.card", "div.card");

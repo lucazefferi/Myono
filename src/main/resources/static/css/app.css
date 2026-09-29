@@ -714,13 +714,11 @@
   --lift-edge:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 93%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 82%, #000);
-  /* E i quattro dei bottoni, per la stessa ragione piu' corti del tema scuro: partono sotto alla
-     faccetta in ombra (intorno all'85%) e si fermano al 72, sotto all'ultimo gradino dei riquadri. */
+  /* E i due dei bottoni (Luca, 28/09, «fianco ridotto a 2px»: nel tema scuro lo era gia', nel chiaro restavano
+     quattro): il primo e il terzo gradino della rampa di prima, dall'83 al 75, sotto alla faccetta in ombra. */
   --button-edge:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 83%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 79%, #000),
-    3px 3px 0 0 color-mix(in srgb, var(--solid) 75%, #000),
-    4px 4px 0 0 color-mix(in srgb, var(--solid) 72%, #000);
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 75%, #000);
   /* E i due dei segni, con la stessa regola: il primo e il terzo gradino dei bottoni. */
   --sign-edge:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 83%, #000),
@@ -16789,3 +16787,24 @@ label.error-page-menu {
 
 .nutrition-actions > .meal-log .meal-log-plus { color: inherit; }
 
+
+
+/* ---------- IL TOCCO SI VEDE (Luca, 29/09) ----------
+   «Quando l'utente clicca qualsiasi bottone o icona interagibile questa deve fare una piccola animazione facendo
+   oscillare gli angoli alternati»: gli angoli in diagonale si stringono e si allargano a turno - prima in alto a
+   sinistra e in basso a destra, poi il contrario - e tornano al proprio raggio. Solo il `border-radius`, niente
+   `transform`: la barra in basso non ne vuole (`BottomBarTest`), e un raggio si anima senza toccare il layout.
+   La classe la mette `app.js` al `pointerdown` e la toglie a fine animazione. I segni (+, x, condividi) hanno la
+   tessera nel `::before`, e li' si vede l'angolo. Con «riduci movimento» non si anima niente. */
+@keyframes tap-wobble {
+  25% { border-radius: 24px 7px 24px 7px; }
+  55% { border-radius: 7px 24px 7px 24px; }
+  80% { border-radius: 18px 10px 18px 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-tapped,
+  .orb-x.is-tapped::before,
+  .page-top-sign.is-tapped::before { animation: tap-wobble .4s ease-out; }
+}
+/* L'interruttore del tick su iOS (app.js): disegnato, fuori vista, senza prendere il dito. */
+.haptic-switch { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

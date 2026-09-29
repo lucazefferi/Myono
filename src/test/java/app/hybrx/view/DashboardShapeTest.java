@@ -67,7 +67,6 @@ class DashboardShapeTest {
                 "last-session :: lastSession",  // what did I just do
                 "nutrition-card :: door",       // what have I eaten (the monitor is on /diet since taglio 6)
                 "id=\"days\"",                  // what has this week been
-                "id=\"volume\"",                // how has the month gone
                 "memory-card",                  // what has it noticed
                 "class=\"sync-line\"");         // set up once
 
@@ -230,22 +229,13 @@ class DashboardShapeTest {
      * sapere una cosa che il disegno dice da solo.
      */
     @Test
-    @DisplayName("le icone delle discipline hanno il passo delle barre, e le percentuali sono sparite")
+    @DisplayName("le icone delle discipline hanno il passo delle barre")
     void theDisciplineIconsLineUpWithTheirBars() throws IOException {
         String css = read(CSS);
 
         assertThat(gapOf(css, ".volume-icons {"))
                 .as("stesso passo della fila delle barre, o le due file divergono")
                 .isEqualTo(gapOf(css, ".volume-bar-split {"));
-
-        String dashboard = Files.readString(
-                Path.of("src/main/resources/templates/dashboard/index.html"), StandardCharsets.UTF_8)
-                .replaceAll("(?s)<!--.*?-->", "");
-        int split = dashboard.indexOf("volume-split-figures");
-        assertThat(split).as("il blocco delle cifre di una settimana divisa").isGreaterThan(0);
-        assertThat(dashboard.substring(split, dashboard.indexOf("</span>", split)))
-                .as("resta la quantita' assoluta, che la linea del 100% non dice")
-                .doesNotContain("percentOfTarget");
     }
 
     /** Il gap dichiarato in un blocco, in pixel. */

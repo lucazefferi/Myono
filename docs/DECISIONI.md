@@ -213,6 +213,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (2) — «In programma · oggi»: la carta delle schede palestra, con la foto della disciplina
 - 2026-09-29 (3) — La condizione in cima alla home è un bento
 - 2026-09-29 (4) — Il cibo è un bento: decade «tutto dentro box nutrizione»
+- 2026-09-29 (5) — Ogni tocco si sente, e le dodici prove rosse riscritte
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24374,4 +24375,41 @@ fianco, luce in alto a sinistra), dove ogni cosa è una tessera.
   `btn`), e la riga del costo è tolta con la sua chiave `nutrition.assessSoFar.cost`. Resta la riga del costo del
   pasto (`nutrition.log.cost`) dove si registra. Non c'è più scritto, sulla domanda, che spende un'interazione: è una
   scelta di Luca, e il tetto vero sta in `AiBudgetGuard`.
+
+## 2026-09-29 (5) — Ogni tocco si sente, e le dodici prove rosse riscritte
+
+**Il tocco.** Luca: *«regola per tutta la app: quando l'utente clicca qualsiasi bottone o icona interagibile questa deve
+fare una piccola animazione facendo oscillare gli angoli alternati. È anche possibile dare un feedback aptico con una
+leggerissima vibrazione?»* Fatto con un solo ascolto sul documento (`app.js`, in fondo) e un foglio di stile solo:
+- **L'oscillazione**: al `pointerdown` (al rilascio un collegamento sta già cambiando pagina) `app.js` mette `is-tapped`;
+  `@keyframes tap-wobble` porta gli angoli in diagonale a 24 e 7 punti, poi il contrario, e li rimette al proprio raggio
+  in 0,4 s. Solo `border-radius`, mai `transform` (la barra in basso non ne vuole). I segni (`.orb-x`, `.page-top-sign`)
+  hanno la tessera nel `::before` e animano quella. Con «riduci movimento» non si anima niente. Sono bottoni: i
+  bottoni e i comandi a forma di bottone, i segni, le frecce, le pieghe (`summary`), i fogli; non le righe di un elenco né i
+  campi. Provato nel browser: gli angoli si alternano e la classe si toglie da sola.
+- **La vibrazione: sì, dove il telefono la offre.** `navigator.vibrate(8)` su Android (Chrome). **Su iOS Safari quella
+  API non esiste**: c'è il tick di un `<input type="checkbox" switch>` (iOS 17.4+), che uno script può far scattare solo
+  dentro un gesto - per questo la vibrazione parte al `click` e non al `pointerdown`. Non si può provare senza un telefono
+  vero: è nel codice e non è verificata su un iPhone. Non c'è un interruttore per spegnerla.
+
+**Le dodici prove rosse, riscritte** (erano rosse da prima di questa serie di lavori: nessuna nascondeva un difetto di
+prodotto, tranne una). Cosa dicevano e cosa dicono:
+- **Il fianco dei bottoni** (`ButtonDominoStyleTest` ×2, `OrbXStyleTest`): Luca il 28/09 ha portato i bottoni da quattro
+  a due pixel (c3b8beb) e ha aggiornato una prova; le altre dicevano ancora «quattro contro due». **Era l'unico difetto
+  vero**: nel tema chiaro `--button-edge` era rimasto da quattro gradini, nello scuro da due. Portato a due anche nel
+  chiaro (83 e 75), e le prove dicono che bottone e riquadro sono spessi uguale ma hanno faccia e rampa diverse.
+- **La carta esterna** (`DominoTileStyleTest`): ha sopra al metallo il velo dell'accento; la prova aspettava il metallo
+  nudo.
+- **La riga di un elenco** (`ARecordOpensInASheetTest`): dichiara `--solid: var(--surface)` per il filo da un pixel del
+  27/09; la prova vietava ogni `--solid` e ora vieta il gradino di chiaro, che era quello che voleva vietare.
+- **Il colore scritto a mano** (`TheHomeRowsFollowThePaletteTest`): leggeva `stroke='black'` dentro a una maschera in
+  linea, dove conta solo l'alfa; le immagini in linea non si guardano più.
+- **La croce da 44** (`TheHomeTakesAFingerTest`): due regole per lo stesso selettore, la misura e uno `translate`; la
+  prova legge tutte e due.
+- **Il riquadro dei volumi** (`DashboardBoxesTest`, `DashboardShapeTest` ×2, `TargetLineTest`, `UnusedMessageKeyTest`):
+  la carta dei volumi settimanali è uscita dalla home (e1b753f) e le prove la cercavano ancora. Tolte le sei chiavi di
+  testo che nessuno diceva, e `VOLUME` dichiarato «ritirato» nella prova dei riquadri.
+- **Resta da decidere, e non l'ho fatto**: il riquadro `VOLUME` (enumerazione, `DashboardCommentService`, i suoi prompt,
+  `BoxAdviceFreshness`), il foglio di stile `.volume-*` e le due classi `*TargetLineClass()` di `DashboardSummary` sono
+  codice senza una pagina che lo usi. Cancellarli tocca i prompt del coach e le righe salvate con l'id `volume`: è di Luca.
 

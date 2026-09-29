@@ -61,7 +61,9 @@ class TheHomeTakesAFingerTest {
     @Test
     @DisplayName("la X di una data, e di una riga dell'agenda, prende un dito da 44 punti, con l'ingombro di prima")
     void theCrossIsFingerSized() throws IOException {
-        String x = body(read(CSS), ".record-tile.event-row .orb-x,\n.record-tile.agenda-row > .record-erase .orb-x");
+        // Due regole per lo stesso selettore: la misura del dito e, scritta dopo, lo spostamento a sinistra (`translate`)
+        // che tiene il segno dentro alla riga. Il dito e' la prima; lo spostamento non cambia il bersaglio.
+        String x = allBodies(read(CSS), ".record-tile.event-row .orb-x,\n.record-tile.agenda-row > .record-erase .orb-x");
         assertThat(x).contains("width: 44px").contains("height: 44px").contains("margin: -7px -6px");
     }
 
@@ -104,5 +106,18 @@ class TheHomeTakesAFingerTest {
         }
         assertThat(found).as("una regola per " + selector).hasSize(1);
         return found.get(0);
+    }
+
+    /** I corpi di tutte le regole con questo selettore, uno dietro l'altro: per un selettore scritto due volte. */
+    private static String allBodies(String css, String selector) {
+        StringBuilder found = new StringBuilder();
+        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
+        while (rule.find()) {
+            if (rule.group(1).strip().equals(selector)) {
+                found.append(rule.group(2));
+            }
+        }
+        assertThat(found.toString()).as("almeno una regola per " + selector).isNotBlank();
+        return found.toString();
     }
 }

@@ -229,7 +229,11 @@ class ARecordOpensInASheetTest {
         assertThat(regola)
                 .as("nessun fondo dichiarato, in nessuna forma")
                 .doesNotContain("background")
-                .doesNotContain("--solid")
+                .as("e il colore del fianco e' quello della carta, non un gradino di chiaro: il filo da un pixel del 27/09"
+                        + " legge --solid, e --solid: var(--surface) e' la faccia di tutti")
+                .contains("--solid: var(--surface);")
+                .doesNotContain("#fff")
+                .doesNotContain("color-mix")
                 .as("il rilievo e' il filo, ed e' quello della riga della scheda")
                 .contains("border: 1px solid var(--line-soft)");
         assertThat(withoutComments(read(PAGE)))

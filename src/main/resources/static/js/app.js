@@ -5615,3 +5615,95 @@
     });
   });
 })();
+
+
+/* ---------------------------------------------------------------------------
+ * Il tocco si sente e si vede: un'oscillazione degli angoli e una vibrazione leggerissima.
+ *
+ * Luca, 29/09: «quando l'utente clicca qualsiasi bottone o icona interagibile questa deve fare una piccola
+ * animazione facendo oscillare gli angoli alternati. E' anche possibile dare un feedback aptico con una
+ * leggerissima vibrazione?» Una regola per tutta l'applicazione, quindi UN ascolto sul documento e non un
+ * gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno da subito.
+ *
+ *  - L'ANIMAZIONE parte al `pointerdown`, non al click: al rilascio un collegamento sta gia' cambiando pagina, e
+ *    l'oscillazione non si vedrebbe mai. E' una classe (`is-tapped`) che il foglio di stile anima e che si toglie
+ *    da sola a fine animazione; con «riduci movimento» il foglio non la anima e non si fa niente.
+ *  - LA VIBRAZIONE e' `navigator.vibrate(8)` dove c'e' (Android). Su iOS Safari quella API non esiste: c'e' solo il
+ *    tick di un `<input type="checkbox" switch">` (iOS 17.4+), che si fa toccare da uno script solo dentro a un
+ *    gesto dell'utente - per questo va sul `click` e non sul `pointerdown`. Non si puo' provare senza il telefono.
+ *  - COSA E' UN BOTTONE: i bottoni, i comandi a forma di bottone, i segni (+, x, condividi), le frecce, le pieghe
+ *    (`summary`) e i fogli; non le righe di un elenco e non i campi.
+ * ------------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  var TAPPABLE = 'button, [role="button"], .btn, summary, label[for], .orb-x, .page-top-sign, .week-nav, '
+      + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.plan-new, a.running-workout';
+  var SWITCH_TICK_MS = 60;
+  var lastTick = 0;
+  var tickSwitch = null;
+
+  function tappable(event) {
+    var el = event.target && event.target.closest ? event.target.closest(TAPPABLE) : null;
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') {
+      return null;
+    }
+    return el;
+  }
+
+  document.addEventListener('pointerdown', function (event) {
+    if (event.button > 0) {
+      return;
+    }
+    var el = tappable(event);
+    if (el) {
+      el.classList.remove('is-tapped');
+      void el.offsetWidth;
+      el.classList.add('is-tapped');
+    }
+  }, { passive: true });
+
+  document.addEventListener('animationend', function (event) {
+    if (event.animationName === 'tap-wobble' && event.target.classList) {
+      event.target.classList.remove('is-tapped');
+    }
+  }, true);
+
+  /* iOS: il tick dell'interruttore. Creato al primo bisogno, fuori vista ma disegnato (un elemento
+     `display: none` non fa vibrare niente). */
+  function iosTick() {
+    if (!tickSwitch) {
+      var label = document.createElement('label');
+      label.className = 'haptic-switch';
+      label.setAttribute('aria-hidden', 'true');
+      var input = document.createElement('input');
+      input.type = 'checkbox';
+      input.setAttribute('switch', '');
+      input.tabIndex = -1;
+      label.appendChild(input);
+      document.body.appendChild(label);
+      tickSwitch = label;
+    }
+    tickSwitch.click();
+  }
+
+  document.addEventListener('click', function (event) {
+    if (!event.isTrusted || (tickSwitch && tickSwitch.contains(event.target)) || !tappable(event)) {
+      return;
+    }
+    var now = Date.now();
+    if (now - lastTick < SWITCH_TICK_MS) {
+      return;
+    }
+    lastTick = now;
+    try {
+      if (navigator.vibrate) {
+        navigator.vibrate(8);
+      } else if (window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none')) {
+        iosTick();
+      }
+    } catch (ignored) {
+      /* un telefono che non vibra non e' un errore */
+    }
+  }, true);
+})();

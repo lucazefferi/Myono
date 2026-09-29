@@ -107,8 +107,8 @@ class ButtonDominoStyleTest {
     }
 
     @Test
-    @DisplayName("ogni bottone ha la faccia bombata, il taglio e il fianco da quattro pixel, nei due temi")
-    void everyButtonIsDomedAndFourPixelsThick() throws IOException {
+    @DisplayName("ogni bottone ha la faccia bombata, il taglio e il suo fianco, nei due temi")
+    void everyButtonIsDomedAndBevelled() throws IOException {
         Cascade dark = Cascade.app();
         Cascade light = light();
         for (List<Cascade.El> bottone : BOTTONI) {
@@ -125,7 +125,7 @@ class ButtonDominoStyleTest {
                 Cascade.Winner ombre = sheet.winner(chain, "box-shadow", Cascade.Context.PHONE);
                 assertThat(ombre).as("le ombre di %s", dove).isNotNull();
                 assertThat(ombre.value().replaceAll("\\s+", " "))
-                        .as("il taglio, il fianco da quattro, l'ombra alta: %s (vince «%s»)", dove, ombre.selector())
+                        .as("il taglio, il fianco dei bottoni, l'ombra alta: %s (vince «%s»)", dove, ombre.selector())
                         .startsWith("var(--button-bevel), var(--button-edge), var(--shadow-button)")
                         .doesNotContain("var(--lift-edge");
             }
@@ -203,17 +203,21 @@ class ButtonDominoStyleTest {
     }
 
     /**
-     * Il bottone e il riquadro non hanno lo stesso spessore né la stessa faccia: quattro contro due, e
-     * metallo bombato contro metallo piatto.
+     * Il bottone e il riquadro non hanno la stessa faccia ne' lo stesso fianco, anche se oggi spessi uguale: metallo
+     * bombato con il taglio contro metallo piatto con il filo. Luca il 28/09 ha portato i bottoni da quattro a due
+     * pixel (<i>«fianco ridotto a 2px»</i>, c3b8beb) e la prova di «quattro contro due» e' rimasta a dire il
+     * contrario: quello che li distingue e' la rampa (le sue tinte e il taglio), non lo spessore.
      */
     @Test
-    @DisplayName("un bottone e un riquadro non hanno lo stesso spessore né la stessa faccia")
-    void aButtonIsThickerThanABox() throws IOException {
+    @DisplayName("un bottone e un riquadro hanno lo stesso spessore ma non la stessa faccia ne' la stessa rampa")
+    void aButtonIsNotABox() throws IOException {
         String css = css();
         for (boolean light : new boolean[] {false, true}) {
             String block = perElementBlock(css, light);
-            assertThat(lastStep(token(block, "--button-edge"))).isEqualTo(4);
-            assertThat(lastStep(token(block, "--lift-edge"))).isEqualTo(2);
+            assertThat(lastStep(token(block, "--button-edge"))).as("il fianco dei bottoni").isEqualTo(2);
+            assertThat(lastStep(token(block, "--lift-edge"))).as("il fianco dei riquadri").isEqualTo(2);
+            assertThat(token(block, "--button-edge")).as("la rampa e' un'altra")
+                    .isNotEqualTo(token(block, "--lift-edge"));
         }
         Cascade sheet = Cascade.app();
         String carta = sheet.winner(Cascade.chain("html", "body", "main.app-shell", "section.card"),

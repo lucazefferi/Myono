@@ -24,6 +24,15 @@ stesso fianco, da due (erano quattro, e le caselle tre). Un riquadro nuovo si sc
 ha finito; una classe nuova che disegna una scatola per conto suo e' una superficie che il resto
 dell'applicazione non ha.
 
+**Ogni bottone e ogni icona che si preme risponde al tocco** (Luca, 29/09): gli angoli oscillano a turno
+(`@keyframes tap-wobble`, la classe `is-tapped` la mette `app.js` al `pointerdown`) e, dove il telefono lo sa fare, una
+vibrazione da 8 ms (`navigator.vibrate` su Android; su iOS solo il tick di un `<input switch>`, non verificato senza un
+telefono). Un ascolto solo sul documento, mai un gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce
+l'hanno gia'. Solo `border-radius`, mai `transform` (la barra in basso); con «riduci movimento» niente. Un comando nuovo
+e' coperto se e' un `button`, un `.btn`, un `summary` o uno dei segni; una riga di elenco non e' un bottone. `EveryTapIsFeltTest`.
+**Il fianco dei bottoni e' da due pixel dal 28/09**, come quello dei riquadri (`--button-edge`, in tutti e due i temi): li
+distinguono la faccia bombata e il taglio, non lo spessore; le frasi «quattro pixel» qui sopra sono la storia, non la regola.
+
 **Le cose piu' corte della luce hanno `--plain-face`, la faccia senza luce**: le pastiglie di scelta
 (`.programme-pill`, `.programme-goal`, `.programme-chip`), i passi «‹ Precedente / Successiva ›» e le
 colonne della settimana (home e `/planned`). Su una pastiglia da 34 o 44 punti o una colonna larga 40 la
@@ -31,9 +40,9 @@ fascia di luce e lo spegnimento coprono tutta la faccia e cadono sulla scritta: 
 accesa scendeva da 4,9 a 4,1 a 1 (rosa) e da 11,7 a 3,2 (mono, chiaro), il «DOM» di oggi da 4,2 a 3,6.
 Le pastiglie di scelta hanno il fianco da due dei riquadri, con il filo e l'ombra corta (*«pastiglie con
 bordo 2px»*, Luca, 27/09); i passi restano senza (*«presente e successiva piatti»*). Il pannello del
-giorno sotto la settimana (`.next-planned`) e' **metallo velato**: `--metal-face` con sopra la velatura
-dell'accento (*«Pannelli del giorno velato di metallo»*), e i testi dentro tarati per la luce (`--mut`
-sulle righe grigie, occhiello e collegamento staccati di un quinto dalla faccia).
+giorno sotto la settimana (`.next-planned`) era metallo velato (27/09) ed e' **una `.card` come le schede
+palestra dal 29/09** (*«identica a schede palestra»*, `docs/DECISIONI.md` 2026-09-29 (2)): nessuna velatura sua,
+e con la foto della disciplina resta scura anche nel tema chiaro.
 
 Tre cose la fanno funzionare, e ognuna saltata la spegne senza rompere niente:
 

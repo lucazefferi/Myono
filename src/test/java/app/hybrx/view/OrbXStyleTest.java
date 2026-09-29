@@ -174,9 +174,9 @@ class OrbXStyleTest {
         }
     }
 
-    /** Due gradini fino a {@code 2px 2px}, del colore della tessera: più sottile dei bottoni, come chiesto. */
+    /** Due gradini fino a {@code 2px 2px}, del colore della tessera; dal 28/09 spessi quanto il fianco dei bottoni. */
     @Test
-    @DisplayName("il fianco dei segni è di due gradini e arriva a 2px, più sottile dei bottoni, nei due temi")
+    @DisplayName("il fianco dei segni è di due gradini e arriva a 2px, nei due temi")
     void theSignSideIsTwoPixelsThick() throws IOException {
         String css = read(APP);
         for (boolean light : new boolean[] {false, true}) {
@@ -189,7 +189,8 @@ class OrbXStyleTest {
             while (last.find()) {
                 bottone = Math.max(bottone, Integer.parseInt(last.group(1)));
             }
-            assertThat(bottone).as("un segno è più sottile di un bottone").isGreaterThan(2);
+            assertThat(bottone).as("un segno non è più spesso di un bottone (2 anche i bottoni, dal 28/09)")
+                    .isGreaterThanOrEqualTo(2);
         }
     }
 
