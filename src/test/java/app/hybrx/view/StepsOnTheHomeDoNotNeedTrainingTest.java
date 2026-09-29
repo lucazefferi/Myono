@@ -138,7 +138,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
                 .contains("id=\"kcalBlendStart\"").contains("id=\"kcalBlendEnd\"");
 
         String empty = renderNumbers(null, true);
-        assertThat(empty).doesNotContain("kcal-ring").contains("oggi non hai ancora registrato niente");
+        assertThat(empty).doesNotContain("kcal-ring").contains("non hai ancora registrato nulla");
     }
 
     /**

@@ -16492,9 +16492,12 @@ label.error-page-menu {
    dove lo ferma l'altezza. */
 .condition-numbers .tiles > .tile-wide { align-self: stretch; }
 .condition-numbers .tile-burn, .condition-numbers .tile-week { display: flex; flex-direction: column; }
-/* Il piede di «Questa settimana» sta in fondo alla scheda: con una riga sola e senza «e altre N» la scheda
-   e' comunque alta come la gemella, e il vuoto non deve stare sotto il piede. */
-.condition-numbers .tile-week .tile-foot { margin-top: auto; }
+/* Quello che avanza nelle due tessere sta metà sopra la cifra e metà sotto il piede (30/09): con il piede spinto in fondo la barra
+   si staccava dalla cifra, con la cifra in alto il vuoto finiva in fondo. Cifra, barra e righe restano un blocco solo, a metà. */
+.condition-numbers .tile-week .tile-value,
+.condition-numbers .tile-burn > .tile-value { margin-top: auto; }
+.condition-numbers .tile-week .tile-foot,
+.condition-numbers .tile-burn > .tile-value + .tile-foot { margin-bottom: auto; }
 /* «e altre N» nella tessera disegnato alto 22 e non 44 (30/09): con l'altezza data dall'anello, i 22 punti vuoti del controllo
    tagliavano la riga stessa quando c'erano passi e sonno. Il bersaglio del dito resta 44, come la pastiglia del check-up: uno
    pseudo-elemento trasparente di undici punti sopra e sotto, che non sposta niente. */
@@ -17050,6 +17053,21 @@ label.error-page-menu {
 .readiness-roomy .condition-numbers .tile-bar { height: 4px; margin: 5px 0 4px; }
 .readiness-roomy .kcal-row { min-height: 72px; }
 .readiness-roomy .kcal-ring { max-width: min(100cqh, 104px); }
+
+/* NIENTE VUOTO SOPRA E NIENTE SCRITTE SUL BORDO (Luca, 30/09, sul telefono di Davide: la riga fra «Questa settimana» e «17%» troppo
+   larga, «e altre 1» a contatto con il bordo basso). La cifra alta quanto la sua scrittura (line-height 1: la riga da 26 punti ne
+   prendeva 31), le righe del piede strette, e il controllo alto 18 anche senza passi e sonno: lo spazio avanzato va in fondo. */
+/* La piega dell'etichetta non cresce: `.explain` ha `flex: 1 1 auto`, scritto per le righe, e nella tessera - una colonna - si
+   prendeva tutto lo spazio avanzato, sotto «Questa settimana» (la riga vuota cerchiata). */
+.condition-numbers .tile-wide > .tile-explain { flex: none; }
+.condition-numbers .tile-wide .tile-value, .condition-numbers .tile-wide .tile-value b { line-height: 1; }
+.readiness-roomy .condition-numbers .week-counter { line-height: 1.25; }
+.readiness-roomy .condition-numbers .week-more > summary { min-height: 18px; }
+.readiness-roomy .condition-numbers .week-more > summary::after { inset: -13px 0; }
+.condition-numbers .tile-wide { padding-bottom: 12px; }
+/* «Non hai ancora registrato nulla» su una riga (Luca, 30/09: «fallo stare su una sola riga»): a capo, la seconda riga toccava il
+   bordo. La misura segue la larghezza della colonna (cqw), fino a 11 punti: a 390 la frase ne chiede 150 su 142. */
+.condition-numbers .tiles .tile-burn .tile-hint { white-space: nowrap; font-size: clamp(8px, 6.3cqw, 11px); }
 
 /* I «?» DELLE TESSERE (Luca, 29/09: «aggiungi dei piccoli "?" alla card che spiegano il contenuto, come era gia' prima»): erano sul titolo
    «I tuoi numeri», che nel bento non c'e' piu'. Ora ognuna delle quattro tessere ha il suo: l'etichetta a sinistra, il segno piccolo a

@@ -25129,3 +25129,11 @@ sotto lo stato; la pastiglia del check-up, a check-up fatto, spariva, e il vuoto
 senza passi e sonno, con uno solo dei due, check-up fatto e da fare, «e altre 1» chiuso e aperto; il tema chiaro sul banco non è
 affidabile (lo sfondo della carta non c'è) e le misure non cambiano con il tema. `TheRingSetsTheHeightTest`; `TheCaloriesTileFillsItselfTest`
 e `TheHeroFillsTheRoomWithoutStepsTest` dicevano le misure di prima e adesso dicono queste.
+
+**Poi, sul telefono** (Luca, stessa notte, con le catture di Davide e sua): *«ottimizza gli spazi verticali per evitare di avere troppi vuoti
+sopra e scritte a contatto col bordo e cambia messaggio con "non hai ancora registrato nulla" e fallo stare su una sola riga»*. La riga vuota
+sotto «Questa settimana» era la piega dell'etichetta: `.explain` ha `flex: 1 1 auto`, scritto per le righe, e nella tessera - una colonna -
+si prendeva tutto lo spazio avanzato. Ora non cresce; la cifra è alta quanto la sua scrittura (la riga da 26 punti ne prendeva 31), le
+righe del piede sono strette anche senza passi e sonno, il fondo delle tessere è 12 punti, e quello che avanza sta metà sopra la cifra e metà
+sotto il piede. La frase delle calorie a zero è «non hai ancora registrato nulla», su una riga, con la misura che segue la larghezza della
+colonna (11 punti al massimo, 8 al minimo).

@@ -51,6 +51,20 @@ class TheRingSetsTheHeightTest {
         assertThat(css()).contains("grid-template-columns: 1fr 1fr;").doesNotContain("minmax(72px, 1fr)");
     }
 
+    /**
+     * Sul telefono di Davide (30/09) una riga vuota fra «Questa settimana» e «17%», e «e altre 1» sul bordo basso: la piega
+     * dell'etichetta ({@code .explain}, {@code flex: 1 1 auto}, scritto per le righe) cresceva nella tessera, che e' una colonna, e si
+     * prendeva lo spazio avanzato. E «oggi non hai ancora registrato niente» andava su due righe, la seconda sul bordo.
+     */
+    @Test
+    @DisplayName("l'etichetta non cresce, cifra e piede stanno a meta', e la frase delle calorie sta su una riga")
+    void noRoomAboveAndNothingOnTheEdge() throws Exception {
+        String css = css();
+        assertThat(css).contains(".condition-numbers .tile-wide > .tile-explain { flex: none; }")
+                .contains(".condition-numbers .tile-wide .tile-value, .condition-numbers .tile-wide .tile-value b { line-height: 1; }")
+                .contains(".condition-numbers .tiles .tile-burn .tile-hint { white-space: nowrap;");
+    }
+
     @Test
     @DisplayName("il check-up fatto lascia la pastiglia, verde, verso /check-up; da fare apre il foglio")
     void theCheckUpDoorStays() {
