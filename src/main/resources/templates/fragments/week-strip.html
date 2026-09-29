@@ -244,14 +244,16 @@
                th:id="'wd-' + ${plan.key()}"
                th:checked="${openDay != null and openDay.equals(plan.day())}">
 
-        <!--/* La foto: `data-photo` dice (run, swim, hyrox, crossfit) al foglio di stile quale.
-             Un giorno senza foto e' la stessa carta senza la foto. */-->
-        <div class="card next-planned week-plan"
-             th:with="photo=${plan.photo(trainingPhoto)}"
-             th:attr="data-photo=${photo}">
+        <!--/* UNA CARTA PER DISCIPLINA (Luca, 29/09: «quando sono previste piu' discipline devono esserci altrettante card,
+             ognuna con la sua immagine, una sopra l'altra in home»): il radio apre il giorno, e il giorno e' un contenitore
+             con tante carte quante sono le sedute - «Camminata» e «Palestra» sono due carte, ognuna con la foto della sua
+             disciplina (PlannedSessionView.photo, `data-photo`: run, swim, gym, hyrox, crossfit; una disciplina senza foto e' la
+             stessa carta senza la foto) e con le sue righe nella piega. Un giorno vuoto ha la sua carta sola.
+             Il foglio di stile apre il contenitore con «+», che deve essere il fratello del radio. */-->
+        <div class="week-plan-day">
 
+        <div class="card next-planned week-plan" th:if="${plan.isEmpty()}">
             <div class="card-head">
-                <!--/* L'occhiello e il giorno in una riga sola, che non va a capo: «IN PROGRAMMA · OGGI». */-->
                 <span class="card-eyebrow next-planned-head">
                     <span class="next-planned-eyebrow" th:text="#{next.planned.eyebrow}">Planned</span>
                     <span class="next-planned-when">
@@ -261,86 +263,62 @@
                               th:text="${plan.dayName(#locale)} + ' ' + ${plan.dayLabel()}">Thursday 14/08</span>
                     </span>
                 </span>
-                <!--/* Il nome, grosso come «Schede palestra»: la disciplina e, per la corsa, di che seduta si
-                     tratta (il tipo scritto dal programma: Ripetute, Lungo, Fondo lento...); senza tipo, la sola disciplina. Piu' sedute nello stesso giorno, una dopo l'altra. Un giorno senza
-                     niente lo dice, invece di aprire un riquadro vuoto: una colonna che si tocca e non risponde
-                     si legge come un guasto, non come "niente da fare". */-->
-                <h3 class="next-planned-title" th:unless="${plan.isEmpty()}">
-                    <th:block th:each="booked, each : ${plan.sessions()}"><th:block th:if="${!each.first}"> / </th:block><span
-                        th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span><th:block
-                        th:if="${booked.kindKey() != null}"> · <span th:text="#{${booked.kindKey()}}">Ripetute</span></th:block></th:block>
-                </h3>
-                <h3 class="next-planned-title" th:if="${plan.isEmpty()}"
-                    th:text="#{next.planned.nothing}">Nothing planned.</h3>
+                <h3 class="next-planned-title" th:text="#{next.planned.nothing}">Nothing planned.</h3>
+            </div>
+            <a class="next-planned-edit" th:href="@{/planned} + '#settimana'" th:text="#{next.planned.edit}">Move or change it</a>
+        </div>
+
+        <th:block th:each="booked : ${plan.sessions()}">
+        <div class="card next-planned week-plan"
+             th:with="photo=${booked.photo(trainingPhoto)}"
+             th:attr="data-photo=${photo}">
+
+            <div class="card-head">
+                <span class="card-eyebrow next-planned-head">
+                    <span class="next-planned-eyebrow" th:text="#{next.planned.eyebrow}">Planned</span>
+                    <span class="next-planned-when">
+                        <span th:if="${plan.nearnessKey(today) != null}"
+                              th:text="#{${plan.nearnessKey(today)}}">tomorrow</span>
+                        <span th:unless="${plan.nearnessKey(today) != null}"
+                              th:text="${plan.dayName(#locale)} + ' ' + ${plan.dayLabel()}">Thursday 14/08</span>
+                    </span>
+                </span>
+                <!--/* Il nome: la disciplina e, se il programma ne ha scritto uno, il tipo («Corsa · Lungo»). */-->
+                <h3 class="next-planned-title"><span
+                    th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span><th:block
+                    th:if="${booked.kindKey() != null}"> · <span th:text="#{${booked.kindKey()}}">Ripetute</span></th:block></h3>
             </div>
 
-            <!--/* Il collegamento all'agenda: con un giorno vuoto sta subito sotto il nome, perche' non c'e' nessuna
-                 piega da aprire. */-->
-            <a class="next-planned-edit" th:if="${plan.isEmpty()}"
-               th:href="@{/planned} + '#settimana'" th:text="#{next.planned.edit}">Move or change it</a>
-
-            <details class="next-planned-more" th:unless="${plan.isEmpty()}">
+            <details class="next-planned-more">
                 <summary th:attr="aria-label=#{next.planned.details}">
                     <span class="session-detail-mark" aria-hidden="true"></span>
                 </summary>
-
-                <!--/* Una riga per seduta, con la propria ora accanto: l'ora in cima, accanto al
-                     giorno, con due sedute dichiarerebbe l'orario della prima sopra tutte e due.
-
-                     E SOTTO, COSA E' PREVISTO. "Toccare un'attivita' dalla settimana in home deve
-                     aprire e mostrare le stesse informazioni che vengono mostrate toccandola in
-                     programmazione settimanale." E' la nota della seduta - "Fondo lento - 5 km @
-                     5:55" - quella che il generatore ci scrive quando porta il programma sul
-                     calendario: il pannello su /planned la mostrava e questo riquadro no, quindi lo
-                     stesso venerdi' diceva due cose diverse a seconda di dove lo si guardava. */-->
-                <th:block th:each="booked : ${plan.sessions()}">
-                    <span class="next-planned-what">
-                        <span th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span>
-                        <span th:if="${booked.hasDistance() and !booked.hasSplit()}"
-                              th:text="${booked.distanceLabel(#locale)} + ' km'">8 km</span>
-                        <span th:if="${booked.hasSplit()}"
-                              th:text="#{planned.km.total(${booked.distanceLabel(#locale)})}">8 km in total</span>
-                        <span th:if="${booked.hasDuration()}"
-                              th:text="#{planned.minutes(${booked.durationMin()})}">60 min</span>
-                        <span th:if="${booked.hasPlan()}"
-                              th:text="#{next.planned.plan(${booked.planName()})}">Push Day schedule</span>
-                        <span class="muted" th:if="${booked.hasTime()}"
-                              th:text="#{next.planned.at(${booked.timeLabel()})}">at 18:30</span>
-                    </span>
-                    <!--/* "Continua a parlare di 8 km di corsa oggi ma in realta' ho previsto 4 km di
-                         ripetute": gli 8 sono il totale, e il totale si dice di cosa e' fatto - nel
-                         verso in cui si corre, una riga per pezzo, perche' su una riga sola a 360 di
-                         larghezza andava a capo. */-->
-                    <span class="next-planned-plan" th:if="${booked.hasSplit()}"
-                          th:text="#{planned.warmUp(${booked.warmUpKmLabel(#locale)})}">2 km warm-up</span>
-                    <span class="next-planned-plan" th:if="${booked.hasNote()}"
-                          th:text="${booked.note()}">Fondo lento · 5 km @ 5:55</span>
-                    <span class="next-planned-plan" th:if="${booked.hasSplit()}"
-                          th:text="#{planned.coolDown(${booked.warmUpKmLabel(#locale)})}">2 km cool-down</span>
-                </th:block>
-
-                <!--/*
-                  "Un link «modifica, elimina o sposta attivita'» che rimanda alla programmazione
-                  settimanale." Dritto alla griglia e non in cima alla pagina: un collegamento che
-                  scarica una pagina e la lascia scorrere dall'inizio e' un collegamento a cui bisogna
-                  credere.
-
-                  E PORTA LA SEDUTA CON SE'. "Se tocco la corsa del giovedi' nella home e seleziono
-                  modifica, elimina o sposta attivita' deve aprirmi «la tua settimana» con l'attivita'
-                  di corsa giovedi' aperta e modificabile." Senza l'id, di la' si arrivava su sette
-                  colonne tutte chiuse e bisognava ritrovare da se' la seduta da cui si era partiti -
-                  cioe' rifare la stessa scelta una seconda volta.
-
-                  LA PRIMA DEL GIORNO, quando ce n'e' piu' d'una: quello che si tocca sulla home e' la
-                  colonna, non una sagoma dentro di essa, quindi il riquadro parla della giornata e il
-                  collegamento apre da dove si comincia a guardarla. Le altre sono a un tocco, nella
-                  stessa griglia.
-                */-->
+                <span class="next-planned-what">
+                    <span th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span>
+                    <span th:if="${booked.hasDistance() and !booked.hasSplit()}"
+                          th:text="${booked.distanceLabel(#locale)} + ' km'">8 km</span>
+                    <span th:if="${booked.hasSplit()}"
+                          th:text="#{planned.km.total(${booked.distanceLabel(#locale)})}">8 km in total</span>
+                    <span th:if="${booked.hasDuration()}"
+                          th:text="#{planned.minutes(${booked.durationMin()})}">60 min</span>
+                    <span th:if="${booked.hasPlan()}"
+                          th:text="#{next.planned.plan(${booked.planName()})}">Push Day schedule</span>
+                    <span class="muted" th:if="${booked.hasTime()}"
+                          th:text="#{next.planned.at(${booked.timeLabel()})}">at 18:30</span>
+                </span>
+                <span class="next-planned-plan" th:if="${booked.hasSplit()}"
+                      th:text="#{planned.warmUp(${booked.warmUpKmLabel(#locale)})}">2 km warm-up</span>
+                <span class="next-planned-plan" th:if="${booked.hasNote()}"
+                      th:text="${booked.note()}">Fondo lento · 5 km @ 5:55</span>
+                <span class="next-planned-plan" th:if="${booked.hasSplit()}"
+                      th:text="#{planned.coolDown(${booked.warmUpKmLabel(#locale)})}">2 km cool-down</span>
                 <a class="next-planned-edit"
-                   th:with="first=${plan.sessions()[0]}"
-                   th:href="@{/planned(seduta=${first.id()})} + '#settimana'"
+                   th:href="@{/planned(seduta=${booked.id()})} + '#settimana'"
                    th:text="#{next.planned.edit}">Move or change it</a>
             </details>
+        </div>
+        </th:block>
+
         </div>
 
     </th:block>

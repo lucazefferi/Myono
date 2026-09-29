@@ -151,7 +151,8 @@ mandare a capo.
   26/09 con `elementFromPoint`: collegamento alto 41 su una riga di 67). La X sta FUORI dal bottone
   che apre: un bottone dentro a un bottone non e' markup valido, e un `<form>` dentro a un elemento
   interattivo e' la trappola gia' pagata con "rimuovi esercizio" che salvava l'esercizio. **La X e
-  ogni comando piccolo prendono 44 punti**, anche dove il disegno e' piu' piccolo: un margine
+  ogni comando piccolo prendono 44 punti** (di layout: dal 29/09 il dito della X che cancella o chiude ne prende 38, `clip-path: inset(3px)`,
+  per evitare tocchi indesiderati - Luca, «la X ovunque»), anche dove il disegno e' piu' piccolo: un margine
   negativo o uno pseudo-elemento trasparente allargano il bersaglio senza cambiare il disegno. **Lo
   pseudo-elemento si misura dal bordo interno**: il filo da 1 di un bottone secondario gliene toglie uno
   per lato, e «Togli per oggi» o «+30s» prendevano 42 accanto a un pieno da 44 (26/09, misurato col dito:

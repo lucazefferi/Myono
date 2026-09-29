@@ -47,31 +47,60 @@ class TheRunCardHasItsPhotoTest {
         return TemplatePages.element(plans, "<div class=\"card next-planned week-plan");
     }
 
+    /** Tutte le carte di un giorno, una per seduta, nell'ordine in cui la pagina le scrive. */
+    private static List<String> cards(String declared, PlannedSessionView... sessions) {
+        Map<String, Object> model = new HashMap<>();
+        model.put("today", OGGI);
+        model.put("weekPlans", List.of(new DayPlan(OGGI, List.of(sessions))));
+        model.put("openDay", OGGI);
+        model.put("trainingPhoto", declared);
+        String plans = TemplatePages.view("fragments/week-strip :: plans", model);
+        String day = TemplatePages.element(plans, "<div class=\"week-plan-day\"");
+        List<String> found = new java.util.ArrayList<>();
+        int from = 0;
+        String marker = "<div class=\"card next-planned week-plan\"";
+        for (int at = day.indexOf(marker, from); at >= 0; at = day.indexOf(marker, from)) {
+            String card = TemplatePages.element(day.substring(at), marker);
+            found.add(card);
+            from = at + card.length();
+        }
+        return found;
+    }
+
     private static String opening(String box) {
         return box.substring(0, box.indexOf('>'));
     }
 
-    private static DayPlan day(SportType... sports) {
-        return new DayPlan(OGGI, java.util.Arrays.stream(sports).map(sport -> session(sport, null)).toList());
+    @Test
+    @DisplayName("ogni disciplina ha la sua foto: corsa, nuoto, palestra; la camminata non ne ha ancora")
+    void everyDisciplineHasItsOwnPhoto() {
+        assertThat(session(SportType.RUNNING, null).photo(null)).isEqualTo("run");
+        assertThat(session(SportType.SWIMMING, null).photo("hyrox")).as("il nuoto non e' Hyrox").isEqualTo("swim");
+        assertThat(session(SportType.STRENGTH, null).photo(null)).as("la forza ha la foto della palestra").isEqualTo("gym");
+        assertThat(session(SportType.TRAINING, null).photo(null)).isEqualTo("gym");
+        assertThat(session(SportType.STRENGTH, null).photo("hyrox")).as("Hyrox e CrossFit, se la home li passera'")
+                .isEqualTo("hyrox");
+        assertThat(session(SportType.STRENGTH, null).photo("crossfit")).isEqualTo("crossfit");
+        assertThat(session(SportType.WALKING, null).photo(null))
+                .as("la camminata non ha una foto ancora, e non prende quella di un'altra disciplina").isNull();
     }
 
     @Test
-    @DisplayName("la foto e' quella della prima disciplina che ne ha una: camminata e palestra, palestra; nuoto e palestra, nuoto")
-    void thePhotoIsTheFirstDisciplineThatHasOne() {
-        assertThat(day(SportType.RUNNING).photo(null)).isEqualTo("run");
-        assertThat(day(SportType.SWIMMING).photo("hyrox")).as("il nuoto non e' Hyrox").isEqualTo("swim");
-        assertThat(day(SportType.STRENGTH).photo(null)).as("la forza ha la foto della palestra").isEqualTo("gym");
-        assertThat(day(SportType.TRAINING).photo(null)).isEqualTo("gym");
-        assertThat(day(SportType.WALKING, SportType.STRENGTH).photo(null))
-                .as("la camminata non ha la foto: si prende quella della palestra").isEqualTo("gym");
-        assertThat(day(SportType.SWIMMING, SportType.STRENGTH).photo(null)).as("nuoto e palestra: nuoto").isEqualTo("swim");
-        assertThat(day(SportType.STRENGTH, SportType.SWIMMING).photo(null))
-                .as("l'ordine e' quello del titolo: la prima esposta").isEqualTo("gym");
-        assertThat(day(SportType.RUNNING, SportType.STRENGTH).photo(null)).isEqualTo("run");
-        assertThat(day(SportType.WALKING).photo(null)).as("la sola camminata non ha una foto").isNull();
-        assertThat(day(SportType.STRENGTH).photo("hyrox")).as("Hyrox e CrossFit, se la home li passera'")
-                .isEqualTo("hyrox");
-        assertThat(day(SportType.STRENGTH).photo("crossfit")).isEqualTo("crossfit");
+    @DisplayName("piu' discipline nello stesso giorno: altrettante carte, una sopra l'altra, ognuna con la sua foto")
+    void oneCardPerDiscipline() {
+        List<String> cards = cards(null, session(SportType.WALKING, null), session(SportType.STRENGTH, "Forza B"));
+        assertThat(cards).as("due discipline, due carte").hasSize(2);
+        assertThat(opening(cards.get(0))).as("la camminata, senza foto: non quella della palestra").doesNotContain("data-photo");
+        assertThat(cards.get(0)).contains("Camminata").doesNotContain("Palestra");
+        assertThat(opening(cards.get(1))).contains("data-photo=\"gym\"");
+        assertThat(cards.get(1)).contains("Palestra").doesNotContain("Camminata");
+
+        List<String> swimAndGym = cards(null, session(SportType.SWIMMING, null), session(SportType.STRENGTH, null));
+        assertThat(opening(swimAndGym.get(0))).contains("data-photo=\"swim\"");
+        assertThat(opening(swimAndGym.get(1))).contains("data-photo=\"gym\"");
+
+        assertThat(cards(null)).as("un giorno vuoto ha la sua carta sola").hasSize(1);
+        assertThat(cards(null).get(0)).contains("Niente in programma");
     }
 
     @Test

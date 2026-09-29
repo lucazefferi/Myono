@@ -146,7 +146,7 @@ class OneDayOnePillTest {
      * sono due volte la stessa intestazione per sapere la stessa cosa.
      */
     @Test
-    @DisplayName("una pillola sola, con una riga per seduta dentro")
+    @DisplayName("una carta per seduta (dal 29/09), tutte nel contenitore del giorno")
     void onePillWithARowPerSession() throws IOException {
         String card = Files.readString(CARD, StandardCharsets.UTF_8)
                 .replaceAll("(?s)<!--.*?-->", "");

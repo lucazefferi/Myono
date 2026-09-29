@@ -43,4 +43,20 @@ class ADestructiveIconHasAirAroundItTest {
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
         assertThat(js).contains(".event-row-edit, .memory-row-edit, .discipline-edit");
     }
+
+    @Test
+    @DisplayName("la X prende sei punti in meno del bersaglio da 44: `clip-path: inset(3px)` sulle X che cancellano e che chiudono")
+    void theXIsALittleHarderToHit() throws IOException {
+        String css = css();
+        assertThat(css).containsPattern("\\.delete-x,\\s*\\.record-erase \\.orb-x,\\s*\\.orb-x\\[data-sheet-close\\] \\{ clip-path: inset\\(3px\\); \\}");
+    }
+
+    @Test
+    @DisplayName("tutte le penne si stringono da sole: quelle a maschera e quelle disegnate come segno")
+    void everyPenIsAnIconOfItsOwn() throws IOException {
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        assertThat(js).contains(".event-row-edit, .memory-row-edit, .discipline-edit")
+                .as("le penne che sono un segno (`icon('edit')`, un svg) sono coperte da `svg`, e quelle sul segno di una riga da `.record-ico`")
+                .contains("var ICON = 'svg, .ico,").contains(".record-ico");
+    }
 }

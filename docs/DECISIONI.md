@@ -24591,4 +24591,20 @@ capire che sono interagibili. Manda mock alla fine e attendi mia conferma prima 
   riga (`eventRow`), la prende col suo contenitore ma non è stato guardato.
 - **Da decidere**: sulla riga della gara il nome è largo poco: a 360 «10k Sestri Levante» sta appena. Se le pastiglie devono essere più larghe,
   il nome si accorcia.
+- **Una carta per disciplina, la X un po' più difficile da prendere, e tutte le penne** (Luca, 29/09):
+  - **Una carta per disciplina** (*«quando sono previste più discipline deve esserci altrettante card, ognuna con la loro immagine della
+    disciplina, una sopra l'altra in home»*): sostituisce «la foto della prima disciplina» di poche ore prima. Il radio della colonna
+    apre `.week-plan-day`, un contenitore, e dentro c'è **una carta per seduta** (`PlannedSessionView.photo`, non più `DayPlan.photo`, che è
+    tolto): «Corsa · Ripetute» con la corsa, «Palestra» con la palestra, «Nuoto» con il nuoto, ognuna con le sue righe nella piega e il suo
+    collegamento alla sua seduta nell'agenda. Un giorno vuoto ha la sua carta sola. **La camminata non ha ancora una foto e la sua carta
+    resta senza**, non con quella di un'altra disciplina: Luca manda la foto, e entra in `photo()`, con il suo file e la sua regola nel foglio.
+    Due sedute della stessa disciplina sono due carte.
+  - **La X, sei punti in meno** (*«la X ovunque diminuisci leggermente i px di clic per evitare clic indesiderati»*): il bersaglio da
+    44 di layout resta - le righe non cambiano misura, e le prove che le contano non si muovono - e il dito ne prende 38, con
+    `clip-path: inset(3px)`, che ritaglia anche i punti in cui il tocco cade (misurato con `elementFromPoint`: a 1-2 punti dal bordo non
+    la prende, a 4 sì). Vale per la X che cancella (`.delete-x`, quelle delle date, dei pasti, delle sedute) e per quella che chiude un
+    foglio. **È un'eccezione alla regola dei 44**, voluta: per una X che non si annulla, un po' più piccola è più sicura.
+  - **Tutte le penne**: già coperte. Le tre a maschera (`.event-row-edit`, `.memory-row-edit`, `.discipline-edit`) sono nell'elenco di
+    `app.js`, e le sette disegnate con `icon('edit')` sono un `svg` (o stanno sul segno di una riga, `.record-ico`): toccate, si
+    stringono da sole. Una prova le elenca.
 

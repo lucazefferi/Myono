@@ -54,43 +54,6 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
         return day.toString();
     }
 
-    /**
-     * Quale foto ha la carta di questo giorno, o niente (Luca, 29/09).
-     *
-     * <p><b>Ogni giorno ha la foto della prima disciplina, fra quelle che ne hanno una</b> (Luca: <i>«quando ci sono
-     * diverse attivita' programmate in un giorno si deve mostrare sempre l'immagine della disciplina per cui hai
-     * l'attivita'; se ce ne sono di piu' con l'immagine, solo quella della prima disciplina esposta; camminata e
-     * palestra: l'immagine della palestra, perche' quella della camminata non ce l'abbiamo; nuoto e palestra:
-     * quella del nuoto»</i>). «Prima» e' l'ordine in cui il titolo le scrive. La corsa e il nuoto la hanno dalla
-     * disciplina; la forza e l'allenamento generico hanno quella della palestra (<code>gym</code>), o quella di Hyrox o
-     * di CrossFit se l'atleta ha dichiarato uno dei due ({@code declared}, che oggi la home non passa: le due foto
-     * sono pronte e la logica che le sceglie no). La camminata non ne ha, e si salta: il giorno prende quella della
-     * disciplina dopo di lei. Un giorno di sola camminata non ha una foto: e' la carta di sempre.
-     *
-     * @param declared la disciplina dell'atleta che da' la foto alla forza e all'allenamento: {@code "hyrox"},
-     *     {@code "crossfit"} o nulla, e allora quella della palestra
-     * @return {@code "run"}, {@code "swim"}, {@code "gym"}, {@code "hyrox"}, {@code "crossfit"} o {@code null}
-     */
-    public String photo(String declared) {
-        for (PlannedSessionView session : sessions) {
-            switch (session.sport()) {
-                case RUNNING -> {
-                    return "run";
-                }
-                case SWIMMING -> {
-                    return "swim";
-                }
-                case STRENGTH, TRAINING -> {
-                    return declared != null ? declared : "gym";
-                }
-                default -> {
-                    // una disciplina senza foto (la camminata): si passa alla prossima
-                }
-            }
-        }
-        return null;
-    }
-
     /** Niente in programma: il riquadro lo dice, invece di non comparire. */
     public boolean isEmpty() {
         return sessions.isEmpty();

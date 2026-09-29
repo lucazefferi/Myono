@@ -9035,9 +9035,11 @@ input, select, textarea { color-scheme: inherit; }
    Il radio e' fuori schermo e non "hidden": hidden lo toglierebbe dall'ordine di tabulazione, e con
    lui il solo modo di aprire un giorno da tastiera. */
 .week-plan-toggle { position: absolute; left: -9999px; }
-.week-plan { display: none; position: relative; isolation: isolate; padding-block: 15px; }
-.week-plan-toggle:checked + .week-plan { display: block; }
-.week-plan-toggle:focus-visible + .week-plan {
+/* Il giorno e' un contenitore di carte, una per disciplina, e lo apre il radio (Luca, 29/09); la carta e' una carta. */
+.week-plan-day { display: none; }
+.week-plan-toggle:checked + .week-plan-day { display: flex; flex-direction: column; gap: 12px; }
+.week-plan { position: relative; isolation: isolate; padding-block: 15px; }
+.week-plan-toggle:focus-visible + .week-plan-day {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -16983,4 +16985,15 @@ label.error-page-menu {
   color: var(--mut);
 }
 .next-commands .manual-entry-what { font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+
+
+
+/* LA X, UN PO' PIU' DIFFICILE DA PRENDERE (Luca, 29/09: «la X ovunque, diminuisci leggermente i px di clic per evitare clic
+   indesiderati»). Il bersaglio da 44 di layout resta - le righe non cambiano misura e le prove che le contano non si muovono -
+   e il dito ne prende 38: `clip-path` ritaglia anche il punto in cui il tocco cade, non solo il disegno, e la tessera da 32 sta
+   dentro con la sua ombra. Vale per la X che cancella (`.delete-x`, quella delle date, dei pasti e delle sedute) e per quella che
+   chiude un foglio. */
+.delete-x,
+.record-erase .orb-x,
+.orb-x[data-sheet-close] { clip-path: inset(3px); }
 

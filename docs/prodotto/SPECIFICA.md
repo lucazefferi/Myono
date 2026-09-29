@@ -1108,13 +1108,17 @@ informativo senza vendor lock-in.
 > 17.4 o più, non ancora verificato), una vibrazione leggerissima. Il menu laterale non si muove. Non c'è un interruttore. Con
 > «riduci movimento» attivo nel telefono l'animazione non parte (`docs/DECISIONI.md`, 2026-09-29 (5)). *Era una rotazione di 15
 > gradi, poi di 7,5: sostituita dal battito lo stesso giorno.*
-> **[v4.56] (2026-09-29)** **Un giorno con più attività prende la foto della prima disciplina che ne ha una**: corsa, nuoto,
+> **[v4.56] (2026-09-29)** *(sostituita da v4.58)* **Un giorno con più attività prende la foto della prima disciplina che ne ha una**: corsa, nuoto,
 > palestra (la foto delle schede palestra, che vale anche per l'allenamento generico). La camminata non ha una foto e si salta:
 > «camminata e palestra» ha quella della palestra; un giorno di sola camminata non ne ha (`docs/DECISIONI.md`, 2026-09-29 (5)).
 > **[v4.57] (2026-09-29)** **La settimana è un bento**: la carta unica della settimana (il titolo, le sette colonne, le date segnate e i
 > due comandi) diventa una pila di tessere - la testata con «Il mese» e le frecce, il blocco di preparazione con la barra, i sette giorni,
 > la gara con la penna e la X in due pastiglie accanto, e in fondo «Attività» e «Gara o evento» - con le icone di sempre
 > (`docs/DECISIONI.md`, 2026-09-29 (6)). *In attesa di conferma per il push.*
+> **[v4.58] (2026-09-29)** **Una carta per disciplina**: se un giorno prevede più discipline, sotto la settimana ci sono altrettante carte «In
+> programma», una sopra l'altra, ognuna con il nome della sua disciplina, la sua foto (la camminata non ne ha ancora una) e le sue righe;
+> ognuna porta alla sua seduta nell'agenda. **La X** si prende un po' meno facilmente (38 punti di dito invece di 44), su tutta l'app
+> (`docs/DECISIONI.md`, 2026-09-29 (6)).
 > **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno": la settimana è a sette colonne dal
 > 21/09. E l'agenda è la schermata 03 del mock mobile: gli elenchi sono righe (gli allenamenti
 > registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Hybrx», le sedute fuori

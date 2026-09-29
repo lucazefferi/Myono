@@ -163,6 +163,27 @@ public record PlannedSessionView(
     }
 
     /**
+     * Quale foto ha la carta di QUESTA seduta, o niente (Luca, 29/09: <i>«quando sono previste piu' discipline devono
+     * esserci altrettante card, ognuna con la sua immagine della disciplina, una sopra l'altra in home»</i>).
+     *
+     * <p>La corsa e il nuoto la hanno dalla disciplina; la forza e l'allenamento generico hanno quella della palestra
+     * ({@code "gym"}), o quella di Hyrox o di CrossFit se l'atleta ha dichiarato uno dei due ({@code declared}, che oggi la
+     * home non passa: le due foto sono pronte e la logica che le sceglie no). La camminata non ne ha ancora una: Luca
+     * la manda, e quando c'e' entra qui - la sua carta e' intanto senza foto, e non con quella di un'altra disciplina.
+     *
+     * @param declared {@code "hyrox"}, {@code "crossfit"} o nulla, e allora quella della palestra
+     * @return {@code "run"}, {@code "swim"}, {@code "gym"}, {@code "hyrox"}, {@code "crossfit"} o {@code null}
+     */
+    public String photo(String declared) {
+        return switch (sport) {
+            case RUNNING -> "run";
+            case SWIMMING -> "swim";
+            case STRENGTH, TRAINING -> declared != null ? declared : "gym";
+            default -> null;
+        };
+    }
+
+    /**
      * "8 km", never "8.0 km" — and "8,5" for an athlete reading in Italian.
      *
      * <p>Two decisions in one method. The trailing zero goes because the column is a one-decimal
