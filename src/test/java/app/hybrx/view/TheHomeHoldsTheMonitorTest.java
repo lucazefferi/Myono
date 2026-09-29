@@ -353,4 +353,12 @@ class TheHomeHoldsTheMonitorTest {
         }
         return n;
     }
+
+    @Test
+    @DisplayName("l'anello sta al margine destro: il blocco della cifra prende tutta la riga")
+    void theRingHugsTheRightEdge() throws Exception {
+        String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(css).contains(".nutrition-hero-main { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between;");
+    }
 }

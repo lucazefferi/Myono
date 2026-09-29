@@ -8273,7 +8273,7 @@ input, select, textarea { color-scheme: inherit; }
   column-gap: 14px;
   row-gap: 14px;
 }
-.nutrition-hero-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.nutrition-hero-main { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
 .nutrition-hero-text { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-width: 0; }
 /* L'anello: 56 punti, la percentuale vera al centro, l'arco nell'accento e - oltre l'obiettivo - nel colore del "troppo" (lo
    stesso dei numeri delle barre). L'arco parte dall'alto: si ruota il gruppo, non si scrive un angolo nell'arco. */
