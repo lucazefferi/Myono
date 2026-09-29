@@ -41,7 +41,7 @@ class TheFoodPageHoldsTheMonitorTest {
                 "class=\"page-top\"",
                 "<a class=\"btn btn-primary meal-new\" href=\"/diet?pasto=true#pasto\" data-sheet-open=\"pasto\">",
                 "<div id=\"nutrition\" class=\"nutrition-page\"",
-                "class=\"card nutrition-today\"",
+                "class=\"nutrition-today\"",
                 "id=\"comment-nutrition\"",
                 "id=\"pasti\"",
                 "I 7 giorni precedenti",
@@ -92,7 +92,7 @@ class TheFoodPageHoldsTheMonitorTest {
                 .as("niente hx-disabled-elt sul contenitore: «find button» non trovava niente, un errore in console a"
                         + " ogni apertura - cercato nel tag d'apertura, in qualunque posto dell'ordine degli attributi")
                 .doesNotContainPattern("(?<![\\w-])hx-disabled-elt(?![\\w-])");
-        String today = TemplatePages.element(monitor, "class=\"card nutrition-today\"");
+        String today = TemplatePages.element(monitor, "class=\"nutrition-today\"");
         assertThat(today).contains("class=\"nutrition-head\"").contains("Calorie assunte")
                 .contains("class=\"macro-list\" data-when-seen").contains("macro-kcal");
     }

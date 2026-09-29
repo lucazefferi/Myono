@@ -67,22 +67,45 @@ class TheHomeHoldsTheMonitorTest {
     }
 
     /**
-     * <b>Una carta sola</b> (Luca, 28/09, cerchiando il parere del coach, i pasti di oggi e le due righe sotto:
-     * <i>«queste card devono andare tutte dentro box nutrizione»</i>): sulla home e su {@code /diet} stanno
-     * dentro alla carta delle cifre, e nessun'altra carta apre accanto a lei nel contenitore.
+     * <b>Un bento, non una carta sola</b> (Luca, 29/09: <i>«cibo decade l'ordine "tutto dentro box nutrizione" e
+     * segui nuove linee guida»</i>, dopo il 28/09 in cui il parere, i pasti e le due righe erano dentro alla carta
+     * delle cifre): sulla home e su {@code /diet} il contenitore {@code section.nutrition-today} non e' una carta, e
+     * le sue parti sono tessere una accanto o sotto l'altra - il coach, i pasti e le due righe stanno dentro
+     * quel contenitore e nessuna carta apre accanto a lui.
      */
     @Test
-    @DisplayName("il coach, i pasti e le due righe stanno dentro alla carta del cibo, sulla home e su /diet")
-    void everythingIsInsideTheFoodCard() throws Exception {
+    @DisplayName("il cibo e' una pila di tessere: il contenitore non e' una carta, e le sue parti ci stanno dentro")
+    void theFoodIsABento() throws Exception {
         String home = monitor(new HomePages().render(Map.of()));
         String diet = monitor(BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()));
         for (String monitor : List.of(home, diet)) {
-            String card = TemplatePages.element(monitor, "<section class=\"card nutrition-today\"");
-            assertThat(card).contains("id=\"nutrition-coach\"").contains("id=\"pasti\"")
-                    .contains("class=\"nutrition-more\"");
-            String outside = monitor.replace(card, "");
-            assertThat(outside).as("nessuna carta fuori da quella del cibo, fogli a parte")
+            String stack = TemplatePages.element(monitor, "<section class=\"nutrition-today\"");
+            assertThat(stack).contains("id=\"nutrition-coach\"").contains("id=\"pasti\"")
+                    .contains("class=\"nutrition-more\"").contains("class=\"nutrition-actions\"");
+            assertThat(monitor).as("il contenitore non e' una carta").doesNotContain("class=\"card nutrition-today");
+            String outside = monitor.replace(stack, "");
+            assertThat(outside).as("nessuna carta fuori dal contenitore del cibo, fogli a parte")
                     .doesNotContainPattern("<(section|div)[^>]*class=\"card\\b");
+        }
+    }
+
+    @Test
+    @DisplayName("le barre sono quattro tessere in due colonne, con il fianco da due e il filo di luce, nei due temi")
+    void theBarsAreTiles() throws IOException {
+        List<Cascade.El> stack = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
+                "section.nutrition-today");
+        List<Cascade.El> list = chain(stack, "ul.macro-list");
+        List<Cascade.El> tile = chain(list, "li.macro.macro-carbs");
+        for (boolean chiaro : new boolean[] {false, true}) {
+            Cascade sheet = chiaro ? ButtonDominoStyleTest.light() : Cascade.app();
+            assertThat(sheet.winner(chiaro ? ButtonDominoStyleTest.inLight(list) : list, "display",
+                    Cascade.Context.PHONE).value()).isEqualTo("grid");
+            assertThat(sheet.winner(chiaro ? ButtonDominoStyleTest.inLight(list) : list, "grid-template-columns",
+                    Cascade.Context.PHONE).value()).contains("repeat(2");
+            assertThat(sheet.winner(chiaro ? ButtonDominoStyleTest.inLight(tile) : tile, "box-shadow",
+                    Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
+                    .as("il fianco da due e il filo di luce, chiaro=%s", chiaro)
+                    .startsWith("var(--edge-lit), var(--lift-edge),");
         }
     }
 
@@ -96,11 +119,11 @@ class TheHomeHoldsTheMonitorTest {
         Cascade css = Cascade.app();
         List<Cascade.El> container = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page");
         List<List<Cascade.El>> parts = List.of(container,
-                chain(container, "section.card.nutrition-today"),
-                chain(chain(container, "section.card.nutrition-today"), "ul.macro-list"),
-                chain(chain(container, "section.card.nutrition-today"), "div#nutrition-coach"),
-                chain(chain(container, "section.card.nutrition-today"), "div.nutrition-meals"),
-                chain(chain(container, "section.card.nutrition-today"), "div.nutrition-more"));
+                chain(container, "section.nutrition-today"),
+                chain(chain(container, "section.nutrition-today"), "ul.macro-list"),
+                chain(chain(container, "section.nutrition-today"), "div#nutrition-coach"),
+                chain(chain(container, "section.nutrition-today"), "div.nutrition-meals"),
+                chain(chain(container, "section.nutrition-today"), "div.nutrition-more"));
         for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
             for (List<Cascade.El> part : parts) {
                 Cascade.Winner display = css.winner(part, "display", where);

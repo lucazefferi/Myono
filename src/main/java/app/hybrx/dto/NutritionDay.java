@@ -137,14 +137,18 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
      * @param fill how full, 0 to 100 in steps of five: the {@code fill-N} class of the stylesheet,
      *             because the CSP blocks a width written into the page
      * @param over the number is past the target - more than it, not equal: 2300 of 2300 is on it
+     * @param percent the real share of the target, rounded and NOT capped - 115 when 15 over, 0 with no target:
+     *                the bar stops at full, the figure written on the tile does not («51%» in the mock)
      */
-    public record Bar(int fill, boolean over) {
+    public record Bar(int fill, boolean over, int percent) {
 
         /** A quantity against its target; empty and never over when there is no target. */
         public static Bar of(Number amount, Integer target) {
             boolean over = target != null && target > 0 && amount != null
                     && amount.doubleValue() > target;
-            return new Bar(percent(amount, target) / 5 * 5, over);
+            boolean measurable = target != null && target > 0 && amount != null;
+            int real = measurable ? (int) Math.max(0, Math.round(amount.doubleValue() * 100.0 / target)) : 0;
+            return new Bar(NutritionDay.percent(amount, target) / 5 * 5, over, real);
         }
     }
 

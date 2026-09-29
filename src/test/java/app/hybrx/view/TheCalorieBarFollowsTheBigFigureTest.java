@@ -66,24 +66,24 @@ class TheCalorieBarFollowsTheBigFigureTest {
         CalorieBalance balance = new CalorieBalance(910, 389);
 
         assertThat(balance.netKcal()).isEqualTo(521);
-        assertThat(balance.netBar(2300)).isEqualTo(new NutritionDay.Bar(20, false));
+        assertThat(balance.netBar(2300)).usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(20, false, 0));
     }
 
     @Test
     @DisplayName("un netto negativo - allenamento prima del primo pasto - è una barra vuota, mai negativa")
     void aNegativeNetIsAnEmptyBar() {
-        assertThat(new CalorieBalance(0, 389).netBar(2300)).isEqualTo(new NutritionDay.Bar(0, false));
-        assertThat(new CalorieBalance(0, 0).netBar(2300)).isEqualTo(new NutritionDay.Bar(0, false));
+        assertThat(new CalorieBalance(0, 389).netBar(2300)).usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(0, false, 0));
+        assertThat(new CalorieBalance(0, 0).netBar(2300)).usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(0, false, 0));
     }
 
     @Test
     @DisplayName("senza allenamento il netto è il mangiato: metà, esatto, oltre")
     void halfExactAndOver() {
-        assertThat(new CalorieBalance(1150, 0).netBar(2300)).isEqualTo(new NutritionDay.Bar(50, false));
+        assertThat(new CalorieBalance(1150, 0).netBar(2300)).usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(50, false, 0));
         assertThat(new CalorieBalance(2300, 0).netBar(2300))
-                .as("esatto è centrato, non oltre").isEqualTo(new NutritionDay.Bar(100, false));
+                .as("esatto è centrato, non oltre").usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(100, false, 0));
         assertThat(new CalorieBalance(2700, 100).netBar(2300))
-                .as("2600 su 2300: piena, e oltre").isEqualTo(new NutritionDay.Bar(100, true));
+                .as("2600 su 2300: piena, e oltre").usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(100, true, 0));
     }
 
     @Test
@@ -95,8 +95,8 @@ class TheCalorieBarFollowsTheBigFigureTest {
     @Test
     @DisplayName("un macronutriente oltre l'obiettivo: barra piena e il numero con la classe dell'arancione")
     void aMacroOverItsTarget() throws Exception {
-        assertThat(new NutritionDay.Macro("carbs", 350, 300, "g").bar()).isEqualTo(new NutritionDay.Bar(100, true));
-        assertThat(new NutritionDay.Macro("carbs", 300, 300, "g").bar()).isEqualTo(new NutritionDay.Bar(100, false));
+        assertThat(new NutritionDay.Macro("carbs", 350, 300, "g").bar()).usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(100, true, 0));
+        assertThat(new NutritionDay.Macro("carbs", 300, 300, "g").bar()).usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(100, false, 0));
 
         String html = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(cardFor(meal(1500, 350, 45, 25), 0));
 
@@ -178,5 +178,15 @@ class TheCalorieBarFollowsTheBigFigureTest {
                 .matcher(html);
         assertThat(li.find()).as("la riga " + rowClass).isTrue();
         return li.group();
+    }
+
+    /** La percentuale scritta sulla tessera e' quella vera: non si ferma a cento come la barra (bento, 29/09). */
+    @Test
+    @DisplayName("la percentuale sulla tessera non e' tagliata a cento, e senza obiettivo e' zero")
+    void thePercentIsTheRealOne() {
+        assertThat(new NutritionDay.Macro("carbs", 139, 268, "g").bar().percent()).isEqualTo(52);
+        assertThat(new NutritionDay.Macro("carbs", 350, 300, "g").bar().percent()).isEqualTo(117);
+        assertThat(new NutritionDay.Macro("carbs", 350, 300, "g").bar().fill()).isEqualTo(100);
+        assertThat(new NutritionDay.Macro("fat", 34, null, "g").bar().percent()).isZero();
     }
 }

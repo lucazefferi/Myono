@@ -141,7 +141,7 @@ class TheBodyAndFoodColoursReadInTheLightTest {
     void theFoodColoursRead() throws IOException {
         Cascade css = Cascade.app();
         List<Cascade.El> kcal = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
-                "section.card.nutrition-today", "ul.macro-list", "li.macro.macro-kcal");
+                "section.nutrition-today", "ul.macro-list", "li.macro.macro-kcal");
         assertThat(css.winner(kcal, "--macro", Cascade.Context.PHONE).value()).isEqualTo("var(--accent-text)");
         List<Cascade.El> week = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
                 "dialog#settimana.checkin-dialog[id][open]", "div.checkin-form", "div.record-sheet-body",
@@ -171,7 +171,7 @@ class TheBodyAndFoodColoursReadInTheLightTest {
         Cascade css = Cascade.app();
         for (String icon : List.of("svg.ico", "svg.ico.ico-intake", "svg.ico.ico-training")) {
             List<Cascade.El> meal = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
-                    "section.card.nutrition-today", "div#pasti.nutrition-meals", "div.meal-card", "ul.record-list.meal-list",
+                    "section.nutrition-today", "div#pasti.nutrition-meals", "div.meal-card", "ul.record-list.meal-list",
                     "li.record-tile.meal-row", "a.record-open", "span.record-ico", icon);
             assertThat(css.winner(meal, "--ico-tint", Cascade.Context.PHONE).value()).as("pasto " + icon)
                     .isEqualTo("var(--accent-text)");

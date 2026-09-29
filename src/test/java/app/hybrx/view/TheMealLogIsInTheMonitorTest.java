@@ -56,7 +56,7 @@ class TheMealLogIsInTheMonitorTest {
     void theFoldIsAtTheFootOfTheMonitor() throws Exception {
         String main = new HomePages().render(Map.of());
 
-        String today = TemplatePages.element(main, "<section class=\"card nutrition-today\"");
+        String today = TemplatePages.element(main, "<section class=\"nutrition-today\"");
         String fold = fold(today);
         assertThat(fold).as("la piega dentro alla carta delle cifre").isNotEmpty();
         assertThat(today.indexOf("class=\"macro-list\"")).as("sotto le barre").isLessThan(today.indexOf("class=\"meal-log\""));
@@ -195,7 +195,7 @@ class TheMealLogIsInTheMonitorTest {
     @DisplayName("la grafica: il + della casa in una riga da 44, la macchina fotografica e l'invio bottoni della casa")
     void theHouseSigns() throws IOException {
         List<Cascade.El> fold = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
-                "section.card.nutrition-today", "details#pasto.meal-log");
+                "section.nutrition-today", "details#pasto.meal-log");
         List<Cascade.El> summary = with(fold, "summary");
         List<Cascade.El> plus = with(summary, "span.meal-log-plus");
         List<Cascade.El> row = with(with(with(fold, "form.meal-form"), "div.meal-log-body"), "div.meal-row-fields");

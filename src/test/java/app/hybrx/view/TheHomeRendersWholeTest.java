@@ -347,7 +347,7 @@ class TheHomeRendersWholeTest {
         assertThat(fold).as("con la frase dentro, dove si guarda")
                 .containsPattern("<p class=\"alert alert-error\"[^>]*data-arrive-here");
         assertThat(fold).contains("value=\"un piatto di qualcosa\"");
-        String today = TemplatePages.element(main, "<section class=\"card nutrition-today\"");
+        String today = TemplatePages.element(main, "<section class=\"nutrition-today\"");
         assertThat(today.replace(fold, ""))
                 .as("e la frase una volta sola: non anche in cima al monitor (sulla home dal 27/09)")
                 .isNotEmpty().doesNotContain("alert alert-error");

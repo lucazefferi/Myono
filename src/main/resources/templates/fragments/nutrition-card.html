@@ -40,7 +40,7 @@
 */-->
 <div th:fragment="nutritionCard" id="nutrition" class="nutrition-page"
      th:with="mealFold=${nutritionEstimateAvailable and foodPage == '/dashboard'}">
-    <section class="card nutrition-today">
+    <section class="nutrition-today">
         <!--/* In cima alla carta solo un rifiuto che non ha un foglio suo (la X non ne ha): quelli del
              pasto, di una correzione e degli obiettivi si leggono dentro al foglio che li ha fatti. */-->
         <div class="alert alert-error" data-arrive-here
@@ -210,6 +210,7 @@
                         <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
                         <span th:text="#{nutrition.bar.kcal}">Calories</span>
                     </span>
+                    <span class="macro-pct" th:text="${kcalBar.percent()} + '%'">51%</span>
                     <span class="macro-amount">
                         <span data-countup th:classappend="${kcalBar.over()} ? 'macro-over'"
                               th:text="${nutritionBalance.netKcal()}">0</span>
@@ -226,6 +227,8 @@
                     <span th:replace="~{fragments/icons :: icon(${macro.id()})}"></span>
                     <span th:text="#{'nutrition.macro.' + ${macro.id()}}">Carbohydrate</span>
                 </span>
+                <span class="macro-pct" th:if="${macro.target() != null}"
+                      th:text="${macro.bar().percent()} + '%'">52%</span>
                 <span class="macro-amount">
                     <!--/* Solo la quantita' assunta sale: il bersaglio accanto e' un limite, non un
                          progresso, e un numero fermo di fianco a uno che corre e' cio' che rende
@@ -271,6 +274,7 @@
           here, under the form, and not above the meals: a reply inside something the athlete has to reopen is
           a reply nobody sees. `?pasto` opens it too - an address of before, or a refusal's way back.
         */-->
+        <div class="nutrition-actions">
         <details class="meal-log" id="pasto" th:if="${mealFold}"
                  th:attr="open=${openSheet == 'pasto' or nutritionAdvice != null} ? 'open' : null">
             <summary>
@@ -291,9 +295,11 @@
         <!--/*
           The coach on the food, on request and stored; written by itself the first time this page is opened
           after the day of eating turns (DietPlanController, boxPending). It was a card of its own, as in the
-          mock; since 28/09 it is inside the monitor, under the figures, with the foot of a card (the line
-          above): Luca, circling it, the meals and the two rows under them - «queste card devono andare tutte
-          dentro box nutrizione».
+          mock; on 28/09 it went inside one big card with the meals and the two rows (Luca: «queste card devono
+          andare tutte dentro box nutrizione»), and on 29/09 that order was dropped for the bento of the new mock
+          (Luca: «cibo decade l'ordine "tutto dentro box nutrizione" e segui le nuove linee guida»): the figures,
+          the coach's tile beside «Registra un pasto», the meals and the rows are tiles of a stack, each with its
+          own edge, and `section.nutrition-today` is no longer a card.
 
           Inside the container every action swaps, so a meal logged while the morning advice waits its 4.2 s,
           or is being written, would drop the waiting placeholder, or leave the answer to land on nothing -
@@ -305,6 +311,7 @@
         <div id="nutrition-coach"
              th:attr="hx-preserve=${nutritionCoachKept == true} ? 'true' : null">
             <th:block th:replace="~{fragments/box-comment :: forBox('NUTRITION')}"></th:block>
+        </div>
         </div>
 
         <!--/*

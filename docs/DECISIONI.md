@@ -212,6 +212,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 — «Fuori da questa settimana» si sfoglia, dieci righe per volta
 - 2026-09-29 (2) — «In programma · oggi»: la carta delle schede palestra, con la foto della disciplina
 - 2026-09-29 (3) — La condizione in cima alla home è un bento
+- 2026-09-29 (4) — Il cibo è un bento: decade «tutto dentro box nutrizione»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24335,4 +24336,27 @@ quelle attuali; i mock prendili solo come spinta su stile e disposizione delle c
   l'ombra corta di tutte le carte, con la luce in alto a sinistra. Le icone sono le stesse di prima.
 - **Non fatto**: il resto della home (la settimana con «IL MESE» e le due tessere d'azione, il cibo). Il mock del cibo
   contraddice l'ordine precedente, *«queste card devono andare tutte dentro box nutrizione»*: decide Luca.
+
+## 2026-09-29 (4) — Il cibo è un bento: decade «tutto dentro box nutrizione»
+
+Luca: *«Cibo decade l'ordine "tutto dentro box nutrizione" e segui nuove linee guida»*. L'ordine era del 28/09
+(*«queste card devono andare tutte dentro box nutrizione»*, cerchiando il parere del coach, i pasti e le due righe): il
+monitor era una sola carta con dentro tutto, sotto un filo. Le linee guida nuove sono il mock del bento (2px di
+fianco, luce in alto a sinistra), dove ogni cosa è una tessera.
+
+- **`section.nutrition-today` non è più una `.card`**: è una pila di tessere (`display: flex`, dodici punti fra l'una e
+  l'altra) e non disegna niente. Le tessere, con il materiale del bento (`.bento-tile`: faccia scura all'80%, fianco
+  da due, filo di luce in alto a sinistra, ombra corta): la **testata con le calorie** (immutata dentro: i pin di
+  `TheNutritionCardSubtractsTrainingTest` valgono ancora), **le quattro barre in due colonne** (nome con icona e
+  percentuale, la cifra grande con il suo bersaglio, la barra), **«Registra un pasto» e il parere del coach
+  affiancati**, **i pasti di oggi**, e **i sette giorni e gli obiettivi come due tessere** e non una con due righe.
+- **«Registra un pasto»** è una tessera piena nell'accento (segno in alto, scritta in basso); aperta prende la riga
+  intera e la piega si apre come prima. Il coach, con un parere scritto o in scrittura, prende la riga intera; sulla
+  pagina del cibo, dove il pasto si registra da un foglio, resta solo lui a tutta larghezza.
+- **La percentuale** sulle tessere è quella vera (`NutritionDay.Bar.percent`, non tagliata a cento come la barra:
+  117% se si è oltre).
+- **Non fatto**: la testata non ha la disposizione del mock (numero a sinistra, «assunte» e «allenamento» a destra con
+  una linea in mezzo), perché l'impaginazione attuale è fissata da quattro richieste scritte di Luca e dalle prove
+  che le tengono; e il bottone del coach resta il bottone di metallo di sempre, non un titolo con la stella.
+  Lo stesso schema vale su `/diet` e sulla home: è lo stesso frammento.
 

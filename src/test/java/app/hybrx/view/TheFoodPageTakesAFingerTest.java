@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 class TheFoodPageTakesAFingerTest {
 
     private static List<Cascade.El> row(String tile) {
-        return Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page", "section.card.nutrition-today",
+        return Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page", "section.nutrition-today",
                 "div.nutrition-meals", "div.meal-card", "ul.record-list.meal-list", tile);
     }
 
@@ -72,16 +72,16 @@ class TheFoodPageTakesAFingerTest {
     void theMealNameHasTheRoom() throws IOException {
         Cascade css = Cascade.app();
         List<Cascade.El> shell = Cascade.chain("html", "body", "main.app-shell");
-        // Dal 28/09 i pasti sono dentro alla carta del cibo: la carta ha il suo rientro, e l'elenco lo
-        // restituisce con un margine negativo.
+        // Dal 29/09 i pasti sono una tessera del bento (non piu' dentro a una carta sola, 28/09): la tessera ha il
+        // suo rientro, e l'elenco lo restituisce con un margine negativo.
         List<Cascade.El> card = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
-                "section.card.nutrition-today");
+                "section.nutrition-today");
         List<Cascade.El> meals = with(with(card, "div#pasti.nutrition-meals"), "div.meal-card");
         List<Cascade.El> link = with(row("li.record-tile.meal-row"), "a.record-open");
         for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
             int name = where.width()
                     - 2 * Cascade.px(css.winner(shell, "padding-left", where))
-                    - 2 * (1 + Cascade.px(css.winner(card, "padding-left", where))
+                    - 2 * (1 + Cascade.px(css.winner(with(card, "div#pasti.nutrition-meals"), "padding-left", where))
                             + Cascade.px(css.winner(meals, "margin-left", where)))
                     - 2 * 1
                     - Cascade.px(css.winner(link, "padding-left", where))
@@ -108,7 +108,7 @@ class TheFoodPageTakesAFingerTest {
     void theOlderMealsStayInColumn() throws IOException {
         Cascade css = Cascade.app();
         List<Cascade.El> fold = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
-                "section.card.nutrition-today", "div.nutrition-meals", "div.meal-card", "details.meal-more[open]");
+                "section.nutrition-today", "div.nutrition-meals", "div.meal-card", "details.meal-more[open]");
         for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
             Cascade.Winner padding = css.winner(fold, "padding-left", where);
             assertThat(padding == null ? 0 : Cascade.px(padding)).isZero();

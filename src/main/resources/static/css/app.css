@@ -8248,7 +8248,6 @@ input, select, textarea { color-scheme: inherit; }
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 12px;
 }
 .nutrition-title { font-size: 16px; font-weight: 600; }
 .nutrition-kcal { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
@@ -8383,25 +8382,33 @@ input, select, textarea { color-scheme: inherit; }
 .macro-edit-form input { margin-bottom: 10px; }
 .macro-edit-hint { margin: 2px 0 14px; font-size: 12.5px; line-height: 1.5; }
 
-.macro-list { list-style: none; margin: 16px 0 0; padding: 0; }
-/* Two rows in a two-column grid: name (with its icon), amount on the first; the track spans both
-   on the second. A bar under its own label is easier to scan down a column than one squeezed to the
-   right of it. */
+/* Le quattro barre sono quattro tessere in due colonne (bento, 29/09): il nome con la sua icona e la percentuale
+   sulla prima riga, la cifra con il suo bersaglio sulla seconda, la barra sull'ultima. Una barra sotto la sua
+   etichetta si legge meglio che stretta a destra di lei. */
+.macro-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .macro {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 6px 10px;
-  padding: 9px 0;
+  gap: 8px 8px;
+  padding: 14px 16px 16px;
 }
-.macro + .macro { border-top: 1px solid var(--line-soft); }
+.macro-pct {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: .8px;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
 .macro-amount {
+  grid-column: 1 / -1;
   font-family: var(--cond);
   font-size: 12px;
   letter-spacing: 1.1px;
   color: var(--mut);
   font-variant-numeric: tabular-nums;
 }
+.macro-amount > [data-countup] { font-family: var(--sans); font-size: 24px; font-weight: 700; letter-spacing: 0; color: var(--ink); }
 /* Il numero oltre l'obiettivo, in tutte e quattro le righe: la barra e' gia' piena e non puo' dirlo
    da sola. Il numero e basta, non "/ 2300 kcal": e' lui ad aver passato il segno. */
 .macro-amount .macro-over { color: var(--over); }
@@ -16021,11 +16028,7 @@ input.weight-sheet-field {
    Le righe restano a 6 punti dal bordo come nelle carte di prima: la carta ha 18 di rientro, e un margine
    negativo di 12 le riporta dove erano. Senza, il nome di un pasto perdeva 24 punti a 360 («Pane e mar…»,
    la verifica del browser D2 del 26/09). */
-.nutrition-meals {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line-soft);
-}
+.nutrition-meals { padding: 16px 18px 12px; }
 .nutrition-meals-h {
   margin: 0 0 10px;
   font-size: 16px;
@@ -16033,11 +16036,9 @@ input.weight-sheet-field {
   font-weight: 700;
 }
 .nutrition-meals .meal-advice { margin: 0 0 12px; }
-.meal-card,
-.nutrition-more { margin-left: -12px; margin-right: -12px; }
+.meal-card { margin-left: -12px; margin-right: -12px; }
 .meal-card .meal-more > summary { padding: 0 12px; }
 .nutrition-meals-empty { margin: 0; }
-.nutrition-more { margin-top: 12px; }
 
 /* La riga di un pasto: la riga piccola in pezzi - l'ora non cede, la fonte e «riusato» ci stanno
    intere o non ci stanno - con il punto che li separa scritto sul pezzo che separa. */
@@ -16102,10 +16103,7 @@ input.weight-sheet-field {
    macchina fotografica e l'invio con la regola comune dei bottoni (metallo bombato, sei pixel), l'invio pieno
    nell'accento. Sulla home il + della riga «Alimentazione» non c'e' piu': era il secondo modo della stessa
    cosa. */
-.meal-log {
-  margin-top: 6px;
-  border-top: 1px solid var(--line-soft);
-}
+.meal-log { margin: 0; }
 .meal-log > summary {
   display: flex;
   align-items: center;
@@ -16427,7 +16425,12 @@ label.error-page-menu {
    che c'e' dietro. Il fianco e' da DUE punti, con il filo di luce in alto a sinistra e l'ombra corta in basso a
    destra (Luca, 29/09: «aggiungi 2px di spessore alle card, luce alto sx»): era da uno. */
 .bento-tile,
-.condition-numbers .tile {
+.condition-numbers .tile,
+.nutrition-today > .nutrition-head,
+.nutrition-today > .macro-list > .macro,
+.nutrition-today > .nutrition-meals,
+.nutrition-today > .nutrition-more .record-tile,
+.nutrition-actions > * {
   --solid: var(--surface-2);
   border: 1px solid var(--line-soft);
   border-radius: 16px;
@@ -16768,3 +16771,42 @@ label.error-page-menu {
 .week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-oggi.webp'); }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-oggi.webp'); }
 .week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-oggi.webp'); }
+
+/* ---------- IL CIBO IN BENTO (Luca, 29/09) ----------
+   «Cibo decade l'ordine "tutto dentro box nutrizione" e segui nuove linee guida»: la carta grande di 28/09, con dentro
+   le cifre, il parere, i pasti e le due righe, e' una pila di tessere - la testata con le calorie, le quattro barre
+   in due colonne, «Registra un pasto» e il parere del coach affiancati, i pasti di oggi, e le righe dei sette
+   giorni e degli obiettivi - ognuna con il materiale del bento (`.bento-tile`: due punti di fianco, luce in alto a
+   sinistra). `section.nutrition-today` non e' piu' una `.card`: e' il contenitore, e non disegna niente. */
+.nutrition-today { display: flex; flex-direction: column; gap: 12px; }
+.nutrition-today > .nutrition-head { padding: 16px 18px; }
+/* Le due righe (i sette giorni, gli obiettivi) sono due tessere, non una tessera con due righe dentro. */
+.nutrition-today > .nutrition-more .record-list { display: flex; flex-direction: column; gap: 12px; }
+.nutrition-today > .nutrition-more .record-tile { margin: 0; padding: 6px; }
+/* Le due azioni affiancate: a sinistra «Registra un pasto» pieno nell'accento, a destra il parere del coach (il
+   bottone «Come sto andando finora?» e la nota che costa un'interazione). Con un parere scritto, o mentre lo
+   scrive, il coach prende la riga intera; con la piega dei pasti aperta, la piega. Sulla pagina del cibo il
+   pasto si registra da un foglio e resta solo il coach, a tutta larghezza. */
+.nutrition-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.nutrition-actions > #nutrition-coach:only-child,
+.nutrition-actions > #nutrition-coach:has(.ai-feedback, .box-comment-wait),
+.nutrition-actions > .meal-log[open] { grid-column: 1 / -1; }
+.nutrition-actions > #nutrition-coach { padding: 14px 16px; }
+.nutrition-actions > #nutrition-coach .box-comment { margin: 0; padding: 0; border: 0; }
+.nutrition-actions > .meal-log { padding: 0 16px; --solid: var(--accent); background: var(--accent); border-color: transparent; }
+/* «Registra un pasto»: il segno in alto, la scritta in basso, come nel mock; aperta, il segno e la scritta sulla riga. */
+.nutrition-actions > .meal-log > summary {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 100px;
+  padding: 14px 0;
+  font-size: 12.5px;
+  letter-spacing: 1.1px;
+  color: var(--on-accent);
+}
+.nutrition-actions > .meal-log[open] > summary { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 52px; padding: 0; }
+.nutrition-actions #nutrition-coach .btn { width: 100%; min-height: 44px; white-space: normal; font-size: 12.5px; letter-spacing: .6px; line-height: 1.25; }
+.nutrition-actions > .meal-log .meal-log-plus { color: inherit; }
+
