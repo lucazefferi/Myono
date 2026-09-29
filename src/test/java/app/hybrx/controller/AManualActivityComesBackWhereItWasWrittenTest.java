@@ -81,7 +81,7 @@ class AManualActivityComesBackWhereItWasWrittenTest {
     private static MockHttpServletRequestBuilder walk(String back) {
         MockHttpServletRequestBuilder request = post("/activities/manual")
                 .param("sport", "WALKING").param("distanceKm", "5").param("distanceM", "300")
-                .param("durationH", "1").param("durationMin", "5").param("description", "");
+                .param("durationH", "1").param("durationMin", "5").param("durationSec", "30").param("description", "");
         return back == null ? request : request.param("back", back);
     }
 
@@ -151,6 +151,7 @@ class AManualActivityComesBackWhereItWasWrittenTest {
         assertThat(form.distanceM()).isEqualTo("300");
         assertThat(form.durationH()).isEqualTo("1");
         assertThat(form.durationMin()).isEqualTo("5");
+        assertThat(form.durationSec()).isEqualTo("30");
         // Il flash sta nella sessione HTTP, e quello che ci sta si serializza: come PlannedSessionForm.
         new ObjectOutputStream(new ByteArrayOutputStream()).writeObject(form);
 
@@ -209,7 +210,8 @@ class AManualActivityComesBackWhereItWasWrittenTest {
             assertThat(option(sheet, "manual-m", "0")).isNotEmpty().doesNotContain("selected");
             assertThat(input(sheet, "manual-h")).contains("value=\"1\"");
             assertThat(input(sheet, "manual-min")).contains("value=\"5\"");
-            assertThat(sheet).contains("Indica quanti minuti è durata");
+            assertThat(input(sheet, "manual-sec")).contains("value=\"30\"");
+            assertThat(sheet).contains("Indica quanto è durata");
         }
     }
 

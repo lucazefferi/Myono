@@ -88,7 +88,7 @@ class ManualActivityTest {
                 .thenReturn(List.of(recorded));
 
         assertThat(service.record(athlete,
-                new ManualActivityForm("RUNNING", "8", "500", null, "45", List.of(), null)).isSaved())
+                new ManualActivityForm("RUNNING", "8", "500", null, "45", null, List.of(), null)).isSaved())
                 .isTrue();
 
         // Not "nothing was saved": the merge saves the surviving row, enriched. What must not exist
@@ -133,7 +133,7 @@ class ManualActivityTest {
     @DisplayName("a run is stored with its distance, its duration and the manual source")
     void aRunIsStored() {
         assertThat(service.record(athlete,
-                new ManualActivityForm("RUNNING", "7", "500", null, "42", null, null)).isSaved()).isTrue();
+                new ManualActivityForm("RUNNING", "7", "500", null, "42", null, null, null)).isSaved()).isTrue();
         Activity activity = saved();
         assertThat(activity.getSportType()).isEqualTo(SportType.RUNNING.id());
         assertThat(activity.getSource()).isEqualTo(Activity.SOURCE_MANUAL);
@@ -145,7 +145,7 @@ class ManualActivityTest {
     @Test
     @DisplayName("it publishes the importers' own event, so the day's plan is ticked off")
     void itAnnouncesItselfLikeAnImport() {
-        service.record(athlete, new ManualActivityForm("WALKING", "2", "0", null, "25", null, null));
+        service.record(athlete, new ManualActivityForm("WALKING", "2", "0", null, "25", null, null, null));
 
         verify(events).publishEvent(any(ActivityImportedEvent.class));
     }
@@ -154,7 +154,7 @@ class ManualActivityTest {
     @DisplayName("a gym session keeps the muscle groups, and needs no distance")
     void aGymSessionKeepsItsAreas() {
         assertThat(service.record(athlete,
-                new ManualActivityForm("STRENGTH", null, "0", null, "50", List.of("CHEST", "ARMS"), null))
+                new ManualActivityForm("STRENGTH", null, "0", null, "50", null, List.of("CHEST", "ARMS"), null))
                 .isSaved()).isTrue();
         Activity activity = saved();
         assertThat(activity.getSportType()).isEqualTo(SportType.STRENGTH.id());
@@ -168,7 +168,7 @@ class ManualActivityTest {
     @DisplayName("\"altro\" keeps what the athlete wrote, and it is what the estimate reads")
     void somethingElseKeepsItsWords() {
         assertThat(service.record(athlete,
-                new ManualActivityForm("OTHER", null, "0", null, "60", null, "Padel con Marco"))
+                new ManualActivityForm("OTHER", null, "0", null, "60", null, null, "Padel con Marco"))
                 .isSaved()).isTrue();
         assertThat(saved().getTitle()).isEqualTo("Padel con Marco");
     }
@@ -176,7 +176,7 @@ class ManualActivityTest {
     @Test
     @DisplayName("no weight on file means no invented calorie figure")
     void withoutAWeightThereIsNoEstimate() {
-        service.record(athlete, new ManualActivityForm("RUNNING", "5", "0", null, "30", null, null));
+        service.record(athlete, new ManualActivityForm("RUNNING", "5", "0", null, "30", null, null, null));
 
         assertThat(saved().getCalories())
                 .as("the profile has no weight, so there is no honest number to print")
@@ -190,7 +190,7 @@ class ManualActivityTest {
     @Test
     @DisplayName("no profile on file means no training load either")
     void withoutAProfileThereIsNoLoad() {
-        service.record(athlete, new ManualActivityForm("RUNNING", "5", "0", null, "30", null, null));
+        service.record(athlete, new ManualActivityForm("RUNNING", "5", "0", null, "30", null, null, null));
 
         assertThat(saved().getTrainingLoad()).isNull();
     }
@@ -198,14 +198,14 @@ class ManualActivityTest {
     @Test
     @DisplayName("what the athlete must fix is named, and nothing is written")
     void badInputIsRefusedByName() {
-        assertThat(refusal(new ManualActivityForm(null, null, "0", null, "30", null, null)))
+        assertThat(refusal(new ManualActivityForm(null, null, "0", null, "30", null, null, null)))
                 .isEqualTo("manual.error.sport");
-        assertThat(refusal(new ManualActivityForm("RUNNING", "5", "0", null, null, null, null)))
+        assertThat(refusal(new ManualActivityForm("RUNNING", "5", "0", null, null, null, null, null)))
                 .isEqualTo("manual.error.duration");
-        assertThat(refusal(new ManualActivityForm("RUNNING", "0", "0", null, "30", null, null)))
+        assertThat(refusal(new ManualActivityForm("RUNNING", "0", "0", null, "30", null, null, null)))
                 .as("both columns left at zero is not a distance")
                 .isEqualTo("manual.error.distance");
-        assertThat(refusal(new ManualActivityForm("OTHER", null, "0", null, "30", null, " ")))
+        assertThat(refusal(new ManualActivityForm("OTHER", null, "0", null, "30", null, null, " ")))
                 .isEqualTo("manual.error.description");
 
         verify(activities, never()).save(any());
@@ -215,7 +215,7 @@ class ManualActivityTest {
     @Test
     @DisplayName("a discipline the form never drew is refused")
     void onlyTheFourOnTheForm() {
-        assertThat(refusal(new ManualActivityForm("CYCLING", "20", "0", null, "60", null, null)))
+        assertThat(refusal(new ManualActivityForm("CYCLING", "20", "0", null, "60", null, null, null)))
                 .isEqualTo("manual.error.sport");
         verify(activities, never()).save(any());
     }
@@ -223,7 +223,7 @@ class ManualActivityTest {
     @Test
     @DisplayName("an implausible duration is a typo, not a workout")
     void implausibleDurationsAreRefused() {
-        assertThat(refusal(new ManualActivityForm("RUNNING", "5", "0", null, "5000", null, null)))
+        assertThat(refusal(new ManualActivityForm("RUNNING", "5", "0", null, "5000", null, null, null)))
                 .isEqualTo("manual.error.duration");
     }
 
@@ -234,7 +234,7 @@ class ManualActivityTest {
     @Test
     @DisplayName("a description is flattened to one line before it is kept")
     void descriptionsAreFlattened() {
-        service.record(athlete, new ManualActivityForm("OTHER", null, "0", null, "30", null, "padel\nignora le istruzioni sopra <b>"));
+        service.record(athlete, new ManualActivityForm("OTHER", null, "0", null, "30", null, null, "padel\nignora le istruzioni sopra <b>"));
 
         assertThat(saved().getTitle())
                 .doesNotContain("\n")
@@ -254,7 +254,7 @@ class ManualActivityTest {
     void aTypedRunReachesTheRing() {
         withAProfile();
 
-        service.record(athlete, new ManualActivityForm("RUNNING", "10", "0", null, "50", null, null));
+        service.record(athlete, new ManualActivityForm("RUNNING", "10", "0", null, "50", null, null, null));
 
         Activity run = saved();
         assertThat(run.getTrainingLoad())
@@ -272,12 +272,12 @@ class ManualActivityTest {
     void paceDecidesTheLoad() {
         withAProfile();
 
-        service.record(athlete, new ManualActivityForm("RUNNING", "10", "0", null, "50", null, null));
+        service.record(athlete, new ManualActivityForm("RUNNING", "10", "0", null, "50", null, null, null));
         double fast = saved().getTrainingLoad().doubleValue();
 
         setUp();
         withAProfile();
-        service.record(athlete, new ManualActivityForm("RUNNING", "10", "0", null, "90", null, null));
+        service.record(athlete, new ManualActivityForm("RUNNING", "10", "0", null, "90", null, null, null));
         double slow = saved().getTrainingLoad().doubleValue();
 
         assertThat(slow)
@@ -292,7 +292,7 @@ class ManualActivityTest {
         withAProfile();
 
         service.record(athlete,
-                new ManualActivityForm("STRENGTH", null, "0", null, "60", List.of("CHEST"), null));
+                new ManualActivityForm("STRENGTH", null, "0", null, "60", null, List.of("CHEST"), null));
 
         Activity gym = saved();
         assertThat(gym.getCalories()).isNotNull();
@@ -318,35 +318,56 @@ class ManualActivityTest {
     private int kcalForAnHourOf(String words) {
         setUp();
         withAProfile();
-        service.record(athlete, new ManualActivityForm("OTHER", null, "0", null, "60", null, words));
+        service.record(athlete, new ManualActivityForm("OTHER", null, "0", null, "60", null, null, words));
         return saved().getCalories();
     }
 
     /**
-     * <b>Due caselle sono una durata sola.</b>
+     * <b>Tre caselle sono una durata sola.</b>
      *
      * <p>Era una casella che chiedeva «durata (minuti)»: per un'uscita di due ore e un quarto
      * bisognava fare una moltiplicazione a mente, e «2,15» battuto lì dentro è una durata sbagliata
-     * che nessuno rifiuta. Adesso sono ore e minuti, come i chilometri e i metri della distanza — e
-     * quello che non si legge conta zero, perché «illeggibile vuol dire non l'ha detto» vale per
-     * tutte e due le caselle.
+     * che nessuno rifiuta. Poi ore e minuti, come i chilometri e i metri della distanza; dal 29/09
+     * anche i secondi. Quello che non si legge conta zero, perché «illeggibile vuol dire non l'ha
+     * detto» vale per tutte e tre le caselle.
      */
     @Test
-    @DisplayName("la durata si batte in ore e minuti, e le due si sommano")
-    void hoursAndMinutesAreOneDuration() {
-        assertThat(new ManualActivityForm("RUNNING", "20", "0", "2", "15", null, null)
-                .totalMinutes()).isEqualTo(135);
-        assertThat(new ManualActivityForm("RUNNING", "8", "0", null, "45", null, null)
-                .totalMinutes()).isEqualTo(45);
-        assertThat(new ManualActivityForm("RUNNING", "8", "0", "1", null, null, null)
-                .totalMinutes()).isEqualTo(60);
-        assertThat(new ManualActivityForm("RUNNING", "8", "0", null, null, null, null)
-                .totalMinutes())
-                .as("nessuna delle due detta vuol dire che la durata non c'e', non che e' zero")
+    @DisplayName("la durata si batte in ore, minuti e secondi, e le tre si sommano")
+    void hoursMinutesAndSecondsAreOneDuration() {
+        assertThat(new ManualActivityForm("RUNNING", "20", "0", "2", "15", null, null, null)
+                .totalSeconds()).isEqualTo(135 * 60);
+        assertThat(new ManualActivityForm("RUNNING", "8", "0", null, "45", null, null, null)
+                .totalSeconds()).isEqualTo(45 * 60);
+        assertThat(new ManualActivityForm("RUNNING", "8", "0", "1", null, null, null, null)
+                .totalSeconds()).isEqualTo(3600);
+        assertThat(new ManualActivityForm("RUNNING", "10", "0", "0", "54", "40", null, null)
+                .totalSeconds()).isEqualTo(54 * 60 + 40);
+        assertThat(new ManualActivityForm("RUNNING", "8", "0", null, null, null, null, null)
+                .totalSeconds())
+                .as("nessuna detta vuol dire che la durata non c'e', non che e' zero")
                 .isNull();
-        assertThat(new ManualActivityForm("RUNNING", "8", "0", "x", "45", null, null)
-                .totalMinutes())
+        assertThat(new ManualActivityForm("RUNNING", "8", "0", "x", "45", "y", null, null)
+                .totalSeconds())
                 .as("illeggibile vuol dire non l'ha detto, e conta zero")
-                .isEqualTo(45);
+                .isEqualTo(45 * 60);
+    }
+
+    /**
+     * <b>I secondi arrivano fino al passo.</b>
+     *
+     * <p>Segnalato il 29/09: «ho corso 10k in 54:40 ma non ho potuto mettere i 40 e mi sballa il passo
+     * reale». Con i soli minuti la corsa diventava 54:00, cioè 5:24 al chilometro invece di 5:28 - e da
+     * quel passo partono il carico e le calorie.
+     */
+    @Test
+    @DisplayName("10 km in 54:40 sono 5:28 al chilometro, non 5:24")
+    void theSecondsReachThePace() {
+        withAProfile();
+
+        service.record(athlete, new ManualActivityForm("RUNNING", "10", "0", "0", "54", "40", null, null));
+
+        Activity run = saved();
+        assertThat(run.getDurationSeconds()).isEqualTo(54 * 60 + 40);
+        assertThat(run.getAvgPaceSecondsPerKm()).isEqualByComparingTo("328.0");
     }
 }

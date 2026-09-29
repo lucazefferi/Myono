@@ -8,7 +8,7 @@
   allenamenti"): li' il modulo dice da dove parte (manualBack), e il salvataggio torna li'.
 
   UN INVIO RESPINTO TORNA COM'ERA SCRITTO (manualTyped, in flash): la disciplina, le due rotelle, le
-  ore e i minuti, le zone, le parole. Tornava con "Corsa, 0 km", e sulla home anche quando era
+  ore, i minuti e i secondi, le zone, le parole. Tornava con "Corsa, 0 km", e sulla home anche quando era
   partito dallo storico (26/09, taglio 5, D1). Senza un rifiuto il foglio e' quello di sempre.
 
   SI APRE DAL BASSO, come tutto quello che si scrive in questa applicazione: il foglio del check-up,
@@ -211,13 +211,15 @@
               La durata la chiedono tutte: e' la cifra da cui si stima l'energia spesa, e per la
               palestra - dove non c'e' distanza - e' l'unica insieme ai distretti scelti.
 
-              DUE CASELLE, ore e minuti, come la distanza qui sopra. Era una casella sola che
-              chiedeva "DURATA (MINUTI)": per un'uscita di due ore e un quarto bisognava fare una
-              moltiplicazione a mente, e "2,15" battuto li' dentro e' una durata sbagliata che
-              nessuno rifiuta. Stessa forma della distanza, che e' gia' due caselle per la stessa
-              ragione.
+              TRE CASELLE, ore minuti e secondi. Era una casella sola che chiedeva "DURATA
+              (MINUTI)": per un'uscita di due ore e un quarto bisognava fare una moltiplicazione a
+              mente, e "2,15" battuto li' dentro e' una durata sbagliata che nessuno rifiuta. Poi
+              ore e minuti, come la distanza qui sopra, che e' gia' due caselle per la stessa
+              ragione. I secondi dal 29/09: «ho corso 10k in 54:40 ma non ho potuto mettere i 40 e mi
+              sballa il passo reale» - la durata e' da dove parte il passo, e il passo di una corsa si
+              legge al secondo. Le stesse tre caselle h:m:s del tempo di gara (.record-hms).
 
-              Nessun `required` sulle due: a rifiutare un modulo vuoto e' il server, che sa gia'
+              Nessun `required` sulle tre: a rifiutare un modulo vuoto e' il server, che sa gia'
               dirlo ("manual.error.duration"), e un vincolo del browser dentro a una piega chiusa e'
               un modulo che non parte e non dice perche' - la trappola scritta in CLAUDE.md.
             */-->
@@ -225,6 +227,7 @@
             <div class="record-hms">
                 <span th:replace="~{fragments/time-box :: box('durationH', 'manual-h', #{unit.hours}, ${manualTyped?.durationH()}, #{manual.field.duration.hours}, 12)}"></span>
                 <span th:replace="~{fragments/time-box :: box('durationMin', 'manual-min', #{unit.minutes}, ${manualTyped?.durationMin()}, #{manual.field.duration.minutes}, 720)}"></span>
+                <span th:replace="~{fragments/time-box :: box('durationSec', 'manual-sec', #{unit.seconds}, ${manualTyped?.durationSec()}, #{manual.field.duration.seconds}, 59)}"></span>
             </div>
 
             <p class="manual-entry-note" th:text="#{manual.one-at-a-time}">

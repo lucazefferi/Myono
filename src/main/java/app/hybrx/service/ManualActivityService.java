@@ -53,7 +53,7 @@ public class ManualActivityService {
             Set.of(SportType.RUNNING, SportType.WALKING, SportType.STRENGTH, SportType.OTHER);
 
     /** Bounds a session may plausibly fall inside; past them it is a typo, not a workout. */
-    private static final int MAX_MINUTES = 12 * 60;
+    private static final int MAX_SECONDS = 12 * 60 * 60;
     private static final BigDecimal MAX_KM = new BigDecimal("300");
 
     /** As long as the column behind the title, so a description is cut rather than failing a write. */
@@ -94,8 +94,8 @@ public class ManualActivityService {
             return Recorded.refused("manual.error.sport");
         }
 
-        Integer minutes = form.totalMinutes();
-        if (minutes == null || minutes <= 0 || minutes > MAX_MINUTES) {
+        Integer durationSeconds = form.totalSeconds();
+        if (durationSeconds == null || durationSeconds <= 0 || durationSeconds > MAX_SECONDS) {
             return Recorded.refused("manual.error.duration");
         }
 
@@ -122,7 +122,6 @@ public class ManualActivityService {
 
         Set<SorenessArea> areas = sport == SportType.STRENGTH ? areasOf(form.areas()) : Set.of();
 
-        int durationSeconds = minutes * 60;
         BigDecimal meters = km == null ? null
                 : km.multiply(BigDecimal.valueOf(1000)).setScale(1, RoundingMode.HALF_UP);
 
