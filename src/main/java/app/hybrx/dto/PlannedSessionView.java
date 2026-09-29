@@ -12,6 +12,7 @@ import java.util.UUID;
 
 import app.hybrx.model.PlannedSession;
 import app.hybrx.model.PlannedStatus;
+import app.hybrx.model.SessionKind;
 import app.hybrx.model.SportType;
 
 /**
@@ -35,7 +36,15 @@ import app.hybrx.model.SportType;
 public record PlannedSessionView(
         UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
         BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
-        String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin) {
+        String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind) {
+
+    /** Una seduta di cui non si sa il tipo: scritta a mano, o proposta e non ancora sul calendario. */
+    public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+            BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
+            String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin) {
+        this(id, sport, plannedOn, plannedAt, distanceKm, durationMin, planId, planName, note, status, actualKm,
+                actualMin, null);
+    }
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
@@ -50,7 +59,7 @@ public record PlannedSessionView(
         return new PlannedSessionView(
                 session.getId(), session.getSport(), session.getPlannedOn(), session.getPlannedAt(),
                 session.getDistanceKm(), session.getDurationMin(), session.getPlanId(), planName,
-                session.getNote(), session.getStatus(), actualKm, actualMin);
+                session.getNote(), session.getStatus(), actualKm, actualMin, session.getSessionKind());
     }
 
     /** The message-key suffix for the discipline, so no template spells a sport of its own. */
@@ -134,9 +143,29 @@ public record PlannedSessionView(
     }
 
     /**
+     * La chiave del nome del tipo di seduta - «Ripetute», «Lungo», «Fondo lento» - o null quando il tipo non dice
+     * niente di piu' della disciplina.
+     *
+     * <p>Il titolo della carta «In programma · oggi» si adatta a quello che c'e' in programma (Luca, 29/09:
+     * <i>«non sempre le ripetute: "corsa lungo lento", "corsa easy run" ecc., idem per le altre discipline»</i>), e il
+     * tipo lo scrive il generatore del programma nella colonna che serve a riorganizzare la settimana, non lo si
+     * indovina da una nota. Forza e riposo no: «Palestra» e' gia' quello che si fa, e la nota (vedi
+     * {@link #headline()}) dice il resto.
+     */
+    public String kindKey() {
+        if (kind == null) {
+            return null;
+        }
+        return switch (kind) {
+            case EASY_RUN, LONG_RUN, QUALITY, COMPROMISED, RACE, METCON -> "programme.kind." + kind.messageSuffix();
+            case STRENGTH, REST -> null;
+        };
+    }
+
+    /**
      * Di che seduta si tratta, in due parole: «Ripetute» in «Ripetute · 4×1.000 m @ 4:38 · rec 90″».
      *
-     * <p>Il titolo della carta «In programma · oggi» (Luca, 29/09: «"Corsa - ripetute"»): la nota è la riga che il
+     * <p>Il titolo della carta «In programma · oggi» quando il tipo non c'e' (vedi {@link #kindKey()}): la nota è la riga che il
      * generatore scrive quando porta il programma sul calendario, e comincia sempre dal nome della seduta, poi il
      * resto dopo un separatore - un punto in mezzo, un trattino, un trattino lungo, con uno spazio per lato.
      * Il resto sta nei dettagli. Una nota senza separatore è già solo un nome, e si prende intera; senza nota,

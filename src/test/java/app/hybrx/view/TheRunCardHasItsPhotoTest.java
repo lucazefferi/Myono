@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import app.hybrx.dto.DayPlan;
 import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.model.PlannedStatus;
+import app.hybrx.model.SessionKind;
 import app.hybrx.model.SportType;
 
 /**
@@ -70,6 +71,26 @@ class TheRunCardHasItsPhotoTest {
         assertThat(session(SportType.RUNNING, "Ripetute · 4×1.000 m @ 4:38").headline()).isEqualTo("Ripetute");
         assertThat(session(SportType.RUNNING, "Lento").headline()).isEqualTo("Lento");
         assertThat(session(SportType.RUNNING, null).headline()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("il titolo segue il tipo di seduta: Lungo, Fondo lento, Ripetute - non sempre le ripetute")
+    void theTitleFollowsTheKindOfSession() {
+        record Case(SessionKind kind, String expected) { }
+        for (Case c : List.of(new Case(SessionKind.LONG_RUN, "Lungo"), new Case(SessionKind.EASY_RUN, "Fondo lento"),
+                new Case(SessionKind.QUALITY, "Ripetute"))) {
+            PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, OGGI, null, null,
+                    (short) 60, null, null, "Una nota qualsiasi · con dei dettagli", PlannedStatus.PLANNED, null, null,
+                    c.kind());
+            String title = box(null, run);
+            title = title.substring(title.indexOf("next-planned-title"), title.indexOf("</h3>"));
+            assertThat(title).contains("Corsa").contains(c.expected()).doesNotContain("Una nota qualsiasi");
+        }
+        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, OGGI, null, null,
+                (short) 45, null, null, "Forza B", PlannedStatus.PLANNED, null, null, SessionKind.STRENGTH);
+        String title = box(null, gym);
+        assertThat(title.substring(title.indexOf("next-planned-title"), title.indexOf("</h3>")))
+                .as("la forza non ha un tipo che dica di piu': resta il nome della nota").contains("Forza B");
     }
 
     @Test

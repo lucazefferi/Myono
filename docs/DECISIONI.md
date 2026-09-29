@@ -24299,6 +24299,13 @@ sfuma verso il colore della card (ma deve essere sempre scura)»*. Poi le foto p
   che l'atleta ha dichiarato** (Hyrox se ha tutti e due) e solo su una seduta di forza o di allenamento. Non esiste
   una seduta «Hyrox»: è un'assunzione mia, da confermare. La camminata e la palestra di chi non ha dichiarato né
   l'uno né l'altro non hanno foto. Con più sedute decide la prima che ne ha una.
+- **Il titolo segue il tipo di seduta, non le ripetute** (Luca: *«"Corsa ripetute" perché? Non sempre quello, deve
+  adattarsi: lungo lento, easy run, ecc., idem per le altre discipline»*). «Ripetute» era il dato di prova, ma il
+  primo giro prendeva il titolo dal primo pezzo della nota, che è testo libero. Ora viene dal tipo che il generatore
+  del programma scrive sulla seduta (`session_kind`, `PlannedSessionView.kind()`): «Corsa · Lungo», «Corsa · Fondo
+  lento», «Corsa · Ripetute», Gara, Metcon, con le stesse parole di `programme.kind.*`. Forza e le sedute senza tipo
+  (scritte a mano, o nate prima di V106) restano sul nome della nota. Non fatto: ricavare il tipo per le sedute senza
+  (`WeekRearranger.kindOf` lo sa fare, ma vuole la settimana intera) e nuovi tipi per nuoto e camminata.
 - Tolto codice morto: `DayPlan.isToday` e le classi `planned-is-today` e `next-planned-top`, senza regole.
 
 Non fatto: il mock ha anche una spunta e una X accanto alla penna. La X eliminerebbe una seduta dalla home e il
