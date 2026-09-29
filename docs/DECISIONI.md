@@ -218,6 +218,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (7) — La prima parte della home e la barra, come il mock
 - 2026-09-29 (8) — Le quattro tavolozze, con il loro fondo; la scelta chiaro/scuro è spenta
 - 2026-09-29 (9) — Il saluto è un SVG per tavolozza, le foto tornano, le icone restano
+- 2026-09-29 (10) — Il rosa/ciano è la quinta tavolozza e il default, e il marchio ne prende i colori
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24729,7 +24730,7 @@ colori in base alle palette scelte»*. E, prima: *«il logo deve rimanere il nos
   dettaglio - e il fondo è suo: atomic `#0D0E15` (scuro), lime `#F4F6F0` (chiaro), blueberry `#F0F3F9` (chiaro), chrome `#0B0A14` (scuro).
   Il tema (`data-theme`) segue la palette (`Accent.theme()`, letto da `AthleteProfile` e da `LookCookie`), quindi **la regola che stava in
   `app.css` e in `AccentTest` - «il fondo è una decisione del tema, non dell'accento» (tre volte su tre un fondo attaccato a un accento
-  era finito generalizzato) - è rovesciata da chi decide**, e le prove sono riscritte. Il default è **atomic** (`Accent.DEFAULT`, `:root`).
+  era finito generalizzato) - è rovesciata da chi decide**, e le prove sono riscritte. Il default era **atomic**; dal 29/09 sera è di nuovo il rosa/ciano, sezione (10).
 - **Per ora non si sceglie più chiaro o scuro.** Il bottone e le due icone (luna e sole) sono tolti dal documento, non nascosti; il
   `theme` che una vecchia pagina o un modulo senza script può ancora inviare è accettato e ignorato; il tema salvato segue la palette.
   Le stringhe `theme.dark` e `theme.light` sono tolte. Sulla vetrina il chiaro si accende dal radio della palette (`:has()`), e la
@@ -24814,3 +24815,22 @@ della GPU (`devtools.timeline`, `cc`, `viz`, `gpu`).
 - **Il metodo, che è la parte trasferibile.** Contare i ridisegni del thread principale (`Paint`) non vede una sfocatura di
   sfondo: quella sta nel processo GPU, e si vede solo con le categorie `cc`, `viz`, `gpu` e il tempo di `Display::DrawAndSwap`
   per fotogramma. La prima misura diceva «nessuna differenza», ed era la misura sbagliata.
+
+## 2026-09-29 (10) — Il rosa/ciano è la quinta tavolozza e il default, e il marchio ne prende i colori
+
+Luca, dopo le quattro tavolozze: *«Ovviamente mantieni anche la paletta rosa ciano eh. La default è la palette rosa ciano. E il logo in
+alto deve prendere i colori delle palette scelte»*.
+
+- **Cinque tavolozze, il rosa è la prima e il default** (`Accent.PINK`, `Accent.DEFAULT`, `:root` di `app.css`: fondo `#031022`, bordo
+  `#16345A`, carta `#0B1E35`, accento `#FF009F`, secondo `#39CDFE`). Atomic passa a un blocco `data-accent` come le altre. Il tema dipende
+  ancora dalla tavolozza (rosa, atomic, chrome scure; lime, blueberry chiare).
+- **Il marchio segue la tavolozza.** Il PNG consegnato è scomposto in due maschere bianche col solo canale alfa
+  (`hybrx-mark-principale.png`: tutta la sagoma; `hybrx-mark-dettaglio.png`: la sagoma per quanto è vicina al celeste). `.logo-mark`
+  le dipinge con `--accent-text` e `--accent-2-text` (`mask-image`, due pseudo-elementi): col rosa/ciano ridà il file originale, con le
+  altre il logo cambia colore; nel chiaro usa i testi leggibili, non l'accento puro. Prima, il logo era un `<img>` fisso e restava rosa
+  su ogni tavolozza. `hybrx-mark.png` è tolto (nessuno lo usava più).
+- **Il font del nome nel saluto** era già quello del resto (`--sans`, Jost/Futura): niente da cambiare.
+- **V123** rimette `pink` fra gli id ammessi, manda a `pink` chi aveva `atomic` (V122 l'aveva messo a tutti) e porta il default a `pink`
+  (`OPERAZIONI.md`). Chi ha scelto atomic dopo V122 lo perde: non si distingue da chi non ha mai scelto.
+- **Non fatto:** il saluto SVG è ancora provvisorio (Luca carica i file veri); il colore del marchio nel chiaro non è confrontato col
+  file originale, perché nel chiaro l'originale non esiste.

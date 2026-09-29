@@ -48,7 +48,7 @@ class BrandLookTest {
     void everyAccentHasASecondColour(Accent accent) throws IOException {
         String css = read(CSS);
 
-        if (accent == Accent.ATOMIC) {
+        if (accent == Accent.PINK) {
             // The default, so it is declared on :root rather than under a data-accent selector.
             assertThat(css).containsPattern("\\n  --accent-2: #[0-9a-fA-F]{6};");
             return;
@@ -86,15 +86,21 @@ class BrandLookTest {
 
         assertThat(layout)
                 .as("il file, con le sue misure per non far saltare quello che gli sta sotto")
-                .contains("class=\"logo-mark\"")
-                .contains("/img/hybrx-mark.png");
+                .contains("class=\"logo-mark\"");
+        assertThat(read(CSS))
+                .as("i due strati del file, ciascuno nel colore della tavolozza")
+                .contains("/img/hybrx-mark-principale.png")
+                .contains("/img/hybrx-mark-dettaglio.png")
+                .contains("background: var(--accent-text)")
+                .contains("background: var(--accent-2-text)");
         assertThat(layout.replaceAll("(?s)<!--.*?-->", ""))
                 .as("nessun anello e nessuna parola ridisegnati: e' il difetto a cui si torna")
                 .doesNotContain("<svg")
                 .doesNotContain("logo-word");
-        assertThat(Path.of("src/main/resources/static/img/hybrx-mark.png"))
+        assertThat(Path.of("src/main/resources/static/img/hybrx-mark-principale.png"))
                 .as("e il file c'e' davvero")
                 .exists();
+        assertThat(Path.of("src/main/resources/static/img/hybrx-mark-dettaglio.png")).exists();
     }
 
     /**

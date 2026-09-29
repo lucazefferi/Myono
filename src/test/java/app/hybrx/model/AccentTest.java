@@ -185,9 +185,9 @@ class AccentTest {
     @Test
     @DisplayName("an unrecognised value - including the seven that are gone - falls back to the default palette")
     void unknownValuesFallBack() {
-        assertThat(Accent.fromIdOrDefault("pink")).isEqualTo(Accent.ATOMIC);
-        assertThat(Accent.fromIdOrDefault(null)).isEqualTo(Accent.ATOMIC);
-        assertThat(Accent.fromIdOrDefault("\" onload=alert(1) x=\"")).isEqualTo(Accent.ATOMIC);
+        assertThat(Accent.fromIdOrDefault("volt")).isEqualTo(Accent.PINK);
+        assertThat(Accent.fromIdOrDefault(null)).isEqualTo(Accent.PINK);
+        assertThat(Accent.fromIdOrDefault("\" onload=alert(1) x=\"")).isEqualTo(Accent.PINK);
         assertThat(Accent.fromId("nonsense")).isEmpty();
         // Case and padding are the athlete's browser, not an attack.
         assertThat(Accent.fromIdOrDefault(" CHROME ")).isEqualTo(Accent.CHROME);

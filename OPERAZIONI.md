@@ -1419,6 +1419,10 @@ Workouts, point 7.
 default. It is a constraint swap and an UPDATE over `users` - one row per athlete, seconds - and it cannot be undone row by row: an athlete
 who had picked green sees the default the next time. Nothing to do on Railway; worth knowing if somebody asks where their colour went.
 
+**Pink is back as the default (2026-09-29, V123).** The CHECK on `users.preferred_accent` allows five ids (`pink`, `atomic`, `lime`,
+`blueberry`, `chrome`), every row holding `atomic` goes to `pink` (V122 had set all old rows to `atomic`, so nobody chose it on purpose),
+and the column default is `pink`. A constraint swap and an UPDATE over `users`, seconds; nothing to do on Railway.
+
 **The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
 the plugin manifest, and Health Connect never grants a permission an app does not declare, so every
 sleep read on Android failed silently — the page swallows a sleep failure on purpose, so that steps

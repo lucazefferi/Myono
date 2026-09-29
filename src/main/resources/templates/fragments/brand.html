@@ -26,30 +26,16 @@
 
 <th:block th:fragment="mark">
     <!--/*
-      ---------- il marchio e' il file consegnato ----------
-
-      Per un giorno questo frammento ha DISEGNATO il marchio: un anello SVG e la parola come testo
-      vivo, cosi' che prendesse l'accento scelto dall'atleta. E' stato riferito quattro volte che
-      "il logo non e' ancora quello nuovo", e ogni volta ho controllato la cosa sbagliata.
-
-      Le differenze erano tre e sono venute fuori una alla volta: la FORMA dei tagli, che non sono
-      tacche radiali ma cunei obliqui; i COLORI, perche' derivandoli dall'accento il marchio a
-      schermo e quello consegnato erano due cose diverse; e alla fine il FONT della parola, che non
-      e' nessuno dei tre caratteri che l'applicazione ha in casa.
-
-      Ricostruirlo voleva dire indovinare anche il carattere, e a quel punto la cosa identica al
-      file consegnato e' il file consegnato. Quindi e' un'immagine: trasparente, ritagliata sul
-      disegno senza margini, a 1800 px di larghezza - l'uso piu' grande e' l'hero della vetrina a
-      circa 420, quindi c'e' quattro volte la risoluzione che serve.
-
-      width e height in attributo oltre che nel foglio di stile: senza, quello che sta sotto salta
-      quando l'immagine arriva. La misura vera la decide il CSS, una per ogni posto in cui il
-      marchio compare.
-
-      Il giorno che arriva il .svg da chi l'ha disegnato, questa riga diventa quello e tutto il
-      resto resta com'e'.
+      ---------- il marchio e' il file consegnato, e prende i colori della tavolozza ----------
+      Il disegno e' quello consegnato - forma, tagli e carattere della parola: ricostruirlo a mano e' costato quattro segnalazioni («il
+      logo non e' ancora quello nuovo») - ma i colori li mette la tavolozza (Luca, 29/09: «il logo in alto deve prendere i colori delle
+      palette scelte»). Il PNG e' scomposto in due maschere bianche con il solo canale alfa: `hybrx-mark-principale.png` e' tutta la
+      sagoma, sotto, e `hybrx-mark-dettaglio.png` e' la sagoma per quanto e' vicina al celeste, sopra. Dipinte con il colore principale e con
+      il dettaglio (`.logo-mark::before` e `::after`), ridanno il marchio con il rosa e il celeste di sempre e, con un'altra tavolozza, le
+      sue due tinte: la corsa dall'una all'altra e' quella del file. Il PNG originale resta per le icone e le pagine senza foglio di stile.
+      `role="img"` e `aria-label` al posto dell'attributo `alt`: non e' piu' un'immagine, e la parola deve restare letta.
     */-->
-    <img class="logo-mark" th:src="@{/img/hybrx-mark.png}" width="1800" height="475" alt="Hybrx">
+    <span class="logo-mark" role="img" aria-label="Hybrx"></span>
 </th:block>
 
 </body>

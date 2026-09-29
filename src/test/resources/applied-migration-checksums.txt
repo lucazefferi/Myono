@@ -123,3 +123,4 @@ V119__the_effective_time.sql 76385543
 V120__activity_laps.sql 1870352428
 V121__laps_say_where_they_came_from.sql 1881810351
 V122__four_palettes.sql -282389713
+V123__pink_is_back.sql 150972731
