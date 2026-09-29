@@ -21,7 +21,7 @@ class TheCaloriesTileFillsItselfTest {
 
     private static final List<Cascade.El> COLUMN = Cascade.chain("html", "body", "main.app-shell", "section.card",
             "div.condition-numbers");
-    private static final String SPRINT = "div.tile.tile-wide.tile-photo.tile-photo-sprint";
+    private static final String SPRINT = "div.tile.tile-wide.tile-burn";
 
     private static List<Cascade.El> with(List<Cascade.El> chain, String spec) {
         List<Cascade.El> longer = new java.util.ArrayList<>(chain);

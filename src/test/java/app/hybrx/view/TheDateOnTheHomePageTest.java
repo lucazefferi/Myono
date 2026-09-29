@@ -73,7 +73,7 @@ class TheDateOnTheHomePageTest {
     void theDateIsOnThePage() throws IOException {
         String home = withoutComments(read(HOME));
 
-        int header = home.indexOf("<header class=\"page-top\">");
+        int header = home.indexOf("<header class=\"page-top page-top-hero\">");
         assertThat(header).as("la testata della pagina").isGreaterThan(-1);
         String top = home.substring(header, home.indexOf("</header>", header));
         assertThat(top)

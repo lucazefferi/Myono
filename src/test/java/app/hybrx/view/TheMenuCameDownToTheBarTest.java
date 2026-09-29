@@ -108,26 +108,22 @@ class TheMenuCameDownToTheBarTest {
     }
 
     /**
-     * <b>L'inclinazione sta sui glifi, non sulla barra.</b> Un transform sull'elemento fisso lo
-     * consegna al compositore, che i browser mobili riposizionano un fotogramma in ritardo durante
-     * lo scorrimento — la barra balla, e {@code BottomBarAndSavedTest} lo sorveglia. Questi sono
-     * figli, non l'elemento fisso.
-     *
-     * <p>E il microfono ha smesso di raddrizzarsi: il tasto era già inclinato e il suo glifo aveva
-     * una controinclinazione apposta per restare dritto. Toglierla è tutto ciò che serviva.
+     * <b>La barra e i suoi glifi sono dritti</b> (Luca, 29/09: <i>«modifica anche la bar centrale»</i>, come il mock): l'inclinazione
+     * di otto gradi - della barra, del tasto e dei glifi - e' tolta, e con lei la controinclinazione del microfono. Le regole che la
+     * scrivevano non ci sono piu', e nemmeno un {@code skewX} dentro alle regole della barra.
      */
     @Test
-    @DisplayName("i glifi della barra hanno la stessa inclinazione della barra")
-    void theGlyphsLeanLikeTheBar() throws IOException {
+    @DisplayName("i glifi della barra sono dritti, come la barra")
+    void theGlyphsAreStraight() throws IOException {
         String css = css();
 
-        assertThat(css)
-                .contains(".bar-icon > svg { transform: skewX(-8deg); }")
-                .as("il glifo del microfono non si raddrizza piu' dentro al suo tasto")
+        assertThat(css).doesNotContain(".bar-icon > svg { transform: skewX(-8deg); }")
                 .doesNotContain(".mic-fab > svg { transform: skewX(8deg); }");
-
-        int bar = css.split("\\.bottom-bar::before \\{")[1].indexOf("skewX(-8deg)");
-        assertThat(bar).as("ed e' la stessa della barra, non un angolo a caso").isGreaterThan(-1);
+        for (String rule : new String[] {".bottom-bar::before {", "\n.mic-fab {", "\n.bar-icon {"}) {
+            int at = css.indexOf(rule);
+            assertThat(at).as(rule).isGreaterThan(-1);
+            assertThat(css.substring(at, css.indexOf('}', at))).as(rule).doesNotContain("skew");
+        }
     }
 
     /**

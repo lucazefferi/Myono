@@ -215,6 +215,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (4) — Il cibo è un bento: decade «tutto dentro box nutrizione»
 - 2026-09-29 (5) — Ogni tocco si sente, e le dodici prove rosse riscritte
 - 2026-09-29 (6) — La settimana è un bento
+- 2026-09-29 (7) — La prima parte della home e la barra, come il mock
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24662,3 +24663,31 @@ capire che sono interagibili. Manda mock alla fine e attendi mia conferma prima 
   su quattro carte, 390 e 360: il segno a 1,2 punti dal centro del nome. **Non fatto:** la V della carta delle schede non è stata
   guardata in verticale rispetto al suo titolo (nessun rendering della carta con il suo contesto, qui), e il nome molto lungo
   potrebbe passare sotto al segno; le V nelle pieghe dei contatori («e altri 4») restano in fila con la loro scritta.
+
+## 2026-09-29 (7) — La prima parte della home e la barra, come il mock
+
+Luca, 29/09, con due schermate del mock: *«Queste due V. Inoltre rimodella la prima parte come questo mock, adatta le card attuali
+con le loro informazioni e mantieni anello calorie. Modifica anche la bar centrale»*, e la palette del mock: sfondo `#031022`, carta
+`#07172C`, bordo `#16345A`, rosa `#FF0099`, celeste `#20CFFF`, testo `#F4F4FA`.
+
+- **Le due V** sono «In programma» e «Il giorno prima» (con le stesse misure del giro prima): sulla riga del loro testo e alla stessa
+  distanza dal bordo (centro a 22,5 dal bordo della carta, misurato). La V di «Il giorno prima» stava a metà fra l'occhiello e il
+  giorno, e 11 punti più dentro.
+- **Palette.** Cambiano solo i neutri del tema scuro: `--bg` `#031022`, `--surface-2` `#07172c`, `--surface` `#0b1e35` (la carta più
+  cinque; `#0c2039` faceva 4,49 : 1 con il rosa dei collegamenti, sotto il 4,5 di `ContrastTest`), `--ink` `#f4f4fa`, la barra, e il
+  nuovo **`--frame` `#16345a`**, il filo blu di tutte le tessere del bento (nel chiaro è `--line`). **Non** cambiano gli accenti: il
+  rosa è misurato sul marchio (`PaletteMatchesTheMarkTest`) e `#ff009f` contro `#FF0099` non è una differenza da inseguire; le altre
+  tavolozze restano quelle dell'atleta. `theme-color` e `manifest.json` seguono il fondo.
+- **Il saluto è una carta** (`page-top-hero`): filo blu, un velo dell'accento in basso a destra e due archi - uno celeste, uno
+  nell'accento - disegnati con ellissi ritagliate, senza immagini. Il punteggio dell'anello è nell'accento.
+- **Via le tre foto** dietro all'anello e alle tessere dei numeri (`condizione-pista/corsa/scatto.webp`, e le regole che le posavano):
+  il mock ha carte piane. Erano una richiesta del 28/09; la nuova le supera. I ganci `tile-photo-run/sprint` si chiamano
+  `tile-week` e `tile-burn`. Le informazioni sono quelle di prima, e l'anello delle calorie bruciate resta.
+- **La barra in basso** è quella del mock: rettangolo dritto e arrotondato, scuro, filo neon dal rosa al celeste con l'alone, l'icona
+  della pagina in cui si è accesa e sottolineata (`aria-current="page"`, scritto dal server da `currentPath`), microfono in un quadrato
+  più scuro con il suo filo. **Toglie** l'inclinazione di otto gradi, il fianco nero da sei punti, la tinta piena e l'inclinazione di
+  icone e tasto (richieste di settembre: «meno AI generated, inclinata così /»). Restano il divieto di `transform` sulla barra fissa e la
+  compensazione del rimbalzo.
+- **Non fatto:** le frecce `›` in alto a destra sulle tessere della settimana, dei passi e del sonno (nel mock; le tessere non le hanno
+  oggi, e portano a pagine diverse); l'icona a sinistra del campo «Chiedi…»; le altre tavolozze e il tema chiaro non sono stati guardati
+  con il nuovo filo. Il resto della pagina (dalla settimana in giù) ha solo il fondo e il filo nuovi, non il ridisegno.

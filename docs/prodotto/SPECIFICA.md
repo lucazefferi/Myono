@@ -1124,6 +1124,10 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-09-29 (6)).
 > **[v4.60] (2026-09-29)** Sulla home non c'è più la riga «Alimentazione» sopra al monitor del cibo (`/diet` è nel menu), e la testata delle
 > calorie ha un anello con la percentuale del mangiato sull'obiettivo (`docs/DECISIONI.md`, 2026-09-29 (4)).
+> **[v4.61] (2026-09-29)** **La prima parte della home e la barra in basso seguono il mock**: fondo `#031022`, carte `#07172C` con il filo blu `#16345A`,
+> il saluto in una carta con l'onda, il punteggio nell'accento e niente foto dietro all'anello e ai numeri; la barra è dritta, con il filo neon,
+> la pagina in cui si è accesa e il microfono in un quadrato scuro (prima: inclinata, a tinta piena). Le V di «In programma» e «Il giorno prima» stanno
+> sulla riga del loro testo e alla stessa distanza dal bordo (`docs/DECISIONI.md`, 2026-09-29 (7)).
 > **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno": la settimana è a sette colonne dal
 > 21/09. E l'agenda è la schermata 03 del mock mobile: gli elenchi sono righe (gli allenamenti
 > registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Hybrx», le sedute fuori

@@ -163,7 +163,7 @@ class TheHomeRendersWholeTest {
         assertThat(main).as("nessuna chiave senza testo").doesNotContain("??");
         assertThat(main.split("<h1", -1).length - 1).as("un titolo solo").isEqualTo(1);
         assertInOrder(main,
-                "class=\"page-top\"",      // la data e il saluto
+                "class=\"page-top page-top-hero\"",      // la data e il saluto
                 "id=\"load\"",             // l'anello, con il check-up e il coach
                 "dashboard-empty",         // le tre vie per cominciare
                 "id=\"oggi\"",             // quello che c'e' da fare oggi
@@ -285,7 +285,7 @@ class TheHomeRendersWholeTest {
         int numbers = main.indexOf("id=\"numeri\"");
         assertThat(main.substring(numbers, main.indexOf("</section>", numbers)))
                 .as("la casella di quanto e' costato l'allenamento, accanto all'anello (28/09)")
-                .contains("tile-photo-sprint");
+                .contains("tile-burn");
         assertThat(main).contains("class=\"day-bars\"");
     }
 

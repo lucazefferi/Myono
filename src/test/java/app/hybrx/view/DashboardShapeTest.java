@@ -58,7 +58,7 @@ class DashboardShapeTest {
         String page = read(DASHBOARD).replaceAll("(?s)<!--.*?-->", "");
 
         List<String> expected = List.of(
-                "class=\"page-top\"",           // what day is it, and hello
+                "class=\"page-top page-top-hero\"",           // what day is it, and hello
                 "readiness-hero :: hero",       // can I train today, how do I feel, what am I doing,
                                                 // and beside the ring what it is made of (28/09)
                 "home-today :: today",          // what is there to do today

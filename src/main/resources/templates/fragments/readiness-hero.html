@@ -390,7 +390,7 @@
     */-->
     <div class="tiles" th:classappend="${(todaySteps != null or lastNight != null) ? 'tiles-with-pair' : ''} + ${(summary.hasData() and summary.weekPercent() != null) ? ' tiles-twin' : ''}">
         <th:block th:if="${summary.hasData()}">
-            <div class="tile tile-wide tile-photo tile-photo-run" data-when-seen th:if="${summary.weekPercent() != null}"
+            <div class="tile tile-wide tile-week" data-when-seen th:if="${summary.weekPercent() != null}"
                  th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
                 <span class="tile-label">
                     <span th:replace="~{fragments/icons :: icon('volume')}"></span>
@@ -476,7 +476,7 @@
               measured figure and an estimate added together stop being distinguishable, and this
               one sits next to what they have eaten, where it reads as permission.
             */-->
-            <div class="tile tile-wide tile-photo tile-photo-sprint" data-when-seen>
+            <div class="tile tile-wide tile-burn" data-when-seen>
                 <span class="tile-label">
                     <span th:replace="~{fragments/icons :: icon('load')}"></span>
                     <span th:text="#{dashboard.load.spend}">Burned in training</span>

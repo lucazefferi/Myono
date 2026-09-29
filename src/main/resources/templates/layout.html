@@ -662,7 +662,7 @@
   una pagina qualunque mette nel modello una variabile chiamata allo stesso modo.
 */-->
 <nav class="bottom-bar" th:if="${#authorization.expression('isAuthenticated()') and duringSetup == null}">
-    <a class="bar-icon" th:href="@{/dashboard}" th:attr="aria-label=#{nav.home}">
+    <a class="bar-icon" th:href="@{/dashboard}" th:attr="aria-label=#{nav.home},aria-current=${currentPath == '/dashboard'} ? 'page' : null">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/>
@@ -706,7 +706,7 @@
       cerchio e due lancette - ma guardata lo stesso, a 24 pixel e in mezzo alle altre quattro della
       barra: a quella misura l'orologio e' un segno, e la prova e' che si riconosca come tale.
     */-->
-    <a class="bar-icon" th:href="@{/planned}" th:attr="aria-label=#{nav.agenda}">
+    <a class="bar-icon" th:href="@{/planned}" th:attr="aria-label=#{nav.agenda},aria-current=${currentPath == '/planned'} ? 'page' : null">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M8 2.2v3M16 2.2v3"/>
@@ -781,7 +781,7 @@
       the chat": a speech bubble in the bottom bar means the chat, and answering it with a link to
       a link is one tap of ceremony on the page you were trying to leave.
     */-->
-    <a class="bar-icon" th:href="@{/chat}" th:attr="aria-label=#{nav.chat}">
+    <a class="bar-icon" th:href="@{/chat}" th:attr="aria-label=#{nav.chat},aria-current=${currentPath == '/chat'} ? 'page' : null">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <!--/* Il fumetto usciva dal riquadro a sinistra e veniva tagliato: "l'icona del

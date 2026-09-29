@@ -224,7 +224,11 @@
      I veli chiari (--line, --field, --track) restano bianchi e non diventano azzurri: un velo bianco
      su un fondo blu prende da solo la sua tinta, mentre un velo gia' azzurro su un fondo blu diventa
      una macchia di colore invece di una schiaritura. */
-  --bg: #0b1220;
+  /* Il fondo, la faccia della carta e il filo delle carte sono quelli del mock del 29/09 (Luca: sfondo #031022, carta #07172C, bordo
+     #16345A, testo #F4F4FA). I gradini fra fondo e carte restano quelli misurati contro il testo: la faccia chiara (--surface) e'
+     la carta piu' cinque. */
+  --bg: #031022;
+  --frame: #16345a;
   /*
     Four steps of grey, and the two quiet ones were too quiet. Measured against #08080b: --mut was
     6.2 : 1 and --mut2 only 3.2 : 1, which is under the 4.5 : 1 that body text needs - and those two
@@ -235,7 +239,7 @@
     step were white there would be no hierarchy left to read. Each remains distinctly quieter than
     the one above it.
   */
-  --ink: #f2f3f7;
+  --ink: #f4f4fa;
   --ink-2: #dcdfe7;
   --mut: #a8acba;
   --mut2: #8b8f9c;
@@ -264,15 +268,15 @@
     An opaque card also means the fills inside it composite against the card itself, which is what
     makes one translucent value work on a card, a panel and a bar alike - so those stay as they are.
   */
-  --surface: #131b2a;
-  --surface-2: #0e1625;
+  --surface: #0b1e35;
+  --surface-2: #07172c;
   /* Quieter fills: tiles, inputs, chips. */
   --field: rgba(255, 255, 255, .03);
   --field-soft: rgba(255, 255, 255, .015);
   --track: rgba(255, 255, 255, .07);
 
   /* Bars and floating panels are opaque: content scrolls behind them. */
-  --bar: rgba(9, 16, 30, .98);
+  --bar: rgba(4, 18, 38, .98);
   --panel: rgba(19, 27, 42, .99);
   --scrim: rgba(0, 0, 0, .6);
   /*
@@ -789,6 +793,7 @@
 
   --surface: #ffffff;
   --surface-2: #ffffff;
+  --frame: var(--line);
   --field: rgba(16, 16, 28, .035);
   --field-soft: rgba(16, 16, 28, .02);
   --track: rgba(16, 16, 28, .10);
@@ -6148,46 +6153,25 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    with no layer at all. */
 /* ---------- la barra in fondo ----------
 
-   RIDISEGNATA: "un po' piu' raffinata e meno AI generated, in stile dinamico con box piu' squadrato
-   e inclinato cosi' /, fagli prendere tinta della palette, dagli un po' piu' di profondita', il
-   microfono inglobato dentro e lascialo a risalto."
-
-   Era una pastiglia bianca galleggiante con un cerchione rosa sopra: la forma che esce per prima da
-   qualunque generatore, e il cerchio grosso che sfonda il bordo la faceva sembrare due oggetti messi
-   uno sull'altro invece di un comando solo.
-
-   INCLINATA CON UNO skewX, e il contenuto controinclinato. E' l'unico modo di avere i fianchi
-   obliqui senza disegnarli: un clip-path darebbe la stessa sagoma ma taglierebbe via le ombre, e
-   l'ombra e' meta' della profondita' che e' stata chiesta. Otto gradi: abbastanza da vedersi sui
-   fianchi corti, abbastanza poco da non far ballare le icone quando le si raddrizza.
-
-   LA TINTA VIENE DALLA PALETTE. Non un rosa scritto a mano: color-mix fra l'accento e il fondo della
-   barra, quindi rosa con il rosa, verde con il verde, e sulle tavolozze quasi grigie - volt, mono -
-   resta quasi grigia da sola, senza un caso particolare da scrivere. */
+   DAL 29/09 E' LA BARRA DEL MOCK (Luca: «modifica anche la bar centrale»): un rettangolo dritto con gli angoli arrotondati, scuro,
+   il filo neon dal rosa dell'accento al celeste, le cinque destinazioni con quella della pagina accesa e sottolineata, e il
+   microfono in un quadrato piu' scuro al centro. Prima era un solido inclinato a tinta piena con il fianco nero da sei punti
+   ("piu' raffinata e meno AI generated, inclinata cosi' /"): quella richiesta e' superata dal mock, e con lei l'inclinazione
+   delle icone e del tasto. La tinta viene dalla palette (l'accento e il celeste della tavolozza), non da un rosa scritto a mano. */
 .bottom-bar {
   position: fixed;
   left: 0;
   right: 0;
   bottom: calc(18px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
   z-index: 30;
-  /* PIU' STRETTA DI PRIMA, e il motivo e' l'inclinazione. Uno skew non allarga la scatola, ma
-     sposta gli angoli: a otto gradi su un blocco alto sessanta pixel l'angolo in basso a sinistra e
-     quello in alto a destra escono di circa quattro pixel per parte. Con dodici pixel di margine
-     arrivavano a sbavare sul bordo dello schermo; con ventidue restano dentro con un margine che si
-     vede. */
+  /* Larga quanto la pagina meno ventidue punti per lato, e non di piu' di 460: sul telefono e' quasi tutta la larghezza, su
+     uno schermo largo resta una pastiglia. */
   width: calc(100% - 44px);
   max-width: 460px;
   margin-inline: auto;
-  /* L'INCLINAZIONE LA DISEGNA UNO PSEUDO-ELEMENTO, non questa barra.
-
-     Un transform su un elemento fisso e' CSS corretto e consegna l'elemento al compositore, che sui
-     browser mobili viene riposizionato in ritardo durante lo scorrimento: la barra balla. C'e' un
-     test che lo sorveglia - BottomBarAndSavedTest - e ha fermato la prima versione di questo
-     disegno, che inclinava la barra stessa.
-
-     Quindi qui non c'e' nessun transform e nessuno sfondo: la superficie inclinata, con il suo
-     bordo e le sue ombre, e' ::before. Un transform su uno pseudo-elemento non fisso non consegna
-     niente a nessuno. */
+  /* LA SUPERFICIE LA DISEGNA UNO PSEUDO-ELEMENTO, non questa barra: un transform su un elemento fisso lo consegna al compositore,
+     che sui browser mobili viene riposizionato in ritardo durante lo scorrimento e la barra balla (BottomBarAndSavedTest lo
+     sorveglia). Il filo, lo sfondo e le ombre stanno su ::before. */
   /* Two icons, the microphone, two icons. Symmetry is the requirement, not the aesthetic:
      the microphone is the one control that has to be hittable without aiming, so it sits
      dead centre, and an odd number of icons around it puts it off centre.
@@ -6202,131 +6186,30 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   align-items: center;
   padding: 8px 18px;
 }
-/* La superficie: squadrata e inclinata, la tinta presa dalla palette, e la profondita' in tre strati.
-
-   LA TINTA VIENE DALL'ACCENTO, non da un rosa scritto a mano: color-mix fra l'accento e il fondo
-   della barra, quindi rosa con il rosa, verde con il verde, e sulle tavolozze quasi grigie resta
-   quasi grigia da sola, senza un caso particolare da scrivere.
-
-   TRE STRATI E NON UN'OMBRA SOLA: una luce sottile sul bordo alto, come se la luce venisse
-   dall'alto; un'ombra corta e stretta che la stacca dal fondo; una lunga e larga che la solleva
-   davvero. Una sola ombra grande fa una macchia, tre fanno un oggetto. */
+/* La superficie: dritta, con il filo neon (sotto). */
 .bottom-bar::before {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 13px;
-  transform: skewX(-8deg);
-  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 18px;
+  /* DAL MOCK DEL 29/09 (Luca: «modifica anche la bar centrale»): un rettangolo dritto e arrotondato, scuro, con un filo
+     neon dal rosa dell'accento al celeste - due sfondi, uno nel riquadro e uno sotto il bordo - e un alone dell'accento.
+     Niente inclinazione, niente fianco da sei punti, niente tinta piena: la barra e' un contorno acceso, e l'icona della
+     pagina in cui si e' e' l'unica accesa. Tutto su ::before perche' la barra e' fissa e non puo' avere un transform. */
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--bar), var(--bar)) padding-box,
+    linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent-2) 85%, var(--accent))) border-box;
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  /* ---------- lo spessore: la barra e' un solido sollevato, non una sagoma incollata ----------
-
-     "La barra non va ancora bene, sembra ancora appiccicata li' e non una superficie solida
-     rialzata: come fosse un render deve avere sfumature e lievi ombre."
-
-     IL DIFETTO ERA LA LUCE, e veniva da due posti contemporaneamente. Il fianco stava in alto a
-     sinistra - quindi la luce arrivava da in basso a destra - mentre le ombre cadevano verso il
-     basso, quindi la luce arrivava dall'alto. Nessun oggetto reale fa cosi', e l'occhio se ne
-     accorge molto prima di saper dire perche': smette di leggere un volume e legge un contorno.
-     Tutte le misure del mondo su uno spessore incoerente non lo raddrizzano, ed e' il motivo per cui
-     passare da sette a quattro pixel non aveva risolto niente.
-
-     ADESSO C'E' UNA LUCE SOLA, dall'ALTO A SINISTRA, che e' anche quella di tutte le carte della
-     pagina. Da li' discende tutto il resto, e ogni pezzo qui sotto e' una conseguenza e non una
-     scelta di gusto:
-
-     - IL FIANCO sta in BASSO A DESTRA, che e' il lato in ombra. Quattro pixel ci stanno: la barra e'
-       a diciotto pixel dal bordo inferiore.
-     - E' SPAZZATO e non copiato: quattro sagome a un pixel l'una dall'altra invece di una sola a
-       quattro. Il passo corto le tiene sempre in contatto, anche lungo le curve, quindi la loro
-       unione e' un volume continuo e gli angoli si chiudono da soli. Con una copia sola, dove il
-       bordo curva le due sagome si staccavano e restavano due monconi - segnati in rosso su uno
-       screenshot: "unisci gli angoli".
-     - OGNI PASSO E' PIU' SCURO, dal contrasto pieno accanto alla faccia fino a meta' strada verso il
-       nero: e' come un fianco vero prende la luce, piu' chiaro dove affaccia e piu' scuro dove
-       rientra. Con un colore piatto resta una striscia; con la sfumatura diventa uno spigolo.
-     - LA FACCIA SCHIARISCE VERSO L'ALTO A SINISTRA. Era una sfumatura quasi piatta, cioe' un colore:
-       una superficie illuminata di sbieco ha un chiaro e uno scuro, e sono quelli a dire che e'
-       piana e non stampata.
-     - IL FILO CHIARO SUL BORDO SUPERIORE e quello scuro su quello inferiore sono lo spessore del
-       bordo che prende e perde luce. Due righe da un pixel, ed e' la differenza fra un oggetto
-       ritagliato e uno che finisce.
-     - LE OMBRE SONO TRE E CADONO IN BASSO A DESTRA, come le carte: contatto corto e quasi netto -
-       l'unica che dichiara l'altezza - poi la propria, poi l'ambiente larga e leggera. Una sola
-       ombra grande dice "c'e' del buio qui sotto" e non dice a che altezza sta la cosa.
-
-     Tutto su ::before perche' la barra non puo' avere un transform: lo consegnerebbe al compositore,
-     che i browser mobili riposizionano un fotogramma tardi durante lo scorrimento. Il vantaggio
-     secondario e' che il fianco eredita lo skew della faccia, ed e' quello che lo fa leggere come un
-     solido inclinato invece che come una barra dritta dietro una storta.
-
-     IL FIANCO E' NERO E SPESSO SEI PIXEL: "la barra abbia uno spessore di 6px e di colore nero".
-     Era --accent-2, il secondo colore della tavolozza, per la stessa ragione per cui le tessere
-     hanno il fianco del proprio colore - e su questo oggetto non funzionava. La barra e' l'unica
-     superficie a tinta piena della pagina, e un fianco colorato accanto a una faccia colorata sono
-     due colori che litigano invece che un solido; il nero non e' un colore in competizione, e'
-     assenza di luce, quindi si legge come il fianco di qualcosa e non come una seconda barra.
-
-     NESSUNA RAMPA QUI, a differenza delle tessere, e non e' una dimenticanza: la rampa serve a dare
-     uno spigolo a un fianco colorato, che altrimenti resta una striscia piatta. Un fianco nero e'
-     gia' al fondo della scala - non c'e' niente sotto il nero verso cui sfumare - e il distacco dal
-     colore pieno della faccia fa da solo il lavoro che li' fa la sfumatura.
-
-     Sei passi da un pixel e non uno da sei, come sempre: il passo corto tiene le sagome in contatto
-     anche lungo le curve, quindi gli angoli si chiudono da soli invece di lasciare due monconi. */
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--accent) 88%, #fff),
-      var(--accent) 55%,
-      color-mix(in srgb, var(--accent) 90%, #000));
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 34%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, #000 20%, transparent),
-    1px 1px 0 0 #000,
-    2px 2px 0 0 #000,
-    3px 3px 0 0 #000,
-    4px 4px 0 0 #000,
-    5px 5px 0 0 #000,
-    6px 6px 0 0 #000,
-    2px 4px 5px -1px rgb(0 0 0 / .42),
-    4px 9px 14px -4px rgb(0 0 0 / .40),
-    6px 18px 34px -10px rgb(0 0 0 / .45);
+    0 0 16px color-mix(in srgb, var(--accent) 32%, transparent),
+    0 12px 28px -10px rgb(0 0 0 / .65);
 }
-/* ---------- e su fondo chiaro il fianco e' bianco, non nero ----------
-
-   "Qua, se lo sfondo e' chiaro, lo spessore deve essere bianco con ombreggiatura - dinamica anche
-   sul bordo stesso, se no bianco su bianco non si vedrebbe nulla."
-
-   Il nero era giusto per una ragione sola - non e' un colore in competizione con la faccia - e su
-   una pagina chiara quella ragione si rovescia: un fianco nero sotto una barra arancione appoggiata
-   su una carta bianca non e' l'ombra di un oggetto, e' una fascia di inchiostro. Gli oggetti di
-   questa pagina, in tema chiaro, sono chiari: il fianco di una tessera bianca e' bianco appena
-   sporcato, ed e' cosi' che si legge come spessore.
-
-   E QUI LA RAMPA SERVE, al contrario del nero. Un fianco nero e' gia' al fondo della scala e non ha
-   dove sfumare; un fianco bianco su una pagina quasi bianca, se resta bianco per sei pixel, non ha
-   un bordo - sparisce nel fondo e lo spessore non c'e'. La rampa scende dal bianco pieno accanto
-   alla faccia fino a un grigio medio sul bordo esterno: e' la faccia che si volta, ed e' anche
-   l'unica cosa che dice dove finisce l'oggetto. Senza, e' esattamente il "bianco su bianco" del
-   report.
-
-   L'ultimo passo e' il piu' scuro di proposito: e' il punto piu' lontano dalla luce, e serve da
-   contorno - il lavoro che sul tema scuro fa il fondo della pagina. */
 :root[data-theme="light"] .bottom-bar::before {
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, #000 12%, transparent),
-    1px 1px 0 0 #ffffff,
-    2px 2px 0 0 color-mix(in srgb, #fff 94%, #000),
-    3px 3px 0 0 color-mix(in srgb, #fff 87%, #000),
-    4px 4px 0 0 color-mix(in srgb, #fff 79%, #000),
-    5px 5px 0 0 color-mix(in srgb, #fff 71%, #000),
-    6px 6px 0 0 color-mix(in srgb, #fff 62%, #000),
-    2px 4px 5px -1px rgb(16 16 28 / .14),
-    4px 9px 14px -4px rgb(16 16 28 / .12),
-    6px 18px 34px -10px rgb(16 16 28 / .14);
+    0 0 14px color-mix(in srgb, var(--accent) 22%, transparent),
+    0 10px 24px -10px rgb(16 16 28 / .25);
 }
 
 /* Le icone stanno sopra la superficie. Niente z-index negativo sullo pseudo-elemento: finirebbe
@@ -6337,15 +6220,31 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    si legge sull'accento", quindi resta leggibile anche sulle tavolozze con l'accento scuro. Un po'
    attenuate, perche' sono destinazioni e non comandi da premere adesso. */
 .bar-icon {
+  position: relative;
   width: 46px;
   height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  color: color-mix(in srgb, var(--on-accent) 62%, transparent);
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
 }
-.bar-icon:hover { color: var(--on-accent); text-decoration: none; }
+/* La pagina in cui si e' (aria-current, scritto dal server): l'icona nell'accento e, sotto, la barretta del mock. */
+.bar-icon[aria-current="page"] { color: var(--accent-text); }
+.bar-icon[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: 18px;
+  height: 3px;
+  margin-left: -9px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.bar-icon:hover { color: var(--ink); text-decoration: none; }
+.bar-icon[aria-current="page"]:hover { color: var(--accent-text); }
 /* Il cassetto si apre da una <label>, che e' il trucco che lo fa funzionare senza JavaScript - e
    che quindi si prende la regola globale dei <label> dei moduli, "margin: 16px 0 8px". Dentro una
    riga di cinque icone allineate al centro, un margine verticale asimmetrico spinge questa sola di
@@ -6387,86 +6286,27 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .mic-fab {
   position: relative;
   width: 58px;
-  height: 44px;
-  border-radius: 9px;
-  transform: skewX(-8deg);
-  border: none;
-  /* IN NEGATIVO rispetto alla barra: "inverti colore glifo microfono e barra - barra colore pieno,
-     icona microfono attenuato". Prima il tasto era l'unica cosa accesa su una barra pallida; adesso
-     e' l'unica cosa spenta su una barra accesa. Stacca uguale - e' sempre l'unico diverso - e la
-     barra ha smesso di essere un contorno per diventare l'oggetto. */
-  background: linear-gradient(165deg, var(--bar), color-mix(in srgb, var(--bar) 90%, var(--ink)));
-  color: color-mix(in srgb, var(--ink) 60%, transparent);
+  height: 46px;
+  border-radius: 14px;
+  /* Il tasto del mock: un quadrato arrotondato piu' scuro della barra, con il suo filo chiaro, DENTRO la barra e non sopra.
+     Dritto, come la barra (Luca, 29/09: «modifica anche la bar centrale»). */
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  background: linear-gradient(165deg, var(--surface-2), color-mix(in srgb, var(--bg) 70%, var(--surface-2)));
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
-  /* La luce sul bordo alto e' la stessa della barra, ma dentro l'accento: e' cio' che lo fa sembrare
-     un tasto e non un rettangolo colorato. Sotto, un'ombra corta nel colore dell'accento - non nera:
-     un tasto acceso proietta la propria luce, e l'ombra nera lo avrebbe spento. */
-  /* L'ombra e' scura e non piu' colorata: un tasto chiaro incassato in una superficie accesa proietta
-     ombra, non luce. */
-  /* Anche il tasto obbedisce alla luce da alto-sinistra: ombra in basso a destra, filo chiaro in
-     cima. E' l'unico oggetto che sta SOPRA la barra, quindi se la sua ombra cadesse da un'altra
-     parte tradirebbe tutto il resto - due oggetti sullo stesso piano con due soli diversi e' la
-     cosa che fa leggere una scena come un collage. */
-  /* ---------- e adesso e' in rilievo come le tessere ----------
-
-     "Box del microfono in rilievo." E' l'oggetto giusto a cui darlo: e' una superficie, non un
-     segno, quindi ha una faccia larga abbastanza perche' un fianco si veda senza mangiarsi cio' che
-     porta sopra - che e' esattamente il motivo per cui sulle icone non funzionava.
-
-     Lo spessore e' del SUO colore, non nero: e' la regola del domino, il fianco di una tessera e' la
-     stessa materia vista dove prende meno luce. Qui la faccia e' scura, quindi il fianco va verso il
-     nero di poco per volta - tre passi da un pixel, spazzati, cosi' la sagoma sfalsata resta in
-     contatto con quella sopra e gli angoli arrotondati si chiudono da soli.
-
-     In basso a destra come ogni altra ombra e ogni altro fianco della pagina: la luce viene
-     dall'alto a sinistra, e questo e' l'unico oggetto che sta SOPRA la barra - se il suo fianco
-     cadesse da un'altra parte tradirebbe tutto il resto. */
-  --solid: var(--bar);
+  --solid: var(--surface-2);
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent),
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 88%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 76%, #000),
-    3px 3px 0 0 color-mix(in srgb, var(--solid) 64%, #000),
-    2px 4px 4px -1px rgb(0 0 0 / .34),
-    4px 8px 14px -4px rgb(0 0 0 / .30);
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent),
+    0 6px 14px -4px rgb(0 0 0 / .6);
 }
-/* Lo scatto alla pressione deve portarsi dietro la controinclinazione, se no il tasto si raddrizza
-   di colpo mentre lo si preme. */
-.mic-fab:active { transform: skewX(-8deg) scale(.94); }
-/* ---------- e adesso anche i segni sono inclinati, non solo le superfici ----------
-
-   "Dai inclinazione alle icone della barra come la barra."
-
-   La barra e' inclinata di otto gradi e il tasto del microfono pure; le cinque icone dentro no. Il
-   microfono aveva perfino una controinclinazione apposta per restare dritto - c'era scritto "solo il
-   microfono si raddrizza, non il tasto che lo contiene" - e le quattro destinazioni non erano mai
-   state toccate. Il risultato era una superficie inclinata con sopra cinque segni dritti: l'occhio
-   legge due piani invece di uno, ed e' la stessa cosa che fa sembrare una scena un collage.
-
-   Adesso tutto quello che sta sulla barra ha la sua stessa inclinazione. La controinclinazione del
-   microfono e' sparita: il tasto e' gia' inclinato, quindi al glifo basta smettere di raddrizzarsi.
-
-   SUI GLIFI E NON SULLA BARRA. Un transform sull'elemento fisso lo consegna al compositore, che i
-   browser mobili riposizionano un fotogramma in ritardo durante lo scorrimento - la barra balla, e
-   c'e' BottomBarAndSavedTest che lo sorveglia. Questi sono figli, non l'elemento fisso. */
-.bar-icon > svg { transform: skewX(-8deg); }
-/* E il menu non ha nessun caso speciale, dopo due tentativi che ce l'avevano dato.
-
-   Uno skew sposta la x in proporzione alla y: piega i tratti verticali e lascia piatti quelli
-   orizzontali, spostandoli. Su tre righe piatte il segno che ne esce e' il TAGLIO della pila - la
-   riga di sopra un po' piu' a destra di quella di sotto - e su dieci pixel di altezza, a otto gradi,
-   fa un pixel e quattro in tutto. Discreto, ma e' esattamente quanto pende la barra.
-
-   Provato a farlo piu' visibile disegnandolo nel tracciato, prima inclinando le righe e poi
-   sfalsandole di due pixel l'una: la seconda versione sono ventidue gradi, quasi il triplo della
-   barra, ed e' stata segnalata con due righe tracciate sopra la schermata che non erano parallele.
-   La regola che ne resta: quando il segno giusto e' discreto, la cura non e' esagerarlo. */
+/* Alla pressione il tasto si stringe un poco. */
+.mic-fab:active { transform: scale(.94); }
 /* It is an <a> in the markup - a link to the coach that script upgrades into a dictation
    control - so it needs the link decorations turned off. */
 .mic-fab, .mic-fab:hover {
-  color: color-mix(in srgb, var(--ink) 60%, transparent);
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
   text-decoration: none;
 }
 
@@ -6488,7 +6328,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .mic-fab-send { display: none; }
 .mic-fab.listening .mic-fab-mic { display: none; }
 .mic-fab.listening .mic-fab-send { display: block; }
-.mic-pulse { position: absolute; inset: 0; border-radius: 9px; pointer-events: none; }
+.mic-pulse { position: absolute; inset: 0; border-radius: 14px; pointer-events: none; }
 .mic-fab.listening .mic-pulse {
   border: 2px solid var(--accent);
   animation: mic-ring 1.4s ease-out infinite;
@@ -15463,7 +15303,10 @@ button.plan-create-remove-exercise.badge-delete {
   margin-left: -1.2em;
   text-align: center;
 }
-.last-session-more > summary::after { color: var(--accent-text); margin-right: 14px; }
+/* La V sulla riga del giorno (Luca, 29/09: «le V che aprono le schede, allineate tra loro e allineate verticalmente al testo a cui
+   fanno riferimento»): in basso, dove sta «Venerdi' 25 settembre · 1 allenamento» (15 di corpo, riga da 19,5) e non a meta' fra
+   l'occhiello e il giorno; e alla distanza dal bordo della V di «In programma» (misurata nel browser). */
+.last-session-more > summary::after { color: var(--accent-text); align-self: flex-end; margin: 0 -1px 5px 0; }
 
 /* Il «+» sotto la testata dello storico: la stessa scatola della home, alta 44 (sulla home e' 37, in
    una carta: in DA-FARE §23). E' un collegamento, quindi niente sottolineatura. */
@@ -16431,7 +16274,7 @@ label.error-page-menu {
 .next-workout .record-tile.event-row > .record-open,
 .next-commands .manual-entry-open {
   --solid: var(--surface-2);
-  border: 1px solid var(--line-soft);
+  border: 1px solid var(--frame);
   border-radius: 16px;
   background: color-mix(in srgb, var(--surface-2) 80%, transparent);
   -webkit-backdrop-filter: blur(1.5px);
@@ -16464,42 +16307,8 @@ label.error-page-menu {
 .condition-numbers .tiles-with-pair .tile-wide .tile-value b { font-size: 16px; }
 .condition-numbers .tiles-with-pair .tile-wide .tile-hint { font-size: 10.5px; }
 
-/* LE FOTO. Bianco e nero morbido gia' nel file, quindi qui c'e' solo quanto si vedono: poco, perche'
-   sono uno sfondo e non un soggetto - «devono essere meno visibili, altrimenti non fungono piu' da
-   sfondo ma catturano l'attenzione». Nessuna tinta e nessuna sfumatura di colore sopra: le fasce di
-   colore di una foto stilizzata non andavano bene. In chiaro la foto si moltiplica sul fondo, cosi'
-   il bianco della foto non copre la scheda. Un livello sotto al contenuto (isolation sulla scheda), e
-   il dito non lo trova. */
-.readiness-left::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: url('/img/home/condizione-pista.webp') center / cover no-repeat;
-  opacity: .13;
-  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
-  pointer-events: none;
-}
-.tile-photo { position: relative; overflow: hidden; isolation: isolate; }
-.tile-photo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: center / cover no-repeat;
-  /* Come nella versione del mock che andava bene (28/09: «falle come nello screen vecchio»): la foto
-     senza filtri. Le prove piu' scure - la foto scurita, poi
-     la scheda quasi nera - sono state tolte: «sono troppo scure». Al 15% come nel mock, sul fondo
-     scuro della scheda (sotto, .condition-numbers .tile). */
-  opacity: .15;
-  pointer-events: none;
-}
-.tile-photo-run::before { background-image: url('/img/home/condizione-corsa.webp'); }
-.tile-photo-sprint::before { background-image: url('/img/home/condizione-scatto.webp'); }
-:root[data-theme="light"] .readiness-left::before { opacity: .08; mix-blend-mode: multiply; }
-:root[data-theme="light"] .tile-photo::before { opacity: .10; mix-blend-mode: multiply; }
+/* Niente foto dietro all'anello e alle tessere dei numeri (Luca, 29/09: «rimodella la prima parte come questo mock»): il mock ha carte piane
+   con il loro filo, e le tre foto (`condizione-pista/corsa/scatto.webp`) sono tolte con le regole che le posavano. */
 
 /* «SCHEDE PALESTRA» CON LA SUA FOTO, nella meta' destra della carta (Luca, 28/09: «nella metà dx della
    card, neutralizza lo sfondo e falla sfumare dolcemente in nero assoluto verso sinistra»). Lo sfondo
@@ -16579,10 +16388,10 @@ label.error-page-menu {
    dove lo ferma l'altezza. A 360 la riga e' larga 118 e l'anello e' 46; a 390, 148 e 69; a 430, 188 e 84. */
 .condition-numbers .tiles > .tile-wide { min-height: 134px; }
 .condition-numbers .tiles-with-pair > .tile-wide { min-height: 128px; }
-.condition-numbers .tile-photo-sprint, .condition-numbers .tile-photo-run { display: flex; flex-direction: column; }
+.condition-numbers .tile-burn, .condition-numbers .tile-week { display: flex; flex-direction: column; }
 /* Il piede di «Questa settimana» sta in fondo alla scheda: con una riga sola e senza «e altre N» la scheda
    e' comunque alta come la gemella, e il vuoto non deve stare sotto il piede. */
-.condition-numbers .tile-photo-run .tile-foot { margin-top: auto; }
+.condition-numbers .tile-week .tile-foot { margin-top: auto; }
 /* IL CERCHIO E LE INFORMAZIONI HANNO LA STESSA ALTEZZA (Luca, 28/09, cerchiando il cerchio piccolo fra la riga
    di «232» e quella di «nostra stima»: il cerchio grosso come le informazioni, allineato al bordo alto e a
    quello basso). Due colonne di una griglia: il cerchio, quadrato, prende la larghezza che le cifre lasciano
@@ -16605,9 +16414,9 @@ label.error-page-menu {
    quello scritto qui. Stessa durata e stessa curva dell'anello grande, cosi' si chiudono insieme. */
 .kcal-ring .kcal-reveal { fill: none; stroke: #fff; stroke-width: 8; stroke-dasharray: 95 95; stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .tile-photo-sprint.is-visible .kcal-ring .kcal-reveal { animation: kcal-draw 2.5s cubic-bezier(.2, .75, .3, 1); }
+  .tile-burn.is-visible .kcal-ring .kcal-reveal { animation: kcal-draw 2.5s cubic-bezier(.2, .75, .3, 1); }
   /* E la barra della settimana cresce come quelle del monitor del cibo (macro-grow, stessa durata). */
-  .tile-photo-run.is-visible .macro-fill { animation: macro-grow 2.5s cubic-bezier(.2, .75, .3, 1); }
+  .tile-week.is-visible .macro-fill { animation: macro-grow 2.5s cubic-bezier(.2, .75, .3, 1); }
 }
 @keyframes kcal-draw { from { stroke-dashoffset: 95; } }
 .kcal-ring circle { transform: rotate(-90deg); transform-origin: 18px 18px; }
@@ -16649,7 +16458,7 @@ label.error-page-menu {
 /* e a 360, dove la colonna e' larga 138, la voce delle calorie lascia la sua icona: sarebbe andata a capo.
    Misurato sulla colonna e non sulla finestra, perche' e' lei a decidere (container-type, sopra). */
 @container (max-width: 150px) {
-  .tile-photo-sprint .tile-label > .ico { display: none; }
+  .tile-burn .tile-label > .ico { display: none; }
   .condition-numbers .tile-wide .tile-label { font-size: 8.2px; letter-spacing: .1px; }
 }
 /* LE DUE SCHEDE CON LA FOTO ALTE UGUALI (Luca, 28/09: «card deve mantenere stesse misure dell'altra»):
@@ -16753,8 +16562,9 @@ label.error-page-menu {
 /* Nel tema chiaro la carta con la foto resta SCURA (Luca: «deve essere sempre scura»): un nero che sfuma nel bianco e'
    una nebbia grigia, e «Dettagli» finiva sopra la foto. Le stesse tinte del tema scuro, solo su questa carta. */
 :root[data-theme="light"] .week-plan[data-photo] {
-  --surface: #131b2a;
-  --ink: #f2f3f7;
+  --surface: #0b1e35;
+  --frame: #16345a;
+  --ink: #f4f4fa;
   --ink-2: #dcdfe7;
   --mut: #a8acba;
   --line-soft: rgba(255, 255, 255, .06);
@@ -17056,3 +16866,53 @@ label.error-page-menu {
 .record-erase .orb-x,
 .orb-x[data-sheet-close] { clip-path: inset(3px); }
 
+/* ---------- LA PRIMA PARTE DELLA HOME COME IL MOCK (Luca, 29/09) ----------
+   «Rimodella la prima parte come questo mock, adatta le card attuali con le loro informazioni e mantieni l'anello calorie.»
+   La palette e' quella del mock (fondo #031022, carta #07172C, filo #16345A: `--bg`, `--surface-2`, `--frame`); le tessere hanno
+   il filo blu; il punteggio dell'anello e' nell'accento; il saluto e' una carta con l'onda in basso a destra. Le informazioni sono
+   quelle di prima: la condizione, la settimana, le calorie bruciate col loro anello, i passi, il sonno. */
+.page-top.page-top-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  margin: 4px 0 12px;
+  padding: 14px 18px 16px;
+  border: 1px solid var(--frame);
+  border-radius: 16px;
+  background:
+    radial-gradient(70% 140% at 100% 100%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 62%),
+    var(--surface-2);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
+}
+.page-top-hero .greet-today { margin: 0 0 4px; }
+.page-top-hero .page-title { font-size: 28px; }
+/* L'onda: due archi che salgono da destra, uno celeste e uno nell'accento, con l'alone. Sono ellissi ritagliate dalla carta (overflow),
+   dietro al testo (z-index -1 dentro `isolation`): niente immagine, quindi niente da caricare e niente da tenere in pari con la
+   palette dell'atleta. */
+.page-top-hero::before,
+.page-top-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.page-top-hero::before {
+  right: -36px;
+  bottom: -58px;
+  width: 260px;
+  height: 100px;
+  border-top: 2px solid color-mix(in srgb, var(--accent-2-text) 75%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent-2-text) 22%, transparent), transparent 80%);
+  transform: rotate(-13deg);
+}
+.page-top-hero::after {
+  right: -78px;
+  bottom: -66px;
+  width: 300px;
+  height: 104px;
+  border-top: 2px solid var(--accent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), transparent 72%);
+  transform: rotate(-8deg);
+}
+.condition-card .gauge-hero .gauge-score { color: var(--accent-text); }

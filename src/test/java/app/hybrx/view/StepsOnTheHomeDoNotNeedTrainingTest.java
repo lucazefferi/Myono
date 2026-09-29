@@ -154,10 +154,10 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
                     List.of(), DashboardSummary.PlannedWeek.none()));
             context.setVariable("energy", new DailyEnergy(232, false, false, 353));
         });
-        assertThat(both).contains("tile-photo-run").containsPattern("class=\"tiles[^\"]*\\btiles-twin\\b");
+        assertThat(both).contains("tile-week").containsPattern("class=\"tiles[^\"]*\\btiles-twin\\b");
 
         String caloriesOnly = renderNumbers(null, true);
-        assertThat(caloriesOnly).doesNotContain("tile-photo-run").doesNotContain("tiles-twin");
+        assertThat(caloriesOnly).doesNotContain("tile-week").doesNotContain("tiles-twin");
     }
 
     /**
@@ -192,7 +192,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
         assertThat(all).as("il sonno e' la lettura di una notte: non cambia durante la giornata, e non conta")
                 .containsPattern("<b>7h 05m</b>").doesNotContainPattern("data-countup[^>]*>7</span>h");
         assertThat(all).as("le due schede con la foto partono quando sono inquadrate")
-                .containsPattern("tile-photo-run\"\\s+data-when-seen").containsPattern("tile-photo-sprint\"\\s+data-when-seen");
+                .containsPattern("tile-week\"\\s+data-when-seen").containsPattern("tile-burn\"\\s+data-when-seen");
         assertThat(all).as("l'anello piccolo si disegna con la sua maschera").contains("id=\"kcalReveal\"")
                 .contains("mask=\"url(#kcalReveal)\"");
     }
