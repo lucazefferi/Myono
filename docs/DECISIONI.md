@@ -24527,4 +24527,14 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   passerà `trainingPhoto`), la camminata non ne ha e **si salta**; «prima» è l'ordine in cui il titolo scrive le discipline.
   Un giorno di sola camminata resta senza foto. Attenzione: con «palestra e nuoto» in quest'ordine vince la palestra, perché è
   la prima esposta; se l'ordine dovesse essere per foto e non per titolo, va detto.
+- **Il battito: 20% per le icone, 10% per il resto, e toccata l'icona si stringe lei sola** (Luca, 29/09: *«diminuisci la
+  contrazione al 10% per elementi grandi e medi e mantieni 20 per le icone; se clicco in icona deve contrarsi solo l'icona, non
+  tutta la scritta associata»*). Tre casi, in `app.js` al `pointerdown`: **(1)** il tocco cade su un'icona dentro al comando
+  (`svg`, `.ico`, il «+», la freccia delle pieghe, la stella, il segno di una riga) - si stringe **solo lei, del 20%**
+  (`tap-beat`, `is-tapped-icon`), non la scritta né il riquadro; **(2)** il comando è tutto icona (senza testo o non più grande
+  di 64 punti: la X di una riga, le frecce, la barra in basso) - si stringe intero, del 20%; **(3)** altrimenti, una scritta o una
+  riga, il comando **e** il suo riquadro si stringono del **10%** (`tap-beat-soft`, `is-tapped` e `is-tapped-box`). Restano le regole di *chi*
+  (barra in basso, fogli, menu, riquadri sopra i 260 punti). Misurato nel browser: freccia di «E un altro» 0,80 con scritta e
+  riquadro fermi; scritta 0,90 con il riquadro 0,90 (l'icona dentro la scritta si porta dietro la scala del suo comando);
+  X 0,80; stella del coach 0,80 con la tessera ferma; scritta del coach 0,90 con la tessera 0,90.
 

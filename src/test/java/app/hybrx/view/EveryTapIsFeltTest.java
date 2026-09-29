@@ -37,28 +37,32 @@ class EveryTapIsFeltTest {
     }
 
     @Test
-    @DisplayName("il battito stringe all'80% e torna intero, con la proprieta' scale e non transform")
-    void theBeatShrinksTwentyPercent() throws IOException {
+    @DisplayName("l'icona si stringe del 20%, la scritta e il riquadro del 10%, con la proprieta' scale e non transform")
+    void theBeatIsTwentyForIconsAndTenForTheRest() throws IOException {
         String css = css();
-        int at = css.indexOf("@keyframes tap-beat");
-        assertThat(at).as("l'animazione c'e'").isPositive();
-        String keyframes = css.substring(at, css.indexOf("\n}", at));
-        assertThat(keyframes).containsPattern("0%,\\s*100%\\s*\\{\\s*scale:\\s*1;")
-                .containsPattern("40%\\s*\\{\\s*scale:\\s*\\.8;")
+        int at = css.indexOf("@keyframes tap-beat {");
+        assertThat(at).as("il battito dell'icona c'e'").isPositive();
+        assertThat(css.substring(at, css.indexOf("\n}", at)))
+                .containsPattern("0%,\\s*100%\\s*\\{\\s*scale:\\s*1;").containsPattern("40%\\s*\\{\\s*scale:\\s*\\.8;")
                 .as("la proprieta' `scale`, indipendente: `transform` raddrizzerebbe il chevron delle pieghe")
                 .doesNotContain("transform").doesNotContain("rotate");
+        int soft = css.indexOf("@keyframes tap-beat-soft {");
+        assertThat(soft).as("il battito piu' lieve c'e'").isPositive();
+        assertThat(css.substring(soft, css.indexOf("\n}", soft))).containsPattern("40%\\s*\\{\\s*scale:\\s*\\.9;")
+                .doesNotContain("transform");
         assertThat(css).as("la rotazione non c'e' piu'").doesNotContain("tap-rotate").doesNotContain("is-tapped-soft")
                 .doesNotContain("is-tapped-static");
     }
 
     @Test
-    @DisplayName("si anima solo se l'atleta non ha chiesto di ridurre il movimento: il comando e il suo riquadro")
+    @DisplayName("si anima solo se l'atleta non ha chiesto di ridurre il movimento: l'icona, il comando e il riquadro")
     void reducedMotionIsRespected() throws IOException {
         String css = css();
-        int guard = css.indexOf("@media (prefers-reduced-motion: no-preference) {\n  .is-tapped,");
+        int guard = css.indexOf("@media (prefers-reduced-motion: no-preference) {\n  .is-tapped-icon {");
         assertThat(guard).as("l'animazione sta dentro alla guardia").isPositive();
         String block = css.substring(guard, css.indexOf("\n}", guard));
-        assertThat(block).contains(".is-tapped,").contains(".is-tapped-box").contains("animation: tap-beat");
+        assertThat(block).contains(".is-tapped-icon { animation: tap-beat ")
+                .contains(".is-tapped,").contains(".is-tapped-box { animation: tap-beat-soft ");
         assertThat(css.replaceAll("(?s)@media \\(prefers-reduced-motion: no-preference\\) \\{.*?\\n\\}", ""))
                 .as("fuori dalla guardia nessuno anima niente").doesNotContain("animation: tap-beat");
     }
@@ -68,7 +72,11 @@ class EveryTapIsFeltTest {
     void theScriptDoesItOnce() throws IOException {
         String js = js();
         assertThat(js).contains("addEventListener('pointerdown'").contains("'is-tapped'").contains("'is-tapped-box'")
-                .contains("event.animationName === 'tap-beat'").contains("addEventListener('click'");
+                .contains("event.animationName === 'tap-beat'").contains("event.animationName === 'tap-beat-soft'")
+                .contains("addEventListener('click'");
+        assertThat(js).as("toccata l'icona si stringe lei sola, del 20%: non la scritta accanto ne' il riquadro")
+                .contains("var ICON = 'svg, .ico,").contains("restart(icon, 'is-tapped-icon');")
+                .contains("if (icon && el.contains(icon))").contains("if (isIconControl(el))");
         assertThat(js).as("niente resta a meta': un timer di sicurezza e la pagina che torna dalla cache")
                 .contains("var SAFETY_MS = 800;").contains("addEventListener('pageshow'");
         assertThat(js).as("le voci del menu laterale non battono, e nemmeno il pannello che le contiene")

@@ -5647,7 +5647,9 @@
       + 'a.record-open, a.event-row-open';
   var NOT_A_BOX = '.bottom-bar, dialog, main, body, html, nav, header';
   var NEVER_MOVES = '.menu-panel';
-  var CLASSES = ['is-tapped', 'is-tapped-box'];
+  var CLASSES = ['is-tapped', 'is-tapped-box', 'is-tapped-icon'];
+  var ICON = 'svg, .ico, .meal-log-plus, .session-detail-mark, .box-ask-icon, .record-ico';
+  var ICON_MAX = 64;
   var MAX_BOX_HEIGHT = 260;
   var SAFETY_MS = 800;
   var MIN_GAP_MS = 60;
@@ -5677,6 +5679,15 @@
     return null;
   }
 
+  /* Un comando che e' tutto icona - senza testo, o non piu' grande di un dito - e la barra in basso. */
+  function isIconControl(el) {
+    if (el.matches('.bottom-bar a, .mic-fab')) {
+      return true;
+    }
+    var size = el.getBoundingClientRect();
+    return el.textContent.trim() === '' || (size.width <= ICON_MAX && size.height <= ICON_MAX);
+  }
+
   function restart(el, name) {
     el.classList.remove.apply(el.classList, CLASSES);
     void el.offsetWidth;
@@ -5696,6 +5707,18 @@
     if (!el || el.closest(NEVER_MOVES)) {
       return;
     }
+    /* Toccata l'icona - il segno, la freccia, la stella - si stringe lei e basta, del 20%: non la scritta accanto
+       ne' il riquadro (Luca, 29/09: «se clicco in icona deve contrarsi solo l'icona non tutta la scritta associata»).
+       Un comando che e' tutto icona si stringe intero, sempre del 20%. Il resto - una scritta, un riquadro - del 10%. */
+    var icon = event.target.closest ? event.target.closest(ICON) : null;
+    if (icon && el.contains(icon)) {
+      restart(icon, 'is-tapped-icon');
+      return;
+    }
+    if (isIconControl(el)) {
+      restart(el, 'is-tapped-icon');
+      return;
+    }
     restart(el, 'is-tapped');
     var box = boxAround(el);
     if (box) {
@@ -5705,14 +5728,14 @@
 
   /* Tornando a una pagina dalla cache (indietro, o il gesto del bordo) niente resta a meta'. */
   window.addEventListener('pageshow', function () {
-    document.querySelectorAll('.is-tapped, .is-tapped-box').forEach(function (el) {
+    document.querySelectorAll('.is-tapped, .is-tapped-box, .is-tapped-icon').forEach(function (el) {
       el.classList.remove.apply(el.classList, CLASSES);
     });
   });
 
   /* Ognuno si toglie le sue classi quando la sua animazione finisce. */
   document.addEventListener('animationend', function (event) {
-    if (event.animationName === 'tap-beat' && event.target.classList) {
+    if ((event.animationName === 'tap-beat' || event.animationName === 'tap-beat-soft') && event.target.classList) {
       event.target.classList.remove.apply(event.target.classList, CLASSES);
     }
   }, true);

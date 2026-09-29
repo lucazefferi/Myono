@@ -16813,7 +16813,7 @@ label.error-page-menu {
 /* ---------- IL TOCCO SI VEDE (Luca, 29/09) ----------
    «Sostituisci la rotazione degli elementi cliccabili con un piccolo battito tipo contrazione (diminuzione delle
    proporzioni del 20% e torno a proporzioni originali)»: il comando toccato (`is-tapped`) e il riquadro piu' vicino che
-   lo contiene (`is-tapped-box`) si stringono all'80% e tornano interi, in un quarto di secondo. Le classi le mette
+   lo contiene (`is-tapped-box`) si stringono e tornano interi, in un quarto di secondo (l'icona del 20%, la scritta e il riquadro del 10%). Le classi le mette
    `app.js` al `pointerdown` e le toglie a fine animazione. Era una rotazione di 15 gradi due volte per verso, poi di 7,5
    per le cose grandi: girati, i riquadri uscivano dallo schermo e si sovrapponevano ai vicini.
    LA PROPRIETA' `scale`, non `transform`: e' indipendente, si compone con il `transform` che un elemento ha gia' (il
@@ -16821,13 +16821,20 @@ label.error-page-menu {
    un istante), e non tocca la barra in basso, che di transform non ne vuole (`BottomBarTest`): la barra non e' mai un
    riquadro che batte (`app.js`), i suoi comandi si'. Un elemento in linea (un link dentro a una riga di testo) ignora
    `scale`: non batte. Con «riduci movimento» niente. */
+/* Un'icona si stringe del 20%, una scritta o un riquadro del 10% (Luca, 29/09: «diminuisci la contrazione al 10% per gli
+   elementi grandi e medi e mantieni 20 per le icone»); e toccata l'icona si stringe lei sola, non la scritta accanto. */
 @keyframes tap-beat {
   0%, 100% { scale: 1; }
   40% { scale: .8; }
 }
+@keyframes tap-beat-soft {
+  0%, 100% { scale: 1; }
+  40% { scale: .9; }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .is-tapped-icon { animation: tap-beat .28s ease-in-out; }
   .is-tapped,
-  .is-tapped-box { animation: tap-beat .28s ease-in-out; }
+  .is-tapped-box { animation: tap-beat-soft .28s ease-in-out; }
 }
 
 /* La pagina di prova della vibrazione (`/js/haptic-test.html`, 29/09): provvisoria, si toglie quando la vibrazione va. */
