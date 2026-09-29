@@ -3986,13 +3986,15 @@
     rimbalzo dentro a --viewport-bottom, e non spegnere il gesto del telefono (che porta anche il ricarica-tirando).
 
     Si compensa con il segno contrario: in fondo, `scrollY` supera il massimo di quanto la pagina e' salita e la barra
-    scende di altrettanto (valore negativo); in cima, `scrollY` e' negativo e la barra sale. Fuori dal rimbalzo e' zero.
+    scende di altrettanto (valore negativo); in cima NON si compensa: `scrollY` e' negativo ma il telefono lascia la barra dov'e' (Davide, 29/09, con la
+    fotografia: tirando la home verso il basso la barra saliva di 400 punti, cioe' proprio della compensazione). Fuori dal
+    rimbalzo e' zero.
   */
   function rimbalzo() {
     var y = window.scrollY;
     var massimo = document.documentElement.scrollHeight - document.documentElement.clientHeight;
     if (y < 0) {
-      return Math.round(-y);
+      return 0;
     }
     return y > massimo ? Math.round(massimo - y) : 0;
   }
@@ -4000,7 +4002,8 @@
   function place() {
     var scarto = gap();
     // Col segno meno mentre si scrive: vedi sopra, il browser l'ha gia' alzata di tanto.
-    var below = tastieraAperta() ? -scarto : (scarto > SCARTO_MASSIMO ? 0 : scarto) + rimbalzo();
+    var below = tastieraAperta() ? -scarto
+        : (window.scrollY < 0 ? 0 : (scarto > SCARTO_MASSIMO ? 0 : scarto) + rimbalzo());
     if (below !== published) {
       published = below;
       document.documentElement.style.setProperty('--viewport-bottom', below + 'px');

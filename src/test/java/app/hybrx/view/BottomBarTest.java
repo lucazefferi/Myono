@@ -272,7 +272,7 @@ class BottomBarTest {
 
         assertThat(script)
                 .as("col segno meno: il browser l'ha gia' alzata, e questo la riporta giu'")
-                .contains("var below = tastieraAperta() ? -scarto : ");
+                .contains("var below = tastieraAperta() ? -scarto");
 
         // Le caselle e i bottoni non aprono nessuna tastiera: se contassero, il rialzo verrebbe
         // annullato mentre la barra dell'indirizzo scorre via, cioe' il difetto di prima.
@@ -341,16 +341,17 @@ class BottomBarTest {
      * scritto sopra (Luca, 29/09, con la fotografia: <i>«la barra continua a sganciarsi dal fondo, capisci perché»</i>):
      * il pie' di pagina a 32 punti dal bordo invece di 138 (pagina salita di ~106) e la barra a 269 punti dal fondo
      * invece di 52 - i 106 del rimbalzo e altri 110 dello scarto. Misurato con {@code scrollY} e {@code pageTop}
-     * finti: −106 in fondo, +80 in cima, 0 a riposo. Sul telefono vero non si prova qui.
+     * finti: −106 in fondo, 0 in cima e a riposo (29/09, Davide: tirando la home verso il basso la barra saliva di 400 punti). Sul telefono vero non si prova qui.
      */
     @Test
-    @DisplayName("il rimbalzo elastico si compensa: in fondo la barra scende, in cima sale, a riposo zero")
+    @DisplayName("il rimbalzo elastico: in fondo la barra scende, in cima resta ferma, a riposo zero")
     void theElasticBounceIsCompensated() throws IOException {
         String script = Files.readString(SCRIPT, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
         assertThat(script).contains("function rimbalzo()")
                 .contains("document.documentElement.scrollHeight - document.documentElement.clientHeight")
                 .contains("(scarto > SCARTO_MASSIMO ? 0 : scarto) + rimbalzo()")
-                .as("scrollY negativo in cima: la barra sale").contains("return Math.round(-y);")
+                .as("in cima non si compensa: il telefono lascia la barra dov'e' e la compensazione la alzava di 400 punti")
+                .contains("window.scrollY < 0 ? 0 :").doesNotContain("Math.round(-y)")
                 .as("oltre il massimo in fondo: scende").contains("Math.round(massimo - y)");
     }
 }

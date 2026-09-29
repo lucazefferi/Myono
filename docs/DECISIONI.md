@@ -219,6 +219,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (8) — Le quattro tavolozze, con il loro fondo; la scelta chiaro/scuro è spenta
 - 2026-09-29 (9) — Il saluto è un SVG per tavolozza, le foto tornano, le icone restano
 - 2026-09-29 (10) — Il rosa/ciano è la quinta tavolozza e il default, e il marchio ne prende i colori
+- 2026-09-29 (11) — Tirando la home verso il basso la barra non sale più
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24834,3 +24835,11 @@ alto deve prendere i colori delle palette scelte»*.
   (`OPERAZIONI.md`). Chi ha scelto atomic dopo V122 lo perde: non si distingue da chi non ha mai scelto.
 - **Non fatto:** il saluto SVG è ancora provvisorio (Luca carica i file veri); il colore del marchio nel chiaro non è confrontato col
   file originale, perché nel chiaro l'originale non esiste.
+
+## 2026-09-29 (11) — Tirando la home verso il basso la barra non sale più
+
+Davide, con la fotografia (home tirata giù di ~450 punti, la barra a metà schermo): *«risolvi la barra che scorrendo in basso la home oltre
+il limite sale»*. **Prima:** `rimbalzo()` in `app.js` compensava il rimbalzo elastico anche in cima, alzando la barra di `-scrollY`. In
+fondo la compensazione è giusta (il telefono sposta la pagina e la barra); in cima il telefono lascia la barra dov'è, e la compensazione
+la faceva salire dello stesso scarto. **Ora:** con `scrollY < 0` si pubblica zero; in fondo resta com'era. **Non verificato su un
+telefono:** `BottomBarTest` tiene la forma del codice, non il gesto.
