@@ -261,7 +261,7 @@ class BrandLookTest {
                 .isLessThan(css.indexOf("--accent-3: oklch"));
 
         // Nessuna tavolozza lo scrive a mano: sarebbe il ventunesimo valore da ricordare.
-        for (String palette : new String[] {"lime", "blueberry", "chrome"}) {
+        for (String palette : new String[] {"chrome", "neon", "tiffany"}) {
             int at = css.indexOf("[data-accent=\"" + palette + "\"]");
             assertThat(at).as("la tavolozza %s e' dichiarata", palette).isGreaterThan(0);
             assertThat(css.substring(at, css.indexOf("}", at)))

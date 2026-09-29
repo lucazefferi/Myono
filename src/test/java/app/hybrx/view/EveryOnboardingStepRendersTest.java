@@ -196,7 +196,7 @@ class EveryOnboardingStepRendersTest {
         AthleteProfile profile = new AthleteProfile(
                 "Luca", "atleta@example.com", LocalDate.of(1990, 5, 14),
                 new BigDecimal("78.5"), new BigDecimal("181"), (short) 190,
-                SupportedLanguage.ITALIAN, Theme.DARK, Accent.BLUEBERRY, Sex.MALE, Lifestyle.ACTIVE, null,
+                SupportedLanguage.ITALIAN, Theme.DARK, Accent.TIFFANY, Sex.MALE, Lifestyle.ACTIVE, null,
                 new BigDecimal("82"), new BigDecimal("38"), null, "Europe/Rome", true);
 
         Map<String, Object> model = new java.util.HashMap<>();

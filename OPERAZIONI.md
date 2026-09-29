@@ -1423,6 +1423,10 @@ who had picked green sees the default the next time. Nothing to do on Railway; w
 `blueberry`, `chrome`), every row holding `atomic` goes to `pink` (V122 had set all old rows to `atomic`, so nobody chose it on purpose),
 and the column default is `pink`. A constraint swap and an UPDATE over `users`, seconds; nothing to do on Railway.
 
+**Dark palettes only (2026-09-29, V124).** The CHECK on `users.preferred_accent` allows `pink`, `atomic`, `chrome`, `neon`, `tiffany`;
+rows with `lime` go to `neon`, rows with `blueberry` go to `pink`, and `preferred_theme` becomes `dark` for everybody. A constraint swap
+and two UPDATEs over `users`, seconds; cannot be undone row by row. Nothing to do on Railway.
+
 **The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
 the plugin manifest, and Health Connect never grants a permission an app does not declare, so every
 sleep read on Android failed silently — the page swallows a sleep failure on purpose, so that steps

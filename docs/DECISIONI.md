@@ -220,6 +220,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (9) — Il saluto è un SVG per tavolozza, le foto tornano, le icone restano
 - 2026-09-29 (10) — Il rosa/ciano è la quinta tavolozza e il default, e il marchio ne prende i colori
 - 2026-09-29 (11) — Tirando la home verso il basso la barra non sale più
+- 2026-09-29 (12) — Solo sfondo scuro: via Lime e Blueberry, dentro Neon e Tiffany
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24843,3 +24844,19 @@ il limite sale»*. **Prima:** `rimbalzo()` in `app.js` compensava il rimbalzo el
 fondo la compensazione è giusta (il telefono sposta la pagina e la barra); in cima il telefono lascia la barra dov'è, e la compensazione
 la faceva salire dello stesso scarto. **Ora:** con `scrollY < 0` si pubblica zero; in fondo resta com'era. **Non verificato su un
 telefono:** `BottomBarTest` tiene la forma del codice, non il gesto.
+
+## 2026-09-29 (12) — Solo sfondo scuro: via Lime e Blueberry, dentro Neon e Tiffany
+
+Luca: *«Elimina le palette a sfondo chiaro, d'ora in poi solo sfondo scuro. Crea altre due palette, una con accenti verde fluo e dettaglio
+blu, una accento Tiffany con dettaglio a scelta da te, sfondo scuro; mantieni le attuali palette a sfondo scuro, insieme a quella magenta
+ciano e blu navy»*. Restano cinque, tutte scure: `pink` (default), `atomic`, `chrome`, e le nuove `neon` (`#39FF14` + `#2D7BFF` su
+`#070D0B`) e `tiffany` (`#14C8BF` + corallo `#FF8A7A` su `#071316`). **Il dettaglio del Tiffany è scelta di Claude:** il corallo è il
+complementare, e si distingue dal ciano del rosa; Luca può cambiarlo. Il blu del Neon sul suo fondo è un dettaglio (anello, sagome),
+non un colore da testo lungo.
+
+- **Tolto:** i blocchi `lime` e `blueberry`, i due pallini, i due SVG del saluto, il caso particolare dell'anello per il lime, la fascia
+  chiara della vetrina, le voci nei messaggi. **V124** manda chi aveva `lime` a `neon` (il verde più vicino), chi aveva `blueberry` al
+  rosa, porta `preferred_theme` a `dark` per tutti e rifà il CHECK a cinque id (`OPERAZIONI.md`).
+- **Non fatto, di proposito:** il tema chiaro come meccanismo (`Theme.LIGHT`, `:root[data-theme="light"]`, i suoi selettori e le sue
+  prove) resta nel codice: nessuna tavolozza lo accende più, quindi è codice morto da potare in un giro suo - una potatura sottrattiva
+  su seimila righe di foglio di stile non si mescola con l'aggiunta di due tavolozze (`docs/lavoro/DA-FARE.md`).

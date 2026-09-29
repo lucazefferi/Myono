@@ -671,14 +671,6 @@
    piu' specifica del `*` nudo, quindi vince, ed e' l'unico modo di tenerle per elemento in tutti e
    due i temi. Il :root da solo c'e' perche' `*` prende anche <html>, e senza di lui la radice
    resterebbe con i valori del tema scuro. */
-:root:has(.accent-pick[value="lime"]:checked),
-:root:has(.accent-pick[value="blueberry"]:checked),
-:root:has(.accent-pick[value="lime"]:checked) *,
-:root:has(.accent-pick[value="blueberry"]:checked) *,
-:root:has(.accent-pick[value="lime"]:checked) *::before,
-:root:has(.accent-pick[value="blueberry"]:checked) *::before,
-:root:has(.accent-pick[value="lime"]:checked) *::after,
-:root:has(.accent-pick[value="blueberry"]:checked) *::after,
 :root[data-theme="light"],
 :root[data-theme="light"] *,
 :root[data-theme="light"] *::before,
@@ -765,8 +757,6 @@
   per leggere questo blocco e controllare che il chiaro non ridipinga l'accento. Messo in coda al
   gruppo, quel testo resta dov'era.
 */
-:root:has(.accent-pick[value="lime"]:checked),
-:root:has(.accent-pick[value="blueberry"]:checked),
 :root[data-theme="light"] {
   color-scheme: light;
 
@@ -907,25 +897,6 @@
   --panel: rgba(24, 25, 36, .99);
   --on-accent: #0d0e15;
 }
-:root[data-accent="lime"],
-:root:has(.accent-pick[value="lime"]:checked) {
-  --accent-base: #c8ff00;
-  --greeting-wave: url('/img/home/saluto-onda-lime.svg');
-  --accent-2: #06110d;
-  --bg: #f4f6f0;
-  --ink: #06110d;
-  --on-accent: #06110d;
-  /* Il lime a meta' con il nero, come nel chiaro di sempre, e' 4,2 a 1 sul fondo: a 40% fa 6 e resta lime. */
-  --accent-ink: color-mix(in srgb, var(--accent) 40%, black);
-}
-:root[data-accent="blueberry"],
-:root:has(.accent-pick[value="blueberry"]:checked) {
-  --accent-base: #1c2459;
-  --greeting-wave: url('/img/home/saluto-onda-blueberry.svg');
-  --accent-2: #f5ff67;
-  --bg: #f0f3f9;
-  --on-accent: #f5ff67;
-}
 :root[data-accent="chrome"],
 :root:has(.accent-pick[value="chrome"]:checked) {
   --accent-base: #5f2cff;
@@ -940,6 +911,34 @@
   --on-accent: #dff6ff;
   /* Il viola pieno su un fondo quasi nero fa 2,6 a 1: come testo si schiarisce verso il bianco (--accent-ink), come il blu nel chiaro si scurisce. */
   --accent-text: var(--accent-ink);
+}
+/* Il verde fluo e il blu elettrico, sul suo fondo notte tinto di verde. Sul blu non si legge: e' un dettaglio, mai testo. */
+:root[data-accent="neon"],
+:root:has(.accent-pick[value="neon"]:checked) {
+  --accent-base: #39ff14;
+  --greeting-wave: url('/img/home/saluto-onda-neon.svg');
+  --accent-2: #2d7bff;
+  --bg: #070d0b;
+  --surface: #131d18;
+  --surface-2: #0e1612;
+  --frame: #22392d;
+  --bar: rgba(7, 13, 11, .98);
+  --panel: rgba(17, 27, 22, .99);
+  --on-accent: #04100a;
+}
+/* Il Tiffany, con il corallo come dettaglio (il complementare: si distingue dal ciano del rosa), su un fondo notte tinto di petrolio. */
+:root[data-accent="tiffany"],
+:root:has(.accent-pick[value="tiffany"]:checked) {
+  --accent-base: #14c8bf;
+  --greeting-wave: url('/img/home/saluto-onda-tiffany.svg');
+  --accent-2: #ff8a7a;
+  --bg: #071316;
+  --surface: #11242a;
+  --surface-2: #0c1a1f;
+  --frame: #1f3f47;
+  --bar: rgba(7, 19, 22, .98);
+  --panel: rgba(16, 33, 39, .99);
+  --on-accent: #04161a;
 }
 
 * {
@@ -5961,12 +5960,12 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .accent-choice .swatch-pink { background: linear-gradient(135deg, #ff009f 50%, #39cdfe 50%); }
 .appearance .swatch-atomic,
 .accent-choice .swatch-atomic { background: linear-gradient(135deg, #ff5c23 50%, #c8f3ff 50%); }
-.appearance .swatch-lime,
-.accent-choice .swatch-lime { background: linear-gradient(135deg, #c8ff00 50%, #06110d 50%); }
-.appearance .swatch-blueberry,
-.accent-choice .swatch-blueberry { background: linear-gradient(135deg, #1c2459 50%, #f5ff67 50%); }
 .appearance .swatch-chrome,
 .accent-choice .swatch-chrome { background: linear-gradient(135deg, #5f2cff 50%, #dff6ff 50%); }
+.appearance .swatch-neon,
+.accent-choice .swatch-neon { background: linear-gradient(135deg, #39ff14 50%, #2d7bff 50%); }
+.appearance .swatch-tiffany,
+.accent-choice .swatch-tiffany { background: linear-gradient(135deg, #14c8bf 50%, #ff8a7a 50%); }
 
 /* In the compact header icon, keep the diagonal fill out of the translucent border. Otherwise the
    coloured half leaks through as two small arcs where the diagonal meets the circle. */
@@ -6402,26 +6401,12 @@ body.has-save-float .site-footer {
     --ring-2: color-mix(in oklch, var(--accent) 67%, var(--accent-2));
     --ring-3: color-mix(in oklch, var(--accent) 33%, var(--accent-2));
   }
-
-  /*
-    IL LIME RESTA FUORI, ed e' l'unico caso particolare qui dentro.
-
-    Il suo secondo colore e' il nero (`#06110d`): non ha una tinta, ha un residuo di tinta - qualche millesimo
-    di croma che in un esadecimale ci finisce per forza. Interpolare verso una tinta che e' rumore da' un
-    risultato che e' rumore: il giallo passava per un verde menta, cioe' un colore che quella tavolozza non
-    contiene. (Lo stesso valeva per volt e mono, le due tavolozze neutre di prima.)
-  */
-  :root[data-accent="lime"],
-  :root:has(.accent-pick[value="lime"]:checked) {
-    --ring-2: var(--accent);
-    --ring-3: color-mix(in srgb, var(--accent) 72%, var(--accent-2));
-  }
 }
 
 /* Il marchio in barra: il disegno consegnato, con i colori della tavolozza (fragments/brand). Si misura in altezza e la larghezza
    segue dalle proporzioni del file (1800 x 475): `inline-block` con `aspect-ratio`, perche' un blocco con la larghezza automatica
    riempirebbe la riga. Due strati, come il saluto: la sagoma nel colore principale, e sopra la parte celeste nel dettaglio - nel
-   testo leggibile di ciascuno (`--accent-text`, `--accent-2-text`), perche' il lime e il limone sul chiaro non si vedono. */
+   testo leggibile di ciascuno (`--accent-text`, `--accent-2-text`), perche' su una tavolozza il testo puo' dover essere piu' chiaro dell'accento. */
 .logo-mark {
   position: relative;
   display: inline-block;

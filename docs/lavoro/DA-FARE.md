@@ -2098,6 +2098,13 @@ fa». Le correzioni sono in DECISIONI 2026-09-27 (3) e (4), «Dopo le verifiche�
 
 ---
 
+## 24. Potare il tema chiaro (deciso il 29/09: «solo sfondo scuro»)
+
+Nessuna tavolozza è più chiara, ma il meccanismo c'è ancora: `Theme.LIGHT`, i blocchi `:root[data-theme="light"]` di `app.css`, le liste
+di selettori «in chiaro», le prove per tema (`ContrastTest`, `ButtonDominoStyleTest`, `DominoTileStyleTest`). È codice morto con delle
+prove addosso. **Se non si fa:** resta a pesare sul foglio di stile e a farsi rivedere a ogni ritocco. **Come:** una potatura sola,
+sottrattiva (se il diff aggiunge righe sta riscrivendo), compilando pulito dopo. Non mescolarla con altro.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima

@@ -24,15 +24,6 @@
   --lp-fondo: color-mix(in srgb, black 40%, var(--bg));
   --lp-scocca: color-mix(in srgb, var(--ink) 7%, var(--bg));
 }
-/* In chiaro la fascia non puo' essere il fondo mescolato al nero: su una pagina bianca sarebbe una
-   striscia scura in mezzo al testo. E' l'inchiostro a bassissima dose, cioe' la stessa idea al
-   contrario - una fascia appena piu' profonda della pagina, qualunque sia la pagina. Le tavolozze
-   chiare sono due, e sulla vetrina si riconoscono dal radio spuntato. */
-:root:has(.accent-pick[value="lime"]:checked) .lp,
-:root:has(.accent-pick[value="blueberry"]:checked) .lp {
-  --lp-fondo: color-mix(in srgb, var(--ink) 5%, var(--bg));
-}
-
 .lp-wrap {
   width: 100%;
   max-width: 1120px;

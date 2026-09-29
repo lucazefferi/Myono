@@ -94,7 +94,7 @@ class ButtonDominoStyleTest {
 
     /** Il blocco della radice, scuro ({@code :root {}}) o chiaro. */
     static String rootBlock(String css, boolean light) {
-        String head = light ? ":root:has(.accent-pick[value=\"lime\"]:checked),\n:root:has(.accent-pick[value=\"blueberry\"]:checked),\n:root[data-theme=\"light\"] {" : "\n:root {";
+        String head = light ? ":root[data-theme=\"light\"] {\n  color-scheme: light;" : "\n:root {";
         int start = css.indexOf(head);
         assertThat(start).as("il blocco «%s»", head).isGreaterThanOrEqualTo(0);
         return css.substring(start, css.indexOf("\n}", start + 1)).replaceAll("(?s)/\\*.*?\\*/", "");

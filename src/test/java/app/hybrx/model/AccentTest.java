@@ -89,7 +89,7 @@ class AccentTest {
      * written: <b>one place per palette</b>, and the same values for the signed-in attribute and the public radio - two copies of
      * the same hex codes are the drift that ships a swatch painting something the application does not have.
      *
-     * <p>The default (atomic) lives in {@code :root}, as the pink did; the other three are one rule each, with the two colours, the
+     * <p>The default (pink) lives in {@code :root}, as the pink did; the other four are one rule each, with the two colours, the
      * ground and the ink written on a filled accent.
      */
     @ParameterizedTest
@@ -112,14 +112,17 @@ class AccentTest {
                 .containsPattern("--on-accent: #[0-9a-fA-F]{6};");
     }
 
-    /** The ground follows the palette: two dark, two light - and the light ones are the ones named in the brief. */
+    /** Every palette is dark: Luca, 29/09, «d'ora in poi solo sfondo scuro». */
+    @ParameterizedTest
+    @DisplayName("every palette is drawn on a dark ground")
+    @EnumSource(Accent.class)
+    void theGroundIsAlwaysDark(Accent accent) {
+        assertThat(accent.theme()).isEqualTo(Theme.DARK);
+    }
+
     @Test
-    @DisplayName("the ground belongs to the palette: atomic and chrome dark, lime and blueberry light")
-    void theGroundFollowsThePalette() {
-        assertThat(Accent.ATOMIC.theme()).isEqualTo(Theme.DARK);
-        assertThat(Accent.CHROME.theme()).isEqualTo(Theme.DARK);
-        assertThat(Accent.LIME.theme()).isEqualTo(Theme.LIGHT);
-        assertThat(Accent.BLUEBERRY.theme()).isEqualTo(Theme.LIGHT);
+    @DisplayName("the default has to be the ground :root paints")
+    void theDefaultIsTheRootGround() {
         assertThat(Accent.DEFAULT.theme()).as("the default has to be the ground :root paints").isEqualTo(Theme.DEFAULT);
     }
 
@@ -132,10 +135,10 @@ class AccentTest {
         String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
         assertThat(css).containsIgnoringCase("\n  --bg: #0d0e15;").containsIgnoringCase("\n  --accent-base: #ff5c23;")
                 .containsIgnoringCase("\n  --accent-2: #c8f3ff;");
-        assertThat(valuesOf(css, ":root[data-accent=\"lime\"]")).containsIgnoringCase("--bg: #f4f6f0;")
-                .containsIgnoringCase("--accent-base: #c8ff00;").containsIgnoringCase("--accent-2: #06110d;");
-        assertThat(valuesOf(css, ":root[data-accent=\"blueberry\"]")).containsIgnoringCase("--bg: #f0f3f9;")
-                .containsIgnoringCase("--accent-base: #1c2459;").containsIgnoringCase("--accent-2: #f5ff67;");
+        assertThat(valuesOf(css, ":root[data-accent=\"neon\"]")).containsIgnoringCase("--bg: #070d0b;")
+                .containsIgnoringCase("--accent-base: #39ff14;").containsIgnoringCase("--accent-2: #2d7bff;");
+        assertThat(valuesOf(css, ":root[data-accent=\"tiffany\"]")).containsIgnoringCase("--bg: #071316;")
+                .containsIgnoringCase("--accent-base: #14c8bf;").containsIgnoringCase("--accent-2: #ff8a7a;");
         assertThat(valuesOf(css, ":root[data-accent=\"chrome\"]")).containsIgnoringCase("--bg: #0b0a14;")
                 .containsIgnoringCase("--accent-base: #5f2cff;").containsIgnoringCase("--accent-2: #dff6ff;");
     }

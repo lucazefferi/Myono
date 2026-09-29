@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * The palette, chosen by the athlete: five, each with its own ground.
+ * The palette, chosen by the athlete: five, each with its own dark ground (the light ones are gone since 29/09: Luca, «solo sfondo scuro»).
  *
  * <p><b>Since 29/09 a palette is the whole look, ground included</b> (Luca: <i>«sostituisci le attuali
  * palette con queste, con i seguenti codici colore; per ora disabilita la scelta dello sfondo chiaro o
@@ -32,14 +32,14 @@ public enum Accent {
     /** Atomic Orange and Ice Cream Blue on deep anthracite (#0D0E15, #FF5C23, #C8F3FF). */
     ATOMIC("atomic", Theme.DARK),
 
-    /** Synthetic Lime and BIO Black on a desaturated light ground (#F4F6F0, #C8FF00, #06110D). */
-    LIME("lime", Theme.LIGHT),
-
-    /** Blueberry Void and Lemon Glitch on a cool light ground (#F0F3F9, #1C2459, #F5FF67). */
-    BLUEBERRY("blueberry", Theme.LIGHT),
-
     /** Chrome Violet and Glass Blue on a violet-tinged night (#0B0A14, #5F2CFF, #DFF6FF). */
-    CHROME("chrome", Theme.DARK);
+    CHROME("chrome", Theme.DARK),
+
+    /** Fluorescent green and electric blue on a green-tinged night (#070D0B, #39FF14, #2D7BFF). */
+    NEON("neon", Theme.DARK),
+
+    /** Tiffany and coral on a teal-tinged night (#071316, #14C8BF, #FF8A7A). */
+    TIFFANY("tiffany", Theme.DARK);
 
     /** Used whenever no valid preference is available. */
     public static final Accent DEFAULT = PINK;

@@ -373,7 +373,7 @@ class TheHomeHoldsTheMonitorTest {
     void theGreetingCarriesTheMocksDrawing() throws Exception {
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        for (String palette : new String[] {"pink", "atomic", "lime", "blueberry", "chrome"}) {
+        for (String palette : new String[] {"pink", "atomic", "chrome", "neon", "tiffany"}) {
             java.nio.file.Path image = java.nio.file.Path.of("src/main/resources/static/img/home/saluto-onda-" + palette + ".svg");
             assertThat(image).exists();
             String svg = java.nio.file.Files.readString(image);
