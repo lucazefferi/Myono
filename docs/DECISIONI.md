@@ -24435,4 +24435,6 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   la larghezza dell'originale (il muro e la pista), la figura è a due terzi della carta e la testa resta in campo
   (`background-position: right 22%`); la corridora dietro resta coperta da una macchia scura, che a un occhio attento
   si vede come una zona buia vicino alla gamba. `foto-oggi.py` rigenera il file.
+- **La carta «In programma · oggi» un pelo più bassa** (Luca, 29/09: *«immagine bella, card un pelo più bassa»*): il rientro
+  sopra e sotto scende da 20 a 15 punti (`.week-plan`) e «Dettagli» sale con lui: chiusa è alta 91 punti, non 101.
 

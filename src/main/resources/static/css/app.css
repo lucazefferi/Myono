@@ -9031,7 +9031,7 @@ input, select, textarea { color-scheme: inherit; }
    Il radio e' fuori schermo e non "hidden": hidden lo toglierebbe dall'ordine di tabulazione, e con
    lui il solo modo di aprire un giorno da tastiera. */
 .week-plan-toggle { position: absolute; left: -9999px; }
-.week-plan { display: none; position: relative; isolation: isolate; }
+.week-plan { display: none; position: relative; isolation: isolate; padding-block: 15px; }
 .week-plan-toggle:checked + .week-plan { display: block; }
 .week-plan-toggle:focus-visible + .week-plan {
   outline: 2px solid var(--accent);
@@ -16632,7 +16632,7 @@ label.error-page-menu {
    non occupa niente, e aperta lascia il pulsante dov'e' e il contenuto scorre sotto il titolo. */
 .week-plan .next-planned-more > summary {
   position: absolute;
-  top: 20px;
+  top: 15px;
   right: 18px;
   display: inline-flex;
   align-items: center;
