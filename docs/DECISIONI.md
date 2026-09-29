@@ -352,6 +352,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (21) — La cartolina da condividere: angoli e alone del marchio più sfumati
 - 2026-09-29 (22) — In «Allenamenti» niente carta fra la sezione e le tessere
 - 2026-09-29 (24) — Nessuna carta dentro una carta, in tutta l'applicazione
+- 2026-09-29 (25) — La data di una gara senza la scatola verde
 
 ### Mobile e integrazioni
 
@@ -25089,3 +25090,15 @@ carta dentro una carta è il suo contenuto, in ogni pagina e ogni tavolozza. La 
 template di scheda palestra annida oggi una `.card` in un'altra (controllato sui template e sulle loro inclusioni), quindi gli esercizi non
 cambiano. Visto in Chromium su un banco con «Ultima sessione» resa dal template, i sette giorni e «Non hai fatto questo allenamento», non
 sulla home intera né su un telefono.
+
+## 2026-09-29 (25) — La data di una gara senza la scatola verde
+
+Luca, sul foglio «Fissa una gara o un evento», dopo (24): *«elimina anche questa scheda verdina»*. **Prima:** «La data che fissi» - il
+giorno e il nome - stava in una scatola con il bordo e la faccia dell'accento (`.programme-when`), messa il 25/09 perché il giorno della gara
+non si saltasse (*«evidenziala un po' di più altrimenti rischiamo che uno non la inserisca»*); la stessa regola disegnava il riepilogo al
+passo 3 (`.programme-recap`).
+
+**Ora:** tutte e due senza scatola, e il riepilogo senza l'imbottitura che la scatola chiedeva. **Resta** a dire «questa parte conta» il
+titolo nell'accento («La data che fissi»), con sopra l'aria che dava il bordo (16 punti: senza, toccava le pastiglie). Il giorno resta
+obbligatorio (`required`), quindi saltarlo non è possibile comunque. `TheKindComesFirstThenTheDayTest` diceva il contrario e adesso dice
+questo. Visto in Chromium su un banco con le pastiglie e la data, non sul foglio intero né su un telefono.

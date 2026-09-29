@@ -72,25 +72,22 @@ class TheKindComesFirstThenTheDayTest {
     }
 
     /**
-     * Un bordo e una faccia, non un colore addosso al testo: il rosa qui dentro vuol dire «scelto» —
-     * è la pastiglia accesa, il bordo del giorno di oggi — e tingere l'etichetta di un campo vuoto
-     * direbbe che la risposta c'è già.
+     * <b>Senza scatola</b> dal 29/09: «elimina anche questa scheda verdina» (Luca, sulla data al passo 1). Era un bordo e
+     * una faccia dell'accento, sulla data e sul riepilogo del passo 3; quello che dice «questa parte conta» e' ora il
+     * titolo nell'accento, la voce e non la cornice.
      */
     @Test
-    @DisplayName("il riquadro della gara ha una cornice sua")
-    void theRaceBoxIsFramed() throws IOException {
+    @DisplayName("la data e il riepilogo non hanno una scatola; il titolo della data resta nell'accento")
+    void theRaceBoxHasNoFrame() throws IOException {
         String css = withoutCodeComments(
                 read(Path.of("src/main/resources/static/css/app.css")));
 
-        // La scatola e' una regola sola con il riepilogo del passo 3: la stessa cosa, all'inizio e
-        // alla fine.
-        int rule = css.indexOf(".programme-when,\n.programme-recap {");
-        assertThat(rule).isGreaterThan(0);
-        assertThat(css.substring(rule, css.indexOf('}', rule)))
-                .contains("border: 1px solid var(--accent-line)")
-                .as("e la faccia si ricalcola sull'elemento: un var() dentro una custom property si"
-                        + " risolve dove la property è dichiarata")
-                .contains("--solid: var(--accent-soft)");
+        assertThat(css).doesNotContain(".programme-when,\n.programme-recap {");
+        int when = css.indexOf(".programme-when {");
+        assertThat(css.substring(when, css.indexOf('}', when))).contains("border: 0;").doesNotContain("background");
+        int recap = css.indexOf(".programme-recap {");
+        assertThat(css.substring(recap, css.indexOf('}', recap))).doesNotContain("border").doesNotContain("background");
+        assertThat(css).contains(".programme-setup .programme-when > legend { color: var(--accent-text); }");
     }
 
     /**

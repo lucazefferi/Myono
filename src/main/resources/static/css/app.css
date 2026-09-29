@@ -13047,18 +13047,15 @@ h3.session-exercise-name {
 
    Le etichette dentro tornano della misura delle legende degli altri riquadri: quello che cambia e'
    la cornice, non la voce. */
-/* La scatola dell'accento, una volta sola: la data al passo 1 e il riepilogo al passo 3 sono la
-   stessa cosa vista all'inizio e alla fine - quello da cui esce il programma. */
-.programme-when,
-.programme-recap {
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r-sm);
-  --solid: var(--accent-soft);
-  background: var(--metal-face);
-}
+/* SENZA SCATOLA dal 29/09: «elimina anche questa scheda verdina» (Luca, con «La data che fissi» nel foglio di una gara), dopo
+   «elimina TUTTE le schede intermedie con accenti sbiaditi». Era un bordo e una faccia dell'accento, sulla data al passo 1 e sul
+   riepilogo al passo 3 - la stessa scatola, e se ne vanno insieme. Quello che resta a dire «questa parte conta» e' il titolo
+   nell'accento (la legenda qui sotto): la voce, non la cornice. */
 .programme-when {
-  margin: 2px 0 6px;
-  padding: 12px 14px 14px;
+  /* Sopra, l'aria che la scatola dava con il suo bordo: senza, il titolo toccava le pastiglie. */
+  margin: 16px 0 6px;
+  padding: 0;
+  border: 0;
 }
 .programme-when > legend {
   /* La legenda di questo riquadro e' un titolo e non un'etichetta: e' la sola che nomini la scatola
@@ -13657,15 +13654,15 @@ h3.session-exercise-name {
 .event-sheet-foot > .btn { flex: 1 1 auto; width: auto; min-width: 0; min-height: 52px; margin: 0; }
 .event-sheet-foot > [data-event-back] { flex: 0 0 auto; }
 
-/* Il riepilogo sopra a «Costruisci il programma»: la scatola dell'accento e' quella della data al
-   passo 1 (con `.programme-when`, piu' su). Il nome va a capo invece di finire nei puntini: qui si
-   controlla. */
+/* Il riepilogo sopra a «Costruisci il programma»: senza scatola dal 29/09, come la data al passo 1 (`.programme-when`, piu'
+   su), e il segno nell'accento a dire che e' quello da cui esce il programma. Il nome va a capo invece di finire nei
+   puntini: qui si controlla. */
 .programme-recap {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-top: 14px;
-  padding: 10px 14px;
+  padding: 0;
 }
 .programme-recap-mark { flex: 0 0 auto; font-size: 18px; font-weight: 700; color: var(--accent-text); }
 .programme-recap-text { min-width: 0; }
