@@ -16876,44 +16876,38 @@ label.error-page-menu {
   overflow: hidden;
   isolation: isolate;
   margin: 4px 0 12px;
-  padding: 14px 18px 16px;
-  /* Il filo passa dal blu al rosa dell'accento verso l'angolo in basso a destra, come nel mock: due sfondi, uno nel riquadro e uno
-     sotto il bordo trasparente. */
+  padding: 11px 18px 12px;
+  /* Il filo e' blu quasi dappertutto e rosa verso gli angoli di destra, come nel mock: due sfondi, uno nel riquadro e uno sotto il
+     bordo trasparente. */
   border: 1px solid transparent;
   border-radius: 16px;
   background:
     linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
-    linear-gradient(150deg, var(--frame) 55%, var(--accent) 100%) border-box;
+    linear-gradient(95deg, var(--frame) 62%, var(--accent) 100%) border-box;
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
-.page-top-hero .greet-today { margin: 0 0 4px; }
-.page-top-hero .page-title { font-size: 28px; }
-/* Il disegno: un'onda blu e un angolo rosa, forme piene, ancorate in basso a destra e dietro al testo (z-index -1 dentro
-   `isolation`). I colori sono del foglio - la tavolozza e il tema li cambiano - e nessuno e' scritto a mano. */
-.page-top-wave {
-  --wave-blue: color-mix(in srgb, color-mix(in srgb, var(--accent-2-text) 88%, var(--accent)) 66%, var(--bg));
+.page-top-hero .greet-today { margin: 0 0 2px; font-size: 12px; letter-spacing: .06em; }
+.page-top-hero .page-title { font-size: 26px; line-height: 1.12; }
+/* IL DISEGNO E' L'IMMAGINE DEL MOCK, copiata 1:1 (Luca, 29/09: «card del nome identica a questa, copiala 1:1»): la meta' destra della
+   carta ritagliata dallo screenshot, senza il testo e senza il filo (`saluto-onda.webp`, 2 KB), alta quanto la carta e ancorata a
+   destra, con le sue proporzioni. Il bordo sinistro dell'immagine sfuma nel fondo con una maschera sull'immagine stessa (conta il solo
+   canale alfa: il colore e' un token qualunque), cosi' non c'e' una cucitura. Un'immagine e non un disegno: le
+   due prove fatte a mano (archi a linea, poi forme piene) non gli somigliavano. E' nei colori del mock: non segue l'accento
+   dell'atleta, e nel tema chiaro non c'e' (sarebbe un rettangolo scuro su una carta bianca). */
+.page-top-hero::before {
+  content: "";
   position: absolute;
+  top: 0;
   right: 0;
   bottom: 0;
+  aspect-ratio: 519 / 187;
   z-index: -1;
-  width: 72%;
-  height: 100%;
+  background: url('/img/home/saluto-onda.webp') center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, var(--bg) 30%);
+  mask-image: linear-gradient(90deg, transparent, var(--bg) 30%);
   pointer-events: none;
 }
-/* La sfumatura parte dal colore della carta, non dal trasparente: `transparent` e' un nero senza opacita', e nel tema chiaro l'onda
-   sfumava attraverso il grigio; con `stop-opacity: 0` sul blu, invece, restava una riga al bordo sinistro. La carta e' `--surface-2` piena. */
-.wave-blue-0 { stop-color: var(--surface-2); }
-.wave-blue-1 { stop-color: var(--wave-blue); }
-.wave-pink-0 { stop-color: color-mix(in srgb, var(--accent) 88%, var(--accent-2-text)); }
-.wave-pink-1 { stop-color: color-mix(in srgb, var(--accent) 46%, var(--bg)); }
-.wave-blue { fill: url(#waveBlue); }
-.wave-pink { fill: url(#wavePink); }
-.wave-edge {
-  fill: none;
-  stroke: color-mix(in srgb, var(--accent) 45%, var(--accent-2-text));
-  stroke-width: 1.4;
-  opacity: .75;
-}
+:root[data-theme="light"] .page-top-hero::before { background-image: radial-gradient(70% 140% at 100% 100%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 62%); }
 .condition-card .gauge-hero .gauge-score { color: var(--accent-text); }
 
 /* SENZA PASSI E SONNO IMPORTATI le tessere si ingrandiscono e riempiono la fila che si libera (Luca, 29/09: «come sempre, se non ci

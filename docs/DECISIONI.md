@@ -24696,13 +24696,14 @@ con le loro informazioni e mantieni anello calorie. Modifica anche la bar centra
   condizione di `tiles-with-pair`, rovesciata): l'anello a 150 punti invece di 132, il punteggio a 38, le cifre delle due tessere a 26,
   le righe piccole a 12,5, l'anello delle calorie bruciate fino a 104. Le etichette non crescono: «Bruciate in allenamento» a 10,5 usciva
   dalla tessera, misurato a 390. Con uno dei due (o tutti e due) la carta è quella di prima.
-- **Il disegno astratto del saluto, copiato dal mock** (Luca, 29/09: *«copia anche la card col nome e quel disegno astratto sopra»*). La
-  prima stesura erano due archi a linea; il mock ha forme piene: un'onda blu che sale da sinistra e un angolo rosa nell'angolo in basso a
-  destra, con il bordo lavanda fra i due, e il filo della carta che passa dal blu al rosa verso quell'angolo. Ora è un `<svg>` nel
-  markup della testata (`page-top-wave`, forme che riempiono il riquadro, `preserveAspectRatio="none"`), con i colori nel foglio: la CSP
-  non vuole lo stile in linea, e così seguono tavolozza e tema. Nessun colore scritto a mano (`TheHomeRowsFollowThePaletteTest`).
-  La sfumatura dell'onda parte dal colore della carta (`--surface-2`), non dal trasparente, e in orizzontale: con il vettore inclinato
-  restava una riga al bordo sinistro. Nel tema chiaro l'onda è grigio-azzurra, non celeste.
+- **Il disegno astratto del saluto è l'immagine del mock, copiata 1:1** (Luca, 29/09: *«copia anche la card col nome e quel disegno astratto»*,
+  poi *«card del nome deve essere identica a questa, copiala 1:1»*). Due tentativi disegnati a mano - archi a linea, poi forme piene in
+  un `<svg>` con i colori della tavolozza - non gli somigliavano. Ora è il ritaglio della metà destra della carta dallo screenshot,
+  senza il testo e senza il filo: `static/img/home/saluto-onda.webp` (2 KB), posato da `.page-top-hero::before` alto quanto la carta, con
+  le sue proporzioni e una maschera che ne sfuma il bordo sinistro. Il filo della carta è blu e diventa rosa verso gli angoli di
+  destra (`95deg`), il testo è più piccolo (date 12, nome 26) perché la carta stia alta come nel mock. **Costi:** l'immagine ha i
+  colori del mock e non segue l'accento dell'atleta (con un accento verde l'onda resta rosa e blu); nel tema chiaro non c'è, e resta un
+  velo dell'accento in basso a destra. Il `<svg>` e le sue regole (`wave-*`) sono tolti.
 - **I «?» sulle tessere dei numeri, come prima** (Luca, 29/09: *«aggiungi dei piccoli "?" alla card che spiegano il contenuto, come era già
   prima»*). Stavano sul titolo «I tuoi numeri» (`explain.load`, `explain.load.plan`), che il bento ha tolto. Ora ogni tessera ha il suo
   segno piccolo a destra dell'etichetta e la spiegazione si apre **sotto, nella tessera** (l'accordion di sempre, mai un pannello sopra

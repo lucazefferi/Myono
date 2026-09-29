@@ -362,4 +362,22 @@ class TheHomeHoldsTheMonitorTest {
         assertThat(css).contains(".nutrition-hero-main { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between;")
                 .as("a meta' fra la scritta e il bordo: margini automatici").contains("margin-inline: auto; translate: 2.5px 0;");
     }
+
+    /**
+     * La carta del saluto porta il disegno del mock, copiato 1:1 (Luca, 29/09): un'immagine piccola, nominata dal foglio, e nessun
+     * disegno a mano rimasto in giro.
+     */
+    @Test
+    @DisplayName("il saluto: l'immagine del mock esiste, pesa poco ed e' nominata dal foglio; nessun <svg> a mano")
+    void theGreetingCarriesTheMocksDrawing() throws Exception {
+        java.nio.file.Path image = java.nio.file.Path.of("src/main/resources/static/img/home/saluto-onda.webp");
+        assertThat(image).exists();
+        assertThat(java.nio.file.Files.size(image)).as("uno sfondo pesa poco").isLessThan(30_000);
+        String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(css).contains("url('/img/home/saluto-onda.webp')").doesNotContain("wave-blue").doesNotContain("page-top-wave");
+        String home = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/dashboard/index.html"))
+                .replaceAll("(?s)<!--/\\*.*?\\*/-->", "");
+        assertThat(home).doesNotContain("page-top-wave");
+    }
 }
