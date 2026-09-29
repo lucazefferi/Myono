@@ -5620,17 +5620,18 @@
 /* ---------------------------------------------------------------------------
  * Il tocco si sente e si vede: un piccolo battito, e una vibrazione leggerissima.
  *
- * Luca, 29/09: prima «l'icona ruota di 15 gradi due volte, e ruota anche il riquadro»; poi «sostituisci la rotazione degli
+ * Luca, 29/09: prima una rotazione, poi «sostituisci la rotazione degli
  * elementi cliccabili con un piccolo battito tipo contrazione (diminuzione delle proporzioni del 20% e torno a proporzioni
  * originali)». Una regola per tutta l'applicazione, quindi UN ascolto sul documento e non un gancio per bottone: gli
  * elementi che arrivano con uno scambio HTMX ce l'hanno da subito.
  *
- *  - IL BATTITO parte al `pointerdown`, non al click: al rilascio un collegamento sta gia' cambiando pagina. Due classi:
- *    `is-tapped` sul comando e `is-tapped-box` sul riquadro piu' vicino che ha un'ombra (cioe' che si disegna come
- *    tessera): il foglio di stile le anima (`scale` a 0,8 e ritorno), e si tolgono da sole a fine animazione - o dopo
- *    `SAFETY_MS` se quell'evento non arriva, e a ogni `pageshow`. Non battono mai la barra in basso, i fogli, la pagina,
- *    un riquadro piu' alto di `MAX_BOX_HEIGHT` (li' batte solo il comando), e niente di quello che sta nel menu
- *    laterale (`NEVER_MOVES`). La vibrazione c'e' anche li'.
+ *  - IL BATTITO parte al `pointerdown`, non al click: al rilascio un collegamento sta gia' cambiando pagina. Un'icona
+ *    (toccata lei, o un comando tutto icona) si stringe del 20% da sola (`is-tapped-icon`); una scritta - il comando
+ *    intero - del 10% (`is-tapped`). Il foglio di stile le anima (`scale` a 0,8 o 0,9 e ritorno), e le classi si tolgono da
+ *    sole a fine animazione - o dopo `SAFETY_MS` se quell'evento non arriva, e a ogni `pageshow`. **Mai un riquadro**
+ *    (Luca, 29/09: «togliere dai box, lasciale solo su icone singole e scritte»): ne' la carta ne' la tessera che li
+ *    contiene. Non battono la barra in basso come riquadro, e niente di quello che sta nel menu laterale (`NEVER_MOVES`).
+ *    La vibrazione c'e' anche li'.
  *  - LA VIBRAZIONE, in ordine: il plugin Haptics di Capacitor, SOLO se l'app nativa lo porta davvero
  *    (`isPluginAvailable`); `navigator.vibrate` (Android); e su iPhone, dove quella API non esiste, il tick di un
  *    `<input type="checkbox" switch>` (iOS 17.4+) come fa la libreria ios-haptics. Se il plugin fallisce si passa al
@@ -5645,12 +5646,10 @@
   var TAPPABLE = 'button, [role="button"], .btn, summary, label[for], .orb-x, .page-top-sign, .week-nav, '
       + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.plan-new, a.running-workout, '
       + 'a.record-open, a.event-row-open';
-  var NOT_A_BOX = '.bottom-bar, dialog, main, body, html, nav, header';
   var NEVER_MOVES = '.menu-panel';
-  var CLASSES = ['is-tapped', 'is-tapped-box', 'is-tapped-icon'];
+  var CLASSES = ['is-tapped', 'is-tapped-icon'];
   var ICON = 'svg, .ico, .meal-log-plus, .session-detail-mark, .box-ask-icon, .record-ico';
   var ICON_MAX = 64;
-  var MAX_BOX_HEIGHT = 260;
   var SAFETY_MS = 800;
   var MIN_GAP_MS = 60;
   var lastTick = 0;
@@ -5662,21 +5661,6 @@
       return null;
     }
     return el;
-  }
-
-  /* Il riquadro piu' vicino che si disegna come tessera: il primo antenato con un'ombra. Uno molto grande non batte:
-     solo il comando (Luca, 29/09, con lo screenshot della carta «Ultima sessione» intera mossa dal tocco). */
-  function boxAround(el) {
-    var node = el.parentElement;
-    for (var depth = 0; node && depth < 8; depth++, node = node.parentElement) {
-      if (node.matches(NOT_A_BOX)) {
-        return null;
-      }
-      if (getComputedStyle(node).boxShadow !== 'none') {
-        return node.getBoundingClientRect().height > MAX_BOX_HEIGHT ? null : node;
-      }
-    }
-    return null;
   }
 
   /* Un comando che e' tutto icona - senza testo, o non piu' grande di un dito - e la barra in basso. */
@@ -5708,8 +5692,8 @@
       return;
     }
     /* Toccata l'icona - il segno, la freccia, la stella - si stringe lei e basta, del 20%: non la scritta accanto
-       ne' il riquadro (Luca, 29/09: «se clicco in icona deve contrarsi solo l'icona non tutta la scritta associata»).
-       Un comando che e' tutto icona si stringe intero, sempre del 20%. Il resto - una scritta, un riquadro - del 10%. */
+       (Luca, 29/09: «se clicco in icona deve contrarsi solo l'icona non tutta la scritta associata»).
+       Un comando che e' tutto icona si stringe intero, sempre del 20%. Il resto - una scritta - del 10%; un riquadro mai. */
     var icon = event.target.closest ? event.target.closest(ICON) : null;
     if (icon && el.contains(icon)) {
       restart(icon, 'is-tapped-icon');
@@ -5720,15 +5704,11 @@
       return;
     }
     restart(el, 'is-tapped');
-    var box = boxAround(el);
-    if (box) {
-      restart(box, 'is-tapped-box');
-    }
   }, { passive: true });
 
   /* Tornando a una pagina dalla cache (indietro, o il gesto del bordo) niente resta a meta'. */
   window.addEventListener('pageshow', function () {
-    document.querySelectorAll('.is-tapped, .is-tapped-box, .is-tapped-icon').forEach(function (el) {
+    document.querySelectorAll('.is-tapped, .is-tapped-icon').forEach(function (el) {
       el.classList.remove.apply(el.classList, CLASSES);
     });
   });

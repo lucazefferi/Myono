@@ -16811,18 +16811,15 @@ label.error-page-menu {
 
 
 /* ---------- IL TOCCO SI VEDE (Luca, 29/09) ----------
-   «Sostituisci la rotazione degli elementi cliccabili con un piccolo battito tipo contrazione (diminuzione delle
-   proporzioni del 20% e torno a proporzioni originali)»: il comando toccato (`is-tapped`) e il riquadro piu' vicino che
-   lo contiene (`is-tapped-box`) si stringono e tornano interi, in un quarto di secondo (l'icona del 20%, la scritta e il riquadro del 10%). Le classi le mette
-   `app.js` al `pointerdown` e le toglie a fine animazione. Era una rotazione di 15 gradi due volte per verso, poi di 7,5
-   per le cose grandi: girati, i riquadri uscivano dallo schermo e si sovrapponevano ai vicini.
+   Un piccolo battito, tipo contrazione, al posto di una rotazione: un'icona si stringe del 20% e torna intera, una scritta
+   - il comando - del 10%; e toccata l'icona si stringe lei sola, non la scritta accanto. **Mai un riquadro** (Luca:
+   «togliere dai box, lasciale solo su icone singole e scritte»: la carta o la tessera che contiene il comando sta ferma;
+   erano loro, girati o stretti, a uscire dallo schermo e a sovrapporsi ai vicini). Le classi le mette `app.js` al
+   `pointerdown` e le toglie a fine animazione.
    LA PROPRIETA' `scale`, non `transform`: e' indipendente, si compone con il `transform` che un elemento ha gia' (il
    chevron delle pieghe ruota di 180 gradi per dire aperto/chiuso, e una animazione su `transform` lo raddrizzerebbe per
-   un istante), e non tocca la barra in basso, che di transform non ne vuole (`BottomBarTest`): la barra non e' mai un
-   riquadro che batte (`app.js`), i suoi comandi si'. Un elemento in linea (un link dentro a una riga di testo) ignora
-   `scale`: non batte. Con «riduci movimento» niente. */
-/* Un'icona si stringe del 20%, una scritta o un riquadro del 10% (Luca, 29/09: «diminuisci la contrazione al 10% per gli
-   elementi grandi e medi e mantieni 20 per le icone»); e toccata l'icona si stringe lei sola, non la scritta accanto. */
+   un istante), e non tocca la barra in basso, che di transform non ne vuole (`BottomBarTest`). Un elemento in linea (un
+   link dentro a una riga di testo) ignora `scale`: non batte. Con «riduci movimento» niente. */
 @keyframes tap-beat {
   0%, 100% { scale: 1; }
   40% { scale: .8; }
@@ -16833,8 +16830,7 @@ label.error-page-menu {
 }
 @media (prefers-reduced-motion: no-preference) {
   .is-tapped-icon { animation: tap-beat .28s ease-in-out; }
-  .is-tapped,
-  .is-tapped-box { animation: tap-beat-soft .28s ease-in-out; }
+  .is-tapped { animation: tap-beat-soft .28s ease-in-out; }
 }
 
 /* La pagina di prova della vibrazione (`/js/haptic-test.html`, 29/09): provvisoria, si toglie quando la vibrazione va. */

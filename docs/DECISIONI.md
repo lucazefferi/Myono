@@ -24537,4 +24537,11 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   (barra in basso, fogli, menu, riquadri sopra i 260 punti). Misurato nel browser: freccia di «E un altro» 0,80 con scritta e
   riquadro fermi; scritta 0,90 con il riquadro 0,90 (l'icona dentro la scritta si porta dietro la scala del suo comando);
   X 0,80; stella del coach 0,80 con la tessera ferma; scritta del coach 0,90 con la tessera 0,90.
+- **Mai un riquadro** (Luca, 29/09: *«animazioni battito togliere dai box e lasciale solo su icone singole e scritte»*): il
+  battito resta sull'icona (20%, e da sola quando è toccata lei) e sulla scritta - il comando - (10%); **la carta o la tessera che
+  li contiene non si muove più**. Tolti dal codice `boxAround`, `NOT_A_BOX`, `MAX_BOX_HEIGHT` (il tetto dei 260 punti non serve
+  più: non c'è un riquadro da tenere fermo) e la classe `is-tapped-box`. Restano il menu laterale che non si muove (`NEVER_MOVES`)
+  e la barra in basso, che di transform non ne vuole. È la fine di una serie: rotazione di 15 gradi, poi di 7,5, poi anche del
+  riquadro, poi il tetto d'altezza, poi il battito del riquadro - ognuna correggeva il difetto della precedente (un riquadro che
+  gira o si stringe si vede uscire dallo schermo o sovrapporsi).
 

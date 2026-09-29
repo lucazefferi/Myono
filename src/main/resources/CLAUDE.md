@@ -24,12 +24,11 @@ stesso fianco, da due (erano quattro, e le caselle tre). Un riquadro nuovo si sc
 ha finito; una classe nuova che disegna una scatola per conto suo e' una superficie che il resto
 dell'applicazione non ha.
 
-**Ogni comando che si preme risponde al tocco con un piccolo battito** (Luca, 29/09, al posto di una rotazione): **toccata
-un'icona si stringe lei sola, del 20%** (`is-tapped-icon`, `tap-beat`; anche un comando tutto icona); **una scritta o una riga si
-stringono del 10%, e con loro il primo antenato con un'ombra** (`is-tapped`, `is-tapped-box`, `tap-beat-soft`), sulla proprieta' `scale`,
-mai `transform`: il chevron delle pieghe ha gia' il suo. Le classi le mette `app.js` al `pointerdown`. **La barra in basso, i fogli e la pagina non sono mai il riquadro che batte,
-e nemmeno un riquadro piu' alto di 260 punti: li' batte solo il comando. Le voci del menu laterale e il suo pannello non si
-muovono mai (`NEVER_MOVES`).** Dove il telefono lo sa fare c'e' una vibrazione (Capacitor solo se `isPluginAvailable`,
+**Ogni comando che si preme risponde al tocco con un piccolo battito, e mai un riquadro** (Luca, 29/09, al posto di una
+rotazione): **toccata un'icona si stringe lei sola, del 20%** (`is-tapped-icon`, `tap-beat`; anche un comando tutto icona); **una
+scritta - il comando - del 10%** (`is-tapped`, `tap-beat-soft`), sulla proprieta' `scale`, mai `transform`: il chevron delle pieghe ha
+gia' il suo. La carta o la tessera che contiene il comando sta ferma. Le voci del menu laterale e il suo pannello non si muovono mai
+(`NEVER_MOVES`). Le classi le mette `app.js` al `pointerdown`. Dove il telefono lo sa fare c'e' una vibrazione (Capacitor solo se `isPluginAvailable`,
 `navigator.vibrate` su Android, su iOS il tick di un `<input switch>`, non verificato senza un telefono). Un ascolto solo sul
 documento, mai un gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno gia'. Con «riduci movimento»
 niente. Un comando nuovo e' coperto se e' un `button`, un `.btn`, un `summary`, uno dei segni o una riga che apre

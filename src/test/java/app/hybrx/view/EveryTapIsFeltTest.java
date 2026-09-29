@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Ogni comando che si preme fa un piccolo battito - si stringe all'80% e torna intero - e con lui il riquadro che lo
- * contiene; e dove il telefono lo sa fare c'e' una vibrazione leggerissima (Luca, 29/09: <i>«sostituisci la rotazione degli
- * elementi cliccabili con un piccolo battito tipo contrazione (diminuzione delle proporzioni del 20% e torno a proporzioni
- * originali)»</i>; prima ruotavano). Una regola per tutta l'applicazione: un ascolto solo sul documento, e un foglio di
- * stile solo.
+ * Ogni comando che si preme fa un piccolo battito: un'icona si stringe del 20% (toccata lei, lei sola), una scritta del 10%;
+ * **mai un riquadro** (Luca, 29/09: <i>«sostituisci la rotazione degli elementi cliccabili con un piccolo battito tipo
+ * contrazione»</i>, poi <i>«togliere dai box e lasciale solo su icone singole e scritte»</i>); e dove il telefono lo sa
+ * fare c'e' una vibrazione leggerissima. Una regola per tutta l'applicazione: un ascolto solo sul documento, e un
+ * foglio di stile solo.
  *
  * <p>Non si puo' provare qui che il telefono vibri, ne' che il battito «si veda»: si provano le cose che, tolte, spengono
  * la regola senza rompere niente - la classe che nessuno mette, il battito scritto su {@code transform} (raddrizzerebbe il
@@ -62,7 +62,8 @@ class EveryTapIsFeltTest {
         assertThat(guard).as("l'animazione sta dentro alla guardia").isPositive();
         String block = css.substring(guard, css.indexOf("\n}", guard));
         assertThat(block).contains(".is-tapped-icon { animation: tap-beat ")
-                .contains(".is-tapped,").contains(".is-tapped-box { animation: tap-beat-soft ");
+                .contains(".is-tapped { animation: tap-beat-soft ");
+        assertThat(css).as("mai un riquadro: la classe del riquadro non c'e' piu'").doesNotContain("is-tapped-box");
         assertThat(css.replaceAll("(?s)@media \\(prefers-reduced-motion: no-preference\\) \\{.*?\\n\\}", ""))
                 .as("fuori dalla guardia nessuno anima niente").doesNotContain("animation: tap-beat");
     }
@@ -71,20 +72,20 @@ class EveryTapIsFeltTest {
     @DisplayName("lo script mette le classi al pointerdown, le toglie a fine animazione e vibra sul click")
     void theScriptDoesItOnce() throws IOException {
         String js = js();
-        assertThat(js).contains("addEventListener('pointerdown'").contains("'is-tapped'").contains("'is-tapped-box'")
+        assertThat(js).contains("addEventListener('pointerdown'").contains("'is-tapped'")
                 .contains("event.animationName === 'tap-beat'").contains("event.animationName === 'tap-beat-soft'")
                 .contains("addEventListener('click'");
         assertThat(js).as("toccata l'icona si stringe lei sola, del 20%: non la scritta accanto ne' il riquadro")
                 .contains("var ICON = 'svg, .ico,").contains("restart(icon, 'is-tapped-icon');")
-                .contains("if (icon && el.contains(icon))").contains("if (isIconControl(el))");
+                .contains("if (icon && el.contains(icon))").contains("if (isIconControl(el))")
+                .contains("function isIconControl(el)");
         assertThat(js).as("niente resta a meta': un timer di sicurezza e la pagina che torna dalla cache")
                 .contains("var SAFETY_MS = 800;").contains("addEventListener('pageshow'");
         assertThat(js).as("le voci del menu laterale non battono, e nemmeno il pannello che le contiene")
                 .contains("var NEVER_MOVES = '.menu-panel';").contains("el.closest(NEVER_MOVES)");
-        assertThat(js).as("un riquadro molto grande non batte: solo il comando (la carta «Ultima sessione» intera)")
-                .contains("var MAX_BOX_HEIGHT = 260;").contains("getBoundingClientRect().height > MAX_BOX_HEIGHT ? null : node");
-        assertThat(js).as("la barra in basso non e' mai un riquadro che batte: di transform non ne vuole")
-                .contains("var NOT_A_BOX = '.bottom-bar,").contains("dialog");
+        assertThat(js).as("mai un riquadro: ne' la carta ne' la tessera che contiene il comando")
+                .doesNotContain("boxAround").doesNotContain("is-tapped-box").doesNotContain("MAX_BOX_HEIGHT")
+                .doesNotContain("NOT_A_BOX");
         assertThat(js).as("in ordine: Capacitor (solo se c'e' davvero), Android, iPhone")
                 .contains("cap.isPluginAvailable('Haptics')").contains("navigator.vibrate(8)").contains("iosTick()")
                 .contains("done.catch(iosTick)");
