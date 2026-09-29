@@ -1339,10 +1339,9 @@ foglio della serie, non è portata (D3).
 
 **In lista dopo il ridisegno del tracker (4b)**: le domande del taglio, con il default preso senza
 fermarsi, il perché e il «se non si fa».
-- **D1, la testata ferma mentre si scorre** (Davide), come nel mock 11. Non ferma: con la pillola del
-  recupero e la barra sarebbero tre oggetti fermi - *«non mi piace molto che si sovrappongono timer e
-  chiudi allenamento»* - e a 360 punti la testata del mock è alta 150 su 640 utili. *Se non si fa:* il
-  tempo e le serie fatte si vedono tornando in cima, come prima.
+- **D1, la testata ferma mentre si scorre** (Davide), come nel mock 11. **Fatta il 29/09**, chiesta da
+  Luca: ferma sotto la barra mentre l'allenamento corre, bassa (160 punti), senza «Quando si è svolto»
+  (DECISIONI 2026-09-29 (18)). La pillola del recupero sta in basso, lontana.
 - **D2, «Termina» fermo in basso e il recupero dentro all'esercizio** (Davide), come nel mock 11. No:
   *«sposta fine allenamento o termina in alto»* e *«altrimenti devo vedere timer sopra, scomodo»*; e un
   recupero dentro alla carta si azzererebbe a ogni spunta (la carta si scambia). *Se non si fa:* resta

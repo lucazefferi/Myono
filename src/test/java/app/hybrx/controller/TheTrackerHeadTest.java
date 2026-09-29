@@ -101,9 +101,8 @@ class TheTrackerHeadTest {
             String page = pages.with(workout).open(workout.id()).page().replaceAll("(?s)<!--.*?-->", "");
             assertThat(page).doesNotContainPattern(apostrophe);
         }
-        WorkoutSessionView running = TrackerPages.inCorso();
-        assertThat(head(pages.with(running).open(running.id()).page()))
-                .contains("È la durata che verrà registrata");
+        // «È la durata che verrà registrata» era la riga sotto il tempo mentre corre, e non c'e' piu'
+        // (29/09, la carta bassa: TheRunningHeadStaysInViewTest). Resta la guardia sulla forma.
         assertThat(apostrophe.matcher("E' la durata che verra' registrata").find()).as("la guardia la vede").isTrue();
     }
 
@@ -273,7 +272,10 @@ class TheTrackerHeadTest {
         while (rule.find()) {
             for (String one : rule.group(1).split(",")) {
                 String selector = one.strip().replaceAll("\\s+", " ");
-                if (!SHARED.matcher(selector).find() || selector.startsWith(".session-top ")) {
+                // Sotto .session-top anche con uno stato suo: «.session-top.is-running .session-live»
+                // e' la carta dell'allenamento in corso (29/09), non la home.
+                if (!SHARED.matcher(selector).find() || selector.startsWith(".session-top ")
+                        || selector.matches("^\\.session-top\\.[\\w-]+ .*")) {
                     continue;
                 }
                 // Una di oggi va bene una volta: la seconda regola con lo stesso selettore nudo e'

@@ -56,7 +56,14 @@
       (fragments/running-workout.html): le regole nuove stanno sotto .session-top, e
       TheTrackerHeadTest tiene la guardia.
     */-->
-    <div class="card session-top">
+    <!--/*
+      MENTRE CORRE E' FERMA IN CIMA, e piu' bassa (29/09, Luca, con la carta cerchiata): «togli "quando si
+      è svolto", non ci interessa, lo so che la sto facendo; condensa verticalmente la card e rendila fissa
+      in alto così che scorrendo gli esercizi ho sempre sott'occhio il timer generale e il tasto per
+      terminare». Era ferma di proposito NO (DA-FARE §23, D1: tre cose ferme sullo schermo); adesso e'
+      chiesta, e la pillola del recupero sta in basso, lontana. A seduta finita e' la testata di sempre.
+    */-->
+    <div class="card session-top" th:classappend="${workout.isFinished()} ? '' : 'is-running'">
         <p class="session-live" th:classappend="${workout.isFinished()} ? 'is-finished' : ''">
             <span class="session-live-dot" aria-hidden="true" th:unless="${workout.isFinished()}"></span>
             <span class="session-live-mark" aria-hidden="true" th:if="${workout.isFinished()}">&#10003;</span>
@@ -72,8 +79,8 @@
           Che cosa conta, esattamente: il tempo fra l'inizio della sessione e adesso - cioe' la stessa
           sottrazione che al termine diventa la durata registrata. Non e' un cronometro a parte che
           potrebbe dire una cosa diversa da quella che finisce nello storico: e' quella cifra, in
-          anticipo. Percio' se l'atleta corregge l'ora di inizio qui sotto, il contatore si sposta con
-          lei, ed e' giusto cosi' - sta mostrando la durata che si sta per registrare.
+          anticipo. Percio' se l'atleta corregge l'ora di inizio (nella carta «La seduta», mentre
+          corre), il contatore si sposta con lei, ed e' giusto cosi' - sta mostrando la durata che si sta per registrare.
 
           Su una sessione finita non conta piu': mostra la durata definitiva e si ferma, con sotto
           "Durata". Un numero che cresce a scheda chiusa sarebbe una cifra su quanto e' rimasta aperta la
@@ -97,12 +104,11 @@
             <span class="session-counter-time" data-session-clock
                   th:text="${workout.elapsedLabel()}">0:00:00</span>
             <th:block th:replace="~{fragments/workout-tracker :: setsCounter(false)}"></th:block>
-            <span class="session-counter-hint">
+            <!--/* Mentre corre la riga non c'e', a meno che la durata non sia scritta: «Da quando hai
+                 iniziato» se n'e' andata con la carta bassa (29/09), e una riga vuota era altezza. */-->
+            <span class="session-counter-hint"
+                  th:if="${workout.isFinished() or workout.statedMinutes() != null}">
                 <span th:if="${workout.isFinished()}" th:text="#{session.counter.done}">Duration</span>
-                <span th:unless="${workout.isFinished() or workout.statedMinutes() != null}"
-                      th:text="#{session.counter.hint}">
-                    Since you opened this schedule. It is the duration that will be recorded.
-                </span>
                 <!--/* Con una durata scritta l'orologio non e' piu' la durata registrata, e la riga sopra
                      lo direbbe (S-080). */-->
                 <span th:if="${!workout.isFinished() and workout.statedMinutes() != null}"
@@ -132,7 +138,11 @@
              (whenOpen, typedWhen, typedMinutes: dal modello con lo script, dal flash senza). Tornava
              chiusa con il valore del database, e la frase sopra parlava di un campo che non si vedeva
              (26/09). */-->
-        <details class="session-when" th:attr="open=${whenOpen} ? 'open' : null">
+        <!--/* Nella carta in cima solo a seduta finita. Mentre corre sta nella carta «La seduta», in fondo:
+             «non ci interessa, lo so che la sto facendo» - ma dentro c'e' anche la durata di un
+             allenamento scritto dopo (S-080), e quella non si toglie. Un frammento solo per i due posti. */-->
+        <th:block th:if="${workout.isFinished()}">
+        <details th:fragment="sessionWhen" class="session-when" th:attr="open=${whenOpen} ? 'open' : null">
             <!--/* L'etichetta con il segno della piega in fondo alla riga, e la data sotto:
                  "metterei la data sotto e un simbolo espandi in fondo a destra della scritta quando
                  si e' svolto". Sulla stessa riga la data spingeva il segno fuori dallo schermo
@@ -182,6 +192,7 @@
                 For a workout you are writing up afterwards. Leave it empty and the clock decides.
             </p>
         </details>
+        </th:block>
         <!--/*
           ---------- i due comandi della seduta, sotto a "quando si e' svolto" ----------
 
@@ -426,7 +437,7 @@
     </form>
     <p class="muted session-add-hint" th:unless="${workout.isFinished()}"
        th:text="#{session.exercise.addHint}">
-        At the end you will be asked which of these to keep in the schedule.
+        It stays in this workout only, unless you tick «Keep for next workouts».
     </p>
 
     <!--/*
@@ -444,6 +455,11 @@
     */-->
     <div class="card">
         <h2 th:text="#{session.card.heading}">The session</h2>
+        <!--/* Quando si e' svolto e quanto e' durato, mentre la seduta e' aperta: scesi qui dalla carta in
+             cima, che ora e' ferma e deve restare bassa (29/09). */-->
+        <th:block th:unless="${workout.isFinished()}">
+            <details th:replace="~{fragments/workout-tracker :: sessionWhen}"></details>
+        </th:block>
         <!--/*
           The session note, on its own form.
 

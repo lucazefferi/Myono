@@ -225,6 +225,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (14) — L'attività scritta a mano ha i secondi: 54:40 non è 54:00
 - 2026-09-29 (15) — Un esercizio aggiunto in palestra ha «+ Aggiungi serie» e «Termina esercizio»
 - 2026-09-29 (17) — «+ Aggiungi serie» su ogni esercizio, e «Memorizza per prossime sedute» al posto della domanda di fine allenamento
+- 2026-09-29 (18) — La carta dell'allenamento in corso è bassa e ferma in cima
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24973,3 +24974,25 @@ nessuna serie fatta non entra; «Termina esercizio» resta solo sull'esercizio a
 per sbaglio (lasciata vuota non entra nella scheda). **Non verificato:** la migrazione su PostgreSQL (il banco delle IT non c'è in questo
 container: due `ADD COLUMN` con un default costante); sotto i 360 px la frase esce di una ventina di punti verso il bordo. Visto in Chromium
 con htmx 2 sulla carta resa dal template.
+
+## 2026-09-29 (18) — La carta dell'allenamento in corso è bassa e ferma in cima
+
+Luca, con la carta in cima al tracker cerchiata: *«togli "quando si è svolto", non ci interessa, lo so che la sto facendo; condensa
+verticalmente la card e rendila fissa in alto così che scorrendo gli esercizi ho sempre sott'occhio il timer generale e il tasto per
+terminare; se clicco termina deve chiedere conferma»*. **Prima:** alta circa 320 punti a 360, con «Quando si è svolto», la riga «Da
+quando hai iniziato» e i due comandi, e scorreva via con la pagina - di proposito (DA-FARE §23, D1: tre cose ferme sullo schermo).
+
+**Ora, mentre l'allenamento corre** (`.session-top.is-running`):
+- **Ferma sotto la barra in cima**, all'altezza che app.js misura (`--altezza-barra`, 69 senza script), dentro il tracker. Misurata in
+  Chromium: alta 160 punti, e scorrendo la sua cima resta a 69.
+- **Bassa:** l'occhiello e il nome su una riga, il tempo a 32 invece di 46, niente «Da quando hai iniziato» (tolta la chiave), i due
+  comandi alti 44.
+- **«Quando si è svolto» scende nella carta «La seduta»**, in fondo: dentro c'è anche la durata di un allenamento scritto dopo (S-080,
+  Davide), che non si toglie. Un frammento solo (`sessionWhen`) per i due posti. A seduta finita la testata è quella di prima, con la piega.
+- **«Termina» chiede conferma**: lo faceva già (`data-confirm`, il dialogo di casa); ripreso con un dito vero nel browser, il dialogo si
+  apre e non parte niente finché non si conferma.
+
+E la riga sotto «Aggiungi un esercizio», che diceva ancora *«alla fine ti chiederemo quali di questi tenere nella scheda»* dopo che quella
+domanda se n'era andata con (17): adesso dice che resta in questa seduta, a meno di spuntare «Memorizza per prossime sedute».
+**Non verificato su un telefono**, e nemmeno con la barra vera dell'app nativa, che ha sopra l'area della fotocamera: l'altezza la misura
+lo script apposta.

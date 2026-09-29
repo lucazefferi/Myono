@@ -5630,6 +5630,26 @@
 
 
 /* ---------------------------------------------------------------------------
+ * L'altezza della barra in cima, per quello che le si ferma sotto.
+ *
+ * La carta dell'allenamento in corso resta ferma sotto la barra mentre si scorrono gli esercizi
+ * (29/09, «rendila fissa in alto»), e deve fermarsi dove la barra finisce: che nel telefono ha sopra
+ * l'area della fotocamera, e cambia con il carattere e la larghezza. Misurata qui e scritta in
+ * --altezza-barra; il foglio di stile ha 69 per quando lo script non c'e'.
+ * ------------------------------------------------------------------------ */
+(function () {
+  var bar = document.querySelector('nav.top');
+  if (!bar) {
+    return;
+  }
+  function measure() {
+    document.documentElement.style.setProperty('--altezza-barra', bar.getBoundingClientRect().height + 'px');
+  }
+  measure();
+  window.addEventListener('resize', measure);
+})();
+
+/* ---------------------------------------------------------------------------
  * Il tocco si sente e si vede: un piccolo battito, e una vibrazione leggerissima.
  *
  * Luca, 29/09: prima una rotazione, poi «sostituisci la rotazione degli
@@ -5778,3 +5798,4 @@
     }
   }, true);
 })();
+
