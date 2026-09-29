@@ -55,6 +55,22 @@
       le conversioni si fanno in Java.
     */-->
     <header class="page-top page-top-hero">
+        <!--/* Il disegno astratto del mock (Luca, 29/09: «copia anche la card col nome e quel disegno astratto»): un'onda blu e
+             un angolo rosa, forme piene e non linee, in basso a destra e dietro al testo. Un <svg> nel markup e i colori nel foglio
+             (le classi wave-*): la CSP non vuole lo stile in linea, e cosi' i colori seguono la tavolozza e il tema. */-->
+        <svg class="page-top-wave" viewBox="0 0 250 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+                <linearGradient id="waveBlue" x1="0" y1="0" x2="1" y2="0.15">
+                    <stop class="wave-blue-0" offset="0"/><stop class="wave-blue-1" offset=".72"/>
+                </linearGradient>
+                <linearGradient id="wavePink" x1="1" y1="0" x2="0.25" y2="1">
+                    <stop class="wave-pink-0" offset="0"/><stop class="wave-pink-1" offset="1"/>
+                </linearGradient>
+            </defs>
+            <path class="wave-blue" d="M0 100V74C30 58 70 48 110 52c34 3 54 14 84 11 16-2 28-8 40-15l16 52z"/>
+            <path class="wave-pink" d="M250-10c-4 40-24 68-54 77-24 7-34 20-46 33h100z"/>
+            <path class="wave-edge" d="M250-10c-4 40-24 68-54 77-24 7-34 20-46 33"/>
+        </svg>
         <p class="greet-today" th:if="${todayLabel}" th:text="${todayLabel}">Sunday 13 September, 22:09</p>
         <h1 class="page-title" th:text="#{dashboard.greeting(${displayName})}">Hello.</h1>
     </header>

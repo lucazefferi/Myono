@@ -16877,43 +16877,42 @@ label.error-page-menu {
   isolation: isolate;
   margin: 4px 0 12px;
   padding: 14px 18px 16px;
-  border: 1px solid var(--frame);
+  /* Il filo passa dal blu al rosa dell'accento verso l'angolo in basso a destra, come nel mock: due sfondi, uno nel riquadro e uno
+     sotto il bordo trasparente. */
+  border: 1px solid transparent;
   border-radius: 16px;
   background:
-    radial-gradient(70% 140% at 100% 100%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 62%),
-    var(--surface-2);
+    linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
+    linear-gradient(150deg, var(--frame) 55%, var(--accent) 100%) border-box;
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
 .page-top-hero .greet-today { margin: 0 0 4px; }
 .page-top-hero .page-title { font-size: 28px; }
-/* L'onda: due archi che salgono da destra, uno celeste e uno nell'accento, con l'alone. Sono ellissi ritagliate dalla carta (overflow),
-   dietro al testo (z-index -1 dentro `isolation`): niente immagine, quindi niente da caricare e niente da tenere in pari con la
-   palette dell'atleta. */
-.page-top-hero::before,
-.page-top-hero::after {
-  content: "";
+/* Il disegno: un'onda blu e un angolo rosa, forme piene, ancorate in basso a destra e dietro al testo (z-index -1 dentro
+   `isolation`). I colori sono del foglio - la tavolozza e il tema li cambiano - e nessuno e' scritto a mano. */
+.page-top-wave {
+  --wave-blue: color-mix(in srgb, color-mix(in srgb, var(--accent-2-text) 88%, var(--accent)) 66%, var(--bg));
   position: absolute;
+  right: 0;
+  bottom: 0;
   z-index: -1;
-  border-radius: 50%;
+  width: 72%;
+  height: 100%;
   pointer-events: none;
 }
-.page-top-hero::before {
-  right: -36px;
-  bottom: -58px;
-  width: 260px;
-  height: 100px;
-  border-top: 2px solid color-mix(in srgb, var(--accent-2-text) 75%, transparent);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent-2-text) 22%, transparent), transparent 80%);
-  transform: rotate(-13deg);
-}
-.page-top-hero::after {
-  right: -78px;
-  bottom: -66px;
-  width: 300px;
-  height: 104px;
-  border-top: 2px solid var(--accent);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), transparent 72%);
-  transform: rotate(-8deg);
+/* Lo zero della sfumatura e' lo stesso blu, senza opacita': `transparent` e' un nero senza opacita', e nel tema chiaro l'onda
+   sfumava attraverso il grigio. */
+.wave-blue-0 { stop-color: var(--wave-blue); stop-opacity: 0; }
+.wave-blue-1 { stop-color: var(--wave-blue); }
+.wave-pink-0 { stop-color: color-mix(in srgb, var(--accent) 88%, var(--accent-2-text)); }
+.wave-pink-1 { stop-color: color-mix(in srgb, var(--accent) 46%, var(--bg)); }
+.wave-blue { fill: url(#waveBlue); }
+.wave-pink { fill: url(#wavePink); }
+.wave-edge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 45%, var(--accent-2-text));
+  stroke-width: 1.4;
+  opacity: .75;
 }
 .condition-card .gauge-hero .gauge-score { color: var(--accent-text); }
 

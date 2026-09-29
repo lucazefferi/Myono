@@ -24696,3 +24696,10 @@ con le loro informazioni e mantieni anello calorie. Modifica anche la bar centra
   condizione di `tiles-with-pair`, rovesciata): l'anello a 150 punti invece di 132, il punteggio a 38, le cifre delle due tessere a 26,
   le righe piccole a 12,5, l'anello delle calorie bruciate fino a 104. Le etichette non crescono: «Bruciate in allenamento» a 10,5 usciva
   dalla tessera, misurato a 390. Con uno dei due (o tutti e due) la carta è quella di prima.
+- **Il disegno astratto del saluto, copiato dal mock** (Luca, 29/09: *«copia anche la card col nome e quel disegno astratto sopra»*). La
+  prima stesura erano due archi a linea; il mock ha forme piene: un'onda blu che sale da sinistra e un angolo rosa nell'angolo in basso a
+  destra, con il bordo lavanda fra i due, e il filo della carta che passa dal blu al rosa verso quell'angolo. Ora è un `<svg>` nel
+  markup della testata (`page-top-wave`, forme che riempiono il riquadro, `preserveAspectRatio="none"`), con i colori nel foglio: la CSP
+  non vuole lo stile in linea, e così seguono tavolozza e tema. Nessun colore scritto a mano (`TheHomeRowsFollowThePaletteTest`).
+  **Non fatto:** nel tema chiaro l'onda blu ha il bordo sinistro visibile (una riga verticale a un terzo della carta) e il celeste è
+  spento; da sistemare se il chiaro conta.
