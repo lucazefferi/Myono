@@ -24508,4 +24508,14 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   pagina cambia a metà quell'evento non arriva. Ora si tolgono anche dopo 800 ms (`SAFETY_MS`) e a ogni `pageshow`, cioè quando
   una pagina torna dalla cache. La causa del menu che gira è un'altra, ed è già sistemata in 383bb51 (`NEVER_ROTATES`): questa
   sono le cinture in più. **Entrambe sono ancora solo sul ramo, non su `main`.**
+- **Il battito al posto della rotazione** (Luca, 29/09: *«sostituisci la rotazione degli elementi cliccabili con un piccolo
+  battito tipo contrazione (diminuzione delle proporzioni del 20% e torno a proporzioni originali)»*): ogni voce sopra su
+  rotazione, gradi, riquadro che gira, tetto d'altezza e menu è **superata nell'effetto e conservata nelle regole**. Ora il
+  comando toccato e il riquadro più vicino con un'ombra si stringono all'80% (`scale: .8`) e tornano interi in 0,28 s
+  (`@keyframes tap-beat`; misurato nel browser: minimo 0,80 e ritorno a nessuna scala, classi tolte). Restano tali e quali le
+  regole di *chi*: la barra in basso, i fogli e la pagina non sono mai il riquadro; un riquadro più alto di 260 punti non batte
+  (solo il comando); il menu laterale non si muove (`NEVER_MOVES`, era `NEVER_ROTATES`); le classi si tolgono anche dopo 800 ms e
+  al `pageshow`; con «riduci movimento» niente. La proprietà è `scale` e non `transform`, per lo stesso motivo di `rotate`: si
+  compone col chevron delle pieghe. **Da guardare col dito**: un riquadro che si stringe del 20% è un movimento più grande di
+  una rotazione di 7,5 gradi su una tessera larga - se pesa, si tiene il battito sul solo comando.
 

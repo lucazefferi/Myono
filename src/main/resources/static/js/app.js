@@ -5618,30 +5618,24 @@
 
 
 /* ---------------------------------------------------------------------------
- * Il tocco si sente e si vede: il comando ruota, e con lui il riquadro che lo contiene; e c'e' una vibrazione.
+ * Il tocco si sente e si vede: un piccolo battito, e una vibrazione leggerissima.
  *
- * Luca, 29/09: «quando l'utente clicca qualsiasi bottone o icona interagibile [...] ruotare di 15 gradi in senso
- * orario e 15 antiorario due volte di fila», poi «QUALSIASI sezione interagibile deve ruotare e deve ruotare anche il
- * box/riquadro che la contiene, anche sovrapponendosi momentaneamente alle altre, tanto poi torna a posto», e «e'
- * possibile un feedback aptico?» Una regola per tutta l'applicazione, quindi UN ascolto sul documento e non un gancio
- * per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno da subito.
+ * Luca, 29/09: prima «l'icona ruota di 15 gradi due volte, e ruota anche il riquadro»; poi «sostituisci la rotazione degli
+ * elementi cliccabili con un piccolo battito tipo contrazione (diminuzione delle proporzioni del 20% e torno a proporzioni
+ * originali)». Una regola per tutta l'applicazione, quindi UN ascolto sul documento e non un gancio per bottone: gli
+ * elementi che arrivano con uno scambio HTMX ce l'hanno da subito.
  *
- *  - I GRADI: 15 per un'icona (un comando senza testo o non piu' grande di 64 punti), 7,5 per una scritta e per ogni
- *    riquadro (`is-tapped-soft` sul comando, `is-tapped-box` sempre): «elementi piu' grandi come scritte e box devono
- *    ruotare di 7,5 gradi a destra e a sinistra, mentre le icone vanno bene 15».
- *  - LA ROTAZIONE parte al `pointerdown`, non al click: al rilascio un collegamento sta gia' cambiando pagina. Due
- *    classi: `is-tapped` sul comando e `is-tapped-box` sul riquadro piu' vicino che ha un'ombra (cioe' che si disegna
- *    come una tessera): il foglio di stile le anima, e si tolgono da sole a fine animazione. Un riquadro che ruota si
- *    sovrappone ai vicini, quindi sale sopra (`is-tapped-static` gli da' un `position` se non ne ha). Non ruotano mai
- *    la barra in basso (di transform non ne vuole), i fogli, la pagina, un riquadro piu' alto di `MAX_BOX_HEIGHT`
- *    (li' ruota solo la scritta, cioe' il comando), e niente di quello che sta nel menu laterale (`NEVER_ROTATES`):
- *    il pannello girato usciva a destra dallo schermo. La vibrazione c'e' anche li'.
+ *  - IL BATTITO parte al `pointerdown`, non al click: al rilascio un collegamento sta gia' cambiando pagina. Due classi:
+ *    `is-tapped` sul comando e `is-tapped-box` sul riquadro piu' vicino che ha un'ombra (cioe' che si disegna come
+ *    tessera): il foglio di stile le anima (`scale` a 0,8 e ritorno), e si tolgono da sole a fine animazione - o dopo
+ *    `SAFETY_MS` se quell'evento non arriva, e a ogni `pageshow`. Non battono mai la barra in basso, i fogli, la pagina,
+ *    un riquadro piu' alto di `MAX_BOX_HEIGHT` (li' batte solo il comando), e niente di quello che sta nel menu
+ *    laterale (`NEVER_MOVES`). La vibrazione c'e' anche li'.
  *  - LA VIBRAZIONE, in ordine: il plugin Haptics di Capacitor, SOLO se l'app nativa lo porta davvero
- *    (`isPluginAvailable`: un ponte che risponde a qualunque nome e non fa niente ci si e' preso il tocco, senza che
- *    il tick di iPhone provasse mai); `navigator.vibrate` (Android); e su iPhone, dove quella API non esiste, il tick
- *    di un `<input type="checkbox" switch>` (iOS 17.4+) come fa la libreria ios-haptics. Se il plugin fallisce si
- *    passa al tick. Va sul `click` e non sul `pointerdown`: uno script puo' far scattare l'interruttore solo dentro a
- *    un gesto dell'utente.
+ *    (`isPluginAvailable`); `navigator.vibrate` (Android); e su iPhone, dove quella API non esiste, il tick di un
+ *    `<input type="checkbox" switch>` (iOS 17.4+) come fa la libreria ios-haptics. Se il plugin fallisce si passa al
+ *    tick. Va sul `click` e non sul `pointerdown`: uno script puo' far scattare l'interruttore solo dentro a un gesto
+ *    dell'utente.
  *  - COSA E' UN COMANDO: i bottoni, i comandi a forma di bottone, i segni (+, x, condividi), le frecce, le pieghe
  *    (`summary`) e i fogli, le righe che aprono qualcosa; non i campi.
  * ------------------------------------------------------------------------ */
@@ -5652,9 +5646,8 @@
       + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.plan-new, a.running-workout, '
       + 'a.record-open, a.event-row-open';
   var NOT_A_BOX = '.bottom-bar, dialog, main, body, html, nav, header';
-  var NEVER_ROTATES = '.menu-panel';
-  var CLASSES = ['is-tapped', 'is-tapped-soft', 'is-tapped-box', 'is-tapped-static'];
-  var ICON_MAX = 64;
+  var NEVER_MOVES = '.menu-panel';
+  var CLASSES = ['is-tapped', 'is-tapped-box'];
   var MAX_BOX_HEIGHT = 260;
   var SAFETY_MS = 800;
   var MIN_GAP_MS = 60;
@@ -5669,7 +5662,8 @@
     return el;
   }
 
-  /* Il riquadro piu' vicino che si disegna come tessera: il primo antenato con un'ombra. */
+  /* Il riquadro piu' vicino che si disegna come tessera: il primo antenato con un'ombra. Uno molto grande non batte:
+     solo il comando (Luca, 29/09, con lo screenshot della carta «Ultima sessione» intera mossa dal tocco). */
   function boxAround(el) {
     var node = el.parentElement;
     for (var depth = 0; node && depth < 8; depth++, node = node.parentElement) {
@@ -5677,30 +5671,18 @@
         return null;
       }
       if (getComputedStyle(node).boxShadow !== 'none') {
-        /* Un riquadro molto grande non ruota: solo la scritta, cioe' il comando (Luca, 29/09, con lo screenshot della
-           carta «Ultima sessione» intera girata dal tocco su «Il giorno prima»). */
         return node.getBoundingClientRect().height > MAX_BOX_HEIGHT ? null : node;
       }
     }
     return null;
   }
 
-  /* Un'icona ruota di 15 gradi; una scritta o un riquadro, che sono piu' grandi, di 7,5 (Luca, 29/09). E' un'icona il
-     comando senza testo, o non piu' grande di un dito (ICON_MAX): una freccia, un segno, la barra in basso. */
-  function isIcon(el) {
-    if (el.matches('.bottom-bar a, .mic-fab')) {
-      return true;
-    }
-    var box = el.getBoundingClientRect();
-    return el.textContent.trim() === '' || (box.width <= ICON_MAX && box.height <= ICON_MAX);
-  }
-
-  function restart(el, classes) {
+  function restart(el, name) {
     el.classList.remove.apply(el.classList, CLASSES);
     void el.offsetWidth;
-    el.classList.add.apply(el.classList, classes);
-    /* Se `animationend` non arriva mai - la pagina cambia a meta', o torna dalla cache col riquadro ancora girato (il
-       pannello del menu rimasto storto, screenshot di Luca, 29/09) - le classi si tolgono comunque. */
+    el.classList.add(name);
+    /* Se `animationend` non arriva mai - la pagina cambia a meta', o torna dalla cache con un riquadro ancora a meta'
+       dell'animazione - le classi si tolgono comunque. */
     setTimeout(function () {
       el.classList.remove.apply(el.classList, CLASSES);
     }, SAFETY_MS);
@@ -5711,19 +5693,17 @@
       return;
     }
     var el = tappable(event);
-    /* Le voci del menu laterale non ruotano, ne' il pannello: girato, usciva dallo schermo a destra (Luca, 29/09). */
-    if (!el || el.closest(NEVER_ROTATES)) {
+    if (!el || el.closest(NEVER_MOVES)) {
       return;
     }
-    restart(el, isIcon(el) ? ['is-tapped'] : ['is-tapped', 'is-tapped-soft']);
+    restart(el, 'is-tapped');
     var box = boxAround(el);
     if (box) {
-      var raise = getComputedStyle(box).position === 'static' ? ['is-tapped-box', 'is-tapped-static'] : ['is-tapped-box'];
-      restart(box, raise);  /* il riquadro e' sempre «grande»: 7,5 gradi */
+      restart(box, 'is-tapped-box');
     }
   }, { passive: true });
 
-  /* Tornando a una pagina dalla cache (indietro, o il gesto del bordo) niente resta girato. */
+  /* Tornando a una pagina dalla cache (indietro, o il gesto del bordo) niente resta a meta'. */
   window.addEventListener('pageshow', function () {
     document.querySelectorAll('.is-tapped, .is-tapped-box').forEach(function (el) {
       el.classList.remove.apply(el.classList, CLASSES);
@@ -5732,7 +5712,7 @@
 
   /* Ognuno si toglie le sue classi quando la sua animazione finisce. */
   document.addEventListener('animationend', function (event) {
-    if (event.animationName === 'tap-rotate' && event.target.classList) {
+    if (event.animationName === 'tap-beat' && event.target.classList) {
       event.target.classList.remove.apply(event.target.classList, CLASSES);
     }
   }, true);

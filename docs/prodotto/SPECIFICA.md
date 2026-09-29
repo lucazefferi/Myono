@@ -1103,10 +1103,11 @@ informativo senza vendor lock-in.
 > testata con le calorie, le quattro barre in due colonne con la percentuale, «Registra un pasto» e il parere del coach
 > affiancati, i pasti di oggi, e le due righe dei sette giorni e degli obiettivi - sulla home e su `/diet`
 > (`docs/DECISIONI.md`, 2026-09-29 (4)). Sostituisce «tutto dentro box nutrizione» del 28/09.
-> **[v4.55] (2026-09-29)** **Ogni bottone e icona che si preme risponde al tocco**: il comando ruota (15 gradi un'icona, 7,5 una scritta) in un senso
-> e nell'altro, due volte, e con lui il riquadro che lo contiene (sovrapponendosi un istante ai vicini), e, sui telefoni che lo permettono (Android; iPhone con iOS 17.4 o più, non ancora verificato), una vibrazione
-> leggerissima. Non c'è un interruttore. Con «riduci movimento» attivo nel telefono l'animazione non parte
-> (`docs/DECISIONI.md`, 2026-09-29 (5)).
+> **[v4.55] (2026-09-29)** **Ogni bottone e icona che si preme risponde al tocco**: il comando, e il riquadro che lo contiene,
+> fanno un piccolo battito - si stringono del 20% e tornano interi - e, sui telefoni che lo permettono (Android; iPhone con iOS
+> 17.4 o più, non ancora verificato), una vibrazione leggerissima. Il menu laterale non si muove. Non c'è un interruttore. Con
+> «riduci movimento» attivo nel telefono l'animazione non parte (`docs/DECISIONI.md`, 2026-09-29 (5)). *Era una rotazione di 15
+> gradi, poi di 7,5: sostituita dal battito lo stesso giorno.*
 > **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno": la settimana è a sette colonne dal
 > 21/09. E l'agenda è la schermata 03 del mock mobile: gli elenchi sono righe (gli allenamenti
 > registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Hybrx», le sedute fuori

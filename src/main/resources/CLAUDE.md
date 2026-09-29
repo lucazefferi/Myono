@@ -24,16 +24,16 @@ stesso fianco, da due (erano quattro, e le caselle tre). Un riquadro nuovo si sc
 ha finito; una classe nuova che disegna una scatola per conto suo e' una superficie che il resto
 dell'applicazione non ha.
 
-**Ogni comando che si preme risponde al tocco, e con lui il riquadro che lo contiene** (Luca, 29/09): il comando e il
-primo antenato con un'ombra ruotano orario e antiorario, due volte di fila, **15 gradi un'icona e 7,5 una scritta o un riquadro** (`@keyframes tap-rotate`, e `tap-rotate-soft` sulla
-proprieta' `rotate`, mai `transform`: il chevron delle pieghe ha gia' il suo; le classi `is-tapped` e `is-tapped-box` le
-mette `app.js` al `pointerdown`), sovrapponendosi un istante ai vicini. **La barra in basso, i fogli e la pagina non sono
-mai il riquadro che ruota, e nemmeno un riquadro piu' alto di 260 punti: li' ruota solo la scritta. Le voci del menu
-laterale e il suo pannello non ruotano mai (`NEVER_ROTATES`).** Dove il telefono lo sa fare c'e' una vibrazione (Capacitor solo se `isPluginAvailable`,
-`navigator.vibrate` su Android, su iOS il tick di un `<input switch>`, non verificato senza un telefono). Un ascolto solo
-sul documento, mai un gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno gia'. Con «riduci
-movimento» niente. Un comando nuovo e' coperto se e' un `button`, un `.btn`, un `summary`, uno dei segni o una riga che
-apre (`a.record-open`). `EveryTapIsFeltTest`.
+**Ogni comando che si preme risponde al tocco con un piccolo battito, e con lui il riquadro che lo contiene** (Luca, 29/09,
+al posto di una rotazione): il comando e il primo antenato con un'ombra si stringono all'80% e tornano interi
+(`@keyframes tap-beat` sulla proprieta' `scale`, mai `transform`: il chevron delle pieghe ha gia' il suo; le classi `is-tapped` e
+`is-tapped-box` le mette `app.js` al `pointerdown`). **La barra in basso, i fogli e la pagina non sono mai il riquadro che batte,
+e nemmeno un riquadro piu' alto di 260 punti: li' batte solo il comando. Le voci del menu laterale e il suo pannello non si
+muovono mai (`NEVER_MOVES`).** Dove il telefono lo sa fare c'e' una vibrazione (Capacitor solo se `isPluginAvailable`,
+`navigator.vibrate` su Android, su iOS il tick di un `<input switch>`, non verificato senza un telefono). Un ascolto solo sul
+documento, mai un gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno gia'. Con «riduci movimento»
+niente. Un comando nuovo e' coperto se e' un `button`, un `.btn`, un `summary`, uno dei segni o una riga che apre
+(`a.record-open`). `EveryTapIsFeltTest`.
 **Il fianco dei bottoni e' da due pixel dal 28/09**, come quello dei riquadri (`--button-edge`, in tutti e due i temi): li
 distinguono la faccia bombata e il taglio, non lo spessore; le frasi «quattro pixel» qui sopra sono la storia, non la regola.
 

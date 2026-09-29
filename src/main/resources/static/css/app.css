@@ -16810,39 +16810,24 @@ label.error-page-menu {
 
 
 /* ---------- IL TOCCO SI VEDE (Luca, 29/09) ----------
-   «Qualsiasi sezione interagibile deve ruotare e deve ruotare anche il box/riquadro che la contiene, anche
-   sovrapponendosi momentaneamente alle altre, tanto poi torna a posto»: il comando toccato (`is-tapped`) e il riquadro
-   piu' vicino che lo contiene (`is-tapped-box`) fanno orario, antiorario, orario, antiorario, in mezzo secondo, e tornano
-   dritti: 15 gradi un'icona, 7,5 una scritta o un riquadro. Le classi le mette `app.js` al `pointerdown` e le toglie a fine animazione.
-   LA PROPRIETA' `rotate`, non `transform`: e' indipendente, si compone con il `transform` che un elemento ha gia' (il
+   «Sostituisci la rotazione degli elementi cliccabili con un piccolo battito tipo contrazione (diminuzione delle
+   proporzioni del 20% e torno a proporzioni originali)»: il comando toccato (`is-tapped`) e il riquadro piu' vicino che
+   lo contiene (`is-tapped-box`) si stringono all'80% e tornano interi, in un quarto di secondo. Le classi le mette
+   `app.js` al `pointerdown` e le toglie a fine animazione. Era una rotazione di 15 gradi due volte per verso, poi di 7,5
+   per le cose grandi: girati, i riquadri uscivano dallo schermo e si sovrapponevano ai vicini.
+   LA PROPRIETA' `scale`, non `transform`: e' indipendente, si compone con il `transform` che un elemento ha gia' (il
    chevron delle pieghe ruota di 180 gradi per dire aperto/chiuso, e una animazione su `transform` lo raddrizzerebbe per
-   mezzo secondo), e non tocca la barra in basso, che di transform non ne vuole (`BottomBarTest`): la barra non e' mai un
-   riquadro che ruota (`app.js`), i suoi comandi si'.
-   Un riquadro che ruota sale sopra ai vicini (`z-index`), con un `position: relative` solo se non ne ha uno suo
-   (`is-tapped-static`, scritto da `app.js`: un elemento assoluto o fisso non deve cambiare). Un collegamento dentro a una
-   riga di testo non ruota (un elemento in linea ignora `rotate`). */
-@keyframes tap-rotate {
-  0%, 100% { rotate: 0deg; }
-  12.5% { rotate: 15deg; }
-  37.5% { rotate: -15deg; }
-  62.5% { rotate: 15deg; }
-  87.5% { rotate: -15deg; }
-}
-/* Gli elementi piu' grandi - una scritta, un riquadro - ruotano della meta': 7,5 gradi (Luca, 29/09). */
-@keyframes tap-rotate-soft {
-  0%, 100% { rotate: 0deg; }
-  12.5% { rotate: 7.5deg; }
-  37.5% { rotate: -7.5deg; }
-  62.5% { rotate: 7.5deg; }
-  87.5% { rotate: -7.5deg; }
+   un istante), e non tocca la barra in basso, che di transform non ne vuole (`BottomBarTest`): la barra non e' mai un
+   riquadro che batte (`app.js`), i suoi comandi si'. Un elemento in linea (un link dentro a una riga di testo) ignora
+   `scale`: non batte. Con «riduci movimento» niente. */
+@keyframes tap-beat {
+  0%, 100% { scale: 1; }
+  40% { scale: .8; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .is-tapped { animation: tap-rotate .5s ease-in-out; }
-  .is-tapped-soft,
-  .is-tapped-box { animation: tap-rotate-soft .5s ease-in-out; }
+  .is-tapped,
+  .is-tapped-box { animation: tap-beat .28s ease-in-out; }
 }
-.is-tapped-box { z-index: 4; }
-.is-tapped-box.is-tapped-static { position: relative; }
 
 /* La pagina di prova della vibrazione (`/js/haptic-test.html`, 29/09): provvisoria, si toglie quando la vibrazione va. */
 .haptic-test-buttons { display: grid; gap: 10px; margin: 14px 0; }
