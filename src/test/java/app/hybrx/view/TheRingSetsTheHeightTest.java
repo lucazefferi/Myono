@@ -1,0 +1,71 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.dto.DailyCheckInForm;
+import app.hybrx.dto.DailyCheckInView;
+
+/**
+ * <b>Nella carta «Oggi» l'altezza la decide il riquadro dell'anello</b> (Luca, 30/09, con le fotografie di due home: <i>«c'è
+ * troppo spazio vuoto [...] estendile verticalmente per quadrare con box del cerchio (rimetti collegamento al check-in sotto al
+ * cerchio) [...] se ci sono sonno e passi comprimi verticalmente le altre due e facci rientrare le card sonno e passi senza
+ * modificare dimensione del box del cerchio»</i>). La fila era alta quanto la colonna dei numeri, e sotto lo stato dell'anello
+ * restava un vuoto; con il check-up fatto la pastiglia spariva e il vuoto cresceva.
+ *
+ * <p>Le misure le ha prese Chromium alle due larghezze (360 e 390), con e senza passi e sonno: qui si tiene ferma la regola che le
+ * produce, perche' la cascata delle prove non sa valutare {@code container-type} ne' {@code :has}.
+ */
+class TheRingSetsTheHeightTest {
+
+    private static String css() throws Exception {
+        return Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+    }
+
+    @Test
+    @DisplayName("la colonna dei numeri non dice la sua altezza, e la ridice solo con una piega aperta")
+    void theNumbersTakeTheRingsHeight() throws Exception {
+        String css = css();
+        assertThat(css).contains(".condition-numbers { flex: 1 1 0; min-width: 0; container-type: size; }")
+                .contains(".condition-numbers:has(details[open]) { container-type: inline-size; }")
+                .contains(".condition-numbers .tiles > .tile-wide { align-self: stretch; }")
+                .as("una misura minima delle tessere allungherebbe di nuovo la fila oltre l'anello")
+                .doesNotContain(".condition-numbers .tiles > .tile-wide { min-height");
+    }
+
+    @Test
+    @DisplayName("passi e sonno restano affiancati anche a 360: una sotto l'altra schiacciavano le tessere grandi")
+    void stepsAndSleepSideBySide() throws Exception {
+        assertThat(css()).contains("grid-template-columns: 1fr 1fr;").doesNotContain("minmax(72px, 1fr)");
+    }
+
+    @Test
+    @DisplayName("il check-up fatto lascia la pastiglia, verde, verso /check-up; da fare apre il foglio")
+    void theCheckUpDoorStays() {
+        Map<String, Object> model = new HashMap<>();
+        model.put("checkInForm", new DailyCheckInForm());
+        String todo = TemplatePages.view("fragments/daily-check-in :: door", model);
+        assertThat(todo).contains("href=\"/check-up?compila=true\"").contains("checkin-dialog");
+
+        LocalDate today = LocalDate.of(2026, 9, 30);
+        model.put("dailyCheckIn", new DailyCheckInView(today, 4, 2, 2, 2, 4, Set.of(), null,
+                Instant.parse("2026-09-30T07:00:00Z")));
+        String done = TemplatePages.view("fragments/daily-check-in :: door", model);
+        assertThat(done).contains("class=\"checkin-door\"").contains("class=\"checkin-state is-done\"")
+                .contains("href=\"/check-up\"").contains("Check-up fatto")
+                .as("fatto, niente foglio e niente aggancio per lo script").doesNotContain("checkin-dialog")
+                .doesNotContain("data-checkin-open");
+    }
+}

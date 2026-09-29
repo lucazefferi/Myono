@@ -61,13 +61,13 @@ class TheHeroFillsTheRoomWithoutStepsTest {
     }
 
     @Test
-    @DisplayName("il foglio ingrandisce l'anello, le cifre e l'anello delle calorie, e lascia stare le etichette")
+    @DisplayName("il foglio ingrandisce le cifre e l'anello delle calorie, e lascia stare le etichette e l'anello grande")
     void theSheetGrowsTheFiguresNotTheLabels() throws Exception {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css).contains(".readiness-roomy .gauge-hero { width: min(150px, 40vw); height: min(150px, 40vw); }")
+        assertThat(css).as("l'anello e' grande uguale con e senza passi e sonno (30/09)").doesNotContain(".readiness-roomy .gauge-hero")
                 .contains(".readiness-roomy .condition-numbers .tile-value b { font-size: 26px; }")
-                .contains(".readiness-roomy .kcal-row { min-height: 84px; }")
+                .contains(".readiness-roomy .kcal-row { min-height: 72px; }")
                 .as("«Bruciate in allenamento» a 10,5 usciva dalla tessera").doesNotContain(".readiness-roomy .condition-numbers .tile-label");
     }
 

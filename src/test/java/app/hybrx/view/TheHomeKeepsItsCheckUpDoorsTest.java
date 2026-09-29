@@ -36,7 +36,7 @@ class TheHomeKeepsItsCheckUpDoorsTest {
     @DisplayName("la pastiglia e la riga di «Oggi»: collegamenti veri a ?compila, con la porta per lo script")
     void theTwoDoors() {
         String door = TemplatePages.view("fragments/daily-check-in :: door", home());
-        assertThat(door).startsWith("<div class=\"checkin-door\"");
+        assertThat(door.strip()).startsWith("<div class=\"checkin-door\"");
         assertThat(TemplatePages.element(door, "class=\"checkin-state\"")).startsWith("<a")
                 .contains("href=\"/check-up?compila=true\"").contains("data-checkin-open");
 

@@ -80,7 +80,7 @@ class DailyCheckInComponentTest {
      * dalla porta, e lo scambio d'indirizzo ({@code /check-up} o {@code /check-in}) sta nel foglio.
      */
     @Test
-    @DisplayName("home hides a saved check-up while the dedicated page keeps editing available")
+    @DisplayName("home keeps a green door to a saved check-up while the dedicated page keeps editing available")
     void homeAndDedicatedPageHaveDistinctFlows() throws IOException {
         String html = read(TEMPLATE).replaceAll("(?s)<!--.*?-->", "");
         String page = read(PAGE);
@@ -93,8 +93,9 @@ class DailyCheckInComponentTest {
                 .contains("th:fragment=\"card\"")
                 .doesNotContain("checkin-disclosure")
                 .contains("class=\"checkin-snapshot\"")
-                .as("le due porte della home, che spariscono a check-up fatto")
-                .containsPattern("th:fragment=\"door\"[^>]*th:if=\"\\$\\{dailyCheckIn == null}\"")
+                .as("la riga di «Oggi» sparisce a check-up fatto; la pastiglia resta, verde (30/09)")
+                .containsPattern("<th:block th:fragment=\"door\">\\s*<div class=\"checkin-door\"[^>]*th:if=\"\\$\\{dailyCheckIn == null}\"")
+                .containsPattern("<div class=\"checkin-door\" th:if=\"\\$\\{dailyCheckIn != null}\"")
                 .containsPattern("th:fragment=\"row\"[^>]*th:if=\"\\$\\{dailyCheckIn == null}\"")
                 .as("e il foglio scritto una volta, con lo scambio d'indirizzo dentro")
                 .contains("th:fragment=\"dialog\"")

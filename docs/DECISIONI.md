@@ -353,6 +353,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (22) — In «Allenamenti» niente carta fra la sezione e le tessere
 - 2026-09-29 (24) — Nessuna carta dentro una carta, in tutta l'applicazione
 - 2026-09-29 (25) — La data di una gara senza la scatola verde
+- 2026-09-30 (1) — Nella carta «Oggi» l'altezza la decide l'anello, e il check-up fatto resta sotto di lui
 
 ### Mobile e integrazioni
 
@@ -25102,3 +25103,29 @@ passo 3 (`.programme-recap`).
 titolo nell'accento («La data che fissi»), con sopra l'aria che dava il bordo (16 punti: senza, toccava le pastiglie). Il giorno resta
 obbligatorio (`required`), quindi saltarlo non è possibile comunque. `TheKindComesFirstThenTheDayTest` diceva il contrario e adesso dice
 questo. Visto in Chromium su un banco con le pastiglie e la data, non sul foglio intero né su un telefono.
+
+## 2026-09-30 (1) — Nella carta «Oggi» l'altezza la decide l'anello, e il check-up fatto resta sotto di lui
+
+Luca, con le fotografie di due home (Davide senza passi e sonno, Luca con): *«sistema le card in alto perché c'è troppo spazio vuoto, se
+non ci sono passi e sonno estendile verticalmente per quadrare con box del cerchio (rimetti collegamento al check-in sotto al cerchio per
+riempire un po' di spazio) e se ci sono le card del sonno e passi allora devi comprimere verticalmente le altre due e farci rientrare le
+card sonno e passi senza modificare dimensione del box del cerchio»*.
+
+**Prima:** la fila dell'anello era alta quanto la più alta delle due colonne, e la colonna dei numeri aveva tessere con una misura minima
+(134 punti, 128 con passi e sonno, dal 28/09). Con passi e sonno era lei a decidere, e il riquadro dell'anello si allungava con un vuoto
+sotto lo stato; la pastiglia del check-up, a check-up fatto, spariva, e il vuoto cresceva. A 360 passi e sonno andavano uno sotto l'altro.
+
+**Ora:**
+- **L'anello decide.** La colonna dei numeri è `container-type: size`: non dice la sua altezza, la fila prende quella del riquadro
+  dell'anello e le tessere se la dividono (due metà senza passi e sonno; con, due righe più la fila dei due). Le misure minime sono tolte.
+- **Il riquadro dell'anello è lo stesso nei due casi**: l'anello è 150 punti (40vw sotto) con e senza passi e sonno, non più 132 con.
+- **La pastiglia del check-up resta**: da fare, «Check-up» apre il foglio come prima; fatto, «Check-up fatto» in verde porta a
+  `/check-up`, dove ci sono i valori di oggi e «Modifica». La riga in «Oggi» sparisce ancora a check-up fatto.
+- **Con passi e sonno si stringe tutto il resto**: passi e sonno sempre affiancati (a 360 più piccoli: 13 punti la cifra), «Questa
+  settimana» con righe più strette e «e altre N» disegnato alto 18 invece di 44 (il dito ne prende ancora 44, con uno pseudo-elemento).
+
+**Non fatto, apposta:** una piega aperta («e altre N», o un «?» delle tessere) allunga la fila invece di stare nell'altezza dell'anello:
+`:has(details[open])` ridà alla colonna la sua altezza. Tenerla ferma voleva dire tagliare la piega. Visto in Chromium a 360 e 390, con e
+senza passi e sonno, con uno solo dei due, check-up fatto e da fare, «e altre 1» chiuso e aperto; il tema chiaro sul banco non è
+affidabile (lo sfondo della carta non c'è) e le misure non cambiano con il tema. `TheRingSetsTheHeightTest`; `TheCaloriesTileFillsItselfTest`
+e `TheHeroFillsTheRoomWithoutStepsTest` dicevano le misure di prima e adesso dicono queste.

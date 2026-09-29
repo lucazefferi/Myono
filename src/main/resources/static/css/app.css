@@ -16268,11 +16268,12 @@ label.error-page-menu {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 11px 8px 12px;
+  padding: 11px 8px 15px;
 }
-.condition-card .gauge-hero { width: min(132px, 36vw); height: min(132px, 36vw); }
-.condition-card .gauge-hero .gauge-score { font-size: clamp(26px, 8.4vw, 32px); }
-.condition-card .gauge-hero .gauge-outof { font-size: 12px; }
+/* L'anello e' grande uguale con e senza passi e sonno (30/09): e' il suo riquadro a dare l'altezza alla fila. */
+.condition-card .gauge-hero { width: min(150px, 40vw); height: min(150px, 40vw); }
+.condition-card .gauge-hero .gauge-score { font-size: clamp(30px, 9.6vw, 38px); }
+.condition-card .gauge-hero .gauge-outof { font-size: 13px; }
 /* Le parole dell'anello si dispongono da sole nella tessera: la parola che dice cosa misura in alto a sinistra,
    come l'etichetta di ogni altra tessera; l'anello al centro dello spazio che resta; lo stato e la porta del
    check-up in basso. */
@@ -16287,6 +16288,7 @@ label.error-page-menu {
 }
 .readiness-left .gauge-hero { margin: auto 0; }
 .readiness-left .readiness-state { margin-top: 6px; }
+.readiness-left .checkin-door { margin-top: 12px; }
 .readiness-left .gauge-state { font-size: 13px; }
 .readiness-left .readiness-state > summary { justify-content: center; }
 
@@ -16294,15 +16296,24 @@ label.error-page-menu {
    griglia a colonne e niente subgrid - le righe condivise servivano ad allineare due schede
    affiancate, e qui non lo sono. Passi e sonno sono una fila di due, larghe meta', quando ci stanno;
    una sola delle due, larga tutta la fila. */
-.condition-numbers { flex: 1 1 0; min-width: 0; container-type: inline-size; }
-/* Due colonne per passi e sonno quando ci stanno, una quando no: a 360 punti la colonna dei numeri e'
-   larga 124, e due schedine da 57 tagliavano «SONNO» e mandavano «7h 20m» a capo (misurato). Settantadue
-   e' la schedina piu' stretta in cui «7h 20m» sta su una riga. */
+.condition-numbers { flex: 1 1 0; min-width: 0; container-type: size; }
+/* L'ALTEZZA LA DECIDE L'ANELLO (Luca, 30/09: «c'è troppo spazio vuoto [...] estendile verticalmente per quadrare con box
+   del cerchio [...] se ci sono sonno e passi comprimi verticalmente le altre due e facci rientrare le card sonno e passi senza
+   modificare dimensione del box del cerchio»). Prima la fila era alta quanto la piu' alta delle due colonne, e con passi e sonno
+   era la colonna dei numeri: il riquadro dell'anello si allungava con un vuoto sotto lo stato. `size` toglie alla colonna la sua
+   altezza naturale, la fila prende quella dell'anello, e le tessere si dividono quella. Con una spiegazione o «e altre N» aperte
+   la colonna torna a dire la sua altezza: una piega aperta allunga la fila invece di uscire dalla tessera. */
+.condition-numbers:has(details[open]) { container-type: inline-size; }
+/* Passi e sonno sempre affiancati (30/09): una sotto l'altra, a 360, erano due file in un'altezza che ormai
+   decide l'anello, e schiacciavano le due tessere grandi fino a tagliarle. Nella colonna stretta le schedine
+   si stringono (sotto, @container): a 360 sono larghe 65, e «7h 20m» a 13 punti ci sta su una riga. */
 .condition-numbers .tiles {
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
   margin-top: 0;
   align-items: start;
+  height: 100%;
+  grid-template-rows: 1fr;
 }
 .condition-numbers .tile {
   display: block;
@@ -16357,10 +16368,17 @@ label.error-page-menu {
 .condition-numbers .tile-bar .macro-fill { background: var(--accent); }
 /* Con passi e sonno le due schede con la foto si abbassano, e la fila si apre sotto («si fanno un
    pochino piu' basse le card e si fa spazio li'», 28/09). */
-.condition-numbers .tiles-with-pair { gap: 8px; }
-.condition-numbers .tiles-with-pair .tile-wide { padding: 7px 9px 8px; }
+.condition-numbers .tiles-with-pair .tile-wide { padding: 6px 9px 7px; }
 .condition-numbers .tiles-with-pair .tile-wide .tile-value b { font-size: 16px; }
 .condition-numbers .tiles-with-pair .tile-wide .tile-hint { font-size: 10.5px; }
+/* E con passi e sonno «Questa settimana» tiene anche «e altre N» (30/09): le righe strette sulla loro scrittura, la barra con meno
+   aria, il controllo alto 18 (il dito ne prende comunque 44, sotto). Misurato: 97 punti chiesti in 87, ora 85. */
+.condition-numbers .tiles-with-pair .tile-wide .tile-value { line-height: 1; }
+.condition-numbers .tiles-with-pair .tile-bar { margin: 3px 0 2px; }
+.condition-numbers .tiles-with-pair .week-counters { margin-top: 2px; gap: 0; }
+.condition-numbers .tiles-with-pair .week-counter { line-height: 1.25; }
+.condition-numbers .tiles-with-pair .week-more > summary { min-height: 18px; }
+.condition-numbers .tiles-with-pair .week-more > summary::after { inset: -13px 0; }
 
 /* LE FOTO. Bianco e nero morbido gia' nel file, quindi qui c'e' solo quanto si vedono: poco, perche'
    sono uno sfondo e non un soggetto - «devono essere meno visibili, altrimenti non fungono piu' da
@@ -16466,21 +16484,22 @@ label.error-page-menu {
    tutto l'anello (uno per arco lasciava una cucitura dove si toccano), e fra un colore e l'altro un
    tratto sfumato che arriva dal server (DailyEnergy.blendStart/blendEnd). Il tratto sfumato prende il
    colore dal suo gradiente, attributo `stroke` sul tag: qui non si scrive `stroke`, o lo coprirebbe. */
-/* LE SCHEDE HANNO UNA MISURA FISSA (Luca, 28/09: «devono avere dimensione fissa adatta a ospitare tutte le
-   informazioni necessarie, deve solo abbassarsi quando importati anche passi e sonno. Ottimizzate per avere i
-   font e l'anello piu' grandi possibile mantenendo coerenza grafica con allineamenti e bordi laterali»).
-   La misura e' quella che serve a «Questa settimana» con la sua riga e «e altre N» (misurata: 134 punti, e 128
-   con passi e sonno): un minimo e non un'altezza, cosi' una riga che va a capo la allunga invece di tagliarla,
-   e la gemella la segue (tiles-twin). La riga dell'anello prende quello che resta, ed e' un contenitore
+/* LE SCHEDE NON HANNO UNA MISURA LORO (dal 30/09; dal 28/09 avevano un minimo di 134 punti, 128 con passi e sonno, e
+   allungavano la fila oltre l'anello): si allungano fino all'altezza che da' il riquadro dell'anello (sopra, `container-type:
+   size`), e la gemella le segue (tiles-twin). La riga dell'anello prende quello che resta, ed e' un contenitore
    (`kcal`, in larghezza e altezza): le cifre e le etichette crescono con la sua larghezza, e l'anello prende
    tutto il resto - a sinistra sul filo dell'icona della voce, con le cifre a destra sul bordo interno - fino a
-   dove lo ferma l'altezza. A 360 la riga e' larga 118 e l'anello e' 46; a 390, 148 e 69; a 430, 188 e 84. */
-.condition-numbers .tiles > .tile-wide { min-height: 134px; }
-.condition-numbers .tiles-with-pair > .tile-wide { min-height: 128px; }
+   dove lo ferma l'altezza. */
+.condition-numbers .tiles > .tile-wide { align-self: stretch; }
 .condition-numbers .tile-burn, .condition-numbers .tile-week { display: flex; flex-direction: column; }
 /* Il piede di «Questa settimana» sta in fondo alla scheda: con una riga sola e senza «e altre N» la scheda
    e' comunque alta come la gemella, e il vuoto non deve stare sotto il piede. */
 .condition-numbers .tile-week .tile-foot { margin-top: auto; }
+/* «e altre N» nella tessera disegnato alto 22 e non 44 (30/09): con l'altezza data dall'anello, i 22 punti vuoti del controllo
+   tagliavano la riga stessa quando c'erano passi e sonno. Il bersaglio del dito resta 44, come la pastiglia del check-up: uno
+   pseudo-elemento trasparente di undici punti sopra e sotto, che non sposta niente. */
+.condition-numbers .week-more > summary { position: relative; min-height: 22px; }
+.condition-numbers .week-more > summary::after { content: ""; position: absolute; inset: -11px 0; }
 /* IL CERCHIO E LE INFORMAZIONI HANNO LA STESSA ALTEZZA (Luca, 28/09, cerchiando il cerchio piccolo fra la riga
    di «232» e quella di «nostra stima»: il cerchio grosso come le informazioni, allineato al bordo alto e a
    quello basso). Due colonne di una griglia: il cerchio, quadrato, prende la larghezza che le cifre lasciano
@@ -16548,6 +16567,9 @@ label.error-page-menu {
    Misurato sulla colonna e non sulla finestra, perche' e' lei a decidere (container-type, sopra). */
 @container (max-width: 150px) {
   .condition-numbers .tile-wide .tile-label { font-size: 8.2px; letter-spacing: .1px; }
+  .condition-numbers .tile-small { padding: 6px 7px; }
+  .condition-numbers .tile-small .tile-label { letter-spacing: .2px; gap: 3px; }
+  .condition-numbers .tile-small .tile-value b { font-size: 13px; }
 }
 /* LE DUE SCHEDE CON LA FOTO ALTE UGUALI (Luca, 28/09: «card deve mantenere stesse misure dell'altra»):
    due righe della griglia da una frazione ciascuna si danno la stessa altezza, quella della piu' alta.
@@ -17018,17 +17040,15 @@ label.error-page-menu {
 
 /* SENZA PASSI E SONNO IMPORTATI le tessere si ingrandiscono e riempiono la fila che si libera (Luca, 29/09: «come sempre, se non ci
    sono passi e sonno importati ingrandisci le card e riempi le zone liberate»). La classe la scrive il server (`readiness-roomy`, in
-   readiness-hero.html: la stessa condizione che accende `tiles-with-pair`): l'anello e il suo punteggio piu' grandi, le cifre e le
-   scritte delle due tessere piu' grosse, l'anello delle calorie piu' largo. */
-.readiness-roomy .gauge-hero { width: min(150px, 40vw); height: min(150px, 40vw); }
-.readiness-roomy.readiness .gauge-hero .gauge-score { font-size: clamp(30px, 9.6vw, 38px); }
-.readiness-roomy .gauge-hero .gauge-outof { font-size: 13px; }
+   readiness-hero.html: la stessa condizione che accende `tiles-with-pair`): le cifre e le scritte delle due tessere piu' grosse,
+   l'anello delle calorie piu' largo. L'anello grande no, dal 30/09: e' grande uguale nei due casi, perche' il suo riquadro da'
+   l'altezza alla fila. */
 .readiness-roomy .condition-numbers .tile-value b { font-size: 26px; }
 .readiness-roomy .condition-numbers .tile-value em { font-size: 11px; }
 .readiness-roomy .condition-numbers .tile-hint,
 .readiness-roomy .condition-numbers .week-counters { font-size: 12.5px; }
-.readiness-roomy .condition-numbers .tile-bar { height: 4px; margin: 6px 0 5px; }
-.readiness-roomy .kcal-row { min-height: 84px; }
+.readiness-roomy .condition-numbers .tile-bar { height: 4px; margin: 5px 0 4px; }
+.readiness-roomy .kcal-row { min-height: 72px; }
 .readiness-roomy .kcal-ring { max-width: min(100cqh, 104px); }
 
 /* I «?» DELLE TESSERE (Luca, 29/09: «aggiungi dei piccoli "?" alla card che spiegano il contenuto, come era gia' prima»): erano sul titolo

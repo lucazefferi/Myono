@@ -76,7 +76,7 @@
 
   Il check-up da fare, due volte come nel mock 01: una pastiglia subito sotto la parola dello stato
   (`door`, dentro l'anello - la regola di DECISIONI: «immediately below the readiness state word») e
-  una riga in «Oggi» (`row`). Fatto, spariscono tutte e due, come spariva la carta.
+  una riga in «Oggi» (`row`). Fatto, la riga sparisce e la pastiglia resta, verde, verso /check-up (dal 30/09).
 
   UN FOGLIO SOLO, dentro alla pastiglia: due fogli sarebbero due moduli con gli stessi id. La riga
   lo apre da fuori, e checkin.js aggancia le porte su tutta la pagina e non solo dentro alla carta.
@@ -86,14 +86,24 @@
   collegamento e apre il foglio qui. Prima del 26/09 la carta della home si piegava e si apriva, ma
   il suo «Inizia il check-up» senza script restava fermo.
 */-->
-<div class="checkin-door" id="daily-check-in" data-checkin-card
-     th:fragment="door" th:if="${dailyCheckIn == null}">
+<th:block th:fragment="door">
+<div class="checkin-door" id="daily-check-in" data-checkin-card th:if="${dailyCheckIn == null}">
     <a class="checkin-state" th:href="@{/check-up(compila=true)}" data-checkin-open>
         <span class="checkin-state-dot" aria-hidden="true"></span>
         <span th:text="#{checkin.door}">Check-up</span>
     </a>
     <th:block th:replace="~{fragments/daily-check-in :: dialog}"></th:block>
 </div>
+<!--/* Fatto, la pastiglia resta, verde, e porta a /check-up, dove ci sono i valori di oggi e «Modifica» (Luca, 30/09:
+     «rimetti collegamento al check-in sotto al cerchio»): spariva, e sotto l'anello restava un vuoto. Senza foglio
+     dentro e senza data-checkin-card: lo script non ha niente da agganciare. */-->
+<div class="checkin-door" th:if="${dailyCheckIn != null}">
+    <a class="checkin-state is-done" th:href="@{/check-up}">
+        <span class="checkin-state-dot" aria-hidden="true"></span>
+        <span th:text="#{checkin.door.done}">Check-up done</span>
+    </a>
+</div>
+</th:block>
 
 <li class="record-tile" th:fragment="row" th:if="${dailyCheckIn == null}">
     <a class="record-open" th:href="@{/check-up(compila=true)}" data-checkin-open>

@@ -9,10 +9,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Le due schede con la foto hanno una misura fissa, quella che serve a «Questa settimana» con la sua riga e
- * «e altre N» (Luca, 28/09: <i>«devono avere dimensione fissa adatta a ospitare tutte le informazioni
- * necessarie, deve solo abbassarsi quando importati anche passi e sonno. Ottimizzate per avere i font e
- * l'anello piu' grandi possibile»</i>): 134 punti, e 128 con passi e sonno. Dentro, la riga dell'anello prende
+ * Le due schede con la foto si dividono l'altezza del riquadro dell'anello (dal 30/09, {@link TheRingSetsTheHeightTest}:
+ * fino ad allora avevano una misura fissa, 134 punti e 128 con passi e sonno, e allungavano la fila oltre l'anello). Dentro, la riga dell'anello prende
  * quello che resta e l'anello prende la larghezza che le cifre lasciano, fino a dove lo ferma l'altezza; e le
  * informazioni a destra sono alte quanto lui (<i>«il cerchio grosso come le informazioni, allineato al bordo
  * alto e a quello basso»</i>).
@@ -34,13 +32,14 @@ class TheCaloriesTileFillsItselfTest {
     }
 
     @Test
-    @DisplayName("le schede hanno una misura fissa: 134 punti, 128 con passi e sonno")
-    void theTilesHaveAFixedSize() throws IOException {
+    @DisplayName("le schede non hanno una misura loro: si allungano fino all'altezza che da' l'anello")
+    void theTilesTakeTheRingsHeight() throws IOException {
         Cascade css = Cascade.app();
         for (Context where : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
-            assertThat(Cascade.px(css.winner(tile("div.tiles"), "min-height", where))).isEqualTo(134);
-            assertThat(Cascade.px(css.winner(tile("div.tiles.tiles-with-pair"), "min-height", where)))
-                    .as("con passi e sonno si abbassa").isEqualTo(128);
+            for (String tiles : List.of("div.tiles", "div.tiles.tiles-with-pair")) {
+                assertThat(css.winner(tile(tiles), "align-self", where).value()).isEqualTo("stretch");
+                assertThat(css.winner(tile(tiles), "min-height", where)).as("nessuna misura minima").isNull();
+            }
         }
     }
 
