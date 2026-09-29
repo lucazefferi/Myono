@@ -24691,3 +24691,8 @@ con le loro informazioni e mantieni anello calorie. Modifica anche la bar centra
 - **Non fatto:** le frecce `›` in alto a destra sulle tessere della settimana, dei passi e del sonno (nel mock; le tessere non le hanno
   oggi, e portano a pagine diverse); l'icona a sinistra del campo «Chiedi…»; le altre tavolozze e il tema chiaro non sono stati guardati
   con il nuovo filo. Il resto della pagina (dalla settimana in giù) ha solo il fondo e il filo nuovi, non il ridisegno.
+- **Senza passi e sonno importati la condizione riempie la fila libera** (Luca, 29/09: *«come sempre, se non ci sono passi e sonno
+  importati ingrandisci le card e riempi le zone liberate»*). Il server scrive `readiness-roomy` quando manca l'uno e l'altro (la
+  condizione di `tiles-with-pair`, rovesciata): l'anello a 150 punti invece di 132, il punteggio a 38, le cifre delle due tessere a 26,
+  le righe piccole a 12,5, l'anello delle calorie bruciate fino a 104. Le etichette non crescono: «Bruciate in allenamento» a 10,5 usciva
+  dalla tessera, misurato a 390. Con uno dei due (o tutti e due) la carta è quella di prima.

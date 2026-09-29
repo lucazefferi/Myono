@@ -16916,3 +16916,18 @@ label.error-page-menu {
   transform: rotate(-8deg);
 }
 .condition-card .gauge-hero .gauge-score { color: var(--accent-text); }
+
+/* SENZA PASSI E SONNO IMPORTATI le tessere si ingrandiscono e riempiono la fila che si libera (Luca, 29/09: «come sempre, se non ci
+   sono passi e sonno importati ingrandisci le card e riempi le zone liberate»). La classe la scrive il server (`readiness-roomy`, in
+   readiness-hero.html: la stessa condizione che accende `tiles-with-pair`): l'anello e il suo punteggio piu' grandi, le cifre e le
+   scritte delle due tessere piu' grosse, l'anello delle calorie piu' largo. */
+.readiness-roomy .gauge-hero { width: min(150px, 40vw); height: min(150px, 40vw); }
+.readiness-roomy.readiness .gauge-hero .gauge-score { font-size: clamp(30px, 9.6vw, 38px); }
+.readiness-roomy .gauge-hero .gauge-outof { font-size: 13px; }
+.readiness-roomy .condition-numbers .tile-value b { font-size: 26px; }
+.readiness-roomy .condition-numbers .tile-value em { font-size: 11px; }
+.readiness-roomy .condition-numbers .tile-hint,
+.readiness-roomy .condition-numbers .week-counters { font-size: 12.5px; }
+.readiness-roomy .condition-numbers .tile-bar { height: 4px; margin: 6px 0 5px; }
+.readiness-roomy .kcal-row { min-height: 84px; }
+.readiness-roomy .kcal-ring { max-width: min(100cqh, 104px); }

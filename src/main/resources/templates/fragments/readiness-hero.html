@@ -62,7 +62,7 @@
       delle schede»). La colonna di sinistra e' una sola, cosi' senza numeri - un account appena
       creato - l'anello resta al centro della carta e non appeso a sinistra di uno spazio vuoto.
     */-->
-    <div class="readiness">
+    <div class="readiness" th:classappend="${todaySteps == null and lastNight == null} ? 'readiness-roomy'">
       <div class="readiness-left bento-tile">
         <!--/* data-when-seen: il disegno dell'arco, la scintilla e il battito cominciano quando
              l'anello e' inquadrato. "Tutte le animazioni devono partire quando vengono inquadrate,

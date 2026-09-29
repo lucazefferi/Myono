@@ -1,0 +1,73 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+
+import app.hybrx.dto.ActivitySummary;
+import app.hybrx.dto.DailyCheckInForm;
+import app.hybrx.dto.DailyEnergy;
+import app.hybrx.dto.DashboardSummary;
+import app.hybrx.dto.HealthSleepView;
+import app.hybrx.dto.HealthStepsView;
+import app.hybrx.model.SportType;
+
+/**
+ * Senza passi e sonno importati le tessere si ingrandiscono e riempiono la fila che si libera (Luca, 29/09: <i>«come sempre, se non ci
+ * sono passi e sonno importati ingrandisci le card e riempi le zone liberate»</i>). La condizione e' quella che accende
+ * {@code tiles-with-pair}, scritta dal server come {@code readiness-roomy}: un {@code :not()} nel foglio sarebbe una regola in
+ * piu' che decide da sola, e la cascata delle prove non lo sa valutare.
+ */
+class TheHeroFillsTheRoomWithoutStepsTest {
+
+    private static final LocalDate TODAY = LocalDate.of(2026, 9, 29);
+
+    private static String hero(boolean steps, boolean sleep) {
+        Map<String, Object> model = new HashMap<>();
+        model.put("today", TODAY);
+        var gym = new DashboardSummary.DisciplineProgress(SportType.STRENGTH,
+                DashboardSummary.DisciplineProgress.Unit.SESSIONS, 1, 3);
+        model.put("summary", new DashboardSummary(0, 1.0, List.of(), null,
+                List.of(Mockito.mock(ActivitySummary.class)), List.of(),
+                new DashboardSummary.PlannedWeek(List.of(gym))));
+        model.put("energy", new DailyEnergy(232, false, true, 353));
+        model.put("checkInForm", new DailyCheckInForm());
+        if (steps) {
+            model.put("todaySteps", new HealthStepsView("HEALTH_CONNECT", TODAY, "Europe/Rome", 8432));
+        }
+        if (sleep) {
+            model.put("lastNight", new HealthSleepView("HEALTH_CONNECT", TODAY, "Europe/Rome", 425));
+        }
+        return TemplatePages.view("fragments/readiness-hero :: hero", model);
+    }
+
+    @Test
+    @DisplayName("senza passi e senza sonno la fila e' larga; con uno dei due, no")
+    void theServerSaysWhenThereIsRoom() {
+        assertThat(hero(false, false)).containsPattern("class=\"readiness[^\"]*\\breadiness-roomy\\b");
+        assertThat(hero(true, false)).doesNotContain("readiness-roomy");
+        assertThat(hero(false, true)).doesNotContain("readiness-roomy");
+        assertThat(hero(true, true)).doesNotContain("readiness-roomy");
+    }
+
+    @Test
+    @DisplayName("il foglio ingrandisce l'anello, le cifre e l'anello delle calorie, e lascia stare le etichette")
+    void theSheetGrowsTheFiguresNotTheLabels() throws Exception {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(css).contains(".readiness-roomy .gauge-hero { width: min(150px, 40vw); height: min(150px, 40vw); }")
+                .contains(".readiness-roomy .condition-numbers .tile-value b { font-size: 26px; }")
+                .contains(".readiness-roomy .kcal-row { min-height: 84px; }")
+                .as("«Bruciate in allenamento» a 10,5 usciva dalla tessera").doesNotContain(".readiness-roomy .condition-numbers .tile-label");
+    }
+}
