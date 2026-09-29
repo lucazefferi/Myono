@@ -4622,9 +4622,12 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
   primo - e sono i bottoni dentro ai moduli a essere larghi quanto il loro testo.
 */
 .box-comment {
+  /* In una variabile perche' la riga per rispondere, a consiglio aperto, se la riprende (sotto,
+     "Aperto il consiglio"): due 12px scritti a mano si sarebbero separati alla prima modifica. */
+  --box-comment-gap: 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--box-comment-gap);
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--line-soft);
@@ -10706,6 +10709,12 @@ body.is-dragging-session * {
 
   Dove :has() non c'e', la regola non si applica affatto e resta tutto com'e' oggi: il peggio che
   puo' succedere e' la pagina di ieri.
+
+  Il margine negativo, perche' .box-comment e' una colonna flex con il suo gap: il riquadro perdeva
+  il bordo di sotto, la riga quello di sopra, e fra i due restavano 12px di fondo pagina - una fascia
+  scura che tagliava la scatola a meta' (29/09, «rimane con un taglio quando espandi box»). Il gap
+  si toglie qui e non sul contenitore, che fra il consiglio e la riga di attesa sopra deve tenerlo.
+  E 16px ai lati come il riquadro, cosi' il campo parte dove parte il testo.
 */
 .box-comment:has(.advice-more[open]) .ai-feedback { margin-bottom: 0; }
 .box-comment:has(.advice-more[open]) .ai-feedback-box {
@@ -10715,8 +10724,8 @@ body.is-dragging-session * {
   padding-bottom: 10px;
 }
 .box-comment:has(.advice-more[open]) .box-chat-ask {
-  margin: 0;
-  padding: 0 14px 13px;
+  margin: calc(-1 * var(--box-comment-gap)) 0 0;
+  padding: 0 16px 13px;
   border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
   border-top: none;
   border-radius: 0 0 14px 14px;
