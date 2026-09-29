@@ -24457,4 +24457,17 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   il perché all'atleta, o riprovare da soli con un prompt più stretto, che costano un'altra interazione.
 - **Le due tessere d'azione hanno l'altezza del loro contenuto** (stesso screenshot: «Registra un pasto» si allungava a
   riempire il vuoto accanto a un rifiuto lungo): `align-items: start` sulla griglia.
+- **Ruota anche il riquadro, e la vibrazione su iPhone ancora non partiva** (Luca, 29/09: *«vibrazione su iOS ancora
+  nulla; qualsiasi sezione interagibile deve ruotare e deve ruotare anche il box/riquadro che la contiene, anche
+  sovrapponendosi momentaneamente alle altre, tanto poi torna a posto»*):
+  - **Rotazione**: ruota il comando toccato (anche uno senza icona: prima no) **e il riquadro più vicino che si
+    disegna come tessera** - il primo antenato con un'ombra - con la stessa animazione (15 gradi, orario e antiorario, due
+    volte). Il riquadro sale sopra ai vicini (`z-index`) e prende un `position: relative` solo se non ne ha uno suo. **La
+    barra in basso, i fogli e la pagina non ruotano mai**: la barra non vuole `transform`, i suoi comandi sì. Le righe che aprono
+    qualcosa (`a.record-open`) sono comandi. Un link dentro a una riga di testo non ruota: un elemento in linea ignora
+    `rotate`. Misurato nel browser: comando e riquadro a +9°, poi tutto torna a zero e senza classi.
+  - **Vibrazione, la causa più probabile**: nell'app nativa (Capacitor) il ponte risponde a qualunque nome di plugin, quindi
+    `Capacitor.Plugins.Haptics.impact` esisteva, non faceva niente, e il tick di iPhone non veniva mai provato. Ora il plugin
+    si usa solo se `isPluginAvailable('Haptics')`, e se la chiamata fallisce si passa al tick dell'interruttore. È un'ipotesi:
+    **non l'ho potuta verificare su un iPhone**, e non so se l'app in cui provi è Safari, la schermata Home o l'app nativa.
 

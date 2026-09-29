@@ -16810,14 +16810,17 @@ label.error-page-menu {
 
 
 /* ---------- IL TOCCO SI VEDE (Luca, 29/09) ----------
-   «L'icona non deve modificarsi nella forma ma mantenere forma identica e ruotare di 15 gradi in senso orario e 15
-   antiorario due volte di fila» (prima erano gli angoli che oscillavano, e cambiava la forma): l'icona del comando
-   toccato fa orario, antiorario, orario, antiorario e torna dritta, in mezzo secondo. La classe la mette `app.js`
-   al `pointerdown` sul comando, e la toglie a fine animazione.
-   LA PROPRIETA' `rotate`, non `transform`: e' indipendente, si compone con il `transform` che l'icona ha gia' (il
-   chevron delle pieghe ruota di 180 gradi per dire aperto/chiuso, e una animazione su `transform` lo raddrizzerebbe
-   per mezzo secondo), e non tocca la barra in basso, che di transform non ne vuole (`BottomBarTest`).
-   Un comando senza icona (una scritta sola) non ruota: girare un bottone largo di 15 gradi non e' un tocco, e' una caduta. */
+   «Qualsiasi sezione interagibile deve ruotare e deve ruotare anche il box/riquadro che la contiene, anche
+   sovrapponendosi momentaneamente alle altre, tanto poi torna a posto»: il comando toccato (`is-tapped`) e il riquadro
+   piu' vicino che lo contiene (`is-tapped-box`) fanno orario, antiorario, orario, antiorario di 15 gradi, in mezzo
+   secondo, e tornano dritti. Le classi le mette `app.js` al `pointerdown` e le toglie a fine animazione.
+   LA PROPRIETA' `rotate`, non `transform`: e' indipendente, si compone con il `transform` che un elemento ha gia' (il
+   chevron delle pieghe ruota di 180 gradi per dire aperto/chiuso, e una animazione su `transform` lo raddrizzerebbe per
+   mezzo secondo), e non tocca la barra in basso, che di transform non ne vuole (`BottomBarTest`): la barra non e' mai un
+   riquadro che ruota (`app.js`), i suoi comandi si'.
+   Un riquadro che ruota sale sopra ai vicini (`z-index`), con un `position: relative` solo se non ne ha uno suo
+   (`is-tapped-static`, scritto da `app.js`: un elemento assoluto o fisso non deve cambiare). Un collegamento dentro a una
+   riga di testo non ruota (un elemento in linea ignora `rotate`). */
 @keyframes tap-rotate {
   0%, 100% { rotate: 0deg; }
   12.5% { rotate: 15deg; }
@@ -16826,9 +16829,8 @@ label.error-page-menu {
   87.5% { rotate: -15deg; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .is-tapped .ico,
-  .is-tapped svg,
-  .is-tapped .meal-log-plus,
-  .is-tapped .session-detail-mark,
-  .is-tapped .box-ask-icon { animation: tap-rotate .5s ease-in-out; }
+  .is-tapped,
+  .is-tapped-box { animation: tap-rotate .5s ease-in-out; }
 }
+.is-tapped-box { z-index: 4; }
+.is-tapped-box.is-tapped-static { position: relative; }

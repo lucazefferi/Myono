@@ -24,13 +24,15 @@ stesso fianco, da due (erano quattro, e le caselle tre). Un riquadro nuovo si sc
 ha finito; una classe nuova che disegna una scatola per conto suo e' una superficie che il resto
 dell'applicazione non ha.
 
-**Ogni bottone e ogni icona che si preme risponde al tocco** (Luca, 29/09): l'icona ruota di 15 gradi orario e
-antiorario, due volte di fila, senza cambiare forma (`@keyframes tap-rotate` sulla proprieta' `rotate`, mai `transform`: il
-chevron delle pieghe ha gia' il suo; la classe `is-tapped` la mette `app.js` al `pointerdown` sul comando) e, dove il
-telefono lo sa fare, una vibrazione (Capacitor, `navigator.vibrate` su Android, su iOS il tick di un `<input switch>`, non
-verificato senza un telefono). Un ascolto solo sul documento, mai un gancio per bottone: gli elementi che arrivano con uno
-scambio HTMX ce l'hanno gia'. Con «riduci movimento» niente; un comando senza icona non ruota. Un comando nuovo e'
-coperto se e' un `button`, un `.btn`, un `summary` o uno dei segni; una riga di elenco non e' un bottone. `EveryTapIsFeltTest`.
+**Ogni comando che si preme risponde al tocco, e con lui il riquadro che lo contiene** (Luca, 29/09): il comando e il
+primo antenato con un'ombra ruotano di 15 gradi orario e antiorario, due volte di fila (`@keyframes tap-rotate` sulla
+proprieta' `rotate`, mai `transform`: il chevron delle pieghe ha gia' il suo; le classi `is-tapped` e `is-tapped-box` le
+mette `app.js` al `pointerdown`), sovrapponendosi un istante ai vicini. **La barra in basso, i fogli e la pagina non sono
+mai il riquadro che ruota.** Dove il telefono lo sa fare c'e' una vibrazione (Capacitor solo se `isPluginAvailable`,
+`navigator.vibrate` su Android, su iOS il tick di un `<input switch>`, non verificato senza un telefono). Un ascolto solo
+sul documento, mai un gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno gia'. Con «riduci
+movimento» niente. Un comando nuovo e' coperto se e' un `button`, un `.btn`, un `summary`, uno dei segni o una riga che
+apre (`a.record-open`). `EveryTapIsFeltTest`.
 **Il fianco dei bottoni e' da due pixel dal 28/09**, come quello dei riquadri (`--button-edge`, in tutti e due i temi): li
 distinguono la faccia bombata e il taglio, non lo spessore; le frasi «quattro pixel» qui sopra sono la storia, non la regola.
 

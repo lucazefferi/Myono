@@ -1103,8 +1103,8 @@ informativo senza vendor lock-in.
 > testata con le calorie, le quattro barre in due colonne con la percentuale, «Registra un pasto» e il parere del coach
 > affiancati, i pasti di oggi, e le due righe dei sette giorni e degli obiettivi - sulla home e su `/diet`
 > (`docs/DECISIONI.md`, 2026-09-29 (4)). Sostituisce «tutto dentro box nutrizione» del 28/09.
-> **[v4.55] (2026-09-29)** **Ogni bottone e icona che si preme risponde al tocco**: l'icona ruota di 15 gradi in un senso
-> e nell'altro, due volte, senza cambiare forma, e, sui telefoni che lo permettono (Android; iPhone con iOS 17.4 o più, non ancora verificato), una vibrazione
+> **[v4.55] (2026-09-29)** **Ogni bottone e icona che si preme risponde al tocco**: il comando ruota di 15 gradi in un senso
+> e nell'altro, due volte, e con lui il riquadro che lo contiene (sovrapponendosi un istante ai vicini), e, sui telefoni che lo permettono (Android; iPhone con iOS 17.4 o più, non ancora verificato), una vibrazione
 > leggerissima. Non c'è un interruttore. Con «riduci movimento» attivo nel telefono l'animazione non parte
 > (`docs/DECISIONI.md`, 2026-09-29 (5)).
 > **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno": la settimana è a sette colonne dal

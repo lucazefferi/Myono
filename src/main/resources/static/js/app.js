@@ -5618,28 +5618,36 @@
 
 
 /* ---------------------------------------------------------------------------
- * Il tocco si sente e si vede: l'icona ruota avanti e indietro, e c'e' una vibrazione leggerissima.
+ * Il tocco si sente e si vede: il comando ruota, e con lui il riquadro che lo contiene; e c'e' una vibrazione.
  *
- * Luca, 29/09: «quando l'utente clicca qualsiasi bottone o icona interagibile [...] l'icona non deve modificarsi nella
- * forma ma mantenere forma identica e ruotare di 15 gradi in senso orario e 15 antiorario due volte di fila», e
- * «e' possibile un feedback aptico con una leggerissima vibrazione?» Una regola per tutta l'applicazione, quindi UN
- * ascolto sul documento e non un gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno da subito.
+ * Luca, 29/09: «quando l'utente clicca qualsiasi bottone o icona interagibile [...] ruotare di 15 gradi in senso
+ * orario e 15 antiorario due volte di fila», poi «QUALSIASI sezione interagibile deve ruotare e deve ruotare anche il
+ * box/riquadro che la contiene, anche sovrapponendosi momentaneamente alle altre, tanto poi torna a posto», e «e'
+ * possibile un feedback aptico?» Una regola per tutta l'applicazione, quindi UN ascolto sul documento e non un gancio
+ * per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno da subito.
  *
- *  - LA ROTAZIONE parte al `pointerdown`, non al click: al rilascio un collegamento sta gia' cambiando pagina. E' una
- *    classe (`is-tapped`) sul comando, che il foglio di stile usa per animare la SUA icona; si toglie da sola a fine
- *    animazione, e con «riduci movimento» il foglio non anima niente.
- *  - LA VIBRAZIONE, in ordine: il plugin Haptics di Capacitor se l'app nativa lo porta; `navigator.vibrate` (Android);
- *    su iPhone, dove quella API non esiste, il tick di un `<input type="checkbox" switch>` (iOS 17.4+) come fa la
- *    libreria ios-haptics: una etichetta nascosta con l'interruttore dentro, nella testata del documento, che uno
- *    script puo' far scattare solo dentro un gesto dell'utente - per questo va sul `click` e non sul `pointerdown`.
- *  - COSA E' UN BOTTONE: i bottoni, i comandi a forma di bottone, i segni (+, x, condividi), le frecce, le pieghe
- *    (`summary`) e i fogli; non le righe di un elenco e non i campi.
+ *  - LA ROTAZIONE parte al `pointerdown`, non al click: al rilascio un collegamento sta gia' cambiando pagina. Due
+ *    classi: `is-tapped` sul comando e `is-tapped-box` sul riquadro piu' vicino che ha un'ombra (cioe' che si disegna
+ *    come una tessera): il foglio di stile le anima, e si tolgono da sole a fine animazione. Un riquadro che ruota si
+ *    sovrappone ai vicini, quindi sale sopra (`is-tapped-static` gli da' un `position` se non ne ha). Non ruotano mai
+ *    la barra in basso (di transform non ne vuole), i fogli, la pagina.
+ *  - LA VIBRAZIONE, in ordine: il plugin Haptics di Capacitor, SOLO se l'app nativa lo porta davvero
+ *    (`isPluginAvailable`: un ponte che risponde a qualunque nome e non fa niente ci si e' preso il tocco, senza che
+ *    il tick di iPhone provasse mai); `navigator.vibrate` (Android); e su iPhone, dove quella API non esiste, il tick
+ *    di un `<input type="checkbox" switch>` (iOS 17.4+) come fa la libreria ios-haptics. Se il plugin fallisce si
+ *    passa al tick. Va sul `click` e non sul `pointerdown`: uno script puo' far scattare l'interruttore solo dentro a
+ *    un gesto dell'utente.
+ *  - COSA E' UN COMANDO: i bottoni, i comandi a forma di bottone, i segni (+, x, condividi), le frecce, le pieghe
+ *    (`summary`) e i fogli, le righe che aprono qualcosa; non i campi.
  * ------------------------------------------------------------------------ */
 (function () {
   "use strict";
 
   var TAPPABLE = 'button, [role="button"], .btn, summary, label[for], .orb-x, .page-top-sign, .week-nav, '
-      + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.plan-new, a.running-workout';
+      + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.plan-new, a.running-workout, '
+      + 'a.record-open, a.event-row-open';
+  var NOT_A_BOX = '.bottom-bar, dialog, main, body, html, nav, header';
+  var CLASSES = ['is-tapped', 'is-tapped-box', 'is-tapped-static'];
   var MIN_GAP_MS = 60;
   var lastTick = 0;
   var tickLabel = null;
@@ -5652,25 +5660,46 @@
     return el;
   }
 
+  /* Il riquadro piu' vicino che si disegna come tessera: il primo antenato con un'ombra. */
+  function boxAround(el) {
+    var node = el.parentElement;
+    for (var depth = 0; node && depth < 8; depth++, node = node.parentElement) {
+      if (node.matches(NOT_A_BOX)) {
+        return null;
+      }
+      if (getComputedStyle(node).boxShadow !== 'none') {
+        return node;
+      }
+    }
+    return null;
+  }
+
+  function restart(el, classes) {
+    el.classList.remove.apply(el.classList, CLASSES);
+    void el.offsetWidth;
+    el.classList.add.apply(el.classList, classes);
+  }
+
   document.addEventListener('pointerdown', function (event) {
     if (event.button > 0) {
       return;
     }
     var el = tappable(event);
-    if (el) {
-      el.classList.remove('is-tapped');
-      void el.offsetWidth;
-      el.classList.add('is-tapped');
+    if (!el) {
+      return;
+    }
+    restart(el, ['is-tapped']);
+    var box = boxAround(el);
+    if (box) {
+      var raise = getComputedStyle(box).position === 'static' ? ['is-tapped-box', 'is-tapped-static'] : ['is-tapped-box'];
+      restart(box, raise);
     }
   }, { passive: true });
 
-  /* L'animazione e' sull'icona, non sul comando: l'evento di fine sale fino a lui, che si toglie la classe. */
+  /* Ognuno si toglie le sue classi quando la sua animazione finisce. */
   document.addEventListener('animationend', function (event) {
-    if (event.animationName === 'tap-rotate' && event.target.closest) {
-      var el = event.target.closest('.is-tapped');
-      if (el) {
-        el.classList.remove('is-tapped');
-      }
+    if (event.animationName === 'tap-rotate' && event.target.classList) {
+      event.target.classList.remove.apply(event.target.classList, CLASSES);
     }
   }, true);
 
@@ -5690,9 +5719,12 @@
   }
 
   function tick() {
-    var plugins = window.Capacitor && window.Capacitor.Plugins;
-    if (plugins && plugins.Haptics && plugins.Haptics.impact) {
-      plugins.Haptics.impact({ style: 'LIGHT' });
+    var cap = window.Capacitor;
+    if (cap && cap.isPluginAvailable && cap.isPluginAvailable('Haptics') && cap.Plugins && cap.Plugins.Haptics) {
+      var done = cap.Plugins.Haptics.impact({ style: 'LIGHT' });
+      if (done && done.catch) {
+        done.catch(iosTick);
+      }
     } else if (navigator.vibrate) {
       navigator.vibrate(8);
     } else if (window.matchMedia('(pointer: coarse)').matches && /AppleWebKit/.test(navigator.userAgent)) {
