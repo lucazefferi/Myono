@@ -1116,7 +1116,7 @@ informativo senza vendor lock-in.
 > la gara con la penna e la X in due pastiglie accanto, e in fondo «Attività» e «Gara o evento» - con le icone di sempre
 > (`docs/DECISIONI.md`, 2026-09-29 (6)). *In attesa di conferma per il push.*
 > **[v4.58] (2026-09-29)** **Una carta per disciplina**: se un giorno prevede più discipline, sotto la settimana ci sono altrettante carte «In
-> programma», una sopra l'altra, ognuna con il nome della sua disciplina, la sua foto (la camminata non ne ha ancora una) e le sue righe;
+> programma», una sopra l'altra, ognuna con il nome della sua disciplina, la sua foto (corsa, nuoto, palestra, camminata) e le sue righe;
 > ognuna porta alla sua seduta nell'agenda. **La X** si prende un po' meno facilmente (38 punti di dito invece di 44), su tutta l'app
 > (`docs/DECISIONI.md`, 2026-09-29 (6)).
 > **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno": la settimana è a sette colonne dal

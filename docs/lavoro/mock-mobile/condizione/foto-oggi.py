@@ -2,8 +2,8 @@
 scure, con il nero che a sinistra prende il posto dello sfondo. Come schede-palestra.webp per la palestra.
 
 Uso:  python3 foto-oggi.py CARTELLA_ORIGINALI static/img/home
-Gli originali sono le foto di Luca (corsa in pista) e le tre che ha mandato il 29/09 (wall ball per Hyrox, squat per
-CrossFit, nuotatore): cambiare un ritaglio vuol dire cambiare i numeri qui sotto. Serve numpy e Pillow.
+Gli originali sono le foto di Luca (corsa in pista) e quelle che ha mandato il 29/09 (wall ball per Hyrox, squat per
+CrossFit, nuotatore, camminata sul tapis roulant): cambiare un ritaglio vuol dire cambiare i numeri qui sotto. Serve numpy e Pillow.
 
 Corsa: figura intera con il muro e la pista a sinistra, la corridora dietro coperta. Le altre: l'inquadratura intera, tagliata
 alla forma della carta (1,7 per 1). Tutte con una vignetta e una curva che spinge il fondo verso il nero, cosi'
@@ -65,3 +65,4 @@ if __name__ == '__main__':
     landscape(f'{src}/hyrox.jpg', (114, 0, 1408, 768), 1.5, .8, .8, .55, .5, f'{dst}/hyrox-oggi.webp')
     landscape(f'{src}/crossfit.jpg', (54, 0, 1354, 768), 1.4, .95, .8, .5, .5, f'{dst}/crossfit-oggi.webp')
     landscape(f'{src}/nuoto.jpg', (102, 0, 1408, 768), 1.7, .72, .8, .7, .5, f'{dst}/nuoto-oggi.webp')
+    landscape(f'{src}/camminata.jpg', (100, 0, 1408, 768), 1.8, .85, .85, .6, .5, f'{dst}/camminata-oggi.webp')

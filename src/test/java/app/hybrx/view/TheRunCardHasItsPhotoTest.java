@@ -72,7 +72,7 @@ class TheRunCardHasItsPhotoTest {
     }
 
     @Test
-    @DisplayName("ogni disciplina ha la sua foto: corsa, nuoto, palestra; la camminata non ne ha ancora")
+    @DisplayName("ogni disciplina ha la sua foto: corsa, nuoto, camminata, palestra")
     void everyDisciplineHasItsOwnPhoto() {
         assertThat(session(SportType.RUNNING, null).photo(null)).isEqualTo("run");
         assertThat(session(SportType.SWIMMING, null).photo("hyrox")).as("il nuoto non e' Hyrox").isEqualTo("swim");
@@ -81,8 +81,8 @@ class TheRunCardHasItsPhotoTest {
         assertThat(session(SportType.STRENGTH, null).photo("hyrox")).as("Hyrox e CrossFit, se la home li passera'")
                 .isEqualTo("hyrox");
         assertThat(session(SportType.STRENGTH, null).photo("crossfit")).isEqualTo("crossfit");
-        assertThat(session(SportType.WALKING, null).photo(null))
-                .as("la camminata non ha una foto ancora, e non prende quella di un'altra disciplina").isNull();
+        assertThat(session(SportType.WALKING, null).photo(null)).as("la camminata sul tapis roulant").isEqualTo("walk");
+        assertThat(session(SportType.WALKING, null).photo("hyrox")).as("la camminata non e' Hyrox").isEqualTo("walk");
     }
 
     @Test
@@ -90,7 +90,7 @@ class TheRunCardHasItsPhotoTest {
     void oneCardPerDiscipline() {
         List<String> cards = cards(null, session(SportType.WALKING, null), session(SportType.STRENGTH, "Forza B"));
         assertThat(cards).as("due discipline, due carte").hasSize(2);
-        assertThat(opening(cards.get(0))).as("la camminata, senza foto: non quella della palestra").doesNotContain("data-photo");
+        assertThat(opening(cards.get(0))).as("la camminata ha la sua foto, non quella della palestra").contains("data-photo=\"walk\"");
         assertThat(cards.get(0)).contains("Camminata").doesNotContain("Palestra");
         assertThat(opening(cards.get(1))).contains("data-photo=\"gym\"");
         assertThat(cards.get(1)).contains("Palestra").doesNotContain("Camminata");
@@ -134,7 +134,7 @@ class TheRunCardHasItsPhotoTest {
                 .contains("aria-label=\"Dettagli\"").doesNotContain("next-planned-more-label");
         assertThat(box).doesNotContain("is-main").doesNotContain("orb-x");
         assertThat(opening(box(null, session(SportType.STRENGTH, "Forza B")))).contains("data-photo=\"gym\"");
-        assertThat(opening(box(null, session(SportType.WALKING, null)))).doesNotContain("data-photo");
+        assertThat(opening(box(null, session(SportType.WALKING, null)))).contains("data-photo=\"walk\"");
         assertThat(opening(box("crossfit", session(SportType.STRENGTH, "Forza B")))).contains("data-photo=\"crossfit\"");
     }
 
@@ -147,7 +147,7 @@ class TheRunCardHasItsPhotoTest {
         assertThat(css.substring(rule, css.indexOf('}', rule))).contains("right: 0").contains("mask-image")
                 .contains("pointer-events: none").contains("z-index: -1");
         for (String photo : List.of("run:corsa-oggi", "swim:nuoto-oggi", "hyrox:hyrox-oggi", "crossfit:crossfit-oggi",
-                "gym:schede-palestra")) {
+                "gym:schede-palestra", "walk:camminata-oggi")) {
             String key = photo.substring(0, photo.indexOf(':'));
             String file = photo.substring(photo.indexOf(':') + 1) + ".webp";
             assertThat(css).as("la regola di %s nomina il file", key)

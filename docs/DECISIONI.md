@@ -24607,4 +24607,9 @@ capire che sono interagibili. Manda mock alla fine e attendi mia conferma prima 
   - **Tutte le penne**: già coperte. Le tre a maschera (`.event-row-edit`, `.memory-row-edit`, `.discipline-edit`) sono nell'elenco di
     `app.js`, e le sette disegnate con `icon('edit')` sono un `svg` (o stanno sul segno di una riga, `.record-ico`): toccate, si
     stringono da sole. Una prova le elenca.
+- **La foto della camminata** (Luca, 29/09, con la foto sul tapis roulant: *«per camminata applica filtro scuro, bianco e nero, e
+  sfuma a sfondo card»*): `camminata-oggi.webp` (11 KB), ricavata con `foto-oggi.py` come le altre - bianco e nero, curva che la porta
+  scura anche dove l'originale è chiaro (la finestra sul porto), nero a sinistra che sfuma nella carta - e `PlannedSessionView.photo` dà
+  `walk` alla camminata; la regola nel foglio la posa in alto a destra (`right 6%`), perché la testa resti in campo. La camminata è
+  l'ultima disciplina senza foto che c'era: adesso ogni sport della home ha la sua.
 
