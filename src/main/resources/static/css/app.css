@@ -5373,15 +5373,20 @@ details#pasto,
   A translucent background plus backdrop-filter looked right until you scrolled a
   heading behind it - and backdrop-filter is exactly the property that is missing
   or disabled on the widest range of devices, so the fallback has to stand on its
-  own. Nearly-opaque background, with the blur left in as decoration for browsers
-  that have it.
+  own. Nearly-opaque background.
+
+  E NESSUNA SFOCATURA DIETRO (29/09). Un backdrop-filter su una barra ferma sopra a una pagina che
+  scorre rilegge e sfoca a ogni fotogramma tutto quello che le passa sotto: con le sfocature di
+  barre e tessere la GPU disegnava un fotogramma della home in 2,8 ms, senza in 0,4 (misurato in
+  docs/DECISIONI.md, 29/09), ed e' la home che su Android «lagga, pochi fps». Il fondo al 98% era
+  gia' la parte che si vede; la sfocatura era la decorazione, e costava lo scorrimento.
+  NothingBlursWhatIsBehindItTest tiene la proprieta' fuori dai fogli dell'applicazione.
 */
 nav.top {
   position: sticky;
   top: 0;
   z-index: 30;
   background: var(--bar);
-  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line-soft);
 }
 
@@ -6100,8 +6105,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   background:
     linear-gradient(var(--bar), var(--bar)) padding-box,
     linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent-2) 85%, var(--accent))) border-box;
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  /* Niente sfocatura di quello che c'e' dietro (29/09, `NothingBlursWhatIsBehindItTest`): la faccia e' piena, e su una superficie
+     fissa la sfocatura costava un passaggio di resa in piu' a ogni fotogramma di scorrimento. */
   box-shadow:
     0 0 16px color-mix(in srgb, var(--accent) 32%, transparent),
     0 12px 28px -10px rgb(0 0 0 / .65);
@@ -6901,15 +6906,58 @@ body { overflow-x: clip; }
   stroke-width: 10;
 }
 /* Il gradiente del marchio invece del colore pieno: l'anello della condizione e' l'anello del logo,
-   chiesto cosi'. I due capi restano gli stessi token, quindi segue l'accento come faceva prima. */
+   chiesto cosi'. I due capi restano gli stessi token, quindi segue l'accento come faceva prima.
+
+   L'ARCO NON PORTA IL SUO ALONE (29/09): l'alone sta su .gauge-glow, un secondo <svg> sopra a questo.
+   Quando l'arco si disegna (gauge-draw, qui sotto) cambia stroke-dashoffset, e in Blink un tratteggio
+   che cambia rifa' l'impaginazione dell'SVG e lo ridipinge tutto, a ogni fotogramma per due secondi
+   e mezzo: con i due drop-shadow qui sopra erano due sfocature per fotogramma su un disegno da 156
+   punti a scala 3, ed e' lo scatto dei primi secondi della home sul telefono. L'alone in un <svg>
+   suo, con la sola opacita' che si anima, e' un livello che il browser dipinge una volta e compone.
+   TheRingDrawsWithoutItsGlowTest lo tiene cosi'. */
 .gauge-arc {
+  fill: none;
+  stroke: url(#gaugeRun);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset .6s ease;
+}
+/* L'alone dell'arco: lo stesso cerchio, lo stesso scostamento scritto dal server, sopra all'anello e
+   sotto al numero, e il dito non lo trova. Le due sfocature che stavano su .gauge-arc. will-change,
+   perche' sia un livello suo anche prima che l'opacita' cominci a muoversi: se non lo fosse, verrebbe
+   ridipinto insieme al resto. Il gradiente e' quello dell'altro <svg>, per id: vale in tutto il
+   documento. */
+.gauge-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+.gauge-glow-arc {
   fill: none;
   stroke: url(#gaugeRun);
   stroke-width: 10;
   stroke-linecap: round;
   filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 70%, transparent))
           drop-shadow(0 0 30px color-mix(in srgb, var(--accent) 28%, transparent));
-  transition: stroke-dashoffset .6s ease;
+}
+.gauge-empty .gauge-glow { display: none; }
+/* L'alone si accende mentre l'arco si disegna - stessa durata e stessa curva di gauge-draw, cosi' a
+   meta' disegno e' a meta' luce, e finisce pieno nell'istante in cui l'arco si ferma - e da' il colpo
+   del battito insieme all'anello (gauge-glow-beat: la proprieta' `scale`, non `transform`, perche'
+   questo <svg> e' gia' ruotato di -90 da `.gauge svg` e un transform nei fotogrammi lo raddrizzerebbe).
+   Sono le due cose che un browser anima senza ridipingere: opacita' e scala. */
+@media (prefers-reduced-motion: no-preference) {
+  .gauge-hero.is-visible .gauge-glow {
+    animation: gauge-glow-in 2.5s cubic-bezier(.2, .75, .3, 1),
+               gauge-glow-beat .6s cubic-bezier(.2, .8, .3, 1) 2.45s;
+  }
+}
+@keyframes gauge-glow-in { from { opacity: 0; } }
+@keyframes gauge-glow-beat {
+  0% { scale: 1; }
+  30% { scale: 1.06; }
+  100% { scale: 1; }
 }
 /*
   ---------- l'anello si disegna, e sulla testa scocca una scintilla ----------
@@ -16153,8 +16201,10 @@ label.error-page-menu {
 /* IL MATERIALE DEL BENTO, uno solo per l'anello e per le tessere dei numeri.
    La luce e' quella del mock (docs/lavoro/mock-mobile/condizione/), non la faccia di metallo delle altre caselle:
    in produzione quella le faceva piu' chiare, e la foto ci si lavava sopra (Luca, 28/09: «correggi illuminazione
-   in queste card, rendila identica a questa»). Il fondo scuro della carta all'80%, una sfocatura leggera di quello
-   che c'e' dietro. Il fianco e' da DUE punti, con il filo di luce in alto a sinistra e l'ombra corta in basso a
+   in queste card, rendila identica a questa»). Il fondo scuro della carta all'80%, e NIENTE SFOCATURA di quello che
+   c'e' dietro (29/09): ne aveva una da un pixel e mezzo, che non si vedeva, e per averla ognuna delle trenta tessere
+   della home era un livello che il compositore rilegge e sfoca a ogni fotogramma di scorrimento - la causa dello
+   scatto su Android (misurato in docs/DECISIONI.md, 29/09; vedi anche nav.top). Il fianco e' da DUE punti, con il filo di luce in alto a sinistra e l'ombra corta in basso a
    destra (Luca, 29/09: «aggiungi 2px di spessore alle card, luce alto sx»): era da uno. */
 .bento-tile,
 .condition-numbers .tile,
@@ -16172,8 +16222,6 @@ label.error-page-menu {
   border: 1px solid var(--frame);
   border-radius: 16px;
   background: color-mix(in srgb, var(--surface-2) 80%, transparent);
-  -webkit-backdrop-filter: blur(1.5px);
-  backdrop-filter: blur(1.5px);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
 .condition-numbers .tile-small { grid-column: auto; padding: 7px 9px; }

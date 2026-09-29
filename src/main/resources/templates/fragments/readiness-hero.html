@@ -211,6 +211,16 @@
                     </g>
                 </g>
             </svg>
+            <!--/* L'alone dell'arco, in un <svg> suo (29/09): se stesse sull'arco che si disegna, le sue
+                 due sfocature verrebbero ricalcolate a ogni fotogramma del disegno - vedi .gauge-arc nel
+                 foglio. Stesso cerchio e stesso scostamento dell'arco, quindi copre esattamente la parte
+                 disegnata; il gradiente e' quello dell'anello, per id. Prima del numero, che gli resta
+                 sopra. */-->
+            <svg class="gauge-glow" viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
+                <circle class="gauge-glow-arc" cx="70" cy="70" r="62"
+                        th:attr="stroke-dasharray=389.6,
+                                 stroke-dashoffset=${summary.readinessDashOffset(389.6)}"/>
+            </svg>
             <!--/* "64/100" rather than a bare number: a score means nothing without
                  the scale it sits on, and the ring alone does not say what full is. */-->
             <div class="gauge-inner">
