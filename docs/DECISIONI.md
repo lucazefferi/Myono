@@ -24612,4 +24612,11 @@ capire che sono interagibili. Manda mock alla fine e attendi mia conferma prima 
   scura anche dove l'originale è chiaro (la finestra sul porto), nero a sinistra che sfuma nella carta - e `PlannedSessionView.photo` dà
   `walk` alla camminata; la regola nel foglio la posa in alto a destra (`right 6%`), perché la testa resti in campo. La camminata è
   l'ultima disciplina senza foto che c'era: adesso ogni sport della home ha la sua.
+- **Le icone delle discipline nei giorni della settimana** (Luca, 29/09: *«non dimenticare le icone delle discipline programmate
+  nei giorni della settimana»*): la tessera dei sette giorni del bento tiene le colonne di prima, con la disciplina nel cerchio e le altre
+  sotto - le nostre icone, non quelle del mock. Guardandole una per una **il nuoto, l'escursione e la bici non avevano un'icona nella
+  colonna**: uscivano come una sigla («Nuo»), perché il cerchio conosceva solo corsa, camminata e palestra. Ora sono icone (le stesse
+  che le date già usavano: `sport-swimming`, `sport-hiking`, `sport-cycling`), nel cerchio e nella riga sotto. Una prova
+  (`EveryDayShowsItsDisciplineIconTest`) rende la striscia con sei discipline e vuole un `svg` per ciascuna. L'allenamento generico
+  (`training`) resta la sigla: non ha un'icona sua.
 
