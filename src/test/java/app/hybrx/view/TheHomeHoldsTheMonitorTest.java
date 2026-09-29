@@ -368,14 +368,19 @@ class TheHomeHoldsTheMonitorTest {
      * disegno a mano rimasto in giro.
      */
     @Test
-    @DisplayName("il saluto: l'immagine del mock esiste, pesa poco ed e' nominata dal foglio; nessun <svg> a mano")
+    @DisplayName("il saluto: le due maschere del mock esistono, pesano poco e sono nominate dal foglio; il colore e' della tavolozza")
     void theGreetingCarriesTheMocksDrawing() throws Exception {
-        java.nio.file.Path image = java.nio.file.Path.of("src/main/resources/static/img/home/saluto-onda.webp");
-        assertThat(image).exists();
-        assertThat(java.nio.file.Files.size(image)).as("uno sfondo pesa poco").isLessThan(30_000);
+        for (String name : new String[] {"saluto-onda-principale.png", "saluto-onda-dettaglio.png"}) {
+            java.nio.file.Path image = java.nio.file.Path.of("src/main/resources/static/img/home/" + name);
+            assertThat(image).exists();
+            assertThat(java.nio.file.Files.size(image)).as("uno sfondo pesa poco").isLessThan(40_000);
+        }
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css).contains("url('/img/home/saluto-onda.webp')").doesNotContain("wave-blue").doesNotContain("page-top-wave");
+        assertThat(css).contains("url('/img/home/saluto-onda-principale.png')").contains("url('/img/home/saluto-onda-dettaglio.png')")
+                .as("e ricolorabile: le due immagini sono maschere, il colore e' della tavolozza")
+                .contains("background: var(--accent-2-text);").contains("background: var(--accent);")
+                .doesNotContain("wave-blue").doesNotContain("page-top-wave");
         String home = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/dashboard/index.html"))
                 .replaceAll("(?s)<!--/\\*.*?\\*/-->", "");
         assertThat(home).doesNotContain("page-top-wave");

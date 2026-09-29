@@ -63,7 +63,7 @@ class EatingDayOnTheCardTest {
         AthleteClock clock = mock(AthleteClock.class);
         AthleteProfile profile = new AthleteProfile("Davide", "d@e.f", LocalDate.of(1990, 4, 2),
                 new BigDecimal("78"), new BigDecimal("182"), null, SupportedLanguage.ITALIAN,
-                Theme.DARK, Accent.PINK, Sex.MALE, Lifestyle.ACTIVE, null,
+                Theme.DARK, Accent.ATOMIC, Sex.MALE, Lifestyle.ACTIVE, null,
                 null, null, null, "Europe/Rome", false);
 
         when(users.getProfile(ATHLETE)).thenReturn(profile);

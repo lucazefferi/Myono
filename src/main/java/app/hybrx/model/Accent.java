@@ -5,80 +5,56 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * The accent colour, chosen by the athlete and independent of light or dark.
+ * The palette, chosen by the athlete: four, each with its own ground.
  *
- * <p>Two separate settings on purpose. {@link Theme} decides the surfaces — whether the page is black
- * or white, which is a decision about the light you are standing in. This decides the one colour that
- * marks everything that matters, which is a decision about taste. Folding them into a single
- * "eight themes" enum would mean an athlete who steps outdoors and switches to light has also
- * silently agreed to change their colour.
+ * <p><b>Since 29/09 a palette is the whole look, ground included</b> (Luca: <i>«sostituisci le attuali
+ * palette con queste, con i seguenti codici colore; per ora disabilita la scelta dello sfondo chiaro o
+ * scuro»</i>). Each is three colours in the 60/30/10 proportion: the ground, the main colour of the
+ * interface elements, and the detail. It used to be an accent independent of light or dark, on a ground
+ * that belonged to the theme - and the lesson written down then (three times a ground attached to an
+ * accent ended up generalised to all of them) is Luca's to overrule, and he did: two of these four are
+ * light palettes, so the theme follows the palette, {@link #theme()}, and the light/dark switch is off.
  *
  * <p>A closed enum rather than a free string for the same reason as {@link Theme} and
  * {@link SupportedLanguage}: the value arrives from a form, is written into the {@code data-accent}
  * attribute of the {@code <html>} element, and is stored. Validating against a fixed set means an
- * unexpected value can only fall back to the default — it can never be reflected into the page, which
+ * unexpected value can only fall back to the default - it can never be reflected into the page, which
  * is the whole attack this closes.
  *
- * <p>Each id is also a CSS selector: {@code :root[data-accent="tiffany"]} in the stylesheet defines
- * the seven accent tokens twice, once for dark surfaces and once for light. Adding a fifth colour is
- * a value here plus two blocks there, and nothing else.
+ * <p>Each id is also a CSS selector: {@code :root[data-accent="chrome"]} in the stylesheet defines the
+ * palette. A fifth is a value here, a block there, a label in the bundles and a CHECK in a migration.
  */
 public enum Accent {
 
-    /** The brand colour, and the default: neon pink. */
-    PINK("pink"),
+    /** Atomic Orange and Ice Cream Blue on deep anthracite (#0D0E15, #FF5C23, #C8F3FF), and the default. */
+    ATOMIC("atomic", Theme.DARK),
 
-    /** Neon green. */
-    GREEN("green"),
+    /** Synthetic Lime and BIO Black on a desaturated light ground (#F4F6F0, #C8FF00, #06110D). */
+    LIME("lime", Theme.LIGHT),
 
-    /** Neon orange. */
-    ORANGE("orange"),
+    /** Blueberry Void and Lemon Glitch on a cool light ground (#F0F3F9, #1C2459, #F5FF67). */
+    BLUEBERRY("blueberry", Theme.LIGHT),
 
-    /** Tiffany — the one accent named after a colour that already exists, #0ABAB5. */
-    TIFFANY("tiffany"),
-
-    /**
-     * Volt on asphalt: the palette of technical running kit and the OCR world.
-     *
-     * <p>Asked for by name — "Tactical Performance" — and it is the first accent that also moves the
-     * surfaces: anthracite rather than near-black, because volt yellow on true black is a torch in a
-     * dark room and on asphalt it is a marking on a road. Extreme contrast, far less tiring than the
-     * magenta, and it reads fast rather than pretty.
-     */
-    VOLT("volt"),
-
-    /**
-     * Mint and ice on slate: the register of a recovery instrument rather than a race kit.
-     *
-     * <p>"Clinical Bio-Tech" — the palette Whoop and Oura settled on, and for the same reason: it
-     * says measurement and recovery instead of effort, and it is the easiest of the six on the eye
-     * at six in the morning. Its surfaces carry a blue cast, which is what separates it from the
-     * Tiffany accent standing on the same near-black as everything else.
-     */
-    ICE("ice"),
-
-    /**
-     * Bianco e nero: l'unico accento che non e' un colore.
-     *
-     * <p>Chiesto per nome - "una palette bianco/nero" - e sara' anche il fondo su cui appoggiare
-     * l'immagine che arrivera' dietro alle pagine: un'illustrazione dietro sei accenti fluorescenti
-     * e' sei immagini da disegnare, dietro il bianco e nero e' una.
-     *
-     * <p>E' anche l'unico che si inverte con il tema, e l'unico che puo' farlo. Gli altri sei sono
-     * una decisione sul gusto, indipendente dalla luce in cui si sta, e restano lo stesso colore su
-     * fondo nero e su fondo bianco. Questo invece <em>e'</em> l'estremo neutro, e l'estremo neutro e'
-     * definito rispetto al fondo: bianco su nero diventa nero su bianco, altrimenti in tema chiaro
-     * sarebbe un riempimento bianco su una carta bianca - cioe' un bottone invisibile.
-     */
-    MONO("mono");
+    /** Chrome Violet and Glass Blue on a violet-tinged night (#0B0A14, #5F2CFF, #DFF6FF). */
+    CHROME("chrome", Theme.DARK);
 
     /** Used whenever no valid preference is available. */
-    public static final Accent DEFAULT = PINK;
+    public static final Accent DEFAULT = ATOMIC;
 
     private final String id;
+    private final Theme theme;
 
-    Accent(String id) {
+    Accent(String id, Theme theme) {
         this.id = id;
+        this.theme = theme;
+    }
+
+    /**
+     * The ground this palette is drawn on: dark or light. It is the palette's, not the athlete's - the switch is
+     * off ("per ora"), and what an athlete stored before is not read.
+     */
+    public Theme theme() {
+        return theme;
     }
 
     /** The value stored in the database and written into {@code <html data-accent="…">}. */

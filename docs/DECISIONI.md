@@ -216,6 +216,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (5) — Ogni tocco si sente, e le dodici prove rosse riscritte
 - 2026-09-29 (6) — La settimana è un bento
 - 2026-09-29 (7) — La prima parte della home e la barra, come il mock
+- 2026-09-29 (8) — Le quattro tavolozze, con il loro fondo; la scelta chiaro/scuro è spenta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24714,3 +24715,35 @@ con le loro informazioni e mantieni anello calorie. Modifica anche la bar centra
   una volta, apriva la tessera per 300 punti. Le due lunghe di prima non sono tornate. Passi e sonno dicono «solo mostrati: non entrano nel
   punteggio», com'è (`readiness-hero.html`). **Costi:** «Bruciate in allenamento» va a capo su due righe (accanto al segno non ci sta
   su una, e l'ordine del 28/09 era «su una riga»); passi e sonno perdono l'icona accanto alla parola.
+
+## 2026-09-29 (8) — Le quattro tavolozze, con il loro fondo; la scelta chiaro/scuro è spenta
+
+Luca, 29/09, con le quattro coppie di colori (Atomic Orange e Ice Cream Blue, Synthetic Lime e BIO Black, Blueberry Void e Lemon Glitch,
+Chrome Violet e Glass Blue) e i loro codici: *«sostituisci le attuali palette con queste in allegato e coi seguenti codici colore, per ora
+disabilita la scelta dello sfondo chiaro o scuro»*; e, per la card del nome: *«ritagliala e rendila un png, considera che dovrà cambiare i
+colori in base alle palette scelte»*. E, prima: *«il logo deve rimanere il nostro»*.
+
+- **Le palette sono quattro e portano il loro fondo.** Ognuna è tre colori nella proporzione 60/30/10 - fondo, colore principale degli elementi,
+  dettaglio - e il fondo è suo: atomic `#0D0E15` (scuro), lime `#F4F6F0` (chiaro), blueberry `#F0F3F9` (chiaro), chrome `#0B0A14` (scuro).
+  Il tema (`data-theme`) segue la palette (`Accent.theme()`, letto da `AthleteProfile` e da `LookCookie`), quindi **la regola che stava in
+  `app.css` e in `AccentTest` - «il fondo è una decisione del tema, non dell'accento» (tre volte su tre un fondo attaccato a un accento
+  era finito generalizzato) - è rovesciata da chi decide**, e le prove sono riscritte. Il default è **atomic** (`Accent.DEFAULT`, `:root`).
+- **Per ora non si sceglie più chiaro o scuro.** Il bottone e le due icone (luna e sole) sono tolti dal documento, non nascosti; il
+  `theme` che una vecchia pagina o un modulo senza script può ancora inviare è accettato e ignorato; il tema salvato segue la palette.
+  Le stringhe `theme.dark` e `theme.light` sono tolte. Sulla vetrina il chiaro si accende dal radio della palette (`:has()`), e la
+  casella `lp-theme-light` non c'è più.
+- **Cosa cambia per chi ce l'ha già: V122** porta tutte le vecchie sette (rosa, verde, arancio, tiffany, volt, ice, mono) al default
+  **atomic** - non c'è una corrispondenza onesta - allinea `preferred_theme` e cambia il default della colonna (`OPERAZIONI.md`).
+- **I colori dentro una palette** sono: `--accent-base` il principale, `--accent-2` il dettaglio, `--on-accent` l'inchiostro su un
+  riempimento pieno (scuro su arancio e lime, chiaro su blu e viola), e il testo nel colore principale (`--accent-text`) misurato:
+  arancio 5,9 : 1 sulla carta, chrome lilla 6,9 : 1 (`--accent-ink`), lime a 40% di nero 6 : 1 e blueberry 16 : 1. Le superfici scure
+  sono scritte nei blocchi (atomic in `:root`, chrome nel suo), le chiare vengono dal tema chiaro con solo il fondo cambiato.
+- **La card del nome è ricolorabile**: due PNG bianchi con il solo canale alfa (`saluto-onda-principale.png`, l'angolo, e
+  `saluto-onda-dettaglio.png`, l'onda), ricavati dal ritaglio del mock separando i due colori pixel per pixel e togliendo il rumore
+  di fondo; fanno da maschera (`mask-image`) a un colore della palette - il principale e il dettaglio - quindi la card cambia con lei
+  (arancio e celeste, lime e nero, blu e limone, viola e ghiaccio). Sostituisce l'immagine a colori fissi del giro prima.
+- **Il logo non si tocca**: è un'immagine e resta rosa e celeste in ogni palette. `PaletteMatchesTheMarkTest`, che pretendeva il rosa del
+  marchio come tavolozza predefinita, è ridotta a `TheRingMiddleStaysColouredTest` (il mezzo dell'anello non scolorisce).
+- **Non fatto:** il numero oltre l'obiettivo (`--over`, arancio) è quasi il colore principale di atomic: sull'atomic i due si somigliano;
+  le altre pagine (dalla settimana in giù, le pagine interne) sono state guardate solo nei token, non una per una nelle quattro palette;
+  i colori dei macronutrienti (rosa, celeste, giallo) non seguono la palette; il chiaro non è stato provato su tutte le schermate.

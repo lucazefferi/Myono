@@ -26,8 +26,10 @@
 }
 /* In chiaro la fascia non puo' essere il fondo mescolato al nero: su una pagina bianca sarebbe una
    striscia scura in mezzo al testo. E' l'inchiostro a bassissima dose, cioe' la stessa idea al
-   contrario - una fascia appena piu' profonda della pagina, qualunque sia la pagina. */
-:root:has(.lp-theme-light:checked) .lp {
+   contrario - una fascia appena piu' profonda della pagina, qualunque sia la pagina. Le tavolozze
+   chiare sono due, e sulla vetrina si riconoscono dal radio spuntato. */
+:root:has(.accent-pick[value="lime"]:checked) .lp,
+:root:has(.accent-pick[value="blueberry"]:checked) .lp {
   --lp-fondo: color-mix(in srgb, var(--ink) 5%, var(--bg));
 }
 
@@ -233,16 +235,9 @@ section[id] { scroll-margin-top: 88px; }
    colori diventassero otto. Nessun a capo: incolonnati diventavano una lista alta mezzo schermo. */
 .lp-accent .appearance-panel { max-width: calc(100vw - 24px); }
 .lp-accent .accent-choice { flex-wrap: nowrap; }
-/* Il comando del tema sotto la fila dei colori, largo quanto il pannello: nel pannello
-   dell'applicazione e' un <button>, qui una <label>, e la classe e' la stessa - manca solo cio' che
-   un bottone ha di suo. */
-.lp-accent .mode-toggle { display: block; text-align: center; cursor: pointer; }
-
-/* Le due caselle che comandano senza JavaScript - il menu e il tema - stanno fuori schermo e non
-   nascoste: hidden le toglierebbe dall'ordine di tabulazione, e il menu deve restare raggiungibile
-   da tastiera. */
-.lp-menu-toggle,
-.lp-theme-light { position: absolute; left: -9999px; }
+/* La casella che comanda il menu senza JavaScript sta fuori schermo e non nascosta: hidden la
+   toglierebbe dall'ordine di tabulazione, e il menu deve restare raggiungibile da tastiera. */
+.lp-menu-toggle { position: absolute; left: -9999px; }
 .lp-burger {
   display: none;
   width: 44px;

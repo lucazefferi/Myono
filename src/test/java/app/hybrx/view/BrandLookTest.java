@@ -48,7 +48,7 @@ class BrandLookTest {
     void everyAccentHasASecondColour(Accent accent) throws IOException {
         String css = read(CSS);
 
-        if (accent == Accent.PINK) {
+        if (accent == Accent.ATOMIC) {
             // The default, so it is declared on :root rather than under a data-accent selector.
             assertThat(css).containsPattern("\\n  --accent-2: #[0-9a-fA-F]{6};");
             return;
@@ -255,7 +255,7 @@ class BrandLookTest {
                 .isLessThan(css.indexOf("--accent-3: oklch"));
 
         // Nessuna tavolozza lo scrive a mano: sarebbe il ventunesimo valore da ricordare.
-        for (String palette : new String[] {"green", "orange", "tiffany", "volt", "ice", "mono"}) {
+        for (String palette : new String[] {"lime", "blueberry", "chrome"}) {
             int at = css.indexOf("[data-accent=\"" + palette + "\"]");
             assertThat(at).as("la tavolozza %s e' dichiarata", palette).isGreaterThan(0);
             assertThat(css.substring(at, css.indexOf("}", at)))

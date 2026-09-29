@@ -189,7 +189,7 @@ class HealthConsentAndCeilingTest {
     private static AthleteProfile profile() {
         return new AthleteProfile("Athlete", "a@b.c", LocalDate.of(1990, 5, 1),
                 new BigDecimal("80"), new BigDecimal("180"), (short) 190,
-                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK,
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.ATOMIC,
                 Sex.MALE, Lifestyle.ACTIVE, null, null, null, null, null, false);
     }
 }

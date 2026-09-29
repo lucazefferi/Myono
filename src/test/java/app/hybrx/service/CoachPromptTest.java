@@ -51,7 +51,7 @@ class CoachPromptTest {
         return new AthleteProfile(
                 name, "athlete@example.com", birthDate, null, null,
                 maxHr == null ? null : maxHr.shortValue(),
-                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, null, null, null, null, null, null, null, false);
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.ATOMIC, null, null, null, null, null, null, null, false);
     }
 
     @Test
@@ -128,7 +128,7 @@ class CoachPromptTest {
     void carriesTheAthleteType() {
         AthleteProfile powerlifter = new AthleteProfile(
                 "Luca", "athlete@example.com", null, null, null, null,
-                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, null, null,
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.ATOMIC, null, null,
                 app.hybrx.model.AthleteType.POWERLIFTER, null, null, null, null, false);
 
         String context = prompt.athleteContext(powerlifter, List.of(), List.of(), null, null);

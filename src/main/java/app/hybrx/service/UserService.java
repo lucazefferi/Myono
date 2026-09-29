@@ -18,7 +18,6 @@ import app.hybrx.model.CoachTone;
 import app.hybrx.model.Lifestyle;
 import app.hybrx.model.Sex;
 import app.hybrx.model.SupportedLanguage;
-import app.hybrx.model.Theme;
 import app.hybrx.model.AthletePlan;
 import app.hybrx.model.UserAccount;
 import app.hybrx.repository.UserAccountRepository;
@@ -445,21 +444,20 @@ public class UserService {
     }
 
     /**
-     * Saves the appearance chosen from the top bar.
+     * Saves the palette chosen from the top bar, and with it the ground it is drawn on.
      *
-     * <p>Any argument may be null, meaning "leave that one as it is": the selector sends one accent
-     * or one mode per press, and a form that also submitted the value it was not changing would
-     * overwrite a preference the athlete just set from the other control.
+     * <p>Null means "leave it as it is". The theme is not a separate choice any more (29/09: each palette
+     * carries its own ground and the light/dark switch is off), so the stored theme follows the palette:
+     * a column that said "light" next to a dark palette would only be a lie waiting to be read.
      */
     @Transactional
-    public void updateAppearance(UUID userId, Accent accent, Theme theme) {
+    public void updateAppearance(UUID userId, Accent accent) {
+        if (accent == null) {
+            return;
+        }
         UserAccount account = require(userId);
-        if (accent != null) {
-            account.setPreferredAccent(accent);
-        }
-        if (theme != null) {
-            account.setPreferredTheme(theme);
-        }
+        account.setPreferredAccent(accent);
+        account.setPreferredTheme(accent.theme());
     }
 
     /** How direct this athlete has asked the coach to be, on training and on eating. */

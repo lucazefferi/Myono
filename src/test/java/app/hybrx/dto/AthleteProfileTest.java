@@ -29,7 +29,7 @@ class AthleteProfileTest {
     private static AthleteProfile profile(LocalDate birthDate, BigDecimal weight, BigDecimal height,
             Short maxHr, String goals, Sex sex, Lifestyle lifestyle) {
         return new AthleteProfile("Athlete", "a@b.c", birthDate, weight, height, maxHr,
-                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, sex, lifestyle, null,
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.ATOMIC, sex, lifestyle, null,
                 null, null, null, null, false);
     }
 

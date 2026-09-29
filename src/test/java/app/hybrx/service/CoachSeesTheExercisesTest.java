@@ -61,7 +61,7 @@ class CoachSeesTheExercisesTest {
         UserService users = mock(UserService.class, RETURNS_DEEP_STUBS);
         when(users.getProfile(any())).thenReturn(new AthleteProfile(
                 "Davide", "davide@example.com", null, null, null, null,
-                SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK,
+                SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC,
                 Sex.MALE, Lifestyle.ACTIVE, null, null, null, null, null, false));
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(any(UUID.class))).thenReturn(TODAY);

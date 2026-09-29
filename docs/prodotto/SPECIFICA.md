@@ -1128,6 +1128,9 @@ informativo senza vendor lock-in.
 > il saluto in una carta con l'onda, il punteggio nell'accento e niente foto dietro all'anello e ai numeri; la barra è dritta, con il filo neon,
 > la pagina in cui si è accesa e il microfono in un quadrato scuro (prima: inclinata, a tinta piena). Le V di «In programma» e «Il giorno prima» stanno
 > sulla riga del loro testo e alla stessa distanza dal bordo (`docs/DECISIONI.md`, 2026-09-29 (7)).
+> **[v4.62] (2026-09-29)** **Quattro tavolozze al posto delle sette, ognuna con il suo fondo** (Atomic Orange e Ice Cream Blue, Synthetic Lime e BIO Black,
+> Blueberry Void e Lemon Glitch, Chrome Violet e Glass Blue): due scure e due chiare, e la scelta chiaro/scuro è spenta (il tema segue la palette). Chi
+> aveva un'altra palette ha la prima (`atomic`, V122). La card del saluto è ricolorabile con la palette (`docs/DECISIONI.md`, 2026-09-29 (8)).
 > **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno": la settimana è a sette colonne dal
 > 21/09. E l'agenda è la schermata 03 del mock mobile: gli elenchi sono righe (gli allenamenti
 > registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Hybrx», le sedute fuori

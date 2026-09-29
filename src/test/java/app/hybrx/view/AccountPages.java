@@ -145,7 +145,7 @@ public final class AccountPages {
             return new app.hybrx.dto.AthleteProfile("Giulia Rossi", "giulia@example.com",
                     LocalDate.of(1993, 4, 12), new java.math.BigDecimal("62.00"),
                     new java.math.BigDecimal("168.00"), null, app.hybrx.model.SupportedLanguage.ITALIAN,
-                    app.hybrx.model.Theme.DARK, app.hybrx.model.Accent.TIFFANY, app.hybrx.model.Sex.FEMALE,
+                    app.hybrx.model.Theme.DARK, app.hybrx.model.Accent.CHROME, app.hybrx.model.Sex.FEMALE,
                     app.hybrx.model.Lifestyle.ACTIVE, app.hybrx.model.AthleteType.HYBRID,
                     null, null, null, "Europe/Rome", false);
         }

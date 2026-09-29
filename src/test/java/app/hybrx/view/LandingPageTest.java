@@ -93,7 +93,7 @@ class LandingPageTest {
                 // Off-screen, not hidden: a hidden input leaves the tab order with the menu. Two
                 // checkboxes share the rule now — the menu and the light theme, which on this page
                 // is a checkbox too because there is no profile to write a preference on.
-                .contains(".lp-menu-toggle,\n.lp-theme-light { position: absolute; left: -9999px; }");
+                .contains(".lp-menu-toggle { position: absolute; left: -9999px; }");
     }
 
     /**

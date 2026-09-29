@@ -63,7 +63,7 @@ class PowerAndCadenceReachTheWorkoutPageTest {
         UserService users = mock(UserService.class);
         when(users.getProfile(ATHLETE)).thenReturn(new AthleteProfile("Athlete", "a@b.c",
                 LocalDate.of(1990, 5, 1), new BigDecimal("80"), new BigDecimal("180"), (short) 190,
-                SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, Sex.MALE, Lifestyle.ACTIVE,
+                SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, Sex.MALE, Lifestyle.ACTIVE,
                 null, null, null, null, null, false));
         return new ActivityQueryService(queries,
                 mock(TelemetryQueryRepository.class), activities, users,

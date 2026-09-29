@@ -55,9 +55,11 @@ public final class LookCookie {
             }
             Theme theme = Theme.fromId(halves[0]).orElse(null);
             Accent accent = Accent.fromId(halves[1]).orElse(null);
+            // The theme half is still written (the cookie is a year long and the old ones have it) but no longer read: the
+            // ground belongs to the palette.
             return theme == null || accent == null
                     ? Optional.empty()
-                    : Optional.of(new Look(theme, accent));
+                    : Optional.of(new Look(accent.theme(), accent));
         }
         return Optional.empty();
     }

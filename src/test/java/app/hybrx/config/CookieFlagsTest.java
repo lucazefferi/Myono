@@ -125,7 +125,7 @@ class CookieFlagsTest {
     @DisplayName("anche il tema esce con gli stessi tre attributi")
     void theLookCookieIsHardenedToo() {
         MockHttpServletResponse response = new MockHttpServletResponse();
-        LookCookie.write(response, Theme.DARK, Accent.TIFFANY, IN_PRODUCTION);
+        LookCookie.write(response, Theme.DARK, Accent.CHROME, IN_PRODUCTION);
 
         var cookie = response.getCookie(LookCookie.NAME);
         assertThat(cookie.isHttpOnly()).isTrue();

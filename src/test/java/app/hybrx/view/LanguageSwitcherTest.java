@@ -117,7 +117,7 @@ class LanguageSwitcherTest {
      * the bar read as three controls where there are two.
      */
     @Test
-    @DisplayName("the theme control shows the theme, and the accent lives inside its panel")
+    @DisplayName("the appearance control shows the palette in use, and the palettes live inside its panel")
     void theThemeControlIsOneThing() throws IOException {
         String layout = read(LAYOUT);
         String riassunto = layout.substring(
@@ -125,9 +125,8 @@ class LanguageSwitcherTest {
                 layout.indexOf("</summary>", layout.indexOf("<details class=\"appearance\">")));
 
         assertThat(riassunto)
-                .as("the moon or the sun, and the dot that says which colour is on")
-                .contains("class=\"icon-dark\"")
-                .contains("class=\"icon-light\"")
+                .as("the dot that says which palette is on - and no moon or sun: the light/dark switch is off (29/09)")
+                .doesNotContain("icon-dark").doesNotContain("icon-light")
                 .contains("class=\"swatch is-current\"")
                 .as("the dot takes the accent in use, so it changes with it")
                 .contains("th:classappend=\"'swatch-' + ${accent}\"");

@@ -164,20 +164,6 @@
                  schermata. Prende la classe dell'accento corrente, quindi cambia con lui. */-->
             <span class="swatch is-current" aria-hidden="true"
                   th:classappend="'swatch-' + ${accent}"></span>
-            <!--/*
-              Both icons are rendered and CSS shows the one that matches data-theme. That is what lets
-              the switch be instant: app.js flips one attribute on <html> and the icon, the labels and
-              every colour follow with no second request and nothing to swap.
-            */-->
-            <svg class="icon-dark" viewBox="0 0 24 24" width="16.5" height="16.5" fill="none"
-                 stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7.5 7.5 0 1 0 10.5 10.5z"/>
-            </svg>
-            <svg class="icon-light" viewBox="0 0 24 24" width="16.5" height="16.5" fill="none"
-                 stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="4.2"/>
-                <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>
-            </svg>
         </summary>
 
         <form class="appearance-panel" method="post" th:action="@{/appearance}">
@@ -189,25 +175,18 @@
                         th:classappend="'swatch-' + ${choice.id()}
                                 + (${choice.id() == accent} ? ' is-current' : '')"
                         th:attr="aria-current=${choice.id() == accent} ? 'true' : null,
+                                 data-theme=${choice.theme().id()},
                                  aria-label=#{'accent.' + ${choice.messageSuffix()}},
                                  title=#{'accent.' + ${choice.messageSuffix()}}"></button>
             </span>
 
             <!--/*
-              One button, and it names the mode you would get - the only thing a toggle can honestly
-              be labelled with. Both labels are rendered and CSS shows the right one, for the same
-              reason as the icons above: after an instant switch there is no new page to render them.
-
-              The posted value is correct on load for the no-script path; app.js recomputes it from
-              the attribute it just set, so a second press in the same page sends the opposite value
-              rather than repeating the first.
+              Qui c'era il bottone chiaro/scuro, e con lui le due icone (la luna e il sole) nel riassunto. Spento (Luca, 29/09: «per ora
+              disabilita la scelta dello sfondo chiaro o scuro»): lo sfondo lo porta la tavolozza - due sono scure e due chiare - e
+              scegliere il colore sceglie anche lui. Tolto dal documento e non nascosto: un controllo nascosto resta raggiungibile da
+              tastiera. Il tema salvato (`preferred_theme`) segue la tavolozza (`Accent.theme()`), e il server non legge piu' quello
+              che un atleta aveva scelto prima.
             */-->
-            <button type="submit" name="theme" class="mode-toggle"
-                    th:value="${theme == 'dark'} ? 'light' : 'dark'">
-                <span class="icon-dark" th:text="#{theme.light}">Light</span>
-                <span class="icon-light" th:text="#{theme.dark}">Dark</span>
-            </button>
-
             <!--/*
               Qui stavano i tre passi dello sfondo - intero, mezzo, spento.
 

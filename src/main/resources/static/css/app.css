@@ -227,8 +227,8 @@
   /* Il fondo, la faccia della carta e il filo delle carte sono quelli del mock del 29/09 (Luca: sfondo #031022, carta #07172C, bordo
      #16345A, testo #F4F4FA). I gradini fra fondo e carte restano quelli misurati contro il testo: la faccia chiara (--surface) e'
      la carta piu' cinque. */
-  --bg: #031022;
-  --frame: #16345a;
+  --bg: #0d0e15;
+  --frame: #2a2c3b;
   /*
     Four steps of grey, and the two quiet ones were too quiet. Measured against #08080b: --mut was
     6.2 : 1 and --mut2 only 3.2 : 1, which is under the 4.5 : 1 that body text needs - and those two
@@ -268,16 +268,16 @@
     An opaque card also means the fills inside it composite against the card itself, which is what
     makes one translucent value work on a card, a panel and a bar alike - so those stay as they are.
   */
-  --surface: #0b1e35;
-  --surface-2: #07172c;
+  --surface: #1a1c27;
+  --surface-2: #14151e;
   /* Quieter fills: tiles, inputs, chips. */
   --field: rgba(255, 255, 255, .03);
   --field-soft: rgba(255, 255, 255, .015);
   --track: rgba(255, 255, 255, .07);
 
   /* Bars and floating panels are opaque: content scrolls behind them. */
-  --bar: rgba(4, 18, 38, .98);
-  --panel: rgba(19, 27, 42, .99);
+  --bar: rgba(13, 14, 21, .98);
+  --panel: rgba(24, 25, 36, .99);
   --scrim: rgba(0, 0, 0, .6);
   /*
     ---------- l'elevazione: ogni riquadro e' una superficie solida sollevata di 4px ----------
@@ -404,7 +404,7 @@
     che il marchio e l'applicazione si allontanano e nessuna delle quattro precedenti si e' vista da
     sola.
   */
-  --accent-base: #ff009f;
+  --accent-base: #ff5c23;
   --accent: var(--accent-base);
 
   /*
@@ -422,7 +422,7 @@
     contro 100. Gli altri sei accenti non cambiano: il marchio ha un colore solo, e l'anello prende
     quello dell'atleta - erano d'accordo soltanto sul rosa, ed e' li' che dovevano tornare a esserlo.
   */
-  --accent-2: #39cdfe;
+  --accent-2: #c8f3ff;
 
   /*
     IL TERZO COLORE, e perche' non e' dichiarato.
@@ -454,7 +454,7 @@
   --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);
   /* Near-black ink on a filled accent button. Measured against all four bases: dark ink scores
      5.7 to 15.5, white ink 1.3 to 3.6 - so one value serves every colour on dark surfaces. */
-  --on-accent: #0a0006;
+  --on-accent: #0d0e15;
   /* Accent-coloured text on the page background, lifted towards white so it stays legible at 13px. */
   --accent-ink: color-mix(in srgb, var(--accent) 55%, white);
   /* Accent-coloured text, as its own token so it can be darkened without touching the colour
@@ -670,10 +670,14 @@
    piu' specifica del `*` nudo, quindi vince, ed e' l'unico modo di tenerle per elemento in tutti e
    due i temi. Il :root da solo c'e' perche' `*` prende anche <html>, e senza di lui la radice
    resterebbe con i valori del tema scuro. */
-:root:has(.lp-theme-light:checked),
-:root:has(.lp-theme-light:checked) *,
-:root:has(.lp-theme-light:checked) *::before,
-:root:has(.lp-theme-light:checked) *::after,
+:root:has(.accent-pick[value="lime"]:checked),
+:root:has(.accent-pick[value="blueberry"]:checked),
+:root:has(.accent-pick[value="lime"]:checked) *,
+:root:has(.accent-pick[value="blueberry"]:checked) *,
+:root:has(.accent-pick[value="lime"]:checked) *::before,
+:root:has(.accent-pick[value="blueberry"]:checked) *::before,
+:root:has(.accent-pick[value="lime"]:checked) *::after,
+:root:has(.accent-pick[value="blueberry"]:checked) *::after,
 :root[data-theme="light"],
 :root[data-theme="light"] *,
 :root[data-theme="light"] *::before,
@@ -760,7 +764,8 @@
   per leggere questo blocco e controllare che il chiaro non ridipinga l'accento. Messo in coda al
   gruppo, quel testo resta dov'era.
 */
-:root:has(.lp-theme-light:checked),
+:root:has(.accent-pick[value="lime"]:checked),
+:root:has(.accent-pick[value="blueberry"]:checked),
 :root[data-theme="light"] {
   color-scheme: light;
 
@@ -870,126 +875,54 @@
 }
 
 /*
-  ---------- accents ----------
+  ---------- le quattro tavolozze ----------
 
-  One line per colour. Nothing else: the tokens above derive the soft fills, the lines, the ink and
-  the glows from whichever base is in force, and the light block darkens that same base by half. A
-  fifth colour is a value here, a constant in the Accent enum and a label in the two bundles.
+  Luca, 29/09: «sostituisci le attuali palette con queste in allegato e coi seguenti codici colore; per ora
+  disabilita la scelta dello sfondo chiaro o scuro». Ogni tavolozza e' tre colori nella proporzione 60/30/10 - il
+  fondo, il colore principale degli elementi dell'interfaccia, il dettaglio - e PORTA IL SUO FONDO: due sono scure e
+  due chiare, e il tema (`data-theme`, scritto dal server da `Accent.theme()`) le segue. Non vale piu' la regola che
+  stava qui («il fondo e' una decisione del tema, non dell'accento»: tre volte su tre un fondo attaccato a un accento
+  era finito generalizzato a tutti): e' stata rivista da chi decide.
 
-  Tiffany is the one named after a colour that already exists in the world: #0ABAB5, brightened here
-  because the original goes muddy on black.
+  Atomic Orange e Ice Cream Blue e' quella di :root, sul fondo antracite `#0D0E15`: nessuna regola sua, come il rosa di
+  prima. Le altre tre sono un blocco ciascuna, con quello che cambia: i due colori (`--accent-base` e `--accent-2`), il
+  fondo, e l'inchiostro scritto sopra un riempimento pieno (`--on-accent`: scuro sull'arancio e sul lime, chiaro sul
+  viola e sul blu). Nel chiaro il resto viene dal blocco del tema chiaro; nello scuro le superfici sono scritte qui,
+  per il fondo. Il selettore e' doppio: l'attributo che scrive il server, e il radio spuntato sulle pagine pubbliche
+  che un account non ce l'hanno. Le due tavolozze chiare, sulle pagine pubbliche, accendono anche il tema chiaro
+  (le due liste di selettori piu' su).
 */
-:root[data-accent="green"] { --accent-base: #2bff88; --accent-2: #2ee6df; }
-:root[data-accent="orange"] { --accent-base: #ff7a1a; --accent-2: #ffd23f; }
-:root[data-accent="tiffany"] { --accent-base: #2ee6df; --accent-2: #6ea8ff; }
-/*
-  Le due palette che spostano anche le superfici.
-
-  Le quattro qui sopra sono un accento su un fondo solo: nero quasi puro, uguale per tutte. Queste
-  due sono nate come palette intere - "Tactical Performance" e "Clinical Bio-Tech" - e la meta' del
-  loro carattere sta nel fondo: il volt su nero vero e' una torcia in una stanza buia, sull'asfalto
-  e' una striscia su una strada; e la menta chiede l'ardesia, o resta il Tiffany su nero che c'e'
-  gia'.
-
-  I due valori dell'accento restano in una regola loro, come per tutte le altre - vedi AccentTest,
-  che pretende esattamente due codici colore per accento e non tollera che ne compaia un terzo li'
-  dentro. Le superfici sono una seconda regola, sotto: chi aggiunge un accento continua a scriverne
-  due, e chi vuole anche un fondo scrive un blocco in piu' invece di allargare il primo.
-
-  :not([data-theme="light"]) e non una seconda regola per il chiaro. Le superfici del tema chiaro
-  sono dichiarate piu' in alto in questo file, quindi un blocco per accento scritto qui sotto le
-  batterebbe per ordine di sorgente e l'atleta che passa al chiaro si ritroverebbe l'asfalto. Con la
-  negazione questi due blocchi semplicemente non si applicano al chiaro, che si tiene i suoi bianchi
-  - e' una decisione sulla luce in cui si sta, e un fondo antracite al sole non e' piu' leggibile del
-  bianco. Ed e' anche cio' che tiene in piedi la regola di AccentTest: nessun accento scrive una
-  seconda tavolozza per il chiaro.
-
-  I due selettori raggruppati sono le due vie per arrivare allo stesso posto: l'attributo che scrive
-  il server per chi ha un account, e il radio spuntato sulle pagine pubbliche, che un account non ce
-  l'hanno. Raggruppati e non ripetuti: le superfici sono cinque valori, e due copie sono due copie
-  che prima o poi divergono - la vetrina mostrerebbe una palette che l'applicazione non ha.
-*/
-:root[data-accent="volt"] { --accent-base: #d7ff2e; --accent-2: #f2f4f7; }
-:root[data-accent="ice"] { --accent-base: #4fe3b0; --accent-2: #7dd3fc; }
-:root[data-accent="mono"] { --accent-base: #ffffff; --accent-2: #b9c0cc; }
-
-/*
-  ---------- bianco e nero, l'unico accento che si inverte ----------
-
-  Gli altri sei sono lo stesso colore in tutti e due i modi, ed e' una regola voluta: l'accento e'
-  una decisione sul gusto, il tema una decisione sulla luce in cui si sta, e cambiare l'una non deve
-  cambiare l'altra. Questo e' l'unico che deve fare il contrario, e il motivo non e' un'eccezione di
-  comodo: qui l'accento non e' un colore, e' l'estremo neutro - che esiste solo rispetto al fondo.
-  Bianco su nero, letto in tema chiaro, e' un riempimento bianco su una carta bianca: il bottone
-  sparisce, l'anello sparisce, e resta solo l'inchiostro scuro che ci sta sopra.
-
-  Quindi in chiaro diventa il nero quasi pieno del testo, e con lui l'unica altra cosa che va
-  ribaltata: --on-accent, l'inchiostro scritto sopra un riempimento pieno. Vale scuro per tutti e sei
-  gli accenti fluorescenti perche' sono tutti chiari; sopra un riempimento nero deve essere chiaro,
-  o il bottone e' nero su nero.
-
-  --accent-text torna a essere l'accento stesso invece dell'accento mescolato al nero: mescolare il
-  nero con il nero e' una operazione senza risultato, e la ragione per cui quel token esiste - un
-  fluorescente troppo pallido da leggere a 13px - qui non si presenta.
-
-  I tre selettori sono i tre modi di arrivare allo stesso posto: l'attributo che scrive il server, il
-  radio delle pagine pubbliche con il tema chiaro dichiarato, e la vetrina, dove il chiaro e' una
-  casella spuntata e non un attributo.
-*/
-:root[data-theme="light"][data-accent="mono"],
-:root[data-theme="light"]:has(.accent-pick[value="mono"]:checked),
-:root:has(.lp-theme-light:checked):has(.accent-pick[value="mono"]:checked) {
-  --accent-base: #16161c;
-  --accent-2: #4a4f5c;
-  --on-accent: #f6f6f8;
-  --accent-text: var(--accent);
+:root[data-accent="lime"],
+:root:has(.accent-pick[value="lime"]:checked) {
+  --accent-base: #c8ff00;
+  --accent-2: #06110d;
+  --bg: #f4f6f0;
+  --ink: #06110d;
+  --on-accent: #06110d;
+  /* Il lime a meta' con il nero, come nel chiaro di sempre, e' 4,2 a 1 sul fondo: a 40% fa 6 e resta lime. */
+  --accent-ink: color-mix(in srgb, var(--accent) 40%, black);
 }
-
-/* ---------- nessun accento porta piu' un fondo suo ----------
-
-   Qui c'erano due blocchi per volt e ice - l'asfalto verdastro e l'ardesia bluastra - poi ridotti a
-   riscrivere l'antracite con l'antracite, poi sostituiti da un blocco navy quando e' stato chiesto
-   "voglio testare uno sfondo blu navy scuro con l'arancione". E' durato un'ora: subito dopo il navy
-   e' diventato il fondo di TUTTI ("tutti gli sfondi scuri rendili blu navy scuro"), e a quel punto
-   quella tavolozza era l'arancione con scritto sopra un fondo che ormai avevano tutti.
-
-   LA LEZIONE, ed e' il motivo per cui questo commento resta al posto del codice: il fondo e'
-   una decisione del TEMA, non dell'accento. Ogni volta che una tavolozza si e' portata dietro il
-   proprio fondo, il fondo ha finito per essere generalizzato a tutte - tre volte su tre - lasciando
-   dietro un blocco che riscriveva i valori di base con gli stessi valori di base. Un accento sceglie
-   due colori; la stanza in cui si sta e' un'altra scelta. */
-
-
-/*
-  ---------- lo stesso colore, scelto prima di avere un account ----------
-
-  Le due pagine pubbliche - la vetrina e la registrazione - non hanno un atleta da cui leggere una
-  preferenza, quindi non possono avere data-accent addosso: quell'attributo lo scrive il server, e
-  qui non c'e' ancora niente da scrivere. Ma il colore si deve poter provare lo stesso, ed e' anche
-  il modo piu' onesto di mostrare che l'applicazione lo lascia scegliere: si preme un pallino e la
-  pagina cambia sotto le dita.
-
-  Un gruppo di radio con classe .accent-pick, e :has() che guarda quale e' spuntato. Le due
-  proprieta' finiscono su :root - lo stesso elemento su cui stanno le derivazioni li' sopra - quindi
-  cambia tutto quello che ne discende: i riempimenti, le linee, l'inchiostro, i bagliori e il
-  gradiente del marchio. Non una riga in piu' per ogni colore.
-
-  Niente per il rosa: e' quello di :root, quindi il suo radio non ha bisogno di nessuna regola.
-
-  Il valore, non l'id: sulla vetrina i radio si chiamano in un modo e nella registrazione sono il
-  campo del form, ma il valore e' l'id dell'accento in tutti e due i casi - lo stesso che il server
-  poi convalida contro l'enum.
-
-  Dove :has() non c'e', il selettore e' invalido e la regola sparisce: la pagina resta rosa e i
-  pallini non fanno niente. E' la degradazione giusta per una decorazione, e non serve una riga di
-  JavaScript - che su queste pagine non c'e' proprio.
-*/
-:root:has(.accent-pick[value="green"]:checked) { --accent-base: #2bff88; --accent-2: #2ee6df; }
-:root:has(.accent-pick[value="orange"]:checked) { --accent-base: #ff7a1a; --accent-2: #ffd23f; }
-:root:has(.accent-pick[value="tiffany"]:checked) { --accent-base: #2ee6df; --accent-2: #6ea8ff; }
-:root:has(.accent-pick[value="volt"]:checked) { --accent-base: #d7ff2e; --accent-2: #f2f4f7; }
-:root:has(.accent-pick[value="ice"]:checked) { --accent-base: #4fe3b0; --accent-2: #7dd3fc; }
-:root:has(.accent-pick[value="mono"]:checked) { --accent-base: #ffffff; --accent-2: #b9c0cc; }
+:root[data-accent="blueberry"],
+:root:has(.accent-pick[value="blueberry"]:checked) {
+  --accent-base: #1c2459;
+  --accent-2: #f5ff67;
+  --bg: #f0f3f9;
+  --on-accent: #f5ff67;
+}
+:root[data-accent="chrome"],
+:root:has(.accent-pick[value="chrome"]:checked) {
+  --accent-base: #5f2cff;
+  --accent-2: #dff6ff;
+  --bg: #0b0a14;
+  --surface: #1a1929;
+  --surface-2: #131220;
+  --frame: #2b2947;
+  --bar: rgba(11, 10, 20, .98);
+  --panel: rgba(23, 22, 38, .99);
+  --on-accent: #dff6ff;
+  /* Il viola pieno su un fondo quasi nero fa 2,6 a 1: come testo si schiarisce verso il bianco (--accent-ink), come il blu nel chiaro si scurisce. */
+  --accent-text: var(--accent-ink);
+}
 
 * {
   box-sizing: border-box;
@@ -5996,33 +5929,23 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   dell'aspetto, perche' e' la stessa scelta fatta prima di avere un account invece che dopo. Il
   selettore e' aggiunto qui e non riscritto sotto, cosi' i quattro valori restano scritti una volta
   sola - sono gia' gli unici colori nominati fuori dalla tavolozza.
+
+  MEZZO E MEZZO: il colore principale da una parte e il dettaglio dall'altra (l'arancio e il celeste,
+  il lime e il nero, il blu e il limone, il viola e il ghiaccio) - il pallino dice le due cose che la
+  tavolozza sceglie. E' anche l'unico modo di distinguere le due chiare dalle due scure senza aprirle.
 */
-.appearance .swatch-pink,
-.accent-choice .swatch-pink { background: #ff009f; }
-.appearance .swatch-green,
-.accent-choice .swatch-green { background: #2bff88; }
-.appearance .swatch-orange,
-.accent-choice .swatch-orange { background: #ff7a1a; }
-.appearance .swatch-tiffany,
-.accent-choice .swatch-tiffany { background: #2ee6df; }
-/* PIENI, come tutti gli altri. Erano mezzo neri e mezzo colorati perche' allora volt e ice portavano
-   anche un fondo loro - l'asfalto e l'ardesia - e il mezzo cerchio lo diceva. Quei fondi sono usciti
-   da un pezzo ("cambia tutti gli sfondi in antracite") e il disegno era rimasto a raccontare una cosa
-   che non succedeva piu': "sistema queste due con pallino pieno del colore". Un pallino che promette
-   un cambio di pagina che non arriva e' peggio di uno che non promette niente. */
-.appearance .swatch-volt,
-.accent-choice .swatch-volt { background: #d7ff2e; }
-.appearance .swatch-ice,
-.accent-choice .swatch-ice { background: #4fe3b0; }
-/* E il bianco e nero, che e' letteralmente meta' e meta': lo stesso mezzo cerchio dei due qui sopra,
-   ed e' anche l'unico pallino che disegna esattamente quello che la palette fa - il nero da una
-   parte, il bianco dall'altra, e quale dei due sia l'accento dipende dal tema. */
-.appearance .swatch-mono,
-.accent-choice .swatch-mono { background: linear-gradient(135deg, #16161c 50%, #ffffff 50%); }
+.appearance .swatch-atomic,
+.accent-choice .swatch-atomic { background: linear-gradient(135deg, #ff5c23 50%, #c8f3ff 50%); }
+.appearance .swatch-lime,
+.accent-choice .swatch-lime { background: linear-gradient(135deg, #c8ff00 50%, #06110d 50%); }
+.appearance .swatch-blueberry,
+.accent-choice .swatch-blueberry { background: linear-gradient(135deg, #1c2459 50%, #f5ff67 50%); }
+.appearance .swatch-chrome,
+.accent-choice .swatch-chrome { background: linear-gradient(135deg, #5f2cff 50%, #dff6ff 50%); }
 
 /* In the compact header icon, keep the diagonal fill out of the translucent border. Otherwise the
    coloured half leaks through as two small arcs where the diagonal meets the circle. */
-.appearance > summary .swatch-mono { background-clip: padding-box; }
+.appearance > summary .swatch { background-clip: padding-box; }
 
 /*
   La fila di pallini delle pagine pubbliche: forma, misura e anello.
@@ -6081,23 +6004,6 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   .accent-choice .swatch:hover { transform: none; }
 }
 
-/* Named, not an icon: inside an open panel there is room for a word, and "Light" says what pressing
-   it does in a way a sun cannot. */
-.appearance .mode-toggle {
-  min-height: 44px;
-  padding: 7px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--field);
-  color: var(--ink-2);
-  font-family: var(--cond);
-  font-size: 13px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.appearance .mode-toggle:hover { border-color: var(--accent-line); color: var(--accent-text); }
-
 /*
   ---------- lo sfondo, e i suoi tre bottoni che non ci sono piu' ----------
 
@@ -6110,16 +6016,6 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   l'artwork - e queste non erano nell'elenco: erano lo stile di bottoni gia' cancellati, rimaste
   indietro. Quando il controllo tornera', con l'immagine nuova dietro, si riscrive insieme a quella.
 */
-
-/* One of each pair is shown, decided by the attribute on <html> - so flipping that attribute flips
-   the icon and the label with it, which is what makes the switch instant instead of a page load. */
-.appearance .icon-dark, .appearance .icon-light { display: none; }
-:root[data-theme="dark"] .appearance .icon-dark { display: inline; }
-:root[data-theme="light"] .appearance .icon-light { display: inline; }
-/* Sulla vetrina l'attributo resta "dark" per sempre - il chiaro li' e' una casella di spunta - e
-   senza queste due righe si vedrebbero luna e sole insieme. */
-:root:has(.lp-theme-light:checked) .appearance .icon-light { display: inline; }
-:root:has(.lp-theme-light:checked) .appearance .icon-dark { display: none; }
 
 @media (max-width: 380px) {
   .appearance > summary { padding: 4px 8px; gap: 5px; }
@@ -6483,20 +6379,15 @@ body.has-save-float .site-footer {
   }
 
   /*
-    LE DUE TAVOLOZZE NEUTRE RESTANO FUORI, ed e' l'unico caso particolare qui dentro.
+    IL LIME RESTA FUORI, ed e' l'unico caso particolare qui dentro.
 
-    "volt" e' un giallo che sfuma nel bianco e "mono" un bianco che sfuma nel grigio: il loro secondo
-    colore non ha una tinta, ha un residuo di tinta - qualche millesimo di croma che in un esadecimale
-    ci finisce per forza. Interpolare verso una tinta che e' rumore da' un risultato che e' rumore:
-    volt passava per un verde menta, cioe' un colore che quella tavolozza non contiene.
-
-    Non e' una tavolozza che si dimentichera' di aggiungere qui, come sarebbe un valore per ognuna:
-    e' la definizione di "neutra". Se un giorno ne arriva una terza, si aggiunge a questa riga.
+    Il suo secondo colore e' il nero (`#06110d`): non ha una tinta, ha un residuo di tinta - qualche millesimo
+    di croma che in un esadecimale ci finisce per forza. Interpolare verso una tinta che e' rumore da' un
+    risultato che e' rumore: il giallo passava per un verde menta, cioe' un colore che quella tavolozza non
+    contiene. (Lo stesso valeva per volt e mono, le due tavolozze neutre di prima.)
   */
-  :root[data-accent="volt"],
-  :root[data-accent="mono"],
-  :root:has(.accent-pick[value="volt"]:checked),
-  :root:has(.accent-pick[value="mono"]:checked) {
+  :root[data-accent="lime"],
+  :root:has(.accent-pick[value="lime"]:checked) {
     --ring-2: var(--accent);
     --ring-3: color-mix(in srgb, var(--accent) 72%, var(--accent-2));
   }
@@ -16562,8 +16453,8 @@ label.error-page-menu {
 /* Nel tema chiaro la carta con la foto resta SCURA (Luca: «deve essere sempre scura»): un nero che sfuma nel bianco e'
    una nebbia grigia, e «Dettagli» finiva sopra la foto. Le stesse tinte del tema scuro, solo su questa carta. */
 :root[data-theme="light"] .week-plan[data-photo] {
-  --surface: #0b1e35;
-  --frame: #16345a;
+  --surface: #1a1c27;
+  --frame: #2a2c3b;
   --ink: #f4f4fa;
   --ink-2: #dcdfe7;
   --mut: #a8acba;
@@ -16888,26 +16779,35 @@ label.error-page-menu {
 }
 .page-top-hero .greet-today { margin: 0 0 1px; font-size: 11px; letter-spacing: .05em; color: color-mix(in srgb, var(--ink) 72%, var(--frame)); }
 .page-top-hero .page-title { font-size: 24px; line-height: 1.08; }
-/* IL DISEGNO E' L'IMMAGINE DEL MOCK, copiata 1:1 (Luca, 29/09: «card del nome identica a questa, copiala 1:1»): la meta' destra della
-   carta ritagliata dallo screenshot, senza il testo e senza il filo (`saluto-onda.webp`, 2 KB, dalla versione a 1080 punti dello screenshot), alta quanto la carta e ancorata a
-   destra, con le sue proporzioni. Il bordo sinistro dell'immagine sfuma nel fondo con una maschera sull'immagine stessa (conta il solo
-   canale alfa: il colore e' un token qualunque), cosi' non c'e' una cucitura. Un'immagine e non un disegno: le
-   due prove fatte a mano (archi a linea, poi forme piene) non gli somigliavano. E' nei colori del mock: non segue l'accento
-   dell'atleta, e nel tema chiaro non c'e' (sarebbe un rettangolo scuro su una carta bianca). */
-.page-top-hero::before {
+/* IL DISEGNO E' L'IMMAGINE DEL MOCK, copiata 1:1 (Luca, 29/09: «card del nome identica a questa, copiala 1:1»), e RICOLORABILE (poi:
+   «ritagliala e rendila un png, considera che dovra' cambiare i colori in base alle palette»). Sono due PNG bianchi con il solo canale
+   alfa - `saluto-onda-principale.png` (l'angolo, il colore principale della tavolozza) e `saluto-onda-dettaglio.png` (l'onda, il
+   dettaglio) - ricavati dal ritaglio separando i due colori pixel per pixel (minimi quadrati sui due colori del mock), cosi' che
+   ricomposti sul fondo del mock danno il mock. Qui fanno da MASCHERA: sotto c'e' un colore della tavolozza, e la carta cambia con lei.
+   Ognuno e' alto quanto la carta, con le sue proporzioni, ancorato a destra. */
+.page-top-hero::before,
+.page-top-hero::after {
   content: "";
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  aspect-ratio: 443 / 163;
+  aspect-ratio: 440 / 159;
   z-index: -1;
-  background: url('/img/home/saluto-onda.webp') center / 100% 100% no-repeat;
-  -webkit-mask-image: linear-gradient(90deg, transparent, var(--bg) 30%);
-  mask-image: linear-gradient(90deg, transparent, var(--bg) 30%);
+  -webkit-mask: center / 100% 100% no-repeat;
+  mask: center / 100% 100% no-repeat;
   pointer-events: none;
 }
-:root[data-theme="light"] .page-top-hero::before { background-image: radial-gradient(70% 140% at 100% 100%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 62%); }
+.page-top-hero::before {
+  background: var(--accent-2-text);
+  -webkit-mask-image: url('/img/home/saluto-onda-dettaglio.png');
+  mask-image: url('/img/home/saluto-onda-dettaglio.png');
+}
+.page-top-hero::after {
+  background: var(--accent);
+  -webkit-mask-image: url('/img/home/saluto-onda-principale.png');
+  mask-image: url('/img/home/saluto-onda-principale.png');
+}
 .condition-card .gauge-hero .gauge-score { color: var(--accent-text); }
 
 /* SENZA PASSI E SONNO IMPORTATI le tessere si ingrandiscono e riempiono la fila che si libera (Luca, 29/09: «come sempre, se non ci

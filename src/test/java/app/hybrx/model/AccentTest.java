@@ -80,160 +80,92 @@ class AccentTest {
     }
 
     /**
-     * Two coded values per colour, and the stylesheet derives everything else from them.
+     * A palette is its colours and its ground, in one rule (Luca, 29/09: «sostituisci le attuali palette con queste, coi seguenti
+     * codici colore; per ora disabilita la scelta dello sfondo chiaro o scuro»).
      *
-     * <p>This used to require two hand-written palettes per accent, dark and light. That is exactly
-     * the duplication that drifts: the first time somebody tunes the dark green and forgets the light
-     * one, the application has two different greens and nobody notices for a month. So each accent is
-     * a base and nothing else per mode — the light block darkens whichever base is in force, which is
-     * what the last assertion here pins.
+     * <p>Before, an accent was two hex codes and nothing else - and this test forbade a ground - because a ground attached to an
+     * accent had been generalised to all of them three times. That rule was reviewed by the person who decides: each palette now
+     * carries the ground it is drawn on, and the theme follows it ({@link Accent#theme()}). What stays is the reason the rule was
+     * written: <b>one place per palette</b>, and the same values for the signed-in attribute and the public radio - two copies of
+     * the same hex codes are the drift that ships a swatch painting something the application does not have.
      *
-     * <p>It became two values the day the mark was replicated from the official logo, which is a
-     * gradient rather than a colour: {@code --accent-base} is its foot and {@code --accent-2} its
-     * head. Two, and still exactly two — the rule this is really guarding is that a new accent is a
-     * pair of hex codes in one place, not a hunt through the stylesheet.
+     * <p>The default (atomic) lives in {@code :root}, as the pink did; the other three are one rule each, with the two colours, the
+     * ground and the ink written on a filled accent.
      */
     @ParameterizedTest
-    @DisplayName("every accent is two coded values, and only two")
+    @DisplayName("every palette is its two colours and its ground, in one rule")
     @EnumSource(Accent.class)
-    void isPaintedFromASingleValue(Accent accent) throws IOException {
+    void isPaintedByOneRule(Accent accent) throws IOException {
         String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
         if (accent == Accent.DEFAULT) {
-            // The shape, not the value: which two colours the default is belongs to
-            // PaletteMatchesTheMarkTest, which measures them against the mark instead of copying them.
-            assertThat(css).as("the default base lives in :root")
-                    .containsPattern("\\n  --accent-base: #[0-9a-fA-F]{6};");
-            assertThat(css).as("and so does the default head of the gradient")
-                    .containsPattern("\\n  --accent-2: #[0-9a-fA-F]{6};");
-        } else {
-            assertThat(css).as("a base and a second colour for " + accent)
-                    .containsPattern(":root\\[data-accent=\"" + accent.id() + "\"\\]\\s*\\{\\s*"
-                            + "--accent-base: #[0-9a-fA-F]{6};\\s*"
-                            + "--accent-2: #[0-9a-fA-F]{6};\\s*\\}");
-            if (accent != Accent.MONO) {
-                assertThat(css).as(accent + " must not hand-write a second, light-mode colour")
-                        .doesNotContain(
-                                ":root[data-theme=\"light\"][data-accent=\"" + accent.id() + "\"]");
-            }
+            assertThat(css).as("the default lives in :root")
+                    .containsPattern("\\n  --accent-base: #[0-9a-fA-F]{6};")
+                    .containsPattern("\\n  --accent-2: #[0-9a-fA-F]{6};")
+                    .containsPattern("\\n  --bg: #[0-9a-fA-F]{6};");
+            return;
         }
+        String rule = valuesOf(css, ":root[data-accent=\"" + accent.id() + "\"]");
+        assertThat(rule).as("%s: two colours, a ground and an ink for a filled accent", accent)
+                .containsPattern("--accent-base: #[0-9a-fA-F]{6};")
+                .containsPattern("--accent-2: #[0-9a-fA-F]{6};")
+                .containsPattern("--bg: #[0-9a-fA-F]{6};")
+                .containsPattern("--on-accent: #[0-9a-fA-F]{6};");
+    }
+
+    /** The ground follows the palette: two dark, two light - and the light ones are the ones named in the brief. */
+    @Test
+    @DisplayName("the ground belongs to the palette: atomic and chrome dark, lime and blueberry light")
+    void theGroundFollowsThePalette() {
+        assertThat(Accent.ATOMIC.theme()).isEqualTo(Theme.DARK);
+        assertThat(Accent.CHROME.theme()).isEqualTo(Theme.DARK);
+        assertThat(Accent.LIME.theme()).isEqualTo(Theme.LIGHT);
+        assertThat(Accent.BLUEBERRY.theme()).isEqualTo(Theme.LIGHT);
+        assertThat(Accent.DEFAULT.theme()).as("the default has to be the ground :root paints").isEqualTo(Theme.DEFAULT);
     }
 
     /**
-     * The accent is the same colour in both modes, glow included.
-     *
-     * <p>It was darkened by half in light mode and its glows dropped, for contrast reasons that are
-     * still written down beside the light palette. The athlete asked for the opposite - one colour
-     * that does not change when the surfaces do - so the only thing light mode may override is the
-     * ink written on top of the accent, never the accent itself.
+     * The four hex codes of each palette are the ones Luca sent, and nobody has tuned them by eye since.
      */
     @Test
-    @DisplayName("light mode does not redefine the accent or switch the glow off")
-    void lightModeKeepsTheAccent() throws IOException {
+    @DisplayName("the palettes carry the codes from the brief")
+    void theCodesAreTheBriefs() throws IOException {
         String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
-        int light = css.indexOf(":root[data-theme=\"light\"] {");
-        assertThat(light).as("the light palette").isGreaterThan(0);
-        String block = css.substring(light, css.indexOf("\n}", light));
-
-        assertThat(block).as("the accent must not be recoloured for light mode")
-                .doesNotContain("--accent:")
-                .doesNotContain("--accent-base:");
-        assertThat(block).as("the glow must not be switched off for light mode")
-                .doesNotContain("--glow-accent: none");
+        assertThat(css).containsIgnoringCase("\n  --bg: #0d0e15;").containsIgnoringCase("\n  --accent-base: #ff5c23;")
+                .containsIgnoringCase("\n  --accent-2: #c8f3ff;");
+        assertThat(valuesOf(css, ":root[data-accent=\"lime\"]")).containsIgnoringCase("--bg: #f4f6f0;")
+                .containsIgnoringCase("--accent-base: #c8ff00;").containsIgnoringCase("--accent-2: #06110d;");
+        assertThat(valuesOf(css, ":root[data-accent=\"blueberry\"]")).containsIgnoringCase("--bg: #f0f3f9;")
+                .containsIgnoringCase("--accent-base: #1c2459;").containsIgnoringCase("--accent-2: #f5ff67;");
+        assertThat(valuesOf(css, ":root[data-accent=\"chrome\"]")).containsIgnoringCase("--bg: #0b0a14;")
+                .containsIgnoringCase("--accent-base: #5f2cff;").containsIgnoringCase("--accent-2: #dff6ff;");
     }
 
     /**
-     * And the same colour is reachable before anybody has an account.
+     * And the same palette is reachable before anybody has an account.
      *
-     * <p>The vetrina and the registration form have no athlete to read a preference from, so they
-     * cannot carry {@code data-accent}: the server writes that attribute, and there is nothing yet to
-     * write. They use a group of radios and {@code :has()} instead, which sets the same two values on
-     * {@code :root}.
-     *
-     * <p>Two copies of a pair of hex codes is exactly the drift this class exists to stop, so this
-     * reads both rules and compares them. A fifth accent added to the enum and to the
-     * {@code data-accent} block alone would ship a swatch on the public pages that paints nothing —
-     * the same failure as a missing label, one page earlier.
+     * <p>The vetrina and the registration form have no athlete to read a preference from, so they cannot carry
+     * {@code data-accent}: they use a group of radios and {@code :has()} instead. This reads both rules and compares them.
      */
     @ParameterizedTest
-    @DisplayName("the same accent is reachable from the public pages, with the same two values")
+    @DisplayName("the same palette is reachable from the public pages, with the same values")
     @EnumSource(Accent.class)
     void isPickableBeforeSigningUp(Accent accent) throws IOException {
         String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
-
         if (accent == Accent.DEFAULT) {
-            // Il rosa e' :root: il suo radio non ha bisogno di nessuna regola, e scriverne una
-            // sarebbe una terza copia degli stessi due valori.
-            assertThat(css).doesNotContain(".accent-pick[value=\"" + accent.id() + "\"]:checked");
+            assertThat(css).as("the default is :root: its radio needs no rule of its own")
+                    .doesNotContain(":root:has(.accent-pick[value=\"" + accent.id() + "\"]:checked) {");
             return;
         }
-
-        assertThat(css).as("nothing paints " + accent + " when it is picked before signing up")
-                .contains(":root:has(.accent-pick[value=\"" + accent.id() + "\"]:checked)");
-        assertThat(valuesOf(css, ":root:has(.accent-pick[value=\"" + accent.id() + "\"]:checked)"))
-                .as("the public rule for " + accent + " has drifted from the signed-in one")
-                .isEqualTo(valuesOf(css, ":root[data-accent=\"" + accent.id() + "\"]"));
+        String signedIn = ":root[data-accent=\"" + accent.id() + "\"],\n:root:has(.accent-pick[value=\"" + accent.id() + "\"]:checked) {";
+        assertThat(css).as("the public radio and the signed-in attribute are one rule, so they cannot drift: " + accent)
+                .contains(signedIn);
     }
 
-    /** The {@code --accent-base} and {@code --accent-2} declared by one rule, in order. */
+    /** The declarations of the rule that starts with this selector. */
     private static String valuesOf(String css, String selector) {
         int at = css.indexOf(selector);
         assertThat(at).as("rule " + selector).isGreaterThan(0);
         return css.substring(css.indexOf('{', at) + 1, css.indexOf('}', at)).strip();
-    }
-
-    /**
-     * Nessun accento porta un fondo suo, e questa prova esiste per tenerlo vero.
-     *
-     * <p><b>E' la stessa prova di prima, girata.</b> Diceva che le tavolozze che spostano le
-     * superfici devono farlo anche sulle pagine pubbliche — nate perche' volt e ice erano un accento
-     * <em>piu'</em> un fondo, e la vetrina, che non ha {@code data-accent} da leggere, ne avrebbe
-     * mostrato solo meta'.
-     *
-     * <p>Poi quei fondi sono stati unificati ("cambia tutti gli sfondi in antracite"), e i due
-     * blocchi sono rimasti a riscrivere l'antracite con l'antracite. Poi e' arrivato un accento navy
-     * che il fondo lo portava davvero, e un'ora dopo il navy e' diventato il fondo di tutti ("tutti
-     * gli sfondi scuri rendili blu navy scuro") — rendendo quella tavolozza un doppione
-     * dell'arancione.
-     *
-     * <p><b>Tre volte su tre, un fondo attaccato a un accento e' finito per essere generalizzato a
-     * tutti</b>, lasciando dietro codice che non faceva niente. Quindi la regola non e' piu' "se lo
-     * porti, portalo dappertutto": e' <b>non portarlo</b>. Un accento sceglie due colori; la stanza
-     * in cui si sta e' una decisione del tema.
-     *
-     * <p>L'unica eccezione e' il bianco e nero in tema chiaro, e non e' un fondo: e' l'accento
-     * stesso che si inverte, perche' l'estremo neutro e' definito rispetto al fondo e un riempimento
-     * bianco su una carta bianca e' un bottone invisibile.
-     */
-    @Test
-    @DisplayName("nessun accento riscrive il fondo della pagina")
-    void noAccentOwnsTheGround() throws IOException {
-        String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
-
-        for (Accent accent : Accent.values()) {
-            for (String rule : new String[] {
-                    ":root[data-accent=\"" + accent.id() + "\"]",
-                    ":root:has(.accent-pick[value=\"" + accent.id() + "\"]:checked)"}) {
-                int at = css.indexOf(rule);
-                while (at > 0) {
-                    String body = css.substring(css.indexOf('{', at) + 1, css.indexOf('}', at));
-                    assertThat(body)
-                            .as("%s ridefinisce il fondo: la stanza e' una scelta del tema", rule)
-                            .doesNotContain("--bg:")
-                            .doesNotContain("--surface:")
-                            .doesNotContain("--surface-2:")
-                            .doesNotContain("--bar:")
-                            .doesNotContain("--panel:");
-                    at = css.indexOf(rule, at + 1);
-                }
-            }
-        }
-
-        assertThat(css.split(":root\\[data-theme=\"light\"\\]\\[data-accent=", -1).length - 1)
-                .as("only one accent may hand-write a light palette, and only because it is not a"
-                        + " colour: see the mono block. For the other six the light they are standing"
-                        + " in is a separate choice from the colour they like")
-                .isEqualTo(1);
-        assertThat(css).contains(":root[data-theme=\"light\"][data-accent=\"mono\"]");
     }
 
     @ParameterizedTest
@@ -251,14 +183,14 @@ class AccentTest {
      * the page.
      */
     @Test
-    @DisplayName("an unrecognised value falls back to the brand colour")
+    @DisplayName("an unrecognised value - including the seven that are gone - falls back to the default palette")
     void unknownValuesFallBack() {
-        assertThat(Accent.fromIdOrDefault("purple")).isEqualTo(Accent.PINK);
-        assertThat(Accent.fromIdOrDefault(null)).isEqualTo(Accent.PINK);
-        assertThat(Accent.fromIdOrDefault("\" onload=alert(1) x=\"")).isEqualTo(Accent.PINK);
+        assertThat(Accent.fromIdOrDefault("pink")).isEqualTo(Accent.ATOMIC);
+        assertThat(Accent.fromIdOrDefault(null)).isEqualTo(Accent.ATOMIC);
+        assertThat(Accent.fromIdOrDefault("\" onload=alert(1) x=\"")).isEqualTo(Accent.ATOMIC);
         assertThat(Accent.fromId("nonsense")).isEmpty();
         // Case and padding are the athlete's browser, not an attack.
-        assertThat(Accent.fromIdOrDefault(" TIFFANY ")).isEqualTo(Accent.TIFFANY);
+        assertThat(Accent.fromIdOrDefault(" CHROME ")).isEqualTo(Accent.CHROME);
     }
 
     private static Properties bundle(String resource) {

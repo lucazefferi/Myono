@@ -1,7 +1,6 @@
 package app.hybrx.controller;
 
 import app.hybrx.model.Accent;
-import app.hybrx.model.Theme;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.UserService;
 import org.springframework.stereotype.Controller;
@@ -38,7 +37,8 @@ public class AppearanceController {
      * Stores the choice and returns the athlete to the page they were on.
      *
      * @param accent one of the {@link Accent} ids, or absent to leave the accent alone
-     * @param theme  one of the {@link Theme} ids, or absent to leave the mode alone
+     * @param theme  accepted and ignored: the ground belongs to the palette since 29/09, and an old page (or a form
+     *               without script) may still post it
      * @param from   the path to go back to, so changing colour does not also change page
      */
     @PostMapping("/appearance")
@@ -47,9 +47,7 @@ public class AppearanceController {
             @RequestParam(required = false) String theme,
             @RequestParam(required = false) String from) {
 
-        users.updateAppearance(currentUser.get().id(),
-                accent == null ? null : Accent.fromIdOrDefault(accent),
-                theme == null ? null : Theme.fromIdOrDefault(theme));
+        users.updateAppearance(currentUser.get().id(), accent == null ? null : Accent.fromIdOrDefault(accent));
 
         return "redirect:" + safeReturnPath(from);
     }

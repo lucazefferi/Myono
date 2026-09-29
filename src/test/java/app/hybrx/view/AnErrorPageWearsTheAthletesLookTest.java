@@ -79,7 +79,7 @@ class AnErrorPageWearsTheAthletesLookTest {
     private static AthleteProfile giulia() {
         return new AthleteProfile("Giulia Rossi", "giulia@example.com", LocalDate.of(1993, 4, 12),
                 new BigDecimal("62"), new BigDecimal("168"), null, SupportedLanguage.ITALIAN,
-                Theme.LIGHT, Accent.VOLT, Sex.FEMALE, Lifestyle.ACTIVE, AthleteType.HYBRID,
+                Theme.LIGHT, Accent.LIME, Sex.FEMALE, Lifestyle.ACTIVE, AthleteType.HYBRID,
                 null, null, null, "Europe/Rome", false);
     }
 
@@ -108,7 +108,7 @@ class AnErrorPageWearsTheAthletesLookTest {
             String page = rendered(result, true);
 
             assertThat(page).as(path).containsPattern("<html[^>]*data-theme=\"light\"")
-                    .containsPattern("<html[^>]*data-accent=\"volt\"")
+                    .containsPattern("<html[^>]*data-accent=\"lime\"")
                     .as("il nome nel cassetto, e non «MENU»").containsPattern("class=\"menu-title\">Giulia<");
             assertThat(count(page, "name=\"accent\"")).as("tutte le tavolozze nel selettore")
                     .isEqualTo(Accent.values().length);
@@ -134,13 +134,13 @@ class AnErrorPageWearsTheAthletesLookTest {
     void theServerErrorAsksNothingOfTheDatabase() throws Exception {
         CurrentAthlete athlete = mock(CurrentAthlete.class);
         MvcResult result = get(LayoutModels.of(athlete, GIULIA), "/si-rompe",
-                new Cookie("hybrx_look", "light.volt"));
+                new Cookie("hybrx_look", "light.lime"));
 
         assertThat(result.getResponse().getStatus()).isEqualTo(500);
         verify(athlete, never()).profile();
         String page = rendered(result, true);
         assertThat(page).containsPattern("<html[^>]*data-theme=\"light\"")
-                .containsPattern("<html[^>]*data-accent=\"volt\"")
+                .containsPattern("<html[^>]*data-accent=\"lime\"")
                 .containsPattern("class=\"menu-title\">Giulia<");
     }
 
@@ -150,7 +150,7 @@ class AnErrorPageWearsTheAthletesLookTest {
         CurrentAthlete athlete = mock(CurrentAthlete.class);
         when(athlete.profile()).thenThrow(new IllegalStateException("il database"));
         MvcResult result = get(LayoutModels.of(athlete, GIULIA), "/pagina-che-non-c-e",
-                new Cookie("hybrx_look", "light.volt"));
+                new Cookie("hybrx_look", "light.lime"));
 
         assertThat(result.getResponse().getStatus()).isEqualTo(404);
         String page = rendered(result, true);

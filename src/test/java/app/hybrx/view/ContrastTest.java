@@ -13,6 +13,11 @@ import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+import app.hybrx.model.Accent;
+import app.hybrx.model.Theme;
 
 /**
  * Every colour this application writes text in, measured against the surface it is written on.
@@ -41,23 +46,23 @@ class ContrastTest {
     private static final double AA = 4.5;
 
     /**
-     * The four accent bases, which is what a filled button's ink has to be legible on.
+     * A palette as the browser resolves it: the dark base, the light block over it when the palette is a light one, and the
+     * palette's own rule over both.
      *
-     * <p>Pink is read from the stylesheet rather than written here. It was written here, as
-     * {@code #ff1e8e}, and the day it was retuned to match the delivered mark this file still held
-     * the old value: the suite went on measuring a colour the application no longer ships, and
-     * passed. The other three are under {@code [data-accent]} selectors this file does not parse, so
-     * they stay literal — and they are pinned by {@link app.hybrx.model.AccentTest}, which fails if
-     * one of them moves.
+     * <p>Since 29/09 there are four palettes and each carries its ground (two dark, two light), so the measures are per palette and
+     * in the theme the palette is drawn on - a link in Blueberry on a dark page is not a case that exists. Read from the
+     * stylesheet, not copied here: a copy is a second definition of the palette and would pass while the application shipped
+     * something else (it did, once, with a pink retuned in the stylesheet and not here).
      */
-    private static Map<String, String> accents() throws IOException {
-        Map<String, String> accents = new LinkedHashMap<>();
-        accents.put("pink", tokens(":root {").get("--accent-base"));
-        accents.put("green", "#2bff88");
-        accents.put("orange", "#ff7a1a");
-        accents.put("tiffany", "#2ee6df");
-        assertThat(accents.get("pink")).as("the default base is a hex in :root").isNotNull();
-        return accents;
+    private static Map<String, String> palette(Accent accent) throws IOException {
+        Map<String, String> tokens = new LinkedHashMap<>(tokens(":root {"));
+        if (accent.theme() == Theme.LIGHT) {
+            tokens.putAll(tokens(":root[data-theme=\"light\"] {"));
+        }
+        if (accent != Accent.DEFAULT) {
+            tokens.putAll(tokens(":root[data-accent=\"" + accent.id() + "\"],"));
+        }
+        return tokens;
     }
 
     @Test
@@ -73,94 +78,60 @@ class ContrastTest {
     }
 
     /**
-     * The ink written on a filled accent button, against all four fills.
+     * The ink written on a filled accent button, on that palette's fill.
      *
-     * <p>One value serves both themes and every accent, which is only defensible while it is legible
-     * on the brightest and the deepest of them. The stylesheet claims 5.7 to 15.5; this is that claim,
-     * checked.
+     * <p>Not one value for all any more: dark on the orange and the lime, light on the blue and the violet - each measured on its own
+     * fill, in its own theme.
      */
-    @Test
-    @DisplayName("the ink on a filled accent button is legible on all four accents")
-    void inkOnAccentIsLegible() throws IOException {
-        Map<String, String> dark = tokens(":root {");
-        String onAccent = dark.get("--on-accent");
-
-        accents().forEach((name, base) -> {
-            double ratio = contrast(onAccent, base);
-            assertThat(ratio)
-                    .as("--on-accent (%s) on the %s accent (%s) measures %.2f : 1",
-                            onAccent, name, base, ratio)
-                    .isGreaterThanOrEqualTo(AA);
-        });
+    @ParameterizedTest
+    @EnumSource(Accent.class)
+    @DisplayName("the ink on a filled accent button is legible on each palette's fill")
+    void inkOnAccentIsLegible(Accent accent) throws IOException {
+        Map<String, String> palette = palette(accent);
+        String onAccent = palette.get("--on-accent");
+        String base = palette.get("--accent-base");
+        double ratio = contrast(onAccent, base);
+        assertThat(ratio)
+                .as("--on-accent (%s) on the %s fill (%s) measures %.2f : 1", onAccent, accent, base, ratio)
+                .isGreaterThanOrEqualTo(AA);
     }
 
     /**
-     * Accent-coloured text, which is the one place the accent has to be read rather than seen.
+     * Accent-coloured text - which is also what a link is - on the page and on a card, per palette.
      *
-     * <p>{@code --accent-ink} exists for exactly this: the raw accent is a fill colour, and neon green
-     * on white measures 1.4 : 1. Each theme derives its own — lightened on black, darkened on white —
-     * and both have to clear the line on the surface they belong to, for every accent the athlete can
-     * choose.
+     * <p>{@code --accent-text} is the knob: the raw accent is a fill colour (lime on a light page measures 1.2 : 1, the violet on a
+     * dark one 2.6), and each palette says what its text form is - the accent itself, lightened towards white, or darkened towards
+     * black. Half the assertion is the rule (a link takes the text token), half is the token clearing the line.
      */
-    @Test
-    @DisplayName("accent-coloured text clears 4.5 : 1 in both themes, for every accent")
-    void accentTextIsLegible() throws IOException {
-        for (String theme : new String[] {"dark", "light"}) {
-            Map<String, String> palette =
-                    tokens("dark".equals(theme) ? ":root {" : ":root[data-theme=\"light\"] {");
-            String recipe = palette.get("--accent-ink");
-            String surface = palette.get("--surface");
-
-            accents().forEach((name, base) -> {
-                String ink = resolveMix(recipe, base);
-                double ratio = contrast(ink, surface);
-                assertThat(ratio)
-                        .as("%s theme: --accent-ink for %s resolves to %s on %s and measures %.2f : 1",
-                                theme, name, ink, surface, ratio)
-                        .isGreaterThanOrEqualTo(AA);
-            });
-        }
-    }
-
-    /**
-     * Links, in both themes, for every accent the athlete can choose.
-     *
-     * <p>This is the one that found a real defect, and it found it only because it reads the rule that
-     * paints a link rather than the palette. {@code --accent-text} was correct in both themes and
-     * simply unused: {@code a} took {@code var(--accent)}, so on a light page every link in the
-     * application measured 1.23 : 1 for the green accent, 1.44 for Tiffany, 2.42 for the orange and
-     * 3.34 for the pink. The stylesheet had the diagnosis and the cure written down beside the light
-     * palette; nobody had turned the knob.
-     *
-     * <p>So the assertion is in two halves, and both matter: the rule reads the text token, and the
-     * token clears the line for all four accents on both surfaces.
-     */
-    @Test
-    @DisplayName("a link is legible in both themes, for every accent")
-    void linksAreLegible() throws IOException {
+    @ParameterizedTest
+    @EnumSource(Accent.class)
+    @DisplayName("accent-coloured text and links clear 4.5 : 1 on each palette's page and card")
+    void accentTextIsLegible(Accent accent) throws IOException {
         assertThat(Files.readString(CSS, StandardCharsets.UTF_8))
-                .as("the raw accent is a fill colour; text takes the text token")
+                .as("the raw accent is a fill colour; a link takes the text token")
                 .contains("a { color: var(--accent-text); text-decoration: none; }");
 
-        for (String theme : new String[] {"dark", "light"}) {
-            Map<String, String> palette =
-                    tokens("dark".equals(theme) ? ":root {" : ":root[data-theme=\"light\"] {");
-            String recipe = palette.get("--accent-text");
-            assertThat(recipe).as("%s theme declares --accent-text", theme).isNotNull();
-            // Dark says var(--accent); light says var(--accent-ink), which is itself a mix recipe.
-            String resolved = recipe.contains("--accent-ink") ? palette.get("--accent-ink") : recipe;
+        Map<String, String> palette = palette(accent);
+        String base = palette.get("--accent-base");
+        String text = palette.get("--accent-text");
+        assertThat(text).as("%s declares --accent-text", accent).isNotNull();
+        String recipe = text.contains("--accent-ink") ? palette.get("--accent-ink") : text;
+        String ink = recipe.startsWith("var(") ? base : resolveMix(recipe, base);
 
-            for (String ground : new String[] {"--bg", "--surface"}) {
-                accents().forEach((name, base) -> {
-                    String ink = resolved.startsWith("var(") ? base : resolveMix(resolved, base);
-                    double ratio = contrast(ink, palette.get(ground));
-                    assertThat(ratio)
-                            .as("%s theme: a %s link (%s) on %s measures %.2f : 1",
-                                    theme, name, ink, ground, ratio)
-                            .isGreaterThanOrEqualTo(AA);
-                });
-            }
+        for (String ground : new String[] {"--bg", "--surface", "--surface-2"}) {
+            double ratio = contrast(ink, palette.get(ground));
+            assertThat(ratio)
+                    .as("%s: accent text (%s) on %s (%s) measures %.2f : 1", accent, ink, ground, palette.get(ground), ratio)
+                    .isGreaterThanOrEqualTo(AA);
         }
+    }
+
+    /** Each palette's own text tokens, on its own page and cards: the neutrals are the dark or the light ones, but the ground is the palette's. */
+    @ParameterizedTest
+    @EnumSource(Accent.class)
+    @DisplayName("every text colour clears 4.5 : 1 on each palette's own page and cards")
+    void eachPaletteIsLegible(Accent accent) throws IOException {
+        assertTextIsLegible(palette(accent), accent.id());
     }
 
     /** Every text token against both the page and a card, which are the two things text sits on. */

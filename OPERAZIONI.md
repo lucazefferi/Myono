@@ -1413,6 +1413,12 @@ laps per platform must be seen on its activity page. Until then nothing changes 
 installed apps send no laps. Details in [docs/prodotto/APP-MOBILE.md](docs/prodotto/APP-MOBILE.md),
 Workouts, point 7.
 
+**The four palettes (2026-09-29) map every stored accent to the default.** V122 replaces the CHECK on `users.preferred_accent` with the four ids
+(`atomic`, `lime`, `blueberry`, `chrome`), sets every row that still holds one of the old seven (`pink`, `green`, `orange`, `tiffany`,
+`volt`, `ice`, `mono`) to `atomic`, aligns `preferred_theme` with the palette (two palettes are light, two dark), and changes the column
+default. It is a constraint swap and an UPDATE over `users` - one row per athlete, seconds - and it cannot be undone row by row: an athlete
+who had picked green sees the default the next time. Nothing to do on Railway; worth knowing if somebody asks where their colour went.
+
 **The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
 the plugin manifest, and Health Connect never grants a permission an app does not declare, so every
 sleep read on Android failed silently — the page swallows a sleep failure on purpose, so that steps

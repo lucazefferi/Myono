@@ -2175,36 +2175,23 @@
     if (!button) {
       return;
     }
-    // One attribute per field, from a map rather than from a two-way conditional. The conditional
-    // was "theme or else accent", so when a third control - the background - was added to this same
-    // form its presses were applied to data-accent: the artwork never changed and the athlete's
-    // accent silently became "soft". The map is what stops that happening again to the fourth
-    // control, whatever it turns out to be. Looked up before anything is prevented, so a control
-    // this handler does not know is left to the form - which is a real form and posts it correctly
-    // on its own.
-    //
-    // "background" is no longer in it. Its three buttons left the document with d89b28d - the
-    // artwork is off for everybody until there is a new image - and the setting went with them:
-    // V79 dropped the column, and the endpoint reads only accent and theme. Putting it back is a
-    // column, an enum, the endpoint and the markup, not just an entry here.
-    var ATTRIBUTE = { theme: 'data-theme', accent: 'data-accent' };
+    // Only the palette is chosen here since 29/09: each palette carries its own ground (dark or light), so the button
+    // names the theme it goes with (`data-theme`, written by the server from Accent.theme()) and both attributes are
+    // set together - the page changes at once and nothing waits for the answer. The light/dark switch is off ("per ora"),
+    // and the background's three buttons went with d89b28d. A control this handler does not know is left to the
+    // form, which is a real form and posts it correctly on its own.
     var field = button.name;
-    if (!ATTRIBUTE[field]) {
+    if (field !== 'accent') {
       return;
     }
     event.preventDefault();
 
-    // Recomputed from the attribute rather than read off the button: after one instant switch the
-    // rendered value is a page old, and pressing the toggle twice would otherwise send "light"
-    // both times.
-    var value = field === 'theme'
-      ? (root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark')
-      : button.value;
-
-    root.setAttribute(ATTRIBUTE[field], value);
-    if (field === 'accent') {
-      markCurrentAccent(value);
+    var value = button.value;
+    root.setAttribute('data-accent', value);
+    if (button.getAttribute('data-theme')) {
+      root.setAttribute('data-theme', button.getAttribute('data-theme'));
     }
+    markCurrentAccent(value);
     panel.open = false;
 
     var body = new URLSearchParams();

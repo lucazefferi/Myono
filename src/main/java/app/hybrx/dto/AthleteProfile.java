@@ -74,7 +74,7 @@ public record AthleteProfile(
                 account.getHeightCm(),
                 account.getMaxHr(),
                 account.getPreferredLanguage(),
-                account.getPreferredTheme(),
+                account.getPreferredAccent().theme(),
                 account.getPreferredAccent(),
                 account.getSex(),
                 account.getLifestyle(),
