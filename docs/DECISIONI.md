@@ -24387,6 +24387,14 @@ fianco, luce in alto a sinistra), dove ogni cosa è una tessera.
   misura **il mangiato** sull'obiettivo, non il netto che la cifra grande può mostrare quando c'è stato un allenamento: risponde a
   «quanto del mio obiettivo c'è nel piatto». La scritta è la percentuale vera (115% oltre l'obiettivo), l'arco si ferma al pieno e
   passa al colore del «troppo» (`--over`). Senza obiettivo (profilo senza peso) l'anello non c'è. Tolta la chiave `nutrition.door.name`.
+- **La barra in basso si sganciava nel rimbalzo di fine pagina** (Luca, 29/09, con la fotografia: *«la barra continua a sganciarsi
+  dal fondo, capisci perché»*). In fondo alla pagina il telefono lascia trascinare oltre l'ultimo pixel e la sposta tutta, con
+  la barra fissa; e `--viewport-bottom` aggiungeva da solo lo scarto della barra dell'indirizzo, che il rimbalzo non cambia. Dalla
+  fotografia: il pie' di pagina a 32 punti dal bordo invece di 138 (pagina salita di ~106), la barra a 269 dal fondo invece di 52:
+  106 del rimbalzo più 110 dello scarto. Ora `place()` (app.js) somma `rimbalzo()`: negativo in fondo (la barra scende di quanto la
+  pagina è salita), positivo in cima, zero altrove. **Non provato su un iPhone**: si è misurato con `scrollY` e `pageTop` finti
+  (`BottomBarTest.theElasticBounceIsCompensated`); se dopo il rilascio la barra dovesse ancora restare in alto, la prossima misura
+  è dal telefono. Non si è toccato `overscroll-behavior` (toglierlo spegne il ricarica-tirando, già chiesto di tenere).
 
 ## 2026-09-29 (5) — Ogni tocco si sente, e le dodici prove rosse riscritte
 

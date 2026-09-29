@@ -3988,10 +3988,32 @@
   */
   var SCARTO_MASSIMO = 120;
 
+  /*
+    IL RIMBALZO ELASTICO, e' la causa che restava (Luca, 29/09, con la fotografia: «la barra continua a sganciarsi dal
+    fondo, capisci perche'»). In fondo alla pagina il telefono lascia trascinare oltre l'ultimo pixel e la sposta tutta,
+    e con lei quello che e' fisso: la barra sale della stessa quantita' e poi ricade. Il conto dalla fotografia:
+    l'ultima riga del pie' di pagina stava a 32 punti dal bordo, quando il suo rientro ne lascia 138 - la pagina era
+    salita di circa 106 - e la barra stava a 269 punti dal fondo invece di 52: quei 106, e altri 110 che questo
+    codice aggiungeva da solo, perche' il rimbalzo non cambia la differenza fra i due viewport e lo scarto della barra
+    dell'indirizzo restava scritto. Il commento sulla `overscroll-behavior` tolta diceva gia' la strada: compensare il
+    rimbalzo dentro a --viewport-bottom, e non spegnere il gesto del telefono (che porta anche il ricarica-tirando).
+
+    Si compensa con il segno contrario: in fondo, `scrollY` supera il massimo di quanto la pagina e' salita e la barra
+    scende di altrettanto (valore negativo); in cima, `scrollY` e' negativo e la barra sale. Fuori dal rimbalzo e' zero.
+  */
+  function rimbalzo() {
+    var y = window.scrollY;
+    var massimo = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    if (y < 0) {
+      return Math.round(-y);
+    }
+    return y > massimo ? Math.round(massimo - y) : 0;
+  }
+
   function place() {
     var scarto = gap();
     // Col segno meno mentre si scrive: vedi sopra, il browser l'ha gia' alzata di tanto.
-    var below = tastieraAperta() ? -scarto : (scarto > SCARTO_MASSIMO ? 0 : scarto);
+    var below = tastieraAperta() ? -scarto : (scarto > SCARTO_MASSIMO ? 0 : scarto) + rimbalzo();
     if (below !== published) {
       published = below;
       document.documentElement.style.setProperty('--viewport-bottom', below + 'px');

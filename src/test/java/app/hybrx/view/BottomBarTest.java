@@ -335,4 +335,22 @@ class BottomBarTest {
                 .as("e al ritorno dalla cache di navigazione")
                 .contains("window.addEventListener('pageshow', place);");
     }
+
+    /**
+     * Il rimbalzo elastico in fondo alla pagina sposta la barra, e lo scarto della barra dell'indirizzo restava
+     * scritto sopra (Luca, 29/09, con la fotografia: <i>«la barra continua a sganciarsi dal fondo, capisci perché»</i>):
+     * il pie' di pagina a 32 punti dal bordo invece di 138 (pagina salita di ~106) e la barra a 269 punti dal fondo
+     * invece di 52 - i 106 del rimbalzo e altri 110 dello scarto. Misurato con {@code scrollY} e {@code pageTop}
+     * finti: −106 in fondo, +80 in cima, 0 a riposo. Sul telefono vero non si prova qui.
+     */
+    @Test
+    @DisplayName("il rimbalzo elastico si compensa: in fondo la barra scende, in cima sale, a riposo zero")
+    void theElasticBounceIsCompensated() throws IOException {
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(script).contains("function rimbalzo()")
+                .contains("document.documentElement.scrollHeight - document.documentElement.clientHeight")
+                .contains("(scarto > SCARTO_MASSIMO ? 0 : scarto) + rimbalzo()")
+                .as("scrollY negativo in cima: la barra sale").contains("return Math.round(-y);")
+                .as("oltre il massimo in fondo: scende").contains("Math.round(massimo - y)");
+    }
 }
