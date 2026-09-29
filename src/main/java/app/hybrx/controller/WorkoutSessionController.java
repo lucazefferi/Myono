@@ -220,7 +220,15 @@ public class WorkoutSessionController {
      * the sentence, under the sets of its card: the top of the card left it 600 points down, out of
      * the first screen at 360 (measured).
      *
+     * <p>Due bottoni in piu' passano da qui, e solo sotto un esercizio aggiunto in palestra (29/09,
+     * <i>«non c'è la possibilità di inserire nuove serie»</i>): «+ Aggiungi serie» ({@code addSet}) e
+     * «Termina esercizio» ({@code finish}). Da qui e non da un indirizzo loro perche' sono invii
+     * dello stesso modulo: quello che era scritto nei campi e non ancora salvato arriva con loro, e
+     * si salva prima. La carta torna con la serie nuova, o chiusa.
+     *
      * @param toggle the set to flip, sent by the tick button; absent when "Salva" was pressed
+     * @param addSet present when «+ Aggiungi serie» was pressed
+     * @param finish present when «Termina esercizio» was pressed
      * @param fields every field of the form, including the CSRF token and the toggle, which
      *               {@code SetFields} ignores because they do not match its prefixes
      */
@@ -228,6 +236,8 @@ public class WorkoutSessionController {
     public String saveExercise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(name = "toggle", required = false) UUID toggle,
             @RequestParam(name = "name", required = false) String name,
+            @RequestParam(name = "addSet", required = false) String addSet,
+            @RequestParam(name = "finish", required = false) String finish,
             @RequestParam Map<String, String> fields,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect, HttpServletResponse response) {
@@ -252,6 +262,16 @@ public class WorkoutSessionController {
         // there. Carried by exercise id rather than as a bare flag because on a page rendered whole
         // - no scripting, so a redirect - the card is repeated once per exercise and a flag would
         // put the message under all of them.
+        if (addSet != null) {
+            sessions.addSet(userId, sessionId, exerciseId);
+            return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+        }
+        if (finish != null) {
+            sessions.finishAddedExercise(userId, sessionId, exerciseId);
+            // Chiusa, con e senza script: la carta finita si piega, come quella che si chiude a mano.
+            model.addAttribute("cardOpen", false);
+            return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response, false);
+        }
         if (toggle == null) {
             model.addAttribute("savedExerciseId", exerciseId);
             redirect.addFlashAttribute("savedExerciseId", exerciseId);
@@ -634,6 +654,15 @@ public class WorkoutSessionController {
      */
     private String answerWithCard(UUID sessionId, UUID exerciseId, String errorKey, String htmx,
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
+        return answerWithCard(sessionId, exerciseId, errorKey, htmx, model, redirect, response, true);
+    }
+
+    /**
+     * The same, saying whether the card comes back open: «Termina esercizio» sends it back closed,
+     * and without a script the redirect then carries no {@code openExerciseId}.
+     */
+    private String answerWithCard(UUID sessionId, UUID exerciseId, String errorKey, String htmx,
+            Model model, RedirectAttributes redirect, HttpServletResponse response, boolean open) {
         UUID reader = currentUser.get().id();
         Optional<WorkoutSessionView> found = sessions.find(reader, sessionId);
         if (htmx == null) {
@@ -641,7 +670,9 @@ public class WorkoutSessionController {
                 redirect.addFlashAttribute("gymError", ALREADY_CLOSED);
                 return "redirect:/sessions/" + sessionId;
             }
-            redirect.addFlashAttribute("openExerciseId", exerciseId);
+            if (open) {
+                redirect.addFlashAttribute("openExerciseId", exerciseId);
+            }
             return "redirect:/sessions/" + sessionId + "#session-exercise-" + exerciseId;
         }
         if (found.isEmpty()) {

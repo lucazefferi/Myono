@@ -478,6 +478,43 @@ public class WorkoutSessionService {
     }
 
     /**
+     * «+ Aggiungi serie» sotto un esercizio aggiunto in palestra: una serie vuota in fondo.
+     *
+     * <p>Segnalato il 29/09: <i>«non c'è la possibilità di inserire nuove serie»</i>. L'esercizio
+     * nasceva con una riga ({@link #addExercise}) e restava con quella. Solo su un esercizio aggiunto,
+     * come nel mock approvato: uno della scheda ha le sue serie, e una in piu' la si aggiunge alla
+     * scheda. Fino a {@link #MAX_SETS_PER_EXERCISE}, per la ragione del tetto degli esercizi: un
+     * bottone e' qualcosa che un invio bloccato puo' premere in un giro.
+     *
+     * @return whether a set was added
+     */
+    @Transactional
+    public boolean addSet(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        return openExercise(userId, sessionId, exerciseLogId)
+                .filter(WorkoutExerciseLog::isAddedDuringSession)
+                .filter(exercise -> exercise.getSets().size() < MAX_SETS_PER_EXERCISE)
+                .map(exercise -> exercise.addEmptySet(ids.newId()) != null)
+                .orElse(false);
+    }
+
+    /**
+     * «Termina esercizio» sotto un esercizio aggiunto: le serie scritte si spuntano, quelle vuote
+     * se ne vanno ({@link WorkoutExerciseLog#finishAsWritten}), e la pagina chiude la carta.
+     *
+     * @return whether the exercise was there to finish
+     */
+    @Transactional
+    public boolean finishAddedExercise(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        return openExercise(userId, sessionId, exerciseLogId)
+                .filter(WorkoutExerciseLog::isAddedDuringSession)
+                .map(exercise -> {
+                    exercise.finishAsWritten();
+                    return true;
+                })
+                .orElse(false);
+    }
+
+    /**
      * Removes an exercise from the workout in progress.
      *
      * <p>Only one added during the session. A planned exercise stays on the card even when it is

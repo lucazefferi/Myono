@@ -116,7 +116,19 @@ final class TrackerPages {
     /** Il salvataggio di un esercizio: la spunta ({@code toggle}) o l'uscita da un campo. */
     Answer save(UUID sessionId, UUID exerciseId, UUID toggle, Map<String, String> fields, boolean htmx) {
         return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, toggle,
-                null, fields, htmx ? "true" : null, model, flash, response));
+                null, null, null, fields, htmx ? "true" : null, model, flash, response));
+    }
+
+    /** «+ Aggiungi serie»: lo stesso modulo, con {@code addSet}. */
+    Answer addSet(UUID sessionId, UUID exerciseId, boolean htmx) {
+        return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, null,
+                null, "1", null, Map.of("addSet", "1"), htmx ? "true" : null, model, flash, response));
+    }
+
+    /** «Termina esercizio»: lo stesso modulo, con {@code finish}. */
+    Answer finishExercise(UUID sessionId, UUID exerciseId, boolean htmx) {
+        return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, null,
+                null, null, "1", Map.of("finish", "1"), htmx ? "true" : null, model, flash, response));
     }
 
     Answer note(UUID sessionId, UUID exerciseId, boolean htmx) {

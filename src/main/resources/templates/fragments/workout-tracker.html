@@ -942,6 +942,7 @@
              Arriva solo a un cliente passato oltre i suoi controlli (una pagina rimasta aperta da
              prima di loro); scritta dal server, come ogni frase. */-->
         <form th:if="${!exercise.leftOut()}" class="session-exercise-form" data-autosave
+              th:id="'exercise-form-' + ${exercise.id()}"
               th:attr="data-exercise-name=${exercise.exerciseName()},
                        data-refused=#{session.set.refused}"
               th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
@@ -1170,7 +1171,22 @@
               Quello che resta possibile e' correggere: ripetizioni, carico e recupero di ogni serie
               prevista si riscrivono, e si salvano da soli. Chi finisce con una serie in piu' la
               aggiunge alla scheda dopo, e la prossima seduta ce l'ha.
+
+              TRANNE SOTTO UN ESERCIZIO AGGIUNTO QUI, dal 29/09: «non c'è la possibilità di inserire
+              nuove serie», con la fotografia di «Nuovo esercizio» fermo alla sua riga sola. Quello
+              non ha una scheda da cui prendere le serie, quindi le ragioni sopra non valgono: nessuna
+              sua riga ha un piano, e non c'e' una scheda dove aggiungerle. Un bottone di invio di
+              questo modulo, perche' quello che era scritto e non ancora salvato parta con lui e si
+              salvi prima (saveExercise, addSet). Trasparente, bordo e testo senza accento: «come
+              bottone trasparente cioè solo bordi e font non accentato». Fino al tetto delle serie,
+              e al tetto sparisce.
             */-->
+            <button class="session-add-set" type="submit" name="addSet" value="1"
+                    th:if="${exercise.addedDuringSession()
+                             and exercise.sets().size() < T(app.hybrx.service.WorkoutSessionService).MAX_SETS_PER_EXERCISE}">
+                <span aria-hidden="true">+</span>
+                <span th:text="#{session.set.add}">Add a set</span>
+            </button>
 
             <!--/*
               ---------- il salva, che con lo script non si vede ----------
@@ -1266,6 +1282,24 @@
             <button class="btn btn-secondary btn-small" type="submit" data-autosave-fallback
                     th:text="#{session.notes.save}">Save note</button>
         </form>
+
+            <!--/*
+          ---------- terminare un esercizio aggiunto ----------
+
+          «Sotto un comando [evidenziato] "termina esercizio" con "aggiungi un esercizio" sotto»
+          (29/09). Le serie scritte si spuntano, quelle rimaste vuote se ne vanno, e la carta torna
+          chiusa (WorkoutExerciseLog.finishAsWritten). Solo sotto un esercizio aggiunto, come
+          «+ Aggiungi serie»: uno della scheda si chiude spuntando le sue serie.
+
+          Fuori dal modulo dell'esercizio - sta sotto la nota, che e' un modulo suo - e lo invia lo
+          stesso, con l'attributo form: i numeri scritti e non ancora salvati partono con lui, anche
+          senza script. htmx 2 lo conta come il bottone premuto di quel modulo.
+        */-->
+        <div class="session-exercise-finish" th:if="${exercise.addedDuringSession() and !exercise.leftOut()}">
+            <button class="btn btn-primary" type="submit" name="finish" value="1"
+                    th:attr="form='exercise-form-' + ${exercise.id()}"
+                    th:text="#{session.exercise.finish}">Finish exercise</button>
+        </div>
 
             <!--/*
           ---------- togliere un esercizio aggiunto ----------

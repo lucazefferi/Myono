@@ -223,6 +223,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (12) — Solo sfondo scuro: via Lime e Blueberry, dentro Neon e Tiffany
 - 2026-09-29 (13) — La home è fatta di carte-sezione: una carta per argomento, fuori solo le discipline del giorno
 - 2026-09-29 (14) — L'attività scritta a mano ha i secondi: 54:40 non è 54:00
+- 2026-09-29 (15) — Un esercizio aggiunto in palestra ha «+ Aggiungi serie» e «Termina esercizio»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -10791,6 +10792,8 @@ sempre lo stesso primo gesto da fare.
 tutte e due, e l'endpoint di ciascuna con loro. La seduta esegue quello che la scheda dice; una serie
 in più è una modifica alla scheda, e si fa sulla scheda. Una riga aggiunta lì non avrebbe nemmeno un
 piano, quindi comparirebbe fra le altre come una a cui manca metà di quello che le altre hanno.
+*(Dal 29/09 vale per gli esercizi della scheda: sotto uno aggiunto in palestra, che un piano non ce
+l'ha, c'è «+ Aggiungi serie» - 2026-09-29 (15).)*
 Resta la nota della **seduta**, una per allenamento invece di una per esercizio, e restano leggibili
 le note già scritte — sono nel database e le legge anche il coach.
 
@@ -24899,3 +24902,25 @@ massimo 12 ore». Un invio respinto torna con i secondi scritti, come le ore e i
 
 **Non fatto:** la casella dei secondi c'è per tutte le discipline, anche la palestra, perché il foglio ha una durata sola; lasciarla vuota
 vale zero. Visto a 316 px nel tema scuro, non su un telefono.
+
+## 2026-09-29 (15) — Un esercizio aggiunto in palestra ha «+ Aggiungi serie» e «Termina esercizio»
+
+Luca, con la fotografia di «Nuovo esercizio» nel tracker: *«non c'è la possibilità di inserire nuove serie. Dopo aver inserito un
+nuovo esercizio deve esserci una serie già pronta coi campi vuoti [...] e sotto un comando "+ aggiungi serie" [...] Sotto un comando
+[evidenziato] "termina esercizio" con "aggiungi un esercizio" sotto»*; poi, sul mock, *«aggiungi serie come bottone trasparente cioè
+solo bordi e font non accentato»*, e *«pusha su main»*. **Prima:** l'esercizio aggiunto nasceva con una riga vuota e restava con quella.
+
+**Ora**, solo sotto un esercizio aggiunto in palestra:
+- **«+ Aggiungi serie»**, sotto le serie: una serie vuota in fondo, senza piano e non spuntata (`WorkoutSessionService.addSet`), fino al
+  tetto di venti. Trasparente, bordo e testo senza accento (`.session-add-set`, `TheAddSetButtonIsJustABorderTest`).
+- **«Termina esercizio»**, pieno, sotto la nota e sopra «Rimuovi esercizio»: le serie con ripetizioni o carico scritti si spuntano, quelle
+  rimaste vuote se ne vanno (resta una riga se non c'è niente di scritto), e la carta torna chiusa (`WorkoutExerciseLog.finishAsWritten`).
+- **Tutti e due sono invii del modulo dell'esercizio** (`saveExercise`, con `addSet` o `finish`): i numeri scritti e non ancora salvati
+  partono con loro e si salvano prima. «Termina» sta fuori dal modulo e lo invia con l'attributo `form`; htmx 2 lo conta come il bottone
+  premuto, visto nel browser con la carta resa dal template.
+
+**Non fatto, di proposito:** una serie in più su un esercizio **della scheda** resta tolta (*«togli la possibilità di aggiungere una serie
+mentre la scheda è in esecuzione»*): lì la serie ha un piano, e una in più si aggiunge alla scheda. Anche «Termina esercizio» c'è solo
+sull'esercizio aggiunto: uno della scheda si chiude spuntandone le serie. Due differenze dal mock: «Aggiungi un esercizio» resta verde,
+perché è lo stesso comando del costruttore di schede (*«identico»*); «Rimuovi esercizio» e «Chiedi al coach» restano uno sotto l'altro.
+Una serie aggiunta per sbaglio non ha una X: lasciata vuota, «Termina» la toglie. Visto in Chromium a 360 px, non su un telefono.

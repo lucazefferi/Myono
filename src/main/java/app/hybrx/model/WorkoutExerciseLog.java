@@ -176,13 +176,39 @@ public class WorkoutExerciseLog {
      *
      * <p>Its planned columns stay empty, which is the whole difference: a set nobody planned has
      * nothing to deviate from, and the tracker draws no "PIANO" beside it. Empty because the only
-     * caller is an exercise added during the session, which starts with one blank row; the
-     * repetitions, the load and the rest are what the athlete types.
+     * callers are an exercise added during the session, which starts with one blank row, and its
+     * «+ Aggiungi serie», which appends the next; the repetitions, the load and the rest are what
+     * the athlete types.
      */
     public WorkoutSetLog addEmptySet(UUID id) {
         WorkoutSetLog set = new WorkoutSetLog(id, this, nextPosition(), null, null, null, false);
         sets.add(set);
         return set;
+    }
+
+    /**
+     * «Termina esercizio»: le serie scritte diventano fatte, quelle rimaste vuote se ne vanno.
+     *
+     * <p>Una serie con le ripetizioni o il carico scritti e non spuntata si spunta: chi preme
+     * «Termina» dopo aver scritto 10 x 42,5 l'ha fatta, e una serie non spuntata il riepilogo e il
+     * coach non la contano. Una serie gia' spuntata resta com'e', con la sua ora. Una serie vuota
+     * e non spuntata - il «+ Aggiungi serie» di troppo - si toglie, perche' nello storico sarebbe
+     * una riga di niente. Se non c'e' niente di scritto resta la prima riga vuota: una carta senza
+     * righe non si potrebbe piu' compilare, e togliere l'esercizio e' un altro comando.
+     */
+    public void finishAsWritten() {
+        WorkoutSetLog first = sets.isEmpty() ? null : sets.get(0);
+        boolean nothingWritten = sets.stream().allMatch(WorkoutExerciseLog::isBlank);
+        sets.removeIf(set -> isBlank(set) && !(nothingWritten && set == first));
+        sets.stream()
+                .filter(set -> !set.isCompleted())
+                .filter(set -> set.getReps() != null || set.getWeightKg() != null)
+                .forEach(WorkoutSetLog::toggle);
+    }
+
+    private static boolean isBlank(WorkoutSetLog set) {
+        return !set.isCompleted() && set.getReps() == null && set.getWeightKg() == null
+                && set.getRestSeconds() == null;
     }
 
     private short nextPosition() {

@@ -286,9 +286,15 @@ class TrackerSetRowTest {
      * scrive è metà di una funzione.
      *
      * <p>Quello che resta possibile è <b>correggere</b>: è tutto il mestiere di questa schermata.
+     *
+     * <p><b>Tranne sotto un esercizio aggiunto in palestra</b>, dal 29/09: quello non ha una scheda da
+     * cui prendere le serie, e fermo alla sua riga sola non si poteva usare (<i>«non c'è la
+     * possibilità di inserire nuove serie»</i>). Il suo «+ Aggiungi serie» c'è solo dentro la
+     * condizione {@code addedDuringSession()}, e che la carta di un esercizio della scheda non lo
+     * abbia lo prova sulla pagina resa {@code AnAddedExerciseGetsMoreSetsTest}.
      */
     @Test
-    @DisplayName("niente serie da aggiungere; la nota dell'esercizio c'e', con il suo endpoint")
+    @DisplayName("serie da aggiungere solo sotto l'esercizio aggiunto; la nota c'e', con il suo endpoint")
     void nothingIsAddedWhileTraining() throws IOException {
         String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
         String controller = Files.readString(
@@ -299,9 +305,12 @@ class TrackerSetRowTest {
         assertThat(card).isGreaterThan(0);
         String carta = html.substring(card);
         assertThat(carta)
-                .as("nessun comando che aggiunge una serie")
-                .doesNotContain("name=\"addSet\"")
+                .as("nessun «+» della scheda che apre una riga")
                 .doesNotContain("plan-set-more");
+        int addSet = carta.indexOf("name=\"addSet\"");
+        assertThat(addSet).as("«+ Aggiungi serie» c'e', sotto l'esercizio aggiunto").isPositive();
+        String button = carta.substring(carta.lastIndexOf("<button", addSet), carta.indexOf("</button>", addSet));
+        assertThat(button).as("e solo sotto l'esercizio aggiunto").contains("exercise.addedDuringSession()");
         assertThat(carta)
                 .as("il campo della nota, che si salva uscendo come tutto il resto")
                 .contains("name=\"note\"")
@@ -313,10 +322,10 @@ class TrackerSetRowTest {
                 .contains("class=\"recap-note muted\" th:if=\"${exercise.note() != null}\"");
 
         assertThat(controller)
-                .as("l'endpoint della nota c'e', quello della serie no")
+                .as("l'endpoint della nota c'e'; una serie si aggiunge dal salvataggio dell'esercizio,"
+                        + " non da un indirizzo suo")
                 .contains("/exercises/{exerciseId}/note\")")
-                .doesNotContain("/exercises/{exerciseId}/sets\")")
-                .doesNotContain("addSet");
+                .doesNotContain("/exercises/{exerciseId}/sets\")");
     }
 
     /**
