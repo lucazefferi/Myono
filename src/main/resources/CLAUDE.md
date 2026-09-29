@@ -24,12 +24,13 @@ stesso fianco, da due (erano quattro, e le caselle tre). Un riquadro nuovo si sc
 ha finito; una classe nuova che disegna una scatola per conto suo e' una superficie che il resto
 dell'applicazione non ha.
 
-**Ogni bottone e ogni icona che si preme risponde al tocco** (Luca, 29/09): gli angoli oscillano a turno
-(`@keyframes tap-wobble`, la classe `is-tapped` la mette `app.js` al `pointerdown`) e, dove il telefono lo sa fare, una
-vibrazione da 8 ms (`navigator.vibrate` su Android; su iOS solo il tick di un `<input switch>`, non verificato senza un
-telefono). Un ascolto solo sul documento, mai un gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce
-l'hanno gia'. Solo `border-radius`, mai `transform` (la barra in basso); con «riduci movimento» niente. Un comando nuovo
-e' coperto se e' un `button`, un `.btn`, un `summary` o uno dei segni; una riga di elenco non e' un bottone. `EveryTapIsFeltTest`.
+**Ogni bottone e ogni icona che si preme risponde al tocco** (Luca, 29/09): l'icona ruota di 15 gradi orario e
+antiorario, due volte di fila, senza cambiare forma (`@keyframes tap-rotate` sulla proprieta' `rotate`, mai `transform`: il
+chevron delle pieghe ha gia' il suo; la classe `is-tapped` la mette `app.js` al `pointerdown` sul comando) e, dove il
+telefono lo sa fare, una vibrazione (Capacitor, `navigator.vibrate` su Android, su iOS il tick di un `<input switch>`, non
+verificato senza un telefono). Un ascolto solo sul documento, mai un gancio per bottone: gli elementi che arrivano con uno
+scambio HTMX ce l'hanno gia'. Con «riduci movimento» niente; un comando senza icona non ruota. Un comando nuovo e'
+coperto se e' un `button`, un `.btn`, un `summary` o uno dei segni; una riga di elenco non e' un bottone. `EveryTapIsFeltTest`.
 **Il fianco dei bottoni e' da due pixel dal 28/09**, come quello dei riquadri (`--button-edge`, in tutti e due i temi): li
 distinguono la faccia bombata e il taglio, non lo spessore; le frasi «quattro pixel» qui sopra sono la storia, non la regola.
 

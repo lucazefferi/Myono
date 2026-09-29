@@ -5618,19 +5618,20 @@
 
 
 /* ---------------------------------------------------------------------------
- * Il tocco si sente e si vede: un'oscillazione degli angoli e una vibrazione leggerissima.
+ * Il tocco si sente e si vede: l'icona ruota avanti e indietro, e c'e' una vibrazione leggerissima.
  *
- * Luca, 29/09: «quando l'utente clicca qualsiasi bottone o icona interagibile questa deve fare una piccola
- * animazione facendo oscillare gli angoli alternati. E' anche possibile dare un feedback aptico con una
- * leggerissima vibrazione?» Una regola per tutta l'applicazione, quindi UN ascolto sul documento e non un
- * gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno da subito.
+ * Luca, 29/09: «quando l'utente clicca qualsiasi bottone o icona interagibile [...] l'icona non deve modificarsi nella
+ * forma ma mantenere forma identica e ruotare di 15 gradi in senso orario e 15 antiorario due volte di fila», e
+ * «e' possibile un feedback aptico con una leggerissima vibrazione?» Una regola per tutta l'applicazione, quindi UN
+ * ascolto sul documento e non un gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno da subito.
  *
- *  - L'ANIMAZIONE parte al `pointerdown`, non al click: al rilascio un collegamento sta gia' cambiando pagina, e
- *    l'oscillazione non si vedrebbe mai. E' una classe (`is-tapped`) che il foglio di stile anima e che si toglie
- *    da sola a fine animazione; con «riduci movimento» il foglio non la anima e non si fa niente.
- *  - LA VIBRAZIONE e' `navigator.vibrate(8)` dove c'e' (Android). Su iOS Safari quella API non esiste: c'e' solo il
- *    tick di un `<input type="checkbox" switch">` (iOS 17.4+), che si fa toccare da uno script solo dentro a un
- *    gesto dell'utente - per questo va sul `click` e non sul `pointerdown`. Non si puo' provare senza il telefono.
+ *  - LA ROTAZIONE parte al `pointerdown`, non al click: al rilascio un collegamento sta gia' cambiando pagina. E' una
+ *    classe (`is-tapped`) sul comando, che il foglio di stile usa per animare la SUA icona; si toglie da sola a fine
+ *    animazione, e con «riduci movimento» il foglio non anima niente.
+ *  - LA VIBRAZIONE, in ordine: il plugin Haptics di Capacitor se l'app nativa lo porta; `navigator.vibrate` (Android);
+ *    su iPhone, dove quella API non esiste, il tick di un `<input type="checkbox" switch>` (iOS 17.4+) come fa la
+ *    libreria ios-haptics: una etichetta nascosta con l'interruttore dentro, nella testata del documento, che uno
+ *    script puo' far scattare solo dentro un gesto dell'utente - per questo va sul `click` e non sul `pointerdown`.
  *  - COSA E' UN BOTTONE: i bottoni, i comandi a forma di bottone, i segni (+, x, condividi), le frecce, le pieghe
  *    (`summary`) e i fogli; non le righe di un elenco e non i campi.
  * ------------------------------------------------------------------------ */
@@ -5639,9 +5640,9 @@
 
   var TAPPABLE = 'button, [role="button"], .btn, summary, label[for], .orb-x, .page-top-sign, .week-nav, '
       + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.plan-new, a.running-workout';
-  var SWITCH_TICK_MS = 60;
+  var MIN_GAP_MS = 60;
   var lastTick = 0;
-  var tickSwitch = null;
+  var tickLabel = null;
 
   function tappable(event) {
     var el = event.target && event.target.closest ? event.target.closest(TAPPABLE) : null;
@@ -5663,45 +5664,53 @@
     }
   }, { passive: true });
 
+  /* L'animazione e' sull'icona, non sul comando: l'evento di fine sale fino a lui, che si toglie la classe. */
   document.addEventListener('animationend', function (event) {
-    if (event.animationName === 'tap-wobble' && event.target.classList) {
-      event.target.classList.remove('is-tapped');
+    if (event.animationName === 'tap-rotate' && event.target.closest) {
+      var el = event.target.closest('.is-tapped');
+      if (el) {
+        el.classList.remove('is-tapped');
+      }
     }
   }, true);
 
-  /* iOS: il tick dell'interruttore. Creato al primo bisogno, fuori vista ma disegnato (un elemento
-     `display: none` non fa vibrare niente). */
   function iosTick() {
-    if (!tickSwitch) {
-      var label = document.createElement('label');
-      label.className = 'haptic-switch';
-      label.setAttribute('aria-hidden', 'true');
+    if (!tickLabel) {
+      tickLabel = document.createElement('label');
+      tickLabel.setAttribute('aria-hidden', 'true');
+      tickLabel.hidden = true;
       var input = document.createElement('input');
       input.type = 'checkbox';
       input.setAttribute('switch', '');
       input.tabIndex = -1;
-      label.appendChild(input);
-      document.body.appendChild(label);
-      tickSwitch = label;
+      tickLabel.appendChild(input);
+      document.head.appendChild(tickLabel);
     }
-    tickSwitch.click();
+    tickLabel.click();
+  }
+
+  function tick() {
+    var plugins = window.Capacitor && window.Capacitor.Plugins;
+    if (plugins && plugins.Haptics && plugins.Haptics.impact) {
+      plugins.Haptics.impact({ style: 'LIGHT' });
+    } else if (navigator.vibrate) {
+      navigator.vibrate(8);
+    } else if (window.matchMedia('(pointer: coarse)').matches && /AppleWebKit/.test(navigator.userAgent)) {
+      iosTick();
+    }
   }
 
   document.addEventListener('click', function (event) {
-    if (!event.isTrusted || (tickSwitch && tickSwitch.contains(event.target)) || !tappable(event)) {
+    if (!event.isTrusted || !tappable(event)) {
       return;
     }
     var now = Date.now();
-    if (now - lastTick < SWITCH_TICK_MS) {
+    if (now - lastTick < MIN_GAP_MS) {
       return;
     }
     lastTick = now;
     try {
-      if (navigator.vibrate) {
-        navigator.vibrate(8);
-      } else if (window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none')) {
-        iosTick();
-      }
+      tick();
     } catch (ignored) {
       /* un telefono che non vibra non e' un errore */
     }

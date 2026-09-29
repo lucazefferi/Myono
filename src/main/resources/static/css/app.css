@@ -16811,21 +16811,25 @@ label.error-page-menu {
 
 
 /* ---------- IL TOCCO SI VEDE (Luca, 29/09) ----------
-   «Quando l'utente clicca qualsiasi bottone o icona interagibile questa deve fare una piccola animazione facendo
-   oscillare gli angoli alternati»: gli angoli in diagonale si stringono e si allargano a turno - prima in alto a
-   sinistra e in basso a destra, poi il contrario - e tornano al proprio raggio. Solo il `border-radius`, niente
-   `transform`: la barra in basso non ne vuole (`BottomBarTest`), e un raggio si anima senza toccare il layout.
-   La classe la mette `app.js` al `pointerdown` e la toglie a fine animazione. I segni (+, x, condividi) hanno la
-   tessera nel `::before`, e li' si vede l'angolo. Con «riduci movimento» non si anima niente. */
-@keyframes tap-wobble {
-  25% { border-radius: 24px 7px 24px 7px; }
-  55% { border-radius: 7px 24px 7px 24px; }
-  80% { border-radius: 18px 10px 18px 10px; }
+   «L'icona non deve modificarsi nella forma ma mantenere forma identica e ruotare di 15 gradi in senso orario e 15
+   antiorario due volte di fila» (prima erano gli angoli che oscillavano, e cambiava la forma): l'icona del comando
+   toccato fa orario, antiorario, orario, antiorario e torna dritta, in mezzo secondo. La classe la mette `app.js`
+   al `pointerdown` sul comando, e la toglie a fine animazione.
+   LA PROPRIETA' `rotate`, non `transform`: e' indipendente, si compone con il `transform` che l'icona ha gia' (il
+   chevron delle pieghe ruota di 180 gradi per dire aperto/chiuso, e una animazione su `transform` lo raddrizzerebbe
+   per mezzo secondo), e non tocca la barra in basso, che di transform non ne vuole (`BottomBarTest`).
+   Un comando senza icona (una scritta sola) non ruota: girare un bottone largo di 15 gradi non e' un tocco, e' una caduta. */
+@keyframes tap-rotate {
+  0%, 100% { rotate: 0deg; }
+  12.5% { rotate: 15deg; }
+  37.5% { rotate: -15deg; }
+  62.5% { rotate: 15deg; }
+  87.5% { rotate: -15deg; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .is-tapped,
-  .orb-x.is-tapped::before,
-  .page-top-sign.is-tapped::before { animation: tap-wobble .4s ease-out; }
+  .is-tapped .ico,
+  .is-tapped svg,
+  .is-tapped .meal-log-plus,
+  .is-tapped .session-detail-mark,
+  .is-tapped .box-ask-icon { animation: tap-rotate .5s ease-in-out; }
 }
-/* L'interruttore del tick su iOS (app.js): disegnato, fuori vista, senza prendere il dito. */
-.haptic-switch { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

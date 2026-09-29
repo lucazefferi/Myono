@@ -24381,12 +24381,15 @@ fianco, luce in alto a sinistra), dove ogni cosa è una tessera.
 **Il tocco.** Luca: *«regola per tutta la app: quando l'utente clicca qualsiasi bottone o icona interagibile questa deve
 fare una piccola animazione facendo oscillare gli angoli alternati. È anche possibile dare un feedback aptico con una
 leggerissima vibrazione?»* Fatto con un solo ascolto sul documento (`app.js`, in fondo) e un foglio di stile solo:
-- **L'oscillazione**: al `pointerdown` (al rilascio un collegamento sta già cambiando pagina) `app.js` mette `is-tapped`;
-  `@keyframes tap-wobble` porta gli angoli in diagonale a 24 e 7 punti, poi il contrario, e li rimette al proprio raggio
-  in 0,4 s. Solo `border-radius`, mai `transform` (la barra in basso non ne vuole). I segni (`.orb-x`, `.page-top-sign`)
-  hanno la tessera nel `::before` e animano quella. Con «riduci movimento» non si anima niente. Sono bottoni: i
-  bottoni e i comandi a forma di bottone, i segni, le frecce, le pieghe (`summary`), i fogli; non le righe di un elenco né i
-  campi. Provato nel browser: gli angoli si alternano e la classe si toglie da sola.
+- **La rotazione** (prima erano gli angoli del comando che oscillavano; Luca: *«l'icona non deve modificarsi nella forma
+  ma mantenere forma identica e ruotare di 15 gradi in senso orario e 15 antiorario due volte di fila»*): al
+  `pointerdown` `app.js` mette `is-tapped` sul comando e il foglio di stile fa girare **la sua icona** - orario,
+  antiorario, orario, antiorario, di 15 gradi, in mezzo secondo - e la rimette dritta. **Con la proprietà `rotate` e non
+  con `transform`**: `rotate` è indipendente e si compone con quello che l'icona ha già (il chevron delle pieghe è ruotato
+  di 180 gradi per dire aperto/chiuso: una animazione su `transform` lo raddrizzerebbe per mezzo secondo; misurato nel browser,
+  il suo `transform` resta com'è), e non tocca la barra in basso. Un comando senza icona (una scritta sola) non ruota:
+  girare un bottone largo di 15 gradi è una caduta, non un tocco. Sono bottoni: i bottoni e i comandi a forma di
+  bottone, i segni, le frecce, le pieghe, i fogli; non le righe di un elenco né i campi. Con «riduci movimento» niente.
 - **La vibrazione: sì, dove il telefono la offre.** `navigator.vibrate(8)` su Android (Chrome). **Su iOS Safari quella
   API non esiste**: c'è il tick di un `<input type="checkbox" switch>` (iOS 17.4+), che uno script può far scattare solo
   dentro un gesto - per questo la vibrazione parte al `click` e non al `pointerdown`. Non si può provare senza un telefono
@@ -24417,4 +24420,12 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   velo del campo erano rosa su rosa. Le variabili che li leggono sono rimesse su `--on-accent` per quella tessera sola.
   Il parere del coach senza niente da dire (nessun pasto oggi, quindi nessun bottone) non è più una tessera vuota, e la
   piega dei pasti resta sola a tutta larghezza.
+- **La vibrazione su iPhone non partiva** (Luca, 29/09: *«vibrazione non va»*). Il primo giro riconosceva l'iPhone con
+  `CSS.supports('-webkit-touch-callout')` e nascondeva l'interruttore fuori schermo con `opacity: 0`; non c'è modo di
+  provarla senza un telefono, quindi è stata rifatta come la libreria ios-haptics, che funziona: l'etichetta con
+  `<input switch>` dentro è nascosta con `hidden` (`display: none`) e sta nella testata del documento, e l'iPhone si
+  riconosce da `(pointer: coarse)` e WebKit. In più, prima delle altre strade, il plugin Haptics di Capacitor se
+  l'app nativa lo porta (non c'è il progetto nativo nel repository: non so se lo porta). **Ancora non verificata su un
+  iPhone**: se non vibra nemmeno così, la causa più probabile è fuori dal codice (Impostazioni → Suoni e feedback
+  aptico → Feedback aptico del sistema, o il risparmio energia, che lo spegne) e va provata da Safari e dalla schermata Home.
 

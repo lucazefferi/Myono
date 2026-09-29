@@ -11,15 +11,16 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Ogni bottone e ogni icona che si preme risponde al tocco: gli angoli oscillano a turno e, dove il telefono lo
- * sa fare, una vibrazione leggerissima (Luca, 29/09: <i>«quando l'utente clicca qualsiasi bottone o icona
- * interagibile questa deve fare una piccola animazione facendo oscillare gli angoli alternati; e' possibile un
- * feedback aptico con una leggerissima vibrazione?»</i>). Una regola per tutta l'applicazione: un ascolto solo sul
- * documento, e un foglio di stile solo.
+ * Ogni bottone e ogni icona che si preme risponde al tocco: l'icona ruota di 15 gradi in un senso e nell'altro, due
+ * volte di fila, senza cambiare forma, e dove il telefono lo sa fare c'e' una vibrazione leggerissima (Luca, 29/09:
+ * <i>«l'icona non deve modificarsi nella forma ma mantenere forma identica e ruotare di 15 gradi in senso orario e 15
+ * antiorario due volte di fila»</i>; prima erano gli angoli che oscillavano). Una regola per tutta l'applicazione: un
+ * ascolto solo sul documento, e un foglio di stile solo.
  *
- * <p>Non si puo' provare qui che il telefono vibri, ne' che l'animazione «si veda»: si provano le cose che, tolte,
- * spengono la regola senza rompere niente - la classe che nessuno mette, il {@code transform} sulla barra in
- * basso, l'animazione con «riduci movimento», lo stile scritto in linea (la CSP lo blocca).
+ * <p>Non si puo' provare qui che il telefono vibri, ne' che la rotazione «si veda»: si provano le cose che, tolte,
+ * spengono la regola senza rompere niente - la classe che nessuno mette, la rotazione scritta su {@code transform}
+ * (raddrizzerebbe il chevron delle pieghe), l'animazione con «riduci movimento», il tick di iOS che non ha piu' la sua
+ * etichetta.
  */
 class EveryTapIsFeltTest {
 
@@ -36,29 +37,35 @@ class EveryTapIsFeltTest {
     }
 
     @Test
-    @DisplayName("l'animazione alterna gli angoli in diagonale, e non usa transform")
-    void theCornersAlternate() throws IOException {
+    @DisplayName("l'icona ruota di 15 gradi: orario, antiorario, orario, antiorario, e torna dritta")
+    void theIconRotatesTwiceEachWay() throws IOException {
         String css = css();
-        int at = css.indexOf("@keyframes tap-wobble");
+        int at = css.indexOf("@keyframes tap-rotate");
         assertThat(at).as("l'animazione c'e'").isPositive();
         String keyframes = css.substring(at, css.indexOf("\n}", at));
-        assertThat(keyframes).containsPattern("25%\\s*\\{\\s*border-radius:\\s*24px 7px 24px 7px")
-                .containsPattern("55%\\s*\\{\\s*border-radius:\\s*7px 24px 7px 24px")
-                .as("la barra in basso non vuole transform: qui si anima il raggio e basta")
-                .doesNotContain("transform");
+        assertThat(keyframes).containsPattern("12\\.5%\\s*\\{\\s*rotate:\\s*15deg")
+                .containsPattern("37\\.5%\\s*\\{\\s*rotate:\\s*-15deg")
+                .containsPattern("62\\.5%\\s*\\{\\s*rotate:\\s*15deg")
+                .containsPattern("87\\.5%\\s*\\{\\s*rotate:\\s*-15deg")
+                .containsPattern("0%,\\s*100%\\s*\\{\\s*rotate:\\s*0deg")
+                .as("la proprieta' `rotate`, indipendente: `transform` raddrizzerebbe il chevron delle pieghe")
+                .doesNotContain("transform").doesNotContain("border-radius").doesNotContain("scale");
     }
 
     @Test
-    @DisplayName("si anima solo se l'atleta non ha chiesto di ridurre il movimento, e i segni animano la loro tessera")
+    @DisplayName("si anima solo se l'atleta non ha chiesto di ridurre il movimento, e solo l'icona del comando")
     void reducedMotionIsRespected() throws IOException {
         String css = css();
-        int guard = css.indexOf("@media (prefers-reduced-motion: no-preference) {\n  .is-tapped,");
+        int guard = css.indexOf("@media (prefers-reduced-motion: no-preference) {\n  .is-tapped .ico,");
         assertThat(guard).as("l'animazione sta dentro alla guardia").isPositive();
         String block = css.substring(guard, css.indexOf("\n}", guard));
-        assertThat(block).contains(".is-tapped,").contains(".orb-x.is-tapped::before")
-                .contains(".page-top-sign.is-tapped::before").contains("animation: tap-wobble");
+        assertThat(block).contains(".is-tapped .ico,").contains(".is-tapped svg,")
+                .contains(".is-tapped .meal-log-plus").contains(".is-tapped .session-detail-mark")
+                .contains("animation: tap-rotate");
         assertThat(css.replaceAll("(?s)@media \\(prefers-reduced-motion: no-preference\\) \\{.*?\\n\\}", ""))
-                .as("fuori dalla guardia nessuno anima la classe").doesNotContain("animation: tap-wobble");
+                .as("fuori dalla guardia nessuno anima l'icona").doesNotContain("animation: tap-rotate");
+        assertThat(css).as("il comando stesso non cambia forma: nessuna regola anima `.is-tapped` nudo")
+                .doesNotContainPattern("\\.is-tapped\\s*\\{[^}]*animation");
     }
 
     @Test
@@ -66,11 +73,14 @@ class EveryTapIsFeltTest {
     void theScriptDoesItOnce() throws IOException {
         String js = js();
         assertThat(js).contains("addEventListener('pointerdown'").contains("classList.add('is-tapped')")
-                .contains("event.animationName === 'tap-wobble'").contains("classList.remove('is-tapped')")
-                .contains("navigator.vibrate(8)").contains("addEventListener('click'");
-        assertThat(js).as("la CSP blocca lo stile in linea: l'interruttore si nasconde con una classe")
-                .doesNotContain(".style").contains("haptic-switch");
-        assertThat(css()).contains(".haptic-switch {");
+                .contains("event.animationName === 'tap-rotate'").contains("closest('.is-tapped')")
+                .contains("classList.remove('is-tapped')").contains("addEventListener('click'");
+        assertThat(js).as("in ordine: Capacitor, Android, iPhone")
+                .contains("plugins.Haptics.impact").contains("navigator.vibrate(8)").contains("iosTick()");
+        assertThat(js).as("l'interruttore del tick: un'etichetta nascosta con dentro `switch`, nella testata")
+                .contains("input.setAttribute('switch', '')").contains("tickLabel.hidden = true")
+                .contains("document.head.appendChild(tickLabel)").contains("tickLabel.click()");
+        assertThat(js).as("la CSP blocca lo stile in linea").doesNotContain(".style");
         assertThat(js).as("un ascolto per bottone si perderebbe a ogni scambio HTMX")
                 .doesNotContain("querySelectorAll('button");
     }
