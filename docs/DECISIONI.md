@@ -24544,4 +24544,21 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   e la barra in basso, che di transform non ne vuole. È la fine di una serie: rotazione di 15 gradi, poi di 7,5, poi anche del
   riquadro, poi il tetto d'altezza, poi il battito del riquadro - ognuna correggeva il difetto della precedente (un riquadro che
   gira o si stringe si vede uscire dallo schermo o sovrapporsi).
+- **La X che cancella ha dieci punti d'aria, e la penna di una gara è un'icona** (Luca, 29/09, con due screenshot: la riga di una
+  gara girata dal tocco sulla penna, e il dialogo «Sei sicuro di voler eliminare questo allenamento? Non si può annullare»
+  dopo che il dito voleva i grafici: *«spesso toccando l'icona del grafico per vedere i dettagli pesca invece l'icona elimina, non
+  va bene, se necessario distanziare maggiormente le icone: non vogliamo che uno per sbaglio elimini un allenamento fatto,
+  azione irreversibile»*):
+  - **Il battito della penna**: sulle gare la penna è un pezzo del collegamento della riga, disegnata con `::before` e
+    `::after` e senza un `svg`, quindi non era «un'icona»: si stringeva tutta la riga (nome e «fra 5 giorni»). Ora `.event-row-edit`,
+    `.memory-row-edit` e `.discipline-edit` sono nell'elenco delle icone di `app.js`, e la penna si stringe del 20% da sola.
+  - **Le distanze**: i bersagli da 44 punti di grafici e X si toccavano (le tessere no: sei punti d'aria ciascuna, ma il dito che
+    sbaglia di dodici punti cade dall'altra parte). `--destructive-gap` = 10: sulla carta «Ultima sessione» davanti al modulo
+    della X, sulle date la penna sta dieci punti più a sinistra. **Il nome perde quei dieci punti**: sulla carta il corpo
+    scende da 16 a 15 (che sono i 120 punti che «Altro allenamento» chiede) e a 360 il nome sta appena; misurato con un
+    riquadro a mano, a 390 sta intero. **Non fatto**: lo storico allenamenti (condividi e X, colonna da 88 «piena per
+    prova»: mettere dieci punti vuol dire riscrivere `TheHistoryTakesAFingerTest` e riallineare le cifre di quattro tipi di
+    riga), le note, l'account e le altre X: l'aria si allarga dove ce n'è bisogno, e uno screenshot in cui la X viene presa per
+    sbaglio dice dove.
+    La conferma prima di cancellare c'è già (è quella dello screenshot): qui si evita di arrivarci per sbaglio.
 

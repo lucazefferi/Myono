@@ -641,6 +641,10 @@
     1px 1px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 60%, #000);
   /* Bottoni: fianco ridotto a 2px, così la faccia resta più vicina al piano. */
+  /* L'aria fra un comando che cancella e quello accanto: dieci punti in cui il dito non prende niente. Luca, 29/09:
+     «toccando il grafico pesca l'icona elimina, non va bene: non vogliamo che uno per sbaglio elimini un allenamento fatto,
+     azione irreversibile». Prima i bersagli da 44 si toccavano. */
+  --destructive-gap: 10px;
   --button-edge:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 64%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 45%, #000);
@@ -12002,7 +12006,7 @@ body.is-dragging-session * {
    a 390 con getBoundingClientRect (che conta gia' il translate della X): penna 286 e X 330, 44 punti come
    condividi 242, grafici 286 e X 330 della carta sotto - «lo spazio che separa la x dal tasto modifica […]
    deve essere uguale allo spazio che separa i tre bottoni che vedi sotto» (Luca, 27/09). */
-.record-tile.event-row > .record-open { position: relative; padding-right: 62px; }
+.record-tile.event-row > .record-open { position: relative; padding-right: calc(62px + var(--destructive-gap)); }
 
 /* La riga si apre sotto se stessa - la correzione, "com'e' andata" - a tutta larghezza: e' la riga
    che si apre, non una seconda tessera accanto. Il margine che la tessera non ha piu' lo portano
@@ -12063,7 +12067,7 @@ body.is-dragging-session * {
   color: var(--accent-text);
   position: absolute;
   top: 50%;
-  right: 14px;
+  right: calc(14px + var(--destructive-gap));
   width: 44px;
   height: 44px;
   margin: -22px 0 0;
@@ -15293,7 +15297,7 @@ button.plan-create-remove-exercise.badge-delete {
   gap: 6px;
   padding: 12px 0 12px 10px;
 }
-.record-tile.last-session-row .record-what { font-size: 16px; }
+.record-tile.last-session-row .record-what { font-size: 15px; }
 /* UN ALLENAMENTO DALL'ALTRO: lo stacco, e niente filo. Era «un filo e un po' d'aria» fra due blocchi
    e sopra al primo dentro alla piega («Sistema la spaziatura, non deve sovrapporsi alla scheda sopra»:
    due allenamenti nello stesso pomeriggio sono il caso normale). Dal 27/09 ogni blocco comincia con la
@@ -15336,7 +15340,7 @@ button.plan-create-remove-exercise.badge-delete {
 .last-session-tools > .session-delete {
   display: flex;
   align-items: stretch;
-  margin: 0;
+  margin: 0 0 0 var(--destructive-gap);
 }
 .record-tile.last-session-row .last-session-tools .orb-x {
   width: 44px;

@@ -5648,7 +5648,8 @@
       + 'a.record-open, a.event-row-open';
   var NEVER_MOVES = '.menu-panel';
   var CLASSES = ['is-tapped', 'is-tapped-icon'];
-  var ICON = 'svg, .ico, .meal-log-plus, .session-detail-mark, .box-ask-icon, .record-ico';
+  var ICON = 'svg, .ico, .meal-log-plus, .session-detail-mark, .box-ask-icon, .record-ico, '
+      + '.event-row-edit, .memory-row-edit, .discipline-edit';
   var ICON_MAX = 64;
   var SAFETY_MS = 800;
   var MIN_GAP_MS = 60;
