@@ -93,7 +93,7 @@ class TheRunCardHasItsPhotoTest {
         assertThat(opening(box)).contains("data-photo=\"run\"");
         assertThat(box).contains("next-planned-title")
                 .containsPattern("(?s)<details class=\"next-planned-more\">\\s*<summary")
-                .contains("Dettagli");
+                .contains("aria-label=\"Dettagli\"").doesNotContain("next-planned-more-label");
         assertThat(box).doesNotContain("is-main").doesNotContain("orb-x");
         assertThat(opening(box(null, session(SportType.STRENGTH, "Forza B")))).doesNotContain("data-photo");
         assertThat(opening(box("crossfit", session(SportType.STRENGTH, "Forza B")))).contains("data-photo=\"crossfit\"");

@@ -16628,24 +16628,21 @@ label.error-page-menu {
   line-height: 1.2;
 }
 .week-plan .next-planned-title > * { font-weight: inherit; }
-/* «Dettagli» + la freccia, in alto a destra come il conteggio e la freccia delle schede. Assoluto: la piega, chiusa,
-   non occupa niente, e aperta lascia il pulsante dov'e' e il contenuto scorre sotto il titolo. */
+/* La sola freccia (la scritta «Dettagli» e' tolta, Luca 29/09: «lascia solo una piccola V in basso a destra»), nell'angolo in
+   basso a destra, con il bersaglio da 44. Il nome per chi legge con lo schermo e' l'aria-label del summary. Assoluto: la
+   piega, chiusa, non occupa niente. */
 .week-plan .next-planned-more > summary {
   position: absolute;
-  top: 15px;
-  right: 18px;
+  bottom: 0;
+  right: 4px;
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-width: 44px;
   min-height: 44px;
-  margin: -12px -8px 0 0;
-  padding: 12px 8px 0 12px;
+  padding: 0 14px 9px;
   cursor: pointer;
   list-style: none;
-  font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
   color: var(--accent-text);
 }
 .week-plan .next-planned-more > summary::-webkit-details-marker { display: none; }

@@ -24437,4 +24437,8 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   si vede come una zona buia vicino alla gamba. `foto-oggi.py` rigenera il file.
 - **La carta «In programma · oggi» un pelo più bassa** (Luca, 29/09: *«immagine bella, card un pelo più bassa»*): il rientro
   sopra e sotto scende da 20 a 15 punti (`.week-plan`) e «Dettagli» sale con lui: chiusa è alta 91 punti, non 101.
+- **La carta «In programma · oggi» senza la scritta «Dettagli»** (Luca, 29/09, con lo screenshot: *«rimuovi la scritta dettagli e
+  lascia solo una piccola V in basso a destra»*): resta la freccia, piccola, nell'angolo in basso a destra e con il
+  bersaglio da 44 punti; ruota quando la carta è aperta. Il nome per chi legge con lo schermo è l'`aria-label` del
+  `summary` («Dettagli»), non più una scritta.
 
