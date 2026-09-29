@@ -24934,7 +24934,10 @@ fra tutte le altre. Il passo della colonna era già dichiarato (`--passo-sezione
 stessa distanza fra loro»), ma la regola che lo applica pesa zero e il `margin-top: 16px` di `.card` pesa una classe: le carte non l'hanno
 mai seguito. E dentro un giorno «In programma» il margine di ogni carta si sommava al `gap` di 12 della colonna.
 
-**Ora:** il margine di `.card` è il passo, e il giorno «In programma» ha il passo come `gap` e la prima carta senza margine suo. Sulla home
-tutti gli stacchi misurano 18 (`TheHomeCardsKeepOneStepTest`). **Vale per ogni pagina:** ogni carta passa da 16 a 18 dalla precedente,
-anche una carta dentro un'altra carta; una carta con un margine suo lo dichiara e vince come prima. Misurato su una copia della struttura
-della home con il foglio vero, non sulla home resa dal server né su un telefono.
+**Ora:** una carta della colonna sta al passo (`--passo-carta`, che vale `--passo-sezione` sui figli di `.app-shell`), e il giorno «In
+programma» ha il passo come `gap` e la prima carta senza margine suo. Sulla home tutti gli stacchi fra le carte principali misurano 18
+(`TheHomeCardsKeepOneStepTest`), su ogni pagina. **Dentro una carta no:** la prima versione aveva portato a 18 anche le carte interne, e
+Luca: *«solo le [macroschede], dentro le macroschede possiamo variare per ottimizzare gli spazi»*. Sotto la colonna la variabile torna a
+16, com'era, e si riscrive invece di ereditarsi dalla carta che contiene. Una carta con un margine suo lo dichiara e vince come prima.
+Misurato su una copia della struttura della home con il foglio vero (18 fra le principali, 16 fra due interne), non sulla home resa dal
+server né su un telefono.

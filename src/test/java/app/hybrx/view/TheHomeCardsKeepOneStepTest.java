@@ -33,12 +33,18 @@ class TheHomeCardsKeepOneStepTest {
         return m.group(1).replaceAll("(?s)/\\*.*?\\*/", "");
     }
 
+    /**
+     * Solo le carte della colonna: <i>«dentro le macroschede possiamo variare per ottimizzare gli
+     * spazi»</i>. La variabile si riscrive sotto la colonna, e non si eredita dalla carta che contiene.
+     */
     @Test
-    @DisplayName("una carta sta al passo delle sezioni, non a un numero suo")
-    void aCardTakesTheStep() throws IOException {
+    @DisplayName("una carta della colonna sta al passo delle sezioni; una carta dentro una carta a 16, com'era")
+    void aCardOfTheColumnTakesTheStep() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"));
 
-        assertThat(rule(css, ".card")).contains("margin-top: " + STEP + ";");
+        assertThat(rule(css, ".card")).contains("margin-top: var(--passo-carta, 16px);");
+        assertThat(rule(css, ":where(.app-shell > *)")).contains("--passo-carta: " + STEP + ";");
+        assertThat(rule(css, ":where(.app-shell > * *)")).contains("--passo-carta: 16px;");
     }
 
     @Test

@@ -1194,11 +1194,9 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 /* ---------- cards ---------- */
 .card {
   position: relative;
-  /* Il passo delle sezioni (--passo-sezione, piu' giu'), come tutto il resto della colonna. Era 16: pesava
-     una classe e la regola del passo zero, quindi le carte stavano a 16 e il resto a 18 - e sulla home la
-     carta «In programma» a 34 (29/09, «le schede devono avere una distanza standard le une dalle altre,
-     sempre uguale», con tre stacchi segnati in rosso). Una carta con un margine suo lo dichiara e vince. */
-  margin-top: var(--passo-sezione);
+  /* Il passo della carta (--passo-carta, piu' giu'): quello delle sezioni per una carta della colonna, 16
+     per una carta dentro un'altra. Una carta con un margine suo lo dichiara e vince. */
+  margin-top: var(--passo-carta, 16px);
   padding: 20px 18px;
   border-radius: var(--r);
   /* Metallo piatto: contorno neutro sulle card esterne. Manteniamo il bagliore accentato
@@ -12135,6 +12133,19 @@ body.is-dragging-session * {
 */
 :root { --passo-sezione: 18px; }
 :where(.app-shell > * + *) { margin-top: var(--passo-sezione); }
+
+/*
+  E le carte della colonna lo seguono anche loro; quelle dentro una carta no.
+
+  Il margine di .card pesa una classe e la regola qui sopra zero, quindi le carte stavano a 16 e il resto
+  a 18 - e sulla home la carta «In programma» a 34 (29/09, «le schede devono avere una distanza standard
+  le une dalle altre, sempre uguale», con tre stacchi segnati in rosso). Poi, sulla correzione che aveva
+  portato a 18 ogni carta: «solo le [macroschede], dentro le macroschede possiamo variare per ottimizzare
+  gli spazi». Quindi una variabile e non un numero: il passo sui figli della colonna, 16 - com'era - su
+  tutto quello che c'e' dentro, dove la variabile si riscrive invece di ereditare quella del padre.
+*/
+:where(.app-shell > *) { --passo-carta: var(--passo-sezione); }
+:where(.app-shell > * *) { --passo-carta: 16px; }
 
 /* Un titolo di pagina e la riga che lo spiega. */
 :where(.page-title + *) { margin-top: 10px; }
