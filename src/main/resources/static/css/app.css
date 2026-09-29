@@ -1194,7 +1194,11 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 /* ---------- cards ---------- */
 .card {
   position: relative;
-  margin-top: 16px;
+  /* Il passo delle sezioni (--passo-sezione, piu' giu'), come tutto il resto della colonna. Era 16: pesava
+     una classe e la regola del passo zero, quindi le carte stavano a 16 e il resto a 18 - e sulla home la
+     carta «In programma» a 34 (29/09, «le schede devono avere una distanza standard le une dalle altre,
+     sempre uguale», con tre stacchi segnati in rosso). Una carta con un margine suo lo dichiara e vince. */
+  margin-top: var(--passo-sezione);
   padding: 20px 18px;
   border-radius: var(--r);
   /* Metallo piatto: contorno neutro sulle card esterne. Manteniamo il bagliore accentato
@@ -8874,7 +8878,10 @@ input, select, textarea { color-scheme: inherit; }
 .week-plan-toggle { position: absolute; left: -9999px; }
 /* Il giorno e' un contenitore di carte, una per disciplina, e lo apre il radio (Luca, 29/09); la carta e' una carta. */
 .week-plan-day { display: none; }
-.week-plan-toggle:checked + .week-plan-day { display: flex; flex-direction: column; gap: 12px; }
+/* Fra una carta e l'altra dello stesso giorno lo stesso passo che fra le sezioni, e la prima non aggiunge il margine
+   di ogni carta: sommati al passo davano 34 sopra la prima e 28 fra le due (29/09, «sempre uguale»). */
+.week-plan-toggle:checked + .week-plan-day { display: flex; flex-direction: column; gap: var(--passo-sezione); }
+.week-plan-day > .card { margin-top: 0; }
 .week-plan { position: relative; isolation: isolate; padding-block: 15px; }
 .week-plan-toggle:focus-visible + .week-plan-day {
   outline: 2px solid var(--accent);

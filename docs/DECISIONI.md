@@ -343,6 +343,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-28 (6) — Le righe del monitor del cibo: il colore della macro sull'icona, non su un quadratino
 - 2026-09-28 (7) — Il monitor del cibo è una carta sola: il coach, i pasti e le due righe dentro
 - 2026-09-29 (7) — La home scattava su Android: le sfocature dietro le tessere, e l'anello che si disegnava con il suo alone
+- 2026-09-29 (16) — Le carte stanno tutte alla stessa distanza: il passo delle sezioni
 
 ### Mobile e integrazioni
 
@@ -24924,3 +24925,16 @@ mentre la scheda è in esecuzione»*): lì la serie ha un piano, e una in più s
 sull'esercizio aggiunto: uno della scheda si chiude spuntandone le serie. Due differenze dal mock: «Aggiungi un esercizio» resta verde,
 perché è lo stesso comando del costruttore di schede (*«identico»*); «Rimuovi esercizio» e «Chiedi al coach» restano uno sotto l'altro.
 Una serie aggiunta per sbaglio non ha una X: lasciata vuota, «Termina» la toglie. Visto in Chromium a 360 px, non su un telefono.
+
+## 2026-09-29 (16) — Le carte stanno tutte alla stessa distanza: il passo delle sezioni
+
+Luca, con la home e tre stacchi segnati in rosso: *«le schede devono avere una distanza standard le une dalle altre, sempre uguale»*.
+**Prima**, misurati in Chromium: 34 px fra la sezione «Programma» e la prima carta «In programma», 28 fra le due carte del giorno, 16
+fra tutte le altre. Il passo della colonna era già dichiarato (`--passo-sezione`, 18 px, in `app.css`: «Le sezioni di una pagina sono tutte alla
+stessa distanza fra loro»), ma la regola che lo applica pesa zero e il `margin-top: 16px` di `.card` pesa una classe: le carte non l'hanno
+mai seguito. E dentro un giorno «In programma» il margine di ogni carta si sommava al `gap` di 12 della colonna.
+
+**Ora:** il margine di `.card` è il passo, e il giorno «In programma» ha il passo come `gap` e la prima carta senza margine suo. Sulla home
+tutti gli stacchi misurano 18 (`TheHomeCardsKeepOneStepTest`). **Vale per ogni pagina:** ogni carta passa da 16 a 18 dalla precedente,
+anche una carta dentro un'altra carta; una carta con un margine suo lo dichiara e vince come prima. Misurato su una copia della struttura
+della home con il foglio vero, non sulla home resa dal server né su un telefono.
