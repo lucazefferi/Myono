@@ -48,4 +48,18 @@ class TheWeekIsABentoTest {
                 .contains(".next-workout .record-tile.event-row > .record-open").contains(".next-commands .manual-entry-open")
                 .contains("box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile)");
     }
+
+    @Test
+    @DisplayName("sotto la gara: «+ un'altra» dentro alla carta, le tessere basse col titolo a destra del segno")
+    void theCommandsAreLow() throws IOException {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(css).contains(".next-workout .week-dates-more { position: relative; margin: -50px 0 6px; }")
+                .contains(".next-workout .week-dates-many .record-tile.event-row > .record-open { min-height: 100px; }")
+                .containsPattern("\\.next-commands \\.manual-entry-open \\{\\s*display: grid;\\s*grid-template-columns: 44px minmax\\(0, 1fr\\);");
+        assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/week-strip.html"), StandardCharsets.UTF_8))
+                .as("la classe la scrive il server").contains("'week-dates-many'");
+        assertThat(Files.readString(Path.of("src/main/resources/messages_it.properties"), StandardCharsets.UTF_8))
+                .contains("manual.open=Aggiungi attività");
+    }
 }

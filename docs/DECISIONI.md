@@ -24624,4 +24624,11 @@ capire che sono interagibili. Manda mock alla fine e attendi mia conferma prima 
   che le date già usavano: `sport-swimming`, `sport-hiking`, `sport-cycling`), nel cerchio e nella riga sotto. Una prova
   (`EveryDayShowsItsDisciplineIconTest`) rende la striscia con sei discipline e vuole un `svg` per ciascuna. L'allenamento generico
   (`training`) resta la sigla: non ha un'icona sua.
-
+- **Sotto la gara, meno altezza** (Luca, 29/09, con lo screenshot: *«"+ un'altra" spostato dentro la card della gara in basso a
+  destra per recuperare spazio verticale. La card "inserisci manualmente" diventa "aggiungi attività". I titoli delle card spostali
+  a destra dell'icona + e dimezza le card verticalmente, in modo che nella stessa schermata si veda almeno la prima delle attività
+  programmate»*). «+ un'altra» sta in basso a destra della carta della gara (il `<details>` resta suo fratello, perché non può
+  stare dentro al collegamento: lo tira su un margine negativo) e la carta è più alta di 16 punti quando c'è (`week-dates-many`,
+  scritta dal server), perché nella riga piccola non ci sta. Le due tessere hanno il segno a sinistra e il titolo a destra, 76
+  punti invece di 132; **l'occhiello («Attività», «Gara o evento») non si vede più**: ripeteva il titolo e costava una riga.
+  `manual.open` dice «Aggiungi attività» anche nel foglio. Non fatto: le icone/etichette restano come sono.

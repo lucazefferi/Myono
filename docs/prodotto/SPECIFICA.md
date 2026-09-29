@@ -1119,6 +1119,9 @@ informativo senza vendor lock-in.
 > programma», una sopra l'altra, ognuna con il nome della sua disciplina, la sua foto (corsa, nuoto, palestra, camminata) e le sue righe;
 > ognuna porta alla sua seduta nell'agenda. **La X** si prende un po' meno facilmente (38 punti di dito invece di 44), su tutta l'app
 > (`docs/DECISIONI.md`, 2026-09-29 (6)).
+> **[v4.59] (2026-09-29)** Sulla home «+ un'altra» sta dentro la carta della gara, in basso a destra, e le due tessere sotto («Aggiungi
+> attività», «Fissa una gara o un evento») hanno il segno a sinistra e il titolo a destra, alte 76 punti: l'occhiello non c'è più
+> (`docs/DECISIONI.md`, 2026-09-29 (6)).
 > **[v4.24] (2026-09-26)** Diceva «sette righe, una per giorno": la settimana è a sette colonne dal
 > 21/09. E l'agenda è la schermata 03 del mock mobile: gli elenchi sono righe (gli allenamenti
 > registrati con la X, «Come organizzi la settimana», «Chiedi una settimana a Hybrx», le sedute fuori

@@ -382,7 +382,8 @@
   un th:each 200, quindi sullo stesso tag il frammento verrebbe incluso prima che la variabile del
   ciclo esista - e arriverebbe null.
 */-->
-<div class="week-dates" id="date-segnate" th:fragment="nextDates">
+<div class="week-dates" id="date-segnate" th:fragment="nextDates"
+     th:classappend="${upcomingEvents != null and #lists.size(upcomingEvents) > 1} ? 'week-dates-many'">
     <th:block th:if="${nextEvent != null}"
               th:with="rest=${upcomingEvents == null ? null
                               : #lists.size(upcomingEvents) > 1

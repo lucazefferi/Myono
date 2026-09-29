@@ -12194,6 +12194,17 @@ body.is-dragging-session * {
    allineata al bordo delle righe, e nell'accento del testo. */
 .week-dates > .record-list { margin-top: 14px; }
 .week-dates-more { margin-top: 10px; }
+/* Sulla home «+ un'altra» sta DENTRO alla carta della gara, in basso a destra (Luca, 29/09: per recuperare altezza): il
+   <details> resta il fratello della riga - non puo' stare dentro al collegamento - e la tira su di quanto serve (il
+   margine della riga e la sua altezza), allineata al bordo destro della carta, che finisce dove comincia la colonna
+   di penna e X (84, sul comando: un elenco aperto tiene il suo). Chiusa non occupa altezza; aperta, l'elenco riparte sotto la carta. */
+.next-workout .week-dates-more { position: relative; margin: -50px 0 6px; }
+.next-workout .week-more-events > summary { justify-content: flex-end; min-height: 32px; margin-right: 84px; padding: 0 14px 0 0; }
+.next-workout .week-more-events > .record-list { margin-top: 24px; }
+/* La carta che ha sotto «+ un'altra» e' un po' piu' alta (la classe la scrive il server: `week-dates-many`), perche' il
+   comando abbia una riga sua in basso: nella riga piccola («Fra 40 giorni») non ci sta. */
+.next-workout .week-dates-many .record-tile.event-row > .record-open { min-height: 100px; }
+.next-commands > div.manual-entry { display: grid; }
 .week-more-events > summary { color: var(--accent-text); }
 .week-more-events > summary:hover { color: var(--accent-text); opacity: .8; }
 .week-more-events > .record-list { margin-top: 8px; }
@@ -16966,18 +16977,18 @@ label.error-page-menu {
 }
 .next-commands .manual-entry-open {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 6px;
-  align-content: start;
-  min-height: 132px;
-  padding: 16px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+  min-height: 68px;
+  padding: 12px;
   text-align: left;
   border-radius: 16px;
 }
 .next-commands .manual-entry-plus {
   width: 44px;
   height: 44px;
-  margin-bottom: 8px;
+  margin: 0;
   border-radius: 12px;
   color: var(--on-accent);
   background: var(--accent);
@@ -16993,15 +17004,9 @@ label.error-page-menu {
 .next-commands .manual-entry-flag::after { content: none; }
 .next-commands .manual-entry-flag .ico { display: block; width: 20px; height: 20px; }
 .manual-entry-kicker { display: none; }
-.next-commands .manual-entry-kicker {
-  display: block;
-  font-family: var(--cond);
-  font-size: 11px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--mut);
-}
-.next-commands .manual-entry-what { font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+/* Il titolo a destra del segno, e basta: l'occhiello («Attivita'», «Gara o evento») ripeteva la stessa cosa e costava una
+   riga (Luca, 29/09: le tessere piu' basse, perche' nella stessa schermata si veda la prima attivita' in programma). */
+.next-commands .manual-entry-what { font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--ink); }
 
 
 
