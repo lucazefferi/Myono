@@ -16689,11 +16689,24 @@ label.error-page-menu {
    pasto si registra da un foglio e resta solo il coach, a tutta larghezza. */
 /* align-items: start: le due tessere hanno l'altezza del proprio contenuto - con un parere lungo o un rifiuto accanto, «Registra un pasto»
    non si allunga a riempire il vuoto (screenshot di Luca, 29/09). */
-.nutrition-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+/* Le due tessere chiuse sono alte uguali: «questi due bottoni devono essere grandi uguali» (Luca, 29/09, con
+   «Registra un pasto» a 64 e «Come sto andando finora?» a 82). Avevano la stessa altezza minima dentro e un'imbottitura
+   diversa intorno - zero sopra al pasto, 12 sopra e sotto al coach - quindi non potevano combaciare. Adesso l'altezza
+   e' una, --azione-cibo, sul contenuto di tutte e due, e l'imbottitura verticale e' zero per tutte e due. 62 perche'
+   a 360 punti la domanda del coach va su tre righe (56). */
+.nutrition-actions {
+  --azione-cibo: 62px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
 .nutrition-actions > #nutrition-coach:only-child,
 .nutrition-actions > #nutrition-coach:has(.ai-feedback, .box-comment-wait),
 .nutrition-actions > .meal-log[open] { grid-column: 1 / -1; }
-.nutrition-actions > #nutrition-coach { padding: 12px 16px; }
+.nutrition-actions > #nutrition-coach { padding: 0 16px; }
+/* Con un parere o un rifiuto la tessera del coach e' un riquadro di testo, e il testo vuole aria sopra e sotto. */
+.nutrition-actions > #nutrition-coach:has(.ai-feedback, .box-comment-wait, .alert) { padding-block: 12px; }
 .nutrition-actions > #nutrition-coach .box-comment { margin: 0; padding: 0; border: 0; }
 .nutrition-actions > .meal-log { padding: 0 16px; --solid: var(--accent); background: var(--accent); border-color: transparent; }
 /* «Registra un pasto»: il segno in alto, la scritta in basso, come nel mock; aperta, il segno e la scritta sulla riga. */
@@ -16702,7 +16715,7 @@ label.error-page-menu {
   align-items: center;
   justify-content: flex-start;
   gap: 10px;
-  min-height: 52px;
+  min-height: var(--azione-cibo);
   padding: 12px 0;
   font-size: 12.5px;
   letter-spacing: 1.1px;
@@ -16729,7 +16742,7 @@ label.error-page-menu {
   justify-content: flex-start;
   gap: 10px;
   width: 100%;
-  min-height: 52px;
+  min-height: var(--azione-cibo);
   padding: 0;
   text-align: left;
   text-transform: none;

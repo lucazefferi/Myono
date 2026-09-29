@@ -250,6 +250,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (18) — Il tempo di un'attività è quello in movimento, o quello effettivo, scritto dall'atleta
 - 2026-09-25 (21) — La barra delle calorie: il netto sull'obiettivo, e un numero arancione oltre il 100%
 - 2026-09-26 (10) — Prima di corpo e cibo, i difetti: il rifiuto della carta del cibo che non arrivava, la virgola nel peso e nei km, il pasto della scheda che si perdeva, i colori che sparivano nel chiaro
+- 2026-09-29 (19) — «Registra un pasto» e «Come sto andando finora?» alti uguali
 
 ### Interfaccia e marchio
 
@@ -24996,3 +24997,15 @@ E la riga sotto «Aggiungi un esercizio», che diceva ancora *«alla fine ti chi
 domanda se n'era andata con (17): adesso dice che resta in questa seduta, a meno di spuntare «Memorizza per prossime sedute».
 **Non verificato su un telefono**, e nemmeno con la barra vera dell'app nativa, che ha sopra l'area della fotocamera: l'altezza la misura
 lo script apposta.
+
+## 2026-09-29 (19) — «Registra un pasto» e «Come sto andando finora?» alti uguali
+
+Luca, con i due bottoni affiancati sotto le cifre del cibo: *«questi due bottoni devono essere grandi uguali»*. **Prima**, misurati in
+Chromium: 64 punti il pasto, 82 il coach a 360 (78 a 412). Avevano la stessa altezza minima sul contenuto (52) e un'imbottitura diversa
+intorno: zero sopra e sotto al pasto, 12 al coach.
+
+**Ora:** una misura sola, `--azione-cibo` (62, perché a 360 la domanda del coach va su tre righe, 56), sul contenuto di tutte e due, e
+nessuna imbottitura verticale sulla tessera del coach finché è il bottone; con un parere o un rifiuto dentro, che prendono la riga intera o
+sono testo, l'aria sopra e sotto torna. Misurati: 64 e 64, a 360 e a 412 (`TheTwoFoodActionsAreOneSizeTest`). **Resta** `align-items:
+start`, chiesto lo stesso giorno: accanto a un rifiuto «Registra un pasto» non si allunga. Visto sulla home resa dal server nel browser,
+non su un telefono.
