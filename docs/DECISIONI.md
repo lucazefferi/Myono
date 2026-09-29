@@ -226,6 +226,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (15) — Un esercizio aggiunto in palestra ha «+ Aggiungi serie» e «Termina esercizio»
 - 2026-09-29 (17) — «+ Aggiungi serie» su ogni esercizio, e «Memorizza per prossime sedute» al posto della domanda di fine allenamento
 - 2026-09-29 (18) — La carta dell'allenamento in corso è bassa e ferma in cima
+- 2026-09-29 (23) — Le schede palestra stanno nella piega della palestra di oggi, non in una carta loro
 
 ### Nutrizione, peso, check-up e salute
 
@@ -25056,3 +25057,17 @@ tutte le tavolozze: restano il loro titolo e le loro tessere, dentro la sezione.
 una tessera vera, e una regola su ogni carta di ogni sezione l'avrebbe spogliata (`TheWorkoutsSectionHasNoCardInBetweenTest`). Il grafico
 dei sette giorni sta ora sul fondo della sezione. Visto in Chromium su un banco con la carta «Ultima sessione» resa dal template, non sulla
 home intera né su un telefono.
+
+## 2026-09-29 (23) — Le schede palestra stanno nella piega della palestra di oggi, non in una carta loro
+
+Luca, con le due carte cerchiate: *«quando ho programmato un allenamento di palestra per un determinato giorno, lui mi mette un recap, un
+collegamento rapido alle mie schede palestra. Va bene, ma non deve essere così con due schede duplicate una sopra l'altra: bisogna lasciare
+solo la card "In programma · oggi · Palestra", e quando la espando deve esserci il collegamento alle tue schede»*. **Prima:** la carta
+«Piano di allenamento · Schede palestra» compariva in home solo nei giorni con la palestra in programma (`showPlan`, da
+`PlannedSessionService.gymToday`), cioè sempre sotto alla carta di quella seduta, a dire la stessa cosa due volte.
+
+**Ora:** la carta non c'è più. Il suo corpo - la scheda prevista oggi, lo storico degli allenamenti, le schede recenti, «Tutte» e il parere
+del coach sulle schede - è un frammento senza cornice (`plan-card :: planLinks`) dentro la piega della carta «In programma · Palestra», solo
+per la seduta di palestra di oggi e solo quando la home le ha lette (`TheGymCardOpensOntoTheSchedulesTest`). Tolte con la carta: la sua piega
+(`PlanCardFoldTest`, cancellata), l'occhiello «Piano di allenamento» e la spiegazione del «?» (`plan.eyebrow`, `explain.plan`). Visto in
+Chromium sul frammento reso con una palestra oggi e tre schede, non sulla home intera né su un telefono.

@@ -315,6 +315,14 @@
                 <a class="next-planned-edit"
                    th:href="@{/planned(seduta=${booked.id()})} + '#settimana'"
                    th:text="#{next.planned.edit}">Move or change it</a>
+                <!--/* Le tue schede, dentro la palestra di oggi (Luca, 29/09: una carta sola, e aperta porta alle
+                     schede). Solo sulla seduta di palestra di OGGI e solo dove la home le ha lette (showPlan): e'
+                     il giorno in cui la carta «Schede palestra» compariva da sola, sotto a questa. Su un blocco
+                     esterno, perche' th:replace sullo stesso tag vale piu' della condizione. */-->
+                <th:block th:if="${showPlan == true and booked.sport() != null and booked.sport().name() == 'STRENGTH'
+                                   and today != null and today.equals(plan.day())}">
+                    <div th:replace="~{fragments/plan-card :: planLinks}"></div>
+                </th:block>
             </details>
         </div>
         </th:block>

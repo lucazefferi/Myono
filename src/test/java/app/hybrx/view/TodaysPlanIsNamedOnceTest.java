@@ -167,6 +167,6 @@ class TodaysPlanIsNamedOnceTest {
         context.setVariable("lastRunPlanId", OTHER);
         context.setVariable("boxComment", null);
         model.accept(context);
-        return ((TemplateEngine) engine).process("fragments/plan-card", Set.of("planCard"), context);
+        return ((TemplateEngine) engine).process("fragments/plan-card", Set.of("planLinks"), context);
     }
 }

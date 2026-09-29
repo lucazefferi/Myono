@@ -318,7 +318,7 @@ class DashboardBoxesTest {
         String page = read(DASHBOARD);
 
         assertThat(page.indexOf("memory-card"))
-                .isGreaterThan(page.indexOf("plan-card :: planCard"))
+                .isGreaterThan(page.indexOf("week-strip :: plans"))
                 .isLessThan(page.indexOf("class=\"sync-line\""));
         assertThat(page)
                 .as("and the card itself is gone from the home for good")

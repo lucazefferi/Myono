@@ -65,7 +65,7 @@ class DashboardShapeTest {
                 "home-today :: today",          // what is there to do today
                 "id=\"sezione-programma\"",
                 "next-workout :: nextWorkout",  // what does the week look like
-                "plan-card :: planCard",        // what am I meant to do
+                "week-strip :: plans",          // what am I meant to do - with the schedules inside the gym card (29/09)
                 "id=\"sezione-allenamenti\"",
                 "last-session :: lastSession",  // what did I just do
                 "id=\"days\"",                  // what has this week been: dal 29/09 dentro «Allenamenti», sotto l'ultima seduta

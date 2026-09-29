@@ -197,18 +197,10 @@
     */-->
 
 
-    <!--/* ---------- gym routine ---------- */-->
-    <!--/*
-      Only for athletes who said they train it, or who already made one.
-
-      The condition is on a wrapping th:block, not on the same tag as th:replace: th:replace has
-      the higher precedence of the two, so it runs first and the th:if beside it never gets
-      evaluated at all. The card would have appeared for everyone, and the bug would have looked
-      like the condition being wrong rather than being ignored.
-    */-->
-    <th:block th:if="${showPlan}">
-        <div th:replace="~{fragments/plan-card :: planCard}"></div>
-    </th:block>
+    <!--/* ---------- gym routine ----------
+         Non piu' una carta qui: le schede stanno nella piega della carta «In programma · Palestra» del
+         giorno (fragments/plan-card :: planLinks, dentro week-strip :: plans), perche' comparivano solo
+         quel giorno e sotto a quella carta - «due schede duplicate una sopra l'altra» (Luca, 29/09). */-->
 
     <!--/* ---------- last session, and the recent list inside it ---------- */-->
     <!--/* Where the record begins: this is what happened rather than what to do. Renders nothing at
