@@ -11228,6 +11228,10 @@ body.is-dragging-session * {
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 1.4px;
+  /* Il rientro della pastiglia ce l'hanno tutte e tre le settimane, anche quelle senza sfondo: con il rientro solo su
+     quella di oggi la sua testata era piu' alta di sei punti e tutto quello che sta sotto scorreva sfalsato (Luca, 29/09,
+     con lo screenshot di due settimane affiancate). */
+  padding: 3px 11px;
 }
 /* L'intervallo non e' maiuscolo e non e' spaziato: e' una data, e una data spaziata si legge peggio
    di una data scritta normale. Cifre tabulari cosi' le tre settimane non ballano mentre si scorre. */
@@ -11246,7 +11250,6 @@ body.is-dragging-session * {
   color: var(--on-accent);
   background: var(--accent);
   border-radius: 999px;
-  padding: 3px 11px;
 }
 .week-panel-now .week-panel-range { color: var(--accent-text); }
 .week-panel-here .week-panel-when { color: var(--accent-text); }
@@ -11275,6 +11278,9 @@ body.is-dragging-session * {
   max-width: none;
   margin: 0;
   padding: 14px 16px;
+  /* Alto per due righe sempre: «Settimana 3 di 23» sta su una riga e «Settimana 2 di 23 · Costruzione della base» su due,
+     e la tessera piu' bassa tirava su i giorni della sua settimana. */
+  min-height: 64px;
   border-top: 0;
   font-family: var(--cond);
   font-size: 11px;
@@ -16938,6 +16944,9 @@ label.error-page-menu {
 .week-carousel .week-nav-next { right: 12px; }
 .week-carousel .week-nav .ico { width: 20px; height: 20px; }
 .week-panel > .week-strip { margin: 0; padding: 12px 10px; }
+/* I pannelli della pista sono alti uguali (la pista li stira), e la tessera dei giorni prende quello che resta: una settimana con
+   due discipline al giorno non e' piu' alta delle altre, e le colonne di ognuna partono dallo stesso punto. */
+.week-carousel .week-panel > .week-strip { flex: 1 1 auto; }
 
 /* Il blocco di preparazione: il testo a sinistra e, a destra, la barra di quanto e' fatto (`.week-cycle` sopra). */
 .week-cycle-text { flex: 1 1 auto; min-width: 0; }

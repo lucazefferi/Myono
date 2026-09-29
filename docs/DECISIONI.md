@@ -24647,3 +24647,11 @@ capire che sono interagibili. Manda mock alla fine e attendi mia conferma prima 
   scritta dal server), perché nella riga piccola non ci sta. Le due tessere hanno il segno a sinistra e il titolo a destra, 76
   punti invece di 132; **l'occhiello («Attività», «Gara o evento») non si vede più**: ripeteva il titolo e costava una riga.
   `manual.open` dice «Aggiungi attività» anche nel foglio. Non fatto: le icone/etichette restano come sono.
+- **Le tre settimane della pista, allineate** (Luca, 29/09, con lo screenshot di due settimane affiancate a metà scorrimento: *«la
+  settimana attuale rispetto a quella precedente e successiva ha widget disposti diversamente e disallineati»*). Tre cause, misurate
+  nel browser con tre pannelli: la pastiglia di «Questa settimana» aveva un rientro che le altre due non avevano (testata 131 contro
+  125); il blocco di preparazione era alto una riga o due secondo il testo (47 contro 63); i giorni erano alti quanto le icone della
+  settimana (138 con due discipline, 104 con una). Ora il rientro sta sul nome di tutte, il blocco ha `min-height: 64px`, e la tessera
+  dei giorni riempie il pannello, che la pista stira all'altezza del più alto. **Non fatto:** una settimana senza blocco di
+  preparazione accanto a una che lo ha non riserva il posto del blocco (i giorni partono più su); il caso è raro - il blocco copre le
+  settimane verso una gara - e si decide quando succede.

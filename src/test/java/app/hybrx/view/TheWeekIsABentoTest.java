@@ -62,4 +62,24 @@ class TheWeekIsABentoTest {
         assertThat(Files.readString(Path.of("src/main/resources/messages_it.properties"), StandardCharsets.UTF_8))
                 .contains("manual.open=Aggiungi attività");
     }
+
+    /**
+     * Le tre settimane della pista hanno le stesse misure (Luca, 29/09, con lo screenshot di due settimane affiancate a meta'
+     * scorrimento: testate, blocchi e giorni a quote diverse). Misurato nel browser con tre pannelli: testata 125/131/125,
+     * blocco 47/63/63, giorni 138/104/104 - adesso 131, 64 e 138 in tutte e tre.
+     */
+    @Test
+    @DisplayName("le tre settimane hanno la stessa testata, lo stesso blocco e gli stessi giorni: il rientro della pastiglia a tutte")
+    void theThreeWeeksLineUp() throws IOException {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        int name = css.indexOf(".week-panel-name {");
+        assertThat(css.substring(name, css.indexOf('}', name))).as("il rientro sta sul nome, non solo su quello di oggi")
+                .contains("padding: 3px 11px;");
+        int now = css.indexOf(".week-panel-now .week-panel-name {");
+        assertThat(css.substring(now, css.indexOf('}', now))).doesNotContain("padding");
+        int cycle = css.indexOf(".week-cycle {");
+        assertThat(css.substring(cycle, css.indexOf('}', cycle))).contains("min-height: 64px;");
+        assertThat(css).contains(".week-carousel .week-panel > .week-strip { flex: 1 1 auto; }");
+    }
 }
