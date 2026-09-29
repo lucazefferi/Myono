@@ -5656,6 +5656,7 @@
   var CLASSES = ['is-tapped', 'is-tapped-soft', 'is-tapped-box', 'is-tapped-static'];
   var ICON_MAX = 64;
   var MAX_BOX_HEIGHT = 260;
+  var SAFETY_MS = 800;
   var MIN_GAP_MS = 60;
   var lastTick = 0;
   var tickLabel = null;
@@ -5698,6 +5699,11 @@
     el.classList.remove.apply(el.classList, CLASSES);
     void el.offsetWidth;
     el.classList.add.apply(el.classList, classes);
+    /* Se `animationend` non arriva mai - la pagina cambia a meta', o torna dalla cache col riquadro ancora girato (il
+       pannello del menu rimasto storto, screenshot di Luca, 29/09) - le classi si tolgono comunque. */
+    setTimeout(function () {
+      el.classList.remove.apply(el.classList, CLASSES);
+    }, SAFETY_MS);
   }
 
   document.addEventListener('pointerdown', function (event) {
@@ -5716,6 +5722,13 @@
       restart(box, raise);  /* il riquadro e' sempre «grande»: 7,5 gradi */
     }
   }, { passive: true });
+
+  /* Tornando a una pagina dalla cache (indietro, o il gesto del bordo) niente resta girato. */
+  window.addEventListener('pageshow', function () {
+    document.querySelectorAll('.is-tapped, .is-tapped-box').forEach(function (el) {
+      el.classList.remove.apply(el.classList, CLASSES);
+    });
+  });
 
   /* Ognuno si toglie le sue classi quando la sua animazione finisce. */
   document.addEventListener('animationend', function (event) {

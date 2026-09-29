@@ -24503,4 +24503,9 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
   usciva dallo schermo. Ora niente di quello che sta dentro `.menu-panel` ruota - né la voce né il pannello - e la
   vibrazione resta. Un'eccezione scritta nel punto solo (`NEVER_ROTATES`, `app.js`); un altro contenitore che non deve girare
   (un foglio, una barra) si aggiunge lì e in `NOT_A_BOX`.
+- **Niente resta girato** (Luca, 29/09, con lo screenshot del menu storto dopo aver toccato «Sincronizzazioni»: il pannello, girato
+  dal tocco, era rimasto inclinato sulla pagina nuova): le classi del tocco si tolgono da sole a fine animazione, ma se la
+  pagina cambia a metà quell'evento non arriva. Ora si tolgono anche dopo 800 ms (`SAFETY_MS`) e a ogni `pageshow`, cioè quando
+  una pagina torna dalla cache. La causa del menu che gira è un'altra, ed è già sistemata in 383bb51 (`NEVER_ROTATES`): questa
+  sono le cinture in più. **Entrambe sono ancora solo sul ramo, non su `main`.**
 

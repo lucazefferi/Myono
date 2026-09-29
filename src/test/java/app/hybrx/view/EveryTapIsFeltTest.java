@@ -92,6 +92,8 @@ class EveryTapIsFeltTest {
                 .contains("var NOT_A_BOX = '.bottom-bar,").contains("dialog");
         assertThat(js).as("un riquadro molto grande non ruota: solo la scritta (la carta «Ultima sessione» girata intera)")
                 .contains("var MAX_BOX_HEIGHT = 260;").contains("getBoundingClientRect().height > MAX_BOX_HEIGHT ? null : node");
+        assertThat(js).as("niente resta girato: un timer di sicurezza e la pagina che torna dalla cache")
+                .contains("var SAFETY_MS = 800;").contains("addEventListener('pageshow'");
         assertThat(js).as("le voci del menu laterale non ruotano, e nemmeno il pannello che le contiene")
                 .contains("var NEVER_ROTATES = '.menu-panel';").contains("el.closest(NEVER_ROTATES)");
         assertThat(js).as("in ordine: Capacitor (solo se c'e' davvero), Android, iPhone")
