@@ -405,6 +405,7 @@
     sola.
   */
   --accent-base: #ff5c23;
+  --greeting-wave: url('/img/home/saluto-onda-atomic.svg');
   --accent: var(--accent-base);
 
   /*
@@ -895,6 +896,7 @@
 :root[data-accent="lime"],
 :root:has(.accent-pick[value="lime"]:checked) {
   --accent-base: #c8ff00;
+  --greeting-wave: url('/img/home/saluto-onda-lime.svg');
   --accent-2: #06110d;
   --bg: #f4f6f0;
   --ink: #06110d;
@@ -905,6 +907,7 @@
 :root[data-accent="blueberry"],
 :root:has(.accent-pick[value="blueberry"]:checked) {
   --accent-base: #1c2459;
+  --greeting-wave: url('/img/home/saluto-onda-blueberry.svg');
   --accent-2: #f5ff67;
   --bg: #f0f3f9;
   --on-accent: #f5ff67;
@@ -912,6 +915,7 @@
 :root[data-accent="chrome"],
 :root:has(.accent-pick[value="chrome"]:checked) {
   --accent-base: #5f2cff;
+  --greeting-wave: url('/img/home/saluto-onda-chrome.svg');
   --accent-2: #dff6ff;
   --bg: #0b0a14;
   --surface: #1a1929;
@@ -16198,8 +16202,42 @@ label.error-page-menu {
 .condition-numbers .tiles-with-pair .tile-wide .tile-value b { font-size: 16px; }
 .condition-numbers .tiles-with-pair .tile-wide .tile-hint { font-size: 10.5px; }
 
-/* Niente foto dietro all'anello e alle tessere dei numeri (Luca, 29/09: «rimodella la prima parte come questo mock»): il mock ha carte piane
-   con il loro filo, e le tre foto (`condizione-pista/corsa/scatto.webp`) sono tolte con le regole che le posavano. */
+/* LE FOTO. Bianco e nero morbido gia' nel file, quindi qui c'e' solo quanto si vedono: poco, perche'
+   sono uno sfondo e non un soggetto - «devono essere meno visibili, altrimenti non fungono piu' da
+   sfondo ma catturano l'attenzione». Nessuna tinta e nessuna sfumatura di colore sopra: le fasce di
+   colore di una foto stilizzata non andavano bene. In chiaro la foto si moltiplica sul fondo, cosi'
+   il bianco della foto non copre la scheda. Un livello sotto al contenuto (isolation sulla scheda), e
+   il dito non lo trova. */
+.readiness-left::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: url('/img/home/condizione-pista.webp') center / cover no-repeat;
+  opacity: .13;
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+  pointer-events: none;
+}
+.tile-photo { position: relative; overflow: hidden; isolation: isolate; }
+.tile-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: center / cover no-repeat;
+  /* Come nella versione del mock che andava bene (28/09: «falle come nello screen vecchio»): la foto
+     senza filtri. Le prove piu' scure - la foto scurita, poi
+     la scheda quasi nera - sono state tolte: «sono troppo scure». Al 15% come nel mock, sul fondo
+     scuro della scheda (sotto, .condition-numbers .tile). */
+  opacity: .15;
+  pointer-events: none;
+}
+.tile-week::before { background-image: url('/img/home/condizione-corsa.webp'); }
+.tile-burn::before { background-image: url('/img/home/condizione-scatto.webp'); }
+:root[data-theme="light"] .readiness-left::before { opacity: .08; mix-blend-mode: multiply; }
+:root[data-theme="light"] .tile-photo::before { opacity: .10; mix-blend-mode: multiply; }
 
 /* «SCHEDE PALESTRA» CON LA SUA FOTO, nella meta' destra della carta (Luca, 28/09: «nella metà dx della
    card, neutralizza lo sfondo e falla sfumare dolcemente in nero assoluto verso sinistra»). Lo sfondo
@@ -16349,7 +16387,6 @@ label.error-page-menu {
 /* e a 360, dove la colonna e' larga 138, la voce delle calorie lascia la sua icona: sarebbe andata a capo.
    Misurato sulla colonna e non sulla finestra, perche' e' lei a decidere (container-type, sopra). */
 @container (max-width: 150px) {
-  .tile-burn .tile-label > .ico { display: none; }
   .condition-numbers .tile-wide .tile-label { font-size: 8.2px; letter-spacing: .1px; }
 }
 /* LE DUE SCHEDE CON LA FOTO ALTE UGUALI (Luca, 28/09: «card deve mantenere stesse misure dell'altra»):
@@ -16779,34 +16816,18 @@ label.error-page-menu {
 }
 .page-top-hero .greet-today { margin: 0 0 1px; font-size: 11px; letter-spacing: .05em; color: color-mix(in srgb, var(--ink) 72%, var(--frame)); }
 .page-top-hero .page-title { font-size: 24px; line-height: 1.08; }
-/* IL DISEGNO E' L'IMMAGINE DEL MOCK, copiata 1:1 (Luca, 29/09: «card del nome identica a questa, copiala 1:1»), e RICOLORABILE (poi:
-   «ritagliala e rendila un png, considera che dovra' cambiare i colori in base alle palette»). Sono due PNG bianchi con il solo canale
-   alfa - `saluto-onda-principale.png` (l'angolo, il colore principale della tavolozza) e `saluto-onda-dettaglio.png` (l'onda, il
-   dettaglio) - ricavati dal ritaglio separando i due colori pixel per pixel (minimi quadrati sui due colori del mock), cosi' che
-   ricomposti sul fondo del mock danno il mock. Qui fanno da MASCHERA: sotto c'e' un colore della tavolozza, e la carta cambia con lei.
-   Ognuno e' alto quanto la carta, con le sue proporzioni, ancorato a destra. */
-.page-top-hero::before,
-.page-top-hero::after {
+/* IL DISEGNO E' UN SVG, UNO PER TAVOLOZZA, SFONDO DELLA CARTA (Luca, 29/09: «creala come svg con varie varianti e mettila come sfondo della
+   card», «onda segue accento»). Le due maschere PNG del giro prima sono tolte: un file per tavolozza (`saluto-onda-atomic|lime|blueberry|
+   chrome.svg`), con i colori di quella tavolozza dentro, scelto da `--greeting-wave` (definito nel blocco di ogni tavolozza). Un SVG usato
+   come immagine non legge le variabili del foglio, ed e' per questo che sono quattro file e non uno. Alto quanto la carta, ancorato a
+   destra, dietro al testo. */
+.page-top-hero::before {
   content: "";
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  aspect-ratio: 440 / 159;
+  inset: 0;
   z-index: -1;
-  -webkit-mask: center / 100% 100% no-repeat;
-  mask: center / 100% 100% no-repeat;
+  background: var(--greeting-wave) right bottom / auto 100% no-repeat;
   pointer-events: none;
-}
-.page-top-hero::before {
-  background: var(--accent-2-text);
-  -webkit-mask-image: url('/img/home/saluto-onda-dettaglio.png');
-  mask-image: url('/img/home/saluto-onda-dettaglio.png');
-}
-.page-top-hero::after {
-  background: var(--accent);
-  -webkit-mask-image: url('/img/home/saluto-onda-principale.png');
-  mask-image: url('/img/home/saluto-onda-principale.png');
 }
 .condition-card .gauge-hero .gauge-score { color: var(--accent-text); }
 
@@ -16837,7 +16858,3 @@ label.error-page-menu {
 /* Nemmeno il binario delle pieghe aperte (`details.explain[open]`: bordo a sinistra e titolo con margine negativo): sposterebbe l'etichetta. */
 details.tile-explain[open] { padding-left: 0; border-left: 0; }
 details.tile-explain[open] > summary { margin-left: 0; padding-left: 0; }
-/* Nelle schedine di passi e sonno (72 punti) il segno non ci sta accanto all'etichetta intera, con il suo disegno: resta la parola. */
-.condition-numbers .tile-small .tile-explain > summary { gap: 3px; }
-.condition-numbers .tile-small .tile-explain .tile-label > .ico { display: none; }
-.condition-numbers .tile-small .tile-explain .explain-mark { width: 15px; height: 15px; }

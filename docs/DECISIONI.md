@@ -217,6 +217,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (6) — La settimana è un bento
 - 2026-09-29 (7) — La prima parte della home e la barra, come il mock
 - 2026-09-29 (8) — Le quattro tavolozze, con il loro fondo; la scelta chiaro/scuro è spenta
+- 2026-09-29 (9) — Il saluto è un SVG per tavolozza, le foto tornano, le icone restano
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24747,3 +24748,23 @@ colori in base alle palette scelte»*. E, prima: *«il logo deve rimanere il nos
 - **Non fatto:** il numero oltre l'obiettivo (`--over`, arancio) è quasi il colore principale di atomic: sull'atomic i due si somigliano;
   le altre pagine (dalla settimana in giù, le pagine interne) sono state guardate solo nei token, non una per una nelle quattro palette;
   i colori dei macronutrienti (rosa, celeste, giallo) non seguono la palette; il chiaro non è stato provato su tutte le schermate.
+
+## 2026-09-29 (9) — Il saluto è un SVG per tavolozza, le foto tornano, le icone restano
+
+Luca, 29/09: *«Immagine creala come svg con varie varianti e mettila come sfondo della card»*, *«Onda segue accento»*, *«Bruciate e passi devono
+avere icona»*, *«Le foto dietro anelli e numeri rimettile»*, e l'ordine di pubblicare com'era: *«ma a breve ti carichiamo file [...] e svg
+da un altro dispositivo»* - quindi il disegno di questo giro è **provvisorio**, disegnato da me, e verrà sostituito dai file veri.
+
+- **Il saluto è un SVG, uno per tavolozza** (`saluto-onda-atomic|lime|blueberry|chrome.svg`), sfondo della carta (`.page-top-hero::before`,
+  `background: var(--greeting-wave) right bottom / auto 100% no-repeat`). Ogni file ha i colori della sua tavolozza dentro, e ogni tavolozza
+  sceglie il suo con `--greeting-wave`: **un SVG usato come immagine non legge le variabili del foglio**, per questo sono quattro file e
+  non uno (l'onda segue così l'accento). Sostituisce le due maschere PNG del giro prima (tolte). Disegno a forme piene, come il mock ma
+  non identico: l'onda blu che sale da sinistra e l'angolo pieno a destra. Un commento XML non può contenere due trattini: uno lo
+  conteneva, il file non si apriva, e la carta restava senza disegno; `theGreetingCarriesTheMocksDrawing` lo controlla.
+- **Le foto dietro all'anello e ai numeri sono tornate** (`condizione-pista|corsa|scatto.webp`, e le regole che le posano): tolte nel giro
+  «prima parte come il mock», rimesse su richiesta. La classe è `tile-photo` più `tile-week` e `tile-burn` (le due tessere grandi).
+- **Le icone di «Bruciate in allenamento», «Passi» e «Sonno» ci sono sempre**: a 360 punti l'icona di «Bruciate» era nascosta da una regola
+  del contenitore (tolta). **Il prezzo:** nella schedina da 72 punti di passi e sonno il «?» non ci sta accanto all'icona e alla parola,
+  quindi **passi e sonno non hanno il «?»** (restano «Questa settimana» e «Bruciate»); `explain.steps` e `explain.sleep` sono tolti.
+- **Le palette sono quelle del giro prima**, con i codici dell'elenco (fondo, colore principale, dettaglio): questa sessione non le ha
+  toccate. Se l'app pubblicata ne mostrava altre era l'ultima versione in produzione, ferma a prima delle quattro.

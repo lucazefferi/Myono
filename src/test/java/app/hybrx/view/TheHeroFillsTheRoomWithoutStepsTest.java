@@ -72,19 +72,18 @@ class TheHeroFillsTheRoomWithoutStepsTest {
     }
 
     /**
-     * Ogni tessera dei numeri ha il suo «?» (Luca, 29/09: <i>«aggiungi dei piccoli "?" alla card che spiegano il contenuto, come era gia'
-     * prima»</i>): erano sul titolo «I tuoi numeri», che nel bento non c'e' piu'. Quattro tessere, quattro spiegazioni, e nessuna scritta
-     * a mano: il testo e' un messaggio.
+     * Le due tessere grandi dei numeri hanno il loro «?» (Luca, 29/09: <i>«aggiungi dei piccoli "?" alla card che spiegano il contenuto,
+     * come era gia' prima»</i>): erano sul titolo «I tuoi numeri», che nel bento non c'e' piu'. Passi e sonno non lo hanno: nella
+     * schedina da 72 punti non ci sta accanto all'icona e alla parola, e l'icona - «bruciate e passi devono avere l'icona» - vince.
      */
     @Test
-    @DisplayName("le quattro tessere dei numeri hanno il loro «?» con la spiegazione")
-    void everyNumberTileHasItsQuestionMark() {
+    @DisplayName("«Questa settimana» e «Bruciate in allenamento» hanno il loro «?»; passi e sonno hanno l'icona")
+    void theBigTilesHaveTheirQuestionMark() {
         String both = hero(true, true);
-        assertThat(both.split("class=\"explain tile-explain\"", -1).length - 1).as("una piega di spiegazione per tessera").isEqualTo(4);
-        assertThat(both).contains("explain-mark").contains("Le sedute fatte da lunedì")
-                .contains("allenamento di oggi. Attive").contains("I passi di oggi, dal telefono")
-                .contains("notte, dal telefono");
-        assertThat(hero(false, false).split("class=\"explain tile-explain\"", -1).length - 1)
-                .as("senza passi e sonno le due tessere che restano").isEqualTo(2);
+        assertThat(both.split("class=\"explain tile-explain\"", -1).length - 1).as("una piega di spiegazione per tessera grande").isEqualTo(2);
+        assertThat(both).contains("explain-mark").contains("Le sedute fatte da luned")
+                .contains("allenamento di oggi. Attive");
+        assertThat(both).as("passi e sonno: l'icona, e nessuna piega").doesNotContain("I passi di oggi, dal telefono")
+                .containsPattern("tile tile-small[^>]*>\\s*<span class=\"tile-label\">\\s*<svg");
     }
 }

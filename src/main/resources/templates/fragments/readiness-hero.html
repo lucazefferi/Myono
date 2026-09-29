@@ -390,7 +390,7 @@
     */-->
     <div class="tiles" th:classappend="${(todaySteps != null or lastNight != null) ? 'tiles-with-pair' : ''} + ${(summary.hasData() and summary.weekPercent() != null) ? ' tiles-twin' : ''}">
         <th:block th:if="${summary.hasData()}">
-            <div class="tile tile-wide tile-week" data-when-seen th:if="${summary.weekPercent() != null}"
+            <div class="tile tile-wide tile-photo tile-week" data-when-seen th:if="${summary.weekPercent() != null}"
                  th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
                 <details class="explain tile-explain">
                     <summary>
@@ -482,7 +482,7 @@
               measured figure and an estimate added together stop being distinguishable, and this
               one sits next to what they have eaten, where it reads as permission.
             */-->
-            <div class="tile tile-wide tile-burn" data-when-seen>
+            <div class="tile tile-wide tile-photo tile-burn" data-when-seen>
                 <details class="explain tile-explain">
                     <summary>
                         <span class="tile-label">
@@ -613,16 +613,10 @@
       settanta punti andava su tre righe per dire la cosa che si da' per scontata.
     */-->
     <div class="tile tile-small" th:if="${todaySteps != null}">
-        <details class="explain tile-explain">
-            <summary>
-                <span class="tile-label">
+        <span class="tile-label">
             <span th:replace="~{fragments/icons :: icon('sport-walking')}"></span>
             <span th:text="#{dashboard.steps}">Steps</span>
-                </span>
-                <span class="explain-mark" aria-hidden="true">?</span>
-            </summary>
-            <p class="explain-body" th:text="#{explain.steps}">Explanation.</p>
-        </details>
+        </span>
         <span class="tile-value">
             <b data-countup th:text="${todaySteps.steps()}">8432</b>
         </span>
@@ -647,16 +641,10 @@
 */-->
 <th:block th:fragment="sleepTile">
     <div class="tile tile-small" th:if="${lastNight != null}">
-        <details class="explain tile-explain">
-            <summary>
-                <span class="tile-label">
+        <span class="tile-label">
             <span th:replace="~{fragments/icons :: icon('moon')}"></span>
             <span th:text="#{dashboard.sleep}">Sleep</span>
-                </span>
-                <span class="explain-mark" aria-hidden="true">?</span>
-            </summary>
-            <p class="explain-body" th:text="#{explain.sleep}">Explanation.</p>
-        </details>
+        </span>
         <span class="tile-value">
             <!--/* Il sonno non conta (Luca, 28/09: «solo le cifre che variano durante la giornata»): e' la
                  lettura di una notte, non cambia fino alla prossima. I passi, il carico, le calorie e il

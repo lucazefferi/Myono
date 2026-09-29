@@ -364,23 +364,29 @@ class TheHomeHoldsTheMonitorTest {
     }
 
     /**
-     * La carta del saluto porta il disegno del mock, copiato 1:1 (Luca, 29/09): un'immagine piccola, nominata dal foglio, e nessun
-     * disegno a mano rimasto in giro.
+     * La carta del saluto porta il disegno del mock come SVG, uno per tavolozza (Luca, 29/09: «creala come svg con varie varianti e
+     * mettila come sfondo della card», «onda segue accento»): quattro file piccoli, ognuno con i colori della sua tavolozza dentro,
+     * scelti dalla variabile che ogni tavolozza definisce. Un SVG usato come immagine non legge le variabili del foglio.
      */
     @Test
-    @DisplayName("il saluto: le due maschere del mock esistono, pesano poco e sono nominate dal foglio; il colore e' della tavolozza")
+    @DisplayName("il saluto: un SVG per tavolozza, ben formato, scelto dalla tavolozza; il colore segue l'accento")
     void theGreetingCarriesTheMocksDrawing() throws Exception {
-        for (String name : new String[] {"saluto-onda-principale.png", "saluto-onda-dettaglio.png"}) {
-            java.nio.file.Path image = java.nio.file.Path.of("src/main/resources/static/img/home/" + name);
-            assertThat(image).exists();
-            assertThat(java.nio.file.Files.size(image)).as("uno sfondo pesa poco").isLessThan(40_000);
-        }
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css).contains("url('/img/home/saluto-onda-principale.png')").contains("url('/img/home/saluto-onda-dettaglio.png')")
-                .as("e ricolorabile: le due immagini sono maschere, il colore e' della tavolozza")
-                .contains("background: var(--accent-2-text);").contains("background: var(--accent);")
-                .doesNotContain("wave-blue").doesNotContain("page-top-wave");
+        for (String palette : new String[] {"atomic", "lime", "blueberry", "chrome"}) {
+            java.nio.file.Path image = java.nio.file.Path.of("src/main/resources/static/img/home/saluto-onda-" + palette + ".svg");
+            assertThat(image).exists();
+            String svg = java.nio.file.Files.readString(image);
+            assertThat(java.nio.file.Files.size(image)).as("uno sfondo pesa poco").isLessThan(4_000);
+            // Un commento XML non puo' contenere due trattini di seguito: il file non si apre, e la carta resta senza disegno.
+            for (String comment : java.util.regex.Pattern.compile("(?s)<!--(.*?)-->").matcher(svg).results().map(m -> m.group(1)).toList()) {
+                assertThat(comment).as("commento di %s: niente '--' dentro", palette).doesNotContain("--");
+            }
+            assertThat(css).as("la tavolozza %s sceglie il suo file", palette)
+                    .contains("--greeting-wave: url('/img/home/saluto-onda-" + palette + ".svg');");
+        }
+        assertThat(css).contains("background: var(--greeting-wave) right bottom / auto 100% no-repeat;")
+                .doesNotContain("saluto-onda-principale").doesNotContain("page-top-wave");
         String home = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/dashboard/index.html"))
                 .replaceAll("(?s)<!--/\\*.*?\\*/-->", "");
         assertThat(home).doesNotContain("page-top-wave");
