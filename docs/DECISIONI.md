@@ -214,6 +214,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (3) — La condizione in cima alla home è un bento
 - 2026-09-29 (4) — Il cibo è un bento: decade «tutto dentro box nutrizione»
 - 2026-09-29 (5) — Ogni tocco si sente, e le dodici prove rosse riscritte
+- 2026-09-29 (6) — La settimana è un bento
 
 ### Nutrizione, peso, check-up e salute
 
@@ -24561,4 +24562,33 @@ prodotto, tranne una). Cosa dicevano e cosa dicono:
     riga), le note, l'account e le altre X: l'aria si allarga dove ce n'è bisogno, e uno screenshot in cui la X viene presa per
     sbaglio dice dove.
     La conferma prima di cancellare c'è già (è quella dello screenshot): qui si evita di arrivarci per sbaglio.
+
+## 2026-09-29 (6) — La settimana è un bento
+
+Luca, con il mock: *«modifica la sezione della settimana così, il più simile possibile, tranne le icone che qua sono diverse e io
+voglio le nostre originali. Applica il solito spessore di 2px alle card e luci e ombre, da 1px in poi a bottoni e icone per far
+capire che sono interagibili. Manda mock alla fine e attendi mia conferma prima di push.»*
+
+- **`section.next-workout` non è più una carta**: è una pila di tessere (dodici punti fra l'una e l'altra), tutte col materiale del
+  bento - fianco da due, filo di luce in alto a sinistra, ombra corta (`.bento-tile`).
+- **La testata** (`.week-head`): «La settimana» e «Il mese» sopra; sotto, la pastiglia «Questa settimana» e l'intervallo. **Sta dentro ogni
+  pannello** e non sopra il carosello, perché il nome della settimana scorre con le sue colonne senza uno script che lo tenga in pari; le
+  frecce (`.week-nav`) sono due tessere di bottone da 40 punti, assolute sulla riga della pastiglia, con la faccia bombata, il taglio
+  e il fianco da uno a due. Il titolo sta nella pagina una volta per pannello: scorrendo si vede scorrere con lui, come la data.
+- **Il blocco di preparazione** (`.week-cycle`) è una riga: il testo a sinistra («Settimana 2 di 13 · Costruzione della base») e a
+  destra una barra di quanto è fatto, a passi di cinque come tutte (`fill-N`: la CSP non lascia scrivere una larghezza).
+- **I sette giorni** stanno in una tessera loro; le colonne restano quelle di prima (le prove che le tengono non si sono mosse).
+- **La gara**: una tessera larga col nome e «fra 5 giorni», e a destra **due pastiglie una sopra l'altra - la penna e la X - con dodici
+  punti in mezzo** (misurato: 12). Il bersaglio della X e della penna è ora 72 per 36, e la X che cancella è lontana dalla penna
+  quanto lo schermo lascia (`--destructive-gap` resta per le altre righe). L'accento della gara sta sul bordo della tessera larga.
+- **I due comandi in fondo** sono due tessere affiancate: il segno in un quadrato (il «+» pieno nell'accento, la bandiera - la nostra, non
+  quella del mock - in un quadrato scuro), l'etichetta piccola («ATTIVITÀ», «GARA O EVENTO») e la frase in grosso. Due chiavi nuove,
+  `manual.kicker` e `programme.setup.kicker`.
+- **Icone**: tutte le nostre (la bandiera a scacchi, la penna, la X, le frecce, la sagoma della corsa); nessuna del mock.
+- **Non fatto**: la carta «In programma · oggi» resta quella di prima (foto, freccia in basso), senza la spunta, la penna e la X del mock
+  accanto al titolo - restano da decidere insieme al significato della spunta; la frase «Non hai ancora programmato niente» (il verdetto)
+  resta com'era, con il suo filo a sinistra, e non ha una tessera del mock; e lo storico delle gare in `/programma`, che usa la stessa
+  riga (`eventRow`), la prende col suo contenitore ma non è stato guardato.
+- **Da decidere**: sulla riga della gara il nome è largo poco: a 360 «10k Sestri Levante» sta appena. Se le pastiglie devono essere più larghe,
+  il nome si accorcia.
 

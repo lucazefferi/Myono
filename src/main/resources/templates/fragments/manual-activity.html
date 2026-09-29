@@ -38,13 +38,15 @@
     <th:block th:if="${manualBack != null}">
         <a class="manual-entry-open" th:href="@{${manualBack}(inserisci=true)}" data-sheet-open="manual-sheet">
             <span class="manual-entry-plus" aria-hidden="true">+</span>
-            <span th:text="#{manual.open}">Add an activity by hand</span>
+            <span class="manual-entry-kicker" th:text="#{manual.kicker}">Activity</span>
+            <span class="manual-entry-what" th:text="#{manual.open}">Add an activity by hand</span>
         </a>
     </th:block>
     <th:block th:unless="${manualBack != null}">
         <button class="manual-entry-open" type="button" data-sheet-open="manual-sheet">
             <span class="manual-entry-plus" aria-hidden="true">+</span>
-            <span th:text="#{manual.open}">Add an activity by hand</span>
+            <span class="manual-entry-kicker" th:text="#{manual.kicker}">Activity</span>
+            <span class="manual-entry-what" th:text="#{manual.open}">Add an activity by hand</span>
         </button>
     </th:block>
 

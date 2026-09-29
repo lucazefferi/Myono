@@ -213,11 +213,11 @@ class DominoTileStyleTest {
                         "nav.programme-nav", "div.programme-steps", "a.programme-step"),
                 Cascade.chain("html", "body", "dialog.checkin-dialog", "form#event-sheet-form", "fieldset.event-step",
                         "fieldset.programme-goals", "label.programme-goal"),
-                Cascade.chain("html", "body", "main.app-shell", "section#next.card.next-workout", "div.week-carousel",
+                Cascade.chain("html", "body", "main.app-shell", "section#next.next-workout", "div.week-carousel",
                         "div.week-track", "section.week-panel", "ul.week-strip", "li.week-day"),
-                Cascade.chain("html", "body", "main.app-shell", "section#next.card.next-workout", "div.week-carousel",
+                Cascade.chain("html", "body", "main.app-shell", "section#next.next-workout", "div.week-carousel",
                         "div.week-track", "section.week-panel", "ul.week-strip", "li.week-day.week-day-event"),
-                Cascade.chain("html", "body", "main.app-shell", "section#next.card.next-workout", "div.week-carousel",
+                Cascade.chain("html", "body", "main.app-shell", "section#next.next-workout", "div.week-carousel",
                         "div.week-track", "section.week-panel", "ul.week-strip", "li.week-day.is-open"),
                 Cascade.chain("html", "body", "main.app-shell", "section#settimana.card.agenda-week-card",
                         "details.card-fold.agenda-week-fold", "ul.agenda-week", "li.agenda-day"),
@@ -276,7 +276,7 @@ class DominoTileStyleTest {
         Cascade dark = Cascade.app();
         Cascade light = ButtonDominoStyleTest.light();
         List<List<Cascade.El>> giorni = List.of(
-                Cascade.chain("html", "body", "main.app-shell", "section#next.card.next-workout", "div.week-carousel",
+                Cascade.chain("html", "body", "main.app-shell", "section#next.next-workout", "div.week-carousel",
                         "div.week-track", "section.week-panel", "ul.week-strip", "li.week-day"),
                 Cascade.chain("html", "body", "main.app-shell", "section#settimana.card.agenda-week-card",
                         "details.card-fold.agenda-week-fold", "ul.agenda-week", "li.agenda-day"));

@@ -29,23 +29,11 @@
   comandi di cui ha bisogno chi non ha ancora niente, cioe' l'unico caso in cui la vecchia condizione
   faceva sparire la carta.
 */-->
-<section th:fragment="nextWorkout" class="card next-workout" id="next">
+<section th:fragment="nextWorkout" class="next-workout" id="next">
 
-    <!--/* «La settimana», senza l'icona: come «Oggi» e le altre sezioni del mock 01, il titolo e'
-         una parola e il colore sta sulle sagome dentro alla carta. */-->
-    <div class="card-head">
-        <div class="card-title-row">
-            <h3 th:text="#{next.today.heading}">Your week</h3>
-            <!--/* Il collegamento rapido al calendario del mese: "vicino alla settimana di
-                 allenamento metti un collegamento rapido al calendario del mese". Le sette colonne
-                 qui sotto mostrano sette giorni, e una gara puo' essere fra cinque mesi - il mese
-                 intero e' la risposta a "quali weekend sono liberi, dove sta la gara". Va dritto
-                 alla griglia, non in cima alla pagina dell'agenda: un collegamento che scarica una
-                 pagina e la lascia scorrere dall'inizio e' un collegamento a cui bisogna credere. */-->
-            <a class="card-head-end link-more" th:href="@{/planned} + '#mese'"
-               th:text="#{next.month.link}">Month</a>
-        </div>
-    </div>
+    <!--/* «La settimana» e «Il mese» non stanno piu' qui: dal 29/09 sono la testata di ogni pannello della settimana
+         (week-strip :: strip), con il nome della settimana e le frecce - il mock del bento (Luca: «modifica la sezione
+         della settimana cosi', il piu' simile possibile»). Questa sezione non e' piu' una carta: e' una pila di tessere. */-->
 
     <!--/*
       The week, seven columns, at the top of this card.
@@ -171,8 +159,9 @@
           apre di la' (la pagina C del mock), invece di «Aggiungi una gara, evento o obiettivo».
         */-->
         <a class="manual-entry manual-entry-open" th:href="@{/programma(aggiungi=true)} + '#evento'">
-            <span class="manual-entry-plus" aria-hidden="true">+</span>
-            <span th:text="#{programme.setup.heading}">Mark a race or an event</span>
+            <span class="manual-entry-plus manual-entry-flag" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('race-flag')}"></span></span>
+            <span class="manual-entry-kicker" th:text="#{programme.setup.kicker}">Race or event</span>
+            <span class="manual-entry-what" th:text="#{programme.setup.heading}">Mark a race or an event</span>
         </a>
     </div>
 </section>

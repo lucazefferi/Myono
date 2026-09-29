@@ -11170,11 +11170,15 @@ body.is-dragging-session * {
   overscroll-behavior-x: contain;
 }
 .week-track::-webkit-scrollbar { display: none; }
+/* Il pannello e' la pila della testata, del blocco e dei giorni (bento, 29/09): scorre insieme, come l'etichetta di prima. */
 .week-panel {
   flex: 0 0 100%;
   min-width: 0;
   scroll-snap-align: center;
   scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 /* Di quale settimana si tratta. Dentro il pannello, quindi scorre con le sue colonne e nessuno
    script deve tenerla in pari con quello che si sta guardando. */
@@ -11238,17 +11242,20 @@ body.is-dragging-session * {
    Non e' dell'accento: l'accento in questo pannello ha gia' un lavoro - la pastiglia della settimana
    corrente - e un secondo oggetto acceso vicino al primo toglie significato a tutti e due. */
 .week-cycle {
-  width: fit-content;
-  max-width: 100%;
-  margin: 4px auto 6px;
-  padding-top: 5px;
-  border-top: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 14px 16px;
+  border-top: 0;
   font-family: var(--cond);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 1.1px;
   text-transform: uppercase;
-  text-align: center;
+  text-align: left;
   color: var(--mut2);
   font-variant-numeric: tabular-nums;
 }
@@ -12936,7 +12943,7 @@ h3.session-exercise-name {
 
    Il corpo che si apre resta quello di prima: il modulo dentro non e' piu' stretto di un pixel, e
    non deve esserlo - quello che si rimpicciolisce e' la riga chiusa, non il modulo aperto. */
-.next-commands { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.next-commands { margin-top: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .next-commands .manual-entry { margin-top: 0; }
 /* E in minuscolo, dal 26/09 (mock 01): «Inserisci attività manualmente» e «Fissa una gara o un
    evento» sono frasi, e il maiuscolo condensato in questa applicazione e' per le etichette corte.
@@ -16375,7 +16382,12 @@ label.error-page-menu {
 .nutrition-today > .macro-list > .macro,
 .nutrition-today > .nutrition-meals,
 .nutrition-today > .nutrition-more .record-tile,
-.nutrition-actions > * {
+.nutrition-actions > *,
+.next-workout .week-head,
+.next-workout .week-cycle,
+.next-workout .week-panel > .week-strip,
+.next-workout .record-tile.event-row > .record-open,
+.next-commands .manual-entry-open {
   --solid: var(--surface-2);
   border: 1px solid var(--line-soft);
   border-radius: 16px;
@@ -16842,3 +16854,133 @@ label.error-page-menu {
 .haptic-test-invisible { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: .01; pointer-events: none; }
 .haptic-test-switch { display: flex; align-items: center; gap: 10px; margin: 8px 0 14px; }
 #haptic-report { white-space: pre-wrap; font-size: 12px; }
+
+/* ---------- LA SETTIMANA IN BENTO (Luca, 29/09) ----------
+   «Modifica la sezione della settimana cosi', il piu' simile possibile, tranne le icone: voglio le nostre originali. Applica
+   il solito spessore di 2px alle card, luci e ombre; da 1px in poi a bottoni e icone, per far capire che sono interagibili.»
+   `section.next-workout` non e' piu' una carta: e' una pila di tessere - la testata (il nome, «Il mese», la settimana e le
+   sue frecce), la riga del blocco di preparazione con la sua barra, i sette giorni, la gara con la penna e la X in due
+   pastiglie accanto, e in fondo i due comandi (Attivita', Gara o evento). Il materiale delle tessere e' quello del bento
+   (`.bento-tile`, sopra): due punti di fianco, luce in alto a sinistra. Bottoni e icone tengono il loro: la faccia
+   bombata, il taglio e il fianco da uno a due. */
+.next-workout { display: flex; flex-direction: column; gap: 12px; }
+
+/* La testata: «La settimana» e «Il mese» sopra, la settimana di oggi e il suo intervallo sotto, e le frecce ai due lati. */
+.week-head { padding: 16px 16px 14px; }
+.week-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.week-head-title { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 800; }
+.week-head-month { font-family: var(--cond); font-size: 12.5px; letter-spacing: 2px; text-transform: uppercase; }
+.week-head .week-panel-when { margin: 12px 0 0; }
+/* Le frecce sono due tessere di bottone, sulla riga della settimana: 40 punti, faccia bombata, taglio e fianco. */
+.week-carousel .week-nav {
+  top: 62px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  --solid: var(--surface-2);
+  background: var(--button-face);
+  box-shadow: var(--button-bevel), var(--sign-edge), var(--shadow-tile);
+}
+.week-carousel .week-nav-prev { left: 12px; }
+.week-carousel .week-nav-next { right: 12px; }
+.week-carousel .week-nav .ico { width: 20px; height: 20px; }
+.week-panel > .week-strip { margin: 0; padding: 12px 10px; }
+
+/* Il blocco di preparazione: il testo a sinistra e, a destra, la barra di quanto e' fatto (`.week-cycle` sopra). */
+.week-cycle-text { flex: 1 1 auto; min-width: 0; }
+.week-cycle-bar { flex: 0 0 64px; height: 6px; border-radius: 999px; background: var(--field); overflow: hidden; --macro: var(--accent); }
+.week-cycle-bar .macro-fill { display: block; height: 100%; }
+
+/* La gara: una tessera larga e, a destra, due pastiglie una sopra l'altra - la penna e la X. La riga non ha piu' un bordo suo: le
+   tessere sono il collegamento e le due pastiglie. Dieci punti fra la penna e la X e' l'aria che una X che cancella deve avere
+   (`--destructive-gap`): fra le due pastiglie ne passano dodici. */
+.next-workout .record-tile.event-row {
+  position: relative;
+  display: block;
+  margin: 0 0 12px;
+  padding: 0 84px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.next-workout .record-tile.event-row > .record-open { min-height: 84px; padding: 14px 12px; border-radius: 16px; }
+.next-workout .record-tile.event-row.event-row-race > .record-open { border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); }
+.next-workout .record-tile.event-row .event-row-edit,
+.next-workout .record-tile.event-row > .record-erase {
+  position: absolute;
+  right: 0;
+  left: auto;
+  width: 72px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  translate: none;
+}
+.next-workout .record-tile.event-row .event-row-edit { top: 0; right: -84px; }
+.next-workout .record-tile.event-row > .record-erase { top: 48px; display: block; }
+.next-workout .record-tile.event-row > .record-erase .orb-x {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  translate: none;
+}
+.next-workout .record-tile.event-row .event-row-edit::before,
+.next-workout .record-tile.event-row > .record-erase button.orb-x::before {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+}
+.next-workout .record-tile.event-row .event-row-edit::after { width: 18px; height: 18px; }
+
+/* I due comandi in fondo: due tessere, il segno in un quadrato, la piccola etichetta e la frase. */
+.next-commands > div.manual-entry { margin: 0; border: 0; background: none; }
+/* La materia della tessera sul comando: le regole del bottone («.manual-entry > button.manual-entry-open», che lo
+   vuole senza fondo) pesano piu' di quella condivisa, quindi qui con un antenato in piu'. */
+.next-commands > .manual-entry-open,
+.next-commands .manual-entry > .manual-entry-open {
+  border: 1px solid var(--line-soft);
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
+}
+.next-commands .manual-entry-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 6px;
+  align-content: start;
+  min-height: 132px;
+  padding: 16px;
+  text-align: left;
+  border-radius: 16px;
+}
+.next-commands .manual-entry-plus {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  color: var(--on-accent);
+  background: var(--accent);
+  --solid: var(--accent);
+  box-shadow: var(--button-bevel), var(--sign-edge), var(--shadow-tile);
+}
+.next-commands .manual-entry-flag {
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+  --solid: var(--surface-2);
+}
+.next-commands .manual-entry-flag::before,
+.next-commands .manual-entry-flag::after { content: none; }
+.next-commands .manual-entry-flag .ico { display: block; width: 20px; height: 20px; }
+.manual-entry-kicker { display: none; }
+.next-commands .manual-entry-kicker {
+  display: block;
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.next-commands .manual-entry-what { font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+

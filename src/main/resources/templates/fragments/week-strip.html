@@ -100,15 +100,27 @@
               Dentro il pannello e non sopra la pista: cosi' scorre insieme alle sue colonne e nessuno
               script deve tenerla aggiornata.
             */-->
-            <p class="week-panel-when"
-               th:classappend="${sette.weeksFrom(today) == 0} ? 'week-panel-now' : ''">
-                <span class="week-panel-name" th:switch="${sette.weeksFrom(today)}">
-                    <span th:case="0" th:text="#{week.when.this}">This week</span>
-                    <span th:case="-1" th:text="#{week.when.last}">Last week</span>
-                    <span th:case="1" th:text="#{week.when.next}">Next week</span>
-                </span>
-                <span class="week-panel-range" th:text="${sette.rangeLabel(#locale)}">8 – 14 set</span>
-            </p>
+            <!--/* LA TESTATA E' UNA TESSERA, dentro al pannello (29/09, il mock del bento): «La settimana» e «Il mese» sopra,
+                 e sotto il nome di questa settimana e il suo intervallo, con le frecce ai due lati (assolute, sul
+                 carosello). Scorre con le sue colonne, come l'etichetta: nessuno script deve tenerla in pari. Il
+                 collegamento al mese va dritto alla griglia, non in cima all'agenda: un collegamento che scarica una
+                 pagina e la lascia scorrere dall'inizio e' un collegamento a cui bisogna credere. */-->
+            <div class="week-head">
+                <div class="week-head-row">
+                    <h3 class="week-head-title" th:text="#{next.today.heading}">Your week</h3>
+                    <a class="link-more week-head-month" th:href="@{/planned} + '#mese'"
+                       th:text="#{next.month.link}">Month</a>
+                </div>
+                <p class="week-panel-when"
+                   th:classappend="${sette.weeksFrom(today) == 0} ? 'week-panel-now' : ''">
+                    <span class="week-panel-name" th:switch="${sette.weeksFrom(today)}">
+                        <span th:case="0" th:text="#{week.when.this}">This week</span>
+                        <span th:case="-1" th:text="#{week.when.last}">Last week</span>
+                        <span th:case="1" th:text="#{week.when.next}">Next week</span>
+                    </span>
+                    <span class="week-panel-range" th:text="${sette.rangeLabel(#locale)}">8 – 14 set</span>
+                </p>
+            </div>
 
             <!--/*
               ---------- dove si e' arrivati, quando c'e' un posto in cui arrivare ----------
@@ -359,11 +371,15 @@
   th:if vale 300, quindi sullo stesso tag l'inclusione parte per prima e la condizione non decide
   niente - il frammento si disegnerebbe sempre, senza errori. E' successo otto volte.
 */-->
-<p class="week-cycle" th:fragment="cycleLabel(cycle)"
-   th:with="fase=${#messages.msg('cycle.phase.' + cycle.phaseKey())}"
-   th:text="#{cycle.week.of(${cycle.number()}, ${cycle.total()}, ${fase})}">
-    Week 4 of 12 &middot; Volume build
-</p>
+<div class="week-cycle" th:fragment="cycleLabel(cycle)"
+     th:with="fase=${#messages.msg('cycle.phase.' + cycle.phaseKey())}">
+    <span class="week-cycle-text"
+          th:text="#{cycle.week.of(${cycle.number()}, ${cycle.total()}, ${fase})}">Week 4 of 12 &middot; Volume build</span>
+    <!--/* La barra di quanto del blocco e' fatto (il mock del bento): a passi di cinque, come tutte le barre - la
+         larghezza e' una classe, la CSP non lascia scriverla nella pagina. */-->
+    <span class="week-cycle-bar" aria-hidden="true"><span class="macro-fill"
+          th:classappend="'fill-' + ${cycle.number() * 20 / cycle.total() * 5}"></span></span>
+</div>
 
 <!--/*
   ---------- le date segnate, sotto la settimana ----------
