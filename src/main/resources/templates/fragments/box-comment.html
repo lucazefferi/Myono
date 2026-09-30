@@ -56,7 +56,11 @@
     <div th:replace="~{fragments/box-comment :: comment}"></div>
 </th:block>
 
+<!--/* `is-empty`: niente da mostrare - nessun parere, nessuna attesa, nessun rifiuto. Lo scrive questo frammento e non la
+     pagina, perche' e' lui che la risposta sostituisce: il segno e' sempre quello del contenuto che c'e' (nel monitor del
+     cibo il parere vuoto non e' una tessera, dal 30/09). */-->
 <div th:fragment="comment" class="box-comment" th:id="'comment-' + ${box.id()}"
+     th:classappend="${boxAdvice == null and !boxCommentPending and boxCommentError == null} ? 'is-empty'"
      th:attr="hx-post=${boxCommentPending} ? @{'/dashboard/comment/' + ${box.id()}(auto=true)} : null,
               hx-trigger=${boxCommentPending} ? 'load delay:' + ${box.loadDelay()} : null,
               hx-swap=${boxCommentPending} ? 'outerHTML' : null">
@@ -171,49 +175,8 @@
         </div>
     </div>
 
-    <!--/*
-      The eating card's button: "how am I doing so far".
-
-      It replaced "close the day", and the reason is when each one was useful. Closing the day asked
-      for a verdict in the evening, which put the one piece of actionable information at the only
-      time of day it was too late to act on - and it needed the athlete to remember to ask, or the
-      card said nothing at all. The reading of how a day finished now arrives inside the next
-      morning's advice, which is written when the day of eating turns, costs one completion instead
-      of two, and needs nobody to remember anything.
-
-      What is left for a button is the question that genuinely changes during a day: at eleven the
-      advice is about the day ahead, at four it is about what is left of it. That one has to be asked,
-      because only the athlete knows when they want it.
-
-      Not offered on a day with nothing in it. Pressing it with no meals logged spent a completion to
-      have the coach assess "Eaten: 0 kcal, meals logged today: 0" - a bill for an opinion about
-      nothing. With nothing eaten the morning's advice is already the right answer and it is already
-      on the card.
-
-      The condition reads oddly on purpose. `nutrition` is on the model when /diet renders the card
-      (and when an action on it swaps it back) and absent when this fragment comes back on its own after
-      the button was pressed, so "absent" has to mean shown - otherwise the button would vanish the
-      moment it was used.
-    */-->
-    <form th:if="${box.isAskable() and !boxCommentPending
-                   and (nutrition == null or nutrition.totalKcal() > 0)}"
-          th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post"
-          th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
-          th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML"
-          th:hx-indicator="'#closing-' + ${box.id()}">
-        <!--/* Nel mock e' una tessera: la stella, e la domanda in grosso. La tessera intera e' il
-             bottone (il bersaglio e' tutta lei), senza l'effetto dei bottoni e senza la riga «usa una interazione AI»
-             (Luca, 29/09: «rimuovi effetto bottone dalla domanda e togli la scritta»). */-->
-        <button class="box-ask-tile" type="submit">
-            <span class="box-ask-icon" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
-            <span class="box-ask-title" th:text="#{nutrition.assessSoFar}">How am I doing so far?</span>
-                    </button>
-        <!--/* A fork, because this is the coach reading what was eaten. Every one of these waits is a
-             real model call of several seconds. */-->
-        <span class="muted htmx-indicator waiting-wrap" th:id="'closing-' + ${box.id()}">
-            <th:block th:replace="~{fragments/waiting :: wait('fork', #{chat.typing})}"></th:block>
-        </span>
-    </form>
+    <!--/* Il bottone «Come sto andando finora?» non sta piu' qui dal 30/09: e' il frammento `ask`, qui sotto, fuori da
+         questo, che la sua risposta sostituisce (vedi li'). */-->
 
     <!--/*
       ---------- removed: the per-box ask ----------
@@ -271,6 +234,50 @@
         </button>
     </form>
 </div>
+
+<!--/* Il bottone del parere del cibo, fuori dalla sua carta (vedi il commento dentro). */-->
+<th:block th:fragment="ask" th:with="box=${T(app.hybrx.model.DashboardBox).NUTRITION}">
+    <!--/*
+      The eating card's button: "how am I doing so far".
+
+      It replaced "close the day", and the reason is when each one was useful. Closing the day asked
+      for a verdict in the evening, which put the one piece of actionable information at the only
+      time of day it was too late to act on - and it needed the athlete to remember to ask, or the
+      card said nothing at all. The reading of how a day finished now arrives inside the next
+      morning's advice, which is written when the day of eating turns, costs one completion instead
+      of two, and needs nobody to remember anything.
+
+      What is left for a button is the question that genuinely changes during a day: at eleven the
+      advice is about the day ahead, at four it is about what is left of it. That one has to be asked,
+      because only the athlete knows when they want it.
+
+      FUORI DALLA CARTA DEL PARERE, E SEMPRE (Luca, 30/09: «questo bottone sparisce dopo averlo premuto, non va bene, deve
+      rimanere per poterlo ripremere e il box deve rimanere sotto espandibile»). Stava dentro a #comment-nutrition, che la
+      risposta sostituisce per intero: premuto, se ne andava con la carta, e la carta nuova non lo riportava. E non c'era in un
+      giorno senza pasti - «pressing it with no meals logged spent a completion to have the coach assess nothing» - ma cosi' il
+      parere del mattino restava senza il modo di chiederne un altro. Ora e' un frammento suo, una tessera accanto a «Registra
+      un pasto», e la risposta arriva nella carta del parere sotto, che resta con il suo «Leggi tutto». Il tetto e' quello di
+      sempre, sei al giorno (DashboardBox.maxWritesPerDay), e `hx-disabled-elt` lo spegne mentre aspetta: due tocchi, una
+      richiesta.
+    */-->
+    <form th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post" hx-disabled-elt="find button"
+          th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
+          th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML"
+          th:hx-indicator="'#closing-' + ${box.id()}">
+        <!--/* Nel mock e' una tessera: la stella, e la domanda in grosso. La tessera intera e' il
+             bottone (il bersaglio e' tutta lei), senza l'effetto dei bottoni e senza la riga «usa una interazione AI»
+             (Luca, 29/09: «rimuovi effetto bottone dalla domanda e togli la scritta»). */-->
+        <button class="box-ask-tile" type="submit">
+            <span class="box-ask-icon" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+            <span class="box-ask-title" th:text="#{nutrition.assessSoFar}">How am I doing so far?</span>
+                    </button>
+        <!--/* A fork, because this is the coach reading what was eaten. Every one of these waits is a
+             real model call of several seconds. */-->
+        <span class="muted htmx-indicator waiting-wrap" th:id="'closing-' + ${box.id()}">
+            <th:block th:replace="~{fragments/waiting :: wait('fork', #{chat.typing})}"></th:block>
+        </span>
+    </form>
+</th:block>
 
 </body>
 </html>

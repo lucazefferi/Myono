@@ -27,14 +27,14 @@ class TheTwoFoodActionsAreOneSizeTest {
     }
 
     @Test
-    @DisplayName("la stessa altezza sul contenuto delle due tessere, e zero imbottitura verticale sulla tessera del coach")
+    @DisplayName("la stessa altezza sul contenuto delle due tessere, e zero imbottitura verticale sulla tessera del bottone")
     void oneHeightForBoth() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css")).replaceAll("(?s)/\\*.*?\\*/", "");
 
         assertThat(rule(css, ".nutrition-actions > .meal-log > summary")).contains("min-height: var(--azione-cibo);");
-        assertThat(rule(css, ".nutrition-actions #nutrition-coach button.box-ask-tile"))
+        assertThat(rule(css, ".nutrition-actions .nutrition-ask button.box-ask-tile"))
                 .contains("min-height: var(--azione-cibo);").contains("padding: 0;");
-        assertThat(rule(css, ".nutrition-actions > #nutrition-coach")).contains("padding: 0 16px;");
+        assertThat(rule(css, ".nutrition-actions > .nutrition-ask")).contains("padding: 0 16px;");
         assertThat(rule(css, ".nutrition-actions > .meal-log")).contains("padding: 0 16px;");
     }
 }

@@ -50,8 +50,9 @@ class TheNutritionAdviceLivesOnTheFoodPageTest {
         BodyPages.Diet diet = new BodyPages.Diet();
         when(diet.food.comments.nutritionAdviceDue(BodyPages.ATHLETE, BodyPages.NOW)).thenReturn(false);
 
+        // Dal 30/09 il bottone e' una tessera sua, fuori dalla carta del parere che la risposta sostituisce.
         String coach = TemplatePages.element(BodyPages.render("diet/index", diet.get(Map.of()).model()),
-                "id=\"comment-nutrition\"");
+                "class=\"nutrition-ask\"");
 
         assertThat(coach).contains("Come sto andando finora?")
                 .contains("action=\"/dashboard/comment/nutrition\"")

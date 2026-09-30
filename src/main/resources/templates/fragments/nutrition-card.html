@@ -258,15 +258,11 @@
           here, under the form, and not above the meals: a reply inside something the athlete has to reopen is
           a reply nobody sees. `?pasto` opens it too - an address of before, or a refusal's way back.
         */-->
-        <!--/* `quiet`: il coach non ha niente da mostrare - nessuna lettura, nessuna scrittura in corso, nessun errore, e nessun
-             pasto oggi, quindi nemmeno il bottone (l'ha detto lo screenshot di Luca, 29/09: una tessera vuota accanto a
-             «Registra un pasto»). Calcolato qui e non con `:has()` nel foglio di stile, che la prova della cascata non sa
-             valutare - e che al server basta scrivere una volta. */-->
-        <div class="nutrition-actions"
-             th:with="quiet=${nutrition.totalKcal() == 0 and boxCommentError == null
-                              and (boxComments == null or boxComments.get(T(app.hybrx.model.DashboardBox).NUTRITION) == null)
-                              and (boxPending == null or !boxPending.contains(T(app.hybrx.model.DashboardBox).NUTRITION))}"
-             th:classappend="${quiet} ? 'nutrition-actions-solo'">
+        <!--/* Due tessere in fila - «Registra un pasto» e «Come sto andando finora?» - e sotto, a tutta larghezza, il parere
+             quando c'e' (dal 30/09: il bottone resta, e il parere sta sotto; vedi box-comment :: ask). Fino ad allora il
+             bottone stava dentro al parere, e una classe `quiet` scritta qui nascondeva il parere vuoto; ora lo nasconde il
+             foglio di stile quando non ha niente dentro. */-->
+        <div class="nutrition-actions">
         <details class="meal-log" id="pasto" th:if="${mealFold}"
                  th:attr="open=${openSheet == 'pasto' or nutritionAdvice != null} ? 'open' : null">
             <summary>
@@ -290,8 +286,8 @@
           mock; on 28/09 it went inside one big card with the meals and the two rows (Luca: «queste card devono
           andare tutte dentro box nutrizione»), and on 29/09 that order was dropped for the bento of the new mock
           (Luca: «cibo decade l'ordine "tutto dentro box nutrizione" e segui le nuove linee guida»): the figures,
-          the coach's tile beside «Registra un pasto», the meals and the rows are tiles of a stack, each with its
-          own edge, and `section.nutrition-today` is no longer a card.
+          the button's tile beside «Registra un pasto», the coach's reading under both (since 30/09), the meals and
+          the rows are tiles of a stack, each with its own edge, and `section.nutrition-today` is no longer a card.
 
           Inside the container every action swaps, so a meal logged while the morning advice waits its 4.2 s,
           or is being written, would drop the waiting placeholder, or leave the answer to land on nothing -
@@ -300,7 +296,10 @@
           card that is on the page, with its request, by id. Once written, the swap brings the new one. Not
           moved out of the container: it sits between the figures and the meals, both swapped.
         */-->
-        <div id="nutrition-coach" th:classappend="${quiet} ? 'is-quiet'"
+        <div class="nutrition-ask">
+            <th:block th:replace="~{fragments/box-comment :: ask}"></th:block>
+        </div>
+        <div id="nutrition-coach"
              th:attr="hx-preserve=${nutritionCoachKept == true} ? 'true' : null">
             <th:block th:replace="~{fragments/box-comment :: forBox('NUTRITION')}"></th:block>
         </div>

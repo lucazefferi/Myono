@@ -16367,6 +16367,7 @@ label.error-page-menu {
 .nutrition-today > .nutrition-meals,
 .nutrition-today > .nutrition-more .record-tile,
 .nutrition-actions > *,
+.nutrition-actions > #nutrition-coach > .box-comment,
 .next-workout .week-head,
 .next-workout .week-cycle,
 .next-workout .week-panel > .week-strip,
@@ -16749,10 +16750,10 @@ label.error-page-menu {
 /* Le due righe (i sette giorni, gli obiettivi) sono due tessere, non una tessera con due righe dentro. */
 .nutrition-today > .nutrition-more .record-list { display: flex; flex-direction: column; gap: 12px; }
 .nutrition-today > .nutrition-more .record-tile { margin: 0; padding: 6px; }
-/* Le due azioni affiancate: a sinistra «Registra un pasto» pieno nell'accento, a destra il parere del coach (il
-   bottone «Come sto andando finora?» e la nota che costa un'interazione). Con un parere scritto, o mentre lo
-   scrive, il coach prende la riga intera; con la piega dei pasti aperta, la piega. Sulla pagina del cibo il
-   pasto si registra da un foglio e resta solo il coach, a tutta larghezza. */
+/* Le due azioni affiancate: a sinistra «Registra un pasto» pieno nell'accento, a destra «Come sto andando finora?»; sotto,
+   a tutta larghezza, il parere del coach quando c'e' o mentre lo scrive (dal 30/09: «deve rimanere per poterlo ripremere e il
+   box deve rimanere sotto espandibile»). Con la piega dei pasti aperta, la piega prende la riga. Sulla pagina del cibo il
+   pasto si registra da un foglio e il bottone resta solo, a tutta larghezza. */
 /* align-items: start: le due tessere hanno l'altezza del proprio contenuto - con un parere lungo o un rifiuto accanto, «Registra un pasto»
    non si allunga a riempire il vuoto (screenshot di Luca, 29/09). */
 /* Le due tessere chiuse sono alte uguali: «questi due bottoni devono essere grandi uguali» (Luca, 29/09, con
@@ -16767,13 +16768,16 @@ label.error-page-menu {
   gap: 12px;
   align-items: start;
 }
-.nutrition-actions > #nutrition-coach:only-child,
-.nutrition-actions > #nutrition-coach:has(.ai-feedback, .box-comment-wait),
+.nutrition-actions > .nutrition-ask:first-child,
 .nutrition-actions > .meal-log[open] { grid-column: 1 / -1; }
-.nutrition-actions > #nutrition-coach { padding: 0 16px; }
-/* Con un parere o un rifiuto la tessera del coach e' un riquadro di testo, e il testo vuole aria sopra e sotto. */
-.nutrition-actions > #nutrition-coach:has(.ai-feedback, .box-comment-wait, .alert) { padding-block: 12px; }
-.nutrition-actions > #nutrition-coach .box-comment { margin: 0; padding: 0; border: 0; }
+.nutrition-actions > .nutrition-ask { padding: 0 16px; }
+/* Il parere, sotto ai due comandi e a tutta larghezza: la tessera e' la carta del parere e non il suo contenitore, che resta
+   (per `hx-preserve`) ma non disegna niente. Senza niente dentro - nessun parere, nessuna attesa, nessun rifiuto - la carta
+   non c'e' (`is-empty`, scritto dal frammento che la risposta sostituisce; fino al 30/09 era `is-quiet`, scritto dalla pagina,
+   che non vedeva il parere arrivare dopo). */
+.nutrition-actions > #nutrition-coach { display: contents; }
+.nutrition-actions > #nutrition-coach > .box-comment { grid-column: 1 / -1; margin: 0; padding: 12px 16px; border: 0; }
+.nutrition-actions > #nutrition-coach > .box-comment.is-empty { display: none; }
 .nutrition-actions > .meal-log { padding: 0 16px; --solid: var(--accent); background: var(--accent); border-color: transparent; }
 /* «Registra un pasto»: il segno in alto, la scritta in basso, come nel mock; aperta, il segno e la scritta sulla riga. */
 .nutrition-actions > .meal-log > summary {
@@ -16799,9 +16803,9 @@ label.error-page-menu {
     color-mix(in srgb, var(--surface-2) 80%, transparent);
 }
 /* «Come sto andando finora?»: nel mock e' una tessera - la stella, la domanda in grosso, sotto il costo in piccolo -
-   e la tessera intera e' il bottone. Sopra alla faccia di metallo dei bottoni (l'id vince su `button[class]`): e' una
-   tessera del bento, come quella accanto. */
-.nutrition-actions #nutrition-coach button.box-ask-tile {
+   e la tessera intera e' il bottone. Sopra alla faccia di metallo dei bottoni (i due antenati vincono su `button[class]`):
+   e' una tessera del bento, come quella accanto. */
+.nutrition-actions .nutrition-ask button.box-ask-tile {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -16819,10 +16823,10 @@ label.error-page-menu {
   box-shadow: none;
   color: var(--ink);
 }
-.nutrition-actions #nutrition-coach form { margin: 0; }
-.nutrition-actions #nutrition-coach .box-ask-icon { display: block; width: 22px; height: 22px; color: var(--accent-text); }
-.nutrition-actions #nutrition-coach .box-ask-icon .ico { width: 22px; height: 22px; display: block; }
-.nutrition-actions #nutrition-coach .box-ask-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.nutrition-actions .nutrition-ask form { margin: 0; }
+.nutrition-actions .nutrition-ask .box-ask-icon { display: block; width: 22px; height: 22px; color: var(--accent-text); }
+.nutrition-actions .nutrition-ask .box-ask-icon .ico { width: 22px; height: 22px; display: block; }
+.nutrition-actions .nutrition-ask .box-ask-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
 /* I sette giorni: la riga del mock - il nome, a destra «IERI 2450 KCAL» e la freccia nell'accento. */
 .nutrition-today > .nutrition-more .record-head { flex: 0 0 auto; }
 .nutrition-week-yesterday { flex: 1 1 0; min-width: 0; padding-left: 10px; }
@@ -16859,10 +16863,6 @@ label.error-page-menu {
 }
 :root:not([data-theme="light"]) .nutrition-actions > .meal-log[open] label.meal-photo { color: #f2f3f7; }
 .nutrition-actions > .meal-log[open] ::placeholder { color: color-mix(in srgb, var(--on-accent) 62%, transparent); opacity: 1; }
-/* Il parere del coach senza niente da dire - nessun pasto oggi, quindi nessun bottone - non e' una tessera vuota (la classe
-   la scrive il server: `quiet`, in nutrition-card.html); e la piega dei pasti resta sola, a tutta larghezza. */
-.nutrition-actions > #nutrition-coach.is-quiet { display: none; }
-.nutrition-actions-solo > .meal-log { grid-column: 1 / -1; }
 
 
 

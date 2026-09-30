@@ -252,6 +252,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (21) — La barra delle calorie: il netto sull'obiettivo, e un numero arancione oltre il 100%
 - 2026-09-26 (10) — Prima di corpo e cibo, i difetti: il rifiuto della carta del cibo che non arrivava, la virgola nel peso e nei km, il pasto della scheda che si perdeva, i colori che sparivano nel chiaro
 - 2026-09-29 (19) — «Registra un pasto» e «Come sto andando finora?» alti uguali
+- 2026-09-30 (4) — «Come sto andando finora?» resta dopo il tocco, e il parere sta sotto
 
 ### Interfaccia e marchio
 
@@ -25230,3 +25231,23 @@ tre file (`dashboard/index.html`, `fragments/week-strip.html`, il foglio di stil
 l'altra anche quando sono tre o più: il carosello è stato tolto prima di arrivare su `main`, con la sua prova. «Per ora»: se torna, era
 una classe `is-slider` sul giorno con più di due sedute e cinque righe di foglio di stile (commit `bb51033` su
 `fix/consiglio-aperto-taglio`).
+
+## 2026-09-30 (4) — «Come sto andando finora?» resta dopo il tocco, e il parere sta sotto
+
+Luca, con la home dopo aver premuto il bottone: *«questo bottone sparisce dopo averlo premuto, non va bene, deve rimanere per poterlo
+ripremere e il box deve rimanere sotto espandibile»* - nella cattura, «Registra un pasto» e accanto un buco.
+
+**Prima:** il bottone stava dentro alla carta del parere (`#comment-nutrition`), e la risposta sostituisce quella carta per intero: premuto,
+se ne andava con lei. Non c'era nemmeno in un giorno senza pasti (*«pressing it with no meals logged spent a completion to have the coach
+assess nothing»*, box-comment.html), quindi con il solo parere del mattino e zero pasti la fila aveva «Registra un pasto» e un posto vuoto.
+E il parere vuoto lo nascondeva una classe (`is-quiet`) scritta dalla pagina, che non vedeva arrivare il parere chiesto dopo.
+
+**Ora:** il bottone è un frammento suo (`box-comment :: ask`), una tessera accanto a «Registra un pasto», fuori da quello che la risposta
+sostituisce: c'è sempre, con e senza pasti, anche sulla pagina del cibo. Sotto ai due, a tutta larghezza, la carta del parere con il suo
+«Leggi tutto»; senza niente dentro non c'è, e a dirlo è il frammento del parere stesso (`is-empty`), che è quello che la risposta porta.
+Mentre il coach scrive il bottone è spento (`hx-disabled-elt`): due tocchi, una richiesta. Il tetto resta sei al giorno
+(`DashboardBox.maxWritesPerDay`).
+
+**Il compromesso:** con zero pasti il bottone costa un'interazione per un parere su niente, che era il motivo per cui mancava. Luca l'ha
+voluto lì per poterlo ripremere; il tetto dei sei vale anche qui. Visto in Chromium a 390 sulla home, con e senza parere: le due tessere
+alte 64 e 64, il parere sotto largo 358.
