@@ -25182,3 +25182,11 @@ cresce di un punto con nessuna «?» aperta, due tocchi lasciano un fumetto solo
 
 **Non fatto, apposta:** senza script la «?» resta la piega nel flusso di sempre, e allunga quello che la contiene: è il ripiego, non la
 regola. Il fumetto non si gira sopra la «?» quando sotto non c'è spazio: la pagina scorre, e sotto c'è sempre.
+
+**E i testi delle tre tessere dicono di più** (Luca, con Davide che scrive *«da ignorante non ci capisco molto, un tooltip serve proprio
+per far capire a chi non capisce a colpo d'occhio»*: *«chiarire meglio, ora che è tooltip non abbiamo problemi di spazio come prima»*). Erano
+una riga, scritta per stare in una tessera larga 140 punti: «Attive: quelle che il cibo toglie. Basali: il riposo negli stessi minuti».
+Ora «Bruciate in allenamento» dice che conta solo gli allenamenti, cos'è il numero nel cerchio, cosa sono attive e basali e a cosa servono,
+e cosa vuol dire «nostra stima»; «Questa settimana» dice da dove viene il 100%, con un esempio (1 su 3 fa 33%), cosa succede con più sport e
+quando si riparte; la versione senza obiettivi dice cosa confronta e come passare all'altra. Controllate sul codice (`DailyEnergy`,
+`DashboardSummary.PlannedWeek.ratio`), non riscritte a memoria. Le altre «?» erano già frasi intere, e restano come sono.

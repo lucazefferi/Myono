@@ -81,8 +81,8 @@ class TheHeroFillsTheRoomWithoutStepsTest {
     void theBigTilesHaveTheirQuestionMark() {
         String both = hero(true, true);
         assertThat(both.split("class=\"explain tile-explain\"", -1).length - 1).as("una piega di spiegazione per tessera grande").isEqualTo(2);
-        assertThat(both).contains("explain-mark").contains("Le sedute fatte da luned")
-                .contains("allenamento di oggi. Attive");
+        assertThat(both).contains("explain-mark").contains("contando da luned")
+                .contains("solo gli allenamenti, non il resto della giornata");
         assertThat(both).as("passi e sonno: l'icona, e nessuna piega").doesNotContain("I passi di oggi, dal telefono")
                 .containsPattern("tile tile-small[^>]*>\\s*<span class=\"tile-label\">\\s*<svg");
     }
