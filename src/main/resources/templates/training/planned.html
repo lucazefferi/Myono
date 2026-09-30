@@ -789,6 +789,20 @@
                     </span>
                 </a>
             </li>
+
+            <!--/* Lo storico degli allenamenti ha la sua porta qui dal 30/09: il cassetto porta a questa
+                 pagina come «Calendario attività» e non ha piu' una voce per lo storico (Luca: «calendario
+                 attività in "i miei piani", con storico collegamento dentro»). Sempre, anche a settimana
+                 vuota: e' l'altra meta' del calendario, quello che e' gia' successo. */-->
+            <li class="record-tile agenda-row" id="storico">
+                <a class="record-open" th:href="@{/sessions}">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('record')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{menu.history}">Workout history</span>
+                        <span class="record-sub" th:text="#{planned.history.short}">Everything you have done</span>
+                    </span>
+                </a>
+            </li>
         </ul>
     </section>
     <!--/*

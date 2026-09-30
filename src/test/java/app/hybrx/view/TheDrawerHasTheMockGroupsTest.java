@@ -14,14 +14,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Il cassetto ha i gruppi del mock, con l'aspetto di sempre (taglio 9, 27/09, T9-D1; il mock 00).
+ * Il cassetto ha i cinque gruppi di Luca (30/09), con i nomi scritti da lui, e le voci di sistema in fondo.
  *
- * <p><b>Prima</b>: «Attività programmate» dentro «Allenamenti», con un sottogruppo «Piano di allenamento AI»
- * dentro al gruppo; le schede in un gruppo loro; «Alimentazione» come gruppo, mentre dal taglio 6 è il nome di
- * una pagina; le note da sole, lontane dal coach. <b>Ora</b>: le tre di oggi in cima, un gruppo per
- * l'allenamento senza annidare, «Corpo e cibo», il coach con le note, lo storico com'era - con gli infortuni,
- * che Luca ha chiesto lì e il mock mette altrove -, le quattro dell'account singole. Letto sulla pagina resa,
- * voce per voce e nell'ordine.
+ * <p><b>Prima</b> (taglio 9, 27/09, il mock 00): tre voci singole in cima, «Allenamenti», «Corpo e cibo», «Il tuo
+ * coach» con le note, «Storico e record» con lo storico degli allenamenti, quattro voci dell'account. <b>Ora</b>: la
+ * home, «I miei piani», «Azioni rapide», «Biometria e nutrizione», «Analisi e prestazioni», «Hybrx AI», e sotto,
+ * piu' piccole, sincronizzazioni, profilo e .FIT. Tre voci si sono fuse con la pagina che le contiene, e la loro
+ * porta sta dentro: lo storico nel calendario, le note nelle impostazioni del coach, i tuoi dati nel profilo
+ * ({@link #theMergedEntriesHaveADoorInside}). Letto sulla pagina resa, voce per voce e nell'ordine.
  */
 class TheDrawerHasTheMockGroupsTest {
 
@@ -60,30 +60,68 @@ class TheDrawerHasTheMockGroupsTest {
     }
 
     @Test
-    @DisplayName("le voci per gruppo, nell'ordine del mock")
+    @DisplayName("le voci per gruppo, nell'ordine di Luca")
     void theGroups() {
         Map<String, List<String>> groups = groups(drawer("/dashboard"));
 
-        assertThat(groups.keySet()).containsExactly("singole-0", "Allenamenti", "Corpo e cibo", "Il tuo coach",
-                "Storico e record", "singole-4");
-        assertThat(groups.get("singole-0")).containsExactly("/dashboard", "/check-up", "/planned");
-        assertThat(groups.get("Allenamenti")).containsExactly("/programma", "/programmazione", "/goals",
-                "/plans#schede", "/plans#nuova", "/plans#schede");
-        assertThat(groups.get("Corpo e cibo")).containsExactly("/diet", "/weight");
-        assertThat(groups.get("Il tuo coach")).containsExactly("/coach", "/chat", "/memory");
-        assertThat(groups.get("Storico e record"))
-                .as("con gli infortuni: la richiesta scritta vince sul mock")
-                .containsExactly("/storico/gare", "/sessions", "/storico/record", "/storico/infortuni");
-        assertThat(groups.get("singole-4")).containsExactly("/profile", "/connections", "/import", "/privacy");
+        assertThat(groups.keySet()).containsExactly("singole-0", "I miei piani", "Azioni rapide",
+                "Biometria e nutrizione", "Analisi e prestazioni", "Hybrx AI", "singole-5");
+        assertThat(groups.get("singole-0")).containsExactly("/dashboard");
+        assertThat(groups.get("I miei piani")).containsExactly("/planned", "/programma", "/programmazione", "/goals",
+                "/plans#schede");
+        assertThat(groups.get("Azioni rapide")).containsExactly("/plans#schede", "/plans#nuova", "/check-up");
+        assertThat(groups.get("Biometria e nutrizione")).containsExactly("/diet", "/weight", "/storico/infortuni");
+        assertThat(groups.get("Analisi e prestazioni")).containsExactly("/storico/gare", "/storico/record");
+        assertThat(groups.get("Hybrx AI")).containsExactly("/coach", "/chat");
+        assertThat(groups.get("singole-5")).as("le voci di sistema, in fondo")
+                .containsExactly("/connections", "/profile", "/import");
+        assertThat(drawer("/dashboard")).as("niente «Abbonamento»: i pagamenti sono un segnaposto")
+                .doesNotContainIgnoringCase("abbonamento");
     }
 
     @Test
-    @DisplayName("un gruppo si apre da solo sulle sue pagine: le schede in «Allenamenti», le note nel coach")
+    @DisplayName("le voci di sistema stanno in fondo, in un contenitore loro che il foglio rimpicciolisce")
+    void theSystemEntriesAreSmaller() throws Exception {
+        String drawer = drawer("/dashboard");
+        String system = drawer.substring(drawer.indexOf("<div class=\"menu-system\">"), drawer.indexOf("menu-sep"));
+        assertThat(system).contains("href=\"/connections\"").contains("href=\"/profile\"").contains("href=\"/import\"");
+        Cascade css = Cascade.app();
+        var entry = Cascade.chain("html", "body", "aside.menu-panel", "div.menu-system", "a.menu-top");
+        assertThat(css.winner(entry, "font-size", Cascade.Context.PHONE).value()).isEqualTo("12px");
+        assertThat(css.winner(entry, "min-height", Cascade.Context.PHONE).value()).as("piu' piccola la scritta, non il dito")
+                .isEqualTo("44px");
+    }
+
+    @Test
+    @DisplayName("un gruppo si apre da solo sulle sue pagine, anche su quelle che hanno la porta dentro a un'altra")
     void theGroupOpensOnItsPages() {
-        assertThat(openGroup(drawer("/plans"))).isEqualTo("Allenamenti");
-        assertThat(openGroup(drawer("/memory"))).isEqualTo("Il tuo coach");
-        assertThat(openGroup(drawer("/weight"))).isEqualTo("Corpo e cibo");
-        assertThat(openGroup(drawer("/planned"))).as("una voce singola non apre niente").isNull();
+        assertThat(openGroup(drawer("/plans"))).isEqualTo("I miei piani");
+        assertThat(openGroup(drawer("/sessions"))).as("lo storico si apre dal calendario").isEqualTo("I miei piani");
+        assertThat(openGroup(drawer("/check-up"))).isEqualTo("Azioni rapide");
+        assertThat(openGroup(drawer("/storico/infortuni"))).isEqualTo("Biometria e nutrizione");
+        assertThat(openGroup(drawer("/storico/record"))).isEqualTo("Analisi e prestazioni");
+        assertThat(openGroup(drawer("/memory"))).as("le note si aprono dalle impostazioni del coach").isEqualTo("Hybrx AI");
+        assertThat(openGroup(drawer("/connections"))).as("una voce di sistema non apre niente").isNull();
+    }
+
+    /**
+     * Le tre voci fuse hanno la loro porta nella pagina che le contiene. Senza, lo storico, le note e /privacy sarebbero
+     * pagine senza strada: il difetto che SideMenuTest prende per /import, qui per tre pagine.
+     */
+    @Test
+    @DisplayName("lo storico, le note e i tuoi dati si aprono dalla pagina in cui il cassetto li ha fusi")
+    void theMergedEntriesHaveADoorInside() throws Exception {
+        assertThat(markup("training/planned.html")).contains("th:href=\"@{/sessions}\"");
+        assertThat(markup("ai/coach.html")).contains("th:href=\"@{/memory}\"");
+        assertThat(markup("user/profile.html")).contains("th:href=\"@{/privacy}\"");
+        assertThat(drawer("/privacy")).as("su /privacy si accende la voce che ci porta")
+                .containsPattern("href=\"/profile\"\\s+aria-current=\"page\"");
+    }
+
+    /** Il template senza i commenti: un collegamento citato in un commento non e' una porta. */
+    private static String markup(String template) throws java.io.IOException {
+        return java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/" + template))
+                .replaceAll("(?s)<!--.*?-->", "");
     }
 
     private static String openGroup(String drawer) {

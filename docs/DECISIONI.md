@@ -254,6 +254,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (19) — «Registra un pasto» e «Come sto andando finora?» alti uguali
 - 2026-09-30 (4) — «Come sto andando finora?» resta dopo il tocco, e il parere sta sotto
 - 2026-09-30 (5) — Sulla home i pasti stanno in «Dettagli alimentazione», con la foto della padella
+- 2026-09-30 (6) — Il cassetto in cinque gruppi: «I miei piani», «Azioni rapide», «Biometria e nutrizione», «Analisi e prestazioni», «Hybrx AI»
 
 ### Interfaccia e marchio
 
@@ -25278,3 +25279,31 @@ nelle card devono essere già allineate bene e quando espandi non devono spostar
 lasciale così anche quando si espande»*). Vale per tutte le carte con la foto (le sedute di oggi e questa). Era alta quanto la carta fino a
 170 punti: aperta, «cover» la ingrandiva e la spostava. Ora è alta 89 sempre - la carta chiusa è 91, misurata a 360 e 390 - e ogni
 inquadratura scende di 7 punti (provati anche 10: *«10 troppi»*); dove era già in cima (la camminata) resta in cima, invece di lasciare una striscia vuota sopra.
+
+## 2026-09-30 (6) — Il cassetto in cinque gruppi: «I miei piani», «Azioni rapide», «Biometria e nutrizione», «Analisi e prestazioni», «Hybrx AI»
+
+Luca, dopo la proposta del Master Plan: *«I miei piani / Azioni rapide / Biometria e nutrizione / Analisi e prestazioni / Hybrx AI»*, e
+sulle voci: *«calendario attività non avrebbe più senso metterlo in "i miei piani"? Con storico collegamento dentro»*, le impostazioni del
+coach con le note dentro, il profilo con i tuoi dati dentro, niente abbonamento, *«Programma una settimana per ora resta»*, le voci di
+sistema in fondo e più piccole.
+
+**Prima** (taglio 9, 27/09): home, check-up e «Attività programmate» singole in cima; «Allenamenti», «Corpo e cibo», «Il tuo coach» con le
+note, «Storico e record» con lo storico degli allenamenti e gli infortuni; profilo, sincronizzazioni, .FIT e «I tuoi dati e abbonamento»
+singole, dello stesso corpo dei gruppi.
+
+**Ora:** la home; **I miei piani** (Calendario attività, Gare eventi e obiettivi, Programma una settimana, Discipline, Le tue schede);
+**Azioni rapide** (Inizia un allenamento, Crea una scheda, Check-up giornaliero); **Biometria e nutrizione** (Pasti e nutrizione, Peso e
+composizione, Infortuni); **Analisi e prestazioni** (Storico gare e test, Record personali); **Hybrx AI** (Impostazioni coach, Parla con
+Hybrx); sotto un filo, in corpo 12 con l'icona da 16 e il dito da 44, Sincronizzazioni e dispositivi, Profilo e i tuoi dati, Carica file
+.FIT. **Tre voci fuse, e la porta si sposta dentro la pagina**: lo storico degli allenamenti è una riga del calendario (`/planned`, sempre,
+anche a settimana vuota), le note una riga di `/coach`, `/privacy` la riga che il profilo aveva già. Il gruppo si apre anche sulla pagina
+fusa (lo storico apre «I miei piani», le note «Hybrx AI»), e su `/privacy` si accende «Profilo e i tuoi dati». `TheDrawerHasTheMockGroupsTest`
+tiene l'ordine, le aperture, le tre porte (vista rossa togliendo la riga del coach) e le misure dalla cascata.
+
+**I nomi stanno su una riga**: «Biometria e nutrizione» chiedeva 227 punti nel corpo dei gruppi (15, spaziatura 1,8) e nel cassetto largo
+300 ne restano 194; i gruppi passano al corpo 14 delle voci con spaziatura 0,8 (193). «Sincronizzazioni e dispositivi» a 12 chiedeva 234 su
+215: spaziatura 0,4. Si è stretta la scritta, non cambiato il nome. Misurato a 360 e 390.
+
+**Non fatto, apposta:** niente «Abbonamento» (i pagamenti sono un segnaposto, e non si presentano come una cosa che funziona). «Stile di
+vita e orari» entra in «I miei piani» il giorno che la pagina esiste: ora è un mock, e il resto del lavoro è il Master Plan in
+`docs/lavoro/DA-FARE.md`. «Inizia un allenamento» e «Le tue schede» portano allo stesso punto di `/plans`, come prima.

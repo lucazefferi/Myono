@@ -131,11 +131,11 @@ class SideMenuTest {
                 // finito l'avvio. Contata come le altre perche' e' una destinazione vera - la sua
                 // condizione decide quando si vede, non se esiste.
                 .isGreaterThanOrEqualTo(19);
-        // Una voce sola per "cosa ho fatto", e non due. Lo storico legge le due tabelle in una
-        // UNION - palestra e attivita' importate, in ordine di data, deduplicate.
+        // Nessuna voce per "cosa ho fatto" dal 30/09: lo storico si apre dal calendario, con una riga
+        // sua (TheDrawerHasTheMockGroupsTest). E mai due - lo storico legge le due tabelle in una UNION.
         assertThat(entries)
-                .as("one entry for the history, which already holds both kinds")
-                .contains("th:href=\"@{/sessions}\"")
+                .as("the history opens from the calendar, and there is never a second one")
+                .contains("th:href=\"@{/planned}\"")
                 .doesNotContain("th:href=\"@{/activities}\"");
         assertThat(entries)
                 .as("everything the bottom bar reaches is here by name too, not only as an icon")

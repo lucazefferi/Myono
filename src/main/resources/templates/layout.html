@@ -303,9 +303,8 @@
       Quindi la barra resta la scorciatoia per il pollice e il menu e' l'indice completo: le due cose
       non si escludono, e chi cerca per nome ha un posto dove cercare.
 
-      L'ordine e' quello dettato con le quattro inserite dove appartengono: la home in cima, la chat
-      accanto al coach di cui e' la voce, le schede accanto al piano che le riempie, e il profilo
-      accanto ai dati e all'abbonamento - l'altra meta' della stessa cosa, chi sei.
+      L'ordine e' quello dettato da Luca il 30/09, piu' sotto: la home in cima, cinque gruppi, e in fondo
+      le voci di sistema.
     */-->
     <!--/*
       La pagina in cui sei, evidenziata.
@@ -318,6 +317,8 @@
       "piano di allenamento AI" portava a /planned#propose - non si accende sulla pagina dell'altra:
       due voci che vanno allo stesso posto ma non alla stessa cosa, e accenderle tutte e due direbbe
       una bugia.
+      L'eccezione scritta e' «Profilo e i tuoi dati», che si accende anche su /privacy: dal 30/09 e' la
+      sola porta del cassetto verso quella pagina, che le e' fusa dentro.
     */-->
     <!--/*
       ---------- il cassetto, in gruppi ----------
@@ -342,12 +343,18 @@
       Ogni gruppo si apre da solo quando si e' dentro a una delle sue voci, cosi' chi ci arriva vede
       dov'e' invece di trovare una riga chiusa che non sembra riguardarlo.
 
-      I GRUPPI DEL MOCK, CON L'ASPETTO DI SEMPRE (taglio 9, 27/09, T9-D1; il mock 00). Il 23/09 Luca ha
-      annullato un ridisegno del cassetto, quindi cambia solo chi sta con chi: in cima le tre cose di oggi
-      (home, check-up, attivita' programmate), poi «Allenamenti» con le schede dentro e senza il
-      sottogruppo del piano AI (il mock ha un gruppo solo e non annida), «Corpo e cibo» (era
-      «Alimentazione», che dal taglio 6 e' il nome di una pagina), il coach con le note, lo storico com'era,
-      e le quattro dell'account singole. Com'era prima e' l'alternativa scritta in DA-FARE §23.
+      I GRUPPI DEL MOCK, CON L'ASPETTO DI SEMPRE (taglio 9, 27/09, T9-D1; il mock 00): le tre di oggi in
+      cima, «Allenamenti», «Corpo e cibo», il coach, lo storico, le quattro dell'account singole.
+
+      I CINQUE GRUPPI DI LUCA (30/09), con i nomi scritti da lui: «I miei piani», «Azioni rapide»,
+      «Biometria e nutrizione», «Analisi e prestazioni», «Hybrx AI»; in fondo, piu' piccole, le voci di
+      sistema. Tre voci si fondono con la pagina che le contiene, e la loro porta si sposta dentro:
+      «Calendario attivita'» (era «Attivita' programmate») porta allo storico degli allenamenti con una
+      riga sua; «Impostazioni coach» alle note AI; «Profilo e i tuoi dati» a /privacy. Niente
+      «Abbonamento»: i pagamenti sono un segnaposto e non si presentano come una cosa che funziona.
+      «Stile di vita e orari» entra in «I miei piani» il giorno che la pagina esiste (DA-FARE, il Master
+      Plan): una voce verso una pagina che non c'e' e' la prima bugia che SideMenuTest prende.
+      «Programma una settimana» resta, per ora (Luca: «1 per ora resta»).
     */-->
     <a class="menu-top" th:href="@{/dashboard}"
        th:attr="aria-current=${currentPath == '/dashboard'} ? 'page' : null">
@@ -355,38 +362,24 @@
         <span class="menu-label" th:text="#{nav.home}">Home</span>
     </a>
 
-    <a class="menu-top" th:href="@{/check-up}"
-       th:attr="aria-current=${currentPath == '/check-up'} ? 'page' : null">
-        <span th:replace="~{fragments/icons :: icon('heart')}"></span>
-        <span class="menu-label" th:text="#{menu.checkIn}">Daily check-up</span>
-    </a>
-
-    <a class="menu-top" th:href="@{/planned}"
-       th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null">
-        <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
-        <span class="menu-label" th:text="#{menu.scheduled}">Scheduled sessions</span>
-    </a>
-
     <!--/*
-      ---------- allenamenti ----------
+      ---------- i miei piani ----------
 
-      Quello che si decide e si prepara: le gare e gli eventi, la settimana che scrive Hybrx, le discipline,
-      e le schede della palestra con i loro tre accessi - la libreria, la creazione di una scheda nuova,
-      l'avvio di un allenamento, nell'ordine in cui vengono cercati. «Le tue schede» e' una voce propria:
-      chi vuole solo rivedere quello che ha non deve passare mentalmente da «crea» o «inizia».
-
-      Erano due gruppi, «Allenamenti» con dentro il sottogruppo «Piano di allenamento AI», e «Schede
-      palestra» (taglio 9: il mock ha un gruppo solo, e non annida). Le sincronizzazioni e il .FIT stanno
-      fuori, singoli, sotto il profilo: si impostano una volta, e un gruppo che si apre ogni settimana non
-      si porta dietro due voci che si visitano una volta l'anno.
+      Quello che si decide e si prepara: il calendario, le gare e gli obiettivi, la settimana che scrive
+      Hybrx, le discipline e le schede. Si apre anche sullo storico degli allenamenti, che da qui ha la
+      porta: la riga «Storico allenamenti» sta nel calendario.
     */-->
     <details class="menu-group"
-             th:attr="open=${currentPath == '/goals' or currentPath == '/programma'
-                      or currentPath == '/programmazione' or currentPath == '/plans'} ? 'open' : null">
+             th:attr="open=${currentPath == '/planned' or currentPath == '/sessions' or currentPath == '/programma'
+                      or currentPath == '/programmazione' or currentPath == '/goals'
+                      or currentPath == '/plans'} ? 'open' : null">
         <summary class="menu-top">
-            <span th:replace="~{fragments/icons :: icon('session')}"></span>
-            <span class="menu-label" th:text="#{menu.group.training}">Training</span>
+            <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
+            <span class="menu-label" th:text="#{menu.group.plans}">My plans</span>
         </summary>
+        <a th:href="@{/planned}"
+           th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null"
+           th:text="#{menu.scheduled}">Activity calendar</a>
         <a th:href="@{/programma}"
            th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"
            th:text="#{programme.link}">Races, events and goals</a>
@@ -397,116 +390,100 @@
            th:attr="aria-current=${currentPath == '/goals'} ? 'page' : null"
            th:text="#{menu.goals}">Disciplines</a>
         <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.mine}">Your schedules</a>
-        <a th:href="@{/plans} + '#nuova'" th:text="#{menu.plan.create}">Create a schedule</a>
-        <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.start}">Start a workout</a>
     </details>
 
+    <!--/* Le tre cose che si fanno adesso, e non si consultano: iniziare, creare, il check-up. */-->
     <details class="menu-group"
-             th:attr="open=${currentPath == '/diet' or currentPath == '/weight'} ? 'open' : null">
+             th:attr="open=${currentPath == '/check-up'} ? 'open' : null">
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('session')}"></span>
+            <span class="menu-label" th:text="#{menu.group.quick}">Quick actions</span>
+        </summary>
+        <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.start}">Start a workout</a>
+        <a th:href="@{/plans} + '#nuova'" th:text="#{menu.plan.create}">Create a schedule</a>
+        <a th:href="@{/check-up}"
+           th:attr="aria-current=${currentPath == '/check-up'} ? 'page' : null"
+           th:text="#{menu.checkIn}">Daily check-up</a>
+    </details>
+
+    <!--/* Il corpo: quello che mangia, quanto pesa, dove fa male. Gli infortuni stavano nello storico. */-->
+    <details class="menu-group"
+             th:attr="open=${currentPath == '/diet' or currentPath == '/weight'
+                      or currentPath == '/storico/infortuni'} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
-            <span class="menu-label" th:text="#{menu.group.body}">Body and food</span>
+            <span class="menu-label" th:text="#{menu.group.body}">Biometrics and nutrition</span>
         </summary>
         <a th:href="@{/diet}"
            th:attr="aria-current=${currentPath == '/diet'} ? 'page' : null"
-           th:text="#{menu.diet}">Eating plan</a>
+           th:text="#{menu.diet}">Meals and nutrition</a>
         <a th:href="@{/weight}"
            th:attr="aria-current=${currentPath == '/weight'} ? 'page' : null"
-           th:text="#{menu.weight}">Weight</a>
-    </details>
-
-    <!--/* Il coach, la sua voce e cio' che si ricorda: le note stavano da sole piu' in basso, e sono
-         quello che resta delle conversazioni (taglio 9, il mock le mette con il coach). */-->
-    <details class="menu-group"
-             th:attr="open=${currentPath == '/coach' or currentPath == '/chat'
-                      or currentPath == '/memory'} ? 'open' : null">
-        <summary class="menu-top">
-            <span th:replace="~{fragments/icons :: icon('chat')}"></span>
-            <span class="menu-label" th:text="#{menu.group.coach}">Your coach</span>
-        </summary>
-        <a th:href="@{/coach}"
-           th:attr="aria-current=${currentPath == '/coach'} ? 'page' : null"
-           th:text="#{menu.coach.tone}">Coach tone</a>
-        <a th:href="@{/chat}"
-           th:attr="aria-current=${currentPath == '/chat'} ? 'page' : null"
-           th:text="#{menu.chat}">Talk to Hybrx</a>
-        <a th:href="@{/memory}"
-           th:attr="aria-current=${currentPath == '/memory'} ? 'page' : null"
-           th:text="#{menu.memory}">AI notes</a>
-    </details>
-
-    <!--/*
-      ---------- Storico e record ----------
-
-      CHIESTO COSI': "Storico allenamento deve uscire, crea una voce a parte nel menu laterale
-      «storico e record»", e "deve stare sotto a «il tuo coach»".
-
-      LO STORICO ALLENAMENTI SI SPOSTA, non si affianca. Restava sotto "Allenamenti" accanto alle
-      attivita' programmate, che e' il posto di cio' che deve ancora succedere; qui sta con le altre
-      tre cose che raccontano quello che e' gia' successo. Un secondo elenco delle stesse sedute
-      sotto due nomi diversi e' il difetto gia' riferito una volta come "questa schermata e' un
-      casino, ripete le stesse cose", e la pagina e' la stessa di prima: cambia dove la si trova.
-    */-->
-    <details class="menu-group"
-             th:attr="open=${currentPath != null and (currentPath == '/sessions'
-                      or #strings.startsWith(currentPath, '/storico'))} ? 'open' : null">
-        <summary class="menu-top">
-            <span th:replace="~{fragments/icons :: icon('record')}"></span>
-            <span class="menu-label" th:text="#{menu.group.history}">History and records</span>
-        </summary>
-        <a th:href="@{/storico/gare}"
-           th:attr="aria-current=${currentPath == '/storico/gare'} ? 'page' : null"
-           th:text="#{menu.history.races}">Races and tests</a>
-        <a th:href="@{/sessions}"
-           th:attr="aria-current=${currentPath == '/sessions'} ? 'page' : null"
-           th:text="#{menu.history}">Workout history</a>
-        <a th:href="@{/storico/record}"
-           th:attr="aria-current=${currentPath == '/storico/record'} ? 'page' : null"
-           th:text="#{menu.history.records}">Personal records</a>
+           th:text="#{menu.weight}">Weight and body composition</a>
         <a th:href="@{/storico/infortuni}"
            th:attr="aria-current=${currentPath == '/storico/infortuni'} ? 'page' : null"
            th:text="#{menu.history.injuries}">Injuries</a>
     </details>
 
+    <!--/* Come si e' andati: le gare e i test, i record. Lo storico degli allenamenti e' nel calendario. */-->
+    <details class="menu-group"
+             th:attr="open=${currentPath == '/storico/gare' or currentPath == '/storico/record'} ? 'open' : null">
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('record')}"></span>
+            <span class="menu-label" th:text="#{menu.group.analysis}">Analysis and performance</span>
+        </summary>
+        <a th:href="@{/storico/gare}"
+           th:attr="aria-current=${currentPath == '/storico/gare'} ? 'page' : null"
+           th:text="#{menu.history.races}">Races and tests</a>
+        <a th:href="@{/storico/record}"
+           th:attr="aria-current=${currentPath == '/storico/record'} ? 'page' : null"
+           th:text="#{menu.history.records}">Personal records</a>
+    </details>
 
-    <a class="menu-top" th:href="@{/profile}"
-       th:attr="aria-current=${currentPath == '/profile'} ? 'page' : null">
-        <span th:replace="~{fragments/icons :: icon('person')}"></span>
-        <span class="menu-label" th:text="#{nav.profile}">Profile</span>
-    </a>
+    <!--/* Il coach e la sua voce. Le note si aprono dalle impostazioni, e il gruppo si apre anche li'. */-->
+    <details class="menu-group"
+             th:attr="open=${currentPath == '/coach' or currentPath == '/chat'
+                      or currentPath == '/memory'} ? 'open' : null">
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('ai')}"></span>
+            <span class="menu-label" th:text="#{menu.group.ai}">Hybrx AI</span>
+        </summary>
+        <a th:href="@{/coach}"
+           th:attr="aria-current=${currentPath == '/coach'} ? 'page' : null"
+           th:text="#{menu.coach.tone}">Coach settings</a>
+        <a th:href="@{/chat}"
+           th:attr="aria-current=${currentPath == '/chat'} ? 'page' : null"
+           th:text="#{menu.chat}">Talk to Hybrx</a>
+    </details>
 
     <!--/*
-      ---------- le due che si impostano e basta ----------
+      ---------- le voci di sistema, in fondo e piu' piccole ----------
 
-      "Sincronizza e carica file .FIT fuori, singoli, sotto profilo."
+      Si impostano una volta e non si consultano: stanno sotto i gruppi, in un corpo piu' piccolo
+      (.menu-system). Singole e non un gruppo: tre voci sotto un'intestazione sono quattro righe per
+      arrivare a tre posti.
 
-      Stavano dentro "allenamenti", accanto allo storico, con il ragionamento che rispondono alla
-      stessa domanda - come entra qui dentro un allenamento. E' vero e non basta: si collega Strava
-      una volta e non ci si torna piu', mentre tutto il resto di quel gruppo si apre ogni settimana.
-      Un gruppo che si consulta spesso non si porta dietro due voci che si visitano una volta l'anno.
-
-      SINGOLE E NON UN TERZO GRUPPO: due voci sotto un'intestazione sono tre righe per arrivare a
-      due posti, e a quel punto l'intestazione costa piu' di quanto risparmia.
-
-      E restano nel menu, che e' la cosa che conta: /import non ha nessun'altra porta in tutta
+      E /import resta nel menu, che e' la cosa che conta: non ha nessun'altra porta in tutta
       l'applicazione. E' gia' uscita due volte da due commit ragionevoli, e SideMenuTest la nomina
       apposta.
     */-->
-    <a class="menu-top" th:href="@{/connections}"
-       th:attr="aria-current=${currentPath == '/connections'} ? 'page' : null">
-        <span th:replace="~{fragments/icons :: icon('sync')}"></span>
-        <span class="menu-label" th:text="#{menu.sync}">Connections</span>
-    </a>
-    <a class="menu-top" th:href="@{/import}"
-       th:attr="aria-current=${currentPath == '/import'} ? 'page' : null">
-        <span th:replace="~{fragments/icons :: icon('upload')}"></span>
-        <span class="menu-label" th:text="#{menu.import}">Upload .FIT files</span>
-    </a>
-    <a class="menu-top" th:href="@{/privacy}"
-       th:attr="aria-current=${currentPath == '/privacy'} ? 'page' : null">
-        <span th:replace="~{fragments/icons :: icon('info')}"></span>
-        <span class="menu-label" th:text="#{menu.account}">Your data</span>
-    </a>
+    <div class="menu-system">
+        <a class="menu-top" th:href="@{/connections}"
+           th:attr="aria-current=${currentPath == '/connections'} ? 'page' : null">
+            <span th:replace="~{fragments/icons :: icon('sync')}"></span>
+            <span class="menu-label" th:text="#{menu.sync}">Syncs and devices</span>
+        </a>
+        <a class="menu-top" th:href="@{/profile}"
+           th:attr="aria-current=${currentPath == '/profile' or currentPath == '/privacy'} ? 'page' : null">
+            <span th:replace="~{fragments/icons :: icon('person')}"></span>
+            <span class="menu-label" th:text="#{menu.profile}">Profile and your data</span>
+        </a>
+        <a class="menu-top" th:href="@{/import}"
+           th:attr="aria-current=${currentPath == '/import'} ? 'page' : null">
+            <span th:replace="~{fragments/icons :: icon('upload')}"></span>
+            <span class="menu-label" th:text="#{menu.import}">Upload .FIT files</span>
+        </a>
+    </div>
 
     <span class="menu-sep"></span>
 

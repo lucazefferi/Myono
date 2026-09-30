@@ -494,8 +494,8 @@ class TheHistoryAndRecordsPagesRenderTest {
             assertThat(html)
                     .as(page.getKey() + ": nessuna chiave di messaggio mancante")
                     .doesNotContain("??")
-                    .as("e la voce nuova del cassetto, sotto «Il tuo coach»")
-                    .contains("Storico e record");
+                    .as("e il gruppo del cassetto che porta a gare e record (dal 30/09)")
+                    .contains("Analisi e prestazioni");
 
             Files.writeString(OUT.resolve(page.getKey().replace('/', '-').replace('#', '-')
                             + ".html"),

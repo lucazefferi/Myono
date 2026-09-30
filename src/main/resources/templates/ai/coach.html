@@ -12,8 +12,9 @@
   sovraimpressione»*, *«Salva, ma anche annulla modifiche»* - so the floating bar with «Annulla» stays,
   and the «Salva» inside the form, seen by everybody - the only save without the script, and beside the
   bar with it (T7-D1). «Uso di oggi» stays at the top of
-  the drawer, with its «?» (*«mettilo nel menu laterale in cima»*; T7-D7), and «Cosa ricorda» is not
-  here: the drawer leads to the notes, and the row would cost a count (T7-D6).
+  the drawer, with its «?» (*«mettilo nel menu laterale in cima»*; T7-D7). «Cosa ricorda» was not here
+  while the drawer led to the notes (T7-D6); since 30/09 the drawer names this page «Impostazioni coach»
+  and the notes are a row at the foot, without the count that row would have cost.
 
   ONE form for the two groups: with two forms a post carrying one tone would put the other back to
   «Bilanciato» (CoachToneController.save reads both, and a missing one is the default). The pair is in
@@ -100,6 +101,24 @@
         <button class="btn btn-primary coach-tone-save" type="submit" th:text="#{coach.tone.save}">Save</button>
     </form>
     <div th:replace="~{fragments/save-bar :: floating('coach-tone-form')}"></div>
+
+    <!--/* Le note hanno la loro porta qui dal 30/09: il cassetto chiama questa pagina «Impostazioni
+         coach» e non ha piu' una voce per le note (Luca: «Impostazioni coach apre /coach con Note AI
+         collegato dentro»). Una riga senza conto, come voleva T7-D6: il conto costava una query. */-->
+    <section class="card profile-rows coach-links">
+        <ul class="record-list">
+            <li class="record-tile body-row">
+                <a class="record-open" th:href="@{/memory}">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{menu.memory}">AI notes</span>
+                        <span class="record-sub" th:text="#{coach.memory.short}">What the coach remembers about you</span>
+                    </span>
+                    <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                </a>
+            </li>
+        </ul>
+    </section>
 
     <!--/*
       Stated plainly, and last. A tone setting that could change what the coach is willing to

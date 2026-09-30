@@ -10,6 +10,10 @@ Quando una voce viene fatta, si toglie da qui e la ragione finisce in `docs/DECI
 
 > **⚠ IN EVIDENZA (Luca, 30/09): §25 — LA SEDUTA DI DOMANI, ADATTATA. La piramide di priorità decisa dal server, con le soglie di
 > Davide; il modello scrive solo il messaggio; una proposta da accettare, mai una modifica da sola. Si sblocca con le soglie di Davide.**
+>
+> **⚠ IN EVIDENZA (Luca, 30/09): §26 — IL MASTER PLAN. Obiettivi con la priorità scelta dall'atleta, la griglia degli orari (allenamento
+> e lavoro, a fasce di due ore, giorno e notte), la settimana tipo ripetuta o i turni settimana per settimana, e ogni modifica valutata
+> dal coach. Il calendario lo scrive il server; il modello spiega e propone; niente si scrive senza l'atleta. Assorbe §21 e §25.**
 
 ---
 
@@ -2140,11 +2144,51 @@ all'apertura dell'app) e quanto costa per atleta.
 di domani va abbassata; e la versione del prompt proposto, se entrasse com'era, darebbe falsi allarmi e decisioni che cambiano da una
 chiamata all'altra.
 
+## 26. **IL MASTER PLAN: GLI OBIETTIVI, GLI ORARI DELL'ATLETA, E UN CALENDARIO CHE IL SERVER SCRIVE E IL COACH SPIEGA** — *in lista (30/09), in evidenza*
+
+**Cos'è.** Luca ha proposto il 30/09 un «Master Plan Engine»: l'atleta dice cosa vuole ottenere e quando può allenarsi, e l'app
+costruisce il calendario e lo tiene in piedi quando la vita cambia. Chiesto prima come lo si farebbe (*«non fate nulla, dimmi solo come
+implementereste il tutto»*), poi deciso: *«fai menu ora e salva il resto come da fare sempre in grassetto»*. Il menu è fatto
+(DECISIONI 2026-09-30 (6)); qui c'è il resto, con le decisioni già prese da Luca.
+
+**Le decisioni di Luca, 30/09.**
+- **La priorità degli obiettivi la sceglie l'atleta**, non Davide e non il modello: *«la priorità deve sceglierla l'atleta»*.
+- **La griglia degli orari**: una pagina «Stile di vita e orari», **fasce standard di due ore** (*«poi vediamo»*), **due colori**, uno
+  per quando ci si può allenare e uno per il lavoro; **vuoto vuol dire non disponibile** (*«basta il vuoto»*), e il sonno arriverà da
+  Apple e Google, non si segna. **Un selettore in alto** passa dalla griglia **diurna (8-22, icona sole, «Ore diurne»)** alla **notturna
+  (22-8, icona luna, «Ore notturne»)**: dodici fasce non stanno in una schermata. Il mock è stato mandato il 30/09, adattato all'app e
+  con meno numeri possibile (solo l'ora d'inizio della fascia a sinistra).
+- **La settimana tipo**: chi ha orari fissi ne compila una e la **ripete per un tot di settimane, di mesi, o per tutto l'anno**.
+- **I turni che cambiano**: chi fa mattine, notti e pomeriggi che cambiano ogni settimana compila **fasce diverse, giorno per giorno e
+  settimana per settimana** (*«come me»*).
+- **Ogni modifica a posteriori la valuta il coach**, che propone le modifiche al piano che ne seguono.
+- **Nel menu** «Stile di vita e orari» entra in «I miei piani» il giorno che la pagina esiste.
+
+**Come si farebbe.**
+- **Il calendario lo scrive il server, in modo deterministico**: una classe che mette le sedute nelle fasce libere con le regole di
+  Davide della §21 (6 ore fra corsa e palestra, il lungo in una finestra abbastanza lunga, 8 ore dopo un turno di notte, niente seduta
+  dura che finisca dopo le 22) e la priorità degli obiettivi scelta dall'atleta. Stessi dati, stesso calendario; le prove lo tengono
+  fermo.
+- **Il modello spiega e propone**, non decide: racconta perché il calendario è così e, quando un orario cambia, propone lo spostamento
+  come una proposta da accettare - la stessa forma della §25, che qui diventa l'adattamento del giorno dopo.
+- **Niente si scrive senza l'atleta**, e le sedute scritte a mano sono bloccate: il motore ci gira intorno.
+- **I dati nuovi** (la griglia, la settimana tipo e la sua durata, i turni per settimana) sono dati da conservare: con la risposta a «chi
+  cancella e quando» (`src/main/resources/db/CLAUDE.md`) e l'owner nella query, come tutto.
+
+**Assorbe** la §21 (gli orari consigliati: questa è la sua strada B) e la §25 (la seduta di domani adattata: è il pezzo che reagisce
+ogni giorno).
+
+**Cosa serve prima.** Le regole e le soglie di Davide (§21, §25); il via di Luca sul mock della griglia; una decisione su cosa succede
+alle sedute già in calendario quando una settimana tipo nuova le contraddice.
+
+**Se non si fa.** Il calendario resta scritto a mano o dal coach giorno per giorno, senza sapere quando l'atleta lavora: una seduta
+proposta durante un turno di notte continua a essere possibile, e nessuno lo dice.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quelle del 25/09 dalla §18 alla §23, la §24 del 29/09 e la §25 del 30/09.
+ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quelle del 25/09 dalla §18 alla §23, la §24 del 29/09, la §25 e la §26 del 30/09.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -2172,6 +2216,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
 | **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b), lo storico con le attività (5), corpo e cibo (6) e check-up e coach (7) anche (26/09), il 7 corretto dopo le verifiche il 27/09 e su `main` (Luca, 27/09)**, poi storico e record (8), da `main`. Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
 | **§25** | **⚠ LA SEDUTA DI DOMANI, ADATTATA** | **la piramide di priorità nel codice, con le soglie di Davide e i dati che ci sono; il modello scrive solo il messaggio; una proposta da accettare, mai una modifica da sola. Dal prompt proposto da Luca il 30/09** | **le soglie di Davide** | **in lista (30/09), in evidenza** |
+| **§26** | **⚠ IL MASTER PLAN** | **priorità degli obiettivi scelta dall'atleta; griglia degli orari a fasce di due ore (allenamento e lavoro, giorno e notte); settimana tipo ripetuta o turni settimana per settimana; ogni modifica valutata dal coach; il calendario lo scrive il server, il modello spiega e propone. Assorbe §21 e §25** | **le regole di Davide; il via di Luca sul mock della griglia** | **in lista (30/09), in evidenza** |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
