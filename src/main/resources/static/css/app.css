@@ -16695,6 +16695,8 @@ label.error-page-menu {
   color: var(--accent-text);
 }
 .week-plan .next-planned-more > summary::-webkit-details-marker { display: none; }
+/* E la testata della carta apre come la V (Luca, 30/09: «devono espandersi cliccandoci sopra»): lo fa app.js, e qui il dito lo capisce. */
+.week-plan:has(> .next-planned-more) > .card-head { cursor: pointer; }
 .week-plan .next-planned-more[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
 .week-plan .next-planned-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Dentro la piega: le righe di quello che e' previsto, neutre. Una riga per pezzo, senza barra di colore. */

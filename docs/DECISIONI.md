@@ -257,6 +257,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-30 (6) — Il cassetto in cinque gruppi: «I miei piani», «Azioni rapide», «Biometria e nutrizione», «Analisi e prestazioni», «Hybrx AI»
 - 2026-09-30 (7) — I colori accesi: l'onda del saluto, il mezzo dell'anello e le calorie nei colori pieni della tavolozza
 - 2026-09-30 (8) — «Stile di vita e orari»: la griglia delle fasce e le settimane in cui si ripete, prima pagina del Master Plan
+- 2026-09-30 (9) — Le carte «In programma · oggi» si aprono toccando la carta, non solo la V
 
 ### Interfaccia e marchio
 
@@ -25358,3 +25359,19 @@ cancellazione e di reset lo dicono, le prove lo chiedono).
 fasce libere, e il coach che valuta le modifiche, sono il resto della §26. Cambiare modo cancella le settimane dell'altro modo da questa
 in avanti (le passate restano): un modo alla volta per le settimane che devono venire. Senza script, una durata scelta vince sulle
 settimane toccate a mano.
+
+## 2026-09-30 (9) — Le carte «In programma · oggi» si aprono toccando la carta, non solo la V
+
+Luca: *«le card espandibili degli allenamenti programmati per oggi in homepage devono espandersi cliccandoci sopra, non solo cliccando
+la V»*.
+
+**Prima:** il dito prendeva la sola V, il `<summary>` della piega, 44 punti nell'angolo destro. Toccare il nome della seduta non faceva
+niente.
+
+**Ora:** toccare la testata della carta - l'occhiello e il nome - apre e chiude come la V. Lo fa app.js, che passa il tocco al
+`<summary>`: il browser apre o chiude come sempre, e la V resta il comando vero, da tastiera e senza script. Vale anche per
+«Dettagli alimentazione», che è la stessa carta. Solo la testata: dentro alla piega aperta ci sono collegamenti e righe che si toccano per
+conto loro. Provato in Chromium a 390 con un dito simulato (il nome apre, l'occhiello chiude, la V apre e chiude una volta sola);
+`TheWholeCardOpensTest` tiene legati lo script e la forma delle due carte (vista rossa senza lo script).
+
+**Non fatto, apposta:** senza script si apre dalla V, come prima; la testata non ha il battito del tocco, perché la carta sta ferma.
