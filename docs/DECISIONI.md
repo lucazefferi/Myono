@@ -25124,8 +25124,9 @@ sotto lo stato; la pastiglia del check-up, a check-up fatto, spariva, e il vuoto
 - **Con passi e sonno si stringe tutto il resto**: passi e sonno sempre affiancati (a 360 più piccoli: 13 punti la cifra), «Questa
   settimana» con righe più strette e «e altre N» disegnato alto 18 invece di 44 (il dito ne prende ancora 44, con uno pseudo-elemento).
 
-**Non fatto, apposta:** una piega aperta («e altre N», o un «?» delle tessere) allunga la fila invece di stare nell'altezza dell'anello:
-`:has(details[open])` ridà alla colonna la sua altezza. Tenerla ferma voleva dire tagliare la piega. Visto in Chromium a 360 e 390, con e
+**Non fatto, apposta:** «e altre N» aperto allunga la fila invece di stare nell'altezza dell'anello:
+`:has(.week-more[open])` ridà alla colonna la sua altezza. Tenerla ferma voleva dire tagliare la piega. (Fino al fumetto, sotto, lo
+facevano anche le «?».) Visto in Chromium a 360 e 390, con e
 senza passi e sonno, con uno solo dei due, check-up fatto e da fare, «e altre 1» chiuso e aperto; il tema chiaro sul banco non è
 affidabile (lo sfondo della carta non c'è) e le misure non cambiano con il tema. `TheRingSetsTheHeightTest`; `TheCaloriesTileFillsItselfTest`
 e `TheHeroFillsTheRoomWithoutStepsTest` dicevano le misure di prima e adesso dicono queste.
@@ -25143,3 +25144,12 @@ hanno entrambe due righe sotto, e c'entra il testo nella card con bordi uguali s
 data: il sonno «notte del» e la data, i passi «del giorno» e la data - anche di oggi (Luca, dopo una prima versione con «oggi», «ieri» e
 «giorno del»: *«card passi metti "del giorno / data"»*). Una parola sola va bene anche per i passi di ieri, che il telefono porta: la data
 dice quale giorno, e un numero di ieri non passa per oggi. Il testo sta a metà della schedina. Prima i passi dicevano la sola data, e niente quando erano di oggi.
+
+**E le «?» sono fumetti** (Luca, dopo averle aperte sul telefono: *«le ? non devono fare allargare la card, devono essere tooltip, altrimenti
+si sminchia tutto, si allunga»*). Le tre spiegazioni della carta - lo stato dell'anello, «Questa settimana», «Bruciate in allenamento» - si
+aprono sopra la carta, larghe quanto la fila, con la faccia opaca, il bordo e l'ombra, e si chiudono con la stessa «?»; la fila non si muove.
+**Sostituisce**, per questa carta, la regola del 29/09 «la spiegazione si apre sotto, nella tessera (mai un pannello sopra)». Per farle uscire
+le tessere non tagliano più quello che sborda (la foto e l'onda si arrotondano da sole). E le due colonne sono ora larghe uguale: con
+`flex: 1 1 0` il riquadro dell'anello partiva dai suoi 18 punti di bordo e imbottitura e restava più largo (182 contro 164 a 390); partono
+dalla metà. **Non fatto:** il fumetto non si chiude toccando fuori, solo sulla «?» (sono pieghe `<details>`, senza script); l'anello, con la
+sua spiegazione lunga, copre anche un pezzo di quello che c'è sotto la carta.

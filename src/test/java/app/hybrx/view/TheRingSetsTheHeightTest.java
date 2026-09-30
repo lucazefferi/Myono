@@ -35,11 +35,11 @@ class TheRingSetsTheHeightTest {
     }
 
     @Test
-    @DisplayName("la colonna dei numeri non dice la sua altezza, e la ridice solo con una piega aperta")
+    @DisplayName("la colonna dei numeri non dice la sua altezza, e la ridice solo con «e altre N» aperto")
     void theNumbersTakeTheRingsHeight() throws Exception {
         String css = css();
         assertThat(css).contains(".condition-numbers { flex: 1 1 0; min-width: 0; container-type: size; }")
-                .contains(".condition-numbers:has(details[open]) { container-type: inline-size; }")
+                .contains(".condition-numbers:has(.week-more[open]) { container-type: inline-size; }")
                 .contains(".condition-numbers .tiles > .tile-wide { align-self: stretch; }")
                 .as("una misura minima delle tessere allungherebbe di nuovo la fila oltre l'anello")
                 .doesNotContain(".condition-numbers .tiles > .tile-wide { min-height");
@@ -63,6 +63,26 @@ class TheRingSetsTheHeightTest {
         assertThat(css).contains(".condition-numbers .tile-wide > .tile-explain { flex: none; }")
                 .contains(".condition-numbers .tile-wide .tile-value, .condition-numbers .tile-wide .tile-value b { line-height: 1; }")
                 .contains(".condition-numbers .tiles .tile-burn .tile-hint { white-space: nowrap;");
+    }
+
+    /**
+     * <b>Le «?» sono fumetti, non allungano la carta</b> (Luca, 30/09: <i>«le ? non devono fare allargare la card, devono essere
+     * tooltip, altrimenti si sminchia tutto, si allunga»</i>). La spiegazione aperta esce dal flusso ed e' larga quanto la fila, e le
+     * due colonne sono larghe uguale, perche' la misura del fumetto parte da una delle due. Visto in Chromium a 360 e 390: la fila resta
+     * alta 266 con ognuna delle tre spiegazioni aperta.
+     */
+    @Test
+    @DisplayName("le tre «?» della carta «Oggi» si aprono sopra la carta, larghe quanto la fila")
+    void theQuestionMarksAreTooltips() throws Exception {
+        String css = css();
+        assertThat(css).contains("""
+                .condition-card .readiness-left .readiness-state[open] > .explain-body,
+                .condition-numbers .tile-explain[open] > .explain-body {
+                  position: absolute;""")
+                .contains("  width: calc(200% + 16px);")
+                .contains(".condition-card .readiness > .readiness-left,\n.condition-card .readiness > .condition-numbers { flex: 1 1 50%; }")
+                .contains(".condition-card .readiness-left,\n.condition-numbers .tile-photo { overflow: visible; }")
+                .as("una piega aperta non ridice piu' l'altezza della colonna").doesNotContain(".condition-numbers:has(details[open])");
     }
 
     @Test
