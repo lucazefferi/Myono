@@ -256,6 +256,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-30 (5) — Sulla home i pasti stanno in «Dettagli alimentazione», con la foto della padella
 - 2026-09-30 (6) — Il cassetto in cinque gruppi: «I miei piani», «Azioni rapide», «Biometria e nutrizione», «Analisi e prestazioni», «Hybrx AI»
 - 2026-09-30 (7) — I colori accesi: l'onda del saluto, il mezzo dell'anello e le calorie nei colori pieni della tavolozza
+- 2026-09-30 (8) — «Stile di vita e orari»: la griglia delle fasce e le settimane in cui si ripete, prima pagina del Master Plan
 
 ### Interfaccia e marchio
 
@@ -25330,3 +25331,30 @@ sui colori dichiarati da ogni file e le calorie pure (vista rossa sul codice di 
 **Non fatto, apposta:** l'anello di «atomic» e «chrome» resta com'era: il loro secondo colore è quasi bianco, e la corsa rinforzata fra
 l'arancio e un celeste chiarissimo metteva un verde acceso a metà anello (provato a 390). Non ho toccato i colori base delle tavolozze,
 che sono già pieni, né il metallo delle carte: se dopo questo giro qualcosa resta spento, si indica e si misura.
+
+## 2026-09-30 (8) — «Stile di vita e orari»: la griglia delle fasce e le settimane in cui si ripete, prima pagina del Master Plan
+
+Luca, dopo i mock: *«inserisci già in commit la voce stile di vita nel menu laterale che manda al selettore fasce orarie e settimane in
+cui si ripete, così provo»*. Il disegno è quello dei mock approvati lo stesso giorno (docs/lavoro/DA-FARE.md §26).
+
+**Cosa fa.** `/orari`, in «I miei piani» sotto il calendario. In alto le fasce di due ore: l'interruttore passa dalle ore diurne (8-22)
+alle notturne (22-8) e accende di bianco la scritta della fascia scelta; si sceglie il colore, Allenamento (rosa) o Lavoro (celeste), e
+si tocca; il nome di un giorno colora la colonna, «Azzera» svuota la griglia che si vede. Vuoto vuol dire non disponibile. Sotto, «Come
+sono le tue settimane?»: **Sempre uguali** - la settimana tipo si ripete per un mese, tre mesi o l'anno, o sulle settimane toccate una
+per una -, o **Turni che cambiano** - ogni settimana la sua griglia, e toccare una settimana la apre. Il mese è fatto di settimane intere,
+con i giorni del mese prima e dopo; le settimane passate non si toccano.
+
+**Come è fatto.** Un modulo solo: ogni comando lo manda (il salva, le frecce del mese, la settimana dei turni), il server salva e riapre
+la pagina dove si voleva andare, così niente si perde passando di mese. Senza script funziona: ogni fascia è un `<select>`, il selettore
+una casella, le settimane caselle o bottoni del modulo, e il foglio di stile sceglie cosa mostrare con `:has`. Con lo script i `<select>`
+stanno dietro alle caselle colorate. Due tabelle (V126): `athlete_lifestyle` (il modo e la settimana tipo) e `athlete_lifestyle_weeks`
+(le settimane, con la griglia nei turni), una griglia è 84 caratteri fra `.`, `A`, `L` con il suo CHECK. Il server rifiuta il modulo
+intero se una fascia non è una delle tre, una settimana non è un lunedì, una durata non è 1, 3 o 12 (`LifestyleServiceTest`).
+
+**Chi cancella e quando.** È chi è l'atleta, come le discipline: se ne va con l'account e resta con «ricomincia da capo» (le frasi di
+cancellazione e di reset lo dicono, le prove lo chiedono).
+
+**Non fatto, apposta.** Per ora la pagina scrive e basta: nessuno legge ancora questi orari. Il calendario che mette le sedute nelle
+fasce libere, e il coach che valuta le modifiche, sono il resto della §26. Cambiare modo cancella le settimane dell'altro modo da questa
+in avanti (le passate restano): un modo alla volta per le settimane che devono venire. Senza script, una durata scelta vince sulle
+settimane toccate a mano.

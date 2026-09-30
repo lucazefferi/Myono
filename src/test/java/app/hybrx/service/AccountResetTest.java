@@ -65,6 +65,8 @@ public class AccountResetTest {
             "health_request_limits",
             // Who the athlete is and what they train for, not what they have done.
             "user_disciplines", "user_goals", "user_photos",
+            // Quando puo' allenarsi e quando lavora (V126, 30/09): come le discipline, una preferenza e non un fatto registrato.
+            "athlete_lifestyle", "athlete_lifestyle_weeks",
             // Unlinking somebody's Strava without being asked is a surprise; the card does that.
             "provider_connections");
 

@@ -5882,3 +5882,102 @@
   }, true);
 })();
 
+
+/* ---------------------------------------------------------------------------
+ * «Stile di vita e orari» (30/09, docs/lavoro/DA-FARE.md §26).
+ *
+ * Senza script ogni fascia e' un <select>; con lo script il <select> sta dietro alla casella, si sceglie il colore (Allenamento,
+ * Lavoro) e si tocca: la prima volta colora, la seconda svuota. Il nome di un giorno colora la colonna della griglia che si vede (o la
+ * svuota, se e' gia' tutta di quel colore); «Azzera» svuota la griglia che si vede. Il valore resta nel <select>, cioe' nel modulo: lo
+ * script non tiene stato suo.
+ *
+ * Toccare una settimana a mano in «Sempre uguali» toglie la durata scelta (il server la preferirebbe alle settimane); scegliere una
+ * durata manda il modulo, e il server accende le settimane che copre.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var form = document.querySelector('form[data-lifestyle]');
+  if (!form) {
+    return;
+  }
+  form.setAttribute('data-ls-ready', '');
+  form.querySelectorAll('[data-ls-brush], [data-ls-tools]').forEach(function (el) { el.hidden = false; });
+
+  function brush() {
+    var chosen = form.querySelector('input[name="pennello"]:checked');
+    return chosen ? chosen.value : 'A';
+  }
+
+  function paint(cell, value) {
+    var select = cell.querySelector('select');
+    select.value = value;
+    cell.classList.toggle('is-train', value === 'A');
+    cell.classList.toggle('is-work', value === 'L');
+  }
+
+  function visibleGrid() {
+    var turni = form.querySelector('#ls-mode-turni');
+    return form.querySelector('[data-ls-grid="' + (turni && turni.checked ? 'w' : 't') + '"]');
+  }
+
+  function visibleCells(grid) {
+    var night = form.querySelector('#ls-night').checked;
+    return Array.prototype.slice.call(grid.querySelectorAll(night ? '.ls-cell.ls-night' : '.ls-cell.ls-day'));
+  }
+
+  function refreshDots(grid) {
+    var cells = grid.querySelectorAll('.ls-cell');
+    grid.querySelectorAll('[data-ls-col]').forEach(function (head) {
+      var day = +head.getAttribute('data-ls-col');
+      var any = false;
+      cells.forEach(function (cell) {
+        var index = +cell.querySelector('select').name.slice(1);
+        if (Math.floor(index / 12) === day && cell.querySelector('select').value) {
+          any = true;
+        }
+      });
+      head.classList.toggle('has', any);
+    });
+  }
+
+  form.addEventListener('click', function (event) {
+    var cell = event.target.closest('.ls-cell');
+    if (cell) {
+      event.preventDefault();
+      var value = brush();
+      paint(cell, cell.querySelector('select').value === value ? '' : value);
+      refreshDots(cell.closest('.ls-grid'));
+      return;
+    }
+    var head = event.target.closest('[data-ls-col]');
+    if (head) {
+      var grid = head.closest('.ls-grid');
+      var day = +head.getAttribute('data-ls-col');
+      var column = visibleCells(grid).filter(function (c) {
+        return Math.floor(+c.querySelector('select').name.slice(1) / 12) === day;
+      });
+      var fill = brush();
+      var full = column.every(function (c) { return c.querySelector('select').value === fill; });
+      column.forEach(function (c) { paint(c, full ? '' : fill); });
+      refreshDots(grid);
+      return;
+    }
+    if (event.target.closest('[data-ls-clear]')) {
+      var shown = visibleGrid();
+      visibleCells(shown).forEach(function (c) { paint(c, ''); });
+      refreshDots(shown);
+    }
+  });
+
+  form.addEventListener('change', function (event) {
+    if (event.target.matches('[data-ls-week]')) {
+      var none = form.querySelector('.ls-span-none');
+      if (none) {
+        none.checked = true;
+      }
+    } else if (event.target.matches('[data-ls-span]')) {
+      form.requestSubmit();
+    }
+  });
+})();

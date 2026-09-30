@@ -2162,7 +2162,12 @@ implementereste il tutto»*), poi deciso: *«fai menu ora e salva il resto come 
 - **I turni che cambiano**: chi fa mattine, notti e pomeriggi che cambiano ogni settimana compila **fasce diverse, giorno per giorno e
   settimana per settimana** (*«come me»*).
 - **Ogni modifica a posteriori la valuta il coach**, che propone le modifiche al piano che ne seguono.
-- **Nel menu** «Stile di vita e orari» entra in «I miei piani» il giorno che la pagina esiste.
+- **Nel menu** «Stile di vita e orari» è in «I miei piani» dal 30/09.
+- **FATTA IL 30/09: LA PAGINA DEGLI ORARI** (`/orari`, DECISIONI 2026-09-30 (8)): la griglia, l'interruttore giorno/notte - *«un
+  selettore con pallino [...] bordo bianco, pallino bianco, interno accentato»*, la scritta della fascia scelta che si accende di
+  bianco, *«si cambiano ore cliccando il selettore»* -, i due colori, la settimana tipo con la durata, i turni settimana per settimana,
+  salvati (V126). **Resta**: la priorità degli obiettivi, il calendario scritto dal server che legge gli orari, e il coach che valuta le
+  modifiche.
 - **La base del disegno sono le catture mandate da Luca il 30/09** (*«usa queste come base»*): la carta «Disponibilità · Quando
   puoi allenarti?» con fasce, ore alla settimana e giorni, la griglia con l'ora d'inizio e di fine, un giorno che si seleziona tutto
   toccandone il nome, «Azzera»; sotto, «Ripeti · Su quali settimane?» con il mese, e in fondo «N fasce · N settimane» e il salva, senza
@@ -2223,7 +2228,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
 | **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b), lo storico con le attività (5), corpo e cibo (6) e check-up e coach (7) anche (26/09), il 7 corretto dopo le verifiche il 27/09 e su `main` (Luca, 27/09)**, poi storico e record (8), da `main`. Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
 | **§25** | **⚠ LA SEDUTA DI DOMANI, ADATTATA** | **la piramide di priorità nel codice, con le soglie di Davide e i dati che ci sono; il modello scrive solo il messaggio; una proposta da accettare, mai una modifica da sola. Dal prompt proposto da Luca il 30/09** | **le soglie di Davide** | **in lista (30/09), in evidenza** |
-| **§26** | **⚠ IL MASTER PLAN** | **priorità degli obiettivi scelta dall'atleta; griglia degli orari a fasce di due ore (allenamento e lavoro, giorno e notte); settimana tipo ripetuta o turni settimana per settimana; ogni modifica valutata dal coach; il calendario lo scrive il server, il modello spiega e propone. Assorbe §21 e §25** | **le regole di Davide; il via di Luca sul mock della griglia** | **in lista (30/09), in evidenza** |
+| **§26** | **⚠ IL MASTER PLAN** | **priorità degli obiettivi scelta dall'atleta; griglia degli orari a fasce di due ore (allenamento e lavoro, giorno e notte); settimana tipo ripetuta o turni settimana per settimana; ogni modifica valutata dal coach; il calendario lo scrive il server, il modello spiega e propone. Assorbe §21 e §25. La pagina degli orari è fatta (30/09)** | **le regole di Davide** | **in corso (30/09), in evidenza** |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

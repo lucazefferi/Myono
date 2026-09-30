@@ -17187,3 +17187,102 @@ h2.home-section-title {
 .home-section > .next-workout,
 .home-section > .condition-card { margin-inline: 0; }
 .home-section > :last-child { margin-bottom: 0; }
+
+/* ---------- «Stile di vita e orari» (30/09, docs/lavoro/DA-FARE.md §26) ----------
+
+   Il mock approvato da Luca: la griglia delle fasce di due ore, piatta e con il filo (le caselle non sono bottoni di metallo: sono una
+   griglia da colorare, come le colonne della settimana), piena e accesa dove e' colorata - rosa l'allenamento, celeste il lavoro, con
+   l'alone (*«colori accesi come nel mock»*). Il selettore giorno/notte e' una casella a forma di interruttore: bordo bianco, dentro
+   l'accento, pallino bianco, e la scritta della fascia scelta che si accende di bianco. Senza script ogni fascia e' un <select> visibile;
+   con lo script (data-ls-ready sul modulo) il <select> sta dietro alla casella e si colora toccando. Quale griglia e quali settimane si
+   vedono lo decide :has, sulle caselle del modulo: niente stato nello script. */
+.lifestyle .ls-card { padding: 20px 18px; margin-bottom: 14px; }
+.lifestyle .ls-eye { font-family: var(--cond); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent-text); margin: 0 0 6px; }
+.lifestyle .ls-h { font-size: 26px; line-height: 1.15; margin: 0 0 8px; }
+.lifestyle .ls-h2 { font-size: 21px; }
+.lifestyle .ls-sub { color: var(--mut); margin: 0 0 16px; font-size: 15px; }
+.lifestyle .ls-note { color: var(--mut); font-size: 14px; margin: 0 0 12px; }
+
+.lifestyle .ls-daynight { display: grid; grid-template-columns: minmax(0, 1fr) 50px minmax(0, 1fr); align-items: center; gap: 6px; margin-bottom: 10px; }
+.lifestyle .ls-dn { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 6px; border-radius: 999px;
+  white-space: nowrap; border: 1px solid var(--line-soft); color: var(--mut); font-family: var(--cond); font-size: 11px; letter-spacing: .3px;
+  text-transform: uppercase; opacity: .55; transition: opacity .2s, box-shadow .2s, border-color .2s, color .2s; }
+.lifestyle .ls-dn svg { width: 15px; height: 15px; flex: none; }
+@media (max-width: 374px) { .lifestyle .ls-dn { font-size: 10.5px; letter-spacing: 0; } }
+.lifestyle:has(#ls-night:not(:checked)) .ls-dn-day,
+.lifestyle:has(#ls-night:checked) .ls-dn-night { opacity: 1; color: #fff; border-color: #fff; background: rgba(255, 255, 255, .08);
+  box-shadow: 0 0 14px rgba(255, 255, 255, .35), inset 0 0 10px rgba(255, 255, 255, .08); text-shadow: 0 0 8px rgba(255, 255, 255, .5); }
+.lifestyle .ls-switch { position: relative; display: block; width: 50px; height: 30px; border-radius: 999px; border: 2px solid #fff; box-sizing: border-box;
+  background: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent); cursor: pointer; }
+.lifestyle .ls-switch::after { content: ""; position: absolute; inset: -9px -2px; }
+.lifestyle .ls-switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.lifestyle .ls-switch i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .45); transition: transform .22s cubic-bezier(.3, .7, .3, 1); pointer-events: none; }
+.lifestyle .ls-switch:has(input:checked) i { transform: translateX(20px); }
+.lifestyle .ls-switch:has(input:focus-visible) { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+
+.lifestyle .ls-brush, .lifestyle .ls-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.lifestyle .ls-brush[hidden] { display: none; }
+.lifestyle .ls-brush label, .lifestyle .ls-modes label { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+  white-space: nowrap; letter-spacing: .8px; padding-inline: 6px; }
+.lifestyle .ls-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.lifestyle .ls-dot.is-train { background: var(--accent); }
+.lifestyle .ls-dot.is-work { background: var(--accent-2); }
+.lifestyle .ls-editing { font-family: var(--cond); letter-spacing: 1.4px; text-transform: uppercase; font-size: 13px; color: var(--accent-2-text); margin: 4px 0 0; }
+
+.lifestyle .ls-grid { display: grid; grid-template-columns: 24px repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 14px; }
+.lifestyle button.ls-dh { all: unset; box-sizing: border-box; text-align: center; font-family: var(--cond); font-size: 12px; letter-spacing: .6px;
+  color: var(--mut); padding: 4px 0 10px; min-height: 34px; cursor: pointer; position: relative; }
+.lifestyle button.ls-dh.is-today { color: var(--accent-text); }
+.lifestyle button.ls-dh.has::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 5px; height: 5px; margin-left: -2.5px;
+  border-radius: 50%; background: var(--accent); }
+.lifestyle .ls-hh { font-size: 12px; color: var(--mut); padding-top: 2px; }
+.lifestyle .ls-cell { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px;
+  border: 1px solid var(--line-soft); color: #000; }
+/* Le caselle e l'interruttore sono <label> (senza script il <select> e la casella ci stanno dentro): la regola delle etichette dei moduli
+   dava loro 16 punti sopra e 8 sotto, e le righe della griglia erano alte 68 invece di 44 (misurato a 390, 30/09). */
+.lifestyle label.ls-cell, .lifestyle label.ls-switch { margin: 0; text-transform: none; letter-spacing: normal; }
+.lifestyle .ls-cell select { width: 100%; min-height: 44px; font-size: 16px; background: transparent; color: var(--ink); border: 0; }
+.lifestyle .ls-cell svg { display: none; width: 16px; height: 16px; }
+.lifestyle .ls-cell.is-train { background: var(--accent); border-color: transparent; box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); }
+.lifestyle .ls-cell.is-work { background: var(--accent-2); border-color: transparent; box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 40%, transparent); }
+.lifestyle [data-ls-ready] .ls-cell { cursor: pointer; }
+.lifestyle [data-ls-ready] .ls-cell select { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.lifestyle [data-ls-ready] .ls-cell.is-train svg, .lifestyle [data-ls-ready] .ls-cell.is-work svg { display: block; }
+.lifestyle:has(#ls-night:checked) .ls-day, .lifestyle:has(#ls-night:not(:checked)) .ls-night { display: none; }
+.lifestyle .ls-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; font-size: 13px; color: var(--mut); }
+.lifestyle .ls-foot[hidden] { display: none; }
+.lifestyle button.ls-clear { all: unset; font-family: var(--cond); letter-spacing: 3px; color: var(--accent-text); font-size: 13px; cursor: pointer;
+  min-height: 44px; display: flex; align-items: center; text-transform: uppercase; }
+
+.lifestyle .ls-spans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.lifestyle .ls-spans label { display: flex; align-items: center; justify-content: center; min-height: 44px; white-space: nowrap; letter-spacing: .6px; padding-inline: 4px; }
+.lifestyle .ls-span-none { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
+.lifestyle .ls-month { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 12px; }
+.lifestyle .ls-month b { font-family: var(--cond); font-size: 20px; letter-spacing: 1px; color: var(--accent-text); }
+.lifestyle .ls-step { width: 44px; height: 44px; }
+.lifestyle button.ls-step { all: unset; box-sizing: border-box; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+  font-size: 26px; color: var(--accent-text); cursor: pointer; }
+.lifestyle .ls-dnames { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-family: var(--cond); font-size: 12px;
+  letter-spacing: 1px; color: var(--mut); margin-bottom: 6px; }
+.lifestyle .ls-weeks { display: flex; flex-direction: column; gap: 6px; }
+.lifestyle .ls-week, .lifestyle button.ls-week { all: unset; box-sizing: border-box; position: relative; display: grid; grid-template-columns: repeat(7, 1fr);
+  min-height: 44px; align-items: center; text-align: center; border: 1px solid var(--line-soft); border-radius: 12px; cursor: pointer; font-size: 15px; color: var(--ink); }
+.lifestyle .ls-week input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.lifestyle .ls-week span { pointer-events: none; }
+.lifestyle .ls-week span.out { color: var(--mut); opacity: .55; }
+.lifestyle .ls-week span.today { display: inline-flex; width: 30px; height: 30px; margin: auto; align-items: center; justify-content: center;
+  border-radius: 8px; outline: 1.5px solid var(--accent-2); }
+.lifestyle .ls-week:has(input:checked), .lifestyle button.ls-week.is-on { background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 30%, transparent); }
+.lifestyle .ls-week:has(input:checked) span.out, .lifestyle button.ls-week.is-on span.out { opacity: .85; color: var(--ink); }
+.lifestyle button.ls-week.is-editing { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+.lifestyle .ls-week.is-past, .lifestyle button.ls-week.is-past { opacity: .4; cursor: default; }
+.lifestyle .ls-week:has(input:focus-visible) { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.lifestyle .ls-legend { display: flex; gap: 18px; margin-top: 14px; font-size: 13px; color: var(--mut); }
+.lifestyle .ls-legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; box-sizing: border-box; }
+.lifestyle .ls-leg-on::before { border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.lifestyle .ls-leg-today::before { border: 1.5px solid var(--accent-2); }
+.lifestyle .ls-leg-edit::before { border: 2px solid var(--accent-2); }
+.lifestyle:has(#ls-mode-tipo:checked) .ls-for-turni, .lifestyle:has(#ls-mode-turni:checked) .ls-for-tipo { display: none; }
+.lifestyle .ls-save { width: 100%; margin-bottom: 8px; }

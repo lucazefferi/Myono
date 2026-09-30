@@ -126,3 +126,4 @@ V122__four_palettes.sql -282389713
 V123__pink_is_back.sql 150972731
 V124__dark_palettes_only.sql 920867469
 V125__keep_it_for_next_time.sql 1885654311
+V126__lifestyle_and_hours.sql -1666220358

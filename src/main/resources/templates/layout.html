@@ -352,8 +352,8 @@
       «Calendario attivita'» (era «Attivita' programmate») porta allo storico degli allenamenti con una
       riga sua; «Impostazioni coach» alle note AI; «Profilo e i tuoi dati» a /privacy. Niente
       «Abbonamento»: i pagamenti sono un segnaposto e non si presentano come una cosa che funziona.
-      «Stile di vita e orari» entra in «I miei piani» il giorno che la pagina esiste (DA-FARE, il Master
-      Plan): una voce verso una pagina che non c'e' e' la prima bugia che SideMenuTest prende.
+      «Stile di vita e orari» e' in «I miei piani» dal 30/09, sotto il calendario: la griglia delle fasce e
+      le settimane in cui si ripete (DA-FARE §26, il Master Plan).
       «Programma una settimana» resta, per ora (Luca: «1 per ora resta»).
     */-->
     <a class="menu-top" th:href="@{/dashboard}"
@@ -365,12 +365,12 @@
     <!--/*
       ---------- i miei piani ----------
 
-      Quello che si decide e si prepara: il calendario, le gare e gli obiettivi, la settimana che scrive
+      Quello che si decide e si prepara: il calendario, gli orari dell'atleta, le gare e gli obiettivi, la settimana che scrive
       Hybrx, le discipline e le schede. Si apre anche sullo storico degli allenamenti, che da qui ha la
       porta: la riga «Storico allenamenti» sta nel calendario.
     */-->
     <details class="menu-group"
-             th:attr="open=${currentPath == '/planned' or currentPath == '/sessions' or currentPath == '/programma'
+             th:attr="open=${currentPath == '/planned' or currentPath == '/orari' or currentPath == '/sessions' or currentPath == '/programma'
                       or currentPath == '/programmazione' or currentPath == '/goals'
                       or currentPath == '/plans'} ? 'open' : null">
         <summary class="menu-top">
@@ -380,6 +380,9 @@
         <a th:href="@{/planned}"
            th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null"
            th:text="#{menu.scheduled}">Activity calendar</a>
+        <a th:href="@{/orari}"
+           th:attr="aria-current=${currentPath == '/orari'} ? 'page' : null"
+           th:text="#{menu.lifestyle}">Lifestyle and hours</a>
         <a th:href="@{/programma}"
            th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"
            th:text="#{programme.link}">Races, events and goals</a>

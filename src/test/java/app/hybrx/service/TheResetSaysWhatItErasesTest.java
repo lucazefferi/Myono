@@ -73,6 +73,8 @@ class TheResetSaysWhatItErasesTest {
             "user_disciplines", List.of("discipline", "disciplines"),
             "user_goals", List.of("obiettivi", "goals"),
             "user_photos", List.of("foto", "photo"),
+            "athlete_lifestyle", List.of("orari", "hours"),
+            "athlete_lifestyle_weeks", List.of("orari", "hours"),
             "provider_connections", List.of("servizi collegati", "connected services"));
 
     @Test

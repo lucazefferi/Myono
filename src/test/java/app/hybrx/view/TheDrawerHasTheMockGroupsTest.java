@@ -67,7 +67,7 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.keySet()).containsExactly("singole-0", "I miei piani", "Azioni rapide",
                 "Biometria e nutrizione", "Analisi e prestazioni", "Hybrx AI", "singole-5");
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
-        assertThat(groups.get("I miei piani")).containsExactly("/planned", "/programma", "/programmazione", "/goals",
+        assertThat(groups.get("I miei piani")).containsExactly("/planned", "/orari", "/programma", "/programmazione", "/goals",
                 "/plans#schede");
         assertThat(groups.get("Azioni rapide")).containsExactly("/plans#schede", "/plans#nuova", "/check-up");
         assertThat(groups.get("Biometria e nutrizione")).containsExactly("/diet", "/weight", "/storico/infortuni");
@@ -97,6 +97,7 @@ class TheDrawerHasTheMockGroupsTest {
     void theGroupOpensOnItsPages() {
         assertThat(openGroup(drawer("/plans"))).isEqualTo("I miei piani");
         assertThat(openGroup(drawer("/sessions"))).as("lo storico si apre dal calendario").isEqualTo("I miei piani");
+        assertThat(openGroup(drawer("/orari"))).isEqualTo("I miei piani");
         assertThat(openGroup(drawer("/check-up"))).isEqualTo("Azioni rapide");
         assertThat(openGroup(drawer("/storico/infortuni"))).isEqualTo("Biometria e nutrizione");
         assertThat(openGroup(drawer("/storico/record"))).isEqualTo("Analisi e prestazioni");

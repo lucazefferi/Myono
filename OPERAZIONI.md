@@ -1432,6 +1432,12 @@ and `workout_set_logs.added_during_session`. Metadata only on PostgreSQL 16, no 
 end-of-workout question «Li tieni nella scheda?» is gone, and with it every read of `workout_sessions.adoption_answered`: the column stays
 (the old container still maps it during the deploy) and can be dropped by a later migration, once this one is in production.
 
+**«Stile di vita e orari» (2026-09-30, V126).** Two new tables, empty at deploy: `athlete_lifestyle` (one row per athlete who saves the
+page: the mode and the typical week) and `athlete_lifestyle_weeks` (one row per week the typical week repeats on, or per shift week with
+its grid). A grid is 84 characters. Both go with the account (`ON DELETE CASCADE`) and stay on «ricomincia da capo», like the
+disciplines. Growth: at most 53 rows per athlete a year. Creating two empty tables takes milliseconds; nothing to do on Railway. The old
+container ignores them during the deploy.
+
 **The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
 the plugin manifest, and Health Connect never grants a permission an app does not declare, so every
 sleep read on Android failed silently — the page swallows a sleep failure on purpose, so that steps

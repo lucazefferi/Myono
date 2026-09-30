@@ -71,3 +71,5 @@ INSERT INTO macro_cycles (id, user_id, goal, race_on, started_on) VALUES ('{ID16
 INSERT INTO macro_cycle_feedback (id, cycle_id, week_number, adjustment, note) VALUES (gen_random_uuid(), '{ID16}', 1, 'LESS_VOLUME', 'spettatore');
 INSERT INTO plan_proposals (id, user_id, rationale) VALUES ('{ID17}', '{B}', 'spettatore');
 INSERT INTO plan_proposal_sessions (id, proposal_id, position, sport_type, planned_on, note) VALUES (gen_random_uuid(), '{ID17}', 1, 'RUN', current_date, 'spettatore');
+INSERT INTO athlete_lifestyle (user_id, mode, typical_grid) VALUES ('{A}', 'TIPO', repeat('A', 84));
+INSERT INTO athlete_lifestyle_weeks (user_id, week_start, grid) VALUES ('{A}', date_trunc('week', now())::date, repeat('L', 84));

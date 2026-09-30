@@ -135,7 +135,8 @@ class SaveFloatTest {
         // trappola in PlanProposalTest.
         int module = js.lastIndexOf("document.querySelector('.agenda-week')");
         assertThat(module).as("il modulo della settimana prenotata").isGreaterThan(0);
-        String block = js.substring(module);
+        // Fino alla fine del modulo, non del file: un modulo scritto dopo (gli orari, 30/09) puo' spedire il suo modulo.
+        String block = js.substring(module, js.indexOf("})();", module));
 
         assertThat(block)
                 .as("nessun invio al rilascio: era form.requestSubmit()")
