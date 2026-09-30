@@ -16690,19 +16690,25 @@ label.error-page-menu {
 .week-plan .next-planned-edit { display: inline-block; margin-top: 10px; }
 .week-plan > .next-planned-edit { margin-top: 8px; }
 
-/* LA FOTO: come #plan-card::before - a destra, alta quanto la carta chiusa e non di piu' (aperta la piega la carta
-   cresce di tutte le righe, e una foto «cover» si ingrandirebbe con lei), il nero che entra nel colore della carta
-   lungo quasi tutta la sua larghezza. Sempre scura, in tutti e due i temi: e' il nero della foto che dice cos'e'. */
+/* LA FOTO: come #plan-card::before - a destra, il nero che entra nel colore della carta lungo quasi tutta la sua larghezza.
+   Sempre scura, in tutti e due i temi: e' il nero della foto che dice cos'e'.
+   ALTA QUANTO LA CARTA CHIUSA, FISSA (Luca, 30/09: «le foto nelle card devono essere gia' allineate bene e quando espandi non
+   devono spostarsi in basso, abbassale leggermente verticalmente (6/8px) e lasciale cosi' anche quando si espande»). Era
+   `min(100%, 170px)`: chiusa la carta e' alta 91 e la foto 89, aperta la foto saliva a 170 e «cover» la ingrandiva e la
+   spostava. Ora 89 sempre (misurato a 360 e 390), e l'inquadratura di ogni foto (--foto-y, la sua altezza nel ritaglio) scende
+   di 7 punti - senza scendere oltre la cima della foto: dove era gia' in cima (la camminata) resta in cima, invece di lasciare
+   una striscia vuota sopra. */
 .week-plan[data-photo]::before {
   content: "";
   position: absolute;
   top: 0;
   right: 0;
   width: 68%;
-  height: min(100%, 170px);
+  height: 89px;
   z-index: -1;
   border-radius: 0 var(--r) 0 0;
   background: center right / cover no-repeat;
+  background-position: right min(calc(var(--foto-y, 50%) + 7px), 0px);
   -webkit-mask-image:
     linear-gradient(to right, transparent 0, rgba(0,0,0,.04) 8%, rgba(0,0,0,.12) 20%, rgba(0,0,0,.26) 33%, rgba(0,0,0,.45) 47%, rgba(0,0,0,.66) 61%, rgba(0,0,0,.86) 77%, #000 92%),
     linear-gradient(to bottom, #000 65%, transparent);
@@ -16732,14 +16738,14 @@ label.error-page-menu {
 :root[data-theme="light"] .week-plan[data-photo] .next-planned-eyebrow {
   color: color-mix(in srgb, var(--accent-text) 60%, #fff);
 }
-.week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-oggi.webp'); background-position: right 22%; }
+.week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-oggi.webp'); --foto-y: 22%; }
 .week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-oggi.webp'); }
-.week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-oggi.webp'); background-position: right 6%; }
+.week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-oggi.webp'); --foto-y: 6%; }
 .week-plan[data-photo="gym"]::before { background-image: url('/img/home/schede-palestra.webp'); }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-oggi.webp'); }
 .week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-oggi.webp'); }
 /* «Dettagli alimentazione» sulla home (30/09): la padella, preparata da foto-oggi.py come le foto degli sport. */
-.week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-oggi.webp'); background-position: right 45%; }
+.week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-oggi.webp'); --foto-y: 45%; }
 /* Dentro la piega i pasti e le due righe stanno sul filo della carta: la carta ha gia' il suo margine, e con quello dei pasti
    (18) il nome dei sette giorni si tagliava a 390 («I 7 giorni ...»). Le righe una sotto l'altra, con lo stacco delle righe. */
 .nutrition-details .nutrition-meals { padding: 4px 0 0; }

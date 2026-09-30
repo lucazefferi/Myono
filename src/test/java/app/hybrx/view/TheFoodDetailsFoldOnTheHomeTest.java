@@ -40,4 +40,21 @@ class TheFoodDetailsFoldOnTheHomeTest {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
         assertThat(css).contains(".week-plan[data-photo=\"food\"]::before { background-image: url('/img/home/alimentazione-oggi.webp');");
     }
+
+    /**
+     * <b>Aprendo, la foto non si muove</b> (Luca, 30/09: <i>«quando espandi non devono spostarsi in basso, abbassale leggermente
+     * verticalmente (6/8px) e lasciale cosi' anche quando si espande»</i>). Era alta quanto la carta fino a 170 punti, e «cover» la
+     * ingrandiva e la spostava con la carta aperta. Misurata in Chromium: carta chiusa 91, foto 89; aperta, la foto resta 89 e nello
+     * stesso posto, in tutte e quattro le carte.
+     */
+    @Test
+    @DisplayName("la foto delle carte e' alta 89 sempre, e scende di 7 punti senza scoprire la cima")
+    void thePhotoStaysPut() throws Exception {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        String rule = css.substring(css.indexOf(".week-plan[data-photo]::before {"));
+        rule = rule.substring(0, rule.indexOf('}'));
+        assertThat(rule).contains("height: 89px;").doesNotContain("100%, 170px")
+                .contains("background-position: right min(calc(var(--foto-y, 50%) + 7px), 0px);");
+    }
 }

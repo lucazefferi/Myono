@@ -25272,3 +25272,9 @@ aprono (i sette giorni, gli obiettivi, la correzione di un pasto) stanno fuori d
 **Non fatto, apposta:** su `/diet` le tre cose restano aperte: lì sono la pagina, non un dettaglio. La carta si apre chiusa sempre, anche
 dopo aver registrato un pasto (la frase del coach sul piatto sta nella piega di «Registra un pasto», non qui). Visto in Chromium a 390,
 chiusa e aperta; nel tema chiaro la carta resta scura, come quelle degli allenamenti.
+
+**E la foto delle carte non si muove aprendo** (Luca, sul telefono, con «Palestra» e «Dettagli alimentazione» chiuse e aperte: *«le foto
+nelle card devono essere già allineate bene e quando espandi non devono spostarsi in basso, abbassale leggermente verticalmente (6/8px) e
+lasciale così anche quando si espande»*). Vale per tutte le carte con la foto (le sedute di oggi e questa). Era alta quanto la carta fino a
+170 punti: aperta, «cover» la ingrandiva e la spostava. Ora è alta 89 sempre - la carta chiusa è 91, misurata a 360 e 390 - e ogni
+inquadratura scende di 7 punti; dove era già in cima (la camminata) resta in cima, invece di lasciare una striscia vuota sopra.
