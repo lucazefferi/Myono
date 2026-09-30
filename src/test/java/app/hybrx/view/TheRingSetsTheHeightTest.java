@@ -84,7 +84,10 @@ class TheRingSetsTheHeightTest {
                 .as("il testo passa come testo").doesNotContain("innerHTML");
         String css = css();
         String rule = css.substring(css.indexOf(".fumetto {"), css.indexOf("}", css.indexOf(".fumetto {")));
-        assertThat(rule).contains("position: absolute;").contains("pointer-events: none;").contains("background: var(--surface);");
+        assertThat(rule).contains("position: absolute;").contains("pointer-events: none;").contains("background: var(--accent);")
+                .contains("color: #000;");
+        assertThat(css).as("sul viola pieno il nero fa 3,3 a 1: il fondo si schiarisce")
+                .contains(":root[data-accent=\"chrome\"] .fumetto { background: color-mix(in srgb, var(--accent) 55%, white); }");
         assertThat(css).contains(".condition-card .readiness > .readiness-left,\n.condition-card .readiness > .condition-numbers { flex: 1 1 50%; }");
     }
 

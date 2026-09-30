@@ -7348,23 +7348,28 @@ body { overflow-x: clip; }
    sotto la «?», largo quanto la carta che la porta. Figlio di <body> perche' nessuna carta lo tagli (tante hanno overflow: hidden per
    la foto o il bagliore) e nessuna tessera accanto ci passi sopra (ognuna e' un contesto d'impilamento suo): provato prima dentro
    la piega, e nell'alimentazione il fumetto restava largo quanto la sua colonna, con le tessere dei macro disegnate sopra.
-   Senza script la «?» resta la piega di sempre, nel flusso. */
+   Senza script la «?» resta la piega di sempre, nel flusso. Il fumetto e' sull'accento, con il testo nero (Luca, 30/09: «fumetti tooltip
+   sfondo accentato e testo nero»): nero e non --on-accent, che e' quasi nero ma cambia con la palette. */
 .fumetto {
   position: absolute;
   z-index: 90;
   margin: 0;
   padding: 10px 12px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 12px;
-  background: var(--surface);
+  background: var(--accent);
   box-shadow: var(--shadow-card);
-  color: var(--mut);
+  color: #000;
   font-size: 13px;
+  font-weight: 500;
   line-height: 1.5;
   text-align: left;
   pointer-events: none;
 }
 .fumetto[hidden] { display: none; }
+/* Sul viola pieno il nero fa 3,3 a 1, poco per un paragrafo: il fondo si schiarisce verso il bianco come le cifre viola (--accent-ink
+   nel tema scuro), resta viola, e il nero sale a circa 8 a 1. Scritto e non preso da --accent-ink, che nel tema chiaro si scurisce. */
+:root[data-accent="chrome"] .fumetto { background: color-mix(in srgb, var(--accent) 55%, white); }
 .explain.has-fumetto .explain-mark { border-color: var(--accent-line); color: var(--accent-text); }
 
 /* The readiness state: a summary with a body like every other explainer. Never a flex item sized to

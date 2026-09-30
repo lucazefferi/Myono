@@ -25190,3 +25190,8 @@ Ora «Bruciate in allenamento» dice che conta solo gli allenamenti, cos'è il n
 e cosa vuol dire «nostra stima»; «Questa settimana» dice da dove viene il 100%, con un esempio (1 su 3 fa 33%), cosa succede con più sport e
 quando si riparte; la versione senza obiettivi dice cosa confronta e come passare all'altra. Controllate sul codice (`DailyEnergy`,
 `DashboardSummary.PlannedWeek.ratio`), non riscritte a memoria. Le altre «?» erano già frasi intere, e restano come sono.
+
+**E il fumetto è sull'accento, con il testo nero** (Luca: *«fumetti tooltip sfondo accentato e testo nero»*). Prima aveva la faccia della
+carta, con il bordo e il testo grigio. Nel viola (la palette `chrome`) il nero sull'accento pieno fa 3,3 a 1, poco per un paragrafo: lì il
+fondo si schiarisce verso il bianco, come le cifre viola, resta viola e il nero sale a circa 8 a 1. Verde, arancio e tiffany restano pieni.
+Visto in Chromium nelle quattro palette.
