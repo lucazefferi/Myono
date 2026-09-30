@@ -27,7 +27,7 @@ class TheColoursAreLitTest {
     @DisplayName("l'onda del saluto e' fatta dei colori pieni della sua tavolozza, senza grigi")
     void theWaveWearsThePalette() throws Exception {
         for (String palette : List.of("pink", "atomic", "chrome", "neon", "tiffany")) {
-            String svg = Files.readString(Path.of("src/main/resources/static/img/home/saluto-onda-" + palette + ".svg"));
+            String svg = Files.readString(Path.of("src/main/resources/static/img/home/saluto-onda-" + palette + "-accesa.svg"));
             Matcher declared = DECLARED.matcher(svg);
             assertThat(declared.find()).as(palette).isTrue();
             Matcher stop = STOP.matcher(svg);

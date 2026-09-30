@@ -348,7 +348,8 @@
 
       I CINQUE GRUPPI DI LUCA (30/09), con i nomi scritti da lui: «I miei piani», «Azioni rapide»,
       «Biometria e nutrizione», «Analisi e prestazioni», «Hybrx AI»; in fondo, piu' piccole, le voci di
-      sistema. Tre voci si fondono con la pagina che le contiene, e la loro porta si sposta dentro:
+      sistema. La sera un sesto, «Programmazione», sotto «I miei piani»: il calendario, gli orari e la
+      settimana che scrive Hybrx. Tre voci si fondono con la pagina che le contiene, e la loro porta si sposta dentro:
       «Calendario attivita'» (era «Attivita' programmate») porta allo storico degli allenamenti con una
       riga sua; «Impostazioni coach» alle note AI; «Profilo e i tuoi dati» a /privacy. Niente
       «Abbonamento»: i pagamenti sono un segnaposto e non si presentano come una cosa che funziona.
@@ -365,17 +366,36 @@
     <!--/*
       ---------- i miei piani ----------
 
-      Quello che si decide e si prepara: il calendario, gli orari dell'atleta, le gare e gli obiettivi, la settimana che scrive
-      Hybrx, le discipline e le schede. Si apre anche sullo storico degli allenamenti, che da qui ha la
-      porta: la riga «Storico allenamenti» sta nel calendario.
+      Quello che si decide e si prepara: le gare e gli obiettivi, le discipline e le schede. Il calendario, gli orari e la settimana
+      che scrive Hybrx sono nel gruppo sotto, «Programmazione» (Luca, 30/09 sera).
     */-->
     <details class="menu-group"
-             th:attr="open=${currentPath == '/planned' or currentPath == '/orari' or currentPath == '/sessions' or currentPath == '/programma'
-                      or currentPath == '/programmazione' or currentPath == '/goals'
-                      or currentPath == '/plans'} ? 'open' : null">
+             th:attr="open=${currentPath == '/programma' or currentPath == '/goals' or currentPath == '/plans'} ? 'open' : null">
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('compass')}"></span>
+            <span class="menu-label" th:text="#{menu.group.plans}">My plans</span>
+        </summary>
+        <a th:href="@{/programma}"
+           th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"
+           th:text="#{programme.link}">Races, events and goals</a>
+        <a th:href="@{/goals}"
+           th:attr="aria-current=${currentPath == '/goals'} ? 'page' : null"
+           th:text="#{menu.goals}">Disciplines</a>
+        <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.mine}">Your schedules</a>
+    </details>
+
+    <!--/*
+      ---------- programmazione ----------
+
+      Quando ci si allena: il calendario (con lo storico degli allenamenti dentro, per questo il gruppo si apre anche su /sessions),
+      gli orari dell'atleta, e la settimana che scrive Hybrx. Chiesto da Luca il 30/09 sera, sottolineando le tre voci.
+    */-->
+    <details class="menu-group"
+             th:attr="open=${currentPath == '/planned' or currentPath == '/orari' or currentPath == '/sessions'
+                      or currentPath == '/programmazione'} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
-            <span class="menu-label" th:text="#{menu.group.plans}">My plans</span>
+            <span class="menu-label" th:text="#{menu.group.schedule}">Scheduling</span>
         </summary>
         <a th:href="@{/planned}"
            th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null"
@@ -383,16 +403,9 @@
         <a th:href="@{/orari}"
            th:attr="aria-current=${currentPath == '/orari'} ? 'page' : null"
            th:text="#{menu.lifestyle}">Lifestyle and hours</a>
-        <a th:href="@{/programma}"
-           th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"
-           th:text="#{programme.link}">Races, events and goals</a>
         <a th:href="@{/programmazione}"
            th:attr="aria-current=${currentPath == '/programmazione'} ? 'page' : null"
            th:text="#{weekly.link}">Plan a week</a>
-        <a th:href="@{/goals}"
-           th:attr="aria-current=${currentPath == '/goals'} ? 'page' : null"
-           th:text="#{menu.goals}">Disciplines</a>
-        <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.mine}">Your schedules</a>
     </details>
 
     <!--/* Le tre cose che si fanno adesso, e non si consultano: iniziare, creare, il check-up. */-->

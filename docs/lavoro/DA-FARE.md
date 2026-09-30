@@ -2197,11 +2197,23 @@ alle sedute già in calendario quando una settimana tipo nuova le contraddice.
 **Se non si fa.** Il calendario resta scritto a mano o dal coach giorno per giorno, senza sapere quando l'atleta lavora: una seduta
 proposta durante un turno di notte continua a essere possibile, e nessuno lo dice.
 
+## 27. L'impronta del contenuto anche per le immagini
+
+**Cos'è.** CSS e JavaScript arrivano con l'impronta del contenuto nell'indirizzo, le immagini di `/img` no, e tutto si tiene in cache un
+anno: un'immagine ridisegnata con lo stesso nome non arriva ai telefoni che l'hanno già (30/09, l'onda del saluto: DECISIONI 2026-09-30
+(13)). Oggi la regola è a mano, «un'immagine che cambia, cambia nome» (`src/main/resources/static/CLAUDE.md`).
+
+**Come si farebbe.** Aggiungere `/img/**` a `spring.web.resources.chain.strategy.content.paths`, e verificare con l'applicazione avviata
+che il foglio di stile arrivi con gli `url('/img/...')` riscritti con l'impronta - anche quelli dentro alle variabili, come
+`--greeting-wave` - e che le immagini chiamate dallo script o dai template senza `@{}` si carichino ancora.
+
+**Se non si fa.** Si continua con la regola a mano; chi la dimentica rivede il difetto del 30/09.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quelle del 25/09 dalla §18 alla §23, la §24 del 29/09, la §25 e la §26 del 30/09.
+ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quelle del 25/09 dalla §18 alla §23, la §24 del 29/09, la §25, la §26 e la §27 del 30/09.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -2230,6 +2242,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b), lo storico con le attività (5), corpo e cibo (6) e check-up e coach (7) anche (26/09), il 7 corretto dopo le verifiche il 27/09 e su `main` (Luca, 27/09)**, poi storico e record (8), da `main`. Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
 | **§25** | **⚠ LA SEDUTA DI DOMANI, ADATTATA** | **la piramide di priorità nel codice, con le soglie di Davide e i dati che ci sono; il modello scrive solo il messaggio; una proposta da accettare, mai una modifica da sola. Dal prompt proposto da Luca il 30/09** | **le soglie di Davide** | **in lista (30/09), in evidenza** |
 | **§26** | **⚠ IL MASTER PLAN** | **priorità degli obiettivi scelta dall'atleta; griglia degli orari a fasce di due ore (allenamento e lavoro, giorno e notte); settimana tipo ripetuta o turni settimana per settimana; ogni modifica valutata dal coach; il calendario lo scrive il server, il modello spiega e propone. Assorbe §21 e §25. La pagina degli orari è fatta (30/09)** | **le regole di Davide** | **in corso (30/09), in evidenza** |
+| **§27** | L'impronta del contenuto per le immagini | `/img/**` fra i percorsi versionati, da verificare con l'applicazione avviata; oggi un'immagine che cambia, cambia nome | — | in lista (30/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

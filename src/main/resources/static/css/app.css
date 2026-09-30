@@ -405,7 +405,7 @@
     sola.
   */
   --accent-base: #ff009f;
-  --greeting-wave: url('/img/home/saluto-onda-pink.svg');
+  --greeting-wave: url('/img/home/saluto-onda-pink-accesa.svg');
   --accent: var(--accent-base);
 
   /*
@@ -887,7 +887,7 @@
 :root[data-accent="atomic"],
 :root:has(.accent-pick[value="atomic"]:checked) {
   --accent-base: #ff5c23;
-  --greeting-wave: url('/img/home/saluto-onda-atomic.svg');
+  --greeting-wave: url('/img/home/saluto-onda-atomic-accesa.svg');
   --accent-2: #c8f3ff;
   --bg: #0d0e15;
   --surface: #1a1c27;
@@ -900,7 +900,7 @@
 :root[data-accent="chrome"],
 :root:has(.accent-pick[value="chrome"]:checked) {
   --accent-base: #5f2cff;
-  --greeting-wave: url('/img/home/saluto-onda-chrome.svg');
+  --greeting-wave: url('/img/home/saluto-onda-chrome-accesa.svg');
   --accent-2: #dff6ff;
   --bg: #0b0a14;
   --surface: #1a1929;
@@ -916,7 +916,7 @@
 :root[data-accent="neon"],
 :root:has(.accent-pick[value="neon"]:checked) {
   --accent-base: #39ff14;
-  --greeting-wave: url('/img/home/saluto-onda-neon.svg');
+  --greeting-wave: url('/img/home/saluto-onda-neon-accesa.svg');
   --accent-2: #2d7bff;
   --bg: #070d0b;
   --surface: #131d18;
@@ -930,7 +930,7 @@
 :root[data-accent="tiffany"],
 :root:has(.accent-pick[value="tiffany"]:checked) {
   --accent-base: #14c8bf;
-  --greeting-wave: url('/img/home/saluto-onda-tiffany.svg');
+  --greeting-wave: url('/img/home/saluto-onda-tiffany-accesa.svg');
   --accent-2: #ff8a7a;
   --bg: #071316;
   --surface: #11242a;
@@ -17234,8 +17234,18 @@ h2.home-section-title {
 
 /* Un po' piu' stretta della carta, con aria ai lati (Luca, 30/09): sulle caselle il dito colora trascinando (touch-action: none), e
    per scorrere la pagina si tocca fuori dalla griglia - ai lati, sulle ore, sui giorni. */
-.lifestyle .ls-grid { display: grid; grid-template-columns: 24px repeat(7, minmax(0, 1fr)); gap: 5px; margin: 14px 14px 0; }
-.lifestyle [data-ls-ready] .ls-cell { touch-action: none; -webkit-user-select: none; user-select: none; }
+/* LA ZONA DEL DITO HA UN BORDO (Luca, 30/09 sera): un filo nel colore di dettaglio attorno alla griglia intera - i giorni, le ore, le
+   caselle -, e dentro al filo il dito colora e la pagina non scorre (touch-action: none su tutta la griglia, con lo script); fuori
+   scorre. Sopra «DOM», nell'ultima colonna, il segno del tocco, ruotato di 40 gradi in senso antiorario. */
+.lifestyle .ls-grid { display: grid; grid-template-columns: 24px repeat(7, minmax(0, 1fr)); gap: 5px; margin: 14px 8px 0; padding: 8px 10px 14px 6px;
+  border: 1.5px solid var(--accent-2); border-radius: 16px; box-shadow: 0 0 12px color-mix(in srgb, var(--accent-2) 22%, transparent); }
+/* Fuori dal bordo, sulla riga di «Settimana …», centrata sulla colonna di domenica: la colonna e' (larghezza - 16 di margine interno -
+   24 delle ore - 30 dei vuoti) / 7, e il centro sta a 10 + meta' colonna dal bordo destro. Assoluta, cosi' non allunga la griglia. */
+.lifestyle .ls-grid { position: relative; }
+.lifestyle .ls-touch-ico { position: absolute; top: -44px; right: calc(10px + (100% - 70px) / 14 - 16px); width: 32px; height: 38px;
+  color: var(--accent-2-text); transform: rotate(-40deg); pointer-events: none; }
+.lifestyle [data-ls-ready] .ls-grid { touch-action: none; }
+.lifestyle [data-ls-ready] .ls-cell { -webkit-user-select: none; user-select: none; }
 .lifestyle button.ls-dh { all: unset; box-sizing: border-box; text-align: center; font-family: var(--cond); font-size: 12px; letter-spacing: .6px;
   color: var(--mut); padding: 4px 0 10px; min-height: 34px; cursor: pointer; position: relative; }
 .lifestyle button.ls-dh.is-today { color: var(--accent-text); }

@@ -385,7 +385,7 @@ class TheHomeHoldsTheMonitorTest {
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         for (String palette : new String[] {"pink", "atomic", "chrome", "neon", "tiffany"}) {
-            java.nio.file.Path image = java.nio.file.Path.of("src/main/resources/static/img/home/saluto-onda-" + palette + ".svg");
+            java.nio.file.Path image = java.nio.file.Path.of("src/main/resources/static/img/home/saluto-onda-" + palette + "-accesa.svg");
             assertThat(image).exists();
             String svg = java.nio.file.Files.readString(image);
             assertThat(java.nio.file.Files.size(image)).as("uno sfondo pesa poco").isLessThan(4_000);
@@ -394,7 +394,7 @@ class TheHomeHoldsTheMonitorTest {
                 assertThat(comment).as("commento di %s: niente '--' dentro", palette).doesNotContain("--");
             }
             assertThat(css).as("la tavolozza %s sceglie il suo file", palette)
-                    .contains("--greeting-wave: url('/img/home/saluto-onda-" + palette + ".svg');");
+                    .contains("--greeting-wave: url('/img/home/saluto-onda-" + palette + "-accesa.svg');");
         }
         assertThat(css).contains("background: var(--greeting-wave) right bottom / auto 100% no-repeat;")
                 .doesNotContain("saluto-onda-principale").doesNotContain("page-top-wave");

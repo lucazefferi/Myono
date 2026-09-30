@@ -261,6 +261,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-30 (10) — Gli orari si colorano trascinando il dito, il salva sta fermo in alto, e le caselle senza spunte
 - 2026-09-30 (11) — Gli orari: una griglia per settimana, le settimane salvate cerchiate di bianco e che si aprono con i loro blocchi
 - 2026-09-30 (12) — Le ore della griglia stanno sulle linee fra i blocchi
+- 2026-09-30 (13) — «Programmazione» nel menu, il bordo e il segno del tocco sulla griglia, e l'onda che il telefono teneva in cache
 
 ### Interfaccia e marchio
 
@@ -25435,3 +25436,29 @@ senza ripeterlo»*. Prima l'ora stava accanto al blocco, in alto: si leggeva l'i
 **Ora** ogni ora sta sulla linea fra due file: 8 sul bordo alto della prima, 10 fra la prima e la seconda, e così fino a 22 sotto l'ultima
 (di notte da 22 a 8). L'ora di fine ha una fila sua, alta zero. Misurato in Chromium a 390: il centro di ogni numero cade sulla linea,
 scarto 0,0 punti, nelle due griglie.
+
+## 2026-09-30 (13) — «Programmazione» nel menu, il bordo e il segno del tocco sulla griglia, e l'onda che il telefono teneva in cache
+
+Luca, dal telefono: *«nuova voce nel menu "programmazione" in cui vanno le voci sottolineate»* (Calendario attività, Stile di vita e
+orari, Programma una settimana); *«metti un bordino color dettaglio attorno alla zona dove è attivo il trascinamento del touch e una
+piccola icona del touch color dettaglio sopra la scritta dom, ruotala di 40 gradi antiorario»*; *«verifica perché i colori in home sono
+ancora spenti e non accesi come nella sezione orari»*.
+
+**Il menu.** Un gruppo nuovo, «Programmazione» (icona del calendario), sotto «I miei piani», con le tre voci; «I miei piani» tiene gare
+ed eventi, discipline e schede, con l'icona della bussola. Lo storico degli allenamenti, che si apre dal calendario, apre
+«Programmazione».
+
+**La griglia.** Un filo nel colore di dettaglio attorno alla griglia intera - giorni, ore, caselle -: dentro il dito colora e la pagina
+non scorre (`touch-action: none` su tutta la griglia, con lo script), fuori scorre. Il segno del tocco sta fuori dal filo, sulla riga di
+«Settimana …», centrato sulla colonna di domenica (misurato: 319,4 contro 319,8) e ruotato di 40 gradi antiorari; disegnato in SVG come
+quello mandato da Luca, i cerchi concentrici, l'arco con i due pallini, il dito e la mano.
+
+**Perché la home era ancora spenta.** Non il foglio di stile: l'anello misurato sulla cattura è quello nuovo (la parte bassa viola pieno,
+#a820f0, prima #9090f8). L'onda sì: sulla cattura è ancora il magenta scuro del file vecchio (#902078). Le immagini di `/img` non hanno
+l'impronta del contenuto nell'indirizzo, come CSS e JavaScript, e stanno in cache un anno: il file ridisegnato aveva lo stesso nome, e il
+telefono non l'ha chiesto. Ora si chiamano `saluto-onda-<tavolozza>-accesa.svg`, e la regola è in `src/main/resources/static/CLAUDE.md`:
+un'immagine che cambia, cambia nome.
+
+**Non fatto, apposta:** l'impronta del contenuto anche per `/img` (una riga in `application.properties`) risolverebbe la cosa per sempre,
+ma dipende dalla riscrittura degli `url()` dentro al foglio di stile, che qui non si può provare senza l'applicazione avviata: un'onda che
+non si carica in produzione sarebbe peggio di una vecchia. Resta in DA-FARE.

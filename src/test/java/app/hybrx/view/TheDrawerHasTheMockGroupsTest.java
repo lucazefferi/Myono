@@ -64,16 +64,17 @@ class TheDrawerHasTheMockGroupsTest {
     void theGroups() {
         Map<String, List<String>> groups = groups(drawer("/dashboard"));
 
-        assertThat(groups.keySet()).containsExactly("singole-0", "I miei piani", "Azioni rapide",
-                "Biometria e nutrizione", "Analisi e prestazioni", "Hybrx AI", "singole-5");
+        assertThat(groups.keySet()).containsExactly("singole-0", "I miei piani", "Programmazione", "Azioni rapide",
+                "Biometria e nutrizione", "Analisi e prestazioni", "Hybrx AI", "singole-6");
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
-        assertThat(groups.get("I miei piani")).containsExactly("/planned", "/orari", "/programma", "/programmazione", "/goals",
-                "/plans#schede");
+        assertThat(groups.get("I miei piani")).containsExactly("/programma", "/goals", "/plans#schede");
+        assertThat(groups.get("Programmazione")).as("Luca, 30/09 sera: il calendario, gli orari, la settimana")
+                .containsExactly("/planned", "/orari", "/programmazione");
         assertThat(groups.get("Azioni rapide")).containsExactly("/plans#schede", "/plans#nuova", "/check-up");
         assertThat(groups.get("Biometria e nutrizione")).containsExactly("/diet", "/weight", "/storico/infortuni");
         assertThat(groups.get("Analisi e prestazioni")).containsExactly("/storico/gare", "/storico/record");
         assertThat(groups.get("Hybrx AI")).containsExactly("/coach", "/chat");
-        assertThat(groups.get("singole-5")).as("le voci di sistema, in fondo")
+        assertThat(groups.get("singole-6")).as("le voci di sistema, in fondo")
                 .containsExactly("/connections", "/profile", "/import");
         assertThat(drawer("/dashboard")).as("niente «Abbonamento»: i pagamenti sono un segnaposto")
                 .doesNotContainIgnoringCase("abbonamento");
@@ -96,8 +97,8 @@ class TheDrawerHasTheMockGroupsTest {
     @DisplayName("un gruppo si apre da solo sulle sue pagine, anche su quelle che hanno la porta dentro a un'altra")
     void theGroupOpensOnItsPages() {
         assertThat(openGroup(drawer("/plans"))).isEqualTo("I miei piani");
-        assertThat(openGroup(drawer("/sessions"))).as("lo storico si apre dal calendario").isEqualTo("I miei piani");
-        assertThat(openGroup(drawer("/orari"))).isEqualTo("I miei piani");
+        assertThat(openGroup(drawer("/sessions"))).as("lo storico si apre dal calendario").isEqualTo("Programmazione");
+        assertThat(openGroup(drawer("/orari"))).isEqualTo("Programmazione");
         assertThat(openGroup(drawer("/check-up"))).isEqualTo("Azioni rapide");
         assertThat(openGroup(drawer("/storico/infortuni"))).isEqualTo("Biometria e nutrizione");
         assertThat(openGroup(drawer("/storico/record"))).isEqualTo("Analisi e prestazioni");

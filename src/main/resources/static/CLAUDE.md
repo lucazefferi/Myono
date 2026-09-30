@@ -211,3 +211,9 @@ due sfocature per fotogramma per due secondi e mezzo; l'alone sta su un `<svg>` 
 opacita' e `scale` (`TheRingDrawsWithoutItsGlowTest`). **E la misura giusta**: `Paint` sul thread
 principale non vede la GPU; una sfocatura di sfondo si vede solo con le categorie `cc,viz,gpu` e il
 tempo di `Display::DrawAndSwap` per fotogramma. La prima traccia diceva «nessuna differenza».
+
+**Un'immagine in `/img` che cambia, cambia nome.** CSS e JavaScript portano l'impronta del contenuto nell'indirizzo
+(`spring.web.resources.chain.strategy.content.paths=/css/**,/js/**,/vendor/**`), le immagini no, e tutte si tengono in cache un anno
+(`cachecontrol.max-age=365d`). Il 30/09 l'onda della carta del saluto è stata ridisegnata con i colori accesi, è andata in produzione, e
+sul telefono di Luca restava quella vecchia: stesso nome, il telefono non l'ha richiesta. Quindi un file ridisegnato prende un nome
+nuovo (`saluto-onda-pink-accesa.svg`) e il foglio di stile punta al nuovo; il vecchio si toglie.

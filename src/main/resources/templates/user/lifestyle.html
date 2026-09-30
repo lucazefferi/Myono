@@ -70,6 +70,18 @@
 
             <th:block th:with="g='w', grid=${ls.grid()}">
             <div class="ls-grid" data-ls-grid="w">
+                <!--/* Il segno del tocco, sopra «DOM» e nel colore di dettaglio: dentro al bordo il dito colora, fuori scorre (Luca, 30/09
+                     sera, con il disegno di una mano che tocca: «ruotala di 40 gradi in senso antiorario», i pallini dei cerchi in
+                     colonna e la mano obliqua). */-->
+                <svg class="ls-touch-ico" viewBox="0 0 48 58" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                     stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.6 2.4A17 17 0 0 0 9.8 29.6"/><circle cx="8.2" cy="32.2" r="2.8"/>
+                    <circle cx="27" cy="2.2" r="1.2" fill="currentColor" stroke="none"/>
+                    <circle cx="36" cy="6.4" r="2.8"/><path d="M38 9A17 17 0 0 1 38.4 30"/>
+                    <path d="M16.6 26.4A10 10 0 1 1 31.4 26.4"/><circle cx="24" cy="19" r="4.4"/>
+                    <path d="M21.2 47V24.6a2.8 2.8 0 0 1 5.6 0V37m0-3.4a2.7 2.7 0 0 1 5.4 0V38m0-3.2a2.7 2.7 0 0 1 5.4 0V44c0 6-3.8 11-9.6 11
+                             h-2.6c-2.8 0-4.8-1.2-6.4-3.6l-5.6-8.8a2.6 2.6 0 0 1 4.2-3l3.8 4.6"/>
+                </svg>
                 <span></span>
                 <button type="button" class="ls-dh" th:each="d : ${#numbers.sequence(0, 6)}"
                         th:classappend="${(d == todayCol ? 'is-today ' : '') + (grid.dayHasAny(d) ? 'has' : '')}"
