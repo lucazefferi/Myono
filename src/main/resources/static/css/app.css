@@ -17232,7 +17232,10 @@ h2.home-section-title {
 .lifestyle .ls-dot.is-work { background: var(--accent-2); }
 .lifestyle .ls-editing { font-family: var(--cond); letter-spacing: 1.4px; text-transform: uppercase; font-size: 13px; color: var(--accent-2-text); margin: 4px 0 0; }
 
-.lifestyle .ls-grid { display: grid; grid-template-columns: 24px repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 14px; }
+/* Un po' piu' stretta della carta, con aria ai lati (Luca, 30/09): sulle caselle il dito colora trascinando (touch-action: none), e
+   per scorrere la pagina si tocca fuori dalla griglia - ai lati, sulle ore, sui giorni. */
+.lifestyle .ls-grid { display: grid; grid-template-columns: 24px repeat(7, minmax(0, 1fr)); gap: 5px; margin: 14px 14px 0; }
+.lifestyle [data-ls-ready] .ls-cell { touch-action: none; -webkit-user-select: none; user-select: none; }
 .lifestyle button.ls-dh { all: unset; box-sizing: border-box; text-align: center; font-family: var(--cond); font-size: 12px; letter-spacing: .6px;
   color: var(--mut); padding: 4px 0 10px; min-height: 34px; cursor: pointer; position: relative; }
 .lifestyle button.ls-dh.is-today { color: var(--accent-text); }
@@ -17245,12 +17248,10 @@ h2.home-section-title {
    dava loro 16 punti sopra e 8 sotto, e le righe della griglia erano alte 68 invece di 44 (misurato a 390, 30/09). */
 .lifestyle label.ls-cell, .lifestyle label.ls-switch { margin: 0; text-transform: none; letter-spacing: normal; }
 .lifestyle .ls-cell select { width: 100%; min-height: 44px; font-size: 16px; background: transparent; color: var(--ink); border: 0; }
-.lifestyle .ls-cell svg { display: none; width: 16px; height: 16px; }
 .lifestyle .ls-cell.is-train { background: var(--accent); border-color: transparent; box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); }
 .lifestyle .ls-cell.is-work { background: var(--accent-2); border-color: transparent; box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 40%, transparent); }
 .lifestyle [data-ls-ready] .ls-cell { cursor: pointer; }
 .lifestyle [data-ls-ready] .ls-cell select { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
-.lifestyle [data-ls-ready] .ls-cell.is-train svg, .lifestyle [data-ls-ready] .ls-cell.is-work svg { display: block; }
 .lifestyle:has(#ls-night:checked) .ls-day, .lifestyle:has(#ls-night:not(:checked)) .ls-night { display: none; }
 .lifestyle .ls-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; font-size: 13px; color: var(--mut); }
 .lifestyle .ls-foot[hidden] { display: none; }
@@ -17287,4 +17288,9 @@ h2.home-section-title {
 .lifestyle .ls-leg-today::before { border: 1.5px solid var(--accent-2); }
 .lifestyle .ls-leg-edit::before { border: 2px solid var(--accent-2); }
 .lifestyle:has(#ls-mode-tipo:checked) .ls-for-turni, .lifestyle:has(#ls-mode-turni:checked) .ls-for-tipo { display: none; }
-.lifestyle .ls-save { width: 100%; margin-bottom: 8px; }
+/* Il salva fermo in alto, sotto la barra (69 punti: 44 del bottone tondo, 12 sopra e sotto, il filo), in sovraimpressione: un velo del
+   fondo quasi pieno dietro, perche' le caselle che passano sotto non si leggano attraverso. Senza sfocatura: rallenta lo scorrimento sui
+   telefoni (NothingBlursWhatIsBehindItTest). */
+.lifestyle .ls-save-bar { position: sticky; top: 69px; z-index: 20; margin: 0 -16px 12px; padding: 10px 16px;
+  background: color-mix(in srgb, var(--bg) 94%, transparent); }
+.lifestyle .ls-save { width: 100%; }

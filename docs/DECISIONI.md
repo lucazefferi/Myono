@@ -258,6 +258,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-30 (7) — I colori accesi: l'onda del saluto, il mezzo dell'anello e le calorie nei colori pieni della tavolozza
 - 2026-09-30 (8) — «Stile di vita e orari»: la griglia delle fasce e le settimane in cui si ripete, prima pagina del Master Plan
 - 2026-09-30 (9) — Le carte «In programma · oggi» si aprono toccando la carta, non solo la V
+- 2026-09-30 (10) — Gli orari si colorano trascinando il dito, il salva sta fermo in alto, e le caselle senza spunte
 
 ### Interfaccia e marchio
 
@@ -25375,3 +25376,28 @@ conto loro. Provato in Chromium a 390 con un dito simulato (il nome apre, l'occh
 `TheWholeCardOpensTest` tiene legati lo script e la forma delle due carte (vista rossa senza lo script).
 
 **Non fatto, apposta:** senza script si apre dalla V, come prima; la testata non ha il battito del tocco, perché la carta sta ferma.
+
+## 2026-09-30 (10) — Gli orari si colorano trascinando il dito, il salva sta fermo in alto, e le caselle senza spunte
+
+Luca, provando «Stile di vita e orari» in produzione: *«togli questa frase [il sonno arriverà dal telefono] e aggiungi logica di selezione
+con trascinamento delle caselle (sposto dito da 8 a 16 e seleziona tutte le fasce orarie, idem se sposto dito da blocco 8/10 di lunedì a
+martedì seleziona i blocchi dei due giorni). Salva orari bloccalo in sovraimpressione in alto. Riduci leggermente dimensioni laterali
+aumentando bordi esterni così che utente possa scrollare toccando fuori dalla griglia. E rimuovi le spunte dai blocchi, bastano i
+colori»*.
+
+**Ora.**
+- **Trascinando si colora un rettangolo**: dalla casella dove scende il dito a quella sotto il dito, su giorni e ore insieme. Il dito che
+  scende decide se colorare o svuotare, come il tocco singolo; le caselle che escono dal rettangolo mentre il dito si muove tornano come
+  erano. Le caselle portano il giorno e la riga (`data-d`, `data-r`), e hanno `touch-action: none`: sopra di loro il dito non scorre.
+- **La griglia è più stretta di 14 punti per lato**, e per scorrere si tocca fuori: ai lati, sulle ore, sui giorni.
+- **«Salva orari» è in cima al modulo e resta fermo sotto la barra** (`position: sticky`, 69 punti dalla cima: l'altezza della barra),
+  su un velo del fondo.
+- **Niente spunte**: il colore dice che la fascia è presa. E via la frase sul sonno.
+
+**Verificato** in Chromium a 390 con un dito vero via CDP: da una casella la pagina non scorre e colora (giovedì 8-14 trascinando in su),
+dai margini e dalla colonna delle ore scorre; il trascinamento 8→16 di lunedì colora cinque fasce, da lunedì a martedì alle 8 due; col
+mouse un rettangolo di due giorni per tre fasce. `TheLifestylePageRendersTest` chiede il giorno e la riga sulle caselle e il salva in
+cima al modulo.
+
+**Non fatto, apposta:** senza script si sceglie fascia per fascia dal `<select>`, come prima. Il trascinamento non fa scorrere la
+pagina quando il dito arriva al bordo dello schermo: la griglia diurna sta in uno schermo, quella notturna anche.

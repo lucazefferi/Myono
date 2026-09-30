@@ -8,7 +8,8 @@
 
   SENZA SCRIPT funziona: ogni fascia e' un <select> (vuota, allenamento, lavoro), il selettore giorno/notte e' una casella, le settimane
   di «Sempre uguali» sono caselle, quelle dei turni bottoni del modulo, e il foglio di stile sceglie cosa mostrare con :has. Con lo
-  script (app.js, «Stile di vita e orari») i <select> spariscono dietro alle caselle colorate: si sceglie il colore e si tocca.
+  script (app.js, «Stile di vita e orari») i <select> spariscono dietro alle caselle colorate: si sceglie il colore e si tocca, o si
+  trascina il dito e si colora il rettangolo fra la casella di partenza e quella sotto il dito (data-d, data-r: il giorno e la riga).
 
   Niente script ne' stile in linea: la Content-Security-Policy li scarterebbe.
 */-->
@@ -26,6 +27,11 @@
     <form id="lifestyle-form" class="lifestyle-form" th:action="@{/orari}" method="post" data-lifestyle>
         <input type="hidden" name="mese" th:value="${ls.month()}">
         <input type="hidden" name="settimana" th:value="${ls.editing()}">
+        <!--/* Il salva sta in cima e resta fermo sotto la barra mentre si scorre (Luca, 30/09: «salva orari bloccalo in
+             sovraimpressione in alto»). Primo nel modulo, cosi' e' anche il bottone che parte con Invio. */-->
+        <div class="ls-save-bar">
+            <button type="submit" class="btn btn-primary ls-save" th:text="#{lifestyle.save}">Save hours</button>
+        </div>
 
         <section class="card ls-card">
             <p class="ls-eye" th:text="#{lifestyle.title}">Lifestyle and hours</p>
@@ -69,29 +75,29 @@
                         th:classappend="${(d == todayCol ? 'is-today ' : '') + (grid.dayHasAny(d) ? 'has' : '')}"
                         th:attr="data-ls-col=${d}"
                         th:text="${#strings.toUpperCase(when.formatDate(ls.editing().plusDays(d), 'EEE'))}">LUN</button>
-                <th:block th:each="slot : ${daySlots}">
+                <th:block th:each="slot, row : ${daySlots}">
                     <span class="ls-hh ls-day" th:text="${slot * 2}">8</span>
                     <th:block th:each="d : ${#numbers.sequence(0, 6)}" th:with="i=${d * 12 + slot}">
-                        <label class="ls-cell ls-day" th:classappend="${grid.at(i) == 'A'} ? 'is-train' : (${grid.at(i) == 'L'} ? 'is-work' : '')">
+                        <label class="ls-cell ls-day" th:classappend="${grid.at(i) == 'A'} ? 'is-train' : (${grid.at(i) == 'L'} ? 'is-work' : '')"
+                               th:attr="data-d=${d},data-r=${row.index}">
                             <select th:name="${g} + ${i}" th:attr="aria-label=${when.formatDate(ls.editing().plusDays(d), 'EEEE')} + ' ' + ${slot * 2}">
                                 <option value="" th:text="#{lifestyle.none}">-</option>
                                 <option value="A" th:selected="${grid.at(i) == 'A'}" th:text="#{lifestyle.train}">Training</option>
                                 <option value="L" th:selected="${grid.at(i) == 'L'}" th:text="#{lifestyle.work}">Work</option>
                             </select>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
                         </label>
                     </th:block>
                 </th:block>
-                <th:block th:each="slot : ${nightSlots}">
+                <th:block th:each="slot, row : ${nightSlots}">
                     <span class="ls-hh ls-night" th:text="${slot * 2}">22</span>
                     <th:block th:each="d : ${#numbers.sequence(0, 6)}" th:with="i=${d * 12 + slot}">
-                        <label class="ls-cell ls-night" th:classappend="${grid.at(i) == 'A'} ? 'is-train' : (${grid.at(i) == 'L'} ? 'is-work' : '')">
+                        <label class="ls-cell ls-night" th:classappend="${grid.at(i) == 'A'} ? 'is-train' : (${grid.at(i) == 'L'} ? 'is-work' : '')"
+                               th:attr="data-d=${d},data-r=${row.index}">
                             <select th:name="${g} + ${i}" th:attr="aria-label=${when.formatDate(ls.editing().plusDays(d), 'EEEE')} + ' ' + ${slot * 2}">
                                 <option value="" th:text="#{lifestyle.none}">-</option>
                                 <option value="A" th:selected="${grid.at(i) == 'A'}" th:text="#{lifestyle.train}">Training</option>
                                 <option value="L" th:selected="${grid.at(i) == 'L'}" th:text="#{lifestyle.work}">Work</option>
                             </select>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
                         </label>
                     </th:block>
                 </th:block>
@@ -168,7 +174,6 @@
             </div>
         </section>
 
-        <button type="submit" class="btn btn-primary ls-save" th:text="#{lifestyle.save}">Save hours</button>
     </form>
 </main>
 </body>

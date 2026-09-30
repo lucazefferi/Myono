@@ -5887,7 +5887,7 @@
  * «Stile di vita e orari» (30/09, docs/lavoro/DA-FARE.md §26).
  *
  * Senza script ogni fascia e' un <select>; con lo script il <select> sta dietro alla casella, si sceglie il colore (Allenamento,
- * Lavoro) e si tocca: la prima volta colora, la seconda svuota. Il nome di un giorno colora la colonna della griglia che si vede (o la
+ * Lavoro) e si tocca: la prima volta colora, la seconda svuota; trascinando si colora un rettangolo di fasce. Il nome di un giorno colora la colonna della griglia che si vede (o la
  * svuota, se e' gia' tutta di quel colore); «Azzera» svuota la griglia che si vede. Il valore resta nel <select>, cioe' nel modulo: lo
  * script non tiene stato suo.
  *
@@ -5941,13 +5941,77 @@
     });
   }
 
-  form.addEventListener('click', function (event) {
+  /*
+   * Il tocco e il trascinamento (Luca, 30/09: «sposto il dito da 8 a 16 e seleziona tutte le fasce, idem se sposto da lunedi' a
+   * martedi'»). Il dito che scende su una casella decide cosa si fa: colorare con il colore scelto, o svuotare se quella casella ha gia'
+   * quel colore - come il tocco singolo. Poi, finche' il dito resta giu', vale il rettangolo fra la casella di partenza e quella sotto il
+   * dito (data-d il giorno, data-r la riga nella griglia che si vede): le caselle che escono dal rettangolo tornano come erano. Le caselle
+   * hanno touch-action: none, quindi sopra di loro il dito non scorre la pagina; fuori dalla griglia si'.
+   */
+  var drag = null;
+
+  function cellsOf(grid) {
+    return visibleCells(grid);
+  }
+
+  function applyDrag(target) {
+    var d0 = Math.min(drag.d, +target.getAttribute('data-d'));
+    var d1 = Math.max(drag.d, +target.getAttribute('data-d'));
+    var r0 = Math.min(drag.r, +target.getAttribute('data-r'));
+    var r1 = Math.max(drag.r, +target.getAttribute('data-r'));
+    drag.cells.forEach(function (c, i) {
+      var d = +c.getAttribute('data-d');
+      var r = +c.getAttribute('data-r');
+      paint(c, d >= d0 && d <= d1 && r >= r0 && r <= r1 ? drag.value : drag.before[i]);
+    });
+  }
+
+  form.addEventListener('pointerdown', function (event) {
     var cell = event.target.closest('.ls-cell');
-    if (cell) {
+    if (!cell || (event.pointerType === 'mouse' && event.button !== 0)) {
+      return;
+    }
+    event.preventDefault();
+    var grid = cell.closest('.ls-grid');
+    var cells = cellsOf(grid);
+    var fill = brush();
+    drag = {
+      grid: grid,
+      cells: cells,
+      before: cells.map(function (c) { return c.querySelector('select').value; }),
+      value: cell.querySelector('select').value === fill ? '' : fill,
+      d: +cell.getAttribute('data-d'),
+      r: +cell.getAttribute('data-r'),
+      last: cell
+    };
+    applyDrag(cell);
+  });
+
+  document.addEventListener('pointermove', function (event) {
+    if (!drag) {
+      return;
+    }
+    var under = document.elementFromPoint(event.clientX, event.clientY);
+    var cell = under && under.closest('.ls-cell');
+    if (cell && cell !== drag.last && drag.cells.indexOf(cell) !== -1) {
+      drag.last = cell;
+      applyDrag(cell);
+    }
+  });
+
+  function endDrag() {
+    if (drag) {
+      refreshDots(drag.grid);
+      drag = null;
+    }
+  }
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
+
+  form.addEventListener('click', function (event) {
+    if (event.target.closest('.ls-cell')) {
+      // Il colore l'ha gia' messo il dito che e' sceso: il click che segue non deve rifarlo (ne' aprire il <select>).
       event.preventDefault();
-      var value = brush();
-      paint(cell, cell.querySelector('select').value === value ? '' : value);
-      refreshDots(cell.closest('.ls-grid'));
       return;
     }
     var head = event.target.closest('[data-ls-col]');

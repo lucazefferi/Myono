@@ -69,8 +69,10 @@ class TheLifestylePageRendersTest {
         assertThat(page).doesNotContain("??");
         assertThat(Pattern.compile("<select name=\"t\\d+\"").matcher(page).results().count()).isEqualTo(84);
         assertThat(Pattern.compile("<select name=\"w\\d+\"").matcher(page).results().count()).isEqualTo(84);
-        assertThat(page).containsPattern("class=\"ls-cell ls-day is-train\">\\s*<select name=\"t9\"")
-                .containsPattern("class=\"ls-cell ls-day is-work\">\\s*<select name=\"t16\"");
+        assertThat(page).containsPattern("class=\"ls-cell ls-day is-train\" data-d=\"0\" data-r=\"5\">\\s*<select name=\"t9\"")
+                .containsPattern("class=\"ls-cell ls-day is-work\" data-d=\"1\" data-r=\"0\">\\s*<select name=\"t16\"");
+        assertThat(page).as("il salva sta in cima al modulo, fermo sotto la barra")
+                .containsPattern("<form id=\"lifestyle-form\"(?s:.*?)class=\"ls-save-bar\"(?s:.*?)class=\"card ls-card\"");
         assertThat(page).as("la settimana di oggi e' scelta, ed e' quella con il 4 ottobre")
                 .containsPattern("name=\"settimane\" value=\"2026-09-28\"[^>]*\\schecked");
         assertThat(page).as("una settimana scelta fuori dal mese viaggia nascosta, o salvando si perderebbe")
