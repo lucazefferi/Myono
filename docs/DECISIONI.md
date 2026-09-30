@@ -25215,8 +25215,7 @@ contesto e lo storico (la settimana, poi l'ultima sessione e gli ultimi sette gi
 sotto l'ultima seduta (DECISIONI del 27/09: *«box nutrizione spostalo sotto box ultima sessione»*). Tre sedute nello stesso giorno erano tre
 carte una sopra l'altra.
 
-**Ora:** «Oggi» → le carte di oggi → l'alimentazione → «Programma» → «Allenamenti» → note e collegamenti. Con più di due sedute nel giorno
-le carte scorrono di lato, a scatti, ognuna larga l'85% perché la successiva si affacci. Le pillole della settimana aprono ancora i giorni
+**Ora:** «Oggi» → le carte di oggi → l'alimentazione → «Programma» → «Allenamenti» → note e collegamenti. Le pillole della settimana aprono ancora i giorni
 delle carte, che ora stanno sopra di loro: il legame è per id, non per posizione. Visto in Chromium sulla home intera a 390, prima e dopo,
 con gli stessi dati.
 
@@ -25226,3 +25225,8 @@ tre file (`dashboard/index.html`, `fragments/week-strip.html`, il foglio di stil
 
 **Non fatto:** *«elimini la necessità dei menu espandibili»* era il perché dell'ordine, non una richiesta a sé: le pieghe che ci sono
 (il giorno prima nell'ultima seduta, «e altre», le sedute) restano. Con una o due sedute le carte restano una sopra l'altra.
+
+**E per ora niente carosello** (Luca, visto il mock: *«le card impilale verticalmente per ora»*). Le sedute di oggi restano una sopra
+l'altra anche quando sono tre o più: il carosello è stato tolto prima di arrivare su `main`, con la sua prova. «Per ora»: se torna, era
+una classe `is-slider` sul giorno con più di due sedute e cinque righe di foglio di stile (commit `bb51033` su
+`fix/consiglio-aperto-taglio`).

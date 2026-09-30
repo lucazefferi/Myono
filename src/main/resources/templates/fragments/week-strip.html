@@ -250,10 +250,7 @@
              disciplina (PlannedSessionView.photo, `data-photo`: run, swim, gym, hyrox, crossfit; una disciplina senza foto e' la
              stessa carta senza la foto) e con le sue righe nella piega. Un giorno vuoto ha la sua carta sola.
              Il foglio di stile apre il contenitore con «+», che deve essere il fratello del radio. */-->
-        <!--/* PIU' DI DUE SEDUTE NELLO STESSO GIORNO SCORRONO DI LATO (Luca, 30/09: «se ci sono piu' di due sessioni nello
-             stesso giorno, invece di impilarle verticalmente creando uno scroll infinito, mettile in uno slider a scorrimento
-             orizzontale»). Una o due restano una sopra l'altra. */-->
-        <div class="week-plan-day" th:classappend="${plan.sessions().size() > 2} ? 'is-slider'">
+        <div class="week-plan-day">
 
         <div class="card next-planned week-plan" th:if="${plan.isEmpty()}">
             <div class="card-head">
