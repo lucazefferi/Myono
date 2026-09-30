@@ -25195,3 +25195,8 @@ quando si riparte; la versione senza obiettivi dice cosa confronta e come passar
 carta, con il bordo e il testo grigio. Nel viola (la palette `chrome`) il nero sull'accento pieno fa 3,3 a 1, poco per un paragrafo: lì il
 fondo si schiarisce verso il bianco, come le cifre viola, resta viola e il nero sale a circa 8 a 1. Verde, arancio e tiffany restano pieni.
 Visto in Chromium nelle quattro palette.
+
+**E niente «orologio»: «dispositivo indossabile»** (Luca: *«elimina riferimenti a orologio e parla di generici "dispositivi
+indossabili"»*). In tutti i testi che si vedono - le spiegazioni delle calorie e dell'alimentazione, l'import, l'avvio, i collegamenti, la
+pagina di presentazione - in italiano e in inglese (*wearable*). Il ciclocomputer resta nominato: non si indossa. **Resta** «orologio» in
+«Lascia vuoto e decide l'orologio» del tracker, che è il cronometro della seduta e non un dispositivo, e nei commenti del codice.

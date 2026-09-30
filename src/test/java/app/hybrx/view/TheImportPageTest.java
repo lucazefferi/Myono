@@ -95,8 +95,9 @@ class TheImportPageTest {
     void theHeadIsATitleAndOneLine() throws Exception {
         String head = TemplatePages.element(page(List.of(), Map.of()), "<header class=\"page-top\"");
         assertThat(head).contains("<details class=\"explain\">").contains("Importa attività")
-                .as("l'apostrofo e il numero: un messaggio con un argomento passa da MessageFormat")
-                .contains("Dall&#39;orologio o dal ciclocomputer, fino a 20 file per volta.");
+                .as("il numero: un messaggio con un argomento passa da MessageFormat (l'apostrofo, che andava raddoppiato, se ne e' andato"
+                        + " con «dall'orologio» il 30/09)")
+                .contains("Dal dispositivo indossabile o dal ciclocomputer, fino a 20 file per volta.");
     }
 
     /**
