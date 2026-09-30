@@ -25165,7 +25165,7 @@ allargare la card, devono essere tooltip»*.
 quello che c'era sotto; se ne aprivano quante se ne voleva. In (1) le tre della carta «Oggi» erano diventate fumetti in CSS, dentro alle
 loro tessere.
 
-**Ora:** tutte e quindici (home, carta «Oggi», alimentazione, collegamenti e Strava, import, check-up, coach, note, i contatori del coach)
+**Ora:** tutte e tredici (home, carta «Oggi», alimentazione, collegamenti e Strava, import, check-up, coach, note, i contatori del coach)
 sono **un fumetto solo**. Il tocco sulla «?» non apre la piega: app.js copia la spiegazione, come testo, in un elemento figlio di `<body>`,
 sotto la «?», largo quanto la carta che la porta - nella carta «Oggi» la fila dell'anello e dei numeri, dove la carta non c'è la sezione -
 dentro allo schermo con dodici punti di margine e non oltre 520. Aprirne un'altra chiude la prima; la stessa «?», un tocco ovunque, Esc,
