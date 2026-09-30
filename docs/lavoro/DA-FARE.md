@@ -2104,11 +2104,44 @@ di selettori «in chiaro», le prove per tema (`ContrastTest`, `ButtonDominoStyl
 prove addosso. **Se non si fa:** resta a pesare sul foglio di stile e a farsi rivedere a ogni ritocco. **Come:** una potatura sola,
 sottrattiva (se il diff aggiunge righe sta riscrivendo), compilando pulito dopo. Non mescolarla con altro.
 
+## 25. La seduta di domani, adattata: decisa dal server, raccontata dal modello — *in lista (30/09)*
+
+**Cos'è.** Luca ha proposto il 30/09 un prompt di sistema per un «coach adattivo e predittivo»: una piramide di priorità (sicurezza e
+infortuni; fatica e carico; tecnica; calendario, gare e vita; e solo alla fine la progressione) che decide se la seduta di domani resta,
+si abbassa o salta, e un messaggio in italiano che lo spiega. Parere dato, e *«metti in da fare»*. L'idea regge; il modo proposto no,
+per tre ragioni:
+- **la decisione la prendeva il modello**, con soglie fisse (rapporto di carico oltre 1,5, HRV sotto il 15%, asimmetria oltre il 3%): a
+  parità di dati può decidere diverso, e nessuna prova lo tiene fermo;
+- **chiedeva dati che non ci sono**: HRV e frequenza a riposo di base, storia medica, voli e ore di lavoro, asimmetria del passo dai
+  `.FIT` (solo con sensori che la misurano), massimali veri. Un campo assente, senza una regola, il modello lo immagina;
+- **le soglie scattavano sempre**: nell'esempio un bilanciamento 48/52 del contatto a terra - una variazione comune - fermava le
+  corse di Davide quattro giorni prima della gara.
+
+**Come si farebbe.**
+- **La piramide nel codice**: una classe che decide il livello e l'azione (resta / si abbassa / riposo) con i dati che l'app ha già -
+  il carico della settimana (`DashboardSummary`, `isLoadSpiking`), le gare e lo scarico prima della gara, gli infortuni segnati, il
+  check-up (sonno, fatica, dolori dichiarati), le gambe pesanti (`HeavyLegs`) - e le sue prove. **Le soglie le fissa Davide.**
+- **Il modello scrive solo il messaggio**: riceve la decisione già presa, i fatti che la giustificano e i dati mancanti marcati come
+  «non so», e scrive in italiano nel tono scelto dall'atleta. Passa dai controlli di sempre (`CoachTopicPolicy`, `SecureCoachPrompt`,
+  `AiBudgetGuard`): niente diagnosi, niente correlazioni presentate come scienza.
+- **Un elenco chiuso di azioni**, non istruzioni in testo libero «per il backend»; un eventuale moltiplicatore d'intensità limitato dal
+  server, e **mai sopra 1** deciso dal modello.
+- **Una proposta, non una modifica**: la seduta cambia se l'atleta la accetta, come le altre proposte del coach.
+- **Più avanti** HRV, frequenza a riposo e passo, quando arrivano davvero (Apple Salute, §22; `HEALTH_SYNC_ENABLED`), con soglie scelte
+  da Davide su dati veri.
+
+**Cosa serve prima.** Le soglie e le regole di Davide (come per la §21); e una decisione di Luca su quando gira (ogni sera, o
+all'apertura dell'app) e quanto costa per atleta.
+
+**Se non si fa.** Il coach continua a leggere il carico e a scriverne nella home, ma nessuno dice all'atleta, la sera prima, che la seduta
+di domani va abbassata; e la versione del prompt proposto, se entrasse com'era, darebbe falsi allarmi e decisioni che cambiano da una
+chiamata all'altra.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quelle del 25/09 dalla §18 alla §23.
+ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17, quelle del 25/09 dalla §18 alla §23, la §24 del 29/09 e la §25 del 30/09.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -2135,6 +2168,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
 | **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b), lo storico con le attività (5), corpo e cibo (6) e check-up e coach (7) anche (26/09), il 7 corretto dopo le verifiche il 27/09 e su `main` (Luca, 27/09)**, poi storico e record (8), da `main`. Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
+| **§25** | La seduta di domani, adattata | la piramide di priorità nel codice, con le soglie di Davide e i dati che ci sono; il modello scrive solo il messaggio; una proposta da accettare, mai una modifica da sola. Dal prompt proposto da Luca il 30/09 | le soglie di Davide | in lista (30/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
