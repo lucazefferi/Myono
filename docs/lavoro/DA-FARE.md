@@ -8,6 +8,9 @@ Non è una lista di idee. Qui ci finisce solo quello che qualcuno ha deciso che 
 
 Quando una voce viene fatta, si toglie da qui e la ragione finisce in `docs/DECISIONI.md`.
 
+> **⚠ IN EVIDENZA (Luca, 30/09): §25 — LA SEDUTA DI DOMANI, ADATTATA. La piramide di priorità decisa dal server, con le soglie di
+> Davide; il modello scrive solo il messaggio; una proposta da accettare, mai una modifica da sola. Si sblocca con le soglie di Davide.**
+
 ---
 
 ## 1. Un registro dei fatti, invece di frasi nel prompt
@@ -2104,7 +2107,7 @@ di selettori «in chiaro», le prove per tema (`ContrastTest`, `ButtonDominoStyl
 prove addosso. **Se non si fa:** resta a pesare sul foglio di stile e a farsi rivedere a ogni ritocco. **Come:** una potatura sola,
 sottrattiva (se il diff aggiunge righe sta riscrivendo), compilando pulito dopo. Non mescolarla con altro.
 
-## 25. La seduta di domani, adattata: decisa dal server, raccontata dal modello — *in lista (30/09)*
+## 25. **LA SEDUTA DI DOMANI, ADATTATA: DECISA DAL SERVER, RACCONTATA DAL MODELLO** — *in lista (30/09), in evidenza*
 
 **Cos'è.** Luca ha proposto il 30/09 un prompt di sistema per un «coach adattivo e predittivo»: una piramide di priorità (sicurezza e
 infortuni; fatica e carico; tecnica; calendario, gare e vita; e solo alla fine la progressione) che decide se la seduta di domani resta,
@@ -2168,7 +2171,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
 | **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b), lo storico con le attività (5), corpo e cibo (6) e check-up e coach (7) anche (26/09), il 7 corretto dopo le verifiche il 27/09 e su `main` (Luca, 27/09)**, poi storico e record (8), da `main`. Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
-| **§25** | La seduta di domani, adattata | la piramide di priorità nel codice, con le soglie di Davide e i dati che ci sono; il modello scrive solo il messaggio; una proposta da accettare, mai una modifica da sola. Dal prompt proposto da Luca il 30/09 | le soglie di Davide | in lista (30/09) |
+| **§25** | **⚠ LA SEDUTA DI DOMANI, ADATTATA** | **la piramide di priorità nel codice, con le soglie di Davide e i dati che ci sono; il modello scrive solo il messaggio; una proposta da accettare, mai una modifica da sola. Dal prompt proposto da Luca il 30/09** | **le soglie di Davide** | **in lista (30/09), in evidenza** |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
