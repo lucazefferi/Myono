@@ -48,13 +48,13 @@ class TheFoodDetailsFoldOnTheHomeTest {
      * stesso posto, in tutte e quattro le carte.
      */
     @Test
-    @DisplayName("la foto delle carte e' alta 89 sempre, e scende di 7 punti senza scoprire la cima")
+    @DisplayName("la foto delle carte e' alta 89 sempre, e scende di 10 punti senza scoprire la cima")
     void thePhotoStaysPut() throws Exception {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         String rule = css.substring(css.indexOf(".week-plan[data-photo]::before {"));
         rule = rule.substring(0, rule.indexOf('}'));
         assertThat(rule).contains("height: 89px;").doesNotContain("100%, 170px")
-                .contains("background-position: right min(calc(var(--foto-y, 50%) + 7px), 0px);");
+                .contains("background-position: right min(calc(var(--foto-y, 50%) + 10px), 0px);");
     }
 }

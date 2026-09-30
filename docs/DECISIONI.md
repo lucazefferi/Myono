@@ -25277,4 +25277,4 @@ chiusa e aperta; nel tema chiaro la carta resta scura, come quelle degli allenam
 nelle card devono essere già allineate bene e quando espandi non devono spostarsi in basso, abbassale leggermente verticalmente (6/8px) e
 lasciale così anche quando si espande»*). Vale per tutte le carte con la foto (le sedute di oggi e questa). Era alta quanto la carta fino a
 170 punti: aperta, «cover» la ingrandiva e la spostava. Ora è alta 89 sempre - la carta chiusa è 91, misurata a 360 e 390 - e ogni
-inquadratura scende di 7 punti; dove era già in cima (la camminata) resta in cima, invece di lasciare una striscia vuota sopra.
+inquadratura scende di 10 punti (prima 7, poi *«fai anche 10px»*); dove era già in cima (la camminata) resta in cima, invece di lasciare una striscia vuota sopra.

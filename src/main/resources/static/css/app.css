@@ -16696,7 +16696,7 @@ label.error-page-menu {
    devono spostarsi in basso, abbassale leggermente verticalmente (6/8px) e lasciale cosi' anche quando si espande»). Era
    `min(100%, 170px)`: chiusa la carta e' alta 91 e la foto 89, aperta la foto saliva a 170 e «cover» la ingrandiva e la
    spostava. Ora 89 sempre (misurato a 360 e 390), e l'inquadratura di ogni foto (--foto-y, la sua altezza nel ritaglio) scende
-   di 7 punti - senza scendere oltre la cima della foto: dove era gia' in cima (la camminata) resta in cima, invece di lasciare
+   di 10 punti (erano 7, poi «fai anche 10px») - senza scendere oltre la cima della foto: dove era gia' in cima (la camminata) resta in cima, invece di lasciare
    una striscia vuota sopra. */
 .week-plan[data-photo]::before {
   content: "";
@@ -16708,7 +16708,7 @@ label.error-page-menu {
   z-index: -1;
   border-radius: 0 var(--r) 0 0;
   background: center right / cover no-repeat;
-  background-position: right min(calc(var(--foto-y, 50%) + 7px), 0px);
+  background-position: right min(calc(var(--foto-y, 50%) + 10px), 0px);
   -webkit-mask-image:
     linear-gradient(to right, transparent 0, rgba(0,0,0,.04) 8%, rgba(0,0,0,.12) 20%, rgba(0,0,0,.26) 33%, rgba(0,0,0,.45) 47%, rgba(0,0,0,.66) 61%, rgba(0,0,0,.86) 77%, #000 92%),
     linear-gradient(to bottom, #000 65%, transparent);
