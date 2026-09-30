@@ -2163,6 +2163,13 @@ implementereste il tutto»*), poi deciso: *«fai menu ora e salva il resto come 
   settimana per settimana** (*«come me»*).
 - **Ogni modifica a posteriori la valuta il coach**, che propone le modifiche al piano che ne seguono.
 - **Nel menu** «Stile di vita e orari» entra in «I miei piani» il giorno che la pagina esiste.
+- **La base del disegno sono le catture mandate da Luca il 30/09** (*«usa queste come base»*): la carta «Disponibilità · Quando
+  puoi allenarti?» con fasce, ore alla settimana e giorni, la griglia con l'ora d'inizio e di fine, un giorno che si seleziona tutto
+  toccandone il nome, «Azzera»; sotto, «Ripeti · Su quali settimane?» con il mese, e in fondo «N fasce · N settimane» e il salva, senza
+  spazio vuoto sotto.
+- **Nel mese le settimane sono blocchi selezionabili**, da lunedì a domenica: una settimana che finisce il 2 o il 3 del mese dopo, o
+  comincia il 28 o il 29 del mese prima, **si seleziona intera, con quei giorni**, e resta accesa anche sfogliando il mese accanto
+  (una settimana è una chiave sola, il suo lunedì).
 
 **Come si farebbe.**
 - **Il calendario lo scrive il server, in modo deterministico**: una classe che mette le sedute nelle fasce libere con le regole di
