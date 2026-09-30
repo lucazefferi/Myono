@@ -85,36 +85,21 @@
     <div th:replace="~{fragments/readiness-hero :: hero}"></div>
 
     <!--/*
-      ---------- the order of this page ----------
-
-      Ordered by how soon the athlete has to decide something, nearest first - and since 26/09 in
-      the shape of mock 01 wherever no written request says otherwise:
-
-        heading     what day is it           the date, and hello
-        hero        can I train today       readiness, the check-up door, and beside the ring
-                                            what it is made of (this week, burned, steps,
-                                            sleep - since 28/09 in the same card); the workout
-                                            in progress (only while one is open), the coach
-        today       what is there to do     the check-up, how the race went
-        week        what does the week hold the seven columns, the marked dates, the day
-                                            under them
-        schedules   what am I meant to do   the one card with a button that starts something
-        last        what did I just do      and the coach's reading of it
-        food        what have I eaten       the monitor of /diet, whole, and the row that goes there
-        days        what has this week been seven columns, one per day
-        volume      how has the month gone  a consultation, not a decision
-        notes       what has it noticed
-        sync        set up once
-
-      Nothing that was on the page went away: what is folded was already folded, and the rest is
-      where it was relative to its neighbours. The race waiting for a result moved into «Oggi», the
-      next marked date stayed under the week, where Luca asked for it, and the check-up became a
-      door under the state word and a row in «Oggi» - two doors, one sheet, as in the mock.
-
-      Eating is asked about several times a day and was seventh, below two charts; it sits under the
-      last session. The gym schedule follows the plan it belongs to rather than sitting between two
-      histories. What is left below is the record - what happened - in order of how recent it is.
-
+      ---------- l'ordine di questa pagina (Luca, 30/09) ----------
+      «Stato attuale -> azione odierna -> nutrizione -> pianificazione futura -> statistiche passate», dall'alto:
+        testata     che giorno e'             la data e il saluto
+        Oggi        come sto, cosa dice       l'anello e i numeri, l'allenamento aperto, «Hybrx dice», il check-up e
+                    il coach                  «com'e' andata?» della gara (home-today)
+        in programma  cosa devo fare ora      le carte di oggi con la foto, si toccano per partire; piu' di due nello
+                                              stesso giorno scorrono di lato invece di impilarsi
+        alimentazione cosa ho mangiato        il monitor intero: e' l'azione ripetuta piu' spesso nella giornata
+        Programma   cosa tiene la settimana   i giorni a pillola, la gara in avvicinamento, i due comandi, «perche' l'hai
+                                              saltato?»: si guarda una volta al giorno, per pianificare
+        Allenamenti cosa ho fatto             l'ultima seduta e gli ultimi sette giorni: la revisione della sera
+        note, sync  cosa ha notato; impostato una volta
+      Fino al 30/09 la settimana stava subito sotto «Oggi», le carte di oggi sotto di lei, e l'alimentazione in fondo,
+      sotto l'ultima seduta. Le pillole della settimana aprono ancora i giorni delle carte di oggi, che ora stanno sopra
+      di loro: il legame e' per id (week-strip :: plans), non per posizione.
       An earlier version was structurally broken rather than merely out of order: the "recent
       activities" card opened, its heading rendered, and it never closed, so everything below nested
       inside it. TheHomeRendersWholeTest renders <main> to the end for that reason.
@@ -164,16 +149,37 @@
     */-->
     <div th:replace="~{fragments/home-today :: today}"></div>
     </section>
+    <!--/* «In programma · oggi» e gli altri giorni: una carta a se' (Luca, 29/09), dal 30/09 subito sotto «Oggi» - e' l'azione del
+         giorno, si tocca per partire (vedi l'ordine, sotto).
+         I radio e i riquadri stanno insieme qui; le colonne che li aprono, nella carta sopra, si legano per id. */-->
+    <th:block th:replace="~{fragments/week-strip :: plans}"></th:block>
+    <!--/*
+      Always here, for everybody. It used to be switched on by the weight goals or by the athlete
+      already having logged something, which meant the one card that answers a question people ask
+      several times a day was hidden from anybody who had not first found it somewhere else.
+      Eating is not an advanced feature.
 
+      SUBITO SOTTO LE CARTE DI OGGI, dal 30/09 (Luca: «l'inserimento dei pasti e' l'azione che l'utente ripete piu'
+      spesso durante la giornata. Sposta i box dei macro subito sotto gli allenamenti odierni»). Dal 27/09 stava sotto
+      l'ultima seduta («Box nutrizione spostalo sotto box ultima sessione»), in fondo alla pagina.
+
+      IL MONITOR INTERO E APERTO, DAL 27/09: «E rimetti il monitor nutrizionale esteso in homepage»
+      (Luca). Dal 26/09 (taglio 6) qui c'era solo una porta verso /diet, con la cifra della sua testata;
+      ora c'e' il monitor di quella pagina com'e' oggi - la testata con la cifra, le quattro barre, il
+      coach sul cibo, i pasti di oggi, i sette giorni e gli obiettivi, con i loro fogli - lo stesso
+      frammento e lo stesso riempitore (NutritionCardModel), quindi la stessa cifra. La riga «Alimentazione», che stava sopra, non c'e' piu' (Luca, 29/09: «non serve a nulla li'»): /diet
+      si raggiunge dal menu. Il pasto si registra nella piega
+      «+ Registra un pasto» in fondo alla carta delle cifre, come prima del taglio («Registra un pasto deve
+      rimanere in home col monitor come era prima», Luca, 27/09): sulla home non c'e' il foglio del pasto.
+    */-->
+    <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
     <section class="card home-section" id="sezione-programma" aria-labelledby="sezione-programma-titolo">
     <h2 class="home-section-title" id="sezione-programma-titolo" th:text="#{home.section.programme}">Programma</h2>
     <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
     <div th:replace="~{fragments/skip-box :: skipBox}"></div>
     </section>
 
-    <!--/* «In programma · oggi» e gli altri giorni: una carta a se', sotto quella della settimana (Luca, 29/09).
-         I radio e i riquadri stanno insieme qui; le colonne che li aprono, nella carta sopra, si legano per id. */-->
-    <th:block th:replace="~{fragments/week-strip :: plans}"></th:block>
+
 
     <!--/* "Perche' hai saltato?" - il giorno dopo una seduta non fatta, e solo allora. La condizione
          sta dentro il frammento su un th:block, non qui sullo stesso tag del th:replace: th:replace
@@ -354,27 +360,6 @@
     <script th:src="@{/js/story.js}" defer></script>
 
     <!--/* ---------- food ---------- */-->
-    <!--/*
-      Always here, for everybody. It used to be switched on by the weight goals or by the athlete
-      already having logged something, which meant the one card that answers a question people ask
-      several times a day was hidden from anybody who had not first found it somewhere else.
-      Eating is not an advanced feature.
-
-      SOTTO L'ULTIMA SEDUTA e non sopra ("Box nutrizione spostalo sotto box ultima sessione"): la home si
-      legge dall'alto e le prime carte rispondono tutte alla stessa domanda - cosa sto facendo con
-      l'allenamento - mentre questa ne apre un'altra.
-
-      IL MONITOR INTERO E APERTO, DAL 27/09: «E rimetti il monitor nutrizionale esteso in homepage»
-      (Luca). Dal 26/09 (taglio 6) qui c'era solo una porta verso /diet, con la cifra della sua testata;
-      ora c'e' il monitor di quella pagina com'e' oggi - la testata con la cifra, le quattro barre, il
-      coach sul cibo, i pasti di oggi, i sette giorni e gli obiettivi, con i loro fogli - lo stesso
-      frammento e lo stesso riempitore (NutritionCardModel), quindi la stessa cifra. La riga «Alimentazione», che stava sopra, non c'e' piu' (Luca, 29/09: «non serve a nulla li'»): /diet
-      si raggiunge dal menu. Il pasto si registra nella piega
-      «+ Registra un pasto» in fondo alla carta delle cifre, come prima del taglio («Registra un pasto deve
-      rimanere in home col monitor come era prima», Luca, 27/09): sulla home non c'e' il foglio del pasto.
-      Nel posto dove stavano tutti e due, sotto l'ultima seduta.
-    */-->
-    <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
 
     <!--/* Volume settimanale rimosso dalla home: resta disponibile nelle viste di allenamento. */-->
 

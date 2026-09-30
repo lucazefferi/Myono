@@ -51,9 +51,14 @@ class DashboardShapeTest {
      * (vedi {@link #theRunningWorkoutIsRightUnderTheRing}), i numeri subito dopo perche' dall'anello
      * non si staccano (Luca: <i>«questa settimana e bruciate in allenamento rimettila sotto la
      * hero»</i>), poi «Oggi» e la settimana. Da li' in giu' l'ordine di prima.
+     *
+     * <p><b>Dal 30/09 l'ordine e' «stato attuale, azione di oggi, nutrizione, pianificazione, statistiche passate»</b>
+     * (Luca): sotto «Oggi» le carte delle sedute di oggi, poi l'alimentazione - <i>«l'inserimento dei pasti e' l'azione che
+     * l'utente ripete piu' spesso durante la giornata»</i> - poi la settimana, e in fondo l'ultima seduta e i sette giorni.
+     * Quello che si diceva qui sopra sul posto del cibo, sotto l'ultima seduta, non vale piu'.
      */
     @Test
-    @DisplayName("the cards run heading, readiness, today, the week, then the record newest-first")
+    @DisplayName("testata, «Oggi», le sedute di oggi, il cibo, la settimana, poi la cronologia")
     void theCardsAreInDecisionOrder() throws IOException {
         String page = read(DASHBOARD).replaceAll("(?s)<!--.*?-->", "");
 
@@ -63,13 +68,13 @@ class DashboardShapeTest {
                 "readiness-hero :: hero",       // can I train today, how do I feel, what am I doing,
                                                 // and beside the ring what it is made of (28/09)
                 "home-today :: today",          // what is there to do today
+                "week-strip :: plans",          // cosa devo fare ora: le carte di oggi, dal 30/09 subito sotto «Oggi»
+                "nutrition-card :: nutritionCard", // cosa ho mangiato: l'azione ripetuta piu' spesso (30/09)
                 "id=\"sezione-programma\"",
-                "next-workout :: nextWorkout",  // what does the week look like
-                "week-strip :: plans",          // what am I meant to do - with the schedules inside the gym card (29/09)
+                "next-workout :: nextWorkout",  // cosa tiene la settimana: si guarda una volta al giorno
                 "id=\"sezione-allenamenti\"",
                 "last-session :: lastSession",  // what did I just do
-                "id=\"days\"",                  // what has this week been: dal 29/09 dentro «Allenamenti», sotto l'ultima seduta
-                "nutrition-card :: nutritionCard", // what have I eaten (the monitor, on the home since 27/09)
+                "id=\"days\"",                  // what has this week been: dentro «Allenamenti», sotto l'ultima seduta
                 "memory-card",                  // what has it noticed
                 "class=\"sync-line\"");         // set up once
 

@@ -248,7 +248,8 @@ class TheHomeRendersWholeTest {
                 .doesNotContain("event-row");
 
         int dates = main.indexOf("id=\"date-segnate\"");
-        String under = main.substring(dates, main.indexOf("week-plans", dates));
+        // Fino alla fine della carta «Programma»: dal 30/09 le carte di oggi stanno sopra di lei, non sotto.
+        String under = main.substring(dates, main.indexOf("class=\"sync-line\"", dates));
         assertThat(under)
                 .as("sotto la settimana la prossima e' quella dopo, e la terza sta dietro a «+ un'altra»")
                 .contains("10k Milano")

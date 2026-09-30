@@ -62,8 +62,9 @@ class TheHomeHoldsTheMonitorTest {
         assertThat(count(before, "<details")).as("il monitor non sta dentro a una piega")
                 .isEqualTo(count(before, "</details>"));
         assertThat(monitor).doesNotContain("nutrition-accordion").doesNotContain("data-remember=\"nutrition\"");
-        // Dove stava la porta: dopo l'ultima seduta (il posto del monitor prima del taglio), prima dei sette giorni.
-        assertThat(main.indexOf("id=\"story-slot\"")).isLessThan(main.indexOf("<div id=\"nutrition\""));
+        // Dal 30/09 subito sotto le carte di oggi e sopra la settimana («sposta i box dei macro subito sotto gli allenamenti odierni»).
+        assertThat(main.indexOf("week-plans")).isLessThan(main.indexOf("<div id=\"nutrition\""));
+        assertThat(main.indexOf("<div id=\"nutrition\"")).isLessThan(main.indexOf("id=\"sezione-programma\""));
     }
 
     /**

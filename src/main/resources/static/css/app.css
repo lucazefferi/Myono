@@ -8938,6 +8938,19 @@ input, select, textarea { color-scheme: inherit; }
    di ogni carta: sommati al passo davano 34 sopra la prima e 28 fra le due (29/09, «sempre uguale»). */
 .week-plan-toggle:checked + .week-plan-day { display: flex; flex-direction: column; gap: var(--passo-sezione); }
 .week-plan-day > .card { margin-top: 0; }
+/* Il carosello, con piu' di due sedute nel giorno (week-strip :: plans, `is-slider`): le carte in fila, ognuna larga l'85% cosi' la
+   successiva si affaccia e dice che c'e' altro, e il dito le fa scattare una alla volta. La barra di scorrimento non si vede: a dirlo e'
+   la carta che si affaccia. */
+.week-plan-toggle:checked + .week-plan-day.is-slider {
+  flex-direction: row;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.week-plan-day.is-slider::-webkit-scrollbar { display: none; }
+.week-plan-day.is-slider > .card { flex: 0 0 85%; scroll-snap-align: start; }
 .week-plan { position: relative; isolation: isolate; padding-block: 15px; }
 .week-plan-toggle:focus-visible + .week-plan-day {
   outline: 2px solid var(--accent);

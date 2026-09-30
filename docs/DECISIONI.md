@@ -355,6 +355,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (25) — La data di una gara senza la scatola verde
 - 2026-09-30 (1) — Nella carta «Oggi» l'altezza la decide l'anello, e il check-up fatto resta sotto di lui
 - 2026-09-30 (2) — Le «?» sono fumetti, in tutta l'applicazione, uno alla volta
+- 2026-09-30 (3) — La home in cinque tempi: stato, azione di oggi, cibo, settimana, cronologia
 
 ### Mobile e integrazioni
 
@@ -25200,3 +25201,28 @@ Visto in Chromium nelle quattro palette.
 indossabili"»*). In tutti i testi che si vedono - le spiegazioni delle calorie e dell'alimentazione, l'import, l'avvio, i collegamenti, la
 pagina di presentazione - in italiano e in inglese (*wearable*). Il ciclocomputer resta nominato: non si indossa. **Resta** «orologio» in
 «Lascia vuoto e decide l'orologio» del tracker, che è il cronometro della seduta e non un dispositivo, e nei commenti del codice.
+
+## 2026-09-30 (3) — La home in cinque tempi: stato, azione di oggi, cibo, settimana, cronologia
+
+Luca: *«ecco la struttura perfetta per il feed della Home, dall'alto verso il basso»*, in quattro tempi: il check-in mattutino (condizione
+fisica e «Hybrx dice», dove sono), l'azione immediata (le carte «In programma» di oggi, e *«se ci sono più di due sessioni nello stesso
+giorno, invece di impilarle verticalmente creando uno scroll infinito, mettile in uno slider a scorrimento orizzontale»*), l'interazione
+frequente (l'alimentazione, *«sepolta in fondo alla pagina [...] l'inserimento dei pasti è l'azione che l'utente ripete più spesso»*), il
+contesto e lo storico (la settimana, poi l'ultima sessione e gli ultimi sette giorni). Prima: *«salva questa versione come
+"VersPreRedispBlocchi" così possiamo ripristinarla»*.
+
+**Prima:** «Oggi», poi «Programma» (la settimana a pillole e la gara), poi le carte di oggi, poi «Allenamenti», e l'alimentazione in fondo,
+sotto l'ultima seduta (DECISIONI del 27/09: *«box nutrizione spostalo sotto box ultima sessione»*). Tre sedute nello stesso giorno erano tre
+carte una sopra l'altra.
+
+**Ora:** «Oggi» → le carte di oggi → l'alimentazione → «Programma» → «Allenamenti» → note e collegamenti. Con più di due sedute nel giorno
+le carte scorrono di lato, a scatti, ognuna larga l'85% perché la successiva si affacci. Le pillole della settimana aprono ancora i giorni
+delle carte, che ora stanno sopra di loro: il legame è per id, non per posizione. Visto in Chromium sulla home intera a 390, prima e dopo,
+con gli stessi dati.
+
+**La versione di prima** è salvata come ramo `VersPreRedispBlocchi`, fermo a `2ec616d`: il tag con quel nome il proxy di questo
+ambiente non lo lascia spingere (403, come la cancellazione dei rami). Per tornarci si riporta `main` a quel ramo, o se ne ripristinano i
+tre file (`dashboard/index.html`, `fragments/week-strip.html`, il foglio di stile).
+
+**Non fatto:** *«elimini la necessità dei menu espandibili»* era il perché dell'ordine, non una richiesta a sé: le pieghe che ci sono
+(il giorno prima nell'ultima seduta, «e altre», le sedute) restano. Con una o due sedute le carte restano una sopra l'altra.
