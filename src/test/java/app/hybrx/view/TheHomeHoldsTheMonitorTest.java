@@ -174,7 +174,7 @@ class TheHomeHoldsTheMonitorTest {
      * in home col monitor come era prima»; lo stesso modulo, {@code TheMealLogIsInTheMonitorTest}).
      */
     @Test
-    @DisplayName("il monitor della home è quello di /diet, salvo la pagina a cui torna senza script e la forma del pasto")
+    @DisplayName("il monitor della home è quello di /diet, salvo la pagina a cui torna, la forma del pasto e la carta dei dettagli")
     void oneMonitorTwoPages() throws Exception {
         String home = monitor(new HomePages().render(Map.of()));
         String diet = monitor(BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()));
@@ -183,9 +183,19 @@ class TheHomeHoldsTheMonitorTest {
         String fold = TemplatePages.element(home, "<details class=\"meal-log\"");
         String sheet = TheWeightSheetComesBackAsTypedTest.sheet(diet, "pasto");
         assertThat(fold).isNotEmpty();
-        assertThat(withoutBlankLines(home.replace(fold, "").replace("\"/dashboard\"", "\"/diet\"")
-                .replace("\"/dashboard?", "\"/diet?").replace("\"/dashboard#", "\"/diet#")))
-                .isEqualTo(withoutBlankLines(diet.replace(sheet, "")));
+        // Dal 30/09 sulla home i pasti e le due righe stanno nella piega di «Dettagli alimentazione»: tolta la carta che li
+        // avvolge, quello che c'e' dentro e' quello di /diet.
+        String details = TemplatePages.element(home, "class=\"card next-planned week-plan nutrition-details\"");
+        assertThat(details).contains("Dettagli alimentazione").contains("id=\"pasti\"").contains("data-sheet-open=\"settimana\"");
+        String inside = details.substring(details.indexOf("</summary>") + "</summary>".length(), details.lastIndexOf("</details>"));
+        assertThat(flat(withoutBlankLines(home.replace(fold, "").replace(details, inside).replace("\"/dashboard\"", "\"/diet\"")
+                .replace("\"/dashboard?", "\"/diet?").replace("\"/dashboard#", "\"/diet#"))))
+                .isEqualTo(flat(withoutBlankLines(diet.replace(sheet, ""))));
+    }
+
+    /** Senza il rientro delle righe: lo stesso frammento incluso a due profondita' diverse. */
+    private static String flat(String markup) {
+        return markup.replaceAll("(?m)^[ \\t]+", "");
     }
 
     /** Le righe vuote che un {@code th:if} o un {@code th:block} lascia al posto di quello che non rende. */

@@ -253,6 +253,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (10) — Prima di corpo e cibo, i difetti: il rifiuto della carta del cibo che non arrivava, la virgola nel peso e nei km, il pasto della scheda che si perdeva, i colori che sparivano nel chiaro
 - 2026-09-29 (19) — «Registra un pasto» e «Come sto andando finora?» alti uguali
 - 2026-09-30 (4) — «Come sto andando finora?» resta dopo il tocco, e il parere sta sotto
+- 2026-09-30 (5) — Sulla home i pasti stanno in «Dettagli alimentazione», con la foto della padella
 
 ### Interfaccia e marchio
 
@@ -25251,3 +25252,23 @@ Mentre il coach scrive il bottone è spento (`hx-disabled-elt`): due tocchi, una
 **Il compromesso:** con zero pasti il bottone costa un'interazione per un parere su niente, che era il motivo per cui mancava. Luca l'ha
 voluto lì per poterlo ripremere; il tetto dei sei vale anche qui. Visto in Chromium a 390 sulla home, con e senza parere: le due tessere
 alte 64 e 64, il parere sotto largo 358.
+
+## 2026-09-30 (5) — Sulla home i pasti stanno in «Dettagli alimentazione», con la foto della padella
+
+Luca, cerchiando «I pasti di oggi», «I 7 giorni precedenti» e «Imposta i miei obiettivi» sulla home, con una foto di una padella:
+*«queste informazioni chiudile dentro una card espandibile "dettagli alimentazione", [che] ha stesse logiche di quelle dell'allenamento
+previsto [con] questa immagine opportunamente filtrata in bianco e nero (stesse identiche impostazioni del filtro sulle foto sportive) col
+nero che sfuma verso il gradiente della card»*.
+
+**Prima:** sotto ai due comandi del cibo, tre tessere aperte - i pasti, i sette giorni, gli obiettivi - mezzo schermo di righe a ogni
+apertura della home.
+
+**Ora, sulla home:** una carta come «In programma · oggi» (`week-plan`, la stessa faccia, la stessa V sulla riga del nome, la stessa
+maschera della foto): l'occhiello «Oggi · 2 pasti», il nome «Dettagli alimentazione», e nella piega le tre cose di prima, sul filo della
+carta. La foto è `alimentazione-oggi.webp` (10 KB), fatta da `foto-oggi.py` con la stessa funzione e gli stessi passi delle foto degli sport
+(bianco e nero, curva scura, vignetta, nero a sinistra che sfuma nella carta); la riga è nello script, così si rifà. I fogli che le righe
+aprono (i sette giorni, gli obiettivi, la correzione di un pasto) stanno fuori dalla carta: una piega chiusa non li ferma.
+
+**Non fatto, apposta:** su `/diet` le tre cose restano aperte: lì sono la pagina, non un dettaglio. La carta si apre chiusa sempre, anche
+dopo aver registrato un pasto (la frase del coach sul piatto sta nella piega di «Registra un pasto», non qui). Visto in Chromium a 390,
+chiusa e aperta; nel tema chiaro la carta resta scura, come quelle degli allenamenti.

@@ -16738,6 +16738,18 @@ label.error-page-menu {
 .week-plan[data-photo="gym"]::before { background-image: url('/img/home/schede-palestra.webp'); }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-oggi.webp'); }
 .week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-oggi.webp'); }
+/* «Dettagli alimentazione» sulla home (30/09): la padella, preparata da foto-oggi.py come le foto degli sport. */
+.week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-oggi.webp'); background-position: right 45%; }
+/* Dentro la piega i pasti e le due righe stanno sul filo della carta: la carta ha gia' il suo margine, e con quello dei pasti
+   (18) il nome dei sette giorni si tagliava a 390 («I 7 giorni ...»). Le righe una sotto l'altra, con lo stacco delle righe. */
+.nutrition-details .nutrition-meals { padding: 4px 0 0; }
+.nutrition-details .nutrition-more { margin-top: 12px; }
+.nutrition-details .nutrition-more .record-list { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.nutrition-details .nutrition-more .record-tile { margin: 0; padding: 6px; }
+/* E le regole delle due righe e dei pasti che valevano per i figli diretti del contenitore (`.nutrition-today > ...`): il nome
+   dei sette giorni non cede alla scritta di ieri, e il pasto non esce dal filo della carta di dodici punti per parte. */
+.nutrition-details .nutrition-more .record-head { flex: 0 0 auto; }
+.nutrition-details .meal-card { margin-left: 0; margin-right: 0; }
 
 /* ---------- IL CIBO IN BENTO (Luca, 29/09) ----------
    «Cibo decade l'ordine "tutto dentro box nutrizione" e segui nuove linee guida»: la carta grande di 28/09, con dentro
