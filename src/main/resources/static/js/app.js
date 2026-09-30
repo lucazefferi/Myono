@@ -350,6 +350,89 @@
 })();
 
 /* ---------------------------------------------------------------------------
+ * Le «?» sono fumetti.
+ *
+ * Luca, 30/09: «le ? non devono fare allargare la card, devono essere tooltip, altrimenti si sminchia
+ * tutto, si allunga», poi «tutti i ? devono seguire nuova regola, inoltre quando apro un nuovo ? quello
+ * precedente deve chiudersi, un solo fumetto a schermo alla volta». Una «?» e' una piega <details
+ * class="explain">: senza script si apre nel flusso, come sempre. Con lo script il tocco sulla «?» non
+ * apre la piega: la spiegazione e' copiata in UN fumetto solo, figlio di <body>, messo sotto la «?» e
+ * largo quanto la carta che la porta (nella carta «Oggi», la fila dell'anello e dei numeri; dove la carta
+ * non c'e', la sezione). Figlio di
+ * <body> perche' dentro alla piega le carte lo tagliavano e le tessere accanto gli passavano sopra
+ * (il foglio di stile, «.fumetto»).
+ *
+ * Il fumetto non prende il dito (pointer-events: none): se copre un'altra «?», il tocco arriva a lei, e
+ * lei apre il suo chiudendo questo. Si chiude con la stessa «?», con un tocco ovunque, con Esc, quando la pagina cambia larghezza e prima
+ * che HTMX sostituisca un pezzo di pagina: un fumetto rimasto appeso a una «?» che non c'e' piu'
+ * coprirebbe la pagina senza niente per chiuderlo. Il testo passa come testo, mai come HTML.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var fumetto = null;
+  var padrone = null;
+
+  function chiudi() {
+    if (!padrone) return;
+    padrone.classList.remove('has-fumetto');
+    var segno = padrone.querySelector(':scope > summary');
+    if (segno) segno.setAttribute('aria-expanded', 'false');
+    padrone = null;
+    fumetto.hidden = true;
+  }
+
+  function apri(piega) {
+    var testo = piega.querySelector(':scope > .explain-body, :scope > p');
+    if (!testo) return;
+    if (!fumetto) {
+      fumetto = document.createElement('div');
+      fumetto.className = 'fumetto';
+      fumetto.id = 'fumetto';
+      fumetto.setAttribute('role', 'tooltip');
+      document.body.appendChild(fumetto);
+    }
+    chiudi();
+    fumetto.textContent = testo.textContent.trim().replace(/\s+/g, ' ');
+    fumetto.hidden = false;
+
+    var segno = piega.querySelector(':scope > summary');
+    var riga = piega.closest('.readiness') || piega.closest('.card, .page-top') || piega.closest('section') || piega;
+    var r = riga.getBoundingClientRect();
+    var s = segno.getBoundingClientRect();
+    // Largo quanto la carta, ma dentro allo schermo con dodici punti di margine, e non piu' di 520.
+    var margine = 12;
+    var larghezza = Math.min(r.width, 520, window.innerWidth - 2 * margine);
+    var sinistra = Math.max(margine, Math.min(r.left, window.innerWidth - margine - larghezza));
+    fumetto.style.width = larghezza + 'px';
+    fumetto.style.left = (sinistra + window.scrollX) + 'px';
+    fumetto.style.top = (s.bottom + window.scrollY + 8) + 'px';
+
+    padrone = piega;
+    piega.classList.add('has-fumetto');
+    segno.setAttribute('aria-expanded', 'true');
+    segno.setAttribute('aria-describedby', 'fumetto');
+  }
+
+  document.addEventListener('click', function (event) {
+    var segno = event.target.closest && event.target.closest('details.explain > summary');
+    if (segno) {
+      event.preventDefault();
+      var piega = segno.parentElement;
+      if (piega === padrone) chiudi(); else apri(piega);
+      return;
+    }
+    chiudi();
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') chiudi();
+  });
+  window.addEventListener('resize', chiudi);
+  document.body.addEventListener('htmx:beforeSwap', chiudi);
+})();
+
+/* ---------------------------------------------------------------------------
  * Trascinare una riga: il sollevamento, scritto una volta sola.
  *
  * Due liste si riordinano trascinando - le schede nella libreria e gli esercizi dentro a una scheda

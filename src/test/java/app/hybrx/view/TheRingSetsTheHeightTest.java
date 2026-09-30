@@ -35,11 +35,11 @@ class TheRingSetsTheHeightTest {
     }
 
     @Test
-    @DisplayName("la colonna dei numeri non dice la sua altezza, e la ridice solo con «e altre N» aperto")
+    @DisplayName("la colonna dei numeri non dice la sua altezza, e la ridice solo con una piega aperta")
     void theNumbersTakeTheRingsHeight() throws Exception {
         String css = css();
         assertThat(css).contains(".condition-numbers { flex: 1 1 0; min-width: 0; container-type: size; }")
-                .contains(".condition-numbers:has(.week-more[open]) { container-type: inline-size; }")
+                .contains(".condition-numbers:has(details[open]) { container-type: inline-size; }")
                 .contains(".condition-numbers .tiles > .tile-wide { align-self: stretch; }")
                 .as("una misura minima delle tessere allungherebbe di nuovo la fila oltre l'anello")
                 .doesNotContain(".condition-numbers .tiles > .tile-wide { min-height");
@@ -66,23 +66,26 @@ class TheRingSetsTheHeightTest {
     }
 
     /**
-     * <b>Le «?» sono fumetti, non allungano la carta</b> (Luca, 30/09: <i>«le ? non devono fare allargare la card, devono essere
-     * tooltip, altrimenti si sminchia tutto, si allunga»</i>). La spiegazione aperta esce dal flusso ed e' larga quanto la fila, e le
-     * due colonne sono larghe uguale, perche' la misura del fumetto parte da una delle due. Visto in Chromium a 360 e 390: la fila resta
-     * alta 266 con ognuna delle tre spiegazioni aperta.
+     * <b>Le «?» sono fumetti, ovunque, uno alla volta</b> (Luca, 30/09: <i>«le ? non devono fare allargare la card, devono essere
+     * tooltip»</i>, poi <i>«tutti i ? devono seguire nuova regola, inoltre quando apro un nuovo ? quello precedente deve chiudersi, un
+     * solo fumetto a schermo alla volta»</i>). Il comportamento l'ha visto Chromium, con un dito vero, su tutte le «?» della home, della
+     * carta «Oggi» e dei collegamenti: la pagina non cresce di un punto, due tocchi lasciano un fumetto solo, la stessa «?» o un tocco
+     * fuori lo chiudono. Qui si tiene fermo quello che lo produce: il tocco sulla «?» non apre la piega, il fumetto e' uno solo e figlio
+     * di {@code <body>} - dentro alla piega le carte lo tagliavano e le tessere accanto gli passavano sopra - e non prende il dito.
      */
     @Test
-    @DisplayName("le tre «?» della carta «Oggi» si aprono sopra la carta, larghe quanto la fila")
-    void theQuestionMarksAreTooltips() throws Exception {
+    @DisplayName("una «?» apre un fumetto solo, sopra la pagina, largo quanto la sua carta")
+    void theQuestionMarksAreBubbles() throws Exception {
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        String bubbles = js.substring(js.indexOf(" * Le «?» sono fumetti."), js.indexOf("})();", js.indexOf(" * Le «?» sono fumetti.")));
+        assertThat(bubbles).contains("event.target.closest('details.explain > summary')").contains("event.preventDefault();")
+                .contains("document.body.appendChild(fumetto);").contains("chiudi();\n    fumetto.textContent")
+                .contains("piega.closest('.readiness') || piega.closest('.card, .page-top') || piega.closest('section')")
+                .as("il testo passa come testo").doesNotContain("innerHTML");
         String css = css();
-        assertThat(css).contains("""
-                .condition-card .readiness-left .readiness-state[open] > .explain-body,
-                .condition-numbers .tile-explain[open] > .explain-body {
-                  position: absolute;""")
-                .contains("  width: calc(200% + 16px);")
-                .contains(".condition-card .readiness > .readiness-left,\n.condition-card .readiness > .condition-numbers { flex: 1 1 50%; }")
-                .contains(".condition-card .readiness-left,\n.condition-numbers .tile-photo { overflow: visible; }")
-                .as("una piega aperta non ridice piu' l'altezza della colonna").doesNotContain(".condition-numbers:has(details[open])");
+        String rule = css.substring(css.indexOf(".fumetto {"), css.indexOf("}", css.indexOf(".fumetto {")));
+        assertThat(rule).contains("position: absolute;").contains("pointer-events: none;").contains("background: var(--surface);");
+        assertThat(css).contains(".condition-card .readiness > .readiness-left,\n.condition-card .readiness > .condition-numbers { flex: 1 1 50%; }");
     }
 
     @Test

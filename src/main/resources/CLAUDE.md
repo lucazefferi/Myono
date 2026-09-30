@@ -403,6 +403,13 @@ dentro a un `summary` e' un titolo che si apre, e la spiegazione spingeva giu' l
 all'angolo quando la loro testata si ritocca (verifica delle regole del taglio 7, B6, 27/09; il `+` e il «?»
 misurati in `CoachAndChatTakeAFingerTest`).
 
+**Ogni «?» apre un fumetto, e uno solo** (Luca, 30/09: *«tutti i ? devono seguire nuova regola [...] un solo fumetto a schermo
+alla volta»*). Una «?» si scrive come sempre, `<details class="explain">` con la spiegazione in `.explain-body` (o `<p>` nella
+testata): e' app.js («Le «?» sono fumetti») a non aprire la piega e a mettere il testo in un fumetto figlio di `<body>`, largo
+quanto la carta che porta la «?». Quindi: **niente spiegazione fatta di HTML** (passa come testo), niente regole che allarghino o
+spostino qualcosa quando una `.explain` e' `[open]` (con lo script non lo e' mai), e **niente fumetto dentro alla carta**: provato,
+le carte lo tagliavano e le tessere accanto gli passavano sopra. Senza script resta la piega nel flusso.
+
 **La barra in basso non si muove mai.** Quando si apre la tastiera la tastiera la COPRE e la barra
 resta attaccata al fondo — su iOS vuol dire scendere dello stesso scarto di cui il browser l'ha
 alzata, col segno meno, perche' gli elementi fissi li sposta da solo. E **nessun `transform` sulla

@@ -354,6 +354,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (24) — Nessuna carta dentro una carta, in tutta l'applicazione
 - 2026-09-29 (25) — La data di una gara senza la scatola verde
 - 2026-09-30 (1) — Nella carta «Oggi» l'altezza la decide l'anello, e il check-up fatto resta sotto di lui
+- 2026-09-30 (2) — Le «?» sono fumetti, in tutta l'applicazione, uno alla volta
 
 ### Mobile e integrazioni
 
@@ -25145,7 +25146,7 @@ data: il sonno «notte del» e la data, i passi «del giorno» e la data - anche
 «giorno del»: *«card passi metti "del giorno / data"»*). Una parola sola va bene anche per i passi di ieri, che il telefono porta: la data
 dice quale giorno, e un numero di ieri non passa per oggi. Il testo sta a metà della schedina. Prima i passi dicevano la sola data, e niente quando erano di oggi.
 
-**E le «?» sono fumetti** (Luca, dopo averle aperte sul telefono: *«le ? non devono fare allargare la card, devono essere tooltip, altrimenti
+**E le «?» sono fumetti** (*sostituito poco dopo da 2026-09-30 (2), per tutta l'applicazione e con un altro modo*; Luca, dopo averle aperte sul telefono: *«le ? non devono fare allargare la card, devono essere tooltip, altrimenti
 si sminchia tutto, si allunga»*). Le tre spiegazioni della carta - lo stato dell'anello, «Questa settimana», «Bruciate in allenamento» - si
 aprono sopra la carta, larghe quanto la fila, con la faccia opaca, il bordo e l'ombra, e si chiudono con la stessa «?»; la fila non si muove.
 **Sostituisce**, per questa carta, la regola del 29/09 «la spiegazione si apre sotto, nella tessera (mai un pannello sopra)». Per farle uscire
@@ -25153,3 +25154,31 @@ le tessere non tagliano più quello che sborda (la foto e l'onda si arrotondano 
 `flex: 1 1 0` il riquadro dell'anello partiva dai suoi 18 punti di bordo e imbottitura e restava più largo (182 contro 164 a 390); partono
 dalla metà. **Non fatto:** il fumetto non si chiude toccando fuori, solo sulla «?» (sono pieghe `<details>`, senza script); l'anello, con la
 sua spiegazione lunga, copre anche un pezzo di quello che c'è sotto la carta.
+
+## 2026-09-30 (2) — Le «?» sono fumetti, in tutta l'applicazione, uno alla volta
+
+Luca, con la home di Davide e tre spiegazioni aperte una sopra l'altra: *«tutti i ? devono seguire nuova regola, inoltre quando apro un
+nuovo ? quello precedente deve chiudersi, un solo fumetto a schermo alla volta»*. La regola nuova è quella di (1): *«le ? non devono fare
+allargare la card, devono essere tooltip»*.
+
+**Prima:** una «?» era una piega `<details class="explain">`: si apriva nel flusso, con il filo dell'accento a sinistra, e spingeva giù
+quello che c'era sotto; se ne aprivano quante se ne voleva. In (1) le tre della carta «Oggi» erano diventate fumetti in CSS, dentro alle
+loro tessere.
+
+**Ora:** tutte e quindici (home, carta «Oggi», alimentazione, collegamenti e Strava, import, check-up, coach, note, i contatori del coach)
+sono **un fumetto solo**. Il tocco sulla «?» non apre la piega: app.js copia la spiegazione, come testo, in un elemento figlio di `<body>`,
+sotto la «?», largo quanto la carta che la porta - nella carta «Oggi» la fila dell'anello e dei numeri, dove la carta non c'è la sezione -
+dentro allo schermo con dodici punti di margine e non oltre 520. Aprirne un'altra chiude la prima; la stessa «?», un tocco ovunque, Esc,
+un cambio di larghezza o uno scambio HTMX lo chiudono. Il fumetto non prende il dito: se copre un'altra «?», il tocco arriva a lei.
+
+**Perché figlio di `<body>` e non dentro alla piega:** provato prima dentro (il CSS di (1), esteso a tutte). Nell'alimentazione il fumetto
+restava largo quanto la colonna del numero, e le tessere dei macro gli passavano sopra (ognuna è un contesto d'impilamento suo); molte
+carte hanno `overflow: hidden` per la foto o il bagliore, e lo tagliavano. Fuori da tutto, nessuna delle due cose può succedere. Il CSS
+dei fumetti della carta «Oggi» di (1) è tolto; resta che le due colonne sono larghe uguale.
+
+**Visto** in Chromium con un dito vero, a 390 e 360, sulla home intera, sulla carta «Oggi» con i dati e sui collegamenti: la pagina non
+cresce di un punto con nessuna «?» aperta, due tocchi lasciano un fumetto solo, la stessa «?» e un tocco fuori lo chiudono, nessun errore.
+**Non visto** su import, check-up, coach e note: stessa piega e stesso script, ma nessuna prova rende quelle pagine intere.
+
+**Non fatto, apposta:** senza script la «?» resta la piega nel flusso di sempre, e allunga quello che la contiene: è il ripiego, non la
+regola. Il fumetto non si gira sopra la «?» quando sotto non c'è spazio: la pagina scorre, e sotto c'è sempre.

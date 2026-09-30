@@ -7342,6 +7342,31 @@ body { overflow-x: clip; }
   text-align: left;
 }
 
+/* LE «?» SONO FUMETTI, OVUNQUE (Luca, 30/09: «le ? non devono fare allargare la card, devono essere tooltip, altrimenti si sminchia
+   tutto, si allunga», e poi «tutti i ? devono seguire nuova regola, [...] un solo fumetto a schermo alla volta»). Con lo script una
+   «?» non apre piu' la sua piega: app.js («Le «?» sono fumetti») copia la spiegazione in un fumetto solo, figlio di <body>, e lo mette
+   sotto la «?», largo quanto la carta che la porta. Figlio di <body> perche' nessuna carta lo tagli (tante hanno overflow: hidden per
+   la foto o il bagliore) e nessuna tessera accanto ci passi sopra (ognuna e' un contesto d'impilamento suo): provato prima dentro
+   la piega, e nell'alimentazione il fumetto restava largo quanto la sua colonna, con le tessere dei macro disegnate sopra.
+   Senza script la «?» resta la piega di sempre, nel flusso. */
+.fumetto {
+  position: absolute;
+  z-index: 90;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--mut);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  pointer-events: none;
+}
+.fumetto[hidden] { display: none; }
+.explain.has-fumetto .explain-mark { border-color: var(--accent-line); color: var(--accent-text); }
+
 /* The readiness state: a summary with a body like every other explainer. Never a flex item sized to
    its own "?" - that is what let the text spill off both edges of the screen.
 
@@ -16301,9 +16326,10 @@ label.error-page-menu {
    del cerchio [...] se ci sono sonno e passi comprimi verticalmente le altre due e facci rientrare le card sonno e passi senza
    modificare dimensione del box del cerchio»). Prima la fila era alta quanto la piu' alta delle due colonne, e con passi e sonno
    era la colonna dei numeri: il riquadro dell'anello si allungava con un vuoto sotto lo stato. `size` toglie alla colonna la sua
-   altezza naturale, la fila prende quella dell'anello, e le tessere si dividono quella. Con «e altre N» aperto la colonna torna a
-   dire la sua altezza: la piega allunga la fila invece di uscire dalla tessera. Le «?» no: sono fumetti sopra la carta (sotto). */
-.condition-numbers:has(.week-more[open]) { container-type: inline-size; }
+   altezza naturale, la fila prende quella dell'anello, e le tessere si dividono quella. Con una piega aperta - «e altre N», o una
+   «?» senza script - la colonna torna a dire la sua altezza: la piega allunga la fila invece di uscire dalla tessera. Con lo script
+   le «?» non si aprono qui: sono un fumetto sopra la pagina (app.js, «Le «?» sono fumetti»). */
+.condition-numbers:has(details[open]) { container-type: inline-size; }
 /* Passi e sonno sempre affiancati (30/09): una sotto l'altra, a 360, erano due file in un'altezza che ormai
    decide l'anello, e schiacciavano le due tessere grandi fino a tagliarle. Nella colonna stretta le schedine
    si stringono (sotto, @container): a 360 sono larghe 65, e «7h 20m» a 13 punti ci sta su una riga. */
@@ -17075,49 +17101,19 @@ label.error-page-menu {
 
 /* I «?» DELLE TESSERE (Luca, 29/09: «aggiungi dei piccoli "?" alla card che spiegano il contenuto, come era gia' prima»): erano sul titolo
    «I tuoi numeri», che nel bento non c'e' piu'. Ora ognuna delle quattro tessere ha il suo: l'etichetta a sinistra, il segno piccolo a
-   destra, e la spiegazione - una riga o due, non un paragrafo. Si apriva SOTTO, nella tessera, come tutte le altre; dal 30/09 nella
-   carta «Oggi» e' un fumetto sopra la carta (sotto, «LE «?» DELLA CARTA «OGGI» SONO FUMETTI»). Senza il rientro e il filo del corpo di
-   una sezione, e con l'etichetta che puo' andare a capo: «Bruciate in allenamento» accanto al segno non ci sta su una riga a 390. */
+   destra, e la spiegazione - una riga o due, non un paragrafo. Dal 30/09, con lo script, e' un fumetto sopra la pagina come tutte le
+   «?» (app.js); senza, la piega si apre sotto, nella tessera. Senza il rientro e il filo del corpo di una sezione, e con l'etichetta
+   che puo' andare a capo: «Bruciate in allenamento» accanto al segno non ci sta su una riga a 390. */
 .tile-explain > summary { justify-content: space-between; align-items: flex-start; gap: 6px; }
 .condition-numbers .tile-explain .tile-label { flex: 1 1 auto; min-width: 0; white-space: normal; }
 .tile-explain .explain-mark { width: 16px; height: 16px; font-size: 11px; }
 .tile-explain .explain-body { margin: 6px 0 0; padding: 0; border: 0; font-size: 12px; line-height: 1.4; color: var(--mut); }
 
-/* LE «?» DELLA CARTA «OGGI» SONO FUMETTI (Luca, 30/09: «le ? non devono fare allargare la card, devono essere tooltip, altrimenti si
-   sminchia tutto, si allunga»). Fino ad allora la spiegazione si apriva sotto, nella tessera (DECISIONI 2026-09-29), e con l'altezza
-   data dall'anello allungava la fila. Ora sta sopra la carta, larga quanto la fila intera (le due tessere e lo stacco fra loro: il
-   200% dell'interno della tessera, piu' lo stacco da dodici e i quattro fili), con la faccia opaca della carta, il bordo e l'ombra: la
-   fila sotto non si muove. Parte dal lato della sua tessera - l'anello da sinistra, i numeri da destra - e si chiude con la stessa
-   «?». Perche' esca, le tessere non tagliano piu' quello che sborda: la foto e l'onda si arrotondano da sole (border-radius: inherit),
-   e la tessera aperta sale sopra le altre. */
-.condition-card .readiness-left,
-.condition-numbers .tile-photo { overflow: visible; }
 /* Le due colonne larghe uguale: con `flex: 1 1 0` il riquadro dell'anello partiva dai suoi 18 punti di bordo e imbottitura e i
    numeri da zero, e l'anello restava 18 punti piu' largo - 182 contro 164 a 390. Tutte e due partono dalla meta' e si stringono
-   uguale; con le due meta' uguali il fumetto sa quanto e' larga la fila. Senza numeri l'anello resta solo, e cresce a tutta riga. */
+   uguale; Senza numeri l'anello resta solo, e cresce a tutta riga. */
 .condition-card .readiness > .readiness-left,
 .condition-card .readiness > .condition-numbers { flex: 1 1 50%; }
-.condition-numbers .tile-photo::before { border-radius: inherit; }
-.condition-card .readiness-left:has(details[open]),
-.condition-numbers .tile:has(details[open]) { z-index: 5; }
-.condition-card .readiness-left .readiness-state[open] > .explain-body,
-.condition-numbers .tile-explain[open] > .explain-body {
-  position: absolute;
-  z-index: 5;
-  width: calc(200% + 16px);
-  margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--mut);
-  text-align: left;
-}
-.condition-card .readiness-left .readiness-state[open] > .explain-body { left: -1px; right: auto; top: auto; margin-top: 8px; }
-.condition-numbers .tile-explain[open] > .explain-body { right: -1px; top: auto; margin-top: 6px; }
 /* Nemmeno il binario delle pieghe aperte (`details.explain[open]`: bordo a sinistra e titolo con margine negativo): sposterebbe l'etichetta. */
 details.tile-explain[open] { padding-left: 0; border-left: 0; }
 details.tile-explain[open] > summary { margin-left: 0; padding-left: 0; }
