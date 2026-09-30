@@ -255,6 +255,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-30 (4) — «Come sto andando finora?» resta dopo il tocco, e il parere sta sotto
 - 2026-09-30 (5) — Sulla home i pasti stanno in «Dettagli alimentazione», con la foto della padella
 - 2026-09-30 (6) — Il cassetto in cinque gruppi: «I miei piani», «Azioni rapide», «Biometria e nutrizione», «Analisi e prestazioni», «Hybrx AI»
+- 2026-09-30 (7) — I colori accesi: l'onda del saluto, il mezzo dell'anello e le calorie nei colori pieni della tavolozza
 
 ### Interfaccia e marchio
 
@@ -25307,3 +25308,25 @@ tiene l'ordine, le aperture, le tre porte (vista rossa togliendo la riga del coa
 **Non fatto, apposta:** niente «Abbonamento» (i pagamenti sono un segnaposto, e non si presentano come una cosa che funziona). «Stile di
 vita e orari» entra in «I miei piani» il giorno che la pagina esiste: ora è un mock, e il resto del lavoro è il Master Plan in
 `docs/lavoro/DA-FARE.md`. «Inizia un allenamento» e «Le tue schede» portano allo stesso punto di `/plans`, come prima.
+
+## 2026-09-30 (7) — I colori accesi: l'onda del saluto, il mezzo dell'anello e le calorie nei colori pieni della tavolozza
+
+Luca, con la griglia del mock «Stile di vita e orari» accanto alla home di Davide, cerchiando l'onda della carta del saluto: *«rendi i
+colori accesi come nel mock in tutta la palette dell'app, ora sono troppo spenti e desaturi»*.
+
+**Cosa era spento, misurato sulle due catture del telefono.** Non l'accento: il rosa di «41» e di «17%» è #e03098, lo stesso delle
+caselle del mock. Spenti erano i colori che ne derivano:
+- **l'onda del saluto**: un grigio-blu (#3981b2 nel file, #204058 sul telefono) e un angolo magenta scuro (#7b1066, #902078 sul telefono);
+  nelle altre quattro tavolozze l'onda era un grigio (#8f9ca1, #9098b3, #5f8f8a, #8a9fa0);
+- **il mezzo dell'anello**: la corsa in oklch tiene la tinta ma non la forza, e il pervinca #7ba5ff e il lilla #cb6aff (sul telefono
+  #70b0f8 e #9090f8) erano pastelli accanto al rosa pieno del numero - con un punteggio sotto la metà sono quasi tutto l'arco che si vede;
+- **le calorie**: l'anello piccolo e le due cifre mescolati al fondo della carta, al 72-88 per cento.
+
+**Ora.** L'onda di ogni tavolozza è il suo secondo colore pieno, l'angolo il principale pieno che scurisce verso il basso, il filo un
+principale chiaro. Il mezzo dell'anello, dove il browser legge un colore relativo, prende una volta e mezza il croma e un filo meno di
+chiarezza: stessa tinta, piena (sul rosa: magenta, viola, blu). Le calorie sono i due colori pieni. `TheColoursAreLitTest` tiene l'onda
+sui colori dichiarati da ogni file e le calorie pure (vista rossa sul codice di prima); l'anello si guarda.
+
+**Non fatto, apposta:** l'anello di «atomic» e «chrome» resta com'era: il loro secondo colore è quasi bianco, e la corsa rinforzata fra
+l'arancio e un celeste chiarissimo metteva un verde acceso a metà anello (provato a 390). Non ho toccato i colori base delle tavolozze,
+che sono già pieni, né il metallo delle carte: se dopo questo giro qualcosa resta spento, si indica e si misura.

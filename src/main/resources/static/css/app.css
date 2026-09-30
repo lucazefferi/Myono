@@ -6445,6 +6445,19 @@ body.has-save-float .site-footer {
     --ring-3: color-mix(in oklch, var(--accent) 33%, var(--accent-2));
   }
 }
+/* E ACCESI (Luca, 30/09, con la griglia del mock accanto: «rendi i colori accesi come nel mock in tutta la palette dell'app, ora sono
+   troppo spenti e desaturi»). La corsa in oklch tiene la tinta ma non la forza: sul rosa il terzo del mezzo era un pervinca #7ba5ff e il
+   lilla #cb6aff, misurati sul telefono #70b0f8 e #9090f8 - pastelli accanto al rosa pieno del numero. Dove il browser sa leggere un
+   colore relativo, il mezzo prende la chiarezza un filo piu' bassa e il croma una volta e mezza: stessa tinta, piena. Le tavolozze neutre
+   restano neutre, perche' una volta e mezza un croma piccolo e' ancora piccolo. Non per «atomic» e «chrome», il cui secondo colore e'
+   quasi bianco: la corsa fra un arancio e un celeste chiarissimo passa per un verde spento, e rinforzata diventava un verde acceso a
+   meta' anello (provato a 390, 30/09). */
+@supports (color: oklch(from red l c h)) {
+  :root:not([data-accent="atomic"]):not([data-accent="chrome"]) {
+    --ring-2: oklch(from color-mix(in oklch, var(--accent) 67%, var(--accent-2)) calc(l * .94) calc(c * 1.5) h);
+    --ring-3: oklch(from color-mix(in oklch, var(--accent) 33%, var(--accent-2)) calc(l * .94) calc(c * 1.5) h);
+  }
+}
 
 /* Il marchio in barra: il disegno consegnato, con i colori della tavolozza (fragments/brand). Si misura in altezza e la larghezza
    segue dalle proporzioni del file (1800 x 475): `inline-block` con `aspect-ratio`, perche' un blocco con la larghezza automatica
@@ -16566,8 +16579,9 @@ label.error-page-menu {
   column-gap: clamp(7px, 5cqw, 10px); margin-top: 3px; }
 .kcal-ring { justify-self: start; align-self: center; width: 100%; max-width: min(100cqh, 92px); aspect-ratio: 1;
   height: auto; overflow: visible;
-  --kcal-active: color-mix(in srgb, var(--accent) 78%, var(--surface-2));
-  --kcal-basal: color-mix(in srgb, var(--accent-2) 72%, var(--surface-2)); }
+  /* Pieni dal 30/09 («colori accesi come nel mock»): erano mescolati al fondo della carta, al 78 e al 72 per cento. */
+  --kcal-active: var(--accent);
+  --kcal-basal: var(--accent-2); }
 .kcal-ring circle, .kcal-ring path { fill: none; stroke-width: 2.3; stroke-linecap: butt; }
 /* Il disegno all'apertura, come l'anello grande e senza le sue scintille ne' il suo battito: la maschera e' un
    cerchio bianco intero (il tratto piu' largo dell'anello, e due unita' oltre il resto per non lasciare un
@@ -16593,8 +16607,8 @@ label.error-page-menu {
 .kcal-line b { font-size: clamp(14px, 12.3cqw, 26px); font-weight: 800; font-variant-numeric: tabular-nums; }
 .kcal-line em { font-style: normal; font-family: var(--cond); font-size: clamp(9px, 6cqw, 13px); letter-spacing: .5px;
   text-transform: uppercase; color: var(--mut); }
-.kcal-active b { color: color-mix(in srgb, var(--accent-text) 88%, var(--surface-2)); }
-.kcal-basal b { color: color-mix(in srgb, var(--accent-2) 85%, var(--surface-2)); }
+.kcal-active b { color: var(--accent-text); }
+.kcal-basal b { color: var(--accent-2-text); }
 /* In chiaro il secondo colore sul bianco non si legge: si scurisce verso il testo invece che schiarirsi. */
 :root[data-theme="light"] .kcal-basal b { color: color-mix(in srgb, var(--accent-2) 70%, var(--ink)); }
 /* «Nostra stima» piu' piccola, e la scritta sulla colonna delle cifre (Luca, 28/09: «più piccolo e allineato
