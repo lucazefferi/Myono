@@ -5891,8 +5891,7 @@
  * svuota, se e' gia' tutta di quel colore); «Azzera» svuota la griglia che si vede. Il valore resta nel <select>, cioe' nel modulo: lo
  * script non tiene stato suo.
  *
- * Toccare una settimana a mano in «Sempre uguali» toglie la durata scelta (il server la preferirebbe alle settimane); scegliere una
- * durata manda il modulo, e il server accende le settimane che copre.
+ * Le settimane del calendario sono bottoni del modulo: le apre il server, che salva quella aperta. Qui niente.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -5917,8 +5916,7 @@
   }
 
   function visibleGrid() {
-    var turni = form.querySelector('#ls-mode-turni');
-    return form.querySelector('[data-ls-grid="' + (turni && turni.checked ? 'w' : 't') + '"]');
+    return form.querySelector('[data-ls-grid]');
   }
 
   function visibleCells(grid) {
@@ -6034,16 +6032,6 @@
     }
   });
 
-  form.addEventListener('change', function (event) {
-    if (event.target.matches('[data-ls-week]')) {
-      var none = form.querySelector('.ls-span-none');
-      if (none) {
-        none.checked = true;
-      }
-    } else if (event.target.matches('[data-ls-span]')) {
-      form.requestSubmit();
-    }
-  });
 })();
 
 /* ---------------------------------------------------------------------------

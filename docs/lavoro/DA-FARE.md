@@ -2166,8 +2166,9 @@ implementereste il tutto»*), poi deciso: *«fai menu ora e salva il resto come 
 - **FATTA IL 30/09: LA PAGINA DEGLI ORARI** (`/orari`, DECISIONI 2026-09-30 (8)): la griglia, l'interruttore giorno/notte - *«un
   selettore con pallino [...] bordo bianco, pallino bianco, interno accentato»*, la scritta della fascia scelta che si accende di
   bianco, *«si cambiano ore cliccando il selettore»* -, i due colori, la settimana tipo con la durata, i turni settimana per settimana,
-  salvati (V126). **Resta**: la priorità degli obiettivi, il calendario scritto dal server che legge gli orari, e il coach che valuta le
-  modifiche.
+  salvati (V126); la sera, una griglia per settimana, le settimane salvate cerchiate di bianco e che si aprono con i loro blocchi
+  (DECISIONI 2026-09-30 (10) e (11)). **Resta**: la priorità degli obiettivi, il calendario scritto dal server che legge gli orari, e il
+  coach che valuta le modifiche.
 - **La base del disegno sono le catture mandate da Luca il 30/09** (*«usa queste come base»*): la carta «Disponibilità · Quando
   puoi allenarti?» con fasce, ore alla settimana e giorni, la griglia con l'ora d'inizio e di fine, un giorno che si seleziona tutto
   toccandone il nome, «Azzera»; sotto, «Ripeti · Su quali settimane?» con il mese, e in fondo «N fasce · N settimane» e il salva, senza

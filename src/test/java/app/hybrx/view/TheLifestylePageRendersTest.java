@@ -37,14 +37,12 @@ class TheLifestylePageRendersTest {
 
     static String render(boolean night) throws Exception {
         LifestyleRepository repository = mock(LifestyleRepository.class);
-        String cells = ".".repeat(LifestyleGrid.SIZE);
-        char[] typical = cells.toCharArray();
-        typical[LifestyleGrid.index(0, 9)] = 'A';
-        typical[LifestyleGrid.index(1, 4)] = 'L';
-        when(repository.settings(ATHLETE)).thenReturn(Optional.of(new LifestyleRepository.Settings("TIPO", new LifestyleGrid(new String(typical)))));
+        char[] saved = ".".repeat(LifestyleGrid.SIZE).toCharArray();
+        saved[LifestyleGrid.index(0, 9)] = 'A';
+        saved[LifestyleGrid.index(1, 4)] = 'L';
+        when(repository.settings(ATHLETE)).thenReturn(Optional.empty());
         Map<LocalDate, LifestyleGrid> weeks = new LinkedHashMap<>();
-        weeks.put(LocalDate.of(2026, 9, 28), null);
-        weeks.put(LocalDate.of(2026, 11, 2), null);
+        weeks.put(LocalDate.of(2026, 9, 28), new LifestyleGrid(new String(saved)));
         when(repository.weeks(eq(ATHLETE), any(), any())).thenReturn(weeks);
 
         Map<String, Object> model = new HashMap<>();
@@ -61,23 +59,20 @@ class TheLifestylePageRendersTest {
     }
 
     @Test
-    @DisplayName("la pagina si rende intera, con le due griglie, il colore salvato e le settimane del mese")
+    @DisplayName("la pagina si rende intera, con la griglia della settimana aperta, il colore salvato e le settimane del mese")
     void thePageRenders() throws Exception {
         String page = render(false);
 
         assertThat(page.trim()).endsWith("</html>");
         assertThat(page).doesNotContain("??");
-        assertThat(Pattern.compile("<select name=\"t\\d+\"").matcher(page).results().count()).isEqualTo(84);
-        assertThat(Pattern.compile("<select name=\"w\\d+\"").matcher(page).results().count()).isEqualTo(84);
-        assertThat(page).containsPattern("class=\"ls-cell ls-day is-train\" data-d=\"0\" data-r=\"5\">\\s*<select name=\"t9\"")
-                .containsPattern("class=\"ls-cell ls-day is-work\" data-d=\"1\" data-r=\"0\">\\s*<select name=\"t16\"");
+        assertThat(Pattern.compile("<select name=\"w\\d+\"").matcher(page).results().count()).as("una griglia, quella della settimana aperta")
+                .isEqualTo(84);
+        assertThat(page).containsPattern("class=\"ls-cell ls-day is-train\" data-d=\"0\" data-r=\"5\">\\s*<select name=\"w9\"")
+                .containsPattern("class=\"ls-cell ls-day is-work\" data-d=\"1\" data-r=\"0\">\\s*<select name=\"w16\"");
         assertThat(page).as("il salva sta in cima al modulo, fermo sotto la barra")
                 .containsPattern("<form id=\"lifestyle-form\"(?s:.*?)class=\"ls-save-bar\"(?s:.*?)class=\"card ls-card\"");
-        assertThat(page).as("la settimana di oggi e' scelta, ed e' quella con il 4 ottobre")
-                .containsPattern("name=\"settimane\" value=\"2026-09-28\"[^>]*\\schecked");
-        assertThat(page).as("una settimana scelta fuori dal mese viaggia nascosta, o salvando si perderebbe")
-                .contains("type=\"hidden\" name=\"settimane\" value=\"2026-11-02\"");
-        assertThat(page).as("i turni: toccare una settimana salva e la apre").contains("value=\"settimana:2026-09-28\"")
+        assertThat(page).as("la settimana salvata e' cerchiata, e aperta; ogni settimana e' un bottone che la apre")
+                .containsPattern("class=\"ls-week is-saved is-open\s*\"[^>]*value=\"settimana:2026-09-28\"|value=\"settimana:2026-09-28\"[^>]*class=\"ls-week is-saved is-open")
                 .containsPattern("value=\"settimana:2026-09-21\"[^>]*\\sdisabled");
         assertThat(page).as("il mese dopo si raggiunge dal modulo").contains("value=\"mese:2026-10\"");
         assertThat(page).as("l'interruttore spento: ore diurne").containsPattern("id=\"ls-night\"[^>]*>")

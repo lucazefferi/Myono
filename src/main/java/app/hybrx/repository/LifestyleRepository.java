@@ -14,8 +14,11 @@ import org.springframework.stereotype.Repository;
 import app.hybrx.dto.LifestyleGrid;
 
 /**
- * Gli orari dell'atleta (V126): la settimana tipo e il modo, e le settimane - quelle in cui la settimana tipo si ripete (senza griglia) o
- * quelle dei turni (con la sua). Ogni istruzione filtra sull'atleta.
+ * Gli orari dell'atleta (V126): il modo e la settimana tipo, e le settimane con la loro griglia. Ogni istruzione filtra sull'atleta.
+ *
+ * <p>Dal 30/09 sera ogni settimana salvata ha la sua griglia, in tutti e due i modi: «Sempre uguali» la copia sulle settimane della
+ * durata scelta. Le righe senza griglia sono quelle scritte prima, quando una settimana ripetuta rimandava alla settimana tipo: si
+ * leggono ancora cosi' ({@code null} qui, la settimana tipo nel servizio).
  */
 @Repository
 public class LifestyleRepository {
@@ -35,10 +38,7 @@ public class LifestyleRepository {
                 (rs, n) -> new Settings(rs.getString(1), new LifestyleGrid(rs.getString(2))), userId).stream().findFirst();
     }
 
-    /**
-     * Le settimane fra due lunedi', con la loro griglia o {@code null} dove si ripete la settimana tipo. Una finestra, non tutto: la
-     * pagina ne mostra al piu' un anno.
-     */
+    /** Le settimane fra due lunedi', con la loro griglia ({@code null}: una riga di prima, che rimanda alla settimana tipo). */
     public Map<LocalDate, LifestyleGrid> weeks(UUID userId, LocalDate from, LocalDate until) {
         Map<LocalDate, LifestyleGrid> weeks = new LinkedHashMap<>();
         jdbc.query("""
@@ -51,6 +51,7 @@ public class LifestyleRepository {
         return weeks;
     }
 
+    /** Il modo e la settimana tipo insieme: il salva di «Sempre uguali». */
     public void saveSettings(UUID userId, String mode, LifestyleGrid typical) {
         jdbc.update("""
                 INSERT INTO athlete_lifestyle (user_id, mode, typical_grid) VALUES (?, ?, ?)
@@ -58,30 +59,24 @@ public class LifestyleRepository {
                 """, userId, mode, typical.cells());
     }
 
-    /**
-     * «Sempre uguali»: da {@code from} in poi le settimane sono esattamente quelle scelte, senza griglia. Le settimane passate non si
-     * toccano; quelle dei turni da {@code from} in poi se ne vanno - un modo alla volta per le settimane che devono ancora venire.
-     */
-    public void replaceRepeatedWeeks(UUID userId, LocalDate from, Collection<LocalDate> weeks) {
-        jdbc.update("DELETE FROM athlete_lifestyle_weeks WHERE user_id = ? AND week_start >= ?", userId, Date.valueOf(from));
-        jdbc.batchUpdate("INSERT INTO athlete_lifestyle_weeks (user_id, week_start, grid) VALUES (?, ?, NULL)",
-                weeks.stream().map(w -> new Object[] {userId, Date.valueOf(w)}).toList());
+    /** Il modo soltanto: la settimana tipo resta quella salvata l'ultima volta con «Sempre uguali». */
+    public void saveMode(UUID userId, String mode) {
+        jdbc.update("""
+                INSERT INTO athlete_lifestyle (user_id, mode) VALUES (?, ?)
+                ON CONFLICT (user_id) DO UPDATE SET mode = EXCLUDED.mode
+                """, userId, mode);
     }
 
-    /**
-     * «Turni che cambiano»: la griglia di una settimana. Una settimana vuota non e' una riga. Passando dai turni a una settimana
-     * ripetuta, le settimane senza griglia da {@code from} in poi se ne vanno.
-     */
-    public void saveShiftWeek(UUID userId, LocalDate from, LocalDate week, LifestyleGrid grid) {
-        jdbc.update("DELETE FROM athlete_lifestyle_weeks WHERE user_id = ? AND week_start >= ? AND grid IS NULL",
-                userId, Date.valueOf(from));
+    /** La stessa griglia su ognuna di queste settimane. Una griglia vuota toglie la settimana: una settimana vuota non e' una riga. */
+    public void saveWeeks(UUID userId, Collection<LocalDate> weeks, LifestyleGrid grid) {
         if (grid.isEmpty()) {
-            jdbc.update("DELETE FROM athlete_lifestyle_weeks WHERE user_id = ? AND week_start = ?", userId, Date.valueOf(week));
+            jdbc.batchUpdate("DELETE FROM athlete_lifestyle_weeks WHERE user_id = ? AND week_start = ?",
+                    weeks.stream().map(w -> new Object[] {userId, Date.valueOf(w)}).toList());
             return;
         }
-        jdbc.update("""
+        jdbc.batchUpdate("""
                 INSERT INTO athlete_lifestyle_weeks (user_id, week_start, grid) VALUES (?, ?, ?)
                 ON CONFLICT (user_id, week_start) DO UPDATE SET grid = EXCLUDED.grid
-                """, userId, Date.valueOf(week), grid.cells());
+                """, weeks.stream().map(w -> new Object[] {userId, Date.valueOf(w), grid.cells()}).toList());
     }
 }

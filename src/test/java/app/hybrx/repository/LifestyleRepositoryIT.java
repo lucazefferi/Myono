@@ -34,39 +34,39 @@ class LifestyleRepositoryIT extends DatabaseIntegrationTestBase {
     @Autowired private LifestyleRepository repository;
 
     @Test
-    @DisplayName("la settimana tipo e le settimane in cui si ripete, e un atleta non vede quelle dell'altro")
-    void repeatedWeeks() {
-        UUID athlete = ItUsers.insert(jdbc, "orari-tipo");
+    @DisplayName("una griglia per settimana, un atleta non vede quelle dell'altro, e una griglia vuota toglie la settimana")
+    void weeks() {
+        UUID athlete = ItUsers.insert(jdbc, "orari-settimane");
         UUID other = ItUsers.insert(jdbc, "orari-altro");
-        LifestyleGrid typical = new LifestyleGrid("A".repeat(12) + ".".repeat(72));
-        repository.saveSettings(athlete, "TIPO", typical);
-        repository.replaceRepeatedWeeks(athlete, MONDAY, List.of(MONDAY, MONDAY.plusWeeks(1)));
-        repository.replaceRepeatedWeeks(other, MONDAY, List.of(MONDAY.plusWeeks(3)));
+        LifestyleGrid mornings = new LifestyleGrid("L".repeat(12) + ".".repeat(72));
+        repository.saveWeeks(athlete, List.of(MONDAY, MONDAY.plusWeeks(1)), mornings);
+        repository.saveWeeks(other, List.of(MONDAY.plusWeeks(3)), mornings);
 
-        assertThat(repository.settings(athlete)).get().extracting(LifestyleRepository.Settings::typical).isEqualTo(typical);
         Map<LocalDate, LifestyleGrid> weeks = repository.weeks(athlete, MONDAY, MONDAY.plusWeeks(10));
-        assertThat(weeks).containsOnlyKeys(MONDAY, MONDAY.plusWeeks(1));
-        assertThat(weeks.get(MONDAY)).as("una settimana ripetuta non ha una griglia sua").isNull();
+        assertThat(weeks).containsOnlyKeys(MONDAY, MONDAY.plusWeeks(1)).containsEntry(MONDAY, mornings);
 
-        repository.replaceRepeatedWeeks(athlete, MONDAY, List.of(MONDAY.plusWeeks(2)));
-        assertThat(repository.weeks(athlete, MONDAY, MONDAY.plusWeeks(10))).as("da questa in poi, esattamente quelle scelte")
-                .containsOnlyKeys(MONDAY.plusWeeks(2));
+        LifestyleGrid nights = new LifestyleGrid(".".repeat(11) + "L" + ".".repeat(72));
+        repository.saveWeeks(athlete, List.of(MONDAY.plusWeeks(1)), nights);
+        assertThat(repository.weeks(athlete, MONDAY, MONDAY.plusWeeks(10))).as("la stessa settimana si sovrascrive")
+                .containsEntry(MONDAY.plusWeeks(1), nights);
+
+        repository.saveWeeks(athlete, List.of(MONDAY), LifestyleGrid.empty());
+        assertThat(repository.weeks(athlete, MONDAY, MONDAY.plusWeeks(10))).containsOnlyKeys(MONDAY.plusWeeks(1));
     }
 
     @Test
-    @DisplayName("i turni: una griglia per settimana, una settimana vuota non e' una riga, e il modo si sovrascrive")
-    void shiftWeeks() {
-        UUID athlete = ItUsers.insert(jdbc, "orari-turni");
-        LifestyleGrid nights = new LifestyleGrid(".".repeat(11) + "L" + ".".repeat(72));
-        repository.saveShiftWeek(athlete, MONDAY, MONDAY.plusWeeks(1), nights);
-        assertThat(repository.weeks(athlete, MONDAY, MONDAY.plusWeeks(5))).containsEntry(MONDAY.plusWeeks(1), nights);
-
-        repository.saveShiftWeek(athlete, MONDAY, MONDAY.plusWeeks(1), LifestyleGrid.empty());
-        assertThat(repository.weeks(athlete, MONDAY, MONDAY.plusWeeks(5))).isEmpty();
-
-        repository.saveSettings(athlete, "TURNI", LifestyleGrid.empty());
-        repository.saveSettings(athlete, "TIPO", LifestyleGrid.empty());
-        assertThat(repository.settings(athlete)).get().extracting(LifestyleRepository.Settings::mode).isEqualTo("TIPO");
+    @DisplayName("il modo si scrive da solo o con la settimana tipo, e da solo non la tocca")
+    void modeAndTypical() {
+        UUID athlete = ItUsers.insert(jdbc, "orari-modo");
+        LifestyleGrid typical = new LifestyleGrid("A".repeat(12) + ".".repeat(72));
+        repository.saveMode(athlete, "TURNI");
+        assertThat(repository.settings(athlete)).get().extracting(LifestyleRepository.Settings::typical).isEqualTo(LifestyleGrid.empty());
+        repository.saveSettings(athlete, "TIPO", typical);
+        repository.saveMode(athlete, "TURNI");
+        assertThat(repository.settings(athlete)).get().satisfies(s -> {
+            assertThat(s.mode()).isEqualTo("TURNI");
+            assertThat(s.typical()).isEqualTo(typical);
+        });
     }
 
     @Test

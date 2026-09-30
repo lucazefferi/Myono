@@ -259,6 +259,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-30 (8) — «Stile di vita e orari»: la griglia delle fasce e le settimane in cui si ripete, prima pagina del Master Plan
 - 2026-09-30 (9) — Le carte «In programma · oggi» si aprono toccando la carta, non solo la V
 - 2026-09-30 (10) — Gli orari si colorano trascinando il dito, il salva sta fermo in alto, e le caselle senza spunte
+- 2026-09-30 (11) — Gli orari: una griglia per settimana, le settimane salvate cerchiate di bianco e che si aprono con i loro blocchi
 
 ### Interfaccia e marchio
 
@@ -25401,3 +25402,26 @@ cima al modulo.
 
 **Non fatto, apposta:** senza script si sceglie fascia per fascia dal `<select>`, come prima. Il trascinamento non fa scorrere la
 pagina quando il dito arriva al bordo dello schermo: la griglia diurna sta in uno schermo, quella notturna anche.
+
+## 2026-09-30 (11) — Gli orari: una griglia per settimana, le settimane salvate cerchiate di bianco e che si aprono con i loro blocchi
+
+Luca, provando la pagina: *«le settimane in cui ho già salvato fasce orarie devono essere cerchiate di bianco e cliccandole mi deve
+mostrare la griglia coi blocchi salvati»*. Aveva salvato la griglia in «Sempre uguali» senza scegliere una durata, e il calendario non
+diceva niente: in quel modo la griglia era la settimana tipo, e le settimane erano solo caselle «si ripete / non si ripete».
+
+**Prima** (2026-09-30 (8)): due griglie nel modulo - la settimana tipo e quella dei turni -; in «Sempre uguali» le settimane erano
+caselle da spuntare, senza griglia propria; nei turni bottoni che aprivano la settimana.
+
+**Ora: una griglia per settimana, e una settimana aperta alla volta.** La pagina mostra la griglia della settimana aperta (di partenza,
+questa). Ogni settimana del calendario è un bottone: salva quella aperta e apre l'altra, con i suoi blocchi. Cerchiate di bianco quelle con
+delle fasce salvate, accesa nell'accento quella aperta. «Salva orari»: in **Sempre uguali** copia la griglia aperta sulle settimane della
+durata scelta, a partire dalla settimana aperta (e la tiene come settimana tipo), senza durata sulla sola settimana aperta; nei **Turni
+che cambiano** salva la sola settimana aperta. Passare di mese o di settimana salva la sola settimana aperta, e non copia mai sulla
+durata. La durata si accende da sola quando le settimane che copre hanno tutte la griglia aperta.
+
+**Cosa se ne va:** «Oppure tocca le settimane una per una» - toccare una settimana adesso la apre, e scegliere le settimane una per una
+sarebbe lo stesso gesto con due significati. Una settimana si toglie aprendola, svuotandola («Azzera») e salvando.
+
+**Le righe di prima** (le settimane ripetute senza griglia, scritte nel pomeriggio del 30/09) si leggono come la settimana tipo: niente
+migrazione. `LifestyleServiceTest` prova il salva nei due modi, lo spostamento che non copia, le righe di prima e il rifiuto intero;
+le query nuove provate a mano su PostgreSQL 16 (`LifestyleRepositoryIT` riscritta, non eseguita qui).

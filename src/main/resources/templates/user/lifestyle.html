@@ -2,12 +2,13 @@
 <!--/*
   «Stile di vita e orari» (Luca, 30/09; docs/lavoro/DA-FARE.md §26): il mock approvato, diventato pagina.
 
-  UN MODULO SOLO. Le fasce delle due griglie (la settimana tipo, t0..t83, e la settimana dei turni, w0..w83), il modo, la durata e le
-  settimane stanno tutti qui dentro, e ogni comando lo manda: il salva, le frecce del mese e, nei turni, la settimana da compilare
-  (name="vai"). Il server salva e riapre la pagina dove si voleva andare, cosi' niente di colorato si perde passando di mese.
+  UN MODULO SOLO, E UNA SETTIMANA APERTA (Luca, 30/09 sera: le settimane salvate cerchiate di bianco, e toccandone una la sua griglia).
+  Le fasce della settimana aperta (w0..w83), il modo e la durata stanno qui dentro, e ogni comando manda il modulo: il salva, le frecce
+  del mese, le settimane del calendario (name="vai"). Il server salva la settimana aperta e riapre la pagina dove si voleva andare, cosi'
+  niente di colorato si perde; il salva, in «Sempre uguali», la copia anche sulla durata scelta.
 
   SENZA SCRIPT funziona: ogni fascia e' un <select> (vuota, allenamento, lavoro), il selettore giorno/notte e' una casella, le settimane
-  di «Sempre uguali» sono caselle, quelle dei turni bottoni del modulo, e il foglio di stile sceglie cosa mostrare con :has. Con lo
+  sono bottoni del modulo, e il foglio di stile sceglie cosa mostrare con :has. Con lo
   script (app.js, «Stile di vita e orari») i <select> spariscono dietro alle caselle colorate: si sceglie il colore e si tocca, o si
   trascina il dito e si colora il rettangolo fra la casella di partenza e quella sotto il dito (data-d, data-r: il giorno e la riga).
 
@@ -26,7 +27,7 @@
 
     <form id="lifestyle-form" class="lifestyle-form" th:action="@{/orari}" method="post" data-lifestyle>
         <input type="hidden" name="mese" th:value="${ls.month()}">
-        <input type="hidden" name="settimana" th:value="${ls.editing()}">
+        <input type="hidden" name="settimana" th:value="${ls.open()}">
         <!--/* Il salva sta in cima e resta fermo sotto la barra mentre si scorre (Luca, 30/09: «salva orari bloccalo in
              sovraimpressione in alto»). Primo nel modulo, cosi' e' anche il bottone che parte con Invio. */-->
         <div class="ls-save-bar">
@@ -63,24 +64,23 @@
                     <span class="ls-dot is-work"></span><span th:text="#{lifestyle.work}">Work</span></label>
             </div>
 
-            <p class="ls-editing ls-for-turni"
-               th:text="#{lifestyle.week.editing(${when.formatDate(ls.editing(), 'd MMM')}, ${when.formatDate(ls.editing().plusDays(6), 'd MMM')})}">
+            <p class="ls-editing"
+               th:text="#{lifestyle.week.editing(${when.formatDate(ls.open(), 'd MMM')}, ${when.formatDate(ls.open().plusDays(6), 'd MMM')})}">
                 Week 5 Oct - 11 Oct</p>
 
-            <th:block th:each="g : ${ {'t', 'w'} }"
-                      th:with="grid=${g == 't'} ? ${ls.typical()} : ${ls.editingGrid()}">
-            <div class="ls-grid" th:classappend="${g == 't'} ? 'ls-for-tipo' : 'ls-for-turni'" th:attr="data-ls-grid=${g}">
+            <th:block th:with="g='w', grid=${ls.grid()}">
+            <div class="ls-grid" data-ls-grid="w">
                 <span></span>
                 <button type="button" class="ls-dh" th:each="d : ${#numbers.sequence(0, 6)}"
                         th:classappend="${(d == todayCol ? 'is-today ' : '') + (grid.dayHasAny(d) ? 'has' : '')}"
                         th:attr="data-ls-col=${d}"
-                        th:text="${#strings.toUpperCase(when.formatDate(ls.editing().plusDays(d), 'EEE'))}">LUN</button>
+                        th:text="${#strings.toUpperCase(when.formatDate(ls.open().plusDays(d), 'EEE'))}">LUN</button>
                 <th:block th:each="slot, row : ${daySlots}">
                     <span class="ls-hh ls-day" th:text="${slot * 2}">8</span>
                     <th:block th:each="d : ${#numbers.sequence(0, 6)}" th:with="i=${d * 12 + slot}">
                         <label class="ls-cell ls-day" th:classappend="${grid.at(i) == 'A'} ? 'is-train' : (${grid.at(i) == 'L'} ? 'is-work' : '')"
                                th:attr="data-d=${d},data-r=${row.index}">
-                            <select th:name="${g} + ${i}" th:attr="aria-label=${when.formatDate(ls.editing().plusDays(d), 'EEEE')} + ' ' + ${slot * 2}">
+                            <select th:name="${g} + ${i}" th:attr="aria-label=${when.formatDate(ls.open().plusDays(d), 'EEEE')} + ' ' + ${slot * 2}">
                                 <option value="" th:text="#{lifestyle.none}">-</option>
                                 <option value="A" th:selected="${grid.at(i) == 'A'}" th:text="#{lifestyle.train}">Training</option>
                                 <option value="L" th:selected="${grid.at(i) == 'L'}" th:text="#{lifestyle.work}">Work</option>
@@ -93,7 +93,7 @@
                     <th:block th:each="d : ${#numbers.sequence(0, 6)}" th:with="i=${d * 12 + slot}">
                         <label class="ls-cell ls-night" th:classappend="${grid.at(i) == 'A'} ? 'is-train' : (${grid.at(i) == 'L'} ? 'is-work' : '')"
                                th:attr="data-d=${d},data-r=${row.index}">
-                            <select th:name="${g} + ${i}" th:attr="aria-label=${when.formatDate(ls.editing().plusDays(d), 'EEEE')} + ' ' + ${slot * 2}">
+                            <select th:name="${g} + ${i}" th:attr="aria-label=${when.formatDate(ls.open().plusDays(d), 'EEEE')} + ' ' + ${slot * 2}">
                                 <option value="" th:text="#{lifestyle.none}">-</option>
                                 <option value="A" th:selected="${grid.at(i) == 'A'}" th:text="#{lifestyle.train}">Training</option>
                                 <option value="L" th:selected="${grid.at(i) == 'L'}" th:text="#{lifestyle.work}">Work</option>
@@ -119,17 +119,17 @@
                        th:checked="${ls.mode() == 'TURNI'}"><span th:text="#{lifestyle.mode.turni}">Changing shifts</span></label>
             </div>
             <div class="ls-for-tipo">
-                <p class="ls-note" th:text="#{lifestyle.tipo.for}">The week above repeats. For how long?</p>
+                <p class="ls-note" th:text="#{lifestyle.tipo.for}">Saving, the open week repeats. For how long?</p>
                 <div class="ls-spans">
                     <input type="radio" name="per" value="" class="ls-span-none" th:checked="${ls.span() == null}" aria-hidden="true" tabindex="-1">
                     <label class="programme-pill" th:each="m : ${T(app.hybrx.service.LifestyleService).SPANS}">
-                        <input type="radio" name="per" th:value="${m}" th:checked="${ls.span() == m}" data-ls-span>
+                        <input type="radio" name="per" th:value="${m}" th:checked="${ls.span() == m}">
                         <span th:text="#{'lifestyle.span.' + ${m}}">A month</span>
                     </label>
                 </div>
-                <p class="ls-note" th:text="#{lifestyle.tipo.or}">Or tap the weeks one by one.</p>
             </div>
-            <p class="ls-note ls-for-turni" th:text="#{lifestyle.turni.note}">Each week has its own grid.</p>
+            <p class="ls-note ls-for-turni" th:text="#{lifestyle.turni.note}">Saving, only the open week is saved.</p>
+            <p class="ls-note" th:text="#{lifestyle.weeks.note}">Tap a week to see its hours.</p>
 
             <div class="ls-month">
                 <button type="submit" name="vai" class="ls-step" th:if="${ls.previous() != null}" th:value="'mese:' + ${ls.previous()}"
@@ -144,33 +144,22 @@
                 <span th:each="d : ${#numbers.sequence(0, 6)}"
                       th:text="${#strings.toUpperCase(when.formatDate(ls.rows()[0].start().plusDays(d), 'EEEEE'))}">L</span>
             </div>
-            <!--/* Le settimane, una riga per lunedi', con i giorni del mese prima e dopo: si prende la settimana intera (Luca, 30/09). In
-                 «Sempre uguali» e' una casella; nei turni un bottone del modulo, che salva e apre quella settimana. Le settimane passate
-                 non si toccano. */-->
-            <div class="ls-weeks ls-for-tipo">
-                <label class="ls-week" th:each="row : ${ls.rows()}" th:classappend="${row.past()} ? 'is-past'">
-                    <input type="checkbox" name="settimane" th:value="${row.start()}" th:checked="${row.repeated()}"
-                           th:disabled="${row.past()}" data-ls-week>
-                    <span th:each="day : ${row.days()}" th:classappend="${(day.inMonth() ? '' : 'out ') + (day.today() ? 'today' : '')}"
-                          th:text="${day.date().dayOfMonth}">1</span>
-                </label>
-            </div>
-            <div class="ls-weeks ls-for-turni">
+            <!--/* Le settimane, una riga per lunedi', con i giorni del mese prima e dopo: si prende la settimana intera (Luca, 30/09). Ogni
+                 settimana e' un bottone del modulo: salva quella aperta e apre questa, e la griglia sopra mostra i suoi blocchi. Cerchiate
+                 di bianco quelle con delle fasce salvate (Luca, 30/09 sera), accesa quella aperta. Le settimane passate non si toccano. */-->
+            <div class="ls-weeks">
                 <button type="submit" name="vai" class="ls-week" th:each="row : ${ls.rows()}" th:value="'settimana:' + ${row.start()}"
                         th:disabled="${row.past()}"
-                        th:classappend="${(row.shift() ? 'is-on ' : '') + (row.editing() ? 'is-editing ' : '') + (row.past() ? 'is-past' : '')}">
+                        th:attr="aria-current=${row.open()} ? 'true' : null"
+                        th:classappend="${(row.saved() ? 'is-saved ' : '') + (row.open() ? 'is-open ' : '') + (row.past() ? 'is-past' : '')}">
                     <span th:each="day : ${row.days()}" th:classappend="${(day.inMonth() ? '' : 'out ') + (day.today() ? 'today' : '')}"
                           th:text="${day.date().dayOfMonth}">1</span>
                 </button>
             </div>
-            <input type="hidden" name="settimane" th:each="w : ${ls.hiddenRepeated()}" th:value="${w}">
-            <div class="ls-legend ls-for-tipo" aria-hidden="true">
-                <span class="ls-leg-on" th:text="#{lifestyle.legend.repeat}">Repeats</span>
+            <div class="ls-legend" aria-hidden="true">
+                <span class="ls-leg-saved" th:text="#{lifestyle.legend.saved}">Saved</span>
+                <span class="ls-leg-open" th:text="#{lifestyle.legend.open}">Open</span>
                 <span class="ls-leg-today" th:text="#{lifestyle.legend.today}">Today</span>
-            </div>
-            <div class="ls-legend ls-for-turni" aria-hidden="true">
-                <span class="ls-leg-on" th:text="#{lifestyle.legend.filled}">Filled in</span>
-                <span class="ls-leg-edit" th:text="#{lifestyle.legend.editing}">Being filled in</span>
             </div>
         </section>
 

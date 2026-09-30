@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Controller;
@@ -23,8 +22,9 @@ import app.hybrx.service.LifestyleService;
 /**
  * «Stile di vita e orari»: la griglia delle fasce e le settimane in cui si ripete (docs/lavoro/DA-FARE.md §26).
  *
- * <p>Un modulo solo, e ogni comando della pagina lo manda: il salva, le frecce del mese e, nei turni, la settimana da compilare
- * ({@code vai}). Cosi' passare a un altro mese o a un'altra settimana non perde quello che si e' colorato, con e senza script.
+ * <p>Un modulo solo, e ogni comando della pagina lo manda: il salva, le frecce del mese e le settimane del calendario ({@code vai}).
+ * Passare a un altro mese o a un'altra settimana salva la settimana aperta, cosi' non si perde quello che si e' colorato, con e senza
+ * script; solo il salva, in «Sempre uguali», la copia sulla durata scelta.
  */
 @Controller
 public class LifestyleController {
@@ -51,12 +51,11 @@ public class LifestyleController {
     }
 
     @PostMapping("/orari")
-    public String save(@RequestParam MultiValueMap<String, String> params,
-            @RequestParam(name = "settimane", required = false) List<String> chosen, RedirectAttributes redirect) {
+    public String save(@RequestParam MultiValueMap<String, String> params, RedirectAttributes redirect) {
         Map<String, String> form = new HashMap<>();
         params.forEach((name, values) -> form.put(name, values.isEmpty() ? "" : values.get(0)));
         LocalDate today = athlete.now().today();
-        boolean saved = lifestyle.save(currentUser.get().id(), today, form, chosen == null ? List.of() : chosen).isPresent();
+        boolean saved = lifestyle.save(currentUser.get().id(), today, form).isPresent();
 
         String mese = form.get("mese");
         String settimana = form.get("settimana");
