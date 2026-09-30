@@ -260,6 +260,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-30 (9) — Le carte «In programma · oggi» si aprono toccando la carta, non solo la V
 - 2026-09-30 (10) — Gli orari si colorano trascinando il dito, il salva sta fermo in alto, e le caselle senza spunte
 - 2026-09-30 (11) — Gli orari: una griglia per settimana, le settimane salvate cerchiate di bianco e che si aprono con i loro blocchi
+- 2026-09-30 (12) — Le ore della griglia stanno sulle linee fra i blocchi
 
 ### Interfaccia e marchio
 
@@ -25425,3 +25426,12 @@ sarebbe lo stesso gesto con due significati. Una settimana si toglie aprendola, 
 **Le righe di prima** (le settimane ripetute senza griglia, scritte nel pomeriggio del 30/09) si leggono come la settimana tipo: niente
 migrazione. `LifestyleServiceTest` prova il salva nei due modi, lo spostamento che non copia, le righe di prima e il rifiuto intero;
 le query nuove provate a mano su PostgreSQL 16 (`LifestyleRepositoryIT` riscritta, non eseguita qui).
+
+## 2026-09-30 (12) — Le ore della griglia stanno sulle linee fra i blocchi
+
+Luca: *«i numeri mettili in corrispondenza con le intersezioni tra i blocchi, così si capisce bene a che ora inizia e finisce ogni blocco
+senza ripeterlo»*. Prima l'ora stava accanto al blocco, in alto: si leggeva l'inizio, e la fine andava dedotta.
+
+**Ora** ogni ora sta sulla linea fra due file: 8 sul bordo alto della prima, 10 fra la prima e la seconda, e così fino a 22 sotto l'ultima
+(di notte da 22 a 8). L'ora di fine ha una fila sua, alta zero. Misurato in Chromium a 390: il centro di ogni numero cade sulla linea,
+scarto 0,0 punti, nelle due griglie.

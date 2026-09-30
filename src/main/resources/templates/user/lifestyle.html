@@ -88,6 +88,9 @@
                         </label>
                     </th:block>
                 </th:block>
+                <!--/* L'ora di fine, sulla linea sotto l'ultima fila: le ore stanno sulle linee fra i blocchi (Luca, 30/09), cosi' ogni
+                     blocco si legge da dove comincia a dove finisce senza ripetere l'ora. */-->
+                <span class="ls-hh ls-hh-end ls-day" th:text="${(daySlots.get(daySlots.size() - 1) * 2 + 2) % 24}">22</span>
                 <th:block th:each="slot, row : ${nightSlots}">
                     <span class="ls-hh ls-night" th:text="${slot * 2}">22</span>
                     <th:block th:each="d : ${#numbers.sequence(0, 6)}" th:with="i=${d * 12 + slot}">
@@ -101,6 +104,7 @@
                         </label>
                     </th:block>
                 </th:block>
+                <span class="ls-hh ls-hh-end ls-night" th:text="${(nightSlots.get(nightSlots.size() - 1) * 2 + 2) % 24}">8</span>
             </div>
             </th:block>
             <div class="ls-foot" data-ls-tools hidden>

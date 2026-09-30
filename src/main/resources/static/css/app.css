@@ -17241,7 +17241,13 @@ h2.home-section-title {
 .lifestyle button.ls-dh.is-today { color: var(--accent-text); }
 .lifestyle button.ls-dh.has::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 5px; height: 5px; margin-left: -2.5px;
   border-radius: 50%; background: var(--accent); }
-.lifestyle .ls-hh { font-size: 12px; color: var(--mut); padding-top: 2px; }
+/* LE ORE SULLE LINEE FRA I BLOCCHI (Luca, 30/09: «in corrispondenza con le intersezioni tra i blocchi, cosi' si capisce a che ora
+   inizia e finisce ogni blocco senza ripeterlo»). Ogni ora sta in cima alla sua fila, alzata di meta' della sua altezza e di meta' del
+   vuoto fra le file (5 punti): il suo centro cade sulla linea fra il blocco sopra e quello sotto. L'ultima (22, o 8 di notte) ha una fila
+   sua alta zero, sotto l'ultima. */
+.lifestyle .ls-hh { align-self: start; font-size: 12px; line-height: 14px; height: 14px; color: var(--mut);
+  transform: translateY(calc(-50% - 2.5px)); text-align: right; padding-right: 4px; }
+.lifestyle .ls-hh-end { grid-column: 1; height: 0; overflow: visible; transform: translateY(-9.5px); }
 .lifestyle .ls-cell { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px;
   border: 1px solid var(--line-soft); color: #000; }
 /* Le caselle e l'interruttore sono <label> (senza script il <select> e la casella ci stanno dentro): la regola delle etichette dei moduli
