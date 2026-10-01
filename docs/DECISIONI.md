@@ -227,6 +227,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (17) — «+ Aggiungi serie» su ogni esercizio, e «Memorizza per prossime sedute» al posto della domanda di fine allenamento
 - 2026-09-29 (18) — La carta dell'allenamento in corso è bassa e ferma in cima
 - 2026-09-29 (23) — Le schede palestra stanno nella piega della palestra di oggi, non in una carta loro
+- 2026-10-01 (4) — «Questa settimana» conta il calendario, da qualunque sezione arrivi
 
 ### Nutrizione, peso, check-up e salute
 
@@ -25588,3 +25589,29 @@ pagine e l'ordine del registro.
 
 **Non fatto, apposta:** le altre pagine del menu si caricano ancora intere - per portarle qui ogni loro modulo va passato come questi;
 e l'atleta con la lettura della salute attiva sul telefono ricarica la home come prima.
+
+## 2026-10-01 (4) — «Questa settimana» conta il calendario, da qualunque sezione arrivi
+
+Luca, 01/10, con la home di Davide: 17% e «0 / 3 Camminata, e altre 1» in una settimana con la palestra di lunedì e le corse
+di martedì e giovedì del piano per la 10k di Sestri Levante, tutte fatte: *«avevi delle corse programmate nel piano di allenamento
+per una gara, ma non le conteggia nel completamento settimanale [...] qualsiasi allenamento programmato da qualsiasi sezione deve
+venire conteggiato»*.
+
+**La causa.** La casella misurava la settimana contro gli obiettivi della pagina Discipline (tre camminate, tre palestre) e
+contava solo gli allenamenti fatti in quegli sport. Il calendario non lo leggeva affatto: le corse del piano non erano un
+obiettivo, quindi per la casella non esistevano, e due camminate mancanti su tre la tenevano al 17%.
+
+**La regola nuova, decisa da Luca fra due proposte.** Quando la settimana ha sedute in calendario - da qualunque sezione: il piano
+di una gara (`macro_cycle_id`), l'agenda, «Programma una settimana» - la percentuale è **fatte su programmate, sport per sport**,
+in sedute, e la media fra gli sport come prima. Fatta vuol dire chiusa da un allenamento (`DONE`, lo stato che l'allenamento giusto
+nel giorno giusto mette da solo). **Una seduta saltata conta come non fatta**: resta fra le programmate. Gli obiettivi della pagina
+Discipline contano solo a calendario vuoto (l'altra proposta era il più alto dei due, sport per sport). Le righe sono
+nell'ordine delle discipline dell'atleta, poi gli altri sport del calendario. Il «?» della casella lo spiega così, nelle due lingue.
+
+Una query sola, raggruppata nel database (`PlannedSessionRepository.countBySportBetween`), con la sua prova su PostgreSQL
+(`TheCalendarWeekIsCountedBySportIT`: piano e agenda insieme, la saltata, i giorni ai bordi, un altro atleta), eseguita qui sul
+database con tutte le migrazioni e vista fallire con le saltate contate come fatte; e `TheWeekCountsTheCalendarTest` con i numeri
+dello screenshot. La cache della carta si svuota già a ogni cambio dell'agenda (`PlannedSessionService.trainingChanged`).
+
+**Non fatto, apposta:** i chilometri. Una riga in chilometri c'è solo a calendario vuoto, quando l'atleta ha scritto un obiettivo in
+km; il calendario conta sedute. E i coach leggono le stesse righe: «2 of 3 sessions» di corsa è ora quello del calendario.

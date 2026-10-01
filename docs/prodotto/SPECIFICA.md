@@ -441,6 +441,12 @@ informativo senza vendor lock-in.
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import.
 
+> **[v4.51] (2026-10-01)** **«Questa settimana» conta il calendario**: le sedute fatte su quelle
+> programmate nella settimana, da qualunque sezione arrivino (il piano di una gara, l'agenda, «Programma
+> una settimana»), sport per sport; una seduta saltata conta come non fatta. Gli obiettivi della pagina
+> Discipline («la settimana contro il piano» qui sopra) contano solo quando la settimana non ha niente in
+> calendario. `docs/DECISIONI.md`, 2026-10-01 (4).
+
 > **[v4.50] (2026-09-28)** **«I tuoi numeri» non è più una sezione sotto la carta dell'anello: sta
 > dentro la carta, accanto all'anello** (mock in `docs/lavoro/mock-mobile/condizione/`). L'anello
 > nella metà sinistra con sotto «Condizione fisica», lo stato e il check-up; a destra due schede,

@@ -249,10 +249,12 @@ public record DashboardSummary(
      * The athlete's own answer to "what does a normal week look like for me", discipline by
      * discipline.
      *
-     * <p>Taken from the disciplines they filled in on the goals page. It is a target, not an
-     * observation, which is exactly why it is worth more than the observation.
+     * <p>Dal 01/10 e' il calendario della settimana quando ce n'e' uno - le sedute programmate da
+     * qualunque sezione, fatte su programmate (DashboardService.calendarWeek) - e gli obiettivi della
+     * pagina Discipline solo a calendario vuoto. Tutti e due sono un programma, non un'osservazione,
+     * ed e' per questo che valgono piu' dell'osservazione.
      *
-     * @param disciplines one row per declared discipline that carries a target, in the order shown
+     * @param disciplines one row per sport with something to count, in the order shown
      */
     public record PlannedWeek(List<DisciplineProgress> disciplines) {
 

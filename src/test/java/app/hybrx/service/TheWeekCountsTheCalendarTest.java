@@ -1,0 +1,107 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.dto.AthleteDiscipline;
+import app.hybrx.dto.DashboardSummary;
+import app.hybrx.dto.PlannedWeekCount;
+import app.hybrx.model.SportType;
+import app.hybrx.repository.ActivityQueryRepository;
+import app.hybrx.repository.PlannedSessionRepository;
+import app.hybrx.repository.UserDisciplineRepository;
+
+/**
+ * La casella «Questa settimana» conta il calendario, da qualunque sezione arrivi.
+ *
+ * <p><b>Il difetto</b> (Luca, 01/10, con la home di Davide): 17% e «0 / 3 Camminata, e altre 1» in una
+ * settimana con lunedi' palestra, martedi' e giovedi' le corse del piano per la 10k, tutte fatte. La
+ * casella misurava solo gli obiettivi della pagina Discipline - tre camminate, tre palestre - e le corse
+ * del piano non erano fra quelli: <i>«qualsiasi allenamento programmato da qualsiasi sezione deve venire
+ * conteggiato»</i>. Le risposte alle due domande: il calendario sempre, gli obiettivi solo a calendario
+ * vuoto; e una seduta saltata conta come non fatta.
+ */
+class TheWeekCountsTheCalendarTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final ZoneId ROME = ZoneId.of("Europe/Rome");
+
+    private UserDisciplineRepository disciplines;
+    private PlannedSessionRepository calendar;
+    private DashboardService dashboard;
+
+    @BeforeEach
+    void setUp() {
+        ActivityQueryRepository activities = mock(ActivityQueryRepository.class);
+        disciplines = mock(UserDisciplineRepository.class);
+        calendar = mock(PlannedSessionRepository.class);
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.zoneOf(ATHLETE)).thenReturn(ROME);
+        when(clock.today(ATHLETE)).thenReturn(LocalDate.now(ROME));
+        when(activities.weeklyVolumes(any(), anyInt(), any(), any())).thenReturn(List.of());
+        when(activities.trainingLoadOverLastDays(any(), anyInt())).thenReturn(0.0);
+        // Gli obiettivi di Davide: tre camminate e tre palestre a settimana.
+        List<AthleteDiscipline> obiettivi = List.of(
+                new AthleteDiscipline(SportType.WALKING, null, 3),
+                new AthleteDiscipline(SportType.STRENGTH, null, 3));
+        when(disciplines.findFor(ATHLETE)).thenReturn(obiettivi);
+        when(disciplines.findForWeek(eq(ATHLETE), any())).thenReturn(obiettivi);
+        dashboard = new DashboardService(activities, disciplines, calendar, clock);
+    }
+
+    private DashboardSummary.PlannedWeek settimana() {
+        return dashboard.summaryFor(ATHLETE).plannedWeek();
+    }
+
+    @Test
+    @DisplayName("le corse del piano per la gara contano, anche se non sono fra gli obiettivi")
+    void theRacePlansRunsCount() {
+        LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
+        // Il calendario della settimana dello screenshot: tre corse (due fatte, la gara domenica), due
+        // palestre (una fatta), una camminata da fare.
+        when(calendar.countBySportBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
+                new PlannedWeekCount(SportType.RUNNING, 3, 2),
+                new PlannedWeekCount(SportType.STRENGTH, 2, 1),
+                new PlannedWeekCount(SportType.WALKING, 1, 0)));
+
+        DashboardSummary.PlannedWeek week = settimana();
+
+        assertThat(week.counters())
+                .as("una riga per sport del calendario, fatte su programmate")
+                .extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
+                .containsExactly("WALKING 0/1", "STRENGTH 1/2", "RUNNING 2/3");
+        assertThat(week.counters())
+                .as("in sedute: il calendario conta sedute")
+                .allMatch(row -> row.unit() == DashboardSummary.DisciplineProgress.Unit.SESSIONS);
+        assertThat(Math.round(week.ratio() * 100))
+                .as("la media fra gli sport, come prima: (0 + 50 + 67) / 3")
+                .isEqualTo(39);
+        assertThat(week.counters())
+                .as("l'obiettivo delle tre camminate non vale piu' quando il calendario c'e'")
+                .noneMatch(row -> row.sport() == SportType.WALKING && row.planned() == 3);
+    }
+
+    @Test
+    @DisplayName("a calendario vuoto restano gli obiettivi della pagina Discipline")
+    void anEmptyCalendarFallsBackToTheTargets() {
+        when(calendar.countBySportBetween(eq(ATHLETE), any(), any())).thenReturn(List.of());
+
+        assertThat(settimana().counters())
+                .extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
+                .containsExactly("WALKING 0/3", "STRENGTH 0/3");
+    }
+}

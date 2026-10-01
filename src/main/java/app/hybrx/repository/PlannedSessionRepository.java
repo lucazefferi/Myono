@@ -167,6 +167,26 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
             """)
     List<app.hybrx.dto.PlanSessionCount> countByCycle(UUID userId, LocalDate from);
 
+    /**
+     * Le sedute in calendario fra due giorni, sport per sport, e quante sono fatte.
+     *
+     * <p>Per la casella «Questa settimana» della home: da quando Luca l'ha vista contare solo gli
+     * obiettivi della pagina Discipline (01/10), il suo denominatore e' il calendario, qualunque
+     * sezione l'abbia scritto - il piano di una gara, l'agenda, «Programma una settimana». Raggruppata
+     * nel database: una settimana sono una manciata di righe, ma contarle in Java vorrebbe dire
+     * caricarle tutte per due numeri.
+     */
+    @Query("""
+            select new app.hybrx.dto.PlannedWeekCount(
+                p.sport,
+                count(p),
+                sum(case when p.status = app.hybrx.model.PlannedStatus.DONE then 1L else 0L end))
+            from PlannedSession p
+            where p.userId = :userId and p.plannedOn between :from and :to
+            group by p.sport
+            """)
+    List<app.hybrx.dto.PlannedWeekCount> countBySportBetween(UUID userId, LocalDate from, LocalDate to);
+
     /** How many are still open, for the per-athlete ceiling. Counted rather than fetched and sized. */
     long countByUserIdAndStatus(UUID userId, PlannedStatus status);
 }

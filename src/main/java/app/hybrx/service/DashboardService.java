@@ -25,6 +25,7 @@ import app.hybrx.dto.AthleteDiscipline;
 import app.hybrx.dto.DashboardSummary;
 import app.hybrx.model.SportType;
 import app.hybrx.repository.ActivityQueryRepository;
+import app.hybrx.repository.PlannedSessionRepository;
 import app.hybrx.repository.UserDisciplineRepository;
 
 /**
@@ -66,12 +67,14 @@ public class DashboardService {
 
     private final ActivityQueryRepository activities;
     private final UserDisciplineRepository disciplines;
+    private final PlannedSessionRepository calendar;
     private final AthleteClock clock;
 
     public DashboardService(ActivityQueryRepository activities,
-            UserDisciplineRepository disciplines, AthleteClock clock) {
+            UserDisciplineRepository disciplines, PlannedSessionRepository calendar, AthleteClock clock) {
         this.activities = activities;
         this.disciplines = disciplines;
+        this.calendar = calendar;
         this.clock = clock;
     }
 
@@ -292,10 +295,24 @@ public class DashboardService {
      *
      * <p>From the athlete's own Monday, because a weekly target resets weekly. That does mean
      * Monday morning reads 0%, which is true — the week has not happened yet.
+     *
+     * <p><b>Il calendario prima degli obiettivi</b> (01/10). Luca, con la home che diceva 17% e «0 / 3
+     * Camminata» in una settimana con tre corse del piano per la 10k gia' fatte: <i>«qualsiasi
+     * allenamento programmato da qualsiasi sezione deve venire conteggiato»</i>. La casella guardava
+     * solo gli obiettivi della pagina Discipline, e le corse del piano non erano fra quelli. Quindi,
+     * quando la settimana ha sedute in calendario - dal piano di una gara, dall'agenda, da «Programma
+     * una settimana» - la percentuale e' fatte su programmate, sport per sport ({@link #calendarWeek});
+     * gli obiettivi contano solo a calendario vuoto. Una seduta saltata resta fra le programmate e
+     * non fra le fatte (la risposta di Luca: «conta come non fatta»).
      */
     private DashboardSummary.PlannedWeek plannedWeek(UUID userId) {
         ZoneId zone = clock.zoneOf(userId);
         LocalDate monday = LocalDate.now(zone).with(DayOfWeek.MONDAY);
+
+        var programmed = calendar.countBySportBetween(userId, monday, monday.plusDays(6));
+        if (!programmed.isEmpty()) {
+            return calendarWeek(userId, monday, programmed);
+        }
 
         /*
           I bersagli DI QUESTA SETTIMANA, non quelli di adesso.
@@ -340,6 +357,33 @@ public class DashboardService {
             }
         }
         return new DashboardSummary.PlannedWeek(rows);
+    }
+
+    /**
+     * La settimana del calendario: una riga per sport, in sedute, fatte su programmate.
+     *
+     * <p>Nell'ordine delle discipline dell'atleta (lo sport principale in testa, come per gli
+     * obiettivi: la riga che si vede senza aprire niente non deve cambiare da un giorno all'altro), poi
+     * gli altri sport del calendario, il piu' presente prima.
+     */
+    private DashboardSummary.PlannedWeek calendarWeek(UUID userId, LocalDate monday,
+            List<app.hybrx.dto.PlannedWeekCount> programmed) {
+        List<String> order = disciplines.findForWeek(userId, monday).stream()
+                .map(discipline -> discipline.sport().id())
+                .toList();
+        return new DashboardSummary.PlannedWeek(programmed.stream()
+                .filter(count -> count.total() > 0)
+                .sorted(java.util.Comparator
+                        .comparingInt((app.hybrx.dto.PlannedWeekCount count) -> {
+                            int at = order.indexOf(count.sport().id());
+                            return at < 0 ? Integer.MAX_VALUE : at;
+                        })
+                        .thenComparing(java.util.Comparator.comparingLong(
+                                app.hybrx.dto.PlannedWeekCount::total).reversed())
+                        .thenComparing(count -> count.sport().id()))
+                .map(count -> new DashboardSummary.DisciplineProgress(count.sport(),
+                        DashboardSummary.DisciplineProgress.Unit.SESSIONS, count.done(), count.total()))
+                .toList());
     }
 
     /**
