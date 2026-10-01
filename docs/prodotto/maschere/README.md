@@ -10,7 +10,7 @@ fotografia dell'atleta — gli aloni d'angolo, i veli, il marchio, il claim, la 
 nome dell'allenamento con la coppa del record, il piede — e niente altro. Servono per guardare il disegno da solo, per
 passarlo a qualcuno, o per confrontare una modifica con com'era prima.
 
-Quattro scelte, più la maschera (con gli aloni o senza veli, strisciando), e nessuna cambia **cosa** c'è scritto — le cifre le decide il server — ma solo come
+Quattro scelte, più la maschera (con gli aloni o senza veli, toccando un fianco della cartolina), e nessuna cambia **cosa** c'è scritto — le cifre le decide il server — ma solo come
 si dipinge:
 
 - **dove sta il marchio**: sinistra, centro, destra;

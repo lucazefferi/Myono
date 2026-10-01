@@ -25479,15 +25479,24 @@ del tema neon della home, in cinque tappe come gli altri gradienti. Sfuma come R
 cifre, sul nome e sul marchio, che si tinge con lo stesso gradiente sulla sua forma (`tingiSfumato`). Gli aloni d'angolo restano
 magenta e ciano: sono la maschera, non l'inchiostro.
 
-**Le maschere sono due, e si cambiano strisciando.** «Aloni» è quella di prima; «Senza veli» non disegna né veli né aloni, e il
+**Le maschere sono due, e si cambiano toccando un fianco della cartolina.** «Aloni» è quella di prima; «Senza veli» non disegna né
+veli né aloni ma una vignettatura (gli angoli scuriscono fino al 55%, il centro resta la foto: *«circa il 50% dell'editor iOS»*), e il
 marchio è la sola parola «Hybrx» (due ritagli dei PNG, `hybrx-story-wordmark*.png`: il pennello con l'anello tolto per colore, perché
-l'anello e la H si toccano), alto quanto il marchio intero e senza il claim. Il gesto è sulla cornice della tela, orizzontale, almeno
-60 punti e più largo che alto; `touch-action: pan-y` sulla cornice, o il browser si prende il gesto. Il segno del dito con «swipe per
-cambiare maschera» sta a metà del fianco destro, sopra alla tela e non dentro: non finisce nell'immagine salvata. Il piede resta in
-tutte e due.
+l'anello e la H si toccano), alto quanto il marchio intero e senza il claim. Il terzo sinistro della cornice porta alla maschera
+precedente, il terzo destro alla successiva (`tocco` in `story.js`); il terzo in mezzo è del «+» della foto. **Il primo giro era uno
+strisciare**, e Luca l'ha tolto dopo averlo provato sul telefono: *«rimuovi completamente la gesture di swipe»*, *«zone di tap ampie»*.
+Le due mani, quella di sinistra specchiata, e «tocca per cambiare maschera» una volta sola in mezzo stanno sopra alla tela e non
+dentro, come il tratteggio del vuoto: non finiscono nell'immagine salvata. Il piede resta in tutte e due.
 
-**Il nome dell'allenamento** si scrive in un campo bianco sotto alla cartolina e si disegna centrato sotto alle cifre, dove stava la
-frequenza; con il pennello in Knewave, nel colore delle scritte. Ventidue caratteri (`TextLimits.STORY_NAME`): «Powerlifting
+**Il blocco sta in basso, simmetrico al marchio.** Il piede è a filo dell'area sicura: le sue lettere finiscono a 40 px dal fondo,
+quanto il marchio dalla cima (`FOOT_BASE`, `LOGO_TOP`). Cifre, nome e coppa stanno sopra, e il blocco scende finché il suo fondo è
+trenta pixel sopra al piede qualunque cosa contenga (`scartoDelBlocco`): senza coppa o senza nome restava un buco che cambiava da una
+cartolina all'altra. Il tratteggio del vuoto ha 24 punti sotto e non 16, o passava in mezzo alle lettere del piede.
+
+**Il nome dell'allenamento** si scrive in un campo sotto alla cartolina e si disegna centrato sotto alle cifre, dove stava la
+frequenza; con il pennello in Knewave, nel colore delle scritte, a 69 px (una volta e mezza i 46 del primo giro: *«più vicino ai
+valori delle metriche»*). Il campo era una pillola bianca piena, ed è un rettangolo smussato con il solo bordo, nel colore del testo del
+foglio: bianco nel tema scuro, come chiesto, e scuro nel chiaro, dove un bordo bianco non si vedrebbe. Ventidue caratteri (`TextLimits.STORY_NAME`): «Powerlifting
 massimale» in Knewave sta nei margini, e se un nome non ci sta comunque la riga si restringe. **Non parte mai verso il server**, come la
 foto: niente `name`, nessun modulo. Per questo è il primo limite di `TextLimits` che il server non applica, e
 `EveryTextFieldIsBoundOnBothSidesTest` lo tiene in un elenco scritto (`NEVER_SENT`) e controlla che il campo resti senza nome e fuori da

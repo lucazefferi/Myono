@@ -946,7 +946,9 @@ informativo senza vendor lock-in.
   > marchio si sceglie sopra a quello delle scritte.
   > **[v3.17]** (2026-10-01) i colori sono quattro, con Vomer Green (verde-blu del tema neon della
   > home); le maschere sono due, «aloni» e «senza veli» (niente veli né aloni, il marchio solo la
-  > parola «Hybrx»), e si cambiano strisciando sulla cartolina. Un campo sotto alla cartolina dà un
+  > parola «Hybrx», con una vignettatura), e si cambiano toccando il fianco sinistro o destro della
+  > cartolina. Il blocco delle cifre sta in basso, il piede a 40 px dal fondo come il marchio dalla
+  > cima. Un campo sotto alla cartolina dà un
   > nome all'allenamento, scritto centrato sotto alle cifre e mai mandato al server; il record è una
   > coppa sotto al nome, e la frequenza media non c'è più. `docs/DECISIONI.md`, 2026-10-01.
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·

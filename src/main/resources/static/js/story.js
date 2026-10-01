@@ -56,11 +56,13 @@
     CLAIM_SIZE: 15,
     CLAIM_TRACK: 4.8,
 
-    // Etichette e cifre: sul riferimento stanno a 1345..1357 e 1374..1422 su 941.
-    LABEL_BASE: 1558,
+    // Etichette e cifre: sul riferimento stanno a 1345..1357 e 1374..1422 su 941. Dal 01/10 il blocco - cifre, nome, coppa -
+    // e' piu' in basso, appoggiato sopra al piede (Luca: «sposta tutto il blocco piu' in basso»), e queste sono le sue misure
+    // quando c'e' tutto: con meno, `scarto` lo fa scendere finche' il fondo e' lo stesso (BLOCK_BOTTOM).
+    LABEL_BASE: 1581,
     LABEL_SIZE: 20,
     LABEL_TRACK: 6,
-    VALUE_BASE: 1624,
+    VALUE_BASE: 1647,
     VALUE_SIZE: 60,
     // L'unita' dopo le cifre, «kg» e «km»: piu' piccola, come sul riferimento (DA-FARE §10).
     UNIT_SIZE: 30,
@@ -71,13 +73,18 @@
     // Il nome dell'allenamento, scritto dall'atleta (Luca, 01/10: «Ripetute, Easy Run, Spalle»), centrato sotto alle cifre,
     // dove stava la frequenza media - tolta lo stesso giorno. Una riga sola: il campo ha un tetto di caratteri, e se la riga
     // non ci sta comunque si stringe, come quella delle cifre.
-    NAME_BASE: 1716,
-    NAME_SIZE: 46,
+    // Una volta e mezza il corpo di prima, 46 (Luca, 01/10: «piu' vicino ai valori delle metriche»).
+    NAME_BASE: 1759,
+    NAME_SIZE: 69,
     // La coppa del record, piccola, sotto al nome (o al suo posto, se il nome non c'e'): era una pastiglia con la frase.
     PB_ICON: 44,
-    PB_GAP: 22,
+    PB_GAP: 32,
+    // Dove finisce il blocco: trenta pixel sopra al piede.
+    BLOCK_BOTTOM: 1835,
 
-    FOOT_BASE: 1833,
+    // Il piede sta a filo dell'area sicura in basso, alla stessa distanza dal fondo che ha il marchio dalla cima (LOGO_TOP, 40):
+    // la riga di base a 1877 e le gambe delle lettere a 1880 (Luca, 01/10: «margine verticale simmetrico»).
+    FOOT_BASE: 1877,
     FOOT_SIZE: 16,
     FOOT_RULE: 73,
     FOOT_GAP: 26,
@@ -145,16 +152,18 @@
    */
   var GRADIENTE_VERDE = ["57, 255, 20", "54, 225, 79", "51, 189, 138", "48, 156, 197", "45, 123, 255"];
 
-  /* La coppa del record, dal set di icone dell'applicazione: stesso disegno, in un box 0..24. */
   /*
    * Le due maschere (Luca, 01/10): «aloni», quella di sempre - i veli, gli aloni d'angolo, il marchio con il cerchio e il
    * claim - e «trasparente»: la foto e basta, senza veli ne' aloni di nessun colore, il marchio solo con la parola «Hybrx»,
-   * senza cerchio e senza claim. Si passa dall'una all'altra strisciando sulla cartolina.
+   * senza cerchio e senza claim, e una vignettatura. Si passa dall'una all'altra toccando un fianco della cartolina.
    */
   var MASCHERE = ["aloni", "trasparente"];
   var maschera = "aloni";
   var parola = null;
   var parolaPennello = null;
+  /* Quanto scende il blocco delle cifre in questo disegno: lo decide scartoDelBlocco, a ogni ridisegno. */
+  var scarto = 0;
+  /* La coppa del record, dal set di icone dell'applicazione: stesso disegno, in un box 0..24. */
   var COPPA = "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z M7 6H5a2 2 0 0 0 0 4h2M17 6h2a2 2 0 0 1 0 4h-2";
 
   var sheet;
@@ -253,7 +262,7 @@
     if (nome) {
       nome.addEventListener("input", disegna);
     }
-    striscia(sheet.querySelector(".story-frame"));
+    tocco(sheet.querySelector(".story-frame"));
     sheet.querySelector("[data-story-photo]").addEventListener("change", scegliFoto);
     sheet.querySelector("[data-story-close]").addEventListener("click", chiudi);
     sheet.querySelector("[data-story-save]").addEventListener("click", salva);
@@ -436,35 +445,27 @@
   }
 
   /*
-   * Strisciare sulla cartolina cambia maschera (Luca, 01/10: «selezionabile swipando da destra verso sinistra»). Un dito che
-   * si sposta di piu' di sessanta pixel di lato, e piu' di lato che in su o in giu': verso sinistra la prossima, verso destra
-   * la precedente, in giro. Il segno con il dito e la frase sta sopra alla tela, nel foglio, e non dentro: quello che sta sulla
-   * tela finisce nell'immagine salvata.
+   * Toccare un fianco della cartolina cambia maschera: il terzo di sinistra la precedente, quello di destra la successiva, in
+   * giro. Era uno strisciare (01/10, mattina) e Luca l'ha tolto il pomeriggio stesso: *«rimuovi completamente la gesture di
+   * swipe […] tap a sinistra apre la maschera precedente, tap a destra la successiva, zone di tap ampie»*. Un terzo della
+   * cornice per lato e' tutta la fascia, ben oltre i 44 punti; il terzo in mezzo e' del «+» che sceglie la foto. Le due mani e
+   * la frase stanno sopra alla tela, nel foglio, e non dentro: quello che sta sulla tela finisce nell'immagine salvata.
    */
-  function striscia(cornice) {
+  function tocco(cornice) {
     if (!cornice) {
       return;
     }
-    var partenza = null;
-    cornice.addEventListener("pointerdown", function (event) {
-      partenza = { x: event.clientX, y: event.clientY };
-    });
-    cornice.addEventListener("pointerup", function (event) {
-      if (!partenza) {
-        return;
-      }
-      var dx = event.clientX - partenza.x;
-      var dy = event.clientY - partenza.y;
-      partenza = null;
-      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy)) {
+    cornice.addEventListener("click", function (event) {
+      var r = cornice.getBoundingClientRect();
+      var dove = (event.clientX - r.left) / r.width;
+      if (dove > 1 / 3 && dove < 2 / 3) {
         return;
       }
       var i = MASCHERE.indexOf(maschera);
-      maschera = MASCHERE[(i + (dx < 0 ? 1 : MASCHERE.length - 1)) % MASCHERE.length];
+      maschera = MASCHERE[(i + (dove >= 2 / 3 ? 1 : MASCHERE.length - 1)) % MASCHERE.length];
       cornice.dataset.maschera = maschera;
       disegna();
     });
-    cornice.addEventListener("pointercancel", function () { partenza = null; });
   }
 
   /*
@@ -504,7 +505,10 @@
     if (maschera === "aloni") {
       veli();
       aloni();
+    } else {
+      vignetta();
     }
+    scarto = scartoDelBlocco();
     marchio();
     numeri();
     titoloECoppa();
@@ -765,14 +769,14 @@
     var x = (G.W - totale) / 2;
     voci.forEach(function (v, i) {
       var centro = x + larghezze[i] / 2;
-      scritta(v.label, centro, G.LABEL_BASE, {
+      scritta(v.label, centro, G.LABEL_BASE + scarto, {
         size: G.LABEL_SIZE * scala, weight: 500, track: G.LABEL_TRACK,
         colore: "rgba(255,255,255,.82)", allinea: "center", ruolo: "etichetta", sfuma: true
       });
       valore(v.value, centro, scala);
       x += larghezze[i] + G.COL_GAP;
       if (i < voci.length - 1) {
-        filettoVerticale(x - G.COL_GAP / 2, G.LABEL_BASE - G.LABEL_SIZE * scala - 12, G.VALUE_BASE + 10);
+        filettoVerticale(x - G.COL_GAP / 2, G.LABEL_BASE + scarto - G.LABEL_SIZE * scala - 12, G.VALUE_BASE + scarto + 10);
       }
     });
   }
@@ -802,7 +806,7 @@
     var d = divisa(testo);
     var largheCifre = misura(d.cifre, G.VALUE_SIZE * scala, 700, 0, "numero");
     var inizio = centro - larghezzaValore(testo, scala) / 2;
-    scritta(d.cifre, inizio, G.VALUE_BASE, {
+    scritta(d.cifre, inizio, G.VALUE_BASE + scarto, {
       size: G.VALUE_SIZE * scala, weight: 700, track: 0, colore: "#fff", allinea: "left", ombra: 18,
       ruolo: "numero", sfuma: true
     });
@@ -811,7 +815,7 @@
     }
     var tappe = tappeDi(inchiostro);
     var gradiente = sfumata(inchiostro);
-    scritta(d.unita, inizio + largheCifre, G.VALUE_BASE, {
+    scritta(d.unita, inizio + largheCifre, G.VALUE_BASE + scarto, {
       size: G.UNIT_SIZE * scala, weight: 700, track: 0, allinea: "left", ombra: 18, ruolo: "numero",
       colore: gradiente ? "rgb(" + tappe[tappe.length - 1] + ")" : "#fff", sfuma: !gradiente
     });
@@ -828,15 +832,58 @@
     ctx.fillRect(x - 0.75, alto, 1.5, basso - alto);
   }
 
+  /* Il nome scritto nel campo sotto alla cartolina, senza spazi attorno; vuoto se non c'e'. */
+  function nomeScritto() {
+    var campo = sheet.querySelector("[data-story-name]");
+    return campo ? campo.value.trim() : "";
+  }
+
+  /*
+   * Quanto scende il blocco delle cifre perche' il suo fondo stia sempre a BLOCK_BOTTOM, sopra al piede.
+   *
+   * Le misure di G sono quelle del blocco intero, cifre, nome e coppa. Senza la coppa, o senza il nome, il fondo sarebbe
+   * piu' in alto e fra il blocco e il piede resterebbe un buco che cambia da una cartolina all'altra: si scende di quanto
+   * manca. Le gambe del nome contano un quinto del corpo.
+   */
+  function scartoDelBlocco() {
+    var nome = nomeScritto();
+    var pb = !!sheet.dataset.pb;
+    var fondo;
+    if (nome && pb) {
+      fondo = G.NAME_BASE + G.PB_GAP + G.PB_ICON;
+    } else if (nome) {
+      fondo = G.NAME_BASE + G.NAME_SIZE * 0.2;
+    } else if (pb) {
+      fondo = G.NAME_BASE - G.NAME_SIZE * 0.35 + G.PB_ICON / 2;
+    } else {
+      fondo = G.VALUE_BASE + 10;
+    }
+    return G.BLOCK_BOTTOM - fondo;
+  }
+
+  /*
+   * La vignettatura della maschera senza veli (Luca, 01/10: «un po' di vignettatura scura, circa il 50% dell'editor iOS»):
+   * il centro resta la foto com'e', gli angoli scuriscono fino a poco piu' di meta'. Tiene leggibili il marchio in alto e il
+   * blocco in basso senza i veli, che sono l'altra maschera.
+   */
+  function vignetta() {
+    var raggio = Math.hypot(G.W / 2, G.H / 2);
+    var buio = ctx.createRadialGradient(G.W / 2, G.H / 2, raggio * 0.42, G.W / 2, G.H / 2, raggio);
+    buio.addColorStop(0, "rgba(0,0,0,0)");
+    buio.addColorStop(0.5, "rgba(0,0,0,.2)");
+    buio.addColorStop(1, "rgba(0,0,0,.55)");
+    ctx.fillStyle = buio;
+    ctx.fillRect(0, 0, G.W, G.H);
+  }
+
   /*
    * Il nome dell'allenamento e, sotto, la coppa del record (Luca, 01/10). Il nome e' quello scritto nel campo sotto alla
    * cartolina, centrato sotto alle cifre, nel colore delle scritte e nel carattere scelto. La coppa e' piccola e prende anche
    * lei il colore delle scritte; senza nome sale al suo posto.
    */
   function titoloECoppa() {
-    var campo = sheet.querySelector("[data-story-name]");
-    var nome = campo ? campo.value.trim() : "";
-    var base = G.NAME_BASE;
+    var nome = nomeScritto();
+    var base = G.NAME_BASE + scarto;
     if (nome) {
       var scala = Math.min(1, (G.W - 2 * G.MARGIN) / misura(nome, G.NAME_SIZE, 700, 0, "titolo"));
       scritta(nome, G.W / 2, base, {

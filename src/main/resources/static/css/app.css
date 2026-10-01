@@ -14592,41 +14592,40 @@ button.plan-create-remove-exercise.badge-delete {
 }
 .story-fact-value { font-weight: 700; }
 
-/* pan-y: il dito che scorre in verticale fa scorrere il foglio, quello in orizzontale resta alla
-   cornice e cambia la maschera. Senza, il browser si prende il gesto e manda un pointercancel. */
-.story-frame { position: relative; margin: 12px 0; touch-action: pan-y; }
-/* Il segno dello strisciare: a meta' del fianco destro della cartolina, bianco, e non prende il dito -
-   lo strisciare lo ascolta la cornice intera (story.js, striscia). Un'ombra sotto, perche' una foto
-   chiara lo spegnerebbe. */
-.story-swipe {
+.story-frame { position: relative; margin: 12px 0; cursor: pointer; }
+/* Il segno del tocco: una mano bianca per lato, quella di sinistra specchiata, e la frase una volta sola in mezzo. Sotto al
+   «+» del vuoto e non alla sua altezza, o la frase gli finisce sopra. Non prende il dito: il tocco lo ascolta la cornice
+   intera (story.js, tocco). Un'ombra sotto, perche' una foto chiara lo spegnerebbe. */
+.story-hint {
   position: absolute;
-  top: 50%;
-  right: 10px;
-  translate: 0 -50%;
+  top: 64%;
+  left: 0;
+  right: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  width: 96px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
   color: #fff;
-  font-size: 10.5px;
-  line-height: 1.25;
-  text-align: center;
   text-shadow: 0 1px 6px rgba(0, 0, 0, .75);
   pointer-events: none;
 }
-.story-swipe svg { width: 30px; height: 30px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); }
-/* Il nome dell'allenamento: la pillola dei campi, ma bianca (Luca, 01/10: «un campo sotto bianco»).
-   Con la classe del foglio davanti: `input[type="text"]` pesa 0-1-1 e una classe sola perdeva, e il
-   campo usciva scuro come gli altri. */
+.story-hint-hand svg { display: block; width: 30px; height: 30px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); }
+.story-hint-prev svg { scale: -1 1; }
+.story-hint-text { font-size: 11px; line-height: 1.25; text-align: center; }
+/* Il nome dell'allenamento: un rettangolo smussato con il solo bordo, nel colore del testo del foglio - bianco nel tema scuro
+   (Luca, 01/10: «solo un bordo bianco, interno trasparente, testo e placeholder in bianco»; era una pillola bianca piena).
+   Con la classe del foglio davanti: `input[type="text"]` pesa 0-1-1 e una classe sola perdeva. */
 .story-dialog input.story-name {
   display: block;
   margin: 0 0 14px;
-  background: #fff;
-  color: #0b0c14;
+  border: 1.5px solid var(--ink);
+  border-radius: 13px;
+  background: transparent;
+  color: var(--ink);
   text-align: center;
 }
-.story-dialog input.story-name::placeholder { color: #6b6f80; }
+.story-dialog input.story-name::placeholder { color: color-mix(in srgb, var(--ink) 55%, transparent); }
 .story-canvas {
   display: block;
   width: 100%;
@@ -14651,7 +14650,9 @@ button.plan-create-remove-exercise.badge-delete {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin: 16px;
+  /* Ventiquattro sotto e non sedici: dal 01/10 il piede sta a filo dell'area sicura in basso, e il tratteggio gli passava
+     in mezzo alle lettere. */
+  margin: 16px 16px 24px;
   border: 1.5px dashed rgba(255, 255, 255, .5);
   border-radius: 12px;
   pointer-events: none;
