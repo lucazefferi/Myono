@@ -25491,7 +25491,7 @@ dentro, come il tratteggio del vuoto: non finiscono nell'immagine salvata. Il pi
 **Il blocco sta in basso, simmetrico al marchio.** Il piede è a filo dell'area sicura: le sue lettere finiscono a 40 px dal fondo,
 quanto il marchio dalla cima (`FOOT_BASE`, `LOGO_TOP`). Cifre, nome e coppa stanno sopra, e il blocco scende finché il suo fondo è
 trenta pixel sopra al piede qualunque cosa contenga (`scartoDelBlocco`): senza coppa o senza nome restava un buco che cambiava da una
-cartolina all'altra. Il tratteggio del vuoto ha 24 punti sotto e non 16, o passava in mezzo alle lettere del piede.
+cartolina all'altra. Il tratteggio del vuoto sta a 6 punti dal bordo e non a 16: a 16 passava in mezzo alle lettere del piede, sulla coppa e sul marchio.
 
 **Il nome dell'allenamento** si scrive in un campo sotto alla cartolina e si disegna centrato sotto alle cifre, dove stava la
 frequenza; con il pennello in Knewave, nel colore delle scritte, a 69 px (una volta e mezza i 46 del primo giro: *«più vicino ai

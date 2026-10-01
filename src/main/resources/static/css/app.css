@@ -14650,9 +14650,10 @@ button.plan-create-remove-exercise.badge-delete {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  /* Ventiquattro sotto e non sedici: dal 01/10 il piede sta a filo dell'area sicura in basso, e il tratteggio gli passava
-     in mezzo alle lettere. */
-  margin: 16px 16px 24px;
+  /* Sei e non sedici, tutto attorno: dal 01/10 il piede sta a filo dell'area sicura in basso e il blocco subito sopra, e con
+     sedici il tratteggio passava in mezzo alle lettere del piede o sulla coppa, come in cima sul marchio. A sei gira
+     attorno a tutto quello che la cartolina disegna. */
+  margin: 6px;
   border: 1.5px dashed rgba(255, 255, 255, .5);
   border-radius: 12px;
   pointer-events: none;
