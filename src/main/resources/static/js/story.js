@@ -56,13 +56,13 @@
     CLAIM_SIZE: 15,
     CLAIM_TRACK: 4.8,
 
-    // Etichette e cifre: sul riferimento stanno a 1345..1357 e 1374..1422 su 941. Dal 01/10 il blocco - cifre, nome, coppa -
-    // e' piu' in basso, appoggiato sopra al piede (Luca: «sposta tutto il blocco piu' in basso»), e queste sono le sue misure
-    // quando c'e' tutto: con meno, `scarto` lo fa scendere finche' il fondo e' lo stesso (BLOCK_BOTTOM).
-    LABEL_BASE: 1557,
+    // Etichette e cifre: sul riferimento stanno a 1345..1357 e 1374..1422 su 941. Dal 01/10 sono in fondo, appoggiate sopra
+    // al piede (Luca: «sposta tutto il blocco piu' in basso»), e il nome e la coppa stanno SOPRA di loro (Luca, lo stesso
+    // giorno: «informazioni sotto e titolo sopra, invertile»). Le cifre finiscono a una trentina di pixel dal piede.
+    LABEL_BASE: 1767,
     LABEL_SIZE: 20,
     LABEL_TRACK: 6,
-    VALUE_BASE: 1623,
+    VALUE_BASE: 1833,
     VALUE_SIZE: 60,
     // L'unita' dopo le cifre, «kg» e «km»: piu' piccola, come sul riferimento (DA-FARE §10).
     UNIT_SIZE: 30,
@@ -70,19 +70,19 @@
     // le colonne larghe quanto il loro contenuto e 88 px fra l'una e l'altra (104 qui).
     COL_GAP: 104,
 
-    // Il nome dell'allenamento, scritto dall'atleta (Luca, 01/10: «Ripetute, Easy Run, Spalle»), centrato sotto alle cifre,
-    // dove stava la frequenza media - tolta lo stesso giorno. Una riga sola: il campo ha un tetto di caratteri, e se la riga
+    // Il nome dell'allenamento, scritto dall'atleta (Luca, 01/10: «Ripetute, Easy Run, Spalle»), centrato SOPRA alle cifre
+    // (prima sotto, dove stava la frequenza media, poi invertiti lo stesso giorno). Una riga sola: il campo ha un tetto di caratteri, e se la riga
     // non ci sta comunque si stringe, come quella delle cifre.
     // Piu' grande delle cifre, sempre (Luca, 01/10: «il titolo deve essere piu' grande delle info come misura font»): 80
     // contro 60, e col pennello tutti e due un quinto in piu' (PENNELLO_SCALA), 96 contro 72. Era 46, poi 69 - che col pennello
     // restava sotto alle cifre.
-    NAME_BASE: 1751,
     NAME_SIZE: 80,
-    // La coppa del record, piccola, sotto al nome (o al suo posto, se il nome non c'e'): era una pastiglia con la frase.
+    // La coppa del record, piccola, sotto al nome e sopra alle cifre (o al posto del nome, se non c'e'): era una pastiglia
+    // con la frase. PB_GAP e' dalla riga di base del nome alla cima della coppa.
     PB_ICON: 44,
     PB_GAP: 40,
-    // Dove finisce il blocco: trenta pixel sopra al piede.
-    BLOCK_BOTTOM: 1835,
+    // Lo spazio fra quello che sta sopra alle cifre - il nome o la coppa - e la cima delle etichette.
+    STACK_GAP: 36,
 
     // Il piede sta a filo dell'area sicura in basso, alla stessa distanza dal fondo che ha il marchio dalla cima (LOGO_TOP, 40):
     // la riga di base a 1877 e le gambe delle lettere a 1880 (Luca, 01/10: «margine verticale simmetrico»).
@@ -163,8 +163,6 @@
   var maschera = "aloni";
   var parola = null;
   var parolaPennello = null;
-  /* Quanto scende il blocco delle cifre in questo disegno: lo decide scartoDelBlocco, a ogni ridisegno. */
-  var scarto = 0;
   /* La coppa del record, dal set di icone dell'applicazione: stesso disegno, in un box 0..24. */
   var COPPA = "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z M7 6H5a2 2 0 0 0 0 4h2M17 6h2a2 2 0 0 1 0 4h-2";
 
@@ -510,7 +508,6 @@
     } else {
       vignetta();
     }
-    scarto = scartoDelBlocco();
     marchio();
     numeri();
     titoloECoppa();
@@ -727,8 +724,8 @@
   }
 
   /*
-   * Le colonne delle cifre. Il nome dell'allenamento e la coppa del record li scrive titoloECoppa,
-   * sotto.
+   * Le colonne delle cifre. Il nome dell'allenamento e la coppa del record, sopra di loro, li scrive
+   * titoloECoppa.
    *
    * Le colonne sono larghe quanto il loro contenuto e la riga e' centrata: e' la forma del
    * riferimento, ed e' anche l'unica che regge due voci invece di tre senza lasciare un buco dove
@@ -771,14 +768,14 @@
     var x = (G.W - totale) / 2;
     voci.forEach(function (v, i) {
       var centro = x + larghezze[i] / 2;
-      scritta(v.label, centro, G.LABEL_BASE + scarto, {
+      scritta(v.label, centro, G.LABEL_BASE, {
         size: G.LABEL_SIZE * scala, weight: 500, track: G.LABEL_TRACK,
         colore: "rgba(255,255,255,.82)", allinea: "center", ruolo: "etichetta", sfuma: true
       });
       valore(v.value, centro, scala);
       x += larghezze[i] + G.COL_GAP;
       if (i < voci.length - 1) {
-        filettoVerticale(x - G.COL_GAP / 2, G.LABEL_BASE + scarto - G.LABEL_SIZE * scala - 12, G.VALUE_BASE + scarto + 10);
+        filettoVerticale(x - G.COL_GAP / 2, G.LABEL_BASE - G.LABEL_SIZE * scala - 12, G.VALUE_BASE + 10);
       }
     });
   }
@@ -808,7 +805,7 @@
     var d = divisa(testo);
     var largheCifre = misura(d.cifre, G.VALUE_SIZE * scala, 700, 0, "numero");
     var inizio = centro - larghezzaValore(testo, scala) / 2;
-    scritta(d.cifre, inizio, G.VALUE_BASE + scarto, {
+    scritta(d.cifre, inizio, G.VALUE_BASE, {
       size: G.VALUE_SIZE * scala, weight: 700, track: 0, colore: "#fff", allinea: "left", ombra: 18,
       ruolo: "numero", sfuma: true
     });
@@ -817,7 +814,7 @@
     }
     var tappe = tappeDi(inchiostro);
     var gradiente = sfumata(inchiostro);
-    scritta(d.unita, inizio + largheCifre, G.VALUE_BASE + scarto, {
+    scritta(d.unita, inizio + largheCifre, G.VALUE_BASE, {
       size: G.UNIT_SIZE * scala, weight: 700, track: 0, allinea: "left", ombra: 18, ruolo: "numero",
       colore: gradiente ? "rgb(" + tappe[tappe.length - 1] + ")" : "#fff", sfuma: !gradiente
     });
@@ -841,29 +838,6 @@
   }
 
   /*
-   * Quanto scende il blocco delle cifre perche' il suo fondo stia sempre a BLOCK_BOTTOM, sopra al piede.
-   *
-   * Le misure di G sono quelle del blocco intero, cifre, nome e coppa. Senza la coppa, o senza il nome, il fondo sarebbe
-   * piu' in alto e fra il blocco e il piede resterebbe un buco che cambia da una cartolina all'altra: si scende di quanto
-   * manca. Le gambe del nome contano un quinto del corpo.
-   */
-  function scartoDelBlocco() {
-    var nome = nomeScritto();
-    var pb = !!sheet.dataset.pb;
-    var fondo;
-    if (nome && pb) {
-      fondo = G.NAME_BASE + G.PB_GAP + G.PB_ICON;
-    } else if (nome) {
-      fondo = G.NAME_BASE + G.NAME_SIZE * 0.2;
-    } else if (pb) {
-      fondo = G.NAME_BASE - G.NAME_SIZE * 0.35 + G.PB_ICON / 2;
-    } else {
-      fondo = G.VALUE_BASE + 10;
-    }
-    return G.BLOCK_BOTTOM - fondo;
-  }
-
-  /*
    * La vignettatura della maschera senza veli (Luca, 01/10: «un po' di vignettatura scura, circa il 50% dell'editor iOS»):
    * il centro resta la foto com'e', gli angoli scuriscono fino a poco piu' di meta'. Tiene leggibili il marchio in alto e il
    * blocco in basso senza i veli, che sono l'altra maschera.
@@ -879,26 +853,30 @@
   }
 
   /*
-   * Il nome dell'allenamento e, sotto, la coppa del record (Luca, 01/10). Il nome e' quello scritto nel campo sotto alla
-   * cartolina, centrato sotto alle cifre, nel colore delle scritte e nel carattere scelto. La coppa e' piccola e prende anche
-   * lei il colore delle scritte; senza nome sale al suo posto.
+   * Il nome dell'allenamento e, sotto, la coppa del record, tutti e due sopra alle cifre (Luca, 01/10: «informazioni sotto e
+   * titolo sopra»). Il nome e' quello scritto nel campo sotto alla cartolina, centrato, nel colore delle scritte e nel
+   * carattere scelto. La coppa e' piccola e prende anche lei il colore delle scritte; senza coppa il nome scende sulle cifre.
    */
   function titoloECoppa() {
     var nome = nomeScritto();
-    var base = G.NAME_BASE + scarto;
-    if (nome) {
-      var scala = Math.min(1, (G.W - 2 * G.MARGIN) / misura(nome, G.NAME_SIZE, 700, 0, "titolo"));
-      scritta(nome, G.W / 2, base, {
-        size: G.NAME_SIZE * scala, weight: 700, track: 0, colore: "#fff", allinea: "center", ombra: 18,
-        ruolo: "titolo", sfuma: true
-      });
-      base += G.PB_GAP + G.PB_ICON / 2;
-    } else {
-      base -= G.NAME_SIZE * 0.35;
+    var pb = !!sheet.dataset.pb;
+    // Si costruisce dal basso: la cima delle etichette, poi la coppa, poi il nome sopra di lei.
+    var sotto = G.LABEL_BASE - G.LABEL_SIZE - G.STACK_GAP;
+    var centroCoppa = sotto - G.PB_ICON / 2;
+    if (pb) {
+      coppa(G.W / 2 - G.PB_ICON / 2, centroCoppa);
     }
-    if (sheet.dataset.pb) {
-      coppa(G.W / 2 - G.PB_ICON / 2, base);
+    if (!nome) {
+      return;
     }
+    var scala = Math.min(1, (G.W - 2 * G.MARGIN) / misura(nome, G.NAME_SIZE, 700, 0, "titolo"));
+    // Le gambe delle lettere («y», «p») contano un quinto del corpo vero, che col pennello e' un quinto piu' grande.
+    var corpo = G.NAME_SIZE * scala * (carattereScelto === "pennello" ? G.PENNELLO_SCALA : 1);
+    var base = pb ? centroCoppa - G.PB_ICON / 2 - G.PB_GAP : sotto - corpo * 0.2;
+    scritta(nome, G.W / 2, base, {
+      size: G.NAME_SIZE * scala, weight: 700, track: 0, colore: "#fff", allinea: "center", ombra: 18,
+      ruolo: "titolo", sfuma: true
+    });
   }
 
   function coppa(x, centro) {

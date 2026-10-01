@@ -25490,12 +25490,12 @@ Le due mani, quella di sinistra specchiata, e «tocca per cambiare maschera» un
 dentro, come il tratteggio del vuoto: non finiscono nell'immagine salvata. Il piede resta in tutte e due.
 
 **Il blocco sta in basso, simmetrico al marchio.** Il piede è a filo dell'area sicura: le sue lettere finiscono a 40 px dal fondo,
-quanto il marchio dalla cima (`FOOT_BASE`, `LOGO_TOP`). Cifre, nome e coppa stanno sopra, e il blocco scende finché il suo fondo è
-trenta pixel sopra al piede qualunque cosa contenga (`scartoDelBlocco`): senza coppa o senza nome restava un buco che cambiava da una
-cartolina all'altra. Il tratteggio del vuoto sta a 6 punti dal bordo e non a 16: a 16 passava in mezzo alle lettere del piede, sulla coppa e sul marchio.
+quanto il marchio dalla cima (`FOOT_BASE`, `LOGO_TOP`). Sopra al piede, a una trentina di pixel, le cifre; **sopra alle cifre il nome, con la coppa fra i
+due** (*«informazioni sotto e titolo sopra, invertile»*: al primo giro il nome stava sotto alle cifre, dove era la frequenza). Il
+nome e la coppa si costruiscono dal basso (`titoloECoppa`): senza coppa il nome scende sulle cifre, senza nome resta la coppa sola, e
+fra il blocco e il piede non resta mai un buco. Il tratteggio del vuoto sta a 6 punti dal bordo e non a 16: a 16 passava in mezzo alle lettere del piede, sulla coppa e sul marchio.
 
-**Il nome dell'allenamento** si scrive in un campo sotto alla cartolina e si disegna centrato sotto alle cifre, dove stava la
-frequenza; con il pennello in Knewave, nel colore delle scritte, più grande delle cifre in tutti e due i caratteri (*«il titolo deve essere più grande delle info come misura font»*): 80 px
+**Il nome dell'allenamento** si scrive in un campo sotto alla cartolina e si disegna centrato sopra alle cifre; con il pennello in Knewave, nel colore delle scritte, più grande delle cifre in tutti e due i caratteri (*«il titolo deve essere più grande delle info come misura font»*): 80 px
 contro 60, e col pennello 96 contro 72, perché le cifre a pennello sono già un quinto più grandi. Era 46 al primo giro e 69 al
 secondo, che col pennello restava sotto alle cifre. Il campo era una pillola bianca piena, ed è un rettangolo smussato con il solo bordo, nel colore del testo del
 foglio: bianco nel tema scuro, come chiesto, e scuro nel chiaro, dove un bordo bianco non si vedrebbe. Ventidue caratteri (`TextLimits.STORY_NAME`): «Powerlifting
@@ -25504,7 +25504,7 @@ foto: niente `name`, nessun modulo. Per questo è il primo limite di `TextLimits
 `EveryTextFieldIsBoundOnBothSidesTest` lo tiene in un elenco scritto (`NEVER_SENT`) e controlla che il campo resti senza nome e fuori da
 un modulo.
 
-**La coppa** prende il posto della pastiglia «Nuovo record personale (PB)»: piccola, sotto al nome (al suo posto se il nome non c'è),
+**La coppa** prende il posto della pastiglia «Nuovo record personale (PB)»: piccola, sotto al nome e sopra alle cifre,
 nel colore delle scritte. **La frequenza media** esce dalla cartolina e dai dati che la riempiono (`StoryFacts`, `StoryCard`,
 `StoryFactsRepository`): la corsa ha distanza, tempo e passo, la palestra resta tempo, serie, tonnellaggio.
 
