@@ -164,6 +164,17 @@
    */
   var MASCHERE = ["aloni", "trasparente"];
   var maschera = "aloni";
+  /*
+   * Le informazioni e il titolo si spostano col dito (Luca, 01/10: «e' possibile rendere informazioni e titolo spostabili […]
+   * come con i testi nelle storie IG?», e poi «basta spostarle toccando normalmente»). Due pezzi, ognuno col suo scarto dal
+   * posto in cui il blocco lo mette, in pixel della tela: le cifre, e il nome con la coppa sotto. Ripartono da zero a ogni
+   * foglio aperto, e non vanno da nessuna parte: come la foto, restano su questo telefono.
+   */
+  var spostamenti = { info: { x: 0, y: 0 }, titolo: { x: 0, y: 0 } };
+  /* Dove sta ogni pezzo, senza scarto: lo scrivono numeri() e titoloECoppa() a ogni disegno, e lo legge il dito. */
+  var scatole = { info: null, titolo: null };
+  /* Un trascinamento appena finito: il clic che il browser manda subito dopo non deve cambiare la maschera. */
+  var appenaTrascinato = false;
   var parola = null;
   var parolaPennello = null;
   /* La coppa del record, dal set di icone dell'applicazione: stesso disegno, in un box 0..24. */
@@ -261,11 +272,13 @@
       });
     });
     maschera = "aloni";
+    spostamenti = { info: { x: 0, y: 0 }, titolo: { x: 0, y: 0 } };
     var nome = sheet.querySelector("[data-story-name]");
     if (nome) {
       nome.addEventListener("input", disegna);
     }
     tocco(sheet.querySelector(".story-frame"));
+    trascina(sheet.querySelector(".story-frame"));
     sheet.querySelector("[data-story-photo]").addEventListener("change", scegliFoto);
     sheet.querySelector("[data-story-close]").addEventListener("click", chiudi);
     sheet.querySelector("[data-story-save]").addEventListener("click", salva);
@@ -459,6 +472,10 @@
       return;
     }
     cornice.addEventListener("click", function (event) {
+      if (appenaTrascinato) {
+        appenaTrascinato = false;
+        return;
+      }
       var r = cornice.getBoundingClientRect();
       var dove = (event.clientX - r.left) / r.width;
       if (dove > 1 / 3 && dove < 2 / 3) {
@@ -469,6 +486,112 @@
       cornice.dataset.maschera = maschera;
       disegna();
     });
+  }
+
+  /*
+   * Trascinare un pezzo: si tocca dentro alle informazioni o al titolo e si sposta, senza aspettare. Sotto i sei punti di
+   * movimento non e' un trascinamento, e' un tocco, che resta quello dei fianchi (tocco). Il pezzo resta dentro la cartolina e
+   * si aggancia al centro quando ci passa vicino, come nelle storie. Col dito il gesto si prende con i touch e non con i
+   * pointer: e' l'unico modo di fermare lo scorrimento della pagina SOLO quando il dito e' partito su un pezzo (preventDefault
+   * sul primo touchmove); un touch-action sulla cornice lo fermerebbe ovunque, anche per chi vuole solo scorrere il foglio.
+   */
+  function trascina(cornice) {
+    if (!cornice) {
+      return;
+    }
+    var preso = null;
+
+    function punto(clientX, clientY) {
+      var r = canvas.getBoundingClientRect();
+      var scala = G.W / r.width;
+      return { x: (clientX - r.left) * scala, y: (clientY - r.top) * scala, scala: scala };
+    }
+
+    function pezzoSotto(p) {
+      var nomi = ["titolo", "info"];
+      for (var i = 0; i < nomi.length; i++) {
+        var s = scatole[nomi[i]];
+        var o = spostamenti[nomi[i]];
+        var aria = 24;
+        if (s && p.x >= s.x + o.x - aria && p.x <= s.x + s.w + o.x + aria
+            && p.y >= s.y + o.y - aria && p.y <= s.y + s.h + o.y + aria) {
+          return nomi[i];
+        }
+      }
+      return null;
+    }
+
+    function inizia(clientX, clientY) {
+      var p = punto(clientX, clientY);
+      var nome = pezzoSotto(p);
+      if (!nome) {
+        return false;
+      }
+      preso = { nome: nome, da: p, o: { x: spostamenti[nome].x, y: spostamenti[nome].y }, mosso: false };
+      return true;
+    }
+
+    function muovi(clientX, clientY) {
+      if (!preso) {
+        return false;
+      }
+      var p = punto(clientX, clientY);
+      var dx = p.x - preso.da.x;
+      var dy = p.y - preso.da.y;
+      if (!preso.mosso && Math.hypot(dx, dy) < 6 * p.scala) {
+        return false;
+      }
+      preso.mosso = true;
+      var s = scatole[preso.nome];
+      var bordo = 24;
+      var x = Math.max(bordo - s.x, Math.min(G.W - bordo - s.x - s.w, preso.o.x + dx));
+      var y = Math.max(bordo - s.y, Math.min(G.H - bordo - s.y - s.h, preso.o.y + dy));
+      // Il centro attira: a meno di venti pixel dalla mezzeria il pezzo ci si mette sopra.
+      if (Math.abs(s.x + s.w / 2 + x - G.W / 2) < 20) {
+        x = G.W / 2 - s.x - s.w / 2;
+      }
+      spostamenti[preso.nome] = { x: x, y: y };
+      disegna();
+      return true;
+    }
+
+    function lascia() {
+      if (preso && preso.mosso) {
+        appenaTrascinato = true;
+        // Se il clic non arriva (il dito e' uscito dalla cornice), il segno non deve mangiarsi il tocco dopo.
+        setTimeout(function () { appenaTrascinato = false; }, 400);
+      }
+      preso = null;
+    }
+
+    cornice.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 1) {
+        inizia(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    cornice.addEventListener("touchmove", function (e) {
+      if (preso && e.touches.length === 1) {
+        // Partito su un pezzo: la pagina non scorre, anche sotto la soglia, o il primo movimento se lo prende lei.
+        if (e.cancelable) {
+          e.preventDefault();
+        }
+        muovi(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+    cornice.addEventListener("touchend", lascia);
+    cornice.addEventListener("touchcancel", function () { preso = null; });
+
+    cornice.addEventListener("mousedown", function (e) {
+      if (e.button === 0 && inizia(e.clientX, e.clientY)) {
+        e.preventDefault();
+      }
+    });
+    window.addEventListener("mousemove", function (e) {
+      if (preso) {
+        muovi(e.clientX, e.clientY);
+      }
+    });
+    window.addEventListener("mouseup", lascia);
   }
 
   /*
@@ -513,8 +636,14 @@
     }
     marchio();
     q = quote();
+    ctx.save();
+    ctx.translate(spostamenti.info.x, spostamenti.info.y);
     numeri();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(spostamenti.titolo.x, spostamenti.titolo.y);
     titoloECoppa();
+    ctx.restore();
     piede();
     sheet.querySelector("[data-story-empty]").hidden = !!photo;
     // "Scegli una foto" dopo che ne hai scelta una non e' sbagliato, e' la frase di prima rimasta
@@ -740,6 +869,7 @@
       return { label: li.dataset.label.toUpperCase(), value: li.dataset.value };
     });
     if (!voci.length) {
+      scatole.info = null;
       return;
     }
 
@@ -770,6 +900,8 @@
     var totale = somma(larghezze) + gap;
 
     var x = (G.W - totale) / 2;
+    var cima = q.label - G.LABEL_SIZE * scala - 14;
+    scatole.info = { x: x, y: cima, w: totale, h: q.value + 16 - cima };
     voci.forEach(function (v, i) {
       var centro = x + larghezze[i] / 2;
       scritta(v.label, centro, q.label, {
@@ -892,13 +1024,24 @@
    * anche lei il colore delle scritte; senza nome sale sotto alle cifre.
    */
   function titoloECoppa() {
-    if (sheet.dataset.pb) {
-      coppa(G.W / 2 - G.PB_ICON / 2, q.coppa);
-    }
+    var pb = !!sheet.dataset.pb;
     var nome = nomeScritto();
+    scatole.titolo = null;
+    if (pb) {
+      coppa(G.W / 2 - G.PB_ICON / 2, q.coppa);
+      scatole.titolo = { x: G.W / 2 - G.PB_ICON / 2, y: q.coppa - G.PB_ICON / 2, w: G.PB_ICON, h: G.PB_ICON };
+    }
     if (!nome) {
       return;
     }
+    // La scatola del pezzo: il nome, e la coppa sotto se c'e'. Il corpo vero col pennello e' un quinto piu' grande.
+    var corpo = G.NAME_SIZE * q.scalaNome * (carattereScelto === "pennello" ? G.PENNELLO_SCALA : 1);
+    var largo = misura(nome, G.NAME_SIZE * q.scalaNome, 700, 0, "titolo");
+    var cima = q.nome - corpo * 0.78;
+    scatole.titolo = {
+      x: G.W / 2 - largo / 2, y: cima, w: largo,
+      h: (pb ? q.coppa + G.PB_ICON / 2 : q.nome + corpo * 0.24) - cima
+    };
     scritta(nome, G.W / 2, q.nome, {
       size: G.NAME_SIZE * q.scalaNome, weight: 700, track: 0, colore: "#fff", allinea: "center", ombra: 18,
       ruolo: "titolo", sfuma: true

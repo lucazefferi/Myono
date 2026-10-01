@@ -25504,6 +25504,14 @@ foto: niente `name`, nessun modulo. Per questo è il primo limite di `TextLimits
 `EveryTextFieldIsBoundOnBothSidesTest` lo tiene in un elenco scritto (`NEVER_SENT`) e controlla che il campo resti senza nome e fuori da
 un modulo.
 
+**Le informazioni e il titolo si spostano col dito**, come i testi delle storie (*«è possibile rendere informazioni e titolo
+spostabili […] come con i testi nelle storie IG?»*, e poi *«non serve tocco prolungato, basta spostarle toccando normalmente»*). Due
+pezzi: le cifre, e il nome con la coppa sotto. Si tocca dentro a uno e si trascina, senza attesa; sotto i sei punti di movimento è un
+tocco e cambia la maschera come prima. Il pezzo resta dentro la cartolina e si aggancia alla mezzeria a meno di venti pixel. Lo
+scorrimento del foglio si ferma **solo** quando il dito parte su un pezzo: il gesto si prende con i `touch` e un `preventDefault`
+sul primo movimento, perché un `touch-action` sulla cornice lo fermerebbe ovunque, e la cartolina è quasi tutto il foglio. La
+posizione riparte da capo a ogni foglio aperto e non lascia il telefono.
+
 **La coppa** prende il posto della pastiglia «Nuovo record personale (PB)»: piccola, sotto al nome (sotto alle cifre se il nome non c'è),
 nel colore delle scritte. **La frequenza media** esce dalla cartolina e dai dati che la riempiono (`StoryFacts`, `StoryCard`,
 `StoryFactsRepository`): la corsa ha distanza, tempo e passo, la palestra resta tempo, serie, tonnellaggio.
