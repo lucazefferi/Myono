@@ -80,6 +80,16 @@ class CoachReplyRendererTest {
         assertThat(html).contains("Your pace improved");
     }
 
+    /** «4. **#### Come proteggerti**» in chat (01/10): dentro al grassetto i cancelletti restavano a schermo. */
+    @Test
+    @DisplayName("i cancelletti di un titolo dentro al grassetto non arrivano a schermo, un titolo vero resta")
+    void headingMarksInsideBoldAreDropped() {
+        String html = renderer.toSafeHtml("4. **#### Come proteggerti**\n\n#### Riscaldamento");
+
+        assertThat(html).doesNotContain("#").contains("<strong>Come proteggerti</strong>")
+                .contains("<h4>Riscaldamento</h4>");
+    }
+
     @Test
     @DisplayName("ordinary coaching formatting is preserved")
     void keepsUsefulFormatting() {

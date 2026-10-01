@@ -4601,21 +4601,39 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
 }
 
 /*
-  "Back to the latest", floating over the bottom of the screen.
+  "Back to the latest", nell'angolo in basso del riquadro della conversazione.
 
-  Hidden while the page is already at the bottom, which is most of the time - a control that is
+  Hidden while the box is already at the bottom, which is most of the time - a control that is
   always there is a control that is in the way. app.js unhides it once the athlete has scrolled up
-  far enough for the newest message to be off screen.
-
-  Fixed to the viewport rather than absolute inside the thread, which is what it was when the
-  thread had a bottom edge of its own. The thread is now as tall as the conversation, so its
-  bottom-right corner is wherever the last message happens to fall - which on a long thread is
-  several screens below the athlete. Lifted clear of the floating bottom bar.
+  far enough for the newest message to be off screen. Dal 01/10 il riquadro ha di nuovo un bordo in
+  basso sullo schermo, quindi il bottone torna dentro di lui (era fisso allo schermo mentre il filo era
+  alto quanto la conversazione).
 */
+/*
+  Il riquadro della conversazione (Luca, 01/10: «chiudila in un box a scorrimento fisso a schermo»):
+  la conversazione scorre qui dentro, «Chiedi a Hybrx» sopra e la casella sotto restano a vista.
+  L'altezza giusta la scrive app.js in --chat-box-h; quella di ripiego e' lo schermo meno quello che di
+  solito sta intorno, mai sotto i 180 punti (a 360x740 con l'avviso del profilo ne restano 232: con 240 la
+  casella finiva sotto la barra). Il bordo e' un filo, non una carta: dentro ci sono le
+  bolle, e una carta sotto alle bolle sarebbe una carta dentro a una carta.
+*/
+.chat-box { position: relative; margin: 14px 0 12px; }
+.chat-scroll {
+  height: var(--chat-box-h, calc(100dvh - 430px));
+  min-height: 180px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 18px;
+}
+.chat-scroll .thread { margin: 12px 0; }
+.chat-scroll .waiting-wrap { margin: 0 0 12px; }
+
 .chat-jump {
-  position: fixed;
-  right: 14px;
-  bottom: calc(var(--bar-h) + 28px);
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
   /* 44, the measure of a finger (taglio 7: it was 38). */
   width: 44px;
   height: 44px;
@@ -7563,23 +7581,16 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
 
 /* ---------- chat thread: day separators ---------- */
 /*
-  The thread has no height and no scrollbar of its own. It is a column of messages as tall as the
-  conversation, and the page is what scrolls.
+  The thread has no height and no scrollbar of its own: it is a column of messages as tall as the
+  conversation. Dal 01/10 a scorrere e' il riquadro intorno (.chat-scroll, piu' su), che uno scambio non
+  sostituisce: cosi' la posizione resta fra una risposta e l'altra.
 
-  It used to be a scroll container - a fixed dvh height with overflow-y: auto - and that was
-  reported after using it: reading the chat on a phone meant dragging a small window inside a page
-  that would not move, where a flick starting on a bubble did something different from a flick
-  starting two centimetres lower. A nested scroller on a touch screen is a fault however carefully
-  it is built.
-
-  The height was there for a real reason and the reason still stands: a page scroller starts at the
-  top, so a months-old conversation opens at its first message with the input far below the fold.
-  That is now solved where it belongs, in app.js, which puts the page at the end on load and after
-  every reply - the same thing it already did to the thread, pointed at the window instead.
-
-  Nothing else embeds this fragment, so there is one arrangement rather than a default and an
-  override. If something ever does embed it, it will need a height of its own and app.js will need
-  to be told which element scrolls.
+  La storia, perche' e' gia' girata due volte. Era uno scorrimento suo - un'altezza in dvh e overflow-y -
+  e fu tolto dopo averlo usato: sul telefono una scorsa che parte su una bolla fa una cosa diversa da una
+  che parte due centimetri piu' giu'. Scorreva allora la pagina, e lo script la portava in fondo; Luca ha
+  visto quella versione e l'ha rifiutata - la conversazione lunga dieci schermate, la casella in fondo a
+  tutto - e il riquadro e' tornato, alto quanto lo schermo lascia, con «Chiedi a Hybrx» sopra e la casella
+  sotto, e overscroll-behavior: contain perche' arrivato in fondo il dito non trascini la pagina.
 */
 /* Day separator: a centred label with a rule running through it. */
 .chat-day + .chat-day { margin-top: 4px; }

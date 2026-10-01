@@ -370,6 +370,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-01 — La cartolina: Vomer Green, una maschera senza veli, il nome dell'allenamento e la coppa; via la frequenza
 - 2026-10-01 (2) — Il filo della barra in basso sale a campana sotto la pagina in cui si è
 - 2026-10-01 (3) — Home, Calendario e Chat senza ricaricare la pagina
+- 2026-10-01 (5) — La chat in un riquadro che scorre fra l'intestazione e la casella; i cancelletti nel grassetto
 
 ### Mobile e integrazioni
 
@@ -25615,3 +25616,32 @@ dello screenshot. La cache della carta si svuota già a ogni cambio dell'agenda 
 
 **Non fatto, apposta:** i chilometri. Una riga in chilometri c'è solo a calendario vuoto, quando l'atleta ha scritto un obiettivo in
 km; il calendario conta sedute. E i coach leggono le stesse righe: «2 of 3 sessions» di corsa è ora quello del calendario.
+
+## 2026-10-01 (5) — La chat in un riquadro che scorre fra l'intestazione e la casella; i cancelletti nel grassetto
+
+Luca, 01/10, con due catture della chat: *«la chat non va bene, è sempre aperta tutta e diventa lunghissima, chiudila in un box
+a scorrimento fisso a schermo e lascia l'intestazione "Chiedi a Hybrx" a vista sopra e il box "Scrivi a Hybrx" sotto»*; e *«non
+capisco cosa faccia "mostra messaggi precedenti"»*.
+
+**Il riquadro.** La conversazione scorre ora in un riquadro (`.chat-scroll`, un filo come bordo e non una carta, perché dentro
+ci sono le bolle) alto quanto lo schermo lascia: sopra la barra in cima e «Chiedi a Hybrx», sotto la casella e la barra in basso.
+L'altezza la misura `app.js` (`--chat-box-h`), al caricamento, all'arrivo senza ricaricare e quando la finestra cambia, con un
+pavimento di 180 punti (a 360×740 con l'avviso del profilo ne restano 232); il foglio di stile ne ha una di ripiego.
+`overscroll-behavior: contain`, perché arrivato in fondo il dito non trascini la pagina. Il salto alla fine è nell'angolo del
+riquadro, «Hybrx sta scrivendo…» in fondo alla conversazione dentro di lui, e la domanda appena partita porta in fondo il riquadro
+e non la pagina. Sotto la casella restano le conversazioni precedenti, raggiungibili scorrendo la pagina o con «Conversazioni».
+Misurato sull'app vera a 390×844 e 360×740: titolo a vista, riquadro, casella sopra la barra, nessuno scorrimento della pagina.
+
+**È la terza volta che la chat cambia chi scorre, e va detto.** Il riquadro c'era già stato, ed era stato tolto dopo l'uso: sul
+telefono una scorsa che parte su una bolla fa una cosa diversa da una che parte due centimetri più giù. Poi scorreva la pagina, e
+la conversazione era lunga quanto lei. Il compromesso torna con il riquadro: fuori dal riquadro il dito scorre la pagina (le
+conversazioni precedenti), dentro scorre la conversazione. `ChatScrollTest` ora chiede il riquadro, e il filo resta un blocco,
+fuori dallo scambio di ogni risposta.
+
+**«Mostra i messaggi precedenti»** c'è da prima: la conversazione si apre con gli ultimi 50 messaggi, e il bottone in cima carica
+i 50 prima, finché ce ne sono, tenendo ferma la lettura. Non cambiato: se diventa un caricamento da solo arrivando in cima, o solo
+una parola diversa, lo decide Luca.
+
+**I cancelletti.** Nella stessa cattura una risposta diceva «4. **#### Come proteggerti**»: il modello aveva messo il segno di un
+titolo dentro al grassetto, e lì il markdown non lo legge come titolo. `CoachReplyRenderer` toglie il segno in testa a un grassetto
+(un titolo vero, a inizio riga, resta un titolo); la prova è in `CoachReplyRendererTest`, vista fallire.

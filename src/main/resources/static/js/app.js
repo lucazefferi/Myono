@@ -637,7 +637,14 @@ window.hybrxPagina = (function () {
       // and above it sit the bubble and «Hybrx sta scrivendo…». Brought into view by its own end the
       // bubble kept its last 88 points under the bar for the whole wait (taglio 7, critica della
       // pagina E6). scrollIntoView rather than scrollTop, because the page is what scrolls here.
-      form.scrollIntoView({ block: "end" });
+      // Dal 01/10 la conversazione scorre nel suo riquadro, e la casella e' gia' a vista sotto: si porta
+      // in fondo il riquadro, dove sono la domanda appena partita e «Hybrx sta scrivendo…».
+      var riquadro = document.getElementById("chat-scroll");
+      if (riquadro) {
+        riquadro.scrollTo({ top: riquadro.scrollHeight, behavior: "instant" });
+      } else {
+        form.scrollIntoView({ block: "end" });
+      }
     }
     if (input && input.value) {
       input.value = "";
@@ -2443,11 +2450,13 @@ window.hybrxPagina = (function () {
   }
 
   /*
-    The element that scrolls the conversation: the page.
+    The element that scrolls the conversation: the box around the thread, again.
 
-    It used to be the thread, which had a height and an overflow of its own. That was removed
-    because a scroller inside a page is an unpleasant thing to drag on a phone - see "chat thread"
-    in app.css. Everything here goes through this one function so the change is in one place.
+    It was the thread with a height of its own, then the page - a scroller inside a page is less
+    pleasant to drag on a phone - and from 01/10 it is a box once more, because Luca saw the page
+    version: the conversation ten screens long, the question box at the bottom of all of it. The box
+    is overscroll-contained, so the page does not move under a finger that reaches its end.
+    Everything here goes through this one function so the change is in one place.
 
     Null when there is no thread on the page at all, which is every page except /chat.
   */
@@ -2455,7 +2464,13 @@ window.hybrxPagina = (function () {
     if (!thread()) {
       return null;
     }
-    return document.scrollingElement || document.documentElement;
+    // Dal 01/10 il riquadro (chat/index.html, #chat-scroll): Luca l'ha chiesto, con la conversazione
+    // lunga dieci schermate. La pagina resta il ripiego, per un filo disegnato senza riquadro.
+    return document.getElementById('chat-scroll') || document.scrollingElement || document.documentElement;
+  }
+
+  function inRiquadro(el) {
+    return !!el && el.id === 'chat-scroll';
   }
 
   function jumpButton() {
@@ -2484,11 +2499,37 @@ window.hybrxPagina = (function () {
 
   /* True when the composer, and therefore the newest message above it, is on screen. */
   function endIsVisible() {
+    var el = scroller();
+    if (inRiquadro(el)) {
+      return distanceFromBottom(el) <= AT_BOTTOM_PX;
+    }
     var form = composer();
     if (!form) {
       return true;
     }
     return form.getBoundingClientRect().bottom <= window.innerHeight + AT_BOTTOM_PX;
+  }
+
+  /*
+   * L'altezza del riquadro: lo schermo meno quello che gli sta sopra (la barra in cima, «Chiedi a Hybrx»),
+   * meno la casella sotto e la barra in basso, con un pavimento di 180. Misurata e non scritta nel foglio
+   * di stile perche' sopra e sotto cambiano: il sottotitolo va a capo o no, la casella ha la riga delle
+   * foto o no. Si rimisura girando il telefono e quando la finestra cambia; su Android si restringe anche
+   * con la tastiera aperta, ed e' quello che si vuole: la casella resta sopra la tastiera.
+   */
+  function misura() {
+    var box = document.getElementById('chat-scroll');
+    var form = composer();
+    if (!box || !form) {
+      return;
+    }
+    var bar = document.querySelector('.bottom-bar');
+    var r = box.getBoundingClientRect();
+    var sopra = r.top + window.scrollY;
+    var sotto = form.getBoundingClientRect().bottom - r.bottom;
+    var barra = bar ? window.innerHeight - bar.getBoundingClientRect().top + 12 : 16;
+    var alto = Math.max(180, Math.floor(window.innerHeight - sopra - sotto - barra));
+    box.style.setProperty('--chat-box-h', alto + 'px');
   }
 
   function toBottom(smooth) {
@@ -2499,7 +2540,9 @@ window.hybrxPagina = (function () {
     var form = composer();
     // 'instant' e non 'auto': con `scroll-behavior: smooth` sul foglio, 'auto' anima, e arrivando alla chat senza
     // ricaricare si vedeva tutta la conversazione scorrere dall'inizio (01/10). Un punto di partenza non si anima.
-    if (form) {
+    if (inRiquadro(el)) {
+      el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'instant' });
+    } else if (form) {
       form.scrollIntoView({ block: 'end', behavior: smooth ? 'smooth' : 'instant' });
     } else {
       el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'instant' });
@@ -2524,7 +2567,23 @@ window.hybrxPagina = (function () {
     add a listener per reply.
   */
   function watch() {
-    if (!scroller() || document.body.dataset.jumpWired === '1') {
+    var el = scroller();
+    if (!el) {
+      return;
+    }
+    // Il riquadro ha i suoi eventi di scorrimento, e un segno suo: e' uno per pagina, anche per quelle
+    // arrivate senza ricaricare, e resta lo stesso fra una risposta e l'altra.
+    if (inRiquadro(el)) {
+      if (el.dataset.jumpWired === '1') {
+        return;
+      }
+      el.dataset.jumpWired = '1';
+      el.addEventListener('scroll', function () {
+        showJump(!endIsVisible());
+      }, { passive: true });
+      return;
+    }
+    if (document.body.dataset.jumpWired === '1') {
       return;
     }
     document.body.dataset.jumpWired = '1';
@@ -2541,22 +2600,32 @@ window.hybrxPagina = (function () {
     was tried. The second pass at 'load' costs nothing and lands it exactly.
   */
   document.addEventListener('DOMContentLoaded', function () {
+    misura();
     toBottom(false);
     watch();
   });
   // Arrivando alla chat senza ricaricare: in fondo anche li', come a un caricamento.
   window.hybrxPagina.quando(function () {
     if (thread()) {
+      misura();
       toBottom(false);
       watch();
     }
   });
 
   window.addEventListener('load', function () {
+    misura();
     if (endIsVisible()) {
       return;
     }
     toBottom(false);
+  });
+  window.addEventListener('resize', function () {
+    var restaInFondo = endIsVisible();
+    misura();
+    if (restaInFondo) {
+      toBottom(false);
+    }
   });
 
   document.addEventListener('click', function (event) {

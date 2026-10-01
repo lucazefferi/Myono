@@ -59,8 +59,21 @@ public class CoachReplyRenderer {
         if (markdown == null || markdown.isBlank()) {
             return "";
         }
-        String html = htmlRenderer.render(markdownParser.parse(markdown));
+        String html = htmlRenderer.render(markdownParser.parse(withoutStrandedHeadingMarks(markdown)));
         return SAFE_HTML.sanitize(html);
+    }
+
+    /**
+     * I cancelletti di un titolo dentro al grassetto, tolti.
+     *
+     * <p>Il modello scrive a volte un titolo dentro a un elenco numerato e in grassetto - «4. **####
+     * Come proteggerti**» - e il markdown lo rende com'e' scritto: dentro al grassetto «####» non e' un
+     * titolo, e sullo schermo restano i quattro cancelletti (Luca, 01/10, cerchiato in chat). Si toglie
+     * solo il segno in testa a un grassetto, che non e' mai testo voluto; un titolo vero, a inizio riga,
+     * resta un titolo.
+     */
+    static String withoutStrandedHeadingMarks(String markdown) {
+        return markdown.replaceAll("(\\*\\*|__)[ \\t]*#{1,6}[ \\t]+", "$1");
     }
 
     /**

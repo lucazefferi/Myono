@@ -9,7 +9,8 @@
     <!--/*
       The chat, on its own screen: the mock's page 23 (taglio 7, 26/09). It is the same thread and the
       same endpoint the dashboard card used to embed; what it has that the card could not is room - the
-      whole page, with the thread as tall as the conversation and the page itself doing the scrolling.
+      whole page. Dal 01/10 la conversazione scorre in un riquadro alto quanto lo schermo lascia, sotto
+      l'intestazione e sopra la casella (vedi .chat-scroll in app.css).
 
       The heading outside the conversation, the page's only h1: «Chiedi a Hybrx», one line, and the `+`
       of a new conversation in the corner (/chat?nuova=true; the mock's clock for the earlier ones is
@@ -36,29 +37,41 @@
     </header>
 
     <div class="chat-page">
-        <div th:replace="~{fragments/chat-messages :: thread}"></div>
-
         <!--/*
-          The button that returns to the end of the conversation. Fixed to the corner of the screen
-          rather than to the corner of the thread - the thread has no bottom edge on screen any more,
-          it is as tall as the conversation - so it no longer needs a positioned wrapper around it.
+          La conversazione in un riquadro che scorre, alto quanto lo schermo lascia (Luca, 01/10: «la chat
+          non va bene, e' sempre aperta tutta e diventa lunghissima, chiudila in un box a scorrimento
+          fisso a schermo e lascia l'intestazione "Chiedi a Hybrx" a vista sopra e il box "Scrivi a Hybrx"
+          sotto»). Era alta quanto la conversazione, e la casella finiva dieci schermate piu' giu'.
 
-          A plain <button type="button"> with nothing behind it: with scripting off it never appears,
-          because app.js is what unhides it, and nothing is lost - a page that cannot be scrolled
-          programmatically is a page the athlete scrolls themselves.
+          L'altezza la misura app.js (`--chat-box-h`: lo schermo meno quello che sta sopra, la casella e
+          la barra in basso); il foglio di stile ne ha una di ripiego per chi non ha lo script. Il
+          riquadro e' fuori da #thread, che uno scambio sostituisce intero: cosi' resta lo stesso, con
+          la sua posizione, a ogni risposta.
         */-->
-        <button type="button" class="chat-jump" id="chat-jump" hidden
-                th:attr="aria-label=#{chat.jumpToLatest}" th:title="#{chat.jumpToLatest}">
-            <span aria-hidden="true">&#8595;</span>
-        </button>
+        <div class="chat-box" data-chat-box>
+            <div class="chat-scroll" id="chat-scroll">
+                <div th:replace="~{fragments/chat-messages :: thread}"></div>
 
-        <!--/* Shoes, because what the coach is reading while you wait is your running. The
-             sentence beside them still carries the meaning on its own. Between the thread and the
-             box since 26/09: under the box it finished under the floating bar, 82 to 58 points from
-             the bottom, while the question was waiting (critica della pagina, E6). */-->
-        <p id="typing" class="muted htmx-indicator waiting-wrap">
-            <th:block th:replace="~{fragments/waiting :: wait('shoes', #{chat.typing})}"></th:block>
-        </p>
+                <!--/* Shoes, because what the coach is reading while you wait is your running. In fondo
+                     alla conversazione, dentro al riquadro, dove arrivera' la risposta: fuori spingeva la
+                     casella sotto la barra mentre la domanda aspettava. */-->
+                <p id="typing" class="muted htmx-indicator waiting-wrap">
+                    <th:block th:replace="~{fragments/waiting :: wait('shoes', #{chat.typing})}"></th:block>
+                </p>
+            </div>
+
+            <!--/*
+              The button that returns to the end of the conversation, nell'angolo in basso del riquadro.
+
+              A plain <button type="button"> with nothing behind it: with scripting off it never appears,
+              because app.js is what unhides it, and nothing is lost - a box that cannot be scrolled
+              programmatically is a box the athlete scrolls themselves.
+            */-->
+            <button type="button" class="chat-jump" id="chat-jump" hidden
+                    th:attr="aria-label=#{chat.jumpToLatest}" th:title="#{chat.jumpToLatest}">
+                <span aria-hidden="true">&#8595;</span>
+            </button>
+        </div>
 
         <!--/* hx-post swaps only the thread; hx-indicator shows the "typing" hint
              while the model works, which can take a few seconds. */-->

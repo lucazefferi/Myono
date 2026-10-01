@@ -11,20 +11,16 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * The chat is scrolled by the page, and it opens at its end.
+ * La conversazione scorre nel suo riquadro, e si apre alla fine.
  *
- * <p>Two requirements that have pulled against each other twice, which is why they are asserted
- * together rather than in whichever test happened to be written last.
- *
- * <p>The thread began as an ordinary block: the page scrolled, and opening the chat landed on the
- * first message ever sent, with the input somewhere below the fold. That was fixed by giving the
- * thread a height and an overflow of its own, which solved the arrival and introduced a scroller
- * inside a page — reported after use, because on a phone a flick that starts on a bubble then does
- * something different from a flick that starts two centimetres lower.
- *
- * <p>So the height is gone again and the page scrolls, and the arrival is solved where it should
- * have been in the first place: in the script, which puts the page at the end on load and after
- * every reply. Both halves are asserted here so that restoring either one alone fails.
+ * <p>Tre giri. Il filo nacque blocco normale: scorreva la pagina, e aprendo la chat si arrivava al primo
+ * messaggio di sempre, con la casella sotto la piega. Prese un'altezza e uno scorrimento suoi, e arrivava
+ * giusto - ma uno scorrimento dentro a una pagina, sul telefono, fa una cosa diversa se il dito parte su
+ * una bolla o due centimetri piu' giu'. Torno' alla pagina, e l'arrivo lo fece lo script. Il 01/10 Luca ha
+ * visto quella versione - «la chat e' sempre aperta tutta e diventa lunghissima, chiudila in un box a
+ * scorrimento fisso a schermo, l'intestazione sopra e la casella sotto» - e il riquadro e' tornato, alto
+ * quanto lo schermo lascia: sopra «Chiedi a Hybrx», sotto la casella, fuori niente da scorrere per
+ * leggere. Il filo resta un blocco: lo scorrimento e' sul riquadro intorno, che uno scambio non sostituisce.
  */
 class ChatScrollTest {
 
@@ -32,72 +28,68 @@ class ChatScrollTest {
     private static final Path JS = Path.of("src/main/resources/static/js/app.js");
     private static final Path PAGE = Path.of("src/main/resources/templates/chat/index.html");
 
-    /**
-     * The thread has no scroller of its own, on any page.
-     *
-     * <p>Asserted as the absence of a height rather than the presence of {@code height: auto},
-     * because the way this comes back is somebody adding a height, not somebody writing an
-     * override. Comments are stripped first: the prose above the rule names the declarations it
-     * replaced, and a test a comment can fail is a test about its own documentation.
-     */
     @Test
-    @DisplayName("the thread is a plain column, so the page is what scrolls")
-    void thePageScrolls() throws IOException {
+    @DisplayName("scorre il riquadro intorno al filo, con un'altezza e senza trascinare la pagina")
+    void theBoxScrolls() throws IOException {
         String css = withoutComments(read(CSS));
 
         assertThat(css)
-                .as("a height on the thread makes it a scroll container inside the page again")
+                .as("il filo resta un blocco: uno scambio lo sostituisce, e la posizione andrebbe persa")
                 .doesNotContainPattern("\\.thread \\{[^}]*height:")
                 .doesNotContainPattern("\\.thread \\{[^}]*overflow-y: auto");
+        assertThat(css)
+                .as("il riquadro ha l'altezza misurata dallo script, con un ripiego, e scorre lui")
+                .containsPattern("\\.chat-scroll \\{[^}]*height: var\\(--chat-box-h,")
+                .containsPattern("\\.chat-scroll \\{[^}]*overflow-y: auto")
+                .containsPattern("\\.chat-scroll \\{[^}]*overscroll-behavior: contain");
+        String page = read(PAGE);
+        assertThat(page.indexOf("id=\"chat-scroll\""))
+                .as("il filo sta dentro al riquadro")
+                .isPositive()
+                .isLessThan(page.indexOf("fragments/chat-messages :: thread"));
     }
 
     /**
-     * And the reason the height was ever added is still handled.
-     *
-     * <p>Without this the change would simply reintroduce the original bug: a conversation months
-     * long opening at its oldest message. The script scrolls the window instead of the thread, and
-     * the three moments it has to do it at are all asserted — on load, after a reply, and not after
-     * the button that fetches older messages, which wants the opposite.
+     * E l'arrivo alla fine resta, dentro al riquadro: al caricamento, dopo una risposta, e non dopo il
+     * bottone che chiede i messaggi piu' vecchi, che vuole il contrario.
      */
     @Test
-    @DisplayName("the page is put at the end on arrival and after every reply, but not when reading back")
+    @DisplayName("il riquadro va in fondo all'arrivo e dopo ogni risposta, ma non quando si legge indietro")
     void itStartsAtTheEnd() throws IOException {
         String js = read(JS);
 
         assertThat(js)
-                .as("the window, not the thread: the thread no longer has a scroll position")
-                .contains("document.scrollingElement || document.documentElement");
+                .as("il riquadro, non la pagina")
+                .contains("return document.getElementById('chat-scroll') || document.scrollingElement");
         assertThat(js).contains("el.scrollTo({ top: el.scrollHeight");
+        assertThat(js)
+                .as("l'altezza e' misurata, e si rimisura")
+                .contains("box.style.setProperty('--chat-box-h', alto + 'px');");
         assertThat(js).contains("DOMContentLoaded");
         assertThat(js)
-                .as("the swap replaces the thread, and the page must follow the new last message")
+                .as("the swap replaces the thread, and the box must follow the new last message")
                 .contains("event.target.id !== 'thread'");
         assertThat(js)
                 .as("a reply goes to the bottom; older messages must not")
                 .contains("loadingEarlier");
     }
 
-    /**
-     * The jump button, fixed to the screen.
-     *
-     * <p>It used to be absolutely positioned inside a wrapper around the thread, which worked while
-     * the thread had a bottom edge on screen. It has none now — it is as tall as the conversation —
-     * so an absolute button would sit at the end of the messages, which is several screens below
-     * the athlete who needs it.
-     */
     @Test
-    @DisplayName("the jump button is fixed to the viewport and ships hidden")
-    void theJumpButtonIsFixed() throws IOException {
+    @DisplayName("il salto alla fine sta nell'angolo del riquadro e nasce nascosto")
+    void theJumpButtonSitsInTheBox() throws IOException {
         String page = read(PAGE);
 
         // Hidden in the markup and unhidden only by the scroll listener: with scripting off it
         // never appears, which is right, because with scripting off it could not do anything.
         assertThat(page).containsPattern("class=\"chat-jump\"[^>]*hidden");
         assertThat(page).contains("type=\"button\"");
+        assertThat(page.indexOf("class=\"chat-jump\""))
+                .as("dentro al contenitore del riquadro")
+                .isGreaterThan(page.indexOf("class=\"chat-box\""))
+                .isLessThan(page.indexOf("<form class=\"chat-form\""));
         assertThat(withoutComments(read(CSS)))
-                .containsPattern("\\.chat-jump \\{[^}]*position: fixed")
-                .as("clear of the floating bottom bar, or it lands on top of it")
-                .containsPattern("\\.chat-jump \\{[^}]*var\\(--bar-h\\)");
+                .containsPattern("\\.chat-box \\{[^}]*position: relative")
+                .containsPattern("\\.chat-jump \\{[^}]*position: absolute");
         assertThat(read(JS))
                 .as("shown only once the newest message is off screen")
                 .contains("AT_BOTTOM_PX");
