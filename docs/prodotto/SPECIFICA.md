@@ -949,7 +949,7 @@ informativo senza vendor lock-in.
   > parola «Hybrx», con una vignettatura), e si cambiano toccando il fianco sinistro o destro della
   > cartolina. Il blocco delle cifre sta in basso, il piede a 40 px dal fondo come il marchio dalla
   > cima. Un campo sotto alla cartolina dà un
-  > nome all'allenamento, scritto centrato sopra alle cifre e mai mandato al server; il record è una
+  > nome all'allenamento, scritto centrato sotto alle cifre e mai mandato al server; il record è una
   > coppa sotto al nome, e la frequenza media non c'è più. `docs/DECISIONI.md`, 2026-10-01.
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A

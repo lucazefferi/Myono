@@ -6123,8 +6123,12 @@
     if (!attiva) return { cx: ora.cx || m.w / 2, h: 0 };
     var r = bar.getBoundingClientRect();
     var a = attiva.getBoundingClientRect();
-    // Fino a sei pixel dal filo di sopra: l'aria sopra all'icona (Luca, 01/10: «un po' piu' di aria sopra all'icona»).
-    return { cx: a.left - r.left + a.width / 2, h: Math.max(0, m.hb - FILO - 6) };
+    // Il tetto a meta' strada fra la cima del disegno dell'icona e il filo di sopra (Luca, 01/10, al terzo giro: «troppo alto,
+    // a meta' strada tra fine icone e bordo superiore»). Misurato sul disegno, non sul bersaglio da 44 che lo contiene.
+    var disegno = (attiva.querySelector('svg') || attiva).getBoundingClientRect();
+    var cima = disegno.top - r.top;
+    var tetto = FILO / 2 + (cima - FILO / 2) / 2;
+    return { cx: a.left - r.left + a.width / 2, h: Math.max(0, m.hb - FILO / 2 - tetto) };
   }
 
   function larghezzaCampana(m) {
@@ -6140,7 +6144,7 @@
    * sull'icona. Lo smusso cresce con l'altezza, cosi' a terra (h = 0) tutto il tracciato sta sul filo.
    */
   var TETTO = 22;    // mezza larghezza del tetto: l'icona e' 24, e dieci punti d'aria per lato
-  var SMUSSO = 9;
+  var SMUSSO = 15;   // al terzo giro da 9 a 15: «aumenta il raggio degli angoli smussati per rendere la figura piu' dolce»
   function tracciato(cx, h) {
     var m = misure();
     var i = FILO / 2;
@@ -6153,7 +6157,7 @@
     var sinistra = Math.max(RAGGIO, cx - meta);
     var giu = hb - i;
     var su = giu - h;
-    var sm = Math.min(SMUSSO, h * 0.35);
+    var sm = Math.min(SMUSSO, h * 0.4);
     var fianco = su + sm + (h - sm) * 0.55;   // dove i fianchi smettono di essere dritti
     function n(v) { return Math.round(v * 100) / 100; }
     return 'M' + RAGGIO + ' ' + i

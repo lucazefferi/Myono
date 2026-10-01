@@ -25490,12 +25490,12 @@ Le due mani, quella di sinistra specchiata, e «tocca per cambiare maschera» un
 dentro, come il tratteggio del vuoto: non finiscono nell'immagine salvata. Il piede resta in tutte e due.
 
 **Il blocco sta in basso, simmetrico al marchio.** Il piede è a filo dell'area sicura: le sue lettere finiscono a 40 px dal fondo,
-quanto il marchio dalla cima (`FOOT_BASE`, `LOGO_TOP`). Sopra al piede, a una trentina di pixel, le cifre; **sopra alle cifre il nome, con la coppa fra i
-due** (*«informazioni sotto e titolo sopra, invertile»*: al primo giro il nome stava sotto alle cifre, dove era la frequenza). Il
-nome e la coppa si costruiscono dal basso (`titoloECoppa`): senza coppa il nome scende sulle cifre, senza nome resta la coppa sola, e
-fra il blocco e il piede non resta mai un buco. Il tratteggio del vuoto sta a 6 punti dal bordo e non a 16: a 16 passava in mezzo alle lettere del piede, sulla coppa e sul marchio.
+quanto il marchio dalla cima (`FOOT_BASE`, `LOGO_TOP`). Il blocco - le cifre, sotto il nome, sotto la coppa - si costruisce dal basso (`quote` in `story.js`): il fondo a
+trenta pixel sopra al piede, con o senza nome, con o senza coppa, e fra il blocco e il piede non resta mai un buco. **Per qualche
+ora il nome è stato sopra alle cifre** (*«informazioni sotto e titolo sopra, invertile»*), e Luca l'ha rimesso sotto dopo averlo
+visto: *«rimetti titolo sotto e info sopra»*. Il tratteggio del vuoto sta a 6 punti dal bordo e non a 16: a 16 passava in mezzo alle lettere del piede, sulla coppa e sul marchio.
 
-**Il nome dell'allenamento** si scrive in un campo sotto alla cartolina e si disegna centrato sopra alle cifre; con il pennello in Knewave, nel colore delle scritte, più grande delle cifre in tutti e due i caratteri (*«il titolo deve essere più grande delle info come misura font»*): 80 px
+**Il nome dell'allenamento** si scrive in un campo sotto alla cartolina e si disegna centrato sotto alle cifre; con il pennello in Knewave, nel colore delle scritte, più grande delle cifre in tutti e due i caratteri (*«il titolo deve essere più grande delle info come misura font»*): 80 px
 contro 60, e col pennello 96 contro 72, perché le cifre a pennello sono già un quinto più grandi. Era 46 al primo giro e 69 al
 secondo, che col pennello restava sotto alle cifre. Il campo era una pillola bianca piena, ed è un rettangolo smussato con il solo bordo, nel colore del testo del
 foglio: bianco nel tema scuro, come chiesto, e scuro nel chiaro, dove un bordo bianco non si vedrebbe. Ventidue caratteri (`TextLimits.STORY_NAME`): «Powerlifting
@@ -25504,7 +25504,7 @@ foto: niente `name`, nessun modulo. Per questo è il primo limite di `TextLimits
 `EveryTextFieldIsBoundOnBothSidesTest` lo tiene in un elenco scritto (`NEVER_SENT`) e controlla che il campo resti senza nome e fuori da
 un modulo.
 
-**La coppa** prende il posto della pastiglia «Nuovo record personale (PB)»: piccola, sotto al nome e sopra alle cifre,
+**La coppa** prende il posto della pastiglia «Nuovo record personale (PB)»: piccola, sotto al nome (sotto alle cifre se il nome non c'è),
 nel colore delle scritte. **La frequenza media** esce dalla cartolina e dai dati che la riempiono (`StoryFacts`, `StoryCard`,
 `StoryFactsRepository`): la corsa ha distanza, tempo e passo, la palestra resta tempo, serie, tonnellaggio.
 
@@ -25525,7 +25525,9 @@ in linea la CSP non lo lascia passare) e lo stesso spessore; il bordo perde il g
 quindi **senza script la barra è quella di prima**. Il tracciato si rifà da due numeri, dove sta la campana e quanto è alta; il centro
 è quello dell'icona accesa misurato sulla pagina, al secondo giro (*«dagli un po' più di aria sopra all'icona, tetto piatto con angoli smussati»*,
 disegnato sopra alla prima) la campana ha la base che si allarga dolce sul filo, i fianchi quasi dritti e un tetto piatto largo 44
-punti con gli angoli arrotondati, e sale fino a sei pixel dal filo di sopra; non entra nel raggio degli angoli (sotto la Home quel
+punti con gli angoli arrotondati, e il tetto sta a metà strada fra la cima del disegno dell'icona e il filo di sopra, con gli angoli da 15
+(al terzo giro: *«troppo alto, a metà strada tra fine icone e bordo superiore; aumenta il raggio degli angoli smussati»*; al secondo
+arrivava a sei pixel dal filo); non entra nel raggio degli angoli (sotto la Home quel
 lato scende dentro all'angolo, come nel riferimento).
 
 **Lo spostamento si vede arrivando.** Ogni icona è un collegamento a un'altra pagina, e la barra si ridisegna da capo: la pagina che
