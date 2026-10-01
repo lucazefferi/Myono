@@ -279,11 +279,16 @@ class DashboardBoxesTest {
                 .contains(".ai-feedback-foot > .box-advice-when { margin: 0 0 4px auto; }");
         assertThat(css)
                 .as("open, the two borders are joined into one box")
-                .contains(".box-comment:has(.advice-more[open]) .ai-feedback-box {")
-                .contains(".box-comment:has(.advice-more[open]) .box-chat-ask {");
+                .contains(".box-comment.is-advice-open .ai-feedback-box {")
+                .contains(".box-comment.is-advice-open .box-chat-ask {");
         assertThat(css)
                 .as("and the clamp is released from the container they share")
-                .contains(".box-comment:has(.advice-more[open]) .advice-fold .ai-feedback-body > * { display: block; }");
+                .contains(".box-comment.is-advice-open .advice-fold .ai-feedback-body > * { display: block; }");
+        // La classe la mette app.js, e non un :has() del foglio: quello rifaceva lo stile di tutta la
+        // Home a ogni fotogramma delle animazioni d'arrivo (01/10).
+        assertThat(Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8))
+                .contains("contenitore.classList.toggle('is-advice-open', piega.open);");
+        assertThat(css).doesNotContain(".box-comment:has(");
     }
 
     @Test

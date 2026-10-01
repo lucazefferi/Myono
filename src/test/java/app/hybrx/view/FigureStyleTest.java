@@ -184,10 +184,19 @@ class FigureStyleTest {
                 .contains("if (box.width <= 0) {");
         assertThat(js)
                 .as("anything else counts immediately, as it always did")
-                .contains("if (!osservatore || !daAspettare(element)) {");
+                .contains("var cifreAttese = cifre.map(daAspettare);")
+                .contains("if (!osservatore || !aspetta) {");
         assertThat(js)
                 .as("la stessa prova governa anche i disegni, o le due strade divergono")
-                .contains("if (!osservatoreFigure || !daAspettare(element)) {");
+                .contains("return !!osservatoreFigure && daAspettare(element);");
+        assertThat(js)
+                .as("prima tutte le misure, poi tutte le scritture: una misura dopo una scrittura reimpagina la "
+                        + "pagina intera, a ogni cifra (01/10, il cambio di pagina lento)")
+                .contains("cifre.forEach(function (element, i) { guarda(element, cifreAttese[i]); });");
+        assertThat(js.indexOf("var figureAttese = "))
+                .as("e le misure delle figure vengono prima della prima scrittura")
+                .isPositive()
+                .isLessThan(js.indexOf("cifre.forEach(function (element, i) { guarda(element, cifreAttese[i]); });"));
         assertThat(js)
                 .as("the real value is kept on the element before the text is zeroed: it is the only "
                         + "copy left, and it has to survive an observer that never fires")

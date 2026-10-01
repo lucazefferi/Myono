@@ -4469,21 +4469,34 @@ label.session-keep {
   from the screen, which is what a disclosure is: the control is announced, and opening it is one
   press for everybody.
 
-  :has sul contenitore perche' il comando viene dopo il testo che governa - che e' il giusto ordine
-  di lettura e l'ordine sbagliato per un ~ semplice. Sul .box-comment: e' il contenitore che tiene
-  insieme il consiglio e la riga per rispondere, e ogni scheda ha il suo, quindi la regola resta
+  La classe sul contenitore perche' il comando viene dopo il testo che governa - che e' il giusto
+  ordine di lettura e l'ordine sbagliato per un ~ semplice. Sul .box-comment: e' il contenitore che
+  tiene insieme il consiglio e la riga per rispondere, e ogni scheda ha il suo, quindi la regola resta
   chiusa dentro una scheda sola anche con cinque commenti sulla stessa pagina.
+
+  La classe (`is-advice-open`) la mette app.js all'apertura della piega. Fino al 01/10 era un :has()
+  sul contenitore, che il browser paga caro: un :has() che non e' l'ultimo pezzo del selettore gli fa
+  rifare lo stile di tutto quello che sta sotto a ogni cambiamento nella pagina, e durante le
+  animazioni d'arrivo della Home (l'anello, le barre, le cifre) erano ~870 elementi a ogni fotogramma,
+  25 ms l'uno su un telefono simulato: la Home arrivava disegnata in 290-530 ms (Luca, 01/10: «il
+  cambio di pagina e' troppo lento»). Senza script la piega non c'e' e il consiglio si legge intero: il
+  taglio a tre righe e' dello script, come il comando che lo toglie.
 */
-.advice-fold .ai-feedback-body > * { display: none; }
-.advice-fold .ai-feedback-body > :first-child {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  margin: 0;
+@media (scripting: enabled) {
+  .advice-fold .ai-feedback-body > * { display: none; }
+  .advice-fold .ai-feedback-body > :first-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    margin: 0;
+  }
 }
-.box-comment:has(.advice-more[open]) .advice-fold .ai-feedback-body > * { display: block; }
-.box-comment:has(.advice-more[open]) .advice-fold .ai-feedback-body > :first-child {
+@media (scripting: none) {
+  .advice-more { display: none; }
+}
+.box-comment.is-advice-open .advice-fold .ai-feedback-body > * { display: block; }
+.box-comment.is-advice-open .advice-fold .ai-feedback-body > :first-child {
   -webkit-line-clamp: unset;
   overflow: visible;
 }
@@ -10824,13 +10837,10 @@ body.is-dragging-session * {
   domanda, e la riga e' il posto dove si risponde a QUELLA: un campo staccato sembra un secondo
   comando invece della seconda meta' della stessa frase.
 
-  Fatto senza una riga di JavaScript e senza toccare l'ordine nel documento: la riga sta gia' subito
-  sotto al riquadro, e quando la piega e' aperta - :has(), lo stesso meccanismo con cui la vetrina
-  cambia colore - prende i bordi che al riquadro qui sopra tolgo. Bordo inferiore via da uno,
-  superiore via dall'altro, e i due si leggono come una scatola sola.
-
-  Dove :has() non c'e', la regola non si applica affatto e resta tutto com'e' oggi: il peggio che
-  puo' succedere e' la pagina di ieri.
+  Fatto senza toccare l'ordine nel documento: la riga sta gia' subito sotto al riquadro, e quando la
+  piega e' aperta - `is-advice-open` sul contenitore, la classe di app.js (vedi «the verdict, then
+  Espandi») - prende i bordi che al riquadro qui sopra tolgo. Bordo inferiore via da uno, superiore
+  via dall'altro, e i due si leggono come una scatola sola.
 
   Il margine negativo, perche' .box-comment e' una colonna flex con il suo gap: il riquadro perdeva
   il bordo di sotto, la riga quello di sopra, e fra i due restavano 12px di fondo pagina - una fascia
@@ -10838,14 +10848,14 @@ body.is-dragging-session * {
   si toglie qui e non sul contenitore, che fra il consiglio e la riga di attesa sopra deve tenerlo.
   E 16px ai lati come il riquadro, cosi' il campo parte dove parte il testo.
 */
-.box-comment:has(.advice-more[open]) .ai-feedback { margin-bottom: 0; }
-.box-comment:has(.advice-more[open]) .ai-feedback-box {
+.box-comment.is-advice-open .ai-feedback { margin-bottom: 0; }
+.box-comment.is-advice-open .ai-feedback-box {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
   border-bottom: none;
   padding-bottom: 10px;
 }
-.box-comment:has(.advice-more[open]) .box-chat-ask {
+.box-comment.is-advice-open .box-chat-ask {
   margin: calc(-1 * var(--box-comment-gap)) 0 0;
   padding: 0 16px 13px;
   border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);

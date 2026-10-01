@@ -371,6 +371,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-01 (2) — Il filo della barra in basso sale a campana sotto la pagina in cui si è
 - 2026-10-01 (3) — Home, Calendario e Chat senza ricaricare la pagina
 - 2026-10-01 (5) — La chat in un riquadro che scorre fra l'intestazione e la casella; i cancelletti nel grassetto
+- 2026-10-01 (6) — Il cambio di pagina più svelto: la pagina chiesta prima del tocco, e un `:has()` che rifaceva la Home a ogni fotogramma
 
 ### Mobile e integrazioni
 
@@ -25645,3 +25646,41 @@ una parola diversa, lo decide Luca.
 **I cancelletti.** Nella stessa cattura una risposta diceva «4. **#### Come proteggerti**»: il modello aveva messo il segno di un
 titolo dentro al grassetto, e lì il markdown non lo legge come titolo. `CoachReplyRenderer` toglie il segno in testa a un grassetto
 (un titolo vero, a inizio riga, resta un titolo); la prova è in `CoachReplyRendererTest`, vista fallire.
+
+## 2026-10-01 (6) — Il cambio di pagina più svelto: la pagina chiesta prima del tocco, e un `:has()` che rifaceva la Home a ogni fotogramma
+
+Luca, 01/10: *«Il cambio di pagina è troppo lento, indaga e risolvi»*.
+
+**Dove andava il tempo.** Misurato con l'applicazione avviata qui e un telefono simulato (processore quattro volte più lento,
+150 ms di rete). Il server non è il collo: a regime la Home si rende in ~75 ms, il Calendario in ~55, la Chat in ~40, con 11 ms nel
+database. Il tempo era nel telefono, in tre punti:
+
+- **La pagina intera.** Su `main` oggi ogni tocco sulla barra ricarica tutto: 450-1300 ms al contenuto, con lo schermo bianco in mezzo.
+  Il cambio senza ricarica («2026-10-01 (3)») è la correzione grossa, ed è sul ramo, non ancora su `main`.
+- **L'attesa della rete al tocco.** La richiesta partiva al `click`, che sul telefono arriva quando il dito si alza. Adesso la
+  pagina si chiede **prima**: al primo contatto del dito con l'icona, e, a telefono fermo dopo l'arrivo su una delle tre, le altre
+  due. Una pagina pronta vale trenta secondi e si usa una volta; ogni invio dell'atleta (un modulo, un `hx-post` partito da un
+  gesto) le butta, perché potrebbe averle cambiate. **Non quelli partiti da soli**: i pareri della Home si chiedono con
+  `hx-trigger="load"` appena la pagina arriva, e buttavano le pagine appena preparate - il Calendario arrivava in 166 ms invece che in
+  4. Con il risparmio dati del telefono acceso la preparazione a telefono fermo non parte. Chiedere le tre pagine non scrive niente.
+- **Lo stile della Home rifatto a ogni fotogramma.** Durante le animazioni d'arrivo (l'anello, le barre del cibo, le cifre che
+  contano) il browser ricalcolava lo stile di ~870 elementi a ogni fotogramma, ~25 ms l'uno sul telefono simulato, per un secondo e
+  mezzo. La causa, trovata togliendo le regole una famiglia alla volta: `.box-comment:has(.advice-more[open]) …`, la piega «Leggi
+  tutto» dei pareri. Un `:has()` che non è l'ultimo pezzo del selettore obbliga il browser a rifare tutto quello che gli sta sotto a
+  ogni cambiamento. Adesso la piega aperta la segna `app.js` sul contenitore (`is-advice-open`), e il ricalcolo per fotogramma è
+  sceso a 51 elementi, ~5 ms. Senza script la piega non c'è più e il parere si legge intero: il taglio a tre righe è dello script,
+  come il comando che lo toglie (prima, senza script, il taglio c'era e la piega lo toglieva con il `:has()`).
+- **Le cifre che contano misuravano e scrivevano a turno** (`animateFigures`): ogni misura dopo una scrittura costringeva a
+  reimpaginare la pagina intera. Adesso prima tutte le misure, poi tutte le scritture.
+
+**Il risultato**, sullo stesso telefono simulato, dal tocco alla pagina disegnata: Chat 70-170 ms, Calendario 180-290, Home 350-500.
+La Home resta la più lenta perché è la più grande: il primo calcolo di stile e impaginazione dei suoi ~1300 elementi costa ~200 ms
+sul processore rallentato, ed è lo stesso costo che paga un caricamento intero. I numeri ballano di ±100 ms fra un giro e l'altro su
+questa macchina: valgono gli ordini di grandezza.
+
+**Non fatto, apposta.** Una `TemplateCacheConfig` per allargare la cache dei template di Thymeleaf, scritta durante l'indagine e
+tolta: il parser dei template in cima al profilo veniva da devtools, che in locale spegne la cache, e in produzione devtools non c'è.
+`content-visibility` sulle carte sotto lo schermo della Home taglierebbe parte di quei 200 ms, ma cambia le misure su cui contano il
+ritorno al punto di scorrimento e i fogli aperti da un'ancora: è una scelta da provare a parte. Gli altri `:has()` del foglio di stile
+con la stessa forma (lo stile di vita, il tono del coach, il mese dell'agenda) stanno su pagine senza animazioni d'arrivo e non sono
+stati toccati. La produzione non è raggiungibile da qui: i tempi veri su Railway non li ho misurati.

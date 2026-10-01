@@ -4011,12 +4011,18 @@ window.hybrxPagina = (function () {
     return box.top > altezza * (1 - FASCIA);
   }
 
-  function guarda(element) {
+  /*
+   * `aspetta` e' la misura gia' fatta per questo elemento (vedi animateFigures): misurare qui, dopo
+   * aver riscritto la cifra di quello prima, costringeva il browser a reimpaginare la pagina intera a
+   * ogni elemento - 350 ms su un telefono simulato, per decidere quali numeri animare (01/10, «il
+   * cambio di pagina e' troppo lento»). Prima tutte le misure, poi tutte le scritture.
+   */
+  function guarda(element, aspetta) {
     var parti = leggi(element);
     if (!parti) {
       return;
     }
-    if (!osservatore || !daAspettare(element)) {
+    if (!osservatore || !aspetta) {
       countUp(element);
       return;
     }
@@ -4068,22 +4074,23 @@ window.hybrxPagina = (function () {
         element.classList.add('is-visible');
       });
 
-  function quandoInquadrate(root) {
-    (root || document).querySelectorAll('[data-when-seen]').forEach(function (element) {
-      if (!osservatoreFigure || !daAspettare(element)) {
+  // Le misure tutte insieme, le cifre e le figure, e le scritture dopo: la stessa ragione di guarda().
+  function animateFigures(root) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    var cifre = Array.prototype.slice.call((root || document).querySelectorAll('[data-countup]'));
+    var figure = Array.prototype.slice.call((root || document).querySelectorAll('[data-when-seen]'));
+    var cifreAttese = cifre.map(daAspettare);
+    var figureAttese = figure.map(function (element) { return !!osservatoreFigure && daAspettare(element); });
+    cifre.forEach(function (element, i) { guarda(element, cifreAttese[i]); });
+    figure.forEach(function (element, i) {
+      if (!figureAttese[i]) {
         element.classList.add('is-visible');
         return;
       }
       osservatoreFigure.observe(element);
     });
-  }
-
-  function animateFigures(root) {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-    (root || document).querySelectorAll('[data-countup]').forEach(guarda);
-    quandoInquadrate(root);
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -6454,6 +6461,21 @@ window.hybrxPagina = (function () {
   };
 })();
 
+/*
+ * «Leggi tutto» sotto un parere della Home: la piega aperta si segna sul suo contenitore, e il foglio
+ * di stile toglie il taglio a tre righe e unisce il riquadro alla riga per rispondere
+ * (`.box-comment.is-advice-open`). Era un :has() nel foglio, che rifaceva lo stile di tutta la Home a
+ * ogni fotogramma delle animazioni d'arrivo (01/10, «il cambio di pagina e' troppo lento»: vedi
+ * app.css, «the verdict, then Espandi»). Sul documento e in cattura: `toggle` non risale, e i pareri
+ * arrivano anche con uno scambio HTMX.
+ */
+document.addEventListener('toggle', function (event) {
+  var piega = event.target;
+  if (!piega.classList || !piega.classList.contains('advice-more')) return;
+  var contenitore = piega.closest('.box-comment');
+  if (contenitore) contenitore.classList.toggle('is-advice-open', piega.open);
+}, true);
+
 /* ---------------------------------------------------------------------------
  * Le tre pagine della barra, senza ricaricare.
  *
@@ -6484,6 +6506,63 @@ window.hybrxPagina = (function () {
   // Gli script che possono arrivare dentro al contenuto e che si sanno caricare una volta sola.
   var SCRIPT_NOTI = ['/js/story.js'];
   var inCorso = null;
+
+  /*
+   * Le pagine pronte prima del tocco (Luca, 01/10: «il cambio di pagina e' troppo lento»).
+   *
+   * Misurato su un telefono simulato (processore quattro volte piu' lento, 150 ms di rete): dal tocco al
+   * contenuto nuovo 250-640 ms, quasi tutti di attesa - la richiesta parte al click, che sul telefono
+   * arriva quando il dito si alza, e poi c'e' il viaggio. Quindi la pagina si chiede PRIMA: al primo
+   * contatto del dito con l'icona, e, a telefono fermo dopo l'arrivo su una delle tre, le altre due. Una
+   * pagina pronta vale TRENTA secondi (poi si richiede: e' la pagina di adesso che si vuole vedere, non
+   * quella di un minuto fa), e ogni invio - un messaggio, una spunta, un salvataggio - le butta tutte,
+   * perche' potrebbe averle cambiate. Al massimo due alla volta: le pagine sono tre, e quella in cui si
+   * e' non si prepara. Chiedere queste tre pagine non scrive niente (misurato sul database, 01/10), e con
+   * il risparmio dati del telefono acceso la preparazione a telefono fermo non parte.
+   */
+  var VALIDITA = 30000;
+  var pronte = {};
+
+  function chiedi(href) {
+    return fetch(href, { credentials: 'same-origin', headers: { Accept: 'text/html' } })
+      .then(function (risposta) {
+        var finale = new URL(risposta.url || href);
+        if (!risposta.ok || risposta.redirected || finale.pathname !== new URL(href).pathname) {
+          throw new Error('pagina intera');
+        }
+        return risposta.text();
+      });
+  }
+
+  function pronta(percorso) {
+    var una = pronte[percorso];
+    if (una && Date.now() - una.at < VALIDITA) return una.testo;
+    delete pronte[percorso];
+    return null;
+  }
+
+  function prepara(href) {
+    var dove = new URL(href, window.location.href);
+    if (!suaPagina(dove.pathname) || dove.pathname === window.location.pathname || pronta(dove.pathname)) return;
+    var testo = chiedi(dove.href);
+    testo.catch(function () { if (pronte[dove.pathname] && pronte[dove.pathname].testo === testo) delete pronte[dove.pathname]; });
+    pronte[dove.pathname] = { testo: testo, at: Date.now() };
+  }
+
+  function dimentica() {
+    pronte = {};
+  }
+
+  function preparaLeAltre() {
+    var conn = navigator.connection;
+    if ((conn && conn.saveData) || !qui()) return;
+    var fa = function () {
+      bar.querySelectorAll('.bar-icon[href]').forEach(function (icona) { prepara(icona.getAttribute('href')); });
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(fa, { timeout: 3000 });
+    else window.setTimeout(fa, 1500);
+  }
+
   // L'indirizzo del contenuto che si vede: «indietro» su un'ancora della stessa pagina non cambia pagina.
   var mostrato = window.location.pathname;
 
@@ -6584,14 +6663,11 @@ window.hybrxPagina = (function () {
     accendi(destinazione.pathname);
     var mia = {};
     inCorso = mia;
-    fetch(destinazione.href, { credentials: 'same-origin', headers: { Accept: 'text/html' } })
-      .then(function (risposta) {
-        var finale = new URL(risposta.url || destinazione.href);
-        if (!risposta.ok || risposta.redirected || finale.pathname !== destinazione.pathname) {
-          throw new Error('pagina intera');
-        }
-        return risposta.text();
-      })
+    // Quella pronta se c'e' (anche ancora per strada: si aspetta lei, non se ne chiede un'altra), e poi
+    // si consuma: la prossima volta si richiede.
+    var testo = pronta(destinazione.pathname) || chiedi(destinazione.href);
+    delete pronte[destinazione.pathname];
+    testo
       .then(function (testo) {
         if (inCorso !== mia) return; // un altro tocco e' arrivato dopo: vince lui
         var doc = new DOMParser().parseFromString(testo, 'text/html');
@@ -6603,11 +6679,30 @@ window.hybrxPagina = (function () {
           throw new Error('pagina intera');
         }
         scambia(doc, destinazione.href, conStoria);
+        preparaLeAltre();
       })
       .catch(function () {
         if (inCorso === mia) interaPagina(destinazione.href);
       });
   }
+
+  // Al primo contatto del dito: la richiesta parte mentre il dito e' ancora giu'.
+  document.addEventListener('pointerdown', function (event) {
+    var link = event.target.closest && event.target.closest('.bottom-bar a[href]');
+    if (link && qui()) prepara(link.getAttribute('href'));
+  }, { passive: true });
+  // Ogni invio puo' aver cambiato le pagine preparate: si buttano. Non quelli che partono da soli, senza un
+  // gesto (`hx-trigger="load"`, il polling: htmx non ha un evento da dare): i pareri della Home ne mandano
+  // uno per casella appena la pagina arriva, e buttavano le pagine appena preparate - il Calendario
+  // arrivava in 166 ms invece che in 4 (01/10).
+  document.addEventListener('submit', dimentica, true);
+  document.body.addEventListener('htmx:beforeRequest', function (event) {
+    var richiesta = event.detail && event.detail.requestConfig;
+    var verbo = richiesta && richiesta.verb;
+    if (verbo && verbo.toLowerCase() !== 'get' && richiesta.triggeringEvent) dimentica();
+  });
+  if (document.readyState === 'complete') preparaLeAltre();
+  else window.addEventListener('load', preparaLeAltre);
 
   document.addEventListener('click', function (event) {
     if (event.defaultPrevented || event.button !== 0

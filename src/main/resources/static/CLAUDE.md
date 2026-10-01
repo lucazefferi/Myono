@@ -225,3 +225,10 @@ intervalli con `pagina.ogni` - e si chiama da solo al caricamento; o cerca gli e
 `htmx:afterSwap`, che arriva anche sul `<main>` nuovo. Altrimenti resta legato alla pagina di prima: la barra «Salva» del calendario
 avrebbe acceso `has-save-float` sulla chat al primo tasto premuto. **E uno script nuovo dentro a una delle tre pagine** va in `SCRIPT_NOTI` e deve sapersi
 caricare una volta sola (`story.js`), o la sua pagina si carica intera (`TheBarPagesArriveWithoutReloadingTest`).
+
+**Un `:has()` che non è l'ultimo pezzo del selettore costa caro, su una pagina che si anima.** `.box-comment:has(.advice-more[open])
+.ai-feedback` faceva ricalcolare al browser lo stile di ~870 elementi della Home a ogni fotogramma delle animazioni d'arrivo, 25 ms
+l'uno su un telefono simulato (01/10, «il cambio di pagina è troppo lento», `docs/DECISIONI.md` 2026-10-01 (6)). Uno stato che
+governa i discendenti di un contenitore lo mette lo script sul contenitore, come classe (`is-advice-open`); il `:has()` resta per un
+elemento che cambia aspetto lui solo (`.programme-pill:has(input:checked)`). Il controllo si fa con la traccia del browser:
+`UpdateLayoutTree` a ogni fotogramma con centinaia di elementi è il segno.
