@@ -366,6 +366,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-30 (1) — Nella carta «Oggi» l'altezza la decide l'anello, e il check-up fatto resta sotto di lui
 - 2026-09-30 (2) — Le «?» sono fumetti, in tutta l'applicazione, uno alla volta
 - 2026-09-30 (3) — La home in cinque tempi: stato, azione di oggi, cibo, settimana, cronologia
+- 2026-10-01 — La cartolina: Vomer Green, una maschera senza veli, il nome dell'allenamento e la coppa; via la frequenza
 
 ### Mobile e integrazioni
 
@@ -25462,3 +25463,39 @@ un'immagine che cambia, cambia nome.
 **Non fatto, apposta:** l'impronta del contenuto anche per `/img` (una riga in `application.properties`) risolverebbe la cosa per sempre,
 ma dipende dalla riscrittura degli `url()` dentro al foglio di stile, che qui non si può provare senza l'applicazione avviata: un'onda che
 non si carica in produzione sarebbe peggio di una vecchia. Resta in DA-FARE.
+
+## 2026-10-01 — La cartolina: Vomer Green, una maschera senza veli, il nome dell'allenamento e la coppa; via la frequenza
+
+Luca, 01/10, con le catture della cartolina: *«oltre alle varianti nere bianche e Retro80 aggiungi una quarta variante verde/blu
+(stessi codici colore dei temi in homepage) e chiamala Vomer Green»*; *«crea una seconda maschera completamente trasparente,
+selezionabile swipando da dx verso sx […] senza aloni di nessun colore, il logo solo con la scritta "Hybrx" senza il cerchio e senza
+statement»*; *«un campo sotto bianco per inserire il nome da dare all'allenamento […] centrato sotto le informazioni»*; *«togli fc
+media per la corsa»*; *«in caso di personal best lascia icona sotto al titolo piccola, colorata in base alle varianti scelte per le
+info»*. Le tre domande fatte prima di scrivere, e le risposte: la maschera trasparente è la foto senza veli; Vomer Green vale per il
+marchio e per le scritte; il campo parte vuoto con «Scrivi il nome del tuo allenamento».
+
+**Vomer Green** è il quarto inchiostro, nelle due righe (marchio e scritte) e nello stesso ordine: #39ff14 → #2d7bff, i due colori
+del tema neon della home, in cinque tappe come gli altri gradienti. Sfuma come Retro80 (`sfumata`, `tappeDi` in `story.js`): sulle
+cifre, sul nome e sul marchio, che si tinge con lo stesso gradiente sulla sua forma (`tingiSfumato`). Gli aloni d'angolo restano
+magenta e ciano: sono la maschera, non l'inchiostro.
+
+**Le maschere sono due, e si cambiano strisciando.** «Aloni» è quella di prima; «Senza veli» non disegna né veli né aloni, e il
+marchio è la sola parola «Hybrx» (due ritagli dei PNG, `hybrx-story-wordmark*.png`: il pennello con l'anello tolto per colore, perché
+l'anello e la H si toccano), alto quanto il marchio intero e senza il claim. Il gesto è sulla cornice della tela, orizzontale, almeno
+60 punti e più largo che alto; `touch-action: pan-y` sulla cornice, o il browser si prende il gesto. Il segno del dito con «swipe per
+cambiare maschera» sta a metà del fianco destro, sopra alla tela e non dentro: non finisce nell'immagine salvata. Il piede resta in
+tutte e due.
+
+**Il nome dell'allenamento** si scrive in un campo bianco sotto alla cartolina e si disegna centrato sotto alle cifre, dove stava la
+frequenza; con il pennello in Knewave, nel colore delle scritte. Ventidue caratteri (`TextLimits.STORY_NAME`): «Powerlifting
+massimale» in Knewave sta nei margini, e se un nome non ci sta comunque la riga si restringe. **Non parte mai verso il server**, come la
+foto: niente `name`, nessun modulo. Per questo è il primo limite di `TextLimits` che il server non applica, e
+`EveryTextFieldIsBoundOnBothSidesTest` lo tiene in un elenco scritto (`NEVER_SENT`) e controlla che il campo resti senza nome e fuori da
+un modulo.
+
+**La coppa** prende il posto della pastiglia «Nuovo record personale (PB)»: piccola, sotto al nome (al suo posto se il nome non c'è),
+nel colore delle scritte. **La frequenza media** esce dalla cartolina e dai dati che la riempiono (`StoryFacts`, `StoryCard`,
+`StoryFactsRepository`): la corsa ha distanza, tempo e passo, la palestra resta tempo, serie, tonnellaggio.
+
+**Non fatto, apposta:** il nome non si salva sull'allenamento (si riscrive a ogni cartolina; salvarlo vorrebbe dire una colonna e un
+campo che parte); le immagini di `docs/prodotto/maschere/` sono di prima e si rigenerano con il banco quando il disegno è approvato.

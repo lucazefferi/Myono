@@ -16,12 +16,13 @@ import java.util.List;
  * on a picture somebody is about to post is worse than a column that is not there.
  *
  * @param stats        the big figures, in the order they are drawn, left to right
- * @param heartRate    the line under them, or null when the workout has no heart rate — a gym
- *                     session never shows one even if the companion row happens to carry it
  * @param personalBest whether this workout is the athlete's fastest at a classic distance, which
- *                     puts the badge under the figures
+ *                     puts the small cup under the workout's name
+ *
+ * <p>No heart rate since 01/10 (Luca: «togli fc media per la corsa, altre discipline info sono sempre quelle»): the line
+ * under the figures is now the name the athlete writes in the sheet.
  */
-public record StoryCard(List<Stat> stats, String heartRate, boolean personalBest) {
+public record StoryCard(List<Stat> stats, boolean personalBest) {
 
     /** One column: the small word above, the big figure below. */
     public record Stat(String label, String value) {

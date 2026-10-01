@@ -1,20 +1,25 @@
 # Le maschere della cartolina, senza foto
 
+> **[01/10]** Le immagini qui sotto sono di prima del 01/10: mostrano la frequenza media e la
+> pastiglia del record, che la cartolina non disegna più. Ora ci sono il nome dell'allenamento e la
+> coppa, un quarto colore (Vomer Green) e una seconda maschera senza veli; il banco
+> (`banco.html`) va aggiornato prima di rigenerarle. `docs/DECISIONI.md`, 2026-10-01.
+
 Queste immagini sono la **maschera vergine**: tutto quello che la cartolina disegna sopra alla
-fotografia dell'atleta — gli aloni d'angolo, i veli, il marchio, il claim, la riga dei numeri, la
-pastiglia del record, il piede — e niente altro. Servono per guardare il disegno da solo, per
+fotografia dell'atleta — gli aloni d'angolo, i veli, il marchio, il claim, la riga dei numeri, il
+nome dell'allenamento con la coppa del record, il piede — e niente altro. Servono per guardare il disegno da solo, per
 passarlo a qualcuno, o per confrontare una modifica con com'era prima.
 
-Quattro scelte, e nessuna cambia **cosa** c'è scritto — le cifre le decide il server — ma solo come
+Quattro scelte, più la maschera (con gli aloni o senza veli, strisciando), e nessuna cambia **cosa** c'è scritto — le cifre le decide il server — ma solo come
 si dipinge:
 
 - **dove sta il marchio**: sinistra, centro, destra;
 - **il carattere**: *pulito* (Poppins, il marchio approvato) o *pennello* (Knewave per le cifre,
   Kanit corsivo per le etichette, e il marchio a pennello);
-- **il colore delle scritte**: Chiaro, Scuro, Retro80 (bianco, nero, gradiente magenta-ciano) —
+- **il colore delle scritte**: Chiaro, Scuro, Retro80, Vomer Green (bianco, nero, gradiente magenta-ciano, gradiente verde-blu) —
   il gradiente è quello del marchio del carattere scelto, misurato sul PNG. Con lo scuro i veli
   diventano chiari, o sarebbe nero su nero;
-- **il colore del marchio**: gli stessi tre, nello stesso ordine, per tutti e due i marchi; parte
+- **il colore del marchio**: gli stessi quattro, nello stesso ordine, per tutti e due i marchi; parte
   da Retro80. Il claim sotto al marchio lo segue, e l'alone dietro al blocco è chiaro sotto un
   marchio nero.
 

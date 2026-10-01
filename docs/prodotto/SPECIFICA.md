@@ -944,6 +944,11 @@ informativo senza vendor lock-in.
   > scritte ha gli stessi colori del marchio del carattere scelto, misurati sui PNG. I tre colori
   > si chiamano Chiaro, Scuro e Retro80, nello stesso ordine nelle due righe, e il colore del
   > marchio si sceglie sopra a quello delle scritte.
+  > **[v3.17]** (2026-10-01) i colori sono quattro, con Vomer Green (verde-blu del tema neon della
+  > home); le maschere sono due, «aloni» e «senza veli» (niente veli né aloni, il marchio solo la
+  > parola «Hybrx»), e si cambiano strisciando sulla cartolina. Un campo sotto alla cartolina dà un
+  > nome all'allenamento, scritto centrato sotto alle cifre e mai mandato al server; il record è una
+  > coppa sotto al nome, e la frequenza media non c'è più. `docs/DECISIONI.md`, 2026-10-01.
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.

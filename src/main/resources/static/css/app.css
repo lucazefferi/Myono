@@ -14592,7 +14592,41 @@ button.plan-create-remove-exercise.badge-delete {
 }
 .story-fact-value { font-weight: 700; }
 
-.story-frame { position: relative; margin: 12px 0; }
+/* pan-y: il dito che scorre in verticale fa scorrere il foglio, quello in orizzontale resta alla
+   cornice e cambia la maschera. Senza, il browser si prende il gesto e manda un pointercancel. */
+.story-frame { position: relative; margin: 12px 0; touch-action: pan-y; }
+/* Il segno dello strisciare: a meta' del fianco destro della cartolina, bianco, e non prende il dito -
+   lo strisciare lo ascolta la cornice intera (story.js, striscia). Un'ombra sotto, perche' una foto
+   chiara lo spegnerebbe. */
+.story-swipe {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 96px;
+  color: #fff;
+  font-size: 10.5px;
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .75);
+  pointer-events: none;
+}
+.story-swipe svg { width: 30px; height: 30px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); }
+/* Il nome dell'allenamento: la pillola dei campi, ma bianca (Luca, 01/10: «un campo sotto bianco»).
+   Con la classe del foglio davanti: `input[type="text"]` pesa 0-1-1 e una classe sola perdeva, e il
+   campo usciva scuro come gli altri. */
+.story-dialog input.story-name {
+  display: block;
+  margin: 0 0 14px;
+  background: #fff;
+  color: #0b0c14;
+  text-align: center;
+}
+.story-dialog input.story-name::placeholder { color: #6b6f80; }
 .story-canvas {
   display: block;
   width: 100%;
@@ -14711,6 +14745,8 @@ button.plan-create-remove-exercise.badge-delete {
 .story-ink-bianco { background: #fff; }
 .story-ink-nero { background: #0b0c14; }
 .story-ink-gradiente { background: linear-gradient(90deg, rgb(245, 59, 240), rgb(43, 217, 240)); }
+/* Vomer Green: il verde e il blu del tema neon della home, gli stessi due codici (Luca, 01/10). */
+.story-ink-verde { background: linear-gradient(90deg, #39ff14, #2d7bff); }
 
 .story-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .story-actions .btn { flex: 1 1 auto; }

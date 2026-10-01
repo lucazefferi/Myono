@@ -16,13 +16,13 @@
 <dialog th:fragment="sheet" class="story-dialog" data-story
         th:data-logo="@{/img/hybrx-story-logo.png}"
         th:data-logo-brush="@{/img/hybrx-story-logo-brush.png}"
+        th:data-wordmark="@{/img/hybrx-story-wordmark.png}"
+        th:data-wordmark-brush="@{/img/hybrx-story-wordmark-brush.png}"
         th:data-claim="#{story.claim}"
         th:data-foot="#{story.foot}"
         th:data-foot-brand="#{story.foot.brand}"
-        th:data-hr-label="#{story.label.hr}"
         th:data-broken="#{story.noLogo}"
-        th:attr="data-hr=${card.heartRate()},
-                 data-pb=${card.personalBest()} ? #{story.pb} : null,
+        th:attr="data-pb=${card.personalBest()} ? #{story.pb} : null,
                  aria-label=#{story.title}">
 
     <div class="story-head">
@@ -44,10 +44,6 @@
             <span class="story-fact-label" th:text="${s.label()}">Distance</span>
             <span class="story-fact-value" th:text="${s.value()}">10.0 km</span>
         </li>
-        <li th:if="${card.heartRate() != null}">
-            <span class="story-fact-label" th:text="#{story.label.hr}">Avg HR</span>
-            <span class="story-fact-value" th:text="${card.heartRate()}">163 bpm</span>
-        </li>
     </ul>
 
     <!--/*
@@ -63,6 +59,15 @@
     <div class="story-frame">
         <canvas class="story-canvas" width="1080" height="1920"
                 data-story-canvas th:attr="aria-label=#{story.preview}"></canvas>
+        <!--/* Il segno dello strisciare, sopra alla tela e non dentro: quello che sta sulla tela finisce nell'immagine salvata. A
+             meta' del fianco destro (Luca, 01/10): il dito bianco che punta a destra e, sotto, la frase piccola. */-->
+        <div class="story-swipe" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 8.5h10a1.6 1.6 0 0 1 0 3.2h-7.5"/>
+                <path d="M13.5 11.7a1.6 1.6 0 0 1 0 3.2h-1.2m0 0a1.5 1.5 0 0 1 0 3h-1.1m0 0a1.4 1.4 0 0 1 0 2.8H7.5C4.5 20.7 3 18.8 3 16v-3.2c0-2.3 1.3-3.6 3.2-4.3L11 6.6"/>
+            </svg>
+            <span th:text="#{story.swipe}">swipe to change mask</span>
+        </div>
         <div class="story-empty" data-story-empty>
             <span class="story-empty-text" th:text="#{story.empty}">Add a photo</span>
             <label class="story-plus" for="story-photo" th:attr="aria-label=#{story.pick}">
@@ -80,6 +85,12 @@
       Stesso disegno per i tre gruppi - la stessa pastiglia con il pallino - perche' sono tre
       domande dello stesso tipo, e tre controlli diversi si imparerebbero tre volte.
     */-->
+    <!--/* Il nome dell'allenamento, sotto alla cartolina (Luca, 01/10): lo scrive l'atleta, e si disegna centrato sotto alle cifre.
+         Non lascia il telefono, come la foto: non ha un nome di campo e non sta in un modulo. */-->
+    <input type="text" class="story-name" data-story-name autocomplete="off" enterkeyhint="done"
+           th:maxlength="${T(app.hybrx.dto.TextLimits).STORY_NAME}"
+           th:placeholder="#{story.name.placeholder}" th:attr="aria-label=#{story.name.label}">
+
     <fieldset class="story-masks">
         <legend class="story-legend" th:text="#{story.masks}">Layout</legend>
         <th:block th:each="posto, riga : ${ {'sinistra', 'centro', 'destra'} }">
@@ -121,7 +132,7 @@
          in fondo, e le due righe si leggono nello stesso verso ("sopra il logo e sotto le info"). */-->
     <fieldset class="story-masks">
         <legend class="story-legend" th:text="#{story.logoInks}">Logo colour</legend>
-        <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente'} }">
+        <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente', 'verde'} }">
             <label class="story-mask">
                 <input type="radio" name="story-logo-ink" data-story-logo-ink
                        th:value="${tinta}" th:checked="${tinta == 'gradiente'}">
@@ -133,7 +144,7 @@
 
     <fieldset class="story-masks">
         <legend class="story-legend" th:text="#{story.inks}">Text colour</legend>
-        <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente'} }">
+        <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente', 'verde'} }">
             <label class="story-mask">
                 <input type="radio" name="story-ink" data-story-ink
                        th:value="${tinta}" th:checked="${tinta == 'bianco'}">

@@ -9,8 +9,8 @@ package app.hybrx.dto;
  * most four numbers, and loading a whole set log in order to print "24" is the kind of slowness
  * that only shows up on the account that has been training for a year.
  *
- * <p>Nulls are expected rather than exceptional: a gym session has no pace, a walk has no heart
- * rate, and the card draws the columns it actually has.
+ * <p>Nulls are expected rather than exceptional: a gym session has no pace, a walk may have no
+ * calories, and the card draws the columns it actually has.
  *
  * @param gym              which of the two kinds this is, and therefore which figures the card
  *                         shows — a gym session gets time, sets and the tonnage it lifted,
@@ -21,7 +21,6 @@ package app.hybrx.dto;
  *                         duration above is elapsed and the pace is measured moving, so that
  *                         division produces a figure that appears nowhere else in the application —
  *                         it once told an athlete they had raced at 5:11 when they had run 4:49
- * @param avgHeartRate     average heart rate, when a strap or a watch recorded one
  * @param calories         energy spent; present for a gym session too, because finishing a workout
  *                         in the application writes a companion activity row carrying an estimate
  *                         (see {@code InAppWorkoutHistory})
@@ -36,7 +35,6 @@ public record StoryFacts(
         Double distanceMeters,
         Integer durationSeconds,
         Double paceSecondsPerKm,
-        Integer avgHeartRate,
         Integer calories,
         Integer setsDone,
         Integer volumeKg) {

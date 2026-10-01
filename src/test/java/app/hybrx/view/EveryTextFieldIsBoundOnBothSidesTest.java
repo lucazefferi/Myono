@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -36,6 +37,14 @@ class EveryTextFieldIsBoundOnBothSidesTest {
 
     private static final Path TEMPLATES = Path.of("src/main/resources/templates");
     private static final Path MAIN = Path.of("src/main/java");
+    /**
+     * I limiti di un campo che non parte mai verso il server, con il perche'. Il nome
+     * dell'allenamento sulla cartolina (Luca, 01/10) si disegna sulla tela e resta sul telefono come
+     * la foto: non ha un {@code name} e non sta in un modulo, quindi non c'e' un lato server che lo
+     * possa applicare. La prova qui sotto controlla che resti cosi'.
+     */
+    private static final Map<String, String> NEVER_SENT = Map.of(
+            "STORY_NAME", "fragments/story.html");
 
     /** I tipi di input in cui si scrive testo. Numeri, date e caselle hanno i loro controlli. */
     private static final Pattern TEXT_FIELD = Pattern.compile(
@@ -117,9 +126,27 @@ class EveryTextFieldIsBoundOnBothSidesTest {
             Pattern named = Pattern.compile("\\bTextLimits\\." + limit.getName() + "\\b");
             assertThat(onPage.matcher(pages).find())
                     .as("TextLimits." + limit.getName() + " non lo legge nessuna pagina").isTrue();
+            if (NEVER_SENT.containsKey(limit.getName())) {
+                continue;
+            }
             assertThat(named.matcher(server).find())
                     .as("TextLimits." + limit.getName() + " non lo applica nessun codice del server")
                     .isTrue();
+        }
+    }
+
+    @Test
+    @DisplayName("un campo che resta sul telefono non ha un nome e non sta in un modulo")
+    void aFieldThatStaysOnThePhoneIsNeverSent() throws IOException {
+        for (Map.Entry<String, String> limit : NEVER_SENT.entrySet()) {
+            String html = withoutComments(Files.readString(TEMPLATES.resolve(limit.getValue()),
+                    StandardCharsets.UTF_8));
+            Matcher field = Pattern.compile("<input[^>]*TextLimits\\)\\." + limit.getKey() + "\\b[^>]*>")
+                    .matcher(html);
+            assertThat(field.find()).as(limit.getKey() + " si legge in " + limit.getValue()).isTrue();
+            assertThat(field.group()).as("senza name non parte con nessun modulo")
+                    .doesNotContainPattern("(?<![-\\w])name=");
+            assertThat(html).as(limit.getValue() + " non ha moduli").doesNotContain("<form");
         }
     }
 

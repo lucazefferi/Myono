@@ -82,8 +82,8 @@ class SharingAWorkoutTest {
     /**
      * Il foglio, reso con dentro una cartolina completa.
      *
-     * <p>Completa di proposito: la frequenza e la pastiglia del record sono condizionali, e una
-     * cartolina senza le due non proverebbe niente sui rami che le disegnano.
+     * <p>Completa di proposito: la coppa del record e' condizionale, e una cartolina senza non
+     * proverebbe niente sul ramo che la disegna.
      */
     private static String render() {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
@@ -121,7 +121,7 @@ class SharingAWorkoutTest {
         context.setVariable("card", new StoryCard(List.of(
                 new StoryCard.Stat("Distanza", "10,0 km"),
                 new StoryCard.Stat("Tempo", "48:23"),
-                new StoryCard.Stat("Passo medio", "4:50/km")), "163 bpm", true));
+                new StoryCard.Stat("Passo medio", "4:50/km")), true));
         return ((TemplateEngine) engine).process("fragments/story",
                 Set.of("sheet"), context);
     }
@@ -132,7 +132,7 @@ class SharingAWorkoutTest {
         String html = render();
 
         assertThat(html)
-                .contains("10,0 km").contains("48:23").contains("4:50/km").contains("163 bpm")
+                .contains("10,0 km").contains("48:23").contains("4:50/km").doesNotContain("163 bpm")
                 .contains("Nuovo record personale (PB)")
                 .contains("AI PERFORMANCE DATA ANALYST")
                 .as("le tre varianti, e una sola accesa")
@@ -154,21 +154,22 @@ class SharingAWorkoutTest {
         assertThat(html)
                 .as("i due caratteri e i tre inchiostri che lo script conosce")
                 .contains("value=\"pulito\"").contains("value=\"pennello\"")
-                .contains("value=\"bianco\"").contains("value=\"nero\"").contains("value=\"gradiente\"");
+                .contains("value=\"bianco\"").contains("value=\"nero\"").contains("value=\"gradiente\"")
+                .contains("value=\"verde\"");
         // "Stesso ordine dei colori tra sopra e sotto": sono gli stessi tre colori, e in ordine
         // diverso lo stesso posto nelle due righe voleva dire due colori diversi.
         assertThat(valoriDel(html, "story-logo-ink"))
                 .as("il colore del marchio si sceglie nello stesso ordine di quello delle scritte")
                 .containsExactlyElementsOf(valoriDel(html, "story-ink"))
-                .containsExactly("bianco", "nero", "gradiente");
+                .containsExactly("bianco", "nero", "gradiente", "verde");
         // "Sopra il logo e sotto le info": le due righe nello stesso verso della cartolina.
         assertThat(html.indexOf("name=\"story-logo-ink\""))
                 .as("il colore del marchio si sceglie prima di quello delle scritte")
                 .isPositive()
                 .isLessThan(html.indexOf("name=\"story-ink\""));
         assertThat(html)
-                .as("e si chiamano chiaro, scuro, retro80")
-                .contains(">Chiaro<").contains(">Scuro<").contains(">Retro80<")
+                .as("e si chiamano chiaro, scuro, retro80, Vomer Green")
+                .contains(">Chiaro<").contains(">Scuro<").contains(">Retro80<").contains(">Vomer Green<")
                 .doesNotContain("Magenta-ciano");
         assertThat(html)
                 .as("la chiusura e' la fine del documento: una resa troncata non ce l'ha")

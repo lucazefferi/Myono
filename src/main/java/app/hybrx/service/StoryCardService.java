@@ -39,7 +39,6 @@ public class StoryCardService {
     private static final String PER_KM = "/km";
     private static final String KG = " kg";
     private static final String KCAL = " kcal";
-    private static final String BPM = " bpm";
 
     private final StoryFactsRepository facts;
     private final ActivityQueryRepository activities;
@@ -66,7 +65,6 @@ public class StoryCardService {
 
         return new StoryCard(
                 found.gym() ? gymStats(found, locale) : activityStats(found, locale),
-                found.avgHeartRate() == null ? null : found.avgHeartRate() + BPM,
                 !found.gym() && isPersonalBest(id, userId));
     }
 

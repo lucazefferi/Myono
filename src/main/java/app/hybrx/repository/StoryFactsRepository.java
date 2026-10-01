@@ -37,17 +37,13 @@ public class StoryFactsRepository {
     /**
      * One workout, whichever table it started in.
      *
-     * <p><b>Three things are decided here rather than later.</b>
+     * <p><b>Three things are decided here rather than later.</b> (The heart rate was a fourth: the card stopped
+     * printing it on 01/10 - Luca: «togli fc media» - and the query stopped reading it.)
      *
      * <p>The <b>sets</b> are counted only for a companion row, joined the way the history page
      * joins them — {@code s.id::text = a.external_id}, comparing the id cast to text and never the
      * column cast to uuid, because {@code external_id} also holds Strava ids like "en-3" and
      * casting those would fail the whole query.
-     *
-     * <p>The <b>heart rate</b> is dropped for a gym session. The companion row can carry one when
-     * the athlete happened to be wearing a watch, and a pulse printed beside a set count says
-     * nothing about the workout — a gym card is time, sets and calories. Nulling it here is what
-     * makes that true everywhere, instead of in whichever caller remembers.
      *
      * <p>Il <b>tonnellaggio</b> è contato qui come le serie, e con lo stesso giro di tabelle:
      * ripetizioni × carico sulle serie spuntate. {@code reps} è un {@code VARCHAR}, quindi il
@@ -71,7 +67,6 @@ public class StoryFactsRepository {
                    a.distance_m,
                    %2$s AS duration_s,
                    a.avg_pace_s_km,
-                   CASE WHEN a.source = 'IN_APP' THEN NULL ELSE a.avg_hr END AS avg_hr,
                    a.calories,
                    (SELECT count(*) FROM workout_set_logs l
                       JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
@@ -109,7 +104,6 @@ public class StoryFactsRepository {
                 nullableDouble(rs, "distance_m"),
                 nullableInt(rs, "duration_s"),
                 nullableDouble(rs, "avg_pace_s_km"),
-                nullableInt(rs, "avg_hr"),
                 nullableInt(rs, "calories"),
                 nullableInt(rs, "sets_done"),
                 nullableInt(rs, "volume_kg")),
@@ -117,7 +111,7 @@ public class StoryFactsRepository {
         return rows.isEmpty() ? Optional.empty() : Optional.of(rows.get(0));
     }
 
-    // getDouble/getInt return 0 for SQL NULL, so wasNull() is what tells a missing heart rate from
+    // getDouble/getInt return 0 for SQL NULL, so wasNull() is what tells a missing figure from
     // a recorded zero. Same two helpers as TrainingHistoryRepository, for the same reason.
     private static Double nullableDouble(ResultSet rs, String column) throws SQLException {
         double value = rs.getDouble(column);

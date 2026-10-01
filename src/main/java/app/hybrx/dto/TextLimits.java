@@ -54,6 +54,15 @@ public final class TextLimits {
     /** Ciascuna delle tre risposte libere del profilo: intenzione, limiti, condizioni alimentari. */
     public static final int INTAKE_TEXT = 600;
 
+    // ---------- la cartolina da condividere ----------
+
+    /**
+     * Il nome dell'allenamento scritto sulla cartolina («Ripetute», «Easy Run», «Corsa compromessa»): una riga sola sotto alle
+     * cifre (Luca, 01/10). Ventidue caratteri stanno in una riga anche tutti maiuscoli e larghi, nel carattere piu' largo dei
+     * due; oltre, la tela restringe la riga invece di andare a capo. Non arriva al server: si scrive e si disegna nel telefono.
+     */
+    public static final int STORY_NAME = 22;
+
     // ---------- alimentazione ----------
 
     /** Un pasto scritto a parole, e la sua correzione. */

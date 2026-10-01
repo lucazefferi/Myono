@@ -61,7 +61,8 @@ class TheStoryTextWearsTheLogoColoursTest {
     void theGradientIsBuiltFromThem() throws IOException {
         String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
         assertThat(script)
-                .contains("var tappe = carattereScelto === \"pennello\" ? GRADIENTE_PENNELLO : GRADIENTE_PULITO;")
+                .contains("return carattereScelto === \"pennello\" ? GRADIENTE_PENNELLO : GRADIENTE_PULITO;")
+                .contains("var tappe = tappeDi(tinta);")
                 .contains("sfumatura.addColorStop(i / (tappe.length - 1), \"rgb(\" + rgb + \")\");");
     }
 

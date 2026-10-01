@@ -68,19 +68,14 @@
     // le colonne larghe quanto il loro contenuto e 88 px fra l'una e l'altra (104 qui).
     COL_GAP: 104,
 
-    HR_BASE: 1688,
-    HR_LABEL_SIZE: 18,
-    HR_LABEL_TRACK: 4.2,
-    HR_VALUE_SIZE: 22,
-    HR_GAP: 14,
-
-    PB_TOP: 1715,
-    PB_H: 57,
-    PB_PAD: 42,
-    PB_SIZE: 20,
-    PB_TRACK: 1.1,
-    PB_ICON: 26,
-    PB_ICON_GAP: 12,
+    // Il nome dell'allenamento, scritto dall'atleta (Luca, 01/10: «Ripetute, Easy Run, Spalle»), centrato sotto alle cifre,
+    // dove stava la frequenza media - tolta lo stesso giorno. Una riga sola: il campo ha un tetto di caratteri, e se la riga
+    // non ci sta comunque si stringe, come quella delle cifre.
+    NAME_BASE: 1716,
+    NAME_SIZE: 46,
+    // La coppa del record, piccola, sotto al nome (o al suo posto, se il nome non c'e'): era una pastiglia con la frase.
+    PB_ICON: 44,
+    PB_GAP: 22,
 
     FOOT_BASE: 1833,
     FOOT_SIZE: 16,
@@ -143,8 +138,23 @@
   var GRADIENTE_PENNELLO = ["255, 1, 188", "255, 6, 253", "171, 112, 255", "3, 224, 255", "4, 252, 255"];
   var MAGENTA = "245, 59, 240";
   var CIANO = "43, 217, 240";
+  /*
+   * VOMER GREEN, la quarta tinta (Luca, 01/10): dal verde al blu del tema neon dell'applicazione, gli stessi due codici
+   * (#39ff14, #2d7bff), per il marchio e per le scritte, con i due caratteri. Cinque tappe come gli altri gradienti, fatte
+   * scorrere in linea fra i due colori.
+   */
+  var GRADIENTE_VERDE = ["57, 255, 20", "54, 225, 79", "51, 189, 138", "48, 156, 197", "45, 123, 255"];
 
   /* La coppa del record, dal set di icone dell'applicazione: stesso disegno, in un box 0..24. */
+  /*
+   * Le due maschere (Luca, 01/10): «aloni», quella di sempre - i veli, gli aloni d'angolo, il marchio con il cerchio e il
+   * claim - e «trasparente»: la foto e basta, senza veli ne' aloni di nessun colore, il marchio solo con la parola «Hybrx»,
+   * senza cerchio e senza claim. Si passa dall'una all'altra strisciando sulla cartolina.
+   */
+  var MASCHERE = ["aloni", "trasparente"];
+  var maschera = "aloni";
+  var parola = null;
+  var parolaPennello = null;
   var COPPA = "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z M7 6H5a2 2 0 0 0 0 4h2M17 6h2a2 2 0 0 1 0 4h-2";
 
   var sheet;
@@ -238,6 +248,12 @@
         disegna();
       });
     });
+    maschera = "aloni";
+    var nome = sheet.querySelector("[data-story-name]");
+    if (nome) {
+      nome.addEventListener("input", disegna);
+    }
+    striscia(sheet.querySelector(".story-frame"));
     sheet.querySelector("[data-story-photo]").addEventListener("change", scegliFoto);
     sheet.querySelector("[data-story-close]").addEventListener("click", chiudi);
     sheet.querySelector("[data-story-save]").addEventListener("click", salva);
@@ -286,6 +302,9 @@
     });
     attese.push(carica(sheet.dataset.logoBrush, function (img) { logoPennello = img; },
                        function () { return logoPennello; }));
+    attese.push(carica(sheet.dataset.wordmark, function (img) { parola = img; }, function () { return parola; }));
+    attese.push(carica(sheet.dataset.wordmarkBrush, function (img) { parolaPennello = img; },
+                       function () { return parolaPennello; }));
     attese.push(new Promise(function (risolvi) {
       if (logo) {
         risolvi();
@@ -349,11 +368,18 @@
    */
   function marchioScelto() {
     var pennello = carattereScelto === "pennello";
-    var base = pennello ? logoPennello : logo;
+    var trasparente = maschera === "trasparente";
+    var base = trasparente ? (pennello ? parolaPennello : parola) : (pennello ? logoPennello : logo);
     if (!base || inchiostroMarchio === "gradiente") {
       return base;
     }
-    var chiave = (pennello ? "pennello-" : "pulito-") + inchiostroMarchio;
+    var chiave = (trasparente ? "parola-" : "") + (pennello ? "pennello-" : "pulito-") + inchiostroMarchio;
+    if (inchiostroMarchio === "verde") {
+      if (!tinteLogo[chiave]) {
+        tinteLogo[chiave] = tingiSfumato(base, GRADIENTE_VERDE);
+      }
+      return tinteLogo[chiave];
+    }
     if (!tinteLogo[chiave]) {
       // L'alone si toglie solo al pennello in nero: e' luce su fondo nero, e un alone scuro attorno
       // a lettere scure si legge come sbavatura. Il marchio pulito un alone non ce l'ha, e una
@@ -392,6 +418,55 @@
     return tela;
   }
 
+  /* Il marchio tinto con un gradiente da sinistra a destra, come il marchio com'e': la stessa forma, Vomer Green. */
+  function tingiSfumato(img, tappeColore) {
+    var tela = document.createElement("canvas");
+    tela.width = img.naturalWidth;
+    tela.height = img.naturalHeight;
+    var c = tela.getContext("2d");
+    c.drawImage(img, 0, 0);
+    c.globalCompositeOperation = "source-in";
+    var sfumatura = c.createLinearGradient(0, 0, tela.width, 0);
+    tappeColore.forEach(function (rgb, i) {
+      sfumatura.addColorStop(i / (tappeColore.length - 1), "rgb(" + rgb + ")");
+    });
+    c.fillStyle = sfumatura;
+    c.fillRect(0, 0, tela.width, tela.height);
+    return tela;
+  }
+
+  /*
+   * Strisciare sulla cartolina cambia maschera (Luca, 01/10: «selezionabile swipando da destra verso sinistra»). Un dito che
+   * si sposta di piu' di sessanta pixel di lato, e piu' di lato che in su o in giu': verso sinistra la prossima, verso destra
+   * la precedente, in giro. Il segno con il dito e la frase sta sopra alla tela, nel foglio, e non dentro: quello che sta sulla
+   * tela finisce nell'immagine salvata.
+   */
+  function striscia(cornice) {
+    if (!cornice) {
+      return;
+    }
+    var partenza = null;
+    cornice.addEventListener("pointerdown", function (event) {
+      partenza = { x: event.clientX, y: event.clientY };
+    });
+    cornice.addEventListener("pointerup", function (event) {
+      if (!partenza) {
+        return;
+      }
+      var dx = event.clientX - partenza.x;
+      var dy = event.clientY - partenza.y;
+      partenza = null;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy)) {
+        return;
+      }
+      var i = MASCHERE.indexOf(maschera);
+      maschera = MASCHERE[(i + (dx < 0 ? 1 : MASCHERE.length - 1)) % MASCHERE.length];
+      cornice.dataset.maschera = maschera;
+      disegna();
+    });
+    cornice.addEventListener("pointercancel", function () { partenza = null; });
+  }
+
   /*
    * La foto scelta dall'atleta, letta come data: URI e non come blob:.
    *
@@ -426,10 +501,13 @@
     }
     ctx.clearRect(0, 0, G.W, G.H);
     sfondo();
-    veli();
-    aloni();
+    if (maschera === "aloni") {
+      veli();
+      aloni();
+    }
     marchio();
     numeri();
+    titoloECoppa();
     piede();
     sheet.querySelector("[data-story-empty]").hidden = !!photo;
     // "Scegli una foto" dopo che ne hai scelta una non e' sbagliato, e' la frase di prima rimasta
@@ -537,8 +615,15 @@
     var disegno = marchioScelto();
     // L'altezza dal disegno vero: il marchio approvato ha il rapporto misurato, quello a pennello il
     // suo, e un rapporto unico schiaccerebbe uno dei due.
+    var trasparente = maschera === "trasparente";
     var altezza = disegno === logo || !disegno ? G.LOGO_W * G.LOGO_RATIO
       : G.LOGO_W * (disegno.height / disegno.width);
+    var larghezzaMarchio = G.LOGO_W;
+    if (trasparente && disegno) {
+      // La sola parola, alta quanto il marchio intero: senza il cerchio e' piu' stretta, non piu' piccola.
+      altezza = G.LOGO_W * G.LOGO_RATIO;
+      larghezzaMarchio = altezza * (disegno.width / disegno.height);
+    }
     var baseClaim = G.LOGO_TOP + altezza + G.CLAIM_GAP;
     /*
      * Il blocco e' largo quanto la sua parte piu' larga, e si posiziona quello.
@@ -547,9 +632,19 @@
      * margine: a destra arrivava a 5 px dal bordo della foto. Il marchio e il claim si centrano
      * dentro al blocco, e il blocco sta nel margine in tutte e tre le varianti.
      */
-    var largoClaim = misura(sheet.dataset.claim, G.CLAIM_SIZE, 500, G.CLAIM_TRACK);
-    var blocco = Math.max(G.LOGO_W, largoClaim);
-    var x = bordoSinistro(blocco, G.HEAD_MARGIN) + (blocco - G.LOGO_W) / 2;
+    var largoClaim = trasparente ? 0 : misura(sheet.dataset.claim, G.CLAIM_SIZE, 500, G.CLAIM_TRACK);
+    var blocco = Math.max(larghezzaMarchio, largoClaim);
+    var x = bordoSinistro(blocco, G.HEAD_MARGIN) + (blocco - larghezzaMarchio) / 2;
+    if (trasparente) {
+      if (disegno) {
+        ctx.save();
+        ctx.shadowColor = inchiostroMarchio === "nero" ? "rgba(255, 255, 255, 0.6)" : "rgba(0, 0, 0, 0.55)";
+        ctx.shadowBlur = 18;
+        ctx.drawImage(disegno, x, G.LOGO_TOP, larghezzaMarchio, altezza);
+        ctx.restore();
+      }
+      return;
+    }
 
     /*
      * L'alone scuro sotto al blocco, e non solo il velo.
@@ -626,7 +721,8 @@
   }
 
   /*
-   * Le colonne, la riga della frequenza e la pastiglia del record.
+   * Le colonne delle cifre. Il nome dell'allenamento e la coppa del record li scrive titoloECoppa,
+   * sotto.
    *
    * Le colonne sono larghe quanto il loro contenuto e la riga e' centrata: e' la forma del
    * riferimento, ed e' anche l'unica che regge due voci invece di tre senza lasciare un buco dove
@@ -679,13 +775,6 @@
         filettoVerticale(x - G.COL_GAP / 2, G.LABEL_BASE - G.LABEL_SIZE * scala - 12, G.VALUE_BASE + 10);
       }
     });
-
-    if (sheet.dataset.hr) {
-      frequenza();
-    }
-    if (sheet.dataset.pb) {
-      pastiglia();
-    }
   }
 
   /*
@@ -720,8 +809,8 @@
     if (!d.unita) {
       return;
     }
-    var tappe = carattereScelto === "pennello" ? GRADIENTE_PENNELLO : GRADIENTE_PULITO;
-    var gradiente = inchiostro === "gradiente";
+    var tappe = tappeDi(inchiostro);
+    var gradiente = sfumata(inchiostro);
     scritta(d.unita, inizio + largheCifre, G.VALUE_BASE, {
       size: G.UNIT_SIZE * scala, weight: 700, track: 0, allinea: "left", ombra: 18, ruolo: "numero",
       colore: gradiente ? "rgb(" + tappe[tappe.length - 1] + ")" : "#fff", sfuma: !gradiente
@@ -739,44 +828,28 @@
     ctx.fillRect(x - 0.75, alto, 1.5, basso - alto);
   }
 
-  function frequenza() {
-    var etichetta = sheet.dataset.hrLabel.toUpperCase();
-    var largaEtichetta = misura(etichetta, G.HR_LABEL_SIZE, 500, G.HR_LABEL_TRACK, "etichetta");
-    var largoValore = misura(sheet.dataset.hr, G.HR_VALUE_SIZE, 700, 0, "numero");
-    var x = (G.W - (largaEtichetta + G.HR_GAP + largoValore)) / 2;
-
-    scritta(etichetta, x, G.HR_BASE, {
-      size: G.HR_LABEL_SIZE, weight: 500, track: G.HR_LABEL_TRACK,
-      colore: "rgba(255,255,255,.72)", allinea: "left", ruolo: "etichetta", sfuma: true
-    });
-    scritta(sheet.dataset.hr, x + largaEtichetta + G.HR_GAP, G.HR_BASE, {
-      size: G.HR_VALUE_SIZE, weight: 700, track: 0, colore: "#fff", allinea: "left",
-      ruolo: "numero", sfuma: true
-    });
-  }
-
-  function pastiglia() {
-    var testo = sheet.dataset.pb.toUpperCase();
-    var contenuto = G.PB_ICON + G.PB_ICON_GAP + misura(testo, G.PB_SIZE, 600, G.PB_TRACK);
-    var larghezza = contenuto + G.PB_PAD * 2;
-    var x = (G.W - larghezza) / 2;
-    var y = G.PB_TOP;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(x, y, larghezza, G.PB_H, G.PB_H / 2);
-    ctx.strokeStyle = "rgb(" + MAGENTA + ")";
-    ctx.lineWidth = 2;
-    ctx.shadowColor = "rgba(" + MAGENTA + ", 0.5)";
-    ctx.shadowBlur = 20;
-    ctx.stroke();
-    ctx.restore();
-
-    var mezzo = y + G.PB_H / 2;
-    coppa(x + G.PB_PAD, mezzo);
-    scritta(testo, x + G.PB_PAD + G.PB_ICON + G.PB_ICON_GAP, mezzo + G.PB_SIZE * 0.35, {
-      size: G.PB_SIZE, weight: 600, track: G.PB_TRACK, colore: "#fff", allinea: "left"
-    });
+  /*
+   * Il nome dell'allenamento e, sotto, la coppa del record (Luca, 01/10). Il nome e' quello scritto nel campo sotto alla
+   * cartolina, centrato sotto alle cifre, nel colore delle scritte e nel carattere scelto. La coppa e' piccola e prende anche
+   * lei il colore delle scritte; senza nome sale al suo posto.
+   */
+  function titoloECoppa() {
+    var campo = sheet.querySelector("[data-story-name]");
+    var nome = campo ? campo.value.trim() : "";
+    var base = G.NAME_BASE;
+    if (nome) {
+      var scala = Math.min(1, (G.W - 2 * G.MARGIN) / misura(nome, G.NAME_SIZE, 700, 0, "titolo"));
+      scritta(nome, G.W / 2, base, {
+        size: G.NAME_SIZE * scala, weight: 700, track: 0, colore: "#fff", allinea: "center", ombra: 18,
+        ruolo: "titolo", sfuma: true
+      });
+      base += G.PB_GAP + G.PB_ICON / 2;
+    } else {
+      base -= G.NAME_SIZE * 0.35;
+    }
+    if (sheet.dataset.pb) {
+      coppa(G.W / 2 - G.PB_ICON / 2, base);
+    }
   }
 
   function coppa(x, centro) {
@@ -784,8 +857,19 @@
     ctx.save();
     ctx.translate(x, centro - G.PB_ICON / 2);
     ctx.scale(scala, scala);
-    ctx.strokeStyle = "rgb(" + MAGENTA + ")";
-    ctx.lineWidth = 1.8;
+    // Nel colore delle scritte: nero, bianco, o il gradiente scelto lungo la sua larghezza.
+    if (sfumata(inchiostro)) {
+      var sfumatura = ctx.createLinearGradient(0, 0, 24, 0);
+      var tappe = tappeDi(inchiostro);
+      tappe.forEach(function (rgb, i) { sfumatura.addColorStop(i / (tappe.length - 1), "rgb(" + rgb + ")"); });
+      ctx.strokeStyle = sfumatura;
+      ctx.shadowColor = "rgba(" + tappe[0] + ", 0.55)";
+    } else {
+      ctx.strokeStyle = inchiostro === "nero" ? "rgb(" + NERO + ")" : "#fff";
+      ctx.shadowColor = inchiostro === "nero" ? "rgba(255,255,255,.7)" : "rgba(0,0,0,.85)";
+    }
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 2;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.stroke(new Path2D(COPPA));
@@ -838,8 +922,8 @@
    * Il carattere dipende da cosa si scrive, non solo da quanto e' grande.
    *
    * Con il pennello i NUMERI prendono Knewave e le ETICHETTE Kanit corsivo, come sul riferimento;
-   * il claim, il piede e la pastiglia restano Poppins in tutte e due le scelte, perche' sono la
-   * voce del marchio e non i numeri dell'atleta. Knewave ha un peso solo, quindi il peso chiesto
+   * il nome dell'allenamento prende Knewave come i numeri, perche' l'ha scritto l'atleta; il claim e
+   * il piede restano Poppins in tutte e due le scelte, perche' sono la voce del marchio. Knewave ha un peso solo, quindi il peso chiesto
    * si ignora - chiedergliene un altro farebbe inventare al browser un grassetto finto.
    */
   function carattere(size, weight, ruolo) {
@@ -848,6 +932,9 @@
       // e sul riferimento i numeri sono la cosa piu' grande della cartolina dopo la foto. Misurato
       // accanto al riferimento, non a occhio: allo stesso corpo le cifre venivano i quattro quinti.
       return "400 " + Math.round(size * G.PENNELLO_SCALA) + "px Knewave, Poppins, sans-serif";
+    }
+    if (carattereScelto === "pennello" && ruolo === "titolo") {
+      return "400 " + size + "px Knewave, Poppins, sans-serif";
     }
     if (carattereScelto === "pennello" && ruolo === "etichetta") {
       return "italic 700 " + size + "px Kanit, Poppins, sans-serif";
@@ -888,8 +975,8 @@
     // E il neon: con il gradiente i numeri hanno il loro bagliore, come sul riferimento. Solo su
     // quelli sfumati, non sul claim - un claim che brilla come i numeri toglie ai numeri l'unica
     // cosa che li distingue - e al posto dell'ombra scura, che sotto un colore acceso lo spegne.
-    if (tinta === "gradiente" && opzioni.sfuma && opzioni.bagliore !== false) {
-      var primo = carattereScelto === "pennello" ? GRADIENTE_PENNELLO[0] : GRADIENTE_PULITO[0];
+    if (sfumata(tinta) && opzioni.sfuma && opzioni.bagliore !== false) {
+      var primo = tappeDi(tinta)[0];
       ctx.shadowColor = "rgba(" + primo + ", 0.55)";
       ctx.shadowBlur = 22;
       ctx.shadowOffsetY = 0;
@@ -912,7 +999,7 @@
    *
    * Nero: lo stesso nero ovunque, con l'opacita' che la scritta aveva in bianco - il piede e le
    * etichette restano un gradino sotto ai numeri anche in nero. Gradiente: solo sui NUMERI
-   * DELL'ATLETA (le colonne e la frequenza, quelle con sfuma), da magenta a ciano lungo la
+   * DELL'ATLETA (le colonne e il nome, quelli con sfuma), da magenta a ciano lungo la
    * larghezza di ogni scritta, come sul riferimento; il piede resta chiaro, perche' una riga di
    * servizio sfumata come i numeri toglie ai numeri l'unica cosa che li distingue. Il claim passa
    * il suo inchiostro, che e' quello del marchio.
@@ -923,15 +1010,27 @@
       var alfa = /rgba\([^)]*,\s*([\d.]+)\)/.exec(opzioni.colore);
       return "rgba(" + NERO + ", " + (alfa ? alfa[1] : "1") + ")";
     }
-    if (tinta === "gradiente" && opzioni.sfuma) {
+    if (sfumata(tinta) && opzioni.sfuma) {
       var sfumatura = c.createLinearGradient(inizio, 0, inizio + larghezza, 0);
-      var tappe = carattereScelto === "pennello" ? GRADIENTE_PENNELLO : GRADIENTE_PULITO;
+      var tappe = tappeDi(tinta);
       tappe.forEach(function (rgb, i) {
         sfumatura.addColorStop(i / (tappe.length - 1), "rgb(" + rgb + ")");
       });
       return sfumatura;
     }
     return opzioni.colore;
+  }
+
+  /* Le tinte che sfumano: Retro80, il marchio com'e', e Vomer Green. */
+  function sfumata(tinta) {
+    return tinta === "gradiente" || tinta === "verde";
+  }
+
+  function tappeDi(tinta) {
+    if (tinta === "verde") {
+      return GRADIENTE_VERDE;
+    }
+    return carattereScelto === "pennello" ? GRADIENTE_PENNELLO : GRADIENTE_PULITO;
   }
 
   /*
