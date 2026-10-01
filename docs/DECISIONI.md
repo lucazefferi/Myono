@@ -25494,8 +25494,9 @@ trenta pixel sopra al piede qualunque cosa contenga (`scartoDelBlocco`): senza c
 cartolina all'altra. Il tratteggio del vuoto sta a 6 punti dal bordo e non a 16: a 16 passava in mezzo alle lettere del piede, sulla coppa e sul marchio.
 
 **Il nome dell'allenamento** si scrive in un campo sotto alla cartolina e si disegna centrato sotto alle cifre, dove stava la
-frequenza; con il pennello in Knewave, nel colore delle scritte, a 69 px (una volta e mezza i 46 del primo giro: *«più vicino ai
-valori delle metriche»*). Il campo era una pillola bianca piena, ed è un rettangolo smussato con il solo bordo, nel colore del testo del
+frequenza; con il pennello in Knewave, nel colore delle scritte, più grande delle cifre in tutti e due i caratteri (*«il titolo deve essere più grande delle info come misura font»*): 80 px
+contro 60, e col pennello 96 contro 72, perché le cifre a pennello sono già un quinto più grandi. Era 46 al primo giro e 69 al
+secondo, che col pennello restava sotto alle cifre. Il campo era una pillola bianca piena, ed è un rettangolo smussato con il solo bordo, nel colore del testo del
 foglio: bianco nel tema scuro, come chiesto, e scuro nel chiaro, dove un bordo bianco non si vedrebbe. Ventidue caratteri (`TextLimits.STORY_NAME`): «Powerlifting
 massimale» in Knewave sta nei margini, e se un nome non ci sta comunque la riga si restringe. **Non parte mai verso il server**, come la
 foto: niente `name`, nessun modulo. Per questo è il primo limite di `TextLimits` che il server non applica, e

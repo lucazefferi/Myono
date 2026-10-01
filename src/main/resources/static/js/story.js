@@ -59,10 +59,10 @@
     // Etichette e cifre: sul riferimento stanno a 1345..1357 e 1374..1422 su 941. Dal 01/10 il blocco - cifre, nome, coppa -
     // e' piu' in basso, appoggiato sopra al piede (Luca: «sposta tutto il blocco piu' in basso»), e queste sono le sue misure
     // quando c'e' tutto: con meno, `scarto` lo fa scendere finche' il fondo e' lo stesso (BLOCK_BOTTOM).
-    LABEL_BASE: 1581,
+    LABEL_BASE: 1557,
     LABEL_SIZE: 20,
     LABEL_TRACK: 6,
-    VALUE_BASE: 1647,
+    VALUE_BASE: 1623,
     VALUE_SIZE: 60,
     // L'unita' dopo le cifre, «kg» e «km»: piu' piccola, come sul riferimento (DA-FARE §10).
     UNIT_SIZE: 30,
@@ -73,12 +73,14 @@
     // Il nome dell'allenamento, scritto dall'atleta (Luca, 01/10: «Ripetute, Easy Run, Spalle»), centrato sotto alle cifre,
     // dove stava la frequenza media - tolta lo stesso giorno. Una riga sola: il campo ha un tetto di caratteri, e se la riga
     // non ci sta comunque si stringe, come quella delle cifre.
-    // Una volta e mezza il corpo di prima, 46 (Luca, 01/10: «piu' vicino ai valori delle metriche»).
-    NAME_BASE: 1759,
-    NAME_SIZE: 69,
+    // Piu' grande delle cifre, sempre (Luca, 01/10: «il titolo deve essere piu' grande delle info come misura font»): 80
+    // contro 60, e col pennello tutti e due un quinto in piu' (PENNELLO_SCALA), 96 contro 72. Era 46, poi 69 - che col pennello
+    // restava sotto alle cifre.
+    NAME_BASE: 1751,
+    NAME_SIZE: 80,
     // La coppa del record, piccola, sotto al nome (o al suo posto, se il nome non c'e'): era una pastiglia con la frase.
     PB_ICON: 44,
-    PB_GAP: 32,
+    PB_GAP: 40,
     // Dove finisce il blocco: trenta pixel sopra al piede.
     BLOCK_BOTTOM: 1835,
 
@@ -981,7 +983,8 @@
       return "400 " + Math.round(size * G.PENNELLO_SCALA) + "px Knewave, Poppins, sans-serif";
     }
     if (carattereScelto === "pennello" && ruolo === "titolo") {
-      return "400 " + size + "px Knewave, Poppins, sans-serif";
+      // Ingrandito come le cifre, o il nome che deve stare sopra a loro di misura finirebbe sotto.
+      return "400 " + Math.round(size * G.PENNELLO_SCALA) + "px Knewave, Poppins, sans-serif";
     }
     if (carattereScelto === "pennello" && ruolo === "etichetta") {
       return "italic 700 " + size + "px Kanit, Poppins, sans-serif";
