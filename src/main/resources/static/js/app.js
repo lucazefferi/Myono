@@ -6123,42 +6123,56 @@
     if (!attiva) return { cx: ora.cx || m.w / 2, h: 0 };
     var r = bar.getBoundingClientRect();
     var a = attiva.getBoundingClientRect();
-    return { cx: a.left - r.left + a.width / 2, h: m.hb * 0.74 };
+    // Fino a sei pixel dal filo di sopra: l'aria sopra all'icona (Luca, 01/10: «un po' piu' di aria sopra all'icona»).
+    return { cx: a.left - r.left + a.width / 2, h: Math.max(0, m.hb - FILO - 6) };
   }
 
   function larghezzaCampana(m) {
     var icone = bar.querySelectorAll('.bar-icon, .mic-fab');
-    return icone.length ? Math.min(84, (m.w - 36) / icone.length + 6) : 70;
+    return icone.length ? Math.min(92, (m.w - 36) / icone.length + 14) : 76;
   }
 
   /*
-   * Il contorno, in senso orario dall'angolo in alto a sinistra; sul bordo basso, da destra a sinistra, la campana: due
-   * curve a S con la cima arrotondata. Il centro non entra negli angoli, o la campana si piegherebbe dentro al raggio.
+   * Il contorno, in senso orario dall'angolo in alto a sinistra; sul bordo basso, da destra a sinistra, la campana. Dal
+   * secondo giro (Luca, 01/10: «tetto piatto con angoli smussati», disegnato sopra alla prima) la campana ha la base che si
+   * allarga dolce sul filo, i fianchi quasi dritti e un tetto piatto largo TETTO con gli angoli arrotondati (SMUSSO). Vicino a
+   * un angolo della barra la base si ferma dove comincia il raggio, e quel lato e' piu' corto: la campana resta centrata
+   * sull'icona. Lo smusso cresce con l'altezza, cosi' a terra (h = 0) tutto il tracciato sta sul filo.
    */
+  var TETTO = 22;    // mezza larghezza del tetto: l'icona e' 24, e dieci punti d'aria per lato
+  var SMUSSO = 9;
   function tracciato(cx, h) {
     var m = misure();
     var i = FILO / 2;
     var w = m.w;
     var hb = m.hb;
     var r = RAGGIO - i;
-    var largo = larghezzaCampana(m);
-    var meta = largo / 2;
-    cx = Math.max(RAGGIO + meta, Math.min(w - RAGGIO - meta, cx));
+    var meta = larghezzaCampana(m) / 2;
+    cx = Math.max(RAGGIO + TETTO, Math.min(w - RAGGIO - TETTO, cx));
+    var destra = Math.min(w - RAGGIO, cx + meta);
+    var sinistra = Math.max(RAGGIO, cx - meta);
     var giu = hb - i;
     var su = giu - h;
-    var d = 'M' + RAGGIO + ' ' + i
+    var sm = Math.min(SMUSSO, h * 0.35);
+    var fianco = su + sm + (h - sm) * 0.55;   // dove i fianchi smettono di essere dritti
+    function n(v) { return Math.round(v * 100) / 100; }
+    return 'M' + RAGGIO + ' ' + i
       + ' L' + (w - RAGGIO) + ' ' + i
       + ' A' + r + ' ' + r + ' 0 0 1 ' + (w - i) + ' ' + RAGGIO
       + ' L' + (w - i) + ' ' + (hb - RAGGIO)
       + ' A' + r + ' ' + r + ' 0 0 1 ' + (w - RAGGIO) + ' ' + giu
-      + ' L' + (cx + meta) + ' ' + giu
-      + ' C' + (cx + meta * 0.45) + ' ' + giu + ' ' + (cx + meta * 0.6) + ' ' + su + ' ' + cx + ' ' + su
-      + ' C' + (cx - meta * 0.6) + ' ' + su + ' ' + (cx - meta * 0.45) + ' ' + giu + ' ' + (cx - meta) + ' ' + giu
+      + ' L' + n(destra) + ' ' + giu
+      + ' C' + n(destra - (destra - cx - TETTO) * 0.55) + ' ' + giu + ' ' + n(cx + TETTO) + ' ' + n(fianco) + ' '
+      + n(cx + TETTO) + ' ' + n(su + sm)
+      + ' Q' + n(cx + TETTO) + ' ' + n(su) + ' ' + n(cx + TETTO - sm) + ' ' + n(su)
+      + ' L' + n(cx - TETTO + sm) + ' ' + n(su)
+      + ' Q' + n(cx - TETTO) + ' ' + n(su) + ' ' + n(cx - TETTO) + ' ' + n(su + sm)
+      + ' C' + n(cx - TETTO) + ' ' + n(fianco) + ' ' + n(sinistra + (cx - TETTO - sinistra) * 0.55) + ' ' + giu + ' '
+      + n(sinistra) + ' ' + giu
       + ' L' + RAGGIO + ' ' + giu
       + ' A' + r + ' ' + r + ' 0 0 1 ' + i + ' ' + (hb - RAGGIO)
       + ' L' + i + ' ' + RAGGIO
       + ' A' + r + ' ' + r + ' 0 0 1 ' + RAGGIO + ' ' + i + ' Z';
-    return d;
   }
 
   function disegna(stato) {

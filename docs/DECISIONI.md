@@ -25523,8 +25523,10 @@ piatto**.
 tracciato SVG che `app.js` aggiunge alla barra, con gli stessi due colori (`.bar-wave-a`, `.bar-wave-b`, dal foglio di stile: uno stile
 in linea la CSP non lo lascia passare) e lo stesso spessore; il bordo perde il gradiente solo quando il tracciato c'è (`has-wave`),
 quindi **senza script la barra è quella di prima**. Il tracciato si rifà da due numeri, dove sta la campana e quanto è alta; il centro
-è quello dell'icona accesa misurato sulla pagina, la campana è larga quanto il suo posto nella fila e alta tre quarti della barra, e
-non entra nel raggio degli angoli (sotto la Home sale dall'angolo, come nel riferimento).
+è quello dell'icona accesa misurato sulla pagina, al secondo giro (*«dagli un po' più di aria sopra all'icona, tetto piatto con angoli smussati»*,
+disegnato sopra alla prima) la campana ha la base che si allarga dolce sul filo, i fianchi quasi dritti e un tetto piatto largo 44
+punti con gli angoli arrotondati, e sale fino a sei pixel dal filo di sopra; non entra nel raggio degli angoli (sotto la Home quel
+lato scende dentro all'angolo, come nel riferimento).
 
 **Lo spostamento si vede arrivando.** Ogni icona è un collegamento a un'altra pagina, e la barra si ridisegna da capo: la pagina che
 si lascia scrive dove stava la campana (`sessionStorage`), e quella nuova la fa scorrere da lì in 420 ms (easeInOutCubic). Dal piatto
