@@ -367,6 +367,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-30 (2) — Le «?» sono fumetti, in tutta l'applicazione, uno alla volta
 - 2026-09-30 (3) — La home in cinque tempi: stato, azione di oggi, cibo, settimana, cronologia
 - 2026-10-01 — La cartolina: Vomer Green, una maschera senza veli, il nome dell'allenamento e la coppa; via la frequenza
+- 2026-10-01 (2) — Il filo della barra in basso sale a campana sotto la pagina in cui si è
 
 ### Mobile e integrazioni
 
@@ -25509,3 +25510,27 @@ nel colore delle scritte. **La frequenza media** esce dalla cartolina e dai dati
 
 **Non fatto, apposta:** il nome non si salva sull'allenamento (si riscrive a ogni cartolina; salvarlo vorrebbe dire una colonna e un
 campo che parte); le immagini di `docs/prodotto/maschere/` sono di prima e si rigenerano con il banco quando il disegno è approvato.
+
+## 2026-10-01 (2) — Il filo della barra in basso sale a campana sotto la pagina in cui si è
+
+Luca, 01/10, con una barra di riferimento (nera, con il filo rosso che si alza attorno a «Search»): *«trasformare il bordino in una
+linea ad onda animata che evidenzia la tab attiva; tutto il resto deve restare identico»* - colori, sfondo, misure, icone, la
+barretta sotto l'icona accesa, e lo stato attivo che già c'è. Due domande prima di scrivere, perché il riferimento ha il filo solo in
+basso e il nostro fa tutto il giro: **contorno intero più campana**; e dove nessuna icona è accesa (Orari, il profilo) **il filo è
+piatto**.
+
+**Com'è fatto.** Il filo era il bordo del `::before` della barra (1,5 px, il gradiente dall'accento al secondo accento). Ora è un
+tracciato SVG che `app.js` aggiunge alla barra, con gli stessi due colori (`.bar-wave-a`, `.bar-wave-b`, dal foglio di stile: uno stile
+in linea la CSP non lo lascia passare) e lo stesso spessore; il bordo perde il gradiente solo quando il tracciato c'è (`has-wave`),
+quindi **senza script la barra è quella di prima**. Il tracciato si rifà da due numeri, dove sta la campana e quanto è alta; il centro
+è quello dell'icona accesa misurato sulla pagina, la campana è larga quanto il suo posto nella fila e alta tre quarti della barra, e
+non entra nel raggio degli angoli (sotto la Home sale dall'angolo, come nel riferimento).
+
+**Lo spostamento si vede arrivando.** Ogni icona è un collegamento a un'altra pagina, e la barra si ridisegna da capo: la pagina che
+si lascia scrive dove stava la campana (`sessionStorage`), e quella nuova la fa scorrere da lì in 420 ms (easeInOutCubic). Dal piatto
+la campana sale sul posto, verso il piatto scende dove stava. Con «riduci movimento» è già al suo posto; ruotando il telefono si
+ridisegna senza corsa. **Nessun `transform`**: la barra è fissa, e un transform la manda al compositore e la fa ballare scorrendo
+(`src/main/resources/CLAUDE.md`, «La barra in basso non si muove mai»); qui cambia solo l'attributo `d` di un tracciato dentro di lei.
+
+**Non fatto, apposta:** il bagliore sotto la cima della campana, che il riferimento ha; Luca stesso lo vuole in un secondo passaggio,
+separato. E il microfono resta dov'è sopra al filo: nel passaggio da un lato all'altro la campana gli scorre dietro.

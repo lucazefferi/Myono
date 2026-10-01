@@ -6178,6 +6178,21 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 /* Le icone stanno sopra la superficie. Niente z-index negativo sullo pseudo-elemento: finirebbe
    dietro allo sfondo di un antenato invece che dietro ai fratelli. */
 .bottom-bar > * { position: relative; z-index: 1; }
+/* Il filo con la campana sotto la pagina in cui si e' (Luca, 01/10): lo disegna app.js in un SVG, con lo stesso gradiente e
+   lo stesso spessore del bordo qui sopra, e solo allora quel bordo perde il gradiente (`has-wave`). Senza script resta il
+   bordo. Sopra la faccia e sotto le icone, e non prende il dito. */
+.bottom-bar > .bar-wave {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.bar-wave-a { stop-color: var(--accent); }
+.bar-wave-b { stop-color: color-mix(in srgb, var(--accent-2) 85%, var(--accent)); }
+.bottom-bar.has-wave::before { background: linear-gradient(var(--bar), var(--bar)) border-box; }
 
 /* Le icone stanno sul colore pieno, quindi prendono --on-accent: e' per definizione "il colore che
    si legge sull'accento", quindi resta leggibile anche sulle tavolozze con l'accento scuro. Un po'

@@ -6057,3 +6057,176 @@
     }
   });
 })();
+
+/* ---------------------------------------------------------------------------
+ * Il filo della barra in basso, con la campana sotto la pagina in cui si e'.
+ *
+ * Luca, 01/10, con una barra di riferimento: il bordino che sale «a campana» attorno all'icona accesa e che si sposta,
+ * scorrendo, da quella di prima a quella nuova; il contorno intero resta (risposta alla domanda: «contorno intero piu'
+ * campana»), e dove nessuna icona e' accesa il filo e' piatto. Stesso gradiente e stesso spessore del filo di prima, che
+ * era il bordo del `::before`: lo script gli toglie il gradiente (`has-wave`) solo dopo aver disegnato questo, quindi senza
+ * script il filo di prima resta com'era.
+ *
+ * Un tracciato solo, rifatto da due numeri: dove sta la campana (cx) e quanto e' alta (h). I centri delle icone si misurano
+ * sulla pagina, mai scritti qui. Ogni icona e' un collegamento a un'altra pagina, quindi lo spostamento si vede ARRIVANDO:
+ * la pagina lascia scritto dove stava la campana (sessionStorage), e quella nuova la fa scorrere da li'. Nessun transform:
+ * la barra e' fissa (vedi `.bottom-bar` in app.css), e qui cambia solo l'attributo `d` di un tracciato dentro di lei.
+ * Con «riduci movimento» la campana e' gia' al suo posto.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var bar = document.querySelector('.bottom-bar');
+  if (!bar || !document.createElementNS) return;
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var CHIAVE = 'hybrxBarWave';
+  var RAGGIO = 18;      // il border-radius della barra (`.bottom-bar::before`)
+  var FILO = 1.5;       // lo spessore del filo di prima
+  var DURATA = 420;
+
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'bar-wave');
+  svg.setAttribute('aria-hidden', 'true');
+  var defs = document.createElementNS(NS, 'defs');
+  var sfumatura = document.createElementNS(NS, 'linearGradient');
+  sfumatura.setAttribute('id', 'bar-wave-ink');
+  sfumatura.setAttribute('gradientUnits', 'userSpaceOnUse');
+  // I colori dei due capi li mette il foglio di stile (.bar-wave-a, .bar-wave-b): sono variabili del tema e
+  // dell'accento, e uno stile scritto qui sarebbe uno stile in linea, che la CSP non lascia passare.
+  ['a', 'b'].forEach(function (capo, i) {
+    var tappa = document.createElementNS(NS, 'stop');
+    tappa.setAttribute('offset', String(i));
+    tappa.setAttribute('class', 'bar-wave-' + capo);
+    sfumatura.appendChild(tappa);
+  });
+  defs.appendChild(sfumatura);
+  svg.appendChild(defs);
+  var filo = document.createElementNS(NS, 'path');
+  filo.setAttribute('fill', 'none');
+  filo.setAttribute('stroke', 'url(#bar-wave-ink)');
+  filo.setAttribute('stroke-width', String(FILO));
+  filo.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(filo);
+  bar.insertBefore(svg, bar.firstChild);
+
+  var attiva = bar.querySelector('.bar-icon[aria-current="page"]');
+  var ora = { cx: 0, h: 0 };
+
+  function misure() {
+    return { w: bar.clientWidth, hb: bar.clientHeight };
+  }
+
+  /* Dove sta la campana e quanto e' larga: il centro dell'icona accesa, e la larghezza del suo posto nella fila. */
+  function bersaglio() {
+    var m = misure();
+    if (!attiva) return { cx: ora.cx || m.w / 2, h: 0 };
+    var r = bar.getBoundingClientRect();
+    var a = attiva.getBoundingClientRect();
+    return { cx: a.left - r.left + a.width / 2, h: m.hb * 0.74 };
+  }
+
+  function larghezzaCampana(m) {
+    var icone = bar.querySelectorAll('.bar-icon, .mic-fab');
+    return icone.length ? Math.min(84, (m.w - 36) / icone.length + 6) : 70;
+  }
+
+  /*
+   * Il contorno, in senso orario dall'angolo in alto a sinistra; sul bordo basso, da destra a sinistra, la campana: due
+   * curve a S con la cima arrotondata. Il centro non entra negli angoli, o la campana si piegherebbe dentro al raggio.
+   */
+  function tracciato(cx, h) {
+    var m = misure();
+    var i = FILO / 2;
+    var w = m.w;
+    var hb = m.hb;
+    var r = RAGGIO - i;
+    var largo = larghezzaCampana(m);
+    var meta = largo / 2;
+    cx = Math.max(RAGGIO + meta, Math.min(w - RAGGIO - meta, cx));
+    var giu = hb - i;
+    var su = giu - h;
+    var d = 'M' + RAGGIO + ' ' + i
+      + ' L' + (w - RAGGIO) + ' ' + i
+      + ' A' + r + ' ' + r + ' 0 0 1 ' + (w - i) + ' ' + RAGGIO
+      + ' L' + (w - i) + ' ' + (hb - RAGGIO)
+      + ' A' + r + ' ' + r + ' 0 0 1 ' + (w - RAGGIO) + ' ' + giu
+      + ' L' + (cx + meta) + ' ' + giu
+      + ' C' + (cx + meta * 0.45) + ' ' + giu + ' ' + (cx + meta * 0.6) + ' ' + su + ' ' + cx + ' ' + su
+      + ' C' + (cx - meta * 0.6) + ' ' + su + ' ' + (cx - meta * 0.45) + ' ' + giu + ' ' + (cx - meta) + ' ' + giu
+      + ' L' + RAGGIO + ' ' + giu
+      + ' A' + r + ' ' + r + ' 0 0 1 ' + i + ' ' + (hb - RAGGIO)
+      + ' L' + i + ' ' + RAGGIO
+      + ' A' + r + ' ' + r + ' 0 0 1 ' + RAGGIO + ' ' + i + ' Z';
+    return d;
+  }
+
+  function disegna(stato) {
+    var m = misure();
+    svg.setAttribute('viewBox', '0 0 ' + m.w + ' ' + m.hb);
+    sfumatura.setAttribute('x1', '0');
+    sfumatura.setAttribute('x2', String(m.w));
+    filo.setAttribute('d', tracciato(stato.cx, stato.h));
+    ora = stato;
+  }
+
+  function ricorda() {
+    try {
+      var m = misure();
+      sessionStorage.setItem(CHIAVE, JSON.stringify({ cx: ora.cx / m.w, h: ora.h / m.hb }));
+    } catch (e) { /* senza memoria la prossima pagina parte gia' al suo posto */ }
+  }
+
+  function prima() {
+    try {
+      var v = JSON.parse(sessionStorage.getItem(CHIAVE) || 'null');
+      var m = misure();
+      if (v && isFinite(v.cx) && isFinite(v.h)) return { cx: v.cx * m.w, h: v.h * m.hb };
+    } catch (e) { /* idem */ }
+    return null;
+  }
+
+  var corsa = 0;
+  function scorri(da, a) {
+    var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Dal piatto la campana sale sul posto, e verso il piatto scende dove stava: scorrere a terra non si vedrebbe.
+    if (da.h === 0) da = { cx: a.cx, h: 0 };
+    if (a.h === 0) a = { cx: da.cx, h: 0 };
+    if (lento || (Math.abs(da.cx - a.cx) < 0.5 && Math.abs(da.h - a.h) < 0.5)) {
+      disegna(a);
+      return;
+    }
+    var inizio = null;
+    var mia = ++corsa;
+    function passo(t) {
+      if (mia !== corsa) return;
+      if (inizio === null) inizio = t;
+      var p = Math.min(1, (t - inizio) / DURATA);
+      var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // easeInOutCubic
+      disegna({ cx: da.cx + (a.cx - da.cx) * e, h: da.h + (a.h - da.h) * e });
+      if (p < 1) requestAnimationFrame(passo);
+    }
+    requestAnimationFrame(passo);
+  }
+
+  var arrivo = bersaglio();
+  scorri(prima() || arrivo, arrivo);
+  bar.classList.add('has-wave');
+
+  // La barra cambia larghezza ruotando il telefono: si rifa' tutto al suo posto, senza corsa. Solo se la misura e' cambiata
+  // davvero: l'osservatore chiama anche appena acceso, e fermerebbe la corsa d'arrivo.
+  var misurata = misure();
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      var m = misure();
+      if (m.w === misurata.w && m.hb === misurata.hb) return;
+      misurata = m;
+      corsa++;
+      disegna(bersaglio());
+    }).observe(bar);
+  }
+  window.addEventListener('pagehide', function () {
+    ora = bersaglio();
+    ricorda();
+  });
+})();

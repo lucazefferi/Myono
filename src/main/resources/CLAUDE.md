@@ -416,6 +416,8 @@ alzata, col segno meno, perche' gli elementi fissi li sposta da solo. E **nessun
 barra**: e' CSS corretto e la consegna al compositore, che i browser mobili riposizionano un fotogramma
 tardi durante lo scorrimento — la barra si vede arrancare. La decorazione che ha bisogno di un
 transform va su `.bottom-bar::before`, che non e' fissa. (`BottomBarTest`, `BottomBarAndSavedTest`.)
+E il filo con la campana sotto la pagina accesa (01/10) si muove cambiando l'attributo `d` del suo tracciato SVG, mai con un
+transform: e' la sola cosa della barra che si anima.
 
 **Un elenco si sfoglia, e dieci righe sono una pagina.** Gare, record, infortuni e allenamenti
 usano lo stesso numero (`HistoryAndRecordsService.A_PAGE`) e lo stesso pager
