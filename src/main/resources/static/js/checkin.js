@@ -142,4 +142,6 @@
     document.querySelectorAll('[data-checkin-trend-series]').forEach(initialiseTrendSeries);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  // Anche sulla Home arrivata senza ricaricare (app.js, hybrxPagina): le carte del check-up sono nel contenuto nuovo.
+  if (window.hybrxPagina) window.hybrxPagina.quando(start);
 })();

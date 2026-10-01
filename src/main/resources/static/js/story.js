@@ -21,9 +21,13 @@
   "use strict";
 
   var slot = document.getElementById("story-slot");
-  if (!slot) {
+  // Una volta sola per documento. Dal 01/10 la Home arriva anche senza ricaricare (app.js, hybrxPagina), e
+  // questo file arriva con lei: caricato due volte, aggancerebbe due volte il foglio. Il contenitore si
+  // riprende a ogni apertura, perche' quello della prima Home non c'e' piu'.
+  if (!slot || window.hybrxStoria) {
     return;
   }
+  window.hybrxStoria = true;
 
   /* ---- le misure, in un posto solo ---- */
   var G = {
@@ -223,6 +227,7 @@
    */
   document.body.addEventListener("htmx:afterSwap", function (event) {
     if (event.target && event.target.id === "story-slot") {
+      slot = event.target;
       apri();
     }
   });

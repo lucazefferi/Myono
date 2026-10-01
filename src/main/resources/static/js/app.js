@@ -1,4 +1,57 @@
 /* ---------------------------------------------------------------------------
+ * Le pagine che arrivano senza ricaricare.
+ *
+ * Dal 01/10 Home, Calendario e Chat si passano dall'una all'altra senza ricaricare la pagina (Luca:
+ * «quando si sposta ricarica la pagina, NO! Animazione fluida senza ricaricamenti»): la barra in basso
+ * resta la stessa e cambia solo il contenuto (vedi «Le tre pagine della barra», in fondo al file).
+ * Questo file pero' e' nato per pagine intere, e molti suoi moduli preparano la pagina UNA volta, al
+ * caricamento.
+ *
+ * Un modulo che lavora sul contenuto di una pagina si registra qui con `quando(inizia)`, e chiama
+ * `inizia(document, hybrxPagina)` da solo al caricamento come ha sempre fatto. Quando arriva una
+ * pagina nuova, `avvia(radice)` toglie prima tutto quello che la pagina di prima aveva acceso con
+ * `ascolta` e `ogni` - un ascoltatore sul documento che parla di un elemento ormai buttato via e' un
+ * difetto che non si vede - e poi richiama ogni `inizia` sul contenuto nuovo. Un modulo che ascolta
+ * solo sul documento e cerca gli elementi quando gli servono, o che si riaggancia gia' a
+ * `htmx:afterSwap`, non ha bisogno di registrarsi.
+ * ------------------------------------------------------------------------- */
+window.hybrxPagina = (function () {
+  "use strict";
+
+  var inizi = [];
+  var pulizie = [];
+
+  function ascolta(dove, evento, fa, opzioni) {
+    dove.addEventListener(evento, fa, opzioni);
+    pulizie.push(function () { dove.removeEventListener(evento, fa, opzioni); });
+  }
+
+  function ogni(fa, ms) {
+    var id = window.setInterval(fa, ms);
+    pulizie.push(function () { window.clearInterval(id); });
+  }
+
+  function quando(inizia) {
+    inizi.push(inizia);
+  }
+
+  function avvia(radice) {
+    pulizie.splice(0).forEach(function (togli) { togli(); });
+    inizi.forEach(function (inizia) {
+      try {
+        inizia(radice, api);
+      } catch (e) {
+        // Un modulo rotto non ferma gli altri: la pagina e' gia' arrivata, e il resto deve partire.
+        if (window.console) window.console.error(e);
+      }
+    });
+  }
+
+  var api = { ascolta: ascolta, ogni: ogni, quando: quando, avvia: avvia };
+  return api;
+})();
+
+/* ---------------------------------------------------------------------------
  * La scheda si modifica in un foglio che si apre dal basso.
  *
  * La pagina della scheda e' in sola lettura; "Modifica scheda" apre un <dialog>, e dentro c'e'
@@ -222,6 +275,8 @@
   } else {
     apriQuelloMarcato();
   }
+  // E su ogni pagina che arriva senza ricaricare: il foglio segnato e' nel contenuto nuovo.
+  window.hybrxPagina.quando(apriQuelloMarcato);
 
   /*
    * Premuto il salva: la parola cambia e la spunta compare, come nel check-up e in "aggiorna la
@@ -949,8 +1004,11 @@
    */
   const campo = () => document.getElementById('chat-input')
       || document.querySelector('.box-chat-ask-input');
-  if (!button || !campo()) {
-    return; // nessun campo qui: resta il collegamento che il markup ha gia' fatto
+  // Il campo si cerca alla pressione e non qui: dal 01/10 la pagina cambia senza ricaricare (Home,
+  // Calendario, Chat), e il microfono e' lo stesso su tutte e tre. Dove il campo non c'e' resta il
+  // collegamento che il markup ha gia' fatto (vedi comando(), sotto).
+  if (!button) {
+    return;
   }
 
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -985,6 +1043,7 @@
   const etichettaDetta = button.dataset.dictateLabel;
   const etichettaInvia = button.dataset.sendLabel;
   const etichettaFerma = button.getAttribute('aria-label');
+  const titoloFermo = button.getAttribute('title');
 
   let dettando = false;  // una sessione e' in corso: la prossima pressione manda
   let inviare = false;   // ed e' stata proprio quella pressione a chiuderla
@@ -997,11 +1056,36 @@
   // "ask the coach", and from here on the click dictates rather than following the href. The
   // href stays put so the element is still focusable and still means something if the script
   // fails after this point.
-  button.setAttribute('role', 'button');
-  if (etichettaDetta) {
-    button.setAttribute('aria-label', etichettaDetta);
-    button.title = etichettaDetta;
+  // Pagina per pagina: dove c'e' un campo il tasto detta, dove non c'e' torna il collegamento alla chat,
+  // con le sue parole. E una dettatura in corso si chiude se la pagina cambia sotto.
+  function comando() {
+    if (campo()) {
+      button.setAttribute('role', 'button');
+      if (etichettaDetta) {
+        button.setAttribute('aria-label', etichettaDetta);
+        button.title = etichettaDetta;
+      }
+      return;
+    }
+    button.removeAttribute('role');
+    button.setAttribute('aria-label', etichettaFerma);
+    if (titoloFermo) {
+      button.title = titoloFermo;
+    }
   }
+  comando();
+  window.hybrxPagina.quando(function () {
+    if (dettando) {
+      dettando = false;
+      inviare = false;
+      try {
+        recognition.abort();
+      } catch (e) {
+        // gia' chiusa
+      }
+    }
+    comando();
+  });
 
   /** Attacca due pezzi di trascrizione con uno spazio, saltando quelli vuoti. */
   function unisci(prima, poi) {
@@ -1044,6 +1128,9 @@
   }
 
   button.addEventListener('click', (event) => {
+    if (!dettando && !campo()) {
+      return; // nessun campo su questa pagina: il collegamento porta alla chat
+    }
     event.preventDefault();
     if (dettando) {
       // La freccia: chiude l'ascolto e manda. L'invio vero e' nel gestore di "end", perche' le
@@ -1072,7 +1159,7 @@
   // A link answers Enter on its own; role="button" promises Space as well, and only a
   // keyboard user would ever notice the difference.
   button.addEventListener('keydown', (event) => {
-    if (event.key === ' ' || event.key === 'Spacebar') {
+    if ((event.key === ' ' || event.key === 'Spacebar') && (dettando || campo())) {
       event.preventDefault();
       button.click();
     }
@@ -1108,8 +1195,7 @@
     }
     dettando = false;
     button.classList.remove('listening');
-    button.setAttribute('aria-label', etichettaDetta || etichettaFerma);
-    button.title = etichettaDetta || etichettaFerma;
+    comando();
     if (status) {
       status.hidden = true;
     }
@@ -2160,6 +2246,12 @@
   }, { passive: true });
 
   window.addEventListener('pagehide', scrivi);
+  // Una pagina arrivata senza ricaricare e' un indirizzo nuovo: da qui la posizione si scrive sotto di
+  // lui, e quella da rimettere della pagina di prima non vale piu'.
+  window.hybrxPagina.quando(function () {
+    qui = window.location.pathname;
+    meta = null;
+  });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') {
       scrivi();
@@ -2405,10 +2497,12 @@
       return;
     }
     var form = composer();
+    // 'instant' e non 'auto': con `scroll-behavior: smooth` sul foglio, 'auto' anima, e arrivando alla chat senza
+    // ricaricare si vedeva tutta la conversazione scorrere dall'inizio (01/10). Un punto di partenza non si anima.
     if (form) {
-      form.scrollIntoView({ block: 'end', behavior: smooth ? 'smooth' : 'auto' });
+      form.scrollIntoView({ block: 'end', behavior: smooth ? 'smooth' : 'instant' });
     } else {
-      el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+      el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'instant' });
     }
     showJump(false);
   }
@@ -2449,6 +2543,13 @@
   document.addEventListener('DOMContentLoaded', function () {
     toBottom(false);
     watch();
+  });
+  // Arrivando alla chat senza ricaricare: in fondo anche li', come a un caricamento.
+  window.hybrxPagina.quando(function () {
+    if (thread()) {
+      toBottom(false);
+      watch();
+    }
   });
 
   window.addEventListener('load', function () {
@@ -2706,7 +2807,11 @@
  * where an event bubbling up the DOM never passes the form at all.
  * ------------------------------------------------------------------------- */
 (function () {
+  // Una pagina alla volta (vedi hybrxPagina in cima): le barre sono quelle del contenuto che c'e' adesso,
+  // e gli ascoltatori sul documento se ne vanno con la pagina che le aveva.
+  function inizia(radice, pagina) {
   var bars = document.querySelectorAll('.save-float[data-watch]');
+  document.body.classList.remove('has-save-float');
   if (!bars.length) {
     return;
   }
@@ -2751,8 +2856,8 @@
 
   // Capture, so a handler that stops the event on its way up cannot also stop the
   // page from admitting that something was edited.
-  document.addEventListener('input', reveal, true);
-  document.addEventListener('change', reveal, true);
+  pagina.ascolta(document, 'input', reveal, true);
+  pagina.ascolta(document, 'change', reveal, true);
 
   /*
    * Annulla: ricarica, e rimette la pagina com'era.
@@ -2769,13 +2874,16 @@
    * location.reload() e non location.href = location.href: il secondo perde il frammento e riporta
    * in cima chi stava guardando la settimana a meta' pagina.
    */
-  document.addEventListener('click', function (event) {
+  pagina.ascolta(document, 'click', function (event) {
     var discard = event.target.closest ? event.target.closest('[data-discard]') : null;
     if (discard) {
       event.preventDefault();
       location.reload();
     }
   });
+  }
+  inizia(document, window.hybrxPagina);
+  window.hybrxPagina.quando(inizia);
 })();
 
 
@@ -3115,30 +3223,35 @@
  * e l'apertura - che e' la funzione - tornerebbe a dipendere da uno script.
  * ------------------------------------------------------------------------- */
 (function () {
-  var plans = document.querySelector('.week-plans');
-  if (!plans) {
-    return;
-  }
-
-  function show() {
-    var open = plans.querySelector('.week-plan-toggle:checked');
-    // L'id e' "wd-" piu' la data: la colonna la ritrova con lo stesso "for".
-    var id = open ? open.id : null;
-    document.querySelectorAll('.week-day.is-open').forEach(function (day) {
-      day.classList.remove('is-open');
-    });
-    if (!id) {
+  // Una pagina alla volta (vedi hybrxPagina in cima): si rifa' sul contenuto che arriva senza ricaricare.
+  function inizia(radice, pagina) {
+    var plans = document.querySelector('.week-plans');
+    if (!plans) {
       return;
     }
-    document.querySelectorAll('.week-day-open[for="' + id + '"]').forEach(function (label) {
-      label.closest('.week-day').classList.add('is-open');
-    });
-  }
 
-  plans.addEventListener('change', show);
-  // E all'arrivo: il giorno gia' scelto dal server dev'essere acceso prima che
-  // si tocchi qualcosa, e tornando indietro il browser ripristina i radio.
-  show();
+    function show() {
+      var open = plans.querySelector('.week-plan-toggle:checked');
+      // L'id e' "wd-" piu' la data: la colonna la ritrova con lo stesso "for".
+      var id = open ? open.id : null;
+      document.querySelectorAll('.week-day.is-open').forEach(function (day) {
+        day.classList.remove('is-open');
+      });
+      if (!id) {
+        return;
+      }
+      document.querySelectorAll('.week-day-open[for="' + id + '"]').forEach(function (label) {
+        label.closest('.week-day').classList.add('is-open');
+      });
+    }
+
+    plans.addEventListener('change', show);
+    // E all'arrivo: il giorno gia' scelto dal server dev'essere acceso prima che
+    // si tocchi qualcosa, e tornando indietro il browser ripristina i radio.
+    show();
+  }
+  inizia(document, window.hybrxPagina);
+  window.hybrxPagina.quando(inizia);
 })();
 
 /* ---------------------------------------------------------------------------
@@ -3168,37 +3281,42 @@
  * il cerchio della settimana restava acceso sotto un altro pannello.
  * ------------------------------------------------------------------------- */
 (function () {
-  var panels = document.querySelector('.agenda-panels');
-  var week = document.querySelector('.agenda-week');
-  if (!panels || !week) {
-    return;
-  }
-
-  function show() {
-    var open = document.querySelector('.agenda-manage-toggle:checked');
-    var id = open ? open.dataset.session : null;
-    week.querySelectorAll('.agenda-item.is-editing').forEach(function (item) {
-      if (item.dataset.session !== id) {
-        item.classList.remove('is-editing');
-      }
-    });
-    if (!id) {
+  // Una pagina alla volta (vedi hybrxPagina in cima): si rifa' sul contenuto che arriva senza ricaricare.
+  function inizia(radice, pagina) {
+    var panels = document.querySelector('.agenda-panels');
+    var week = document.querySelector('.agenda-week');
+    if (!panels || !week) {
       return;
     }
-    var item = week.querySelector('.agenda-item[data-session="' + id + '"]');
-    if (item) {
-      item.classList.add('is-editing');
-    }
-  }
 
-  document.addEventListener('change', function (event) {
-    if (event.target.matches && event.target.matches('.agenda-manage-toggle')) {
-      show();
+    function show() {
+      var open = document.querySelector('.agenda-manage-toggle:checked');
+      var id = open ? open.dataset.session : null;
+      week.querySelectorAll('.agenda-item.is-editing').forEach(function (item) {
+        if (item.dataset.session !== id) {
+          item.classList.remove('is-editing');
+        }
+      });
+      if (!id) {
+        return;
+      }
+      var item = week.querySelector('.agenda-item[data-session="' + id + '"]');
+      if (item) {
+        item.classList.add('is-editing');
+      }
     }
-  });
-  // E all'arrivo: tornando indietro il browser ripristina i radio com'erano, e
-  // senza questa riga il cerchio resterebbe spento sotto un pannello aperto.
-  show();
+
+    pagina.ascolta(document, 'change', function (event) {
+      if (event.target.matches && event.target.matches('.agenda-manage-toggle')) {
+        show();
+      }
+    });
+    // E all'arrivo: tornando indietro il browser ripristina i radio com'erano, e
+    // senza questa riga il cerchio resterebbe spento sotto un pannello aperto.
+    show();
+  }
+  inizia(document, window.hybrxPagina);
+  window.hybrxPagina.quando(inizia);
 })();
 
 /* ---------------------------------------------------------------------------
@@ -3225,278 +3343,284 @@
  * not fire on touch at all, and this application is used on a phone.
  * ------------------------------------------------------------------------- */
 (function () {
-  var week = document.querySelector('.agenda-week');
-  if (!week) {
-    return;
-  }
-
-  var dragging = null;
-  var pointerId = null;
-
-  function dayUnder(x, y) {
-    var element = document.elementFromPoint(x, y);
-    var row = element ? element.closest('.agenda-day') : null;
-    // A day of this week that has already gone is drawn but is not a target: the server refuses a
-    // move into the past, so accepting the drop here would only mean an error page after the drag.
-    return row && row.dataset.past === 'true' ? null : row;
-  }
-
-  /*
-   * Puts a session on a day, on the page only.
-   *
-   * Three things, and all three have to happen together: the row moves, the two day fields inside it
-   * are rewritten so the save and the no-script mover agree about where it is, and the day it left
-   * and the day it arrived on stop or start saying "riposo".
-   */
-  function place(item, day) {
-    if (!day || day.dataset.past === 'true') {
-      return false;
+  // Una pagina alla volta (vedi hybrxPagina in cima): si rifa' sul contenuto che arriva senza ricaricare.
+  function inizia(radice, pagina) {
+    var week = document.querySelector('.agenda-week');
+    if (!week) {
+      return;
     }
-    var from = item.closest('.agenda-day');
-    if (day === from) {
-      return false;
+
+    var dragging = null;
+    var pointerId = null;
+
+    function dayUnder(x, y) {
+      var element = document.elementFromPoint(x, y);
+      var row = element ? element.closest('.agenda-day') : null;
+      // A day of this week that has already gone is drawn but is not a target: the server refuses a
+      // move into the past, so accepting the drop here would only mean an error page after the drag.
+      return row && row.dataset.past === 'true' ? null : row;
     }
+
     /*
-      PRIMA DEL PIU', non in fondo alla colonna.
+     * Puts a session on a day, on the page only.
+     *
+     * Three things, and all three have to happen together: the row moves, the two day fields inside it
+     * are rewritten so the save and the no-script mover agree about where it is, and the day it left
+     * and the day it arrived on stop or start saying "riposo".
+     */
+    function place(item, day) {
+      if (!day || day.dataset.past === 'true') {
+        return false;
+      }
+      var from = item.closest('.agenda-day');
+      if (day === from) {
+        return false;
+      }
+      /*
+        PRIMA DEL PIU', non in fondo alla colonna.
 
-      Era appendChild, e il piu' e' l'ultimo elemento del giorno: una seduta lasciata cadere finiva
-      DOPO di lui. "Spostando una seduta il + si sposta, deve rimanere fisso sotto" - e non era il
-      piu' a muoversi, era la seduta a scavalcarlo.
+        Era appendChild, e il piu' e' l'ultimo elemento del giorno: una seduta lasciata cadere finiva
+        DOPO di lui. "Spostando una seduta il + si sposta, deve rimanere fisso sotto" - e non era il
+        piu' a muoversi, era la seduta a scavalcarlo.
 
-      Il foglio di stile non poteva rimediare da solo: il piu' sta in fondo con margin-top: auto, che
-      lo spinge in basso ma non lo rimette in coda all'ordine del documento. E "order" avrebbe
-      separato ordine visivo e ordine del documento proprio in un modulo che sposta elementi nel
-      documento - il tipo di disallineamento che si paga due volte.
+        Il foglio di stile non poteva rimediare da solo: il piu' sta in fondo con margin-top: auto, che
+        lo spinge in basso ma non lo rimette in coda all'ordine del documento. E "order" avrebbe
+        separato ordine visivo e ordine del documento proprio in un modulo che sposta elementi nel
+        documento - il tipo di disallineamento che si paga due volte.
 
-      insertBefore con riferimento nullo si comporta come appendChild, quindi i giorni passati - che
-      il piu' non ce l'hanno - continuano a funzionare senza un ramo in piu'.
-    */
-    day.insertBefore(item, day.querySelector('.agenda-add'));
+        insertBefore con riferimento nullo si comporta come appendChild, quindi i giorni passati - che
+        il piu' non ce l'hanno - continuano a funzionare senza un ramo in piu'.
+      */
+      day.insertBefore(item, day.querySelector('.agenda-add'));
 
-    var field = item.querySelector('.agenda-day-field');
-    if (field) {
-      field.value = day.dataset.day;
+      var field = item.querySelector('.agenda-day-field');
+      if (field) {
+        field.value = day.dataset.day;
+      }
+      // La tendina non sta piu' dentro la seduta, e da quando i tre comandi stanno in fila non sta
+      // nemmeno piu' dentro il proprio modulo: e' agganciata per attributo form. Si ritrova dall'id,
+      // che e' l'unica cosa che le tre meta' hanno in comune.
+      var select = document.getElementById('to-' + item.dataset.session);
+      if (select) {
+        select.value = day.dataset.day;
+      }
+      retellRest(from);
+      retellRest(day);
+      return true;
     }
-    // La tendina non sta piu' dentro la seduta, e da quando i tre comandi stanno in fila non sta
-    // nemmeno piu' dentro il proprio modulo: e' agganciata per attributo form. Si ritrova dall'id,
-    // che e' l'unica cosa che le tre meta' hanno in comune.
-    var select = document.getElementById('to-' + item.dataset.session);
-    if (select) {
-      select.value = day.dataset.day;
-    }
-    retellRest(from);
-    retellRest(day);
-    return true;
-  }
 
-  /* A day with nothing on it says "riposo", and the label is a class the server set on a page that
-     no longer matches what is on screen. */
-  function retellRest(day) {
-    if (day) {
-      day.classList.toggle('agenda-day-free', !day.querySelector('.agenda-item'));
+    /* A day with nothing on it says "riposo", and the label is a class the server set on a page that
+       no longer matches what is on screen. */
+    function retellRest(day) {
+      if (day) {
+        day.classList.toggle('agenda-day-free', !day.querySelector('.agenda-item'));
+      }
     }
-  }
 
-  /*
-   * Says the form changed, and lets the save bar hear it like it hears anything else.
-   *
-   * A value written by script fires nothing, so without this the bar would need a reference to it
-   * here - and then every page with a save bar would need its own way of revealing it. One event
-   * instead: the field says it changed, and the bar that watches its form appears.
-   */
-  function somethingToSave(item) {
-    var field = item.querySelector('.agenda-day-field');
-    if (field) {
-      field.dispatchEvent(new Event('input', { bubbles: true }));
+    /*
+     * Says the form changed, and lets the save bar hear it like it hears anything else.
+     *
+     * A value written by script fires nothing, so without this the bar would need a reference to it
+     * here - and then every page with a save bar would need its own way of revealing it. One event
+     * instead: the field says it changed, and the bar that watches its form appears.
+     */
+    function somethingToSave(item) {
+      var field = item.querySelector('.agenda-day-field');
+      if (field) {
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      }
     }
-  }
 
-  function highlight(row) {
-    week.querySelectorAll('.agenda-day.is-target').forEach(function (day) {
-      if (day !== row) {
-        day.classList.remove('is-target');
+    function highlight(row) {
+      week.querySelectorAll('.agenda-day.is-target').forEach(function (day) {
+        if (day !== row) {
+          day.classList.remove('is-target');
+        }
+      });
+      if (row) {
+        row.classList.add('is-target');
+      }
+    }
+
+    function reset() {
+      if (dragging) {
+        dragging.classList.remove('is-dragging');
+        dragging.style.transform = '';
+      }
+      highlight(null);
+      document.body.classList.remove('is-dragging-session');
+      dragging = null;
+      pointerId = null;
+    }
+
+    /*
+     * Un cerchio, due gesti.
+     *
+     * "Togli pallini di spostamento e metti un piccolo reminder: tocca e trascina le icone per
+     * spostare gli allenamenti."
+     *
+     * La presa era un elemento a parte proprio per non dover distinguere niente: si trascinava da li'
+     * e si toccava il resto. Tolta lei, il cerchio deve fare tutte e due - e a separarli e' QUANTO IL
+     * DITO SI MUOVE, non quanto resta fermo. La soglia e non il tempo: una pressione lunga che apre
+     * dopo mezzo secondo si prova una volta e poi non la si aspetta piu', mentre "se ti sposti stai
+     * trascinando" e' la regola che ogni lista riordinabile di telefono usa gia', quindi la si conosce
+     * senza impararla.
+     *
+     * Sei pixel, perche' un dito appoggiato su un vetro non sta mai del tutto fermo: sotto quella
+     * soglia il tocco resta un tocco, e il cerchio - che e' un <label> - apre la sua scheda da se'.
+     */
+    var TO_DRAG = 6;
+    var pending = null;
+    var startX = 0;
+    var startY = 0;
+
+    /*
+     * Un trascinamento non deve anche aprire la scheda.
+     *
+     * Il cerchio e' un <label for>, e a spuntare la casella e' il click che segue il pointerup. Non
+     * basta fermare il pointerup: il click e' un evento suo e arriva dopo. In cattura, perche' il
+     * browser lo consegna all'etichetta prima che risalga da qualunque altra parte.
+     *
+     * E SI DISARMA DA SOLO. Col mouse il click segue davvero il rilascio, subito; COL DITO NO: dopo
+     * un trascinamento il browser non manda nessun click, e l'ascolto restava li' fino al primo tocco
+     * vero - «Salva modifiche», «Annulla», un altro cerchio, la freccia - e se lo mangiava. Misurato
+     * col dito, otto casi su otto, anche dopo un trascinamento che non aveva spostato niente
+     * (verifiche del 26/09). Un pointerdown nuovo e' un tocco nuovo, non il click del trascinamento:
+     * li' si toglie, e comunque dopo CLICK_AFTER_DRAG, che e' molto piu' del tempo in cui il click
+     * del mouse arriva.
+     */
+    var CLICK_AFTER_DRAG = 400;
+
+    function swallowNextClick() {
+      var timer = null;
+      function eat(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        disarm();
+      }
+      function disarm() {
+        document.removeEventListener('click', eat, true);
+        document.removeEventListener('pointerdown', disarm, true);
+        window.clearTimeout(timer);
+      }
+      // Si toglie da solo (disarm): non serve che lo tolga la pagina.
+      document.addEventListener('click', eat, true);
+      document.addEventListener('pointerdown', disarm, true);
+      timer = window.setTimeout(disarm, CLICK_AFTER_DRAG);
+    }
+
+    function beginDrag(item) {
+      dragging = item;
+      item.classList.add('is-dragging');
+      item.dataset.startX = String(startX);
+      item.dataset.startY = String(startY);
+      // Come sopra: impedisce che la pressione lunga del browser selezioni il testo della carta e
+      // apra il menu contestuale sopra la settimana mentre sotto il trascinamento va avanti.
+      document.body.classList.add('is-dragging-session');
+      var selection = window.getSelection();
+      if (selection) {
+        selection.removeAllRanges();
+      }
+    }
+
+    week.addEventListener('pointerdown', function (event) {
+      var item = event.target.closest ? event.target.closest('.agenda-item') : null;
+      // Una seduta di un giorno passato non si sposta, e nemmeno una fatta (scan, giro 3, S-168): il
+      // server rifiuterebbe comunque, e un trascinamento che finisce in una pagina di errore e'
+      // peggio di uno che non parte.
+      if (!item || item.closest('.agenda-day').dataset.past === 'true'
+          || item.classList.contains('agenda-item-done')) {
+        return;
+      }
+      pending = item;
+      pointerId = event.pointerId;
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+
+    pagina.ascolta(document, 'pointermove', function (event) {
+      if (event.pointerId !== pointerId) {
+        return;
+      }
+      if (pending && !dragging
+              && Math.max(Math.abs(event.clientX - startX), Math.abs(event.clientY - startY))
+                      > TO_DRAG) {
+        beginDrag(pending);
+      }
+      if (!dragging) {
+        return;
+      }
+      // Due assi e non piu' uno solo: la settimana e' una fila di colonne, quindi lo spostamento che
+      // conta e' quello orizzontale. Con il solo translateY il cerchio restava incollato alla sua
+      // colonna mentre il dito era gia' due giorni piu' in la'.
+      var movedX = event.clientX - Number(dragging.dataset.startX || 0);
+      var movedY = event.clientY - Number(dragging.dataset.startY || 0);
+      dragging.style.transform = 'translate(' + movedX + 'px, ' + movedY + 'px)';
+      highlight(dayUnder(event.clientX, event.clientY));
+    });
+
+    pagina.ascolta(document, 'pointerup', function (event) {
+      if (event.pointerId !== pointerId) {
+        return;
+      }
+      pending = null;
+      if (!dragging) {
+        // Il dito non si e' mosso: era un tocco, e l'etichetta apre la sua scheda da se'.
+        pointerId = null;
+        return;
+      }
+      var target = dayUnder(event.clientX, event.clientY);
+      var moving = dragging;
+      reset();
+      swallowNextClick();
+
+      // Lasciata fuori dalla settimana, o dov'era gia': non e' successo niente.
+      if (place(moving, target)) {
+        somethingToSave(moving);
       }
     });
-    if (row) {
-      row.classList.add('is-target');
-    }
-  }
 
-  function reset() {
-    if (dragging) {
-      dragging.classList.remove('is-dragging');
-      dragging.style.transform = '';
-    }
-    highlight(null);
-    document.body.classList.remove('is-dragging-session');
-    dragging = null;
-    pointerId = null;
-  }
+    pagina.ascolta(document, 'pointercancel', function () {
+      pending = null;
+      reset();
+    });
 
-  /*
-   * Un cerchio, due gesti.
-   *
-   * "Togli pallini di spostamento e metti un piccolo reminder: tocca e trascina le icone per
-   * spostare gli allenamenti."
-   *
-   * La presa era un elemento a parte proprio per non dover distinguere niente: si trascinava da li'
-   * e si toccava il resto. Tolta lei, il cerchio deve fare tutte e due - e a separarli e' QUANTO IL
-   * DITO SI MUOVE, non quanto resta fermo. La soglia e non il tempo: una pressione lunga che apre
-   * dopo mezzo secondo si prova una volta e poi non la si aspetta piu', mentre "se ti sposti stai
-   * trascinando" e' la regola che ogni lista riordinabile di telefono usa gia', quindi la si conosce
-   * senza impararla.
-   *
-   * Sei pixel, perche' un dito appoggiato su un vetro non sta mai del tutto fermo: sotto quella
-   * soglia il tocco resta un tocco, e il cerchio - che e' un <label> - apre la sua scheda da se'.
-   */
-  var TO_DRAG = 6;
-  var pending = null;
-  var startX = 0;
-  var startY = 0;
-
-  /*
-   * Un trascinamento non deve anche aprire la scheda.
-   *
-   * Il cerchio e' un <label for>, e a spuntare la casella e' il click che segue il pointerup. Non
-   * basta fermare il pointerup: il click e' un evento suo e arriva dopo. In cattura, perche' il
-   * browser lo consegna all'etichetta prima che risalga da qualunque altra parte.
-   *
-   * E SI DISARMA DA SOLO. Col mouse il click segue davvero il rilascio, subito; COL DITO NO: dopo
-   * un trascinamento il browser non manda nessun click, e l'ascolto restava li' fino al primo tocco
-   * vero - «Salva modifiche», «Annulla», un altro cerchio, la freccia - e se lo mangiava. Misurato
-   * col dito, otto casi su otto, anche dopo un trascinamento che non aveva spostato niente
-   * (verifiche del 26/09). Un pointerdown nuovo e' un tocco nuovo, non il click del trascinamento:
-   * li' si toglie, e comunque dopo CLICK_AFTER_DRAG, che e' molto piu' del tempo in cui il click
-   * del mouse arriva.
-   */
-  var CLICK_AFTER_DRAG = 400;
-
-  function swallowNextClick() {
-    var timer = null;
-    function eat(event) {
+    /*
+     * The day picker inside a session, held back the same way.
+     *
+     * Its button is a submit and stays one: this listener is what turns it into a move on the page,
+     * and with no script to run it there is no save bar to press either and the post is the whole
+     * feature.
+     */
+    // Sul documento e non sulla griglia: da quando le schede stanno sotto la settimana, un invio
+    // partito da li' non passa piu' per .agenda-week salendo, e un ascoltatore agganciato alla griglia
+    // non lo sentirebbe mai - la tendina tornerebbe a ricaricare la pagina a ogni spostamento.
+    pagina.ascolta(document, 'submit', function (event) {
+      var form = event.target.closest ? event.target.closest('.agenda-move') : null;
+      if (!form) {
+        return;
+      }
+      var item = week.querySelector(
+        '.agenda-item[data-session="' + form.dataset.session + '"]');
+      var select = document.getElementById('to-' + form.dataset.session);
+      if (!item || !select) {
+        return;
+      }
       event.preventDefault();
-      event.stopPropagation();
-      disarm();
-    }
-    function disarm() {
-      document.removeEventListener('click', eat, true);
-      document.removeEventListener('pointerdown', disarm, true);
-      window.clearTimeout(timer);
-    }
-    document.addEventListener('click', eat, true);
-    document.addEventListener('pointerdown', disarm, true);
-    timer = window.setTimeout(disarm, CLICK_AFTER_DRAG);
+      var target = week.querySelector('.agenda-day[data-day="' + select.value + '"]');
+      if (place(item, target)) {
+        somethingToSave(item);
+      }
+      // Chiude la scheda da cui e' partito, cosi' la seduta si vede dov'e' atterrata invece che dietro
+      // ai comandi che ce l'hanno portata.
+      var open = document.getElementById('manage-' + form.dataset.session);
+      if (open) {
+        open.checked = false;
+      }
+    });
   }
-
-  function beginDrag(item) {
-    dragging = item;
-    item.classList.add('is-dragging');
-    item.dataset.startX = String(startX);
-    item.dataset.startY = String(startY);
-    // Come sopra: impedisce che la pressione lunga del browser selezioni il testo della carta e
-    // apra il menu contestuale sopra la settimana mentre sotto il trascinamento va avanti.
-    document.body.classList.add('is-dragging-session');
-    var selection = window.getSelection();
-    if (selection) {
-      selection.removeAllRanges();
-    }
-  }
-
-  week.addEventListener('pointerdown', function (event) {
-    var item = event.target.closest ? event.target.closest('.agenda-item') : null;
-    // Una seduta di un giorno passato non si sposta, e nemmeno una fatta (scan, giro 3, S-168): il
-    // server rifiuterebbe comunque, e un trascinamento che finisce in una pagina di errore e'
-    // peggio di uno che non parte.
-    if (!item || item.closest('.agenda-day').dataset.past === 'true'
-        || item.classList.contains('agenda-item-done')) {
-      return;
-    }
-    pending = item;
-    pointerId = event.pointerId;
-    startX = event.clientX;
-    startY = event.clientY;
-  });
-
-  document.addEventListener('pointermove', function (event) {
-    if (event.pointerId !== pointerId) {
-      return;
-    }
-    if (pending && !dragging
-            && Math.max(Math.abs(event.clientX - startX), Math.abs(event.clientY - startY))
-                    > TO_DRAG) {
-      beginDrag(pending);
-    }
-    if (!dragging) {
-      return;
-    }
-    // Due assi e non piu' uno solo: la settimana e' una fila di colonne, quindi lo spostamento che
-    // conta e' quello orizzontale. Con il solo translateY il cerchio restava incollato alla sua
-    // colonna mentre il dito era gia' due giorni piu' in la'.
-    var movedX = event.clientX - Number(dragging.dataset.startX || 0);
-    var movedY = event.clientY - Number(dragging.dataset.startY || 0);
-    dragging.style.transform = 'translate(' + movedX + 'px, ' + movedY + 'px)';
-    highlight(dayUnder(event.clientX, event.clientY));
-  });
-
-  document.addEventListener('pointerup', function (event) {
-    if (event.pointerId !== pointerId) {
-      return;
-    }
-    pending = null;
-    if (!dragging) {
-      // Il dito non si e' mosso: era un tocco, e l'etichetta apre la sua scheda da se'.
-      pointerId = null;
-      return;
-    }
-    var target = dayUnder(event.clientX, event.clientY);
-    var moving = dragging;
-    reset();
-    swallowNextClick();
-
-    // Lasciata fuori dalla settimana, o dov'era gia': non e' successo niente.
-    if (place(moving, target)) {
-      somethingToSave(moving);
-    }
-  });
-
-  document.addEventListener('pointercancel', function () {
-    pending = null;
-    reset();
-  });
-
-  /*
-   * The day picker inside a session, held back the same way.
-   *
-   * Its button is a submit and stays one: this listener is what turns it into a move on the page,
-   * and with no script to run it there is no save bar to press either and the post is the whole
-   * feature.
-   */
-  // Sul documento e non sulla griglia: da quando le schede stanno sotto la settimana, un invio
-  // partito da li' non passa piu' per .agenda-week salendo, e un ascoltatore agganciato alla griglia
-  // non lo sentirebbe mai - la tendina tornerebbe a ricaricare la pagina a ogni spostamento.
-  document.addEventListener('submit', function (event) {
-    var form = event.target.closest ? event.target.closest('.agenda-move') : null;
-    if (!form) {
-      return;
-    }
-    var item = week.querySelector(
-      '.agenda-item[data-session="' + form.dataset.session + '"]');
-    var select = document.getElementById('to-' + form.dataset.session);
-    if (!item || !select) {
-      return;
-    }
-    event.preventDefault();
-    var target = week.querySelector('.agenda-day[data-day="' + select.value + '"]');
-    if (place(item, target)) {
-      somethingToSave(item);
-    }
-    // Chiude la scheda da cui e' partito, cosi' la seduta si vede dov'e' atterrata invece che dietro
-    // ai comandi che ce l'hanno portata.
-    var open = document.getElementById('manage-' + form.dataset.session);
-    if (open) {
-      open.checked = false;
-    }
-  });
+  inizia(document, window.hybrxPagina);
+  window.hybrxPagina.quando(inizia);
 })();
 
 /* ---------------------------------------------------------------------------
@@ -4247,30 +4371,35 @@
 */
 (function () {
   'use strict';
-  var blocchi = document.querySelectorAll('[data-manual-entry]');
-  if (!blocchi.length) return;
+  // Una pagina alla volta (vedi hybrxPagina in cima): si rifa' sul contenuto che arriva senza ricaricare.
+  function inizia(radice, pagina) {
+    var blocchi = document.querySelectorAll('[data-manual-entry]');
+    if (!blocchi.length) return;
 
-  blocchi.forEach(function (blocco) {
-    var tendina = blocco.querySelector('[data-manual-sport]');
-    var gruppi = Array.prototype.slice.call(blocco.querySelectorAll('[data-manual-for]'));
-    if (!tendina || !gruppi.length) return;
+    blocchi.forEach(function (blocco) {
+      var tendina = blocco.querySelector('[data-manual-sport]');
+      var gruppi = Array.prototype.slice.call(blocco.querySelectorAll('[data-manual-for]'));
+      if (!tendina || !gruppi.length) return;
 
-    function aggiorna() {
-      var scelta = tendina.value;
-      gruppi.forEach(function (gruppo) {
-        var suoi = (gruppo.getAttribute('data-manual-for') || '').split(/\s+/);
-        var serve = suoi.indexOf(scelta) >= 0;
-        gruppo.hidden = !serve;
-        gruppo.querySelectorAll('input').forEach(function (campo) {
-          campo.disabled = !serve;
-          if (!serve && campo.type === 'checkbox') campo.checked = false;
+      function aggiorna() {
+        var scelta = tendina.value;
+        gruppi.forEach(function (gruppo) {
+          var suoi = (gruppo.getAttribute('data-manual-for') || '').split(/\s+/);
+          var serve = suoi.indexOf(scelta) >= 0;
+          gruppo.hidden = !serve;
+          gruppo.querySelectorAll('input').forEach(function (campo) {
+            campo.disabled = !serve;
+            if (!serve && campo.type === 'checkbox') campo.checked = false;
+          });
         });
-      });
-    }
+      }
 
-    tendina.addEventListener('change', aggiorna);
-    aggiorna();
-  });
+      tendina.addEventListener('change', aggiorna);
+      aggiorna();
+    });
+  }
+  inizia(document, window.hybrxPagina);
+  window.hybrxPagina.quando(inizia);
 })();
 
 /*
@@ -4312,10 +4441,14 @@
 
   // Nessun contatore in pagina, nessun intervallo: questo script sta in fondo a un file che ogni
   // schermata carica, e un timer al secondo su tutte le altre sarebbe lavoro per niente.
-  if (!document.querySelector('.session-counter')) return;
-
-  aggiorna();
-  window.setInterval(aggiorna, 1000);
+  // Una pagina alla volta (vedi hybrxPagina in cima): l'intervallo se ne va con la pagina che lo aveva.
+  function inizia(radice, pagina) {
+    if (!document.querySelector('.session-counter')) return;
+    aggiorna();
+    pagina.ogni(aggiorna, 1000);
+  }
+  inizia(document, window.hybrxPagina);
+  window.hybrxPagina.quando(inizia);
 })();
 
 /*
@@ -6068,8 +6201,9 @@
  * script il filo di prima resta com'era.
  *
  * Un tracciato solo, rifatto da due numeri: dove sta la campana (cx) e quanto e' alta (h). I centri delle icone si misurano
- * sulla pagina, mai scritti qui. Ogni icona e' un collegamento a un'altra pagina, quindi lo spostamento si vede ARRIVANDO:
- * la pagina lascia scritto dove stava la campana (sessionStorage), e quella nuova la fa scorrere da li'. Nessun transform:
+ * sulla pagina, mai scritti qui. Fra Home, Calendario e Chat la pagina non si ricarica («Le tre pagine della barra», in
+ * fondo al file) e la campana parte al tocco (hybrxOnda.vai); arrivando da un'altra pagina, che si carica intera, quella
+ * di prima lascia scritto dove stava la campana (sessionStorage) e la nuova la fa scorrere da li'. Nessun transform:
  * la barra e' fissa (vedi `.bottom-bar` in app.css), e qui cambia solo l'attributo `d` di un tracciato dentro di lei.
  * Con «riduci movimento» la campana e' gia' al suo posto.
  * ------------------------------------------------------------------------- */
@@ -6140,7 +6274,7 @@
    * Il contorno, in senso orario dall'angolo in alto a sinistra; sul bordo basso, da destra a sinistra, la campana: due curve
    * a S con la cima tonda. Per un giro ha avuto il tetto piatto con gli angoli smussati, e Luca l'ha rimessa tonda tenendo
    * l'altezza nuova (01/10: «lascia il tetto a meta' strada ma rimetti tetto tutto tondo»). Vicino a un angolo della barra la
-   * base si ferma dove comincia il raggio, e quel lato e' piu' corto: la campana resta centrata sull'icona.
+   * base si stringe da tutti e due i lati, e la campana resta simmetrica e centrata sull'icona.
    */
   function tracciato(cx, h) {
     var m = misure();
@@ -6148,10 +6282,12 @@
     var w = m.w;
     var hb = m.hb;
     var r = RAGGIO - i;
-    var meta = larghezzaCampana(m) / 2;
     cx = Math.max(RAGGIO + 12, Math.min(w - RAGGIO - 12, cx));
-    var destra = Math.min(w - RAGGIO, cx + meta);
-    var sinistra = Math.max(RAGGIO, cx - meta);
+    // Simmetrica sempre (Luca, 01/10: «quando e' tutta a sinistra la campana e' asimmetrica»): vicino a un angolo si stringe
+    // da tutti e due i lati, invece di tagliare solo quello che finirebbe dentro al raggio.
+    var meta = Math.min(larghezzaCampana(m) / 2, cx - RAGGIO, w - RAGGIO - cx);
+    var destra = cx + meta;
+    var sinistra = cx - meta;
     var giu = hb - i;
     var su = giu - h;
     function n(v) { return Math.round(v * 100) / 100; }
@@ -6237,5 +6373,195 @@
   window.addEventListener('pagehide', function () {
     ora = bersaglio();
     ricorda();
+  });
+
+  // Per le pagine che arrivano senza ricaricare (in fondo al file): la campana parte verso l'icona toccata
+  // subito, al tocco, mentre il contenuto e' ancora per strada.
+  window.hybrxOnda = {
+    vai: function (icona) {
+      attiva = icona;
+      scorri(ora, bersaglio());
+    }
+  };
+})();
+
+/* ---------------------------------------------------------------------------
+ * Le tre pagine della barra, senza ricaricare.
+ *
+ * Luca, 01/10, dopo aver visto la campana scorrere solo ARRIVANDO su una pagina nuova: «quando si sposta
+ * ricarica la pagina, NO! Animazione fluida senza ricaricamenti della pagina». Quindi fra Home, Calendario
+ * e Chat la pagina resta la stessa: al tocco la campana parte subito verso l'icona, il contenuto nuovo si
+ * chiede al server come pagina intera (lo stesso indirizzo, senza intestazioni HTMX: e' la pagina che
+ * avrebbe avuto ricaricando) e si sostituisce solo il <main>, piu' il titolo, gli avvisi di
+ * configurazione e il cassetto. La barra non si tocca mai.
+ *
+ * Il resto di app.js e' nato per pagine intere: i moduli che preparano il contenuto si rifanno con
+ * hybrxPagina (in cima al file), e chi si riaggancia gia' a htmx:afterSwap riceve lo stesso evento sul
+ * <main> nuovo.
+ *
+ * Si passa alla pagina intera, come prima, ogni volta che non si e' sicuri: un tasto modificatore, una
+ * pagina di partenza o d'arrivo che non e' una delle tre, un rinvio del server (la sessione scaduta porta
+ * al login), una risposta senza <main>, uno script nel contenuto che questo file non conosce (oggi:
+ * la lettura della salute sul telefono, che si prepara una volta e non si sa rifare), o un errore di rete.
+ * E «indietro» rifa' lo stesso giro, all'indirizzo a cui si torna.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var bar = document.querySelector('.bottom-bar');
+  if (!bar || !window.fetch || !window.DOMParser || !window.history || !window.history.pushState) return;
+
+  var PAGINE = ['/dashboard', '/planned', '/chat'];
+  // Gli script che possono arrivare dentro al contenuto e che si sanno caricare una volta sola.
+  var SCRIPT_NOTI = ['/js/story.js'];
+  var inCorso = null;
+  // L'indirizzo del contenuto che si vede: «indietro» su un'ancora della stessa pagina non cambia pagina.
+  var mostrato = window.location.pathname;
+
+  function suaPagina(percorso) {
+    return PAGINE.indexOf(percorso) >= 0;
+  }
+
+  function qui() {
+    return suaPagina(window.location.pathname)
+        && !document.querySelector('[data-health-sync-root]')
+        && document.querySelector('main.app-shell');
+  }
+
+  function percorsoDi(src) {
+    try {
+      return new URL(src, window.location.href).pathname;
+    } catch (e) {
+      return src;
+    }
+  }
+
+  function noto(src) {
+    var percorso = percorsoDi(src);
+    return SCRIPT_NOTI.some(function (n) { return percorso.indexOf(n.replace('.js', '')) === 0; });
+  }
+
+  function accendi(percorso) {
+    var icona = null;
+    bar.querySelectorAll('.bar-icon').forEach(function (una) {
+      var sua = una.getAttribute('href') && percorsoDi(una.getAttribute('href')) === percorso;
+      if (sua) {
+        una.setAttribute('aria-current', 'page');
+        icona = una;
+      } else {
+        una.removeAttribute('aria-current');
+      }
+    });
+    if (window.hybrxOnda) window.hybrxOnda.vai(icona);
+  }
+
+  function interaPagina(url) {
+    window.location.href = url;
+  }
+
+  function scambia(doc, url, conStoria) {
+    var nuovo = doc.querySelector('main.app-shell');
+    var vecchio = document.querySelector('main.app-shell');
+    // Il fumetto aperto e le cose appese al contenuto di prima: lo stesso segnale di uno scambio HTMX.
+    vecchio.dispatchEvent(new CustomEvent('htmx:beforeSwap', { bubbles: true, detail: { target: vecchio } }));
+
+    document.title = doc.title;
+    var avvisi = document.querySelector('.setup-banners');
+    var avvisiNuovi = doc.querySelector('.setup-banners');
+    if (avvisi && avvisiNuovi) avvisi.replaceWith(document.importNode(avvisiNuovi, true));
+    else if (avvisi) avvisi.remove();
+    else if (avvisiNuovi) vecchio.before(document.importNode(avvisiNuovi, true));
+    // Il cassetto: dice dov'e' l'atleta. Si cambia il contenuto e non il pannello, che ha il suo ascolto.
+    var cassetto = document.querySelector('.menu-panel');
+    var cassettoNuovo = doc.querySelector('.menu-panel');
+    if (cassetto && cassettoNuovo) cassetto.innerHTML = cassettoNuovo.innerHTML;
+
+    // Gli script del contenuto nuovo: quelli noti si caricano solo se non ci sono gia', e mai due volte.
+    var daCaricare = [];
+    nuovo.querySelectorAll('script[src]').forEach(function (tag) {
+      var src = tag.getAttribute('src');
+      if (!document.querySelector('script[data-hybrx-src="' + percorsoDi(src) + '"]')
+          && !Array.prototype.some.call(document.scripts, function (s) {
+            return s.src && percorsoDi(s.src) === percorsoDi(src);
+          })) {
+        daCaricare.push(src);
+      }
+      tag.remove();
+    });
+
+    var arrivato = document.importNode(nuovo, true);
+    arrivato.classList.add('is-arriving');
+    vecchio.replaceWith(arrivato);
+    if (conStoria) window.history.pushState({ hybrx: true }, '', url);
+    mostrato = new URL(url, window.location.href).pathname;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (window.htmx) window.htmx.process(arrivato);
+
+    window.hybrxPagina.avvia(arrivato);
+    ['htmx:afterSwap', 'htmx:afterSettle', 'htmx:load'].forEach(function (nome) {
+      arrivato.dispatchEvent(new CustomEvent(nome, { bubbles: true, detail: { elt: arrivato, target: arrivato } }));
+    });
+    daCaricare.forEach(function (src) {
+      var tag = document.createElement('script');
+      tag.src = src;
+      tag.setAttribute('data-hybrx-src', percorsoDi(src));
+      document.body.appendChild(tag);
+    });
+    window.setTimeout(function () { arrivato.classList.remove('is-arriving'); }, 400);
+  }
+
+  function vai(url, conStoria) {
+    var destinazione = new URL(url, window.location.href);
+    accendi(destinazione.pathname);
+    var mia = {};
+    inCorso = mia;
+    fetch(destinazione.href, { credentials: 'same-origin', headers: { Accept: 'text/html' } })
+      .then(function (risposta) {
+        var finale = new URL(risposta.url || destinazione.href);
+        if (!risposta.ok || risposta.redirected || finale.pathname !== destinazione.pathname) {
+          throw new Error('pagina intera');
+        }
+        return risposta.text();
+      })
+      .then(function (testo) {
+        if (inCorso !== mia) return; // un altro tocco e' arrivato dopo: vince lui
+        var doc = new DOMParser().parseFromString(testo, 'text/html');
+        var nuovo = doc.querySelector('main.app-shell');
+        var ignoti = nuovo ? Array.prototype.filter.call(nuovo.querySelectorAll('script'), function (tag) {
+          return !tag.getAttribute('src') || !noto(tag.getAttribute('src'));
+        }) : [];
+        if (!nuovo || ignoti.length || doc.querySelector('[data-health-sync-root]')) {
+          throw new Error('pagina intera');
+        }
+        scambia(doc, destinazione.href, conStoria);
+      })
+      .catch(function () {
+        if (inCorso === mia) interaPagina(destinazione.href);
+      });
+  }
+
+  document.addEventListener('click', function (event) {
+    if (event.defaultPrevented || event.button !== 0
+        || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target.closest && event.target.closest('.bottom-bar a[href]');
+    if (!link || !qui()) return;
+    var destinazione = new URL(link.getAttribute('href'), window.location.href);
+    if (destinazione.origin !== window.location.origin || !suaPagina(destinazione.pathname)) return;
+    event.preventDefault();
+    if (destinazione.pathname === window.location.pathname && !destinazione.search) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+      return;
+    }
+    vai(destinazione.href, true);
+  });
+
+  // «Indietro» e «avanti»: fra le tre pagine lo stesso giro senza ricaricare, altrove la pagina intera.
+  window.addEventListener('popstate', function () {
+    if (window.location.pathname === mostrato) return;
+    if (suaPagina(window.location.pathname) && suaPagina(mostrato) && document.querySelector('main.app-shell')) {
+      vai(window.location.href, false);
+    } else {
+      window.location.reload();
+    }
   });
 })();

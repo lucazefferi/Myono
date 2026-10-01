@@ -6193,6 +6193,16 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .bar-wave-a { stop-color: var(--accent); }
 .bar-wave-b { stop-color: color-mix(in srgb, var(--accent-2) 85%, var(--accent)); }
 .bottom-bar.has-wave::before { background: linear-gradient(var(--bar), var(--bar)) border-box; }
+/* Il contenuto che arriva senza ricaricare (app.js, «Le tre pagine della barra»): compare in un attimo invece di
+   scattare, mentre la campana scorre sotto. Solo opacita', sul <main> e mai sulla barra. */
+main.app-shell.is-arriving { animation: page-arrive 220ms ease-out; }
+@keyframes page-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main.app-shell.is-arriving { animation: none; }
+}
 
 /* Le icone stanno sul colore pieno, quindi prendono --on-accent: e' per definizione "il colore che
    si legge sull'accento", quindi resta leggibile anche sulle tavolozze con l'accento scuro. Un po'

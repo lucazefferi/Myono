@@ -317,8 +317,10 @@ class SaveFloatTest {
                 .contains("field.form ? field.form.id : null");
         assertThat(js)
                 .as("la barra generale resta in ascolto degli eventi del modulo")
-                .contains("document.addEventListener('input', reveal, true)")
-                .contains("document.addEventListener('change', reveal, true)");
+                // Attraverso hybrxPagina dal 01/10: lo stesso ascolto sul documento, tolto quando la
+                // pagina cambia senza ricaricare (o resterebbe a sorvegliare una barra buttata via).
+                .contains("pagina.ascolta(document, 'input', reveal, true)")
+                .contains("pagina.ascolta(document, 'change', reveal, true)");
         assertThat(js)
                 .as("la scheda mostra la propria barra anche direttamente, senza dipendere da un evento sintetico")
                 .contains("document.querySelector('.save-float[data-watch=\"plan-save\"]')")

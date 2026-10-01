@@ -138,7 +138,9 @@ class OneSessionAtATimeTest {
                 .as("su change del gruppo, ascoltato sul documento: cambia anche per la X, per la"
                         + " tastiera e per il ritorno indietro del browser, e un pannello fuori"
                         + " settimana manda il change soltanto a se stesso")
-                .containsPattern("document\\.addEventListener\\('change', function \\(event\\) \\{\\s+"
+                // Dal 01/10 attraverso hybrxPagina, che lo toglie quando la pagina cambia senza ricaricare:
+                // e' sempre il documento ad ascoltare.
+                .containsPattern("pagina\\.ascolta\\(document, 'change', function \\(event\\) \\{\\s+"
                         + "if \\(event\\.target\\.matches && event\\.target\\.matches\\('\\.agenda-manage-toggle'\\)\\) \\{");
         assertThat(js)
                 .as("e senza nessun radio scelto non resta acceso niente")

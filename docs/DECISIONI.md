@@ -368,6 +368,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-30 (3) — La home in cinque tempi: stato, azione di oggi, cibo, settimana, cronologia
 - 2026-10-01 — La cartolina: Vomer Green, una maschera senza veli, il nome dell'allenamento e la coppa; via la frequenza
 - 2026-10-01 (2) — Il filo della barra in basso sale a campana sotto la pagina in cui si è
+- 2026-10-01 (3) — Home, Calendario e Chat senza ricaricare la pagina
 
 ### Mobile e integrazioni
 
@@ -25535,14 +25536,55 @@ quindi **senza script la barra è quella di prima**. Il tracciato si rifà da du
 metà strada fra la cima del disegno dell'icona e il filo di sopra. Ci si è arrivati in quattro giri: alta tre quarti della barra
 (troppo vicina all'icona: *«dagli un po' più di aria»*), poi con il tetto piatto smussato a sei pixel dal filo, poi a metà strada
 con angoli più tondi, e infine *«lascia il tetto a metà strada ma rimetti tetto tutto tondo»*. La curva è larga in cima, così il
-filo non tocca gli angoli dell'icona; non entra nel raggio degli angoli (sotto la Home quel
-lato scende dentro all'angolo, come nel riferimento).
+filo non tocca gli angoli dell'icona; non entra nel raggio degli angoli: sotto la Home si stringe da tutti e due i lati e resta simmetrica (*«quando è
+tutta a sinistra la campana è asimmetrica, renderla simmetrica»*; prima scendeva dentro all'angolo da un lato solo).
 
-**Lo spostamento si vede arrivando.** Ogni icona è un collegamento a un'altra pagina, e la barra si ridisegna da capo: la pagina che
-si lascia scrive dove stava la campana (`sessionStorage`), e quella nuova la fa scorrere da lì in 420 ms (easeInOutCubic). Dal piatto
+**Lo spostamento.** Fra Home, Calendario e Chat la pagina non si ricarica più (sezione «2026-10-01 (3)»): la campana parte al
+tocco e scorre in 420 ms (easeInOutCubic) mentre il contenuto arriva. Arrivando da un'altra pagina, che si carica intera, quella
+che si lascia scrive dove stava la campana (`sessionStorage`) e la nuova la fa scorrere da lì. Il primo giro faceva solo questo, e
+Luca l'ha visto ricaricare: *«quando si sposta ricarica la pagina, NO!»*. Dal piatto
 la campana sale sul posto, verso il piatto scende dove stava. Con «riduci movimento» è già al suo posto; ruotando il telefono si
 ridisegna senza corsa. **Nessun `transform`**: la barra è fissa, e un transform la manda al compositore e la fa ballare scorrendo
 (`src/main/resources/CLAUDE.md`, «La barra in basso non si muove mai»); qui cambia solo l'attributo `d` di un tracciato dentro di lei.
 
 **Non fatto, apposta:** il bagliore sotto la cima della campana, che il riferimento ha; Luca stesso lo vuole in un secondo passaggio,
 separato. E il microfono resta dov'è sopra al filo: nel passaggio da un lato all'altro la campana gli scorre dietro.
+
+## 2026-10-01 (3) — Home, Calendario e Chat senza ricaricare la pagina
+
+Luca, 01/10, dopo aver visto la campana scorrere solo arrivando su una pagina già ricaricata: *«quando si sposta ricarica la
+pagina, NO! Animazione fluida senza ricaricamenti della pagina»*. Alla domanda fra un effetto che lo nasconde (View Transitions) e
+il cambio vero, la risposta è stata **senza ricarica vera**.
+
+**Come funziona.** Toccata un'icona della barra (o il microfono dove porta alla chat), la campana parte subito; `app.js` chiede la
+pagina nuova **intera**, allo stesso indirizzo e senza intestazioni HTMX - è la pagina che si avrebbe ricaricando, e nessun
+controller deve saperne niente - e ne sostituisce il `<main>`, il titolo, gli avvisi di configurazione e il contenuto del cassetto.
+La barra non si tocca mai. L'indirizzo cambia nella cronologia, e «indietro» rifà lo stesso giro. Il contenuto nuovo compare con una
+dissolvenza di 220 ms (niente con «riduci movimento»).
+
+**Il problema vero era `app.js`**, nato per pagine intere: una cinquantina di moduli, e una dozzina preparava il contenuto una volta
+sola, al caricamento, con ascolti sul documento che parlano di elementi della pagina. Sostituito il `<main>`, quegli ascolti
+resterebbero a lavorare su elementi buttati via (la barra «Salva» del calendario avrebbe acceso `has-save-float` sulla chat al
+primo tasto premuto). Quindi
+`hybrxPagina`, in cima al file: un modulo che prepara il contenuto si registra (`quando`), accende i suoi ascolti con `ascolta` e i
+suoi intervalli con `ogni`, e a ogni pagina nuova quelli della pagina di prima si tolgono e il modulo si rifà. Convertiti: la barra
+«Salva», la settimana della home, i pannelli e il trascinamento dell'agenda, l'inserimento manuale, il contatore dell'allenamento in
+corso, la chat in fondo, il foglio che arriva aperto, il punto di scorrimento da ricordare, il check-up (`checkin.js`). **Il
+microfono** si decide ora alla pressione: detta dove c'è un campo (Home, Chat), porta alla chat dove non c'è (Calendario), e una
+dettatura in corso si chiude se la pagina cambia. I moduli che si riagganciavano già a `htmx:afterSwap` ricevono lo stesso evento sul
+`<main>` nuovo. `story.js`, che arriva dentro la home, si carica una volta sola per documento.
+
+**Quando si torna alla pagina intera, apposta:** un tasto modificatore; una pagina di partenza o d'arrivo che non è una delle tre; un
+rinvio del server (la sessione scaduta porta al login, l'accesso in attesa alla sua pagina); una risposta senza `<main>`; uno script
+dentro al contenuto che `app.js` non conosce - oggi la lettura della salute sul telefono, che si prepara una volta e non si sa rifare
+(`data-health-sync-root`) -; un errore di rete. Nel dubbio la pagina intera, che è quella di prima.
+
+**Provato sulle pagine vere**, con l'applicazione avviata qui (PostgreSQL con TimescaleDB e pgvector) e un atleta di prova con
+sedute, un allenamento e una conversazione: due giri Home → Calendario → Chat → Home col dito, **zero caricamenti**, nessun errore;
+le tre pagine arrivate così identiche al pixel a quelle caricate intere; trascinamento in agenda con la barra «Salva», chat in fondo,
+condividi l'ultima sessione (anche partendo dal Calendario, dove `story.js` non c'era), check-up, la settimana centrata su oggi.
+`TheBarPagesArriveWithoutReloadingTest` tiene in passo l'elenco delle tre pagine con le icone della barra, gli script dentro alle tre
+pagine e l'ordine del registro.
+
+**Non fatto, apposta:** le altre pagine del menu si caricano ancora intere - per portarle qui ogni loro modulo va passato come questi;
+e l'atleta con la lettura della salute attiva sul telefono ricarica la home come prima.

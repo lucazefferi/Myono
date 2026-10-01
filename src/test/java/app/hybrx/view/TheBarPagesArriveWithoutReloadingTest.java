@@ -1,0 +1,120 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Home, Calendario e Chat si passano dall'una all'altra senza ricaricare la pagina.
+ *
+ * <p><b>Chiesto così</b> (Luca, 01/10): <i>«quando si sposta ricarica la pagina, NO! Animazione fluida
+ * senza ricaricamenti della pagina»</i>. {@code app.js} chiede la pagina nuova intera e ne sostituisce
+ * il {@code <main>}; i moduli che preparano il contenuto si rifanno con {@code hybrxPagina}. Le cose
+ * che lo tengono in piedi stanno in tre file diversi, e si rompono senza che niente si veda: una pagina
+ * nuova nella barra che lo script non conosce torna a ricaricare, uno script nuovo dentro a una delle
+ * tre pagine si caricherebbe due volte, un modulo che usa {@code hybrxPagina} prima che esista ferma
+ * tutto il file. Questa prova le tiene in passo; il comportamento l'ha visto il browser (01/10, sulle
+ * pagine vere: zero caricamenti in due giri, trascinamento, condivisione e check-up funzionanti).
+ */
+class TheBarPagesArriveWithoutReloadingTest {
+
+    private static final Path JS = Path.of("src/main/resources/static/js/app.js");
+    private static final Path STORY = Path.of("src/main/resources/static/js/story.js");
+    private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
+    private static final List<Path> PAGINE = List.of(
+            Path.of("src/main/resources/templates/dashboard/index.html"),
+            Path.of("src/main/resources/templates/training/planned.html"),
+            Path.of("src/main/resources/templates/chat/index.html"));
+
+    private static String read(Path path) throws IOException {
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    private static String withoutCodeComments(String source) {
+        return source
+                .replaceAll("(?s)/\\*.*?\\*/", "")
+                .replaceAll("(?m)^\\s*//[^\n]*", "");
+    }
+
+    private static String withoutMarkupComments(String template) {
+        return template.replaceAll("(?s)<!--.*?-->", "");
+    }
+
+    @Test
+    @DisplayName("le pagine che lo script passa senza ricaricare sono quelle delle icone della barra")
+    void theScriptKnowsTheBarsPages() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        Matcher elenco = Pattern.compile("var PAGINE = \\[([^\\]]*)\\];").matcher(js);
+        assertThat(elenco.find()).as("l'elenco delle pagine e' scritto nello script").isTrue();
+
+        String barra = withoutMarkupComments(read(LAYOUT));
+        barra = barra.substring(barra.indexOf("<nav class=\"bottom-bar\""), barra.indexOf("</nav>",
+                barra.indexOf("<nav class=\"bottom-bar\"")));
+        Matcher icona = Pattern.compile("<a class=\"bar-icon\" th:href=\"@\\{([^}]+)\\}\"").matcher(barra);
+        List<String> icone = new ArrayList<>();
+        while (icona.find()) {
+            icone.add("'" + icona.group(1) + "'");
+        }
+        assertThat(icone).as("le icone della barra").isNotEmpty();
+        assertThat(elenco.group(1).split(",\\s*"))
+                .as("una pagina della barra che lo script non conosce torna a ricaricare")
+                .containsExactlyInAnyOrderElementsOf(icone);
+    }
+
+    @Test
+    @DisplayName("dentro alle tre pagine c'e' solo uno script che si sa caricare una volta, o la pagina intera")
+    void theScriptsInsideTheThreePagesAreKnown() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        for (Path pagina : PAGINE) {
+            String html = withoutMarkupComments(read(pagina));
+            Matcher script = Pattern.compile("<script[^>]*th:src=\"@\\{([^}]+)\\}\"").matcher(html);
+            while (script.find()) {
+                String src = script.group(1);
+                // La lettura della salute sul telefono si prepara una volta e non si sa rifare: la sua
+                // pagina si carica intera (data-health-sync-root, nello script).
+                if (src.equals("/js/health-sync.js")) {
+                    assertThat(js).contains("[data-health-sync-root]");
+                    continue;
+                }
+                assertThat(js)
+                        .as(pagina + " carica " + src + ": va in SCRIPT_NOTI, e deve sapersi caricare una volta"
+                                + " sola come story.js, o la pagina nuova lo caricherebbe due volte")
+                        .containsPattern("var SCRIPT_NOTI = \\[[^\\]]*'" + Pattern.quote(src) + "'");
+            }
+        }
+        assertThat(withoutCodeComments(read(STORY)))
+                .as("story.js si aggancia una volta sola per documento")
+                .contains("window.hybrxStoria")
+                .contains("slot = event.target;");
+    }
+
+    @Test
+    @DisplayName("hybrxPagina esiste prima che un modulo lo usi, e la barra e' fuori dallo scambio")
+    void thePageRegistryComesFirst() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        int definito = js.indexOf("window.hybrxPagina = (function");
+        assertThat(definito).as("il registro delle pagine").isNotNegative();
+        int primoUso = js.indexOf("window.hybrxPagina.quando(");
+        assertThat(primoUso).as("qualcuno lo usa").isPositive();
+        assertThat(definito).as("definito prima del primo uso, o app.js si ferma li'").isLessThan(primoUso);
+        assertThat(js)
+                .as("si scambia il <main>, mai la barra")
+                .contains("var nuovo = doc.querySelector('main.app-shell');")
+                .doesNotContain("bar.replaceWith(")
+                .doesNotContain("bottom-bar').replaceWith(");
+        assertThat(js)
+                .as("un rinvio del server (la sessione scaduta) e ogni dubbio portano alla pagina intera")
+                .contains("risposta.redirected")
+                .contains("interaPagina(destinazione.href)");
+    }
+}

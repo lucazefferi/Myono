@@ -217,3 +217,11 @@ tempo di `Display::DrawAndSwap` per fotogramma. La prima traccia diceva «nessun
 (`cachecontrol.max-age=365d`). Il 30/09 l'onda della carta del saluto è stata ridisegnata con i colori accesi, è andata in produzione, e
 sul telefono di Luca restava quella vecchia: stesso nome, il telefono non l'ha richiesta. Quindi un file ridisegnato prende un nome
 nuovo (`saluto-onda-pink-accesa.svg`) e il foglio di stile punta al nuovo; il vecchio si toglie.
+
+**Home, Calendario e Chat cambiano senza ricaricare la pagina (01/10), quindi un modulo di `app.js` non vede il caricamento una volta
+sola.** La pagina nuova sostituisce il `<main>` e basta. Un modulo che prepara il contenuto (cerca un elemento all'avvio, ci appende
+un ascolto sul documento, accende un intervallo) si registra in `hybrxPagina` - `quando(inizia)`, ascolti con `pagina.ascolta`,
+intervalli con `pagina.ogni` - e si chiama da solo al caricamento; o cerca gli elementi quando gli servono, o si riaggancia a
+`htmx:afterSwap`, che arriva anche sul `<main>` nuovo. Altrimenti resta legato alla pagina di prima: la barra «Salva» del calendario
+avrebbe acceso `has-save-float` sulla chat al primo tasto premuto. **E uno script nuovo dentro a una delle tre pagine** va in `SCRIPT_NOTI` e deve sapersi
+caricare una volta sola (`story.js`), o la sua pagina si carica intera (`TheBarPagesArriveWithoutReloadingTest`).
