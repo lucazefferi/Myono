@@ -373,6 +373,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-01 (3) — Home, Calendario e Chat senza ricaricare la pagina
 - 2026-10-01 (5) — La chat in un riquadro che scorre fra l'intestazione e la casella; i cancelletti nel grassetto
 - 2026-10-01 (6) — Il cambio di pagina più svelto: la pagina chiesta prima del tocco, e un `:has()` che rifaceva la Home a ogni fotogramma
+- 2026-10-02 (2) — «Check-up fatto» nell'accento, non in verde
 
 ### Mobile e integrazioni
 
@@ -25139,7 +25140,7 @@ sotto lo stato; la pastiglia del check-up, a check-up fatto, spariva, e il vuoto
   dell'anello e le tessere se la dividono (due metà senza passi e sonno; con, due righe più la fila dei due). Le misure minime sono tolte.
 - **Il riquadro dell'anello è lo stesso nei due casi**: l'anello è 150 punti (40vw sotto) con e senza passi e sonno, non più 132 con.
 - **La pastiglia del check-up resta**: da fare, «Check-up» apre il foglio come prima; fatto, «Check-up fatto» in verde porta a
-  `/check-up`, dove ci sono i valori di oggi e «Modifica». La riga in «Oggi» sparisce ancora a check-up fatto.
+  `/check-up`, dove ci sono i valori di oggi e «Modifica». *(Dal 02/10 nell'accento, non più in verde: sezione 2026-10-02 (2).)* La riga in «Oggi» sparisce ancora a check-up fatto.
 - **Con passi e sonno si stringe tutto il resto**: passi e sonno sempre affiancati (a 360 più piccoli: 13 punti la cifra), «Questa
   settimana» con righe più strette e «e altre N» disegnato alto 18 invece di 44 (il dito ne prende ancora 44, con uno pseudo-elemento).
 
@@ -25722,3 +25723,13 @@ un flash rimasto da prima del deploy.
 lascia passare (`SecondCheck.INSTRUCTIONS`, la regola di Davide §13.12): la chat e il riquadro del cibo possono ancora
 commentare un pasto quando l'atleta lo chiede. E la frase che spiega il costo sotto «Registra un pasto» («Ogni pasto
 registrato usa una interazione AI…») resta com'è: è ancora vera.
+
+## 2026-10-02 (2) — «Check-up fatto» nell'accento, non in verde
+
+Luca, 02/10, cerchiando la pastiglia sotto l'anello della home: *«Check up fatto color accento»*. Era nel verde di «va
+bene» (`--ok`), e sotto l'anello - che ha già i suoi colori - diceva una cosa in più che non c'era. Ora bordo, scritta e
+punto prendono `--accent-text`, l'accento leggibile nei due temi (`checkin.css`, `.checkin-state.is-done`). La regola è
+una sola, quindi lo stesso vale per la pastiglia «Fatto» sulla pagina del check-up.
+
+Guardato a 360 con l'accento rosa, scuro e chiaro: rosa pieno sul fondo scuro, rosa scuro sul chiaro, il bordo allo stesso
+38% di prima.

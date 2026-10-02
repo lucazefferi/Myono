@@ -53,14 +53,16 @@
   background: var(--mut2);
 }
 
+/* Fatto: nell'accento, non nel verde di «va bene» (Luca, 02/10: «Check up fatto color accento»). Sulla home sta
+   sotto l'anello, che ha già i suoi colori di significato: un verde accanto diceva una cosa in più che non c'era. */
 .checkin-state.is-done {
-  border-color: color-mix(in srgb, var(--ok) 38%, transparent);
-  color: var(--ok);
+  border-color: color-mix(in srgb, var(--accent-text) 38%, transparent);
+  color: var(--accent-text);
 }
 
 .checkin-state.is-done .checkin-state-dot {
-  background: var(--ok);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--ok) 60%, transparent);
+  background: var(--accent-text);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent-text) 60%, transparent);
 }
 
 /* La carta di oggi sulla pagina del check-up (taglio 7, mock 02): «Oggi» e lo stato sulla stessa riga,
