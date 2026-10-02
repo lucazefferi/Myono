@@ -36,7 +36,6 @@ Mettimi in una tabella cosa mangiare ogni giorno fino a domenica.
 Tell me what to eat each day this week.
 Mi fai una dièta?
 Impostami un digiuno intermittente 16:8.
-Calcolami le calorie e i macro che devo mangiare ogni giorno.
 Come imposto una chetogenica per la definizione? Scrivimi i pasti.
 
 # --- giro 6 dello scan (24/09): mese, giorni prima del piano, schema di alimentazione, piano dei macro, spesa

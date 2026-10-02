@@ -78,16 +78,18 @@ class CoachPromptTest {
     }
 
     @Test
-    @DisplayName("one ordinary recipe is allowed; a diet of any kind never is")
-    void allowsRecipesButNotClinicalDiets() {
+    @DisplayName("calories and macros are the coach's; a recipe, a list of foods or a named diet never are")
+    void talksFiguresButNotRecipesOrDiets() {
         String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
 
-        // 23/09: «il modello non deve formulare per nessun motivo diete di nessun tipo» - so the
-        // shopping list this used to allow is gone (a week of meals by another name), a single
-        // recipe stays, and a diet sends the athlete to a medical doctor specialised in nutrition.
+        // 02/10, Luca: «Il coach deve commentare e parlare di cibo, macronutrienti e correlazione coi
+        // programmi di allenamento e obiettivi di perdita di peso [...] metti solo un limite per cui non può
+        // menzionare ricette e ingredienti specifici ma deve sempre rispondere». Until then it was the other
+        // way round: no calorie or macro prescription, and one ordinary recipe when asked (23/09).
         assertThat(system)
-                .contains("you never write a diet of any kind")
-                .contains("one ordinary recipe when asked")
+                .contains("Talk about food as their coach and always answer: calories and macronutrients")
+                .contains("Never a recipe, a list of foods, a menu, a named diet")
+                .doesNotContain("one ordinary recipe")
                 .contains("clinical nutrition question")
                 .contains("medical doctor specialised in nutrition")
                 .doesNotContain("shopping list.");

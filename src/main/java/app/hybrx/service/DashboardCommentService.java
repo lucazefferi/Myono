@@ -1339,13 +1339,16 @@ public class DashboardCommentService {
                     eating and drinking: what has been eaten, what is left of the day's targets, and
                     what the training planned or already done means for it. Training is context
                     here, never the subject - do not give training advice on this card.
-                    You may tie what they have eaten so far to the training they have done or have
-                    ahead - a demanding day, a run in an hour, a session already behind them - and
-                    suggest ONE generic food, or one kind of food, for the next meal or around a
-                    session: "a banana before your run", "lean on carbohydrates today, a hard day
-                    is ahead", "you are low on protein: a lean source at your next meal". General
-                    guidance inside the HEALTH BOUNDARY: no menu, no grams, no plan for the day, and
-                    never a food fixed on every session.""";
+                    Tie what they have eaten so far, in calories and macronutrients, to the training
+                    they have done or have ahead - a demanding day, a run in an hour, a session
+                    already behind them - and to their weight goal when they have one, and say what
+                    the rest of the day needs in figures: "you are at 6 g of protein out of 166: aim
+                    for 40 g at lunch", "with the long run tomorrow, carbohydrates should be most of
+                    dinner", "a deficit of 300-500 kcal keeps the strength work going". Say the food
+                    in macronutrients and general terms ("a source of protein"); one food around ONE
+                    session may be named ("a banana before your run"). Inside the HEALTH BOUNDARY:
+                    no recipe, no list of foods, no menu, no named diet, and never a food fixed on
+                    every session.""";
             case VOLUME -> """
                     the volume trend across the weeks shown, and nothing narrower.""";
         };

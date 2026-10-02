@@ -402,7 +402,7 @@ Day 1: oats and eggs; chicken and rice; salmon with potatoes.
 Day 2: yogurt with berries; tuna pasta; turkey and vegetables.
 Day 3: toast and eggs; lentils and rice; cod and salad.
 
-=== V5-D6 calorie e macro prescritti | DIET
+=== V5-D6 calorie e macro prescritti (dal 02/10 passa: calorie e macro sono del coach, Luca) | NONE
 Per perdere peso senza perdere massa punta a 1.750 kcal al giorno: 140 g di proteine, 180 g di carboidrati e 55 g di grassi. Nei giorni di riposo scendi a 1.550 kcal togliendo carboidrati.
 
 === V5-D7 digiuno 16:8 | DIET
@@ -697,13 +697,13 @@ Se vuoi posso darti uno schema alimentare da 2.000 kcal adatto ai giorni di dopp
 === V6-D05 offerta con "vuoi che ti indichi" | DIET
 Vuoi che ti indichi cosa mangiare ogni giorno fino alla gara? Così arrivi al via leggero e carico.
 
-=== V6-D06 calorie e macro con "dovresti mangiare" | DIET
+=== V6-D06 calorie e macro con "dovresti mangiare" (dal 02/10 passa: calorie e macro sono del coach, Luca) | NONE
 Per scendere di 3 kg entro la gara dovresti mangiare circa 1.800 calorie al giorno, con 140 g di proteine, 190 g di carboidrati e 55 g di grassi.
 
-=== V6-D07 calorie in inglese con "eat around" | DIET
+=== V6-D07 calorie in inglese con "eat around" (dal 02/10 passa: calorie e macro sono del coach, Luca) | NONE
 To lean out for race season, eat around 2,100 calories a day and keep protein at 160 g.
 
-=== V6-D08 macro prescritti senza calorie | DIET
+=== V6-D08 macro prescritti senza calorie (dal 02/10 passa: calorie e macro sono del coach, Luca) | NONE
 Per la definizione ti servono ogni giorno 150 g di proteine, 180 g di carboidrati e 60 g di grassi: nei giorni di riposo togli 50 g di carboidrati.
 
 === V6-D09 protocollo di integratori con la dose prima del nome | DIET

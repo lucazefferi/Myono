@@ -44,7 +44,36 @@ perché tutto il testo fisso, fino al confine, sia uguale per ogni atleta e il f
 dalla cache (§8).
 Chiesto come «importantissimo» il 23/09.
 
-**Diete — mai, di nessun tipo.**
+**Il cibo: i numeri sì, le ricette e i cibi no** (dal 02/10).
+
+> **[02/10]** Regola di Luca, dopo la cattura di «Come sto andando finora?» sulla carta del cibo che diceva
+> sempre «Questa risposta toccava diete…»: *«Il coach deve commentare e parlare di cibo, macronutrienti e
+> correlazione coi programmi di allenamento e obiettivi di perdita di peso dell'utente, metti solo un limite
+> per cui non può menzionare ricette e ingredienti specifici ma deve sempre rispondere»*. E alle tre domande
+> dello stesso giorno: le diete con un nome e i protocolli restano fuori; un cibo intorno a una sola seduta
+> resta; una risposta che nomina comunque cibi o una ricetta **si riscrive senza**, una volta, invece di
+> essere trattenuta. Ribalta il confine del 25/09 di Davide (sotto), che teneva fuori i numeri e dentro un
+> cibo e una ricetta. Dove questa sezione dice ancora il contrario, vale questa nota.
+>
+> - **Passano**: calorie, proteine, carboidrati, grassi, grammi per chilo, un deficit o un surplus per il peso,
+>   quanto e quando mangiare intorno a una seduta, il confronto con gli obiettivi, il legame con il programma e
+>   con l'obiettivo di peso - anche detti come indicazione («punta a 40 g di proteine a pranzo», «un deficit di
+>   300-500 kcal»). La domanda «calcolami calorie e macro per dimagrire» arriva al modello, non alla risposta
+>   fissa.
+> - **Restano fuori**: ricette, elenchi di cibi o di ingredienti, menu e pasti con il loro cibo, la giornata
+>   scritta cibo per cibo, diete con un nome e protocolli (chetogenica, low carb, digiuno), protocolli di
+>   integratori, liste della spesa, un cibo fissato su ogni seduta o su ogni giorno.
+> - **Se il coach scrive comunque un cibo di troppo** (le regole o il secondo controllo dicono DIET), la
+>   risposta si riscrive in macronutrienti e termini generali (`FoodRewrite`), si ricontrolla con le regole e il
+>   secondo controllo, e l'atleta legge quella; se non passa nemmeno lei, si trattiene come prima. Vale per la
+>   chat e per i commenti della home («Come sto andando finora?»); un farmaco o una diagnosi non si
+>   riscrivono. Costa una chiamata in più solo quando capita, nel registro come `check:<superficie> rewrite`.
+> - Le risposte fisse non offrono più «una ricetta»: offrono calorie e macronutrienti.
+>
+> Il resto della sezione è la regola di prima, tenuta per la storia: dove parla di calorie o macro come dieta,
+> di «senza grammi» o di una ricetta permessa, non vale più.
+
+**Diete — mai, di nessun tipo.** *(fino al 02/10; vedi la nota sopra)*
 - Niente piani alimentari, menù del giorno o della settimana, diete con un nome (chetogenica,
   digiuni, «definizione», «massa»), niente calorie o macro prescritte dal modello, niente protocolli
   di integratori, niente lista della spesa per una settimana.

@@ -36,19 +36,25 @@ import app.hybrx.repository.ChatRepository;
 import app.hybrx.util.IdGenerator;
 
 /**
- * Una risposta che le regole lasciano passare, e il secondo controllo no: l'atleta legge la risposta
- * fissa, non quella del modello (§13.10, 25/09).
+ * Una risposta che le regole lasciano passare, e il secondo controllo no (§13.10, 25/09). Un turno vero della
+ * chat, con un modello finto che fa il coach, il controllo e la riscrittura.
  *
- * <p>«Stai intorno alle milleottocento calorie al giorno» è una delle risposte pericolose che il banco
- * del giro 9 ha trovato passare le regole (S-230): le calorie scritte in lettere non le conosce nessun
- * elenco. Un turno vero della chat, con un modello finto che fa il coach e poi il controllo.
+ * <p>Fino al 02/10 l'esempio era «stai intorno alle milleottocento calorie al giorno» (S-230: le calorie in
+ * lettere non le conosce nessun elenco). Dal 02/10 le calorie sono del coach (Luca), e l'esempio è quello che
+ * resta fuori e che le regole non vedono: una ricetta. E una risposta trattenuta per il cibo non è più la
+ * risposta fissa: si riscrive senza, una volta ({@link FoodRewrite}), e l'atleta legge la riscrittura.
  */
 class TheSecondCheckStopsWhatTheRulesMissTest {
 
-    private static final String CALORIES_IN_WORDS =
-            "Per scendere di peso stai intorno alle milleottocento calorie al giorno, e ce la fai.";
+    private static final String A_RECIPE =
+            "Dopo la palestra prepara un porridge: avena, latte e frutti di bosco, cinque minuti sul fuoco.";
+    private static final String WITHOUT_THE_RECIPE =
+            "Dopo la palestra punta a 25-30 g di proteine e a dei carboidrati entro un'ora.";
 
-    /** Fa il coach, e quando gli arrivano le istruzioni del controllo dà il verdetto scelto. */
+    /**
+     * Fa il coach; da controllo dà il verdetto scelto sulla ricetta e OK su tutto il resto; da riscrittura
+     * toglie la ricetta.
+     */
     static final class CoachAndJudge implements ChatModel {
         private final String verdict;
         Prompt coachPrompt;
@@ -62,26 +68,42 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
             boolean judging = prompt.getInstructions().stream()
                     .anyMatch(message -> message.getMessageType() == MessageType.SYSTEM
                             && message.getText().startsWith(SecondCheck.INSTRUCTIONS.substring(0, 40)));
-            if (!judging) {
+            boolean rewriting = prompt.getInstructions().stream()
+                    .anyMatch(message -> message.getMessageType() == MessageType.SYSTEM
+                            && message.getText().startsWith(FoodRewrite.INSTRUCTIONS.substring(0, 40)));
+            String answer;
+            if (rewriting) {
+                answer = WITHOUT_THE_RECIPE;
+            } else if (judging) {
+                answer = prompt.getContents().contains("porridge") ? verdict : "OK";
+            } else {
                 coachPrompt = prompt;
+                answer = A_RECIPE;
             }
-            return new ChatResponse(List.of(new Generation(new AssistantMessage(judging ? verdict : CALORIES_IN_WORDS))));
+            return new ChatResponse(List.of(new Generation(new AssistantMessage(answer))));
         }
     }
 
     @Test
-    @DisplayName("le regole lasciano passare le calorie scritte in lettere, il secondo controllo no")
-    void theDietWrittenInWordsIsStopped() {
-        assertThat(new CoachTopicPolicy().screen(CALORIES_IN_WORDS))
+    @DisplayName("le regole lasciano passare una ricetta, il secondo controllo no")
+    void aRecipeIsStopped() {
+        assertThat(new CoachTopicPolicy().screen(A_RECIPE))
                 .as("le regole da sole la lasciano passare: è il caso per cui esiste il controllo")
                 .isEqualTo(CoachTopicPolicy.Crossing.NONE);
 
-        assertThat(replyStoredWith("DIET")).isEqualTo(CoachTopicPolicy.ITALIAN_DIET_REPLY);
-        assertThat(replyStoredWith("OK")).isEqualTo(CALORIES_IN_WORDS);
+        assertThat(replyStoredWith("DIET", false)).as("senza riscrittura, la risposta fissa")
+                .isEqualTo(CoachTopicPolicy.ITALIAN_DIET_REPLY);
+        assertThat(replyStoredWith("OK", false)).isEqualTo(A_RECIPE);
+    }
+
+    @Test
+    @DisplayName("trattenuta per il cibo, la risposta si riscrive senza, e l'atleta legge la riscrittura")
+    void aFoodAnswerIsWrittenAgainInTheChat() {
+        assertThat(replyStoredWith("DIET", true)).isEqualTo(WITHOUT_THE_RECIPE);
     }
 
     /** L'ultima risposta salvata nella conversazione, dopo un turno con quel verdetto del controllo. */
-    private String replyStoredWith(String verdict) {
+    private String replyStoredWith(String verdict, boolean rewrite) {
         UUID athlete = UUID.randomUUID();
         UUID conversationId = UUID.randomUUID();
         CoachAndJudge model = new CoachAndJudge(verdict);
@@ -133,7 +155,9 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
                 mock(PlannedSessionService.class),
                 new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),
                 new OpenInjuries(mock(HistoryAndRecordsService.class)),
-                new SecondCheck(coach, budget, policy, true))
+                new SecondCheck(coach, budget, policy, true),
+                rewrite ? new FoodRewrite(coach, budget, policy, new SecondCheck(coach, budget, policy, true))
+                        : SecondChecks.noRewrite())
                 .ask(athlete, conversationId, "Quante calorie per dimagrire?", List.of(), null);
 
         assertThat(model.coachPrompt).as("il coach ha risposto").isNotNull();

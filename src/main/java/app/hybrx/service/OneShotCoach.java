@@ -48,12 +48,14 @@ public class OneShotCoach {
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
     private final SecondCheck secondCheck;
+    private final FoodRewrite foodRewrite;
 
     public OneShotCoach(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
             CoachReplyRenderer renderer, AthleteLanguage language, CoachTopicPolicy topicPolicy,
-            SecondCheck secondCheck) {
+            SecondCheck secondCheck, FoodRewrite foodRewrite) {
         this.topicPolicy = topicPolicy;
         this.secondCheck = secondCheck;
+        this.foodRewrite = foodRewrite;
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
@@ -192,10 +194,19 @@ public class OneShotCoach {
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens());
 
-            // Paid for and counted above, and still not shown: see CoachTopicPolicy#screen.
-            if (!topicPolicy.passes(answer, "one-shot coach")
-                    || !secondCheck.passes(userId, answer, "one-shot coach")) {
-                return GymCoachReply.unavailable(CoachTopicPolicy.WITHHELD_KEY);
+            // Paid for and counted above, and still not shown: see CoachTopicPolicy#screen. Unless it
+            // crossed only on food: then it is written again without the food, once (FoodRewrite, 02/10).
+            CoachTopicPolicy.Crossing crossing = topicPolicy.screen(answer);
+            if (crossing != CoachTopicPolicy.Crossing.NONE) {
+                topicPolicy.recordWithheld(crossing, "one-shot coach");
+            } else {
+                crossing = secondCheck.screen(userId, answer, "one-shot coach");
+            }
+            if (crossing != CoachTopicPolicy.Crossing.NONE) {
+                answer = foodRewrite.withoutFood(userId, answer, crossing, "one-shot coach");
+                if (answer == null) {
+                    return GymCoachReply.unavailable(CoachTopicPolicy.WITHHELD_KEY);
+                }
             }
             return GymCoachReply.answered(renderer.toSafeHtml(answer));
 

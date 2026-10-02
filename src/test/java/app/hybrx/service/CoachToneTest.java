@@ -75,7 +75,7 @@ class CoachToneTest {
 
             assertThat(withTone)
                     .as("%s must still carry rule 8", nutrition)
-                    .contains("You are not a dietitian");
+                    .contains("Never a recipe, a list of foods, a menu,");
             assertThat(withTone)
                     .as("%s must be told the tone does not relax it", nutrition)
                     .contains("not a dietitian at any setting");

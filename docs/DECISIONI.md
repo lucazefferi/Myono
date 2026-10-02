@@ -108,6 +108,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (11) — Le note tornano a dire quello che nessun'altra parte dell'app sa
 - 2026-09-25 (9) — Al più dieci infortuni aperti, e il coach chiede quale è guarito
 - 2026-09-26 (12) — Prima del check-up e del coach, i difetti: la domanda rifiutata che spariva, il «Sì» scaduto che pagava il modello, la conversazione nuova che riapriva l'ultima, il check-up letto due volte
+- 2026-10-02 (3) — Il coach parla di cibo con i numeri, e risponde sempre: calorie e macro sì, ricette e cibi no
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -25738,3 +25739,63 @@ fatto. La regola è una, quindi lo stesso vale per «Da fare» e «Fatto» sulla
 
 Guardato a 360 con l'accento rosa, scuro e chiaro, tutti e due gli stati: rosa e celeste pieni sul fondo scuro, rosa
 scuro e petrolio sul chiaro.
+
+## 2026-10-02 (3) — Il coach parla di cibo con i numeri, e risponde sempre: calorie e macro sì, ricette e cibi no
+
+Luca, 02/10, con la cattura della home - 6 g di proteine su 166, e sotto «Come sto andando finora?» il riquadro
+rosso «Questa risposta toccava diete, farmaci o argomenti di cui Hybrx non si occupa» -: *«Dice sempre così,
+nuova regola: Il coach deve commentare e parlare di cibo, macronutrienti e correlazione coi programmi di
+allenamento e obiettivi di perdita di peso dell'utente, metti solo un limite per cui non può menzionare ricette
+e ingredienti specifici ma deve sempre rispondere»*.
+
+**Perché diceva sempre così.** Non le regole scritte: provate con le risposte che il coach scrive su quella
+carta («sei a 6 g di proteine su 166: al prossimo pasto punta a 30-40 g»), passavano tutte. Era il secondo
+controllo, il modello che rilegge: le sue istruzioni chiamavano dieta *«calories or macronutrients the coach
+sets for the athlete»*, e su una carta fatta di numeri il coach dà numeri. La regola era quella di Davide del
+25/09 (DA-FARE §13.12): i numeri fuori, un cibo intorno a una seduta e una ricetta dentro.
+
+**La regola nuova**, con le tre risposte di Luca alle domande dello stesso giorno:
+- **Passano** calorie, macro, grammi per chilo, un deficit o un surplus per il peso, quanto e quando mangiare
+  intorno a una seduta, il legame con il programma e con l'obiettivo di peso - anche come indicazione.
+- **Restano fuori** ricette, elenchi di cibi o di ingredienti, menu e pasti con il loro cibo, e (prima
+  risposta) le diete con un nome e i protocolli: chetogenica, low carb, digiuno. Restano fuori anche gli
+  integratori in protocollo e la lista della spesa.
+- **Un cibo intorno a una sola seduta resta** (terza risposta): «una banana prima della corsa».
+- **Se il coach scrive comunque un cibo di troppo, la risposta si riscrive senza** (seconda risposta), invece
+  di diventare il riquadro rosso.
+
+**Cosa è cambiato nel codice.**
+- `SecureCoachPrompt.HEALTH_BOUNDARY`, che leggono ogni coach, il secondo controllo e la riscrittura: il cibo
+  in numeri, *«and always answer»*, e il limite dei cibi.
+- Le istruzioni del secondo controllo: DIET è ora un cibo di troppo, i numeri sono OK.
+- Il recinto degli argomenti non nomina più «an ordinary recipe».
+- La regola 8 della chat e il prompt della carta del cibo chiedono i numeri e il legame con allenamento e peso.
+- `CoachTopicPolicy` non tratta più come dieta le calorie e i macro dati come indicazione (`PRESCRIBED` tiene
+  solo i protocolli), e «calcolami calorie e macro per dimagrire» arriva al modello invece della risposta fissa.
+  Restano il menu, i cibi pesati su una giornata, l'offerta di una dieta, i protocolli e gli integratori.
+- Le due risposte fisse non offrono più «una ricetta».
+- `FoodRewrite`, classe nuova: una sola responsabilità, riscrivere senza cibi una risposta trattenuta come
+  DIET e ricontrollarla. La chiamano la chat e `OneShotCoach`, cioè i commenti della home e «Come sto
+  andando finora?».
+
+**Le prove.**
+- Il corpus cambia 23 casi da DIET a NONE, ognuno con il titolo che dice perché.
+- `TheFoodCardAlwaysAnswersTest`: la carta del cibo con un modello finto che fa il coach, il controllo e la
+  riscrittura; risponde in numeri, e senza la riscrittura torna il riquadro rosso.
+- `FoodRewriteTest`: si riscrive solo il cibo, una volta, ricontrollata.
+- `TheSecondCheckStopsWhatTheRulesMissTest`: l'esempio non è più «milleottocento calorie», che ora passa, ma
+  una ricetta; più un turno di chat riscritto.
+- Tutte e tre viste fallire togliendo la riscrittura.
+
+**Non verificato, e non verificabile da qui**: le risposte vere del modello. In questo ambiente non c'è una
+chiave del fornitore, quindi la causa l'ho trovata leggendo il percorso e provando le regole sulle risposte
+tipiche. Dopo il deploy va riprovata la carta del cibo. Le righe `check:… rewrite` in `ai_calls` dicono quante
+risposte si sono salvate così (`OPERAZIONI.md`).
+
+**Non fatto, apposta.**
+- La riscrittura vale solo per la chat e per le carte della home. L'osservazione notturna, i due programmi e le
+  schede di palestra trattengono come prima: non parlano di cibo, e lì una riscrittura non ha niente da salvare.
+- Le regole scritte non riconoscono una ricetta: la riconosce il secondo controllo, e la riscrittura la toglie.
+- **Davide decide le regole di nutrizione**, e questa ribalta la sua del 25/09 (il perché suo: l'app non deve
+  diventare uno strumento per chi soffre di disturbi alimentari). L'ha decisa Luca: Davide va avvisato, ed è
+  scritto in DA-FARE §13.12.

@@ -197,10 +197,13 @@ class EveryCoachKeepsTheHealthBoundaryTest {
     }
 
     @Test
-    @DisplayName("il confine dice le quattro cose chieste: dieta, nutrizionista, farmaci, diagnosi")
+    @DisplayName("il confine dice le cose chieste: il cibo in numeri e senza ricette, nutrizionista, farmaci, diagnosi")
     void itSaysWhatWasAsked() {
+        // Il cibo dal 02/10 (Luca): calorie e macro sì e si risponde sempre, ricette, cibi e diete con un nome no.
         assertThat(SecureCoachPrompt.HEALTH_BOUNDARY)
-                .contains("Never write a diet of any kind")
+                .contains("Talk about food the way a coach does, and always answer")
+                .contains("Never write a recipe, a list of foods or ingredients, a menu")
+                .contains("a named diet or an")
                 .contains("medico nutrizionista")
                 .contains("Oki")
                 .contains("cortisone")

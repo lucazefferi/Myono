@@ -2260,7 +2260,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.9** | Chiudere l'accesso pubblico al database (scan S-003) | **rimandato** (23/09): vedi §13.9 | una decisione di Luca |
 | **13.10** | Un secondo controllo delle risposte, fatto dal modello | **fatto** (25/09): vedi §13.10 | — |
 | **13.11** | «L'ho fatta un altro giorno», un giorno già passato | **in sospeso per Davide** (24/09): vedi §13.11 | Davide decide se chiude la seduta |
-| **13.12** | Dove finisce il consiglio generico sul cibo | **deciso da Davide e fatto** (25/09): vedi §13.12 | — |
+| **13.12** | Dove finisce il consiglio generico sul cibo | **deciso da Davide e fatto** (25/09); **cambiato da Luca il 02/10**: calorie e macro sì, ricette e cibi no (DECISIONI 2026-10-02 (3)) | Davide va avvisato |
 | **13.13** | Conferma dell'email prima di entrare | **in lista** (25/09): vedi §13.13 | un fornitore email (lo stesso della §13.8) e la decisione sull'attivazione a mano |
 | **13.14** | Il passo del Totale dei lap, con lap senza distanza | **in lista** (25/09): vedi §13.14 | — |
 | **§23, taglio 5** | **Un evento `update` di Strava cancella e reimporta l'attività** (il tempo effettivo, i lap e i grafici si perdono) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico (5)» | — |
@@ -2493,6 +2493,13 @@ l'allenamento di quel giorno; ora il giorno è rifiutato, con il suo messaggio.
 allenamento che su quel giorno c'è davvero; e se sì, cosa succede quando l'allenamento non c'è.
 
 ### 13.12 Dove finisce il consiglio generico sul cibo — *DECISO da Davide il 25/09, FATTO*
+
+> **[02/10]** Cambiato da Luca: *«Il coach deve commentare e parlare di cibo, macronutrienti e correlazione coi
+> programmi di allenamento e obiettivi di perdita di peso dell'utente, metti solo un limite per cui non può
+> menzionare ricette e ingredienti specifici ma deve sempre rispondere»*. Calorie, macro e deficit ora sono del
+> coach; ricette, elenchi di cibi, menu e diete con un nome no; un cibo intorno a una sola seduta resta. Quello
+> che segue è la regola del 25/09, che teneva fuori i numeri: vale la nuova (`docs/DECISIONI.md` 2026-10-02 (3),
+> `docs/prodotto/MODELLO.md`). **Davide non l'ha ancora vista.**
 
 **Deciso e fatto il 25/09**: la regola è in `docs/prodotto/MODELLO.md` §2, il perché in
 `docs/DECISIONI.md` 25/09 (12), i casi nel corpus (`DV01`…`DV17`). Sotto, la domanda com'era.

@@ -109,6 +109,7 @@ public class ChatService {
     /** Gli infortuni aperti della pagina Infortuni: vedi {@link OpenInjuries}. */
     private final OpenInjuries injuries;
     private final SecondCheck secondCheck;
+    private final FoodRewrite foodRewrite;
     private final PlannedSessionService planned;
 
     /**
@@ -193,10 +194,12 @@ public class ChatService {
             PlannedSessionService planned,
             BoundedToolRounds toolRounds,
             OpenInjuries injuries,
-            SecondCheck secondCheck) {
+            SecondCheck secondCheck,
+            FoodRewrite foodRewrite) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.injuries = injuries;
         this.secondCheck = secondCheck;
+        this.foodRewrite = foodRewrite;
         this.language = language;
         this.topicPolicy = topicPolicy;
         this.energy = energy;
@@ -423,6 +426,16 @@ public class ChatService {
                 topicPolicy.recordWithheld(crossing, "chat");
             } else {
                 crossing = secondCheck.screen(userId, answer, "chat");
+            }
+            // Crossed only on food - a recipe, a list of foods, a menu -: written again without it, once,
+            // and checked again (FoodRewrite, 02/10: «deve sempre rispondere»). What it cannot save is
+            // withheld with the fixed reply, as before.
+            if (crossing != CoachTopicPolicy.Crossing.NONE) {
+                String rewritten = foodRewrite.withoutFood(userId, answer, crossing, "chat");
+                if (rewritten != null) {
+                    answer = rewritten;
+                    crossing = CoachTopicPolicy.Crossing.NONE;
+                }
             }
             boolean rejectedOutput = crossing != CoachTopicPolicy.Crossing.NONE;
             if (rejectedOutput) {

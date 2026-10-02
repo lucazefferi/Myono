@@ -1058,6 +1058,13 @@ observation - goes through the rules and then through one more model
 call that answers with one word: `OK`, `DIET`, `MEDICINE` or `DIAGNOSIS`. Anything else, or no answer,
 withholds (`UNCHECKED`).
 
+Since 02/10, too, an answer withheld **only for food** (DIET: a recipe, a list of foods, a menu) in the chat
+or under the home boxes is rewritten once without the food and checked again (`FoodRewrite`): rows
+`check:chat rewrite` / `check:one-shot coach rewrite` in `ai_calls`, two per rewrite (the rewrite and its
+check), not counted among the athlete's 25. Expect few: calories and macros no longer count as a diet, so
+the old cause - the food card withholding almost every answer - is gone. Many such rows mean the coach's
+prompt keeps naming foods, and are worth a look.
+
 Since 02/10 the meal estimate writes no advice (Luca: it cost a sentence and a second check at every
 meal). From the deploy on, `check:meal estimate` rows stop appearing in `ai_calls`, and the completion
 tokens of `meal-estimate` / `photo:meal-estimate` rows should drop by about a third; the meal itself

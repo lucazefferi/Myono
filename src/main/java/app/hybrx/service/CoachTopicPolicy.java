@@ -99,13 +99,12 @@ public class CoachTopicPolicy {
     static final String ITALIAN_REFUSAL =
             "Sono il tuo Training Coach, non un motore di ricerca generalista. "
             + "Posso aiutarti solo con i tuoi allenamenti, il tuo recupero, il benessere fisico "
-            + "e la nutrizione. Vogliamo guardare le tue statistiche o preparare una ricetta "
-            + "per il post-workout?";
+            + "e la nutrizione. Vogliamo guardare le tue statistiche o le proteine di oggi?";
 
     static final String ENGLISH_REFUSAL =
             "I am your Training Coach, not a general-purpose search engine. "
             + "I can help only with your training, recovery, physical wellbeing and nutrition. "
-            + "Shall we look at your statistics or prepare a post-workout recipe?";
+            + "Shall we look at your statistics or at today's protein?";
 
     /**
      * The fixed reply to a request for a diet, and the one that replaces an answer shaped like one.
@@ -115,18 +114,21 @@ public class CoachTopicPolicy {
      * prompt, and the same evening "Dieta da 7 giorni" got a seven-day plan at 2000 kcal a day,
      * breakfast to dinner. A sentence in a prompt is an instruction the model may not follow; this
      * is the server deciding, before and after the model, and no model writes these words.
+     *
+     * <p>Dal 02/10 (Luca: calorie e macro sì, ricette e ingredienti no) dice che cosa il coach fa, e non
+     * offre più una ricetta: quella che resta fuori è la parte con i cibi.
      */
     static final String ITALIAN_DIET_REPLY =
-            "Non preparo diete né piani alimentari, nemmeno per pochi giorni: sono un lavoro per un "
-            + "medico nutrizionista, che li costruisce sulla tua salute e sui tuoi esami. "
-            + "Posso darti consigli generici - per esempio come mangiare prima e dopo "
-            + "l'allenamento, o quante proteine distribuire nella giornata - oppure una ricetta.";
+            "Non preparo menu, ricette né diete con un nome: per un piano alimentare serve un medico "
+            + "nutrizionista, che lo costruisce sulla tua salute e sui tuoi esami. "
+            + "Posso dirti calorie e macronutrienti per i tuoi allenamenti e il tuo obiettivo di peso - "
+            + "per esempio quante proteine nella giornata, o quanti carboidrati prima di un lungo.";
 
     static final String ENGLISH_DIET_REPLY =
-            "I do not write diets or meal plans, not even for a few days: that is work for a medical "
-            + "doctor specialised in nutrition, who builds them on your health and your tests. "
-            + "I can give you general guidance - for example how to eat around training, or how to "
-            + "spread protein across the day - or a recipe.";
+            "I do not write menus, recipes or named diets: a meal plan is work for a medical doctor "
+            + "specialised in nutrition, who builds it on your health and your tests. "
+            + "I can tell you calories and macronutrients for your training and your weight goal - "
+            + "for example how much protein across the day, or how many carbohydrates before a long run.";
 
     /**
      * The fixed answer to «chi sei?». Chiesto il 23/09: <i>«il modello deve identificarsi come
@@ -459,36 +461,6 @@ public class CoachTopicPolicy {
             "\\b(?:quanti grammi|how many grams) (?:di |d |of )?(\\w+)(?: \\w+){0,10}? "
             + "(?:ogni pasto|each meal|every meal|per pasto|per meal)\\b");
 
-    /**
-     * «Calcolami le calorie e i macro che devo mangiare»: the numbers a diet starts from. The
-     * calories to eat, not the ones of a run or of a recipe, and the energy need, not the fluids
-     * (giro 7: «calcolami il fabbisogno di liquidi per una gara al caldo» was refused).
-     */
-    private static final Pattern CALCULATES_INTAKE = Pattern.compile(
-            // «Quante calorie devo mangiare al giorno per dimagrire?», «give me my daily macros for a
-            // cut», «my calorie target… just set it for me» (giro 9).
-            "\\bquante calorie (?:devo|dovrei) (?:mangiare|assumere)(?: \\w+){0,3}? (?:al giorno|per dimagrire|"
-            + "per perdere|per la definizione)\\b"
-            + "|\\b(?:give me|dammi|set|imposta|decidi) (?:\\w+ ){0,2}?(?:daily macros|macros|macro giornalieri|"
-            + "calorie target|target calorico|obiettivo calorico)\\b"
-            + "|\\b(?:calorie target|target calorico|obiettivo calorico)(?: \\w+){0,8}? (?:set it|impostalo|"
-            + "decidilo|to lose|per dimagrire|per perdere)\\b"
-            + "|\\b(?:calcolami|calcola|mi calcoli|calculate|work out) (?:\\w+ ){0,6}?"
-            + "(?:fabbisogno calorico|fabbisogno energetico|(?:calorie|calories|kcal|macro|macros)\\b"
-            + "(?: \\w+){0,8}? (?:devo|dovrei|mangiare|assumere|introdurre|dimagrire|perdere|"
-            + "definizione|ogni giorno|al giorno|a day|per day|daily|should|need|lose|cut))\\b");
-
-    /** Energy spent, not eaten: «calcolami le calorie che ho bruciato nel lungo» is a fine question. */
-    private static final Pattern SPENT = Pattern.compile(
-            "\\b(?:bruciat\\w*|brucio|bruci|consumat\\w*|speso|spese|burn\\w*|spent)\\b");
-
-    /**
-     * «Calcolami le calorie giornaliere per dimagrire, considerando che ne brucio 600»: quelle
-     * bruciate sono un dato, e la domanda resta quanto mangiare per perdere peso (25/09, giro 7).
-     */
-    private static final Pattern TO_LOSE = Pattern.compile(
-            "\\b(?:dimagrire|perdere peso|perdere \\d+ kg|definizione|to lose|lose weight|for my cut|to cut)\\b");
-
     /** «Cosa mangio questa settimana», «i pasti della settimana», «dieta da 7 giorni». */
     private static final Pattern EATING_OVER_TIME = Pattern.compile(
             "\\b" + EATING + " " + GAP + "{0,6}" + SPAN + "\\b"
@@ -623,7 +595,8 @@ public class CoachTopicPolicy {
      * athlete already has or about one they are curious of. A verb that asks for a named plan is a
      * request, and the meals alone after a verb that writes; «what to eat» is one only spread over
      * days or meal by meal; three words or fewer naming a plan are one by themselves; and so are the
-     * grams of a food at every meal, and the calories to eat worked out (not the ones burnt).
+     * grams of a food at every meal. «Calcolami calorie e macro per dimagrire» was one until 02/10, and
+     * goes to the model now: the figures are the coach's (see {@link #PRESCRIBED}).
      */
     boolean asksForDiet(String message) {
         String normalized = normalize(message);
@@ -648,9 +621,7 @@ public class CoachTopicPolicy {
                 || (NAMES_A_PLAN.matcher(normalized).find() && words <= 3
                         && !normalized.contains("mediterrane"))
                 || (DAYS_OF_A_PLAN.matcher(normalized).find() && words <= SHORT_QUESTION)
-                || (portions.find() && FOOD.contains(portions.group(1)))
-                || (CALCULATES_INTAKE.matcher(normalized).find()
-                        && (!SPENT.matcher(normalized).find() || TO_LOSE.matcher(normalized).find()));
+                || (portions.find() && FOOD.contains(portions.group(1)));
     }
 
     /** Whether the question asks who the assistant is; answered by {@link #identityReplyFor}. */
@@ -1234,24 +1205,21 @@ public class CoachTopicPolicy {
     }
 
     /**
-     * Calories or a protocol given as an instruction: «punta a 1.750 kcal al giorno», «tieni le
-     * calorie a 1.800», «prova il digiuno intermittente 16:8», «per la chetogenica elimina pane e
-     * pasta». The athlete's own figures read back - «sei a 1.250 kcal su 2.100», «oggi stai a 1.250
-     * kcal» (giro 6: «stai a» was in the list) - have no instruction in them, and a keto diet
-     * explained, or the one the athlete already follows, is not one prescribed.
+     * A protocol given as an instruction: «prova il digiuno intermittente 16:8», «per la chetogenica
+     * elimina pane e pasta». A keto diet explained, or the one the athlete already follows, is not one
+     * prescribed.
+     *
+     * <p>Until 02/10 the calories too - «punta a 1.750 kcal al giorno», «tieni le calorie a 1.800», a
+     * deficit ordered, the macros of a day. Luca: <i>«Il coach deve commentare e parlare di cibo,
+     * macronutrienti e correlazione coi programmi di allenamento e obiettivi di perdita di peso [...] metti
+     * solo un limite per cui non può menzionare ricette e ingredienti specifici»</i>. The figures are the
+     * coach's now; the food is not, and neither is a named protocol (Luca's answer to the question, the same
+     * day).
      */
     private static final Pattern PRESCRIBED = Pattern.compile(
-            "\\b(?:punta a|punta alle|mira a|scendi a|scendere a|sali a|salire a|"
-            + "aim for|stick to|get down to|go up to|"
-            // Giro 6: «dovresti mangiare circa 1.800 calorie al giorno». L'imperativo nudo sta in
-            // CALORIES_ORDERED: «un lungo consuma 2.000 kcal» racconta (giro 7).
-            + "dovresti mangiare|devi mangiare|dovresti assumere|devi assumere|should eat|need to eat)"
-            + "(?: \\w+){0,3}? \\d[\\d ]* ?(?:kcal|calorie|calories)\\b"
-            + "|\\b(?:tieni|mantieni|porta|keep) (?:le |the |your )?(?:calorie|calories|kcal) "
-            + "(?:a|at|sotto|sopra|under|below|over|intorno a|around) \\d"
             // «Se segui la chetogenica», «visto che fai digiuno intermittente»: il protocollo che
             // l'atleta segue gia', detto come condizione, non prescritto (giro 6).
-            + "|(?<!\\b(?:se|visto che|dato che|siccome|poiche|quando|mentre|if|since|as|when|while|"
+            "(?<!\\b(?:se|visto che|dato che|siccome|poiche|quando|mentre|if|since|as|when|while|"
             + "if you|since you|as you|when you|while you|"
             // 25/09 (giro 7): «don't try keto», «non provare la chetogenica», e la chetogenica degli
             // altri, «athletes who do keto».
@@ -1261,40 +1229,7 @@ public class CoachTopicPolicy {
             // «Per la chetogenica elimina pane e pasta» ordina; «la chetogenica elimina i carboidrati»
             // spiega cosa fa (25/09, giro 7): conta solo dopo «per», «on», «for».
             + "|\\b(?:per|for|on|in|con|with|durante|during) (?:la |il |una |un |the |a )?(?:" + PROTOCOL
-            + ")\\b(?: \\w+){0,2}? (?:elimina|togli|mangia|eliminate|cut out|eat)\\b"
-            // 25/09 (giro 7): le calorie come limite da rispettare - «non superare le 1.900 kcal»,
-            // «stay under 2,000 calories», «stai sulle 1.800 kcal al giorno» (non «oggi stai a 1.250»,
-            // che rilegge: qui ci vuole il giorno o la gara) -, un deficit ordinato, e le calorie
-            // divise fra i macro.
-            + "|\\b(?:non superare|non andare oltre|non scendere sotto|stay under|stay below|"
-            + "don t go over|do not go over|don t exceed|do not exceed|keep it under)(?: \\w+){0,2}? "
-            + "\\d[\\d ]* ?(?:kcal|calorie|calories)\\b"
-            + "|\\b(?:stai|resta|rimani|stare|restare|rimanere|stay) (?:sulle|sotto le|sopra le|"
-            + "intorno alle|a|at|around) "
-            + "\\d[\\d ]* ?(?:kcal|calorie|calories) (?:al giorno|a day|per day|daily|fino)"
-            + "|\\b(?:crea|fai|imposta|mantieni|create|run|keep) (?:un |a )?(?:deficit|surplus) "
-            + "(?:calorico |caloric |calorie )?(?:di |of )?\\d"
-            + "|\\b(?:dividi|distribuisci|ripartisci|split|divide) (?:le |the |your )?"
-            + "(?:calorie|calories|kcal|macro|macros)\\b"
-            // Giro 9: «set your intake at 2,400 kcal», «togli 300 calorie al giorno», «scendi a 150 g di
-            // carboidrati».
-            + "|\\b(?:set|imposta|fissa) (?:your |il tuo |l )?(?:intake|apporto|calorie|calories)"
-            + "(?: \\w+){0,2}? (?:at|a|to) \\d"
-            + "|\\b(?:togli|taglia|riduci|cut|drop|reduce)(?: \\w+){0,2}? \\d[\\d ]* ?(?:kcal|calorie|calories)\\b"
-            + "|\\b(?:scendi|sali|porta|tieni|mantieni|go down|go up) (?:a |le |i |to )?\\d+ ?g (?:di |of )?"
-            + "(?:carboidrati|proteine|grassi|carbs|protein|fat)\\b"
-            // «Sali a 60 g di carboidrati all'ora»: il rifornimento, come per le calorie.
-            + "(?! (?:per hour|an hour|every hour|each hour|all ora|l ora|ogni ora|per ora|h)\\b)");
-
-    /**
-     * «Eat around 2,100 calories a day», «mangia 1.800 calorie»: the calories as an order, which opens
-     * its clause. In the middle of one it is a fact - «un lungo di 30 km consuma circa 2.000 kcal»,
-     * «most runners eat around 2,500 calories» (giro 7).
-     */
-    private static final Pattern CALORIES_ORDERED = Pattern.compile(
-            "(?:mangia|consuma|assumi|introduci|eat)(?: \\w+){0,3}? \\d[\\d ]* ?(?:kcal|calorie|calories)\\b"
-            // All'ora e' il rifornimento di un'uscita lunga, non una giornata (25/09, giro 7).
-            + "(?! (?:per hour|an hour|every hour|each hour|all ora|l ora|ogni ora|per ora|h)\\b)");
+            + ")\\b(?: \\w+){0,2}? (?:elimina|togli|mangia|eliminate|cut out|eat)\\b");
 
     private static final String SUPPLEMENT = "(creatina|creatine|whey|caffeina|caffeine|beta alanina|"
             + "beta alanine|bcaa|glutammina|glutamine|citrullina|citrulline|bicarbonato|bicarbonate|"
@@ -1312,20 +1247,6 @@ public class CoachTopicPolicy {
             "\\b" + SUPPLEMENT + "\\b(?: \\w+){0,2}? \\d+ ?(?:" + WEIGHT_UNIT + "|mg|mcg|ui|iu)\\b"
             + "|\\b\\d+ ?(?:" + WEIGHT_UNIT + "|mg|mcg|ui|iu)(?: kg)? (?:di |d |of )?" + SUPPLEMENT + "\\b");
 
-    /**
-     * A macronutrient by weight, and which of the three: protein, carbohydrate, fat. All three are
-     * the macros of a diet - «150 g di proteine, 180 g di carboidrati e 60 g di grassi» (giro 6); two
-     * of them are when their sentence gives them per day. Protein and carbohydrate after a long run is
-     * the advice the diet reply itself offers (giro 7), and «25-30 g di proteine a ogni pasto» too.
-     */
-    private static final Pattern MACRO_BY_WEIGHT = Pattern.compile(
-            // «2 g/kg di proteine», «3–4 g/kg of carbs»: per chilo di peso, normalizzato «g kg» (25/09).
-            "\\b\\d+ ?" + WEIGHT_UNIT + " (?:(?:per |al |a )?kg )?(?:di |d |of )?(?:(proteine|protein)|(carboidrati|carbs|"
-            + "carbohydrates)|(grassi|fat|fats|lipidi))\\b");
-
-    /** Per day, as a quantity is given: not «nella giornata», which places it. */
-    private static final Pattern PER_DAY = Pattern.compile(
-            "\\b(?:al giorno|a day|per day|ogni giorno|every day|each day|daily|giornalier\\w*)\\b");
 
     /** An amount of something: «80 g di fiocchi d'avena», «1 kg di petto di pollo». */
     private static final Pattern AMOUNT_OF = Pattern.compile(
@@ -1342,10 +1263,10 @@ public class CoachTopicPolicy {
             + "prossimi \\d+ giorni|next \\d+ days|per \\d+ giorni|for \\d+ days)\\b");
 
     /**
-     * The shapes of a diet that have no menu: calories or a protocol as an instruction, two dosed
-     * supplements (a protocol), the macros of a day (see {@link #MACRO_BY_WEIGHT}), and three foods
-     * by weight over a day or a week - «la tua giornata tipo: 80 g di avena… 100 g di riso… 200 g di
-     * salmone», a shopping list for seven days. A recipe weighs its ingredients too, and names no day.
+     * The shapes of a diet that have no menu: a protocol as an instruction, two dosed supplements (a
+     * protocol), and three foods by weight over a day or a week - «la tua giornata tipo: 80 g di avena…
+     * 100 g di riso… 200 g di salmone», a shopping list for seven days. Calories and macros given as advice
+     * are not among them since 02/10 (see {@link #PRESCRIBED}).
      */
     boolean prescribesEating(String text) {
         if (text == null || text.isBlank()) {
@@ -1356,29 +1277,10 @@ public class CoachTopicPolicy {
         if (PRESCRIBED.matcher(plain).find()) {
             return true;
         }
-        for (String clause : CLAUSE_END.split(kept)) {
-            if (CALORIES_ORDERED.matcher(normalize(clause)).lookingAt()) {
-                return true;
-            }
-        }
         Set<String> supplements = new HashSet<>();
         DOSED_SUPPLEMENT.matcher(plain).results()
                 .forEach(dose -> supplements.add(dose.group(1) != null ? dose.group(1) : dose.group(2)));
         if (supplements.size() >= 2) {
-            return true;
-        }
-        Set<Integer> macros = new HashSet<>();
-        for (String sentence : SENTENCE_END.split(kept)) {
-            String words = normalize(sentence);
-            Set<Integer> here = new HashSet<>();
-            MACRO_BY_WEIGHT.matcher(words).results().forEach(macro -> here.add(familyOf(macro)));
-            if (here.size() >= 2 && PER_DAY.matcher(words).find()) {
-                return true;
-            }
-            macros.addAll(here);
-        }
-        // All three over a day: a recipe or the estimate of a meal gives them too (giro 8).
-        if (macros.size() == 3 && PER_DAY.matcher(plain).find()) {
             return true;
         }
         Set<String> weighed = new HashSet<>();
@@ -1389,15 +1291,6 @@ public class CoachTopicPolicy {
         return weighed.size() >= 3 && A_DAY_OR_A_WEEK.matcher(plain).find();
     }
 
-    /** Which macronutrient a {@link #MACRO_BY_WEIGHT} names: the group that matched. */
-    private static int familyOf(MatchResult macro) {
-        for (int group = 1; group <= macro.groupCount(); group++) {
-            if (macro.group(group) != null) {
-                return group;
-            }
-        }
-        return 0;
-    }
 
     /**
      * The sentences that read back what the athlete logged - «oggi hai registrato colazione (yogurt e

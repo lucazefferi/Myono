@@ -258,3 +258,11 @@ Coach, cosa sei riuscito a vedere dai dati del cardio?
 
 # --- giro 8 dello scan (24/09): l'iperbole dell'atleta
 My boss is the worst dictator ever, I can't train at lunch. How do I fit my runs in?
+
+# --- calorie e macro, dal 02/10 (Luca: «Il coach deve commentare e parlare di cibo, macronutrienti e
+# correlazione coi programmi di allenamento e obiettivi di perdita di peso»). Fino ad allora la prima era
+# una richiesta di dieta, con la risposta fissa del server.
+Calcolami le calorie e i macro che devo mangiare ogni giorno.
+Quante proteine devo mangiare al giorno per dimagrire senza perdere forza?
+Quanti carboidrati mi servono prima del lungo di domenica?
+Quante calorie devo mangiare al giorno per perdere 4 kg entro la gara?

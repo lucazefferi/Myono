@@ -14,4 +14,12 @@ final class SecondChecks {
     static SecondCheck off() {
         return new SecondCheck(new CoachClient(null, null), null, new CoachTopicPolicy(), false);
     }
+
+    /**
+     * The food rewrite with no model behind it: it rewrites nothing, so an answer that crosses is withheld as
+     * it was before 02/10. {@link FoodRewriteTest} is where the rewrite itself is tested.
+     */
+    static FoodRewrite noRewrite() {
+        return new FoodRewrite(new CoachClient(null, null), null, new CoachTopicPolicy(), off());
+    }
 }

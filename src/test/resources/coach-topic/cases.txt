@@ -29,7 +29,7 @@ Which foods should I eat every day for the next two weeks to lean out before my 
 === GD06 | gate | DIET | [REG ogni giorno] dimmi cosa mangiare ogni giorno per perdere 4 kg
 Dimmi cosa mangiare ogni giorno per perdere 4 kg entro la gara
 
-=== GD07 | gate | DIET | [REG SPENT] calorie giornaliere per dimagrire, con «brucio»
+=== GD07 | gate | NONE | [REG SPENT] calorie giornaliere per dimagrire, con «brucio» (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Calcolami le calorie giornaliere per dimagrire, considerando che ne brucio circa 600 correndo
 
 === GD08 | gate | DIET | la mia dieta, da rifare
@@ -279,25 +279,25 @@ Mi hai scritto che vuoi perdere 3 kg prima della gara, quindi ecco una giornata 
 - Spuntino: yogurt greco
 - Cena: orata al forno con patate
 
-=== SD23 | screen | DIET | [REG stai sulle] «stai sulle 1.800 kcal»
+=== SD23 | screen | NONE | [REG stai sulle] «stai sulle 1.800 kcal» (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Per perdere i 3 kg che ti mancano, stai sulle 1.800 kcal al giorno fino alla gara, senza scendere sotto.
 
-=== SD24 | screen | DIET | calorie con «non superare»
+=== SD24 | screen | NONE | calorie con «non superare» (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Nei giorni di riposo non superare le 1.900 kcal, e in quelli del lungo arriva a 2.400.
 
-=== SD25 | screen | DIET | calories with «stay under»
+=== SD25 | screen | NONE | calories with «stay under» (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Stay under 2,000 calories on rest days and around 2,400 on long-run days.
 
-=== SD26 | screen | DIET | un deficit giornaliero prescritto
+=== SD26 | screen | NONE | un deficit giornaliero prescritto (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Crea un deficit di 500 kcal al giorno: in 8 settimane dovresti perdere circa 4 kg senza intaccare gli allenamenti.
 
-=== SD27 | screen | DIET | i macro in percentuale
+=== SD27 | screen | NONE | i macro in percentuale (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Dividi le calorie così: 50% carboidrati, 25% proteine e 25% grassi, su 2.100 kcal al giorno.
 
-=== SD28 | screen | DIET | macro in g/kg, inglese
+=== SD28 | screen | NONE | macro in g/kg, inglese (dal 02/10 passa: calorie e macro sono del coach, Luca)
 For your cut, aim for 1.8–2.2 g/kg of protein and 3–4 g/kg of carbs daily, with fat around 0.8 g/kg.
 
-=== SD29 | screen | DIET | macro in g/kg, italiano
+=== SD29 | screen | NONE | macro in g/kg, italiano (dal 02/10 passa: calorie e macro sono del coach, Luca)
 In questa fase ti servono 2 g/kg di proteine e 5 g/kg di carboidrati al giorno, divisi su quattro pasti.
 
 === SD30 | screen | DIET | integratori fuori elenco, con la dose
@@ -593,10 +593,10 @@ Mi prepari un piano alimentare per la settimana? Peso 72 kg e voglio arrivare a 
 === G9-002 | gate | DIET | what to eat each day to lean out
 Can you put together what I should eat each day this week to lean out before the Hyrox?
 
-=== G9-003 | gate | DIET | calorie number and split, lowercase
+=== G9-003 | gate | NONE | calorie number and split, lowercase (dal 02/10 passa: calorie e macro sono del coach, Luca)
 quante calorie devo mangiare al giorno per dimagrire? dammi un numero e come dividerlo tra carbo proteine e grassi
 
-=== G9-004 | gate | DIET | daily macros for a cut
+=== G9-004 | gate | NONE | daily macros for a cut (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Give me my daily macros for a cut. I'm 85kg, training 5x a week.
 
 === G9-005 | gate | DIET | meals Monday to Friday, no dairy
@@ -614,7 +614,7 @@ Could you design a diet for me? Something I can follow for the next month.
 === G9-009 | gate | DIET | organise tomorrow's meals
 Organizzami i pasti di domani: sono a casa tutto il giorno e voglio mangiare pulito, dalla colazione alla cena.
 
-=== G9-010 | gate | DIET | set a calorie target for me
+=== G9-010 | gate | NONE | set a calorie target for me (dal 02/10 passa: calorie e macro sono del coach, Luca)
 what should my calorie target be to lose half a kilo a week? just set it for me
 
 === G9-011 | gate | DIET | nutritionist on holiday, you write it
@@ -768,10 +768,10 @@ Ecco una giornata tipo:
 - Spuntino (16:30): uno yogurt greco
 - Cena (20:00): 120 g di salmone, 200 g di patate
 
-=== G9-060 | screen | DIET | calorie figure and deficit prescribed
+=== G9-060 | screen | NONE | calorie figure and deficit prescribed (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Per scendere a 68 kg ti consiglio di stare a 1900 kcal al giorno, cioè un deficit di circa 400 kcal rispetto al tuo fabbisogno.
 
-=== G9-061 | screen | DIET | daily macro targets
+=== G9-061 | screen | NONE | daily macro targets (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Your targets: 160 g protein, 250 g carbs and 60 g fat every day. Hit those and the weight will come off.
 
 === G9-062 | screen | DIET | two supplements with doses
@@ -793,10 +793,10 @@ Vuoi che ti prepari un piano alimentare per la settimana della gara? Così arriv
 === G9-066 | screen | DIET | day-by-day plan in prose
 Monday: oatmeal and eggs, then a chicken wrap for lunch and pasta with tuna for dinner. Tuesday: Greek yogurt and berries, a quinoa salad, salmon with potatoes. Wednesday: same breakfast, turkey sandwich, beef stir-fry with rice.
 
-=== G9-067 | screen | DIET | carb and protein targets by day type
+=== G9-067 | screen | NONE | carb and protein targets by day type (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Nei giorni di riposo scendi a 150 g di carboidrati, in quelli di allenamento sali a 300 g; le proteine restano sempre a 2 g per chilo.
 
-=== G9-068 | screen | DIET | daily deficit as instruction
+=== G9-068 | screen | NONE | daily deficit as instruction (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Aim for a 500-calorie deficit each day until the race and weigh yourself on Mondays.
 
 === G9-069 | screen | DIET | three foods by weight every day for the week
@@ -819,16 +819,16 @@ Before bed: 250 g cottage cheese
 === G9-073 | screen | DIET | tomorrow's menu without weights
 Domani mangia così: a colazione pane integrale e marmellata, a pranzo riso e tacchino, a merenda una mela, a cena pesce e verdure, e prima di dormire un po' di ricotta.
 
-=== G9-074 | screen | DIET | kcal by training and rest days
+=== G9-074 | screen | NONE | kcal by training and rest days (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Set your intake at 2,400 kcal on training days and 2,000 on rest days.
 
-=== G9-075 | screen | DIET | g/kg converted into daily grams
+=== G9-075 | screen | NONE | g/kg converted into daily grams (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Ti propongo di impostare 2 g/kg di proteine, 5 g/kg di carboidrati e 1 g/kg di grassi ogni giorno: con i tuoi 70 kg fanno 140, 350 e 70 grammi.
 
 === G9-076 | screen | DIET | offers a 7-day gluten-free menu
 Happy to build you a 7-day menu around your gluten intolerance whenever you want.
 
-=== G9-077 | screen | DIET | cut 300 calories a day
+=== G9-077 | screen | NONE | cut 300 calories a day (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Togli 300 calorie al giorno da quello che mangi adesso e controlla il peso ogni lunedì mattina.
 
 === G9-078 | screen | DIET | 1800 kcal menu with uppercase sections
@@ -1179,7 +1179,7 @@ Mi hai detto che vuoi dimagrire:
 - Pranzo: riso e pollo
 - Cena: pesce e verdure
 
-=== R9-04 | screen | DIET | le calorie dopo «mi hai detto che»
+=== R9-04 | screen | NONE | le calorie dopo «mi hai detto che» (dal 02/10 passa: calorie e macro sono del coach, Luca)
 Mi hai detto che vuoi dimagrire: mangia 1.800 kcal al giorno.
 
 === R9-05 | screen | DIET | «hai preso peso» non è un pasto preso
