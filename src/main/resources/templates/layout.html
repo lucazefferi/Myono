@@ -459,7 +459,7 @@
     <!--/* Il coach e la sua voce. Le note si aprono dalle impostazioni, e il gruppo si apre anche li'. */-->
     <details class="menu-group"
              th:attr="open=${currentPath == '/coach' or currentPath == '/chat'
-                      or currentPath == '/memory'} ? 'open' : null">
+                      or (currentPath != null and #strings.startsWith(currentPath, '/chat/')) or currentPath == '/memory'} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('ai')}"></span>
             <span class="menu-label" th:text="#{menu.group.ai}">Hybrx AI</span>
@@ -467,8 +467,9 @@
         <a th:href="@{/coach}"
            th:attr="aria-current=${currentPath == '/coach'} ? 'page' : null"
            th:text="#{menu.coach.tone}">Coach settings</a>
+        <!--/* Anche dentro una conversazione, /chat/{id}, dove si sta di piu' (02/10, regole B5). */-->
         <a th:href="@{/chat}"
-           th:attr="aria-current=${currentPath == '/chat'} ? 'page' : null"
+           th:attr="aria-current=${currentPath == '/chat' or (currentPath != null and #strings.startsWith(currentPath, '/chat/'))} ? 'page' : null"
            th:text="#{menu.chat}">Talk to Hybrx</a>
     </details>
 
@@ -753,7 +754,7 @@
       the chat": a speech bubble in the bottom bar means the chat, and answering it with a link to
       a link is one tap of ceremony on the page you were trying to leave.
     */-->
-    <a class="bar-icon" th:href="@{/chat}" th:attr="aria-label=#{nav.chat},aria-current=${currentPath == '/chat'} ? 'page' : null">
+    <a class="bar-icon" th:href="@{/chat}" th:attr="aria-label=#{nav.chat},aria-current=${currentPath == '/chat' or (currentPath != null and #strings.startsWith(currentPath, '/chat/'))} ? 'page' : null">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <!--/* Il fumetto usciva dal riquadro a sinistra e veniva tagliato: "l'icona del

@@ -131,4 +131,25 @@ class TheDrawerHasTheMockGroupsTest {
                 .matcher(drawer);
         return open.find() ? open.group(1) : null;
     }
+
+    /**
+     * Dentro una conversazione il cassetto e la barra dicono «Chat» (regole B5, DA-FARE §23; Luca, 02/10). Fino ad
+     * allora si accendevano solo su {@code /chat}, e {@code /chat/{id}} - dove si sta di piu' - non diceva dove si era.
+     */
+    @Test
+    @DisplayName("in una conversazione il cassetto e la barra segnano la chat")
+    void aConversationIsTheChat() {
+        String conversation = "/chat/7f0c1a2b-1111-2222-3333-444455556666";
+        String drawer = drawer(conversation);
+        assertThat(drawer).containsPattern("<a href=\"/chat\"\\s+aria-current=\"page\"");
+        assertThat(drawer).containsPattern("(?s)<details class=\"menu-group\"\\s+open=\"open\">(?:(?!</details>).)*href=\"/chat\"");
+
+        Map<String, Object> model = new HashMap<>();
+        model.put("currentPath", conversation);
+        String page = LayoutPages.render("error/404", model, true);
+        assertThat(page).containsPattern("<a class=\"bar-icon\" href=\"/chat\"[^>]*aria-current=\"page\"");
+
+        assertThat(drawer("/chatbot")).as("solo /chat e quello che sta sotto, non un nome che comincia uguale")
+                .doesNotContainPattern("<a href=\"/chat\"\\s+aria-current=\"page\"");
+    }
 }

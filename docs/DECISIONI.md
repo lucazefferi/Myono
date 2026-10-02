@@ -381,6 +381,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (7) — La landing ha «Accedi» sotto i due bottoni dell'apertura
 - 2026-10-02 (8) — Tre risposte di Luca sulla settimana e sui prompt: la fatta prima, lo sport fuori calendario fuori dalla percentuale, la home senza il minuto in cima
 - 2026-10-02 (9) — Il movimento, le transizioni: la pagina entra dal lato dell'icona, il foglio sale dal fondo
+- 2026-10-02 (10) — La chat: i tre bersagli piccoli nella prova dei 44, e la conversazione accesa nel menu
 
 ### Mobile e integrazioni
 
@@ -25985,4 +25986,24 @@ Misurato nel browser a 390: la pagina parte a 36 punti e arriva al suo posto in 
 a 584 punti. Si spengono con «riduci movimento». Animano solo `transform` e `opacity`. **Non misurato su un
 Android vero**: la regola del movimento lo chiede prima di `main`, e qui non c'è un telefono
 (`TheMotionHasOneVocabularyTest`).
+
+## 2026-10-02 (10) — La chat: i tre bersagli piccoli nella prova dei 44, e la conversazione accesa nel menu
+
+Due voci di DA-FARE §23 (regole B5), chiuse nell'ordine scelto da Luca il 02/10 (*«Movimenti chat e pulizie
+tecniche in ordine»*).
+
+**I tre bersagli.** Erano fuori dalla prova dei 44 punti:
+- «Mostra i messaggi precedenti» e «Sì»/«No» sotto una proposta misuravano già 44 di altezza (251,7×44 e
+  134×44 a 360). Adesso lo tiene la prova, con la cascata;
+- **il collegamento sotto una risposta del coach no**: DA-FARE lo diceva «36 per scelta», ma era una parola
+  sottolineata alta 21,6 punti. Adesso ha un `::after` alto 44, centrato su di lei e largo sei punti in più per
+  lato, la metà dei dodici fra due collegamenti. Il disegno non cambia; col dito risponde anche 11 punti sopra
+  e sotto la parola (`elementFromPoint`, a 360).
+
+`CoachAndChatTakeAFingerTest.theThreeChatTargetsTake44`.
+
+**La conversazione nel menu.** Su `/chat/{id}`, dove si sta di più, né il cassetto né la barra dicevano
+«Chat»: si accendevano solo su `/chat`. Adesso si accendono anche dentro una conversazione: la voce «Chiedi a
+Hybrx», il suo gruppo aperto e l'icona della barra. `/chatbot` resta spento, perché conta `/chat/` con la
+barra (`TheDrawerHasTheMockGroupsTest.aConversationIsTheChat`).
 

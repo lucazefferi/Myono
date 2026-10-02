@@ -56,6 +56,31 @@ class CoachAndChatTakeAFingerTest {
         }
     }
 
+    /**
+     * I tre bersagli della chat che la prova non vedeva (regole B5, DA-FARE §23; Luca, 02/10, «chat» nell'ordine dei
+     * lavori): «Mostra i messaggi precedenti», «Sì»/«No» sotto una proposta, e il collegamento sotto una risposta del
+     * coach. I bottoni erano gia' a 44 (misurati: 251,7×44 e 134×44 a 360); il collegamento era una parola sottolineata
+     * alta 21,6, e prende il dito con un {@code ::after} alto 44 che non cambia il disegno.
+     */
+    @Test
+    @DisplayName("«Mostra i messaggi precedenti», «Sì»/«No» e il collegamento sotto una risposta: alti 44")
+    void theThreeChatTargetsTake44() throws IOException {
+        Cascade css = Cascade.app();
+        List<El> page = Cascade.chain("html", "body", "main.app-shell.chat-shell", "div.chat-page");
+        for (Context context : CONTEXTS) {
+            // Larghi quanto la scritta, e la scritta e' una parola o una frase: conta l'altezza.
+            tall(css, with(with(page, "p.thread-earlier"), "button.btn.btn-secondary.btn-small"), context);
+            List<El> choices = with(with(page, "form.chat-action-choices"), "fieldset");
+            tall(css, with(choices, "button.btn.btn-primary.btn-small"), context);
+            tall(css, with(choices, "button.btn.btn-secondary.btn-small"), context);
+
+            List<El> link = with(with(with(page, "div.bubble.bubble-coach"), "p.bubble-links"), "a.bubble-link");
+            assertThat(css.winner(link, "position", context).value()).as("il collegamento tiene il suo ::after").isEqualTo("relative");
+            assertThat(css.winner(link, "position", context, "::after").value()).isEqualTo("absolute");
+            assertThat(Cascade.px(css.winner(link, "height", context, "::after"))).as("alto 44").isGreaterThanOrEqualTo(44);
+        }
+    }
+
     @Test
     @DisplayName("sulle note il «?» sta accanto al `+`, non sopra, e il titolo lascia il posto a tutti e due")
     void theTwoSignsDoNotOverlap() throws IOException {
@@ -106,6 +131,11 @@ class CoachAndChatTakeAFingerTest {
             Integer cap = Cascade.px(css.winner(el, most, context));
             assertThat(cap == null || cap >= 44).as("%s: %s %s", name, most, cap).isTrue();
         }
+    }
+
+    private static void tall(Cascade css, List<El> el, Context context) {
+        int height = Math.max(size(css, el, "height", context), size(css, el, "min-height", context));
+        assertThat(height).as("%s %s: alto 44", el.get(el.size() - 1), context).isGreaterThanOrEqualTo(44);
     }
 
     private static int size(Cascade css, List<El> el, String property, Context context) {

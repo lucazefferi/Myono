@@ -4957,6 +4957,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   border-top: 1px solid var(--line-soft);
 }
 .bubble-link {
+  position: relative;
   display: inline;
   color: var(--accent-text);
   font: inherit;
@@ -4970,6 +4971,18 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 }
 /* The accent to read, not the bare one: with volt in the light theme the bare accent is yellow on white,
    and the link vanished under the pointer (verifiche del taglio 7, 27/09). */
+/* Il dito, non il disegno (02/10, regole B5): la parola e' alta 21,6, e il bersaglio e' un ::after alto 44 centrato su
+   di lei (la regola sopra le da' position: relative), largo sei punti in piu' per lato - la meta' dei dodici fra due
+   collegamenti, cosi' due bersagli non si toccano. */
+.bubble-link::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
 .bubble-link:hover {
   text-decoration-color: currentColor;
 }

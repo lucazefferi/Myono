@@ -1875,11 +1875,6 @@ fa». Le correzioni sono in DECISIONI 2026-09-26 (12) e (13), «Dopo le verifich
 - **«È tornato» sulle note chiuse è alto circa 30 punti** (un `link-button`): nessuna versione dell'app ha mai
   chiuso una nota (S-100, aperta), quindi la sezione «Non più vere» oggi non compare. *Se non si fa:* se S-100
   decide che il coach chiude le note, il comando è sotto i 44.
-- **Il menu segna «Chiedi a Hybrx» solo su `/chat`**, non su `/chat/{id}`, dove si sta di più (critica della
-  pagina; regole B5). *Se non si fa:* dentro una conversazione il menu non dice dove si è.
-- **Tre bersagli della chat non sono nella prova dei 44** (regole B5): il collegamento sotto una risposta
-  (`.bubble-link`, 36 per scelta, scritto nel foglio di stile), «Sì»/«No» e «Mostra i messaggi precedenti».
-  *Se non si fa:* se uno scende sotto i 44 nessuna prova lo dice.
 - **A 90 giorni i punti del grafico del check-up sono 450 fermate di tabulazione** (regole B5; T7-D4 non lo
   dice). *Se non si fa:* con la tastiera per arrivare alla carta dopo si passa per ogni punto.
 - **Due titoli e le note del mock non scritti fra le differenze** (browser): la pagina dice «Check-up giornaliero» e
