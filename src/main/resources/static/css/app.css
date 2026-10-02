@@ -8239,6 +8239,11 @@ input, select, textarea { color-scheme: inherit; }
    dodici del `gap` stanno tutti a sinistra e i sedici del rientro (piu' il filo) tutti a destra: 2 x 2,5 + 12 = 17 = 16 + 1.
    Misurato nel browser: 57,1 dal bordo e dalla scritta a 390, 42,1 a 360, per lato. */
 .nutrition-ring { position: relative; flex: 0 0 56px; width: 56px; height: 56px; margin-inline: auto; translate: 2.5px 0; }
+/* Con le calorie dell'allenamento la testata e' divisa in due, e la meta' sinistra e' stretta: il «/ 2300» accanto al numero
+   grande arriva sotto all'anello, e centrato in altezza l'anello ci stava sopra (Luca, 02/10, cerchiato: «Sistema questo
+   anello che tocca i numeri, alzalo un po'»). Misurato a 360 e 390: il fondo dell'anello scendeva 14 punti dentro la riga
+   del bersaglio. In alto, alla riga del titolo, e otto punti piu' su: il fondo resta sopra il numero. */
+.nutrition-head-split .nutrition-ring { align-self: flex-start; translate: 2.5px -8px; }
 .nutrition-ring svg { display: block; width: 100%; height: 100%; rotate: -90deg; }
 .nutrition-ring circle { fill: none; stroke-width: 5; }
 .nutrition-ring-track { stroke: var(--field); }
