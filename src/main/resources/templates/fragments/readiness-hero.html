@@ -398,6 +398,10 @@
     */-->
     <div class="tiles" th:classappend="${(todaySteps != null or lastNight != null) ? 'tiles-with-pair' : ''} + ${(summary.hasData() and summary.weekPercent() != null) ? ' tiles-twin' : ''}">
         <th:block th:if="${summary.hasData()}">
+            <!--/* La festa della settimana completata: il programma della settimana fatto tutto, una volta per settimana. */-->
+            <th:block th:if="${summary.weekPercent() != null and summary.isAgainstPlan() and summary.weekPercent() >= 100}">
+                <span th:replace="~{fragments/fest :: mark('settimana', 'settimana-' + ${today.minusDays(today.getDayOfWeek().getValue() - 1)}, null, null)}"></span>
+            </th:block>
             <div class="tile tile-wide tile-photo tile-week" data-when-seen th:if="${summary.weekPercent() != null}"
                  th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
                 <details class="explain tile-explain">

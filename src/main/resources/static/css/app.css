@@ -3200,6 +3200,85 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   .history-pb.is-visible > .ico { animation: none; }
   .history-pb.is-visible::before { content: none; }
 }
+/* LE FESTE (Luca, 02/10, il quinto gruppo dei mock): sopra a tutto e senza prendere il dito, un anello dell'accento che si
+   allarga, coriandoli nei due colori della tavolozza, e al centro il disco pieno con la frase, che arriva con lo scatto e se
+   ne va. Le crea app.js («Le feste») e le toglie dopo 1,9 secondi. Solo transform e opacity. Disegno provvisorio: le feste
+   vere saranno Lottie su misura. */
+.fest-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.fest-overlay > * { grid-area: 1 / 1; }
+.fest-ring {
+  width: 120px;
+  height: 120px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  animation: fest-ring 900ms var(--ease-exit) both;
+}
+.fest-bit {
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: fest-bit 1300ms cubic-bezier(.2, .7, .3, 1) both;
+}
+.fest-bit.is-second { background: var(--accent-2); }
+/* Dove va ognuno: il primo figlio e' l'anello, i sedici dopo i coriandoli, a raggiera e un poco verso l'alto. */
+.fest-bit:nth-child(2) { --dx: 122px; --dy: -46px; --rot: -221deg; }
+.fest-bit:nth-child(3) { --dx: 148px; --dy: 0px; --rot: 104deg; }
+.fest-bit:nth-child(4) { --dx: 126px; --dy: 92px; --rot: -51deg; }
+.fest-bit:nth-child(5) { --dx: 73px; --dy: 85px; --rot: -199deg; }
+.fest-bit:nth-child(6) { --dx: 12px; --dy: 114px; --rot: -210deg; }
+.fest-bit:nth-child(7) { --dx: -57px; --dy: 66px; --rot: -42deg; }
+.fest-bit:nth-child(8) { --dx: -115px; --dy: 66px; --rot: -207deg; }
+.fest-bit:nth-child(9) { --dx: -132px; --dy: 11px; --rot: -44deg; }
+.fest-bit:nth-child(10) { --dx: -177px; --dy: -16px; --rot: 26deg; }
+.fest-bit:nth-child(11) { --dx: -143px; --dy: -95px; --rot: 45deg; }
+.fest-bit:nth-child(12) { --dx: -114px; --dy: -158px; --rot: -165deg; }
+.fest-bit:nth-child(13) { --dx: -58px; --dy: -190px; --rot: 111deg; }
+.fest-bit:nth-child(14) { --dx: -20px; --dy: -206px; --rot: -209deg; }
+.fest-bit:nth-child(15) { --dx: 62px; --dy: -176px; --rot: 167deg; }
+.fest-bit:nth-child(16) { --dx: 112px; --dy: -135px; --rot: 194deg; }
+.fest-bit:nth-child(17) { --dx: 118px; --dy: -95px; --rot: -86deg; }
+.fest-hero {
+  max-width: min(78vw, 300px);
+  padding: 22px 26px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--cond);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-align: center;
+  text-transform: uppercase;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 22%, transparent), 0 18px 48px rgba(0, 0, 0, .45);
+  animation: fest-hero 1900ms var(--ease-snap) both;
+}
+@keyframes fest-ring {
+  from { opacity: .9; transform: scale(.3); }
+  to { opacity: 0; transform: scale(2.6); }
+}
+@keyframes fest-bit {
+  from { opacity: 1; transform: translate(0, 0) rotate(0); }
+  80% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+}
+@keyframes fest-hero {
+  0% { opacity: 0; transform: scale(.4); }
+  22% { opacity: 1; transform: scale(1.06); }
+  32% { transform: none; }
+  82% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fest-overlay { display: none; }
+}
 /* LA SPUNTA SCATTA (Luca, 02/10, le micro-interazioni dei mock «Hybrx in movimento»): appena spuntata il segno arriva con lo
    scatto del sistema e un anello nell'accento si allarga e sparisce. La carta la ridisegna il server a ogni spunta, quindi la
    classe la mette app.js sulla spunta appena arrivata, e solo se e' accesa: togliere una spunta non fa festa. Sul segno e

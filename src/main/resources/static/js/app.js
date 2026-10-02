@@ -6289,6 +6289,83 @@ window.hybrxPagina = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * Le feste (Luca, 02/10, il quinto gruppo dei mock «Hybrx in movimento»).
+ *
+ * Quattro occasioni - allenamento chiuso, record battuto, settimana completata, gara fatta - e ognuna una volta per
+ * evento: la pagina che sa che e' successo scrive un segno (fragments/fest :: mark) con una chiave, e qui la festa parte
+ * solo se quella chiave non e' gia' stata festeggiata su questo telefono (localStorage). Un evento troppo vecchio
+ * (data-fest-since + data-fest-within) si segna senza festa. Una festa per pagina, anche se i segni sono due.
+ *
+ * Il disegno e' in CSS, quello del mock: un anello che si allarga, il disco dell'accento con la frase, e coriandoli nei
+ * due colori della tavolozza. Le feste vere saranno animazioni Lottie su misura (2026-10-02 (5)), e aspettano i disegni:
+ * quando arrivano cambia solo `disegna`. Con «riduci movimento» niente festa, ma l'evento si segna lo stesso.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var DURATA = 1900;
+
+  function chiave(segno) {
+    return 'hybrxFest:' + segno.getAttribute('data-fest-key');
+  }
+  function festeggiato(segno) {
+    try { return localStorage.getItem(chiave(segno)) === '1'; } catch (e) { return true; }
+  }
+  function segna(segno) {
+    try { localStorage.setItem(chiave(segno), '1'); } catch (e) { /* senza memoria non si festeggia: vedi festeggiato */ }
+  }
+  function vecchio(segno) {
+    var da = Number(segno.getAttribute('data-fest-since'));
+    var entro = Number(segno.getAttribute('data-fest-within'));
+    return da > 0 && entro > 0 && Date.now() - da > entro;
+  }
+
+  function disegna(segno) {
+    var festa = document.createElement('div');
+    festa.className = 'fest-overlay';
+    festa.setAttribute('aria-hidden', 'true');
+    var anello = document.createElement('span');
+    anello.className = 'fest-ring';
+    festa.appendChild(anello);
+    // Sedici coriandoli: la direzione di ognuno la scrive il foglio di stile (.fest-bit:nth-child), perche' uno stile
+    // scritto da qui sarebbe uno stile in linea, e la regola della casa e' di non scriverne.
+    for (var i = 0; i < 16; i++) {
+      var pezzo = document.createElement('span');
+      pezzo.className = 'fest-bit' + (i % 2 ? ' is-second' : '');
+      festa.appendChild(pezzo);
+    }
+    var eroe = document.createElement('span');
+    eroe.className = 'fest-hero';
+    eroe.textContent = segno.getAttribute('data-fest-label') || '';
+    festa.appendChild(eroe);
+    document.body.appendChild(festa);
+    window.setTimeout(function () { festa.remove(); }, DURATA);
+    // Chi legge con lo schermo sente la frase, una volta.
+    var voce = document.createElement('p');
+    voce.className = 'sr-only';
+    voce.setAttribute('role', 'status');
+    voce.textContent = eroe.textContent;
+    document.body.appendChild(voce);
+    window.setTimeout(function () { voce.remove(); }, DURATA + 1000);
+  }
+
+  function inizia(radice) {
+    var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fatta = false;
+    (radice || document).querySelectorAll('[data-fest]').forEach(function (segno) {
+      if (festeggiato(segno)) return;
+      segna(segno);
+      if (fatta || lento || vecchio(segno)) return;
+      fatta = true;
+      disegna(segno);
+    });
+  }
+
+  inizia(document);
+  window.hybrxPagina.quando(inizia);
+})();
+
+/* ---------------------------------------------------------------------------
  * La spunta di una serie scatta (Luca, 02/10, le micro-interazioni dei mock «Hybrx in movimento»).
  *
  * Il server ridisegna la carta dell'esercizio a ogni spunta, quindi la spunta che si vede dopo e' un elemento nuovo: si ricorda

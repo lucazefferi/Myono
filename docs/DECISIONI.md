@@ -386,6 +386,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (12) — Due rifiniture: la riga del trascinamento sulla cartolina e il bagliore sotto la campana
 - 2026-10-02 (13) — Il movimento, le micro-interazioni: la spunta della serie scatta, il salva ha la luce mentre salva
 - 2026-10-02 (14) — Il movimento, i dati: la settimana si riempie giorno per giorno, il record si accende
+- 2026-10-02 (15) — Il movimento, le feste: allenamento chiuso, record, settimana completata, gara fatta
 
 ### Mobile e integrazioni
 
@@ -26088,4 +26089,34 @@ Usa il meccanismo che c'era già (`data-when-seen` → `is-visible`). Lo stato s
 senza script, o con una striscia già vista, è tutto fermo e pieno. Visti fermando le animazioni a istanti
 precisi: la settimana sulla Home vera; il record su una riga dello storico con il segno inserito a mano, perché
 l'utente di prova non ha record (`TheMotionHasOneVocabularyTest.theFiguresArriveOnce`).
+
+## 2026-10-02 (15) — Il movimento, le feste: allenamento chiuso, record, settimana completata, gara fatta
+
+L'ultimo gruppo dei mock «Hybrx in movimento» (Luca, 02/10: *«Fai queste»*).
+
+**Quando scatta.** Ogni pagina che sa che una delle quattro cose è appena successa scrive un segno
+(`fragments/fest :: mark`), con una chiave per evento:
+
+| Occasione | Dove | Quando | Freschezza |
+|---|---|---|---|
+| allenamento chiuso | il riepilogo dell'allenamento in palestra | l'allenamento è finito | finito da meno di 6 ore |
+| record battuto | la pagina dell'attività | l'attività è un record | dei 3 giorni prima |
+| settimana completata | la Home, accanto a «Questa settimana» | il programma della settimana è al 100% o più | la settimana in corso |
+| gara fatta | lo storico delle gare | il risultato è scritto | una gara dei 14 giorni prima |
+
+La freschezza c'è perché una cosa vecchia aperta per la prima volta, un allenamento di marzo guardato oggi, non
+deve fare festa.
+
+**Una volta per evento.** `app.js` («Le feste») fa la festa solo se quella chiave non è già stata festeggiata su
+questo telefono (`localStorage`), e una sola festa per pagina. Un evento vecchio, o con «riduci movimento», si
+segna senza festa. **Su un altro telefono la stessa festa torna una volta**: la memoria è del browser, non del
+server. Tenerla sul server vorrebbe dire una tabella e una scrittura a ogni festa, per un caso raro.
+
+**Il disegno è provvisorio**, quello del mock in CSS: un anello dell'accento che si allarga, sedici coriandoli
+nei due colori della tavolozza, e al centro il disco pieno con la frase («Allenamento chiuso!», «Nuovo record!»,
+«Settimana completata!», «Gara fatta!»), che arriva con lo scatto e se ne va. Dura 1,9 secondi, non prende il
+dito, e chi legge con lo schermo sente la frase. **Le feste vere saranno Lottie su misura** (2026-10-02 (5)), e
+aspettano i disegni: chi li fa non è deciso. Quando arrivano, cambia solo la funzione che disegna.
+
+Vista sulla Home vera con un segno aggiunto alla risposta nel browser di prova (`TheFestsHappenOnceTest`).
 

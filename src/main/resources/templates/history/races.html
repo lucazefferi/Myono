@@ -61,6 +61,11 @@
                 th:with="foglio='race-' + ${race.id()},
                          done=${results != null} ? ${results.get(race.id())} : null,
                          apre=${openSheet == 'race-' + race.id()}">
+                <!--/* La festa della gara fatta: il risultato scritto, una gara degli ultimi quattordici giorni, una volta
+                     per gara (fragments/fest). */-->
+                <th:block th:if="${done != null and done.saysAnything() and race.days() <= 14}">
+                    <span th:replace="~{fragments/fest :: mark('gara', 'gara-' + ${race.id()}, null, null)}"></span>
+                </th:block>
 
                 <!--/* Un collegamento e non un bottone (taglio 8, D3): con lo script apre il foglio qui
                      (data-sheet-open), senza porta a ?risultato=, e il server lo manda aperto. Era un
