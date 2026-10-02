@@ -164,7 +164,7 @@ public class NutritionService {
      *
      * @param text   what the athlete typed, such as "60g orzo, 150g pollo"; may be blank with photos
      * @param photos the plate, never stored — read on this request and gone when it ends
-     * @return whether it was logged, and the coach's sentence about the meal when there is one
+     * @return whether it was logged, or why not
      */
     public MealLogged log(UUID userId, String text, List<UploadedImage> photos) {
         if (countToday(userId) >= MAX_ENTRIES_PER_DAY) {
@@ -180,12 +180,9 @@ public class NutritionService {
         if (known != null) {
             store(userId, new MealEstimate(known.getDescription(), known.getKcal(),
                     known.getCarbsG(), known.getProteinG(), known.getFatG(),
-                    null, null), key, known.getSource(), true);
+                    null), key, known.getSource(), true);
             log.info("Nutrition entry reused for user {}, no interaction spent", userId);
-            // No opinion with it: nothing was asked of a model, so there is nothing new to say. The
-            // alternative - a second call purely to comment on a meal we already knew the figures
-            // for - would undo the saving this whole branch exists for.
-            return MealLogged.of(null);
+            return MealLogged.ok();
         }
 
         // Outside any transaction: this is an HTTP call to a model and takes seconds.
@@ -198,7 +195,7 @@ public class NutritionService {
         NutritionSource source = photos == null || photos.isEmpty()
                 ? NutritionSource.TEXT : NutritionSource.PHOTO;
         store(userId, estimate, key, source, false);
-        return MealLogged.of(estimate.advice());
+        return MealLogged.ok();
     }
 
     /**
@@ -261,16 +258,16 @@ public class NutritionService {
      * the estimate is an HTTP call taking seconds, and a database connection held open across it is
      * one another athlete cannot have. The write at the end takes its own.
      *
-     * @return the coach's sentence about the corrected meal when a model was asked, or an error key
+     * @return whether the correction went in, or an error key
      */
     public MealLogged correct(UUID userId, UUID entryId, MealCorrectionForm form) {
         NutritionEntry entry = entries.findByIdAndUserId(entryId, userId).orElse(null);
         if (entry == null) {
-            return MealLogged.of(null);
+            return MealLogged.ok();
         }
         String text = form.cleanDescription(entry.getDescription());
         if (text.equals(entry.getDescription())) {
-            return MealLogged.of(null);
+            return MealLogged.ok();
         }
 
         // The athlete's own answer for these words, if they have one already. Same rule and same
@@ -281,10 +278,10 @@ public class NutritionService {
         if (known != null) {
             rewrite(userId, entryId, key, new MealEstimate(known.getDescription(), known.getKcal(),
                     known.getCarbsG(), known.getProteinG(), known.getFatG(),
-                    null, null), known.getSource(), true);
+                    null), known.getSource(), true);
             log.info("Nutrition entry corrected for user {} from a known meal, nothing spent",
                     userId);
-            return MealLogged.of(null);
+            return MealLogged.ok();
         }
 
         // Outside any transaction: this is an HTTP call to a model and takes seconds.
@@ -297,7 +294,7 @@ public class NutritionService {
         }
         rewrite(userId, entryId, key, estimate, NutritionSource.TEXT, false);
         log.info("Nutrition entry corrected and re-estimated for user {}", userId);
-        return MealLogged.of(estimate.advice());
+        return MealLogged.ok();
     }
 
     /**

@@ -264,7 +264,7 @@
              foglio di stile quando non ha niente dentro. */-->
         <div class="nutrition-actions">
         <details class="meal-log" id="pasto" th:if="${mealFold}"
-                 th:attr="open=${openSheet == 'pasto' or nutritionAdvice != null} ? 'open' : null">
+                 th:attr="open=${openSheet == 'pasto'} ? 'open' : null">
             <summary>
                 <!--/* Empty on purpose: the + is drawn by the stylesheet with the bars of the house, and it
                      becomes a − when the fold is open. */-->
@@ -272,12 +272,6 @@
                 <span th:text="#{nutrition.log.heading}">Log a meal</span>
             </summary>
             <th:block th:replace="~{fragments/nutrition-card :: mealForm(true)}"></th:block>
-            <!--/* What the coach made of the meal just logged: on the swap that logged it, or in the flash of
-                 the redirect, and gone at the next load. Under the form, where the athlete is looking when
-                 the wait ends. */-->
-            <p class="meal-advice" data-arrive-here th:if="${nutritionAdvice}" th:text="${nutritionAdvice}">
-                Good plate: high in protein, low in fat.
-            </p>
         </details>
 
         <!--/*
@@ -713,17 +707,12 @@
           no macros on them, whatever the mock drew), the calories on the right, and the X beside the link.
           The row opens its correction sheet.
 
-          The coach's sentence about the meal just logged sits above the list on /diet, where the athlete looks
-          after the sheet closes, and the page brings it into view after the swap (app.js, data-arrive-here on
-          #nutrition); on the home it is in the meal's fold, at the foot of the figures. It is not stored: it is
-          about the plate in front of them, for as long as they look.
+          No sentence of the coach about the meal just logged, since 02/10: it was written by the model at every
+          meal (Luca: «Elimina questo commento automatico che parte a ogni caricamento di un pasto»). A comment
+          is asked with «Come sto andando finora?», and counts as one interaction.
         */-->
         <div class="nutrition-meals" id="pasti">
             <h3 class="nutrition-meals-h" th:text="#{nutrition.meals.heading}">Today's meals</h3>
-            <p class="meal-advice" data-arrive-here th:if="${nutritionAdvice != null and !mealFold}"
-               th:text="${nutritionAdvice}">
-                Good plate: high in protein, low in fat.
-            </p>
             <div class="meal-card" th:unless="${nutrition.isEmpty()}">
                 <ul class="record-list meal-list">
                     <th:block th:with="entry=${nutrition.newestEntry()}">

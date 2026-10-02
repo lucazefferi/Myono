@@ -263,6 +263,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-30 (11) — Gli orari: una griglia per settimana, le settimane salvate cerchiate di bianco e che si aprono con i loro blocchi
 - 2026-09-30 (12) — Le ore della griglia stanno sulle linee fra i blocchi
 - 2026-09-30 (13) — «Programmazione» nel menu, il bordo e il segno del tocco sulla griglia, e l'onda che il telefono teneva in cache
+- 2026-10-02 — Nessun commento del coach dopo un pasto registrato: costava a ogni pasto, e c'è già il bottone
 
 ### Interfaccia e marchio
 
@@ -25684,3 +25685,40 @@ tolta: il parser dei template in cima al profilo veniva da devtools, che in loca
 ritorno al punto di scorrimento e i fogli aperti da un'ancora: è una scelta da provare a parte. Gli altri `:has()` del foglio di stile
 con la stessa forma (lo stile di vita, il tono del coach, il mese dell'agenda) stanno su pagine senza animazioni d'arrivo e non sono
 stati toccati. La produzione non è raggiungibile da qui: i tempi veri su Railway non li ho misurati.
+
+## 2026-10-02 — Nessun commento del coach dopo un pasto registrato: costava a ogni pasto, e c'è già il bottone
+
+Luca, 02/10, con la cattura di «Piatto ricco di carboidrati, ideale per energia. Aggiungi una fonte proteica per un
+pasto bilanciato» sotto «Registra un pasto»: *«Elimina questo commento automatico che parte a ogni caricamento di un
+pasto, conta sempre come un interazione per i piani vari piani ma dovrebbe costare meno a noi in token. Se utente
+vuole un commento clicca il bottone "come sto andando" che vale come una ulteriore interazione»*.
+
+**Cosa costava.** Il commento lo aveva chiesto Davide (*un'opinione dopo ogni caricamento*), e viaggiava sulla stessa
+risposta delle cifre: «non costa niente in più» diceva il codice, ed era vero per le interazioni dell'atleta, non per
+noi. A ogni pasto stimato dal modello pagavamo tre cose: le istruzioni del commento nel prompt (circa 900 caratteri,
+~230 token in entrata), la frase stessa (~60 token in uscita, con il tetto della risposta alzato da 400 a 600 per
+farcela stare) e soprattutto **il secondo controllo**, una chiamata in più al modello per rileggere la frase prima
+dell'atleta: le sue istruzioni e il confine sulla salute sono circa 5.200 caratteri, ~1.300 token in entrata. I conti
+sono dai caratteri dei prompt (circa quattro per token), non da una fattura.
+
+**Cosa cambia.** La stima chiede solo le cifre e la descrizione (`MealEstimateService`: niente `"advice"` negli esempi,
+una regola che dice di non commentare, tetto della risposta di nuovo a 400), e non c'è più niente da mandare al secondo
+controllo. Con la frase se ne vanno il campo in `MealEstimate` e `MealLogged`, l'attributo `nutritionAdvice` del
+controller, i due posti nella scheda del cibo (la piega del pasto sulla home, sopra ai pasti su `/diet`), le regole
+`.meal-advice` del foglio di stile e la variante del secondo controllo che riceveva «che cos'è il testo»
+(`SecondCheck.passes` a quattro argomenti e `WHAT_THE_ADVICE_IS`), che serviva solo a lei. Per l'atleta: il pasto
+registrato continua a contare come un'interazione; un pasto riuscito dalla home chiude la piega e torna sul monitor
+(`#nutrition`), dove le cifre sono cambiate. Su `/diet` si torna ai pasti come prima. Il riquadro «Hybrx dice» del cibo
+non cambia: si scrive una volta al giorno, non a ogni pasto, e «Come sto andando finora?» resta il modo di chiedere un
+parere, al costo di un'interazione.
+
+Senza script vale lo stesso: un pasto riuscito dalla home tornava alla piega aperta con la frase nel flash, ora torna
+al monitor. `AMealIsCountedNotCommentedTest` (era `MealAdviceTest`) chiede che il prompt non
+nomini `"advice"`, che una risposta che lo porta ancora registri il pasto e lo butti, e il tetto a 400;
+`TheMealLogIsInTheMonitorTest` e `TheHomeRendersWholeTest` che la piega resti chiusa e nessuna frase arrivi, nemmeno da
+un flash rimasto da prima del deploy.
+
+**Non fatto, apposta.** La riga «un commento a un pasto che ha registrato» resta fra le cose che il secondo controllo
+lascia passare (`SecondCheck.INSTRUCTIONS`, la regola di Davide §13.12): la chat e il riquadro del cibo possono ancora
+commentare un pasto quando l'atleta lo chiede. E la frase che spiega il costo sotto «Registra un pasto» («Ogni pasto
+registrato usa una interazione AI…») resta com'è: è ancora vera.

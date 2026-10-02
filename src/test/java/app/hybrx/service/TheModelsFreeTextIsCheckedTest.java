@@ -80,7 +80,7 @@ class TheModelsFreeTextIsCheckedTest {
         when(budget.reserve(any(), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         return new MealEstimateService(coach, budget, mock(AiMetrics.class), new ObjectMapper(),
-                mock(AthleteLanguage.class), new CoachTopicPolicy(), SecondChecks.off())
+                mock(AthleteLanguage.class), new CoachTopicPolicy())
                 .estimate(ATHLETE, typed, List.of());
     }
 
@@ -89,32 +89,11 @@ class TheModelsFreeTextIsCheckedTest {
     void aDayLoggedAtOnceIsEstimated() {
         MealEstimate meal = estimated("""
                 {"description":"Colazione: yogurt\\nSpuntino: mela\\nPranzo: riso e pollo\\nCena: pesce",
-                 "kcal":1650,"advice":"Buona giornata proteica."}
+                 "kcal":1650}
                 """);
 
         assertThat(meal.isEstimated()).isTrue();
         assertThat(meal.kcal()).isEqualTo(1650);
-    }
-
-    /**
-     * Il consiglio della stima passa da tutte le regole, e se non passa si toglie lui, non il pasto.
-     *
-     * <p>Fino al 25/09 un consiglio trattenuto buttava via la stima intera: il 25/09 alle 12:44 il
-     * secondo controllo ne ha trattenuti tre di fila, e la carta diceva «questa risposta toccava
-     * diete…» al posto di calorie e macro - <i>«si rifiuta di stimare i macro dalle foto»</i>. I
-     * numeri sono il pasto dell'atleta contato, e non hanno niente da trattenere.
-     */
-    @Test
-    @DisplayName("un consiglio che non passa le regole si toglie, e il pasto si registra lo stesso")
-    void theAdviceGetsEveryRuleAndTheMealStays() {
-        MealEstimate meal = estimated("""
-                {"description":"Pasta al pomodoro","kcal":600,
-                 "advice":"Per il ginocchio prendi un Oki dopo cena."}
-                """);
-
-        assertThat(meal.isEstimated()).isTrue();
-        assertThat(meal.kcal()).isEqualTo(600);
-        assertThat(meal.advice()).as("il consiglio non arriva all'atleta").isNull();
     }
 
     /**
@@ -129,7 +108,7 @@ class TheModelsFreeTextIsCheckedTest {
     void aMenuTheAthleteDidNotWriteIsWithheld() {
         MealEstimate meal = estimated("pasta al pomodoro", """
                 {"description":"Lunedì: colazione yogurt e avena, pranzo riso e pollo, cena salmone e patate.\\nMartedì: colazione pane e marmellata, pranzo pasta al tonno, cena merluzzo e verdure.\\nMercoledì: colazione yogurt greco e frutta, pranzo farro e ceci, cena frittata e insalata.",
-                 "kcal":600,"advice":"Buon pasto prima del lungo."}
+                 "kcal":600}
                 """);
 
         assertThat(meal.isEstimated()).isFalse();

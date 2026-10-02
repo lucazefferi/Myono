@@ -8524,21 +8524,6 @@ input, select, textarea { color-scheme: inherit; }
 /* What logging costs, under the input that spends it. Small and grey: it is a standing fact about
    the control above, not a warning about what just happened. */
 .nutrition-cost { margin: 6px 0 0; font-size: 12px; line-height: 1.45; }
-/*
-  The coach's sentence about the meal just logged. Shown once, on the swap that logged it, and never
-  again - which is why it is styled as something that arrived rather than as part of the card: a left
-  rule in the accent, the same shape as the coach's boxes elsewhere.
-*/
-.meal-advice {
-  margin: 10px 0 0;
-  padding: 8px 10px;
-  border-left: 2px solid var(--accent-text);
-  border-radius: 0 8px 8px 0;
-  background: var(--field);
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--txt);
-}
 .box-ask-cost {
   display: block;
   margin-top: 10px;
@@ -16068,7 +16053,6 @@ input.weight-sheet-field {
   line-height: 1.25;
   font-weight: 700;
 }
-.nutrition-meals .meal-advice { margin: 0 0 12px; }
 .meal-card { margin-left: -12px; margin-right: -12px; }
 .meal-card .meal-more > summary { padding: 0 12px; }
 .nutrition-meals-empty { margin: 0; }
@@ -16160,7 +16144,6 @@ input.weight-sheet-field {
    fianco da quattro dei bottoni della riga. */
 .meal-log-body { padding: 2px 0 8px; }
 .meal-log .meal-analyse { margin: 12px 0 0; }
-.meal-log .meal-advice { margin: 4px 0 10px; }
 /* L'invio: tondo, 44, come quello della chat. La materia - la faccia bombata, il taglio, il fianco - e il
    pieno nell'accento vengono dalla regola comune dei bottoni (button[class], button.meal-send). */
 .meal-send {

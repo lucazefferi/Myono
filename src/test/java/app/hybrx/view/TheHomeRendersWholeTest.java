@@ -334,7 +334,7 @@ class TheHomeRendersWholeTest {
     void aRefusedMealFromTheHomeComesBackInItsSheet() throws Exception {
         when(nutrition.isEstimateAvailable()).thenReturn(true);
         when(nutrition.log(eq(ATHLETE), any(), any())).thenReturn(
-                new app.hybrx.dto.MealLogged("nutrition.error.unreadable", null));
+                app.hybrx.dto.MealLogged.failed("nutrition.error.unreadable"));
         org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap redirect =
                 new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap();
 
@@ -354,16 +354,20 @@ class TheHomeRendersWholeTest {
                 .isNotEmpty().doesNotContain("alert alert-error");
     }
 
+    /**
+     * Niente frase del coach sotto a un pasto appena registrato, dal 02/10: la scriveva il modello a ogni pasto, e
+     * Luca l'ha tolta per il costo. Un flash rimasto da prima del deploy non la rimette, e non apre la piega.
+     */
     @Test
-    @DisplayName("senza script, la frase del coach su un pasto appena registrato arriva nella piega del pasto della home, aperta")
-    void theCoachsSentenceAboutAMealReachesTheHome() throws Exception {
+    @DisplayName("senza script, un pasto registrato non porta nessuna frase del coach, e la piega resta chiusa")
+    void aMealBringsNoSentenceOfTheCoach() throws Exception {
         when(nutrition.isEstimateAvailable()).thenReturn(true);
 
         String main = home(java.util.Map.of("nutritionAdvice", "Buon piatto: tante proteine."));
 
         String fold = TemplatePages.element(main, "<details class=\"meal-log\" id=\"pasto\"");
-        assertThat(fold.substring(0, fold.indexOf('>'))).contains(" open");
-        assertThat(fold).contains("Buon piatto: tante proteine.");
+        assertThat(fold.substring(0, fold.indexOf('>'))).doesNotContain(" open");
+        assertThat(main).doesNotContain("Buon piatto: tante proteine.");
     }
 
     /** Il controller del cibo, con lo stesso riempitore della home. */

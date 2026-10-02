@@ -15,7 +15,9 @@ import org.junit.jupiter.api.Test;
  * Ogni superficie che scrive un consiglio per l'atleta chiede anche il secondo controllo, dopo le
  * regole (§13.10, 25/09). Le altre - una trascrizione, il nome di un esercizio, il riassunto delle
  * parole dell'atleta - restano alle regole: il secondo controllo cerca diete, farmaci e diagnosi
- * scritte dal modello, e lì il testo non è un consiglio suo.
+ * scritte dal modello, e lì il testo non è un consiglio suo. Fra queste, dal 02/10, la stima del pasto:
+ * il parere sul pasto se n'è andato (Luca, per il costo) e resta la descrizione, che è il pasto
+ * dell'atleta detto di nuovo ({@code CoachTopicPolicy.mealToldBackPasses}).
  *
  * <p>Sul sorgente senza commenti, perché la domanda è «la chiamata c'è»: che cosa fa quando c'è lo
  * dicono {@link SecondCheckTest} e le prove della chat.
@@ -24,10 +26,10 @@ class EverySurfaceAsksTheSecondCheckTest {
 
     private static final List<String> ADVICE_SURFACES = List.of(
             "ChatService", "OneShotCoach", "PlanProposalService", "GymPlanWriter",
-            "MealEstimateService", "NightlyJobs");
+            "NightlyJobs");
 
     @Test
-    @DisplayName("chat, home e coach della palestra, i due piani, la stima del pasto e l'osservazione notturna")
+    @DisplayName("chat, home e coach della palestra, i due piani e l'osservazione notturna")
     void everyAdviceSurface() throws IOException {
         for (String surface : ADVICE_SURFACES) {
             String source = Files.readString(Path.of("src/main/java/app/hybrx/service/" + surface + ".java"),

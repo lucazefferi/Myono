@@ -98,7 +98,7 @@ class TheMealLogIsInTheMonitorTest {
     }
 
     @Test
-    @DisplayName("si apre da sola con il rifiuto di un pasto (con le parole scritte), con il parere, e con ?pasto")
+    @DisplayName("si apre da sola con il rifiuto di un pasto (con le parole scritte) e con ?pasto")
     void itOpensWhenThereIsSomethingToRead() throws Exception {
         String refused = new HomePages().render(Map.of("nutritionError", "nutrition.error.providerDown",
                 "nutritionSheet", "pasto", "mealTyped", "pasta al pomodoro"));
@@ -108,28 +108,23 @@ class TheMealLogIsInTheMonitorTest {
                 .containsPattern("<p class=\"alert alert-error\" data-arrive-here>Non è stato possibile fare la stima");
         assertThat(fold).contains("value=\"pasta al pomodoro\"");
 
-        String advised = new HomePages().render(Map.of("nutritionAdvice", "Buon piatto: tante proteine."));
-        assertThat(opening(fold(advised))).contains(" open");
-        assertThat(fold(advised)).as("il parere nella piega, sotto al modulo")
-                .containsPattern("<p class=\"meal-advice\" data-arrive-here>Buon piatto: tante proteine.</p>");
-        assertThat(TemplatePages.element(advised, "<section class=\"nutrition-meals\"")).as("e non anche sopra ai pasti")
-                .doesNotContain("Buon piatto");
-
         assertThat(opening(fold(new HomePages().render(Map.of(), "pasto", "true")))).as("?pasto, senza script").contains(" open");
         assertThat(opening(fold(new HomePages().render(Map.of("nutritionError", "nutrition.targets.error.range",
                 "nutritionSheet", "obiettivi"))))).as("un rifiuto degli obiettivi non la apre").doesNotContain(" open");
     }
 
     @Test
-    @DisplayName("con lo script: il parere arriva nella piega aperta del monitor scambiato, il rifiuto nel suo posto della piega")
+    @DisplayName("con lo script: un pasto riuscito chiude la piega del monitor scambiato, il rifiuto arriva nel suo posto della piega")
     void withAScriptTheAnswersLandInTheFold() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.of("Buon piatto."));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.ok());
         MvcResult swap = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pane")
                 .param("back", "/dashboard").header("HX-Request", "true")).andReturn();
         String card = BodyPages.Food.card(swap.getModelAndView().getViewName(), swap.getModelAndView().getModel());
-        assertThat(opening(fold(card))).contains(" open");
-        assertThat(fold(card)).contains("Buon piatto.");
+        // Fino al 02/10 restava aperta, con il parere del coach sul pasto sotto al modulo: tolto (Luca, «Elimina questo
+        // commento automatico che parte a ogni caricamento di un pasto»). Il pasto è nelle cifre sopra.
+        assertThat(opening(fold(card))).doesNotContain(" open");
+        assertThat(card).doesNotContain("meal-advice");
 
         when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
         MvcResult refused = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pane")
@@ -140,14 +135,14 @@ class TheMealLogIsInTheMonitorTest {
     }
 
     @Test
-    @DisplayName("senza script il pasto torna sulla home, sulla piega: riuscito con il parere, respinto con la frase")
+    @DisplayName("senza script il pasto torna sulla home: riuscito sul monitor, respinto sulla piega con la frase")
     void withoutAScriptItComesBackToTheFold() {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.of("Buon piatto."));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.ok());
         BodyPages.Answer done = BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition")
                 .param("meal", "pane").param("back", "/dashboard"));
-        assertThat(done.redirect()).isEqualTo("/dashboard#pasto");
-        assertThat(done.flash()).containsEntry("nutritionAdvice", "Buon piatto.");
+        assertThat(done.redirect()).isEqualTo("/dashboard#nutrition");
+        assertThat(done.flash()).doesNotContainKey("nutritionAdvice");
 
         when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pane")

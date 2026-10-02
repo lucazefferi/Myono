@@ -38,7 +38,7 @@ class TheCoachStaysAfterAMealTest {
         stored.put(DashboardBox.NUTRITION, new BoxAdvice("<p>Oggi punta sulle proteine a pranzo.</p>",
                 Instant.parse("2026-09-26T06:30:00Z"), LocalDate.of(2026, 9, 26), false, 1, "p1-x"));
         when(food.comments.stored(BodyPages.ATHLETE)).thenReturn(stored);
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.of(null));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.ok());
         var answer = food.mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
                 .multipart("/nutrition").param("meal", "pasta al pomodoro").header("HX-Request", "true")).andReturn();
         String card = BodyPages.Food.card(answer.getModelAndView().getViewName(), answer.getModelAndView().getModel());

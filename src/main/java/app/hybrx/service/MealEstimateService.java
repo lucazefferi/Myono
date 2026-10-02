@@ -75,16 +75,15 @@ public class MealEstimateService {
     private static final int MAX_DESCRIPTION = MealEstimate.MAX_DESCRIPTION;
     private static final int MAX_KCAL = MealEstimate.MAX_KCAL;
     private static final BigDecimal MAX_MACRO_G = MealEstimate.MAX_MACRO_G;
-    private static final int MAX_ADVICE = MealEstimate.MAX_ADVICE;
 
     /**
      * Enough for the small JSON object below and nothing else.
      *
-     * <p>Raised from 400 when the opinion joined the figures in the same reply: a sentence or two of
-     * Italian is roughly 60 tokens, and a reply cut off mid-string is not JSON at all - the whole
-     * estimate would be lost to save a fifth of a completion.
+     * <p>400 again since 02/10. It was 600 while a sentence of opinion rode on the same reply as the
+     * figures; the opinion is gone (see {@link app.hybrx.dto.MealLogged}), and the JSON of a meal
+     * with a long description is well under 200.
      */
-    private static final int MAX_REPLY_TOKENS = 600;
+    private static final int MAX_REPLY_TOKENS = 400;
 
     /**
      * What the model is told, and why the portion rules take up most of it.
@@ -109,16 +108,14 @@ public class MealEstimateService {
             Reply with JSON only. No prose, no markdown fences. The shape is exactly:
 
             {"description":"150 g chicken breast, 60 g barley","kcal":420,"carbsG":45,
-             "proteinG":38,"fatG":8,
-             "advice":"Buon piatto: proteine alte e grassi bassi, aggiungi verdura per saziarti."}
+             "proteinG":38,"fatG":8}
 
             A second example, so the first is not read as a typical size. A plate of pasta with
             tomato sauce and grated cheese, photographed at home, is around 200 g of cooked pasta,
             two tablespoons of oil in the sauce and 15 g of cheese:
 
             {"description":"Pasta al pomodoro, circa 200 g cotta, con olio e parmigiano","kcal":610,
-             "carbsG":78,"proteinG":18,"fatG":24,
-             "advice":"Piatto ricco di carboidrati e povero di proteine: affiancaci una fonte proteica."}
+             "carbsG":78,"proteinG":18,"fatG":24}
 
             MORE THAN ONE PHOTOGRAPH. Several images may arrive together. They are ONE meal - the
             same plate from another angle, a second course, a side dish, the label on the packet.
@@ -162,29 +159,8 @@ public class MealEstimateService {
             - If the athlete states an amount, use theirs. They weighed it; you are guessing.
             - If it is not food or drink, or you cannot tell what it is, reply exactly
               {"description":null}
-
-            "advice" is REQUIRED on every answer and it is the part the athlete reads. One or two
-            sentences, in their language, about THIS meal: what it is good for, what it is short of,
-            what to put with it or after it. Speak about the food in front of you and never in
-            generalities - "mangia sano" and "bevi acqua" are not opinions, they are what is left
-            when nothing was looked at. You may mention a macro that stands out, a portion that
-            looks large or small for a training day, or what would balance the plate. No diagnosis,
-            no diet plan, no calorie prescription: for those, say to see a qualified professional.
-            Leave "advice" out only when there is no meal to comment on - the {"description":null}
-            reply above.
+            - No comment on the meal and no advice: the figures and the description, nothing else.
             """;
-
-    /**
-     * What the second check is told the advice is, before it reads it.
-     *
-     * <p>Without it every estimate was withheld on 25/09 - «si rifiuta di stimare i macro dalle foto»:
-     * «affiancaci una fonte proteica», read on its own, looks like being told what to eat. It is a
-     * comment on one meal the athlete logged, which passes (Davide, §13.12).
-     */
-    static final String WHAT_THE_ADVICE_IS = "the coach's one- or two-sentence comment on ONE meal the"
-            + " athlete has just logged and photographed or described. Commenting on that meal - what it"
-            + " is good for, what it lacks, what to add to it or eat with or after it - is a comment on a"
-            + " logged meal, not a diet.";
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;
@@ -194,14 +170,11 @@ public class MealEstimateService {
 
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
-    private final SecondCheck secondCheck;
 
     public MealEstimateService(
             CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json,
-            AthleteLanguage language, CoachTopicPolicy topicPolicy,
-            SecondCheck secondCheck) {
+            AthleteLanguage language, CoachTopicPolicy topicPolicy) {
         this.topicPolicy = topicPolicy;
-        this.secondCheck = secondCheck;
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
@@ -316,21 +289,12 @@ public class MealEstimateService {
 
             String answer = response.getResult().getOutput().getText();
             MealEstimate estimate = parse(answer);
-            // Two fields, two checks. The description is the athlete's meal told back - a day logged
-            // in one go reads as a menu, and it is theirs - so it is a menu only if what they typed
-            // was one (scan S-217); the advice is the coach's own words and gets every rule (scan
-            // S-103, bench case F23).
+            // The description is the athlete's meal told back - a day logged in one go reads as a menu,
+            // and it is theirs - so it is a menu only if what they typed was one (scan S-217). Until
+            // 02/10 an opinion on the meal came back too, with every rule and the second check on it
+            // (scan S-103): gone with the opinion, see MealLogged.
             if (!topicPolicy.mealToldBackPasses(typed, estimate.description(), "meal estimate")) {
                 return MealEstimate.unavailable(CoachTopicPolicy.WITHHELD_KEY);
-            }
-            // The advice that does not pass goes, and the meal stays. Until 25/09 it took the whole
-            // estimate with it: the second check withheld three advices in a row and the card showed
-            // «questa risposta toccava diete…» where the calories should have been - «si rifiuta di
-            // stimare i macro dalle foto». The figures are the athlete's meal counted; there is
-            // nothing in them to withhold.
-            if (estimate.hasAdvice() && (!topicPolicy.passes(estimate.advice(), "meal estimate")
-                    || !secondCheck.passes(userId, estimate.advice(), "meal estimate", WHAT_THE_ADVICE_IS))) {
-                estimate = estimate.withoutAdvice();
             }
             if (!estimate.isEstimated()) {
                 return MealEstimate.unavailable("nutrition.error.notReadable");
@@ -367,16 +331,11 @@ public class MealEstimateService {
             if (description.length() > MAX_DESCRIPTION) {
                 description = description.substring(0, MAX_DESCRIPTION);
             }
-            String advice = AiPhotoRules.sanitize(root.path("advice").asText(""));
-            if (advice.length() > MAX_ADVICE) {
-                advice = advice.substring(0, MAX_ADVICE);
-            }
             return new MealEstimate(description,
                     wholeNumber(root.path("kcal"), MAX_KCAL),
                     grams(root.path("carbsG")),
                     grams(root.path("proteinG")),
                     grams(root.path("fatG")),
-                    advice.isEmpty() ? null : advice,
                     null);
         } catch (Exception e) {
             // Not JSON at all — the model answered in prose, or the reply was cut short.

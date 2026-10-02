@@ -122,14 +122,14 @@ public class NutritionController {
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(userId, photos)) {
-            return answer.with("photo.error.tooMany", null);
+            return answer.with("photo.error.tooMany");
         }
         PhotoIntake.Taken taken = read(photos);
         if (taken.refused()) {
-            return answer.with(taken.errorKey(), null);
+            return answer.with(taken.errorKey());
         }
         MealLogged logged = nutrition.log(userId, meal, taken.images());
-        return answer.with(logged.errorKey(), logged.advice());
+        return answer.with(logged.errorKey());
     }
 
     /**
@@ -151,7 +151,7 @@ public class NutritionController {
 
         String errorKey = users.updateMacroTargets(currentUser.get().id(), form);
         return new Answer(TARGETS, fromTheHome(back), false, Map.of("macroTyped", form), htmx, model, redirect,
-                response).with(errorKey, null);
+                response).with(errorKey);
     }
 
     /** Removes one entry, for something logged that should not have been. It has no refusal. */
@@ -163,7 +163,7 @@ public class NutritionController {
 
         nutrition.delete(currentUser.get().id(), entryId);
         return new Answer(null, fromTheHome(back), false, Map.of(), htmx, model, redirect, response)
-                .with(null, null);
+                .with(null);
     }
 
     /**
@@ -187,7 +187,7 @@ public class NutritionController {
         MealLogged corrected = nutrition.correct(currentUser.get().id(), entryId, form);
         return new Answer(FIX + entryId, fromTheHome(back), false,
                 java.util.Collections.singletonMap("fixTyped", cut(form.getDescription())),
-                htmx, model, redirect, response).with(corrected.errorKey(), corrected.advice());
+                htmx, model, redirect, response).with(corrected.errorKey());
     }
 
     /**
@@ -257,9 +257,9 @@ public class NutritionController {
             this.response = response;
         }
 
-        String with(String errorKey, String advice) {
+        String with(String errorKey) {
             if (htmx != null) {
-                return errorKey == null ? done(advice) : refusedInPlace(errorKey);
+                return errorKey == null ? done() : refusedInPlace(errorKey);
             }
             if (errorKey != null) {
                 // Survives the redirect, and lands in the model under the same names the sheet reads:
@@ -276,12 +276,10 @@ public class NutritionController {
                 });
                 return "redirect:" + page() + "?" + parameterOf(sheet) + "#" + sheet;
             }
-            if (advice != null) {
-                redirect.addFlashAttribute("nutritionAdvice", advice);
-            }
-            // A meal lands where the coach's sentence about it is: above the meals on /diet, in the meal's
-            // fold on the home (27/09), which the sentence opens. Anything else lands on the card.
-            return "redirect:" + page() + (MEAL.equals(sheet) ? (fromHome ? "#" + MEAL : "#pasti") : "#nutrition");
+            // A meal lands on the meals on /diet, and on the card on the home, where its figures moved. Until
+            // 02/10 it landed on the coach's sentence about it, in the meal's fold on the home: the sentence
+            // is gone (MealLogged), and the fold stays closed.
+            return "redirect:" + page() + (MEAL.equals(sheet) && !fromHome ? "#pasti" : "#nutrition");
         }
 
         /** The page the form was sent from: the home, or {@code /diet}. */
@@ -295,8 +293,7 @@ public class NutritionController {
          * the first swap - see {@link NutritionCardModel}. The same container on both pages, with its
          * links pointing back to the one it was sent from.
          */
-        private String done(String advice) {
-            model.addAttribute("nutritionAdvice", advice);
+        private String done() {
             cardModel.putSwapOn(model, currentUser.get().id(), fromHome);
             return CARD;
         }

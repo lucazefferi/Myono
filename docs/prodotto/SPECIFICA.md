@@ -678,6 +678,10 @@ informativo senza vendor lock-in.
   > parere del coach resta sulla carta dopo un pasto (spariva fino al caricamento dopo). Senza il
   > modello la carta dice che la stima dei pasti non è disponibile su questa installazione, invece di
   > togliere il comando in silenzio (`docs/DECISIONI.md`, 2026-09-26 (10)).
+  > **[v4.67] (2026-10-02)** **Nessun parere del coach sotto un pasto registrato**: la stima scrive le cifre e la
+  > descrizione, e basta. Il parere su un pasto di cui parla la nota sopra non c'è più - costava una frase e un
+  > secondo controllo a ogni pasto (Luca). Un parere si chiede con «Come sto andando finora?», un'interazione
+  > (`docs/DECISIONI.md`, 2026-10-02).
   > **[v4.33] (2026-09-26)** Il monitor vive su **`/diet`, «Alimentazione»** (la schermata 15 del mock):
   > la testata e le quattro barre di prima, il parere del coach, «I pasti di oggi» come righe (il più
   > nuovo, e «e altri N»), «I 7 giorni» e «Imposta i miei obiettivi», e sotto il piano del

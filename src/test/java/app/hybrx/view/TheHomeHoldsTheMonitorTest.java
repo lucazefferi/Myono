@@ -298,7 +298,7 @@ class TheHomeHoldsTheMonitorTest {
     void aMealFromTheHomeSwapsTheMonitor() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
         when(food.energy.today(any(), any(), anyBoolean())).thenReturn(new DailyEnergy(389, true, true));
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.of("Buon piatto."));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.ok());
 
         MvcResult swap = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition")
                 .param("meal", "pane e marmellata").param("back", "/dashboard").header("HX-Request", "true")).andReturn();
@@ -306,7 +306,7 @@ class TheHomeHoldsTheMonitorTest {
         assertThat(swap.getModelAndView().getViewName()).isEqualTo("fragments/nutrition-card :: nutritionCard");
         String card = BodyPages.Food.card(swap.getModelAndView().getViewName(), swap.getModelAndView().getModel());
         assertThat(TemplatePages.element(card, "class=\"nutrition-head")).contains("Calorie effettive").contains(">671<");
-        assertThat(card).contains("Buon piatto.").contains("name=\"back\" value=\"/dashboard\"")
+        assertThat(card).contains("name=\"back\" value=\"/dashboard\"")
                 .contains("href=\"/dashboard?obiettivi=true#obiettivi\"").doesNotContain("href=\"/diet?");
 
         for (var other : List.of(

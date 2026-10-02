@@ -2012,10 +2012,10 @@ window.hybrxPagina = (function () {
  *    e nessuno lo toglie, perche' e' pensata per moduli che navigano (critica della pagina, E1). Qui
  *    torna com'era, con la parola del bottone (data-idle-label). E una foto rifiutata si toglie
  *    (data-photo-again): rimandarla sarebbe rifiutata, e pagata, di nuovo - lo stesso gesto della X.
- *  - RIUSCITO: il contenitore intero (#nutrition, su /diet e dal 27/09 anche sulla home), e la frase del
- *    coach sul pasto appena registrato sta sotto il titolo dei pasti, che dopo il foglio chiuso puo'
- *    essere fuori dallo schermo (E3). data-arrive-here conta al caricamento di una pagina intera; qui
- *    la si porta in vista dopo lo scambio, solo quella appena arrivata.
+ *  - RIUSCITO: il contenitore intero (#nutrition, su /diet e dal 27/09 anche sulla home). Un avviso della
+ *    carta che porta data-arrive-here, che dopo il foglio chiuso puo' essere fuori dallo schermo (E3), si
+ *    porta in vista dopo lo scambio: data-arrive-here conta al caricamento di una pagina intera. Fino al
+ *    02/10 c'era anche la frase del coach sul pasto appena registrato, tolta (Luca: costava a ogni pasto).
  *
  * L'evento arriva sugli elementi nuovi (htmx:afterSettle), quindi sul contenitore rimesso o sul posto
  * dell'errore riempito: niente elenchi di id qui, la pagina dice quale elemento e' cosa.
@@ -2052,7 +2052,7 @@ window.hybrxPagina = (function () {
     }
 
     if (where.id === 'nutrition') {
-      inView(where.querySelector('.meal-advice[data-arrive-here], .card > .alert[data-arrive-here]'));
+      inView(where.querySelector('.card > .alert[data-arrive-here]'));
     }
   });
 })();

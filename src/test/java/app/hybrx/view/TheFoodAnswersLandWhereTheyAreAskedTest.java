@@ -126,14 +126,14 @@ class TheFoodAnswersLandWhereTheyAreAskedTest {
     @DisplayName("senza script ogni risposta torna dove l'atleta era: /diet, i suoi pasti, o la home")
     void withoutAScriptEveryAnswerGoesBack() {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.of(null));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.ok());
         when(food.users.updateMacroTargets(eq(BodyPages.ATHLETE), any())).thenReturn(null);
 
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pasta"))
                 .redirect()).isEqualTo("/diet#pasti");
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pasta")
-                .param("back", "/dashboard")).redirect()).as("dalla home, la piega del pasto del monitor")
-                .isEqualTo("/dashboard#pasto");
+                .param("back", "/dashboard")).redirect()).as("dalla home, il monitor: dal 02/10 non c'e' piu' il parere sul pasto da leggere nella piega")
+                .isEqualTo("/dashboard#nutrition");
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "pasta")
                 .param("back", "https://altrove.example")).redirect()).as("un posto fuori dall'elenco è /diet")
                 .isEqualTo("/diet#pasti");

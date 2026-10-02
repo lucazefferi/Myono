@@ -80,14 +80,12 @@ class MealCorrectionTest {
     void theFiguresAreWorkedOutAgain() {
         when(estimates.estimate(eq(ATHLETE), eq("100 g di carne di manzo grigliata"), any()))
                 .thenReturn(new MealEstimate("100 g di carne di manzo grigliata", 370,
-                        BigDecimal.ZERO, new BigDecimal("40.0"), new BigDecimal("23.0"),
-                        "Meno grasso di prima.", null));
+                        BigDecimal.ZERO, new BigDecimal("40.0"), new BigDecimal("23.0"), null));
 
         var result = service.correct(ATHLETE, ENTRY,
                 new MealCorrectionForm("100 g di carne di manzo grigliata"));
 
         assertThat(result.errorKey()).isNull();
-        assertThat(result.advice()).isEqualTo("Meno grasso di prima.");
         assertThat(stored.getDescription()).isEqualTo("100 g di carne di manzo grigliata");
         assertThat(stored.getKcal()).isEqualTo(370);
         assertThat(stored.getProteinG()).isEqualByComparingTo("40.0");
@@ -108,7 +106,7 @@ class MealCorrectionTest {
     @DisplayName("the reuse key is rewritten to the corrected words")
     void theKeyFollowsTheWords() {
         when(estimates.estimate(any(), anyString(), any()))
-                .thenReturn(new MealEstimate("x", 370, null, null, null, null, null));
+                .thenReturn(new MealEstimate("x", 370, null, null, null, null));
 
         service.correct(ATHLETE, ENTRY, new MealCorrectionForm("100 g di carne di manzo grigliata"));
 
@@ -130,14 +128,11 @@ class MealCorrectionTest {
                 eq(NutritionService.reuseKey("100 g di pasta", List.of()))))
                 .thenReturn(Optional.of(known));
 
-        var result = service.correct(ATHLETE, ENTRY, new MealCorrectionForm("100 g di pasta"));
+        service.correct(ATHLETE, ENTRY, new MealCorrectionForm("100 g di pasta"));
 
         verify(estimates, never()).estimate(any(), anyString(), any());
         assertThat(stored.getKcal()).isEqualTo(350);
         assertThat(stored.isReused()).isTrue();
-        assertThat(result.advice())
-                .as("nothing was asked of a model, so there is nothing new to say")
-                .isNull();
     }
 
     /**
@@ -167,7 +162,7 @@ class MealCorrectionTest {
     @DisplayName("an unreadable correction changes nothing and says why")
     void anUnreadableCorrectionKeepsTheOldRow() {
         when(estimates.estimate(any(), anyString(), any()))
-                .thenReturn(new MealEstimate(null, null, null, null, null, null,
+                .thenReturn(new MealEstimate(null, null, null, null, null,
                         "nutrition.error.providerDown"));
 
         var result = service.correct(ATHLETE, ENTRY, new MealCorrectionForm("qwertyuiop"));

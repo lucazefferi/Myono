@@ -16,16 +16,10 @@ import java.math.BigDecimal;
  *
  * @param description what the model understood it to be, shown on the row so the numbers are
  *                    reviewable — "620 kcal" is unreviewable, "150g pollo, 60g orzo" is not
- * @param advice      one sentence on the meal itself, shown once after it is logged and not stored.
- *                    Davide asked for an opinion after every upload: a plate photographed and
- *                    answered with four numbers is a receipt, and nobody photographs their lunch to
- *                    be given a receipt. It rides back on the same completion as the figures, so it
- *                    costs nothing extra — which is also why it is null whenever the entry came from
- *                    a past estimate instead of the model.
  * @param messageKey  i18n key explaining why there is no estimate; null on success
  */
 public record MealEstimate(String description, Integer kcal, BigDecimal carbsG, BigDecimal proteinG,
-        BigDecimal fatG, String advice, String messageKey) {
+        BigDecimal fatG, String messageKey) {
 
     /**
      * What a plausible meal may contain, past which a figure is a misread rather than a meal.
@@ -43,21 +37,8 @@ public record MealEstimate(String description, Integer kcal, BigDecimal carbsG, 
     /** As long as the column, so a description is cut rather than failing an insert. */
     public static final int MAX_DESCRIPTION = TextLimits.MEAL_TEXT;
 
-    /** As long as one spoken sentence; a paragraph under a meal row is a paragraph nobody reads. */
-    public static final int MAX_ADVICE = 300;
-
     public static MealEstimate unavailable(String messageKey) {
-        return new MealEstimate(null, null, null, null, null, null, messageKey);
-    }
-
-    /** The same figures without the advice, for an advice the checks withheld. */
-    public MealEstimate withoutAdvice() {
-        return new MealEstimate(description, kcal, carbsG, proteinG, fatG, null, messageKey);
-    }
-
-    /** True when the model had something to say about the meal beyond counting it. */
-    public boolean hasAdvice() {
-        return advice != null && !advice.isBlank();
+        return new MealEstimate(null, null, null, null, null, messageKey);
     }
 
     /** True when the model answered and something usable came back. */

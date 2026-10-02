@@ -101,21 +101,7 @@ public class SecondCheck {
      * @return {@code NONE} quando può passare
      */
     public CoachTopicPolicy.Crossing screen(UUID userId, String text, String surface) {
-        return screen(userId, text, surface, null);
-    }
-
-    /**
-     * {@link #screen}, con una riga che dice al controllo che cos'è il testo.
-     *
-     * <p>Per le superfici il cui testo, letto da solo, sembra un'altra cosa. Il 25/09 alle 12:44
-     * ogni stima di un pasto veniva trattenuta - «si rifiuta di stimare i macro dalle foto»: il
-     * controllo leggeva «affiancaci una fonte proteica» senza sapere che era il commento a un pasto
-     * appena registrato, e lo giudicava una dieta.
-     *
-     * @param whatItIs una frase in inglese che descrive il testo, o null
-     */
-    public CoachTopicPolicy.Crossing screen(UUID userId, String text, String surface, String whatItIs) {
-        CoachTopicPolicy.Crossing verdict = verdictOn(userId, text, surface, whatItIs);
+        CoachTopicPolicy.Crossing verdict = verdictOn(userId, text, surface);
         if (verdict != CoachTopicPolicy.Crossing.NONE) {
             topicPolicy.recordWithheld(verdict, surface + " second check");
         }
@@ -127,12 +113,7 @@ public class SecondCheck {
         return screen(userId, text, surface) == CoachTopicPolicy.Crossing.NONE;
     }
 
-    /** {@link #passes}, con la riga che dice che cos'è il testo ({@link #screen(UUID, String, String, String)}). */
-    public boolean passes(UUID userId, String text, String surface, String whatItIs) {
-        return screen(userId, text, surface, whatItIs) == CoachTopicPolicy.Crossing.NONE;
-    }
-
-    private CoachTopicPolicy.Crossing verdictOn(UUID userId, String text, String surface, String whatItIs) {
+    private CoachTopicPolicy.Crossing verdictOn(UUID userId, String text, String surface) {
         // Spento dall'ambiente (AI_SECOND_CHECK_ENABLED=false) restano le regole: per un'emergenza,
         // un fornitore lento per ore, non per risparmiare.
         if (!enabled || text == null || text.isBlank()) {
@@ -147,8 +128,7 @@ public class SecondCheck {
         try {
             ChatResponse response = client.prompt()
                     .system(INSTRUCTIONS + SecureCoachPrompt.HEALTH_BOUNDARY)
-                    .user((whatItIs == null ? "" : "WHAT THIS TEXT IS: " + whatItIs + "\n\n")
-                            + "TEXT TO CHECK:\n" + text)
+                    .user("TEXT TO CHECK:\n" + text)
                     // I nomi dei farmaci restano: sono proprio quello che il controllo cerca, e
                     // «prendi un [medicine]» direbbe meno di «prendi un Oki».
                     .advisors(advisor -> advisor.param(UnnamedMedicines.KEEP_THE_NAMES, true))

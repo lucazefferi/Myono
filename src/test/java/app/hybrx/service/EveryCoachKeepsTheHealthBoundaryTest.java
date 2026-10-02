@@ -154,13 +154,15 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                     .toList();
         }
         assertThat(unchecked)
-                .as("controlla la risposta con topicPolicy.passes o transcriptPasses, o aggiungi una"
+                .as("controlla la risposta con topicPolicy.passes, transcriptPasses o mealToldBackPasses, o aggiungi una"
                         + " voce in UNCHECKED che dica perche' quello che scrive non arriva all'atleta")
                 .isEmpty();
     }
 
+    // mealToldBackPasses: la stima del pasto, che dal 02/10 non scrive piu' un parere e controlla solo la descrizione
+    // (CoachTopicPolicy, S-217). Fino ad allora la riconosceva il topicPolicy.passes sul parere.
     private static final java.util.regex.Pattern CHECKS = java.util.regex.Pattern.compile(
-            "topicPolicy\\.(passes|transcriptPasses|screen)\\(");
+            "topicPolicy\\.(passes|transcriptPasses|mealToldBackPasses|screen)\\(");
 
     /** The first line of a method or constructor, at the indentation of a class member. */
     private static final java.util.regex.Pattern MEMBER_START = java.util.regex.Pattern.compile(

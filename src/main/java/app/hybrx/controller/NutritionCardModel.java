@@ -90,10 +90,9 @@ public class NutritionCardModel {
      * The card on {@code /diet}, and whatever an action on it has already said.
      *
      * <p><b>Chi scrive per ultimo vince, quindi qui non si scrive sopra a niente</b> (26/09, taglio 6,
-     * D1). La frase di un rifiuto ({@code nutritionError}) e il parere su un pasto appena registrato
-     * ({@code nutritionAdvice}) li mette chi li ha: il flash di un redirect, prima che il controller
-     * della pagina parta, o {@code NutritionController} prima di chiamare questo metodo. Prima questo
-     * metodo li riscriveva a {@code null}, e senza script un rifiuto della carta tornava sulla home
+     * D1). La frase di un rifiuto ({@code nutritionError}) la mette chi ce l'ha: il flash di un redirect,
+     * prima che il controller della pagina parta, o {@code NutritionController} prima di chiamare questo
+     * metodo. Prima questo metodo la riscriveva a {@code null}, e senza script un rifiuto della carta tornava sulla home
      * senza una parola: la piega chiusa, i numeri di prima.
      *
      * <p>Per la stessa ragione i bersagli del modulo sono quelli arrivati quando il server li ha

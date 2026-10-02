@@ -36,7 +36,8 @@ class EveryVarHasItsTokenTest {
     private static final Path STATIC = Path.of("src/main/resources/static");
 
     /** Quelli che c'erano già il 26/09, fuori dal taglio della home: si tolgono, non si aggiungono. */
-    private static final Set<String> KNOWN = Set.of("--card2", "--txt");
+    // --txt se n'e' andato il 02/10, con il parere sul pasto che lo usava (.meal-advice).
+    private static final Set<String> KNOWN = Set.of("--card2");
 
     @Test
     @DisplayName("nessun var() senza ripiego nomina un gettone che nessuno dichiara")

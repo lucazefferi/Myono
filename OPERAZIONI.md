@@ -1053,10 +1053,15 @@ constant (`KEEP_AI_CALLS_FOR` in `NightlyJobs`).
 
 ### The second check (since 25/09/2026)
 
-Every answer written as advice - chat, home boxes and the gym coach, the two plan writers, the meal
-estimate's advice, the nightly observation - goes through the rules and then through one more model
+Every answer written as advice - chat, home boxes and the gym coach, the two plan writers, the nightly
+observation - goes through the rules and then through one more model
 call that answers with one word: `OK`, `DIET`, `MEDICINE` or `DIAGNOSIS`. Anything else, or no answer,
 withholds (`UNCHECKED`).
+
+Since 02/10 the meal estimate writes no advice (Luca: it cost a sentence and a second check at every
+meal). From the deploy on, `check:meal estimate` rows stop appearing in `ai_calls`, and the completion
+tokens of `meal-estimate` / `photo:meal-estimate` rows should drop by about a third; the meal itself
+still costs the athlete one interaction, as before.
 
 - **In the ledger** as `check:<surface>`, with its tokens. Not counted among the athlete's 25, nor in
   `AI_DAILY_PLATFORM_CALL_CAP` (it would halve it); the token ceiling sees it.

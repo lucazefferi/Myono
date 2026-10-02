@@ -75,7 +75,7 @@ class TheNutritionAdviceLivesOnTheFoodPageTest {
             BodyPages.Food food = new BodyPages.Food();
             when(food.comments.nutritionAdviceDue(BodyPages.ATHLETE, BodyPages.NOW)).thenReturn(due);
             when(food.nutrition.log(org.mockito.ArgumentMatchers.eq(BodyPages.ATHLETE), org.mockito.ArgumentMatchers.any(),
-                    org.mockito.ArgumentMatchers.any())).thenReturn(app.hybrx.dto.MealLogged.of("Buon piatto."));
+                    org.mockito.ArgumentMatchers.any())).thenReturn(app.hybrx.dto.MealLogged.ok());
 
             org.springframework.test.web.servlet.MvcResult swap = food.mvc.perform(
                     org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/nutrition")

@@ -44,7 +44,7 @@ class TheFoodSheetsSettleAfterASwapTest {
     void theGuardSeesEachMissingLine() throws IOException {
         String block = block(Files.readString(JS, StandardCharsets.UTF_8));
         for (String line : List.of("save.classList.remove('is-saving');", "if (clear) clear.click();",
-                "inView(where.querySelector('.meal-advice[data-arrive-here], .card > .alert[data-arrive-here]'));")) {
+                "inView(where.querySelector('.card > .alert[data-arrive-here]'));")) {
             assertThat(block).contains(line);
             assertThat(problems(block.replace(line, ""))).as("senza «%s»", line).isNotEmpty();
         }
@@ -71,7 +71,7 @@ class TheFoodSheetsSettleAfterASwapTest {
             missing.add("la foto tolta dopo un rifiuto della foto");
         }
         if (!block.contains("if (where.id === 'nutrition') {")
-                || !block.contains("inView(where.querySelector('.meal-advice[data-arrive-here], .card > .alert[data-arrive-here]'));")) {
+                || !block.contains("inView(where.querySelector('.card > .alert[data-arrive-here]'));")) {
             missing.add("la frase del coach in vista dopo lo scambio del contenitore");
         }
         return missing;

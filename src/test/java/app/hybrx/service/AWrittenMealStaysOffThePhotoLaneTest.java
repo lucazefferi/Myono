@@ -50,7 +50,7 @@ class AWrittenMealStaysOffThePhotoLaneTest {
         when(budget.reserve(any(), anyString())).thenReturn(busy);
         when(budget.reservePhoto(any(), anyString())).thenReturn(busy);
         return new MealEstimateService(coach, budget, mock(AiMetrics.class), new ObjectMapper(),
-                mock(AthleteLanguage.class), new CoachTopicPolicy(), SecondChecks.off());
+                mock(AthleteLanguage.class), new CoachTopicPolicy());
     }
 
     private static UploadedImage aPhoto() throws IOException {

@@ -125,7 +125,7 @@ class TheCalorieBarFollowsTheBigFigureTest {
         UUID athlete = UUID.randomUUID();
         NutritionService nutrition = mock(NutritionService.class);
         when(nutrition.log(eq(athlete), eq("pasta al pomodoro e pollo"), any()))
-                .thenReturn(new MealLogged(null, null));
+                .thenReturn(MealLogged.ok());
         when(nutrition.today(athlete)).thenReturn(new NutritionDay(LocalDate.of(2026, 9, 25),
                 List.of(meal(910, 120, 45, 25)), TARGETS));
         when(nutrition.recentDays(athlete)).thenReturn(List.of());

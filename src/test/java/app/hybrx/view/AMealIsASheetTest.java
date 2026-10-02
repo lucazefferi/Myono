@@ -115,7 +115,7 @@ class AMealIsASheetTest {
     @DisplayName("riusciti: il contenitore intero, sulla pagina e sulla home; senza script la pagina da cui si è partiti")
     void successGoesBackWhereItCameFrom() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.of("Buon piatto."));
+        when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.ok());
 
         MvcResult page = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition").param("meal", "x")
                 .header("HX-Request", "true")).andReturn();
@@ -124,14 +124,15 @@ class AMealIsASheetTest {
                 .param("back", "/dashboard").header("HX-Request", "true")).andReturn();
         assertThat(home.getModelAndView().getViewName()).isEqualTo("fragments/nutrition-card :: nutritionCard");
         String monitor = BodyPages.Food.card(home.getModelAndView().getViewName(), home.getModelAndView().getModel());
-        assertThat(monitor).contains("id=\"nutrition\"").contains("Buon piatto.");
+        assertThat(monitor).contains("id=\"nutrition\"")
+                .as("nessun commento del coach sotto al pasto, dal 02/10").doesNotContain("meal-advice");
 
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "x"))
                 .redirect()).isEqualTo("/diet#pasti");
-        // Dalla home, sulla piega del pasto del monitor, dove il parere arriva (27/09: «Registra un pasto» è di
-        // nuovo nel monitor della home, TheMealLogIsInTheMonitorTest).
+        // Dalla home, sul monitor, dove le cifre sono cambiate. Fino al 02/10 sulla piega del pasto, dove arrivava il
+        // parere del coach sul pasto, tolto (TheMealLogIsInTheMonitorTest).
         assertThat(BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition").param("meal", "x")
-                .param("back", "/dashboard")).redirect()).isEqualTo("/dashboard#pasto");
+                .param("back", "/dashboard")).redirect()).isEqualTo("/dashboard#nutrition");
     }
 
     @Test
