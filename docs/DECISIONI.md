@@ -383,6 +383,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (9) — Il movimento, le transizioni: la pagina entra dal lato dell'icona, il foglio sale dal fondo
 - 2026-10-02 (10) — La chat: i tre bersagli piccoli nella prova dei 44, e la conversazione accesa nel menu
 - 2026-10-02 (11) — `content-visibility` sulla Home: provato, non serve
+- 2026-10-02 (12) — Due rifiniture: la riga del trascinamento sulla cartolina e il bagliore sotto la campana
 
 ### Mobile e integrazioni
 
@@ -26032,4 +26033,19 @@ questo resta un motivo in più per non farlo senza un guadagno.
 **E il registro delle richieste lente** non è una pulizia del codice: per avere i tempi veri di produzione
 bisogna abbassare `APP_SLOW_REQUEST_MS` su Railway (oggi 2000 ms, `OPERAZIONI.md`). È una variabile di Railway, e
 la decide Luca.
+
+## 2026-10-02 (12) — Due rifiniture: la riga del trascinamento sulla cartolina e il bagliore sotto la campana
+
+Due rifiniture rimaste in sospeso da giri precedenti, chiuse il 02/10 (Luca: *«Fai queste»*).
+
+**La cartolina.** Il segno sopra la tela diceva solo «tocca per cambiare maschera», e che le scritte si spostano
+trascinandole non lo diceva niente. Adesso sotto c'è una seconda riga, più spenta: «trascina le scritte per
+spostarle» (`story.drag`). Sta nel segno sopra la tela e non dentro, quindi non finisce nell'immagine salvata.
+Vista a 360 e 390.
+
+**La campana della barra.** Il «leggero glow sotto la cima dell'onda» del prompt di Luca del 01/10, che lui stesso
+voleva in un passaggio separato. È un'ellisse con una sfumatura radiale nell'accento, al 34% al centro e a niente
+sul bordo, appena sotto la cima. Si sposta con la campana perché la ridisegna lo stesso `disegna`, e con la
+campana a terra non c'è. Nessun filtro di sfocatura, che si ridipingerebbe a ogni fotogramma della corsa, e
+nessun transform sulla barra. Vista sulle tre pagine, in tutti e due i temi.
 

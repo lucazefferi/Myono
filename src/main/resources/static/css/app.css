@@ -6248,6 +6248,10 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 }
 .bar-wave-a { stop-color: var(--accent); }
 .bar-wave-b { stop-color: color-mix(in srgb, var(--accent-2) 85%, var(--accent)); }
+/* Il bagliore sotto la cima della campana (02/10): l'accento a un terzo, che sfuma a niente. Leggero: e' una luce sotto al
+   filo, non una macchia dietro all'icona. */
+.bar-wave-glow-a { stop-color: var(--accent); stop-opacity: .34; }
+.bar-wave-glow-b { stop-color: var(--accent); stop-opacity: 0; }
 .bottom-bar.has-wave::before { background: linear-gradient(var(--bar), var(--bar)) border-box; }
 /* Il contenuto che arriva senza ricaricare (app.js, «Le tre pagine della barra»): compare in un attimo invece di
    scattare, mentre la campana scorre sotto. Solo opacita', sul <main> e mai sulla barra. */
@@ -14712,6 +14716,8 @@ button.plan-create-remove-exercise.badge-delete {
 .story-hint-hand svg { display: block; width: 30px; height: 30px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); }
 .story-hint-prev svg { scale: -1 1; }
 .story-hint-text { font-size: 11px; line-height: 1.25; text-align: center; }
+/* La riga del trascinamento sotto quella del tocco, un poco piu' spenta: e' la seconda cosa da sapere. */
+.story-hint-drag { display: block; margin-top: 3px; opacity: .78; }
 /* Il nome dell'allenamento: un rettangolo smussato con il solo bordo, nel colore del testo del foglio - bianco nel tema scuro
    (Luca, 01/10: «solo un bordo bianco, interno trasparente, testo e placeholder in bianco»; era una pillola bianca piena).
    Con la classe del foglio davanti: `input[type="text"]` pesa 0-1-1 e una classe sola perdeva. */

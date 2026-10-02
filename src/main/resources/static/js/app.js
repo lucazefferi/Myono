@@ -6311,7 +6311,24 @@ window.hybrxPagina = (function () {
     sfumatura.appendChild(tappa);
   });
   defs.appendChild(sfumatura);
+  // Il bagliore sotto la cima (Luca, 01/10: «il leggero glow sotto la cima dell'onda, in un secondo passaggio»; fatto il
+  // 02/10). Un'ellisse con una sfumatura radiale, che dal colore dell'accento al centro sfuma a niente: nessun filtro di
+  // sfocatura, che si ridipinge a ogni fotogramma della corsa (vedi `backdrop-filter` in src/main/resources/static/CLAUDE.md). I colori li
+  // mette il foglio di stile (.bar-wave-glow-a, -b), come quelli del filo.
+  var alone = document.createElementNS(NS, 'radialGradient');
+  alone.setAttribute('id', 'bar-wave-glow');
+  ['a', 'b'].forEach(function (capo, i) {
+    var tappa = document.createElementNS(NS, 'stop');
+    tappa.setAttribute('offset', String(i));
+    tappa.setAttribute('class', 'bar-wave-glow-' + capo);
+    alone.appendChild(tappa);
+  });
+  defs.appendChild(alone);
   svg.appendChild(defs);
+  var bagliore = document.createElementNS(NS, 'ellipse');
+  bagliore.setAttribute('class', 'bar-wave-glow');
+  bagliore.setAttribute('fill', 'url(#bar-wave-glow)');
+  svg.appendChild(bagliore);
   var filo = document.createElementNS(NS, 'path');
   filo.setAttribute('fill', 'none');
   filo.setAttribute('stroke', 'url(#bar-wave-ink)');
@@ -6392,6 +6409,14 @@ window.hybrxPagina = (function () {
     sfumatura.setAttribute('x1', '0');
     sfumatura.setAttribute('x2', String(m.w));
     filo.setAttribute('d', tracciato(stato.cx, stato.h));
+    // Appena sotto la cima, largo poco meno della campana e alto un terzo di lei; con la campana a terra non c'e'.
+    var giu = m.hb - FILO / 2;
+    var meta = larghezzaCampana(m) / 2;
+    var cx = Math.max(RAGGIO + 12, Math.min(m.w - RAGGIO - 12, stato.cx));
+    bagliore.setAttribute('cx', String(Math.round(cx * 100) / 100));
+    bagliore.setAttribute('cy', String(Math.round((giu - stato.h + stato.h * 0.32) * 100) / 100));
+    bagliore.setAttribute('rx', String(Math.round(meta * 0.62 * 100) / 100));
+    bagliore.setAttribute('ry', String(Math.round(stato.h * 0.42 * 100) / 100));
     ora = stato;
   }
 
