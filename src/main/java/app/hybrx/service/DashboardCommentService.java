@@ -1048,6 +1048,22 @@ public class DashboardCommentService {
                         + " usual week, or in sessions and kilometres.\n");
                 if (summary.readiness() != null) {
                     text.append("- Readiness score: ").append(summary.readiness()).append("/100\n");
+                    // Il conto, non solo il risultato (02/10): il 54 di quel giorno era la settimana a
+                    // 100 meno 46 di fatica, e senza le due meta' l'unica spiegazione a portata di mano
+                    // era «troppe sedute», che era falsa.
+                }
+                DashboardSummary.ReadinessParts parts = summary.readiness() == null ? null : summary.readinessParts();
+                if (parts != null) {
+                    text.append("  It is the week's ceiling, ").append(parts.ceiling())
+                            .append(" (100 unless the week is past 130% of what was planned or usual),")
+                            .append(" minus ").append(parts.fatigue())
+                            .append(" for the sessions of the last three days, the most recent weighing")
+                            .append(" most. ")
+                            .append(parts.fatigueDecides()
+                                    ? "So it is the LAST THREE DAYS that keep it down, not the week:"
+                                            + " never explain it as too many sessions or too much volume."
+                                    : "So it is THE WEEK that keeps it down.")
+                            .append('\n');
                 }
                 // Training only, and the prompt says so. It used to read "energy out today" over
                 // a figure that was mostly a resting-metabolism formula, so the coach reasoned

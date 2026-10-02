@@ -341,9 +341,7 @@
         </th:block>
         <p class="muted readiness-note"
            th:unless="${hasLoadAdvice or loadAdvicePending}"
-           th:text="#{'dashboard.readiness.note.'
-                     + (${summary.isAgainstPlan()} ? 'plan.' : '')
-                     + ${summary.readinessLabel()}}">
+           th:text="#{'dashboard.readiness.note.' + ${summary.readinessNote()}}">
             Based on your recent load against your usual weekly volume.
         </p>
     </th:block>

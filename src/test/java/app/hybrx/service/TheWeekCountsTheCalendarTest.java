@@ -42,11 +42,14 @@ class TheWeekCountsTheCalendarTest {
 
     private UserDisciplineRepository disciplines;
     private PlannedSessionRepository calendar;
+    private ActivityQueryRepository activities;
+    private app.hybrx.repository.WeekProgressRepository weekProgress;
     private DashboardService dashboard;
 
     @BeforeEach
     void setUp() {
-        ActivityQueryRepository activities = mock(ActivityQueryRepository.class);
+        activities = mock(ActivityQueryRepository.class);
+        weekProgress = mock(app.hybrx.repository.WeekProgressRepository.class);
         disciplines = mock(UserDisciplineRepository.class);
         calendar = mock(PlannedSessionRepository.class);
         AthleteClock clock = mock(AthleteClock.class);
@@ -60,7 +63,7 @@ class TheWeekCountsTheCalendarTest {
                 new AthleteDiscipline(SportType.STRENGTH, null, 3));
         when(disciplines.findFor(ATHLETE)).thenReturn(obiettivi);
         when(disciplines.findForWeek(eq(ATHLETE), any())).thenReturn(obiettivi);
-        dashboard = new DashboardService(activities, disciplines, calendar, clock);
+        dashboard = new DashboardService(activities, disciplines, calendar, clock, weekProgress);
     }
 
     private DashboardSummary.PlannedWeek settimana() {
@@ -103,5 +106,38 @@ class TheWeekCountsTheCalendarTest {
         assertThat(settimana().counters())
                 .extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
                 .containsExactly("WALKING 0/3", "STRENGTH 0/3");
+    }
+
+    /**
+     * Quello fatto fuori calendario conta come in piu' (Luca, 02/10). Due corse in calendario, fatte tutte e
+     * due, e una terza il sabato che nessuno aveva programmato: 3 su 2, la settimana oltre il 100%. Prima
+     * restava 2 su 2, e l'avviso «piu' del previsto» non poteva piu' scattare.
+     */
+    @Test
+    @DisplayName("una corsa fuori calendario conta come in piu', e la settimana passa il 100%")
+    void anUnplannedRunCountsAsExtra() {
+        LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
+        when(calendar.countBySportBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
+                new PlannedWeekCount(SportType.RUNNING, 2, 2)));
+        when(weekProgress.since(eq(ATHLETE), any(), any())).thenReturn(java.util.Map.of(
+                SportType.RUNNING, new app.hybrx.repository.WeekProgressRepository.WeekTotals(3, 21000)));
+
+        DashboardSummary.PlannedWeek week = settimana();
+
+        assertThat(week.counters()).extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
+                .containsExactly("RUNNING 3/2");
+        assertThat(week.ratio()).isGreaterThan(1.0);
+    }
+
+    @Test
+    @DisplayName("due sedute chiuse nello stesso giorno restano due, anche se il giorno e' uno")
+    void twoSessionsOnOneDayStayTwo() {
+        LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
+        when(calendar.countBySportBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
+                new PlannedWeekCount(SportType.STRENGTH, 2, 2)));
+        when(weekProgress.since(eq(ATHLETE), any(), any())).thenReturn(java.util.Map.of(
+                SportType.STRENGTH, new app.hybrx.repository.WeekProgressRepository.WeekTotals(1, 0)));
+
+        assertThat(settimana().counters()).extracting(row -> (int) row.done()).containsExactly(2);
     }
 }

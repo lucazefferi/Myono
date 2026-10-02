@@ -229,6 +229,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (18) — La carta dell'allenamento in corso è bassa e ferma in cima
 - 2026-09-29 (23) — Le schede palestra stanno nella piega della palestra di oggi, non in una carta loro
 - 2026-10-01 (4) — «Questa settimana» conta il calendario, da qualunque sezione arrivi
+- 2026-10-02 (4) — Le letture della settimana: il cerchio della seduta fatta, la frase dalla causa vera, quello fuori calendario in più
 
 ### Nutrizione, peso, check-up e salute
 
@@ -25799,3 +25800,54 @@ risposte si sono salvate così (`OPERAZIONI.md`).
 - **Davide decide le regole di nutrizione**, e questa ribalta la sua del 25/09 (il perché suo: l'app non deve
   diventare uno strumento per chi soffre di disturbi alimentari). L'ha decisa Luca: Davide va avvisato, ed è
   scritto in DA-FARE §13.12.
+
+## 2026-10-02 (4) — Le letture della settimana: il cerchio della seduta fatta, la frase dalla causa vera, quello fuori calendario in più
+
+Luca, 02/10, con tre catture della home di Davide (venerdì: palestra e camminata in programma, fatta solo la
+camminata; l'anello a 54, «Attenzione»): *«Ho fatto solo camminata ma considera fatta anche palestra, poi dice
+che ho fatto più sedute di quelle che dovevo e non è vero… fai un'analisi profonda dei prompt e di come
+interagiscono tra loro le letture di allenamenti, nutrizione ecc, evidenzia i problemi e le ottimizzazioni
+possibili, poi fai delle domande per approvare e decidere quali soluzioni adottare»*.
+
+**Le due cause delle catture.**
+- *La palestra «fatta».* Il cerchio della striscia si riempie per il giorno (`day-done`: basta una seduta fatta)
+  e disegnava la prima disciplina in ordine di lettura, la palestra, che non era fatta. La spunta era giusta,
+  sulla camminata sotto.
+- *«Hai già fatto più sedute di quelle che ti eri dato».* L'anello «Condizione fisica» è il tetto della
+  settimana (100 fino al 130% di «Questa settimana») meno la fatica degli ultimi tre giorni. Quel giorno: 100
+  (settimana al 61%) − 46 (la corsa di giovedì e la camminata) = 54, «Attenzione». La frase sotto l'anello si
+  sceglieva dalla sola etichetta, e per «Attenzione» con un piano diceva sempre le troppe sedute. Il coach
+  della carta in alto riceveva «Readiness 54/100» senza il conto, quindi poteva sbagliare allo stesso modo.
+
+**L'analisi, e cosa ne è stato deciso** (le risposte di Luca alle domande):
+1. Il cerchio → **nel cerchio va la disciplina fatta** (scelta di Luca, contro la proposta di farlo seguire
+   alla sua disciplina). `PlannedSessionService.thisWeek` ordina le fatte, poi quelle da fare, poi le saltate,
+   e dentro ciascun gruppo l'ordine di lettura. *Da sapere*: tocca la regola del 2x/09 «metti sempre in alto
+   l'attrezzo e sotto la camminata, non invertirle» - un giorno con la camminata fatta e la palestra da fare
+   ora le inverte. `TheDoneSessionTakesTheCircleTest`.
+2. La frase sotto l'anello → **dalla causa vera**. `DashboardSummary.readinessParts()` dà le due metà (tetto e
+   fatica) e `readinessNote()` sceglie: quando decide la fatica, `dashboard.readiness.note.fatigue.caution` /
+   `.easeOff` («Negli ultimi tre giorni ti sei allenato parecchio…»); quando decide la settimana, le frasi di
+   prima. Il prompt della carta in alto (LOAD) riceve il conto - tetto, fatica, e quale delle due tiene giù
+   l'anello, con il divieto di spiegarla con le troppe sedute quando è la fatica. `ReadinessFatigueTest`.
+3. **La fatica pesa ogni seduta senza battito per la durata, qualunque sport**: una camminata di 30 minuti costa
+   all'anello quanto 30 minuti di ripetute (18 punti). Proposto di pesarla per sport (la camminata un terzo):
+   **non scelto**, resta com'è.
+4. Quello fatto fuori calendario → **conta come in più**. Con la settimana contata dal calendario (01/10 (4))
+   un allenamento non programmato non spostava niente, la percentuale non poteva superare il 100%, e l'avviso
+   «più del previsto» (chat, frase sotto l'anello, avviso del carico) e il tetto dell'anello non potevano più
+   scattare. `DashboardService.calendarWeek`: per ogni sport in calendario le fatte sono il più grande fra le
+   sedute chiuse e i giorni con un allenamento di quello sport (`WeekProgressRepository.since`, che normalizza
+   lo sport - «Run» e «TrailRun» - e unisce i giorni). *Non fatto*: uno sport che in calendario non c'è non ha
+   una riga e resta fuori dalla percentuale; il coach lo vede nell'elenco degli allenamenti.
+   `TheWeekCountsTheCalendarTest`.
+5. **Le sedute saltate come debito** (il blocco «cosa deve ancora la settimana» conta la palestra saltata come da
+   recuperare, anche nella settimana di una gara, accanto alla regola «prima della gara si scarica»): proposto di
+   non trattarle come debito; **Luca: «Sì, da recuperare se c'è spazio»**, resta com'è.
+6. **Quattro letture della settimana nello stesso prompt della home** - il calendario (la casella), i sette
+   giorni scorrevoli (l'elenco degli allenamenti, il carico), le settimane di volume (il grafico), la fatica a 72
+   ore (l'anello). Il prompt le spiega a parole e il modello le riconcilia. Il punto 2 toglie la confusione più
+   visibile (l'anello); il resto è annotato, non deciso.
+7. **Costo**: ognuno dei cinque commenti della home rimanda tutto il contesto comune (circa 25 blocchi) e il
+   primo blocco è l'ora, che cambia a ogni minuto: la cache del fornitore non riusa niente del contesto fra una
+   chiamata e l'altra. Non misurato (qui il modello non è collegato), e non deciso.

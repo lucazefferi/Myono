@@ -36,7 +36,7 @@ class ASessionBarCarriesTheAthletesDayTest {
         when(clock.zoneOf(athlete)).thenReturn(rome);
 
         var bars = new DashboardService(activities, mock(UserDisciplineRepository.class),
-                mock(app.hybrx.repository.PlannedSessionRepository.class), clock)
+                mock(app.hybrx.repository.PlannedSessionRepository.class), clock, mock(app.hybrx.repository.WeekProgressRepository.class))
                 .recentSessionVolumes(athlete);
 
         assertThat(bars).singleElement().extracting(bar -> bar.weekLabel()).isEqualTo("24/09");

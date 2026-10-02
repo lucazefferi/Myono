@@ -447,6 +447,14 @@ informativo senza vendor lock-in.
 > Discipline («la settimana contro il piano» qui sopra) contano solo quando la settimana non ha niente in
 > calendario. `docs/DECISIONI.md`, 2026-10-01 (4).
 
+> **[v4.68] (2026-10-02)** E un allenamento fatto **fuori calendario**, in uno sport che nel calendario c'è,
+> **conta come in più**: «3 / 2 Corsa», e la settimana può passare il 100% (con il tetto dell'anello e
+> l'avviso «più del previsto» che tornano a valere). Uno sport che in calendario non c'è resta fuori dalla
+> percentuale. Nella striscia, il cerchio di un giorno con una seduta fatta e una da fare mostra **la fatta**.
+> E la frase sotto l'anello, quando non c'è il commento del coach, dice la causa vera di «Attenzione» o
+> «Rallenta»: la fatica degli ultimi tre giorni, o la settimana oltre il solito. `docs/DECISIONI.md`,
+> 2026-10-02 (4).
+
 > **[v4.50] (2026-09-28)** **«I tuoi numeri» non è più una sezione sotto la carta dell'anello: sta
 > dentro la carta, accanto all'anello** (mock in `docs/lavoro/mock-mobile/condizione/`). L'anello
 > nella metà sinistra con sotto «Condizione fisica», lo stato e il check-up; a destra due schede,

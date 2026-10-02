@@ -132,4 +132,31 @@ class ReadinessFatigueTest {
 
         assertThat(empty.readiness()).isNull();
     }
+
+    /**
+     * La frase sotto l'anello dice la causa vera. Il 02/10 l'anello faceva 54 con la settimana al 61%: niente
+     * dalla settimana, 46 dalla fatica degli ultimi tre giorni. La frase, scelta dalla sola etichetta, diceva
+     * «Hai già fatto più sedute di quelle che ti eri dato», che era falso.
+     */
+    @Test
+    @DisplayName("«attenzione» per la fatica dei tre giorni dice la fatica, non le troppe sedute")
+    void theNoteSaysTheFatigue() {
+        DashboardSummary summary = withRecent(List.of(session(Duration.ofHours(16), 100.0, 3600)));
+
+        assertThat(summary.readinessLabel()).isEqualTo("caution");
+        assertThat(summary.readinessParts().ceiling()).as("la settimana non toglie niente").isEqualTo(100);
+        assertThat(summary.readinessNote()).isEqualTo("fatigue.caution");
+    }
+
+    @Test
+    @DisplayName("«attenzione» per una settimana oltre il solito dice la settimana")
+    void theNoteSaysTheWeek() {
+        DashboardSummary summary = new DashboardSummary(160, 1.6, List.of(),
+                new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
+                DashboardSummary.PlannedWeek.none());
+
+        assertThat(summary.readinessLabel()).isEqualTo("caution");
+        assertThat(summary.readinessParts().fatigue()).isZero();
+        assertThat(summary.readinessNote()).isEqualTo("caution");
+    }
 }

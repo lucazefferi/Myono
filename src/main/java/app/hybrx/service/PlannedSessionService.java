@@ -442,10 +442,15 @@ public class PlannedSessionService {
                     sports.entrySet().stream()
                             .map(riga -> new WeekAtAGlance.Sport(riga.getKey(), riga.getValue(),
                                     fatte.contains(riga.getKey())))
-                            // Prima quelle che non sono saltate: la prima va nel cerchio, e un cerchio
-                            // pieno su una disciplina saltata direbbe il contrario del suo segno.
+                            // Prima quelle fatte, poi quelle da fare, in fondo le saltate: la prima va
+                            // nel cerchio, e il cerchio si riempie per il giorno (day-done). Un cerchio
+                            // pieno su una disciplina saltata direbbe il contrario del suo segno, e su
+                            // una ancora da fare la direbbe fatta: venerdì 02/10 la palestra in programma
+                            // stava nel cerchio pieno accanto alla camminata fatta - «considera fatta
+                            // anche palestra». Scelto da Luca: nel cerchio la fatta.
                             .sorted(java.util.Comparator
                                     .comparing(WeekAtAGlance.Sport::missed)
+                                    .thenComparing(sport -> !sport.done())
                                     .thenComparingInt(sport -> SportType.readingOrder(sport.name())))
                             .toList(),
                     state));

@@ -70,9 +70,14 @@ public class DashboardService {
     private final PlannedSessionRepository calendar;
     private final AthleteClock clock;
 
+    /** I giorni allenati per sport, normalizzati e uniti: per contare quello fatto fuori calendario. */
+    private final app.hybrx.repository.WeekProgressRepository weekProgress;
+
     public DashboardService(ActivityQueryRepository activities,
-            UserDisciplineRepository disciplines, PlannedSessionRepository calendar, AthleteClock clock) {
+            UserDisciplineRepository disciplines, PlannedSessionRepository calendar, AthleteClock clock,
+            app.hybrx.repository.WeekProgressRepository weekProgress) {
         this.activities = activities;
+        this.weekProgress = weekProgress;
         this.disciplines = disciplines;
         this.calendar = calendar;
         this.clock = clock;
@@ -303,7 +308,9 @@ public class DashboardService {
      * quando la settimana ha sedute in calendario - dal piano di una gara, dall'agenda, da «Programma
      * una settimana» - la percentuale e' fatte su programmate, sport per sport ({@link #calendarWeek});
      * gli obiettivi contano solo a calendario vuoto. Una seduta saltata resta fra le programmate e
-     * non fra le fatte (la risposta di Luca: «conta come non fatta»).
+     * non fra le fatte (la risposta di Luca: «conta come non fatta»). E dal 02/10 un allenamento fuori
+     * calendario, in uno sport che nel calendario c'e', conta come in piu': la casella puo' passare il
+     * 100% e l'avviso «piu' del previsto» torna a poter scattare.
      */
     private DashboardSummary.PlannedWeek plannedWeek(UUID userId) {
         ZoneId zone = clock.zoneOf(userId);
@@ -311,7 +318,7 @@ public class DashboardService {
 
         var programmed = calendar.countBySportBetween(userId, monday, monday.plusDays(6));
         if (!programmed.isEmpty()) {
-            return calendarWeek(userId, monday, programmed);
+            return calendarWeek(userId, monday, zone, programmed);
         }
 
         /*
@@ -366,11 +373,21 @@ public class DashboardService {
      * obiettivi: la riga che si vede senza aprire niente non deve cambiare da un giorno all'altro), poi
      * gli altri sport del calendario, il piu' presente prima.
      */
-    private DashboardSummary.PlannedWeek calendarWeek(UUID userId, LocalDate monday,
+    private DashboardSummary.PlannedWeek calendarWeek(UUID userId, LocalDate monday, ZoneId zone,
             List<app.hybrx.dto.PlannedWeekCount> programmed) {
         List<String> order = disciplines.findForWeek(userId, monday).stream()
                 .map(discipline -> discipline.sport().id())
                 .toList();
+        // E quello fatto fuori calendario conta come in piu' (Luca, 02/10: «Conta come in piu'»). Fino
+        // ad allora una corsa non programmata non spostava niente - ne' la casella, ne' il tetto
+        // dell'anello, ne' l'avviso «piu' del previsto», che con le sole sedute del calendario non
+        // poteva piu' scattare. Per sport: il piu' grande fra le sedute chiuse e i giorni con un
+        // allenamento di quello sport ({@code WeekProgressRepository.since}, che conta i giorni e ci mette
+        // anche le sedute chiuse). Un giorno in piu' alza il conto; due sedute chiuse nello stesso
+        // giorno restano due. Uno sport che in calendario non c'e' non ha una riga: resta fuori dalla
+        // percentuale, e il coach lo vede nell'elenco degli allenamenti.
+        // Normalizzato: «Run» e «TrailRun» sono la stessa corsa, e un giorno con tutte e due e' un giorno.
+        var trained = weekProgress.since(userId, monday.atStartOfDay(zone).toInstant(), zone);
         return new DashboardSummary.PlannedWeek(programmed.stream()
                 .filter(count -> count.total() > 0)
                 .sorted(java.util.Comparator
@@ -381,8 +398,12 @@ public class DashboardService {
                         .thenComparing(java.util.Comparator.comparingLong(
                                 app.hybrx.dto.PlannedWeekCount::total).reversed())
                         .thenComparing(count -> count.sport().id()))
-                .map(count -> new DashboardSummary.DisciplineProgress(count.sport(),
-                        DashboardSummary.DisciplineProgress.Unit.SESSIONS, count.done(), count.total()))
+                .map(count -> {
+                    var days = trained.get(count.sport());
+                    long done = Math.max(count.done(), days == null ? 0 : days.days());
+                    return new DashboardSummary.DisciplineProgress(count.sport(),
+                            DashboardSummary.DisciplineProgress.Unit.SESSIONS, done, count.total());
+                })
                 .toList());
     }
 

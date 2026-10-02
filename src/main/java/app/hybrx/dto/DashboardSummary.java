@@ -92,15 +92,7 @@ public record DashboardSummary(
         if (effective == null) {
             return null;
         }
-        double acuteChronicRatio = effective;
-
-        // The week's ceiling. Anything at or below the top of the adapted range leaves it at 100:
-        // rested and well-matched weeks are both states in which an athlete can train hard. Past it
-        // the ceiling falls steeply, so the conventional warning line (1.5) lands clearly inside
-        // "caution" rather than still reading as "ready".
-        double ceiling = acuteChronicRatio <= ADAPTED_MAX
-                ? 100
-                : 100 - (acuteChronicRatio - ADAPTED_MAX) * FALL_PER_UNIT_OVER;
+        double ceiling = ceilingOf(effective);
 
         // And then the last three days, which the week could not see.
         //
@@ -114,6 +106,64 @@ public record DashboardSummary(
         // ago and has rested since keeps a high number, which is correct and is what the old curve
         // got right. One who trained yesterday, and again the day before, does not.
         return (int) Math.round(Math.max(10, Math.min(100, ceiling - recentFatigue())));
+    }
+
+    /**
+     * The week's ceiling. Anything at or below the top of the adapted range leaves it at 100: rested and
+     * well-matched weeks are both states in which an athlete can train hard. Past it the ceiling falls
+     * steeply, so the conventional warning line (1.5) lands clearly inside "caution" rather than still
+     * reading as "ready".
+     */
+    private static double ceilingOf(double ratio) {
+        return ratio <= ADAPTED_MAX ? 100 : 100 - (ratio - ADAPTED_MAX) * FALL_PER_UNIT_OVER;
+    }
+
+    /**
+     * The two halves of {@link #readiness()}, rounded, for whoever has to say why: the week's ceiling and
+     * what the last three days take off it. Null with no readiness.
+     *
+     * <p>Reported on 02/10: the ring read 54 with the week at 61% - no penalty from the week at all, 46
+     * points from a run on Thursday and a walk that afternoon - and the sentence under it said «Hai già
+     * fatto più sedute di quelle che ti eri dato», which was false. The sentence was chosen from the label
+     * alone, and the coach writing the card above was handed "54/100" with nothing to say where it came
+     * from. Both read these now.
+     */
+    public ReadinessParts readinessParts() {
+        Double effective = effectiveRatio();
+        if (effective == null) {
+            return null;
+        }
+        return new ReadinessParts((int) Math.round(ceilingOf(effective)), (int) Math.round(recentFatigue()));
+    }
+
+    /**
+     * @param ceiling the week's ceiling, 100 unless the week is past the adapted range
+     * @param fatigue what the last three days take off it
+     */
+    public record ReadinessParts(int ceiling, int fatigue) {
+
+        /** Whether the last three days, and not the week, are what keeps the ring down. */
+        public boolean fatigueDecides() {
+            return fatigue >= 100 - ceiling;
+        }
+    }
+
+    /**
+     * The sentence under the ring, as a key suffix: the label, said for the cause that decides it.
+     *
+     * <p>«Caution» and «ease off» have two causes - a week past the adapted range, or the last three days -
+     * and they need two sentences: one about sessions or the usual week, one about the days just behind
+     * (see {@link #readinessParts()} for the day it read the wrong one). The other labels have one cause.
+     */
+    public String readinessNote() {
+        String label = readinessLabel();
+        if (label.equals("caution") || label.equals("easeOff")) {
+            ReadinessParts parts = readinessParts();
+            if (parts != null && parts.fatigueDecides()) {
+                return "fatigue." + label;
+            }
+        }
+        return (isAgainstPlan() ? "plan." : "") + label;
     }
 
     /**
