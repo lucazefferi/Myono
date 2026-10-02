@@ -30,7 +30,7 @@ class TheSignUpReadsLikeTheMockTest {
     }
 
     @Test
-    @DisplayName("le password una sotto l'altra, i documenti fuori dalle etichette, i sette colori")
+    @DisplayName("le password una sotto l'altra, i documenti fuori dalle etichette, tutti i colori")
     void theFieldsAreTheMocksWhereTheyFit() {
         String main = LayoutPages.main(new AuthPages().register(Map.of()));
         String form = main.substring(main.indexOf("<form"), main.indexOf("</form>"));
@@ -45,7 +45,8 @@ class TheSignUpReadsLikeTheMockTest {
                     .isLessThan(form.lastIndexOf("</label>", at));
             assertThat(form.substring(form.lastIndexOf("<", at), at)).contains("<a ");
         }
-        assertThat(form.split("class=\"swatch ", -1).length - 1).as("i sette colori").isEqualTo(7);
+        assertThat(form.split("class=\"swatch ", -1).length - 1).as("tutti i colori")
+                .isEqualTo(app.hybrx.model.Accent.values().length);
         assertThat(form).contains("class=\"btn btn-primary auth-go\"");
         assertThat(main.substring(main.indexOf("</form>"))).contains("<p class=\"auth-other\">")
                 .contains("href=\"/login\"");
