@@ -504,7 +504,24 @@
   width: 0;
   opacity: 0;
   transform: scale(.4);
-  transition: width 120ms ease, opacity 120ms ease, transform 120ms ease;
+  transition: width var(--motion-tap) ease, opacity var(--motion-tap) ease, transform var(--motion-in) var(--ease-snap);
+}
+
+/* IL SALVA CHE STA SALVANDO (Luca, 02/10, le micro-interazioni dei mock): mentre il modulo viaggia una luce attraversa il
+   bottone, e la spunta accanto alla parola arriva con lo scatto del sistema (sopra). «Salvato» in verde dopo, come nel mock,
+   non c'e': il foglio si salva con una pagina intera, e quando la risposta arriva il bottone non c'e' piu'. La luce e' il
+   ::after, che il bottone taglia (overflow: hidden), e si muove con transform. */
+.checkin-submit.is-saving::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .26) 50%, transparent 70%);
+  transform: translateX(-100%);
+  pointer-events: none;
+  animation: save-sweep 1100ms var(--ease-exit) infinite;
+}
+@keyframes save-sweep {
+  to { transform: translateX(100%); }
 }
 
 .checkin-submit.is-saving .checkin-save-mark {
@@ -537,6 +554,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .checkin-submit.is-saving::after { content: none; }
   .checkin-dialog[open],
   .checkin-choice input:checked + .checkin-choice-face {
     animation: none;

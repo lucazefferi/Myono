@@ -6268,6 +6268,33 @@ window.hybrxPagina = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * La spunta di una serie scatta (Luca, 02/10, le micro-interazioni dei mock «Hybrx in movimento»).
+ *
+ * Il server ridisegna la carta dell'esercizio a ogni spunta, quindi la spunta che si vede dopo e' un elemento nuovo: si ricorda
+ * quale e' stata toccata (il suo valore e' l'id della serie) e, arrivata la carta, la si accende con `is-just-ticked` se adesso e'
+ * spuntata. Il foglio di stile fa lo scatto e l'anello. Senza script, o con «riduci movimento», niente.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+  var toccata = null;
+  document.addEventListener('click', function (event) {
+    var spunta = event.target.closest && event.target.closest('.plan-tick');
+    toccata = spunta ? spunta.value : null;
+  }, true);
+  document.addEventListener('htmx:afterSwap', function () {
+    if (!toccata) return;
+    var id = toccata;
+    toccata = null;
+    var nuova = Array.prototype.find.call(document.querySelectorAll('.plan-tick'), function (una) {
+      return una.value === id;
+    });
+    if (!nuova || nuova.getAttribute('aria-pressed') !== 'true') return;
+    nuova.classList.add('is-just-ticked');
+    window.setTimeout(function () { nuova.classList.remove('is-just-ticked'); }, 600);
+  });
+})();
+
+/* ---------------------------------------------------------------------------
  * Il filo della barra in basso, con la campana sotto la pagina in cui si e'.
  *
  * Luca, 01/10, con una barra di riferimento: il bordino che sale «a campana» attorno all'icona accesa e che si sposta,

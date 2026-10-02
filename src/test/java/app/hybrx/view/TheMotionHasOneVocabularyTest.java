@@ -66,4 +66,25 @@ class TheMotionHasOneVocabularyTest {
         assertThat(js).as("il lato lo decide l'ordine delle tre pagine nella barra")
                 .contains("arrivato.setAttribute('data-arrive-from', a > da ? 'right' : 'left');");
     }
+
+    /**
+     * Le micro-interazioni (Luca, 02/10, terzo gruppo dei mock): la spunta di una serie scatta con un anello che si allarga,
+     * solo quando si accende; il salva che sta salvando ha una luce che lo attraversa e la spunta arriva con lo scatto.
+     */
+    @Test
+    @DisplayName("la spunta scatta con l'anello, e il salva ha la luce mentre salva")
+    void theGesturesAnswer() throws IOException {
+        String css = css();
+        assertThat(css).contains(".plan-tick.is-just-ticked > span { animation: tick-pop var(--motion-in) var(--ease-snap); }")
+                .containsPattern("\\.plan-tick\\.is-just-ticked::after \\{[^}]*animation: tick-ring var\\(--motion-big\\) var\\(--ease-exit\\) forwards;")
+                .containsPattern("prefers-reduced-motion: reduce\\)\\s*\\{\\s*\\.plan-tick\\.is-just-ticked > span,");
+        String sheets = Files.readString(Path.of("src/main/resources/static/css/checkin.css"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(sheets).containsPattern("\\.checkin-submit\\.is-saving::after \\{[^}]*animation: save-sweep")
+                .contains("transform var(--motion-in) var(--ease-snap);")
+                .contains(".checkin-submit.is-saving::after { content: none; }");
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        assertThat(js).as("solo una spunta che si accende: toglierla non fa festa")
+                .contains("if (!nuova || nuova.getAttribute('aria-pressed') !== 'true') return;");
+    }
 }

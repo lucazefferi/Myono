@@ -384,6 +384,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (10) — La chat: i tre bersagli piccoli nella prova dei 44, e la conversazione accesa nel menu
 - 2026-10-02 (11) — `content-visibility` sulla Home: provato, non serve
 - 2026-10-02 (12) — Due rifiniture: la riga del trascinamento sulla cartolina e il bagliore sotto la campana
+- 2026-10-02 (13) — Il movimento, le micro-interazioni: la spunta della serie scatta, il salva ha la luce mentre salva
 
 ### Mobile e integrazioni
 
@@ -26048,4 +26049,23 @@ voleva in un passaggio separato. È un'ellisse con una sfumatura radiale nell'ac
 sul bordo, appena sotto la cima. Si sposta con la campana perché la ridisegna lo stesso `disegna`, e con la
 campana a terra non c'è. Nessun filtro di sfocatura, che si ridipingerebbe a ogni fotogramma della corsa, e
 nessun transform sulla barra. Vista sulle tre pagine, in tutti e due i temi.
+
+## 2026-10-02 (13) — Il movimento, le micro-interazioni: la spunta della serie scatta, il salva ha la luce mentre salva
+
+Il terzo gruppo dei mock «Hybrx in movimento» (Luca, 02/10: *«Fai queste»*).
+
+**La spunta di una serie.** Appena spuntata, il segno arriva con lo scatto del sistema (`--motion-in`,
+`--ease-snap`) e un anello nell'accento si allarga e sparisce (`--motion-big`). Il server ridisegna la carta
+dell'esercizio a ogni spunta, quindi `app.js` ricorda quale serie è stata toccata e, arrivata la carta, accende
+`is-just-ticked` su quella. Lo fa solo se adesso è spuntata: togliere una spunta non fa festa. L'animazione sta
+sul segno e sul suo `::after`, non sulla tessera, che ha già il suo battito al tocco.
+
+**Il salva.** Mentre il modulo viaggia, una luce attraversa il bottone, e la spunta accanto a «Salvataggio…»
+arriva con lo scatto del sistema invece che con una dissolvenza. **Il «Salvato» in verde del mock non c'è**: i
+fogli si salvano con una pagina intera, e quando la risposta arriva quel bottone non c'è più. Farlo vorrebbe dire
+salvare ogni foglio senza ricaricare, che è un altro lavoro.
+
+Viste fermando le animazioni a 0, 80, 200 e 400 ms, con una spunta e un salva veri inseriti nella Home: l'utente
+di prova non ha schede, e un allenamento vero non l'ho aperto. Ferme con «riduci movimento»
+(`TheMotionHasOneVocabularyTest.theGesturesAnswer`).
 
