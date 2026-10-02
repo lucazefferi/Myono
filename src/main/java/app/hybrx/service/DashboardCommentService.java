@@ -1712,7 +1712,9 @@ public class DashboardCommentService {
      *
      * <p>Both are now named, with their boundaries and which figure each belongs to, so the model can
      * quote either one without conflating them. Naming them is the fix rather than picking one,
-     * because both are genuinely needed and the athlete is owed the difference in words.
+     * because both are genuinely needed and the athlete is owed the difference in words. Since 02/10
+     * they are four, not two - the last three days of the readiness and the weeks of the volume chart
+     * as well - in {@link #appendTheFourReadings}.
      *
      * <p>Costs nothing extra against the athlete's daily allowance: it is a database read that
      * happens while a prompt is being assembled, not another call to the provider.
@@ -1729,20 +1731,7 @@ public class DashboardCommentService {
 
         TrainingWeekPosition.appendTo(text, now);
 
-        text.append("\nTWO WINDOWS, AND THEY ARE NOT THE SAME. Do not mix them in one sentence:\n")
-                .append("- THE WEEK IS MONDAY TO SUNDAY, and it is the one the athlete lives in.")
-                .append(" \"This week\" for a TARGET, a PLAN or anything the athlete is judged")
-                .append(" against means the calendar week: Monday ").append(monday).append(" to")
-                .append(" Sunday ").append(monday.plusDays(6)).append(", of which ").append(today)
-                .append(" is today.\n")
-                .append("- the LOAD ratio and the readiness figure are the ONLY things measured over")
-                .append(" the rolling seven days, ").append(from).append(" to ").append(today)
-                .append(". They are a physiological measure, not a week.\n")
-                .append("- NEVER SPEAK TO THE ATHLETE ABOUT THE ROLLING WINDOW AS IF IT WERE THEIR")
-                .append(" WEEK. Do not say \"in the last seven days\" when you mean this week, and")
-                .append(" never count a workout from before Monday towards it.\n")
-                .append("- so \"nothing since Monday\" and \"a busy seven days\" can both be true.")
-                .append(" If you say one, do not contradict it with the other.\n");
+        appendTheFourReadings(text, monday, from, today);
 
         text.append("\nTHE LAST 7 DAYS (every workout, gym and imported alike; ")
                 .append(from).append(" to ").append(today)
@@ -1793,6 +1782,38 @@ public class DashboardCommentService {
         }
         appendWeekTotalsNotToBeRecomputed(text, userId);
         appendPlannedAhead(text, userId, now);
+    }
+
+    /**
+     * Le quattro letture della settimana, in un posto solo e ognuna con il suo pezzo di tempo.
+     *
+     * <p><b>Prima</b> erano due finestre, e la seconda era detta male: «the LOAD ratio and the readiness figure are the
+     * ONLY things measured over the rolling seven days». Dal 02/10 l'anello e' il tetto della settimana del calendario
+     * meno la fatica degli ultimi tre giorni, e il grafico del volume conta settimane da lunedi': nella pagina le
+     * letture sono quattro, e il prompt ne nominava due, una sbagliata (l'analisi del 02/10, punto 6: <i>«tocca al
+     * modello riconciliarle; e l'anello mescola il calendario con le 72 ore senza dirlo a nessuno»</i>). Adesso le
+     * quattro stanno qui, con i loro confini e il numero che appartiene a ciascuna; quello che ognuna dice resta nel
+     * suo blocco.
+     */
+    static void appendTheFourReadings(StringBuilder text, LocalDate monday, LocalDate from, LocalDate today) {
+        text.append("\nTHE WEEK, READ FOUR WAYS. The page measures four different stretches of time; say which")
+                .append(" one a figure belongs to, and never mix two in one sentence:\n")
+                .append("- THE WEEK IS MONDAY TO SUNDAY, and it is the one the athlete lives in.")
+                .append(" \"This week\" for a TARGET, a PLAN, the week's percentage or the totals per")
+                .append(" discipline means the calendar week: Monday ").append(monday).append(" to")
+                .append(" Sunday ").append(monday.plusDays(6)).append(", of which ").append(today)
+                .append(" is today.\n")
+                .append("- THE LAST 7 DAYS, ").append(from).append(" to ").append(today)
+                .append(": the list of workouts below and the load ratio. A physiological measure,")
+                .append(" not a week: never count a workout from before Monday towards this week.\n")
+                .append("- THE LAST 3 DAYS: the fatigue inside the readiness score. Readiness is the")
+                .append(" calendar week's ceiling MINUS the fatigue of the last three days; where its")
+                .append(" breakdown is given, it says which of the two keeps it down.\n")
+                .append("- THE PAST WEEKS: the weekly volume chart, one Monday-to-Sunday week per bar.\n")
+                .append("- NEVER SPEAK TO THE ATHLETE ABOUT THE ROLLING WINDOW AS IF IT WERE THEIR")
+                .append(" WEEK. Do not say \"in the last seven days\" when you mean this week.\n")
+                .append("- so \"nothing since Monday\" and \"a busy seven days\" can both be true.")
+                .append(" If you say one, do not contradict it with the other.\n");
     }
 
     /**

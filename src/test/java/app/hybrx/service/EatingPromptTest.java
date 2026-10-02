@@ -238,30 +238,38 @@ class EatingPromptTest {
     }
 
     /**
-     * The two windows, named, because the application genuinely has two.
+     * The four readings of the week, named, because the page genuinely has four.
      *
      * <p>A target of three sessions a week is a calendar week — over a rolling window it would be
      * nearly full at every moment and mean nothing — so plan percentages count from Monday. The load
-     * ratio is an acute:chronic figure and counts back seven days. Both are right, and for a while
-     * the prompt claimed they were the same window.
+     * ratio counts back seven days. Reported as the volume card saying "you have not trained since
+     * Monday" beside a list that contained a Sunday run: two true sentences about two different
+     * weeks, read as the application contradicting itself.
      *
-     * <p>Reported as the volume card saying "you have not trained since Monday" beside a list that
-     * contained a Sunday run: two true sentences about two different weeks, read as the application
-     * contradicting itself. The fix is to name both rather than pick one, and to tell the model which
-     * figure belongs to which.
+     * <p>And until 02/10 the prompt said the readiness was measured over the rolling seven days. It is
+     * the calendar week's ceiling minus the last three days' fatigue, and the volume chart counts
+     * Monday weeks: four readings, of which the prompt named two, one of them wrongly.
      */
     @Test
-    @DisplayName("the prompt names both week boundaries and forbids mixing them")
-    void bothWindowsAreNamed() throws IOException {
-        String source = source();
+    @DisplayName("the prompt names the four readings of the week, each with its own stretch of time")
+    void theFourReadingsAreNamed() {
+        StringBuilder text = new StringBuilder();
+        java.time.LocalDate thursday = java.time.LocalDate.of(2026, 10, 1);
+        DashboardCommentService.appendTheFourReadings(text, thursday.minusDays(3), thursday.minusDays(6), thursday);
+        String block = text.toString();
 
-        assertThat(source).contains("TWO WINDOWS, AND THEY ARE NOT THE SAME");
-        assertThat(source)
-                .as("a target is a calendar week; saying so is what stops the two being conflated")
-                .contains("means the calendar week");
-        assertThat(source)
+        assertThat(block).contains("THE WEEK, READ FOUR WAYS")
+                .as("a target is a calendar week, with its dates")
+                .contains("means the calendar week: Monday 2026-09-28 to Sunday 2026-10-04, of which 2026-10-01 is today")
+                .as("the rolling window, with its dates, and what belongs to it")
+                .contains("THE LAST 7 DAYS, 2026-09-25 to 2026-10-01: the list of workouts below and the load ratio")
+                .as("the readiness is the week minus three days, not the rolling seven")
+                .contains("calendar week's ceiling MINUS the fatigue of the last three days")
+                .contains("THE PAST WEEKS: the weekly volume chart")
                 .as("and the model is told the apparent contradiction is not one")
                 .contains("can both be true");
+        assertThat(block).as("the false sentence of before")
+                .doesNotContain("readiness figure are the ONLY things measured over the rolling seven days");
     }
 
     /**

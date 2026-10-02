@@ -47,19 +47,27 @@ final class AthleteMoment {
     }
 
     /**
-     * The block that opens a prompt: what day and what time it is where the athlete is.
+     * The block that opens a prompt: what day it is where the athlete is, and which part of it.
      *
      * <p>First, before the athlete's own figures and long before the section's. Everything after it
      * that says "today", "yesterday" or "N days ago" is measured from here, and it says so — the
      * alternative is a model that re-derives the day from whichever date it read last.
+     *
+     * <p>Without the minute, since 02/10: the opening of a prompt is what the provider can reuse from a
+     * request a few minutes earlier, and a minute here made every request start differently. The exact
+     * time is in {@link TrainingWeekPosition}, after the blocks the cards share.
      */
     static void appendNow(StringBuilder text, AthleteNow moment) {
         text.append("RIGHT NOW, WHERE THE ATHLETE IS\n")
                 .append("- It is ").append(moment.today().getDayOfWeek()
                         .getDisplayName(TextStyle.FULL, Locale.ENGLISH))
-                .append(' ').append(moment.today()).append(", ")
-                .append(moment.time())
-                .append(" local time (").append(moment.zone().getId()).append(").\n")
+                .append(' ').append(moment.today())
+                .append(", local time (").append(moment.zone().getId()).append(").")
+                // Il giorno e la parte del giorno, non il minuto (02/10): questo blocco apre il prompt, e un
+                // minuto in cima cambiava l'inizio di ogni richiesta, quindi il fornitore non poteva riusare
+                // niente di quello che segue - l'atleta, gli obiettivi, le note - fra le cinque carte della
+                // home. L'ora esatta la dice il blocco della settimana (TrainingWeekPosition), piu' sotto.
+                .append(" The exact time is given further down, where the week is.\n")
                 .append("- EVERY date and time below is already in this local time, and every one")
                 .append(" that is not today is marked with how long ago it was. Take those markings")
                 .append(" as given: do not convert a time zone, do not work out a day from a date,")

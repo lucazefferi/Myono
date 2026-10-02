@@ -75,12 +75,31 @@ class AthleteMomentTest {
 
         assertThat(text.toString())
                 .as("the anchor every 'today' below is measured from")
-                .contains("Tuesday 2026-09-01, 09:05 local time (Europe/Rome)")
+                .contains("Tuesday 2026-09-01, local time (Europe/Rome)")
                 .as("and the instruction not to re-derive it")
                 .contains("never describe something marked YESTERDAY or older as having happened"
                         + " today")
                 .as("at 09:05 the day is to be planned, not judged")
                 .contains("It is the morning");
+    }
+
+    /**
+     * L'apertura non cambia da un minuto all'altro (02/10). E' l'inizio di ogni richiesta delle carte della home, e il
+     * fornitore riusa a meta' prezzo solo un inizio identico a quello di una richiesta di pochi minuti prima: con l'ora
+     * al minuto in cima, nessuna delle cinque carte riusava niente dell'atleta, degli obiettivi e delle note.
+     */
+    @Test
+    @DisplayName("the opening block is the same at 09:05 and at 09:47, and changes with the part of the day")
+    void theOpeningDoesNotMoveEveryMinute() {
+        StringBuilder early = new StringBuilder();
+        StringBuilder later = new StringBuilder();
+        StringBuilder afternoon = new StringBuilder();
+        AthleteMoment.appendNow(early, new app.hybrx.dto.AthleteNow(ROME, TODAY, LocalTime.of(9, 5)));
+        AthleteMoment.appendNow(later, new app.hybrx.dto.AthleteNow(ROME, TODAY, LocalTime.of(9, 47)));
+        AthleteMoment.appendNow(afternoon, new app.hybrx.dto.AthleteNow(ROME, TODAY, LocalTime.of(14, 0)));
+
+        assertThat(later.toString()).isEqualTo(early.toString());
+        assertThat(afternoon.toString()).isNotEqualTo(early.toString()).contains("It is the afternoon");
     }
 
     /**

@@ -538,6 +538,22 @@ delle regole era condivisa solo fra atleti con le stesse impostazioni
 `ai_calls.cached_input_tokens` (V117), con la query in `OPERAZIONI.md`. La home era già in
 quest'ordine.
 
+**E la home senza il minuto in cima (02/10).** La home era in quest'ordine per le regole, non per il contesto:
+il messaggio dell'atleta apriva con il giorno *e l'ora al minuto*, quindi due carte chieste a un minuto di
+distanza cominciavano diverse dalla prima riga, e il fornitore non riusava niente di quello che le cinque carte
+hanno in comune (l'atleta, gli obiettivi, le date segnate, le note, gli allenamenti). Adesso il blocco in cima
+dice il giorno e la parte del giorno (mattina, pomeriggio, sera), e l'ora esatta sta nel blocco della settimana,
+dopo i blocchi comuni (`AthleteMoment.appendNow`, `AthleteMomentTest`). Il giorno resta in cima: è la correzione di
+*«alcuni parlano di ieri come fosse oggi»* (`CoachInUnisonTest`). Quanto si risparmia lo dirà
+`ai_calls.cached_input_tokens`: qui il modello non è collegato e non l'ho misurato.
+
+**Le quattro letture della settimana (02/10).** Il prompt della home nominava due finestre, e diceva che
+l'anello si misura sugli ultimi sette giorni: falso da quando l'anello è il tetto della settimana del calendario
+meno la fatica degli ultimi tre giorni. Adesso un blocco solo le nomina tutte e quattro, con le loro date e il
+numero che appartiene a ciascuna: la settimana da lunedì (obiettivi, percentuale, totali), gli ultimi 7 giorni
+(l'elenco degli allenamenti e il carico), gli ultimi 3 giorni (la fatica dell'anello), le settimane passate (il
+grafico del volume) (`DashboardCommentService.appendTheFourReadings`, `EatingPromptTest`).
+
 ## 9. Dove sta nel codice, e cosa lo tiene
 
 | Regola | Dove | La prova che la tiene |

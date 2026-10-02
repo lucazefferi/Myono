@@ -129,6 +129,29 @@ class TheWeekCountsTheCalendarTest {
         assertThat(week.ratio()).isGreaterThan(1.0);
     }
 
+    /**
+     * Uno sport che il calendario della settimana non ha resta fuori dalla percentuale (Luca, 02/10: «Fuori, ma
+     * visibile»). Due corse in calendario, fatte, e una nuotata che nessuno aveva programmato: la casella dice 2 su 2
+     * e il 100%, non una riga «Nuoto 1/0» che gonfia la media. La nuotata si vede nella striscia della settimana, che
+     * disegna ogni allenamento registrato ({@link PlannedSessionService#thisWeek}).
+     */
+    @Test
+    @DisplayName("uno sport mai in calendario non ha una riga e non sposta la percentuale")
+    void aSportNeverPlannedStaysOutOfThePercentage() {
+        LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
+        when(calendar.countBySportBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
+                new PlannedWeekCount(SportType.RUNNING, 2, 2)));
+        when(weekProgress.since(eq(ATHLETE), any(), any())).thenReturn(java.util.Map.of(
+                SportType.RUNNING, new app.hybrx.repository.WeekProgressRepository.WeekTotals(2, 14000),
+                SportType.SWIMMING, new app.hybrx.repository.WeekProgressRepository.WeekTotals(1, 1500)));
+
+        DashboardSummary.PlannedWeek week = settimana();
+
+        assertThat(week.counters()).extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
+                .containsExactly("RUNNING 2/2");
+        assertThat(week.ratio()).isEqualTo(1.0);
+    }
+
     @Test
     @DisplayName("due sedute chiuse nello stesso giorno restano due, anche se il giorno e' uno")
     void twoSessionsOnOneDayStayTwo() {

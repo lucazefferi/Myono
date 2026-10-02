@@ -243,12 +243,13 @@ class CoachCoherenceTest {
         String source = source();
 
         assertThat(source)
-                .as("the boundary, in the block that names the two windows")
+                .as("the boundary, in the block that names the four readings")
                 .contains("THE WEEK IS MONDAY TO SUNDAY");
         assertThat(source)
                 .as("and the rolling seven days are marked as what they are, not as a week")
                 .contains("NEVER SPEAK TO THE ATHLETE ABOUT THE ROLLING WINDOW AS IF IT WERE THEIR")
-                .contains("They are a physiological measure, not a week.");
+                .contains("A physiological measure,")
+                .contains(" not a week: never count a workout from before Monday towards this week.");
         // The same sentence again where the week's position is written, because three surfaces read
         // it and a rule stated in one prompt is not a rule the other two follow.
         assertThat(Files.readString(

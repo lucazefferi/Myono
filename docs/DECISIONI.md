@@ -379,6 +379,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (5) — Il movimento: un sistema per tutta l'app, e il primo pezzo, la seduta che si ingrandisce sotto il dito
 - 2026-10-02 (6) — La seduta del giorno già fatta lo dice: «Fatta», il colore del dettaglio e la spunta
 - 2026-10-02 (7) — La landing ha «Accedi» sotto i due bottoni dell'apertura
+- 2026-10-02 (8) — Tre risposte di Luca sulla settimana e sui prompt: la fatta prima, lo sport fuori calendario fuori dalla percentuale, la home senza il minuto in cima
 
 ### Mobile e integrazioni
 
@@ -25930,4 +25931,34 @@ cattura della landing: *«Landing aggiungi bottone "accedi" con bordo e font col
 (`lp-btn--outline` in `landing.css`). Bordo e scritta sono nell'accento, senza riempimento: è la porta di chi
 torna, e non gareggia con il bottone pieno di chi si iscrive. La riga «Si comincia gratis…» resta sotto ai tre.
 Visto a 390 nei due temi.
+
+## 2026-10-02 (8) — Tre risposte di Luca sulla settimana e sui prompt: la fatta prima, lo sport fuori calendario fuori dalla percentuale, la home senza il minuto in cima
+
+Le domande sono del giro in cui Luca ha chiesto *«Spiegami cosa rimane fuori perché e fai domande»*.
+
+**L'ordine delle icone in un giorno misto: prima la fatta.** Era già così dal cerchio del 02/10
+(2026-10-02 (4), `PlannedSessionService.thisWeek`, `TheDoneSessionTakesTheCircleTest`): la risposta lo conferma,
+il codice non cambia.
+
+**Uno sport mai in calendario resta fuori dalla percentuale, ma si vede.** Una nuotata in una settimana con solo
+corsa e palestra in calendario non ha una riga nella casella «Questa settimana» e non sposta la media; si vede
+nella striscia dei sette giorni, che disegna ogni allenamento registrato. Era già il comportamento (lo sport in
+più dello stesso sport del calendario invece conta come in più, 2026-10-02 (4)); adesso lo tiene una prova
+(`TheWeekCountsTheCalendarTest.aSportNeverPlannedStaysOutOfThePercentage`), che però non ho visto fallire, perché
+il comportamento c'era già.
+
+**Il costo dei commenti della home, e le quattro letture della settimana.** Due punti dell'analisi del 02/10
+(6 e 7), approvati con *«Sì, subito»*:
+- il blocco che apre il prompt di ogni carta diceva l'ora al minuto, quindi due carte chieste a un minuto di
+  distanza erano diverse dalla prima riga e la cache del fornitore non riusava il contesto comune. Adesso in cima
+  ci sono il giorno e la parte del giorno, e l'ora esatta sta più sotto, nel blocco della settimana. Il giorno
+  resta in cima di proposito: era la correzione di *«alcuni parlano di ieri come fosse oggi»*;
+- il prompt nominava due finestre della settimana e diceva l'anello misurato sugli ultimi sette giorni, che non
+  è vero da quando l'anello è la settimana del calendario meno la fatica di tre giorni. Adesso un blocco solo
+  nomina le quattro letture con le loro date: settimana da lunedì, ultimi 7 giorni, ultimi 3 giorni, settimane
+  del grafico.
+
+**Non fatto, di proposito**: le cinque carte mandano ancora ognuna tutto il contesto comune. Unirle in una
+chiamata sola cambierebbe come si scrivono e come si mettono da parte i consigli, carta per carta. Il risparmio
+vero lo dirà `ai_calls.cached_input_tokens` dopo il rilascio: qui il modello non è collegato e non l'ho misurato.
 
