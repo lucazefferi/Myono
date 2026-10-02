@@ -150,6 +150,8 @@ section[id] { scroll-margin-top: 88px; }
 .lp-btn--lg { padding: 16px 30px; font-size: 16.5px; }
 .lp-btn--primary:hover { transform: translateY(-2px); box-shadow: var(--glow-accent); }
 .lp-btn--ghost:hover { border-color: var(--accent-line); color: var(--accent-text); }
+.lp-btn--outline { border: 1.5px solid var(--accent); color: var(--accent-text); }
+.lp-btn--outline:hover { box-shadow: var(--glow-accent-soft); }
 @media (prefers-reduced-motion: reduce) {
   .lp-btn { transition: none; }
   .lp-btn:hover { transform: none; }

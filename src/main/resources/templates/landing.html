@@ -229,6 +229,11 @@
                        th:text="#{landing.signUp}">Create an account</a>
                     <a class="lp-btn lp-btn--ghost lp-btn--lg" href="#come-funziona"
                        th:text="#{landing.hero.discover}">See how it works</a>
+                    <!--/* «Accedi» anche qui (Luca, 02/10, sulla cattura della landing dal telefono): chi ha gia' un account
+                         lo trovava solo nel menu e in fondo alla pagina. Bordo e scritta nell'accento, senza riempimento:
+                         si legge come la porta di chi torna, e non gareggia con «Crea un account». */-->
+                    <a class="lp-btn lp-btn--outline lp-btn--lg" th:href="@{/login}"
+                       th:text="#{landing.signIn}">Sign in</a>
                 </div>
 
                 <p class="lp-hero__note" th:text="#{landing.hero.note}">

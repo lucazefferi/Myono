@@ -378,6 +378,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (2) — Il check-up da fare nell'accento, fatto nel colore di dettaglio
 - 2026-10-02 (5) — Il movimento: un sistema per tutta l'app, e il primo pezzo, la seduta che si ingrandisce sotto il dito
 - 2026-10-02 (6) — La seduta del giorno già fatta lo dice: «Fatta», il colore del dettaglio e la spunta
+- 2026-10-02 (7) — La landing ha «Accedi» sotto i due bottoni dell'apertura
 
 ### Mobile e integrazioni
 
@@ -25919,4 +25920,14 @@ dettaglio è schiarito come l'occhiello accanto. Visto a 360 e 390 nei due temi.
 **Non fatto, di proposito**: l'ordine delle carte non cambia. La fatta resta dove il programma l'aveva messa,
 e quella ancora da fare non sale sopra di lei. Una seduta saltata non ha un suo segno sulla carta: non è stato
 chiesto.
+
+## 2026-10-02 (7) — La landing ha «Accedi» sotto i due bottoni dell'apertura
+
+**Prima.** Sul telefono chi aveva già un account trovava «Accedi» solo nel menu e in fondo alla pagina. Luca, sulla
+cattura della landing: *«Landing aggiungi bottone "accedi" con bordo e font color accento»*.
+
+**Adesso** c'è un terzo bottone sotto «Crea un account» e «Scopri come funziona»: «Accedi», che porta a `/login`
+(`lp-btn--outline` in `landing.css`). Bordo e scritta sono nell'accento, senza riempimento: è la porta di chi
+torna, e non gareggia con il bottone pieno di chi si iscrive. La riga «Si comincia gratis…» resta sotto ai tre.
+Visto a 390 nei due temi.
 
