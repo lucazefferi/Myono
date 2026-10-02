@@ -1124,6 +1124,9 @@ informativo senza vendor lock-in.
 > attività»; niente barre né bordi di colore. Ha la foto della disciplina a destra, nera che sfuma nel colore della
 > carta e sempre scura, anche nel tema chiaro: corsa e nuoto; le foto di Hyrox e CrossFit sono pronte ma non
 > ancora collegate, in attesa della logica che le sceglie (`docs/DECISIONI.md`, 2026-09-29 (2)).
+> **[v4.69] (2026-10-02)** **Una seduta del giorno già fatta lo dice**: l'occhiello è «Fatta» al posto di «In programma»,
+> occhiello e bordo sono nel colore del dettaglio, e la freccia è un disco pieno con la spunta, che apre la piega come
+> lei (`docs/DECISIONI.md`, 2026-10-02 (6)).
 > **[v4.54] (2026-09-29)** **Il cibo è un bento**: la carta unica del monitor (v4.51) diventa una pila di tessere - la
 > testata con le calorie, le quattro barre in due colonne con la percentuale, «Registra un pasto» e il parere del coach
 > affiancati, i pasti di oggi, e le due righe dei sette giorni e degli obiettivi - sulla home e su `/diet`

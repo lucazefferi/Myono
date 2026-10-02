@@ -377,6 +377,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-01 (6) — Il cambio di pagina più svelto: la pagina chiesta prima del tocco, e un `:has()` che rifaceva la Home a ogni fotogramma
 - 2026-10-02 (2) — Il check-up da fare nell'accento, fatto nel colore di dettaglio
 - 2026-10-02 (5) — Il movimento: un sistema per tutta l'app, e il primo pezzo, la seduta che si ingrandisce sotto il dito
+- 2026-10-02 (6) — La seduta del giorno già fatta lo dice: «Fatta», il colore del dettaglio e la spunta
 
 ### Mobile e integrazioni
 
@@ -25897,3 +25898,25 @@ per la scelta di Luca, e il resto della pagina non cambia. `TheMotionHasOneVocab
 - i dati: la settimana che si riempie giorno per giorno, il record che si accende;
 - le feste in Lottie. Aspettano i disegni: chi li fa (un grafico, o una raccolta libera ricolorata) è da
   decidere.
+
+## 2026-10-02 (6) — La seduta del giorno già fatta lo dice: «Fatta», il colore del dettaglio e la spunta
+
+**Prima.** Sulla home la carta del giorno diceva «In programma · oggi» anche sopra una seduta già fatta. Luca, con
+la cattura di una camminata chiusa: *«La camminata l'ho fatta quindi "in programma oggi" deve far capire quella
+attività era in programma ed è stata fatta, manda mock della proposta grafica»*. Tre mock; scelto il **C**.
+
+**Adesso** (`fragments/week-strip.html`, `app.css`, `next.planned.done`): una seduta con stato `DONE` resta la
+sua carta, nello stesso posto e con la stessa foto, ma
+- l'occhiello dice «Fatta» al posto di «In programma»;
+- occhiello, giorno e bordo prendono il colore del dettaglio (`--accent-2-text`), lo stesso del check-up fatto;
+- al posto della V c'è un disco pieno dell'accento con la spunta. Apre la piega come la V, e ha lo stesso nome
+  per chi legge con lo schermo («Dettagli»).
+
+Il disco è da 34 punti, dentro il bersaglio da 44 della V, e finisce a 9 punti dal bordo invece che a 17:
+più largo del segno, a 17 si avvicinava al nome. Sulla carta con la foto nel tema chiaro, che resta scura, il
+dettaglio è schiarito come l'occhiello accanto. Visto a 360 e 390 nei due temi. `TheDoneSessionSaysItWasDoneTest`.
+
+**Non fatto, di proposito**: l'ordine delle carte non cambia. La fatta resta dove il programma l'aveva messa,
+e quella ancora da fare non sale sopra di lei. Una seduta saltata non ha un suo segno sulla carta: non è stato
+chiesto.
+

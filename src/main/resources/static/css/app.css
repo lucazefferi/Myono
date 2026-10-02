@@ -16804,6 +16804,30 @@ label.error-page-menu {
 .week-plan:has(> .next-planned-more) > .card-head { cursor: pointer; }
 .week-plan .next-planned-more[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
 .week-plan .next-planned-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* LA SEDUTA FATTA (Luca, 02/10, mock C: «"in programma oggi" deve far capire quella attivita' era in programma ed e' stata
+   fatta»). L'occhiello dice «Fatta», occhiello, giorno e bordo prendono il colore del dettaglio - quello del check-up fatto - e
+   al posto della V un disco pieno dell'accento con la spunta, che apre la piega come la V. Il disco sta nel bersaglio da 44 della
+   V e finisce a 9 dal bordo: e' piu' largo del segno, e a 17 toccava il nome. */
+.week-plan.next-planned-done { border-color: color-mix(in srgb, var(--accent-2-text) 55%, transparent); }
+/* Occhiello e giorno insieme: l'occhiello ha la sua regola per tema (sopra, 0-3-0), e qui la si batte con la carta. */
+:root .week-plan.next-planned-done .next-planned-head,
+:root .week-plan.next-planned-done .next-planned-head .next-planned-eyebrow { color: var(--accent-2-text); }
+:root[data-theme="light"] .week-plan[data-photo].next-planned-done .next-planned-head,
+:root[data-theme="light"] .week-plan[data-photo].next-planned-done .next-planned-head .next-planned-eyebrow {
+  color: color-mix(in srgb, var(--accent-2) 70%, #fff);
+}
+.week-plan.next-planned-done .next-planned-more > summary { padding-right: 9px; top: 22px; }
+.next-planned-done-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.next-planned-done-mark svg { display: block; }
 /* Dentro la piega: le righe di quello che e' previsto, neutre. Una riga per pezzo, senza barra di colore. */
 .week-plan .next-planned-more { margin-top: 12px; }
 /* Le tue schede, dentro la piega della palestra di oggi (29/09): un filo sopra le separa dalla seduta, il titolo a sinistra e

@@ -269,13 +269,18 @@
         </div>
 
         <th:block th:each="booked : ${plan.sessions()}">
+        <!--/* Una seduta gia' fatta resta la carta del giorno, ma lo dice (Luca, 02/10: «La camminata l'ho fatta quindi
+             "in programma oggi" deve far capire quella attività era in programma ed è stata fatta», mock C): l'occhiello
+             «Fatta», occhiello e bordo nel colore del dettaglio, e la spunta piena al posto della freccia della piega. */-->
         <div class="card next-planned week-plan"
              th:with="photo=${booked.photo(trainingPhoto)}"
+             th:classappend="${booked.isDone()} ? 'next-planned-done'"
              th:attr="data-photo=${photo}">
 
             <div class="card-head">
                 <span class="card-eyebrow next-planned-head">
-                    <span class="next-planned-eyebrow" th:text="#{next.planned.eyebrow}">Planned</span>
+                    <span class="next-planned-eyebrow"
+                          th:text="${booked.isDone()} ? #{next.planned.done} : #{next.planned.eyebrow}">Planned</span>
                     <span class="next-planned-when">
                         <span th:if="${plan.nearnessKey(today) != null}"
                               th:text="#{${plan.nearnessKey(today)}}">tomorrow</span>
@@ -291,7 +296,10 @@
 
             <details class="next-planned-more">
                 <summary th:attr="aria-label=#{next.planned.details}">
-                    <span class="session-detail-mark" aria-hidden="true"></span>
+                    <span class="session-detail-mark" aria-hidden="true" th:unless="${booked.isDone()}"></span>
+                    <span class="next-planned-done-mark" aria-hidden="true" th:if="${booked.isDone()}"><svg
+                        viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3"
+                        stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                 </summary>
                 <span class="next-planned-what">
                     <span th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span>
