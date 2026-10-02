@@ -6349,8 +6349,9 @@ window.hybrxPagina = (function () {
   /*
    * Il contorno, in senso orario dall'angolo in alto a sinistra; sul bordo basso, da destra a sinistra, la campana: due curve
    * a S con la cima tonda. Per un giro ha avuto il tetto piatto con gli angoli smussati, e Luca l'ha rimessa tonda tenendo
-   * l'altezza nuova (01/10: «lascia il tetto a meta' strada ma rimetti tetto tutto tondo»). Vicino a un angolo della barra la
-   * base si stringe da tutti e due i lati, e la campana resta simmetrica e centrata sull'icona.
+   * l'altezza nuova (01/10: «lascia il tetto a meta' strada ma rimetti tetto tutto tondo»). Larga sempre come sotto le icone di
+   * mezzo; vicino a un angolo della barra il lato verso l'angolo si accorcia e scende fino all'inizio della curva dell'angolo,
+   * dove si raccorda al bordo (02/10, sotto).
    */
   function tracciato(cx, h) {
     var m = misure();
@@ -6359,11 +6360,14 @@ window.hybrxPagina = (function () {
     var hb = m.hb;
     var r = RAGGIO - i;
     cx = Math.max(RAGGIO + 12, Math.min(w - RAGGIO - 12, cx));
-    // Simmetrica sempre (Luca, 01/10: «quando e' tutta a sinistra la campana e' asimmetrica»): vicino a un angolo si stringe
-    // da tutti e due i lati, invece di tagliare solo quello che finirebbe dentro al raggio.
-    var meta = Math.min(larghezzaCampana(m) / 2, cx - RAGGIO, w - RAGGIO - cx);
-    var destra = cx + meta;
-    var sinistra = cx - meta;
+    // Larga come sotto il Calendario, su tutte le icone (Luca, 02/10: «campana di home troppo stretta, uguale a quella su
+    // calendario, identica, e raccorda con bordo barra, anche se venisse stretto va bene»). Fino al 02/10 vicino a un angolo
+    // si stringeva da tutti e due i lati per restare simmetrica (01/10), e sotto la Home era la piu' stretta delle cinque. Ora
+    // il lato verso il centro tiene la meta' intera, e quello verso l'angolo arriva al massimo all'inizio della curva
+    // dell'angolo (RAGGIO): li' la tangente e' orizzontale come quella dell'arco, e la campana continua nel bordo della barra.
+    var meta = larghezzaCampana(m) / 2;
+    var destra = Math.min(cx + meta, w - RAGGIO);
+    var sinistra = Math.max(cx - meta, RAGGIO);
     var giu = hb - i;
     var su = giu - h;
     function n(v) { return Math.round(v * 100) / 100; }

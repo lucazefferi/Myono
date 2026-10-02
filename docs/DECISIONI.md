@@ -25558,6 +25558,12 @@ ridisegna senza corsa. **Nessun `transform`**: la barra è fissa, e un transform
 **Non fatto, apposta:** il bagliore sotto la cima della campana, che il riferimento ha; Luca stesso lo vuole in un secondo passaggio,
 separato. E il microfono resta dov'è sopra al filo: nel passaggio da un lato all'altro la campana gli scorre dietro.
 
+> **[02/10]** Sotto la Home la campana era la più stretta delle cinque: vicino a un angolo si stringeva da tutti e due i
+> lati per restare simmetrica. Luca: *«campana di home troppo stretta, uguale a quella su calendario, identica, e raccorda
+> con bordo barra, anche se venisse stretto va bene»*. Ora il lato verso il centro ha la larghezza delle icone di mezzo, e
+> quello verso l'angolo scende fino all'inizio della curva dell'angolo della barra, con la tangente orizzontale, e continua
+> nel bordo (`tracciato` in `app.js`). La simmetria chiesta il 01/10 non c'è più vicino agli angoli, per scelta.
+
 ## 2026-10-01 (3) — Home, Calendario e Chat senza ricaricare la pagina
 
 Luca, 01/10, dopo aver visto la campana scorrere solo arrivando su una pagina già ricaricata: *«quando si sposta ricarica la
