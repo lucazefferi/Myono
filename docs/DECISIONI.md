@@ -382,6 +382,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (8) — Tre risposte di Luca sulla settimana e sui prompt: la fatta prima, lo sport fuori calendario fuori dalla percentuale, la home senza il minuto in cima
 - 2026-10-02 (9) — Il movimento, le transizioni: la pagina entra dal lato dell'icona, il foglio sale dal fondo
 - 2026-10-02 (10) — La chat: i tre bersagli piccoli nella prova dei 44, e la conversazione accesa nel menu
+- 2026-10-02 (11) — `content-visibility` sulla Home: provato, non serve
 
 ### Mobile e integrazioni
 
@@ -26006,4 +26007,29 @@ tecniche in ordine»*).
 «Chat»: si accendevano solo su `/chat`. Adesso si accendono anche dentro una conversazione: la voce «Chiedi a
 Hybrx», il suo gruppo aperto e l'icona della barra. `/chatbot` resta spento, perché conta `/chat/` con la
 barra (`TheDrawerHasTheMockGroupsTest.aConversationIsTheChat`).
+
+## 2026-10-02 (11) — `content-visibility` sulla Home: provato, non serve
+
+Era rimasto da provare il 01/10 (2026-10-01 (6), «Non fatto, apposta»): `content-visibility: auto` sulle carte
+sotto lo schermo della Home doveva tagliare parte dei ~200 ms di stile e impaginazione del cambio pagina. È
+l'ultima delle pulizie tecniche nell'ordine scelto da Luca il 02/10.
+
+**Misurato**, iniettato nella Home vera a 390 punti con il processore rallentato quattro volte, cinque
+caricamenti per caso (tempo di stile e di impaginazione dalle metriche del browser, animazioni d'arrivo
+comprese):
+
+| | stile | impaginazione |
+|---|---|---|
+| senza | 949-963 ms | 319-344 ms |
+| sui figli del `<main>` dal quarto in poi | 991 ms | 365 ms |
+| su ogni `.card` | 979 ms | 339 ms |
+
+Nessun guadagno: le differenze stanno dentro la variazione fra un giro e l'altro. Lo stile lo pagano le
+animazioni d'arrivo, non le carte fuori schermo, e l'impaginazione non scende. Quindi **non si fa**. Avrebbe
+anche cambiato le misure su cui contano il ritorno al punto di scorrimento e i fogli aperti da un'ancora, e
+questo resta un motivo in più per non farlo senza un guadagno.
+
+**E il registro delle richieste lente** non è una pulizia del codice: per avere i tempi veri di produzione
+bisogna abbassare `APP_SLOW_REQUEST_MS` su Railway (oggi 2000 ms, `OPERAZIONI.md`). È una variabile di Railway, e
+la decide Luca.
 
