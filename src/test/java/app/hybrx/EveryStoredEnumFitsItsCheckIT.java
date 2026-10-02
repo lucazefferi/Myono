@@ -39,6 +39,7 @@ import app.hybrx.model.Sex;
 import app.hybrx.model.SupportedLanguage;
 import app.hybrx.model.Theme;
 import app.hybrx.repository.HealthConsentRepository;
+import app.hybrx.service.LifestyleService;
 
 /**
  * Ogni enum salvato come testo sta dentro il {@code CHECK} della sua colonna.
@@ -85,6 +86,7 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             Map.entry("users.plan", ids(AthletePlan.values(), AthletePlan::id)),
             Map.entry("ai_memory.source", ids(MemorySource.values(), MemorySource::name)),
             Map.entry("dashboard_comments.box", ids(DashboardBox.values(), DashboardBox::id)),
+            Map.entry("athlete_lifestyle.mode", List.of(LifestyleService.TIPO, LifestyleService.TURNI)),
             Map.entry("health_consents.scope", List.of(HealthConsentRepository.STEPS,
                     HealthConsentRepository.WORKOUTS, HealthConsentRepository.SLEEP)));
 

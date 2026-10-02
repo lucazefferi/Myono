@@ -1436,7 +1436,8 @@ end-of-workout question «Li tieni nella scheda?» is gone, and with it every re
 page: the mode and the typical week) and `athlete_lifestyle_weeks` (one row per week with saved hours, each with its own grid; rows
 written on 30/09 before the evening change may have no grid, and then read as the typical week). A grid is 84 characters. Both go with the account (`ON DELETE CASCADE`) and stay on «ricomincia da capo», like the
 disciplines. Growth: at most 53 rows per athlete a year. Creating two empty tables takes milliseconds; nothing to do on Railway. The old
-container ignores them during the deploy.
+container ignores them during the deploy. Both are in `scripts/export-athlete.sql` since 02/10: until then an access request
+would have left them out (`AnAthletesDataLeavesWholeIT` was red on `main` from the V126 commit).
 
 **The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
 the plugin manifest, and Health Connect never grants a permission an app does not declare, so every

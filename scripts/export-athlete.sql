@@ -55,6 +55,10 @@ SELECT jsonb_build_object('table', 'athlete_events', 'row', to_jsonb(t))::text F
 UNION ALL
 SELECT jsonb_build_object('table', 'athlete_hidden_records', 'row', to_jsonb(t))::text FROM athlete_hidden_records t JOIN me ON t.user_id = me.id
 UNION ALL
+SELECT jsonb_build_object('table', 'athlete_lifestyle', 'row', to_jsonb(t))::text FROM athlete_lifestyle t JOIN me ON t.user_id = me.id
+UNION ALL
+SELECT jsonb_build_object('table', 'athlete_lifestyle_weeks', 'row', to_jsonb(t))::text FROM athlete_lifestyle_weeks t JOIN me ON t.user_id = me.id
+UNION ALL
 SELECT jsonb_build_object('table', 'athlete_injuries', 'row', to_jsonb(t))::text FROM athlete_injuries t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'athlete_records', 'row', to_jsonb(t))::text FROM athlete_records t JOIN me ON t.user_id = me.id
