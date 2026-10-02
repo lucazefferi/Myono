@@ -6643,6 +6643,10 @@ document.addEventListener('toggle', function (event) {
 
     var arrivato = document.importNode(nuovo, true);
     arrivato.classList.add('is-arriving');
+    // Dal lato dell'icona (02/10): a destra di quella di prima, il contenuto entra da destra. Il foglio di stile fa il resto.
+    var da = PAGINE.indexOf(mostrato);
+    var a = PAGINE.indexOf(new URL(url, window.location.href).pathname);
+    if (da >= 0 && a >= 0 && da !== a) arrivato.setAttribute('data-arrive-from', a > da ? 'right' : 'left');
     vecchio.replaceWith(arrivato);
     if (conStoria) window.history.pushState({ hybrx: true }, '', url);
     mostrato = new URL(url, window.location.href).pathname;
@@ -6659,7 +6663,15 @@ document.addEventListener('toggle', function (event) {
       tag.setAttribute('data-hybrx-src', percorsoDi(src));
       document.body.appendChild(tag);
     });
-    window.setTimeout(function () { arrivato.classList.remove('is-arriving'); }, 400);
+    // Tolta a fine animazione, e comunque dopo mezzo secondo (con «riduci movimento» l'animazione non c'e').
+    var allaFine = function (e) { if (e.target === arrivato) finita(); };
+    var finita = function () {
+      arrivato.classList.remove('is-arriving');
+      arrivato.removeAttribute('data-arrive-from');
+      arrivato.removeEventListener('animationend', allaFine);
+    };
+    arrivato.addEventListener('animationend', allaFine);
+    window.setTimeout(finita, 500);
   }
 
   function vai(url, conStoria) {

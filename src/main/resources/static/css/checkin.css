@@ -188,8 +188,12 @@
   box-shadow: 0 -24px 64px rgba(0, 0, 0, .42);
 }
 
+/* Il foglio sale dal fondo con il rimbalzo (Luca, 02/10, mock «Hybrx in movimento»): era una dissolvenza di 26 punti in
+   180 ms, ora arriva da sotto lo schermo e passa 6 punti oltre il suo posto. La durata e' quella del sistema (app.css,
+   :root); il rimbalzo e' nei passi e non nella curva: --ease-snap in percentuale va oltre di un decimo della corsa, che
+   su un foglio alto 580 punti era un buco di 58 sotto di lui, attaccato al fondo. */
 .checkin-dialog[open] {
-  animation: checkin-sheet-in 180ms cubic-bezier(.2, .8, .2, 1);
+  animation: checkin-sheet-in var(--motion-big) ease-out;
 }
 
 /* Senza script il foglio aperto dal server (un invio rifiutato, ?aggiungi, ?evento, e dal 26/09 il
@@ -511,7 +515,8 @@
 }
 
 @keyframes checkin-sheet-in {
-  from { opacity: 0; transform: translateY(26px); }
+  from { opacity: .4; transform: translateY(100%); }
+  70% { opacity: 1; transform: translateY(-6px); }
   to { opacity: 1; transform: none; }
 }
 

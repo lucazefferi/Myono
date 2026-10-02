@@ -6238,13 +6238,30 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .bottom-bar.has-wave::before { background: linear-gradient(var(--bar), var(--bar)) border-box; }
 /* Il contenuto che arriva senza ricaricare (app.js, «Le tre pagine della barra»): compare in un attimo invece di
    scattare, mentre la campana scorre sotto. Solo opacita', sul <main> e mai sulla barra. */
-main.app-shell.is-arriving { animation: page-arrive 220ms ease-out; }
+/* LA PAGINA ENTRA DAL LATO DELL'ICONA (Luca, 02/10, il gruppo «transizioni» dei mock «Hybrx in movimento»): fra Home,
+   Calendario e Chat il contenuto nuovo arriva da destra se l'icona toccata sta a destra di quella di prima, da sinistra
+   se sta a sinistra, con lo scatto del sistema. Lo dice app.js con data-arrive-from; senza (indietro, un'altra strada)
+   resta la dissolvenza di prima. Solo transform e opacity, e il <main> e basta: la barra non si muove. */
+main.app-shell.is-arriving { animation: page-arrive var(--motion-in) ease-out; }
+main.app-shell.is-arriving[data-arrive-from="right"] { animation: page-arrive-right var(--motion-big) var(--ease-snap); }
+main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-left var(--motion-big) var(--ease-snap); }
 @keyframes page-arrive {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+@keyframes page-arrive-right {
+  from { opacity: 0; transform: translateX(36px); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes page-arrive-left {
+  from { opacity: 0; transform: translateX(-36px); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
 @media (prefers-reduced-motion: reduce) {
-  main.app-shell.is-arriving { animation: none; }
+  main.app-shell.is-arriving,
+  main.app-shell.is-arriving[data-arrive-from] { animation: none; }
 }
 
 /* Le icone stanno sul colore pieno, quindi prendono --on-accent: e' per definizione "il colore che

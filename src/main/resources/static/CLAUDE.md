@@ -240,6 +240,9 @@ arriva (scatta e rimbalza un poco), `--ease-exit` per quello che se ne va (secco
 invece di scrivere i suoi millisecondi, si spegne con «riduci movimento», anima solo `transform` e `opacity`, e
 si misura su Android prima di andare su `main` (la home che scattava, `docs/DECISIONI.md` 2026-09-29 (7)). Non
 si anima mai la barra in basso (tranne la campana) né un testo mentre lo si legge. Il primo uso: la seduta
-trascinata nell'agenda, il cerchio a 1,6 volte (`TheMotionHasOneVocabularyTest`). I gruppi da fare - le
-transizioni fra pagine, le micro-interazioni, i dati, le feste in Lottie - sono nei mock e in
-`docs/DECISIONI.md` 2026-10-02 (5).
+trascinata nell'agenda, il cerchio a 1,6 volte (`TheMotionHasOneVocabularyTest`). Il secondo, le transizioni:
+fra Home, Calendario e Chat la pagina entra dal lato dell'icona (`data-arrive-from`, 2026-10-02 (9)), e un foglio
+sale dal fondo. **Su una cosa attaccata a un bordo il rimbalzo si scrive in punti nei passi, non con `--ease-snap`**:
+in percentuale la curva va oltre di un decimo della corsa, e un foglio alto 580 si staccava di 58 punti dal fondo.
+I gruppi da fare - le micro-interazioni, i dati, le feste in Lottie - sono nei mock e in `docs/DECISIONI.md`
+2026-10-02 (5).

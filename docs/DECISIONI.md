@@ -380,6 +380,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (6) — La seduta del giorno già fatta lo dice: «Fatta», il colore del dettaglio e la spunta
 - 2026-10-02 (7) — La landing ha «Accedi» sotto i due bottoni dell'apertura
 - 2026-10-02 (8) — Tre risposte di Luca sulla settimana e sui prompt: la fatta prima, lo sport fuori calendario fuori dalla percentuale, la home senza il minuto in cima
+- 2026-10-02 (9) — Il movimento, le transizioni: la pagina entra dal lato dell'icona, il foglio sale dal fondo
 
 ### Mobile e integrazioni
 
@@ -25961,4 +25962,27 @@ il comportamento c'era già.
 **Non fatto, di proposito**: le cinque carte mandano ancora ognuna tutto il contesto comune. Unirle in una
 chiamata sola cambierebbe come si scrivono e come si mettono da parte i consigli, carta per carta. Il risparmio
 vero lo dirà `ai_calls.cached_input_tokens` dopo il rilascio: qui il modello non è collegato e non l'ho misurato.
+
+## 2026-10-02 (9) — Il movimento, le transizioni: la pagina entra dal lato dell'icona, il foglio sale dal fondo
+
+Il secondo gruppo dei mock «Hybrx in movimento» (2026-10-02 (5)), dopo che Luca ha scelto l'ordine *«Movimenti
+chat e pulizie tecniche in ordine»*.
+
+**Prima.** Fra Home, Calendario e Chat il contenuto nuovo compariva con una dissolvenza di 220 ms, uguale in
+tutte le direzioni. Un foglio dal basso saliva di 26 punti in 180 ms: più una dissolvenza che una salita.
+
+**Adesso:**
+- **la pagina entra dal lato dell'icona toccata**: da destra se l'icona sta a destra di quella di prima, da
+  sinistra se sta a sinistra, 36 punti con lo scatto del sistema (`--motion-big`, `--ease-snap`). Lo decide
+  `app.js` dall'ordine delle tre pagine nella barra (`data-arrive-from`); «indietro» e ogni altra strada tengono
+  la dissolvenza. Si muove solo il `<main>`: la barra resta ferma;
+- **il foglio sale dal fondo**, da sotto lo schermo, e passa 6 punti oltre il suo posto prima di fermarsi.
+
+Il rimbalzo del foglio è scritto nei passi e non con la curva del sistema. `--ease-snap` va oltre di circa un
+decimo della corsa: su un foglio alto 580 punti erano 58 punti di vuoto fra lui e il fondo dello schermo.
+
+Misurato nel browser a 390: la pagina parte a 36 punti e arriva al suo posto in circa 160 ms, il foglio parte
+a 584 punti. Si spengono con «riduci movimento». Animano solo `transform` e `opacity`. **Non misurato su un
+Android vero**: la regola del movimento lo chiede prima di `main`, e qui non c'è un telefono
+(`TheMotionHasOneVocabularyTest`).
 
