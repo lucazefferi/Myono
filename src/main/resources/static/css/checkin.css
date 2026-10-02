@@ -36,13 +36,13 @@
   gap: 7px;
   min-height: 32px;
   padding: 5px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--accent-text) 38%, transparent);
   border-radius: 999px;
   font-family: var(--cond);
   font-size: 12px;
   letter-spacing: 1.1px;
   text-transform: uppercase;
-  color: var(--mut);
+  color: var(--accent-text);
   white-space: nowrap;
 }
 
@@ -50,19 +50,22 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--mut2);
+  background: var(--accent-text);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent-text) 60%, transparent);
 }
 
-/* Fatto: nell'accento, non nel verde di «va bene» (Luca, 02/10: «Check up fatto color accento»). Sulla home sta
-   sotto l'anello, che ha già i suoi colori di significato: un verde accanto diceva una cosa in più che non c'era. */
+/* Da fare nell'accento, fatto nel colore di dettaglio della tavolozza (Luca, 02/10: «check-up fatto color dettaglio,
+   Check-up (prima di farlo) color accento»). Erano grigio e verde: il grigio non chiamava il tocco che serve, e il verde
+   di «va bene» sotto l'anello, che ha già i suoi colori di significato, diceva una cosa in più che non c'era. Il
+   dettaglio in --accent-2-text, la forma che si legge anche nel tema chiaro. */
 .checkin-state.is-done {
-  border-color: color-mix(in srgb, var(--accent-text) 38%, transparent);
-  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent-2-text) 38%, transparent);
+  color: var(--accent-2-text);
 }
 
 .checkin-state.is-done .checkin-state-dot {
-  background: var(--accent-text);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent-text) 60%, transparent);
+  background: var(--accent-2-text);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent-2-text) 60%, transparent);
 }
 
 /* La carta di oggi sulla pagina del check-up (taglio 7, mock 02): «Oggi» e lo stato sulla stessa riga,
