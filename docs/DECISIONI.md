@@ -376,6 +376,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-01 (5) — La chat in un riquadro che scorre fra l'intestazione e la casella; i cancelletti nel grassetto
 - 2026-10-01 (6) — Il cambio di pagina più svelto: la pagina chiesta prima del tocco, e un `:has()` che rifaceva la Home a ogni fotogramma
 - 2026-10-02 (2) — Il check-up da fare nell'accento, fatto nel colore di dettaglio
+- 2026-10-02 (5) — Il movimento: un sistema per tutta l'app, e il primo pezzo, la seduta che si ingrandisce sotto il dito
 
 ### Mobile e integrazioni
 
@@ -25851,3 +25852,42 @@ possibili, poi fai delle domande per approvare e decidere quali soluzioni adotta
 7. **Costo**: ognuno dei cinque commenti della home rimanda tutto il contesto comune (circa 25 blocchi) e il
    primo blocco è l'ora, che cambia a ogni minuto: la cache del fornitore non riusa niente del contesto fra una
    chiamata e l'altra. Non misurato (qui il modello non è collegato), e non deciso.
+
+## 2026-10-02 (5) — Il movimento: un sistema per tutta l'app, e il primo pezzo, la seduta che si ingrandisce sotto il dito
+
+Luca, 02/10: *«Se volessi aggiungere del design animativo? Fai domande»*. Le risposte:
+- **I quattro gruppi**, tutti: le transizioni fra pagine, le micro-interazioni, i dati che si raccontano, i
+  momenti di festa.
+- **Carattere energico, da sport.**
+- **Un sistema per tutta l'app** prima dei singoli posti.
+- **Anche una libreria**: Lottie, per le feste.
+- **Le feste**: allenamento chiuso, record battuto, settimana completata, gara fatta, con animazioni Lottie su
+  misura ricolorate con la tavolozza.
+- **Subito, dai mock.**
+
+I mock sono una pagina animata («Hybrx in movimento», pubblicata come artifact privato, da aprire sul telefono).
+Sulla scheda del trascinamento Luca ha chiesto due correzioni: *«ora si spostano solo le icone della settimana
+in colonne»* (era una riga fra due giorni), e *«Le icone spostabili nella settimana si devono ingrandire di più
+quando premute per spostarle»*. Poi *«Push su main»*.
+
+**Il sistema** (`app.css`, `:root`, e la regola in `src/main/resources/static/CLAUDE.md`, «Il movimento»):
+- tre durate: `--motion-tap` 120 ms per il tocco, `--motion-in` 240 ms per un elemento che entra,
+  `--motion-big` 420 ms per una pagina o una festa;
+- due curve: `--ease-snap` per quello che arriva (scatta e rimbalza un poco), `--ease-exit` per quello che se
+  ne va (secco);
+- solo `transform` e `opacity`, spento con «riduci movimento», misurato su Android prima di `main`;
+- mai la barra in basso (tranne la campana) né un testo mentre lo si legge.
+
+**Il primo pezzo**: nell'agenda il cerchio della seduta trascinata si ingrandisce a 1,6 volte con un'ombra e
+un anello nell'accento, con lo scatto del sistema, e lasciato torna alla sua misura con lo stesso scatto, che
+passa un poco sotto e risale. Sul cerchio e non sulla seduta: la seduta segue il dito con un `translate`
+scritto a ogni movimento, e una transizione lì la farebbe inseguire in ritardo. Pieno mentre è tenuto: la
+faccia velata lasciava leggere il «RIPOSO» del giorno sotto. Visto sull'agenda vera a 360. Il mock usa 1,6
+per la scelta di Luca, e il resto della pagina non cambia. `TheMotionHasOneVocabularyTest`.
+
+**Da fare, nell'ordine dei mock** (uno alla volta, ognuno con il suo commit e la sua misura su Android):
+- le transizioni fra pagine: il contenuto entra dal lato dell'icona, i fogli salgono con il rimbalzo;
+- le micro-interazioni: la spunta della serie, il salva che diventa conferma;
+- i dati: la settimana che si riempie giorno per giorno, il record che si accende;
+- le feste in Lottie. Aspettano i disegni: chi li fa (un grafico, o una raccolta libera ricolorata) è da
+  decidere.

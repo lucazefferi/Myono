@@ -520,6 +520,18 @@
   */
   --sans: 'Jost', Futura, 'Century Gothic', 'Avenir Next', sans-serif;
   --cond: 'Jost', Futura, 'Century Gothic', 'Avenir Next', sans-serif;
+
+  /*
+    IL MOVIMENTO, in tre durate e due curve (Luca, 02/10, dai mock «Hybrx in movimento»: carattere
+    energico, un sistema per tutta l'app). Il tocco, un elemento che entra, una pagina o una festa; quello
+    che arriva scatta con un piccolo rimbalzo, quello che se ne va esce secco. Un'animazione nuova prende
+    questi valori e non ne inventa di suoi: src/main/resources/static/CLAUDE.md, «Il movimento».
+  */
+  --motion-tap: 120ms;
+  --motion-in: 240ms;
+  --motion-big: 420ms;
+  --ease-snap: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-exit: cubic-bezier(.4, 0, 1, 1);
 }
 
 /* ---------- perche' queste quattro non stanno in :root con tutto il resto ----------
@@ -10192,6 +10204,27 @@ body.is-dragging-session * {
      cerchio: dove si toccano vince il cerchio. */
   position: relative;
   z-index: 1;
+}
+/*
+  La seduta che si trascina si ingrandisce sotto il dito (Luca, 02/10, sul mock: «Le icone spostabili nella
+  settimana si devono ingrandire di più quando premute per spostarle»): il cerchio a 1,6 volte con un'ombra,
+  con lo scatto del sistema, e lasciato torna alla sua misura con lo stesso scatto, che con la curva
+  --ease-snap passa un poco sotto e risale - il piccolo rimbalzo dell'atterraggio. Sul cerchio e non sulla
+  seduta: la seduta segue il dito con il suo translate (app.js), scritto a ogni movimento, e una transizione
+  li' lo farebbe inseguire in ritardo.
+*/
+.agenda-item .agenda-disc {
+  transition: transform var(--motion-in) var(--ease-snap), box-shadow var(--motion-in) ease;
+}
+.agenda-item.is-dragging .agenda-disc {
+  transform: scale(1.6);
+  box-shadow: 0 14px 26px rgba(0, 0, 0, .55), 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+  /* Pieno: la faccia del cerchio e' velata, e ingrandita sopra un'altra colonna lasciava leggere il
+     «RIPOSO» del giorno sotto attraverso la scarpa (visto sull'agenda il 02/10). */
+  background-color: var(--bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .agenda-item .agenda-disc { transition: none; }
 }
 .agenda-item.is-dragging {
   border-color: var(--accent);

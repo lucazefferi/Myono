@@ -232,3 +232,14 @@ l'uno su un telefono simulato (01/10, «il cambio di pagina è troppo lento», `
 governa i discendenti di un contenitore lo mette lo script sul contenitore, come classe (`is-advice-open`); il `:has()` resta per un
 elemento che cambia aspetto lui solo (`.programme-pill:has(input:checked)`). Il controllo si fa con la traccia del browser:
 `UpdateLayoutTree` a ogni fotogramma con centinaia di elementi è il segno.
+
+**Il movimento ha un vocabolario solo: tre durate e due curve, in `:root`** (Luca, 02/10, dai mock «Hybrx in
+movimento»: un sistema per tutta l'app, carattere energico). `--motion-tap` 120 ms per il tocco, `--motion-in`
+240 ms per un elemento che entra, `--motion-big` 420 ms per una pagina o una festa; `--ease-snap` per quello che
+arriva (scatta e rimbalza un poco), `--ease-exit` per quello che se ne va (secco). Un'animazione nuova li usa
+invece di scrivere i suoi millisecondi, si spegne con «riduci movimento», anima solo `transform` e `opacity`, e
+si misura su Android prima di andare su `main` (la home che scattava, `docs/DECISIONI.md` 2026-09-29 (7)). Non
+si anima mai la barra in basso (tranne la campana) né un testo mentre lo si legge. Il primo uso: la seduta
+trascinata nell'agenda, il cerchio a 1,6 volte (`TheMotionHasOneVocabularyTest`). I gruppi da fare - le
+transizioni fra pagine, le micro-interazioni, i dati, le feste in Lottie - sono nei mock e in
+`docs/DECISIONI.md` 2026-10-02 (5).
