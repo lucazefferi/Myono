@@ -87,4 +87,23 @@ class TheMotionHasOneVocabularyTest {
         assertThat(js).as("solo una spunta che si accende: toglierla non fa festa")
                 .contains("if (!nuova || nuova.getAttribute('aria-pressed') !== 'true') return;");
     }
+
+    /**
+     * I dati (Luca, 02/10, quarto gruppo dei mock): la settimana si riempie giorno per giorno, a 60 ms di distanza, e il
+     * record si accende; una volta per chiave (il lunedi', l'allenamento), e solo con is-visible: lo stato di riposo e'
+     * quello finito.
+     */
+    @Test
+    @DisplayName("la settimana si riempie giorno per giorno e il record si accende, una volta sola")
+    void theFiguresArriveOnce() throws IOException {
+        String css = css();
+        assertThat(css).contains(".week-strip.is-visible > li { animation: week-fill var(--motion-in) var(--ease-snap) both; }")
+                .contains(".week-strip.is-visible > li:nth-child(7) { animation-delay: 360ms; }")
+                .contains(".history-pb.is-visible > .ico { animation: record-pop var(--motion-big) var(--ease-snap) both; }")
+                .containsPattern("prefers-reduced-motion: reduce\\)\\s*\\{\\s*\\.week-strip\\.is-visible > li \\{ animation: none; \\}");
+        String strip = Files.readString(Path.of("src/main/resources/templates/fragments/week-strip.html"), StandardCharsets.UTF_8);
+        assertThat(strip).contains("th:attr=\"data-seen-once='week-' + ${week.monday()}\"");
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        assertThat(js).contains("if (giaVisto(element)) return;");
+    }
 }

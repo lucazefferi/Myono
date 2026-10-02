@@ -3152,6 +3152,54 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   font-weight: 700;
 }
 .plan-tick:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+/* LA SETTIMANA SI RIEMPIE GIORNO PER GIORNO (Luca, 02/10, i dati dei mock): quando la striscia diventa visibile (is-visible, da
+   app.js) i sette giorni entrano uno dopo l'altro, a 60 ms di distanza, con lo scatto del sistema. Lo stato senza classe e'
+   quello finito: senza script, o gia' vista in questa sessione, la striscia e' piena e ferma. */
+.week-strip.is-visible > li { animation: week-fill var(--motion-in) var(--ease-snap) both; }
+.week-strip.is-visible > li:nth-child(2) { animation-delay: 60ms; }
+.week-strip.is-visible > li:nth-child(3) { animation-delay: 120ms; }
+.week-strip.is-visible > li:nth-child(4) { animation-delay: 180ms; }
+.week-strip.is-visible > li:nth-child(5) { animation-delay: 240ms; }
+.week-strip.is-visible > li:nth-child(6) { animation-delay: 300ms; }
+.week-strip.is-visible > li:nth-child(7) { animation-delay: 360ms; }
+@keyframes week-fill {
+  from { opacity: 0; transform: translateY(10px) scale(.86); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .week-strip.is-visible > li { animation: none; }
+}
+/* IL RECORD SI ACCENDE (Luca, 02/10, i dati dei mock): la prima volta che la riga con un record arriva a schermo la corona scatta
+   dal piccolo con un giro di polso, e un alone nell'accento le passa dietro e si spegne. Una volta per allenamento
+   (data-seen-once); lo stato senza classe e' quello finito. L'alone e' basso (16) perche' la riga piccola taglia quello che
+   sborda (overflow: hidden, per i puntini): tondo da 28 usciva quadrato. */
+.history-pb.is-visible > .ico { animation: record-pop var(--motion-big) var(--ease-snap) both; }
+.history-pb.is-visible::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  width: 24px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 60%, transparent), transparent);
+  pointer-events: none;
+  animation: record-glow 900ms var(--ease-exit) both;
+}
+@keyframes record-pop {
+  from { opacity: 0; transform: scale(.4) rotate(-18deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes record-glow {
+  0% { opacity: 0; transform: scale(.6); }
+  35% { opacity: 1; transform: scale(1.3); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .history-pb.is-visible > .ico { animation: none; }
+  .history-pb.is-visible::before { content: none; }
+}
 /* LA SPUNTA SCATTA (Luca, 02/10, le micro-interazioni dei mock «Hybrx in movimento»): appena spuntata il segno arriva con lo
    scatto del sistema e un anello nell'accento si allarga e sparisce. La carta la ridisegna il server a ogni spunta, quindi la
    classe la mette app.js sulla spunta appena arrivata, e solo se e' accesa: togliere una spunta non fa festa. Sul segno e
@@ -8009,6 +8057,7 @@ input, select, textarea { color-scheme: inherit; }
   told, and this is the kind of detail an athlete will want to be sure of.
 */
 .history-pb {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;

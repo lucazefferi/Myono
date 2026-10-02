@@ -593,7 +593,11 @@
     </th:block>
 </li>
 
-<ul class="week-strip" th:fragment="days(week)">
+<!--/* La settimana si riempie giorno per giorno (Luca, 02/10, i dati dei mock «Hybrx in movimento»): quando la striscia arriva
+     al centro dello schermo (data-when-seen, app.js) i giorni entrano uno dopo l'altro. Una volta per settimana: la chiave e'
+     il lunedi', e tornando sulla pagina la striscia e' gia' piena (data-seen-once). Senza script e' sempre piena. */-->
+<ul class="week-strip" th:fragment="days(week)" data-when-seen
+    th:attr="data-seen-once='week-' + ${week.monday()}">
     <li th:each="col : ${week.days()}" class="week-day"
         th:classappend="${col.stateClass()}
                 + (${col.isToday(today)} ? ' week-day-today' : '')

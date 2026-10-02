@@ -4072,7 +4072,25 @@ window.hybrxPagina = (function () {
       { rootMargin: '-30% 0px -30% 0px', threshold: 0 },
       function (element) {
         element.classList.add('is-visible');
+        ricordaVisto(element);
       });
+
+  /*
+   * Una figura che porta data-seen-once si anima una volta per chiave, nella sessione del browser: la settimana si riempie la
+   * prima volta che la si guarda, e tornando sulla Home e' gia' piena (Luca, 02/10, dal mock: «una volta sola, tornando sulla
+   * pagina non si ripete»). La chiave e' quella della figura (il lunedi' della settimana), quindi una settimana nuova si
+   * riempie di nuovo. Senza memoria del browser si anima ogni volta, che e' il comportamento delle altre figure.
+   */
+  function giaVisto(element) {
+    var chiave = element.getAttribute('data-seen-once');
+    if (!chiave) return false;
+    try { return sessionStorage.getItem('hybrxSeen:' + chiave) === '1'; } catch (e) { return false; }
+  }
+  function ricordaVisto(element) {
+    var chiave = element.getAttribute('data-seen-once');
+    if (!chiave) return;
+    try { sessionStorage.setItem('hybrxSeen:' + chiave, '1'); } catch (e) { /* si animera' di nuovo, e basta */ }
+  }
 
   // Le misure tutte insieme, le cifre e le figure, e le scritture dopo: la stessa ragione di guarda().
   function animateFigures(root) {
@@ -4085,8 +4103,11 @@ window.hybrxPagina = (function () {
     var figureAttese = figure.map(function (element) { return !!osservatoreFigure && daAspettare(element); });
     cifre.forEach(function (element, i) { guarda(element, cifreAttese[i]); });
     figure.forEach(function (element, i) {
+      // Gia' vista: resta com'e', cioe' finita (il foglio di stile anima solo con is-visible).
+      if (giaVisto(element)) return;
       if (!figureAttese[i]) {
         element.classList.add('is-visible');
+        ricordaVisto(element);
         return;
       }
       osservatoreFigure.observe(element);

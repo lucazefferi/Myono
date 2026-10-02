@@ -385,6 +385,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (11) — `content-visibility` sulla Home: provato, non serve
 - 2026-10-02 (12) — Due rifiniture: la riga del trascinamento sulla cartolina e il bagliore sotto la campana
 - 2026-10-02 (13) — Il movimento, le micro-interazioni: la spunta della serie scatta, il salva ha la luce mentre salva
+- 2026-10-02 (14) — Il movimento, i dati: la settimana si riempie giorno per giorno, il record si accende
 
 ### Mobile e integrazioni
 
@@ -26068,4 +26069,23 @@ salvare ogni foglio senza ricaricare, che è un altro lavoro.
 Viste fermando le animazioni a 0, 80, 200 e 400 ms, con una spunta e un salva veri inseriti nella Home: l'utente
 di prova non ha schede, e un allenamento vero non l'ho aperto. Ferme con «riduci movimento»
 (`TheMotionHasOneVocabularyTest.theGesturesAnswer`).
+
+## 2026-10-02 (14) — Il movimento, i dati: la settimana si riempie giorno per giorno, il record si accende
+
+Il quarto gruppo dei mock «Hybrx in movimento» (Luca, 02/10: *«Fai queste»*).
+
+**La settimana.** Quando la striscia dei sette giorni della Home arriva al centro dello schermo, i giorni entrano
+uno dopo l'altro, a 60 ms di distanza, con lo scatto del sistema. La percentuale della settimana contava già
+(`data-countup`). Succede **una volta per settimana**: `data-seen-once` porta il lunedì, e `app.js` lo segna nella
+memoria della sessione del browser, quindi tornando sulla Home la striscia è già piena. La settimana dopo si
+riempie di nuovo. La Home ha tre strisce (la scorsa, questa, la prossima), e ognuna si riempie una volta.
+
+**Il record.** Sulla riga dello storico con un record, la prima volta che arriva a schermo la corona scatta dal
+piccolo con un giro di polso, e un alone nell'accento le passa dietro e si spegne. Una volta per allenamento.
+L'alone è basso perché la riga piccola taglia quello che sborda (per i puntini): tondo usciva quadrato.
+
+Usa il meccanismo che c'era già (`data-when-seen` → `is-visible`). Lo stato senza la classe è quello finito, quindi
+senza script, o con una striscia già vista, è tutto fermo e pieno. Visti fermando le animazioni a istanti
+precisi: la settimana sulla Home vera; il record su una riga dello storico con il segno inserito a mano, perché
+l'utente di prova non ha record (`TheMotionHasOneVocabularyTest.theFiguresArriveOnce`).
 
