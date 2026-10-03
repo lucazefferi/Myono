@@ -449,6 +449,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (3) — Il resto della potatura: tre parametri sempre uguali, e una regola che sembrava morta
 - 2026-09-27 (5) — Prima dell'ingresso, i difetti: la registrazione scaduta che finiva sull'accesso, l'indirizzo perso a ogni errore, il sospeso che aspettava, tre errori che chiudevano l'ora della rete, i sedici anni muti, la virgola della configurazione
 - 2026-10-03 (1) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
+- 2026-10-03 (5) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -26346,3 +26347,68 @@ scan aveva riletto S-030, S-031, S-033 come corrette, ed è vero nei sorgenti, m
 `android-debug` e `ios-unsigned` del 21/09 (`b8775c8`) e il workflow non è più partito da `main`; `OPERAZIONI.md` e
 `APP-MOBILE.md` dicevano «the pilot APK is a signed release build», come se lo fosse già. Pubblicare non è di questo
 lotto: lo decide Luca, dopo i segreti della firma (§6.3bis, riga S-030).
+
+## 2026-10-03 (5) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
+
+Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*. Due voci dello stesso difetto - una sessione aperta dove non
+serviva - e la seconda con un effetto che l'atleta vede.
+
+**Cosa non andava.** *S-238*: un `POST` senza cookie apriva una sessione, due volte. Il deposito dei gettoni di Spring
+salva in una sessione nuova il gettone che genera quando la richiesta non ne ha uno, anche se lo genera solo per
+scoprire che il `POST` non lo porta; poi `StaleVisit` ne apriva una per rimandare a `/login?expired`. Cinquemila
+`POST` senza cookie erano 5663 sessioni in memoria per mezz'ora, e il limitatore dell'accesso non le vedeva: il
+gettone rifiuta prima. E quando il `POST` arrivava **da un altro sito** - una pagina che invia da sola un modulo a
+Hybrx - il cookie `SameSite=Lax` dell'atleta non partiva, la risposta scriveva `Set-Cookie: JSESSIONID=<nuovo>`, il
+browser sostituiva il suo, e chi non aveva «Mantieni l'accesso» si ritrovava fuori: visto in Chromium da due revisori,
+e rivisto qui prima della correzione (`/dashboard`, `/register`, `/login`, `/logout`: quattro su quattro, cookie
+cambiato e `/dashboard` dopo → `/login`). *S-202, riaperta*: il conto per rete del 24/09 guardava i `GET` di `/login`
+e `/register`, ma ogni pagina che disegna il telaio scrive il gettone, e scriverlo apriva una sessione: `HEAD /login`,
+`HEAD /register`, `/login/throttled` e le pagine d'errore ne aprivano una per richiesta, fuori dal conto (~0,7 KB
+l'una). Misurato prima, cinquanta richieste per tipo: +50 sessioni per ognuno dei quindici tipi, compresi un
+`GET /dashboard` con un cookie inventato e una risorsa che non c'è.
+
+**Cosa fa adesso.** Chi non è entrato apre una sessione in due punti, e solo lì:
+- il `GET` di `/login` o `/register`, per il gettone del modulo, contato per rete (trenta al minuto, poi 429 senza
+  sessione). `FormTokens` è il deposito: tiene il gettone in sessione come prima (deciso il 24/09), ma ne apre una
+  nuova solo se `LoginThrottleFilter.isAFirstVisitToAPublicForm` dice sì - lo stesso predicato che conta, quindi le
+  pagine che aprono e quelle contate non si possono separare. Altrove il gettone si disegna e non si tiene: nessuna
+  di quelle pagine ha un modulo che uno sconosciuto possa mandare (`/login/throttled` ci arriva con l'inoltro di un
+  accesso che il gettone l'ha passato, quindi con la sua sessione);
+- la registrazione scaduta mandata dalla pagina nostra, che torna con i suoi valori: il flash sta in una sessione.
+
+Tutte le altre risposte di `StaleVisit` cancellano il cookie morto, se è arrivato, invece di sostituirlo con una
+sessione nuova (era già così per le pagine pubbliche dal 02/10, F2): la richiesta dopo arriva senza cookie, nessun
+giro, e il modulo di accesso apre la sua quando lo disegna. Un `POST` che il cookie non l'ha portato non riceve
+nemmeno quello: un `Max-Age=0` scritto a lui cancellerebbe il cookie che il browser tiene e non ha mandato. **E un
+modulo da un altro sito** - `Sec-Fetch-Site: cross-site` o `same-site`, oppure, da un browser che non lo manda, un
+`Origin` che non è `app.public-base-url` - è la pagina 403 dov'è, senza sessione e senza cookie: l'atleta resta
+dentro, e il bottone della pagina la riporta alla sua. Solo per un modulo: un collegamento da un altro sito è un
+`GET`, e dopo un rilascio deve arrivare alla pagina.
+
+**Quello che il taglio 10 aveva costruito regge**, rivisto in Chromium sulla copia corretta: la registrazione scaduta
+(senza cookie e con un cookie morto) torna a `/register?scaduta` con nome e indirizzo e «Il modulo è scaduto»; un
+cookie morto su `/dashboard` va a `/login?expired` e da lì si entra; l'accesso con il modulo scaduto va a
+`/login?expired` e al secondo tentativo entra; htmx con la sessione morta riceve `HX-Redirect`; il sesto tentativo
+sbagliato è il 429 con la pagina di accesso; uscire va a `/?loggedOut`. Il flash con il tetto (`BoundedFlashMaps`) e
+la registrazione da un'altra origine che non tiene i valori restano provati in `WebSecurityIT`. Dopo, la stessa
+misura: +0 sessioni sugli altri quindici tipi, +29 sui `GET /login` (il conto, che al trentesimo risponde 429).
+
+**Le prove**, viste rosse sul codice di prima (togliendo `StaleVisit` e il cablaggio di `FormTokens`) e anche con
+`StaleVisit` corretta e `FormTokens` scollegato: `ASessionOpensOnlyWhereItIsCountedIT` sulla catena vera - un `POST`
+rifiutato senza cookie non apre sessione; un `POST` da un altro sito (anche con il solo `Origin`) è un 403 senza
+sessione né cookie; un cookie morto su una pagina protetta si cancella; `HEAD`, `/login/throttled`, gli errori e una
+risorsa mancante, tre giri ciascuno, zero sessioni, e il `GET /login` sì. Poi `AStaleVisitAnswersByItsRulesTest`
+(le regole sull'oggetto: le quattro intestazioni straniere, il link che passa, il cookie che si cancella solo se è
+arrivato) e `ThePublicFormsDoNotOpenASessionPerVisitTest` (il deposito: solo la visita contata apre).
+
+**Una prova in un contesto suo, e perché.** Scritte dentro `WebSecurityIT` queste prove erano verdi da sole e rosse
+con le altre: il `csrf()` di spring-security-test, alla prima richiesta che lo usa, sostituisce il deposito del filtro
+vero con il suo, costruito su quello di Spring, e il contesto in cache se lo tiene. Una prova sul deposito sta quindi
+in un contesto con una proprietà sua e senza `csrf()`; la regola è in `src/test/CLAUDE.md`.
+
+**Cosa non si fa.** Il testo della pagina 403 resta quello che c'è («Questa pagina non è tua… ricaricala e
+riprova»): per un modulo mandato da un altro sito è approssimativo ma non falso, e una frase sua sarebbe una chiave in
+più per un caso che l'atleta non ha cercato. Nessun limite per rete sulle risposte che non aprono più niente: non
+c'è più niente da contare. E dopo un rilascio chi non ha «Mantieni l'accesso» arriva al modulo di accesso passando
+dal conto per rete (prima la sessione gliela apriva `StaleVisit`, fuori conto): trenta al minuto da una rete sola,
+scritto in `OPERAZIONI.md` §7 come il numero da ricordare se una palestra vedesse un 429.

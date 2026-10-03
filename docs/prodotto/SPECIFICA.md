@@ -2143,10 +2143,22 @@ insider infrastrutturale.
   > (`SecurityConfig.expiredSession`, `WebSecurityIT`). La sessione *non valida* (un cookie di una sessione che
   > il server non ha più) è un'altra porta, ~~`invalidSessionUrl`~~ `StaleVisit` (vedi la nota sotto).
 - Un cookie di una sessione che il server non ha più (un rilascio, la mezz'ora passata), e un modulo con il
-  gettone di quella sessione, hanno una risposta sola, `StaleVisit`: un `POST /register` torna a
-  `/register?scaduta` con quello che era scritto (RF-01); un `GET` di una pagina pubblica torna a sé stessa con
-  la sua query, **cancellando il cookie e senza aprire una sessione**; tutto il resto va a `/login?expired`
-  (una richiesta htmx con `HX-Redirect`), con una sessione nuova per il gettone della pagina d'accesso.
+  gettone di quella sessione, hanno una risposta sola, `StaleVisit`: un modulo che un altro sito invia dal
+  browser dell'atleta (`Sec-Fetch-Site: cross-site`, o un `Origin` che non è il nostro) è la pagina 403, senza
+  sessione e senza cookie; un `POST /register` torna a `/register?scaduta` con quello che era scritto (RF-01);
+  un `GET` di una pagina pubblica torna a sé stessa con la sua query; tutto il resto va a `/login?expired`
+  (una richiesta htmx con `HX-Redirect`). Il cookie morto **si cancella, e non si apre una sessione**: la apre
+  solo la registrazione scaduta che dice di venire da qui, per i valori da rimettere nel modulo.
+- Chi non è entrato apre una sessione solo con il `GET` di `/login` o `/register` (il gettone del modulo,
+  contato per rete: trenta al minuto, poi 429 senza sessione) e con quella registrazione scaduta. `HEAD`,
+  `/login/throttled`, le pagine d'errore e un `POST` rifiutato non ne aprono (`FormTokens`).
+  > **[v4.76] (2026-10-03)** Sostituisce «tutto il resto va a `/login?expired`, con una sessione nuova per il
+  > gettone della pagina d'accesso». Due difetti del giro 10 dello scan. S-238: un `POST` senza cookie apriva una
+  > sessione due volte (il gettone generato per il confronto, e la risposta), cinquemila erano 5663 sessioni; e
+  > quando il `POST` veniva da un altro sito il cookie `SameSite=Lax` dell'atleta non partiva, la risposta
+  > scriveva un `JSESSIONID` nuovo che sostituiva il suo, e chi non aveva «Mantieni l'accesso» si ritrovava
+  > fuori (visto in Chromium). S-202, riaperta: `HEAD /login`, `HEAD /register`, `/login/throttled` e le pagine
+  > d'errore disegnavano il gettone e aprivano una sessione per richiesta, fuori dal conto del 24/09.
   > **[v4.72] (2026-10-02)** Sostituisce «la sessione non valida è `invalidSessionUrl`», che dal taglio 10 non
   > è più vero: `invalidSessionStrategy(StaleVisit)`, che è anche il ramo anonimo del gestore degli accessi
   > negati, perché un gettone mancante arriva alla strategia e non al gestore (RF-02, **[v4.70]**). E la pagina

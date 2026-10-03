@@ -37,9 +37,10 @@ public class SessionTerminator {
     private static final String SESSION_COOKIE = "JSESSIONID";
 
     /**
-     * Only the session cookie, with the path and the name the two ways out clear it with: for a public page
-     * opened with the cookie of a session the server no longer has ({@code StaleVisit}, verifica del server del
-     * taglio 10, F2), where opening a new session for it filled the memory one invented cookie at a time.
+     * Only the session cookie, with the path and the name the two ways out clear it with: for a visit with the
+     * cookie of a session the server no longer has ({@code StaleVisit}: a public page since the verifica del server
+     * del taglio 10, F2; every answer but the stale sign-up since S-238), where opening a new session for it filled
+     * the memory one invented cookie at a time.
      */
     public static final LogoutHandler FORGET_THE_SESSION = new CookieClearingLogoutHandler(SESSION_COOKIE);
 

@@ -140,6 +140,16 @@ constructors and the `@Bean` methods and prints the whole circle when there is o
   filtro** passa dal gestore del DispatcherServlet (`BoundedFlashMaps`, al piu' cinque per sessione, S-201) con la
   pagina di arrivo dichiarata (`setTargetRequestPath`): un `new SessionFlashMapManager()` non ha tetto, e senza
   destinazione il flash lo prende la prima richiesta della sessione (`FailedLoginHandler`, `StaleVisit`).
+- **Chi non è entrato apre una sessione in due punti, e solo lì.** Le sessioni stanno in memoria senza tetto, e
+  ogni risposta che ne apriva una era un modo di riempirla: il deposito dei gettoni di Spring ne apre una per
+  ogni gettone che salva, anche quello generato per scoprire che un `POST` non ce l'ha, e ogni pagina che disegna
+  il telaio ne salva uno (giro 10, S-238 e S-202: `HEAD /login`, `/login/throttled`, le pagine d'errore, i
+  `POST` senza cookie). `FormTokens` la lascia aprire solo alla visita che `LoginThrottleFilter` conta (un
+  predicato solo per tutti e due), e `StaleVisit` solo per il flash della registrazione scaduta; un cookie morto
+  si cancella, non si sostituisce. **E un modulo da un altro sito non riceve un cookie**: il `SameSite=Lax`
+  dell'atleta non parte, e un `Set-Cookie: JSESSIONID` nella risposta sostituiva il suo - una pagina qualunque
+  la faceva uscire. `StaleVisit` lo riconosce da `Sec-Fetch-Site` (o dall'`Origin`) e risponde 403 dov'è.
+  Si prova contando le sessioni sulla catena vera (`ASessionOpensOnlyWhereItIsCountedIT`).
 - **The CSP is strict and fails silently**, CSRF stays on for `/api/**` because those endpoints are
   called with the session cookie and are exactly as forgeable as a form, and the session is
   server-side on purpose (instant revocation, no token in the browser). Any of these is easy to

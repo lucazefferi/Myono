@@ -2204,6 +2204,12 @@ vero, il tema segue la tavolozza dal 29/09). Resta in lista:
 - **Il conto del benvenuto cambia dopo lo sport**: «8 domande» diventa «Passo 4 di 9» se si spunta la palestra (il
   passo della scheda si aggiunge). Vero ogni volta, ma il numero si muove. *Se non si fa:* nessun danno.
 
+**Dal giro 10 dello scan, lotto 5 (03/10, le sessioni)**, default preso senza fermarsi:
+- **La pagina che vede chi riceve un modulo da un altro sito** è la 403 che c'è («Questa pagina non è tua… ricaricala
+  e riprova», con il bottone che torna alla propria pagina), senza sessione e senza cookie (S-238). *Alternativa*: una
+  frase sua, «Questa richiesta non è partita da Hybrx: riprova dall'app». *Se non si fa:* il testo è approssimativo per
+  quel caso, e l'atleta resta dentro come deve.
+
 ---
 
 ## 24. Potare il tema chiaro (deciso il 29/09: «solo sfondo scuro»)

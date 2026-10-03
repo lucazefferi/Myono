@@ -141,8 +141,9 @@ public class SecurityConfig {
      * longer has. This handler sees only one of the two roads a stale form takes - a token that does not match
      * a live session; a token that was never in the session (the session went) is sent by Spring to the
      * invalid session strategy instead, which is the case that actually happens (taglio 10, D1, critica del
-     * server E1). One object, so the two roads cannot answer differently: a stale sign-up goes back to its
-     * form, a public page to itself, anything else to the sign-in page with the reason.
+     * server E1). One object, so the two roads cannot answer differently: a form from another site is refused
+     * where it stands (S-238), a stale sign-up goes back to its form, a public page to itself, anything else to
+     * the sign-in page with the reason.
      *
      * <p>Signed in: the ordinary 403. Somebody asking for a page that is not theirs gets told so,
      * and bouncing them to sign in would be both wrong and confusing, since they already are.
@@ -235,7 +236,10 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 // Strava cannot know our session CSRF token. This exception is deliberately
                 // limited to its machine callback; every browser endpoint remains protected.
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/webhooks/strava"))
+                // The token stays in the session; FormTokens decides which requests may open one for it:
+                // only the visit to a public form that LoginThrottleFilter counts (S-202, S-238).
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/webhooks/strava")
+                        .csrfTokenRepository(new app.hybrx.security.FormTokens()))
                 .formLogin(form -> form
                         .loginPage("/login")
                         // The handler applies the athlete's saved UI language, then goes to the
