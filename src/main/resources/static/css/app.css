@@ -16619,7 +16619,10 @@ label.error-page-menu {
   pointer-events: none;
 }
 .tile-week::before { background-image: url('/img/home/condizione-corsa.webp'); }
-.tile-burn::before { background-image: url('/img/home/condizione-scatto.webp'); }
+/* «Bruciate in allenamento»: l'uomo che fa i bicipiti (Luca, 03/10, scelta fra bicipiti e squat dal mock: «Usa foto curl
+   bicipiti»). Ritagliata sulla parte destra della foto della palestra, dove stanno il viso e il manubrio: la tessera e'
+   quasi quadrata. Era uno scatto di corsa, come la tessera accanto. */
+.tile-burn::before { background-image: url('/img/home/condizione-bicipiti.webp'); }
 
 /* «SCHEDE PALESTRA» CON LA SUA FOTO, nella meta' destra della carta (Luca, 28/09: «nella metà dx della
    card, neutralizza lo sfondo e falla sfumare dolcemente in nero assoluto verso sinistra»). Lo sfondo
