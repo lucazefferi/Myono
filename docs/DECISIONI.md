@@ -231,7 +231,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (23) — Le schede palestra stanno nella piega della palestra di oggi, non in una carta loro
 - 2026-10-01 (4) — «Questa settimana» conta il calendario, da qualunque sezione arrivi
 - 2026-10-02 (4) — Le letture della settimana: il cerchio della seduta fatta, la frase dalla causa vera, quello fuori calendario in più
-- 2026-10-03 (23) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
+- 2026-10-03 (24) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
 
 ### Nutrizione, peso, check-up e salute
 
@@ -407,6 +407,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (20) — La foto si allarga a sinistra, e la sfumatura ha più strada
 - 2026-10-03 (21) — Hyrox, OCR e CrossFit sono discipline, e ogni disciplina si sceglie dappertutto
 - 2026-10-03 (22) — Un'icona per ogni festa, «Riposato» nelle fasce, «Allenamenti» fuori dalla carta
+- 2026-10-03 (23) — «Bruciate in allenamento» ha la foto dei bicipiti
 
 ### Mobile e integrazioni
 
@@ -27216,7 +27217,21 @@ vuota è «Pronto a spingere». Con lui escono le due frasi che lo spiegavano e 
 **«Allenamenti».** Il titolo esce dalla carta, bianco come «In programma», «Alimentazione» e «Piano di allenamento».
 «Oggi» tiene il suo occhiello dentro la carta.
 
-## 2026-10-03 (23) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
+## 2026-10-03 (23) — «Bruciate in allenamento» ha la foto dei bicipiti
+
+Luca, con la tessera cerchiata: *«In questa card cambia foto e metti quella dell'uomo che fa curl bicipiti o quella che fa
+squat, manda mock»*, poi, dal mock, *«Usa foto curl bicipiti»*.
+
+**Prima** la tessera aveva uno scatto di corsa (`condizione-scatto.webp`), come «Questa settimana» accanto: due corse una
+sopra l'altra.
+
+**Ora** ha l'uomo che fa i bicipiti (`condizione-bicipiti.webp`), ritagliato sulla parte destra della foto della
+palestra, dove stanno il viso e il manubrio. La tessera è quasi quadrata, e la foto intera si sarebbe vista solo a metà.
+Lo squat, nel mock, al 15% di trasparenza delle tessere quasi spariva. La trasparenza resta quella di tutte le tessere.
+
+Il file viene dalla versione da 480 punti già scurita, perché l'originale non è in questa macchina.
+
+## 2026-10-03 (24) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
 
 **Com'era.** Un piano di allenamento era un blocco verso una gara: nasceva solo dai passi 2 e 3 del foglio «Fissa una gara
 o un evento», solo verso maratona, mezza o Hyrox, uno solo aperto per atleta (`uq_macro_cycles_one_active`), e non aveva

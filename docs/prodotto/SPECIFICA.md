@@ -3014,7 +3014,7 @@ modifica di dipendenza+config, non di codice.
 > piani aperti. Dopo «Crea il piano» si apre «Vuoi collegarlo a un evento o a un altro piano?» (più d'una scelta, o
 > nessuna); due piani collegati diventano uno. Più piani aperti insieme (al più sei), ma un solo blocco verso una gara:
 > un secondo chiede «Collegali in un piano solo» o «Sostituisci il piano». Il perché e quello che manca:
-> `docs/DECISIONI.md` 2026-10-03 (23).
+> `docs/DECISIONI.md` 2026-10-03 (24).
 
 > **[v4.23] (2026-09-26)** **La home è la schermata 01 del mock** (l'ordine è in RF-09). Tre cose
 > cambiano anche fuori dalla home. **La riga di una data segnata** (`week-strip :: eventRow`, sulla
