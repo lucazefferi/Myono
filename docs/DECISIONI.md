@@ -27250,6 +27250,8 @@ nuovo?»*. Li aveva mandati il 29/09, ma in una sessione che girava su un'altra 
 
 `PhotoDeck` sa quante sono, e la rotazione giornaliera vale anche per loro.
 
+- **trail e trekking**: una quarta, arrivata dopo, la corsa in montagna fra le rocce (`trekking-roccia`).
+
 **Non usate**: lo squat a colori, che è lo stesso scatto di quello in bianco e nero. **Non rifatta**: la palestra (i
 bicipiti), di cui l'originale non è arrivato.
 
