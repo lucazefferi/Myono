@@ -265,6 +265,10 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
   > andati il suo secondo controllo (una chiamata in più a ogni pasto) e la riga che gli diceva che cos'era
   > (`WHAT_THE_ADVICE_IS`). Prima: il consiglio aveva tutte le regole e il secondo controllo, e se non
   > passava si toglieva lui e non il pasto (25/09). Un commento si chiede con «Come sto andando finora?».
+  > **[03/10]** E il parere del coach sulla carta del cibo **sparisce appena si registra un pasto**: scritto prima
+  > dell'ultimo pasto della giornata non la descrive più («Fino ad ora non hai mangiato nulla» delle 04:17, ancora lì
+  > alle 13:35 sopra 780 kcal). Non si riscrive da solo, che costerebbe una chiamata a pasto: torna con il bottone
+  > (`DashboardCommentService.stored`).
 
   Per il foglio
   del nutrizionista un controllo così non si può fare, perché il foglio è una dieta per definizione:

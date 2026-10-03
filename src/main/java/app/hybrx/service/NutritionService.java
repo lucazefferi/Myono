@@ -77,6 +77,16 @@ public class NutritionService {
     }
 
     /**
+     * L'ora dell'ultimo pasto registrato nel giorno di alimentazione {@code day}, o null se non ce n'e'.
+     *
+     * <p>Per il parere del cibo sulla home: scritto prima di questo pasto non descrive piu' la giornata, e non si mostra
+     * (Luca, 03/10: «sparisce appena registri un pasto»).
+     */
+    public java.time.Instant lastMealAt(UUID userId, LocalDate day) {
+        return entries.lastLoggedAt(userId, day);
+    }
+
+    /**
      * Today's log and the targets to measure it against.
      *
      * <p>Today where the athlete is, not in UTC. It used to be UTC "matching every other date in the

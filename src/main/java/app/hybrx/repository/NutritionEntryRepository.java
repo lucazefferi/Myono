@@ -54,4 +54,11 @@ public interface NutritionEntryRepository extends JpaRepository<NutritionEntry, 
     Optional<NutritionEntry> lastMatching(UUID userId, String key);
 
     Optional<NutritionEntry> findByIdAndUserId(UUID id, UUID userId);
+
+    /**
+     * Quando e' stato registrato l'ultimo pasto di un giorno, o null: il parere del cibo scritto prima non si mostra piu'
+     * (DashboardCommentService.stored). Un solo valore, sull'indice (user_id, logged_on, created_at).
+     */
+    @Query("select max(e.createdAt) from NutritionEntry e where e.userId = :userId and e.loggedOn = :day")
+    java.time.Instant lastLoggedAt(UUID userId, LocalDate day);
 }

@@ -389,6 +389,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (15) — Il movimento, le feste: allenamento chiuso, record, settimana completata, gara fatta
 - 2026-10-03 — La condizione fisica in cinque fasce: «Attenzione» non sta più sotto un 73
 - 2026-10-03 (2) — La gara della settimana ha la sua carta sulla home, dai sette giorni prima
+- 2026-10-03 (3) — Il parere del cibo sparisce appena si registra un pasto
 
 ### Mobile e integrazioni
 
@@ -26175,4 +26176,27 @@ in arrivo, quindi una gara di oggi già finita, che chiede il risultato, non ha 
 ancora (lo scarico, la corsa del giorno prima). Il bordo nell'accento ha avuto bisogno di `.card` nel selettore:
 `.app-shell > .card`, scritto dopo e dello stesso peso, rimetteva il bordo di tutte le carte, e la carta della gara è
 figlia diretta del `<main>`. Vista a 360 e 390, chiusa e aperta (`TheRaceHasItsCardTest`).
+
+## 2026-10-03 (3) — Il parere del cibo sparisce appena si registra un pasto
+
+**Prima.** Luca, con la carta del cibo alle 13:35: 780 kcal registrate e sotto «Fino ad ora non hai mangiato nulla»,
+datato 03/10 04:17. Lo leggeva come il parere del giorno prima, e non lo era. Il giorno alimentare comincia alle
+04:00, il parere del giorno prima a quell'ora sparisce già (`BoxAdvice.isAbout`), e alla prima apertura dopo le
+04:00 il coach scrive il parere del mattino. Il difetto era l'altro: dal 02/10 un pasto non fa più riscrivere il
+parere (2026-10-02, il commento automatico tolto per il costo), quindi il parere del mattino restava sulla carta
+tutto il giorno, sopra pasti che dicevano il contrario.
+
+Le strade proposte erano tre: farlo sparire al primo pasto, riscriverlo da solo dopo ogni pasto (il costo appena
+tolto), o non scrivere più il parere del mattino. Luca: *«1 sparisce appena registri un pasto»*.
+
+**Adesso** `DashboardCommentService.stored` non lascia passare il parere del cibo scritto prima dell'ultimo pasto
+registrato in quel giorno alimentare (`NutritionService.lastMealAt`, una lettura sull'indice per atleta e giorno).
+La carta resta senza parere finché non si preme «Come sto andando finora?»: quel parere è scritto dopo il pasto, e
+si vede. Nessuna riscrittura da sola, quindi nessun costo. Vale sulla Home e su `/diet`, che leggono tutte e due da
+`stored`. Provato sulla Home vera, prima e dopo un pasto (`StoredAdviceTest.aMealLoggedAfterTheAdviceHidesIt`).
+La query ha la sua prova su PostgreSQL (`TheLastMealOfTheDayIT`), che qui si salta senza Docker e gira in CI:
+l'ho verificata con l'avvio dell'app, che controlla le query, e sul database locale.
+
+**Non fatto, di proposito**: un pasto corretto o cancellato non nasconde il parere, perché un pasto non ha l'ora
+della sua ultima modifica. Lo nasconde il prossimo pasto registrato.
 

@@ -700,6 +700,9 @@ informativo senza vendor lock-in.
   > descrizione, e basta. Il parere su un pasto di cui parla la nota sopra non c'è più - costava una frase e un
   > secondo controllo a ogni pasto (Luca). Un parere si chiede con «Come sto andando finora?», un'interazione
   > (`docs/DECISIONI.md`, 2026-10-02).
+  > **[v4.72] (2026-10-03)** E **il parere del mattino sparisce al primo pasto**: un parere scritto prima dell'ultimo
+  > pasto della giornata non si mostra, e la carta resta senza finché non si preme «Come sto andando finora?»
+  > (`docs/DECISIONI.md`, 2026-10-03 (3)).
   > **[v4.33] (2026-09-26)** Il monitor vive su **`/diet`, «Alimentazione»** (la schermata 15 del mock):
   > la testata e le quattro barre di prima, il parere del coach, «I pasti di oggi» come righe (il più
   > nuovo, e «e altri N»), «I 7 giorni» e «Imposta i miei obiettivi», e sotto il piano del
