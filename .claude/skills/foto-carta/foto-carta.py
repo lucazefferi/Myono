@@ -16,7 +16,7 @@ alta, la gara tutto. Quindi:
   - la cima della testa al 12% dell'altezza, e i fianchi al 58%: dalla testa ai fianchi nella carta bassa;
   - mai una striscia vuota a destra: se la foto non arriva al bordo si ingrandisce, il soggetto non si sposta;
   - se a sinistra o in alto lo scatto non basta, lo sfondo si genera: il bordo riflesso e sfocato;
-  - bianco e nero con gli stessi toni in tutte (toned: nero 8, mezzitoni 108, luci 210, misurati sulla parte che si vede), il lato sinistro che sfuma nel nero dal 18% (24% sul fondo) per 58
+  - bianco e nero con gli stessi toni in tutte (toned: nero 8, mezzitoni 92, luci 185, misurati sulla parte che si vede), il lato sinistro che sfuma nel nero dal 18% (24% sul fondo) per 58
     punti, a curva morbida, uguale in tutte le foto: la foto comincia nello stesso punto in ogni carta;
   - 480 x 282, WebP qualita' 72: pochi KB.
 """
@@ -28,7 +28,7 @@ from PIL import Image, ImageFilter, ImageOps
 
 SUBJECT_X, HEAD_Y, HIPS_Y = 0.72, 0.12, 0.58
 FACE = 0.16
-BLACK, MID, WHITE = 8, 108, 210
+BLACK, MID, WHITE = 8, 92, 185
 GAMMA = (0.55, 1.5)
 FADE_START, FADE_CURVE, FADE_WIDTH = 0.18, 0.06, 0.58
 OUT_W, OUT_H = 480, 282

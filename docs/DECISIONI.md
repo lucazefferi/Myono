@@ -27363,8 +27363,8 @@ Luca, sulle carte con i toni allineati: *«il problema è che nelle foto non si 
   sotto un velo del 40-60%.
 
 **Ora**:
-- i toni sono più alti, gli stessi per tutte: nero a 8, la mediana del soggetto verso 108, le luci a 210
-  (`foto-carta.py`);
+- i toni sono più alti, gli stessi per tutte: nero a 8, la mediana del soggetto verso 92, le luci a 185
+  (`foto-carta.py`). Al primo giro erano 108 e 210; Luca: *«Abbassa un po' luminosità delle immagini nelle card»*;
 - l'ellisse è piena fino al 40% e poi sfuma, nelle carte della settimana e in quella delle schede palestra. I titoli
   restano sul nero a sinistra e si leggono.
 
