@@ -113,12 +113,15 @@ final class NutritionEvidence {
 
         List<HabitFact> facts = new ArrayList<>();
         if (proteinDays >= MIN_LOGGED_DAYS && underProtein * 3 >= proteinDays * 2) {
-            facts.add(HabitFact.of("nutrition.protein.under", "habit.nutrition.protein.under"));
+            facts.add(HabitFact.of("nutrition.protein.under", "habit.nutrition.protein.under")
+                    .withDetail("habit.detail.nutrition", underProtein, proteinDays));
         }
         if (underEnergy * 3 >= loggedDays * 2) {
-            facts.add(HabitFact.of("nutrition.energy.under", "habit.nutrition.energy.under"));
+            facts.add(HabitFact.of("nutrition.energy.under", "habit.nutrition.energy.under")
+                    .withDetail("habit.detail.nutrition", underEnergy, loggedDays));
         } else if (overEnergy * 3 >= loggedDays * 2) {
-            facts.add(HabitFact.of("nutrition.energy.over", "habit.nutrition.energy.over"));
+            facts.add(HabitFact.of("nutrition.energy.over", "habit.nutrition.energy.over")
+                    .withDetail("habit.detail.nutrition", overEnergy, loggedDays));
         }
         return List.copyOf(facts);
     }

@@ -37,6 +37,13 @@ import app.hybrx.model.SportType;
 public record HabitEvidence(List<HabitFact> facts) {
 
     /**
+     * Quante settimane intere guarda il conto delle sedute fatte e saltate, e quanti giorni (× 7) i
+     * check-up e i pasti: la finestra con cui la notte conta, e quella che la riga dei numeri nomina
+     * («ultime 4 settimane»). Un posto solo, da quando i numeri entrano nel dettaglio (03/10).
+     */
+    public static final int WEEKS = 4;
+
+    /**
      * Sessions that must have been booked in a discipline before its record says anything.
      *
      * <p>Six over four weeks is roughly one and a half a week. Below that, "missed two of three" is a
@@ -75,10 +82,12 @@ public record HabitEvidence(List<HabitFact> facts) {
             }
             if (record.missed() * 3 >= record.planned()) {
                 facts.add(HabitFact.about("adherence." + discipline + ".missed",
-                        "habit.adherence.missed", sport));
+                        "habit.adherence.missed", sport)
+                        .withDetail("habit.detail.adherence.missed", record.missed(), record.planned(), WEEKS));
             } else if (record.missed() == 0) {
                 facts.add(HabitFact.about("adherence." + discipline + ".all",
-                        "habit.adherence.all", sport));
+                        "habit.adherence.all", sport)
+                        .withDetail("habit.detail.adherence.all", record.planned(), WEEKS));
             }
         }
 
@@ -118,10 +127,12 @@ public record HabitEvidence(List<HabitFact> facts) {
             falling &= recent.get(i) < recent.get(i - 1);
         }
         if (rising && last >= first * TREND_RATIO) {
-            return HabitFact.of("volume.running.rising", "habit.volume.rising");
+            return HabitFact.of("volume.running.rising", "habit.volume.rising")
+                    .withDetail("habit.detail.volume", Math.round(first), Math.round(last), MIN_WEEKS_FOR_TREND);
         }
         if (falling && first >= last * TREND_RATIO) {
-            return HabitFact.of("volume.running.falling", "habit.volume.falling");
+            return HabitFact.of("volume.running.falling", "habit.volume.falling")
+                    .withDetail("habit.detail.volume", Math.round(first), Math.round(last), MIN_WEEKS_FOR_TREND);
         }
         return null;
     }

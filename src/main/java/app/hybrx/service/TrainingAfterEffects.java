@@ -130,7 +130,8 @@ final class TrainingAfterEffects {
             }
             SorenessArea area = entry.getKey();
             facts.add(HabitFact.about("after.run.consecutive.sore." + area.name().toLowerCase(Locale.ROOT),
-                    "habit.after.run.consecutive.sore", area));
+                    "habit.after.run.consecutive.sore", area)
+                    .withDetail("habit.detail.after", followed, occurrences.size(), WINDOW_DAYS / 7));
             if (facts.size() >= MAX_FACTS) {
                 break;
             }

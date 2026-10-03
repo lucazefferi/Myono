@@ -57,11 +57,17 @@ class AthletePortraitTest {
         when(weights.trendFor(ATHLETE)).thenReturn(app.hybrx.dto.WeightTrend.none());
         ObjectProvider<WorkoutSessionService> byName = mock(ObjectProvider.class);
         when(byName.getObject()).thenReturn(workouts);
+        // I sei mesi veri, sulle stesse letture del ritratto: gli infortuni del periodo e i record stanno li' (03/10).
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.today(ATHLETE)).thenReturn(TODAY);
+        when(clock.zoneOf(ATHLETE)).thenReturn(ROME);
+        SixMonths sixMonths = new SixMonths(mock(TrainingHistoryService.class), mock(PlannedSessionService.class),
+                checkIns, weights, history, mock(DashboardService.class), clock);
         return new AthletePortrait(users, mock(CoachPrompt.class), new AthleteNotes(mock(MemoryService.class)),
                 new OpenInjuries(history), history, events, mock(TrainingHistoryService.class),
                 mock(DashboardService.class), weights, mock(HealthSleepService.class),
                 mock(HealthStepsService.class), checkIns, plans, byName, mock(ActivityQueryService.class),
-                new LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)));
+                new LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)), sixMonths);
     }
 
     @Test
@@ -112,7 +118,8 @@ class AthletePortraitTest {
                 .contains("Squat: heaviest 62.5 kg, last 60 kg x 10 on 01/10")
                 .contains("3 filled in; average sleep 3.0/5, average fatigue 3.0/5")
                 .contains("soreness reported in the legs on 2 of 3 days")
-                .contains("polpaccio sinistro: from " + TODAY.minusDays(40) + " to " + TODAY.minusDays(12))
+                .contains("INJURIES IN THE PERIOD: polpaccio sinistro from " + TODAY.minusDays(40) + " to " + TODAY.minusDays(12))
+                .contains("SIX MONTHS, MONTH BY MONTH")
                 .contains("run, 10 km: 42:10 (2026-04-12)")
                 .contains("RACE «Mezza di Milano» - in 49 days");
     }

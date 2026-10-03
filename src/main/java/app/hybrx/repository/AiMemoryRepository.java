@@ -65,7 +65,7 @@ public class AiMemoryRepository {
         // fastidio passato e' esattamente il difetto per cui si e' potuta chiudere. E solo le righe
         // con un vettore: le abitudini a chiave non ne hanno (V129), e un operatore su NULL e' NULL.
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at,
+                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail,
                        embedding <=> ?::vector AS distance
                 FROM ai_memory
                 WHERE user_id = ?
@@ -87,7 +87,7 @@ public class AiMemoryRepository {
      */
     public List<MemoryEntry> findAll(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at
+                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail
                 FROM ai_memory
                 WHERE user_id = ?
                 ORDER BY resolved_at IS NOT NULL, created_at DESC
@@ -104,7 +104,7 @@ public class AiMemoryRepository {
      */
     public List<MemoryEntry> findOpen(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at
+                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail
                 FROM ai_memory
                 WHERE user_id = ? AND resolved_at IS NULL AND hidden_at IS NULL
                 ORDER BY created_at DESC
@@ -132,7 +132,8 @@ public class AiMemoryRepository {
                 rs.getTimestamp("created_at").toInstant(),
                 rs.getTimestamp("updated_at").toInstant(),
                 resolved == null ? null : resolved.toInstant(),
-                hidden == null ? null : hidden.toInstant());
+                hidden == null ? null : hidden.toInstant(),
+                rs.getString("habit_detail"));
     }
 
     /**
@@ -262,43 +263,50 @@ public class AiMemoryRepository {
      * Writes or rewrites one habit: one row per athlete and key, no vector.
      *
      * <p>{@code ON CONFLICT} on the partial unique index of V129, and the update only when the
-     * sentence changed: an unchanged row is not touched, so the {@code updated_at} trigger does not
-     * fire and the home's advice fingerprint, which reads it, holds. Returns the rows written, so
-     * the night can say how many habits are new or changed rather than how many it looked at.
+     * sentence or the detail changed: an unchanged row is not touched. The detail - the numbers behind
+     * the fact, V131 - moves almost every night; the home's advice fingerprint reads a habit's sentence
+     * and not its {@code updated_at} (03/10), so a moving count does not rewrite the home. Returns the
+     * rows written, so the night can say how many habits are new or changed rather than how many it
+     * looked at.
      */
-    public int upsertHabit(UUID id, UUID userId, String key, String sentence) {
+    public int upsertHabit(UUID id, UUID userId, String key, String sentence, String detail) {
         return jdbc.update("""
-                INSERT INTO ai_memory (id, user_id, content, source, habit_key)
-                VALUES (?, ?, ?, 'INSIGHT', ?)
+                INSERT INTO ai_memory (id, user_id, content, source, habit_key, habit_detail)
+                VALUES (?, ?, ?, 'INSIGHT', ?, ?)
                 ON CONFLICT (user_id, habit_key) WHERE habit_key IS NOT NULL
-                DO UPDATE SET content = EXCLUDED.content
+                DO UPDATE SET content = EXCLUDED.content, habit_detail = EXCLUDED.habit_detail
                 WHERE ai_memory.content IS DISTINCT FROM EXCLUDED.content
-                """, id, userId, sentence, key);
+                   OR ai_memory.habit_detail IS DISTINCT FROM EXCLUDED.habit_detail
+                """, id, userId, sentence, key, detail);
     }
 
     /**
      * Takes down the habits that did not hold tonight: every {@code INSIGHT} row of this athlete
      * whose key is not among {@code keys} — and the keyless ones, which are the one-sentence-a-night
-     * habits the model wrote before 03/10. <b>Not the hidden ones</b>: a habit the athlete set aside
-     * with «Non è così» stays, out of every prompt, so that a key sitting on a threshold - gone one
-     * night, back the next - comes back hidden and not in the athlete's face again (analisi del 03/10;
-     * until then it was deleted, and its return was a new, visible row).
+     * habits the model wrote before 03/10. <b>The hidden ones go too, after a grace</b>: a habit the
+     * athlete set aside with «Non è così» survives a drop for {@code hiddenGraceDays} from the hiding,
+     * so a key sitting on a threshold - gone one night, back the next - does not come back in their
+     * face; past that, a hidden habit the data no longer support is deleted, and if the data support
+     * it again later it is a new, visible row (Luca, 03/10: <i>«devono poter tornare se tornano
+     * vere»</i>, over the earlier choice of keeping them hidden for good).
      *
      * @return how many were deleted
      */
-    public int deleteHabitsNotIn(UUID userId, java.util.Set<String> keys) {
+    public int deleteHabitsNotIn(UUID userId, java.util.Set<String> keys, int hiddenGraceDays) {
+        String stillHidden = " AND (hidden_at IS NULL OR hidden_at < now() - make_interval(days => ?))";
         if (keys.isEmpty()) {
-            return jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = 'INSIGHT'"
-                    + " AND hidden_at IS NULL", userId);
+            return jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = 'INSIGHT'" + stillHidden,
+                    userId, hiddenGraceDays);
         }
         String placeholders = String.join(", ", java.util.Collections.nCopies(keys.size(), "?"));
-        Object[] args = new Object[keys.size() + 1];
+        Object[] args = new Object[keys.size() + 2];
         args[0] = userId;
-        int i = 1;
+        args[1] = hiddenGraceDays;
+        int i = 2;
         for (String key : keys) {
             args[i++] = key;
         }
-        return jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = 'INSIGHT' AND hidden_at IS NULL"
+        return jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = 'INSIGHT'" + stillHidden
                 + " AND (habit_key IS NULL OR habit_key NOT IN (" + placeholders + "))", args);
     }
 

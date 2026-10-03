@@ -27,7 +27,7 @@ due risposte buone e nessuna terza.
 Una risposta a una di queste due si scrive **nella migrazione**, dove chi legge la tabella la
 trova. «Ci pensiamo poi» vuol dire che ci pensa chi paga la fattura del disco.
 
-**`ai_memory` ha due vite nella stessa tabella** (V129, 03/10). Le **abitudini** (`habit_key` non
+**`ai_memory` ha due vite nella stessa tabella** (V129, 03/10; V131 aggiunge `habit_detail`, i numeri che reggono un'abitudine, riscritti ogni notte e fuori dall'impronta della cache). Le **abitudini** (`habit_key` non
 nullo, nessun vettore) vivono finché i dati le reggono: la notte le sostituisce per chiave e toglie
 quelle cadute, quindi una riga non invecchia mai - è ricontata. Le **note** (`habit_key` nullo, con il
 vettore) vivono finché l'atleta non le chiude, le dimentica o cancella l'account (`CASCADE`); le

@@ -60,6 +60,25 @@ class HabitSentencesTest {
         assertThat(sentences().of(fact, SupportedLanguage.ENGLISH)).contains("calves");
     }
 
+    /**
+     * I numeri che reggono il fatto, nella lingua dell'atleta, con il soggetto per ultimo (Luca, 03/10:
+     * «cosi' il modello e l'atleta vedono quanto e' forte e quanto e' fresco»); un fatto senza numeri
+     * non ne ha.
+     */
+    @Test
+    @DisplayName("il dettaglio porta i numeri e il soggetto, nella lingua dell'atleta; senza numeri e' null")
+    void theDetailCarriesTheNumbers() {
+        HabitFact fact = HabitFact.about("adherence.strength.missed", "habit.adherence.missed", SportType.STRENGTH)
+                .withDetail("habit.detail.adherence.missed", 7, 12, 4);
+
+        assertThat(sentences().detailOf(fact, SupportedLanguage.ITALIAN))
+                .isEqualTo("7 sedute di palestra saltate su 12 in agenda, ultime 4 settimane");
+        assertThat(sentences().detailOf(fact, SupportedLanguage.ENGLISH))
+                .isEqualTo("7 gym sessions skipped out of 12 booked, last 4 weeks");
+        assertThat(sentences().detailOf(HabitFact.of("weight.falling", "habit.weight.falling"), SupportedLanguage.ITALIAN))
+                .isNull();
+    }
+
     @Test
     @DisplayName("lo stesso fatto da' la stessa frase, una notte dopo l'altra")
     void theSameFactGivesTheSameSentence() {

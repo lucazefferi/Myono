@@ -111,6 +111,6 @@ class APhotoAloneIsNotReadForNotesTest {
                 mock(DailyCheckInService.class), mock(CoachActionTurns.class),
                 selfReports, mock(AthleteEventService.class), mock(PlannedSessionService.class),
                 new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),
-                new OpenInjuries(mock(HistoryAndRecordsService.class)), SecondChecks.off(), SecondChecks.noRewrite(), mock(LifestyleHours.class));
+                new OpenInjuries(mock(HistoryAndRecordsService.class)), SecondChecks.off(), SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class));
     }
 }

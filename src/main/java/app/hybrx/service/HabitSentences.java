@@ -38,4 +38,20 @@ public class HabitSentences {
                 : new Object[] {messages.getMessage(fact.subjectKey(), null, locale).toLowerCase(locale)};
         return messages.getMessage(fact.sentenceKey(), args, locale);
     }
+
+    /**
+     * I numeri che reggono il fatto, nella lingua chiesta, o null per un fatto che non li porta. Il
+     * soggetto del fatto (la disciplina, la zona) è l'ultimo argomento, dopo quelli del conto, così
+     * «{0} sedute di {3} saltate su {1}» legge il nome della disciplina senza che chi conta lo sappia.
+     */
+    public String detailOf(HabitFact fact, SupportedLanguage language) {
+        if (fact.detailKey() == null) {
+            return null;
+        }
+        Locale locale = language.toLocale();
+        java.util.List<Object> args = new java.util.ArrayList<>(fact.detailArgs());
+        args.add(fact.subjectKey() == null ? ""
+                : messages.getMessage(fact.subjectKey(), null, locale).toLowerCase(locale));
+        return messages.getMessage(fact.detailKey(), args.toArray(), locale);
+    }
 }

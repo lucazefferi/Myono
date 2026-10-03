@@ -101,7 +101,8 @@ final class CheckInEvidence {
                 && worst.getValue() * 3 >= total) {
             SorenessArea area = worst.getKey();
             facts.add(HabitFact.about("checkin.sore." + area.name().toLowerCase(Locale.ROOT),
-                    "habit.checkin.sore", area));
+                    "habit.checkin.sore", area)
+                    .withDetail("habit.detail.checkin", worst.getValue(), total));
         }
         add(facts, poorSleep, total, "checkin.sleep.poor", "habit.checkin.sleep");
         add(facts, lowMotivation, total, "checkin.motivation.low", "habit.checkin.motivation");
@@ -115,6 +116,6 @@ final class CheckInEvidence {
         if (facts.size() >= MAX_FACTS || count * 3 < total * 2) {
             return;
         }
-        facts.add(HabitFact.of(key, sentence));
+        facts.add(HabitFact.of(key, sentence).withDetail("habit.detail.checkin", count, total));
     }
 }

@@ -49,25 +49,25 @@ class ReplacingAHabitKeepsOneRowIT extends DatabaseIntegrationTestBase {
                 app.hybrx.model.MemorySource.INSIGHT);
 
         // Notte 1.
-        assertThat(memories.upsertHabit(UUID.randomUUID(), athlete, "adherence.running.all", "Fa tutte le corse.")).isEqualTo(1);
-        assertThat(memories.upsertHabit(UUID.randomUUID(), athlete, "weight.falling", "Il peso scende.")).isEqualTo(1);
-        assertThat(memories.deleteHabitsNotIn(athlete, Set.of("adherence.running.all", "weight.falling")))
+        assertThat(memories.upsertHabit(UUID.randomUUID(), athlete, "adherence.running.all", "Fa tutte le corse.", "12 su 12")).isEqualTo(1);
+        assertThat(memories.upsertHabit(UUID.randomUUID(), athlete, "weight.falling", "Il peso scende.", "12 su 12")).isEqualTo(1);
+        assertThat(memories.deleteHabitsNotIn(athlete, Set.of("adherence.running.all", "weight.falling"), 28))
                 .as("la riga vecchia senza chiave cade").isEqualTo(1);
         Timestamp touched = jdbc.queryForObject(
                 "SELECT updated_at FROM ai_memory WHERE user_id = ? AND habit_key = 'weight.falling'",
                 Timestamp.class, athlete);
 
         // Notte 2: le stesse frasi. Niente si muove.
-        assertThat(memories.upsertHabit(UUID.randomUUID(), athlete, "adherence.running.all", "Fa tutte le corse.")).isZero();
-        assertThat(memories.upsertHabit(UUID.randomUUID(), athlete, "weight.falling", "Il peso scende.")).isZero();
-        assertThat(memories.deleteHabitsNotIn(athlete, Set.of("adherence.running.all", "weight.falling"))).isZero();
+        assertThat(memories.upsertHabit(UUID.randomUUID(), athlete, "adherence.running.all", "Fa tutte le corse.", "12 su 12")).isZero();
+        assertThat(memories.upsertHabit(UUID.randomUUID(), athlete, "weight.falling", "Il peso scende.", "12 su 12")).isZero();
+        assertThat(memories.deleteHabitsNotIn(athlete, Set.of("adherence.running.all", "weight.falling"), 28)).isZero();
         assertThat(jdbc.queryForObject(
                 "SELECT updated_at FROM ai_memory WHERE user_id = ? AND habit_key = 'weight.falling'",
                 Timestamp.class, athlete)).isEqualTo(touched);
 
         // Notte 3: una frase cambia, una chiave cade.
-        assertThat(memories.upsertHabit(UUID.randomUUID(), athlete, "weight.falling", "Il peso scende da settimane.")).isEqualTo(1);
-        assertThat(memories.deleteHabitsNotIn(athlete, Set.of("weight.falling"))).isEqualTo(1);
+        assertThat(memories.upsertHabit(UUID.randomUUID(), athlete, "weight.falling", "Il peso scende da settimane.", "12 su 12")).isEqualTo(1);
+        assertThat(memories.deleteHabitsNotIn(athlete, Set.of("weight.falling"), 28)).isEqualTo(1);
 
         Map<String, Object> left = jdbc.queryForMap(
                 "SELECT content, habit_key, embedding FROM ai_memory WHERE user_id = ? AND source = 'INSIGHT'", athlete);
@@ -85,7 +85,7 @@ class ReplacingAHabitKeepsOneRowIT extends DatabaseIntegrationTestBase {
         assertThat(memories.findAll(athlete, 50)).singleElement().satisfies(entry -> assertThat(entry.isHidden()).isTrue());
         // E resta anche se la chiave cade: «Non e' cosi'» sopravvive a un'abitudine che va e viene
         // al confine di una soglia (analisi del 03/10).
-        assertThat(memories.deleteHabitsNotIn(athlete, Set.of())).as("una messa da parte non cade").isZero();
+        assertThat(memories.deleteHabitsNotIn(athlete, Set.of(), 28)).as("una messa da parte non cade subito").isZero();
         assertThat(memories.unhideHabit(row, athlete)).isTrue();
         assertThat(memories.findOpen(athlete, 50)).hasSize(1);
 
@@ -98,6 +98,20 @@ class ReplacingAHabitKeepsOneRowIT extends DatabaseIntegrationTestBase {
         // La potatura delle righe generate non tocca le abitudini: hanno il loro tetto, venti, e la loro notte.
         assertThat(memories.pruneOldestGenerated(athlete, 0)).as("potare non tocca un'abitudine").isZero();
         assertThat(memories.findHabitKeys(athlete)).containsExactly("weight.falling");
+
+        // Ma se sparisce dai dati per un mese dopo il «Non e' cosi'», cade; e quando torna vera torna
+        // visibile, riga nuova (Luca, 03/10: «devono poter tornare se tornano vere»).
+        assertThat(memories.hideHabit(row, athlete)).isTrue();
+        jdbc.update("UPDATE ai_memory SET hidden_at = now() - interval '29 days' WHERE id = ?", row);
+        assertThat(memories.deleteHabitsNotIn(athlete, Set.of(), 28)).as("nascosta da un mese e caduta: via").isEqualTo(1);
+        assertThat(memories.upsertHabit(UUID.randomUUID(), athlete, "weight.falling", "Il peso scende.", "12 su 12")).isEqualTo(1);
+        assertThat(memories.findOpen(athlete, 50)).as("tornata vera, tornata visibile").hasSize(1);
+
+        // I numeri cambiano, la frase no: la riga si aggiorna (e' una scrittura), e il dettaglio si legge.
+        assertThat(memories.upsertHabit(UUID.randomUUID(), athlete, "weight.falling", "Il peso scende.", "1,4 kg in 3 settimane"))
+                .as("il dettaglio che cambia e' una riga scritta").isEqualTo(1);
+        assertThat(memories.findOpen(athlete, 50)).singleElement()
+                .satisfies(entry -> assertThat(entry.habitDetail()).isEqualTo("1,4 kg in 3 settimane"));
 
         assertThat(memories.findAll(neighbour, 50)).as("il vicino ha ancora la sua").hasSize(1);
         jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, neighbour);

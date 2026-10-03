@@ -52,6 +52,24 @@ class TheNotesAreRowsTest {
         assertThat(list).as("nessuna nota chiusa, nessuna sezione").doesNotContain("Non più vere");
     }
 
+    /** I numeri che reggono l'abitudine, sotto la frase (Luca, 03/10: «quanto e' forte e quanto e' fresco»). */
+    @Test
+    @DisplayName("un'abitudine mostra i suoi numeri sotto la frase; senza numeri, solo la frase")
+    void aHabitShowsItsNumbers() {
+        CoachPages.Memory page = new CoachPages.Memory();
+        Instant at = Instant.parse("2026-09-20T08:00:00Z");
+        UUID counted = UUID.randomUUID();
+        when(page.memory.listOldestFirst(CoachPages.ATHLETE)).thenReturn(List.of(
+                new MemoryEntry(counted, "Tende a saltare circa una seduta di forza su tre.", MemorySource.INSIGHT,
+                        at, at, null, null, "7 sedute di forza saltate su 12 in agenda, ultime 4 settimane"),
+                new MemoryEntry(HABIT, "Corre al mattino", MemorySource.INSIGHT, at, at, null)));
+        String list = TemplatePages.element(CoachPages.render(page.get(Map.of())), "id=\"memory-list\"");
+
+        assertThat(TemplatePages.element(list, "id=\"nota-" + counted + "\""))
+                .contains("7 sedute di forza saltate su 12 in agenda, ultime 4 settimane");
+        assertThat(TemplatePages.element(list, "id=\"nota-" + HABIT + "\"")).doesNotContain("record-sub");
+    }
+
     @Test
     @DisplayName("il foglio sta fuori dall'elenco che la X scambia; «Modifica» solo se chiesto, e niente «Aggiungi»")
     void theSheetsAreOutsideTheList() {
@@ -64,6 +82,35 @@ class TheNotesAreRowsTest {
                 .doesNotContain("name=\"photo\"");
         assertThat(main).doesNotContain("id=\"nota-modifica\"");
         assertThat(TemplatePages.element(main, "class=\"page-top")).doesNotContain("page-top-signs");
+    }
+
+    /**
+     * I riassunti notturni della chat sono del modello, non dell'atleta: una sezione loro, «Riassunti chat»,
+     * che dice come nascono (Luca, 03/10: «rinomina la seconda sezione in riassunti chat spiegando come vengono
+     * fatti»); le note lette dalle parole dell'atleta restano sotto «Cosa gli hai detto». Senza riassunti la
+     * sezione non c'e'.
+     */
+    @Test
+    @DisplayName("i riassunti della chat hanno la loro sezione, con la spiegazione; senza riassunti non c'e'")
+    void chatSummariesHaveTheirOwnSection() {
+        CoachPages.Memory page = new CoachPages.Memory();
+        Instant at = Instant.parse("2026-09-20T08:00:00Z");
+        UUID summary = UUID.randomUUID();
+        when(page.memory.listOldestFirst(CoachPages.ATHLETE)).thenReturn(List.of(
+                new MemoryEntry(MINE, LONG, MemorySource.SELF_REPORT, at, at, null),
+                new MemoryEntry(summary, "A settembre ha chiesto tre volte come gestire il ginocchio nelle ripetute.",
+                        MemorySource.CHAT_SUMMARY, at, at, null)));
+        String main = CoachPages.render(page.get(Map.of()));
+        String list = TemplatePages.element(main, "id=\"memory-list\"");
+
+        String summaries = TemplatePages.element(list, "class=\"memory-summaries\"");
+        assertThat(summaries).contains("Riassunti chat").contains("supera i 100 messaggi")
+                .contains("id=\"nota-" + summary + "\"").doesNotContain("id=\"nota-" + MINE + "\"");
+        assertThat(list).as("la nota dell'atleta resta sotto «Cosa gli hai detto»")
+                .contains("Cosa gli hai detto").contains("id=\"nota-" + MINE + "\"");
+        assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "id=\"nota-ultima\"")).as("un'ancora sola").isEqualTo(1);
+
+        assertThat(page(Map.of())).as("senza riassunti, niente sezione").doesNotContain("memory-summaries");
     }
 
     @Test

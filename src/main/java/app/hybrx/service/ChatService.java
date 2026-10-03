@@ -110,6 +110,8 @@ public class ChatService {
     private final OpenInjuries injuries;
     /** Quando puo' allenarsi e quando lavora, dalla pagina degli orari (03/10). */
     private final LifestyleHours hours;
+    /** Sei mesi mese per mese, ogni disciplina: il riassunto lungo di ogni coach (03/10). */
+    private final SixMonths sixMonths;
     private final SecondCheck secondCheck;
     private final FoodRewrite foodRewrite;
     private final PlannedSessionService planned;
@@ -198,10 +200,12 @@ public class ChatService {
             OpenInjuries injuries,
             SecondCheck secondCheck,
             FoodRewrite foodRewrite,
-            LifestyleHours hours) {
+            LifestyleHours hours,
+            SixMonths sixMonths) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.injuries = injuries;
         this.hours = hours;
+        this.sixMonths = sixMonths;
         this.secondCheck = secondCheck;
         this.foodRewrite = foodRewrite;
         this.language = language;
@@ -580,9 +584,10 @@ public class ChatService {
         var now = clock.now(userId);
         var training = prompt.recentTraining(dashboard.summaryFor(userId), now,
                 athleteEvents.forThePrompt(userId), planned.thisWeek(userId))
-                // E sei mesi di volume in una riga (Luca, 03/10: «riassunto -180»): ventisei numeri,
-                // circa cento token, al posto delle sedute una per una che costerebbero duemila.
-                + LongMemory.volumeLine(dashboard.weeklyKmOverSixMonths(userId));
+                // E sei mesi, mese per mese e per ogni disciplina (Luca, 03/10: «dettagliato il piu'
+                // possibile, senza esagerare con i costi»): circa quattrocento token, contati da Java
+                // una volta ogni sei ore, al posto delle sedute una per una che costerebbero migliaia.
+                + sixMonths.render(userId);
         // Goals and today's eating, on every question. Advice that ignores the goal it is meant to
         // serve is the main way a coach stops being useful: "should I run long today?" has different
         // answers for a marathon target and for body recomposition, and the model cannot know which

@@ -767,8 +767,13 @@ public class DashboardCommentService {
      */
     private String notesFingerprint(UUID userId) {
         StringBuilder given = new StringBuilder();
+        // A habit by its sentence, not by updated_at: the numbers beside it (habit_detail, V131) move
+        // almost every night and would rewrite every athlete's home each morning; the sentence is the
+        // fact, and moves only when the band does (03/10). A note by when it was touched, as before.
         memory.listOpen(userId).forEach(note -> given.append(note.id()).append(':')
-                .append(note.updatedAt() == null ? note.createdAt() : note.updatedAt()).append('|'));
+                .append(note.isHabit() ? note.content()
+                        : String.valueOf(note.updatedAt() == null ? note.createdAt() : note.updatedAt()))
+                .append('|'));
         return given.toString();
     }
 

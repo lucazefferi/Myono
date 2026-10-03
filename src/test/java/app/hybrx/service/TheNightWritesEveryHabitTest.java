@@ -75,6 +75,8 @@ class TheNightWritesEveryHabitTest {
         HabitSentences sentences = mock(HabitSentences.class);
         when(sentences.of(any(), eq(SupportedLanguage.ITALIAN)))
                 .thenAnswer(call -> "Frase per " + ((HabitFact) call.getArgument(0)).key());
+        when(sentences.detailOf(any(), eq(SupportedLanguage.ITALIAN)))
+                .thenAnswer(call -> "Numeri per " + ((HabitFact) call.getArgument(0)).key());
         AiMetrics metrics = mock(AiMetrics.class);
 
         NightlyJobs jobs = new NightlyJobs(active, dashboard, planned,
@@ -88,11 +90,13 @@ class TheNightWritesEveryHabitTest {
         jobs.generateHabitInsights();
 
         @SuppressWarnings("unchecked")
-        ArgumentCaptor<Map<String, String>> habits = ArgumentCaptor.forClass(Map.class);
+        ArgumentCaptor<Map<String, MemoryService.HabitText>> habits = ArgumentCaptor.forClass(Map.class);
         verify(memory).replaceHabits(eq(ATHLETE), habits.capture());
         assertThat(habits.getValue())
-                .containsEntry("adherence.running.all", "Frase per adherence.running.all")
-                .containsEntry("adherence.strength.missed", "Frase per adherence.strength.missed")
+                .containsEntry("adherence.running.all", new MemoryService.HabitText(
+                        "Frase per adherence.running.all", "Numeri per adherence.running.all"))
+                .containsEntry("adherence.strength.missed", new MemoryService.HabitText(
+                        "Frase per adherence.strength.missed", "Numeri per adherence.strength.missed"))
                 .hasSize(2);
         verifyNoInteractions(coach);
         verify(metrics).recordHabits(2, 1);

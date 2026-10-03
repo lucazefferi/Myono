@@ -117,7 +117,11 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (29) — Riga per riga due settimane, riassunto sei mesi: la memoria lunga in un posto solo
 - 2026-10-03 (30) — Gli orari dell'atleta entrano in ogni prompt che ha il profilo
 - 2026-10-03 (31) — Nessuna nota si scrive a mano: via «Ricorda questo», lo strumento del coach e le righe salvate così come sono
-- 2026-10-03 (32) — «Osservazioni AI», non «Note AI»: il nome, e una voce sua nel menu
+- 2026-10-03 (35) — «Osservazioni AI», non «Note AI»: il nome, e una voce sua nel menu
+- 2026-10-03 (36) — Prima di dire «non ho il dato», il coach cerca fra le note
+- 2026-10-03 (37) — Un'abitudine messa da parte torna, se torna vera: 28 giorni di grazia, poi cade con i dati
+- 2026-10-03 (38) — Le abitudini portano i numeri che le reggono, e il coach le nomina e chiede se sono ancora così
+- 2026-10-03 (39) — Sei mesi mese per mese e per ogni disciplina; cinque riassunti di chat nel contesto; la portata della memoria detta al coach
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -27604,7 +27608,8 @@ sono a posto):
   recenti sono le aperte, e la carta mostra solo quello che è aperto e non messo da parte;
 - **«Non è così» si perdeva quando l'abitudine andava e veniva**: una chiave al confine di una soglia
   cadeva una notte (riga cancellata, `hidden_at` con lei) e tornava la notte dopo, visibile. Una riga
-  messa da parte ora resta, fuori da ogni prompt, e quando la chiave torna la trova nascosta. Vale
+  messa da parte ora resta, fuori da ogni prompt, e quando la chiave torna la trova nascosta (la sera
+  stessa Luca ha voluto che tornasse visibile se sparisce per un mese e poi torna: 2026-10-03 (37)). Vale
   anche per la potatura delle righe generate, che le abitudini non le tocca più (hanno il loro tetto);
 - **due righe orfane nei bundle** (`onboarding.notes.hint` era diventato una riga sola e la seconda
   era rimasta): tolte;
@@ -27625,26 +27630,6 @@ sono a posto):
 - una riga della configurazione letta mentre non c'è uno slot libero per il modello (otto per atleta,
   il tetto globale) si perde con una riga di log, e la schermata la conta fra quelle lette: la lettura è
   su un altro thread e non torna indietro. Da vedere con un carico vero.
-
-## 2026-10-03 (32) — «Osservazioni AI», non «Note AI»: il nome, e una voce sua nel menu
-
-Luca, 03/10, la sera stessa delle abitudini: *«non chiamarle più note AI, ma sono osservazioni AI
-(abitudini che Hybrx ha capito di te), aggiorna il menu laterale e metti una sezione ad hoc per
-raggiungerle»*.
-
-**Prima.** La pagina `/memory` si chiamava «Note automatiche AI» e si raggiungeva solo da una riga
-dentro «Impostazioni coach» (30/09): il nome era quello di quando il modello scriveva una nota a notte,
-e il cassetto non la nominava.
-
-**Adesso.** Si chiama **«Osservazioni AI»**, con il sottotitolo *«Le abitudini che Hybrx ha capito di
-te»*; la sezione delle abitudini è «Abitudini che Hybrx ha capito di te», la carta della home «Nuove
-osservazioni», il collegamento dalla chat «Osservazioni». Nel cassetto, sotto «Hybrx AI», ha una voce
-sua fra «Impostazioni coach» e «Parla con Hybrx» (`TheDrawerHasTheMockGroupsTest`); la riga dentro
-«Impostazioni coach» resta. L'indirizzo resta `/memory`: lo citano la privacy, la home, la chat e le
-prove, e un nome nell'indirizzo non cambia niente per chi lo usa.
-
-**Non cambia** il nome delle righe della seconda sezione, «Cosa gli hai detto»: quelle sono ancora note
-dell'atleta, lette dalle sue parole, e «nota» è la parola giusta per correggerle o dimenticarle.
 
 ## 2026-10-03 (32) — «Nuovo piano»: uno scopo da un menu, quattro scopi, il calendario, e il nome del piano che non è quello della gara
 
@@ -27751,3 +27736,156 @@ foglio (`app.js`, «Le «?» sono fumetti»).
 
 **Cosa non si fa.** Le frasi non promettono che una data collegata cambi le settimane: oggi non le cambia, ed è la §31.
 
+## 2026-10-03 (35) — «Osservazioni AI», non «Note AI»: il nome, e una voce sua nel menu
+
+Luca, 03/10, la sera stessa delle abitudini: *«non chiamarle più note AI, ma sono osservazioni AI
+(abitudini che Hybrx ha capito di te), aggiorna il menu laterale e metti una sezione ad hoc per
+raggiungerle»*.
+
+**Prima.** La pagina `/memory` si chiamava «Note automatiche AI» e si raggiungeva solo da una riga
+dentro «Impostazioni coach» (30/09): il nome era quello di quando il modello scriveva una nota a notte,
+e il cassetto non la nominava.
+
+**Adesso.** Si chiama **«Osservazioni AI»**, con il sottotitolo *«Le abitudini che Hybrx ha capito di
+te»*; la sezione delle abitudini è «Abitudini che Hybrx ha capito di te», la carta della home «Nuove
+osservazioni», il collegamento dalla chat «Osservazioni». Nel cassetto, sotto «Hybrx AI», ha una voce
+sua fra «Impostazioni coach» e «Parla con Hybrx» (`TheDrawerHasTheMockGroupsTest`); la riga dentro
+«Impostazioni coach» resta. L'indirizzo resta `/memory`: lo citano la privacy, la home, la chat e le
+prove, e un nome nell'indirizzo non cambia niente per chi lo usa.
+
+**Non cambia** il nome delle righe della seconda sezione, «Cosa gli hai detto»: quelle sono ancora note
+dell'atleta, lette dalle sue parole, e «nota» è la parola giusta per correggerle o dimenticarle.
+
+**E i riassunti della chat hanno una sezione loro** (Luca, poco dopo: *«rinomina la seconda sezione in
+riassunti chat spiegando come vengono fatti»*). Stavano sotto «Cosa gli hai detto» con l'etichetta
+«Riassunto», ma sono parole del modello, non dell'atleta: ora «Riassunti chat» li raccoglie, con due
+righe su come nascono (oltre cento messaggi in una conversazione, la notte riassume i più vecchi e
+tiene gli ultimi sessanta, controllo del server, correggibili e dimenticabili), e compare solo se ce
+n'è almeno uno. «Cosa gli hai detto» tiene le sole note lette dalle parole dell'atleta. La riga della
+lista è un frammento disegnato una volta per le due sezioni, con l'ancora «nota-ultima» solo sulle note.
+
+## 2026-10-03 (36) — Prima di dire «non ho il dato», il coach cerca fra le note
+
+Luca, 03/10, due catture: la pagina delle osservazioni con una nota del 30/07 (*«Ho preso scarpe
+meno ammortizzate… tempo di contatto a una media di 284 ms…»*) e la chat: *«Com'era il mio tempo di
+contatto al suolo quando ho iniziato a correre?»* - *«Non ho accesso ai dati specifici…»*.
+
+**Cosa non andava.** Il blocco delle note porta le trenta più recenti e, per le altre, diceva solo «e
+altre N note aperte, non elencate»; la regola del prompt diceva «di' quando non hai il dato, invece di
+scriverci intorno»; lo strumento di ricerca si descriveva come «da usare quando la domanda riguarda
+qualcosa che hanno menzionato». Il modello ha letto il contesto, non ha trovato la cifra, ha obbedito
+alla regola e non ha cercato: la risposta era corretta rispetto al prompt e sbagliata rispetto
+all'atleta, che quella cifra l'aveva data.
+
+**Adesso.** Tre righe, nello stesso verso: la riga «e altre N» dice che `searchTrainingMemory` le trova
+dalle loro parole; la regola dice *«dillo, ma prima cerca: se chiedono qualcosa che ti hanno detto,
+scritto in un check-up o in una nota di seduta, o una cifra di settimane fa, chiama
+searchTrainingMemory con le loro parole»*; lo strumento dice di essere chiamato *prima* di un «non ho
+accesso», perché il contesto ha solo le trenta più recenti. Provato in `CoachPromptTest` e
+`EveryCoachReadsEveryNoteTest`.
+
+**Non fatto, e detto.** Portare tutte le note nel contesto: trenta è un tetto di token deciso oggi
+stesso (2026-10-03 (26)), e chi ha cento note aperte ha un problema di pulizia, non di finestra. E la
+ricerca resta per somiglianza sui vettori: una domanda con parole lontane dalla nota («quanto stavo a
+terra a ogni passo») può non trovarla; se capita, è una prova da aggiungere a `CoachMemoryLifecycleTest`.
+
+## 2026-10-03 (37) — Un'abitudine messa da parte torna, se torna vera: 28 giorni di grazia, poi cade con i dati
+
+Luca, 03/10, la sera: *«le abitudini possono cambiare, quindi anche delle abitudini che lo user aveva
+scartato perché secondo lui non erano vere devono poter tornare se tornano vere»*.
+
+**Prima**, da poche ore (analisi del 03/10, sotto la (31)): una riga messa da parte con «Non è così»
+restava nascosta per sempre, anche se i dati non la reggevano più, così che una chiave al confine di una
+soglia - via una notte, di ritorno quella dopo - non tornasse in faccia all'atleta. Il prezzo: un
+«Non è così» detto a luglio zittiva per sempre un fatto che a ottobre era tornato vero.
+
+**Adesso.** «Non è così» vale per i dati di allora. Un'abitudine messa da parte **sopravvive alla caduta
+per 28 giorni** dal momento in cui è stata messa da parte (la finestra con cui la notte conta sedute,
+check-up e pasti); se in quei giorni i dati tornano a reggerla, resta nascosta. Passati i 28 giorni, la
+notte in cui i dati non la reggono la cancella come le altre, e se più avanti la reggono di nuovo è una
+riga nuova, visibile: un fatto nuovo, non quello scartato. La pagina lo dice sotto il titolo delle
+abitudini («se smette di essere vero per un mese e poi torna, ricompare»); `MemoryService.HIDDEN_HABIT_GRACE_DAYS`,
+`AiMemoryRepository.deleteHabitsNotIn`, provato in `ReplacingAHabitKeepsOneRowIT`.
+
+**Non fatto, e detto.** Nessun segno «tornata» sulla riga nuova: l'atleta la vede come un'abitudine
+qualunque, e può metterla da parte di nuovo. Se succede spesso, è il segnale che la soglia di quella
+chiave è troppo bassa, non che serva un segno.
+
+## 2026-10-03 (38) — Le abitudini portano i numeri che le reggono, e il coach le nomina e chiede se sono ancora così
+
+Luca, 03/10, la sera: *«in questo modo però le abitudini sono molto statiche… non c'è un modello che le
+calcola e le mette in discussione… ha senso tenerle, o il modello può capire le abitudini dal
+contesto?»*, e poi: *«fai quello che dici tu»*.
+
+**La risposta, prima.** Il modello non può dedurle dal contesto: stanno su finestre che il prompt non
+ha (quattro settimane di sedute, sei mesi di corse incrociate con i check-up), e metterle tutte nel
+prompt costerebbe più token, non meno. E non torna un modello nella notte: era quello che scriveva una
+frase per atleta per notte, inventava e costava, tolto la mattina stessa. Quello che era statico non è
+il fatto, che si riconta ogni notte, ma la **frase**, a fasce e senza numeri perché la cache della home
+guarda quella.
+
+**Adesso, a costo zero.**
+- **I numeri viaggiano accanto alla frase**: ogni fatto porta un dettaglio con i numeri che lo reggono
+  («7 sedute di forza saltate su 12 in agenda, ultime 4 settimane», «da 20 a 33 km a settimana in 4
+  settimane», «1,4 kg in 3 settimane», «in 9 check-up su 12», «3 volte su 4 coppie di corse
+  consecutive, ultime 26 settimane»), scritto dalla notte nella lingua dell'atleta da un catalogo
+  (`habit.detail.*`, qui le cifre ci stanno) in una colonna sua (`habit_detail`, V131). Il prompt lo
+  mette fra parentesi dopo il fatto, la pagina sotto la riga. **L'impronta della cache della home
+  legge la frase di un'abitudine, non la sua data di aggiornamento**: i numeri cambiano quasi ogni
+  notte e avrebbero riscritto tutte le carte di tutti ogni mattina; la frase cambia solo quando
+  cambia la fascia. La riga si riscrive quando cambia la frase o il dettaglio.
+- **Il coach le mette in discussione lui**: il blocco dice che sono conti, non opinioni, e che quando
+  l'atleta parla di una cosa che un'abitudine riguarda va nominata con i suoi numeri chiedendo se è
+  ancora così; se non lo è, l'atleta può metterla da parte, e in quella risposta il coach non ci si
+  appoggia. Così la discussione avviene su numeri contati, non su impressioni.
+- La finestra delle sedute (quattro settimane) sta in un posto solo, `HabitEvidence.WEEKS`, perché
+  ora la nomina anche la riga dei numeri.
+
+Provato in `HabitSentencesTest`, `HabitEvidenceTest`, `EveryCoachReadsEveryNoteTest`,
+`TheNotesAreRowsTest`, `TheNightWritesEveryHabitTest`, `ReplacingAHabitKeepsOneRowIT`.
+
+**Non fatto, e detto.** Nessun modello riformula le frasi: se la via del modello che riscrive solo nelle
+notti in cui i fatti cambiano tornerà a servire, è una chiamata per atleta per notte di cambiamento,
+con il controllo del server. Nessun numero nella frase stessa: lì resta la fascia.
+
+## 2026-10-03 (39) — Sei mesi mese per mese e per ogni disciplina; cinque riassunti di chat nel contesto; la portata della memoria detta al coach
+
+Luca, 03/10, la sera: *«voglio che il riassunto dei 6 mesi sia dettagliato il più possibile, ovviamente
+senza esagerare con i costi, deve includere info non solo di corsa ma tutte le info degli altri sport,
+gare, infortuni ecc.»*; e, sulle quattro voci rimaste aperte, *«fai tutto ora»*.
+
+**Prima.** I sei mesi del prompt erano una riga di chilometri a settimana delle sole discipline contate
+dal grafico della home, il peso sui 180 giorni, le date segnate; chi scriveva un piano aveva in più gli
+infortuni guariti. Niente sugli altri sport, niente mese per mese, niente record del periodo.
+
+**Adesso.**
+- **`SixMonths`, un blocco per ogni coach** (chat, piano, scheda): una riga per mese, dal mese parziale
+  di sei mesi fa a quello in corso, con le sedute per disciplina (numero, km, ore), il programma fatto su
+  quello in agenda, le medie del check-up (sonno, fatica, stress) e il peso medio; poi la riga dei km a
+  settimana, gli infortuni del periodo con le date (aperti o guariti) e i record stabiliti nel periodo.
+  Le gare e i test restano nel blocco delle date segnate, che ogni coach ha già: non si ripetono.
+- **Costo**: zero chiamate al modello e **nessuna query nuova** - le letture sono quelle già provate
+  (storia per data con tetto a 600 righe, sedute in agenda per intervallo, check-up, pesate, infortuni,
+  record) e il conto è in Java; circa quattrocento token a prompt, contro i cento della riga di prima;
+  calcolato **una volta ogni sei ore per atleta** (`CacheConfig.SIX_MONTHS`, tetto 5.000 voci), con
+  l'atleta nella chiave come ogni cache qui. Le GROUP BY in SQL sarebbero state più eleganti, ma qui
+  non si possono eseguire e una query non provata non entra: se le letture peseranno, si spostano al
+  database con la loro `*IT`.
+- **Cinque riassunti di chat nel blocco delle note**, i più recenti, marcati `[chat summary]`, senza
+  l'invecchiamento di una nota (un riassunto è un fatto datato, non una cosa da chiedere se è «ancora
+  così»); i più vecchi li trova la ricerca. Senza il tetto, un riassunto per notte di compattazione in
+  qualche mese spingeva fuori dai trenta posti le note dell'atleta.
+- **La portata della memoria è scritta nel prompt**: sette giorni allenamento per allenamento e la
+  settimana giorno per giorno; sei mesi mese per mese, i km a settimana e il peso sui 180 giorni; le
+  date segnate sei mesi indietro e avanti; le abitudini e le trenta note più recenti con cinque
+  riassunti; oltre, solo quello che uno strumento restituisce. Fino ad allora il modello improvvisava
+  («quanto va indietro la tua memoria?» aveva una risposta diversa per ogni atleta). E lo strumento delle
+  pesate diceva «quattro mesi»: sono sei da stamattina.
+
+Provato in `SixMonthsTest` (una riga per mese, il mese è quello del fuso dell'atleta, infortuni e record
+del periodo), `EveryCoachReadsEveryNoteTest`, `CoachPromptTest`, `TheLongMemoryIsSixMonthsTest`.
+
+**Non fatto, e detto.** Niente oltre i sei mesi (un trimestre per riga fino a un anno costerebbe altre
+quaranta parole: si aggiunge quando serve); niente invalidazione della cache a ogni allenamento (sei
+ore di ritardo sono il prezzo di non ricontare a ogni domanda); gli infortuni guariti escono dal ritratto
+del piano perché stanno qui, con le date.

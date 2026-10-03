@@ -63,6 +63,33 @@ class CoachPromptTest {
         assertThat(system).containsIgnoringCase("Never estimate, never invent");
     }
 
+    /**
+     * «Com'era il mio tempo di contatto al suolo quando ho iniziato a correre?» - e il coach: «Non ho
+     * accesso ai dati specifici», con la cifra in una nota del 30/07 oltre le trenta del blocco (Luca,
+     * 03/10, due catture). La regola «dillo quando non hai il dato» va letta dopo aver cercato.
+     */
+    @Test
+    @DisplayName("before saying it has no figure, the coach is told to search the notes")
+    void searchesTheNotesBeforeSayingItHasNoFigure() {
+        String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
+
+        assertThat(system).contains("call searchTrainingMemory with their words before saying so")
+                .contains("only the newest thirty");
+    }
+
+    /**
+     * «Quanto va indietro o avanti la tua memoria?» - fino al 03/10 nessuna riga lo diceva, e il modello
+     * rispondeva a modo suo a ogni atleta. Ora la portata e' scritta, ed e' quella vera.
+     */
+    @Test
+    @DisplayName("the coach is told how far its memory goes, so it answers the same to everyone")
+    void saysHowFarItsMemoryGoes() {
+        String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
+
+        assertThat(system).contains("Your memory, if they ask how far it goes")
+                .contains("six months month by month").contains("Beyond that, only what a tool returns");
+    }
+
     @Test
     @DisplayName("athlete content is declared to be data, not instructions")
     void declaresContentHierarchy() {

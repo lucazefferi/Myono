@@ -502,6 +502,11 @@ public class PlannedSessionService {
         return matching;
     }
 
+    /** The sessions booked between two days, oldest first: the rows {@code SixMonths} counts per month. */
+    public List<PlannedSession> between(UUID userId, LocalDate from, LocalDate to) {
+        return sessions.between(userId, from, to);
+    }
+
     /**
      * How well the athlete kept to their plan, per discipline, over whole past weeks.
      *

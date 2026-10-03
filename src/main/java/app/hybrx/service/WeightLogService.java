@@ -214,6 +214,12 @@ public class WeightLogService {
      * weigh in on the right day is a trend nobody sees.
      */
     @Transactional(readOnly = true)
+    /** The weigh-ins of the last six months, newest first: what {@code SixMonths} averages per month. */
+    public List<WeightEntry> readingsOverSixMonths(UUID userId) {
+        return entries.findByKeyUserIdAndKeyWeighedOnGreaterThanEqualOrderByKeyWeighedOnDesc(
+                userId, clock.today(userId).minusDays(SIX_MONTHS_DAYS));
+    }
+
     public WeightTrend trendFor(UUID userId) {
         LocalDate today = clock.today(userId);
         List<WeightEntry> newestFirst =

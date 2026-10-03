@@ -103,9 +103,12 @@ final class WeightEvidence {
         List<HabitFact> facts = new ArrayList<>();
         Boolean falling = directionOf(weekly);
         if (falling != null) {
-            facts.add(falling
+            BigDecimal moved = weekly.get(weekly.size() - 1).subtract(weekly.get(0)).abs()
+                    .setScale(1, RoundingMode.HALF_UP);
+            facts.add((falling
                     ? HabitFact.of("weight.falling", "habit.weight.falling")
-                    : HabitFact.of("weight.rising", "habit.weight.rising"));
+                    : HabitFact.of("weight.rising", "habit.weight.rising"))
+                    .withDetail("habit.detail.weight.trend", moved, MIN_WEEKS));
         }
         HabitFact target = targetFact(latest.getWeightKg(), targetKg, falling);
         if (target != null) {
@@ -142,22 +145,27 @@ final class WeightEvidence {
      *
      * <p>The fact worth having is not the gap — that is a number, and a number written into a
      * memory is quoted as current for months — but whether the last few weeks have been going the
-     * way they said they wanted. That still reads properly in May.
+     * way they said they wanted. That still reads properly in May; the gap itself travels beside the
+     * fact as its detail, recounted every night (03/10).
      */
     private static HabitFact targetFact(BigDecimal now, BigDecimal targetKg, Boolean falling) {
         if (targetKg == null) {
             return null;
         }
         BigDecimal gap = now.subtract(targetKg);
+        BigDecimal away = gap.abs().setScale(1, RoundingMode.HALF_UP);
+        BigDecimal target = targetKg.setScale(1, RoundingMode.HALF_UP);
         if (gap.abs().compareTo(AT_TARGET_KG) <= 0) {
-            return HabitFact.of("weight.at-target", "habit.weight.atTarget");
+            return HabitFact.of("weight.at-target", "habit.weight.atTarget")
+                    .withDetail("habit.detail.weight.target", away, target);
         }
         if (falling == null) {
             return null;
         }
         boolean wantsToLose = gap.signum() > 0;
-        return wantsToLose == falling
+        return (wantsToLose == falling
                 ? HabitFact.of("weight.towards-target", "habit.weight.towards")
-                : HabitFact.of("weight.away-from-target", "habit.weight.away");
+                : HabitFact.of("weight.away-from-target", "habit.weight.away"))
+                .withDetail("habit.detail.weight.target", away, target);
     }
 }

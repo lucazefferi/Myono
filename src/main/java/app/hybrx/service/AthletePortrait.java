@@ -21,7 +21,6 @@ import app.hybrx.dto.LoadTrendView;
 import app.hybrx.dto.PlanExerciseView;
 import app.hybrx.dto.RecordRow;
 import app.hybrx.dto.TrainingPlanView;
-import app.hybrx.model.AthleteInjury;
 import app.hybrx.model.DailyCheckIn;
 import app.hybrx.model.RecordArea;
 import app.hybrx.model.SorenessArea;
@@ -71,9 +70,6 @@ public class AthletePortrait {
     static final int VOLUME_WEEKS = 8;
     /** Il check-up si aggrega su quattro settimane, come la notte. */
     static final int CHECK_IN_DAYS = 28;
-    /** Infortuni guariti da meno di sei mesi ({@link LongMemory}): il resto è storia, e sta nello strumento. */
-    static final int HEALED_WITHIN_DAYS = LongMemory.DAYS;
-    static final int MOST_HEALED = 6;
     /** Record per area, e aree: venti righe al più. */
     static final int MOST_RECORDS_PER_AREA = 5;
     /** Esercizi delle schede in corso di cui si scrivono i carichi. */
@@ -106,13 +102,16 @@ public class AthletePortrait {
     private final ObjectProvider<WorkoutSessionService> workouts;
     private final ActivityQueryService activities;
     private final LifestyleHours hours;
+    /** Sei mesi mese per mese, ogni disciplina, infortuni e record del periodo (03/10). */
+    private final SixMonths sixMonths;
 
     public AthletePortrait(UserService users, CoachPrompt prompt, AthleteNotes notes, OpenInjuries injuries,
             HistoryAndRecordsService history, AthleteEventService events, TrainingHistoryService training,
             DashboardService dashboard, WeightLogService weights, HealthSleepService sleep,
             HealthStepsService steps, DailyCheckInService checkIns, TrainingPlanService plans,
             ObjectProvider<WorkoutSessionService> workouts, ActivityQueryService activities,
-            LifestyleHours hours) {
+            LifestyleHours hours,
+            SixMonths sixMonths) {
         this.users = users;
         this.prompt = prompt;
         this.notes = notes;
@@ -129,6 +128,7 @@ public class AthletePortrait {
         this.workouts = workouts;
         this.activities = activities;
         this.hours = hours;
+        this.sixMonths = sixMonths;
     }
 
     /**
@@ -155,7 +155,6 @@ public class AthletePortrait {
 
         // 3. Injuries: open, and healed recently (a knee that healed in August still shapes October).
         injuries.appendTo(text, userId, today);
-        appendHealed(text, userId, today);
 
         // 4. The dates they marked: a plan has to know that the race is in six weeks.
         appendMarkedDates(text, userId);
@@ -167,6 +166,10 @@ public class AthletePortrait {
 
         // 6. Eight weeks of volume, the load ratio and the readiness, from the home's own figures.
         appendVolumeAndLoad(text, userId);
+        // Sei mesi mese per mese, ogni disciplina, infortuni del periodo e record stabiliti (03/10):
+        // lo stesso blocco della chat, contato una volta ogni sei ore. Fuori dal blocco del volume,
+        // che tace quando non c'e' ancora niente: i sei mesi dicono «nothing recorded» mese per mese.
+        text.append(sixMonths.render(userId));
 
         // 7. Weight, measured recovery, check-up over four weeks.
         WeightTrendPrompt.appendTo(text, weights.trendFor(userId));
@@ -206,23 +209,6 @@ public class AthletePortrait {
         BigDecimal target = users.getGoalsForm(userId).getTargetWeightKg();
         if (target != null) {
             text.append("TARGET WEIGHT: ").append(target.stripTrailingZeros().toPlainString()).append(" kg\n");
-        }
-    }
-
-    private void appendHealed(StringBuilder text, UUID userId, LocalDate today) {
-        LocalDate since = today.minusDays(HEALED_WITHIN_DAYS);
-        List<AthleteInjury> healed = history.injuries(userId, 0).stream()
-                .filter(injury -> injury.getResolvedOn() != null && !injury.getResolvedOn().isBefore(since))
-                .limit(MOST_HEALED)
-                .toList();
-        if (healed.isEmpty()) {
-            return;
-        }
-        text.append("\nINJURIES HEALED IN THE LAST ").append(HEALED_WITHIN_DAYS / 7)
-                .append(" WEEKS (closed, but recent enough to shape a plan):\n");
-        for (AthleteInjury injury : healed) {
-            text.append("- ").append(injury.getName()).append(": from ").append(injury.getStartedOn())
-                    .append(" to ").append(injury.getResolvedOn()).append('\n');
         }
     }
 
@@ -274,8 +260,6 @@ public class AthletePortrait {
                     .append(String.format(Locale.ROOT, "%.1f", week.distanceKm())).append(" km, ")
                     .append(week.sessions()).append(" sessions\n");
         }
-        // E sei mesi in una riga: ventisei numeri al posto di centocinquanta righe di sedute.
-        text.append(LongMemory.volumeLine(dashboard.weeklyKmOverSixMonths(userId)));
         Double ratio = summary.effectiveRatio();
         if (ratio != null) {
             text.append("LOAD RATIO (acute:chronic, computed by the server): ")

@@ -34,13 +34,14 @@ class TheLongMemoryIsSixMonthsTest {
         assertThat(source("AthleteEventService"))
                 .contains("DAYS_BEHIND = LongMemory.DAYS").contains("DAYS_AHEAD = LongMemory.DAYS");
         assertThat(source("TrainingAfterEffects")).contains("WINDOW_DAYS = LongMemory.WEEKS * 7");
-        assertThat(source("AthletePortrait")).contains("HEALED_WITHIN_DAYS = LongMemory.DAYS")
-                .contains("LongMemory.volumeLine(");
+        assertThat(source("AthletePortrait")).contains("sixMonths.render(userId)");
+        assertThat(source("SixMonths")).as("il blocco dei sei mesi legge la finestra e la riga dei km da un posto solo")
+                .contains("today.minusDays(LongMemory.DAYS)").contains("LongMemory.volumeLine(");
         assertThat(source("WeightLogService")).contains("SIX_MONTHS_DAYS = LongMemory.DAYS");
         assertThat(source("DashboardService"))
                 .as("la serie del repository e' chiusa ai due estremi: WEEKS - 1 indietro, piu' questa, fanno WEEKS")
                 .contains("LongMemory.WEEKS - 1");
-        assertThat(source("ChatService")).contains("LongMemory.volumeLine(");
+        assertThat(source("ChatService")).contains("sixMonths.render(userId)");
     }
 
     @Test

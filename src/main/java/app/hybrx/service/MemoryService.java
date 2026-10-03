@@ -553,6 +553,17 @@ public class MemoryService {
     }
 
     /**
+     * One habit as the night hands it over: the sentence, which is the fact and what the home's cache
+     * watches, and the detail with the numbers behind it («7 sedute di forza saltate su 12 in agenda,
+     * ultime 4 settimane»), which may move every night without the sentence moving (03/10).
+     */
+    public record HabitText(String sentence, String detail) {
+    }
+
+    /** How long a habit's detail may be: the column is {@code varchar(160)}. */
+    static final int MAX_DETAIL_LENGTH = 160;
+
+    /**
      * Tonight's habits, and nothing else: one row per key, replaced when the sentence changed,
      * dropped when the key is not among tonight's.
      *
@@ -565,24 +576,40 @@ public class MemoryService {
      * <p>Rows of the old shape — {@code INSIGHT} without a key, written by the model before 03/10 —
      * go the first night: they were the one-sentence-a-night habits this replaces.
      *
-     * @param sentences the habits to keep, key to sentence in the athlete's language, in the order
-     *                  the record counted them
+     * @param habits the habits to keep, key to sentence and detail in the athlete's language, in the
+     *               order the record counted them
      */
     @org.springframework.transaction.annotation.Transactional
-    public HabitsWritten replaceHabits(UUID userId, java.util.Map<String, String> sentences) {
+    public HabitsWritten replaceHabits(UUID userId, java.util.Map<String, HabitText> habits) {
         int written = 0;
-        for (java.util.Map.Entry<String, String> habit : sentences.entrySet()) {
-            String sentence = habit.getValue() == null ? "" : habit.getValue().strip();
+        for (java.util.Map.Entry<String, HabitText> habit : habits.entrySet()) {
+            String sentence = habit.getValue() == null || habit.getValue().sentence() == null
+                    ? "" : habit.getValue().sentence().strip();
             if (sentence.isEmpty() || sentence.length() > MAX_CONTENT_LENGTH) {
                 log.warn("Habit {} of user {} has no sentence or too long a one: not written",
                         habit.getKey(), userId);
                 continue;
             }
-            written += memories.upsertHabit(idGenerator.newId(), userId, habit.getKey(), sentence);
+            String detail = habit.getValue().detail() == null ? null : habit.getValue().detail().strip();
+            if (detail != null && (detail.isEmpty() || detail.length() > MAX_DETAIL_LENGTH)) {
+                detail = null;
+            }
+            written += memories.upsertHabit(idGenerator.newId(), userId, habit.getKey(), sentence, detail);
         }
-        int dropped = memories.deleteHabitsNotIn(userId, sentences.keySet());
+        int dropped = memories.deleteHabitsNotIn(userId, habits.keySet(), HIDDEN_HABIT_GRACE_DAYS);
         return new HabitsWritten(written, dropped);
     }
+
+    /**
+     * How long a habit set aside with «Non è così» survives the data dropping it.
+     *
+     * <p>Twenty-eight days, the window the counts use: a key sitting on a threshold goes and comes
+     * back within days, and the athlete who just said «non è così» must not find it back in their
+     * face the next morning. Past the grace, a hidden habit the data no longer support is deleted,
+     * and if it becomes true again it comes back visible as a new row (Luca, 03/10: <i>«le abitudini
+     * possono cambiare, quindi anche quelle scartate devono poter tornare se tornano vere»</i>).
+     */
+    static final int HIDDEN_HABIT_GRACE_DAYS = 28;
 
     /**
      * The keys of the habits that hold tonight and the athlete has not hidden: what Java reads when

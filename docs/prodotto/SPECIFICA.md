@@ -668,7 +668,7 @@ informativo senza vendor lock-in.
   > superato dal 23/09 (§9.5, [v3.21]), e questo passaggio non era stato corretto.
 - L'utente può visualizzare, correggere, mettere da parte, chiudere e cancellare i propri ricordi
   dalla pagina «Osservazioni AI» (`/memory`, trasparenza GDPR; nel menu sotto «Hybrx AI» dal 03/10,
-  2026-10-03 (32)). **Non può aggiungerne**: dal 03/10 nessuna nota si
+  2026-10-03 (35)). **Non può aggiungerne**: dal 03/10 nessuna nota si
   scrive a mano, né dalla pagina, né dal coach in chat, né dalla configurazione; quello che
   l'atleta dice lo legge il server e lo tiene se resterà vero (`SelfReportNotes`), e le abitudini le
   conta la notte. Una correzione rifiutata torna con quello che era stato scritto e la frase accanto
@@ -2062,7 +2062,7 @@ Sintesi delle entità:
 | `activity_laps` | I lap di un'attività, come li segna l'orologio | **[v4.18]** PK `(activity_id, lap_index)`; FK `(user_id, activity_id)` in `CASCADE`; tempo coi decimi; vince la prima fonte. **[v4.19]** `source` (V121): la fonte che li ha portati, e toglierla li toglie |
 | `import_jobs` | Coda di lavoro degli upload | UNIQUE `(user_id, file_sha256)`; indice parziale sui `PENDING` |
 | `telemetry_samples` | Hypertable TimescaleDB | Chunk da 7 giorni, compressione dopo 30 |
-| `ai_memory` | Le abitudini contate dal server (a chiave, senza vettore) e le note dell'atleta (pgvector) | **[v4.86]** `habit_key` unico per atleta, `hidden_at`, `embedding` facoltativo (V129); metrica coseno, ricerca esatta per atleta sulle sole righe con un vettore (l'HNSW è tolto in V108, §6.4) |
+| `ai_memory` | Le abitudini contate dal server (a chiave, senza vettore, con i numeri che le reggono in `habit_detail`, V131) e le note dell'atleta (pgvector) | **[v4.86]** `habit_key` unico per atleta, `hidden_at`, `embedding` facoltativo (V129); `habit_detail` (V131, 2026-10-03 (38)); metrica coseno, ricerca esatta per atleta sulle sole righe con un vettore (l'HNSW è tolto in V108, §6.4) |
 | `chat_conversations` / `chat_messages` | Cronologia chat e token consumati | I token per messaggio rendono il costo una misura, non una stima |
 | `daily_activity_stats` | Aggregato continuo giornaliero | Rende le query di confronto O(giorni) invece di O(sample) |
 
@@ -2127,9 +2127,9 @@ dimensioni.
 > **[v4.86] (2026-10-03)** Due vite nella stessa tabella (V129): le **abitudini** hanno
 > `habit_key` (unico per atleta, indice parziale), nessun `embedding` (la colonna è facoltativa) e
 > `hidden_at` quando l'atleta le mette da parte; la notte le sostituisce per chiave e toglie quelle
-> che i dati non reggono - non quelle messe da parte, che restano nascoste perché «Non è così»
-> sopravviva a una chiave che va e viene (2026-10-03 (31), analisi). Le **note** hanno il vettore e si
-> cercano per somiglianza solo loro
+> che i dati non reggono; una messa da parte con «Non è così» sopravvive alla caduta per 28 giorni,
+> poi cade anche lei, e se torna vera torna visibile come riga nuova (2026-10-03 (37)). Le **note**
+> hanno il vettore e si cercano per somiglianza solo loro
 > (`findSimilar` salta le righe senza vettore). `planned_sessions.skip_note` prende le parole di una
 > seduta saltata, che prima erano una nota. `docs/DECISIONI.md` 2026-10-03 (26).
 
@@ -2693,7 +2693,7 @@ tool, riceve risultati calcolati dal backend e sintetizza la risposta.
 Ogni turno assembla, nell'ordine: (1) system prompt fisso (App. E); (2) profilo
 sintetico dell'atleta (età, obiettivi, FC max — mai nome, email o ID; il nome è uscito dal prompt
 il 20/09, **[v4.6]**) e **quando può allenarsi e quando lavora** (la pagina «Stile di vita e orari»,
-questa settimana e la prossima a fasce di due ore, `LifestyleHours`, **[v4.86]**); (3) sezione
+questa settimana e la prossima a fasce di due ore, `LifestyleHours`, **[v4.86]**; e **sei mesi mese per mese, per ogni disciplina, con infortuni e record del periodo**, `SixMonths`, contati una volta ogni sei ore, **[v4.86]**, 2026-10-03 (39)); (3) sezione
 "Memoria dell'atleta": le abitudini contate dal server (fino a 20, senza data) e tutte le note aperte,
 con la data e i giorni contati in Java (`AthleteNotes`, fino a 30 e il conto di quelle oltre); (4)
 cronologia recente (ultime 10 coppie); (5) messaggio utente corrente. Budget: input troncato a

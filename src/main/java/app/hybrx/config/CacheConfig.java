@@ -28,12 +28,25 @@ public class CacheConfig {
     /** Decimated chart series: expensive to build, and immutable once an activity exists. */
     public static final String ACTIVITY_TELEMETRY = "activityTelemetry";
 
+    /**
+     * Six months of the athlete, month by month, as every coach reads them ({@code SixMonths}): six
+     * reads and a count in Java, worth doing once in a while rather than on every question. Six hours,
+     * so a workout finished this afternoon is in the block by the evening; the block says it is counted
+     * «as of today» and nothing in it is a figure the model must quote to the minute.
+     */
+    public static final String SIX_MONTHS = "sixMonths";
+
     @Bean
     CacheManager cacheManager() {
         CaffeineCacheManager manager = new CaffeineCacheManager();
         manager.registerCustomCache(DASHBOARD_SUMMARY, Caffeine.newBuilder()
                 .maximumSize(5_000)
                 .expireAfterWrite(Duration.ofMinutes(15))
+                .recordStats()
+                .build());
+        manager.registerCustomCache(SIX_MONTHS, Caffeine.newBuilder()
+                .maximumSize(5_000)
+                .expireAfterWrite(Duration.ofHours(6))
                 .recordStats()
                 .build());
         manager.registerCustomCache(ACTIVITY_TELEMETRY, Caffeine.newBuilder()

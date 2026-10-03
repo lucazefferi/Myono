@@ -92,8 +92,10 @@ public class AiCoachToolCatalog {
         return tools.getWeeklyVolumes(context);
     }
 
-    @Tool(description = "Search what is known about this athlete: injuries, preferences, past observations. "
-            + "Use when the question refers to something they mentioned before.")
+    @Tool(description = "Search what is known about this athlete: injuries, preferences, past observations, "
+            + "what they wrote in check-ups and session notes, summaries of past conversations. Call it BEFORE "
+            + "saying you do not have something they may have told you: your context lists only the newest "
+            + "thirty notes.")
     public Map<String, Object> searchTrainingMemory(
             @ToolParam(description = "What to look for, in plain language") String query,
             ToolContext context) {
@@ -174,7 +176,7 @@ public class AiCoachToolCatalog {
         return longView.getInjuryHistory(context);
     }
 
-    @Tool(description = "The athlete's weigh-ins over the last four months, one by one. The base "
+    @Tool(description = "The athlete's weigh-ins over the last six months, one by one. The base "
             + "context has only the trend; use this when the question is about how their weight "
             + "has moved.")
     public Map<String, Object> getWeightHistory(ToolContext context) {

@@ -155,7 +155,7 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
                 new OpenInjuries(mock(HistoryAndRecordsService.class)),
                 new SecondCheck(coach, budget, policy, true),
                 rewrite ? new FoodRewrite(coach, budget, policy, new SecondCheck(coach, budget, policy, true))
-                        : SecondChecks.noRewrite(), mock(LifestyleHours.class))
+                        : SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class))
                 .ask(athlete, conversationId, "Quante calorie per dimagrire?", List.of(), null);
 
         assertThat(model.coachPrompt).as("il coach ha risposto").isNotNull();

@@ -130,6 +130,17 @@ class HabitEvidenceTest {
         assertThat(training.and(List.of())).isSameAs(training);
     }
 
+    @Test
+    @DisplayName("un fatto porta i numeri che lo reggono: saltate, in agenda, settimane")
+    void aFactCarriesItsNumbers() {
+        HabitEvidence evidence = HabitEvidence.of(Map.of(SportType.STRENGTH, new Adherence(12, 7)), List.of());
+
+        assertThat(evidence.facts()).singleElement().satisfies(fact -> {
+            assertThat(fact.detailKey()).isEqualTo("habit.detail.adherence.missed");
+            assertThat(fact.detailArgs()).containsExactly(7, 12, HabitEvidence.WEEKS);
+        });
+    }
+
     private static List<String> keys(List<Double> weeklyKm) {
         return HabitEvidence.of(Map.of(), weeklyKm).facts().stream().map(HabitFact::key).toList();
     }

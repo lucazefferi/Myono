@@ -12,6 +12,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 import app.hybrx.dto.MemoryEntry;
+import app.hybrx.model.MemorySource;
 import app.hybrx.dto.TextLimits;
 
 /**
@@ -65,6 +66,13 @@ public class AthleteNotes {
      */
     static final int MOST_TOLD = 30;
 
+    /**
+     * Quanti riassunti di chat entrano nel blocco: i cinque piu' recenti. Un riassunto nasce ogni notte
+     * di compattazione e, senza un tetto suo, in qualche mese spingeva fuori dai trenta posti le note
+     * dell'atleta; i piu' vecchi restano raggiungibili con searchTrainingMemory (Luca, 03/10).
+     */
+    static final int MOST_SUMMARIES = 5;
+
     private final MemoryService memory;
 
     public AthleteNotes(MemoryService memory) {
@@ -92,14 +100,32 @@ public class AthleteNotes {
             return false;
         }
         List<MemoryEntry> habits = open.stream().filter(MemoryEntry::isHabit).toList();
-        List<MemoryEntry> told = open.stream().filter(entry -> !entry.isHabit()).toList();
+        List<MemoryEntry> summaries = open.stream()
+                .filter(entry -> !entry.isHabit() && entry.source() == MemorySource.CHAT_SUMMARY)
+                .limit(MOST_SUMMARIES).toList();
+        List<MemoryEntry> told = open.stream()
+                .filter(entry -> !entry.isHabit()
+                        && (entry.source() != MemorySource.CHAT_SUMMARY || summaries.contains(entry)))
+                .toList();
 
         if (!habits.isEmpty()) {
             text.append("\nWHAT THE COACH HAS LEARNED FROM THIS ATHLETE'S OWN RECORD (counted by the"
                     + " server from their workouts, check-ups, weigh-ins and meals; true as of today):\n");
             for (MemoryEntry habit : habits.stream().limit(MOST_HABITS).toList()) {
-                text.append("- ").append(habit.content()).append('\n');
+                text.append("- ").append(habit.content());
+                // I numeri che reggono il fatto, contati stanotte: quanto e' forte e quanto e' fresco
+                // (Luca, 03/10). La frase e' il fatto a fasce; i numeri dicono se e' sette su dodici o
+                // quattro su dieci, e il modello li puo' citare.
+                if (habit.habitDetail() != null) {
+                    text.append(" (").append(habit.habitDetail()).append(')');
+                }
+                text.append('\n');
             }
+            text.append("These are counts, not opinions. When the athlete talks about something one of"
+                    + " them concerns, name it with its numbers and ask whether it still holds; if they"
+                    + " say it does not, tell them they can set it aside on their notes page («Non è"
+                    + " così») and do not lean on it in that answer. Never present one as more than"
+                    + " the count says.\n");
         }
 
         boolean anyToCheck = false;
@@ -114,18 +140,23 @@ public class AthleteNotes {
                 // scorsa è stata riguardata la settimana scorsa, per quanto vecchia sia la prima stesura.
                 Instant touched = note.updatedAt() == null ? note.createdAt() : note.updatedAt();
                 long sinceTouched = ChronoUnit.DAYS.between(touched.atZone(where).toLocalDate(), today);
-                String ageing = NoteAgeing.marker(days, sinceTouched);
+                // Un riassunto di chat e' un fatto storico datato, non una cosa da ricontrollare: non
+                // invecchia come una nota, e non si chiede all'atleta se e' «ancora cosi'» (03/10).
+                boolean summary = note.source() == MemorySource.CHAT_SUMMARY;
+                String ageing = summary ? "" : NoteAgeing.marker(days, sinceTouched);
                 anyToCheck |= !ageing.isEmpty();
                 // L'id, perche' proposeNoteClosed possa nominarla: la regola 15 della chat vieta di
                 // mostrarlo all'atleta, non di darlo al modello.
                 text.append("- ").append(DateTimeFormatter.ISO_LOCAL_DATE.format(written))
                         .append(" (").append(days).append(" days ago)").append(ageing)
                         .append(" [noteId ").append(note.id()).append("]: ")
+                        .append(summary ? "[chat summary] " : "")
                         .append(TextLimits.oneLine(note.content())).append('\n');
             }
             if (told.size() > MOST_TOLD) {
                 text.append("- and ").append(told.size() - MOST_TOLD)
-                        .append(" older notes still open, not listed here.\n");
+                        .append(" older notes still open, not listed here:"
+                                + " searchTrainingMemory finds them, and older chat summaries, by their words.\n");
             }
             text.append("None of these has an end date on it. A complaint written weeks ago may have"
                     + " passed weeks ago, and only the athlete knows which: when they say one no longer"

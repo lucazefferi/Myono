@@ -69,7 +69,7 @@ public class NightlyJobs {
      * ({@code DashboardService.VOLUME_WEEKS}); these four are the adherence, the check-ups and the
      * food diary. The weigh-ins keep a window of their own.
      */
-    private static final int EVIDENCE_WEEKS = 4;
+    private static final int EVIDENCE_WEEKS = HabitEvidence.WEEKS;
 
     /**
      * The same span in days, for the halves of the record that are kept by the day.
@@ -282,14 +282,15 @@ public class NightlyJobs {
                 SupportedLanguage tongue = language.of(athlete);
                 // One row per key, in the order the halves counted them. Beyond the ceiling the rest
                 // is not written, and the log says so: twenty habits is a report, not a person.
-                java.util.Map<String, String> habits = new java.util.LinkedHashMap<>();
+                java.util.Map<String, MemoryService.HabitText> habits = new java.util.LinkedHashMap<>();
                 for (HabitFact fact : evidence.facts()) {
                     if (habits.size() >= MemoryService.MOST_HABITS_PER_ATHLETE) {
                         log.info("Athlete {} has more than {} habits tonight: the rest are not written",
                                 athlete, MemoryService.MOST_HABITS_PER_ATHLETE);
                         break;
                     }
-                    habits.putIfAbsent(fact.key(), sentences.of(fact, tongue));
+                    habits.putIfAbsent(fact.key(), new MemoryService.HabitText(
+                            sentences.of(fact, tongue), sentences.detailOf(fact, tongue)));
                 }
                 // Always, even with nothing to say: an empty set is how yesterday's habits that the
                 // record no longer supports are taken down.
