@@ -16,11 +16,13 @@
     <!--/*
       In cima il conto, a destra, e sotto le barre (taglio 10, mock 40-43). Il marchio non c'e': la barra in alto
       resta durante la configurazione (T10-D1) e lo porta gia', e sotto c'e' il piè di pagina con il suo -
-      erano tre (critica della pagina, E5). Il conto dice «Passo 3 di 9» sulle domande, quante domande sul
-      benvenuto e «Fatto» sulla fine; il benvenuto e la fine non si contano come passi, come prima.
+      erano tre (critica della pagina, E5). Il conto dice «Passo 3 di 9» sulle domande, «Qualche domanda» sul
+      benvenuto e «Fatto» sulla fine; il benvenuto e la fine non si contano come passi, come prima. Sul benvenuto
+      niente numero (Luca, 27/09: «scrivi solo "qualche domanda" anziché il numero preciso»): diceva «8 domande», e
+      spuntata la palestra gli obiettivi dicevano «Passo 4 di 9» (verifiche del taglio 10, D-8).
     */-->
     <p class="onboarding-count"
-       th:with="count=${stepId == 'welcome'} ? #{onboarding.count.questions(${stepCount})}
+       th:with="count=${stepId == 'welcome'} ? #{onboarding.count.questions}
                      : (${stepId == 'done'} ? #{onboarding.count.done}
                      : #{onboarding.progress(${stepNumber}, ${stepCount})})"
        th:text="${count}">Step 3 of 9</p>
@@ -36,7 +38,7 @@
       (non «Passo 0 di 9» sul benvenuto: E14).
     */-->
     <ol class="onboarding-progress"
-        th:attr="aria-label=${stepId == 'welcome'} ? #{onboarding.count.questions(${stepCount})}
+        th:attr="aria-label=${stepId == 'welcome'} ? #{onboarding.count.questions}
                  : (${stepId == 'done'} ? #{onboarding.progress.finished}
                  : #{onboarding.progress(${stepNumber}, ${stepCount})})">
         <li th:each="dot : ${progress}"
@@ -80,7 +82,8 @@
 </div>
 
 <!--/*
-  I due comandi che stanno sotto "Avanti", sulla stessa riga e dentro la card.
+  I due comandi sotto "Avanti", in colonna. (Diceva «sulla stessa riga e dentro la card»: la card non c'e' piu'
+  dal taglio 10, T10-D10, e i comandi sono in colonna, .onboarding-nav - verifiche del taglio 10, regole 2.11.)
 
   Prima erano in due posti diversi e con due pesi diversi: "lo inserisco dopo" qui sotto la domanda,
   "indietro" fuori dalla card, in fondo, in una pillola larga uguale a quella che esce dalla

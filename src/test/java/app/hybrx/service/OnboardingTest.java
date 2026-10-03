@@ -558,15 +558,15 @@ class OnboardingTest {
      * The closing button's destination comes from the page, so it is matched against a list.
      *
      * <p>It exists because the last screen leads to the proposed week when there is one, and to the
-     * dashboard otherwise - and, since taglio 10, «Nel tuo profilo» to the profile. A path taken from a request and put after {@code redirect:} is exactly the
+     * dashboard otherwise - and, since taglio 10, «Dal profilo» and «dagli obiettivi» to those two pages. A path taken from a request and put after {@code redirect:} is exactly the
      * shape of an open redirect, and this is the assertion that stops the list being replaced by "any
      * path starting with a slash".
      */
     @Test
-    @DisplayName("the way out can only lead to one of three known pages")
+    @DisplayName("the way out can only lead to one of four known pages")
     void theExitIsNotAnOpenRedirect() throws IOException {
         assertThat(Files.readString(CONTROLLER, StandardCharsets.UTF_8))
-                .contains("EXITS = List.of(\"/dashboard\", \"/planned\", \"/profile\")")
+                .contains("EXITS = List.of(\"/dashboard\", \"/planned\", \"/profile\", \"/goals\")")
                 .contains("EXITS.contains(to) ? to : \"/dashboard\"");
     }
 

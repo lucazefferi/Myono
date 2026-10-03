@@ -21,8 +21,9 @@
 <main class="app-shell">
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <!--/*
-          La testata del benvenuto, la schermata 40 del mock: la riga sotto le barre dice quanto dura e quali
-          sono le due obbligatorie, per nome (D12: «le prime due» era falso); poi il disegno, l'occhiello, il
+          La testata del benvenuto, la schermata 40 del mock: la riga sotto le barre dice quanto dura - «qualche
+          domanda», non il numero, che cambia a meta' strada (D-8) - e quali sono le due obbligatorie, per nome (D12:
+          «le prime due» era falso); poi il disegno, l'occhiello, il
           saluto con il nome (th:text, mai utext) e la promessa della settimana - solo dove il coach puo'
           scriverla: il mock la promette anche dove non c'e' un modello (weekOffered, cioe' il passo PLAN).
         */-->
@@ -30,8 +31,8 @@
             <p class="onboarding-caption"
                th:with="first=#{'onboarding.' + ${requiredSteps[0]} + '.tab'},
                         second=#{'onboarding.' + ${requiredSteps[1]} + '.tab'}"
-               th:text="#{onboarding.welcome.intro(${stepCount}, ${first}, ${second})}">
-                Nine questions, about five minutes. Two are needed.
+               th:text="#{onboarding.welcome.intro(${first}, ${second})}">
+                About five minutes, a few questions. Two are needed.
             </p>
             <!--/* Tre cerchi con le icone che ci sono (niente scintilla: non e' fra le icone, e un'icona nuova
                  per decorazione non passa), solo per l'occhio. */-->
@@ -81,7 +82,9 @@
                 <span class="setup-note-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('info')}"></span></span>
                 <span>
                     <span th:text="#{onboarding.editable}">You can change all of this later.</span>
-                    <span th:text="#{onboarding.editable.where}">In your profile.</span>
+                    <!--/* Dove: il corpo dal profilo, discipline e obiettivi da /goals («Nel tuo profilo» era vero a
+                         meta'). */-->
+                    <span th:text="#{onboarding.editable.where}">From your profile and your goals.</span>
                 </span>
             </p>
 

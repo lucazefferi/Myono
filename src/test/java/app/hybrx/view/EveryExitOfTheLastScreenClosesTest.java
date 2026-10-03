@@ -27,7 +27,7 @@ import app.hybrx.model.OnboardingStep;
 class EveryExitOfTheLastScreenClosesTest {
 
     @Test
-    @DisplayName("la settimana, il profilo, la home: bottoni del modulo che chiude, verso mete dell'elenco")
+    @DisplayName("la settimana, il profilo, gli obiettivi, la home: bottoni del modulo che chiude, verso mete dell'elenco")
     void everyExitIsAButtonOfTheClosingForm() {
         OnboardingPages pages = new OnboardingPages();
         when(pages.proposals.current(any())).thenReturn(Optional.of(org.mockito.Mockito.mock(
@@ -50,7 +50,7 @@ class EveryExitOfTheLastScreenClosesTest {
         }
         // Le mete dell'elenco chiuso (OnboardingController.EXITS, provato in OnboardingExitTest); la home è il
         // bottone senza meta, che il controller manda alla home.
-        assertThat(targets).containsExactly("/planned", "/profile");
+        assertThat(targets).containsExactly("/planned", "/profile", "/goals");
         assertThat(closing).contains(">Vai alla home</button>");
 
         // Nessun collegamento esce dalla configurazione: gli unici <a> riaprono un passo.
@@ -58,5 +58,34 @@ class EveryExitOfTheLastScreenClosesTest {
         while (link.find()) {
             assertThat(link.group(1)).as("un collegamento dall'ultima schermata").startsWith("/welcome/");
         }
+    }
+
+    /**
+     * Anche la barra in alto (verifiche del taglio 10, D-3, 27/09; Luca: <i>«1 si»</i>). Il marchio e l'icona del
+     * profilo erano collegamenti: dalla fine portavano a {@code /dashboard} e a {@code /profile} con la configurazione
+     * aperta, la home diceva «La configurazione è a metà» sotto «Tutto pronto», e il prossimo accesso tornava su
+     * {@code /welcome}. Sulla fine sono bottoni del modulo che chiude ({@code form="onboarding-close"}); sulle altre
+     * schermate restano collegamenti, perché lì la configurazione non si chiude.
+     */
+    @Test
+    @DisplayName("sulla fine il marchio e il profilo della barra in alto chiudono; sulle domande restano collegamenti")
+    void theTopBarClosesToo() {
+        OnboardingPages pages = new OnboardingPages();
+        String done = topBar(pages.page(OnboardingStep.DONE));
+        assertThat(done).containsPattern("<button[^>]*class=\"logo\"[^>]*form=\"onboarding-close\"[^>]*"
+                + "name=\"to\"\\s+value=\"/dashboard\"");
+        assertThat(done).containsPattern("<button[^>]*class=\"rbtn\"[^>]*form=\"onboarding-close\"[^>]*"
+                + "name=\"to\"\\s+value=\"/profile\"");
+        assertThat(done).as("nessun collegamento della barra esce dalla fine").doesNotContain("<a ");
+
+        String body = topBar(pages.page(OnboardingStep.BODY));
+        assertThat(body).contains("<a class=\"logo\" href=\"/dashboard\"").contains("<a class=\"rbtn\" href=\"/profile\"")
+                .doesNotContain("onboarding-close");
+    }
+
+    private static String topBar(String page) {
+        int at = page.indexOf("<nav class=\"top\"");
+        assertThat(at).as("la barra in alto").isNotNegative();
+        return page.substring(at, page.indexOf("</nav>", at));
     }
 }

@@ -73,7 +73,9 @@ class SixteenIsSaidUnderTheDateTest {
     void theDateFieldHasItsMax() {
         String field = OnboardingPages.field(new AuthPages().register(java.util.Map.of()), "birthDate");
         assertThat(field).contains("max=\"2010-09-27\"")
-                .contains("data-invalid-message=\"Per aprire un account bisogna avere almeno 16 anni.\"");
+                .contains("data-range-message=\"Per aprire un account bisogna avere almeno 16 anni.\"")
+                // Vuota, la data dice che serve: diceva «almeno 16 anni» (verifiche del taglio 10, regole 2.3).
+                .contains("data-missing-message=\"Inserisci la data di nascita: da qui viene la tua età.\"");
 
         String folded = OnboardingPages.field(new OnboardingPages().page(OnboardingStep.BODY), "birthDate");
         assertThat(folded).doesNotContain("max=").doesNotContain("required");

@@ -14,7 +14,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Ogni bottone cliccabile è metallo bombato, con il bordo tagliato e quattro pixel di spessore.
+ * Ogni bottone cliccabile è metallo bombato, con il bordo tagliato e il suo spessore - quattro pixel dal 27/09, due dal
+ * 28/09 (Luca, <i>«fianco ridotto a 2px»</i>: {@link #theButtonSideIsTwoPixelsThick}).
  *
  * <p><b>Chiesto così</b> (Luca, 27/09): <i>«tutti i bottoni cliccabili devono avere effetto metallico,
  * superficie lievemente bombata, tridimensionalità e bordo tagliato con spessore di 6px con
@@ -58,7 +59,20 @@ class ButtonDominoStyleTest {
             ALLENAMENTO,
             Cascade.chain("html", "body", "main.app-shell", "section#load.card",
                     "a.running-workout.session-counter.running-workout-stale"),
-            CARTA_ESERCIZIO);
+            CARTA_ESERCIZIO,
+            // I bottoni dell'ingresso, sotto i loro contenitori (verifiche del taglio 10, C1 e C3): «Accedi» e «Crea
+            // account», «Avanti» e «Indietro» della configurazione, «Analizza» degli obiettivi e «Vai alla home» della
+            // fine. Nessuna catena dell'ingresso era qui, e una regola sotto .auth o .onboarding che li faceva piatti
+            // restava verde.
+            Cascade.chain("html", "body", "main.app-shell.auth", "form.auth-form", "button.btn.btn-primary.auth-go"),
+            Cascade.chain("html", "body", "main.app-shell", "div.onboarding", "div.step-body",
+                    "a.btn.btn-primary.btn-block.onboarding-go"),
+            Cascade.chain("html", "body", "main.app-shell", "div.onboarding", "div.step-body", "div.onboarding-nav",
+                    "a.btn.btn-quiet.onboarding-back"),
+            Cascade.chain("html", "body", "main.app-shell", "div.onboarding", "div.step-body", "form#goals-form",
+                    "div.goal-text", "button.btn.btn-secondary"),
+            Cascade.chain("html", "body", "main.app-shell", "div.onboarding", "div.step-body", "form.onboarding-close",
+                    "button.btn.btn-primary.btn-block.onboarding-go"));
 
     private static String css() throws IOException {
         return Files.readString(CSS, StandardCharsets.UTF_8);

@@ -21,19 +21,29 @@ import app.hybrx.model.OnboardingStep;
  */
 class TheSetupShellReadsLikeTheMockTest {
 
+    /**
+     * Il benvenuto dice «qualche domanda», e non il numero (Luca, 27/09: <i>«scrivi solo "qualche domanda" anziché il
+     * numero preciso»</i>): diceva «8 domande», e spuntata la palestra gli obiettivi dicevano «Passo 4 di 9» - il
+     * numero promesso all'inizio non era quello della fine (verifiche del taglio 10, D-8). I «Passo N di …» restano,
+     * contati sulle domande di questa atleta.
+     */
     @Test
-    @DisplayName("il conto: le domande sul benvenuto, il passo sulle domande, «Fatto» alla fine")
+    @DisplayName("il conto: «qualche domanda» sul benvenuto, il passo sulle domande, «Fatto» alla fine")
     void theCountSaysWhereYouAre() {
         OnboardingPages pages = new OnboardingPages();
-        assertThat(count(pages.page(OnboardingStep.WELCOME))).isEqualTo("9 domande");
+        String welcome = pages.page(OnboardingStep.WELCOME);
+        assertThat(count(welcome)).isEqualTo("Qualche domanda");
+        assertThat(LayoutPages.main(welcome)).contains("Circa cinque minuti, qualche domanda.")
+                .doesNotContainPattern("\\d+ domande");
         assertThat(count(pages.page(OnboardingStep.SPORTS))).isEqualTo("Passo 3 di 9");
         assertThat(count(pages.page(OnboardingStep.DONE))).isEqualTo("Fatto");
 
-        // Il conto segue le domande che si fanno: senza scheda e senza settimana sono sette.
+        // Il passo segue le domande che si fanno: senza scheda e senza settimana sono sette.
         OnboardingPages fewer = new OnboardingPages();
         fewer.notAsked.add(OnboardingStep.GYM);
         fewer.notAsked.add(OnboardingStep.PLAN);
-        assertThat(count(fewer.page(OnboardingStep.WELCOME))).isEqualTo("7 domande");
+        assertThat(count(fewer.page(OnboardingStep.WELCOME))).isEqualTo("Qualche domanda");
+        assertThat(count(fewer.page(OnboardingStep.SPORTS))).isEqualTo("Passo 3 di 7");
         assertThat(fewer.page(OnboardingStep.WELCOME)).doesNotContain("Passo 0");
     }
 

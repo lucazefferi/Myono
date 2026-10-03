@@ -226,10 +226,12 @@ class BrandLookTest {
         // con un gradiente dell'accento addosso, cioe' forma, carattere e colori diversi da quello
         // vero, nello stesso documento in cui il vero sta in cima. Adesso rende lo stesso frammento,
         // il che e' l'affermazione piu' forte che questo test possa fare: un logo solo per davvero.
+        // Tre volte: nella barra il marchio e' un collegamento, e sulla fine della configurazione un bottone del modulo
+        // che la chiude (verifiche del taglio 10, D-3) - due elementi alternativi, lo stesso frammento.
         String frame = read(Path.of("src/main/resources/templates/layout.html"));
         assertThat(frame.split("~\\{fragments/brand :: mark\\}", -1).length - 1)
-                .as("la barra e il pie' di pagina, dallo stesso frammento")
-                .isEqualTo(2);
+                .as("la barra (collegamento, o bottone sulla fine della configurazione) e il pie' di pagina, dallo stesso frammento")
+                .isEqualTo(3);
         assertThat(read(CSS))
                 .as("e nessuna regola che riscriva il marchio a mano gli e' sopravvissuta")
                 .doesNotContain(".footer-logo {");

@@ -15,6 +15,9 @@ import org.junit.jupiter.api.Test;
  * indipendenti, e {@code ?error&expired} ne mostrava due. Ora: il marchio in un {@code <div>} che porta alla
  * vetrina, il titolo «Ciao di nuovo», un avviso solo, i campi sulla pagina senza tessera (T10-D10), la riga di
  * «Mantieni l'accesso» con il suo perché e la casella spenta (T10-D9), la lingua in uso detta e non premibile.
+ *
+ * <p>Le verifiche del taglio 10 (27/09): la lingua in uso era un collegamento vivo a sé stessa, con il solo
+ * {@code aria-current}, e il piè di pagina aveva un secondo «EN · IT» (D-9).
  */
 class TheSignInReadsLikeTheMockTest {
 
@@ -43,12 +46,18 @@ class TheSignInReadsLikeTheMockTest {
     }
 
     @Test
-    @DisplayName("un avviso solo, anche con due parametri; la lingua in uso lo dice")
+    @DisplayName("un avviso solo, anche con due parametri; la lingua in uso è detta e non si preme, una volta")
     void oneNoticeAndTheLanguage() {
-        String main = LayoutPages.main(new AuthPages().login(Map.of(), "error", "", "expired", ""));
+        String page = new AuthPages().login(Map.of(), "error", "", "expired", "");
+        String main = LayoutPages.main(page);
         assertThat(main.split("class=\"alert ", -1).length - 1).isEqualTo(1);
-        assertThat(main).contains("<a href=\"/login?lang=it\" aria-current=\"true\">Italiano</a>")
-                .contains("<a href=\"/login?lang=en\">English</a>");
+        assertThat(main).contains("<span aria-current=\"true\">Italiano</span>")
+                .contains("<a href=\"/login?lang=en\">English</a>").doesNotContain("href=\"/login?lang=it\"");
         assertThat(main).contains("<p class=\"auth-other\">").contains("href=\"/register\"");
+        // Una scelta della lingua sola sulla pagina: il piè di pagina non ripete «EN · IT» (D-9).
+        assertThat(page.split("lang=en", -1).length - 1).as("i collegamenti all'inglese nella pagina intera")
+                .isEqualTo(1);
+        // E la registrazione, che non ha la sua, tiene quella del piè di pagina.
+        assertThat(new AuthPages().register(Map.of())).contains("?lang=en").contains("?lang=it");
     }
 }

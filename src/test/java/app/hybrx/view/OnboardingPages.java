@@ -114,7 +114,8 @@ public final class OnboardingPages {
                 new StravaProperties(null, null, null, null, null),
                 mock(org.springframework.web.servlet.LocaleResolver.class), reader,
                 mock(ProfilePhotoService.class), proposals, gym, memory,
-                mock(PhotoUploadLimit.class), mock(PhotoIntake.class), validator());
+                mock(PhotoUploadLimit.class), mock(PhotoIntake.class), validator(),
+                new app.hybrx.service.WeightGuardrail());
 
         FormattingConversionService conversions = new org.springframework.format.support.DefaultFormattingConversionService();
         // Il convertitore di LocaleConfig, lo stesso di ogni modulo dell'applicazione.

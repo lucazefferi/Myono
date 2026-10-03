@@ -79,11 +79,12 @@ public class OnboardingController {
      *
      * <p>The target arrives in a form field because every way off the last screen is a button of the one
      * form that closes the setup (taglio 10, T10-D21 and D25): «Vai alla home», the row of the first week,
-     * and «Nel tuo profilo» in the note. A link would leave the setup open, and the next sign-in would land
+     * «Dal profilo» and «dagli obiettivi» in the note, and on that screen the brand and the profile of the top bar
+     * (verifiche del taglio 10, D-3). A link would leave the setup open, and the next sign-in would land
      * on {@code /welcome} again. A path from a request is exactly the shape of an open redirect, so it is
      * matched against this list rather than validated: anything else is the dashboard.
      */
-    private static final List<String> EXITS = List.of("/dashboard", "/planned", "/profile");
+    private static final List<String> EXITS = List.of("/dashboard", "/planned", "/profile", "/goals");
 
     /**
      * How many notes one screenful may add.
@@ -112,12 +113,14 @@ public class OnboardingController {
     private final PhotoIntake intake;
     /** The scales of {@link ProfileForm}, asked of the body's numbers after their shape was read (D6). */
     private final jakarta.validation.Validator validator;
+    private final app.hybrx.service.WeightGuardrail guardrail;
 
     public OnboardingController(OnboardingService onboarding, UserService users,
             CurrentUserProvider currentUser, CurrentAthlete athlete, StravaProperties strava,
             LocaleResolver locales, GoalTextReader goalReader, ProfilePhotoService photos,
             PlanProposalService proposals, GymPlanWriter gymWriter, MemoryService memory,
-            PhotoUploadLimit photoLimit, PhotoIntake intake, jakarta.validation.Validator validator) {
+            PhotoUploadLimit photoLimit, PhotoIntake intake, jakarta.validation.Validator validator,
+            app.hybrx.service.WeightGuardrail guardrail) {
         this.onboarding = onboarding;
         this.users = users;
         this.currentUser = currentUser;
@@ -132,6 +135,7 @@ public class OnboardingController {
         this.photoLimit = photoLimit;
         this.intake = intake;
         this.validator = validator;
+        this.guardrail = guardrail;
     }
 
     /**
@@ -809,6 +813,11 @@ public class OnboardingController {
 
         var profile = users.getProfile(userId);
         model.addAttribute("profile", profile);
+        // The floor the target weight is refused under, for the refusal to name it as /goals does: the key is the
+        // same, and without its argument the sentence read «il minimo è {0} kg» (verifiche del taglio 10, D-1).
+        if (step == OnboardingStep.GOALS) {
+            model.addAttribute("minimumSafeWeightKg", guardrail.minimumSafeWeightKg(profile.heightCm()));
+        }
         // The birth date as the athlete reads it, written by the server in the language of the page: the row of
         // the name on the body step (taglio 10, mock 41). No #temporals in the view, whose zone is not ours.
         model.addAttribute("birthDateShown", profile.birthDate() == null ? null

@@ -38,6 +38,7 @@ class OnboardingExitTest {
         // «Nel tuo profilo» chiude anche lei dal taglio 10 (T10-D21): era un collegamento, e lasciava la
         // configurazione aperta.
         assertThat(OnboardingController.exitTo("/profile")).isEqualTo("/profile");
+        assertThat(OnboardingController.exitTo("/goals")).isEqualTo("/goals");
     }
 
     /**

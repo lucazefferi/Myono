@@ -95,14 +95,16 @@
     </p>
 
     <!--/* La lingua per chi non ha ancora un account: dopo l'accesso vale quella salvata
-         (LanguageAwareAuthenticationSuccessHandler). Quella in uso si dice (aria-current), e non si preme. */-->
+         (LanguageAwareAuthenticationSuccessHandler). Quella in uso e' detta (aria-current) ed e' testo, non un
+         collegamento: era un collegamento vivo a se stessa, che ricaricava la pagina (verifiche del taglio 10, D-9).
+         E' l'unica scelta della lingua della pagina: il pie' di pagina, su /login, non ripete «EN · IT». */-->
     <p class="lang-switch auth-lang" th:with="italian=${#locale.language == 'it'}">
         <span th:replace="~{fragments/icons :: icon('globe')}"></span>
-        <a th:href="@{/login(lang='it')}" th:text="#{language.italian}"
-           th:attr="aria-current=${italian} ? 'true' : null">Italiano</a>
+        <span th:if="${italian}" aria-current="true" th:text="#{language.italian}">Italiano</span>
+        <a th:unless="${italian}" th:href="@{/login(lang='it')}" th:text="#{language.italian}">Italiano</a>
         <span aria-hidden="true">·</span>
-        <a th:href="@{/login(lang='en')}" th:text="#{language.english}"
-           th:attr="aria-current=${italian} ? null : 'true'">English</a>
+        <span th:unless="${italian}" aria-current="true" th:text="#{language.english}">English</span>
+        <a th:if="${italian}" th:href="@{/login(lang='en')}" th:text="#{language.english}">English</a>
     </p>
 </main>
 </body>
