@@ -15,7 +15,6 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -75,8 +74,7 @@ class TheEntranceHoldsItsRulesTest {
         request.setSession(session);
         request.setParameter("username", "giulia@example.com");
         request.setParameter("password", "x");
-        new FailedLoginHandler(new ClientIpResolver(), mock(UserDetailsService.class), mock(PasswordEncoder.class),
-                flashMaps).onAuthenticationFailure(request, new MockHttpServletResponse(), new BadCredentialsException("no"));
+        new FailedLoginHandler(new ClientIpResolver(), flashMaps).onAuthenticationFailure(request, new MockHttpServletResponse(), new BadCredentialsException("no"));
         MockHttpServletRequest follow = new MockHttpServletRequest("GET", "/login");
         follow.setSession(session);
         FlashMap kept = flashMaps.retrieveAndUpdate(follow, new MockHttpServletResponse());

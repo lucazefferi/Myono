@@ -11,8 +11,6 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -42,8 +40,7 @@ import app.hybrx.view.LayoutPages;
 class ARefusedSignInKeepsTheAddressTest {
 
     private final BoundedFlashMaps flashMaps = new BoundedFlashMaps();
-    private final FailedLoginHandler handler = new FailedLoginHandler(new ClientIpResolver(),
-            mock(UserDetailsService.class), mock(PasswordEncoder.class), flashMaps);
+    private final FailedLoginHandler handler = new FailedLoginHandler(new ClientIpResolver(), flashMaps);
 
     @Test
     @DisplayName("dopo un accesso sbagliato la pagina ha l'indirizzo e la casella, e mai la password")

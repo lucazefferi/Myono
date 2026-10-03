@@ -447,6 +447,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (2) — La home legge una volta quello che le serve una volta
 - 2026-09-25 (3) — Il resto della potatura: tre parametri sempre uguali, e una regola che sembrava morta
 - 2026-09-27 (5) — Prima dell'ingresso, i difetti: la registrazione scaduta che finiva sull'accesso, l'indirizzo perso a ogni errore, il sospeso che aspettava, tre errori che chiudevano l'ora della rete, i sedici anni muti, la virgola della configurazione
+- 2026-10-03 (1) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -26281,3 +26282,27 @@ questo resta un motivo in più per non farlo senza un guadagno.
 bisogna abbassare `APP_SLOW_REQUEST_MS` su Railway (oggi 2000 ms, `OPERAZIONI.md`). È una variabile di Railway, e
 la decide Luca.
 
+## 2026-10-03 (1) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
+
+Luca, 03/10, dopo il giro 10 dello scan: *«Account in attesa riconoscibili, è che problema c'è?»*, *«Come fa il tempo ad
+essere uguale»*, poi *«Ok fai cambia ordine e pusha»* e *«Tutto»* per gli altri lotti.
+
+**Cosa non andava** (S-248). Una password sbagliata rispondeva sempre «credenziali sbagliate», ma in ~0,30 s per un
+indirizzo che non c'è o un account attivo e in ~0,59 s per uno in attesa o sospeso: quattro tentativi dicevano chi si
+era iscritto a un'app di dati sanitari, la stessa domanda che la registrazione tiene chiusa (S-026). La causa: Spring
+guarda lo stato dell'account prima della password, quindi «in attesa» e «sospeso» da soli avrebbero detto a chiunque
+che l'indirizzo esiste; per questo il gestore degli accessi falliti rifaceva il BCrypt prima di mostrarli, e quel
+secondo BCrypt (~0,3 s, lento di proposito) era la differenza. Era nato con il taglio 10 (D3, il sospeso che legge che è
+sospeso) e non è mai arrivato in produzione.
+
+**Cosa fa adesso.** Il fornitore dell'accesso è nostro (`SecurityConfig.passwordFirst`): niente prima della password,
+lo stato dopo (`AccountStatusUserDetailsChecker`). Password sbagliata: «credenziali sbagliate» per tutti, con un BCrypt
+(per un indirizzo che non c'è Spring ne fa uno su una password finta). Password giusta su un account non attivo: «in
+attesa» o «sospeso», come prima. Il gestore legge lo stato dall'eccezione e non controlla niente. L'aggiornamento degli
+hash al primo accesso (`UserDetailsPasswordService`) è passato a mano al fornitore, perché dichiararlo spegne quello che
+Spring costruiva dai bean.
+
+**La prova conta, non cronometra**: `TheSignInChecksThePasswordOnceTest` conta le chiamate a `matches` sulla catena vera
+(il servizio degli utenti finto, il fornitore della produzione, il gestore): una per ogni stato, con la password giusta e
+con quella sbagliata. Vista rossa sul codice di prima (2 per in attesa e sospeso). Il tempo dipende dalla macchina, il
+numero di BCrypt no, ed è lui che fa il tempo. `RegistrationIT` passa dal contesto vero con gli stessi esiti.

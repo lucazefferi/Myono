@@ -125,12 +125,13 @@ class AccountStatusTest {
     @Test
     @DisplayName("l'accesso di un account in attesa ha un messaggio suo")
     void aPendingSignInSaysSo() throws IOException {
-        // Il gestore del fallimento e' una classe sua dal 23/09 (S-018); la stessa garanzia e'
-        // provata dal vivo in AFailedLoginLeavesALineTest.thePendingMessageNeedsThePassword.
+        // Il gestore del fallimento e' una classe sua dal 23/09 (S-018) e legge lo stato dall'eccezione;
+        // la password la controlla prima il fornitore (SecurityConfig.passwordFirst, S-248, 03/10). La stessa
+        // garanzia e' provata dal vivo, contando i BCrypt, in TheSignInChecksThePasswordOnceTest.
         assertThat(read(Path.of("src/main/java/app/hybrx/security/FailedLoginHandler.java")))
-                .contains("failure instanceof DisabledException")
-                .contains("passwords.matches(presented, users.loadUserByUsername(username).getPassword())")
-                .contains("\"pending\"").contains("\"/login?\"");
+                .contains("failure instanceof DisabledException ? \"pending\"").contains("\"/login?\"");
+        assertThat(read(Path.of("src/main/java/app/hybrx/config/SecurityConfig.java")))
+                .contains("provider.setPreAuthenticationChecks(nothingBeforeThePassword -> { });");
         /*
          * Dal taglio 10 l'avviso e' uno solo, scelto dal controller (AuthController.chooseTheNotice): «in
          * attesa» e' una notizia, non un allarme, e la pagina la disegna .alert-notice. Resa per davvero, con

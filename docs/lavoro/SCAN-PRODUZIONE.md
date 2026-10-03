@@ -3976,7 +3976,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   rimisurata lì. **Sforzo S.**
 
 ### S-248 — Il tempo di risposta di un accesso sbagliato dice se un indirizzo ha un account in attesa o sospeso
-**MEDIO · VERIFICATO (giro 10, 03/10: 15 giri di misure, ~0,30 s contro ~0,59 s, fasce che non si sovrappongono; il codice è del taglio 10, sul ramo e non in produzione) · APERTO**
+**MEDIO · VERIFICATO (giro 10, 03/10: 15 giri di misure, ~0,30 s contro ~0,59 s, fasce che non si sovrappongono; il codice è del taglio 10, sul ramo e non in produzione) · CORRETTO (lotto 1 del giro 10, 03/10: la password prima dello stato, SecurityConfig.passwordFirst; TheSignInChecksThePasswordOnceTest conta un BCrypt per ogni stato, vista rossa con due; DECISIONI 2026-10-03 (1))**
 
 - **Dove**: `FailedLoginHandler.java:64` e `:82-93` (`passwordMatches`); il commento falso in
   `CurrentUserPrincipal.java:71` («with the same cost as disabled»).

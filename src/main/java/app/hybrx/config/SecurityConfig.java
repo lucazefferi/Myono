@@ -192,8 +192,6 @@ public class SecurityConfig {
             LoginThrottleFilter loginThrottleFilter,
             LanguageAwareAuthenticationSuccessHandler successHandler,
             PersistentTokenBasedRememberMeServices rememberMeServices,
-            UserDetailsService users,
-            PasswordEncoder passwords,
             SessionRegistry sessionRegistry,
             app.hybrx.util.ClientIpResolver clientIp,
             BoundedFlashMaps flashMaps,
@@ -244,9 +242,9 @@ public class SecurityConfig {
                         // dashboard - or to the guided setup, for an account that has not done it.
                         .successHandler(successHandler)
                         // Where a failed sign-in goes, and the SECURITY line it leaves (S-018);
-                        // the pending message only for a password that matches. FailedLoginHandler.
-                        .failureHandler(new app.hybrx.security.FailedLoginHandler(
-                                clientIp, users, passwords, flashMaps))
+                        // the pending message only for a password that matches, because the
+                        // provider checks it first (passwordFirst, S-248). FailedLoginHandler.
+                        .failureHandler(new app.hybrx.security.FailedLoginHandler(clientIp, flashMaps))
                         .permitAll())
                 /*
                   "Mantieni l'accesso", and the reason it is worth having here beyond convenience:
@@ -567,6 +565,42 @@ public class SecurityConfig {
     }
 
     /**
+     * The sign-in provider: the password first, then the state of the account.
+     *
+     * <p>Spring's default looks at "locked" and "disabled" <b>before</b> the password. That made the pending and
+     * suspended messages a problem twice over: alone they told anybody that an address had an account, so the
+     * failure handler checked the password again before showing them - and that second BCrypt was the leak.
+     * A wrong password answered in ~0.30 s for an unknown address or an active account and ~0.59 s for one
+     * pending or suspended: four tries said who had signed up to a health app (scan S-248, giro 10, 03/10).
+     * Now nothing is checked before the password ({@code preAuthenticationChecks} empty) and the state is
+     * checked after it
+     * ({@link org.springframework.security.authentication.AccountStatusUserDetailsChecker}): a wrong password is «bad credentials» for
+     * everybody, with one BCrypt (Spring hashes a dummy for an unknown address), and only the right one learns
+     * that the account is waiting or suspended. {@code TheSignInChecksThePasswordOnceTest} counts the BCrypts.
+     *
+     * <p>Static so the tests build the very provider production uses; the password upgrade of
+     * {@code UserDetailsPasswordService} is wired by hand, because declaring the provider switches off the
+     * one Spring would have built from the beans.
+     */
+    public static org.springframework.security.authentication.dao.DaoAuthenticationProvider passwordFirst(
+            app.hybrx.security.DatabaseUserDetailsService users, PasswordEncoder passwords) {
+        org.springframework.security.authentication.dao.DaoAuthenticationProvider provider =
+                new org.springframework.security.authentication.dao.DaoAuthenticationProvider(users);
+        provider.setPasswordEncoder(passwords);
+        provider.setUserDetailsPasswordService(users);
+        provider.setPreAuthenticationChecks(nothingBeforeThePassword -> { });
+        provider.setPostAuthenticationChecks(
+                new org.springframework.security.authentication.AccountStatusUserDetailsChecker());
+        return provider;
+    }
+
+    @Bean
+    org.springframework.security.authentication.dao.DaoAuthenticationProvider authenticationProvider(
+            app.hybrx.security.DatabaseUserDetailsService users, PasswordEncoder passwords) {
+        return passwordFirst(users, passwords);
+    }
+
+    /**
      * BCrypt at strength 12 (spec §7.2): costly enough to make cracking a stolen dump
      * uneconomical, fast enough (~200–300 ms) not to hurt login.
      *
@@ -574,7 +608,7 @@ public class SecurityConfig {
      * That prefix is what makes a future migration to another algorithm painless: both formats can
      * coexist in the table while users are re-hashed on their next successful login - which
      * Spring only does because {@code DatabaseUserDetailsService} implements
-     * {@code UserDetailsPasswordService}. This sentence stood for months without that bean, which
+     * {@code UserDetailsPasswordService} and {@link #passwordFirst} hands it to the provider. This sentence stood for months without that bean, which
      * is to say it described a migration that would never have started (security audit of
      * September 2026, B-9).
      */

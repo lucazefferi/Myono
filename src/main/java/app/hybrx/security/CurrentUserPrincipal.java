@@ -68,8 +68,8 @@ public class CurrentUserPrincipal implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        // Locked is the state Spring checks first, before the password and with the same cost as disabled:
-        // a suspended account says so only to whoever then proves the password (FailedLoginHandler).
+        // Locked is checked after the password, like disabled (SecurityConfig.passwordFirst, S-248): a suspended
+        // account says so only to whoever has just proved the password, and costs one BCrypt like any other.
         return status != AccountStatus.SUSPENDED;
     }
 

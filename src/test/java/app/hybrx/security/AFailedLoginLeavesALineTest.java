@@ -1,7 +1,6 @@
 package app.hybrx.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
 import java.util.List;
 
@@ -12,8 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.AuthenticationException;
 
 import app.hybrx.util.ClientIpResolver;
 import ch.qos.logback.classic.Logger;
@@ -49,8 +47,7 @@ class AFailedLoginLeavesALineTest {
         request.setParameter("password", "tentativo");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        new FailedLoginHandler(new ClientIpResolver(), mock(UserDetailsService.class),
-                mock(PasswordEncoder.class), new app.hybrx.config.BoundedFlashMaps())
+        new FailedLoginHandler(new ClientIpResolver(), new app.hybrx.config.BoundedFlashMaps())
                 .onAuthenticationFailure(request, response, new BadCredentialsException("no"));
 
         List<String> written = lines.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
@@ -64,33 +61,31 @@ class AFailedLoginLeavesALineTest {
     }
 
     /**
-     * «In attesa di attivazione» solo a chi ha dato la password giusta: Spring controlla l'account
-     * disattivato prima della password, e il messaggio da solo direbbe a chiunque che l'indirizzo
-     * esiste.
+     * Il gestore legge lo stato dall'eccezione, e non ricontrolla la password: un account disattivato arriva qui
+     * solo dopo che la password è stata provata giusta dal fornitore ({@code SecurityConfig.passwordFirst}).
+     * Ricontrollarla qui era il secondo BCrypt che diceva chi si era iscritto (S-248); la regola «in attesa solo
+     * con la password giusta» la tiene {@code TheSignInChecksThePasswordOnceTest}, sulla catena vera.
      */
     @Test
-    @DisplayName("il messaggio «in attesa» solo con la password giusta")
-    void thePendingMessageNeedsThePassword() throws Exception {
-        UserDetailsService users = mock(UserDetailsService.class);
-        PasswordEncoder passwords = mock(PasswordEncoder.class);
-        org.mockito.Mockito.when(users.loadUserByUsername("mario@example.com")).thenReturn(
-                org.springframework.security.core.userdetails.User.withUsername("mario@example.com")
-                        .password("hash").disabled(true).build());
-        org.mockito.Mockito.when(passwords.matches("giusta", "hash")).thenReturn(true);
-        FailedLoginHandler handler = new FailedLoginHandler(new ClientIpResolver(), users, passwords,
+    @DisplayName("lo stato viene dall'eccezione: disattivato «in attesa», bloccato «sospeso», il resto «errore»")
+    void theStateComesFromTheException() throws Exception {
+        FailedLoginHandler handler = new FailedLoginHandler(new ClientIpResolver(),
                 new app.hybrx.config.BoundedFlashMaps());
 
-        assertThat(redirectFor(handler, "giusta")).isEqualTo("/login?pending");
-        assertThat(redirectFor(handler, "sbagliata")).isEqualTo("/login?error");
+        assertThat(redirectFor(handler, new org.springframework.security.authentication.DisabledException("p")))
+                .isEqualTo("/login?pending");
+        assertThat(redirectFor(handler, new org.springframework.security.authentication.LockedException("s")))
+                .isEqualTo("/login?suspended");
+        assertThat(redirectFor(handler, new BadCredentialsException("no"))).isEqualTo("/login?error");
     }
 
-    private static String redirectFor(FailedLoginHandler handler, String password) throws Exception {
+    private static String redirectFor(FailedLoginHandler handler, AuthenticationException failure)
+            throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/login");
         request.setParameter("username", "mario@example.com");
-        request.setParameter("password", password);
+        request.setParameter("password", "qualunque");
         MockHttpServletResponse response = new MockHttpServletResponse();
-        handler.onAuthenticationFailure(request, response,
-                new org.springframework.security.authentication.DisabledException("pending"));
+        handler.onAuthenticationFailure(request, response, failure);
         return response.getRedirectedUrl();
     }
 }

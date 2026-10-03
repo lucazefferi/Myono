@@ -7,8 +7,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 
 import app.hybrx.util.ClientIpResolver;
@@ -25,12 +23,13 @@ import jakarta.servlet.http.HttpServletResponse;
  * never the address itself and never anything from the password field. Info, not warn: a mistyped
  * password is the ordinary case, and what an operator looks for is a pattern across many lines.
  *
- * <p><b>The pending and suspended messages need the password.</b> Spring checks "locked" and "disabled"
- * before the password, so a {@link LockedException} or a {@link DisabledException} alone would tell anybody
- * that an address exists. The message is shown only when the password presented actually matches: it is
- * useful only to somebody who has just proved they know the credential. A suspended account reads that it
- * is suspended ({@code ?suspended}), not that it is waiting to be activated (taglio 10, D3, 27/09): it used
- * to be told «ti contattiamo a breve», about a mail that would not come.
+ * <p><b>The pending and suspended messages need the password, and the provider checks it first.</b> A
+ * {@link LockedException} or a {@link DisabledException} alone would tell anybody that an address exists, so
+ * they arrive only after the password matched ({@code SecurityConfig.passwordFirst}): the handler reads the
+ * exception and checks nothing. It used to check the password again itself, because Spring looked at the state
+ * first - and that second BCrypt made a wrong password on a pending or suspended account twice as slow as on
+ * any other, which said who had signed up (scan S-248, giro 10, 03/10). A suspended account reads that it is
+ * suspended ({@code ?suspended}), not that it is waiting to be activated (taglio 10, D3, 27/09).
  *
  * <p><b>And the address comes back</b> (taglio 10, D2): a flash for the sign-in page with what was typed in
  * the address field, cut where the field stops, and whether «Mantieni l'accesso» was ticked - never anything
@@ -43,15 +42,10 @@ public final class FailedLoginHandler implements AuthenticationFailureHandler {
     private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
 
     private final ClientIpResolver clientIp;
-    private final UserDetailsService users;
-    private final PasswordEncoder passwords;
     private final org.springframework.web.servlet.FlashMapManager flashMaps;
 
-    public FailedLoginHandler(ClientIpResolver clientIp, UserDetailsService users,
-            PasswordEncoder passwords, org.springframework.web.servlet.FlashMapManager flashMaps) {
+    public FailedLoginHandler(ClientIpResolver clientIp, org.springframework.web.servlet.FlashMapManager flashMaps) {
         this.clientIp = clientIp;
-        this.users = users;
-        this.passwords = passwords;
         this.flashMaps = flashMaps;
     }
 
@@ -61,8 +55,8 @@ public final class FailedLoginHandler implements AuthenticationFailureHandler {
         String email = request.getParameter("username");
         securityLog.info("Login failed ip={} emailHash={}", clientIp.resolve(request),
                 email == null ? "none" : LoginThrottleFilter.pseudonym(email.strip().toLowerCase()));
-        String reason = !passwordMatches(request, failure) ? "error"
-                : failure instanceof LockedException ? "suspended" : "pending";
+        String reason = failure instanceof LockedException ? "suspended"
+                : failure instanceof DisabledException ? "pending" : "error";
         keepTheAddress(request, response);
         response.sendRedirect(request.getContextPath() + "/login?" + reason);
     }
@@ -77,18 +71,5 @@ public final class FailedLoginHandler implements AuthenticationFailureHandler {
         kept.put("signInRemember", request.getParameter("remember-me") != null);
         kept.setTargetRequestPath(request.getContextPath() + "/login");
         flashMaps.saveOutputFlashMap(kept, request, response);
-    }
-
-    private boolean passwordMatches(HttpServletRequest request, Exception failure) {
-        if (!(failure instanceof DisabledException) && !(failure instanceof LockedException)) return false;
-        String username = request.getParameter("username");
-        String presented = request.getParameter("password");
-        if (username == null || presented == null) return false;
-        try {
-            return passwords.matches(presented, users.loadUserByUsername(username).getPassword());
-        } catch (RuntimeException ignored) {
-            // Authentication already failed; lookup/encoding trouble must not disclose a different result.
-            return false;
-        }
     }
 }

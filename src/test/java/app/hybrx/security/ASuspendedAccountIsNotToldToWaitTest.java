@@ -15,7 +15,6 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -39,8 +38,9 @@ import app.hybrx.util.ClientIpResolver;
  * <p>La catena è quella vera (critica del server, E8): il {@code DatabaseUserDetailsService} vero sul servizio
  * degli utenti finto, il {@code DaoAuthenticationProvider} di Spring, e da lì il gestore. Una
  * {@code LockedException} costruita a mano sarebbe verde anche se il sospeso non diventasse mai «locked».
- * Nessuna enumerazione in più: «sospeso» lo legge solo chi ha dato la password giusta, e Spring guarda lo stato
- * prima della password, quindi i tempi sono quelli dell'account in attesa (un BCrypt nel gestore).
+ * Nessuna enumerazione in più: «sospeso» lo legge solo chi ha dato la password giusta, perché il fornitore
+ * della produzione ({@code SecurityConfig.passwordFirst}) guarda la password prima dello stato, con un BCrypt
+ * solo per ogni stato ({@code TheSignInChecksThePasswordOnceTest}, S-248).
  */
 class ASuspendedAccountIsNotToldToWaitTest {
 
@@ -74,9 +74,7 @@ class ASuspendedAccountIsNotToldToWaitTest {
         when(users.findForAuthentication(EMAIL)).thenReturn(Optional.of(
                 new AuthenticationView(UUID.randomUUID(), EMAIL, "Sospesa", Role.USER, hash, status)));
         DatabaseUserDetailsService details = new DatabaseUserDetailsService(users);
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(details);
-        provider.setPasswordEncoder(passwords);
-        AuthenticationManager manager = new ProviderManager(provider);
+        AuthenticationManager manager = new ProviderManager(app.hybrx.config.SecurityConfig.passwordFirst(details, passwords));
 
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/login");
         request.setSession(new MockHttpSession());
@@ -88,7 +86,7 @@ class ASuspendedAccountIsNotToldToWaitTest {
             throw new AssertionError("un account che non è attivo non entra");
         } catch (AuthenticationException refused) {
             try {
-                new FailedLoginHandler(new ClientIpResolver(), details, passwords, new BoundedFlashMaps())
+                new FailedLoginHandler(new ClientIpResolver(), new BoundedFlashMaps())
                         .onAuthenticationFailure(request, response, refused);
             } catch (java.io.IOException impossible) {
                 throw new AssertionError(impossible);
