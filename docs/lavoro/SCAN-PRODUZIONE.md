@@ -3866,7 +3866,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S (decisione + testo) / L (la rimozione).
 
 ### S-241 — `/dev/shm` di Railway ha 61 MB: una richiesta al limite di 64 MB non ci sta, e lo spool pieno risponde 500
-**BASSO · VERIFICATO (giro 10, 03/10: riga d'avvio di produzione; istanza locale con lo spool su un tmpfs piccolo, 500 con `No space left on device`) · APERTO**
+**BASSO · VERIFICATO (giro 10, 03/10: riga d'avvio di produzione; istanza locale con lo spool su un tmpfs piccolo, 500 con `No space left on device`) · CORRETTO (lotto 3 del giro 10, 03/10: richiesta a 48 MB, foto a 40 MiB per richiesta, MultipartException e spool pieno → 413 «Foto troppo grandi», il WARN d'avvio su una richiesta; AFullSpoolIsNotAFiveHundredTest e PhotosDoNotTouchTheDiskTest, viste rosse. DECISIONI 2026-10-03 (3))**
 
 - **Dove**: `application.properties:57` `max-request-size=64MB`, `:50` `max-file-size=25MB`;
   `Dockerfile:103` `UPLOAD_TMP_DIR=/dev/shm/hybrx-uploads`; `GlobalMvcExceptionHandler.java:104` gestisce solo
@@ -3889,7 +3889,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S.
 
 ### S-242 — Ogni avvio scrive una riga `ERROR` (`Picked up JAVA_TOOL_OPTIONS`): il pannello degli errori di Railway è solo rumore
-**BASSO · VERIFICATO (giro 10, 03/10: log di produzione, 81 avvii in 7 giorni) · APERTO**
+**BASSO · VERIFICATO (giro 10, 03/10: log di produzione, 81 avvii in 7 giorni) · CORRETTO (lotto 3 del giro 10, 03/10: le sei opzioni della JVM nell'ENTRYPOINT, identiche, al posto di JAVA_TOOL_OPTIONS; TheJvmOptionsAreOnTheCommandLineTest, rossa sul Dockerfile di prima. Al primo deploy si guarda la riga d'avvio. DECISIONI 2026-10-03 (3))**
 
 - **Dove**: `Dockerfile:95` (`ENV JAVA_TOOL_OPTIONS=…`): la JVM stampa «Picked up JAVA_TOOL_OPTIONS» su
   stderr, e Railway segna stderr come `error`.
@@ -3927,7 +3927,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S.
 
 ### S-245 — Il collegamento a Strava tiene una connessione del database per tutta la chiamata a Strava
-**BASSO · PLAUSIBILE (giro 10, 03/10: codice letto, stessa forma di S-038; non riprodotto, il connettore accetta solo l'host di Strava) · APERTO**
+**BASSO · PLAUSIBILE (giro 10, 03/10: codice letto, stessa forma di S-038; non riprodotto, il connettore accetta solo l'host di Strava) · CORRETTO (lotto 3 del giro 10, 03/10: StravaSyncService.connect senza @Transactional, la scrittura è un INSERT ... ON CONFLICT con la sua transazione; TheStravaHandshakeHoldsNoConnectionTest, rossa con l'annotazione. DECISIONI 2026-10-03 (3))**
 
 - **Dove**: `StravaSyncService.java:90-97` (`@Transactional connect` → `client.exchange(code)`), chiamato da
   `StravaConnectionController.callback` (riga ~141).
@@ -3961,7 +3961,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   `UserAccount.POLICY_VERSION` e `TheConsentNamesTheTextItWasGivenToTest` seguono. Testo legale: decide Luca. **Sforzo S.**
 
 ### S-247 — La soglia di `TheHomeCountsItsQueriesIT` è misurata su un'atleta che non ha niente: con un anno di dati la home fa 66 istruzioni
-**BASSO · VERIFICATO (giro 10, 03/10: un anno di dati per 1000 atlete, `auto_explain`) · APERTO**
+**BASSO · VERIFICATO (giro 10, 03/10: un anno di dati per 1000 atlete, `auto_explain`) · CORRETTO (lotto 3 del giro 10, 03/10: il fixture di TheHomeCountsItsQueriesIT ha un anno di dati, la soglia misurata a 51 e nessuna query che cresce con le righe; rossa sulla soglia di 44. DECISIONI 2026-10-03 (3))**
 
 - **Dove**: `src/test/java/app/hybrx/controller/TheHomeCountsItsQueriesIT.java:80` (soglia 44) e il suo fixture
   (righe 85-104: cinque corse, niente schede, sedute in palestra, programma, pasti).
@@ -4021,7 +4021,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S (impostazione + una sessione di PR).
 
 ### S-250 — Una parola della risposta del modello finisce nel log quando la risposta non è JSON
-**BASSO · VERIFICATO (giro 10, 03/10: sul meccanismo, sette punti che scrivono `e.toString()`) · APERTO**
+**BASSO · VERIFICATO (giro 10, 03/10: sul meccanismo, sette punti che scrivono `e.toString()`) · CORRETTO (lotto 3 del giro 10, 03/10: nove righe in sette superfici scrivono la classe dell'eccezione e non il testo della risposta; AModelReplyIsNeverQuotedInTheLogTest, rossa con «diabete» nel log. DECISIONI 2026-10-03 (3))**
 
 - **Dove**: `ScheduleVisionService.java:243`, `PlanProposalService.java:1175`, `GymPlanWriter.java:444`,
   `MealEstimateService.java:342`, `DietPlanJson.java:58`, `GoalTextReader.java:243`, `DietPlanStore.java:66,143`:
@@ -4121,7 +4121,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   **Sforzo**: S.
 
 ### S-257 — Un esercizio aggiunto a una scheda cancellata in un'altra scheda del browser mette la pagina intera dentro la pagina
-**BASSO · VERIFICATO (giro 10, 03/10: Chromium, due schede del browser) · APERTO**
+**BASSO · VERIFICATO (giro 10, 03/10: Chromium, due schede del browser) · CORRETTO (lotto 3 del giro 10, 03/10: TrainingPlanController.answer sul ramo htmx risponde 204 con HX-Redirect /plans; APlanGoneElsewhereIsNotAPageInsideAPageTest, rossa con cinque 302. DECISIONI 2026-10-03 (3))**
 
 - **Dove**: `TrainingPlanController.java:712` (`answer(...)`: `.orElse("redirect:/plans")` sul ramo htmx).
   Chiamata da `fragments/plan-builder.html:739-742` (`hx-post` su `/plans/{id}/exercises`, `hx-target="#plan-builder"`,
@@ -4145,7 +4145,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S.
 
 ### S-258 — Errori del client ancora 500 con traccia ERROR: indice di lista oltre 255 in cinque moduli, e un id non UUID sull'API della telemetria
-**BASSO · VERIFICATO (giro 10, 03/10: 7 richieste, 7 risposte 500) · APERTO**
+**BASSO · VERIFICATO (giro 10, 03/10: 7 richieste, 7 risposte 500) · CORRETTO (lotto 3 del giro 10, 03/10: InvalidPropertyException 400 nelle pagine, TypeMismatchException 400 nell'API, senza riga ERROR; AClientMistakeIsNotOurErrorTest con i moduli veri, rossa con cinque 500. DECISIONI 2026-10-03 (3))**
 
 Famiglia di S-016 e S-110 (chiuse per i casi che nominavano; questi due non li coprivano).
 - **Dove**:
