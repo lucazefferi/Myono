@@ -24,10 +24,13 @@ an hour from one network - an IPv6 /64 counts as one - and `APP_RATELIMIT_REGIST
 across the platform. Since 2026-09-27 (taglio 10, D4) the three are counted on the forms that reach the
 database: a form refused before - passwords that differ, under sixteen, a common password, a consent left
 unticked - no longer spends the network's hour, and those refusals have a ceiling of their own, twenty an
-hour per network (`app.ratelimit.registration-refusals-per-hour-per-ip`). So the `SECURITY` log shows fewer
-«rate limit» lines for registrations than before, and a line «Registration refused: below the minimum age»
-per refused date, at most twenty an hour from a network.) Every new account is created `PENDING` and
-cannot sign in until somebody sets `users.account_status` to `ACTIVE`. Today that is a manual step:
+hour per network (`app.ratelimit.registration-refusals-per-hour-per-ip`, in `application.properties` beside
+the other limits, with no variable of its own). So the `SECURITY` log shows fewer «rate limit» lines for
+registrations than before, and a line «Registration refused: below the minimum age» per refused date that is
+counted, at most twenty an hour from a network: past the ceiling the visitor reads «Troppi tentativi» and no
+line is written. Until 2026-10-02 the line was written before the ceiling, and a hundred forms wrote a hundred
+lines.) Every new account is created `PENDING` and cannot sign in until somebody sets
+`users.account_status` to `ACTIVE`. Today that is a manual step:
 
 ```sql
 -- who is waiting
@@ -36,6 +39,11 @@ SELECT email, account_status, created_at FROM users WHERE account_status = 'PEND
 -- let one in
 UPDATE users SET account_status = 'ACTIVE' WHERE email = 'someone@example.com';
 ```
+
+**Then write to the athlete**, at the address of the account, to say they can sign in. The registration page
+promises it before the fields (taglio 10, T10-D16: «ti contattiamo all'indirizzo che ci lasci»), and nothing
+in the application sends that message: an account activated in silence is one whose owner still thinks it is
+waiting.
 
 The value is case-sensitive and constrained to `PENDING`, `ACTIVE`, `SUSPENDED`. Anything the
 application does not recognise is read as `PENDING`, so a hand-edited row fails closed rather than
@@ -63,9 +71,10 @@ SELECT u.email, w.weighed_on, w.weight_kg FROM weight_entries w JOIN users u ON 
  WHERE w.weight_kg >= 250 ORDER BY w.weighed_on;
 -- target weights of 250 kg or more
 SELECT email, target_weight_kg FROM users WHERE target_weight_kg >= 250;
--- weekly kilometres above a threshold Davide chooses (here 150)
+-- weekly kilometres above a threshold Davide chooses (here 100: «12,5» saved as 125 is above it; with
+-- 150, the example of the paragraph above was not found)
 SELECT u.email, d.discipline, d.weekly_km FROM user_disciplines d JOIN users u ON u.id = d.user_id
- WHERE d.weekly_km > 150 ORDER BY d.weekly_km DESC;
+ WHERE d.weekly_km > 100 ORDER BY d.weekly_km DESC;
 ```
 
 Hybrx does **not** expose a synchronous self-service ZIP export endpoint. The former
@@ -815,8 +824,13 @@ cookie agree on what thirty days means.
 production.
 
 **What a session may hold, and how much** (scan rounds 4-5). Sessions live in the heap for thirty
-minutes. A refused anonymous request leaves no session (no request cache, S-192); the sign-in and
-registration pages leave a small one for their CSRF token (about 2.5 KB, S-202). An athlete has at most
+minutes. A refused anonymous `GET` leaves no session (no request cache, S-192); the sign-in and
+registration pages leave a small one for their CSRF token (about 2.5 KB, S-202). **A cookie for a session
+the server no longer has** (after a release, or thirty minutes): on a public page - the vetrina, the notice,
+the assets, registration - the cookie is cleared (`Max-Age=0`) and no session is opened, since 2026-10-02
+(before, every such request opened one, so invented cookies could fill the heap one request at a time); on
+any other page, and on a form sent with it, a small session is opened for the page it is sent back to, as
+Spring's own strategy does - which is how an anonymous `POST` can still open one (scan S-238). An athlete has at most
 three sessions, each with at most five redirects' worth of flash attributes still unread
 (`BoundedFlashMaps`, S-201: five maps, one per redirect, whatever each carries), and a
 urlencoded form is read up to 256 KB (`server.tomcat.max-http-form-post-size`, S-203): a bigger one

@@ -14,6 +14,7 @@ import org.springframework.web.servlet.FlashMapManager;
 
 import app.hybrx.dto.TextLimits;
 import app.hybrx.model.Accent;
+import app.hybrx.security.SessionTerminator;
 
 /**
  * What a visit whose session is gone gets: the cookie of a session the server no longer has (a release,
@@ -35,9 +36,11 @@ import app.hybrx.model.Accent;
  *       ({@code Sec-Fetch-Site: same-origin}, or the {@code Origin} of {@code app.public-base-url}): another site
  *       can post the form from somebody's browser, and would fill it with its own address (E4).
  *   <li><b>A {@code GET} of a public page</b> - the vetrina, registration, the notice, the terms, the assets -
- *       comes back to itself, with a new session: an invitation to {@code /register} opened on a phone that still
- *       had the cookie of an earlier visit landed on the sign-in page with «La sessione è scaduta», before a
- *       letter was typed (E1). The sign-in page is not among them: there «expired» is true.
+ *       comes back to itself, with the dead cookie cleared and no session opened: an invitation to
+ *       {@code /register} opened on a phone that still had the cookie of an earlier visit landed on the sign-in
+ *       page with «La sessione è scaduta», before a letter was typed (E1); and a session opened for every such
+ *       request let invented cookies fill the memory (F2). The sign-in page is not among them: there «expired»
+ *       is true.
  *   <li><b>Everything else</b> goes to {@code /login?expired}, as before - an htmx request with
  *       {@code HX-Redirect}, because a redirect the XHR followed would put the sign-in page inside its target.
  * </ul>
@@ -87,11 +90,11 @@ public final class StaleVisit implements InvalidSessionStrategy {
         String context = request.getContextPath();
         String path = request.getRequestURI().substring(context.length());
         String method = request.getMethod();
-        // A new session every time, as Spring's own strategy does: the page we send back to carries a fresh
-        // token in it, and a cookie the server knows, so the round trip is not repeated.
-        request.getSession(true);
 
         if ("POST".equals(method) && SIGN_UP.equals(path)) {
+            // A new session, as Spring's own strategy opens: the flash lives in it, and the form we send back to
+            // carries a fresh token and a cookie the server knows, so the round trip is not repeated.
+            request.getSession(true);
             if (fromHere(request)) {
                 FlashMap kept = new FlashMap();
                 kept.put(KEPT, typedFields(request));
@@ -103,10 +106,19 @@ public final class StaleVisit implements InvalidSessionStrategy {
         }
         if (("GET".equals(method) || "HEAD".equals(method)) && publicPages.matches(request)
                 && !"/login".equals(path)) {
+            // The dead cookie is cleared rather than replaced by a session (verifica del server del taglio 10, F2):
+            // a page anybody may open needs none, and a new one each time meant that a thousand GET / with a
+            // thousand invented cookies kept a thousand sessions in memory for half an hour - on pages S-202 does
+            // not count. The request that follows comes without the cookie, so there is no loop; a page that
+            // wants a session for its form (registration) opens it then, under S-202.
+            SessionTerminator.FORGET_THE_SESSION.logout(request, response, null);
             String query = request.getQueryString();
             response.sendRedirect(context + path + (query == null ? "" : "?" + query));
             return;
         }
+        // The sign-in page draws its form with a token: the session it needs is opened here, as Spring's own
+        // strategy does, so that /login?expired does not arrive with the dead cookie and come straight back.
+        request.getSession(true);
         String signIn = context + "/login?expired";
         if (request.getHeader("HX-Request") != null) {
             response.setStatus(HttpServletResponse.SC_NO_CONTENT);

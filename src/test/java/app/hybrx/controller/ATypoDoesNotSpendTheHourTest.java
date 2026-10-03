@@ -12,6 +12,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.ui.ExtendedModelMap;
@@ -25,6 +26,9 @@ import app.hybrx.service.RegistrationService;
 import app.hybrx.service.UserService;
 import app.hybrx.util.ClientIpResolver;
 import app.hybrx.util.RateLimiter;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 
 /**
  * Tre errori di battitura non chiudono la registrazione di tutta la rete per un'ora (taglio 10, D4, 27/09).
@@ -58,7 +62,7 @@ class ATypoDoesNotSpendTheHourTest {
         when(users.createAccount(any(), any(), any(), any(), any(), any())).thenReturn(UUID.randomUUID());
 
         assertThat(send(form(GOOD, "un'altra frase lunga", adult()))).isEqualTo("registration.failed.password-mismatch");
-        assertThat(send(form(GOOD, GOOD, LocalDate.now().minusYears(15)))).isEqualTo("registration.failed.tooYoung");
+        assertThat(send(form(GOOD, GOOD, fifteen()))).isEqualTo("registration.failed.tooYoung");
         assertThat(send(form("password123", "password123", adult()))).isEqualTo("password.too-common");
 
         assertThat(send(form(GOOD, GOOD, adult()))).as("il quarto, quello giusto, passa").isNull();
@@ -91,6 +95,32 @@ class ATypoDoesNotSpendTheHourTest {
         assertThat(last).isEqualTo("registration.failed.rate-limited");
     }
 
+    /**
+     * Il tetto vale anche per il registro (verifica del server del taglio 10, F1). La riga SECURITY «below the
+     * minimum age» la scriveva {@code refusal}, che il controller chiama <b>prima</b> del secchio: oltre il
+     * ventesimo invio la pagina diceva «Troppi tentativi» e la riga si scriveva lo stesso - cento invii, cento
+     * righe, misurato - cioè una sessione con un gettone valido scriveva nel registro al ritmo delle sue
+     * richieste. La riga si scrive dove il rifiuto è contato: cento invii, venti righe.
+     */
+    @Test
+    @DisplayName("cento «troppo giovane» dalla stessa rete: venti righe nel registro, non cento")
+    void theLogHasTheCeilingToo() {
+        Logger security = (Logger) LoggerFactory.getLogger("SECURITY");
+        ListAppender<ILoggingEvent> lines = new ListAppender<>();
+        lines.start();
+        security.addAppender(lines);
+        try {
+            for (int i = 0; i < 100; i++) {
+                send(form(GOOD, GOOD, fifteen()));
+            }
+        } finally {
+            security.detachAppender(lines);
+        }
+        assertThat(lines.list.stream().map(ILoggingEvent::getFormattedMessage)
+                .filter(line -> line.contains("below the minimum age")))
+                .as("una riga per ogni rifiuto contato, e il tetto è venti").hasSize(20);
+    }
+
     /** The key the page reads, or null when the form went through to the login. */
     private String send(RegistrationForm form) {
         ExtendedModelMap model = new ExtendedModelMap();
@@ -113,6 +143,11 @@ class ATypoDoesNotSpendTheHourTest {
 
     private static LocalDate adult() {
         return LocalDate.of(1993, 4, 12);
+    }
+
+    /** Quindici anni sull'oggi del servizio, l'orologio che conta: non quello della macchina. */
+    private static LocalDate fifteen() {
+        return AthleteClockForTests.rome().serviceToday().minusYears(15);
     }
 
     private static ClientIpResolver sameNetwork() {

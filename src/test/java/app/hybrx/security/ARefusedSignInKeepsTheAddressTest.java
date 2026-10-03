@@ -96,12 +96,37 @@ class ARefusedSignInKeepsTheAddressTest {
     @DisplayName("anche dopo «troppi tentativi» l'indirizzo resta nel campo")
     void theThrottledPageKeepsTheAddressToo() throws Exception {
         String page = LayoutPages.render("auth/login", mvc().perform(MockMvcRequestBuilders.post("/login/throttled")
-                        .param("username", "giulia@example.com").param("password", "x").param("remember-me", "on"))
+                        .param("username", "giulia@example.com").param("password", "x").param("remember-me", "on")
+                        .with(fromTheFilter()))
                 .andReturn().getModelAndView().getModel(), false);
 
         assertThat(page).contains("Troppi tentativi");
         assertThat(field(page, "username")).contains("value=\"giulia@example.com\"");
         assertThat(field(page, "remember-me")).contains("checked");
+    }
+
+    /**
+     * Solo l'inoltro del filtro rimette l'indirizzo (verifica del server del taglio 10, F5). La pagina risponde a
+     * ogni richiesta, e {@code /login/throttled?username=…} aperto da un collegamento - che chiunque può
+     * preparare - mostrava «Troppi tentativi» con un indirizzo già scritto nel campo.
+     */
+    @Test
+    @DisplayName("«troppi tentativi» aperto a mano: il campo resta vuoto e la casella spenta")
+    void theThrottledPageOpenedByHandWritesNothing() throws Exception {
+        String page = LayoutPages.render("auth/login", mvc().perform(MockMvcRequestBuilders.get("/login/throttled")
+                        .param("username", "chiunque@example.com").param("remember-me", "on"))
+                .andReturn().getModelAndView().getModel(), false);
+
+        assertThat(field(page, "username")).doesNotContain("chiunque@example.com");
+        assertThat(field(page, "remember-me")).doesNotContain("checked");
+    }
+
+    /** La richiesta come la fa arrivare {@code LoginThrottleFilter}: lo stesso POST, inoltrato. */
+    private static org.springframework.test.web.servlet.request.RequestPostProcessor fromTheFilter() {
+        return request -> {
+            request.setDispatcherType(jakarta.servlet.DispatcherType.FORWARD);
+            return request;
+        };
     }
 
     private void refuse(MockHttpSession session, String email, String password, boolean remember)

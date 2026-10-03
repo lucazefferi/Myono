@@ -205,7 +205,7 @@ informativo senza vendor lock-in.
   e ogni altra strada che scrive la data (la configurazione guidata, il profilo). Corre
   **prima** della password e prima della verifica sull'email, perché chi non può
   iscriversi non deve poter dedurre dalla risposta se un indirizzo è già registrato. Il
-  campo della data porta come `max` la data più recente accettata.
+  `max` del campo della data è detto sotto, con la pagina **[v4.71]**.
 - **[v1.1]** La data di nascita non serve solo al limite: zone di frequenza cardiaca,
   fabbisogno calorico e punteggio di condizione fisica dipendono dall'età, e chiederla
   qui è ciò che fa funzionare la prima schermata dopo l'accesso.
@@ -231,8 +231,9 @@ informativo senza vendor lock-in.
   non all'accesso.
 - **[v4.71]** La pagina dice **prima dei campi** che Hybrx è in beta chiusa e che gli
   account si attivano a mano, con le parole che dice dopo l'invio: prima lo si leggeva
-  solo dopo. Il campo della data porta il `max` qui; la configurazione guidata, dove la
-  data sta in una piega, non ne porta, e i sedici anni li dice il server sotto il campo.
+  solo dopo. Il campo della data porta qui come `max` la data più recente accettata; la
+  configurazione guidata, dove la data sta in una piega, non ne porta, e i sedici anni li
+  dice il server sotto il campo.
 
   > **[v4.70] (2026-09-27)** Superata su «il controllo sta in `RegistrationService`»: la regola
   > dei sedici anni sta in `AccountAge`, con l'oggi del servizio, e la chiede anche
@@ -2135,7 +2136,18 @@ insider infrastrutturale.
   > `HX-Redirect`, e `/api/**` risponde 401 con `{"code":"SESSION"}`. Rispondeva 200 con la frase inglese di
   > Spring, e sull'API era un esito positivo per una richiesta che non aveva fatto niente
   > (`SecurityConfig.expiredSession`, `WebSecurityIT`). La sessione *non valida* (un cookie di una sessione che
-  > il server non ha più) è un'altra porta, `invalidSessionUrl`.
+  > il server non ha più) è un'altra porta, ~~`invalidSessionUrl`~~ `StaleVisit` (vedi la nota sotto).
+- Un cookie di una sessione che il server non ha più (un rilascio, la mezz'ora passata), e un modulo con il
+  gettone di quella sessione, hanno una risposta sola, `StaleVisit`: un `POST /register` torna a
+  `/register?scaduta` con quello che era scritto (RF-01); un `GET` di una pagina pubblica torna a sé stessa con
+  la sua query, **cancellando il cookie e senza aprire una sessione**; tutto il resto va a `/login?expired`
+  (una richiesta htmx con `HX-Redirect`), con una sessione nuova per il gettone della pagina d'accesso.
+  > **[v4.72] (2026-10-02)** Sostituisce «la sessione non valida è `invalidSessionUrl`», che dal taglio 10 non
+  > è più vero: `invalidSessionStrategy(StaleVisit)`, che è anche il ramo anonimo del gestore degli accessi
+  > negati, perché un gettone mancante arriva alla strategia e non al gestore (RF-02, **[v4.70]**). E la pagina
+  > pubblica: fino al 02/10 la risposta apriva una sessione nuova a ogni richiesta, anche per `/` e le risorse,
+  > e mille cookie inventati erano mille sessioni in memoria per mezz'ora (verifica del server del taglio 10,
+  > F2; scan S-238).
 - Nessun dato di business in sessione: solo il principal.
 
 ## 7.4 CSRF
@@ -2826,7 +2838,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/` | landing | Vetrina pubblica: cosa fa il prodotto, i piani, le due porte | pubblico |
 | **[v1.1]** `/privacy-policy` | legal/privacy | Informativa, collegata da dove si dà il consenso | pubblico |
 | `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua. **[v4.70]** `/login?suspended`; `/register?scaduta` (il modulo scaduto torna com'era scritto); da anonimi il piè di pagina porta all'informativa | pubblico |
-| **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: corpo, discipline, obiettivi, foto, prima scheda. **[v4.70]** I numeri con la virgola, e il server che guarda la forma (i campi che si possono nascondere senza vincoli del browser); ogni passo scrive solo i suoi campi; le note che non si salvano tornano nella casella (PRG) **[v4.71]** Le barre in quattro stati (fatta, saltata, questa, da fare); il benvenuto nomina solo i passi che l'atleta farà; alla fine ogni uscita - la settimana proposta, il profilo, la home - chiude la configurazione (`POST /welcome/close` con `to` fra `/dashboard`, `/planned`, `/profile`) | USER |
+| **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: ~~corpo, discipline, obiettivi, foto, prima scheda~~ **[v4.72]** corpo, misure, discipline, obiettivi, la scheda della palestra (a chi alza pesi), la settimana proposta (dove c'è un modello), le note, la foto, la sincronizzazione. **[v4.70]** I numeri con la virgola, e il server che guarda la forma (i campi che si possono nascondere senza vincoli del browser); ogni passo scrive solo i suoi campi; le note che non si salvano tornano nella casella (PRG) **[v4.71]** Le barre in quattro stati (fatta, saltata, questa, da fare); il benvenuto nomina solo i passi che l'atleta farà; alla fine ogni uscita - la settimana proposta, il profilo, la home - chiude la configurazione (`POST /welcome/close` con `to` fra `/dashboard`, `/planned`, `/profile`) | USER |
 | `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), **[v4.44]** il monitor del cibo, **[v4.48]** con il pasto nella piega in fondo alle cifre (`?pasto` apre la piega), sette giorni, volume, note | USER |
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |

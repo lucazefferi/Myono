@@ -212,7 +212,7 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .contains("value=\"Giulia Rossi\"")
                 .contains("value=\"" + email + "\"")
                 .contains("value=\"1990-01-01\"")
-                .containsPattern("value=\"volt\"[^>]*checked|checked[^>]*value=\"volt\"")
+                .containsPattern("value=\"atomic\"[^>]*checked|checked[^>]*value=\"atomic\"")
                 .as("mai la password: nessun campo password con un valore")
                 .doesNotContain("correct horse battery")
                 .as("e mai i consensi: una spunta rimessa dopo un rifiuto di sicurezza non è di questo invio")
@@ -281,6 +281,28 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .andExpect(redirectedUrl("/privacy-policy"));
     }
 
+    /**
+     * E senza aprire una sessione (verifica del server del taglio 10, F2): la risposta apriva una sessione nuova a
+     * ogni richiesta, quindi mille {@code GET /} con mille cookie inventati erano mille sessioni in memoria per
+     * mezz'ora, su pagine che il limite di S-202 non conta. Ora il cookie morto si cancella, e la richiesta dopo -
+     * senza cookie - è la pagina, non un altro giro.
+     */
+    @Test
+    @DisplayName("una pagina pubblica con un cookie morto: il cookie si cancella, nessuna sessione, poi la pagina")
+    void aDeadCookieOnAPublicPageOpensNoSession() throws Exception {
+        for (String page : new String[] {"/", "/register", "/css/app.css"}) {
+            var answer = mockMvc.perform(get(page).with(deadSession()))
+                    .andExpect(redirectedUrl(page))
+                    .andReturn();
+            assertThat(answer.getRequest().getSession(false)).as("nessuna sessione per " + page).isNull();
+            var cleared = answer.getResponse().getCookie("JSESSIONID");
+            assertThat(cleared).as("il cookie morto si cancella su " + page).isNotNull();
+            assertThat(cleared.getMaxAge()).isZero();
+            assertThat(cleared.getPath()).isEqualTo("/");
+        }
+        mockMvc.perform(get("/")).andExpect(status().isOk());
+    }
+
     /** L'accesso resta com'era: un modulo di accesso scaduto è davvero una sessione scaduta. */
     @Test
     @DisplayName("un accesso senza sessione va ancora a /login?expired, e una pagina protetta anche")
@@ -301,7 +323,10 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .param("confirmPassword", "correct horse battery")
                 .param("displayName", "Giulia Rossi")
                 .param("birthDate", ADULT_BIRTH_DATE)
-                .param("preferredAccent", "volt")
+                // Un colore che c'è e non è quello predefinito: «volt» se n'è andato con le tavolozze di main, e
+                // un id sconosciuto non si tiene, e la pagina segna il rosa predefinito: il colore non tornava, e la
+                // prova era rossa dopo il rebase per un nome, non per un difetto.
+                .param("preferredAccent", "atomic")
                 .param("privacyAccepted", "true")
                 .param("healthConsent", "true");
     }
