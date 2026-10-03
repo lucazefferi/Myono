@@ -2179,11 +2179,17 @@ piano e le cinque aggiunte dalla critica della pagina. Tutte di **Luca**, salvo 
 - **T10-D18, chi è già dentro e apre `/login`** vede la pagina di accesso invece della home: non in questo taglio. *Se
   non si fa:* un accesso in più, senza danno.
 - **T10-D19, `?error` resta nell'indirizzo**, e ricaricando si rilegge l'avviso. *Se non si fa:* nessuna differenza.
-- **T10-D20, le note oltre la decima** tornano nella casella con la frase del tetto (**Davide** per il numero, Luca). *Se
+- **T10-D20, le note oltre la decima** tornano nella casella con la frase del tetto (**Davide** per il numero, Luca); dal 02/10 la frase dice di riprovare tra un minuto (Luca: *«riprova tra un minuto»*, D-2 delle verifiche). *Se
   non si fa:* resta.
 - **T10-D21, «Nel tuo profilo» chiude la configurazione** come ogni uscita della fine (era un collegamento che la
   lasciava aperta). *Se non si fa:* resta così; tornare indietro sarebbe riaprire il difetto.
 - **T10-D22, «Esci» durante la configurazione**: sopra, nei difetti.
+
+**Dopo le verifiche dell'ingresso (02/10)** chiuse con le parole di Luca: D-2 (*«riprova tra un minuto»*), D-3 (*«1 si»*:
+marchio e profilo chiudono la fine), D-8 (*«scrivi solo "qualche domanda"»*), D-10 (*«fai passare anche il tema»*: già
+vero, il tema segue la tavolozza dal 29/09). Resta in lista:
+- **Il `summary` «Tavolozza dei colori» della barra senza script è 34×44**, sotto i 44 della casa: è di tutta l'app.
+  *Se non si fa:* senza script il colore si sceglie con un bersaglio un po' stretto.
 - **T10-D23, le tessere delle discipline in una colonna**, con la carta sotto la tessera scelta (il mock: 3+2 con le
   carte dopo). *Se non si fa:* resta la colonna; il 3+2 chiede un ordine a schermo diverso da quello della tastiera.
 - **T10-D24, «Analizza» accanto alla sua casella**, con un «Avanti» invisibile primo nel modulo (per Invio). *Se non si

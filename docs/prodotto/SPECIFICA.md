@@ -206,6 +206,11 @@ informativo senza vendor lock-in.
   **prima** della password e prima della verifica sull'email, perché chi non può
   iscriversi non deve poter dedurre dalla risposta se un indirizzo è già registrato. Il
   `max` del campo della data è detto sotto, con la pagina **[v4.71]**.
+
+  > **[v4.73] (2026-10-02)** Nella configurazione guidata la data di nascita sta in una piega, e
+  > un `type="date"` lì dentro fermava «Avanti» senza dire niente: è un campo di testo
+  > (gg/mm/aaaa, o l'ISO), letto e controllato dal server, che dice sotto il campo cosa non va.
+  > Sulla registrazione resta `type="date"` con il `max`, e la data vuota dice che serve.
 - **[v1.1]** La data di nascita non serve solo al limite: zone di frequenza cardiaca,
   fabbisogno calorico e punteggio di condizione fisica dipendono dall'età, e chiederla
   qui è ciò che fa funzionare la prima schermata dopo l'accesso.
@@ -2838,7 +2843,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/` | landing | Vetrina pubblica: cosa fa il prodotto, i piani, le due porte | pubblico |
 | **[v1.1]** `/privacy-policy` | legal/privacy | Informativa, collegata da dove si dà il consenso | pubblico |
 | `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua. **[v4.70]** `/login?suspended`; `/register?scaduta` (il modulo scaduto torna com'era scritto); da anonimi il piè di pagina porta all'informativa | pubblico |
-| **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: ~~corpo, discipline, obiettivi, foto, prima scheda~~ **[v4.72]** corpo, misure, discipline, obiettivi, la scheda della palestra (a chi alza pesi), la settimana proposta (dove c'è un modello), le note, la foto, la sincronizzazione. **[v4.70]** I numeri con la virgola, e il server che guarda la forma (i campi che si possono nascondere senza vincoli del browser); ogni passo scrive solo i suoi campi; le note che non si salvano tornano nella casella (PRG) **[v4.71]** Le barre in quattro stati (fatta, saltata, questa, da fare); il benvenuto nomina solo i passi che l'atleta farà; alla fine ogni uscita - la settimana proposta, il profilo, la home - chiude la configurazione (`POST /welcome/close` con `to` fra `/dashboard`, `/planned`, `/profile`) | USER |
+| **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: ~~corpo, discipline, obiettivi, foto, prima scheda~~ **[v4.72]** corpo, misure, discipline, obiettivi, la scheda della palestra (a chi alza pesi), la settimana proposta (dove c'è un modello), le note, la foto, la sincronizzazione. **[v4.70]** I numeri con la virgola, e il server che guarda la forma (i campi che si possono nascondere senza vincoli del browser); ogni passo scrive solo i suoi campi; le note che non si salvano tornano nella casella (PRG) **[v4.71]** Le barre in quattro stati (fatta, saltata, questa, da fare); il benvenuto nomina solo i passi che l'atleta farà; alla fine ogni uscita - la settimana proposta, il profilo, la home - chiude la configurazione (`POST /welcome/close` con `to` fra `/dashboard`, `/planned`, `/profile`) **[v4.73]** e `/goals`, e sulla fine anche il marchio e il profilo della barra in alto chiudono; la data di nascita nella piega del nome è un campo di testo (gg/mm/aaaa) | USER |
 | `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), **[v4.44]** il monitor del cibo, **[v4.48]** con il pasto nella piega in fondo alle cifre (`?pasto` apre la piega), sette giorni, volume, note | USER |
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |

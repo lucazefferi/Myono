@@ -527,7 +527,7 @@ del modulo (ora il primo è «Avanti»); un doppio tocco su «Analizza» o su «
 partono una volta, con lo script); e una pagina delle note resa dopo un salvataggio parziale, ricaricata, salvava e
 ripagava le righe già salvate (ora un redirect). Il tetto delle dieci righe di una schermata e i dieci al minuto del
 limitatore si incontrano: una settimana chiesta nel minuto prima lascia posto a nove righe, e la decima torna nella
-casella con «Una alla volta». Senza script il doppio tocco resta (DA-FARE §23, con la proposta di una guardia sulle
+casella con «Una alla volta»; l'undicesima riga di una schermata torna nella casella con «Riprova tra un minuto» (dal 02/10: prima diceva di premere di nuovo «Avanti», che nello stesso minuto incontrava il limite). Senza script il doppio tocco resta (DA-FARE §23, con la proposta di una guardia sulle
 note doppie). **E la settimana**: con una settimana già proposta il comando pieno del passo è «Avanti», che non chiede
 niente; «Chiedine un'altra» resta, secondario, e costa un'interazione come sulla pagina del piano (T10-D15). Il
 benvenuto promette la settimana solo dove il passo c'è, cioè dove il modello è configurato.

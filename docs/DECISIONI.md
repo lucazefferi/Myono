@@ -23709,6 +23709,39 @@ server conta i byte; il doppio tocco senza script; la guardia nel server per le 
 critica del server E17); un `POST` senza cookie che apre una sessione, e da un altro sito può chiudere quella
 dell'atleta (S-238 dello scan, da verificare in un browser, critica del server E5); i valori ×10 già salvati.
 
+**Dopo le verifiche** (02/10). Quattro verifiche indipendenti - il server, le regole della casa, il browser, le prove con
+le mutazioni - si accolgono tutte; prima il ramo è stato ribasato sopra `main` (Luca: *«Prima fai un rebase partendo da
+main»*), che nel frattempo aveva cinque tavolozze solo scure. Dal lato del server:
+- **Il registro aveva meno tetto della pagina** (F1): la riga `SECURITY` del rifiuto per età si scriveva prima del secchio
+  dei rifiuti, quindi cento invii erano cento righe mentre `OPERAZIONI.md` diceva venti l'ora. La scrive
+  `RegistrationService.recordRefusal`, che il controller chiama solo dopo che il secchio lascia passare: cento invii,
+  venti righe (`ATypoDoesNotSpendTheHourTest`, con un `ListAppender`). La proprietà del tetto sta in
+  `application.properties` con gli altri limiti (F6), senza una variabile sua.
+- **Una spunta scritta a mano saltava il controllo delle sedute** (F4): `readTheNumbers` la leggeva dal testo, e solo
+  «true» contava; ora la legge dal `GoalsForm` come il binder (`on`, `1`, `yes`), e le sedute non si salvano vuote.
+- **La pagina del limite rimetteva l'indirizzo da qualunque link** (F5): `/login/throttled?username=` riempie il campo
+  solo quando è l'inoltro del filtro (`DispatcherType.FORWARD`).
+- **Un cookie inventato apriva una sessione a ogni richiesta** (F2): su una pagina pubblica `StaleVisit` ora lo cancella
+  (`Max-Age=0`) invece di aprire una sessione; l'accesso e la registrazione scaduta la aprono ancora, perché servono al
+  flash. S-238 è corretta **in parte**: restano i `POST` (DA-FARE §23).
+- **La regola di «saltato» sta in un posto solo** (`OnboardingService.StepState.on`): la copia delle prove la chiede invece
+  di ricopiarla, e una mutazione della regola ora è rossa (O6).
+- **Le 28 mutazioni che restavano verdi hanno una prova**, ognuna vista rossa con la sua mutazione: `StaleVisit` (V1-V7,
+  anche il tetto del flash), l'ingresso (A1-A6, R1, O1, O2, `TheEntranceHoldsItsRulesTest`), la frase sotto il campo
+  (O5, O7), il campo senza nome (U1), e **ogni `GET` mappato rimanda all'accesso da anonimi** salvo le pagine
+  dichiarate (S9, `WebSecurityIT.everyPageOffTheListAsksForTheSignIn`). Le prove dei sedici anni contano con l'oggi di
+  Roma del servizio: con `LocalDate.now()` erano rosse fra la mezzanotte di Roma e quella UTC, ed è successo il 02/10.
+- **Codice morto tolto**: `latestBirthDate` della configurazione, `AuthenticationView.enabled()`, il costruttore di
+  `CurrentUserPrincipal` con il booleano. E i due commenti di `OnboardingService` sull'uscita a metà, che questa
+  sezione dava già per corretti, ora lo sono.
+- **La data nella piega del nome è un campo di testo** («gg/mm/aaaa»): un `type="date"` dentro una piega chiusa fermava
+  «Avanti» senza dire niente, con lo script e senza (`badInput` non arriva al server). `ProfileController.readDate`
+  legge l'ISO e giorno/mese/anno con `/`, `.` o `-` e rifiuta le date impossibili; la frase `profile.error.date` è
+  riscritta. **E la data vuota della registrazione dice che serve**, non «almeno 16 anni»: due attributi, uno per
+  `valueMissing` e uno per il `max`.
+- **Il tema scelto prima di registrarsi** (D-10, Luca: *«fai passare anche il tema»*): chiuso senza codice. Dal 29/09 il
+  tema segue la tavolozza, e la tavolozza scelta prima arriva nell'account (`ThePaletteChosenBeforeSigningUpIsKeptTest`).
+
 ## 2026-09-27 (6) — L'ingresso è le pagine 40-43, 50 e 51 del mock: l'accesso e la registrazione senza tessera, la beta chiusa detta prima, la configurazione con il conto e le barre in quattro stati, le discipline come tessere, ogni uscita della fine che chiude
 
 Il secondo passo del taglio 10, dopo i difetti della (5), con il metodo completo. Vince la richiesta scritta di Luca o
@@ -23790,6 +23823,34 @@ spostate e non cancellate quelle che guardavano il markup di prima (`BrandLookTe
 **Nuovi del mock, non portati** (DA-FARE §23): la seconda schermata del corpo, − e + su peso, altezza e km, le sedute a
 pastiglie 1-7, il livello dietro a un foglio, l'interruttore di «Mantieni l'accesso», i valori di ogni passo nella fine
 (le schede per nome, la prima nota), «Indietro» e «Avanti» fermi in fondo.
+
+**Dopo le verifiche** (02/10), dal lato delle pagine, con le risposte di Luca:
+- **«il minimo è {0} kg»** nel rifiuto del peso target della configurazione (D-1, c'era da prima del 10): il controller
+  passa `minimumSafeWeightKg`, come `/goals` (`TheSetupSaysTheSafeWeightTest`).
+- **L'undicesima nota diceva «premi di nuovo Avanti»** (D-2), e Avanti nello stesso minuto incontrava il limite dei dieci:
+  ora dice di riprovare tra un minuto (Luca: *«riprova tra un minuto»*; il limite resta).
+- **Sulla fine il marchio e il profilo della barra in alto uscivano senza chiudere** (D-3, Luca: *«1 si»*): sono bottoni
+  del modulo che chiude, come le altre uscite; «Nel tuo profilo» diventa «Dal profilo e dagli obiettivi», e `/goals`
+  entra fra le uscite (`EveryExitOfTheLastScreenClosesTest`).
+- **I consensi prendevano il dito su 20 punti** (D-4): l'etichetta è la riga intera, alta 44, e la casella le sta sopra.
+  La prima correzione, uno pseudo-elemento dell'etichetta, era verde alla cascata e rotta col dito vero: il tocco andava
+  al contenitore e la casella non si spuntava (la trappola è in `src/main/resources/CLAUDE.md`). **Le righe degli
+  obiettivi** della configurazione sono a 44 sotto `.onboarding`, e `/goals` resta com'era (D-5).
+- **«Senza misure c'è il BMI» a chi ne aveva date alcune** (D-6): la fine dice «Ne hai scritte alcune» e le elenca, e la
+  barra non è «saltata». **Il rifiuto delle sedute era detto due volte** (D-7): una, sotto il campo, con la disciplina.
+- **Il benvenuto contava le domande** (D-8, Luca: *«scrivi solo "qualche domanda" anziché il numero preciso»*): dice
+  «qualche domanda»; i «Passo N di …» restano.
+- **La lingua in uso si premeva** (D-9): è testo (`aria-current`), e su `/login` il piè di pagina non ripete EN/IT; la
+  frase qui sopra, «detta e non premibile», ora è vera.
+- **Il riquadro delle discipline** è una `.card` come le altre; **la nota della beta** resta piatta, come un avviso, e il
+  perché è nel commento del foglio di stile.
+- **Le prove del foglio di stile e dello script** (C1-C4, J1-J3): le catene dei bottoni dell'ingresso con lo spessore di
+  oggi su `main`, la cascata della tessera da 64, la guardia su tutte le regole del taglio, le scansioni dello script
+  strette al gestore. Nel browser (360 e 390, con e senza script, una sola registrazione su un database usa e getta):
+  nessuno scorrimento orizzontale, tutti i bersagli a 44 o più, ognuna delle quattro uscite della fine chiude.
+
+**Non fatto**: il `summary` «Tavolozza dei colori» della barra senza script è 34×44 - è di tutta l'app, non del taglio
+(DA-FARE §23).
 
 ## 2026-09-27 (7) — I bottoni sono metallo bombato con il bordo tagliato e sei pixel, i riquadri tessere di mosaico piatte da quattro
 
