@@ -1483,7 +1483,8 @@ and two UPDATEs over `users`, seconds; cannot be undone row by row. Nothing to d
 **«Memorizza per prossime sedute» (2026-09-29, V125).** Two boolean columns with a constant default: `workout_exercise_notes.keep_in_plan`
 and `workout_set_logs.added_during_session`. Metadata only on PostgreSQL 16, no table rewrite, seconds. Nothing to do on Railway. The
 end-of-workout question «Li tieni nella scheda?» is gone, and with it every read of `workout_sessions.adoption_answered`: the column stays
-(the old container still maps it during the deploy) and can be dropped by a later migration, once this one is in production.
+(the old container still maps it during the deploy) and can be dropped by a later migration, once this one is in production. *(Dropped by
+V127, 03/10, below.)*
 
 **«Stile di vita e orari» (2026-09-30, V126).** Two new tables, empty at deploy: `athlete_lifestyle` (one row per athlete who saves the
 page: the mode and the typical week) and `athlete_lifestyle_weeks` (one row per week with saved hours, each with its own grid; rows
@@ -1491,6 +1492,14 @@ written on 30/09 before the evening change may have no grid, and then read as th
 disciplines. Growth: at most 53 rows per athlete a year. Creating two empty tables takes milliseconds; nothing to do on Railway. The old
 container ignores them during the deploy. Both are in `scripts/export-athlete.sql` since 02/10: until then an access request
 would have left them out (`AnAthletesDataLeavesWholeIT` was red on `main` from the V126 commit).
+
+**`workout_sessions.adoption_answered` goes (2026-10-03, V127).** The second half of V125: a `DROP COLUMN`, which on PostgreSQL removes
+the column from the catalogue without rewriting the table - an instant, under the table lock that `lock_timeout = '5s'` bounds. **It
+needs V125 in production first**, because a container older than V125 still maps the column and would fail on its first read of
+`workout_sessions` once it is gone; V125 has been on `main` since 29/09 and V126 shipped after it. To be sure before deploying:
+`SELECT version FROM flyway_schema_history WHERE version = '125' AND success;` must return a row. Nothing to do on Railway otherwise, and
+it cannot be undone (the column only ever said whether a question that no longer exists had been answered). The athlete export reads
+the whole row and follows by itself. `users.preferred_theme` does not go yet: two releases, `docs/lavoro/DA-FARE.md` §24.
 
 **The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
 the plugin manifest, and Health Connect never grants a permission an app does not declare, so every

@@ -26394,3 +26394,15 @@ sotto un prefisso unito con `+`, e il profilo scrive `'field.' + ${... ? 'waist'
 `field.bmi` e `field.measurements`, su nessuna pagina da tempo, restavano. Ora un prefisso unito a una scelta fra
 parole scritte vale solo per quelle parole; vista rossa con le due chiavi ancora nei pacchetti, verde dopo averle tolte
 da tutti e due.
+
+**Una colonna (S-267, in parte).** `workout_sessions.adoption_answered` (V45) diceva se la domanda di fine seduta
+«Li tieni nella scheda?» aveva avuto risposta; la domanda non c'è più dal 29/09 (V125), l'entità non la mappa da
+allora, e nessuna query - nemmeno in SQL nativo - né indice, vincolo o vista la nomina (cercato nelle migrazioni, nel
+codice, negli script e nel catalogo vero del giro 10). V125 l'aveva lasciata un rilascio, per il container vecchio
+durante il deploy; ora la toglie V127, provata applicando le 127 migrazioni su PostgreSQL. `OPERAZIONI.md` dice come
+controllare che V125 sia in produzione prima del deploy.
+
+*Non fatto, e perché*: `users.preferred_theme` aspetta due rilasci (sopra, e `docs/lavoro/DA-FARE.md` §24). Le
+colonne scritte e mai lette di S-139 - i totali di `diet_plans`, i token di `chat_messages`,
+`macro_cycles.target_time_seconds`, `users.intake_updated_at` - e `athlete_records.note` restano: sono decisioni di
+Luca, aperte dal 24/09, e cancellano dati che non si riprendono.
