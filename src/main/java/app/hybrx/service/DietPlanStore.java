@@ -63,7 +63,7 @@ public class DietPlanStore {
             } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
                 // A row written by an older shape of this record. Better an empty page with the
                 // button on it than a stack trace over somebody's breakfast.
-                log.warn("Stored diet plan for user {} could not be read: {}", userId, e.toString());
+                log.warn("Stored diet plan for user {} could not be read: {}", userId, e.getClass().getSimpleName());
                 return null;
             }
         }).orElse(null);
@@ -140,7 +140,7 @@ public class DietPlanStore {
         try {
             current = json.readValue(stored.getPlanJson(), WrittenDiet.class);
         } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException unreadable) {
-            log.warn("Stored diet plan for user {} could not be edited: {}", userId, unreadable.toString());
+            log.warn("Stored diet plan for user {} could not be edited: {}", userId, unreadable.getClass().getSimpleName());
             return EDIT_ERROR;
         }
         if (current.meals() == null || current.meals().isEmpty()) {

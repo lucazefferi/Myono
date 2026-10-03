@@ -26402,3 +26402,26 @@ con `-XX:+PrintFlagsFinal` risultano tutte `{command line}`, heap 1536 MiB, e ne
 **Cosa non si fa.** L'immagine non l'ho costruita qui (le immagini di base non sono in cache e la costruzione le
 scaricherebbe): la prova del primo deploy è la riga d'avvio senza «Picked up» e la memoria che resta sotto 1,5 GB di
 heap, da guardare nel registro di Railway.
+
+### Una risposta del modello che non è JSON non lascia una parola nel log (S-250)
+
+**Cosa non andava.** Quando il modello risponde in prosa, o la risposta arriva tagliata, sette superfici scrivevano
+`e.toString()` dell'eccezione di Jackson: la sorgente è già oscurata, ma il messaggio cita il gettone che non legge -
+`{"kcal": diabete-tipo-2}` dà *«Unrecognized token 'diabete'»*, *«Pressione alta, prende il Ramipril…»* dà
+*«Unrecognized token 'Pressione'»*. Una parola, ma della salute dell'atleta, in un registro che non è il posto dei suoi
+dati.
+
+**Cosa fa adesso.** Nel log la superficie (la frase la dice) e la classe dell'eccezione, mai il testo: la scansione
+della programmazione, la proposta della settimana, la scheda della palestra, la stima del pasto, la scheda alimentare
+(letta dal modello e riletta dal database, due punti), il lettore degli obiettivi, e la lettura delle foto (a `debug`,
+spento in produzione, ma la stessa forma). Nove righe.
+
+**Le prove.** `AModelReplyIsNeverQuotedInTheLogTest`: con un `ListAppender` su `DietPlanJson`, le due risposte dello
+scan lasciano «Diet plan reply … JsonParseException» e nessuna delle parole; e una prova di struttura che guarda ogni
+`catch` il cui `try` legge con Jackson (`readTree`, `readValue`, `treeToValue`, `convertValue`) e rifiuta `toString`,
+`getMessage`, `getOriginalMessage`, `valueOf` o l'eccezione passata al logger - con la prova del suo pattern accanto, e
+l'elenco dei file dello scan che deve vedere. Viste rosse tutte e due sul codice di prima (le nove righe).
+
+**Cosa non si fa.** I `catch` larghi intorno a una chiamata intera al modello (`… failed for user {}: {}`) scrivono
+ancora `e.toString()`: lì l'eccezione è del fornitore o del client, non una lettura della risposta, e la regola della
+prova non li tocca.

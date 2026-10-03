@@ -1172,7 +1172,7 @@ public class PlanProposalService {
 
         } catch (Exception notJson) {
             // The model answered in prose, or the reply was cut short by the token ceiling.
-            log.info("Training plan reply was not usable JSON: {}", notJson.toString());
+            log.info("Training plan reply was not usable JSON: {}", notJson.getClass().getSimpleName());
             return null;
         }
     }

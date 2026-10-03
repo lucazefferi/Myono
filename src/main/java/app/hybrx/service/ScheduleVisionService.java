@@ -240,7 +240,7 @@ public class ScheduleVisionService {
             return GymExercisesJson.read(root.path("exercises"));
         } catch (Exception e) {
             // Not JSON at all - the model answered in prose, or the reply was cut short.
-            log.info("Schedule scan reply was not usable JSON: {}", e.toString());
+            log.info("Schedule scan reply was not usable JSON: {}", e.getClass().getSimpleName());
             return List.of();
         }
     }

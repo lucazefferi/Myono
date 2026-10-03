@@ -441,7 +441,7 @@ public class GymPlanWriter {
                         summary(node.path("summary")), exercises));
             }
         } catch (Exception notJson) {
-            log.info("The written schedule was not usable JSON: {}", notJson.toString());
+            log.info("The written schedule was not usable JSON: {}", notJson.getClass().getSimpleName());
             return List.of();
         }
         return days;

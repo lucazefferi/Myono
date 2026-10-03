@@ -55,7 +55,9 @@ final class DietPlanJson {
                     text(root.path("notes"), WrittenDiet.MAX_NOTE),
                     null);
         } catch (Exception e) {
-            log.info("Diet plan reply was not usable JSON: {}", e.toString());
+            // The class, never the text: Jackson's message quotes the token it could not read -
+            // «Unrecognized token 'diabete'» - and that word is the athlete's (scan S-250).
+            log.info("Diet plan reply was not usable JSON: {}", e.getClass().getSimpleName());
             return empty();
         }
     }

@@ -280,6 +280,10 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
   diventa un bottone: quella passa dal controllo (S-127). La prova guarda ogni chiamata al modello,
   non il file (S-128).
 - Ogni rifiuto è nel log e nel contatore `ai.output.withheld`, per superficie e motivo.
+- **Una risposta che non è JSON non si cita nel log** (03/10, S-250): il messaggio di Jackson porta la parola che
+  non legge - *«Unrecognized token 'diabete'»* - e quella parola è dell'atleta. Nel log la superficie e la classe
+  dell'eccezione, mai il testo; `AModelReplyIsNeverQuotedInTheLogTest` guarda ogni `catch` di una lettura di
+  Jackson.
 - **Le prove.** Oltre ai file del corpus, `coach-topic/cases.txt` tiene i casi dei giri dello scan,
   per superficie, scritti da chi non vedeva il codice (344 al 25/09). **Quanto regge:** un banco nuovo
   scritto da zero ha trovato 35 casi sbagliati su 169 sul controllo appena corretto per il banco

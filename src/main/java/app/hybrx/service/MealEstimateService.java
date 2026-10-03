@@ -339,7 +339,7 @@ public class MealEstimateService {
                     null);
         } catch (Exception e) {
             // Not JSON at all — the model answered in prose, or the reply was cut short.
-            log.info("Meal estimate reply was not usable JSON: {}", e.toString());
+            log.info("Meal estimate reply was not usable JSON: {}", e.getClass().getSimpleName());
             return MealEstimate.unavailable("nutrition.error.notReadable");
         }
     }
