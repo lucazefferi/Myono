@@ -17568,6 +17568,16 @@ h2.home-section-title {
 .home-section > .next-workout,
 .home-section > .condition-card { margin-inline: 0; }
 .home-section > :last-child { margin-bottom: 0; }
+/* I titoli fra le carte (Luca, 03/10, dal mock del 22/09: «Allenamento di oggi», «Le tue statistiche»): fuori dalle carte,
+   bianchi e grandi quanto il titolo di una carta, con piu' aria sopra che sotto, cosi' stanno con le carte che vengono dopo. */
+h2.home-heading {
+  margin: 26px 6px 10px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
 
 /* ---------- «Stile di vita e orari» (30/09, docs/lavoro/DA-FARE.md §26) ----------
 

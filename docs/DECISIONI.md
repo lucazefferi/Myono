@@ -400,6 +400,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (11) — La foto delle carte cambia una volta al giorno
 - 2026-10-03 (12) — La sfumatura comincia nello stesso punto in tutte le carte
 - 2026-10-03 (13) — Lo sfondo che manca si genera, e la sfumatura è più lunga e curva
+- 2026-10-03 (14) — Titoli bianchi fra le carte della home
 
 ### Mobile e integrazioni
 
@@ -26424,4 +26425,27 @@ chiamata. Il riflesso sfocato, nel 30-75% già scuro, non si distingue.
 
 Le stesse regole valgono per tutte e quattordici le foto. Le sei senza originale sono rifatte dalla versione in
 produzione, così la sfumatura non si somma a quella del giro prima.
+
+## 2026-10-03 (14) — Titoli bianchi fra le carte della home
+
+Luca, con il mock del 22/09 («Allenamento di oggi», «Le tue statistiche») e tre righe rosse sulla home: *«Separa le card
+qua con testo bianco come in esempio "in programma" "alimentazione" "piano di allenamento"»*.
+
+**Prima** le carte di oggi, il cibo e la settimana si susseguivano senza niente in mezzo. Solo la carta della settimana
+aveva un nome, l'occhiello rosa «Programma» dentro.
+
+**Ora** ci sono tre titoli, fuori dalle carte, bianchi e grandi quanto il titolo di una carta (`h2.home-heading`):
+- **«In programma»** sopra la carta della gara e le sedute, solo quando ce n'è una da mostrare;
+- **«Alimentazione»** sopra il cibo;
+- **«Piano di allenamento»** sopra la carta della settimana.
+
+L'occhiello «Programma» è tolto: due nomi per la stessa carta, uno sopra l'altro, erano uno di troppo. La carta resta
+nominata per i lettori di schermo dal titolo fuori (`aria-labelledby`).
+
+**Non toccati**: «Oggi» e «Allenamenti» tengono il loro occhiello dentro la carta. Luca non li ha segnati. Se il titolo
+fuori deve valere per tutte le sezioni, è un passo a parte.
+
+Le righe rosse non stavano tutte dove il titolo ha senso: una stava fra la carta delle calorie e i macro, dentro al cibo.
+Il titolo «Alimentazione» sta sopra il cibo intero.
+`TheHomeHasHeadingsBetweenItsCardsTest` rende la home e controlla i tre titoli, il loro ordine e l'occhiello tolto.
 

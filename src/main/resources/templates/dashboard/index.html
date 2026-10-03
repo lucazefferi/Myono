@@ -151,6 +151,12 @@
     <!--/* «In programma · oggi» e gli altri giorni: una carta a se' (Luca, 29/09), dal 30/09 subito sotto «Oggi» - e' l'azione del
          giorno, si tocca per partire (vedi l'ordine, sotto).
          I radio e i riquadri stanno insieme qui; le colonne che li aprono, nella carta sopra, si legano per id. */-->
+    <!--/* I TITOLI FRA LE CARTE (Luca, 03/10: «Separa le card qua con testo bianco come in esempio "in programma"
+         "alimentazione" "piano di allenamento"», dal mock del 22/09 con «Allenamento di oggi» e «Le tue statistiche»):
+         fuori dalle carte, bianchi, e dicono di che cosa sono le carte sotto. Il titolo delle sedute solo quando ce n'e'
+         una da mostrare. */-->
+    <h2 class="home-heading" th:if="${raceCard != null or weekPlans != null}"
+        th:text="#{home.heading.planned}">In programma</h2>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: plans}"></th:block>
     <!--/*
@@ -172,9 +178,12 @@
       «+ Registra un pasto» in fondo alla carta delle cifre, come prima del taglio («Registra un pasto deve
       rimanere in home col monitor come era prima», Luca, 27/09): sulla home non c'e' il foglio del pasto.
     */-->
+    <h2 class="home-heading" th:text="#{home.heading.food}">Alimentazione</h2>
     <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
+    <!--/* Il titolo fuori dalla carta prende il posto dell'occhiello «Programma» che c'era dentro: due nomi per la stessa
+         carta, uno sopra l'altro, erano uno di troppo. */-->
+    <h2 class="home-heading" id="sezione-programma-titolo" th:text="#{home.heading.plan}">Piano di allenamento</h2>
     <section class="card home-section" id="sezione-programma" aria-labelledby="sezione-programma-titolo">
-    <h2 class="home-section-title" id="sezione-programma-titolo" th:text="#{home.section.programme}">Programma</h2>
     <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
     <div th:replace="~{fragments/skip-box :: skipBox}"></div>
     </section>
