@@ -89,7 +89,7 @@ class RequiredFieldsTest {
         assertThat(read("onboarding/welcome.html")).contains("#{onboarding.editable}");
         assertThat(read("onboarding/done.html"))
                 .contains("#{onboarding.editable}")
-                .as("and from the closing screen it is a link, not only a sentence")
-                .contains("th:href=\"@{/profile}\"");
+                .as("and from the closing screen it leads there, closing the setup on the way (taglio 10, T10-D21)")
+                .contains("name=\"to\" value=\"/profile\"");
     }
 }

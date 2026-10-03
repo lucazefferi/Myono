@@ -91,7 +91,7 @@ class AWithdrawnConsentIsNotGivenBackIT extends DatabaseIntegrationTestBase {
                 UPDATE users SET password_hash = ?, time_zone = 'Europe/Rome', onboarding_done_at = now()
                  WHERE id = ?""", passwords.encode(PASSWORD), athlete);
         String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, athlete);
-        who = new CurrentUserPrincipal(new CurrentUser(athlete, email, "Atleta", Role.USER), "x", true);
+        who = new CurrentUserPrincipal(new CurrentUser(athlete, email, "Atleta", Role.USER), "x", app.hybrx.model.AccountStatus.ACTIVE);
     }
 
     @Test

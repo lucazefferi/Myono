@@ -24,12 +24,11 @@ class TheAgendaListPagerTest {
         return IntStream.range(0, n).mapToObj(i -> AgendaPages.corsa(AgendaPages.LUNEDI.plusDays(7 + i))).toList();
     }
 
-    private static String outside(int page, int lastPage, int total, String back, String forward) {
+    private static String outside(int page, int total, String back, String forward) {
         String all = AgendaPages.planned(model -> {
             model.put("planned", rows(Math.min(10, total - page * 10)));
             model.put("plannedTotal", total);
             model.put("plannedPage", page);
-            model.put("plannedLastPage", lastPage);
             model.put("plannedBack", back);
             model.put("plannedForward", forward);
         });
@@ -52,7 +51,7 @@ class TheAgendaListPagerTest {
     @Test
     @DisplayName("prima pagina: solo «Successivi» e il conto")
     void theFirstPage() {
-        String section = outside(0, 2, 25, null, "/planned?pagina=1#fuori");
+        String section = outside(0, 25, null, "/planned?pagina=1#fuori");
         assertThat(section).doesNotContainPattern("(?s)(<li class=\"record-tile agenda-row\".*){11}");
         String pager = pager(section);
         assertThat(pager).contains("25 sedute").contains("Successivi").doesNotContain("Precedenti");
@@ -62,32 +61,31 @@ class TheAgendaListPagerTest {
     @Test
     @DisplayName("una pagina di mezzo ha tutte e due le frecce, con gli indirizzi che il controller scrive")
     void theMiddlePage() {
-        assertThat(hrefs(pager(outside(1, 2, 25, "/planned#fuori", "/planned?pagina=2#fuori"))))
+        assertThat(hrefs(pager(outside(1, 25, "/planned#fuori", "/planned?pagina=2#fuori"))))
                 .containsExactly("/planned#fuori", "/planned?pagina=2#fuori");
     }
 
     @Test
     @DisplayName("l'ultima pagina ha solo «Precedenti»")
     void theLastPage() {
-        String pager = pager(outside(2, 2, 25, "/planned?pagina=1#fuori", null));
+        String pager = pager(outside(2, 25, "/planned?pagina=1#fuori", null));
         assertThat(pager).contains("Precedenti").doesNotContain("Successivi");
     }
 
     @Test
     @DisplayName("dieci righe o meno: niente pager")
     void noPagerForOnePage() {
-        assertThat(outside(0, 0, 10, null, null)).doesNotContain("history-pager").doesNotContain("Successivi");
+        assertThat(outside(0, 10, null, null)).doesNotContain("history-pager").doesNotContain("Successivi");
     }
 
     @Test
     @DisplayName("il conto concorda: una seduta, non «1 sedute»")
     void theCountAgrees() {
-        assertThat(pager(outside(0, 1, 11, null, "/planned?pagina=1#fuori"))).contains("11 sedute");
+        assertThat(pager(outside(0, 11, null, "/planned?pagina=1#fuori"))).contains("11 sedute");
         String one = AgendaPages.planned(model -> {
             model.put("planned", rows(1));
             model.put("plannedTotal", 1);
             model.put("plannedPage", 0);
-            model.put("plannedLastPage", 1);
             model.put("plannedForward", "/planned?pagina=1#fuori");
         });
         assertThat(one).contains("1 seduta").doesNotContain("1 sedute");

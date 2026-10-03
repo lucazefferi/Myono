@@ -1,82 +1,89 @@
 <!DOCTYPE html>
 <!--
-  The frame every step of the guided setup is drawn in: the logo, how far along it is, and the ways out.
+  The frame every step of the guided setup is drawn in: how far along it is, the heading, and the way back.
 
-  One fragment rather than nine copies, because the frame is the thing that has to be identical across
+  One fragment rather than eleven copies, because the frame is the thing that has to be identical across
   the steps - a progress indicator that moves by a different amount on one screen is a progress
-  indicator nobody trusts.
+  indicator nobody trusts. Since taglio 10 (27/09) it is the frame of the mock's 40-43.
 
-  Usage: <div th:replace="~{fragments/onboarding-shell :: shell(~{::title}, ~{::body})}">
+  Usage: <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
 <div th:fragment="shell(heading, content)" class="onboarding">
 
-    <!--/* The logo, small: this is the first thing after the sign-in page and the brand belongs here,
-         but the athlete came to answer a question, not to look at a mark. */-->
-    <div class="onboarding-mark">
-        <span th:replace="~{fragments/brand :: mark}"></span>
-    </div>
+    <!--/*
+      In cima il conto, a destra, e sotto le barre (taglio 10, mock 40-43). Il marchio non c'e': la barra in alto
+      resta durante la configurazione (T10-D1) e lo porta gia', e sotto c'e' il piè di pagina con il suo -
+      erano tre (critica della pagina, E5). Il conto dice «Passo 3 di 9» sulle domande, «Qualche domanda» sul
+      benvenuto e «Fatto» sulla fine; il benvenuto e la fine non si contano come passi, come prima. Sul benvenuto
+      niente numero (Luca, 27/09: «scrivi solo "qualche domanda" anziché il numero preciso»): diceva «8 domande», e
+      spuntata la palestra gli obiettivi dicevano «Passo 4 di 9» (verifiche del taglio 10, D-8).
+    */-->
+    <p class="onboarding-count"
+       th:with="count=${stepId == 'welcome'} ? #{onboarding.count.questions}
+                     : (${stepId == 'done'} ? #{onboarding.count.done}
+                     : #{onboarding.progress(${stepNumber}, ${stepCount})})"
+       th:text="${count}">Step 3 of 9</p>
 
     <!--/*
-      One bar per question, and only the questions: the welcome and the closing screen are not counted,
-      because a step number on a screen with nothing to answer makes the setup look longer than it is -
-      and the last screen is a receipt, not a step.
+      Una barra per domanda, su tutte e undici le schermate, e quattro stati, tutti del server: fatta (una
+      obbligatoria si accende sui suoi essenziali, D11), saltata (prima di questa e senza risposta: si ricava,
+      niente nel database), questa, da fare. Pieno, tratteggiato, pieno piu' largo, vuoto: la forma dice lo
+      stato anche a chi non distingue i colori, e i colori sono l'accento del testo (con volt nel chiaro
+      l'accento pieno e' un filo giallo su bianco, critica della pagina E8).
 
-      The bars carry no words any more. There are up to eight questions now, and eight labels across a
-      phone came out at five characters each - so the name of the step moved to the line underneath,
-      where it can be read, and the bars do what a bar does: how much is behind you.
-
-      Each bar still says three things, and they are all needed: which question it is (in the hidden
-      label, for a screen reader), whether it has already been answered, and whether it is the one on
-      screen. Colour alone says none of that.
+      Per chi non vede le barre, ognuna dice il suo nome e il suo stato («Misure, saltata»), e l'elenco il conto
+      (non «Passo 0 di 9» sul benvenuto: E14).
     */-->
-    <ol class="onboarding-progress" th:if="${step.asksSomething()}"
-        th:attr="aria-label=#{onboarding.progress(${stepNumber}, ${stepCount})}">
+    <ol class="onboarding-progress"
+        th:attr="aria-label=${stepId == 'welcome'} ? #{onboarding.count.questions}
+                 : (${stepId == 'done'} ? #{onboarding.progress.finished}
+                 : #{onboarding.progress(${stepNumber}, ${stepCount})})">
         <li th:each="dot : ${progress}"
-            th:classappend="(${dot.current()} ? 'is-current ' : '') + (${dot.satisfied()} ? 'is-done' : '')"
+            th:classappend="${dot.current()} ? 'is-current' : (${dot.essentialsDone()} ? 'is-done' : (${dot.skipped()} ? 'is-skipped' : ''))"
             th:attr="aria-current=${dot.current()} ? 'step' : null">
-            <span class="sr-only" th:text="#{'onboarding.' + ${dot.step().id()} + '.tab'}">Body</span>
+            <span class="sr-only"
+                  th:with="name=#{'onboarding.' + ${dot.step().id()} + '.tab'},
+                           state=${dot.current()} ? 'current' : (${dot.essentialsDone()} ? 'done' : (${dot.skipped()} ? 'skipped' : 'todo'))"
+                  th:text="#{${'onboarding.step.state.' + state}(${name})}">Body, done</span>
         </li>
     </ol>
 
-    <!--/* "Step 3 of 7 — Measurements": where they are, in words, since the bars no longer carry them.
-         The count is of the questions this athlete is actually asked, so it never promises one that
-         does not come. */-->
-    <p class="onboarding-where" th:if="${step.asksSomething()}">
-        <span th:text="#{onboarding.progress(${stepNumber}, ${stepCount})}">Step 3 of 7</span>
-        <span class="onboarding-where-what"
-              th:text="#{'onboarding.' + ${stepId} + '.tab'}">Measurements</span>
-    </p>
+    <!--/*
+      La testata della casa (.page-top) sulle domande: l'occhiello dice di chi e' la domanda e se si puo'
+      lasciare («Tu · obbligatoria», «Misure · facoltativa»), poi il titolo e la sua riga - gli elementi che la
+      pagina segna .step-heading. Il benvenuto e la fine hanno una testata loro, dentro al loro contenuto.
+    */-->
+    <header class="page-top" th:if="${step.asksSomething()}"
+            th:with="name=#{'onboarding.' + ${stepId} + '.tab'}">
+        <p class="eyebrow"
+           th:text="${step.required()} ? #{onboarding.required.eyebrow(${name})} : #{onboarding.optional.eyebrow(${name})}">
+            You · required</p>
+        <th:block th:replace="${heading}"></th:block>
+    </header>
+    <!--/* La condizione su un blocco intorno, non sul tag dell'inclusione: la trappola di precedenza
+         (FragmentPrecedenceTest). */-->
+    <th:block th:unless="${step.asksSomething()}"><th:block th:replace="${heading}"></th:block></th:block>
 
-    <div class="card onboarding-card">
-        <h1 class="page-title" th:replace="${heading}">Heading</h1>
-        <div th:replace="${content}">The step.</div>
-    </div>
+    <!--/* Niente tessera intorno al passo (T10-D10): il modulo sta sulla pagina, le liste in una carta. */-->
+    <div th:replace="${content}">The step.</div>
 
     <!--/*
       ---------- rimosso: "esci dalla configurazione" ----------
 
-      C'era sotto ogni domanda, e sulla schermata di benvenuto come "portami alla dashboard": stesso
-      POST a /welcome/close, stesso effetto, due nomi. Compariva solo a domande obbligatorie gia'
-      risposte, il che lo rendeva corretto ma non utile.
-
-      Tolto perche' la procedura va attraversata: "lo user deve attraversare tutto, al massimo skippa
-      le parti non obbligatorie". Le domande facoltative hanno gia' il loro modo di essere lasciate -
-      "lo inserisco dopo", che porta avanti invece di portare fuori - e con quello la fine si
-      raggiunge in pochi tocchi. Chi vuole andarsene, ora, ci arriva passando dall'ultima schermata,
-      che e' anche l'unico posto dove gli si puo' dire cosa ha saltato e quanto costa.
-
-      Il cancello vero non era comunque questo bottone: OnboardingService.close() rifiuta di scrivere
-      la data di fine finche' una domanda obbligatoria e' aperta, e resta li' dov'era.
+      C'era sotto ogni domanda, e sulla schermata di benvenuto come "portami alla dashboard". Tolto perche' la
+      procedura va attraversata: "lo user deve attraversare tutto, al massimo skippa le parti non
+      obbligatorie". Le facoltative si lasciano con "lo inserisco dopo", che porta avanti, e la fine si
+      raggiunge in pochi tocchi: l'unico posto dove gli si puo' dire cosa ha saltato e quanto costa, e l'unico da
+      cui la configurazione si chiude (OnboardingService.close rifiuta finche' una obbligatoria e' aperta).
     */-->
-
-
 </div>
 
 <!--/*
-  I due comandi che stanno sotto "Avanti", sulla stessa riga e dentro la card.
+  I due comandi sotto "Avanti", in colonna. (Diceva «sulla stessa riga e dentro la card»: la card non c'e' piu'
+  dal taglio 10, T10-D10, e i comandi sono in colonna, .onboarding-nav - verifiche del taglio 10, regole 2.11.)
 
   Prima erano in due posti diversi e con due pesi diversi: "lo inserisco dopo" qui sotto la domanda,
   "indietro" fuori dalla card, in fondo, in una pillola larga uguale a quella che esce dalla
@@ -84,9 +91,8 @@
   chiude tutta la procedura - e il pollice doveva attraversare la card per raggiungere il piu' innocuo
   dei due.
 
-  Ora sotto la domanda c'e' la sua riga: Avanti pieno, e sotto due mezze larghezze che si leggono per
-  quello che sono, alternative all'andare avanti. L'uscita resta sola sotto la card, che e' l'unica
-  cosa che fa davvero categoria a se'.
+  Ora sotto la domanda c'e' la sua colonna: Avanti pieno, e sotto le due alternative all'andare avanti.
+  Un'uscita a meta' non c'e' piu' dal 30/08: la configurazione si chiude solo dall'ultima schermata.
 
   UN th:block INTORNO, e non th:if sul tag del frammento. Le due cose insieme sono la trappola di
   precedenza che questo progetto ha gia' incontrato cinque volte: l'inclusione vale 100, la condizione
@@ -112,9 +118,10 @@
             <span th:text="#{onboarding.back}">Back</span>
         </a>
 
-        <!--/* Saltare scrive - e' la decisione dell'atleta, registrata - quindi e' un POST, e un
-             modulo suo perche' quello della domanda porta altrove. */-->
-        <form th:if="${canSkip}" method="post"
+        <!--/* Saltare non scrive niente: porta al passo dopo e lascia la configurazione aperta. E' un POST
+             perche' passa dal cancello come ogni altro comando del passo, e un modulo suo perche' quello della
+             domanda porta altrove. Parte una volta, come ogni modulo dell'ingresso. */-->
+        <form th:if="${canSkip}" method="post" data-send-once
               th:action="@{'/welcome/' + ${stepId} + '/skip'}">
             <button type="submit" class="btn btn-quiet"
                     th:text="#{onboarding.skip}">I'll add it later</button>

@@ -1,6 +1,6 @@
 ---
 name: controllo-ui
-description: Come si verifica un cambiamento dell'interfaccia di Hybrx guardandolo davvero - Chromium headless alla larghezza del telefono più piccolo, tema chiaro e tema scuro, un dito vero via CDP. Da usare ogni volta che si tocca un template, il CSS o il JavaScript, prima di dire che è fatto.
+description: Come si verifica un cambiamento dell'interfaccia di Hybrx guardandolo davvero - Chromium headless alla larghezza del telefono più piccolo, le tavolozze dove il colore conta, un dito vero via CDP. Da usare ogni volta che si tocca un template, il CSS o il JavaScript, prima di dire che è fatto.
 ---
 
 # Controllare un'interfaccia
@@ -14,8 +14,9 @@ trappole che sopravvivono più a lungo sono quelle che si rendono senza errori
    Playwright in `/opt/node22/lib/node_modules/playwright`.
 2. **Il pezzo, nella sua scatola**: la larghezza della carta sul telefono più piccolo, non la pagina
    intera (sotto, «Does it fit»).
-3. **Tutti e due i temi**: il tema sta in `data-theme` su `<html>`; si fa uno scatto con `dark` e uno
-   con `light`. Una rampa che regge sul nero su fondo bianco diventa un buco.
+3. **Il tema è uno, le tavolozze cinque**: dal 29/09 le tavolozze sono tutte scure (DECISIONI 2026-09-29 (8) e
+   (12)) e il 03/10 il tema chiaro è uscito dal codice (DECISIONI 2026-10-03 (9)). Dove conta il colore si fa uno
+   scatto per tavolozza (`data-accent` su `<html>`): un accento che regge sul rosa può sparire sul verde neon.
 4. **Il tempo di disporre la pagina** (`--virtual-time-budget`) e **una finestra più alta del
    necessario**, poi si ritaglia (sotto, «--window-size»).
 5. **Un gesto si prova con un dito vero**, `Input.dispatchTouchEvent` via CDP, e il banco si prova

@@ -32,6 +32,11 @@ public final class LayoutPages {
 
     /** La vista risolta come la risolve il server, con l'atleta firmata o nessuno. */
     public static String render(String viewName, Map<String, ?> model, boolean signedIn) {
+        return render(viewName, model, signedIn, Map.of());
+    }
+
+    /** Lo stesso, con i parametri dell'indirizzo ({@code ${param.deleted}} li legge dalla richiesta). */
+    public static String render(String viewName, Map<String, ?> model, boolean signedIn, Map<String, String> params) {
         MockServletContext servletContext = new MockServletContext();
         GenericWebApplicationContext spring = new GenericWebApplicationContext(servletContext);
         spring.registerBean("webSecurityExpressionHandler",
@@ -81,6 +86,7 @@ public final class LayoutPages {
             View view = views.resolveViewName(viewName, Locale.ITALIAN);
             MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
             request.addPreferredLocale(Locale.ITALIAN);
+            params.forEach(request::setParameter);
             MockHttpServletResponse response = new MockHttpServletResponse();
             view.render(model, request, response);
             return response.getContentAsString();

@@ -195,7 +195,7 @@ public class ProfileController {
     }
 
     /** Every field of the form as the page writes it in its field: the numbers as they are read («62,5»). */
-    private static Map<String, String> asTyped(ProfileForm form, Locale locale) {
+    static Map<String, String> asTyped(ProfileForm form, Locale locale) {
         Map<String, String> typed = new java.util.LinkedHashMap<>(ProfileNumbers.forInput(form, locale));
         typed.put("displayName", form.getDisplayName());
         typed.put("birthDate", form.getBirthDate() == null ? null : form.getBirthDate().toString());
@@ -250,7 +250,15 @@ public class ProfileController {
         // Only a sheet with required data can complete the setup: the others do not ask its state at all.
         boolean setupWasMissingSomething = sheet.required() && onboarding.isOpen(user.id())
                 && onboarding.firstMissingRequired(user.id()).isPresent();
-        userService.updateProfile(user.id(), form, sheet.fields());
+        String refused = userService.updateProfile(user.id(), form, sheet.fields());
+        if (refused != null) {
+            // The rule the service keeps for every road that writes a birth date: read above too, so this is
+            // the request that raced a day, not the ordinary refusal.
+            redirectAttributes.addFlashAttribute("profileSheet", sheet.id());
+            redirectAttributes.addFlashAttribute("profileErrors", Map.of("birthDate", refused));
+            redirectAttributes.addFlashAttribute("profileTyped", forTheFlash(sheet, typed));
+            return "redirect:/profile?" + sheet.id() + "=true#" + sheet.id();
+        }
 
         if (sheet == ProfileSheet.LINGUA) {
             // Apply the language right away rather than only at the next login, otherwise saving it
@@ -266,11 +274,31 @@ public class ProfileController {
 
     /**
      * The sheet's fields, read from what was typed onto the form; the refusals, by field, as message keys.
-     * Nothing is written here.
+     * Nothing is written here. The sixteen years are the service's rule ({@code UserService.ageRefusal}), on
+     * the service's day: an annotation on the form had the machine's clock (taglio 10, D5 and D14).
      */
     private Map<String, String> read(ProfileSheet sheet, Map<String, String> typed, ProfileForm form) {
+        Map<String, String> errors = readFields(sheet.fields(), sheet.validated(), typed, form, validator);
+        if (sheet.fields().contains("birthDate") && !errors.containsKey("birthDate")) {
+            String tooYoung = userService.ageRefusal(form.getBirthDate());
+            if (tooYoung != null) {
+                errors.put("birthDate", tooYoung);
+            }
+        }
+        return errors;
+    }
+
+    /**
+     * These fields of the profile, read from what was typed onto the form, and the refusals by field as message
+     * keys - the numbers by their shape first ({@link ProfileNumbers}), then each constraint of
+     * {@link ProfileForm} named in {@code validated}. The one reading of the profile's fields as text: the
+     * sheets of this page and the body and measures steps of the guided setup ({@code OnboardingController},
+     * taglio 10, D6) go through it. A field not in {@code fields} is not read, so it is not written either.
+     */
+    static Map<String, String> readFields(java.util.Collection<String> fields, java.util.Collection<String> validated,
+            Map<String, String> typed, ProfileForm form, Validator validator) {
         Map<String, String> errors = new java.util.LinkedHashMap<>();
-        for (String field : sheet.fields()) {
+        for (String field : fields) {
             String text = typed.get(field);
             switch (field) {
                 case "weightKg", "heightCm", "waistCm", "neckCm", "hipCm" -> {
@@ -286,7 +314,7 @@ public class ProfileController {
                         form.setBirthDate(null);
                     } else {
                         try {
-                            form.setBirthDate(java.time.LocalDate.parse(text.strip()));
+                            form.setBirthDate(readDate(text.strip()));
                         } catch (java.time.format.DateTimeParseException unreadable) {
                             errors.put(field, "profile.error.date");
                         }
@@ -308,14 +336,33 @@ public class ProfileController {
                 default -> throw new IllegalStateException("A sheet names a field nobody reads: " + field);
             }
         }
-        for (String property : sheet.validated()) {
+        for (String property : validated) {
             for (var violation : validator.validateProperty(form, property)) {
-                String field = "oldEnough".equals(property) ? "birthDate" : property;
-                errors.putIfAbsent(field, violation.getMessageTemplate().replaceAll("^\\{|\\}$", ""));
+                errors.putIfAbsent(property, violation.getMessageTemplate().replaceAll("^\\{|\\}$", ""));
             }
         }
         return errors;
     }
+
+    /**
+     * A date as it arrives: from a date field, {@code 1994-05-14}; from the guided setup's text field, as people write
+     * it - day, month, year, with {@code /}, {@code .} or {@code -}. The setup's birth date is text because it sits in
+     * a fold: a date field written by half is invalid for the browser, and inside a closed fold «Avanti» stopped
+     * without a word, with the script and without (verifiche del taglio 10, regole 2.6, seen in Chromium, 03/10).
+     * Strict: 31/02 is not a date.
+     */
+    public static java.time.LocalDate readDate(String text) {
+        if (text.length() > app.hybrx.dto.TextLimits.TYPED_DATE) {
+            throw new java.time.format.DateTimeParseException("longer than a date", text, app.hybrx.dto.TextLimits.TYPED_DATE);
+        }
+        if (text.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            return java.time.LocalDate.parse(text);
+        }
+        return java.time.LocalDate.parse(text.replaceAll("[.\\-]", "/"), DAY_FIRST);
+    }
+
+    private static final java.time.format.DateTimeFormatter DAY_FIRST = java.time.format.DateTimeFormatter
+            .ofPattern("d/M/uuuu").withResolverStyle(java.time.format.ResolverStyle.STRICT);
 
     /**
      * The maximum heart rate as it is typed: two or three digits, a whole number. The field is text with

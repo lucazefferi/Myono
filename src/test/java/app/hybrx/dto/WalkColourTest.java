@@ -27,7 +27,7 @@ import app.hybrx.model.SportType;
  * <p>What is pinned here is the pair of statements that would be silently wrong rather than visibly
  * broken: an undeclared walk never borrows the accent, and a <em>declared</em> one is untouched, so an
  * athlete who actually trains walking keeps its place in the palette and its name in the legend. Plus
- * the two theme values, because a class the stylesheet does not define is a figure drawn in the default
+ * the two colour classes, because a class the stylesheet does not define is a figure drawn in the default
  * ink and nothing in any log to say so.
  */
 class WalkColourTest {
@@ -84,23 +84,15 @@ class WalkColourTest {
     }
 
     /**
-     * Two values per colour, one per theme.
-     *
-     * <p>Asked for in those words: <i>"renderò il colore giallo nell'elenco delle attività svolte in
-     * modalità scura e scuriscono in modalità chiara"</i>. The bright yellow that reads on a black card
-     * is close to invisible on a white one, and in this chart the colour is text rather than only a
-     * bar, so the light theme needs a darkened value of its own.
+     * One value per colour. Until 03/10 there was a darkened second one for the light theme, which left
+     * with it.
      */
     @Test
-    @DisplayName("both classes are defined, and both are darkened for the light theme")
-    void bothThemesAreDefined() throws IOException {
+    @DisplayName("both classes are defined")
+    void bothClassesAreDefined() throws IOException {
         String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
 
         assertThat(css).contains(".vol-walking { --bar:").contains(".vol-hiking  { --bar:");
-        assertThat(css)
-                .as("the light theme is an override on data-theme, exactly like every other colour")
-                .contains(":root[data-theme=\"light\"] .vol-walking { --bar:")
-                .contains(":root[data-theme=\"light\"] .vol-hiking  { --bar:");
         assertThat(css)
                 .as("and the day figures take their colour from --bar for these two as well: the "
                         + "existing rule matches vol-c* by substring, which vol-walking is not")
@@ -154,7 +146,7 @@ class WalkColourTest {
 
     /** Only the seven-day chart is populated: nothing else on the summary is under test here. */
     private static DashboardSummary summaryOf(DashboardSummary.DayPoint... days) {
-        return new DashboardSummary(0, null, java.util.List.of(), null, java.util.List.of(),
+        return new DashboardSummary(0, null, java.util.List.of(), java.util.List.of(),
                 java.util.List.of(days), null);
     }
 

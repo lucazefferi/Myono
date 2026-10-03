@@ -9,7 +9,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * I segni del corpo e del cibo si leggono nel tema chiaro, con ogni tavolozza (taglio 6, D8, 26/09).
+ * I segni del corpo e del cibo si leggono con ogni tavolozza (taglio 6, D8, 26/09: trovato nel tema chiaro, che è
+ * uscito il 03/10; le regole restano, perché l'accento da leggere vale anche per le tavolozze scure).
  *
  * <p><b>Prima</b>, misurato con {@code getComputedStyle} a 360 nel chiaro: la linea e i punti del peso
  * in {@code --accent} (volt {@code rgb(215,255,46)}, tiffany {@code rgb(46,230,223)} sul bianco); le
@@ -137,7 +138,7 @@ class TheBodyAndFoodColoursReadInTheLightTest {
     }
 
     @Test
-    @DisplayName("la barra «Calorie» nell'accento da leggere, e le cifre dei sette giorni scurite nel chiaro")
+    @DisplayName("la barra «Calorie» nell'accento da leggere, e le cifre dei sette giorni nel loro colore")
     void theFoodColoursRead() throws IOException {
         Cascade css = Cascade.app();
         List<Cascade.El> kcal = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
@@ -156,8 +157,8 @@ class TheBodyAndFoodColoursReadInTheLightTest {
         while (shade.find()) {
             values.add(Integer.parseInt(shade.group(1)));
         }
-        assertThat(values).as("nel buio il colore di sempre, nel chiaro a metà con il nero: 5,5 a 1 il ciano")
-                .containsExactly(0, 50);
+        assertThat(values).as("il colore di sempre: la metà con il nero era del tema chiaro")
+                .containsExactly(0);
     }
 
     /**

@@ -148,6 +148,29 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
                 .andExpect(redirectedUrl("/login?error"));
     }
 
+    /**
+     * Un account sospeso legge che è sospeso, e solo con la password giusta (taglio 10, D3, 27/09): sulla catena
+     * vera, dalla riga del database allo stato del principal, al provider di Spring, al gestore. Prima leggeva
+     * «non è ancora stato attivato … ti contattiamo a breve». E il limite dei tentativi si consuma in tutti e due
+     * i casi, come per ogni accesso sbagliato.
+     */
+    @Test
+    @DisplayName("a suspended account is told so with the right password, and nothing with a wrong one")
+    void aSuspendedAccountIsToldSo() throws Exception {
+        mockMvc.perform(registration("sospesa@example.com"));
+        jdbc.update("UPDATE users SET account_status = 'SUSPENDED' WHERE email = 'sospesa@example.com'");
+
+        mockMvc.perform(formLogin("/login").user("sospesa@example.com").password(GOOD_PASSWORD))
+                .andExpect(redirectedUrl("/login?suspended"));
+        mockMvc.perform(formLogin("/login").user("sospesa@example.com").password("wrong password here"))
+                .andExpect(redirectedUrl("/login?error"));
+        for (int attempt = 3; attempt <= 5; attempt++) {
+            mockMvc.perform(formLogin("/login").user("sospesa@example.com").password(GOOD_PASSWORD));
+        }
+        mockMvc.perform(formLogin("/login").user("sospesa@example.com").password(GOOD_PASSWORD))
+                .andExpect(status().isTooManyRequests());
+    }
+
     @Test
     @DisplayName("the sixth failed login in a minute is throttled")
     void throttlesRepeatedLoginFailures() throws Exception {

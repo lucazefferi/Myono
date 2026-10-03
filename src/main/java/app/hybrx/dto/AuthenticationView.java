@@ -2,6 +2,7 @@ package app.hybrx.dto;
 
 
 
+import app.hybrx.model.AccountStatus;
 import app.hybrx.model.Role;
 import app.hybrx.model.UserAccount;
 
@@ -17,10 +18,12 @@ import java.util.UUID;
  * visible rather than incidental.
  *
  * @param passwordHash BCrypt hash with its {@code {bcrypt}} prefix
- * @param enabled      false would block sign-in; reserved for future email verification and bans
+ * @param status       whether the account may sign in, and if not why: waiting to be activated, or
+ *                     suspended. The state and not a boolean (taglio 10, D3, 27/09): a boolean said «not
+ *                     yet» to a suspended athlete, who read that the account was waiting to be activated.
  */
 public record AuthenticationView(
-        UUID id, String email, String displayName, Role role, String passwordHash, boolean enabled) {
+        UUID id, String email, String displayName, Role role, String passwordHash, AccountStatus status) {
 
     public static AuthenticationView from(UserAccount account) {
         return new AuthenticationView(
@@ -29,6 +32,6 @@ public record AuthenticationView(
                 account.getDisplayName(),
                 account.getRole(),
                 account.getPasswordHash(),
-                account.isEnabled());
+                account.getAccountStatus());
     }
 }

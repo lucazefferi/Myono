@@ -11,7 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.cache.annotation.CacheEvict;
@@ -39,7 +38,7 @@ import app.hybrx.repository.UserDisciplineRepository;
 @Service
 public class DashboardService {
 
-    /** Weeks of history in the volume chart (spec RF-09). */
+    /** Weeks of history the coach reads, and the legend takes its disciplines from. */
     private static final int VOLUME_WEEKS = 8;
 
     /** Recent sessions listed under the widgets. */
@@ -57,10 +56,6 @@ public class DashboardService {
     private static final int DAY_ROWS = 40;
 
     private static final DateTimeFormatter WEEK_LABEL = DateTimeFormatter.ofPattern("dd/MM");
-
-    /** How many sessions the per-session chart draws, and how far back it looks for the sport. */
-    private static final int SESSION_BARS = 8;
-    private static final int SESSION_BAR_DAYS = 90;
 
     /** How many fluo bar colours the stylesheet defines. See ".vol-c1" and friends in app.css. */
     private static final int COLOUR_VARIANTS = 7;
@@ -99,38 +94,19 @@ public class DashboardService {
         // is not "infinitely" harder than nothing.
         Double ratio = chronic > 0 ? acute / chronic : null;
 
-        // One zone for the whole card: the weeks are grouped in it and the labels are printed in
-        // it. Read once rather than per row - it is a profile lookup, and the bars would otherwise
-        // do one each.
+        // One zone for the whole summary: the weeks are grouped in it and the labels are printed in
+        // it. Read once rather than per row - it is a profile lookup.
         ZoneId weekZone = clock.zoneOf(userId);
-        // Only the sports the athlete set a kilometre target for. The bar is compared against that
-        // target, so anything else in it is a figure measured against a yardstick it does not
-        // belong to - which is how 14 km of running plus a 1.5 km walk came to read 16 against a
-        // 12 km running goal.
-        // Read once and reused three times below: the sports whose distance counts, the bars to
-        // draw, and the target each bar is measured against.
+        // Only the sports the athlete set a kilometre target for: a week's kilometres measured against
+        // a running goal must not count a walk - which is how 14 km of running plus a 1.5 km walk came
+        // to read 16 against a 12 km running goal.
+        // Read once and reused below: the sports whose distance counts, and the legend's disciplines.
         List<AthleteDiscipline> declared = disciplines.findFor(userId);
         List<String> countedSports = declared.stream()
                 .filter(discipline -> discipline.weeklyKm() != null)
                 .map(discipline -> discipline.sport().id())
                 .toList();
         var weeks = activities.weeklyVolumes(userId, VOLUME_WEEKS, weekZone, countedSports);
-        // Bars are scaled against the busiest week shown, so the shape reads the same whether the
-        // athlete covers 10 km or 100 km a week.
-        double busiestWeekMeters = weeks.stream()
-                .mapToDouble(ActivityQueryRepository.WeeklyVolume::distanceMeters)
-                .max()
-                .orElse(0);
-
-        DashboardSummary.VolumeBasis basis = volumeBasis(userId, weeks);
-
-        // The target is part of the scale, not something drawn on top of it. The chart now carries a
-        // line at the weekly goal, and scaled to the busiest week alone that line would sit above the
-        // top of the chart for exactly the athlete who most needs to see it - the one who has not
-        // reached the goal in eight weeks. Including it also stops the chart rescaling itself: a 60%
-        // week stays a 60%-high bar instead of filling the box because it happened to be the best.
-        double targetMeters = basis.fromTarget() ? basis.weeklyKm() * 1000 : 0;
-        double volumeScale = Math.max(busiestWeekMeters, targetMeters);
 
         Map<Instant, List<DashboardSummary.DisciplineBar>> perDiscipline =
                 disciplineBars(userId, declared, weekZone);
@@ -142,16 +118,12 @@ public class DashboardService {
                         WEEK_LABEL.format(week.weekStart().atZone(weekZone)),
                         week.distanceMeters() / 1000.0,
                         week.sessions(),
-                        volumeScale > 0 ? week.distanceMeters() * 100.0 / volumeScale : 0,
-                        basis.exists()
-                                ? (int) Math.round(week.distanceMeters() / 10.0 / basis.weeklyKm())
-                                : null,
                         perDiscipline.getOrDefault(week.weekStart(), List.of())))
                 .toList();
 
         var recent = activities.findNewest(userId, ActivityFilter.none(), RECENT_ACTIVITIES);
 
-        return new DashboardSummary(acute, ratio, volumes, basis, recent,
+        return new DashboardSummary(acute, ratio, volumes, recent,
                 lastSevenDays(userId, weekZone, coloursFor(declared)), plannedWeek(userId));
     }
 
@@ -175,9 +147,7 @@ public class DashboardService {
     /**
      * One colour per discipline, and the same one everywhere it appears.
      *
-     * <p>Read by the weekly chart's split bars and by the amounts under each day. A card that gave the
-     * gym a different colour from the card beneath it would be two legends for one athlete, and the
-     * one under the weekly chart is the only one there is room to print.
+     * <p>Read by the legend and by the amounts under each day.
      *
      * <p>Wrapping at {@link #COLOUR_VARIANTS}: seven fluo variants exist and nobody trains eight
      * disciplines, but wrapping is cheaper than a chart with a colourless bar in it.
@@ -194,9 +164,8 @@ public class DashboardService {
      * The last seven days, one row each, with what was trained on them.
      *
      * <p>Asked for by Davide: the weekly chart, but by day, and saying what was actually done - "dove
-     * non mi alleno rimane vuoto o scrivi riposo". The weekly bars answer "how has the month gone"; a
-     * week of days answers "what have I done", which is the question an athlete asks on a Thursday
-     * evening, and neither answers the other.
+     * non mi alleno rimane vuoto o scrivi riposo". A week of days answers "what have I done", which is
+     * the question an athlete asks on a Thursday evening.
      *
      * <p>Built from the activity rows the dashboard already reads rather than from a new aggregate
      * query, and that is not only cheapness: the table holds every source - imported runs, files, and
@@ -419,30 +388,22 @@ public class DashboardService {
     }
 
     /**
-     * A bar per declared discipline, per week, keyed by the week it belongs to.
+     * Each declared discipline, per week, keyed by the week it belongs to: what the legend is made of.
      *
-     * <p>Requested as running beside lifting rather than one total. The height cannot be the raw
-     * amount - kilometres beside minutes is a chart about nothing, which is why this card used to
-     * show a single sport - so each bar is its discipline's percentage of <em>its own</em> weekly
-     * target, and the absolute figure goes underneath in the unit that discipline is counted in.
-     *
-     * <p>Scaled against the tallest bar on the whole chart rather than per week, so the same
-     * percentage is the same height everywhere: a week where running hit 60% and one where it hit
-     * 120% have to look different, and rescaling each week would flatten both to full height.
+     * <p>They were the bars of the weekly volume chart, each its discipline's percentage of its own
+     * target; the chart left the home on 28/09, and on 03/10 the heights and the percentages left too.
      *
      * <p>The colour index is the discipline's position in the athlete's own list, fixed for as long
      * as that list is, so running does not change colour between two weeks or two visits. Zero for
      * an athlete with a single discipline, which the stylesheet reads as "use the chosen accent".
      *
-     * <p>Empty for an athlete who has declared no discipline: there is nothing to split, and the
-     * single-total bars are what they see.
+     * <p>Empty for an athlete who has declared fewer than two disciplines: there is nothing to tell
+     * apart.
      */
     private Map<Instant, List<DashboardSummary.DisciplineBar>> disciplineBars(
             UUID userId, List<AthleteDiscipline> declared, ZoneId zone) {
 
         if (declared.size() < 2) {
-            // One discipline is what the total bars already show, and splitting it would draw the
-            // same chart twice. The request was to compare disciplines with each other.
             return Map.of();
         }
         List<String> sportIds = declared.stream().map(discipline -> discipline.sport().id()).toList();
@@ -451,142 +412,15 @@ public class DashboardService {
             return Map.of();
         }
 
-        Map<String, AthleteDiscipline> bySport = new HashMap<>();
         Map<String, Integer> colourOf = coloursFor(declared);
-        for (AthleteDiscipline discipline : declared) {
-            bySport.put(discipline.sport().id(), discipline);
-        }
-
-        // Every bar's standing first, so the tallest is known before any height is worked out.
-        Map<ActivityQueryRepository.SportWeek, Integer> standing = new LinkedHashMap<>();
-        for (var row : rows) {
-            standing.put(row, percentOfTarget(bySport.get(row.sportType()), row));
-        }
-        double tallest = standing.values().stream()
-                .filter(Objects::nonNull)
-                .mapToInt(Integer::intValue)
-                .max()
-                .orElse(0);
-
         Map<Instant, List<DashboardSummary.DisciplineBar>> byWeek = new LinkedHashMap<>();
-        standing.forEach((row, percent) -> {
-            AthleteDiscipline discipline = bySport.get(row.sportType());
-            boolean byDistance = discipline != null && discipline.weeklyKm() != null;
-            // 100 is in the scale whether or not anybody reached it, for the same reason as the
-            // total chart above: the target line is drawn at 100% and has to be somewhere the chart
-            // can show it. It also means a bar's height says the same thing every week - 100% is the
-            // line, 50% is half of it - instead of meaning "compared with my best week".
-            double scale = Math.max(tallest, 100);
-            double height = percent == null ? 0 : percent * 100.0 / scale;
+        for (var row : rows) {
             byWeek.computeIfAbsent(row.weekStart(), week -> new ArrayList<>())
                     .add(new DashboardSummary.DisciplineBar(
                             row.sportType(),
-                            byDistance,
-                            row.distanceMeters() / 1000.0,
-                            row.sessions(),
-                            percent,
-                            height,
                             colourOf.getOrDefault(row.sportType(), 1)));
-        });
+        }
         return byWeek;
-    }
-
-    /**
-     * One discipline's week against its own target, or null when it has not set one.
-     *
-     * <p>Kilometres where a distance target exists, sessions where the target is a count. A
-     * discipline with no target at all gets no bar height and no percentage - drawing it against a
-     * denominator we invented would be the same fault as the volume total measuring a walk against
-     * a running goal.
-     */
-    private static Integer percentOfTarget(
-            AthleteDiscipline discipline, ActivityQueryRepository.SportWeek week) {
-
-        if (discipline == null) {
-            return null;
-        }
-        if (discipline.weeklyKm() != null && discipline.weeklyKm().doubleValue() > 0) {
-            return (int) Math.round(week.distanceMeters() / 10.0 / discipline.weeklyKm().doubleValue());
-        }
-        if (discipline.weeklySessions() != null && discipline.weeklySessions() > 0) {
-            // Days, not rows: two walks on one Monday are one day of the target (scan, giro 3, S-167).
-            return (int) Math.round(week.days() * 100.0 / discipline.weeklySessions());
-        }
-        return null;
-    }
-
-    /**
-     * What this athlete's weeks are measured against.
-     *
-     * <p>Their declared weekly distance target when they set one — that is what they are aiming at,
-     * so it is the honest denominator for "how did this week go". Only the distance sports carry
-     * one; a target of three gym sessions is not kilometres and cannot be added to any.
-     *
-     * <p>Otherwise the median of their completed weeks. The median rather than the mean because one
-     * enormous week or one week off would drag an average enough to make every other week's
-     * percentage wrong, and the current week is excluded because it is still happening — comparing
-     * Tuesday against a full week says nothing useful.
-     *
-     * @return a basis, possibly with a zero distance when there is neither a target nor a history
-     */
-    private DashboardSummary.VolumeBasis volumeBasis(
-            UUID userId, List<ActivityQueryRepository.WeeklyVolume> weeks) {
-
-        double declared = disciplines.findFor(userId).stream()
-                .filter(discipline -> discipline.weeklyKm() != null)
-                .mapToDouble(discipline -> discipline.weeklyKm().doubleValue())
-                .sum();
-        if (declared > 0) {
-            return new DashboardSummary.VolumeBasis(declared, true);
-        }
-
-        double[] completed = weeks.stream()
-                .limit(Math.max(0, weeks.size() - 1))
-                .mapToDouble(week -> week.distanceMeters() / 1000.0)
-                .sorted()
-                .toArray();
-        if (completed.length == 0) {
-            return new DashboardSummary.VolumeBasis(0, false);
-        }
-        double median = completed.length % 2 == 1
-                ? completed[completed.length / 2]
-                : (completed[completed.length / 2 - 1] + completed[completed.length / 2]) / 2;
-        return new DashboardSummary.VolumeBasis(median, false);
-    }
-
-    /**
-     * The last handful of sessions in the athlete's main sport, as bars.
-     *
-     * <p>Reuses {@link DashboardSummary.WeeklyVolumePoint} because the two charts are drawn by the
-     * same markup and differ only in what one bar means. It carries no effort percentage: a target
-     * is a weekly quantity and dividing it by a session would be a number with no meaning.
-     *
-     * <p>Not part of the cached summary: it is one indexed query, and keeping it out means the
-     * summary's shape does not change for a view most visits never open.
-     */
-    public List<DashboardSummary.WeeklyVolumePoint> recentSessionVolumes(UUID userId) {
-        var sessions = activities.recentSessionDistances(userId, SESSION_BARS, SESSION_BAR_DAYS);
-        double furthest = sessions.stream()
-                .mapToDouble(ActivityQueryRepository.SessionDistance::distanceMeters)
-                .max().orElse(0);
-        // Newest first from the database so the LIMIT lands on the right end; drawn oldest first,
-        // like the weekly chart beside it, so time runs the same way in both.
-        // The athlete's day, like the weekly chart beside it: in UTC a run at half past midnight in
-        // Rome carried the day before (scan, giro 3, S-165).
-        ZoneId zone = clock.zoneOf(userId);
-        List<DashboardSummary.WeeklyVolumePoint> bars = new ArrayList<>();
-        for (var session : sessions) {
-            bars.add(0, new DashboardSummary.WeeklyVolumePoint(
-                    WEEK_LABEL.format(session.startedAt().atZone(zone)),
-                    session.distanceMeters() / 1000.0,
-                    1,
-                    furthest > 0 ? session.distanceMeters() * 100.0 / furthest : 0,
-                    null,
-                    // One bar per session, never split by discipline: this view is already one
-                    // discipline's sessions, so splitting it again would mean nothing.
-                    List.of()));
-        }
-        return bars;
     }
 
 }

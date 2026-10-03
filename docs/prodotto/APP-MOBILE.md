@@ -77,7 +77,8 @@ quiet and sits at the far end, the same weighting as Strava's sync/disconnect pa
 is bordered rather than filled: unlike Strava's card this one already carries a state, and the fill
 brings the wide glow with it.
 
-**The pilot APK is a signed release build** (since 2026-09-24, scan S-030). A manual run of the
+**The pilot APK is built as a signed release** (since 2026-09-24, scan S-030; not yet published:
+the release on GitHub is still the debug one of 2026-09-21, see `OPERAZIONI.md` §9bis). A manual run of the
 workflow **from `main`** (`workflow_dispatch`; never a pull request, never another branch - scan
 S-122) builds the release APK *unsigned* in the build job and signs it in `publish-android` with
 `zipalign` and `apksigner` from the runner's Android SDK, then attaches it to the fixed prerelease
@@ -114,7 +115,10 @@ build:
   below it Capacitor falls back to injecting its bridge into the HTML stream, and the pages lose the
   server's CSP. An older WebView gets the offline page, which says to update it.
 - **iOS**: the same two replacement plugins, registered by `HybrxBridgeViewController` (appended to
-  the template's `AppDelegate.swift`, and set as the storyboard's controller), which also **keeps the
+  the template's `AppDelegate.swift`, and made the root controller both in the template's
+  `SceneDelegate.swift` - which builds the window itself and is the one that wins - and in the
+  storyboard; until 2026-10-03 only the storyboard named it, and the stock controller opened
+  instead), which also **keeps the
   WebView's cookies out of iCloud and local backups** (S-124: a restore on another iPhone opened
   already signed in); and the usage strings for the **camera, the microphone and speech
   recognition** (S-095): the pages offer "take a photo" in ten places and dictation on the bar, and

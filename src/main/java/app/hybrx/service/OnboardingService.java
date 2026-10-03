@@ -32,9 +32,10 @@ import app.hybrx.service.strava.StravaSyncService;
  * on a page nobody opens twice, and it can never be wrong.
  *
  * <p>The only thing stored is whether the setup is open at all — {@code onboarding_done_at}, null while
- * it is. Finishing and dismissing write the same timestamp on purpose: both mean "do not put this in
- * front of me again", and the difference between them is not something the application should act on.
- * What is still missing keeps being said by the setup banners, which is their job.
+ * it is. It is written by finishing, from the last screen, which since 30/08 is the only way the setup
+ * closes (DECISIONI 30/08, «Dalla configurazione non si esce più a metà»): it means "do not put this in
+ * front of me again", whatever optional step was left for later. What is still missing keeps being said
+ * by the setup banners, which is their job.
  *
  * <p>Three rules shape the walk, and each answers a way the first version could go wrong:
  *
@@ -45,13 +46,13 @@ import app.hybrx.service.strava.StravaSyncService;
  *       with no model configured. Both are left out of the walk and out of the progress indicator, so
  *       nobody counts eight dots and answers seven;
  *   <li><b>two questions are required</b> — the body figures and the disciplines — and the setup will
- *       not jump past them. Not because a first-run wizard should trap anybody: the way out is at the
- *       bottom of every screen. Because the setup <em>ends</em> by asking the coach for a week of
- *       training, and a week built with no weight and no declared sport is a week built on nothing.
+ *       not jump past them, nor close before they are answered (DECISIONI 30/08, «Dalla configurazione non
+ *       si esce più a metà»): right after the goals the setup asks the coach for a week of training, and a
+ *       week built with no weight and no declared sport is a week built on nothing.
  * </ul>
  *
- * <p>Everything else has a "later" on it, and the cost of skipping is stated on the screen that asks,
- * in the terms it costs: without a weight there are no calories, without a target there are no
+ * <p>Every optional step has «Lo inserisco dopo» on it, which moves on and leaves the setup running; what
+ * skipping costs is said on the last screen, in the terms it costs: without a target there are no
  * percentages, without the three circumferences there is a BMI but no body-fat estimate.
  */
 @Service
@@ -94,7 +95,7 @@ public class OnboardingService {
      * Whether the guided setup is still open for this athlete.
      *
      * <p>Also what the gate reads before it holds a new account inside the walk. False the moment the
-     * setup is closed — finished or waved away — and from then on what is missing is said by the
+     * setup is closed — finished, from the last screen — and from then on what is missing is said by the
      * banners rather than blocking anything, which is the difference between a first run and an
      * athlete who deleted a weight six months in.
      */
@@ -291,23 +292,28 @@ public class OnboardingService {
         return java.util.Arrays.stream(OnboardingStep.values())
                 .filter(OnboardingStep::asksSomething)
                 .filter(step -> appliesTo(userId, step))
-                .map(step -> new StepState(step, isSatisfied(userId, step), step == current))
+                .map(step -> {
+                    boolean satisfied = isSatisfied(userId, step);
+                    boolean essentials = satisfied || (step.required()
+                            ? requiredAnswerPresent(userId, step) : answeredInPart(userId, step));
+                    return StepState.on(step, current, satisfied, essentials);
+                })
                 .toList();
     }
 
     /**
-     * Closes the guided setup, whether it was finished or waved away.
+     * Closes the guided setup, from the last screen: since 30/08 there is no way out halfway.
      *
-     * <p>Idempotent, and deliberately so: the last screen and the "later" link both land here, and an
-     * athlete who presses the browser's back button and finishes again should not have the date moved.
+     * <p>Idempotent, and deliberately so: every way off the last screen lands here, and an athlete who
+     * presses the browser's back button and finishes again should not have the date moved.
      */
     @Transactional
     public boolean close(UUID userId) {
         if (firstMissingRequired(userId).isPresent()) {
-            // Not while the two required questions are open. "Later" is an honest offer for the
-            // optional half of the walk and was a hole underneath the required half: it wrote the
-            // done-date, and the done-date was the only thing standing between a brand-new account
-            // and the whole application with no weight and no declared sport in it.
+            // Not while the two required questions are open. A "later" that closed the setup was a hole
+            // underneath the required half until 30/08: it wrote the done-date, and the done-date was the
+            // only thing standing between a brand-new account and the whole application with no weight
+            // and no declared sport in it. A stale page or a hand-made request still meets this.
             return false;
         }
         UserAccount account = require(userId);
@@ -350,6 +356,20 @@ public class OnboardingService {
         return stravaProperties.enabled() && strava.connection(userId) != null;
     }
 
+    /**
+     * Whether an optional step holds part of its answer: the measures, some of them and not all that the estimate
+     * needs. Collo e addome di una donna senza i fianchi leggevano «Misure, lasciata per dopo» sulla barra e «Senza
+     * misure c'è il BMI» alla fine, a misure scritte (verifiche del taglio 10, D-6): ora sono un passo fatto a meta',
+     * come il corpo senza lo stile di vita.
+     */
+    private boolean answeredInPart(UUID userId, OnboardingStep step) {
+        if (step != OnboardingStep.SHAPE) {
+            return false;
+        }
+        AthleteProfile profile = AthleteProfile.from(require(userId));
+        return profile.neckCm() != null || profile.waistCm() != null || profile.hipCm() != null;
+    }
+
     /** What a required step has to hold before the setup will go past it. */
     private boolean requiredAnswerPresent(UUID userId, OnboardingStep step) {
         return switch (step) {
@@ -366,10 +386,42 @@ public class OnboardingService {
     /**
      * One dot in the progress indicator.
      *
-     * @param step      which question
-     * @param satisfied whether the account already holds an answer to it
-     * @param current   whether this is the screen being looked at
+     * @param step           which question
+     * @param satisfied      whether the account already holds an answer to it - what the walk reads to decide
+     *                       where to go ({@link #nextAfter})
+     * @param current        whether this is the screen being looked at
+     * @param essentialsDone whether what the setup cannot continue without is there: for the body, the four
+     *                       figures of {@link #hasEssentials} even when the lifestyle is not (taglio 10, D11,
+     *                       27/09); for the measures, which are optional, any of them ({@link #answeredInPart},
+     *                       D-6). The bar lights on this, and the last screen says what is left of a step done by
+     *                       half - not «senza peso e altezza» to somebody who gave both, nor «senza misure» to
+     *                       somebody who wrote two. Its own field, because {@code satisfied} decides the road and
+     *                       must not move.
+     * @param skipped        before the screen being looked at and not answered: left for later on the way here.
+     *                       The bars say it apart from «still to come» (the mock's dashes, taglio 10), and the last
+     *                       screen lists exactly these under «Lasciate per dopo».
      */
-    public record StepState(OnboardingStep step, boolean satisfied, boolean current) {
+    public record StepState(OnboardingStep step, boolean satisfied, boolean current, boolean essentialsDone,
+            boolean skipped) {
+
+        /**
+         * A step as the walk to {@code current} sees it: «skipped» is before this screen and without an answer,
+         * derived like every step - nothing in the database (taglio 10, the four-state bars of mocks 42 and 43).
+         * The one place the rule is written: {@link OnboardingService#progress} asks it, and so do the pages the
+         * tests render, which used to copy it - and a test of the bars tested the copy (verifica delle prove del
+         * taglio 10, O6).
+         *
+         * @param essentialsDone the step's essentials are there (true whenever it is satisfied)
+         */
+        public static StepState on(OnboardingStep step, OnboardingStep current, boolean satisfied,
+                boolean essentialsDone) {
+            return new StepState(step, satisfied, step == current, essentialsDone,
+                    !essentialsDone && step.ordinal() < current.ordinal());
+        }
+
+        /** Answered by half: the essentials are there, the rest of the step is not. */
+        public boolean partly() {
+            return essentialsDone && !satisfied;
+        }
     }
 }

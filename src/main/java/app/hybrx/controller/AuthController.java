@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
@@ -41,23 +42,65 @@ public class AuthController {
     private final RateLimiter rateLimiter;
     private final ClientIpResolver clientIpResolver;
     private final long registrationsPerHour;
+    private final long refusalsPerHour;
 
     public AuthController(
             RegistrationService registrationService,
             PasswordPolicy passwordPolicy,
             RateLimiter rateLimiter,
             ClientIpResolver clientIpResolver,
-            @Value("${app.ratelimit.registration-per-hour-per-ip:3}") long registrationsPerHour) {
+            @Value("${app.ratelimit.registration-per-hour-per-ip:3}") long registrationsPerHour,
+            @Value("${app.ratelimit.registration-refusals-per-hour-per-ip:20}") long refusalsPerHour) {
         this.registrationService = registrationService;
         this.passwordPolicy = passwordPolicy;
         this.rateLimiter = rateLimiter;
         this.clientIpResolver = clientIpResolver;
         this.registrationsPerHour = registrationsPerHour;
+        this.refusalsPerHour = refusalsPerHour;
     }
 
+    /**
+     * The sign-in page. After a refused sign-in the address comes back in its field and the tick in
+     * «Mantieni l'accesso», from the flash {@code FailedLoginHandler} leaves (taglio 10, D2), which Spring puts
+     * in the model before this runs.
+     */
     @GetMapping("/login")
-    public String loginPage() {
+    public String loginPage(HttpServletRequest request, Model model) {
+        chooseTheNotice(request, model);
         return "auth/login";
+    }
+
+    /**
+     * The one notice the sign-in page shows above its fields, chosen here (taglio 10, mock 50): too many
+     * attempts, the session gone, a suspended account, one waiting to be activated, the wrong credentials, an
+     * account deleted, a registration just done - in this order, the first that applies. The page used to test
+     * each parameter by itself, and {@code ?error&expired} showed two. Whether it is an alert (something to do
+     * now) or a notice (something to know) goes with it: never the notice that fades, which is for «salvato».
+     */
+    static void chooseTheNotice(HttpServletRequest request, Model model) {
+        java.util.Map<String, String[]> asked = request.getParameterMap();
+        String key = null;
+        boolean alert = false;
+        if (Boolean.TRUE.equals(model.getAttribute("throttled"))) {
+            key = "login.throttled";
+            alert = true;
+        } else if (asked.containsKey("expired")) {
+            key = "login.expired";
+            alert = true;
+        } else if (asked.containsKey("suspended")) {
+            key = "login.suspended";
+        } else if (asked.containsKey("pending")) {
+            key = "login.pending";
+        } else if (asked.containsKey("error")) {
+            key = "login.error";
+            alert = true;
+        } else if (asked.containsKey("deleted")) {
+            key = "login.accountDeleted";
+        } else if (model.getAttribute("successKey") instanceof String done) {
+            key = done;
+        }
+        model.addAttribute("signInNotice", key);
+        model.addAttribute("signInNoticeIsAlert", alert);
     }
 
     /**
@@ -72,16 +115,57 @@ public class AuthController {
      * ago.
      */
     @RequestMapping("/login/throttled")
-    public String throttledLoginPage(Model model) {
+    public String throttledLoginPage(@RequestParam(name = "username", required = false) String username,
+            @RequestParam(name = "remember-me", required = false) String remember, HttpServletRequest request,
+            Model model) {
         model.addAttribute("throttled", true);
+        chooseTheNotice(request, model);
+        // The forward is the refused POST itself, so what was typed is still in it: the address goes back
+        // into its field, cut where the field stops, and never anything from the password (D2). Only from the
+        // forward: the mapping takes any request, and /login/throttled?username=… opened by hand - a link anybody
+        // can prepare - showed «Troppi tentativi» with an address already written (verifica del server, F5).
+        if (request.getDispatcherType() == jakarta.servlet.DispatcherType.FORWARD) {
+            model.addAttribute("signInEmail", app.hybrx.dto.TextLimits.clip(username, app.hybrx.dto.TextLimits.EMAIL));
+            model.addAttribute("signInRemember", remember != null);
+        }
         return "auth/login";
     }
 
+    /**
+     * The registration page.
+     *
+     * <p>{@code ?scaduta}: a submission refused for its token - the page left open too long, or a release in
+     * the middle - comes back here with what was typed ({@code StaleVisit}, taglio 10, D1): the name, the address,
+     * the date and the colour, never the passwords and never the consents. The date is read from text a
+     * request can write by hand, so what is not a date is an empty field, not an error page.
+     */
     @GetMapping("/register")
-    public String registerPage(Model model) {
-        model.addAttribute("form", new RegistrationForm());
-        model.addAttribute("passwordMinLength", passwordPolicy.minLength());
+    public String registerPage(HttpServletRequest request, Model model) {
+        RegistrationForm form = new RegistrationForm();
+        if (model.getAttribute(app.hybrx.config.StaleVisit.KEPT) instanceof java.util.Map<?, ?> kept) {
+            form.setDisplayName((String) kept.get("displayName"));
+            form.setEmail((String) kept.get("email"));
+            form.setPreferredAccent((String) kept.get("preferredAccent"));
+            try {
+                form.setBirthDate(kept.get("birthDate") == null ? null
+                        : java.time.LocalDate.parse((String) kept.get("birthDate")));
+            } catch (java.time.format.DateTimeParseException notADate) {
+                form.setBirthDate(null);
+            }
+        }
+        // The parameter has no value (?scaduta), so it is asked whether it is there, not what it says.
+        if (request.getParameterMap().containsKey("scaduta")) {
+            model.addAttribute("errorKey", "register.expired");
+        }
+        model.addAttribute("form", form);
+        addFormLimits(model);
         return "auth/register";
+    }
+
+    /** What the form's fields say before they are sent: the password's length, the newest birth date (D14). */
+    private void addFormLimits(Model model) {
+        model.addAttribute("passwordMinLength", passwordPolicy.minLength());
+        model.addAttribute("latestBirthDate", registrationService.latestBirthDate());
     }
 
     @PostMapping("/register")
@@ -92,19 +176,33 @@ public class AuthController {
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        model.addAttribute("passwordMinLength", passwordPolicy.minLength());
-
-        // Rate limit per network (spec §7.9) — checked before any database work so that a flood of
-        // signups cannot be used to probe the system or fill the table. Per network and not per
-        // address: an IPv6 subscriber has a whole /64, and counted per address every request was a
-        // fresh bucket (scan round 3, GDPR-2).
+        addFormLimits(model);
         String network = ClientIpResolver.networkOf(clientIpResolver.resolve(request));
-        if (!rateLimiter.tryConsume("register:net:" + network, registrationsPerHour, Duration.ofHours(1))) {
-            model.addAttribute("errorKey", "registration.failed.rate-limited");
+
+        // A form that cannot become an account is refused before the network's hour is spent (taglio 10,
+        // D4, 27/09): three typing mistakes - the passwords that differ, a date under sixteen, a password the
+        // policy refuses, a consent left unticked - closed the registration for a whole family's network for an
+        // hour, the right form included. None of these touches the database, computes a hash or says anything
+        // about an address, so there is nothing for the bucket to protect. They have a ceiling of their own,
+        // wider: a person gets it wrong three times, not twenty, and a «too young» writes a SECURITY line - only
+        // once the bucket has let it through, so the log has the ceiling too (verifica del server, F1).
+        String refused = bindingResult.hasErrors() ? "" : registrationService.refusal(form);
+        if (refused != null) {
+            if (!rateLimiter.tryConsume("register:refused:" + network, refusalsPerHour, Duration.ofHours(1))) {
+                model.addAttribute("errorKey", "registration.failed.rate-limited");
+            } else if (!refused.isEmpty()) {
+                registrationService.recordRefusal(refused);
+                model.addAttribute("errorKey", refused);
+            }
             return "auth/register";
         }
 
-        if (bindingResult.hasErrors()) {
+        // Rate limit per network (spec §7.9) — counted on the forms that go to the database, and checked
+        // before any database work so that a flood of signups cannot be used to probe the system or fill
+        // the table. Per network and not per address: an IPv6 subscriber has a whole /64, and counted per
+        // address every request was a fresh bucket (scan round 3, GDPR-2).
+        if (!rateLimiter.tryConsume("register:net:" + network, registrationsPerHour, Duration.ofHours(1))) {
+            model.addAttribute("errorKey", "registration.failed.rate-limited");
             return "auth/register";
         }
 

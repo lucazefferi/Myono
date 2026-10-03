@@ -16,13 +16,11 @@
   Italian into an English recogniser returns nothing usable, which looked like
   broken dictation rather than a wrong attribute.
 
-  data-theme and data-accent carry the athlete's two
-  appearance choices: the first decides the surfaces (black or white), the second
-  the one colour that marks everything that matters, the third how strongly the
-  drawn background is painted behind it all. Rendered here, in the opening tag, so
+  data-accent carries the athlete's palette; data-theme is "dark" for every one of
+  them since the light theme left on 03/10. Rendered here, in the opening tag, so
   the page paints in the right colours immediately - anything applied by script
-  flashes the wrong colours first. ThemeAdvice supplies all three, and each can
-  only be one id out of a fixed set because each comes from an enum, so none can be
+  flashes the wrong colours first. ThemeAdvice supplies both, and each can only be
+  one id out of a fixed set because each comes from an enum, so neither can be
   reflected into the page as arbitrary text.
 */-->
 <html xmlns:th="http://www.thymeleaf.org"
@@ -80,7 +78,7 @@
          colore con cui il browser tinge la propria barra. Su ogni pagina e non solo sulla vetrina,
          perche' l'offerta di installare la fa il browser sulla pagina che si sta guardando - e chi
          gia' usa l'applicazione non passa piu' dalla vetrina. */-->
-    <th:block th:replace="~{fragments/app-install :: appHead(${theme})}"></th:block>
+    <th:block th:replace="~{fragments/app-install :: appHead}"></th:block>
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="stylesheet" th:href="@{/css/checkin.css}">
     <link rel="stylesheet" th:href="@{/css/footer.css}">
@@ -122,7 +120,19 @@
       drawn here inline and, separately, as a plain gradient word on the sign-in page: two logos for
       one brand, and the page every visitor sees first had the one without the ring.
     */-->
-    <a class="logo" th:href="@{/dashboard}">
+    <!--/*
+      SULLA FINE DELLA CONFIGURAZIONE il marchio e il profilo sono bottoni del modulo che la chiude
+      (form="onboarding-close", la meta in «to»), come ogni altra uscita di quella schermata: da collegamenti portavano
+      alla home e al profilo con la configurazione aperta, la home diceva «La configurazione e' a meta'» sotto «Tutto
+      pronto», e il prossimo accesso tornava su /welcome (verifiche del taglio 10, D-3; Luca: «1 si»). Lo stesso
+      aspetto: il foglio di stile toglie la materia dei bottoni (nav.top button.logo, nav.top button.rbtn). Sulle
+      domande restano collegamenti: li' la configurazione non si chiude, e il cancello riporta alla domanda aperta.
+    */-->
+    <button th:if="${stepId == 'done'}" class="logo" type="submit" form="onboarding-close" name="to"
+            value="/dashboard">
+        <span th:replace="~{fragments/brand :: mark}"></span>
+    </button>
+    <a th:unless="${stepId == 'done'}" class="logo" th:href="@{/dashboard}">
         <span th:replace="~{fragments/brand :: mark}"></span>
     </a>
 
@@ -175,17 +185,15 @@
                         th:classappend="'swatch-' + ${choice.id()}
                                 + (${choice.id() == accent} ? ' is-current' : '')"
                         th:attr="aria-current=${choice.id() == accent} ? 'true' : null,
-                                 data-theme=${choice.theme().id()},
                                  aria-label=#{'accent.' + ${choice.messageSuffix()}},
                                  title=#{'accent.' + ${choice.messageSuffix()}}"></button>
             </span>
 
             <!--/*
               Qui c'era il bottone chiaro/scuro, e con lui le due icone (la luna e il sole) nel riassunto. Spento (Luca, 29/09: «per ora
-              disabilita la scelta dello sfondo chiaro o scuro»): lo sfondo lo porta la tavolozza - due sono scure e due chiare - e
-              scegliere il colore sceglie anche lui. Tolto dal documento e non nascosto: un controllo nascosto resta raggiungibile da
-              tastiera. Il tema salvato (`preferred_theme`) segue la tavolozza (`Accent.theme()`), e il server non legge piu' quello
-              che un atleta aveva scelto prima.
+              disabilita la scelta dello sfondo chiaro o scuro»): lo sfondo lo porta la tavolozza, sempre scuro, e il tema chiaro e'
+              uscito anche dal foglio il 03/10. Tolto dal documento e non nascosto: un controllo nascosto resta raggiungibile da
+              tastiera.
             */-->
             <!--/*
               Qui stavano i tre passi dello sfondo - intero, mezzo, spento.
@@ -218,7 +226,15 @@
       casella di spunta che sta in cima al documento, non un fratello da raggiungere con un
       selettore. Nessuno script, come prima.
     */-->
-    <a class="rbtn" th:href="@{/profile}" th:attr="aria-label=#{nav.profile}">
+    <!--/* Il profilo, e sulla fine della configurazione un bottone che la chiude, come il marchio qui sopra. */-->
+    <button th:if="${stepId == 'done'}" class="rbtn" type="submit" form="onboarding-close" name="to"
+            value="/profile" th:attr="aria-label=#{nav.profile}">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+        </svg>
+    </button>
+    <a th:unless="${stepId == 'done'}" class="rbtn" th:href="@{/profile}" th:attr="aria-label=#{nav.profile}">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
@@ -595,13 +611,23 @@
         </div>
 
         <nav class="footer-links">
-            <a th:href="@{/privacy}" th:text="#{footer.privacy}">Your data</a>
+            <!--/* Da anonimi l'informativa, che e' pubblica: «I tuoi dati» portava a /privacy, autenticata, cioe'
+                 di nuovo alla pagina di accesso da cui si partiva - sulla pagina dove chi si registra cerca che
+                 cosa succede ai suoi dati di salute (taglio 10, D15). */-->
+            <a th:if="${#authorization.expression('isAuthenticated()')}" th:href="@{/privacy}"
+               th:text="#{footer.privacy}">Your data</a>
+            <a th:unless="${#authorization.expression('isAuthenticated()')}" th:href="@{/privacy-policy}"
+               th:text="#{footer.privacyNotice}">Privacy notice</a>
             <!--/* Shown only when an address is configured: a "Support" link that opens a mail
                  client addressed to nobody is worse than no link. */-->
             <a th:if="${supportEmail}" th:href="'mailto:' + ${supportEmail}"
                th:text="#{footer.support}">Support</a>
-            <a th:href="@{''(lang='en')}" th:text="#{language.short.english}">EN</a>
-            <a th:href="@{''(lang='it')}" th:text="#{language.short.italian}">IT</a>
+            <!--/* La lingua, tranne su /login, che ha la sua sotto il modulo: due scelte della lingua sulla stessa
+                 pagina, e questa senza quella in uso segnata (verifiche del taglio 10, D-9). */-->
+            <th:block th:unless="${currentPath == '/login'}">
+                <a th:href="@{''(lang='en')}" th:text="#{language.short.english}">EN</a>
+                <a th:href="@{''(lang='it')}" th:text="#{language.short.italian}">IT</a>
+            </th:block>
         </nav>
 
         <p class="footer-note" th:text="#{footer.dataNotice}">

@@ -486,6 +486,23 @@
          numeri che si verificano a mente. Le sagome che a mente non si verificano vanno ricalcate -
          due tentativi a mano libera in questo file hanno prodotto un manubrio che sembrava un
          papillon. */-->
+    <!--/*
+      Tre segni del taglio 10 (l'ingresso), presi dal foglio delle icone del mock (docs/lavoro/mock-mobile/
+      icone.svg) e non disegnati a mano: la spunta dell'anello e delle righe della fine, l'orologio della beta
+      chiusa, il globo della lingua.
+    */-->
+    <svg th:case="'check'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12.5 10 17.5 19 7"/>
+    </svg>
+    <svg th:case="'clock'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
+    </svg>
+    <svg th:case="'globe'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>
+    </svg>
     <svg th:case="'info'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9"/>

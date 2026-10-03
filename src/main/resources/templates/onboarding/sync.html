@@ -25,10 +25,10 @@
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.sync.heading}">Where does your training come from?</h1>
 
+        <p class="muted step-heading" th:text="#{onboarding.sync.intro}">
+            Connect an account and your workouts arrive on their own. You can also do this later.
+        </p>
         <div class="step-body">
-            <p class="muted" th:text="#{onboarding.sync.intro}">
-                Connect an account and your workouts arrive on their own. You can also do this later.
-            </p>
 
             <p class="muted" th:if="${stravaConnected}" th:text="#{onboarding.sync.connected}">
                 Strava is connected. New workouts will arrive by themselves.
@@ -69,8 +69,8 @@
 
             <!--/* Continue and skip are the same act on this screen: there is nothing here to save, so
                  one button posting to the skip handler rather than two that do the same thing. */-->
-            <form method="post" th:action="@{'/welcome/' + ${stepId} + '/skip'}">
-                <button class="btn btn-primary btn-block mt-24" type="submit"
+            <form method="post" th:action="@{'/welcome/' + ${stepId} + '/skip'}" data-send-once>
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>
             <!--/* Nessun "lo inserisco dopo": qui avanti e saltare sono lo stesso gesto, ed e' il

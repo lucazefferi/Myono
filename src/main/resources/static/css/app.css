@@ -169,23 +169,12 @@
 /*
   Colour tokens.
 
-  Every colour in this stylesheet comes from here, which is the whole reason a
-  light theme is a dozen overrides rather than a rewrite. :root is the dark
-  theme; [data-theme="light"] on <html> swaps the surfaces and the text.
-
-  Two independent axes, and keeping them independent is what makes four accents
-  cost eight small blocks instead of eight stylesheets:
-
-    data-theme  = dark | light          -> surfaces, text, shadows
-    data-accent = pink | green | orange | tiffany -> the accent tokens only
+  Every colour in this stylesheet comes from here. :root is the ground, and
+  data-accent on <html> picks the palette.
 
   The accent tokens used to be called --pink, which stopped being true the day
   the athlete could choose Tiffany. They are --accent* now: same values, honest
   name, and every rule in this file already went through them.
-
-  The light theme exists for a real situation, not for taste: outdoors in
-  sunlight a black screen is close to unreadable, and an athlete checking their
-  session mid-ride is exactly the person who will be outdoors.
 */
 :root {
   color-scheme: dark;
@@ -388,12 +377,12 @@
 
   /*
     THE ACCENT: ONE VALUE PER COLOUR, and it is --accent-base. Everything else on this page is
-    derived from it, in both modes, which is why adding a fifth colour is a single line.
+    derived from it, which is why adding a fifth colour is a single line.
 
     Derived rather than hand-picked twice because two hand-written variants drift: the first time
     somebody tunes the dark pink and forgets the light one, the app has two different pinks and
     nobody notices for a month. color-mix() does the tuning, and the percentages below were chosen
-    by measuring contrast, not by eye - see the light block.
+    by measuring contrast, not by eye.
 
     E IL VALORE E' CAMPIONATO DAL MARCHIO, non scelto. Era #ff1e8e, e a fianco del logo si vedeva:
     "i colori non matchano, nel logo sono piu' accesi". Misurato invece che guardato, il rosa del
@@ -430,9 +419,8 @@
 
     "Aumentiamo la palette a tre colori: i due scelti dall'utente e una variante, in affinita', in
     qualche elemento della dashboard." Dichiararlo vorrebbe dire scriverlo per ognuna delle sette
-    tavolozze, in tre posti ciascuna - i selettori per attributo, quelli della scelta in corso e il
-    blocco chiaro - cioe' ventun valori da tenere in riga a mano. La prima tavolozza nuova ne
-    dimenticherebbe uno.
+    tavolozze, in due posti ciascuna - i selettori per attributo e quelli della scelta in corso - cioe'
+    quattordici valori da tenere in riga a mano. La prima tavolozza nuova ne dimenticherebbe uno.
 
     Quindi si ricava, ruotando la TINTA del secondo colore di sessanta gradi. E' la stessa
     regola di --accent-2 rispetto all'accento - il vicino sulla ruota - fatta un passo piu' in la':
@@ -458,18 +446,16 @@
   --on-accent: #0a0006;
   /* Accent-coloured text on the page background, lifted towards white so it stays legible at 13px. */
   --accent-ink: color-mix(in srgb, var(--accent) 55%, white);
-  /* Accent-coloured text, as its own token so it can be darkened without touching the colour
-     itself. Identical to the accent today, in both modes: the athlete asked for one colour that does
-     not change, and this is the seam to pull if a neon on white turns out to be too pale to read. */
+  /* Accent-coloured text, as its own token so it can be changed without touching the colour
+     itself. Identical to the accent here; a palette whose accent does not read as text points it at
+     --accent-ink (chrome, below). */
   --accent-text: var(--accent);
   /* Il gemello di --accent-text per il secondo colore del marchio: i segni delle date segnate (il
      pallino della striscia, la sagoma della gara, la stella del mese) sono nel secondo colore
-     perche' una data e' un'altra famiglia di cose rispetto a un allenamento. Nello scuro e' il
-     colore stesso; nel chiaro si scurisce come --accent-text, perche' con volt --accent-2 e'
-     #f2f4f7, bianco su bianco (verifiche del 26/09). */
+     perche' una data e' un'altra famiglia di cose rispetto a un allenamento. */
   --accent-2-text: var(--accent-2);
-  /* Quanto nero entra nelle cifre dei macronutrienti scritte su un foglio (i sette giorni): niente nel
-     buio, meta' nel chiaro, dove il ciano e il giallo delle barre sul bianco erano 1,5 a 1. */
+  /* Quanto nero entra nelle cifre dei macronutrienti scritte su un foglio (i sette giorni): niente. Era
+     meta' nel tema chiaro, tolto il 03/10, dove il ciano e il giallo delle barre sul bianco erano 1,5 a 1. */
   --macro-shade: 0%;
 
   /* Fluorescent means the colour bleeds past its own edge: a tight core and a wide wash.
@@ -679,202 +665,10 @@
   --lift-edge-1: 1px 1px 0 0 color-mix(in srgb, var(--solid) 74%, #000);
 }
 
-/* Le stesse in chiaro. La lista di selettori e' quella del blocco del tema con ` *` in coda:
-   piu' specifica del `*` nudo, quindi vince, ed e' l'unico modo di tenerle per elemento in tutti e
-   due i temi. Il :root da solo c'e' perche' `*` prende anche <html>, e senza di lui la radice
-   resterebbe con i valori del tema scuro. */
-:root[data-theme="light"],
-:root[data-theme="light"] *,
-:root[data-theme="light"] *::before,
-:root[data-theme="light"] *::after {
-  /* Su fondo chiaro la spazzolatura passa a righe scure, perche' su un metallo chiaro il solco e'
-     l'ombra e non la luce. La lucentezza dei riquadri e' quasi tutta bianca (su una faccia bianca non
-     si vede, e su una tinta si') e lo spegnimento un quarto di quello scuro: su una faccia chiara una
-     scura di troppo fa una macchia, e un bianco piu' bianco non e' un riflesso, e' uno strappo. Le
-     lunghezze sono quelle del tema scuro. La bombatura dei bottoni ha il colmo a meta' e il bordo a
-     poco piu' di meta': su un bottone bianco il colmo non si vede, e si vede il bordo che si volta; su
-     un pieno nell'accento si vedono tutti e due. */
-  --metal-face:
-    linear-gradient(
-      168deg,
-      rgba(255, 255, 255, .75) 0,
-      rgba(255, 255, 255, .30) 26px,
-      rgba(255, 255, 255, 0) 78px),
-    linear-gradient(
-      348deg,
-      rgba(16, 16, 28, .045) 0,
-      rgba(16, 16, 28, 0) 64px),
-    var(--plain-face);
-  --plain-face:
-    repeating-linear-gradient(
-      168deg,
-      rgba(16, 16, 28, .012) 0 1px,
-      rgba(0, 0, 0, 0) 1px 3px),
-    linear-gradient(var(--solid), var(--solid));
-  --button-face:
-    radial-gradient(
-      ellipse farthest-corner at 40% 22%,
-      rgba(255, 255, 255, .30) 0,
-      rgba(255, 255, 255, .10) 34%,
-      rgba(255, 255, 255, 0) 56%,
-      rgba(16, 16, 28, .09) 100%),
-    repeating-linear-gradient(
-      168deg,
-      rgba(16, 16, 28, .012) 0 1px,
-      rgba(0, 0, 0, 0) 1px 3px),
-    linear-gradient(var(--solid), var(--solid));
-  /* I due pixel anche qui, ma la rampa resta corta: su una faccia bianca il 60% verso il nero
-     sarebbe un grigio medio, e una tessera il cui spessore e' piu' scuro del piano su cui poggia
-     non si legge come sollevata, si legge come un buco. Abbastanza da vedersi, non tanto da
-     pesare: 93 e 82, la cima e la meta' scura della rampa da quattro di prima. Il 93 sta sotto
-     l'angolo spento della faccia, che qui arriva a poco meno del 96. */
-  --lift-edge:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 93%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 82%, #000);
-  /* E i due dei bottoni (Luca, 28/09, «fianco ridotto a 2px»: nel tema scuro lo era gia', nel chiaro restavano
-     quattro): il primo e il terzo gradino della rampa di prima, dall'83 al 75, sotto alla faccetta in ombra. */
-  --button-edge:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 83%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 75%, #000);
-  /* E i due dei segni, con la stessa regola: il primo e il terzo gradino dei bottoni. */
-  --sign-edge:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 83%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 75%, #000);
-  --lift-edge-xs:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 93%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 87%, #000);
-  --lift-edge-1: 1px 1px 0 0 color-mix(in srgb, var(--solid) 87%, #000);
-}
 /* La rotazione vera, dove la sintassi relativa esiste. Fuori di qui resta la mescola, che e' un
    ripiego e non un errore: si vede un colore in meno, non un colore sbagliato. */
 @supports (color: oklch(from red l c h)) {
   :root { --accent-3: oklch(from var(--accent-2) l c calc(h + 60)); }
-}
-
-
-/*
-  Light theme.
-
-  Not an inversion. Neon pink on white at full strength is unpleasant and fails
-  contrast on small text, so the accent is darkened for text while the fills stay
-  the brand pink, and the glows are cut right back - a glow on a white background
-  reads as a printing error.
-*/
-/*
-  Il secondo selettore e' la vetrina, che un attributo data-theme non ce l'ha e non puo' averlo: li'
-  non c'e' un profilo su cui scrivere la preferenza, quindi il comando e' una casella di spunta e
-  :has() la legge da :root - lo stesso meccanismo con cui la stessa pagina sceglie l'accento.
-
-  Scritto prima e non dopo di proposito: AccentTest cerca la stringa `:root[data-theme="light"] {`
-  per leggere questo blocco e controllare che il chiaro non ridipinga l'accento. Messo in coda al
-  gruppo, quel testo resta dov'era.
-*/
-:root[data-theme="light"] {
-  color-scheme: light;
-
-  --bg: #f6f6f8;
-  --ink: #16161c;
-  --ink-2: #35353f;
-  /*
-    THE TWO QUIET GREYS, MEASURED AGAINST THE DARKEST THING THEY LAND ON.
-
-    --mut2 was #83879a: 3.30 : 1 on this background, under the 4.5 : 1 body text needs, and it carries
-    the small print - the units, the hints, the tile captions. The same defect was found and fixed in
-    the dark palette by reading the dashboard outdoors; here nobody had measured, and the light theme
-    shipped with it.
-
-    Then measured again on the painted page rather than against the page colour, which is what found
-    the rest of it. Neither grey sits only on white: they land on the tile fill (#eeeef0 composited),
-    the metric fill (#e2e2e4) and the setup banner (#d9d8da), and on that last one --mut itself was
-    4.40 : 1 and --mut2 3.56.
-
-    So both are set against the worst ground and not the best. --mut is 4.91 : 1 on the banner and
-    6.46 on the page; --mut2 is 4.61 and 6.07. Still two distinct steps, still both quieter than
-    --ink-2 above them: the hierarchy is what these four levels are for.
-  */
-  --mut: #555967;
-  --mut2: #595d6c;
-
-  --line: rgba(16, 16, 28, .14);
-  --line-soft: rgba(16, 16, 28, .09);
-  --week-outline: #cfd3db;
-
-  --surface: #ffffff;
-  --surface-2: #ffffff;
-  --frame: var(--line);
-  --field: rgba(16, 16, 28, .035);
-  --field-soft: rgba(16, 16, 28, .02);
-  --track: rgba(16, 16, 28, .10);
-
-  --bar: rgba(255, 255, 255, .98);
-  --panel: #ffffff;
-  --scrim: rgba(16, 16, 28, .38);
-  --shadow-card:
-    1px 1px 1px rgba(16, 16, 28, .07),
-    1px 2px 4px -1px rgba(16, 16, 28, .08),
-    2px 6px 13px -4px rgba(16, 16, 28, .10);
-  --shadow-tile:
-    1px 1px 1px rgba(16, 16, 28, .06),
-    1px 2px 4px -2px rgba(16, 16, 28, .07);
-  --shadow-button:
-    1px 1px 2px rgba(16, 16, 28, .09),
-    3px 5px 8px -3px rgba(16, 16, 28, .10),
-    4px 9px 16px -7px rgba(16, 16, 28, .12);
-  --edge-lit: inset 1px 1px 0 rgba(255, 255, 255, .9);
-  /* Su una faccia bianca la faccetta alla luce e' il bianco pieno, e quella in ombra un grigio appena:
-     una scura di troppo su un bottone chiaro disegna un contorno, non un taglio. */
-  --button-bevel:
-    inset 2px 2px 0 rgba(255, 255, 255, .85),
-    inset -2px -2px 0 rgba(16, 16, 28, .09);
-  --shadow-panel: 0 18px 44px rgba(16, 16, 28, .18);
-
-  /*
-    THE ACCENT DOES NOT CHANGE BETWEEN MODES. One coded value per colour, and light mode uses the
-    same one at the same strength, glow included - the surfaces change, the accent does not. That is
-    the point of having two independent axes.
-
-    It used to darken the accent by half here and drop the glows. The reasoning was contrast, and the
-    numbers are worth keeping written down: neon green at full strength on #f6f6f8 measures 1.4 : 1,
-    where body text wants 4.5 : 1. It is fine for a filled button (dark ink on a bright fill), fine
-    for a border, fine for a ring, and hard to read as small text.
-
-    So if accent-coloured *text* on the light background ever needs help, the knob is --accent-text
-    below: it is the accent everywhere it is a colour, and the one place to darken if it has to be
-    read at 13px. Nothing else needs touching, and no colour has to be picked twice.
-  */
-  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
-  --accent-line: color-mix(in srgb, var(--accent) 55%, transparent);
-  /* Dark ink on a bright fill: measured 5.7 to 15.5 against all four bases, where white scores
-     1.3 to 3.6. The same value serves both modes for the same reason. */
-  --on-accent: #0a0006;
-  /*
-    Mixed half and half, down from 70%. At 70% the green resolved to #1eb25f and measured 2.77 : 1 on
-    white, and Tiffany 3.16 - so accent-coloured text was illegible on a light page for two of the
-    four palettes, in the one token whose entire job is being legible. At 50% the worst of the four is
-    the green at 4.99 : 1 and the best the pink at 10.11.
-  */
-  --accent-ink: color-mix(in srgb, var(--accent) 50%, black);
-  /*
-    And the knob, turned. This is the value links and other accent-coloured text take; on the dark
-    theme it is the accent itself, here it is the darkened one. The fills, borders, rings and glows
-    keep the brand colour at full strength - only text moves, which is the whole reason this is a
-    separate token from --accent.
-  */
-  --accent-text: var(--accent-ink);
-  /* Lo stesso per il secondo colore: a meta' con il nero. Con volt #797a7c, 4,3 a 1 sul bianco; per
-     un segno ne basta 3. */
-  --accent-2-text: color-mix(in srgb, var(--accent-2) 50%, black);
-  /* Le cifre dei macronutrienti a meta' con il nero: il ciano delle proteine 5,5 a 1 sul bianco. */
-  --macro-shade: 50%;
-
-  --danger: #c62828;
-  --danger-ink: #8c1d1d;
-  --ok: #1a7f37;
-  /* Piu' scuro del gemello notturno: su fondo chiaro un ambra brillante non si legge. */
-  --warn: #a35c00;
-  /* Lo stesso: un arancione acceso su bianco, a 12px, non si legge. 5,2 a 1 sul bianco. */
-  --over: #c2410c;
-
 }
 
 /*
@@ -882,18 +676,16 @@
 
   Luca, 29/09: «sostituisci le attuali palette con queste in allegato e coi seguenti codici colore; per ora
   disabilita la scelta dello sfondo chiaro o scuro». Ogni tavolozza e' tre colori nella proporzione 60/30/10 - il
-  fondo, il colore principale degli elementi dell'interfaccia, il dettaglio - e PORTA IL SUO FONDO: due sono scure e
-  due chiare, e il tema (`data-theme`, scritto dal server da `Accent.theme()`) le segue. Non vale piu' la regola che
+  fondo, il colore principale degli elementi dell'interfaccia, il dettaglio - e PORTA IL SUO FONDO, sempre scuro (il
+  tema chiaro e' uscito il 03/10: nessuna tavolozza lo accendeva piu'). Non vale piu' la regola che
   stava qui («il fondo e' una decisione del tema, non dell'accento»: tre volte su tre un fondo attaccato a un accento
   era finito generalizzato a tutti): e' stata rivista da chi decide.
 
   Il rosa e ciano (quella di sempre, `#ff009f` e `#39cdfe` sul navy `#031022`) e' quella di :root e il default: nessuna regola sua. Le
   altre quattro sono un blocco ciascuna, con quello che cambia: i due colori (`--accent-base` e `--accent-2`), il
   fondo, e l'inchiostro scritto sopra un riempimento pieno (`--on-accent`: scuro sull'arancio e sul lime, chiaro sul
-  viola e sul blu). Nel chiaro il resto viene dal blocco del tema chiaro; nello scuro le superfici sono scritte qui,
-  per il fondo. Il selettore e' doppio: l'attributo che scrive il server, e il radio spuntato sulle pagine pubbliche
-  che un account non ce l'hanno. Le due tavolozze chiare, sulle pagine pubbliche, accendono anche il tema chiaro
-  (le due liste di selettori piu' su).
+  viola e sul blu); le superfici sono scritte qui, per il fondo. Il selettore e' doppio: l'attributo che scrive il
+  server, e il radio spuntato sulle pagine pubbliche che un account non ce l'hanno.
 */
 /* L'arancio e il celeste ghiaccio, sul suo fondo antracite: scuro, con le superfici scritte qui perche' :root e' il rosa. */
 :root[data-accent="atomic"],
@@ -921,7 +713,7 @@
   --bar: rgba(11, 10, 20, .98);
   --panel: rgba(23, 22, 38, .99);
   --on-accent: #dff6ff;
-  /* Il viola pieno su un fondo quasi nero fa 2,6 a 1: come testo si schiarisce verso il bianco (--accent-ink), come il blu nel chiaro si scurisce. */
+  /* Il viola pieno su un fondo quasi nero fa 2,6 a 1: come testo si schiarisce verso il bianco (--accent-ink). */
   --accent-text: var(--accent-ink);
 }
 /* Il verde fluo e il blu elettrico, sul suo fondo notte tinto di verde. Sul blu non si legge: e' un dettaglio, mai testo. */
@@ -1349,7 +1141,6 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 .planned-figure,
 .session-when-value,
 .tile-value,
-.volume-value,
 .zone-pct { font-variant-numeric: tabular-nums; }
 
 /* Uppercase condensed micro-labels: the mockup's signature detail. */
@@ -1690,72 +1481,418 @@ input[type="file"] {
 .btn-quiet:hover { border-color: var(--danger); color: var(--danger); }
 
 /*
-  ---------- the guided setup ----------
+  ---------- l'accesso e la registrazione ----------
 
-  Up to eight questions after the first login, one to a screen. Everything here is in service of one
-  idea: the athlete should be able to see, without reading, how much is left and that they may stop.
-
-  The bars are the progress - one per question this athlete is asked, filled when the account holds an
-  answer and solid when it is the screen in front of you. The name of each is in the markup as hidden
-  text, because a row of coloured bars tells somebody using a screen reader nothing at all, and the
-  name of the current one is printed on the line below.
-
-  Two ways out, styled apart on purpose: "I'll add this later" sits inside the card, under the question
-  it skips, and "leave the setup" sits below the card. Neither uses the destructive quiet button of the
-  rest of the application - that one turns red on hover, and skipping a question is not a dangerous act.
+  I mock 50 e 51 (taglio 10, 27/09): il marchio in alto che riporta alla vetrina, la testata della casa, i
+  campi sulla pagina senza una tessera intorno (T10-D10), un bottone grande, e sotto l'altra porta e la
+  lingua. Tutto sotto .auth, sul <main> delle due pagine: le classi dei campi, delle caselle, dei pallini e
+  della lingua sono quelle del profilo e della vetrina.
 */
-.onboarding { max-width: 560px; margin: 0 auto; }
-.onboarding-mark { display: flex; justify-content: center; margin: 6px 0 18px; }
-.onboarding-mark .logo-mark { height: 24px; }
-
-.onboarding-progress {
+.auth .brand.auth-mark { margin: 30px 0 26px; }
+/* Il marchio porta alla vetrina: 44 punti di bersaglio anche dove il disegno e' alto 34. */
+.auth .brand.auth-mark > a { min-height: 44px; }
+.auth .auth-form { margin-top: 6px; }
+.auth .auth-go {
   display: flex;
-  gap: 6px;
-  list-style: none;
-  padding: 0;
-  margin: 0 0 14px;
+  margin-top: 24px;
+  min-height: 56px;
+  font-size: 16px;
 }
-/* A bar and nothing else. The names sit on the line below now: there are up to eight questions, and
-   eight words across a phone came out at five characters each. The name is still in the markup for a
-   screen reader, hidden with .sr-only. */
-.onboarding-progress li {
-  flex: 1;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--line);
-}
-/* Answered: filled, but softly. Current: the full accent, so the screen you are on reads loudest even
-   when it is not the one furthest along. */
-.onboarding-progress li.is-done { background: color-mix(in srgb, var(--accent) 45%, transparent); }
-.onboarding-progress li.is-current { background: var(--accent); }
-
-/* "Step 3 of 7 — Measurements". The count is of the questions this athlete is actually asked. */
-.onboarding-where {
+/* «Mantieni l'accesso»: l'etichetta e' la riga, il nome e il perche' a sinistra e la casella a destra; si
+   spunta toccando qualunque punto dei suoi 64 punti. */
+.auth .auth-remember {
   display: flex;
-  gap: 8px;
-  align-items: baseline;
-  margin: 0 0 14px;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--mut2);
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  margin: 20px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: var(--field);
+  font-family: var(--sans);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
 }
-.onboarding-where-what { color: var(--ink); font-weight: 700; }
-
-.onboarding-card { padding-bottom: 22px; }
-.onboarding-card .step-body > p:first-child { margin-bottom: 16px; }
-
-/* What each question is for, on the welcome screen; what a skipped one costs, on the closing one. */
-.onboarding-list { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 14px; }
-.onboarding-list li { display: grid; gap: 2px; }
-.onboarding-list-what {
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
+.auth .auth-remember-text { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; }
+.auth .auth-remember-what { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.auth .auth-remember-why { font-size: 13px; line-height: 1.35; color: var(--mut); }
+.auth .auth-remember input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent-text);
+}
+/* La beta chiusa, detta prima dei campi: nell'accento tenue, con il segno dell'orologio. PIATTA, di proposito, e
+   non una tessera di metallo come i riquadri (la regola di Luca del 27/09, «i box non interagibili devono avere
+   effetto metallico»): e' della famiglia degli avvisi - lo stesso fondo e lo stesso filo di .alert-notice, che dice
+   «Account creato» dopo l'invio con le stesse parole - e un avviso nella pagina e' una frase con un colore, non un
+   riquadro da leggere come contenuto (verifiche del taglio 10, regole 2.4). */
+.auth .auth-beta {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: 16px;
+  background: var(--accent-soft);
+}
+.auth .auth-beta-ico {
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--accent-soft);
   color: var(--accent-text);
 }
+.auth .auth-beta-ico .ico { display: block; width: 19px; height: 19px; --ico-tint: var(--accent-text); color: var(--ico-tint); }
+.auth .auth-beta p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.auth .auth-beta strong { display: block; margin-bottom: 2px; font-size: 15px; color: var(--ink); }
+/* I due documenti sotto il primo consenso, rientrati quanto il testo della casella (20 + 12), con uno spazio
+   vero fra loro e 44 punti ciascuno: fuori dall'etichetta, toccarli non spunta niente. */
+.auth .auth-consent-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: -14px 0 0 32px;
+  font-size: 14px;
+}
+.auth .auth-consent-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+/* I due consensi rispondono su tutta la riga: l'etichetta E' la riga - dal bordo sinistro, sotto la casella, fino in
+   fondo, alta 44 almeno - e la casella le sta sopra, nel suo rientro. Prima il dito lo prendevano la casella da 20 e
+   l'etichetta alta 21, e i dodici punti fra le due no: sono i due tocchi obbligatori della pagina (verifiche del
+   taglio 10, D-4). NON con uno pseudo-elemento dell'etichetta: elementFromPoint lo da' all'etichetta, ma un tocco
+   vero di Chromium manda il click al contenitore, e la casella non si spunta (provato col dito via CDP, 03/10). La
+   casella resta quella che prende il fuoco della tastiera. */
+.auth .checkbox-row { position: relative; padding: 0; }
+.auth .checkbox-row input { position: absolute; top: 10px; left: 0; }
+.auth .checkbox-row label {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 10px 0 10px 32px;
+  cursor: pointer;
+}
+/* I pallini del colore da 34, come nel mock, in un bersaglio da 44: sette in fila stanno a 360. */
+.auth .accent-choice { flex-wrap: wrap; margin-left: -5px; }
+.auth .accent-choice .swatch { width: 34px; height: 34px; padding: 5px; }
+.auth .accent-pick:checked + .swatch::after,
+.auth .accent-pick:focus-visible + .swatch::after { inset: 2px; }
+.auth .auth-other { margin: 22px 0 0; text-align: center; font-size: 15px; color: var(--mut); }
+.auth .auth-other a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.auth .auth-lang { gap: 6px; margin-top: 22px; font-size: 13.5px; color: var(--mut); }
+.auth .auth-lang .ico { width: 16px; height: 16px; }
+.auth .auth-lang a { color: var(--mut); text-decoration: none; }
+/* La lingua in uso: testo, non un collegamento (D-9), detto con il peso e il colore della riga. */
+.auth .auth-lang [aria-current] { padding: 0 6px; color: var(--ink-2); font-weight: 600; }
+
+/*
+  ---------- la configurazione guidata ----------
+
+  Fino a nove domande dopo il primo accesso, una per schermata, e dal taglio 10 (27/09) il disegno dei mock
+  40-43: il conto in alto a destra, sotto le barre, poi la testata della casa (.page-top) e la domanda sulla
+  pagina, senza una tessera intorno (T10-D10). Tutto quello che si vede e' deciso qui, sotto .onboarding: le
+  classi dei campi, delle righe e delle pastiglie sono quelle del profilo, e un nome condiviso ridisegnato da
+  solo cambierebbe anche quelle pagine.
+
+  Le barre sono l'avanzamento, una per domanda, in quattro stati che dice il server: fatta, saltata, questa,
+  da fare. La forma dice lo stato anche a chi non distingue i colori - piena, tratteggiata, piena e piu' larga,
+  vuota - e i colori sono l'accento del testo: con volt nel chiaro l'accento pieno e' un filo giallo su
+  bianco (critica della pagina, E8). Il nome e lo stato di ognuna sono nel markup, per chi non le vede.
+*/
+.onboarding { max-width: 560px; margin: 0 auto; }
+
+/* «Passo 3 di 9», «9 domande», «Fatto»: in alto a destra, piccolo, come nel mock. */
+.onboarding .onboarding-count {
+  margin: 4px 0 0;
+  text-align: right;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.onboarding .onboarding-progress {
+  display: flex;
+  gap: 5px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 18px;
+}
+.onboarding .onboarding-progress li {
+  flex: 1 1 0;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--track);
+}
+.onboarding .onboarding-progress li.is-done { background: var(--accent-text); }
+/* Questa: piena e larga il doppio, cosi' si trova senza il colore. */
+.onboarding .onboarding-progress li.is-current {
+  flex-grow: 2;
+  background: var(--accent-text);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+/* Saltata: a trattini, l'accento del testo a meta'. Nel database non c'e' niente: la ricava il server. */
+.onboarding .onboarding-progress li.is-skipped {
+  background: repeating-linear-gradient(90deg,
+      color-mix(in srgb, var(--accent-text) 55%, transparent) 0 5px, transparent 5px 8px);
+}
+
+/* Il benvenuto (mock 40): la riga di quanto dura, il disegno, la testata. Il disegno sono tre cerchi con le
+   icone che ci sono gia', solo per l'occhio. */
+.onboarding .onboarding-caption { margin: 0; font-size: 13px; color: var(--mut); }
+.onboarding .onboarding-welcome-art {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 26px 0 14px;
+}
+.onboarding .onboarding-welcome-art > span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  color: var(--accent-text);
+}
+.onboarding .onboarding-welcome-art .ico { --ico-tint: var(--accent-text); color: var(--ico-tint); }
+.onboarding .onboarding-art-side { width: 62px; height: 62px; }
+.onboarding .onboarding-art-side .ico { width: 26px; height: 26px; }
+.onboarding .onboarding-art-main {
+  position: relative;
+  z-index: 1;
+  width: 108px;
+  height: 108px;
+  margin: 0 -12px;
+  box-shadow: 0 0 0 7px var(--bg), 0 0 36px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.onboarding .onboarding-art-main .ico { width: 46px; height: 46px; }
+/* Le tre righe: il disco del numero da 40, la misura della casa; sotto, i passi di quella riga, con il
+   separatore scritto sul pezzo che separa. */
+.onboarding .onboarding-number { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.onboarding .onboarding-steps > * + *::before { content: " · "; }
+
+/* «Puoi cambiare tutto dopo», con il segno dell'informazione nell'accento del testo. */
+.onboarding .setup-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--mut);
+}
+.onboarding .setup-note-ico .ico {
+  display: block;
+  width: 18px;
+  height: 18px;
+  --ico-tint: var(--accent-text);
+  color: var(--ico-tint);
+}
+
+/* Il comando che porta avanti, su ogni schermata: grande, a tutta larghezza, staccato da quello che chiede. */
+.onboarding .onboarding-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 24px;
+  min-height: 56px;
+  font-size: 16px;
+}
+
+/* Il corpo (mock 41). Il nome e la nascita sono una riga, il summary di una piega: la penna e' un segno da 44. */
+.onboarding .onboarding-who { margin: 0 0 4px; }
+.onboarding .onboarding-who > summary { list-style: none; cursor: pointer; }
+.onboarding .onboarding-who > summary::-webkit-details-marker { display: none; }
+.onboarding .onboarding-who > summary > .record-open { min-height: 66px; }
+.onboarding .onboarding-who-pen {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--accent-text);
+}
+.onboarding .onboarding-who-pen .ico { display: block; width: 20px; height: 20px; }
+.onboarding .onboarding-who-fields { padding: 0 0 6px; }
+/* Peso e altezza grandi, con l'unita' accanto: un numero solo per campo, che si legge da lontano. */
+.onboarding .onboarding-big { display: flex; align-items: center; gap: 12px; }
+.onboarding .onboarding-big input {
+  flex: 0 1 200px;
+  min-width: 0;
+  padding: 8px 18px;
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.onboarding .onboarding-big-unit {
+  font-family: var(--cond);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+/* Il fuoco delle pastiglie nell'accento del testo: quello pieno con volt nel chiaro non si vede. */
+.onboarding .programme-pill:focus-within { outline-color: var(--accent-text); }
+
+/* Le discipline (mock 42) sono tessere in una colonna (T10-D23): l'etichetta intera, alta 64, con l'icona, il
+   nome e la spunta. La casella c'e', fuori dalla vista e non dalla tastiera; sotto la tessera scelta, la sua
+   carta. La carta di una non scelta la nasconde il foglio di stile: i suoi campi non portano vincoli del
+   browser, e partono vuoti o come erano. */
+.onboarding .onboarding-disciplines { display: grid; gap: 10px; margin: 4px 0 0; }
+.onboarding .onboarding-disciplines .discipline { display: block; padding: 0; border-bottom: 0; }
+.onboarding .discipline-pick {
+  position: relative;
+  gap: 12px;
+  min-height: 64px;
+  padding: 0 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  --solid: var(--field);
+  background: var(--metal-face);
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-2);
+}
+.onboarding .discipline-pick:has(input:checked) {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.onboarding .discipline-pick:focus-within { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.onboarding .discipline-pick input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.onboarding .discipline-pick .ico { width: 24px; height: 24px; }
+.onboarding .discipline-pick-name { flex: 1 1 0; min-width: 0; }
+.onboarding .discipline-pick-tick { display: grid; place-items: center; width: 24px; height: 24px; visibility: hidden; }
+.onboarding .discipline-pick-tick .ico { width: 19px; height: 19px; }
+.onboarding .discipline-pick:has(input:checked) .discipline-pick-tick { visibility: visible; }
+/* La carta sotto la tessera scelta e' una .card (nel template): metallo piatto, il fianco da due e la luce dei
+   riquadri, come ogni scatola che non si preme. Era una scatola sua con il solo filo, una superficie che il resto
+   dell'applicazione non ha (verifiche del taglio 10, regole 2.4). Qui solo la misura: le carte della pagina hanno
+   margini e rientri piu' larghi, e questa sta sotto la sua tessera. */
+.onboarding .discipline-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 22px;
+  margin: 8px 0 6px;
+  padding: 2px 14px 14px;
+}
+.onboarding .discipline-body > .discipline-level { flex: 0 0 100%; }
+.onboarding .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }
+
+/* La fine (mock 43): l'anello pieno con la spunta, il titolo con il nome, e le righe. */
+.onboarding .onboarding-done-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.onboarding .onboarding-ring {
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  margin: 18px 0 16px;
+  border: 7px solid var(--accent-text);
+  border-radius: 50%;
+  box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--accent-text);
+}
+.onboarding .onboarding-ring .ico { width: 46px; height: 46px; --ico-tint: var(--accent-text); color: var(--ico-tint); }
+.onboarding .onboarding-done-head .muted { max-width: 320px; margin-left: auto; margin-right: auto; }
+/* La settimana proposta, in evidenza: la riga e' un bottone del modulo che chiude (T10-D21). La faccia
+   metallica di button[class] si toglie con un antenato nel selettore, anche alla pressione. */
+.onboarding .onboarding-week {
+  border-color: var(--accent-line);
+  background: linear-gradient(125deg, var(--accent-soft), transparent 70%), var(--metal-face);
+}
+.onboarding .record-tile > button.record-open,
+.onboarding .record-tile > button.record-open:active { background: none; box-shadow: none; }
+.onboarding .onboarding-values > * + *::before { content: " · "; }
+.onboarding .onboarding-tick { min-width: 24px; color: var(--accent-text); }
+.onboarding .onboarding-tick .ico { display: block; width: 19px; height: 19px; margin-left: auto; }
+/* Quello che costa un passo lasciato va a capo intero, e la riga con lui: e' una frase da leggere, non un
+   nome da riconoscere, e nessun foglio la mostra piu' intera - l'eccezione scritta al «niente va a capo»,
+   come le note. */
+.onboarding .onboarding-cost { font-size: 13px; line-height: 1.4; color: var(--mut); }
+.onboarding .onboarding-fix { color: var(--accent-text); }
+/* «Dal profilo» e «dagli obiettivi» (erano un «Nel tuo profilo» solo, vero a meta': verifiche del taglio 10, §4):
+   bottoni del modulo che chiude, con l'aspetto di un collegamento e 44 punti di bersaglio dati da uno
+   pseudo-elemento, che non cambia la riga. */
+.onboarding .setup-note button.onboarding-note-link,
+.onboarding .setup-note button.onboarding-note-link:active {
+  position: relative;
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+.onboarding .setup-note button.onboarding-note-link::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+/* Le righe degli obiettivi (le classi di /goals, ridisegnate solo qui): l'etichetta e' la riga, alta 44 almeno, e
+   l'aria sta nell'etichetta e non nella riga, cosi' risponde tutta; la casella da 20, come quelle dei consensi. Erano
+   alte 43 con 22 punti che rispondevano e la casella del browser da 13, e qui sono il gesto della schermata
+   (verifiche del taglio 10, D-5). */
+.onboarding .goal { padding: 0; }
+.onboarding .goal-pick { min-height: 44px; padding: 10px 0; }
+.onboarding .goal-pick input { flex: 0 0 auto; width: 20px; height: 20px; }
+
+/* The free-text goal box, set apart from the checkbox list it is an alternative to. */
+.onboarding .goal-text {
+  margin: 18px 0 4px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.onboarding .goal-text textarea { margin-bottom: 6px; }
+
+/* ---------- fine dell'ingresso ----------
+   Fin qui le regole dell'accesso, della registrazione e della configurazione disegnate dal taglio 10: tutte sotto
+   .auth o .onboarding, e tutte qui (TheEntranceTakesAFingerTest). Quelle sotto, che hanno il nome della
+   configurazione senza il contenitore, sono di prima e toccano solo le sue schermate. */
 
 /* The doors on the sync question. Cards rather than a list of links: they are the only thing
    on that screen, and each one is a decision with a consequence written under it. */
@@ -1773,7 +1910,7 @@ input[type="file"] {
   color: var(--ink);
 }
 .onboarding-route:hover { border-color: var(--accent-line); text-decoration: none; }
-.onboarding-route .ico { flex: 0 0 auto; margin-top: 2px; color: var(--accent-2); }
+.onboarding-route .ico { flex: 0 0 auto; margin-top: 2px; color: var(--accent-2-text); }
 .onboarding-route-text { display: grid; gap: 2px; min-width: 0; }
 .onboarding-route-name { font-weight: 700; }
 
@@ -1823,23 +1960,8 @@ input[type="file"] {
    ordinarie, non cancellazioni. */
 .onboarding-nav .btn-quiet:hover { border-color: var(--accent-line); color: var(--accent-text); }
 
-/* Il comando che chiude la configurazione, sull'ultima schermata. Stessa altezza dei secondari, e
-   staccato sopra e sotto: e' l'ultima cosa della card e senza margine sotto ci si appoggiava. */
-.onboarding-done-go { margin: 24px 0 8px; }
-.onboarding-done-go .btn { margin-top: 0; min-height: 56px; }
-
 /* A line of consequence under an action: what the button is about to do to the rest of the walk. */
 .onboarding-aside { margin-top: 14px; font-size: 13px; }
-
-/* The free-text goal box, set apart from the checkbox list it is an alternative to. */
-.onboarding-card .goal-text {
-  margin: 18px 0 4px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--field);
-}
-.onboarding-card .goal-text textarea { margin-bottom: 6px; }
 
 /*
   ---------- the four goal areas, closed ----------
@@ -1919,7 +2041,7 @@ input[type="file"] {
 .goal-suggested ul { margin: 6px 0 0; padding-left: 18px; }
 
 /* "or, if you already have one" - a rule with a word on it, between the written schedule and the two
-   ways of supplying your own. */
+   ways of supplying your own; and on the body, between what is needed and what is not. */
 .onboarding-or {
   display: flex;
   align-items: center;
@@ -2005,43 +2127,16 @@ input[type="file"] {
    margin-left: auto qui dentro la riaprirebbe da un lato all'altro della carta. */
 .card-fold-count { order: -1; color: var(--mut); }
 
-/* ---------- il segno della piega sta sulla riga del titolo ----------
-
-   La piega avvolge il CORPO della carta e non il titolo - il titolo resta fuori, cosi' una carta
-   chiusa dice comunque che cos'e' e il suo "?" continua a spiegarlo. Il comando quindi nasceva
-   sulla riga sotto, e con l'etichetta tolta restava una freccia sola in mezzo a una fascia vuota:
-   "togli la scritta espandi e allinea il simbolo al titolo".
-
-   Portarla sulla riga del titolo vorrebbe dire metterla dentro all'intestazione, che pero' e' gia'
-   una piega sua (il "?"): due <details> annidati con due comandi diversi nello stesso punto. Quindi
-   resta dov'e' nel documento - dove un lettore di schermo la trova insieme a cio' che apre - e il
-   foglio la porta in alto a destra della carta, che e' dove la riga del titolo finisce.
-
-   L'altezza minima di 44 pixel resta: e' il bersaglio del dito, e da qui in poi e' anche l'unica
-   cosa che tiene la freccia lontana dal bordo. */
-/* Solo le pieghe NUDE, cioe' quelle il cui summary contiene il solo segno: "Importa una scheda" e
-   le discipline sono pieghe anche loro, ma il titolo ce l'hanno dentro, e spostarle in alto a
-   destra della carta le staccherebbe dal corpo che aprono - e infatti, provato, finivano a
-   cavallo della carta sopra. */
-.card:has(> .card-fold-bare) { position: relative; }
-.card-fold-bare > summary {
-  position: absolute;
-  top: 14px;
-  right: 17px;
-  z-index: 2;
-}
-
 /*
   ---------- the last seven days ----------
 
-  Columns, and deliberately the same family as the weekly chart directly below it: the week by day,
-  then the month by week, one above the other. Davide asked for exactly that, and it is also the
-  cheaper reading - the eye learns one shape and applies it twice.
+  Columns: the week by day. (Davide asked for them in the same family as the weekly chart below, the
+  month by week; that chart left the home on 28/09.)
 
   Sixty pixels a column is what a phone gives, which is enough for the bar, the weekday, the date and
-  one figure a line. Not enough for the sport's name, so the figure takes that discipline's colour -
-  the same colour it has in the chart underneath, where the legend names it. A title attribute carries
-  the name for a pointer, and the legend carries it for everybody else.
+  one figure a line. Not enough for the sport's name, so the figure takes that discipline's colour,
+  which the legend underneath names. A title attribute carries the name for a pointer, and the legend
+  carries it for everybody else.
 
   Heights come from line-N and not bar-N: the bar-N classes set a width as well, so a 50% day would
   come out half as wide as its neighbours. That is what the line-N classes exist for.
@@ -2078,6 +2173,7 @@ input[type="file"] {
   background: var(--field);
 }
 .day-fill {
+  transform-origin: bottom center;
   width: 100%;
   min-height: 3px;
   border-radius: 8px 8px 0 0;
@@ -2106,8 +2202,8 @@ input[type="file"] {
   white-space: nowrap;
   color: var(--ink-2);
 }
-/* The discipline's own colour, the same one the weekly chart gives it. vol-accent for the athlete
-   with a single discipline, whose chart is drawn in their chosen palette colour. */
+/* The discipline's own colour, the same one the legend gives it. vol-accent for the athlete with a
+   single discipline: their chosen palette colour. */
 .day-figure.vol-accent { color: var(--accent-text); }
 .day-figure[class*="vol-c"],
 .day-figure.vol-walking,
@@ -2763,7 +2859,6 @@ textarea.plan-exercise-title:focus {
   background: color-mix(in srgb, var(--surface-2) 32%, transparent);
   text-align: center;
 }
-.plan-series-empty[hidden] { display: none; }
 .plan-series-empty-title {
   justify-self: start;
   font-family: var(--cond);
@@ -3771,15 +3866,6 @@ label.session-keep {
   color: var(--mut2);
 }
 
-/* "Niente di questo e' definitivo", sulla prima schermata della configurazione e sull'ultima. */
-.setup-note {
-  margin-top: 18px;
-  padding-left: 12px;
-  border-left: 2px solid var(--line);
-  font-size: 13px;
-  color: var(--mut2);
-}
-.setup-note a { color: var(--accent-text); }
 
 /*
   Il selettore della distanza: due rotelle affiancate, chilometri e centinaia di metri.
@@ -4153,7 +4239,6 @@ label.session-keep {
   font-weight: 500;
   line-height: .8;
 }
-.center-text { text-align: center; }
 .mt-24 { margin-top: 24px; }
 .lang-switch { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 18px; }
 .lang-switch a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
@@ -4182,7 +4267,6 @@ label.session-keep {
   Non fallisce niente e non si vede in un diff, perche' CSS valido resta - e' solo un altro CSS.
 */
 .card .explain > summary,
-.load-block .explain > summary,
 .page-top .explain > summary {
   display: flex;
   align-items: center;
@@ -4281,87 +4365,7 @@ label.session-keep {
   color: var(--mut2);
 }
 
-/* ---------- weekly volume bars ---------- */
-/*
-  L'altezza appartiene alle barre, non alla colonna intera.
-
-  Erano 160 pixel per tutto - barre piu' etichette - con le barre a "flex: 1", cioe' a prendersi
-  quello che avanzava. Misurato in pagina: le etichette ne occupavano 106 e alle barre ne restavano
-  55, e nella vista per disciplina, dove sotto ogni settimana ci sono tre percentuali e tre valori,
-  il grafico si riduceva a una striscia di qualche pixel sopra mezza schermata di numeri.
-  "Perche' il volume settimanale e' cosi' schiacciato?" - per questo.
-
-  Adesso la zona delle barre ha la sua altezza fissa e le etichette prendono lo spazio che serve
-  loro, sotto. La carta cresce di quel tanto, che e' il prezzo giusto: le etichette sono testo da
-  leggere, le barre sono un disegno da confrontare, e chi decide quanto e' alto il disegno non
-  possono essere le righe di testo che gli stanno sotto.
-*/
-.volume-bars {
-  list-style: none;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 0;
-  margin: 18px 0 0;
-}
-/* min-width: 0 e' quello che fa stare otto colonne dentro alla carta invece di farle traboccare:
-   senza, ogni colonna si allarga fino al suo contenuto piu' largo - "3,0 km" - e otto di quelle
-   sommate superano la larghezza disponibile, quindi l'ottava finiva fuori. */
-.volume-week {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-}
-/*
-  Novantasei pixel, gli stessi di .day-bar.
-
-  "Queste colonne sono troppo allungate in verticale rispetto a quella dei tuoi ultimi sette giorni,
-  adeguale". Erano 140 - alzate da 55 perche' le etichette sotto se le mangiavano - e a quel punto
-  erano il disegno piu' alto della pagina, davanti al grafico che l'atleta ha indicato come misura
-  giusta. Una sola altezza per tutte le barre dell'applicazione: quella.
-*/
-.volume-bar {
-  width: 100%;
-  height: 96px;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: flex-end;
-  position: relative;
-}
-/*
-  ---------- the target, drawn ----------
-
-  A dashed line at the weekly goal, across every week. The bars say how the weeks compare with each
-  other; this says whether they were enough, which is the question the athlete has.
-
-  A box the height of the target with a line on its top edge, rather than a line positioned from the
-  bottom: it reuses nothing and needs no extra arithmetic, and "height" is the only geometry the bars
-  themselves use. Its own height classes - line-0 to line-100 - because the bar-N classes set width
-  as well and this must stay full width.
-
-  Behind the bars (z-index 0 against their auto), so a bar that clears the target covers the line
-  rather than being cut in half by it. That is also what makes the line read as a threshold: what is
-  above it is drawn over it.
-*/
-.volume-target {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 0;
-  pointer-events: none;
-  /* Il terzo colore invece di un grigio.
-     La riga del 100% e' l'unica cosa del grafico che non e' un dato: e' il metro contro cui i dati
-     si leggono. In grigio spariva fra le barre, ed e' diventata piu' importante da quando le
-     percentuali non ci sono piu' - adesso e' l'unica cosa che dice se una settimana e' bastata.
-     Nel terzo colore si distingue da tutte le barre senza confondersi con nessuna, ed e' comunque
-     un colore di casa. */
-  border-top: 1px dashed color-mix(in srgb, var(--accent-3) 70%, transparent);
-}
-.volume-bar .volume-fill { position: relative; z-index: 1; }
+/* ---------- le colonne dei sette giorni: solo l'altezza, a passi del 5% (le bar-N danno anche la larghezza) ---------- */
 .line-0 { height: 0; }
 .line-5 { height: 5%; }
 .line-10 { height: 10%; }
@@ -4383,38 +4387,11 @@ label.session-keep {
 .line-90 { height: 90%; }
 .line-95 { height: 95%; }
 .line-100 { height: 100%; }
-.volume-fill {
-  width: 100%;
-  min-height: 3px;
-  border-radius: 8px 8px 0 0;
-  /* Both stops derive from the accent. The foot of the gradient used to be a literal pink, so a
-     bar switched to green, orange or Tiffany kept a pink base and the chart was the one place on
-     the page that did not follow the colour the athlete had chosen. */
-  background: linear-gradient(180deg, var(--accent),
-                              color-mix(in srgb, var(--accent) 35%, transparent));
-  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
-}
-
-/*
-  ---------- a bar per discipline ----------
-
-  Requested as running beside lifting rather than one total. The height of each is that
-  discipline's percentage of its OWN weekly target - the only thing kilometres and sessions have in
-  common - and the figure under it is the absolute one in the unit that discipline is counted in.
-
-  Two or three thin bars in the space one used to have, with a hair of gap between them so they
-  read as separate quantities rather than a stacked total. They are NOT stacked: stacking would
-  imply the percentages add up to something, and 117% of a running target plus 50% of a gym target
-  is not a number.
-*/
-.volume-bar-split { gap: 3px; }
-.volume-bar-split .volume-fill { border-radius: 6px 6px 0 0; }
 
 /*
   The colours.
 
-  One discipline uses the accent the athlete chose, which is what .vol-accent falls through to -
-  the base .volume-fill gradient already derives from --accent, so it needs no rule of its own and
+  One discipline uses the accent the athlete chose, which is what .vol-accent falls through to; it
   is listed here only so the intent is written down somewhere.
 
   Several use fixed fluo variants, one per discipline, assigned by the discipline's position in the
@@ -4443,51 +4420,9 @@ label.session-keep {
 
   Yellow because Davide asked for yellow, and fixed by sport rather than by position because these
   turn up irregularly: a colour handed out by position would move between two visits.
-
-  Two values per sport, one per theme, and that is the whole reason these are tokens. The bright
-  yellow that reads on a black card is close to invisible on a white one - "renderò il colore giallo
-  nell'elenco delle attività svolte in modalità scura e scuriscono in modalità chiara". The light
-  values are darkened until they clear 4.5 : 1 on the light background, because this colour is text
-  in the seven-day chart, not only a bar: #8a6a00 measures 4.65 : 1 and #5f6b00 measures 5.35 : 1.
 */
 .vol-walking { --bar: #ffd400; }  /* yellow                     */
 .vol-hiking  { --bar: #c9d92e; }  /* its relative, towards olive */
-:root[data-theme="light"] .vol-walking { --bar: #8a6a00; }
-:root[data-theme="light"] .vol-hiking  { --bar: #5f6b00; }
-
-.volume-fill[class*="vol-c"] {
-  background: linear-gradient(180deg, var(--bar),
-                              color-mix(in srgb, var(--bar) 35%, transparent));
-  box-shadow: 0 0 14px color-mix(in srgb, var(--bar) 25%, transparent);
-}
-
-/*
-  ---------- le discipline sotto le loro colonne, e le cifre sotto ancora ----------
-
-  La fila delle icone usa lo stesso schema della fila delle barre - stessa distanza fra gli elementi,
-  stesso ordine, ogni elemento largo uguale - quindi ogni icona cade esattamente sotto la sua barra.
-  Se le due file divergono e' perche' qualcuno ha cambiato il gap di una sola: sono la stessa misura
-  e vanno cambiate insieme.
-
-  Le cifre restano incolonnate una sotto l'altra e non affiancate. Cinque settimane su un telefono da
-  390 px sono una sessantina di pixel a colonna, e tre quantita' di fianco - "17 km", "2 x", "2 x" -
-  non ci stanno: il browser spezzerebbe "17" da "km". In colonna non si spezza niente, e l'ordine
-  dall'alto in basso e' quello delle icone da sinistra a destra.
-*/
-.volume-icons {
-  display: flex;
-  gap: 3px;
-  width: 100%;
-  margin-top: 6px;
-}
-.volume-icons .volume-swatch { flex: 1 1 0; min-width: 0; }
-.volume-split-figures {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  margin-top: 2px;
-}
 
 /* Era un quadratino da 7 px nel colore della colonna: una chiave che rimandava a una legenda che
    non esisteva. Adesso ci sta dentro l'icona della disciplina, colorata come la barra. */
@@ -4530,17 +4465,13 @@ label.session-keep {
 .volume-legend-icons .volume-swatch { width: 22px; height: 22px; }
 .volume-legend-icons .volume-swatch .ico { width: 22px; height: 22px; }
 
-/* A single week has no other week to be compared against, so a bar spanning the
-   whole card reads as "a lot" when it only means "the only one". Cap the width. */
-.volume-week:only-child { max-width: 96px; }
-
 /*
   Bar sizes, in 5% steps.
   These exist because a Content-Security-Policy of style-src 'self' drops style
   attributes, so `style="height:70%"` written by the template is silently
   ignored. Twenty-one classes cost about 700 bytes and keep the policy intact.
-  Height for the vertical volume bars, width for the horizontal HR-zone bars -
-  one set of names serves both.
+  Width for the horizontal HR-zone bars; the height was the weekly volume chart's,
+  which left the home on 28/09.
 */
 .bar-0   { height: 0;     width: 0; }
 .bar-5   { height: 5%;    width: 5%; }
@@ -4564,35 +4495,12 @@ label.session-keep {
 .bar-95  { height: 95%;   width: 95%; }
 .bar-100 { height: 100%;  width: 100%; }
 
-/* The volume bar is sized by height; its width always fills the column. */
-.volume-fill[class*="bar-"] { width: 100%; }
 /* The zone bar is sized by width; its height comes from the track. */
 .zone-fill[class*="bar-"] { height: 100%; }
-.volume-label { font-family: var(--cond); color: var(--mut2); font-size: 12px; letter-spacing: 1px; margin-top: 8px; }
-/* The effort figure is the headline now, so it reads as one - the kilometres under it are the
-   working, kept because a bar labelled only "82%" cannot be checked against anything. */
-.volume-value { font-family: var(--cond); color: var(--ink-2); font-size: 14px; letter-spacing: 1px; }
-/* nowrap: "14 km" is one quantity and a column narrow enough to split it is narrow enough to let
-   the figure overhang instead. */
-.volume-km { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; white-space: nowrap; }
-.volume-basis { margin: 12px 0 0; font-size: 12.5px; }
-
-/* The per-session view, folded away inside the same card: same question, finer resolution. */
-.session-bars { margin-top: 14px; border-top: 1px solid var(--line-soft); padding-top: 10px; }
-/*
-  Rimossa: .session-bars .volume-bars { height: 120px }.
-
-  Era un'altezza sul contenitore mentre l'altezza vera sta sulla barra, e le due si sono
-  contraddette appena la barra e' passata a 140: colonne di 140 dentro una scatola di 120, quindi
-  venti pixel che uscivano dall'alto e finivano sopra "SEDUTA PER SEDUTA". Segnalato guardandolo -
-  "il comando sotto e' coperto dalle colonne". Adesso l'altezza la decide solo la barra e il
-  contenitore prende quello che serve.
-*/
 
 /* La serie mai spuntata, su una seduta finita, adesso la dice la tabella: un trattino in ogni
    colonna e la casella vuota in fondo alla riga. Qui c'era la coppia .is-skipped/.set-skipped, che
    la diceva a parole sotto ai numeri. */
-
 
 /* "estimate", on the expenditure tile. Quiet, but present on the number itself rather than only in
    the note below - somebody reading the tile alone must still see it.
@@ -5661,6 +5569,24 @@ nav.top {
   cursor: pointer;
 }
 .rbtn:hover { border-color: var(--accent-line); color: var(--accent-text); }
+/* Sulla fine della configurazione il marchio e il profilo sono bottoni del modulo che la chiude (layout.html,
+   verifiche del taglio 10, D-3), e devono restare il marchio e il tondo di sempre: button[class] darebbe a tutti e
+   due la faccia bombata e il fianco, e nav.top button il bordo e i margini delle pastiglie di una volta. Anche alla
+   pressione, che button[class]:active riscrive. */
+nav.top button.logo,
+nav.top button.logo:active {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+nav.top button.rbtn,
+nav.top button.rbtn:active {
+  padding: 0;
+  background: var(--surface-2);
+  box-shadow: none;
+}
 
 /* Lo spazio si apre prima del tema, non prima del profilo: cosi' i due controlli stanno insieme a
    destra e il marchio ha tutta la sinistra. Con l'auto sull'ultimo dei due la luna restava
@@ -6073,8 +5999,6 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   It reuses .appearance-panel for the dropdown. One definition of "a small panel hanging off a control
   in the top bar", so the two cannot drift apart by a pixel.
 */
-/* A thin outline, because the white band of either flag would otherwise bleed into a light page. */
-.flag { display: block; border: 1px solid var(--line); border-radius: 2px; }
 .appearance > summary {
   display: flex;
   align-items: center;
@@ -6379,11 +6303,6 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   box-shadow:
     0 0 16px color-mix(in srgb, var(--accent) 32%, transparent),
     0 12px 28px -10px rgb(0 0 0 / .65);
-}
-:root[data-theme="light"] .bottom-bar::before {
-  box-shadow:
-    0 0 14px color-mix(in srgb, var(--accent) 22%, transparent),
-    0 10px 24px -10px rgb(16 16 28 / .25);
 }
 
 /* Le icone stanno sopra la superficie. Niente z-index negativo sullo pseudo-elemento: finirebbe
@@ -7646,9 +7565,8 @@ body { overflow-x: clip; }
   text-align: left;
   pointer-events: none;
 }
-.fumetto[hidden] { display: none; }
 /* Sul viola pieno il nero fa 3,3 a 1, poco per un paragrafo: il fondo si schiarisce verso il bianco come le cifre viola (--accent-ink
-   nel tema scuro), resta viola, e il nero sale a circa 8 a 1. Scritto e non preso da --accent-ink, che nel tema chiaro si scurisce. */
+   nel tema scuro), resta viola, e il nero sale a circa 8 a 1. Scritto e non preso da --accent-ink, che nel tema chiaro si scuriva. */
 :root[data-accent="chrome"] .fumetto { background: color-mix(in srgb, var(--accent) 55%, white); }
 .explain.has-fumetto .explain-mark { border-color: var(--accent-line); color: var(--accent-text); }
 
@@ -7687,19 +7605,6 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
    far end. */
 .card-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .card-top > .status, .card-top > .microlbl, .card-top > .link-more { margin-left: auto; }
-
-/* ---------- «I tuoi numeri», right under the ring ---------- */
-/*
-  A section of its own since mock 01 (26/09), straight after the ring card: the tiles keep their
-  tile styling - each one is still a bordered box - and the wrapper adds no second border around
-  them, which would put a frame around the frames. The heading is a card heading's size, on the
-  left like every other.
-*/
-.load-block { margin-top: 18px; }
-.load-heading { width: 100%; }
-.load-heading h3, h3.load-heading { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.2px; }
-.load-block .tiles { margin-top: 10px; }
-.load-block .alert { text-align: left; }
 
 /*
   ---------- what is left of the day, in two numbers ----------
@@ -7858,7 +7763,7 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
   belonged to two different applications.
 
   The fix is an opaque colour plus explicitly styled options. Both come from
-  tokens, so the light theme gets a light popup without another rule.
+  tokens, so every palette gets its own popup without another rule.
 */
 select {
   background-color: var(--panel);
@@ -8547,7 +8452,7 @@ input, select, textarea { color-scheme: inherit; }
   schermo... animate solo la prima volta che le vedi o quando ricarichi o torni in home, non
   sempre."
 
-  Le due carte a colonne - i sette giorni e il volume settimanale - salgono da terra in un secondo.
+  Le colonne dei sette giorni salgono da terra in un secondo.
   Come per le barre dei macro l'altezza resta quella della classe che il server scrive, e
   l'animazione va da zero a quella: senza script le colonne sono semplicemente alte come devono.
 
@@ -8559,10 +8464,8 @@ input, select, textarea { color-scheme: inherit; }
   app.js, che smette di osservare l'elemento appena la classe e' messa - ricaricare o rientrare in
   home sono pagine nuove, e li' ricominciano.
 */
-.day-fill, .volume-fill { transform-origin: bottom center; }
 @media (prefers-reduced-motion: no-preference) {
-  .day-bars.is-visible .day-fill,
-  .volume-bars.is-visible .volume-fill {
+  .day-bars.is-visible .day-fill {
     animation: colonna-cresce 1s cubic-bezier(.2, .75, .3, 1);
   }
 }
@@ -8762,9 +8665,7 @@ input, select, textarea { color-scheme: inherit; }
 .nutrition-history-figures { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; }
 .nutrition-history-kcal { font-weight: 600; }
 /* The three macros keep the colours they have on the bars above, so a column of numbers reads as
-   the same three quantities without repeating their names seven times. Darkened in the light theme
-   (--macro-shade, half and half with black, like --accent-2-text): the cyan and the yellow of a bar are
-   figures of 12.5 px here, on the white of a sheet - 1.5 to 1 before (verifica del browser, 26/09). */
+   the same three quantities without repeating their names seven times. */
 .nutrition-history-figures .macro-carbs,
 .nutrition-history-figures .macro-protein,
 .nutrition-history-figures .macro-fat { color: color-mix(in srgb, var(--macro), black var(--macro-shade)); }
@@ -9040,12 +8941,6 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--accent-text);
 }
 
-/* Two tiles now, not four, so they share the row the way the four used to share
-   two. Full width for the percentage was tried and rejected: it pushed the
-   energy tile into a single 130px column beside it, where "bruciate in
-   allenamento" wraps onto two lines and the pair stops looking like a pair. */
-.load-block .tile-label { align-items: flex-start; }
-
 /*
   ---------- le frecce che spostano una scheda nella libreria ----------
 
@@ -9090,8 +8985,6 @@ input, select, textarea { color-scheme: inherit; }
 
 /* Il giorno di oggi non ha piu' un bordo di colore sulla carta «In programma» (Luca, 29/09: «togli i bordini vari
    colorati»): la dice l'occhiello, «In programma · oggi», e la colonna accesa nella striscia. */
-/* The day line. The weekday carries the weight; the date and the hour are its detail. */
-.planned-when { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 .planned-day {
   font-family: var(--cond);
   font-size: 15px;
@@ -9112,7 +9005,7 @@ input, select, textarea { color-scheme: inherit; }
 .planned-time { font-family: var(--cond); font-size: 13px; color: var(--mut2); }
 .planned-what { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
 .planned-sport { font-size: 15.5px; font-weight: 600; color: var(--ink); }
-.planned-figure, .planned-plan { font-family: var(--cond); font-size: 13px; color: var(--mut2); }
+.planned-figure { font-family: var(--cond); font-size: 13px; color: var(--mut2); }
 .planned-note { font-size: 13px; margin: 4px 0 0; }
 
 .planned-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -9150,10 +9043,6 @@ input, select, textarea { color-scheme: inherit; }
 :root:not([data-theme="light"]) .next-planned-eyebrow,
 :root:not([data-theme="light"]) .next-planned-edit {
   color: color-mix(in srgb, var(--accent-text) 80%, #fff);
-}
-:root[data-theme="light"] .next-planned-eyebrow,
-:root[data-theme="light"] .next-planned-edit {
-  color: color-mix(in srgb, var(--accent-text) 80%, #000);
 }
 .next-planned-when { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); margin-top: 2px; }
 .next-planned-when .muted { font-weight: 400; font-size: 13.5px; }
@@ -10636,7 +10525,6 @@ body.is-dragging-session * {
   background: var(--panel);
   box-shadow: var(--shadow-panel);
 }
-.rest-timer[hidden] { display: none; }
 
 /* L'anello e' il tempo che resta, e lo disegna un conic-gradient su una variabile che lo script
    riscrive: --rest-progress va da 1 a 0. Un secondo elemento interno fa il buco, perche' un anello
@@ -11161,8 +11049,7 @@ body.is-dragging-session * {
       qui prende solo la freccina, che e' lo stesso disegno; la riga la dispone il suo blocco, «la
       carta dell'ultima sessione», in fondo al foglio. */
 .card-fold > summary,
-.advice-more > summary,
-.session-bars > summary {
+.advice-more > summary {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -11185,15 +11072,12 @@ body.is-dragging-session * {
 }
 .card-fold > summary::-webkit-details-marker,
 .advice-more > summary::-webkit-details-marker,
-.last-session-more > summary::-webkit-details-marker,
-.session-bars > summary::-webkit-details-marker { display: none; }
+.last-session-more > summary::-webkit-details-marker { display: none; }
 .card-fold > summary:hover,
-.advice-more > summary:hover,
-.session-bars > summary:hover { color: var(--accent); }
+.advice-more > summary:hover { color: var(--accent); }
 .card-fold > summary:focus-visible,
 .advice-more > summary:focus-visible,
-.last-session-more > summary:focus-visible,
-.session-bars > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.last-session-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Le quattro che non avevano una freccina se la prendono qui: il segno e' del controllo, non della
    famiglia. .session-detail-mark, dove c'e' nel markup, e' esattamente lo stesso disegno.
@@ -11203,8 +11087,7 @@ body.is-dragging-session * {
    e la v e' tornata quella di tutte le altre - la parola accanto, "leggi tutto", basta da sola a
    dire cosa succede a premerla. */
 .advice-more > summary::after,
-.last-session-more > summary::after,
-.session-bars > summary::after {
+.last-session-more > summary::after {
   content: "";
   flex: 0 0 auto;
   width: 9px;
@@ -11215,8 +11098,7 @@ body.is-dragging-session * {
   transition: transform .15s ease;
 }
 .advice-more[open] > summary::after,
-.last-session-more[open] > summary::after,
-.session-bars[open] > summary::after { transform: rotate(-135deg) translateY(3px); }
+.last-session-more[open] > summary::after { transform: rotate(-135deg) translateY(3px); }
 @media (prefers-reduced-motion: reduce) {
   .advice-more > summary::after, .last-session-more > summary::after { transition: none; }
 }
@@ -12533,7 +12415,7 @@ body.is-dragging-session * {
 /* Sei, non quattro: il controllo e' gia' alto 44 pixel di suo - l'area minima da toccare con un
    pollice - quindi lo stacco sopra puo' essere piccolo senza che si attacchi a niente. Dodici
    sommati ai suoi quarantaquattro lo allontanavano piu' del dovuto dalla cosa che apre. */
-:where(details.card-fold, details.advice-more, details.session-bars) { margin-top: 6px; }
+:where(details.card-fold, details.advice-more) { margin-top: 6px; }
 
 /*
   Il binario dell'accento su tutto cio' che si apre.
@@ -12568,7 +12450,6 @@ body.is-dragging-session * {
   dentro altre tre pieghe che il binario ce l'hanno per davvero. Viste in pagina prima di toglierle.
 */
 details.card-fold:not(.card)[open],
-details.session-bars[open],
 details.explain[open],
 details.planned-edit[open],
 details.propose-card[open],
@@ -12581,7 +12462,6 @@ details.proposal-move-by-hand[open] {
   border-left: 2px solid var(--accent-line);
 }
 details.card-fold:not(.card)[open] > summary,
-details.session-bars[open] > summary,
 details.explain[open] > summary,
 details.planned-edit[open] > summary,
 details.propose-card[open] > summary,
@@ -12615,11 +12495,6 @@ details.proposal-move-by-hand[open] > summary {
   appartenga. Un po' d'aria sopra la separa dalla domanda dei giorni, che e' un'altra domanda.
 */
 
-/* Il collegamento all'informativa. Nella pagina dei propri dati parte dal filo del titolo; nel
-   modulo di registrazione, quando segue la spunta, rientra quanto il testo della casella e si legge
-   come parte di quella riga invece che come un capoverso nuovo. */
-.consent-link { margin: -4px 0 14px; font-size: 14px; }
-.checkbox-row + .consent-link { margin-left: 30px; }
 
 
 
@@ -12855,9 +12730,6 @@ h3.session-exercise-name {
    anche la condizione che rende accettabili sei tinte - a occhio distinguerle tutte e sei sotto
    daltonismo non si puo', e infatti sotto deuteranopia la bici e la camminata si avvicinano
    parecchio: misurato, non stimato.
-
-   Due passi per tema: sul fondo scuro le tinte neon si leggono, sul chiaro no - e' lo stesso
-   motivo per cui l'accento ha --accent-text.
    ---------------------------------------------------------------------------- */
 :root {
   --sport-running: #ff5c8a;
@@ -12866,24 +12738,6 @@ h3.session-exercise-name {
   --sport-swimming: #10b981;
   --sport-hiking: #f59e0b;
   --sport-walking: #e879f9;
-}
-:root[data-theme="light"] {
-  --sport-running: #d6336c;
-  --sport-strength: #6d28d9;
-  --sport-cycling: #0369a1;
-  --sport-swimming: #047857;
-  --sport-hiking: #b45309;
-  --sport-walking: #a21caf;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --sport-running: #d6336c;
-    --sport-strength: #6d28d9;
-    --sport-cycling: #0369a1;
-    --sport-swimming: #047857;
-    --sport-hiking: #b45309;
-    --sport-walking: #a21caf;
-  }
 }
 .sport-ink { display: inline-flex; align-items: center; color: var(--accent-text); }
 .sport-ink .ico { display: block; }
@@ -13271,7 +13125,6 @@ h3.session-exercise-name {
 .manual-entry-form input[type="text"],
 .manual-entry-form input[type="date"],
 .manual-entry-form input[type="number"] { width: 100%; margin-top: 4px; }
-.manual-field[hidden] { display: none; }
 /* Il promemoria che conta: una disciplina per volta. Riga laterale, come i messaggi del coach. */
 .manual-entry-note {
   margin: 14px 0 0;
@@ -13931,8 +13784,6 @@ h3.session-exercise-name {
     radial-gradient(circle at 50% 50%, var(--line) 3px, transparent 3.5px) no-repeat,
     linear-gradient(var(--line), var(--line)) 50% 0 / 2px 50% no-repeat;
 }
-/* Il ramo dentro il ramo: stesso filo, spostato quanto il suo rientro. */
-.menu-group-inner[open] > a::before { left: 19px; }
 /* E il pallino della pagina in cui si e': acceso, e da solo. E' il terzo dei tre segni che dicono
    "sei qui" - fondo, filo sul fianco, pallino - e l'unico che sta sull'albero, quindi e' anche
    quello che dice DOVE si e' dentro l'albero. */
@@ -13946,9 +13797,6 @@ h3.session-exercise-name {
     radial-gradient(circle at 50% 50%, var(--accent) 3.5px, transparent 4px) no-repeat,
     linear-gradient(var(--line), var(--line)) 50% 0 / 2px 50% no-repeat;
 }
-/* Il gruppo dentro il gruppo: rientrato di suo, e non dell'accento - dentro un ramo gia' aperto un
-   secondo colore acceso farebbe sembrare le sue due voci piu' importanti delle quattro accanto. */
-.menu-group-inner > a { padding-left: 34px; }
 
 /* Il comando che porta il programma sul calendario. In fondo alla carta della settimana, largo
    quanto lei: e' l'unica cosa in questa pagina che cambia qualcosa fuori da questa pagina, e un
@@ -14777,7 +14625,6 @@ button.plan-create-remove-exercise.badge-delete {
 .plan-create-wizard-ready [data-plan-create-back] {
   display: inline-flex;
 }
-.plan-create-wizard-ready .plan-create-step[hidden] { display: none; }
 .plan-create-wizard [data-plan-create-next]::after {
   content: "›";
   margin-left: 8px;
@@ -14919,7 +14766,6 @@ button.plan-create-remove-exercise.badge-delete {
   border-radius: 12px;
   pointer-events: none;
 }
-.story-empty[hidden] { display: none; }
 .story-empty-text {
   font-family: var(--cond);
   font-size: 13px;
@@ -16743,9 +16589,8 @@ label.error-page-menu {
 /* LE FOTO. Bianco e nero morbido gia' nel file, quindi qui c'e' solo quanto si vedono: poco, perche'
    sono uno sfondo e non un soggetto - «devono essere meno visibili, altrimenti non fungono piu' da
    sfondo ma catturano l'attenzione». Nessuna tinta e nessuna sfumatura di colore sopra: le fasce di
-   colore di una foto stilizzata non andavano bene. In chiaro la foto si moltiplica sul fondo, cosi'
-   il bianco della foto non copre la scheda. Un livello sotto al contenuto (isolation sulla scheda), e
-   il dito non lo trova. */
+   colore di una foto stilizzata non andavano bene. Un livello sotto al contenuto (isolation sulla
+   scheda), e il dito non lo trova. */
 .readiness-left::before {
   content: "";
   position: absolute;
@@ -16774,8 +16619,6 @@ label.error-page-menu {
 }
 .tile-week::before { background-image: url('/img/home/condizione-corsa.webp'); }
 .tile-burn::before { background-image: url('/img/home/condizione-scatto.webp'); }
-:root[data-theme="light"] .readiness-left::before { opacity: .08; mix-blend-mode: multiply; }
-:root[data-theme="light"] .tile-photo::before { opacity: .10; mix-blend-mode: multiply; }
 
 /* «SCHEDE PALESTRA» CON LA SUA FOTO, nella meta' destra della carta (Luca, 28/09: «nella metà dx della
    card, neutralizza lo sfondo e falla sfumare dolcemente in nero assoluto verso sinistra»). Lo sfondo
@@ -16805,9 +16648,6 @@ label.error-page-menu {
     radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
   pointer-events: none;
 }
-/* In chiaro il nero della foto copriva le scritte scure della carta («3», «Tutte», il «?»): li' la foto
-   resta in trasparenza sul bianco, un'ombra della figura. */
-:root[data-theme="light"] #plan-card::before { opacity: .2; mix-blend-mode: multiply; }
 
 /* «Cosa alleni?»: al posto di «tocca per modificare», la tessera con la penna (28/09), la stessa di
    «Modifica» sulle date - disegno e pittura sono nelle regole di .event-row-edit::before/::after. Qui
@@ -16902,8 +16742,6 @@ label.error-page-menu {
   text-transform: uppercase; color: var(--mut); }
 .kcal-active b { color: var(--accent-text); }
 .kcal-basal b { color: var(--accent-2-text); }
-/* In chiaro il secondo colore sul bianco non si legge: si scurisce verso il testo invece che schiarirsi. */
-:root[data-theme="light"] .kcal-basal b { color: color-mix(in srgb, var(--accent-2) 70%, var(--ink)); }
 /* «Nostra stima» piu' piccola, e la scritta sulla colonna delle cifre (Luca, 28/09: «più piccolo e allineato
    alla prima cifra a sx delle info»): e' la scritta ad allinearsi, non la pastiglia, che per questo esce a
    sinistra di quanto misurano il suo margine e il suo filo (4 + 1). */
@@ -17051,10 +16889,6 @@ label.error-page-menu {
 /* Occhiello e giorno insieme: l'occhiello ha la sua regola per tema (sopra, 0-3-0), e qui la si batte con la carta. */
 :root .week-plan.next-planned-done .next-planned-head,
 :root .week-plan.next-planned-done .next-planned-head .next-planned-eyebrow { color: var(--accent-2-text); }
-:root[data-theme="light"] .week-plan[data-photo].next-planned-done .next-planned-head,
-:root[data-theme="light"] .week-plan[data-photo].next-planned-done .next-planned-head .next-planned-eyebrow {
-  color: color-mix(in srgb, var(--accent-2) 70%, #fff);
-}
 .week-plan.next-planned-done .next-planned-more > summary { padding-right: 9px; top: 22px; }
 .next-planned-done-mark {
   display: grid;
@@ -17117,25 +16951,6 @@ label.error-page-menu {
   mask-image:
     radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
   pointer-events: none;
-}
-/* Nel tema chiaro la carta con la foto resta SCURA (Luca: «deve essere sempre scura»): un nero che sfuma nel bianco e'
-   una nebbia grigia, e «Dettagli» finiva sopra la foto. Le stesse tinte del tema scuro, solo su questa carta. */
-:root[data-theme="light"] .week-plan[data-photo] {
-  --surface: #1a1c27;
-  --frame: #2a2c3b;
-  --ink: #f4f4fa;
-  --ink-2: #dcdfe7;
-  --mut: #a8acba;
-  --line-soft: rgba(255, 255, 255, .06);
-  --field: rgba(255, 255, 255, .03);
-  --accent-text: var(--accent);
-  --mut2: #8b8f9c;
-  --accent-ink: color-mix(in srgb, var(--accent) 55%, white);
-  color: var(--ink);
-}
-:root[data-theme="light"] .week-plan[data-photo] .next-planned-edit,
-:root[data-theme="light"] .week-plan[data-photo] .next-planned-eyebrow {
-  color: color-mix(in srgb, var(--accent-text) 60%, #fff);
 }
 .week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-pista.webp'); --foto-y: 8%; }
 /* Le altre foto della corsa, scelte a caso per pagina (data-variant, PhotoDeck; Luca, 03/10). */
@@ -17614,7 +17429,6 @@ h2.home-heading {
 .lifestyle .ls-switch:has(input:focus-visible) { outline: 2px solid var(--accent-2); outline-offset: 3px; }
 
 .lifestyle .ls-brush, .lifestyle .ls-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-.lifestyle .ls-brush[hidden] { display: none; }
 .lifestyle .ls-brush label, .lifestyle .ls-modes label { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
   white-space: nowrap; letter-spacing: .8px; padding-inline: 6px; }
 .lifestyle .ls-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
@@ -17660,7 +17474,6 @@ h2.home-heading {
 .lifestyle [data-ls-ready] .ls-cell select { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .lifestyle:has(#ls-night:checked) .ls-day, .lifestyle:has(#ls-night:not(:checked)) .ls-night { display: none; }
 .lifestyle .ls-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; font-size: 13px; color: var(--mut); }
-.lifestyle .ls-foot[hidden] { display: none; }
 .lifestyle button.ls-clear { all: unset; font-family: var(--cond); letter-spacing: 3px; color: var(--accent-text); font-size: 13px; cursor: pointer;
   min-height: 44px; display: flex; align-items: center; text-transform: uppercase; }
 

@@ -1,4 +1,16 @@
 <!DOCTYPE html>
+<!--
+  La registrazione, la schermata 51 del mock (taglio 10, 27/09).
+
+  La nota della beta chiusa PRIMA dei campi (T10-D16, con le parole che la pagina dice gia' dopo l'invio): la
+  risposta a «perche' mi registro ma non entro?» detta a chi sta per registrarsi, e non solo a chi l'ha appena
+  fatto. I campi di oggi, le password una sotto l'altra (a 360 «CONFERMA PASSWORD» in mezza riga andava a capo),
+  il colore, i due consensi separati. Niente tessera intorno al modulo (T10-D10). Tutto il disegno sotto .auth.
+
+  Dopo un rifiuto torna tutto com'era scritto tranne le password (il tipo e' scritto letterale nel tag: e' lui
+  che fa rimandare il campo vuoto), con la frase in vista (data-arrive-here). I consensi tornano come li ha
+  lasciati la persona in questo invio (T10-D12), mai dopo un rifiuto del gettone (StaleVisit).
+-->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}"
       lang="en">
@@ -6,130 +18,124 @@
     <title th:text="#{register.title}">Create account</title>
 </head>
 <body>
-<main class="app-shell">
-    <!--/* The logo, full size: the same fragment the top bar renders small. This page has no bar,
-         so this is the only place the brand appears - and it is the first thing anybody sees. */-->
-    <!--/*
-      Il marchio riporta alla vetrina.
-
-      Era solo un titolo: si cliccava e non succedeva niente. E' la cosa piu' grande della pagina e
-      la prima che si vede, quindi e' anche la prima che si prova a premere per tornare indietro - e
-      da qui indietro vuol dire la pagina che spiega cos'e' Hybrx, non il tasto del browser.
-    */-->
-    <h1 class="brand">
-        <a th:href="@{/}" th:attr="aria-label=#{landing.homeLabel}">
+<main class="app-shell auth">
+    <div class="brand auth-mark">
+        <a th:href="@{/}" th:attr="aria-label=#{auth.markLabel}">
             <span th:replace="~{fragments/brand :: mark}"></span>
         </a>
-    </h1>
+    </div>
 
-    <div class="card">
-        <h2 th:text="#{register.heading}">Create your account</h2>
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{register.heading}">Create your account</h1>
+        <p class="muted" th:text="#{register.sub}">Two minutes. Then we guide you, one step at a time.</p>
+    </header>
 
-        <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">
-            Registration failed.
-        </div>
-
-        <form th:action="@{/register}" th:object="${form}" method="post">
-            <label for="displayName" th:text="#{field.displayName}">Display name</label>
-            <input th:maxlength="${T(app.hybrx.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName" th:field="*{displayName}" autocomplete="nickname" required>
-            <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
-
-            <label for="email" th:text="#{field.email}">Email</label>
-            <input th:maxlength="${T(app.hybrx.dto.TextLimits).EMAIL}" type="email" id="email" th:field="*{email}" autocomplete="email" required>
-            <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
-
-            <!--/* La data di nascita, chiesta qui e non dopo. Serve per due cose diverse: sotto i
-                 sedici anni non si apre un account (art. 8 GDPR - l'applicazione chiede dati sulla
-                 salute alla prima schermata e non c'e' nessun genitore in mezzo a cui chiedere), e
-                 senza un'eta' zone di frequenza, fabbisogno e punteggio di condizione sono calcolati
-                 su un valore di riserva che nessuno ha scelto. */-->
-            <label for="birthDate" th:text="#{field.birthDate}">Date of birth</label>
-            <input type="date" id="birthDate" th:field="*{birthDate}" autocomplete="bday" required>
-            <p class="muted" th:text="#{register.birthDateHint}">You must be at least 16.</p>
-            <div class="field-error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></div>
-
-            <label for="password" th:text="#{field.password}">Password</label>
-            <input th:minlength="${T(app.hybrx.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="password" th:field="*{password}" autocomplete="new-password" required>
-            <p class="muted" th:text="#{register.passwordHint(${passwordMinLength})}">
-                At least 10 characters.
-            </p>
-            <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
-
-            <label for="confirmPassword" th:text="#{field.confirmPassword}">Confirm password</label>
-            <input th:minlength="${T(app.hybrx.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password" required>
-            <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
-
-            <!--/*
-              Il colore, chiesto qui e non dopo.
-
-              E' l'unica preferenza che vale la pena chiedere in registrazione: costa un tocco, si
-              vede subito, e a differenza di un peso o di un obiettivo non puo' essere sbagliata. Chi
-              la sceglie qui entra la prima volta nella sua applicazione invece che in quella di
-              tutti, e chi non la tocca prende il rosa, che e' quello che sarebbe successo comunque.
-
-              La pagina cambia colore mentre si sceglie, senza inviare niente: sono i radio piu' la
-              regola :has() in app.css. Quindi il pallino non promette un colore, lo mostra.
-
-              Il valore preselezionato e' quello gia' in uso su questa pagina - da ThemeAdvice, che
-              per chi non ha un account e' il colore di partenza - cosi' il valore predefinito sta
-              scritto nell'enum e non anche qui.
-            */-->
-            <label th:text="#{register.accent}">Your colour</label>
-            <div class="pick-row accent-choice" role="group" th:attr="aria-label=#{register.accent}">
-                <th:block th:replace="~{fragments/accent-choice ::
-                        picker('preferredAccent', *{preferredAccent} ?: ${accent})}"></th:block>
-            </div>
-            <p class="muted" th:text="#{register.accentHint}">
-                You can change it at any time from the top bar.
-            </p>
-
-            <!--/* Two separate, unchecked boxes: health data is a GDPR art. 9 special
-                 category, so its consent cannot be bundled with the privacy policy. */-->
-            <!--/*
-              E il documento e' raggiungibile da qui, il che e' meno ovvio di quanto sembri: prima
-              questa riga chiedeva di accettare un'informativa che stava dietro al login, cioe' che
-              chi la accettava non poteva leggere. Un consenso dato contro un testo non leggibile non
-              e' un consenso informato.
-
-              Il collegamento e' fuori dalla <label>: dentro, toccarlo spunterebbe la casella invece
-              di aprire il documento - la label e' il comando della casella, tutta quanta. In una
-              scheda nuova, cosi' chi va a leggere non perde quello che ha gia' scritto nel modulo.
-            */-->
-            <div class="checkbox-row">
-                <input type="checkbox" id="privacyAccepted" th:field="*{privacyAccepted}">
-                <label for="privacyAccepted"
-                       th:text="#{register.privacyConsent}">
-                    I accept the privacy policy.
-                </label>
-            </div>
-            <!--/* Tutt'e due leggibili prima di spuntare, e in una scheda nuova: mandare via dal
-                 modulo chi vuole leggere quello che sta accettando gli fa perdere quello che ha
-                 scritto. */-->
-            <p class="consent-link">
-                <a th:href="@{/privacy-policy}" target="_blank" rel="noopener"
-                   th:text="#{legal.privacy.read}">Read the privacy notice</a>
-                <a th:href="@{/terms}" target="_blank" rel="noopener"
-                   th:text="#{legal.terms.read}">Read the terms</a>
-            </p>
-            <div class="field-error" th:if="${#fields.hasErrors('privacyAccepted')}" th:errors="*{privacyAccepted}"></div>
-
-            <div class="checkbox-row">
-                <input type="checkbox" id="healthConsent" th:field="*{healthConsent}">
-                <label for="healthConsent"
-                       th:text="#{register.healthConsent}">
-                    I explicitly consent to the processing of my health and biometric data.
-                </label>
-            </div>
-            <div class="field-error" th:if="${#fields.hasErrors('healthConsent')}" th:errors="*{healthConsent}"></div>
-
-            <button class="btn btn-primary" type="submit" th:text="#{register.submit}">Create account</button>
-        </form>
-
-        <p class="muted center-text mt-24">
-            <span th:text="#{register.haveAccount}">Already registered?</span>
-            <a th:href="@{/login}" th:text="#{register.loginLink}">Sign in</a>
+    <!--/* La beta chiusa, detta prima: l'account nasce in attesa, e qualcuno lo attiva a mano. */-->
+    <div class="auth-beta">
+        <span class="auth-beta-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('clock')}"></span></span>
+        <p>
+            <strong th:text="#{register.beta.title}">We are in closed beta</strong>
+            <span th:text="#{register.beta.text}">We activate accounts by hand.</span>
         </p>
     </div>
+
+    <!--/* Un rifiuto del server si porta in vista (data-arrive-here): la pagina a 360 e' alta 1600 punti, e un
+         rifiuto tornava in cima con la frase in fondo (taglio 10, D7). Anche le frasi dei campi. */-->
+    <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}" data-arrive-here>
+        Registration failed.
+    </div>
+
+    <!--/* Parte una volta: con il limite della rete contato sui moduli che arrivano al database, un doppio
+         tocco spendeva due posti su tre (taglio 10, critica della pagina E16). */-->
+    <form class="auth-form" th:action="@{/register}" th:object="${form}" method="post" data-send-once>
+        <label for="displayName" th:text="#{field.displayName}">Display name</label>
+        <input th:maxlength="${T(app.hybrx.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName" th:field="*{displayName}" autocomplete="nickname" required>
+        <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}" data-arrive-here></div>
+
+        <label for="email" th:text="#{field.email}">Email</label>
+        <input th:maxlength="${T(app.hybrx.dto.TextLimits).EMAIL}" type="email" id="email" th:field="*{email}" autocomplete="email" required>
+        <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}" data-arrive-here></div>
+
+        <!--/* La data di nascita, chiesta qui e non dopo. Serve per due cose diverse: sotto i sedici anni non si
+             apre un account (art. 8 GDPR - l'applicazione chiede dati sulla salute alla prima schermata e non
+             c'e' nessun genitore in mezzo a cui chiedere), e senza un'eta' zone di frequenza, fabbisogno e
+             punteggio di condizione sono calcolati su un valore di riserva che nessuno ha scelto. Il max e' la
+             data piu' recente che il server accetta, nel fuso del servizio (taglio 10, D14); le frasi sono quelle
+             del server anche con lo script, una per caso: vuota la data serve (data-missing-message), oltre il max
+             i sedici anni (data-range-message). Con una frase sola, la data vuota diceva «almeno 16 anni». */-->
+        <label for="birthDate" th:text="#{field.birthDate}">Date of birth</label>
+        <input type="date" id="birthDate" th:field="*{birthDate}" autocomplete="bday" required
+               th:max="${latestBirthDate}"
+               th:attr="data-missing-message=#{validation.birthDate.required},
+                        data-range-message=#{registration.failed.tooYoung}">
+        <p class="muted" th:text="#{register.birthDateHint}">You must be at least 16.</p>
+        <div class="field-error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}" data-arrive-here></div>
+
+        <label for="password" th:text="#{field.password}">Password</label>
+        <input th:minlength="${T(app.hybrx.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="password" th:field="*{password}" autocomplete="new-password" required>
+        <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}" data-arrive-here></div>
+
+        <label for="confirmPassword" th:text="#{field.confirmPassword}">Confirm password</label>
+        <input th:minlength="${T(app.hybrx.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password" required>
+        <p class="muted" th:text="#{register.passwordHint(${passwordMinLength})}">
+            At least 10 characters.
+        </p>
+        <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" data-arrive-here></div>
+
+        <!--/*
+          Il colore, chiesto qui e non dopo: costa un tocco, si vede subito, e a differenza di un peso o di un
+          obiettivo non puo' essere sbagliato. La pagina cambia colore mentre si sceglie, senza inviare niente: i
+          radio piu' la regola :has() in app.css. Il valore preselezionato e' quello gia' in uso su questa pagina
+          (ThemeAdvice), cosi' il predefinito sta scritto nell'enum e non anche qui. Il frammento e' quello della
+          vetrina; le misure dei pallini (34, e un bersaglio da 44) stanno sotto .auth.
+        */-->
+        <label th:text="#{register.accent}">Your colour</label>
+        <div class="pick-row accent-choice" role="group" th:attr="aria-label=#{register.accent}">
+            <th:block th:replace="~{fragments/accent-choice ::
+                    picker('preferredAccent', *{preferredAccent} ?: ${accent})}"></th:block>
+        </div>
+        <p class="muted" th:text="#{register.accentHint}">
+            You can change it at any time from the top bar.
+        </p>
+
+        <!--/*
+          Due caselle separate e non spuntate: i dati sulla salute sono una categoria particolare (art. 9 GDPR),
+          e il loro consenso non si lega all'informativa. required, lo specchio dell'@AssertTrue, con la frase
+          del server anche con lo script (data-missing-message; taglio 10, D7 e critica della pagina E10).
+
+          I documenti si leggono prima di spuntare, e i collegamenti sono FUORI dall'etichetta: dentro, toccarli
+          spunterebbe la casella invece di aprire il documento. In una scheda nuova, cosi' chi va a leggere non
+          perde quello che ha scritto. Due collegamenti con uno spazio vero fra loro, 44 punti ciascuno.
+        */-->
+        <div class="checkbox-row">
+            <input type="checkbox" id="privacyAccepted" th:field="*{privacyAccepted}" required
+                   th:attr="data-missing-message=#{validation.privacy.required}">
+            <label for="privacyAccepted" th:text="#{register.privacyConsent}">I accept the privacy policy.</label>
+        </div>
+        <p class="auth-consent-links">
+            <a th:href="@{/privacy-policy}" target="_blank" rel="noopener"
+               th:text="#{legal.privacy.read}">Read the privacy notice</a>
+            <a th:href="@{/terms}" target="_blank" rel="noopener"
+               th:text="#{legal.terms.read}">Read the terms</a>
+        </p>
+        <div class="field-error" th:if="${#fields.hasErrors('privacyAccepted')}" th:errors="*{privacyAccepted}" data-arrive-here></div>
+
+        <div class="checkbox-row">
+            <input type="checkbox" id="healthConsent" th:field="*{healthConsent}" required
+                   th:attr="data-missing-message=#{validation.healthConsent.required}">
+            <label for="healthConsent" th:text="#{register.healthConsent}">
+                I explicitly consent to the processing of my health and biometric data.
+            </label>
+        </div>
+        <div class="field-error" th:if="${#fields.hasErrors('healthConsent')}" th:errors="*{healthConsent}" data-arrive-here></div>
+
+        <button class="btn btn-primary auth-go" type="submit" th:text="#{register.submit}">Create account</button>
+    </form>
+
+    <p class="auth-other">
+        <span th:text="#{register.haveAccount}">Already registered?</span>
+        <a th:href="@{/login}" th:text="#{register.loginLink}">Sign in</a>
+    </p>
 </main>
 </body>
 </html>

@@ -21,10 +21,10 @@
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.photo.heading}">A picture of you</h1>
 
+        <p class="muted step-heading" th:text="#{onboarding.photo.intro}">
+            Entirely optional, and it changes nothing Hybrx calculates.
+        </p>
         <div class="step-body">
-            <p class="muted" th:text="#{onboarding.photo.intro}">
-                Entirely optional, and it changes nothing Hybrx calculates.
-            </p>
 
             <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">
                 That file was not an image.
@@ -37,7 +37,7 @@
                       th:text="${#strings.substring(profile.displayName(), 0, 1)}">A</span>
 
                 <form th:action="@{/welcome/photo}" method="post" enctype="multipart/form-data"
-                      class="avatar-form">
+                      class="avatar-form" data-send-once>
                     <label class="btn btn-secondary" for="onboarding-photo"
                            th:text="#{profile.photo.choose}">Choose a picture</label>
                     <input type="file" id="onboarding-photo" name="photo" accept="image/*"

@@ -7,8 +7,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -80,10 +78,31 @@ class PublicPathsTest {
             "/.well-known/assetlinks.json", "/apple-app-site-association",
             "/healthz");
 
+    /**
+     * The list is a constant since taglio 10 (27/09): {@code StaleVisit} reads it too, to send a visit with a
+     * dead cookie back to the same public page. So the list is asserted as the running code holds it, and the
+     * rule below that it is the one - and the only one - handed to {@code permitAll()}.
+     */
     @Test
     @DisplayName("nothing is public that is not on the list")
-    void thePublicSurfaceIsExactlyThis() throws IOException {
-        assertThat(permitAllPaths()).containsExactlyInAnyOrderElementsOf(EXPECTED);
+    void thePublicSurfaceIsExactlyThis() {
+        assertThat(app.hybrx.config.SecurityConfig.PUBLIC_PAGES).containsExactlyInAnyOrderElementsOf(EXPECTED);
+    }
+
+    /**
+     * The one {@code permitAll()} of the application's chain is the list above, and nothing added to it: the
+     * whole rule, comments and spaces taken out, is the list and then «everything else signs in». Looking only
+     * for the list's line left a second {@code .requestMatchers("/memory/**").permitAll()} beside it green on
+     * the whole suite (verifica delle prove del taglio 10, S9); {@code WebSecurityIT} asks the running chain
+     * the same thing, one page at a time.
+     */
+    @Test
+    @DisplayName("the list is what permitAll opens, and the only thing")
+    void theListIsWhatPermitAllOpens() throws IOException {
+        String source = source().replaceAll("(?m)//[^\n]*", "").replaceAll("\\s+", "");
+        assertThat(source).contains(".authorizeHttpRequests(auth->auth"
+                + ".requestMatchers(PUBLIC_PAGES.toArray(String[]::new)).permitAll()"
+                + ".anyRequest().authenticated())");
     }
 
     /**
@@ -96,35 +115,6 @@ class PublicPathsTest {
     @DisplayName("every other request is authenticated")
     void everythingElseIsClosed() throws IOException {
         assertThat(source()).contains(".anyRequest().authenticated()");
-    }
-
-    /**
-     * The string literals inside the {@code requestMatchers(...).permitAll()} call.
-     *
-     * <p>Line comments stripped first, and it is not tidiness. The block is commented - each entry
-     * says why it is open - and the comment explaining {@code /manifest.json} quotes the path it is
-     * about. Read as code, those quotes are extra public paths: the list came back with
-     * "/manifest.json" twice and with "Crea scorciatoia" in it, which is a Chrome menu entry. A
-     * guard that reports paths nobody granted is a guard that gets edited until it stops
-     * complaining.
-     *
-     * <p>Line comments only, and never a {@code /*} stripper: {@code "/css/**"} contains the
-     * characters that open a block comment, so one would swallow the rest of the list and leave this
-     * test looking for a block that is no longer there. Found by writing it that way first.
-     */
-    private static List<String> permitAllPaths() throws IOException {
-        String source = source().replaceAll("(?m)//[^\n]*", "");
-        int start = source.indexOf(".requestMatchers(");
-        int end = source.indexOf(".permitAll()", start);
-        assertThat(start).as("the permitAll block is still where this test looks").isNotNegative();
-        assertThat(end).as("the permitAll block is still where this test looks").isGreaterThan(start);
-
-        List<String> paths = new java.util.ArrayList<>();
-        Matcher literal = Pattern.compile("\"([^\"]+)\"").matcher(source.substring(start, end));
-        while (literal.find()) {
-            paths.add(literal.group(1));
-        }
-        return paths;
     }
 
     private static String source() throws IOException {

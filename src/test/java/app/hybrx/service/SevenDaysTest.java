@@ -134,13 +134,12 @@ class SevenDaysTest {
     /**
      * The bar is that day against the busiest day on screen, in the 5% steps the CSS provides.
      *
-     * <p>line-N rather than bar-N: the bar-N classes carry a width as well, which the weekly chart
-     * wants and a column here does not - a half-length day would come out half as wide as its
-     * neighbours as well as half as tall.
+     * <p>line-N rather than bar-N: the bar-N classes carry a width as well, and a half-length day
+     * would come out half as wide as its neighbours as well as half as tall.
      */
     @Test
     @DisplayName("the longest day fills the bar and a half-length day fills half of it")
-    void barsAreScaledToTheBusiestDay() {
+    void barsAreScaledToTheBusiestDay() throws java.io.IOException {
         List<DashboardSummary.DayPoint> week = days(
                 at(TODAY.minusDays(2), 18, "RUNNING", 3600, 12000.0),
                 at(TODAY, 18, "RUNNING", 1800, 6000.0));
@@ -148,6 +147,10 @@ class SevenDaysTest {
         assertThat(week.get(4).heightClass()).isEqualTo("line-100");
         assertThat(week.get(6).heightClass()).isEqualTo("line-50");
         assertThat(week.get(5).heightClass()).as("a rest day has no bar to draw").isEqualTo("line-0");
+        // By a class, because the Content-Security-Policy allows no inline styles: a bar drawn with
+        // style="height: 50%" does not render at all (moved here from the weekly chart's test, 03/10).
+        assertThat(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css")))
+                .contains(".line-0 { height: 0; }").contains(".line-100 { height: 100%; }");
     }
 
     /**

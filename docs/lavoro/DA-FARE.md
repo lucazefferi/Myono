@@ -807,7 +807,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 16** — CRITICO 0 · ALTO 2 · MEDIO 5 · BASSO 7 · altre 2
+**Aperte: 30** — CRITICO 0 · ALTO 2 · MEDIO 10 · BASSO 13 · altre 5
 **Critiche e alte ancora aperte:** S-002, S-131
 <!-- scan-memo:end -->
 
@@ -1018,8 +1018,9 @@ sono su `main` e in produzione dal 27/09** (Luca, 27/09: *«quando hai finito 7 
 `870b221d` SUCCESS). **L'ottavo, storico e record, è fatto il 27/09 sul ramo** (sotto, in due passi: DECISIONI
 2026-09-27 (1) e (2)), con il metodo semplice; le verifiche indipendenti vengono dopo. **Il nono, l'account, è fatto
 il 27/09 sul ramo** (sotto, in due passi: DECISIONI 2026-09-27 (3) e (4)), con il metodo semplice anche lui; il 10
-(l'ingresso) con il metodo completo (PIANO). **L'8 e il 9 sono su `main` e in produzione dal 27/09** (Luca: *«Ok
-porta in main»*, *«8 e 9»*; `d17a35b`, deploy `138a0b2f` SUCCESS); il 10 arriva dopo. **Su `main` e in produzione dal
+(l'ingresso) con il metodo completo (PIANO): **fatto il 27/09 sul ramo**, i difetti e il ridisegno (DECISIONI
+2026-09-27 (5) e (6)); le sue verifiche vengono dopo. **L'8 e il 9 sono su `main` e in produzione dal 27/09** (Luca: *«Ok
+porta in main»*, *«8 e 9»*; `d17a35b`, deploy `138a0b2f` SUCCESS); il 10 resta sul ramo finché Luca non lo dice (*«punto 10 no»*). **Su `main` e in produzione dal
 27/09 anche** lo stile di bottoni e riquadri, il monitor del cibo sulla home con «Registra un pasto» e la carta
 «Ultima sessione» (DECISIONI 2026-09-27 (7), (8), (9); Luca: *«Carta e monitor push su main»*; `216508c`, deploy
 `3e44b35b` SUCCESS).
@@ -1050,7 +1051,32 @@ sparse in quaranta voci non si vedono.
   metallico ora sono piatte, adeguare sennò i bottoni ora risultano fuori luogo»* (stessa parte).
 - **Con Davide**: le «limitazioni» scritte all'iscrizione che restano dopo «Ricomincia da zero», e quello che il coach
   ha ricavato dai dati del telefono che resta dopo «Elimina i dati importati» (sotto, stesso elenco).
-- **Le domande dei tagli** (S5-D, S6-D, T7-D, S8-D, T9-D, e le T10-D quando il 10 arriva) hanno già il loro default,
+- **Le decisioni dell'ingresso (taglio 10)**, sul ramo (sotto, «In lista dopo i difetti dell'ingresso»):
+  - **i valori ×10 già salvati dalla configurazione** («39,5» kg salvato 395, «12,5» km 125): correggerli a mano o
+    chiederli all'atleta; le query in lettura sono in `OPERAZIONI.md` §1.1, non eseguite. La soglia dei km è di **Davide**;
+  - **una guardia nel server sulle note doppie** (senza script un doppio tocco le salva e le paga due volte);
+  - **«Esci» durante la configurazione** (T10-D22): oggi finché le due domande obbligatorie sono aperte non si esce
+    dall'account;
+  - **S-238 dello scan, la parte che resta**: dal 02/10 una pagina pubblica con un cookie morto lo cancella e non apre
+    una sessione; restano i `POST` senza cookie (una sessione ciascuno) e un `POST` da un altro sito che forse chiude la
+    sessione di un'atleta, da provare in un browser;
+  - **T10-D20, le note oltre la decima**: tornano nella casella con la frase del tetto; il numero dieci è di **Davide**;
+  - **R16**: la prova sullo stato premuto dei bottoni, che `Cascade` non sa leggere (`:active`).
+- **Dallo scan, giro 10 (03/10)**, cose che si fanno solo dalle console o che sono decisioni (le voci in
+  `docs/lavoro/SCAN-PRODUZIONE.md`):
+  - **S-239, i crediti del fornitore del modello**: finiti il 01/10 per qualche ora, coach spento per tutti. **Deciso da
+    Luca il 03/10: *«assolutamente nessuna ricarica automatica ma soglia di avviso»***. Il credito prepagato resta il
+    tetto della spesa; da fare: una soglia d'avviso sulla console del fornitore (un'email a Luca quando il credito scende
+    sotto la cifra che sceglie), e nel codice riconoscere «crediti finiti» (parte del lotto 2, fermo). *Se non si fa:* il
+    giorno che il credito finisce il coach si spegne per tutti senza che nessuno lo sappia, come il 01/10;
+  - **S-240, l'app Strava «Inactive»**: riattivarla su Strava o togliere Strava (S-021);
+  - **S-002, «Wait for CI»**: la CI è di nuovo verde dal 02/10, si può riaccendere su Railway;
+  - **S-249, Dependabot**: accendere gli avvisi di sicurezza su GitHub (`OPERAZIONI.md` §6.3bis) e chiudere o unire le
+    cinque richieste ferme dal 20/09;
+  - ~~**S-243, `SUPPORT_EMAIL`** da impostare su Railway~~: **impostata da Luca il 03/10**; **S-246**, l'informativa che non nomina gli orari; **S-266**, la
+    pagina di prova della vibrazione da togliere o tenere;
+  - **il lotto 2** (il costo del modello), in lista più sotto: il tetto in token per atleta e il valore del fusibile.
+- **Le domande dei tagli** (S5-D, S6-D, T7-D, S8-D, T9-D, T10-D) hanno già il loro default,
   preso senza fermarsi: vale finché Luca non dice altro.
 
 **Difetti di produzione corretti sul ramo, in produzione dal 27/09** (Luca, 26/09: *«no per ora
@@ -1066,7 +1092,7 @@ scaduta che pagava il modello; «Nuova conversazione» che riapriva l'ultima; la
 testo; il check-up che rileggeva e ripagava le stesse parole (12); dopo le verifiche del 7 (27/09), «Salva» su una
 nota non cambiata o d'altri che pagava un embedding e una domanda, la didascalia di una foto senza tetto, la foto
 senza testo che pagava una lettura delle note (12), e la carta «Nuove note» della home (13).
-**Sul ramo, e non ancora su `main`, quelli del taglio 8** (DECISIONI 2026-09-27 (1)): il «+» dei record che salvava un
+**In produzione dal 27/09 anche quelli del taglio 8** (`d17a35b`, deploy `138a0b2f`; DECISIONI 2026-09-27 (1)): il «+» dei record che salvava un
 nuoto da 1500 m come 0,15 m e perdeva un carico con i decimali, il risultato di una gara cancellato da un numero
 illeggibile, «1.0» nelle ore della durata che era una pagina 404, i due doppi tocchi che erano una pagina d'errore;
 dopo le verifiche (DECISIONI 2026-09-27 (2)), il doppio tocco su «Salva» del «+» dei record e degli infortuni che
@@ -1077,7 +1103,13 @@ senza un consenso al testo di oggi, la cancellazione del telefono fatta a metà,
 a «Ricomincia da zero», la seconda cancellazione dell'account su «Non trovato» o su un 500, il gettone CSRF
 rifiutato su «Non trovato», le pagine d'errore senza l'aspetto dell'atleta, la virgola del profilo, i rifiuti del
 profilo fuori schermo, le frasi false davanti al reset e all'eliminazione dell'account.
-Se non si fa: restano in produzione finché il secondo merge non arriva su `main`. In lista il 25/09 con la
+**Sul ramo, e non ancora su `main`, quelli del taglio 10** (DECISIONI 2026-09-27 (5)): la registrazione con il gettone scaduto che finiva
+sull'accesso e perdeva tutto, l'indirizzo perso a ogni accesso sbagliato, il sospeso che leggeva di aspettare, tre
+errori di battitura che chiudevano la registrazione della rete per un'ora, i sedici anni muti nella configurazione e
+contati nel fuso della macchina, la virgola della configurazione («39,5» kg salvato 395), i campi che fermavano
+«Avanti» senza una parola dentro un'area chiusa, «Analizza» lanciato da Invio, le note rifiutate che sparivano, le
+frasi false dell'ingresso, «I tuoi dati» che dalle pagine anonime portava all'accesso, «Account eliminato» che sfumava.
+Se non si fa: quelli del 10 restano in produzione finché Luca non porta il 10 su `main`. In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
 mi piace molto»*, e subito dopo il mock di tutta l'applicazione, *«più user friendly, gradevole
@@ -1455,8 +1487,9 @@ da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche
   DECISIONI 2026-09-26 (5)), e dallo stesso giorno il peso di `/weight`, il peso target e i km degli
   obiettivi (`BodyWeightField`, `DisciplineChoice.KM_PATTERN`, DECISIONI 2026-09-26 (10)). Restano
   `type="number"`, dove Chromium in italiano perde la virgola scritta con la tastiera («70,5» diventa
-  705), il peso del corpo dell'iscrizione, il peso target dell'iscrizione, i km
-  dell'iscrizione (`onboarding/sports.html`, lo stesso `DisciplineChoice`), il passo, e
+  705), ~~il peso del corpo dell'iscrizione, il peso target dell'iscrizione, i km
+  dell'iscrizione~~ (**la configurazione guidata l'ha avuta il 27/09, taglio 10, D6**: peso, altezza, circonferenze,
+  km, sedute, anni e peso target, DECISIONI 2026-09-27 (5)), il passo, e
   **il recupero del foglio della scheda e della creazione
   guidata** («1,5» fa 15; nel foglio c'è anche un `step="15"` che un recupero da 20 non rispetta, e che il
   salva del foglio scavalca con `formnovalidate`: il recupero del tracker è di testo dal 26/09,
@@ -1721,12 +1754,9 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
   trovano tutte e due da scrivere. Serve un lucchetto sulla riga del riquadro, o una scrittura «prenotata». *Se
   non si fa:* due schede aperte nello stesso secondo pagano due completamenti; il tetto del riquadro ferma alla
   sesta.
-- **Sei regole `[hidden]` per classe sono codice morto** (dopo le verifiche): `.plan-series-empty`,
-  `.menu-avatar-photo`, `.rest-timer`, `.manual-field`, `.plan-create-wizard-ready .plan-create-step`,
-  `.story-empty` in `app.css`. Vince già `[hidden] { display: none !important }` in cima al foglio. Erano otto:
-  `.chat-jump` e `.checkin-doms-areas` le ha tolte il taglio 7, che toccava le loro pagine. Fuori dal taglio: da
-  togliere in un giro di potatura, a compilazione pulita. *Se non si fa:* sei regole che non fanno niente, e chi
-  le legge crede che servano.
+- ~~**Sei regole `[hidden]` per classe sono codice morto**~~ — **fatto il 03/10** (giro 10 dello scan, S-262): le
+  cinque rimaste (`.menu-avatar-photo` era uscita con il suo markup), tre nuove del 30/09 e cinque di
+  `health-sync.css`, tredici in tutto, `docs/DECISIONI.md` 2026-10-03 (9).
 - **«Oggi mangi» scende sotto il monitor** (dopo le verifiche; Davide, R14, lo voleva sopra la scheda, e sopra la
   scheda sta): per chi ha una scheda è circa 1800 punti più giù di prima, dopo il cibo di oggi. *Se non si fa:*
   chi apre la pagina per sapere cosa mangia adesso scorre fino al piano.
@@ -2097,14 +2127,148 @@ fa». Le correzioni sono in DECISIONI 2026-09-27 (3) e (4), «Dopo le verifiche�
 - **Il foglio della foto del profilo senza `data-send-once`**: un doppio tocco carica la stessa foto due volte, e la
   seconda sostituisce la prima. *Se non si fa:* nessun danno, un caricamento in più.
 
+**In lista dopo i difetti dell'ingresso (10, 27/09)**, letti e non corretti in quel lavoro; ognuna con il «se non si
+fa». Le correzioni sono in DECISIONI 2026-09-27 (5).
+- **I valori ×10 già salvati dalla configurazione** (**Luca**; la soglia dei km, **Davide**; critica del server E13):
+  fino al 27/09 «39,5» kg si salvava 395 (anche come pesata del giorno), «12,5» km 125, un peso target fino a 39,9
+  come 399. Il rilascio non tocca i dati: `OPERAZIONI.md` §1.1 ha le query in lettura, **non eseguite in produzione**.
+  *Da decidere*: correggere a mano o chiederlo all'atleta. *Se non si fa:* un peso di 395 kg resta nel profilo, nel
+  grafico e nel prompt del coach, e le percentuali della settimana contano 125 km.
+- **Una guardia nel server per le note doppie** (**Luca**, proposta della critica del server, E17): con lo script le
+  note partono una volta (`data-send-once`); senza script un doppio tocco, e dopo il PRG di D10 niente più il
+  ricarica, le salva due volte, e ogni riga costa un'interazione. La proposta: in `saveNotes` una riga uguale (senza
+  spazi e maiuscole) a una nota scritta dall'atleta, o ripetuta nello stesso invio, si salta - una query per indice
+  con la sua IT. *Se non si fa:* senza script un doppio tocco raddoppia le note e il loro costo.
+- **La password di 72 caratteri con lettere accentate** è rifiutata come «troppo lunga (massimo 72 caratteri)»: il
+  server conta i byte (BCrypt), la pagina i caratteri. Raro. *Se non si fa:* chi sceglie una frase lunghissima con
+  molte accentate legge un numero che non torna.
+- **Un `POST` senza cookie apre una sessione, e da un altro sito può chiudere quella dell'atleta**: S-238 dello scan
+  (critica del server, E5), da verificare in un browser e decidere a parte. *Se non si fa:* mille `POST` senza cookie
+  sono mille sessioni per mezz'ora; e forse un sito terzo può far uscire un'atleta senza «Mantieni l'accesso».
+- **«Esci» durante la configurazione**: il cassetto non si apre (il suo comando sta nella barra in basso, che durante
+  la configurazione non c'è) e il profilo rimanda alla domanda obbligatoria, quindi finché le due obbligatorie sono
+  aperte non c'è un modo di uscire dall'account; «Elimina l'account» c'è (dal piè di pagina, `/privacy`). T10-D22.
+  *Se non si fa:* su un dispositivo condiviso, chi lascia a metà resta dentro fino alla scadenza della sessione.
+
+**In lista dopo il ridisegno dell'ingresso (10, 27/09)**: le domande del taglio, con il default preso senza fermarsi
+(DECISIONI 2026-09-27 (6)), e quello che resta; ognuna con il «se non si fa». Si chiamano `T10-D1…T10-D25`: le venti del
+piano e le cinque aggiunte dalla critica della pagina. Tutte di **Luca**, salvo dove è scritto.
+- **T10-D1, la barra in alto durante la configurazione** (il mock la toglie): **resta**, con il marchio, l'aspetto e il
+  profilo; il guscio non ripete il marchio. Il cassetto non si apre (T10-D22). *Se non si fa:* nessuna differenza.
+- **T10-D2, il corpo su una schermata**, i tre facoltativi sotto un divisore (il mock ne fa due). *Se non si fa:* resta
+  una schermata in meno da cui uscire.
+- **T10-D3, niente − e + su peso, altezza e km**: il campo di testo con la virgola (taglio 6). *Se non si fa:* nessuna
+  differenza; i segni sarebbero un componente nuovo.
+- **T10-D4, le sedute come numero 0-21** e non pastiglie 1-7 (**Davide**): un valore salvato oltre 7 si perderebbe al
+  primo salvataggio. *Se non si fa:* resta il numero.
+- **T10-D5, il livello in vista** sotto la disciplina scelta e non dietro a un foglio (**Davide**; la richiesta del
+  22/09, «una domanda che non si vede è una domanda che non è stata fatta»). *Se non si fa:* resta in vista.
+- **T10-D6, «Indietro» e «Avanti» in colonna e nel flusso**, non affiancati e fermi in fondo (DECISIONI 30/08). *Se non
+  si fa:* resta la colonna.
+- **T10-D7, il benvenuto a tre righe** con i titoli fissi e i nomi dei passi veri. *Se non si fa:* resta così.
+- **T10-D8, «Cosa hai impostato» con i valori che il modello ha già** (corpo, allenamento, obiettivi) e «Fatto» per gli
+  altri; le schede per nome e la prima nota costerebbero una lettura in più. *Se non si fa:* resta «Fatto».
+- **T10-D9, «Mantieni l'accesso» spento**, con la casella di sempre (il mock: interruttore acceso). *Se non si fa:*
+  resta spento; acceso, un telefono prestato resterebbe dentro trenta giorni.
+- **T10-D10, niente tessera intorno ai moduli** dell'ingresso (il precedente di `/chat`); le liste in una carta. *Se
+  non si fa:* resta come il mock.
+- **T10-D11, il piè di pagina resta** sulle pagine anonime e in configurazione (il mock non lo mostra): dice dove stanno
+  i dati di salute (§7.12 della specifica). *Se non si fa:* resta.
+- **T10-D12, i consensi dopo un rifiuto** tornano come li ha lasciati la persona in quell'invio, mai dopo un gettone
+  scaduto. *Se non si fa:* resta così.
+- **T10-D13, la frase del consenso sanitario mancante**: «Senza questo consenso non possiamo aprire l'account: Hybrx
+  lavora con dati di salute.» *Se non si fa:* resta questa.
+- **T10-D14, l'accesso di un account sospeso**: «Questo account è sospeso.» e, se c'è `SUPPORT_EMAIL`, a chi scrivere;
+  solo con la password giusta. *Se non si fa:* resta.
+- **T10-D15, la settimana già proposta**: «Avanti» pieno, «Chiedine un'altra» secondario; nessuna guardia nuova nel
+  server. *Se non si fa:* una seconda richiesta costa un'interazione, come sulla pagina del piano.
+- **T10-D16, la nota della beta** con le parole che la pagina dice già dopo l'invio («ti contattiamo all'indirizzo che
+  ci lasci»); il mock dice «ti scriviamo noi»: vero solo se chi attiva scrive davvero (OPERAZIONI §1.1). *Se non si
+  fa:* la frase promette un messaggio che dipende da chi attiva.
+- **T10-D17, il limite delle registrazioni contato solo sui moduli che arrivano al database** (con un tetto di venti
+  rifiuti all'ora per rete): è la correzione D4, una scelta di sicurezza da confermare. *Se non si fa:* resta così.
+- **T10-D18, chi è già dentro e apre `/login`** vede la pagina di accesso invece della home: non in questo taglio. *Se
+  non si fa:* un accesso in più, senza danno.
+- **T10-D19, `?error` resta nell'indirizzo**, e ricaricando si rilegge l'avviso. *Se non si fa:* nessuna differenza.
+- **T10-D20, le note oltre la decima** tornano nella casella con la frase del tetto (**Davide** per il numero, Luca); dal 02/10 la frase dice di riprovare tra un minuto (Luca: *«riprova tra un minuto»*, D-2 delle verifiche). *Se
+  non si fa:* resta.
+- **T10-D21, «Nel tuo profilo» chiude la configurazione** come ogni uscita della fine (era un collegamento che la
+  lasciava aperta). *Se non si fa:* resta così; tornare indietro sarebbe riaprire il difetto.
+- **T10-D22, «Esci» durante la configurazione**: sopra, nei difetti.
+
+**Dopo le verifiche dell'ingresso (02/10)** chiuse con le parole di Luca: D-2 (*«riprova tra un minuto»*), D-3 (*«1 si»*:
+marchio e profilo chiudono la fine), D-8 (*«scrivi solo "qualche domanda"»*), D-10 (*«fai passare anche il tema»*: già
+vero, il tema segue la tavolozza dal 29/09). Resta in lista:
+- **Il `summary` «Tavolozza dei colori» della barra senza script è 34×44**, sotto i 44 della casa: è di tutta l'app.
+  *Se non si fa:* senza script il colore si sceglie con un bersaglio un po' stretto.
+- **T10-D23, le tessere delle discipline in una colonna**, con la carta sotto la tessera scelta (il mock: 3+2 con le
+  carte dopo). *Se non si fa:* resta la colonna; il 3+2 chiede un ordine a schermo diverso da quello della tastiera.
+- **T10-D24, «Analizza» accanto alla sua casella**, con un «Avanti» invisibile primo nel modulo (per Invio). *Se non si
+  fa:* resta.
+- **T10-D25, il pieno della fine è «Vai alla home»** anche con una settimana proposta, che è la prima riga in evidenza.
+  *Alternativa*: il pieno porta alla settimana. *Se non si fa:* resta come il mock.
+- **Un nome e una data di nascita rifiutati nella piega del corpo** riaprono la piega; un campo della piega scritto e
+  poi richiuso parte lo stesso con «Avanti». *Se non si fa:* nessuna differenza; è voluto.
+- **Il sesso nel foglio «Età e sesso» del profilo** ha la stessa etichetta senza regola che la registrazione aveva nel
+  primo giro (`<p class="field-label">`, trovata qui e fuori da questo taglio): si legge come testo e non come
+  etichetta. *Se non si fa:* una parola scritta diversa dalle altre etichette del foglio.
+- **Il conto del benvenuto cambia dopo lo sport**: «8 domande» diventa «Passo 4 di 9» se si spunta la palestra (il
+  passo della scheda si aggiunge). Vero ogni volta, ma il numero si muove. *Se non si fa:* nessun danno.
+
+**Il lotto 2 del giro 10 dello scan, il costo del modello: in lista** (Luca, 03/10: *«Lotto due fermo»*, *«Devo capire
+bene come farlo»*, poi *«lotto due mettilo in da fare»*). Iniziato e fermato prima di un commit: si riparte da capo. Le
+voci sono in `docs/lavoro/SCAN-PRODUZIONE.md`.
+- **S-251, un tetto in token per atleta** (la voce che conta). Oggi i tetti per atleta contano le chiamate, non quanto
+  costano: un'atleta dentro le sue 25 domande, facendole tutte «pesanti» (il coach che usa i suoi strumenti per sette
+  giri, con le foto), arriva a 7-8 milioni di token, e il fusibile di tutta l'app è 10 milioni: due così spengono il
+  coach a tutti per 24 ore. La proposta: contare anche i token di ogni atleta nella sua finestra, in `AiBudgetGuard`,
+  con lo stesso messaggio degli altri tetti. **Due numeri da decidere (Luca)**: il tetto per atleta (proposta **1
+  milione di token al giorno**: più di quattro volte l'uso tipico di ~230.000, al più ~0,20 € al giorno per atleta), e
+  il fusibile di piattaforma (`AI_DAILY_PLATFORM_TOKEN_CAP`, oggi 10 milioni, che regge ~40-50 atleti attivi; 30
+  milioni ~130, 100 milioni ~430). *Se non si fa:* con pochi atleti nessun effetto; aprendo la beta, il coach si spegne
+  per tutti a metà giornata appena gli attivi passano i 40-50, o prima se un'atleta lo usa molto.
+- **S-252**: il secondo controllo della settimana proposta e della scheda di palestra parte dopo che la chiamata ha
+  liberato il suo posto (misurate 30 chiamate in volo con il tetto a 20). *Se non si fa:* il tetto delle chiamate in
+  parallelo si supera nei picchi.
+- **S-253**: «Come sto andando finora?» supera il suo limite di 6 al giorno con tocchi veloci (12 tocchi, 8 commenti
+  pagati): conto e prenotazione nello stesso gesto. *Se non si fa:* qualche commento pagato in più.
+- **S-239, la parte di codice**: riconoscere «crediti finiti» del fornitore, una riga chiara e un contatore, e non
+  togliere la domanda all'atleta quando il fornitore non ha risposto per questo (la parte del conto è decisa: nessuna
+  ricarica automatica, una soglia d'avviso, voce sopra). *Se non si fa:* il giorno che il credito finisce, il registro
+  dice solo «errore», e ogni tentativo costa all'atleta una delle sue domande.
+- **S-254, S-255, S-256**: due documenti che dicono il falso sul costo della corsia dei controlli; il voto della seduta
+  che paga un controllo su una parola che l'atleta non legge; la prova del perimetro che riconosce le chiamate al
+  modello solo da come sono scritte. *Se non si fa:* documenti sbagliati e qualche centesimo; nessun danno visibile.
+
+**Dal giro 10 dello scan, lotto 5 (03/10, le sessioni)**, default preso senza fermarsi:
+- **La pagina che vede chi riceve un modulo da un altro sito** è la 403 che c'è («Questa pagina non è tua… ricaricala
+  e riprova», con il bottone che torna alla propria pagina), senza sessione e senza cookie (S-238). *Alternativa*: una
+  frase sua, «Questa richiesta non è partita da Hybrx: riprova dall'app». *Se non si fa:* il testo è approssimativo per
+  quel caso, e l'atleta resta dentro come deve.
+
+**Dal giro 10 dello scan, lotto 3 (03/10)**, due domande per Luca, con il default più prudente già in produzione al
+prossimo rilascio (`docs/DECISIONI.md` 2026-10-03 (6)):
+- **Il tetto delle foto per richiesta è sceso da 60 a 40 MiB** (quattro foto da 10 MiB invece di sei) per stare sotto i
+  48 MB del servlet, che stanno sotto i 61 MB di `/dev/shm` su Railway (S-241). Sei pagine di una scheda alimentare
+  passano se pesano in media meno di 6,6 MB, dieci di una programmazione sotto i 4. *Alternativa*: più memoria
+  condivisa al container, se Railway la dà, e i due tetti di nuovo su. *Se non si fa:* una scheda di sei foto pesanti
+  dal telefono risponde «Immagine troppo grande» e si rifà con meno pagine.
+- **Ridurre le foto nel browser prima dell'invio** (chiuderebbe alla radice S-241, S-048 e S-140: meno memoria, meno
+  spool, meno attesa sul telefono). *Se non si fa:* restano i tetti, e la frase quando si superano; con htmx (pasto e
+  chat) il 413 non mostra la frase, il modulo resta com'era.
+
 ---
 
-## 24. Potare il tema chiaro (deciso il 29/09: «solo sfondo scuro»)
+## 24. ~~Potare il tema chiaro~~ — fatto il 03/10 (giro 10 dello scan, S-260), tranne la colonna
 
-Nessuna tavolozza è più chiara, ma il meccanismo c'è ancora: `Theme.LIGHT`, i blocchi `:root[data-theme="light"]` di `app.css`, le liste
-di selettori «in chiaro», le prove per tema (`ContrastTest`, `ButtonDominoStyleTest`, `DominoTileStyleTest`). È codice morto con delle
-prove addosso. **Se non si fa:** resta a pesare sul foglio di stile e a farsi rivedere a ogni ritocco. **Come:** una potatura sola,
-sottrattiva (se il diff aggiunge righe sta riscrivendo), compilando pulito dopo. Non mescolarla con altro.
+Tolti `Theme.LIGHT`, le regole `[data-theme="light"]` di `app.css`, i rami del chiaro nelle pagine e nello script, il parametro `theme`
+di `/appearance` e la metà «chiaro» delle prove (`docs/DECISIONI.md`, 2026-10-03 (9)). **Resta la colonna `users.preferred_theme`**,
+scritta sempre «dark» (`UserService.updateAppearance`) e letta da nessuno. **Come:** due rilasci, come V113/V114 - prima il codice smette
+di scriverla e di mapparla (`UserAccount.preferredTheme`, `setPreferredTheme`), e va in produzione; poi una migrazione la toglie con il
+suo `CHECK`. In un rilascio solo, il vecchio container che serve durante il deploy scriverebbe una colonna che la migrazione ha appena
+tolto. **Se non si fa:** una colonna di sei lettere per atleta, sempre uguale; niente di rotto. Più a fondo, tutto l'asse «tema»
+(`AthleteProfile.preferredTheme`, `Accent.theme()`, la metà «tema» del cookie dell'aspetto, `ThemeAdvice.currentTheme`, `data-theme`) è
+una costante: toglierlo è una riscrittura, non una potatura, e va deciso a parte.
 
 ## 25. **LA SEDUTA DI DOMANI, ADATTATA: DECISA DAL SERVER, RACCONTATA DAL MODELLO** — *in lista (30/09), in evidenza*
 
@@ -2234,7 +2398,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
-| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b), lo storico con le attività (5), corpo e cibo (6) e check-up e coach (7) anche (26/09), il 7 corretto dopo le verifiche il 27/09 e su `main` (Luca, 27/09)**, poi storico e record (8), da `main`. Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
+| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b), lo storico con le attività (5), corpo e cibo (6) e check-up e coach (7) anche (26/09), il 7 corretto dopo le verifiche il 27/09 e su `main` (Luca, 27/09); storico e record (8) e account (9) su `main` e in produzione dal 27/09; l'ingresso (10) sul ramo, corretto dopo le verifiche il 02/10, su `main` quando lo dice Luca**. Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
 | **§25** | **⚠ LA SEDUTA DI DOMANI, ADATTATA** | **la piramide di priorità nel codice, con le soglie di Davide e i dati che ci sono; il modello scrive solo il messaggio; una proposta da accettare, mai una modifica da sola. Dal prompt proposto da Luca il 30/09** | **le soglie di Davide** | **in lista (30/09), in evidenza** |
 | **§26** | **⚠ IL MASTER PLAN** | **priorità degli obiettivi scelta dall'atleta; griglia degli orari a fasce di due ore (allenamento e lavoro, giorno e notte); settimana tipo ripetuta o turni settimana per settimana; ogni modifica valutata dal coach; il calendario lo scrive il server, il modello spiega e propone. Assorbe §21 e §25. La pagina degli orari è fatta (30/09)** | **le regole di Davide** | **in corso (30/09), in evidenza** |
 | **§27** | L'impronta del contenuto per le immagini | `/img/**` fra i percorsi versionati, da verificare con l'applicazione avviata; oggi un'immagine che cambia, cambia nome | — | in lista (30/09) |
@@ -2261,6 +2425,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **§23, taglio 5** | **Un evento `update` di Strava cancella e reimporta l'attività** (il tempo effettivo, i lap e i grafici si perdono) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico (5)» | — |
 | **§23, taglio 7** | **Due decisioni di Luca**: il doppio tocco senza script che paga due volte (una domanda, una nota, una lettura della foto), e quanto vale oggi su Railway il tetto delle chiamate di tutta la piattaforma (2000 nel codice, 1000 messo il 23/09) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti del check-up e del coach (7)» | — |
 | **§23, taglio 8** | **Tre query in lettura per Luca**: quanti record sono scritti due volte (D9, e l'indice unico che li eviterebbe), quanti record di nuoto il «+» ha salvato come 0,15 m prima del 27/09, e quanti risultati di oltre 24 ore bloccano il salvataggio del loro foglio | **in lista** (27/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico e dei record» e «… dopo le verifiche» | Luca le fa girare, e decide se e come correggere |
+| **§23, taglio 10** | **Le query in lettura dei valori ×10** salvati dalla configurazione prima della correzione («39,5» kg come 395, «12,5» km come 125, un peso target fino a 39,9 come 399), in `OPERAZIONI.md` §1.1 | **in lista** (27/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dell'ingresso» | Luca le fa girare, e decide se correggere a mano o chiederlo all'atleta (la soglia dei km con Davide, nella query 100 come esempio). E un passo a mano che resta: chi attiva un account scrive all'atleta, perché la pagina glielo promette (T10-D16, `OPERAZIONI.md` §1.1) |
 
 ### Le due voci ferme, per esteso
 

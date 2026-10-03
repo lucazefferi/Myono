@@ -28,8 +28,8 @@ dell'applicazione non ha.
 rotazione): **toccata un'icona si stringe lei sola, del 20%** (`is-tapped-icon`, `tap-beat`; anche un comando tutto icona); **una
 scritta - il comando - del 10%** (`is-tapped`, `tap-beat-soft`), sulla proprieta' `scale`, mai `transform`: il chevron delle pieghe ha
 gia' il suo. La carta o la tessera che contiene il comando sta ferma. Le voci del menu laterale e il suo pannello non si muovono mai
-(`NEVER_MOVES`). Le classi le mette `app.js` al `pointerdown`. Dove il telefono lo sa fare c'e' una vibrazione (Capacitor solo se `isPluginAvailable`,
-`navigator.vibrate` su Android, su iOS il tick di un `<input switch>`, non verificato senza un telefono). Un ascolto solo sul
+(`NEVER_MOVES`). Le classi le mette `app.js` al `pointerdown`. Dove il telefono lo sa fare c'e' una vibrazione (`navigator.vibrate` su Android,
+su iOS il tick di un `<input switch>`, non verificato senza un telefono; non il plugin di Capacitor, che l'app nativa non porta). Un ascolto solo sul
 documento, mai un gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno gia'. Con «riduci movimento»
 niente. Un comando nuovo e' coperto se e' un `button`, un `.btn`, un `summary`, uno dei segni o una riga che apre
 (`a.record-open`). `EveryTapIsFeltTest`.
@@ -157,6 +157,10 @@ mandare a capo.
   pseudo-elemento si misura dal bordo interno**: il filo da 1 di un bottone secondario gliene toglie uno
   per lato, e «Togli per oggi» o «+30s» prendevano 42 accanto a un pieno da 44 (26/09, misurato col dito:
   `.btn-sm::after`, `.rest-timer .btn::after`).
+  **Ma non lo pseudo-elemento di un'etichetta**: `elementFromPoint` lo da' all'etichetta, ma il tocco vero di
+  Chromium manda il click al contenitore, e la casella non si spunta (i consensi della registrazione, 03/10, col dito
+  via CDP; sullo pseudo-elemento di un bottone il click arriva al bottone). L'etichetta allarga se stessa: e' la riga,
+  e la casella le sta sopra (`.auth .checkbox-row`).
 - Nella colonna di destra ci va quello che la riga ha: un numero dove c'e', lo stato dove non c'e'
   un numero (`.record-state`), e **dove non c'e' ancora niente si scrive che non c'e'** — una colonna
   vuota accanto a una colonna di numeri non si legge come "manca", si legge come un difetto di
@@ -249,6 +253,15 @@ mandare a capo.
   margine, e la colonna taglia (`overflow: hidden`). Sulla stessa riga il punto sta fra i due pezzi; a capo resta
   fuori dalla colonna. Dove una riga deve restare alta una riga, invece, i pezzi vanno dove non si vede
   (`.event-row-bits`).
+- **L'ingresso è allineato dal 27/09** (taglio 10): accesso e registrazione sotto `.auth`, la configurazione sotto
+  `.onboarding`, e **tutto il disegno nuovo lì sotto**: le tessere delle discipline, le pastiglie e le righe hanno le
+  classi di `/goals` e del profilo, e una regola senza il contenitore davanti le ridisegnerebbe anche lì
+  (`TheEntranceTakesAFingerTest` guarda la riga di `/goals` e l'ambito della sezione). Un bottone a forma di riga
+  figlio diretto della tessera (`.record-tile > button.record-open`, le uscite della fine) perde la faccia metallica
+  **anche alla pressione**: `button[class]:active` pesa (0,2,1) e batte `.record-tile > .record-open`, e senza la
+  regola con `:active` la riga diventa una tessera metallica sotto il dito. E **una classe che sembra giusta può non
+  avere nessuna regola**: `<p class="field-label">` non ne ha (l'etichetta della casa è `label`), e «Il tuo colore»
+  si leggeva come testo; si cerca la regola prima di usare il nome.
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno
@@ -354,7 +367,14 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   guarda **la forma prima del numero**, perché il convertitore dei decimali registrato per ogni modulo legge
   anche «٦٢», «6.25e1» e «+62», che il campo ferma. E **un campo dentro una piega chiusa non porta
   `pattern`** (i km, dentro «Cosa alleni?»): il browser lo rifiuterebbe senza poterlo mostrare
-  (`src/main/resources/templates/CLAUDE.md`); lo rifiuta il server, che riapre la piega con il testo scritto.
+  (`src/main/resources/templates/CLAUDE.md`); lo rifiuta il server, che riapre la piega con il testo scritto. **E
+  nemmeno `min`, `max`, `step` o `type="number"`, e vale per tutto quello che si chiude o si nasconde** (taglio 10,
+  27/09): il peso target dentro l'area chiusa della configurazione, e sedute, anni e km in una riga che il foglio di
+  stile nasconde - un campo numerico ha sempre uno step, e «2,5» anni in una riga nascosta fermavano «Avanti» senza
+  una parola. Di testo con `inputmode`, solo `maxlength`; il server rifiuta con la frase, e solo le righe che
+  salva (una disciplina non spuntata non rifiuta niente). **E la configurazione guidata** prende la virgola dal
+  taglio 10 (D6): peso, altezza e circonferenze con la lettura del profilo (`ProfileController.readFields`), peso
+  target e km con la forma di `/goals`.
 
 **Un foglio a passi e' un foglio solo, completo nel markup.** Il primo e' «Fissa una gara o un
 evento» (`fragments/athlete-events :: eventSheet`, 25/09): tre `fieldset.event-step`, un modulo, due

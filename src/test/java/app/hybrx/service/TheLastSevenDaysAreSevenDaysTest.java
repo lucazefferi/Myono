@@ -48,7 +48,7 @@ class TheLastSevenDaysAreSevenDaysTest {
         DashboardService dashboard = mock(DashboardService.class);
         List<ActivitySummary> fiveOld = java.util.Collections.nCopies(5, mock(ActivitySummary.class));
         when(dashboard.summaryFor(athlete)).thenReturn(new DashboardSummary(0, null, List.of(),
-                new DashboardSummary.VolumeBasis(0, false), fiveOld, List.of(),
+                fiveOld, List.of(),
                 DashboardSummary.PlannedWeek.none()));
 
         Map<String, Object> context = new CoachTools(activities, dashboard, mock(MemoryService.class),

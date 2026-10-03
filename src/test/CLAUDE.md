@@ -101,6 +101,13 @@ dai pacchetti e le migrazioni senza TimescaleDB le `*IT` girano tutte, tranne le
 mai vista, perché la CI era ferma; e togliendo le correzioni, due IT verdi restavano verdi. Una IT
 scritta e non eseguita non prova niente, e una eseguita solo sul codice giusto prova la metà.
 
+**Il `csrf()` di spring-security-test cambia la catena vera, e per sempre.** Alla prima richiesta che lo usa
+sostituisce il deposito dei gettoni del `CsrfFilter` con il suo, costruito su quello *di Spring*, e il contesto in
+cache se lo tiene per tutte le classi che lo condividono. Il giro 10 (S-238) l'ha visto: con il deposito nostro
+(`FormTokens`) le prove sulle sessioni erano verdi da sole e rosse dentro `WebSecurityIT`, secondo l'ordine. Una
+prova che guarda il deposito dei gettoni - chi apre una sessione, cosa si salva - sta in una classe con un contesto
+suo (una proprietà che la distingue) e senza `csrf()`: `ASessionOpensOnlyWhereItIsCountedIT`.
+
 **Una prova che cammina sul disco trova anche le copie degli agenti.** Claude Code fa lavorare i suoi
 agenti in copie intere del repository sotto `.claude/worktrees/`, che git ignora ma `Files.walk` no.
 Il 24/09 `TheDocsHaveAnIndexTest` e `TheRootRulesStayShortTest` sono diventate rosse con otto agenti

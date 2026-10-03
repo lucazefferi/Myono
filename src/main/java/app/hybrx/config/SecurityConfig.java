@@ -137,18 +137,22 @@ public class SecurityConfig {
     /**
      * What to do with a refusal, decided by whether anybody is signed in.
      *
-     * <p>Anonymous: send them to the sign-in page with a reason. That covers the case this was
-     * written for — a sign-in form whose CSRF token belongs to a session that no longer exists — and
-     * every other anonymous refusal too, which all have the same remedy.
+     * <p>Anonymous: {@link StaleVisit}, the same object that answers a cookie for a session the server no
+     * longer has. This handler sees only one of the two roads a stale form takes - a token that does not match
+     * a live session; a token that was never in the session (the session went) is sent by Spring to the
+     * invalid session strategy instead, which is the case that actually happens (taglio 10, D1, critica del
+     * server E1). One object, so the two roads cannot answer differently: a form from another site is refused
+     * where it stands (S-238), a stale sign-up goes back to its form, a public page to itself, anything else to
+     * the sign-in page with the reason.
      *
      * <p>Signed in: the ordinary 403. Somebody asking for a page that is not theirs gets told so,
      * and bouncing them to sign in would be both wrong and confusing, since they already are.
      *
-     * <p>A redirect rather than a forward, so the browser lands on {@code /login} with a fresh token
-     * in the page. Forwarding would re-render the form inside the failed POST, and the second attempt
-     * would fail for the same reason as the first.
+     * <p>A redirect rather than a forward, so the browser lands on a page with a fresh token in it.
+     * Forwarding would re-render the form inside the failed POST, and the second attempt would fail for
+     * the same reason as the first.
      */
-    private static AccessDeniedHandler staleFormOr403() {
+    private static AccessDeniedHandler staleFormOr403(StaleVisit staleVisit) {
         AccessDeniedHandlerImpl refuse = new AccessDeniedHandlerImpl();
         refuse.setErrorPage("/error/403");
         return (request, response, denied) -> {
@@ -156,11 +160,31 @@ public class SecurityConfig {
             boolean anonymous = who == null || !who.isAuthenticated()
                     || who instanceof AnonymousAuthenticationToken;
             if (anonymous) {
-                response.sendRedirect(request.getContextPath() + "/login?expired");
+                staleVisit.answer(request, response);
                 return;
             }
             refuse.handle(request, response, denied);
         };
+    }
+
+    /**
+     * The pages anybody may open, before signing in: one list, read by the rule that opens them and by
+     * {@link StaleVisit}, which sends a visit with a dead cookie back to the same page when it is one of them.
+     * The reasons for each are next to it in {@link #filterChain}.
+     */
+    public static final List<String> PUBLIC_PAGES = List.of(
+            "/", "/login", "/login/throttled", "/register", "/privacy-policy", "/terms",
+            "/webhooks/strava",
+            "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
+            "/manifest.json", "/favicon.ico", "/favicon.svg", "/error/**",
+            "/.well-known/assetlinks.json", "/apple-app-site-association",
+            "/healthz");
+
+    /** {@link #PUBLIC_PAGES} as a matcher, for {@link StaleVisit}. */
+    static RequestMatcher publicPages() {
+        var builder = org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults();
+        return new org.springframework.security.web.util.matcher.OrRequestMatcher(
+                PUBLIC_PAGES.stream().map(path -> (RequestMatcher) builder.matcher(path)).toList());
     }
 
     @Bean
@@ -169,11 +193,12 @@ public class SecurityConfig {
             LoginThrottleFilter loginThrottleFilter,
             LanguageAwareAuthenticationSuccessHandler successHandler,
             PersistentTokenBasedRememberMeServices rememberMeServices,
-            UserDetailsService users,
-            PasswordEncoder passwords,
             SessionRegistry sessionRegistry,
-            app.hybrx.util.ClientIpResolver clientIp)
+            app.hybrx.util.ClientIpResolver clientIp,
+            BoundedFlashMaps flashMaps,
+            @Value("${app.public-base-url:}") String publicBaseUrl)
             throws Exception {
+        StaleVisit staleVisit = new StaleVisit(flashMaps, publicPages(), publicBaseUrl);
         return http
                 .authorizeHttpRequests(auth -> auth
                         // Static assets are public because the sign-in page needs them. Fonts are
@@ -191,57 +216,39 @@ public class SecurityConfig {
                         // "/" is the vetrina: what the application does, before anybody is asked
                         // for a password. LandingController sends a signed-in athlete on to the
                         // dashboard, which is authenticated as it always was.
-                        // "/privacy-policy" e' l'informativa, e deve stare qui: il modulo di
-                        // registrazione chiede di spuntare "accetto l'informativa privacy", e un
-                        // consenso dato contro un documento chiuso dietro una password non e' un
-                        // consenso informato. Da non confondere con "/privacy", che sono i dati
-                        // dell'atleta - quella resta autenticata, come e' giusto.
-                        .requestMatchers(
-                                "/", "/login", "/login/throttled", "/register", "/privacy-policy",
-                                // I termini, pubblici per la stessa ragione dell'informativa:
-                                // condizioni leggibili solo dopo essersi registrati sono condizioni
-                                // accettate alla cieca.
-                                "/terms",
-                                "/webhooks/strava",
-                                "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
-                                // "/manifest.json" e' cio' che rende il sito installabile: il
-                                // browser lo legge per sapere che l'applicazione si chiama Hybrx e
-                                // con quale icona va messa nella schermata Home. Lo chiede senza
-                                // credenziali - e' la regola della specifica, non una nostra scelta
-                                // - quindi dietro l'autenticazione tornerebbe la pagina di accesso,
-                                // il browser non troverebbe un JSON e offrirebbe "Crea scorciatoia"
-                                // con il nome riscrivibile a mano, che e' esattamente la cosa da cui
-                                // il manifest esiste per allontanarsi.
-                                //
-                                // "/favicon.svg" era gia' nella <head> di ogni pagina e non era in
-                                // questo elenco: chi non ha ancora un accesso lo chiedeva, veniva
-                                // rimandato a /login, e il browser scartava dell'HTML consegnato al
-                                // posto di un'immagine. Lo stesso guaio dei caratteri e di /img/**
-                                // qui sopra, sulla riga accanto a "/favicon.ico".
-                                "/manifest.json", "/favicon.ico", "/favicon.svg", "/error/**",
-                                // The two app-association files. A phone fetches them before
-                                // anybody has signed in - that is the whole point of them - and
-                                // they carry only what is printed on any copy of the app: a
-                                // package name, a team id, a certificate fingerprint. See
-                                // AppAssociationController.
-                                "/.well-known/assetlinks.json", "/apple-app-site-association",
-                                // L'healthcheck del deploy (S-004): Railway lo chiama senza
-                                // credenziali. Dice solo «ok» o «unavailable».
-                                "/healthz")
+                        // The list is PUBLIC_PAGES, above, because StaleVisit reads it too; the reasons
+                        // stay here, one per line of it:
+                        // "/privacy-policy" e "/terms": il modulo di registrazione chiede di spuntare
+                        // "accetto l'informativa", e un consenso dato contro un documento chiuso dietro una
+                        // password non e' un consenso informato - le condizioni lette solo dopo essersi
+                        // registrati sono condizioni accettate alla cieca. Da non confondere con "/privacy",
+                        // i dati dell'atleta, che resta autenticata.
+                        // "/manifest.json" e' cio' che rende il sito installabile: il browser lo chiede senza
+                        // credenziali, e dietro l'accesso tornerebbe la pagina di accesso al posto del JSON.
+                        // "/favicon.svg" era nella <head> di ogni pagina e non qui: chi non aveva un accesso lo
+                        // chiedeva e riceveva l'HTML della pagina di accesso al posto di un'immagine.
+                        // The two app-association files: a phone fetches them before anybody has signed in,
+                        // and they carry only what is printed on any copy of the app (AppAssociationController).
+                        // "/healthz": l'healthcheck del deploy (S-004), che Railway chiama senza credenziali e
+                        // che dice solo «ok» o «unavailable».
+                        .requestMatchers(PUBLIC_PAGES.toArray(String[]::new))
                         .permitAll()
                         .anyRequest().authenticated())
                 // Strava cannot know our session CSRF token. This exception is deliberately
                 // limited to its machine callback; every browser endpoint remains protected.
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/webhooks/strava"))
+                // The token stays in the session; FormTokens decides which requests may open one for it:
+                // only the visit to a public form that LoginThrottleFilter counts (S-202, S-238).
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/webhooks/strava")
+                        .csrfTokenRepository(new app.hybrx.security.FormTokens()))
                 .formLogin(form -> form
                         .loginPage("/login")
                         // The handler applies the athlete's saved UI language, then goes to the
                         // dashboard - or to the guided setup, for an account that has not done it.
                         .successHandler(successHandler)
                         // Where a failed sign-in goes, and the SECURITY line it leaves (S-018);
-                        // the pending message only for a password that matches. FailedLoginHandler.
-                        .failureHandler(new app.hybrx.security.FailedLoginHandler(
-                                clientIp, users, passwords))
+                        // the pending message only for a password that matches, because the
+                        // provider checks it first (passwordFirst, S-248). FailedLoginHandler.
+                        .failureHandler(new app.hybrx.security.FailedLoginHandler(clientIp, flashMaps))
                         .permitAll())
                 /*
                   "Mantieni l'accesso", and the reason it is worth having here beyond convenience:
@@ -283,32 +290,33 @@ public class SecurityConfig {
                         // open-or-closed memory goes with it, which is the price. The same handler
                         // runs after an account deletion, which until 24/09 did neither (S-178).
                         .addLogoutHandler(app.hybrx.security.SessionTerminator.FORGET_THE_BROWSER))
-                // A stale sign-in form is a retry, not a dead end.
+                // A stale form is a retry, not a dead end.
                 //
                 // Reported from production: "a volte quando accedi mi porta su questa pagina" -
                 // Accesso negato - "dopodiché premendo torna alla dashboard chiede di reinserire le
-                // credenziali". Both halves are the same event. The sign-in page carries a CSRF token
-                // belonging to a session; when that session is gone - it expired, or the server
-                // restarted, which on this deployment happens on every release - posting the form
-                // fails the CSRF check, and an access denied for an anonymous visitor was being
-                // rendered as a 403 page with no way forward. The button on it goes to the
-                // dashboard, which is authenticated, so it lands back on sign-in: hence "it asks for
-                // my credentials again".
+                // credenziali". The sign-in page carries a CSRF token belonging to a session; when that
+                // session is gone - it expired, or the server restarted, which on this deployment happens on
+                // every release - posting the form fails the CSRF check, and an access denied for an
+                // anonymous visitor was rendered as a 403 page with no way forward.
                 //
-                // The rule is about WHO is being refused, not about which URL. An anonymous refusal
-                // is somebody who needs to sign in and is sent to do it, with the reason. A refusal
-                // for somebody already signed in is a real 403 - a page that is not theirs - and it
-                // still renders as one.
-                .exceptionHandling(handling -> handling.accessDeniedHandler(staleFormOr403()))
+                // WHO is being refused decides first: somebody already signed in gets a real 403 - a page
+                // that is not theirs. For an anonymous refusal the URL decides too, since taglio 10 (D1):
+                // a stale sign-up is not a stale sign-in, and sending it to the sign-in page told somebody
+                // with no account to type their credentials again. StaleVisit has the rules, and it is also
+                // the invalid session strategy below, because a token missing from the session reaches
+                // that one and not this handler.
+                .exceptionHandling(handling -> handling.accessDeniedHandler(staleFormOr403(staleVisit)))
                 .sessionManagement(session -> session
                         // A brand-new session id is issued at login, so a session fixed by an
                         // attacker before login becomes worthless. This is Spring's default;
                         // stated explicitly so it reads as a decision, not an accident.
                         .sessionFixation(fixation -> fixation.migrateSession())
                         // The same event arriving by the other door: a cookie for a session the
-                        // server no longer has. Without this it is a silent new session and the
-                        // athlete is left wondering why they were signed out.
-                        .invalidSessionUrl("/login?expired")
+                        // server no longer has, and a form whose token was in it (CsrfConfigurer hands a
+                        // missing token to this strategy). Without it, a silent new session and an athlete
+                        // left wondering why they were signed out; with a plain URL, a stale sign-up sent to
+                        // the sign-in page (taglio 10, D1). StaleVisit.
+                        .invalidSessionStrategy(staleVisit)
                         // A session expired by the limit, or by a password change, signs out that
                         // device only. Spring's default runs every logout handler, and the
                         // remember-me one deletes the athlete's tokens on every device: a fourth
@@ -325,7 +333,7 @@ public class SecurityConfig {
                         // has to find the athlete's other sessions to expire them (S-024).
                         .sessionRegistry(sessionRegistry)
                         // And what that session answers afterwards: see expiredSession. Not the
-                        // same thing as invalidSessionUrl above - that one is a cookie for a session
+                        // same thing as the invalid session strategy above - that one is a cookie for a session
                         // the server no longer has; this one is a session the server still has and
                         // has closed. Two doors, and taglio 10 works on the first.
                         .expiredSessionStrategy(expiredSession()))
@@ -482,8 +490,8 @@ public class SecurityConfig {
      * XHR would put the sign-in page inside the target; and {@code /api/**} gets a 401 with the code the
      * script reads as «sign in again» ({@code health-sync.js}).
      *
-     * <p>Not the invalid session of {@code invalidSessionUrl}: that is a cookie for a session the server no
-     * longer has (a restart, a timeout), and it has its own door.
+     * <p>Not the invalid session of {@link StaleVisit}: that is a cookie for a session the server no longer has
+     * (a restart, a timeout), and it has its own door.
      */
     static SessionInformationExpiredStrategy expiredSession() {
         return event -> {
@@ -561,6 +569,42 @@ public class SecurityConfig {
     }
 
     /**
+     * The sign-in provider: the password first, then the state of the account.
+     *
+     * <p>Spring's default looks at "locked" and "disabled" <b>before</b> the password. That made the pending and
+     * suspended messages a problem twice over: alone they told anybody that an address had an account, so the
+     * failure handler checked the password again before showing them - and that second BCrypt was the leak.
+     * A wrong password answered in ~0.30 s for an unknown address or an active account and ~0.59 s for one
+     * pending or suspended: four tries said who had signed up to a health app (scan S-248, giro 10, 03/10).
+     * Now nothing is checked before the password ({@code preAuthenticationChecks} empty) and the state is
+     * checked after it
+     * ({@link org.springframework.security.authentication.AccountStatusUserDetailsChecker}): a wrong password is «bad credentials» for
+     * everybody, with one BCrypt (Spring hashes a dummy for an unknown address), and only the right one learns
+     * that the account is waiting or suspended. {@code TheSignInChecksThePasswordOnceTest} counts the BCrypts.
+     *
+     * <p>Static so the tests build the very provider production uses; the password upgrade of
+     * {@code UserDetailsPasswordService} is wired by hand, because declaring the provider switches off the
+     * one Spring would have built from the beans.
+     */
+    public static org.springframework.security.authentication.dao.DaoAuthenticationProvider passwordFirst(
+            app.hybrx.security.DatabaseUserDetailsService users, PasswordEncoder passwords) {
+        org.springframework.security.authentication.dao.DaoAuthenticationProvider provider =
+                new org.springframework.security.authentication.dao.DaoAuthenticationProvider(users);
+        provider.setPasswordEncoder(passwords);
+        provider.setUserDetailsPasswordService(users);
+        provider.setPreAuthenticationChecks(nothingBeforeThePassword -> { });
+        provider.setPostAuthenticationChecks(
+                new org.springframework.security.authentication.AccountStatusUserDetailsChecker());
+        return provider;
+    }
+
+    @Bean
+    org.springframework.security.authentication.dao.DaoAuthenticationProvider authenticationProvider(
+            app.hybrx.security.DatabaseUserDetailsService users, PasswordEncoder passwords) {
+        return passwordFirst(users, passwords);
+    }
+
+    /**
      * BCrypt at strength 12 (spec §7.2): costly enough to make cracking a stolen dump
      * uneconomical, fast enough (~200–300 ms) not to hurt login.
      *
@@ -568,7 +612,7 @@ public class SecurityConfig {
      * That prefix is what makes a future migration to another algorithm painless: both formats can
      * coexist in the table while users are re-hashed on their next successful login - which
      * Spring only does because {@code DatabaseUserDetailsService} implements
-     * {@code UserDetailsPasswordService}. This sentence stood for months without that bean, which
+     * {@code UserDetailsPasswordService} and {@link #passwordFirst} hands it to the provider. This sentence stood for months without that bean, which
      * is to say it described a migration that would never have started (security audit of
      * September 2026, B-9).
      */

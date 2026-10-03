@@ -94,10 +94,10 @@ class WeekPaceTest {
     @Test
     @DisplayName("in ritardo e settimana che chiude sotto non sono la stessa cosa")
     void behindAndClosingShortAreDifferentAdvice() {
+        assertThat(WeekPace.of(3, 2)).isEqualTo(WeekPace.BEHIND);
         assertThat(WeekPace.of(3, 2).isLate()).isTrue();
-        assertThat(WeekPace.of(3, 2).isClosingShort()).isFalse();
 
-        assertThat(WeekPace.of(3, 1).isClosingShort()).isTrue();
+        assertThat(WeekPace.of(3, 1)).isEqualTo(WeekPace.CLOSING_SHORT);
         assertThat(WeekPace.of(3, 1).isLate())
                 .as("a settimana finita non si e' \"in ritardo\": si e' arrivati dove si e' arrivati")
                 .isFalse();

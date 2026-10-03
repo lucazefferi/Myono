@@ -37,7 +37,7 @@ class ADeletedAccountLeavesNothingInTheBrowserTest {
     @DisplayName("la risposta alla cancellazione toglie i due cookie e chiede di svuotare la memoria del sito")
     void theBrowserForgetsTheAccount() {
         CurrentUserPrincipal me = new CurrentUserPrincipal(
-                new CurrentUser(UUID.randomUUID(), "a@b.c", "A", Role.USER), "hash", true);
+                new CurrentUser(UUID.randomUUID(), "a@b.c", "A", Role.USER), "hash", app.hybrx.model.AccountStatus.ACTIVE);
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(me, null, me.getAuthorities()));
         MockHttpServletRequest request = new MockHttpServletRequest();

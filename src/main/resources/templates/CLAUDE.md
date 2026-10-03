@@ -21,6 +21,22 @@ number as a `String`, and a value that is unreadable or out of bounds refuses th
 written, the sheet handed back as it was typed with the sentence (`TrainingPlanService.refusalOf`,
 `TypedSheet`). Until 26/09 "unreadable" meant "empty", and the save wrote that empty over the load the
 set had: «5000 kg» turned 62,5 into nothing, under «Scheda salvata».
+**E un `type="date"` è un vincolo anche senza vincoli**: scritto a metà è `badInput`, e dentro una piega chiusa
+ferma «Avanti» come un `required` (la nascita nella piega del nome della configurazione, visto in Chromium il 03/10,
+con lo script e senza). Una data in una piega è di testo, «14/05/1994», e la legge il server
+(`ProfileController.readDate`).
+
+**Invio preme il primo bottone d'invio del modulo, e il primo può essere quello sbagliato.** L'invio implicito - il
+tasto Invio, o «Vai» della tastiera del telefono in un campo - usa il bottone predefinito, cioè il primo bottone
+d'invio **del modulo** in ordine di documento, compresi quelli fuori dal `<form>` che lo nominano con `form=`. Negli
+obiettivi della configurazione il primo era «Analizza» (`formaction` verso la lettura del coach): Invio nel peso target
+pagava una lettura del modello che nessuno aveva chiesto (taglio 10, D8). Un modulo con un comando secondario prima di
+«Avanti» ha come primo bottone un «Avanti» fuori dalla vista e dalla tastiera (`.sr-only`, `tabindex="-1"`,
+`aria-hidden`); la prova calcola il proprietario di ogni bottone (`EnterOnTheGoalsIsContinueTest`).
+
+**Un campo password si scrive `type="password"` nel tag, letterale.** È il tipo scritto che fa scegliere a Thymeleaf il
+processore che rimanda il campo vuoto dopo un rifiuto; un `th:type`, o un campo di testo con la maschera di un mock,
+passa da quello dei campi di testo e rimanda la password nella pagina (`ThePasswordNeverComesBackTest`, taglio 10).
 
 **Una richiesta HTMX non riceve mai un `redirect:`.** L'XHR lo segue, e la pagina dove arriva - la
 libreria delle schede intera, con i suoi script - finisce nel bersaglio: dentro alla carta di un

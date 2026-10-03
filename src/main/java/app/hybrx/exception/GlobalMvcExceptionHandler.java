@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.InvalidPropertyException;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -95,16 +97,36 @@ public class GlobalMvcExceptionHandler {
     }
 
     /**
-     * An upload past the servlet limits.
+     * An upload the container could not take: past the servlet limits, or with nowhere to put it.
      *
      * <p>Handled here so it is a 413 rather than a 500: the features that accept a photo already
      * refuse anything over 10 MB with a message the athlete can act on, so reaching this means a
      * request larger than the container itself accepts — a client problem, reported as one.
+     *
+     * <p><b>And the spool that is full</b> (scan S-241). Tomcat writes the parts to {@code /dev/shm},
+     * which on Railway has 61 MB; a request that does not fit fails with {@code No space left on
+     * device}, which Spring hands over as a plain {@link MultipartException} - only the subclass for
+     * the limits was handled, and the rest was a 500 with the stack trace and the photos lost. From
+     * the athlete's side it is the same thing, photos too large for one go, and the page says so and
+     * what to do. For whoever runs the service it is not: a WARN with the cause's class, nothing from
+     * the request, so a full spool can be told from a size refusal in the log.
+     *
+     * <p>A {@code MultipartException} with no cause is a request that is not multipart at all where a
+     * file is expected: no page sends that, and it is a malformed request, 400.
      */
-    @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ModelAndView handleTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request) {
-        log.info("Upload rejected: larger than the configured multipart limit");
-        return page("error/404", HttpStatus.PAYLOAD_TOO_LARGE, request);
+    @ExceptionHandler(MultipartException.class)
+    public ModelAndView handleUpload(MultipartException ex, HttpServletRequest request) {
+        if (ex instanceof MaxUploadSizeExceededException) {
+            log.info("Upload rejected: larger than the configured multipart limit");
+        } else if (ex.getCause() != null) {
+            log.warn("Upload could not be received ({}): the multipart spool may be full, see "
+                    + "UPLOAD_TMP_DIR and the start-up line of UploadHygieneConfig (scan S-241)",
+                    ex.getCause().getClass().getSimpleName());
+        } else {
+            log.info("Unreadable request: {}", ex.getClass().getSimpleName());
+            return page("error/404", HttpStatus.BAD_REQUEST, request);
+        }
+        return page("error/413", HttpStatus.PAYLOAD_TOO_LARGE, request);
     }
 
     /**
@@ -118,11 +140,17 @@ public class GlobalMvcExceptionHandler {
      * <p>{@link BindException} is a form whose typed field does not parse - {@code kcal=abc} on a
      * {@code @ModelAttribute} with no {@code BindingResult} after it. It was left out and stayed a 500
      * (scan S-110); {@code MethodArgumentNotValidException} is one of its subclasses.
+     *
+     * <p>{@link InvalidPropertyException} is a list index past the ceiling the binder grows a list to
+     * (256): {@code goals[300].goal} on the goals and welcome pages, {@code exercises[0].sets[5000].reps}
+     * on a plan. It is thrown out of the binding, past any {@code BindingResult}, and no page writes
+     * such an index: five forms answered 500 with a stack trace (scan S-258).
      */
     @ExceptionHandler({
             HttpMessageNotReadableException.class,
             ServletRequestBindingException.class,
             BindException.class,
+            InvalidPropertyException.class,
             HttpMediaTypeNotSupportedException.class})
     public ModelAndView handleBadRequest(Exception ex, HttpServletRequest request) {
         log.info("Unreadable request: {}", ex.getClass().getSimpleName());

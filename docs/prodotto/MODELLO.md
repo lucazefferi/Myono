@@ -288,6 +288,10 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
   diventa un bottone: quella passa dal controllo (S-127). La prova guarda ogni chiamata al modello,
   non il file (S-128).
 - Ogni rifiuto è nel log e nel contatore `ai.output.withheld`, per superficie e motivo.
+- **Una risposta che non è JSON non si cita nel log** (03/10, S-250): il messaggio di Jackson porta la parola che
+  non legge - *«Unrecognized token 'diabete'»* - e quella parola è dell'atleta. Nel log la superficie e la classe
+  dell'eccezione, mai il testo; `AModelReplyIsNeverQuotedInTheLogTest` guarda ogni `catch` di una lettura di
+  Jackson.
 - **Le prove.** Oltre ai file del corpus, `coach-topic/cases.txt` tiene i casi dei giri dello scan,
   per superficie, scritti da chi non vedeva il codice (344 al 25/09). **Quanto regge:** un banco nuovo
   scritto da zero ha trovato 35 casi sbagliati su 169 sul controllo appena corretto per il banco
@@ -524,6 +528,21 @@ intera - un campo di un modulo multipart può essere lungo quanto un file, e 400
 centomila token - e ora è tagliata alla lunghezza di una nota, come la chat taglia la domanda. E un rovescio,
 scritto: la domanda rimessa nella casella dopo un errore di rete si può pagare due volte, se il server l'aveva già
 tenuta (DA-FARE §23).
+
+**La configurazione guidata (27/09, taglio 10).** Quattro cose ci pagano: «Analizza» degli obiettivi (una lettura
+del modello, una delle 25), la settimana proposta (`/welcome/plan`, più sotto), la scheda di palestra scritta dal coach
+(`/welcome/gym/ai`) e le note del passo «C'è qualcosa che devo sapere?» - **ogni riga è una nota, e ogni nota
+è un embedding**: un'interazione delle 25 e un gettone dei 10 al minuto, per riga. Diceva «Due cose»: la settimana e
+la scheda c'erano già, e pagano come sulle loro pagine (verifica del 27/09, corretto il 02/10). Tre difetti lo facevano pagare
+senza che l'atleta l'avesse chiesto: il tasto Invio nel peso target partiva da «Analizza», che era il primo bottone
+del modulo (ora il primo è «Avanti»); un doppio tocco su «Analizza» o su «Avanti» delle note mandava due volte (ora
+partono una volta, con lo script); e una pagina delle note resa dopo un salvataggio parziale, ricaricata, salvava e
+ripagava le righe già salvate (ora un redirect). Il tetto delle dieci righe di una schermata e i dieci al minuto del
+limitatore si incontrano: una settimana chiesta nel minuto prima lascia posto a nove righe, e la decima torna nella
+casella con «Una alla volta»; l'undicesima riga di una schermata torna nella casella con «Riprova tra un minuto» (dal 02/10: prima diceva di premere di nuovo «Avanti», che nello stesso minuto incontrava il limite). Senza script il doppio tocco resta (DA-FARE §23, con la proposta di una guardia sulle
+note doppie). **E la settimana**: con una settimana già proposta il comando pieno del passo è «Avanti», che non chiede
+niente; «Chiedine un'altra» resta, secondario, e costa un'interazione come sulla pagina del piano (T10-D15). Il
+benvenuto promette la settimana solo dove il passo c'è, cioè dove il modello è configurato.
 
 **Il secondo controllo (25/09)** è una chiamata in più per ogni consiglio, un decimo della risposta o
 meno: le regole e la risposta in ingresso, una parola in uscita. Sta nel registro come

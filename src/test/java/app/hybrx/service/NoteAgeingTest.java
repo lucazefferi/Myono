@@ -37,7 +37,6 @@ class NoteAgeingTest {
         assertThat(NoteAgeing.marker(55, 55))
                 .as("one day short of the threshold is still a note nobody needs to re-open")
                 .isEmpty();
-        assertThat(NoteAgeing.needsChecking(55, 55)).isFalse();
     }
 
     @Test
@@ -47,7 +46,6 @@ class NoteAgeingTest {
         assertThat(NoteAgeing.marker(83, 83)).contains("WORTH ASKING");
         assertThat(NoteAgeing.marker(84, 84))
                 .contains("ASK WHETHER IT STILL HOLDS BEFORE LETTING IT LIMIT ANYTHING");
-        assertThat(NoteAgeing.needsChecking(84, 84)).isTrue();
     }
 
     /**
@@ -63,7 +61,6 @@ class NoteAgeingTest {
         assertThat(NoteAgeing.marker(400, 3))
                 .as("written a year ago, corrected three days ago")
                 .isEmpty();
-        assertThat(NoteAgeing.needsChecking(400, 3)).isFalse();
     }
 
     /**

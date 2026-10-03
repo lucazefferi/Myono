@@ -1,4 +1,16 @@
 <!DOCTYPE html>
+<!--
+  L'accesso, la schermata 50 del mock (taglio 10, 27/09).
+
+  Il marchio grande al centro, e non piu' un h1: il titolo della pagina e' «Ciao di nuovo» - la pagina non sa
+  chi sta entrando, e «Bentornato» sbagliava meta' delle volte, come dice il mock. Niente tessera intorno al
+  modulo (T10-D10: il precedente di /chat): i campi stanno sulla pagina, e la riga di «Mantieni l'accesso» e'
+  una riga della casa. Il piè di pagina resta (T10-D11), e da anonimi porta all'informativa (D15).
+
+  Tutto il disegno sta sotto .auth, sul <main>: le classi dei campi, della casella e della lingua sono le
+  stesse del profilo, degli obiettivi e della vetrina, e un nome condiviso ridisegnato da solo cambierebbe
+  anche quelle pagine.
+-->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}"
       lang="en">
@@ -6,121 +18,94 @@
     <title th:text="#{login.title}">Sign in</title>
 </head>
 <body>
-<main class="app-shell">
-    <!--/* The logo, full size: the same fragment the top bar renders small. This page has no bar,
-         so this is the only place the brand appears - and it is the first thing anybody sees. */-->
+<main class="app-shell auth">
     <!--/*
-      Il marchio riporta alla vetrina.
-
-      Era solo un titolo: si cliccava e non succedeva niente. E' la cosa piu' grande della pagina e
-      la prima che si vede, quindi e' anche la prima che si prova a premere per tornare indietro - e
-      da qui indietro vuol dire la pagina che spiega cos'e' Hybrx, non il tasto del browser.
+      Il marchio riporta alla vetrina: e' la cosa piu' grande della pagina e la prima che si prova a premere
+      per tornare indietro - e da qui indietro vuol dire la pagina che spiega cos'e' Hybrx.
     */-->
-    <h1 class="brand">
-        <a th:href="@{/}" th:attr="aria-label=#{landing.homeLabel}">
+    <div class="brand auth-mark">
+        <a th:href="@{/}" th:attr="aria-label=#{auth.markLabel}">
             <span th:replace="~{fragments/brand :: mark}"></span>
         </a>
-    </h1>
-
-    <div class="card">
-        <h2 th:text="#{login.heading}">Welcome back</h2>
-
-        <!--/* One generic message for every failure reason: "unknown email" and
-             "wrong password" must be indistinguishable (spec §7.2). */-->
-        <!--/*
-          L'account c'e' ma non e' ancora attivo: non e' un errore di chi sta scrivendo, quindi non e'
-          rosso. Chi arriva qui ha gia' indovinato la password - e' l'unico modo di arrivarci - quindi
-          dirgli come stanno le cose non racconta niente a nessun altro.
-        */-->
-        <div class="alert alert-notice" th:if="${param.pending}" th:text="#{login.pending}">
-            Your account is waiting to be activated.
-        </div>
-        <div class="alert alert-error" th:if="${param.error}" th:text="#{login.error}">
-            Invalid credentials.
-        </div>
-        <!--/*
-          Too many attempts in a minute. The form stays on the page under it: whoever is reading this
-          is almost always the owner of the account mistyping a password, and the useful thing to
-          give them is the form again plus the reason, not a dead end.
-
-          A model attribute rather than a query parameter, so it cannot be bookmarked or reloaded
-          into a warning about a minute that has already passed.
-        */-->
-        <!--/*
-          The session went while the page was open.
-
-          Reported from production as a dead end: an "Accesso negato" page whose only button led
-          back to sign-in. This is that same event said in a sentence somebody can act on - the form
-          is right underneath, and the token in it is fresh. It happens most often after a release,
-          because sessions live in memory and a restart takes them with it.
-        */-->
-        <div class="alert alert-error" th:if="${param.expired}" th:text="#{login.expired}">
-            Your session expired. Sign in again.
-        </div>
-        <div class="alert alert-error" th:if="${throttled}" th:text="#{login.throttled}">
-            Too many attempts. Wait a minute and try again.
-        </div>
-        <!--/*
-          Deleting an account redirects here with ?deleted, and until now nothing read it: the
-          message existed in both bundles, the redirect existed in PrivacyController, and the athlete
-          saw a bare login form after the most irreversible action in the application. Found by
-          hunting unused message keys - the key was not dead, the confirmation was missing.
-        */-->
-        <div class="alert alert-success" th:if="${param.deleted}" th:text="#{login.accountDeleted}">
-            Your account and all its data have been deleted.
-        </div>
-        <!--/*
-          .alert-notice e non .alert-success: quest'ultima e' l'avviso a comparsa che sfuma dopo
-          quattro secondi, giusto per "salvato" e sbagliato per una notizia da leggere. Chi arriva
-          qui ha appena finito di registrarsi e deve sapere che l'account esiste ma va attivato -
-          se sfuma mentre sta ancora guardando il modulo, e' un messaggio che non gli e' mai stato
-          dato, e prova ad accedere convinto che qualcosa sia andato storto.
-        */-->
-        <div class="alert alert-notice" th:if="${successKey}" th:text="#{${successKey}}">
-            Registration complete.
-        </div>
-
-        <form th:action="@{/login}" method="post">
-            <label for="username" th:text="#{field.email}">Email</label>
-            <input th:maxlength="${T(app.hybrx.dto.TextLimits).EMAIL}" type="email" id="username" name="username" autocomplete="username" required autofocus>
-
-            <label for="password" th:text="#{field.password}">Password</label>
-            <input th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="password" name="password" autocomplete="current-password" required>
-
-            <!--/*
-              Stay signed in.
-
-              Live now, and the server side behind it is the persistent scheme rather than the
-              hash-based one: the cookie carries a series and a token, the token is rotated on every
-              use, and a stolen one is both detectable and revocable. V49 has the reasoning.
-
-              It earns its place here beyond convenience. This deployment restarts on every release,
-              so every session dies with it - without a remembered device an athlete is signed out by
-              our own deploys, several times a week.
-
-              The parameter name is Spring's, because that is what the remember-me service reads.
-            */-->
-            <div class="checkbox-row">
-                <input type="checkbox" id="remember-me" name="remember-me">
-                <label for="remember-me" th:text="#{login.rememberMe}">Keep me signed in</label>
-            </div>
-
-            <button class="btn btn-primary" type="submit" th:text="#{login.submit}">Sign in</button>
-        </form>
-
-        <p class="muted center-text mt-24">
-            <span th:text="#{login.noAccount}">No account yet?</span>
-            <a th:href="@{/register}" th:text="#{login.registerLink}">Create one</a>
-        </p>
-
-        <!--/* Language switcher for anonymous visitors: after login the athlete's own
-             saved preference takes over (see LanguageAwareAuthenticationSuccessHandler). */-->
-        <p class="muted center-text lang-switch">
-            <a th:href="@{/login(lang='en')}" th:text="#{language.english}">English</a>
-            <span>·</span>
-            <a th:href="@{/login(lang='it')}" th:text="#{language.italian}">Italiano</a>
-        </p>
     </div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{login.heading}">Welcome back</h1>
+        <p class="muted" th:text="#{login.sub}">Sign in to see your week.</p>
+    </header>
+
+    <!--/*
+      UN AVVISO SOLO, scelto dal server in quest'ordine (AuthController.chooseTheNotice): troppi tentativi, la
+      sessione scaduta, l'account sospeso, in attesa, le credenziali, l'account eliminato, la registrazione
+      appena fatta. Con ?error&expired se ne leggevano due.
+
+      Rosso quando c'e' da fare qualcosa adesso, fermo e quieto quando c'e' da sapere: mai .alert-success, che e'
+      l'avviso a comparsa che sfuma in quattro secondi - «Account eliminato», la conferma dell'azione piu'
+      irreversibile, spariva mentre la si leggeva (critica della pagina, E9).
+
+      «In attesa» e «sospeso» li legge solo chi ha dato la password giusta: Spring guarda lo stato prima delle
+      credenziali, e un messaggio diverso per una password sbagliata direbbe a chiunque che l'indirizzo esiste
+      (FailedLoginHandler). Il sospeso dice a chi scrivere, se l'indirizzo dell'assistenza c'e'.
+    */-->
+    <div class="alert" th:if="${signInNotice}" data-arrive-here
+         th:classappend="${signInNoticeIsAlert} ? 'alert-error' : 'alert-notice'">
+        <span th:text="#{${signInNotice}}">Invalid credentials.</span>
+        <span th:if="${signInNotice == 'login.suspended' and supportEmail != null}"
+              th:text="#{login.suspended.write(${supportEmail})}">Write to us.</span>
+    </div>
+
+    <form class="auth-form" th:action="@{/login}" method="post">
+        <label for="username" th:text="#{field.email}">Email</label>
+        <!--/* Dopo un accesso sbagliato l'indirizzo torna nel campo (taglio 10, D2), e il fuoco va sulla
+             password: e' il campo da riscrivere. Scelto dal server, non da uno script. */-->
+        <input th:maxlength="${T(app.hybrx.dto.TextLimits).EMAIL}" type="email" id="username" name="username"
+               autocomplete="username" required th:value="${signInEmail}"
+               th:attr="autofocus=${signInEmail == null} ? 'autofocus' : null">
+
+        <label for="password" th:text="#{field.password}">Password</label>
+        <input th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="password" name="password"
+               autocomplete="current-password" required
+               th:attr="autofocus=${signInEmail != null} ? 'autofocus' : null">
+
+        <!--/*
+          «Mantieni l'accesso», la riga del mock: l'etichetta E' la riga - il nome e il perche' - e la casella sta
+          a destra; si spunta toccando qualunque punto della riga. Spenta di default (T10-D9): accesa, un
+          telefono prestato resterebbe dentro trenta giorni. Nessun interruttore nell'applicazione: la casella di
+          sempre.
+
+          Il servizio dietro e' quello persistente e non quello a hash: il cookie porta una serie e un gettone,
+          il gettone ruota a ogni uso, e uno rubato si vede e si revoca (V49). Qui vale piu' della comodita':
+          l'applicazione si riavvia a ogni rilascio, e senza un dispositivo ricordato ogni rilascio fa uscire
+          tutti. Il nome del parametro e' di Spring (remember-me) e non cambia.
+        */-->
+        <label class="auth-remember" for="remember-me">
+            <span class="auth-remember-text">
+                <span class="auth-remember-what" th:text="#{login.rememberMe}">Keep me signed in</span>
+                <span class="auth-remember-why" th:text="#{login.rememberMe.why}">You stay in even after an update</span>
+            </span>
+            <input type="checkbox" id="remember-me" name="remember-me" th:checked="${signInRemember == true}">
+        </label>
+
+        <button class="btn btn-primary auth-go" type="submit" th:text="#{login.submit}">Sign in</button>
+    </form>
+
+    <p class="auth-other">
+        <span th:text="#{login.noAccount}">No account yet?</span>
+        <a th:href="@{/register}" th:text="#{login.registerLink}">Create one</a>
+    </p>
+
+    <!--/* La lingua per chi non ha ancora un account: dopo l'accesso vale quella salvata
+         (LanguageAwareAuthenticationSuccessHandler). Quella in uso e' detta (aria-current) ed e' testo, non un
+         collegamento: era un collegamento vivo a se stessa, che ricaricava la pagina (verifiche del taglio 10, D-9).
+         E' l'unica scelta della lingua della pagina: il pie' di pagina, su /login, non ripete «EN · IT». */-->
+    <p class="lang-switch auth-lang" th:with="italian=${#locale.language == 'it'}">
+        <span th:replace="~{fragments/icons :: icon('globe')}"></span>
+        <span th:if="${italian}" aria-current="true" th:text="#{language.italian}">Italiano</span>
+        <a th:unless="${italian}" th:href="@{/login(lang='it')}" th:text="#{language.italian}">Italiano</a>
+        <span aria-hidden="true">·</span>
+        <span th:unless="${italian}" aria-current="true" th:text="#{language.english}">English</span>
+        <a th:if="${italian}" th:href="@{/login(lang='en')}" th:text="#{language.english}">English</a>
+    </p>
 </main>
 </body>
 </html>

@@ -139,59 +139,53 @@ class OrbXStyleTest {
 
     /**
      * Ogni segno poggia su una tessera: la faccia bombata dei bottoni, il loro taglio, il fianco da due dei
-     * segni e l'ombra corta - chiesto alla cascata sul {@code ::before}, nei due temi, perché una regola
+     * segni e l'ombra corta - chiesto alla cascata sul {@code ::before}, perché una regola
      * scritta dopo che la spegne resterebbe invisibile a una prova che cerca «una regola con…». E
      * l'elemento stesso resta senza fondo né ombre: la tessera è una, sotto al glifo.
      */
     @Test
-    @DisplayName("ogni icona che si preme poggia su una tessera bombata da 2px, nei due temi")
+    @DisplayName("ogni icona che si preme poggia su una tessera bombata da 2px")
     void everySignSitsOnADomedTile() throws IOException {
-        Cascade dark = Cascade.app();
-        Cascade light = ButtonDominoStyleTest.light();
+        Cascade sheet = Cascade.app();
         for (List<Cascade.El> segno : SEGNI) {
-            for (boolean chiaro : new boolean[] {false, true}) {
-                Cascade sheet = chiaro ? light : dark;
-                List<Cascade.El> chain = chiaro ? ButtonDominoStyleTest.inLight(segno) : segno;
-                String dove = segno.get(segno.size() - 1) + (chiaro ? " in chiaro" : " in scuro");
+            List<Cascade.El> chain = segno;
+            String dove = String.valueOf(segno.get(segno.size() - 1));
 
-                Cascade.Winner faccia = sheet.winner(chain, "background", Cascade.Context.PHONE, "::before");
-                assertThat(faccia).as("la tessera di %s", dove).isNotNull();
-                assertThat(faccia.value()).as("la faccia bombata di %s (vince «%s»)", dove, faccia.selector())
-                        .isEqualTo("var(--button-face)");
-                Cascade.Winner ombre = sheet.winner(chain, "box-shadow", Cascade.Context.PHONE, "::before");
-                assertThat(ombre.value().replaceAll("\\s+", " "))
-                        .as("il taglio, il fianco da due, l'ombra corta: %s (vince «%s»)", dove, ombre.selector())
-                        .isEqualTo("var(--button-bevel), var(--sign-edge), var(--shadow-tile)");
-                assertThat(sheet.winner(chain, "content", Cascade.Context.PHONE, "::before").value())
-                        .as("la tessera si disegna: %s", dove).isEqualTo("\"\"");
+            Cascade.Winner faccia = sheet.winner(chain, "background", Cascade.Context.PHONE, "::before");
+            assertThat(faccia).as("la tessera di %s", dove).isNotNull();
+            assertThat(faccia.value()).as("la faccia bombata di %s (vince «%s»)", dove, faccia.selector())
+                    .isEqualTo("var(--button-face)");
+            Cascade.Winner ombre = sheet.winner(chain, "box-shadow", Cascade.Context.PHONE, "::before");
+            assertThat(ombre.value().replaceAll("\\s+", " "))
+                    .as("il taglio, il fianco da due, l'ombra corta: %s (vince «%s»)", dove, ombre.selector())
+                    .isEqualTo("var(--button-bevel), var(--sign-edge), var(--shadow-tile)");
+            assertThat(sheet.winner(chain, "content", Cascade.Context.PHONE, "::before").value())
+                    .as("la tessera si disegna: %s", dove).isEqualTo("\"\"");
 
-                Cascade.Winner fondo = sheet.winner(chain, "background", Cascade.Context.PHONE);
-                if (fondo != null) {
-                    assertThat(fondo.value()).as("l'elemento stesso non ha fondo: %s (vince «%s»)", dove, fondo.selector())
-                            .isEqualTo("transparent");
-                }
+            Cascade.Winner fondo = sheet.winner(chain, "background", Cascade.Context.PHONE);
+            if (fondo != null) {
+                assertThat(fondo.value()).as("l'elemento stesso non ha fondo: %s (vince «%s»)", dove, fondo.selector())
+                        .isEqualTo("transparent");
             }
         }
     }
 
     /** Due gradini fino a {@code 2px 2px}, del colore della tessera; dal 28/09 spessi quanto il fianco dei bottoni. */
     @Test
-    @DisplayName("il fianco dei segni è di due gradini e arriva a 2px, nei due temi")
+    @DisplayName("il fianco dei segni è di due gradini e arriva a 2px")
     void theSignSideIsTwoPixelsThick() throws IOException {
         String css = read(APP);
-        for (boolean light : new boolean[] {false, true}) {
-            String block = ButtonDominoStyleTest.perElementBlock(css, light);
-            String rampa = ButtonDominoStyleTest.token(block, "--sign-edge");
-            assertThat(rampa.split("px 0 0", -1).length - 1).as("i gradini di «%s»", rampa).isEqualTo(2);
-            assertThat(rampa).contains("1px 1px 0 0").contains("2px 2px 0 0").contains("var(--solid)");
-            Matcher last = Pattern.compile("(\\d+)px \\1px 0 0").matcher(ButtonDominoStyleTest.token(block, "--button-edge"));
-            int bottone = 0;
-            while (last.find()) {
-                bottone = Math.max(bottone, Integer.parseInt(last.group(1)));
-            }
-            assertThat(bottone).as("un segno non è più spesso di un bottone (2 anche i bottoni, dal 28/09)")
-                    .isGreaterThanOrEqualTo(2);
+        String block = ButtonDominoStyleTest.perElementBlock(css);
+        String rampa = ButtonDominoStyleTest.token(block, "--sign-edge");
+        assertThat(rampa.split("px 0 0", -1).length - 1).as("i gradini di «%s»", rampa).isEqualTo(2);
+        assertThat(rampa).contains("1px 1px 0 0").contains("2px 2px 0 0").contains("var(--solid)");
+        Matcher last = Pattern.compile("(\\d+)px \\1px 0 0").matcher(ButtonDominoStyleTest.token(block, "--button-edge"));
+        int bottone = 0;
+        while (last.find()) {
+            bottone = Math.max(bottone, Integer.parseInt(last.group(1)));
         }
+        assertThat(bottone).as("un segno non è più spesso di un bottone (2 anche i bottoni, dal 28/09)")
+                .isGreaterThanOrEqualTo(2);
     }
 
     /**

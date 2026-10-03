@@ -80,8 +80,8 @@ l'elemento era sullo schermo dal primo istante, fermo su un contenuto che non vo
 questo in cima ad `app.css` c'è `[hidden] { display: none !important; }`: **`hidden` vince sempre**, e
 **nessuna regola `[hidden]` per classe serve** (qui c'era scritto di aggiungerla). Il 26/09 sono uscite
 quella del foglio del pasto (`.meal-photo-clear[hidden]`) e il commento accanto al timer del recupero che
-diceva il contrario; il 26/09 anche `.chat-jump[hidden]` e `.checkin-doms-areas[hidden]` (taglio 7), e le sei
-che restano sono codice morto, da togliere in un giro di potatura (DA-FARE §23). Quella in cima non si tocca: senza, tornano visibili i bottoni che uno script ha nascosto.
+diceva il contrario; il 26/09 anche `.chat-jump[hidden]` e `.checkin-doms-areas[hidden]` (taglio 7), e il 03/10
+le ultime tredici, in `app.css` e in `health-sync.css` (giro 10 dello scan, S-262). Quella in cima non si tocca: senza, tornano visibili i bottoni che uno script ha nascosto.
 
 **A rule that loses only loses the declarations the winner repeats.** Two rules of the same
 specificity on the same element: the later one wins, but only for the properties it actually names -

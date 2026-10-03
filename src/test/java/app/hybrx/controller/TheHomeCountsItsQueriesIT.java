@@ -14,10 +14,9 @@ import app.hybrx.model.UserAccount;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserPrincipal;
-import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -38,8 +37,9 @@ import org.springframework.test.web.servlet.MockMvc;
  * stampano, e la soglia è fissata sulla seconda.
  *
  * <p>Chiesto così: <i>«misura, e decidiamo»</i>. Il primo numero visto in CI è stato 64 alla prima
- * apertura e 53 alla seconda - lo scan ne stimava 60-90 leggendo il codice. La soglia è 60: una
- * regressione non passa, e un'ottimizzazione si vede abbassandola.
+ * apertura e 53 alla seconda - lo scan ne stimava 60-90 leggendo il codice. La soglia era 60: una
+ * regressione non passa, e un'ottimizzazione si vede abbassandola. Quanto vale oggi, e perché, è
+ * accanto all'asserzione; dal 03/10 su un'atleta con un anno di dati (scan S-247).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -54,7 +54,7 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("la home si apre con un numero di query misurato, e sotto la soglia")
     void theHomeIsCounted() throws Exception {
-        CurrentUserPrincipal athlete = anAthleteWhoTrains();
+        CurrentUserPrincipal athlete = anAthleteWithAYear();
 
         CountedStatements.startOnThisThread();
         mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
@@ -77,11 +77,28 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // scende li'. Chi la supera o toglie query o la alza qui, dicendo perche'. Dal 26/09, con
         // la sola porta del cibo, 42; dal 27/09 il monitor intero e' di nuovo sulla home e legge
         // anche gli obiettivi e i sette giorni: 44 (DECISIONI 2026-09-27 (8)).
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(44);
+        // Il 03/10 (scan S-247) quei 44 erano di un'atleta senza niente; con un anno di dati, sotto,
+        // first=64 e second=51. La differenza sono i rami che l'atleta vuota non apriva (le schede,
+        // l'allenamento in corso, il programma, le gare, l'infortunio), non righe: con il doppio di
+        // schede, esercizi, note e gare il numero resta 51, cioe' nessuna query per riga. La soglia
+        // sta li'.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(51);
     }
 
-    /** Un atleta attivo con qualche allenamento negli ultimi giorni, come la home di tutti i giorni. */
-    private CurrentUserPrincipal anAthleteWhoTrains() {
+    /**
+     * Un'atleta con un anno di dati, come quella che apre la home tutti i giorni (scan S-247).
+     *
+     * <p>Fino al 03/10 erano cinque corse e nient'altro: la home non entrava nei rami delle schede, delle sedute in
+     * palestra, del programma, dei pasti, delle note e degli infortuni, e una regressione «una query per riga» in
+     * uno di quei rami non l'avrebbe fatta diventare rossa. Lo scan l'ha misurata con un anno di dati per mille
+     * atlete: 66 istruzioni alla prima apertura, 54 alla seconda, contro la soglia di 44. Qui la stessa forma per
+     * un'atleta sola - la forma del seme dello scan: un'attività al giorno per un anno, corsa e palestra alternate,
+     * quattro schede da sei esercizi e quattro serie, una seduta in palestra per ogni attività di forza (e una
+     * aperta da venti minuti), un programma attivo verso una gara con una seduta pianificata al giorno (l'anno
+     * passato e due mesi avanti), tre pasti al giorno, check-up, pesate, passi e sonno, trenta note, dieci gare (passate e future), dieci
+     * record, un infortunio aperto, gli obiettivi della settimana, due conversazioni.
+     */
+    private CurrentUserPrincipal anAthleteWithAYear() {
         UUID id = UUID.randomUUID();
         String email = id + "@example.com";
         UserAccount account = new UserAccount(id, email, "unused-test-hash", "Test athlete", Instant.now());
@@ -90,15 +107,142 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         account.markOnboardingDone();
         account.setTimeZone("Europe/Rome");
         users.saveAndFlush(account);
-        for (int day = 0; day < 5; day++) {
-            jdbc.update("""
-                    INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type,
-                                            duration_s, distance_m)
-                    VALUES (?, ?, 'STRAVA', ?, ?, 'RUNNING', 1800, 5000)
-                    """, UUID.randomUUID(), id, UUID.randomUUID().toString(),
-                    Timestamp.from(Instant.now().minus(day, ChronoUnit.DAYS)));
+        for (String sql : A_YEAR) {
+            jdbc.update(sql, ps -> {
+                int marks = (int) sql.chars().filter(c -> c == '?').count();
+                for (int i = 1; i <= marks; i++) {
+                    ps.setObject(i, id);
+                }
+            });
         }
         return new CurrentUserPrincipal(new CurrentUser(id, email, "Test athlete", Role.USER),
-                "unused-test-hash", true);
+                "unused-test-hash", app.hybrx.model.AccountStatus.ACTIVE);
     }
+
+    /** Ogni istruzione prende l'atleta in ogni {@code ?}. */
+    private static final List<String> A_YEAR = List.of(
+            """
+            UPDATE users SET weight_kg = 70, height_cm = 175, max_hr = 190, sex = 'female', athlete_type = 'hybrid',
+                   health_consent_at = now() - interval '400 days' WHERE id = ?
+            """,
+            "INSERT INTO user_disciplines (user_id, discipline, weekly_sessions) VALUES (?, 'RUNNING', 3)",
+            "INSERT INTO user_disciplines (user_id, discipline, weekly_sessions) VALUES (?, 'STRENGTH', 2)",
+            "INSERT INTO user_goals (user_id, goal) VALUES (?, 'HALF_MARATHON')",
+            """
+            INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, duration_s, moving_time_s,
+                                    distance_m, avg_hr, max_hr, avg_pace_s_km, elevation_gain_m, calories, training_load,
+                                    title)
+            SELECT gen_random_uuid(), ?, CASE WHEN d % 4 = 0 THEN 'STRAVA' ELSE 'FIT_UPLOAD' END, 'ext-' || d,
+                   (current_date - d) + time '07:00', CASE WHEN d % 3 = 0 THEN 'STRENGTH' ELSE 'RUNNING' END, 3600, 3400,
+                   CASE WHEN d % 3 = 0 THEN NULL ELSE 10000 END, 145, 175, CASE WHEN d % 3 = 0 THEN NULL ELSE 340 END,
+                   50, 600, 70, 'Allenamento ' || d
+              FROM generate_series(1, 364) d
+            """,
+            """
+            INSERT INTO activity_sources (id, user_id, activity_id, provider, external_id, start_time, sport_type,
+                                          duration_s, moving_time_s, distance_m, data_quality, title)
+            SELECT gen_random_uuid(), user_id, id, source, external_id, start_time, sport_type, duration_s,
+                   moving_time_s, distance_m, 80, title
+              FROM activities WHERE user_id = ?
+            """,
+            "INSERT INTO training_plans (id, user_id, name, position, summary) "
+                    + "SELECT gen_random_uuid(), ?, 'Scheda ' || p, p, 'Forza' FROM generate_series(1, 4) p",
+            """
+            INSERT INTO training_plan_exercises (id, plan_id, position, name, read_name)
+            SELECT gen_random_uuid(), tp.id, e, 'Esercizio ' || e, 'Esercizio ' || e
+              FROM training_plans tp, generate_series(1, 6) e WHERE tp.user_id = ?
+            """,
+            """
+            INSERT INTO training_plan_sets (id, exercise_id, position, reps, weight_kg, rest_seconds)
+            SELECT gen_random_uuid(), x.id, s, '8', 60, 90
+              FROM training_plan_exercises x JOIN training_plans tp ON tp.id = x.plan_id, generate_series(1, 4) s
+             WHERE tp.user_id = ?
+            """,
+            """
+            INSERT INTO workout_sessions (id, user_id, plan_id, plan_name, started_at, finished_at, notes)
+            SELECT gen_random_uuid(), a.user_id, tp.id, tp.name, a.start_time, a.start_time + interval '1 hour', 'ok'
+              FROM activities a JOIN training_plans tp ON tp.user_id = a.user_id AND tp.position = 1
+             WHERE a.user_id = ? AND a.sport_type = 'STRENGTH'
+            """,
+            """
+            INSERT INTO workout_exercise_notes (id, session_id, position, exercise_name, plan_exercise_id)
+            SELECT gen_random_uuid(), ws.id, x.position, x.name, x.id
+              FROM workout_sessions ws JOIN training_plan_exercises x ON x.plan_id = ws.plan_id
+             WHERE ws.user_id = ?
+            """,
+            """
+            INSERT INTO workout_set_logs (id, exercise_note_id, position, planned_reps, planned_weight_kg, reps,
+                                          weight_kg, completed)
+            SELECT gen_random_uuid(), n.id, s, '8', 60, '8', 60, true
+              FROM workout_exercise_notes n JOIN workout_sessions ws ON ws.id = n.session_id, generate_series(1, 4) s
+             WHERE ws.user_id = ?
+            """,
+            """
+            INSERT INTO workout_sessions (id, user_id, plan_id, plan_name, started_at)
+            SELECT gen_random_uuid(), tp.user_id, tp.id, tp.name, now() - interval '20 minutes'
+              FROM training_plans tp WHERE tp.user_id = ? AND tp.position = 2
+            """,
+            """
+            INSERT INTO athlete_events (id, user_id, event_on, kind, title)
+            SELECT gen_random_uuid(), ?, current_date - 300 + e * 40, 'RACE', 'Gara ' || e FROM generate_series(1, 10) e
+            """,
+            """
+            INSERT INTO macro_cycles (id, user_id, goal, race_on, started_on, status, days_per_week)
+            VALUES (gen_random_uuid(), ?, 'HALF_MARATHON', current_date + 60, current_date - 30, 'ACTIVE', 5)
+            """,
+            """
+            INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, duration_min, status, session_kind,
+                                          macro_cycle_id)
+            SELECT gen_random_uuid(), ?, CASE WHEN d % 3 = 0 THEN 'STRENGTH' ELSE 'RUNNING' END, current_date - d, 60,
+                   CASE WHEN d > 0 THEN 'DONE' ELSE 'PLANNED' END,
+                   CASE WHEN d % 3 = 0 THEN 'STRENGTH' ELSE 'EASY_RUN' END,
+                   CASE WHEN d <= 30 THEN (SELECT id FROM macro_cycles WHERE user_id = ? AND status = 'ACTIVE') END
+              FROM generate_series(-60, 364) d
+            """,
+            """
+            INSERT INTO nutrition_entries (id, user_id, logged_on, description, kcal, carbs_g, protein_g, fat_g, source)
+            SELECT gen_random_uuid(), ?, current_date - d, 'Pasto ' || m, 600, 70, 30, 20, 'TEXT'
+              FROM generate_series(0, 364) d, generate_series(1, 3) m
+            """,
+            """
+            INSERT INTO daily_check_ins (user_id, check_in_date, sleep_quality, fatigue_level, soreness_level,
+                                         stress_level, motivation_level, soreness_areas_mask)
+            SELECT ?, current_date - d, 3, 3, 1, 3, 3, 0 FROM generate_series(0, 364) d
+            """,
+            "INSERT INTO weight_entries (user_id, weighed_on, weight_kg) "
+                    + "SELECT ?, current_date - d, 70 FROM generate_series(0, 364, 3) d",
+            """
+            INSERT INTO health_daily_steps (user_id, provider, day, time_zone, steps, observed_at)
+            SELECT ?, 'HEALTHKIT', current_date - d, 'Europe/Rome', 9000, now() FROM generate_series(0, 364) d
+            """,
+            """
+            INSERT INTO health_sleep_nights (user_id, provider, day, time_zone, minutes_asleep, observed_at)
+            SELECT ?, 'HEALTHKIT', current_date - d, 'Europe/Rome', 420, now() FROM generate_series(0, 364) d
+            """,
+            """
+            INSERT INTO ai_memory (id, user_id, content, embedding, source)
+            SELECT gen_random_uuid(), ?, 'Nota ' || n,
+                   CAST(CAST(array_fill((n % 7) / 10.0 + 0.01, ARRAY[1536]) AS real[]) AS vector), 'CHAT_NOTE'
+              FROM generate_series(1, 30) n
+            """,
+            """
+            INSERT INTO athlete_records (id, user_id, area, label, measure, value)
+            SELECT gen_random_uuid(), ?, 'RUN', 'Record ' || r, 'TIME', 1000 + r FROM generate_series(1, 10) r
+            """,
+            "INSERT INTO athlete_injuries (id, user_id, name, started_on) "
+                    + "VALUES (gen_random_uuid(), ?, 'Polpaccio destro', current_date - 10)",
+            """
+            INSERT INTO week_targets (user_id, week_monday, discipline, weekly_sessions)
+            SELECT ?, CAST(date_trunc('week', current_date) AS date) - 7 * w, 'RUNNING', 3 FROM generate_series(0, 51) w
+            """,
+            """
+            INSERT INTO chat_conversations (id, user_id, title, created_at)
+            SELECT gen_random_uuid(), ?, 'Conversazione ' || c, now() - c * interval '15 days' FROM generate_series(1, 2) c
+            """,
+            """
+            INSERT INTO chat_messages (id, conversation_id, user_id, role, content, created_at)
+            SELECT gen_random_uuid(), cc.id, cc.user_id, CASE WHEN m % 2 = 0 THEN 'USER' ELSE 'ASSISTANT' END,
+                   'Testo del messaggio di prova.', cc.created_at + m * interval '1 minute'
+              FROM chat_conversations cc, generate_series(1, 25) m WHERE cc.user_id = ?
+            """);
 }

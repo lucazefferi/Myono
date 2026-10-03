@@ -7,10 +7,10 @@
   questions are compulsory. An athlete who knows how many there are, and that most can be left, answers
   more of them than one dropped into the first field with no idea how deep the water is.
 
-  The list is a loop over the questions this athlete will actually be asked - which is not the same list
-  for everybody: somebody who has not declared a gym discipline is never asked for a gym schedule, and
-  promising them one here would be a promise the walk does not keep. It used to be four lines written
-  out by hand, which was honest when there were four.
+  Since taglio 10 (27/09) it is the mock's 40: three rows with fixed titles, and under each the names of the
+  questions this athlete will actually be asked - which is not the same list for everybody: somebody who has
+  not declared a gym discipline is never asked for a gym schedule, and promising them one here would be a
+  promise the walk does not keep.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -20,37 +20,75 @@
 <body>
 <main class="app-shell">
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
-        <h1 class="page-title step-heading"
-            th:text="#{onboarding.welcome.heading(${profile.displayName()})}">Welcome, Davide</h1>
+        <!--/*
+          La testata del benvenuto, la schermata 40 del mock: la riga sotto le barre dice quanto dura - «qualche
+          domanda», non il numero, che cambia a meta' strada (D-8) - e quali sono le due obbligatorie, per nome (D12:
+          «le prime due» era falso); poi il disegno, l'occhiello, il
+          saluto con il nome (th:text, mai utext) e la promessa della settimana - solo dove il coach puo'
+          scriverla: il mock la promette anche dove non c'e' un modello (weekOffered, cioe' il passo PLAN).
+        */-->
+        <div class="step-heading onboarding-welcome-head">
+            <p class="onboarding-caption"
+               th:with="first=#{'onboarding.' + ${requiredSteps[0]} + '.tab'},
+                        second=#{'onboarding.' + ${requiredSteps[1]} + '.tab'}"
+               th:text="#{onboarding.welcome.intro(${first}, ${second})}">
+                About five minutes, a few questions. Two are needed.
+            </p>
+            <!--/* Tre cerchi con le icone che ci sono (niente scintilla: non e' fra le icone, e un'icona nuova
+                 per decorazione non passa), solo per l'occhio. */-->
+            <div class="onboarding-welcome-art" aria-hidden="true">
+                <span class="onboarding-art-side"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                <span class="onboarding-art-main"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+                <span class="onboarding-art-side"><span th:replace="~{fragments/icons :: icon('gym')}"></span></span>
+            </div>
+            <header class="page-top">
+                <p class="eyebrow" th:text="#{onboarding.welcome.eyebrow}">Before you start</p>
+                <h1 class="page-title" th:text="#{onboarding.welcome.heading(${profile.displayName()})}">Hi Davide, let's start with you</h1>
+                <p class="muted" th:text="${weekOffered} ? #{onboarding.welcome.week} : #{onboarding.welcome.noWeek}">
+                    After the goals the coach proposes your first week.
+                </p>
+            </header>
+        </div>
 
         <div class="step-body">
-            <p th:text="#{onboarding.welcome.intro(${stepCount})}">
-                Seven questions, about five minutes. Two of them are needed; the rest can wait.
-            </p>
-
-            <ul class="onboarding-list">
-                <li th:each="dot : ${progress}">
-                    <span class="onboarding-list-what"
-                          th:text="#{'onboarding.' + ${dot.step().id()} + '.tab'}">Body</span>
-                    <span class="muted"
-                          th:text="#{'onboarding.welcome.why.' + ${dot.step().id()}}">Why it matters.</span>
-                </li>
-            </ul>
+            <!--/*
+              TRE RIGHE, non nove (T10-D7): i titoli fissi e sempre veri, e sotto i nomi dei passi che questo
+              atleta fara' davvero, dal server (welcomeRows): chi non alza pesi non legge «Scheda», e un
+              server senza modello non promette «Settimana» - la regola di prima, «promising them one here
+              would be a promise the walk does not keep». Il disco del numero da 40, la misura della casa.
+            */-->
+            <div class="card profile-rows onboarding-rows">
+                <ol class="record-list">
+                    <li class="record-tile body-row" th:each="row, i : ${welcomeRows}" th:if="${!row.isEmpty()}">
+                        <span class="record-open">
+                            <span class="record-ico onboarding-number" aria-hidden="true" th:text="${i.count}">1</span>
+                            <span class="record-head">
+                                <span class="record-what" th:text="#{'onboarding.welcome.group.' + ${i.count}}">Who you are</span>
+                                <span class="record-sub onboarding-steps">
+                                    <span th:each="id : ${row}" th:text="#{'onboarding.' + ${id} + '.tab'}">You</span>
+                                </span>
+                            </span>
+                        </span>
+                    </li>
+                </ol>
+            </div>
 
             <!--/*
-              "Niente di questo e' definitivo", prima ancora di cominciare.
-
-              Chiesto da Davide, su questa schermata e sull'ultima. Qui perche' e' chi sta decidendo
-              se rispondere ad avere bisogno di saperlo: un peso o una data che sembrano scolpiti si
-              scrivono a caso o non si scrivono, e le domande obbligatorie qui sotto sono esattamente
-              quelle che non conviene tirare a indovinare.
+              "Niente di questo e' definitivo", prima ancora di cominciare. Chiesto da Davide, su questa
+              schermata e sull'ultima: un peso o una data che sembrano scolpiti si scrivono a caso o non si
+              scrivono, e le domande obbligatorie sono esattamente quelle che non conviene tirare a indovinare.
             */-->
             <p class="setup-note">
-                <span th:text="#{onboarding.editable}">You can change all of this later.</span>
-                <span th:text="#{onboarding.editable.where}">In your profile.</span>
+                <span class="setup-note-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('info')}"></span></span>
+                <span>
+                    <span th:text="#{onboarding.editable}">You can change all of this later.</span>
+                    <!--/* Dove: il corpo dal profilo, discipline e obiettivi da /goals («Nel tuo profilo» era vero a
+                         meta'). */-->
+                    <span th:text="#{onboarding.editable.where}">From your profile and your goals.</span>
+                </span>
             </p>
 
-            <a class="btn btn-primary btn-block" th:href="@{/welcome/body}"
+            <a class="btn btn-primary btn-block onboarding-go" th:href="@{/welcome/body}"
                th:text="#{onboarding.welcome.start}">Let's start</a>
         </div>
     </div>

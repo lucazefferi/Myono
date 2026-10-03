@@ -31,7 +31,10 @@ di [`DA-FARE.md`](../DA-FARE.md).
   [`docs/archivio/2026-09-25-pagine-prima-del-mock.md`](../../archivio/2026-09-25-pagine-prima-del-mock.md).
 - **`main` si porta nel ramo** all'inizio di ogni taglio (un merge, non un rebase), perché le pagine
   continuano a cambiare là: il ramo che si allontana da `main` diventa una pull request che nessuno
-  riesce a leggere.
+  riesce a leggere. **Il 02/10 il 10 è stato ribasato** invece (Luca: *«Prima fai un rebase partendo da main»*): il ramo
+  aveva solo i due commit del 10 sopra `main` più le unioni, e `main` era avanti di 174 commit. Il rebase li ha
+  rimessi in fila sopra `main` (`e8d6b3e`, `faaa5aa`) e le note della specifica sono diventate [v4.73] e [v4.74];
+  il ramo è stato spinto con `--force-with-lease`, la copia di prima è il ramo locale `backup-prima-rebase-10`.
 
 ## Come si porta una pagina (vale per ogni taglio)
 
@@ -112,7 +115,7 @@ proposta. Default decisi il 25/09 («vanno bene i default»):
 | 7 | **Check-up e coach** (fatto) | 02, 02b, 22, 23, 24 | `check-up/index.html`, `fragments/daily-check-in.html`, `ai/coach.html`, `chat/index.html`, `ai/memory.html` | 2 |
 | 8 | **Storico e record** (fatto) | 19, 20, 20b, 21 | `history/*` | 5 |
 | 9 | **Account** (fatto) | 27, 27b, 25, 28, 30, 00 | `user/profile.html`, `connections/index.html`, `user/privacy.html`, `error/*`, il cassetto in `layout.html` | 2 |
-| 10 | **Ingresso** | 40–43, 50, 51 | `onboarding/*`, `fragments/onboarding-shell.html`, `auth/*` | — |
+| 10 | **Ingresso** (fatto) | 40–43, 50, 51 | `onboarding/*`, `fragments/onboarding-shell.html`, `auth/*` | — |
 
 **Le fondamenta passano con i tagli, non prima.** La testata di pagina (`.page-top`, titolo grande e una
 riga), il foglio a passi e la guardia CSP nascono con il taglio 1; ogni taglio dopo riusa quello che
@@ -419,6 +422,22 @@ non si annullano; DECISIONI (3) e (4), «Dopo le verifiche»): «Elimina l'accou
 modulo rifiutato; e le tre decisioni di Luca arrivate intanto - la salute in cima su `/connections` (T9-D8), la
 carta dell'abbonamento dice il piano (T9-D10), via le tre API della salute che non scrivono (T9-D7).
 
+### Il taglio 10, l'ingresso, nel dettaglio
+
+Con il **metodo completo** (Luca, 26/09: tocca l'accesso e scrive i dati del corpo): un piano scritto su `5ada574`,
+due critiche - le regole e la pagina, il server con le prove e i documenti - accolte per intero, e un ripiano sul
+codice di `d17a35b` dopo il taglio 9 (`/terms` era già aperto, la virgola del profilo e il salvataggio a campi c'erano
+già, e la configurazione li riusa). Prima i difetti, poi il ridisegno; la registrazione e la configurazione provate su
+un database e un'istanza a parte, mai sui dati di Giulia. **I difetti** (DECISIONI 2026-09-27 (5)): la registrazione
+con il gettone scaduto che finiva sull'accesso (un modulo scaduto ha due porte: `StaleVisit`), l'indirizzo perso a ogni
+accesso sbagliato, il sospeso che leggeva di aspettare, tre errori di battitura che chiudevano l'ora della rete, i
+sedici anni muti e contati nel fuso della macchina, la virgola della configurazione, i vincoli del browser nelle aree
+che si chiudono, Invio che lanciava «Analizza», le note rifiutate che sparivano, le frasi false. **Il ridisegno** (6):
+l'accesso e la registrazione dei mock 50 e 51 senza tessera, con la beta chiusa detta prima dei campi; il guscio della
+configurazione con il conto e le barre in quattro stati; il benvenuto a tre righe con i passi veri; il corpo con la
+riga del nome che si apre sul posto; le discipline come tessere in una colonna; la fine con ogni uscita che chiude.
+Le venticinque domande (T10-D1…T10-D25) e i Nuovi non portati sono in DA-FARE §23.
+
 ## Cosa non fa questo piano
 
 - **Non porta su `main`.** La pull request è una decisione di Luca, dopo aver visto le pagine sul ramo.
@@ -437,6 +456,6 @@ carta dell'abbonamento dice il piano (T9-D10), via le tre API della salute che n
 | 5 | Storico e attività | **fatto** (26/09): DECISIONI 2026-09-26 (8), i difetti, e (9), il ridisegno |
 | 6 | Corpo e cibo | **fatto** (26/09): DECISIONI 2026-09-26 (10), i difetti, e (11), il ridisegno |
 | 7 | Check-up e coach | **fatto** (26/09): DECISIONI 2026-09-26 (12), i difetti, e (13), il ridisegno; le correzioni dopo le verifiche il 27/09; **su `main` e in produzione con i tagli 1-6 il 27/09** |
-| 8 | Storico e record | **fatto** (27/09) sul ramo, con il metodo semplice: DECISIONI 2026-09-27 (1), i difetti, e (2), il ridisegno; le correzioni dopo le due verifiche indipendenti nella (2); su `main` con il secondo merge |
-| 9 | Account | **fatto** (27/09) sul ramo, con il metodo semplice: DECISIONI 2026-09-27 (3), i difetti, e (4), il ridisegno; su `main` con il secondo merge |
-| 10 | Ingresso | da fare |
+| 8 | Storico e record | **fatto** (27/09) sul ramo, con il metodo semplice: DECISIONI 2026-09-27 (1), i difetti, e (2), il ridisegno; le correzioni dopo le due verifiche indipendenti nella (2); **su `main` e in produzione dal 27/09** (`d17a35b`) |
+| 9 | Account | **fatto** (27/09) sul ramo, con il metodo semplice: DECISIONI 2026-09-27 (3), i difetti, e (4), il ridisegno; **su `main` e in produzione dal 27/09** (`d17a35b`) |
+| 10 | Ingresso | **fatto** (27/09) sul ramo, con il metodo completo: DECISIONI 2026-09-27 (5), i difetti, e (6), il ridisegno; le correzioni dopo le quattro verifiche il 02/10, sopra `main` ribasato; **sul ramo: su `main` quando lo dice Luca** (*«punto 10 no»*) |

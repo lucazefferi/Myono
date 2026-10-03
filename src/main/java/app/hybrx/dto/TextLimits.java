@@ -163,6 +163,18 @@ public final class TextLimits {
      * ({@code ProfileController.MAX_HR_PATTERN}).
      */
     public static final int HEART_RATE = 3;
+    /**
+     * Le sedute a settimana e gli anni d'allenamento dell'iscrizione come si scrivono: due cifre, un numero intero.
+     * Campi di testo dal 27/09 (taglio 10, D6): un campo numerico ha sempre uno step, e dentro una riga che il foglio
+     * di stile nasconde «2,5» anni fermava «Avanti» senza una parola ({@code OnboardingController.wholeUpTo}).
+     */
+    public static final int WHOLE_COUNT = 2;
+    /**
+     * Una data scritta come la si dice, «14/05/1994»: dieci caratteri. La nascita nella piega del nome della
+     * configurazione, di testo dal 03/10 (verifiche del taglio 10, regole 2.6): un campo data scritto a meta' fermava
+     * «Avanti» dentro la piega chiusa ({@code ProfileController.readDate}).
+     */
+    public static final int TYPED_DATE = 10;
 
     // ---------- gare e storico ----------
 

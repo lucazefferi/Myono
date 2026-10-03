@@ -94,6 +94,20 @@ public class AthleteClock {
         });
     }
 
+    /**
+     * Today where the service is ({@code app.time-zone}), for the rules that cannot depend on the zone an
+     * athlete's browser reports: the sixteen years of an account (taglio 10, D14 and critica del server E7).
+     * Not the machine's zone either, which is UTC on Railway.
+     */
+    public LocalDate serviceToday() {
+        return serviceTodayAt(java.time.Instant.now());
+    }
+
+    /** The service's day at this instant. */
+    public LocalDate serviceTodayAt(java.time.Instant moment) {
+        return LocalDate.ofInstant(moment, defaultZone);
+    }
+
     /** Today, where the athlete is. */
     public LocalDate today(UUID userId) {
         return LocalDate.now(zoneOf(userId));
@@ -260,22 +274,11 @@ public class AthleteClock {
     }
 
     /**
-     * The instant their day began: local midnight, as a point on the timeline.
+     * The instant the athlete's day began: local midnight, as a point on the timeline.
      *
-     * <p>What a query comparing against {@code start_time} needs. Computed through the zone rather
-     * than by subtracting a fixed offset, so it stays right across a daylight-saving change — the
-     * one night a year when a hand-rolled "midnight minus two hours" is silently an hour out.
-     */
-    public Instant startOfToday(AthleteProfile profile) {
-        ZoneId zone = zoneOf(profile);
-        return LocalDate.now(zone).atStartOfDay(zone).toInstant();
-    }
-
-    /**
-     * The same instant for an athlete whose profile the caller does not already hold.
-     *
-     * <p>For {@link AiBudgetGuard}, which needs the athlete's midnight to know when their daily
-     * allowance resets and has no reason to read a whole profile for it.
+     * <p>Computed through the zone rather than by subtracting a fixed offset, so it stays right across a
+     * daylight-saving change — the one night a year when a hand-rolled "midnight minus two hours" is
+     * silently an hour out. What {@link #allowanceWindowStart} answers for an athlete it cannot find.
      */
     public Instant startOfToday(UUID userId) {
         ZoneId zone = zoneOf(userId);

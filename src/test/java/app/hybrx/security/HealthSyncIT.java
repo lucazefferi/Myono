@@ -58,7 +58,7 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
         account.markOnboardingDone();
         account.setTimeZone("Europe/Rome");
         users.saveAndFlush(account);
-        return new CurrentUserPrincipal(new CurrentUser(id, email, "Test athlete", Role.USER), "unused-test-hash", true);
+        return new CurrentUserPrincipal(new CurrentUser(id, email, "Test athlete", Role.USER), "unused-test-hash", app.hybrx.model.AccountStatus.ACTIVE);
     }
 
     private record Read(MockHttpSession session, JsonNode context) {}

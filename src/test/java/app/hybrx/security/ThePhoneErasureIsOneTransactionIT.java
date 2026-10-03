@@ -51,7 +51,7 @@ class ThePhoneErasureIsOneTransactionIT extends DatabaseIntegrationTestBase {
         UUID athlete = ItUsers.insert(jdbc, "tutto-o-niente");
         jdbc.update("UPDATE users SET onboarding_done_at = now() WHERE id = ?", athlete);
         String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, athlete);
-        var who = new CurrentUserPrincipal(new CurrentUser(athlete, email, "Atleta", Role.USER), "x", true);
+        var who = new CurrentUserPrincipal(new CurrentUser(athlete, email, "Atleta", Role.USER), "x", app.hybrx.model.AccountStatus.ACTIVE);
         mvc.perform(post("/api/health/consent").with(user(who)).with(csrf()))
                 .andExpect(status().isNoContent());
         jdbc.update("""

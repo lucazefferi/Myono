@@ -15,9 +15,10 @@ gym planning and tracking, nutrition features, a tap-only daily check-in for sle
 stress and motivation, AI chat and memory, EN/IT localisation, security controls, metrics and
 production deployment configuration.
 
-Access is invite-only while Hybrx is in closed beta: registration always succeeds, but a new account
-is created `PENDING` and cannot sign in until `users.account_status` is set to `ACTIVE`. See
-[`OPERAZIONI.md` §1.1](OPERAZIONI.md) for how that is done.
+Access is invite-only while Hybrx is in closed beta: anyone of 16 or older can register, but a new account
+is created `PENDING` and cannot sign in until `users.account_status` is set to `ACTIVE`. The sign-up page
+says so before the form, not only after it (since 27/09), and a pending account that signs in with the right
+password is told it is waiting. See [`OPERAZIONI.md` §1.1](OPERAZIONI.md) for how that is done.
 
 Current production behaviour, including privacy/account controls, is documented in
 [`OPERAZIONI.md`](OPERAZIONI.md). Hybrx does **not** expose a self-service synchronous ZIP export

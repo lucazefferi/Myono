@@ -234,12 +234,14 @@ public class UserService {
     }
 
     /**
-     * Writes every field of the profile form: the guided setup's screens, which ask for the body in one
-     * go ({@code OnboardingController}).
+     * Why this birth date cannot be written, or null: the sixteen years of an account, counted on the
+     * service's day ({@link AthleteClock#serviceToday}). A blank date passes - whether it is required is the
+     * screen's question. The one rule every road that writes the date asks, and {@link #updateProfile}
+     * asks it before writing (taglio 10, D5 with critica del server E6 and E7, 27/09).
      */
-    @Transactional
-    public void updateProfile(UUID userId, ProfileForm form) {
-        updateProfile(userId, form, ProfileForm.FIELDS);
+    public String ageRefusal(java.time.LocalDate birthDate) {
+        return birthDate == null || app.hybrx.model.AccountAge.oldEnough(birthDate, clock.serviceToday())
+                ? null : "validation.birthDate.tooYoung";
     }
 
     /**
@@ -252,10 +254,26 @@ public class UserService {
      * so two sheets saved at the same instant both land ({@code TwoProfileSheetsBothLandIT}). The rule of
      * {@code src/main/java/CLAUDE.md}, «due gesti sulla stessa riga».
      *
+     * <p><b>A birth date under sixteen is not written</b>, and nothing else is: the key of the refusal comes
+     * back for the caller to show under the field. Every road that writes the date comes here - the guided
+     * setup's body step and the profile's «Età e sesso» - so the rule has one home (taglio 10, D5 with critica
+     * del server E6, 27/09): it was an annotation on the form, with the machine's clock, and a step that bound
+     * the whole form could write a date the rule had never seen.
+     *
      * @param fields the names of {@link ProfileForm} properties to write
+     * @return null when written, or the message key of the refusal
      */
     @Transactional
-    public void updateProfile(UUID userId, ProfileForm form, java.util.Collection<String> fields) {
+    public String updateProfile(UUID userId, ProfileForm form, java.util.Collection<String> fields) {
+        if (!ProfileForm.FIELDS.containsAll(fields)) {
+            throw new IllegalArgumentException("Not a field of the profile: " + fields);
+        }
+        if (fields.contains("birthDate")) {
+            String tooYoung = ageRefusal(form.getBirthDate());
+            if (tooYoung != null) {
+                return tooYoung;
+            }
+        }
         UserAccount account = require(userId);
         if (fields.contains("displayName")) {
             account.setDisplayName(form.getDisplayName().trim());
@@ -314,6 +332,7 @@ public class UserService {
         // Not the theme: the appearance controls live in the top bar (AppearanceController). No explicit
         // save() for the account: the entity is managed inside this transaction, so JPA flushes the
         // changes on commit - and only the columns that changed (@DynamicUpdate).
+        return null;
     }
 
     /** The goals this athlete has selected, in the vocabulary's order. */

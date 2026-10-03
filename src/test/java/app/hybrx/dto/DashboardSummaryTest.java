@@ -37,7 +37,7 @@ class DashboardSummaryTest {
     private static DashboardSummary withLoad(double acute, double chronic) {
         Double ratio = chronic > 0 ? acute / chronic : null;
         return new DashboardSummary(acute, ratio, List.of(),
-                new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
+                List.of(), List.of(),
                 DashboardSummary.PlannedWeek.none());
     }
 
@@ -124,32 +124,13 @@ class DashboardSummaryTest {
         assertThat(withLoad(170, 100).readinessDashOffset(circumference)).isEqualTo(240);
     }
 
-    @Test
-    @DisplayName("bar heights round to the 5% steps the stylesheet declares")
-    void barHeightsSnapToDeclaredClasses() {
-        assertThat(point(0).heightClass()).isEqualTo("bar-0");
-        assertThat(point(42).heightClass()).isEqualTo("bar-40");
-        assertThat(point(43).heightClass()).isEqualTo("bar-45");
-        assertThat(point(100).heightClass()).isEqualTo("bar-100");
-        // Out-of-range input is clamped rather than producing a class that does not exist.
-        assertThat(point(140).heightClass()).isEqualTo("bar-100");
-        assertThat(point(-20).heightClass()).isEqualTo("bar-0");
-    }
-
-    private static DashboardSummary.WeeklyVolumePoint point(double percentOfMax) {
-        // No per-discipline split: this helper is about the height arithmetic, and an athlete with
-        // one discipline is drawn as a single total anyway.
-        return new DashboardSummary.WeeklyVolumePoint(
-                "01/01", 10, 1, percentOfMax, null, java.util.List.of());
-    }
-
     // ---------- the plan beats the history ----------
 
     /** The same summary, plus the week the athlete said they would have. */
     private static DashboardSummary withPlan(double acute, double chronic, int planned, int done) {
         Double ratio = chronic > 0 ? acute / chronic : null;
         return new DashboardSummary(acute, ratio, List.of(),
-                new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
+                List.of(), List.of(),
                 new DashboardSummary.PlannedWeek(List.of(
                         new DashboardSummary.DisciplineProgress(SportType.STRENGTH,
                                 DashboardSummary.DisciplineProgress.Unit.SESSIONS, done, planned))));
@@ -249,7 +230,7 @@ class DashboardSummaryTest {
                                 DashboardSummary.DisciplineProgress.Unit.KILOMETRES, 7.5, 12))
                         .toList();
         DashboardSummary crowded = new DashboardSummary(0, null, List.of(),
-                new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
+                List.of(), List.of(),
                 new DashboardSummary.PlannedWeek(everyDiscipline));
 
         assertThat(crowded.factsFingerprint().length())

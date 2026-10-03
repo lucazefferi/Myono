@@ -98,8 +98,11 @@ class RememberMeTest {
                 .contains(".addLogoutHandler(app.hybrx.security.SessionTerminator.FORGET_THE_BROWSER)");
         // Il gestore e' uno per il logout e per la cancellazione dell'account (S-178); che tolga
         // davvero i due cookie lo esegue ADeletedAccountLeavesNothingInTheBrowserTest.
+        // Il nome del cookie di sessione e' una costante dal 02/10: lo cancella anche StaleVisit, da solo, su una
+        // pagina pubblica aperta con un cookie morto (verifica del server del taglio 10, F2).
         assertThat(read(Path.of("src/main/java/app/hybrx/security/SessionTerminator.java")))
-                .contains("new CookieClearingLogoutHandler(\"JSESSIONID\", \"hybrx-remember\")");
+                .contains("SESSION_COOKIE = \"JSESSIONID\";")
+                .contains("new CookieClearingLogoutHandler(SESSION_COOKIE, \"hybrx-remember\")");
     }
 
     /**
@@ -212,7 +215,7 @@ class RememberMeTest {
     void theControlIsLive() throws IOException {
         String login = read(LOGIN);
 
-        assertThat(login).contains("<input type=\"checkbox\" id=\"remember-me\" name=\"remember-me\">");
+        assertThat(login).contains("<input type=\"checkbox\" id=\"remember-me\" name=\"remember-me\"");
         assertThat(login).doesNotContain("disabled").doesNotContain("upcoming");
         for (String bundle : new String[] {"messages.properties", "messages_it.properties"}) {
             assertThat(read(Path.of("src/main/resources/" + bundle)))

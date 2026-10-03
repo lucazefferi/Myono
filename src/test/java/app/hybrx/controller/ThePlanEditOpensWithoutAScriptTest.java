@@ -138,7 +138,7 @@ class ThePlanEditOpensWithoutAScriptTest {
 
         ExtendedModelMap model = new ExtendedModelMap();
         String view = server.controller.removeExercise(plan.id(), exercise, new PlanSaveForm(), "true", model,
-                new RedirectAttributesModelMap());
+                new RedirectAttributesModelMap(), new org.springframework.mock.web.MockHttpServletResponse());
         assertThat(view).isEqualTo(TrainingPlanController.BUILDER);
         assertThat(model.get("editOpen")).as("il foglio lo riapre riapri(), non il server")
                 .isNotEqualTo(true);
@@ -160,7 +160,7 @@ class ThePlanEditOpensWithoutAScriptTest {
         when(server.plans.addSet(GymPages.ATHLETE, plan, exercise)).thenReturn(true);
         RedirectAttributesModelMap added = new RedirectAttributesModelMap();
         assertThat(server.controller.addSet(plan, exercise, new PlanSaveForm(), null,
-                new ExtendedModelMap(), added))
+                new ExtendedModelMap(), added, new org.springframework.mock.web.MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/" + plan + "?modifica=true#exercise-" + exercise);
         assertThat(flash(added))
                 .as("e l'esercizio arriva aperto: la serie nuova sta dentro alla sua piega")
@@ -168,12 +168,12 @@ class ThePlanEditOpensWithoutAScriptTest {
 
         RedirectAttributesModelMap removed = new RedirectAttributesModelMap();
         assertThat(server.controller.removeSet(plan, exercise, set, new PlanSaveForm(), null,
-                new ExtendedModelMap(), removed))
+                new ExtendedModelMap(), removed, new org.springframework.mock.web.MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/" + plan + "?modifica=true#exercise-" + exercise);
         assertThat(flash(removed)).containsEntry("openExerciseId", exercise);
 
         assertThat(server.controller.removeExercise(plan, exercise, new PlanSaveForm(), null,
-                new ExtendedModelMap(), new RedirectAttributesModelMap()))
+                new ExtendedModelMap(), new RedirectAttributesModelMap(), new org.springframework.mock.web.MockHttpServletResponse()))
                 .as("l'esercizio non c'è più: si torna al foglio")
                 .isEqualTo("redirect:/plans/" + plan + "?modifica=true#plan-edit");
 
@@ -181,7 +181,7 @@ class ThePlanEditOpensWithoutAScriptTest {
         when(server.plans.addExercise(GymPages.ATHLETE, plan)).thenReturn(Optional.of(born));
         RedirectAttributesModelMap bornFlash = new RedirectAttributesModelMap();
         assertThat(server.controller.addExercise(plan, new PlanSaveForm(), null,
-                new ExtendedModelMap(), bornFlash))
+                new ExtendedModelMap(), bornFlash, new org.springframework.mock.web.MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/" + plan + "?modifica=true#exercise-" + born);
         assertThat(flash(bornFlash)).containsEntry("openExerciseId", born);
     }
@@ -192,7 +192,7 @@ class ThePlanEditOpensWithoutAScriptTest {
         GymPages.Server server = new GymPages.Server();
         UUID plan = UUID.randomUUID();
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
-        assertThat(server.controller.save(plan, new PlanSaveForm(), null, new ExtendedModelMap(), flash))
+        assertThat(server.controller.save(plan, new PlanSaveForm(), null, new ExtendedModelMap(), flash, new org.springframework.mock.web.MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/" + plan);
         assertThat(flash(flash)).containsEntry("savedKey", "saved.plan");
     }
@@ -211,7 +211,7 @@ class ThePlanEditOpensWithoutAScriptTest {
         when(server.plans.addExercise(GymPages.ATHLETE, plan.id())).thenReturn(Optional.empty());
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
         assertThat(server.controller.addExercise(plan.id(), new PlanSaveForm(), null,
-                new ExtendedModelMap(), flash))
+                new ExtendedModelMap(), flash, new org.springframework.mock.web.MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/" + plan.id() + "?modifica=true#plan-edit");
         assertThat(flash(flash)).containsEntry("builderError", "plan.exercise.full");
 
@@ -242,7 +242,7 @@ class ThePlanEditOpensWithoutAScriptTest {
         when(server.plans.addExercise(GymPages.ATHLETE, plan.id())).thenReturn(Optional.empty());
         ExtendedModelMap model = new ExtendedModelMap();
         String view = server.controller.addExercise(plan.id(), new PlanSaveForm(), "true", model,
-                new RedirectAttributesModelMap());
+                new RedirectAttributesModelMap(), new org.springframework.mock.web.MockHttpServletResponse());
         assertThat(view).isEqualTo(TrainingPlanController.BUILDER);
         String body = TemplatePages.element(dialogOf(TemplatePages.view(view, new HashMap<>(model))),
                 "plan-edit-body");

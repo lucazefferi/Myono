@@ -31,10 +31,14 @@ class OnboardingExitTest {
     }
 
     @Test
-    @DisplayName("le due uscite dichiarate sono rispettate")
+    @DisplayName("le tre uscite dichiarate sono rispettate")
     void thedeclaredExitsAreHonoured() {
         assertThat(OnboardingController.exitTo("/dashboard")).isEqualTo("/dashboard");
         assertThat(OnboardingController.exitTo("/planned")).isEqualTo("/planned");
+        // «Nel tuo profilo» chiude anche lei dal taglio 10 (T10-D21): era un collegamento, e lasciava la
+        // configurazione aperta.
+        assertThat(OnboardingController.exitTo("/profile")).isEqualTo("/profile");
+        assertThat(OnboardingController.exitTo("/goals")).isEqualTo("/goals");
     }
 
     /**
@@ -49,7 +53,8 @@ class OnboardingExitTest {
     void anythingElseIsRefused() {
         assertThat(OnboardingController.exitTo("//evil.example")).isEqualTo("/dashboard");
         assertThat(OnboardingController.exitTo("https://evil.example")).isEqualTo("/dashboard");
-        assertThat(OnboardingController.exitTo("/profile")).isEqualTo("/dashboard");
+        assertThat(OnboardingController.exitTo("/profile/edit")).isEqualTo("/dashboard");
+        assertThat(OnboardingController.exitTo("/profile?x")).isEqualTo("/dashboard");
         assertThat(OnboardingController.exitTo("")).isEqualTo("/dashboard");
     }
 

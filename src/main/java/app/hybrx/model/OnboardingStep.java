@@ -6,19 +6,20 @@ import java.util.Optional;
 /**
  * The guided setup, one screen at a time.
  *
- * <p>Registration asks for an email and a password and nothing else, on purpose: nobody should have to
- * fill in a form about their body before seeing what the product does. The cost of that landed on the
- * first screen after login — a dashboard with no readiness, no load, no activities and no explanation —
- * and the banners that patched it are a list of chores, not a welcome.
+ * <p>Registration asks for what an account cannot be opened without - a name, an email, a password, the
+ * birth date (the sixteen years), the colour and the two consents - and nothing about the body, on
+ * purpose: nobody should have to fill in a form about their body before seeing what the product does. The
+ * cost of that landed on the first screen after login — a dashboard with no readiness, no load, no
+ * activities and no explanation — and the banners that patched it are a list of chores, not a welcome.
  *
- * <p>So: nine questions, in the order in which the answers become useful, ending with the one they are
- * all for.
+ * <p>So: nine questions, in the order in which the answers become useful - the ones the week is built
+ * from, then the week, right after the goals, and then what the week does not need.
  *
  * <ul>
  *   <li>{@link #BODY} — the figures every estimate needs. Without a weight there are no calories, and
  *       without a birth date or a measured maximum there is no heart-rate zone and therefore no
- *       training load. This one first because everything else reads it. Its four essentials are the
- *       only answers the setup will not walk past;
+ *       training load. This one first because everything else reads it. Its four essentials and the
+ *       disciplines are the only answers the setup will not walk past;
  *   <li>{@link #SHAPE} — neck and waist, and the hip as well for a woman. Optional, and the one screen
  *       that has to say what it is for: these three are the body-fat estimate, which is a different
  *       figure from the BMI the height and weight already give;
@@ -28,13 +29,16 @@ import java.util.Optional;
  *       anything. Written in their own words if they prefer, and read back as ticks to confirm;
  *   <li>{@link #GYM} — a gym schedule, photographed or typed. Only asked of an athlete who declared a
  *       strength discipline: to everybody else it is a question about equipment they do not use;
+ *   <li>{@link #PLAN} — the week the coach proposes, right after the goals and the schedule: it reads
+ *       every answer above, and it is the reason the setup asks for any of them;
+ *   <li>{@link #NOTES} — anything else the coach should know: an injury, an allergy, a shift pattern;
  *   <li>{@link #PHOTO} — the profile picture. Late on purpose. It changes nothing the application can
  *       compute, and asking a stranger for their face on the second screen is how a setup starts
  *       feeling like a social network;
- *   <li>{@link #SYNC} — where the workouts will come from: a connected account, or a file;
- *   <li>{@link #PLAN} — the week the coach proposes. Last because it reads every answer above, and it
- *       is the reason the setup asks for any of them.
+ *   <li>{@link #SYNC} — where the workouts will come from: a connected account, or a file.
  * </ul>
+ *
+ * <p>The last three come after the week because the week is not built from them.
  *
  * <p>{@link #WELCOME} is the door and {@link #DONE} is the way out. Neither asks for anything.
  *
@@ -104,16 +108,31 @@ public enum OnboardingStep {
     /**
      * Whether the setup refuses to walk past this question.
      *
-     * <p>Two of them do: the body figures and the disciplines. Both are read by the plan the setup ends
-     * with — one to compute anything at all, the other to know what to plan — so skipping them and then
-     * asking for a plan would produce a week built on nothing. Everything else can be left for later,
+     * <p>Two of them do: the body figures and the disciplines. Both are read by the week the setup proposes
+     * right after the goals — one to compute anything at all, the other to know what to plan — so skipping
+     * them and then asking for a plan would produce a week built on nothing. Everything else can be left for later,
      * and says so on its own screen.
      *
-     * <p>"Required" is about the order, not about being trapped: the way out sits at the bottom of every
-     * screen, and taking it closes the setup rather than looping back.
+     * <p>"Required" is about the order and about closing: the setup does not go past them, and it cannot
+     * be closed while one of them is open (DECISIONI 30/08, «Dalla configurazione non si esce più a metà»).
      */
     public boolean required() {
         return required;
+    }
+
+    /**
+     * Which of the three rows of the welcome screen this step belongs to (taglio 10, mock 40): who they are
+     * and what they train - the two required questions are here -, what they want to get to, and the rest.
+     * Zero for the door and the way out. The rows' titles are fixed; the names under them are the steps this
+     * athlete will really be asked, so somebody who does not lift is not promised a schedule.
+     */
+    public int welcomeRow() {
+        return switch (this) {
+            case BODY, SHAPE, SPORTS -> 1;
+            case GOALS, GYM, PLAN -> 2;
+            case NOTES, PHOTO, SYNC -> 3;
+            case WELCOME, DONE -> 0;
+        };
     }
 
     /** Whether this step has a question on it, and therefore a place in the progress indicator. */

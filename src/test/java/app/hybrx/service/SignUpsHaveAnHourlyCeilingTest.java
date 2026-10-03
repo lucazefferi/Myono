@@ -46,7 +46,7 @@ class SignUpsHaveAnHourlyCeilingTest {
         form.setConfirmPassword("correct horse battery staple");
         form.setBirthDate(LocalDate.of(1990, 1, 1));
 
-        RegistrationResult result = new RegistrationService(users, encoder, policy, 50).register(form);
+        RegistrationResult result = new RegistrationService(users, encoder, policy, AthleteClockForTests.rome(), 50).register(form);
 
         assertThat(result).isEqualTo(RegistrationResult.failed("registration.failed.busy"));
         verify(encoder, never()).encode(anyString());

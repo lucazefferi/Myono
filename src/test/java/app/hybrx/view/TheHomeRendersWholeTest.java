@@ -122,7 +122,7 @@ class TheHomeRendersWholeTest {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@example.com", "Giulia", Role.USER));
         when(athlete.now()).thenReturn(now);
         when(athlete.profile()).thenReturn(Optional.empty());
-        when(dashboard.summaryFor(ATHLETE)).thenReturn(new DashboardSummary(0, null, List.of(), null,
+        when(dashboard.summaryFor(ATHLETE)).thenReturn(new DashboardSummary(0, null, List.of(),
                 List.of(), List.of(), DashboardSummary.PlannedWeek.none()));
         when(dailyEnergy.today(any(), any(), anyBoolean())).thenReturn(new DailyEnergy(0, false, false));
         when(nextWorkout.forAthlete(any(), any())).thenReturn(new NextWorkout(List.of(), false, null, false));
@@ -276,7 +276,7 @@ class TheHomeRendersWholeTest {
         List<DashboardSummary.DayPoint> week = java.util.stream.IntStream.range(0, 7)
                 .mapToObj(day -> new DashboardSummary.DayPoint(SATURDAY.minusDays(6 - day), 0, List.of()))
                 .toList();
-        when(dashboard.summaryFor(ATHLETE)).thenReturn(new DashboardSummary(120, 1.0, List.of(), null,
+        when(dashboard.summaryFor(ATHLETE)).thenReturn(new DashboardSummary(120, 1.0, List.of(),
                 List.of(run), week, DashboardSummary.PlannedWeek.none()));
 
         String main = home();

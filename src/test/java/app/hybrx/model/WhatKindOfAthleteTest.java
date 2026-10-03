@@ -91,7 +91,7 @@ class WhatKindOfAthleteTest {
         String onboarding = read(ONBOARDING).replaceAll("(?s)<!--.*?-->", "");
         assertThat(onboarding)
                 .as("onboarding: il menu")
-                .contains("th:field=\"*{athleteType}\"")
+                .contains("name=\"athleteType\"")
                 .contains("${athleteTypes}")
                 .as("onboarding: e la voce vuota, prima di tutte")
                 .contains("<option value=\"\" th:text=\"#{field.athleteType.unset}\">");

@@ -30,12 +30,16 @@
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.goals.heading}">What are you training for?</h1>
 
+        <p class="muted step-heading" th:text="#{onboarding.goals.intro}">
+            Tick what you are working towards. The coach reads this before it answers.
+        </p>
         <div class="step-body">
-            <p class="muted" th:text="#{onboarding.goals.intro}">
-                Tick what you are working towards. The coach reads this before it answers.
-            </p>
 
-            <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Not allowed.</div>
+            <!--/* Il rifiuto detto una volta: sotto il suo campo quando ne ha uno (il peso target illeggibile), qui in
+                 cima e portato in vista quando non ce l'ha - e con il minimo per l'altezza, come /goals: la chiave e'
+                 la stessa, e senza l'argomento la frase diceva «il minimo e' {0} kg» (verifiche del taglio 10, D-1). */-->
+            <div class="alert alert-error" th:if="${errorKey != null and goalsErrors.isEmpty()}" data-arrive-here
+                 th:text="#{${errorKey}(${minimumSafeWeightKg})}">Not allowed.</div>
 
             <!--/* What the reading found, named, so a wrong tick is visible before it is saved rather
                  than afterwards. */-->
@@ -48,7 +52,20 @@
                 </ul>
             </div>
 
-            <form th:action="@{/welcome/goals}" th:object="${goalsForm}" method="post">
+            <!--/*
+              Parte una volta (taglio 10, D9): un doppio tocco su «Analizza» erano due letture pagate.
+
+              IL PRIMO BOTTONE DEL MODULO E' «AVANTI», anche se non si vede (D8): l'invio implicito - Invio, o
+              «Vai» della tastiera del telefono nel peso target - preme il primo bottone d'invio del modulo, e
+              il primo era «Analizza»: una lettura del modello pagata che nessuno aveva chiesto, o «Scrivi
+              qualcosa in piu'» con le spunte non salvate. «Analizza» resta accanto alla sua casella, dove si
+              legge; questo gemello invisibile e fuori dalla tastiera fa solo da bottone predefinito, e manda
+              quello che manda «Avanti» (EnterOnTheGoalsIsContinueTest lo tiene primo, e senza formaction).
+            */-->
+            <form id="goals-form" th:action="@{/welcome/goals}" th:object="${goalsForm}" method="post"
+                  data-send-once>
+                <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true"
+                        th:text="#{onboarding.next}">Continue</button>
                 <th:block th:each="row, i : *{disciplines}">
                     <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
                     <input type="hidden" th:field="*{disciplines[__${i.index}__].selected}">
@@ -135,8 +152,19 @@
                         <div class="goal-weight" th:if="${suffix == 'weight'}">
                             <label for="targetWeightKg"
                                    th:text="#{goals.targetWeight}">Target weight</label>
-                            <input type="number" step="0.1" min="30" max="400" id="targetWeightKg"
-                                   th:field="*{targetWeightKg}">
+                            <!--/* Di testo, con la virgola, e SENZA vincoli del browser: sta dentro l'area del
+                                 peso, che si chiude, e un min o un pattern su un campo nascosto fermava
+                                 «Avanti» in silenzio - 25 scritto e l'area richiusa, nessuna richiesta partita
+                                 (taglio 10, critica della pagina E1). Lo guarda il server, che riapre l'area con
+                                 il testo scritto. */-->
+                            <input type="text" inputmode="decimal" autocomplete="off" id="targetWeightKg"
+                                   name="targetWeightKg"
+                                   th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_WEIGHT}"
+                                   th:value="${goalsTyped.get('targetWeightKg') != null ? goalsTyped.get('targetWeightKg')
+                                           : T(app.hybrx.dto.BodyWeightField).forInput(goalsForm.targetWeightKg, #locale)}">
+                            <p class="field-error" data-arrive-here
+                               th:if="${goalsErrors.get('targetWeightKg') != null}"
+                               th:text="#{${goalsErrors.get('targetWeightKg')}}">Write a weight.</p>
                             <p class="muted"
                                th:text="#{onboarding.goals.weightHint}">Only if you have one in mind.</p>
                         </div>
@@ -165,12 +193,17 @@
                     <p class="muted" th:text="#{onboarding.goals.textHint}">
                         One interaction from your daily allowance. I'll tick what I understood.
                     </p>
-                    <button class="btn btn-secondary" type="submit"
+                    <!--/* Una lettura del modello, qualche secondo: dice che sta leggendo, da solo e non il
+                         modulo intero - «Avanti» accanto non legge niente (critica della pagina E11). */-->
+                    <button class="btn btn-secondary" type="submit" data-waiting="goal-read-wait"
                             th:attr="formaction=@{/welcome/goals/read}"
                             th:text="#{onboarding.goals.read}">Read it</button>
+                    <p class="waiting-wrap" id="goal-read-wait" hidden>
+                        <th:block th:replace="~{fragments/waiting :: wait('shoes', #{onboarding.goals.reading})}"></th:block>
+                    </p>
                 </div>
 
-                <button class="btn btn-primary btn-block mt-24" type="submit"
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>
 

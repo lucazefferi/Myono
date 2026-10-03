@@ -54,11 +54,6 @@ public record NextWorkout(List<Gap> gaps, boolean hasTargets, PlanDue plan, bool
         return hasTargets && gaps.isEmpty();
     }
 
-    /** Targets declared and something still outstanding: the only case that lists anything. */
-    public boolean hasSomethingLeft() {
-        return hasTargets && !gaps.isEmpty();
-    }
-
     /**
      * How far short of one week's declared target the athlete is.
      *

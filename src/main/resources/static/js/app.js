@@ -1534,6 +1534,23 @@ window.hybrxPagina = (function () {
     });
   });
 
+  /* The same wait for one button of a form rather than for the form: «Analizza» of the goals reads with the model
+     and takes seconds, «Avanti» beside it does not, and the whole form saying «sto leggendo» on «Avanti» would be
+     false (taglio 10, critica della pagina E11). Only the wait: the form's data-send-once keeps the second tap. */
+  document.addEventListener('submit', function (event) {
+    var button = event.submitter;
+    if (!button || !button.hasAttribute || !button.hasAttribute('data-waiting')) {
+      return;
+    }
+    if (window.hybrxRefuses(event.target, button)) {
+      return;
+    }
+    var waiting = document.getElementById(button.getAttribute('data-waiting'));
+    if (waiting) {
+      waiting.hidden = false;
+    }
+  });
+
   /* -------------------------------------------------------------------------
    * A form that is sent once.
    *
@@ -1567,6 +1584,12 @@ window.hybrxPagina = (function () {
     }
     document.querySelectorAll('form[data-send-once]').forEach(function (form) {
       delete form.dataset.sent;
+    });
+    document.querySelectorAll('button[data-waiting]').forEach(function (button) {
+      var waiting = document.getElementById(button.getAttribute('data-waiting'));
+      if (waiting) {
+        waiting.hidden = true;
+      }
     });
     document.querySelectorAll('form[data-waiting]').forEach(function (form) {
       var waiting = document.getElementById(form.getAttribute('data-waiting'));
@@ -1620,6 +1643,16 @@ window.hybrxPagina = (function () {
   function messageFor(field) {
     var source = document.getElementById('validation-messages');
     var own = source ? source.dataset : {};
+    // Le frasi del campo, quando il server le ha scritte: un consenso non spuntato leggeva «Compila questo campo.»
+    // sotto una casella, e la data oltre il max la frase del browser nella sua lingua, senza i sedici anni (taglio
+    // 10, critica della pagina E10). Una per caso, ognuna col suo attributo: con una sola per tutti e due, la data di
+    // nascita lasciata vuota diceva «bisogna avere almeno 16 anni» (verifiche del taglio 10, regole 2.3).
+    if (field.validity.valueMissing && field.dataset.missingMessage) {
+      return field.dataset.missingMessage;
+    }
+    if (field.validity.rangeOverflow && field.dataset.rangeMessage) {
+      return field.dataset.rangeMessage;
+    }
     if (field.validity.valueMissing && own.required) {
       return own.required;
     }
@@ -2357,11 +2390,10 @@ window.hybrxPagina = (function () {
     if (!button) {
       return;
     }
-    // Only the palette is chosen here since 29/09: each palette carries its own ground (dark or light), so the button
-    // names the theme it goes with (`data-theme`, written by the server from Accent.theme()) and both attributes are
-    // set together - the page changes at once and nothing waits for the answer. The light/dark switch is off ("per ora"),
-    // and the background's three buttons went with d89b28d. A control this handler does not know is left to the
-    // form, which is a real form and posts it correctly on its own.
+    // Only the palette is chosen here since 29/09, and the attribute is set at once - the page changes and nothing
+    // waits for the answer. The light/dark switch is off ("per ora"), and the background's three buttons went with
+    // d89b28d. A control this handler does not know is left to the form, which is a real form and posts it correctly
+    // on its own.
     var field = button.name;
     if (field !== 'accent') {
       return;
@@ -2370,9 +2402,6 @@ window.hybrxPagina = (function () {
 
     var value = button.value;
     root.setAttribute('data-accent', value);
-    if (button.getAttribute('data-theme')) {
-      root.setAttribute('data-theme', button.getAttribute('data-theme'));
-    }
     markCurrentAccent(value);
     panel.open = false;
 
@@ -5977,10 +6006,10 @@ window.hybrxPagina = (function () {
  *    (Luca, 29/09: «togliere dai box, lasciale solo su icone singole e scritte»): ne' la carta ne' la tessera che li
  *    contiene. Non battono la barra in basso come riquadro, e niente di quello che sta nel menu laterale (`NEVER_MOVES`).
  *    La vibrazione c'e' anche li'.
- *  - LA VIBRAZIONE, in ordine: il plugin Haptics di Capacitor, SOLO se l'app nativa lo porta davvero
- *    (`isPluginAvailable`); `navigator.vibrate` (Android); e su iPhone, dove quella API non esiste, il tick di un
- *    `<input type="checkbox" switch>` (iOS 17.4+) come fa la libreria ios-haptics. Se il plugin fallisce si passa al
- *    tick. Va sul `click` e non sul `pointerdown`: uno script puo' far scattare l'interruttore solo dentro a un gesto
+ *  - LA VIBRAZIONE, in ordine: `navigator.vibrate` (Android); e su iPhone, dove quella API non esiste, il tick di un
+ *    `<input type="checkbox" switch>` (iOS 17.4+) come fa la libreria ios-haptics. Il plugin Haptics di Capacitor non
+ *    c'e': l'app nativa non lo include (`mobile/scripts/configure.mjs`), e il suo ramo e' uscito il 03/10. Va sul
+ *    `click` e non sul `pointerdown`: uno script puo' far scattare l'interruttore solo dentro a un gesto
  *    dell'utente.
  *  - COSA E' UN COMANDO: i bottoni, i comandi a forma di bottone, i segni (+, x, condividi), le frecce, le pieghe
  *    (`summary`) e i fogli, le righe che aprono qualcosa; non i campi.
@@ -6082,13 +6111,7 @@ window.hybrxPagina = (function () {
   }
 
   function tick() {
-    var cap = window.Capacitor;
-    if (cap && cap.isPluginAvailable && cap.isPluginAvailable('Haptics') && cap.Plugins && cap.Plugins.Haptics) {
-      var done = cap.Plugins.Haptics.impact({ style: 'LIGHT' });
-      if (done && done.catch) {
-        done.catch(iosTick);
-      }
-    } else if (navigator.vibrate) {
+    if (navigator.vibrate) {
       navigator.vibrate(8);
     } else if (window.matchMedia('(pointer: coarse)').matches && /AppleWebKit/.test(navigator.userAgent)) {
       iosTick();

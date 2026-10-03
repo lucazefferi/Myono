@@ -80,6 +80,34 @@ class ThePublicFormsDoNotOpenASessionPerVisitTest {
         }
     }
 
+    /**
+     * E solo la visita contata apre una sessione per il gettone (giro 10, 03/10): {@code HEAD /login},
+     * {@code /login/throttled} e le pagine d'errore disegnano il telaio con il gettone, e ognuna ne apriva una fuori
+     * dal conto; un {@code POST} senza cookie la apriva per un gettone generato solo per scoprire che mancava (S-238).
+     * Dove una sessione c'è già, il gettone ci va come sempre. La catena vera è in {@code WebSecurityIT}.
+     */
+    @Test
+    @DisplayName("il gettone apre una sessione solo nella visita contata; in una sessione che c'è, si salva sempre")
+    void onlyTheCountedVisitOpensASessionForTheToken() {
+        FormTokens tokens = new FormTokens();
+        for (String[] asked : new String[][] {{"HEAD", "/login"}, {"HEAD", "/register"}, {"GET", "/login/throttled"},
+                {"GET", "/error/404"}, {"POST", "/login"}, {"POST", "/qualunque"}}) {
+            MockHttpServletRequest request = new MockHttpServletRequest(asked[0], asked[1]);
+            tokens.saveToken(tokens.generateToken(request), request, new MockHttpServletResponse());
+            assertThat(request.getSession(false)).as(asked[0] + " " + asked[1]).isNull();
+        }
+
+        MockHttpServletRequest form = visit("/register");
+        tokens.saveToken(tokens.generateToken(form), form, new MockHttpServletResponse());
+        assertThat(form.getSession(false)).as("la visita al modulo tiene il suo gettone").isNotNull();
+        assertThat(tokens.loadToken(form)).isNotNull();
+
+        MockHttpServletRequest signedIn = new MockHttpServletRequest("POST", "/qualunque");
+        signedIn.setSession(new MockHttpSession());
+        tokens.saveToken(tokens.generateToken(signedIn), signedIn, new MockHttpServletResponse());
+        assertThat(tokens.loadToken(signedIn)).as("in una sessione che c'è").isNotNull();
+    }
+
     @Test
     @DisplayName("le altre pagine non passano da questo conto")
     void otherPagesAreNotCounted() throws Exception {

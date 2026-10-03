@@ -137,9 +137,13 @@ class OnboardingNavTest {
                 .contains("width: 100%")
                 .contains("min-height: 56px");
 
-        assertThat(sheet)
-                .as("the last screen's button is not left resting on the edge of its card")
-                .contains(".onboarding-done-go { margin: 24px 0 8px; }");
+        // Il comando che porta avanti, su ogni schermata compresa l'ultima, ha una regola sola (taglio 10): era
+        // .onboarding-done-go per l'ultima, e il suo margine sotto serviva alla tessera che non c'e' piu'.
+        String go = sheet.substring(sheet.indexOf(".onboarding .onboarding-go {"));
+        assertThat(go.substring(0, go.indexOf('}')))
+                .as("the command that goes on is one size on every screen")
+                .contains("min-height: 56px")
+                .contains("margin-top: 24px");
     }
 
     /**

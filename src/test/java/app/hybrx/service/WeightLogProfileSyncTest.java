@@ -70,7 +70,7 @@ class WeightLogProfileSyncTest {
 
         WeightLogService weights = new WeightLogService(entries, users, clock);
         UserService profiles = profileService(users, weights);
-        profiles.updateProfile(athlete, profile(new BigDecimal("78.126")));
+        profiles.updateProfile(athlete, profile(new BigDecimal("78.126")), java.util.List.of("weightKg"));
 
         assertThat(account.getWeightKg()).isEqualByComparingTo("78.13");
         verify(todaysReading).reweigh(new BigDecimal("78.13"));
@@ -90,7 +90,7 @@ class WeightLogProfileSyncTest {
 
         WeightLogService weights = new WeightLogService(entries, users, clock);
         UserService profiles = profileService(users, weights);
-        profiles.updateProfile(athlete, profile(new BigDecimal("78.130")));
+        profiles.updateProfile(athlete, profile(new BigDecimal("78.130")), java.util.List.of("weightKg"));
 
         assertThat(account.getWeightKg()).isEqualByComparingTo("78.13");
         verifyNoInteractions(entries, clock);

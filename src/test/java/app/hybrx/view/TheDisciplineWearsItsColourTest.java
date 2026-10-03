@@ -45,12 +45,12 @@ class TheDisciplineWearsItsColourTest {
     }
 
     /**
-     * Ogni disciplina che ha una sagoma ha anche un colore, e ce l'ha in tutti e due i temi: un
-     * colore dichiarato solo sul buio lascia l'icona nel colore del testo sul chiaro, che non è una
-     * rottura — è una riga che semplicemente non si accende, e nessuno se ne accorge dal diff.
+     * Ogni disciplina che ha una sagoma ha anche un colore: un colore non dichiarato lascia l'icona nel
+     * colore del testo, che non è una rottura — è una riga che semplicemente non si accende, e nessuno se
+     * ne accorge dal diff.
      */
     @Test
-    @DisplayName("ogni disciplina con una sagoma ha il suo colore, e in tutti e due i temi")
+    @DisplayName("ogni disciplina con una sagoma ha il suo colore")
     void everySilhouetteHasAColour() throws IOException {
         String css = senzaCommenti(CSS);
 
@@ -61,13 +61,13 @@ class TheDisciplineWearsItsColourTest {
             }
             String token = "--sport-" + suffisso + ":";
             assertThat(css.split(java.util.regex.Pattern.quote(token), -1).length - 1)
-                    .as(sport + " ha un colore sul buio, uno sul chiaro e uno sul tema di sistema")
-                    .isGreaterThanOrEqualTo(3);
+                    .as(sport + " ha un colore")
+                    .isGreaterThanOrEqualTo(1);
             // Spostata, non cancellata: il colore distintivo adesso vive SOLO nel calendario del
             // mese - "le icone delle discipline devono avere il colore dell'accento ovunque, tranne
             // nel calendario mensile dove mantengono i loro colori distintivi per migliorare la
-            // lettura". La garanzia e' la stessa - ogni disciplina con una sagoma ha il suo colore,
-            // in tutti e due i temi - e cambia dove la si cerca.
+            // lettura". La garanzia e' la stessa - ogni disciplina con una sagoma ha il suo colore - e
+            // cambia dove la si cerca.
             assertThat(css)
                     .as("e la casella del mese lo legge dalla disciplina scritta nella riga")
                     .contains(".agenda-month-sport[data-sport=\"" + suffisso + "\"]")

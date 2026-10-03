@@ -240,7 +240,7 @@ public class GoalTextReader {
                 }
             }
         } catch (Exception notJson) {
-            log.info("The goal reading was not usable JSON: {}", notJson.toString());
+            log.info("The goal reading was not usable JSON: {}", notJson.getClass().getSimpleName());
             return List.of();
         }
         return new ArrayList<>(found);

@@ -58,13 +58,14 @@ class TheRestStartsByItselfTest {
     }
 
     @Test
-    @DisplayName("hidden ha la sua regola, o la pillola è sullo schermo dal primo istante")
+    @DisplayName("hidden vince sul display della pillola, o la pillola è sullo schermo dal primo istante")
     void hiddenBeatsTheDisplay() throws IOException {
         String css = read(CSS);
-        // L'attributo hidden vale display:none, che è una dichiarazione dell'autore come le altre e
-        // perde contro il display:flex della classe. Senza questa riga la pillola si vede sempre,
-        // ferma sul tempo di nessuno.
-        assertThat(css).contains(".rest-timer[hidden] { display: none; }");
+        // L'attributo hidden vale display:none dal foglio del browser, e perde contro il display:flex
+        // della classe. Lo vince la regola in cima ad app.css, [hidden] con !important, per ogni
+        // classe: senza, la pillola si vede sempre, ferma sul tempo di nessuno. Una regola
+        // .rest-timer[hidden] c'era, e non serviva (src/main/resources/static/CLAUDE.md; tolta il 03/10).
+        assertThat(css).contains("\n[hidden] { display: none !important; }");
         assertThat(css).contains(".rest-timer {");
     }
 

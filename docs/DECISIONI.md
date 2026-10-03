@@ -56,6 +56,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (39) — L'informativa elencava un cookie che non c'è e ne taceva uno che c'è; e niente dettagli di sicurezza
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
+- 2026-10-03 (9) — Giro 10 dello scan, la potatura: il grafico dei volumi, il tema chiaro, il CSS senza markup, il Java senza chiamanti e una colonna
 
 ### Il coach e il modello
 
@@ -350,6 +351,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-26 (13) — Check-up e coach sono le pagine 02, 22, 23 e 24 del mock: la carta di oggi con cinque cerchi, i toni in due controlli, la chat senza tessera, le note come righe e i loro fogli
 - 2026-09-27 (2) — Storico e record sono le pagine 19, 20, 20b e 21 del mock: la testata con una riga, il comando sotto, le righe della casa con le cifre allineate
 - 2026-09-27 (4) — L'account è le pagine 00, 25, 27, 27b, 28 e 30 del mock: il profilo a righe e un foglio per ogni cosa, quello che il telefono ha letto scritto dal server, l'abbonamento «In arrivo», le pagine d'errore che dicono dove ripartire
+- 2026-09-27 (6) — L'ingresso è le pagine 40-43, 50 e 51 del mock: l'accesso e la registrazione senza tessera, la beta chiusa detta prima, la configurazione con il conto e le barre in quattro stati, le discipline come tessere, ogni uscita della fine che chiude
 - 2026-09-27 (7) — I bottoni sono metallo bombato con il bordo tagliato e sei pixel, i riquadri tessere di mosaico piatte da quattro
 - 2026-09-27 (8) — Il monitor del cibo torna sulla home, intero e aperto: lo stesso di «Alimentazione», con la riga che porta là sopra di lui
 - 2026-09-27 (9) — La carta «Ultima sessione» è il mock A: una riga per allenamento con condividi, grafici e X, e il giorno prima in una riga-piega
@@ -391,17 +393,17 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (2) — La gara della settimana ha la sua carta sulla home, dai sette giorni prima
 - 2026-10-03 (3) — Il parere del cibo sparisce appena si registra un pasto
 - 2026-10-03 (4) — Le feste restano in CSS: niente Lottie
-- 2026-10-03 (5) — «Due carote» non si registrava: una stima senza descrizione spezzava il controllo
-- 2026-10-03 (6) — La foto della corsa nuova, con il corridore più a destra
-- 2026-10-03 (7) — Tre foto della corsa, una a caso per pagina
-- 2026-10-03 (8) — Le foto delle carte inquadrate per la parte destra, con una skill per le prossime
-- 2026-10-03 (9) — Tre foto per l'OCR, pronte ma non ancora collegate
-- 2026-10-03 (10) — La foto entra nella carta con un'ellisse, e Hyrox ha tre foto
-- 2026-10-03 (11) — La foto delle carte cambia una volta al giorno
-- 2026-10-03 (12) — La sfumatura comincia nello stesso punto in tutte le carte
-- 2026-10-03 (13) — Lo sfondo che manca si genera, e la sfumatura è più lunga e curva
-- 2026-10-03 (14) — Titoli bianchi fra le carte della home
-- 2026-10-03 (15) — La foto si allarga a sinistra, e la sfumatura ha più strada
+- 2026-10-03 (10) — «Due carote» non si registrava: una stima senza descrizione spezzava il controllo
+- 2026-10-03 (11) — La foto della corsa nuova, con il corridore più a destra
+- 2026-10-03 (12) — Tre foto della corsa, una a caso per pagina
+- 2026-10-03 (13) — Le foto delle carte inquadrate per la parte destra, con una skill per le prossime
+- 2026-10-03 (14) — Tre foto per l'OCR, pronte ma non ancora collegate
+- 2026-10-03 (15) — La foto entra nella carta con un'ellisse, e Hyrox ha tre foto
+- 2026-10-03 (16) — La foto delle carte cambia una volta al giorno
+- 2026-10-03 (17) — La sfumatura comincia nello stesso punto in tutte le carte
+- 2026-10-03 (18) — Lo sfondo che manca si genera, e la sfumatura è più lunga e curva
+- 2026-10-03 (19) — Titoli bianchi fra le carte della home
+- 2026-10-03 (20) — La foto si allarga a sinistra, e la sfumatura ha più strada
 
 ### Mobile e integrazioni
 
@@ -429,6 +431,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (25) — Due app nello stesso telefono sono un allenamento solo
 - 2026-09-25 (26) — I lap arrivano anche dal telefono
 - 2026-09-27 (3) — Prima dell'account, i difetti: il consenso alla salute che una pagina aperta ridava, «Elimina i dati importati» morto senza script, le pagine d'errore che non sapevano chi le guardava, la virgola e i rifiuti del profilo
+- 2026-10-03 (7) — Giro 10 dello scan, lotto 4: su iPhone il ponte che si apre è il nostro
 
 ### Sicurezza, dati e produzione
 
@@ -464,6 +467,10 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (1) — Un atleta può avere i suoi dati, e il consenso dice a quale testo
 - 2026-09-25 (2) — La home legge una volta quello che le serve una volta
 - 2026-09-25 (3) — Il resto della potatura: tre parametri sempre uguali, e una regola che sembrava morta
+- 2026-09-27 (5) — Prima dell'ingresso, i difetti: la registrazione scaduta che finiva sull'accesso, l'indirizzo perso a ogni errore, il sospeso che aspettava, tre errori che chiudevano l'ora della rete, i sedici anni muti, la virgola della configurazione
+- 2026-10-03 (5) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
+- 2026-10-03 (6) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
+- 2026-10-03 (8) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -23623,6 +23630,252 @@ e la frase di Strava nel reset (Luca); le «limitazioni» dell'iscrizione che re
 il coach ha ricavato dal telefono; la Whitelabel Error Page di un 400 del firewall; la revoca su Strava fallita detta
 solo quando succede; il foglio della foto senza `data-send-once`.
 
+## 2026-09-27 (5) — Prima dell'ingresso, i difetti: la registrazione scaduta che finiva sull'accesso, l'indirizzo perso a ogni errore, il sospeso che aspettava, tre errori che chiudevano l'ora della rete, i sedici anni muti, la virgola della configurazione
+
+Il primo passo del taglio 10 (l'ingresso: accesso, registrazione, configurazione guidata; DA-FARE §23,
+`docs/lavoro/mock-mobile/PIANO.md`), **con il metodo completo** (Luca, 26/09: il 10 tocca l'accesso e scrive i dati del
+corpo): un piano, due critiche (regole e pagina; server, prove e documenti) accolte per intero, prima i difetti, poi il
+ridisegno. Il piano era scritto su `5ada574`; il taglio 9 l'ha preceduto nel ramo, e il ripiano sul codice di oggi ha
+cambiato tre cose: `/terms` era già aperto dal cancello, la virgola del profilo aveva già la sua forma
+(`BodyMeasureField`, `ProfileNumbers`) e il profilo scriveva già un foglio per volta - la configurazione li riusa invece
+di aprirne una copia. Ogni difetto ha una prova vista rossa, sul codice di prima o togliendo la correzione.
+
+**Prima, e ora.**
+- **La registrazione con il gettone scaduto finiva sull'accesso, e perdeva tutto** (D1, con la critica del server E1-E4
+  ed E16). Chi lasciava aperta la pagina più di trenta minuti, o la compilava durante un rilascio (le sessioni vivono in
+  memoria), premeva «Crea account» e si ritrovava sulla pagina di **accesso** con «La sessione è scaduta. Inserisci di
+  nuovo le credenziali.» - senza un account e senza credenziali. Il piano correggeva `staleFormOr403`, e non sarebbe
+  cambiato niente: **un modulo scaduto ha due porte**. Un gettone che non c'è più in sessione
+  (`MissingCsrfTokenException`) Spring lo manda alla strategia della sessione non valida, non al gestore degli accessi
+  negati; e il caso che succede è quello. Ora un oggetto solo, `StaleVisit`, è la strategia della sessione non valida
+  (al posto di `invalidSessionUrl`) e il ramo anonimo di `staleFormOr403`: `POST /register` torna a
+  `/register?scaduta` con nome, indirizzo, data e colore come erano scritti (mai le password, mai i consensi), **solo se
+  la richiesta viene da qui** (`Sec-Fetch-Site: same-origin`, o l'`Origin` di `app.public-base-url`: un altro sito
+  potrebbe riempire il modulo della vittima con il suo indirizzo); un `GET` di una pagina pubblica con un cookie morto
+  torna a sé stesso (l'invito a `/register` aperto da un telefono con il cookie di una visita di prima finiva
+  sull'accesso con «La sessione è scaduta», prima di scrivere una lettera); il resto va a `/login?expired` come prima.
+  Il flash passa da `BoundedFlashMaps` (al più cinque per sessione, S-201) e nomina la sua pagina. L'elenco delle
+  pagine pubbliche è una costante sola (`SecurityConfig.PUBLIC_PAGES`), letta da `permitAll()` e da `StaleVisit`.
+  `WebSecurityIT`, sulla catena vera: i casi «senza sessione», «gettone sbagliato», «da un altro sito», la data scritta a
+  mano, la pagina pubblica con il cookie morto, l'accesso che resta `?expired` (cinque rossi sul codice di prima).
+  `rejectsPostWithoutCsrfToken` si è spostata lì: nessun account nasce, com'era.
+- **Un accesso sbagliato perdeva l'indirizzo e «Mantieni l'accesso»** (D2, E3). Ora il gestore lascia un flash per
+  `/login` - l'indirizzo tagliato al campo, la spunta, niente dal campo password - e il fuoco va sulla password; lo
+  stesso dopo «troppi tentativi», che è un inoltro della stessa richiesta. `ARefusedSignInKeepsTheAddressTest`.
+- **Un account sospeso con la password giusta leggeva «ti contattiamo a breve»** (D3, E8). Lo stato arrivava come un
+  booleano, falso per l'attesa e per la sospensione. Ora `AuthenticationView` porta lo stato, il principal dice
+  *locked* per il sospeso (Spring lo guarda prima della password, come *disabled*: i tempi sono quelli dell'attesa), e
+  il gestore sceglie `?suspended` solo con la password giusta: «Questo account è sospeso.» e, se c'è l'indirizzo di
+  assistenza, a chi scrivere. Sulla catena vera: `ASuspendedAccountIsNotToldToWaitTest` (il provider di Spring) e il
+  caso in `RegistrationIT` (la riga `SUSPENDED` nel database).
+- **Tre errori di battitura chiudevano la registrazione di tutta la rete per un'ora** (D4, E9, E16 della pagina). Il
+  secchio della rete (tre all'ora) si consumava prima di guardare il modulo: le password diverse, la data sotto i sedici
+  anni, una password comune, un consenso non spuntato spendevano un posto, e il quarto modulo - quello giusto - leggeva
+  «Troppi tentativi da questa rete». Ora `RegistrationService.refusal` dice i rifiuti che non toccano il database e il
+  controller li guarda **prima** del secchio, che conta solo i moduli che arrivano al database; `register` li ripete. I
+  rifiuti hanno un tetto loro, più largo: **venti all'ora per rete** (`app.ratelimit.registration-refusals-per-hour-per-ip`),
+  perché ogni «troppo giovane» scrive una riga nel registro. `ATypoDoesNotSpendTheHourTest`, con il servizio vero; e
+  «Crea account» parte una volta (`data-send-once`). *Una scelta di sicurezza, T10-D17 per Luca.*
+- **I sedici anni nella configurazione rimandavano la schermata senza una parola** (D5 con E6, E7, E12; D14). Il
+  controllo era un `@AssertTrue` di `ProfileForm`: l'errore stava su `oldEnough`, che nessun template disegna, e contava
+  sull'orologio della macchina (UTC su Railway: chi compie sedici anni oggi e si registra fra mezzanotte e l'una a Roma
+  era rifiutato). E «Le misure» legavano tutto il modulo seminato: un `POST /welcome/shape` scritto a mano con una data
+  la scriveva. Ora la regola ha una casa sola (`AccountAge.oldEnough(nascita, oggi)`) e **un oggi solo, quello del
+  servizio** (`AthleteClock.serviceToday`, il fuso di `app.time-zone`; mai quello che dichiara il browser): la
+  registrazione e `UserService.updateProfile` - da cui passano la configurazione e «Età e sesso» del profilo - la
+  chiedono prima di scrivere una data, e ogni passo scrive solo i campi che chiede. La frase sta sotto la data; il
+  campo ha il `max` e la sua frase anche con lo script. *Scelta la (b) della critica, e non l'annotazione disegnata
+  dove appare*: con l'annotazione restavano due oggi. `SixteenIsSaidUnderTheDateTest`, `SixteenIsCountedInRomeTest`,
+  `MinimumAgeTest` spostata sulla regola nuova.
+- **La virgola della configurazione** (D6, con E1-E3 della pagina, E12-E13 del server). Peso, altezza, circonferenze,
+  km e peso target erano `type="number"`: «62,5» diventava 625, rifiutato con il motivo sbagliato; **«39,5» diventava
+  395, valido, salvato nel profilo e come pesata di oggi**; «12,5» km erano 125. Ora sono campi di testo; il corpo e le
+  misure si leggono con la lettura del profilo (`ProfileController.readFields`), il resto con la forma di
+  `BodyWeightField` e dei km. **E nessun vincolo del browser su un campo che si può nascondere**: il peso target sta
+  nell'area del peso, che si chiude (25 scritto e l'area richiusa: «Avanti» non partiva, senza una parola - riprodotto
+  dalla critica), e sedute, anni e km stanno in righe nascondibili (un campo numerico ha sempre uno step: 2,5 anni
+  fermavano il modulo). Lo guarda il server, **solo per le discipline spuntate**: ventidue sedute tornano con la frase
+  invece di diventare «non detto» in silenzio, e un km illeggibile su una disciplina non scelta non ferma niente. Il
+  peso target rifiutato riapre la sua area. `TheSetupTakesACommaTest`. *I valori ×10 già salvati non si toccano*: una
+  query in lettura per Luca (OPERAZIONI §1.1 e DA-FARE §23).
+- **I rifiuti fuori dallo schermo, i consensi scoperti dopo l'invio** (D7, con E10 della pagina). `/register` a 360 è
+  alta 1600 punti: un consenso non spuntato tornava in cima con la frase in fondo. Ora ogni frase di rifiuto porta
+  `data-arrive-here`, i consensi sono `required` e con lo script leggono la frase del server (`data-invalid-message`,
+  che `messageFor` legge prima di «Compila questo campo.»). `ARefusalIsInViewTest`.
+- **Invio nel peso target lanciava «Analizza»** (D8, con E11 del server e della pagina): il primo bottone d'invio del
+  modulo era lui, e con del testo scritto si pagava una lettura del modello. «Analizza» resta accanto alla sua casella;
+  il primo bottone del modulo è un «Avanti» fuori dalla vista e dalla tastiera. La prova calcola il proprietario di
+  ogni bottone, anche con `form=` (`EnterOnTheGoalsIsContinueTest`). «Analizza» dice che sta leggendo, da solo.
+- **Un doppio tocco pagava due letture, e le note raddoppiavano** (D9): ogni modulo dell'ingresso che scrive parte una
+  volta. Senza script resta la voce di tutta l'app (DA-FARE §23). `TheSetupPaysOnceTest`.
+- **Una nota rifiutata spariva se le altre erano passate, e l'undicesima riga non andava da nessuna parte** (D10, E10).
+  Ora le righe non salvate - troppo lunghe, oltre la decima, fermate dal limite al minuto - tornano nella casella con
+  la prima frase, **con un redirect** (una pagina resa sul `POST` si ricaricava rimandando tutte le righe: le note già
+  salvate si salvavano e si pagavano due volte). Le dieci righe di una schermata incontrano i dieci al minuto del
+  limitatore: la decima torna con «Una alla volta». `EveryNoteLineIsAccountedForTest`.
+- **La fine diceva «Senza peso e altezza non ci sono calorie» a chi li aveva dati** (D11, E15): il corpo era «fatto»
+  solo con lo stile di vita. Ora un passo dice anche se i suoi essenziali ci sono (`StepState.essentialsDone`), la
+  barra di «Tu» si accende su quelli e la fine nomina lo stile di vita; `isSatisfied`, che decide la strada, non cambia.
+  `TheLastScreenSaysWhatIsMissingTest`.
+- **Frasi false** (D12, D16): «Solo le prime due servono davvero» (le obbligatorie sono la prima e la terza), «Questi
+  quattro campi» sopra cinque asterischi, il consenso sanitario «necessario per usare il coach» (serve ad aprire
+  l'account: «Senza questo consenso non possiamo aprire l'account: Hybrx lavora con dati di salute.», T10-D13), e i
+  commenti di `OnboardingStep`, `OnboardingController`, `OnboardingService`, del guscio, di `RegistrationService`,
+  `AuthenticationView`, `FailedLoginHandler`, `SecurityConfig` che descrivevano un'uscita a metà che non c'è dal 30/08.
+  `TheEntranceSaysWhatIsTrueTest`.
+- **«I tuoi dati» delle pagine anonime portava all'accesso** (D15): da anonimi il piè di pagina porta all'informativa.
+  **E «Account eliminato» sfumava in quattro secondi** (critica della pagina, E9): è un avviso fermo.
+  `TheFooterGoesWhereItCanTest`, `TheDeletedAccountNoticeStaysTest`. **Le password non tornano mai**: il tipo è scritto
+  nel tag, perché è lui che sceglie il processore di Thymeleaf che le rimanda vuote (`ThePasswordNeverComesBackTest`).
+
+**Non fatto, di proposito** (DA-FARE §23): la password di 72 caratteri accentati, rifiutata come «troppo lunga» perché il
+server conta i byte; il doppio tocco senza script; la guardia nel server per le note doppie (una proposta per Luca,
+critica del server E17); un `POST` senza cookie che apre una sessione, e da un altro sito può chiudere quella
+dell'atleta (S-238 dello scan, da verificare in un browser, critica del server E5); i valori ×10 già salvati.
+
+**Dopo le verifiche** (02/10). Quattro verifiche indipendenti - il server, le regole della casa, il browser, le prove con
+le mutazioni - si accolgono tutte; prima il ramo è stato ribasato sopra `main` (Luca: *«Prima fai un rebase partendo da
+main»*), che nel frattempo aveva cinque tavolozze solo scure. Dal lato del server:
+- **Il registro aveva meno tetto della pagina** (F1): la riga `SECURITY` del rifiuto per età si scriveva prima del secchio
+  dei rifiuti, quindi cento invii erano cento righe mentre `OPERAZIONI.md` diceva venti l'ora. La scrive
+  `RegistrationService.recordRefusal`, che il controller chiama solo dopo che il secchio lascia passare: cento invii,
+  venti righe (`ATypoDoesNotSpendTheHourTest`, con un `ListAppender`). La proprietà del tetto sta in
+  `application.properties` con gli altri limiti (F6), senza una variabile sua.
+- **Una spunta scritta a mano saltava il controllo delle sedute** (F4): `readTheNumbers` la leggeva dal testo, e solo
+  «true» contava; ora la legge dal `GoalsForm` come il binder (`on`, `1`, `yes`), e le sedute non si salvano vuote.
+- **La pagina del limite rimetteva l'indirizzo da qualunque link** (F5): `/login/throttled?username=` riempie il campo
+  solo quando è l'inoltro del filtro (`DispatcherType.FORWARD`).
+- **Un cookie inventato apriva una sessione a ogni richiesta** (F2): su una pagina pubblica `StaleVisit` ora lo cancella
+  (`Max-Age=0`) invece di aprire una sessione; l'accesso e la registrazione scaduta la aprono ancora, perché servono al
+  flash. S-238 è corretta **in parte**: restano i `POST` (DA-FARE §23).
+- **La regola di «saltato» sta in un posto solo** (`OnboardingService.StepState.on`): la copia delle prove la chiede invece
+  di ricopiarla, e una mutazione della regola ora è rossa (O6).
+- **Le 28 mutazioni che restavano verdi hanno una prova**, ognuna vista rossa con la sua mutazione: `StaleVisit` (V1-V7,
+  anche il tetto del flash), l'ingresso (A1-A6, R1, O1, O2, `TheEntranceHoldsItsRulesTest`), la frase sotto il campo
+  (O5, O7), il campo senza nome (U1), e **ogni `GET` mappato rimanda all'accesso da anonimi** salvo le pagine
+  dichiarate (S9, `WebSecurityIT.everyPageOffTheListAsksForTheSignIn`). Le prove dei sedici anni contano con l'oggi di
+  Roma del servizio: con `LocalDate.now()` erano rosse fra la mezzanotte di Roma e quella UTC, ed è successo il 02/10.
+- **Codice morto tolto**: `latestBirthDate` della configurazione, `AuthenticationView.enabled()`, il costruttore di
+  `CurrentUserPrincipal` con il booleano. E i due commenti di `OnboardingService` sull'uscita a metà, che questa
+  sezione dava già per corretti, ora lo sono.
+- **La data nella piega del nome è un campo di testo** («gg/mm/aaaa»): un `type="date"` dentro una piega chiusa fermava
+  «Avanti» senza dire niente, con lo script e senza (`badInput` non arriva al server). `ProfileController.readDate`
+  legge l'ISO e giorno/mese/anno con `/`, `.` o `-` e rifiuta le date impossibili; la frase `profile.error.date` è
+  riscritta. **E la data vuota della registrazione dice che serve**, non «almeno 16 anni»: due attributi, uno per
+  `valueMissing` e uno per il `max`.
+- **Il tema scelto prima di registrarsi** (D-10, Luca: *«fai passare anche il tema»*): chiuso senza codice. Dal 29/09 il
+  tema segue la tavolozza, e la tavolozza scelta prima arriva nell'account (`ThePaletteChosenBeforeSigningUpIsKeptTest`).
+
+## 2026-09-27 (6) — L'ingresso è le pagine 40-43, 50 e 51 del mock: l'accesso e la registrazione senza tessera, la beta chiusa detta prima, la configurazione con il conto e le barre in quattro stati, le discipline come tessere, ogni uscita della fine che chiude
+
+Il secondo passo del taglio 10, dopo i difetti della (5), con il metodo completo. Vince la richiesta scritta di Luca o
+Davide; dove non c'è, il default del piano, corretto dalle due critiche; dove non c'è nemmeno quello, il più
+conservativo. Le venticinque domande del taglio sono in DA-FARE §23 (`T10-D1…T10-D25`), con il default preso senza
+fermarsi.
+
+**Com'era, e ora** (a 360 e 390 punti, su un database e un'istanza a parte, con un'atleta registrata apposta).
+- **L'accesso** aveva per titolo il marchio, un `<h1>`, e sotto una tessera «Bentornato» con cinque avvisi indipendenti
+  (`?error&expired` ne mostrava due). Ora è la 50: il marchio in alto che porta alla vetrina (con il suo nome, «Hybrx,
+  la pagina di presentazione»: diceva «torna in cima», la frase della vetrina), il titolo «Ciao di nuovo» - la pagina
+  non sa chi sta entrando, e «Bentornato» sbagliava metà delle volte -, **un avviso solo**, scelto dal server
+  (`AuthController.chooseTheNotice`), i campi sulla pagina senza tessera (T10-D10), la riga di «Mantieni l'accesso» alta
+  64 con il suo perché e **la casella di sempre, spenta** (T10-D9), «Accedi» da 56, l'altra porta e la lingua in uso
+  detta e non premibile. Il piè di pagina resta (T10-D11).
+- **La registrazione** diceva che l'account nasce in attesa solo dopo l'invio: la domanda del primo contatto, «perché
+  mi registro ma non entro?». Ora la 51 lo dice **prima dei campi**, con le parole che la pagina dice già dopo
+  (T10-D16). Le password stanno una sotto l'altra (il mock le affianca: a 360 «CONFERMA PASSWORD» in mezza riga va a
+  capo), i pallini del colore sono da 34 in un bersaglio da 44, i documenti si leggono da due collegamenti fuori
+  dall'etichetta del consenso, alti 44 e con uno spazio vero fra loro. «Il tuo colore» è di nuovo un'etichetta della
+  casa: un `<p class="field-label">` scritto nel primo giro non aveva nessuna regola, e si leggeva come testo.
+- **Il guscio della configurazione** aveva il marchio (con la barra in alto e il piè di pagina erano tre), le barre in
+  due stati - fatta e questa - e una tessera intorno al passo. Ora, come nei mock 40-43: il conto in alto a destra
+  («9 domande» sul benvenuto, «Passo 3 di 9», «Fatto» alla fine: non più «Passo 0 di 9» a chi legge con uno screen
+  reader), **le barre in quattro stati** - fatta, saltata (a trattini: si ricava, nel database non c'è), questa (larga
+  il doppio), da fare - con la forma che dice lo stato anche senza i colori e i colori nell'accento del testo (con volt
+  nel chiaro l'accento pieno è un filo giallo su bianco); ogni barra dice il suo nome e il suo stato a chi non la vede.
+  Sulle domande la testata della casa, con l'occhiello che dice se la domanda si può lasciare («Tu · obbligatoria»,
+  «Misure · facoltativa»). Niente tessera intorno al passo (T10-D10). La barra in alto dell'app resta (T10-D1).
+- **Il benvenuto** elencava i nove passi con una frase ciascuno. Ora tre righe con titoli fissi (T10-D7) e sotto **i
+  nomi dei passi che questa atleta farà davvero**: chi non alza pesi non legge «Scheda», e un server senza modello non
+  promette la settimana - la regola che il benvenuto aveva già scritta, che il mock rompeva. La riga sotto le barre
+  nomina le due obbligatorie (D12). Il disegno usa le icone che ci sono.
+- **Il corpo** chiedeva di nuovo nome e nascita in due campi pieni. Ora sono una riga, come nella 41 («Nascita 14 mag
+  1994»: «· data di nascita» dopo la data finiva nei puntini a 360), e **la penna apre i due campi sul posto**: il mock
+  cambia pagina, e buttava quello che si era già scritto sotto (critica della pagina, E4). Nella piega **nessun vincolo
+  del browser** - nemmeno il `max` della data che la (5) aveva messo: lo tiene la registrazione, e qui i sedici anni
+  li dice il server sotto il campo -; la piega arriva aperta quando uno dei due manca o è rifiutato. Peso e altezza grandi, di testo con la
+  virgola e l'unità accanto, senza − e + (T10-D3); il sesso a pastiglie; i tre facoltativi sulla stessa schermata sotto
+  un divisore (T10-D2).
+- **Le discipline** erano righe con una casella. Ora sono **tessere in una colonna** alte 64 - l'icona, il nome, la
+  spunta - e sotto la tessera scelta la sua carta: le sedute come numero (T10-D4, di Davide), i km con la virgola, il
+  livello in vista (T10-D5, di Davide). Il 3+2 del mock chiede un ordine a schermo diverso da quello della tastiera, o
+  due giri sulle discipline (T10-D23). La carta di una disciplina non scelta la nasconde il foglio di stile, e i suoi
+  campi non portano vincoli.
+- **La fine** aveva «Portami alla settimana» e un collegamento «Nel tuo profilo» che **lasciava la configurazione
+  aperta**: al prossimo accesso si tornava su `/welcome` (critica della pagina, E7). Ora ogni uscita è un bottone
+  dell'unico modulo che chiude - la riga della settimana in evidenza (a `/planned`), «Nel tuo profilo» (a `/profile`,
+  aggiunto all'elenco chiuso del controller), «Vai alla home», il pieno anche con una settimana proposta (T10-D21,
+  T10-D25). «Cosa hai impostato» dice i valori che il modello ha già e «Fatto» per gli altri (T10-D8); «Lasciate per
+  dopo» dice quanto costa ogni passo, con «Fallo ora» a destra e la frase che va a capo intera (l'eccezione scritta al
+  «niente va a capo», come le note: è una frase da leggere). Un passo obbligatorio fatto a metà sta in tutte e due.
+- **Il passo della settimana** con una settimana già proposta ha «Avanti» come comando pieno, e «Chiedine un'altra»
+  secondario (T10-D15). Ogni «Avanti» è alto 56.
+
+**Il foglio di stile**: tutto il disegno nuovo sta sotto `.onboarding` o `.auth`, perché le classi dei campi, delle righe,
+delle pastiglie e delle discipline sono quelle del profilo e di `/goals`, e un nome condiviso ridisegnato da solo
+cambierebbe anche quelle pagine (`TheEntranceTakesAFingerTest` guarda la riga di `/goals` e l'ambito di ogni regola
+della sezione). Solo gettoni, e l'accento pieno mai come inchiostro (`TheEntranceFollowsThePaletteTest`, che ha trovato
+l'icona delle vie di sincronizzazione in `--accent-2` nudo). Potato quello che è rimasto senza pagina: il marchio del
+guscio, la riga «Passo 3 di 7 — Misure», la tessera del passo, l'elenco del benvenuto, il comando della fine,
+`.consent-link` e `.center-text`.
+
+**Guardato col dito** (Chromium, `hasTouch`, fuso di Roma, 360 e 390, scuro e chiaro, le sette tavolozze, con e senza
+script, su `hybrx_t10` e una seconda istanza): nessuna pagina più larga dello schermo; la riga di «Mantieni l'accesso»
+si spunta toccando il suo perché, anche senza script; i bersagli misurati tutti da 44 in su dopo due correzioni - il
+marchio (34, ora 44) e la riga del nome della 41 nei puntini -, e «La tua prima settimana» con «Da approvare, una per
+una» (la frase di prima finiva nei puntini). Senza script: la piega del nome si apre, la tessera spunta la disciplina e
+la sua carta compare, la riga della settimana chiude e porta a `/planned`. Due `POST /register`, un rifiuto e una
+registrazione: il rifiuto torna con i valori, le password vuote, il colore scelto e la frase in vista.
+
+**Le prove**: `TheSignInReadsLikeTheMockTest`, `TheSignUpReadsLikeTheMockTest`, `TheSetupShellReadsLikeTheMockTest`,
+`TheWelcomePromisesOnlyItsStepsTest`, `TheDisciplinesAreTilesTest`, `TheBodyNameRowTest`,
+`EveryExitOfTheLastScreenClosesTest`, `TheEntranceTakesAFingerTest` (sulla cascata), `TheEntranceFollowsThePaletteTest`;
+spostate e non cancellate quelle che guardavano il markup di prima (`BrandLookTest`, `AccountStatusTest`,
+`OnboardingNavTest`, `RequiredFieldsTest`, `EveryOnboardingStepRendersTest`, `OnboardingExitTest`, `OnboardingTest`,
+`SixteenIsSaidUnderTheDateTest`: il `max` della data ora si prova sulla registrazione, e la piega del corpo non ne ha).
+
+**Nuovi del mock, non portati** (DA-FARE §23): la seconda schermata del corpo, − e + su peso, altezza e km, le sedute a
+pastiglie 1-7, il livello dietro a un foglio, l'interruttore di «Mantieni l'accesso», i valori di ogni passo nella fine
+(le schede per nome, la prima nota), «Indietro» e «Avanti» fermi in fondo.
+
+**Dopo le verifiche** (02/10), dal lato delle pagine, con le risposte di Luca:
+- **«il minimo è {0} kg»** nel rifiuto del peso target della configurazione (D-1, c'era da prima del 10): il controller
+  passa `minimumSafeWeightKg`, come `/goals` (`TheSetupSaysTheSafeWeightTest`).
+- **L'undicesima nota diceva «premi di nuovo Avanti»** (D-2), e Avanti nello stesso minuto incontrava il limite dei dieci:
+  ora dice di riprovare tra un minuto (Luca: *«riprova tra un minuto»*; il limite resta).
+- **Sulla fine il marchio e il profilo della barra in alto uscivano senza chiudere** (D-3, Luca: *«1 si»*): sono bottoni
+  del modulo che chiude, come le altre uscite; «Nel tuo profilo» diventa «Dal profilo e dagli obiettivi», e `/goals`
+  entra fra le uscite (`EveryExitOfTheLastScreenClosesTest`).
+- **I consensi prendevano il dito su 20 punti** (D-4): l'etichetta è la riga intera, alta 44, e la casella le sta sopra.
+  La prima correzione, uno pseudo-elemento dell'etichetta, era verde alla cascata e rotta col dito vero: il tocco andava
+  al contenitore e la casella non si spuntava (la trappola è in `src/main/resources/CLAUDE.md`). **Le righe degli
+  obiettivi** della configurazione sono a 44 sotto `.onboarding`, e `/goals` resta com'era (D-5).
+- **«Senza misure c'è il BMI» a chi ne aveva date alcune** (D-6): la fine dice «Ne hai scritte alcune» e le elenca, e la
+  barra non è «saltata». **Il rifiuto delle sedute era detto due volte** (D-7): una, sotto il campo, con la disciplina.
+- **Il benvenuto contava le domande** (D-8, Luca: *«scrivi solo "qualche domanda" anziché il numero preciso»*): dice
+  «qualche domanda»; i «Passo N di …» restano.
+- **La lingua in uso si premeva** (D-9): è testo (`aria-current`), e su `/login` il piè di pagina non ripete EN/IT; la
+  frase qui sopra, «detta e non premibile», ora è vera.
+- **Il riquadro delle discipline** è una `.card` come le altre; **la nota della beta** resta piatta, come un avviso, e il
+  perché è nel commento del foglio di stile.
+- **Le prove del foglio di stile e dello script** (C1-C4, J1-J3): le catene dei bottoni dell'ingresso con lo spessore di
+  oggi su `main`, la cascata della tessera da 64, la guardia su tutte le regole del taglio, le scansioni dello script
+  strette al gestore. Nel browser (360 e 390, con e senza script, una sola registrazione su un database usa e getta):
+  nessuno scorrimento orizzontale, tutti i bersagli a 44 o più, ognuna delle quattro uscite della fine chiude.
+
+**Non fatto**: il `summary` «Tavolozza dei colori» della barra senza script è 34×44 - è di tutta l'app, non del taglio
+(DA-FARE §23).
+
 ## 2026-09-27 (7) — I bottoni sono metallo bombato con il bordo tagliato e sei pixel, i riquadri tessere di mosaico piatte da quattro
 
 **Da dove viene.** Luca, 27/09: *«Nuova regola: tutti i bottoni cliccabili devono avere effetto
@@ -26238,7 +26491,429 @@ Il codice non cambia: cambiano i commenti che le dicevano provvisorie (`app.js`,
 **Non fatto**: un'icona diversa per ogni festa dentro il disco (manubrio, corona, calendario, bandiera). Oggi le
 distingue solo la frase; è un ritocco piccolo, da decidere.
 
-## 2026-10-03 (5) — «Due carote» non si registrava: una stima senza descrizione spezzava il controllo
+## 2026-10-03 (5) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
+
+Luca, 03/10, dopo il giro 10 dello scan: *«Account in attesa riconoscibili, è che problema c'è?»*, *«Come fa il tempo ad
+essere uguale»*, poi *«Ok fai cambia ordine e pusha»* e *«Tutto»* per gli altri lotti.
+
+**Cosa non andava** (S-248). Una password sbagliata rispondeva sempre «credenziali sbagliate», ma in ~0,30 s per un
+indirizzo che non c'è o un account attivo e in ~0,59 s per uno in attesa o sospeso: quattro tentativi dicevano chi si
+era iscritto a un'app di dati sanitari, la stessa domanda che la registrazione tiene chiusa (S-026). La causa: Spring
+guarda lo stato dell'account prima della password, quindi «in attesa» e «sospeso» da soli avrebbero detto a chiunque
+che l'indirizzo esiste; per questo il gestore degli accessi falliti rifaceva il BCrypt prima di mostrarli, e quel
+secondo BCrypt (~0,3 s, lento di proposito) era la differenza. Era nato con il taglio 10 (D3, il sospeso che legge che è
+sospeso) e non è mai arrivato in produzione.
+
+**Cosa fa adesso.** Il fornitore dell'accesso è nostro (`SecurityConfig.passwordFirst`): niente prima della password,
+lo stato dopo (`AccountStatusUserDetailsChecker`). Password sbagliata: «credenziali sbagliate» per tutti, con un BCrypt
+(per un indirizzo che non c'è Spring ne fa uno su una password finta). Password giusta su un account non attivo: «in
+attesa» o «sospeso», come prima. Il gestore legge lo stato dall'eccezione e non controlla niente. L'aggiornamento degli
+hash al primo accesso (`UserDetailsPasswordService`) è passato a mano al fornitore, perché dichiararlo spegne quello che
+Spring costruiva dai bean.
+
+**La prova conta, non cronometra**: `TheSignInChecksThePasswordOnceTest` conta le chiamate a `matches` sulla catena vera
+(il servizio degli utenti finto, il fornitore della produzione, il gestore): una per ogni stato, con la password giusta e
+con quella sbagliata. Vista rossa sul codice di prima (2 per in attesa e sospeso). Il tempo dipende dalla macchina, il
+numero di BCrypt no, ed è lui che fa il tempo. `RegistrationIT` passa dal contesto vero con gli stessi esiti.
+Dichiarare il fornitore fa scrivere a Spring un WARN a ogni avvio («UserDetailsService beans will not be used…»): vero
+e voluto, quindi spento in `application.properties` (al livello ERROR), perché su Railway un avviso atteso a ogni
+avvio copre quelli veri (lo stesso motivo di S-242, lotto 3).
+
+## 2026-10-03 (6) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
+
+Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*. Il lotto 3 sono sette voci basse, tutte della stessa famiglia: una
+cosa che va storta - per colpa di chi manda la richiesta, del posto dove Tomcat appoggia i file, o di un fornitore lento -
+deve dire cosa è successo a chi guarda, e non diventare un 500, una riga `ERROR` o una connessione del database tenuta
+ferma.
+
+### Le foto troppo grandi: lo spool ha 61 MB, la richiesta ne accettava 64 (S-241)
+
+**Cosa non andava.** Tomcat appoggia ogni caricamento su `/dev/shm` (S-117, perché le foto non tocchino il disco), e la
+riga d'avvio di produzione del 02/10 diceva *«61 MB free: two uploads of the largest size (64 MB) fill it»*. Due cose
+false in una: con `max-request-size=64MB` non ci stava nemmeno **una** richiesta fra 61 e 64 MB; e lo spool pieno
+(`No space left on device`) arriva come `MultipartException`, di cui il gestore delle pagine prendeva solo la sottoclasse
+dei limiti: il resto era un 500, la traccia intera nel registro, la pagina «Qualcosa è andato storto» e le foto perse.
+
+**Cosa fa adesso.** `max-request-size=48MB`: sotto i 61 MB, con 13 MB per una seconda richiesta nello stesso istante.
+Il tetto delle foto che l'applicazione conta (`PhotoLimits.maxBytesPerRequest`) scende da sei a quattro foto da 10 MiB,
+40 MiB, così resta sotto quello del servlet e l'atleta legge la frase dell'applicazione e non quella del container; sei
+pagine di una scheda alimentare e dieci di una programmazione ci stanno ancora se pesano in media meno di 6,6 e 4 MB
+(screenshot e foto del telefono). `max-file-size` resta 25 MB: sopra i 10 MiB di una foto, perché quella più pesante
+riceva il «troppo grande» di `PhotoIntake`. Il gestore (`GlobalMvcExceptionHandler.handleUpload`) prende ogni
+`MultipartException`: il limite e lo spool pieno rispondono **413** con una pagina sua, `error/413`, *«Foto troppo
+grandi - Insieme sono più di quanto riceviamo in una volta. Riprova con meno foto, o più leggere.»*, senza il numero come
+il 500; lo spool pieno scrive un WARN con la classe della causa e `UPLOAD_TMP_DIR`, perché chi gestisce lo distingua da
+un rifiuto per misura; una `MultipartException` senza causa (una richiesta che non è multipart dove serve un file) è un
+400. Il WARN d'avvio confronta lo spazio con **una** richiesta.
+
+**Le prove.** `AFullSpoolIsNotAFiveHundredTest` passa dalla strada vera di Spring - una richiesta multipart la cui lettura
+delle parti lancia l'`IOException` dello spool pieno - e chiede 413, la vista `error/413` e nessun ERROR; vista rossa
+sul codice di prima (500, e 500 anche per la richiesta non multipart). `PhotosDoNotTouchTheDiskTest` giudica lo spool su
+una richiesta (rossa con il giudizio su due) e legge `application.properties`: la richiesta più grande sta nei 61 MB
+letti, il file sotto la richiesta, le foto sotto il servlet (rossa con 64 MB o con il giudizio di prima).
+
+**Cosa non si fa.** Il ridimensionamento nel browser prima dell'invio (chiuderebbe anche S-048/S-140 alla radice) resta
+fuori: è una funzione, non una correzione. E la carta del pasto e la chat mandano con htmx, che su un 413 non scambia
+niente: il modulo resta com'era (la chat rimette la domanda nella casella), come prima con il 500, ma senza la frase.
+
+### Errori di chi manda la richiesta che erano ancora 500 (S-258)
+
+**Cosa non andava.** Famiglia di S-016 e S-110: sette richieste, sette 500 con la traccia ERROR. Un indice di lista oltre
+255 in un modulo con le liste - `goals[300].goal` e `disciplines[300].sport` su `/goals`, `/welcome/goals`,
+`/welcome/sports`, `exercises[300].name` ed `exercises[0].sets[5000].reps` su `/plans/new` e `/plans/{id}/save` - fa
+lanciare al binder di Spring `InvalidPropertyException` (il tetto con cui fa crescere una lista è 256), fuori da ogni
+`BindingResult`. E `GET /api/activities/zzz/telemetry`: un id che non è un UUID, che il gestore delle pagine chiama già
+404 e quello dell'API lasciava al generico.
+
+**Cosa fa adesso.** `InvalidPropertyException` fra i 400 del gestore delle pagine (`handleBadRequest`),
+`TypeMismatchException` fra i 400 di quello dell'API (`handleUnreadable`: all'API un 400, perché chi chiama sappia che la
+richiesta era malformata). Riga a info con la classe, nessuna traccia.
+
+**La prova.** `AClientMistakeIsNotOurErrorTest`, con i moduli veri (`GoalsForm`, `PlanSaveForm`) e una prova per ogni
+forma, più nessuna riga ERROR nel registro dei due gestori; vista rossa sul codice di prima (cinque casi a 500).
+
+### La scheda cancellata altrove non mette la libreria dentro al costruttore (S-257)
+
+**Cosa non andava.** Il costruttore della scheda aperto, la stessa scheda cancellata dalla libreria in un'altra scheda
+del browser (o dal telefono), poi «+ Aggiungi esercizio»: `TrainingPlanController.answer` rispondeva `redirect:/plans`
+anche a una richiesta htmx, l'XHR lo seguiva e la libreria intera - testata, avvisi, barra, script - prendeva il posto di
+`#plan-builder` (nello scan, in Chromium: due `<main>`, sette barre). È la regola di `src/main/resources/templates/CLAUDE.md` del 26/09,
+violata da un ramo il cui commento diceva proprio «chiedi al browser la libreria».
+
+**Cosa fa adesso.** Sul ramo htmx, una scheda che non c'è più risponde `HX-Redirect: /plans` con un 204, come
+`WorkoutSessionController.gone`; i cinque comandi che passano da `answer` (salva, «+ esercizio», togli esercizio, «+»
+serie, togli serie) ricevono la risposta per scriverci l'intestazione. Senza script resta il redirect.
+
+**La prova.** `APlanGoneElsewhereIsNotAPageInsideAPageTest`, MockMvc con `HX-Request` sui cinque indirizzi: 204 e
+`HX-Redirect`; vista rossa sul codice di prima (302 su tutti e cinque).
+
+**Cosa non si fa.** La variante minore dello scan (PLAUSIBILE): chiudendo il foglio di modifica, `app.js` (`scarta()`)
+rilegge la pagina della scheda con `select: '#plan-builder'`, e su una scheda sparita il `GET` risponde `302 /plans` - il
+costruttore sparisce senza una parola, senza pagina dentro la pagina. Non è un ramo di `answer`, e resta com'è.
+
+### Le opzioni della JVM nell'`ENTRYPOINT`: il pannello degli errori di Railway mostra solo errori (S-242)
+
+**Cosa non andava.** Con `ENV JAVA_TOOL_OPTIONS=…` nel `Dockerfile` la JVM scrive a ogni avvio *«Picked up
+JAVA_TOOL_OPTIONS: …»* su stderr, e Railway segna stderr come `error`: dal 26/09 al 02/10, 81 righe ERROR, una per avvio,
+contro sei vere (Strava). Con una decina di deploy al giorno il filtro degli errori era rumore, e un errore vero ci
+affogava.
+
+**Cosa fa adesso.** Le sei opzioni stanno nell'`ENTRYPOINT` in forma exec, **identiche e nello stesso ordine**
+(`-Xmx1536m -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=25
+-XX:+ExitOnOutOfMemoryError`, poi `JarLauncher`). Non `JDK_JAVA_OPTIONS`, che stampa anche lui. **Cambia come parte la
+produzione**, quindi prima di spostarle: nessuna delle 18 variabili del servizio `Hybrx` su Railway è `JAVA_*`, il
+servizio non ha un comando d'avvio suo che sostituirebbe l'`ENTRYPOINT` (letti il 03/10), e nessuna prova, la CI o
+`OPERAZIONI.md` dipendevano dalla variabile se non per nominarla (corretto). Le stesse opzioni date a `java -version`
+con `-XX:+PrintFlagsFinal` risultano tutte `{command line}`, heap 1536 MiB, e nessuna riga «Picked up».
+
+**La prova.** `TheJvmOptionsAreOnTheCommandLineTest`, accanto a `TheImagesArePinnedByDigestTest`: l'`ENTRYPOINT` è
+`java`, le sei opzioni esattamente, `JarLauncher`; nessuna istruzione con `JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS` o
+`_JAVA_OPTIONS`. Vista rossa sul `Dockerfile` di prima (le due prove).
+
+**Cosa non si fa.** L'immagine non l'ho costruita qui (le immagini di base non sono in cache e la costruzione le
+scaricherebbe): la prova del primo deploy è la riga d'avvio senza «Picked up» e la memoria che resta sotto 1,5 GB di
+heap, da guardare nel registro di Railway.
+
+### Una risposta del modello che non è JSON non lascia una parola nel log (S-250)
+
+**Cosa non andava.** Quando il modello risponde in prosa, o la risposta arriva tagliata, sette superfici scrivevano
+`e.toString()` dell'eccezione di Jackson: la sorgente è già oscurata, ma il messaggio cita il gettone che non legge -
+`{"kcal": diabete-tipo-2}` dà *«Unrecognized token 'diabete'»*, *«Pressione alta, prende il Ramipril…»* dà
+*«Unrecognized token 'Pressione'»*. Una parola, ma della salute dell'atleta, in un registro che non è il posto dei suoi
+dati.
+
+**Cosa fa adesso.** Nel log la superficie (la frase la dice) e la classe dell'eccezione, mai il testo: la scansione
+della programmazione, la proposta della settimana, la scheda della palestra, la stima del pasto, la scheda alimentare
+(letta dal modello e riletta dal database, due punti), il lettore degli obiettivi, e la lettura delle foto (a `debug`,
+spento in produzione, ma la stessa forma). Nove righe.
+
+**Le prove.** `AModelReplyIsNeverQuotedInTheLogTest`: con un `ListAppender` su `DietPlanJson`, le due risposte dello
+scan lasciano «Diet plan reply … JsonParseException» e nessuna delle parole; e una prova di struttura che guarda ogni
+`catch` il cui `try` legge con Jackson (`readTree`, `readValue`, `treeToValue`, `convertValue`) e rifiuta `toString`,
+`getMessage`, `getOriginalMessage`, `valueOf` o l'eccezione passata al logger - con la prova del suo pattern accanto, e
+l'elenco dei file dello scan che deve vedere. Viste rosse tutte e due sul codice di prima (le nove righe).
+
+**Cosa non si fa.** I `catch` larghi intorno a una chiamata intera al modello (`… failed for user {}: {}`) scrivono
+ancora `e.toString()`: lì l'eccezione è del fornitore o del client, non una lettura della risposta, e la regola della
+prova non li tocca.
+
+### Il collegamento a Strava non tiene una connessione del database mentre aspetta Strava (S-245)
+
+**Cosa non andava.** `StravaSyncService.connect` era `@Transactional`: il ritorno dal consenso di Strava apriva la
+transazione - e la connessione del pool si prende all'inizio - poi faceva lo scambio del codice via HTTP (fino a 3 s di
+connessione e 10 di lettura), poi scriveva una riga. Con Strava lento ogni atleta che si collega teneva uno dei dieci
+posti del pool fino a ~13 s; dieci insieme, e ogni altra pagina aspettava i 3 s di `connection-timeout` e andava in
+500. È la forma di S-038 (*quello che sta fuori dal database viene fuori dalla transazione*), rimasta qui da prima del
+registro. Lo scan l'aveva solo letta: il connettore accetta solo l'host di Strava, e da qui non si riproduce.
+
+**Cosa fa adesso.** `connect` non è più `@Transactional`: lo scambio avviene senza transazione, e la scrittura - un
+`INSERT … ON CONFLICT` solo, in `StravaConnectionRepository.save` - si porta la sua.
+
+**La prova.** `TheStravaHandshakeHoldsNoConnectionTest`: il servizio passa da un proxy con l'intercettore vero delle
+annotazioni di Spring e un gestore delle transazioni che non tocca niente, il client finto guarda
+`TransactionSynchronizationManager.isActualTransactionActive()` mentre «chiama Strava»; e il banco si prova sul suo
+contrario (un metodo `@Transactional` la vede). Vista rossa con l'annotazione (`[true]`).
+
+### La prova delle query della home guarda la home di chi si allena da un anno (S-247)
+
+**Cosa non andava.** `TheHomeCountsItsQueriesIT` contava le istruzioni della home (soglia 44 alla seconda apertura) su
+un'atleta con cinque corse e nient'altro: niente schede, sedute in palestra, programma, pasti, note, gare o infortuni.
+La home non entrava in quei rami, e una regressione «una query per riga» lì dentro non l'avrebbe fatta diventare rossa.
+Lo scan, con un anno di dati per mille atlete e `auto_explain`, ne contava 66 alla prima apertura e 54 alla seconda.
+
+**Cosa fa adesso.** L'atleta della prova ha un anno di dati, nella forma del seme dello scan: un'attività al giorno,
+quattro schede da sei esercizi e quattro serie, una seduta in palestra per ogni attività di forza e una aperta, un
+programma attivo con una seduta pianificata al giorno (l'anno passato e due mesi avanti), tre pasti al giorno,
+check-up, pesate, passi e sonno, trenta note, dieci gare passate e future, dieci record, un infortunio aperto, gli
+obiettivi delle settimane, due conversazioni. Misura: **first=64, second=51** (sull'atleta vuota erano 54 e 43). La
+soglia sale a **51**, sulla seconda apertura come prima.
+
+**Perché la soglia e non una correzione.** I sette in più sono i rami che l'atleta vuota non apriva, non righe: con il
+doppio di schede, esercizi, note e gare il numero resta 51 (provato), quindi nessuna lettura cresce con i dati - la
+regola di `repository/CLAUDE.md` è rispettata. La prova era rossa sulla soglia vecchia con l'atleta nuova (50 > 44).
+Resta una cosa vista e non toccata: la settimana del programma (`planned_sessions … planned_on between ? and ?`) si
+legge sei volte per resa, e `users` sei; è un costo fisso per pagina, la stessa forma che S-042 ha già sfoltito, non
+una query per riga.
+
+## 2026-10-03 (7) — Giro 10 dello scan, lotto 4: su iPhone il ponte che si apre è il nostro
+
+Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*.
+
+**Cosa non andava** (S-035 lato iOS e S-124, riaperte). Il 24/09 (lotto 5 del giro 2) `prepare.mjs` aveva aggiunto
+`HybrxBridgeViewController`, che registra due plugin muti al posto di `CapacitorCookies` e `CapacitorHttp` ed esclude
+dal backup `Library/WebKit` e `Library/Cookies`, e aveva puntato a lui lo storyboard. Ma il modello iOS di Capacitor
+8.5.2 dichiara la scena in `Info.plist`, e il suo `SceneDelegate.swift` in `scene(_:willConnectTo:)` costruisce una
+finestra nuova con `CAPBridgeViewController()`, che prende il posto di quella dello storyboard. Sull'iPhone il ponte
+era quello di serie: i due plugin di core restavano chiamabili da uno script dell'origine, e la sessione - remember-me
+compreso - finiva nel backup. La prova guardava lo storyboard e `AppDelegate.swift`, non chi crea il controller
+radice, ed era verde.
+
+**Cosa fa adesso.** `prepare.mjs` sostituisce nel `SceneDelegate.swift` generato `CAPBridgeViewController()` con
+`HybrxBridgeViewController()`, e lo storyboard resta puntato al nostro: tutti e due i posti che possono creare il
+controller radice nominano il nostro. Scelta questa forma, e non togliere la finestra costruita a mano lasciando lo
+storyboard, perché:
+- la riga che vince è quella, ed è sostituita come testo: se un aggiornamento di Capacitor la riscrive, `replace` ferma
+  la preparazione con «Native template changed» invece di lasciar rientrare il controller di serie;
+- togliere la finestra a mano voleva dire riscrivere la logica del modello (l'ordine con il `SceneDelegateProxy`) e
+  scommettere sullo storyboard, cioè sulla strada da cui Capacitor 8 si è allontanato;
+- lo storyboard puntato al nostro costa niente (UIKit ne crea l'istanza e la scarta prima di caricarne la vista: in
+  `CAPBridgeViewController` il ponte nasce in `loadView`), e copre un modello futuro che torni a lui.
+
+**La prova** (`native-projects.test.mjs`, «il controller radice su iOS è HybrxBridgeViewController, chiunque lo crei»)
+legge la catena intera: il delegato di scena dichiarato in `Info.plist`, che cosa mette lui come radice, e che nessun
+file Swift del progetto costruisca `CAPBridgeViewController(` o assegni un'altra radice. Vista rossa sul progetto
+generato dal `prepare.mjs` di prima («il SceneDelegate mette come radice il controller nostro»), verde rigenerato da
+capo; `npm test` 38/38 con Android e iOS generati, nessuna saltata; `npm audit` pulito. Nel workflow mobile gira sul
+runner macOS prima della build, quindi un modello nuovo è rosso lì.
+
+**Non fatto, e perché.** Niente Xcode qui: lo Swift non è compilato, e nessun iPhone l'ha aperto. `OPERAZIONI.md` §9bis
+ha il passo da fare sul primo `.ipa` dopo questo (con un Mac la gerarchia delle viste e `isExcludedFromBackup`; senza,
+un backup locale in cui `Library/Cookies` dell'app non deve esserci). E la frase vera su cosa c'è nei telefoni: lo
+scan aveva riletto S-030, S-031, S-033 come corrette, ed è vero nei sorgenti, ma le sole release su GitHub sono ancora
+`android-debug` e `ios-unsigned` del 21/09 (`b8775c8`) e il workflow non è più partito da `main`; `OPERAZIONI.md` e
+`APP-MOBILE.md` dicevano «the pilot APK is a signed release build», come se lo fosse già. Pubblicare non è di questo
+lotto: lo decide Luca, dopo i segreti della firma (§6.3bis, riga S-030).
+
+## 2026-10-03 (8) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
+
+Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*. Due voci dello stesso difetto - una sessione aperta dove non
+serviva - e la seconda con un effetto che l'atleta vede.
+
+**Cosa non andava.** *S-238*: un `POST` senza cookie apriva una sessione, due volte. Il deposito dei gettoni di Spring
+salva in una sessione nuova il gettone che genera quando la richiesta non ne ha uno, anche se lo genera solo per
+scoprire che il `POST` non lo porta; poi `StaleVisit` ne apriva una per rimandare a `/login?expired`. Cinquemila
+`POST` senza cookie erano 5663 sessioni in memoria per mezz'ora, e il limitatore dell'accesso non le vedeva: il
+gettone rifiuta prima. E quando il `POST` arrivava **da un altro sito** - una pagina che invia da sola un modulo a
+Hybrx - il cookie `SameSite=Lax` dell'atleta non partiva, la risposta scriveva `Set-Cookie: JSESSIONID=<nuovo>`, il
+browser sostituiva il suo, e chi non aveva «Mantieni l'accesso» si ritrovava fuori: visto in Chromium da due revisori,
+e rivisto qui prima della correzione (`/dashboard`, `/register`, `/login`, `/logout`: quattro su quattro, cookie
+cambiato e `/dashboard` dopo → `/login`). *S-202, riaperta*: il conto per rete del 24/09 guardava i `GET` di `/login`
+e `/register`, ma ogni pagina che disegna il telaio scrive il gettone, e scriverlo apriva una sessione: `HEAD /login`,
+`HEAD /register`, `/login/throttled` e le pagine d'errore ne aprivano una per richiesta, fuori dal conto (~0,7 KB
+l'una). Misurato prima, cinquanta richieste per tipo: +50 sessioni per ognuno dei quindici tipi, compresi un
+`GET /dashboard` con un cookie inventato e una risorsa che non c'è.
+
+**Cosa fa adesso.** Chi non è entrato apre una sessione in due punti, e solo lì:
+- il `GET` di `/login` o `/register`, per il gettone del modulo, contato per rete (trenta al minuto, poi 429 senza
+  sessione). `FormTokens` è il deposito: tiene il gettone in sessione come prima (deciso il 24/09), ma ne apre una
+  nuova solo se `LoginThrottleFilter.isAFirstVisitToAPublicForm` dice sì - lo stesso predicato che conta, quindi le
+  pagine che aprono e quelle contate non si possono separare. Altrove il gettone si disegna e non si tiene: nessuna
+  di quelle pagine ha un modulo che uno sconosciuto possa mandare (`/login/throttled` ci arriva con l'inoltro di un
+  accesso che il gettone l'ha passato, quindi con la sua sessione);
+- la registrazione scaduta mandata dalla pagina nostra, che torna con i suoi valori: il flash sta in una sessione.
+
+Tutte le altre risposte di `StaleVisit` cancellano il cookie morto, se è arrivato, invece di sostituirlo con una
+sessione nuova (era già così per le pagine pubbliche dal 02/10, F2): la richiesta dopo arriva senza cookie, nessun
+giro, e il modulo di accesso apre la sua quando lo disegna. Un `POST` che il cookie non l'ha portato non riceve
+nemmeno quello: un `Max-Age=0` scritto a lui cancellerebbe il cookie che il browser tiene e non ha mandato. **E un
+modulo da un altro sito** - `Sec-Fetch-Site: cross-site` o `same-site`, oppure, da un browser che non lo manda, un
+`Origin` che non è `app.public-base-url` - è la pagina 403 dov'è, senza sessione e senza cookie: l'atleta resta
+dentro, e il bottone della pagina la riporta alla sua. Solo per un modulo: un collegamento da un altro sito è un
+`GET`, e dopo un rilascio deve arrivare alla pagina.
+
+**Quello che il taglio 10 aveva costruito regge**, rivisto in Chromium sulla copia corretta: la registrazione scaduta
+(senza cookie e con un cookie morto) torna a `/register?scaduta` con nome e indirizzo e «Il modulo è scaduto»; un
+cookie morto su `/dashboard` va a `/login?expired` e da lì si entra; l'accesso con il modulo scaduto va a
+`/login?expired` e al secondo tentativo entra; htmx con la sessione morta riceve `HX-Redirect`; il sesto tentativo
+sbagliato è il 429 con la pagina di accesso; uscire va a `/?loggedOut`. Il flash con il tetto (`BoundedFlashMaps`) e
+la registrazione da un'altra origine che non tiene i valori restano provati in `WebSecurityIT`. Dopo, la stessa
+misura: +0 sessioni sugli altri quindici tipi, +29 sui `GET /login` (il conto, che al trentesimo risponde 429).
+
+**Le prove**, viste rosse sul codice di prima (togliendo `StaleVisit` e il cablaggio di `FormTokens`) e anche con
+`StaleVisit` corretta e `FormTokens` scollegato: `ASessionOpensOnlyWhereItIsCountedIT` sulla catena vera - un `POST`
+rifiutato senza cookie non apre sessione; un `POST` da un altro sito (anche con il solo `Origin`) è un 403 senza
+sessione né cookie; un cookie morto su una pagina protetta si cancella; `HEAD`, `/login/throttled`, gli errori e una
+risorsa mancante, tre giri ciascuno, zero sessioni, e il `GET /login` sì. Poi `AStaleVisitAnswersByItsRulesTest`
+(le regole sull'oggetto: le quattro intestazioni straniere, il link che passa, il cookie che si cancella solo se è
+arrivato) e `ThePublicFormsDoNotOpenASessionPerVisitTest` (il deposito: solo la visita contata apre).
+
+**Una prova in un contesto suo, e perché.** Scritte dentro `WebSecurityIT` queste prove erano verdi da sole e rosse
+con le altre: il `csrf()` di spring-security-test, alla prima richiesta che lo usa, sostituisce il deposito del filtro
+vero con il suo, costruito su quello di Spring, e il contesto in cache se lo tiene. Una prova sul deposito sta quindi
+in un contesto con una proprietà sua e senza `csrf()`; la regola è in `src/test/CLAUDE.md`.
+
+**Cosa non si fa.** Il testo della pagina 403 resta quello che c'è («Questa pagina non è tua… ricaricala e
+riprova»): per un modulo mandato da un altro sito è approssimativo ma non falso, e una frase sua sarebbe una chiave in
+più per un caso che l'atleta non ha cercato. Nessun limite per rete sulle risposte che non aprono più niente: non
+c'è più niente da contare. E dopo un rilascio chi non ha «Mantieni l'accesso» arriva al modulo di accesso passando
+dal conto per rete (prima la sessione gliela apriva `StaleVisit`, fuori conto): trenta al minuto da una rete sola,
+scritto in `OPERAZIONI.md` §7 come il numero da ricordare se una palestra vedesse un 429.
+
+## 2026-10-03 (9) — Giro 10 dello scan, la potatura: il grafico dei volumi, il tema chiaro, il CSS senza markup, il Java senza chiamanti e una colonna
+
+Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*. Il codice morto del giro (S-259…S-269), tolto in lotti suoi, un
+commit per lotto, ognuno sottrattivo e provato con la suite intera compilata da pulito.
+
+**Il grafico dei volumi settimanali (S-259).** La carta l'ha tolta dalla home `e1b753f5` il 28/09, ma solo dal
+template: ogni apertura della home eseguiva ancora `recentSessionDistances` - una CTE con `GROUP BY` sulle attività
+di novanta giorni e una seconda lettura - per l'attributo `sessionVolumes` che nessuna pagina disegnava, insieme a un
+`trainedKcal` doppione di `energy.trainedKcal()`. Tolti la query, il metodo del servizio, i due attributi, le classi
+delle altezze del grafico (`volumeChartWeeks`, le due linee del bersaglio) e 190 righe di foglio di stile
+(`.volume-bars/-week/-bar/-target/-fill/…`, `.session-bars`, anche dagli elenchi condivisi). Con loro se ne vanno
+le prove che sorvegliavano solo il grafico, e lo dico: `TargetLineTest`, `ASessionBarCarriesTheAthletesDayTest`
+(S-165, il giorno dell'atleta sulla barra per seduta: la barra non c'è più), `DisciplineBarsTest.aSplitChartIsShorter`,
+`DashboardShapeTest.theDisciplineIconsLineUpWithTheirBars` e la voce `volume-value` di `FigureStyleTest`. **Una
+garanzia vera era appoggiata al grafico, ed è spostata**: che le altezze `line-N` esistano come classi (la CSP non
+lascia passare `style="height: …"`) la chiedeva `TargetLineTest`, e i sette giorni le usano; ora la chiede
+`SevenDaysTest.barsAreScaledToTheBusiestDay`. La trappola di `.day-fill, .volume-fill { transform-origin }`:
+togliere il secondo selettore lascia due regole `.day-fill` e `StylesheetClashTest` va rossa, quindi la
+dichiarazione è entrata nella regola `.day-fill` che c'era - l'unica riga di foglio aggiunta. Restano vivi la
+legenda (`.volume-legend`, `.volume-swatch`, `.vol-c*`), le altezze `line-*` dei sette giorni e le larghezze
+`bar-*` delle zone cardiache. I commenti che descrivevano il grafico al presente (la home, `DashboardSummary`,
+`DashboardService`, il foglio) sono veri o tolti.
+
+**Il tema chiaro (S-260, DA-FARE §24).** Dal 29/09 nessuna tavolozza lo accende - le cinque `Accent` sono scure, e
+il tema segue la tavolozza - ma il meccanismo c'era tutto: circa 245 righe di `[data-theme="light"]` e il blocco
+`prefers-color-scheme: light` in `app.css`, `Theme.LIGHT`, `Theme.fromIdOrDefault` e `UserAccount.getPreferredTheme`
+senza chiamanti, il parametro `theme` che `/appearance` accettava e ignorava, il ramo di `app.js` che copiava un
+`data-theme` sempre «dark», i due rami di `app-install` (e con loro il parametro del frammento `appHead`), e
+quattordici prove in sette classi che misuravano un tema che nessuno vedeva. Tolto tutto; delle prove resta la
+metà «scuro», e i cicli «per tutti e due i temi» delle prove di stile sono diventati uno. **Una garanzia vera era
+appoggiata al chiaro, ed è spostata**: `TheAllowanceWindowSurvivesAConcurrentSaveIT` (S-101) usava un cambio di tema
+come «l'altro salvataggio» che non deve chiudere la finestra delle 25 domande; con il tema sempre scuro quel
+salvataggio non scrive niente e la prova sarebbe stata vuota. Ora cambia la tavolozza, è verde, ed è stata vista
+rossa togliendo `@DynamicUpdate` e `updatable = false` da `ai_allowance_from`. **E una cosa che la sottrazione
+avrebbe rotto**: il cookie dell'aspetto di prima del 29/09 può portare ancora la metà «light» (dura un anno), e
+senza `LIGHT` la lettura lo scartava intero, tavolozza compresa. Ora la metà del tema non si legge più nemmeno per
+validarla (`LookCookie.read`); `ThePaletteChosenBeforeSigningUpIsKeptTest` lo chiede, vista rossa prima della
+correzione. Fra i commenti, quelli che descrivevano il chiaro al presente sono veri o tolti (l'intestazione dei
+gettoni, le quattro tavolozze «due scure e due chiare», la vetrina con la casella del chiaro, `Theme`,
+`ContrastTest`, il layout, `app-install`).
+
+*Non fatto, e perché*: la colonna `users.preferred_theme` resta, scritta sempre «dark»: si toglie in due rilasci,
+come V113/V114, e la voce è in `docs/lavoro/DA-FARE.md` §24. L'asse «tema» intero (`AthleteProfile.preferredTheme`,
+`Accent.theme()`, la metà «tema» del cookie, `data-theme`) è una costante, ma toglierlo è una riscrittura e non una
+potatura. Le tre regole con `:root:not([data-theme="light"])` restano come sono: quella clausola è sempre vera, ma è
+anche la loro specificità (0-3-0), e una delle tre la batte apposta un'altra regola più in giù. I commenti storici
+che raccontano perché una regola usa l'accento da leggere («con volt nel chiaro era bianco su bianco») restano:
+dicono da dove viene la regola, non che il chiaro c'è.
+
+**Il foglio di stile senza markup (S-261, S-262).** Sei gruppi di regole il cui markup se n'è andato con il
+ridisegno: `.card-fold-bare` (29/09), `.menu-group-inner` (27/09), `.load-block`/`.load-heading` (28/09, anche dal
+gruppo di `.explain > summary`), `.planned-when` e `.planned-plan` (26 e 30/09), e `.flag`, le bandiere della lingua,
+dal giro 1. Cercati anche come prefissi costruiti a runtime: nessuno. E tredici regole `[hidden]` per classe - otto in
+`app.css`, tre delle quali nate il 30/09, e cinque in `health-sync.css` - che `[hidden] { display: none !important; }`
+in cima ad `app.css` rendeva inutili, il contrario di quello che dice `src/main/resources/static/CLAUDE.md` (la frase lì ora dice che sono
+uscite). Tre prove le tenevano in vita: `SideMenuTest` e `TheRunCardHasItsPhotoTest` chiedevano due regole morte per
+nome, e l'asserzione è uscita con la regola; `TheRestStartsByItselfTest.hiddenBeatsTheDisplay` chiedeva
+`.rest-timer[hidden]` con un commento che diceva il contrario della regola della casa - **la garanzia è vera ed è
+spostata**: ora chiede la regola in cima al foglio, e diventa rossa se perde `!important`. E `.manual-field`, che
+aveva come sola regola il suo `[hidden]`, è fra i nomi senza regola per scelta di `TheHomeKeepsItsCheckUpDoorsTest`,
+con il perché: lo script lo trova da `data-manual-for`.
+
+*Non fatto, e perché*: `.lp-legal__todo` resta (S-139: è tenuta apposta, `PrivacyNoticeTest` la chiede).
+
+**Il Java senza chiamanti (S-263, S-264, S-265).** Tolti `BodyMeasureField.unreadableHeight` e
+`unreadableCircumference`, il costruttore a tre argomenti di `OnboardingService.StepState` (il suo javadoc diceva
+«quello che una prova può dire in una riga», e nessuna prova lo chiamava), `AgendaDay(day, sessions, recorded)`,
+`AthleteClock.startOfToday(AthleteProfile)` e l'attributo `plannedLastPage` dell'agenda, che nessun template ha mai
+letto. **Due garanzie erano appoggiate al morto, e sono spostate**: le due prove dell'ora legale di
+`AthleteClockTest` (la mezzanotte dell'atleta, anche a Santiago la domenica in cui la mezzanotte non c'è) ora
+chiedono `startOfToday(UUID)`, quello vivo, e il suo javadoc ha preso il perché del calcolo attraverso il fuso;
+«il pager sa quante sono le pagine» di `TheAgendaListIsPagedTest` chiedeva `plannedLastPage`, e ora chiede che
+l'ultima pagina non abbia la freccia avanti. Gli stub di `startOfToday(AthleteProfile)` in `TestClocks` e in
+`DailyEnergyServiceTest` sono usciti: nessuna prova cambia esito, e quella dell'inizio della giornata alimentare
+resta rossa se il servizio tornasse alla mezzanotte (il finto risponde null).
+
+Il ramo del plugin Haptics di `app.js` non poteva scattare: l'app nativa porta `@capacitor/app`, `@capacitor/browser`
+e `@hybrx/health` e nient'altro (`mobile/scripts/configure.mjs`). La vibrazione resta `navigator.vibrate` su Android e
+il tick dell'interruttore su iPhone; se un giorno il plugin entra nell'app, il ramo torna con lui. La pagina di prova
+della vibrazione (`haptic-test.html`, S-266) non è toccata: è una decisione di Luca.
+
+**La prova delle chiavi era generosa sui prefissi, ed è più stretta.** `UnusedMessageKeyTest` tiene viva ogni chiave
+sotto un prefisso unito con `+`, e il profilo scrive `'field.' + ${... ? 'waist' : (... ? 'neck' : 'hip')}`: così
+`field.bmi` e `field.measurements`, su nessuna pagina da tempo, restavano. Ora un prefisso unito a una scelta fra
+parole scritte vale solo per quelle parole; vista rossa con le due chiavi ancora nei pacchetti, verde dopo averle tolte
+da tutti e due.
+
+**Una colonna (S-267, in parte).** `workout_sessions.adoption_answered` (V45) diceva se la domanda di fine seduta
+«Li tieni nella scheda?» aveva avuto risposta; la domanda non c'è più dal 29/09 (V125), l'entità non la mappa da
+allora, e nessuna query - nemmeno in SQL nativo - né indice, vincolo o vista la nomina (cercato nelle migrazioni, nel
+codice, negli script e nel catalogo vero del giro 10). V125 l'aveva lasciata un rilascio, per il container vecchio
+durante il deploy; ora la toglie V127, provata applicando le 127 migrazioni su PostgreSQL. `OPERAZIONI.md` dice come
+controllare che V125 sia in produzione prima del deploy.
+
+*Non fatto, e perché*: `users.preferred_theme` aspetta due rilasci (sopra, e `docs/lavoro/DA-FARE.md` §24). Le
+colonne scritte e mai lette di S-139 - i totali di `diet_plans`, i token di `chat_messages`,
+`macro_cycles.target_time_seconds`, `users.intake_updated_at` - e `athlete_records.note` restano: sono decisioni di
+Luca, aperte dal 24/09, e cancellano dati che non si riprendono.
+
+**La seconda fase del volume (S-259).** Senza il grafico restavano i numeri che servivano solo alle sue altezze, e
+la sottrazione ha retto da pulito: `DashboardSummary.VolumeBasis` (il metro «82%» del grafico, con la mediana delle
+settimane) e il componente `volumeBasis` del riepilogo, `DashboardService.volumeBasis` (che rileggeva le discipline
+già lette), la scala con il bersaglio, `percentOfTarget`, e i componenti `percentOfMax`/`percentOfBasis` di
+`WeeklyVolumePoint` e `measuredByDistance`/`distanceKm`/`sessions`/`percentOfTarget`/`percentOfMax` di `DisciplineBar`,
+con `heightClass`, `hasEffort` e `hasTarget`. Il coach legge delle settimane l'etichetta, i chilometri e le sedute, e
+restano; la legenda legge di `DisciplineBar` lo sport e il colore, e restano. Cinque prove misuravano solo
+quell'aritmetica e sono uscite con lei (`DisciplineBarsTest`: l'altezza in classi, la percentuale senza obiettivo, i
+chilometri contro le sedute, la scala comune; `DashboardSummaryTest`: le altezze delle settimane); le altre hanno
+perso un argomento nel costruttore. Il riepilogo ha la stessa cache e una lettura in meno quando la cache è vuota.
+
+*Non fatto, e perché*: la query `weeklyVolumesBySport` resta. La legenda ne usa solo lo sport di ogni riga, e la
+griglia della query mette ogni disciplina in ogni settimana: si potrebbe sostituire con l'elenco delle discipline
+dichiarate, ordinato come lo ordina lei, ma è una riscrittura e non una potatura. Restano anche i suoi conteggi (metri,
+sedute, giorni: `TwoWalksOnADayAreOneDayOfTheTargetIT` prova ancora il conto dei giorni, che nessuno legge più), e
+`DashboardBox.VOLUME` con la frase del prompt dei pareri che descrive al modello «the weekly volume chart, one
+Monday-to-Sunday week per bar» (`DashboardCommentService`): il riquadro non c'è più, ma il valore è salvato in
+colonna e la frase è nel prompt, la cui impronta riscrive tutti i pareri. Sono nel rapporto del lotto, da decidere.
+
+**I membri che solo le prove chiamavano (S-268, i più netti).** `NextWorkout.hasSomethingLeft`, `WeekPace.isClosingShort`,
+`NoteAgeing.needsChecking` e `AccountStatus.fromId`: le prove li affiancavano a quello che il codice usa davvero
+(`isWeekMet`, `isLate`, `marker`, `fromIdOrPending`), e le loro asserzioni sono uscite con loro; quella che diceva che
+tre giorni dalla fine con due sedute da fare sono «settimana che chiude sotto» ora lo chiede al valore
+(`WeekPace.of(3, 1)` è `CLOSING_SHORT`).
+
+*Non fatto, e perché*: gli altri della voce restano. I costruttori di comodo (`DailyEnergy` a tre argomenti,
+`LastSessionCard` a quattro, i due di `WorkoutExerciseLogView`, `AthleteTimeFormat(ZoneId)`, `AthleteDiscipline` a tre,
+`AthleteIntakeForm` a quattro, `MealCorrectionForm(String)`, `WeekRearranger.Session` a sei, `AgendaDay(day, sessions)`)
+sono la scorciatoia di decine di prove, e toglierli vuol dire riscrivere quelle prove su una fixture: un lavoro suo, non
+una potatura. E quattro getter sono il solo modo in cui una prova vede una garanzia vera - la chiave di riuso dopo una
+correzione (`NutritionEntry.getDescriptionKey`), la scheda a cui appartengono le sedute (`PlannedSession.getMacroCycleId`),
+il carico alzato dal coach (`WorkoutExerciseLog.wasRaisedByCoach`), lo stato messo a mano (`UserAccount.setAccountStatus`):
+si tolgono quando la prova ha un'altra strada. `PlannedSession.getUpdatedAt`, `TrainingPlan.getUpdatedAt` e
+`SportType.selectable` (nominato dal javadoc di altri due metodi) non li ho guardati uno per uno: restano al giro dopo.
+
+## 2026-10-03 (10) — «Due carote» non si registrava: una stima senza descrizione spezzava il controllo
 
 **Prima.** Luca: *«"Una mela" va, "due carote" no, nei log compare "cannot invoke String.split because text is null"»*.
 Riprodotta in una prova, con lo stesso messaggio. Quando la risposta del modello non dava una descrizione, la stima
@@ -26261,7 +26936,7 @@ collegato, e la riga che lo direbbe è quella subito prima nel log di Railway, �
 JSON: …». Se era testo intorno al JSON, adesso si registra; se era `{"description":null}`, adesso dice «non riesco a
 leggerlo», e serve guardare il prompt.
 
-## 2026-10-03 (6) — La foto della corsa nuova, con il corridore più a destra
+## 2026-10-03 (11) — La foto della corsa nuova, con il corridore più a destra
 
 Luca, con una foto nuova sulla pista: *«Sostituisci l'immagine della corsa con questa senza ragazza e sposta soggetto
 leggermente a dx»*. La foto delle carte della corsa (la seduta e, dal 03/10, la gara) è quella. Ha lo stesso
@@ -26274,13 +26949,13 @@ e in quella della gara.
 l'impronta nel nome (`src/main/resources/static/CLAUDE.md`): con lo stesso nome i telefoni avrebbero tenuto la foto
 di prima.
 
-## 2026-10-03 (7) — Tre foto della corsa, una a caso per pagina
+## 2026-10-03 (12) — Tre foto della corsa, una a caso per pagina
 
 Luca, con due foto nuove (al porto, e controsole): *«Aggiungi queste foto alla categoria "corsa" col filtro uguale
 alle altre e rendi randomica la foto nella card, così che non appaia sempre la stessa»*.
 
 **Le foto.** `corsa-oggi-porto.webp` e `corsa-oggi-sole.webp`, con il trattamento di quella della pista (2026-10-03
-(6)): bianco e nero, scurite, il lato sinistro nel nero, il corridore intero al 70% della larghezza, 480×282, 5 KB.
+(11)): bianco e nero, scurite, il lato sinistro nel nero, il corridore intero al 70% della larghezza, 480×282, 5 KB.
 Quella controsole ha il soggetto al centro dello scatto: al 70% la foto non arrivava al bordo destro e restava una
 striscia nera, quindi lì la foto è allineata al bordo e il corridore sta un po' più a destra.
 
@@ -26294,7 +26969,7 @@ tutti i ventuno giorni della finestra, anche quelle nascoste, e il mazzo avanzav
 giorni nascosti prendono una foto a caso senza toccare il mazzo (`PhotoDeck.any`). `TheRunPhotoChangesTest`;
 provato sulla Home ricaricando cinque volte.
 
-## 2026-10-03 (8) — Le foto delle carte inquadrate per la parte destra, con una skill per le prossime
+## 2026-10-03 (13) — Le foto delle carte inquadrate per la parte destra, con una skill per le prossime
 
 Luca: *«Adatta sempre soggetti e inquadratura per farle stare bene nella parte dx delle card»*.
 
@@ -26322,7 +26997,7 @@ tolte. Viste in tutte e due le carte. **La skill `foto-carta`** è la procedura 
 versioni da 480 punti già ritagliate, e rifarle da quelle le sgranerebbe. Si rifanno con la skill quando arrivano gli
 originali.
 
-## 2026-10-03 (9) — Tre foto per l'OCR, pronte ma non ancora collegate
+## 2026-10-03 (14) — Tre foto per l'OCR, pronte ma non ancora collegate
 
 Luca ha mandato tre foto, *«Aggiungi queste alla categoria "OCR"»*: il muro, il sacco in spalla, la scala di gomme.
 Fatte con la skill `foto-carta` (`ocr-muro`, `ocr-sacco`, `ocr-scala`) e messe nel foglio di stile come la corsa: la
@@ -26342,7 +27017,7 @@ una gara. Collegarle è una decisione a parte. Viste in tutte e due le carte, a 
 sinistro della foto, quasi nel velo. Ora sta all'80%, al centro di quello che si vede, e cambia nome
 (`corsa-porto-centro`). A 360 il braccio sfiora la freccia: è il prezzo di questa foto. Le altre foto restano al 72%.
 
-## 2026-10-03 (10) — La foto entra nella carta con un'ellisse, e Hyrox ha tre foto
+## 2026-10-03 (15) — La foto entra nella carta con un'ellisse, e Hyrox ha tre foto
 
 Luca: *«Sfumatura meno netta e radiale tra foto e card»*.
 
@@ -26362,7 +27037,7 @@ perché non è ancora andato in produzione.
 della palla), e `PhotoDeck` lo sa. Restano pronte e non collegate, come l'OCR. Nella palla il viso sta più a sinistra
 del soggetto, dentro la sfumatura: il soggetto è viso e palla insieme, e la palla deve restare prima della freccia.
 
-## 2026-10-03 (11) — La foto delle carte cambia una volta al giorno
+## 2026-10-03 (16) — La foto delle carte cambia una volta al giorno
 
 Luca: *«La rotazione casuale delle card va a ogni giorno non a ogni apertura della home»*.
 
@@ -26380,7 +27055,7 @@ prendono la foto del giorno senza far avanzare il mazzo.
 «cambia ogni giorno» non sarebbe stato vero. `TheRunPhotoChangesTest` lo verifica: stessa foto a ogni apertura dello
 stesso giorno, un'altra il giorno dopo.
 
-## 2026-10-03 (12) — La sfumatura comincia nello stesso punto in tutte le carte
+## 2026-10-03 (17) — La sfumatura comincia nello stesso punto in tutte le carte
 
 Luca, con tre carte della gara una sotto l'altra e una riga rossa: *«La posizione delle sfumature deve essere
 standardizzata in tutte le card»*.
@@ -26391,10 +27066,10 @@ standardizzata in tutte le card»*.
   dal 15% al 30%.
 
 **Ora** la sfumatura dentro l'immagine è la stessa per tutte: nero fino al 30%, foto piena dal 60%. Sopra c'è la stessa
-ellisse del foglio di stile (sezione (10)), anche sulla carta delle schede (`#plan-card`), che aveva ancora le due
+ellisse del foglio di stile (sezione (15)), anche sulla carta delle schede (`#plan-card`), che aveva ancora le due
 sfumature dritte.
 - Lo script `foto-carta` ingrandisce quando lo scatto non arriva al 30%. Il porto è diventato un primo piano, con il
-  soggetto al 72% come le altre: l'80% della sezione (9) non serve più, perché la foto ora comincia dove comincia nelle
+  soggetto al 72% come le altre: l'80% della sezione (14) non serve più, perché la foto ora comincia dove comincia nelle
   altre.
 - Le sei foto senza originale hanno ricevuto la sfumatura standard sopra a quella che avevano (`--solo-sfumatura`).
   Hanno un nome nuovo (`*-carta.webp`) per via della cache; i file vecchi sono tolti. Il loro soggetto non è
@@ -26402,11 +27077,11 @@ sfumature dritte.
 
 Le foto non ancora andate in produzione hanno tenuto il nome.
 
-## 2026-10-03 (13) — Lo sfondo che manca si genera, e la sfumatura è più lunga e curva
+## 2026-10-03 (18) — Lo sfondo che manca si genera, e la sfumatura è più lunga e curva
 
 Luca: *«Se la foto non ha abbastanza background generalo te! Sfumatura più graduale e un po' curva»*.
 
-**Lo sfondo.** Con la sezione (12) lo script ingrandiva finché lo scatto arrivava al 30%, e il porto, verticale, era
+**Lo sfondo.** Con la sezione (17) lo script ingrandiva finché lo scatto arrivava al 30%, e il porto, verticale, era
 diventato un primo piano. Ora lo sfondo che manca si genera:
 - a sinistra, in alto, e sotto i piedi virtuali di un primo piano, lo script riflette il bordo dello scatto;
 - il riflesso è sfocato, sempre di più allontanandosi dallo scatto;
@@ -26427,7 +27102,7 @@ chiamata. Il riflesso sfocato, nel 30-75% già scuro, non si distingue.
 Le stesse regole valgono per tutte e quattordici le foto. Le sei senza originale sono rifatte dalla versione in
 produzione, così la sfumatura non si somma a quella del giro prima.
 
-## 2026-10-03 (14) — Titoli bianchi fra le carte della home
+## 2026-10-03 (19) — Titoli bianchi fra le carte della home
 
 Luca, con il mock del 22/09 («Allenamento di oggi», «Le tue statistiche») e tre righe rosse sulla home: *«Separa le card
 qua con testo bianco come in esempio "in programma" "alimentazione" "piano di allenamento"»*.
@@ -26450,7 +27125,7 @@ Le righe rosse non stavano tutte dove il titolo ha senso: una stava fra la carta
 Il titolo «Alimentazione» sta sopra il cibo intero.
 `TheHomeHasHeadingsBetweenItsCardsTest` rende la home e controlla i tre titoli, il loro ordine e l'occhiello tolto.
 
-## 2026-10-03 (15) — La foto si allarga a sinistra, e la sfumatura ha più strada
+## 2026-10-03 (20) — La foto si allarga a sinistra, e la sfumatura ha più strada
 
 Luca: *«Sfumatura card maggiore e dissolvenza graduale, è troppo netta, espanditi a sx piuttosto»*.
 

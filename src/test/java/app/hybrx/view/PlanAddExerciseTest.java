@@ -145,7 +145,7 @@ class PlanAddExerciseTest {
                 .as("chi l'ha creata dice quale aprire")
                 .contains("model.addAttribute(\"openExerciseId\", added)")
                 .as("e senza script il redirect ci atterra sopra")
-                .contains("answer(planId, added, null, htmx, model)");
+                .contains("answer(planId, added, null, htmx, model, response)");
         assertThat(markup)
                 .as("aperta solo quella, non tutte")
                 .contains("open=${openExerciseId != null and openExerciseId == exercise.id()}");

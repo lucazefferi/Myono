@@ -113,10 +113,11 @@ class TheAgendaListIsPagedTest {
         assertThat(shown(first)).containsExactlyElementsOf(rows.subList(0, 10));
         assertThat(first.getAttribute("plannedTotal")).isEqualTo(25);
         assertThat(first.getAttribute("plannedPage")).isEqualTo(0);
-        assertThat(first.getAttribute("plannedLastPage")).isEqualTo(2);
 
         assertThat(shown(arrive(null, null, 1))).containsExactlyElementsOf(rows.subList(10, 20));
-        assertThat(shown(arrive(null, null, 2))).containsExactlyElementsOf(rows.subList(20, 25));
+        ExtendedModelMap last = arrive(null, null, 2);
+        assertThat(shown(last)).containsExactlyElementsOf(rows.subList(20, 25));
+        assertThat(last.getAttribute("plannedForward")).as("la terza e' l'ultima").isNull();
     }
 
     @Test
@@ -161,7 +162,7 @@ class TheAgendaListIsPagedTest {
 
         ExtendedModelMap model = arrive(null, null, null);
         assertThat(shown(model)).containsExactlyElementsOf(rows);
-        assertThat(model.getAttribute("plannedLastPage")).isEqualTo(0);
+        assertThat(model.getAttribute("plannedForward")).as("una pagina sola").isNull();
 
         outside(0);
         ExtendedModelMap none = arrive(null, null, null);

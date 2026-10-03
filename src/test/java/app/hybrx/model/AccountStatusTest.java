@@ -64,7 +64,6 @@ class AccountStatusTest {
         assertThat(AccountStatus.fromIdOrPending("ADMIN")).isEqualTo(AccountStatus.PENDING);
         assertThat(AccountStatus.fromIdOrPending(null)).isEqualTo(AccountStatus.PENDING);
         assertThat(AccountStatus.fromIdOrPending("' OR 1=1 --")).isEqualTo(AccountStatus.PENDING);
-        assertThat(AccountStatus.fromId("nonsense")).isEmpty();
     }
 
     /** Una verita' sola: Spring legge lo stato, non un secondo campo che potrebbe smentirlo. */
@@ -125,24 +124,33 @@ class AccountStatusTest {
     @Test
     @DisplayName("l'accesso di un account in attesa ha un messaggio suo")
     void aPendingSignInSaysSo() throws IOException {
-        // Il gestore del fallimento e' una classe sua dal 23/09 (S-018); la stessa garanzia e'
-        // provata dal vivo in AFailedLoginLeavesALineTest.thePendingMessageNeedsThePassword.
+        // Il gestore del fallimento e' una classe sua dal 23/09 (S-018) e legge lo stato dall'eccezione;
+        // la password la controlla prima il fornitore (SecurityConfig.passwordFirst, S-248, 03/10). La stessa
+        // garanzia e' provata dal vivo, contando i BCrypt, in TheSignInChecksThePasswordOnceTest.
         assertThat(read(Path.of("src/main/java/app/hybrx/security/FailedLoginHandler.java")))
-                .contains("failure instanceof DisabledException")
-                .contains("passwords.matches(presented, users.loadUserByUsername(username).getPassword())")
-                .contains("\"/login?pending\"");
-        String login = read(Path.of("src/main/resources/templates/auth/login.html"));
-        assertThat(login).contains("th:if=\"${param.pending}\"");
+                .contains("failure instanceof DisabledException ? \"pending\"").contains("\"/login?\"");
+        assertThat(read(Path.of("src/main/java/app/hybrx/config/SecurityConfig.java")))
+                .contains("provider.setPreAuthenticationChecks(nothingBeforeThePassword -> { });");
         /*
+         * Dal taglio 10 l'avviso e' uno solo, scelto dal controller (AuthController.chooseTheNotice): «in
+         * attesa» e' una notizia, non un allarme, e la pagina la disegna .alert-notice. Resa per davvero, con
+         * la sua frase, in TheEntranceHoldsItsRulesTest.pendingAndSuspendedAreNotices (il commento nominava
+         * due prove che la pagina d'attesa non la rendono, e «in attesa» in rosso restava verde: verifica delle
+         * prove del taglio 10, A2); qui le due meta' del contratto nel sorgente.
+         *
          * .alert-notice e non .alert-success: quest'ultima e' l'avviso a comparsa che sfuma dopo
          * quattro secondi. Va bene per "salvato" - la conferma di un gesto appena fatto - e non va
          * bene per una notizia da leggere: "l'account esiste ma va attivato" sfumato via mentre gli
          * occhi sono ancora sul modulo e' un messaggio che non e' mai stato dato.
          */
+        String login = read(Path.of("src/main/resources/templates/auth/login.html"))
+                .replaceAll("(?s)<!--.*?-->", "");
         assertThat(login)
-                .as("le due notizie sulla beta restano in pagina, non sfumano")
-                .contains("<div class=\"alert alert-notice\" th:if=\"${param.pending}\"")
-                .contains("<div class=\"alert alert-notice\" th:if=\"${successKey}\"");
+                .as("le notizie sulla beta restano in pagina, non sfumano")
+                .contains("th:classappend=\"${signInNoticeIsAlert} ? 'alert-error' : 'alert-notice'\"")
+                .doesNotContain("alert-success");
+        assertThat(read(Path.of("src/main/java/app/hybrx/controller/AuthController.java")))
+                .contains("} else if (asked.containsKey(\"pending\")) {\n            key = \"login.pending\";\n        } else");
         /*
          * SENZA I COMMENTI. Questa e' un'asserzione di ASSENZA - ".alert-notice" non deve comparire
          * in un selettore raggruppato, o si prenderebbe la posizione e l'animazione del gruppo - e le

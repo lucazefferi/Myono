@@ -331,10 +331,9 @@ class SideMenuTest {
      * dentro, e con due gruppi aperti di fila l'ultima voce rientrata e l'intestazione successiva
      * stanno a sei pixel l'una dall'altra.
      *
-     * <p>Tre cose si possono perdere in silenzio e sono queste: che il filo ci sia, che l'ultima voce
-     * lo <b>chiuda</b> invece di lasciarlo proseguire nel vuoto, e che il ramo dentro il ramo abbia
-     * il suo — spostato quanto il suo rientro, se no i due livelli condividono una riga verticale e
-     * l'albero dice il contrario di quello che è.
+     * <p>Due cose si possono perdere in silenzio e sono queste: che il filo ci sia, e che l'ultima voce
+     * lo <b>chiuda</b> invece di lasciarlo proseguire nel vuoto. (Il ramo dentro il ramo, il gruppo
+     * annidato, non c'è più dal 27/09, e la sua regola è uscita il 03/10.)
      */
     @Test
     @DisplayName("un gruppo aperto disegna il filo che tiene le sue voci")
@@ -361,10 +360,6 @@ class SideMenuTest {
                 .as("l'ultima voce chiude il ramo: la barra e' alta la meta' e finisce nel suo"
                         + " pallino, invece di proseguire sotto")
                 .contains("2px 50%");
-
-        assertThat(css)
-                .as("il ramo dentro il ramo ha il suo filo, spostato quanto il suo rientro")
-                .contains(".menu-group-inner[open] > a::before { left: 19px; }");
 
         assertThat(rule(css, ".menu-panel .menu-group[open] > a[aria-current=\"page\"]::before {"))
                 .as("e il pallino della pagina in cui si e' e' acceso: e' il segno che dice dove si"

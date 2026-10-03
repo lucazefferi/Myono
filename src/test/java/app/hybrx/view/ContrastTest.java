@@ -17,7 +17,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import app.hybrx.model.Accent;
-import app.hybrx.model.Theme;
 
 /**
  * Every colour this application writes text in, measured against the surface it is written on.
@@ -25,7 +24,7 @@ import app.hybrx.model.Theme;
  * <p>The stylesheet already carries these numbers in its comments — "measured 8.8 : 1", "--mut2 was
  * 3.2 : 1, which is under the 4.5 : 1 that body text needs". Those comments exist because the greys
  * shipped too quiet once and had to be lifted after somebody read the dashboard outdoors. A comment
- * records a measurement that was taken; this takes it again on every build, in both themes, and fails
+ * records a measurement that was taken; this takes it again on every build, per palette, and fails
  * when a colour drifts under the line.
  *
  * <p>WCAG 2.1 AA: 4.5 : 1 for body text, 3 : 1 for large text. Everything here is held to 4.5,
@@ -46,19 +45,14 @@ class ContrastTest {
     private static final double AA = 4.5;
 
     /**
-     * A palette as the browser resolves it: the dark base, the light block over it when the palette is a light one, and the
-     * palette's own rule over both.
+     * A palette as the browser resolves it: the dark base, and the palette's own rule over it.
      *
-     * <p>Since 29/09 there are four palettes and each carries its ground (two dark, two light), so the measures are per palette and
-     * in the theme the palette is drawn on - a link in Blueberry on a dark page is not a case that exists. Read from the
+     * <p>Since 29/09 each palette carries its ground, so the measures are per palette. Read from the
      * stylesheet, not copied here: a copy is a second definition of the palette and would pass while the application shipped
      * something else (it did, once, with a pink retuned in the stylesheet and not here).
      */
     private static Map<String, String> palette(Accent accent) throws IOException {
         Map<String, String> tokens = new LinkedHashMap<>(tokens(":root {"));
-        if (accent.theme() == Theme.LIGHT) {
-            tokens.putAll(tokens(":root[data-theme=\"light\"] {"));
-        }
         if (accent != Accent.DEFAULT) {
             tokens.putAll(tokens(":root[data-accent=\"" + accent.id() + "\"],"));
         }
@@ -71,17 +65,11 @@ class ContrastTest {
         assertTextIsLegible(tokens(":root {"), "dark");
     }
 
-    @Test
-    @DisplayName("light theme: every text colour clears 4.5 : 1 on the page and on a card")
-    void lightThemeIsLegible() throws IOException {
-        assertTextIsLegible(tokens(":root[data-theme=\"light\"] {"), "light");
-    }
-
     /**
      * The ink written on a filled accent button, on that palette's fill.
      *
      * <p>Not one value for all any more: dark on the orange and the lime, light on the blue and the violet - each measured on its own
-     * fill, in its own theme.
+     * fill.
      */
     @ParameterizedTest
     @EnumSource(Accent.class)
@@ -126,7 +114,7 @@ class ContrastTest {
         }
     }
 
-    /** Each palette's own text tokens, on its own page and cards: the neutrals are the dark or the light ones, but the ground is the palette's. */
+    /** Each palette's own text tokens, on its own page and cards: the neutrals are the dark ones, but the ground is the palette's. */
     @ParameterizedTest
     @EnumSource(Accent.class)
     @DisplayName("every text colour clears 4.5 : 1 on each palette's own page and cards")
@@ -167,7 +155,7 @@ class ContrastTest {
 
         Map<String, String> found = new LinkedHashMap<>();
         // Hex, a colour-mix recipe, or a plain alias of another token: --accent-text is written
-        // var(--accent) on the dark theme and var(--accent-ink) on the light one, and the alias is the
+        // var(--accent) on :root and var(--accent-ink) on chrome, and the alias is the
         // thing being asserted about links, so it has to be readable here.
         Matcher m = Pattern.compile(
                         "(--[a-z0-9-]+):\\s*(#[0-9a-fA-F]{6}|color-mix\\([^;]+|var\\(--[a-z0-9-]+\\))\\s*;")

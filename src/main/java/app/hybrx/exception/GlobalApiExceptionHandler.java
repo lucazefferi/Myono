@@ -7,6 +7,7 @@ import app.hybrx.config.CorrelationIdFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -60,8 +61,16 @@ public class GlobalApiExceptionHandler {
      * trace - on the public Strava webhook too - so anybody could fill the log and raise the 5xx
      * rate, which is the number that says whether the application is well. The sender's mistake,
      * reported as one: 400, logged at info with the kind and nothing from the body.
+     *
+     * <p>{@link TypeMismatchException} is an id in the path that is not a UUID
+     * ({@code /api/activities/zzz/telemetry}): it was still a 500 with the trace (scan S-258). The page
+     * handler calls the same thing a 404; here it is 400, because an API caller wants to know the
+     * request was malformed rather than that a row is missing.
      */
-    @ExceptionHandler({HttpMessageNotReadableException.class, ServletRequestBindingException.class})
+    @ExceptionHandler({
+            HttpMessageNotReadableException.class,
+            ServletRequestBindingException.class,
+            TypeMismatchException.class})
     public ProblemDetail handleUnreadable(Exception ex) {
         log.info("Unreadable API request: {}", ex.getClass().getSimpleName());
         return problem(HttpStatus.BAD_REQUEST, "Bad Request", "The request could not be read.");

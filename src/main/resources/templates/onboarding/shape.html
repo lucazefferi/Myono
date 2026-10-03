@@ -25,35 +25,46 @@
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.shape.heading}">A few measurements</h1>
 
+        <p class="muted step-heading" th:text="#{onboarding.shape.intro}">
+            Optional. With these three Hybrx can estimate your body fat, which the height and
+            weight alone cannot give.
+        </p>
         <div class="step-body">
-            <p class="muted" th:text="#{onboarding.shape.intro}">
-                Optional. With these three Hybrx can estimate your body fat, which the height and
-                weight alone cannot give.
-            </p>
 
-            <form th:action="@{/welcome/shape}" th:object="${bodyForm}" method="post">
+            <!--/* Di testo, con la virgola e la forma del server (taglio 10, D6): «80,5» in un campo numerico era
+                 805. Il valore come si legge, e dopo un rifiuto come era scritto, con la frase sotto. */-->
+            <form th:action="@{/welcome/shape}" method="post" data-send-once>
                 <label for="neckCm" th:text="#{field.neck}">Neck (cm)</label>
-                <input type="number" step="0.1" id="neckCm" th:field="*{neckCm}">
+                <input type="text" inputmode="decimal" autocomplete="off" id="neckCm" name="neckCm"
+                       th:pattern="${T(app.hybrx.dto.BodyMeasureField).CIRCUMFERENCE}"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_MEASURE}"
+                       th:title="#{profile.error.unreadable.measure}" th:value="${bodyTyped['neckCm']}">
                 <p class="muted" th:text="#{onboarding.shape.neckHint}">Just under the Adam's apple.</p>
-                <div class="field-error" th:if="${#fields.hasErrors('neckCm')}"
-                     th:errors="*{neckCm}"></div>
+                <p class="field-error" data-arrive-here th:if="${bodyErrors['neckCm']}"
+                   th:text="#{${bodyErrors['neckCm']}}">Write a number like 80,5.</p>
 
                 <label for="waistCm" th:text="#{field.waist}">Waist (cm)</label>
-                <input type="number" step="0.1" id="waistCm" th:field="*{waistCm}">
+                <input type="text" inputmode="decimal" autocomplete="off" id="waistCm" name="waistCm"
+                       th:pattern="${T(app.hybrx.dto.BodyMeasureField).CIRCUMFERENCE}"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_MEASURE}"
+                       th:title="#{profile.error.unreadable.measure}" th:value="${bodyTyped['waistCm']}">
                 <p class="muted" th:text="#{onboarding.shape.waistHint}">At the navel, breathing out.</p>
-                <div class="field-error" th:if="${#fields.hasErrors('waistCm')}"
-                     th:errors="*{waistCm}"></div>
+                <p class="field-error" data-arrive-here th:if="${bodyErrors['waistCm']}"
+                   th:text="#{${bodyErrors['waistCm']}}">Write a number like 80,5.</p>
 
                 <!--/* Only asked where the formula uses it. Shown to a woman, and to nobody else. */-->
                 <th:block th:if="${askHip}">
                     <label for="hipCm" th:text="#{field.hip}">Hip (cm)</label>
-                    <input type="number" step="0.1" id="hipCm" th:field="*{hipCm}">
+                    <input type="text" inputmode="decimal" autocomplete="off" id="hipCm" name="hipCm"
+                           th:pattern="${T(app.hybrx.dto.BodyMeasureField).CIRCUMFERENCE}"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).BODY_MEASURE}"
+                           th:title="#{profile.error.unreadable.measure}" th:value="${bodyTyped['hipCm']}">
                     <p class="muted" th:text="#{onboarding.shape.hipHint}">At the widest point.</p>
-                    <div class="field-error" th:if="${#fields.hasErrors('hipCm')}"
-                         th:errors="*{hipCm}"></div>
+                    <p class="field-error" data-arrive-here th:if="${bodyErrors['hipCm']}"
+                       th:text="#{${bodyErrors['hipCm']}}">Write a number like 80,5.</p>
                 </th:block>
 
-                <button class="btn btn-primary btn-block mt-24" type="submit"
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>
 

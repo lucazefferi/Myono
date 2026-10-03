@@ -60,6 +60,46 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .andExpect(redirectedUrlPattern("**/login"));
     }
 
+    @Autowired
+    @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
+    private org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping handlers;
+
+    /**
+     * Ogni pagina che l'applicazione serve con un {@code GET}, chiesta da chi non ha fatto l'accesso: o è nella
+     * lista di {@code PUBLIC_PAGES}, o rimanda all'accesso (verifica delle prove del taglio 10, S9). La lista era
+     * provata sul sorgente, e un secondo {@code .requestMatchers("/memory/**").permitAll()} accanto a lei restava
+     * verde su tutta la suite: le note di tutti aperte a chiunque. Qui la domanda è fatta alla catena vera, una
+     * pagina per volta, con le variabili del percorso riempite: il cancello viene prima del controller.
+     */
+    @Test
+    @DisplayName("ogni GET fuori dalla lista pubblica, da anonimi, rimanda all'accesso")
+    void everyPageOffTheListAsksForTheSignIn() throws Exception {
+        org.springframework.util.AntPathMatcher paths = new org.springframework.util.AntPathMatcher();
+        java.util.Set<String> asked = new java.util.TreeSet<>();
+        handlers.getHandlerMethods().forEach((info, method) -> {
+            boolean get = info.getMethodsCondition().getMethods().isEmpty()
+                    || info.getMethodsCondition().getMethods().contains(
+                            org.springframework.web.bind.annotation.RequestMethod.GET);
+            if (get && info.getPathPatternsCondition() != null) {
+                for (String pattern : info.getPathPatternsCondition().getPatternValues()) {
+                    String path = pattern.replaceAll("\\{[^/]*}", "1");
+                    if (app.hybrx.config.SecurityConfig.PUBLIC_PAGES.stream().noneMatch(open -> paths.match(open, path))) {
+                        asked.add(path);
+                    }
+                }
+            }
+        });
+        // Un pavimento, non il numero: le pagine si aggiungono (quaranta il 02/10), e la prova vale per tutte.
+        assertThat(asked).as("le pagine chieste").hasSizeGreaterThan(30).contains("/memory", "/dashboard");
+        for (String path : asked) {
+            var answer = mockMvc.perform(get(path)).andReturn().getResponse();
+            boolean toSignIn = answer.getStatus() == 302 && String.valueOf(answer.getRedirectedUrl()).endsWith("/login");
+            boolean refused = answer.getStatus() == 401 || answer.getStatus() == 403;
+            assertThat(toSignIn || refused).as("GET " + path + " da anonimi: " + answer.getStatus() + " "
+                    + answer.getRedirectedUrl()).isTrue();
+        }
+    }
+
     /**
      * A refused anonymous request to a protected page creates no session (scan, giro 4, S-192).
      *
@@ -173,26 +213,199 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
         mockMvc.perform(get("/img/hybrx-logo.svg")).andExpect(status().isOk());
     }
 
+    /**
+     * Una registrazione con il gettone scaduto torna alla registrazione, con quello che si era scritto
+     * (taglio 10, D1, 27/09).
+     *
+     * <p><b>Prima</b> andava a {@code /login?expired}: chi aveva lasciato aperta la pagina più di trenta minuti,
+     * o l'aveva compilata durante un rilascio, premeva «Crea account» e si ritrovava sulla pagina di
+     * <em>accesso</em> con «La sessione è scaduta. Inserisci di nuovo le credenziali.» - senza un account e senza
+     * credenziali, e con tutto quello che aveva scritto perso. La garanzia vera resta: nessun account nasce.
+     *
+     * <p>Il caso vero è questo, <b>senza sessione</b>: il rifiuto del gettone è «Missing», e passa dalla strategia
+     * della sessione non valida, non dal gestore degli accessi negati (critica del server al piano, E1). Una prova
+     * sul solo gestore sarebbe verde anche sulla correzione sbagliata (E2).
+     */
     @Test
-    @DisplayName("a POST without a CSRF token is rejected before registration")
-    void rejectsPostWithoutCsrfToken() throws Exception {
+    @DisplayName("una registrazione senza sessione torna a /register?scaduta, con i campi e senza account")
+    void aStaleSignUpComesBackToItsForm() throws Exception {
         String email = "csrf-rejected@example.com";
 
-        mockMvc.perform(post("/register")
-                        .param("email", email)
-                        .param("password", "correct horse battery")
-                        .param("confirmPassword", "correct horse battery")
-                        .param("displayName", "Athlete")
-                        .param("birthDate", ADULT_BIRTH_DATE)
-                        .param("privacyAccepted", "true")
-                        .param("healthConsent", "true"))
-                // Anonymous access-denied responses deliberately go to a fresh form rather than a
-                // dead-end 403. The important property is that the request is rejected by CSRF and
-                // never reaches successful registration.
+        var refused = mockMvc.perform(staleSignUp(email).header("Sec-Fetch-Site", "same-origin"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login?expired"));
+                .andExpect(redirectedUrl("/register?scaduta"))
+                .andReturn();
 
         assertThat(userAccounts.existsByEmailIgnoreCase(email)).isFalse();
+        var kept = refused.getRequest().getSession(false).getAttribute(
+                org.springframework.web.servlet.support.SessionFlashMapManager.class.getName() + ".FLASH_MAPS");
+        assertThat(String.valueOf(kept)).as("nella sessione, mai la password e mai i consensi")
+                .contains("csrf-rejected@example.com")
+                .doesNotContain("correct horse battery").doesNotContain("Consent").doesNotContain("Accepted");
+
+        String page = followWithTheNewSession(refused);
+        assertThat(page)
+                .as("la frase vera: il modulo è scaduto, non le credenziali")
+                .contains("Il modulo è scaduto")
+                .doesNotContain("Inserisci di nuovo le credenziali")
+                .as("il nome, l'indirizzo, la data e il colore come erano scritti")
+                .contains("value=\"Giulia Rossi\"")
+                .contains("value=\"" + email + "\"")
+                .contains("value=\"1990-01-01\"")
+                .containsPattern("value=\"atomic\"[^>]*checked|checked[^>]*value=\"atomic\"")
+                .as("mai la password: nessun campo password con un valore")
+                .doesNotContain("correct horse battery")
+                .as("e mai i consensi: una spunta rimessa dopo un rifiuto di sicurezza non è di questo invio")
+                .doesNotContainPattern("id=\"privacyAccepted\"[^>]*checked")
+                .doesNotContainPattern("id=\"healthConsent\"[^>]*checked");
+    }
+
+    /** Con una sessione e un gettone sbagliato («Invalid») l'esito è lo stesso: l'altra porta, la stessa regola. */
+    @Test
+    @DisplayName("una registrazione con un gettone sbagliato torna anche lei a /register?scaduta")
+    void aWrongTokenComesBackToTheFormToo() throws Exception {
+        String email = "csrf-wrong@example.com";
+        mockMvc.perform(staleSignUp(email).session(new org.springframework.mock.web.MockHttpSession())
+                        .with(csrf().useInvalidToken()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/register?scaduta"));
+
+        assertThat(userAccounts.existsByEmailIgnoreCase(email)).isFalse();
+    }
+
+    /**
+     * Un altro sito può far partire un {@code POST /register} dal browser di qualcuno: il cookie Lax non parte, il
+     * rifiuto è «Missing», e rimettere i valori riempirebbe il modulo della vittima con l'indirizzo di chi
+     * attacca (critica del server, E4). Solo una richiesta che dice di venire da qui si porta dietro i campi - e
+     * dal giro 10 (S-238) quella da un altro sito non torna nemmeno al modulo: è rifiutata. Che lo sia senza sessione
+     * e senza cookie lo prova {@link ASessionOpensOnlyWhereItIsCountedIT}, in un contesto senza {@code csrf()}.
+     */
+    @Test
+    @DisplayName("un invio da un altro sito non torna al modulo e non tiene niente")
+    void aSignUpFromAnotherSiteKeepsNothing() throws Exception {
+        var refused = mockMvc.perform(staleSignUp("attacker@example.com").header("Sec-Fetch-Site", "cross-site"))
+                .andExpect(status().isForbidden())
+                .andReturn();
+
+        assertThat(userAccounts.existsByEmailIgnoreCase("attacker@example.com")).isFalse();
+    }
+
+    /**
+     * Il flash di un modulo scaduto passa dal gestore con il tetto, nella catena vera (verifica delle prove del
+     * taglio 10, V7): con un {@code SessionFlashMapManager} suo, senza tetto, ogni registrazione scaduta nella
+     * stessa sessione viva aggiungeva una mappa, e nessuna prova ne mandava più di cinque (S-201).
+     */
+    @Test
+    @DisplayName("sei registrazioni scadute nella stessa sessione: al più cinque flash")
+    void theFlashOfAStaleSignUpHasTheCeiling() throws Exception {
+        var session = new org.springframework.mock.web.MockHttpSession();
+        for (int i = 0; i < 6; i++) {
+            mockMvc.perform(post("/register").session(session).with(csrf().useInvalidToken())
+                            .header("Sec-Fetch-Site", "same-origin")
+                            .param("email", "giulia" + i + "@example.com").param("displayName", "Giulia"))
+                    .andExpect(redirectedUrl("/register?scaduta"));
+        }
+        var maps = (java.util.List<?>) session.getAttribute(
+                org.springframework.web.servlet.support.SessionFlashMapManager.class.getName() + ".FLASH_MAPS");
+        assertThat(maps).isNotNull().hasSizeLessThanOrEqualTo(5);
+    }
+
+    /** Una data scritta a mano nel modulo non diventa un 500 quando torna: il campo resta vuoto (E16). */
+    @Test
+    @DisplayName("una data impossibile torna come campo vuoto, non come errore")
+    void aDateWrittenByHandComesBackEmpty() throws Exception {
+        var refused = mockMvc.perform(staleSignUp("date@example.com").param("birthDate", "2026-99-99")
+                        .header("Sec-Fetch-Site", "same-origin"))
+                .andExpect(redirectedUrl("/register?scaduta"))
+                .andReturn();
+
+        assertThat(followWithTheNewSession(refused))
+                .contains("value=\"date@example.com\"")
+                .doesNotContain("2026-99-99");
+    }
+
+    /**
+     * Un collegamento a {@code /register} aperto da un telefono che ha ancora il cookie di una visita di prima
+     * (dopo un rilascio le sessioni non ci sono più) finiva sulla pagina di accesso con «La sessione è scaduta»,
+     * prima ancora di scrivere una lettera (critica del server, E1). Una pagina pubblica torna a sé stessa.
+     */
+    @Test
+    @DisplayName("una pagina pubblica aperta con un cookie morto torna a sé stessa, non all'accesso")
+    void aPublicPageWithADeadCookieIsItself() throws Exception {
+        mockMvc.perform(get("/register").with(deadSession()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/register"));
+        mockMvc.perform(get("/privacy-policy").with(deadSession()))
+                .andExpect(redirectedUrl("/privacy-policy"));
+    }
+
+    /**
+     * E senza aprire una sessione (verifica del server del taglio 10, F2): la risposta apriva una sessione nuova a
+     * ogni richiesta, quindi mille {@code GET /} con mille cookie inventati erano mille sessioni in memoria per
+     * mezz'ora, su pagine che il limite di S-202 non conta. Ora il cookie morto si cancella, e la richiesta dopo -
+     * senza cookie - è la pagina, non un altro giro.
+     */
+    @Test
+    @DisplayName("una pagina pubblica con un cookie morto: il cookie si cancella, nessuna sessione, poi la pagina")
+    void aDeadCookieOnAPublicPageOpensNoSession() throws Exception {
+        for (String page : new String[] {"/", "/register", "/css/app.css"}) {
+            var answer = mockMvc.perform(get(page).with(deadSession()))
+                    .andExpect(redirectedUrl(page))
+                    .andReturn();
+            assertThat(answer.getRequest().getSession(false)).as("nessuna sessione per " + page).isNull();
+            var cleared = answer.getResponse().getCookie("JSESSIONID");
+            assertThat(cleared).as("il cookie morto si cancella su " + page).isNotNull();
+            assertThat(cleared.getMaxAge()).isZero();
+            assertThat(cleared.getPath()).isEqualTo("/");
+        }
+        mockMvc.perform(get("/")).andExpect(status().isOk());
+    }
+
+    /** L'accesso resta com'era: un modulo di accesso scaduto è davvero una sessione scaduta. */
+    @Test
+    @DisplayName("un accesso senza sessione va ancora a /login?expired, e una pagina protetta anche")
+    void aStaleSignInStillSaysExpired() throws Exception {
+        mockMvc.perform(post("/login").param("username", "a@b.c").param("password", "x"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?expired"));
+        mockMvc.perform(get("/dashboard").with(deadSession()))
+                .andExpect(redirectedUrl("/login?expired"));
+    }
+
+    /** Un modulo di registrazione compilato, senza gettone. */
+    private static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder staleSignUp(
+            String email) {
+        return post("/register")
+                .param("email", email)
+                .param("password", "correct horse battery")
+                .param("confirmPassword", "correct horse battery")
+                .param("displayName", "Giulia Rossi")
+                .param("birthDate", ADULT_BIRTH_DATE)
+                // Un colore che c'è e non è quello predefinito: «volt» se n'è andato con le tavolozze di main, e
+                // un id sconosciuto non si tiene, e la pagina segna il rosa predefinito: il colore non tornava, e la
+                // prova era rossa dopo il rebase per un nome, non per un difetto.
+                .param("preferredAccent", "atomic")
+                .param("privacyAccepted", "true")
+                .param("healthConsent", "true");
+    }
+
+    /** Il {@code GET} del redirect con la sessione nuova che il rifiuto ha aperto, come fa il browser. */
+    private String followWithTheNewSession(org.springframework.test.web.servlet.MvcResult refused) throws Exception {
+        var session = (org.springframework.mock.web.MockHttpSession) refused.getRequest().getSession(false);
+        assertThat(session).as("il rifiuto apre la sessione su cui torna il modulo").isNotNull();
+        return mockMvc.perform(get(refused.getResponse().getRedirectedUrl()).session(session)
+                        .header("Accept-Language", "it"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+    }
+
+    /** Un cookie di sessione che il server non conosce più (un rilascio, trenta minuti). */
+    private static org.springframework.test.web.servlet.request.RequestPostProcessor deadSession() {
+        return request -> {
+            request.setRequestedSessionId("morta-" + java.util.UUID.randomUUID());
+            request.setRequestedSessionIdValid(false);
+            return request;
+        };
     }
 
     @Test

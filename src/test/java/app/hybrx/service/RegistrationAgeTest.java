@@ -30,9 +30,10 @@ import app.hybrx.security.PasswordPolicy;
  * <p>Two things are held here beyond the arithmetic.
  *
  * <p><b>The boundary is the birthday, not the year.</b> Somebody turning sixteen today is in;
- * somebody turning sixteen tomorrow is out. Written against {@code LocalDate.now()} rather than a
+ * somebody turning sixteen tomorrow is out. Written against the service's today rather than a
  * fixed date, because a test pinned to 2026 passes for a year and then quietly starts testing
- * something else.
+ * something else; and the service's today, not {@code LocalDate.now()}, because the two are a day
+ * apart every night between midnight in Rome and midnight UTC, and the test went red there (02/10).
  *
  * <p><b>The refusal comes first.</b> Before the password rules and before the account is looked up
  * by email — somebody who cannot register must not be able to learn from the reply whether an
@@ -43,8 +44,9 @@ class RegistrationAgeTest {
     private final UserService users = mock(UserService.class);
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
     private final PasswordPolicy policy = mock(PasswordPolicy.class);
+    private final AthleteClock clock = AthleteClockForTests.rome();
     private final RegistrationService registration =
-            new RegistrationService(users, encoder, policy, 1_000);
+            new RegistrationService(users, encoder, policy, clock, 1_000);
 
     private RegistrationForm formBornOn(LocalDate birthDate) {
         RegistrationForm form = new RegistrationForm();
@@ -59,7 +61,7 @@ class RegistrationAgeTest {
     @Test
     @DisplayName("a day short of sixteen is refused, and nothing else about the account is checked")
     void underSixteenIsRefused() {
-        LocalDate tomorrowIsTheBirthday = LocalDate.now().minusYears(16).plusDays(1);
+        LocalDate tomorrowIsTheBirthday = clock.serviceToday().minusYears(16).plusDays(1);
 
         var result = registration.register(formBornOn(tomorrowIsTheBirthday));
 
@@ -82,7 +84,7 @@ class RegistrationAgeTest {
         when(users.createAccount(anyString(), anyString(), anyString(), any(), any(), any()))
                 .thenReturn(UUID.randomUUID());
 
-        LocalDate sixteenExactly = LocalDate.now().minusYears(16);
+        LocalDate sixteenExactly = clock.serviceToday().minusYears(16);
         assertThat(registration.register(formBornOn(sixteenExactly)).success()).isTrue();
 
         // E la data finisce sull'account: chiederla due volte sarebbe la stessa domanda due volte.

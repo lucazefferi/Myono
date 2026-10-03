@@ -21,8 +21,16 @@ AI chat and memory, EN/IT localisation, metrics and account controls.
 
 **Registration succeeds; signing in does not.** (Registration is refused only past its limits: three
 an hour from one network - an IPv6 /64 counts as one - and `APP_RATELIMIT_REGISTRATIONS_PER_HOUR`
-across the platform.) Every new account is created `PENDING` and
-cannot sign in until somebody sets `users.account_status` to `ACTIVE`. Today that is a manual step:
+across the platform. Since 2026-09-27 (taglio 10, D4) the three are counted on the forms that reach the
+database: a form refused before - passwords that differ, under sixteen, a common password, a consent left
+unticked - no longer spends the network's hour, and those refusals have a ceiling of their own, twenty an
+hour per network (`app.ratelimit.registration-refusals-per-hour-per-ip`, in `application.properties` beside
+the other limits, with no variable of its own). So the `SECURITY` log shows fewer «rate limit» lines for
+registrations than before, and a line «Registration refused: below the minimum age» per refused date that is
+counted, at most twenty an hour from a network: past the ceiling the visitor reads «Troppi tentativi» and no
+line is written. Until 2026-10-02 the line was written before the ceiling, and a hundred forms wrote a hundred
+lines.) Every new account is created `PENDING` and cannot sign in until somebody sets
+`users.account_status` to `ACTIVE`. Today that is a manual step:
 
 ```sql
 -- who is waiting
@@ -32,14 +40,42 @@ SELECT email, account_status, created_at FROM users WHERE account_status = 'PEND
 UPDATE users SET account_status = 'ACTIVE' WHERE email = 'someone@example.com';
 ```
 
+**Then write to the athlete**, at the address of the account, to say they can sign in. The registration page
+promises it before the fields (taglio 10, T10-D16: «ti contattiamo all'indirizzo che ci lasci»), and nothing
+in the application sends that message: an account activated in silence is one whose owner still thinks it is
+waiting.
+
 The value is case-sensitive and constrained to `PENDING`, `ACTIVE`, `SUSPENDED`. Anything the
 application does not recognise is read as `PENDING`, so a hand-edited row fails closed rather than
-open. `SUSPENDED` is the deliberate lock-out and is not undone by waiting. The sessions the account
+open. `SUSPENDED` is the deliberate lock-out and is not undone by waiting. **What the athlete reads**
+(since 2026-09-27, taglio 10, D3): with the right password, «Questo account è sospeso.» and, when
+`SUPPORT_EMAIL` is set, «Scrivici a … per saperne di più.»; with a wrong one, «Credenziali non valide.» like
+any other address. Until then a suspended account read that it was waiting to be activated. The sessions the account
 already has open end within a minute, with no restart (scan S-114): `SessionTerminator` asks once a
 minute which of the signed-in accounts are still `ACTIVE`, and the same goes for an account deleted
 from another device. The column replaced
 `users.enabled` in migration `V70`; when email confirmation arrives it will be the link in the email
 that writes `ACTIVE`, and nothing around it has to change.
+
+**Numbers saved ten times too big, to look at (taglio 10, D6; read-only, not run).** Until 2026-09-27 the
+guided setup's weight, target weight and weekly kilometres were number fields, and Chromium in Italian drops
+the comma typed on the keyboard: «39,5» kg was saved as 395, and as that day's weigh-in; «12,5» km as 125.
+Height and circumferences ten times too big were out of bounds and refused. Nothing is corrected by the
+release: whether to fix a row by hand or to ask the athlete is Luca's decision (DA-FARE §23), and the
+kilometre threshold that looks wrong is Davide's.
+
+```sql
+-- body weights of 250 kg or more on the profile, and the weigh-ins that went with them
+SELECT u.email, u.weight_kg, u.created_at FROM users u WHERE u.weight_kg >= 250;
+SELECT u.email, w.weighed_on, w.weight_kg FROM weight_entries w JOIN users u ON u.id = w.user_id
+ WHERE w.weight_kg >= 250 ORDER BY w.weighed_on;
+-- target weights of 250 kg or more
+SELECT email, target_weight_kg FROM users WHERE target_weight_kg >= 250;
+-- weekly kilometres above a threshold Davide chooses (here 100: «12,5» saved as 125 is above it; with
+-- 150, the example of the paragraph above was not found)
+SELECT u.email, d.discipline, d.weekly_km FROM user_disciplines d JOIN users u ON u.id = d.user_id
+ WHERE d.weekly_km > 100 ORDER BY d.weekly_km DESC;
+```
 
 Hybrx does **not** expose a synchronous self-service ZIP export endpoint. The former
 `POST /privacy/export` route and ZIP-generation code were removed because a very large account should
@@ -150,7 +186,7 @@ If the VPS path is ever wanted back, it is in the history rather than lost: `git
 
 ## Memory, and why the JVM has an explicit -Xmx
 
-`JAVA_TOOL_OPTIONS` in the `Dockerfile` pins the heap at **1536 MB** (512 MB until 2026-09-23)
+The `ENTRYPOINT` of the `Dockerfile` pins the heap at **1536 MB** (512 MB until 2026-09-23)
 rather than a percentage of the container. The percentage looks like the right answer — it is the container-aware one — and it has a
 fault that cost real money: it ties the heap to a number that is changed somewhere else. With
 `MaxRAMPercentage=55` on an 8 GB container the JVM was entitled to 4.4 GB, and when the container
@@ -163,7 +199,7 @@ with one active user, $3.96 of a $4.14 invoice was memory.
 
 | what | where | value |
 |---|---|---|
-| how much the JVM may take | `Dockerfile`, `JAVA_TOOL_OPTIONS` | `-Xmx1536m` |
+| how much the JVM may take | `Dockerfile`, the `ENTRYPOINT` (until 2026-10-03 `JAVA_TOOL_OPTIONS`, see below) | `-Xmx1536m` |
 | how much the container may take | Railway → service → limits | **3 GB**, 5 vCPU (set 2026-09-23; it was 2 GB, 6 vCPU) |
 
 **Why the heap is in the `Dockerfile` and not in Railway.** Railway decides the size of the box; the
@@ -171,6 +207,17 @@ JVM does not read that panel. Left without an `-Xmx` it takes a percentage of wh
 (25% by default), so moving the Railway slider would move the heap — and the bill — without anyone
 deciding it. In the `Dockerfile` the number is next to the code, changes in a reviewed commit, and is
 the same locally, in CI and in production.
+
+**On the command line, not in a variable** (since 2026-10-03, scan S-242). The six options (`-Xmx1536m`,
+G1, the periodic GC, the two free ratios, `ExitOnOutOfMemoryError`) were in `ENV JAVA_TOOL_OPTIONS`,
+and with it the JVM writes `Picked up JAVA_TOOL_OPTIONS: …` to stderr at every start, which Railway
+files under **error**: 81 of the 87 error lines of a week were that one. Now they are in the
+`ENTRYPOINT`, identical, and the error filter on Railway shows only real errors - a start that writes
+an `error` line is worth reading again. Do not set `JAVA_TOOL_OPTIONS` or `JDK_JAVA_OPTIONS` on the
+service to add an option: both print the same line (and `JAVA_TOOL_OPTIONS` would come *before* the
+command line, so the `ENTRYPOINT` wins on any option set in both). A new option goes in the
+`Dockerfile`, and `TheJvmOptionsAreOnTheCommandLineTest` lists them. Railway has no custom start
+command on `Hybrx` (read 2026-10-03): one would replace the `ENTRYPOINT`, options included.
 
 **Operator step with the 1536 MB heap** (done 2026-09-23): the service's memory limit is **3 GB** on
 Railway. At 2 GB, 1.5 GB of heap plus 0.5–0.8 GB outside it can reach the container limit during a photo peak,
@@ -648,21 +695,33 @@ every start, so a `mkdir` in the Dockerfile would do nothing. It also switches o
 cache, which copied the original photograph — EXIF and GPS included — into a temporary file before
 the re-encoding that strips them.
 
-**Watch the size.** A container's `/dev/shm` is 64 MB by default and the largest request this
-application accepts is 64 MB (`spring.servlet.multipart.max-request-size`): two large uploads at the
-same moment can fill it, and a full tmpfs fails the upload with an I/O error rather than
-falling back to disk — which is the correct direction, but it will be reported as "the photo does
-not go through". If the platform lets you size the shared memory, give it a few hundred MB; if it
-does not, lower `max-request-size` to what one upload needs.
+**Watch the size.** A container's `/dev/shm` is 64 MB by default, and **on Railway it has 61 MB
+free** (start-up line of 2026-10-02, read in the scan of 2026-10-03). The largest request this
+application accepts is **48 MB** (`spring.servlet.multipart.max-request-size`, since 2026-10-03; it
+was 64, and a single request between 61 and 64 MB did not fit - scan S-241). The photographs the
+application counts stop at 40 MiB per request (four at 10 MiB, `PhotoLimits`), just under it. Two
+large uploads at the same moment can still fill the spool: a full tmpfs fails the upload rather than
+falling back to disk, which is the correct direction, and the athlete gets a **413** page that says
+«Foto troppo grandi - riprova con meno foto» (`GlobalMvcExceptionHandler.handleUpload`), not a 500
+(the meal and the chat send with htmx, which swaps nothing on a 413: the form stays as it was, and
+the chat puts the question back).
+The log says it with a WARN, `Upload could not be received (IOException): the multipart spool may be
+full`: one now and then is two athletes in the same second; many in a row mean the spool is too
+small for the traffic. If the platform lets you size the shared memory, give it a few hundred MB;
+if it does not, lower `max-request-size` (environment variable
+`SPRING_SERVLET_MULTIPART_MAXREQUESTSIZE`, e.g. `40MB`) - never above the free space the start-up
+line reports.
 
 **The start-up log says which case you are in** (scan S-117), so the check no longer needs a shell
 on the running container. `Multipart uploads spool to /dev/shm/hybrx-uploads (tmpfs, … MB free)` is
 the healthy line. An **ERROR** saying the spool *is not memory* means every photograph is written to
 the container's disk before it is read - the platform's `/dev/shm` is not a tmpfs, or
-`UPLOAD_TMP_DIR` points elsewhere; a **WARN** says the tmpfs has less room than two of the largest
-requests, or that `UPLOAD_TMP_DIR` is empty. The application starts in every case, on purpose: a
-start refused over the spool would hold back every deploy, fixes included. Read the line of the
-first deploy after 2026-09-24 once: nobody has yet seen what Railway's `/dev/shm` is.
+`UPLOAD_TMP_DIR` points elsewhere; a **WARN** says the tmpfs has less room than **one** of the
+largest requests (it said two until 2026-10-03, and in production it read «two uploads of the
+largest size (64 MB) fill it» when not even one fitted - scan S-241), or that `UPLOAD_TMP_DIR` is
+empty. The application starts in every case, on purpose: a start refused over the spool would hold
+back every deploy, fixes included. Read on 2026-10-02: `tmpfs`, 61 MB free - memory, as intended;
+with 48 MB the line is the healthy one.
 
 #### Turning the plan generator off without a deploy
 
@@ -720,7 +779,7 @@ changes it. Each is a setting or a deletion, done once:
 | S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Hybrx` service, for a beta of at most ten athletes (ten at every ceiling is about 800 a day). The "~$30 a month if a runaway bug spent it every day" written here counted $0.001 a row; a row can cost up to ~$0.14, see S-006. Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
 | S-008 | Grow the database volume beyond 500 MB, and an alert on disk use | a full disk stops every write, sign-in included |
 | S-009 | ~~Remove `hybrx-loadtest-runner`~~ (done 23/09). **Closed by the owner on 2026-09-24**: the load-test account and the `AI_UNLIMITED_ACCOUNTS` list stay as they are, by decision | nothing in production that was built to hit production |
-| S-117 | After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
+| S-117 | ~~After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once~~ **read 2026-10-02**: `/dev/shm/hybrx-uploads (tmpfs)`, **61 MB free** - memory, and smaller than the 64 MB request limit of then; the limit is 48 MB since 2026-10-03 (S-241). Read the line again only if the platform or `max-request-size` changes: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
 | S-094 | Turn on **Dependabot alerts** in the GitHub repository (Settings → Code security) | Dependabot proposes new versions; only the alerts say that a version already in production has an advisory |
 | S-030 | Create a release keystore and load it into the **GitHub repository secrets** (names only: `HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`), keep a copy wherever the other secrets live, then run the `mobile` workflow by hand **from `main`**. The pilot link becomes `…/releases/download/android-pilot/hybrx-pilot.apk`; tell the pilot athletes to **uninstall the debug pilot first** (different signature, Android refuses to install over it). Until the secrets exist the publishing job stops and no pilot is published (§9bis) | the athletes' phones stop running a debuggable build whose session can be read over ADB |
 
@@ -787,9 +846,22 @@ cookie agree on what thirty days means.
 `REMEMBER_ME_DAYS` controls remembered-device lifetime. `COOKIE_SECURE` should remain true in
 production.
 
-**What a session may hold, and how much** (scan rounds 4-5). Sessions live in the heap for thirty
-minutes. A refused anonymous request leaves no session (no request cache, S-192); the sign-in and
-registration pages leave a small one for their CSRF token (about 2.5 KB, S-202). An athlete has at most
+**What a session may hold, and how much** (scan rounds 4-5, and 10). Sessions live in the heap for thirty
+minutes, with no ceiling of their own, so **somebody who has not signed in opens one in two places only**
+(since 2026-10-03): the `GET` of the sign-in or registration page, which keeps the form's CSRF token (about
+2.5 KB) and is counted per network - thirty a minute, then a 429 with no session (S-202); and a registration
+sent from our own page after its session had gone, which comes back to the form with what was typed (a flash
+in a new session). Nothing else opens one: not a refused anonymous `GET` (no request cache, S-192), not
+`HEAD`, `/login/throttled` or the error pages (S-202, reopened in round 10: each opened one, uncounted), not a
+refused `POST` without a cookie (S-238: five thousand were 5,663 sessions). `FormTokens` is where that is
+decided. **A cookie for a session the server no longer has** (after a release, or thirty minutes) is cleared
+(`Max-Age=0`) instead of being replaced by a new session: a public page comes back to itself, anything else
+goes to `/login?expired`, whose form then opens its session under the count above. After a release, then,
+athletes without «Mantieni l'accesso» reach the sign-in page through that count: thirty a minute from one
+network (a gym's wifi) is the figure to remember if a 429 is ever reported there.
+**A form posted to Hybrx by another site** (`Sec-Fetch-Site: cross-site`, or an `Origin` that is not
+`APP_PUBLIC_BASE_URL`) gets the 403 page and no `Set-Cookie` at all: before, the new session cookie of the
+answer replaced the athlete's, and a page she merely visited signed her out (S-238). An athlete has at most
 three sessions, each with at most five redirects' worth of flash attributes still unread
 (`BoundedFlashMaps`, S-201: five maps, one per redirect, whatever each carries), and a
 urlencoded form is read up to 256 KB (`server.tomcat.max-http-form-post-size`, S-203): a bigger one
@@ -907,6 +979,13 @@ $0.001 average (S-006, no ceiling on tokens yet).
 > costs **$65–140 a day**, not ~$30 a month. The account's spending limit stops the money, and with it
 > the coach for every athlete until the next month. Set the token cap (S-006 in
 > `docs/lavoro/SCAN-PRODUZIONE.md`).
+
+**The provider account has no automatic recharge, on purpose** (Luca, 2026-10-03: *«assolutamente nessuna ricarica
+automatica ma soglia di avviso»*). The prepaid credit is the hard ceiling on what the model can cost; when it runs out the
+provider answers `429 insufficient_quota` (`credit_balance_exhausted`) and every coach surface says it cannot answer -
+that happened on 2026-10-01 between 01:00 and 03:42 UTC (scan S-239). What stands between that and a surprise is **a
+low-balance alert on the provider's console**, to Luca's address, at an amount he chooses: set it, and when it fires,
+top up by hand. If the coach is silent for everybody, search the log for `insufficient_quota` first.
 
 #### A call is not a call, and `AI_DAILY_PLATFORM_TOKEN_CAP`
 
@@ -1442,7 +1521,8 @@ and two UPDATEs over `users`, seconds; cannot be undone row by row. Nothing to d
 **«Memorizza per prossime sedute» (2026-09-29, V125).** Two boolean columns with a constant default: `workout_exercise_notes.keep_in_plan`
 and `workout_set_logs.added_during_session`. Metadata only on PostgreSQL 16, no table rewrite, seconds. Nothing to do on Railway. The
 end-of-workout question «Li tieni nella scheda?» is gone, and with it every read of `workout_sessions.adoption_answered`: the column stays
-(the old container still maps it during the deploy) and can be dropped by a later migration, once this one is in production.
+(the old container still maps it during the deploy) and can be dropped by a later migration, once this one is in production. *(Dropped by
+V127, 03/10, below.)*
 
 **«Stile di vita e orari» (2026-09-30, V126).** Two new tables, empty at deploy: `athlete_lifestyle` (one row per athlete who saves the
 page: the mode and the typical week) and `athlete_lifestyle_weeks` (one row per week with saved hours, each with its own grid; rows
@@ -1450,6 +1530,14 @@ written on 30/09 before the evening change may have no grid, and then read as th
 disciplines. Growth: at most 53 rows per athlete a year. Creating two empty tables takes milliseconds; nothing to do on Railway. The old
 container ignores them during the deploy. Both are in `scripts/export-athlete.sql` since 02/10: until then an access request
 would have left them out (`AnAthletesDataLeavesWholeIT` was red on `main` from the V126 commit).
+
+**`workout_sessions.adoption_answered` goes (2026-10-03, V127).** The second half of V125: a `DROP COLUMN`, which on PostgreSQL removes
+the column from the catalogue without rewriting the table - an instant, under the table lock that `lock_timeout = '5s'` bounds. **It
+needs V125 in production first**, because a container older than V125 still maps the column and would fail on its first read of
+`workout_sessions` once it is gone; V125 has been on `main` since 29/09 and V126 shipped after it. To be sure before deploying:
+`SELECT version FROM flyway_schema_history WHERE version = '125' AND success;` must return a row. Nothing to do on Railway otherwise, and
+it cannot be undone (the column only ever said whether a question that no longer exists had been answered). The athlete export reads
+the whole row and follows by itself. `users.preferred_theme` does not go yet: two releases, `docs/lavoro/DA-FARE.md` §24.
 
 **The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
 the plugin manifest, and Health Connect never grants a permission an app does not declare, so every
@@ -1459,7 +1547,18 @@ nothing for it, and the currently installed APK will keep returning no nights ho
 athlete presses Sync. Publish a new pilot APK (the `mobile` workflow, run by hand from `main`)
 before telling anyone sleep is available on Android.
 
-**The pilot APK is a signed release build since 2026-09-24** (scan S-030; it was the debug build,
+**What the athletes have installed is still the 21/09 build, and none of the container fixes since
+are in it** (read 2026-10-03, scan round 10). The only releases on GitHub are `android-debug` and
+`ios-unsigned`, both from commit `b8775c8` of 2026-09-21, and the `mobile` workflow has not run from
+`main` since: so the APK on the pilots' phones is still the **debug** build (S-030: its WebView
+storage, session cookie included, can be read over ADB), without the transfer rules (S-031), the
+`mailto:` links (S-033), the Android half of S-035, the WebView minimum (S-123) and `READ_SLEEP`; the
+`.ipa` predates S-035, S-095, S-124 and S-125. They are corrected in `mobile/scripts/prepare.mjs`
+and the plugin, and they reach a phone only with a run of the workflow by hand from `main` (the
+S-030 row of §6.3bis comes first). Until then, "corrected" in the scan register means "in the
+sources".
+
+**The pilot APK is built as a signed release since 2026-09-24** (scan S-030; it was the debug build,
 whose WebView storage - session cookie included - can be read over ADB). The workflow signs it only
 in its publishing job, with the four repository secrets listed in §6.3bis; **without them it stops
 and publishes nothing**, on purpose. It publishes only from `main` (scan S-122). The link moved from
@@ -1467,6 +1566,27 @@ the `android-debug` release to `android-pilot/hybrx-pilot.apk`, the old release 
 first run, and **whoever has the debug pilot uninstalls it before installing this one**: Android
 does not install an app over one signed with a different key. Full procedure in
 [docs/prodotto/APP-MOBILE.md](docs/prodotto/APP-MOBILE.md), "Release build and signing".
+
+**On an iPhone, check once that the bridge on screen is ours** (scan S-035 iOS side and S-124,
+reopened in round 10 and corrected on 2026-10-03). Capacitor 8's `SceneDelegate` builds the root
+controller itself and replaced the one the storyboard named, so `HybrxBridgeViewController` - which
+mutes `CapacitorCookies`/`CapacitorHttp` and keeps the cookies out of backups - never ran;
+`prepare.mjs` now replaces that line too, and `mobile/tests/native-projects.test.mjs` reads it. None
+of it has been compiled or run on a phone. On the first `.ipa` built after it (re-signed with a free
+Apple ID is enough: HealthKit is not involved):
+
+1. Sign in with «mantieni l'accesso» ticked, so that a persistent cookie exists.
+2. **With a Mac**: run it from Xcode on the iPhone, *Debug View Hierarchy*: the root controller is
+   `App.HybrxBridgeViewController`, not `CAPBridgeViewController`. Paused in the debugger,
+   `po try FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("Cookies").resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup`
+   prints `Optional(true)`; the same for `WebKit`.
+3. **Without a Mac**: an unencrypted local backup of the iPhone (Finder/iTunes, or `idevicebackup2
+   backup` from libimobiledevice on Linux), then look inside it at the `AppDomain-app.hybrx.mobile`
+   domain (`idevicebackup2 unback`, or any backup browser): **no file under `Library/Cookies/` or
+   `Library/WebKit/`**. Both fixes are in the same method of our controller, so cookies found there
+   mean the stock controller is on screen and the cookie plugins are callable too.
+
+Either way, a failure means the template changed under `prepare.mjs`: do not publish that `.ipa`.
 
 **A phone whose Android System WebView is older than 120 opens the offline page**, which now says
 to update it (scan S-123): below that version Capacitor injects its bridge into the HTML stream and

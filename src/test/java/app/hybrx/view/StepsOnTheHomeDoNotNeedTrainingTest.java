@@ -129,7 +129,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
     void theBurnedTileSplitsTheTotal() {
         String trained = render("numbers", context -> {
             context.setVariable("today", LocalDate.of(2026, 9, 28));
-            context.setVariable("summary", new DashboardSummary(0, null, List.of(), null,
+            context.setVariable("summary", new DashboardSummary(0, null, List.of(),
                     List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)),
                     List.of(), DashboardSummary.PlannedWeek.none()));
             context.setVariable("energy", new DailyEnergy(232, false, false, 353));
@@ -154,7 +154,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
     void theTwoPhotoTilesAreAsTallAsEachOther() {
         String both = render("numbers", context -> {
             context.setVariable("today", LocalDate.of(2026, 9, 28));
-            context.setVariable("summary", new DashboardSummary(0, 1.0, List.of(), null,
+            context.setVariable("summary", new DashboardSummary(0, 1.0, List.of(),
                     List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)),
                     List.of(), DashboardSummary.PlannedWeek.none()));
             context.setVariable("energy", new DailyEnergy(232, false, false, 353));
@@ -182,7 +182,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
                     DashboardSummary.DisciplineProgress.Unit.SESSIONS, 1, 3);
             var km = new DashboardSummary.DisciplineProgress(app.hybrx.model.SportType.RUNNING,
                     DashboardSummary.DisciplineProgress.Unit.KILOMETRES, 7.5, 12);
-            context.setVariable("summary", new DashboardSummary(0, 1.0, List.of(), null,
+            context.setVariable("summary", new DashboardSummary(0, 1.0, List.of(),
                     List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)), List.of(),
                     new DashboardSummary.PlannedWeek(List.of(lead, km))));
             context.setVariable("energy", new DailyEnergy(232, false, true, 353));
@@ -214,7 +214,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
         return render("numbers", context -> {
             context.setVariable("todaySteps", steps);
             context.setVariable("today", LocalDate.of(2026, 9, 21));
-            context.setVariable("summary", new DashboardSummary(0, null, List.of(), null, recent,
+            context.setVariable("summary", new DashboardSummary(0, null, List.of(), recent,
                     List.of(), DashboardSummary.PlannedWeek.none()));
             context.setVariable("energy", new DailyEnergy(0, false, false));
         });

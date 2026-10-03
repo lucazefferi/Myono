@@ -7,7 +7,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -65,7 +64,8 @@ class EveryProfileSheetWritesOnlyItsFieldsTest {
     void tooYoungIsRefused() {
         var page = new AccountPages.Profile();
 
-        MvcResult result = page.post("/profile/eta", "birthDate", LocalDate.now().minusYears(12).toString(),
+        MvcResult result = page.post("/profile/eta", "birthDate",
+                app.hybrx.service.AthleteClockForTests.rome().serviceToday().minusYears(12).toString(),
                 "sex", "female");
 
         verify(page.users, never()).updateProfile(any(), any(), any());
@@ -124,7 +124,6 @@ class EveryProfileSheetWritesOnlyItsFieldsTest {
         assertThat(page.post("/profile", everything()).getResponse().getStatus())
                 .as("POST /profile: una scheda aperta prima del rilascio non riscrive tutte le colonne").isEqualTo(405);
         verify(page.users, never()).updateProfile(any(), any(), any());
-        verify(page.users, never()).updateProfile(any(), any());
     }
 
     @Test

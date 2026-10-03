@@ -128,7 +128,7 @@ public class AccountResetTest {
         when(users.findForAuthentication(any())).thenReturn(java.util.Optional.of(
                 new app.hybrx.dto.AuthenticationView(
                         userId, "a@example.com", "A", app.hybrx.model.Role.USER,
-                        "{bcrypt}hash", true)));
+                        "{bcrypt}hash", app.hybrx.model.AccountStatus.ACTIVE)));
 
         GdprService gdpr = new GdprService(
                 users, reset, mock(DashboardService.class), mock(TelemetryQueryService.class), storage, encoder,

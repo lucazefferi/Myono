@@ -175,8 +175,8 @@ public class UserAccount {
     private String preferredLanguage = SupportedLanguage.DEFAULT.tag();
 
     /**
-     * Preferred colour theme, stored as {@code "dark"} or {@code "light"} to match the CHECK
-     * constraint in the migration and stay readable in the database.
+     * Preferred colour theme, always {@code "dark"} since 03/10 and read by nobody: the column leaves in two
+     * releases ({@code docs/lavoro/DA-FARE.md} §24). The CHECK still allows {@code "light"}, which older rows may hold.
      */
     @Column(name = "preferred_theme", nullable = false, length = 8)
     private String preferredTheme = Theme.DEFAULT.id();
@@ -514,12 +514,6 @@ public class UserAccount {
 
     public void setPreferredLanguage(SupportedLanguage language) {
         this.preferredLanguage = language.tag();
-    }
-
-    public Theme getPreferredTheme() {
-        // Parsed defensively, like the language: an unexpected value in the column falls back to
-        // the default theme rather than reaching the page.
-        return Theme.fromIdOrDefault(preferredTheme);
     }
 
     public void setPreferredTheme(Theme theme) {

@@ -46,7 +46,7 @@ public class DatabaseUserDetailsService implements UserDetailsService, UserDetai
 
         CurrentUser currentUser = new CurrentUser(
                 account.id(), account.email(), account.displayName(), account.role());
-        return new CurrentUserPrincipal(currentUser, account.passwordHash(), account.enabled());
+        return new CurrentUserPrincipal(currentUser, account.passwordHash(), account.status());
     }
 
     /**
