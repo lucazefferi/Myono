@@ -135,7 +135,9 @@ public final class WeekRearranger {
         }
         return switch (sport) {
             case STRENGTH -> SessionKind.STRENGTH;
-            case TRAINING -> SessionKind.METCON;
+            // Hyrox, OCR e CrossFit (03/10) pesano come un METCON: lavoro a stazioni, gambe comprese. Proposta
+            // approvata da Luca il 03/10.
+            case TRAINING, HYROX, OCR, CROSSFIT -> SessionKind.METCON;
             case RUNNING -> {
                 if (PlannedSessionView.intervalKmIn(note) != null) {
                     yield SessionKind.QUALITY;
@@ -164,7 +166,7 @@ public final class WeekRearranger {
             return Weight.LIGHT;
         }
         return switch (sport) {
-            case STRENGTH, TRAINING -> Weight.STRENGTH;
+            case STRENGTH, TRAINING, HYROX, OCR, CROSSFIT -> Weight.STRENGTH;
             case RUNNING, CYCLING, SWIMMING -> Weight.EASY;
             default -> Weight.LIGHT;
         };

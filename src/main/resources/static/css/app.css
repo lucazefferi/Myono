@@ -3355,6 +3355,9 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 22%, transparent), 0 18px 48px rgba(0, 0, 0, .45);
   animation: fest-hero 1900ms var(--ease-snap) both;
 }
+/* L'icona della festa dentro il disco, sopra la frase (Luca, 03/10): manubrio, coppa, calendario, bandiera. */
+.fest-icon { display: block; margin: 0 auto 8px; width: 34px; height: 34px; }
+.fest-icon .ico { display: block; width: 100%; height: 100%; }
 @keyframes fest-ring {
   from { opacity: .9; transform: scale(.3); }
   to { opacity: 0; transform: scale(2.6); }
@@ -4108,15 +4111,6 @@ label.session-keep {
    aprono, questa compresa. */
 .goal-fold .goal-list { margin: 0; }
 
-/* Le tre righe che sono una gara a se'. Nessuna casella di sedute accanto: la riga e' la spunta e
-   la sua domanda, e la domanda sta sotto e rientrata come stanno i bersagli settimanali delle
-   altre - stessa colonna, stesso stacco, cosi' le sette righe si leggono come una lista sola.
-
-   display: block e non il suo inline: su uno span in linea il margine sinistro sposta solo l'inizio
-   della prima riga, non i campi dentro, e i campi restavano incollati al bordo. Misurato. */
-.discipline-race .goal-detail { flex: 0 0 100%; margin: 10px 0 0; }
-.discipline-race .goal-detail label { margin-top: 12px; }
-.discipline-race .goal-detail label:first-child { margin-top: 0; }
 /* Indented to sit under the label rather than under the checkbox, so the column of boxes
    reads as belonging to the names above them. */
 /*
@@ -12738,6 +12732,10 @@ h3.session-exercise-name {
   --sport-swimming: #10b981;
   --sport-hiking: #f59e0b;
   --sport-walking: #e879f9;
+  /* Hyrox, OCR e CrossFit (03/10), discipline anche loro: giallo, lime e rosso, lontani dai sei di sopra. */
+  --sport-hyrox: #facc15;
+  --sport-ocr: #a3e635;
+  --sport-crossfit: #ef4444;
 }
 .sport-ink { display: inline-flex; align-items: center; color: var(--accent-text); }
 .sport-ink .ico { display: block; }
@@ -12759,6 +12757,9 @@ h3.session-exercise-name {
 .agenda-month-sport[data-sport="swimming"] { color: var(--sport-swimming); }
 .agenda-month-sport[data-sport="hiking"] { color: var(--sport-hiking); }
 .agenda-month-sport[data-sport="walking"] { color: var(--sport-walking); }
+.agenda-month-sport[data-sport="hyrox"] { color: var(--sport-hyrox); }
+.agenda-month-sport[data-sport="ocr"] { color: var(--sport-ocr); }
+.agenda-month-sport[data-sport="crossfit"] { color: var(--sport-crossfit); }
 
 /* ----------------------------------------------------------------------------
    TREND CARICHI
@@ -16943,14 +16944,18 @@ label.error-page-menu {
 .week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-sole.webp'); --foto-y: 8%; }
 .week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-carta.webp'); }
 .week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-carta.webp'); --foto-y: 6%; }
+/* Il trekking, tre foto (Luca, 03/10): il bosco, il prato e il sentiero. */
+.week-plan[data-photo="trek"]::before { background-image: url('/img/home/trekking-bosco.webp'); --foto-y: 8%; }
+.week-plan[data-photo="trek"][data-variant="2"]::before { background-image: url('/img/home/trekking-prato.webp'); --foto-y: 8%; }
+.week-plan[data-photo="trek"][data-variant="3"]::before { background-image: url('/img/home/trekking-sentiero.webp'); --foto-y: 8%; }
 .week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-carta.webp'); }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-carta.webp'); }
-/* Hyrox, tre foto come la corsa (Luca, 03/10): il vogatore e la palla. Pronte, come la prima: nessuna carta porta ancora
-   data-photo="hyrox". */
+/* Hyrox, tre foto come la corsa (Luca, 03/10): il vogatore e la palla. Dal 03/10 Hyrox e' una disciplina, e le sue
+   sedute e gare le mostrano. */
 .week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo.webp'); --foto-y: 8%; }
 .week-plan[data-photo="hyrox"][data-variant="3"]::before { background-image: url('/img/home/hyrox-palla.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-carta.webp'); }
-/* L'OCR, tre foto come la corsa (Luca, 03/10). Pronte come Hyrox e CrossFit: nessuna carta porta ancora data-photo="ocr". */
+/* L'OCR, tre foto come la corsa (Luca, 03/10). Disciplina dal 03/10, come Hyrox e CrossFit. */
 .week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-muro.webp'); --foto-y: 8%; }
 .week-plan[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-sacco.webp'); --foto-y: 8%; }
 .week-plan[data-photo="ocr"][data-variant="3"]::before { background-image: url('/img/home/ocr-scala.webp'); --foto-y: 8%; }

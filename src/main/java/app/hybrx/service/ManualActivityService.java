@@ -48,9 +48,18 @@ public class ManualActivityService {
 
     private static final Logger log = LoggerFactory.getLogger(ManualActivityService.class);
 
-    /** The four the form offers. Anything else is a request this application did not draw. */
-    private static final Set<SportType> OFFERED =
-            Set.of(SportType.RUNNING, SportType.WALKING, SportType.STRENGTH, SportType.OTHER);
+    /**
+     * What the form offers: every discipline an athlete can declare, and «something else». Anything else is a
+     * request this application did not draw. Erano quattro - corsa, camminata, palestra, altro - e un atleta che
+     * aveva dichiarato il nuoto non poteva segnare una nuotata (03/10: <i>«aggiungi le discipline»</i>).
+     */
+    private static final Set<SportType> OFFERED = offered();
+
+    private static Set<SportType> offered() {
+        Set<SportType> all = java.util.EnumSet.copyOf(SportType.declarable());
+        all.add(SportType.OTHER);
+        return java.util.Collections.unmodifiableSet(all);
+    }
 
     /** Bounds a session may plausibly fall inside; past them it is a typo, not a workout. */
     private static final int MAX_SECONDS = 12 * 60 * 60;

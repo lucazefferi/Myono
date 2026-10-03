@@ -272,6 +272,11 @@ public class GoalsForm {
             return goal == null ? "" : goal.messageSuffix();
         }
 
+        /** La disciplina sotto cui la riga si apre ({@code AthleteGoal.discipline}), o vuoto; null-safe come le altre. */
+        public String getDiscipline() {
+            return goal == null || goal.discipline() == null ? "" : goal.discipline().name();
+        }
+
         /**
          * L'icona accanto all'obiettivo, o {@code null} quando non ne ha una.
          *

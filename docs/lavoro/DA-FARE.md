@@ -2371,7 +2371,7 @@ che il foglio di stile arrivi con gli `url('/img/...')` riscritti con l'impronta
 ## 28. Piani di allenamento, fase 2: le regole che mancano a un piano che non è un blocco verso una gara — *in lista (03/10)*
 
 **Cos'è.** Dal 03/10 un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
-(DECISIONI 2026-10-03 (21)). La fase 1 è fatta: le pagine, gli scopi, la durata, i legami, la fusione di due piani, un
+(DECISIONI 2026-10-03 (23)). La fase 1 è fatta: le pagine, gli scopi, la durata, i legami, la fusione di due piani, un
 solo blocco verso una gara aperto. Restano le parti che sono regole di allenamento, e quindi di Davide.
 
 **Cosa resta, e di chi è.**

@@ -54,7 +54,7 @@ public class WorkoutEnergyEstimate {
      *
      * <p>Running 8 km/h is 8.3 (code 12030), cycling 16-19 km/h is 6.8 (01040), swimming leisurely
      * is 6.0 (18310), walking briskly is 3.5 (17200), hiking is 6.0 (17080), resistance training is
-     * 3.5 (02054). Anything unrecognised is priced as general conditioning, 4.0.
+     * 3.5 (02054), Hyrox, OCR and CrossFit are vigorous circuit training, 8.0 (02040). Anything unrecognised is priced as general conditioning, 4.0.
      *
      * <p>One table, not one number: pricing an hour's running as an hour's gym work was the other
      * half of the same wrong answer, and it under-counts by more than half.
@@ -77,6 +77,9 @@ public class WorkoutEnergyEstimate {
             case HIKING -> new BigDecimal("6.0");
             case WALKING -> new BigDecimal("3.5");
             case STRENGTH -> MET_RESISTANCE_TRAINING;
+            // Hyrox, OCR e CrossFit (03/10): circuit training a sforzo vigoroso, codice 02040, 8.0. Corsa e
+            // lavoro a stazioni insieme: più della palestra, poco meno della corsa. Approvato da Luca, 03/10.
+            case HYROX, OCR, CROSSFIT -> new BigDecimal("8.0");
             case TRAINING, OTHER -> new BigDecimal("4.0");
         };
     }

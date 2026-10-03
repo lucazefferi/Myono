@@ -88,7 +88,8 @@
             </p>
             <ul class="discipline-list">
                 <!--/*
-                  Le quattro discipline vere: corsa, palestra, camminata, trail. Ognuna con quante
+                  Le discipline: corsa, palestra, camminata, trail, nuoto, e dal 03/10 Hyrox, OCR e CrossFit con il
+                  loro obiettivo nella tendina (prima erano righe a parte). Ognuna con quante
                   sedute a settimana, i chilometri dove vogliono dire qualcosa, e - se ne ha - la
                   tendina dei suoi obiettivi.
                 */-->
@@ -160,81 +161,15 @@
                         </summary>
                         <ul class="goal-list">
                             <th:block th:each="goal, g : *{goals}"
-                                      th:if="${goal.category == row.goalCategory
-                                              and !#lists.contains(ownDisciplineGoals, goal.goal)}">
+                                      th:if="${goal.discipline == row.sport}">
                                 <th:block th:replace="~{fragments/goal-row :: row(${goal}, ${g.index})}"></th:block>
                             </th:block>
                         </ul>
                     </details>
                 </li>
 
-                <!--/*
-                  Le tre che sono una disciplina a se': CrossFit, Hyrox, gare a ostacoli.
-
-                  Stanno in questa lista e non in una carta piu' in basso perche' e' cosi' che si
-                  descrive chi le fa - non come una varieta' di palestra. Restano obiettivi, pero':
-                  ognuna e' una cosa per cui ci si allena, ognuna porta la sua domanda (il WOD, il
-                  tipo di gara, gli ostacoli e la distanza) e nessuna e' uno sport che un orologio
-                  registra - per questo non sono in SportType.
-
-                  Niente sedute a settimana su queste righe: il carico settimanale si scrive su corsa
-                  e palestra, che e' anche cio' che il coach legge quando una di queste e' spuntata e
-                  non e' stata dichiarata nessuna disciplina.
-                */-->
-                <li class="discipline discipline-race" th:each="goal, g : *{goals}"
-                    th:if="${#lists.contains(ownDisciplineGoals, goal.goal)}"
-                    th:id="'goal-' + ${goal.messageSuffix}">
-                    <label class="discipline-pick">
-                        <input type="checkbox" th:field="*{goals[__${g.index}__].selected}">
-                        <input type="hidden" th:field="*{goals[__${g.index}__].goal}">
-                        <!--/* L'icona, come accanto alle discipline sopra (28/09): la riga di OCR,
-                             CrossFit e Hyrox era l'unica senza sagoma. */-->
-                        <th:block th:if="${goal.iconName != null}">
-                            <th:block th:replace="~{fragments/icons :: icon(${goal.iconName})}"></th:block>
-                        </th:block>
-                        <span th:text="#{'goals.goal.' + ${goal.messageSuffix}}">CrossFit</span>
-                    </label>
-
-                    <span class="goal-detail" th:if="${goal.needsObstacleCourse}">
-                        <label th:for="'obstacles-' + ${goal.messageSuffix}"
-                               th:text="#{goals.detail.obstacles}">Obstacles</label>
-                        <input type="number" min="0" max="200"
-                               th:id="'obstacles-' + ${goal.messageSuffix}"
-                               th:field="*{goals[__${g.index}__].obstacles}">
-
-                        <label th:for="'distance-' + ${goal.messageSuffix}"
-                               th:text="#{goals.detail.distance}">Distance</label>
-                        <select th:id="'distance-' + ${goal.messageSuffix}"
-                                th:field="*{goals[__${g.index}__].distanceKm}">
-                            <option value="" th:text="#{goals.detail.distance.unset}">Not decided</option>
-                            <option value="5">5 km</option>
-                            <option value="10">10 km</option>
-                            <option value="20">20 km</option>
-                        </select>
-                    </span>
-
-                    <span class="goal-detail" th:if="${goal.needsText}">
-                        <label th:for="'detail-' + ${goal.messageSuffix}"
-                               th:text="#{'goals.detail.text.' + ${goal.messageSuffix}}">Details</label>
-                        <input type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).GOAL_DETAIL}"
-                               th:id="'detail-' + ${goal.messageSuffix}"
-                               th:field="*{goals[__${g.index}__].detailText}"
-                               th:attr="placeholder=#{'goals.detail.placeholder.' + ${goal.messageSuffix}}">
-                    </span>
-                </li>
             </ul>
 
-            <!--/*
-              Dove finiscono le sedute settimanali delle tre gare.
-
-              Non hanno una casella propria: sono cose per cui ci si allena, non un giorno di
-              calendario, e il carico si scrive su corsa e palestra. Detto qui invece che lasciato
-              intuire, altrimenti sembra una casella dimenticata.
-            */-->
-            <p class="muted" th:if="${!#lists.isEmpty(ownDisciplineGoals)}"
-               th:text="#{goals.raceHint}">
-                Sessions a week for these go on running and the gym.
-            </p>
         </details>
 
 

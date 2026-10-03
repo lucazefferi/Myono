@@ -9,8 +9,13 @@
   since e within, in millisecondi, quando l'evento ha un'ora: una cosa vecchia aperta per la prima volta non fa festa (un
   allenamento di marzo guardato oggi). Senza, vale la chiave sola (la settimana in corso).
 */-->
+<!--/* Dentro, nascosta con il segno, l'icona della festa (Luca, 03/10: «un'icona per ogni festa dentro il disco»): il
+     manubrio per l'allenamento chiuso, la coppa del record, il calendario della settimana, la bandiera della gara.
+     app.js la copia nel disco: le sagome stanno qui, nei template, e lo script non sa disegnarle. */-->
 <span th:fragment="mark(kind, key, since, within)" class="fest-mark" hidden
       th:attr="data-fest=${kind},data-fest-key=${key},data-fest-since=${since},data-fest-within=${within},
-               data-fest-label=#{'fest.' + ${kind}}"></span>
+               data-fest-label=#{'fest.' + ${kind}}"><th:block
+      th:with="glyph=${kind == 'seduta' ? 'sport-strength' : (kind == 'record' ? 'record' : (kind == 'settimana' ? 'calendar' : 'race-flag'))}"><span
+      th:replace="~{fragments/icons :: icon(${glyph})}"></span></th:block></span>
 </body>
 </html>

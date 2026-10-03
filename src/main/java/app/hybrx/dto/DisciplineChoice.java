@@ -297,21 +297,12 @@ public class DisciplineChoice {
     }
 
     /**
-     * Which group of goals folds open under this discipline, or blank when it has none.
-     *
-     * <p>The page reads it to filter the goal rows: everything with this suffix belongs inside this
-     * discipline's own fold. Blank for walking and trail, which have nothing to be training *for*
-     * beyond doing them — and an empty fold under a checkbox promises something that is not there.
+     * Whether anything opens under it at all: a goal whose discipline is this one ({@code AthleteGoal.discipline}).
+     * Hyrox, OCR e CrossFit hanno il loro obiettivo, dal 03/10 nella loro tendina.
      */
-    public String getGoalCategory() {
-        SportType parsed = sport == null ? null : SportType.valueOf(sport);
-        return parsed == null || parsed.goalCategory() == null
-                ? "" : parsed.goalCategory().messageSuffix();
-    }
-
-    /** Whether anything opens under it at all. */
     public boolean isHasGoals() {
-        return !getGoalCategory().isEmpty();
+        return sport != null && java.util.Arrays.stream(app.hybrx.model.AthleteGoal.values())
+                .anyMatch(goal -> goal.discipline() != null && goal.discipline().name().equals(sport));
     }
 
     /** Lower-cased name, for building the {@code sport.*} message key in the template. */

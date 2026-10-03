@@ -84,16 +84,12 @@ public enum AthleteGoal {
     }
 
     /**
-     * The three that are a discipline in their own right on the goals page.
+     * The three race goals: CrossFit, Hyrox and obstacle racing.
      *
-     * <p>CrossFit, Hyrox and obstacle racing are ticked in the "what do you train?" list beside
-     * running and the gym, because that is how somebody who does them describes themselves — not as
-     * a variety of gym work. They are goals all the same: each is a thing you train *for*, each
-     * carries its own question (the WOD, the race, the obstacles and the distance), and none of them
-     * is a sport a watch records.
-     *
-     * <p>Which is why they are here and not in {@link SportType}: that vocabulary is what an
-     * imported activity can be, and nothing arrives from a watch saying "Hyrox".
+     * <p>Each is a thing you train *for*, and each carries its own question (the WOD, the race, the obstacles and the
+     * distance). Dal 03/10 sono anche discipline in {@link SportType} (Luca: <i>«rendile tutte discipline»</i>), e
+     * sulla pagina l'obiettivo sta nella tendina della sua disciplina ({@link #discipline()}). Prima stavano qui
+     * soltanto, perché nessun orologio registra un Hyrox - ed è ancora vero: le scrive l'atleta.
      *
      * <p>Ticking one means running and the gym, in the coach's eyes — see {@link #impliesRunningAndGym}.
      */
@@ -111,6 +107,28 @@ public enum AthleteGoal {
      */
     public boolean impliesRunningAndGym() {
         return ownDiscipline().contains(this);
+    }
+
+    /**
+     * La disciplina sotto cui l'obiettivo si apre sulla pagina degli obiettivi, o null per il peso.
+     *
+     * <p>Dal 03/10 Hyrox, OCR e CrossFit sono discipline (Luca: <i>«rendile tutte discipline»</i>): il loro obiettivo -
+     * il WOD, il tipo di gara, gli ostacoli e la distanza - sta nella tendina della loro disciplina, come la mezza
+     * maratona sta sotto la corsa. Prima erano righe a parte accanto alle discipline, con la casella dell'obiettivo
+     * che faceva da disciplina.
+     */
+    public SportType discipline() {
+        return switch (this) {
+            case HYROX -> SportType.HYROX;
+            case OCR -> SportType.OCR;
+            case CROSSFIT -> SportType.CROSSFIT;
+            default -> switch (category) {
+                case RUNNING -> SportType.RUNNING;
+                case GYM -> SportType.STRENGTH;
+                case HYROX -> SportType.HYROX;
+                case WEIGHT -> null;
+            };
+        };
     }
 
     /** How the goals group, on the page and in the dashboard's decisions. */
@@ -185,7 +203,7 @@ public enum AthleteGoal {
     public String iconName() {
         // CrossFit ha la sua dal 28/09: la persona alla sbarra delle trazioni, disegnata da Luca.
         if (this == CROSSFIT) {
-            return "goal-crossfit";
+            return "sport-crossfit";
         }
         // E calisthenics la sua (28/09): la figura sulle parallele. Era il bilanciere della palestra.
         if (this == CALISTHENICS) {
@@ -197,19 +215,19 @@ public enum AthleteGoal {
         }
         // E l'OCR la sua (28/09): la figura che scavalca l'ostacolo.
         if (this == OCR) {
-            return "goal-ocr";
+            return "sport-ocr";
         }
         // E l'ibrido la sua (28/09): nuoto, bici e corsa.
         if (this == HYBRID) {
             return "goal-hybrid";
         }
         if (this == HYROX) {
-            return "goal-hyrox";
+            return "sport-hyrox";
         }
         return switch (category) {
             case RUNNING -> "sport-running";
             case GYM -> "sport-strength";
-            case HYROX -> "goal-hyrox";
+            case HYROX -> "sport-hyrox";
             case WEIGHT -> null;
         };
     }

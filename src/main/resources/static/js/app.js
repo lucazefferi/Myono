@@ -6258,7 +6258,17 @@ window.hybrxPagina = (function () {
     }
     var eroe = document.createElement('span');
     eroe.className = 'fest-hero';
-    eroe.textContent = segno.getAttribute('data-fest-label') || '';
+    // L'icona della festa sopra la frase (03/10): e' gia' nel segno, nascosta (fragments/fest :: mark), e qui la si copia.
+    var sagoma = segno.querySelector('svg');
+    if (sagoma) {
+      var icona = document.createElement('span');
+      icona.className = 'fest-icon';
+      icona.appendChild(sagoma.cloneNode(true));
+      eroe.appendChild(icona);
+    }
+    var frase = document.createElement('span');
+    frase.textContent = segno.getAttribute('data-fest-label') || '';
+    eroe.appendChild(frase);
     festa.appendChild(eroe);
     document.body.appendChild(festa);
     window.setTimeout(function () { festa.remove(); }, DURATA);
@@ -6266,7 +6276,7 @@ window.hybrxPagina = (function () {
     var voce = document.createElement('p');
     voce.className = 'sr-only';
     voce.setAttribute('role', 'status');
-    voce.textContent = eroe.textContent;
+    voce.textContent = frase.textContent;
     document.body.appendChild(voce);
     window.setTimeout(function () { voce.remove(); }, DURATA + 1000);
   }

@@ -509,8 +509,10 @@ informativo senza vendor lock-in.
 
 > **[v4.70] (2026-10-03)** **La parola sotto l'anello ha cinque fasce**, al posto delle quattro (Pronto da 75,
 > Attenzione da 45 a 74, Rallenta sotto): da 80 «Pronto a spingere», da 60 «Buona condizione», da 40 «Attenzione»,
-> da 20 «Consigliato il riposo», sotto 20 «Riposo assoluto». «Riposato» e «Dati assenti» restano. Il «?» le elenca,
+> da 20 «Consigliato il riposo», sotto 20 «Riposo assoluto». ~~«Riposato» e «Dati assenti» restano.~~ Il «?» le elenca,
 > e non dice più che il numero scende stando fermi. `docs/DECISIONI.md`, 2026-10-03.
+> **[v4.84] (2026-10-03)** **«Riposato» non c'è più**: una settimana senza allenamenti è la fascia del suo punteggio,
+> «Pronto a spingere» con un 100. Resta «Dati assenti» (`docs/DECISIONI.md`, 2026-10-03 (22)).
 
 > **[v4.71] (2026-10-03)** **Una gara ha la sua carta sulla home, dai sette giorni prima fino al giorno stesso**, sopra «In
 > programma»: la casella del giorno, la bandiera, «Gara · fra N giorni», il nome, e sotto disciplina, ora e durata
@@ -1188,7 +1190,8 @@ informativo senza vendor lock-in.
 > Ripetute») e «Dettagli» con la freccia, che apre la piega con i pezzi previsti e «Modifica, elimina o sposta
 > attività»; niente barre né bordi di colore. Ha la foto della disciplina a destra, nera che sfuma nel colore della
 > carta e sempre scura, anche nel tema chiaro: corsa e nuoto; le foto di Hyrox e CrossFit sono pronte ma non
-> ancora collegate, in attesa della logica che le sceglie (`docs/DECISIONI.md`, 2026-09-29 (2)).
+> ancora collegate, in attesa della logica che le sceglie (`docs/DECISIONI.md`, 2026-09-29 (2)). **[v4.83]** Collegate
+> dal 03/10: Hyrox, OCR e CrossFit sono discipline, e le loro sedute hanno le loro foto, come il trekking.
 > **[v4.69] (2026-10-02)** **Una seduta del giorno già fatta lo dice**: l'occhiello è «Fatta» al posto di «In programma»,
 > occhiello e bordo sono nel colore del dettaglio, e la freccia è un disco pieno con la spunta, che apre la piega come
 > lei (`docs/DECISIONI.md`, 2026-10-02 (6)).
@@ -1321,7 +1324,7 @@ informativo senza vendor lock-in.
 
 ### RF-18 — Discipline e obiettivi
 
-- «Cosa alleni?»: sette discipline dichiarabili, ognuna con le sedute a settimana e — dove un totale
+- «Cosa alleni?»: otto discipline dichiarabili (sette fino al 03/10, [v4.83]), ognuna con le sedute a settimana e — dove un totale
   settimanale significa qualcosa — i chilometri.
 - Gli obiettivi stanno sotto la disciplina a cui appartengono; il peso è una scheda a sé, perché non
   è una disciplina.
@@ -1332,6 +1335,13 @@ informativo senza vendor lock-in.
   > Un km sbagliato apre «Cosa alleni?», dove sta il campo.
   > **[v4.33] (2026-09-26)** La testata esce dalla carta (la schermata 18 del mock), con una riga vera:
   > «Per cosa ti alleni: il coach li legge sempre.» L'ordine e le pieghe restano quelli chiesti da Davide.
+  > **[v4.83] (2026-10-03)** Sostituisce «sette discipline dichiarabili»: sono otto - corsa, palestra, camminata,
+  > trail e trekking, nuoto, **Hyrox, gare a ostacoli (OCR), CrossFit**. Le ultime tre erano righe di obiettivo
+  > accanto alle discipline; ora sono discipline con le sedute a settimana, e il loro obiettivo (il tipo di gara, gli
+  > ostacoli e la distanza, il WOD) sta nella loro tendina. Lo stesso elenco, con le stesse sagome, si sceglie
+  > nell'agenda (prima solo corsa, camminata e palestra), nella gara e nell'allenamento a mano (prima mancavano nuoto e
+  > trekking). Le carte delle sedute e delle gare di trekking, Hyrox, OCR e CrossFit hanno le loro foto
+  > (`docs/DECISIONI.md`, 2026-10-03 (21)).
 
 ### RF-19 — Sincronizzazioni
 
@@ -2898,7 +2908,7 @@ modifica di dipendenza+config, non di codice.
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana | USER |
-| **[v4.83]** `/piani`, `/piani/nuovo`, `/piani/{id}` | training/plans, training/plan-new, training/plan | «Piani di allenamento»: gli aperti e i chiusi (`?pagina=`), il modulo «Nuovo piano» (`?evento=` con la data già scelta), il piano con le sue date (`?collega` apre «Vuoi collegarlo a un evento o a un altro piano?») | USER (owner) |
+| **[v4.85]** `/piani`, `/piani/nuovo`, `/piani/{id}` | training/plans, training/plan-new, training/plan | «Piani di allenamento»: gli aperti e i chiusi (`?pagina=`), il modulo «Nuovo piano» (`?evento=` con la data già scelta), il piano con le sue date (`?collega` apre «Vuoi collegarlo a un evento o a un altro piano?») | USER (owner) |
 | **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta, e il foglio «Nuova seduta» (`?nuova=GIORNO` lo apre su quel giorno) | USER |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio. **[v4.33]** `?pesa` apre «Pesati oggi», `?promemoria` i giorni del promemoria | USER |
@@ -2991,7 +3001,7 @@ modifica di dipendenza+config, non di codice.
 > delle date segnate, qui sopra, l'ora e la durata c'erano dalla migrazione `V98`: la riga diceva
 > ancora «solo il giorno».
 
-> **[v4.83] (2026-10-03)** **Un piano sta in piedi da solo, un evento anche** (sostituisce, in [v4.21] e [v4.22], i
+> **[v4.85] (2026-10-03)** **Un piano sta in piedi da solo, un evento anche** (sostituisce, in [v4.21] e [v4.22], i
 > passi 2 e 3 del foglio, «Salva la data», «Costruisci il programma», `POST /programma/apri`, `?evento=` e l'offerta
 > «Preparala»). Il foglio «Fissa una gara o un evento» è un passo solo verso `POST /events`. Dopo il salvataggio di una
 > data che deve ancora arrivare, di qualunque tipo, si apre il foglio «Vuoi collegare questa gara a un piano di
@@ -3004,7 +3014,7 @@ modifica di dipendenza+config, non di codice.
 > piani aperti. Dopo «Crea il piano» si apre «Vuoi collegarlo a un evento o a un altro piano?» (più d'una scelta, o
 > nessuna); due piani collegati diventano uno. Più piani aperti insieme (al più sei), ma un solo blocco verso una gara:
 > un secondo chiede «Collegali in un piano solo» o «Sostituisci il piano». Il perché e quello che manca:
-> `docs/DECISIONI.md` 2026-10-03 (21).
+> `docs/DECISIONI.md` 2026-10-03 (23).
 
 > **[v4.23] (2026-09-26)** **La home è la schermata 01 del mock** (l'ordine è in RF-09). Tre cose
 > cambiano anche fuori dalla home. **La riga di una data segnata** (`week-strip :: eventRow`, sulla
@@ -3275,7 +3285,7 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `GET /api/activities/{id}/telemetry?metrics=…` | REST | Serie decimate (≤ 1.200 punti/serie) |
 | `GET /chat` · `GET /chat/{id}` | MVC | La conversazione più recente, o una per id; **[v4.35]** `?nuova=true`, una conversazione nuova. Legge soltanto |
 | `POST /chat/messages` | MVC | Invio di una domanda, o di una decisione su una proposta (`decision=yes\|no`, mai al modello). **[v4.35]** Con HTMX il frammento del filo; senza, PRG verso la conversazione, con la domanda rifiutata in flash. `POST /api/chat/messages` («la stessa operazione in JSON») non è mai esistita |
-| **[v4.83]** `POST /piani` · `POST /piani/{id}/collega` · `POST /piani/{id}/scollega` · `POST /piani/{id}/chiudi` · `POST /piani/{id}/elimina` · `POST /piani/collega-evento` | MVC | Un piano: crearlo (scopi `scopo`, durata `durata`/`settimane`/`fine`, gara `gara`/`nomeGara`/`giornoGara`, i campi del programma di prima; `conflitto=unisci\|sostituisci` risponde alla domanda su un secondo blocco), collegargli date (`eventi`) e piani (`piani`: si fondono), scollegare una data, chiuderlo, eliminarlo; e la risposta al foglio dopo una data salvata (`scelta`: un piano, `nuovo`, `no`). Conta nel secchio di `/events`. ~~`POST /programma/apri`~~ non c'è più |
+| **[v4.85]** `POST /piani` · `POST /piani/{id}/collega` · `POST /piani/{id}/scollega` · `POST /piani/{id}/chiudi` · `POST /piani/{id}/elimina` · `POST /piani/collega-evento` | MVC | Un piano: crearlo (scopi `scopo`, durata `durata`/`settimane`/`fine`, gara `gara`/`nomeGara`/`giornoGara`, i campi del programma di prima; `conflitto=unisci\|sostituisci` risponde alla domanda su un secondo blocco), collegargli date (`eventi`) e piani (`piani`: si fondono), scollegare una data, chiuderlo, eliminarlo; e la risposta al foglio dopo una data salvata (`scelta`: un piano, `nuovo`, `no`). Conta nel secchio di `/events`. ~~`POST /programma/apri`~~ non c'è più |
 | `POST /events` · `POST /events/{id}` · `POST /events/{id}/result` · `POST /events/{id}/delete` | MVC | Una data segnata: scriverla, correggerla, il suo risultato, toglierla. **[v4.38]** `from` dice la pagina a cui tornare (`storico`, `dashboard`, se no `/programma`) e sullo storico anche `p`; `expectedHours`/`expectedMinutes` sono testo con la forma di `EventDuration`; il risultato si scrive solo se ogni campo ha la sua forma (`RaceResultForm`), se no torna com'era scritto |
 | `GET/POST /storico/gare`, `/storico/record`, `/storico/infortuni` e le loro azioni | MVC | **[v4.38]** Le tre pagine prendono `p` e il parametro del foglio da aprire; i moduli rimandano `p`. `POST /storico/record` e `/storico/record/{id}` leggono `load` o `metres` secondo l'area (non più `value`), e `riga`; un rifiuto torna al foglio con la frase e i valori |
 | `GET /profile` · ~~`POST /profile`~~ · **[v4.42]** `POST /profile/{foglio}` · `POST /profile/password` · **[v4.41]** `POST /profile/reset` | MVC | Profilo, password e «Ricomincia da zero». **[v4.41]** Ogni rifiuto rimanda al profilo (PRG) con la frase in flash e l'ancora della sua carta; le password non vanno nel flash. **[v4.42]** Un foglio scrive solo i suoi campi (`ProfileSheet`; un nome che non c'è è 404, il modulo lungo è 405) e il rifiuto torna al suo foglio aperto (`/profile?corpo=true#corpo`) |

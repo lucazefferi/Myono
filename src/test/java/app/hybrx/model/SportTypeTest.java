@@ -31,7 +31,7 @@ class SportTypeTest {
         "Ride,CYCLING", "VirtualRide,CYCLING", "GravelRide,CYCLING",
         "MountainBikeRide,CYCLING", "EBikeRide,CYCLING",
         "Swim,SWIMMING", "Walk,WALKING", "Hike,HIKING",
-        "WeightTraining,STRENGTH", "Crossfit,STRENGTH",
+        "WeightTraining,STRENGTH", "Crossfit,CROSSFIT",
         "Workout,TRAINING", "Elliptical,OTHER", "AlpineSki,OTHER"
     })
     void mapsStravaSportTypes(String raw, SportType expected) {

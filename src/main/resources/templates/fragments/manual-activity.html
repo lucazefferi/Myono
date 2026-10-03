@@ -132,12 +132,11 @@
 
             <label for="manual-sport" th:text="#{manual.field.sport}">Discipline</label>
             <select id="manual-sport" name="sport" data-manual-sport required>
-                <option value="RUNNING" th:text="#{sport.running}"
-                        th:selected="${manualTyped != null and manualTyped.sport() == 'RUNNING'}">Running</option>
-                <option value="WALKING" th:text="#{sport.walking}"
-                        th:selected="${manualTyped != null and manualTyped.sport() == 'WALKING'}">Walking</option>
-                <option value="STRENGTH" th:text="#{sport.strength}"
-                        th:selected="${manualTyped != null and manualTyped.sport() == 'STRENGTH'}">Gym</option>
+                <!--/* Ogni disciplina dichiarabile, nell'ordine della pagina degli obiettivi (03/10: erano corsa,
+                     camminata e palestra scritte a mano, e mancavano nuoto e trekking). */-->
+                <option th:each="choice : ${T(app.hybrx.model.SportType).declarable()}"
+                        th:value="${choice.name()}" th:text="#{'sport.' + ${choice.name().toLowerCase()}}"
+                        th:selected="${manualTyped != null and manualTyped.sport() == choice.name()}">Running</option>
                 <option value="OTHER" th:text="#{manual.sport.other}"
                         th:selected="${manualTyped != null and manualTyped.sport() == 'OTHER'}">Something else</option>
             </select>
@@ -158,7 +157,7 @@
               I minuti restano da digitare: "inserire numeri direttamente, sennò con le rotelle è
               troppo menoso", ed e' vero - una rotella da 1 a 720 e' un'ora di scorrimento.
             */-->
-            <div class="manual-field" data-manual-for="RUNNING WALKING">
+            <div class="manual-field" data-manual-for="RUNNING WALKING HIKING SWIMMING">
                 <p class="manual-field-label" th:text="#{manual.field.km}">Distance</p>
                 <div class="manual-distance">
                     <span class="manual-wheel">

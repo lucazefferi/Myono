@@ -231,7 +231,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (23) — Le schede palestra stanno nella piega della palestra di oggi, non in una carta loro
 - 2026-10-01 (4) — «Questa settimana» conta il calendario, da qualunque sezione arrivi
 - 2026-10-02 (4) — Le letture della settimana: il cerchio della seduta fatta, la frase dalla causa vera, quello fuori calendario in più
-- 2026-10-03 (21) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
+- 2026-10-03 (23) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
 
 ### Nutrizione, peso, check-up e salute
 
@@ -405,6 +405,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (18) — Lo sfondo che manca si genera, e la sfumatura è più lunga e curva
 - 2026-10-03 (19) — Titoli bianchi fra le carte della home
 - 2026-10-03 (20) — La foto si allarga a sinistra, e la sfumatura ha più strada
+- 2026-10-03 (21) — Hyrox, OCR e CrossFit sono discipline, e ogni disciplina si sceglie dappertutto
+- 2026-10-03 (22) — Un'icona per ogni festa, «Riposato» nelle fasce, «Allenamenti» fuori dalla carta
 
 ### Mobile e integrazioni
 
@@ -27144,7 +27146,77 @@ L'ellisse del foglio di stile è la stessa: si allarga con la foto.
 testa si taglia di più: il muro dell'OCR e il sacco hanno la fascia sul bordo. Le scritte della carta ora stanno sopra
 la parte scura della foto, e si leggono, perché lì la foto è ancora nella sfumatura.
 
-## 2026-10-03 (21) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
+## 2026-10-03 (21) — Hyrox, OCR e CrossFit sono discipline, e ogni disciplina si sceglie dappertutto
+
+Luca, dopo un controllo che mostrava tre elenchi diversi: *«1 aggiungi le discipline 2 rendile tutte discipline 3 ora te
+la carico 4 ti avevo già dato le icone da usare recupera quelle»*.
+
+**Prima** una disciplina si sceglieva da tre elenchi diversi:
+- **obiettivi e gare**: cinque discipline (corsa, palestra, camminata, trekking, nuoto);
+- **agenda**: tre (corsa, camminata, palestra), *«permettere di inserire solo allenamento di corsa camminata e
+  palestra»*;
+- **allenamento a mano**: corsa, camminata, palestra, altro, senza nuoto e trekking anche se dichiarati.
+
+Hyrox, OCR e CrossFit erano solo obiettivi: una gara «OCR Genova» si segnava come corsa, con la foto della corsa, e le
+loro foto non comparivano mai.
+
+**Ora** le discipline sono otto (`SportType.declarable`): corsa, palestra, camminata, trail e trekking, nuoto, **Hyrox,
+OCR, CrossFit**.
+- **Lo stesso elenco dappertutto**: obiettivi e configurazione, agenda (`plannable` = `declarable`), gara, allenamento a
+  mano (più «altro»), le proposte del coach per una seduta singola.
+- **Le sagome**: quelle che Luca aveva dato il 28/09 per gli obiettivi, rinominate `sport-hyrox`, `sport-ocr`,
+  `sport-crossfit`; un disegno solo, che usano l'obiettivo e la disciplina. Nell'agenda l'icona viene dalla disciplina:
+  prima tre casi scritti a mano, e tutto il resto prendeva il manubrio. Nel mese hanno un colore loro (giallo, lime,
+  rosso).
+- **Sulla pagina degli obiettivi** le tre righe di obiettivo accanto alle discipline non ci sono più: ogni disciplina ha
+  la sua riga con le sedute a settimana, e l'obiettivo (il tipo di gara, gli ostacoli e la distanza, il WOD) sta nella
+  sua tendina, come la mezza maratona sotto la corsa (`AthleteGoal.discipline`).
+- **Le foto**: il trekking ha le sue tre (bosco, prato, sentiero, mandate da Luca), a rotazione come la corsa; le sedute
+  e le gare di Hyrox, OCR e CrossFit prendono le loro, che erano pronte e mai collegate.
+- **Allenamento a mano**: il campo della distanza compare anche per trekking e nuoto, che il server già chiedeva per
+  ogni disciplina a distanza. `EveryDisciplineEverywhereTest` tiene insieme i due lati.
+
+**Regole di allenamento proposte da me, approvate da Luca il 03/10** (*«Tue proposte ok»*):
+- **Cosa chiude cosa**: palestra, Hyrox, OCR e CrossFit si chiudono a vicenda, e tutte chiudono il METCON. Il tracker
+  dell'app registra palestra: senza, una seduta Hyrox fatta col tracker resterebbe saltata ogni settimana.
+- **Le importazioni**: una CrossFit da Strava ora resta CrossFit, invece di diventare palestra. Continua a chiudere la
+  palestra e il METCON del giorno grazie alla regola di sopra. Hyrox e OCR non arrivano mai da un orologio: le scrive
+  l'atleta.
+- **Il peso nella settimana**: Hyrox, OCR e CrossFit pesano come un METCON quando il coach risistema la settimana.
+- **L'energia**: 8,0 MET (circuit training vigoroso, codice 02040), più della palestra (3,5) e poco meno della corsa
+  (8,3).
+
+**Non fatto**:
+- **Le statistiche della palestra** (volumi, carichi delle schede) leggono solo la palestra. Una CrossFit importata
+  non entra nei carichi della scheda, e non ci entrava nemmeno prima, perché una scheda la scrive il tracker.
+- **Nessuna migrazione**: i dati non cambiano. Chi aveva l'obiettivo Hyrox lo ritrova nella tendina di Hyrox; la
+  disciplina la spunta lui. Gli obiettivi Hyrox, OCR e CrossFit valgono ancora corsa e pesi per il coach, quando la
+  disciplina non è dichiarata.
+
+## 2026-10-03 (22) — Un'icona per ogni festa, «Riposato» nelle fasce, «Allenamenti» fuori dalla carta
+
+Luca, sulle domande lasciate aperte: *«titolo oggi in carta, allenamento fuori»*, *«un'icona per ogni festa dentro il
+disco»*, *«Riposato nelle fasce»*, e i primi piani dell'OCR *«più tagliati»*, cioè restano come sono.
+
+**Le feste.** Prima le quattro si distinguevano solo dalla frase. Ora ognuna ha la sua icona sopra la frase, nel disco:
+- il manubrio per l'allenamento chiuso;
+- la coppa per il record;
+- il calendario per la settimana completata;
+- la bandiera per la gara fatta.
+
+Le sagome stanno nei template, e lo script non le sa disegnare. Per questo il segno della festa (`fragments/fest ::
+mark`) porta l'icona nascosta dentro, e `app.js` la copia nel disco. Per il manubrio uso `sport-strength`, che prende
+il colore del disco: `gym` ha un colore suo e usciva blu sul verde. `EveryFestHasItsIconTest` controlla quattro feste,
+quattro disegni.
+
+**«Riposato».** Era uno stato a sé, per una settimana senza allenamenti e tre giorni senza fatica, scritto sopra a un
+punteggio che diceva 100: due parole per la stessa condizione. Ora la parola è la fascia del punteggio, e una settimana
+vuota è «Pronto a spingere». Con lui escono le due frasi che lo spiegavano e la riga del «?» che lo nominava.
+
+**«Allenamenti».** Il titolo esce dalla carta, bianco come «In programma», «Alimentazione» e «Piano di allenamento».
+«Oggi» tiene il suo occhiello dentro la carta.
+
+## 2026-10-03 (23) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
 
 **Com'era.** Un piano di allenamento era un blocco verso una gara: nasceva solo dai passi 2 e 3 del foglio «Fissa una gara
 o un evento», solo verso maratona, mezza o Hyrox, uno solo aperto per atleta (`uq_macro_cycles_one_active`), e non aveva

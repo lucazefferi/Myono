@@ -249,4 +249,5 @@ guarda usa `data-when-seen`**, e se deve succedere una volta sola porta anche `d
 senza `is-visible` e' quello finito. **Una festa e' un segno, non un'animazione scritta nella pagina**
 (`fragments/fest :: mark`): una chiave per evento e un limite di freschezza, e app.js la fa una volta. **Le feste sono in
 CSS, non in Lottie** (03/10): una libreria da 60 KB e un file per festa da far disegnare, contro poche regole che prendono
-da sole i colori della tavolozza. Una festa nuova si scrive con gli stessi pezzi.
+da sole i colori della tavolozza. Una festa nuova si scrive con gli stessi pezzi, **e con la sua icona** nel segno
+(03/10): lo script la copia nel disco, perché le sagome stanno nei template e lui non le sa disegnare.

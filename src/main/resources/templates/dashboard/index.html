@@ -222,9 +222,11 @@
          all for an athlete with no workouts yet; the empty-state card above covers that case. Only
          the newest discipline's figures are open - see the fragment for why that is one and not all
          of them. */-->
-    <section class="card home-section" id="sezione-allenamenti" aria-labelledby="sezione-allenamenti-titolo"
-             th:if="${summary.hasData()}">
-    <h2 class="home-section-title" id="sezione-allenamenti-titolo" th:text="#{home.section.workouts}">Allenamenti</h2>
+    <!--/* Il titolo fuori dalla carta, bianco come «In programma», «Alimentazione» e «Piano di allenamento» (Luca, 03/10:
+         «titolo oggi in carta, allenamento fuori»): «Oggi» tiene il suo occhiello dentro. */-->
+    <th:block th:if="${summary.hasData()}">
+    <h2 class="home-heading" id="sezione-allenamenti-titolo" th:text="#{home.section.workouts}">Allenamenti</h2>
+    <section class="card home-section" id="sezione-allenamenti" aria-labelledby="sezione-allenamenti-titolo">
     <div th:replace="~{fragments/last-session :: lastSession}"></div>
     <!--/*
       ---------- the last seven days ----------
@@ -350,6 +352,7 @@
         </ul>
     </section>
     </section>
+    </th:block>
 
     <!--/*
       Dove atterra il foglio della condivisione, una volta sola per tutta la pagina.

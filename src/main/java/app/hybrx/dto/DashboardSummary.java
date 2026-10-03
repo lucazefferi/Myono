@@ -125,8 +125,7 @@ public record DashboardSummary(
      *
      * <p>Every label under «ready» has two causes - a week past the adapted range, or the last three days -
      * and they need two sentences: one about sessions or the usual week, one about the days just behind
-     * (see {@link #readinessParts()} for the day it read the wrong one). «Ready», «rested» and «unknown» have one
-     * cause.
+     * (see {@link #readinessParts()} for the day it read the wrong one). «Ready» and «unknown» have one cause.
      */
     public String readinessNote() {
         String label = readinessLabel();
@@ -559,40 +558,20 @@ public record DashboardSummary(
     private static final double FALL_PER_UNIT_OVER = 150;
 
     /**
-     * A one-word reading of the state, for the label under the ring.
+     * A one-word reading of the state, for the label under the ring: the band of the score.
      *
-     * <p>{@code rested} is its own state rather than a high {@code ready}: a week with no training
-     * at all deserves to be named, because "Ready 100" over an empty week invites a hard session
-     * from someone who may be coming back from illness or injury, and says nothing about the
-     * fitness a long gap costs.
+     * <p><b>«Riposato» non c'è più</b> (Luca, 03/10: <i>«Riposato nelle fasce»</i>). Era uno stato a sé, per una settimana
+     * senza allenamenti e tre giorni senza fatica, scritto sopra a un punteggio che diceva 100: due parole per la
+     * stessa condizione, e la fascia è quella che si spiega con i numeri. Ora una settimana vuota è «pronto a spingere»
+     * come ogni 100.
      *
-     * @return an i18n key suffix: {@code rested}, {@code ready} (80 e oltre, «Pronto a spingere»), {@code good} (60-79),
+     * @return an i18n key suffix: {@code ready} (80 e oltre, «Pronto a spingere»), {@code good} (60-79),
      *     {@code caution} (40-59), {@code easeOff} (20-39, «Consigliato il riposo»), {@code rest} (sotto 20, «Riposo
      *     assoluto») or {@code unknown}
      */
     public String readinessLabel() {
         Integer score = readiness();
-        if (score == null) {
-            return "unknown";
-        }
-        // "Rested" is nothing on the week's tally AND nothing in the legs. Both, not either.
-        //
-        // The week's half is the original: no sessions at all against a plan, no load at all against
-        // a history. The three-day half was added with the fatigue term, because an athlete who
-        // trained hard yesterday and has not yet touched this week's targets was being called rested
-        // beside a ring that yesterday's training had just pulled down.
-        //
-        // Adding rather than replacing, and the tests that were already here are why: an athlete on a
-        // 162% week who happens to have taken three days off is not rested, they are a week deep in a
-        // spike that has not caught up with them yet. Answering "rested" from the last three days
-        // alone would have said so.
-        boolean nothingThisWeek = isAgainstPlan()
-                ? plannedWeek.counters().stream().allMatch(row -> row.done() <= 0)
-                : acuteLoad <= 0;
-        if (nothingThisWeek && recentFatigue() <= 0) {
-            return "rested";
-        }
-        return bandOf(score);
+        return score == null ? "unknown" : bandOf(score);
     }
 
     /**

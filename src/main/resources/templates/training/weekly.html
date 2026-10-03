@@ -422,20 +422,18 @@
                     <fieldset class="event-step" data-event-step="1">
                         <legend th:text="#{event.steps.what}">What and when</legend>
 
-                        <!--/* "Permettere di inserire solo allenamento di corsa camminata e palestra":
-                             tre pastiglie da SportType.plannable(), con la loro sagoma, e la prima gia'
-                             scelta - e' quello che la tendina di prima faceva da sola; dopo un rifiuto,
-                             quella scelta. Il th:replace dell'icona sta DENTRO il th:case, mai sullo
-                             stesso tag. */-->
+                        <!--/* Una pastiglia per ogni disciplina di SportType.plannable() - dal 03/10 tutte le
+                             dichiarabili, Hyrox, OCR e CrossFit comprese - con la sua sagoma, e la prima gia'
+                             scelta; dopo un rifiuto, quella scelta. La sagoma e' 'sport-' piu' la disciplina
+                             (prima tre casi scritti a mano, e tutto il resto prendeva il manubrio). Il th:replace
+                             dell'icona sta su un tag suo, dentro al th:with. */-->
                         <fieldset class="programme-kinds agenda-new-sports">
                             <legend th:text="#{planned.field.sport}">Discipline</legend>
                             <label class="programme-pill" th:each="choice, it : ${sports}">
                                 <input type="radio" name="sport" required th:value="${choice.id()}"
                                        th:checked="${scritto != null} ? ${choice.id().equals(scritto.sport())} : ${it.first}">
-                                <th:block th:switch="${choice.name()}">
-                                    <th:block th:case="'RUNNING'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></th:block>
-                                    <th:block th:case="'WALKING'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></th:block>
-                                    <th:block th:case="*"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></th:block>
+                                <th:block th:with="glyph=${'sport-' + choice.name().toLowerCase()}">
+                                    <span th:replace="~{fragments/icons :: icon(${glyph})}"></span>
                                 </th:block>
                                 <span th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</span>
                             </label>
