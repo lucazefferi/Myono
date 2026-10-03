@@ -1670,8 +1670,8 @@ public class PlannedSessionService {
      * far succedere le stesse cose che fa una seduta scritta a mano, e la regola su cosa succede sta
      * scritta una volta sola, qui sopra: e' il metodo che questa classe usa per se stessa.
      *
-     * <p>Esiste perche' mancava: {@code saveToCalendar} scriveva l'intero programma in agenda senza
-     * che i numeri del cruscotto lo sapessero. Non si vedeva - i riquadri si riscrivono comunque
+     * <p>Esiste perche' mancava: la scrittura del programma in agenda (oggi {@code PlanCalendar.write},
+     * per ogni piano) ci metteva tutte le settimane senza che i numeri del cruscotto lo sapessero. Non si vedeva - i riquadri si riscrivono comunque
      * quando l'impronta dei fatti si muove - ma faceva leggere all'atleta, per il tempo di una
      * pagina, un riepilogo scritto su una settimana che non era piu' la sua.
      */

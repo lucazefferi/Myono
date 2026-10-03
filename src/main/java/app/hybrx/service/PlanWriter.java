@@ -1,0 +1,823 @@
+package app.hybrx.service;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.Normalizer;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+import app.hybrx.dto.CycleWeek;
+import app.hybrx.model.CyclePhase;
+import app.hybrx.model.PlanPurpose;
+import app.hybrx.model.SessionKind;
+import app.hybrx.model.SportType;
+
+/**
+ * Le settimane di un piano che non e' un blocco verso maratona, mezza o Hyrox: un rientro da un
+ * infortunio, un rientro a un'attivita', migliorare in uno sport, una gara di un'altra distanza.
+ *
+ * <p><b>Chiesto cosi'</b> (Luca, 03/10): <i>«quando approvo un piano non mi deve chiedere di proporre una
+ * settimana, di programmare una settimana, ma deve gia' creare tutte le settimane, poi gli allenamenti
+ * [...] con le varie discipline per ogni allenamento e la spiegazione di cosa deve fare ogni
+ * allenamento»</i>, e poi: <i>«decidi tutto tu in base alle regole sportive migliori»</i>. Le regole sono
+ * scritte in {@code docs/DECISIONI.md} (2026-10-03 (33)) con il perche' di ognuna; qui c'e' il conto.
+ *
+ * <p><b>Un conto e non il modello</b>, per le ragioni di {@link ProgrammeWriter}: lo stesso piano deve
+ * uscire uguale due volte, e un cambio di un ingresso deve cambiare quello che ne dipende e nient'altro.
+ * Niente qui costa una chiamata.
+ *
+ * <p><b>Tre forme di settimana, una mano sola.</b> Una disciplina di resistenza o la palestra (la qualita'
+ * in testa, il lungo in fondo), le discipline ibride (forza, corsa sotto fatica, circuito), e uno sport
+ * che non e' una disciplina di Hybrx, che si gioca per conto suo e che il piano sostiene con forza,
+ * condizionamento e mobilita'. Cosa cambia fra uno scopo e l'altro e' la curva del volume, quante sedute
+ * dure, e i test.
+ */
+public final class PlanWriter {
+
+    private PlanWriter() {
+    }
+
+    // ---------------------------------------------------------------- i numeri delle regole
+
+    /** Quanto sale una settimana di carico sulla precedente, nei piani per migliorare: dentro il 5-10%. */
+    static final double IMPROVE_STEP = 0.07;
+
+    /** Il tetto del volume rispetto alla settimana di partenza, nei piani per migliorare. */
+    static final double IMPROVE_CAP = 1.25;
+
+    /** Il nuoto regge di piu': l'acqua non da' i colpi della corsa. */
+    static final double IMPROVE_CAP_SWIM = 1.30;
+
+    /** Lo scarico toglie un terzo del volume e tiene l'intensita'. */
+    static final double DELOAD = 0.65;
+
+    /** Mai piu' del 10% da una settimana di carico alla successiva, in nessun piano. */
+    static final double MOST_WEEKLY_RISE = 1.10;
+
+    /** Da dove riparte chi torna dopo una pausa, e da dove chi torna da un infortunio. */
+    static final double ACTIVITY_RETURN_START = 0.60;
+    static final double INJURY_RETURN_START = 0.40;
+
+    /** Lo scarico di un rientro e' piu' leggero: il carico e' gia' basso. */
+    static final double RETURN_DELOAD = 0.80;
+
+    /** Sotto questa frazione del volume pieno, chi torna da un infortunio fa le sedute dolci. */
+    static final double GENTLE_BELOW = 0.80;
+
+    /** Una gara di un'altra distanza: una settimana di scarico, quella della gara. */
+    static final int OTHER_RACE_TAPER_WEEKS = 1;
+
+    // ---------------------------------------------------------------- ingressi e uscite
+
+    /**
+     * Il piano come lo legge il generatore, con i ripieghi gia' applicati da chi chiama.
+     *
+     * @param discipline la disciplina del piano, o null per uno sport che non e' di Hybrx
+     * @param family la famiglia di quello sport, quando la disciplina non c'e'
+     * @param planStart il giorno da cui le settimane si contano
+     * @param writeFrom il primo giorno che si scrive: oggi, quando si riscrive un piano gia' cominciato
+     * @param end l'ultimo giorno del piano
+     * @param raceDay il giorno della gara, per lo scopo «Gara»; null altrimenti
+     * @param taken i giorni che hanno gia' le sedute di un altro piano aperto
+     * @param weeklyKm i chilometri della settimana piu' alta, per corsa, cammino in montagna e ibridi
+     * @param flatPace il chilometro secco, in secondi
+     * @param novice meno di un anno di allenamento nella disciplina
+     */
+    public record Spec(PlanPurpose purpose, SportType discipline, Family family, LocalDate planStart,
+            LocalDate writeFrom, LocalDate end, LocalDate raceDay, int sessionsPerWeek,
+            Set<DayOfWeek> unavailable, Set<LocalDate> taken, BigDecimal weeklyKm, int flatPace,
+            boolean novice) {
+    }
+
+    /** Una settimana scritta: il suo numero, che settimana e', e le sedute. */
+    public record Week(int number, int total, Load load, List<Session> sessions) {
+    }
+
+    /**
+     * Una seduta: il giorno, la disciplina, cosa e', e i numeri che il testo della spiegazione usa.
+     *
+     * @param args gli argomenti della chiave {@code planWorkout.*}, nell'ordine in cui il testo li usa
+     */
+    public record Session(LocalDate day, SportType sport, SessionKind kind, Workout workout,
+            BigDecimal km, Integer minutes, List<Object> args) {
+    }
+
+    /** Che settimana e'. */
+    public enum Load {
+        START_TEST, LOAD, DELOAD, FINAL_TEST, TAPER, RACE_WEEK
+    }
+
+    // ---------------------------------------------------------------- gli sport che non sono discipline
+
+    /**
+     * Le famiglie degli sport che si giocano per conto loro, e che il piano sostiene.
+     *
+     * <p>Un elenco chiuso di parole, in italiano e in inglese: lo sport lo scrive l'atleta, e il modo di
+     * leggerlo deve essere lo stesso ogni volta. Quello che non si riconosce va a {@link #ENDURANCE}: la
+     * forza e il condizionamento di resistenza sono il sostegno che fa meno danni a uno sport sconosciuto.
+     */
+    public enum Family {
+        RACKET("tennis", "padel", "squash", "badminton", "ping pong", "tennistavolo", "pickleball"),
+        TEAM("calcio", "calcetto", "football", "soccer", "basket", "pallacanestro", "rugby", "pallavolo",
+                "volley", "hockey", "pallamano", "handball", "futsal", "baseball", "softball", "pallanuoto",
+                "waterpolo"),
+        COMBAT("boxe", "boxing", "kickboxing", "muay thai", "mma", "judo", "karate", "taekwondo", "lotta",
+                "wrestling", "jiu jitsu", "bjj", "scherma", "fencing", "krav maga"),
+        MOUNTAIN("arrampicata", "climbing", "boulder", "alpinismo", "ferrata", "montagna", "trekking"),
+        ENDURANCE("ciclismo", "bici", "cycling", "mtb", "canottaggio", "rowing", "canoa", "kayak", "sci",
+                "triathlon", "duathlon", "pattinaggio", "skating");
+
+        private final List<String> words;
+
+        Family(String... words) {
+            this.words = List.of(words);
+        }
+
+        /** La famiglia di uno sport scritto a mano. Mai null. */
+        public static Family of(String written) {
+            if (written == null || written.isBlank()) {
+                return ENDURANCE;
+            }
+            String plain = Normalizer.normalize(written, Normalizer.Form.NFD)
+                    .replaceAll("\\p{M}", "")
+                    .toLowerCase(Locale.ROOT);
+            for (Family family : values()) {
+                for (String word : family.words) {
+                    if (plain.contains(word)) {
+                        return family;
+                    }
+                }
+            }
+            return ENDURANCE;
+        }
+
+        public String messageSuffix() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    // ---------------------------------------------------------------- le sedute
+
+    /**
+     * Le sedute che il generatore sa scrivere. Ognuna ha una chiave {@code planWorkout.*} con il titolo,
+     * i numeri e la spiegazione di cosa fare, in tutte e due le lingue.
+     *
+     * <p>{@code sport} nullo vuol dire «la disciplina del piano»: un circuito in un piano Hyrox e' Hyrox, in
+     * un piano CrossFit e' CrossFit. {@code hard} dice quali sedute non vanno in due giorni di fila.
+     */
+    public enum Workout {
+        RUN_EASY(SportType.RUNNING, SessionKind.EASY_RUN, false),
+        RUN_LONG(SportType.RUNNING, SessionKind.LONG_RUN, false),
+        RUN_THRESHOLD(SportType.RUNNING, SessionKind.QUALITY, true),
+        RUN_INTERVALS(SportType.RUNNING, SessionKind.QUALITY, true),
+        RUN_PROGRESSIVE(SportType.RUNNING, SessionKind.QUALITY, true),
+        RUN_WALK(SportType.RUNNING, SessionKind.EASY_RUN, false),
+        RUN_TEST(SportType.RUNNING, SessionKind.QUALITY, true),
+        RUN_STRENGTH(SportType.STRENGTH, SessionKind.STRENGTH, false),
+        SWIM_EASY(SportType.SWIMMING, null, false),
+        SWIM_LONG(SportType.SWIMMING, null, false),
+        SWIM_PACE(SportType.SWIMMING, SessionKind.QUALITY, true),
+        SWIM_SPEED(SportType.SWIMMING, SessionKind.QUALITY, true),
+        SWIM_TECHNIQUE(SportType.SWIMMING, null, false),
+        SWIM_TEST(SportType.SWIMMING, SessionKind.QUALITY, true),
+        GYM_HEAVY(SportType.STRENGTH, SessionKind.STRENGTH, true),
+        GYM_VOLUME(SportType.STRENGTH, SessionKind.STRENGTH, false),
+        GYM_ACCESSORY(SportType.STRENGTH, SessionKind.STRENGTH, false),
+        GYM_LIGHT(SportType.STRENGTH, SessionKind.STRENGTH, false),
+        GYM_TEST(SportType.STRENGTH, SessionKind.STRENGTH, true),
+        GYM_REHAB(SportType.STRENGTH, SessionKind.STRENGTH, false),
+        GYM_LEGS(SportType.STRENGTH, SessionKind.STRENGTH, false),
+        WALK_EASY(SportType.WALKING, null, false),
+        WALK_LONG(SportType.WALKING, null, false),
+        WALK_BRISK(SportType.WALKING, SessionKind.QUALITY, true),
+        WALK_TEST(SportType.WALKING, SessionKind.QUALITY, true),
+        HIKE_EASY(SportType.HIKING, null, false),
+        HIKE_LONG(SportType.HIKING, null, false),
+        HIKE_HILLS(SportType.HIKING, SessionKind.QUALITY, true),
+        HIKE_TEST(SportType.HIKING, SessionKind.QUALITY, true),
+        HYB_STRENGTH(SportType.STRENGTH, SessionKind.STRENGTH, false),
+        HYB_METCON(null, SessionKind.METCON, true),
+        HYB_COMPROMISED(null, SessionKind.COMPROMISED, true),
+        HYB_WOD(null, SessionKind.METCON, true),
+        HYB_AEROBIC(null, null, false),
+        HYB_TEST(null, SessionKind.METCON, true),
+        SUPPORT_POWER(SportType.STRENGTH, SessionKind.STRENGTH, false),
+        SUPPORT_CONDITIONING(SportType.TRAINING, SessionKind.METCON, true),
+        SUPPORT_MOBILITY(SportType.TRAINING, null, false),
+        PRE_RACE(null, null, false);
+
+        private final SportType sport;
+        private final SessionKind kind;
+        private final boolean hard;
+
+        Workout(SportType sport, SessionKind kind, boolean hard) {
+            this.sport = sport;
+            this.kind = kind;
+            this.hard = hard;
+        }
+
+        public SessionKind kind() {
+            return kind;
+        }
+
+        public boolean hard() {
+            return hard;
+        }
+
+        /** La disciplina della seduta: la sua, o quella del piano. */
+        SportType sportIn(SportType planDiscipline) {
+            if (sport != null) {
+                return sport;
+            }
+            return planDiscipline != null ? planDiscipline : SportType.TRAINING;
+        }
+
+        /** {@code planWorkout.run_easy} e le sue sorelle. */
+        public String messageSuffix() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /** Il posto di una seduta nella settimana, prima di sapere quale seduta e'. */
+    private enum Role {
+        TEST(0), Q1(1), SOFT(1), LONG(2), PRE_RACE(2), STRENGTH(3), REHAB(3), POWER(3), CONDITIONING(4),
+        Q2(5), EASY(6), MOBILITY(7);
+
+        /** Chi resta quando i giorni liberi sono meno delle sedute: prima i numeri bassi. */
+        private final int keep;
+
+        Role(int keep) {
+            this.keep = keep;
+        }
+    }
+
+    /**
+     * Una settimana prima di avere le sedute: quanto pesa e cosa le e' concesso.
+     *
+     * @param quality quante sedute dure, da 0 a 2
+     * @param soft se la seduta dura e' quella morbida di un rientro
+     * @param level quanto sono lunghe le sedute dure, da 0 a 2
+     * @param gentle le sedute dolci di chi torna da un infortunio (cammino e corsa, tecnica)
+     * @param rehab quante sedute di rinforzo
+     */
+    private record Frame(int number, int total, LocalDate monday, double factor, Load load, int quality,
+            boolean soft, int level, boolean gentle, int rehab) {
+    }
+
+    // ---------------------------------------------------------------- il piano
+
+    /** Tutte le settimane del piano, dalla prima all'ultima. Vuoto se le date non tornano. */
+    public static List<Week> write(Spec spec) {
+        if (spec == null || spec.purpose() == null || spec.planStart() == null || spec.end() == null
+                || spec.end().isBefore(spec.planStart())) {
+            return List.of();
+        }
+        List<Week> weeks = new ArrayList<>();
+        for (Frame frame : frames(spec)) {
+            weeks.add(fill(spec, frame));
+        }
+        return List.copyOf(weeks);
+    }
+
+    private static List<Frame> frames(Spec spec) {
+        LocalDate firstMonday = spec.planStart().with(DayOfWeek.MONDAY);
+        int total = (int) ChronoUnit.WEEKS.between(firstMonday, spec.end().with(DayOfWeek.MONDAY)) + 1;
+        return switch (spec.purpose()) {
+            case RACE -> spec.raceDay() == null ? improveFrames(spec, total, firstMonday)
+                    : raceFrames(spec);
+            case INJURY_RETURN -> returnFrames(spec, total, firstMonday, true);
+            case ACTIVITY_RETURN -> returnFrames(spec, total, firstMonday, false);
+            case IMPROVE_SPORT -> improveFrames(spec, total, firstMonday);
+        };
+    }
+
+    /** Quante sedute dure: una fino a tre sedute a settimana, due da quattro in su. */
+    private static int qualityFor(Spec spec) {
+        return spec.sessionsPerWeek() <= 3 ? 1 : 2;
+    }
+
+    /**
+     * Migliorare: blocchi di tre settimane di carico e una di scarico (due e una per chi comincia o si
+     * allena poco), contati dalla fine come le gare, cosi' l'ultima settimana e' scarico e test; il pezzo di
+     * blocco che avanza in testa e' un avvio al volume di partenza. Il carico sale del 7% a settimana fino al
+     * tetto; dopo uno scarico si riparte dalla seconda settimana del blocco prima. Un test la prima settimana
+     * e uno l'ultima, per vedere il miglioramento.
+     */
+    private static List<Frame> improveFrames(Spec spec, int total, LocalDate firstMonday) {
+        int cycle = spec.novice() || spec.sessionsPerWeek() < 3 ? 3 : 4;
+        double cap = spec.discipline() == SportType.SWIMMING ? IMPROVE_CAP_SWIM : IMPROVE_CAP;
+        int quality = qualityFor(spec);
+        boolean tests = total >= 3;
+        // Contati dalla fine, i blocchi lasciano in testa un pezzo di blocco quando le settimane non sono un
+        // multiplo: su nove, lo scarico cadeva sulla prima settimana. Quel pezzo e' un avvio al volume di
+        // partenza, senza scarico e senza salire: si sale dal primo blocco intero.
+        int intro = (total - 1) % cycle + 1 < cycle ? (total - 1) % cycle + 1 : 0;
+        List<Frame> frames = new ArrayList<>(total);
+        int step = 0;
+        double lastLoad = 1.0;
+        for (int n = 1; n <= total; n++) {
+            LocalDate monday = firstMonday.plusWeeks(n - 1);
+            if (total >= cycle && n <= intro) {
+                Load load = n == 1 && tests ? Load.START_TEST : Load.LOAD;
+                frames.add(new Frame(n, total, monday, 1.0, load, quality, false, 0, false, 0));
+                continue;
+            }
+            boolean deload = total >= cycle && (total - n) % cycle == 0;
+            if (deload) {
+                Load load = n == total && tests ? Load.FINAL_TEST : Load.DELOAD;
+                frames.add(new Frame(n, total, monday, round(lastLoad * DELOAD), load, quality, false, 0,
+                        false, 0));
+                step = Math.max(0, step - (cycle - 2));
+                continue;
+            }
+            double factor = round(Math.min(cap, 1 + IMPROVE_STEP * step));
+            Load load = n == 1 && tests ? Load.START_TEST : n == total && tests ? Load.FINAL_TEST : Load.LOAD;
+            frames.add(new Frame(n, total, monday, factor, load, quality, false, levelOf(factor), false, 0));
+            lastLoad = factor;
+            step++;
+        }
+        return frames;
+    }
+
+    /**
+     * I rientri: blocchi di due settimane e una di scarico, contati dall'inizio, perche' non c'e' una data
+     * verso cui arrivare freschi. Si parte sotto - al 60% dopo una pausa, al 40% dopo un infortunio - e si
+     * sale di dieci punti a settimana di carico fino al volume pieno, poi del 5% fino a +10%.
+     *
+     * <p>Dopo una pausa: niente sedute dure le prime due settimane, poi una morbida, e un test alla fine.
+     * Dopo un infortunio: sedute dolci finche' il volume e' sotto l'80%, rinforzo ogni settimana, la
+     * seduta morbida solo dopo due settimane intere a volume pieno, e nessun test - un massimale non e'
+     * un esame da fare a chi rientra.
+     */
+    private static List<Frame> returnFrames(Spec spec, int total, LocalDate firstMonday, boolean injury) {
+        double next = injury ? INJURY_RETURN_START : ACTIVITY_RETURN_START;
+        double lastLoad = next;
+        int fullWeeks = 0;
+        int rehab = injury ? (spec.sessionsPerWeek() >= 4 ? 2 : 1) : 0;
+        List<Frame> frames = new ArrayList<>(total);
+        for (int n = 1; n <= total; n++) {
+            LocalDate monday = firstMonday.plusWeeks(n - 1);
+            boolean finalTest = !injury && total >= 4 && n == total;
+            boolean deload = n % 3 == 0;
+            double factor;
+            if (deload) {
+                factor = round(lastLoad * RETURN_DELOAD);
+            } else {
+                factor = round(next);
+                lastLoad = factor;
+                next = next < 1.0 ? Math.min(1.0, next + 0.10) : Math.min(1.10, next + 0.05);
+                if (factor >= 1.0) {
+                    fullWeeks++;
+                }
+            }
+            int quality = injury ? (fullWeeks >= 2 ? 1 : 0) : (n <= 2 ? 0 : 1);
+            Load load = finalTest ? Load.FINAL_TEST : deload ? Load.DELOAD : Load.LOAD;
+            frames.add(new Frame(n, total, monday, factor, load, finalTest ? Math.max(1, quality) : quality,
+                    true, 0, injury && factor < GENTLE_BELOW, rehab));
+        }
+        return frames;
+    }
+
+    /**
+     * Una gara che il generatore di maratona, mezza e Hyrox non conta: le stesse fasi
+     * ({@link Periodisation}), con una settimana di scarico che e' quella della gara. Il volume sale nella
+     * base e nella costruzione, scende nel picco mentre l'intensita' sale, e non sale mai piu' del 10% da
+     * una settimana all'altra.
+     */
+    private static List<Frame> raceFrames(Spec spec) {
+        List<CycleWeek> block = Periodisation.of(OTHER_RACE_TAPER_WEEKS, spec.planStart(), spec.raceDay());
+        int quality = qualityFor(spec);
+        List<Frame> frames = new ArrayList<>(block.size());
+        double lastLoad = 1.0;
+        for (CycleWeek week : block) {
+            if (week.isRaceWeek()) {
+                frames.add(new Frame(week.number(), week.total(), week.monday(), 0.5, Load.RACE_WEEK, 0,
+                        false, 0, false, 0));
+                continue;
+            }
+            double[] ramp = switch (week.phase()) {
+                case BASE -> new double[] {1.00, 1.10};
+                case BUILD -> new double[] {1.12, 1.30};
+                case PEAK -> new double[] {1.25, 1.15};
+                case TAPER -> new double[] {0.60, 0.60};
+            };
+            double position = positionInPhase(block, week);
+            double factor = Math.min(ramp[0] + (ramp[1] - ramp[0]) * position, lastLoad * MOST_WEEKLY_RISE);
+            int level = switch (week.phase()) {
+                case BASE -> 0;
+                case BUILD, TAPER -> 1;
+                case PEAK -> 2;
+            };
+            if (week.deload()) {
+                frames.add(new Frame(week.number(), week.total(), week.monday(), round(factor * 0.72),
+                        Load.DELOAD, Math.min(quality, 1), false, 0, false, 0));
+                continue;
+            }
+            factor = round(factor);
+            lastLoad = factor;
+            int hard = week.phase() == CyclePhase.BASE || week.phase() == CyclePhase.TAPER
+                    ? Math.min(quality, 1) : quality;
+            frames.add(new Frame(week.number(), week.total(), week.monday(), factor,
+                    week.phase() == CyclePhase.TAPER ? Load.TAPER : Load.LOAD, hard, false, level, false, 0));
+        }
+        return frames;
+    }
+
+    private static double positionInPhase(List<CycleWeek> block, CycleWeek week) {
+        List<CycleWeek> same = block.stream().filter(other -> other.phase() == week.phase()).toList();
+        return same.size() <= 1 ? 0 : (double) same.indexOf(week) / (same.size() - 1);
+    }
+
+    private static int levelOf(double factor) {
+        return factor < 1.07 ? 0 : factor < 1.15 ? 1 : 2;
+    }
+
+    private static double round(double value) {
+        return Math.round(value * 100) / 100d;
+    }
+
+    // ---------------------------------------------------------------- una settimana
+
+    private static Week fill(Spec spec, Frame frame) {
+        Set<DayOfWeek> blocked = EnumSet.noneOf(DayOfWeek.class);
+        blocked.addAll(spec.unavailable() == null ? Set.of() : spec.unavailable());
+        Set<LocalDate> taken = spec.taken() == null ? Set.of() : spec.taken();
+        LocalDate from = spec.writeFrom() == null ? spec.planStart() : spec.writeFrom();
+        for (int i = 0; i < 7; i++) {
+            LocalDate day = frame.monday().plusDays(i);
+            boolean closed = day.isBefore(from) || day.isAfter(spec.end()) || taken.contains(day);
+            // La gara e i due giorni prima sono liberi: e' l'unico punto in cui i giorni dichiarati non
+            // comandano, come in ProgrammeWriter.raceWeek.
+            boolean nearTheRace = frame.load() == Load.RACE_WEEK && spec.raceDay() != null
+                    && !day.isBefore(spec.raceDay().minusDays(2));
+            if (closed || nearTheRace) {
+                blocked.add(day.getDayOfWeek());
+            }
+        }
+        List<Role> wanted = roles(spec, frame);
+        List<Role> kept = keep(wanted, Math.min(wanted.size(), 7 - blocked.size()));
+        if (kept.isEmpty()) {
+            return new Week(frame.number(), frame.total(), frame.load(), List.of());
+        }
+        List<DayOfWeek> days = ProgrammeWriter.chooseDays(kept.size(), blocked);
+        List<Session> sessions = new ArrayList<>(kept.size());
+        for (int i = 0; i < kept.size() && i < days.size(); i++) {
+            LocalDate day = frame.monday().plusDays(days.get(i).getValue() - 1);
+            sessions.add(session(spec, frame, kept.get(i), day));
+        }
+        return new Week(frame.number(), frame.total(), frame.load(), List.copyOf(sessions));
+    }
+
+    /** Le sedute che restano quando i giorni sono meno, nell'ordine in cui la settimana le voleva. */
+    private static List<Role> keep(List<Role> wanted, int room) {
+        if (room >= wanted.size()) {
+            return wanted;
+        }
+        if (room <= 0) {
+            return List.of();
+        }
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < wanted.size(); i++) {
+            order.add(i);
+        }
+        order.sort(Comparator.comparingInt(i -> wanted.get(i).keep));
+        List<Integer> chosen = new ArrayList<>(order.subList(0, room));
+        chosen.sort(Comparator.naturalOrder());
+        return chosen.stream().map(wanted::get).toList();
+    }
+
+    /**
+     * La forma della settimana: le sedute dure in testa e separate, il lungo nell'ultimo giorno.
+     *
+     * <p>Con i giorni di {@link ProgrammeWriter#chooseDays} le due sedute dure non cadono mai attaccate e
+     * il lungo cade la domenica, quando l'atleta non ha detto di non poterci essere.
+     */
+    private static List<Role> roles(Spec spec, Frame frame) {
+        if (frame.load() == Load.RACE_WEEK) {
+            return List.of(Role.PRE_RACE, Role.PRE_RACE);
+        }
+        int n = Math.max(2, Math.min(7, spec.sessionsPerWeek()));
+        boolean injury = spec.purpose() == PlanPurpose.INJURY_RETURN;
+        if (spec.discipline() == null) {
+            List<Role> support = injury
+                    ? List.of(Role.REHAB, Role.MOBILITY, Role.REHAB, Role.MOBILITY)
+                    : List.of(Role.POWER, Role.CONDITIONING, Role.POWER, Role.MOBILITY);
+            List<Role> roles = new ArrayList<>(support.subList(0, Math.min(4, n)));
+            if (frame.quality() == 0) {
+                roles.replaceAll(role -> role == Role.CONDITIONING ? Role.MOBILITY : role);
+            }
+            return roles;
+        }
+        List<Role> roles = new ArrayList<>(isHybrid(spec.discipline()) ? hybridShape(n) : enduranceShape(n));
+        if (frame.quality() == 0) {
+            roles.replaceAll(role -> role == Role.Q1 || role == Role.Q2 ? Role.EASY : role);
+        } else if (frame.soft()) {
+            roles.replaceAll(role -> role == Role.Q1 ? Role.SOFT : role == Role.Q2 ? Role.EASY : role);
+        } else if (frame.quality() == 1) {
+            roles.replaceAll(role -> role == Role.Q2 ? Role.EASY : role);
+        }
+        if (frame.load() == Load.START_TEST || frame.load() == Load.FINAL_TEST) {
+            int at = indexOf(roles, Role.Q1, Role.SOFT, Role.EASY);
+            if (at >= 0) {
+                roles.set(at, Role.TEST);
+            }
+            if (frame.load() == Load.FINAL_TEST) {
+                roles.replaceAll(role -> role == Role.Q2 ? Role.EASY : role);
+            }
+        }
+        for (int i = 0; i < frame.rehab(); i++) {
+            int at = indexOf(roles, Role.STRENGTH, Role.EASY);
+            if (at >= 0) {
+                roles.set(at, Role.REHAB);
+            }
+        }
+        return roles;
+    }
+
+    private static int indexOf(List<Role> roles, Role... wanted) {
+        for (Role one : wanted) {
+            int at = roles.indexOf(one);
+            if (at >= 0) {
+                return at;
+            }
+        }
+        return -1;
+    }
+
+    private static List<Role> enduranceShape(int n) {
+        return switch (n) {
+            case 2 -> List.of(Role.Q1, Role.LONG);
+            case 3 -> List.of(Role.Q1, Role.EASY, Role.LONG);
+            case 4 -> List.of(Role.Q1, Role.EASY, Role.Q2, Role.LONG);
+            case 5 -> List.of(Role.Q1, Role.EASY, Role.Q2, Role.EASY, Role.LONG);
+            case 6 -> List.of(Role.EASY, Role.Q1, Role.EASY, Role.Q2, Role.EASY, Role.LONG);
+            default -> List.of(Role.EASY, Role.Q1, Role.EASY, Role.Q2, Role.EASY, Role.EASY, Role.LONG);
+        };
+    }
+
+    /** Come {@code ProgrammeWriter.hybridShape}: la corsa sotto fatica, la forza, il circuito. */
+    private static List<Role> hybridShape(int n) {
+        return switch (n) {
+            case 2 -> List.of(Role.Q1, Role.STRENGTH);
+            case 3 -> List.of(Role.Q1, Role.STRENGTH, Role.Q2);
+            case 4 -> List.of(Role.Q1, Role.STRENGTH, Role.Q2, Role.EASY);
+            case 5 -> List.of(Role.STRENGTH, Role.Q1, Role.STRENGTH, Role.Q2, Role.EASY);
+            case 6 -> List.of(Role.STRENGTH, Role.Q1, Role.EASY, Role.STRENGTH, Role.Q2, Role.LONG);
+            default -> List.of(Role.STRENGTH, Role.Q1, Role.EASY, Role.STRENGTH, Role.Q2, Role.EASY,
+                    Role.LONG);
+        };
+    }
+
+    private static boolean isHybrid(SportType sport) {
+        return sport == SportType.HYROX || sport == SportType.OCR || sport == SportType.CROSSFIT;
+    }
+
+    // ---------------------------------------------------------------- una seduta
+
+    private static Session session(Spec spec, Frame frame, Role role, LocalDate day) {
+        Workout workout = workoutFor(spec, frame, role);
+        SportType sport = workout.sportIn(spec.discipline());
+        double f = frame.factor();
+        int level = frame.level();
+        return switch (workout) {
+            case RUN_EASY -> run(day, workout, sport, km(perSession(spec) * f * 0.9, 3, 25),
+                    spec.flatPace() + 95);
+            case RUN_LONG -> run(day, workout, sport, km(Math.min(perSession(spec) * f * 1.6,
+                    spec.weeklyKm().doubleValue() * f * 0.45), 5, 30), spec.flatPace() + 85);
+            case RUN_THRESHOLD -> {
+                int[][] table = {{3, 8}, {3, 10}, {4, 10}};
+                int reps = table[level][0];
+                int minutes = table[level][1];
+                int pace = spec.flatPace() + 25;
+                BigDecimal total = km(4 + reps * minutes * 60.0 / pace, 4, 20);
+                yield new Session(day, sport, workout.kind(), workout, total, null,
+                        List.of(reps, minutes, mmss(pace), 60));
+            }
+            case RUN_INTERVALS -> {
+                int[][] table = {{5, 800, 120}, {6, 800, 120}, {5, 1000, 150}};
+                int[] row = table[level];
+                BigDecimal total = km(4 + row[0] * (row[1] / 1000.0 + 0.2), 4, 20);
+                yield new Session(day, sport, workout.kind(), workout, total, null,
+                        List.of(row[0], thousands(row[1]), mmss(spec.flatPace() + 10), row[2]));
+            }
+            case RUN_PROGRESSIVE -> {
+                BigDecimal total = km(perSession(spec) * f, 4, 16);
+                yield new Session(day, sport, workout.kind(), workout, total, null,
+                        List.of(total, mmss(spec.flatPace() + 95), mmss(spec.flatPace() + 55)));
+            }
+            case RUN_WALK -> {
+                int[] steps = f < 0.5 ? new int[] {10, 1, 1} : f < 0.6 ? new int[] {8, 2, 1}
+                        : f < 0.7 ? new int[] {6, 3, 1} : new int[] {5, 4, 1};
+                yield new Session(day, sport, workout.kind(), workout, null,
+                        steps[0] * (steps[1] + steps[2]) + 10, List.of(steps[0], steps[1], steps[2]));
+            }
+            case RUN_TEST -> {
+                int test = spec.weeklyKm().doubleValue() < 15 ? 3 : 5;
+                yield new Session(day, sport, workout.kind(), workout, BigDecimal.valueOf(test + 4), null,
+                        List.of(test));
+            }
+            case SWIM_EASY, SWIM_LONG, SWIM_TECHNIQUE -> {
+                double base = spec.novice() ? 1.0 : 1.5;
+                double share = workout == Workout.SWIM_LONG ? 1.3 : workout == Workout.SWIM_TECHNIQUE ? 0.8 : 1.0;
+                BigDecimal total = tenths(base * f * share, 0.6, 4.0);
+                yield new Session(day, sport, workout.kind(), workout, total, null, List.of(metres(total)));
+            }
+            case SWIM_PACE -> {
+                int reps = new int[] {8, 10, 12}[level];
+                BigDecimal total = tenths(0.5 + reps * 0.1, 0.6, 4.0);
+                yield new Session(day, sport, workout.kind(), workout, total, null, List.of(reps, 15));
+            }
+            case SWIM_SPEED -> {
+                int reps = new int[] {6, 8, 10}[level];
+                BigDecimal total = tenths(0.6 + reps * 0.05, 0.6, 4.0);
+                yield new Session(day, sport, workout.kind(), workout, total, null, List.of(reps));
+            }
+            case SWIM_TEST -> {
+                int test = spec.novice() ? 200 : 400;
+                yield new Session(day, sport, workout.kind(), workout, tenths(0.5 + test / 1000.0, 0.6, 4.0),
+                        null, List.of(test));
+            }
+            case GYM_HEAVY -> gym(day, workout, sport, minutes(60 * f), frame.load() == Load.DELOAD ? 2 : 3 + level);
+            case GYM_VOLUME -> gym(day, workout, sport, minutes(55 * f), frame.load() == Load.DELOAD ? 2 : 3 + Math.min(1, level));
+            case GYM_ACCESSORY, GYM_LIGHT, GYM_LEGS, RUN_STRENGTH -> gym(day, workout, sport, minutes(40 * f), null);
+            case GYM_TEST -> gym(day, workout, sport, 60, null);
+            case GYM_REHAB -> gym(day, workout, sport, 30, null);
+            case WALK_EASY -> gym(day, workout, sport, minutes(40 * f), null);
+            case WALK_LONG -> gym(day, workout, sport, minutes(70 * f), null);
+            case WALK_BRISK -> {
+                int reps = new int[] {4, 5, 6}[level];
+                yield new Session(day, sport, workout.kind(), workout, null, 15 + reps * 7, List.of(reps));
+            }
+            case WALK_TEST -> new Session(day, sport, workout.kind(), workout, BigDecimal.valueOf(3), 40,
+                    List.of());
+            case HIKE_EASY -> hike(day, workout, sport, km(perSession(spec) * f * 0.8, 4, 25));
+            case HIKE_LONG -> hike(day, workout, sport, km(Math.min(perSession(spec) * f * 1.8,
+                    spec.weeklyKm().doubleValue() * f * 0.5), 6, 35));
+            case HIKE_HILLS -> {
+                int reps = new int[] {6, 7, 8}[level];
+                yield new Session(day, sport, workout.kind(), workout, null, 25 + reps * 6, List.of(reps));
+            }
+            case HIKE_TEST -> new Session(day, sport, workout.kind(), workout, null, 60, List.of());
+            case HYB_STRENGTH -> gym(day, workout, sport, minutes(50 * f), null);
+            case HYB_METCON -> {
+                int work = new int[] {20, 25, 30}[level];
+                yield new Session(day, sport, workout.kind(), workout, null, work + 20, List.of(work));
+            }
+            case HYB_COMPROMISED -> {
+                int reps = new int[] {4, 6, 8}[level];
+                yield new Session(day, sport, workout.kind(), workout, BigDecimal.valueOf(reps + 2), null,
+                        List.of(reps, mmss(spec.flatPace() + 40), STATION_ANY));
+            }
+            case HYB_WOD -> gym(day, workout, sport, minutes(45 * f), null);
+            case HYB_AEROBIC -> gym(day, workout, sport, minutes(40 * f), null);
+            case HYB_TEST -> new Session(day, sport, workout.kind(), workout, null, 45, List.of());
+            case SUPPORT_POWER -> new Session(day, sport, workout.kind(), workout, null, minutes(50 * f),
+                    List.of(minutes(50 * f), familyOf(spec)));
+            case SUPPORT_CONDITIONING -> new Session(day, sport, workout.kind(), workout, null,
+                    minutes(35 * f), List.of(minutes(35 * f), familyOf(spec)));
+            case SUPPORT_MOBILITY -> gym(day, workout, sport, 25, null);
+            case PRE_RACE -> gym(day, workout, sport, 25, null);
+        };
+    }
+
+    /**
+     * Il segnaposto della stazione dopo ogni frazione: chi scrive il testo lo sostituisce con la frase
+     * generica, o con le stazioni della gara dove il generatore le conosce.
+     */
+    public static final String STATION_ANY = "station.any";
+
+    private static Family familyOf(Spec spec) {
+        return spec.family() == null ? Family.ENDURANCE : spec.family();
+    }
+
+    private static Workout workoutFor(Spec spec, Frame frame, Role role) {
+        if (role == Role.PRE_RACE) {
+            return Workout.PRE_RACE;
+        }
+        if (role == Role.REHAB) {
+            return Workout.GYM_REHAB;
+        }
+        if (spec.discipline() == null) {
+            return switch (role) {
+                case POWER -> Workout.SUPPORT_POWER;
+                case CONDITIONING -> Workout.SUPPORT_CONDITIONING;
+                default -> Workout.SUPPORT_MOBILITY;
+            };
+        }
+        boolean gentle = frame.gentle();
+        return switch (spec.discipline()) {
+            case SWIMMING -> switch (role) {
+                case Q1, SOFT -> Workout.SWIM_PACE;
+                case Q2 -> Workout.SWIM_SPEED;
+                case TEST -> Workout.SWIM_TEST;
+                case LONG -> gentle ? Workout.SWIM_TECHNIQUE : Workout.SWIM_LONG;
+                default -> gentle ? Workout.SWIM_TECHNIQUE : Workout.SWIM_EASY;
+            };
+            case STRENGTH -> switch (role) {
+                case Q1 -> Workout.GYM_HEAVY;
+                case Q2, SOFT -> Workout.GYM_VOLUME;
+                case TEST -> Workout.GYM_TEST;
+                case LONG -> gentle ? Workout.GYM_LIGHT : Workout.GYM_VOLUME;
+                default -> gentle ? Workout.GYM_LIGHT : Workout.GYM_ACCESSORY;
+            };
+            case WALKING -> switch (role) {
+                case Q1, Q2, SOFT -> Workout.WALK_BRISK;
+                case TEST -> Workout.WALK_TEST;
+                case LONG -> Workout.WALK_LONG;
+                default -> Workout.WALK_EASY;
+            };
+            case HIKING -> switch (role) {
+                case Q1, SOFT -> Workout.HIKE_HILLS;
+                case Q2 -> Workout.GYM_LEGS;
+                case TEST -> Workout.HIKE_TEST;
+                case LONG -> gentle ? Workout.WALK_LONG : Workout.HIKE_LONG;
+                default -> gentle ? Workout.WALK_EASY : Workout.HIKE_EASY;
+            };
+            case HYROX, OCR -> switch (role) {
+                case Q1 -> Workout.HYB_COMPROMISED;
+                case Q2, SOFT -> Workout.HYB_METCON;
+                case TEST -> Workout.HYB_TEST;
+                case STRENGTH -> Workout.HYB_STRENGTH;
+                case LONG -> gentle ? Workout.RUN_WALK : Workout.RUN_LONG;
+                default -> gentle ? Workout.RUN_WALK : Workout.RUN_EASY;
+            };
+            case CROSSFIT -> switch (role) {
+                case Q1 -> Workout.HYB_WOD;
+                case Q2, SOFT -> Workout.HYB_METCON;
+                case TEST -> Workout.HYB_TEST;
+                case STRENGTH -> Workout.HYB_STRENGTH;
+                default -> Workout.HYB_AEROBIC;
+            };
+            default -> switch (role) {
+                case Q1 -> Workout.RUN_THRESHOLD;
+                case Q2 -> Workout.RUN_INTERVALS;
+                case SOFT -> Workout.RUN_PROGRESSIVE;
+                case TEST -> Workout.RUN_TEST;
+                case LONG -> gentle ? Workout.RUN_WALK : Workout.RUN_LONG;
+                default -> gentle ? Workout.RUN_WALK : Workout.RUN_EASY;
+            };
+        };
+    }
+
+    // ---------------------------------------------------------------- i conti piccoli
+
+    /**
+     * I chilometri di una seduta media, alla settimana di partenza. Chi fa Hyrox, OCR o CrossFit corre due
+     * volte a settimana, non in tutte le sedute: i suoi chilometri si dividono per due.
+     */
+    private static double perSession(Spec spec) {
+        int runs = isHybrid(spec.discipline()) ? 2 : Math.max(2, Math.min(7, spec.sessionsPerWeek()));
+        return spec.weeklyKm().doubleValue() / runs;
+    }
+
+    private static Session run(LocalDate day, Workout workout, SportType sport, BigDecimal km, int pace) {
+        return new Session(day, sport, workout.kind(), workout, km, null, List.of(km, mmss(pace)));
+    }
+
+    private static Session hike(LocalDate day, Workout workout, SportType sport, BigDecimal km) {
+        return new Session(day, sport, workout.kind(), workout, km, null, List.of(km));
+    }
+
+    private static Session gym(LocalDate day, Workout workout, SportType sport, int minutes, Integer sets) {
+        List<Object> args = sets == null ? List.of(minutes) : List.of(minutes, sets);
+        return new Session(day, sport, workout.kind(), workout, null, minutes, args);
+    }
+
+    /** Chilometri al mezzo chilometro, fra un minimo e un massimo: «8» e «8,5», mai «8,0». */
+    private static BigDecimal km(double value, double least, double most) {
+        double halves = Math.round(Math.max(least, Math.min(most, value)) * 2) / 2d;
+        return BigDecimal.valueOf(halves).setScale(halves == Math.floor(halves) ? 0 : 1, RoundingMode.HALF_UP);
+    }
+
+    /** Chilometri al centinaio di metri: il nuoto si conta in vasche. */
+    private static BigDecimal tenths(double value, double least, double most) {
+        double clamped = Math.max(least, Math.min(most, value));
+        return BigDecimal.valueOf(clamped).setScale(1, RoundingMode.HALF_UP);
+    }
+
+    private static int metres(BigDecimal km) {
+        return km.multiply(BigDecimal.valueOf(1000)).intValue();
+    }
+
+    /** Minuti ai cinque, fra venti e novanta. */
+    private static int minutes(double value) {
+        return (int) Math.max(20, Math.min(90, Math.round(value / 5) * 5));
+    }
+
+    /** I metri di una ripetuta come li scrive la nota: {@code 1.000}, letto da PlannedSessionView. */
+    private static String thousands(int metres) {
+        return metres >= 1000 ? (metres / 1000) + "." + String.format("%03d", metres % 1000)
+                : String.valueOf(metres);
+    }
+
+    private static String mmss(int seconds) {
+        return (seconds / 60) + ":" + String.format("%02d", seconds % 60);
+    }
+}

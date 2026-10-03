@@ -402,7 +402,11 @@ periodi, la palestra, il cibo dei sette giorni, le sedute in agenda, la memoria.
 gli obiettivi, i piani di allenamento aperti: il nome, gli scopi (gara, rientro da un infortunio, rientro a
 un'attività, migliorare in uno sport; fino a V129 anche allenamento generico e migliorare in una disciplina), la disciplina o lo sport da migliorare, la settimana di oggi su quante, la fine, e le date
 davanti che ogni piano prepara, con i giorni che mancano contati in Java (`appendOpenPlans`). Un piano che è il blocco
-del generatore è segnato `RACE BLOCK`, con la regola di non scriverne una seconda copia: quelle sedute le scrive Java.
+del generatore è segnato `RACE BLOCK`. Dal 03/10 (DECISIONI 2026-10-03 (33)) **ogni** piano scrive le sue settimane in
+Java appena nasce (`PlanCalendar`), e il blocco lo dice così: tutti i piani elencati hanno già le loro sedute nel
+calendario, non se ne scrive una seconda copia, e la proposta usa solo i giorni che lasciano liberi. A generatore spento
+(`PLAN_GENERATOR_ENABLED=false`) nessun piano scrive, e il blocco chiede solo di servirli. Le spiegazioni delle sedute dei
+piani non sono del modello: sono frasi fisse del catalogo `planWorkout.*`.
 Serve perché un piano senza una gara del generatore - rientrare, migliorare, allenarsi - non ha settimane scritte in
 Java (le regole sono di Davide e non ci sono ancora): le sue settimane sono queste, una alla volta. Il nome del piano e
 lo sport sono parole dell'atleta e stanno dal suo lato del prompt, tagliati alla loro misura; nessuna chiamata nuova e

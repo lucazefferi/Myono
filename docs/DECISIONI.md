@@ -240,6 +240,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (4) — Le letture della settimana: il cerchio della seduta fatta, la frase dalla causa vera, quello fuori calendario in più
 - 2026-10-03 (24) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
 - 2026-10-03 (32) — «Nuovo piano»: uno scopo da un menu, quattro scopi, il calendario, e il nome del piano che non è quello della gara
+- 2026-10-03 (33) — Ogni piano ha tutte le sue settimane nel calendario appena nasce, con le regole dello sport scritte in Java
 
 ### Nutrizione, peso, check-up e salute
 
@@ -27654,4 +27655,62 @@ gara»*.
 
 **Cosa non si fa.** Il passo al chilometro tiene la spiegazione sotto la casella: Luca ha chiesto la settimana più alta, e
 le due cambiano insieme se lo dice lui. Le parole «allenamento generico» restano nella citazione di Luca in (24).
+
+## 2026-10-03 (33) — Ogni piano ha tutte le sue settimane nel calendario appena nasce, con le regole dello sport scritte in Java
+
+**Cosa non andava.** Luca: *«quando approvo un piano non mi deve chiedere di proporre una settimana, di programmare una
+settimana, ma deve già creare tutte le settimane, poi gli allenamenti [...] con le varie discipline per ogni allenamento
+e la spiegazione di cosa deve fare ogni allenamento. E metterli nel calendario.»* Fino a qui il blocco verso maratona,
+mezza o Hyrox aspettava «Metti in calendario», e ogni altro piano si faceva proporre le settimane dal modello, una alla
+volta. Le regole per i piani senza gara erano in `docs/lavoro/DA-FARE.md` §28 come proposta; Luca: *«decidi tutto tu in
+base alle regole sportive migliori»*. Sono queste, scritte in `PlanWriter` (un conto, come `ProgrammeWriter`: lo stesso
+piano esce uguale ogni volta, e non costa una chiamata).
+
+**Le regole, per scopo.**
+- **Migliorare in uno sport** (i parametri approvati da Luca il 03/10): blocchi di 3 settimane di carico e 1 di scarico
+  (2+1 per chi ha meno di un anno nella disciplina o meno di tre sedute), contati dalla fine; il pezzo di blocco che avanza
+  in testa è un avvio al volume di partenza (senza, su nove settimane lo scarico cadeva sulla prima: trovato dalla prova).
+  Il carico sale del 7% a settimana, tetto +25% (nuoto +30%); lo scarico toglie un terzo e tiene l'intensità; dopo uno
+  scarico si riparte dalla seconda settimana del blocco prima. Una seduta dura fino a tre sedute a settimana, due da
+  quattro. Un test la prima settimana e uno l'ultima.
+- **Rientro a un'attività**: si parte al 60% e si sale di dieci punti a settimana fino al pieno, poi del 5% fino a +10%;
+  blocchi 2+1 contati dall'inizio; niente sedute dure le prime due settimane, poi una morbida; un test alla fine (da
+  quattro settimane in su). Non si chiede da quanto ci si è fermati: il 60% è prudente per una pausa lunga e solo un po'
+  lento per una corta.
+- **Rientro da un infortunio**: si parte al 40%; sotto l'80% del volume le sedute sono dolci (cammino e corsa da 10×1'+1'
+  a 5×4'+1', tecnica in acqua, forza leggera); una o due sedute di rinforzo ogni settimana; la seduta morbida solo dopo
+  due settimane intere a volume pieno; **nessun test** - un massimale non è un esame per chi rientra. La spiegazione dice
+  la regola del dolore: sopra 3 su 10, durante o il giorno dopo, ci si ferma e si ripete la settimana.
+- **Gara di un'altra distanza** (10 km, nuoto, trail, OCR...): le fasi di `Periodisation` con una settimana di scarico,
+  quella della gara; il volume sale nella base e nella costruzione, scende nel picco, e mai più del 10% da una settimana
+  all'altra. La gara e i due giorni prima sono liberi; prima, al più due attivazioni corte.
+- **Maratona, mezza e Hyrox** restano `ProgrammeWriter`, con la loro pagina e il feedback: cambia solo che si scrivono
+  in calendario appena il piano nasce, e che la nota dice cosa fare con le parole del catalogo.
+
+**La settimana.** La forma è una per famiglia: per corsa, nuoto, cammino, montagna e palestra la seduta dura in testa e
+il lungo nell'ultimo giorno; per Hyrox e OCR forza, corsa sotto fatica e circuito; per CrossFit forza, WOD e aerobico.
+I giorni sono quelli di `ProgrammeWriter.chooseDays` (una tabella sola), e due sedute dure non cadono mai attaccate: lo
+prova `APlanWritesEveryWeekTest` per ogni scopo, ogni disciplina e da due a sette sedute. **Uno sport che non è di Hybrx**
+(padel, calcio, boxe...) si gioca per conto suo: il piano lo sostiene con al più quattro sedute - forza e potenza,
+condizionamento, mobilità - con gli esercizi della sua famiglia (racchetta, squadra, combattimento, montagna,
+resistenza), letta da un elenco chiuso di parole; quello che non si riconosce va a resistenza.
+
+**La spiegazione.** Ogni seduta ha nella nota il titolo, i numeri e cosa fare (`planWorkout.*`, quaranta voci in
+italiano e in inglese), al più trecento caratteri: la colonna è quella. Il passo viene dal chilometro secco, i
+chilometri dalla settimana più alta o dalla settimana tipo.
+
+**Un giorno ha le sedute di un piano solo.** Un piano nuovo non scrive sui giorni che hanno già una seduta da fare di un
+altro piano, aperto o chiuso: il generatore li tratta come giorni che l'atleta non ha, e il blocco di una gara sposta la
+seduta su un giorno libero della stessa settimana o la lascia fuori. Dopo «Crea il piano» la pagina dice quante sedute
+sono entrate e quante no. **«Sostituisci il piano» toglie le sedute ancora da fare del blocco di prima**: il mese con due
+programmi sovrapposti è il difetto di sempre. **Chiudere un piano invece le lascia**, come ha sempre fatto (V84).
+
+**Cosa non si fa, di proposito.**
+- Due sedute dure di due piani diversi possono cadere in giorni attaccati: la regola vale dentro un piano. Unirli è
+  «collegali», e un piano fuso segue lo scopo più prudente (rientro da infortunio, rientro, gara, migliorare).
+- Una tappa (una gara dentro un piano verso una più lontana) non scarica i giorni attorno: resta in DA-FARE §28.
+- Le settimane non si ricalcolano da sole quando l'atleta salta o sposta: le righe sono sue, e si spostano dal
+  calendario. Si riscrivono quando il piano cambia (fuso con un altro, verso una gara più lontana).
+- Le regole di allenamento erano di Davide; queste le ha decise Claude su delega di Luca, e Davide le può rivedere: sono
+  tutte costanti con il perché accanto, in `PlanWriter`.
 

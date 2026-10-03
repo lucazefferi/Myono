@@ -534,8 +534,13 @@ public class PlanProposalService {
         if (plans.isEmpty()) {
             return;
         }
-        text.append("\nTHEIR OPEN TRAINING PLANS - shape this week to serve them. A plan marked RACE BLOCK "
-                + "already writes its own sessions into the calendar; never add a second copy of them:\n");
+        // Dal 03/10 ogni piano scrive le sue settimane in Java appena nasce (PlanCalendar): la proposta non deve
+        // scriverne una seconda copia, solo riempire i giorni che i piani lasciano liberi. A generatore spento
+        // nessun piano scrive, e la proposta resta la strada dei piani.
+        text.append(planBook.writesTheWeeks()
+                ? "\nTHEIR OPEN TRAINING PLANS - every plan below already writes its own sessions into the calendar; "
+                        + "never add a second copy of them, and use only the days they leave free:\n"
+                : "\nTHEIR OPEN TRAINING PLANS - shape this week to serve them:\n");
         for (app.hybrx.dto.PlanCard plan : plans) {
             text.append("- ").append(plan.title())
                     .append(" (").append(String.join(", ", plan.purposeKeys())).append(')');
@@ -543,10 +548,10 @@ public class PlanProposalService {
                 text.append(", RACE BLOCK");
             }
             if (plan.disciplineKey() != null) {
-                text.append(", discipline to improve: ").append(plan.disciplineKey());
+                text.append(", discipline: ").append(plan.disciplineKey());
             }
             if (plan.sportName() != null) {
-                text.append(", sport to improve: ").append(plan.sportName());
+                text.append(", sport: ").append(plan.sportName());
             }
             text.append(", week ").append(plan.week()).append(" of ").append(plan.weeks())
                     .append(", ends ").append(plan.endLabel()).append('\n');

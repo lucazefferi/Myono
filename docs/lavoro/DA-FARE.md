@@ -2368,35 +2368,29 @@ che il foglio di stile arrivi con gli `url('/img/...')` riscritti con l'impronta
 
 **Se non si fa.** Si continua con la regola a mano; chi la dimentica rivede il difetto del 30/09.
 
-## 28. Piani di allenamento, fase 2: le regole che mancano a un piano che non è un blocco verso una gara — *in lista (03/10)*
+## 28. Piani di allenamento, fase 2: le regole che mancano a un piano che non è un blocco verso una gara — *in gran parte fatta (03/10), restano le tappe*
 
 **Cos'è.** Dal 03/10 un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
 (DECISIONI 2026-10-03 (24)). La fase 1 è fatta: le pagine, gli scopi, la durata, i legami, la fusione di due piani, un
 solo blocco verso una gara aperto. Restano le parti che sono regole di allenamento, e quindi di Davide.
 
 **Cosa resta, e di chi è.**
-- **Il contenuto dei piani senza gara** - rientro da un infortunio, rientro a un'attività, migliorare in uno sport (dal
-  03/10 sono i tre scopi accanto a «Gara», DECISIONI 2026-10-03 (32)): come si costruiscono le settimane, in Java come
-  `Periodisation`. *Davide.* Oggi si riempiono con «Proponi la settimana», una alla volta, che legge i piani aperti.
-- **Tutte le settimane scritte alla creazione, per ogni piano** (Luca, 03/10, deciso): *«quando approvo un piano non mi
-  deve chiedere di proporre una settimana, di programmare una settimana, ma deve già creare tutte le settimane, poi gli
-  allenamenti [...] con le varie discipline per ogni allenamento e la spiegazione di cosa deve fare ogni allenamento. E
-  metterli nel calendario.»* Oggi lo fa solo il blocco verso maratona, mezza e Hyrox. Per gli altri serve il generatore
-  in Java con le regole qui sotto: «Migliorare in uno sport» ha i parametri approvati; «Rientro da un infortunio» e
-  «Rientro a un'attività» aspettano il sì alla proposta; una «Gara» verso un'altra distanza (10 km, trail, un triathlon)
-  non ha ancora una periodizzazione sua. Con il generatore, «Proponi la settimana» smette di essere la strada dei piani.
+- **Il contenuto dei piani senza gara, e tutte le settimane scritte alla creazione** - *FATTO il 03/10*
+  (DECISIONI 2026-10-03 (33)). Luca: *«quando approvo un piano [...] deve già creare tutte le settimane [...] e metterli
+  nel calendario»*, e *«decidi tutto tu in base alle regole sportive migliori»*. Le regole sono quelle qui sotto, decise
+  da Claude su quella delega e scritte in `PlanWriter`; Davide le può rivedere, ed è una costante da cambiare.
 - **Cosa fa una tappa** (una gara dentro un piano verso una gara più lontana): quanti giorni più leggeri prima, quanti di
   ripresa dopo. *Davide.* Oggi la tappa è una data del piano e il blocco resta contato verso il traguardo.
-- **Due blocchi verso due gare tenuti separati**, con le sedute smistate nella settimana tipo: la proposta del mock (mai più
-  sedute della settimana tipo, la data più vicina ha la precedenza, mai due dure di fila, una seduta in conflitto si sposta
-  o salta e lo si dice) è da confermare. *Davide*, e poi il calcolo in `WeekRearranger`. Fino ad allora un secondo blocco si
-  collega al primo o lo sostituisce.
+- **Due piani con le sedute nella stessa settimana**: dal 03/10 un giorno ha le sedute di un piano solo (il piano nuovo
+  usa i giorni liberi, DECISIONI 2026-10-03 (33)); resta che due sedute dure di due piani diversi possono cadere in giorni
+  attaccati. *Davide*, e poi il calcolo in `WeekRearranger`. Due blocchi verso due gare restano uno: il secondo si collega
+  al primo o lo sostituisce.
 - **Il passo dell'onboarding** («Vuoi partire con un piano?», facoltativo, ultimo passo): sta con l'onboarding, §29.
 
-**I piani «Migliorare»: i parametri proposti da Claude e approvati da Luca (03/10).** Luca: *«valuta te i parametri
+**I piani «Migliorare»: i parametri proposti da Claude e approvati da Luca (03/10), in `PlanWriter` dal 03/10.** Luca: *«valuta te i parametri
 migliori»*, e poi *«i parametri vanno bene»*. Valgono per «Migliorare in uno sport» (che dal 03/10 comprende «in una
 disciplina»), non per gli altri: quelli sono sotto, ancora una proposta. In Java, come `Periodisation`: il calendario lo scrive il server,
-il coach lo racconta. Il generatore non è ancora scritto.
+il coach lo racconta.
 1. **Blocchi: 3 settimane di carico + 1 di scarico** (3+1). 2+1 per chi ha meno di sei mesi di allenamento continuo o
    meno di tre sedute a settimana nella disciplina. Lo scarico toglie il 30-40% del volume e tiene l'intensità. Contati
    dalla fine, come le gare: l'ultima settimana del piano è scarico più test.
@@ -2429,26 +2423,23 @@ il coach lo racconta. Il generatore non è ancora scritto.
    per saperlo il piano chiede in che giorni si gioca. Lo sport scritto dall'atleta si associa alla famiglia con un elenco
    chiuso in Java; quello che non si riconosce va a «resistenza» e il coach lo dice.
 
-**Gli altri scopi: la proposta di Claude (03/10), da confermare.** Luca ha chiesto se i parametri valgono per tutti i
-piani: no. Cosa cambia per ciascuno:
-- **Gara**: resta `Periodisation` (base, costruzione, picco, scarico, contati dal giorno della gara). Dei parametri sopra
-  prende solo il tetto comune: mai oltre +10% di volume in una settimana.
-- **Rientro a un'attività** (la ripresa dopo una pausa): il piano chiede da quanto ci si è fermati e parte sotto la settimana tipo - 2-4 settimane di
-  pausa al 70%, 1-3 mesi al 50%, oltre al 30-40%. Blocchi 2+1, +10% a settimana fino a tornare alla settimana tipo, nessuna
-  qualità nelle prime due settimane e poi una, morbida (progressivo o medio). Un test solo, alla fine.
-- **Rientro da un infortunio**: si apre collegato a un infortunio dello storico, e chiede se un medico o un fisioterapista
-  ha dato il via (Hybrx non lo sostituisce, e lo dice). Parte al 30-50%, blocchi 2+1, e **avanza solo se il dolore resta
-  al più 3 su 10 durante e il giorno dopo**: altrimenti la settimana si ripete. Corsa in cammino e corsa (da 1' e 1' fino a
-  30' di fila); due sedute a settimana di rinforzo della zona; nessuna qualità finché non si regge il volume pieno per due
-  settimane senza dolore. Nessun test all'inizio. Questo è il più delicato, e serve il sì esplicito di Davide.
+**Gli altri scopi: decisi da Claude su delega di Luca (03/10), in `PlanWriter`.** Luca ha chiesto se i parametri valgono
+per tutti i piani: no. Com'è stato scritto (DECISIONI 2026-10-03 (33)):
+- **Gara** verso maratona, mezza o Hyrox: resta `ProgrammeWriter`. Verso un'altra distanza: le fasi di `Periodisation` con
+  una settimana di scarico, quella della gara, e mai oltre +10% di volume da una settimana all'altra.
+- **Rientro a un'attività**: parte al 60% e sale di dieci punti a settimana fino al pieno, blocchi 2+1, nessuna seduta
+  dura le prime due settimane e poi una morbida (progressivo o medio), un test alla fine. Non chiede da quanto ci si è
+  fermati: era nella proposta, e una domanda in più nel modulo non cambiava abbastanza.
+- **Rientro da un infortunio**: parte al 40%, blocchi 2+1, sedute dolci sotto l'80% (cammino e corsa da 10×1'+1' a 5×4'+1'),
+  una o due sedute di rinforzo a settimana, la seduta morbida solo dopo due settimane intere a volume pieno, nessun test.
+  La spiegazione dice la regola del dolore (sopra 3 su 10 ci si ferma e si ripete la settimana): il piano non la sa
+  applicare da solo, perché le settimane sono scritte in anticipo.
 - **Più scopi insieme** (solo in un piano fuso da «collegali»: il modulo ne fa scegliere uno): comanda il più prudente -
-  rientro da un infortunio, poi rientro a un'attività, poi gara, poi migliorare. Gara più
-  migliorare: la struttura è della gara, le sedute di qualità vanno sulla disciplina scelta. Rientro più altro: le regole
-  del rientro finché il volume non torna pieno, poi quelle dell'altro scopo.
+  rientro da un infortunio, poi rientro a un'attività, poi gara, poi migliorare.
 
-**Se non si fa.** Un piano di rientro o di miglioramento ha la sua pagina, le sue date e la sua durata, ma le sue settimane
-le propone il modello una alla volta e a richiesta, invece di essere scritte in anticipo; e due gare lontane fra loro si
-preparano in un piano solo.
+**Se non si fa** (quello che resta). Una tappa dentro un piano non scarica i giorni attorno; due sedute dure di due piani
+possono cadere attaccate; due gare lontane fra loro si preparano in un piano solo; e un rientro da un infortunio non si
+lega all'infortunio dello storico né chiede il via del medico (la proposta lo prevedeva: è un passo del modulo da fare).
 
 ## 29. L'onboarding: la settimana tipo, «Che atleta sei» a più scelte, il passo in due caselle — *in lista (03/10), lavoro a metà su un ramo*
 
@@ -2533,7 +2524,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
-| **§28** | Piani di allenamento, fase 2 | tutte le settimane scritte alla creazione per ogni piano (deciso da Luca il 03/10) · il contenuto dei piani senza gara (i parametri «Migliorare» approvati da Luca il 03/10, i rientri proposti) · cosa fa una tappa · due blocchi separati e smistati (il passo dell'onboarding è nella §29) | Davide (le regole); Luca (quando il generatore) | in lista (03/10) |
+| **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) · cosa fa una tappa · due sedute dure di due piani attaccate (il passo dell'onboarding è nella §29) | Davide (le regole) | in gran parte fatta (03/10) |
 | **§29** | L'onboarding | «La tua settimana tipo», «Che atleta sei» a più scelte, il passo in due caselle, il passo «Vuoi partire con un piano?». Lavoro a metà sul ramo `claude/sistemare-onboarding`, con una V128 da rinumerare (V131 o dopo) | il via di Luca sul mock | in lista (03/10) |
 | **§18** | La documentazione funzionale e tecnica, a 360 gradi | flussi, modello e finestre di contesto, conservazione, sicurezza, costi, GDPR; con esempi facili, aggiornata a ogni commit | il resto a posto | in lista (25/09) |
 | **§19** | Il contesto del coach: ritratto dell'atleta e prova di qualità | un ritratto compresso riscritto a settimana (passo 4); trenta situazioni vere sul modello prima di ogni cambio del prompt (passo 5) | una settimana di numeri della cache (V117) | in lista (25/09) |

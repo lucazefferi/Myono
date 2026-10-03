@@ -80,7 +80,18 @@ public final class Periodisation {
      * pagina normale — quella che l'applicazione ha sempre mostrato.
      */
     public static List<CycleWeek> of(RaceGoal goal, LocalDate startOn, LocalDate raceOn) {
-        if (goal == null || startOn == null || raceOn == null || raceOn.isBefore(startOn)) {
+        if (goal == null) {
+            return List.of();
+        }
+        return of(taperWeeksFor(goal), startOn, raceOn);
+    }
+
+    /**
+     * Lo stesso blocco per una gara che non e' maratona, mezza o Hyrox, con lo scarico che chiede chi
+     * chiama: {@link PlanWriter} ne usa una settimana sola, quella della gara (DECISIONI 2026-10-03 (33)).
+     */
+    static List<CycleWeek> of(int taperWeeks, LocalDate startOn, LocalDate raceOn) {
+        if (startOn == null || raceOn == null || raceOn.isBefore(startOn)) {
             return List.of();
         }
 
@@ -88,7 +99,7 @@ public final class Periodisation {
         TrainingWeek last = TrainingWeek.containing(raceOn);
         int total = (int) ChronoUnit.WEEKS.between(first.monday(), last.monday()) + 1;
 
-        int taper = share(taperWeeksFor(goal), total, 4);
+        int taper = share(taperWeeks, total, 4);
         int peak = share(PEAK_WEEKS, total - taper, 3);
         int left = total - taper - peak;
         int build = (int) Math.round(left * BUILD_SHARE);

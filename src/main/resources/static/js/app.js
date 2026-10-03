@@ -6835,26 +6835,40 @@ document.addEventListener('toggle', function (event) {
  * Il modulo (training/plan-new.html) arriva intero, e senza script si vede tutto: il server sceglie
  * da se' cosa leggere (la gara solo con lo scopo «Gara», la durata solo senza). Qui si nasconde quello
  * che non c'entra: [data-plan-for="RACE"] si vede con «Gara» scelta nel menu, [data-plan-unless="RACE"]
- * senza, e [data-plan-other-sport] solo con «Un altro sport». Un campo dentro una parte nascosta si
- * spegne (disabled): non ferma l'invio e non parte, cosi' il giorno della gara puo' essere il calendario
- * del telefono senza che una data scritta a meta' in una parte nascosta fermi «Crea il piano» senza una
- * parola (src/main/resources/templates/CLAUDE.md).
+ * senza; lo sport [data-plan-sport-part] con uno scopo scelto e non per maratona, mezza o Hyrox, che lo
+ * sport ce l'hanno; [data-plan-other-sport] solo con «Un altro sport»; il passo e la settimana piu' alta
+ * [data-plan-running] solo dove si corre. Un campo dentro una parte nascosta si spegne (disabled): non
+ * ferma l'invio e non parte, cosi' il giorno della gara puo' essere il calendario del telefono senza che
+ * una data scritta a meta' in una parte nascosta fermi «Crea il piano» senza una parola
+ * (src/main/resources/templates/CLAUDE.md).
  * ------------------------------------------------------------------------ */
 (function () {
   'use strict';
 
+  /* Le discipline in cui il passo sul chilometro serve: quelle che corrono (PlanWriter). */
+  var CORRONO = ['RUNNING', 'HYROX', 'OCR'];
+
   function aggiorna(form) {
     var scopo = form.querySelector('[data-plan-purpose]');
     var scelto = scopo ? scopo.value : '';
+    var meta = form.querySelector('[data-plan-goal]:checked');
+    var garaContata = scelto === 'RACE' && meta !== null && meta.value !== '';
+    var sport = form.querySelector('[data-plan-sport]');
+    var disciplina = sport ? sport.value : '';
     form.querySelectorAll('[data-plan-for]').forEach(function (parte) {
       parte.hidden = parte.getAttribute('data-plan-for') !== scelto;
     });
     form.querySelectorAll('[data-plan-unless]').forEach(function (parte) {
       parte.hidden = parte.getAttribute('data-plan-unless') === scelto;
     });
-    var sport = form.querySelector('[data-plan-sport]');
+    form.querySelectorAll('[data-plan-sport-part]').forEach(function (parte) {
+      parte.hidden = scelto === '' || garaContata;
+    });
     form.querySelectorAll('[data-plan-other-sport]').forEach(function (parte) {
-      parte.hidden = !sport || sport.value !== 'ALTRO';
+      parte.hidden = disciplina !== 'ALTRO';
+    });
+    form.querySelectorAll('[data-plan-running]').forEach(function (parte) {
+      parte.hidden = !(garaContata || (scelto !== '' && CORRONO.indexOf(disciplina) >= 0));
     });
     form.querySelectorAll('.plan-part input, .plan-part select').forEach(function (campo) {
       campo.disabled = campo.closest('[hidden]') !== null;
@@ -6866,7 +6880,9 @@ document.addEventListener('toggle', function (event) {
       if (form.dataset.planReady) return;
       form.dataset.planReady = '1';
       form.addEventListener('change', function (event) {
-        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport]')) aggiorna(form);
+        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport], [data-plan-goal]')) {
+          aggiorna(form);
+        }
       });
       aggiorna(form);
     });

@@ -1574,6 +1574,12 @@ All of it is metadata or a small table: seconds. The old container keeps working
 null goal, and the new index is narrower than the old one). Nothing to do on Railway, and nothing new costs model
 calls: plans without a race fill their weeks through «Proponi la settimana», with its usual limits.
 
+**Every plan writes all its weeks when it is created (2026-10-03, no migration).** Creating a plan now writes its
+sessions into `planned_sessions` for every week up to its end - at most 52 weeks, a few hundred rows per plan, in one
+`saveAll` - and «Sostituisci il piano» deletes the replaced block's sessions still to come. Nothing calls the model: the
+weeks are computed in Java (`PlanWriter`, `ProgrammeWriter`). `PLAN_GENERATOR_ENABLED=false` still turns it all off: no
+plan writes sessions, and the plan page offers «Proponi la settimana» again. Nothing to do on Railway.
+
 **Four purposes, one at a time (2026-10-03, V130).** The plan purposes go from six to four: rows written between V128
 and V130 are rewritten (`IMPROVE_DISCIPLINE` becomes `IMPROVE_SPORT`; `GENERAL` is dropped, and a plan that had only
 that becomes `ACTIVITY_RETURN`), and the `CHECK` on `macro_cycles.purposes` accepts the four names. A few rows at most:

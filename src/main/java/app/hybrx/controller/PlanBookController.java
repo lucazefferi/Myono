@@ -205,13 +205,20 @@ public class PlanBookController {
             return refused(outcome.error(), draft, redirect);
         }
         redirect.addFlashAttribute("successKey", "trainingPlan.created");
+        // Quante sedute sono entrate nel calendario, e quante no: a generatore spento non ne entra nessuna
+        // per scelta, e la frase «i giorni erano di un altro piano» direbbe il falso.
+        if (programme.isAvailable()) {
+            redirect.addFlashAttribute("writtenCount", outcome.written());
+            redirect.addFlashAttribute("droppedCount", outcome.dropped());
+        }
         return "redirect:/piani/" + outcome.planId() + "?collega=true";
     }
 
-    /** Il piano: le sue date, la sua durata, e quello che si puo' fare. */
+    /** Il piano: le sue date, la sua durata, le sue settimane una alla volta, e quello che si puo' fare. */
     @GetMapping("/piani/{planId}")
     public String plan(@PathVariable UUID planId, @RequestParam(required = false) String collega,
-            Locale locale, Model model, RedirectAttributes redirect) {
+            @RequestParam(required = false) Integer settimana, Locale locale, Model model,
+            RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         var card = book.card(userId, planId, locale);
         if (card.isEmpty()) {
@@ -224,6 +231,10 @@ public class PlanBookController {
         // Il foglio si apre da solo dopo «Crea il piano», e solo se c'e' qualcosa da collegare: un
         // foglio con zero scelte e un bottone «No» e' una domanda a cui si risponde per forza di no.
         model.addAttribute("linkOpen", collega != null && card.get().open() && !candidates.isEmpty());
+        // Le settimane scritte nel calendario, una alla volta (?settimana=N): una pagina con cinquantadue
+        // settimane aperte e' una pagina che non si legge. A generatore spento resta «Proponi la settimana».
+        model.addAttribute("generatorOn", programme.isAvailable());
+        book.week(userId, planId, settimana, locale).ifPresent(week -> model.addAttribute("planWeek", week));
         return "training/plan";
     }
 

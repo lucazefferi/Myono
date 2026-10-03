@@ -6,10 +6,12 @@
   o a un altro piano?» aperto, se c'e' qualcosa da collegare. Le date si spuntano (piu' d'una), i piani anche - e due
   piani collegati diventano uno. «No, tienilo da solo» chiude il foglio e non scrive niente.
 
-  LE SETTIMANE: un blocco verso una gara le ha scritte dal generatore, e si sfogliano su «Gare, eventi e obiettivi»
-  come prima; un piano senza gara se le fa proporre una alla volta, con «Proponi la settimana», che legge i
-  piani aperti: sta su «Programma una settimana» (/programmazione#propose; il primo collegamento portava ad «Attivita'
-  programmate», dove la proposta non c'e', verifica del 03/10). Nessuna chiamata al modello parte da questa pagina.
+  LE SETTIMANE: dal 03/10 ogni piano le ha tutte nel calendario appena nasce (PlanCalendar: «quando approvo un piano
+  non mi deve chiedere di proporre una settimana [...] deve gia' creare tutte le settimane», Luca). Qui si sfogliano
+  una alla volta (?settimana=N), con le sedute che sono davvero nel calendario e la spiegazione di ognuna; si spostano
+  e si saltano dal calendario. Un blocco verso maratona, mezza o Hyrox tiene anche la pagina del programma, con il suo
+  feedback. A generatore spento resta «Proponi la settimana» (/programmazione#propose). Nessuna chiamata al modello
+  parte da questa pagina.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -24,7 +26,14 @@
         <h1 class="page-title" th:text="${plan.title()}">Swimming, 8 weeks</h1>
         <p class="muted" th:text="#{trainingPlan.detail.from(${plan.startLabel()}, ${plan.endLabel()})}">From 6 Oct to 30 Nov</p>
     </header>
-    <div class="alert alert-success" role="status" th:if="${successKey}" th:text="#{${successKey}}">Done.</div>
+    <div class="alert alert-success" role="status" th:if="${successKey != null and writtenCount == null}"
+         th:text="#{${successKey}}">Done.</div>
+    <!--/* Dopo «Crea il piano»: quante sedute sono entrate nel calendario, e quante no perche' i giorni erano gia' di un
+         altro piano (PlanCalendar). */-->
+    <div class="alert alert-success" role="status" th:if="${writtenCount != null}"
+         th:text="#{trainingPlan.created.written(${writtenCount})}">Plan created: 48 sessions on your calendar.</div>
+    <div class="alert alert-notice" role="status" th:if="${droppedCount != null and droppedCount > 0}"
+         th:text="#{trainingPlan.created.dropped(${droppedCount})}">3 sessions did not fit.</div>
     <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError}" th:text="#{${planError}}">
         That plan is gone.
     </div>
@@ -50,11 +59,65 @@
         <th:block th:if="${plan.open()}">
             <a class="btn btn-primary" th:if="${plan.raceBlock()}" th:href="@{/programma} + '#programme-week'"
                th:text="#{trainingPlan.detail.programme}">See the programme weeks</a>
-            <th:block th:unless="${plan.raceBlock()}">
+            <th:block th:unless="${plan.raceBlock() or generatorOn == true}">
                 <p class="programme-help" th:text="#{trainingPlan.detail.propose.help}">Hybrx proposes this plan's weeks one at a time.</p>
                 <a class="btn btn-primary" th:href="@{/programmazione} + '#propose'" th:text="#{trainingPlan.detail.propose}">Propose the week</a>
             </th:block>
         </th:block>
+    </section>
+
+    <!--/*
+      ---------- le settimane ----------
+
+      Una settimana per volta, con i comandi «‹ Precedente / Successiva ›» del programma: link veri, e uno <span> dove
+      non si va oltre (un th:href nullo scriverebbe href="", un link vivo alla pagina stessa). La riga e' una riga di
+      elenco della casa con un'eccezione scritta: la spiegazione va a capo intera, come una nota (.memory-row) - e' il
+      contenuto che l'atleta viene a leggere, e nessun foglio la mostrerebbe altrove in questa pagina.
+    */-->
+    <section class="card plan-weeks" id="settimane" th:if="${generatorOn == true and planWeek != null}">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{trainingPlan.weeks.heading}">The weeks</h2>
+            </div>
+        </div>
+        <p class="plan-weeks-label"
+           th:text="#{trainingPlan.weeks.label(${planWeek.number()}, ${planWeek.total()}, ${planWeek.fromLabel()}, ${planWeek.toLabel()})}">
+            Week 3 of 8 · 13 Oct – 19 Oct</p>
+        <ul class="record-list" th:unless="${planWeek.isEmpty()}">
+            <li class="record-tile plan-session-row" th:each="row : ${planWeek.rows()}">
+                <span class="record-ico"><th:block th:replace="~{fragments/icons :: icon(${row.icon()})}"></th:block></span>
+                <span class="record-head">
+                    <span class="record-what" th:text="${row.title()}">Threshold</span>
+                    <span class="record-sub">
+                        <span th:text="${row.day()}">Tue 14</span>
+                        <span th:if="${row.sportKey() != null}" th:with="sport=${'sport.' + row.sportKey()}"
+                              th:text="' · ' + ${#messages.msg(sport)}"> · Running</span>
+                        <span th:if="${row.done()}" th:text="' · ' + #{trainingPlan.weeks.done}"> · done</span>
+                        <span th:if="${row.skipped()}" th:text="' · ' + #{trainingPlan.weeks.skipped}"> · skipped</span>
+                    </span>
+                    <span class="plan-session-how" th:if="${!#strings.isEmpty(row.how())}" th:text="${row.how()}">
+                        3×8' at 4:40/km, 60" slow jog between · 15' easy warm-up and 10' cool-down.</span>
+                </span>
+            </li>
+        </ul>
+        <p class="muted" th:if="${planWeek.isEmpty()}" th:text="#{trainingPlan.weeks.empty}">No sessions this week.</p>
+        <div class="programme-steps">
+            <a class="programme-step" th:if="${planWeek.hasPrevious()}"
+               th:href="@{/piani/{id}(id=${plan.id()}, settimana=${planWeek.number() - 1})} + '#settimane'"
+               th:text="#{programme.nav.previous}">‹ Previous</a>
+            <span class="programme-step is-off" th:unless="${planWeek.hasPrevious()}"
+                  th:text="#{programme.nav.previous}">‹ Previous</span>
+            <a class="programme-step" th:if="${planWeek.hasNext()}"
+               th:href="@{/piani/{id}(id=${plan.id()}, settimana=${planWeek.number() + 1})} + '#settimane'"
+               th:text="#{programme.nav.next}">Next ›</a>
+            <span class="programme-step is-off" th:unless="${planWeek.hasNext()}"
+                  th:text="#{programme.nav.next}">Next ›</span>
+        </div>
+        <a class="programme-today" th:if="${planWeek.number() != planWeek.current()}"
+           th:href="@{/piani/{id}(id=${plan.id()}, settimana=${planWeek.current()})} + '#settimane'"
+           th:text="#{trainingPlan.weeks.today}">This week</a>
+        <p class="programme-help" th:text="#{trainingPlan.weeks.help}">Every session is on your calendar.</p>
+        <a class="btn btn-secondary" th:href="@{/planned}" th:text="#{trainingPlan.weeks.open}">Open the calendar</a>
     </section>
 
     <section class="card plan-dates" id="date">

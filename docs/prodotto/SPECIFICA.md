@@ -3047,6 +3047,16 @@ modifica di dipendenza+config, non di codice.
 > delle date segnate, qui sopra, l'ora e la durata c'erano dalla migrazione `V98`: la riga diceva
 > ancora «solo il giorno».
 
+> **[v4.88] (2026-10-03)** **Ogni piano ha tutte le sue settimane nel calendario appena nasce** (sostituisce, in
+> [v4.85] qui sotto, «gli altri piani si riempiono con "Proponi la settimana"», e il blocco che aspettava «Metti in
+> calendario»). Dopo «Crea il piano» le sedute di tutte le settimane sono nel calendario, ognuna con la disciplina e la
+> spiegazione di cosa fare nella nota; la pagina del piano dice quante sono entrate e le mostra una settimana alla
+> volta (`/piani/{id}?settimana=N`). Le regole per scopo (migliorare, rientro a un'attività, rientro da un infortunio,
+> gara di un'altra distanza) sono in `PlanWriter`; maratona, mezza e Hyrox restano `ProgrammeWriter`. Il modulo chiede
+> lo sport e i giorni per ogni scopo, il passo e la settimana più alta solo dove si corre. Un giorno ha le sedute di un
+> piano solo; «Sostituisci il piano» toglie le sedute ancora da fare del blocco di prima. `docs/DECISIONI.md`
+> 2026-10-03 (33).
+
 > **[v4.87] (2026-10-03)** **«Nuovo piano»: uno scopo, da un menu a tendina, fra quattro** (sostituisce, in [v4.85]
 > qui sotto, «gli scopi a scelta multipla» e i sei scopi): Gara, Rientro da un infortunio, Rientro a un'attività,
 > Migliorare in uno sport (una disciplina di Hybrx, o un altro sport scritto). Il giorno della gara e «Fino al» si

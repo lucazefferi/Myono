@@ -64,12 +64,15 @@ public class MacroCycle {
     @Column(name = "purposes", nullable = false, length = 160)
     private String purposes = PlanPurpose.RACE.name();
 
-    /** Lo sport da migliorare quando e' una disciplina di Hybrx, dove lo scopo e' {@link PlanPurpose#IMPROVE_SPORT}. */
+    /**
+     * La disciplina del piano, quando e' una di Hybrx: quella da migliorare, da riprendere, o quella della
+     * gara che il generatore di maratona, mezza e Hyrox non conta. {@code PlanWriter} ne scrive le sedute.
+     */
     @Enumerated(EnumType.STRING)
     @Column(name = "discipline", length = 20)
     private SportType discipline;
 
-    /** Lo sport da migliorare quando non e' una disciplina di Hybrx: scritto dall'atleta, e solo senza {@link #discipline}. */
+    /** Lo sport del piano quando non e' una disciplina di Hybrx: scritto dall'atleta, e solo senza {@link #discipline}. */
     @Column(name = "sport_name", length = 60)
     private String sportName;
 
@@ -131,21 +134,18 @@ public class MacroCycle {
      *
      * <p>Un metodo solo, come {@link #startFrom}: sono le risposte di un modulo solo. Gli scopi vuoti
      * non si scrivono - il {@code CHECK} di V130 li rifiuterebbe con un 500 - e restano quelli di
-     * prima; la disciplina e lo sport valgono solo con «Migliorare in uno sport», come la disciplina di
-     * una data vale solo sui tipi che ne hanno una, e lo sport scritto solo se la disciplina non c'e':
-     * sono due risposte alla stessa domanda, e il modulo ne chiede una.
+     * prima. La disciplina vale per ogni scopo dal 03/10 - un rientro rientra in qualcosa, e le sue
+     * sedute le scrive {@code PlanWriter} - e lo sport scritto solo se la disciplina non c'e': sono due
+     * risposte alla stessa domanda, e il modulo ne chiede una.
      */
-    public void describe(java.util.Set<PlanPurpose> wanted, String name, SportType improving,
+    public void describe(java.util.Set<PlanPurpose> wanted, String name, SportType discipline,
             String sport) {
         if (wanted != null && !wanted.isEmpty()) {
             this.purposes = PlanPurpose.toColumn(wanted);
         }
-        java.util.Set<PlanPurpose> now = getPurposes();
         this.title = name == null || name.isBlank() ? null : name.strip();
-        boolean improves = now.contains(PlanPurpose.IMPROVE_SPORT);
-        this.discipline = improves ? improving : null;
-        this.sportName = improves && improving == null && sport != null && !sport.isBlank()
-                ? sport.strip() : null;
+        this.discipline = discipline;
+        this.sportName = discipline == null && sport != null && !sport.isBlank() ? sport.strip() : null;
         touch();
     }
 

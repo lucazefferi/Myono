@@ -195,4 +195,14 @@ the bug it fixed: opening a plan closes the previous one but leaves its sessions
 (V84, deliberately — a plan that *ends* must not empty the athlete's week), and nothing showed a
 closed plan anywhere, so two programmes on the same month looked like one crowded month. Closed as
 `FINISHED` when its race has passed and `ABANDONED` when it was still ahead: a race run is not a
-plan given up (scan S-142).
+plan given up (scan S-142). **Dal 03/10 «Sostituisci il piano» toglie le sedute ancora da fare del blocco
+sostituito** (`PlanCalendar.forgetTheRest`): sostituire non è finire. Chiudere le lascia ancora.
+
+**Ogni piano scrive le sue settimane da `PlanCalendar`, e un giorno ha le sedute di un piano solo.** Le
+settimane le calcola Java - `ProgrammeWriter` per maratona, mezza e Hyrox, `PlanWriter` per tutto il resto -
+e le righe si scrivono in un punto solo, con la nota dal catalogo `planWorkout.*` e il piano che le ha
+scritte (`macro_cycle_id`): riscrivere sostituisce. Un piano nuovo non scrive sui giorni che hanno già una
+seduta da fare di un altro piano. Una regola nuova di allenamento è una costante in `PlanWriter` con il
+perché accanto e una riga in `APlanWritesEveryWeekTest`, che prova le regole su ogni scopo, disciplina e
+numero di sedute; una seduta nuova è una voce di `PlanWriter.Workout` con la sua chiave nelle due lingue
+(la prova rifiuta una voce che nessun piano scrive).

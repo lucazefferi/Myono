@@ -402,7 +402,14 @@ public final class ProgrammeWriter {
         return slots;
     }
 
-    private static List<DayOfWeek> chooseDays(int sessions, java.util.Set<DayOfWeek> unavailable) {
+    /**
+     * I giorni di una settimana con {@code sessions} sedute, saltando quelli che non si possono usare.
+     *
+     * <p>Lo usa anche {@link PlanWriter}: la tabella dei giorni preferiti e' una sola, e due tabelle
+     * metterebbero il lungo di un piano di corsa e quello di un piano per migliorare in due giorni diversi
+     * per la stessa persona.
+     */
+    static List<DayOfWeek> chooseDays(int sessions, java.util.Set<DayOfWeek> unavailable) {
         int[] preferred = PREFERRED_DAYS.get(Math.min(7, Math.max(2, sessions)));
         List<DayOfWeek> wanted = new ArrayList<>();
         for (int day : preferred) {

@@ -56,11 +56,13 @@
         </select>
 
         <!--/*
-          «Migliorare in uno sport»: una disciplina di Hybrx, o un altro sport scritto. Una domanda sola - erano due
-          scopi, «in una disciplina» e «in uno sport», e Luca: «sono la stessa cosa». Il nome scritto conta solo con
-          «Un altro sport» (MacroCycle.describe), e lo script mostra la casella solo allora.
+          Lo sport del piano: una disciplina di Hybrx, o un altro sport scritto. Una domanda sola - erano due scopi,
+          «in una disciplina» e «in uno sport», e Luca: «sono la stessa cosa» - e dal 03/10 vale per ogni scopo: un
+          rientro rientra in qualcosa, e una gara che non e' maratona, mezza o Hyrox ha il suo sport. Le sedute le
+          scrive PlanWriter. Lo script la nasconde finche' non c'e' uno scopo, e per maratona, mezza e Hyrox, che
+          lo sport ce l'hanno; il nome scritto conta solo con «Un altro sport» (MacroCycle.describe).
         */-->
-        <div class="plan-part" data-plan-for="IMPROVE_SPORT">
+        <div class="plan-part" data-plan-sport-part>
             <label for="plan-discipline" th:text="#{trainingPlan.form.sport}">Which sport</label>
             <select id="plan-discipline" name="disciplina" data-plan-sport>
                 <option value="" th:text="#{trainingPlan.form.choose}">Choose</option>
@@ -137,71 +139,26 @@
                 <fieldset class="programme-goals">
                     <legend th:text="#{trainingPlan.form.goal}">What race is it</legend>
                     <label class="programme-goal" th:each="goal : ${goals}">
-                        <input type="radio" name="goal" th:value="${goal.name()}"
+                        <input type="radio" name="goal" th:value="${goal.name()}" data-plan-goal
                                th:checked="${draft.goal() == goal.name()}">
                         <span th:with="key=${'programme.goal.' + goal.messageSuffix()}"
                               th:text="${#messages.msg(key)}">Marathon</span>
                     </label>
                     <label class="programme-goal">
-                        <input type="radio" name="goal" value=""
+                        <input type="radio" name="goal" value="" data-plan-goal
                                th:checked="${draft.goal() == null or draft.goal().isEmpty()}">
                         <span th:text="#{trainingPlan.form.goal.other}">Another race</span>
                     </label>
                 </fieldset>
                 <p class="programme-help" th:text="#{trainingPlan.form.goal.help}">For marathon, half and Hyrox Hybrx writes the weeks.</p>
-
-                <fieldset class="programme-days-choice">
-                    <legend th:text="#{programme.setup.days}">Days a week</legend>
-                    <label class="programme-pill" th:each="n : ${#numbers.sequence(2, 7)}">
-                        <input type="radio" name="daysPerWeek" th:value="${n}"
-                               th:checked="${draft.daysPerWeek() != null and n == draft.daysPerWeek()}">
-                        <span th:text="${n}">5</span>
-                    </label>
-                </fieldset>
-                <fieldset class="programme-days-off">
-                    <legend th:text="#{programme.days.heading}">Days you cannot train</legend>
-                    <label th:each="d : ${weekdays}" class="programme-pill">
-                        <input type="checkbox" name="off" th:value="${d.id()}" th:checked="${draft.isOff(d.id())}">
-                        <span th:text="${d.label()}">Mon</span>
-                    </label>
-                </fieldset>
-                <label for="plan-pace-min" th:text="#{programme.setup.pace}">Flat 1 km pace</label>
-                <div class="programme-pace">
-                    <input type="text" id="plan-pace-min" name="paceMin" inputmode="numeric" placeholder="4"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).TIME_BOX}"
-                           th:value="${draft.paceMin()}" th:attr="aria-label=#{programme.setup.pace.min}">
-                    <span class="programme-pace-sep" aria-hidden="true">:</span>
-                    <input type="text" id="plan-pace-sec" name="paceSec" inputmode="numeric" placeholder="45"
-                           th:maxlength="${T(app.hybrx.dto.TextLimits).TIME_BOX}"
-                           th:value="${draft.paceSec()}" th:attr="aria-label=#{programme.setup.pace.sec}">
-                </div>
-                <p class="programme-help" th:text="#{programme.setup.pace.help}">What you can run one flat kilometre in.</p>
-                <fieldset class="programme-start" th:if="${weekAlreadyPlanned}">
-                    <legend th:text="#{programme.setup.start}">You already have this week planned</legend>
-                    <label class="programme-pill">
-                        <input type="radio" name="start" value="now" th:checked="${draft.start() != 'next'}">
-                        <span th:text="#{programme.setup.start.now}">Rewrite it</span>
-                    </label>
-                    <label class="programme-pill">
-                        <input type="radio" name="start" value="next" th:checked="${draft.start() == 'next'}">
-                        <span th:text="#{programme.setup.start.next}">Start on Monday</span>
-                    </label>
-                </fieldset>
-                <!--/* La spiegazione sopra la casella, non sotto (Luca, 03/10): e' quella che dice quale numero scrivere. */-->
-                <label for="plan-baseline" th:text="#{programme.setup.baseline}">Highest week lately</label>
-                <p class="programme-help" th:text="#{programme.setup.baseline.help}">So week one is not a jump.</p>
-                <input type="text" id="plan-baseline" name="baselineKm" inputmode="decimal"
-                       th:value="${draft.baselineKm()}"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).BASELINE_KM}"
-                       th:placeholder="#{programme.setup.baseline.hint}">
             </th:block>
         </div>
 
         <!--/*
           ---------- quanto dura ----------
 
-          Solo senza lo scopo «Gara»: la gara e' la fine del piano. Per settimane (contate dalla settimana di oggi) o
-          fino a un giorno.
+          Solo senza lo scopo «Gara»: la gara e' la fine del piano. Per settimane (contate dalla settimana di oggi, o da
+          lunedi' con «Parti da lunedi'») o fino a un giorno.
         */-->
         <div class="plan-part" data-plan-unless="RACE" th:unless="${raceFixed}">
             <fieldset class="programme-start">
@@ -221,6 +178,66 @@
                    th:value="${draft.weeks()}">
             <label for="plan-until" th:text="#{trainingPlan.form.until}">Until</label>
             <input type="date" id="plan-until" name="fine" th:value="${draft.until()}">
+        </div>
+
+        <!--/*
+          ---------- la settimana ----------
+
+          Per ogni piano, non solo per una gara (03/10): ogni piano scrive le sue settimane nel calendario appena nasce
+          (PlanCalendar), e le scrive in questi giorni. Il passo e la settimana piu' alta solo dove si corre - una gara
+          di maratona, mezza o Hyrox, o uno sport di corsa - e lo decide lo script; senza script si vede tutto, e il
+          server legge quello che gli serve.
+        */-->
+        <div class="plan-part plan-week-part" th:if="${generatorOn}">
+            <fieldset class="programme-days-choice">
+                <legend th:text="#{programme.setup.days}">Days a week</legend>
+                <label class="programme-pill" th:each="n : ${#numbers.sequence(2, 7)}">
+                    <input type="radio" name="daysPerWeek" th:value="${n}"
+                           th:checked="${draft.daysPerWeek() != null and n == draft.daysPerWeek()}">
+                    <span th:text="${n}">5</span>
+                </label>
+            </fieldset>
+            <fieldset class="programme-days-off">
+                <legend th:text="#{programme.days.heading}">Days you cannot train</legend>
+                <label th:each="d : ${weekdays}" class="programme-pill">
+                    <input type="checkbox" name="off" th:value="${d.id()}" th:checked="${draft.isOff(d.id())}">
+                    <span th:text="${d.label()}">Mon</span>
+                </label>
+            </fieldset>
+            <p class="programme-help" th:text="#{trainingPlan.form.week.help}">The plan's sessions go on these days.</p>
+            <div class="plan-part" data-plan-running>
+                <label for="plan-pace-min" th:text="#{programme.setup.pace}">Flat 1 km pace</label>
+                <div class="programme-pace">
+                    <input type="text" id="plan-pace-min" name="paceMin" inputmode="numeric" placeholder="4"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).TIME_BOX}"
+                           th:value="${draft.paceMin()}" th:attr="aria-label=#{programme.setup.pace.min}">
+                    <span class="programme-pace-sep" aria-hidden="true">:</span>
+                    <input type="text" id="plan-pace-sec" name="paceSec" inputmode="numeric" placeholder="45"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).TIME_BOX}"
+                           th:value="${draft.paceSec()}" th:attr="aria-label=#{programme.setup.pace.sec}">
+                </div>
+                <p class="programme-help" th:text="#{programme.setup.pace.help}">What you can run one flat kilometre in.</p>
+            </div>
+            <fieldset class="programme-start" th:if="${weekAlreadyPlanned}">
+                <legend th:text="#{programme.setup.start}">You already have this week planned</legend>
+                <label class="programme-pill">
+                    <input type="radio" name="start" value="now" th:checked="${draft.start() != 'next'}">
+                    <span th:text="#{programme.setup.start.now}">Rewrite it</span>
+                </label>
+                <label class="programme-pill">
+                    <input type="radio" name="start" value="next" th:checked="${draft.start() == 'next'}">
+                    <span th:text="#{programme.setup.start.next}">Start on Monday</span>
+                </label>
+            </fieldset>
+            <div class="plan-part" data-plan-running>
+                <!--/* La spiegazione sopra la casella, non sotto (Luca, 03/10): e' quella che dice quale numero scrivere. */-->
+                <label for="plan-baseline" th:text="#{programme.setup.baseline}">Highest week lately</label>
+                <p class="programme-help" th:text="#{programme.setup.baseline.help}">So week one is not a jump.</p>
+                <input type="text" id="plan-baseline" name="baselineKm" inputmode="decimal"
+                       th:value="${draft.baselineKm()}"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).BASELINE_KM}"
+                       th:placeholder="#{programme.setup.baseline.hint}">
+            </div>
         </div>
 
         <p class="programme-help" th:text="#{trainingPlan.form.alone}">A plan does not need a race.</p>

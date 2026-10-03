@@ -56,6 +56,7 @@ class APlanMarksItsRaceTest {
     private final MacroCycleService cycles = mock(MacroCycleService.class);
     private final AthleteEventService events = mock(AthleteEventService.class);
     private final MessageSource messages = mock(MessageSource.class);
+    private final PlanCalendar calendar = mock(PlanCalendar.class);
     private PlanBookService book;
 
     @BeforeEach
@@ -67,11 +68,12 @@ class APlanMarksItsRaceTest {
                 .thenAnswer(call -> Optional.of(new MacroCycle(ATHLETE, call.getArgument(1), TODAY,
                         call.getArgument(2))));
         when(plans.save(any())).thenAnswer(call -> call.getArgument(0));
+        when(calendar.write(any(), any(), any())).thenReturn(new PlanCalendar.Written(0, 0));
         when(plans.findByUserIdAndStatusOrderByRaceOnAsc(ATHLETE, CycleStatus.ACTIVE)).thenReturn(List.of());
         when(plans.findByUserIdAndStatusAndGoalIsNotNull(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
         when(messages.getMessage(eq("programme.goal.marathon"), any(), any(), any())).thenReturn("Maratona");
         book = new PlanBookService(plans, links, cycles, mock(ProgrammeService.class), events,
-                mock(PlannedSessionService.class), clock, messages);
+                mock(PlannedSessionService.class), calendar, clock, messages);
     }
 
     private static PlanBookService.Request race(UUID eventId, String name, LocalDate day, RaceGoal goal) {

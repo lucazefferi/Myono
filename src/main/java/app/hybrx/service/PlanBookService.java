@@ -44,13 +44,13 @@ import app.hybrx.repository.PlanEventRepository;
  * nuovo piano gli deve venire chiesto se vuole collegarli tra di loro o no.»</i> Prima un piano nasceva
  * solo dal foglio della gara, e solo verso maratona, mezza o Hyrox.
  *
- * <p><b>Due tipi di piano, una tabella.</b> Un piano con una gara del generatore ({@link
- * MacroCycle#isRaceBlock()}) e' il blocco di sempre: lo apre {@link MacroCycleService#openBlock} e le
- * settimane le conta {@code Periodisation}, gratis. Uno senza - rientrare, migliorare, allenarsi - non
- * ha settimane scritte in Java: le regole per costruirle sono di Davide e non ci sono ancora. Le sue
- * settimane si chiedono una alla volta con «Proponi la settimana», che legge i piani aperti
- * ({@code PlanProposalService}) e costa come ha sempre costato, dentro ai tetti di {@code
- * AiBudgetGuard}. Niente qui chiama il modello.
+ * <p><b>Due tipi di piano, una tabella, e tutte le settimane scritte subito.</b> Un piano con una gara del
+ * generatore ({@link MacroCycle#isRaceBlock()}) e' il blocco di sempre: lo apre {@link
+ * MacroCycleService#openBlock} e le settimane le conta {@code ProgrammeWriter}. Ogni altro piano - rientrare,
+ * migliorare, una gara di un'altra distanza - le ha da {@link PlanWriter}. Tutti e due finiscono nel
+ * calendario appena il piano nasce ({@link PlanCalendar}): <i>«quando approvo un piano non mi deve chiedere
+ * di proporre una settimana [...] deve gia' creare tutte le settimane»</i> (Luca, 03/10). Niente qui chiama
+ * il modello.
  *
  * <p><b>Collegare.</b> Un piano e una data: una riga in {@code plan_events}, che la pagina mostra e la
  * settimana proposta legge. Due piani: diventano uno ({@link #merge}). Non collegare due piani vuol
@@ -90,18 +90,20 @@ public class PlanBookService {
     private final ProgrammeService programme;
     private final AthleteEventService events;
     private final PlannedSessionService agenda;
+    private final PlanCalendar calendar;
     private final AthleteClock clock;
     private final MessageSource messages;
 
     public PlanBookService(MacroCycleRepository plans, PlanEventRepository links,
             MacroCycleService cycles, ProgrammeService programme, AthleteEventService events,
-            PlannedSessionService agenda, AthleteClock clock, MessageSource messages) {
+            PlannedSessionService agenda, PlanCalendar calendar, AthleteClock clock, MessageSource messages) {
         this.plans = plans;
         this.links = links;
         this.cycles = cycles;
         this.programme = programme;
         this.events = events;
         this.agenda = agenda;
+        this.calendar = calendar;
         this.clock = clock;
         this.messages = messages;
     }
@@ -149,7 +151,11 @@ public class PlanBookService {
      * @param conflict il blocco aperto che la pagina deve nominare chiedendo «collegali o
      *     sostituisci?», o null
      */
-    public record Outcome(UUID planId, String error, PlanCard conflict) {
+    public record Outcome(UUID planId, String error, PlanCard conflict, int written, int dropped) {
+
+        public Outcome(UUID planId, String error, PlanCard conflict) {
+            this(planId, error, conflict, 0, 0);
+        }
 
         static Outcome refused(String key) {
             return new Outcome(null, key, null);
@@ -205,6 +211,9 @@ public class PlanBookService {
         // giorno del rientro.
         LocalDate end;
         boolean raceAlreadyMarked = race != null && race.kind().deservesAPlan();
+        // «Parti da lunedi'», chiesto quando la settimana ha gia' delle sedute: vale per ogni piano. Un blocco
+        // lo passa a openBlock; per gli altri e' il giorno da cui le settimane si contano.
+        LocalDate start = request.fromNextWeek() ? today.with(DayOfWeek.MONDAY).plusWeeks(1) : today;
         if (raceAlreadyMarked) {
             end = race.eventOn();
         } else if (forARace) {
@@ -217,12 +226,17 @@ public class PlanBookService {
             end = request.until();
         } else if (request.weeks() != null) {
             int weeks = Math.max(1, Math.min(MOST_WEEKS, request.weeks()));
-            end = today.with(DayOfWeek.MONDAY).plusWeeks(weeks).minusDays(1);
+            end = start.with(DayOfWeek.MONDAY).plusWeeks(weeks).minusDays(1);
         } else {
             return Outcome.refused("trainingPlan.error.duration");
         }
         if (end.isBefore(today) || end.isAfter(today.plusDays(MOST_DAYS_AHEAD))) {
             return Outcome.refused("trainingPlan.error.duration");
+        }
+        // Un piano che finirebbe prima di lunedi' prossimo comincia oggi: il vincolo di V82 (fine dopo
+        // l'inizio) rifiuterebbe la riga, e un piano di pochi giorni non aspetta una settimana.
+        if (start.isAfter(end)) {
+            start = today;
         }
         // Un anno al piu' per un piano senza una gara: oltre non e' un piano, e' un proposito.
         if (!forARace && end.isAfter(today.plusWeeks(MOST_WEEKS))) {
@@ -258,6 +272,11 @@ public class PlanBookService {
                     && !(block.isPresent() && choice == Choice.REPLACE)) {
                 return Outcome.refused("trainingPlan.error.tooMany");
             }
+            if (block.isPresent() && choice == Choice.REPLACE) {
+                // «Sostituisci»: le sedute ancora da fare del blocco di prima escono dal calendario, o il
+                // mese avrebbe due programmi uno sopra l'altro.
+                calendar.forgetTheRest(userId, block.get().getId());
+            }
             if (goal != null) {
                 plan = cycles.openBlock(userId, goal, end, request.daysPerWeek(), null,
                         request.baselineKm(), request.pace(), request.fromNextWeek()).orElse(null);
@@ -267,7 +286,9 @@ public class PlanBookService {
                 programme.setUnavailable(userId,
                         request.daysOff() == null ? Set.of() : request.daysOff());
             } else {
-                plan = plans.save(new MacroCycle(userId, null, today, end));
+                plan = plans.save(new MacroCycle(userId, null, start, end));
+                plan.startFrom(request.daysPerWeek(), null, request.baselineKm(), request.pace());
+                plan.setUnavailableDays(ProgrammeService.daysColumn(request.daysOff()));
             }
             plan.describe(purposes, title, request.discipline(), sport);
         }
@@ -286,7 +307,29 @@ public class PlanBookService {
                 links.save(new PlanEvent(userId, plan.getId(), dateId));
             }
         }
-        return new Outcome(plan.getId(), null, null);
+        PlanCalendar.Written written = calendar.write(userId, plan.getId(), LocaleHolder.current());
+        return new Outcome(plan.getId(), null, null, written.written(), written.dropped());
+    }
+
+    /** Se i piani scrivono le loro settimane nel calendario: a generatore spento no ({@link MacroCycleService}). */
+    public boolean writesTheWeeks() {
+        return cycles.isAvailable();
+    }
+
+    /** Una settimana del piano come la mostra la sua pagina: vedi {@link PlanCalendar#week}. */
+    @Transactional(readOnly = true)
+    public Optional<app.hybrx.dto.PlanWeekView> week(UUID userId, UUID planId, Integer wanted, Locale locale) {
+        return calendar.week(userId, planId, wanted, locale);
+    }
+
+    /**
+     * Riscrive il blocco aperto: «Metti in calendario» sulla pagina del programma, dopo un feedback.
+     *
+     * @return quante sedute sono entrate
+     */
+    @Transactional
+    public int writeTheBlock(UUID userId, Locale locale) {
+        return calendar.writeTheBlock(userId, locale).written();
     }
 
     /**
@@ -329,7 +372,7 @@ public class PlanBookService {
      * e le sue settimane sono costruite verso la sua gara - altrimenti quello da cui si e' partiti.
      * Gli altri si chiudono come {@link CycleStatus#MERGED}, le loro date passano al piano che resta, e
      * le sedute che avevano scritto in agenda se ne vanno tranne quelle gia' fatte: erano la risposta
-     * di un piano che non c'e' piu'. Le scritture dei chiusi vanno al database prima di toccare quello
+     * di un piano che non c'e' piu'. Quelle del piano che resta si riscrivono, con gli scopi di tutti. Le scritture dei chiusi vanno al database prima di toccare quello
      * che resta, come in {@link MacroCycleService#openBlock}.
      */
     @Transactional
@@ -364,6 +407,8 @@ public class PlanBookService {
         plans.flush();
         absorbed.forEach(survivor::absorb);
         addEvents(userId, survivor.getId(), moving);
+        // Il piano che resta ha preso gli scopi e le date degli altri: le sue settimane si riscrivono.
+        calendar.write(userId, survivor.getId(), LocaleHolder.current());
         agenda.agendaChanged(userId);
         return Optional.of(survivor.getId());
     }

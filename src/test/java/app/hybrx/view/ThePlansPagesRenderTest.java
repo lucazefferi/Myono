@@ -29,6 +29,7 @@ import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 import app.hybrx.controller.PlanBookController;
 import app.hybrx.dto.AthleteEventView;
 import app.hybrx.dto.PlanCard;
+import app.hybrx.dto.PlanWeekView;
 import app.hybrx.dto.WeekdayChoice;
 import app.hybrx.model.EventKind;
 import app.hybrx.model.PlanPurpose;
@@ -127,6 +128,11 @@ class ThePlansPagesRenderTest {
                 .contains("<input type=\"date\" id=\"plan-race-day\" name=\"giornoGara\"")
                 .contains("<input type=\"date\" id=\"plan-until\" name=\"fine\"")
                 .contains("indipendente dal nome della gara")
+                .as("lo sport e la settimana valgono per ogni scopo: ogni piano scrive le sue sedute (03/10)")
+                .contains("data-plan-sport-part").contains("plan-week-part")
+                .contains("in questi giorni")
+                .as("il passo e la settimana piu' alta solo dove si corre, e lo decide lo script")
+                .contains("data-plan-running")
                 .contains("name=\"gara\" value=\"" + RACE + "\"")
                 .contains("name=\"giornoGara\"")
                 .contains("name=\"goal\" value=\"MARATHON\"")
@@ -176,21 +182,41 @@ class ThePlansPagesRenderTest {
                 .contains("value=\"Mezza di Firenze\"").contains("value=\"16/11/2026\"");
     }
 
+    private static PlanWeekView week() {
+        return new PlanWeekView(2, 8, 1, "12 ott", "18 ott", List.of(
+                new PlanWeekView.Row(UUID.randomUUID(), "mar 13", "swimming", "sport-swimming", "Nuoto a ritmo",
+                        "10×100 m con 15\" di recupero · Lo stesso tempo su tutte le 100.", true, false),
+                new PlanWeekView.Row(UUID.randomUUID(), "gio 15", "strength", "sport-strength", "Rinforzo",
+                        "30' · Esercizi per la zona infortunata.", false, true)));
+    }
+
     @Test
-    @DisplayName("il piano: gli scopi, le date, e il foglio «lo colleghi?» aperto dopo «Crea il piano»")
+    @DisplayName("il piano: gli scopi, le date, le settimane una alla volta, e il foglio «lo colleghi?» aperto")
     void thePlanRendersWithTheQuestion() {
         String html = render("training/plan", model -> {
             model.setVariable("plan", swim());
             model.setVariable("candidates", new PlanBookService.Candidates(List.of(race()), List.of(marathon())));
             model.setVariable("linkOpen", true);
+            model.setVariable("generatorOn", true);
+            model.setVariable("planWeek", week());
+            model.setVariable("successKey", "trainingPlan.created");
+            model.setVariable("writtenCount", 24);
+            model.setVariable("droppedCount", 2);
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>");
         assertThat(html)
                 .contains("Migliorare in uno sport").contains("Nuoto")
-                .as("senza una gara del generatore le settimane si chiedono una alla volta")
-                .as("dove la proposta della settimana c'e' davvero, non su «Attivita' programmate»")
-                .contains("href=\"/programmazione#propose\"")
+                .as("le settimane sono gia' scritte: niente «Proponi la settimana» (Luca, 03/10)")
+                .doesNotContain("/programmazione#propose")
+                .contains("Piano creato: 24 sedute nel calendario.")
+                .contains("2 sedute non ci stavano")
+                .contains("id=\"settimane\"")
+                .contains("Settimana 2 di 8 · 12 ott – 18 ott")
+                .contains("Nuoto a ritmo").contains("10×100 m con 15&quot; di recupero")
+                .contains(" · fatta").contains(" · saltata")
+                .contains("href=\"/piani/" + SWIM + "?settimana=1#settimane\"")
+                .contains("href=\"/piani/" + SWIM + "?settimana=3#settimane\"")
                 .contains("Nessuna data collegata");
         int sheet = html.indexOf("<dialog class=\"checkin-dialog\" id=\"collega\"");
         assertThat(sheet).isPositive();
@@ -203,6 +229,20 @@ class ThePlansPagesRenderTest {
                 .contains("No, tienilo da solo");
         assertThat(html).contains("action=\"/piani/" + SWIM + "/elimina\"")
                 .contains("Sì, eliminalo");
+    }
+
+    @Test
+    @DisplayName("a generatore spento le settimane non ci sono, e resta «Proponi la settimana»")
+    void withoutTheGeneratorTheWeekIsProposed() {
+        String html = render("training/plan", model -> {
+            model.setVariable("plan", swim());
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("linkOpen", false);
+            model.setVariable("generatorOn", false);
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).contains("href=\"/programmazione#propose\"").doesNotContain("id=\"settimane\"");
     }
 
     @Test

@@ -63,7 +63,8 @@ class TheRaceIdFromTheFormIsTheAthletesTest {
         MacroCycleRepository plans = mock(MacroCycleRepository.class);
         PlanEventRepository links = mock(PlanEventRepository.class);
         PlanBookService book = new PlanBookService(plans, links, cycles, mock(ProgrammeService.class), events,
-                mock(PlannedSessionService.class), clock, mock(MessageSource.class));
+                mock(PlannedSessionService.class), mock(app.hybrx.service.PlanCalendar.class), clock,
+                mock(MessageSource.class));
 
         var outcome = book.create(ATHLETE, new PlanBookService.Request(EnumSet.of(PlanPurpose.RACE), null,
                 null, null, null, null, somebodyElses, null, null, RaceGoal.MARATHON, (short) 5, null, null,

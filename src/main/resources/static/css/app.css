@@ -15289,7 +15289,8 @@ button.plan-create-remove-exercise.badge-delete {
 .agenda-list .record-ico .ico,
 .history-tile .record-ico .ico,
 .job-row .record-ico .ico,
-.record-tile.body-row .record-ico .ico { --ico-tint: var(--accent-text); color: var(--ico-tint); }
+.record-tile.body-row .record-ico .ico,
+.record-tile.plan-session-row .record-ico .ico { --ico-tint: var(--accent-text); color: var(--ico-tint); }
 /* Come e' finita una seduta, nel colore che le spetta: fatta e' una rassicurazione, saltata un
    fatto, "non registrata" l'unica su cui l'atleta deve fare qualcosa - --danger-ink e non --danger,
    una spinta e non un errore. «Proposta in attesa» nell'accento: e' quello che aspetta. */
@@ -17538,6 +17539,13 @@ h2.home-heading {
 .plan-summary .btn { display: block; width: 100%; margin-top: 12px; text-align: center; }
 .plan-dates .btn { display: block; width: 100%; margin-top: 12px; text-align: center; }
 .plan-actions { display: flex; flex-direction: column; gap: 10px; }
+/* Le settimane del piano (03/10): la riga di una seduta e' una riga di elenco con la spiegazione intera sotto il
+   nome, come una nota (.memory-row): l'icona in alto, il testo a capo. */
+.plan-weeks-label { margin: 0 0 10px; color: var(--ink-2); font-weight: 600; }
+.record-tile.plan-session-row { align-items: flex-start; }
+.plan-session-how { white-space: normal; overflow-wrap: anywhere; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+.plan-weeks .programme-steps { margin-top: 12px; }
+.plan-weeks .btn { display: block; width: 100%; margin-top: 12px; text-align: center; }
 .plan-actions .btn { width: 100%; }
 
 /* Il foglio «lo colleghi?»: righe da toccare intere, con la casella a sinistra e due righe di testo. Il bersaglio e' la
