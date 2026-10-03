@@ -26310,6 +26310,9 @@ Spring costruiva dai bean.
 (il servizio degli utenti finto, il fornitore della produzione, il gestore): una per ogni stato, con la password giusta e
 con quella sbagliata. Vista rossa sul codice di prima (2 per in attesa e sospeso). Il tempo dipende dalla macchina, il
 numero di BCrypt no, ed è lui che fa il tempo. `RegistrationIT` passa dal contesto vero con gli stessi esiti.
+Dichiarare il fornitore fa scrivere a Spring un WARN a ogni avvio («UserDetailsService beans will not be used…»): vero
+e voluto, quindi spento in `application.properties` (al livello ERROR), perché su Railway un avviso atteso a ogni
+avvio copre quelli veri (lo stesso motivo di S-242, lotto 3).
 
 ## 2026-10-03 (3) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
 
