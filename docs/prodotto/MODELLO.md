@@ -269,6 +269,10 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
   > dell'ultimo pasto della giornata non la descrive più («Fino ad ora non hai mangiato nulla» delle 04:17, ancora lì
   > alle 13:35 sopra 780 kcal). Non si riscrive da solo, che costerebbe una chiamata a pasto: torna con il bottone
   > (`DashboardCommentService.stored`).
+  > **[03/10]** **Una risposta della stima che non si legge è «non leggibile», non «fornitore giù»**, e il JSON con del
+  > testo intorno si legge lo stesso (`MealEstimateService.theObjectIn`). Prima una risposta senza descrizione spezzava il
+  > controllo della descrizione (*«cannot invoke String.split because text is null»*) e il pasto non si registrava, con il
+  > messaggio del fornitore non raggiungibile.
 
   Per il foglio
   del nutrizionista un controllo così non si può fare, perché il foglio è una dieta per definizione:

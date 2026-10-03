@@ -1226,6 +1226,9 @@ informativo senza vendor lock-in.
 > aveva un'altra palette ha la prima (`atomic`, V122). La card del saluto è ricolorabile con la palette (`docs/DECISIONI.md`, 2026-09-29 (8)).
 > **[v4.66] (2026-09-29)** La home è fatta di carte-sezione (Oggi, Programma, Allenamenti, e l'alimentazione già unica); fuori restano solo le discipline
 > del giorno e la scheda palestra; i sette giorni sono dentro «Allenamenti» (`docs/DECISIONI.md`, 2026-09-29 (13)).
+> **[v4.82] (2026-10-03)** Fra le carte della home ci sono tre titoli bianchi, fuori dalle carte: «In programma» sopra la gara e le
+> sedute, «Alimentazione» sopra il cibo, «Piano di allenamento» sopra la carta della settimana, che non ha più l'occhiello «Programma»
+> dentro (`docs/DECISIONI.md`, 2026-10-03 (19)).
 > **[v4.65] (2026-09-29)** Le tavolozze sono cinque e tutte scure: rosa/ciano (default), Atomic, Chrome, Neon e Tiffany; Lime e Blueberry (chiare) sono tolte
 > (`docs/DECISIONI.md`, 2026-09-29 (12)).
 > **[v4.81] (2026-10-03)** **Il tema chiaro non c'è più neanche nel codice**: nessuna tavolozza lo accendeva dal 29/09, e le sue
@@ -2895,7 +2898,7 @@ modifica di dipendenza+config, non di codice.
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana | USER |
-| **[v4.82]** `/piani`, `/piani/nuovo`, `/piani/{id}` | training/plans, training/plan-new, training/plan | «Piani di allenamento»: gli aperti e i chiusi (`?pagina=`), il modulo «Nuovo piano» (`?evento=` con la data già scelta), il piano con le sue date (`?collega` apre «Vuoi collegarlo a un evento o a un altro piano?») | USER (owner) |
+| **[v4.83]** `/piani`, `/piani/nuovo`, `/piani/{id}` | training/plans, training/plan-new, training/plan | «Piani di allenamento»: gli aperti e i chiusi (`?pagina=`), il modulo «Nuovo piano» (`?evento=` con la data già scelta), il piano con le sue date (`?collega` apre «Vuoi collegarlo a un evento o a un altro piano?») | USER (owner) |
 | **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta, e il foglio «Nuova seduta» (`?nuova=GIORNO` lo apre su quel giorno) | USER |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio. **[v4.33]** `?pesa` apre «Pesati oggi», `?promemoria` i giorni del promemoria | USER |
@@ -2988,7 +2991,7 @@ modifica di dipendenza+config, non di codice.
 > delle date segnate, qui sopra, l'ora e la durata c'erano dalla migrazione `V98`: la riga diceva
 > ancora «solo il giorno».
 
-> **[v4.82] (2026-10-03)** **Un piano sta in piedi da solo, un evento anche** (sostituisce, in [v4.21] e [v4.22], i
+> **[v4.83] (2026-10-03)** **Un piano sta in piedi da solo, un evento anche** (sostituisce, in [v4.21] e [v4.22], i
 > passi 2 e 3 del foglio, «Salva la data», «Costruisci il programma», `POST /programma/apri`, `?evento=` e l'offerta
 > «Preparala»). Il foglio «Fissa una gara o un evento» è un passo solo verso `POST /events`. Dopo il salvataggio di una
 > data che deve ancora arrivare, di qualunque tipo, si apre il foglio «Vuoi collegare questa gara a un piano di
@@ -3001,7 +3004,7 @@ modifica di dipendenza+config, non di codice.
 > piani aperti. Dopo «Crea il piano» si apre «Vuoi collegarlo a un evento o a un altro piano?» (più d'una scelta, o
 > nessuna); due piani collegati diventano uno. Più piani aperti insieme (al più sei), ma un solo blocco verso una gara:
 > un secondo chiede «Collegali in un piano solo» o «Sostituisci il piano». Il perché e quello che manca:
-> `docs/DECISIONI.md` 2026-10-03 (10).
+> `docs/DECISIONI.md` 2026-10-03 (21).
 
 > **[v4.23] (2026-09-26)** **La home è la schermata 01 del mock** (l'ordine è in RF-09). Tre cose
 > cambiano anche fuori dalla home. **La riga di una data segnata** (`week-strip :: eventRow`, sulla
@@ -3272,7 +3275,7 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `GET /api/activities/{id}/telemetry?metrics=…` | REST | Serie decimate (≤ 1.200 punti/serie) |
 | `GET /chat` · `GET /chat/{id}` | MVC | La conversazione più recente, o una per id; **[v4.35]** `?nuova=true`, una conversazione nuova. Legge soltanto |
 | `POST /chat/messages` | MVC | Invio di una domanda, o di una decisione su una proposta (`decision=yes\|no`, mai al modello). **[v4.35]** Con HTMX il frammento del filo; senza, PRG verso la conversazione, con la domanda rifiutata in flash. `POST /api/chat/messages` («la stessa operazione in JSON») non è mai esistita |
-| **[v4.82]** `POST /piani` · `POST /piani/{id}/collega` · `POST /piani/{id}/scollega` · `POST /piani/{id}/chiudi` · `POST /piani/{id}/elimina` · `POST /piani/collega-evento` | MVC | Un piano: crearlo (scopi `scopo`, durata `durata`/`settimane`/`fine`, gara `gara`/`nomeGara`/`giornoGara`, i campi del programma di prima; `conflitto=unisci\|sostituisci` risponde alla domanda su un secondo blocco), collegargli date (`eventi`) e piani (`piani`: si fondono), scollegare una data, chiuderlo, eliminarlo; e la risposta al foglio dopo una data salvata (`scelta`: un piano, `nuovo`, `no`). Conta nel secchio di `/events`. ~~`POST /programma/apri`~~ non c'è più |
+| **[v4.83]** `POST /piani` · `POST /piani/{id}/collega` · `POST /piani/{id}/scollega` · `POST /piani/{id}/chiudi` · `POST /piani/{id}/elimina` · `POST /piani/collega-evento` | MVC | Un piano: crearlo (scopi `scopo`, durata `durata`/`settimane`/`fine`, gara `gara`/`nomeGara`/`giornoGara`, i campi del programma di prima; `conflitto=unisci\|sostituisci` risponde alla domanda su un secondo blocco), collegargli date (`eventi`) e piani (`piani`: si fondono), scollegare una data, chiuderlo, eliminarlo; e la risposta al foglio dopo una data salvata (`scelta`: un piano, `nuovo`, `no`). Conta nel secchio di `/events`. ~~`POST /programma/apri`~~ non c'è più |
 | `POST /events` · `POST /events/{id}` · `POST /events/{id}/result` · `POST /events/{id}/delete` | MVC | Una data segnata: scriverla, correggerla, il suo risultato, toglierla. **[v4.38]** `from` dice la pagina a cui tornare (`storico`, `dashboard`, se no `/programma`) e sullo storico anche `p`; `expectedHours`/`expectedMinutes` sono testo con la forma di `EventDuration`; il risultato si scrive solo se ogni campo ha la sua forma (`RaceResultForm`), se no torna com'era scritto |
 | `GET/POST /storico/gare`, `/storico/record`, `/storico/infortuni` e le loro azioni | MVC | **[v4.38]** Le tre pagine prendono `p` e il parametro del foglio da aprire; i moduli rimandano `p`. `POST /storico/record` e `/storico/record/{id}` leggono `load` o `metres` secondo l'area (non più `value`), e `riga`; un rifiuto torna al foglio con la frase e i valori |
 | `GET /profile` · ~~`POST /profile`~~ · **[v4.42]** `POST /profile/{foglio}` · `POST /profile/password` · **[v4.41]** `POST /profile/reset` | MVC | Profilo, password e «Ricomincia da zero». **[v4.41]** Ogni rifiuto rimanda al profilo (PRG) con la frase in flash e l'ancora della sua carta; le password non vanno nel flash. **[v4.42]** Un foglio scrive solo i suoi campi (`ProfileSheet`; un nome che non c'è è 404, il modulo lungo è 405) e il rifiuto torna al suo foglio aperto (`/profile?corpo=true#corpo`) |

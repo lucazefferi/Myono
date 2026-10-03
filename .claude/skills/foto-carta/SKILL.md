@@ -1,0 +1,32 @@
+---
+name: foto-carta
+description: Preparare una foto per la carta di una disciplina sulla Home (corsa, nuoto, camminata, palestra, gara) - soggetto e inquadratura che stanno bene nella parte destra della carta, il filtro di tutte le altre, un nome nuovo e la regola nel foglio di stile. Da usare ogni volta che Luca manda una foto nuova per le carte.
+---
+
+# Una foto per le carte
+
+Chiesto da Luca il 03/10: *«Adatta sempre soggetti e inquadratura per farle stare bene nella parte dx delle card»*.
+
+1. **Le misure nell'originale.** Dalla foto mandata, in pixel dell'originale (non di come si vede in chat: le foto
+   arrivano più grandi), la cima della testa, la suola più bassa e il centro del busto in orizzontale.
+   **In un primo piano il centro è il viso, non il busto**: un viso molto a destra del busto finisce sotto la freccia
+   (le foto OCR, 03/10). E senza il corpo intero, i piedi sono virtuali: piedi = testa + 0,92 × l'altezza del ritaglio.
+   **La sfumatura è la stessa per tutte**, dal 18% (24% sul fondo) per 58 punti, a curva morbida (Luca, 03/10: *«La
+   posizione delle sfumature deve essere standardizzata in tutte le card»*, *«più graduale e un po' curva»*). **Se lo
+   scatto non arriva al bordo**, a sinistra, in alto o sotto, lo script genera lo sfondo che manca: riflette il bordo e lo
+   sfoca (*«Se la foto non ha abbastanza background generalo te!»*). Resta dentro la sfumatura, quindi non si vede come
+   tale; a destra invece si ingrandisce, perché lì la foto è piena e una copia si vedrebbe. Una foto
+   già tagliata a 480×282, senza originale, la prende con `--solo-sfumatura FOTO NOME`.
+2. **Lo script**, dalla radice del repository:
+   `python3 .claude/skills/foto-carta/foto-carta.py ORIGINALE TESTA_Y PIEDI_Y CENTRO_X NOME`.
+   L'inquadratura è nello script, con il perché delle misure: il soggetto al 72% della larghezza, la testa al 12%
+   dell'altezza, i fianchi al 58%, e nessuna striscia vuota a destra. Il filtro è il bianco e nero scurito, con il
+   lato sinistro che sfuma nel nero. Esce `src/main/resources/static/img/home/NOME.webp`, 480×282, pochi KB.
+3. **Un nome nuovo, sempre.** Le immagini restano in cache un anno senza impronta nel nome
+   (`src/main/resources/static/CLAUDE.md`): ridisegnare un file con lo stesso nome lascia la foto vecchia sui
+   telefoni. Il file vecchio si toglie.
+4. **La regola nel foglio di stile**: `.week-plan[data-photo="run"]::before` per la prima foto della disciplina, e
+   `[data-variant="N"]` per le altre (scelte a caso, `PhotoDeck`, che sa quante sono). Le prove che nominano i file:
+   `TheRunCardHasItsPhotoTest`, `TheRunPhotoChangesTest`.
+5. **Guardarla nelle due carte**, quella di una seduta (si vede il 62% alto della foto) e quella della gara
+   (l'87%), a 360 e 390 (skill `controllo-ui`). La testa intera, il soggetto fra la fine del nome e la freccia.

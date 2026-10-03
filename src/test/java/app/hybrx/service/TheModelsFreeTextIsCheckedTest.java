@@ -114,4 +114,32 @@ class TheModelsFreeTextIsCheckedTest {
         assertThat(meal.isEstimated()).isFalse();
         assertThat(meal.messageKey()).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);
     }
+
+    /**
+     * Una risposta che non si legge e' «non riesco a leggerla», non un fornitore giu' (Luca, 03/10: «"Una mela" va, "due
+     * carote" no, nei log compare "cannot invoke String.split because text is null"»). La stima vuota - senza descrizione -
+     * andava al controllo della descrizione PRIMA di chiedersi se fosse una stima: il controllo spezzava un testo nullo,
+     * l'eccezione finiva nel ripiego «fornitore non raggiungibile», e il pasto non si registrava con il messaggio sbagliato.
+     */
+    @Test
+    @DisplayName("una risposta senza descrizione dice «non leggibile», non «fornitore giu'», e non lancia niente")
+    void anUnreadableReplyIsNotAProviderOutage() {
+        for (String reply : List.of("{\"description\":null}", "Due carote, circa 50 kcal.", "{\"kcal\":50}")) {
+            MealEstimate meal = estimated("due carote", reply);
+            assertThat(meal.isEstimated()).as(reply).isFalse();
+            assertThat(meal.messageKey()).as(reply).isEqualTo("nutrition.error.notReadable");
+        }
+        assertThat(new CoachTopicPolicy().mealToldBackPasses("due carote", null, "meal estimate"))
+                .as("e il controllo regge da solo un testo nullo").isTrue();
+    }
+
+    @Test
+    @DisplayName("il JSON con del testo intorno si legge lo stesso: il pasto si registra")
+    void theObjectIsReadOutOfProse() {
+        MealEstimate meal = estimated("due carote", "Ecco la stima: {\"description\":\"Due carote, circa 150 g\","
+                + "\"kcal\":60,\"carbsG\":14,\"proteinG\":1,\"fatG\":0} Spero sia utile.");
+        assertThat(meal.isEstimated()).isTrue();
+        assertThat(meal.kcal()).isEqualTo(60);
+        assertThat(meal.description()).isEqualTo("Due carote, circa 150 g");
+    }
 }

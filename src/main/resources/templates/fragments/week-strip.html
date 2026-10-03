@@ -245,7 +245,7 @@
 */-->
 <th:block th:fragment="raceCard">
 <div class="card next-planned week-plan race-card" th:if="${raceCard != null}"
-     th:attr="data-photo=${raceCard.photo()}">
+     th:attr="data-photo=${raceCard.photo()},data-variant=${photoDeck?.next(raceCard.photo())}">
     <span class="race-card-day" aria-hidden="true">
         <b th:text="${raceCard.dayNumber()}">4</b>
         <span th:text="${raceCard.monthLabel(#locale)}">OTT</span>
@@ -322,7 +322,8 @@
         <div class="card next-planned week-plan"
              th:with="photo=${booked.photo(trainingPhoto)}"
              th:classappend="${booked.isDone()} ? 'next-planned-done'"
-             th:attr="data-photo=${photo}">
+             th:attr="data-photo=${photo},data-variant=${openDay != null and openDay.equals(plan.day())
+                     ? photoDeck?.next(photo) : photoDeck?.any(photo)}">
 
             <div class="card-head">
                 <span class="card-eyebrow next-planned-head">

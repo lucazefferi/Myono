@@ -289,15 +289,19 @@ public class MealEstimateService {
 
             String answer = response.getResult().getOutput().getText();
             MealEstimate estimate = parse(answer);
+            // Prima se c'e' una stima, poi il controllo della sua descrizione (03/10). Al contrario, una risposta
+            // senza descrizione - {"description":null}, prosa, JSON senza il campo - arrivava al controllo con un
+            // testo nullo, che lo spezzava: l'eccezione finiva qui sotto in «fornitore non raggiungibile», e il
+            // pasto non si registrava col messaggio sbagliato («"Una mela" va, "due carote" no», Luca).
+            if (!estimate.isEstimated()) {
+                return MealEstimate.unavailable("nutrition.error.notReadable");
+            }
             // The description is the athlete's meal told back - a day logged in one go reads as a menu,
             // and it is theirs - so it is a menu only if what they typed was one (scan S-217). Until
             // 02/10 an opinion on the meal came back too, with every rule and the second check on it
             // (scan S-103): gone with the opinion, see MealLogged.
             if (!topicPolicy.mealToldBackPasses(typed, estimate.description(), "meal estimate")) {
                 return MealEstimate.unavailable(CoachTopicPolicy.WITHHELD_KEY);
-            }
-            if (!estimate.isEstimated()) {
-                return MealEstimate.unavailable("nutrition.error.notReadable");
             }
             log.info("Meal estimated for user {} from {} photo(s)", userId, media.size());
             return estimate;
@@ -323,7 +327,7 @@ public class MealEstimateService {
             return MealEstimate.unavailable("nutrition.error.notReadable");
         }
         try {
-            JsonNode root = json.readTree(AiPhotoRules.stripFences(reply));
+            JsonNode root = json.readTree(theObjectIn(AiPhotoRules.stripFences(reply)));
             String description = AiPhotoRules.sanitize(root.path("description").asText(""));
             if (description.isEmpty()) {
                 return MealEstimate.unavailable("nutrition.error.notReadable");
@@ -342,6 +346,17 @@ public class MealEstimateService {
             log.info("Meal estimate reply was not usable JSON: {}", e.getClass().getSimpleName());
             return MealEstimate.unavailable("nutrition.error.notReadable");
         }
+    }
+
+    /**
+     * L'oggetto JSON dentro la risposta, anche con del testo intorno («Ecco la stima: {...}»): il modello a volte lo
+     * scrive nonostante «JSON only», e la risposta intera non si leggeva - il pasto non si registrava («"due carote" no»,
+     * Luca, 03/10). Dalla prima graffa aperta all'ultima chiusa; senza graffe, la risposta com'e', che poi non si legge.
+     */
+    static String theObjectIn(String reply) {
+        int open = reply.indexOf('{');
+        int close = reply.lastIndexOf('}');
+        return open >= 0 && close > open ? reply.substring(open, close + 1) : reply;
     }
 
     /** A count within range, or null: out of range is a misread, and storing it poisons the day. */

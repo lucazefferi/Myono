@@ -231,7 +231,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (23) — Le schede palestra stanno nella piega della palestra di oggi, non in una carta loro
 - 2026-10-01 (4) — «Questa settimana» conta il calendario, da qualunque sezione arrivi
 - 2026-10-02 (4) — Le letture della settimana: il cerchio della seduta fatta, la frase dalla causa vera, quello fuori calendario in più
-- 2026-10-03 (10) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
+- 2026-10-03 (21) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
 
 ### Nutrizione, peso, check-up e salute
 
@@ -394,6 +394,17 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (2) — La gara della settimana ha la sua carta sulla home, dai sette giorni prima
 - 2026-10-03 (3) — Il parere del cibo sparisce appena si registra un pasto
 - 2026-10-03 (4) — Le feste restano in CSS: niente Lottie
+- 2026-10-03 (10) — «Due carote» non si registrava: una stima senza descrizione spezzava il controllo
+- 2026-10-03 (11) — La foto della corsa nuova, con il corridore più a destra
+- 2026-10-03 (12) — Tre foto della corsa, una a caso per pagina
+- 2026-10-03 (13) — Le foto delle carte inquadrate per la parte destra, con una skill per le prossime
+- 2026-10-03 (14) — Tre foto per l'OCR, pronte ma non ancora collegate
+- 2026-10-03 (15) — La foto entra nella carta con un'ellisse, e Hyrox ha tre foto
+- 2026-10-03 (16) — La foto delle carte cambia una volta al giorno
+- 2026-10-03 (17) — La sfumatura comincia nello stesso punto in tutte le carte
+- 2026-10-03 (18) — Lo sfondo che manca si genera, e la sfumatura è più lunga e curva
+- 2026-10-03 (19) — Titoli bianchi fra le carte della home
+- 2026-10-03 (20) — La foto si allarga a sinistra, e la sfumatura ha più strada
 
 ### Mobile e integrazioni
 
@@ -26432,6 +26443,11 @@ ancora (lo scarico, la corsa del giorno prima). Il bordo nell'accento ha avuto b
 `.app-shell > .card`, scritto dopo e dello stesso peso, rimetteva il bordo di tutte le carte, e la carta della gara è
 figlia diretta del `<main>`. Vista a 360 e 390, chiusa e aperta (`TheRaceHasItsCardTest`).
 
+**E la foto alta quanto la carta** (Luca, lo stesso giorno, sulla carta in produzione: *«Se la card è più alta mostra
+anche la parte bassa della foto»*). La foto delle carte è alta 89 punti, la carta di una seduta chiusa; la carta della
+gara chiusa è alta 125, e sotto la foto restava una fascia vuota. Ora qui la foto è alta 125 (`max-height: 100%`, così
+non passa una carta più bassa) e resta ferma quando la piega si apre, come le altre.
+
 ## 2026-10-03 (3) — Il parere del cibo sparisce appena si registra un pasto
 
 **Prima.** Luca, con la carta del cibo alle 13:35: 780 kcal registrate e sotto «Fino ad ora non hai mangiato nulla»,
@@ -26898,7 +26914,237 @@ il carico alzato dal coach (`WorkoutExerciseLog.wasRaisedByCoach`), lo stato mes
 si tolgono quando la prova ha un'altra strada. `PlannedSession.getUpdatedAt`, `TrainingPlan.getUpdatedAt` e
 `SportType.selectable` (nominato dal javadoc di altri due metodi) non li ho guardati uno per uno: restano al giro dopo.
 
-## 2026-10-03 (10) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
+## 2026-10-03 (10) — «Due carote» non si registrava: una stima senza descrizione spezzava il controllo
+
+**Prima.** Luca: *«"Una mela" va, "due carote" no, nei log compare "cannot invoke String.split because text is null"»*.
+Riprodotta in una prova, con lo stesso messaggio. Quando la risposta del modello non dava una descrizione, la stima
+tornava vuota: succede con `{"description":null}`, con della prosa, con un JSON senza il campo o con del testo
+intorno al JSON. Quella stima vuota andava **prima** al controllo della descrizione (`mealToldBackPasses`, dal
+28/09) e **poi** alla domanda «c'è una stima?». Il controllo spezzava un testo nullo, l'eccezione finiva nel ripiego
+«fornitore non raggiungibile», e il pasto non si registrava con il messaggio sbagliato.
+
+**Adesso:**
+- **prima si chiede se c'è una stima**, poi si controlla la sua descrizione. Senza stima la risposta è «non riesco
+  a leggerlo», il messaggio giusto;
+- **il controllo regge da solo un testo nullo**: niente descrizione, niente da trattenere;
+- **il JSON con del testo intorno si legge lo stesso** (`MealEstimateService.theObjectIn`): dalla prima graffa
+  aperta all'ultima chiusa. Il modello a volte scrive «Ecco la stima: {…}» nonostante «solo JSON».
+
+`TheModelsFreeTextIsCheckedTest`, viste fallire tutte e due.
+
+**Non saputo**: perché il modello, per «due carote», non abbia dato una descrizione leggibile. Qui il modello non è
+collegato, e la riga che lo direbbe è quella subito prima nel log di Railway, «Meal estimate reply was not usable
+JSON: …». Se era testo intorno al JSON, adesso si registra; se era `{"description":null}`, adesso dice «non riesco a
+leggerlo», e serve guardare il prompt.
+
+## 2026-10-03 (11) — La foto della corsa nuova, con il corridore più a destra
+
+Luca, con una foto nuova sulla pista: *«Sostituisci l'immagine della corsa con questa senza ragazza e sposta soggetto
+leggermente a dx»*. La foto delle carte della corsa (la seduta e, dal 03/10, la gara) è quella. Ha lo stesso
+trattamento della precedente: bianco e nero, scurita, il lato sinistro che sfuma nel nero, 480×282, 6 KB. Il
+corridore sta intero, al 70% della larghezza invece che al 65%, e l'inquadratura verticale scende (`--foto-y` 8%
+invece di 22%), così la testa non si taglia nella carta di una seduta. Vista a 360 e 390, nella carta della seduta
+e in quella della gara.
+
+**Un nome nuovo**, `corsa-oggi-pista.webp`, e il vecchio tolto. Le immagini si tengono in cache un anno senza
+l'impronta nel nome (`src/main/resources/static/CLAUDE.md`): con lo stesso nome i telefoni avrebbero tenuto la foto
+di prima.
+
+## 2026-10-03 (12) — Tre foto della corsa, una a caso per pagina
+
+Luca, con due foto nuove (al porto, e controsole): *«Aggiungi queste foto alla categoria "corsa" col filtro uguale
+alle altre e rendi randomica la foto nella card, così che non appaia sempre la stessa»*.
+
+**Le foto.** `corsa-oggi-porto.webp` e `corsa-oggi-sole.webp`, con il trattamento di quella della pista (2026-10-03
+(11)): bianco e nero, scurite, il lato sinistro nel nero, il corridore intero al 70% della larghezza, 480×282, 5 KB.
+Quella controsole ha il soggetto al centro dello scatto: al 70% la foto non arrivava al bordo destro e restava una
+striscia nera, quindi lì la foto è allineata al bordo e il corridore sta un po' più a destra.
+
+**A caso, sul server** (`PhotoDeck`, `data-variant`, una regola del foglio di stile per foto). Ogni apertura della
+Home parte da una foto a caso. Le carte della corsa che si vedono subito, la gara e le sedute del giorno aperto,
+prendono le foto successive, quindi due carte una sotto l'altra non hanno la stessa foto. Lato server e non nello
+script, così la foto è giusta dal primo istante, senza un cambio sotto gli occhi.
+
+**Il primo tentativo dava la stessa foto alla gara e alla corsa**, visto sulla Home: la pagina disegna le carte di
+tutti i ventuno giorni della finestra, anche quelle nascoste, e il mazzo avanzava anche su quelle. Ora le carte dei
+giorni nascosti prendono una foto a caso senza toccare il mazzo (`PhotoDeck.any`). `TheRunPhotoChangesTest`;
+provato sulla Home ricaricando cinque volte.
+
+## 2026-10-03 (13) — Le foto delle carte inquadrate per la parte destra, con una skill per le prossime
+
+Luca: *«Adatta sempre soggetti e inquadratura per farle stare bene nella parte dx delle card»*.
+
+**Prima**, guardate nelle due carte, le tre foto della corsa avevano tre difetti:
+- **pista**: il corridore era dentro il velo con cui il foglio di stile sfuma la foto da sinistra, e usciva scurito;
+- **controsole**: il corridore finiva sotto la freccia;
+- **porto**: il corridore era piccolo.
+
+**Le misure.** La foto sta a destra, larga il 68% della carta. Il foglio di stile la vela da sinistra, fino a circa il
+77% della sua larghezza, e da sotto dal 65%. La carta di una seduta ne mostra il 62% alto, quella della gara l'87%.
+
+**Le regole, nello script** `.claude/skills/foto-carta/foto-carta.py`:
+- il soggetto al **72%** della larghezza, cioè all'81% della carta, fra la fine del nome e la freccia. Al 76% toccava
+  la freccia, al 65-70% restava nel velo;
+- la testa al **12%** dell'altezza e i fianchi al **58%**: nella carta bassa si vede dalla testa ai fianchi, in quella
+  della gara fino alle ginocchia;
+- **nessuna striscia vuota a destra**: se lo scatto non arriva al bordo, si ingrandisce, non si sposta il soggetto;
+- la sfumatura a sinistra parte dal bordo vero dello scatto quando finisce prima del 30%: si vedeva il taglio fra la
+  foto e il nero.
+
+Le tre foto rifatte con nomi nuovi (`corsa-pista`, `corsa-porto`, `corsa-sole`) per via della cache, e quelle vecchie
+tolte. Viste in tutte e due le carte. **La skill `foto-carta`** è la procedura per ogni foto che arriva dopo.
+
+**Non rifatte**: le foto di nuoto, camminata, palestra, Hyrox e CrossFit. Gli originali qui non ci sono, solo le
+versioni da 480 punti già ritagliate, e rifarle da quelle le sgranerebbe. Si rifanno con la skill quando arrivano gli
+originali.
+
+## 2026-10-03 (14) — Tre foto per l'OCR, pronte ma non ancora collegate
+
+Luca ha mandato tre foto, *«Aggiungi queste alla categoria "OCR"»*: il muro, il sacco in spalla, la scala di gomme.
+Fatte con la skill `foto-carta` (`ocr-muro`, `ocr-sacco`, `ocr-scala`) e messe nel foglio di stile come la corsa: la
+prima senza numero, le altre con `data-variant` 2 e 3, e `PhotoDeck` sa che l'OCR ne ha tre. Una a caso per pagina.
+
+**Il centro è il viso, non il busto, quando lo scatto è un primo piano.** Al primo giro le misure avevano il centro
+sul busto. Nel sacco e nella scala il viso sta molto a destra del busto, ed è finito sotto la freccia. Con il centro
+sul viso, il viso sta fra il nome e la freccia. Nel muro lo scatto taglia già la testa in alto e a destra, e meglio
+di così non si può.
+
+**Non collegate**, come Hyrox e CrossFit (29/09: *«per ora tieni le card pronte»*). Nessuna carta porta ancora
+`data-photo="ocr"`: l'OCR esiste come obiettivo dell'atleta (`AthleteGoal.OCR`), non come sport di una seduta o di
+una gara. Collegarle è una decisione a parte. Viste in tutte e due le carte, a 360 e a 390, forzando l'attributo.
+
+**E il porto, più al centro** (Luca, stesso giorno, con il corridore cerchiato: *«Soggetto più centrato»*). Lo scatto
+è verticale, e la parte della foto che si vede nella carta è stretta. Al 72% il corridore stava attaccato al bordo
+sinistro della foto, quasi nel velo. Ora sta all'80%, al centro di quello che si vede, e cambia nome
+(`corsa-porto-centro`). A 360 il braccio sfiora la freccia: è il prezzo di questa foto. Le altre foto restano al 72%.
+
+## 2026-10-03 (15) — La foto entra nella carta con un'ellisse, e Hyrox ha tre foto
+
+Luca: *«Sfumatura meno netta e radiale tra foto e card»*.
+
+**Prima** la foto sfumava con due gradienti dritti, uno da sinistra e uno dal basso. Si vedevano due difetti:
+- dove lo scatto finiva prima del bordo, come nel porto, restava una riga verticale;
+- nella carta della gara, alta 125, la foto finiva con un taglio dritto in basso.
+
+**Ora** la maschera di `.week-plan[data-photo]::before` è un'ellisse unica:
+- parte dall'angolo in alto a destra;
+- scende a zero sul bordo sinistro e sul fondo, a sette passi.
+
+Anche la sfumatura dentro l'immagine, quella dello script `foto-carta`, è lunga almeno il 18% della larghezza: prima
+era il 12%. Le foto con il bordo prima del 30% non cambiano. Il porto è rifatto con la sfumatura nuova; il nome resta,
+perché non è ancora andato in produzione.
+
+**Hyrox ha tre foto**, come la corsa e l'OCR: la prima di prima, `hyrox-remo` (il vogatore) e `hyrox-palla` (il tiro
+della palla), e `PhotoDeck` lo sa. Restano pronte e non collegate, come l'OCR. Nella palla il viso sta più a sinistra
+del soggetto, dentro la sfumatura: il soggetto è viso e palla insieme, e la palla deve restare prima della freccia.
+
+## 2026-10-03 (16) — La foto delle carte cambia una volta al giorno
+
+Luca: *«La rotazione casuale delle card va a ogni giorno non a ogni apertura della home»*.
+
+**Prima** `PhotoDeck` sorteggiava a ogni apertura: la home riaperta due volte di fila mostrava due foto diverse.
+
+**Ora** il punto di partenza è il giorno dell'atleta (`AthleteNow`) più uno scarto per atleta e disciplina:
+- per tutta la giornata le foto restano quelle;
+- il giorno dopo la prima carta passa alla foto successiva;
+- due atleti non vedono per forza la stessa foto nello stesso giorno.
+
+Nella stessa pagina le carte della stessa disciplina continuano a prendere foto diverse. Le carte dei giorni nascosti
+prendono la foto del giorno senza far avanzare il mazzo.
+
+**Una rotazione, non un sorteggio per giorno**: con un sorteggio la stessa foto poteva tornare due giorni di fila, e
+«cambia ogni giorno» non sarebbe stato vero. `TheRunPhotoChangesTest` lo verifica: stessa foto a ogni apertura dello
+stesso giorno, un'altra il giorno dopo.
+
+## 2026-10-03 (17) — La sfumatura comincia nello stesso punto in tutte le carte
+
+Luca, con tre carte della gara una sotto l'altra e una riga rossa: *«La posizione delle sfumature deve essere
+standardizzata in tutte le card»*.
+
+**Prima** ogni immagine aveva la sua sfumatura scritta dentro, e partiva da punti diversi:
+- quelle della skill partivano dal bordo dello scatto, se finiva dopo il 30%: il porto, verticale, cominciava al 61%;
+- le sei fatte prima da `foto-oggi.py` (nuoto, camminata, palestra, Hyrox, CrossFit, alimentazione) avevano ognuna la sua,
+  dal 15% al 30%.
+
+**Ora** la sfumatura dentro l'immagine è la stessa per tutte: nero fino al 30%, foto piena dal 60%. Sopra c'è la stessa
+ellisse del foglio di stile (sezione (15)), anche sulla carta delle schede (`#plan-card`), che aveva ancora le due
+sfumature dritte.
+- Lo script `foto-carta` ingrandisce quando lo scatto non arriva al 30%. Il porto è diventato un primo piano, con il
+  soggetto al 72% come le altre: l'80% della sezione (14) non serve più, perché la foto ora comincia dove comincia nelle
+  altre.
+- Le sei foto senza originale hanno ricevuto la sfumatura standard sopra a quella che avevano (`--solo-sfumatura`).
+  Hanno un nome nuovo (`*-carta.webp`) per via della cache; i file vecchi sono tolti. Il loro soggetto non è
+  reinquadrato: serve l'originale.
+
+Le foto non ancora andate in produzione hanno tenuto il nome.
+
+## 2026-10-03 (18) — Lo sfondo che manca si genera, e la sfumatura è più lunga e curva
+
+Luca: *«Se la foto non ha abbastanza background generalo te! Sfumatura più graduale e un po' curva»*.
+
+**Lo sfondo.** Con la sezione (17) lo script ingrandiva finché lo scatto arrivava al 30%, e il porto, verticale, era
+diventato un primo piano. Ora lo sfondo che manca si genera:
+- a sinistra, in alto, e sotto i piedi virtuali di un primo piano, lo script riflette il bordo dello scatto;
+- il riflesso è sfocato, sempre di più allontanandosi dallo scatto;
+- sta tutto dentro la sfumatura, quindi serve a togliere il bordo, non a inventare un soggetto.
+
+Il porto è tornato a corpo intero, al 72%. **A destra no**: lì la foto è piena, e una copia riflessa accanto al
+soggetto si vedrebbe. A destra si continua a ingrandire.
+
+**Non è un modello generativo**, ed è voluto: un riempimento inventato andrebbe controllato foto per foto e costerebbe una
+chiamata. Il riflesso sfocato, nel 30-75% già scuro, non si distingue.
+
+**La sfumatura**, dentro l'immagine e nel foglio di stile:
+- **nell'immagine** comincia al 30% in cima e al 36% sul fondo, quindi un po' curva come l'ellisse, e arriva a foto
+  piena 45 punti dopo (prima 30). Non è più una retta: è una curva morbida ai due capi;
+- **nel foglio di stile** l'ellisse è più larga (115% per 110%, dall'angolo alto a destra) e ha undici passi invece di
+  sette.
+
+Le stesse regole valgono per tutte e quattordici le foto. Le sei senza originale sono rifatte dalla versione in
+produzione, così la sfumatura non si somma a quella del giro prima.
+
+## 2026-10-03 (19) — Titoli bianchi fra le carte della home
+
+Luca, con il mock del 22/09 («Allenamento di oggi», «Le tue statistiche») e tre righe rosse sulla home: *«Separa le card
+qua con testo bianco come in esempio "in programma" "alimentazione" "piano di allenamento"»*.
+
+**Prima** le carte di oggi, il cibo e la settimana si susseguivano senza niente in mezzo. Solo la carta della settimana
+aveva un nome, l'occhiello rosa «Programma» dentro.
+
+**Ora** ci sono tre titoli, fuori dalle carte, bianchi e grandi quanto il titolo di una carta (`h2.home-heading`):
+- **«In programma»** sopra la carta della gara e le sedute, solo quando ce n'è una da mostrare;
+- **«Alimentazione»** sopra il cibo;
+- **«Piano di allenamento»** sopra la carta della settimana.
+
+L'occhiello «Programma» è tolto: due nomi per la stessa carta, uno sopra l'altro, erano uno di troppo. La carta resta
+nominata per i lettori di schermo dal titolo fuori (`aria-labelledby`).
+
+**Non toccati**: «Oggi» e «Allenamenti» tengono il loro occhiello dentro la carta. Luca non li ha segnati. Se il titolo
+fuori deve valere per tutte le sezioni, è un passo a parte.
+
+Le righe rosse non stavano tutte dove il titolo ha senso: una stava fra la carta delle calorie e i macro, dentro al cibo.
+Il titolo «Alimentazione» sta sopra il cibo intero.
+`TheHomeHasHeadingsBetweenItsCardsTest` rende la home e controlla i tre titoli, il loro ordine e l'occhiello tolto.
+
+## 2026-10-03 (20) — La foto si allarga a sinistra, e la sfumatura ha più strada
+
+Luca: *«Sfumatura card maggiore e dissolvenza graduale, è troppo netta, espanditi a sx piuttosto»*.
+
+**Prima** la foto era larga il 68% della carta, e la sfumatura stava tutta in quel tratto: dal nero alla foto piena in
+poco più di cento punti.
+
+**Ora**:
+- la foto è larga l'**86%** della carta, e l'80% su quella delle schede palestra (era il 62%);
+- la sfumatura dentro l'immagine comincia al **18%** (24% sul fondo) e arriva a foto piena 58 punti dopo (prima: dal 30%,
+  in 45 punti).
+
+L'ellisse del foglio di stile è la stessa: si allarga con la foto.
+
+**Il prezzo**: con la foto più larga, `cover` la ingrandisce, e i soggetti escono più grandi. Nei primi piani la
+testa si taglia di più: il muro dell'OCR e il sacco hanno la fascia sul bordo. Le scritte della carta ora stanno sopra
+la parte scura della foto, e si leggono, perché lì la foto è ancora nella sfumatura.
+
+## 2026-10-03 (21) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
 
 **Com'era.** Un piano di allenamento era un blocco verso una gara: nasceva solo dai passi 2 e 3 del foglio «Fissa una gara
 o un evento», solo verso maratona, mezza o Hyrox, uno solo aperto per atleta (`uq_macro_cycles_one_active`), e non aveva

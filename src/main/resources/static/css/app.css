@@ -16607,7 +16607,7 @@ label.error-page-menu {
 
 /* «SCHEDE PALESTRA» CON LA SUA FOTO, nella meta' destra della carta (Luca, 28/09: «nella metà dx della
    card, neutralizza lo sfondo e falla sfumare dolcemente in nero assoluto verso sinistra»). Lo sfondo
-   della foto e la sfumatura nel nero sono gia' nel file (static/img/home/schede-palestra.webp); qui la
+   della foto e la sfumatura nel nero sono gia' nel file (static/img/home/palestra-carta.webp); qui la
    maschera stacca solo il bordo sinistro del nero dalla carta, che nera non e', cosi' non si vede dove
    la foto comincia. Sotto al contenuto (isolation), e il dito non la trova. */
 #plan-card { isolation: isolate; }
@@ -16616,7 +16616,7 @@ label.error-page-menu {
   position: absolute;
   top: 0;
   right: 0;
-  width: 62%;
+  width: 80%;
   /* Alta quanto la carta chiusa e non di piu': aperta la piega, la carta cresce di tutte le schede e
      una foto «cover» si ingrandirebbe con lei. Si ferma in cima e sfuma anche in basso. La foto e'
      orizzontale, della forma di questo posto (circa tre per due), cosi' «cover» non la taglia a caso:
@@ -16624,17 +16624,13 @@ label.error-page-menu {
   height: min(100%, 170px);
   z-index: -1;
   border-radius: 0 var(--r) 0 0;
-  background: url('/img/home/schede-palestra.webp') right center / cover no-repeat;
-  /* Il nero della foto entra nel colore della carta lungo quasi tutta la sua larghezza, con piu' passi,
-     e non in un terzo: «la sfumatura del nero verso il colore della card deve essere piu' graduale». */
+  background: url('/img/home/palestra-carta.webp') right center / cover no-repeat;
+  /* La stessa ellisse delle carte della settimana (.week-plan[data-photo]::before), e la stessa sfumatura nel file: la
+     foto comincia nello stesso punto in tutte le carte (Luca, 03/10). */
   -webkit-mask-image:
-    linear-gradient(to right, transparent 0, rgba(0,0,0,.08) 15%, rgba(0,0,0,.3) 32%, rgba(0,0,0,.65) 50%, #000 68%),
-    linear-gradient(to bottom, #000 65%, transparent);
-  -webkit-mask-composite: source-in;
+    radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
   mask-image:
-    linear-gradient(to right, transparent 0, rgba(0,0,0,.08) 15%, rgba(0,0,0,.3) 32%, rgba(0,0,0,.65) 50%, #000 68%),
-    linear-gradient(to bottom, #000 65%, transparent);
-  mask-composite: intersect;
+    radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
   pointer-events: none;
 }
 
@@ -16864,6 +16860,11 @@ label.error-page-menu {
   color: var(--mut);
 }
 .race-card-facts > span + span::before { content: "\00a0\00b7\00a0"; }
+/* La foto alta quanto la carta della gara chiusa (Luca, 03/10: «Se la card è più alta mostra anche la parte bassa della
+   foto»): la carta di una seduta chiusa e' alta 89 e la foto e' quella, questa 125 (misurata a 360 e 390), e sotto la foto
+   restava il vuoto. Ferma anche qui quando la piega si apre, come chiesto il 30/09; senza la riga sotto il nome la carta e'
+   piu' bassa, e la foto non la passa (max-height). */
+.week-plan.race-card[data-photo]::before { height: 125px; max-height: 100%; }
 
 /* LA SEDUTA FATTA (Luca, 02/10, mock C: «"in programma oggi" deve far capire quella attivita' era in programma ed e' stata
    fatta»). L'occhiello dice «Fatta», occhiello, giorno e bordo prendono il colore del dettaglio - quello del check-up fatto - e
@@ -16913,36 +16914,48 @@ label.error-page-menu {
    `min(100%, 170px)`: chiusa la carta e' alta 91 e la foto 89, aperta la foto saliva a 170 e «cover» la ingrandiva e la
    spostava. Ora 89 sempre (misurato a 360 e 390), e l'inquadratura di ogni foto (--foto-y, la sua altezza nel ritaglio) scende
    di 7 punti - senza scendere oltre la cima della foto: dove era gia' in cima (la camminata) resta in cima, invece di lasciare
-   una striscia vuota sopra. */
+   una striscia vuota sopra.
+   LA SFUMATURA E' UN'ELLISSE (Luca, 03/10: «Sfumatura meno netta e radiale tra foto e card»): erano due sfumature dritte,
+   una da sinistra e una dal basso, e dove la foto finiva prima del bordo si vedeva una riga verticale. L'ellisse parte
+   dall'angolo in alto a destra e scende a zero sul bordo sinistro e sotto, in undici passi a curva morbida (stesso giorno:
+   «Sfumatura piu' graduale e un po' curva»), cosi' non c'e' un punto dove la foto si stacca. E LARGA L'86% (era il 68%:
+   «troppo netta, espanditi a sx»), cosi' la sfumatura ha piu' strada per arrivare al nero. */
 .week-plan[data-photo]::before {
   content: "";
   position: absolute;
   top: 0;
   right: 0;
-  width: 68%;
+  width: 86%;
   height: 89px;
   z-index: -1;
   border-radius: 0 var(--r) 0 0;
   background: center right / cover no-repeat;
   background-position: right min(calc(var(--foto-y, 50%) + 7px), 0px);
   -webkit-mask-image:
-    linear-gradient(to right, transparent 0, rgba(0,0,0,.04) 8%, rgba(0,0,0,.12) 20%, rgba(0,0,0,.26) 33%, rgba(0,0,0,.45) 47%, rgba(0,0,0,.66) 61%, rgba(0,0,0,.86) 77%, #000 92%),
-    linear-gradient(to bottom, #000 65%, transparent);
-  -webkit-mask-composite: source-in;
+    radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
   mask-image:
-    linear-gradient(to right, transparent 0, rgba(0,0,0,.04) 8%, rgba(0,0,0,.12) 20%, rgba(0,0,0,.26) 33%, rgba(0,0,0,.45) 47%, rgba(0,0,0,.66) 61%, rgba(0,0,0,.86) 77%, #000 92%),
-    linear-gradient(to bottom, #000 65%, transparent);
-  mask-composite: intersect;
+    radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
   pointer-events: none;
 }
-.week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-oggi.webp'); --foto-y: 22%; }
-.week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-oggi.webp'); }
-.week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-oggi.webp'); --foto-y: 6%; }
-.week-plan[data-photo="gym"]::before { background-image: url('/img/home/schede-palestra.webp'); }
-.week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-oggi.webp'); }
-.week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-oggi.webp'); }
+.week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-pista.webp'); --foto-y: 8%; }
+/* Le altre foto della corsa, scelte a caso per pagina (data-variant, PhotoDeck; Luca, 03/10). */
+.week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-porto-centro.webp'); --foto-y: 8%; }
+.week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-sole.webp'); --foto-y: 8%; }
+.week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-carta.webp'); }
+.week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-carta.webp'); --foto-y: 6%; }
+.week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-carta.webp'); }
+.week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-carta.webp'); }
+/* Hyrox, tre foto come la corsa (Luca, 03/10): il vogatore e la palla. Pronte, come la prima: nessuna carta porta ancora
+   data-photo="hyrox". */
+.week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo.webp'); --foto-y: 8%; }
+.week-plan[data-photo="hyrox"][data-variant="3"]::before { background-image: url('/img/home/hyrox-palla.webp'); --foto-y: 8%; }
+.week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-carta.webp'); }
+/* L'OCR, tre foto come la corsa (Luca, 03/10). Pronte come Hyrox e CrossFit: nessuna carta porta ancora data-photo="ocr". */
+.week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-muro.webp'); --foto-y: 8%; }
+.week-plan[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-sacco.webp'); --foto-y: 8%; }
+.week-plan[data-photo="ocr"][data-variant="3"]::before { background-image: url('/img/home/ocr-scala.webp'); --foto-y: 8%; }
 /* «Dettagli alimentazione» sulla home (30/09): la padella, preparata da foto-oggi.py come le foto degli sport. */
-.week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-oggi.webp'); --foto-y: 45%; }
+.week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-carta.webp'); --foto-y: 45%; }
 /* Dentro la piega i pasti e le due righe stanno sul filo della carta: la carta ha gia' il suo margine, e con quello dei pasti
    (18) il nome dei sette giorni si tagliava a 390 («I 7 giorni ...»). Le righe una sotto l'altra, con lo stacco delle righe. */
 .nutrition-details .nutrition-meals { padding: 4px 0 0; }
@@ -17356,6 +17369,16 @@ h2.home-section-title {
 .home-section > .next-workout,
 .home-section > .condition-card { margin-inline: 0; }
 .home-section > :last-child { margin-bottom: 0; }
+/* I titoli fra le carte (Luca, 03/10, dal mock del 22/09: «Allenamento di oggi», «Le tue statistiche»): fuori dalle carte,
+   bianchi e grandi quanto il titolo di una carta, con piu' aria sopra che sotto, cosi' stanno con le carte che vengono dopo. */
+h2.home-heading {
+  margin: 26px 6px 10px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
 
 /* ---------- «Stile di vita e orari» (30/09, docs/lavoro/DA-FARE.md §26) ----------
 
