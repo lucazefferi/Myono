@@ -1,49 +1,48 @@
 package app.hybrx.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.Mockito.doThrow;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.hybrx.dto.ChatReply;
-import app.hybrx.exception.NotFoundException;
 
 /**
- * Una posta sulla conversazione di un'altra atleta si ferma alla porta, come la pagina (taglio 7, D5,
- * 26/09).
+ * Una posta sulla conversazione di un'altra atleta non la raggiunge mai.
  *
- * <p><b>Prima.</b> La pagina di una conversazione controllava di chi fosse, la posta no: l'id di un'altra
- * tornava nel campo nascosto del modulo, e da lì una domanda o un «Sì» arrivavano al servizio, che
- * filtrava per atleta a valle. Con i bottoni la risposta sarebbe stata «la proposta è scaduta» detta su
- * una conversazione non sua. <b>Ora</b> {@code sendMessage} chiama {@code requireOwned} prima di tutto:
- * lo stesso 404 di una conversazione che non esiste, nessun servizio chiamato, nessun messaggio contato.
+ * <p><b>Prima</b> (taglio 7, D5, 26/09) l'id della conversazione viaggiava in un campo nascosto del
+ * modulo, e {@code sendMessage} lo controllava con {@code requireOwned}: 404 su quello di un'altra.
+ * <b>Dal 04/10</b> l'atleta ha una conversazione sola e l'id non viene più dalla richiesta: il server
+ * legge la sua, e un id di un'altra nel modulo è semplicemente ignorato. Non c'è più una porta da
+ * difendere, perché non c'è più una chiave che gira.
  */
 class AStrangersConversationIsNotAnsweredTest {
 
     @Test
-    @DisplayName("una domanda o un «Sì» su una conversazione non sua: 404, e il servizio non la vede")
+    @DisplayName("l'id nel modulo non conta: una domanda o un «Sì» vanno sempre sulla conversazione dell'atleta")
     void theDoorIsTheSameAsThePage() {
-        CoachPages.Chat chat = new CoachPages.Chat().answering(ChatReply.answered(UUID.randomUUID()));
-        UUID strangers = UUID.randomUUID();
-        doThrow(new NotFoundException("no")).when(chat.history).requireOwned(strangers, CoachPages.ATHLETE);
-
-        for (String[] fields : new String[][] {{"message", "Quanto ho corso?"}, {"decision", "yes"}}) {
-            assertThatThrownBy(() -> chat.send(true, strangers, fields))
-                    .rootCause().isInstanceOf(NotFoundException.class);
-        }
-        verify(chat.chat, never()).ask(any(), any(), any(), any(), any(), anyBoolean());
-        verify(chat.chat, never()).decide(any(), any(), anyBoolean());
-
         UUID mine = UUID.randomUUID();
-        assertThat(chat.send(true, mine, "message", "Quanto ho corso?").status())
-                .as("la sua passa").isEqualTo(200);
+        UUID strangers = UUID.randomUUID();
+        CoachPages.Chat chat = new CoachPages.Chat().answering(ChatReply.answered(mine));
+        when(chat.history.mostRecentConversationId(CoachPages.ATHLETE)).thenReturn(Optional.of(mine));
+        when(chat.chat.decide(any(), any(), anyBoolean())).thenReturn(ChatReply.answered(mine));
+
+        assertThat(chat.send(true, strangers, "message", "Quanto ho corso?").status()).isEqualTo(200);
+        chat.send(true, strangers, "decision", "yes");
+
+        verify(chat.chat).ask(eq(CoachPages.ATHLETE), eq(mine), any(), any(), any(), anyBoolean());
+        verify(chat.chat).decide(eq(CoachPages.ATHLETE), eq(mine), eq(true));
+        verify(chat.chat, never()).ask(any(), eq(strangers), any(), any(), any(), anyBoolean());
+        verify(chat.chat, never()).decide(any(), eq(strangers), anyBoolean());
+        verify(chat.history, never()).requireOwned(eq(strangers), any());
     }
 }

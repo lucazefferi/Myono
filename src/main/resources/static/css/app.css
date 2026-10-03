@@ -5370,24 +5370,6 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
   form.htmx-request button, button.htmx-request { animation: none; }
 }
 
-/* The earlier conversations, rows of the house (taglio 7): the title cut with dots, the day on the right.
-   Under them the cap said, and «Nuova conversazione» at full width. */
-.chat-conversations-cap { margin: 10px 2px 0; font-size: 12.5px; }
-.chat-conversations > .chat-new { display: flex; justify-content: center; width: 100%; margin: 14px 0 0; }
-/* «Conversazioni», at the end of the line under the title: a finger's 44 as a box, with the same
-   margins taken back so the line keeps its height and the word its place (84×20 until the checks of
-   27/09). */
-.chat-top-list {
-  display: inline-flex;
-  align-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  margin: -12px -8px;
-  padding: 0 8px;
-  color: var(--accent-text);
-  white-space: nowrap;
-}
-
 /* ---------- coach memory (taglio 7, mock 24) ----------
 
    A note is a row of the house (`.record-tile.memory-row`, in the group of the rows further down). What
@@ -12059,7 +12041,6 @@ body.is-dragging-session * {
 .record-tile.job-row,
 .record-tile.body-row,
 .record-tile.meal-row,
-.record-tile.conversation-row,
 .record-tile.memory-row,
 .record-tile.injury-row,
 .record-tile.pr-row { padding: 0; gap: 0; }
@@ -12071,7 +12052,6 @@ body.is-dragging-session * {
 .record-tile.job-row > .record-open,
 .record-tile.body-row > .record-open,
 .record-tile.meal-row > .record-open,
-.record-tile.conversation-row > .record-open,
 .record-tile.memory-row > .record-open,
 .record-tile.injury-row > .record-open,
 .record-tile.pr-row > .record-open {

@@ -87,13 +87,13 @@ class AButtonUnderAProposalIsNeverPaidIT extends DatabaseIntegrationTestBase {
         int requestsBefore = PROVIDER_REQUESTS.get();
 
         MvcResult yes = decide(athlete, conversation, "yes");
-        assertThat(yes.getResponse().getRedirectedUrl()).isEqualTo("/chat/" + conversation + "#chat-ultimo");
+        assertThat(yes.getResponse().getRedirectedUrl()).isEqualTo("/chat#chat-ultimo");
         assertThat(count("SELECT count(*) FROM athlete_events WHERE user_id = ?")).as("la gara, una volta").isEqualTo(1);
         assertThat(count("SELECT count(*) FROM chat_messages WHERE conversation_id = ?", conversation))
                 .as("«Sì» e «Fatto»").isEqualTo(2);
 
         MvcResult again = decide(athlete, conversation, "yes");
-        assertThat(again.getResponse().getRedirectedUrl()).isEqualTo("/chat/" + conversation + "#chat-errore");
+        assertThat(again.getResponse().getRedirectedUrl()).isEqualTo("/chat#chat-errore");
         assertThat(again.getFlashMap().get("errorKey")).isEqualTo("chat.action.expired");
         MvcResult no = decide(athlete, conversation, "no");
         assertThat(no.getFlashMap().get("errorKey")).isEqualTo("chat.action.alreadyClosed");

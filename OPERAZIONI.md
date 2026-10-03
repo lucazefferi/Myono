@@ -289,6 +289,13 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V132__one_conversation_per_athlete.sql`** (04/10, `docs/DECISIONI.md` 2026-10-04 (1)): one conversation per
+athlete. The migration moves every athlete's messages to their most recent conversation, deletes the other
+conversation rows (a proposal still pending on an old thread goes with them; it had expired anyway) and adds a
+unique index on `chat_conversations(user_id)`. **Not reversible**: which thread a message came from is not
+kept. Row counts to expect: `chat_messages` unchanged, `chat_conversations` down to one per athlete who ever
+wrote. Nothing to do by hand.
+
 **`V131__a_habit_says_its_numbers.sql`** (03/10, `docs/DECISIONI.md` 2026-10-03 (38)): one nullable column,
 `ai_memory.habit_detail varchar(160)`, metadata only. The night fills it on its first run after the deploy with
 the numbers behind each habit («7 sedute di forza saltate su 12 in agenda, ultime 4 settimane»); until then the

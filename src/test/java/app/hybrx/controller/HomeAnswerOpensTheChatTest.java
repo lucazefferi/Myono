@@ -73,8 +73,8 @@ class HomeAnswerOpensTheChatTest {
 
         verify(chat, never()).ask(any(), any(), any(), any(), any(), anyBoolean());
         assertThat(view)
-                .as("si arriva sulla chat, sul thread che si stava gia' leggendo")
-                .isEqualTo("redirect:/chat/" + THREAD);
+                .as("si arriva sulla chat: una conversazione sola per atleta (04/10)")
+                .isEqualTo("redirect:/chat");
     }
 
     @Test

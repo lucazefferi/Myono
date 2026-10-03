@@ -382,7 +382,8 @@ ritratto di chi scrive un piano, `LifestyleHours`), gli obiettivi, le abitudini 
 il check-up delle ultime 48 ore, il cibo di oggi, la tendenza del peso, sonno e passi della settimana,
 le ultime cinque sedute, otto settimane di volume e ventisei settimane di chilometri in una riga, la
 settimana in programma, le date segnate da 180 giorni fa a 180 avanti (erano 60 indietro fino al 03/10:
-sei mesi è il riassunto lungo, `LongMemory`), e gli ultimi 20 messaggi della conversazione. Il resto il coach lo va a
+sei mesi è il riassunto lungo, `LongMemory`), e gli ultimi 20 messaggi della conversazione, che dal 04/10 è una
+sola per atleta (DECISIONI 2026-10-04 (1)). Il resto il coach lo va a
 prendere con uno strumento, solo quando la domanda lo chiede: allenamenti più vecchi e confronti fra
 periodi, la palestra, il cibo dei sette giorni, le sedute in agenda, la memoria. Dal 25/09 anche la
 **storia lunga** (`CoachLongView`), che prima non arrivava per nessuna strada:

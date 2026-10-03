@@ -759,7 +759,7 @@ public class ChatService {
     }
 
     /**
-     * Finds the conversation to continue, or starts one.
+     * Finds the conversation to continue: by id when one is given, else the athlete's one.
      *
      * @throws NotFoundException when the id belongs to another athlete - same response as an id
      *     that does not exist (spec §7.6)
@@ -769,7 +769,18 @@ public class ChatService {
             return conversations.findByIdAndUserId(conversationId, userId)
                     .orElseThrow(() -> new NotFoundException("No conversation " + conversationId + " for this user"));
         }
-        return conversations.save(new ChatConversation(idGenerator.newId(), userId, firstQuestion));
+        return conversationOf(userId, firstQuestion);
+    }
+
+    /**
+     * The athlete's one conversation, created on their first question (Luca, 04/10). Until then a
+     * question without an id started a new thread, and what the coach remembered depended on which
+     * thread the athlete happened to be in: a memory in compartments, and a «+» pressed out of habit.
+     * The unique index of V132 keeps it one per athlete.
+     */
+    public ChatConversation conversationOf(UUID userId, String firstQuestion) {
+        return conversations.findMostRecent(userId)
+                .orElseGet(() -> conversations.save(new ChatConversation(idGenerator.newId(), userId, firstQuestion)));
     }
 
     /** Whether this exact question is already the last thing the coach said here. */

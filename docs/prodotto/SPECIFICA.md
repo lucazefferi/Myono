@@ -614,10 +614,12 @@ informativo senza vendor lock-in.
   nostri e nulla di ciò che il modello scrive può diventare una destinazione (§7.8).
   I nomi accettati sono persistiti sul messaggio, così i bottoni restano quando la
   conversazione viene riletta.
-- Cronologia persistita per conversazione; l'utente può iniziare una nuova
-  conversazione (`/chat?nuova=true`; la prima risposta dà alla conversazione il suo
-  indirizzo, `/chat/{id}`). Le risposte del modello sono renderizzate da Markdown a HTML
-  *sanificato lato server* (§7.8).
+- Cronologia persistita in **una conversazione sola per atleta**, creata dalla prima domanda e
+  continuata da tutte le altre (`/chat`; `/chat/{id}` resta per i collegamenti vecchi). Le risposte
+  del modello sono renderizzate da Markdown a HTML *sanificato lato server* (§7.8).
+  > **[v4.87] (2026-10-04)** Diceva «l'utente può iniziare una nuova conversazione (`/chat?nuova=true`)»
+  > e descriveva il `+` e l'elenco delle dieci più recenti: tolti. Il coach vede gli ultimi scambi del
+  > filo in cui si trova, e con più fili la sua memoria era a compartimenti (DECISIONI 2026-10-04 (1)).
   > **[v4.35] (2026-09-26)** «Nuova conversazione» portava a `/chat`, che apre la più
   > recente: dopo la prima non se ne poteva cominciare un'altra (DECISIONI 2026-09-26 (12), D6).
 - **[v4.36]** La pagina (mock 23): la testata fuori dalla conversazione, con il `+` di una
@@ -2946,7 +2948,7 @@ modifica di dipendenza+config, non di codice.
 | `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), **[v4.44]** il monitor del cibo, **[v4.48]** con il pasto nella piega in fondo alle cifre (`?pasto` apre la piega), sette giorni, ~~volume~~ **[v4.80]**, note | USER |
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
-| `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi. **[v4.37]** `/chat?nuova=true` apre una conversazione nuova (`/chat` apre la più recente); in fondo le dieci più recenti | USER (owner) |
+| `/chat`, `/chat/{id}` | chat/index | La conversazione dell'atleta, input testo/voce, collegamenti rapidi. **[v4.87]** Una sola per atleta: niente `?nuova=true`, niente elenco; `/chat/{id}` resta per i collegamenti vecchi | USER (owner) |
 | **[v1.1]** `/nutrition` | fragments/nutrition-card | Solo `POST`: un pasto, la sua correzione e cancellazione, gli obiettivi. **[v4.33]** Risponde con il monitor di `/diet`, o con la porta della home (`back=/dashboard`); **[v4.44]** dal 27/09 con il monitor della pagina da cui arriva, `/diet` o la home (`back=/dashboard` su ogni modulo del monitor della home); un rifiuto con script entra nel foglio (`HX-Retarget`), senza script torna alla pagina con il foglio aperto; **[v4.48]** sulla home il pasto è la piega del monitor: il rifiuto entra lì, e un pasto riuscito senza script torna a `/dashboard#pasto`, dove sta il parere | USER |
 | **[v1.1]** `/diet` | diet/* | **[v4.33]** «Alimentazione»: il monitor di oggi (pasti, parere, obiettivi, sette giorni) e sotto il piano del nutrizionista; `?pasto`, `?correggi=id`, `?obiettivi`, `?settimana`, `?scheda` aprono i fogli. Diceva «scritta dal coach»: la scheda è quella del nutrizionista, trascritta | USER |
 | **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», e «Me la scrive Hybrx»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto | USER (owner) |
@@ -3346,7 +3348,7 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `GET/POST /import` | MVC | Pagina e upload multiplo (≤ 20 file) |
 | `GET /import/jobs-fragment` | MVC | Fragment lista job (polling) |
 | `GET /api/activities/{id}/telemetry?metrics=…` | REST | Serie decimate (≤ 1.200 punti/serie) |
-| `GET /chat` · `GET /chat/{id}` | MVC | La conversazione più recente, o una per id; **[v4.35]** `?nuova=true`, una conversazione nuova. Legge soltanto |
+| `GET /chat` · `GET /chat/{id}` | MVC | La conversazione dell'atleta (una sola, **[v4.87]**), o la stessa per id. Legge soltanto |
 | `POST /chat/messages` | MVC | Invio di una domanda, o di una decisione su una proposta (`decision=yes\|no`, mai al modello). **[v4.35]** Con HTMX il frammento del filo; senza, PRG verso la conversazione, con la domanda rifiutata in flash. `POST /api/chat/messages` («la stessa operazione in JSON») non è mai esistita |
 | **[v4.85]** `POST /piani` · `POST /piani/{id}/collega` · `POST /piani/{id}/scollega` · `POST /piani/{id}/chiudi` · `POST /piani/{id}/elimina` · `POST /piani/collega-evento` | MVC | Un piano: crearlo (scopi `scopo`, durata `durata`/`settimane`/`fine`, gara `gara`/`nomeGara`/`giornoGara`, i campi del programma di prima; `conflitto=unisci\|sostituisci` risponde alla domanda su un secondo blocco), collegargli date (`eventi`) e piani (`piani`: si fondono), scollegare una data, chiuderlo, eliminarlo; e la risposta al foglio dopo una data salvata (`scelta`: un piano, `nuovo`, `no`). Conta nel secchio di `/events`. ~~`POST /programma/apri`~~ non c'è più |
 | `POST /events` · `POST /events/{id}` · `POST /events/{id}/result` · `POST /events/{id}/delete` | MVC | Una data segnata: scriverla, correggerla, il suo risultato, toglierla. **[v4.38]** `from` dice la pagina a cui tornare (`storico`, `dashboard`, se no `/programma`) e sullo storico anche `p`; `expectedHours`/`expectedMinutes` sono testo con la forma di `EventDuration`; il risultato si scrive solo se ogni campo ha la sua forma (`RaceResultForm`), se no torna com'era scritto |

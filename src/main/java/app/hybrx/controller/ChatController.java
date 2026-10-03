@@ -10,7 +10,6 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,7 +32,6 @@ import app.hybrx.service.ChatService;
 import app.hybrx.service.DashboardCommentService;
 import app.hybrx.service.PhotoReadingService;
 import app.hybrx.util.RateLimiter;
-import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * The chat screen (RF-10).
@@ -92,19 +90,15 @@ public class ChatController {
      * ({@code chatDraft}, with {@code errorKey}), and the page puts it back in the box: nothing on
      * this path writes over them.
      *
-     * @param nuova {@code ?nuova=true}, from «Nuova conversazione»: the page with no conversation, and
-     *     the first question starts one. It was a link to {@code /chat}, which opens the most recent,
-     *     so after the first conversation a new one could not be started from anywhere (taglio 7, D6).
-     *     Read as text: anything but {@code true} is the most recent, never a 400 page
+     * <p>One conversation per athlete (Luca, 04/10): the page is theirs, empty until the first question
+     * creates it. Until then {@code ?nuova=true} opened a new thread and the ten most recent were listed
+     * at the foot, and what the coach saw depended on the thread it was in.
      */
     @GetMapping("/chat")
-    public String chatPage(@RequestParam(name = "nuova", required = false) String nuova, Model model) {
+    public String chatPage(Model model) {
         CurrentUser user = currentUserProvider.get();
-        if ("true".equals(nuova)) {
-            return renderThread(model, user.id(), null);
-        }
-        UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
-        return renderThread(model, user.id(), latest);
+        UUID theirs = history.mostRecentConversationId(user.id()).orElse(null);
+        return renderThread(model, user.id(), theirs);
     }
 
     /**
@@ -161,8 +155,7 @@ public class ChatController {
         // Only a box that exists, by its own id: the parameter is whatever the sender wrote, and it
         // went into the session as it came - a megabyte a POST (scan, giro 5).
         named(box).ifPresent(known -> redirect.addFlashAttribute("pendingBox", known.name()));
-        UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
-        return latest == null ? "redirect:/chat" : "redirect:/chat/" + latest;
+        return "redirect:/chat";
     }
 
     /**
@@ -197,7 +190,8 @@ public class ChatController {
     }
 
     /**
-     * One conversation by its id.
+     * One conversation by its id - the athlete's one, since 04/10: kept so that an old link or a
+     * bookmark still opens the chat.
      *
      * <p>Ownership is checked before anything is read. Every query below already filters by user,
      * so a stranger's id produced an empty thread rather than a leak — but it produced it with a
@@ -246,14 +240,12 @@ public class ChatController {
      * A question refused before it was stored carries {@code data-question-kept="false"} on the thread
      * and nothing else: the words are in the page already, and the script that took them out of the box
      * puts them back (taglio 7, D1; the server does not send them, or they would land on top of what the
-     * athlete typed meanwhile). The first answer of a new conversation gives the page its address
-     * ({@code HX-Replace-Url}), so reloading reads that conversation instead of an empty chat.
+     * athlete typed meanwhile). The page's address never changes: {@code /chat} is the athlete's one
+     * conversation (04/10).
      *
-     * <p><b>Without the script</b> it is a PRG to the conversation's page - {@code /chat/{id}}, or
-     * {@code /chat?nuova=true} when no conversation exists yet, so a refused first question does not
-     * land in the box of an older one - with the sentence in the flash and, when the question was not
-     * stored, the question itself ({@code chatDraft}, cut one character past the box: S-201). The
-     * anchor is the sentence, or the last message of an answer.
+     * <p><b>Without the script</b> it is a PRG to {@code /chat}, with the sentence in the flash and, when
+     * the question was not stored, the question itself ({@code chatDraft}, cut one character past the
+     * box: S-201). The anchor is the sentence, or the last message of an answer.
      *
      * <p><b>A decision</b> ({@code decision=yes|no}, the two buttons under a proposal) never reaches the
      * model: see {@link ChatService#decide}. The buttons sent {@code message=Sì}, and a «Sì» on a
@@ -270,16 +262,15 @@ public class ChatController {
     public String sendMessage(
             @RequestParam(required = false) String message,
             @RequestParam(name = "photo", required = false) List<MultipartFile> photos,
-            @RequestParam(required = false) UUID conversationId,
             @RequestParam(required = false) String box,
             @RequestParam(required = false) String decision,
             @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
-            Model model, RedirectAttributes redirect, HttpServletResponse response) {
+            Model model, RedirectAttributes redirect) {
 
         CurrentUser user = currentUserProvider.get();
-        // Somebody else's conversation is a 404, as the GET: its id would otherwise travel back into the
-        // hidden field of the form (see conversation), and a decision would answer "expired" about it.
-        history.requireOwned(conversationId, user.id());
+        // The athlete's one conversation (04/10), read here and never from the request: a hidden field
+        // used to carry the id back, and with it the only check standing between two athletes.
+        UUID conversationId = history.mostRecentConversationId(user.id()).orElse(null);
         Boolean yes = decisionOf(decision);
         ChatReply reply = answer(user.id(), message, photos, conversationId, box, yes);
 
@@ -295,11 +286,7 @@ public class ChatController {
             if (draft != null) {
                 redirect.addFlashAttribute("chatDraft", draft);
             }
-            String page = thread == null ? "/chat?nuova=true" : "/chat/" + thread;
-            return "redirect:" + page + (reply.isAnswered() ? "#chat-ultimo" : "#chat-errore");
-        }
-        if (conversationId == null && thread != null) {
-            response.setHeader("HX-Replace-Url", "/chat/" + thread);
+            return "redirect:/chat" + (reply.isAnswered() ? "#chat-ultimo" : "#chat-errore");
         }
         model.addAttribute("errorKey", reply.messageKey());
         if (!reply.questionKept()) {
@@ -385,25 +372,13 @@ public class ChatController {
     }
 
     /**
-     * How many earlier conversations the page lists, with no pager: the page says so when they are this
-     * many ({@code chat.previous.cap}, «Qui le dieci più recenti», kept in step by
-     * {@code TheChatPageReadsLikeTheMockTest}). One number, read by the template from the model (verifica
-     * delle regole, B2, 27/09: it was written three times).
-     */
-    static final int RECENT_CONVERSATIONS = 10;
-
-    /**
      * Puts one conversation on the model and returns the full page that draws it.
      *
-     * <p>The list of conversations and the camera's clip are for the page, not for the thread: they
-     * sat in {@link #putThreadOnModel}, so every message sent read ten conversations that the
-     * fragment coming back never drew (scan round 3).
+     * <p>The camera's clip is for the page, not for the thread: it sat in {@link #putThreadOnModel}, so
+     * every message sent computed what the fragment coming back never drew (scan round 3).
      */
     private String renderThread(Model model, UUID userId, UUID conversationId) {
         putThreadOnModel(model, userId, conversationId);
-        model.addAttribute("conversations",
-                history.recentConversations(userId, PageRequest.of(0, RECENT_CONVERSATIONS)));
-        model.addAttribute("conversationsCap", RECENT_CONVERSATIONS);
         // Whether to draw the clip. Nothing to attach a photograph to when no provider is
         // configured, and a control that can only fail is worse than no control.
         model.addAttribute("canSendPhotos", photos.isAvailable());

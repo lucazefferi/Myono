@@ -122,6 +122,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (37) — Un'abitudine messa da parte torna, se torna vera: 28 giorni di grazia, poi cade con i dati
 - 2026-10-03 (38) — Le abitudini portano i numeri che le reggono, e il coach le nomina e chiede se sono ancora così
 - 2026-10-03 (39) — Sei mesi mese per mese e per ogni disciplina; cinque riassunti di chat nel contesto; la portata della memoria detta al coach
+- 2026-10-04 (1) — Una conversazione sola per atleta: via il «+», l'elenco e `?nuova=true`
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -27914,3 +27915,33 @@ del periodo), `EveryCoachReadsEveryNoteTest`, `CoachPromptTest`, `TheLongMemoryI
 quaranta parole: si aggiunge quando serve); niente invalidazione della cache a ogni allenamento (sei
 ore di ritardo sono il prezzo di non ricontare a ogni domanda); gli infortuni guariti escono dal ritratto
 del piano perché stanno qui, con le date.
+
+## 2026-10-04 (1) — Una conversazione sola per atleta: via il «+», l'elenco e `?nuova=true`
+
+Luca, 04/10, dopo aver chiesto a cosa servisse «Conversazioni precedenti»: *«fallo ora»*.
+
+**Prima.** Dal 26/09 (2026-09-26 (12) e (13)) la chat aveva un `+` per una conversazione nuova
+(`/chat?nuova=true`), le dieci più recenti in fondo, la prima risposta che dava al filo il suo indirizzo
+(`/chat/{id}`, `HX-Replace-Url`) e un campo nascosto che riportava l'id al server. Serviva a una cosa:
+archiviare un argomento e riaprirlo.
+
+**Cosa costava.** Il coach vede gli ultimi dieci scambi del filo in cui si trova: una cosa detta nella
+conversazione A non arrivava nella B, se non come nota letta dalle sue parole o con la ricerca. Il `+`
+si premeva per abitudine a ogni domanda, e ogni volta il coach ripartiva da zero sul contesto breve. E la
+compattazione notturna già lavorava sul filo unico dell'atleta (conta tutti i suoi messaggi, non quelli
+di una conversazione): la separazione era solo nell'interfaccia, e un riassunto poteva unire la fine di
+un filo e l'inizio di un altro.
+
+**Adesso.** `/chat` è la conversazione dell'atleta: la prima domanda la crea
+(`ChatService.conversationOf`), ogni altra la continua; l'indice unico di V132 ne tiene una per atleta e
+la migrazione porta i messaggi esistenti nel filo più recente di ciascuno, cancellando gli altri fili.
+Via il `+`, l'elenco, `?nuova=true`, il campo nascosto e `HX-Replace-Url`; le risposte senza script
+tornano a `/chat`; `/chat/{id}` resta per i collegamenti vecchi, e apre la stessa conversazione se è
+dell'atleta. La compattazione non cambia: gli ultimi 60 messaggi restano, i più vecchi diventano un
+riassunto. Provato in `OneConversationPerAthleteTest` e `TheAthleteHasOneConversationTest`;
+`ANewConversationIsNewTest` se ne va con il suo soggetto.
+
+**Cosa si perde, e detto.** La separazione per argomento: chi vuole ritrovare «quando abbiamo parlato
+della mezza» lo chiede al coach, che cerca fra le note e i riassunti datati (`searchTrainingMemory`),
+invece di cercare la conversazione giusta nell'elenco. Il filo lungo si scorre con «mostra le
+precedenti», come prima.

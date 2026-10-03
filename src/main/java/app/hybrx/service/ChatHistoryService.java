@@ -6,14 +6,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.exception.NotFoundException;
 import app.hybrx.dto.ChatMessageView;
-import app.hybrx.dto.ConversationSummary;
 import app.hybrx.model.ChatMessage;
 import app.hybrx.repository.ChatMessageRepository;
 import app.hybrx.repository.ChatRepository;
@@ -135,14 +133,6 @@ public class ChatHistoryService {
     @Transactional(readOnly = true)
     public Optional<UUID> mostRecentConversationId(UUID userId) {
         return conversations.findMostRecent(userId).map(conversation -> conversation.getId());
-    }
-
-    @Transactional(readOnly = true)
-    public List<ConversationSummary> recentConversations(UUID userId, Pageable pageable) {
-        return conversations.findByUserIdOrderByCreatedAtDesc(userId, pageable).stream()
-                .map(conversation -> new ConversationSummary(
-                        conversation.getId(), conversation.getTitle(), conversation.getCreatedAt()))
-                .toList();
     }
 
     private ChatMessageView toView(ChatMessage message) {
