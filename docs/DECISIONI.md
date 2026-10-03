@@ -26330,3 +26330,29 @@ dichiarazione è entrata nella regola `.day-fill` che c'era - l'unica riga di fo
 legenda (`.volume-legend`, `.volume-swatch`, `.vol-c*`), le altezze `line-*` dei sette giorni e le larghezze
 `bar-*` delle zone cardiache. I commenti che descrivevano il grafico al presente (la home, `DashboardSummary`,
 `DashboardService`, il foglio) sono veri o tolti.
+
+**Il tema chiaro (S-260, DA-FARE §24).** Dal 29/09 nessuna tavolozza lo accende - le cinque `Accent` sono scure, e
+il tema segue la tavolozza - ma il meccanismo c'era tutto: circa 245 righe di `[data-theme="light"]` e il blocco
+`prefers-color-scheme: light` in `app.css`, `Theme.LIGHT`, `Theme.fromIdOrDefault` e `UserAccount.getPreferredTheme`
+senza chiamanti, il parametro `theme` che `/appearance` accettava e ignorava, il ramo di `app.js` che copiava un
+`data-theme` sempre «dark», i due rami di `app-install` (e con loro il parametro del frammento `appHead`), e
+quattordici prove in sette classi che misuravano un tema che nessuno vedeva. Tolto tutto; delle prove resta la
+metà «scuro», e i cicli «per tutti e due i temi» delle prove di stile sono diventati uno. **Una garanzia vera era
+appoggiata al chiaro, ed è spostata**: `TheAllowanceWindowSurvivesAConcurrentSaveIT` (S-101) usava un cambio di tema
+come «l'altro salvataggio» che non deve chiudere la finestra delle 25 domande; con il tema sempre scuro quel
+salvataggio non scrive niente e la prova sarebbe stata vuota. Ora cambia la tavolozza, è verde, ed è stata vista
+rossa togliendo `@DynamicUpdate` e `updatable = false` da `ai_allowance_from`. **E una cosa che la sottrazione
+avrebbe rotto**: il cookie dell'aspetto di prima del 29/09 può portare ancora la metà «light» (dura un anno), e
+senza `LIGHT` la lettura lo scartava intero, tavolozza compresa. Ora la metà del tema non si legge più nemmeno per
+validarla (`LookCookie.read`); `ThePaletteChosenBeforeSigningUpIsKeptTest` lo chiede, vista rossa prima della
+correzione. Fra i commenti, quelli che descrivevano il chiaro al presente sono veri o tolti (l'intestazione dei
+gettoni, le quattro tavolozze «due scure e due chiare», la vetrina con la casella del chiaro, `Theme`,
+`ContrastTest`, il layout, `app-install`).
+
+*Non fatto, e perché*: la colonna `users.preferred_theme` resta, scritta sempre «dark»: si toglie in due rilasci,
+come V113/V114, e la voce è in `docs/lavoro/DA-FARE.md` §24. L'asse «tema» intero (`AthleteProfile.preferredTheme`,
+`Accent.theme()`, la metà «tema» del cookie, `data-theme`) è una costante, ma toglierlo è una riscrittura e non una
+potatura. Le tre regole con `:root:not([data-theme="light"])` restano come sono: quella clausola è sempre vera, ma è
+anche la loro specificità (0-3-0), e una delle tre la batte apposta un'altra regola più in giù. I commenti storici
+che raccontano perché una regola usa l'accento da leggere («con volt nel chiaro era bianco su bianco») restano:
+dicono da dove viene la regola, non che il chiaro c'è.

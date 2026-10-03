@@ -4,20 +4,18 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * The two colour themes the interface ships with.
+ * The colour theme the interface ships with. One since 03/10: the light theme had no palette left
+ * that turned it on (29/09), and its rules left the stylesheet.
  *
  * <p>A closed enum rather than a free string for the same reason as {@link SupportedLanguage}: the
- * value arrives from a form field, is written into the {@code data-theme} attribute of the
- * {@code <html>} element, and is stored. Validating it against a fixed set means an unexpected
- * value can only fall back to the default — it can never be reflected into the page.
+ * value is read back from the appearance cookie, is written into the {@code data-theme} attribute of
+ * the {@code <html>} element, and is stored. Validating it against a fixed set means an unexpected
+ * value can never be reflected into the page.
  */
 public enum Theme {
 
     /** The brand look: black with neon pink. */
-    DARK("dark"),
-
-    /** For bright surroundings, where a black screen washes out. */
-    LIGHT("light");
+    DARK("dark");
 
     /** Used whenever no valid preference is available. */
     public static final Theme DEFAULT = DARK;
@@ -40,10 +38,5 @@ public enum Theme {
         }
         String trimmed = id.trim().toLowerCase(java.util.Locale.ROOT);
         return Arrays.stream(values()).filter(theme -> theme.id.equals(trimmed)).findFirst();
-    }
-
-    /** Same as {@link #fromId(String)} but falling back to {@link #DEFAULT}. */
-    public static Theme fromIdOrDefault(String id) {
-        return fromId(id).orElse(DEFAULT);
     }
 }

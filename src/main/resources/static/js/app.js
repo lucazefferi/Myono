@@ -2390,11 +2390,10 @@ window.hybrxPagina = (function () {
     if (!button) {
       return;
     }
-    // Only the palette is chosen here since 29/09: each palette carries its own ground (dark or light), so the button
-    // names the theme it goes with (`data-theme`, written by the server from Accent.theme()) and both attributes are
-    // set together - the page changes at once and nothing waits for the answer. The light/dark switch is off ("per ora"),
-    // and the background's three buttons went with d89b28d. A control this handler does not know is left to the
-    // form, which is a real form and posts it correctly on its own.
+    // Only the palette is chosen here since 29/09, and the attribute is set at once - the page changes and nothing
+    // waits for the answer. The light/dark switch is off ("per ora"), and the background's three buttons went with
+    // d89b28d. A control this handler does not know is left to the form, which is a real form and posts it correctly
+    // on its own.
     var field = button.name;
     if (field !== 'accent') {
       return;
@@ -2403,9 +2402,6 @@ window.hybrxPagina = (function () {
 
     var value = button.value;
     root.setAttribute('data-accent', value);
-    if (button.getAttribute('data-theme')) {
-      root.setAttribute('data-theme', button.getAttribute('data-theme'));
-    }
     markCurrentAccent(value);
     panel.open = false;
 

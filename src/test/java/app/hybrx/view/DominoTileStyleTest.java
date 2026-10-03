@@ -66,48 +66,44 @@ class DominoTileStyleTest {
 
     /**
      * La carta, la casella dei numeri e la casella di un foglio sono tessere: faccia di metallo non
-     * bombata, il filo di luce, il fianco da due e l'ombra - chiesto alla cascata, nei due temi, perché
-     * una regola scritta dopo, o una del tema chiaro, che rimette il fianco da tre resterebbe invisibile a
+     * bombata, il filo di luce, il fianco da due e l'ombra - chiesto alla cascata, perché
+     * una regola scritta dopo che rimette il fianco da tre resterebbe invisibile a
      * una prova che cerca «una regola con…». Le caselle avevano il fianco da tre ({@code --lift-edge-sm}, uscito)
      * fino al 27/09: <i>«I box non interagibili devono avere effetto metallico, superficie piatta stile
      * tessera mosaico, bordo spessore 4px»</i>; e dallo stesso giorno il fianco è da due: <i>«schede ecc
      * 2px»</i>.
      */
     @Test
-    @DisplayName("ogni riquadro è una tessera: faccia di metallo, filo di luce, fianco da 2px e ombra, nei due temi")
+    @DisplayName("ogni riquadro è una tessera: faccia di metallo, filo di luce, fianco da 2px e ombra")
     void theCardIsATile() throws IOException {
-        Cascade dark = Cascade.app();
-        Cascade light = ButtonDominoStyleTest.light();
+        Cascade sheet = Cascade.app();
         for (List<Cascade.El> riquadro : RIQUADRI) {
-            for (boolean chiaro : new boolean[] {false, true}) {
-                Cascade sheet = chiaro ? light : dark;
-                List<Cascade.El> chain = chiaro ? ButtonDominoStyleTest.inLight(riquadro) : riquadro;
-                String dove = riquadro.get(riquadro.size() - 1) + (chiaro ? " in chiaro" : " in scuro");
+            List<Cascade.El> chain = riquadro;
+            String dove = String.valueOf(riquadro.get(riquadro.size() - 1));
 
-                // La carta di primo livello ha sopra al metallo la luce dell'accento dall'angolo in alto a
-                // sinistra (Luca, 27/09: «un leggero irradiamento del colore»): il metallo resta l'ultimo strato.
-                assertThat(sheet.winner(chain, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
-                        .as("la faccia metallica di %s", dove).endsWith("var(--metal-face)");
-                Cascade.Winner ombre = sheet.winner(chain, "box-shadow", Cascade.Context.PHONE);
-                assertThat(ombre.value().replaceAll("\\s+", " "))
-                        .as("il filo di luce, il fianco da due e l'ombra, in quest'ordine: %s (vince «%s»)",
-                                dove, ombre.selector())
-                        .startsWith("var(--edge-lit), var(--lift-edge),")
-                        .doesNotContain("--lift-edge-")
-                        .doesNotContain("--button-");
-                assertThat(sheet.inherited(chain, "--solid", Cascade.Context.PHONE))
-                        .as("un --solid suo, altrimenti faccia e fianco leggono quello della pagina: %s", dove)
-                        .isNotNull();
-            }
+            // La carta di primo livello ha sopra al metallo la luce dell'accento dall'angolo in alto a
+            // sinistra (Luca, 27/09: «un leggero irradiamento del colore»): il metallo resta l'ultimo strato.
+            assertThat(sheet.winner(chain, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
+                    .as("la faccia metallica di %s", dove).endsWith("var(--metal-face)");
+            Cascade.Winner ombre = sheet.winner(chain, "box-shadow", Cascade.Context.PHONE);
+            assertThat(ombre.value().replaceAll("\\s+", " "))
+                    .as("il filo di luce, il fianco da due e l'ombra, in quest'ordine: %s (vince «%s»)",
+                            dove, ombre.selector())
+                    .startsWith("var(--edge-lit), var(--lift-edge),")
+                    .doesNotContain("--lift-edge-")
+                    .doesNotContain("--button-");
+            assertThat(sheet.inherited(chain, "--solid", Cascade.Context.PHONE))
+                    .as("un --solid suo, altrimenti faccia e fianco leggono quello della pagina: %s", dove)
+                    .isNotNull();
         }
     }
 
     /**
      * Metallo piatto: la luce che scende dall'alto a sinistra e si spegne in basso a destra, ma non
      * bombata, con il fianco da due che parte sotto al punto più scuro della faccia - chiesto alla
-     * cascata per ogni riquadro vero, nei due temi, perché {@code --metal-face} e {@code --lift-edge} si
-     * calcolano sull'elemento ({@code *}, e {@code :root[data-theme="light"] *} in chiaro): una
-     * dichiarazione scritta dopo, o in un blocco del tema, vincerebbe senza che una prova sul blocco la
+     * cascata per ogni riquadro vero, perché {@code --metal-face} e {@code --lift-edge} si
+     * calcolano sull'elemento ({@code *}): una
+     * dichiarazione scritta dopo vincerebbe senza che una prova sul blocco la
      * vedesse.
      *
      * <p>Fino al 27/09 questa prova chiedeva il contrario - <i>una sola sfumatura lineare, il colore
@@ -119,73 +115,69 @@ class DominoTileStyleTest {
     @Test
     @DisplayName("la faccia dei riquadri è metallo piatto: luce dall'alto a sinistra, spegnimento in basso a destra, niente bombatura, fianco da due sotto il punto più scuro")
     void theBoxFaceIsFlatMetal() throws IOException {
-        Cascade dark = Cascade.app();
-        Cascade light = ButtonDominoStyleTest.light();
+        Cascade sheet = Cascade.app();
         for (List<Cascade.El> riquadro : RIQUADRI) {
-            for (boolean chiaro : new boolean[] {false, true}) {
-                Cascade sheet = chiaro ? light : dark;
-                List<Cascade.El> chain = chiaro ? ButtonDominoStyleTest.inLight(riquadro) : riquadro;
-                String dove = riquadro.get(riquadro.size() - 1) + (chiaro ? " in chiaro" : " in scuro");
+            List<Cascade.El> chain = riquadro;
+            String dove = String.valueOf(riquadro.get(riquadro.size() - 1));
 
-                Cascade.Winner vince = sheet.winner(chain, "--metal-face", Cascade.Context.PHONE);
-                assertThat(vince).as("--metal-face calcolata su %s", dove).isNotNull();
-                String faccia = vince.value().replaceAll("\\s+", " ").replace("( ", "(").trim();
-                // Sotto la luce, la faccia senza luce: --plain-face, calcolata anche lei sull'elemento.
-                Cascade.Winner senzaLuce = sheet.winner(chain, "--plain-face", Cascade.Context.PHONE);
-                if (senzaLuce != null) {
-                    faccia = faccia.replace("var(--plain-face)",
-                            senzaLuce.value().replaceAll("\\s+", " ").replace("( ", "(").trim());
-                }
-                List<String> strati = strati(faccia);
-
-                assertThat(faccia).as("non bombata, la bombatura è dei bottoni: %s", dove)
-                        .doesNotContain("radial-gradient(");
-                assertThat(strati).as("la spazzolatura, il metallo: %s", dove)
-                        .anyMatch(strato -> strato.startsWith("repeating-linear-gradient(168deg"));
-                assertThat(strati.get(strati.size() - 1)).as("sotto, il colore del riquadro: %s", dove)
-                        .isEqualTo("linear-gradient(var(--solid), var(--solid))");
-
-                Sfumatura luce = null;
-                Sfumatura ombra = null;
-                for (String strato : strati) {
-                    Sfumatura una = Sfumatura.of(strato);
-                    if (una == null) {
-                        continue;
-                    }
-                    if (una.chiara()) {
-                        assertThat(luce).as("una sola fascia di luce in «%s»", faccia).isNull();
-                        luce = una;
-                    } else {
-                        assertThat(ombra).as("un solo spegnimento in «%s»", faccia).isNull();
-                        ombra = una;
-                    }
-                }
-                assertThat(luce).as("la fascia di luce in «%s» (%s)", faccia, dove).isNotNull();
-                assertThat(ombra).as("lo spegnimento in «%s» (%s)", faccia, dove).isNotNull();
-                assertThat(luce.gradi()).as("la luce scende dall'alto e parte da sinistra: %s", dove)
-                        .isBetween(150, 179);
-                assertThat(ombra.gradi()).as("lo spegnimento è lo stesso asse letto dal basso a destra: %s", dove)
-                        .isEqualTo(luce.gradi() + 180);
-                assertThat(luce.lunghezza()).as("un riflesso con una lunghezza sua, in pixel: %s", dove)
-                        .isBetween(40, 120);
-                assertThat(ombra.lunghezza()).as("lo spegnimento, in pixel: %s", dove).isBetween(40, 120);
-                assertThat(ombra.alfa()).as("uno spegnimento che si vede e non fa una macchia: %s", dove)
-                        .isBetween(chiaro ? 0.02 : 0.08, chiaro ? 0.08 : 0.25);
-
-                Cascade.Winner fianco = sheet.winner(chain, "--lift-edge", Cascade.Context.PHONE);
-                assertThat(fianco).as("--lift-edge calcolato su %s", dove).isNotNull();
-                String rampa = fianco.value().replaceAll("\\s+", " ").trim();
-                assertThat(rampa.split("px 0 0", -1).length - 1).as("due gradini in «%s» (%s)", rampa, dove)
-                        .isEqualTo(2);
-                assertThat(rampa).as("fino a due pixel: %s", dove).contains("2px 2px 0 0").doesNotContain("3px 3px");
-                Matcher primo = Pattern.compile("^1px 1px 0 0 color-mix\\(in srgb, var\\(--solid\\) (\\d+)%, #000\\)")
-                        .matcher(rampa);
-                assertThat(primo.find()).as("il primo gradino in «%s»", rampa).isTrue();
-                double spenta = 100 * (1 - ombra.alfa());
-                assertThat(Double.parseDouble(primo.group(1)))
-                        .as("il fianco parte sotto al punto più scuro della faccia (%s%%): %s", spenta, dove)
-                        .isLessThan(spenta);
+            Cascade.Winner vince = sheet.winner(chain, "--metal-face", Cascade.Context.PHONE);
+            assertThat(vince).as("--metal-face calcolata su %s", dove).isNotNull();
+            String faccia = vince.value().replaceAll("\\s+", " ").replace("( ", "(").trim();
+            // Sotto la luce, la faccia senza luce: --plain-face, calcolata anche lei sull'elemento.
+            Cascade.Winner senzaLuce = sheet.winner(chain, "--plain-face", Cascade.Context.PHONE);
+            if (senzaLuce != null) {
+                faccia = faccia.replace("var(--plain-face)",
+                        senzaLuce.value().replaceAll("\\s+", " ").replace("( ", "(").trim());
             }
+            List<String> strati = strati(faccia);
+
+            assertThat(faccia).as("non bombata, la bombatura è dei bottoni: %s", dove)
+                    .doesNotContain("radial-gradient(");
+            assertThat(strati).as("la spazzolatura, il metallo: %s", dove)
+                    .anyMatch(strato -> strato.startsWith("repeating-linear-gradient(168deg"));
+            assertThat(strati.get(strati.size() - 1)).as("sotto, il colore del riquadro: %s", dove)
+                    .isEqualTo("linear-gradient(var(--solid), var(--solid))");
+
+            Sfumatura luce = null;
+            Sfumatura ombra = null;
+            for (String strato : strati) {
+                Sfumatura una = Sfumatura.of(strato);
+                if (una == null) {
+                    continue;
+                }
+                if (una.chiara()) {
+                    assertThat(luce).as("una sola fascia di luce in «%s»", faccia).isNull();
+                    luce = una;
+                } else {
+                    assertThat(ombra).as("un solo spegnimento in «%s»", faccia).isNull();
+                    ombra = una;
+                }
+            }
+            assertThat(luce).as("la fascia di luce in «%s» (%s)", faccia, dove).isNotNull();
+            assertThat(ombra).as("lo spegnimento in «%s» (%s)", faccia, dove).isNotNull();
+            assertThat(luce.gradi()).as("la luce scende dall'alto e parte da sinistra: %s", dove)
+                    .isBetween(150, 179);
+            assertThat(ombra.gradi()).as("lo spegnimento è lo stesso asse letto dal basso a destra: %s", dove)
+                    .isEqualTo(luce.gradi() + 180);
+            assertThat(luce.lunghezza()).as("un riflesso con una lunghezza sua, in pixel: %s", dove)
+                    .isBetween(40, 120);
+            assertThat(ombra.lunghezza()).as("lo spegnimento, in pixel: %s", dove).isBetween(40, 120);
+            assertThat(ombra.alfa()).as("uno spegnimento che si vede e non fa una macchia: %s", dove)
+                    .isBetween(0.08, 0.25);
+
+            Cascade.Winner fianco = sheet.winner(chain, "--lift-edge", Cascade.Context.PHONE);
+            assertThat(fianco).as("--lift-edge calcolato su %s", dove).isNotNull();
+            String rampa = fianco.value().replaceAll("\\s+", " ").trim();
+            assertThat(rampa.split("px 0 0", -1).length - 1).as("due gradini in «%s» (%s)", rampa, dove)
+                    .isEqualTo(2);
+            assertThat(rampa).as("fino a due pixel: %s", dove).contains("2px 2px 0 0").doesNotContain("3px 3px");
+            Matcher primo = Pattern.compile("^1px 1px 0 0 color-mix\\(in srgb, var\\(--solid\\) (\\d+)%, #000\\)")
+                    .matcher(rampa);
+            assertThat(primo.find()).as("il primo gradino in «%s»", rampa).isTrue();
+            double spenta = 100 * (1 - ombra.alfa());
+            assertThat(Double.parseDouble(primo.group(1)))
+                    .as("il fianco parte sotto al punto più scuro della faccia (%s%%): %s", spenta, dove)
+                    .isLessThan(spenta);
         }
     }
 
@@ -196,14 +188,13 @@ class DominoTileStyleTest {
      * il 27/09: la luce (78 punti) e lo spegnimento (64) coprono per intero una pastiglia da 34 o da 44 e
      * una colonna larga 40, e la cifra della settimana accesa scendeva da 4,9 a 4,1 a 1 (rosa, scuro) e da
      * 11,7 a 3,2 (mono, chiaro), «Successiva ›» da 4,2 a 4,0, il «DOM» di oggi da 4,2 a 3,6. E Luca, lo
-     * stesso giorno: <i>«pastiglie con bordo 2px, presente e successiva piatti»</i>. Chiesto alla cascata
-     * nei due temi, con {@code --plain-face} calcolata sull'elemento.
+     * stesso giorno: <i>«pastiglie con bordo 2px, presente e successiva piatti»</i>. Chiesto alla cascata,
+     * con {@code --plain-face} calcolata sull'elemento.
      */
     @Test
-    @DisplayName("pastiglie, passi e colonne della settimana hanno la faccia senza luce, nei due temi")
+    @DisplayName("pastiglie, passi e colonne della settimana hanno la faccia senza luce")
     void theShortThingsHaveNoLight() throws IOException {
-        Cascade dark = Cascade.app();
-        Cascade light = ButtonDominoStyleTest.light();
+        Cascade sheet = Cascade.app();
         List<List<Cascade.El>> corte = List.of(
                 Cascade.chain("html", "body", "main.app-shell", "div#programme-week", "section.card.programme-head",
                         "ol.programme-strip", "li", "a.programme-chip.programme-chip-on"),
@@ -226,19 +217,16 @@ class DominoTileStyleTest {
                 Cascade.chain("html", "body", "main.app-shell", "section#settimana.card.agenda-week-card",
                         "details.card-fold.agenda-week-fold", "ul.agenda-week", "li.agenda-day.is-target"));
         for (List<Cascade.El> corta : corte) {
-            for (boolean chiaro : new boolean[] {false, true}) {
-                Cascade sheet = chiaro ? light : dark;
-                List<Cascade.El> chain = chiaro ? ButtonDominoStyleTest.inLight(corta) : corta;
-                String dove = corta.get(corta.size() - 1) + (chiaro ? " in chiaro" : " in scuro");
-                Cascade.Winner fondo = sheet.winner(chain, "background", Cascade.Context.PHONE);
-                assertThat(fondo.value()).as("la faccia senza luce di %s (vince «%s»)", dove, fondo.selector())
-                        .isEqualTo("var(--plain-face)");
-                List<String> strati = strati(sheet.winner(chain, "--plain-face", Cascade.Context.PHONE).value()
-                        .replaceAll("\\s+", " ").replace("( ", "(").trim());
-                assertThat(strati).as("la spazzolatura e il colore, e niente altro: %s", dove).hasSize(2);
-                assertThat(strati.get(0)).startsWith("repeating-linear-gradient(168deg");
-                assertThat(strati.get(1)).isEqualTo("linear-gradient(var(--solid), var(--solid))");
-            }
+            List<Cascade.El> chain = corta;
+            String dove = String.valueOf(corta.get(corta.size() - 1));
+            Cascade.Winner fondo = sheet.winner(chain, "background", Cascade.Context.PHONE);
+            assertThat(fondo.value()).as("la faccia senza luce di %s (vince «%s»)", dove, fondo.selector())
+                    .isEqualTo("var(--plain-face)");
+            List<String> strati = strati(sheet.winner(chain, "--plain-face", Cascade.Context.PHONE).value()
+                    .replaceAll("\\s+", " ").replace("( ", "(").trim());
+            assertThat(strati).as("la spazzolatura e il colore, e niente altro: %s", dove).hasSize(2);
+            assertThat(strati.get(0)).startsWith("repeating-linear-gradient(168deg");
+            assertThat(strati.get(1)).isEqualTo("linear-gradient(var(--solid), var(--solid))");
         }
     }
 
@@ -265,36 +253,29 @@ class DominoTileStyleTest {
     }
 
     /**
-     * Le caselle dei giorni della settimana hanno un contorno che si vede: grigio scuro nel tema scuro,
-     * grigio chiaro nel chiaro. Luca, 27/09, su una foto della settimana della home: <i>«Metti dei contorni
+     * Le caselle dei giorni della settimana hanno un contorno che si vede: grigio scuro (il grigio chiaro del
+     * tema chiaro è uscito con lui, il 03/10). Luca, 27/09, su una foto della settimana della home: <i>«Metti dei contorni
      * alle pastiglie e box della settimana, grigio scuro e grigio chiaro nei rispettivi modalità
      * sfondo»</i>. Era {@code --line-soft}, un bianco al 6% che sul fondo scuro non si vedeva. Vale per la
      * home e per le attività programmate; la data segnata e il giorno aperto tengono il loro colore.
      */
     @Test
-    @DisplayName("le caselle della settimana hanno il contorno grigio del loro tema")
+    @DisplayName("le caselle della settimana hanno il contorno grigio")
     void theWeekDaysHaveAnOutline() throws IOException {
-        Cascade dark = Cascade.app();
-        Cascade light = ButtonDominoStyleTest.light();
+        Cascade sheet = Cascade.app();
         List<List<Cascade.El>> giorni = List.of(
                 Cascade.chain("html", "body", "main.app-shell", "section#next.next-workout", "div.week-carousel",
                         "div.week-track", "section.week-panel", "ul.week-strip", "li.week-day"),
                 Cascade.chain("html", "body", "main.app-shell", "section#settimana.card.agenda-week-card",
                         "details.card-fold.agenda-week-fold", "ul.agenda-week", "li.agenda-day"));
         for (List<Cascade.El> giorno : giorni) {
-            for (boolean chiaro : new boolean[] {false, true}) {
-                Cascade sheet = chiaro ? light : dark;
-                List<Cascade.El> chain = chiaro ? ButtonDominoStyleTest.inLight(giorno) : giorno;
-                assertThat(sheet.winner(chain, "border", Cascade.Context.PHONE).value())
-                        .as("il contorno di %s", giorno.get(giorno.size() - 1))
-                        .isEqualTo("1px solid var(--week-outline)");
-            }
+            assertThat(sheet.winner(giorno, "border", Cascade.Context.PHONE).value())
+                    .as("il contorno di %s", giorno.get(giorno.size() - 1))
+                    .isEqualTo("1px solid var(--week-outline)");
         }
         List<Cascade.El> radice = Cascade.chain("html");
-        assertThat(dark.winner(radice, "--week-outline", Cascade.Context.PHONE).value())
-                .as("grigio scuro nel tema scuro").isEqualTo("#3a3f4b");
-        assertThat(light.winner(ButtonDominoStyleTest.inLight(radice), "--week-outline", Cascade.Context.PHONE).value())
-                .as("grigio chiaro nel tema chiaro").isEqualTo("#cfd3db");
+        assertThat(sheet.winner(radice, "--week-outline", Cascade.Context.PHONE).value())
+                .as("grigio scuro").isEqualTo("#3a3f4b");
     }
 
     /**
@@ -305,33 +286,24 @@ class DominoTileStyleTest {
      * restano {@code --mut}, non {@code --mut2}.
      */
     @Test
-    @DisplayName("il pannello del giorno e' una carta: faccia di metallo, filo e fianco da due, senza velatura, nei due temi")
+    @DisplayName("il pannello del giorno e' una carta: faccia di metallo, filo e fianco da due, senza velatura")
     void theDayPanelIsACard() throws IOException {
-        Cascade dark = Cascade.app();
-        Cascade light = ButtonDominoStyleTest.light();
+        Cascade sheet = Cascade.app();
         List<Cascade.El> pannello = Cascade.chain("html", "body", "main.app-shell", "div.week-plans",
                 "div.card.next-planned.week-plan");
         List<Cascade.El> righe = Cascade.chain("html", "body", "main.app-shell", "div.week-plans",
                 "div.card.next-planned.week-plan", "span.next-planned-what");
-        for (boolean chiaro : new boolean[] {false, true}) {
-            Cascade sheet = chiaro ? light : dark;
-            List<Cascade.El> chain = chiaro ? ButtonDominoStyleTest.inLight(pannello) : pannello;
-            String dove = chiaro ? "in chiaro" : "in scuro";
 
-            String fondo = sheet.winner(chain, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " ");
-            List<Cascade.El> carta = chiaro ? ButtonDominoStyleTest.inLight(
-                    Cascade.chain("html", "body", "main.app-shell", "section.card")) : Cascade.chain("html", "body",
-                    "main.app-shell", "section.card");
-            assertThat(fondo).as("la faccia delle carte, identica, senza una velatura sua, %s", dove)
-                    .isEqualTo(sheet.winner(carta, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " "));
-            assertThat(sheet.winner(chain, "box-shadow", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
-                    .as("il filo di luce, il fianco da due e l'ombra, %s", dove)
-                    .startsWith("var(--edge-lit), var(--lift-edge),")
-                    .doesNotContain("--button-");
-            assertThat(sheet.winner(chiaro ? ButtonDominoStyleTest.inLight(righe) : righe, "color",
-                    Cascade.Context.PHONE).value())
-                    .as("le righe grigie sotto la luce, %s", dove).isEqualTo("var(--mut)");
-        }
+        String fondo = sheet.winner(pannello, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " ");
+        List<Cascade.El> carta = Cascade.chain("html", "body", "main.app-shell", "section.card");
+        assertThat(fondo).as("la faccia delle carte, identica, senza una velatura sua")
+                .isEqualTo(sheet.winner(carta, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " "));
+        assertThat(sheet.winner(pannello, "box-shadow", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
+                .as("il filo di luce, il fianco da due e l'ombra")
+                .startsWith("var(--edge-lit), var(--lift-edge),")
+                .doesNotContain("--button-");
+        assertThat(sheet.winner(righe, "color", Cascade.Context.PHONE).value())
+                .as("le righe grigie sotto la luce").isEqualTo("var(--mut)");
     }
 
     /**
@@ -342,10 +314,9 @@ class DominoTileStyleTest {
      * e il fianco parte sotto al suo punto più scuro, non sotto il bordo di una bombatura.
      */
     @Test
-    @DisplayName("le pastiglie di scelta hanno il fianco da 2px, il filo e l'ombra corta, nei due temi")
+    @DisplayName("le pastiglie di scelta hanno il fianco da 2px, il filo e l'ombra corta")
     void theChoicePillsHaveATwoPixelSide() throws IOException {
-        Cascade dark = Cascade.app();
-        Cascade light = ButtonDominoStyleTest.light();
+        Cascade sheet = Cascade.app();
         List<List<Cascade.El>> pastiglie = List.of(
                 Cascade.chain("html", "body", "dialog.checkin-dialog", "form#event-sheet-form", "fieldset.event-step",
                         "fieldset.programme-kinds", "label.programme-pill"),
@@ -360,22 +331,19 @@ class DominoTileStyleTest {
                 Cascade.chain("html", "body", "main.app-shell", "div#programme-week", "section.card.programme-head",
                         "ol.programme-strip", "li", "a.programme-chip.programme-chip-on"));
         for (List<Cascade.El> pastiglia : pastiglie) {
-            for (boolean chiaro : new boolean[] {false, true}) {
-                Cascade sheet = chiaro ? light : dark;
-                List<Cascade.El> chain = chiaro ? ButtonDominoStyleTest.inLight(pastiglia) : pastiglia;
-                String dove = pastiglia.get(pastiglia.size() - 1) + (chiaro ? " in chiaro" : " in scuro");
-                Cascade.Winner ombre = sheet.winner(chain, "box-shadow", Cascade.Context.PHONE);
-                assertThat(ombre).as("le ombre di %s", dove).isNotNull();
-                assertThat(ombre.value().replaceAll("\\s+", " "))
-                        .as("il filo, il fianco da due e l'ombra corta: %s (vince «%s»)", dove, ombre.selector())
-                        .isEqualTo("var(--edge-lit), var(--lift-edge), var(--shadow-tile)");
-                // La faccia di .programme-pill non si chiede alla cascata: la scelta del tono del coach la
-                // riscrive con un :has(), che Cascade non sa valutare e che fa fallire la domanda. Le regole
-                // che la dichiarano sono lette qui sotto.
-                if (!pastiglia.get(pastiglia.size() - 1).classes().contains("programme-pill")) {
-                    assertThat(sheet.winner(chain, "background", Cascade.Context.PHONE).value())
-                            .as("la faccia resta la sua, non bombata: %s", dove).doesNotContain("--button-face");
-                }
+            List<Cascade.El> chain = pastiglia;
+            String dove = String.valueOf(pastiglia.get(pastiglia.size() - 1));
+            Cascade.Winner ombre = sheet.winner(chain, "box-shadow", Cascade.Context.PHONE);
+            assertThat(ombre).as("le ombre di %s", dove).isNotNull();
+            assertThat(ombre.value().replaceAll("\\s+", " "))
+                    .as("il filo, il fianco da due e l'ombra corta: %s (vince «%s»)", dove, ombre.selector())
+                    .isEqualTo("var(--edge-lit), var(--lift-edge), var(--shadow-tile)");
+            // La faccia di .programme-pill non si chiede alla cascata: la scelta del tono del coach la
+            // riscrive con un :has(), che Cascade non sa valutare e che fa fallire la domanda. Le regole
+            // che la dichiarano sono lette qui sotto.
+            if (!pastiglia.get(pastiglia.size() - 1).classes().contains("programme-pill")) {
+                assertThat(sheet.winner(chain, "background", Cascade.Context.PHONE).value())
+                        .as("la faccia resta la sua, non bombata: %s", dove).doesNotContain("--button-face");
             }
         }
         String css = Files.readString(CSS, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
@@ -428,13 +396,11 @@ class DominoTileStyleTest {
 
     /** Il filo di luce prende il bordo alto e quello sinistro: la luce viene da lì, come per il taglio dei bottoni. */
     @Test
-    @DisplayName("il filo di luce prende il bordo alto e quello sinistro, nei due temi")
+    @DisplayName("il filo di luce prende il bordo alto e quello sinistro")
     void theLitEdgeFacesTheLight() throws IOException {
         String css = css();
-        for (boolean light : new boolean[] {false, true}) {
-            assertThat(ButtonDominoStyleTest.token(ButtonDominoStyleTest.rootBlock(css, light), "--edge-lit"))
-                    .startsWith("inset 1px 1px 0 rgba(255, 255, 255,");
-        }
+        assertThat(ButtonDominoStyleTest.token(ButtonDominoStyleTest.rootBlock(css), "--edge-lit"))
+                .startsWith("inset 1px 1px 0 rgba(255, 255, 255,");
     }
 
     /**
@@ -463,14 +429,14 @@ class DominoTileStyleTest {
     }
 
     /**
-     * Due gradini, e l'ultimo a due pixel: lo spessore chiesto, in tutti e due i temi.
+     * Due gradini, e l'ultimo a due pixel: lo spessore chiesto.
      *
      * <p>Il numero è nella richiesta — era <i>"4px di spessore"</i>, e dal 27/09 <i>«schede ecc
      * 2px»</i> — quindi è il numero che si asserisce. E si asserisce in tutte e due le rampe, perché
      * un tema con un gradino e l'altro con due è la stessa applicazione con due spessori.
      */
     @Test
-    @DisplayName("il fianco è di due gradini e arriva a 2px, in tutti e due i temi")
+    @DisplayName("il fianco è di due gradini e arriva a 2px")
     void theSideIsTwoPixelsThick() throws IOException {
         String css = css();
         Matcher rampe = Pattern.compile("--lift-edge:\\s*([^;]+);").matcher(css);
@@ -487,7 +453,7 @@ class DominoTileStyleTest {
                     .contains("2px 2px 0 0");
             assertThat(rampa).as("manca il gradino a 1px").contains("1px 1px 0 0");
         }
-        assertThat(trovate).as("le due rampe, una per tema").isEqualTo(2);
+        assertThat(trovate).as("la rampa, una sola").isEqualTo(1);
     }
 
     private static String valore(String regola, String proprieta) {

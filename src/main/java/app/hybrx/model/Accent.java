@@ -53,8 +53,8 @@ public enum Accent {
     }
 
     /**
-     * The ground this palette is drawn on: dark or light. It is the palette's, not the athlete's - the switch is
-     * off ("per ora"), and what an athlete stored before is not read.
+     * The ground this palette is drawn on, dark for every one of them. It is the palette's, not the athlete's - the
+     * switch is off ("per ora"), and what an athlete stored before is not read.
      */
     public Theme theme() {
         return theme;

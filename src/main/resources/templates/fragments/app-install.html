@@ -31,7 +31,7 @@
 <head>
 
 <!--/*
-  Da mettere nella <head>. Uso: <th:block th:replace="~{fragments/app-install :: appHead(${theme})}">
+  Da mettere nella <head>. Uso: <th:block th:replace="~{fragments/app-install :: appHead}">
 
   NON si chiama "head", e il nome e' la correzione di un guasto vero: ogni pagina rispondeva 500.
   Un selettore di frammento senza prefisso non cerca soltanto un th:fragment - cerca anche un
@@ -39,13 +39,11 @@
   di firma non ne ha nessuna, e Thymeleaf non aveva dove mettere il parametro. Un nome che non sia
   anche un elemento HTML e' l'unica cosa che rende il selettore univoco.
 
-  Il tema arriva come parametro perche' e' l'unica cosa qui dentro che cambia fra le due pagine che
-  lo usano: nell'applicazione lo sa il server, sulla vetrina e' fisso al buio del marchio. I due
-  colori sono scritti a mano ed e' l'unico posto in cui succede - un <meta> non legge var(--bg) -
-  quindi sono gli stessi due di :root e di :root[data-theme="light"] in app.css, e vanno cambiati
-  insieme a quelli.
+  Il colore e' scritto a mano ed e' l'unico posto in cui succede - un <meta> non legge var(--bg).
+  Fino al 03/10 il frammento prendeva il tema come parametro, per il colore del chiaro: il tema chiaro
+  non c'e' piu', e il parametro se n'e' andato con lui.
 */-->
-<th:block th:fragment="appHead(theme)">
+<th:block th:fragment="appHead">
     <link rel="manifest" th:href="@{/manifest.json}">
     <!--/* iOS non legge il manifest: l'icona della schermata Home e il nome sotto di essa li prende
          da questi tre tag, e senza il primo si porterebbe a casa uno screenshot della pagina. */-->
@@ -53,7 +51,7 @@
     <meta name="apple-mobile-web-app-title" content="Hybrx">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Hybrx">
-    <meta name="theme-color" th:content="${theme == 'light'} ? '#f6f6f8' : '#0d0e15'">
+    <meta name="theme-color" content="#0d0e15">
     <!--/*
       LA BANDA BIANCA IN CIMA, e perche' theme-color non bastava.
 
@@ -68,12 +66,8 @@
       con env(safe-area-inset-top) - una modifica al telaio di ogni pagina per un guadagno di
       quaranta pixel. "black" e' una fascia piena, non sposta niente, e in tema scuro e' la stessa
       cosa che si vorrebbe vedere.
-
-      Sul tema chiaro resta "default", che e' chiara con le scritte scure: li' la fascia bianca non e'
-      un difetto, e' il tema.
     */-->
-    <meta name="apple-mobile-web-app-status-bar-style"
-          th:content="${theme == 'light'} ? 'default' : 'black'">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
 </th:block>
 
 </head>

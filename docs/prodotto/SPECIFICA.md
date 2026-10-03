@@ -1215,6 +1215,11 @@ informativo senza vendor lock-in.
 > del giorno e la scheda palestra; i sette giorni sono dentro «Allenamenti» (`docs/DECISIONI.md`, 2026-09-29 (13)).
 > **[v4.65] (2026-09-29)** Le tavolozze sono cinque e tutte scure: rosa/ciano (default), Atomic, Chrome, Neon e Tiffany; Lime e Blueberry (chiare) sono tolte
 > (`docs/DECISIONI.md`, 2026-09-29 (12)).
+> **[v4.75] (2026-10-03)** **Il tema chiaro non c'è più neanche nel codice**: nessuna tavolozza lo accendeva dal 29/09, e le sue
+> regole di stile, i suoi rami nelle pagine e il parametro `theme` che `/appearance` accettava e ignorava sono tolti. Dove questa
+> specifica dice ancora «anche nel tema chiaro» o «si leggono nel tema chiaro» (le cifre del cibo, la carta con la foto, l'icona
+> dell'ultima seduta), il chiaro è storia. La colonna `users.preferred_theme` resta, scritta sempre «dark», e si toglie in due
+> rilasci (`docs/lavoro/DA-FARE.md`). `docs/DECISIONI.md`, 2026-10-03 (6).
 > **[v4.64] (2026-09-29)** Le tavolozze sono cinque e il default è di nuovo il rosa/ciano; il marchio in alto prende i colori della tavolozza scelta
 > (`docs/DECISIONI.md`, 2026-09-29 (10)).
 > **[v4.63] (2026-09-29)** La card del saluto ha uno sfondo SVG per tavolozza (l'onda segue l'accento; disegno provvisorio, verrà sostituito); tornano le foto dietro

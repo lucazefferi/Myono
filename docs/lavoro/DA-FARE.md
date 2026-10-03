@@ -2206,12 +2206,16 @@ vero, il tema segue la tavolozza dal 29/09). Resta in lista:
 
 ---
 
-## 24. Potare il tema chiaro (deciso il 29/09: «solo sfondo scuro»)
+## 24. ~~Potare il tema chiaro~~ — fatto il 03/10 (giro 10 dello scan, S-260), tranne la colonna
 
-Nessuna tavolozza è più chiara, ma il meccanismo c'è ancora: `Theme.LIGHT`, i blocchi `:root[data-theme="light"]` di `app.css`, le liste
-di selettori «in chiaro», le prove per tema (`ContrastTest`, `ButtonDominoStyleTest`, `DominoTileStyleTest`). È codice morto con delle
-prove addosso. **Se non si fa:** resta a pesare sul foglio di stile e a farsi rivedere a ogni ritocco. **Come:** una potatura sola,
-sottrattiva (se il diff aggiunge righe sta riscrivendo), compilando pulito dopo. Non mescolarla con altro.
+Tolti `Theme.LIGHT`, le regole `[data-theme="light"]` di `app.css`, i rami del chiaro nelle pagine e nello script, il parametro `theme`
+di `/appearance` e la metà «chiaro» delle prove (`docs/DECISIONI.md`, 2026-10-03 (6)). **Resta la colonna `users.preferred_theme`**,
+scritta sempre «dark» (`UserService.updateAppearance`) e letta da nessuno. **Come:** due rilasci, come V113/V114 - prima il codice smette
+di scriverla e di mapparla (`UserAccount.preferredTheme`, `setPreferredTheme`), e va in produzione; poi una migrazione la toglie con il
+suo `CHECK`. In un rilascio solo, il vecchio container che serve durante il deploy scriverebbe una colonna che la migrazione ha appena
+tolto. **Se non si fa:** una colonna di sei lettere per atleta, sempre uguale; niente di rotto. Più a fondo, tutto l'asse «tema»
+(`AthleteProfile.preferredTheme`, `Accent.theme()`, la metà «tema» del cookie dell'aspetto, `ThemeAdvice.currentTheme`, `data-theme`) è
+una costante: toglierlo è una riscrittura, non una potatura, e va deciso a parte.
 
 ## 25. **LA SEDUTA DI DOMANI, ADATTATA: DECISA DAL SERVER, RACCONTATA DAL MODELLO** — *in lista (30/09), in evidenza*
 

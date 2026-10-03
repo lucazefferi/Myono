@@ -169,23 +169,12 @@
 /*
   Colour tokens.
 
-  Every colour in this stylesheet comes from here, which is the whole reason a
-  light theme is a dozen overrides rather than a rewrite. :root is the dark
-  theme; [data-theme="light"] on <html> swaps the surfaces and the text.
-
-  Two independent axes, and keeping them independent is what makes four accents
-  cost eight small blocks instead of eight stylesheets:
-
-    data-theme  = dark | light          -> surfaces, text, shadows
-    data-accent = pink | green | orange | tiffany -> the accent tokens only
+  Every colour in this stylesheet comes from here. :root is the ground, and
+  data-accent on <html> picks the palette.
 
   The accent tokens used to be called --pink, which stopped being true the day
   the athlete could choose Tiffany. They are --accent* now: same values, honest
   name, and every rule in this file already went through them.
-
-  The light theme exists for a real situation, not for taste: outdoors in
-  sunlight a black screen is close to unreadable, and an athlete checking their
-  session mid-ride is exactly the person who will be outdoors.
 */
 :root {
   color-scheme: dark;
@@ -388,12 +377,12 @@
 
   /*
     THE ACCENT: ONE VALUE PER COLOUR, and it is --accent-base. Everything else on this page is
-    derived from it, in both modes, which is why adding a fifth colour is a single line.
+    derived from it, which is why adding a fifth colour is a single line.
 
     Derived rather than hand-picked twice because two hand-written variants drift: the first time
     somebody tunes the dark pink and forgets the light one, the app has two different pinks and
     nobody notices for a month. color-mix() does the tuning, and the percentages below were chosen
-    by measuring contrast, not by eye - see the light block.
+    by measuring contrast, not by eye.
 
     E IL VALORE E' CAMPIONATO DAL MARCHIO, non scelto. Era #ff1e8e, e a fianco del logo si vedeva:
     "i colori non matchano, nel logo sono piu' accesi". Misurato invece che guardato, il rosa del
@@ -430,9 +419,8 @@
 
     "Aumentiamo la palette a tre colori: i due scelti dall'utente e una variante, in affinita', in
     qualche elemento della dashboard." Dichiararlo vorrebbe dire scriverlo per ognuna delle sette
-    tavolozze, in tre posti ciascuna - i selettori per attributo, quelli della scelta in corso e il
-    blocco chiaro - cioe' ventun valori da tenere in riga a mano. La prima tavolozza nuova ne
-    dimenticherebbe uno.
+    tavolozze, in due posti ciascuna - i selettori per attributo e quelli della scelta in corso - cioe'
+    quattordici valori da tenere in riga a mano. La prima tavolozza nuova ne dimenticherebbe uno.
 
     Quindi si ricava, ruotando la TINTA del secondo colore di sessanta gradi. E' la stessa
     regola di --accent-2 rispetto all'accento - il vicino sulla ruota - fatta un passo piu' in la':
@@ -458,18 +446,16 @@
   --on-accent: #0a0006;
   /* Accent-coloured text on the page background, lifted towards white so it stays legible at 13px. */
   --accent-ink: color-mix(in srgb, var(--accent) 55%, white);
-  /* Accent-coloured text, as its own token so it can be darkened without touching the colour
-     itself. Identical to the accent today, in both modes: the athlete asked for one colour that does
-     not change, and this is the seam to pull if a neon on white turns out to be too pale to read. */
+  /* Accent-coloured text, as its own token so it can be changed without touching the colour
+     itself. Identical to the accent here; a palette whose accent does not read as text points it at
+     --accent-ink (chrome, below). */
   --accent-text: var(--accent);
   /* Il gemello di --accent-text per il secondo colore del marchio: i segni delle date segnate (il
      pallino della striscia, la sagoma della gara, la stella del mese) sono nel secondo colore
-     perche' una data e' un'altra famiglia di cose rispetto a un allenamento. Nello scuro e' il
-     colore stesso; nel chiaro si scurisce come --accent-text, perche' con volt --accent-2 e'
-     #f2f4f7, bianco su bianco (verifiche del 26/09). */
+     perche' una data e' un'altra famiglia di cose rispetto a un allenamento. */
   --accent-2-text: var(--accent-2);
-  /* Quanto nero entra nelle cifre dei macronutrienti scritte su un foglio (i sette giorni): niente nel
-     buio, meta' nel chiaro, dove il ciano e il giallo delle barre sul bianco erano 1,5 a 1. */
+  /* Quanto nero entra nelle cifre dei macronutrienti scritte su un foglio (i sette giorni): niente. Era
+     meta' nel tema chiaro, tolto il 03/10, dove il ciano e il giallo delle barre sul bianco erano 1,5 a 1. */
   --macro-shade: 0%;
 
   /* Fluorescent means the colour bleeds past its own edge: a tight core and a wide wash.
@@ -679,202 +665,10 @@
   --lift-edge-1: 1px 1px 0 0 color-mix(in srgb, var(--solid) 74%, #000);
 }
 
-/* Le stesse in chiaro. La lista di selettori e' quella del blocco del tema con ` *` in coda:
-   piu' specifica del `*` nudo, quindi vince, ed e' l'unico modo di tenerle per elemento in tutti e
-   due i temi. Il :root da solo c'e' perche' `*` prende anche <html>, e senza di lui la radice
-   resterebbe con i valori del tema scuro. */
-:root[data-theme="light"],
-:root[data-theme="light"] *,
-:root[data-theme="light"] *::before,
-:root[data-theme="light"] *::after {
-  /* Su fondo chiaro la spazzolatura passa a righe scure, perche' su un metallo chiaro il solco e'
-     l'ombra e non la luce. La lucentezza dei riquadri e' quasi tutta bianca (su una faccia bianca non
-     si vede, e su una tinta si') e lo spegnimento un quarto di quello scuro: su una faccia chiara una
-     scura di troppo fa una macchia, e un bianco piu' bianco non e' un riflesso, e' uno strappo. Le
-     lunghezze sono quelle del tema scuro. La bombatura dei bottoni ha il colmo a meta' e il bordo a
-     poco piu' di meta': su un bottone bianco il colmo non si vede, e si vede il bordo che si volta; su
-     un pieno nell'accento si vedono tutti e due. */
-  --metal-face:
-    linear-gradient(
-      168deg,
-      rgba(255, 255, 255, .75) 0,
-      rgba(255, 255, 255, .30) 26px,
-      rgba(255, 255, 255, 0) 78px),
-    linear-gradient(
-      348deg,
-      rgba(16, 16, 28, .045) 0,
-      rgba(16, 16, 28, 0) 64px),
-    var(--plain-face);
-  --plain-face:
-    repeating-linear-gradient(
-      168deg,
-      rgba(16, 16, 28, .012) 0 1px,
-      rgba(0, 0, 0, 0) 1px 3px),
-    linear-gradient(var(--solid), var(--solid));
-  --button-face:
-    radial-gradient(
-      ellipse farthest-corner at 40% 22%,
-      rgba(255, 255, 255, .30) 0,
-      rgba(255, 255, 255, .10) 34%,
-      rgba(255, 255, 255, 0) 56%,
-      rgba(16, 16, 28, .09) 100%),
-    repeating-linear-gradient(
-      168deg,
-      rgba(16, 16, 28, .012) 0 1px,
-      rgba(0, 0, 0, 0) 1px 3px),
-    linear-gradient(var(--solid), var(--solid));
-  /* I due pixel anche qui, ma la rampa resta corta: su una faccia bianca il 60% verso il nero
-     sarebbe un grigio medio, e una tessera il cui spessore e' piu' scuro del piano su cui poggia
-     non si legge come sollevata, si legge come un buco. Abbastanza da vedersi, non tanto da
-     pesare: 93 e 82, la cima e la meta' scura della rampa da quattro di prima. Il 93 sta sotto
-     l'angolo spento della faccia, che qui arriva a poco meno del 96. */
-  --lift-edge:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 93%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 82%, #000);
-  /* E i due dei bottoni (Luca, 28/09, «fianco ridotto a 2px»: nel tema scuro lo era gia', nel chiaro restavano
-     quattro): il primo e il terzo gradino della rampa di prima, dall'83 al 75, sotto alla faccetta in ombra. */
-  --button-edge:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 83%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 75%, #000);
-  /* E i due dei segni, con la stessa regola: il primo e il terzo gradino dei bottoni. */
-  --sign-edge:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 83%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 75%, #000);
-  --lift-edge-xs:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 93%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 87%, #000);
-  --lift-edge-1: 1px 1px 0 0 color-mix(in srgb, var(--solid) 87%, #000);
-}
 /* La rotazione vera, dove la sintassi relativa esiste. Fuori di qui resta la mescola, che e' un
    ripiego e non un errore: si vede un colore in meno, non un colore sbagliato. */
 @supports (color: oklch(from red l c h)) {
   :root { --accent-3: oklch(from var(--accent-2) l c calc(h + 60)); }
-}
-
-
-/*
-  Light theme.
-
-  Not an inversion. Neon pink on white at full strength is unpleasant and fails
-  contrast on small text, so the accent is darkened for text while the fills stay
-  the brand pink, and the glows are cut right back - a glow on a white background
-  reads as a printing error.
-*/
-/*
-  Il secondo selettore e' la vetrina, che un attributo data-theme non ce l'ha e non puo' averlo: li'
-  non c'e' un profilo su cui scrivere la preferenza, quindi il comando e' una casella di spunta e
-  :has() la legge da :root - lo stesso meccanismo con cui la stessa pagina sceglie l'accento.
-
-  Scritto prima e non dopo di proposito: AccentTest cerca la stringa `:root[data-theme="light"] {`
-  per leggere questo blocco e controllare che il chiaro non ridipinga l'accento. Messo in coda al
-  gruppo, quel testo resta dov'era.
-*/
-:root[data-theme="light"] {
-  color-scheme: light;
-
-  --bg: #f6f6f8;
-  --ink: #16161c;
-  --ink-2: #35353f;
-  /*
-    THE TWO QUIET GREYS, MEASURED AGAINST THE DARKEST THING THEY LAND ON.
-
-    --mut2 was #83879a: 3.30 : 1 on this background, under the 4.5 : 1 body text needs, and it carries
-    the small print - the units, the hints, the tile captions. The same defect was found and fixed in
-    the dark palette by reading the dashboard outdoors; here nobody had measured, and the light theme
-    shipped with it.
-
-    Then measured again on the painted page rather than against the page colour, which is what found
-    the rest of it. Neither grey sits only on white: they land on the tile fill (#eeeef0 composited),
-    the metric fill (#e2e2e4) and the setup banner (#d9d8da), and on that last one --mut itself was
-    4.40 : 1 and --mut2 3.56.
-
-    So both are set against the worst ground and not the best. --mut is 4.91 : 1 on the banner and
-    6.46 on the page; --mut2 is 4.61 and 6.07. Still two distinct steps, still both quieter than
-    --ink-2 above them: the hierarchy is what these four levels are for.
-  */
-  --mut: #555967;
-  --mut2: #595d6c;
-
-  --line: rgba(16, 16, 28, .14);
-  --line-soft: rgba(16, 16, 28, .09);
-  --week-outline: #cfd3db;
-
-  --surface: #ffffff;
-  --surface-2: #ffffff;
-  --frame: var(--line);
-  --field: rgba(16, 16, 28, .035);
-  --field-soft: rgba(16, 16, 28, .02);
-  --track: rgba(16, 16, 28, .10);
-
-  --bar: rgba(255, 255, 255, .98);
-  --panel: #ffffff;
-  --scrim: rgba(16, 16, 28, .38);
-  --shadow-card:
-    1px 1px 1px rgba(16, 16, 28, .07),
-    1px 2px 4px -1px rgba(16, 16, 28, .08),
-    2px 6px 13px -4px rgba(16, 16, 28, .10);
-  --shadow-tile:
-    1px 1px 1px rgba(16, 16, 28, .06),
-    1px 2px 4px -2px rgba(16, 16, 28, .07);
-  --shadow-button:
-    1px 1px 2px rgba(16, 16, 28, .09),
-    3px 5px 8px -3px rgba(16, 16, 28, .10),
-    4px 9px 16px -7px rgba(16, 16, 28, .12);
-  --edge-lit: inset 1px 1px 0 rgba(255, 255, 255, .9);
-  /* Su una faccia bianca la faccetta alla luce e' il bianco pieno, e quella in ombra un grigio appena:
-     una scura di troppo su un bottone chiaro disegna un contorno, non un taglio. */
-  --button-bevel:
-    inset 2px 2px 0 rgba(255, 255, 255, .85),
-    inset -2px -2px 0 rgba(16, 16, 28, .09);
-  --shadow-panel: 0 18px 44px rgba(16, 16, 28, .18);
-
-  /*
-    THE ACCENT DOES NOT CHANGE BETWEEN MODES. One coded value per colour, and light mode uses the
-    same one at the same strength, glow included - the surfaces change, the accent does not. That is
-    the point of having two independent axes.
-
-    It used to darken the accent by half here and drop the glows. The reasoning was contrast, and the
-    numbers are worth keeping written down: neon green at full strength on #f6f6f8 measures 1.4 : 1,
-    where body text wants 4.5 : 1. It is fine for a filled button (dark ink on a bright fill), fine
-    for a border, fine for a ring, and hard to read as small text.
-
-    So if accent-coloured *text* on the light background ever needs help, the knob is --accent-text
-    below: it is the accent everywhere it is a colour, and the one place to darken if it has to be
-    read at 13px. Nothing else needs touching, and no colour has to be picked twice.
-  */
-  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
-  --accent-line: color-mix(in srgb, var(--accent) 55%, transparent);
-  /* Dark ink on a bright fill: measured 5.7 to 15.5 against all four bases, where white scores
-     1.3 to 3.6. The same value serves both modes for the same reason. */
-  --on-accent: #0a0006;
-  /*
-    Mixed half and half, down from 70%. At 70% the green resolved to #1eb25f and measured 2.77 : 1 on
-    white, and Tiffany 3.16 - so accent-coloured text was illegible on a light page for two of the
-    four palettes, in the one token whose entire job is being legible. At 50% the worst of the four is
-    the green at 4.99 : 1 and the best the pink at 10.11.
-  */
-  --accent-ink: color-mix(in srgb, var(--accent) 50%, black);
-  /*
-    And the knob, turned. This is the value links and other accent-coloured text take; on the dark
-    theme it is the accent itself, here it is the darkened one. The fills, borders, rings and glows
-    keep the brand colour at full strength - only text moves, which is the whole reason this is a
-    separate token from --accent.
-  */
-  --accent-text: var(--accent-ink);
-  /* Lo stesso per il secondo colore: a meta' con il nero. Con volt #797a7c, 4,3 a 1 sul bianco; per
-     un segno ne basta 3. */
-  --accent-2-text: color-mix(in srgb, var(--accent-2) 50%, black);
-  /* Le cifre dei macronutrienti a meta' con il nero: il ciano delle proteine 5,5 a 1 sul bianco. */
-  --macro-shade: 50%;
-
-  --danger: #c62828;
-  --danger-ink: #8c1d1d;
-  --ok: #1a7f37;
-  /* Piu' scuro del gemello notturno: su fondo chiaro un ambra brillante non si legge. */
-  --warn: #a35c00;
-  /* Lo stesso: un arancione acceso su bianco, a 12px, non si legge. 5,2 a 1 sul bianco. */
-  --over: #c2410c;
-
 }
 
 /*
@@ -882,18 +676,16 @@
 
   Luca, 29/09: «sostituisci le attuali palette con queste in allegato e coi seguenti codici colore; per ora
   disabilita la scelta dello sfondo chiaro o scuro». Ogni tavolozza e' tre colori nella proporzione 60/30/10 - il
-  fondo, il colore principale degli elementi dell'interfaccia, il dettaglio - e PORTA IL SUO FONDO: due sono scure e
-  due chiare, e il tema (`data-theme`, scritto dal server da `Accent.theme()`) le segue. Non vale piu' la regola che
+  fondo, il colore principale degli elementi dell'interfaccia, il dettaglio - e PORTA IL SUO FONDO, sempre scuro (il
+  tema chiaro e' uscito il 03/10: nessuna tavolozza lo accendeva piu'). Non vale piu' la regola che
   stava qui («il fondo e' una decisione del tema, non dell'accento»: tre volte su tre un fondo attaccato a un accento
   era finito generalizzato a tutti): e' stata rivista da chi decide.
 
   Il rosa e ciano (quella di sempre, `#ff009f` e `#39cdfe` sul navy `#031022`) e' quella di :root e il default: nessuna regola sua. Le
   altre quattro sono un blocco ciascuna, con quello che cambia: i due colori (`--accent-base` e `--accent-2`), il
   fondo, e l'inchiostro scritto sopra un riempimento pieno (`--on-accent`: scuro sull'arancio e sul lime, chiaro sul
-  viola e sul blu). Nel chiaro il resto viene dal blocco del tema chiaro; nello scuro le superfici sono scritte qui,
-  per il fondo. Il selettore e' doppio: l'attributo che scrive il server, e il radio spuntato sulle pagine pubbliche
-  che un account non ce l'hanno. Le due tavolozze chiare, sulle pagine pubbliche, accendono anche il tema chiaro
-  (le due liste di selettori piu' su).
+  viola e sul blu); le superfici sono scritte qui, per il fondo. Il selettore e' doppio: l'attributo che scrive il
+  server, e il radio spuntato sulle pagine pubbliche che un account non ce l'hanno.
 */
 /* L'arancio e il celeste ghiaccio, sul suo fondo antracite: scuro, con le superfici scritte qui perche' :root e' il rosa. */
 :root[data-accent="atomic"],
@@ -921,7 +713,7 @@
   --bar: rgba(11, 10, 20, .98);
   --panel: rgba(23, 22, 38, .99);
   --on-accent: #dff6ff;
-  /* Il viola pieno su un fondo quasi nero fa 2,6 a 1: come testo si schiarisce verso il bianco (--accent-ink), come il blu nel chiaro si scurisce. */
+  /* Il viola pieno su un fondo quasi nero fa 2,6 a 1: come testo si schiarisce verso il bianco (--accent-ink). */
   --accent-text: var(--accent-ink);
 }
 /* Il verde fluo e il blu elettrico, sul suo fondo notte tinto di verde. Sul blu non si legge: e' un dettaglio, mai testo. */
@@ -4502,17 +4294,9 @@ label.session-keep {
 
   Yellow because Davide asked for yellow, and fixed by sport rather than by position because these
   turn up irregularly: a colour handed out by position would move between two visits.
-
-  Two values per sport, one per theme, and that is the whole reason these are tokens. The bright
-  yellow that reads on a black card is close to invisible on a white one - "renderò il colore giallo
-  nell'elenco delle attività svolte in modalità scura e scuriscono in modalità chiara". The light
-  values are darkened until they clear 4.5 : 1 on the light background, because this colour is text
-  in the seven-day chart, not only a bar: #8a6a00 measures 4.65 : 1 and #5f6b00 measures 5.35 : 1.
 */
 .vol-walking { --bar: #ffd400; }  /* yellow                     */
 .vol-hiking  { --bar: #c9d92e; }  /* its relative, towards olive */
-:root[data-theme="light"] .vol-walking { --bar: #8a6a00; }
-:root[data-theme="light"] .vol-hiking  { --bar: #5f6b00; }
 
 /* Era un quadratino da 7 px nel colore della colonna: una chiave che rimandava a una legenda che
    non esisteva. Adesso ci sta dentro l'icona della disciplina, colorata come la barra. */
@@ -6396,11 +6180,6 @@ input[type="file"]:hover { border-color: var(--accent-line); }
     0 0 16px color-mix(in srgb, var(--accent) 32%, transparent),
     0 12px 28px -10px rgb(0 0 0 / .65);
 }
-:root[data-theme="light"] .bottom-bar::before {
-  box-shadow:
-    0 0 14px color-mix(in srgb, var(--accent) 22%, transparent),
-    0 10px 24px -10px rgb(16 16 28 / .25);
-}
 
 /* Le icone stanno sopra la superficie. Niente z-index negativo sullo pseudo-elemento: finirebbe
    dietro allo sfondo di un antenato invece che dietro ai fratelli. */
@@ -7870,7 +7649,7 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
   belonged to two different applications.
 
   The fix is an opaque colour plus explicitly styled options. Both come from
-  tokens, so the light theme gets a light popup without another rule.
+  tokens, so every palette gets its own popup without another rule.
 */
 select {
   background-color: var(--panel);
@@ -8771,9 +8550,7 @@ input, select, textarea { color-scheme: inherit; }
 .nutrition-history-figures { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; }
 .nutrition-history-kcal { font-weight: 600; }
 /* The three macros keep the colours they have on the bars above, so a column of numbers reads as
-   the same three quantities without repeating their names seven times. Darkened in the light theme
-   (--macro-shade, half and half with black, like --accent-2-text): the cyan and the yellow of a bar are
-   figures of 12.5 px here, on the white of a sheet - 1.5 to 1 before (verifica del browser, 26/09). */
+   the same three quantities without repeating their names seven times. */
 .nutrition-history-figures .macro-carbs,
 .nutrition-history-figures .macro-protein,
 .nutrition-history-figures .macro-fat { color: color-mix(in srgb, var(--macro), black var(--macro-shade)); }
@@ -9159,10 +8936,6 @@ input, select, textarea { color-scheme: inherit; }
 :root:not([data-theme="light"]) .next-planned-eyebrow,
 :root:not([data-theme="light"]) .next-planned-edit {
   color: color-mix(in srgb, var(--accent-text) 80%, #fff);
-}
-:root[data-theme="light"] .next-planned-eyebrow,
-:root[data-theme="light"] .next-planned-edit {
-  color: color-mix(in srgb, var(--accent-text) 80%, #000);
 }
 .next-planned-when { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); margin-top: 2px; }
 .next-planned-when .muted { font-weight: 400; font-size: 13.5px; }
@@ -12851,9 +12624,6 @@ h3.session-exercise-name {
    anche la condizione che rende accettabili sei tinte - a occhio distinguerle tutte e sei sotto
    daltonismo non si puo', e infatti sotto deuteranopia la bici e la camminata si avvicinano
    parecchio: misurato, non stimato.
-
-   Due passi per tema: sul fondo scuro le tinte neon si leggono, sul chiaro no - e' lo stesso
-   motivo per cui l'accento ha --accent-text.
    ---------------------------------------------------------------------------- */
 :root {
   --sport-running: #ff5c8a;
@@ -12862,24 +12632,6 @@ h3.session-exercise-name {
   --sport-swimming: #10b981;
   --sport-hiking: #f59e0b;
   --sport-walking: #e879f9;
-}
-:root[data-theme="light"] {
-  --sport-running: #d6336c;
-  --sport-strength: #6d28d9;
-  --sport-cycling: #0369a1;
-  --sport-swimming: #047857;
-  --sport-hiking: #b45309;
-  --sport-walking: #a21caf;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --sport-running: #d6336c;
-    --sport-strength: #6d28d9;
-    --sport-cycling: #0369a1;
-    --sport-swimming: #047857;
-    --sport-hiking: #b45309;
-    --sport-walking: #a21caf;
-  }
 }
 .sport-ink { display: inline-flex; align-items: center; color: var(--accent-text); }
 .sport-ink .ico { display: block; }
@@ -16737,9 +16489,8 @@ label.error-page-menu {
 /* LE FOTO. Bianco e nero morbido gia' nel file, quindi qui c'e' solo quanto si vedono: poco, perche'
    sono uno sfondo e non un soggetto - «devono essere meno visibili, altrimenti non fungono piu' da
    sfondo ma catturano l'attenzione». Nessuna tinta e nessuna sfumatura di colore sopra: le fasce di
-   colore di una foto stilizzata non andavano bene. In chiaro la foto si moltiplica sul fondo, cosi'
-   il bianco della foto non copre la scheda. Un livello sotto al contenuto (isolation sulla scheda), e
-   il dito non lo trova. */
+   colore di una foto stilizzata non andavano bene. Un livello sotto al contenuto (isolation sulla
+   scheda), e il dito non lo trova. */
 .readiness-left::before {
   content: "";
   position: absolute;
@@ -16768,8 +16519,6 @@ label.error-page-menu {
 }
 .tile-week::before { background-image: url('/img/home/condizione-corsa.webp'); }
 .tile-burn::before { background-image: url('/img/home/condizione-scatto.webp'); }
-:root[data-theme="light"] .readiness-left::before { opacity: .08; mix-blend-mode: multiply; }
-:root[data-theme="light"] .tile-photo::before { opacity: .10; mix-blend-mode: multiply; }
 
 /* «SCHEDE PALESTRA» CON LA SUA FOTO, nella meta' destra della carta (Luca, 28/09: «nella metà dx della
    card, neutralizza lo sfondo e falla sfumare dolcemente in nero assoluto verso sinistra»). Lo sfondo
@@ -16803,9 +16552,6 @@ label.error-page-menu {
   mask-composite: intersect;
   pointer-events: none;
 }
-/* In chiaro il nero della foto copriva le scritte scure della carta («3», «Tutte», il «?»): li' la foto
-   resta in trasparenza sul bianco, un'ombra della figura. */
-:root[data-theme="light"] #plan-card::before { opacity: .2; mix-blend-mode: multiply; }
 
 /* «Cosa alleni?»: al posto di «tocca per modificare», la tessera con la penna (28/09), la stessa di
    «Modifica» sulle date - disegno e pittura sono nelle regole di .event-row-edit::before/::after. Qui
@@ -16900,8 +16646,6 @@ label.error-page-menu {
   text-transform: uppercase; color: var(--mut); }
 .kcal-active b { color: var(--accent-text); }
 .kcal-basal b { color: var(--accent-2-text); }
-/* In chiaro il secondo colore sul bianco non si legge: si scurisce verso il testo invece che schiarirsi. */
-:root[data-theme="light"] .kcal-basal b { color: color-mix(in srgb, var(--accent-2) 70%, var(--ink)); }
 /* «Nostra stima» piu' piccola, e la scritta sulla colonna delle cifre (Luca, 28/09: «più piccolo e allineato
    alla prima cifra a sx delle info»): e' la scritta ad allinearsi, non la pastiglia, che per questo esce a
    sinistra di quanto misurano il suo margine e il suo filo (4 + 1). */
@@ -16998,10 +16742,6 @@ label.error-page-menu {
 /* Occhiello e giorno insieme: l'occhiello ha la sua regola per tema (sopra, 0-3-0), e qui la si batte con la carta. */
 :root .week-plan.next-planned-done .next-planned-head,
 :root .week-plan.next-planned-done .next-planned-head .next-planned-eyebrow { color: var(--accent-2-text); }
-:root[data-theme="light"] .week-plan[data-photo].next-planned-done .next-planned-head,
-:root[data-theme="light"] .week-plan[data-photo].next-planned-done .next-planned-head .next-planned-eyebrow {
-  color: color-mix(in srgb, var(--accent-2) 70%, #fff);
-}
 .week-plan.next-planned-done .next-planned-more > summary { padding-right: 9px; top: 22px; }
 .next-planned-done-mark {
   display: grid;
@@ -17063,25 +16803,6 @@ label.error-page-menu {
     linear-gradient(to bottom, #000 65%, transparent);
   mask-composite: intersect;
   pointer-events: none;
-}
-/* Nel tema chiaro la carta con la foto resta SCURA (Luca: «deve essere sempre scura»): un nero che sfuma nel bianco e'
-   una nebbia grigia, e «Dettagli» finiva sopra la foto. Le stesse tinte del tema scuro, solo su questa carta. */
-:root[data-theme="light"] .week-plan[data-photo] {
-  --surface: #1a1c27;
-  --frame: #2a2c3b;
-  --ink: #f4f4fa;
-  --ink-2: #dcdfe7;
-  --mut: #a8acba;
-  --line-soft: rgba(255, 255, 255, .06);
-  --field: rgba(255, 255, 255, .03);
-  --accent-text: var(--accent);
-  --mut2: #8b8f9c;
-  --accent-ink: color-mix(in srgb, var(--accent) 55%, white);
-  color: var(--ink);
-}
-:root[data-theme="light"] .week-plan[data-photo] .next-planned-edit,
-:root[data-theme="light"] .week-plan[data-photo] .next-planned-eyebrow {
-  color: color-mix(in srgb, var(--accent-text) 60%, #fff);
 }
 .week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-oggi.webp'); --foto-y: 22%; }
 .week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-oggi.webp'); }
