@@ -1136,9 +1136,10 @@ public class PlanProposalService {
         /*
           CrossFit, Hyrox e le gare a ostacoli valgono corsa e pesi.
 
-          Sono obiettivi, non discipline: nessun orologio registra un Hyrox, quindi non stanno in
-          user_disciplines e da soli lascerebbero questo insieme vuoto - e con l'insieme vuoto ogni
-          seduta proposta viene scartata. Chi si allena per un Hyrox non si allena per niente: corre
+          Come obiettivi non stanno in user_disciplines, e da soli lascerebbero questo insieme vuoto - e
+          con l'insieme vuoto ogni seduta proposta viene scartata. Dal 03/10 sono anche discipline, e chi
+          le dichiara le ha qui come le altre; l'obiettivo spuntato senza la disciplina vale ancora corsa e
+          pesi. Chi si allena per un Hyrox non si allena per niente: corre
           e alza pesi. "CrossFit: coach deve prendere sia corsa che pesi", e le altre due lo stesso
           quando non c'e' altro a dirlo.
 

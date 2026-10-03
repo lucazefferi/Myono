@@ -404,6 +404,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (18) — Lo sfondo che manca si genera, e la sfumatura è più lunga e curva
 - 2026-10-03 (19) — Titoli bianchi fra le carte della home
 - 2026-10-03 (20) — La foto si allarga a sinistra, e la sfumatura ha più strada
+- 2026-10-03 (21) — Hyrox, OCR e CrossFit sono discipline, e ogni disciplina si sceglie dappertutto
 
 ### Mobile e integrazioni
 
@@ -27142,4 +27143,51 @@ L'ellisse del foglio di stile è la stessa: si allarga con la foto.
 **Il prezzo**: con la foto più larga, `cover` la ingrandisce, e i soggetti escono più grandi. Nei primi piani la
 testa si taglia di più: il muro dell'OCR e il sacco hanno la fascia sul bordo. Le scritte della carta ora stanno sopra
 la parte scura della foto, e si leggono, perché lì la foto è ancora nella sfumatura.
+
+## 2026-10-03 (21) — Hyrox, OCR e CrossFit sono discipline, e ogni disciplina si sceglie dappertutto
+
+Luca, dopo un controllo che mostrava tre elenchi diversi: *«1 aggiungi le discipline 2 rendile tutte discipline 3 ora te
+la carico 4 ti avevo già dato le icone da usare recupera quelle»*.
+
+**Prima** una disciplina si sceglieva da tre elenchi diversi:
+- **obiettivi e gare**: cinque discipline (corsa, palestra, camminata, trekking, nuoto);
+- **agenda**: tre (corsa, camminata, palestra), *«permettere di inserire solo allenamento di corsa camminata e
+  palestra»*;
+- **allenamento a mano**: corsa, camminata, palestra, altro, senza nuoto e trekking anche se dichiarati.
+
+Hyrox, OCR e CrossFit erano solo obiettivi: una gara «OCR Genova» si segnava come corsa, con la foto della corsa, e le
+loro foto non comparivano mai.
+
+**Ora** le discipline sono otto (`SportType.declarable`): corsa, palestra, camminata, trail e trekking, nuoto, **Hyrox,
+OCR, CrossFit**.
+- **Lo stesso elenco dappertutto**: obiettivi e configurazione, agenda (`plannable` = `declarable`), gara, allenamento a
+  mano (più «altro»), le proposte del coach per una seduta singola.
+- **Le sagome**: quelle che Luca aveva dato il 28/09 per gli obiettivi, rinominate `sport-hyrox`, `sport-ocr`,
+  `sport-crossfit`; un disegno solo, che usano l'obiettivo e la disciplina. Nell'agenda l'icona viene dalla disciplina:
+  prima tre casi scritti a mano, e tutto il resto prendeva il manubrio. Nel mese hanno un colore loro (giallo, lime,
+  rosso).
+- **Sulla pagina degli obiettivi** le tre righe di obiettivo accanto alle discipline non ci sono più: ogni disciplina ha
+  la sua riga con le sedute a settimana, e l'obiettivo (il tipo di gara, gli ostacoli e la distanza, il WOD) sta nella
+  sua tendina, come la mezza maratona sotto la corsa (`AthleteGoal.discipline`).
+- **Le foto**: il trekking ha le sue tre (bosco, prato, sentiero, mandate da Luca), a rotazione come la corsa; le sedute
+  e le gare di Hyrox, OCR e CrossFit prendono le loro, che erano pronte e mai collegate.
+- **Allenamento a mano**: il campo della distanza compare anche per trekking e nuoto, che il server già chiedeva per
+  ogni disciplina a distanza. `EveryDisciplineEverywhereTest` tiene insieme i due lati.
+
+**Regole di allenamento scelte da me, da confermare con Davide**:
+- **Cosa chiude cosa**: palestra, Hyrox, OCR e CrossFit si chiudono a vicenda, e tutte chiudono il METCON. Il tracker
+  dell'app registra palestra: senza, una seduta Hyrox fatta col tracker resterebbe saltata ogni settimana.
+- **Le importazioni**: una CrossFit da Strava ora resta CrossFit, invece di diventare palestra. Continua a chiudere la
+  palestra e il METCON del giorno grazie alla regola di sopra. Hyrox e OCR non arrivano mai da un orologio: le scrive
+  l'atleta.
+- **Il peso nella settimana**: Hyrox, OCR e CrossFit pesano come un METCON quando il coach risistema la settimana.
+- **L'energia**: 8,0 MET (circuit training vigoroso, codice 02040), più della palestra (3,5) e poco meno della corsa
+  (8,3).
+
+**Non fatto**:
+- **Le statistiche della palestra** (volumi, carichi delle schede) leggono solo la palestra. Una CrossFit importata
+  non entra nei carichi della scheda, e non ci entrava nemmeno prima, perché una scheda la scrive il tracker.
+- **Nessuna migrazione**: i dati non cambiano. Chi aveva l'obiettivo Hyrox lo ritrova nella tendina di Hyrox; la
+  disciplina la spunta lui. Gli obiettivi Hyrox, OCR e CrossFit valgono ancora corsa e pesi per il coach, quando la
+  disciplina non è dichiarata.
 

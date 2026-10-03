@@ -172,13 +172,19 @@ public record PlannedSessionView(
      * (Luca, 29/09): scura e in bianco e nero, come le altre.
      *
      * @param declared {@code "hyrox"}, {@code "crossfit"} o nulla, e allora quella della palestra
-     * @return {@code "run"}, {@code "swim"}, {@code "walk"}, {@code "gym"}, {@code "hyrox"}, {@code "crossfit"} o {@code null}
+     * @return {@code "run"}, {@code "swim"}, {@code "walk"}, {@code "trek"}, {@code "gym"}, {@code "hyrox"},
+     *         {@code "ocr"}, {@code "crossfit"} o {@code null}
      */
     public String photo(String declared) {
         return switch (sport) {
             case RUNNING -> "run";
             case SWIMMING -> "swim";
             case WALKING -> "walk";
+            // Dal 03/10: il trekking ha le sue tre foto, e Hyrox, OCR e CrossFit, discipline, le loro.
+            case HIKING -> "trek";
+            case HYROX -> "hyrox";
+            case OCR -> "ocr";
+            case CROSSFIT -> "crossfit";
             case STRENGTH, TRAINING -> declared != null ? declared : "gym";
             default -> null;
         };

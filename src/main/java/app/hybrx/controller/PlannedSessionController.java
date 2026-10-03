@@ -298,8 +298,7 @@ public class PlannedSessionController {
         // "today" is not set here: ThemeAdvice puts the athlete's own today on every page, from the
         // one profile read it already makes. Deciding it here as well would be a second answer to
         // "what day is it for this person" for somebody to change independently of the first.
-        // Tre, non sette: si programma quello che poi si puo' seguire fino in fondo - una corsa,
-        // una camminata, una seduta in palestra. Vedi SportType.plannable().
+        // Le discipline che si possono pianificare: dal 03/10 tutte le dichiarabili. Vedi SportType.plannable().
         model.addAttribute("sports", SportType.plannable());
         // Offered as a choice on the form, so a gym session can point at the routine to follow.
         model.addAttribute("plans", plans.all(user.id()));

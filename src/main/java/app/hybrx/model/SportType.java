@@ -32,6 +32,14 @@ public enum SportType {
     HIKING,
     /** Weights, and the gym work that goes with them. */
     STRENGTH,
+    /**
+     * Hyrox, le gare a ostacoli e il CrossFit: discipline vere dal 03/10 (Luca: <i>«rendile tutte discipline»</i>).
+     * Prima erano solo obiettivi, perché nessun orologio registra un Hyrox: e infatti l'import non le produce mai
+     * ({@link #normalize}), le scrive l'atleta - dichiarate, pianificate, segnate a mano, una gara.
+     */
+    HYROX,
+    OCR,
+    CROSSFIT,
     /** Structured training that is none of the above: classes, machines, generic workouts. */
     TRAINING,
     OTHER;
@@ -50,7 +58,7 @@ public enum SportType {
      * sullo storico — restano uguali solo finché nessuno tocca il primo.
      */
     private static final java.util.Set<String> CON_SAGOMA = java.util.Set.of(
-            "running", "cycling", "swimming", "walking", "hiking", "strength");
+            "running", "cycling", "swimming", "walking", "hiking", "strength", "hyrox", "ocr", "crossfit");
 
     /**
      * Se questa disciplina ha una sagoma sua, dato il suffisso già in minuscolo.
@@ -93,7 +101,8 @@ public enum SportType {
     /**
      * The sports an athlete can say they train, on the goals page.
      *
-     * <p>Running, the gym, walking, trail and swimming. It was four for a while: cycling, swimming
+     * <p>Running, the gym, walking, trail, swimming, and since 03/10 Hyrox, OCR and CrossFit (they were goals
+     * before, see {@link #HYROX}). It was four for a while: cycling, swimming
      * and "other training" were cut because nothing downstream could do anything useful with them —
      * asked for in those words, <i>"metti solo (corsa palestra camminata trekking…)"</i>.
      *
@@ -113,7 +122,7 @@ public enum SportType {
      * says "trail running (trekking)" because that is what an athlete calls it.
      */
     public static List<SportType> declarable() {
-        return List.of(RUNNING, STRENGTH, WALKING, HIKING, SWIMMING);
+        return List.of(RUNNING, STRENGTH, WALKING, HIKING, SWIMMING, HYROX, OCR, CROSSFIT);
     }
 
     /**
@@ -171,32 +180,14 @@ public enum SportType {
     }
 
     /**
-     * Which goals open under this sport on the goals page, or null when it has none of its own.
+     * The sports a session can be written down as: the same as what an athlete can say they train.
      *
-     * <p>The page folds every goal into the discipline it belongs to, so a discipline has to know
-     * which group is its own. Walking and trail have none: there is nothing to be training *for*
-     * there beyond doing it, and an empty fold under a checkbox is a promise of something that is
-     * not inside.
-     */
-    public AthleteGoal.Category goalCategory() {
-        return switch (this) {
-            case RUNNING -> AthleteGoal.Category.RUNNING;
-            case STRENGTH -> AthleteGoal.Category.GYM;
-            default -> null;
-        };
-    }
-
-    /**
-     * The sports a session can be written down as, which is a shorter list than what an athlete can
-     * say they train.
-     *
-     * <p>Three: running, walking, and the gym. Asked for directly — "permettere di inserire solo
-     * allenamento di corsa camminata e palestra" — and the reason it is not the same list as
-     * {@link #selectable()} is worth keeping straight. That one answers "what do you train", which
-     * is a declaration and may name a bike or a pool. This one answers "what are you going to do on
-     * Thursday", and every one of these three is something the application can then follow all the
-     * way through: a schedule to load, a distance to compare, an imported activity to close the day
-     * with. A planned swim is a row nothing ever closes.
+     * <p>Dal 03/10 tutte le dichiarabili (Luca: <i>«rendile tutte discipline»</i>, dopo un controllo che
+     * mostrava tre elenchi diversi fra obiettivi, agenda e allenamento a mano). Prima erano tre - corsa,
+     * camminata, palestra, <i>«permettere di inserire solo allenamento di corsa camminata e palestra»</i> -
+     * con la ragione che una seduta di nuoto pianificata era una riga che niente chiudeva. Oggi la chiude
+     * una nuotata importata o segnata a mano, e Hyrox, OCR e CrossFit li chiude anche la palestra
+     * ({@link #closes()}).
      *
      * <p>It bounds the form and the value it accepts, not what is already stored: a session planned
      * as a ride before this list existed still renders, still moves and still deletes. Nor does it
@@ -204,7 +195,7 @@ public enum SportType {
      * a different question with a different right answer.
      */
     public static List<SportType> plannable() {
-        return List.of(RUNNING, WALKING, STRENGTH);
+        return declarable();
     }
 
     /**
@@ -219,10 +210,28 @@ public enum SportType {
      *
      * <p>One direction only. A generic workout does not close a planned strength session: an hour of
      * HIIT is not the squat day, and a plan the athlete lifts from should not read as done.
+     *
+     * <p><b>Palestra, Hyrox, OCR e CrossFit si chiudono a vicenda</b> (03/10), e chiudono tutte il METCON. Il
+     * tracker dell'app registra STRENGTH: senza, una seduta di Hyrox fatta col tracker resterebbe saltata ogni
+     * settimana. E un orologio impostato su «CrossFit» ora registra CROSSFIT ({@link #normalize}), che deve
+     * continuare a chiudere la palestra e il METCON come faceva quando arrivava come STRENGTH. Da confermare con
+     * Davide.
      */
     public List<SportType> closes() {
-        return this == STRENGTH ? List.of(STRENGTH, TRAINING) : List.of(this);
+        if (!GYM_FAMILY.contains(this)) {
+            return List.of(this);
+        }
+        List<SportType> closes = new java.util.ArrayList<>(List.of(this));
+        for (SportType other : List.of(STRENGTH, TRAINING, HYROX, OCR, CROSSFIT)) {
+            if (other != this) {
+                closes.add(other);
+            }
+        }
+        return List.copyOf(closes);
     }
+
+    /** La palestra e le tre discipline a stazioni, che si chiudono a vicenda ({@link #closes()}). */
+    private static final java.util.Set<SportType> GYM_FAMILY = java.util.EnumSet.of(STRENGTH, HYROX, OCR, CROSSFIT);
 
     /** Whether a workout of this discipline closes a session planned as {@code planned}. */
     public boolean closes(SportType planned) {
@@ -256,8 +265,13 @@ public enum SportType {
             return OTHER;
         }
         String token = raw.toUpperCase(Locale.ROOT).replaceAll("[^A-Z]", "");
+        // Le tre discipline che nessun orologio conosce per nome si riconoscono per nome esatto: è come le scrive
+        // l'app stessa. Strava manda «Crossfit», che dal 03/10 resta CrossFit invece di diventare palestra.
+        if (token.equals("HYROX") || token.equals("OCR") || token.equals("CROSSFIT")) {
+            return valueOf(token);
+        }
 
-        if (token.contains("WEIGHT") || token.contains("STRENGTH") || token.contains("CROSSFIT")) {
+        if (token.contains("WEIGHT") || token.contains("STRENGTH")) {
             return STRENGTH;
         }
         if (token.contains("RUN")) {

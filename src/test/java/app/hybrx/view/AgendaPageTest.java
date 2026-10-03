@@ -143,26 +143,24 @@ class AgendaPageTest {
     /**
      * Only three disciplines can be written down, and one that is already stored survives an edit.
      *
-     * <p>"Permettere di inserire solo allenamento di corsa camminata e palestra" — the three the
-     * application can follow all the way through, with a schedule to load, a distance to compare and
-     * an imported activity to close the day with. The dropdown offering three is not the control:
-     * the server accepts three too, or changing the posted value would plan a swim.
+     * <p>Dal 03/10 si pianifica ogni disciplina dichiarabile (Luca: <i>«rendile tutte discipline»</i>); erano tre,
+     * <i>«permettere di inserire solo allenamento di corsa camminata e palestra»</i>. The dropdown is not the control:
+     * the server accepts the same list, or changing the posted value would plan something else.
      *
      * <p>The exception is a session that already carries something else — planned before the list
      * narrowed, or accepted from a coach's week, which is held to the athlete's declared disciplines
      * instead. Moving one of those to another day must not silently turn it into a run.
      */
     @Test
-    @DisplayName("three disciplines to choose from, and an older one is not rewritten")
-    void onlyThreeCanBePlanned() throws IOException {
-        assertThat(read(Path.of("src/main/java/app/hybrx/model/SportType.java")))
-                .contains("return List.of(RUNNING, WALKING, STRENGTH);");
+    @DisplayName("the declarable disciplines to choose from, and an older one is not rewritten")
+    void theDeclarableCanBePlanned() throws IOException {
+        assertThat(app.hybrx.model.SportType.plannable()).isEqualTo(app.hybrx.model.SportType.declarable());
         assertThat(read(Path.of(
                 "src/main/java/app/hybrx/controller/PlannedSessionController.java")))
-                .as("the form offers those three")
+                .as("the form offers that list")
                 .contains("SportType.plannable()");
         assertThat(read(SERVICE))
-                .as("and the server accepts those three, plus whatever the session already was")
+                .as("and the server accepts that list, plus whatever the session already was")
                 .contains("if (!SportType.plannable().contains(sport) && sport != alreadyStored) {")
                 .contains("parse(userId, form, found.get().getSport())");
         assertThat(read(ACTIONS))

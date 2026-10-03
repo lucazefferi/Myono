@@ -1188,7 +1188,8 @@ informativo senza vendor lock-in.
 > Ripetute») e «Dettagli» con la freccia, che apre la piega con i pezzi previsti e «Modifica, elimina o sposta
 > attività»; niente barre né bordi di colore. Ha la foto della disciplina a destra, nera che sfuma nel colore della
 > carta e sempre scura, anche nel tema chiaro: corsa e nuoto; le foto di Hyrox e CrossFit sono pronte ma non
-> ancora collegate, in attesa della logica che le sceglie (`docs/DECISIONI.md`, 2026-09-29 (2)).
+> ancora collegate, in attesa della logica che le sceglie (`docs/DECISIONI.md`, 2026-09-29 (2)). **[v4.83]** Collegate
+> dal 03/10: Hyrox, OCR e CrossFit sono discipline, e le loro sedute hanno le loro foto, come il trekking.
 > **[v4.69] (2026-10-02)** **Una seduta del giorno già fatta lo dice**: l'occhiello è «Fatta» al posto di «In programma»,
 > occhiello e bordo sono nel colore del dettaglio, e la freccia è un disco pieno con la spunta, che apre la piega come
 > lei (`docs/DECISIONI.md`, 2026-10-02 (6)).
@@ -1321,7 +1322,7 @@ informativo senza vendor lock-in.
 
 ### RF-18 — Discipline e obiettivi
 
-- «Cosa alleni?»: sette discipline dichiarabili, ognuna con le sedute a settimana e — dove un totale
+- «Cosa alleni?»: otto discipline dichiarabili (sette fino al 03/10, [v4.83]), ognuna con le sedute a settimana e — dove un totale
   settimanale significa qualcosa — i chilometri.
 - Gli obiettivi stanno sotto la disciplina a cui appartengono; il peso è una scheda a sé, perché non
   è una disciplina.
@@ -1332,6 +1333,13 @@ informativo senza vendor lock-in.
   > Un km sbagliato apre «Cosa alleni?», dove sta il campo.
   > **[v4.33] (2026-09-26)** La testata esce dalla carta (la schermata 18 del mock), con una riga vera:
   > «Per cosa ti alleni: il coach li legge sempre.» L'ordine e le pieghe restano quelli chiesti da Davide.
+  > **[v4.83] (2026-10-03)** Sostituisce «sette discipline dichiarabili»: sono otto - corsa, palestra, camminata,
+  > trail e trekking, nuoto, **Hyrox, gare a ostacoli (OCR), CrossFit**. Le ultime tre erano righe di obiettivo
+  > accanto alle discipline; ora sono discipline con le sedute a settimana, e il loro obiettivo (il tipo di gara, gli
+  > ostacoli e la distanza, il WOD) sta nella loro tendina. Lo stesso elenco, con le stesse sagome, si sceglie
+  > nell'agenda (prima solo corsa, camminata e palestra), nella gara e nell'allenamento a mano (prima mancavano nuoto e
+  > trekking). Le carte delle sedute e delle gare di trekking, Hyrox, OCR e CrossFit hanno le loro foto
+  > (`docs/DECISIONI.md`, 2026-10-03 (21)).
 
 ### RF-19 — Sincronizzazioni
 

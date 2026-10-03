@@ -246,6 +246,10 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
             case RUNNING -> "run";
             case SWIMMING -> "swim";
             case WALKING -> "walk";
+            case HIKING -> "trek";
+            case HYROX -> "hyrox";
+            case OCR -> "ocr";
+            case CROSSFIT -> "crossfit";
             default -> null;
         };
     }
