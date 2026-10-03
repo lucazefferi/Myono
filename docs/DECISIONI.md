@@ -392,6 +392,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (3) — Il parere del cibo sparisce appena si registra un pasto
 - 2026-10-03 (4) — Le feste restano in CSS: niente Lottie
 - 2026-10-03 (5) — «Due carote» non si registrava: una stima senza descrizione spezzava il controllo
+- 2026-10-03 (6) — La foto della corsa nuova, con il corridore più a destra
 
 ### Mobile e integrazioni
 
@@ -26250,4 +26251,17 @@ intorno al JSON. Quella stima vuota andava **prima** al controllo della descrizi
 collegato, e la riga che lo direbbe è quella subito prima nel log di Railway, «Meal estimate reply was not usable
 JSON: …». Se era testo intorno al JSON, adesso si registra; se era `{"description":null}`, adesso dice «non riesco a
 leggerlo», e serve guardare il prompt.
+
+## 2026-10-03 (6) — La foto della corsa nuova, con il corridore più a destra
+
+Luca, con una foto nuova sulla pista: *«Sostituisci l'immagine della corsa con questa senza ragazza e sposta soggetto
+leggermente a dx»*. La foto delle carte della corsa (la seduta e, dal 03/10, la gara) è quella. Ha lo stesso
+trattamento della precedente: bianco e nero, scurita, il lato sinistro che sfuma nel nero, 480×282, 6 KB. Il
+corridore sta intero, al 70% della larghezza invece che al 65%, e l'inquadratura verticale scende (`--foto-y` 8%
+invece di 22%), così la testa non si taglia nella carta di una seduta. Vista a 360 e 390, nella carta della seduta
+e in quella della gara.
+
+**Un nome nuovo**, `corsa-oggi-pista.webp`, e il vecchio tolto. Le immagini si tengono in cache un anno senza
+l'impronta nel nome (`src/main/resources/static/CLAUDE.md`): con lo stesso nome i telefoni avrebbero tenuto la foto
+di prima.
 

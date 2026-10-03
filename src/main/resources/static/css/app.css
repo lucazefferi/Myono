@@ -17140,7 +17140,7 @@ label.error-page-menu {
 :root[data-theme="light"] .week-plan[data-photo] .next-planned-eyebrow {
   color: color-mix(in srgb, var(--accent-text) 60%, #fff);
 }
-.week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-oggi.webp'); --foto-y: 22%; }
+.week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-oggi-pista.webp'); --foto-y: 8%; }
 .week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-oggi.webp'); }
 .week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-oggi.webp'); --foto-y: 6%; }
 .week-plan[data-photo="gym"]::before { background-image: url('/img/home/schede-palestra.webp'); }
