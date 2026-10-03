@@ -396,6 +396,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (7) — Tre foto della corsa, una a caso per pagina
 - 2026-10-03 (8) — Le foto delle carte inquadrate per la parte destra, con una skill per le prossime
 - 2026-10-03 (9) — Tre foto per l'OCR, pronte ma non ancora collegate
+- 2026-10-03 (10) — La foto entra nella carta con un'ellisse, e Hyrox ha tre foto
 
 ### Mobile e integrazioni
 
@@ -26335,4 +26336,24 @@ una gara. Collegarle è una decisione a parte. Viste in tutte e due le carte, a 
 è verticale, e la parte della foto che si vede nella carta è stretta. Al 72% il corridore stava attaccato al bordo
 sinistro della foto, quasi nel velo. Ora sta all'80%, al centro di quello che si vede, e cambia nome
 (`corsa-porto-centro`). A 360 il braccio sfiora la freccia: è il prezzo di questa foto. Le altre foto restano al 72%.
+
+## 2026-10-03 (10) — La foto entra nella carta con un'ellisse, e Hyrox ha tre foto
+
+Luca: *«Sfumatura meno netta e radiale tra foto e card»*.
+
+**Prima** la foto sfumava con due gradienti dritti, uno da sinistra e uno dal basso. Si vedevano due difetti:
+- dove lo scatto finiva prima del bordo, come nel porto, restava una riga verticale;
+- nella carta della gara, alta 125, la foto finiva con un taglio dritto in basso.
+
+**Ora** la maschera di `.week-plan[data-photo]::before` è un'ellisse unica:
+- parte dall'angolo in alto a destra;
+- scende a zero sul bordo sinistro e sul fondo, a sette passi.
+
+Anche la sfumatura dentro l'immagine, quella dello script `foto-carta`, è lunga almeno il 18% della larghezza: prima
+era il 12%. Le foto con il bordo prima del 30% non cambiano. Il porto è rifatto con la sfumatura nuova; il nome resta,
+perché non è ancora andato in produzione.
+
+**Hyrox ha tre foto**, come la corsa e l'OCR: la prima di prima, `hyrox-remo` (il vogatore) e `hyrox-palla` (il tiro
+della palla), e `PhotoDeck` lo sa. Restano pronte e non collegate, come l'OCR. Nella palla il viso sta più a sinistra
+del soggetto, dentro la sfumatura: il soggetto è viso e palla insieme, e la palla deve restare prima della freccia.
 

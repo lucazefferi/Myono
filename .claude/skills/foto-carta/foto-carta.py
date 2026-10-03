@@ -13,7 +13,7 @@ alto, quella della gara l'87%. Quindi:
   - la cima della testa al 12% dell'altezza, e i fianchi al 58%: dalla testa ai fianchi nella carta bassa;
   - mai una striscia vuota a destra: se la foto non arriva al bordo si ingrandisce, il soggetto non si sposta;
   - bianco e nero, contrasto 1,15, luminosita' 0,62, il lato sinistro che sfuma nel nero dal 30% al 60%, o dal bordo
-    dello scatto se finisce prima (fino al 70%: il taglio fra foto e nero non deve vedersi);
+    dello scatto se finisce prima, lunga almeno il 18% (fino all'80%: il taglio fra foto e nero non deve vedersi);
   - 480 x 282, WebP qualita' 72: pochi KB.
 """
 import os
@@ -44,10 +44,11 @@ def make(path, head, feet, cx, name):
     g = ImageOps.grayscale(crop.resize((OUT_W, OUT_H), Image.LANCZOS))
     g = ImageEnhance.Brightness(ImageEnhance.Contrast(g).enhance(1.15)).enhance(0.62)
     # La sfumatura parte dal bordo vero della foto, se lo scatto finisce prima del 30%: altrimenti il taglio fra la foto
-    # e il nero si vede. E finisce entro il 70%, prima del soggetto.
+    # e il nero si vede. Ed e' lunga almeno il 18% della larghezza: con il 12% il porto, uno scatto verticale che comincia
+    # al 61%, aveva ancora la sua riga (03/10). Finisce entro l'80%.
     edge = max(0.0, -box[0] / w)
     start = max(0.30, edge)
-    end = min(0.70, max(0.60, edge + 0.12))
+    end = min(0.80, max(0.60, edge + 0.18))
     fade = Image.new('L', (OUT_W, 1))
     for x in range(OUT_W):
         t = (x / OUT_W - start) / (end - start)

@@ -17099,7 +17099,11 @@ label.error-page-menu {
    `min(100%, 170px)`: chiusa la carta e' alta 91 e la foto 89, aperta la foto saliva a 170 e «cover» la ingrandiva e la
    spostava. Ora 89 sempre (misurato a 360 e 390), e l'inquadratura di ogni foto (--foto-y, la sua altezza nel ritaglio) scende
    di 7 punti - senza scendere oltre la cima della foto: dove era gia' in cima (la camminata) resta in cima, invece di lasciare
-   una striscia vuota sopra. */
+   una striscia vuota sopra.
+   LA SFUMATURA E' UN'ELLISSE (Luca, 03/10: «Sfumatura meno netta e radiale tra foto e card»): erano due sfumature dritte,
+   una da sinistra e una dal basso, e dove la foto finiva prima del bordo si vedeva una riga verticale. L'ellisse parte
+   dall'angolo in alto a destra e scende a zero sul bordo sinistro e sotto, con piu' passi, cosi' non c'e' un punto dove
+   la foto si stacca. */
 .week-plan[data-photo]::before {
   content: "";
   position: absolute;
@@ -17112,13 +17116,9 @@ label.error-page-menu {
   background: center right / cover no-repeat;
   background-position: right min(calc(var(--foto-y, 50%) + 7px), 0px);
   -webkit-mask-image:
-    linear-gradient(to right, transparent 0, rgba(0,0,0,.04) 8%, rgba(0,0,0,.12) 20%, rgba(0,0,0,.26) 33%, rgba(0,0,0,.45) 47%, rgba(0,0,0,.66) 61%, rgba(0,0,0,.86) 77%, #000 92%),
-    linear-gradient(to bottom, #000 65%, transparent);
-  -webkit-mask-composite: source-in;
+    radial-gradient(ellipse 100% 95% at 100% 20%, #000 22%, rgba(0,0,0,.88) 36%, rgba(0,0,0,.66) 50%, rgba(0,0,0,.4) 64%, rgba(0,0,0,.17) 79%, rgba(0,0,0,.04) 91%, transparent 100%);
   mask-image:
-    linear-gradient(to right, transparent 0, rgba(0,0,0,.04) 8%, rgba(0,0,0,.12) 20%, rgba(0,0,0,.26) 33%, rgba(0,0,0,.45) 47%, rgba(0,0,0,.66) 61%, rgba(0,0,0,.86) 77%, #000 92%),
-    linear-gradient(to bottom, #000 65%, transparent);
-  mask-composite: intersect;
+    radial-gradient(ellipse 100% 95% at 100% 20%, #000 22%, rgba(0,0,0,.88) 36%, rgba(0,0,0,.66) 50%, rgba(0,0,0,.4) 64%, rgba(0,0,0,.17) 79%, rgba(0,0,0,.04) 91%, transparent 100%);
   pointer-events: none;
 }
 /* Nel tema chiaro la carta con la foto resta SCURA (Luca: «deve essere sempre scura»): un nero che sfuma nel bianco e'
@@ -17148,6 +17148,10 @@ label.error-page-menu {
 .week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-oggi.webp'); --foto-y: 6%; }
 .week-plan[data-photo="gym"]::before { background-image: url('/img/home/schede-palestra.webp'); }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-oggi.webp'); }
+/* Hyrox, tre foto come la corsa (Luca, 03/10): il vogatore e la palla. Pronte, come la prima: nessuna carta porta ancora
+   data-photo="hyrox". */
+.week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo.webp'); --foto-y: 8%; }
+.week-plan[data-photo="hyrox"][data-variant="3"]::before { background-image: url('/img/home/hyrox-palla.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-oggi.webp'); }
 /* L'OCR, tre foto come la corsa (Luca, 03/10). Pronte come Hyrox e CrossFit: nessuna carta porta ancora data-photo="ocr". */
 .week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-muro.webp'); --foto-y: 8%; }

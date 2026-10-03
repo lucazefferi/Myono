@@ -37,6 +37,11 @@ class TheRunPhotoChangesTest {
                 ocr.add(deck.next("ocr"));
             }
             assertThat(ocr).as("l'OCR ha tre foto anche lui (03/10)").containsExactlyInAnyOrder(null, "2", "3");
+            List<String> hyrox = new ArrayList<>();
+            for (int i = 0; i < 3; i++) {
+                hyrox.add(deck.next("hyrox"));
+            }
+            assertThat(hyrox).as("e Hyrox (03/10)").containsExactlyInAnyOrder(null, "2", "3");
             assertThat(deck.next("swim")).isNull();
             assertThat(deck.next(null)).isNull();
         }
@@ -57,10 +62,12 @@ class TheRunPhotoChangesTest {
                 ".week-plan[data-photo=\"run\"][data-variant=\"3\"]::before { background-image: url('/img/home/corsa-sole.webp');",
                 ".week-plan[data-photo=\"ocr\"]::before { background-image: url('/img/home/ocr-muro.webp');",
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"2\"]::before { background-image: url('/img/home/ocr-sacco.webp');",
-                ".week-plan[data-photo=\"ocr\"][data-variant=\"3\"]::before { background-image: url('/img/home/ocr-scala.webp');")) {
+                ".week-plan[data-photo=\"ocr\"][data-variant=\"3\"]::before { background-image: url('/img/home/ocr-scala.webp');",
+                ".week-plan[data-photo=\"hyrox\"][data-variant=\"2\"]::before { background-image: url('/img/home/hyrox-remo.webp');",
+                ".week-plan[data-photo=\"hyrox\"][data-variant=\"3\"]::before { background-image: url('/img/home/hyrox-palla.webp');")) {
             assertThat(css).contains(rule);
         }
-        for (String file : List.of("corsa-pista", "corsa-porto-centro", "corsa-sole", "ocr-muro", "ocr-sacco", "ocr-scala")) {
+        for (String file : List.of("corsa-pista", "corsa-porto-centro", "corsa-sole", "ocr-muro", "ocr-sacco", "ocr-scala", "hyrox-remo", "hyrox-palla")) {
             Path path = Path.of("src/main/resources/static/img/home/" + file + ".webp");
             assertThat(path).exists();
             assertThat(Files.size(path)).isLessThan(60_000);
