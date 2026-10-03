@@ -19,6 +19,26 @@ profondità.
 
 ## Stato
 
+**Giro 11 (03-04/10): lo scan completo dopo i piani e la chat unica.** Chiesto da Luca: *«fai uno scan completo per
+trovare errori o bug / problemi di sicurezza / problemi di costi / gdpr»*. Sei aree in parallelo (superficie e accessi;
+modello, tetti e costi; dati e GDPR; database e difetti del codice nuovo; configurazione, accesso, mobile e
+dipendenze; codice morto), ognuna in una copia isolata di `56eb1dd` — `main` e la produzione, 76 commit dal giro 10.
+Ogni voce rivista da me prima di entrare qui: le 21 sonde su PostgreSQL vero degli agenti rilanciate (verdi = il
+difetto c'è), le 202 IT di `main` e la suite veloce intera rifatte sul banco, il codice riletto riga per riga dove la
+prova era su un'istanza locale. Railway e GitHub in sola lettura, solo nomi di variabili. **Voci nuove: 32, da S-271 a
+S-302 — 0 CRITICHE, 1 ALTA (S-271, il doppio tocco su «Crea il piano» che raddoppia le sedute), 9 MEDIE, 15 BASSE, 7
+di codice morto.** S-246 sale a MEDIO (gli orari di lavoro vanno al fornitore dal 03/10); S-251 si aggrava (i
+risultati degli strumenti senza tetto, il fusibile che scatta da solo a 28-29 atlete); S-002 ha due casi veri in un
+giorno (`c61c4070` e `56eb1dd` pubblicati con la CI rossa, il secondo con V132); S-247 ha la prova spenta (S-272).
+Ancora vere e uguali: S-249, S-252…S-256, S-266. Riverificate e reggono: S-202, S-238, S-242, S-248 (`VERIFICATO (giro
+11)`). **Le notizie buone**: nessun accesso ai dati di un'altra atleta in 118 richieste su ogni rotta con un id, sui
+piani, sulle note e sugli strumenti del coach; un solo 5xx (S-284) in 6.600 richieste storte su 170 rotte; tutti i
+`POST` senza gettone rifiutati; nessun nome, email o data di nascita nei ~160 prompt catturati; nessuna chiamata al
+modello nel codice nuovo dei piani, delle abitudini e dei sei mesi; V126-V132 in avanti su tabelle popolate; la
+cancellazione e l'export che coprono le tabelle nuove; 0 risposte 5xx in produzione nella settimana. **Il giro 11 non
+chiude lo scan**: ha trovato un'ALTA e nove MEDIE. Le prime da fare sono S-272 (`main` rossa, e il deploy senza la CI)
+e S-271, che sono già in produzione.
+
 **Giro 10 (02-03/10): l'analisi di sicurezza generale dopo il ridisegno.** Chiesto da Luca: *«fai un'analisi di
 sicurezza generale»*. Sei aree in parallelo (superficie e accessi, autenticazione e configurazione, modello e costi,
 dati e GDPR, produzione e Railway e mobile, codice morto) sulla copia `e6235de` - `main` più il taglio 10 - con 285
@@ -182,6 +202,28 @@ ora, in linea con S-008); l'uscita con le richieste; la RAM dell'app oltre 1,5 G
 Luca, non letto) è l'unico tetto. I log non si pagano a parte; la build nemmeno. Fuori da Railway: i minuti
 di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 
+## Railway in numeri, giro 11 (7 giorni, fino al 03/10/2026 23:00 UTC)
+
+| Cosa | Valore |
+|---|---|
+| Atleti attivi | **6** distinti con un accesso nella settimana; 145 accessi riusciti (log `SECURITY`) |
+| Richieste HTTP | **7.167** — 2xx 5.728 · 3xx 1.081 · 4xx 358 · **5xx 0 (0%)** |
+| Dei 4xx | 155 `499` (il client chiude mentre il modello scrive), 176 `404` (14 su CSS/JS con l'impronta di un rilascio passato, tutti di un crawler, `ClaudeBot`, non di un'atleta; i soliti `/profile/photo` e `/.well-known/assetlinks.json`), 26 `403` (i 22 CSRF del 30/09 e un `POST /login` del 03/10), 1 `400` |
+| App: memoria media / massima / limite | **0,54 GB / 1,98 GB / 3 GB** |
+| App: CPU media / massima / limite | 0,0095 / 1,14 / 5 vCPU |
+| App: rete in uscita / entrata | ~0,20 GB / ~0,03 GB a settimana |
+| Postgres: disco / volume | **0,138 GB / 0,5 GB** (fermo dal giro 10) |
+| Postgres: memoria media / max / limite | 0,084 / 0,135 / 8 GB; CPU media 0,001 vCPU |
+| Postgres: rete | proxy TCP pubblico ancora attivo (S-003); immagine `timescale-postgis-ssl:pg16-ts2.13` (S-010) |
+| Deploy in produzione | `96742d3e` = `56eb1dd`, `SUCCESS` alle 22:52:27 del 03/10 **con la CI rossa** (S-272); V132 applicata alle 22:52:15 in 0,099 s; `source.checkSuites: false` (S-002) |
+| Variabili del servizio `Hybrx` | 19 nomi, nessun valore letto; nuove dal giro 10: nessuna; non c'è più `JAVA_TOOL_OPTIONS` |
+| Errori nei log dal 02/10 20:00 | `JAVA_TOOL_OPTIONS` fino al deploy delle 13:03 del 03/10, poi più niente (S-242 regge); 7 `NullPointerException` della stima di un pasto fra le 13:47 e le 13:51 del 03/10, corrette da `e079464` alle 13:58; una sincronizzazione Strava (S-240) |
+| Domande in chat | 73 nella settimana; prompt in produzione: *rules and tone* 25.296-26.347 caratteri, dati dell'atleta 4.018-14.685, storia fino a 12.125 (20 messaggi, S-275) |
+| Richieste lente (> 2 s) | 57 `comment/load`, 33 `comment/last_session`, 25 `chat/messages`, 8 `comment/nutrition`, 5 `comment/plans` dal 02/10 20:00: tutte del modello |
+
+I costi del server non cambiano rispetto al giro 10 (stessa memoria, stessa CPU, stesso disco): la tabella del giro 10
+resta valida.
+
 ## Registro
 
 <!-- Le voci sono in ordine di id, non di gravità. Quante sono aperte, per gravità, e quali sono
@@ -292,6 +334,10 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
   Dependabot); in `OPERAZIONI.md` §6.4 la procedura «minuti finiti → spegnere Wait for CI» scritta prima
   che serva.
 - **Sforzo**: S.
+- **Giro 11 (03-04/10)**: `source.checkSuites: false` riletto da Railway. Due casi veri in un giorno: `c61c4070`
+  (CI rossa, run 1597) e `56eb1dd` (CI rossa, run 1608) pubblicati. Il secondo porta V132, una migrazione che non si
+  annulla: deploy `96742d3e` `SUCCESS` alle 22:52:27, V132 applicata alle 22:52:15, la CI finita rossa alle 22:53:47
+  senza che le prove d'integrazione partissero (S-272). Con «Wait for CI» acceso il deploy si sarebbe fermato.
 
 ### S-003 — PostgreSQL è raggiungibile da Internet
 **MEDIO · VERIFICATO (Railway: TCP proxy) · NON RISOLTO — rimandato per decisione (23/09, *«per ora lascio porta aperta»*; confermato il 24/09, *«proxy per ora lascio aperto»*): `DB_URL` usa l'indirizzo interno (verificato da Luca), quindi togliere il proxy non rompe niente; perché, come e cosa succede se non si fa in `docs/lavoro/DA-FARE.md` §13.9**
@@ -3328,7 +3374,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   di un atleta.
 
 ### S-202 — La pagina di accesso e quella di registrazione aprono una sessione per ogni visita
-**BASSO · RIAPERTA (giro 10, 03/10: `HEAD /login`, `HEAD /register`, `/login/throttled` e `/error/403|404|500` aprono una sessione per richiesta, senza limite; verificato sull'istanza locale) · era: VERIFICATO (giro 5, 24/09: mille GET a /login, +1002 sessioni e +2,5 MB) · corretta (24/09: le visite senza sessione a /login e /register si contano per rete, oltre 30 al minuto un 429 prima del modulo e senza sessione; il token CSRF resta in sessione per decisione di Luca. ThePublicFormsDoNotOpenASessionPerVisitTest, rossa senza il limite. DECISIONI (41)) · CORRETTO (lotto 5 del giro 10, 03/10: il gettone CSRF apre una sessione solo nella visita contata da LoginThrottleFilter (FormTokens, stesso predicato); HEAD /login e /register, /login/throttled, /error/** e le risorse mancanti a zero sessioni. ASessionOpensOnlyWhereItIsCountedIT, ThePublicFormsDoNotOpenASessionPerVisitTest. DECISIONI 2026-10-03 (8))**
+**BASSO · RIAPERTA (giro 10, 03/10: `HEAD /login`, `HEAD /register`, `/login/throttled` e `/error/403|404|500` aprono una sessione per richiesta, senza limite; verificato sull'istanza locale) · era: VERIFICATO (giro 5, 24/09: mille GET a /login, +1002 sessioni e +2,5 MB) · corretta (24/09: le visite senza sessione a /login e /register si contano per rete, oltre 30 al minuto un 429 prima del modulo e senza sessione; il token CSRF resta in sessione per decisione di Luca. ThePublicFormsDoNotOpenASessionPerVisitTest, rossa senza il limite. DECISIONI (41)) · CORRETTO (lotto 5 del giro 10, 03/10: il gettone CSRF apre una sessione solo nella visita contata da LoginThrottleFilter (FormTokens, stesso predicato); HEAD /login e /register, /login/throttled, /error/** e le risorse mancanti a zero sessioni. ASessionOpensOnlyWhereItIsCountedIT, ThePublicFormsDoNotOpenASessionPerVisitTest. DECISIONI 2026-10-03 (8)) · VERIFICATO (giro 11, 04/10: matrice di 28 richieste su un'istanza prod locale, ASessionOpensOnlyWhereItIsCountedIT 4/4)**
 
 - **Dove**: il token CSRF dei due moduli vive in sessione; le sessioni di Tomcat non hanno un tetto.
 - **Scenario**: dimensione fissa (circa 2,5 KB, trenta minuti), cinquanta volte meno di S-192: per un
@@ -3798,7 +3844,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   del prodotto: la cifra la decide Luca, con Davide se serve.
 
 ### S-238 — Un POST senza cookie apre una sessione, e da un altro sito può chiudere quella dell'atleta
-**BASSO · VERIFICATO (giro 10, 03/10: in Chromium con due origini, due volte da due revisori: il `POST` da un altro sito sostituisce il `JSESSIONID` e chi non ha «Mantieni l'accesso» esce; 5000 `POST` senza cookie, 5663 sessioni, 3,4 MB di heap, ~0,7 KB a sessione) · prima PLAUSIBILE (27/09, critica del server al piano del taglio 10, E5: la prima metà verificata sul banco - `POST /qualunque` senza cookie risponde con `Set-Cookie: JSESSIONID=…` nuovo; la seconda metà, la sessione dell'atleta chiusa da un altro sito, da verificare in un browser) · CORRETTO (lotto 5 del giro 10, 03/10: un POST rifiutato senza cookie non apre sessione (FormTokens, e StaleVisit che cancella il cookie morto senza aprirne una); un modulo da un altro sito (Sec-Fetch-Site, o Origin) riceve il 403 senza Set-Cookie e l'atleta resta dentro, visto in Chromium prima e dopo. ASessionOpensOnlyWhereItIsCountedIT, AStaleVisitAnswersByItsRulesTest. DECISIONI 2026-10-03 (8))**
+**BASSO · VERIFICATO (giro 10, 03/10: in Chromium con due origini, due volte da due revisori: il `POST` da un altro sito sostituisce il `JSESSIONID` e chi non ha «Mantieni l'accesso» esce; 5000 `POST` senza cookie, 5663 sessioni, 3,4 MB di heap, ~0,7 KB a sessione) · prima PLAUSIBILE (27/09, critica del server al piano del taglio 10, E5: la prima metà verificata sul banco - `POST /qualunque` senza cookie risponde con `Set-Cookie: JSESSIONID=…` nuovo; la seconda metà, la sessione dell'atleta chiusa da un altro sito, da verificare in un browser) · CORRETTO (lotto 5 del giro 10, 03/10: un POST rifiutato senza cookie non apre sessione (FormTokens, e StaleVisit che cancella il cookie morto senza aprirne una); un modulo da un altro sito (Sec-Fetch-Site, o Origin) riceve il 403 senza Set-Cookie e l'atleta resta dentro, visto in Chromium prima e dopo. ASessionOpensOnlyWhereItIsCountedIT, AStaleVisitAnswersByItsRulesTest. DECISIONI 2026-10-03 (8)) · VERIFICATO (giro 11, 04/10: un POST da un altro sito riceve 403 senza Set-Cookie, WebSecurityIT 21/21)**
 
 - **Dove**: `HttpSessionCsrfTokenRepository.saveToken` fa `getSession()` sul gettone appena generato, e
   la strategia della sessione non valida (`StaleVisit`, dal taglio 10; prima `invalidSessionUrl`) ne apre
@@ -3892,7 +3938,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S.
 
 ### S-242 — Ogni avvio scrive una riga `ERROR` (`Picked up JAVA_TOOL_OPTIONS`): il pannello degli errori di Railway è solo rumore
-**BASSO · VERIFICATO (giro 10, 03/10: log di produzione, 81 avvii in 7 giorni) · CORRETTO (lotto 3 del giro 10, 03/10: le sei opzioni della JVM nell'ENTRYPOINT, identiche, al posto di JAVA_TOOL_OPTIONS; TheJvmOptionsAreOnTheCommandLineTest, rossa sul Dockerfile di prima. Al primo deploy si guarda la riga d'avvio. DECISIONI 2026-10-03 (6))**
+**BASSO · VERIFICATO (giro 10, 03/10: log di produzione, 81 avvii in 7 giorni) · CORRETTO (lotto 3 del giro 10, 03/10: le sei opzioni della JVM nell'ENTRYPOINT, identiche, al posto di JAVA_TOOL_OPTIONS; TheJvmOptionsAreOnTheCommandLineTest, rossa sul Dockerfile di prima. Al primo deploy si guarda la riga d'avvio. DECISIONI 2026-10-03 (6)) · VERIFICATO (giro 11, 04/10: nessuna riga «Picked up JAVA_TOOL_OPTIONS» nei log di produzione dopo il deploy delle 13:03 del 03/10)**
 
 - **Dove**: `Dockerfile:95` (`ENV JAVA_TOOL_OPTIONS=…`): la JVM stampa «Picked up JAVA_TOOL_OPTIONS» su
   stderr, e Railway segna stderr come `error`.
@@ -3948,7 +3994,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   togliere `@Transactional` da `connect`. **Sforzo S.**
 
 ### S-246 — L'informativa non dice degli orari di lavoro e di allenamento (V126, dal 30/09)
-**BASSO · VERIFICATO (giro 10, 03/10: testi IT/EN dell'informativa 1.12; export e cancellazione li coprono) · IN SOSPESO (Luca: il testo legale)**
+**MEDIO (giro 11, era BASSO) · VERIFICATO (giro 10, 03/10: testi IT/EN dell'informativa 1.12; export e cancellazione li coprono) · IN SOSPESO (Luca: il testo legale)**
 
 - **Dove**: `templates/legal/privacy-policy-it.html` §3 (righe ~119-132) e `-en.html` (~100-112), versione 1.12 del
   25/09; la tabella è del 30/09 (`V126__lifestyle_and_hours.sql`, `athlete_lifestyle`, `athlete_lifestyle_weeks`).
@@ -3962,6 +4008,16 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Verifica**: VERIFICATO (testi IT/EN e codice letti; `grep` di «orari/turni/lavoro/shift/working hours»: nulla).
 - **Correzione**: una riga nel §3 (e nel §7 sulla conservazione), versione 1.13 dell'informativa;
   `UserAccount.POLICY_VERSION` e `TheConsentNamesTheTextItWasGivenToTest` seguono. Testo legale: decide Luca. **Sforzo S.**
+- **Giro 11 (04/10): sale a MEDIO.** La premessa *«oggi gli orari non arrivano al modello»* è caduta il 03/10:
+  `LifestyleHours` li scrive nel prompt della chat (`ChatService.java:614`), dei riquadri della home
+  (`DashboardCommentService.java:915`) e del ritratto di piano e scheda (`AthletePortrait.java:151`): *«WHEN THEY CAN
+  TRAIN AND WHEN THEY WORK… work 08-18»*, 412 token, in ogni richiesta catturata dal fornitore finto. E il §5
+  dell'informativa (`privacy-policy-it.html` ~261-275, `-en.html` ~241) non dice nemmeno dei sei mesi mese per mese
+  (`SixMonths`: medie del check-up, peso medio, infortuni con le date, record), della conversazione che è un filo
+  unico (gli ultimi dieci scambi su qualunque argomento, più fino a cinque riassunti, S-275) — dice «la conversazione
+  in cui la fai» —; il §3 dice di note da «correggere e cancellare una per una», e le abitudini si possono solo
+  nascondere. Il §12 promette di chiedere di nuovo il consenso a un cambio sostanziale; la versione è ancora la 1.12.
+  **Correzione**: righe nel §3, §5 e §7, versione 1.13, e la decisione se richiedere il consenso. Testo legale: Luca.
 
 ### S-247 — La soglia di `TheHomeCountsItsQueriesIT` è misurata su un'atleta che non ha niente: con un anno di dati la home fa 66 istruzioni
 **BASSO · VERIFICATO (giro 10, 03/10: un anno di dati per 1000 atlete, `auto_explain`) · CORRETTO (lotto 3 del giro 10, 03/10: il fixture di TheHomeCountsItsQueriesIT ha un anno di dati, la soglia misurata a 51 e nessuna query che cresce con le righe; rossa sulla soglia di 44. DECISIONI 2026-10-03 (6))**
@@ -3977,9 +4033,13 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   per resa, le quattro «lasciate di proposito» di S-042 più il filtro di sicurezza).
 - **Correzione**: un fixture con una scheda, una seduta in palestra e una settimana programmata, e la soglia
   rimisurata lì. **Sforzo S.**
+- **Giro 11 (04/10)**: la prova non arriva più a contare. La semina mette due conversazioni per atleta, che l'indice
+  unico di V132 rifiuta (`DuplicateKeyException` in `anAthleteWithAYear`, `TheHomeCountsItsQueriesIT.java:242-243`):
+  la garanzia di questa voce è spenta finché S-272 non è corretta. Misurata a parte con una conversazione sola, la
+  seconda apertura della home fa 46 istruzioni, sotto la soglia di 52.
 
 ### S-248 — Il tempo di risposta di un accesso sbagliato dice se un indirizzo ha un account in attesa o sospeso
-**MEDIO · VERIFICATO (giro 10, 03/10: 15 giri di misure, ~0,30 s contro ~0,59 s, fasce che non si sovrappongono; il codice è del taglio 10, sul ramo e non in produzione) · CORRETTO (lotto 1 del giro 10, 03/10: la password prima dello stato, SecurityConfig.passwordFirst; TheSignInChecksThePasswordOnceTest conta un BCrypt per ogni stato, vista rossa con due; DECISIONI 2026-10-03 (5))**
+**MEDIO · VERIFICATO (giro 10, 03/10: 15 giri di misure, ~0,30 s contro ~0,59 s, fasce che non si sovrappongono; il codice è del taglio 10, sul ramo e non in produzione) · CORRETTO (lotto 1 del giro 10, 03/10: la password prima dello stato, SecurityConfig.passwordFirst; TheSignInChecksThePasswordOnceTest conta un BCrypt per ogni stato, vista rossa con due; DECISIONI 2026-10-03 (5)) · VERIFICATO (giro 11, 04/10: 413-505 ms per indirizzo sconosciuto, attivo, in attesa e sospeso, sempre /login?error)**
 
 - **Dove**: `FailedLoginHandler.java:64` e `:82-93` (`passwordMatches`); il commento falso in
   `CurrentUserPrincipal.java:71` («with the same cost as disabled»).
@@ -4022,6 +4082,11 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: accendere gli avvisi e le «Dependabot security updates» (Luca, impostazioni); chiudere o
   unire le cinque PR, o alzare il tetto e raggruppare le dipendenze di prova (`groups`); aggiornare il sanitizer.
 - **Sforzo**: S (impostazione + una sessione di PR).
+- **Giro 11 (04/10)**: ancora vero — cinque PR Maven aperte dal 20/09 contro il tetto di cinque (in tutto 15 PR di
+  Dependabot aperte, fra cui htmx 2.0.4 → 2.0.11 in `tools/vendor`, #68), l'API degli avvisi «disabled». Due dettagli
+  nuovi: la PR #59 porta l'immagine Maven della build su Temurin **26** (l'`ignore` delle major non ferma
+  `3.9-eclipse-temurin-21 → 3-eclipse-temurin-26`); l'etichetta `eclipse-temurin:21-jre-jammy` si è spostata il 02/10
+  (JDK `21.0.12.1+1`) mentre il digest fissato nel `Dockerfile` è del 09/09 (`21.0.12+8`), e la PR non c'è ancora.
 
 ### S-250 — Una parola della risposta del modello finisce nel log quando la risposta non è JSON
 **BASSO · VERIFICATO (giro 10, 03/10: sul meccanismo, sette punti che scrivono `e.toString()`) · CORRETTO (lotto 3 del giro 10, 03/10: nove righe in sette superfici scrivono la classe dell'eccezione e non il testo della risposta; AModelReplyIsNeverQuotedInTheLogTest, rossa con «diabete» nel log. DECISIONI 2026-10-03 (6))**
@@ -4060,6 +4125,17 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   controllato in `dailyCap`/`reservePhoto` con la stessa query di `sumTokensSince` ristretta a `user_id`; e decidere se il
   fusibile di piattaforma debba rifiutare prima le corsie non chieste (consigli, notte) e lasciare per ultima la chat.
 - **Sforzo**: S (una query, un parametro, una prova); M se si fanno le priorità fra corsie.
+- **Giro 11 (04/10): si aggrava.** (1) I risultati degli strumenti non hanno un tetto di dimensione né la deduplica:
+  `BoundedToolRounds.java:68` conta le chiamate per giro (6), non i loro token. Con un anno di dati `getGymPlans` pesa
+  5.737 token e `getCheckInHistory(90)` 4.614; un fornitore finto che chiede sei strumenti pesanti a giro porta una
+  domanda a **692.002 token** (il registro ne scrive 691.367, giusto), ~332k con la finestra vera da 128k che ferma il
+  quinto giro. Un'atleta dentro i suoi tetti arriva a ~**9,3 M token al giorno**, il 93% del fusibile, ~1,4 $ al giorno,
+  ~36 € al mese. (2) La base è salita: una domanda in chat parte da 25,9k token con un anno di dati e dieci scambi
+  (S-275), e le date segnate senza tetto la portano a ~100k (S-274). (3) Con l'uso tipico misurato oggi il fusibile da
+  10 M scatta da solo intorno alle **28-29 atlete attive** (giro 10: 40-50). VERIFICATO lato server con il fornitore
+  finto; PLAUSIBILE che il modello vero chieda tanto. **Correzione in più**: dentro `BoundedToolRounds` una chiamata
+  identica nello stesso turno si esegue una volta, un tetto per risultato (~8.000 caratteri, «troncato, chiedi più
+  stretto»), un budget per turno (oltre ~60k token di prompt gli strumenti rispondono «budget speso»).
 
 ### S-252 — Il secondo controllo dei due piani gira fuori dal posto di concorrenza: 30 chiamate in volo con il tetto a 20
 **BASSO · VERIFICATO (giro 10, 03/10: fornitore finto che conta le chiamate in volo, 30 con il tetto a 20 e 12 per un'atleta con il tetto a 8) · APERTO**
@@ -4370,6 +4446,507 @@ di `dashboard/index.html:249,295-305` e di `DashboardSummary/DashboardService` c
   doppie sedute perde dai «7 giorni» della home le più vecchie.
 - **Correzione**: una query per intervallo di date, con l'owner dentro, e il tetto scritto come tetto.
 
+### S-271 — Un doppio tocco su «Crea il piano» fa due piani: il calendario ha le sedute di tutti e due, e verso una gara un tocco è un 500
+**ALTO · VERIFICATO (giro 11, 04/10: IT su PostgreSQL vero e richieste HTTP simultanee a un'istanza locale) · APERTO**
+
+- **Dove**: `templates/training/plan-new.html:45` (il modulo non ha `data-send-once`, che hanno altri 36 moduli,
+  compreso quello di una data in `athlete-events.html:195`); `PlanBookController.java:135-215` (nessun gettone
+  d'invio); `PlanBookService.create` (`PlanBookService.java:186-312`: nessun controllo della stessa richiesta due
+  volte; il tetto dei piani aperti a `:271` è «conto e poi inserisco»); `PlanCalendar.takenByOthers`
+  (`PlanCalendar.java:368-377`) vede solo le righe già confermate; `MacroCycleService.openBlock`
+  (`MacroCycleService.java:155-164`) cerca e poi inserisce contro `uq_macro_cycles_one_active_race`;
+  `AthleteEventService.markOnce` cerca e poi inserisce.
+- **Scenario**: «Nuovo piano», «Migliorare, corsa, 4 a settimana», e un doppio tocco su «Crea il piano» (o il
+  secondo tocco di chi non vede partire la pagina). Due `POST /piani` → due 302, **due piani aperti uguali**:
+  - in sequenza (fra 20 e 400 ms l'uno dall'altro): il secondo riempie i giorni lasciati liberi dal primo, la
+    settimana dopo ha **7 sedute invece di 4** (78 righe invece di ~45 su 12 settimane);
+  - contemporanei: **29 giorni su 29 con due sedute**, 5 coppie su 5;
+  - scopo «Gara» senza generatore (nuoto): la gara compare **due volte** nel calendario lo stesso giorno, il difetto
+    che `markOnce` doveva chiudere;
+  - verso una maratona, una mezza o un Hyrox: uno dei due è **un 500** con traccia ERROR
+    (`DataIntegrityViolationException … uq_macro_cycles_one_active_race`, 8 coppie su 8 via HTTP, 3 su 3 in IT),
+    la pagina d'errore sopra un piano che il primo tocco ha creato.
+- **Impatto**: un carico di allenamento quasi doppio, scritto in calendario senza nessun avviso, che un'atleta segue
+  se non si accorge del piano gemello in `/piani`. È la ragione dell'ALTO: la condizione (un doppio tocco su un
+  invio che impiega qualche centinaio di millisecondi) è comune sul telefono, e l'effetto è sul corpo.
+- **Verifica**: VERIFICATO due volte, da due agenti, e le IT rilanciate da me: `PlansScan11IT`
+  (`aSecondTapMakesASecondPlan` → `openPlans=2 sessionsNextWeek=7`; `twoTapsAtOnce` → `daysWithTwoSessions=29`;
+  `creatingAPlanThroughThePageTwice` → `POST /piani` due volte, 302 e 302, `openPlans=2 plannedRows=358`;
+  `twoFirstBlocksAtOnce` → 3 giri su 3 con il 500); sull'istanza locale `plan_double_tap_gap.py`,
+  `plan_double_tap_open.py`, `plan_double_tap_swim.py`, `plan_double_tap.py` (copia dell'agente della superficie,
+  `scan11/`). In locale la finestra del 500 è sotto i 30 ms; con un database più lento è PLAUSIBILE più larga.
+- **Correzione proposta**: `data-send-once` sul modulo e sui due bottoni del foglio «collegali o sostituisci»; sul
+  server la creazione idempotente — un `pg_advisory_xact_lock` per atleta in cima a `create` (come
+  `replaceTheOne`), con dentro il conto dei piani aperti e `markOnce`, e una richiesta uguale entro pochi secondi
+  che porta al piano già nato; la violazione di `uq_macro_cycles_one_active_race` diventa la domanda «collegali o
+  sostituisci», non un 500. Prova: una IT che intreccia due transazioni.
+- **Sforzo**: S-M.
+
+### S-272 — `main` è rossa dal commit della chat unica, e il commit è in produzione: la guardia delle query della home non gira più
+**MEDIO · VERIFICATO (giro 11, 04/10: suite intera in locale, CI di GitHub, deploy e log di Railway) · APERTO**
+
+- **Dove**: `src/test/java/app/hybrx/view/TheHomeTakesAFingerTest.java:48,55` chiede ancora la regola
+  `.record-tile.conversation-row`, che `56eb1dd` ha tolto da `app.css` insieme all'elenco delle conversazioni;
+  `src/test/java/app/hybrx/controller/TheHomeCountsItsQueriesIT.java:242-243` semina **due** conversazioni per
+  atleta, che l'indice unico di V132 (`uq_chat_conversation_per_athlete`) rifiuta.
+- **Cosa succede**: la CI di `56eb1dd` (run 1608, `37159819787`) si ferma alle prove veloci (`TheHomeTakesAFingerTest.
+  theWholeTileIsTheTarget`), quindi **le prove d'integrazione di quel commit non sono mai partite in CI**, e il commit
+  porta V132, una migrazione che non si annulla. Railway l'ha pubblicato comunque: deploy `96742d3e`, creato alle
+  22:51:05, `SUCCESS` alle 22:52:27, V132 applicata alle 22:52:15 in 0,099 s; la CI è finita rossa alle 22:53:47
+  (`source.checkSuites: false`, S-002). Rilanciate qui sul banco, le IT sono 202 con un errore: proprio
+  `TheHomeCountsItsQueriesIT`, che si ferma nella semina con `DuplicateKeyException` prima di contare. **La guardia
+  di S-247 è spenta** finché la semina non cambia (V132 in sé regge: le altre 201 IT, chat comprese, sono verdi).
+- **Misura**: con una conversazione sola da 60 messaggi la home fa 58 istruzioni alla prima apertura e **46 alla
+  seconda**, sotto la soglia di 52 (`HomeScan11IT` dell'agente del database): oggi la home non è peggiorata, è la
+  prova che non lo direbbe.
+- **Correzione proposta**: una conversazione nella semina della IT; togliere `conversation-row` dalle due righe di
+  `TheHomeTakesAFingerTest` (e dal commento a `:43`); poi CI verde e «Wait for CI» (S-002).
+- **Sforzo**: S.
+
+### S-273 — Dopo «Ricomincia da capo» il coach manda al fornitore, per altre sei ore, i sei mesi appena cancellati: infortuni per nome, peso, check-up, record
+**MEDIO · VERIFICATO (giro 11, 04/10: IT su PostgreSQL vero, e da capo a fondo via HTTP con un fornitore finto) · APERTO**
+
+- **Dove**: `SixMonths.java:80` (`@Cacheable(value = CacheConfig.SIX_MONTHS, key = "#userId")`), `CacheConfig.java:47-51`
+  (scade sei ore dopo la scrittura); `GdprService.java:209-212` (`forgetWhatIsInMemory` svuota solo i grafici e il
+  riepilogo della home); `PhoneImports.eraseAll` non svuota niente; nessuna `@CacheEvict` di `SIX_MONTHS` nel codice.
+  Il blocco va al modello da `ChatService.java:590` e da `AthletePortrait.java:172` (settimana proposta e scheda).
+- **Scenario**: l'atleta con un anno di dati fa una domanda in chat (il blocco entra in cache), poi «Ricomincia da
+  capo» con la password: il database ha 0 attività, 0 infortuni, 0 pesate, 0 check-up, 0 record (`Recorded data reset
+  … rows=3746`). La domanda dopo porta ancora al fornitore *«SIX MONTHS… weight 70.0 kg avg… INJURIES IN THE PERIOD:
+  Polpaccio destro contratto from 2026-09-23, still open; Tendine d'Achille…»* e i record, mentre il blocco degli
+  infortuni aperti, che legge il database, è vuoto: il prompt si contraddice. Dopo la cancellazione dell'account la
+  voce resta in memoria fino alla scadenza (non la legge nessuno). Lo stesso per sei ore dopo una correzione singola
+  (un infortunio tolto).
+- **Impatto**: dati di salute che l'atleta ha chiesto di cancellare arrivano a un terzo per sei ore; il coach parla
+  di un passato che non c'è. È la famiglia di S-137 (la telemetria in cache dopo l'azzeramento), su una cache nata il
+  03/10.
+- **Verifica**: VERIFICATO — `scan11/TheSixMonthsOutliveTheErasureScanIT` (copia dell'agente dei dati), rilanciata da
+  me: dopo `resetRecordedData` `render()` restituisce ancora *«Ernia al disco L5 from 2026-09-13, still open»*, e dopo
+  `deleteAccount` la voce in cache non è vuota; e da capo a fondo dall'agente del modello, con il corpo della richiesta
+  catturato dal fornitore finto.
+- **Correzione proposta**: `SixMonths.forget(userId)` con `@CacheEvict`, chiamato da `forgetWhatIsInMemory`, da
+  `PhoneImports.eraseAll` e dove si chiama già `dashboard.invalidate`; una prova che dopo reset e cancellazione
+  guarda **ogni** cache di `CacheConfig` con l'atleta nella chiave, così la prossima non ripete lo sbaglio.
+- **Sforzo**: S.
+
+### S-274 — Le date segnate non hanno un tetto, e quelle di 180 giorni indietro e avanti entrano tutte in ogni prompt e in ogni pagina
+**MEDIO · VERIFICATO (giro 11, 04/10: istanza locale con PostgreSQL vero e un modello finto) · APERTO**
+
+- **Dove**: `AthleteEventService.java:324-331` (`forThePrompt`: la query non ha `LIMIT`); `:44` (`DAYS_BEHIND`,
+  passato in questo giro da 60 a 180 giorni, `LongMemory.DAYS`); la leggono `ChatService.java:586`,
+  `DashboardCommentService.java:2725`, `AthletePortrait.java:216` attraverso `MarkedDates.appendTo`; nessun tetto di
+  righe in `AthleteEventService.add` (il «tetto di righe su `athlete_events`» proposto in S-097 non è stato fatto: S-097
+  si è chiusa sul costo degli embedding). L'unico freno è il secchio `events`, 30 l'ora
+  (`AthleteEventController.java:96`, `PlanBookController.java:168`).
+- **Scenario**: un'atleta attivata, con uno script, segna 30 date l'ora per un giorno (`POST /events`, o `/piani`
+  con scopo Gara): ~700 date nella finestra, ognuna con un titolo da 120 caratteri e una nota da 300.
+- **Impatto**: la domanda in chat passa da **32.334 a 380.941 caratteri** (~95-110k token invece di ~8-12k), e lo
+  stesso i riquadri, la settimana proposta e la scheda. Con `AI_DAILY_PLATFORM_TOKEN_CAP` a 10 M bastano ~90 chiamate
+  di quell'atleta per spegnere il coach a tutti per 24 ore (aggrava S-251); ~0,015 $ a chiamata; oltre ~1.000 date il
+  prompt supera la finestra del modello e la sua chat fallisce. Le pagine: `/dashboard` **1,43 MB in 2 s** (727
+  titoli), `/programma` **1,86 MB in 3 s**, contro 162 KB e 41 KB di un'atleta normale, a ogni ricarica.
+  Senza malizia il numero cresce piano (chi segna dieci gare l'anno), ma la finestra è triplicata in questo giro.
+- **Verifica**: VERIFICATO — `scan11/events_prompt.py 700` (copia dell'agente della superficie): righe scritte via
+  SQL uguali a quelle di `POST /events`, domanda passata dall'app vera, messaggi al modello catturati dal finto; le
+  pagine misurate sulla stessa istanza.
+- **Correzione proposta**: nel prompt le N date più vicine a oggi (per esempio 12) con il `LIMIT` nella query e una
+  riga «e altre K»; un tetto per atleta sulle date future (per esempio 200) in `add`/`markOnce`; le pagine con una
+  finestra e un limite.
+- **Sforzo**: S-M.
+
+### S-275 — Con la conversazione unica ogni domanda porta gli ultimi dieci scambi prima dei dati dell'atleta: +54% di token, e niente in cache
+**MEDIO · VERIFICATO (giro 11, 04/10: fornitore finto che conta con il tokenizzatore di gpt-4o-mini; log di produzione) + PLAUSIBILE (il risparmio di cache) · APERTO**
+
+- **Dove**: `ChatService.java:66` (`HISTORY_TURNS = 10`); `:729-759` (`recentHistory`: gli ultimi 20 messaggi, senza
+  tetto di token e senza limite d'età); `:632-675` (l'ordine: sistema → storia → dati dell'atleta → domanda);
+  `ChatService.conversationOf` e V132.
+- **Scenario**: prima il «+» ripartiva da zero; dal 03/10 ogni domanda paga venti messaggi, anche dopo tre mesi di
+  silenzio e su un altro argomento (fino a 2.000 caratteri per domanda, fino a 1.400 token per risposta). In
+  produzione, dopo il deploy: `history=2021…12125 (20 messages)` nelle righe `Chat prompt, characters`.
+- **Misura** (risposte finte di 624 token): profilo vuoto 11.917 token senza storia → **18.322** con dieci scambi
+  (+54%); un anno di dati 19.495 → **25.902**; dieci scambi lunghi **40.878**. Il prefisso uguale fra due domande di
+  fila è solo strumenti e regole (~11,2k): la storia scorre di uno scambio a ogni domanda, e i dati dell'atleta che
+  la seguono (8.232 token, uguali per i primi 5.456 fra due domande a quattro minuti) non vanno mai in cache.
+- **Impatto**: ~+6,4k token per completamento, ~+51k al giorno per atleta: ~0,10-0,20 € al mese per atleta (1-2 € con
+  10, 10-20 € con 100, 100-200 € con 1.000); nel caso peggiore ~4 € al mese per atleta. È una delle due ragioni per cui
+  il fusibile da 10 M token ora scatta intorno ai 28-29 atleti attivi (S-251; il giro 10 diceva 40-50).
+- **Correzione proposta**: un budget per la storia (gli ultimi tre scambi interi, i più vecchi tagliati a ~600
+  caratteri, un limite d'età: gli scambi vecchi sono già nei riassunti); riordinare sistema → dati dell'atleta (con
+  l'ora al minuto in fondo, come la home dal 02/10) → storia → domanda; facoltativo, la finestra che scorre a blocchi.
+  PLAUSIBILE: ~5-8k token a metà prezzo per completamento (il finto non emula la cache del fornitore).
+- **Sforzo**: S-M.
+
+### S-276 — Un piano lungo riempie il tetto delle 200 sedute aperte, e dopo una seduta aggiunta a mano è rifiutata
+**MEDIO · VERIFICATO (giro 11, 04/10: IT su PostgreSQL vero, trovata da due agenti) · APERTO**
+
+- **Dove**: `PlannedSessionService.java:89` (`MOST_OPEN_SESSIONS = 200`) e `:1393` (il controllo, solo in
+  `schedule`); `PlanCalendar.write` (`PlanCalendar.java:131`, `saveAll` senza tetto); `PlanBookService.java:76,79`
+  (`MOST_WEEKS = 52`, `MOST_DAYS_AHEAD = 731`).
+- **Scenario**: «Nuovo piano», 52 settimane a 5 sedute → **256 sedute aperte**; una gara fra 725 giorni a 7 sedute →
+  **723 righe** in ~100 ms; bastano due piani da 20 settimane a 5. Da lì ogni «Aggiungi seduta» risponde *«Hai già
+  troppe sedute in programma. Chiudine qualcuna prima di aggiungerne altre»*, a un'atleta che non ne ha scritta
+  nessuna. Il tetto, nato per limitare le righe per atleta, lo scavalca il generatore.
+- **Verifica**: VERIFICATO — `APlanFillsTheCeilingScanIT` (`written=256`, `planned.error.tooMany`) e
+  `PlansScan11IT.aLongPlanFillsTheCeiling`/`aFarRaceWritesHowMany` (`written=723`), rilanciate da me.
+- **Correzione proposta**: il tetto conta solo le sedute scritte a mano (`macro_cycle_id IS NULL`), o una finestra di
+  date; il generatore un tetto suo, dichiarato in `OPERAZIONI.md`. In più `close` («le sedute restano») allunga il
+  problema.
+- **Sforzo**: S.
+
+### S-277 — «Collega» fra due piani riscrive da oggi: la seduta di oggi già saltata torna da fare, e le modifiche dell'atleta spariscono
+**MEDIO · VERIFICATO (giro 11, 04/10: IT su PostgreSQL vero) · APERTO**
+
+- **Dove**: `PlanCalendar.write` (`PlanCalendar.java:113-114`: cancella tutte le sedute del piano da oggi in poi,
+  saltate e modificate comprese; a `:134` rimette a posto solo le fatte); lo chiamano `PlanBookService.merge`
+  (`:379`, `:409`) e il ramo «Unisci» di `create`.
+- **Scenario**: l'atleta salta la seduta di oggi con il motivo «infortunato» e la nota «ginocchio», e cambia una
+  seduta della settimana dopo; poi collega un altro piano. La seduta di oggi è di nuovo da fare, senza motivo e senza
+  nota; la modifica non c'è più. `dropSessionsOf` toglie al piano assorbito anche le sedute passate non fatte, cioè la
+  storia che le abitudini sulla costanza contano.
+- **Verifica**: VERIFICATO — `PlansScan11IT.mergingRewritesTodaysSkip`, rilanciata da me: `todayAfter=[status=PLANNED,
+  skip_reason=null, skip_note=null]`, `movedStillThere=0`.
+- **Correzione proposta**: non cancellare le righe saltate né quelle toccate dall'atleta (serve un segno «modificata»),
+  o riscrivere da domani.
+- **Sforzo**: S-M.
+
+### S-278 — Un rientro da un infortunio collegato a un blocco di maratona diventa il blocco: ripetute e lungo al posto di corsa e cammino
+**MEDIO · VERIFICATO (giro 11, 04/10: IT su PostgreSQL vero) · IN SOSPESO (Davide: la regola; non è in DA-FARE §31)**
+
+- **Dove**: `PlanBookService.merge` (`:395`: resta sempre il blocco); `PlanCalendar.write:119` (un blocco ignora i
+  suoi scopi); `PlanCalendar.leading` (la regola «chi rientra da un infortunio rientra» vale solo per i piani che non
+  sono un blocco).
+- **Scenario**: prima del collegamento la settimana del rientro è riabilitazione, 10×(1' di corsa + 1' di cammino),
+  rinforzo; dopo «collegali» è **4×1000 m a 5:25/km**, un lungo da 7 km e la forza per la corsa, e il piano dice
+  ancora «Gara, Rientro da un infortunio».
+- **Verifica**: VERIFICATO — `PlansScan11IT.anInjuryReturnMergedIntoABlock`, rilanciata da me (`purposes=RACE,
+  INJURY_RETURN`, la settimana dopo con le ripetute).
+- **Correzione proposta**: rifiutare la fusione di un rientro in un blocco finché Davide non decide la regola; almeno
+  non mostrare uno scopo che il generatore ignora.
+- **Sforzo**: S.
+
+### S-279 — «Unisci» con un blocco la cui gara è già passata fa partire il piano nuovo dalla settimana 22 di 38
+**MEDIO · VERIFICATO (giro 11, 04/10: IT su PostgreSQL vero) · APERTO**
+
+- **Dove**: `PlanBookService.create:250-268` (il blocco aperto si cerca senza guardare la data); `MacroCycle.retarget`
+  (tiene la data d'inizio vecchia); `MacroCycleService.current`; `plan-new.html:272` («Unisci» è il bottone
+  principale).
+- **Scenario**: un blocco resta aperto dopo la sua gara; chi crea la gara dopo si sente chiedere «collegali o
+  sostituisci?» su una mezza del 4 settembre. Con «Unisci» il piano parte dalla **settimana 22 di 38**, con inizio il
+  7 maggio, e salta la base: la prima settimana ha 6×1000 m e un lungo da 10 km. Con «Sostituisci» lo stesso piano è
+  alla settimana 1 di 17, con 4×1000 m e 8 km.
+- **Verifica**: VERIFICATO — `PlansScan11IT.aMergeOntoAFinishedBlock`, rilanciata da me.
+- **Correzione proposta**: chiudere come finito un blocco la cui gara è passata prima di fare la domanda (come
+  `finishThePast` fa già per gli altri piani).
+- **Sforzo**: S.
+
+### S-280 — Le abitudini di chi smette di registrare non si ricontano più, e restano nel prompt come «vere oggi»
+**MEDIO · VERIFICATO (giro 11, 04/10: IT su PostgreSQL vero) · APERTO**
+
+- **Dove**: `NightlyJobs.generateHabitInsights` (`NightlyJobs.java:266-271`: visita solo chi ha registrato qualcosa
+  negli ultimi sette giorni, `findEngagedSince`); `AthleteNotes.java:113` le presenta con *«true as of today»*.
+- **Scenario**: un'atleta ferma da 45 giorni torna in chat; il coach legge ancora *«Tende a fare tutte le sedute di
+  corsa (18 su 18, ultime 4 settimane)»* e, per la regola del 03/10, la nomina con i numeri e chiede se è ancora così.
+  I 28 giorni di grazia delle abitudini messe da parte non scattano, perché la notte non passa da lei.
+- **Verifica**: VERIFICATO — `PlansScan11IT.aHabitOfAnAthleteWhoStopped`, rilanciata da me: la notte gira con 0
+  atleti attivi e l'abitudine `adherence.running.all` resta.
+- **Correzione proposta**: la notte visita anche chi ha abitudini con la chiave e non è attivo, e riscrive con prove
+  vuote, che le tolgono.
+- **Sforzo**: S.
+
+### S-281 — Due «c'è? se no salvo» nuovi contro due chiavi uniche: la prima domanda in chat e «Collega» toccati due volte sono un 500
+**BASSO · VERIFICATO (giro 11, 04/10: IT che intrecciano due transazioni, e richieste HTTP simultanee) · APERTO**
+
+- **Dove**: `ChatService.java:781-784` (`conversationOf`: `findMostRecent().orElseGet(save)`, senza transazione; ci
+  passano `ask`, `decide` e `answerFixed`) contro `uq_chat_conversation_per_athlete` di V132;
+  `PlanBookService.addEvents` (`:549-569`: `exists`, poi `save`) e `:306-307` contro `plan_events_pkey`. Va contro la
+  regola di `src/main/java/app/hybrx/repository/CLAUDE.md` («una riga che due richieste possono creare insieme la crea
+  il database»).
+- **Scenario**: la prima domanda di sempre (o la prima dopo un azzeramento) mandata due volte insieme — doppio tocco,
+  due schede, telefono e computer — o un doppio tocco su «Collega». Una delle due è un 500 con traccia ERROR; in chat
+  la seconda domanda si perde senza una frase (con htmx non arriva nessun frammento). Nessun costo: si ferma prima
+  della prenotazione.
+- **Verifica**: VERIFICATO — `TwoFirstQuestionsScanIT` e `TwoLinksAtOnceScanIT` rilanciate da me (*«duplicate key …
+  uq_chat_conversation_per_athlete»*, *«… plan_events_pkey»*); via HTTP `chat_first_race.py` 7 coppie su 10 `[302,
+  500]`, `link_double_tap.py` 8 su 8. (Una terza prova con tre domande in parallelo ha dato una conversazione sola: la
+  finestra è di millisecondi.)
+- **Correzione proposta**: `INSERT … ON CONFLICT (user_id) DO NOTHING` e poi la lettura per la conversazione; `INSERT
+  INTO plan_events … ON CONFLICT DO NOTHING` per i legami — la forma di `HiddenRecordRepository.hideOnce`, con la sua
+  IT a due transazioni.
+- **Sforzo**: S.
+
+### S-282 — V132 ha tenuto il filo creato per ultimo e non quello usato per ultimo: una proposta aperta e un «annulla» si sono persi, e i vecchi `/chat/{id}` dicono «Non trovato»
+**BASSO · VERIFICATO (giro 11, 04/10: V132 rifatta su un database popolato e sull'istanza locale; letto il deploy di produzione) · APERTO**
+
+- **Dove**: `V132__one_conversation_per_athlete.sql:13-17,22-26` (`ORDER BY user_id, created_at DESC, id DESC`); il
+  commento a `:8-9` («una proposta ancora aperta su un filo vecchio, che era scaduta comunque»);
+  `CoachPendingActions.java:23` (una proposta vale 24 ore), `CoachOperations.java:73` (l'«annulla» della settimana
+  vale 7 giorni); `ChatController.java:202-207` e `:221-229` (`/chat/{id}` e `/chat/{id}/earlier` chiamano
+  `ChatHistoryService.requireOwned`, che dà 404).
+- **Scenario**: un'atleta che aveva riaperto dall'elenco un filo vecchio, con una proposta di un'ora prima e una
+  settimana riorganizzata due giorni prima, e un filo più nuovo con una domanda sola: sopravvive il nuovo, la proposta
+  (non scaduta, al contrario del commento) e l'«annulla» se ne vanno. Un segnalibro o una scheda aperta prima del
+  rilascio su un filo cancellato dà «Non trovato», e «mostra le precedenti» su quella scheda non scambia niente,
+  mentre il messaggio di `56eb1dd` dice che *«i vecchi indirizzi /chat/{id} aprono ancora la chat»* e il javadoc di
+  `ChatController.conversation` che servono *«so that an old link or a bookmark still opens the chat»* (DECISIONI
+  2026-10-04 (1): *«apre la stessa conversazione se è dell'atleta»*, che per un filo cancellato non è più vero). V132 è già applicata in produzione (S-272), quindi la prima metà è
+  fatta e non si rifà.
+- **Verifica**: VERIFICATO — `MigrationsOnPopulatedTablesScanTest` (V125, dati, V128-V131, poi V132: 11 messaggi
+  prima e 11 dopo in un filo, in ordine; resta il filo creato per ultimo; `pending_action_type` e
+  `rearrangement_undo` nulli); `PlansScan11IT.anOldThreadAddressAfterV132` e `v132_old_links.py`: il vecchio indirizzo
+  404 con WARN, quello tenuto 200.
+- **Note**: V132 non mette `statement_timeout` (900.000 messaggi spostati in 26,98 s, misurati; con i volumi di oggi
+  niente rischio); `idx_chat_conversations_user` (V95) è ora doppione dell'indice unico.
+- **Correzione proposta**: `/chat/{id}` e `/chat/{id}/earlier` rimandano a `/chat` per qualunque id (con una
+  conversazione per atleta l'id non serve più, e non apre niente di altri); DECISIONI e `OPERAZIONI.md` dicono cosa
+  V132 ha perso; togliere l'indice doppione in una migrazione nuova.
+- **Sforzo**: S.
+
+### S-283 — Il settimo piano è rifiutato con la scritta «Hai già {0} piani aperti»
+**BASSO · VERIFICATO (giro 11, 04/10: pagina resa sulla catena vera) · APERTO**
+
+- **Dove**: `messages_it.properties:2591`, `messages.properties:2527` (`trainingPlan.error.tooMany` con `{0}`), resi da
+  `#{${planError}}` senza argomento in `plan-new.html:41`, `plans.html:28`, `plan.html:37`.
+- **Verifica**: VERIFICATO — `PlansScan11IT.theSeventhPlanIsRefusedWithWhatWords`, rilanciata da me: *«Hai già {0}
+  piani aperti: chiudine uno prima di aprirne un altro.»*
+- **Correzione proposta**: il numero come argomento del flash, o una frase senza segnaposto; un caso nella prova delle
+  chiavi con segnaposto. **Sforzo**: S.
+
+### S-284 — `POST /storico/infortuni` accetta qualunque data: fuori dal calendario di PostgreSQL è un 500, nel 2099 si salva
+**BASSO · VERIFICATO (giro 11, 04/10: istanza locale) · APERTO**
+
+- **Dove**: `HistoryController.java:347-364`, `HistoryAndRecordsService.hurt` (`:540-552`): nessun controllo sulla data.
+  Famiglia di S-258.
+- **Verifica**: VERIFICATO — `fuzz_all.py` (6.600 richieste su 170 rotte, un solo 5xx: questo):
+  `startedOn=+999999999-12-31` → 500 con *«date out of range»*; `-4713-01-01` → 500; `2099-01-01` → 302 e la riga
+  `started_on=2099-01-01`, mentre lo strumento del coach chiede «today or earlier».
+- **Correzione proposta**: rifiutare le date dopo il giorno dell'atleta e prima di un minimo (1900) con la frase del
+  foglio; un caso in `AClientMistakeIsNotOurErrorTest`. **Sforzo**: S.
+
+### S-285 — `/programma/salva` non ha limite: ogni `POST` cancella e riscrive tutte le sedute del blocco, fino a ~724
+**BASSO · VERIFICATO (giro 11, 04/10: istanza locale) · APERTO**
+
+- **Dove**: `ProgrammeController.java:232-244` (`saveToCalendar` → `planBook.writeTheBlock`); `PlanCalendar.java:113-131`
+  (`deleteAll` + `saveAll`). Il comportamento c'era prima di `e6235de`; non era nel registro.
+- **Verifica**: VERIFICATO — maratona al 2028-10-01, 7 giorni a settimana: 724 sedute; 20 `POST` in 1,23 s, ~60 ms
+  l'uno, ognuno 724 cancellazioni e 724 inserimenti. Un ciclo di un solo atleta scrive e cancella ~23k righe al
+  secondo: WAL e tabella gonfia (PLAUSIBILE l'effetto sul volume da 0,5 GB, S-008).
+- **Correzione proposta**: `tryConsumeFor(userId, "events", …)` come le altre scritture del calendario, o riscrivere
+  solo quando l'impronta del blocco cambia. **Sforzo**: S.
+
+### S-286 — `/piani` legge tutti i piani e tutti i legami dell'atleta e pagina in Java; la settimana di un piano legge tutte le sue righe
+**BASSO · VERIFICATO (giro 11, 04/10: istanza locale e IT) · APERTO**
+
+- **Dove**: `PlanBookService.book` (`:432-458`: `findByUserIdOrderByRaceOnDesc` senza limite) e `:605`
+  (`links.findByUserId`); `PlanCalendar.week()` legge tutte le righe del piano (fino a 723) per mostrarne sette.
+- **Verifica**: VERIFICATO — 20.000 piani chiusi scritti via SQL: `GET /piani` da 108 ms a ~420 ms. Accumularne tanti
+  è lento (secchio da 30 l'ora); con un anno normale le query sono costanti (8 su `/piani`, 13 su `/piani/{id}`).
+- **Correzione proposta**: gli aperti con una query loro (al più 6), i chiusi con `Pageable` e un `count`, i legami
+  solo dei piani mostrati; la settimana con una finestra di date. **Sforzo**: S.
+
+### S-287 — Senza `APP_STORAGE_PATH` l'immagine risponde 500 a ogni caricamento `.FIT`
+**BASSO · VERIFICATO (giro 11, 04/10: immagine del solo stadio di esecuzione, profilo `prod`, con e senza la variabile; il nome della variabile letto su Railway) · APERTO**
+
+- **Dove**: `application.properties:132` (`${APP_STORAGE_PATH:./data/fit}`, che nel contenitore è `/app/data/fit`);
+  `Dockerfile:32` (`WORKDIR /app`, di root); `Dockerfile:51` crea `/data/fit` ma nessun `ENV` ci punta (al contrario di
+  `UPLOAD_TMP_DIR`, `:105`); `FitFileStorage.store` (`FitFileStorage.java:51-58`). Il commento del `Dockerfile` a
+  `:39` dice che i file stanno in `/data/fit`: senza la variabile non è vero.
+- **Scenario**: un ambiente nuovo dall'immagine, o la variabile tolta: ogni `POST /import` è un 500 *«Qualcosa è
+  andato storto»* con `UncheckedIOException: Cannot store uploaded file for user …` a livello ERROR.
+- **Oggi**: in produzione `APP_STORAGE_PATH` c'è (il nome è fra le variabili del servizio `Hybrx`; il valore non
+  l'ho letto).
+- **Verifica**: VERIFICATO — istanza `prod` senza la variabile → 500; con `APP_STORAGE_PATH=/data/fit` → 302 e lavoro in
+  `PENDING`.
+- **Correzione proposta**: `ENV APP_STORAGE_PATH=/data/fit` nel `Dockerfile`, accanto a `UPLOAD_TMP_DIR`, con una prova
+  che legge il `Dockerfile`. **Sforzo**: S.
+
+### S-288 — Il processo può riscrivere il suo codice e la sua configurazione: i `COPY` del `Dockerfile` danno i file all'utente dell'applicazione
+**BASSO · VERIFICATO (giro 11, 04/10: dentro il contenitore, come uid 1001) · APERTO**
+
+- **Dove**: `Dockerfile:34-37` (`COPY --from=build --chown=appuser:appuser …`), contro il commento a `:30` (*«a
+  compromised process should not own the filesystem»*).
+- **Verifica**: VERIFICATO — come uid 1001, `test -w /app/BOOT-INF/classes/application.properties` e `test -w
+  /app/BOOT-INF/lib` sono veri (`/app` in sé no). Difesa in profondità: serve già un'esecuzione di codice.
+- **Correzione proposta**: `COPY` senza `--chown` (file di root, leggibili da tutti); scrivibili restano `/data` e
+  `/dev/shm`. **Sforzo**: S.
+
+### S-289 — Il limite delle visite ai moduli pubblici conta anche la visita con un cookie morto, che non apre sessioni: dopo un rilascio, 15 al minuto per rete invece di 30
+**BASSO · VERIFICATO (giro 11, 04/10: istanza `prod` locale) · APERTO**
+
+- **Dove**: `LoginThrottleFilter.isAFirstVisitToAPublicForm` (`security/LoginThrottleFilter.java:198-201`: guarda solo
+  `getSession(false) == null`); `StaleVisit.java:142-155`. Effetto del lotto 5 del giro 10 (S-202/S-238).
+- **Scenario**: dopo un rilascio chi non ha «Mantieni l'accesso» e apre `/login` paga due gettoni: il `GET /login`
+  con il cookie morto (302, nessuna sessione) e poi `/login?expired`. Su una rete condivisa (la palestra, il CGNAT
+  dell'operatore) la soglia vera è 15 al minuto, non i 30 di `OPERAZIONI.md` (~riga 881).
+- **Verifica**: VERIFICATO — 30 `GET /login` con 30 `JSESSIONID` inventati dalla stessa rete → tutti 302, nessuna
+  sessione; il `GET /login` dopo, senza cookie → 429.
+- **Correzione proposta**: nel predicato anche `request.getRequestedSessionId() == null`, con un caso in
+  `ASessionOpensOnlyWhereItIsCountedIT`. **Sforzo**: S.
+
+### S-290 — Le righe `SECURITY` e le risposte della catena di sicurezza non hanno l'id di correlazione
+**BASSO · VERIFICATO (giro 11, 04/10: istanza `prod` locale, log JSON) · APERTO**
+
+- **Dove**: `CorrelationIdFilter.java:28-33` (`@Order(10)`: gira dopo la catena di sicurezza, -100).
+- **Verifica**: VERIFICATO — il 302 anonimo di `/dashboard` esce senza `X-Correlation-Id` (il 200 di `/login` ce l'ha);
+  le righe JSON *«Login failed…»* e *«Successful login…»* non hanno `correlationId` (lo conferma il log di produzione).
+- **Impatto**: un rifiuto d'accesso o un 429 non si lega a nessuna richiesta, e l'atleta non ha un id da citare (A09).
+- **Correzione proposta**: l'id in un filtro prima della sicurezza (`HIGHEST_PRECEDENCE + 3`); lo `userId` resta dopo.
+  **Sforzo**: S.
+
+### S-291 — Con 170 rotte, il tetto di 100 valori «uri» della metrica delle richieste si riempie
+**BASSO · VERIFICATO (giro 11, 04/10: istanza locale dopo il giro di tutte le rotte) · APERTO**
+
+- **Dove**: nessun `management.metrics.web.server.max-uri-tags` in `application*.properties` (grep vuoto).
+- **Verifica**: VERIFICATO — dopo il giro delle 170 rotte il registro scrive WARN *«Reached the maximum number of 'uri'
+  tags for 'http.server.requests'»*: oltre il centesimo indirizzo visto dall'avvio, latenze ed errori non entrano
+  nella metrica che `SPECIFICA` NFR-P1 usa.
+- **Correzione proposta**: `management.metrics.web.server.max-uri-tags=300`. **Sforzo**: S.
+
+### S-292 — `mcp-core` 0.18.3 è nel jar con una CVE alta, ma non è raggiungibile
+**BASSO · VERIFICATO (giro 11, 04/10: albero delle dipendenze di esecuzione, 143 artefatti, contro il dump OSV Maven del 03/10) · APERTO**
+
+- **Cos'è**: GHSA-8jxr-pr72-r468 (CVE-2026-35568, HIGH: DNS rebinding nei trasporti HTTP del server MCP, corretta in
+  1.0.0), in `BOOT-INF/lib/mcp-core-0.18.3.jar`, portata da Spring AI 1.1.8. Nessun server MCP, nessuna
+  autoconfigurazione MCP nel jar, nessun riferimento nel codice: non raggiungibile. È l'unico avviso dell'intero albero
+  (il confronto di versioni è semplificato: PLAUSIBILE qualche falso negativo).
+- **Correzione proposta**: escludere `mcp-core` e `mcp-json-jackson2` dallo starter se la suite resta verde; la
+  correzione vera è Spring AI 2 (S-093). **Sforzo**: S.
+
+### S-293 — 836 token di identificativi di nota in ogni prompt, anche dove nessuno strumento li può usare
+**BASSO · VERIFICATO (giro 11, 04/10: corpi delle richieste catturati dal fornitore finto) · APERTO**
+
+- **Dove**: `AthleteNotes.java:152` (`[noteId <uuid>]` per ognuna delle 30 note). Serve solo a `proposeNoteClosed` in
+  chat; riquadri, coach della palestra, settimana proposta e scheda non hanno strumenti.
+- **Impatto**: +836 token a richiesta (14% del prompt del coach della palestra, 5% di un riquadro): ~11,7k token al
+  giorno per atleta, ~0,05 € al mese per atleta (0,5 / 5 / 46 € al mese con 10 / 100 / 1.000).
+- **Correzione proposta**: gli id solo in chat, e corti (n1…n30, tradotti dal server nel turno). **Sforzo**: S.
+
+### S-294 — Due letture nuove con la forma che il registro ha già corretto altrove: i sei mesi leggono gli infortuni con la pagina dello schermo, la chat ordina senza pari merito
+**BASSO · PLAUSIBILE (giro 11, 04/10: codice letto; nessuna delle due si vede con i dati di oggi) · APERTO**
+
+- `SixMonths.java:90`: `history.injuries(userId, 0)`, cioè la prima pagina dello schermo, 10 righe
+  (`HistoryAndRecordsService.java:57,490`): con più di dieci infortuni quelli guariti nel periodo restano fuori e «and N
+  more» conta male. È la forma di S-270 («il numero di pagina è dello schermo»).
+- `ChatMessageRepository.java:22`: l'ordine è solo per istante, senza l'id; serve per la pagina della chat e per i
+  venti messaggi al coach. Un pari merito vuole due messaggi nello stesso microsecondo, e «mostra le precedenti»
+  rilegge sempre gli N più recenti: non salta né ripete. Famiglia di S-046 e S-173.
+- **Correzione proposta**: una lettura per data per i sei mesi, con il suo tetto; `…OrderByCreatedAtDescIdDesc`.
+  **Sforzo**: S.
+
+### S-295 — Frasi false del giro 11: commenti, documenti e due messaggi di commit
+**BASSO · VERIFICATO (giro 11, 04/10: letti uno per uno, i numeri misurati) · APERTO**
+
+- `app.js:2524-2532`: *«below the composer sit «Nuova conversazione» and the list of earlier conversations»*: tolti da
+  `56eb1dd`; il perché del codice sotto non regge più così.
+- `SixMonths.java:42`, `ChatService.java:588`, `MODELLO.md:457`: il blocco dei sei mesi *«circa quattrocento token»*:
+  misurati **1.113-1.140** per un'atleta con tre discipline. `AthletePortrait.java:45` e `MODELLO.md:473`: il ritratto
+  *«3.500-4.500 token»*: misurati **7.559** (settimana) e **8.515** (scheda).
+- `MODELLO.md:218,236` e `SecondCheck.java:30`: l'analisi notturna fra le superfici con il secondo controllo; dal 03/10
+  la notte non chiama il modello (da aggiungere a S-254).
+- Il messaggio di `56eb1dd` (*«i vecchi indirizzi /chat/{id} aprono ancora la chat»*) e il javadoc di
+  `ChatController.conversation` (*«an old link or a bookmark still opens the chat»*): solo quello del filo tenuto
+  (S-282). Il commento di V132 (*«scaduta comunque»*) sulla
+  proposta: vale 24 ore.
+- `scripts/debug-memory-note-flow.sh:64` fa `POST /memory`, che da `1c0763c` non c'è più (405, 0 righe): lo descrivono
+  ancora `docs/prodotto/CHECK-UP.md:165-179` e `docs/DECISIONI.md:2392-2395`. Lo script è morto (S-300).
+- I commit `1c0763c` e `c61c407` (03/10) portano il messaggio *«Un solo modo di andare in produzione, e .env lo legge
+  l'applicazione»*, che è il lavoro del 17/09 (`OPERAZIONI.md:167,581`); i loro diff sono le abitudini, la memoria e
+  V129 (135 e 20 file). Chi cerca V129 nel `git log` trova «.env». La storia non si riscrive: una riga in DECISIONI
+  che dica cosa contengono. E `application.properties:336` nomina ancora «docker-compose», tolto il 17/09.
+- Lasciati dalla rimozione delle note scritte a mano (`1c0763c`) e dalla chat unica, e trovati con il codice morto:
+  `OPERAZIONI.md:954-966` (il tetto delle note da un modulo, `embed:form`, e `POST /programma/apri`, che non esistono
+  più: S-296); `MemoryController.java:33-40` e `:131` («Aggiungi una nota», `?aggiungi=true`, «three posts»);
+  `ChatRepository.java:26-27` e il javadoc di `ChatConversation` (più conversazioni per atleta); `Theme.java:10-12`;
+  `app.js:237-239` («Preparala», `?evento`); `application.properties:168-169` («a note written by hand»);
+  `app.css:1078-1079`; `src/main/resources/CLAUDE.md:428` (il `+` della testata e `has-two-signs`, S-298).
+- **Sforzo**: S.
+
+### S-296 — Le note scritte a mano e da un modulo se ne sono andate il 03/10, e hanno lasciato il loro Java: la lettura di una foto in nota, la nota dopo il commit e il suo tetto
+**MORTO · VERIFICATO (giro 11, 04/10: tolto in una copia, compilazione pulita, suite veloce intera rilanciata da pulito; le tre ricerche) · APERTO**
+
+- `PhotoReadingService.java:58-136` e `:153-287` (`read`, `parse`, `clip`, `messageKeyFor`, il prompt `INSTRUCTIONS` e
+  cinque dipendenze), `dto/PhotoReading.java` intero e otto chiavi `photo.read.error.*`: l'unico chiamante era
+  `MemoryController` (a `e6235de`), uscito con `1c0763c`. Resta una classe con `isAvailable()` e `MAX_PHOTOS`:
+  toglierla è una riscrittura, non una potatura.
+- `MemoryService.rememberAfterCommit`/`onNoteToRemember` (`MemoryService.java:218-259`), `event/NoteToRemember.java`,
+  `AiBudgetGuard.reserveFormNote` con `FORM_NOTE` e `FORM_NOTES_PER_DAY` (`:200-223`, `:729-760`),
+  `AiMemoryRepository.countBySourceFor` (`:203-209`): le correzioni di S-038 e S-097, che nessuno esegue più (i
+  chiamanti in `AthleteEventService` e `PlannedSessionService` sono usciti con `1c0763c`). S-097 resta chiusa: la
+  strada che costava non c'è più.
+- `PlannedSessionService.memory` (`:100,104,110`), iniettato e mai letto; `PlanEventRepository.findByUserIdAndEventId`
+  (`:24`), mai chiamato nemmeno dalle prove; l'attributo `openSheet` di `MemoryController.java:77`, che né
+  `ai/memory.html` né `fragments/memory-list.html` leggono (il foglio si apre con `editing`); `Theme.fromId`
+  (`Theme.java:34-41`), residuo di S-260.
+- **Chi li tiene in vita**: `PhotoReadingServiceTest` (13 prove, ne resta una), `ANoteIsWrittenAfterTheCommitTest`
+  (prende `onNoteToRemember` **per nome**), `TheNotesFromAFormHaveACeilingTest` e `…IT` (si cancellano con il codice:
+  la strada non esiste), le liste di `AModelReplyIsNeverQuotedInTheLogTest` e `LedgerRecordsSpendTest`, la soglia di
+  `EveryPhotoTakesThePhotoLaneTest` (da 5 a 4), 22 costruttori di `PlannedSessionService` nelle prove. Due asserzioni
+  restano vuote (`TheDatesTheyMarkedTest:756`, `WhyDidYouSkipItTest:146`, `doesNotContain("rememberAfterCommit")`): la
+  seconda si sposta su `doesNotContain("MemoryService")`.
+- **Righe**: ~−480/+8 nel codice, ~−590 nelle prove (27 file). **Sforzo**: S.
+
+### S-297 — La chat unica ha lasciato uno scambio fuori banda senza bersaglio a ogni risposta, e due campi nascosti che nessuno legge
+**MORTO · VERIFICATO (giro 11, 04/10: le tre ricerche, tolto in una copia, suite verde) · APERTO**
+
+- Il frammento `threadRefresh` (`fragments/chat-messages.html:183-199`) porta `<input id="conversationId"
+  hx-swap-oob="true">`, il cui bersaglio è uscito da `chat/index.html` con `56eb1dd`: a ogni risposta htmx riceve uno
+  scambio fuori banda senza bersaglio. I due `<input type="hidden" name="conversationId">` (`:135`, `:169`): `POST
+  /chat/messages` non li legge più. `ChatController.java:228,296` tornano a `:: thread`.
+- **Prove**: `ChatPhotoTest:63` (il nome della vista), `ChatActionButtonsTest:42` (asseriva il campo morto);
+  `CoachPages.send(…conversationId…)` e `AButtonUnderAProposalIsNeverPaidIT:109` mandano un parametro ignorato.
+- **Righe**: −21/+2. **Sforzo**: S. Non guardato nel browser (l'errore in console che dovrebbe sparire).
+
+### S-298 — Regole CSS il cui markup è uscito il 03/10: il `+` della testata, i due segni, la foto di una nota, «il piano di adesso»
+**MORTO · VERIFICATO (giro 11, 04/10: cercati anche i prefissi costruiti a runtime; tolte in una copia, suite verde) · APERTO**
+
+- `.page-top-plus` (`app.css:6717,6727` nei gruppi, `:6750-6752`): l'ultimo `+` è uscito con `56eb1dd` (attenzione al
+  gruppo: `.meal-log-plus,` diventa `.meal-log-plus {`); `.has-two-signs` (`:1099-1102`, commento `:1081-1082`);
+  `.memory-sheet input[type=file]` e `.memory-photo-*` (`:5204-5216`, da `1c0763c`); `.record-state.programme-plan-now`
+  (`:13802-13805`, da `d4b8ccd`). La classe `.chat-top` resta solo come aggancio.
+- **Prove**: `CoachAndChatTakeAFingerTest.theTwoSignsDoNotOverlap` si cancella con `.has-two-signs` (la catena
+  `memoryTop` si sposta su `header.page-top.has-sign`); gli elenchi di prefissi di `TheHomeRowsFollowThePaletteTest`
+  perdono `.chat-top-list`, `.conversation-row`, `.chat-conversations`, `.memory-photo`.
+- **Righe**: −32/+3. **Sforzo**: S.
+
+### S-299 — La foto «dichiarata» di una seduta: `trainingPhoto` non la mette nessuno da quando Hyrox, OCR e CrossFit sono discipline
+**MORTO · VERIFICATO (giro 11, 04/10: cercati `addAttribute`, flash e `getAttribute`; tolto in una copia, suite verde) · APERTO**
+
+- Il parametro `declared` di `PlannedSessionView.photo` (`PlannedSessionView.java:179-184,188,198`),
+  `fragments/week-strip.html:323` (`booked.photo(trainingPhoto)`), il commento di `DashboardController.java:476-478`
+  («oggi nessuno la mette»): il gancio del 29/09 è superato da `6274bcc` (le tre discipline prendono la foto dal loro
+  sport).
+- **Prove**: `TheRunCardHasItsPhotoTest:78,81-85,133` e i suoi due `model.put("trainingPhoto")`.
+- **Righe**: −8/+4 nel codice, −23/+15 nelle prove. **Sforzo**: S.
+
+### S-300 — `scripts/debug-memory-note-flow.sh` prova un indirizzo che non esiste più, e due documenti lo raccomandano
+**MORTO · VERIFICATO (giro 11, 04/10: come atleta, `POST /memory` → 405, 0 righe; `git log -S` sul controller) · APERTO**
+
+- Lo script (100 righe) fa `POST /memory` con `content=`, tolto da `1c0763c`: fallisce sempre. Lo descrivono
+  `docs/prodotto/CHECK-UP.md:165-179` e `docs/DECISIONI.md:2392-2395` (S-295).
+- **Correzione**: togliere lo script e le righe dei documenti (o riscriverlo su `MemoryPersistenceFlowIT`, che copre già
+  la strada vera). **Righe**: −100. **Sforzo**: S.
+
+### S-301 — Da decidere: la colonna `chat_conversations.title`, che dal 03/10 non legge nessuno, e il ramo `HX-Redirect` delle note
+**MORTO · PLAUSIBILE (giro 11, 04/10: letti i chiamanti; la colonna è nell'export) · IN SOSPESO (Luca: la colonna; P2 non si può verificare)**
+
+- `chat_conversations.title` (`NOT NULL`), `ChatConversation.getTitle()` (`:105`, campo `:35-36`, `toTitle`) e il
+  parametro `firstQuestion` di `ChatService.conversationOf`: dal `56eb1dd` li legge solo
+  `TheAthleteHasOneConversationTest:58`, più l'export che copia la riga intera (`scripts/export-athlete.sql:68`). Il
+  titolo era la prima domanda, che è già in `chat_messages`. Togliere vuol dire una migrazione nello stesso rilascio o
+  due passi (come V113/V114), e l'export che perde una colonna: decide Luca.
+- Il ramo `HX-Redirect` di `MemoryController.answer(String, Reply)` e il record `Reply` (`:147-172`, ~25 righe): serve
+  solo a una `/memory` rimasta aperta da prima del rilascio del 26-27/09; nessun template posta più con htmx. PLAUSIBILE
+  morto, non verificabile che nessuna pagina vecchia sia aperta.
+- **Sforzo**: S-M.
+
+### S-302 — Membri usati solo dalle prove, nuovi dal giro 10
+**MORTO · PLAUSIBILE (giro 11, 04/10: ricerche testuali, distinti gli omonimi per tipo; non tolti) · APERTO**
+
+- Il costruttore a quattro argomenti di `WeekRearranger.Habits` (`:246-249`, da `1c0763c`); `PlanWriter.Workout.hard`
+  (`:218,230`, da `26022ee`: lo legge solo `APlanWritesEveryWeekTest` come oracolo, e non si ricava da `SessionKind`);
+  `AthleteGoal.of(Category)` (`:261`), `OpenSessions.none()`, `AthleteIntake.empty()` (già orfani a `e6235de`). Si
+  spostano le prove sul codice vivo o le fixture li costruiscono in altro modo, come S-268.
+- **Righe**: ~30. **Sforzo**: S.
+
 ## Codice morto (giro 1)
 
 Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,
@@ -4475,6 +5052,31 @@ ciascuno:
 Patch delle prove di sottrazione: `scan10/morto-patch/1-java-volume-tema-piccoli.patch` (+7 −463, A+B Java+D, suite
 verde), `2-css-tema-chiaro.patch` (−245, 14 rosse elencate), `3-css-senza-markup.patch` (+10 −237, 8 rosse elencate:
 le 5 di A/C, `TargetLineTest` che cade con A, e le 2 di S-262).
+
+## Codice morto (giro 11)
+
+Le voci sono S-296…S-302 nel registro. La patch di prova dei lotti A-E (`scan11/morto.patch` nella copia dell'agente,
+non nel repository: si rifà dalle voci) tocca 52 file, **+71 −1.208**: il codice perde 644 righe e ne prende 17, le
+prove ne perdono 564 e ne prendono 54. Compilazione pulita verde; suite veloce intera da pulito verde, rilanciata da me
+sulla copia (le due rosse che l'agente aveva visto erano la soglia di `EveryPhotoTakesThePhotoLaneTest`, che segue il
+lotto A, e `TheHomeTakesAFingerTest`, rossa anche su `main`: S-272). Le IT sono solo compilate. Lotti sottrattivi, uno
+per commit, `mvn -o clean test` dopo ciascuno:
+
+| Lotto | Cosa | Righe (misurate) | Prove |
+|---|---|---|---|
+| **0 — `main` rossa** (S-272) | due righe di `TheHomeTakesAFingerTest`, la semina di `TheHomeCountsItsQueriesIT` | −2/+2 e la semina | da fare per primo, prima di qualunque altro lotto |
+| **A — note a mano e da un modulo** (S-296) | `PhotoReadingService.read` e compagni, `PhotoReading`, otto chiavi, `rememberAfterCommit`, `NoteToRemember`, `reserveFormNote`, `countBySourceFor`, `PlannedSessionService.memory`, `findByUserIdAndEventId`, `openSheet` delle note, `Theme.fromId` | ~−480/+8 nel codice | ~−590 in 27 file; tre prove si cancellano con la loro strada, una si sposta |
+| **B — chat** (S-297) | `threadRefresh`, i due `conversationId` nascosti | −21/+2 | 2 |
+| **C — CSS** (S-298) | `.page-top-plus`, `.has-two-signs`, `.memory-photo-*`, `.programme-plan-now` | −32/+3 | 2 (una si cancella) |
+| **D — la foto dichiarata** (S-299) | `PlannedSessionView.photo(declared)`, `trainingPhoto` | −8/+4 | −23/+15 |
+| **E — lo script** (S-300) | `scripts/debug-memory-note-flow.sh` e le righe dei due documenti | −100 | — |
+| F — decisioni di Luca (S-301) | la colonna `chat_conversations.title`; il ramo `HX-Redirect` delle note | migrazione | |
+| G — solo prove (S-302) | cinque membri | ~30 | da spostare |
+
+Insieme ai lotti si correggono i documenti che descrivono il codice tolto (S-295): `OPERAZIONI.md:954-966`,
+`src/main/resources/CLAUDE.md:428`, `docs/prodotto/CHECK-UP.md:165-179`. Già nel registro e ancora vere: i cinque
+`:root:not([data-theme="light"])` sempre veri e il tema con un solo valore (S-260, S-267, DA-FARE §24),
+`hybrx-logo.svg` (giro 2), `haptic-test.html` (S-266), i membri di S-268.
 
 ---
 
@@ -4635,6 +5237,46 @@ al mese): **i soldi tornano** (le superfici nuove sono compensate dal commento a
 capacità no**: con le impostazioni della beta (1000 righe, 10 M token) il coach si spegne per tutti **intorno ai 40-50 atleti
 attivi**, non ai 130 di S-007; il primo a scattare è il fusibile a token.
 
+### Giro 11: costi del modello in euro al mese (gpt-4o-mini: 0,15 $/M in ingresso, 0,075 in cache, 0,60 in uscita; 1 $ = 0,86 €)
+
+Misurati con un fornitore finto che conta con il tokenizzatore di gpt-4o-mini (`o200k_base`), su un profilo vuoto e su
+un'atleta con un anno di dati con testi di lunghezza realistica; il profilo d'uso è quello del giro 10.
+
+| Superficie (token in ingresso) | Giro 10 | Oggi, profilo vuoto | Oggi, un anno di dati |
+|---|---|---|---|
+| Domanda in chat, senza storia | 11.850 (sistema 6.329, strumenti 4.845) | 11.917 (sistema 6.577, strumenti 4.531) | 19.495 (dati dell'atleta 8.243) |
+| Domanda in chat con dieci scambi (S-275) | — | 18.322 | **25.902**; 40.878 con scambi lunghi |
+| Turno con una ricerca nelle note | — | 36.713 | ~51.800 |
+| Turno peggiore, sei strumenti pesanti a giro (S-251) | — | — | finto 692.002; con la finestra vera ~332k |
+| Riquadro della home (ognuno) | ~7,5k | 6.389-7.543 | **14.926-16.114** |
+| Coach della palestra, un esercizio | — | — | 6.125 |
+| Proposta della settimana | — | — | 12.203 (uscita ≤ 900) |
+| Scheda scritta | — | — | 9.869 (uscita ≤ 4.200) |
+| Stima di un pasto scritto | — | 1.615 (uscita ≤ 400) | 1.615 |
+| Secondo controllo | 1.124 | ~1.100 + la risposta | ~1.100 + la risposta |
+
+Nel blocco dei dati dell'atleta in chat (un anno): note 3.365, date segnate 1.071, sei mesi 1.113, abitudini 951, orari 412.
+I risultati degli strumenti più pesanti: `getGymPlans` 5.737, `getCheckInHistory(90)` 4.614, `getPlannedTraining` 1.114.
+
+**Una giornata tipica per atleta attivo**: ~345.000 token in ingresso e ~6.000 in uscita, **0,042-0,055 $ al giorno**
+(con o senza la cache sulle parti fisse). Il giro 10 diceva 230.000 token e 0,030-0,038 $: **+50% di token, +40-45% di
+soldi**. Non è tutto codice nuovo: il giro 10 contava ~16k per completamento di chat (fra il profilo vuoto e un anno
+di dati), oggi la misura è su un anno di dati (25,9k), e di questi ~6,4k sono la storia di S-275. La chat è il 63%,
+i riquadri il 22%, una foto di un pasto l'8%.
+
+| Atleti attivi | Modello al mese | Righe al giorno (tetto 1000 / 2000) | Token al giorno (fusibile 10 M) |
+|---|---|---|---|
+| 10 | **~11-14 €** (giro 10: 8-10) | ~200 | ~3,5 M |
+| 100 | **~108-143 €** (giro 10: 77-99) | ~2.000: oltre 1000 | ~35 M: **il fusibile scatta intorno ai 28-29 atleti** (giro 10: 40-50) |
+| 1.000 | **~1.080-1.430 €**, solo alzando tetto e fusibile | ~20.000 | ~350 M |
+| abuso, un'atleta | ~1,4 $ al giorno, **~36 € al mese** (S-251) | 25+5+16+30+12 righe | ~9,3 M: il 93% del fusibile |
+| abuso, piattaforma | con il fusibile ≤ ~1,5 $ al giorno; senza, fino a ~50 $ al giorno (1000 righe × ~332k) | | |
+
+PLAUSIBILE: è una stima d'uso, non una misura del traffico vero; il comportamento del modello vero (quanto spesso
+cerca prima di dire «non ho il dato», quanti strumenti chiede) non l'ho visto. Due risparmi da misurare: la storia dopo
+i dati dell'atleta (S-275, ~5-8k token a metà prezzo per completamento) e i cinque riquadri chiesti a un secondo l'uno
+dall'altro invece che tutti insieme (condividono 11,8-14,8k token di prefisso, oggi nessuno va in cache).
+
 ## Cosa non ho potuto verificare (giro 1)
 
 - **Il database di produzione dall'interno**: righe per tabella, indici non usati, piani di
@@ -4721,3 +5363,23 @@ attivi**, non ai 130 di S-007; il primo a scattare è il fusibile a token.
 - **GitHub**: il saldo dei minuti e il piano; la storia git prima del punto shallow; gli avvisi oltre OSV (la
   CVE-2026-59318 di S-093 non è in OSV).
 - **Codice morto**: la seconda fase di S-259; `mobile/` nativo generato e `docs/archivio/`.
+
+## Cosa non ho potuto verificare (giro 11)
+
+- **Il modello vero**: quanto spesso il coach cerca nelle note prima di dire «non ho il dato», se chiede sei
+  strumenti pesanti a giro (S-251), quanto la cache del fornitore prende davvero (S-275); tutto è misurato con un
+  fornitore finto che conta i token, nessuna chiamata a OpenAI.
+- **Le finestre in produzione**: quanto è larga davvero la finestra del 500 di S-271 e di S-281 con il database di
+  Railway (in locale sotto i 30 ms); il doppio tocco dentro il wrapper mobile.
+- **I dati di produzione**: quante atlete avevano più di una conversazione prima di V132, e se qualcuna ha perso una
+  proposta aperta o un «annulla» (S-282); quante date segnate e quanti piani ha l'atleta che ne ha di più (S-274,
+  S-276). Servirebbe una lettura del database con Luca presente.
+- **Railway**: i valori delle variabili (regola del giro), quindi `APP_STORAGE_PATH` (S-287) e
+  `AI_DAILY_PLATFORM_TOKEN_CAP` (S-251) sono letti solo per nome; `APP_PUBLIC_BASE_URL` (se non fosse
+  `https://www.hybrx.it`, `StaleVisit` rifiuterebbe i moduli scaduti nostri dai browser senza `Sec-Fetch-Site`); se
+  l'edge sovrascrive `X-Forwarded-Proto`; il piano e il limite di spesa.
+- **GitHub**: gli avvisi Maven fuori da OSV (l'API degli avvisi è spenta, S-249); il saldo dei minuti di Actions.
+- **La build Docker intera**: lo stadio Maven dentro il contenitore non ha la rete del proxy; lo stadio di esecuzione
+  è stato ricostruito dallo stesso jar, con la stessa immagine base per digest.
+- **Mobile**: niente Xcode né SDK Android; i progetti nativi generati e letti, non compilati.
+- **Le notti con mille atlete**: stimate (29 istruzioni e 164 ms per atleta, ~3 minuti), non eseguite.
