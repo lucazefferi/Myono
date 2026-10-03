@@ -41,6 +41,6 @@ sfondo generato diventava una riga.
 **Guardarle tutte insieme**, nella carta chiusa di una seduta: e' quella che ne mostra meno, e dove un viso tagliato si vede.
 
 **I toni sono gli stessi in tutte** (03/10, «i mezzitoni e i neri devono essere uguali»): lo script misura la foto sulla
-parte che la carta mostra e porta il nero a 6, le luci a 150 e la mediana del soggetto verso 72 (`toned`). Non serve
+parte che la carta mostra e porta il nero a 8, le luci a 210 e la mediana del soggetto verso 108 (più alti dal 03/10: «nelle foto non si vede») (`toned`). Non serve
 scurire o schiarire a mano: si guarda la griglia delle carte chiuse, e se una foto stona, si sistema la regola, non la foto.
 

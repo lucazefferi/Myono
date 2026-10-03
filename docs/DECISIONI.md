@@ -412,6 +412,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (26) — La foto della carta guarda il sesso dell'atleta, e CrossFit ha sette foto
 - 2026-10-03 (27) — Una misura sola per la foto di tutte le carte, e i primi piani inquadrati dal viso
 - 2026-10-03 (28) — Gli stessi toni in tutte le foto: neri, mezzitoni e luci
+- 2026-10-03 (29) — Le foto si vedono: più luce e la sfumatura più lontana dal soggetto
 
 ### Mobile e integrazioni
 
@@ -27351,4 +27352,25 @@ con il cielo chiaro dietro, avevano il corridore ridotto a una sagoma nera.
 
 Tutte le foto sono rifatte dagli originali. La palestra, senza originale, è ripresa dalla versione da 480 con gli stessi
 toni.
+
+## 2026-10-03 (29) — Le foto si vedono: più luce e la sfumatura più lontana dal soggetto
+
+Luca, sulle carte con i toni allineati: *«il problema è che nelle foto non si vede un cazzo»*.
+
+**Due cause**:
+- **i toni erano bassi**: mezzitoni a 72 e luci a 150 su 255, scelti per stare vicino al filtro di prima, che era scuro;
+- **la sfumatura copriva il soggetto**: l'ellisse cominciava a sfumare dal 12% e il soggetto, all'81% della carta, stava
+  sotto un velo del 40-60%.
+
+**Ora**:
+- i toni sono più alti, gli stessi per tutte: nero a 8, la mediana del soggetto verso 108, le luci a 210
+  (`foto-carta.py`);
+- l'ellisse è piena fino al 40% e poi sfuma, nelle carte della settimana e in quella delle schede palestra. I titoli
+  restano sul nero a sinistra e si leggono.
+
+Tutte le foto sono rifatte dagli originali. Le undici già in produzione prendono un nome nuovo (`*-luce.webp`): le
+immagini restano un anno nella cache del telefono, e con lo stesso nome si vedrebbero quelle scure.
+
+**Il nome della disciplina nella carta della gara** era già corto da prima («Trail», «OCR», sezione (25)): la durata si
+legge intera.
 

@@ -90,16 +90,16 @@ class TheRunPhotoChangesTest {
     void everyVariantHasItsFile() throws Exception {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"));
         for (String rule : List.of(
-                ".week-plan[data-photo=\"ocr\"]::before { background-image: url('/img/home/ocr-sacco.webp');",
-                ".week-plan[data-photo=\"ocr\"][data-variant=\"2\"]::before { background-image: url('/img/home/ocr-scala.webp');",
+                ".week-plan[data-photo=\"ocr\"]::before { background-image: url('/img/home/ocr-sacco-luce.webp');",
+                ".week-plan[data-photo=\"ocr\"][data-variant=\"2\"]::before { background-image: url('/img/home/ocr-scala-luce.webp');",
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"3\"]::before { background-image: url('/img/home/ocr-rete.webp');",
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"4\"]::before { background-image: url('/img/home/ocr-fango.webp');",
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"5\"]::before { background-image: url('/img/home/ocr-colline.webp');",
-                ".week-plan[data-photo=\"run\"]::before { background-image: url('/img/home/corsa-pista.webp');",
-                ".week-plan[data-photo=\"run\"][data-variant=\"2\"]::before { background-image: url('/img/home/corsa-porto-centro.webp');",
-                ".week-plan[data-photo=\"run\"][data-variant=\"3\"]::before { background-image: url('/img/home/corsa-sole.webp');",
-                ".week-plan[data-photo=\"hyrox\"][data-variant=\"2\"]::before { background-image: url('/img/home/hyrox-remo.webp');",
-                ".week-plan[data-photo=\"hyrox\"][data-variant=\"3\"]::before { background-image: url('/img/home/hyrox-palla.webp');",
+                ".week-plan[data-photo=\"run\"]::before { background-image: url('/img/home/corsa-pista-luce.webp');",
+                ".week-plan[data-photo=\"run\"][data-variant=\"2\"]::before { background-image: url('/img/home/corsa-porto-centro-luce.webp');",
+                ".week-plan[data-photo=\"run\"][data-variant=\"3\"]::before { background-image: url('/img/home/corsa-sole-luce.webp');",
+                ".week-plan[data-photo=\"hyrox\"][data-variant=\"2\"]::before { background-image: url('/img/home/hyrox-remo-luce.webp');",
+                ".week-plan[data-photo=\"hyrox\"][data-variant=\"3\"]::before { background-image: url('/img/home/hyrox-palla-luce.webp');",
                 ".week-plan[data-photo=\"hyrox\"][data-variant=\"4\"]::before { background-image: url('/img/home/hyrox-slitta.webp');",
                 ".week-plan[data-photo=\"trail\"]::before { background-image: url('/img/home/trail-roccia.webp');",
                 ".week-plan[data-photo=\"trail\"][data-variant=\"2\"]::before { background-image: url('/img/home/trail-colline.webp');",
@@ -113,7 +113,7 @@ class TheRunPhotoChangesTest {
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"7\"]::before { background-image: url('/img/home/crossfit-basso.webp');")) {
             assertThat(css).contains(rule);
         }
-        for (String file : List.of("corsa-pista", "corsa-porto-centro", "corsa-sole", "ocr-sacco", "ocr-scala", "hyrox-remo", "hyrox-palla", "hyrox-slitta", "trail-roccia", "trail-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "crossfit-lsit", "crossfit-trazioni", "crossfit-donna", "crossfit-basso", "ocr-rete", "ocr-fango", "ocr-colline")) {
+        for (String file : List.of("corsa-pista-luce", "corsa-porto-centro-luce", "corsa-sole-luce", "ocr-sacco-luce", "ocr-scala-luce", "hyrox-remo-luce", "hyrox-palla-luce", "hyrox-slitta", "trail-roccia", "trail-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "crossfit-lsit", "crossfit-trazioni", "crossfit-donna", "crossfit-basso", "ocr-rete", "ocr-fango", "ocr-colline")) {
             Path path = Path.of("src/main/resources/static/img/home/" + file + ".webp");
             assertThat(path).exists();
             assertThat(Files.size(path)).isLessThan(60_000);

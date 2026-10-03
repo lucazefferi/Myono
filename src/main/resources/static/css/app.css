@@ -16629,7 +16629,7 @@ label.error-page-menu {
 
 /* «SCHEDE PALESTRA» CON LA SUA FOTO, nella meta' destra della carta (Luca, 28/09: «nella metà dx della
    card, neutralizza lo sfondo e falla sfumare dolcemente in nero assoluto verso sinistra»). Lo sfondo
-   della foto e la sfumatura nel nero sono gia' nel file (static/img/home/palestra-carta.webp); qui la
+   della foto e la sfumatura nel nero sono gia' nel file (static/img/home/palestra-carta-luce.webp); qui la
    maschera stacca solo il bordo sinistro del nero dalla carta, che nera non e', cosi' non si vede dove
    la foto comincia. Sotto al contenuto (isolation), e il dito non la trova. */
 #plan-card { isolation: isolate; }
@@ -16646,13 +16646,13 @@ label.error-page-menu {
   height: min(100%, 170px);
   z-index: -1;
   border-radius: 0 var(--r) 0 0;
-  background: url('/img/home/palestra-carta.webp') right center / cover no-repeat;
+  background: url('/img/home/palestra-carta-luce.webp') right center / cover no-repeat;
   /* La stessa ellisse delle carte della settimana (.week-plan[data-photo]::before), e la stessa sfumatura nel file: la
      foto comincia nello stesso punto in tutte le carte (Luca, 03/10). */
   -webkit-mask-image:
-    radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
+    radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%);
   mask-image:
-    radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
+    radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%);
   pointer-events: none;
 }
 
@@ -16942,7 +16942,9 @@ label.error-page-menu {
    per una seduta e 125 per la gara, con la sfumatura che si stirava sulla sua altezza e la foto inquadrata in un punto
    diverso; e aperta una seduta, la foto finiva con un taglio dritto, perche' l'ellisse non arrivava a zero in fondo. Ora la
    foto e' alta 125 in ogni carta, la carta chiusa piu' bassa ne taglia il fondo (overflow), l'ellisse arriva a zero sul bordo
-   di sotto (raggio verticale 85% dal 15%), e l'inquadratura e' la stessa: --foto-y sullo stesso riquadro. */
+   di sotto (raggio verticale 85% dal 15%), e l'inquadratura e' la stessa: --foto-y sullo stesso riquadro.
+   PIENA FINO AL 40% DELL'ELLISSE (03/10, Luca: «nelle foto non si vede un cazzo»): sfumava gia' dal 12%, e il soggetto, all'81%
+   della carta, stava sotto un velo del 40-60%. Ora la foto e' piena attorno al soggetto e sfuma dopo; i titoli restano sul nero. */
 .week-plan[data-photo] { overflow: hidden; }
 .week-plan[data-photo]::before {
   content: "";
@@ -16956,15 +16958,15 @@ label.error-page-menu {
   background: center right / cover no-repeat;
   background-position: right var(--foto-y, 0%);
   -webkit-mask-image:
-    radial-gradient(ellipse 115% 85% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
+    radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%);
   mask-image:
-    radial-gradient(ellipse 115% 85% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
+    radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%);
   pointer-events: none;
 }
-.week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-pista.webp'); --foto-y: 8%; }
+.week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-pista-luce.webp'); --foto-y: 8%; }
 /* Le altre foto della corsa, scelte a caso per pagina (data-variant, PhotoDeck; Luca, 03/10). */
-.week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-porto-centro.webp'); --foto-y: 8%; }
-.week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-sole.webp'); --foto-y: 8%; }
+.week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-porto-centro-luce.webp'); --foto-y: 8%; }
+.week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-sole-luce.webp'); --foto-y: 8%; }
 /* Nuoto, camminata, la prima di Hyrox, CrossFit e la padella rifatte dagli originali con la skill foto-carta (Luca, 03/10,
    che li ha rimandati); il nuoto e CrossFit hanno tre foto, l'OCR sei. */
 .week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); --foto-y: 8%; }
@@ -16972,18 +16974,18 @@ label.error-page-menu {
 .week-plan[data-photo="swim"][data-variant="3"]::before { background-image: url('/img/home/nuoto-onda.webp'); --foto-y: 8%; }
 .week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-tapis.webp'); --foto-y: 8%; }
 /* Il trekking, tre foto (Luca, 03/10): il bosco, il prato e il sentiero. Il trail running ha le sue due (sotto). */
-.week-plan[data-photo="trek"]::before { background-image: url('/img/home/trekking-bosco.webp'); --foto-y: 8%; }
-.week-plan[data-photo="trek"][data-variant="2"]::before { background-image: url('/img/home/trekking-prato.webp'); --foto-y: 8%; }
-.week-plan[data-photo="trek"][data-variant="3"]::before { background-image: url('/img/home/trekking-sentiero.webp'); --foto-y: 8%; }
+.week-plan[data-photo="trek"]::before { background-image: url('/img/home/trekking-bosco-luce.webp'); --foto-y: 8%; }
+.week-plan[data-photo="trek"][data-variant="2"]::before { background-image: url('/img/home/trekking-prato-luce.webp'); --foto-y: 8%; }
+.week-plan[data-photo="trek"][data-variant="3"]::before { background-image: url('/img/home/trekking-sentiero-luce.webp'); --foto-y: 8%; }
 /* Il trail running, disciplina a se' dal 03/10 (Luca: «SOLO per trail running»): la corsa fra le rocce e la salita. */
 .week-plan[data-photo="trail"]::before { background-image: url('/img/home/trail-roccia.webp'); --foto-y: 8%; }
 .week-plan[data-photo="trail"][data-variant="2"]::before { background-image: url('/img/home/trail-colline.webp'); --foto-y: 8%; }
-.week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-carta.webp'); }
+.week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-carta-luce.webp'); }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-muro.webp'); --foto-y: 8%; }
 /* Hyrox, quattro foto (Luca, 03/10): la palla al muro, il vogatore, la palla, la slitta. Dal 03/10 Hyrox e' una disciplina, e le sue
    sedute e gare le mostrano. */
-.week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo.webp'); --foto-y: 8%; }
-.week-plan[data-photo="hyrox"][data-variant="3"]::before { background-image: url('/img/home/hyrox-palla.webp'); --foto-y: 8%; }
+.week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo-luce.webp'); --foto-y: 8%; }
+.week-plan[data-photo="hyrox"][data-variant="3"]::before { background-image: url('/img/home/hyrox-palla-luce.webp'); --foto-y: 8%; }
 .week-plan[data-photo="hyrox"][data-variant="4"]::before { background-image: url('/img/home/hyrox-slitta.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-squat.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"][data-variant="2"]::before { background-image: url('/img/home/crossfit-front.webp'); --foto-y: 8%; }
@@ -16995,8 +16997,8 @@ label.error-page-menu {
 .week-plan[data-photo="crossfit"][data-variant="7"]::before { background-image: url('/img/home/crossfit-basso.webp'); --foto-y: 8%; }
 /* L'OCR, cinque foto (Luca, 03/10). Il muro e' uscito: il viso era sul bordo destro dello scatto, e messo dove sta nelle
    altre carte sarebbe uscito per meta' («i gradienti di tutte le card devono essere allineati e identici»). */
-.week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-sacco.webp'); --foto-y: 8%; }
-.week-plan[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-scala.webp'); --foto-y: 8%; }
+.week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-sacco-luce.webp'); --foto-y: 8%; }
+.week-plan[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-scala-luce.webp'); --foto-y: 8%; }
 .week-plan[data-photo="ocr"][data-variant="3"]::before { background-image: url('/img/home/ocr-rete.webp'); --foto-y: 8%; }
 .week-plan[data-photo="ocr"][data-variant="4"]::before { background-image: url('/img/home/ocr-fango.webp'); --foto-y: 8%; }
 .week-plan[data-photo="ocr"][data-variant="5"]::before { background-image: url('/img/home/ocr-colline.webp'); --foto-y: 8%; }
