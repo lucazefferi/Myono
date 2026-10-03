@@ -4171,7 +4171,7 @@ Famiglia di S-016 e S-110 (chiuse per i casi che nominavano; questi due non li c
 Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
 
 ### S-259 — Il volume settimanale tolto dalla home il 28/09 ha lasciato Java, una query a ogni apertura, CSS e prove
-**MORTO · VERIFICATO (giro 10, 03/10: tolto in una copia, suite verde a 4120 prove dopo aver cancellato le tre prove che lo tengono) · APERTO**
+**MORTO · VERIFICATO (giro 10, 03/10: tolto in una copia, suite verde a 4120 prove dopo aver cancellato le tre prove che lo tengono) · CORRETTO (potatura del giro 10, 03/10: la query a ogni apertura della home, il Java, il CSS e i numeri del grafico dei volumi tolti; le prove del grafico cancellate, la garanzia delle classi line-N spostata in SevenDaysTest. DECISIONI 2026-10-03 (6))**
 
 - **Dove**: il markup l'ha tolto `e1b753f5` («ui: remove weekly volume card from home», 28/09, solo il template).
   Restano: `DashboardController.java:427-431` (`sessionVolumes` e `trainedKcal`, due attributi che nessun template
@@ -4203,7 +4203,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
 - **Correzione**: lotto A (sotto). **Sforzo**: M.
 
 ### S-260 — Il tema chiaro (DA-FARE §24): nessun percorso scrive più `data-theme="light"`, e il meccanismo resta con 14 prove addosso
-**MORTO · VERIFICATO (giro 10, 03/10: 245 righe di CSS tolte in una copia, 14 prove rosse in 9 classi; l'IT di S-101 spostata sulla tavolozza e vista fallire) · APERTO**
+**MORTO · VERIFICATO (giro 10, 03/10: 245 righe di CSS tolte in una copia, 14 prove rosse in 9 classi; l'IT di S-101 spostata sulla tavolozza e vista fallire) · CORRETTO (potatura del giro 10, 03/10: il tema chiaro tolto dal CSS, da Theme e dagli script; l'IT di S-101 spostata sulla tavolozza e vista rossa; un cookie dell'aspetto con la metà light tiene la tavolozza, prova vista rossa; la colonna preferred_theme in DA-FARE §24, due rilasci. DECISIONI 2026-10-03 (6))**
 
 - **Perché è morto**: nessun percorso scrive `data-theme="light"`. `AthleteProfile.from` prende il tema da
   `account.getPreferredAccent().theme()` (`AthleteProfile.java:77`), `LookCookie.read` da `accent.theme()`, e le cinque
@@ -4236,7 +4236,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
   da decidere dopo. **Sforzo**: M (prove ~120-150 righe da tagliare, quasi tutte metà-chiaro di prove che restano).
 
 ### S-261 — Regole CSS il cui markup se n'è andato col ridisegno (26-30/09)
-**MORTO · VERIFICATO (giro 10, 03/10: parser CSS, ricerca dei prefissi costruiti a runtime, regole tolte in una copia) · APERTO**
+**MORTO · VERIFICATO (giro 10, 03/10: parser CSS, ricerca dei prefissi costruiti a runtime, regole tolte in una copia) · CORRETTO (potatura del giro 10, 03/10: le sei famiglie di regole senza markup tolte, con le due asserzioni su CSS morto. DECISIONI 2026-10-03 (6))**
 
 - **Dove e quando** (ultimo template che le portava): `.card-fold-bare` `app.css:2357-2363` (ebcb1c43, 29/09);
   `.menu-group-inner` `:14109, :14125` (6a9fa3c1, 27/09); `.load-block/.load-heading` `:7878-7882, :9226`, più un
@@ -4251,7 +4251,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
 - **Righe**: ~38. **Sforzo**: S.
 
 ### S-262 — Le regole `[hidden]` per classe sono tornate a crescere: 13
-**MORTO · VERIFICATO (giro 10, 03/10: conteggio e prove che le tengono) · APERTO**
+**MORTO · VERIFICATO (giro 10, 03/10: conteggio e prove che le tengono) · CORRETTO (potatura del giro 10, 03/10: le 13 regole [hidden] per classe tolte; hiddenBeatsTheDisplay chiede la regola globale, vista rossa senza !important. DECISIONI 2026-10-03 (6))**
 
 - **Dove**: `app.css:3097` `.plan-series-empty`, `:10818` `.rest-timer`, `:13448` `.manual-field`, `:14954`
   `.plan-create-step`, `:15094` `.story-empty` (le cinque rimaste delle sei di §23; `.menu-avatar-photo` è uscita col
@@ -4266,7 +4266,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
 - **Righe**: 13. **Sforzo**: S.
 
 ### S-263 — Java senza chiamanti, nuovo dal giro 9
-**MORTO · VERIFICATO (giro 10, 03/10: grafo delle chiamate sul bytecode con le cinque ricerche, tolto in una copia, suite verde) · APERTO**
+**MORTO · VERIFICATO (giro 10, 03/10: grafo delle chiamate sul bytecode con le cinque ricerche, tolto in una copia, suite verde) · CORRETTO (potatura del giro 10, 03/10: il Java senza chiamanti tolto; le prove dell'ora legale e del pager spostate sul codice vivo. DECISIONI 2026-10-03 (6))**
 
 - `BodyMeasureField.unreadableHeight/unreadableCircumference` (`BodyMeasureField.java:48-56`): nessun chiamante, né nel
   main né nelle prove.
@@ -4284,7 +4284,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
   prove dell'overload. **Righe**: ~35 main. **Sforzo**: S.
 
 ### S-264 — Il ramo «plugin Haptics» di `app.js` non può scattare: l'app nativa non include `@capacitor/haptics`
-**MORTO · VERIFICATO (giro 10, 03/10: dipendenze di `mobile/`) + PLAUSIBILE (non visto su un telefono) · APERTO**
+**MORTO · VERIFICATO (giro 10, 03/10: dipendenze di `mobile/`) + PLAUSIBILE (non visto su un telefono) · CORRETTO (potatura del giro 10, 03/10: il ramo Haptics di app.js tolto, EveryTapIsFeltTest aggiornata. DECISIONI 2026-10-03 (6))**
 
 - **Dove**: `app.js:6098-6102` (`tick`) e la strategia E di `haptic-test.js:69-75`.
 - **Perché**: l'app nativa include solo `@capacitor/app`, `@capacitor/browser`, `@hybrx/health`
@@ -4295,7 +4295,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
   **Correzione**: togliere il ramo, o aggiungere il plugin se Luca lo vuole — è una decisione (vedi S-139). **Sforzo**: S.
 
 ### S-265 — Due chiavi dei messaggi tenute vive da un prefisso generoso di `UnusedMessageKeyTest`
-**MORTO · VERIFICATO (giro 10, 03/10: ricerca delle chiavi nei template e nel codice) · APERTO**
+**MORTO · VERIFICATO (giro 10, 03/10: ricerca delle chiavi nei template e nel codice) · CORRETTO (potatura del giro 10, 03/10: le due chiavi tolte; UnusedMessageKeyTest più stretta, vista rossa con le chiavi ancora nei pacchetti. DECISIONI 2026-10-03 (6))**
 
 - `field.measurements`, `field.bmi` (`messages.properties:38,42`, `messages_it.properties:47,51`): l'unico `'field.' +`
   (`user/profile.html:454`) produce solo `waist|neck|hip`. Nessun altro uso, neanche in Java.
@@ -4312,7 +4312,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
   prova sull'iPhone?). **Sforzo**: S.
 
 ### S-267 — Colonne: due da togliere (una subito, una dopo il tema chiaro), cinque ancora da decidere
-**MORTO · VERIFICATO (giro 10, 03/10: 126 migrazioni applicate a un database di prova, nessun lettore in SQL nativo né nei vincoli) · APERTO**
+**MORTO · VERIFICATO (giro 10, 03/10: 126 migrazioni applicate a un database di prova, nessun lettore in SQL nativo né nei vincoli) · IN PARTE (03/10: `workout_sessions.adoption_answered` tolta con V127; `users.preferred_theme` in due rilasci, DA-FARE §24; le colonne di S-139 sono decisioni) · APERTO**
 
 - **`workout_sessions.adoption_answered`** (V45): non mappata e mai letta da b39017f7 (29/09); `OPERAZIONI.md:1485`
   dice già «can be dropped by a later migration, once [V125] is in production». Nessun indice né vincolo che la nomini
@@ -4331,7 +4331,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
   `adoption_answered`, M per il tema (due rilasci).
 
 ### S-268 — Una ventina di membri usati solo dalle prove
-**MORTO · VERIFICATO (giro 10, 03/10: grafo delle chiamate; priorità bassa) · APERTO**
+**MORTO · VERIFICATO (giro 10, 03/10: grafo delle chiamate; priorità bassa) · IN PARTE (03/10: i quattro membri più netti tolti; gli altri restano, con il perché in DECISIONI 2026-10-03 (6)) · APERTO**
 
 Il grafo li vede chiamati solo da `src/test`; il confronto con 7b0d730 dice quali sono nuovi.
 - **Nuovi dal giro 9**: `LastSessionCard(activity, zone, rating, volumeKg)` (`LastSessionCard.java:32`),
@@ -4348,7 +4348,7 @@ Il grafo li vede chiamati solo da `src/test`; il confronto con 7b0d730 dice qual
 - **Righe**: ~90 main, una ventina di prove da spostare su una fixture o sui costruttori canonici. **Sforzo**: M.
 
 ### S-269 — Commenti e frasi false lasciati dal tema chiaro spento e dal volume tolto
-**BASSO · VERIFICATO (giro 10, 03/10: letti uno per uno) · APERTO**
+**BASSO · VERIFICATO (giro 10, 03/10: letti uno per uno) · CORRETTO (potatura del giro 10, 03/10: le frasi elencate sono vere o tolte con il loro codice. DECISIONI 2026-10-03 (6))**
 
 `landing.html:14-20` (una casella del chiaro che non esiste); `app.css:763-770` (la «vetrina» e un `:has()` che non
 ci sono più) e `:886-896` («due sono scure e due chiare»); il javadoc di `ContrastTest.palette` («four palettes… two
