@@ -17142,7 +17142,7 @@ label.error-page-menu {
 }
 .week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-pista.webp'); --foto-y: 8%; }
 /* Le altre foto della corsa, scelte a caso per pagina (data-variant, PhotoDeck; Luca, 03/10). */
-.week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-porto.webp'); --foto-y: 8%; }
+.week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-porto-centro.webp'); --foto-y: 8%; }
 .week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-sole.webp'); --foto-y: 8%; }
 .week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-oggi.webp'); }
 .week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-oggi.webp'); --foto-y: 6%; }

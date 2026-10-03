@@ -53,14 +53,14 @@ class TheRunPhotoChangesTest {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"));
         for (String rule : List.of(
                 ".week-plan[data-photo=\"run\"]::before { background-image: url('/img/home/corsa-pista.webp');",
-                ".week-plan[data-photo=\"run\"][data-variant=\"2\"]::before { background-image: url('/img/home/corsa-porto.webp');",
+                ".week-plan[data-photo=\"run\"][data-variant=\"2\"]::before { background-image: url('/img/home/corsa-porto-centro.webp');",
                 ".week-plan[data-photo=\"run\"][data-variant=\"3\"]::before { background-image: url('/img/home/corsa-sole.webp');",
                 ".week-plan[data-photo=\"ocr\"]::before { background-image: url('/img/home/ocr-muro.webp');",
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"2\"]::before { background-image: url('/img/home/ocr-sacco.webp');",
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"3\"]::before { background-image: url('/img/home/ocr-scala.webp');")) {
             assertThat(css).contains(rule);
         }
-        for (String file : List.of("corsa-pista", "corsa-porto", "corsa-sole", "ocr-muro", "ocr-sacco", "ocr-scala")) {
+        for (String file : List.of("corsa-pista", "corsa-porto-centro", "corsa-sole", "ocr-muro", "ocr-sacco", "ocr-scala")) {
             Path path = Path.of("src/main/resources/static/img/home/" + file + ".webp");
             assertThat(path).exists();
             assertThat(Files.size(path)).isLessThan(60_000);

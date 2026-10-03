@@ -26331,3 +26331,8 @@ di così non si può.
 `data-photo="ocr"`: l'OCR esiste come obiettivo dell'atleta (`AthleteGoal.OCR`), non come sport di una seduta o di
 una gara. Collegarle è una decisione a parte. Viste in tutte e due le carte, a 360 e a 390, forzando l'attributo.
 
+**E il porto, più al centro** (Luca, stesso giorno, con il corridore cerchiato: *«Soggetto più centrato»*). Lo scatto
+è verticale, e la parte della foto che si vede nella carta è stretta. Al 72% il corridore stava attaccato al bordo
+sinistro della foto, quasi nel velo. Ora sta all'80%, al centro di quello che si vede, e cambia nome
+(`corsa-porto-centro`). A 360 il braccio sfiora la freccia: è il prezzo di questa foto. Le altre foto restano al 72%.
+
