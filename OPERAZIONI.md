@@ -823,14 +823,22 @@ cookie agree on what thirty days means.
 `REMEMBER_ME_DAYS` controls remembered-device lifetime. `COOKIE_SECURE` should remain true in
 production.
 
-**What a session may hold, and how much** (scan rounds 4-5). Sessions live in the heap for thirty
-minutes. A refused anonymous `GET` leaves no session (no request cache, S-192); the sign-in and
-registration pages leave a small one for their CSRF token (about 2.5 KB, S-202). **A cookie for a session
-the server no longer has** (after a release, or thirty minutes): on a public page - the vetrina, the notice,
-the assets, registration - the cookie is cleared (`Max-Age=0`) and no session is opened, since 2026-10-02
-(before, every such request opened one, so invented cookies could fill the heap one request at a time); on
-any other page, and on a form sent with it, a small session is opened for the page it is sent back to, as
-Spring's own strategy does - which is how an anonymous `POST` can still open one (scan S-238). An athlete has at most
+**What a session may hold, and how much** (scan rounds 4-5, and 10). Sessions live in the heap for thirty
+minutes, with no ceiling of their own, so **somebody who has not signed in opens one in two places only**
+(since 2026-10-03): the `GET` of the sign-in or registration page, which keeps the form's CSRF token (about
+2.5 KB) and is counted per network - thirty a minute, then a 429 with no session (S-202); and a registration
+sent from our own page after its session had gone, which comes back to the form with what was typed (a flash
+in a new session). Nothing else opens one: not a refused anonymous `GET` (no request cache, S-192), not
+`HEAD`, `/login/throttled` or the error pages (S-202, reopened in round 10: each opened one, uncounted), not a
+refused `POST` without a cookie (S-238: five thousand were 5,663 sessions). `FormTokens` is where that is
+decided. **A cookie for a session the server no longer has** (after a release, or thirty minutes) is cleared
+(`Max-Age=0`) instead of being replaced by a new session: a public page comes back to itself, anything else
+goes to `/login?expired`, whose form then opens its session under the count above. After a release, then,
+athletes without «Mantieni l'accesso» reach the sign-in page through that count: thirty a minute from one
+network (a gym's wifi) is the figure to remember if a 429 is ever reported there.
+**A form posted to Hybrx by another site** (`Sec-Fetch-Site: cross-site`, or an `Origin` that is not
+`APP_PUBLIC_BASE_URL`) gets the 403 page and no `Set-Cookie` at all: before, the new session cookie of the
+answer replaced the athlete's, and a page she merely visited signed her out (S-238). An athlete has at most
 three sessions, each with at most five redirects' worth of flash attributes still unread
 (`BoundedFlashMaps`, S-201: five maps, one per redirect, whatever each carries), and a
 urlencoded form is read up to 256 KB (`server.tomcat.max-http-form-post-size`, S-203): a bigger one

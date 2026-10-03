@@ -83,7 +83,7 @@ class AStaleVisitAnswersByItsRulesTest {
         stale.answer(new MockHttpServletRequest("GET", "/login"), login);
         assertThat(login.getRedirectedUrl()).isEqualTo("/login?expired");
 
-        MockHttpServletRequest withQuery = new MockHttpServletRequest("GET", "/register");
+        MockHttpServletRequest withQuery = dead(new MockHttpServletRequest("GET", "/register"));
         withQuery.setQueryString("lang=en");
         MockHttpServletResponse response = new MockHttpServletResponse();
         stale.answer(withQuery, response);
@@ -91,6 +91,68 @@ class AStaleVisitAnswersByItsRulesTest {
         assertThat(withQuery.getSession(false)).as("nessuna sessione per una pagina pubblica").isNull();
         assertThat(response.getCookie("JSESSIONID")).as("il cookie morto si cancella").isNotNull()
                 .extracting(jakarta.servlet.http.Cookie::getMaxAge).isEqualTo(0);
+    }
+
+    /**
+     * S-238, giro 10: un modulo che un altro sito invia dal browser dell'atleta è un 403 dov'è, senza sessione e
+     * senza cookie - anche con il solo {@code Origin} - perché il cookie dell'atleta non è partito e qualunque
+     * cookie scritto sotto quel nome sostituirebbe il suo. Un collegamento da un altro sito ({@code GET}) invece
+     * passa: dopo un rilascio deve arrivare alla sua pagina.
+     */
+    @Test
+    @DisplayName("un modulo da un altro sito: 403 senza sessione né cookie; un link da un altro sito passa")
+    void aFormFromAnotherSiteIsRefusedWhereItStands() throws Exception {
+        for (String[] foreign : new String[][] {{"Sec-Fetch-Site", "cross-site"}, {"Sec-Fetch-Site", "same-site"},
+                {"Origin", "https://attacker.example"}, {"Origin", "null"}}) {
+            for (String path : new String[] {"/dashboard", "/register", "/logout"}) {
+                MockHttpServletRequest form = new MockHttpServletRequest("POST", path);
+                form.addHeader(foreign[0], foreign[1]);
+                MockHttpServletResponse response = new MockHttpServletResponse();
+                stale.answer(form, response);
+                String what = foreign[1] + " POST " + path;
+                assertThat(response.getStatus()).as(what).isEqualTo(403);
+                assertThat(response.getForwardedUrl()).as(what).isEqualTo("/error/403");
+                assertThat(form.getSession(false)).as(what).isNull();
+                assertThat(response.getCookies()).as(what).isEmpty();
+            }
+        }
+
+        MockHttpServletRequest link = dead(new MockHttpServletRequest("GET", "/dashboard"));
+        link.addHeader("Sec-Fetch-Site", "cross-site");
+        MockHttpServletResponse followed = new MockHttpServletResponse();
+        stale.answer(link, followed);
+        assertThat(followed.getRedirectedUrl()).isEqualTo("/login?expired");
+    }
+
+    /**
+     * S-238: un {@code POST} senza cookie non apre una sessione e non cancella niente - un {@code Max-Age=0} scritto
+     * a una richiesta che il cookie non l'ha portato cancellerebbe quello che il browser tiene; con un cookie morto,
+     * lo cancella invece di sostituirlo con una sessione nuova, anche sulla registrazione che non dice da dove viene.
+     */
+    @Test
+    @DisplayName("un POST senza cookie: nessuna sessione e nessun cookie toccato; con un cookie morto, si cancella")
+    void aPostClearsOnlyTheCookieItBrought() throws Exception {
+        MockHttpServletRequest bare = new MockHttpServletRequest("POST", "/qualunque");
+        MockHttpServletResponse untouched = new MockHttpServletResponse();
+        stale.answer(bare, untouched);
+        assertThat(untouched.getRedirectedUrl()).isEqualTo("/login?expired");
+        assertThat(bare.getSession(false)).isNull();
+        assertThat(untouched.getCookies()).isEmpty();
+
+        MockHttpServletRequest refused = dead(new MockHttpServletRequest("POST", "/register"));
+        MockHttpServletResponse cleared = new MockHttpServletResponse();
+        stale.answer(refused, cleared);
+        assertThat(cleared.getRedirectedUrl()).isEqualTo("/register?scaduta");
+        assertThat(refused.getSession(false)).as("nessun flash da tenere: nessuna sessione").isNull();
+        assertThat(cleared.getCookie("JSESSIONID")).isNotNull()
+                .extracting(jakarta.servlet.http.Cookie::getMaxAge).isEqualTo(0);
+    }
+
+    /** Una richiesta con il cookie di una sessione che il server non ha più. */
+    private static MockHttpServletRequest dead(MockHttpServletRequest request) {
+        request.setRequestedSessionId("morta");
+        request.setRequestedSessionIdValid(false);
+        return request;
     }
 
     private record Answer(FlashMap flash, Map<String, String> kept) {

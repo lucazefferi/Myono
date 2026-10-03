@@ -276,20 +276,18 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     /**
      * Un altro sito può far partire un {@code POST /register} dal browser di qualcuno: il cookie Lax non parte, il
      * rifiuto è «Missing», e rimettere i valori riempirebbe il modulo della vittima con l'indirizzo di chi
-     * attacca (critica del server, E4). Solo una richiesta che dice di venire da qui si porta dietro i campi.
+     * attacca (critica del server, E4). Solo una richiesta che dice di venire da qui si porta dietro i campi - e
+     * dal giro 10 (S-238) quella da un altro sito non torna nemmeno al modulo: è rifiutata. Che lo sia senza sessione
+     * e senza cookie lo prova {@link ASessionOpensOnlyWhereItIsCountedIT}, in un contesto senza {@code csrf()}.
      */
     @Test
-    @DisplayName("un invio da un altro sito torna al modulo vuoto")
+    @DisplayName("un invio da un altro sito non torna al modulo e non tiene niente")
     void aSignUpFromAnotherSiteKeepsNothing() throws Exception {
         var refused = mockMvc.perform(staleSignUp("attacker@example.com").header("Sec-Fetch-Site", "cross-site"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/register?scaduta"))
+                .andExpect(status().isForbidden())
                 .andReturn();
 
-        assertThat(followWithTheNewSession(refused))
-                .contains("Il modulo è scaduto")
-                .doesNotContain("attacker@example.com")
-                .doesNotContain("Giulia Rossi");
+        assertThat(userAccounts.existsByEmailIgnoreCase("attacker@example.com")).isFalse();
     }
 
     /**

@@ -180,13 +180,23 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
      * sessions and 2.5 MB held for half an hour. A person loads the page a few times; thirty a
      * minute is a script. Counted per network, like every limit on a stranger, and only without a
      * session: whoever already has one reloads for free.
+     *
+     * <p>And only these visits may open one: {@link FormTokens} asks {@link #isAFirstVisitToAPublicForm}
+     * before keeping a token in a new session. Counting the {@code GET}s was not enough while every page that
+     * draws the layout opened its own - {@code HEAD /login}, {@code /login/throttled}, the error pages -
+     * uncounted (giro 10, 03/10).
      */
     static final int PAGE_VIEWS_PER_MINUTE = 30;
 
     /** The two public pages that draw a form, and so open a session to hold its token. */
     private static final java.util.Set<String> PUBLIC_FORMS = java.util.Set.of(LOGIN_PATH, "/register");
 
-    private boolean isAFirstVisitToAPublicForm(HttpServletRequest request) {
+    /**
+     * A visit with no session that draws one of the two public forms: what is counted here, and the only
+     * request a CSRF token may open a session for ({@link FormTokens}). One predicate for both, so the pages
+     * that open a session and the pages that are counted cannot drift apart.
+     */
+    static boolean isAFirstVisitToAPublicForm(HttpServletRequest request) {
         return HttpMethod.GET.matches(request.getMethod()) && request.getSession(false) == null
                 && PUBLIC_FORMS.contains(UrlPathHelper.defaultInstance.getPathWithinApplication(request));
     }

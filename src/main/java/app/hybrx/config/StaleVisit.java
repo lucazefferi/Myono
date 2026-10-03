@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -28,6 +29,10 @@ import app.hybrx.security.SessionTerminator;
  * both: the invalid session strategy, and the anonymous branch of {@code SecurityConfig.staleFormOr403}.
  *
  * <ul>
+ *   <li><b>A form sent by another site</b> ({@code Sec-Fetch-Site: cross-site}, or an {@code Origin} that is not
+ *       ours) is a 403 where it stands, with no session and no cookie (S-238, giro 10, 03/10). The athlete's
+ *       {@code SameSite=Lax} cookie does not travel with it, and the {@code Set-Cookie: JSESSIONID} of the answer
+ *       replaced hers: a page that posted a form to Hybrx signed out anybody without «Mantieni l'accesso».
  *   <li><b>{@code POST /register}</b> goes back to {@code /register?scaduta}, with what was typed: the name,
  *       the address, the date and the colour. Before, it went to the <em>sign-in</em> page with «La sessione è
  *       scaduta. Inserisci di nuovo le credenziali.» - somebody with no account and no credentials, and with
@@ -45,6 +50,12 @@ import app.hybrx.security.SessionTerminator;
  *       {@code HX-Redirect}, because a redirect the XHR followed would put the sign-in page inside its target.
  * </ul>
  *
+ * <p><b>A session is opened by one answer only</b>: the stale sign-up from here, whose flash lives in it. Every
+ * other answer clears a dead cookie, if one came, and opens nothing (S-238): the page it sends to opens its own
+ * session when it draws a form, and only there, counted ({@code FormTokens}, {@code LoginThrottleFilter}). Before,
+ * every refused {@code POST} without a cookie and every invented cookie on a protected page held a session for
+ * half an hour.
+ *
  * <p>The flash goes through {@link BoundedFlashMaps} - the DispatcherServlet's, at most five per session
  * (S-201) - and names its page: without a target the first request of the session to reach the
  * DispatcherServlet would take it, another tab or an asset (E3). Every value is cut to its field's limit
@@ -57,6 +68,9 @@ public final class StaleVisit implements InvalidSessionStrategy {
 
     /** The page that comes back to itself after a refused token. */
     static final String SIGN_UP = "/register";
+
+    /** Where a form from another site is refused: the 403 page, which a signed-in athlete reads as hers. */
+    static final String REFUSED = "/error/403";
 
     /** The flash attribute {@code AuthController.registerPage} reads the typed fields from. */
     public static final String KEPT = "staleSignUp";
@@ -81,44 +95,56 @@ public final class StaleVisit implements InvalidSessionStrategy {
 
     @Override
     public void onInvalidSessionDetected(HttpServletRequest request, HttpServletResponse response)
-            throws IOException {
+            throws IOException, ServletException {
         answer(request, response);
     }
 
     /** The answer, for either door. */
-    public void answer(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    public void answer(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         String context = request.getContextPath();
         String path = request.getRequestURI().substring(context.length());
         String method = request.getMethod();
+        boolean reading = "GET".equals(method) || "HEAD".equals(method);
 
+        if (!reading && fromElsewhere(request)) {
+            // A form another site sent from somebody's browser (S-238, giro 10): the athlete's SameSite=Lax cookie
+            // did not come with it, so whatever this answer wrote under that name - a new session, a cleared cookie -
+            // would replace hers, and without «Mantieni l'accesso» she was signed out by a page she only visited.
+            // Refused where it stands, with no session and no cookie; her session is untouched, and the page's
+            // button takes her back to it. Only for a form: a link from another site is a GET, and an athlete
+            // following one after a release must still reach her page.
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            request.getRequestDispatcher(REFUSED).forward(request, response);
+            return;
+        }
         if ("POST".equals(method) && SIGN_UP.equals(path)) {
-            // A new session, as Spring's own strategy opens: the flash lives in it, and the form we send back to
-            // carries a fresh token and a cookie the server knows, so the round trip is not repeated.
-            request.getSession(true);
+            // The one answer that opens a session: the flash of what was typed lives in it, and the form we send
+            // back to carries a fresh token and a cookie the server knows, so the round trip is not repeated. Only
+            // when there is something to keep: a request that does not say it comes from here gets the empty form,
+            // and the session the form opens when it is drawn, counted under S-202.
             if (fromHere(request)) {
+                request.getSession(true);
                 FlashMap kept = new FlashMap();
                 kept.put(KEPT, typedFields(request));
                 kept.setTargetRequestPath(context + SIGN_UP);
                 flashMaps.saveOutputFlashMap(kept, request, response);
+            } else {
+                forgetADeadCookie(request, response);
             }
             response.sendRedirect(context + SIGN_UP + "?scaduta");
             return;
         }
-        if (("GET".equals(method) || "HEAD".equals(method)) && publicPages.matches(request)
-                && !"/login".equals(path)) {
-            // The dead cookie is cleared rather than replaced by a session (verifica del server del taglio 10, F2):
-            // a page anybody may open needs none, and a new one each time meant that a thousand GET / with a
-            // thousand invented cookies kept a thousand sessions in memory for half an hour - on pages S-202 does
-            // not count. The request that follows comes without the cookie, so there is no loop; a page that
-            // wants a session for its form (registration) opens it then, under S-202.
-            SessionTerminator.FORGET_THE_SESSION.logout(request, response, null);
+        // Everywhere else the dead cookie is cleared rather than replaced by a session (verifica del server del
+        // taglio 10, F2, and S-238 for the rest): a session opened for each answer meant that a thousand requests
+        // with a thousand invented cookies - or with none, on a POST - kept a thousand sessions in memory for half
+        // an hour, on pages S-202 does not count. The request that follows comes without the cookie, so there is
+        // no loop; the sign-in form opens the session for its token when it is drawn, under S-202.
+        forgetADeadCookie(request, response);
+        if (reading && publicPages.matches(request) && !"/login".equals(path)) {
             String query = request.getQueryString();
             response.sendRedirect(context + path + (query == null ? "" : "?" + query));
             return;
         }
-        // The sign-in page draws its form with a token: the session it needs is opened here, as Spring's own
-        // strategy does, so that /login?expired does not arrive with the dead cookie and come straight back.
-        request.getSession(true);
         String signIn = context + "/login?expired";
         if (request.getHeader("HX-Request") != null) {
             response.setStatus(HttpServletResponse.SC_NO_CONTENT);
@@ -126,6 +152,34 @@ public final class StaleVisit implements InvalidSessionStrategy {
             return;
         }
         response.sendRedirect(signIn);
+    }
+
+    /**
+     * Clears the session cookie the request came with, when the server no longer has its session. Only then: a
+     * request that brought no cookie has nothing to clear, and a {@code Max-Age=0} written to it would delete a
+     * cookie the browser holds and did not send - the athlete's, on a form from another site. And not a live
+     * session, which the access-denied door reaches with a token that does not match: that one stays.
+     */
+    private static void forgetADeadCookie(HttpServletRequest request, HttpServletResponse response) {
+        if (request.getRequestedSessionId() != null && request.getSession(false) == null) {
+            SessionTerminator.FORGET_THE_SESSION.logout(request, response, null);
+        }
+    }
+
+    /**
+     * Whether the refused form says it was sent by another site: {@code Sec-Fetch-Site} {@code cross-site} or
+     * {@code same-site} ({@code none} is the person's own gesture, never a page), or - from a browser that does not
+     * send it - an {@code Origin} that is not {@code app.public-base-url}. A request that says neither (a script, a
+     * test) is not called foreign: it has no athlete's cookie to replace, and since S-238 no answer to it opens a
+     * session.
+     */
+    boolean fromElsewhere(HttpServletRequest request) {
+        String site = request.getHeader("Sec-Fetch-Site");
+        if (site != null) {
+            return "cross-site".equals(site) || "same-site".equals(site);
+        }
+        String origin = request.getHeader("Origin");
+        return origin != null && !publicOrigin.isEmpty() && !publicOrigin.equalsIgnoreCase(origin.strip());
     }
 
     /**
