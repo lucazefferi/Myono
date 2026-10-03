@@ -47,12 +47,12 @@ class TheRunPhotoChangesTest {
     void everyVariantHasItsFile() throws Exception {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"));
         for (String rule : List.of(
-                ".week-plan[data-photo=\"run\"]::before { background-image: url('/img/home/corsa-oggi-pista.webp');",
-                ".week-plan[data-photo=\"run\"][data-variant=\"2\"]::before { background-image: url('/img/home/corsa-oggi-porto.webp');",
-                ".week-plan[data-photo=\"run\"][data-variant=\"3\"]::before { background-image: url('/img/home/corsa-oggi-sole.webp');")) {
+                ".week-plan[data-photo=\"run\"]::before { background-image: url('/img/home/corsa-pista.webp');",
+                ".week-plan[data-photo=\"run\"][data-variant=\"2\"]::before { background-image: url('/img/home/corsa-porto.webp');",
+                ".week-plan[data-photo=\"run\"][data-variant=\"3\"]::before { background-image: url('/img/home/corsa-sole.webp');")) {
             assertThat(css).contains(rule);
         }
-        for (String file : List.of("corsa-oggi-pista", "corsa-oggi-porto", "corsa-oggi-sole")) {
+        for (String file : List.of("corsa-pista", "corsa-porto", "corsa-sole")) {
             Path path = Path.of("src/main/resources/static/img/home/" + file + ".webp");
             assertThat(path).exists();
             assertThat(Files.size(path)).isLessThan(60_000);

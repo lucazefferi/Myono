@@ -394,6 +394,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (5) — «Due carote» non si registrava: una stima senza descrizione spezzava il controllo
 - 2026-10-03 (6) — La foto della corsa nuova, con il corridore più a destra
 - 2026-10-03 (7) — Tre foto della corsa, una a caso per pagina
+- 2026-10-03 (8) — Le foto delle carte inquadrate per la parte destra, con una skill per le prossime
 
 ### Mobile e integrazioni
 
@@ -26285,4 +26286,32 @@ script, così la foto è giusta dal primo istante, senza un cambio sotto gli occ
 tutti i ventuno giorni della finestra, anche quelle nascoste, e il mazzo avanzava anche su quelle. Ora le carte dei
 giorni nascosti prendono una foto a caso senza toccare il mazzo (`PhotoDeck.any`). `TheRunPhotoChangesTest`;
 provato sulla Home ricaricando cinque volte.
+
+## 2026-10-03 (8) — Le foto delle carte inquadrate per la parte destra, con una skill per le prossime
+
+Luca: *«Adatta sempre soggetti e inquadratura per farle stare bene nella parte dx delle card»*.
+
+**Prima**, guardate nelle due carte, le tre foto della corsa avevano tre difetti:
+- **pista**: il corridore era dentro il velo con cui il foglio di stile sfuma la foto da sinistra, e usciva scurito;
+- **controsole**: il corridore finiva sotto la freccia;
+- **porto**: il corridore era piccolo.
+
+**Le misure.** La foto sta a destra, larga il 68% della carta. Il foglio di stile la vela da sinistra, fino a circa il
+77% della sua larghezza, e da sotto dal 65%. La carta di una seduta ne mostra il 62% alto, quella della gara l'87%.
+
+**Le regole, nello script** `.claude/skills/foto-carta/foto-carta.py`:
+- il soggetto al **72%** della larghezza, cioè all'81% della carta, fra la fine del nome e la freccia. Al 76% toccava
+  la freccia, al 65-70% restava nel velo;
+- la testa al **12%** dell'altezza e i fianchi al **58%**: nella carta bassa si vede dalla testa ai fianchi, in quella
+  della gara fino alle ginocchia;
+- **nessuna striscia vuota a destra**: se lo scatto non arriva al bordo, si ingrandisce, non si sposta il soggetto;
+- la sfumatura a sinistra parte dal bordo vero dello scatto quando finisce prima del 30%: si vedeva il taglio fra la
+  foto e il nero.
+
+Le tre foto rifatte con nomi nuovi (`corsa-pista`, `corsa-porto`, `corsa-sole`) per via della cache, e quelle vecchie
+tolte. Viste in tutte e due le carte. **La skill `foto-carta`** è la procedura per ogni foto che arriva dopo.
+
+**Non rifatte**: le foto di nuoto, camminata, palestra, Hyrox e CrossFit. Gli originali qui non ci sono, solo le
+versioni da 480 punti già ritagliate, e rifarle da quelle le sgranerebbe. Si rifanno con la skill quando arrivano gli
+originali.
 

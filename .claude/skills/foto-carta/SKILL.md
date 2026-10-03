@@ -1,0 +1,24 @@
+---
+name: foto-carta
+description: Preparare una foto per la carta di una disciplina sulla Home (corsa, nuoto, camminata, palestra, gara) - soggetto e inquadratura che stanno bene nella parte destra della carta, il filtro di tutte le altre, un nome nuovo e la regola nel foglio di stile. Da usare ogni volta che Luca manda una foto nuova per le carte.
+---
+
+# Una foto per le carte
+
+Chiesto da Luca il 03/10: *«Adatta sempre soggetti e inquadratura per farle stare bene nella parte dx delle card»*.
+
+1. **Le misure nell'originale.** Dalla foto mandata, in pixel dell'originale (non di come si vede in chat: le foto
+   arrivano più grandi), la cima della testa, la suola più bassa e il centro del busto in orizzontale.
+2. **Lo script**, dalla radice del repository:
+   `python3 .claude/skills/foto-carta/foto-carta.py ORIGINALE TESTA_Y PIEDI_Y CENTRO_X NOME`.
+   L'inquadratura è nello script, con il perché delle misure: il soggetto al 72% della larghezza, la testa al 12%
+   dell'altezza, i fianchi al 58%, e nessuna striscia vuota a destra. Il filtro è il bianco e nero scurito, con il
+   lato sinistro che sfuma nel nero. Esce `src/main/resources/static/img/home/NOME.webp`, 480×282, pochi KB.
+3. **Un nome nuovo, sempre.** Le immagini restano in cache un anno senza impronta nel nome
+   (`src/main/resources/static/CLAUDE.md`): ridisegnare un file con lo stesso nome lascia la foto vecchia sui
+   telefoni. Il file vecchio si toglie.
+4. **La regola nel foglio di stile**: `.week-plan[data-photo="run"]::before` per la prima foto della disciplina, e
+   `[data-variant="N"]` per le altre (scelte a caso, `PhotoDeck`, che sa quante sono). Le prove che nominano i file:
+   `TheRunCardHasItsPhotoTest`, `TheRunPhotoChangesTest`.
+5. **Guardarla nelle due carte**, quella di una seduta (si vede il 62% alto della foto) e quella della gara
+   (l'87%), a 360 e 390 (skill `controllo-ui`). La testa intera, il soggetto fra la fine del nome e la freccia.
