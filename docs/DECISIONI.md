@@ -26360,3 +26360,22 @@ richiesta era malformata). Riga a info con la classe, nessuna traccia.
 
 **La prova.** `AClientMistakeIsNotOurErrorTest`, con i moduli veri (`GoalsForm`, `PlanSaveForm`) e una prova per ogni
 forma, più nessuna riga ERROR nel registro dei due gestori; vista rossa sul codice di prima (cinque casi a 500).
+
+### La scheda cancellata altrove non mette la libreria dentro al costruttore (S-257)
+
+**Cosa non andava.** Il costruttore della scheda aperto, la stessa scheda cancellata dalla libreria in un'altra scheda
+del browser (o dal telefono), poi «+ Aggiungi esercizio»: `TrainingPlanController.answer` rispondeva `redirect:/plans`
+anche a una richiesta htmx, l'XHR lo seguiva e la libreria intera - testata, avvisi, barra, script - prendeva il posto di
+`#plan-builder` (nello scan, in Chromium: due `<main>`, sette barre). È la regola di `templates/CLAUDE.md` del 26/09,
+violata da un ramo il cui commento diceva proprio «chiedi al browser la libreria».
+
+**Cosa fa adesso.** Sul ramo htmx, una scheda che non c'è più risponde `HX-Redirect: /plans` con un 204, come
+`WorkoutSessionController.gone`; i cinque comandi che passano da `answer` (salva, «+ esercizio», togli esercizio, «+»
+serie, togli serie) ricevono la risposta per scriverci l'intestazione. Senza script resta il redirect.
+
+**La prova.** `APlanGoneElsewhereIsNotAPageInsideAPageTest`, MockMvc con `HX-Request` sui cinque indirizzi: 204 e
+`HX-Redirect`; vista rossa sul codice di prima (302 su tutti e cinque).
+
+**Cosa non si fa.** La variante minore dello scan (PLAUSIBILE): chiudendo il foglio di modifica, `app.js` (`scarta()`)
+rilegge la pagina della scheda con `select: '#plan-builder'`, e su una scheda sparita il `GET` risponde `302 /plans` - il
+costruttore sparisce senza una parola, senza pagina dentro la pagina. Non è un ramo di `answer`, e resta com'è.

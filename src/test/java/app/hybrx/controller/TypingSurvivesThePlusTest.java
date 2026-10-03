@@ -86,7 +86,8 @@ class TypingSurvivesThePlusTest {
     void thePlusSavesFirst() {
         PlanSaveForm form = typed();
         controller.addSet(PLAN, EXERCISE, form, "true", model(),
-                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap(),
+                new org.springframework.mock.web.MockHttpServletResponse());
 
         InOrder order = inOrder(plans);
         order.verify(plans).saveAll(ATHLETE, PLAN, form);
@@ -99,11 +100,14 @@ class TypingSurvivesThePlusTest {
         PlanSaveForm form = typed();
 
         controller.removeSet(PLAN, EXERCISE, SET, form, "true", model(),
-                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap(),
+                new org.springframework.mock.web.MockHttpServletResponse());
         controller.removeExercise(PLAN, EXERCISE, form, "true", model(),
-                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap(),
+                new org.springframework.mock.web.MockHttpServletResponse());
         controller.addExercise(PLAN, form, "true", model(),
-                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap(),
+                new org.springframework.mock.web.MockHttpServletResponse());
 
         // Una per comando: tre comandi, tre salvataggi.
         verify(plans, org.mockito.Mockito.times(3)).saveAll(eq(ATHLETE), eq(PLAN), any());
@@ -120,7 +124,8 @@ class TypingSurvivesThePlusTest {
     @DisplayName("senza campi non si salva niente, e il comando fa comunque il suo mestiere")
     void anEmptyFormWritesNothing() {
         controller.addSet(PLAN, EXERCISE, new PlanSaveForm(), "true", model(),
-                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap(),
+                new org.springframework.mock.web.MockHttpServletResponse());
 
         verify(plans, never()).saveAll(any(), any(), any());
         verify(plans).addSet(ATHLETE, PLAN, EXERCISE);
