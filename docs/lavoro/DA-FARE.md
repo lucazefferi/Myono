@@ -1062,6 +1062,20 @@ sparse in quaranta voci non si vedono.
     sessione di un'atleta, da provare in un browser;
   - **T10-D20, le note oltre la decima**: tornano nella casella con la frase del tetto; il numero dieci è di **Davide**;
   - **R16**: la prova sullo stato premuto dei bottoni, che `Cascade` non sa leggere (`:active`).
+- **Dallo scan, giro 10 (03/10)**, cose che si fanno solo dalle console o che sono decisioni (le voci in
+  `docs/lavoro/SCAN-PRODUZIONE.md`):
+  - **S-239, i crediti del fornitore del modello**: finiti il 01/10 per qualche ora, coach spento per tutti. **Deciso da
+    Luca il 03/10: *«assolutamente nessuna ricarica automatica ma soglia di avviso»***. Il credito prepagato resta il
+    tetto della spesa; da fare: una soglia d'avviso sulla console del fornitore (un'email a Luca quando il credito scende
+    sotto la cifra che sceglie), e nel codice riconoscere «crediti finiti» (parte del lotto 2, fermo). *Se non si fa:* il
+    giorno che il credito finisce il coach si spegne per tutti senza che nessuno lo sappia, come il 01/10;
+  - **S-240, l'app Strava «Inactive»**: riattivarla su Strava o togliere Strava (S-021);
+  - **S-002, «Wait for CI»**: la CI è di nuovo verde dal 02/10, si può riaccendere su Railway;
+  - **S-249, Dependabot**: accendere gli avvisi di sicurezza su GitHub (`OPERAZIONI.md` §6.3bis) e chiudere o unire le
+    cinque richieste ferme dal 20/09;
+  - **S-243, `SUPPORT_EMAIL`** da impostare su Railway; **S-246**, l'informativa che non nomina gli orari; **S-266**, la
+    pagina di prova della vibrazione da togliere o tenere;
+  - **il lotto 2** (il costo del modello): il tetto in token per atleta e il valore del fusibile di piattaforma.
 - **Le domande dei tagli** (S5-D, S6-D, T7-D, S8-D, T9-D, T10-D) hanno già il loro default,
   preso senza fermarsi: vale finché Luca non dice altro.
 

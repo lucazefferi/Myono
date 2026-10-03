@@ -980,6 +980,13 @@ $0.001 average (S-006, no ceiling on tokens yet).
 > the coach for every athlete until the next month. Set the token cap (S-006 in
 > `docs/lavoro/SCAN-PRODUZIONE.md`).
 
+**The provider account has no automatic recharge, on purpose** (Luca, 2026-10-03: *«assolutamente nessuna ricarica
+automatica ma soglia di avviso»*). The prepaid credit is the hard ceiling on what the model can cost; when it runs out the
+provider answers `429 insufficient_quota` (`credit_balance_exhausted`) and every coach surface says it cannot answer -
+that happened on 2026-10-01 between 01:00 and 03:42 UTC (scan S-239). What stands between that and a surprise is **a
+low-balance alert on the provider's console**, to Luca's address, at an amount he chooses: set it, and when it fires,
+top up by hand. If the coach is silent for everybody, search the log for `insufficient_quota` first.
+
 #### A call is not a call, and `AI_DAILY_PLATFORM_TOKEN_CAP`
 
 The ceiling above counts ledger rows. A row is one athlete-facing call, but what it costs varies by

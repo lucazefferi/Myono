@@ -3845,6 +3845,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   fornitore non ha risposto per questo; (3) una riga in `OPERAZIONI.md` §13 («Coach fermo per tutti →
   cerca `insufficient_quota` nel log, ricarica»).
 - **Sforzo**: S (operatore + documento), M con il codice.
+- **Deciso il 03/10** (Luca): *«assolutamente nessuna ricarica automatica ma soglia di avviso»*. Il credito prepagato
+  resta il tetto; la soglia d'avviso sulla console è un passo di Luca (DA-FARE §23, `OPERAZIONI.md` §8). La parte di
+  codice (riconoscere l'errore, contarlo, non togliere la domanda all'atleta) è nel lotto 2, fermo.
 
 ### S-240 — L'applicazione Strava è «Inactive»: gli atleti collegati non importano più niente, e la revoca alla cancellazione fallisce
 **MEDIO · VERIFICATO (giro 10, 03/10: log di produzione, 403 `Inactive` a ogni avvio e su due connessioni) · IN SOSPESO (Luca: riattivare l'app su Strava o togliere Strava, S-021)**
