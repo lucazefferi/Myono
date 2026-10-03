@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import plist from 'plist';
 
 test('generated iOS project contains root-level read consent and entitlements for both builds',
@@ -43,8 +43,9 @@ test('generated iOS project contains root-level read consent and entitlements fo
       assert.ok(info[key].length > 20, `${key} says what it is for`);
     }
     // Scan S-035: CapacitorCookies and CapacitorHttp are registered whatever the configuration
-    // says, and any script on the page can call them. The storyboard opens our controller, which
-    // registers two plugins under those names with nothing to call.
+    // says, and any script on the page can call them. Our controller registers two plugins under
+    // those names with nothing to call; the storyboard names it, and the test below checks that the
+    // SceneDelegate - the one that really creates the root controller - does too.
     const storyboard = readFileSync('ios/App/App/Base.lproj/Main.storyboard', 'utf8');
     assert.match(storyboard, /customClass="HybrxBridgeViewController" customModuleProvider="target"/);
     assert.doesNotMatch(storyboard, /customClass="CAPBridgeViewController"/);
@@ -60,6 +61,43 @@ test('generated iOS project contains root-level read consent and entitlements fo
     assert.match(delegate, /"Cookies"/);
     const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
     assert.equal((project.match(/CODE_SIGN_ENTITLEMENTS = App\/App.entitlements/g) || []).length, 2);
+  });
+
+/**
+ * Su iPhone il ponte che si apre è il nostro: lo dice chi crea il controller radice, non lo
+ * storyboard.
+ *
+ * Scritta perché la prova sopra guardava lo storyboard e `AppDelegate.swift`, ed era verde mentre
+ * l'app apriva il controller di serie (scan S-035 lato iOS e S-124, riaperte al giro 10): il modello
+ * di Capacitor 8 dichiara la scena in `Info.plist` e il suo `SceneDelegate` costruisce una finestra
+ * nuova con `CAPBridgeViewController()`, che prende il posto di quella dello storyboard. Così i due
+ * plugin muti non si registravano e i cookie restavano nel backup.
+ *
+ * Quindi si legge la catena intera: quale delegato di scena usa l'app, che cosa mette lui come
+ * radice, e che nessun file Swift del progetto costruisca il controller di serie - così un modello
+ * nuovo che lo crea da un'altra parte è rosso qui, prima della build.
+ */
+test('il controller radice su iOS è HybrxBridgeViewController, chiunque lo crei',
+  { skip: !existsSync('ios/App/App/SceneDelegate.swift') }, () => {
+    const info = plist.parse(readFileSync('ios/App/App/Info.plist', 'utf8'));
+    const scenes = info.UIApplicationSceneManifest.UISceneConfigurations
+      .UIWindowSceneSessionRoleApplication;
+    assert.deepEqual(scenes.map(s => s.UISceneDelegateClassName.split('.').pop()), ['SceneDelegate'],
+      'la scena è affidata al SceneDelegate che si legge qui sotto');
+
+    const scene = readFileSync('ios/App/App/SceneDelegate.swift', 'utf8');
+    assert.match(scene, /window\?\.rootViewController = HybrxBridgeViewController\(\)/,
+      'il SceneDelegate mette come radice il controller nostro');
+
+    const swift = readdirSync('ios/App/App').filter(f => f.endsWith('.swift'));
+    assert.ok(swift.includes('AppDelegate.swift') && swift.includes('SceneDelegate.swift'));
+    for (const file of swift) {
+      const source = readFileSync(`ios/App/App/${file}`, 'utf8');
+      assert.doesNotMatch(source, /CAPBridgeViewController\s*\(/,
+        `${file} costruisce il controller di serie, che non registra i plugin muti`);
+      for (const [assignment] of source.matchAll(/rootViewController\s*=[^\n]*/g))
+        assert.match(assignment, /HybrxBridgeViewController\(\)/, `${file}: ${assignment}`);
+    }
   });
 
 test('generated Android application cannot back up the session or allow cleartext traffic',
