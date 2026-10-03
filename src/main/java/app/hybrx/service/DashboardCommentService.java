@@ -452,6 +452,17 @@ public class DashboardCommentService {
         // (scan S-106). A few short texts per page: the cost of never having to trust the store.
         stored.entrySet().removeIf(entry -> entry.getValue().isWithheld()
                 || topicPolicy.screen(entry.getValue().html()) != CoachTopicPolicy.Crossing.NONE);
+        // E il parere del cibo scritto prima dell'ultimo pasto della giornata (Luca, 03/10): «Fino ad ora non hai mangiato
+        // nulla», scritto alle 04:17, era ancora sulla carta alle 13:35 sopra 780 kcal. Dal 02/10 un pasto non lo fa
+        // riscrivere (costava una chiamata a pasto), quindi dopo un pasto sparisce, e torna con «Come sto andando finora?»,
+        // che scrive dopo il pasto. Una lettura sola, e solo quando c'e' un parere del cibo da mostrare.
+        BoxAdvice food = stored.get(DashboardBox.NUTRITION);
+        if (food != null && food.writtenAt() != null) {
+            java.time.Instant lastMeal = nutrition.lastMealAt(userId, days.of(DashboardBox.NUTRITION));
+            if (lastMeal != null && lastMeal.isAfter(food.writtenAt())) {
+                stored.remove(DashboardBox.NUTRITION);
+            }
+        }
         return stored;
     }
 

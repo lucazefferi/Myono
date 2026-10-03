@@ -33,7 +33,7 @@ di [`DA-FARE.md`](../DA-FARE.md).
   continuano a cambiare là: il ramo che si allontana da `main` diventa una pull request che nessuno
   riesce a leggere. **Il 02/10 il 10 è stato ribasato** invece (Luca: *«Prima fai un rebase partendo da main»*): il ramo
   aveva solo i due commit del 10 sopra `main` più le unioni, e `main` era avanti di 174 commit. Il rebase li ha
-  rimessi in fila sopra `main` (`e8d6b3e`, `faaa5aa`) e le note della specifica sono diventate [v4.70] e [v4.71];
+  rimessi in fila sopra `main` (`e8d6b3e`, `faaa5aa`) e le note della specifica sono diventate [v4.73] e [v4.74];
   il ramo è stato spinto con `--force-with-lease`, la copia di prima è il ramo locale `backup-prima-rebase-10`.
 
 ## Come si porta una pagina (vale per ogni taglio)

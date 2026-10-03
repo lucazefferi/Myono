@@ -236,6 +236,53 @@
   QUELLO DI PARTENZA e' il giorno di cui la carta parlava gia': oggi se c'e' qualcosa, se no il
   primo giorno che ne ha. Cosi' chi non tocca niente vede quello che vedeva prima.
 */-->
+<!--/*
+  LA CARTA DELLA GARA (Luca, 03/10, variante B del mock: «Card B e deve essere mostrata a partire da 7 giorni prima della
+  gara»). Sopra «In programma», dai sette giorni prima fino al giorno stesso (AthleteEventView.raceCardOf): la casella del
+  giorno a sinistra come nella riga della gara, la bandiera, «Gara · fra N giorni», il nome, e sotto disciplina, ora e
+  durata prevista. Nella piega la nota e «Modifica la gara». La foto e' quella della disciplina, come per una seduta.
+  Prima la home la saltava: la carta apriva il primo giorno con una SEDUTA, e una gara e' una data segnata.
+*/-->
+<th:block th:fragment="raceCard">
+<div class="card next-planned week-plan race-card" th:if="${raceCard != null}"
+     th:attr="data-photo=${raceCard.photo()}">
+    <span class="race-card-day" aria-hidden="true">
+        <b th:text="${raceCard.dayNumber()}">4</b>
+        <span th:text="${raceCard.monthLabel(#locale)}">OTT</span>
+    </span>
+    <div class="card-head">
+        <span class="card-eyebrow next-planned-head">
+            <span class="next-planned-eyebrow"><span class="race-card-flag"
+                  th:insert="~{fragments/icons :: icon('race-flag')}"></span><th:block
+                  th:text="#{race.card.eyebrow}">Race</th:block></span>
+            <span class="next-planned-when">
+                <span th:if="${raceCard.isToday()}" th:text="#{event.away.today}">today</span>
+                <span th:unless="${raceCard.isToday()}" th:text="#{event.away.ahead(${raceCard.days()})}">in 1 day</span>
+            </span>
+        </span>
+        <h3 class="next-planned-title" th:text="${raceCard.title()}">10k Sestri Levante</h3>
+        <!--/* Disciplina, ora, durata prevista: quello che c'e', separati dal punto che scrive il foglio di stile. */-->
+        <span class="race-card-facts">
+            <span th:if="${raceCard.sportSuffix() != null}"
+                  th:text="#{'sport.' + ${raceCard.sportSuffix()}}">Running</span>
+            <span th:if="${raceCard.startsAt() != null}"
+                  th:text="#{next.planned.at(${raceCard.startsAtLabel()})}">at 9:30</span>
+            <span th:if="${raceCard.expectedMinutes() != null}"
+                  th:text="'~' + #{planned.minutes(${raceCard.expectedMinutes()})}">~55 min</span>
+        </span>
+    </div>
+    <details class="next-planned-more">
+        <summary th:attr="aria-label=#{next.planned.details}">
+            <span class="session-detail-mark" aria-hidden="true"></span>
+        </summary>
+        <span class="next-planned-plan" th:if="${raceCard.note() != null and !#strings.isEmpty(raceCard.note())}"
+              th:text="${raceCard.note()}">Partenza dal lungomare</span>
+        <a class="next-planned-edit" th:href="@{/events(edit=${raceCard.id()}, from='dashboard')} + '#evento'"
+           th:text="#{race.card.edit}">Change the race</a>
+    </details>
+</div>
+</th:block>
+
 <th:block th:fragment="plans">
 <div class="week-plans" th:if="${weekPlans != null}">
     <th:block th:each="plan : ${weekPlans}">
@@ -593,7 +640,11 @@
     </th:block>
 </li>
 
-<ul class="week-strip" th:fragment="days(week)">
+<!--/* La settimana si riempie giorno per giorno (Luca, 02/10, i dati dei mock «Hybrx in movimento»): quando la striscia arriva
+     al centro dello schermo (data-when-seen, app.js) i giorni entrano uno dopo l'altro. Una volta per settimana: la chiave e'
+     il lunedi', e tornando sulla pagina la striscia e' gia' piena (data-seen-once). Senza script e' sempre piena. */-->
+<ul class="week-strip" th:fragment="days(week)" data-when-seen
+    th:attr="data-seen-once='week-' + ${week.monday()}">
     <li th:each="col : ${week.days()}" class="week-day"
         th:classappend="${col.stateClass()}
                 + (${col.isToday(today)} ? ' week-day-today' : '')

@@ -1075,7 +1075,7 @@ sparse in quaranta voci non si vedono.
     cinque richieste ferme dal 20/09;
   - **S-243, `SUPPORT_EMAIL`** da impostare su Railway; **S-246**, l'informativa che non nomina gli orari; **S-266**, la
     pagina di prova della vibrazione da togliere o tenere;
-  - **il lotto 2** (il costo del modello): il tetto in token per atleta e il valore del fusibile di piattaforma.
+  - **il lotto 2** (il costo del modello), in lista più sotto: il tetto in token per atleta e il valore del fusibile.
 - **Le domande dei tagli** (S5-D, S6-D, T7-D, S8-D, T9-D, T10-D) hanno già il loro default,
   preso senza fermarsi: vale finché Luca non dice altro.
 
@@ -1756,7 +1756,7 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
   sesta.
 - ~~**Sei regole `[hidden]` per classe sono codice morto**~~ — **fatto il 03/10** (giro 10 dello scan, S-262): le
   cinque rimaste (`.menu-avatar-photo` era uscita con il suo markup), tre nuove del 30/09 e cinque di
-  `health-sync.css`, tredici in tutto, `docs/DECISIONI.md` 2026-10-03 (6).
+  `health-sync.css`, tredici in tutto, `docs/DECISIONI.md` 2026-10-03 (9).
 - **«Oggi mangi» scende sotto il monitor** (dopo le verifiche; Davide, R14, lo voleva sopra la scheda, e sopra la
   scheda sta): per chi ha una scheda è circa 1800 punti più giù di prima, dopo il cibo di oggi. *Se non si fa:*
   chi apre la pagina per sapere cosa mangia adesso scorre fino al piano.
@@ -2215,6 +2215,31 @@ vero, il tema segue la tavolozza dal 29/09). Resta in lista:
 - **Il conto del benvenuto cambia dopo lo sport**: «8 domande» diventa «Passo 4 di 9» se si spunta la palestra (il
   passo della scheda si aggiunge). Vero ogni volta, ma il numero si muove. *Se non si fa:* nessun danno.
 
+**Il lotto 2 del giro 10 dello scan, il costo del modello: in lista** (Luca, 03/10: *«Lotto due fermo»*, *«Devo capire
+bene come farlo»*, poi *«lotto due mettilo in da fare»*). Iniziato e fermato prima di un commit: si riparte da capo. Le
+voci sono in `docs/lavoro/SCAN-PRODUZIONE.md`.
+- **S-251, un tetto in token per atleta** (la voce che conta). Oggi i tetti per atleta contano le chiamate, non quanto
+  costano: un'atleta dentro le sue 25 domande, facendole tutte «pesanti» (il coach che usa i suoi strumenti per sette
+  giri, con le foto), arriva a 7-8 milioni di token, e il fusibile di tutta l'app è 10 milioni: due così spengono il
+  coach a tutti per 24 ore. La proposta: contare anche i token di ogni atleta nella sua finestra, in `AiBudgetGuard`,
+  con lo stesso messaggio degli altri tetti. **Due numeri da decidere (Luca)**: il tetto per atleta (proposta **1
+  milione di token al giorno**: più di quattro volte l'uso tipico di ~230.000, al più ~0,20 € al giorno per atleta), e
+  il fusibile di piattaforma (`AI_DAILY_PLATFORM_TOKEN_CAP`, oggi 10 milioni, che regge ~40-50 atleti attivi; 30
+  milioni ~130, 100 milioni ~430). *Se non si fa:* con pochi atleti nessun effetto; aprendo la beta, il coach si spegne
+  per tutti a metà giornata appena gli attivi passano i 40-50, o prima se un'atleta lo usa molto.
+- **S-252**: il secondo controllo della settimana proposta e della scheda di palestra parte dopo che la chiamata ha
+  liberato il suo posto (misurate 30 chiamate in volo con il tetto a 20). *Se non si fa:* il tetto delle chiamate in
+  parallelo si supera nei picchi.
+- **S-253**: «Come sto andando finora?» supera il suo limite di 6 al giorno con tocchi veloci (12 tocchi, 8 commenti
+  pagati): conto e prenotazione nello stesso gesto. *Se non si fa:* qualche commento pagato in più.
+- **S-239, la parte di codice**: riconoscere «crediti finiti» del fornitore, una riga chiara e un contatore, e non
+  togliere la domanda all'atleta quando il fornitore non ha risposto per questo (la parte del conto è decisa: nessuna
+  ricarica automatica, una soglia d'avviso, voce sopra). *Se non si fa:* il giorno che il credito finisce, il registro
+  dice solo «errore», e ogni tentativo costa all'atleta una delle sue domande.
+- **S-254, S-255, S-256**: due documenti che dicono il falso sul costo della corsia dei controlli; il voto della seduta
+  che paga un controllo su una parola che l'atleta non legge; la prova del perimetro che riconosce le chiamate al
+  modello solo da come sono scritte. *Se non si fa:* documenti sbagliati e qualche centesimo; nessun danno visibile.
+
 **Dal giro 10 dello scan, lotto 5 (03/10, le sessioni)**, default preso senza fermarsi:
 - **La pagina che vede chi riceve un modulo da un altro sito** è la 403 che c'è («Questa pagina non è tua… ricaricala
   e riprova», con il bottone che torna alla propria pagina), senza sessione e senza cookie (S-238). *Alternativa*: una
@@ -2222,7 +2247,7 @@ vero, il tema segue la tavolozza dal 29/09). Resta in lista:
   quel caso, e l'atleta resta dentro come deve.
 
 **Dal giro 10 dello scan, lotto 3 (03/10)**, due domande per Luca, con il default più prudente già in produzione al
-prossimo rilascio (`docs/DECISIONI.md` 2026-10-03 (3)):
+prossimo rilascio (`docs/DECISIONI.md` 2026-10-03 (6)):
 - **Il tetto delle foto per richiesta è sceso da 60 a 40 MiB** (quattro foto da 10 MiB invece di sei) per stare sotto i
   48 MB del servlet, che stanno sotto i 61 MB di `/dev/shm` su Railway (S-241). Sei pagine di una scheda alimentare
   passano se pesano in media meno di 6,6 MB, dieci di una programmazione sotto i 4. *Alternativa*: più memoria
@@ -2237,7 +2262,7 @@ prossimo rilascio (`docs/DECISIONI.md` 2026-10-03 (3)):
 ## 24. ~~Potare il tema chiaro~~ — fatto il 03/10 (giro 10 dello scan, S-260), tranne la colonna
 
 Tolti `Theme.LIGHT`, le regole `[data-theme="light"]` di `app.css`, i rami del chiaro nelle pagine e nello script, il parametro `theme`
-di `/appearance` e la metà «chiaro» delle prove (`docs/DECISIONI.md`, 2026-10-03 (6)). **Resta la colonna `users.preferred_theme`**,
+di `/appearance` e la metà «chiaro» delle prove (`docs/DECISIONI.md`, 2026-10-03 (9)). **Resta la colonna `users.preferred_theme`**,
 scritta sempre «dark» (`UserService.updateAppearance`) e letta da nessuno. **Come:** due rilasci, come V113/V114 - prima il codice smette
 di scriverla e di mapparla (`UserAccount.preferredTheme`, `setPreferredTheme`), e va in produzione; poi una migrazione la toglie con il
 suo `CHECK`. In un rilascio solo, il vecchio container che serve durante il deploy scriverebbe una colonna che la migrazione ha appena

@@ -21,6 +21,18 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class DashboardSummaryTest {
 
+    /**
+     * Le cinque fasce di Luca (03/10): «0/20 riposo assoluto, 20/40 consigliato il riposo, 40/60 attenzione, 60/80 buona
+     * condizione, 80/100 pronto a spingere». Il difetto: «Attenzione» sotto un 73, con la fascia da 45 a 74.
+     */
+    @ParameterizedTest(name = "{0} -> {1}")
+    @CsvSource({"100, ready", "80, ready", "79, good", "73, good", "60, good", "59, caution", "40, caution",
+            "39, easeOff", "20, easeOff", "19, rest", "10, rest"})
+    @DisplayName("cinque fasce: 73 e' buona condizione, non attenzione")
+    void theFiveBands(int score, String label) {
+        assertThat(DashboardSummary.bandOf(score)).isEqualTo(label);
+    }
+
     /** A summary with only the two figures readiness depends on. */
     private static DashboardSummary withLoad(double acute, double chronic) {
         Double ratio = chronic > 0 ? acute / chronic : null;

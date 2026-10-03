@@ -28,6 +28,10 @@
              intera. Nello storico, a 360 punti, la riga piccola ha posto solo per la parola; qui c'e' la
              distanza. Tre posti dicevano che il record «si legge aprendo l'allenamento», e questa pagina
              non lo mostrava (verifiche del 26/09). */-->
+        <!--/* La festa del record: la prima volta che si apre, se l'allenamento e' degli ultimi tre giorni (fragments/fest). */-->
+        <th:block th:if="${activity.isPersonalBest()}">
+            <span th:replace="~{fragments/fest :: mark('record', 'record-' + ${activity.id()}, ${activity.startTime().toEpochMilli()}, 259200000)}"></span>
+        </th:block>
         <p class="activity-record" th:if="${activity.isPersonalBest()}">
             <span th:replace="~{fragments/icons :: icon('record')}"></span>
             <span class="activity-record-word" th:text="#{pb.row}">Record</span>

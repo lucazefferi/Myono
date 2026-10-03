@@ -3207,6 +3207,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
    stringerebbe le tre scatole, e «102,5» non ci starebbe piu' (il mock la vuole 56 per 56;
    DA-FARE §23, D11). */
 .plan-tick {
+  position: relative;
   box-sizing: border-box;
   display: inline-grid;
   place-items: center;
@@ -3246,6 +3247,160 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   font-weight: 700;
 }
 .plan-tick:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+/* LA SETTIMANA SI RIEMPIE GIORNO PER GIORNO (Luca, 02/10, i dati dei mock): quando la striscia diventa visibile (is-visible, da
+   app.js) i sette giorni entrano uno dopo l'altro, a 60 ms di distanza, con lo scatto del sistema. Lo stato senza classe e'
+   quello finito: senza script, o gia' vista in questa sessione, la striscia e' piena e ferma. */
+.week-strip.is-visible > li { animation: week-fill var(--motion-in) var(--ease-snap) both; }
+.week-strip.is-visible > li:nth-child(2) { animation-delay: 60ms; }
+.week-strip.is-visible > li:nth-child(3) { animation-delay: 120ms; }
+.week-strip.is-visible > li:nth-child(4) { animation-delay: 180ms; }
+.week-strip.is-visible > li:nth-child(5) { animation-delay: 240ms; }
+.week-strip.is-visible > li:nth-child(6) { animation-delay: 300ms; }
+.week-strip.is-visible > li:nth-child(7) { animation-delay: 360ms; }
+@keyframes week-fill {
+  from { opacity: 0; transform: translateY(10px) scale(.86); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .week-strip.is-visible > li { animation: none; }
+}
+/* IL RECORD SI ACCENDE (Luca, 02/10, i dati dei mock): la prima volta che la riga con un record arriva a schermo la corona scatta
+   dal piccolo con un giro di polso, e un alone nell'accento le passa dietro e si spegne. Una volta per allenamento
+   (data-seen-once); lo stato senza classe e' quello finito. L'alone e' basso (16) perche' la riga piccola taglia quello che
+   sborda (overflow: hidden, per i puntini): tondo da 28 usciva quadrato. */
+.history-pb.is-visible > .ico { animation: record-pop var(--motion-big) var(--ease-snap) both; }
+.history-pb.is-visible::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  width: 24px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 60%, transparent), transparent);
+  pointer-events: none;
+  animation: record-glow 900ms var(--ease-exit) both;
+}
+@keyframes record-pop {
+  from { opacity: 0; transform: scale(.4) rotate(-18deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes record-glow {
+  0% { opacity: 0; transform: scale(.6); }
+  35% { opacity: 1; transform: scale(1.3); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .history-pb.is-visible > .ico { animation: none; }
+  .history-pb.is-visible::before { content: none; }
+}
+/* LE FESTE (Luca, 02/10, il quinto gruppo dei mock): sopra a tutto e senza prendere il dito, un anello dell'accento che si
+   allarga, coriandoli nei due colori della tavolozza, e al centro il disco pieno con la frase, che arriva con lo scatto e se
+   ne va. Le crea app.js («Le feste») e le toglie dopo 1,9 secondi. Solo transform e opacity. In CSS e non in Lottie, scelto il
+   03/10: niente libreria e niente file da disegnare, e la tavolozza la prende da sola. */
+.fest-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.fest-overlay > * { grid-area: 1 / 1; }
+.fest-ring {
+  width: 120px;
+  height: 120px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  animation: fest-ring 900ms var(--ease-exit) both;
+}
+.fest-bit {
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: fest-bit 1300ms cubic-bezier(.2, .7, .3, 1) both;
+}
+.fest-bit.is-second { background: var(--accent-2); }
+/* Dove va ognuno: il primo figlio e' l'anello, i sedici dopo i coriandoli, a raggiera e un poco verso l'alto. */
+.fest-bit:nth-child(2) { --dx: 122px; --dy: -46px; --rot: -221deg; }
+.fest-bit:nth-child(3) { --dx: 148px; --dy: 0px; --rot: 104deg; }
+.fest-bit:nth-child(4) { --dx: 126px; --dy: 92px; --rot: -51deg; }
+.fest-bit:nth-child(5) { --dx: 73px; --dy: 85px; --rot: -199deg; }
+.fest-bit:nth-child(6) { --dx: 12px; --dy: 114px; --rot: -210deg; }
+.fest-bit:nth-child(7) { --dx: -57px; --dy: 66px; --rot: -42deg; }
+.fest-bit:nth-child(8) { --dx: -115px; --dy: 66px; --rot: -207deg; }
+.fest-bit:nth-child(9) { --dx: -132px; --dy: 11px; --rot: -44deg; }
+.fest-bit:nth-child(10) { --dx: -177px; --dy: -16px; --rot: 26deg; }
+.fest-bit:nth-child(11) { --dx: -143px; --dy: -95px; --rot: 45deg; }
+.fest-bit:nth-child(12) { --dx: -114px; --dy: -158px; --rot: -165deg; }
+.fest-bit:nth-child(13) { --dx: -58px; --dy: -190px; --rot: 111deg; }
+.fest-bit:nth-child(14) { --dx: -20px; --dy: -206px; --rot: -209deg; }
+.fest-bit:nth-child(15) { --dx: 62px; --dy: -176px; --rot: 167deg; }
+.fest-bit:nth-child(16) { --dx: 112px; --dy: -135px; --rot: 194deg; }
+.fest-bit:nth-child(17) { --dx: 118px; --dy: -95px; --rot: -86deg; }
+.fest-hero {
+  max-width: min(78vw, 300px);
+  padding: 22px 26px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--cond);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-align: center;
+  text-transform: uppercase;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 22%, transparent), 0 18px 48px rgba(0, 0, 0, .45);
+  animation: fest-hero 1900ms var(--ease-snap) both;
+}
+@keyframes fest-ring {
+  from { opacity: .9; transform: scale(.3); }
+  to { opacity: 0; transform: scale(2.6); }
+}
+@keyframes fest-bit {
+  from { opacity: 1; transform: translate(0, 0) rotate(0); }
+  80% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+}
+@keyframes fest-hero {
+  0% { opacity: 0; transform: scale(.4); }
+  22% { opacity: 1; transform: scale(1.06); }
+  32% { transform: none; }
+  82% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fest-overlay { display: none; }
+}
+/* LA SPUNTA SCATTA (Luca, 02/10, le micro-interazioni dei mock «Hybrx in movimento»): appena spuntata il segno arriva con lo
+   scatto del sistema e un anello nell'accento si allarga e sparisce. La carta la ridisegna il server a ogni spunta, quindi la
+   classe la mette app.js sulla spunta appena arrivata, e solo se e' accesa: togliere una spunta non fa festa. Sul segno e
+   sullo pseudo-elemento, mai sulla tessera, che ha gia' il suo battito (`scale`, is-tapped-icon). */
+.plan-tick.is-just-ticked > span { animation: tick-pop var(--motion-in) var(--ease-snap); }
+.plan-tick.is-just-ticked::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border: 2px solid var(--accent);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: tick-ring var(--motion-big) var(--ease-exit) forwards;
+}
+@keyframes tick-pop {
+  from { opacity: 0; transform: scale(.3); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tick-ring {
+  from { opacity: .85; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-tick.is-just-ticked > span,
+  .plan-tick.is-just-ticked::after { animation: none; }
+  .plan-tick.is-just-ticked::after { content: none; }
+}
 
 /*
   ---------- una scatola per valore ----------
@@ -6167,6 +6322,10 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 }
 .bar-wave-a { stop-color: var(--accent); }
 .bar-wave-b { stop-color: color-mix(in srgb, var(--accent-2) 85%, var(--accent)); }
+/* Il bagliore sotto la cima della campana (02/10): l'accento a un terzo, che sfuma a niente. Leggero: e' una luce sotto al
+   filo, non una macchia dietro all'icona. */
+.bar-wave-glow-a { stop-color: var(--accent); stop-opacity: .34; }
+.bar-wave-glow-b { stop-color: var(--accent); stop-opacity: 0; }
 .bottom-bar.has-wave::before { background: linear-gradient(var(--bar), var(--bar)) border-box; }
 /* Il contenuto che arriva senza ricaricare (app.js, «Le tre pagine della barra»): compare in un attimo invece di
    scattare, mentre la campana scorre sotto. Solo opacita', sul <main> e mai sulla barra. */
@@ -7882,6 +8041,7 @@ input, select, textarea { color-scheme: inherit; }
   told, and this is the kind of detail an athlete will want to be sure of.
 */
 .history-pb {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -14559,6 +14719,8 @@ button.plan-create-remove-exercise.badge-delete {
 .story-hint-hand svg { display: block; width: 30px; height: 30px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); }
 .story-hint-prev svg { scale: -1 1; }
 .story-hint-text { font-size: 11px; line-height: 1.25; text-align: center; }
+/* La riga del trascinamento sotto quella del tocco, un poco piu' spenta: e' la seconda cosa da sapere. */
+.story-hint-drag { display: block; margin-top: 3px; opacity: .78; }
 /* Il nome dell'allenamento: un rettangolo smussato con il solo bordo, nel colore del testo del foglio - bianco nel tema scuro
    (Luca, 01/10: «solo un bordo bianco, interno trasparente, testo e placeholder in bianco»; era una pillola bianca piena).
    Con la classe del foglio davanti: `input[type="text"]` pesa 0-1-1 e una classe sola perdeva. */
@@ -16672,6 +16834,52 @@ label.error-page-menu {
 .week-plan:has(> .next-planned-more) > .card-head { cursor: pointer; }
 .week-plan .next-planned-more[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
 .week-plan .next-planned-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* LA CARTA DELLA GARA (Luca, 03/10, variante B del mock): la carta di una seduta con a sinistra la casella del giorno, come
+   la riga della gara sotto la settimana, la bandiera nell'occhiello, il bordo nell'accento (la gara e' un giorno che non e'
+   come gli altri) e sotto il nome disciplina, ora e durata nella voce condensata. La piega va da bordo a bordo, sotto. */
+/* .card davanti: .app-shell > .card, che viene dopo e pesa uguale, rimetteva il bordo di tutte le carte - la carta della gara
+   e' figlia diretta del <main>, quella di una seduta no. */
+.card.week-plan.race-card {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.race-card-day {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 56px;
+  height: 60px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--ink);
+  line-height: 1;
+}
+.race-card-day b { font-size: 22px; font-weight: 800; }
+.race-card-day span { margin-top: 4px; font-family: var(--cond); font-size: 11px; letter-spacing: 1.4px; }
+.week-plan.race-card > .card-head { grid-column: 2; }
+/* Lo spazio per la V solo sul nome, che sta alla sua altezza: la riga sotto ha tutta la larghezza («~55 min» a 360). */
+.week-plan.race-card .next-planned-title { padding-right: 30px; }
+.week-plan.race-card > .next-planned-more { grid-column: 1 / -1; }
+.race-card-flag { display: inline-flex; margin-right: 6px; vertical-align: -2px; }
+.race-card-flag .ico { width: 15px; height: 15px; }
+.race-card-facts {
+  display: block;
+  margin-top: 4px;
+  overflow: hidden;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--mut);
+}
+.race-card-facts > span + span::before { content: "\00a0\00b7\00a0"; }
+
 /* LA SEDUTA FATTA (Luca, 02/10, mock C: «"in programma oggi" deve far capire quella attivita' era in programma ed e' stata
    fatta»). L'occhiello dice «Fatta», occhiello, giorno e bordo prendono il colore del dettaglio - quello del check-up fatto - e
    al posto della V un disco pieno dell'accento con la spunta, che apre la piega come la V. Il disco sta nel bersaglio da 44 della

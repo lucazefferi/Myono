@@ -4101,7 +4101,25 @@ window.hybrxPagina = (function () {
       { rootMargin: '-30% 0px -30% 0px', threshold: 0 },
       function (element) {
         element.classList.add('is-visible');
+        ricordaVisto(element);
       });
+
+  /*
+   * Una figura che porta data-seen-once si anima una volta per chiave, nella sessione del browser: la settimana si riempie la
+   * prima volta che la si guarda, e tornando sulla Home e' gia' piena (Luca, 02/10, dal mock: «una volta sola, tornando sulla
+   * pagina non si ripete»). La chiave e' quella della figura (il lunedi' della settimana), quindi una settimana nuova si
+   * riempie di nuovo. Senza memoria del browser si anima ogni volta, che e' il comportamento delle altre figure.
+   */
+  function giaVisto(element) {
+    var chiave = element.getAttribute('data-seen-once');
+    if (!chiave) return false;
+    try { return sessionStorage.getItem('hybrxSeen:' + chiave) === '1'; } catch (e) { return false; }
+  }
+  function ricordaVisto(element) {
+    var chiave = element.getAttribute('data-seen-once');
+    if (!chiave) return;
+    try { sessionStorage.setItem('hybrxSeen:' + chiave, '1'); } catch (e) { /* si animera' di nuovo, e basta */ }
+  }
 
   // Le misure tutte insieme, le cifre e le figure, e le scritture dopo: la stessa ragione di guarda().
   function animateFigures(root) {
@@ -4114,8 +4132,11 @@ window.hybrxPagina = (function () {
     var figureAttese = figure.map(function (element) { return !!osservatoreFigure && daAspettare(element); });
     cifre.forEach(function (element, i) { guarda(element, cifreAttese[i]); });
     figure.forEach(function (element, i) {
+      // Gia' vista: resta com'e', cioe' finita (il foglio di stile anima solo con is-visible).
+      if (giaVisto(element)) return;
       if (!figureAttese[i]) {
         element.classList.add('is-visible');
+        ricordaVisto(element);
         return;
       }
       osservatoreFigure.observe(element);
@@ -6291,6 +6312,110 @@ window.hybrxPagina = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * Le feste (Luca, 02/10, il quinto gruppo dei mock «Hybrx in movimento»).
+ *
+ * Quattro occasioni - allenamento chiuso, record battuto, settimana completata, gara fatta - e ognuna una volta per
+ * evento: la pagina che sa che e' successo scrive un segno (fragments/fest :: mark) con una chiave, e qui la festa parte
+ * solo se quella chiave non e' gia' stata festeggiata su questo telefono (localStorage). Un evento troppo vecchio
+ * (data-fest-since + data-fest-within) si segna senza festa. Una festa per pagina, anche se i segni sono due.
+ *
+ * Il disegno e' in CSS, quello del mock: un anello che si allarga, il disco dell'accento con la frase, e coriandoli nei
+ * due colori della tavolozza. Resta in CSS: Lottie, la strada dei mock, e' stata lasciata il 03/10 (Luca: «scegli tu il metodo
+ * migliore e piu' leggero»; docs/DECISIONI.md 2026-10-03 (4)). Con «riduci movimento» niente festa, ma l'evento si segna lo stesso.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var DURATA = 1900;
+
+  function chiave(segno) {
+    return 'hybrxFest:' + segno.getAttribute('data-fest-key');
+  }
+  function festeggiato(segno) {
+    try { return localStorage.getItem(chiave(segno)) === '1'; } catch (e) { return true; }
+  }
+  function segna(segno) {
+    try { localStorage.setItem(chiave(segno), '1'); } catch (e) { /* senza memoria non si festeggia: vedi festeggiato */ }
+  }
+  function vecchio(segno) {
+    var da = Number(segno.getAttribute('data-fest-since'));
+    var entro = Number(segno.getAttribute('data-fest-within'));
+    return da > 0 && entro > 0 && Date.now() - da > entro;
+  }
+
+  function disegna(segno) {
+    var festa = document.createElement('div');
+    festa.className = 'fest-overlay';
+    festa.setAttribute('aria-hidden', 'true');
+    var anello = document.createElement('span');
+    anello.className = 'fest-ring';
+    festa.appendChild(anello);
+    // Sedici coriandoli: la direzione di ognuno la scrive il foglio di stile (.fest-bit:nth-child), perche' uno stile
+    // scritto da qui sarebbe uno stile in linea, e la regola della casa e' di non scriverne.
+    for (var i = 0; i < 16; i++) {
+      var pezzo = document.createElement('span');
+      pezzo.className = 'fest-bit' + (i % 2 ? ' is-second' : '');
+      festa.appendChild(pezzo);
+    }
+    var eroe = document.createElement('span');
+    eroe.className = 'fest-hero';
+    eroe.textContent = segno.getAttribute('data-fest-label') || '';
+    festa.appendChild(eroe);
+    document.body.appendChild(festa);
+    window.setTimeout(function () { festa.remove(); }, DURATA);
+    // Chi legge con lo schermo sente la frase, una volta.
+    var voce = document.createElement('p');
+    voce.className = 'sr-only';
+    voce.setAttribute('role', 'status');
+    voce.textContent = eroe.textContent;
+    document.body.appendChild(voce);
+    window.setTimeout(function () { voce.remove(); }, DURATA + 1000);
+  }
+
+  function inizia(radice) {
+    var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fatta = false;
+    (radice || document).querySelectorAll('[data-fest]').forEach(function (segno) {
+      if (festeggiato(segno)) return;
+      segna(segno);
+      if (fatta || lento || vecchio(segno)) return;
+      fatta = true;
+      disegna(segno);
+    });
+  }
+
+  inizia(document);
+  window.hybrxPagina.quando(inizia);
+})();
+
+/* ---------------------------------------------------------------------------
+ * La spunta di una serie scatta (Luca, 02/10, le micro-interazioni dei mock «Hybrx in movimento»).
+ *
+ * Il server ridisegna la carta dell'esercizio a ogni spunta, quindi la spunta che si vede dopo e' un elemento nuovo: si ricorda
+ * quale e' stata toccata (il suo valore e' l'id della serie) e, arrivata la carta, la si accende con `is-just-ticked` se adesso e'
+ * spuntata. Il foglio di stile fa lo scatto e l'anello. Senza script, o con «riduci movimento», niente.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+  var toccata = null;
+  document.addEventListener('click', function (event) {
+    var spunta = event.target.closest && event.target.closest('.plan-tick');
+    toccata = spunta ? spunta.value : null;
+  }, true);
+  document.addEventListener('htmx:afterSwap', function () {
+    if (!toccata) return;
+    var id = toccata;
+    toccata = null;
+    var nuova = Array.prototype.find.call(document.querySelectorAll('.plan-tick'), function (una) {
+      return una.value === id;
+    });
+    if (!nuova || nuova.getAttribute('aria-pressed') !== 'true') return;
+    nuova.classList.add('is-just-ticked');
+    window.setTimeout(function () { nuova.classList.remove('is-just-ticked'); }, 600);
+  });
+})();
+
+/* ---------------------------------------------------------------------------
  * Il filo della barra in basso, con la campana sotto la pagina in cui si e'.
  *
  * Luca, 01/10, con una barra di riferimento: il bordino che sale «a campana» attorno all'icona accesa e che si sposta,
@@ -6334,7 +6459,24 @@ window.hybrxPagina = (function () {
     sfumatura.appendChild(tappa);
   });
   defs.appendChild(sfumatura);
+  // Il bagliore sotto la cima (Luca, 01/10: «il leggero glow sotto la cima dell'onda, in un secondo passaggio»; fatto il
+  // 02/10). Un'ellisse con una sfumatura radiale, che dal colore dell'accento al centro sfuma a niente: nessun filtro di
+  // sfocatura, che si ridipinge a ogni fotogramma della corsa (vedi `backdrop-filter` in src/main/resources/static/CLAUDE.md). I colori li
+  // mette il foglio di stile (.bar-wave-glow-a, -b), come quelli del filo.
+  var alone = document.createElementNS(NS, 'radialGradient');
+  alone.setAttribute('id', 'bar-wave-glow');
+  ['a', 'b'].forEach(function (capo, i) {
+    var tappa = document.createElementNS(NS, 'stop');
+    tappa.setAttribute('offset', String(i));
+    tappa.setAttribute('class', 'bar-wave-glow-' + capo);
+    alone.appendChild(tappa);
+  });
+  defs.appendChild(alone);
   svg.appendChild(defs);
+  var bagliore = document.createElementNS(NS, 'ellipse');
+  bagliore.setAttribute('class', 'bar-wave-glow');
+  bagliore.setAttribute('fill', 'url(#bar-wave-glow)');
+  svg.appendChild(bagliore);
   var filo = document.createElementNS(NS, 'path');
   filo.setAttribute('fill', 'none');
   filo.setAttribute('stroke', 'url(#bar-wave-ink)');
@@ -6415,6 +6557,14 @@ window.hybrxPagina = (function () {
     sfumatura.setAttribute('x1', '0');
     sfumatura.setAttribute('x2', String(m.w));
     filo.setAttribute('d', tracciato(stato.cx, stato.h));
+    // Appena sotto la cima, largo poco meno della campana e alto un terzo di lei; con la campana a terra non c'e'.
+    var giu = m.hb - FILO / 2;
+    var meta = larghezzaCampana(m) / 2;
+    var cx = Math.max(RAGGIO + 12, Math.min(m.w - RAGGIO - 12, stato.cx));
+    bagliore.setAttribute('cx', String(Math.round(cx * 100) / 100));
+    bagliore.setAttribute('cy', String(Math.round((giu - stato.h + stato.h * 0.32) * 100) / 100));
+    bagliore.setAttribute('rx', String(Math.round(meta * 0.62 * 100) / 100));
+    bagliore.setAttribute('ry', String(Math.round(stato.h * 0.42 * 100) / 100));
     ora = stato;
   }
 

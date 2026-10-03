@@ -27,11 +27,16 @@ import app.hybrx.model.DashboardBox;
  * cui il riempitore esiste («un attributo messo su una strada sola sparisce alla prima azione»). Ora il
  * riempitore mette il parere salvato del riquadro del cibo, e nessuna richiesta nuova: la carta
  * scambiata non chiede un parere a ogni scambio.
+ *
+ * <p><b>Dal 03/10</b> il parere scritto prima dell'ultimo pasto della giornata non e' fra quelli che {@code stored} lascia
+ * passare (Luca: «sparisce appena registri un pasto»; {@code StoredAdviceTest.aMealLoggedAfterTheAdviceHidesIt}). Questa
+ * prova tiene il filo fra il riempitore e la carta - la carta scambiata disegna quello che {@code stored} da' - e non dice
+ * piu' quale parere sopravviva a un pasto: qui {@code stored} e' finto.
  */
 class TheCoachStaysAfterAMealTest {
 
     @Test
-    @DisplayName("la carta che torna dopo un pasto ha ancora il parere del mattino, e non lo chiede di nuovo")
+    @DisplayName("la carta che torna dopo un pasto disegna il parere che stored() le da', e non lo chiede di nuovo")
     void theMorningAdviceSurvivesAMeal() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
         Map<DashboardBox, BoxAdvice> stored = new EnumMap<>(DashboardBox.class);

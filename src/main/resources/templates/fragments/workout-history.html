@@ -110,7 +110,10 @@
                     */-->
                     <span class="record-sub history-sub">
                         <th:block th:if="${workout.isPersonalBest()}">
-                            <span class="history-pb" th:attr="title=#{'pb.title.' + ${workout.personalBest()}}">
+                            <!--/* Il record si accende la prima volta che lo si vede (Luca, 02/10, i dati dei mock): la corona
+                                 scatta e una luce le passa dietro, una volta per allenamento (data-seen-once, app.js). */-->
+                            <span class="history-pb" data-when-seen
+                                  th:attr="title=#{'pb.title.' + ${workout.personalBest()}},data-seen-once='pb-' + ${workout.id()}">
                                 <span th:replace="~{fragments/icons :: icon('record')}"></span>
                                 <span th:text="#{pb.row}">Record</span>
                             </span>

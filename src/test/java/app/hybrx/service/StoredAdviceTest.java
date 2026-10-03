@@ -50,17 +50,19 @@ class StoredAdviceTest {
 
     private DashboardCommentRepository comments;
     private AthleteClock clock;
+    private NutritionService nutrition;
     private DashboardCommentService service;
 
     @BeforeEach
     void setUp() {
         comments = mock(DashboardCommentRepository.class);
         clock = mock(AthleteClock.class);
+        nutrition = mock(NutritionService.class);
         service = new DashboardCommentService(
                 comments,
                 mock(OneShotCoach.class),
                 mock(DashboardService.class),
-                mock(NutritionService.class),
+                nutrition,
                 mock(DailyEnergyService.class),
                 mock(TrainingPlanService.class),
                 mock(WorkoutSessionService.class),
@@ -132,6 +134,38 @@ class StoredAdviceTest {
                         LocalDate.of(2026, 8, 4).atTime(4, 30).atZone(rome)))
                 .as("breakfast starts the new one")
                 .isEqualTo(LocalDate.of(2026, 8, 4));
+    }
+
+    /**
+     * Il parere del cibo sparisce appena si registra un pasto (Luca, 03/10, con «Fino ad ora non hai mangiato nulla» scritto
+     * alle 04:17 e ancora sulla carta alle 13:35, sopra 780 kcal: scelta la strada 1, «sparisce appena registri un pasto»).
+     * Scritto prima dell'ultimo pasto della giornata non la descrive piu'; scritto dopo - il bottone - si'. Nessuna
+     * riscrittura da sola: torna premendo «Come sto andando finora?».
+     */
+    @Test
+    @DisplayName("il parere scritto prima di un pasto della giornata non si mostra; quello scritto dopo si'")
+    void aMealLoggedAfterTheAdviceHidesIt() {
+        Instant morning = Instant.parse("2026-08-03T02:17:00Z");
+        Instant lunch = Instant.parse("2026-08-03T10:30:00Z");
+        Map<DashboardBox, BoxAdvice> stored = new EnumMap<>(DashboardBox.class);
+        stored.put(DashboardBox.NUTRITION, new BoxAdvice("Non hai mangiato nulla.", morning, MONDAY, false, 1, "facts"));
+        when(comments.advice(ATHLETE)).thenReturn(stored);
+        inDayOfEating(MONDAY);
+        when(nutrition.lastMealAt(ATHLETE, MONDAY)).thenReturn(lunch);
+
+        assertThat(service.stored(ATHLETE)).doesNotContainKey(DashboardBox.NUTRITION);
+
+        Map<DashboardBox, BoxAdvice> asked = new EnumMap<>(DashboardBox.class);
+        asked.put(DashboardBox.NUTRITION, new BoxAdvice("Sei a 780 kcal.", lunch.plusSeconds(600), MONDAY, false, 2, "facts"));
+        when(comments.advice(ATHLETE)).thenReturn(asked);
+        assertThat(service.stored(ATHLETE)).as("chiesto dopo il pasto, con il bottone").containsKey(DashboardBox.NUTRITION);
+
+        when(nutrition.lastMealAt(ATHLETE, MONDAY)).thenReturn(null);
+        // Una mappa nuova: stored() toglie dalla mappa che riceve, e quella di prima e' gia' senza il cibo.
+        Map<DashboardBox, BoxAdvice> again = new EnumMap<>(DashboardBox.class);
+        again.put(DashboardBox.NUTRITION, new BoxAdvice("Non hai mangiato nulla.", morning, MONDAY, false, 1, "facts"));
+        when(comments.advice(ATHLETE)).thenReturn(again);
+        assertThat(service.stored(ATHLETE)).as("senza pasti resta il parere del mattino").containsKey(DashboardBox.NUTRITION);
     }
 
     /**

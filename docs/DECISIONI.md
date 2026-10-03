@@ -56,7 +56,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (39) — L'informativa elencava un cookie che non c'è e ne taceva uno che c'è; e niente dettagli di sicurezza
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
-- 2026-10-03 (6) — Giro 10 dello scan, la potatura: il grafico dei volumi, il tema chiaro, il CSS senza markup, il Java senza chiamanti e una colonna
+- 2026-10-03 (9) — Giro 10 dello scan, la potatura: il grafico dei volumi, il tema chiaro, il CSS senza markup, il Java senza chiamanti e una colonna
 
 ### Il coach e il modello
 
@@ -385,6 +385,14 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (9) — Il movimento, le transizioni: la pagina entra dal lato dell'icona, il foglio sale dal fondo
 - 2026-10-02 (10) — La chat: i tre bersagli piccoli nella prova dei 44, e la conversazione accesa nel menu
 - 2026-10-02 (11) — `content-visibility` sulla Home: provato, non serve
+- 2026-10-02 (12) — Due rifiniture: la riga del trascinamento sulla cartolina e il bagliore sotto la campana
+- 2026-10-02 (13) — Il movimento, le micro-interazioni: la spunta della serie scatta, il salva ha la luce mentre salva
+- 2026-10-02 (14) — Il movimento, i dati: la settimana si riempie giorno per giorno, il record si accende
+- 2026-10-02 (15) — Il movimento, le feste: allenamento chiuso, record, settimana completata, gara fatta
+- 2026-10-03 — La condizione fisica in cinque fasce: «Attenzione» non sta più sotto un 73
+- 2026-10-03 (2) — La gara della settimana ha la sua carta sulla home, dai sette giorni prima
+- 2026-10-03 (3) — Il parere del cibo sparisce appena si registra un pasto
+- 2026-10-03 (4) — Le feste restano in CSS: niente Lottie
 
 ### Mobile e integrazioni
 
@@ -412,7 +420,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (25) — Due app nello stesso telefono sono un allenamento solo
 - 2026-09-25 (26) — I lap arrivano anche dal telefono
 - 2026-09-27 (3) — Prima dell'account, i difetti: il consenso alla salute che una pagina aperta ridava, «Elimina i dati importati» morto senza script, le pagine d'errore che non sapevano chi le guardava, la virgola e i rifiuti del profilo
-- 2026-10-03 (4) — Giro 10 dello scan, lotto 4: su iPhone il ponte che si apre è il nostro
+- 2026-10-03 (7) — Giro 10 dello scan, lotto 4: su iPhone il ponte che si apre è il nostro
 
 ### Sicurezza, dati e produzione
 
@@ -449,9 +457,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (2) — La home legge una volta quello che le serve una volta
 - 2026-09-25 (3) — Il resto della potatura: tre parametri sempre uguali, e una regola che sembrava morta
 - 2026-09-27 (5) — Prima dell'ingresso, i difetti: la registrazione scaduta che finiva sull'accesso, l'indirizzo perso a ogni errore, il sospeso che aspettava, tre errori che chiudevano l'ora della rete, i sedici anni muti, la virgola della configurazione
-- 2026-10-03 (1) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
-- 2026-10-03 (3) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
-- 2026-10-03 (5) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
+- 2026-10-03 (5) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
+- 2026-10-03 (6) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
+- 2026-10-03 (8) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -26286,7 +26294,188 @@ questo resta un motivo in più per non farlo senza un guadagno.
 bisogna abbassare `APP_SLOW_REQUEST_MS` su Railway (oggi 2000 ms, `OPERAZIONI.md`). È una variabile di Railway, e
 la decide Luca.
 
-## 2026-10-03 (1) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
+## 2026-10-02 (12) — Due rifiniture: la riga del trascinamento sulla cartolina e il bagliore sotto la campana
+
+Due rifiniture rimaste in sospeso da giri precedenti, chiuse il 02/10 (Luca: *«Fai queste»*).
+
+**La cartolina.** Il segno sopra la tela diceva solo «tocca per cambiare maschera», e che le scritte si spostano
+trascinandole non lo diceva niente. Adesso sotto c'è una seconda riga, più spenta: «trascina le scritte per
+spostarle» (`story.drag`). Sta nel segno sopra la tela e non dentro, quindi non finisce nell'immagine salvata.
+Vista a 360 e 390.
+
+**La campana della barra.** Il «leggero glow sotto la cima dell'onda» del prompt di Luca del 01/10, che lui stesso
+voleva in un passaggio separato. È un'ellisse con una sfumatura radiale nell'accento, al 34% al centro e a niente
+sul bordo, appena sotto la cima. Si sposta con la campana perché la ridisegna lo stesso `disegna`, e con la
+campana a terra non c'è. Nessun filtro di sfocatura, che si ridipingerebbe a ogni fotogramma della corsa, e
+nessun transform sulla barra. Vista sulle tre pagine, in tutti e due i temi.
+
+## 2026-10-02 (13) — Il movimento, le micro-interazioni: la spunta della serie scatta, il salva ha la luce mentre salva
+
+Il terzo gruppo dei mock «Hybrx in movimento» (Luca, 02/10: *«Fai queste»*).
+
+**La spunta di una serie.** Appena spuntata, il segno arriva con lo scatto del sistema (`--motion-in`,
+`--ease-snap`) e un anello nell'accento si allarga e sparisce (`--motion-big`). Il server ridisegna la carta
+dell'esercizio a ogni spunta, quindi `app.js` ricorda quale serie è stata toccata e, arrivata la carta, accende
+`is-just-ticked` su quella. Lo fa solo se adesso è spuntata: togliere una spunta non fa festa. L'animazione sta
+sul segno e sul suo `::after`, non sulla tessera, che ha già il suo battito al tocco.
+
+**Il salva.** Mentre il modulo viaggia, una luce attraversa il bottone, e la spunta accanto a «Salvataggio…»
+arriva con lo scatto del sistema invece che con una dissolvenza. **Il «Salvato» in verde del mock non c'è**: i
+fogli si salvano con una pagina intera, e quando la risposta arriva quel bottone non c'è più. Farlo vorrebbe dire
+salvare ogni foglio senza ricaricare, che è un altro lavoro.
+
+Viste fermando le animazioni a 0, 80, 200 e 400 ms, con una spunta e un salva veri inseriti nella Home: l'utente
+di prova non ha schede, e un allenamento vero non l'ho aperto. Ferme con «riduci movimento»
+(`TheMotionHasOneVocabularyTest.theGesturesAnswer`).
+
+## 2026-10-02 (14) — Il movimento, i dati: la settimana si riempie giorno per giorno, il record si accende
+
+Il quarto gruppo dei mock «Hybrx in movimento» (Luca, 02/10: *«Fai queste»*).
+
+**La settimana.** Quando la striscia dei sette giorni della Home arriva al centro dello schermo, i giorni entrano
+uno dopo l'altro, a 60 ms di distanza, con lo scatto del sistema. La percentuale della settimana contava già
+(`data-countup`). Succede **una volta per settimana**: `data-seen-once` porta il lunedì, e `app.js` lo segna nella
+memoria della sessione del browser, quindi tornando sulla Home la striscia è già piena. La settimana dopo si
+riempie di nuovo. La Home ha tre strisce (la scorsa, questa, la prossima), e ognuna si riempie una volta.
+
+**Il record.** Sulla riga dello storico con un record, la prima volta che arriva a schermo la corona scatta dal
+piccolo con un giro di polso, e un alone nell'accento le passa dietro e si spegne. Una volta per allenamento.
+L'alone è basso perché la riga piccola taglia quello che sborda (per i puntini): tondo usciva quadrato.
+
+Usa il meccanismo che c'era già (`data-when-seen` → `is-visible`). Lo stato senza la classe è quello finito, quindi
+senza script, o con una striscia già vista, è tutto fermo e pieno. Visti fermando le animazioni a istanti
+precisi: la settimana sulla Home vera; il record su una riga dello storico con il segno inserito a mano, perché
+l'utente di prova non ha record (`TheMotionHasOneVocabularyTest.theFiguresArriveOnce`).
+
+## 2026-10-02 (15) — Il movimento, le feste: allenamento chiuso, record, settimana completata, gara fatta
+
+L'ultimo gruppo dei mock «Hybrx in movimento» (Luca, 02/10: *«Fai queste»*).
+
+**Quando scatta.** Ogni pagina che sa che una delle quattro cose è appena successa scrive un segno
+(`fragments/fest :: mark`), con una chiave per evento:
+
+| Occasione | Dove | Quando | Freschezza |
+|---|---|---|---|
+| allenamento chiuso | il riepilogo dell'allenamento in palestra | l'allenamento è finito | finito da meno di 6 ore |
+| record battuto | la pagina dell'attività | l'attività è un record | dei 3 giorni prima |
+| settimana completata | la Home, accanto a «Questa settimana» | il programma della settimana è al 100% o più | la settimana in corso |
+| gara fatta | lo storico delle gare | il risultato è scritto | una gara dei 14 giorni prima |
+
+La freschezza c'è perché una cosa vecchia aperta per la prima volta, un allenamento di marzo guardato oggi, non
+deve fare festa.
+
+**Una volta per evento.** `app.js` («Le feste») fa la festa solo se quella chiave non è già stata festeggiata su
+questo telefono (`localStorage`), e una sola festa per pagina. Un evento vecchio, o con «riduci movimento», si
+segna senza festa. **Su un altro telefono la stessa festa torna una volta**: la memoria è del browser, non del
+server. Tenerla sul server vorrebbe dire una tabella e una scrittura a ogni festa, per un caso raro.
+
+**Il disegno è provvisorio**, quello del mock in CSS: un anello dell'accento che si allarga, sedici coriandoli
+nei due colori della tavolozza, e al centro il disco pieno con la frase («Allenamento chiuso!», «Nuovo record!»,
+«Settimana completata!», «Gara fatta!»), che arriva con lo scatto e se ne va. Dura 1,9 secondi, non prende il
+dito, e chi legge con lo schermo sente la frase. **Le feste vere saranno Lottie su misura** (2026-10-02 (5)), e
+aspettano i disegni: chi li fa non è deciso. Quando arrivano, cambia solo la funzione che disegna.
+
+Vista sulla Home vera con un segno aggiunto alla risposta nel browser di prova (`TheFestsHappenOnceTest`).
+
+## 2026-10-03 — La condizione fisica in cinque fasce: «Attenzione» non sta più sotto un 73
+
+**Prima.** La parola sotto l'anello aveva quattro fasce: «Pronto» da 75, «Attenzione» da 45 a 74, «Rallenta»
+sotto 45, più «Riposato». Davide a 73: *«Sbagliato non dovrebbe dire attenzione col 73/100 di condizione fisica,
+no?»*. Era la regola, ma la parola non diceva quello che spiegava il «?», cioè che a 65 «puoi allenarti ma senza
+esagerare». E il «?» diceva una cosa falsa: che il punteggio scende anche «quando sei fermo da troppo tempo». Non è
+così da quando l'anello è il tetto della settimana meno la fatica degli ultimi tre giorni.
+
+**Adesso**, le fasce scelte da Luca il 03/10 (*«0/20 riposo assoluto, 20/40 consigliato il riposo, 40/60
+attenzione, 60/80 buona condizione, 80/100 pronto a spingere»*), con il limite basso di ogni fascia che è suo:
+
+| Punteggio | Parola | Chiave |
+|---|---|---|
+| 80-100 | Pronto a spingere | `ready` |
+| 60-79 | Buona condizione | `good` (nuova) |
+| 40-59 | Attenzione | `caution` |
+| 20-39 | Consigliato il riposo | `easeOff` (era «Rallenta») |
+| sotto 20 | Riposo assoluto | `rest` (nuova) |
+
+`DashboardSummary.bandOf`, `DashboardSummaryTest.theFiveBands`. Le due fasce nuove hanno le loro frasi sotto
+l'anello, ognuna nelle tre forme delle altre: contro la settimana tipo, contro il piano, e per la fatica degli ultimi
+tre giorni quando è lei che decide. Il «?» elenca le cinque fasce e dice da dove viene il numero.
+
+**Non cambiato, di proposito**:
+- **«Riposato»**: niente allenamenti in settimana né negli ultimi tre giorni, con il punteggio pieno. Resta la sua
+  parola invece di «Pronto a spingere», per la ragione per cui era nata: dopo una pausa «spingi» è il consiglio
+  sbagliato. Luca non l'ha nominato; se lo vuole dentro le cinque fasce, è una riga.
+- **Il punteggio**: il calcolo non è cambiato, solo le parole. Il punto più basso dell'anello resta 10, quindi
+  «Riposo assoluto» si vede fra 10 e 19.
+
+## 2026-10-03 (2) — La gara della settimana ha la sua carta sulla home, dai sette giorni prima
+
+**Prima.** Luca, con la «10k Sestri Levante» il giorno dopo: *«Ho in programma una gara domani, dovrebbe venirmi
+mostrato con card dedicata e icona della gara come viene mostrato programma di lunedì»*. La carta «In programma» apre
+il primo giorno con una **seduta** in calendario; una gara è una **data segnata**, non una seduta, quindi la home la
+saltava e apriva la corsa di lunedì. La gara si vedeva solo nella riga sotto la settimana.
+
+**Adesso**, la variante B del mock (Luca: *«Card B e deve essere mostrata a partire da 7 giorni prima della gara»*):
+- sopra «In programma» c'è la carta della gara;
+- a sinistra la casella del giorno, come nella riga della gara;
+- sopra il nome la bandiera e «Gara · fra N giorni» («oggi» il giorno stesso);
+- sotto il nome disciplina, ora e durata prevista, quelle che ci sono;
+- la foto della disciplina e il bordo nell'accento;
+- nella piega la nota e «Modifica la gara».
+
+La carta c'è dai sette giorni prima fino al giorno stesso (`AthleteEventView.RACE_CARD_DAYS`, `raceCardOf`), solo per
+una gara (un test o un rientro restano righe di data), e per la prima se sono più d'una. Viene dalla lista delle date
+in arrivo, quindi una gara di oggi già finita, che chiede il risultato, non ha più la carta.
+
+**Insieme, non al posto**: la carta di una seduta resta sotto, perché nei giorni prima della gara le sedute ci sono
+ancora (lo scarico, la corsa del giorno prima). Il bordo nell'accento ha avuto bisogno di `.card` nel selettore:
+`.app-shell > .card`, scritto dopo e dello stesso peso, rimetteva il bordo di tutte le carte, e la carta della gara è
+figlia diretta del `<main>`. Vista a 360 e 390, chiusa e aperta (`TheRaceHasItsCardTest`).
+
+## 2026-10-03 (3) — Il parere del cibo sparisce appena si registra un pasto
+
+**Prima.** Luca, con la carta del cibo alle 13:35: 780 kcal registrate e sotto «Fino ad ora non hai mangiato nulla»,
+datato 03/10 04:17. Lo leggeva come il parere del giorno prima, e non lo era. Il giorno alimentare comincia alle
+04:00, il parere del giorno prima a quell'ora sparisce già (`BoxAdvice.isAbout`), e alla prima apertura dopo le
+04:00 il coach scrive il parere del mattino. Il difetto era l'altro: dal 02/10 un pasto non fa più riscrivere il
+parere (2026-10-02, il commento automatico tolto per il costo), quindi il parere del mattino restava sulla carta
+tutto il giorno, sopra pasti che dicevano il contrario.
+
+Le strade proposte erano tre: farlo sparire al primo pasto, riscriverlo da solo dopo ogni pasto (il costo appena
+tolto), o non scrivere più il parere del mattino. Luca: *«1 sparisce appena registri un pasto»*.
+
+**Adesso** `DashboardCommentService.stored` non lascia passare il parere del cibo scritto prima dell'ultimo pasto
+registrato in quel giorno alimentare (`NutritionService.lastMealAt`, una lettura sull'indice per atleta e giorno).
+La carta resta senza parere finché non si preme «Come sto andando finora?»: quel parere è scritto dopo il pasto, e
+si vede. Nessuna riscrittura da sola, quindi nessun costo. Vale sulla Home e su `/diet`, che leggono tutte e due da
+`stored`. Provato sulla Home vera, prima e dopo un pasto (`StoredAdviceTest.aMealLoggedAfterTheAdviceHidesIt`).
+La query ha la sua prova su PostgreSQL (`TheLastMealOfTheDayIT`), che qui si salta senza Docker e gira in CI:
+l'ho verificata con l'avvio dell'app, che controlla le query, e sul database locale.
+
+**Non fatto, di proposito**: un pasto corretto o cancellato non nasconde il parere, perché un pasto non ha l'ora
+della sua ultima modifica. Lo nasconde il prossimo pasto registrato.
+
+## 2026-10-03 (4) — Le feste restano in CSS: niente Lottie
+
+**La domanda.** Il 02/10 le feste erano state scelte «Lottie su misura» (2026-10-02 (5)), e il disegno in CSS del mock
+era andato in produzione come provvisorio, in attesa dei disegni (2026-10-02 (15)). Restava da decidere chi li
+disegnava. Luca, il 03/10: *«Le feste scegli tu metodo migliore e più leggero»*.
+
+**La scelta: restano in CSS**, quelle che ci sono:
+- **più leggere**: nessuna libreria. Lottie vuole il suo lettore (circa 60 KB compressi, da caricare nelle pagine con una
+  festa) e un file JSON per ogni festa, mentre il CSS sono poche regole già nel foglio di stile;
+- **la tavolozza la prendono da sole**: anello, coriandoli e disco usano `--accent` e `--accent-2`. Una Lottie va
+  ricolorata a mano o con uno script, per ognuno dei cinque colori;
+- **nessuno da cercare**: le Lottie su misura vanno disegnate, e non c'è chi le disegna;
+- **le regole del movimento valgono già**: solo `transform` e `opacity`, le durate e le curve del sistema, spente con
+  «riduci movimento». Una Lottie anima in un canvas o in un SVG suo, che sul telefono costa di più e va misurato a parte.
+
+Il codice non cambia: cambiano i commenti che le dicevano provvisorie (`app.js`, `app.css`) e la regola in
+`src/main/resources/static/CLAUDE.md`.
+
+**Non fatto**: un'icona diversa per ogni festa dentro il disco (manubrio, corona, calendario, bandiera). Oggi le
+distingue solo la frase; è un ritocco piccolo, da decidere.
+
+## 2026-10-03 (5) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
 
 Luca, 03/10, dopo il giro 10 dello scan: *«Account in attesa riconoscibili, è che problema c'è?»*, *«Come fa il tempo ad
 essere uguale»*, poi *«Ok fai cambia ordine e pusha»* e *«Tutto»* per gli altri lotti.
@@ -26314,7 +26503,7 @@ Dichiarare il fornitore fa scrivere a Spring un WARN a ogni avvio («UserDetails
 e voluto, quindi spento in `application.properties` (al livello ERROR), perché su Railway un avviso atteso a ogni
 avvio copre quelli veri (lo stesso motivo di S-242, lotto 3).
 
-## 2026-10-03 (3) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
+## 2026-10-03 (6) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
 
 Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*. Il lotto 3 sono sette voci basse, tutte della stessa famiglia: una
 cosa che va storta - per colpa di chi manda la richiesta, del posto dove Tomcat appoggia i file, o di un fornitore lento -
@@ -26470,7 +26659,7 @@ Resta una cosa vista e non toccata: la settimana del programma (`planned_session
 legge sei volte per resa, e `users` sei; è un costo fisso per pagina, la stessa forma che S-042 ha già sfoltito, non
 una query per riga.
 
-## 2026-10-03 (4) — Giro 10 dello scan, lotto 4: su iPhone il ponte che si apre è il nostro
+## 2026-10-03 (7) — Giro 10 dello scan, lotto 4: su iPhone il ponte che si apre è il nostro
 
 Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*.
 
@@ -26509,7 +26698,7 @@ scan aveva riletto S-030, S-031, S-033 come corrette, ed è vero nei sorgenti, m
 `APP-MOBILE.md` dicevano «the pilot APK is a signed release build», come se lo fosse già. Pubblicare non è di questo
 lotto: lo decide Luca, dopo i segreti della firma (§6.3bis, riga S-030).
 
-## 2026-10-03 (5) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
+## 2026-10-03 (8) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
 
 Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*. Due voci dello stesso difetto - una sessione aperta dove non
 serviva - e la seconda con un effetto che l'atleta vede.
@@ -26574,7 +26763,7 @@ c'è più niente da contare. E dopo un rilascio chi non ha «Mantieni l'accesso�
 dal conto per rete (prima la sessione gliela apriva `StaleVisit`, fuori conto): trenta al minuto da una rete sola,
 scritto in `OPERAZIONI.md` §7 come il numero da ricordare se una palestra vedesse un 429.
 
-## 2026-10-03 (6) — Giro 10 dello scan, la potatura: il grafico dei volumi, il tema chiaro, il CSS senza markup, il Java senza chiamanti e una colonna
+## 2026-10-03 (9) — Giro 10 dello scan, la potatura: il grafico dei volumi, il tema chiaro, il CSS senza markup, il Java senza chiamanti e una colonna
 
 Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*. Il codice morto del giro (S-259…S-269), tolto in lotti suoi, un
 commit per lotto, ognuno sottrattivo e provato con la suite intera compilata da pulito.

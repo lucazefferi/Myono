@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<!--/*
+  Il segno di una festa (Luca, 02/10, il quinto gruppo dei mock «Hybrx in movimento»: allenamento chiuso, record battuto,
+  settimana completata, gara fatta). Non disegna niente: la pagina che sa che una di queste cose e' appena successa lo scrive,
+  e app.js («Le feste») fa la festa una volta per evento - la chiave - e se lo ricorda sul telefono.
+
+  since e within, in millisecondi, quando l'evento ha un'ora: una cosa vecchia aperta per la prima volta non fa festa (un
+  allenamento di marzo guardato oggi). Senza, vale la chiave sola (la settimana in corso).
+*/-->
+<span th:fragment="mark(kind, key, since, within)" class="fest-mark" hidden
+      th:attr="data-fest=${kind},data-fest-key=${key},data-fest-since=${since},data-fest-within=${within},
+               data-fest-label=#{'fest.' + ${kind}}"></span>
+</body>
+</html>

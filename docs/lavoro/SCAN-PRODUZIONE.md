@@ -813,7 +813,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Giro 2 (24/09), confermata con tre dettagli**: `RegistrationForm.java:61` convalida `privacyAccepted` ma non lo salva da nessuna parte (si salva solo `health_consent_at`, `UserService.java:127-129`); nemmeno `health_consents` ha una versione del testo; e il cambiamento del 21/09 (sonno e passi al coach, S-130) è proprio il caso per cui il §12 dell'informativa promette un consenso nuovo, che oggi non si può chiedere. L'esportazione resta senza strumento.
 
 ### S-035 — Capacitor espone a qualunque script della pagina un'interfaccia che scrive cookie, anche `HttpOnly`
-**BASSO · RIAPERTA (giro 10, 03/10: su iOS il `SceneDelegate` del modello di Capacitor 8.5.2 crea `CAPBridgeViewController()` e scavalca lo storyboard, quindi `HybrxBridgeViewController` non parte; verificato sul progetto generato, non su un iPhone) · era: VERIFICATO (sorgenti di Capacitor 8.5.2 in `mobile/node_modules`, riletti al giro 2) · corretta (riaperta al giro 2, chiusa nel lotto 5: su Android e su iOS due plugin con il nome di CapacitorCookies e CapacitorHttp e nessun metodo sostituiscono quelli di core nella tabella del ponte (Bridge.registerAllPlugins e registerPluginInstance letti nei sorgenti 8.5.2), e l'interfaccia resta tolta. native-projects.test.mjs sui progetti generati, vista fallire. Non compilato qui: niente SDK Android né Xcode) · CORRETTO (lotto 4 del giro 10, 03/10: su iOS prepare.mjs sostituisce nel SceneDelegate generato CAPBridgeViewController() con HybrxBridgeViewController(), lo storyboard resta al nostro; Android era già a posto. native-projects.test.mjs «il controller radice su iOS è HybrxBridgeViewController, chiunque lo crei», vista rossa sul progetto generato prima. Non compilato qui (niente Xcode): il controllo su un iPhone è in OPERAZIONI §9bis. DECISIONI 2026-10-03 (4))**
+**BASSO · RIAPERTA (giro 10, 03/10: su iOS il `SceneDelegate` del modello di Capacitor 8.5.2 crea `CAPBridgeViewController()` e scavalca lo storyboard, quindi `HybrxBridgeViewController` non parte; verificato sul progetto generato, non su un iPhone) · era: VERIFICATO (sorgenti di Capacitor 8.5.2 in `mobile/node_modules`, riletti al giro 2) · corretta (riaperta al giro 2, chiusa nel lotto 5: su Android e su iOS due plugin con il nome di CapacitorCookies e CapacitorHttp e nessun metodo sostituiscono quelli di core nella tabella del ponte (Bridge.registerAllPlugins e registerPluginInstance letti nei sorgenti 8.5.2), e l'interfaccia resta tolta. native-projects.test.mjs sui progetti generati, vista fallire. Non compilato qui: niente SDK Android né Xcode) · CORRETTO (lotto 4 del giro 10, 03/10: su iOS prepare.mjs sostituisce nel SceneDelegate generato CAPBridgeViewController() con HybrxBridgeViewController(), lo storyboard resta al nostro; Android era già a posto. native-projects.test.mjs «il controller radice su iOS è HybrxBridgeViewController, chiunque lo crei», vista rossa sul progetto generato prima. Non compilato qui (niente Xcode): il controllo su un iPhone è in OPERAZIONI §9bis. DECISIONI 2026-10-03 (7))**
 
 - **Dove**: `CapacitorCookies.java:23` registra `CapacitorCookiesAndroidInterface` con
   `addJavascriptInterface`, e `setCookie` (`:42`) è raggiungibile anche con il plugin disattivato.
@@ -2220,7 +2220,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Sforzo**: minimo.
 
 ### S-124 — iOS: il backup del telefono si porta via la sessione
-**BASSO · RIAPERTA (giro 10, 03/10: su iOS il `SceneDelegate` del modello di Capacitor 8.5.2 crea `CAPBridgeViewController()` e scavalca lo storyboard, quindi `HybrxBridgeViewController` non parte; verificato sul progetto generato, non su un iPhone) · era: PLAUSIBILE (non ho ispezionato un backup) · corretta (HybrxBridgeViewController (aggiunto ad AppDelegate.swift, lo storyboard lo usa) esclude dal backup Library/WebKit e Library/Cookies prima della prima pagina; native-projects.test.mjs, vista fallire. Non compilato qui: niente Xcode) · CORRETTO (lotto 4 del giro 10, 03/10: HybrxBridgeViewController è il controller radice anche nel SceneDelegate, quindi Library/WebKit e Library/Cookies escono dal backup prima della prima pagina; la stessa prova di S-035, vista rossa allo stesso modo; il controllo su un iPhone in OPERAZIONI §9bis. DECISIONI 2026-10-03 (4))**
+**BASSO · RIAPERTA (giro 10, 03/10: su iOS il `SceneDelegate` del modello di Capacitor 8.5.2 crea `CAPBridgeViewController()` e scavalca lo storyboard, quindi `HybrxBridgeViewController` non parte; verificato sul progetto generato, non su un iPhone) · era: PLAUSIBILE (non ho ispezionato un backup) · corretta (HybrxBridgeViewController (aggiunto ad AppDelegate.swift, lo storyboard lo usa) esclude dal backup Library/WebKit e Library/Cookies prima della prima pagina; native-projects.test.mjs, vista fallire. Non compilato qui: niente Xcode) · CORRETTO (lotto 4 del giro 10, 03/10: HybrxBridgeViewController è il controller radice anche nel SceneDelegate, quindi Library/WebKit e Library/Cookies escono dal backup prima della prima pagina; la stessa prova di S-035, vista rossa allo stesso modo; il controllo su un iPhone in OPERAZIONI §9bis. DECISIONI 2026-10-03 (7))**
 
 - **Dove**: `prepare.mjs:25-46` tratta solo Android (S-031). Su iOS i cookie persistenti stanno in
   `Library` e Capacitor li copia anche in `HTTPCookieStorage`; il backup iCloud o locale li include.
@@ -3328,7 +3328,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   di un atleta.
 
 ### S-202 — La pagina di accesso e quella di registrazione aprono una sessione per ogni visita
-**BASSO · RIAPERTA (giro 10, 03/10: `HEAD /login`, `HEAD /register`, `/login/throttled` e `/error/403|404|500` aprono una sessione per richiesta, senza limite; verificato sull'istanza locale) · era: VERIFICATO (giro 5, 24/09: mille GET a /login, +1002 sessioni e +2,5 MB) · corretta (24/09: le visite senza sessione a /login e /register si contano per rete, oltre 30 al minuto un 429 prima del modulo e senza sessione; il token CSRF resta in sessione per decisione di Luca. ThePublicFormsDoNotOpenASessionPerVisitTest, rossa senza il limite. DECISIONI (41)) · CORRETTO (lotto 5 del giro 10, 03/10: il gettone CSRF apre una sessione solo nella visita contata da LoginThrottleFilter (FormTokens, stesso predicato); HEAD /login e /register, /login/throttled, /error/** e le risorse mancanti a zero sessioni. ASessionOpensOnlyWhereItIsCountedIT, ThePublicFormsDoNotOpenASessionPerVisitTest. DECISIONI 2026-10-03 (5))**
+**BASSO · RIAPERTA (giro 10, 03/10: `HEAD /login`, `HEAD /register`, `/login/throttled` e `/error/403|404|500` aprono una sessione per richiesta, senza limite; verificato sull'istanza locale) · era: VERIFICATO (giro 5, 24/09: mille GET a /login, +1002 sessioni e +2,5 MB) · corretta (24/09: le visite senza sessione a /login e /register si contano per rete, oltre 30 al minuto un 429 prima del modulo e senza sessione; il token CSRF resta in sessione per decisione di Luca. ThePublicFormsDoNotOpenASessionPerVisitTest, rossa senza il limite. DECISIONI (41)) · CORRETTO (lotto 5 del giro 10, 03/10: il gettone CSRF apre una sessione solo nella visita contata da LoginThrottleFilter (FormTokens, stesso predicato); HEAD /login e /register, /login/throttled, /error/** e le risorse mancanti a zero sessioni. ASessionOpensOnlyWhereItIsCountedIT, ThePublicFormsDoNotOpenASessionPerVisitTest. DECISIONI 2026-10-03 (8))**
 
 - **Dove**: il token CSRF dei due moduli vive in sessione; le sessioni di Tomcat non hanno un tetto.
 - **Scenario**: dimensione fissa (circa 2,5 KB, trenta minuti), cinquanta volte meno di S-192: per un
@@ -3798,7 +3798,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   del prodotto: la cifra la decide Luca, con Davide se serve.
 
 ### S-238 — Un POST senza cookie apre una sessione, e da un altro sito può chiudere quella dell'atleta
-**BASSO · VERIFICATO (giro 10, 03/10: in Chromium con due origini, due volte da due revisori: il `POST` da un altro sito sostituisce il `JSESSIONID` e chi non ha «Mantieni l'accesso» esce; 5000 `POST` senza cookie, 5663 sessioni, 3,4 MB di heap, ~0,7 KB a sessione) · prima PLAUSIBILE (27/09, critica del server al piano del taglio 10, E5: la prima metà verificata sul banco - `POST /qualunque` senza cookie risponde con `Set-Cookie: JSESSIONID=…` nuovo; la seconda metà, la sessione dell'atleta chiusa da un altro sito, da verificare in un browser) · CORRETTO (lotto 5 del giro 10, 03/10: un POST rifiutato senza cookie non apre sessione (FormTokens, e StaleVisit che cancella il cookie morto senza aprirne una); un modulo da un altro sito (Sec-Fetch-Site, o Origin) riceve il 403 senza Set-Cookie e l'atleta resta dentro, visto in Chromium prima e dopo. ASessionOpensOnlyWhereItIsCountedIT, AStaleVisitAnswersByItsRulesTest. DECISIONI 2026-10-03 (5))**
+**BASSO · VERIFICATO (giro 10, 03/10: in Chromium con due origini, due volte da due revisori: il `POST` da un altro sito sostituisce il `JSESSIONID` e chi non ha «Mantieni l'accesso» esce; 5000 `POST` senza cookie, 5663 sessioni, 3,4 MB di heap, ~0,7 KB a sessione) · prima PLAUSIBILE (27/09, critica del server al piano del taglio 10, E5: la prima metà verificata sul banco - `POST /qualunque` senza cookie risponde con `Set-Cookie: JSESSIONID=…` nuovo; la seconda metà, la sessione dell'atleta chiusa da un altro sito, da verificare in un browser) · CORRETTO (lotto 5 del giro 10, 03/10: un POST rifiutato senza cookie non apre sessione (FormTokens, e StaleVisit che cancella il cookie morto senza aprirne una); un modulo da un altro sito (Sec-Fetch-Site, o Origin) riceve il 403 senza Set-Cookie e l'atleta resta dentro, visto in Chromium prima e dopo. ASessionOpensOnlyWhereItIsCountedIT, AStaleVisitAnswersByItsRulesTest. DECISIONI 2026-10-03 (8))**
 
 - **Dove**: `HttpSessionCsrfTokenRepository.saveToken` fa `getSession()` sul gettone appena generato, e
   la strategia della sessione non valida (`StaleVisit`, dal taglio 10; prima `invalidSessionUrl`) ne apre
@@ -3869,7 +3869,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S (decisione + testo) / L (la rimozione).
 
 ### S-241 — `/dev/shm` di Railway ha 61 MB: una richiesta al limite di 64 MB non ci sta, e lo spool pieno risponde 500
-**BASSO · VERIFICATO (giro 10, 03/10: riga d'avvio di produzione; istanza locale con lo spool su un tmpfs piccolo, 500 con `No space left on device`) · CORRETTO (lotto 3 del giro 10, 03/10: richiesta a 48 MB, foto a 40 MiB per richiesta, MultipartException e spool pieno → 413 «Foto troppo grandi», il WARN d'avvio su una richiesta; AFullSpoolIsNotAFiveHundredTest e PhotosDoNotTouchTheDiskTest, viste rosse. DECISIONI 2026-10-03 (3))**
+**BASSO · VERIFICATO (giro 10, 03/10: riga d'avvio di produzione; istanza locale con lo spool su un tmpfs piccolo, 500 con `No space left on device`) · CORRETTO (lotto 3 del giro 10, 03/10: richiesta a 48 MB, foto a 40 MiB per richiesta, MultipartException e spool pieno → 413 «Foto troppo grandi», il WARN d'avvio su una richiesta; AFullSpoolIsNotAFiveHundredTest e PhotosDoNotTouchTheDiskTest, viste rosse. DECISIONI 2026-10-03 (6))**
 
 - **Dove**: `application.properties:57` `max-request-size=64MB`, `:50` `max-file-size=25MB`;
   `Dockerfile:103` `UPLOAD_TMP_DIR=/dev/shm/hybrx-uploads`; `GlobalMvcExceptionHandler.java:104` gestisce solo
@@ -3892,7 +3892,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S.
 
 ### S-242 — Ogni avvio scrive una riga `ERROR` (`Picked up JAVA_TOOL_OPTIONS`): il pannello degli errori di Railway è solo rumore
-**BASSO · VERIFICATO (giro 10, 03/10: log di produzione, 81 avvii in 7 giorni) · CORRETTO (lotto 3 del giro 10, 03/10: le sei opzioni della JVM nell'ENTRYPOINT, identiche, al posto di JAVA_TOOL_OPTIONS; TheJvmOptionsAreOnTheCommandLineTest, rossa sul Dockerfile di prima. Al primo deploy si guarda la riga d'avvio. DECISIONI 2026-10-03 (3))**
+**BASSO · VERIFICATO (giro 10, 03/10: log di produzione, 81 avvii in 7 giorni) · CORRETTO (lotto 3 del giro 10, 03/10: le sei opzioni della JVM nell'ENTRYPOINT, identiche, al posto di JAVA_TOOL_OPTIONS; TheJvmOptionsAreOnTheCommandLineTest, rossa sul Dockerfile di prima. Al primo deploy si guarda la riga d'avvio. DECISIONI 2026-10-03 (6))**
 
 - **Dove**: `Dockerfile:95` (`ENV JAVA_TOOL_OPTIONS=…`): la JVM stampa «Picked up JAVA_TOOL_OPTIONS» su
   stderr, e Railway segna stderr come `error`.
@@ -3930,7 +3930,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S.
 
 ### S-245 — Il collegamento a Strava tiene una connessione del database per tutta la chiamata a Strava
-**BASSO · PLAUSIBILE (giro 10, 03/10: codice letto, stessa forma di S-038; non riprodotto, il connettore accetta solo l'host di Strava) · CORRETTO (lotto 3 del giro 10, 03/10: StravaSyncService.connect senza @Transactional, la scrittura è un INSERT ... ON CONFLICT con la sua transazione; TheStravaHandshakeHoldsNoConnectionTest, rossa con l'annotazione. DECISIONI 2026-10-03 (3))**
+**BASSO · PLAUSIBILE (giro 10, 03/10: codice letto, stessa forma di S-038; non riprodotto, il connettore accetta solo l'host di Strava) · CORRETTO (lotto 3 del giro 10, 03/10: StravaSyncService.connect senza @Transactional, la scrittura è un INSERT ... ON CONFLICT con la sua transazione; TheStravaHandshakeHoldsNoConnectionTest, rossa con l'annotazione. DECISIONI 2026-10-03 (6))**
 
 - **Dove**: `StravaSyncService.java:90-97` (`@Transactional connect` → `client.exchange(code)`), chiamato da
   `StravaConnectionController.callback` (riga ~141).
@@ -3964,7 +3964,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   `UserAccount.POLICY_VERSION` e `TheConsentNamesTheTextItWasGivenToTest` seguono. Testo legale: decide Luca. **Sforzo S.**
 
 ### S-247 — La soglia di `TheHomeCountsItsQueriesIT` è misurata su un'atleta che non ha niente: con un anno di dati la home fa 66 istruzioni
-**BASSO · VERIFICATO (giro 10, 03/10: un anno di dati per 1000 atlete, `auto_explain`) · CORRETTO (lotto 3 del giro 10, 03/10: il fixture di TheHomeCountsItsQueriesIT ha un anno di dati, la soglia misurata a 51 e nessuna query che cresce con le righe; rossa sulla soglia di 44. DECISIONI 2026-10-03 (3))**
+**BASSO · VERIFICATO (giro 10, 03/10: un anno di dati per 1000 atlete, `auto_explain`) · CORRETTO (lotto 3 del giro 10, 03/10: il fixture di TheHomeCountsItsQueriesIT ha un anno di dati, la soglia misurata a 51 e nessuna query che cresce con le righe; rossa sulla soglia di 44. DECISIONI 2026-10-03 (6))**
 
 - **Dove**: `src/test/java/app/hybrx/controller/TheHomeCountsItsQueriesIT.java:80` (soglia 44) e il suo fixture
   (righe 85-104: cinque corse, niente schede, sedute in palestra, programma, pasti).
@@ -3979,7 +3979,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   rimisurata lì. **Sforzo S.**
 
 ### S-248 — Il tempo di risposta di un accesso sbagliato dice se un indirizzo ha un account in attesa o sospeso
-**MEDIO · VERIFICATO (giro 10, 03/10: 15 giri di misure, ~0,30 s contro ~0,59 s, fasce che non si sovrappongono; il codice è del taglio 10, sul ramo e non in produzione) · CORRETTO (lotto 1 del giro 10, 03/10: la password prima dello stato, SecurityConfig.passwordFirst; TheSignInChecksThePasswordOnceTest conta un BCrypt per ogni stato, vista rossa con due; DECISIONI 2026-10-03 (1))**
+**MEDIO · VERIFICATO (giro 10, 03/10: 15 giri di misure, ~0,30 s contro ~0,59 s, fasce che non si sovrappongono; il codice è del taglio 10, sul ramo e non in produzione) · CORRETTO (lotto 1 del giro 10, 03/10: la password prima dello stato, SecurityConfig.passwordFirst; TheSignInChecksThePasswordOnceTest conta un BCrypt per ogni stato, vista rossa con due; DECISIONI 2026-10-03 (5))**
 
 - **Dove**: `FailedLoginHandler.java:64` e `:82-93` (`passwordMatches`); il commento falso in
   `CurrentUserPrincipal.java:71` («with the same cost as disabled»).
@@ -4024,7 +4024,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S (impostazione + una sessione di PR).
 
 ### S-250 — Una parola della risposta del modello finisce nel log quando la risposta non è JSON
-**BASSO · VERIFICATO (giro 10, 03/10: sul meccanismo, sette punti che scrivono `e.toString()`) · CORRETTO (lotto 3 del giro 10, 03/10: nove righe in sette superfici scrivono la classe dell'eccezione e non il testo della risposta; AModelReplyIsNeverQuotedInTheLogTest, rossa con «diabete» nel log. DECISIONI 2026-10-03 (3))**
+**BASSO · VERIFICATO (giro 10, 03/10: sul meccanismo, sette punti che scrivono `e.toString()`) · CORRETTO (lotto 3 del giro 10, 03/10: nove righe in sette superfici scrivono la classe dell'eccezione e non il testo della risposta; AModelReplyIsNeverQuotedInTheLogTest, rossa con «diabete» nel log. DECISIONI 2026-10-03 (6))**
 
 - **Dove**: `ScheduleVisionService.java:243`, `PlanProposalService.java:1175`, `GymPlanWriter.java:444`,
   `MealEstimateService.java:342`, `DietPlanJson.java:58`, `GoalTextReader.java:243`, `DietPlanStore.java:66,143`:
@@ -4124,7 +4124,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   **Sforzo**: S.
 
 ### S-257 — Un esercizio aggiunto a una scheda cancellata in un'altra scheda del browser mette la pagina intera dentro la pagina
-**BASSO · VERIFICATO (giro 10, 03/10: Chromium, due schede del browser) · CORRETTO (lotto 3 del giro 10, 03/10: TrainingPlanController.answer sul ramo htmx risponde 204 con HX-Redirect /plans; APlanGoneElsewhereIsNotAPageInsideAPageTest, rossa con cinque 302. DECISIONI 2026-10-03 (3))**
+**BASSO · VERIFICATO (giro 10, 03/10: Chromium, due schede del browser) · CORRETTO (lotto 3 del giro 10, 03/10: TrainingPlanController.answer sul ramo htmx risponde 204 con HX-Redirect /plans; APlanGoneElsewhereIsNotAPageInsideAPageTest, rossa con cinque 302. DECISIONI 2026-10-03 (6))**
 
 - **Dove**: `TrainingPlanController.java:712` (`answer(...)`: `.orElse("redirect:/plans")` sul ramo htmx).
   Chiamata da `fragments/plan-builder.html:739-742` (`hx-post` su `/plans/{id}/exercises`, `hx-target="#plan-builder"`,
@@ -4148,7 +4148,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S.
 
 ### S-258 — Errori del client ancora 500 con traccia ERROR: indice di lista oltre 255 in cinque moduli, e un id non UUID sull'API della telemetria
-**BASSO · VERIFICATO (giro 10, 03/10: 7 richieste, 7 risposte 500) · CORRETTO (lotto 3 del giro 10, 03/10: InvalidPropertyException 400 nelle pagine, TypeMismatchException 400 nell'API, senza riga ERROR; AClientMistakeIsNotOurErrorTest con i moduli veri, rossa con cinque 500. DECISIONI 2026-10-03 (3))**
+**BASSO · VERIFICATO (giro 10, 03/10: 7 richieste, 7 risposte 500) · CORRETTO (lotto 3 del giro 10, 03/10: InvalidPropertyException 400 nelle pagine, TypeMismatchException 400 nell'API, senza riga ERROR; AClientMistakeIsNotOurErrorTest con i moduli veri, rossa con cinque 500. DECISIONI 2026-10-03 (6))**
 
 Famiglia di S-016 e S-110 (chiuse per i casi che nominavano; questi due non li coprivano).
 - **Dove**:
@@ -4174,7 +4174,7 @@ Famiglia di S-016 e S-110 (chiuse per i casi che nominavano; questi due non li c
 Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
 
 ### S-259 — Il volume settimanale tolto dalla home il 28/09 ha lasciato Java, una query a ogni apertura, CSS e prove
-**MORTO · VERIFICATO (giro 10, 03/10: tolto in una copia, suite verde a 4120 prove dopo aver cancellato le tre prove che lo tengono) · CORRETTO (potatura del giro 10, 03/10: la query a ogni apertura della home, il Java, il CSS e i numeri del grafico dei volumi tolti; le prove del grafico cancellate, la garanzia delle classi line-N spostata in SevenDaysTest. DECISIONI 2026-10-03 (6))**
+**MORTO · VERIFICATO (giro 10, 03/10: tolto in una copia, suite verde a 4120 prove dopo aver cancellato le tre prove che lo tengono) · CORRETTO (potatura del giro 10, 03/10: la query a ogni apertura della home, il Java, il CSS e i numeri del grafico dei volumi tolti; le prove del grafico cancellate, la garanzia delle classi line-N spostata in SevenDaysTest. DECISIONI 2026-10-03 (9))**
 
 - **Dove**: il markup l'ha tolto `e1b753f5` («ui: remove weekly volume card from home», 28/09, solo il template).
   Restano: `DashboardController.java:427-431` (`sessionVolumes` e `trainedKcal`, due attributi che nessun template
@@ -4206,7 +4206,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
 - **Correzione**: lotto A (sotto). **Sforzo**: M.
 
 ### S-260 — Il tema chiaro (DA-FARE §24): nessun percorso scrive più `data-theme="light"`, e il meccanismo resta con 14 prove addosso
-**MORTO · VERIFICATO (giro 10, 03/10: 245 righe di CSS tolte in una copia, 14 prove rosse in 9 classi; l'IT di S-101 spostata sulla tavolozza e vista fallire) · CORRETTO (potatura del giro 10, 03/10: il tema chiaro tolto dal CSS, da Theme e dagli script; l'IT di S-101 spostata sulla tavolozza e vista rossa; un cookie dell'aspetto con la metà light tiene la tavolozza, prova vista rossa; la colonna preferred_theme in DA-FARE §24, due rilasci. DECISIONI 2026-10-03 (6))**
+**MORTO · VERIFICATO (giro 10, 03/10: 245 righe di CSS tolte in una copia, 14 prove rosse in 9 classi; l'IT di S-101 spostata sulla tavolozza e vista fallire) · CORRETTO (potatura del giro 10, 03/10: il tema chiaro tolto dal CSS, da Theme e dagli script; l'IT di S-101 spostata sulla tavolozza e vista rossa; un cookie dell'aspetto con la metà light tiene la tavolozza, prova vista rossa; la colonna preferred_theme in DA-FARE §24, due rilasci. DECISIONI 2026-10-03 (9))**
 
 - **Perché è morto**: nessun percorso scrive `data-theme="light"`. `AthleteProfile.from` prende il tema da
   `account.getPreferredAccent().theme()` (`AthleteProfile.java:77`), `LookCookie.read` da `accent.theme()`, e le cinque
@@ -4239,7 +4239,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
   da decidere dopo. **Sforzo**: M (prove ~120-150 righe da tagliare, quasi tutte metà-chiaro di prove che restano).
 
 ### S-261 — Regole CSS il cui markup se n'è andato col ridisegno (26-30/09)
-**MORTO · VERIFICATO (giro 10, 03/10: parser CSS, ricerca dei prefissi costruiti a runtime, regole tolte in una copia) · CORRETTO (potatura del giro 10, 03/10: le sei famiglie di regole senza markup tolte, con le due asserzioni su CSS morto. DECISIONI 2026-10-03 (6))**
+**MORTO · VERIFICATO (giro 10, 03/10: parser CSS, ricerca dei prefissi costruiti a runtime, regole tolte in una copia) · CORRETTO (potatura del giro 10, 03/10: le sei famiglie di regole senza markup tolte, con le due asserzioni su CSS morto. DECISIONI 2026-10-03 (9))**
 
 - **Dove e quando** (ultimo template che le portava): `.card-fold-bare` `app.css:2357-2363` (ebcb1c43, 29/09);
   `.menu-group-inner` `:14109, :14125` (6a9fa3c1, 27/09); `.load-block/.load-heading` `:7878-7882, :9226`, più un
@@ -4254,7 +4254,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
 - **Righe**: ~38. **Sforzo**: S.
 
 ### S-262 — Le regole `[hidden]` per classe sono tornate a crescere: 13
-**MORTO · VERIFICATO (giro 10, 03/10: conteggio e prove che le tengono) · CORRETTO (potatura del giro 10, 03/10: le 13 regole [hidden] per classe tolte; hiddenBeatsTheDisplay chiede la regola globale, vista rossa senza !important. DECISIONI 2026-10-03 (6))**
+**MORTO · VERIFICATO (giro 10, 03/10: conteggio e prove che le tengono) · CORRETTO (potatura del giro 10, 03/10: le 13 regole [hidden] per classe tolte; hiddenBeatsTheDisplay chiede la regola globale, vista rossa senza !important. DECISIONI 2026-10-03 (9))**
 
 - **Dove**: `app.css:3097` `.plan-series-empty`, `:10818` `.rest-timer`, `:13448` `.manual-field`, `:14954`
   `.plan-create-step`, `:15094` `.story-empty` (le cinque rimaste delle sei di §23; `.menu-avatar-photo` è uscita col
@@ -4269,7 +4269,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
 - **Righe**: 13. **Sforzo**: S.
 
 ### S-263 — Java senza chiamanti, nuovo dal giro 9
-**MORTO · VERIFICATO (giro 10, 03/10: grafo delle chiamate sul bytecode con le cinque ricerche, tolto in una copia, suite verde) · CORRETTO (potatura del giro 10, 03/10: il Java senza chiamanti tolto; le prove dell'ora legale e del pager spostate sul codice vivo. DECISIONI 2026-10-03 (6))**
+**MORTO · VERIFICATO (giro 10, 03/10: grafo delle chiamate sul bytecode con le cinque ricerche, tolto in una copia, suite verde) · CORRETTO (potatura del giro 10, 03/10: il Java senza chiamanti tolto; le prove dell'ora legale e del pager spostate sul codice vivo. DECISIONI 2026-10-03 (9))**
 
 - `BodyMeasureField.unreadableHeight/unreadableCircumference` (`BodyMeasureField.java:48-56`): nessun chiamante, né nel
   main né nelle prove.
@@ -4287,7 +4287,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
   prove dell'overload. **Righe**: ~35 main. **Sforzo**: S.
 
 ### S-264 — Il ramo «plugin Haptics» di `app.js` non può scattare: l'app nativa non include `@capacitor/haptics`
-**MORTO · VERIFICATO (giro 10, 03/10: dipendenze di `mobile/`) + PLAUSIBILE (non visto su un telefono) · CORRETTO (potatura del giro 10, 03/10: il ramo Haptics di app.js tolto, EveryTapIsFeltTest aggiornata. DECISIONI 2026-10-03 (6))**
+**MORTO · VERIFICATO (giro 10, 03/10: dipendenze di `mobile/`) + PLAUSIBILE (non visto su un telefono) · CORRETTO (potatura del giro 10, 03/10: il ramo Haptics di app.js tolto, EveryTapIsFeltTest aggiornata. DECISIONI 2026-10-03 (9))**
 
 - **Dove**: `app.js:6098-6102` (`tick`) e la strategia E di `haptic-test.js:69-75`.
 - **Perché**: l'app nativa include solo `@capacitor/app`, `@capacitor/browser`, `@hybrx/health`
@@ -4298,7 +4298,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
   **Correzione**: togliere il ramo, o aggiungere il plugin se Luca lo vuole — è una decisione (vedi S-139). **Sforzo**: S.
 
 ### S-265 — Due chiavi dei messaggi tenute vive da un prefisso generoso di `UnusedMessageKeyTest`
-**MORTO · VERIFICATO (giro 10, 03/10: ricerca delle chiavi nei template e nel codice) · CORRETTO (potatura del giro 10, 03/10: le due chiavi tolte; UnusedMessageKeyTest più stretta, vista rossa con le chiavi ancora nei pacchetti. DECISIONI 2026-10-03 (6))**
+**MORTO · VERIFICATO (giro 10, 03/10: ricerca delle chiavi nei template e nel codice) · CORRETTO (potatura del giro 10, 03/10: le due chiavi tolte; UnusedMessageKeyTest più stretta, vista rossa con le chiavi ancora nei pacchetti. DECISIONI 2026-10-03 (9))**
 
 - `field.measurements`, `field.bmi` (`messages.properties:38,42`, `messages_it.properties:47,51`): l'unico `'field.' +`
   (`user/profile.html:454`) produce solo `waist|neck|hip`. Nessun altro uso, neanche in Java.
@@ -4334,7 +4334,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
   `adoption_answered`, M per il tema (due rilasci).
 
 ### S-268 — Una ventina di membri usati solo dalle prove
-**MORTO · VERIFICATO (giro 10, 03/10: grafo delle chiamate; priorità bassa) · IN PARTE (03/10: i quattro membri più netti tolti; gli altri restano, con il perché in DECISIONI 2026-10-03 (6)) · APERTO**
+**MORTO · VERIFICATO (giro 10, 03/10: grafo delle chiamate; priorità bassa) · IN PARTE (03/10: i quattro membri più netti tolti; gli altri restano, con il perché in DECISIONI 2026-10-03 (9)) · APERTO**
 
 Il grafo li vede chiamati solo da `src/test`; il confronto con 7b0d730 dice quali sono nuovi.
 - **Nuovi dal giro 9**: `LastSessionCard(activity, zone, rating, volumeKg)` (`LastSessionCard.java:32`),
@@ -4351,7 +4351,7 @@ Il grafo li vede chiamati solo da `src/test`; il confronto con 7b0d730 dice qual
 - **Righe**: ~90 main, una ventina di prove da spostare su una fixture o sui costruttori canonici. **Sforzo**: M.
 
 ### S-269 — Commenti e frasi false lasciati dal tema chiaro spento e dal volume tolto
-**BASSO · VERIFICATO (giro 10, 03/10: letti uno per uno) · CORRETTO (potatura del giro 10, 03/10: le frasi elencate sono vere o tolte con il loro codice. DECISIONI 2026-10-03 (6))**
+**BASSO · VERIFICATO (giro 10, 03/10: letti uno per uno) · CORRETTO (potatura del giro 10, 03/10: le frasi elencate sono vere o tolte con il loro codice. DECISIONI 2026-10-03 (9))**
 
 `landing.html:14-20` (una casella del chiaro che non esiste); `app.css:763-770` (la «vetrina» e un `:has()` che non
 ci sono più) e `:886-896` («due sono scure e due chiare»); il javadoc di `ContrastTest.palette` («four palettes… two

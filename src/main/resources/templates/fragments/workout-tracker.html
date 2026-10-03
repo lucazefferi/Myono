@@ -63,6 +63,10 @@
       terminare». Era ferma di proposito NO (DA-FARE §23, D1: tre cose ferme sullo schermo); adesso e'
       chiesta, e la pillola del recupero sta in basso, lontana. A seduta finita e' la testata di sempre.
     */-->
+    <!--/* La festa dell'allenamento chiuso: la prima volta che si vede il riepilogo, entro sei ore dalla fine (fragments/fest). */-->
+    <th:block th:if="${workout.isFinished()}">
+        <span th:replace="~{fragments/fest :: mark('seduta', 'seduta-' + ${workout.id()}, ${workout.finishedAt().toEpochMilli()}, 21600000)}"></span>
+    </th:block>
     <div class="card session-top" th:classappend="${workout.isFinished()} ? '' : 'is-running'">
         <p class="session-live" th:classappend="${workout.isFinished()} ? 'is-finished' : ''">
             <span class="session-live-dot" aria-hidden="true" th:unless="${workout.isFinished()}"></span>
