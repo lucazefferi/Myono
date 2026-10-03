@@ -387,6 +387,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (13) — Il movimento, le micro-interazioni: la spunta della serie scatta, il salva ha la luce mentre salva
 - 2026-10-02 (14) — Il movimento, i dati: la settimana si riempie giorno per giorno, il record si accende
 - 2026-10-02 (15) — Il movimento, le feste: allenamento chiuso, record, settimana completata, gara fatta
+- 2026-10-03 — La condizione fisica in cinque fasce: «Attenzione» non sta più sotto un 73
 
 ### Mobile e integrazioni
 
@@ -26119,4 +26120,34 @@ dito, e chi legge con lo schermo sente la frase. **Le feste vere saranno Lottie 
 aspettano i disegni: chi li fa non è deciso. Quando arrivano, cambia solo la funzione che disegna.
 
 Vista sulla Home vera con un segno aggiunto alla risposta nel browser di prova (`TheFestsHappenOnceTest`).
+
+## 2026-10-03 — La condizione fisica in cinque fasce: «Attenzione» non sta più sotto un 73
+
+**Prima.** La parola sotto l'anello aveva quattro fasce: «Pronto» da 75, «Attenzione» da 45 a 74, «Rallenta»
+sotto 45, più «Riposato». Davide a 73: *«Sbagliato non dovrebbe dire attenzione col 73/100 di condizione fisica,
+no?»*. Era la regola, ma la parola non diceva quello che spiegava il «?», cioè che a 65 «puoi allenarti ma senza
+esagerare». E il «?» diceva una cosa falsa: che il punteggio scende anche «quando sei fermo da troppo tempo». Non è
+così da quando l'anello è il tetto della settimana meno la fatica degli ultimi tre giorni.
+
+**Adesso**, le fasce scelte da Luca il 03/10 (*«0/20 riposo assoluto, 20/40 consigliato il riposo, 40/60
+attenzione, 60/80 buona condizione, 80/100 pronto a spingere»*), con il limite basso di ogni fascia che è suo:
+
+| Punteggio | Parola | Chiave |
+|---|---|---|
+| 80-100 | Pronto a spingere | `ready` |
+| 60-79 | Buona condizione | `good` (nuova) |
+| 40-59 | Attenzione | `caution` |
+| 20-39 | Consigliato il riposo | `easeOff` (era «Rallenta») |
+| sotto 20 | Riposo assoluto | `rest` (nuova) |
+
+`DashboardSummary.bandOf`, `DashboardSummaryTest.theFiveBands`. Le due fasce nuove hanno le loro frasi sotto
+l'anello, ognuna nelle tre forme delle altre: contro la settimana tipo, contro il piano, e per la fatica degli ultimi
+tre giorni quando è lei che decide. Il «?» elenca le cinque fasce e dice da dove viene il numero.
+
+**Non cambiato, di proposito**:
+- **«Riposato»**: niente allenamenti in settimana né negli ultimi tre giorni, con il punteggio pieno. Resta la sua
+  parola invece di «Pronto a spingere», per la ragione per cui era nata: dopo una pausa «spingi» è il consiglio
+  sbagliato. Luca non l'ha nominato; se lo vuole dentro le cinque fasce, è una riga.
+- **Il punteggio**: il calcolo non è cambiato, solo le parole. Il punto più basso dell'anello resta 10, quindi
+  «Riposo assoluto» si vede fra 10 e 19.
 

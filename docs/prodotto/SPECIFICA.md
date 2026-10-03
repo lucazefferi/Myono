@@ -455,6 +455,11 @@ informativo senza vendor lock-in.
 > «Rallenta»: la fatica degli ultimi tre giorni, o la settimana oltre il solito. `docs/DECISIONI.md`,
 > 2026-10-02 (4).
 
+> **[v4.70] (2026-10-03)** **La parola sotto l'anello ha cinque fasce**, al posto delle quattro (Pronto da 75,
+> Attenzione da 45 a 74, Rallenta sotto): da 80 «Pronto a spingere», da 60 «Buona condizione», da 40 «Attenzione»,
+> da 20 «Consigliato il riposo», sotto 20 «Riposo assoluto». «Riposato» e «Dati assenti» restano. Il «?» le elenca,
+> e non dice più che il numero scende stando fermi. `docs/DECISIONI.md`, 2026-10-03.
+
 > **[v4.50] (2026-09-28)** **«I tuoi numeri» non è più una sezione sotto la carta dell'anello: sta
 > dentro la carta, accanto all'anello** (mock in `docs/lavoro/mock-mobile/condizione/`). L'anello
 > nella metà sinistra con sotto «Condizione fisica», lo stato e il check-up; a destra due schede,

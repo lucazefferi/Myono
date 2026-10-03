@@ -151,13 +151,14 @@ public record DashboardSummary(
     /**
      * The sentence under the ring, as a key suffix: the label, said for the cause that decides it.
      *
-     * <p>«Caution» and «ease off» have two causes - a week past the adapted range, or the last three days -
+     * <p>Every label under «ready» has two causes - a week past the adapted range, or the last three days -
      * and they need two sentences: one about sessions or the usual week, one about the days just behind
-     * (see {@link #readinessParts()} for the day it read the wrong one). The other labels have one cause.
+     * (see {@link #readinessParts()} for the day it read the wrong one). «Ready», «rested» and «unknown» have one
+     * cause.
      */
     public String readinessNote() {
         String label = readinessLabel();
-        if (label.equals("caution") || label.equals("easeOff")) {
+        if (List.of("good", "caution", "easeOff", "rest").contains(label)) {
             ReadinessParts parts = readinessParts();
             if (parts != null && parts.fatigueDecides()) {
                 return "fatigue." + label;
@@ -607,7 +608,7 @@ public record DashboardSummary(
 
     /**
      * How fast the score falls once past {@link #ADAPTED_MAX}. Chosen so that 1.5 — the ratio at
-     * which {@link #isLoadSpiking()} raises a warning — scores 70, i.e. "caution" and not "ready".
+     * which {@link #isLoadSpiking()} raises a warning — scores 70, i.e. "good" and not "ready".
      * The two signals must not contradict each other on screen.
      */
     private static final double FALL_PER_UNIT_OVER = 150;
@@ -620,8 +621,9 @@ public record DashboardSummary(
      * from someone who may be coming back from illness or injury, and says nothing about the
      * fitness a long gap costs.
      *
-     * @return an i18n key suffix: {@code rested}, {@code ready}, {@code caution}, {@code easeOff}
-     *     or {@code unknown}
+     * @return an i18n key suffix: {@code rested}, {@code ready} (80 e oltre, «Pronto a spingere»), {@code good} (60-79),
+     *     {@code caution} (40-59), {@code easeOff} (20-39, «Consigliato il riposo»), {@code rest} (sotto 20, «Riposo
+     *     assoluto») or {@code unknown}
      */
     public String readinessLabel() {
         Integer score = readiness();
@@ -645,10 +647,26 @@ public record DashboardSummary(
         if (nothingThisWeek && recentFatigue() <= 0) {
             return "rested";
         }
-        if (score >= 75) {
+        return bandOf(score);
+    }
+
+    /**
+     * La parola per un punteggio, in cinque fasce (Luca, 03/10, con «Attenzione» sotto un 73: «0/20 riposo assoluto,
+     * 20/40 consigliato il riposo, 40/60 attenzione, 60/80 buona condizione, 80/100 pronto a spingere»). Erano quattro,
+     * con «Attenzione» da 45 a 74: un 73 di uno che sta bene si leggeva come un allarme. Il limite basso di ogni fascia
+     * e' suo: 60 e' «buona condizione».
+     */
+    static String bandOf(int score) {
+        if (score >= 80) {
             return "ready";
         }
-        return score >= 45 ? "caution" : "easeOff";
+        if (score >= 60) {
+            return "good";
+        }
+        if (score >= 40) {
+            return "caution";
+        }
+        return score >= 20 ? "easeOff" : "rest";
     }
 
     /**
