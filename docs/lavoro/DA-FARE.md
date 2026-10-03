@@ -2386,6 +2386,41 @@ solo blocco verso una gara aperto. Restano le parti che sono regole di allenamen
   collega al primo o lo sostituisce.
 - **Il passo dell'onboarding** («Vuoi partire con un piano?», facoltativo, ultimo passo): sta con l'onboarding, §29.
 
+**I piani «Migliorare»: i parametri proposti da Claude (03/10), da confermare con Davide.** Luca: *«valuta te i parametri
+migliori»*. Sono una proposta: le regole di allenamento le decide Davide, e nel codice entrano dopo il suo sì. In Java,
+come `Periodisation`: il calendario lo scrive il server, il coach lo racconta.
+1. **Blocchi: 3 settimane di carico + 1 di scarico** (3+1). 2+1 per chi ha meno di sei mesi di allenamento continuo o
+   meno di tre sedute a settimana nella disciplina. Lo scarico toglie il 30-40% del volume e tiene l'intensità. Contati
+   dalla fine, come le gare: l'ultima settimana del piano è scarico più test.
+2. **Volume: +5-10% a settimana di carico** sulla disciplina da migliorare (corsa e camminata in km, nuoto in metri,
+   palestra in serie per gruppo muscolare: +1-2). **Tetto: mai oltre +10% in una settimana, e la settimana di picco di un
+   blocco al più +25% (nuoto +30%) sulla settimana tipo dichiarata.** Il blocco dopo riparte dalla seconda settimana del
+   precedente. Le altre discipline restano al volume della settimana tipo.
+3. **Sedute di qualità: 1 se la disciplina ha fino a tre sedute a settimana, 2 se ne ha quattro o più**, mai in due giorni
+   di fila; il resto è facile (circa 80/20).
+   - **Corsa**: una soglia (3×10' o 2×15' a passo soglia) e, se sono due, una VO2max (5×1000 o 6×800, recupero pari).
+   - **Nuoto**: una aerobica a ritmo (10×100 con 15" di recupero) e, se sono due, una di velocità (8×50 forte, recupero
+     lungo); tecnica nel riscaldamento di tutte.
+   - **Palestra**: una pesante sui fondamentali (3-5 ripetizioni all'80-87% del massimale) e, se sono due, una di volume
+     (8-12 ripetizioni a RPE 7-8); progressione doppia (prima le ripetizioni, poi il carico).
+   - **Camminata e trail**: una salita a intervalli (6-8×3' in salita) o un lungo a passo sostenuto.
+4. **Test all'inizio (settimana 1) e alla fine (dopo lo scarico)**, come date «Test» collegate al piano, per mostrare il
+   miglioramento: **corsa** 5 km cronometrati (3 km per chi ne corre meno di 15 a settimana); **nuoto** 400 m stile libero
+   (200 m per chi nuota meno di 2 km a settimana); **palestra** 5RM su squat, panca e stacco (o le trazioni), con il
+   massimale stimato; **camminata** 3 km a passo veloce; **trail** una salita fissa cronometrata.
+5. **Sport esterni, cinque famiglie**; lo sport si gioca come sempre (la sua seduta resta all'atleta, non la scrive il
+   piano), e il piano lo sostiene con le sedute della settimana tipo che restano:
+   - **racchetta** (tennis, padel, squash): agilità e cambi di direzione, potenza rotazionale, spalla e gomito;
+   - **squadra** (calcio, basket, rugby, pallavolo): sprint ripetuti, forza delle gambe, pliometria, prevenzione di
+     ginocchio e caviglia (Nordic, riscaldamento tipo FIFA 11+);
+   - **resistenza** (ciclismo, canottaggio, sci di fondo): forza massima e core, corsa o camminata facile;
+   - **combattimento** (boxe, arti marziali): condizionamento a intervalli, forza e potenza, collo e core;
+   - **montagna e arrampicata**: forza di trazione e presa, forza eccentrica delle gambe, mobilità.
+   Una settimana di supporto: **2 sedute di forza e potenza** (palestra), **1 di condizionamento specifico** (intervalli
+   di corsa o a circuito), **10-15' di prevenzione** dentro a ognuna; **niente di duro il giorno prima della partita**:
+   per saperlo il piano chiede in che giorni si gioca. Lo sport scritto dall'atleta si associa alla famiglia con un elenco
+   chiuso in Java; quello che non si riconosce va a «resistenza» e il coach lo dice.
+
 **Se non si fa.** Un piano di rientro o di miglioramento ha la sua pagina, le sue date e la sua durata, ma le sue settimane
 le propone il modello una alla volta e a richiesta, invece di essere scritte in anticipo; e due gare lontane fra loro si
 preparano in un piano solo.
