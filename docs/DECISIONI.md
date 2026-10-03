@@ -397,6 +397,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (8) — Le foto delle carte inquadrate per la parte destra, con una skill per le prossime
 - 2026-10-03 (9) — Tre foto per l'OCR, pronte ma non ancora collegate
 - 2026-10-03 (10) — La foto entra nella carta con un'ellisse, e Hyrox ha tre foto
+- 2026-10-03 (11) — La foto delle carte cambia una volta al giorno
 
 ### Mobile e integrazioni
 
@@ -26356,4 +26357,22 @@ perché non è ancora andato in produzione.
 **Hyrox ha tre foto**, come la corsa e l'OCR: la prima di prima, `hyrox-remo` (il vogatore) e `hyrox-palla` (il tiro
 della palla), e `PhotoDeck` lo sa. Restano pronte e non collegate, come l'OCR. Nella palla il viso sta più a sinistra
 del soggetto, dentro la sfumatura: il soggetto è viso e palla insieme, e la palla deve restare prima della freccia.
+
+## 2026-10-03 (11) — La foto delle carte cambia una volta al giorno
+
+Luca: *«La rotazione casuale delle card va a ogni giorno non a ogni apertura della home»*.
+
+**Prima** `PhotoDeck` sorteggiava a ogni apertura: la home riaperta due volte di fila mostrava due foto diverse.
+
+**Ora** il punto di partenza è il giorno dell'atleta (`AthleteNow`) più uno scarto per atleta e disciplina:
+- per tutta la giornata le foto restano quelle;
+- il giorno dopo la prima carta passa alla foto successiva;
+- due atleti non vedono per forza la stessa foto nello stesso giorno.
+
+Nella stessa pagina le carte della stessa disciplina continuano a prendere foto diverse. Le carte dei giorni nascosti
+prendono la foto del giorno senza far avanzare il mazzo.
+
+**Una rotazione, non un sorteggio per giorno**: con un sorteggio la stessa foto poteva tornare due giorni di fila, e
+«cambia ogni giorno» non sarebbe stato vero. `TheRunPhotoChangesTest` lo verifica: stessa foto a ogni apertura dello
+stesso giorno, un'altra il giorno dopo.
 

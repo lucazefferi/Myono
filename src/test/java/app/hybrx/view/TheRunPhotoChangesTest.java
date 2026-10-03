@@ -4,10 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,16 +18,18 @@ import app.hybrx.dto.PhotoDeck;
 
 /**
  * La foto della corsa cambia (Luca, 03/10: <i>«Aggiungi queste foto alla categoria "corsa" col filtro uguale alle altre e
- * rendi randomica la foto nella card, così che non appaia sempre la stessa»</i>): tre foto, una a caso per pagina, e
+ * rendi randomica la foto nella card, così che non appaia sempre la stessa»</i>): tre foto, che girano una al giorno, e
  * le carte della stessa pagina non prendono la stessa finche' ce ne sono.
  */
 class TheRunPhotoChangesTest {
+
+    private static final LocalDate DAY = LocalDate.of(2026, 10, 3);
 
     @Test
     @DisplayName("tre carte della corsa nella stessa pagina: tre foto diverse; le altre discipline non cambiano")
     void threeCardsThreePhotos() {
         for (int seed = 0; seed < 20; seed++) {
-            PhotoDeck deck = new PhotoDeck(new Random(seed));
+            PhotoDeck deck = new PhotoDeck(UUID.randomUUID(), DAY.plusDays(seed));
             List<String> three = new ArrayList<>();
             for (int i = 0; i < 3; i++) {
                 three.add(deck.next("run"));
@@ -45,11 +49,28 @@ class TheRunPhotoChangesTest {
             assertThat(deck.next("swim")).isNull();
             assertThat(deck.next(null)).isNull();
         }
-        java.util.Set<String> firsts = new HashSet<>();
-        for (int seed = 0; seed < 50; seed++) {
-            firsts.add(String.valueOf(new PhotoDeck(new Random(seed)).next("run")));
+    }
+
+    /**
+     * Luca, 03/10: <i>«La rotazione casuale delle card va a ogni giorno non a ogni apertura della home»</i>. Riaprendo la
+     * home nello stesso giorno le foto restano quelle; il giorno dopo la prima carta passa alla foto successiva.
+     */
+    @Test
+    @DisplayName("la foto cambia da un giorno all'altro, non da un'apertura all'altra")
+    void theDeckTurnsOncePerDay() {
+        UUID athlete = UUID.randomUUID();
+        Set<String> week = new HashSet<>();
+        for (int d = 0; d < 7; d++) {
+            LocalDate day = DAY.plusDays(d);
+            String first = new PhotoDeck(athlete, day).next("run");
+            for (int open = 0; open < 5; open++) {
+                assertThat(new PhotoDeck(athlete, day).next("run")).as("riaperta il %s", day).isEqualTo(first);
+            }
+            assertThat(new PhotoDeck(athlete, day.plusDays(1)).next("run")).as("il giorno dopo il %s", day)
+                    .isNotEqualTo(first);
+            week.add(String.valueOf(first));
         }
-        assertThat(firsts).as("la prima carta non prende sempre la stessa").hasSize(3);
+        assertThat(week).as("in una settimana passano tutte e tre").hasSize(3);
     }
 
     @Test
@@ -81,11 +102,13 @@ class TheRunPhotoChangesTest {
                 app.hybrx.model.EventKind.RACE, "10k", null, app.hybrx.model.SportType.RUNNING, 1, null, null);
         java.util.Map<String, Object> model = new java.util.HashMap<>();
         model.put("raceCard", race);
-        // Un mazzo che parte dalla seconda foto.
-        PhotoDeck deck = new PhotoDeck(new Random() {
-            @Override public int nextInt(int bound) { return 1; }
-        });
-        model.put("photoDeck", deck);
+        // Un giorno in cui il mazzo parte dalla seconda foto.
+        UUID athlete = UUID.randomUUID();
+        LocalDate day = DAY;
+        while (!"2".equals(new PhotoDeck(athlete, day).next("run"))) {
+            day = day.plusDays(1);
+        }
+        model.put("photoDeck", new PhotoDeck(athlete, day));
         assertThat(TemplatePages.view("fragments/week-strip :: raceCard", model))
                 .containsPattern("data-photo=\"run\"\\s+data-variant=\"2\"");
     }
@@ -94,7 +117,7 @@ class TheRunPhotoChangesTest {
     @DisplayName("i giorni nascosti non consumano il mazzo: la gara e la corsa del giorno aperto restano diverse")
     void hiddenDaysDoNotAdvanceTheDeck() {
         for (int seed = 0; seed < 20; seed++) {
-            PhotoDeck deck = new PhotoDeck(new Random(seed));
+            PhotoDeck deck = new PhotoDeck(UUID.randomUUID(), DAY.plusDays(seed));
             String race = deck.next("run");
             for (int hidden = 0; hidden < 5; hidden++) {
                 deck.any("run");

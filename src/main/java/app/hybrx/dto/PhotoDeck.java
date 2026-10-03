@@ -1,17 +1,25 @@
 package app.hybrx.dto;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.random.RandomGenerator;
+import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Quale foto prende una carta, fra quelle della sua disciplina, in una pagina.
  *
  * <p><b>Perche'</b> (Luca, 03/10, con due foto nuove della corsa: <i>«rendi randomica la foto nella card, così che non
- * appaia sempre la stessa»</i>). La corsa, l'OCR e Hyrox hanno tre foto; le altre discipline una. Ogni pagina parte
- * da una foto a caso, e le carte della stessa disciplina nella stessa pagina - la gara di domani e la corsa di lunedi' -
- * prendono le successive, quindi non la stessa due volte finche' ce ne sono. A caso sul server, e non nello script: la foto e' giusta dal primo
- * istante, senza un cambio sotto gli occhi.
+ * appaia sempre la stessa»</i>). La corsa, l'OCR e Hyrox hanno tre foto; le altre discipline una. Le carte della stessa
+ * disciplina nella stessa pagina - la gara di domani e la corsa di lunedi' - prendono le successive, quindi non la stessa
+ * due volte finche' ce ne sono. Scelta sul server, e non nello script: la foto e' giusta dal primo istante, senza un
+ * cambio sotto gli occhi.
+ *
+ * <p><b>Cambia ogni giorno, non a ogni apertura</b> (Luca, stesso giorno: <i>«La rotazione casuale delle card va a ogni
+ * giorno non a ogni apertura della home»</i>). Il punto di partenza e' il giorno dell'atleta piu' uno scarto suo per
+ * disciplina: per tutta la giornata la home mostra le stesse foto, il giorno dopo passa alla successiva, e due atleti non
+ * vedono la stessa nello stesso giorno. Una rotazione e non un sorteggio, cosi' la stessa foto non torna due giorni di
+ * fila.
  *
  * <p>Il numero va sulla carta come {@code data-variant}; il foglio di stile ha un file per numero. La prima foto e' quella
  * senza numero, cosi' una disciplina con una foto sola non cambia niente.
@@ -22,24 +30,23 @@ public final class PhotoDeck {
     private static final Map<String, Integer> HOW_MANY = Map.of("run", 3, "ocr", 3, "hyrox", 3);
 
     private final Map<String, Integer> next = new HashMap<>();
-    private final RandomGenerator random;
+    private final UUID athlete;
+    private final long day;
 
-    public PhotoDeck(RandomGenerator random) {
-        this.random = random;
+    /** Il mazzo di un atleta per un giorno: il giorno e' quello dell'atleta ({@code AthleteNow}), non quello del server. */
+    public PhotoDeck(UUID athlete, LocalDate day) {
+        this.athlete = athlete;
+        this.day = day.toEpochDay();
     }
 
     /**
-     * Una foto a caso della disciplina, senza toccare l'ordine del mazzo: per le carte dei giorni che non si vedono
+     * La foto del giorno per la disciplina, senza toccare l'ordine del mazzo: per le carte dei giorni che non si vedono
      * all'apertura (la pagina disegna tutti i ventuno giorni della finestra). Avanzando il mazzo anche su quelle, la carta
      * della gara e la corsa del giorno aperto finivano sulla stessa foto (provato sulla home, 03/10).
      */
     public String any(String photo) {
-        Integer count = photo == null ? null : HOW_MANY.get(photo);
-        if (count == null || count < 2) {
-            return null;
-        }
-        int at = random.nextInt(count);
-        return at == 0 ? null : String.valueOf(at + 1);
+        Integer count = countOf(photo);
+        return count == null ? null : variant(start(photo, count));
     }
 
     /**
@@ -47,12 +54,25 @@ public final class PhotoDeck {
      * foto sola, o nessuna foto).
      */
     public String next(String photo) {
-        Integer count = photo == null ? null : HOW_MANY.get(photo);
-        if (count == null || count < 2) {
+        Integer count = countOf(photo);
+        if (count == null) {
             return null;
         }
-        int at = next.computeIfAbsent(photo, key -> random.nextInt(count));
+        int at = next.computeIfAbsent(photo, key -> start(key, count));
         next.put(photo, (at + 1) % count);
+        return variant(at);
+    }
+
+    private static Integer countOf(String photo) {
+        Integer count = photo == null ? null : HOW_MANY.get(photo);
+        return count == null || count < 2 ? null : count;
+    }
+
+    private int start(String photo, int count) {
+        return (int) Math.floorMod(day + Objects.hash(athlete, photo), (long) count);
+    }
+
+    private static String variant(int at) {
         return at == 0 ? null : String.valueOf(at + 1);
     }
 }
