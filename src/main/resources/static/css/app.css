@@ -16989,7 +16989,7 @@ label.error-page-menu {
 .week-plan[data-photo="ocr"][data-variant="5"]::before { background-image: url('/img/home/ocr-fango.webp'); --foto-y: 8%; }
 .week-plan[data-photo="ocr"][data-variant="6"]::before { background-image: url('/img/home/ocr-colline.webp'); --foto-y: 8%; }
 /* «Dettagli alimentazione» sulla home (30/09): la padella, preparata da foto-oggi.py come le foto degli sport. */
-.week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-padella.webp'); --foto-y: 30%; }
+.week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-padella.webp'); --foto-y: 40%; }
 /* Dentro la piega i pasti e le due righe stanno sul filo della carta: la carta ha gia' il suo margine, e con quello dei pasti
    (18) il nome dei sette giorni si tagliava a 390 («I 7 giorni ...»). Le righe una sotto l'altra, con lo stacco delle righe. */
 .nutrition-details .nutrition-meals { padding: 4px 0 0; }

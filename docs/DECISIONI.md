@@ -27246,7 +27246,8 @@ nuovo?»*. Li aveva mandati il 29/09, ma in una sessione che girava su un'altra 
   testa, arrivato subito dopo (`crossfit-slancio`). Inquadrato con i dischi dentro: con la testa al 12% come le altre
   sarebbero rimasti fuori in alto;
 - **OCR**: sei foto, con le tre nuove sulla rete (`ocr-rete`, `ocr-fango`, e `ocr-colline` arrivata subito dopo);
-- **padella**: `alimentazione-padella`, con la padella intera e il bordo che si vede nella carta.
+- **padella**: `alimentazione-padella`, vicina al cibo: la carta guarda al 40% dell'altezza (Luca: *«Alimentazione va bene
+  così»*, sul primo taglio; quello con la padella intera era più lontano).
 
 `PhotoDeck` sa quante sono, e la rotazione giornaliera vale anche per loro.
 
