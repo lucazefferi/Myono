@@ -37,16 +37,20 @@ class TheRunPhotoChangesTest {
             assertThat(new HashSet<>(three)).as("seme %d: %s", seed, three).hasSize(3);
             assertThat(three).containsExactlyInAnyOrder(null, "2", "3");
             List<String> ocr = new ArrayList<>();
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 5; i++) {
                 ocr.add(deck.next("ocr"));
             }
-            assertThat(ocr).as("l'OCR ha tre foto anche lui (03/10)").containsExactlyInAnyOrder(null, "2", "3");
+            assertThat(ocr).as("l'OCR ne ha cinque (03/10)").containsExactlyInAnyOrder(null, "2", "3", "4", "5");
             List<String> hyrox = new ArrayList<>();
             for (int i = 0; i < 3; i++) {
                 hyrox.add(deck.next("hyrox"));
             }
             assertThat(hyrox).as("e Hyrox (03/10)").containsExactlyInAnyOrder(null, "2", "3");
-            assertThat(deck.next("swim")).isNull();
+            List<String> swim = java.util.Arrays.asList(deck.next("swim"), deck.next("swim"), deck.next("swim"));
+            assertThat(swim).as("il nuoto tre (03/10)").containsExactlyInAnyOrder(null, "2", "3");
+            assertThat(List.of(String.valueOf(deck.next("crossfit")), String.valueOf(deck.next("crossfit"))))
+                    .as("CrossFit due").containsExactlyInAnyOrder("null", "2");
+            assertThat(deck.next("walk")).as("la camminata una").isNull();
             assertThat(deck.next(null)).isNull();
         }
     }
@@ -85,10 +89,15 @@ class TheRunPhotoChangesTest {
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"2\"]::before { background-image: url('/img/home/ocr-sacco.webp');",
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"3\"]::before { background-image: url('/img/home/ocr-scala.webp');",
                 ".week-plan[data-photo=\"hyrox\"][data-variant=\"2\"]::before { background-image: url('/img/home/hyrox-remo.webp');",
-                ".week-plan[data-photo=\"hyrox\"][data-variant=\"3\"]::before { background-image: url('/img/home/hyrox-palla.webp');")) {
+                ".week-plan[data-photo=\"hyrox\"][data-variant=\"3\"]::before { background-image: url('/img/home/hyrox-palla.webp');",
+                ".week-plan[data-photo=\"swim\"][data-variant=\"2\"]::before { background-image: url('/img/home/nuoto-corsia.webp');",
+                ".week-plan[data-photo=\"swim\"][data-variant=\"3\"]::before { background-image: url('/img/home/nuoto-onda.webp');",
+                ".week-plan[data-photo=\"crossfit\"][data-variant=\"2\"]::before { background-image: url('/img/home/crossfit-front.webp');",
+                ".week-plan[data-photo=\"ocr\"][data-variant=\"4\"]::before { background-image: url('/img/home/ocr-rete.webp');",
+                ".week-plan[data-photo=\"ocr\"][data-variant=\"5\"]::before { background-image: url('/img/home/ocr-fango.webp');")) {
             assertThat(css).contains(rule);
         }
-        for (String file : List.of("corsa-pista", "corsa-porto-centro", "corsa-sole", "ocr-muro", "ocr-sacco", "ocr-scala", "hyrox-remo", "hyrox-palla")) {
+        for (String file : List.of("corsa-pista", "corsa-porto-centro", "corsa-sole", "ocr-muro", "ocr-sacco", "ocr-scala", "hyrox-remo", "hyrox-palla", "nuoto-corsia", "nuoto-onda", "crossfit-front", "ocr-rete", "ocr-fango")) {
             Path path = Path.of("src/main/resources/static/img/home/" + file + ".webp");
             assertThat(path).exists();
             assertThat(Files.size(path)).isLessThan(60_000);

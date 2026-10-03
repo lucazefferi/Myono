@@ -16960,25 +16960,32 @@ label.error-page-menu {
 /* Le altre foto della corsa, scelte a caso per pagina (data-variant, PhotoDeck; Luca, 03/10). */
 .week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-porto-centro.webp'); --foto-y: 8%; }
 .week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-sole.webp'); --foto-y: 8%; }
-.week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-carta.webp'); }
-.week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-carta.webp'); --foto-y: 6%; }
+/* Nuoto, camminata, la prima di Hyrox, CrossFit e la padella rifatte dagli originali con la skill foto-carta (Luca, 03/10,
+   che li ha rimandati); il nuoto ha tre foto, CrossFit due, l'OCR cinque. */
+.week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); --foto-y: 8%; }
+.week-plan[data-photo="swim"][data-variant="2"]::before { background-image: url('/img/home/nuoto-corsia.webp'); --foto-y: 8%; }
+.week-plan[data-photo="swim"][data-variant="3"]::before { background-image: url('/img/home/nuoto-onda.webp'); --foto-y: 8%; }
+.week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-tapis.webp'); --foto-y: 8%; }
 /* Il trekking, tre foto (Luca, 03/10): il bosco, il prato e il sentiero. */
 .week-plan[data-photo="trek"]::before { background-image: url('/img/home/trekking-bosco.webp'); --foto-y: 8%; }
 .week-plan[data-photo="trek"][data-variant="2"]::before { background-image: url('/img/home/trekking-prato.webp'); --foto-y: 8%; }
 .week-plan[data-photo="trek"][data-variant="3"]::before { background-image: url('/img/home/trekking-sentiero.webp'); --foto-y: 8%; }
 .week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-carta.webp'); }
-.week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-carta.webp'); }
+.week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-muro.webp'); --foto-y: 8%; }
 /* Hyrox, tre foto come la corsa (Luca, 03/10): il vogatore e la palla. Dal 03/10 Hyrox e' una disciplina, e le sue
    sedute e gare le mostrano. */
 .week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo.webp'); --foto-y: 8%; }
 .week-plan[data-photo="hyrox"][data-variant="3"]::before { background-image: url('/img/home/hyrox-palla.webp'); --foto-y: 8%; }
-.week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-carta.webp'); }
+.week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-squat.webp'); --foto-y: 8%; }
+.week-plan[data-photo="crossfit"][data-variant="2"]::before { background-image: url('/img/home/crossfit-front.webp'); --foto-y: 8%; }
 /* L'OCR, tre foto come la corsa (Luca, 03/10). Disciplina dal 03/10, come Hyrox e CrossFit. */
 .week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-muro.webp'); --foto-y: 8%; }
 .week-plan[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-sacco.webp'); --foto-y: 8%; }
 .week-plan[data-photo="ocr"][data-variant="3"]::before { background-image: url('/img/home/ocr-scala.webp'); --foto-y: 8%; }
+.week-plan[data-photo="ocr"][data-variant="4"]::before { background-image: url('/img/home/ocr-rete.webp'); --foto-y: 8%; }
+.week-plan[data-photo="ocr"][data-variant="5"]::before { background-image: url('/img/home/ocr-fango.webp'); --foto-y: 8%; }
 /* «Dettagli alimentazione» sulla home (30/09): la padella, preparata da foto-oggi.py come le foto degli sport. */
-.week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-carta.webp'); --foto-y: 45%; }
+.week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-padella.webp'); --foto-y: 30%; }
 /* Dentro la piega i pasti e le due righe stanno sul filo della carta: la carta ha gia' il suo margine, e con quello dei pasti
    (18) il nome dei sette giorni si tagliava a 390 («I 7 giorni ...»). Le righe una sotto l'altra, con lo stacco delle righe. */
 .nutrition-details .nutrition-meals { padding: 4px 0 0; }

@@ -407,6 +407,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (21) — Hyrox, OCR e CrossFit sono discipline, e ogni disciplina si sceglie dappertutto
 - 2026-10-03 (22) — Un'icona per ogni festa, «Riposato» nelle fasce, «Allenamenti» fuori dalla carta
 - 2026-10-03 (23) — «Bruciate in allenamento» ha la foto dei bicipiti
+- 2026-10-03 (24) — Le foto rifatte dagli originali: nuoto, camminata, Hyrox, CrossFit, padella, e due OCR in più
 
 ### Mobile e integrazioni
 
@@ -27229,4 +27230,23 @@ palestra, dove stanno il viso e il manubrio. La tessera è quasi quadrata, e la 
 Lo squat, nel mock, al 15% di trasparenza delle tessere quasi spariva. La trasparenza resta quella di tutte le tessere.
 
 Il file viene dalla versione da 480 punti già scurita, perché l'originale non è in questa macchina.
+
+## 2026-10-03 (24) — Le foto rifatte dagli originali: nuoto, camminata, Hyrox, CrossFit, padella, e due OCR in più
+
+Luca ha rimandato gli originali, dopo che li avevo chiesti di nuovo: *«li hai già caricati perché me li chiedi di
+nuovo?»*. Li aveva mandati il 29/09, ma in una sessione che girava su un'altra macchina, e qui c'erano solo le versioni da
+480 punti già tagliate. Da quelle non si reinquadra il soggetto senza sgranarlo. Di quel giro qui c'era solo la padella.
+
+**Rifatte con la skill `foto-carta`**, nomi nuovi per la cache, e i file vecchi (`*-carta.webp`) tolti:
+- **nuoto**: tre foto a rotazione (`nuoto-vasca`, `nuoto-corsia`, `nuoto-onda`);
+- **camminata**: il tapis roulant (`camminata-tapis`);
+- **Hyrox**: la palla al muro, la prima delle tre (`hyrox-muro`). La palla resta in alto e l'uomo si vede intero;
+- **CrossFit**: due foto, lo squat (`crossfit-squat`) e il front squat nuovo (`crossfit-front`);
+- **OCR**: cinque foto, con le due nuove sulla rete (`ocr-rete`, `ocr-fango`);
+- **padella**: `alimentazione-padella`, con la padella intera e il bordo che si vede nella carta.
+
+`PhotoDeck` sa quante sono, e la rotazione giornaliera vale anche per loro.
+
+**Non usate**: lo squat a colori, che è lo stesso scatto di quello in bianco e nero. **Non rifatta**: la palestra (i
+bicipiti), di cui l'originale non è arrivato.
 
