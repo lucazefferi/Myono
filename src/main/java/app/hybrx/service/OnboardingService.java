@@ -294,8 +294,9 @@ public class OnboardingService {
                 .filter(step -> appliesTo(userId, step))
                 .map(step -> {
                     boolean satisfied = isSatisfied(userId, step);
-                    return StepState.on(step, current, satisfied,
-                            satisfied || (step.required() && requiredAnswerPresent(userId, step)));
+                    boolean essentials = satisfied || (step.required()
+                            ? requiredAnswerPresent(userId, step) : answeredInPart(userId, step));
+                    return StepState.on(step, current, satisfied, essentials);
                 })
                 .toList();
     }
@@ -355,6 +356,20 @@ public class OnboardingService {
         return stravaProperties.enabled() && strava.connection(userId) != null;
     }
 
+    /**
+     * Whether an optional step holds part of its answer: the measures, some of them and not all that the estimate
+     * needs. Collo e addome di una donna senza i fianchi leggevano «Misure, lasciata per dopo» sulla barra e «Senza
+     * misure c'è il BMI» alla fine, a misure scritte (verifiche del taglio 10, D-6): ora sono un passo fatto a meta',
+     * come il corpo senza lo stile di vita.
+     */
+    private boolean answeredInPart(UUID userId, OnboardingStep step) {
+        if (step != OnboardingStep.SHAPE) {
+            return false;
+        }
+        AthleteProfile profile = AthleteProfile.from(require(userId));
+        return profile.neckCm() != null || profile.waistCm() != null || profile.hipCm() != null;
+    }
+
     /** What a required step has to hold before the setup will go past it. */
     private boolean requiredAnswerPresent(UUID userId, OnboardingStep step) {
         return switch (step) {
@@ -377,9 +392,11 @@ public class OnboardingService {
      * @param current        whether this is the screen being looked at
      * @param essentialsDone whether what the setup cannot continue without is there: for the body, the four
      *                       figures of {@link #hasEssentials} even when the lifestyle is not (taglio 10, D11,
-     *                       27/09). The bar of a required step lights on this, and the last screen says what is
-     *                       left of a step done by half - not «senza peso e altezza» to somebody who gave both.
-     *                       Its own field, because {@code satisfied} decides the road and must not move.
+     *                       27/09); for the measures, which are optional, any of them ({@link #answeredInPart},
+     *                       D-6). The bar lights on this, and the last screen says what is left of a step done by
+     *                       half - not «senza peso e altezza» to somebody who gave both, nor «senza misure» to
+     *                       somebody who wrote two. Its own field, because {@code satisfied} decides the road and
+     *                       must not move.
      * @param skipped        before the screen being looked at and not answered: left for later on the way here.
      *                       The bars say it apart from «still to come» (the mock's dashes, taglio 10), and the last
      *                       screen lists exactly these under «Lasciate per dopo».

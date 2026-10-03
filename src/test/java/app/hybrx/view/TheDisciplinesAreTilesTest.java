@@ -38,7 +38,7 @@ class TheDisciplinesAreTilesTest {
             String pick = row.substring(row.indexOf("<label class=\"discipline-pick\">"), row.indexOf("</label>"));
             assertThat(pick).contains("type=\"checkbox\"").contains("class=\"ico")
                     .contains("class=\"discipline-pick-name\"").contains("class=\"discipline-pick-tick\"");
-            String card = row.substring(row.indexOf("<div class=\"discipline-body\">"));
+            String card = row.substring(row.indexOf("<div class=\"discipline-body card\">"));
             // Nessun vincolo del browser nella carta che si nasconde: solo maxlength, il resto lo guarda il server.
             Matcher input = Pattern.compile("<input[^>]*>").matcher(card);
             while (input.find()) {
@@ -60,7 +60,7 @@ class TheDisciplinesAreTilesTest {
                 .contains(".onboarding .onboarding-disciplines { display: grid; gap: 10px;");
         assertThat(css).as("una colonna: niente colonne della griglia sulle tessere")
                 .doesNotContainPattern("\\.onboarding-disciplines[^{]*\\{[^}]*grid-template-columns");
-        String pick = css.substring(css.indexOf(".onboarding .discipline-pick {"));
-        assertThat(pick.substring(0, pick.indexOf('}'))).contains("min-height: 64px");
+        // I 64 punti della tessera li chiede alla cascata TheDisciplineTileIs64Test: letti da questa regola, una
+        // regola scritta dopo li riportava a 40 con la prova verde (verifiche del taglio 10, C4).
     }
 }

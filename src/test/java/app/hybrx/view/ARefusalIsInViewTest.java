@@ -41,9 +41,9 @@ class ARefusalIsInViewTest {
         String page = new AuthPages().register(Map.of());
 
         assertThat(OnboardingPages.field(page, "privacyAccepted")).contains("required")
-                .contains("data-invalid-message=\"Devi accettare l&#39;informativa sulla privacy.\"");
+                .contains("data-missing-message=\"Devi accettare l&#39;informativa sulla privacy.\"");
         assertThat(OnboardingPages.field(page, "healthConsent")).contains("required")
-                .contains("data-invalid-message=\"Senza questo consenso non possiamo aprire l&#39;account: "
+                .contains("data-missing-message=\"Senza questo consenso non possiamo aprire l&#39;account: "
                         + "Hybrx lavora con dati di salute.\"");
     }
 
@@ -58,17 +58,28 @@ class ARefusalIsInViewTest {
         assertThat(arrive).isNotNegative().isGreaterThan(page.indexOf("id=\"maxHr\""));
     }
 
-    /** La pagina che lo script legge: il messaggio del campo per valueMissing e rangeOverflow, non quello del browser. */
+    /**
+     * La pagina che lo script legge: la frase del campo vuoto per {@code valueMissing}, quella della data oltre il max per
+     * {@code rangeOverflow}, non quella del browser. Qui non c'e' un motore JavaScript: la prova chiede le due
+     * condizioni intere, ognuna con il suo attributo, e il resto lo guarda il controllo col dito (skill controllo-ui).
+     *
+     * <p><b>Prima</b> era un attributo solo, {@code data-invalid-message}, letto per {@code valueMissing ||
+     * rangeOverflow}: la data di nascita lasciata vuota diceva «Per aprire un account bisogna avere almeno 16 anni»
+     * (verifiche del taglio 10, regole 2.3). E la prova cercava le parole una per una: con {@code &&} al posto di
+     * {@code ||} restava verde (J2).
+     */
     @Test
-    @DisplayName("lo script legge la frase del campo anche per un campo vuoto o una data oltre il max")
+    @DisplayName("lo script legge la frase del campo vuoto e quella della data oltre il max, ognuna per il suo caso")
     void theScriptReadsTheFieldsSentence() throws Exception {
         String script = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/js/app.js"));
         int start = script.indexOf("function messageFor(field)");
-        String messageFor = script.substring(start, script.indexOf("\n  }\n", start));
-        assertThat(messageFor).contains("field.dataset.invalidMessage")
-                .contains("valueMissing").contains("rangeOverflow");
-        assertThat(messageFor.indexOf("field.dataset.invalidMessage"))
-                .as("la frase del campo prima di quella generica «Compila questo campo.»")
+        String messageFor = script.substring(start, script.indexOf("\n  }\n", start)).replaceAll("\\s+", " ");
+        String missing = "if (field.validity.valueMissing && field.dataset.missingMessage) { "
+                + "return field.dataset.missingMessage; }";
+        String range = "if (field.validity.rangeOverflow && field.dataset.rangeMessage) { "
+                + "return field.dataset.rangeMessage; }";
+        assertThat(messageFor).contains(missing).contains(range).doesNotContain("invalidMessage");
+        assertThat(messageFor.indexOf(missing)).as("la frase del campo prima di quella generica «Compila questo campo.»")
                 .isLessThan(messageFor.indexOf("own.required"));
     }
 }

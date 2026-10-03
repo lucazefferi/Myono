@@ -50,7 +50,19 @@ public final class AuthPages {
         return get("/register", flash, params);
     }
 
+    /**
+     * {@code /register} per chi porta già questa tavolozza: quella che {@code ThemeAdvice.currentAccent} mette nel
+     * modello di chi non ha fatto l'accesso, letta dal cookie dell'aspetto.
+     */
+    public String registerWearing(String accent) {
+        return fetch("/register", Map.of(), accent);
+    }
+
     private String get(String path, Map<String, ?> flash, String... params) {
+        return fetch(path, flash, null, params);
+    }
+
+    private String fetch(String path, Map<String, ?> flash, String accent, String... params) {
         MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get(path).locale(java.util.Locale.ITALIAN);
         for (int i = 0; i + 1 < params.length; i += 2) {
             get = get.param(params[i], params[i + 1]);
@@ -67,6 +79,11 @@ public final class AuthPages {
             Map<String, Object> model = new HashMap<>(view.getModel());
             // Quello che ThemeAdvice mette su ogni pagina: i pallini del colore della registrazione.
             model.putIfAbsent("accents", java.util.List.of(app.hybrx.model.Accent.values()));
+            // E il percorso della pagina (ThemeAdvice.currentPath): il piè di pagina non ripete la lingua su /login.
+            model.putIfAbsent("currentPath", path);
+            if (accent != null) {
+                model.put("accent", accent);
+            }
             return LayoutPages.render(view.getViewName(), model, false, query);
         } catch (Exception broken) {
             throw new IllegalStateException(path + " non risponde", broken);

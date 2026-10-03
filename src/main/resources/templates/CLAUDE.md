@@ -21,6 +21,10 @@ number as a `String`, and a value that is unreadable or out of bounds refuses th
 written, the sheet handed back as it was typed with the sentence (`TrainingPlanService.refusalOf`,
 `TypedSheet`). Until 26/09 "unreadable" meant "empty", and the save wrote that empty over the load the
 set had: «5000 kg» turned 62,5 into nothing, under «Scheda salvata».
+**E un `type="date"` è un vincolo anche senza vincoli**: scritto a metà è `badInput`, e dentro una piega chiusa
+ferma «Avanti» come un `required` (la nascita nella piega del nome della configurazione, visto in Chromium il 03/10,
+con lo script e senza). Una data in una piega è di testo, «14/05/1994», e la legge il server
+(`ProfileController.readDate`).
 
 **Invio preme il primo bottone d'invio del modulo, e il primo può essere quello sbagliato.** L'invio implicito - il
 tasto Invio, o «Vai» della tastiera del telefono in un campo - usa il bottone predefinito, cioè il primo bottone

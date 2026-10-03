@@ -35,7 +35,11 @@
         </p>
         <div class="step-body">
 
-            <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Not allowed.</div>
+            <!--/* Il rifiuto detto una volta: sotto il suo campo quando ne ha uno (il peso target illeggibile), qui in
+                 cima e portato in vista quando non ce l'ha - e con il minimo per l'altezza, come /goals: la chiave e'
+                 la stessa, e senza l'argomento la frase diceva «il minimo e' {0} kg» (verifiche del taglio 10, D-1). */-->
+            <div class="alert alert-error" th:if="${errorKey != null and goalsErrors.isEmpty()}" data-arrive-here
+                 th:text="#{${errorKey}(${minimumSafeWeightKg})}">Not allowed.</div>
 
             <!--/* What the reading found, named, so a wrong tick is visible before it is saved rather
                  than afterwards. */-->

@@ -31,10 +31,12 @@
                 The rest is optional: how long you have been training, and how fast or strong you are.
             </p>
 
-            <!--/* Portata in vista quando non c'e' una frase di riga che lo fa (la frase della disciplina sta
-                 sotto il suo campo, piu' giu'). */-->
-            <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}"
-                 th:attr="data-arrive-here=${goalsErrors.isEmpty()} ? '' : null">Not allowed.</div>
+            <!--/* Il rifiuto detto una volta: quello di una disciplina sta sotto il suo campo, nella sua carta, e dice
+                 quale (piu' giu'); qui in cima solo quello che non ha un campo - nessuno sport scelto. Prima la frase
+                 delle sedute era anche qui, senza la disciplina: due volte la stessa cosa, e quella in cima non diceva
+                 dove guardare (verifiche del taglio 10, D-7). */-->
+            <div class="alert alert-error" th:if="${errorKey != null and goalsErrors.isEmpty()}" data-arrive-here
+                 th:text="#{${errorKey}}">Not allowed.</div>
 
             <!--/* La domanda obbligatoria di questa schermata, detta prima di rifiutarla e non dopo:
                  almeno una disciplina, altrimenti la procedura non va avanti. Stessa marcatura della
@@ -83,7 +85,7 @@
                             <span class="discipline-pick-tick" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
                         </label>
 
-                        <div class="discipline-body">
+                        <div class="discipline-body card">
 
                         <!--/* Sessions for every sport, kilometres only where they mean something -
                              the same rule as /goals, and for the reason written there: a week is a
@@ -117,9 +119,12 @@
                             <span class="discipline-unit" th:text="#{unit.kmPerWeek}">km / week</span>
                         </span>
                         <th:block th:each="field : ${ {'weeklySessions', 'weeklyKm', 'yearsTraining'} }">
-                            <p class="field-error" data-arrive-here
-                               th:if="${goalsErrors.get(row.sport + '.' + field) != null}"
-                               th:text="#{${goalsErrors.get(row.sport + '.' + field)}}">Write a number.</p>
+                            <th:block th:if="${goalsErrors.get(row.sport + '.' + field) != null}"
+                                      th:with="sentence=#{${goalsErrors.get(row.sport + '.' + field)}},
+                                               sport=#{'sport.' + ${row.messageSuffix}}">
+                                <p class="field-error" data-arrive-here
+                                   th:text="#{onboarding.sports.error.of(${sport}, ${sentence})}">Running - write a number.</p>
+                            </th:block>
                         </th:block>
 
                         <!--/*
@@ -138,9 +143,12 @@
                           senza dire perche'. Illeggibile qui vuol dire "non l'ha detto", e lo
                           decide il server.
 
-                          VISIBILI SEMPRE, non dentro a una piega: un controllo dentro a un
-                          <details> chiuso che il browser vuole segnalare non lo puo' nemmeno
-                          mettere a fuoco, e scrive in console invece che sullo schermo.
+                          NON DENTRO A UN <details>: la carta della disciplina la nasconde il foglio
+                          di stile quando la tessera non e' spuntata, e i suoi campi non portano
+                          vincoli del browser - un controllo nascosto che il browser vuole segnalare
+                          non lo puo' nemmeno mettere a fuoco, e scrive in console invece che sullo
+                          schermo. (Diceva «visibili sempre», vero prima del taglio 10: verifiche del
+                          taglio 10, regole 2.11.)
                         */-->
                         <!--/*
                           IL LIVELLO, come sezione e non come altre caselle in fila.

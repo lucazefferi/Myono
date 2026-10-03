@@ -1643,11 +1643,15 @@ window.hybrxPagina = (function () {
   function messageFor(field) {
     var source = document.getElementById('validation-messages');
     var own = source ? source.dataset : {};
-    // La frase del campo, quando il server ne ha scritta una (data-invalid-message): un consenso non spuntato
-    // leggeva «Compila questo campo.» sotto una casella, e la data oltre il max la frase del browser nella sua
-    // lingua, senza i sedici anni (taglio 10, critica della pagina E10).
-    if ((field.validity.valueMissing || field.validity.rangeOverflow) && field.dataset.invalidMessage) {
-      return field.dataset.invalidMessage;
+    // Le frasi del campo, quando il server le ha scritte: un consenso non spuntato leggeva «Compila questo campo.»
+    // sotto una casella, e la data oltre il max la frase del browser nella sua lingua, senza i sedici anni (taglio
+    // 10, critica della pagina E10). Una per caso, ognuna col suo attributo: con una sola per tutti e due, la data di
+    // nascita lasciata vuota diceva «bisogna avere almeno 16 anni» (verifiche del taglio 10, regole 2.3).
+    if (field.validity.valueMissing && field.dataset.missingMessage) {
+      return field.dataset.missingMessage;
+    }
+    if (field.validity.rangeOverflow && field.dataset.rangeMessage) {
+      return field.dataset.rangeMessage;
     }
     if (field.validity.valueMissing && own.required) {
       return own.required;

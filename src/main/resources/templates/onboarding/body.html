@@ -2,9 +2,10 @@
 <!--
   Question one: the figures every estimate reads, and the one screen the setup will not walk past.
 
-  Four of them are required - the birth date, the weight, the height and the sex - and the reason is at
-  the end of the walk rather than here: the setup finishes by asking the coach for a week of training,
-  and a week shaped without a body to shape it for is a week built on nothing. The maximum heart rate is
+  Five of them are required - the name and the birth date, which arrive from the sign-up, the weight, the
+  height and the sex - and the reason is further on rather than here: after the goals the setup asks the
+  coach for a week of training, and a week shaped without a body to shape it for is a week built on
+  nothing. The maximum heart rate is
   for the athlete who has measured it, and the lifestyle improves the energy figures; neither is refused
   when empty.
 
@@ -55,7 +56,11 @@
                   I DUE CAMPI NELLA PIEGA NON PORTANO VINCOLI DEL BROWSER - niente required, niente max: un campo
                   invalido dentro una piega chiusa ferma «Avanti» senza una parola (src/main/resources/templates/CLAUDE.md). Li guarda
                   il server (il nome, la data, i sedici anni nell'oggi del servizio), e la piega arriva aperta
-                  quando uno dei due manca o e' stato rifiutato.
+                  quando uno dei due manca o e' stato rifiutato. E PER QUESTO LA DATA E' DI TESTO, «14/05/1994»: un
+                  type="date" scritto a meta' e' invalido per il browser anche senza vincoli (badInput), e con la piega
+                  richiusa «Avanti» non partiva, con lo script e senza (verifiche del taglio 10, regole 2.6, visto in
+                  Chromium il 03/10). La legge ProfileController.readDate; la data salvata si mostra nella stessa
+                  forma, e dopo un rifiuto torna quello che era scritto, com'era.
 
                   La data scritta dal server nella lingua della pagina, dopo «Nascita»: non «Nato il», che sbaglia
                   meta' delle volte proprio sulla schermata che chiede il sesso, e non «· data di nascita» dopo la
@@ -93,7 +98,14 @@
                             <span th:text="#{field.birthDate}">Date of birth</span>
                             <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                         </label>
-                        <input type="date" id="birthDate" name="birthDate" th:value="${bodyTyped['birthDate']}">
+                        <input type="text" id="birthDate" name="birthDate" autocomplete="bday"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).TYPED_DATE}"
+                               th:with="typed=${bodyTyped['birthDate']}"
+                               th:placeholder="#{onboarding.body.birthDate.placeholder}"
+                               th:value="${#maps.isEmpty(bodyErrors) and typed != null and typed matches '[0-9]{4}-[0-9]{2}-[0-9]{2}'}
+                                         ? ${#strings.substring(typed, 8, 10) + '/' + #strings.substring(typed, 5, 7) + '/'
+                                             + #strings.substring(typed, 0, 4)}
+                                         : ${typed}">
                         <p class="field-error" data-arrive-here th:if="${bodyErrors['birthDate']}"
                            th:text="#{${bodyErrors['birthDate']}}">You must be at least 16.</p>
                         <!--/* The age is never asked. It is the birth date and today, which means it is right
@@ -156,7 +168,7 @@
 
                 <!--/* Le tre facoltative sotto un divisore, sulla stessa schermata (T10-D2): il mock le mette su
                      una seconda schermata dello stesso passo, cioe' una schermata in piu' da cui uscire. */-->
-                <p class="onboarding-divider" th:text="#{onboarding.body.optional}">Optional</p>
+                <p class="onboarding-or" th:text="#{onboarding.body.optional}">Optional</p>
 
                 <label for="athleteType">
                     <span th:text="#{field.athleteType}">What kind of athlete</span>

@@ -1735,7 +1735,11 @@ input[type="file"] {
   margin: 0;
   accent-color: var(--accent-text);
 }
-/* La beta chiusa, detta prima dei campi: nell'accento tenue, con il segno dell'orologio. */
+/* La beta chiusa, detta prima dei campi: nell'accento tenue, con il segno dell'orologio. PIATTA, di proposito, e
+   non una tessera di metallo come i riquadri (la regola di Luca del 27/09, «i box non interagibili devono avere
+   effetto metallico»): e' della famiglia degli avvisi - lo stesso fondo e lo stesso filo di .alert-notice, che dice
+   «Account creato» dopo l'invio con le stesse parole - e un avviso nella pagina e' una frase con un colore, non un
+   riquadro da leggere come contenuto (verifiche del taglio 10, regole 2.4). */
 .auth .auth-beta {
   display: flex;
   align-items: flex-start;
@@ -1776,6 +1780,20 @@ input[type="file"] {
   font-weight: 600;
   text-decoration: none;
 }
+/* I due consensi rispondono su tutta la riga: l'etichetta E' la riga - dal bordo sinistro, sotto la casella, fino in
+   fondo, alta 44 almeno - e la casella le sta sopra, nel suo rientro. Prima il dito lo prendevano la casella da 20 e
+   l'etichetta alta 21, e i dodici punti fra le due no: sono i due tocchi obbligatori della pagina (verifiche del
+   taglio 10, D-4). NON con uno pseudo-elemento dell'etichetta: elementFromPoint lo da' all'etichetta, ma un tocco
+   vero di Chromium manda il click al contenitore, e la casella non si spunta (provato col dito via CDP, 03/10). La
+   casella resta quella che prende il fuoco della tastiera. */
+.auth .checkbox-row { position: relative; padding: 0; }
+.auth .checkbox-row input { position: absolute; top: 10px; left: 0; }
+.auth .checkbox-row label {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 10px 0 10px 32px;
+  cursor: pointer;
+}
 /* I pallini del colore da 34, come nel mock, in un bersaglio da 44: sette in fila stanno a 360. */
 .auth .accent-choice { flex-wrap: wrap; margin-left: -5px; }
 .auth .accent-choice .swatch { width: 34px; height: 34px; padding: 5px; }
@@ -1794,7 +1812,8 @@ input[type="file"] {
 .auth .auth-lang { gap: 6px; margin-top: 22px; font-size: 13.5px; color: var(--mut); }
 .auth .auth-lang .ico { width: 16px; height: 16px; }
 .auth .auth-lang a { color: var(--mut); text-decoration: none; }
-.auth .auth-lang a[aria-current] { color: var(--ink-2); font-weight: 600; }
+/* La lingua in uso: testo, non un collegamento (D-9), detto con il peso e il colore della riga. */
+.auth .auth-lang [aria-current] { padding: 0 6px; color: var(--ink-2); font-weight: 600; }
 
 /*
   ---------- la configurazione guidata ----------
@@ -1988,6 +2007,10 @@ input[type="file"] {
 .onboarding .discipline-pick-tick { display: grid; place-items: center; width: 24px; height: 24px; visibility: hidden; }
 .onboarding .discipline-pick-tick .ico { width: 19px; height: 19px; }
 .onboarding .discipline-pick:has(input:checked) .discipline-pick-tick { visibility: visible; }
+/* La carta sotto la tessera scelta e' una .card (nel template): metallo piatto, il fianco da due e la luce dei
+   riquadri, come ogni scatola che non si preme. Era una scatola sua con il solo filo, una superficie che il resto
+   dell'applicazione non ha (verifiche del taglio 10, regole 2.4). Qui solo la misura: le carte della pagina hanno
+   margini e rientri piu' larghi, e questa sta sotto la sua tessera. */
 .onboarding .discipline-body {
   display: flex;
   flex-wrap: wrap;
@@ -1995,8 +2018,6 @@ input[type="file"] {
   gap: 0 22px;
   margin: 8px 0 6px;
   padding: 2px 14px 14px;
-  border: 1px solid var(--line-soft);
-  border-radius: 16px;
 }
 .onboarding .discipline-body > .discipline-level { flex: 0 0 100%; }
 .onboarding .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }
@@ -2032,8 +2053,9 @@ input[type="file"] {
    come le note. */
 .onboarding .onboarding-cost { font-size: 13px; line-height: 1.4; color: var(--mut); }
 .onboarding .onboarding-fix { color: var(--accent-text); }
-/* «Nel tuo profilo»: un bottone del modulo che chiude, con l'aspetto di un collegamento e 44 punti di
-   bersaglio dati da uno pseudo-elemento, che non cambia la riga. */
+/* «Dal profilo» e «dagli obiettivi» (erano un «Nel tuo profilo» solo, vero a meta': verifiche del taglio 10, §4):
+   bottoni del modulo che chiude, con l'aspetto di un collegamento e 44 punti di bersaglio dati da uno
+   pseudo-elemento, che non cambia la riga. */
 .onboarding .setup-note button.onboarding-note-link,
 .onboarding .setup-note button.onboarding-note-link:active {
   position: relative;
@@ -2057,6 +2079,29 @@ input[type="file"] {
   height: 44px;
   transform: translateY(-50%);
 }
+
+/* Le righe degli obiettivi (le classi di /goals, ridisegnate solo qui): l'etichetta e' la riga, alta 44 almeno, e
+   l'aria sta nell'etichetta e non nella riga, cosi' risponde tutta; la casella da 20, come quelle dei consensi. Erano
+   alte 43 con 22 punti che rispondevano e la casella del browser da 13, e qui sono il gesto della schermata
+   (verifiche del taglio 10, D-5). */
+.onboarding .goal { padding: 0; }
+.onboarding .goal-pick { min-height: 44px; padding: 10px 0; }
+.onboarding .goal-pick input { flex: 0 0 auto; width: 20px; height: 20px; }
+
+/* The free-text goal box, set apart from the checkbox list it is an alternative to. */
+.onboarding .goal-text {
+  margin: 18px 0 4px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.onboarding .goal-text textarea { margin-bottom: 6px; }
+
+/* ---------- fine dell'ingresso ----------
+   Fin qui le regole dell'accesso, della registrazione e della configurazione disegnate dal taglio 10: tutte sotto
+   .auth o .onboarding, e tutte qui (TheEntranceTakesAFingerTest). Quelle sotto, che hanno il nome della
+   configurazione senza il contenitore, sono di prima e toccano solo le sue schermate. */
 
 /* The doors on the sync question. Cards rather than a list of links: they are the only thing
    on that screen, and each one is a decision with a consequence written under it. */
@@ -2126,16 +2171,6 @@ input[type="file"] {
 
 /* A line of consequence under an action: what the button is about to do to the rest of the walk. */
 .onboarding-aside { margin-top: 14px; font-size: 13px; }
-
-/* The free-text goal box, set apart from the checkbox list it is an alternative to. */
-.onboarding .goal-text {
-  margin: 18px 0 4px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--field);
-}
-.onboarding .goal-text textarea { margin-bottom: 6px; }
 
 /*
   ---------- the four goal areas, closed ----------
@@ -2215,9 +2250,8 @@ input[type="file"] {
 .goal-suggested ul { margin: 6px 0 0; padding-left: 18px; }
 
 /* "or, if you already have one" - a rule with a word on it, between the written schedule and the two
-   ways of supplying your own. */
-.onboarding-or,
-.onboarding .onboarding-divider {
+   ways of supplying your own; and on the body, between what is needed and what is not. */
+.onboarding-or {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2228,8 +2262,7 @@ input[type="file"] {
   text-transform: uppercase;
   color: var(--mut2);
 }
-.onboarding-or::before, .onboarding-or::after,
-.onboarding .onboarding-divider::before, .onboarding .onboarding-divider::after {
+.onboarding-or::before, .onboarding-or::after {
   content: "";
   flex: 1;
   height: 1px;
@@ -5794,6 +5827,24 @@ nav.top {
   cursor: pointer;
 }
 .rbtn:hover { border-color: var(--accent-line); color: var(--accent-text); }
+/* Sulla fine della configurazione il marchio e il profilo sono bottoni del modulo che la chiude (layout.html,
+   verifiche del taglio 10, D-3), e devono restare il marchio e il tondo di sempre: button[class] darebbe a tutti e
+   due la faccia bombata e il fianco, e nav.top button il bordo e i margini delle pastiglie di una volta. Anche alla
+   pressione, che button[class]:active riscrive. */
+nav.top button.logo,
+nav.top button.logo:active {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+nav.top button.rbtn,
+nav.top button.rbtn:active {
+  padding: 0;
+  background: var(--surface-2);
+  box-shadow: none;
+}
 
 /* Lo spazio si apre prima del tema, non prima del profilo: cosi' i due controlli stanno insieme a
    destra e il marchio ha tutta la sinistra. Con l'auto sull'ultimo dei due la luna restava
