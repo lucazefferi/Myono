@@ -32,7 +32,7 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
   usano soltanto `transform`, `opacity`, colore e ombra; `prefers-reduced-motion` le disattiva.
 - In Home, finché il check-up di oggi non è fatto, ci sono due porte che aprono lo stesso foglio
   (dal 26/09, schermata 01 del mock): una pastiglia «Check-up» subito sotto lo stato di prontezza
-  (“Riposato”, “Stanco”, ecc.), accanto all'anello, e una riga «Check-up giornaliero» con «5 tocchi ·
+  (“Pronto a spingere”, “Attenzione”, ecc.), accanto all'anello, e una riga «Check-up giornaliero» con «5 tocchi ·
   20 s» sotto e «Da fare» a destra, nella carta «Oggi». Il foglio è uno solo, dentro alla pastiglia.
   Dopo il salvataggio tutte e due scompaiono dalla Home. La pastiglia è disegnata alta 32 punti e
   prende il dito su 46. Senza JavaScript sono collegamenti a `/check-up?compila=true`, che manda il

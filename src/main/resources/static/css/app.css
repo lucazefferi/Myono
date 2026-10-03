@@ -3355,6 +3355,9 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 22%, transparent), 0 18px 48px rgba(0, 0, 0, .45);
   animation: fest-hero 1900ms var(--ease-snap) both;
 }
+/* L'icona della festa dentro il disco, sopra la frase (Luca, 03/10): manubrio, coppa, calendario, bandiera. */
+.fest-icon { display: block; margin: 0 auto 8px; width: 34px; height: 34px; }
+.fest-icon .ico { display: block; width: 100%; height: 100%; }
 @keyframes fest-ring {
   from { opacity: .9; transform: scale(.3); }
   to { opacity: 0; transform: scale(2.6); }

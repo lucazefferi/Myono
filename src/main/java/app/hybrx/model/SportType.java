@@ -214,8 +214,8 @@ public enum SportType {
      * <p><b>Palestra, Hyrox, OCR e CrossFit si chiudono a vicenda</b> (03/10), e chiudono tutte il METCON. Il
      * tracker dell'app registra STRENGTH: senza, una seduta di Hyrox fatta col tracker resterebbe saltata ogni
      * settimana. E un orologio impostato su «CrossFit» ora registra CROSSFIT ({@link #normalize}), che deve
-     * continuare a chiudere la palestra e il METCON come faceva quando arrivava come STRENGTH. Da confermare con
-     * Davide.
+     * continuare a chiudere la palestra e il METCON come faceva quando arrivava come STRENGTH. Proposta approvata da
+     * Luca il 03/10.
      */
     public List<SportType> closes() {
         if (!GYM_FAMILY.contains(this)) {

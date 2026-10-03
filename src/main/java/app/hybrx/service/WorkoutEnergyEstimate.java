@@ -78,7 +78,7 @@ public class WorkoutEnergyEstimate {
             case WALKING -> new BigDecimal("3.5");
             case STRENGTH -> MET_RESISTANCE_TRAINING;
             // Hyrox, OCR e CrossFit (03/10): circuit training a sforzo vigoroso, codice 02040, 8.0. Corsa e
-            // lavoro a stazioni insieme: più della palestra, poco meno della corsa. Da confermare con Davide.
+            // lavoro a stazioni insieme: più della palestra, poco meno della corsa. Approvato da Luca, 03/10.
             case HYROX, OCR, CROSSFIT -> new BigDecimal("8.0");
             case TRAINING, OTHER -> new BigDecimal("4.0");
         };

@@ -21,7 +21,7 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
     private static final Pattern HEADING = Pattern.compile("<h2 class=\"home-heading\"[^>]*>([^<]+)</h2>");
 
     @Test
-    @DisplayName("«In programma», «Alimentazione», «Piano di allenamento», ognuno sopra le sue carte")
+    @DisplayName("«In programma», «Alimentazione», «Piano di allenamento», «Allenamenti», ognuno sopra le sue carte")
     void eachHeadingSitsOverItsCards() throws Exception {
         String main = new HomePages().render(Map.of());
 
@@ -45,5 +45,24 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         assertThat(programme).as("la carta del programma non ripete il suo nome").doesNotContain("home-section-title");
         assertThat(programme).contains("aria-labelledby=\"sezione-programma-titolo\"");
         assertThat(main).contains("id=\"sezione-programma-titolo\"");
+
+        assertThat(TemplatePages.element(main, "<section class=\"card home-section\" id=\"sezione-oggi\""))
+                .as("«Oggi» tiene il suo titolo dentro la carta").contains("class=\"home-section-title\"");
+    }
+
+    /**
+     * «Allenamenti» fuori anche lui (Luca, 03/10: <i>«titolo oggi in carta, allenamento fuori»</i>). Sul modello della prova
+     * la sezione non si disegna, perche' l'atleta non ha allenamenti: e' il foglio che lo dice, sopra alla sezione e fuori.
+     */
+    @Test
+    @DisplayName("«Allenamenti» e' un titolo fuori dalla sua carta, e la carta non lo ripete")
+    void theWorkoutsHeadingIsOutside() throws Exception {
+        String page = java.nio.file.Files.readString(java.nio.file.Path.of(
+                "src/main/resources/templates/dashboard/index.html")).replaceAll("(?s)<!--.*?-->", "");
+        int heading = page.indexOf("<h2 class=\"home-heading\" id=\"sezione-allenamenti-titolo\"");
+        int section = page.indexOf("<section class=\"card home-section\" id=\"sezione-allenamenti\"");
+        assertThat(heading).isPositive().isLessThan(section);
+        assertThat(page.substring(section, page.indexOf("</section>", section)))
+                .doesNotContain("home-section-title");
     }
 }

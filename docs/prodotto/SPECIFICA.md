@@ -509,8 +509,10 @@ informativo senza vendor lock-in.
 
 > **[v4.70] (2026-10-03)** **La parola sotto l'anello ha cinque fasce**, al posto delle quattro (Pronto da 75,
 > Attenzione da 45 a 74, Rallenta sotto): da 80 «Pronto a spingere», da 60 «Buona condizione», da 40 «Attenzione»,
-> da 20 «Consigliato il riposo», sotto 20 «Riposo assoluto». «Riposato» e «Dati assenti» restano. Il «?» le elenca,
+> da 20 «Consigliato il riposo», sotto 20 «Riposo assoluto». ~~«Riposato» e «Dati assenti» restano.~~ Il «?» le elenca,
 > e non dice più che il numero scende stando fermi. `docs/DECISIONI.md`, 2026-10-03.
+> **[v4.84] (2026-10-03)** **«Riposato» non c'è più**: una settimana senza allenamenti è la fascia del suo punteggio,
+> «Pronto a spingere» con un 100. Resta «Dati assenti» (`docs/DECISIONI.md`, 2026-10-03 (22)).
 
 > **[v4.71] (2026-10-03)** **Una gara ha la sua carta sulla home, dai sette giorni prima fino al giorno stesso**, sopra «In
 > programma»: la casella del giorno, la bandiera, «Gara · fra N giorni», il nome, e sotto disciplina, ora e durata

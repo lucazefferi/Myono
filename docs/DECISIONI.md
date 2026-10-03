@@ -405,6 +405,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (19) — Titoli bianchi fra le carte della home
 - 2026-10-03 (20) — La foto si allarga a sinistra, e la sfumatura ha più strada
 - 2026-10-03 (21) — Hyrox, OCR e CrossFit sono discipline, e ogni disciplina si sceglie dappertutto
+- 2026-10-03 (22) — Un'icona per ogni festa, «Riposato» nelle fasce, «Allenamenti» fuori dalla carta
 
 ### Mobile e integrazioni
 
@@ -27174,7 +27175,7 @@ OCR, CrossFit**.
 - **Allenamento a mano**: il campo della distanza compare anche per trekking e nuoto, che il server già chiedeva per
   ogni disciplina a distanza. `EveryDisciplineEverywhereTest` tiene insieme i due lati.
 
-**Regole di allenamento scelte da me, da confermare con Davide**:
+**Regole di allenamento proposte da me, approvate da Luca il 03/10** (*«Tue proposte ok»*):
 - **Cosa chiude cosa**: palestra, Hyrox, OCR e CrossFit si chiudono a vicenda, e tutte chiudono il METCON. Il tracker
   dell'app registra palestra: senza, una seduta Hyrox fatta col tracker resterebbe saltata ogni settimana.
 - **Le importazioni**: una CrossFit da Strava ora resta CrossFit, invece di diventare palestra. Continua a chiudere la
@@ -27190,4 +27191,27 @@ OCR, CrossFit**.
 - **Nessuna migrazione**: i dati non cambiano. Chi aveva l'obiettivo Hyrox lo ritrova nella tendina di Hyrox; la
   disciplina la spunta lui. Gli obiettivi Hyrox, OCR e CrossFit valgono ancora corsa e pesi per il coach, quando la
   disciplina non è dichiarata.
+
+## 2026-10-03 (22) — Un'icona per ogni festa, «Riposato» nelle fasce, «Allenamenti» fuori dalla carta
+
+Luca, sulle domande lasciate aperte: *«titolo oggi in carta, allenamento fuori»*, *«un'icona per ogni festa dentro il
+disco»*, *«Riposato nelle fasce»*, e i primi piani dell'OCR *«più tagliati»*, cioè restano come sono.
+
+**Le feste.** Prima le quattro si distinguevano solo dalla frase. Ora ognuna ha la sua icona sopra la frase, nel disco:
+- il manubrio per l'allenamento chiuso;
+- la coppa per il record;
+- il calendario per la settimana completata;
+- la bandiera per la gara fatta.
+
+Le sagome stanno nei template, e lo script non le sa disegnare. Per questo il segno della festa (`fragments/fest ::
+mark`) porta l'icona nascosta dentro, e `app.js` la copia nel disco. Per il manubrio uso `sport-strength`, che prende
+il colore del disco: `gym` ha un colore suo e usciva blu sul verde. `EveryFestHasItsIconTest` controlla quattro feste,
+quattro disegni.
+
+**«Riposato».** Era uno stato a sé, per una settimana senza allenamenti e tre giorni senza fatica, scritto sopra a un
+punteggio che diceva 100: due parole per la stessa condizione. Ora la parola è la fascia del punteggio, e una settimana
+vuota è «Pronto a spingere». Con lui escono le due frasi che lo spiegavano e la riga del «?» che lo nominava.
+
+**«Allenamenti».** Il titolo esce dalla carta, bianco come «In programma», «Alimentazione» e «Piano di allenamento».
+«Oggi» tiene il suo occhiello dentro la carta.
 

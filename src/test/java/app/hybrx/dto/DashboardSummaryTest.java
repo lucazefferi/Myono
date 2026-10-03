@@ -47,7 +47,8 @@ class DashboardSummaryTest {
         DashboardSummary summary = withLoad(0, 25);
 
         assertThat(summary.readiness()).isEqualTo(100);
-        assertThat(summary.readinessLabel()).isEqualTo("rested");
+        // «Riposato» era uno stato a se'; dal 03/10 e' la fascia del 100 («Riposato nelle fasce»).
+        assertThat(summary.readinessLabel()).isEqualTo("ready");
         assertThat(summary.isLoadSpiking()).isFalse();
     }
 
@@ -194,17 +195,18 @@ class DashboardSummaryTest {
     }
 
     /**
-     * Monday morning is genuinely zero, and the word for it is "rested" rather than a warning. The
+     * Monday morning is genuinely zero, and the word for it is "ready" rather than a warning (it was "rested", its
+     * own state, until 03/10: «Riposato nelle fasce»). The
      * old basis decided this from the training load of the last seven days, which is a different
      * question once the denominator is a plan.
      */
     @Test
-    @DisplayName("nothing done yet this week reads as rested, whatever last week's load was")
+    @DisplayName("nothing done yet this week reads as ready, whatever last week's load was")
     void mondayMorningIsRested() {
         DashboardSummary monday = withPlan(300, 100, 6, 0);
 
         assertThat(monday.weekPercent()).isZero();
-        assertThat(monday.readinessLabel()).isEqualTo("rested");
+        assertThat(monday.readinessLabel()).isEqualTo("ready");
     }
 
     /**

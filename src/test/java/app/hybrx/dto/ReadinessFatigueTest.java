@@ -42,9 +42,8 @@ class ReadinessFatigueTest {
         DashboardSummary summary = withRecent(List.of());
 
         assertThat(summary.readiness()).isEqualTo(100);
-        // "Ready", not "rested": this athlete has a full week of load behind them, they simply have
-        // not trained in the last three days. "Rested" is reserved for a week with nothing in it
-        // at all, which is a different thing to tell somebody.
+        // "Ready": this athlete has a full week of load behind them, they simply have not trained in the last three
+        // days. Dal 03/10 non c'e' piu' «Riposato» come stato a se' («Riposato nelle fasce»).
         assertThat(summary.readinessLabel()).isEqualTo("ready");
     }
 
@@ -99,7 +98,7 @@ class ReadinessFatigueTest {
         DashboardSummary gymOnly = withRecent(List.of(session(Duration.ofHours(12), null, 5400)));
 
         assertThat(gymOnly.readiness()).isLessThan(70);
-        assertThat(gymOnly.readinessLabel()).isNotEqualTo("rested");
+        assertThat(gymOnly.readinessLabel()).isNotEqualTo("ready");
     }
 
     @Test
