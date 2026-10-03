@@ -7,8 +7,9 @@
   piani collegati diventano uno. «No, tienilo da solo» chiude il foglio e non scrive niente.
 
   LE SETTIMANE: un blocco verso una gara le ha scritte dal generatore, e si sfogliano su «Gare, eventi e obiettivi»
-  come prima; un piano senza gara se le fa proporre una alla volta, con «Proponi la settimana» (/planned), che legge i
-  piani aperti. Nessuna chiamata al modello parte da questa pagina.
+  come prima; un piano senza gara se le fa proporre una alla volta, con «Proponi la settimana», che legge i
+  piani aperti: sta su «Programma una settimana» (/programmazione#propose; il primo collegamento portava ad «Attivita'
+  programmate», dove la proposta non c'e', verifica del 03/10). Nessuna chiamata al modello parte da questa pagina.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -51,7 +52,7 @@
                th:text="#{trainingPlan.detail.programme}">See the programme weeks</a>
             <th:block th:unless="${plan.raceBlock()}">
                 <p class="programme-help" th:text="#{trainingPlan.detail.propose.help}">Hybrx proposes this plan's weeks one at a time.</p>
-                <a class="btn btn-primary" th:href="@{/planned}" th:text="#{trainingPlan.detail.propose}">Propose the week</a>
+                <a class="btn btn-primary" th:href="@{/programmazione} + '#propose'" th:text="#{trainingPlan.detail.propose}">Propose the week</a>
             </th:block>
         </th:block>
     </section>

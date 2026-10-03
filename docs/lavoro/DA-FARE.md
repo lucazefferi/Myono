@@ -2384,12 +2384,38 @@ solo blocco verso una gara aperto. Restano le parti che sono regole di allenamen
   sedute della settimana tipo, la data più vicina ha la precedenza, mai due dure di fila, una seduta in conflitto si sposta
   o salta e lo si dice) è da confermare. *Davide*, e poi il calcolo in `WeekRearranger`. Fino ad allora un secondo blocco si
   collega al primo o lo sostituisce.
-- **Il passo dell'onboarding** («Vuoi partire con un piano?», facoltativo, ultimo passo): aspetta il ramo
-  `claude/sistemare-onboarding`, messo da parte da Luca il 03/10. Quel ramo ha una sua V128: va rinumerata.
+- **Il passo dell'onboarding** («Vuoi partire con un piano?», facoltativo, ultimo passo): sta con l'onboarding, §29.
 
 **Se non si fa.** Un piano di rientro o di miglioramento ha la sua pagina, le sue date e la sua durata, ma le sue settimane
 le propone il modello una alla volta e a richiesta, invece di essere scritte in anticipo; e due gare lontane fra loro si
 preparano in un piano solo.
+
+## 29. L'onboarding: la settimana tipo, «Che atleta sei» a più scelte, il passo in due caselle — *in lista (03/10), lavoro a metà su un ramo*
+
+**Cos'è.** Chiesto da Luca il 03/10, con tre schermate: nell'onboarding «Cosa alleni?» diventa **«La tua settimana
+tipo»** (anche su «Obiettivi», `/goals`); sotto «Parlami di te» la domanda facoltativa **«Che atleta sei»** si risponde
+con **più scelte** insieme (oggi una sola); il **passo sul km secco** e il **passo sui 5 km** si scrivono in **due
+caselle, minuti e secondi**, con i segnaposto come la durata di un esercizio. La migrazione che serve «non ci interessa,
+siamo in test». Il mock è stato pubblicato il 03/10 e aspetta il via di Luca.
+
+**Dov'è.** Sul ramo `claude/sistemare-onboarding` (commit `41d8f481`, su GitHub): il lavoro di un agente fermato a metà
+quando Luca ha detto *«vai su main, dimentica l'onboarding per ora»*. Tocca `OnboardingController`, `ProfileController`,
+`AthleteType` (diventa un insieme), `DisciplineChoice`, `UserAccount`, `CoachPrompt`, i template `onboarding/body.html`,
+`onboarding/sports.html`, `user/profile.html`, `user/goals.html`, e porta prove nuove. **Non è finito né provato**: va
+ripreso, rivisto e verificato prima di qualunque unione, mai su `main` così.
+
+**Due cose da sapere prima di riprenderlo.**
+- **La sua migrazione si chiama V128**, e la V128 è adesso «un piano sta in piedi da solo» (DECISIONI 2026-10-03, «Un
+  piano sta in piedi da solo»): va rinumerata dopo l'ultima di `main` (`TwoMigrationsCannotShareANumberTest`; una build
+  non pulita lo nasconde).
+- **Il passo «Vuoi partire con un piano?»**, facoltativo e ultimo dell'onboarding (mock «Hybrx, eventi e piani», 3b), si
+  aggiunge qui: apre «Nuovo piano» (§28).
+
+**Cosa serve.** Il via di Luca sul mock dell'onboarding; poi il ramo riportato sopra `main`, finito, provato da pulito e
+guardato nel browser.
+
+**Se non si fa.** L'onboarding chiede ancora «Cosa alleni?», una sola risposta a «Che atleta sei», e il passo in una
+casella sola; e chi si iscrive non incontra la strada per un piano di allenamento.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -2416,7 +2442,8 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
-| **§28** | Piani di allenamento, fase 2 | il contenuto dei piani senza gara · cosa fa una tappa · due blocchi separati e smistati · il passo dell'onboarding | Davide (le regole), il ramo dell'onboarding | in lista (03/10) |
+| **§28** | Piani di allenamento, fase 2 | il contenuto dei piani senza gara · cosa fa una tappa · due blocchi separati e smistati (il passo dell'onboarding è nella §29) | Davide (le regole) | in lista (03/10) |
+| **§29** | L'onboarding | «La tua settimana tipo», «Che atleta sei» a più scelte, il passo in due caselle, il passo «Vuoi partire con un piano?». Lavoro a metà sul ramo `claude/sistemare-onboarding`, con una V128 da rinumerare | il via di Luca sul mock | in lista (03/10) |
 | **§18** | La documentazione funzionale e tecnica, a 360 gradi | flussi, modello e finestre di contesto, conservazione, sicurezza, costi, GDPR; con esempi facili, aggiornata a ogni commit | il resto a posto | in lista (25/09) |
 | **§19** | Il contesto del coach: ritratto dell'atleta e prova di qualità | un ritratto compresso riscritto a settimana (passo 4); trenta situazioni vere sul modello prima di ogni cambio del prompt (passo 5) | una settimana di numeri della cache (V117) | in lista (25/09) |
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |

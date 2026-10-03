@@ -170,7 +170,8 @@ class ThePlansPagesRenderTest {
         assertThat(html)
                 .contains("Allenamento generico").contains("Migliorare in una disciplina").contains("Nuoto")
                 .as("senza una gara del generatore le settimane si chiedono una alla volta")
-                .contains("href=\"/planned\"")
+                .as("dove la proposta della settimana c'e' davvero, non su «Attivita' programmate»")
+                .contains("href=\"/programmazione#propose\"")
                 .contains("Nessuna data collegata");
         int sheet = html.indexOf("<dialog class=\"checkin-dialog\" id=\"collega\"");
         assertThat(sheet).isPositive();
