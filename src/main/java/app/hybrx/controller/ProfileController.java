@@ -314,7 +314,7 @@ public class ProfileController {
                         form.setBirthDate(null);
                     } else {
                         try {
-                            form.setBirthDate(java.time.LocalDate.parse(text.strip()));
+                            form.setBirthDate(readDate(text.strip()));
                         } catch (java.time.format.DateTimeParseException unreadable) {
                             errors.put(field, "profile.error.date");
                         }
@@ -343,6 +343,26 @@ public class ProfileController {
         }
         return errors;
     }
+
+    /**
+     * A date as it arrives: from a date field, {@code 1994-05-14}; from the guided setup's text field, as people write
+     * it - day, month, year, with {@code /}, {@code .} or {@code -}. The setup's birth date is text because it sits in
+     * a fold: a date field written by half is invalid for the browser, and inside a closed fold «Avanti» stopped
+     * without a word, with the script and without (verifiche del taglio 10, regole 2.6, seen in Chromium, 03/10).
+     * Strict: 31/02 is not a date.
+     */
+    public static java.time.LocalDate readDate(String text) {
+        if (text.length() > app.hybrx.dto.TextLimits.TYPED_DATE) {
+            throw new java.time.format.DateTimeParseException("longer than a date", text, app.hybrx.dto.TextLimits.TYPED_DATE);
+        }
+        if (text.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            return java.time.LocalDate.parse(text);
+        }
+        return java.time.LocalDate.parse(text.replaceAll("[.\\-]", "/"), DAY_FIRST);
+    }
+
+    private static final java.time.format.DateTimeFormatter DAY_FIRST = java.time.format.DateTimeFormatter
+            .ofPattern("d/M/uuuu").withResolverStyle(java.time.format.ResolverStyle.STRICT);
 
     /**
      * The maximum heart rate as it is typed: two or three digits, a whole number. The field is text with

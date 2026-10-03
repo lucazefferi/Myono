@@ -38,7 +38,8 @@ class TheBodyNameRowTest {
                     .doesNotContain("pattern=");
         }
         assertThat(OnboardingPages.field(main, "displayName")).contains("value=\"Giulia Rossi\"");
-        assertThat(OnboardingPages.field(main, "birthDate")).contains("value=\"1993-04-12\"");
+        // Nella forma in cui si scrive: la data della piega è di testo (verifiche del taglio 10, regole 2.6).
+        assertThat(OnboardingPages.field(main, "birthDate")).contains("value=\"12/04/1993\"");
     }
 
     @Test

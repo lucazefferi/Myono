@@ -157,6 +157,10 @@ mandare a capo.
   pseudo-elemento si misura dal bordo interno**: il filo da 1 di un bottone secondario gliene toglie uno
   per lato, e «Togli per oggi» o «+30s» prendevano 42 accanto a un pieno da 44 (26/09, misurato col dito:
   `.btn-sm::after`, `.rest-timer .btn::after`).
+  **Ma non lo pseudo-elemento di un'etichetta**: `elementFromPoint` lo da' all'etichetta, ma il tocco vero di
+  Chromium manda il click al contenitore, e la casella non si spunta (i consensi della registrazione, 03/10, col dito
+  via CDP; sullo pseudo-elemento di un bottone il click arriva al bottone). L'etichetta allarga se stessa: e' la riga,
+  e la casella le sta sopra (`.auth .checkbox-row`).
 - Nella colonna di destra ci va quello che la riga ha: un numero dove c'e', lo stato dove non c'e'
   un numero (`.record-state`), e **dove non c'e' ancora niente si scrive che non c'e'** — una colonna
   vuota accanto a una colonna di numeri non si legge come "manca", si legge come un difetto di
