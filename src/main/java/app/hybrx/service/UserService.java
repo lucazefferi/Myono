@@ -244,11 +244,6 @@ public class UserService {
                 ? null : "validation.birthDate.tooYoung";
     }
 
-    /** The most recent birth date that is old enough today, for the {@code max} of a date field (D14). */
-    public java.time.LocalDate latestBirthDate() {
-        return app.hybrx.model.AccountAge.latestBirthDate(clock.serviceToday());
-    }
-
     /**
      * Writes these fields of the profile form, and no other (taglio 9, D4 and J2, 27/09).
      *

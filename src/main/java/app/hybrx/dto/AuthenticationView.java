@@ -25,11 +25,6 @@ import java.util.UUID;
 public record AuthenticationView(
         UUID id, String email, String displayName, Role role, String passwordHash, AccountStatus status) {
 
-    /** Whether this account may sign in: only an active one. */
-    public boolean enabled() {
-        return status.canSignIn();
-    }
-
     public static AuthenticationView from(UserAccount account) {
         return new AuthenticationView(
                 account.getId(),

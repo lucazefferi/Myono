@@ -136,6 +136,23 @@ class TheSetupTakesACommaTest {
         assertThat(page).contains("Scrivi quante sedute a settimana");
     }
 
+    /**
+     * La spunta scritta a mano come la legge il binder (verifica del server del taglio 10, F4): {@code on},
+     * {@code 1} e {@code yes} spuntano la disciplina quanto {@code true}, e il controllo delle sedute guardava solo
+     * {@code "true"} - la riga si salvava spuntata, con le ventidue sedute diventate null in silenzio.
+     */
+    @org.junit.jupiter.params.ParameterizedTest(name = "selected={0}")
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"on", "1", "yes"})
+    @DisplayName("lo sport: 22 sedute con una spunta scritta a mano tornano con la frase anche loro")
+    void aTickWrittenByHandIsReadAsTheBinderReadsIt(String tick) {
+        OnboardingPages pages = new OnboardingPages();
+        MvcResult result = pages.post("/welcome/sports", "disciplines[0].sport", "RUNNING",
+                "disciplines[0].selected", tick, "disciplines[0].weeklySessions", "22");
+
+        verify(pages.users, never()).updateGoals(any(), any(), any());
+        assertThat(OnboardingPages.render(result)).contains("Scrivi quante sedute a settimana");
+    }
+
     /** Un km illeggibile su una disciplina non spuntata non rifiuta il passo: non si salva e non si vede (E3). */
     @Test
     @DisplayName("lo sport: «abc» nei km di una disciplina non spuntata non ferma niente")

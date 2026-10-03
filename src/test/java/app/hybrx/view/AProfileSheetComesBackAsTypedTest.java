@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import java.time.LocalDate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -46,7 +45,7 @@ class AProfileSheetComesBackAsTypedTest {
     @Test
     @DisplayName("la data di un dodicenne: la data scritta e il sesso scelto tornano")
     void theAge() {
-        String twelve = LocalDate.now().minusYears(12).toString();
+        String twelve = app.hybrx.service.AthleteClockForTests.rome().serviceToday().minusYears(12).toString();
         String page = refused("eta", "birthDate", twelve, "sex", "male");
 
         assertThat(AccountPages.Profile.field(page, "birthDate")).contains("value=\"" + twelve + "\"");

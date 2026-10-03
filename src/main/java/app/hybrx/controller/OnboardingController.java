@@ -593,7 +593,7 @@ public class OnboardingController {
         UUID userId = currentUser.get().id();
         Map<String, String> kept = new LinkedHashMap<>();
         Map<String, String> errors = new LinkedHashMap<>();
-        String refusal = readTheNumbers(typed, binding, kept, errors);
+        String refusal = readTheNumbers(form, typed, binding, kept, errors);
         if (refusal == null) {
             // La pagina degli sport chiede il livello: li' svuotarlo lo svuota (scan S-148).
             refusal = users.updateGoals(userId, form, step == OnboardingStep.SPORTS
@@ -630,8 +630,13 @@ public class OnboardingController {
      * The numbers of the goals form as they were typed: the refusal's key, or null. What cannot be read is
      * kept in {@code kept} and its sentence in {@code errors}, both by name - {@code targetWeightKg}, or the
      * discipline's sport and the field ({@code RUNNING.weeklyKm}) - for the page to put back where it was.
+     *
+     * <p>Which rows are ticked is read from the bound form, as the binder read it, and not from the text: the
+     * binder takes {@code on}, {@code 1} and {@code yes} for a tick as well as {@code true}, and a test on
+     * {@code "true"} alone let a request written by hand save twenty-two sessions as «not said» (verifica del
+     * server del taglio 10, F4) - the row was stored as ticked, and its numbers were never looked at.
      */
-    private static String readTheNumbers(Map<String, String> typed, BindingResult binding,
+    private static String readTheNumbers(GoalsForm form, Map<String, String> typed, BindingResult binding,
             Map<String, String> kept, Map<String, String> errors) {
         String target = typed.get("targetWeightKg");
         if (app.hybrx.dto.BodyWeightField.unreadable(target)) {
@@ -639,13 +644,12 @@ public class OnboardingController {
             errors.put("targetWeightKg", "goals.error.targetWeightInvalid");
         }
         Set<String> ticked = new LinkedHashSet<>();
-        typed.forEach((name, value) -> {
-            java.util.regex.Matcher row = java.util.regex.Pattern.compile("disciplines\\[0*(\\d+)]\\.selected")
-                    .matcher(name);
-            if (row.matches() && "true".equals(value)) {
-                ticked.add(row.group(1));
+        List<app.hybrx.dto.DisciplineChoice> rows = form.getDisciplines();
+        for (int i = 0; rows != null && i < rows.size(); i++) {
+            if (rows.get(i) != null && rows.get(i).isSelected()) {
+                ticked.add(String.valueOf(i));
             }
-        });
+        }
         Set<String> read = new LinkedHashSet<>();
         typed.forEach((name, value) -> {
             java.util.regex.Matcher number = DISCIPLINE_NUMBER.matcher(name);
@@ -782,7 +786,9 @@ public class OnboardingController {
         model.addAttribute("requiredSteps", progress.stream().map(OnboardingService.StepState::step)
                 .filter(OnboardingStep::required).map(OnboardingStep::id).toList());
         // The fields of the body and the measures as they are written: «62,5», not «62.50» - and after a
-        // refusal as they were typed (refuseBody). The newest birth date the service accepts, for the max.
+        // refusal as they were typed (refuseBody). The birth date has no max here, on purpose: it sits in the
+        // fold of the name row, where a constraint the browser refuses stops «Avanti» without a word, and the
+        // sixteen years are said by the server under the field (SixteenIsSaidUnderTheDateTest).
         if (!model.containsAttribute("bodyTyped") && model.getAttribute("bodyForm") instanceof ProfileForm seeded) {
             model.addAttribute("bodyTyped", ProfileController.asTyped(seeded,
                     org.springframework.context.i18n.LocaleContextHolder.getLocale()));
@@ -790,7 +796,6 @@ public class OnboardingController {
         if (!model.containsAttribute("bodyErrors")) {
             model.addAttribute("bodyErrors", Map.of());
         }
-        model.addAttribute("latestBirthDate", users.latestBirthDate());
         if (!model.containsAttribute("goalsTyped")) {
             model.addAttribute("goalsTyped", Map.of());
         }

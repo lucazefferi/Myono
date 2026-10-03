@@ -121,9 +121,13 @@ public class AuthController {
         model.addAttribute("throttled", true);
         chooseTheNotice(request, model);
         // The forward is the refused POST itself, so what was typed is still in it: the address goes back
-        // into its field, cut where the field stops, and never anything from the password (D2).
-        model.addAttribute("signInEmail", app.hybrx.dto.TextLimits.clip(username, app.hybrx.dto.TextLimits.EMAIL));
-        model.addAttribute("signInRemember", remember != null);
+        // into its field, cut where the field stops, and never anything from the password (D2). Only from the
+        // forward: the mapping takes any request, and /login/throttled?username=… opened by hand - a link anybody
+        // can prepare - showed «Troppi tentativi» with an address already written (verifica del server, F5).
+        if (request.getDispatcherType() == jakarta.servlet.DispatcherType.FORWARD) {
+            model.addAttribute("signInEmail", app.hybrx.dto.TextLimits.clip(username, app.hybrx.dto.TextLimits.EMAIL));
+            model.addAttribute("signInRemember", remember != null);
+        }
         return "auth/login";
     }
 
@@ -180,12 +184,14 @@ public class AuthController {
         // policy refuses, a consent left unticked - closed the registration for a whole family's network for an
         // hour, the right form included. None of these touches the database, computes a hash or says anything
         // about an address, so there is nothing for the bucket to protect. They have a ceiling of their own,
-        // wider: a person gets it wrong three times, not twenty, and every «too young» writes a SECURITY line.
+        // wider: a person gets it wrong three times, not twenty, and a «too young» writes a SECURITY line - only
+        // once the bucket has let it through, so the log has the ceiling too (verifica del server, F1).
         String refused = bindingResult.hasErrors() ? "" : registrationService.refusal(form);
         if (refused != null) {
             if (!rateLimiter.tryConsume("register:refused:" + network, refusalsPerHour, Duration.ofHours(1))) {
                 model.addAttribute("errorKey", "registration.failed.rate-limited");
             } else if (!refused.isEmpty()) {
+                registrationService.recordRefusal(refused);
                 model.addAttribute("errorKey", refused);
             }
             return "auth/register";

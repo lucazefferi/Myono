@@ -33,7 +33,7 @@ class APasswordChangeClosesTheOtherSessionsTest {
     }
 
     private CurrentUserPrincipal aSignIn() {
-        return new CurrentUserPrincipal(new CurrentUser(athlete, "a@b.c", "A", Role.USER), "hash", true);
+        return new CurrentUserPrincipal(new CurrentUser(athlete, "a@b.c", "A", Role.USER), "hash", app.hybrx.model.AccountStatus.ACTIVE);
     }
 
     @Test

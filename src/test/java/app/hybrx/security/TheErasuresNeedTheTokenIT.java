@@ -65,7 +65,7 @@ class TheErasuresNeedTheTokenIT extends DatabaseIntegrationTestBase {
         jdbc.update("INSERT INTO weight_entries (user_id, weighed_on, weight_kg) VALUES (?, current_date, 62)",
                 athlete);
         String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, athlete);
-        who = new CurrentUserPrincipal(new CurrentUser(athlete, email, "Atleta", Role.USER), "x", true);
+        who = new CurrentUserPrincipal(new CurrentUser(athlete, email, "Atleta", Role.USER), "x", app.hybrx.model.AccountStatus.ACTIVE);
     }
 
     /**

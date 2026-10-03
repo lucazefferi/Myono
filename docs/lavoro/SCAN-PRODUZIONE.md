@@ -3634,7 +3634,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   del prodotto: la cifra la decide Luca, con Davide se serve.
 
 ### S-238 — Un POST senza cookie apre una sessione, e da un altro sito può chiudere quella dell'atleta
-**BASSO · PLAUSIBILE (27/09, critica del server al piano del taglio 10, E5: la prima metà verificata sul banco - `POST /qualunque` senza cookie risponde con `Set-Cookie: JSESSIONID=…` nuovo; la seconda metà, la sessione dell'atleta chiusa da un altro sito, da verificare in un browser) · APERTO**
+**BASSO · PLAUSIBILE (27/09, critica del server al piano del taglio 10, E5: la prima metà verificata sul banco - `POST /qualunque` senza cookie risponde con `Set-Cookie: JSESSIONID=…` nuovo; la seconda metà, la sessione dell'atleta chiusa da un altro sito, da verificare in un browser) · IN PARTE (02/10: il `GET` di una pagina pubblica con un cookie inventato non apre più una sessione, verifica del server del taglio 10, F2; restano i `POST`) · APERTO**
 
 - **Dove**: `HttpSessionCsrfTokenRepository.saveToken` fa `getSession()` sul gettone appena generato, e
   la strategia della sessione non valida (`StaleVisit`, dal taglio 10; prima `invalidSessionUrl`) ne apre
@@ -3645,9 +3645,19 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **E da un altro sito**: un `POST` di primo livello verso Hybrx non porta il cookie `SameSite=Lax`, e la
   risposta ne scrive uno nuovo con lo stesso nome: un'atleta senza «Mantieni l'accesso» potrebbe ritrovarsi
   fuori. Da provare in un browser prima di correggere.
-- **Correzione proposta**: non aprire una sessione per un `POST` rifiutato che non torna a un modulo (lo
-  strato giusto è la strategia della sessione non valida, che ha le regole in un posto solo), e il caso del
-  sito terzo guardato con `Sec-Fetch-Site`. Fuori dal taglio 10: da decidere e verificare a parte.
+- **E un `GET` con un cookie inventato** (verifica del server del taglio 10, F2, 27/09; misurato): `StaleVisit`
+  apriva una sessione prima di ogni risposta, anche per una pagina pubblica - `/`, le risorse, l'informativa -
+  che `LoginThrottleFilter` non conta. Mille `GET /` con mille `JSESSIONID` inventati erano mille sessioni per
+  mezz'ora. Succedeva identico con `invalidSessionUrl` (`createNewSession=true`): non era una regressione.
+  **Corretto il 02/10**: su una pagina pubblica il cookie morto si cancella (`Max-Age=0`, lo stesso gestore
+  dell'uscita, `SessionTerminator.FORGET_THE_SESSION`) e nessuna sessione si apre; la richiesta dopo arriva
+  senza cookie, quindi niente giro. Le altre risposte - l'accesso, un modulo scaduto - la sessione la aprono
+  ancora, perché la pagina a cui rimandano ha il gettone. `WebSecurityIT.aDeadCookieOnAPublicPageOpensNoSession`
+  e `AStaleVisitAnswersByItsRulesTest`, viste rosse rimettendo la sessione.
+- **Correzione proposta** (per i `POST`, che restano aperti): non aprire una sessione per un `POST` rifiutato
+  che non torna a un modulo (lo strato giusto è la strategia della sessione non valida, che ha le regole in un
+  posto solo), e il caso del sito terzo guardato con `Sec-Fetch-Site`. Fuori dal taglio 10: da decidere e
+  verificare a parte.
 
 ## Codice morto (giro 1)
 

@@ -130,7 +130,7 @@ class AButtonUnderAProposalIsNeverPaidIT extends DatabaseIntegrationTestBase {
         account.setTimeZone("Europe/Rome");
         users.saveAndFlush(account);
         return new CurrentUserPrincipal(new CurrentUser(athleteId, email, "Test athlete", Role.USER),
-                "unused-test-hash", true);
+                "unused-test-hash", app.hybrx.model.AccountStatus.ACTIVE);
     }
 
     /** Una conversazione con una proposta viva, scritta come la scrive il coach: una gara fra venti giorni. */

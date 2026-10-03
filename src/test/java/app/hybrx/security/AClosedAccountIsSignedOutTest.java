@@ -29,7 +29,7 @@ import app.hybrx.repository.UserAccountRepository;
 class AClosedAccountIsSignedOutTest {
 
     private static CurrentUserPrincipal signIn(UUID athlete) {
-        return new CurrentUserPrincipal(new CurrentUser(athlete, athlete + "@b.c", "A", Role.USER), "hash", true);
+        return new CurrentUserPrincipal(new CurrentUser(athlete, athlete + "@b.c", "A", Role.USER), "hash", app.hybrx.model.AccountStatus.ACTIVE);
     }
 
     @Test

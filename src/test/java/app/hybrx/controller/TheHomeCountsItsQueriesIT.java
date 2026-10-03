@@ -99,6 +99,6 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
                     Timestamp.from(Instant.now().minus(day, ChronoUnit.DAYS)));
         }
         return new CurrentUserPrincipal(new CurrentUser(id, email, "Test athlete", Role.USER),
-                "unused-test-hash", true);
+                "unused-test-hash", app.hybrx.model.AccountStatus.ACTIVE);
     }
 }

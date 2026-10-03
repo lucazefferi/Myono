@@ -33,6 +33,16 @@ import app.hybrx.repository.UserAccountRepository;
 @Component
 public class SessionTerminator {
 
+    /** The servlet container's session cookie. */
+    private static final String SESSION_COOKIE = "JSESSIONID";
+
+    /**
+     * Only the session cookie, with the path and the name the two ways out clear it with: for a public page
+     * opened with the cookie of a session the server no longer has ({@code StaleVisit}, verifica del server del
+     * taglio 10, F2), where opening a new session for it filled the memory one invented cookie at a time.
+     */
+    public static final LogoutHandler FORGET_THE_SESSION = new CookieClearingLogoutHandler(SESSION_COOKIE);
+
     /**
      * What a browser must not keep once the athlete is gone: the session and remember-me cookies,
      * and the site's storage ({@code Clear-Site-Data: "storage"}, for the pages htmx saved before
@@ -43,7 +53,7 @@ public class SessionTerminator {
      * giro 3, S-178).
      */
     public static final LogoutHandler FORGET_THE_BROWSER = new CompositeLogoutHandler(
-            new CookieClearingLogoutHandler("JSESSIONID", "hybrx-remember"),
+            new CookieClearingLogoutHandler(SESSION_COOKIE, "hybrx-remember"),
             new HeaderWriterLogoutHandler(new ClearSiteDataHeaderWriter(ClearSiteDataHeaderWriter.Directive.STORAGE)));
 
     /** How many accounts one query asks about: PostgreSQL takes at most 32,767 parameters. */
