@@ -10,7 +10,7 @@ import java.util.UUID;
  * Quale foto prende una carta, fra quelle della sua disciplina, in una pagina.
  *
  * <p><b>Perche'</b> (Luca, 03/10, con due foto nuove della corsa: <i>«rendi randomica la foto nella card, così che non
- * appaia sempre la stessa»</i>). La corsa, Hyrox, il trekking, il nuoto e CrossFit hanno tre foto, l'OCR cinque; le
+ * appaia sempre la stessa»</i>). La corsa, Hyrox, il trekking, il nuoto e CrossFit hanno tre foto, l'OCR sei; le
  * altre discipline una. Le carte della stessa disciplina nella stessa pagina - la gara di domani e la corsa di lunedi' -
  * prendono le successive, quindi non la stessa due volte finche' ce ne sono. Scelta sul server, e non nello script: la foto e' giusta dal primo istante, senza un
  * cambio sotto gli occhi.
@@ -27,7 +27,7 @@ import java.util.UUID;
 public final class PhotoDeck {
 
     /** Quante foto ha ogni disciplina oltre la prima, dal foglio di stile ({@code data-variant} 2, 3...). */
-    private static final Map<String, Integer> HOW_MANY = Map.of("run", 3, "ocr", 5, "hyrox", 3, "trek", 3, "swim", 3, "crossfit", 3);
+    private static final Map<String, Integer> HOW_MANY = Map.of("run", 3, "ocr", 6, "hyrox", 3, "trek", 3, "swim", 3, "crossfit", 3);
 
     private final Map<String, Integer> next = new HashMap<>();
     private final UUID athlete;

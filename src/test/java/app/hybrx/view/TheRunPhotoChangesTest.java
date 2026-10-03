@@ -37,10 +37,10 @@ class TheRunPhotoChangesTest {
             assertThat(new HashSet<>(three)).as("seme %d: %s", seed, three).hasSize(3);
             assertThat(three).containsExactlyInAnyOrder(null, "2", "3");
             List<String> ocr = new ArrayList<>();
-            for (int i = 0; i < 5; i++) {
+            for (int i = 0; i < 6; i++) {
                 ocr.add(deck.next("ocr"));
             }
-            assertThat(ocr).as("l'OCR ne ha cinque (03/10)").containsExactlyInAnyOrder(null, "2", "3", "4", "5");
+            assertThat(ocr).as("l'OCR ne ha sei (03/10)").containsExactlyInAnyOrder(null, "2", "3", "4", "5", "6");
             List<String> hyrox = new ArrayList<>();
             for (int i = 0; i < 3; i++) {
                 hyrox.add(deck.next("hyrox"));
@@ -95,10 +95,11 @@ class TheRunPhotoChangesTest {
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"2\"]::before { background-image: url('/img/home/crossfit-front.webp');",
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"3\"]::before { background-image: url('/img/home/crossfit-slancio.webp');",
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"4\"]::before { background-image: url('/img/home/ocr-rete.webp');",
-                ".week-plan[data-photo=\"ocr\"][data-variant=\"5\"]::before { background-image: url('/img/home/ocr-fango.webp');")) {
+                ".week-plan[data-photo=\"ocr\"][data-variant=\"5\"]::before { background-image: url('/img/home/ocr-fango.webp');",
+                ".week-plan[data-photo=\"ocr\"][data-variant=\"6\"]::before { background-image: url('/img/home/ocr-colline.webp');")) {
             assertThat(css).contains(rule);
         }
-        for (String file : List.of("corsa-pista", "corsa-porto-centro", "corsa-sole", "ocr-muro", "ocr-sacco", "ocr-scala", "hyrox-remo", "hyrox-palla", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "ocr-rete", "ocr-fango")) {
+        for (String file : List.of("corsa-pista", "corsa-porto-centro", "corsa-sole", "ocr-muro", "ocr-sacco", "ocr-scala", "hyrox-remo", "hyrox-palla", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "ocr-rete", "ocr-fango", "ocr-colline")) {
             Path path = Path.of("src/main/resources/static/img/home/" + file + ".webp");
             assertThat(path).exists();
             assertThat(Files.size(path)).isLessThan(60_000);
