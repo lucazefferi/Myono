@@ -48,6 +48,16 @@ class TheErrorPagesReadLikeTheMockTest {
                 .contains("error-page-sign is-alone");
     }
 
+    /** Scan S-241: lo spool pieno e il limite del container dicono cosa fare, non «non trovato». */
+    @Test
+    @DisplayName("il 413 dice delle foto e cosa fare, senza il numero")
+    void theUploadTooLarge() {
+        String main = page("error/413", true);
+
+        assertThat(main).doesNotContain("error-page-number").contains("Foto troppo grandi")
+                .contains("Riprova con meno foto").contains("Torna alla home");
+    }
+
     @Test
     @DisplayName("senza l'accesso: il marchio, il titolo come h2, e nessun menu da aprire")
     void anonymous() {

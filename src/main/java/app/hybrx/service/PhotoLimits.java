@@ -27,14 +27,17 @@ public final class PhotoLimits {
     /**
      * The most one request may hold in the heap across every part it carries.
      *
-     * <p>Six photographs at the per-file ceiling: a diet sheet scanned page by page, six pages at
-     * most. The one request allowed more images than that, a schedule of up to ten
-     * ({@link ScheduleVisionService#MAX_PHOTOS}), fits only when they average under six MB each -
-     * screenshots and phone photographs do. The per-file limit alone does not bound a request,
+     * <p>Four photographs at the per-file ceiling, 40 MiB. It was six, 60 MiB, and the request that
+     * carried them did not fit where Tomcat puts it: Railway's {@code /dev/shm} has 61 MB free, the
+     * servlet limit was 64 MB, and a full spool answered 500 (scan S-241). The servlet limit is now
+     * 48 MB, and this stays under it so that the athlete reads our "too large" and not the
+     * container's. A diet sheet of six pages ({@code DietVisionService.MAX_PAGES}) and a schedule of
+     * ten ({@link ScheduleVisionService#MAX_PHOTOS}) still fit when the pages average under 6.6 and
+     * 4 MB - screenshots and phone photographs do. The per-file limit alone does not bound a request,
      * because nothing stops somebody attaching forty files each just under it.
      */
     public static long maxBytesPerRequest() {
-        return 6 * AiPhotoRules.MAX_IMAGE_BYTES;
+        return 4 * AiPhotoRules.MAX_IMAGE_BYTES;
     }
 
     /** Whether this is a type we are prepared to read at all. */

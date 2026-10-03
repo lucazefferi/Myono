@@ -448,6 +448,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (3) — Il resto della potatura: tre parametri sempre uguali, e una regola che sembrava morta
 - 2026-09-27 (5) — Prima dell'ingresso, i difetti: la registrazione scaduta che finiva sull'accesso, l'indirizzo perso a ogni errore, il sospeso che aspettava, tre errori che chiudevano l'ora della rete, i sedici anni muti, la virgola della configurazione
 - 2026-10-03 (1) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
+- 2026-10-03 (3) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -26306,3 +26307,56 @@ Spring costruiva dai bean.
 (il servizio degli utenti finto, il fornitore della produzione, il gestore): una per ogni stato, con la password giusta e
 con quella sbagliata. Vista rossa sul codice di prima (2 per in attesa e sospeso). Il tempo dipende dalla macchina, il
 numero di BCrypt no, ed è lui che fa il tempo. `RegistrationIT` passa dal contesto vero con gli stessi esiti.
+
+## 2026-10-03 (3) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
+
+Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*. Il lotto 3 sono sette voci basse, tutte della stessa famiglia: una
+cosa che va storta - per colpa di chi manda la richiesta, del posto dove Tomcat appoggia i file, o di un fornitore lento -
+deve dire cosa è successo a chi guarda, e non diventare un 500, una riga `ERROR` o una connessione del database tenuta
+ferma.
+
+### Le foto troppo grandi: lo spool ha 61 MB, la richiesta ne accettava 64 (S-241)
+
+**Cosa non andava.** Tomcat appoggia ogni caricamento su `/dev/shm` (S-117, perché le foto non tocchino il disco), e la
+riga d'avvio di produzione del 02/10 diceva *«61 MB free: two uploads of the largest size (64 MB) fill it»*. Due cose
+false in una: con `max-request-size=64MB` non ci stava nemmeno **una** richiesta fra 61 e 64 MB; e lo spool pieno
+(`No space left on device`) arriva come `MultipartException`, di cui il gestore delle pagine prendeva solo la sottoclasse
+dei limiti: il resto era un 500, la traccia intera nel registro, la pagina «Qualcosa è andato storto» e le foto perse.
+
+**Cosa fa adesso.** `max-request-size=48MB`: sotto i 61 MB, con 13 MB per una seconda richiesta nello stesso istante.
+Il tetto delle foto che l'applicazione conta (`PhotoLimits.maxBytesPerRequest`) scende da sei a quattro foto da 10 MiB,
+40 MiB, così resta sotto quello del servlet e l'atleta legge la frase dell'applicazione e non quella del container; sei
+pagine di una scheda alimentare e dieci di una programmazione ci stanno ancora se pesano in media meno di 6,6 e 4 MB
+(screenshot e foto del telefono). `max-file-size` resta 25 MB: sopra i 10 MiB di una foto, perché quella più pesante
+riceva il «troppo grande» di `PhotoIntake`. Il gestore (`GlobalMvcExceptionHandler.handleUpload`) prende ogni
+`MultipartException`: il limite e lo spool pieno rispondono **413** con una pagina sua, `error/413`, *«Foto troppo
+grandi - Insieme sono più di quanto riceviamo in una volta. Riprova con meno foto, o più leggere.»*, senza il numero come
+il 500; lo spool pieno scrive un WARN con la classe della causa e `UPLOAD_TMP_DIR`, perché chi gestisce lo distingua da
+un rifiuto per misura; una `MultipartException` senza causa (una richiesta che non è multipart dove serve un file) è un
+400. Il WARN d'avvio confronta lo spazio con **una** richiesta.
+
+**Le prove.** `AFullSpoolIsNotAFiveHundredTest` passa dalla strada vera di Spring - una richiesta multipart la cui lettura
+delle parti lancia l'`IOException` dello spool pieno - e chiede 413, la vista `error/413` e nessun ERROR; vista rossa
+sul codice di prima (500, e 500 anche per la richiesta non multipart). `PhotosDoNotTouchTheDiskTest` giudica lo spool su
+una richiesta (rossa con il giudizio su due) e legge `application.properties`: la richiesta più grande sta nei 61 MB
+letti, il file sotto la richiesta, le foto sotto il servlet (rossa con 64 MB o con il giudizio di prima).
+
+**Cosa non si fa.** Il ridimensionamento nel browser prima dell'invio (chiuderebbe anche S-048/S-140 alla radice) resta
+fuori: è una funzione, non una correzione. E la carta del pasto e la chat mandano con htmx, che su un 413 non scambia
+niente: il modulo resta com'era (la chat rimette la domanda nella casella), come prima con il 500, ma senza la frase.
+
+### Errori di chi manda la richiesta che erano ancora 500 (S-258)
+
+**Cosa non andava.** Famiglia di S-016 e S-110: sette richieste, sette 500 con la traccia ERROR. Un indice di lista oltre
+255 in un modulo con le liste - `goals[300].goal` e `disciplines[300].sport` su `/goals`, `/welcome/goals`,
+`/welcome/sports`, `exercises[300].name` ed `exercises[0].sets[5000].reps` su `/plans/new` e `/plans/{id}/save` - fa
+lanciare al binder di Spring `InvalidPropertyException` (il tetto con cui fa crescere una lista è 256), fuori da ogni
+`BindingResult`. E `GET /api/activities/zzz/telemetry`: un id che non è un UUID, che il gestore delle pagine chiama già
+404 e quello dell'API lasciava al generico.
+
+**Cosa fa adesso.** `InvalidPropertyException` fra i 400 del gestore delle pagine (`handleBadRequest`),
+`TypeMismatchException` fra i 400 di quello dell'API (`handleUnreadable`: all'API un 400, perché chi chiama sappia che la
+richiesta era malformata). Riga a info con la classe, nessuna traccia.
+
+**La prova.** `AClientMistakeIsNotOurErrorTest`, con i moduli veri (`GoalsForm`, `PlanSaveForm`) e una prova per ogni
+forma, più nessuna riga ERROR nel registro dei due gestori; vista rossa sul codice di prima (cinque casi a 500).

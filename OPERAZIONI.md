@@ -684,21 +684,33 @@ every start, so a `mkdir` in the Dockerfile would do nothing. It also switches o
 cache, which copied the original photograph — EXIF and GPS included — into a temporary file before
 the re-encoding that strips them.
 
-**Watch the size.** A container's `/dev/shm` is 64 MB by default and the largest request this
-application accepts is 64 MB (`spring.servlet.multipart.max-request-size`): two large uploads at the
-same moment can fill it, and a full tmpfs fails the upload with an I/O error rather than
-falling back to disk — which is the correct direction, but it will be reported as "the photo does
-not go through". If the platform lets you size the shared memory, give it a few hundred MB; if it
-does not, lower `max-request-size` to what one upload needs.
+**Watch the size.** A container's `/dev/shm` is 64 MB by default, and **on Railway it has 61 MB
+free** (start-up line of 2026-10-02, read in the scan of 2026-10-03). The largest request this
+application accepts is **48 MB** (`spring.servlet.multipart.max-request-size`, since 2026-10-03; it
+was 64, and a single request between 61 and 64 MB did not fit - scan S-241). The photographs the
+application counts stop at 40 MiB per request (four at 10 MiB, `PhotoLimits`), just under it. Two
+large uploads at the same moment can still fill the spool: a full tmpfs fails the upload rather than
+falling back to disk, which is the correct direction, and the athlete gets a **413** page that says
+«Foto troppo grandi - riprova con meno foto» (`GlobalMvcExceptionHandler.handleUpload`), not a 500
+(the meal and the chat send with htmx, which swaps nothing on a 413: the form stays as it was, and
+the chat puts the question back).
+The log says it with a WARN, `Upload could not be received (IOException): the multipart spool may be
+full`: one now and then is two athletes in the same second; many in a row mean the spool is too
+small for the traffic. If the platform lets you size the shared memory, give it a few hundred MB;
+if it does not, lower `max-request-size` (environment variable
+`SPRING_SERVLET_MULTIPART_MAXREQUESTSIZE`, e.g. `40MB`) - never above the free space the start-up
+line reports.
 
 **The start-up log says which case you are in** (scan S-117), so the check no longer needs a shell
 on the running container. `Multipart uploads spool to /dev/shm/hybrx-uploads (tmpfs, … MB free)` is
 the healthy line. An **ERROR** saying the spool *is not memory* means every photograph is written to
 the container's disk before it is read - the platform's `/dev/shm` is not a tmpfs, or
-`UPLOAD_TMP_DIR` points elsewhere; a **WARN** says the tmpfs has less room than two of the largest
-requests, or that `UPLOAD_TMP_DIR` is empty. The application starts in every case, on purpose: a
-start refused over the spool would hold back every deploy, fixes included. Read the line of the
-first deploy after 2026-09-24 once: nobody has yet seen what Railway's `/dev/shm` is.
+`UPLOAD_TMP_DIR` points elsewhere; a **WARN** says the tmpfs has less room than **one** of the
+largest requests (it said two until 2026-10-03, and in production it read «two uploads of the
+largest size (64 MB) fill it» when not even one fitted - scan S-241), or that `UPLOAD_TMP_DIR` is
+empty. The application starts in every case, on purpose: a start refused over the spool would hold
+back every deploy, fixes included. Read on 2026-10-02: `tmpfs`, 61 MB free - memory, as intended;
+with 48 MB the line is the healthy one.
 
 #### Turning the plan generator off without a deploy
 
@@ -756,7 +768,7 @@ changes it. Each is a setting or a deletion, done once:
 | S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Hybrx` service, for a beta of at most ten athletes (ten at every ceiling is about 800 a day). The "~$30 a month if a runaway bug spent it every day" written here counted $0.001 a row; a row can cost up to ~$0.14, see S-006. Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
 | S-008 | Grow the database volume beyond 500 MB, and an alert on disk use | a full disk stops every write, sign-in included |
 | S-009 | ~~Remove `hybrx-loadtest-runner`~~ (done 23/09). **Closed by the owner on 2026-09-24**: the load-test account and the `AI_UNLIMITED_ACCOUNTS` list stay as they are, by decision | nothing in production that was built to hit production |
-| S-117 | After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
+| S-117 | ~~After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once~~ **read 2026-10-02**: `/dev/shm/hybrx-uploads (tmpfs)`, **61 MB free** - memory, and smaller than the 64 MB request limit of then; the limit is 48 MB since 2026-10-03 (S-241). Read the line again only if the platform or `max-request-size` changes: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
 | S-094 | Turn on **Dependabot alerts** in the GitHub repository (Settings → Code security) | Dependabot proposes new versions; only the alerts say that a version already in production has an advisory |
 | S-030 | Create a release keystore and load it into the **GitHub repository secrets** (names only: `HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`), keep a copy wherever the other secrets live, then run the `mobile` workflow by hand **from `main`**. The pilot link becomes `…/releases/download/android-pilot/hybrx-pilot.apk`; tell the pilot athletes to **uninstall the debug pilot first** (different signature, Android refuses to install over it). Until the secrets exist the publishing job stops and no pilot is published (§9bis) | the athletes' phones stop running a debuggable build whose session can be read over ADB |
 

@@ -43,11 +43,16 @@ import jakarta.annotation.PostConstruct;
  * {@code ExitOnOutOfMemoryError} that is not hypothetical.
  *
  * <p><b>And it says, at start-up, what the spool is sitting on</b> (scan S-117). Pointing it at
- * {@code /dev/shm} is a promise about memory only if that is a tmpfs, and big enough for two of the
- * largest requests at once; neither was checked, and an empty {@code UPLOAD_TMP_DIR} returned in
- * silence. The answer used to need a shell on the running container ({@code df -h /dev/shm}); now it
- * is one line of the deploy log. Said, not enforced: a start refused over it would hold back every
- * deploy, fixes included, over a spool that works.
+ * {@code /dev/shm} is a promise about memory only if that is a tmpfs, and big enough for the largest
+ * request; neither was checked, and an empty {@code UPLOAD_TMP_DIR} returned in silence. The answer
+ * used to need a shell on the running container ({@code df -h /dev/shm}); now it is one line of the
+ * deploy log. Said, not enforced: a start refused over it would hold back every deploy, fixes
+ * included, over a spool that works.
+ *
+ * <p><b>One request, not two</b> (scan S-241). The line compared the space with two of the largest
+ * requests, and in production it read "61 MB free: two uploads of the largest size (64 MB) fill it"
+ * - when not even one fitted. A spool that holds one is what the limit has to promise; two at the
+ * same moment that fill it are refused with a 413 by {@code GlobalMvcExceptionHandler}, not a 500.
  */
 @Configuration
 public class UploadHygieneConfig {
@@ -70,7 +75,7 @@ public class UploadHygieneConfig {
 
     public UploadHygieneConfig(
             @Value("${spring.servlet.multipart.location:}") String multipartLocation,
-            @Value("${spring.servlet.multipart.max-request-size:64MB}") String largestRequest) {
+            @Value("${spring.servlet.multipart.max-request-size:48MB}") String largestRequest) {
         this.multipartLocation = multipartLocation;
         this.largestRequest = DataSize.parse(largestRequest);
     }
@@ -130,10 +135,10 @@ public class UploadHygieneConfig {
             case DISK -> log.error("Multipart uploads spool to {} on {}, which is not memory: every "
                     + "photograph is written to disk before it is read. Point UPLOAD_TMP_DIR at a tmpfs "
                     + "(scan S-117)", directory, store.type());
-            case TOO_SMALL -> log.warn("Multipart uploads spool to {} ({}), which has {} MB free: two "
-                    + "uploads of the largest size ({} MB) fill it, and a full spool fails the upload. "
-                    + "Give the container more shared memory or lower "
-                    + "spring.servlet.multipart.max-request-size (scan S-117)",
+            case TOO_SMALL -> log.warn("Multipart uploads spool to {} ({}), which has {} MB free: one "
+                    + "upload of the largest size ({} MB) does not fit, and a full spool refuses the "
+                    + "upload. Give the container more shared memory or lower "
+                    + "spring.servlet.multipart.max-request-size (scan S-117, S-241)",
                     directory, store.type(), freeMb, largestRequest / (1024 * 1024));
             default -> log.info("Multipart uploads spool to {} ({}, {} MB free)", directory,
                     store.type(), freeMb);
@@ -141,11 +146,11 @@ public class UploadHygieneConfig {
         return spool;
     }
 
-    /** Memory, and room for two of the largest requests at the same moment. */
+    /** Memory, and room for the largest request (one: two at once that fill it are a 413, S-241). */
     static Spool judge(String fileSystem, long freeBytes, long largestRequest) {
         if (!MEMORY.contains(fileSystem)) {
             return Spool.DISK;
         }
-        return freeBytes < 2 * largestRequest ? Spool.TOO_SMALL : Spool.MEMORY;
+        return freeBytes < largestRequest ? Spool.TOO_SMALL : Spool.MEMORY;
     }
 }

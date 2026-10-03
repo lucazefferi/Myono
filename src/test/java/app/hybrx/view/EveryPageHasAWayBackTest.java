@@ -67,6 +67,7 @@ class EveryPageHasAWayBackTest {
             "auth/register",
             "error/403",         // hanno già la loro via d'uscita, con le parole del caso
             "error/404",
+            "error/413",
             "error/500",
             "layout");           // non è una pagina, è il guscio di tutte
 
