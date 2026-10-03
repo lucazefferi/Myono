@@ -26425,3 +26425,20 @@ l'elenco dei file dello scan che deve vedere. Viste rosse tutte e due sul codice
 **Cosa non si fa.** I `catch` larghi intorno a una chiamata intera al modello (`… failed for user {}: {}`) scrivono
 ancora `e.toString()`: lì l'eccezione è del fornitore o del client, non una lettura della risposta, e la regola della
 prova non li tocca.
+
+### Il collegamento a Strava non tiene una connessione del database mentre aspetta Strava (S-245)
+
+**Cosa non andava.** `StravaSyncService.connect` era `@Transactional`: il ritorno dal consenso di Strava apriva la
+transazione - e la connessione del pool si prende all'inizio - poi faceva lo scambio del codice via HTTP (fino a 3 s di
+connessione e 10 di lettura), poi scriveva una riga. Con Strava lento ogni atleta che si collega teneva uno dei dieci
+posti del pool fino a ~13 s; dieci insieme, e ogni altra pagina aspettava i 3 s di `connection-timeout` e andava in
+500. È la forma di S-038 (*quello che sta fuori dal database viene fuori dalla transazione*), rimasta qui da prima del
+registro. Lo scan l'aveva solo letta: il connettore accetta solo l'host di Strava, e da qui non si riproduce.
+
+**Cosa fa adesso.** `connect` non è più `@Transactional`: lo scambio avviene senza transazione, e la scrittura - un
+`INSERT … ON CONFLICT` solo, in `StravaConnectionRepository.save` - si porta la sua.
+
+**La prova.** `TheStravaHandshakeHoldsNoConnectionTest`: il servizio passa da un proxy con l'intercettore vero delle
+annotazioni di Spring e un gestore delle transazioni che non tocca niente, il client finto guarda
+`TransactionSynchronizationManager.isActualTransactionActive()` mentre «chiama Strava»; e il banco si prova sul suo
+contrario (un metodo `@Transactional` la vede). Vista rossa con l'annotazione (`[true]`).
