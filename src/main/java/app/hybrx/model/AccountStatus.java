@@ -2,7 +2,6 @@ package app.hybrx.model;
 
 import java.util.Arrays;
 import java.util.Locale;
-import java.util.Optional;
 
 /**
  * Whether an account may sign in.
@@ -55,14 +54,5 @@ public enum AccountStatus {
         String trimmed = id.trim().toUpperCase(Locale.ROOT);
         return Arrays.stream(values()).filter(status -> status.name().equals(trimmed))
                 .findFirst().orElse(PENDING);
-    }
-
-    /** Same parse, but saying so when the value was not one of ours. */
-    public static Optional<AccountStatus> fromId(String id) {
-        if (id == null || id.isBlank()) {
-            return Optional.empty();
-        }
-        String trimmed = id.trim().toUpperCase(Locale.ROOT);
-        return Arrays.stream(values()).filter(status -> status.name().equals(trimmed)).findFirst();
     }
 }

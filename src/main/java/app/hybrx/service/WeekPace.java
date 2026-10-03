@@ -95,9 +95,4 @@ enum WeekPace {
     boolean isLate() {
         return this == BEHIND;
     }
-
-    /** Se la settimana sta finendo e quello che manca non si recupera piu'. */
-    boolean isClosingShort() {
-        return this == CLOSING_SHORT;
-    }
 }

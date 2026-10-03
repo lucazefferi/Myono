@@ -26425,3 +26425,19 @@ sedute, giorni: `TwoWalksOnADayAreOneDayOfTheTargetIT` prova ancora il conto dei
 `DashboardBox.VOLUME` con la frase del prompt dei pareri che descrive al modello «the weekly volume chart, one
 Monday-to-Sunday week per bar» (`DashboardCommentService`): il riquadro non c'è più, ma il valore è salvato in
 colonna e la frase è nel prompt, la cui impronta riscrive tutti i pareri. Sono nel rapporto del lotto, da decidere.
+
+**I membri che solo le prove chiamavano (S-268, i più netti).** `NextWorkout.hasSomethingLeft`, `WeekPace.isClosingShort`,
+`NoteAgeing.needsChecking` e `AccountStatus.fromId`: le prove li affiancavano a quello che il codice usa davvero
+(`isWeekMet`, `isLate`, `marker`, `fromIdOrPending`), e le loro asserzioni sono uscite con loro; quella che diceva che
+tre giorni dalla fine con due sedute da fare sono «settimana che chiude sotto» ora lo chiede al valore
+(`WeekPace.of(3, 1)` è `CLOSING_SHORT`).
+
+*Non fatto, e perché*: gli altri della voce restano. I costruttori di comodo (`DailyEnergy` a tre argomenti,
+`LastSessionCard` a quattro, i due di `WorkoutExerciseLogView`, `AthleteTimeFormat(ZoneId)`, `AthleteDiscipline` a tre,
+`AthleteIntakeForm` a quattro, `MealCorrectionForm(String)`, `WeekRearranger.Session` a sei, `AgendaDay(day, sessions)`)
+sono la scorciatoia di decine di prove, e toglierli vuol dire riscrivere quelle prove su una fixture: un lavoro suo, non
+una potatura. E quattro getter sono il solo modo in cui una prova vede una garanzia vera - la chiave di riuso dopo una
+correzione (`NutritionEntry.getDescriptionKey`), la scheda a cui appartengono le sedute (`PlannedSession.getMacroCycleId`),
+il carico alzato dal coach (`WorkoutExerciseLog.wasRaisedByCoach`), lo stato messo a mano (`UserAccount.setAccountStatus`):
+si tolgono quando la prova ha un'altra strada. `PlannedSession.getUpdatedAt`, `TrainingPlan.getUpdatedAt` e
+`SportType.selectable` (nominato dal javadoc di altri due metodi) non li ho guardati uno per uno: restano al giro dopo.

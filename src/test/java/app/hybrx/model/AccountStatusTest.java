@@ -64,7 +64,6 @@ class AccountStatusTest {
         assertThat(AccountStatus.fromIdOrPending("ADMIN")).isEqualTo(AccountStatus.PENDING);
         assertThat(AccountStatus.fromIdOrPending(null)).isEqualTo(AccountStatus.PENDING);
         assertThat(AccountStatus.fromIdOrPending("' OR 1=1 --")).isEqualTo(AccountStatus.PENDING);
-        assertThat(AccountStatus.fromId("nonsense")).isEmpty();
     }
 
     /** Una verita' sola: Spring legge lo stato, non un secondo campo che potrebbe smentirlo. */
