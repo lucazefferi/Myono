@@ -198,13 +198,13 @@ class AppInstallTest {
         for (Path page : List.of(LANDING, LAYOUT)) {
             assertThat(read(page))
                     .as(page.getFileName() + " declares the manifest")
-                    .contains("~{fragments/app-install :: appHead(${theme})}");
+                    .contains("~{fragments/app-install :: appHead}");
         }
 
         assertThat(read(FRAGMENT))
                 // The two call sites above and in the drawer name these; a fragment renamed on one
                 // side alone is a 500 on every page, and nothing else here would notice.
-                .contains("th:fragment=\"appHead(theme)\"")
+                .contains("th:fragment=\"appHead\"")
                 .contains("th:fragment=\"steps\"")
                 .contains("rel=\"manifest\"")
                 // iOS reads none of the manifest: the home-screen icon and the name under it come
@@ -230,7 +230,7 @@ class AppInstallTest {
      * to. No database, so it runs with the rest of these rather than behind Docker.
      */
     @Test
-    @DisplayName("both fragments resolve, and the parameter reaches the one that takes it")
+    @DisplayName("both fragments resolve")
     void theFragmentsActuallyRender() {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
@@ -257,24 +257,18 @@ class AppInstallTest {
                 .buildExchange(
                         new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
 
-        String call = "<th:block th:replace=\"~{fragments/app-install :: appHead(${theme})}\"></th:block>";
+        String call = "<th:block th:replace=\"~{fragments/app-install :: appHead}\"></th:block>";
         WebContext context = new WebContext(exchange, Locale.ITALIAN);
         // Outside Spring MVC nothing puts this in the model, and SpEL has nowhere to evaluate without it.
         context.setVariable(
                 ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
                 new ThymeleafEvaluationContext(spring, null));
 
-        context.setVariable("theme", "dark");
         assertThat(engine.process(call, context))
                 .as("the manifest is the tag the whole feature hangs on")
                 .contains("rel=\"manifest\"")
                 .contains("rel=\"apple-touch-icon\"")
                 .contains("content=\"Hybrx\"");
-
-        context.setVariable("theme", "light");
-        assertThat(engine.process(call, context))
-                .as("the parameter is read, not merely accepted")
-                .contains("#f6f6f8");
 
         String steps = engine.process(
                 "<ul><th:block th:replace=\"~{fragments/app-install :: steps}\"></th:block></ul>",

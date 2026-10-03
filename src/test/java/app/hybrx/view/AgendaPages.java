@@ -99,7 +99,6 @@ public final class AgendaPages {
         model.put("planned", List.of());
         model.put("plannedTotal", 0);
         model.put("plannedPage", 0);
-        model.put("plannedLastPage", 0);
         model.put("plannedBack", null);
         model.put("plannedForward", null);
         model.put("plansInAgenda", 0L);

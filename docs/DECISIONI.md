@@ -56,6 +56,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (39) — L'informativa elencava un cookie che non c'è e ne taceva uno che c'è; e niente dettagli di sicurezza
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
+- 2026-10-03 (6) — Giro 10 dello scan, la potatura: il grafico dei volumi, il tema chiaro, il CSS senza markup, il Java senza chiamanti e una colonna
 
 ### Il coach e il modello
 
@@ -26569,3 +26570,137 @@ più per un caso che l'atleta non ha cercato. Nessun limite per rete sulle rispo
 c'è più niente da contare. E dopo un rilascio chi non ha «Mantieni l'accesso» arriva al modulo di accesso passando
 dal conto per rete (prima la sessione gliela apriva `StaleVisit`, fuori conto): trenta al minuto da una rete sola,
 scritto in `OPERAZIONI.md` §7 come il numero da ricordare se una palestra vedesse un 429.
+
+## 2026-10-03 (6) — Giro 10 dello scan, la potatura: il grafico dei volumi, il tema chiaro, il CSS senza markup, il Java senza chiamanti e una colonna
+
+Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*. Il codice morto del giro (S-259…S-269), tolto in lotti suoi, un
+commit per lotto, ognuno sottrattivo e provato con la suite intera compilata da pulito.
+
+**Il grafico dei volumi settimanali (S-259).** La carta l'ha tolta dalla home `e1b753f5` il 28/09, ma solo dal
+template: ogni apertura della home eseguiva ancora `recentSessionDistances` - una CTE con `GROUP BY` sulle attività
+di novanta giorni e una seconda lettura - per l'attributo `sessionVolumes` che nessuna pagina disegnava, insieme a un
+`trainedKcal` doppione di `energy.trainedKcal()`. Tolti la query, il metodo del servizio, i due attributi, le classi
+delle altezze del grafico (`volumeChartWeeks`, le due linee del bersaglio) e 190 righe di foglio di stile
+(`.volume-bars/-week/-bar/-target/-fill/…`, `.session-bars`, anche dagli elenchi condivisi). Con loro se ne vanno
+le prove che sorvegliavano solo il grafico, e lo dico: `TargetLineTest`, `ASessionBarCarriesTheAthletesDayTest`
+(S-165, il giorno dell'atleta sulla barra per seduta: la barra non c'è più), `DisciplineBarsTest.aSplitChartIsShorter`,
+`DashboardShapeTest.theDisciplineIconsLineUpWithTheirBars` e la voce `volume-value` di `FigureStyleTest`. **Una
+garanzia vera era appoggiata al grafico, ed è spostata**: che le altezze `line-N` esistano come classi (la CSP non
+lascia passare `style="height: …"`) la chiedeva `TargetLineTest`, e i sette giorni le usano; ora la chiede
+`SevenDaysTest.barsAreScaledToTheBusiestDay`. La trappola di `.day-fill, .volume-fill { transform-origin }`:
+togliere il secondo selettore lascia due regole `.day-fill` e `StylesheetClashTest` va rossa, quindi la
+dichiarazione è entrata nella regola `.day-fill` che c'era - l'unica riga di foglio aggiunta. Restano vivi la
+legenda (`.volume-legend`, `.volume-swatch`, `.vol-c*`), le altezze `line-*` dei sette giorni e le larghezze
+`bar-*` delle zone cardiache. I commenti che descrivevano il grafico al presente (la home, `DashboardSummary`,
+`DashboardService`, il foglio) sono veri o tolti.
+
+**Il tema chiaro (S-260, DA-FARE §24).** Dal 29/09 nessuna tavolozza lo accende - le cinque `Accent` sono scure, e
+il tema segue la tavolozza - ma il meccanismo c'era tutto: circa 245 righe di `[data-theme="light"]` e il blocco
+`prefers-color-scheme: light` in `app.css`, `Theme.LIGHT`, `Theme.fromIdOrDefault` e `UserAccount.getPreferredTheme`
+senza chiamanti, il parametro `theme` che `/appearance` accettava e ignorava, il ramo di `app.js` che copiava un
+`data-theme` sempre «dark», i due rami di `app-install` (e con loro il parametro del frammento `appHead`), e
+quattordici prove in sette classi che misuravano un tema che nessuno vedeva. Tolto tutto; delle prove resta la
+metà «scuro», e i cicli «per tutti e due i temi» delle prove di stile sono diventati uno. **Una garanzia vera era
+appoggiata al chiaro, ed è spostata**: `TheAllowanceWindowSurvivesAConcurrentSaveIT` (S-101) usava un cambio di tema
+come «l'altro salvataggio» che non deve chiudere la finestra delle 25 domande; con il tema sempre scuro quel
+salvataggio non scrive niente e la prova sarebbe stata vuota. Ora cambia la tavolozza, è verde, ed è stata vista
+rossa togliendo `@DynamicUpdate` e `updatable = false` da `ai_allowance_from`. **E una cosa che la sottrazione
+avrebbe rotto**: il cookie dell'aspetto di prima del 29/09 può portare ancora la metà «light» (dura un anno), e
+senza `LIGHT` la lettura lo scartava intero, tavolozza compresa. Ora la metà del tema non si legge più nemmeno per
+validarla (`LookCookie.read`); `ThePaletteChosenBeforeSigningUpIsKeptTest` lo chiede, vista rossa prima della
+correzione. Fra i commenti, quelli che descrivevano il chiaro al presente sono veri o tolti (l'intestazione dei
+gettoni, le quattro tavolozze «due scure e due chiare», la vetrina con la casella del chiaro, `Theme`,
+`ContrastTest`, il layout, `app-install`).
+
+*Non fatto, e perché*: la colonna `users.preferred_theme` resta, scritta sempre «dark»: si toglie in due rilasci,
+come V113/V114, e la voce è in `docs/lavoro/DA-FARE.md` §24. L'asse «tema» intero (`AthleteProfile.preferredTheme`,
+`Accent.theme()`, la metà «tema» del cookie, `data-theme`) è una costante, ma toglierlo è una riscrittura e non una
+potatura. Le tre regole con `:root:not([data-theme="light"])` restano come sono: quella clausola è sempre vera, ma è
+anche la loro specificità (0-3-0), e una delle tre la batte apposta un'altra regola più in giù. I commenti storici
+che raccontano perché una regola usa l'accento da leggere («con volt nel chiaro era bianco su bianco») restano:
+dicono da dove viene la regola, non che il chiaro c'è.
+
+**Il foglio di stile senza markup (S-261, S-262).** Sei gruppi di regole il cui markup se n'è andato con il
+ridisegno: `.card-fold-bare` (29/09), `.menu-group-inner` (27/09), `.load-block`/`.load-heading` (28/09, anche dal
+gruppo di `.explain > summary`), `.planned-when` e `.planned-plan` (26 e 30/09), e `.flag`, le bandiere della lingua,
+dal giro 1. Cercati anche come prefissi costruiti a runtime: nessuno. E tredici regole `[hidden]` per classe - otto in
+`app.css`, tre delle quali nate il 30/09, e cinque in `health-sync.css` - che `[hidden] { display: none !important; }`
+in cima ad `app.css` rendeva inutili, il contrario di quello che dice `src/main/resources/static/CLAUDE.md` (la frase lì ora dice che sono
+uscite). Tre prove le tenevano in vita: `SideMenuTest` e `TheRunCardHasItsPhotoTest` chiedevano due regole morte per
+nome, e l'asserzione è uscita con la regola; `TheRestStartsByItselfTest.hiddenBeatsTheDisplay` chiedeva
+`.rest-timer[hidden]` con un commento che diceva il contrario della regola della casa - **la garanzia è vera ed è
+spostata**: ora chiede la regola in cima al foglio, e diventa rossa se perde `!important`. E `.manual-field`, che
+aveva come sola regola il suo `[hidden]`, è fra i nomi senza regola per scelta di `TheHomeKeepsItsCheckUpDoorsTest`,
+con il perché: lo script lo trova da `data-manual-for`.
+
+*Non fatto, e perché*: `.lp-legal__todo` resta (S-139: è tenuta apposta, `PrivacyNoticeTest` la chiede).
+
+**Il Java senza chiamanti (S-263, S-264, S-265).** Tolti `BodyMeasureField.unreadableHeight` e
+`unreadableCircumference`, il costruttore a tre argomenti di `OnboardingService.StepState` (il suo javadoc diceva
+«quello che una prova può dire in una riga», e nessuna prova lo chiamava), `AgendaDay(day, sessions, recorded)`,
+`AthleteClock.startOfToday(AthleteProfile)` e l'attributo `plannedLastPage` dell'agenda, che nessun template ha mai
+letto. **Due garanzie erano appoggiate al morto, e sono spostate**: le due prove dell'ora legale di
+`AthleteClockTest` (la mezzanotte dell'atleta, anche a Santiago la domenica in cui la mezzanotte non c'è) ora
+chiedono `startOfToday(UUID)`, quello vivo, e il suo javadoc ha preso il perché del calcolo attraverso il fuso;
+«il pager sa quante sono le pagine» di `TheAgendaListIsPagedTest` chiedeva `plannedLastPage`, e ora chiede che
+l'ultima pagina non abbia la freccia avanti. Gli stub di `startOfToday(AthleteProfile)` in `TestClocks` e in
+`DailyEnergyServiceTest` sono usciti: nessuna prova cambia esito, e quella dell'inizio della giornata alimentare
+resta rossa se il servizio tornasse alla mezzanotte (il finto risponde null).
+
+Il ramo del plugin Haptics di `app.js` non poteva scattare: l'app nativa porta `@capacitor/app`, `@capacitor/browser`
+e `@hybrx/health` e nient'altro (`mobile/scripts/configure.mjs`). La vibrazione resta `navigator.vibrate` su Android e
+il tick dell'interruttore su iPhone; se un giorno il plugin entra nell'app, il ramo torna con lui. La pagina di prova
+della vibrazione (`haptic-test.html`, S-266) non è toccata: è una decisione di Luca.
+
+**La prova delle chiavi era generosa sui prefissi, ed è più stretta.** `UnusedMessageKeyTest` tiene viva ogni chiave
+sotto un prefisso unito con `+`, e il profilo scrive `'field.' + ${... ? 'waist' : (... ? 'neck' : 'hip')}`: così
+`field.bmi` e `field.measurements`, su nessuna pagina da tempo, restavano. Ora un prefisso unito a una scelta fra
+parole scritte vale solo per quelle parole; vista rossa con le due chiavi ancora nei pacchetti, verde dopo averle tolte
+da tutti e due.
+
+**Una colonna (S-267, in parte).** `workout_sessions.adoption_answered` (V45) diceva se la domanda di fine seduta
+«Li tieni nella scheda?» aveva avuto risposta; la domanda non c'è più dal 29/09 (V125), l'entità non la mappa da
+allora, e nessuna query - nemmeno in SQL nativo - né indice, vincolo o vista la nomina (cercato nelle migrazioni, nel
+codice, negli script e nel catalogo vero del giro 10). V125 l'aveva lasciata un rilascio, per il container vecchio
+durante il deploy; ora la toglie V127, provata applicando le 127 migrazioni su PostgreSQL. `OPERAZIONI.md` dice come
+controllare che V125 sia in produzione prima del deploy.
+
+*Non fatto, e perché*: `users.preferred_theme` aspetta due rilasci (sopra, e `docs/lavoro/DA-FARE.md` §24). Le
+colonne scritte e mai lette di S-139 - i totali di `diet_plans`, i token di `chat_messages`,
+`macro_cycles.target_time_seconds`, `users.intake_updated_at` - e `athlete_records.note` restano: sono decisioni di
+Luca, aperte dal 24/09, e cancellano dati che non si riprendono.
+
+**La seconda fase del volume (S-259).** Senza il grafico restavano i numeri che servivano solo alle sue altezze, e
+la sottrazione ha retto da pulito: `DashboardSummary.VolumeBasis` (il metro «82%» del grafico, con la mediana delle
+settimane) e il componente `volumeBasis` del riepilogo, `DashboardService.volumeBasis` (che rileggeva le discipline
+già lette), la scala con il bersaglio, `percentOfTarget`, e i componenti `percentOfMax`/`percentOfBasis` di
+`WeeklyVolumePoint` e `measuredByDistance`/`distanceKm`/`sessions`/`percentOfTarget`/`percentOfMax` di `DisciplineBar`,
+con `heightClass`, `hasEffort` e `hasTarget`. Il coach legge delle settimane l'etichetta, i chilometri e le sedute, e
+restano; la legenda legge di `DisciplineBar` lo sport e il colore, e restano. Cinque prove misuravano solo
+quell'aritmetica e sono uscite con lei (`DisciplineBarsTest`: l'altezza in classi, la percentuale senza obiettivo, i
+chilometri contro le sedute, la scala comune; `DashboardSummaryTest`: le altezze delle settimane); le altre hanno
+perso un argomento nel costruttore. Il riepilogo ha la stessa cache e una lettura in meno quando la cache è vuota.
+
+*Non fatto, e perché*: la query `weeklyVolumesBySport` resta. La legenda ne usa solo lo sport di ogni riga, e la
+griglia della query mette ogni disciplina in ogni settimana: si potrebbe sostituire con l'elenco delle discipline
+dichiarate, ordinato come lo ordina lei, ma è una riscrittura e non una potatura. Restano anche i suoi conteggi (metri,
+sedute, giorni: `TwoWalksOnADayAreOneDayOfTheTargetIT` prova ancora il conto dei giorni, che nessuno legge più), e
+`DashboardBox.VOLUME` con la frase del prompt dei pareri che descrive al modello «the weekly volume chart, one
+Monday-to-Sunday week per bar» (`DashboardCommentService`): il riquadro non c'è più, ma il valore è salvato in
+colonna e la frase è nel prompt, la cui impronta riscrive tutti i pareri. Sono nel rapporto del lotto, da decidere.
+
+**I membri che solo le prove chiamavano (S-268, i più netti).** `NextWorkout.hasSomethingLeft`, `WeekPace.isClosingShort`,
+`NoteAgeing.needsChecking` e `AccountStatus.fromId`: le prove li affiancavano a quello che il codice usa davvero
+(`isWeekMet`, `isLate`, `marker`, `fromIdOrPending`), e le loro asserzioni sono uscite con loro; quella che diceva che
+tre giorni dalla fine con due sedute da fare sono «settimana che chiude sotto» ora lo chiede al valore
+(`WeekPace.of(3, 1)` è `CLOSING_SHORT`).
+
+*Non fatto, e perché*: gli altri della voce restano. I costruttori di comodo (`DailyEnergy` a tre argomenti,
+`LastSessionCard` a quattro, i due di `WorkoutExerciseLogView`, `AthleteTimeFormat(ZoneId)`, `AthleteDiscipline` a tre,
+`AthleteIntakeForm` a quattro, `MealCorrectionForm(String)`, `WeekRearranger.Session` a sei, `AgendaDay(day, sessions)`)
+sono la scorciatoia di decine di prove, e toglierli vuol dire riscrivere quelle prove su una fixture: un lavoro suo, non
+una potatura. E quattro getter sono il solo modo in cui una prova vede una garanzia vera - la chiave di riuso dopo una
+correzione (`NutritionEntry.getDescriptionKey`), la scheda a cui appartengono le sedute (`PlannedSession.getMacroCycleId`),
+il carico alzato dal coach (`WorkoutExerciseLog.wasRaisedByCoach`), lo stato messo a mano (`UserAccount.setAccountStatus`):
+si tolgono quando la prova ha un'altra strada. `PlannedSession.getUpdatedAt`, `TrainingPlan.getUpdatedAt` e
+`SportType.selectable` (nominato dal javadoc di altri due metodi) non li ho guardati uno per uno: restano al giro dopo.

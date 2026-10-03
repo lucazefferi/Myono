@@ -65,9 +65,4 @@ final class NoteAgeing {
         }
         return "";
     }
-
-    /** Se questa nota va rimessa in discussione, a una delle due soglie. */
-    static boolean needsChecking(long sinceWritten, long sinceTouched) {
-        return Math.min(sinceWritten, sinceTouched) >= WORTH_ASKING_DAYS;
-    }
 }

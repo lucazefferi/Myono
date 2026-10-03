@@ -1740,12 +1740,9 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
   trovano tutte e due da scrivere. Serve un lucchetto sulla riga del riquadro, o una scrittura «prenotata». *Se
   non si fa:* due schede aperte nello stesso secondo pagano due completamenti; il tetto del riquadro ferma alla
   sesta.
-- **Sei regole `[hidden]` per classe sono codice morto** (dopo le verifiche): `.plan-series-empty`,
-  `.menu-avatar-photo`, `.rest-timer`, `.manual-field`, `.plan-create-wizard-ready .plan-create-step`,
-  `.story-empty` in `app.css`. Vince già `[hidden] { display: none !important }` in cima al foglio. Erano otto:
-  `.chat-jump` e `.checkin-doms-areas` le ha tolte il taglio 7, che toccava le loro pagine. Fuori dal taglio: da
-  togliere in un giro di potatura, a compilazione pulita. *Se non si fa:* sei regole che non fanno niente, e chi
-  le legge crede che servano.
+- ~~**Sei regole `[hidden]` per classe sono codice morto**~~ — **fatto il 03/10** (giro 10 dello scan, S-262): le
+  cinque rimaste (`.menu-avatar-photo` era uscita con il suo markup), tre nuove del 30/09 e cinque di
+  `health-sync.css`, tredici in tutto, `docs/DECISIONI.md` 2026-10-03 (6).
 - **«Oggi mangi» scende sotto il monitor** (dopo le verifiche; Davide, R14, lo voleva sopra la scheda, e sopra la
   scheda sta): per chi ha una scheda è circa 1800 punti più giù di prima, dopo il cibo di oggi. *Se non si fa:*
   chi apre la pagina per sapere cosa mangia adesso scorre fino al piano.
@@ -2223,12 +2220,16 @@ prossimo rilascio (`docs/DECISIONI.md` 2026-10-03 (3)):
 
 ---
 
-## 24. Potare il tema chiaro (deciso il 29/09: «solo sfondo scuro»)
+## 24. ~~Potare il tema chiaro~~ — fatto il 03/10 (giro 10 dello scan, S-260), tranne la colonna
 
-Nessuna tavolozza è più chiara, ma il meccanismo c'è ancora: `Theme.LIGHT`, i blocchi `:root[data-theme="light"]` di `app.css`, le liste
-di selettori «in chiaro», le prove per tema (`ContrastTest`, `ButtonDominoStyleTest`, `DominoTileStyleTest`). È codice morto con delle
-prove addosso. **Se non si fa:** resta a pesare sul foglio di stile e a farsi rivedere a ogni ritocco. **Come:** una potatura sola,
-sottrattiva (se il diff aggiunge righe sta riscrivendo), compilando pulito dopo. Non mescolarla con altro.
+Tolti `Theme.LIGHT`, le regole `[data-theme="light"]` di `app.css`, i rami del chiaro nelle pagine e nello script, il parametro `theme`
+di `/appearance` e la metà «chiaro» delle prove (`docs/DECISIONI.md`, 2026-10-03 (6)). **Resta la colonna `users.preferred_theme`**,
+scritta sempre «dark» (`UserService.updateAppearance`) e letta da nessuno. **Come:** due rilasci, come V113/V114 - prima il codice smette
+di scriverla e di mapparla (`UserAccount.preferredTheme`, `setPreferredTheme`), e va in produzione; poi una migrazione la toglie con il
+suo `CHECK`. In un rilascio solo, il vecchio container che serve durante il deploy scriverebbe una colonna che la migrazione ha appena
+tolto. **Se non si fa:** una colonna di sei lettere per atleta, sempre uguale; niente di rotto. Più a fondo, tutto l'asse «tema»
+(`AthleteProfile.preferredTheme`, `Accent.theme()`, la metà «tema» del cookie dell'aspetto, `ThemeAdvice.currentTheme`, `data-theme`) è
+una costante: toglierlo è una riscrittura, non una potatura, e va deciso a parte.
 
 ## 25. **LA SEDUTA DI DOMANI, ADATTATA: DECISA DAL SERVER, RACCONTATA DAL MODELLO** — *in lista (30/09), in evidenza*
 

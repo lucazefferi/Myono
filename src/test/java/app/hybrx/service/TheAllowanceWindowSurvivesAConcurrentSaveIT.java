@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import app.hybrx.DatabaseIntegrationTestBase;
 import app.hybrx.ItUsers;
 import app.hybrx.RequiresDocker;
-import app.hybrx.model.Theme;
+import app.hybrx.model.Accent;
 import app.hybrx.repository.UserAccountRepository;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -27,10 +27,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  * La finestra delle 25 domande resta aperta anche se nello stesso istante si salva l'account.
  *
  * <p><b>Scan S-101.</b> La finestra si apriva modificando l'entità, e un salvataggio dell'account
- * riscriveva la riga intera: un cambio di tema letto un attimo prima dell'apertura, e scritto un
+ * riscriveva la riga intera: un cambio di tavolozza letto un attimo prima dell'apertura, e scritto un
  * attimo dopo, rimetteva la finestra di prima. La domanda dopo ne apriva una nuova, e le righe già
  * spese non contavano più. Qui le due transazioni intrecciate davvero, su PostgreSQL: il cambio di
- * tema legge la riga, la finestra si apre e si salva, il cambio di tema si salva.
+ * tavolozza legge la riga, la finestra si apre e si salva, il cambio di tavolozza si salva. (Fino al
+ * 03/10 era il tema chiaro: uscito lui, un cambio di tema non scrive più niente, e la prova sarebbe
+ * stata vuota.)
  */
 @SpringBootTest
 @RequiresDocker
@@ -42,32 +44,32 @@ class TheAllowanceWindowSurvivesAConcurrentSaveIT extends DatabaseIntegrationTes
     @Autowired private AthleteClock clock;
 
     @Test
-    @DisplayName("un cambio di tema letto prima dell'apertura non chiude la finestra")
+    @DisplayName("un cambio di tavolozza letto prima dell'apertura non chiude la finestra")
     void aConcurrentSaveDoesNotCloseTheWindow() throws Exception {
         UUID athlete = ItUsers.insert(jdbc, "finestra-" + UUID.randomUUID());
         CountDownLatch read = new CountDownLatch(1);
         CountDownLatch opened = new CountDownLatch(1);
         ExecutorService other = Executors.newSingleThreadExecutor();
         try {
-            Future<?> themeChange = other.submit(() -> transactions.executeWithoutResult(status -> {
+            Future<?> paletteChange = other.submit(() -> transactions.executeWithoutResult(status -> {
                 var account = users.findById(athlete).orElseThrow();
                 read.countDown();
                 await(opened);
-                account.setPreferredTheme(Theme.LIGHT);
+                account.setPreferredAccent(Accent.ATOMIC);
             }));
             await(read);
 
             Instant windowOpened = clock.allowanceWindowStart(athlete);
             opened.countDown();
-            themeChange.get(10, TimeUnit.SECONDS);
+            paletteChange.get(10, TimeUnit.SECONDS);
 
             Timestamp stored = jdbc.queryForObject(
                     "SELECT ai_allowance_from FROM users WHERE id = ?", Timestamp.class, athlete);
-            assertThat(stored).as("la finestra dopo il salvataggio del tema").isNotNull();
+            assertThat(stored).as("la finestra dopo il salvataggio della tavolozza").isNotNull();
             assertThat(stored.toInstant().truncatedTo(ChronoUnit.MILLIS))
                     .isEqualTo(windowOpened.truncatedTo(ChronoUnit.MILLIS));
-            assertThat(jdbc.queryForObject("SELECT preferred_theme FROM users WHERE id = ?", String.class, athlete))
-                    .as("e il tema e' salvato").isEqualToIgnoringCase("light");
+            assertThat(jdbc.queryForObject("SELECT preferred_accent FROM users WHERE id = ?", String.class, athlete))
+                    .as("e la tavolozza è salvata").isEqualToIgnoringCase("atomic");
         } finally {
             other.shutdownNow();
         }

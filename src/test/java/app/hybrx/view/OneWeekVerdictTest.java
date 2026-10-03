@@ -54,7 +54,6 @@ class OneWeekVerdictTest {
         NextWorkout met = week(List.of(), true);
 
         assertThat(met.isWeekMet()).isTrue();
-        assertThat(met.hasSomethingLeft()).isFalse();
     }
 
     /**
@@ -69,7 +68,6 @@ class OneWeekVerdictTest {
         NextWorkout blank = week(List.of(), false);
 
         assertThat(blank.isWeekMet()).isFalse();
-        assertThat(blank.hasSomethingLeft()).isFalse();
     }
 
     @Test
@@ -79,7 +77,6 @@ class OneWeekVerdictTest {
                 new NextWorkout.Gap(SportType.RUNNING, new BigDecimal("7.0"), null),
                 new NextWorkout.Gap(SportType.STRENGTH, null, 1)), true);
 
-        assertThat(owing.hasSomethingLeft()).isTrue();
         assertThat(owing.isWeekMet()).isFalse();
         assertThat(owing.gaps().get(0).isDistance()).isTrue();
         assertThat(owing.gaps().get(1).sessionsLeft()).isEqualTo(1);
@@ -122,8 +119,7 @@ class OneWeekVerdictTest {
                 .as("ne' la frase")
                 .doesNotContain("week.verdict.left")
                 .as("ne' le sue parti")
-                .doesNotContain("week-left-gap")
-                .doesNotContain("hasSomethingLeft");
+                .doesNotContain("week-left-gap");
         // Al suo posto la cosa che le sette colonne non possono dire: quanto manca alla prossima
         // data segnata, perche' una gara puo' essere fra cinque mesi - "elimina il commento sotto al
         // calendario e sostituiscilo col reminder del prossimo evento salvato". Nel primo taglio del

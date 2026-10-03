@@ -230,7 +230,7 @@ Le procedure sono skill in `.claude/skills/`: si caricano quando servono, o con 
 | Skill | A cosa serve |
 |---|---|
 | `rilascio` | dalla suite verde al deploy `SUCCESS` su Railway |
-| `controllo-ui` | guardare un'interfaccia: la larghezza giusta, i due temi, un dito vero |
+| `controllo-ui` | guardare un'interfaccia: la larghezza giusta, le tavolozze, un dito vero |
 | `scan` | lo scan di produzione, per il giro 2 e i successivi |
 | `scan-voce` | una voce dello scan che cambia stato, e il memo che la segue |
 

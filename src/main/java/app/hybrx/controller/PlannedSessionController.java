@@ -240,7 +240,6 @@ public class PlannedSessionController {
         model.addAttribute("planned", outside);
         model.addAttribute("plannedTotal", everyOutside.size());
         model.addAttribute("plannedPage", shownPage);
-        model.addAttribute("plannedLastPage", lastPage);
         // Le due frecce dell'elenco portano la settimana e il mese che si guardano (sfogliare l'elenco non
         // deve riportare a oggi) e l'ancora, cosi' lo schermo resta sull'elenco.
         model.addAttribute("plannedBack", shownPage > 0

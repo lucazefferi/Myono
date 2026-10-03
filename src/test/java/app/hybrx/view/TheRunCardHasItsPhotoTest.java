@@ -171,8 +171,7 @@ class TheRunCardHasItsPhotoTest {
         String summary = css.substring(rule, css.indexOf('}', rule));
         assertThat(summary).contains("top: 26.5px;").contains("align-items: center;").contains("padding: 0 17px 0 0;")
                 .doesNotContain("bottom:");
-        assertThat(css).as("le carte delle schede e «+ un'altra» a 17 anche loro")
-                .contains(".card-fold-bare > summary {\n  position: absolute;\n  top: 14px;\n  right: 17px;")
+        assertThat(css).as("«+ un'altra» a 17 anche lei")
                 .contains("margin-right: 84px; padding: 0 17px 0 0; }");
     }
 }

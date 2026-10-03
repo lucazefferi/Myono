@@ -43,6 +43,10 @@ class ThePaletteChosenBeforeSigningUpIsKeptTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setCookies(new jakarta.servlet.http.Cookie(LookCookie.NAME, "dark.chrome"));
         assertThat(advice.currentAccent(request)).isEqualTo("chrome");
+        // Un cookie di prima del 29/09 può portare ancora la metà «light» (dura un anno): il tema chiaro non c'è più
+        // (03/10), e la tavolozza resta.
+        request.setCookies(new jakarta.servlet.http.Cookie(LookCookie.NAME, "light.chrome"));
+        assertThat(advice.currentAccent(request)).isEqualTo("chrome");
 
         String form = LayoutPages.main(new AuthPages().registerWearing("chrome"));
         assertThat(OnboardingPages.field(form, "preferredAccent-chrome")).contains("checked");
@@ -55,9 +59,6 @@ class ThePaletteChosenBeforeSigningUpIsKeptTest {
         for (Accent accent : Accent.values()) {
             UserAccount account = new UserAccount(UUID.randomUUID(), "a@example.com", "hash", "Nora", Instant.now());
             account.setPreferredAccent(accent);
-            // Un tema salvato a parte, come quello di un account di prima: non si legge, vale quello della tavolozza.
-            account.setPreferredTheme(accent.theme() == app.hybrx.model.Theme.DARK
-                    ? app.hybrx.model.Theme.LIGHT : app.hybrx.model.Theme.DARK);
             assertThat(AthleteProfile.from(account).preferredTheme()).as(accent.id()).isEqualTo(accent.theme());
         }
     }

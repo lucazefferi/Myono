@@ -11,12 +11,8 @@
   del proprio foglio: una vetrina che non somiglia al prodotto racconta un prodotto che non esiste.
   landing.css aggiunge solo l'impaginazione da pagina larga, che nell'app non serve.
 
-  L'attributo data-theme resta "dark" e non lo scrive il server: qui il chiaro è una casella di
-  spunta letta con :has(), e se il server scrivesse anche l'attributo la casella non avrebbe più un
-  modo per tornare indietro. Quello che il server fa è deciderne lo stato iniziale - spuntata se
-  questo browser ricorda il chiaro - così chi esce dall'applicazione con il tema chiaro atterra qui
-  in chiaro, e può comunque cambiare idea in un tocco. Chi arriva per la prima volta vede il nero
-  con il rosa, che è il marchio.
+  L'attributo data-theme resta "dark" e non lo scrive il server. Chi arriva per la prima volta vede
+  il nero con il rosa, che è il marchio.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       data-theme="dark"
@@ -53,7 +49,7 @@
     <!--/* Cio' che rende il sito installabile. Sta anche qui e non solo nel guscio
          dell'applicazione perche' questa e' la pagina da cui si installa: senza il manifest in
          questa <head> Chrome, su questo indirizzo, offre solo "Crea scorciatoia". */-->
-    <th:block th:replace="~{fragments/app-install :: appHead(${theme})}"></th:block>
+    <th:block th:replace="~{fragments/app-install :: appHead}"></th:block>
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="stylesheet" th:href="@{/css/landing.css}">
 </head>
@@ -118,13 +114,6 @@
           fianco, come succede quando entri". Quindi qui c'e' la stessa pastiglia - chiusa mostra il
           colore in uso, aperta lascia cadere sotto di se' la fila - e riusa .appearance dell'app
           invece di rifarla, cosi' la vetrina e il prodotto non possono divergere di un pixel.
-
-          E c'e' anche la luna: "il bottone deve essere uguale a quello che c'e' quando fai login".
-          Uguale vuol dire che funziona, non che ci somiglia - quindi il chiaro sulla vetrina esiste
-          per davvero, come casella di spunta letta da :has(), e dura quanto la pagina esattamente
-          come il colore. Non si salva da nessuna parte perche' qui non c'e' ancora un profilo su cui
-          scriverlo; dal primo accesso in poi lo stesso comando e' quello dell'applicazione, e li' la
-          scelta resta.
 
           Non si salva da nessuna parte e al ricaricamento torna rosa: qui non c'e' un account su cui
           scriverlo. Serve a due cose - far vedere che l'applicazione il colore lo lascia scegliere,

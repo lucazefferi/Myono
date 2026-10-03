@@ -37,7 +37,7 @@ class TheHeroFillsTheRoomWithoutStepsTest {
         model.put("today", TODAY);
         var gym = new DashboardSummary.DisciplineProgress(SportType.STRENGTH,
                 DashboardSummary.DisciplineProgress.Unit.SESSIONS, 1, 3);
-        model.put("summary", new DashboardSummary(0, 1.0, List.of(), null,
+        model.put("summary", new DashboardSummary(0, 1.0, List.of(),
                 List.of(Mockito.mock(ActivitySummary.class)), List.of(),
                 new DashboardSummary.PlannedWeek(List.of(gym))));
         model.put("energy", new DailyEnergy(232, false, true, 353));

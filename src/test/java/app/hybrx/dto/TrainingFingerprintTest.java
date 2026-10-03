@@ -38,7 +38,7 @@ class TrainingFingerprintTest {
     /** Everything but the workouts is held constant: they are the only thing under test here. */
     private static DashboardSummary summaryOf(List<ActivitySummary> recent) {
         return new DashboardSummary(80, 1.1, List.of(),
-                new DashboardSummary.VolumeBasis(12, true), recent, List.of(),
+                recent, List.of(),
                 DashboardSummary.PlannedWeek.none());
     }
 

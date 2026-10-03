@@ -182,7 +182,7 @@ class TheMealLogIsInTheMonitorTest {
     /**
      * La grafica, chiesta alla cascata sulla catena vera: il {@code +} disegnato come la casa lo disegna, la riga
      * alta 44; la macchina fotografica e l'invio con la regola comune dei bottoni (metallo bombato, fianco da quattro),
-     * l'invio pieno nell'accento; nei due temi, con e senza script.
+     * l'invio pieno nell'accento; con e senza script.
      */
     @Test
     @DisplayName("la grafica: il + della casa in una riga da 44, la macchina fotografica e l'invio bottoni della casa")
@@ -195,7 +195,6 @@ class TheMealLogIsInTheMonitorTest {
         List<Cascade.El> camera = with(row, "label.meal-photo");
         List<Cascade.El> send = with(row, "button.meal-send");
         Cascade dark = Cascade.app();
-        Cascade light = ButtonDominoStyleTest.light();
         for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
             assertThat(Cascade.px(dark.winner(summary, "min-height", where))).as("la riga da 44").isGreaterThanOrEqualTo(44);
             assertThat(Cascade.px(dark.winner(plus, "font-size", where))).as("il glifo non si vede").isZero();
@@ -208,12 +207,9 @@ class TheMealLogIsInTheMonitorTest {
                 assertThat(Cascade.px(dark.winner(button, "width", where))).as("%s", button).isEqualTo(44);
                 assertThat(Cascade.px(dark.winner(button, "height", where))).as("%s", button).isEqualTo(44);
                 assertThat(dark.winner(button, "flex-shrink", where).value()).as("%s non cede", button).isEqualTo("0");
-                for (Cascade sheet : List.of(dark, light)) {
-                    List<Cascade.El> chain = sheet == light ? ButtonDominoStyleTest.inLight(button) : button;
-                    assertThat(sheet.winner(chain, "background", where).value()).as("%s", button).isEqualTo("var(--button-face)");
-                    assertThat(sheet.winner(chain, "box-shadow", where).value()).as("%s", button).contains("var(--button-edge)")
-                            .contains("var(--button-bevel)");
-                }
+                assertThat(dark.winner(button, "background", where).value()).as("%s", button).isEqualTo("var(--button-face)");
+                assertThat(dark.winner(button, "box-shadow", where).value()).as("%s", button).contains("var(--button-edge)")
+                        .contains("var(--button-bevel)");
             }
             assertThat(dark.winner(send, "--solid", where).value()).as("l'invio pieno nell'accento").isEqualTo("var(--accent)");
         }

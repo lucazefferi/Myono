@@ -9,8 +9,6 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.UUID;
 
-import app.hybrx.dto.AthleteProfile;
-
 /**
  * An {@link AthleteClock} for tests that are not about time zones.
  *
@@ -36,7 +34,6 @@ final class TestClocks {
         when(clock.startOfToday(any(UUID.class))).thenReturn(midnight);
         when(clock.allowanceWindowStart(any(UUID.class))).thenReturn(midnight);
         when(clock.activeWindowStart(any(UUID.class))).thenReturn(midnight);
-        when(clock.startOfToday(any(AthleteProfile.class))).thenReturn(midnight);
         when(clock.today(any(UUID.class))).thenReturn(LocalDate.now(ZoneOffset.UTC));
         when(clock.zoneOf(any(UUID.class))).thenReturn(ZoneOffset.UTC);
         return clock;

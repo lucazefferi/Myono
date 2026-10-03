@@ -40,7 +40,7 @@ public final class LookCookie {
 
     private LookCookie() {}
 
-    /** Theme and accent, or empty when the browser has none or sends something that is not ours. */
+    /** Theme and accent, or empty when the browser has none or its palette is not one of ours. */
     public static Optional<Look> read(HttpServletRequest request) {
         if (request.getCookies() == null) {
             return Optional.empty();
@@ -53,11 +53,10 @@ public final class LookCookie {
             if (halves.length != 2) {
                 return Optional.empty();
             }
-            Theme theme = Theme.fromId(halves[0]).orElse(null);
             Accent accent = Accent.fromId(halves[1]).orElse(null);
             // The theme half is still written (the cookie is a year long and the old ones have it) but no longer read: the
-            // ground belongs to the palette.
-            return theme == null || accent == null
+            // ground belongs to the palette, and a cookie from before 29/09 may still say «light», which is gone (03/10).
+            return accent == null
                     ? Optional.empty()
                     : Optional.of(new Look(accent.theme(), accent));
         }

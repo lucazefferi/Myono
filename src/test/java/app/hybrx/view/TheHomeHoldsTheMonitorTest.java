@@ -91,23 +91,21 @@ class TheHomeHoldsTheMonitorTest {
     }
 
     @Test
-    @DisplayName("le barre sono quattro tessere in due colonne, con il fianco da due e il filo di luce, nei due temi")
+    @DisplayName("le barre sono quattro tessere in due colonne, con il fianco da due e il filo di luce")
     void theBarsAreTiles() throws IOException {
         List<Cascade.El> stack = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
                 "section.nutrition-today");
         List<Cascade.El> list = chain(stack, "ul.macro-list");
         List<Cascade.El> tile = chain(list, "li.macro.macro-carbs");
-        for (boolean chiaro : new boolean[] {false, true}) {
-            Cascade sheet = chiaro ? ButtonDominoStyleTest.light() : Cascade.app();
-            assertThat(sheet.winner(chiaro ? ButtonDominoStyleTest.inLight(list) : list, "display",
-                    Cascade.Context.PHONE).value()).isEqualTo("grid");
-            assertThat(sheet.winner(chiaro ? ButtonDominoStyleTest.inLight(list) : list, "grid-template-columns",
-                    Cascade.Context.PHONE).value()).contains("repeat(2");
-            assertThat(sheet.winner(chiaro ? ButtonDominoStyleTest.inLight(tile) : tile, "box-shadow",
-                    Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
-                    .as("il fianco da due e il filo di luce, chiaro=%s", chiaro)
-                    .startsWith("var(--edge-lit), var(--lift-edge),");
-        }
+        Cascade sheet = Cascade.app();
+        assertThat(sheet.winner(list, "display",
+                Cascade.Context.PHONE).value()).isEqualTo("grid");
+        assertThat(sheet.winner(list, "grid-template-columns",
+                Cascade.Context.PHONE).value()).contains("repeat(2");
+        assertThat(sheet.winner(tile, "box-shadow",
+                Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
+                .as("il fianco da due e il filo di luce")
+                .startsWith("var(--edge-lit), var(--lift-edge),");
     }
 
     /**
