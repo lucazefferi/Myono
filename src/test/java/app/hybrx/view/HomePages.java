@@ -71,7 +71,7 @@ final class HomePages {
 
     HomePages() {
         LocalDate saturday = BodyPages.NOW.today();
-        when(dashboard.summaryFor(BodyPages.ATHLETE)).thenReturn(new DashboardSummary(0, null, List.of(), null,
+        when(dashboard.summaryFor(BodyPages.ATHLETE)).thenReturn(new DashboardSummary(0, null, List.of(),
                 List.of(), List.of(), DashboardSummary.PlannedWeek.none()));
         when(dailyEnergy.today(any(), any(), anyBoolean())).thenReturn(new DailyEnergy(0, false, false));
         NextWorkoutService nextWorkout = mock(NextWorkoutService.class);

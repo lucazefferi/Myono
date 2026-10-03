@@ -146,7 +146,7 @@ class WalkColourTest {
 
     /** Only the seven-day chart is populated: nothing else on the summary is under test here. */
     private static DashboardSummary summaryOf(DashboardSummary.DayPoint... days) {
-        return new DashboardSummary(0, null, java.util.List.of(), null, java.util.List.of(),
+        return new DashboardSummary(0, null, java.util.List.of(), java.util.List.of(),
                 java.util.List.of(days), null);
     }
 

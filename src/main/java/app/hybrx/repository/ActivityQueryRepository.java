@@ -318,7 +318,8 @@ public class ActivityQueryRepository {
     /**
      * The same weeks, split by discipline: one row per week per sport asked for.
      *
-     * <p>What the card needs to draw a bar per discipline side by side. The grid is built first -
+     * <p>What the weekly chart drew a bar per discipline from; since 03/10 the legend reads only the sport
+     * of each row (the chart left the home on 28/09, and its figures with it). The grid is built first -
      * every week crossed with every sport - and the training joined onto it, so a discipline the
      * athlete did nothing in that week is a row of zeros rather than a gap. Same reason the weekly
      * series is generated: a missing row and a zero look identical in a list and completely

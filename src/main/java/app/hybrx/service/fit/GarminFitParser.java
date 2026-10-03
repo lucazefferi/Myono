@@ -101,7 +101,7 @@ public class GarminFitParser implements FitParser {
         return (int) Math.max(1, Math.min(Integer.MAX_VALUE, affordable));
     }
 
-    /** The cap actually applied, for the log line and the tests. */
+    /** The cap actually applied, for the tests (the log line reads the field). */
     int effectiveMaxSamples() {
         return maxSamples;
     }

@@ -26406,3 +26406,22 @@ controllare che V125 sia in produzione prima del deploy.
 colonne scritte e mai lette di S-139 - i totali di `diet_plans`, i token di `chat_messages`,
 `macro_cycles.target_time_seconds`, `users.intake_updated_at` - e `athlete_records.note` restano: sono decisioni di
 Luca, aperte dal 24/09, e cancellano dati che non si riprendono.
+
+**La seconda fase del volume (S-259).** Senza il grafico restavano i numeri che servivano solo alle sue altezze, e
+la sottrazione ha retto da pulito: `DashboardSummary.VolumeBasis` (il metro «82%» del grafico, con la mediana delle
+settimane) e il componente `volumeBasis` del riepilogo, `DashboardService.volumeBasis` (che rileggeva le discipline
+già lette), la scala con il bersaglio, `percentOfTarget`, e i componenti `percentOfMax`/`percentOfBasis` di
+`WeeklyVolumePoint` e `measuredByDistance`/`distanceKm`/`sessions`/`percentOfTarget`/`percentOfMax` di `DisciplineBar`,
+con `heightClass`, `hasEffort` e `hasTarget`. Il coach legge delle settimane l'etichetta, i chilometri e le sedute, e
+restano; la legenda legge di `DisciplineBar` lo sport e il colore, e restano. Cinque prove misuravano solo
+quell'aritmetica e sono uscite con lei (`DisciplineBarsTest`: l'altezza in classi, la percentuale senza obiettivo, i
+chilometri contro le sedute, la scala comune; `DashboardSummaryTest`: le altezze delle settimane); le altre hanno
+perso un argomento nel costruttore. Il riepilogo ha la stessa cache e una lettura in meno quando la cache è vuota.
+
+*Non fatto, e perché*: la query `weeklyVolumesBySport` resta. La legenda ne usa solo lo sport di ogni riga, e la
+griglia della query mette ogni disciplina in ogni settimana: si potrebbe sostituire con l'elenco delle discipline
+dichiarate, ordinato come lo ordina lei, ma è una riscrittura e non una potatura. Restano anche i suoi conteggi (metri,
+sedute, giorni: `TwoWalksOnADayAreOneDayOfTheTargetIT` prova ancora il conto dei giorni, che nessuno legge più), e
+`DashboardBox.VOLUME` con la frase del prompt dei pareri che descrive al modello «the weekly volume chart, one
+Monday-to-Sunday week per bar» (`DashboardCommentService`): il riquadro non c'è più, ma il valore è salvato in
+colonna e la frase è nel prompt, la cui impronta riscrive tutti i pareri. Sono nel rapporto del lotto, da decidere.

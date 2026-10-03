@@ -71,7 +71,7 @@ class TheCounterSaysWhatIsStillPlannedTest {
         ActivitySummary monday = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-09-21T17:00:00Z"),
                 SportType.RUNNING.name(), null, 3_000, 10_000.0, 300.0, 150, null, null, null, null, null,
                 "FIT_UPLOAD", null, null);
-        return new DashboardSummary(300, 1.07, List.of(), new DashboardSummary.VolumeBasis(40, false),
+        return new DashboardSummary(300, 1.07, List.of(),
                 List.of(monday), List.of(), new DashboardSummary.PlannedWeek(List.of(
                         new DisciplineProgress(SportType.RUNNING, DisciplineProgress.Unit.SESSIONS, 1, 3))));
     }

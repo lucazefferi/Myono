@@ -2130,14 +2130,13 @@ input[type="file"] {
 /*
   ---------- the last seven days ----------
 
-  Columns, and deliberately the same family as the weekly chart directly below it: the week by day,
-  then the month by week, one above the other. Davide asked for exactly that, and it is also the
-  cheaper reading - the eye learns one shape and applies it twice.
+  Columns: the week by day. (Davide asked for them in the same family as the weekly chart below, the
+  month by week; that chart left the home on 28/09.)
 
   Sixty pixels a column is what a phone gives, which is enough for the bar, the weekday, the date and
-  one figure a line. Not enough for the sport's name, so the figure takes that discipline's colour -
-  the same colour it has in the chart underneath, where the legend names it. A title attribute carries
-  the name for a pointer, and the legend carries it for everybody else.
+  one figure a line. Not enough for the sport's name, so the figure takes that discipline's colour,
+  which the legend underneath names. A title attribute carries the name for a pointer, and the legend
+  carries it for everybody else.
 
   Heights come from line-N and not bar-N: the bar-N classes set a width as well, so a 50% day would
   come out half as wide as its neighbours. That is what the line-N classes exist for.
