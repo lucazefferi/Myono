@@ -247,5 +247,6 @@ in percentuale la curva va oltre di un decimo della corsa, e un foglio alto 580 
 Dal 02/10 ci sono tutti e quattro i gruppi (2026-10-02 (13), (14), (15)). **Una figura che si anima quando la si
 guarda usa `data-when-seen`**, e se deve succedere una volta sola porta anche `data-seen-once` con una chiave: lo stato
 senza `is-visible` e' quello finito. **Una festa e' un segno, non un'animazione scritta nella pagina**
-(`fragments/fest :: mark`): una chiave per evento e un limite di freschezza, e app.js la fa una volta. Il disegno delle
-feste e' provvisorio, in CSS: le Lottie su misura aspettano i disegni.
+(`fragments/fest :: mark`): una chiave per evento e un limite di freschezza, e app.js la fa una volta. **Le feste sono in
+CSS, non in Lottie** (03/10): una libreria da 60 KB e un file per festa da far disegnare, contro poche regole che prendono
+da sole i colori della tavolozza. Una festa nuova si scrive con gli stessi pezzi.

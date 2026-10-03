@@ -390,6 +390,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 — La condizione fisica in cinque fasce: «Attenzione» non sta più sotto un 73
 - 2026-10-03 (2) — La gara della settimana ha la sua carta sulla home, dai sette giorni prima
 - 2026-10-03 (3) — Il parere del cibo sparisce appena si registra un pasto
+- 2026-10-03 (4) — Le feste restano in CSS: niente Lottie
 
 ### Mobile e integrazioni
 
@@ -26199,4 +26200,25 @@ l'ho verificata con l'avvio dell'app, che controlla le query, e sul database loc
 
 **Non fatto, di proposito**: un pasto corretto o cancellato non nasconde il parere, perché un pasto non ha l'ora
 della sua ultima modifica. Lo nasconde il prossimo pasto registrato.
+
+## 2026-10-03 (4) — Le feste restano in CSS: niente Lottie
+
+**La domanda.** Il 02/10 le feste erano state scelte «Lottie su misura» (2026-10-02 (5)), e il disegno in CSS del mock
+era andato in produzione come provvisorio, in attesa dei disegni (2026-10-02 (15)). Restava da decidere chi li
+disegnava. Luca, il 03/10: *«Le feste scegli tu metodo migliore e più leggero»*.
+
+**La scelta: restano in CSS**, quelle che ci sono:
+- **più leggere**: nessuna libreria. Lottie vuole il suo lettore (circa 60 KB compressi, da caricare nelle pagine con una
+  festa) e un file JSON per ogni festa, mentre il CSS sono poche regole già nel foglio di stile;
+- **la tavolozza la prendono da sole**: anello, coriandoli e disco usano `--accent` e `--accent-2`. Una Lottie va
+  ricolorata a mano o con uno script, per ognuno dei cinque colori;
+- **nessuno da cercare**: le Lottie su misura vanno disegnate, e non c'è chi le disegna;
+- **le regole del movimento valgono già**: solo `transform` e `opacity`, le durate e le curve del sistema, spente con
+  «riduci movimento». Una Lottie anima in un canvas o in un SVG suo, che sul telefono costa di più e va misurato a parte.
+
+Il codice non cambia: cambiano i commenti che le dicevano provvisorie (`app.js`, `app.css`) e la regola in
+`src/main/resources/static/CLAUDE.md`.
+
+**Non fatto**: un'icona diversa per ogni festa dentro il disco (manubrio, corona, calendario, bandiera). Oggi le
+distingue solo la frase; è un ritocco piccolo, da decidere.
 

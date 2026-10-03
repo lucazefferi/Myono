@@ -6297,8 +6297,8 @@ window.hybrxPagina = (function () {
  * (data-fest-since + data-fest-within) si segna senza festa. Una festa per pagina, anche se i segni sono due.
  *
  * Il disegno e' in CSS, quello del mock: un anello che si allarga, il disco dell'accento con la frase, e coriandoli nei
- * due colori della tavolozza. Le feste vere saranno animazioni Lottie su misura (2026-10-02 (5)), e aspettano i disegni:
- * quando arrivano cambia solo `disegna`. Con «riduci movimento» niente festa, ma l'evento si segna lo stesso.
+ * due colori della tavolozza. Resta in CSS: Lottie, la strada dei mock, e' stata lasciata il 03/10 (Luca: «scegli tu il metodo
+ * migliore e piu' leggero»; docs/DECISIONI.md 2026-10-03 (4)). Con «riduci movimento» niente festa, ma l'evento si segna lo stesso.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";

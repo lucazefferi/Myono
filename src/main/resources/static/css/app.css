@@ -3202,8 +3202,8 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 }
 /* LE FESTE (Luca, 02/10, il quinto gruppo dei mock): sopra a tutto e senza prendere il dito, un anello dell'accento che si
    allarga, coriandoli nei due colori della tavolozza, e al centro il disco pieno con la frase, che arriva con lo scatto e se
-   ne va. Le crea app.js («Le feste») e le toglie dopo 1,9 secondi. Solo transform e opacity. Disegno provvisorio: le feste
-   vere saranno Lottie su misura. */
+   ne va. Le crea app.js («Le feste») e le toglie dopo 1,9 secondi. Solo transform e opacity. In CSS e non in Lottie, scelto il
+   03/10: niente libreria e niente file da disegnare, e la tavolozza la prende da sola. */
 .fest-overlay {
   position: fixed;
   inset: 0;
