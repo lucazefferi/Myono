@@ -2386,9 +2386,10 @@ solo blocco verso una gara aperto. Restano le parti che sono regole di allenamen
   collega al primo o lo sostituisce.
 - **Il passo dell'onboarding** («Vuoi partire con un piano?», facoltativo, ultimo passo): sta con l'onboarding, §29.
 
-**I piani «Migliorare»: i parametri proposti da Claude (03/10), da confermare con Davide.** Luca: *«valuta te i parametri
-migliori»*. Sono una proposta: le regole di allenamento le decide Davide, e nel codice entrano dopo il suo sì. In Java,
-come `Periodisation`: il calendario lo scrive il server, il coach lo racconta.
+**I piani «Migliorare»: i parametri proposti da Claude e approvati da Luca (03/10).** Luca: *«valuta te i parametri
+migliori»*, e poi *«i parametri vanno bene»*. Valgono per i due scopi «Migliorare» (in una disciplina, in uno sport), non
+per gli altri: quelli sono sotto, ancora una proposta. In Java, come `Periodisation`: il calendario lo scrive il server,
+il coach lo racconta. Il generatore non è ancora scritto.
 1. **Blocchi: 3 settimane di carico + 1 di scarico** (3+1). 2+1 per chi ha meno di sei mesi di allenamento continuo o
    meno di tre sedute a settimana nella disciplina. Lo scarico toglie il 30-40% del volume e tiene l'intensità. Contati
    dalla fine, come le gare: l'ultima settimana del piano è scarico più test.
@@ -2420,6 +2421,25 @@ come `Periodisation`: il calendario lo scrive il server, il coach lo racconta.
    di corsa o a circuito), **10-15' di prevenzione** dentro a ognuna; **niente di duro il giorno prima della partita**:
    per saperlo il piano chiede in che giorni si gioca. Lo sport scritto dall'atleta si associa alla famiglia con un elenco
    chiuso in Java; quello che non si riconosce va a «resistenza» e il coach lo dice.
+
+**Gli altri scopi: la proposta di Claude (03/10), da confermare.** Luca ha chiesto se i parametri valgono per tutti i
+piani: no. Cosa cambia per ciascuno:
+- **Gara**: resta `Periodisation` (base, costruzione, picco, scarico, contati dal giorno della gara). Dei parametri sopra
+  prende solo il tetto comune: mai oltre +10% di volume in una settimana.
+- **Allenamento generico**: gli stessi blocchi 3+1 e gli stessi tetti, ma la crescita è divisa su tutte le discipline della
+  settimana tipo (al più +5% a settimana ciascuna), una seduta di qualità solo nelle discipline con tre o più sedute, e
+  nessun test (non c'è una disciplina sola da misurare).
+- **Ripresa dopo una pausa**: il piano chiede da quanto ci si è fermati e parte sotto la settimana tipo - 2-4 settimane di
+  pausa al 70%, 1-3 mesi al 50%, oltre al 30-40%. Blocchi 2+1, +10% a settimana fino a tornare alla settimana tipo, nessuna
+  qualità nelle prime due settimane e poi una, morbida (progressivo o medio). Un test solo, alla fine.
+- **Rientro da un infortunio**: si apre collegato a un infortunio dello storico, e chiede se un medico o un fisioterapista
+  ha dato il via (Hybrx non lo sostituisce, e lo dice). Parte al 30-50%, blocchi 2+1, e **avanza solo se il dolore resta
+  al più 3 su 10 durante e il giorno dopo**: altrimenti la settimana si ripete. Corsa in cammino e corsa (da 1' e 1' fino a
+  30' di fila); due sedute a settimana di rinforzo della zona; nessuna qualità finché non si regge il volume pieno per due
+  settimane senza dolore. Nessun test all'inizio. Questo è il più delicato, e serve il sì esplicito di Davide.
+- **Più scopi insieme**: comanda il più prudente - rientro, poi ripresa, poi gara, poi migliorare, poi generico. Gara più
+  migliorare: la struttura è della gara, le sedute di qualità vanno sulla disciplina scelta. Rientro più altro: le regole
+  del rientro finché il volume non torna pieno, poi quelle dell'altro scopo.
 
 **Se non si fa.** Un piano di rientro o di miglioramento ha la sua pagina, le sue date e la sua durata, ma le sue settimane
 le propone il modello una alla volta e a richiesta, invece di essere scritte in anticipo; e due gare lontane fra loro si
@@ -2477,7 +2497,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
-| **§28** | Piani di allenamento, fase 2 | il contenuto dei piani senza gara · cosa fa una tappa · due blocchi separati e smistati (il passo dell'onboarding è nella §29) | Davide (le regole) | in lista (03/10) |
+| **§28** | Piani di allenamento, fase 2 | il contenuto dei piani senza gara (i parametri «Migliorare» approvati da Luca il 03/10, gli altri proposti) · cosa fa una tappa · due blocchi separati e smistati (il passo dell'onboarding è nella §29) | Davide (le regole); Luca (quando il generatore) | in lista (03/10) |
 | **§29** | L'onboarding | «La tua settimana tipo», «Che atleta sei» a più scelte, il passo in due caselle, il passo «Vuoi partire con un piano?». Lavoro a metà sul ramo `claude/sistemare-onboarding`, con una V128 da rinumerare | il via di Luca sul mock | in lista (03/10) |
 | **§18** | La documentazione funzionale e tecnica, a 360 gradi | flussi, modello e finestre di contesto, conservazione, sicurezza, costi, GDPR; con esempi facili, aggiornata a ogni commit | il resto a posto | in lista (25/09) |
 | **§19** | Il contesto del coach: ritratto dell'atleta e prova di qualità | un ritratto compresso riscritto a settimana (passo 4); trenta situazioni vere sul modello prima di ogni cambio del prompt (passo 5) | una settimana di numeri della cache (V117) | in lista (25/09) |
