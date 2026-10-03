@@ -27240,7 +27240,8 @@ nuovo?»*. Li aveva mandati il 29/09, ma in una sessione che girava su un'altra 
 **Rifatte con la skill `foto-carta`**, nomi nuovi per la cache, e i file vecchi (`*-carta.webp`) tolti:
 - **nuoto**: tre foto a rotazione (`nuoto-vasca`, `nuoto-corsia`, `nuoto-onda`);
 - **camminata**: il tapis roulant (`camminata-tapis`);
-- **Hyrox**: la palla al muro, la prima delle tre (`hyrox-muro`). La palla resta in alto e l'uomo si vede intero;
+- **Hyrox**: la palla al muro, la prima (`hyrox-muro`), con la palla in alto e l'uomo intero; e una quarta, arrivata
+  dopo, il traino della slitta con la corda (`hyrox-slitta`);
 - **CrossFit**: tre foto, lo squat (`crossfit-squat`), il front squat nuovo (`crossfit-front`) e il bilanciere sopra la
   testa, arrivato subito dopo (`crossfit-slancio`). Inquadrato con i dischi dentro: con la testa al 12% come le altre
   sarebbero rimasti fuori in alto;

@@ -16972,10 +16972,11 @@ label.error-page-menu {
 .week-plan[data-photo="trek"][data-variant="3"]::before { background-image: url('/img/home/trekking-sentiero.webp'); --foto-y: 8%; }
 .week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-carta.webp'); }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-muro.webp'); --foto-y: 8%; }
-/* Hyrox, tre foto come la corsa (Luca, 03/10): il vogatore e la palla. Dal 03/10 Hyrox e' una disciplina, e le sue
+/* Hyrox, quattro foto (Luca, 03/10): la palla al muro, il vogatore, la palla, la slitta. Dal 03/10 Hyrox e' una disciplina, e le sue
    sedute e gare le mostrano. */
 .week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo.webp'); --foto-y: 8%; }
 .week-plan[data-photo="hyrox"][data-variant="3"]::before { background-image: url('/img/home/hyrox-palla.webp'); --foto-y: 8%; }
+.week-plan[data-photo="hyrox"][data-variant="4"]::before { background-image: url('/img/home/hyrox-slitta.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-squat.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"][data-variant="2"]::before { background-image: url('/img/home/crossfit-front.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"][data-variant="3"]::before { background-image: url('/img/home/crossfit-slancio.webp'); --foto-y: 8%; }
