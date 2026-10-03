@@ -26356,3 +26356,18 @@ potatura. Le tre regole con `:root:not([data-theme="light"])` restano come sono:
 anche la loro specificità (0-3-0), e una delle tre la batte apposta un'altra regola più in giù. I commenti storici
 che raccontano perché una regola usa l'accento da leggere («con volt nel chiaro era bianco su bianco») restano:
 dicono da dove viene la regola, non che il chiaro c'è.
+
+**Il foglio di stile senza markup (S-261, S-262).** Sei gruppi di regole il cui markup se n'è andato con il
+ridisegno: `.card-fold-bare` (29/09), `.menu-group-inner` (27/09), `.load-block`/`.load-heading` (28/09, anche dal
+gruppo di `.explain > summary`), `.planned-when` e `.planned-plan` (26 e 30/09), e `.flag`, le bandiere della lingua,
+dal giro 1. Cercati anche come prefissi costruiti a runtime: nessuno. E tredici regole `[hidden]` per classe - otto in
+`app.css`, tre delle quali nate il 30/09, e cinque in `health-sync.css` - che `[hidden] { display: none !important; }`
+in cima ad `app.css` rendeva inutili, il contrario di quello che dice `src/main/resources/static/CLAUDE.md` (la frase lì ora dice che sono
+uscite). Tre prove le tenevano in vita: `SideMenuTest` e `TheRunCardHasItsPhotoTest` chiedevano due regole morte per
+nome, e l'asserzione è uscita con la regola; `TheRestStartsByItselfTest.hiddenBeatsTheDisplay` chiedeva
+`.rest-timer[hidden]` con un commento che diceva il contrario della regola della casa - **la garanzia è vera ed è
+spostata**: ora chiede la regola in cima al foglio, e diventa rossa se perde `!important`. E `.manual-field`, che
+aveva come sola regola il suo `[hidden]`, è fra i nomi senza regola per scelta di `TheHomeKeepsItsCheckUpDoorsTest`,
+con il perché: lo script lo trova da `data-manual-for`.
+
+*Non fatto, e perché*: `.lp-legal__todo` resta (S-139: è tenuta apposta, `PrivacyNoticeTest` la chiede).

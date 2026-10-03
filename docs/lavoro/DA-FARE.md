@@ -1740,12 +1740,9 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
   trovano tutte e due da scrivere. Serve un lucchetto sulla riga del riquadro, o una scrittura «prenotata». *Se
   non si fa:* due schede aperte nello stesso secondo pagano due completamenti; il tetto del riquadro ferma alla
   sesta.
-- **Sei regole `[hidden]` per classe sono codice morto** (dopo le verifiche): `.plan-series-empty`,
-  `.menu-avatar-photo`, `.rest-timer`, `.manual-field`, `.plan-create-wizard-ready .plan-create-step`,
-  `.story-empty` in `app.css`. Vince già `[hidden] { display: none !important }` in cima al foglio. Erano otto:
-  `.chat-jump` e `.checkin-doms-areas` le ha tolte il taglio 7, che toccava le loro pagine. Fuori dal taglio: da
-  togliere in un giro di potatura, a compilazione pulita. *Se non si fa:* sei regole che non fanno niente, e chi
-  le legge crede che servano.
+- ~~**Sei regole `[hidden]` per classe sono codice morto**~~ — **fatto il 03/10** (giro 10 dello scan, S-262): le
+  cinque rimaste (`.menu-avatar-photo` era uscita con il suo markup), tre nuove del 30/09 e cinque di
+  `health-sync.css`, tredici in tutto, `docs/DECISIONI.md` 2026-10-03 (6).
 - **«Oggi mangi» scende sotto il monitor** (dopo le verifiche; Davide, R14, lo voleva sopra la scheda, e sopra la
   scheda sta): per chi ha una scheda è circa 1800 punti più giù di prima, dopo il cibo di oggi. *Se non si fa:*
   chi apre la pagina per sapere cosa mangia adesso scorre fino al piano.

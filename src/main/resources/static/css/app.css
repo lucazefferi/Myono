@@ -2127,32 +2127,6 @@ input[type="file"] {
    margin-left: auto qui dentro la riaprirebbe da un lato all'altro della carta. */
 .card-fold-count { order: -1; color: var(--mut); }
 
-/* ---------- il segno della piega sta sulla riga del titolo ----------
-
-   La piega avvolge il CORPO della carta e non il titolo - il titolo resta fuori, cosi' una carta
-   chiusa dice comunque che cos'e' e il suo "?" continua a spiegarlo. Il comando quindi nasceva
-   sulla riga sotto, e con l'etichetta tolta restava una freccia sola in mezzo a una fascia vuota:
-   "togli la scritta espandi e allinea il simbolo al titolo".
-
-   Portarla sulla riga del titolo vorrebbe dire metterla dentro all'intestazione, che pero' e' gia'
-   una piega sua (il "?"): due <details> annidati con due comandi diversi nello stesso punto. Quindi
-   resta dov'e' nel documento - dove un lettore di schermo la trova insieme a cio' che apre - e il
-   foglio la porta in alto a destra della carta, che e' dove la riga del titolo finisce.
-
-   L'altezza minima di 44 pixel resta: e' il bersaglio del dito, e da qui in poi e' anche l'unica
-   cosa che tiene la freccia lontana dal bordo. */
-/* Solo le pieghe NUDE, cioe' quelle il cui summary contiene il solo segno: "Importa una scheda" e
-   le discipline sono pieghe anche loro, ma il titolo ce l'hanno dentro, e spostarle in alto a
-   destra della carta le staccherebbe dal corpo che aprono - e infatti, provato, finivano a
-   cavallo della carta sopra. */
-.card:has(> .card-fold-bare) { position: relative; }
-.card-fold-bare > summary {
-  position: absolute;
-  top: 14px;
-  right: 17px;
-  z-index: 2;
-}
-
 /*
   ---------- the last seven days ----------
 
@@ -2886,7 +2860,6 @@ textarea.plan-exercise-title:focus {
   background: color-mix(in srgb, var(--surface-2) 32%, transparent);
   text-align: center;
 }
-.plan-series-empty[hidden] { display: none; }
 .plan-series-empty-title {
   justify-self: start;
   font-family: var(--cond);
@@ -4140,7 +4113,6 @@ label.session-keep {
   Non fallisce niente e non si vede in un diff, perche' CSS valido resta - e' solo un altro CSS.
 */
 .card .explain > summary,
-.load-block .explain > summary,
 .page-top .explain > summary {
   display: flex;
   align-items: center;
@@ -5873,8 +5845,6 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   It reuses .appearance-panel for the dropdown. One definition of "a small panel hanging off a control
   in the top bar", so the two cannot drift apart by a pixel.
 */
-/* A thin outline, because the white band of either flag would otherwise bleed into a light page. */
-.flag { display: block; border: 1px solid var(--line); border-radius: 2px; }
 .appearance > summary {
   display: flex;
   align-items: center;
@@ -7437,9 +7407,8 @@ body { overflow-x: clip; }
   text-align: left;
   pointer-events: none;
 }
-.fumetto[hidden] { display: none; }
 /* Sul viola pieno il nero fa 3,3 a 1, poco per un paragrafo: il fondo si schiarisce verso il bianco come le cifre viola (--accent-ink
-   nel tema scuro), resta viola, e il nero sale a circa 8 a 1. Scritto e non preso da --accent-ink, che nel tema chiaro si scurisce. */
+   nel tema scuro), resta viola, e il nero sale a circa 8 a 1. Scritto e non preso da --accent-ink, che nel tema chiaro si scuriva. */
 :root[data-accent="chrome"] .fumetto { background: color-mix(in srgb, var(--accent) 55%, white); }
 .explain.has-fumetto .explain-mark { border-color: var(--accent-line); color: var(--accent-text); }
 
@@ -7478,19 +7447,6 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
    far end. */
 .card-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .card-top > .status, .card-top > .microlbl, .card-top > .link-more { margin-left: auto; }
-
-/* ---------- «I tuoi numeri», right under the ring ---------- */
-/*
-  A section of its own since mock 01 (26/09), straight after the ring card: the tiles keep their
-  tile styling - each one is still a bordered box - and the wrapper adds no second border around
-  them, which would put a frame around the frames. The heading is a card heading's size, on the
-  left like every other.
-*/
-.load-block { margin-top: 18px; }
-.load-heading { width: 100%; }
-.load-heading h3, h3.load-heading { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.2px; }
-.load-block .tiles { margin-top: 10px; }
-.load-block .alert { text-align: left; }
 
 /*
   ---------- what is left of the day, in two numbers ----------
@@ -8826,12 +8782,6 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--accent-text);
 }
 
-/* Two tiles now, not four, so they share the row the way the four used to share
-   two. Full width for the percentage was tried and rejected: it pushed the
-   energy tile into a single 130px column beside it, where "bruciate in
-   allenamento" wraps onto two lines and the pair stops looking like a pair. */
-.load-block .tile-label { align-items: flex-start; }
-
 /*
   ---------- le frecce che spostano una scheda nella libreria ----------
 
@@ -8876,8 +8826,6 @@ input, select, textarea { color-scheme: inherit; }
 
 /* Il giorno di oggi non ha piu' un bordo di colore sulla carta «In programma» (Luca, 29/09: «togli i bordini vari
    colorati»): la dice l'occhiello, «In programma · oggi», e la colonna accesa nella striscia. */
-/* The day line. The weekday carries the weight; the date and the hour are its detail. */
-.planned-when { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 .planned-day {
   font-family: var(--cond);
   font-size: 15px;
@@ -8898,7 +8846,7 @@ input, select, textarea { color-scheme: inherit; }
 .planned-time { font-family: var(--cond); font-size: 13px; color: var(--mut2); }
 .planned-what { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
 .planned-sport { font-size: 15.5px; font-weight: 600; color: var(--ink); }
-.planned-figure, .planned-plan { font-family: var(--cond); font-size: 13px; color: var(--mut2); }
+.planned-figure { font-family: var(--cond); font-size: 13px; color: var(--mut2); }
 .planned-note { font-size: 13px; margin: 4px 0 0; }
 
 .planned-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -10418,7 +10366,6 @@ body.is-dragging-session * {
   background: var(--panel);
   box-shadow: var(--shadow-panel);
 }
-.rest-timer[hidden] { display: none; }
 
 /* L'anello e' il tempo che resta, e lo disegna un conic-gradient su una variabile che lo script
    riscrive: --rest-progress va da 1 a 0. Un secondo elemento interno fa il buco, perche' un anello
@@ -13019,7 +12966,6 @@ h3.session-exercise-name {
 .manual-entry-form input[type="text"],
 .manual-entry-form input[type="date"],
 .manual-entry-form input[type="number"] { width: 100%; margin-top: 4px; }
-.manual-field[hidden] { display: none; }
 /* Il promemoria che conta: una disciplina per volta. Riga laterale, come i messaggi del coach. */
 .manual-entry-note {
   margin: 14px 0 0;
@@ -13679,8 +13625,6 @@ h3.session-exercise-name {
     radial-gradient(circle at 50% 50%, var(--line) 3px, transparent 3.5px) no-repeat,
     linear-gradient(var(--line), var(--line)) 50% 0 / 2px 50% no-repeat;
 }
-/* Il ramo dentro il ramo: stesso filo, spostato quanto il suo rientro. */
-.menu-group-inner[open] > a::before { left: 19px; }
 /* E il pallino della pagina in cui si e': acceso, e da solo. E' il terzo dei tre segni che dicono
    "sei qui" - fondo, filo sul fianco, pallino - e l'unico che sta sull'albero, quindi e' anche
    quello che dice DOVE si e' dentro l'albero. */
@@ -13694,9 +13638,6 @@ h3.session-exercise-name {
     radial-gradient(circle at 50% 50%, var(--accent) 3.5px, transparent 4px) no-repeat,
     linear-gradient(var(--line), var(--line)) 50% 0 / 2px 50% no-repeat;
 }
-/* Il gruppo dentro il gruppo: rientrato di suo, e non dell'accento - dentro un ramo gia' aperto un
-   secondo colore acceso farebbe sembrare le sue due voci piu' importanti delle quattro accanto. */
-.menu-group-inner > a { padding-left: 34px; }
 
 /* Il comando che porta il programma sul calendario. In fondo alla carta della settimana, largo
    quanto lei: e' l'unica cosa in questa pagina che cambia qualcosa fuori da questa pagina, e un
@@ -14525,7 +14466,6 @@ button.plan-create-remove-exercise.badge-delete {
 .plan-create-wizard-ready [data-plan-create-back] {
   display: inline-flex;
 }
-.plan-create-wizard-ready .plan-create-step[hidden] { display: none; }
 .plan-create-wizard [data-plan-create-next]::after {
   content: "›";
   margin-left: 8px;
@@ -14665,7 +14605,6 @@ button.plan-create-remove-exercise.badge-delete {
   border-radius: 12px;
   pointer-events: none;
 }
-.story-empty[hidden] { display: none; }
 .story-empty-text {
   font-family: var(--cond);
   font-size: 13px;
@@ -17260,7 +17199,6 @@ h2.home-section-title {
 .lifestyle .ls-switch:has(input:focus-visible) { outline: 2px solid var(--accent-2); outline-offset: 3px; }
 
 .lifestyle .ls-brush, .lifestyle .ls-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-.lifestyle .ls-brush[hidden] { display: none; }
 .lifestyle .ls-brush label, .lifestyle .ls-modes label { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
   white-space: nowrap; letter-spacing: .8px; padding-inline: 6px; }
 .lifestyle .ls-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
@@ -17306,7 +17244,6 @@ h2.home-section-title {
 .lifestyle [data-ls-ready] .ls-cell select { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .lifestyle:has(#ls-night:checked) .ls-day, .lifestyle:has(#ls-night:not(:checked)) .ls-night { display: none; }
 .lifestyle .ls-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; font-size: 13px; color: var(--mut); }
-.lifestyle .ls-foot[hidden] { display: none; }
 .lifestyle button.ls-clear { all: unset; font-family: var(--cond); letter-spacing: 3px; color: var(--accent-text); font-size: 13px; cursor: pointer;
   min-height: 44px; display: flex; align-items: center; text-transform: uppercase; }
 

@@ -150,11 +150,14 @@ class TheHomeKeepsItsCheckUpDoorsTest {
      * hanno). Più il gruppo dei DOMS nel foglio ({@link #NAMES_ONLY}). E dal 27/09, con il monitor del cibo
      * tornato sulla home, due nomi che su {@code /diet} erano già senza regola: {@code nutrition-today}, la carta
      * delle cifre, disegnata da {@code .card} e cercata dalle prove, e {@code delete-x}, la X di un pasto, che
-     * prende l'aspetto da {@code .orb-x} e il nome che {@code OrbXStyleTest} cerca.
+     * prende l'aspetto da {@code .orb-x} e il nome che {@code OrbXStyleTest} cerca. E dal 03/10 {@code manual-field},
+     * il gruppo di campi di una disciplina in «Inserisci attività»: lo script lo trova da {@code data-manual-for} e lo
+     * nasconde con {@code hidden}, e la sua sola regola era un {@code .manual-field[hidden]} che non serviva
+     * ({@code [hidden]} vince già in cima al foglio, {@code src/main/resources/static/CLAUDE.md}).
      */
     private static final Set<String> HOME_NAMES_ONLY = Set.of("checkin-doms", "week-plans", "meal-log-save",
             "meal-analyse", "next-workout", "dashboard-empty", "gauge-stars", "gauge-star--1",
-            "nutrition-today", "delete-x");
+            "nutrition-today", "delete-x", "manual-field");
 
     /** La home come la vede Giulia, con una nota nuova e altre due. */
     private static String wholeHome() throws Exception {
