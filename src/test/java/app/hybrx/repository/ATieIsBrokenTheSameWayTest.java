@@ -31,8 +31,11 @@ class ATieIsBrokenTheSameWayTest {
     void everyPagedOrderEndsOnTheId() throws IOException {
         assertThat(read("ActivityQueryRepository.java"))
                 .contains("ORDER BY start_time DESC, id DESC LIMIT ?");
+        // Dal 03/10 la pagina e la finestra per data sono un testo solo, con il LIMIT in un segnaposto: l'ordine
+        // finisce sull'id prima del segnaposto, e il segnaposto e' una delle due forme.
         assertThat(read("TrainingHistoryRepository.java"))
-                .contains("ORDER BY started_at DESC, id DESC\n                LIMIT ? OFFSET ?");
+                .contains("ORDER BY started_at DESC, id DESC\n                %5$s")
+                .contains("String paging = since ? \"LIMIT ?\" : \"LIMIT ? OFFSET ?\";");
         assertThat(read("WeekProgressRepository.java"))
                 .contains("ORDER BY last_run ASC NULLS FIRST, p.id\n                LIMIT ?");
     }
