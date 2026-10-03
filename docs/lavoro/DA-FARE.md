@@ -807,7 +807,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 31** — CRITICO 0 · ALTO 2 · MEDIO 10 · BASSO 14 · altre 5
+**Aperte: 30** — CRITICO 0 · ALTO 2 · MEDIO 10 · BASSO 13 · altre 5
 **Critiche e alte ancora aperte:** S-002, S-131
 <!-- scan-memo:end -->
 
@@ -1073,7 +1073,7 @@ sparse in quaranta voci non si vedono.
   - **S-002, «Wait for CI»**: la CI è di nuovo verde dal 02/10, si può riaccendere su Railway;
   - **S-249, Dependabot**: accendere gli avvisi di sicurezza su GitHub (`OPERAZIONI.md` §6.3bis) e chiudere o unire le
     cinque richieste ferme dal 20/09;
-  - **S-243, `SUPPORT_EMAIL`** da impostare su Railway; **S-246**, l'informativa che non nomina gli orari; **S-266**, la
+  - ~~**S-243, `SUPPORT_EMAIL`** da impostare su Railway~~: **impostata da Luca il 03/10**; **S-246**, l'informativa che non nomina gli orari; **S-266**, la
     pagina di prova della vibrazione da togliere o tenere;
   - **il lotto 2** (il costo del modello), in lista più sotto: il tetto in token per atleta e il valore del fusibile.
 - **Le domande dei tagli** (S5-D, S6-D, T7-D, S8-D, T9-D, T10-D) hanno già il loro default,

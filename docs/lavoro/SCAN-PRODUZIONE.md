@@ -3904,7 +3904,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S.
 
 ### S-243 — `SUPPORT_EMAIL` non è impostata in produzione: il sospeso non legge a chi scrivere, il piè di pagina non ha il contatto
-**BASSO · VERIFICATO (giro 10, 03/10: nomi delle variabili su Railway, codice) · IN SOSPESO (Luca: impostare la variabile su Railway)**
+**BASSO · VERIFICATO (giro 10, 03/10: nomi delle variabili su Railway, codice) · CORRETTO (03/10: Luca ha impostato SUPPORT_EMAIL sul servizio Hybrx di Railway; il sospeso legge a chi scrivere e il piè di pagina ha il contatto. Nessun codice)**
 
 - **Dove**: variabili del servizio `Hybrx` (18 nomi, letti oggi): manca `SUPPORT_EMAIL`.
   `application.properties:149` `app.support.email=${SUPPORT_EMAIL:}` → `SupportContactAdvice` dà `null`.
