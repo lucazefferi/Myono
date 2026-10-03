@@ -30,7 +30,7 @@ import app.hybrx.service.WorkoutSessionService;
  * telefono, poi «+ Aggiungi esercizio»: il server rispondeva {@code 302 /plans} a una richiesta htmx, l'XHR lo
  * seguiva e la libreria intera - testata, avvisi, barra e script - prendeva il posto di {@code #plan-builder}
  * (visto in Chromium nello scan: due {@code <main>}, sette barre). La regola di
- * {@code templates/CLAUDE.md}: una richiesta htmx non riceve mai un {@code redirect:}, riceve {@code HX-Redirect}
+ * {@code src/main/resources/templates/CLAUDE.md}: una richiesta htmx non riceve mai un {@code redirect:}, riceve {@code HX-Redirect}
  * con un 204. Tutti i comandi del costruttore passano dallo stesso ramo, quindi la prova li prova tutti.
  */
 class APlanGoneElsewhereIsNotAPageInsideAPageTest {

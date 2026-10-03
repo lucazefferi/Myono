@@ -26366,7 +26366,7 @@ forma, più nessuna riga ERROR nel registro dei due gestori; vista rossa sul cod
 **Cosa non andava.** Il costruttore della scheda aperto, la stessa scheda cancellata dalla libreria in un'altra scheda
 del browser (o dal telefono), poi «+ Aggiungi esercizio»: `TrainingPlanController.answer` rispondeva `redirect:/plans`
 anche a una richiesta htmx, l'XHR lo seguiva e la libreria intera - testata, avvisi, barra, script - prendeva il posto di
-`#plan-builder` (nello scan, in Chromium: due `<main>`, sette barre). È la regola di `templates/CLAUDE.md` del 26/09,
+`#plan-builder` (nello scan, in Chromium: due `<main>`, sette barre). È la regola di `src/main/resources/templates/CLAUDE.md` del 26/09,
 violata da un ramo il cui commento diceva proprio «chiedi al browser la libreria».
 
 **Cosa fa adesso.** Sul ramo htmx, una scheda che non c'è più risponde `HX-Redirect: /plans` con un 204, come
