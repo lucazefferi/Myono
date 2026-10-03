@@ -26442,3 +26442,24 @@ registro. Lo scan l'aveva solo letta: il connettore accetta solo l'host di Strav
 annotazioni di Spring e un gestore delle transazioni che non tocca niente, il client finto guarda
 `TransactionSynchronizationManager.isActualTransactionActive()` mentre «chiama Strava»; e il banco si prova sul suo
 contrario (un metodo `@Transactional` la vede). Vista rossa con l'annotazione (`[true]`).
+
+### La prova delle query della home guarda la home di chi si allena da un anno (S-247)
+
+**Cosa non andava.** `TheHomeCountsItsQueriesIT` contava le istruzioni della home (soglia 44 alla seconda apertura) su
+un'atleta con cinque corse e nient'altro: niente schede, sedute in palestra, programma, pasti, note, gare o infortuni.
+La home non entrava in quei rami, e una regressione «una query per riga» lì dentro non l'avrebbe fatta diventare rossa.
+Lo scan, con un anno di dati per mille atlete e `auto_explain`, ne contava 66 alla prima apertura e 54 alla seconda.
+
+**Cosa fa adesso.** L'atleta della prova ha un anno di dati, nella forma del seme dello scan: un'attività al giorno,
+quattro schede da sei esercizi e quattro serie, una seduta in palestra per ogni attività di forza e una aperta, un
+programma attivo con una seduta pianificata al giorno (l'anno passato e due mesi avanti), tre pasti al giorno,
+check-up, pesate, passi e sonno, trenta note, dieci gare passate e future, dieci record, un infortunio aperto, gli
+obiettivi delle settimane, due conversazioni. Misura: **first=64, second=51** (sull'atleta vuota erano 54 e 43). La
+soglia sale a **51**, sulla seconda apertura come prima.
+
+**Perché la soglia e non una correzione.** I sette in più sono i rami che l'atleta vuota non apriva, non righe: con il
+doppio di schede, esercizi, note e gare il numero resta 51 (provato), quindi nessuna lettura cresce con i dati - la
+regola di `repository/CLAUDE.md` è rispettata. La prova era rossa sulla soglia vecchia con l'atleta nuova (50 > 44).
+Resta una cosa vista e non toccata: la settimana del programma (`planned_sessions … planned_on between ? and ?`) si
+legge sei volte per resa, e `users` sei; è un costo fisso per pagina, la stessa forma che S-042 ha già sfoltito, non
+una query per riga.
