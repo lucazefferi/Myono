@@ -125,7 +125,7 @@ class PhotoIntakeTest {
                 unreadableOfSize(each, "image/jpeg"), unreadableOfSize(each, "image/jpeg"),
                 unreadableOfSize(each, "image/jpeg"));
 
-        assertThat(PhotoLimits.maxBytesPerRequest()).isEqualTo(6 * each);
+        assertThat(PhotoLimits.maxBytesPerRequest()).isEqualTo(4 * each);
         assertThat(intake.from(many).errorKey()).isEqualTo("photo.error.tooLarge");
     }
 

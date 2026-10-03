@@ -449,6 +449,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (3) — Il resto della potatura: tre parametri sempre uguali, e una regola che sembrava morta
 - 2026-09-27 (5) — Prima dell'ingresso, i difetti: la registrazione scaduta che finiva sull'accesso, l'indirizzo perso a ogni errore, il sospeso che aspettava, tre errori che chiudevano l'ora della rete, i sedici anni muti, la virgola della configurazione
 - 2026-10-03 (1) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
+- 2026-10-03 (3) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
 - 2026-10-03 (5) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
@@ -26308,6 +26309,162 @@ Spring costruiva dai bean.
 (il servizio degli utenti finto, il fornitore della produzione, il gestore): una per ogni stato, con la password giusta e
 con quella sbagliata. Vista rossa sul codice di prima (2 per in attesa e sospeso). Il tempo dipende dalla macchina, il
 numero di BCrypt no, ed è lui che fa il tempo. `RegistrationIT` passa dal contesto vero con gli stessi esiti.
+
+## 2026-10-03 (3) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
+
+Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*. Il lotto 3 sono sette voci basse, tutte della stessa famiglia: una
+cosa che va storta - per colpa di chi manda la richiesta, del posto dove Tomcat appoggia i file, o di un fornitore lento -
+deve dire cosa è successo a chi guarda, e non diventare un 500, una riga `ERROR` o una connessione del database tenuta
+ferma.
+
+### Le foto troppo grandi: lo spool ha 61 MB, la richiesta ne accettava 64 (S-241)
+
+**Cosa non andava.** Tomcat appoggia ogni caricamento su `/dev/shm` (S-117, perché le foto non tocchino il disco), e la
+riga d'avvio di produzione del 02/10 diceva *«61 MB free: two uploads of the largest size (64 MB) fill it»*. Due cose
+false in una: con `max-request-size=64MB` non ci stava nemmeno **una** richiesta fra 61 e 64 MB; e lo spool pieno
+(`No space left on device`) arriva come `MultipartException`, di cui il gestore delle pagine prendeva solo la sottoclasse
+dei limiti: il resto era un 500, la traccia intera nel registro, la pagina «Qualcosa è andato storto» e le foto perse.
+
+**Cosa fa adesso.** `max-request-size=48MB`: sotto i 61 MB, con 13 MB per una seconda richiesta nello stesso istante.
+Il tetto delle foto che l'applicazione conta (`PhotoLimits.maxBytesPerRequest`) scende da sei a quattro foto da 10 MiB,
+40 MiB, così resta sotto quello del servlet e l'atleta legge la frase dell'applicazione e non quella del container; sei
+pagine di una scheda alimentare e dieci di una programmazione ci stanno ancora se pesano in media meno di 6,6 e 4 MB
+(screenshot e foto del telefono). `max-file-size` resta 25 MB: sopra i 10 MiB di una foto, perché quella più pesante
+riceva il «troppo grande» di `PhotoIntake`. Il gestore (`GlobalMvcExceptionHandler.handleUpload`) prende ogni
+`MultipartException`: il limite e lo spool pieno rispondono **413** con una pagina sua, `error/413`, *«Foto troppo
+grandi - Insieme sono più di quanto riceviamo in una volta. Riprova con meno foto, o più leggere.»*, senza il numero come
+il 500; lo spool pieno scrive un WARN con la classe della causa e `UPLOAD_TMP_DIR`, perché chi gestisce lo distingua da
+un rifiuto per misura; una `MultipartException` senza causa (una richiesta che non è multipart dove serve un file) è un
+400. Il WARN d'avvio confronta lo spazio con **una** richiesta.
+
+**Le prove.** `AFullSpoolIsNotAFiveHundredTest` passa dalla strada vera di Spring - una richiesta multipart la cui lettura
+delle parti lancia l'`IOException` dello spool pieno - e chiede 413, la vista `error/413` e nessun ERROR; vista rossa
+sul codice di prima (500, e 500 anche per la richiesta non multipart). `PhotosDoNotTouchTheDiskTest` giudica lo spool su
+una richiesta (rossa con il giudizio su due) e legge `application.properties`: la richiesta più grande sta nei 61 MB
+letti, il file sotto la richiesta, le foto sotto il servlet (rossa con 64 MB o con il giudizio di prima).
+
+**Cosa non si fa.** Il ridimensionamento nel browser prima dell'invio (chiuderebbe anche S-048/S-140 alla radice) resta
+fuori: è una funzione, non una correzione. E la carta del pasto e la chat mandano con htmx, che su un 413 non scambia
+niente: il modulo resta com'era (la chat rimette la domanda nella casella), come prima con il 500, ma senza la frase.
+
+### Errori di chi manda la richiesta che erano ancora 500 (S-258)
+
+**Cosa non andava.** Famiglia di S-016 e S-110: sette richieste, sette 500 con la traccia ERROR. Un indice di lista oltre
+255 in un modulo con le liste - `goals[300].goal` e `disciplines[300].sport` su `/goals`, `/welcome/goals`,
+`/welcome/sports`, `exercises[300].name` ed `exercises[0].sets[5000].reps` su `/plans/new` e `/plans/{id}/save` - fa
+lanciare al binder di Spring `InvalidPropertyException` (il tetto con cui fa crescere una lista è 256), fuori da ogni
+`BindingResult`. E `GET /api/activities/zzz/telemetry`: un id che non è un UUID, che il gestore delle pagine chiama già
+404 e quello dell'API lasciava al generico.
+
+**Cosa fa adesso.** `InvalidPropertyException` fra i 400 del gestore delle pagine (`handleBadRequest`),
+`TypeMismatchException` fra i 400 di quello dell'API (`handleUnreadable`: all'API un 400, perché chi chiama sappia che la
+richiesta era malformata). Riga a info con la classe, nessuna traccia.
+
+**La prova.** `AClientMistakeIsNotOurErrorTest`, con i moduli veri (`GoalsForm`, `PlanSaveForm`) e una prova per ogni
+forma, più nessuna riga ERROR nel registro dei due gestori; vista rossa sul codice di prima (cinque casi a 500).
+
+### La scheda cancellata altrove non mette la libreria dentro al costruttore (S-257)
+
+**Cosa non andava.** Il costruttore della scheda aperto, la stessa scheda cancellata dalla libreria in un'altra scheda
+del browser (o dal telefono), poi «+ Aggiungi esercizio»: `TrainingPlanController.answer` rispondeva `redirect:/plans`
+anche a una richiesta htmx, l'XHR lo seguiva e la libreria intera - testata, avvisi, barra, script - prendeva il posto di
+`#plan-builder` (nello scan, in Chromium: due `<main>`, sette barre). È la regola di `src/main/resources/templates/CLAUDE.md` del 26/09,
+violata da un ramo il cui commento diceva proprio «chiedi al browser la libreria».
+
+**Cosa fa adesso.** Sul ramo htmx, una scheda che non c'è più risponde `HX-Redirect: /plans` con un 204, come
+`WorkoutSessionController.gone`; i cinque comandi che passano da `answer` (salva, «+ esercizio», togli esercizio, «+»
+serie, togli serie) ricevono la risposta per scriverci l'intestazione. Senza script resta il redirect.
+
+**La prova.** `APlanGoneElsewhereIsNotAPageInsideAPageTest`, MockMvc con `HX-Request` sui cinque indirizzi: 204 e
+`HX-Redirect`; vista rossa sul codice di prima (302 su tutti e cinque).
+
+**Cosa non si fa.** La variante minore dello scan (PLAUSIBILE): chiudendo il foglio di modifica, `app.js` (`scarta()`)
+rilegge la pagina della scheda con `select: '#plan-builder'`, e su una scheda sparita il `GET` risponde `302 /plans` - il
+costruttore sparisce senza una parola, senza pagina dentro la pagina. Non è un ramo di `answer`, e resta com'è.
+
+### Le opzioni della JVM nell'`ENTRYPOINT`: il pannello degli errori di Railway mostra solo errori (S-242)
+
+**Cosa non andava.** Con `ENV JAVA_TOOL_OPTIONS=…` nel `Dockerfile` la JVM scrive a ogni avvio *«Picked up
+JAVA_TOOL_OPTIONS: …»* su stderr, e Railway segna stderr come `error`: dal 26/09 al 02/10, 81 righe ERROR, una per avvio,
+contro sei vere (Strava). Con una decina di deploy al giorno il filtro degli errori era rumore, e un errore vero ci
+affogava.
+
+**Cosa fa adesso.** Le sei opzioni stanno nell'`ENTRYPOINT` in forma exec, **identiche e nello stesso ordine**
+(`-Xmx1536m -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=25
+-XX:+ExitOnOutOfMemoryError`, poi `JarLauncher`). Non `JDK_JAVA_OPTIONS`, che stampa anche lui. **Cambia come parte la
+produzione**, quindi prima di spostarle: nessuna delle 18 variabili del servizio `Hybrx` su Railway è `JAVA_*`, il
+servizio non ha un comando d'avvio suo che sostituirebbe l'`ENTRYPOINT` (letti il 03/10), e nessuna prova, la CI o
+`OPERAZIONI.md` dipendevano dalla variabile se non per nominarla (corretto). Le stesse opzioni date a `java -version`
+con `-XX:+PrintFlagsFinal` risultano tutte `{command line}`, heap 1536 MiB, e nessuna riga «Picked up».
+
+**La prova.** `TheJvmOptionsAreOnTheCommandLineTest`, accanto a `TheImagesArePinnedByDigestTest`: l'`ENTRYPOINT` è
+`java`, le sei opzioni esattamente, `JarLauncher`; nessuna istruzione con `JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS` o
+`_JAVA_OPTIONS`. Vista rossa sul `Dockerfile` di prima (le due prove).
+
+**Cosa non si fa.** L'immagine non l'ho costruita qui (le immagini di base non sono in cache e la costruzione le
+scaricherebbe): la prova del primo deploy è la riga d'avvio senza «Picked up» e la memoria che resta sotto 1,5 GB di
+heap, da guardare nel registro di Railway.
+
+### Una risposta del modello che non è JSON non lascia una parola nel log (S-250)
+
+**Cosa non andava.** Quando il modello risponde in prosa, o la risposta arriva tagliata, sette superfici scrivevano
+`e.toString()` dell'eccezione di Jackson: la sorgente è già oscurata, ma il messaggio cita il gettone che non legge -
+`{"kcal": diabete-tipo-2}` dà *«Unrecognized token 'diabete'»*, *«Pressione alta, prende il Ramipril…»* dà
+*«Unrecognized token 'Pressione'»*. Una parola, ma della salute dell'atleta, in un registro che non è il posto dei suoi
+dati.
+
+**Cosa fa adesso.** Nel log la superficie (la frase la dice) e la classe dell'eccezione, mai il testo: la scansione
+della programmazione, la proposta della settimana, la scheda della palestra, la stima del pasto, la scheda alimentare
+(letta dal modello e riletta dal database, due punti), il lettore degli obiettivi, e la lettura delle foto (a `debug`,
+spento in produzione, ma la stessa forma). Nove righe.
+
+**Le prove.** `AModelReplyIsNeverQuotedInTheLogTest`: con un `ListAppender` su `DietPlanJson`, le due risposte dello
+scan lasciano «Diet plan reply … JsonParseException» e nessuna delle parole; e una prova di struttura che guarda ogni
+`catch` il cui `try` legge con Jackson (`readTree`, `readValue`, `treeToValue`, `convertValue`) e rifiuta `toString`,
+`getMessage`, `getOriginalMessage`, `valueOf` o l'eccezione passata al logger - con la prova del suo pattern accanto, e
+l'elenco dei file dello scan che deve vedere. Viste rosse tutte e due sul codice di prima (le nove righe).
+
+**Cosa non si fa.** I `catch` larghi intorno a una chiamata intera al modello (`… failed for user {}: {}`) scrivono
+ancora `e.toString()`: lì l'eccezione è del fornitore o del client, non una lettura della risposta, e la regola della
+prova non li tocca.
+
+### Il collegamento a Strava non tiene una connessione del database mentre aspetta Strava (S-245)
+
+**Cosa non andava.** `StravaSyncService.connect` era `@Transactional`: il ritorno dal consenso di Strava apriva la
+transazione - e la connessione del pool si prende all'inizio - poi faceva lo scambio del codice via HTTP (fino a 3 s di
+connessione e 10 di lettura), poi scriveva una riga. Con Strava lento ogni atleta che si collega teneva uno dei dieci
+posti del pool fino a ~13 s; dieci insieme, e ogni altra pagina aspettava i 3 s di `connection-timeout` e andava in
+500. È la forma di S-038 (*quello che sta fuori dal database viene fuori dalla transazione*), rimasta qui da prima del
+registro. Lo scan l'aveva solo letta: il connettore accetta solo l'host di Strava, e da qui non si riproduce.
+
+**Cosa fa adesso.** `connect` non è più `@Transactional`: lo scambio avviene senza transazione, e la scrittura - un
+`INSERT … ON CONFLICT` solo, in `StravaConnectionRepository.save` - si porta la sua.
+
+**La prova.** `TheStravaHandshakeHoldsNoConnectionTest`: il servizio passa da un proxy con l'intercettore vero delle
+annotazioni di Spring e un gestore delle transazioni che non tocca niente, il client finto guarda
+`TransactionSynchronizationManager.isActualTransactionActive()` mentre «chiama Strava»; e il banco si prova sul suo
+contrario (un metodo `@Transactional` la vede). Vista rossa con l'annotazione (`[true]`).
+
+### La prova delle query della home guarda la home di chi si allena da un anno (S-247)
+
+**Cosa non andava.** `TheHomeCountsItsQueriesIT` contava le istruzioni della home (soglia 44 alla seconda apertura) su
+un'atleta con cinque corse e nient'altro: niente schede, sedute in palestra, programma, pasti, note, gare o infortuni.
+La home non entrava in quei rami, e una regressione «una query per riga» lì dentro non l'avrebbe fatta diventare rossa.
+Lo scan, con un anno di dati per mille atlete e `auto_explain`, ne contava 66 alla prima apertura e 54 alla seconda.
+
+**Cosa fa adesso.** L'atleta della prova ha un anno di dati, nella forma del seme dello scan: un'attività al giorno,
+quattro schede da sei esercizi e quattro serie, una seduta in palestra per ogni attività di forza e una aperta, un
+programma attivo con una seduta pianificata al giorno (l'anno passato e due mesi avanti), tre pasti al giorno,
+check-up, pesate, passi e sonno, trenta note, dieci gare passate e future, dieci record, un infortunio aperto, gli
+obiettivi delle settimane, due conversazioni. Misura: **first=64, second=51** (sull'atleta vuota erano 54 e 43). La
+soglia sale a **51**, sulla seconda apertura come prima.
+
+**Perché la soglia e non una correzione.** I sette in più sono i rami che l'atleta vuota non apriva, non righe: con il
+doppio di schede, esercizi, note e gare il numero resta 51 (provato), quindi nessuna lettura cresce con i dati - la
+regola di `repository/CLAUDE.md` è rispettata. La prova era rossa sulla soglia vecchia con l'atleta nuova (50 > 44).
+Resta una cosa vista e non toccata: la settimana del programma (`planned_sessions … planned_on between ? and ?`) si
+legge sei volte per resa, e `users` sei; è un costo fisso per pagina, la stessa forma che S-042 ha già sfoltito, non
+una query per riga.
 
 ## 2026-10-03 (4) — Giro 10 dello scan, lotto 4: su iPhone il ponte che si apre è il nostro
 

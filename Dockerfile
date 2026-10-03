@@ -89,20 +89,22 @@ USER 1001
 #
 # ExitOnOutOfMemoryError perche' un heap finito va reso rumoroso: se 1536 MB non bastassero, un
 # contenitore che muore e riparte e' molto meglio di un'applicazione viva che non risponde piu'.
-# Su una riga sola: la continuazione con la barra rovesciata dentro a una stringa quotata la
-# risolvono bene tutti i parser Docker, ma "bene" qui vuol dire fidarsi di un dettaglio invece di
-# guardarlo, e il prezzo di sbagliare e' una JVM che parte con opzioni storte.
-ENV JAVA_TOOL_OPTIONS="-Xmx1536m -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=25 -XX:+ExitOnOutOfMemoryError"
+#
+# Le opzioni stanno nell'ENTRYPOINT in fondo, non in JAVA_TOOL_OPTIONS (scan S-242, 03/10): con la
+# variabile la JVM scrive a ogni avvio «Picked up JAVA_TOOL_OPTIONS» su stderr, Railway segna stderr
+# come errore, e il pannello degli errori era una riga per deploy (81 in sette giorni, sei vere).
+# JDK_JAVA_OPTIONS stampa anche lui. Le opzioni sono le stesse, una per una
+# (TheJvmOptionsAreOnTheCommandLineTest).
 ENV SPRING_PROFILES_ACTIVE=prod
 
 # Le fotografie caricate non toccano il disco: Tomcat le appoggia in questa directory prima che il
 # controller le veda, e /dev/shm e' memoria. La directory la crea l'applicazione all'avvio - un
 # tmpfs nasce vuoto a ogni partenza, quindi un mkdir qui non servirebbe a niente. Attenzione alla
-# misura: /dev/shm di default e' 64 MB, e la richiesta piu' grande ammessa e' 64 MB - vedi
-# OPERAZIONI.md. Audit di sicurezza di settembre 2026, M-6.
+# misura: /dev/shm di default e' 64 MB (su Railway 61 liberi), e la richiesta piu' grande ammessa e'
+# 48 MB perche' ci stia (S-241) - vedi OPERAZIONI.md. Audit di sicurezza di settembre 2026, M-6.
 ENV UPLOAD_TMP_DIR=/dev/shm/hybrx-uploads
 
 # 8080 = application, 9091 = management/actuator (never published by the proxy).
 EXPOSE 8080 9091
 
-ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
+ENTRYPOINT ["java", "-Xmx1536m", "-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=300000", "-XX:MinHeapFreeRatio=10", "-XX:MaxHeapFreeRatio=25", "-XX:+ExitOnOutOfMemoryError", "org.springframework.boot.loader.launch.JarLauncher"]

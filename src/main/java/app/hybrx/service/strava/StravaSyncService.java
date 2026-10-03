@@ -29,7 +29,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** Coordinates OAuth persistence and background imports without exposing provider tokens. */
@@ -87,7 +86,14 @@ public class StravaSyncService {
         return connections.findForUser(userId).orElse(null);
     }
 
-    @Transactional
+    /**
+     * Exchanges the consent code with Strava and stores the connection.
+     *
+     * <p>Not {@code @Transactional}, on purpose (scan S-245): the transaction took a pool connection at
+     * the start and held it through the HTTP exchange - up to 3 s to connect and 10 to read - so ten
+     * athletes connecting while Strava was slow held every place in the pool. The call happens outside;
+     * the write is one {@code INSERT … ON CONFLICT} statement and carries its own (the shape of S-038).
+     */
     public void connect(UUID userId, String code) {
         StravaClient.Tokens tokens = client.exchange(code);
         if (tokens.athleteId() <= 0) {

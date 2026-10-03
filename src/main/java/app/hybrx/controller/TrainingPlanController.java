@@ -12,6 +12,7 @@ import app.hybrx.service.UserService;
 import app.hybrx.service.ScheduleVisionService;
 import app.hybrx.service.TrainingPlanService;
 import app.hybrx.service.WorkoutSessionService;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -325,11 +326,11 @@ public class TrainingPlanController {
     @PostMapping("/plans/{planId}/save")
     public String save(@PathVariable UUID planId, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
-            RedirectAttributes redirect) {
+            RedirectAttributes redirect, HttpServletResponse response) {
         Optional<TrainingPlanService.Refusal> refused =
                 plans.saveAll(currentUser.get().id(), planId, form);
         if (refused.isPresent()) {
-            return handBack(planId, form, refused.get(), htmx, model, redirect);
+            return handBack(planId, form, refused.get(), htmx, model, redirect, response);
         }
         // "Scheda salvata", next to the button that was pressed. Asked for because the page comes
         // back looking exactly as it went - the fields already held what was typed - so there was
@@ -342,7 +343,7 @@ public class TrainingPlanController {
         if (htmx == null) {
             return "redirect:/plans/" + planId;
         }
-        return answer(planId, null, null, htmx, model);
+        return answer(planId, null, null, htmx, model, response);
     }
 
     /**
@@ -385,7 +386,7 @@ public class TrainingPlanController {
      * salvata» con il carico cancellato (verifica nel browser del taglio 4a, 26/09, D1).
      */
     private String handBack(UUID planId, PlanSaveForm form, TrainingPlanService.Refusal refusal,
-            String htmx, Model model, RedirectAttributes redirect) {
+            String htmx, Model model, RedirectAttributes redirect, HttpServletResponse response) {
         model.addAttribute(TYPED, form);
         model.addAttribute("openExerciseId", refusal.exerciseId());
         if (htmx == null) {
@@ -398,7 +399,7 @@ public class TrainingPlanController {
         // L'ancora e' il foglio e non l'esercizio: la frase sta in cima al foglio, e un'ancora
         // sull'esercizio la lasciava sopra lo schermo (misurato a 360 e 390, 26/09). L'esercizio
         // arriva aperto dal flash.
-        return answer(planId, null, refusal.messageKey(), htmx, model);
+        return answer(planId, null, refusal.messageKey(), htmx, model, response);
     }
 
     /** Il foglio com'era scritto, se il modello porta un modulo respinto ({@link #handBack}). */
@@ -494,10 +495,10 @@ public class TrainingPlanController {
     @PostMapping("/plans/{planId}/exercises")
     public String addExercise(@PathVariable UUID planId, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
-            RedirectAttributes redirect) {
+            RedirectAttributes redirect, HttpServletResponse response) {
         Optional<TrainingPlanService.Refusal> refused = keepWhatWasTyped(planId, form);
         if (refused.isPresent()) {
-            return handBack(planId, form, refused.get(), htmx, model, redirect);
+            return handBack(planId, form, refused.get(), htmx, model, redirect, response);
         }
         UUID added = plans.addExercise(currentUser.get().id(), planId).orElse(null);
         if (added == null) {
@@ -505,7 +506,7 @@ public class TrainingPlanController {
             if (htmx == null) {
                 redirect.addFlashAttribute(BUILDER_ERROR, "plan.exercise.full");
             }
-            return answer(planId, "plan.exercise.full", htmx, model);
+            return answer(planId, null, "plan.exercise.full", htmx, model, response);
         }
         model.addAttribute("savedKey", "saved.exercise");
         // La carta appena creata arriva APERTA - "e la card deve essere aperta" - e senza script la
@@ -514,7 +515,7 @@ public class TrainingPlanController {
         // regola e' una sola e vale su tutte e due le strade.
         model.addAttribute("openExerciseId", added);
         redirect.addFlashAttribute("openExerciseId", added);
-        return answer(planId, added, null, htmx, model);
+        return answer(planId, added, null, htmx, model, response);
     }
 
     /**
@@ -591,13 +592,13 @@ public class TrainingPlanController {
     public String removeExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
             @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
-            RedirectAttributes redirect) {
+            RedirectAttributes redirect, HttpServletResponse response) {
         Optional<TrainingPlanService.Refusal> refused = keepWhatWasTyped(planId, form);
         if (refused.isPresent()) {
-            return handBack(planId, form, refused.get(), htmx, model, redirect);
+            return handBack(planId, form, refused.get(), htmx, model, redirect, response);
         }
         plans.removeExercise(currentUser.get().id(), planId, exerciseId);
-        return answer(planId, null, null, htmx, model);
+        return answer(planId, null, null, htmx, model, response);
     }
 
     /**
@@ -612,10 +613,10 @@ public class TrainingPlanController {
     public String addSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
             @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
-            RedirectAttributes redirect) {
+            RedirectAttributes redirect, HttpServletResponse response) {
         Optional<TrainingPlanService.Refusal> refused = keepWhatWasTyped(planId, form);
         if (refused.isPresent()) {
-            return handBack(planId, form, refused.get(), htmx, model, redirect);
+            return handBack(planId, form, refused.get(), htmx, model, redirect, response);
         }
         boolean added = plans.addSet(currentUser.get().id(), planId, exerciseId);
         redirect.addFlashAttribute("openExerciseId", exerciseId);
@@ -625,7 +626,7 @@ public class TrainingPlanController {
         }
         // Al tetto l'ancora e' il foglio, dove la frase sta in cima: sull'esercizio, venti serie piu'
         // giu', non si vedeva.
-        return answer(planId, added ? exerciseId : null, added ? null : "plan.set.full", htmx, model);
+        return answer(planId, added ? exerciseId : null, added ? null : "plan.set.full", htmx, model, response);
     }
 
     /**
@@ -637,14 +638,14 @@ public class TrainingPlanController {
     public String removeSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
             @PathVariable UUID setId, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
-            RedirectAttributes redirect) {
+            RedirectAttributes redirect, HttpServletResponse response) {
         Optional<TrainingPlanService.Refusal> refused = keepWhatWasTyped(planId, form);
         if (refused.isPresent()) {
-            return handBack(planId, form, refused.get(), htmx, model, redirect);
+            return handBack(planId, form, refused.get(), htmx, model, redirect, response);
         }
         plans.removeSet(currentUser.get().id(), planId, exerciseId, setId);
         redirect.addFlashAttribute("openExerciseId", exerciseId);
-        return answer(planId, exerciseId, null, htmx, model);
+        return answer(planId, exerciseId, null, htmx, model, response);
     }
 
     /**
@@ -680,12 +681,9 @@ public class TrainingPlanController {
         return "redirect:/plans";
     }
 
-    private String answer(UUID planId, String errorKey, String htmx, Model model) {
-        return answer(planId, null, errorKey, htmx, model);
-    }
-
     /**
-     * The builder in place for HTMX, a redirect for everyone else.
+     * The builder in place for HTMX, a redirect for everyone else - and for HTMX on a plan that is not
+     * there any more, {@code HX-Redirect} to the library, never a {@code redirect:}.
      *
      * <p>The redirect is for the commands of the edit sheet, and it comes back to the sheet, open
      * ({@code ?modifica=true}): without a script the sheet is a panel in the page, and landing on
@@ -699,17 +697,25 @@ public class TrainingPlanController {
      *                   it lands on the sheet ({@code #plan-edit})
      * @param errorKey   i18n key to show above the builder and inside the sheet, or null
      * @param htmx       set by HTMX on requests it makes; absent for a plain form post
+     * @return the view, or null when the answer is the {@code HX-Redirect} header alone
      */
-    private String answer(UUID planId, UUID exerciseId, String errorKey, String htmx, Model model) {
+    private String answer(UUID planId, UUID exerciseId, String errorKey, String htmx, Model model,
+            HttpServletResponse response) {
         if (htmx != null) {
-            // A plan that has just been deleted, or was never the caller's, has no fragment to
-            // render. Ask the browser for the library instead of swapping in an empty builder.
+            // A plan that has just been deleted - in another tab, or on the phone - or was never the
+            // caller's has no fragment to render. The browser is told to go to the library with
+            // HX-Redirect and a 204: a redirect: was followed by the XHR, and the whole library, bar
+            // and scripts included, landed inside #plan-builder (scan S-257).
             return plans.find(currentUser.get().id(), planId).map(plan -> {
                 model.addAttribute("plan", plan);
                 model.addAttribute(BUILDER_ERROR, errorKey);
                 typedBack(plan, model);
                 return BUILDER;
-            }).orElse("redirect:/plans");
+            }).orElseGet(() -> {
+                response.setHeader("HX-Redirect", "/plans");
+                response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                return null;
+            });
         }
         String anchor = exerciseId == null ? "#plan-edit" : "#exercise-" + exerciseId;
         return "redirect:/plans/" + planId + "?modifica=true" + anchor;

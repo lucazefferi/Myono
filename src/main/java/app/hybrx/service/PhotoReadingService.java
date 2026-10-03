@@ -267,7 +267,7 @@ public class PhotoReadingService {
             }
             return PhotoReading.read(reading, note);
         } catch (com.fasterxml.jackson.core.JacksonException notJson) {
-            log.debug("Photo reading reply was not JSON: {}", notJson.toString());
+            log.debug("Photo reading reply was not JSON: {}", notJson.getClass().getSimpleName());
             return PhotoReading.unavailable("photo.read.error.unreadable");
         }
     }

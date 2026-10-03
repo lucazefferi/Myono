@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* La pagina delle foto troppo grandi: il limite del container o lo spool pieno (scan S-241). Il disegno e il
+       perche' sono in fragments/error-page; il numero no, come il 500: «413» a un atleta non dice niente. */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}"
+      lang="en">
+<head>
+    <title th:text="#{error.413.title}">Photos too large</title>
+</head>
+<body>
+<main class="app-shell">
+    <th:block th:replace="~{fragments/error-page :: page('', 'error.413', 'camera')}"></th:block>
+</main>
+</body>
+</html>

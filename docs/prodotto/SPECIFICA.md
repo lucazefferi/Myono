@@ -2219,8 +2219,13 @@ inline nei template.
 
 ## 7.7 Sicurezza dell'upload file
 
-- **Limiti**: 25 MB per file, 120 MB e 20 file per richiesta. Rate limit: 10 richieste
+- **Limiti**: 25 MB per file, ~~120 MB~~ **48 MB** e 20 file per richiesta. Rate limit: 10 richieste
   di upload/ora per utente.
+  > **[v4.75] (2026-10-03)** Sostituisce «120 MB per richiesta» (dal 64 di settembre). Tomcat appoggia le parti su
+  > `/dev/shm`, che su Railway ha 61 MB liberi: con 64 una richiesta fra 61 e 64 MB non ci stava e lo spool pieno
+  > rispondeva 500. Ora 48 MB, e le foto che l'applicazione conta si fermano a 40 MiB per richiesta (quattro da
+  > 10 MiB). Una richiesta oltre il limite, o che non trova posto nello spool, risponde **413** con la pagina «Foto
+  > troppo grandi», non 500. Scan S-241.
 - **Validazione del contenuto, non del nome**: header FIT verificato (byte ".FIT" a
   offset 8); l'estensione è solo un pre-filtro. MIME dichiarato dal client ignorato.
 - **Storage**: file salvati come `{storageRoot}/{userId}/{uuid}.fit` — nome generato

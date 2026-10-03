@@ -75,7 +75,8 @@ class TheBuilderSaysWhyAfterARedirectTest {
         when(plans.addExercise(ATHLETE, PLAN)).thenReturn(Optional.empty());
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
-        String view = controller.addExercise(PLAN, new PlanSaveForm(), null, new ExtendedModelMap(), redirect);
+        String view = controller.addExercise(PLAN, new PlanSaveForm(), null, new ExtendedModelMap(), redirect,
+                new org.springframework.mock.web.MockHttpServletResponse());
 
         // Di là il foglio, aperto: il comando era suo, e senza script il foglio è un pannello nella
         // pagina (?modifica=true, #plan-edit - taglio 4a, 26/09).

@@ -93,7 +93,7 @@ class ThePlanSheetComesBackAsTypedTest {
                 Optional.of(new TrainingPlanService.Refusal("plan.refused.weight", squat)));
 
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
-        assertThat(server.controller.save(plan.id(), form, null, new ExtendedModelMap(), flash))
+        assertThat(server.controller.save(plan.id(), form, null, new ExtendedModelMap(), flash, new org.springframework.mock.web.MockHttpServletResponse()))
                 .as("al foglio, dove la frase sta in cima: sull'esercizio restava sopra lo schermo")
                 .isEqualTo("redirect:/plans/" + plan.id() + "?modifica=true#plan-edit");
         assertThat(new HashMap<String, Object>(flash.getFlashAttributes()))
@@ -156,7 +156,7 @@ class ThePlanSheetComesBackAsTypedTest {
 
         ExtendedModelMap model = new ExtendedModelMap();
         String view = server.controller.addExercise(plan.id(), form, "true", model,
-                new RedirectAttributesModelMap());
+                new RedirectAttributesModelMap(), new org.springframework.mock.web.MockHttpServletResponse());
         assertThat(view).isEqualTo(TrainingPlanController.BUILDER);
         verify(server.plans, never()).addExercise(any(), any());
 
@@ -189,14 +189,14 @@ class ThePlanSheetComesBackAsTypedTest {
         UUID exercise = UUID.randomUUID();
         when(server.plans.addSet(GymPages.ATHLETE, plan, exercise)).thenReturn(false);
         RedirectAttributesModelMap full = new RedirectAttributesModelMap();
-        assertThat(server.controller.addSet(plan, exercise, new PlanSaveForm(), null, new ExtendedModelMap(), full))
+        assertThat(server.controller.addSet(plan, exercise, new PlanSaveForm(), null, new ExtendedModelMap(), full, new org.springframework.mock.web.MockHttpServletResponse()))
                 .as("al foglio, dove la frase sta in cima").isEqualTo("redirect:/plans/" + plan + "?modifica=true#plan-edit");
         assertThat(new HashMap<String, Object>(full.getFlashAttributes()))
                 .containsEntry("builderError", "plan.set.full");
 
         when(server.plans.addSet(GymPages.ATHLETE, plan, exercise)).thenReturn(true);
         RedirectAttributesModelMap added = new RedirectAttributesModelMap();
-        server.controller.addSet(plan, exercise, new PlanSaveForm(), null, new ExtendedModelMap(), added);
+        server.controller.addSet(plan, exercise, new PlanSaveForm(), null, new ExtendedModelMap(), added, new org.springframework.mock.web.MockHttpServletResponse());
         assertThat(added.getFlashAttributes()).doesNotContainKey("builderError");
     }
 }

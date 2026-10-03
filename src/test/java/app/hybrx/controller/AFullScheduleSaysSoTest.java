@@ -53,7 +53,8 @@ class AFullScheduleSaysSoTest {
                 mock(PhotoIntake.class));
         ExtendedModelMap model = new ExtendedModelMap();
 
-        controller.addExercise(PLAN, new PlanSaveForm(), "true", model, new RedirectAttributesModelMap());
+        controller.addExercise(PLAN, new PlanSaveForm(), "true", model, new RedirectAttributesModelMap(),
+                new org.springframework.mock.web.MockHttpServletResponse());
 
         assertThat(model.getAttribute("builderError")).isEqualTo("plan.exercise.full");
         assertThat(model.getAttribute("savedKey")).isNull();
