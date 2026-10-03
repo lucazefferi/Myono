@@ -17041,6 +17041,11 @@ label.error-page-menu {
   color: var(--mut);
 }
 .race-card-facts > span + span::before { content: "\00a0\00b7\00a0"; }
+/* La foto alta quanto la carta della gara chiusa (Luca, 03/10: «Se la card è più alta mostra anche la parte bassa della
+   foto»): la carta di una seduta chiusa e' alta 89 e la foto e' quella, questa 125 (misurata a 360 e 390), e sotto la foto
+   restava il vuoto. Ferma anche qui quando la piega si apre, come chiesto il 30/09; senza la riga sotto il nome la carta e'
+   piu' bassa, e la foto non la passa (max-height). */
+.week-plan.race-card[data-photo]::before { height: 125px; max-height: 100%; }
 
 /* LA SEDUTA FATTA (Luca, 02/10, mock C: «"in programma oggi" deve far capire quella attivita' era in programma ed e' stata
    fatta»). L'occhiello dice «Fatta», occhiello, giorno e bordo prendono il colore del dettaglio - quello del check-up fatto - e

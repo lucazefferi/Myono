@@ -69,4 +69,13 @@ class TheRaceHasItsCardTest {
         String home = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/dashboard/index.html"));
         assertThat(home.indexOf("~{fragments/week-strip :: raceCard}")).isPositive().isLessThan(home.indexOf("~{fragments/week-strip :: plans}"));
     }
+
+    /** La foto alta quanto la carta chiusa, e non la passa (Luca, 03/10: «Se la card è più alta mostra anche la parte bassa della foto»). */
+    @Test
+    @DisplayName("la foto della carta della gara e' alta quanto la carta chiusa")
+    void thePhotoIsAsTallAsTheCard() throws Exception {
+        String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(css).contains(".week-plan.race-card[data-photo]::before { height: 125px; max-height: 100%; }");
+    }
 }

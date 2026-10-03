@@ -26179,6 +26179,11 @@ ancora (lo scarico, la corsa del giorno prima). Il bordo nell'accento ha avuto b
 `.app-shell > .card`, scritto dopo e dello stesso peso, rimetteva il bordo di tutte le carte, e la carta della gara è
 figlia diretta del `<main>`. Vista a 360 e 390, chiusa e aperta (`TheRaceHasItsCardTest`).
 
+**E la foto alta quanto la carta** (Luca, lo stesso giorno, sulla carta in produzione: *«Se la card è più alta mostra
+anche la parte bassa della foto»*). La foto delle carte è alta 89 punti, la carta di una seduta chiusa; la carta della
+gara chiusa è alta 125, e sotto la foto restava una fascia vuota. Ora qui la foto è alta 125 (`max-height: 100%`, così
+non passa una carta più bassa) e resta ferma quando la piega si apre, come le altre.
+
 ## 2026-10-03 (3) — Il parere del cibo sparisce appena si registra un pasto
 
 **Prima.** Luca, con la carta del cibo alle 13:35: 780 kcal registrate e sotto «Fino ad ora non hai mangiato nulla»,
