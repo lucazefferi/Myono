@@ -1057,7 +1057,9 @@ sparse in quaranta voci non si vedono.
   - **una guardia nel server sulle note doppie** (senza script un doppio tocco le salva e le paga due volte);
   - **«Esci» durante la configurazione** (T10-D22): oggi finché le due domande obbligatorie sono aperte non si esce
     dall'account;
-  - **S-238 dello scan**: un `POST` da un altro sito che forse chiude la sessione di un'atleta;
+  - **S-238 dello scan, la parte che resta**: dal 02/10 una pagina pubblica con un cookie morto lo cancella e non apre
+    una sessione; restano i `POST` senza cookie (una sessione ciascuno) e un `POST` da un altro sito che forse chiude la
+    sessione di un'atleta, da provare in un browser;
   - **T10-D20, le note oltre la decima**: tornano nella casella con la frase del tetto; il numero dieci è di **Davide**;
   - **R16**: la prova sullo stato premuto dei bottoni, che `Cascade` non sa leggere (`:active`).
 - **Le domande dei tagli** (S5-D, S6-D, T7-D, S8-D, T9-D, T10-D) hanno già il loro default,
@@ -2360,7 +2362,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **§23, taglio 5** | **Un evento `update` di Strava cancella e reimporta l'attività** (il tempo effettivo, i lap e i grafici si perdono) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico (5)» | — |
 | **§23, taglio 7** | **Due decisioni di Luca**: il doppio tocco senza script che paga due volte (una domanda, una nota, una lettura della foto), e quanto vale oggi su Railway il tetto delle chiamate di tutta la piattaforma (2000 nel codice, 1000 messo il 23/09) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti del check-up e del coach (7)» | — |
 | **§23, taglio 8** | **Tre query in lettura per Luca**: quanti record sono scritti due volte (D9, e l'indice unico che li eviterebbe), quanti record di nuoto il «+» ha salvato come 0,15 m prima del 27/09, e quanti risultati di oltre 24 ore bloccano il salvataggio del loro foglio | **in lista** (27/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico e dei record» e «… dopo le verifiche» | Luca le fa girare, e decide se e come correggere |
-| **§23, taglio 10** | **Le query in lettura dei valori ×10** salvati dalla configurazione prima della correzione («39,5» kg come 395, «12,5» km come 125, un peso target fino a 39,9 come 399), in `OPERAZIONI.md` §1.1 | **in lista** (27/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dell'ingresso» | Luca le fa girare, e decide se correggere a mano o chiederlo all'atleta (la soglia dei km con Davide) |
+| **§23, taglio 10** | **Le query in lettura dei valori ×10** salvati dalla configurazione prima della correzione («39,5» kg come 395, «12,5» km come 125, un peso target fino a 39,9 come 399), in `OPERAZIONI.md` §1.1 | **in lista** (27/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dell'ingresso» | Luca le fa girare, e decide se correggere a mano o chiederlo all'atleta (la soglia dei km con Davide, nella query 100 come esempio). E un passo a mano che resta: chi attiva un account scrive all'atleta, perché la pagina glielo promette (T10-D16, `OPERAZIONI.md` §1.1) |
 
 ### Le due voci ferme, per esteso
 
