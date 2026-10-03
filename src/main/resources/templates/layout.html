@@ -367,7 +367,8 @@
       sistema. La sera un sesto, «Programmazione», sotto «I miei piani»: il calendario, gli orari e la
       settimana che scrive Hybrx. Tre voci si fondono con la pagina che le contiene, e la loro porta si sposta dentro:
       «Calendario attivita'» (era «Attivita' programmate») porta allo storico degli allenamenti con una
-      riga sua; «Impostazioni coach» alle note AI; «Profilo e i tuoi dati» a /privacy. Niente
+      riga sua; «Impostazioni coach» alle osservazioni AI (che dal 03/10 hanno anche una voce loro);
+      «Profilo e i tuoi dati» a /privacy. Niente
       «Abbonamento»: i pagamenti sono un segnaposto e non si presentano come una cosa che funziona.
       «Stile di vita e orari» e' in «I miei piani» dal 30/09, sotto il calendario: la griglia delle fasce e
       le settimane in cui si ripete (DA-FARE §26, il Master Plan).
@@ -490,6 +491,12 @@
         <a th:href="@{/coach}"
            th:attr="aria-current=${currentPath == '/coach'} ? 'page' : null"
            th:text="#{menu.coach.tone}">Coach settings</a>
+        <!--/* «Osservazioni AI», le abitudini che Hybrx ha capito dell'atleta: una voce sua dal 03/10
+             (Luca: «metti una sezione ad hoc per raggiungerle»); fino ad allora si arrivava solo da
+             «Impostazioni coach», che tiene la sua riga. */-->
+        <a th:href="@{/memory}"
+           th:attr="aria-current=${currentPath == '/memory'} ? 'page' : null"
+           th:text="#{menu.memory}">AI observations</a>
         <!--/* Anche dentro una conversazione, /chat/{id}, dove si sta di piu' (02/10, regole B5). */-->
         <a th:href="@{/chat}"
            th:attr="aria-current=${currentPath == '/chat' or (currentPath != null and #strings.startsWith(currentPath, '/chat/'))} ? 'page' : null"

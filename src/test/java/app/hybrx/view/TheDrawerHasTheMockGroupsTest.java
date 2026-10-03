@@ -74,7 +74,8 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.get("Azioni rapide")).containsExactly("/plans#schede", "/plans#nuova", "/check-up");
         assertThat(groups.get("Biometria e nutrizione")).containsExactly("/diet", "/weight", "/storico/infortuni");
         assertThat(groups.get("Analisi e prestazioni")).containsExactly("/storico/gare", "/storico/record");
-        assertThat(groups.get("Hybrx AI")).containsExactly("/coach", "/chat");
+        // «Osservazioni AI» ha la sua voce dal 03/10 (Luca: «metti una sezione ad hoc per raggiungerle»).
+        assertThat(groups.get("Hybrx AI")).containsExactly("/coach", "/memory", "/chat");
         assertThat(groups.get("singole-6")).as("le voci di sistema, in fondo")
                 .containsExactly("/connections", "/profile", "/import");
         assertThat(drawer("/dashboard")).as("niente «Abbonamento»: i pagamenti sono un segnaposto")

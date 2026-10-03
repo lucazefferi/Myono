@@ -36,11 +36,11 @@ class TheNotesAreRowsTest {
     void aRowPerNote() {
         String list = TemplatePages.element(page(Map.of()), "id=\"memory-list\"");
 
-        // Dal 03/10 la pagina ha due sezioni: le abitudini contate dal server («Cosa il coach ha capito
+        // Dal 03/10 la pagina ha due sezioni: le abitudini contate dal server («Abitudini che Hybrx ha capito
         // di te», con «Non è così» e senza «Modifica») e le note dell'atleta, le righe di sempre.
         assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "class=\"record-tile memory-row\"")).isEqualTo(2);
         assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "class=\"record-tile memory-row is-habit\"")).isEqualTo(1);
-        assertThat(list).contains("Cosa il coach ha capito di te").contains("Corre al mattino").contains("Non è così")
+        assertThat(list).contains("Abitudini che Hybrx ha capito di te").contains("Corre al mattino").contains("Non è così")
                 .contains("Cosa gli hai detto");
         String row = TemplatePages.element(list, "id=\"nota-" + MINE + "\"");
         assertThat(row).contains("class=\"record-ico\"").contains(LONG)

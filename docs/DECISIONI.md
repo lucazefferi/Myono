@@ -117,6 +117,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (29) — Riga per riga due settimane, riassunto sei mesi: la memoria lunga in un posto solo
 - 2026-10-03 (30) — Gli orari dell'atleta entrano in ogni prompt che ha il profilo
 - 2026-10-03 (31) — Nessuna nota si scrive a mano: via «Ricorda questo», lo strumento del coach e le righe salvate così come sono
+- 2026-10-03 (32) — «Osservazioni AI», non «Note AI»: il nome, e una voce sua nel menu
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -27624,6 +27625,26 @@ sono a posto):
 - una riga della configurazione letta mentre non c'è uno slot libero per il modello (otto per atleta,
   il tetto globale) si perde con una riga di log, e la schermata la conta fra quelle lette: la lettura è
   su un altro thread e non torna indietro. Da vedere con un carico vero.
+
+## 2026-10-03 (32) — «Osservazioni AI», non «Note AI»: il nome, e una voce sua nel menu
+
+Luca, 03/10, la sera stessa delle abitudini: *«non chiamarle più note AI, ma sono osservazioni AI
+(abitudini che Hybrx ha capito di te), aggiorna il menu laterale e metti una sezione ad hoc per
+raggiungerle»*.
+
+**Prima.** La pagina `/memory` si chiamava «Note automatiche AI» e si raggiungeva solo da una riga
+dentro «Impostazioni coach» (30/09): il nome era quello di quando il modello scriveva una nota a notte,
+e il cassetto non la nominava.
+
+**Adesso.** Si chiama **«Osservazioni AI»**, con il sottotitolo *«Le abitudini che Hybrx ha capito di
+te»*; la sezione delle abitudini è «Abitudini che Hybrx ha capito di te», la carta della home «Nuove
+osservazioni», il collegamento dalla chat «Osservazioni». Nel cassetto, sotto «Hybrx AI», ha una voce
+sua fra «Impostazioni coach» e «Parla con Hybrx» (`TheDrawerHasTheMockGroupsTest`); la riga dentro
+«Impostazioni coach» resta. L'indirizzo resta `/memory`: lo citano la privacy, la home, la chat e le
+prove, e un nome nell'indirizzo non cambia niente per chi lo usa.
+
+**Non cambia** il nome delle righe della seconda sezione, «Cosa gli hai detto»: quelle sono ancora note
+dell'atleta, lette dalle sue parole, e «nota» è la parola giusta per correggerle o dimenticarle.
 
 ## 2026-10-03 (32) — «Nuovo piano»: uno scopo da un menu, quattro scopi, il calendario, e il nome del piano che non è quello della gara
 

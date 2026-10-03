@@ -667,7 +667,8 @@ informativo senza vendor lock-in.
   > **[v4.35] (2026-09-26)** Diceva «recupera i ricordi semanticamente rilevanti (top-5)»: è
   > superato dal 23/09 (§9.5, [v3.21]), e questo passaggio non era stato corretto.
 - L'utente può visualizzare, correggere, mettere da parte, chiudere e cancellare i propri ricordi
-  da una pagina (`/memory`, trasparenza GDPR). **Non può aggiungerne**: dal 03/10 nessuna nota si
+  dalla pagina «Osservazioni AI» (`/memory`, trasparenza GDPR; nel menu sotto «Hybrx AI» dal 03/10,
+  2026-10-03 (32)). **Non può aggiungerne**: dal 03/10 nessuna nota si
   scrive a mano, né dalla pagina, né dal coach in chat, né dalla configurazione; quello che
   l'atleta dice lo legge il server e lo tiene se resterà vero (`SelfReportNotes`), e le abitudini le
   conta la notte. Una correzione rifiutata torna con quello che era stato scritto e la frase accanto
