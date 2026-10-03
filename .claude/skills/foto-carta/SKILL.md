@@ -9,6 +9,8 @@ Chiesto da Luca il 03/10: *«Adatta sempre soggetti e inquadratura per farle sta
 
 1. **Le misure nell'originale.** Dalla foto mandata, in pixel dell'originale (non di come si vede in chat: le foto
    arrivano più grandi), la cima della testa, la suola più bassa e il centro del busto in orizzontale.
+   **In un primo piano il centro è il viso, non il busto**: un viso molto a destra del busto finisce sotto la freccia
+   (le foto OCR, 03/10). E senza il corpo intero, i piedi sono virtuali: piedi = testa + 0,92 × l'altezza del ritaglio.
 2. **Lo script**, dalla radice del repository:
    `python3 .claude/skills/foto-carta/foto-carta.py ORIGINALE TESTA_Y PIEDI_Y CENTRO_X NOME`.
    L'inquadratura è nello script, con il perché delle misure: il soggetto al 72% della larghezza, la testa al 12%

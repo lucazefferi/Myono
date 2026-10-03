@@ -17149,6 +17149,10 @@ label.error-page-menu {
 .week-plan[data-photo="gym"]::before { background-image: url('/img/home/schede-palestra.webp'); }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-oggi.webp'); }
 .week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-oggi.webp'); }
+/* L'OCR, tre foto come la corsa (Luca, 03/10). Pronte come Hyrox e CrossFit: nessuna carta porta ancora data-photo="ocr". */
+.week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-muro.webp'); --foto-y: 8%; }
+.week-plan[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-sacco.webp'); --foto-y: 8%; }
+.week-plan[data-photo="ocr"][data-variant="3"]::before { background-image: url('/img/home/ocr-scala.webp'); --foto-y: 8%; }
 /* «Dettagli alimentazione» sulla home (30/09): la padella, preparata da foto-oggi.py come le foto degli sport. */
 .week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-oggi.webp'); --foto-y: 45%; }
 /* Dentro la piega i pasti e le due righe stanno sul filo della carta: la carta ha gia' il suo margine, e con quello dei pasti

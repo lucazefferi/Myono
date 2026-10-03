@@ -395,6 +395,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (6) — La foto della corsa nuova, con il corridore più a destra
 - 2026-10-03 (7) — Tre foto della corsa, una a caso per pagina
 - 2026-10-03 (8) — Le foto delle carte inquadrate per la parte destra, con una skill per le prossime
+- 2026-10-03 (9) — Tre foto per l'OCR, pronte ma non ancora collegate
 
 ### Mobile e integrazioni
 
@@ -26314,4 +26315,19 @@ tolte. Viste in tutte e due le carte. **La skill `foto-carta`** è la procedura 
 **Non rifatte**: le foto di nuoto, camminata, palestra, Hyrox e CrossFit. Gli originali qui non ci sono, solo le
 versioni da 480 punti già ritagliate, e rifarle da quelle le sgranerebbe. Si rifanno con la skill quando arrivano gli
 originali.
+
+## 2026-10-03 (9) — Tre foto per l'OCR, pronte ma non ancora collegate
+
+Luca ha mandato tre foto, *«Aggiungi queste alla categoria "OCR"»*: il muro, il sacco in spalla, la scala di gomme.
+Fatte con la skill `foto-carta` (`ocr-muro`, `ocr-sacco`, `ocr-scala`) e messe nel foglio di stile come la corsa: la
+prima senza numero, le altre con `data-variant` 2 e 3, e `PhotoDeck` sa che l'OCR ne ha tre. Una a caso per pagina.
+
+**Il centro è il viso, non il busto, quando lo scatto è un primo piano.** Al primo giro le misure avevano il centro
+sul busto. Nel sacco e nella scala il viso sta molto a destra del busto, ed è finito sotto la freccia. Con il centro
+sul viso, il viso sta fra il nome e la freccia. Nel muro lo scatto taglia già la testa in alto e a destra, e meglio
+di così non si può.
+
+**Non collegate**, come Hyrox e CrossFit (29/09: *«per ora tieni le card pronte»*). Nessuna carta porta ancora
+`data-photo="ocr"`: l'OCR esiste come obiettivo dell'atleta (`AthleteGoal.OCR`), non come sport di una seduta o di
+una gara. Collegarle è una decisione a parte. Viste in tutte e due le carte, a 360 e a 390, forzando l'attributo.
 
