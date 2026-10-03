@@ -1500,7 +1500,18 @@ nothing for it, and the currently installed APK will keep returning no nights ho
 athlete presses Sync. Publish a new pilot APK (the `mobile` workflow, run by hand from `main`)
 before telling anyone sleep is available on Android.
 
-**The pilot APK is a signed release build since 2026-09-24** (scan S-030; it was the debug build,
+**What the athletes have installed is still the 21/09 build, and none of the container fixes since
+are in it** (read 2026-10-03, scan round 10). The only releases on GitHub are `android-debug` and
+`ios-unsigned`, both from commit `b8775c8` of 2026-09-21, and the `mobile` workflow has not run from
+`main` since: so the APK on the pilots' phones is still the **debug** build (S-030: its WebView
+storage, session cookie included, can be read over ADB), without the transfer rules (S-031), the
+`mailto:` links (S-033), the Android half of S-035, the WebView minimum (S-123) and `READ_SLEEP`; the
+`.ipa` predates S-035, S-095, S-124 and S-125. They are corrected in `mobile/scripts/prepare.mjs`
+and the plugin, and they reach a phone only with a run of the workflow by hand from `main` (the
+S-030 row of §6.3bis comes first). Until then, "corrected" in the scan register means "in the
+sources".
+
+**The pilot APK is built as a signed release since 2026-09-24** (scan S-030; it was the debug build,
 whose WebView storage - session cookie included - can be read over ADB). The workflow signs it only
 in its publishing job, with the four repository secrets listed in §6.3bis; **without them it stops
 and publishes nothing**, on purpose. It publishes only from `main` (scan S-122). The link moved from
@@ -1508,6 +1519,27 @@ the `android-debug` release to `android-pilot/hybrx-pilot.apk`, the old release 
 first run, and **whoever has the debug pilot uninstalls it before installing this one**: Android
 does not install an app over one signed with a different key. Full procedure in
 [docs/prodotto/APP-MOBILE.md](docs/prodotto/APP-MOBILE.md), "Release build and signing".
+
+**On an iPhone, check once that the bridge on screen is ours** (scan S-035 iOS side and S-124,
+reopened in round 10 and corrected on 2026-10-03). Capacitor 8's `SceneDelegate` builds the root
+controller itself and replaced the one the storyboard named, so `HybrxBridgeViewController` - which
+mutes `CapacitorCookies`/`CapacitorHttp` and keeps the cookies out of backups - never ran;
+`prepare.mjs` now replaces that line too, and `mobile/tests/native-projects.test.mjs` reads it. None
+of it has been compiled or run on a phone. On the first `.ipa` built after it (re-signed with a free
+Apple ID is enough: HealthKit is not involved):
+
+1. Sign in with «mantieni l'accesso» ticked, so that a persistent cookie exists.
+2. **With a Mac**: run it from Xcode on the iPhone, *Debug View Hierarchy*: the root controller is
+   `App.HybrxBridgeViewController`, not `CAPBridgeViewController`. Paused in the debugger,
+   `po try FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("Cookies").resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup`
+   prints `Optional(true)`; the same for `WebKit`.
+3. **Without a Mac**: an unencrypted local backup of the iPhone (Finder/iTunes, or `idevicebackup2
+   backup` from libimobiledevice on Linux), then look inside it at the `AppDomain-app.hybrx.mobile`
+   domain (`idevicebackup2 unback`, or any backup browser): **no file under `Library/Cookies/` or
+   `Library/WebKit/`**. Both fixes are in the same method of our controller, so cookies found there
+   mean the stock controller is on screen and the cookie plugins are callable too.
+
+Either way, a failure means the template changed under `prepare.mjs`: do not publish that `.ipa`.
 
 **A phone whose Android System WebView is older than 120 opens the offline page**, which now says
 to update it (scan S-123): below that version Capacitor injects its bridge into the HTML stream and

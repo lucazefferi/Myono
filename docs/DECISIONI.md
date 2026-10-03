@@ -411,6 +411,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (25) — Due app nello stesso telefono sono un allenamento solo
 - 2026-09-25 (26) — I lap arrivano anche dal telefono
 - 2026-09-27 (3) — Prima dell'account, i difetti: il consenso alla salute che una pagina aperta ridava, «Elimina i dati importati» morto senza script, le pagine d'errore che non sapevano chi le guardava, la virgola e i rifiuti del profilo
+- 2026-10-03 (4) — Giro 10 dello scan, lotto 4: su iPhone il ponte che si apre è il nostro
 
 ### Sicurezza, dati e produzione
 
@@ -26306,3 +26307,42 @@ Spring costruiva dai bean.
 (il servizio degli utenti finto, il fornitore della produzione, il gestore): una per ogni stato, con la password giusta e
 con quella sbagliata. Vista rossa sul codice di prima (2 per in attesa e sospeso). Il tempo dipende dalla macchina, il
 numero di BCrypt no, ed è lui che fa il tempo. `RegistrationIT` passa dal contesto vero con gli stessi esiti.
+
+## 2026-10-03 (4) — Giro 10 dello scan, lotto 4: su iPhone il ponte che si apre è il nostro
+
+Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*.
+
+**Cosa non andava** (S-035 lato iOS e S-124, riaperte). Il 24/09 (lotto 5 del giro 2) `prepare.mjs` aveva aggiunto
+`HybrxBridgeViewController`, che registra due plugin muti al posto di `CapacitorCookies` e `CapacitorHttp` ed esclude
+dal backup `Library/WebKit` e `Library/Cookies`, e aveva puntato a lui lo storyboard. Ma il modello iOS di Capacitor
+8.5.2 dichiara la scena in `Info.plist`, e il suo `SceneDelegate.swift` in `scene(_:willConnectTo:)` costruisce una
+finestra nuova con `CAPBridgeViewController()`, che prende il posto di quella dello storyboard. Sull'iPhone il ponte
+era quello di serie: i due plugin di core restavano chiamabili da uno script dell'origine, e la sessione - remember-me
+compreso - finiva nel backup. La prova guardava lo storyboard e `AppDelegate.swift`, non chi crea il controller
+radice, ed era verde.
+
+**Cosa fa adesso.** `prepare.mjs` sostituisce nel `SceneDelegate.swift` generato `CAPBridgeViewController()` con
+`HybrxBridgeViewController()`, e lo storyboard resta puntato al nostro: tutti e due i posti che possono creare il
+controller radice nominano il nostro. Scelta questa forma, e non togliere la finestra costruita a mano lasciando lo
+storyboard, perché:
+- la riga che vince è quella, ed è sostituita come testo: se un aggiornamento di Capacitor la riscrive, `replace` ferma
+  la preparazione con «Native template changed» invece di lasciar rientrare il controller di serie;
+- togliere la finestra a mano voleva dire riscrivere la logica del modello (l'ordine con il `SceneDelegateProxy`) e
+  scommettere sullo storyboard, cioè sulla strada da cui Capacitor 8 si è allontanato;
+- lo storyboard puntato al nostro costa niente (UIKit ne crea l'istanza e la scarta prima di caricarne la vista: in
+  `CAPBridgeViewController` il ponte nasce in `loadView`), e copre un modello futuro che torni a lui.
+
+**La prova** (`native-projects.test.mjs`, «il controller radice su iOS è HybrxBridgeViewController, chiunque lo crei»)
+legge la catena intera: il delegato di scena dichiarato in `Info.plist`, che cosa mette lui come radice, e che nessun
+file Swift del progetto costruisca `CAPBridgeViewController(` o assegni un'altra radice. Vista rossa sul progetto
+generato dal `prepare.mjs` di prima («il SceneDelegate mette come radice il controller nostro»), verde rigenerato da
+capo; `npm test` 38/38 con Android e iOS generati, nessuna saltata; `npm audit` pulito. Nel workflow mobile gira sul
+runner macOS prima della build, quindi un modello nuovo è rosso lì.
+
+**Non fatto, e perché.** Niente Xcode qui: lo Swift non è compilato, e nessun iPhone l'ha aperto. `OPERAZIONI.md` §9bis
+ha il passo da fare sul primo `.ipa` dopo questo (con un Mac la gerarchia delle viste e `isExcludedFromBackup`; senza,
+un backup locale in cui `Library/Cookies` dell'app non deve esserci). E la frase vera su cosa c'è nei telefoni: lo
+scan aveva riletto S-030, S-031, S-033 come corrette, ed è vero nei sorgenti, ma le sole release su GitHub sono ancora
+`android-debug` e `ios-unsigned` del 21/09 (`b8775c8`) e il workflow non è più partito da `main`; `OPERAZIONI.md` e
+`APP-MOBILE.md` dicevano «the pilot APK is a signed release build», come se lo fosse già. Pubblicare non è di questo
+lotto: lo decide Luca, dopo i segreti della firma (§6.3bis, riga S-030).
