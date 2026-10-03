@@ -16800,9 +16800,9 @@ label.error-page-menu {
   /* La stessa ellisse delle carte della settimana (.week-plan[data-photo]::before), e la stessa sfumatura nel file: la
      foto comincia nello stesso punto in tutte le carte (Luca, 03/10). */
   -webkit-mask-image:
-    radial-gradient(ellipse 100% 95% at 100% 20%, #000 22%, rgba(0,0,0,.88) 36%, rgba(0,0,0,.66) 50%, rgba(0,0,0,.4) 64%, rgba(0,0,0,.17) 79%, rgba(0,0,0,.04) 91%, transparent 100%);
+    radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
   mask-image:
-    radial-gradient(ellipse 100% 95% at 100% 20%, #000 22%, rgba(0,0,0,.88) 36%, rgba(0,0,0,.66) 50%, rgba(0,0,0,.4) 64%, rgba(0,0,0,.17) 79%, rgba(0,0,0,.04) 91%, transparent 100%);
+    radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
   pointer-events: none;
 }
 /* In chiaro il nero della foto copriva le scritte scure della carta («3», «Tutte», il «?»): li' la foto
@@ -17098,8 +17098,8 @@ label.error-page-menu {
    una striscia vuota sopra.
    LA SFUMATURA E' UN'ELLISSE (Luca, 03/10: «Sfumatura meno netta e radiale tra foto e card»): erano due sfumature dritte,
    una da sinistra e una dal basso, e dove la foto finiva prima del bordo si vedeva una riga verticale. L'ellisse parte
-   dall'angolo in alto a destra e scende a zero sul bordo sinistro e sotto, con piu' passi, cosi' non c'e' un punto dove
-   la foto si stacca. */
+   dall'angolo in alto a destra e scende a zero sul bordo sinistro e sotto, in undici passi a curva morbida (stesso giorno:
+   «Sfumatura piu' graduale e un po' curva»), cosi' non c'e' un punto dove la foto si stacca. */
 .week-plan[data-photo]::before {
   content: "";
   position: absolute;
@@ -17112,9 +17112,9 @@ label.error-page-menu {
   background: center right / cover no-repeat;
   background-position: right min(calc(var(--foto-y, 50%) + 7px), 0px);
   -webkit-mask-image:
-    radial-gradient(ellipse 100% 95% at 100% 20%, #000 22%, rgba(0,0,0,.88) 36%, rgba(0,0,0,.66) 50%, rgba(0,0,0,.4) 64%, rgba(0,0,0,.17) 79%, rgba(0,0,0,.04) 91%, transparent 100%);
+    radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
   mask-image:
-    radial-gradient(ellipse 100% 95% at 100% 20%, #000 22%, rgba(0,0,0,.88) 36%, rgba(0,0,0,.66) 50%, rgba(0,0,0,.4) 64%, rgba(0,0,0,.17) 79%, rgba(0,0,0,.04) 91%, transparent 100%);
+    radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
   pointer-events: none;
 }
 /* Nel tema chiaro la carta con la foto resta SCURA (Luca: «deve essere sempre scura»): un nero che sfuma nel bianco e'

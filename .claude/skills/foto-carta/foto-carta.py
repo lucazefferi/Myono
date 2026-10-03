@@ -13,18 +13,18 @@ il 62% alto, quella della gara l'87%. Quindi:
     foto); al 76% toccava la freccia, al 65% restava nella sfumatura;
   - la cima della testa al 12% dell'altezza, e i fianchi al 58%: dalla testa ai fianchi nella carta bassa;
   - mai una striscia vuota a destra: se la foto non arriva al bordo si ingrandisce, il soggetto non si sposta;
-  - e a sinistra lo scatto arriva almeno al 30%, dove comincia la sfumatura: se no si ingrandisce anche qui;
-  - bianco e nero, contrasto 1,15, luminosita' 0,62, il lato sinistro che sfuma nel nero dal 30% al 60%, uguale in
-    tutte le foto: la foto comincia nello stesso punto in ogni carta;
+  - se a sinistra o in alto lo scatto non basta, lo sfondo si genera: il bordo riflesso e sfocato;
+  - bianco e nero, contrasto 1,15, luminosita' 0,62, il lato sinistro che sfuma nel nero dal 30% (36% sul fondo) per 45
+    punti, a curva morbida, uguale in tutte le foto: la foto comincia nello stesso punto in ogni carta;
   - 480 x 282, WebP qualita' 72: pochi KB.
 """
 import os
 import sys
 
-from PIL import Image, ImageEnhance, ImageOps
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 SUBJECT_X, HEAD_Y, HIPS_Y = 0.72, 0.12, 0.58
-FADE_START, FADE_END = 0.30, 0.60
+FADE_START, FADE_CURVE, FADE_WIDTH = 0.30, 0.06, 0.45
 OUT_W, OUT_H = 480, 282
 DEST = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'src', 'main', 'resources', 'static', 'img', 'home')
 
@@ -38,29 +38,68 @@ def make(path, head, feet, cx, name):
     # Se a destra del soggetto la foto non basta per il 24% della larghezza, si stringe il ritaglio (si ingrandisce).
     right = w0 - cx
     h = min(h, right / ((1 - SUBJECT_X) * OUT_W / OUT_H))
-    # E a sinistra lo scatto deve arrivare almeno al punto dove comincia la sfumatura (FADE_START): se finisce dopo, si
-    # ingrandisce. Cosi' la foto comincia nello stesso punto in tutte le carte (Luca, 03/10: «La posizione delle
-    # sfumature deve essere standardizzata in tutte le card»); prima la sfumatura partiva dal bordo dello scatto, e il
-    # porto, verticale, cominciava al 61%.
-    h = min(h, cx / ((SUBJECT_X - FADE_START) * OUT_W / OUT_H))
     w = h * OUT_W / OUT_H
     left, top = cx - SUBJECT_X * w, head - HEAD_Y * h
     box = tuple(round(v) for v in (left, top, left + w, top + h))
-    # Fuori dall'originale (a sinistra, o sopra la testa) e' nero: a sinistra lo copre comunque la sfumatura.
-    crop = Image.new('RGB', (box[2] - box[0], box[3] - box[1]), (0, 0, 0))
-    crop.paste(src, (-box[0], -box[1]))
+    # Fuori dall'originale (a sinistra, o sopra la testa) lo sfondo si genera (Luca, 03/10: «Se la foto non ha
+    # abbastanza background generalo te!»). Prima si ingrandiva finche' lo scatto arrivava al 30%, e il porto, verticale,
+    # diventava un primo piano; prima ancora restava nero, e la foto cominciava piu' a destra che nelle altre carte.
+    crop = extended(src, box)
     g = ImageOps.grayscale(crop.resize((OUT_W, OUT_H), Image.LANCZOS))
     g = ImageEnhance.Brightness(ImageEnhance.Contrast(g).enhance(1.15)).enhance(0.62)
     save(faded(g), name)
 
 
+def extended(src, box):
+    """Il ritaglio, con lo sfondo che manca (a sinistra, in alto, o sotto i piedi virtuali di un primo piano) generato dallo scatto stesso: il bordo riflesso come
+    in uno specchio e sfocato, sempre di piu' allontanandosi dallo scatto. Sta tutto dentro la sfumatura, dove la foto
+    e' gia' scura: serve a non avere un bordo dove la foto finisce, non a inventare un soggetto."""
+    w0, h0 = src.size
+    pad_l, pad_t = max(0, -box[0]), max(0, -box[1])
+    pad_r, pad_b = max(0, box[2] - w0), max(0, box[3] - h0)
+    if not (pad_l or pad_t or pad_r or pad_b):
+        crop = Image.new('RGB', (box[2] - box[0], box[3] - box[1]), (0, 0, 0))
+        crop.paste(src, (-box[0], -box[1]))
+        return crop
+    # Lo scatto riflesso su ogni lato quante volte serve, poi il ritaglio da li'.
+    reps_x, reps_y = pad_l // w0 + 1, pad_t // h0 + 1
+    tile = Image.new('RGB', (w0 * (reps_x + 2), h0 * (reps_y + 2)))
+    for i in range(reps_x + 2):
+        for j in range(reps_y + 2):
+            part = src
+            if (reps_x - i) % 2:
+                part = ImageOps.mirror(part)
+            if (reps_y - j) % 2:
+                part = ImageOps.flip(part)
+            tile.paste(part, (i * w0, j * h0))
+    ox, oy = reps_x * w0, reps_y * h0
+    crop = tile.crop((box[0] + ox, box[1] + oy, box[2] + ox, box[3] + oy))
+    blurred = crop.filter(ImageFilter.GaussianBlur(max(crop.size) / 40))
+    # Quanto e' sfocato: niente dentro lo scatto, tutto a un decimo del ritaglio da lui.
+    mask = Image.new('L', crop.size, 0)
+    ramp = max(1, crop.size[0] // 10)
+    px = mask.load()
+    cw, ch = crop.size
+    for y in range(ch):
+        dy = max(0, pad_t - y, y - (ch - 1 - pad_b))
+        for x in range(cw):
+            d = max(pad_l - x, x - (cw - 1 - pad_r), dy, 0)
+            px[x, y] = min(255, int(255 * d / ramp))
+    return Image.composite(blurred, crop, mask)
+
+
 def faded(g):
-    """La sfumatura a sinistra, la stessa per tutte: nero fino al 30%, foto piena dal 60%."""
-    fade = Image.new('L', (OUT_W, 1))
-    for x in range(OUT_W):
-        t = (x / OUT_W - FADE_START) / (FADE_END - FADE_START)
-        fade.putpixel((x, 0), int(255 * max(0.0, min(1.0, t)) ** 1.6))
-    return Image.composite(g, Image.new('L', (OUT_W, OUT_H), 0), fade.resize((OUT_W, OUT_H)))
+    """La sfumatura a sinistra, la stessa per tutte, lunga e un po' curva (Luca, 03/10: «Sfumatura piu' graduale e un
+    po' curva»): nero fino al 30% in cima e al 36% sul fondo, foto piena 45 punti dopo, con una curva morbida ai due
+    capi invece di una retta. In cima comincia prima, come l'ellisse del foglio di stile che parte dall'angolo alto."""
+    fade = Image.new('L', (OUT_W, OUT_H))
+    px = fade.load()
+    for y in range(OUT_H):
+        start = FADE_START + FADE_CURVE * (y / OUT_H) ** 2
+        for x in range(OUT_W):
+            t = max(0.0, min(1.0, (x / OUT_W - start) / FADE_WIDTH))
+            px[x, y] = int(255 * t * t * (3 - 2 * t))
+    return Image.composite(g, Image.new('L', (OUT_W, OUT_H), 0), fade)
 
 
 def save(g, name):

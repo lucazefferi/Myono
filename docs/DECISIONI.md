@@ -399,6 +399,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (10) — La foto entra nella carta con un'ellisse, e Hyrox ha tre foto
 - 2026-10-03 (11) — La foto delle carte cambia una volta al giorno
 - 2026-10-03 (12) — La sfumatura comincia nello stesso punto in tutte le carte
+- 2026-10-03 (13) — Lo sfondo che manca si genera, e la sfumatura è più lunga e curva
 
 ### Mobile e integrazioni
 
@@ -26398,4 +26399,29 @@ sfumature dritte.
   reinquadrato: serve l'originale.
 
 Le foto non ancora andate in produzione hanno tenuto il nome.
+
+## 2026-10-03 (13) — Lo sfondo che manca si genera, e la sfumatura è più lunga e curva
+
+Luca: *«Se la foto non ha abbastanza background generalo te! Sfumatura più graduale e un po' curva»*.
+
+**Lo sfondo.** Con la sezione (12) lo script ingrandiva finché lo scatto arrivava al 30%, e il porto, verticale, era
+diventato un primo piano. Ora lo sfondo che manca si genera:
+- a sinistra, in alto, e sotto i piedi virtuali di un primo piano, lo script riflette il bordo dello scatto;
+- il riflesso è sfocato, sempre di più allontanandosi dallo scatto;
+- sta tutto dentro la sfumatura, quindi serve a togliere il bordo, non a inventare un soggetto.
+
+Il porto è tornato a corpo intero, al 72%. **A destra no**: lì la foto è piena, e una copia riflessa accanto al
+soggetto si vedrebbe. A destra si continua a ingrandire.
+
+**Non è un modello generativo**, ed è voluto: un riempimento inventato andrebbe controllato foto per foto e costerebbe una
+chiamata. Il riflesso sfocato, nel 30-75% già scuro, non si distingue.
+
+**La sfumatura**, dentro l'immagine e nel foglio di stile:
+- **nell'immagine** comincia al 30% in cima e al 36% sul fondo, quindi un po' curva come l'ellisse, e arriva a foto
+  piena 45 punti dopo (prima 30). Non è più una retta: è una curva morbida ai due capi;
+- **nel foglio di stile** l'ellisse è più larga (115% per 110%, dall'angolo alto a destra) e ha undici passi invece di
+  sette.
+
+Le stesse regole valgono per tutte e quattordici le foto. Le sei senza originale sono rifatte dalla versione in
+produzione, così la sfumatura non si somma a quella del giro prima.
 
