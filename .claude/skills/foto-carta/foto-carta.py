@@ -2,13 +2,15 @@
 """Prepara una foto per la carta di una disciplina sulla Home (skill foto-carta).
 
 Uso: python3 foto-carta.py ORIGINALE TESTA_Y PIEDI_Y CENTRO_X NOME
+     python3 foto-carta.py ORIGINALE --viso TESTA_Y MENTO_Y CENTRO_X NOME   (un primo piano: il viso alto il 16%)
      python3 foto-carta.py --solo-sfumatura FOTO_480x282 NOME   (una foto senza originale: solo la sfumatura standard)
   TESTA_Y, PIEDI_Y, CENTRO_X: in pixel dell'originale (la cima della testa, la suola, il centro del busto).
   NOME: il file che esce in src/main/resources/static/img/home/NOME.webp (sempre un nome nuovo: cache di un anno).
 
 L'inquadratura e' quella che regge nelle due carte (misurata il 03/10): la foto sta a destra, larga l'86% della carta,
-e il foglio di stile la sfuma con un'ellisse che parte dall'angolo in alto a destra; la carta di una seduta ne mostra
-il 62% alto, quella della gara l'87%. Quindi:
+e il foglio di stile la sfuma con un'ellisse che parte dall'angolo in alto a destra. Dal 03/10 la foto e' alta 125 punti in
+ogni carta (una misura sola: «le card messe una sopra l'altra non risultino diverse»): una seduta chiusa ne mostra la meta'
+alta, la gara tutto. Quindi:
   - il soggetto al 72% della larghezza: nella carta all'81%, fra la fine del nome e la freccia (che sta all'88% della
     foto); al 76% toccava la freccia, al 65% restava nella sfumatura;
   - la cima della testa al 12% dell'altezza, e i fianchi al 58%: dalla testa ai fianchi nella carta bassa;
@@ -24,13 +26,41 @@ import sys
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 SUBJECT_X, HEAD_Y, HIPS_Y = 0.72, 0.12, 0.58
+FACE = 0.16
 FADE_START, FADE_CURVE, FADE_WIDTH = 0.18, 0.06, 0.58
 OUT_W, OUT_H = 480, 282
 DEST = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'src', 'main', 'resources', 'static', 'img', 'home')
 
 
+def trimmed(src):
+    """Lo scatto senza la cornice: le colonne e le righe di bordo tutte bianche o tutte nere (uno screenshot ne ha cinque
+    pixel bianchi per lato, e riflessa nello sfondo generato diventava una riga verticale: la palla di Hyrox, 03/10).
+    Ritorna anche di quanto si e' tolto a sinistra e in alto, per spostare le misure."""
+    g = src.convert('L')
+    w, h = g.size
+
+    def flat(box):
+        stat = g.crop(box).getextrema()
+        return stat[0] >= 235 or stat[1] <= 20
+
+    left = 0
+    while left < w // 10 and flat((left, 0, left + 1, h)):
+        left += 1
+    right = w
+    while right > w - w // 10 and flat((right - 1, 0, right, h)):
+        right -= 1
+    top = 0
+    while top < h // 10 and flat((0, top, w, top + 1)):
+        top += 1
+    bottom = h
+    while bottom > h - h // 10 and flat((0, bottom - 1, w, bottom)):
+        bottom -= 1
+    return src.crop((left, top, right, bottom)), left, top
+
+
 def make(path, head, feet, cx, name):
-    src = Image.open(path).convert('RGB')
+    src, cut_x, cut_y = trimmed(Image.open(path).convert('RGB'))
+    head, feet, cx = head - cut_y, feet - cut_y, cx - cut_x
     w0, h0 = src.size
     body = feet - head
     # Altezza del ritaglio: testa al 12% e fianchi (meta' del corpo) al 58%.
@@ -116,9 +146,20 @@ def refade(path, name):
     save(faded(g), name)
 
 
+def by_face(path, head, chin, cx, name):
+    """Per i primi piani: dal viso (cima della testa e mento) invece che dal corpo. Il viso esce alto il FACE della foto, con la
+    testa al 12% come nelle altre: nella carta chiusa di una seduta, che mostra la meta' alta, il viso si vede intero e della
+    stessa grandezza in tutte (Luca, 03/10: «le foto sono tagliate male»; il sacco e il muro mostravano la fascia e non il
+    viso). I piedi virtuali sono quelli che danno quel ritaglio."""
+    h = (chin - head) / FACE
+    make(path, head, head + h * (HIPS_Y - HEAD_Y) * 2, cx, name)
+
+
 if __name__ == '__main__':
     if len(sys.argv) == 4 and sys.argv[1] == '--solo-sfumatura':
         refade(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) == 7 and sys.argv[2] == '--viso':
+        by_face(sys.argv[1], float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), sys.argv[6])
     elif len(sys.argv) == 6:
         make(sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]), sys.argv[5])
     else:

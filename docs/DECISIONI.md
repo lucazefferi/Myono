@@ -410,6 +410,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (24) — Le foto rifatte dagli originali: nuoto, camminata, Hyrox, CrossFit, padella, e tre OCR in più
 - 2026-10-03 (25) — Il trail running è una disciplina a sé, separata dal trekking
 - 2026-10-03 (26) — La foto della carta guarda il sesso dell'atleta, e CrossFit ha sette foto
+- 2026-10-03 (27) — Una misura sola per la foto di tutte le carte, e i primi piani inquadrati dal viso
 
 ### Mobile e integrazioni
 
@@ -27298,4 +27299,35 @@ palla. La home gli passa il sesso del profilo.
 
 Chi aggiunge una foto con una donna la scrive in `WITH_A_WOMAN`. Lo dice anche la skill `foto-carta`. Con più foto di
 donne per disciplina, la rotazione di un'atleta avrà più di una foto da cui scegliere.
+
+## 2026-10-03 (27) — Una misura sola per la foto di tutte le carte, e i primi piani inquadrati dal viso
+
+Luca, con la home: una gara, una corsa aperta e un'OCR, una sopra l'altra: *«Le foto sono tagliate male, i gradienti di
+tutte le card devono essere allineati e identici in modo che le card messe una sopra l'altra non risultino diverse per
+proporzioni, inquadrature e gradienti»*.
+
+**Prima**:
+- **due misure**: la foto era alta 89 punti in una seduta e 125 nella gara. La sfumatura si stirava sull'altezza di
+  ognuna, e la foto era inquadrata in un punto diverso;
+- **la seduta aperta**: l'ellisse non arrivava a zero in fondo, e la foto finiva con un taglio dritto;
+- **i primi piani**: il sacco e il muro dell'OCR erano inquadrati come i corpi interi, con i piedi inventati, e nella
+  carta chiusa si vedeva la fascia sulla fronte e non il viso.
+
+**Ora**:
+- **una regola sola** per la foto di ogni carta (`.week-plan[data-photo]::before`):
+  - alta 125;
+  - la carta chiusa, più bassa, ne taglia il fondo (`overflow: hidden`);
+  - la stessa inquadratura (`--foto-y` sullo stesso riquadro);
+  - un'ellisse che arriva a zero sul bordo di sotto (raggio verticale 85%).
+  Le carte una sopra l'altra hanno la stessa foto, nello stesso punto, con la stessa sfumatura;
+- **la skill `foto-carta`** ha un modo `--viso`: dalla cima della testa e dal mento, il viso esce alto il 16% della foto
+  con la testa al 12%. Il sacco, la scala, la palla di Hyrox, il prato e il sentiero del trekking sono rifatti così;
+- **la cornice**: lo script toglie da solo la cornice bianca o nera di uno screenshot. La palla di Hyrox ne aveva una di
+  cinque pixel, che nello sfondo generato diventava una riga verticale;
+- **tutte le foto** sono rifatte dagli originali con lo stesso script.
+
+**Il muro dell'OCR è uscito**: il viso sta sul bordo destro dello scatto, e messo dove sta nelle altre carte sarebbe
+uscito per metà. L'OCR ha cinque foto.
+
+**Non rifatta**: la palestra (i bicipiti), che non ha l'originale.
 

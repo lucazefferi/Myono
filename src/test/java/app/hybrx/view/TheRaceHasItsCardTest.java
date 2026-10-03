@@ -76,6 +76,7 @@ class TheRaceHasItsCardTest {
     void thePhotoIsAsTallAsTheCard() throws Exception {
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css).contains(".week-plan.race-card[data-photo]::before { height: 125px; max-height: 100%; }");
+        // Dal 03/10 la foto e' alta 125 in ogni carta, la gara compresa: una regola sola (TheFoodDetailsFoldOnTheHomeTest).
+        assertThat(css).doesNotContain(".week-plan.race-card[data-photo]::before");
     }
 }

@@ -16882,11 +16882,6 @@ label.error-page-menu {
   color: var(--mut);
 }
 .race-card-facts > span + span::before { content: "\00a0\00b7\00a0"; }
-/* La foto alta quanto la carta della gara chiusa (Luca, 03/10: «Se la card è più alta mostra anche la parte bassa della
-   foto»): la carta di una seduta chiusa e' alta 89 e la foto e' quella, questa 125 (misurata a 360 e 390), e sotto la foto
-   restava il vuoto. Ferma anche qui quando la piega si apre, come chiesto il 30/09; senza la riga sotto il nome la carta e'
-   piu' bassa, e la foto non la passa (max-height). */
-.week-plan.race-card[data-photo]::before { height: 125px; max-height: 100%; }
 
 /* LA SEDUTA FATTA (Luca, 02/10, mock C: «"in programma oggi" deve far capire quella attivita' era in programma ed e' stata
    fatta»). L'occhiello dice «Fatta», occhiello, giorno e bordo prendono il colore del dettaglio - quello del check-up fatto - e
@@ -16941,22 +16936,29 @@ label.error-page-menu {
    una da sinistra e una dal basso, e dove la foto finiva prima del bordo si vedeva una riga verticale. L'ellisse parte
    dall'angolo in alto a destra e scende a zero sul bordo sinistro e sotto, in undici passi a curva morbida (stesso giorno:
    «Sfumatura piu' graduale e un po' curva»), cosi' non c'e' un punto dove la foto si stacca. E LARGA L'86% (era il 68%:
-   «troppo netta, espanditi a sx»), cosi' la sfumatura ha piu' strada per arrivare al nero. */
+   «troppo netta, espanditi a sx»), cosi' la sfumatura ha piu' strada per arrivare al nero.
+   UNA MISURA SOLA PER TUTTE LE CARTE (Luca, 03/10: «i gradienti di tutte le card devono essere allineati e identici in modo
+   che le card messe una sopra l'altra non risultino diverse per proporzioni, inquadrature e gradienti»). Erano due: 89 punti
+   per una seduta e 125 per la gara, con la sfumatura che si stirava sulla sua altezza e la foto inquadrata in un punto
+   diverso; e aperta una seduta, la foto finiva con un taglio dritto, perche' l'ellisse non arrivava a zero in fondo. Ora la
+   foto e' alta 125 in ogni carta, la carta chiusa piu' bassa ne taglia il fondo (overflow), l'ellisse arriva a zero sul bordo
+   di sotto (raggio verticale 85% dal 15%), e l'inquadratura e' la stessa: --foto-y sullo stesso riquadro. */
+.week-plan[data-photo] { overflow: hidden; }
 .week-plan[data-photo]::before {
   content: "";
   position: absolute;
   top: 0;
   right: 0;
   width: 86%;
-  height: 89px;
+  height: 125px;
   z-index: -1;
   border-radius: 0 var(--r) 0 0;
   background: center right / cover no-repeat;
-  background-position: right min(calc(var(--foto-y, 50%) + 7px), 0px);
+  background-position: right var(--foto-y, 0%);
   -webkit-mask-image:
-    radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
+    radial-gradient(ellipse 115% 85% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
   mask-image:
-    radial-gradient(ellipse 115% 110% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
+    radial-gradient(ellipse 115% 85% at 100% 15%, #000 12%, rgba(0,0,0,.96) 22%, rgba(0,0,0,.88) 32%, rgba(0,0,0,.76) 42%, rgba(0,0,0,.61) 52%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.3) 71%, rgba(0,0,0,.17) 80%, rgba(0,0,0,.07) 89%, rgba(0,0,0,.02) 95%, transparent 100%);
   pointer-events: none;
 }
 .week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-pista.webp'); --foto-y: 8%; }
@@ -16991,13 +16993,13 @@ label.error-page-menu {
 .week-plan[data-photo="crossfit"][data-variant="5"]::before { background-image: url('/img/home/crossfit-trazioni.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"][data-variant="6"]::before { background-image: url('/img/home/crossfit-donna.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"][data-variant="7"]::before { background-image: url('/img/home/crossfit-basso.webp'); --foto-y: 8%; }
-/* L'OCR, tre foto come la corsa (Luca, 03/10). Disciplina dal 03/10, come Hyrox e CrossFit. */
-.week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-muro.webp'); --foto-y: 8%; }
-.week-plan[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-sacco.webp'); --foto-y: 8%; }
-.week-plan[data-photo="ocr"][data-variant="3"]::before { background-image: url('/img/home/ocr-scala.webp'); --foto-y: 8%; }
-.week-plan[data-photo="ocr"][data-variant="4"]::before { background-image: url('/img/home/ocr-rete.webp'); --foto-y: 8%; }
-.week-plan[data-photo="ocr"][data-variant="5"]::before { background-image: url('/img/home/ocr-fango.webp'); --foto-y: 8%; }
-.week-plan[data-photo="ocr"][data-variant="6"]::before { background-image: url('/img/home/ocr-colline.webp'); --foto-y: 8%; }
+/* L'OCR, cinque foto (Luca, 03/10). Il muro e' uscito: il viso era sul bordo destro dello scatto, e messo dove sta nelle
+   altre carte sarebbe uscito per meta' («i gradienti di tutte le card devono essere allineati e identici»). */
+.week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-sacco.webp'); --foto-y: 8%; }
+.week-plan[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-scala.webp'); --foto-y: 8%; }
+.week-plan[data-photo="ocr"][data-variant="3"]::before { background-image: url('/img/home/ocr-rete.webp'); --foto-y: 8%; }
+.week-plan[data-photo="ocr"][data-variant="4"]::before { background-image: url('/img/home/ocr-fango.webp'); --foto-y: 8%; }
+.week-plan[data-photo="ocr"][data-variant="5"]::before { background-image: url('/img/home/ocr-colline.webp'); --foto-y: 8%; }
 /* «Dettagli alimentazione» sulla home (30/09): la padella, preparata da foto-oggi.py come le foto degli sport. */
 .week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-padella.webp'); --foto-y: 40%; }
 /* Dentro la piega i pasti e le due righe stanno sul filo della carta: la carta ha gia' il suo margine, e con quello dei pasti

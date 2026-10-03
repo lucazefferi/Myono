@@ -45,16 +45,20 @@ class TheFoodDetailsFoldOnTheHomeTest {
      * <b>Aprendo, la foto non si muove</b> (Luca, 30/09: <i>«quando espandi non devono spostarsi in basso, abbassale leggermente
      * verticalmente (6/8px) e lasciale cosi' anche quando si espande»</i>). Era alta quanto la carta fino a 170 punti, e «cover» la
      * ingrandiva e la spostava con la carta aperta. Misurata in Chromium: carta chiusa 91, foto 89; aperta, la foto resta 89 e nello
-     * stesso posto, in tutte e quattro le carte.
+     * stesso posto, in tutte e quattro le carte. Dal 03/10 e' alta 125 in ogni carta, la gara compresa: una misura sola, la stessa
+     * inquadratura e la stessa sfumatura («le card messe una sopra l'altra non risultino diverse per proporzioni, inquadrature e
+     * gradienti»).
      */
     @Test
-    @DisplayName("la foto delle carte e' alta 89 sempre, e scende di 7 punti senza scoprire la cima")
+    @DisplayName("la foto e' alta 125 in ogni carta, con la stessa inquadratura e la stessa sfumatura")
     void thePhotoStaysPut() throws Exception {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         String rule = css.substring(css.indexOf(".week-plan[data-photo]::before {"));
         rule = rule.substring(0, rule.indexOf('}'));
-        assertThat(rule).contains("height: 89px;").doesNotContain("100%, 170px")
-                .contains("background-position: right min(calc(var(--foto-y, 50%) + 7px), 0px);");
+        // Una misura sola per tutte le carte (03/10): 125, la stessa inquadratura e un'ellisse che arriva a zero in fondo.
+        assertThat(rule).contains("height: 125px;").doesNotContain("100%, 170px")
+                .contains("background-position: right var(--foto-y, 0%);")
+                .contains("radial-gradient(ellipse 115% 85% at 100% 15%,");
     }
 }

@@ -31,3 +31,12 @@ Chiesto da Luca il 03/10: *«Adatta sempre soggetti e inquadratura per farle sta
    `TheRunCardHasItsPhotoTest`, `TheRunPhotoChangesTest`.
 5. **Guardarla nelle due carte**, quella di una seduta (si vede il 62% alto della foto) e quella della gara
    (l'87%), a 360 e 390 (skill `controllo-ui`). La testa intera, il soggetto fra la fine del nome e la freccia.
+
+**Un primo piano si inquadra dal viso** (03/10, «le foto sono tagliate male»): `foto-carta.py ORIGINALE --viso TESTA_Y
+MENTO_Y CENTRO_X NOME`. Il viso esce alto il 16% della foto, con la testa al 12% come nelle altre: nella seduta chiusa si
+vede intero e della stessa grandezza. Se il viso sta sul bordo destro dello scatto, la foto non si puo' inquadrare come le
+altre (il muro dell'OCR): si scarta. Lo script toglie da solo la cornice bianca o nera di uno screenshot, che riflessa nello
+sfondo generato diventava una riga.
+
+**Guardarle tutte insieme**, nella carta chiusa di una seduta: e' quella che ne mostra meno, e dove un viso tagliato si vede.
+
