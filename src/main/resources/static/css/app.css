@@ -16653,7 +16653,7 @@ label.error-page-menu {
   pointer-events: none;
 }
 
-/* «Cosa alleni?»: al posto di «tocca per modificare», la tessera con la penna (28/09), la stessa di
+/* «La tua settimana tipo»: al posto di «tocca per modificare», la tessera con la penna (28/09), la stessa di
    «Modifica» sulle date - disegno e pittura sono nelle regole di .event-row-edit::before/::after. Qui
    solo il posto: 44 di bersaglio in coda al titolo, prima della freccia della piega. */
 .discipline-card > summary .discipline-edit {

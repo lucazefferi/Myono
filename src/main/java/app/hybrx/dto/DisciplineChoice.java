@@ -46,18 +46,27 @@ public class DisciplineChoice {
     private Integer yearsTraining;
 
     /**
-     * Il passo sul chilometro secco, come si scrive: {@code 4:05}. In secondi qui, mai nel
-     * template.
+     * Il passo sul chilometro secco, in due caselle: i minuti e i secondi, come si scrivono. In secondi qui, mai
+     * nel template.
      *
      * <p>Due passi e non uno, perche' <i>"il passo che tieni di solito"</i> non ha una risposta: il
      * passo che si tiene dipende da quanto si corre. Un 3:40 sul chilometro e un 3:40 sui cinque
      * sono due atleti diversi, e la distanza fra i due numeri e' esattamente cio' che dice se uno
      * e' veloce o se e' resistente.
+     *
+     * <p><b>Due caselle dal 03/10</b> (Luca: <i>«il campo passo sui 5 km e km secchi deve essere sempre con le
+     * caselle minuti e secondi con i placeholder»</i>): era un campo solo, «4:05», e la tastiera numerica del
+     * telefono non ha i due punti - si scriveva «04.00», o «04,» che non si leggeva. Le caselle sono quelle di
+     * ogni durata della casa ({@code fragments/time-box}), e il dato salvato non cambia: i secondi.
      */
-    private String paceOneKm;
+    private String paceOneKmMin;
+
+    private String paceOneKmSec;
 
     /** Il passo sui cinque chilometri. Lo sa chi l'ha misurato: facoltativo dichiarato. */
-    private String paceFiveKm;
+    private String paceFiveKmMin;
+
+    private String paceFiveKmSec;
 
     private String bestSquatKg;
 
@@ -120,7 +129,7 @@ public class DisciplineChoice {
      * <p>Il campo era {@code type="number"}, e Chromium in italiano perde la virgola: «12,5» diventava
      * 125, un numero valido, salvato in silenzio (26/09, taglio 6). Ora è di testo e il server controlla
      * la forma prima di leggerla ({@link #unreadableKm}). Sulla pagina il campo <b>non porta</b> questo
-     * {@code pattern}: sta dentro «Cosa alleni?», una piega chiusa per chi ha già risposto, e un campo
+     * {@code pattern}: sta dentro «La tua settimana tipo», una piega chiusa per chi ha già risposto, e un campo
      * che il browser rifiuta dentro una piega chiusa non si può nemmeno segnalare - il modulo non parte
      * e non dice niente ({@code src/main/resources/templates/CLAUDE.md}). Il rifiuto lo fa il server,
      * che rimanda la pagina con la piega aperta e il testo scritto.
@@ -167,34 +176,69 @@ public class DisciplineChoice {
     private AthleteDiscipline.Level level(SportType type) {
         return new AthleteDiscipline.Level(
                 within(yearsTraining, 80),
-                type.isDistanceBased() ? paceInSeconds(paceOneKm) : null,
-                type.isDistanceBased() ? paceInSeconds(paceFiveKm) : null,
+                type.isDistanceBased() ? paceInSeconds(paceOneKmMin, paceOneKmSec) : null,
+                type.isDistanceBased() ? paceInSeconds(paceFiveKmMin, paceFiveKmSec) : null,
                 type == SportType.STRENGTH ? decimal(bestSquatKg, 500) : null,
                 type == SportType.STRENGTH ? decimal(bestBenchKg, 400) : null);
     }
 
     /**
-     * {@code 5:30} in 330, oppure null.
+     * Minuti e secondi in secondi, {@code 5} e {@code 30} in 330; null quando non e' detto o non si legge.
      *
-     * <p>Illeggibile vuol dire "non l'ha detto", non "e' un errore": un campo facoltativo battuto
-     * a meta' non puo' rifiutare una schermata che l'atleta ha per il resto compilato.
+     * <p>Qui illeggibile vuol dire "non l'ha detto": chi salva lo ha gia' rifiutato con la frase
+     * ({@link #unreadablePace}, letto dal controller prima di salvare), e una richiesta scritta a mano che
+     * arrivasse lo stesso non deve portare al database un valore fuori dal vincolo.
      */
-    static Integer paceInSeconds(String typed) {
-        // Piu' lungo di quanto la pagina lascia scrivere vale come illeggibile (TextLimits).
-        if (typed == null || typed.isBlank()
-                || !TextLimits.fits(typed, TextLimits.DISCIPLINE_NUMBER)) {
+    static Integer paceInSeconds(String minutes, String seconds) {
+        if (blank(minutes) && blank(seconds)) {
             return null;
         }
-        java.util.regex.Matcher written =
-                java.util.regex.Pattern.compile("^\\s*(\\d{1,2})[:.'](\\d{1,2})\\s*$").matcher(typed);
-        if (!written.matches()) {
+        if (!WHOLE.matcher(minutes == null ? "" : minutes.strip()).matches()
+                || !(blank(seconds) || WHOLE.matcher(seconds.strip()).matches())) {
             return null;
         }
-        int seconds = Integer.parseInt(written.group(1)) * 60 + Integer.parseInt(written.group(2));
+        int sec = blank(seconds) ? 0 : Integer.parseInt(seconds.strip());
+        if (sec > 59) {
+            return null;
+        }
+        int total = Integer.parseInt(minutes.strip()) * 60 + sec;
         // Gli stessi estremi del vincolo sulla colonna, perche' un valore fuori intervallo non
         // deve arrivare al database e tornare indietro come un errore che nessuna schermata sa
         // spiegare: sotto i 2:00 c'e' il record del mondo, sopra i 15:00 si cammina.
-        return seconds >= 120 && seconds <= 900 ? seconds : null;
+        return total >= SHORTEST_PACE && total <= LONGEST_PACE ? total : null;
+    }
+
+    /**
+     * Qualcosa e' stato scritto nelle due caselle del passo, e non e' un passo: i minuti mancano o non sono un
+     * numero intero, i secondi non sono fra 0 e 59, o il tutto non sta fra 2:00 e 15:00 al km. Le due vuote non
+     * lo sono: vuol dire «non lo so», ed e' facoltativo. I secondi vuoti con i minuti scritti sono zero, come
+     * nel foglio del programma ({@code ProgrammeController.pace}).
+     */
+    public static boolean unreadablePace(String minutes, String seconds) {
+        return !(blank(minutes) && blank(seconds)) && paceInSeconds(minutes, seconds) == null;
+    }
+
+    /** I minuti del passo come stanno nella casella, «4», dai secondi salvati; null se non c'e'. */
+    public static String paceMinutes(Integer seconds) {
+        return seconds == null ? null : String.valueOf(seconds / 60);
+    }
+
+    /** I secondi del passo come stanno nella casella, «05», dai secondi salvati; null se non c'e'. */
+    public static String paceSeconds(Integer seconds) {
+        return seconds == null ? null : String.format("%02d", seconds % 60);
+    }
+
+    /** Due minuti al chilometro: sotto c'e' il record del mondo. {@code chk_user_disciplines_pace}. */
+    private static final int SHORTEST_PACE = 120;
+
+    /** Quindici minuti al chilometro: oltre si cammina. {@code chk_user_disciplines_pace}. */
+    private static final int LONGEST_PACE = 900;
+
+    /** Una casella del passo: una o due cifre, come la lascia scrivere la pagina ({@code TextLimits.TIME_BOX}). */
+    private static final java.util.regex.Pattern WHOLE = java.util.regex.Pattern.compile("[0-9]{1,2}");
+
+    private static boolean blank(String typed) {
+        return typed == null || typed.isBlank();
     }
 
     private static BigDecimal decimal(String typed, int most) {
@@ -226,20 +270,48 @@ public class DisciplineChoice {
         this.yearsTraining = yearsTraining;
     }
 
-    public String getPaceOneKm() {
-        return paceOneKm;
+    public String getPaceOneKmMin() {
+        return paceOneKmMin;
     }
 
-    public void setPaceOneKm(String paceOneKm) {
-        this.paceOneKm = paceOneKm;
+    public void setPaceOneKmMin(String paceOneKmMin) {
+        this.paceOneKmMin = paceOneKmMin;
     }
 
-    public String getPaceFiveKm() {
-        return paceFiveKm;
+    public String getPaceOneKmSec() {
+        return paceOneKmSec;
     }
 
-    public void setPaceFiveKm(String paceFiveKm) {
-        this.paceFiveKm = paceFiveKm;
+    public void setPaceOneKmSec(String paceOneKmSec) {
+        this.paceOneKmSec = paceOneKmSec;
+    }
+
+    public String getPaceFiveKmMin() {
+        return paceFiveKmMin;
+    }
+
+    public void setPaceFiveKmMin(String paceFiveKmMin) {
+        this.paceFiveKmMin = paceFiveKmMin;
+    }
+
+    public String getPaceFiveKmSec() {
+        return paceFiveKmSec;
+    }
+
+    public void setPaceFiveKmSec(String paceFiveKmSec) {
+        this.paceFiveKmSec = paceFiveKmSec;
+    }
+
+    /** Il passo sul km salvato, nelle due caselle: riaprire la schermata e salvare non lo deve cancellare. */
+    public void setPaceOneKmSeconds(Integer seconds) {
+        this.paceOneKmMin = paceMinutes(seconds);
+        this.paceOneKmSec = paceSeconds(seconds);
+    }
+
+    /** Lo stesso per i cinque chilometri. */
+    public void setPaceFiveKmSeconds(Integer seconds) {
+        this.paceFiveKmMin = paceMinutes(seconds);
+        this.paceFiveKmSec = paceSeconds(seconds);
     }
 
     public String getBestSquatKg() {

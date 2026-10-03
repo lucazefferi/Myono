@@ -1,8 +1,13 @@
 package app.hybrx.model;
 
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Che atleta è, detto da lui.
@@ -17,9 +22,12 @@ import java.util.Optional;
  * che corrono e vanno in palestra allo stesso modo vogliono sentirsi dire cose diverse se uno è un
  * powerlifter che corre per il fiato e l'altro un maratoneta che fa pesi per non rompersi.
  *
- * <p><b>Uno solo, ed è voluto.</b> Una casella per ognuno lascerebbe scegliere «powerlifter e
- * maratoneta», che è un modo di non rispondere: chi fa davvero tutte e due è un ibrido, e infatti
- * quella voce c'è ed è la prima.
+ * <p><b>Più di uno, da quando Luca l'ha chiesto.</b> Fino al 03/10 era uno solo, ed era voluto: una casella per
+ * ognuno, si diceva, lascerebbe scegliere «powerlifter e maratoneta», che è un modo di non rispondere, e chi fa
+ * davvero tutte e due è un ibrido - infatti quella voce c'è ed è la prima. Luca l'ha rovesciata il 03/10:
+ * <i>«sotto la domanda che atleta sei che è facoltativa deve esserci la possibilità di spuntare più discipline
+ * contemporaneamente»</i>. Chi si dice ibrido e corridore lo dice, e il coach legge tutte e due le parole
+ * ({@code users.athlete_types}, V128); nessuna spunta vuol dire «non l'ha detto».
  *
  * <p>Facoltativo: chi non si riconosce in nessuna non deve inventarsi un'etichetta per passare
  * avanti, e il coach in quel caso non dice niente invece di indovinare.
@@ -81,5 +89,37 @@ public enum AthleteType {
         }
         String wanted = id.strip().toLowerCase(Locale.ROOT);
         return Arrays.stream(values()).filter(type -> type.id.equals(wanted)).findFirst();
+    }
+
+    /**
+     * Le spunte, da quello che arriva o da quello che è salvato: ogni parola letta con {@link #fromId}, quindi
+     * una sconosciuta o vuota si lascia cadere come lì (la forma della casa: una richiesta scritta a mano non
+     * può mettere nel prompt un'etichetta che l'atleta non ha scelto), una ripetuta conta una volta, e
+     * l'ordine è quello dell'elenco e non quello d'arrivo - la riga del profilo e il prompt dicono le stesse
+     * spunte nello stesso ordine. Null è nessuna.
+     */
+    public static List<AthleteType> fromIds(String... ids) {
+        if (ids == null) {
+            return List.of();
+        }
+        Set<AthleteType> ticked = EnumSet.noneOf(AthleteType.class);
+        for (String id : ids) {
+            fromId(id).ifPresent(ticked::add);
+        }
+        return List.copyOf(ticked);
+    }
+
+    /**
+     * Le spunte come viaggiano in un modulo e nella mappa di quello che è stato scritto: gli id separati da una
+     * virgola, «hybrid,runner». Una stringa e non un elenco perché il profilo e la configurazione tengono
+     * ogni campo scritto come testo ({@code ProfileController.asTyped}); nessun id contiene una virgola.
+     */
+    public static List<AthleteType> fromJoined(String joined) {
+        return joined == null ? List.of() : fromIds(joined.split(","));
+    }
+
+    /** Il contrario di {@link #fromJoined}: gli id nell'ordine dell'elenco, vuoto per nessuna spunta. */
+    public static String joined(Collection<AthleteType> types) {
+        return types.stream().sorted().map(AthleteType::id).collect(Collectors.joining(","));
     }
 }

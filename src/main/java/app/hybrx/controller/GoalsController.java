@@ -83,7 +83,7 @@ public class GoalsController {
      * legge anche quello che il campo non lascia partire («٦٢», «6.25e1», «+62»), e «abc» non entra in
      * un {@code BigDecimal}: prima era un 400. Quello che non si legge torna nel campo com'era scritto
      * ({@code goalsTyped}: il peso target per nome, i km per disciplina e non per indice, perché
-     * {@link GoalsForm#complete} ricostruisce le righe), e un km sbagliato apre «Cosa alleni?», dove sta
+     * {@link GoalsForm#complete} ricostruisce le righe), e un km sbagliato apre «La tua settimana tipo», dove sta
      * il campo. E un modulo che non si è convertito ({@code binding}) non arriva mai a
      * {@code updateGoals}: è quello che scriverebbe discipline e obiettivi da un modulo a metà. I tipi
      * del modulo non cambiano: {@link GoalsForm} e {@link DisciplineChoice} sono anche dell'iscrizione.
@@ -162,7 +162,7 @@ public class GoalsController {
         model.addAttribute("recompositionNeedsMeasurements",
                 users.getGoals(userId).contains(AthleteGoal.BODY_RECOMPOSITION)
                         && body.bodyFatPercent(profile) == null);
-        // "What do you train?" opens by itself for somebody who has not answered it yet, and stays
+        // "Your typical week" opens by itself for somebody who has not answered it yet, and stays
         // folded once they have.
         //
         // Asked for by Davide, and his reasoning is the whole rule: "deve essere la prima cosa che

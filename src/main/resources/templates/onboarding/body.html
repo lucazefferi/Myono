@@ -170,16 +170,29 @@
                      una seconda schermata dello stesso passo, cioe' una schermata in piu' da cui uscire. */-->
                 <p class="onboarding-or" th:text="#{onboarding.body.optional}">Optional</p>
 
-                <label for="athleteType">
+                <!--/*
+                  CHE ATLETA SEI, PIU' DI UNA SPUNTA (Luca, 03/10: «sotto la domanda che atleta sei che e' facoltativa
+                  deve esserci la possibilita' di spuntare piu' discipline contemporaneamente»). Era un menu a scelta
+                  singola con «Non l'ho deciso» in cima; ora sono le pastiglie del foglio «Che atleta sei» del profilo,
+                  le stesse classi e lo stesso campo, con una casella ciascuna: tutta la pastiglia (44 punti) risponde
+                  al dito, e senza script e' un modulo normale. Nessuna spunta e' non deciso. Il campo nascosto vuoto
+                  parte sempre, ed e' come il server distingue «nessuna spunta» da un modulo senza le caselle
+                  (ProfileController.withEveryTick).
+                */-->
+                <label>
                     <span th:text="#{field.athleteType}">What kind of athlete</span>
                     <span class="field-optional" th:text="#{onboarding.optional.mark}">optional</span>
                 </label>
-                <select id="athleteType" name="athleteType">
-                    <option value="" th:text="#{field.athleteType.unset}">Not stated</option>
-                    <option th:each="option : ${athleteTypes}" th:value="${option.id()}"
-                            th:selected="${bodyTyped['athleteType'] == option.id()}"
-                            th:text="#{'athleteType.' + ${option.messageSuffix()}}">Hybrid</option>
-                </select>
+                <p class="muted" th:text="#{field.athleteTypes.many}">Tick as many as fit you, or none.</p>
+                <input type="hidden" name="athleteTypes" value="">
+                <fieldset class="programme-kinds profile-picks"
+                          th:with="ticked=${T(app.hybrx.model.AthleteType).fromJoined(bodyTyped['athleteTypes'])}">
+                    <label class="programme-pill" th:each="option : ${athleteTypes}">
+                        <input type="checkbox" name="athleteTypes" th:value="${option.id()}"
+                               th:checked="${ticked.contains(option)}">
+                        <span th:text="#{'athleteType.' + ${option.messageSuffix()}}">Hybrid</span>
+                    </label>
+                </fieldset>
                 <p class="muted" th:text="#{profile.athleteTypeHint}">
                     It sets the tone of what the coach tells you.
                 </p>

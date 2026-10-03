@@ -143,7 +143,7 @@ public class OnboardingController {
      * Only these: a step writes what it asked (taglio 10, D5), and a field it did not send is not erased.
      */
     static final List<String> BODY_FIELDS = List.of("displayName", "birthDate", "weightKg", "heightCm", "sex",
-            "athleteType", "lifestyle", "maxHr");
+            "athleteTypes", "lifestyle", "maxHr");
 
     /** The constraints of {@link ProfileForm} the body answers to; the sixteen years are the service's. */
     private static final List<String> BODY_CHECKED = List.of("displayName", "birthDate", "weightKg", "heightCm",
@@ -221,6 +221,7 @@ public class OnboardingController {
             HttpServletResponse response, Model model) {
 
         CurrentUser user = currentUser.get();
+        typed = ProfileController.withEveryTick(typed, request);
         ProfileForm form = bodyForm();
         Map<String, String> errors = ProfileController.readFields(BODY_FIELDS, BODY_CHECKED, typed, form, validator);
         requireEssentials(form, errors);
@@ -585,7 +586,8 @@ public class OnboardingController {
      *
      * <p><b>The numbers are read as typed first</b> (taglio 10, D6, 27/09), as {@code GoalsController.save}
      * does: the target weight with {@link app.hybrx.dto.BodyWeightField}, and for each discipline <b>that is
-     * ticked</b> the sessions, the kilometres and the years. They are text fields with no constraint the browser
+     * ticked</b> the sessions, the kilometres, the years and the two boxes of each pace (minutes and seconds, since
+     * 03/10). They are text fields with no constraint the browser
      * can check - they sit in rows the page can hide, and a hidden invalid field stops «Avanti» without a word
      * (critica della pagina, E1 and E2) - so the server refuses what it cannot read, with the sentence and the
      * text back in its field, bound to the discipline and not to the index. Twenty-two sessions are refused, not
@@ -625,6 +627,13 @@ public class OnboardingController {
      */
     private static final java.util.regex.Pattern DISCIPLINE_NUMBER =
             java.util.regex.Pattern.compile("disciplines\\[0*(\\d+)]\\.(weeklySessions|weeklyKm|yearsTraining)");
+
+    /**
+     * One of the two boxes of a pace, minutes or seconds, of the kilometre or of the five (03/10, Luca: «il campo
+     * passo ... deve essere sempre con le caselle minuti e secondi»): read in pairs, because a pace is the two.
+     */
+    private static final java.util.regex.Pattern DISCIPLINE_PACE =
+            java.util.regex.Pattern.compile("disciplines\\[0*(\\d+)]\\.(paceOneKm|paceFiveKm)(Min|Sec)");
 
     /** A discipline's field of any kind, for a binding error: which row it belongs to. */
     private static final java.util.regex.Pattern DISCIPLINE_FIELD =
@@ -674,6 +683,25 @@ public class OnboardingController {
                 errors.put(sport + "." + field, key);
             }
         });
+        // The paces, two boxes each: refused together, with both boxes back as typed and the sentence under them.
+        Map<String, String[]> paces = new LinkedHashMap<>();
+        typed.forEach((name, value) -> {
+            java.util.regex.Matcher box = DISCIPLINE_PACE.matcher(name);
+            if (box.matches() && ticked.contains(box.group(1))) {
+                String[] pair = paces.computeIfAbsent(box.group(1) + "." + box.group(2), key -> new String[2]);
+                pair["Min".equals(box.group(3)) ? 0 : 1] = value;
+            }
+        });
+        paces.forEach((rowAndPace, pair) -> {
+            if (app.hybrx.dto.DisciplineChoice.unreadablePace(pair[0], pair[1])) {
+                String row = rowAndPace.substring(0, rowAndPace.indexOf('.'));
+                String pace = rowAndPace.substring(rowAndPace.indexOf('.') + 1);
+                String sport = typed.getOrDefault("disciplines[" + row + "].sport", "");
+                kept.put(sport + "." + pace + "Min", pair[0] == null ? "" : cutBox(pair[0]));
+                kept.put(sport + "." + pace + "Sec", pair[1] == null ? "" : cutBox(pair[1]));
+                errors.put(sport + "." + pace, "onboarding.sports.error.pace");
+            }
+        });
         if (!errors.isEmpty()) {
             return errors.values().iterator().next();
         }
@@ -687,6 +715,11 @@ public class OnboardingController {
             }
         }
         return null;
+    }
+
+    /** A box of a pace as it goes back after a refusal: one character past its limit at most (S-201). */
+    private static String cutBox(String typed) {
+        return typed.length() > TextLimits.TIME_BOX + 1 ? typed.substring(0, TextLimits.TIME_BOX + 1) : typed;
     }
 
     /** Empty (not said), or a whole number from 0 to {@code most}, as typed: «3», not «3,5» nor «22» for 21. */

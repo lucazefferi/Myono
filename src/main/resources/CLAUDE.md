@@ -366,7 +366,7 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   e il peso target con `BodyWeightField`, i km degli obiettivi con `DisciplineChoice.KM_PATTERN`. Il server
   guarda **la forma prima del numero**, perché il convertitore dei decimali registrato per ogni modulo legge
   anche «٦٢», «6.25e1» e «+62», che il campo ferma. E **un campo dentro una piega chiusa non porta
-  `pattern`** (i km, dentro «Cosa alleni?»): il browser lo rifiuterebbe senza poterlo mostrare
+  `pattern`** (i km, dentro «La tua settimana tipo»): il browser lo rifiuterebbe senza poterlo mostrare
   (`src/main/resources/templates/CLAUDE.md`); lo rifiuta il server, che riapre la piega con il testo scritto. **E
   nemmeno `min`, `max`, `step` o `type="number"`, e vale per tutto quello che si chiude o si nasconde** (taglio 10,
   27/09): il peso target dentro l'area chiusa della configurazione, e sedute, anni e km in una riga che il foglio di

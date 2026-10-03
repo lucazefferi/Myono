@@ -202,7 +202,7 @@ public class ProfileController {
         typed.put("maxHr", form.getMaxHr() == null ? null : form.getMaxHr().toString());
         typed.put("sex", form.getSex());
         typed.put("lifestyle", form.getLifestyle());
-        typed.put("athleteType", form.getAthleteType());
+        typed.put("athleteTypes", form.getAthleteTypes());
         typed.put("preferredLanguage", form.getPreferredLanguage());
         return typed;
     }
@@ -238,6 +238,7 @@ public class ProfileController {
                 .orElseThrow(() -> new app.hybrx.exception.NotFoundException("No profile sheet " + part));
         CurrentUser user = currentUserProvider.get();
 
+        typed = withEveryTick(typed, request);
         ProfileForm form = new ProfileForm();
         Map<String, String> errors = read(sheet, typed, form);
         if (!errors.isEmpty()) {
@@ -270,6 +271,22 @@ public class ProfileController {
         }
         redirectAttributes.addFlashAttribute("successKey", "profile.saved");
         return "redirect:/profile";
+    }
+
+    /**
+     * What was typed, with every tick of «Che atleta sei» and not only the first: a {@code Map<String, String>} of the
+     * request keeps the first value of a name, and the boxes send one value per tick (Luca, 03/10: more than one). The
+     * ticks travel joined by a comma, the way {@link #asTyped} writes them; the hidden empty field the page always
+     * sends with the boxes is what tells «nothing ticked» (an empty text) from «not asked» (no key at all).
+     */
+    static Map<String, String> withEveryTick(Map<String, String> typed, HttpServletRequest request) {
+        String[] ticks = request.getParameterValues("athleteTypes");
+        if (ticks == null) {
+            return typed;
+        }
+        Map<String, String> all = new java.util.HashMap<>(typed);
+        all.put("athleteTypes", String.join(",", ticks));
+        return all;
     }
 
     /**
@@ -331,7 +348,7 @@ public class ProfileController {
                 }
                 case "sex" -> form.setSex(text);
                 case "lifestyle" -> form.setLifestyle(text);
-                case "athleteType" -> form.setAthleteType(text);
+                case "athleteTypes" -> form.setAthleteTypes(text);
                 case "preferredLanguage" -> form.setPreferredLanguage(text);
                 default -> throw new IllegalStateException("A sheet names a field nobody reads: " + field);
             }
@@ -387,6 +404,9 @@ public class ProfileController {
                     case "heightCm", "waistCm", "neckCm", "hipCm" -> app.hybrx.dto.BodyMeasureField.forTheFlash(text);
                     case "displayName" -> cut(text, app.hybrx.dto.TextLimits.DISPLAY_NAME);
                     case "maxHr" -> cut(text, app.hybrx.dto.TextLimits.HEART_RATE);
+                    // Le spunte rilette: solo id dell'elenco, una volta ciascuno, quindi corte per costruzione.
+                    case "athleteTypes" -> app.hybrx.model.AthleteType.joined(
+                            app.hybrx.model.AthleteType.fromJoined(text));
                     default -> cut(text, A_DATE_OR_A_CHOICE);
                 });
             }

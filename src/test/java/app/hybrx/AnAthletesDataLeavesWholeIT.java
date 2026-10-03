@@ -95,6 +95,8 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
         UUID a = ItUsers.insert(jdbc, mark);
         UUID b = ItUsers.insert(jdbc, "spettatore");
         AccountFixture.seed(jdbc, a, b, mark + ".atleta@example.test", mark);
+        // Che atleta è, con più spunte (V128): un array, che esce come un elenco e non come una stringa del driver.
+        jdbc.update("UPDATE users SET athlete_types = '{hybrid,runner}' WHERE id = ?", a);
 
         List<String> lines = export(a);
 
@@ -112,6 +114,8 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
         Set<String> exported = new TreeSet<>(byTable.keySet());
         exported.remove("export");
         assertThat(exported).as("ogni tabella dei dati di un atleta, e nessun'altra").isEqualTo(tables);
+        assertThat(byTable.get("users")).singleElement().satisfies(me -> assertThat(me.get("athlete_types").toString())
+                .as("le spunte, come elenco").isEqualTo("[\"hybrid\",\"runner\"]"));
         assertThat(byTable.get("export")).singleElement()
                 .satisfies(head -> assertThat(head.get("athlete").asText()).isEqualTo(a.toString()));
 

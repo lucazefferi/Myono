@@ -55,7 +55,7 @@ class EveryProfileSheetWritesOnlyItsFieldsIT extends DatabaseIntegrationTestBase
     private static final Map<String, String> COLUMN = Map.ofEntries(
             Map.entry("displayName", "display_name"), Map.entry("birthDate", "birth_date"),
             Map.entry("weightKg", "weight_kg"), Map.entry("heightCm", "height_cm"), Map.entry("maxHr", "max_hr"),
-            Map.entry("sex", "sex"), Map.entry("lifestyle", "lifestyle"), Map.entry("athleteType", "athlete_type"),
+            Map.entry("sex", "sex"), Map.entry("lifestyle", "lifestyle"), Map.entry("athleteTypes", "athlete_types"),
             Map.entry("waistCm", "waist_cm"), Map.entry("neckCm", "neck_cm"), Map.entry("hipCm", "hip_cm"),
             Map.entry("preferredLanguage", "preferred_language"));
 
@@ -63,7 +63,7 @@ class EveryProfileSheetWritesOnlyItsFieldsIT extends DatabaseIntegrationTestBase
     private static final Map<String, String> TYPED = Map.ofEntries(
             Map.entry("displayName", "Giulia Nuova"), Map.entry("birthDate", "1990-05-05"),
             Map.entry("weightKg", "63,5"), Map.entry("heightCm", "170"), Map.entry("maxHr", "181"),
-            Map.entry("sex", "male"), Map.entry("lifestyle", "sedentary"), Map.entry("athleteType", "runner"),
+            Map.entry("sex", "male"), Map.entry("lifestyle", "sedentary"), Map.entry("athleteTypes", "runner"),
             Map.entry("waistCm", "81,5"), Map.entry("neckCm", "34"), Map.entry("hipCm", "96"),
             Map.entry("preferredLanguage", "en"));
 
@@ -117,7 +117,7 @@ class EveryProfileSheetWritesOnlyItsFieldsIT extends DatabaseIntegrationTestBase
         UUID athlete = ItUsers.insert(jdbc, "ogni-foglio");
         jdbc.update("""
                 UPDATE users SET display_name = 'Giulia', birth_date = DATE '1993-04-12', weight_kg = 62,
-                       height_cm = 168, max_hr = 190, sex = 'female', lifestyle = 'active', athlete_type = 'hybrid',
+                       height_cm = 168, max_hr = 190, sex = 'female', lifestyle = 'active', athlete_types = '{hybrid}',
                        waist_cm = 80, neck_cm = 32, hip_cm = 94, preferred_language = 'it',
                        time_zone = 'Europe/Rome', onboarding_done_at = now()
                  WHERE id = ?""", athlete);
@@ -125,7 +125,8 @@ class EveryProfileSheetWritesOnlyItsFieldsIT extends DatabaseIntegrationTestBase
     }
 
     private Map<String, Object> columns(UUID athlete) {
-        List<String> names = List.copyOf(COLUMN.values());
+        // Come testo: un array torna come un oggetto del driver, e due letture dello stesso array non sono uguali.
+        List<String> names = COLUMN.values().stream().map(column -> column + "::text AS " + column).toList();
         Map<String, Object> row = jdbc.queryForMap("SELECT " + String.join(", ", names)
                 + " FROM users WHERE id = ?", athlete);
         return new LinkedHashMap<>(row);

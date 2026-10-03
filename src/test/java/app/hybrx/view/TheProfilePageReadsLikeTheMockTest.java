@@ -46,7 +46,7 @@ class TheProfilePageReadsLikeTheMockTest {
         var giulia = AccountPages.Profile.giulia();
         var noWeight = new app.hybrx.dto.AthleteProfile(giulia.displayName(), giulia.email(), giulia.birthDate(),
                 null, giulia.heightCm(), giulia.declaredMaxHr(), giulia.preferredLanguage(),
-                giulia.preferredTheme(), giulia.preferredAccent(), giulia.sex(), giulia.lifestyle(), giulia.athleteType(), null, null, null,
+                giulia.preferredTheme(), giulia.preferredAccent(), giulia.sex(), giulia.lifestyle(), giulia.athleteTypes(), null, null, null,
                 giulia.timeZone(), false);
         when(profile.users.getProfile(AccountPages.ATHLETE)).thenReturn(noWeight);
         stubAthlete(profile, noWeight);

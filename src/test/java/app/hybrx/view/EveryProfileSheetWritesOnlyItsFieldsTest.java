@@ -181,7 +181,7 @@ class EveryProfileSheetWritesOnlyItsFieldsTest {
     /** Il modulo lungo di prima, tutto: quello che una scheda vecchia manderebbe. */
     private static String[] everything() {
         return new String[] {"displayName", "Giulia Rossi", "birthDate", "1993-04-12", "weightKg", "63",
-            "heightCm", "168", "maxHr", "", "sex", "female", "lifestyle", "active", "athleteType", "hybrid",
+            "heightCm", "168", "maxHr", "", "sex", "female", "lifestyle", "active", "athleteTypes", "hybrid",
             "waistCm", "", "neckCm", "", "hipCm", "", "preferredLanguage", "it"};
     }
 }

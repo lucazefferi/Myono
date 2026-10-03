@@ -111,7 +111,7 @@ class TheBodyAndFoodColoursReadInTheLightTest {
         for (String pick : List.of("label.discipline-pick", "label.goal-pick")) {
             for (String icon : List.of("svg.ico", "svg.ico.ico-training", "svg.ico.ico-intake")) {
                 // La catena corta, e quella vera di /goals: una regola scritta dopo con un antenato in più
-                // (la piega «Cosa alleni?») vincerebbe solo lì.
+                // (la piega «La tua settimana tipo») vincerebbe solo lì.
                 for (List<Cascade.El> shape : List.of(
                         Cascade.chain("html", "body", "main.app-shell", "li.discipline", pick, icon),
                         Cascade.chain("html", "body", "main.app-shell", "form#goals-form",

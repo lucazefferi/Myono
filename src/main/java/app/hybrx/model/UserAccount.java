@@ -17,6 +17,8 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
 import org.hibernate.annotations.DynamicUpdate;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 
 /**
@@ -104,9 +106,14 @@ public class UserAccount {
     @Column(name = "lifestyle", length = 16)
     private String lifestyle;
 
-    /** Come si definisce: ibrido, corridore, powerlifter... Null: non l'ha detto. */
-    @Column(name = "athlete_type", length = 16)
-    private String athleteType;
+    /**
+     * Come si definisce: ibrido, corridore, powerlifter... anche piu' di uno (Luca, 03/10). Vuoto: non l'ha
+     * detto. Un array di PostgreSQL e non una tabella (V128): si legge con la riga, come il resto del profilo.
+     * Ha preso il posto di {@code athlete_type}, una parola sola, tolta dalla stessa migrazione.
+     */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "athlete_types", nullable = false, columnDefinition = "text[]")
+    private String[] athleteTypes = new String[0];
 
     /** Corsa e palestra in giorni diversi. Null: non l'ha detto, e lo si ricava dallo storico. */
     @Column(name = "separate_run_and_gym")
@@ -418,13 +425,16 @@ public class UserAccount {
         this.lifestyle = value == null ? null : value.id();
     }
 
-    /** Null quando non l'ha detto, e nessuno sceglie per lui: vedi {@link AthleteType}. */
-    public AthleteType getAthleteType() {
-        return AthleteType.fromId(athleteType).orElse(null);
+    /** Le spunte, nell'ordine dell'elenco; vuoto quando non l'ha detto, e nessuno sceglie per lui: vedi {@link AthleteType}. */
+    public java.util.List<AthleteType> getAthleteTypes() {
+        return AthleteType.fromIds(athleteTypes);
     }
 
-    public void setAthleteType(AthleteType value) {
-        this.athleteType = value == null ? null : value.id();
+    /** Scrive le spunte senza doppioni e nell'ordine dell'elenco, cosi' due salvataggi uguali sono la stessa riga. */
+    public void setAthleteTypes(java.util.Collection<AthleteType> values) {
+        this.athleteTypes = values == null ? new String[0]
+                : values.stream().filter(java.util.Objects::nonNull).distinct().sorted()
+                        .map(AthleteType::id).toArray(String[]::new);
     }
 
     public Boolean getSeparateRunAndGym() {

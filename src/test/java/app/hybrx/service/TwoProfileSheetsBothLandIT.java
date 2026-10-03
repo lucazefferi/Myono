@@ -121,7 +121,7 @@ class TwoProfileSheetsBothLandIT extends DatabaseIntegrationTestBase {
         form.setHeightCm(new BigDecimal("168"));
         form.setSex("female");
         form.setLifestyle("active");
-        form.setAthleteType("hybrid");
+        form.setAthleteTypes("hybrid");
         form.setPreferredLanguage("it");
         return form;
     }

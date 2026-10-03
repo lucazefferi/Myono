@@ -311,11 +311,12 @@ public class UserService {
         if (fields.contains("lifestyle")) {
             account.setLifestyle(Lifestyle.fromId(form.getLifestyle()).orElse(null));
         }
-        // Un valore che non e' dell'elenco diventa "non l'ha detto", non un errore: l'elenco chiuso
-        // sta nel menu, e quello che arriva da una richiesta fatta a mano non deve poter scrivere
-        // un'etichetta che il coach poi legge come se fosse dell'atleta.
-        if (fields.contains("athleteType")) {
-            account.setAthleteType(app.hybrx.model.AthleteType.fromId(form.getAthleteType()).orElse(null));
+        // Le spunte (Luca, 03/10: piu' di una). Una parola che non e' dell'elenco si lascia cadere, non e' un
+        // errore: l'elenco chiuso sta nelle caselle, e quello che arriva da una richiesta fatta a mano non deve
+        // poter scrivere un'etichetta che il coach poi legge come se fosse dell'atleta. Null e' «non chiesto»:
+        // il modulo non aveva le caselle (il loro campo nascosto), e le spunte di prima restano.
+        if (fields.contains("athleteTypes") && form.getAthleteTypes() != null) {
+            account.setAthleteTypes(app.hybrx.model.AthleteType.fromJoined(form.getAthleteTypes()));
         }
         if (fields.contains("waistCm")) {
             account.setWaistCm(form.getWaistCm());

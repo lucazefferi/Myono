@@ -32,7 +32,7 @@ public class ProfileForm {
      */
     public static final java.util.List<String> FIELDS = java.util.List.of(
             "displayName", "birthDate", "weightKg", "heightCm", "maxHr", "sex", "lifestyle",
-            "athleteType", "waistCm", "neckCm", "hipCm", "preferredLanguage");
+            "athleteTypes", "waistCm", "neckCm", "hipCm", "preferredLanguage");
 
     @NotBlank(message = "{validation.displayName.required}")
     @Size(max = TextLimits.DISPLAY_NAME, message = "{validation.displayName.tooLong}")
@@ -75,12 +75,19 @@ public class ProfileForm {
     private String lifestyle;
 
     /**
-     * Come si definisce: ibrido, corridore, powerlifter…
+     * Come si definisce: ibrido, corridore, powerlifter… anche piu' di uno (Luca, 03/10), come viaggia nel
+     * modulo: gli id separati da una virgola ({@code AthleteType.fromJoined}). Vuoto e' nessuna spunta.
+     *
+     * <p><b>Null e' «non chiesto», e non cancella.</b> Con le caselle «nessuna spunta» non manda niente, come un
+     * modulo che il campo non l'ha: per distinguerli la pagina manda sempre un campo nascosto con lo stesso nome
+     * e il valore vuoto, e solo dove c'e' il servizio scrive (la regola di {@code AthleteDiscipline.Asked}: chi
+     * salva dice cosa ha chiesto). Una scheda aperta prima del rilascio manda {@code athleteType}, al singolare,
+     * e non tocca le spunte.
      *
      * <p>Facoltativo, a differenza dei due qui sopra: nessuna stima lo legge. Lo legge il coach, e
      * "non l'ha detto" e' una risposta che sa gestire — inventargli un'etichetta no.
      */
-    private String athleteType;
+    private String athleteTypes;
 
     /**
      * The three circumferences the Navy body-fat estimate needs. All optional, and bounded like the
@@ -116,7 +123,7 @@ public class ProfileForm {
         form.preferredLanguage = profile.preferredLanguage().tag();
         form.sex = profile.sex() == null ? null : profile.sex().id();
         form.lifestyle = profile.lifestyle() == null ? null : profile.lifestyle().id();
-        form.athleteType = profile.athleteType() == null ? null : profile.athleteType().id();
+        form.athleteTypes = app.hybrx.model.AthleteType.joined(profile.athleteTypes());
         form.waistCm = profile.waistCm();
         form.neckCm = profile.neckCm();
         form.hipCm = profile.hipCm();
@@ -187,12 +194,12 @@ public class ProfileForm {
         this.lifestyle = lifestyle;
     }
 
-    public String getAthleteType() {
-        return athleteType;
+    public String getAthleteTypes() {
+        return athleteTypes;
     }
 
-    public void setAthleteType(String athleteType) {
-        this.athleteType = athleteType;
+    public void setAthleteTypes(String athleteTypes) {
+        this.athleteTypes = athleteTypes;
     }
 
     public BigDecimal getWaistCm() {

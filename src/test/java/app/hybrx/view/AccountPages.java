@@ -119,9 +119,14 @@ public final class AccountPages {
         private final MockMvc mvc;
 
         public Profile() {
+            this(giulia());
+        }
+
+        /** Lo stesso, con un altro profilo: le righe dicono quello che c'è salvato. */
+        public Profile(app.hybrx.dto.AthleteProfile profile) {
             CurrentUserProvider current = mock(CurrentUserProvider.class);
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "giulia@example.com", "Giulia", Role.USER));
-            when(users.getProfile(ATHLETE)).thenReturn(giulia());
+            when(users.getProfile(ATHLETE)).thenReturn(profile);
             when(users.getPreferredLanguage(ATHLETE)).thenReturn(app.hybrx.model.SupportedLanguage.ITALIAN);
             // I sedici anni sono del servizio dal taglio 10 (D5): la regola vera, sull'oggi del servizio.
             app.hybrx.service.UserService rule = app.hybrx.service.UserServiceForTests.with(
@@ -130,7 +135,7 @@ public final class AccountPages {
             when(users.ageRefusal(org.mockito.ArgumentMatchers.any()))
                     .thenAnswer(ask -> rule.ageRefusal(ask.getArgument(0)));
             CurrentAthlete athlete = mock(CurrentAthlete.class);
-            when(athlete.profile()).thenReturn(java.util.Optional.of(giulia()));
+            when(athlete.profile()).thenReturn(java.util.Optional.of(profile));
             when(athlete.now()).thenReturn(new app.hybrx.dto.AthleteNow(ZoneId.of("Europe/Rome"),
                     LocalDate.of(2026, 9, 27), java.time.LocalTime.of(9, 30)));
             controller = new app.hybrx.controller.ProfileController(users, current,
@@ -152,7 +157,7 @@ public final class AccountPages {
                     LocalDate.of(1993, 4, 12), new java.math.BigDecimal("62.00"),
                     new java.math.BigDecimal("168.00"), null, app.hybrx.model.SupportedLanguage.ITALIAN,
                     app.hybrx.model.Theme.DARK, app.hybrx.model.Accent.CHROME, app.hybrx.model.Sex.FEMALE,
-                    app.hybrx.model.Lifestyle.ACTIVE, app.hybrx.model.AthleteType.HYBRID,
+                    app.hybrx.model.Lifestyle.ACTIVE, java.util.List.of(app.hybrx.model.AthleteType.HYBRID),
                     null, null, null, "Europe/Rome", false);
         }
 

@@ -185,7 +185,7 @@ class TheBodyWeightTakesACommaTest {
         verify(km.users, never()).updateGoals(any(), any(), any());
         String page = BodyPages.render("user/goals", refused.model());
         assertThat(field(page, name)).contains("value=\"12,5x\"");
-        assertThat(page).as("la piega di «Cosa alleni?» si apre: il campo sbagliato è lì dentro")
+        assertThat(page).as("la piega di «La tua settimana tipo» si apre: il campo sbagliato è lì dentro")
                 .containsPattern("<details class=\"card card-fold discipline-card\" id=\"disciplines\"\\s+open");
 
         // Un campo che il binding non legge e che non ha un controllo suo: il modulo a metà non si salva.

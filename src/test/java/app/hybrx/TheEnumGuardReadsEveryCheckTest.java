@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class TheEnumGuardReadsEveryCheckTest {
 
     @Test
-    @DisplayName("varchar, text, un valore solo, OR e due colonne: ogni valore alla sua colonna")
+    @DisplayName("varchar, text, un valore solo, OR, un array e due colonne: ogni valore alla sua colonna")
     void everySpelling() {
         assertThat(CheckLists.read("CHECK (((source)::text = ANY ((ARRAY['INSIGHT'::character varying,"
                 + " 'CHAT_NOTE'::character varying])::text[])))"))
@@ -34,6 +34,8 @@ class TheEnumGuardReadsEveryCheckTest {
         assertThat(CheckLists.read("CHECK (((skip_reason IS NULL) OR ((skip_reason)::text = ANY"
                 + " ((ARRAY['UNEXPECTED'::character varying])::text[]))))"))
                 .containsOnlyKeys("skip_reason");
+        assertThat(CheckLists.read("CHECK ((athlete_types <@ ARRAY['hybrid'::text, 'runner'::text]))"))
+                .containsEntry("athlete_types", Set.of("hybrid", "runner"));
     }
 
     @Test

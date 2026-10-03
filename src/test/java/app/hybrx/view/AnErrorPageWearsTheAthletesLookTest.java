@@ -79,7 +79,7 @@ class AnErrorPageWearsTheAthletesLookTest {
     private static AthleteProfile giulia() {
         return new AthleteProfile("Giulia Rossi", "giulia@example.com", LocalDate.of(1993, 4, 12),
                 new BigDecimal("62"), new BigDecimal("168"), null, SupportedLanguage.ITALIAN,
-                Theme.DARK, Accent.NEON, Sex.FEMALE, Lifestyle.ACTIVE, AthleteType.HYBRID,
+                Theme.DARK, Accent.NEON, Sex.FEMALE, Lifestyle.ACTIVE, java.util.List.of(AthleteType.HYBRID),
                 null, null, null, "Europe/Rome", false);
     }
 

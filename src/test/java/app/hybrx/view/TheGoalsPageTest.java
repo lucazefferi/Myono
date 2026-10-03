@@ -14,14 +14,14 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Davide sulle discipline: *«lascia visualizzazione esattamente così come è ora, semplicemente
  * ingloba le sue sezioni»* e *«deve essere la prima cosa che utente seleziona … ma dopo non gli
- * interessa»*: «Cosa alleni?» prima, piegata, aperta quando è vuota; gli obiettivi dentro la piega della
+ * interessa»*: «La tua settimana tipo» prima, piegata, aperta quando è vuota; gli obiettivi dentro la piega della
  * loro disciplina. Il mock porta gli obiettivi fuori, a riquadri: non si porta (decisione per Davide).
  * La testata esce dalla carta, con la riga vera: gli obiettivi non accendono più le sezioni della home.
  */
 class TheGoalsPageTest {
 
     @Test
-    @DisplayName("la testata con la riga vera, «Cosa alleni?» prima e piegata, il peso, il salva, il disclaimer ultimo")
+    @DisplayName("la testata con la riga vera, «La tua settimana tipo» prima e piegata, il peso, il salva, il disclaimer ultimo")
     void theOrder() {
         String page = BodyPages.render("user/goals", new BodyPages.Goals().get().model());
 
@@ -31,7 +31,9 @@ class TheGoalsPageTest {
                 "id=\"goals-weight\"", "class=\"btn btn-primary mt-24\" type=\"submit\"", "class=\"card disclaimer\"");
         assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(page, "id=\"disciplines\"")))
                 .as("chi ha già risposto la trova piegata").doesNotContain("open");
-        assertThat(TemplatePages.element(page, "id=\"disciplines\"")).contains("class=\"goal-fold\"");
+        assertThat(TemplatePages.element(page, "id=\"disciplines\"")).contains("class=\"goal-fold\"")
+                .as("il nome della configurazione anche qui (Luca, 03/10)").contains("<span>La tua settimana tipo</span>")
+                .doesNotContain("Cosa alleni");
     }
 
     @Test

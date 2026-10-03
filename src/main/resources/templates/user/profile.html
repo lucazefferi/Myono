@@ -124,10 +124,17 @@
                         <span class="record-head">
                             <span class="record-what" th:text="#{profile.row.athleteType}">What kind of athlete</span>
                         </span>
+                        <!--/* Le spunte in breve, unite da un punto: le prime due e quante altre («Ibrido ·
+                             Corridore +1»), perche' a 360 punti la colonna di destra non regge nove nomi e i
+                             puntini si mangerebbero proprio il conto. Nessuna: «Non detto», come prima. */-->
                         <span class="record-state"
-                              th:text="${profile.athleteType() != null}
-                                       ? ${#messages.msg('profile.short.athleteType.' + profile.athleteType().messageSuffix())}
-                                       : #{profile.short.unset}">Hybrid</span>
+                              th:with="types=${profile.athleteTypes()},
+                                       first=${types.size() > 0} ? ${#messages.msg('profile.short.athleteType.' + types[0].messageSuffix())} : null,
+                                       second=${types.size() > 1} ? ${#messages.msg('profile.short.athleteType.' + types[1].messageSuffix())} : null"
+                              th:text="${types.isEmpty()} ? #{profile.short.unset}
+                                       : (${types.size() == 1} ? ${first}
+                                       : (${types.size() == 2} ? #{profile.short.athleteTypes.two(${first}, ${second})}
+                                       : #{profile.short.athleteTypes.more(${first}, ${second}, ${types.size() - 2})}))">Hybrid</span>
                     </a>
                 </li>
                 <li class="record-tile body-row">
@@ -489,8 +496,14 @@
       ---------- che atleta sei ----------
 
       "L'utente nel profilo deve poter selezionare anche il tipo di atleta che e'". Non e' la stessa cosa
-      delle discipline (quelle dicono cosa fa, questa come si considera). Facoltativo, con «Non l'ho
-      deciso» per primo: chi non si riconosce in nessuna non deve inventarsi un'etichetta.
+      delle discipline (quelle dicono cosa fa, questa come si considera). Facoltativo: chi non si riconosce
+      in nessuna non deve inventarsi un'etichetta.
+
+      PIU' DI UNA SPUNTA dal 03/10 (Luca: «la possibilita' di spuntare piu' discipline contemporaneamente»):
+      le pastiglie della casa con una casella invece del radio, e la voce «Non l'ho deciso» non c'e' piu' -
+      nessuna spunta e' non deciso. Il campo nascosto vuoto con lo stesso nome parte sempre: e' come il
+      server distingue «nessuna spunta» (le toglie) da un modulo che le caselle non le aveva (non le tocca).
+      Lo stesso campo, con le stesse pastiglie, sta in «Parlami di te» della configurazione.
     */-->
     <dialog class="checkin-dialog" id="tipo"
             th:with="apre=${openSheet == 'tipo'}"
@@ -507,15 +520,13 @@
                 </a>
             </header>
             <div class="record-sheet-body">
-                <fieldset class="programme-kinds profile-picks">
-                    <label class="programme-pill">
-                        <input type="radio" name="athleteType" value=""
-                               th:checked="${profileTyped['athleteType'] == null or profileTyped['athleteType'] == ''}">
-                        <span th:text="#{field.athleteType.unset}">Not stated</span>
-                    </label>
+                <p class="muted profile-sheet-note" th:text="#{field.athleteTypes.many}">Tick as many as fit you, or none.</p>
+                <input type="hidden" name="athleteTypes" value="">
+                <fieldset class="programme-kinds profile-picks"
+                          th:with="ticked=${T(app.hybrx.model.AthleteType).fromJoined(profileTyped['athleteTypes'])}">
                     <label class="programme-pill" th:each="option : ${athleteTypes}">
-                        <input type="radio" name="athleteType" th:value="${option.id()}"
-                               th:checked="${profileTyped['athleteType'] == option.id()}">
+                        <input type="checkbox" name="athleteTypes" th:value="${option.id()}"
+                               th:checked="${ticked.contains(option)}">
                         <span th:text="#{'athleteType.' + ${option.messageSuffix()}}">Hybrid</span>
                     </label>
                 </fieldset>

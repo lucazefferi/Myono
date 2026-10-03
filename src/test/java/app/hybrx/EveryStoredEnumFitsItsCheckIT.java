@@ -76,7 +76,7 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
     private static final Map<String, List<String>> WRITTEN_AS_TEXT = Map.ofEntries(
             Map.entry("users.sex", ids(Sex.values(), Sex::id)),
             Map.entry("users.lifestyle", ids(Lifestyle.values(), Lifestyle::id)),
-            Map.entry("users.athlete_type", ids(AthleteType.values(), AthleteType::id)),
+            Map.entry("users.athlete_types", ids(AthleteType.values(), AthleteType::id)),
             Map.entry("users.preferred_language", ids(SupportedLanguage.values(), SupportedLanguage::tag)),
             Map.entry("users.preferred_theme", ids(Theme.values(), Theme::id)),
             Map.entry("users.preferred_accent", ids(Accent.values(), Accent::id)),

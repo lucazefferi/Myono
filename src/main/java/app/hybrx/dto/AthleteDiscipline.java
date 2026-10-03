@@ -60,26 +60,6 @@ public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer we
             return yearsTraining != null || paceOneKm != null || paceFiveKm != null
                     || bestSquatKg != null || bestBenchKg != null;
         }
-
-        /**
-         * Un passo come lo si scrive, {@code 5:30}, o null.
-         *
-         * <p>Qui e non nel template: un'operazione su minuti e secondi scritta in una vista e' un
-         * calcolo che vive nella vista, e questo progetto ha gia' pagato per averne fatti fare uno
-         * al modello.
-         */
-        public static String asWritten(Integer seconds) {
-            return seconds == null ? null
-                    : seconds / 60 + ":" + String.format("%02d", seconds % 60);
-        }
-
-        public String oneKmAsWritten() {
-            return asWritten(paceOneKm);
-        }
-
-        public String fiveKmAsWritten() {
-            return asWritten(paceFiveKm);
-        }
     }
 
     /** Without a partner, which is every caller that has nothing to say about pairing. */

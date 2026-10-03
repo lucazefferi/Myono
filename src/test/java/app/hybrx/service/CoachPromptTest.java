@@ -131,7 +131,7 @@ class CoachPromptTest {
         AthleteProfile powerlifter = new AthleteProfile(
                 "Luca", "athlete@example.com", null, null, null, null,
                 SupportedLanguage.ENGLISH, Theme.DARK, Accent.ATOMIC, null, null,
-                app.hybrx.model.AthleteType.POWERLIFTER, null, null, null, null, false);
+                List.of(app.hybrx.model.AthleteType.POWERLIFTER), null, null, null, null, false);
 
         String context = prompt.athleteContext(powerlifter, List.of(), List.of(), null, null);
 
@@ -144,6 +144,27 @@ class CoachPromptTest {
                         null))
                 .as("chi non l'ha detto non si vede assegnare un'etichetta")
                 .doesNotContain("Calls themselves");
+    }
+
+    /**
+     * Più spunte (Luca, 03/10): il coach le legge tutte, e solo quelle - nessuna parola che l'atleta non ha
+     * spuntato, nemmeno quella che le riassumerebbe («ibrido» per un corridore che fa powerlifting).
+     */
+    @Test
+    @DisplayName("il coach legge tutte le spunte, e niente di più")
+    void carriesEveryTick() {
+        AthleteProfile both = new AthleteProfile(
+                "Luca", "athlete@example.com", null, null, null, null,
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.ATOMIC, null, null,
+                List.of(app.hybrx.model.AthleteType.RUNNER, app.hybrx.model.AthleteType.POWERLIFTER),
+                null, null, null, null, false);
+
+        String context = prompt.athleteContext(both, List.of(), List.of(), null, null);
+
+        assertThat(context.lines().filter(line -> line.startsWith("- Calls themselves")).toList())
+                .singleElement().asString()
+                .startsWith("- Calls themselves: runner, powerlifter (")
+                .doesNotContain("hybrid");
     }
 
     @Test

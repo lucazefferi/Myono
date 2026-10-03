@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import app.hybrx.model.OnboardingStep;
 
 /**
- * «Cosa alleni?», il mock 42 (taglio 10, 27/09): ogni disciplina è una tessera, e sotto la tessera scelta la sua
+ * «La tua settimana tipo», il mock 42 (taglio 10, 27/09): ogni disciplina è una tessera, e sotto la tessera scelta la sua
  * carta - sedute, km, livello.
  *
  * <p>Tre cose la tengono in piedi, e ognuna saltata la rompe senza un errore: la casella è DENTRO l'etichetta (la

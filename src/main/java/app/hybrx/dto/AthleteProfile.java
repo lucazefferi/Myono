@@ -35,13 +35,14 @@ public record AthleteProfile(
         Sex sex,
         Lifestyle lifestyle,
         /**
-         * Come l'atleta si definisce: ibrido, corridore, powerlifter… Null quando non l'ha detto.
+         * Come l'atleta si definisce: ibrido, corridore, powerlifter… anche più di uno (Luca, 03/10), nell'ordine
+         * dell'elenco. Vuoto quando non l'ha detto, mai null.
          *
          * <p>Qui dentro e non letto a parte per la stessa ragione di tutto il resto: ogni pagina
          * legge gia' questa riga una volta, e una seconda query per una parola disferebbe il lavoro
          * che ha portato una resa a una lettura sola della tabella users.
          */
-        AthleteType athleteType,
+        java.util.List<AthleteType> athleteTypes,
         BigDecimal waistCm,
         BigDecimal neckCm,
         BigDecimal hipCm,
@@ -65,6 +66,11 @@ public record AthleteProfile(
          */
         boolean onboardingPending) {
 
+    /** Null è nessuna spunta: una pagina o una prova che non ne sa niente non deve scriverci un controllo. */
+    public AthleteProfile {
+        athleteTypes = athleteTypes == null ? java.util.List.of() : java.util.List.copyOf(athleteTypes);
+    }
+
     public static AthleteProfile from(UserAccount account) {
         return new AthleteProfile(
                 account.getDisplayName(),
@@ -78,7 +84,7 @@ public record AthleteProfile(
                 account.getPreferredAccent(),
                 account.getSex(),
                 account.getLifestyle(),
-                account.getAthleteType(),
+                account.getAthleteTypes(),
                 account.getWaistCm(),
                 account.getNeckCm(),
                 account.getHipCm(),

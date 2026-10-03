@@ -51,7 +51,7 @@ class TheIncompleteBannerSaysWhatIsMissingTest {
         AthleteProfile giulia = AccountPages.Profile.giulia();
         AthleteProfile missing = new AthleteProfile(giulia.displayName(), giulia.email(), giulia.birthDate(), null,
                 null, giulia.declaredMaxHr(), giulia.preferredLanguage(), giulia.preferredTheme(), giulia.preferredAccent(), giulia.sex(), null,
-                giulia.athleteType(), giulia.waistCm(), giulia.neckCm(), giulia.hipCm(), giulia.timeZone(),
+                giulia.athleteTypes(), giulia.waistCm(), giulia.neckCm(), giulia.hipCm(), giulia.timeZone(),
                 giulia.onboardingPending());
 
         assertThat(banner(missing, Locale.ITALIAN)).contains("Aggiungi il peso, l'altezza e quanto ti muovi.");
@@ -76,7 +76,7 @@ class TheIncompleteBannerSaysWhatIsMissingTest {
 
     private static AthleteProfile withoutLifestyle(AthleteProfile p) {
         return new AthleteProfile(p.displayName(), p.email(), p.birthDate(), p.weightKg(), p.heightCm(), p.declaredMaxHr(),
-                p.preferredLanguage(), p.preferredTheme(), p.preferredAccent(), p.sex(), null, p.athleteType(), p.waistCm(),
+                p.preferredLanguage(), p.preferredTheme(), p.preferredAccent(), p.sex(), null, p.athleteTypes(), p.waistCm(),
                 p.neckCm(), p.hipCm(), p.timeZone(), p.onboardingPending());
     }
 }

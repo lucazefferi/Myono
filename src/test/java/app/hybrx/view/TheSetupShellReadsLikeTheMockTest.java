@@ -59,9 +59,25 @@ class TheSetupShellReadsLikeTheMockTest {
         assertThat(bars).contains("aria-label=\"Passo 3 di 9\"");
         assertThat(bar(bars, "Tu")).contains("is-done").contains("Tu, fatta");
         assertThat(bar(bars, "Misure")).contains("is-skipped").contains("Misure, lasciata per dopo");
-        assertThat(bar(bars, "Allenamento")).contains("is-current").contains("aria-current=\"step\"")
-                .contains("Allenamento, questa");
+        assertThat(bar(bars, "Settimana tipo")).contains("is-current").contains("aria-current=\"step\"")
+                .contains("Settimana tipo, questa");
         assertThat(bar(bars, "Obiettivi")).doesNotContain("is-").contains("Obiettivi, da fare");
+    }
+
+    /**
+     * Il passo delle discipline si chiama «La tua settimana tipo» (Luca, 03/10: «la sezione cosa alleni deve essere
+     * nominata la tua settimana tipo»): il titolo della scheda, il titolo della pagina e l'occhiello, che dice il nome
+     * della barra. E lo stesso, poche ore dopo, la sezione di /goals che fa la stessa domanda ({@code TheGoalsPageTest}).
+     */
+    @Test
+    @DisplayName("il passo delle discipline è «La tua settimana tipo», ovunque nella configurazione")
+    void theSportsStepIsTheTypicalWeek() {
+        String page = new OnboardingPages().page(OnboardingStep.SPORTS).replaceAll("(?s)<!--.*?-->", "");
+
+        assertThat(page).contains("<title>La tua settimana tipo</title>")
+                .contains(">La tua settimana tipo</h1>")
+                .contains("Settimana tipo · obbligatoria")
+                .doesNotContain("Cosa alleni").doesNotContain("Allenamento");
     }
 
     @Test

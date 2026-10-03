@@ -169,7 +169,7 @@ class TheDrawerRendersTest {
         AthleteProfile profile = new AthleteProfile(
                 "Luca Rossi", "atleta@example.com", LocalDate.of(1990, 5, 14),
                 new BigDecimal("78.5"), new BigDecimal("181"), (short) 190,
-                SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, Sex.MALE, Lifestyle.ACTIVE, tipo,
+                SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, Sex.MALE, Lifestyle.ACTIVE, List.of(tipo),
                 new BigDecimal("82"), new BigDecimal("38"), null, "Europe/Rome", false);
         Map<String, Object> model = new HashMap<>();
         model.put("athlete", profile);

@@ -11,18 +11,21 @@ import java.util.regex.Pattern;
  * I valori che un {@code CHECK} ammette per ogni sua colonna, letti dalla definizione che PostgreSQL
  * riscrive ({@code pg_get_constraintdef}).
  *
- * <p>Tre grafie, perché PostgreSQL ne scrive tre: {@code IN (...)} diventa
+ * <p>Quattro grafie, perché PostgreSQL ne scrive tre per una colonna di testo e una per un array: {@code IN (...)} diventa
  * {@code (col)::text = ANY ((ARRAY['a'::character varying, ...])::text[])} su un {@code varchar} e
  * {@code col = ANY (ARRAY['a'::text, ...])} su un {@code text}; un {@code IN} con un valore solo
  * diventa {@code (col)::text = 'a'::text}; e un {@code OR} resta una fila di uguaglianze. Ogni
  * valore va alla colonna davanti a cui sta, non a tutto il vincolo: su un {@code CHECK} a due colonne
  * i valori di una non valgono per l'altra. La prima versione ne vedeva una sola, e falliva aperta
- * sulle altre (scan, giro 5); {@code TheEnumGuardReadsEveryCheckTest} le prova tutte.
+ * sulle altre (scan, giro 5); {@code TheEnumGuardReadsEveryCheckTest} le prova tutte. La quarta è un array di
+ * testo con le sue parole prese da un elenco, {@code col <@ ARRAY['a'::text, ...]} ({@code users.athlete_types},
+ * V128): senza, il suo {@code CHECK} non era un elenco per questa lettura, e nessuno lo confrontava con l'enum.
  */
 public final class CheckLists {
 
     private static final Pattern EQUALS = Pattern.compile(
-            "\\(?\\b(\\w+)\\)?(?:::[\\w ]+)?\\s*=\\s*(?:ANY\\s*\\(\\(?ARRAY\\[([^\\]]*)\\]|'([^']*)')");
+            "\\(?\\b(\\w+)\\)?(?:::[\\w ]+)?\\s*(?:=\\s*(?:ANY\\s*\\(\\(?ARRAY\\[([^\\]]*)\\]|'([^']*)')"
+                    + "|<@\\s*\\(?ARRAY\\[([^\\]]*)\\])");
     private static final Pattern QUOTED = Pattern.compile("'([^']*)'");
 
     private CheckLists() {
@@ -34,8 +37,9 @@ public final class CheckLists {
         Matcher each = EQUALS.matcher(definition);
         while (each.find()) {
             Set<String> values = columns.computeIfAbsent(each.group(1), c -> new LinkedHashSet<>());
-            if (each.group(2) != null) {
-                Matcher quoted = QUOTED.matcher(each.group(2));
+            String list = each.group(2) != null ? each.group(2) : each.group(4);
+            if (list != null) {
+                Matcher quoted = QUOTED.matcher(list);
                 while (quoted.find()) {
                     values.add(quoted.group(1));
                 }

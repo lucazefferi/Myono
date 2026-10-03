@@ -24,10 +24,10 @@ class TheWelcomePromisesOnlyItsStepsTest {
     void everyStepHasItsRow() {
         String main = LayoutPages.main(new OnboardingPages().page(OnboardingStep.WELCOME));
         assertThat(main.split("class=\"record-tile body-row\"", -1).length - 1).isEqualTo(3);
-        assertThat(main).contains("Chi sei e cosa alleni").contains("Cosa vuoi ottenere").contains("Il resto, se vuoi")
+        assertThat(main).contains("Chi sei e la tua settimana tipo").contains("Cosa vuoi ottenere").contains("Il resto, se vuoi")
                 .contains("<span>Scheda</span>").contains("<span>Settimana</span>")
                 .contains("Dopo gli obiettivi il coach ti propone la tua prima settimana.")
-                .contains("«Tu» e «Allenamento»");
+                .contains("<span>Settimana tipo</span>").contains("«Tu» e «Settimana tipo»");
     }
 
     @Test

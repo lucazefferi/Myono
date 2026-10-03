@@ -122,7 +122,7 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
     /** Ogni istruzione prende l'atleta in ogni {@code ?}. */
     private static final List<String> A_YEAR = List.of(
             """
-            UPDATE users SET weight_kg = 70, height_cm = 175, max_hr = 190, sex = 'female', athlete_type = 'hybrid',
+            UPDATE users SET weight_kg = 70, height_cm = 175, max_hr = 190, sex = 'female', athlete_types = '{hybrid}',
                    health_consent_at = now() - interval '400 days' WHERE id = ?
             """,
             "INSERT INTO user_disciplines (user_id, discipline, weekly_sessions) VALUES (?, 'RUNNING', 3)",

@@ -13,12 +13,15 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="#{onboarding.sports.title}">What you train</title>
+    <title th:text="#{onboarding.sports.title}">Your typical week</title>
 </head>
 <body>
 <main class="app-shell">
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
-        <h1 class="page-title step-heading" th:text="#{onboarding.sports.heading}">What do you train?</h1>
+        <!--/* «La tua settimana tipo» dal 03/10 (Luca: «la sezione cosa alleni deve essere nominata la tua settimana
+             tipo»): il titolo, la testata, la barra, il benvenuto e la fine (onboarding.sports.*); e la stessa domanda
+             su /goals, chiesto lo stesso giorno (field.disciplines). */-->
+        <h1 class="page-title step-heading" th:text="#{onboarding.sports.heading}">Your typical week</h1>
         <p class="muted step-heading" th:text="#{onboarding.sports.intro}">
             Pick what applies and say how much you are aiming for each week.
         </p>
@@ -136,12 +139,12 @@
                           non si sa compilare e' una procedura che si chiude: un livello stimato su
                           quello che c'e' vale piu' di un iscritto in meno.
 
-                          NIENTE min/max SUL PASSO. E' un campo di testo (5:30) proprio per questo:
-                          una convalida del browser su un formato che si batte a meta' rifiuterebbe
-                          l'INTERO modulo - la validazione e' per modulo e non per campo - e con
-                          dieci campi su questa schermata sarebbe un "avanti" che non fa niente
-                          senza dire perche'. Illeggibile qui vuol dire "non l'ha detto", e lo
-                          decide il server.
+                          NIENTE min/max SUL PASSO. Sono due caselle di testo (minuti e secondi, dal
+                          03/10) proprio per questo: una convalida del browser su un formato che si
+                          batte a meta' rifiuterebbe l'INTERO modulo - la validazione e' per modulo e
+                          non per campo - e con dieci campi su questa schermata sarebbe un "avanti"
+                          che non fa niente senza dire perche'. Lo decide il server, che dal 03/10
+                          rifiuta con la frase un passo che non legge invece di tacerlo.
 
                           NON DENTRO A UN <details>: la carta della disciplina la nasconde il foglio
                           di stile quando la tessera non e' spuntata, e i suoi campi non portano
@@ -186,25 +189,42 @@
                                        th:text="#{field.yearsTraining}">Years training</label>
                             </span>
 
+                            <!--/*
+                              IL PASSO IN DUE CASELLE, MINUTI E SECONDI (Luca, 03/10: «il campo passo sui 5 km e km
+                              secchi deve essere sempre con le caselle minuti e secondi con i placeholder»). Era un
+                              campo solo, «5:30», e la tastiera numerica del telefono non ha i due punti: si scriveva
+                              «04.00», o «04,». Le caselle sono quelle di ogni durata della casa (fragments/time-box,
+                              .record-hms), con «min» e «sec» dentro, in grigio. SENZA pattern: la carta della
+                              disciplina si nasconde, e un vincolo del browser su un campo nascosto ferma «Avanti» senza
+                              una parola. Li legge il server, in coppia (OnboardingController.readTheNumbers), e un
+                              rifiuto torna con le due caselle come erano scritte e la frase sotto.
+                            */-->
                             <th:block th:if="${row.distanceBased}">
-                                <span class="discipline-target">
-                                    <input type="text" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).DISCIPLINE_NUMBER}"
-                                           th:field="*{disciplines[__${i.index}__].paceOneKm}"
-                                           th:attr="placeholder=#{field.pace.placeholder},
-                                                    aria-label=#{field.paceOneKm}">
-                                    <label class="discipline-unit"
-                                           th:for="${'disciplines' + i.index + '.paceOneKm'}"
-                                           th:text="#{field.paceOneKm}">Pace over 1 km</label>
-                                </span>
-                                <span class="discipline-target">
-                                    <input type="text" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).DISCIPLINE_NUMBER}"
-                                           th:field="*{disciplines[__${i.index}__].paceFiveKm}"
-                                           th:attr="placeholder=#{field.pace.placeholder},
-                                                    aria-label=#{field.paceFiveKm}">
-                                    <label class="discipline-unit"
-                                           th:for="${'disciplines' + i.index + '.paceFiveKm'}"
-                                           th:text="#{field.paceFiveKm}">Pace over 5 km</label>
-                                </span>
+                                <th:block th:each="pace : ${ {'paceOneKm', 'paceFiveKm'} }"
+                                          th:with="boxId=${'disciplines' + i.index + '.' + pace + 'Min'},
+                                                   boxName=${'disciplines[' + i.index + '].' + pace},
+                                                   boxMax=${T(app.hybrx.dto.TextLimits).TIME_BOX},
+                                                   what=#{'field.' + ${pace}},
+                                                   typedMin=${goalsTyped.get(row.sport + '.' + pace + 'Min')},
+                                                   typedSec=${goalsTyped.get(row.sport + '.' + pace + 'Sec')},
+                                                   shownMin=${typedMin != null ? typedMin : (pace == 'paceOneKm' ? row.paceOneKmMin : row.paceFiveKmMin)},
+                                                   shownSec=${typedSec != null ? typedSec : (pace == 'paceOneKm' ? row.paceOneKmSec : row.paceFiveKmSec)},
+                                                   minLabel=#{field.pace.minutes(${what})},
+                                                   secLabel=#{field.pace.seconds(${what})}">
+                                    <span class="discipline-target discipline-pace">
+                                        <span class="record-hms">
+                                            <span th:replace="~{fragments/time-box :: formBox(${boxName + 'Min'}, ${boxId}, #{unit.minutes}, ${shownMin}, ${minLabel}, ${boxMax}, null, null)}"></span>
+                                            <span th:replace="~{fragments/time-box :: formBox(${boxName + 'Sec'}, null, #{unit.seconds}, ${shownSec}, ${secLabel}, ${boxMax}, null, null)}"></span>
+                                        </span>
+                                        <label class="discipline-unit" th:for="${boxId}" th:text="${what}">Pace over 1 km</label>
+                                    </span>
+                                    <th:block th:if="${goalsErrors.get(row.sport + '.' + pace) != null}"
+                                              th:with="sentence=#{onboarding.sports.error.pace},
+                                                       sport=#{'sport.' + ${row.messageSuffix}}">
+                                        <p class="field-error" data-arrive-here
+                                           th:text="#{onboarding.sports.error.of(${sport}, ${sentence})}">Running - write the pace.</p>
+                                    </th:block>
+                                </th:block>
                             </th:block>
 
                             <th:block th:if="${row.maximalsAsked}">

@@ -336,10 +336,14 @@ public class CoachPrompt {
         // calendario si sentono dire la stessa cosa: al powerlifter che corre per il fiato "bene,
         // aumentiamo il chilometraggio", che e' l'esatto contrario di quello che vuole. La frase
         // dice anche che l'ha scelto lui, perche' il modello non deve leggerla come una diagnosi.
-        if (profile.athleteType() != null) {
-            context.append("- Calls themselves a: ").append(profile.athleteType().id())
-                    .append(" (their own words, from their profile - let it set the tone and the"
-                            + " priorities, never contradict it)\n");
+        // Dal 03/10 possono essere piu' di una (Luca): le parole spuntate, tutte e solo quelle, senza
+        // riassumerle in un'altra («ibrido» per corridore e powerlifter e' una cosa che non ha detto).
+        if (!profile.athleteTypes().isEmpty()) {
+            context.append("- Calls themselves: ")
+                    .append(profile.athleteTypes().stream().map(app.hybrx.model.AthleteType::id)
+                            .collect(java.util.stream.Collectors.joining(", ")))
+                    .append(" (their own words, ticked in their profile - let them set the tone and the"
+                            + " priorities, never contradict them)\n");
         }
         if (bmi != null) {
             context.append("- BMI: ").append(bmi).append('\n');

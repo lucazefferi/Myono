@@ -18,10 +18,9 @@ import app.hybrx.model.SportType;
  * <p>Tre regole, e tutte e tre hanno un modo di rompersi che non si vede:
  *
  * <ul>
- *   <li><b>Illeggibile vuol dire "non l'ha detto"</b>, non "errore". Un campo facoltativo battuto a
- *       metà non può rifiutare una schermata che l'atleta ha per il resto compilato — è la stessa
- *       scelta di {@code PlanSaveForm}, presa dopo che un {@code step="15"} dentro a una piega
- *       chiusa aveva reso muto il salvataggio di una scheda intera.</li>
+ *   <li><b>Illeggibile, qui, vuol dire "non l'ha detto"</b>: il rifiuto con la frase lo fa chi salva, prima
+ *       ({@code DisciplineChoice.unreadablePace}, letto dal passo della configurazione dal 03/10), e una
+ *       richiesta scritta a mano che arrivasse lo stesso non porta al database un passo impossibile.</li>
  *   <li><b>Un dato vale solo dove vuol dire qualcosa.</b> Un massimale di panca appeso al nuoto non
  *       è un dato, è un campo che qualcuno ha compilato perché era lì.</li>
  *   <li><b>Fuori intervallo è come illeggibile.</b> Un passo di 45 secondi al chilometro non arriva
@@ -30,34 +29,47 @@ import app.hybrx.model.SportType;
  */
 class WhatTheAthleteSaysAboutTheirLevelTest {
 
+    /**
+     * Due caselle, minuti e secondi, dal 03/10 (Luca: «il campo passo sui 5 km e km secchi deve essere sempre con le
+     * caselle minuti e secondi»): era un campo solo, «5:30», e la tastiera numerica non ha i due punti.
+     */
     @Test
-    @DisplayName("il passo si scrive 5:30 e si tiene in secondi")
+    @DisplayName("il passo si scrive in minuti e secondi e si tiene in secondi")
     void paceIsReadAsMinutesAndSeconds() {
-        assertThat(running("5:30").level().paceOneKm()).isEqualTo(330);
-        assertThat(running("4:05").level().paceOneKm()).isEqualTo(245);
-        // Come lo si batte davvero: con l'apostrofo, con il punto, con uno spazio intorno.
-        assertThat(running("4'05").level().paceOneKm()).isEqualTo(245);
-        assertThat(running("4.05").level().paceOneKm()).isEqualTo(245);
-        assertThat(running(" 5:30 ").level().paceOneKm()).isEqualTo(330);
+        assertThat(running("5", "30").level().paceOneKm()).isEqualTo(330);
+        assertThat(running("4", "05").level().paceOneKm()).isEqualTo(245);
+        assertThat(running("4", "5").level().paceOneKm()).isEqualTo(245);
+        assertThat(running(" 04 ", " 00 ").level().paceOneKm()).isEqualTo(240);
+        assertThat(running("6", "").level().paceOneKm()).as("i secondi vuoti sono zero").isEqualTo(360);
     }
 
     @Test
-    @DisplayName("e torna a schermo come lo si è scritto, con lo zero davanti ai secondi")
+    @DisplayName("e torna nelle due caselle come lo si è scritto, con lo zero davanti ai secondi")
     void paceComesBackTheWayItIsWritten() {
-        assertThat(running("4:05").level().oneKmAsWritten()).isEqualTo("4:05");
-        assertThat(running("5:30").level().oneKmAsWritten()).isEqualTo("5:30");
-        assertThat(AthleteDiscipline.Level.NOTHING_DECLARED.oneKmAsWritten()).isNull();
-        assertThat(AthleteDiscipline.Level.NOTHING_DECLARED.fiveKmAsWritten()).isNull();
+        DisciplineChoice row = new DisciplineChoice(SportType.RUNNING);
+        row.setPaceOneKmSeconds(245);
+        row.setPaceFiveKmSeconds(null);
+        assertThat(row.getPaceOneKmMin()).isEqualTo("4");
+        assertThat(row.getPaceOneKmSec()).isEqualTo("05");
+        assertThat(row.getPaceFiveKmMin()).isNull();
+        assertThat(row.getPaceFiveKmSec()).isNull();
     }
 
     @Test
-    @DisplayName("un passo illeggibile o impossibile è un passo non dichiarato, non un errore")
-    void anUnreadablePaceIsSilence() {
-        for (String typed : new String[] {"5:", "cinque e mezzo", "", "   ", "1:30", "20:00", "99"}) {
-            assertThat(running(typed).level().paceOneKm())
-                    .as("«" + typed + "» non è un passo, e non deve rifiutare la schermata")
-                    .isNull();
+    @DisplayName("un passo illeggibile o impossibile non arriva al database, e chi salva lo rifiuta")
+    void anUnreadablePaceIsRefusedBeforeAndSilentAfter() {
+        String[][] wrong = {{"5", "60"}, {"", "30"}, {"cinque", ""}, {"1", "30"}, {"15", "01"}, {"4,", ""},
+            {"4.5", ""}, {"123", "0"}};
+        for (String[] typed : wrong) {
+            assertThat(running(typed[0], typed[1]).level().paceOneKm())
+                    .as("«%s» e «%s» non sono un passo", typed[0], typed[1]).isNull();
+            assertThat(DisciplineChoice.unreadablePace(typed[0], typed[1]))
+                    .as("«%s» e «%s»: rifiutati con la frase", typed[0], typed[1]).isTrue();
         }
+        assertThat(DisciplineChoice.unreadablePace("", "")).as("vuote: non lo sa, ed è facoltativo").isFalse();
+        assertThat(DisciplineChoice.unreadablePace(null, null)).isFalse();
+        assertThat(DisciplineChoice.unreadablePace("2", "00")).isFalse();
+        assertThat(DisciplineChoice.unreadablePace("15", "00")).isFalse();
     }
 
     @Test
@@ -67,7 +79,8 @@ class WhatTheAthleteSaysAboutTheirLevelTest {
         gym.setSelected(true);
         gym.setBestSquatKg("110");
         gym.setBestBenchKg("82,5");
-        gym.setPaceOneKm("5:30");
+        gym.setPaceOneKmMin("5");
+        gym.setPaceOneKmSec("30");
 
         AthleteDiscipline.Level level = gym.toDiscipline().level();
         assertThat(level.bestSquatKg()).isEqualByComparingTo("110.0");
@@ -116,8 +129,10 @@ class WhatTheAthleteSaysAboutTheirLevelTest {
     void theTwoPacesAreTwoQuestions() {
         DisciplineChoice row = new DisciplineChoice(SportType.RUNNING);
         row.setSelected(true);
-        row.setPaceOneKm("3:40");
-        row.setPaceFiveKm("4:15");
+        row.setPaceOneKmMin("3");
+        row.setPaceOneKmSec("40");
+        row.setPaceFiveKmMin("4");
+        row.setPaceFiveKmSec("15");
 
         AthleteDiscipline.Level level = row.toDiscipline().level();
         assertThat(level.paceOneKm()).isEqualTo(220);
@@ -127,15 +142,17 @@ class WhatTheAthleteSaysAboutTheirLevelTest {
         // misurato.
         DisciplineChoice onlyOne = new DisciplineChoice(SportType.RUNNING);
         onlyOne.setSelected(true);
-        onlyOne.setPaceOneKm("3:40");
+        onlyOne.setPaceOneKmMin("3");
+        onlyOne.setPaceOneKmSec("40");
         assertThat(onlyOne.toDiscipline().level().paceFiveKm()).isNull();
         assertThat(onlyOne.toDiscipline().level().saysAnything()).isTrue();
     }
 
-    private static AthleteDiscipline running(String pace) {
+    private static AthleteDiscipline running(String minutes, String seconds) {
         DisciplineChoice row = new DisciplineChoice(SportType.RUNNING);
         row.setSelected(true);
-        row.setPaceOneKm(pace);
+        row.setPaceOneKmMin(minutes);
+        row.setPaceOneKmSec(seconds);
         return row.toDiscipline();
     }
 }

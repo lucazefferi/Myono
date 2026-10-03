@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
  * Un rifiuto della configurazione si dice una volta, sotto il campo che l'ha causato, e dice di quale disciplina
  * (verifiche del taglio 10, D-7, 27/09).
  *
- * <p><b>Prima</b> «Cosa alleni?» con «99» nelle sedute di Corsa diceva la stessa frase due volte: in cima, senza
+ * <p><b>Prima</b> «La tua settimana tipo» con «99» nelle sedute di Corsa diceva la stessa frase due volte: in cima, senza
  * dire di quale disciplina - «Scrivi quante sedute a settimana con un numero intero, da 0 a 21.» - e sotto il
  * campo. La pagina arrivava su quella del campo; quella in cima era un doppione che non diceva dove guardare. Lo
  * stesso negli obiettivi, con il peso target illeggibile.

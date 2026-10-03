@@ -30,7 +30,7 @@ public enum ProfileSheet {
     FC("fc", List.of("maxHr"), List.of("maxHr"), false),
     CIRCONFERENZE("circonferenze", List.of("waistCm", "neckCm", "hipCm"),
             List.of("waistCm", "neckCm", "hipCm"), false),
-    TIPO("tipo", List.of("athleteType"), List.of(), false),
+    TIPO("tipo", List.of("athleteTypes"), List.of(), false),
     ATTIVITA("attivita", List.of("lifestyle"), List.of(), false),
     LINGUA("lingua", List.of("preferredLanguage"), List.of(), false);
 
