@@ -27398,7 +27398,7 @@ I sei coach leggevano fino a 60 note in un blocco solo.
   niente da controllare con `CoachTopicPolicy` e il secondo controllo: le guardie sul testo del
   modello (`claimsSkipping`, `claimsSymptom`, `isDurable`) se ne vanno con lui.
 - **La prima correlazione fra due tabelle**: `TrainingAfterEffects`, due corse in giorni consecutivi
-  e una zona dolente nel check-up entro due giorni. Tre soglie, default da confermare con Davide:
+  e una zona dolente nel check-up entro due giorni. Tre soglie, decise la sera stessa da Claude su delega di Luca (sotto, (38)):
   almeno 3 ricorrenze in 12 settimane, l'effetto nel 60% delle ricorrenze, e la stessa zona in meno
   del 30% dei check-up fuori dall'ombra dello schema (altrimenti fa male comunque).
   `TrainingAfterEffectsTest` con tabelle di giorni. Non è una diagnosi: è l'atleta che lo riporta.
@@ -27847,6 +27847,31 @@ Provato in `HabitSentencesTest`, `HabitEvidenceTest`, `EveryCoachReadsEveryNoteT
 **Non fatto, e detto.** Nessun modello riformula le frasi: se la via del modello che riscrive solo nelle
 notti in cui i fatti cambiano tornerà a servire, è una chiamata per atleta per notte di cambiamento,
 con il controllo del server. Nessun numero nella frase stessa: lì resta la fascia.
+
+**Le soglie, decise.** Luca, la sera stessa: *«decidi tu le soglie abitudini»*. Erano «default da
+confermare con Davide»; restano come sono, e il perché di ciascuna sta qui, così chi vuole cambiarne
+una sa cosa sta cambiando:
+- **sedute fatte e saltate**: almeno 6 sedute in agenda nelle ultime 4 settimane prima di dire
+  qualcosa (sotto, una settimana storta decide tutto); «salta circa una su tre» quando le saltate sono
+  almeno un terzo; «le fa tutte» quando non ne salta nessuna;
+- **volume di corsa**: quattro settimane tutte nello stesso verso e almeno il 20 % fra la prima e
+  l'ultima; una settimana a zero spegne il conto;
+- **peso**: tre settimane pesate tutte, nello stesso verso, e almeno 0,8 kg fra la prima e l'ultima
+  (sotto è l'acqua del giorno); «vicino all'obiettivo» entro un chilo;
+- **check-up**: almeno 10 check-up negli ultimi 28 giorni; una valutazione «ricorre» quando compare in
+  due terzi dei check-up; una zona dolente quando compare almeno 4 volte e in un terzo dei check-up; al
+  più 3 fatti dal check-up;
+- **pasti**: almeno 8 giorni registrati per bene (due voci e 800 kcal) in 28 giorni; «sotto» o «sopra»
+  quando succede in due terzi dei giorni, con il 15 % di margine sull'obiettivo;
+- **strascichi** (dolore dopo due corse di fila): lo schema è ricorso almeno 3 volte in 26 settimane, il
+  dolore è seguito in almeno il 60 % dei casi entro due giorni, e fuori dallo schema compare in meno del
+  30 % dei check-up; al più 2 fatti;
+- **«Non è così»**: 28 giorni di grazia, la finestra dei conti.
+Cosa le cambierebbe: non un parere, ma i numeri dopo qualche settimana di produzione - quante
+abitudini scrive la notte per atleta, quante ne mette da parte l'atleta, quante cadono e tornano. Se
+un'abitudine viene messa da parte da molti, la sua soglia è bassa; se nessun atleta ne ha mai una, è
+alta. Davide resta chi decide le regole di allenamento e di nutrizione che il coach applica; le soglie
+qui dicono solo quando un conto è abbastanza grosso da diventare una frase.
 
 ## 2026-10-03 (39) — Sei mesi mese per mese e per ogni disciplina; cinque riassunti di chat nel contesto; la portata della memoria detta al coach
 

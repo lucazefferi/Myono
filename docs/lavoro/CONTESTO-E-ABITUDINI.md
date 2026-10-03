@@ -351,7 +351,7 @@ La famiglia nuova, `TrainingAfterEffects` (classe sua, come le altre `*Evidence`
 - **Effetto**: `sore.<area>` (un check-up con quella zona nella maschera `soreness_areas_mask` entro 48 ore dalla
   fine dello schema) oppure `injury.<area>` (un infortunio aperto entro 72 ore). Il dolore riportato nel
   check-up è l'atleta che lo dice: non è una diagnosi (regola di salute, `MODELLO.md` §2).
-- **Soglie, default da far confermare a Davide**: lo schema è ricorso almeno **3 volte** nella finestra; l'effetto
+- **Soglie** (decise da Claude su delega di Luca la sera del 03/10, DECISIONI (38)): lo schema è ricorso almeno **3 volte** nella finestra; l'effetto
   è seguito in almeno il **60 %** delle ricorrenze; e in meno del **30 %** dei giorni senza lo schema (altrimenti
   il ginocchio fa male comunque e la correlazione è finta). Tutte e tre in costanti con il perché accanto.
 - **Frase**: `habit.after.run.consecutive.sore.knee = Tende a riportare dolore al ginocchio dopo due giorni di
@@ -693,7 +693,7 @@ palestra che sa la volta prima.
 2. **Lotto A**: un difetto, si riproduce e si corregge. Indipendente.
 3. **Lotto D**: dieci minuti, indipendente.
 4. **Lotto B1-B4**, poi **B6**, poi **B5**: un ramo, tre commit, `main` quando Luca lo dice.
-5. **Lotto B7** con le soglie di Davide (default scritti in §5; se Davide non risponde, si va con i default
+5. **Lotto B7** con le soglie (default scritti in §5, poi decisi da Claude su delega di Luca, DECISIONI (38); se Davide non risponde, si va con i default
    e si scrive che sono default, come il 26/09 (13)).
 6. **Lotto B8**.
 7. **Lotto C1, C2, C3**, nell'ordine.
@@ -702,7 +702,7 @@ palestra che sa la volta prima.
 
 **Serve prima**: la conferma di Luca sui *default* marcati in §3 e §5 (le parole della seduta saltata in una
 colonna; il riassunto della chat che resta; l'abitudine caduta che sparisce in silenzio; la frase scritta da
-Java); le soglie di Davide per B7 (3 ricorrenze, 60 %, 30 %) e per la coppia sabato-domenica del flusso.
+Java); le soglie per B7 (3 ricorrenze, 60 %, 30 %: decise la sera stessa, DECISIONI (38)) e per la coppia sabato-domenica del flusso (resta un costo, non un divieto: Luca, 03/10).
 
 **Resta fuori da questo piano, di proposito**: la piramide della §25 e il calendario della §26 (questo piano
 lascia loro `HabitFacts.forAthlete`); il ritratto compresso di §19 passo 4 (con le abitudini a chiave diventa
@@ -739,7 +739,7 @@ Da scrivere nel commit del lotto che le rende vere, non prima:
 | B1-B4 | chiave, abitudini da Java, copie spente, blocco in due | fatto il 03/10 (DECISIONI (26)). Default confermati da Luca lo stesso giorno: seduta saltata in colonna, riassunto della chat che resta, abitudine caduta in silenzio (una messa da parte regge 28 giorni alla caduta, poi cade e, se torna vera, torna visibile: DECISIONI (37)), frase da Java; dal 03/10 sera i **numeri che reggono il fatto** viaggiano accanto alla frase (`habit_detail`, V131, DECISIONI (38)). **«Ricorda questo» tolto** (DECISIONI (31)): nessuna nota si scrive a mano, da nessuna strada |
 | B5 | la pagina in due sezioni | fatto il 03/10; **da guardare con `controllo-ui`** a 320 punti nei due casi, non fatto in questo giro |
 | B6 | lo strumento che chiude una nota | fatto il 03/10 (`proposeNoteClosed`) |
-| B7 | due corse di fila, poi dolore | fatto il 03/10 con i default (3, 60%, 30%); **le soglie restano di Davide**. Gli schemi «palestra gambe» e «lungo» non ci sono |
+| B7 | due corse di fila, poi dolore | fatto il 03/10 con i default (3, 60%, 30%); **le soglie le ha decise Claude su delega di Luca la sera stessa** (DECISIONI (38)). Gli schemi «palestra gambe» e «lungo» non ci sono |
 | B8 | le abitudini come fatti di Java | fatto il 03/10 (`WeekRearranger.RUN_BACK_TO_BACK_WHEN_IT_HURTS`, `MemoryService.habitKeys`); la piramide della §25 non c'è ancora |
 | C1 | la volta prima al coach della palestra | fatto il 03/10 (DECISIONI (27)) |
 | C2 | i carichi a chi scrive le schede | fatto il 03/10 dentro al ritratto (F) |

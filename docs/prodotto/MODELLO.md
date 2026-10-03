@@ -424,7 +424,7 @@ coach ha capito da te, una derivata calcolata dai dati strutturati, e devono sem
 dei prompt [...] ogni tot devono essere messe in discussione se magari non sono più vere»*. Ogni notte
 Java conta dal registro dell'atleta - aderenza per disciplina, tendenza del volume e del peso, check-up,
 cibo, e la prima correlazione fra due tabelle: due corse in giorni consecutivi, poi una zona dolente nel
-check-up (`TrainingAfterEffects`, soglie di Davide da confermare: 3 ricorrenze in sei mesi, 60%,
+check-up (`TrainingAfterEffects`, soglie decise da Claude su delega di Luca il 03/10, DECISIONI (38): 3 ricorrenze in sei mesi, 60%,
 30%) - e scrive **tutte** le abitudini che il registro regge, una per chiave, nella lingua dell'atleta
 e senza cifre (`HabitSentences`); quelle che non reggono più spariscono. Il modello non è nella notte.
 Ogni coach legge due blocchi (`AthleteNotes`): «cosa il coach ha capito dai dati» (al più 20, senza
