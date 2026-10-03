@@ -1688,6 +1688,11 @@ public class CoachTopicPolicy {
      * @param description the model's reading of the meal
      */
     public boolean mealToldBackPasses(String typed, String description, String surface) {
+        // Niente descrizione, niente da trattenere: e' chi chiama a dire che non c'e' una stima (03/10, un testo nullo
+        // qui spezzava screenTranscript e il pasto finiva in «fornitore non raggiungibile»).
+        if (description == null || description.isBlank()) {
+            return true;
+        }
         Crossing crossing = screenTranscript(description);
         // E solo con cibi che l'atleta non ha scritto: «ho mangiato yogurt e avena, poi riso col
         // pollo» riscritto «Colazione: yogurt e avena; pranzo: riso e pollo» e' la sua giornata con i

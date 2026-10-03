@@ -391,6 +391,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (2) — La gara della settimana ha la sua carta sulla home, dai sette giorni prima
 - 2026-10-03 (3) — Il parere del cibo sparisce appena si registra un pasto
 - 2026-10-03 (4) — Le feste restano in CSS: niente Lottie
+- 2026-10-03 (5) — «Due carote» non si registrava: una stima senza descrizione spezzava il controllo
 
 ### Mobile e integrazioni
 
@@ -26221,4 +26222,27 @@ Il codice non cambia: cambiano i commenti che le dicevano provvisorie (`app.js`,
 
 **Non fatto**: un'icona diversa per ogni festa dentro il disco (manubrio, corona, calendario, bandiera). Oggi le
 distingue solo la frase; è un ritocco piccolo, da decidere.
+
+## 2026-10-03 (5) — «Due carote» non si registrava: una stima senza descrizione spezzava il controllo
+
+**Prima.** Luca: *«"Una mela" va, "due carote" no, nei log compare "cannot invoke String.split because text is null"»*.
+Riprodotta in una prova, con lo stesso messaggio. Quando la risposta del modello non dava una descrizione, la stima
+tornava vuota: succede con `{"description":null}`, con della prosa, con un JSON senza il campo o con del testo
+intorno al JSON. Quella stima vuota andava **prima** al controllo della descrizione (`mealToldBackPasses`, dal
+28/09) e **poi** alla domanda «c'è una stima?». Il controllo spezzava un testo nullo, l'eccezione finiva nel ripiego
+«fornitore non raggiungibile», e il pasto non si registrava con il messaggio sbagliato.
+
+**Adesso:**
+- **prima si chiede se c'è una stima**, poi si controlla la sua descrizione. Senza stima la risposta è «non riesco
+  a leggerlo», il messaggio giusto;
+- **il controllo regge da solo un testo nullo**: niente descrizione, niente da trattenere;
+- **il JSON con del testo intorno si legge lo stesso** (`MealEstimateService.theObjectIn`): dalla prima graffa
+  aperta all'ultima chiusa. Il modello a volte scrive «Ecco la stima: {…}» nonostante «solo JSON».
+
+`TheModelsFreeTextIsCheckedTest`, viste fallire tutte e due.
+
+**Non saputo**: perché il modello, per «due carote», non abbia dato una descrizione leggibile. Qui il modello non è
+collegato, e la riga che lo direbbe è quella subito prima nel log di Railway, «Meal estimate reply was not usable
+JSON: …». Se era testo intorno al JSON, adesso si registra; se era `{"description":null}`, adesso dice «non riesco a
+leggerlo», e serve guardare il prompt.
 
