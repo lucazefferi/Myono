@@ -2524,6 +2524,38 @@ modello, «4 settimane» di schema costruite su dieci righe, e le schede scritte
 **Se non si fa.** Una tappa si corre con le gambe di una settimana normale, e il giorno dopo si fa una seduta dura; e chi
 segue due piani può trovarsi due giorni duri di fila senza che l'app lo dica.
 
+## 32. Tutto quello che resta aperto dopo il 03/10, in un posto — *in lista (03/10)*
+
+**Cos'è.** Luca, il 03/10: *«tutte le cose aperte mettile in da fare»*. Le cose nuove sono qui; quelle che avevano già una
+voce sono elencate con il rimando, così da qui si vede tutto.
+
+**Nuove.**
+- **Le regole del generatore delle settimane, da far rivedere a Davide.** Le ha decise Claude su delega di Luca
+  (DECISIONI 2026-10-03 (33)): da dove riparte un rientro (60% e 40%), quanto sale un piano per migliorare (+7% a settimana,
+  tetto +25%), quante sedute dure, i test. Sono costanti con il perché accanto, in `PlanWriter`. *Davide.* *Se non si fa:*
+  i piani seguono regole che nessun allenatore ha confermato.
+- **Il rientro da un infortunio non sa da quale infortunio.** Non si lega a una riga dello storico infortuni e non chiede
+  se un medico o un fisioterapista ha dato il via; la regola del dolore sta solo nella spiegazione delle sedute. Un passo
+  del modulo «Nuovo piano» (scegliere l'infortunio aperto, una casella «ho il via»). *Luca* sul modulo, *Davide* su cosa
+  succede senza il via. *Se non si fa:* il piano di rientro tratta allo stesso modo una caviglia e un ginocchio operato.
+- **«Wait for CI» su Railway, adesso con un caso vero.** Il 03/10 il commit `c61c4070` è andato in produzione con la CI
+  rossa (due prove; corrette nel commit dopo): la voce S-002 qui sopra non è più una precauzione. *Luca, dalla console.*
+- **I rami remoti già uniti**: `claude/piani-ed-eventi`, `claude/mock-pagina-3-sistemare-t1p01b` e quelli delle sessioni
+  passate, tutti dentro `main`. Da cancellare su GitHub, tranne `claude/sistemare-onboarding` (lavoro a metà, §29). *Luca.*
+- **Il tetto delle foto per richiesta**: l'applicazione si ferma a 40 MiB per richiesta (`PhotoLimits`), e
+  `OPERAZIONI.md` dice quando abbassare anche `SPRING_SERVLET_MULTIPART_MAXREQUESTSIZE` a `40MB` su Railway: se nel registro
+  il WARN `Upload could not be received` si ripete. Da guardare nel registro una volta a settimana. *Luca.*
+
+**Già in lista, con la loro voce.**
+- **Le tappe e le sedute dure di due piani**: §31. *Davide.*
+- **L'onboarding**: §29, il mock aspetta il via di Luca, la migrazione del ramo va rinumerata a V131 o dopo.
+- **Il lotto 2** (il costo del modello: il tetto in token per atleta, il fusibile) e **i crediti del fornitore** (S-239,
+  la soglia d'avviso sulla console): voci dello scan, giro 10, qui sopra.
+- **Strava «Inactive»** (S-240), **Dependabot** (S-249), **l'informativa sugli orari** (S-246), **la pagina di prova della
+  vibrazione** (S-266): stesse voci, qui sopra.
+
+**Se non si fa.** Le cose decise a voce il 03/10 si perdono fra una sessione e l'altra.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -2550,6 +2582,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
+| **§32** | Tutto quello che resta aperto dopo il 03/10 | le regole del generatore da far rivedere, il rientro che non sa da quale infortunio, «Wait for CI» (un commit rosso in produzione il 03/10), i rami remoti da cancellare, il tetto delle foto da guardare nel registro; e i rimandi alle voci che c'erano già | Davide, Luca | in lista (03/10) |
 | **§31** | Piani: le tappe, e le sedute dure di due piani | una gara dentro un piano alleggerisce i giorni prima e dopo; due sedute dure di due piani diversi non cadono in giorni attaccati. Proposte di Claude scritte | Davide (le regole) | in lista (03/10) |
 | **§29** | L'onboarding | «La tua settimana tipo», «Che atleta sei» a più scelte, il passo in due caselle, il passo «Vuoi partire con un piano?». Lavoro a metà sul ramo `claude/sistemare-onboarding`, con una V128 da rinumerare (V131 o dopo) | il via di Luca sul mock | in lista (03/10) |
 | **§18** | La documentazione funzionale e tecnica, a 360 gradi | flussi, modello e finestre di contesto, conservazione, sicurezza, costi, GDPR; con esempi facili, aggiornata a ogni commit | il resto a posto | in lista (25/09) |
