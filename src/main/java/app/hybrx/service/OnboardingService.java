@@ -32,9 +32,10 @@ import app.hybrx.service.strava.StravaSyncService;
  * on a page nobody opens twice, and it can never be wrong.
  *
  * <p>The only thing stored is whether the setup is open at all — {@code onboarding_done_at}, null while
- * it is. Finishing and dismissing write the same timestamp on purpose: both mean "do not put this in
- * front of me again", and the difference between them is not something the application should act on.
- * What is still missing keeps being said by the setup banners, which is their job.
+ * it is. It is written by finishing, from the last screen, which since 30/08 is the only way the setup
+ * closes (DECISIONI 30/08, «Dalla configurazione non si esce più a metà»): it means "do not put this in
+ * front of me again", whatever optional step was left for later. What is still missing keeps being said
+ * by the setup banners, which is their job.
  *
  * <p>Three rules shape the walk, and each answers a way the first version could go wrong:
  *
@@ -46,7 +47,7 @@ import app.hybrx.service.strava.StravaSyncService;
  *       nobody counts eight dots and answers seven;
  *   <li><b>two questions are required</b> — the body figures and the disciplines — and the setup will
  *       not jump past them, nor close before they are answered (DECISIONI 30/08, «Dalla configurazione non
- *       si esce più a metà»): the setup <em>ends</em> by asking the coach for a week of training, and a
+ *       si esce più a metà»): right after the goals the setup asks the coach for a week of training, and a
  *       week built with no weight and no declared sport is a week built on nothing.
  * </ul>
  *
@@ -94,7 +95,7 @@ public class OnboardingService {
      * Whether the guided setup is still open for this athlete.
      *
      * <p>Also what the gate reads before it holds a new account inside the walk. False the moment the
-     * setup is closed — finished or waved away — and from then on what is missing is said by the
+     * setup is closed — finished, from the last screen — and from then on what is missing is said by the
      * banners rather than blocking anything, which is the difference between a first run and an
      * athlete who deleted a weight six months in.
      */
@@ -293,17 +294,14 @@ public class OnboardingService {
                 .filter(step -> appliesTo(userId, step))
                 .map(step -> {
                     boolean satisfied = isSatisfied(userId, step);
-                    boolean essentials = satisfied || (step.required() && requiredAnswerPresent(userId, step));
-                    // Saltato: prima di questa schermata, e senza risposta. Si ricava, come ogni passo: niente
-                    // nel database (taglio 10, le barre a quattro stati del mock 42 e 43).
-                    return new StepState(step, satisfied, step == current, essentials,
-                            !essentials && step.ordinal() < current.ordinal());
+                    return StepState.on(step, current, satisfied,
+                            satisfied || (step.required() && requiredAnswerPresent(userId, step)));
                 })
                 .toList();
     }
 
     /**
-     * Closes the guided setup, whether it was finished or waved away.
+     * Closes the guided setup, from the last screen: since 30/08 there is no way out halfway.
      *
      * <p>Idempotent, and deliberately so: every way off the last screen lands here, and an athlete who
      * presses the browser's back button and finishes again should not have the date moved.
@@ -392,6 +390,21 @@ public class OnboardingService {
         /** A step whose essentials are its answer, and that nobody walked past: what a test can say in a line. */
         public StepState(OnboardingStep step, boolean satisfied, boolean current) {
             this(step, satisfied, current, satisfied, false);
+        }
+
+        /**
+         * A step as the walk to {@code current} sees it: «skipped» is before this screen and without an answer,
+         * derived like every step - nothing in the database (taglio 10, the four-state bars of mocks 42 and 43).
+         * The one place the rule is written: {@link OnboardingService#progress} asks it, and so do the pages the
+         * tests render, which used to copy it - and a test of the bars tested the copy (verifica delle prove del
+         * taglio 10, O6).
+         *
+         * @param essentialsDone the step's essentials are there (true whenever it is satisfied)
+         */
+        public static StepState on(OnboardingStep step, OnboardingStep current, boolean satisfied,
+                boolean essentialsDone) {
+            return new StepState(step, satisfied, step == current, essentialsDone,
+                    !essentialsDone && step.ordinal() < current.ordinal());
         }
 
         /** Answered by half: the essentials are there, the rest of the step is not. */

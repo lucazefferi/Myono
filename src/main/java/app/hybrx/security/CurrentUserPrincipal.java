@@ -33,11 +33,6 @@ public class CurrentUserPrincipal implements UserDetails {
         this.status = status;
     }
 
-    /** An account that may sign in, or one waiting to be activated: what the tests and a session need. */
-    public CurrentUserPrincipal(CurrentUser currentUser, String passwordHash, boolean enabled) {
-        this(currentUser, passwordHash, enabled ? AccountStatus.ACTIVE : AccountStatus.PENDING);
-    }
-
     public CurrentUser currentUser() {
         return currentUser;
     }

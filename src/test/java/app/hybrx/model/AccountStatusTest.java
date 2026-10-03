@@ -133,8 +133,10 @@ class AccountStatusTest {
                 .contains("\"pending\"").contains("\"/login?\"");
         /*
          * Dal taglio 10 l'avviso e' uno solo, scelto dal controller (AuthController.chooseTheNotice): «in
-         * attesa» e' una notizia, non un allarme, e la pagina la disegna .alert-notice. Resa per davvero in
-         * TheEntranceSaysWhatIsTrueTest e TheDeletedAccountNoticeStaysTest; qui le due meta' del contratto.
+         * attesa» e' una notizia, non un allarme, e la pagina la disegna .alert-notice. Resa per davvero, con
+         * la sua frase, in TheEntranceHoldsItsRulesTest.pendingAndSuspendedAreNotices (il commento nominava
+         * due prove che la pagina d'attesa non la rendono, e «in attesa» in rosso restava verde: verifica delle
+         * prove del taglio 10, A2); qui le due meta' del contratto nel sorgente.
          *
          * .alert-notice e non .alert-success: quest'ultima e' l'avviso a comparsa che sfuma dopo
          * quattro secondi. Va bene per "salvato" - la conferma di un gesto appena fatto - e non va

@@ -65,7 +65,9 @@ class MinimumAgeTest {
     @Test
     @DisplayName("the setup's and the profile's rule is the account's rule")
     void oneDefinition() {
-        assertThat(users.ageRefusal(LocalDate.now().minusYears(14))).isEqualTo("validation.birthDate.tooYoung");
+        // L'oggi del servizio, quello che users conta: non l'orologio della macchina accanto al suo.
+        assertThat(users.ageRefusal(AthleteClockForTests.rome().serviceToday().minusYears(14)))
+                .isEqualTo("validation.birthDate.tooYoung");
         assertThat(users.ageRefusal(LocalDate.of(1990, 4, 2))).isNull();
         assertThat(AccountAge.MINIMUM).isEqualTo(16);
         assertThat(AccountAge.oldEnough(null, TODAY))

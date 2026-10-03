@@ -89,12 +89,20 @@ class PublicPathsTest {
         assertThat(app.hybrx.config.SecurityConfig.PUBLIC_PAGES).containsExactlyInAnyOrderElementsOf(EXPECTED);
     }
 
-    /** The one {@code permitAll()} of the application's chain is the list above, and nothing added to it. */
+    /**
+     * The one {@code permitAll()} of the application's chain is the list above, and nothing added to it: the
+     * whole rule, comments and spaces taken out, is the list and then «everything else signs in». Looking only
+     * for the list's line left a second {@code .requestMatchers("/memory/**").permitAll()} beside it green on
+     * the whole suite (verifica delle prove del taglio 10, S9); {@code WebSecurityIT} asks the running chain
+     * the same thing, one page at a time.
+     */
     @Test
-    @DisplayName("the list is what permitAll opens")
+    @DisplayName("the list is what permitAll opens, and the only thing")
     void theListIsWhatPermitAllOpens() throws IOException {
-        String source = source().replaceAll("(?m)//[^\n]*", "");
-        assertThat(source).contains(".requestMatchers(PUBLIC_PAGES.toArray(String[]::new))\n                        .permitAll()");
+        String source = source().replaceAll("(?m)//[^\n]*", "").replaceAll("\\s+", "");
+        assertThat(source).contains(".authorizeHttpRequests(auth->auth"
+                + ".requestMatchers(PUBLIC_PAGES.toArray(String[]::new)).permitAll()"
+                + ".anyRequest().authenticated())");
     }
 
     /**

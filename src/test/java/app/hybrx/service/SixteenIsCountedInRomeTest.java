@@ -81,7 +81,7 @@ class SixteenIsCountedInRomeTest {
         UserAccountRepository accounts = mock(UserAccountRepository.class);
         UserService users = UserServiceForTests.with(accounts, AthleteClockForTests.rome());
         app.hybrx.dto.ProfileForm form = new app.hybrx.dto.ProfileForm();
-        form.setBirthDate(LocalDate.now().minusYears(15));
+        form.setBirthDate(AthleteClockForTests.rome().serviceToday().minusYears(15));
 
         assertThat(users.updateProfile(java.util.UUID.randomUUID(), form, java.util.List.of("birthDate", "weightKg")))
                 .isEqualTo("validation.birthDate.tooYoung");

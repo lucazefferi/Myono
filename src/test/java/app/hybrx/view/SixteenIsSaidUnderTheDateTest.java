@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import java.time.LocalDate;
 import java.util.Collection;
 
 import org.junit.jupiter.api.DisplayName;
@@ -28,7 +27,9 @@ import app.hybrx.model.OnboardingStep;
  */
 class SixteenIsSaidUnderTheDateTest {
 
-    private static final String FIFTEEN = LocalDate.now().minusYears(15).toString();
+    /** Quindici anni sull'oggi del servizio, che è l'orologio della regola: un orologio solo nella stanza. */
+    private static final String FIFTEEN =
+            app.hybrx.service.AthleteClockForTests.rome().serviceToday().minusYears(15).toString();
 
     @Test
     @DisplayName("configurazione, «Parlami di te»: quindici anni tornano con la frase sotto la data, niente scritto")

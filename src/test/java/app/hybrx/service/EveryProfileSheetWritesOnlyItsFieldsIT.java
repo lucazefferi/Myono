@@ -133,6 +133,6 @@ class EveryProfileSheetWritesOnlyItsFieldsIT extends DatabaseIntegrationTestBase
 
     private CurrentUserPrincipal principal(UUID athlete) {
         String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, athlete);
-        return new CurrentUserPrincipal(new CurrentUser(athlete, email, "Giulia", Role.USER), "x", true);
+        return new CurrentUserPrincipal(new CurrentUser(athlete, email, "Giulia", Role.USER), "x", app.hybrx.model.AccountStatus.ACTIVE);
     }
 }

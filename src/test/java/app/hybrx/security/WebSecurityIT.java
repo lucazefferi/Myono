@@ -60,6 +60,46 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .andExpect(redirectedUrlPattern("**/login"));
     }
 
+    @Autowired
+    @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
+    private org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping handlers;
+
+    /**
+     * Ogni pagina che l'applicazione serve con un {@code GET}, chiesta da chi non ha fatto l'accesso: o è nella
+     * lista di {@code PUBLIC_PAGES}, o rimanda all'accesso (verifica delle prove del taglio 10, S9). La lista era
+     * provata sul sorgente, e un secondo {@code .requestMatchers("/memory/**").permitAll()} accanto a lei restava
+     * verde su tutta la suite: le note di tutti aperte a chiunque. Qui la domanda è fatta alla catena vera, una
+     * pagina per volta, con le variabili del percorso riempite: il cancello viene prima del controller.
+     */
+    @Test
+    @DisplayName("ogni GET fuori dalla lista pubblica, da anonimi, rimanda all'accesso")
+    void everyPageOffTheListAsksForTheSignIn() throws Exception {
+        org.springframework.util.AntPathMatcher paths = new org.springframework.util.AntPathMatcher();
+        java.util.Set<String> asked = new java.util.TreeSet<>();
+        handlers.getHandlerMethods().forEach((info, method) -> {
+            boolean get = info.getMethodsCondition().getMethods().isEmpty()
+                    || info.getMethodsCondition().getMethods().contains(
+                            org.springframework.web.bind.annotation.RequestMethod.GET);
+            if (get && info.getPathPatternsCondition() != null) {
+                for (String pattern : info.getPathPatternsCondition().getPatternValues()) {
+                    String path = pattern.replaceAll("\\{[^/]*}", "1");
+                    if (app.hybrx.config.SecurityConfig.PUBLIC_PAGES.stream().noneMatch(open -> paths.match(open, path))) {
+                        asked.add(path);
+                    }
+                }
+            }
+        });
+        // Un pavimento, non il numero: le pagine si aggiungono (quaranta il 02/10), e la prova vale per tutte.
+        assertThat(asked).as("le pagine chieste").hasSizeGreaterThan(30).contains("/memory", "/dashboard");
+        for (String path : asked) {
+            var answer = mockMvc.perform(get(path)).andReturn().getResponse();
+            boolean toSignIn = answer.getStatus() == 302 && String.valueOf(answer.getRedirectedUrl()).endsWith("/login");
+            boolean refused = answer.getStatus() == 401 || answer.getStatus() == 403;
+            assertThat(toSignIn || refused).as("GET " + path + " da anonimi: " + answer.getStatus() + " "
+                    + answer.getRedirectedUrl()).isTrue();
+        }
+    }
+
     /**
      * A refused anonymous request to a protected page creates no session (scan, giro 4, S-192).
      *
@@ -250,6 +290,26 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .contains("Il modulo è scaduto")
                 .doesNotContain("attacker@example.com")
                 .doesNotContain("Giulia Rossi");
+    }
+
+    /**
+     * Il flash di un modulo scaduto passa dal gestore con il tetto, nella catena vera (verifica delle prove del
+     * taglio 10, V7): con un {@code SessionFlashMapManager} suo, senza tetto, ogni registrazione scaduta nella
+     * stessa sessione viva aggiungeva una mappa, e nessuna prova ne mandava più di cinque (S-201).
+     */
+    @Test
+    @DisplayName("sei registrazioni scadute nella stessa sessione: al più cinque flash")
+    void theFlashOfAStaleSignUpHasTheCeiling() throws Exception {
+        var session = new org.springframework.mock.web.MockHttpSession();
+        for (int i = 0; i < 6; i++) {
+            mockMvc.perform(post("/register").session(session).with(csrf().useInvalidToken())
+                            .header("Sec-Fetch-Site", "same-origin")
+                            .param("email", "giulia" + i + "@example.com").param("displayName", "Giulia"))
+                    .andExpect(redirectedUrl("/register?scaduta"));
+        }
+        var maps = (java.util.List<?>) session.getAttribute(
+                org.springframework.web.servlet.support.SessionFlashMapManager.class.getName() + ".FLASH_MAPS");
+        assertThat(maps).isNotNull().hasSizeLessThanOrEqualTo(5);
     }
 
     /** Una data scritta a mano nel modulo non diventa un 500 quando torna: il campo resta vuoto (E16). */

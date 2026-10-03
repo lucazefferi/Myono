@@ -786,7 +786,9 @@ public class OnboardingController {
         model.addAttribute("requiredSteps", progress.stream().map(OnboardingService.StepState::step)
                 .filter(OnboardingStep::required).map(OnboardingStep::id).toList());
         // The fields of the body and the measures as they are written: «62,5», not «62.50» - and after a
-        // refusal as they were typed (refuseBody). The newest birth date the service accepts, for the max.
+        // refusal as they were typed (refuseBody). The birth date has no max here, on purpose: it sits in the
+        // fold of the name row, where a constraint the browser refuses stops «Avanti» without a word, and the
+        // sixteen years are said by the server under the field (SixteenIsSaidUnderTheDateTest).
         if (!model.containsAttribute("bodyTyped") && model.getAttribute("bodyForm") instanceof ProfileForm seeded) {
             model.addAttribute("bodyTyped", ProfileController.asTyped(seeded,
                     org.springframework.context.i18n.LocaleContextHolder.getLocale()));
@@ -794,7 +796,6 @@ public class OnboardingController {
         if (!model.containsAttribute("bodyErrors")) {
             model.addAttribute("bodyErrors", Map.of());
         }
-        model.addAttribute("latestBirthDate", users.latestBirthDate());
         if (!model.containsAttribute("goalsTyped")) {
             model.addAttribute("goalsTyped", Map.of());
         }

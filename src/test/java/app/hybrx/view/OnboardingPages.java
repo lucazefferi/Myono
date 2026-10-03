@@ -94,7 +94,6 @@ public final class OnboardingPages {
         UserService rule = UserServiceForTests.with(
                 mock(app.hybrx.repository.UserAccountRepository.class), AthleteClockForTests.rome());
         when(users.ageRefusal(any())).thenAnswer(ask -> rule.ageRefusal(ask.getArgument(0)));
-        when(users.latestBirthDate()).thenAnswer(ask -> rule.latestBirthDate());
         when(users.updateProfile(any(), any(), any())).thenReturn(null);
         when(onboarding.progress(any(), any())).thenAnswer(ask -> progress(ask.getArgument(1)));
         when(onboarding.nextAfter(any(), any())).thenAnswer(ask -> next(ask.getArgument(1)));
@@ -149,9 +148,8 @@ public final class OnboardingPages {
         for (OnboardingStep step : OnboardingStep.values()) {
             if (step.asksSomething() && !notAsked.contains(step)) {
                 boolean done = satisfied.getOrDefault(step, false);
-                boolean essentials = done || essentialsOnly.contains(step);
-                all.add(new OnboardingService.StepState(step, done, step == current, essentials,
-                        !essentials && step.ordinal() < current.ordinal()));
+                // La regola di «saltato» è quella del servizio, chiesta e non ricopiata (verifica delle prove, O6).
+                all.add(OnboardingService.StepState.on(step, current, done, done || essentialsOnly.contains(step)));
             }
         }
         return all;
