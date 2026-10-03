@@ -485,9 +485,13 @@ informativo senza vendor lock-in.
   numeri di cui è fatto (la settimana contro il solito o il piano con la sua barra, le calorie
   bruciate in allenamento, passi e sonno quando ci sono) [v4.50]; l'allenamento in corso e la
   lettura del coach; «Oggi»; la settimana con le date segnate; l'ultima seduta; la
-  porta dell'alimentazione; i sette giorni; i volumi settimanali (grafico a barre); le note. [v4.33]
+  porta dell'alimentazione; i sette giorni; le note. [v4.33]
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import.
+
+> **[v4.74] (2026-10-03)** Sostituisce «i volumi settimanali (grafico a barre)» fra il contenuto della home: la
+> carta è uscita il 28/09, e il 03/10 anche la lettura che ogni apertura faceva per lei. I volumi delle settimane
+> restano per il coach (`getWeeklyVolumes`, il prompt, i pareri). `docs/DECISIONI.md`, 2026-10-03 (6).
 
 > **[v4.51] (2026-10-01)** **«Questa settimana» conta il calendario**: le sedute fatte su quelle
 > programmate nella settimana, da qualunque sezione arrivino (il piano di una gara, l'agenda, «Programma
@@ -2844,7 +2848,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/privacy-policy` | legal/privacy | Informativa, collegata da dove si dà il consenso | pubblico |
 | `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua. **[v4.70]** `/login?suspended`; `/register?scaduta` (il modulo scaduto torna com'era scritto); da anonimi il piè di pagina porta all'informativa | pubblico |
 | **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: ~~corpo, discipline, obiettivi, foto, prima scheda~~ **[v4.72]** corpo, misure, discipline, obiettivi, la scheda della palestra (a chi alza pesi), la settimana proposta (dove c'è un modello), le note, la foto, la sincronizzazione. **[v4.70]** I numeri con la virgola, e il server che guarda la forma (i campi che si possono nascondere senza vincoli del browser); ogni passo scrive solo i suoi campi; le note che non si salvano tornano nella casella (PRG) **[v4.71]** Le barre in quattro stati (fatta, saltata, questa, da fare); il benvenuto nomina solo i passi che l'atleta farà; alla fine ogni uscita - la settimana proposta, il profilo, la home - chiude la configurazione (`POST /welcome/close` con `to` fra `/dashboard`, `/planned`, `/profile`) **[v4.73]** e `/goals`, e sulla fine anche il marchio e il profilo della barra in alto chiudono; la data di nascita nella piega del nome è un campo di testo (gg/mm/aaaa) | USER |
-| `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), **[v4.44]** il monitor del cibo, **[v4.48]** con il pasto nella piega in fondo alle cifre (`?pasto` apre la piega), sette giorni, volume, note | USER |
+| `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), **[v4.44]** il monitor del cibo, **[v4.48]** con il pasto nella piega in fondo alle cifre (`?pasto` apre la piega), sette giorni, ~~volume~~ **[v4.74]**, note | USER |
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
 | `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi. **[v4.37]** `/chat?nuova=true` apre una conversazione nuova (`/chat` apre la più recente); in fondo le dieci più recenti | USER (owner) |

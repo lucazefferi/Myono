@@ -58,10 +58,6 @@ public class DashboardService {
 
     private static final DateTimeFormatter WEEK_LABEL = DateTimeFormatter.ofPattern("dd/MM");
 
-    /** How many sessions the per-session chart draws, and how far back it looks for the sport. */
-    private static final int SESSION_BARS = 8;
-    private static final int SESSION_BAR_DAYS = 90;
-
     /** How many fluo bar colours the stylesheet defines. See ".vol-c1" and friends in app.css. */
     private static final int COLOUR_VARIANTS = 7;
 
@@ -175,9 +171,7 @@ public class DashboardService {
     /**
      * One colour per discipline, and the same one everywhere it appears.
      *
-     * <p>Read by the weekly chart's split bars and by the amounts under each day. A card that gave the
-     * gym a different colour from the card beneath it would be two legends for one athlete, and the
-     * one under the weekly chart is the only one there is room to print.
+     * <p>Read by the legend and by the amounts under each day.
      *
      * <p>Wrapping at {@link #COLOUR_VARIANTS}: seven fluo variants exist and nobody trains eight
      * disciplines, but wrapping is cheaper than a chart with a colourless bar in it.
@@ -194,9 +188,8 @@ public class DashboardService {
      * The last seven days, one row each, with what was trained on them.
      *
      * <p>Asked for by Davide: the weekly chart, but by day, and saying what was actually done - "dove
-     * non mi alleno rimane vuoto o scrivi riposo". The weekly bars answer "how has the month gone"; a
-     * week of days answers "what have I done", which is the question an athlete asks on a Thursday
-     * evening, and neither answers the other.
+     * non mi alleno rimane vuoto o scrivi riposo". A week of days answers "what have I done", which is
+     * the question an athlete asks on a Thursday evening.
      *
      * <p>Built from the activity rows the dashboard already reads rather than from a new aggregate
      * query, and that is not only cheapness: the table holds every source - imported runs, files, and
@@ -552,41 +545,6 @@ public class DashboardService {
                 ? completed[completed.length / 2]
                 : (completed[completed.length / 2 - 1] + completed[completed.length / 2]) / 2;
         return new DashboardSummary.VolumeBasis(median, false);
-    }
-
-    /**
-     * The last handful of sessions in the athlete's main sport, as bars.
-     *
-     * <p>Reuses {@link DashboardSummary.WeeklyVolumePoint} because the two charts are drawn by the
-     * same markup and differ only in what one bar means. It carries no effort percentage: a target
-     * is a weekly quantity and dividing it by a session would be a number with no meaning.
-     *
-     * <p>Not part of the cached summary: it is one indexed query, and keeping it out means the
-     * summary's shape does not change for a view most visits never open.
-     */
-    public List<DashboardSummary.WeeklyVolumePoint> recentSessionVolumes(UUID userId) {
-        var sessions = activities.recentSessionDistances(userId, SESSION_BARS, SESSION_BAR_DAYS);
-        double furthest = sessions.stream()
-                .mapToDouble(ActivityQueryRepository.SessionDistance::distanceMeters)
-                .max().orElse(0);
-        // Newest first from the database so the LIMIT lands on the right end; drawn oldest first,
-        // like the weekly chart beside it, so time runs the same way in both.
-        // The athlete's day, like the weekly chart beside it: in UTC a run at half past midnight in
-        // Rome carried the day before (scan, giro 3, S-165).
-        ZoneId zone = clock.zoneOf(userId);
-        List<DashboardSummary.WeeklyVolumePoint> bars = new ArrayList<>();
-        for (var session : sessions) {
-            bars.add(0, new DashboardSummary.WeeklyVolumePoint(
-                    WEEK_LABEL.format(session.startedAt().atZone(zone)),
-                    session.distanceMeters() / 1000.0,
-                    1,
-                    furthest > 0 ? session.distanceMeters() * 100.0 / furthest : 0,
-                    null,
-                    // One bar per session, never split by discipline: this view is already one
-                    // discipline's sessions, so splitting it again would mean nothing.
-                    List.of()));
-        }
-        return bars;
     }
 
 }

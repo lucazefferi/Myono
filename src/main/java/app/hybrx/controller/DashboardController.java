@@ -424,11 +424,6 @@ public class DashboardController {
         model.addAttribute("boxComments", boxComments.stored(user.id()));
         model.addAttribute("boxPending", boxComments.needingAdvice(user.id(), summary));
         trace.mark("advice");
-        // The volume card's second view: one bar per session rather than per week. Same card, same
-        // question, finer resolution - a weekly total cannot show that four of the five runs were
-        // easy and one was long.
-        model.addAttribute("sessionVolumes", dashboard.recentSessionVolumes(user.id()));
-        model.addAttribute("trainedKcal", energy.trainedKcal());
 
         // Gym routine. On the home page only on a day the athlete planned to lift, and reachable
         // every other day from the fourth icon in the bottom bar.

@@ -160,27 +160,6 @@ class DisciplineBarsTest {
     }
 
     /**
-     * A split chart draws fewer weeks, because the figures have to fit under the bars.
-     *
-     * <p>Measured on a 390px phone: nine weeks of two disciplines is eighteen bars, about 38 pixels
-     * a column, and the browser breaks "14 km" in half. Five weeks is 66 pixels a column and still
-     * the month of trend the card is for. The unsplit chart is untouched — one bar a week fits nine
-     * of them perfectly well.
-     */
-    @Test
-    @DisplayName("a split chart draws the last five weeks, an unsplit one draws them all")
-    void aSplitChartIsShorter() {
-        List<DashboardSummary.WeeklyVolumePoint> nineSplit = nine(List.of(bar("RUNNING", 1)));
-        List<DashboardSummary.WeeklyVolumePoint> nineTotals = nine(List.of());
-
-        assertThat(summaryWith(nineSplit).volumeChartWeeks()).hasSize(5);
-        assertThat(summaryWith(nineTotals).volumeChartWeeks()).hasSize(9);
-        assertThat(summaryWith(nineSplit).volumeChartWeeks())
-                .as("the most recent five, so the newest week is still the last bar")
-                .containsExactlyElementsOf(nineSplit.subList(4, 9));
-    }
-
-    /**
      * The legend is taken from a week rather than assembled a second time.
      *
      * <p>The query builds a grid of every week crossed with every discipline, so any week carries the

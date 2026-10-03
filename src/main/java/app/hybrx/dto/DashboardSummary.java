@@ -26,8 +26,7 @@ public record DashboardSummary(
         /**
          * The last seven days, one row each, oldest first.
          *
-         * <p>The weekly chart answers "how has the month gone". This one answers "what have I
-         * actually done", which is a different question and the one an athlete asks on a Thursday.
+         * <p>It answers "what have I actually done", the question an athlete asks on a Thursday.
          * Asked for by Davide: the same chart with days instead of weeks, and the workouts of each
          * day written out beside it - a day with nothing on it says so.
          */
@@ -476,34 +475,7 @@ public record DashboardSummary(
     }
 
     /**
-     * How many weeks a split chart draws, and why it is fewer than the data holds.
-     *
-     * <p>Measured at 390px: nine weeks with two disciplines each is eighteen bars, which leaves each
-     * week about 38 pixels and wraps "14 km" into three stacked lines - one letter of "km" per row.
-     * Five weeks gives each column about 66 pixels, which fits a percentage and an amount on one
-     * line each, and five weeks is still the month of trend this card exists to show.
-     *
-     * <p>The data is not re-queried. Nine weeks are fetched either way because the coach's prompt and
-     * the load figures use them; this is only how many are drawn.
-     */
-    private static final int SPLIT_CHART_WEEKS = 5;
-
-    /**
-     * The weeks the chart draws: all of them normally, the most recent few when split by discipline.
-     *
-     * <p>Derived here rather than in the template for the reason the rest of this record exists: a
-     * view should place values, not decide which ones there are.
-     */
-    public List<WeeklyVolumePoint> volumeChartWeeks() {
-        boolean split = weeklyVolumes.stream().anyMatch(WeeklyVolumePoint::isSplitByDiscipline);
-        if (!split || weeklyVolumes.size() <= SPLIT_CHART_WEEKS) {
-            return weeklyVolumes;
-        }
-        return weeklyVolumes.subList(weeklyVolumes.size() - SPLIT_CHART_WEEKS, weeklyVolumes.size());
-    }
-
-    /**
-     * The disciplines drawn on the volume chart, once, for the legend.
+     * The athlete's disciplines, once, for the legend.
      *
      * <p>Taken from the first week rather than assembled separately: the grid the query builds has
      * every discipline in every week, so any week carries the full set in the same order and with
@@ -679,58 +651,6 @@ public record DashboardSummary(
     }
 
     /**
-     * Where the weekly target sits on the total chart, as a height class, or null when there is no
-     * target to draw.
-     *
-     * <p>The bars answer "how did this week compare with the others"; the line answers "was it
-     * enough", which is the question the athlete actually has. Without it, being above or below the
-     * goal is arithmetic they do in their head against a percentage printed underneath.
-     *
-     * <p>Only when the yardstick is a target they declared. When it is the median of their own weeks
-     * — the fallback — a line drawn across the chart would say "goal" about a number nobody chose.
-     *
-     * <p>The chart's scale is recovered from any bar that was drawn: a bar of height h% representing
-     * d km means the top of the chart is d/h*100 km. {@link
-     * app.hybrx.service.DashboardService} guarantees that scale includes the target, so the line
-     * always lands inside the chart; the maximum below is what makes that guarantee visible here
-     * rather than assumed. With no week drawn at all the target is the scale, and the line is the
-     * top.
-     */
-    public String volumeTargetLineClass() {
-        if (volumeBasis == null || !volumeBasis.fromTarget() || !volumeBasis.exists()) {
-            return null;
-        }
-        double scaleKm = volumeBasis.weeklyKm();
-        for (WeeklyVolumePoint week : weeklyVolumes) {
-            if (week.percentOfMax() > 0) {
-                scaleKm = Math.max(scaleKm, week.distanceKm() * 100.0 / week.percentOfMax());
-                break;
-            }
-        }
-        return lineClass(volumeBasis.weeklyKm() * 100.0 / scaleKm);
-    }
-
-    /**
-     * The same line for the per-discipline chart, where every bar is already a percentage of its own
-     * target — so the line is simply where 100% falls.
-     *
-     * <p>Null when no discipline has declared a target, which is also when no percentage is printed:
-     * a line and no figures would be a threshold with nothing measured against it.
-     */
-    public String disciplineTargetLineClass() {
-        for (WeeklyVolumePoint week : weeklyVolumes) {
-            for (DisciplineBar bar : week.disciplines()) {
-                if (bar.percentOfTarget() != null && bar.percentOfTarget() > 0
-                        && bar.percentOfMax() > 0) {
-                    double scale = bar.percentOfTarget() * 100.0 / bar.percentOfMax();
-                    return lineClass(100.0 * 100.0 / scale);
-                }
-            }
-        }
-        return null;
-    }
-
-    /**
      * A height in 5% steps, as a class name.
      *
      * <p>A class rather than a style attribute, for the same reason every bar height in this
@@ -853,12 +773,11 @@ public record DashboardSummary(
         /**
          * The CSS class that gives this bar its height, in 5% steps.
          *
-         * <p>Same mechanism and same reason as the weekly chart: {@code style="height:85%"} is blocked
-         * by {@code style-src 'self'}, and the policy is worth more than exact bar heights.
+         * <p>A class because {@code style="height:85%"} is blocked by {@code style-src 'self'}, and the
+         * policy is worth more than exact bar heights.
          *
          * <p>{@code line-N} and not {@code bar-N}: the bar-N classes set a width as well as a height,
-         * which the weekly chart wants and a column here does not - a day at 50% would come out half as
-         * wide as its neighbours as well as half as tall. The line-N classes are height alone, which is
+         * and a day at 50% would come out half as wide as its neighbours as well as half as tall. The line-N classes are height alone, which is
          * why they exist.
          */
         public String heightClass() {
@@ -877,12 +796,11 @@ public record DashboardSummary(
     public record DayEntry(String sportSuffix, String amount, int colourIndex) {
 
         /**
-         * The same colour this discipline has in the weekly chart below.
+         * The same colour this discipline has in the legend under the chart.
          *
          * <p>Sixty pixels a column is enough for "8,2 km" and not for "Corsa 8,2 km", so the colour is
-         * what says which sport it was - and it can only do that if it is the colour that discipline
-         * already has one card further down, where the legend names it. Hence the shared class rather
-         * than a palette of this card's own.
+         * what says which sport it was - and it can only do that if it is the colour the legend names.
+         * Hence the shared class rather than a palette of this card's own.
          *
          * <p>And why {@link SportColour} exists. A colour index of zero means this sport is not one the
          * athlete declared — the palette is handed out over the declared list and starts at one — and

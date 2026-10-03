@@ -1349,7 +1349,6 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 .planned-figure,
 .session-when-value,
 .tile-value,
-.volume-value,
 .zone-pct { font-variant-numeric: tabular-nums; }
 
 /* Uppercase condensed micro-labels: the mockup's signature detail. */
@@ -2409,6 +2408,7 @@ input[type="file"] {
   background: var(--field);
 }
 .day-fill {
+  transform-origin: bottom center;
   width: 100%;
   min-height: 3px;
   border-radius: 8px 8px 0 0;
@@ -2437,8 +2437,8 @@ input[type="file"] {
   white-space: nowrap;
   color: var(--ink-2);
 }
-/* The discipline's own colour, the same one the weekly chart gives it. vol-accent for the athlete
-   with a single discipline, whose chart is drawn in their chosen palette colour. */
+/* The discipline's own colour, the same one the legend gives it. vol-accent for the athlete with a
+   single discipline: their chosen palette colour. */
 .day-figure.vol-accent { color: var(--accent-text); }
 .day-figure[class*="vol-c"],
 .day-figure.vol-walking,
@@ -4447,87 +4447,7 @@ label.session-keep {
   color: var(--mut2);
 }
 
-/* ---------- weekly volume bars ---------- */
-/*
-  L'altezza appartiene alle barre, non alla colonna intera.
-
-  Erano 160 pixel per tutto - barre piu' etichette - con le barre a "flex: 1", cioe' a prendersi
-  quello che avanzava. Misurato in pagina: le etichette ne occupavano 106 e alle barre ne restavano
-  55, e nella vista per disciplina, dove sotto ogni settimana ci sono tre percentuali e tre valori,
-  il grafico si riduceva a una striscia di qualche pixel sopra mezza schermata di numeri.
-  "Perche' il volume settimanale e' cosi' schiacciato?" - per questo.
-
-  Adesso la zona delle barre ha la sua altezza fissa e le etichette prendono lo spazio che serve
-  loro, sotto. La carta cresce di quel tanto, che e' il prezzo giusto: le etichette sono testo da
-  leggere, le barre sono un disegno da confrontare, e chi decide quanto e' alto il disegno non
-  possono essere le righe di testo che gli stanno sotto.
-*/
-.volume-bars {
-  list-style: none;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 0;
-  margin: 18px 0 0;
-}
-/* min-width: 0 e' quello che fa stare otto colonne dentro alla carta invece di farle traboccare:
-   senza, ogni colonna si allarga fino al suo contenuto piu' largo - "3,0 km" - e otto di quelle
-   sommate superano la larghezza disponibile, quindi l'ottava finiva fuori. */
-.volume-week {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-}
-/*
-  Novantasei pixel, gli stessi di .day-bar.
-
-  "Queste colonne sono troppo allungate in verticale rispetto a quella dei tuoi ultimi sette giorni,
-  adeguale". Erano 140 - alzate da 55 perche' le etichette sotto se le mangiavano - e a quel punto
-  erano il disegno piu' alto della pagina, davanti al grafico che l'atleta ha indicato come misura
-  giusta. Una sola altezza per tutte le barre dell'applicazione: quella.
-*/
-.volume-bar {
-  width: 100%;
-  height: 96px;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: flex-end;
-  position: relative;
-}
-/*
-  ---------- the target, drawn ----------
-
-  A dashed line at the weekly goal, across every week. The bars say how the weeks compare with each
-  other; this says whether they were enough, which is the question the athlete has.
-
-  A box the height of the target with a line on its top edge, rather than a line positioned from the
-  bottom: it reuses nothing and needs no extra arithmetic, and "height" is the only geometry the bars
-  themselves use. Its own height classes - line-0 to line-100 - because the bar-N classes set width
-  as well and this must stay full width.
-
-  Behind the bars (z-index 0 against their auto), so a bar that clears the target covers the line
-  rather than being cut in half by it. That is also what makes the line read as a threshold: what is
-  above it is drawn over it.
-*/
-.volume-target {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 0;
-  pointer-events: none;
-  /* Il terzo colore invece di un grigio.
-     La riga del 100% e' l'unica cosa del grafico che non e' un dato: e' il metro contro cui i dati
-     si leggono. In grigio spariva fra le barre, ed e' diventata piu' importante da quando le
-     percentuali non ci sono piu' - adesso e' l'unica cosa che dice se una settimana e' bastata.
-     Nel terzo colore si distingue da tutte le barre senza confondersi con nessuna, ed e' comunque
-     un colore di casa. */
-  border-top: 1px dashed color-mix(in srgb, var(--accent-3) 70%, transparent);
-}
-.volume-bar .volume-fill { position: relative; z-index: 1; }
+/* ---------- le colonne dei sette giorni: solo l'altezza, a passi del 5% (le bar-N danno anche la larghezza) ---------- */
 .line-0 { height: 0; }
 .line-5 { height: 5%; }
 .line-10 { height: 10%; }
@@ -4549,38 +4469,11 @@ label.session-keep {
 .line-90 { height: 90%; }
 .line-95 { height: 95%; }
 .line-100 { height: 100%; }
-.volume-fill {
-  width: 100%;
-  min-height: 3px;
-  border-radius: 8px 8px 0 0;
-  /* Both stops derive from the accent. The foot of the gradient used to be a literal pink, so a
-     bar switched to green, orange or Tiffany kept a pink base and the chart was the one place on
-     the page that did not follow the colour the athlete had chosen. */
-  background: linear-gradient(180deg, var(--accent),
-                              color-mix(in srgb, var(--accent) 35%, transparent));
-  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
-}
-
-/*
-  ---------- a bar per discipline ----------
-
-  Requested as running beside lifting rather than one total. The height of each is that
-  discipline's percentage of its OWN weekly target - the only thing kilometres and sessions have in
-  common - and the figure under it is the absolute one in the unit that discipline is counted in.
-
-  Two or three thin bars in the space one used to have, with a hair of gap between them so they
-  read as separate quantities rather than a stacked total. They are NOT stacked: stacking would
-  imply the percentages add up to something, and 117% of a running target plus 50% of a gym target
-  is not a number.
-*/
-.volume-bar-split { gap: 3px; }
-.volume-bar-split .volume-fill { border-radius: 6px 6px 0 0; }
 
 /*
   The colours.
 
-  One discipline uses the accent the athlete chose, which is what .vol-accent falls through to -
-  the base .volume-fill gradient already derives from --accent, so it needs no rule of its own and
+  One discipline uses the accent the athlete chose, which is what .vol-accent falls through to; it
   is listed here only so the intent is written down somewhere.
 
   Several use fixed fluo variants, one per discipline, assigned by the discipline's position in the
@@ -4620,40 +4513,6 @@ label.session-keep {
 .vol-hiking  { --bar: #c9d92e; }  /* its relative, towards olive */
 :root[data-theme="light"] .vol-walking { --bar: #8a6a00; }
 :root[data-theme="light"] .vol-hiking  { --bar: #5f6b00; }
-
-.volume-fill[class*="vol-c"] {
-  background: linear-gradient(180deg, var(--bar),
-                              color-mix(in srgb, var(--bar) 35%, transparent));
-  box-shadow: 0 0 14px color-mix(in srgb, var(--bar) 25%, transparent);
-}
-
-/*
-  ---------- le discipline sotto le loro colonne, e le cifre sotto ancora ----------
-
-  La fila delle icone usa lo stesso schema della fila delle barre - stessa distanza fra gli elementi,
-  stesso ordine, ogni elemento largo uguale - quindi ogni icona cade esattamente sotto la sua barra.
-  Se le due file divergono e' perche' qualcuno ha cambiato il gap di una sola: sono la stessa misura
-  e vanno cambiate insieme.
-
-  Le cifre restano incolonnate una sotto l'altra e non affiancate. Cinque settimane su un telefono da
-  390 px sono una sessantina di pixel a colonna, e tre quantita' di fianco - "17 km", "2 x", "2 x" -
-  non ci stanno: il browser spezzerebbe "17" da "km". In colonna non si spezza niente, e l'ordine
-  dall'alto in basso e' quello delle icone da sinistra a destra.
-*/
-.volume-icons {
-  display: flex;
-  gap: 3px;
-  width: 100%;
-  margin-top: 6px;
-}
-.volume-icons .volume-swatch { flex: 1 1 0; min-width: 0; }
-.volume-split-figures {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  margin-top: 2px;
-}
 
 /* Era un quadratino da 7 px nel colore della colonna: una chiave che rimandava a una legenda che
    non esisteva. Adesso ci sta dentro l'icona della disciplina, colorata come la barra. */
@@ -4696,17 +4555,13 @@ label.session-keep {
 .volume-legend-icons .volume-swatch { width: 22px; height: 22px; }
 .volume-legend-icons .volume-swatch .ico { width: 22px; height: 22px; }
 
-/* A single week has no other week to be compared against, so a bar spanning the
-   whole card reads as "a lot" when it only means "the only one". Cap the width. */
-.volume-week:only-child { max-width: 96px; }
-
 /*
   Bar sizes, in 5% steps.
   These exist because a Content-Security-Policy of style-src 'self' drops style
   attributes, so `style="height:70%"` written by the template is silently
   ignored. Twenty-one classes cost about 700 bytes and keep the policy intact.
-  Height for the vertical volume bars, width for the horizontal HR-zone bars -
-  one set of names serves both.
+  Width for the horizontal HR-zone bars; the height was the weekly volume chart's,
+  which left the home on 28/09.
 */
 .bar-0   { height: 0;     width: 0; }
 .bar-5   { height: 5%;    width: 5%; }
@@ -4730,35 +4585,12 @@ label.session-keep {
 .bar-95  { height: 95%;   width: 95%; }
 .bar-100 { height: 100%;  width: 100%; }
 
-/* The volume bar is sized by height; its width always fills the column. */
-.volume-fill[class*="bar-"] { width: 100%; }
 /* The zone bar is sized by width; its height comes from the track. */
 .zone-fill[class*="bar-"] { height: 100%; }
-.volume-label { font-family: var(--cond); color: var(--mut2); font-size: 12px; letter-spacing: 1px; margin-top: 8px; }
-/* The effort figure is the headline now, so it reads as one - the kilometres under it are the
-   working, kept because a bar labelled only "82%" cannot be checked against anything. */
-.volume-value { font-family: var(--cond); color: var(--ink-2); font-size: 14px; letter-spacing: 1px; }
-/* nowrap: "14 km" is one quantity and a column narrow enough to split it is narrow enough to let
-   the figure overhang instead. */
-.volume-km { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; white-space: nowrap; }
-.volume-basis { margin: 12px 0 0; font-size: 12.5px; }
-
-/* The per-session view, folded away inside the same card: same question, finer resolution. */
-.session-bars { margin-top: 14px; border-top: 1px solid var(--line-soft); padding-top: 10px; }
-/*
-  Rimossa: .session-bars .volume-bars { height: 120px }.
-
-  Era un'altezza sul contenitore mentre l'altezza vera sta sulla barra, e le due si sono
-  contraddette appena la barra e' passata a 140: colonne di 140 dentro una scatola di 120, quindi
-  venti pixel che uscivano dall'alto e finivano sopra "SEDUTA PER SEDUTA". Segnalato guardandolo -
-  "il comando sotto e' coperto dalle colonne". Adesso l'altezza la decide solo la barra e il
-  contenitore prende quello che serve.
-*/
 
 /* La serie mai spuntata, su una seduta finita, adesso la dice la tabella: un trattino in ogni
    colonna e la casella vuota in fondo alla riga. Qui c'era la coppia .is-skipped/.set-skipped, che
    la diceva a parole sotto ai numeri. */
-
 
 /* "estimate", on the expenditure tile. Quiet, but present on the number itself rather than only in
    the note below - somebody reading the tile alone must still see it.
@@ -8726,7 +8558,7 @@ input, select, textarea { color-scheme: inherit; }
   schermo... animate solo la prima volta che le vedi o quando ricarichi o torni in home, non
   sempre."
 
-  Le due carte a colonne - i sette giorni e il volume settimanale - salgono da terra in un secondo.
+  Le colonne dei sette giorni salgono da terra in un secondo.
   Come per le barre dei macro l'altezza resta quella della classe che il server scrive, e
   l'animazione va da zero a quella: senza script le colonne sono semplicemente alte come devono.
 
@@ -8738,10 +8570,8 @@ input, select, textarea { color-scheme: inherit; }
   app.js, che smette di osservare l'elemento appena la classe e' messa - ricaricare o rientrare in
   home sono pagine nuove, e li' ricominciano.
 */
-.day-fill, .volume-fill { transform-origin: bottom center; }
 @media (prefers-reduced-motion: no-preference) {
-  .day-bars.is-visible .day-fill,
-  .volume-bars.is-visible .volume-fill {
+  .day-bars.is-visible .day-fill {
     animation: colonna-cresce 1s cubic-bezier(.2, .75, .3, 1);
   }
 }
@@ -11340,8 +11170,7 @@ body.is-dragging-session * {
       qui prende solo la freccina, che e' lo stesso disegno; la riga la dispone il suo blocco, «la
       carta dell'ultima sessione», in fondo al foglio. */
 .card-fold > summary,
-.advice-more > summary,
-.session-bars > summary {
+.advice-more > summary {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -11364,15 +11193,12 @@ body.is-dragging-session * {
 }
 .card-fold > summary::-webkit-details-marker,
 .advice-more > summary::-webkit-details-marker,
-.last-session-more > summary::-webkit-details-marker,
-.session-bars > summary::-webkit-details-marker { display: none; }
+.last-session-more > summary::-webkit-details-marker { display: none; }
 .card-fold > summary:hover,
-.advice-more > summary:hover,
-.session-bars > summary:hover { color: var(--accent); }
+.advice-more > summary:hover { color: var(--accent); }
 .card-fold > summary:focus-visible,
 .advice-more > summary:focus-visible,
-.last-session-more > summary:focus-visible,
-.session-bars > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.last-session-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Le quattro che non avevano una freccina se la prendono qui: il segno e' del controllo, non della
    famiglia. .session-detail-mark, dove c'e' nel markup, e' esattamente lo stesso disegno.
@@ -11382,8 +11208,7 @@ body.is-dragging-session * {
    e la v e' tornata quella di tutte le altre - la parola accanto, "leggi tutto", basta da sola a
    dire cosa succede a premerla. */
 .advice-more > summary::after,
-.last-session-more > summary::after,
-.session-bars > summary::after {
+.last-session-more > summary::after {
   content: "";
   flex: 0 0 auto;
   width: 9px;
@@ -11394,8 +11219,7 @@ body.is-dragging-session * {
   transition: transform .15s ease;
 }
 .advice-more[open] > summary::after,
-.last-session-more[open] > summary::after,
-.session-bars[open] > summary::after { transform: rotate(-135deg) translateY(3px); }
+.last-session-more[open] > summary::after { transform: rotate(-135deg) translateY(3px); }
 @media (prefers-reduced-motion: reduce) {
   .advice-more > summary::after, .last-session-more > summary::after { transition: none; }
 }
@@ -12712,7 +12536,7 @@ body.is-dragging-session * {
 /* Sei, non quattro: il controllo e' gia' alto 44 pixel di suo - l'area minima da toccare con un
    pollice - quindi lo stacco sopra puo' essere piccolo senza che si attacchi a niente. Dodici
    sommati ai suoi quarantaquattro lo allontanavano piu' del dovuto dalla cosa che apre. */
-:where(details.card-fold, details.advice-more, details.session-bars) { margin-top: 6px; }
+:where(details.card-fold, details.advice-more) { margin-top: 6px; }
 
 /*
   Il binario dell'accento su tutto cio' che si apre.
@@ -12747,7 +12571,6 @@ body.is-dragging-session * {
   dentro altre tre pieghe che il binario ce l'hanno per davvero. Viste in pagina prima di toglierle.
 */
 details.card-fold:not(.card)[open],
-details.session-bars[open],
 details.explain[open],
 details.planned-edit[open],
 details.propose-card[open],
@@ -12760,7 +12583,6 @@ details.proposal-move-by-hand[open] {
   border-left: 2px solid var(--accent-line);
 }
 details.card-fold:not(.card)[open] > summary,
-details.session-bars[open] > summary,
 details.explain[open] > summary,
 details.planned-edit[open] > summary,
 details.propose-card[open] > summary,

@@ -56,6 +56,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (39) — L'informativa elencava un cookie che non c'è e ne taceva uno che c'è; e niente dettagli di sicurezza
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
+- 2026-10-03 (6) — Giro 10 dello scan, la potatura: il grafico dei volumi, il tema chiaro, il CSS senza markup, il Java senza chiamanti e una colonna
 
 ### Il coach e il modello
 
@@ -26306,3 +26307,26 @@ Spring costruiva dai bean.
 (il servizio degli utenti finto, il fornitore della produzione, il gestore): una per ogni stato, con la password giusta e
 con quella sbagliata. Vista rossa sul codice di prima (2 per in attesa e sospeso). Il tempo dipende dalla macchina, il
 numero di BCrypt no, ed è lui che fa il tempo. `RegistrationIT` passa dal contesto vero con gli stessi esiti.
+
+## 2026-10-03 (6) — Giro 10 dello scan, la potatura: il grafico dei volumi, il tema chiaro, il CSS senza markup, il Java senza chiamanti e una colonna
+
+Luca, 03/10, dopo il giro 10 dello scan: *«Tutto»*. Il codice morto del giro (S-259…S-269), tolto in lotti suoi, un
+commit per lotto, ognuno sottrattivo e provato con la suite intera compilata da pulito.
+
+**Il grafico dei volumi settimanali (S-259).** La carta l'ha tolta dalla home `e1b753f5` il 28/09, ma solo dal
+template: ogni apertura della home eseguiva ancora `recentSessionDistances` - una CTE con `GROUP BY` sulle attività
+di novanta giorni e una seconda lettura - per l'attributo `sessionVolumes` che nessuna pagina disegnava, insieme a un
+`trainedKcal` doppione di `energy.trainedKcal()`. Tolti la query, il metodo del servizio, i due attributi, le classi
+delle altezze del grafico (`volumeChartWeeks`, le due linee del bersaglio) e 190 righe di foglio di stile
+(`.volume-bars/-week/-bar/-target/-fill/…`, `.session-bars`, anche dagli elenchi condivisi). Con loro se ne vanno
+le prove che sorvegliavano solo il grafico, e lo dico: `TargetLineTest`, `ASessionBarCarriesTheAthletesDayTest`
+(S-165, il giorno dell'atleta sulla barra per seduta: la barra non c'è più), `DisciplineBarsTest.aSplitChartIsShorter`,
+`DashboardShapeTest.theDisciplineIconsLineUpWithTheirBars` e la voce `volume-value` di `FigureStyleTest`. **Una
+garanzia vera era appoggiata al grafico, ed è spostata**: che le altezze `line-N` esistano come classi (la CSP non
+lascia passare `style="height: …"`) la chiedeva `TargetLineTest`, e i sette giorni le usano; ora la chiede
+`SevenDaysTest.barsAreScaledToTheBusiestDay`. La trappola di `.day-fill, .volume-fill { transform-origin }`:
+togliere il secondo selettore lascia due regole `.day-fill` e `StylesheetClashTest` va rossa, quindi la
+dichiarazione è entrata nella regola `.day-fill` che c'era - l'unica riga di foglio aggiunta. Restano vivi la
+legenda (`.volume-legend`, `.volume-swatch`, `.vol-c*`), le altezze `line-*` dei sette giorni e le larghezze
+`bar-*` delle zone cardiache. I commenti che descrivevano il grafico al presente (la home, `DashboardSummary`,
+`DashboardService`, il foglio) sono veri o tolti.
