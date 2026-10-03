@@ -122,8 +122,15 @@
 
     <section class="card plan-dates" id="date">
         <div class="card-head">
+            <!--/* Il «?» dice a cosa serve «Collega» (Luca, 03/10: «devi spiegare a cosa serve il bottone collega»). */-->
             <div class="card-title-row">
-                <h2 class="card-h" th:text="#{trainingPlan.detail.events}">The plan's dates</h2>
+                <details class="explain">
+                    <summary>
+                        <h2 class="card-h" th:text="#{trainingPlan.detail.events}">The plan's dates</h2>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{explain.planLink}">What linking does.</p>
+                </details>
             </div>
         </div>
         <ul class="record-list" th:if="${plan.hasEvents()}">
@@ -189,6 +196,11 @@
                 <p class="muted" th:text="#{trainingPlan.link.help}">You can pick more than one, or none.</p>
                 <fieldset class="plan-link-group" th:if="${!candidates.events().isEmpty()}">
                     <legend th:text="#{trainingPlan.link.events}">Events on your calendar</legend>
+                    <details class="explain plan-link-why">
+                        <summary><span th:text="#{trainingPlan.link.why}">What happens</span>
+                            <span class="explain-mark" aria-hidden="true">?</span></summary>
+                        <p class="explain-body" th:text="#{explain.planLink.events}">What linking a date does.</p>
+                    </details>
                     <label class="plan-link-choice" th:each="event : ${candidates.events()}">
                         <input type="checkbox" name="eventi" th:value="${event.id()}">
                         <span class="plan-link-text">
@@ -200,6 +212,11 @@
                 </fieldset>
                 <fieldset class="plan-link-group" th:if="${!candidates.plans().isEmpty()}">
                     <legend th:text="#{trainingPlan.link.plans}">Open plans</legend>
+                    <details class="explain plan-link-why">
+                        <summary><span th:text="#{trainingPlan.link.why}">What happens</span>
+                            <span class="explain-mark" aria-hidden="true">?</span></summary>
+                        <p class="explain-body" th:text="#{explain.planLink.plans}">What linking two plans does.</p>
+                    </details>
                     <label class="plan-link-choice" th:each="other : ${candidates.plans()}">
                         <input type="checkbox" name="piani" th:value="${other.id()}">
                         <span class="plan-link-text">

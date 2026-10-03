@@ -17551,6 +17551,10 @@ h2.home-heading {
 /* Il foglio «lo colleghi?»: righe da toccare intere, con la casella a sinistra e due righe di testo. Il bersaglio e' la
    riga (un'etichetta che allarga se stessa, src/main/resources/CLAUDE.md), alta almeno 56. */
 .plan-link-body { display: flex; flex-direction: column; gap: 14px; }
+/* Il «?» sotto il titolo di un gruppo del foglio «lo colleghi?» (03/10): in una colonna `.explain` non cresce
+   (il suo `flex: 1 1 auto` e' scritto per le righe), e la parola accanto al segno e' piccola come una nota. */
+.plan-link-group > .plan-link-why { flex: none; }
+.plan-link-why > summary { font-size: 14px; color: var(--ink-2); }
 .plan-link-group { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; }
 .plan-link-group > legend {
   padding: 0 0 6px;

@@ -241,6 +241,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (24) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
 - 2026-10-03 (32) — «Nuovo piano»: uno scopo da un menu, quattro scopi, il calendario, e il nome del piano che non è quello della gara
 - 2026-10-03 (33) — Ogni piano ha tutte le sue settimane nel calendario appena nasce, con le regole dello sport scritte in Java
+- 2026-10-03 (34) — «Collega» si spiega con un «?», e un «?» si apre anche dentro a un foglio
 
 ### Nutrizione, peso, check-up e salute
 
@@ -27713,4 +27714,19 @@ programmi sovrapposti è il difetto di sempre. **Chiudere un piano invece le las
   calendario. Si riscrivono quando il piano cambia (fuso con un altro, verso una gara più lontana).
 - Le regole di allenamento erano di Davide; queste le ha decise Claude su delega di Luca, e Davide le può rivedere: sono
   tutte costanti con il perché accanto, in `PlanWriter`.
+
+## 2026-10-03 (34) — «Collega» si spiega con un «?», e un «?» si apre anche dentro a un foglio
+
+**Cosa non andava.** Luca: *«devi spiegare a cosa serve il bottone collega ad un piano»*, e poi *«devi aggiungere dei
+tooltip»*. Il foglio «Vuoi collegarlo?» diceva solo «Puoi sceglierne più di uno, o nessuno», e collegare fa due cose
+diverse: una data dice al piano cosa prepara, due piani diventano uno.
+
+**Cosa fa adesso.** Tre «?» della casa (`details.explain`, il fumetto): sul titolo «Le date del piano» (tutte e due le
+cose), e nel foglio «Vuoi collegarlo?» uno per gruppo, «Cosa succede», sotto «Eventi sul tuo calendario» e sotto «Piani
+aperti»; lo stesso per le date nel foglio che si apre dopo averne salvata una. Le frasi dicono anche cosa **non** succede:
+scollegare una data non la toglie dal calendario. E **il fumetto dentro a un foglio si vedeva sotto il foglio**: era figlio
+di `<body>`, e un `<dialog>` modale sta nello strato in cima. Ora va nel foglio aperto, con le coordinate misurate sul
+foglio (`app.js`, «Le «?» sono fumetti»).
+
+**Cosa non si fa.** Le frasi non promettono che una data collegata cambi le settimane: oggi non le cambia, ed è la §31.
 

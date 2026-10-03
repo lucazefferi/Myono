@@ -217,7 +217,11 @@ class ThePlansPagesRenderTest {
                 .contains(" · fatta").contains(" · saltata")
                 .contains("href=\"/piani/" + SWIM + "?settimana=1#settimane\"")
                 .contains("href=\"/piani/" + SWIM + "?settimana=3#settimane\"")
-                .contains("Nessuna data collegata");
+                .contains("Nessuna data collegata")
+                .as("i «?» dicono a cosa serve «Collega» (Luca, 03/10): sulla carta delle date e nei due gruppi del foglio")
+                .contains("Collegare una data dice al piano cosa sta preparando: la vedi qui")
+                .contains("Collegare una data dice al piano cosa sta preparando: la vedi in «Le date del piano»")
+                .contains("Due piani collegati diventano uno");
         int sheet = html.indexOf("<dialog class=\"checkin-dialog\" id=\"collega\"");
         assertThat(sheet).isPositive();
         String inside = html.substring(sheet, html.indexOf("</dialog>", sheet));

@@ -436,7 +436,9 @@ alla volta»*). Una «?» si scrive come sempre, `<details class="explain">` con
 testata): e' app.js («Le «?» sono fumetti») a non aprire la piega e a mettere il testo in un fumetto figlio di `<body>`, largo
 quanto la carta che porta la «?». Quindi: **niente spiegazione fatta di HTML** (passa come testo), niente regole che allarghino o
 spostino qualcosa quando una `.explain` e' `[open]` (con lo script non lo e' mai), e **niente fumetto dentro alla carta**: provato,
-le carte lo tagliavano e le tessere accanto gli passavano sopra. Senza script resta la piega nel flusso.
+le carte lo tagliavano e le tessere accanto gli passavano sopra. Senza script resta la piega nel flusso. **Dentro a un
+foglio aperto il fumetto va nel foglio** (03/10): un `<dialog>` modale sta nello strato in cima, e un figlio di `<body>` gli
+finiva sotto, invisibile - i «?» di «Vuoi collegarlo?».
 
 **La barra in basso non si muove mai.** Quando si apre la tastiera la tastiera la COPRE e la barra
 resta attaccata al fondo — su iOS vuol dire scendere dello stesso scarto di cui il browser l'ha

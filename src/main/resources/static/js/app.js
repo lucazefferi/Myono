@@ -417,6 +417,10 @@ window.hybrxPagina = (function () {
  * <body> perche' dentro alla piega le carte lo tagliavano e le tessere accanto gli passavano sopra
  * (il foglio di stile, «.fumetto»).
  *
+ * DENTRO A UN FOGLIO il fumetto va nel foglio: un <dialog> aperto con showModal() sta nello strato in cima, e un
+ * figlio di <body> gli finiva sotto, invisibile (i «?» di «Vuoi collegarlo?», 03/10). Le coordinate allora si
+ * misurano sul foglio, che e' il suo riferimento.
+ *
  * Il fumetto non prende il dito (pointer-events: none): se copre un'altra «?», il tocco arriva a lei, e
  * lei apre il suo chiudendo questo. Si chiude con la stessa «?», con un tocco ovunque, con Esc, quando la pagina cambia larghezza e prima
  * che HTMX sostituisca un pezzo di pagina: un fumetto rimasto appeso a una «?» che non c'e' piu'
@@ -448,20 +452,26 @@ window.hybrxPagina = (function () {
       document.body.appendChild(fumetto);
     }
     chiudi();
+    var foglio = piega.closest('dialog[open]');
+    var casa = foglio || document.body;
+    if (fumetto.parentNode !== casa) casa.appendChild(fumetto);
     fumetto.textContent = testo.textContent.trim().replace(/\s+/g, ' ');
     fumetto.hidden = false;
 
     var segno = piega.querySelector(':scope > summary');
-    var riga = piega.closest('.readiness') || piega.closest('.card, .page-top') || piega.closest('section') || piega;
+    var riga = piega.closest('.readiness') || piega.closest('.card, .page-top, .record-sheet-body')
+        || piega.closest('section') || piega;
     var r = riga.getBoundingClientRect();
     var s = segno.getBoundingClientRect();
     // Largo quanto la carta, ma dentro allo schermo con dodici punti di margine, e non piu' di 520.
     var margine = 12;
     var larghezza = Math.min(r.width, 520, window.innerWidth - 2 * margine);
     var sinistra = Math.max(margine, Math.min(r.left, window.innerWidth - margine - larghezza));
+    // Nella pagina il riferimento e' il documento; in un foglio, il foglio.
+    var base = foglio ? foglio.getBoundingClientRect() : { left: -window.scrollX, top: -window.scrollY };
     fumetto.style.width = larghezza + 'px';
-    fumetto.style.left = (sinistra + window.scrollX) + 'px';
-    fumetto.style.top = (s.bottom + window.scrollY + 8) + 'px';
+    fumetto.style.left = (sinistra - base.left) + 'px';
+    fumetto.style.top = (s.bottom - base.top + 8) + 'px';
 
     padrone = piega;
     piega.classList.add('has-fumetto');

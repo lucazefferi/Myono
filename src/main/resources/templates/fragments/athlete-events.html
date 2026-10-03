@@ -85,6 +85,11 @@
         <div class="record-sheet-body plan-link-body">
             <fieldset class="plan-link-group" th:if="${linkPlans != null and !linkPlans.isEmpty()}">
                 <legend th:text="#{trainingPlan.eventLink.mine}">To a plan you already have</legend>
+                <details class="explain plan-link-why">
+                    <summary><span th:text="#{trainingPlan.link.why}">What happens</span>
+                        <span class="explain-mark" aria-hidden="true">?</span></summary>
+                    <p class="explain-body" th:text="#{explain.planLink.events}">What linking a date does.</p>
+                </details>
                 <label class="plan-link-choice" th:each="plan, it : ${linkPlans}">
                     <input type="radio" name="scelta" th:value="${plan.id()}" th:checked="${it.first}">
                     <span class="plan-link-text">

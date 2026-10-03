@@ -79,8 +79,10 @@ class TheRingSetsTheHeightTest {
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
         String bubbles = js.substring(js.indexOf(" * Le «?» sono fumetti."), js.indexOf("})();", js.indexOf(" * Le «?» sono fumetti.")));
         assertThat(bubbles).contains("event.target.closest('details.explain > summary')").contains("event.preventDefault();")
-                .contains("document.body.appendChild(fumetto);").contains("chiudi();\n    fumetto.textContent")
-                .contains("piega.closest('.readiness') || piega.closest('.card, .page-top') || piega.closest('section')")
+                .contains("document.body.appendChild(fumetto);").contains("chiudi();\n    var foglio = piega.closest('dialog[open]');")
+                .as("dentro a un foglio aperto il fumetto va nel foglio, o il <dialog> modale lo copre (03/10)")
+                .contains("if (fumetto.parentNode !== casa) casa.appendChild(fumetto);")
+                .contains("piega.closest('.readiness') || piega.closest('.card, .page-top, .record-sheet-body')\n        || piega.closest('section')")
                 .as("il testo passa come testo").doesNotContain("innerHTML");
         String css = css();
         String rule = css.substring(css.indexOf(".fumetto {"), css.indexOf("}", css.indexOf(".fumetto {")));
