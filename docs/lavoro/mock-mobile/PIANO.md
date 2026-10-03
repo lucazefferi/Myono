@@ -31,7 +31,10 @@ di [`DA-FARE.md`](../DA-FARE.md).
   [`docs/archivio/2026-09-25-pagine-prima-del-mock.md`](../../archivio/2026-09-25-pagine-prima-del-mock.md).
 - **`main` si porta nel ramo** all'inizio di ogni taglio (un merge, non un rebase), perché le pagine
   continuano a cambiare là: il ramo che si allontana da `main` diventa una pull request che nessuno
-  riesce a leggere.
+  riesce a leggere. **Il 02/10 il 10 è stato ribasato** invece (Luca: *«Prima fai un rebase partendo da main»*): il ramo
+  aveva solo i due commit del 10 sopra `main` più le unioni, e `main` era avanti di 174 commit. Il rebase li ha
+  rimessi in fila sopra `main` (`e8d6b3e`, `faaa5aa`) e le note della specifica sono diventate [v4.70] e [v4.71];
+  il ramo è stato spinto con `--force-with-lease`, la copia di prima è il ramo locale `backup-prima-rebase-10`.
 
 ## Come si porta una pagina (vale per ogni taglio)
 
@@ -112,7 +115,7 @@ proposta. Default decisi il 25/09 («vanno bene i default»):
 | 7 | **Check-up e coach** (fatto) | 02, 02b, 22, 23, 24 | `check-up/index.html`, `fragments/daily-check-in.html`, `ai/coach.html`, `chat/index.html`, `ai/memory.html` | 2 |
 | 8 | **Storico e record** (fatto) | 19, 20, 20b, 21 | `history/*` | 5 |
 | 9 | **Account** (fatto) | 27, 27b, 25, 28, 30, 00 | `user/profile.html`, `connections/index.html`, `user/privacy.html`, `error/*`, il cassetto in `layout.html` | 2 |
-| 10 | **Ingresso** | 40–43, 50, 51 | `onboarding/*`, `fragments/onboarding-shell.html`, `auth/*` | — |
+| 10 | **Ingresso** (fatto) | 40–43, 50, 51 | `onboarding/*`, `fragments/onboarding-shell.html`, `auth/*` | — |
 
 **Le fondamenta passano con i tagli, non prima.** La testata di pagina (`.page-top`, titolo grande e una
 riga), il foglio a passi e la guardia CSP nascono con il taglio 1; ogni taglio dopo riusa quello che
@@ -453,6 +456,6 @@ Le venticinque domande (T10-D1…T10-D25) e i Nuovi non portati sono in DA-FARE 
 | 5 | Storico e attività | **fatto** (26/09): DECISIONI 2026-09-26 (8), i difetti, e (9), il ridisegno |
 | 6 | Corpo e cibo | **fatto** (26/09): DECISIONI 2026-09-26 (10), i difetti, e (11), il ridisegno |
 | 7 | Check-up e coach | **fatto** (26/09): DECISIONI 2026-09-26 (12), i difetti, e (13), il ridisegno; le correzioni dopo le verifiche il 27/09; **su `main` e in produzione con i tagli 1-6 il 27/09** |
-| 8 | Storico e record | **fatto** (27/09) sul ramo, con il metodo semplice: DECISIONI 2026-09-27 (1), i difetti, e (2), il ridisegno; le correzioni dopo le due verifiche indipendenti nella (2); su `main` con il secondo merge |
-| 9 | Account | **fatto** (27/09) sul ramo, con il metodo semplice: DECISIONI 2026-09-27 (3), i difetti, e (4), il ridisegno; su `main` con il secondo merge |
-| 10 | Ingresso | **fatto** (27/09) sul ramo, con il metodo completo: DECISIONI 2026-09-27 (5), i difetti, e (6), il ridisegno; su `main` con il secondo merge |
+| 8 | Storico e record | **fatto** (27/09) sul ramo, con il metodo semplice: DECISIONI 2026-09-27 (1), i difetti, e (2), il ridisegno; le correzioni dopo le due verifiche indipendenti nella (2); **su `main` e in produzione dal 27/09** (`d17a35b`) |
+| 9 | Account | **fatto** (27/09) sul ramo, con il metodo semplice: DECISIONI 2026-09-27 (3), i difetti, e (4), il ridisegno; **su `main` e in produzione dal 27/09** (`d17a35b`) |
+| 10 | Ingresso | **fatto** (27/09) sul ramo, con il metodo completo: DECISIONI 2026-09-27 (5), i difetti, e (6), il ridisegno; le correzioni dopo le quattro verifiche il 02/10, sopra `main` ribasato; **sul ramo: su `main` quando lo dice Luca** (*«punto 10 no»*) |

@@ -1051,6 +1051,15 @@ sparse in quaranta voci non si vedono.
   metallico ora sono piatte, adeguare sennò i bottoni ora risultano fuori luogo»* (stessa parte).
 - **Con Davide**: le «limitazioni» scritte all'iscrizione che restano dopo «Ricomincia da zero», e quello che il coach
   ha ricavato dai dati del telefono che resta dopo «Elimina i dati importati» (sotto, stesso elenco).
+- **Le decisioni dell'ingresso (taglio 10)**, sul ramo (sotto, «In lista dopo i difetti dell'ingresso»):
+  - **i valori ×10 già salvati dalla configurazione** («39,5» kg salvato 395, «12,5» km 125): correggerli a mano o
+    chiederli all'atleta; le query in lettura sono in `OPERAZIONI.md` §1.1, non eseguite. La soglia dei km è di **Davide**;
+  - **una guardia nel server sulle note doppie** (senza script un doppio tocco le salva e le paga due volte);
+  - **«Esci» durante la configurazione** (T10-D22): oggi finché le due domande obbligatorie sono aperte non si esce
+    dall'account;
+  - **S-238 dello scan**: un `POST` da un altro sito che forse chiude la sessione di un'atleta;
+  - **T10-D20, le note oltre la decima**: tornano nella casella con la frase del tetto; il numero dieci è di **Davide**;
+  - **R16**: la prova sullo stato premuto dei bottoni, che `Cascade` non sa leggere (`:active`).
 - **Le domande dei tagli** (S5-D, S6-D, T7-D, S8-D, T9-D, T10-D) hanno già il loro default,
   preso senza fermarsi: vale finché Luca non dice altro.
 
@@ -1067,7 +1076,7 @@ scaduta che pagava il modello; «Nuova conversazione» che riapriva l'ultima; la
 testo; il check-up che rileggeva e ripagava le stesse parole (12); dopo le verifiche del 7 (27/09), «Salva» su una
 nota non cambiata o d'altri che pagava un embedding e una domanda, la didascalia di una foto senza tetto, la foto
 senza testo che pagava una lettura delle note (12), e la carta «Nuove note» della home (13).
-**Sul ramo, e non ancora su `main`, quelli del taglio 8** (DECISIONI 2026-09-27 (1)): il «+» dei record che salvava un
+**In produzione dal 27/09 anche quelli del taglio 8** (`d17a35b`, deploy `138a0b2f`; DECISIONI 2026-09-27 (1)): il «+» dei record che salvava un
 nuoto da 1500 m come 0,15 m e perdeva un carico con i decimali, il risultato di una gara cancellato da un numero
 illeggibile, «1.0» nelle ore della durata che era una pagina 404, i due doppi tocchi che erano una pagina d'errore;
 dopo le verifiche (DECISIONI 2026-09-27 (2)), il doppio tocco su «Salva» del «+» dei record e degli infortuni che
@@ -1078,13 +1087,13 @@ senza un consenso al testo di oggi, la cancellazione del telefono fatta a metà,
 a «Ricomincia da zero», la seconda cancellazione dell'account su «Non trovato» o su un 500, il gettone CSRF
 rifiutato su «Non trovato», le pagine d'errore senza l'aspetto dell'atleta, la virgola del profilo, i rifiuti del
 profilo fuori schermo, le frasi false davanti al reset e all'eliminazione dell'account.
-**E quelli del taglio 10** (DECISIONI 2026-09-27 (5)): la registrazione con il gettone scaduto che finiva
+**Sul ramo, e non ancora su `main`, quelli del taglio 10** (DECISIONI 2026-09-27 (5)): la registrazione con il gettone scaduto che finiva
 sull'accesso e perdeva tutto, l'indirizzo perso a ogni accesso sbagliato, il sospeso che leggeva di aspettare, tre
 errori di battitura che chiudevano la registrazione della rete per un'ora, i sedici anni muti nella configurazione e
 contati nel fuso della macchina, la virgola della configurazione («39,5» kg salvato 395), i campi che fermavano
 «Avanti» senza una parola dentro un'area chiusa, «Analizza» lanciato da Invio, le note rifiutate che sparivano, le
 frasi false dell'ingresso, «I tuoi dati» che dalle pagine anonime portava all'accesso, «Account eliminato» che sfumava.
-Se non si fa: restano in produzione finché il secondo merge non arriva su `main`. In lista il 25/09 con la
+Se non si fa: quelli del 10 restano in produzione finché Luca non porta il 10 su `main`. In lista il 25/09 con la
 direzione scelta; il via con i default del piano lo stesso giorno. Luca, sui tre
 mock della pagina «Gare, eventi e obiettivi»: *«tieniti in memoria questa attività perché il mock C
 mi piace molto»*, e subito dopo il mock di tutta l'applicazione, *«più user friendly, gradevole
@@ -2324,7 +2333,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
 | **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata da `.FIT` e Strava). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
-| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b), lo storico con le attività (5), corpo e cibo (6) e check-up e coach (7) anche (26/09), il 7 corretto dopo le verifiche il 27/09 e su `main` (Luca, 27/09)**, poi storico e record (8), da `main`. Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
+| **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b), lo storico con le attività (5), corpo e cibo (6) e check-up e coach (7) anche (26/09), il 7 corretto dopo le verifiche il 27/09 e su `main` (Luca, 27/09); storico e record (8) e account (9) su `main` e in produzione dal 27/09; l'ingresso (10) sul ramo, corretto dopo le verifiche il 02/10, su `main` quando lo dice Luca**. Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
 | **§25** | **⚠ LA SEDUTA DI DOMANI, ADATTATA** | **la piramide di priorità nel codice, con le soglie di Davide e i dati che ci sono; il modello scrive solo il messaggio; una proposta da accettare, mai una modifica da sola. Dal prompt proposto da Luca il 30/09** | **le soglie di Davide** | **in lista (30/09), in evidenza** |
 | **§26** | **⚠ IL MASTER PLAN** | **priorità degli obiettivi scelta dall'atleta; griglia degli orari a fasce di due ore (allenamento e lavoro, giorno e notte); settimana tipo ripetuta o turni settimana per settimana; ogni modifica valutata dal coach; il calendario lo scrive il server, il modello spiega e propone. Assorbe §21 e §25. La pagina degli orari è fatta (30/09)** | **le regole di Davide** | **in corso (30/09), in evidenza** |
 | **§27** | L'impronta del contenuto per le immagini | `/img/**` fra i percorsi versionati, da verificare con l'applicazione avviata; oggi un'immagine che cambia, cambia nome | — | in lista (30/09) |
@@ -2351,6 +2360,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **§23, taglio 5** | **Un evento `update` di Strava cancella e reimporta l'attività** (il tempo effettivo, i lap e i grafici si perdono) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico (5)» | — |
 | **§23, taglio 7** | **Due decisioni di Luca**: il doppio tocco senza script che paga due volte (una domanda, una nota, una lettura della foto), e quanto vale oggi su Railway il tetto delle chiamate di tutta la piattaforma (2000 nel codice, 1000 messo il 23/09) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti del check-up e del coach (7)» | — |
 | **§23, taglio 8** | **Tre query in lettura per Luca**: quanti record sono scritti due volte (D9, e l'indice unico che li eviterebbe), quanti record di nuoto il «+» ha salvato come 0,15 m prima del 27/09, e quanti risultati di oltre 24 ore bloccano il salvataggio del loro foglio | **in lista** (27/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico e dei record» e «… dopo le verifiche» | Luca le fa girare, e decide se e come correggere |
+| **§23, taglio 10** | **Le query in lettura dei valori ×10** salvati dalla configurazione prima della correzione («39,5» kg come 395, «12,5» km come 125, un peso target fino a 39,9 come 399), in `OPERAZIONI.md` §1.1 | **in lista** (27/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dell'ingresso» | Luca le fa girare, e decide se correggere a mano o chiederlo all'atleta (la soglia dei km con Davide) |
 
 ### Le due voci ferme, per esteso
 

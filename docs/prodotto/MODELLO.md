@@ -517,9 +517,11 @@ centomila token - e ora è tagliata alla lunghezza di una nota, come la chat tag
 scritto: la domanda rimessa nella casella dopo un errore di rete si può pagare due volte, se il server l'aveva già
 tenuta (DA-FARE §23).
 
-**La configurazione guidata (27/09, taglio 10).** Due cose ci pagano: «Analizza» degli obiettivi (una lettura
-del modello, una delle 25) e le note del passo «C'è qualcosa che devo sapere?» - **ogni riga è una nota, e ogni nota
-è un embedding**: un'interazione delle 25 e un gettone dei 10 al minuto, per riga. Tre difetti lo facevano pagare
+**La configurazione guidata (27/09, taglio 10).** Quattro cose ci pagano: «Analizza» degli obiettivi (una lettura
+del modello, una delle 25), la settimana proposta (`/welcome/plan`, più sotto), la scheda di palestra scritta dal coach
+(`/welcome/gym/ai`) e le note del passo «C'è qualcosa che devo sapere?» - **ogni riga è una nota, e ogni nota
+è un embedding**: un'interazione delle 25 e un gettone dei 10 al minuto, per riga. Diceva «Due cose»: la settimana e
+la scheda c'erano già, e pagano come sulle loro pagine (verifica del 27/09, corretto il 02/10). Tre difetti lo facevano pagare
 senza che l'atleta l'avesse chiesto: il tasto Invio nel peso target partiva da «Analizza», che era il primo bottone
 del modulo (ora il primo è «Avanti»); un doppio tocco su «Analizza» o su «Avanti» delle note mandava due volte (ora
 partono una volta, con lo script); e una pagina delle note resa dopo un salvataggio parziale, ricaricata, salvava e
