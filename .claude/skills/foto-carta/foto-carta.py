@@ -16,17 +16,20 @@ alta, la gara tutto. Quindi:
   - la cima della testa al 12% dell'altezza, e i fianchi al 58%: dalla testa ai fianchi nella carta bassa;
   - mai una striscia vuota a destra: se la foto non arriva al bordo si ingrandisce, il soggetto non si sposta;
   - se a sinistra o in alto lo scatto non basta, lo sfondo si genera: il bordo riflesso e sfocato;
-  - bianco e nero, contrasto 1,15, luminosita' 0,62, il lato sinistro che sfuma nel nero dal 18% (24% sul fondo) per 58
+  - bianco e nero con gli stessi toni in tutte (toned: nero 6, mezzitoni 72, luci 150, misurati sulla parte che si vede), il lato sinistro che sfuma nel nero dal 18% (24% sul fondo) per 58
     punti, a curva morbida, uguale in tutte le foto: la foto comincia nello stesso punto in ogni carta;
   - 480 x 282, WebP qualita' 72: pochi KB.
 """
+import math
 import os
 import sys
 
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 
 SUBJECT_X, HEAD_Y, HIPS_Y = 0.72, 0.12, 0.58
 FACE = 0.16
+BLACK, MID, WHITE = 6, 72, 150
+GAMMA = (0.55, 1.5)
 FADE_START, FADE_CURVE, FADE_WIDTH = 0.18, 0.06, 0.58
 OUT_W, OUT_H = 480, 282
 DEST = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'src', 'main', 'resources', 'static', 'img', 'home')
@@ -76,8 +79,7 @@ def make(path, head, feet, cx, name):
     # diventava un primo piano; prima ancora restava nero, e la foto cominciava piu' a destra che nelle altre carte.
     crop = extended(src, box)
     g = ImageOps.grayscale(crop.resize((OUT_W, OUT_H), Image.LANCZOS))
-    g = ImageEnhance.Brightness(ImageEnhance.Contrast(g).enhance(1.15)).enhance(0.62)
-    save(faded(g), name)
+    save(faded(toned(g)), name)
 
 
 def extended(src, box):
@@ -118,6 +120,48 @@ def extended(src, box):
     return Image.composite(blurred, crop, mask)
 
 
+def toned(g):
+    """I toni uguali in tutte le foto (Luca, 03/10: «I mezzitoni e i neri devono essere uguali, alcune sono molto scure altre
+    molto chiare»). Era un filtro fisso - contrasto 1,15, luminosita' 0,62 - che lasciava a ogni scatto la sua esposizione: i
+    mezzitoni andavano da 7 a 140, le luci da 52 a 199. Ora si misura la parte che la carta mostra (dal 45% in la', la meta'
+    alta) e la si porta agli stessi tre punti: il nero all'1% dei pixel a BLACK, il 99% a WHITE, e la mediana del soggetto
+    verso MID."""
+    region = g.crop((int(OUT_W * 0.45), 0, OUT_W, int(OUT_H * 0.62)))
+    hist = region.histogram()
+    total = sum(hist)
+
+    def level(fraction):
+        seen = 0
+        for value, count in enumerate(hist):
+            seen += count
+            if seen >= fraction * total:
+                return value
+        return 255
+
+    lo, hi = level(0.01), level(0.99)
+    hi = max(hi, lo + 1)
+    # La mediana si misura sul soggetto - la striscia attorno al 72%, dalla testa ai fianchi - e non su tutto: con il cielo
+    # chiaro dietro (la corsa al porto, quella controsole) la mediana era il cielo, e portarla a MID faceva del corridore una
+    # sagoma nera. E la curva ha un limite (GAMMA), per la stessa ragione.
+    subject = g.crop((int(OUT_W * (SUBJECT_X - 0.12)), int(OUT_H * HEAD_Y), int(OUT_W * (SUBJECT_X + 0.12)),
+                      int(OUT_H * HIPS_Y))).histogram()
+    seen, mid = 0, 255
+    for value, count in enumerate(subject):
+        seen += count
+        if seen >= 0.5 * sum(subject):
+            mid = value
+            break
+    m = min(max((mid - lo) / (hi - lo), 0.02), 0.98)
+    target = (MID - BLACK) / (WHITE - BLACK)
+    gamma = min(max(math.log(target) / math.log(m), GAMMA[0]), GAMMA[1])
+
+    def curve(v):
+        t = min(max((v - lo) / (hi - lo), 0.0), 1.0)
+        return int(round(BLACK + (WHITE - BLACK) * t ** gamma))
+
+    return g.point([curve(v) for v in range(256)])
+
+
 def faded(g):
     """La sfumatura a sinistra, la stessa per tutte, lunga e un po' curva (Luca, 03/10: «Sfumatura piu' graduale e un
     po' curva»; poi «troppo netta, espanditi a sx»): nero fino al 18% in cima e al 24% sul fondo, foto piena 58 punti
@@ -143,7 +187,7 @@ def refade(path, name):
     g = ImageOps.grayscale(Image.open(path).convert('RGB'))
     if g.size != (OUT_W, OUT_H):
         sys.exit('serve una foto da %d x %d' % (OUT_W, OUT_H))
-    save(faded(g), name)
+    save(faded(toned(g)), name)
 
 
 def by_face(path, head, chin, cx, name):

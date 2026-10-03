@@ -411,6 +411,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (25) — Il trail running è una disciplina a sé, separata dal trekking
 - 2026-10-03 (26) — La foto della carta guarda il sesso dell'atleta, e CrossFit ha sette foto
 - 2026-10-03 (27) — Una misura sola per la foto di tutte le carte, e i primi piani inquadrati dal viso
+- 2026-10-03 (28) — Gli stessi toni in tutte le foto: neri, mezzitoni e luci
 
 ### Mobile e integrazioni
 
@@ -27330,4 +27331,24 @@ proporzioni, inquadrature e gradienti»*.
 uscito per metà. L'OCR ha cinque foto.
 
 **Non rifatta**: la palestra (i bicipiti), che non ha l'originale.
+
+## 2026-10-03 (28) — Gli stessi toni in tutte le foto: neri, mezzitoni e luci
+
+Luca, con tre carte una sopra l'altra: *«I mezzitoni e i neri devono essere uguali, alcune sono molto scure altre molto
+chiare, se necessario ritocca, adatta e modifica le immagini»*.
+
+**Prima** lo script applicava lo stesso filtro a tutte (contrasto 1,15, luminosità 0,62). Ogni scatto teneva la sua
+esposizione, e nella parte che la carta mostra i mezzitoni andavano da 7 (la palestra) a 140 (la corsa al porto), le luci
+da 52 a 199.
+
+**Ora** `foto-carta.py` misura ogni foto sulla parte che si vede (dal 45% della larghezza, la metà alta) e la porta agli
+stessi tre punti: il nero a 6, le luci a 150, e la mediana del soggetto verso 72. Il risultato: mezzitoni fra 56 e 87,
+luci fra 115 e 151.
+
+**La mediana è quella del soggetto** (la striscia attorno al 72%, dalla testa ai fianchi), e la curva ha un limite
+(gamma fra 0,55 e 1,5). Al primo giro la mediana era su tutta la parte visibile, e la corsa al porto e quella controsole,
+con il cielo chiaro dietro, avevano il corridore ridotto a una sagoma nera.
+
+Tutte le foto sono rifatte dagli originali. La palestra, senza originale, è ripresa dalla versione da 480 con gli stessi
+toni.
 
