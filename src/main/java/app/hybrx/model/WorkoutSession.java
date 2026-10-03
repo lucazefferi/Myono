@@ -247,6 +247,11 @@ public class WorkoutSession {
         return id;
     }
 
+    /** Whose workout this is: the gym coach reads the loads of the same schedule with it (03/10). */
+    public UUID getUserId() {
+        return userId;
+    }
+
     public UUID getPlanId() {
         return planId;
     }

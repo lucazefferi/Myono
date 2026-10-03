@@ -66,7 +66,8 @@ class TheCoachSeesTheLongViewTest {
     @SuppressWarnings("unchecked")
     private final ObjectProvider<DailyCheckInService> checkInsByName = mock(ObjectProvider.class);
     private final CoachLongView view =
-            new CoachLongView(history, events, results, checkInsByName, weights, cycles, feedback, clock);
+            new CoachLongView(history, events, results, checkInsByName, weights, cycles, feedback, clock,
+                    mock(TrainingPlanService.class), mock(org.springframework.beans.factory.ObjectProvider.class));
 
     {
         when(checkInsByName.getObject()).thenReturn(checkIns);

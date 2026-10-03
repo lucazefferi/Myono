@@ -110,7 +110,12 @@ public record WeekAtAGlance(List<Day> days, CycleWeek cycle) {
      *     was for, and the count belongs to the history card that has room for it
      */
     public record Day(LocalDate day, List<Sport> sports, State state,
-            List<AthleteEventView> events) {
+            List<AthleteEventView> events, List<String> skipNotes) {
+
+        /** Una colonna senza le parole di una seduta saltata, com'era prima di V129. */
+        public Day(LocalDate day, List<Sport> sports, State state, List<AthleteEventView> events) {
+            this(day, sports, state, events, List.of());
+        }
 
         /**
          * Una colonna senza date segnate, che e' il caso normale.
@@ -269,7 +274,8 @@ public record WeekAtAGlance(List<Day> days, CycleWeek cycle) {
                 .map(day -> new Day(day.day(), day.sports(), day.state(),
                         marked.stream()
                                 .filter(event -> event.eventOn().equals(day.day()))
-                                .toList()))
+                                .toList(),
+                        day.skipNotes()))
                 .toList(), cycle);
     }
 

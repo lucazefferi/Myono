@@ -13,17 +13,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.support.RequestContextUtils;
 
 import app.hybrx.dto.MemoryEntry;
-import app.hybrx.dto.PhotoReading;
 import app.hybrx.dto.TextLimits;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.MemoryService;
-import app.hybrx.service.PhotoReadingService;
 
 /**
  * Lets an athlete see, write, correct and delete what the coach remembers about them (RF-11).
@@ -46,52 +43,42 @@ import app.hybrx.service.PhotoReadingService;
 public class MemoryController {
 
     private final MemoryService memory;
-    private final PhotoUploadLimit photoLimit;
-    private final PhotoIntake intake;
     private final CurrentUserProvider currentUserProvider;
-    private final PhotoReadingService photos;
 
-    public MemoryController(MemoryService memory, CurrentUserProvider currentUserProvider,
-            PhotoReadingService photos,
-            PhotoUploadLimit photoLimit,
-            PhotoIntake intake) {
-        this.photoLimit = photoLimit;
-        this.intake = intake;
+    public MemoryController(MemoryService memory, CurrentUserProvider currentUserProvider) {
         this.memory = memory;
         this.currentUserProvider = currentUserProvider;
-        this.photos = photos;
     }
 
     /**
-     * The page, with one of the two sheets open when it was asked for.
+     * The page, with the edit sheet open when it was asked for.
      *
-     * @param aggiungi {@code ?aggiungi=true}: «Aggiungi una nota» arrives open (the `+` without the
-     *     script, a refused note, a photograph read)
-     * @param nota {@code ?nota=<id>}: «Modifica la nota» arrives open with that note. Found in the list
+     * <p>No «Aggiungi una nota» since 03/10 (Luca: *«le abitudini derivate da AI non devono poter essere
+     * aggiunte dallo user, ma può solo toglierle»*): nothing on this page writes a note by hand. What the
+     * athlete says reaches the coach by being read - the chat, the check-up, the setup - and what the
+     * coach learned is counted from their record every night. Here they read, correct, set aside, close
+     * and delete.
+     *
+     * @param nota {@code ?nota=<id>}: «Modifica la nota» arrives open with that note - a note, not a habit,
+     *     which is set aside and never reworded (03/10). Found in the list
      *     this page already reads, which is the athlete's own: an id that is not theirs - or not an id at
      *     all - opens nothing and says nothing, and costs no query (critica del server al piano, E8).
      *     Read as text, so a malformed value is not a 400 page
      */
     @GetMapping("/memory")
-    public String memoryPage(@RequestParam(required = false) String aggiungi,
-            @RequestParam(required = false) String nota, Model model) {
+    public String memoryPage(@RequestParam(required = false) String nota, Model model) {
         putListOnModel(model, currentUserProvider.get(), null);
-        // The photograph control lives in the sheet «Aggiungi una nota», and there is nothing to press when
-        // no provider is configured: a button that can only fail is worse than no button.
-        model.addAttribute("canReadPhotos", photos.isAvailable());
         @SuppressWarnings("unchecked")
         List<MemoryEntry> notes = (List<MemoryEntry>) model.getAttribute("memories");
         MemoryEntry editing = notes == null || nota == null ? null : notes.stream()
-                .filter(entry -> entry.id().toString().equals(nota))
+                .filter(entry -> !entry.isHabit() && entry.id().toString().equals(nota))
                 .findFirst().orElse(null);
         model.addAttribute("editing", editing);
-        model.addAttribute("openSheet", editing != null ? EDIT_SHEET
-                : "true".equals(aggiungi) ? ADD_SHEET : null);
+        model.addAttribute("openSheet", editing != null ? EDIT_SHEET : null);
         return "ai/memory";
     }
 
-    /** The ids of the two sheets, which are also their anchors. */
-    private static final String ADD_SHEET = "nota-nuova";
+    /** The id of the edit sheet, which is also its anchor. */
     private static final String EDIT_SHEET = "nota-modifica";
 
     /**
@@ -110,102 +97,11 @@ public class MemoryController {
     }
 
     /**
-     * Reads a photograph or a screenshot, and proposes a note from it.
+     * Corrects one note: the athlete's words, or what the server read in them.
      *
-     * <p><b>Proposes.</b> The reading comes back with the athlete's own note box filled in, and
-     * nothing is stored until they press the button that was already there. That is deliberate: a
-     * note is read back into every future prompt, it is capped at 500 characters, and it is about
-     * their body — a line written from a photograph by a machine and saved without being seen is the
-     * one kind of memory nobody would want. They can edit it, or ignore it.
-     *
-     * <p>The image is not stored anywhere, at any point. It exists for the length of this request.
-     *
-     * <p>The text already in the note box travels as the caption, which is why there is no second
-     * field: "this is my shoulder scan" written above the upload is exactly the context the coach
-     * needs, and asking for it twice would be asking the same question twice. «Leggi la foto» is a
-     * button of the note's own form ({@code formaction}): in a form of its own it sent the caption
-     * only through htmx's {@code hx-include}, and without the script the words were lost (taglio 7,
-     * critica della pagina E11). A refusal gives them back, as {@link #refused} does for a note.
-     */
-    @PostMapping("/memory/photo")
-    public String readPhoto(@RequestParam(name = "photo", required = false) List<MultipartFile> uploads,
-            @RequestParam(required = false) String content,
-            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
-            RedirectAttributes redirectAttributes, HttpServletRequest request, HttpServletResponse response) {
-
-        CurrentUser user = currentUserProvider.get();
-        Reply reply = new Reply(htmxRequest, redirectAttributes, request, response);
-        // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
-        // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
-        if (photoLimit.blocks(user.id(), uploads)) {
-            return refused("photo.error.tooMany", content, null, reply);
-        }
-        PhotoIntake.Taken taken = imagesIn(uploads);
-        if (taken.refused()) {
-            return refused(taken.errorKey(), content, null, reply);
-        }
-        // The caption as long as the box that wrote it, and no longer. The form is multipart, so the
-        // 256 KB cap on a form does not apply and a field can be as long as a file: a caption of 400 KB
-        // sent by hand went whole into the prompt, about a hundred thousand tokens (verifica del server,
-        // D5, 27/09). The chat cuts its question the same way before the model.
-        PhotoReading reading = photos.read(user.id(), captionOf(content), taken.images());
-        if (reading.messageKey() != null) {
-            return refused(reading.messageKey(), content, null, reply);
-        }
-        // Back to the sheet it came from, with the proposal in the box and what the coach saw under
-        // it: after the reading the athlete presses the button that was already there (critica della
-        // pagina al piano, E11 - it went back to the page with the sheet closed).
-        redirectAttributes.addFlashAttribute("photoReading", reading);
-        return answer("/memory?aggiungi=true#" + ADD_SHEET, reply);
-    }
-
-    /** The caption cut to the note's own limit: what the box allows is what reaches the model. */
-    static String captionOf(String content) {
-        return content == null || content.length() <= TextLimits.MEMORY_NOTE ? content
-                : content.substring(0, TextLimits.MEMORY_NOTE);
-    }
-
-    /**
-     * The uploads, checked before they are read: see {@link PhotoIntake}.
-     */
-    private PhotoIntake.Taken imagesIn(List<MultipartFile> uploads) {
-        return intake.from(uploads);
-    }
-
-    /**
-     * Writes a note by hand.
-     *
-     * <p>The coach records what it notices; the athlete knows things it never will — a knee that
-     * complains on stairs, a shift pattern, a race in June. Until now the only way to get one of
-     * those in here was to mention it in conversation and hope the coach chose to keep it.
-     *
-     * <p>From the sheet «Aggiungi una nota», with a redirect: to the new note on success, back to the
-     * open sheet with the words in the box on a refusal, rather than an error page — being at the note
-     * ceiling is not an exception, it is an answer (see {@link #refused}).
-     */
-    @PostMapping("/memory")
-    public String add(@RequestParam(required = false) String content,
-            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
-            RedirectAttributes redirectAttributes, HttpServletRequest request, HttpServletResponse response) {
-
-        CurrentUser user = currentUserProvider.get();
-        Reply reply = new Reply(htmxRequest, redirectAttributes, request, response);
-        String errorKey = memory.addNote(user.id(), content);
-        if (errorKey != null) {
-            return refused(errorKey, content, null, reply);
-        }
-        // The list reads oldest first, as it always has (T7-D15): the new note is the last one, and the
-        // page lands on it rather than at the top of a long list.
-        redirectAttributes.addFlashAttribute("successKey", "memory.added");
-        return answer("/memory#nota-ultima", reply);
-    }
-
-    /**
-     * Corrects one, including one the coach wrote.
-     *
-     * <p>That is deliberate. An athlete reading "tends to fade after 60 minutes" and knowing it was
-     * one bad week should be able to fix it; a record you can only delete is one people delete
-     * instead of correcting, and then the coach knows less than it did.
+     * <p>A record you can only delete is one people delete instead of correcting, and then the coach
+     * knows less than it did. Not a habit (03/10): a habit is counted from the record every night and
+     * the athlete sets it aside with «Non è così»; its id is refused here like one that is not theirs.
      *
      * <p>From the sheet «Modifica la nota», with a redirect to the note. The same words saved again are
      * «Salvata» and cost nothing; an id that is not theirs - or a note gone meanwhile - changes nothing,
@@ -244,9 +140,8 @@ public class MemoryController {
         if (draft != null) {
             reply.redirectAttributes().addFlashAttribute("memoryDraft", draft);
         }
-        return answer(editing == null
-                ? "/memory?aggiungi=true#" + ADD_SHEET
-                : "/memory?nota=" + editing + "#" + EDIT_SHEET, reply);
+        // Only the edit sheet is left to come back to: nothing writes a note by hand since 03/10.
+        return answer("/memory?nota=" + editing + "#" + EDIT_SHEET, reply);
     }
 
     /** What a writing route needs to answer in the terms of whoever asked. */
@@ -286,6 +181,49 @@ public class MemoryController {
             return null;
         }
         return typed.length() > TextLimits.MEMORY_NOTE + 1 ? typed.substring(0, TextLimits.MEMORY_NOTE + 1) : typed;
+    }
+
+    /**
+     * «Non è così»: the athlete sets a habit aside. The row stays and the night keeps it current, so a
+     * habit the data no longer support disappears as any other; while set aside it reaches no prompt
+     * and no rule of Java's ({@code MemoryService.hideHabit}). Same two answers as deleting.
+     */
+    @PostMapping("/memory/{id}/hide")
+    public String hide(
+            @PathVariable UUID id,
+            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        CurrentUser user = currentUserProvider.get();
+        boolean hidden = memory.hideHabit(id, user.id());
+        return answer(htmxRequest, model, redirectAttributes, user, hidden ? "memory.hidden" : null);
+    }
+
+    /** The reverse of {@link #hide}: the coach reads the habit again. */
+    @PostMapping("/memory/{id}/unhide")
+    public String unhide(
+            @PathVariable UUID id,
+            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        CurrentUser user = currentUserProvider.get();
+        boolean shown = memory.unhideHabit(id, user.id());
+        return answer(htmxRequest, model, redirectAttributes, user, shown ? "memory.unhidden" : null);
+    }
+
+    /** The list alone for HTMX, a redirect for a plain form post: the pact of every X on this page. */
+    private String answer(String htmxRequest, Model model, RedirectAttributes redirectAttributes,
+            CurrentUser user, String successKey) {
+        if (htmxRequest != null) {
+            putListOnModel(model, user, successKey);
+            return "fragments/memory-list :: memoryList";
+        }
+        if (successKey != null) {
+            redirectAttributes.addFlashAttribute("successKey", successKey);
+        }
+        return "redirect:/memory";
     }
 
     /**

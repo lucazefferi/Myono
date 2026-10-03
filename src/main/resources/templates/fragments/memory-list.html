@@ -27,12 +27,67 @@
         Saved.
     </div>
 
-    <!--/* The empty state names what fills it, and the `+` in the heading is the way to write one. */-->
+    <!--/* The empty state alone when there is nothing yet: the two sections below would each say
+         «nothing» again under their headings (analisi del 03/10). */-->
     <p class="muted" th:if="${#lists.isEmpty(memories)}" th:text="#{memory.empty}">
         Nothing remembered yet.
     </p>
 
-    <th:block th:with="open=${memories.?[isOpen()]}, closed=${memories.?[!isOpen()]}">
+    <th:block th:unless="${#lists.isEmpty(memories)}"
+              th:with="habits=${memories.?[isHabit() and !isHidden()]},
+                       hidden=${memories.?[isHabit() and isHidden()]},
+                       open=${memories.?[!isHabit() and isOpen()]},
+                       closed=${memories.?[!isHabit() and !isOpen()]}">
+
+        <!--/*
+          «Cosa il coach ha capito di te» (03/10): the habits the night counts from the record, one row
+          per key, written by the server. Not editable - a sentence the athlete rewrote would be a note,
+          and the next night would rewrite it back - but «Non è così» sets one aside: it stays, stays
+          current, and reaches no prompt until «Rimettila». No date and no «Modifica»: the night is the date.
+        */-->
+        <section class="memory-habits">
+            <h2 class="page-section-h" th:text="#{memory.habits.heading}">What the coach has learned about you</h2>
+            <p class="muted memory-habits-intro" th:text="#{memory.habits.intro}">Counted every night.</p>
+            <p class="muted" th:if="${#lists.isEmpty(habits) and #lists.isEmpty(hidden)}" th:text="#{memory.habits.empty}">
+                Nothing yet.
+            </p>
+            <ul class="record-list" th:unless="${#lists.isEmpty(habits)}">
+                <li class="record-tile memory-row is-habit" th:each="entry : ${habits}" th:id="'nota-' + ${entry.id()}">
+                    <span class="record-open">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+                        <span class="record-head">
+                            <!--/* th:text: a sentence from messages*.properties, and the habit of one athlete. */-->
+                            <span class="record-what" th:text="${entry.content()}">Habit.</span>
+                        </span>
+                    </span>
+                    <form class="record-erase" th:action="@{'/memory/' + ${entry.id()} + '/hide'}" method="post"
+                          th:hx-post="@{'/memory/' + ${entry.id()} + '/hide'}"
+                          hx-target="#memory-list" hx-swap="outerHTML">
+                        <button class="link-button" type="submit" th:text="#{memory.hide}">Not true</button>
+                    </form>
+                </li>
+            </ul>
+            <th:block th:unless="${#lists.isEmpty(hidden)}">
+                <h3 class="page-section-h memory-hidden-h" th:text="#{memory.hidden.heading}">Set aside</h3>
+                <ul class="record-list">
+                    <li class="record-tile memory-row is-habit is-closed" th:each="entry : ${hidden}" th:id="'nota-' + ${entry.id()}">
+                        <span class="record-open">
+                            <span class="record-head">
+                                <span class="record-what" th:text="${entry.content()}">Habit.</span>
+                            </span>
+                        </span>
+                        <form class="record-erase" th:action="@{'/memory/' + ${entry.id()} + '/unhide'}" method="post"
+                              th:hx-post="@{'/memory/' + ${entry.id()} + '/unhide'}"
+                              hx-target="#memory-list" hx-swap="outerHTML">
+                            <button class="link-button" type="submit" th:text="#{memory.unhide}">Bring it back</button>
+                        </form>
+                    </li>
+                </ul>
+            </th:block>
+        </section>
+
+        <!--/* «Cosa gli hai detto»: the athlete's own notes, as before. */-->
+        <h2 class="page-section-h memory-told-h" th:text="#{memory.told.heading}">What you told the coach</h2>
         <!--/* The house's rows, without a card around them: each tile is its own frame, as in the
              history (a card around tiles was a frame inside a frame, seen at 360 on 27/09). */-->
         <ul class="record-list" th:unless="${#lists.isEmpty(open)}">

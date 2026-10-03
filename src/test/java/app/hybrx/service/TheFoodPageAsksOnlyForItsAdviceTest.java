@@ -71,7 +71,7 @@ class TheFoodPageAsksOnlyForItsAdviceTest {
                 mock(TrainingHistoryService.class), mock(NextWorkoutService.class), planned,
                 mock(WeightLogService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(injuries),
-                new CoachTopicPolicy(), mock(ActivityQueryService.class));
+                new CoachTopicPolicy(), mock(ActivityQueryService.class), new LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)));
         // Un altro giorno: il metodo deve usare l'istante che la pagina gli passa, non questo.
         when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ROME, TUESDAY.plusDays(2), LocalTime.of(12, 0)));
     }

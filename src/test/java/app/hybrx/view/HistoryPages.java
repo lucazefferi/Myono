@@ -184,7 +184,7 @@ public final class HistoryPages {
             when(clock.today(ATHLETE)).thenReturn(TODAY);
             when(clock.now(ATHLETE)).thenReturn(NOW);
             events = new app.hybrx.service.AthleteEventService(eventRows, clock,
-                    mock(app.hybrx.service.DashboardService.class), mock(app.hybrx.service.MemoryService.class));
+                    mock(app.hybrx.service.DashboardService.class));
             results = new app.hybrx.service.AthleteResultService(resultRows, eventRows,
                     mock(app.hybrx.service.DashboardService.class));
             history = new app.hybrx.service.HistoryAndRecordsService(activities, lifts, recordRows,

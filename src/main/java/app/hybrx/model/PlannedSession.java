@@ -259,8 +259,22 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     @Column(name = "skip_reason", length = 20)
     private SkipReason skipReason;
 
+    /**
+     * Quello che l'atleta ha scritto saltandola, se l'ha scritto (V129).
+     *
+     * <p>Qui e non in una nota: la nota copiava il motivo e la data di questa riga, e invecchiava fra
+     * le altre con il segno «da ricontrollare» su una seduta che era gia' passata (03/10). Il coach la
+     * legge nella riga della settimana, dove la seduta saltata gia' compare.
+     */
+    @Column(name = "skip_note", length = 500)
+    private String skipNote;
+
     public SkipReason getSkipReason() {
         return skipReason;
+    }
+
+    public String getSkipNote() {
+        return skipNote;
     }
 
     /** The athlete deciding not to do it, which is a decision worth keeping rather than a delete. */
@@ -280,12 +294,18 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
      * commit, lontano da chi l'aveva chiamato; si ferma qui (scan, giro 3, S-191).
      */
     public void skip(app.hybrx.model.SkipReason why) {
+        skip(why, null);
+    }
+
+    /** Lo stesso, con le parole dell'atleta; null o vuote valgono niente. */
+    public void skip(app.hybrx.model.SkipReason why, String note) {
         if (why == SkipReason.MOVED) {
             throw new IllegalArgumentException("MOVED is not a skip: the session moves, with moveTo");
         }
         this.status = PlannedStatus.SKIPPED;
         this.doneActivityId = null;
         this.skipReason = why;
+        this.skipNote = note == null || note.isBlank() ? null : note.strip();
         this.updatedAt = Instant.now();
     }
 
@@ -296,6 +316,7 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         // Il motivo se ne va con il salto: una seduta riaperta non e' piu' saltata, e lasciare la
         // categoria addosso darebbe al coach una riga che dice "infortunato" su una seduta aperta.
         this.skipReason = null;
+        this.skipNote = null;
         this.updatedAt = Instant.now();
     }
 

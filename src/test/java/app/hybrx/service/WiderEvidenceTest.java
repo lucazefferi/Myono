@@ -53,9 +53,7 @@ class WiderEvidenceTest {
         falling.addAll(week(2, "83.0"));
 
         assertThat(WeightEvidence.of(falling, TODAY, null))
-                .singleElement().asString()
-                .contains("fallen in each of the last 3 weeks")
-                .contains("2.0 kg");
+                .extracting(HabitFact::key).containsExactly("weight.falling");
 
         assertThat(WeightEvidence.of(falling.subList(0, 2), TODAY, null))
                 .as("a week with no reading in it is a week with no evidence")
@@ -84,11 +82,11 @@ class WiderEvidenceTest {
         rising.addAll(week(2, "81.0"));
 
         assertThat(WeightEvidence.of(rising, TODAY, new BigDecimal("75.0")))
-                .anyMatch(fact -> fact.contains("moving away from it"));
+                .extracting(HabitFact::key).contains("weight.away-from-target");
         assertThat(WeightEvidence.of(rising, TODAY, new BigDecimal("90.0")))
-                .anyMatch(fact -> fact.contains("moving towards it"));
+                .extracting(HabitFact::key).contains("weight.towards-target");
         assertThat(WeightEvidence.of(rising, TODAY, new BigDecimal("83.2")))
-                .anyMatch(fact -> fact.contains("within half a kilogram"));
+                .extracting(HabitFact::key).contains("weight.at-target");
     }
 
     // -------------------------------------------------------------- check-up
@@ -111,12 +109,11 @@ class WiderEvidenceTest {
         month.addAll(checkIns(8, 1, SorenessArea.CALVES));
         month.addAll(checkIns(12, 9, null));
 
-        List<String> facts = CheckInEvidence.of(month);
+        List<HabitFact> facts = CheckInEvidence.of(month);
 
         assertThat(facts).isNotEmpty();
-        assertThat(facts.get(0))
-                .contains("soreness in the calves")
-                .contains("8 of the 20 days");
+        assertThat(facts.get(0).key()).isEqualTo("checkin.sore.calves");
+        assertThat(facts.get(0).subjectKey()).isEqualTo("checkin.area.calves");
     }
 
     /** A rating has to hold across two thirds of the check-ins, and never more than three facts. */
@@ -163,8 +160,7 @@ class WiderEvidenceTest {
         }
 
         assertThat(NutritionEvidence.of(under, 2600, 150))
-                .anyMatch(fact -> fact.contains("below their daily protein target"))
-                .allMatch(fact -> !fact.contains("skip"));
+                .extracting(HabitFact::key).contains("nutrition.protein.under");
 
         List<NutritionEntry> half = new ArrayList<>(under.subList(0, 10));
         for (int day = 5; day < 10; day++) {
@@ -173,7 +169,7 @@ class WiderEvidenceTest {
         }
         assertThat(NutritionEvidence.of(half, 2600, 150))
                 .as("five days out of ten is not a habit")
-                .noneMatch(fact -> fact.contains("protein"));
+                .extracting(HabitFact::key).doesNotContain("nutrition.protein.under");
     }
 
     /** An entry with no protein on it understates the day, so the day says nothing about protein. */
@@ -187,28 +183,23 @@ class WiderEvidenceTest {
         }
 
         assertThat(NutritionEvidence.of(partial, 2600, 150))
-                .noneMatch(fact -> fact.contains("protein"));
+                .extracting(HabitFact::key).doesNotContain("nutrition.protein.under");
     }
 
     // ------------------------------------------------------------ the merge
 
-    /**
-     * The four halves join, and the one flag that gates the skipping guard does not travel with
-     * them: a fact about sleep must never buy the right to say somebody skips their runs.
-     */
+    /** The four halves join into one list of keyed facts; two sessions is still below the training threshold. */
     @Test
-    @DisplayName("facts from the other halves never make the evidence cover adherence")
-    void sleepDoesNotAuthoriseAClaimAboutTraining() {
+    @DisplayName("facts from the other halves join the training ones, each with its own key")
+    void theHalvesJoinWithTheirKeys() {
         HabitEvidence training = HabitEvidence.of(
                 java.util.Map.of(SportType.RUNNING, new Adherence(2, 1)), List.of());
         assertThat(training.isEmpty()).as("two sessions is below the training threshold").isTrue();
 
-        HabitEvidence together = training.and(List.of("Slept badly on most days."));
+        HabitEvidence together = training.and(List.of(HabitFact.of("checkin.sleep.poor", "habit.checkin.sleep")));
 
         assertThat(together.isEmpty()).isFalse();
-        assertThat(together.asPrompt()).contains("Slept badly");
-        assertThat(together.coversAdherence()).isFalse();
-        assertThat(NightlyJobs.claimsSkipping("tende a saltare gli allenamenti")).isTrue();
+        assertThat(together.facts()).extracting(HabitFact::key).containsExactly("checkin.sleep.poor");
     }
 
     // -------------------------------------------------------------- fixtures

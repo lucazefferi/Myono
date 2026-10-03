@@ -110,6 +110,13 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (9) — Al più dieci infortuni aperti, e il coach chiede quale è guarito
 - 2026-09-26 (12) — Prima del check-up e del coach, i difetti: la domanda rifiutata che spariva, il «Sì» scaduto che pagava il modello, la conversazione nuova che riapriva l'ultima, il check-up letto due volte
 - 2026-10-02 (3) — Il coach parla di cibo con i numeri, e risponde sempre: calorie e macro sì, ricette e cibi no
+- 2026-10-03 (25) — Le finestre del prompt erano una pagina da dieci righe, e le date segnate guardano indietro un mese
+- 2026-10-03 (26) — Le note diventano abitudini derivate dai dati, a chiave, scritte da Java
+- 2026-10-03 (27) — Il coach della palestra vede la volta prima, e la chat ha la storia di un esercizio
+- 2026-10-03 (28) — Un piano o una scheda si scrive con tutto il ritratto dell'atleta
+- 2026-10-03 (29) — Riga per riga due settimane, riassunto sei mesi: la memoria lunga in un posto solo
+- 2026-10-03 (30) — Gli orari dell'atleta entrano in ogni prompt che ha il profilo
+- 2026-10-03 (31) — Nessuna nota si scrive a mano: via «Ricorda questo», lo strumento del coach e le righe salvate così come sono
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -27304,3 +27311,313 @@ della gara o la durata; e nel menu, sotto «I miei piani», la voce «Piani di a
   riparte, la sua migrazione va rinumerata dopo questa (`TwoMigrationsCannotShareANumberTest` lo ferma, e una build
   non pulita lo nasconde: è successo qui, con i file del ramo rimasti in `target/`).
 
+
+## 2026-10-03 (25) — Le finestre del prompt erano una pagina da dieci righe, e le date segnate guardano indietro un mese
+
+Il 03/10 Luca ha incollato una nota su come un'app di palestra deve dare contesto al modello (quattro
+strati: profilo, stato, dettaglio recente, storico aggregato calcolato in codice; niente database
+vettoriale) e ha chiesto *«collegati al repo e fai uno scan per vedere come adattare a questa
+logica»*. Lo scan ha detto che la logica è già quella di Hybrx, con quattro difetti, e il piano per
+tutti e quattro è `docs/lavoro/CONTESTO-E-ABITUDINI.md` (DA-FARE §30). Questa sezione è per i due
+lotti piccoli, A e D, fatti per primi.
+
+**Lotto A: le finestre erano una pagina.** Quattro blocchi del prompt descrivevano una finestra di
+giorni - «gli ultimi 7 giorni» e «oggi e ieri» dei riquadri della home
+(`DashboardCommentService.appendThisWeek`, `appendTrainingBehind`), «gli ultimi 14 giorni» e «lo
+schema delle ultime 4 settimane» della proposta della settimana (`PlanProposalService`) - e tutti e
+quattro leggevano `history.page(userId, 0)`, la prima pagina dello storico, dieci righe, e la
+filtravano per data. Per chi si allena poco era giusto per caso; per chi fa sei sedute a settimana
+«quattro settimane di abitudini» uscivano da dieci giorni, e la settimana proposta saliva di carico
+senza saperlo. In più la proposta leggeva la pagina due volte nella stessa chiamata.
+
+- **La finestra è una query per data**: `TrainingHistoryRepository.findSince(userId, from, limit)`,
+  lo stesso `UNION ALL` della pagina con il predicato sulla data in tutti e due i rami, costruito da
+  un testo solo (`historySql`) così i due non divergono; `TrainingHistoryService.since(userId, from,
+  zone, limit)` converte il giorno con la zona dell'atleta. La proposta legge una volta dal lunedì
+  più vecchio dello schema, e i 14 giorni sono un filtro su quella lista.
+- **Il tetto non è la finestra.** `MOST_ROWS_FOR_PATTERN = 80` (quattro settimane a venti sedute),
+  `MOST_ROWS_LAST_WEEK = 20`, `MOST_ROWS_TWO_DAYS = 10`: difese contro un importatore impazzito, con
+  il commento che lo dice. Chi si allena davvero più di così è un caso per uno strumento.
+- **La prova**: `TheWindowIsByDateNotByPageTest` rifiuta `history.page(` in ogni servizio tranne
+  quello dello storico, così il quinto blocco che ricopiasse la forma vecchia è rosso prima del
+  deploy; `AWindowOfDaysIsReadByDateIT` (sul PostgreSQL del banco: ventuno sedute, la finestra di
+  sette ne rende sette, il tetto è un tetto, l'atleta accanto non vede niente).
+- **Costa di più, apposta**: per chi si allena molto il blocco cresce fino a ottanta righe nella
+  proposta della settimana, che è una chiamata la domenica. È il prezzo di una finestra vera.
+
+**Lotto D: le date segnate da 30 giorni indietro.** `AthleteEventService.DAYS_BEHIND` passa da 60 a
+30: una gara di due mesi fa non decide l'allenamento di oggi, e il suo risultato sta in
+`getRecordsAndRaces` per quando una domanda lo chiede. Una o due righe in meno in ogni prompt di ogni
+coach, per tutti. I 180 giorni avanti non cambiano.
+
+Registrato nello scan come S-270, corretto nello stesso commit.
+
+## 2026-10-03 (26) — Le note diventano abitudini derivate dai dati, a chiave, scritte da Java
+
+Tre regole di Luca, il 03/10, una dopo l'altra: *«le note aperte non devono salvare dati che sono
+presenti nelle tabelle, ma devono diventare dei dati derivati dai dati strutturati, tipo "Luca
+solitamente quando corre due giorni di fila riporta dolore al ginocchio"; non deve salvare fatti che
+sono già nella tabella tipo "ha una gara il 3 maggio"»*; *«le note devono diventare delle abitudini
+che il coach ha capito da te, una derivata calcolata dai dati strutturati, e devono sempre entrare
+nel contesto dei prompt»*; *«e essere tenute in considerazione quando il bot risponde o fa le azioni
+o propone; ogni tot poi devono essere messe in discussione se magari non sono più vere»*. Poi:
+*«procedi»*. È il lotto B di `docs/lavoro/CONTESTO-E-ABITUDINI.md`, tutto.
+
+**Prima.** `ai_memory` teneva insieme cinque cose: le note chieste dall'atleta, quelle lette dalle
+sue parole, il riassunto notturno della chat, la frase degli obiettivi, e **una** abitudine per
+notte scelta dal modello fra i fatti contati (`NightlyJobs`, una chiamata per atleta attivo). Tre
+scritture copiavano una riga di un'altra tabella: segnare una gara scriveva «Ha in programma una
+gara il 03/05/2026: Milano» (deciso il 13/09 perché l'atleta aveva cercato la gara fra le note),
+saltare una seduta scriveva «Infortunio: … (corsa prevista il …)», e la lettura delle parole
+dell'atleta era istruita a tenere «una gara, un obiettivo, un cambio di routine». L'abitudine del
+modello restava a invecchiare quando il fatto non reggeva più, con il segno «da ricontrollare»
+addosso, e una riscrittura con una parola diversa avrebbe mosso l'impronta dei riquadri della home.
+I sei coach leggevano fino a 60 note in un blocco solo.
+
+**Adesso.**
+- **Un'abitudine ha una chiave** (`ai_memory.habit_key`, V129, indice unico parziale per atleta):
+  `adherence.running.all`, `weight.falling`, `checkin.sore.calves`, `after.run.consecutive.sore.legs`.
+  Le famiglie `*Evidence` producono `HabitFact` (chiave, frase, soggetto) invece di frasi inglesi con
+  i numeri dentro; `HabitSentences` le scrive da `messages*.properties` nella lingua dell'atleta,
+  **senza cifre** (`HabitSentencesTest` lo controlla su ogni chiave in tutte e due le lingue); la
+  notte le scrive **tutte**, una riga per chiave, con `INSERT … ON CONFLICT DO UPDATE … WHERE
+  content IS DISTINCT FROM` e toglie quelle che i dati non reggono più (`MemoryService.replaceHabits`,
+  `ReplacingAHabitKeepsOneRowIT`). Zero chiamate al modello: `TheNightWritesEveryHabitTest` lo
+  prova sul servizio e sul sorgente. Le righe vecchie senza chiave cadono la prima notte.
+- **Perché la frase la scrive Java e non il modello**: lo stesso fatto dà la stessa frase, quindi
+  l'impronta delle note dei riquadri non si muove per niente; una frase riscritta ogni notte avrebbe
+  fatto riscrivere cinque riquadri a tutti ogni mattina, una bolletta invisibile. E non c'è più
+  niente da controllare con `CoachTopicPolicy` e il secondo controllo: le guardie sul testo del
+  modello (`claimsSkipping`, `claimsSymptom`, `isDurable`) se ne vanno con lui.
+- **La prima correlazione fra due tabelle**: `TrainingAfterEffects`, due corse in giorni consecutivi
+  e una zona dolente nel check-up entro due giorni. Tre soglie, default da confermare con Davide:
+  almeno 3 ricorrenze in 12 settimane, l'effetto nel 60% delle ricorrenze, e la stessa zona in meno
+  del 30% dei check-up fuori dall'ombra dello schema (altrimenti fa male comunque).
+  `TrainingAfterEffectsTest` con tabelle di giorni. Non è una diagnosi: è l'atleta che lo riporta.
+- **Le abitudini sono fatti anche per Java**: `MemoryService.habitKeys` le dà a `WeekHabits`, e in
+  `WeekRearranger` due corse in giorni consecutivi costano (`RUN_BACK_TO_BACK_WHEN_IT_HURTS = 8`, un
+  costo e non un divieto) quando una chiave `after.run.consecutive.*` regge. Pronto per la piramide
+  della §25.
+- **Il blocco del prompt è in due** (`AthleteNotes`): «cosa il coach ha capito dai dati», al più 20
+  abitudini senza data né segno di età; «cosa l'atleta ha detto», al più 30 note con la data, i
+  giorni, `NoteAgeing` e il loro id. La chat usa lo stesso blocco degli altri cinque coach, e il suo
+  blocco privato con la data e senza il segno di età non c'è più. Il tetto scende da 60 a 50 righe, e
+  le righe sono più corte.
+- **Si spengono le copie**: la data segnata non scrive una nota (la decisione del 13/09 si rovescia:
+  la visibilità è della pagina «Gare, eventi e obiettivi»); le parole di una seduta saltata stanno
+  sulla seduta (`planned_sessions.skip_note`, V129) e il coach le legge nella riga della settimana
+  accanto a SKIPPED; la lettura delle parole non tiene più gare, obiettivi, date, pesi obiettivo,
+  sedute - **tiene** dolori, allergie, vincoli, circostanze durature, perché nessuna tabella li
+  riceve da un check-up.
+- **«Messe in discussione»**, in due modi: un'abitudine la rimette in discussione la notte stessa,
+  che la riscrive o la toglie; una nota dell'atleta la rimette in discussione il coach a 56 e 84
+  giorni, come prima, e dal 03/10 può **proporre di chiuderla** (`proposeNoteClosed`, due tempi, al
+  sì `resolved_at` e `resolved_because`, le colonne di V52 che nessuno scriveva). La regola 14 della
+  chat non manda più l'atleta alla pagina: propone. Solo le note: un'abitudine la chiudono i dati.
+- **La pagina della memoria ha due sezioni**: «Cosa il coach ha capito di te», con «Non è così» che
+  mette un'abitudine da parte (`hidden_at`: resta, la notte la aggiorna, nessun prompt e nessuna
+  regola di Java la legge, «Rimettila» la riporta), e «Cosa gli hai detto», le righe di sempre.
+- **pgvector resta per le sole note che si cercano**: `embedding` è facoltativo (V129),
+  `findSimilar` legge solo le righe che ne hanno uno. Un'abitudine a chiave non ha bisogno del
+  controllo dei doppioni per somiglianza.
+
+**Default presi senza fermarsi, da confermare** (come il 26/09 (13)): le parole della seduta saltata
+in una colonna e non in una nota; il riassunto notturno della chat e «Ricorda questo» restano, come
+note dell'atleta; un'abitudine caduta sparisce in silenzio (il coach non la annuncia); la frase da
+Java. **Lasciato fuori, di proposito**: il check-up che propone un infortunio dal testo libero (oggi
+il dolore scritto nel check-up resta una nota, perché è l'unico modo in cui il coach lo sente); le
+note chiuse non si cercano più per somiglianza, e i due commenti e la specifica che dicevano il
+contrario sono corretti - stanno sulla pagina fra le «non più vere».
+
+## 2026-10-03 (27) — Il coach della palestra vede la volta prima, e la chat ha la storia di un esercizio
+
+Lotti C1 e C3 di `docs/lavoro/CONTESTO-E-ABITUDINI.md`. Il coach della palestra commentava una seduta
+con le serie fatte e le note, senza l'ultima esecuzione degli stessi esercizi: non poteva dire «sei
+salito di 2,5 kg rispetto a lunedì». La chat non aveva nessun carico: la palestra entrava solo con i
+conteggi di `getGymTrainingContext`.
+
+- **La volta prima** (`GymCoachService.lastTimes`): una query sola per la seduta, le stesse righe del
+  grafico del carico (`loadTrendOfPlan`), il carico più pesante della seduta più recente **prima** di
+  questa per ogni voce della scheda; `GymCoachPrompt` scrive «LAST TIME (28/09): heaviest 60 kg;
+  today's heaviest 62.5 kg (+2.5 kg)», **la differenza la fa Java**, e «FIRST TIME» quando non c'è
+  niente con cui confrontare. Niente per un esercizio fuori scheda. `TheGymCoachSeesLastTimeTest`.
+  Circa 150 token in più per commento, su una chiamata per seduta.
+- **La storia di un esercizio, a richiesta** (`getExerciseHistory`, in `CoachLongView`): le ultime due
+  esecuzioni, il carico più pesante delle ultime sedute, la differenza fra le ultime due. Uno
+  strumento e non un blocco: «come va la panca?» lo paga chi lo chiede. L'esercizio si cerca per nome
+  fra le schede dell'atleta. **Non fatto**: il consiglio di `LoadProgression` dentro allo strumento;
+  il tracker lo dà già alla fine della seduta.
+
+## 2026-10-03 (28) — Un piano o una scheda si scrive con tutto il ritratto dell'atleta
+
+Luca, 03/10: *«quando costruisce un piano o una scheda deve tenere conto di tutte le info, abitudini
+e dati strutturati»*. Lotto F (e C2) di `docs/lavoro/CONTESTO-E-ABITUDINI.md`.
+
+**Prima.** Due superfici scrivono qualcosa che resta per settimane, e ognuna assemblava il suo
+contesto con metodi privati: `GymPlanWriter` riceveva intake, infortuni, note, età, sesso, peso e
+discipline - **niente storico, niente carichi, niente date segnate**; `PlanProposalService` riceveva
+le stesse note e gli infortuni, le sedute di 14 giorni e lo schema delle 4 settimane - niente record,
+peso, recupero, check-up, infortuni guariti, palestra. La trappola del `CLAUDE.md` dei servizi, *a
+prompt block written as a private method reaches one surface*, per la terza volta.
+
+**Adesso.** `AthletePortrait`, una classe sola, chiamata da tutte e due (`EveryPlanWriterSeesTheWholePortraitTest`,
+che rifiuta anche le copie dei suoi pezzi dentro le due classi): il profilo (lo stesso blocco della
+chat), gli obiettivi con il peso obiettivo, le abitudini e le note, gli infortuni aperti e quelli
+guariti da meno di dodici settimane, le date segnate, le ultime due settimane di sedute per data (non
+per la settimana, che ha il suo blocco), otto settimane di volume con il rapporto acuto/cronico e la
+prontezza, la tendenza del peso, il recupero misurato, il check-up aggregato su quattro settimane
+(media del sonno e della fatica, zone dolenti ricorrenti), i record per area, e la palestra: per una
+scheda il carico più pesante e l'ultimo di ogni esercizio delle schede in corso (al più 24), per la
+settimana il conto delle sedute di palestra in otto settimane. Ogni pezzo ha un tetto, **ogni numero
+lo calcola Java**, e dove non c'è niente il pezzo lo dice (`AthletePortraitTest`): il modello non
+deve inventare. Sono 3.500-4.500 token, di proposito oltre il tetto dei blocchi fissi: una scheda si
+scrive una volta ogni settimane e resta per dodici.
+
+**Lasciato fuori, di proposito**: i risultati delle gare e il blocco di preparazione (restano negli
+strumenti della vista lunga: un piano che li vuole li chiede), la chat e il cibo di oggi. Le date
+segnate entrano con la finestra di `MarkedDates` per tutte e tre le superfici (30 indietro, 180
+avanti): un piano di dodici settimane deve vedere la gara a sei.
+
+## 2026-10-03 (29) — Riga per riga due settimane, riassunto sei mesi: la memoria lunga in un posto solo
+
+Luca, 03/10: *«la memoria deve includere tutto quello che c'è a +180 giorni e -180 giorni, è troppo?»*,
+poi, spiegata la differenza fra le righe e il riassunto, *«quindi riga per riga solo -14 +14? riassunto
+-180 +180? può andare bene?»* e *«ok implementa adesso»*.
+
+**La regola.** Il dettaglio riga per riga - sedute, serie, check-up, pasti - entra nel pacchetto solo
+per le due settimane intorno a oggi: quelle fatte (per data, lotto A) e quelle in agenda. Il passato
+lungo entra come **fatti che Java ricava** dalle righe: sei mesi in poche righe. Il futuro lungo non si
+riassume, perché è già corto: le date segnate e il programma. Perché non le righe: un atleta attivo in
+sei mesi produce circa 150 sedute, 180 check-up, 500 pasti e 1.500 serie, cioè 20-30 mila token a ogni
+chiamata, e un modello che oltre qualche migliaio di token di dati perde i dettagli che contano.
+
+**Cosa cambia.**
+- **Un numero solo**: `LongMemory.DAYS = 180` e `LongMemory.WEEKS = 26`. Le finestre lunghe erano
+  quattro numeri in quattro classi (30, 84, 84, 30); `TheLongMemoryIsSixMonthsTest` chiede che ognuna
+  venga da lì.
+- **Le date segnate** guardano indietro 180 giorni (erano 60, e 30 per qualche ora del 03/10, lotto D):
+  le gare fatte sono poche righe già contate in giorni.
+- **Ventisei settimane di chilometri in una riga** (`LongMemory.volumeLine`, `DashboardService.weeklyKmOverSixMonths`:
+  la stessa query del grafico della home, con gli stessi sport contati, su 26 settimane e ridotta a un
+  numero per settimana), nella chat e nel ritratto. Circa cento token.
+- **Il peso anche a sei mesi** (`WeightTrend.overSixMonths`, contro una pesata fra 180 e 360 giorni fa,
+  con la regola di sempre: oltre il doppio è un'altra tendenza e non si dice).
+- **Gli infortuni guariti negli ultimi sei mesi** nel ritratto (erano dodici settimane).
+- **Le correlazioni delle abitudini su sei mesi** (`TrainingAfterEffects.WINDOW_DAYS`, erano 84 giorni).
+  Il rovescio, scritto e da sentire con Davide: un'abitudine che non vale più cade più lentamente,
+  perché le ricorrenze vecchie pesano per sei mesi.
+
+**Non cambia, di proposito**: il check-up aggregato del ritratto resta su quattro settimane (una media
+del sonno su sei mesi non dice niente di oggi); il grafico della home resta a otto settimane; le righe
+lunghe restano negli strumenti (`comparePeriods`, `getRecordsAndRaces`, `getCheckInHistory`,
+`getWeightHistory`, `getExerciseHistory`), per la domanda che le chiede.
+
+## 2026-10-03 (30) — Gli orari dell'atleta entrano in ogni prompt che ha il profilo
+
+Luca, 03/10: *«il modello, se fa un'azione, si deve portare in pancia come dato fisso anche tutti i
+dati contenuti in stile di vita e orari, come fa per il profilo»*.
+
+**Prima.** La pagina «Stile di vita e orari» (DECISIONI 2026-09-30 (8), V126) c'era dal 30/09: quando
+l'atleta può allenarsi e quando lavora, a fasce di due ore, con una settimana tipo o con i turni
+settimana per settimana. Nessun prompt la leggeva: il coach poteva proporre una corsa alle sette a chi
+alle sette monta in turno, con tutti gli altri dati giusti.
+
+**Adesso.** `LifestyleHours`, una classe sola come `OpenInjuries` e `AthleteNotes`: questa settimana e
+la prossima riga per riga (la regola del 03/10 per il dettaglio), ogni giorno come intervalli - «Mon
+work 08-18, train 18-22; Tue train 06-08; Wed -» - e il modo, settimana tipo o turni. **Il vuoto è non
+disponibile**, e il blocco lo dice al modello, perché un giorno vuoto letto come libero è il difetto
+che la pagina esiste per evitare. Chi non ha compilato niente ha una riga che dice di non immaginare
+e di chiedere. Entra nelle tre superfici che hanno il profilo: la chat, i cinque riquadri della home
+(nell'impronta della cache, perché una fascia cambiata è un fatto cambiato) e il ritratto completo
+di chi scrive un piano o una scheda. `EveryCoachKnowsTheHoursTest` rende il blocco da una griglia
+vera e chiede che le tre lo chiamino. Il coach della palestra non lo riceve: commenta una seduta già
+fatta, e l'ora del giorno non cambia il commento.
+
+**Non fatto**: il calendario scritto dal server dentro alle fasce libere (DA-FARE §26) - qui il
+modello legge le fasce, le regole di Davide sugli orari (§21) restano in lista.
+
+
+## 2026-10-03 (31) — Nessuna nota si scrive a mano: via «Ricorda questo», lo strumento del coach e le righe salvate così come sono
+
+Luca, 03/10, sui quattro default della sezione (26): *«"Ricorda questo" -> toglierlo, gli altri 3 vanno
+bene»*; e poco dopo *«le abitudini derivate da AI non devono poter essere aggiunte dallo user, ma può
+solo toglierle»*.
+
+**Prima.** Tre strade scrivevano una nota così com'era stata scritta: il foglio «Aggiungi una nota»
+della pagina della memoria, con «Ricorda questo» e la lettura di una foto che proponeva il testo;
+lo strumento `saveAthleteNote` del coach in chat; e le righe di «Altro che dovrei sapere?» della
+configurazione, una nota per riga. Tutte e tre producevano `CHAT_NOTE`, con un tetto a 200, il
+controllo dei doppioni per somiglianza e una corsia del registro.
+
+**Adesso.**
+- **La pagina della memoria si legge, si corregge, si mette da parte, si chiude e si cancella**:
+  niente «+», niente foglio, niente foto. `MemoryController` perde `add` e `readPhoto`;
+  `PhotoReadingService` resta per la chat, dove la foto la legge il coach con la conversazione.
+- **Il coach non ha più uno strumento per scrivere note.** Le regole 2b e 2d del prompt dicono che il
+  server legge le parole dell'atleta e le tiene; il coach non scrive niente. La lettura delle parole
+  (`SelfReportNotes`) era già l'unica strada affidabile: la chiamata facoltativa del modello a metà
+  risposta «funzionava abbastanza da sembrare fatta e mancava abbastanza da essere la lamentela».
+- **La configurazione chiede ancora «Altro che dovrei sapere?»**, ma ogni riga passa dal lettore come
+  il testo del check-up: resta quello che sarà ancora vero fra un mese, come nota dell'atleta, su un
+  altro thread; una riga che parla di oggi non diventa niente. Il passo non è mai «mancante» sul
+  banner, perché nessuna riga salvata dice che è stato risposto. Oltre la decima riga si torna nella
+  casella con la frase, come prima.
+- **`CHAT_NOTE` resta nell'enum** per le righe già scritte: leggibili, correggibili, chiudibili,
+  cancellabili, e ancora le sole cercate per somiglianza. Nessun codice ne scrive di nuove.
+- **Le abitudini si tolgono e non si aggiungono**: le scrive solo la notte dai dati, e l'atleta ha
+  «Non è così». Con questa sezione vale anche per le note: l'atleta non aggiunge niente a mano, il
+  coach ascolta e il server legge.
+
+**Tolto con loro**: `MemoryService.addNote` e `keepChatNote`, il tetto `MAX_ATHLETE_NOTES`, le chiavi
+`memory.add*`, `memory.added`, `memory.photo.*`, `memory.error.tooMany`, e le prove che li coprivano.
+Non tolto: `editNote`, che corregge una nota letta male, con i suoi limiti di sempre.
+
+
+**Dall'analisi di sicurezza dello stesso giorno**, sulle modifiche di questa giornata (quattro punti
+bassi, nessuno medio o alto; l'isolamento per atleta, i gettoni, la cache e la migrazione sono a posto):
+- **un'abitudine non si riscrive nemmeno aggirando la pagina** (`?nota=<id>` di un'abitudine, o un `POST`
+  diretto a `/memory/{id}`): le query della correzione chiedono `habit_key IS NULL`, e la pagina non
+  apre il foglio. La notte avrebbe comunque rimesso la frase, e la correzione avrebbe lasciato un vettore
+  su una riga che il disegno tiene senza;
+- **la notte di un atleta che cade non ferma le altre**: il `try/catch` per atleta, che la riscrittura
+  aveva perso - un singhiozzo del database e tutti quelli dopo tenevano le abitudini di ieri;
+- **le parole dell'atleta entrano nel prompt su una riga sola** (`TextLimits.oneLine`): un a capo dentro
+  una nota o il perché di una seduta saltata avrebbe chiuso la riga del server e aperto una riga che il
+  modello prende per nostra. Dentro il recinto del contesto non fidato, come prima, ma su una riga.
+
+**Non corretto, perché si sistema da solo la prima notte**: le vecchie righe `INSIGHT` senza chiave,
+scritte dal modello prima del 03/10, compaiono fra le abitudini con un «Non è così» che non fa niente
+finché la notte non le toglie (`deleteHabitsNotIn` le cancella alla prima corsa).
+
+**Dall'analisi dei difetti dello stesso giorno**, sulle stesse modifiche (un punto alto, cinque medi,
+il resto basso; le soglie, le chiavi dei bundle, le finestre per data, i costruttori e i frammenti HTMX
+sono a posto):
+- **una riga corta della configurazione era buttata via in silenzio** (alto): «Altro che dovrei sapere?»
+  suggerisce «Celiaco», sette caratteri, e il lettore ha una soglia di venti pensata per la chat («ok»,
+  «grazie»). Ora la configurazione passa da `readEveryLine`, senza soglia; la chat tiene la sua;
+- **un'abitudine messa da parte tornava al modello** dalla ricerca `searchTrainingMemory` (le tre righe
+  «recenti» erano tutte le righe) **e sulla home** (la carta «Nuove note» filtrava solo per data): le
+  recenti sono le aperte, e la carta mostra solo quello che è aperto e non messo da parte;
+- **«Non è così» si perdeva quando l'abitudine andava e veniva**: una chiave al confine di una soglia
+  cadeva una notte (riga cancellata, `hidden_at` con lei) e tornava la notte dopo, visibile. Una riga
+  messa da parte ora resta, fuori da ogni prompt, e quando la chiave torna la trova nascosta. Vale
+  anche per la potatura delle righe generate, che le abitudini non le tocca più (hanno il loro tetto);
+- **due righe orfane nei bundle** (`onboarding.notes.hint` era diventato una riga sola e la seconda
+  era rimasta): tolte;
+- **ventisette numeri sotto «26 settimane»**: la serie del repository è chiusa ai due estremi, le
+  settimane indietro più questa; si chiedono `WEEKS - 1`;
+- **l'impronta degli orari cambiava ogni lunedì** per chiunque li avesse compilati, perché era il blocco
+  reso con «Week of <lunedì>»: tutti i riquadri della home riscritti una volta a settimana a settimana
+  tipo immutata. Ora l'impronta sono le fasce (modo, settimana tipo, le due settimane), senza date;
+- **la pagina della memoria vuota** diceva «niente» tre volte: una.
+
+**Non corretto, e detto qui**:
+- il coach di palestra legge l'ultima volta di ogni esercizio dalle ultime 120 righe della scheda
+  (`LAST_TIME_ROWS`): un esercizio non fatto nelle ultime dodici sedute circa esce dalla finestra e il
+  prompt dice «FIRST TIME». Raro, e una riga nel prompt sbagliata, non un dato: da decidere se vale una
+  query per esercizio quando la finestra è piena;
+- gli strascichi di un allenamento guardano `WEEKS * 7` = 182 giorni, il resto della memoria lunga 180:
+  settimane intere da una parte, giorni dall'altra, e `TheLongMemoryIsSixMonthsTest` lo pretende così;
+- una riga della configurazione letta mentre non c'è uno slot libero per il modello (otto per atleta,
+  il tetto globale) si perde con una riga di log, e la schermata la conta fra quelle lette: la lettura è
+  su un altro thread e non torna indietro. Da vedere con un carico vero.

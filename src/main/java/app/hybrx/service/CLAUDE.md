@@ -107,9 +107,24 @@ take the moment, not the date, and the threshold lives in one constant
 `DashboardCommentService`, so the five dashboard boxes had them and the chat never did — which is how
 the chat came to offer to add a race that was already in the calendar. Anything a coach needs goes in
 its own class (see `MarkedDates`, `TrainingWeekPosition`, `WeightTrendPrompt`, `OpenInjuries`,
-`AthleteNotes`) and a test asserts that every coach calls it. The notes went through this twice: the
-gym coach and the plan writer never had them, and *«le note AI sono usate? Mi sembra di no»* was
-right for exactly those two.
+`AthleteNotes`, `LifestyleHours`, and `AthletePortrait` for whoever writes a plan or a card) and a test asserts that
+every coach calls it. The notes went through this twice: the gym coach and the plan writer never had
+them, and *«le note AI sono usate? Mi sembra di no»* was right for exactly those two. And a third
+time, on 03/10: the card writer had no loads and no history, the week writer no records, weight or
+check-ups - *«quando costruisce un piano o una scheda deve tenere conto di tutte le info»* - so both
+now call `AthletePortrait`, and `EveryPlanWriterSeesTheWholePortraitTest` refuses a copy of one of its
+pieces inside either class.
+
+**Un'abitudine ha una chiave, una nota ha delle parole** (03/10, Luca: *«le note devono diventare delle
+abitudini che il coach ha capito da te, una derivata calcolata dai dati strutturati»*). Chi scrive in
+`ai_memory` un fatto che un'altra tabella già tiene sta copiando, e la copia invecchia mentendo: la
+gara nelle note («Ha in programma una gara il 03/05/2026») diceva il vero un giorno e poi restava lì.
+Un fatto derivato lo conta una `*Evidence` da una tabella, è un `HabitFact` con una chiave stabile,
+lo scrive Java da `messages*.properties` **senza numeri nella frase** (`HabitSentences`), e la notte
+lo sostituisce o lo toglie (`MemoryService.replaceHabits`). Senza numeri perché la frase è nella
+chiave della cache dei riquadri: una frase riscritta dal modello ogni notte avrebbe fatto riscrivere
+cinque riquadri a tutti ogni mattina. E un'abitudine vale anche per Java: `MemoryService.habitKeys`
+la dà a `WeekHabits`, e in `WeekRearranger` diventa un costo con il perché accanto.
 
 **A change to the coach's prompt used to be invisible until somebody bumped a constant.** The
 advice is cached under a fingerprint of the *athlete's facts* — sessions, notes, weight, marked

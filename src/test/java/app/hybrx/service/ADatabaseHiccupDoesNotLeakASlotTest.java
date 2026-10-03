@@ -80,9 +80,9 @@ class ADatabaseHiccupDoesNotLeakASlotTest {
         when(coach.withoutTools()).thenReturn(java.util.Optional.of(
                 mock(org.springframework.ai.chat.client.ChatClient.class)));
         PlanProposalService proposals = new PlanProposalService(null, null, null, coach, guard,
-                new AiMetrics(new SimpleMeterRegistry()), null, clock, users, null, null, null,
-                new com.fasterxml.jackson.databind.ObjectMapper(), null, new CoachTopicPolicy(), SecondChecks.off(),
-                org.mockito.Mockito.mock(PlanBookService.class));
+                new AiMetrics(new SimpleMeterRegistry()), null, clock, users, null, null,
+                new com.fasterxml.jackson.databind.ObjectMapper(), new CoachTopicPolicy(), SecondChecks.off(),
+                mock(AthletePortrait.class), mock(PlanBookService.class));
         UUID athlete = UUID.randomUUID();
 
         for (int i = 0; i < SLOTS + 1; i++) {

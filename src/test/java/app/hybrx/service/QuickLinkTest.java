@@ -131,7 +131,7 @@ class QuickLinkTest {
                 .contains("2d. AND WHEN THEY ANNOUNCE SOMETHING, OPEN THE DOOR TO IT")
                 // Dal 25/09 ogni cosa al suo posto, e la nota solo per quello che un posto non ce l'ha.
                 .contains("Put it where it belongs")
-                .contains("saveAthleteNote is only for what has")
+                .contains("the server reads from their words and")
                 .as("and told not to write them into the prose, which the page already draws")
                 .contains("never write the links into your");
     }

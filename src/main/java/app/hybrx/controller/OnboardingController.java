@@ -11,7 +11,6 @@ import java.util.UUID;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.Valid;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -38,7 +37,7 @@ import app.hybrx.service.GoalTextReader;
 import app.hybrx.model.GymFocus;
 import app.hybrx.model.GymSplit;
 import app.hybrx.service.GymPlanWriter;
-import app.hybrx.service.MemoryService;
+import app.hybrx.service.SelfReportNotes;
 import app.hybrx.service.OnboardingService;
 import app.hybrx.service.PlanProposalService;
 import app.hybrx.service.ProfilePhotoService;
@@ -87,11 +86,11 @@ public class OnboardingController {
     private static final List<String> EXITS = List.of("/dashboard", "/planned", "/profile", "/goals");
 
     /**
-     * How many notes one screenful may add.
+     * How many lines one screenful may hand to the reader.
      *
      * <p>Ten is more than anybody types in a setup, so it is a ceiling on a paste rather than a limit on
      * an athlete: somebody who drops a page of text into the box would otherwise spend a hundred
-     * embeddings on it, and {@link MemoryService} has its own per-account ceiling to defend as well.
+     * readings on it, in the note-reading lane that has its own daily ceiling.
      */
     // Dieci. Il numero sta in TextLimits.ONBOARDING_NOTES, che ne ricava quanto lascia scrivere la
     // pagina (dieci note intere con i loro a capo): scritto qui e li' sarebbero due numeri da tenere
@@ -108,7 +107,8 @@ public class OnboardingController {
     private final ProfilePhotoService photos;
     private final PlanProposalService proposals;
     private final GymPlanWriter gymWriter;
-    private final MemoryService memory;
+    /** Legge le righe di «Altro che dovrei sapere?» per i fatti durevoli, come il check-up (03/10). */
+    private final SelfReportNotes selfReports;
     private final PhotoUploadLimit photoLimit;
     private final PhotoIntake intake;
     /** The scales of {@link ProfileForm}, asked of the body's numbers after their shape was read (D6). */
@@ -118,7 +118,7 @@ public class OnboardingController {
     public OnboardingController(OnboardingService onboarding, UserService users,
             CurrentUserProvider currentUser, CurrentAthlete athlete, StravaProperties strava,
             LocaleResolver locales, GoalTextReader goalReader, ProfilePhotoService photos,
-            PlanProposalService proposals, GymPlanWriter gymWriter, MemoryService memory,
+            PlanProposalService proposals, GymPlanWriter gymWriter, SelfReportNotes selfReports,
             PhotoUploadLimit photoLimit, PhotoIntake intake, jakarta.validation.Validator validator,
             app.hybrx.service.WeightGuardrail guardrail) {
         this.onboarding = onboarding;
@@ -131,7 +131,7 @@ public class OnboardingController {
         this.photos = photos;
         this.proposals = proposals;
         this.gymWriter = gymWriter;
-        this.memory = memory;
+        this.selfReports = selfReports;
         this.photoLimit = photoLimit;
         this.intake = intake;
         this.validator = validator;
@@ -348,30 +348,24 @@ public class OnboardingController {
     }
 
     /**
-     * Whatever else the coach should know, one note per line.
+     * Whatever else the coach should know, one thing per line - read, not stored.
      *
      * <p>Asked for by Davide, and it is the question none of the fields can hold: a bad shoulder, a
      * night shift, coeliac disease, "my knee hurts on the stairs". Every one of those changes what the
      * coach should propose, and an athlete who is never asked assumes there is nowhere to say it.
      *
-     * <p><b>One line, one note.</b> Not one note holding four facts, because a note is what gets recalled
-     * against a question later: "do I have anything to worry about in this athlete's shoulder" finds a
-     * note about the shoulder, and would have to find and then re-read a paragraph about the shoulder,
-     * the night shift and the gluten. The screen says so plainly, and the split is the line break -
-     * mechanical, visible while typing, and never a surprise. It costs no interaction of its own to
-     * decide: an AI that separated the facts would be a call spent on punctuation.
+     * <p><b>One line, one thing</b>, and the split is the line break - mechanical, visible while typing,
+     * never a surprise. Until 03/10 each line became a note as typed; since Luca's rule that day (<i>«le
+     * abitudini derivate da AI non devono poter essere aggiunte dallo user, ma può solo toglierle»</i>) no
+     * note is written by hand anywhere, and each line goes to {@link SelfReportNotes#readEveryLine} - however
+     * short: «Celiaco» is a fact for life, and the chat's floor of twenty characters is not for a line typed
+     * on purpose (analisi del 03/10) - like the check-up's
+     * text: the reader keeps what will still be true in a month as a note of the athlete's, on another
+     * thread and in its own lane, and lets a line about today go. Nothing comes back refused, because
+     * nothing is written here; only the lines past the tenth come back into the box with the reason.
      *
-     * <p>Each note goes through {@link MemoryService}, which embeds it so the coach can recall it - one
-     * interaction from the day's allowance and one of the ten a minute, for every line - and which has its
-     * own rules about how many and how long. <b>Every line is kept or comes back</b> (taglio 10, D10, 27/09):
-     * the lines it refuses, and those past the tenth, go back into the box with the first reason, and the
-     * others are kept. Until then a refused line vanished whenever another had been kept, and past the tenth
-     * they were dropped without a word. The ten of a screenful meet the ten a minute of the limiter: a week
-     * asked for in the minute before leaves room for nine, and the tenth comes back with «Una alla volta».
-     *
-     * <p>Post/Redirect/Get, like the photo: a page rendered on the POST would be reloaded with the whole
-     * text again, and the notes already kept would be saved - and paid for - a second time (critica del
-     * server, E10). What comes back travels in the flash, cut where the box stops.
+     * <p>Post/Redirect/Get: a page rendered on the POST would be reloaded with the whole text again, and
+     * the lines already read would be read - and paid for - a second time (critica del server, E10).
      */
     @PostMapping("/welcome/notes")
     public String saveNotes(@RequestParam(required = false) String notes, RedirectAttributes redirect) {
@@ -392,13 +386,11 @@ public class OnboardingController {
                 refusal = refusal == null ? "onboarding.notes.tooMany" : refusal;
                 continue;
             }
-            String problem = memory.addNote(userId, line.strip());
-            if (problem == null) {
-                kept++;
-            } else {
-                back.add(line.strip());
-                refusal = refusal == null ? problem : refusal;
-            }
+            // Letta, non salvata com'e' (03/10): il lettore tiene solo quello che restera' vero fra un
+            // mese - la spalla, i turni, la celiachia - e lo scrive come nota dell'atleta; la riga
+            // che parla di oggi non diventa niente. Su un altro thread, nella corsia delle note.
+            selfReports.readEveryLine(userId, line.strip(), "onboarding");
+            kept++;
         }
 
         if (!back.isEmpty()) {

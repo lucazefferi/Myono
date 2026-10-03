@@ -318,25 +318,6 @@ class OnboardingTest {
     }
 
     /**
-     * The last question is about everything the fields cannot hold, and it has to be asked.
-     *
-     * <p>A note the application derived for them does not answer it. The goals screen stores the
-     * sentence they wrote about their training as a {@code PROFILE} note, and counting that would mean
-     * an athlete who described their goals in prose was never asked about the shoulder, the night shift
-     * or the gluten — the things nothing else on the walk has a field for.
-     */
-    @Test
-    @DisplayName("only a note the athlete wrote answers the notes question")
-    void aDerivedNoteDoesNotAnswerTheNotesQuestion() {
-        when(memory.listAll(ATHLETE)).thenReturn(List.of(note(MemorySource.PROFILE)));
-        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.NOTES))
-                .as("their goals sentence, filed by the application").isFalse();
-
-        when(memory.listAll(ATHLETE)).thenReturn(List.of(note(MemorySource.CHAT_NOTE)));
-        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.NOTES)).isTrue();
-    }
-
-    /**
      * One line, one note.
      *
      * <p>Not one note holding four facts: a note is what gets recalled against a later question, so
@@ -345,11 +326,22 @@ class OnboardingTest {
      * while typing.
      */
     @Test
-    @DisplayName("the notes screen stores one note per line")
+    @DisplayName("the notes screen reads one line at a time, and stores nothing as typed")
     void everyLineIsItsOwnNote() throws IOException {
-        assertThat(Files.readString(CONTROLLER, StandardCharsets.UTF_8))
+        String controller = Files.readString(CONTROLLER, StandardCharsets.UTF_8);
+        assertThat(controller)
                 .contains("written.split(\"\\\\R\")")
-                .contains("memory.addNote(userId, line.strip())");
+                .as("ogni riga, anche corta: la soglia della chat non e' per una riga scritta apposta (03/10)")
+                .contains("selfReports.readEveryLine(userId, line.strip(), \"onboarding\")")
+                .doesNotContain("addNote(");
+        // Answered once something the athlete said is on file - read from their words - and not by
+        // the goals sentence or a habit, which are the application's.
+        when(memory.listAll(ATHLETE)).thenReturn(List.of(note(MemorySource.PROFILE), note(MemorySource.INSIGHT)));
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.NOTES)).isFalse();
+        when(memory.listAll(ATHLETE)).thenReturn(List.of(note(MemorySource.SELF_REPORT)));
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.NOTES)).isTrue();
+        when(memory.listAll(ATHLETE)).thenReturn(List.of(note(MemorySource.CHAT_NOTE)));
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.NOTES)).as("una nota di prima vale ancora").isTrue();
     }
 
     private static app.hybrx.dto.MemoryEntry note(MemorySource source) {

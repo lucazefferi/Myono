@@ -2,6 +2,9 @@ package app.hybrx.service;
 
 import java.util.UUID;
 
+import app.hybrx.dto.LoadPoint;
+import app.hybrx.repository.WorkoutSessionRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.GymCoachReply;
@@ -37,15 +40,24 @@ public class GymCoachService {
     private final AthleteClock clock;
     /** Le note aperte: «ho mal di gamba» cambia cosa si dice di uno squat. */
     private final AthleteNotes notes;
+    /** I carichi delle sedute passate sulla stessa scheda: la volta prima di ogni esercizio (03/10). */
+    private final WorkoutSessionRepository sessions;
+
+    /**
+     * Quante righe (esercizio, seduta) si leggono per trovare la volta prima: dodici sedute a dieci
+     * esercizi. Un tetto di sicurezza, non una finestra.
+     */
+    static final int LAST_TIME_ROWS = 120;
 
     public GymCoachService(OneShotCoach oneShot, GymCoachPrompt prompt, UserService users,
-            OpenInjuries injuries, AthleteClock clock, AthleteNotes notes) {
+            OpenInjuries injuries, AthleteClock clock, AthleteNotes notes, WorkoutSessionRepository sessions) {
         this.oneShot = oneShot;
         this.prompt = prompt;
         this.users = users;
         this.injuries = injuries;
         this.clock = clock;
         this.notes = notes;
+        this.sessions = sessions;
     }
 
     /**
@@ -70,14 +82,41 @@ public class GymCoachService {
         return ask(userId, "gym-summary", context);
     }
 
-    /** Pure snapshot used inside a short transaction before an exercise AI call. */
+    /** Pure snapshot used inside a short transaction before an exercise AI call, with its last time. */
     String exerciseContext(WorkoutExerciseLog exercise) {
-        return prompt.exerciseContext(exercise);
+        WorkoutSession session = exercise.getSession();
+        return prompt.exerciseContext(exercise,
+                lastTimes(session).get(exercise.getPlanExerciseId()), clock.zoneOf(session.getUserId()));
     }
 
-    /** Pure snapshot used inside a short transaction before a session AI call. */
+    /** Pure snapshot used inside a short transaction before a session AI call, with every last time. */
     String sessionContext(WorkoutSession session) {
-        return prompt.sessionContext(session);
+        return prompt.sessionContext(session, lastTimes(session), clock.zoneOf(session.getUserId()));
+    }
+
+    /**
+     * Per ogni voce della scheda, il carico piu' pesante della seduta piu' recente PRIMA di questa.
+     *
+     * <p>Una query sola per tutta la seduta (una per esercizio e' il difetto di partenza), le stesse
+     * righe del grafico del carico. Niente per una seduta libera, che non ha una scheda da cui
+     * ricordare.
+     */
+    private java.util.Map<UUID, LoadPoint> lastTimes(WorkoutSession session) {
+        if (session.getPlanId() == null || session.getStartedAt() == null) {
+            return java.util.Map.of();
+        }
+        java.util.Map<UUID, LoadPoint> last = new java.util.HashMap<>();
+        for (LoadPoint point : sessions.loadTrendOfPlan(session.getUserId(), session.getPlanId(),
+                PageRequest.of(0, LAST_TIME_ROWS))) {
+            if (!point.when().isBefore(session.getStartedAt())) {
+                continue;
+            }
+            LoadPoint seen = last.get(point.planExerciseId());
+            if (seen == null || point.when().isAfter(seen.when())) {
+                last.put(point.planExerciseId(), point);
+            }
+        }
+        return last;
     }
 
     /**

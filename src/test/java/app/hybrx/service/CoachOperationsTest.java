@@ -100,7 +100,8 @@ class CoachOperationsTest {
                 messageSource,
                 clock,
                 events,
-                mock(WeekRearrangementService.class), new CoachTopicPolicy(), history);
+                mock(WeekRearrangementService.class), new CoachTopicPolicy(), history,
+                mock(MemoryService.class));
     }
 
     private ToolContext context(String currentMessage) {

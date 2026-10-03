@@ -20,7 +20,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Stima di un pasto** | calorie e macro stimate, e la descrizione del pasto; nessun commento dal 02/10 | `MealEstimateService` |
 | **Foto di un documento** | cosa dice un referto o un foglio, da ricordare | `PhotoReadingService` |
 | **Foto della dieta del nutrizionista** | la trascrizione del foglio, così com'è | `DietVisionService` |
-| **Analisi notturna** | una frase su un'abitudine già contata dai dati | `NightlyJobs` |
+| **Analisi notturna** | fino al 03/10 una frase su un'abitudine già contata dai dati; dal 03/10 **non chiama il modello**: le abitudini le conta e le scrive Java (§6) | `NightlyJobs` |
 
 Ci sono anche chiamate interne che l'atleta non legge come consigli: il riassunto della
 conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lettura del carico di un
@@ -375,10 +375,13 @@ con la regola dei record: solo la corsa, o una gara senza disciplina. Prima legg
 allenamenti, e il coach commentava un migliore che nei record non era il migliore.
 
 **Cosa vede il coach della chat, e dove (25/09).** Nel prompt c'è un ritratto di adesso, con un tetto
-a ogni pezzo: il profilo, gli obiettivi, le note aperte (al più 60), gli infortuni aperti (al più 12),
+a ogni pezzo: il profilo, **quando può allenarsi e quando lavora** (la pagina «Stile di vita e orari»,
+questa settimana e la prossima a intervalli di due ore, dal 03/10; anche nei riquadri della home e nel
+ritratto di chi scrive un piano, `LifestyleHours`), gli obiettivi, le abitudini (al più 20) e le note aperte (al più 30; erano 60 in un blocco solo fino al 03/10), gli infortuni aperti (al più 12),
 il check-up delle ultime 48 ore, il cibo di oggi, la tendenza del peso, sonno e passi della settimana,
-le ultime cinque sedute e otto settimane di volume, la settimana in programma, le date segnate da 60
-giorni fa a 180 avanti, e gli ultimi 20 messaggi della conversazione. Il resto il coach lo va a
+le ultime cinque sedute, otto settimane di volume e ventisei settimane di chilometri in una riga, la
+settimana in programma, le date segnate da 180 giorni fa a 180 avanti (erano 60 indietro fino al 03/10:
+sei mesi è il riassunto lungo, `LongMemory`), e gli ultimi 20 messaggi della conversazione. Il resto il coach lo va a
 prendere con uno strumento, solo quando la domanda lo chiede: allenamenti più vecchi e confronti fra
 periodi, la palestra, il cibo dei sette giorni, le sedute in agenda, la memoria. Dal 25/09 anche la
 **storia lunga** (`CoachLongView`), che prima non arrivava per nessuna strada:
@@ -408,7 +411,53 @@ nessun tetto nuovo: la proposta costa come prima, un'interazione dell'atleta.
 Ogni strumento legge con i servizi che servono le pagine, quindi il coach e la pagina dicono la stessa
 cosa, e ognuno ha un tetto. Resta fuori, di proposito: i campioni al secondo di un allenamento (la
 telemetria; i lap sì, dal 25/09), gli id dei fornitori, le conversazioni vecchie (diventano note ogni notte), e i carichi
-serie per serie della palestra oltre ai conteggi.
+serie per serie della palestra oltre ai conteggi - dal 03/10 la storia di un esercizio c'è, a richiesta
+(`getExerciseHistory`: le ultime due esecuzioni, il carico più pesante, la differenza fatta da Java).
+
+**Le abitudini e le note (03/10).** Deciso da Luca: *«le note devono diventare delle abitudini che il
+coach ha capito da te, una derivata calcolata dai dati strutturati, e devono sempre entrare nel contesto
+dei prompt [...] ogni tot devono essere messe in discussione se magari non sono più vere»*. Ogni notte
+Java conta dal registro dell'atleta - aderenza per disciplina, tendenza del volume e del peso, check-up,
+cibo, e la prima correlazione fra due tabelle: due corse in giorni consecutivi, poi una zona dolente nel
+check-up (`TrainingAfterEffects`, soglie di Davide da confermare: 3 ricorrenze in sei mesi, 60%,
+30%) - e scrive **tutte** le abitudini che il registro regge, una per chiave, nella lingua dell'atleta
+e senza cifre (`HabitSentences`); quelle che non reggono più spariscono. Il modello non è nella notte.
+Ogni coach legge due blocchi (`AthleteNotes`): «cosa il coach ha capito dai dati» (al più 20, senza
+data) e «cosa l'atleta ha detto» (al più 30, con la data, i giorni e il segno «da ricontrollare» a 56
+e 84 giorni). Una nota **non copia mai una tabella**: una gara segnata, una seduta saltata, un
+obiettivo stanno dove stanno. Le abitudini contano anche quando il coach agisce senza il modello:
+`WeekRearranger` tiene le corse in giorni separati quando il registro dice che dopo fa male qualcosa.
+E quando l'atleta dice che una nota non vale più, il coach **propone di chiuderla**
+(`proposeNoteClosed`, due tempi): fino al 03/10 chiedeva e non poteva fare niente. La pagina della
+memoria ha le due sezioni, e «Non è così» mette un'abitudine da parte. `docs/DECISIONI.md` 2026-10-03 (26).
+**E nessuna nota si scrive a mano** (Luca, 03/10: *«le abitudini derivate da AI non devono poter essere
+aggiunte dallo user, ma può solo toglierle»*): via «Ricorda questo» e la foto dalla pagina della memoria,
+via lo strumento `saveAthleteNote` del coach; le righe di «Altro che dovrei sapere?» della configurazione
+passano dal lettore come il check-up. L'atleta toglie, corregge, chiude; il server legge; la notte conta.
+`docs/DECISIONI.md` 2026-10-03 (31).
+
+**Il coach della palestra vede la volta prima (03/10).** Per ogni esercizio della scheda, il carico
+più pesante della seduta più recente prima di questa, e la differenza con oggi fatta da Java: «LAST
+TIME (28/09): heaviest 60 kg; today's heaviest 62.5 kg (+2.5 kg)». Una query per seduta.
+`docs/DECISIONI.md` 2026-10-03 (27).
+
+**Cosa vede chi scrive un piano o una scheda (03/10).** Il ritratto completo (`AthletePortrait`, lo
+stesso per la settimana, il blocco e le schede): profilo e obiettivi, abitudini e note, infortuni
+aperti e guariti da meno di dodici settimane, date segnate, le ultime due settimane di sedute, otto
+settimane di volume con il rapporto acuto/cronico e la prontezza, la tendenza del peso, il recupero,
+il check-up aggregato su quattro settimane, i record, e la palestra (i carichi per esercizio delle
+schede in corso per una scheda, il conto delle sedute per la settimana). Ogni numero lo calcola Java;
+dove non c'è niente il pezzo lo dice. 3.500-4.500 token, di proposito: una scheda resta per dodici
+settimane. `docs/DECISIONI.md` 2026-10-03 (28).
+
+**Riga per riga due settimane, riassunto sei mesi (03/10).** Luca: *«quindi riga per riga solo -14 +14?
+riassunto -180 +180?»*. Il dettaglio - le sedute una per una, le serie, i check-up del mattino - entra
+solo per le due settimane intorno a oggi: quelle fatte, e quelle in agenda. Il passato lungo entra come
+**fatti che Java ricava** dalle righe, in un posto solo (`LongMemory`, 180 giorni e 26 settimane): le
+date segnate da sei mesi indietro, ventisei settimane di chilometri in una riga, il peso anche a sei
+mesi, gli infortuni guariti negli ultimi sei mesi nel ritratto, le correlazioni delle abitudini contate
+su sei mesi. Il futuro lungo non ha bisogno di un riassunto: sono le date segnate e il programma. Le
+righe lunghe restano negli strumenti, per la domanda che le chiede. `docs/DECISIONI.md` 2026-10-03 (29).
 
 ## 7. Scrivere nell'app: sempre in due tempi
 
@@ -475,8 +524,8 @@ atleta, scan S-216), e un tetto giornaliero
 per tutta la piattaforma (`AI_DAILY_PLATFORM_CALL_CAP`: il default del codice è **2000**; su Railway è stato
 messo a 1000 il 23/09 per la beta, e il valore di oggi va chiesto a Luca - DA-FARE §23, `OPERAZIONI.md` §8;
 fino al 26/09 qui c'era scritto «oggi 1000» come fosse il codice). Foto, commenti della home,
-lettura delle note e il lavoro che nessuno ha chiesto in quel momento (l'analisi e la compattazione
-della notte, la lettura dei carichi degli esercizi) hanno corsie loro e non consumano le 25 domande;
+lettura delle note e il lavoro che nessuno ha chiesto in quel momento (la compattazione della notte, la
+lettura dei carichi degli esercizi; l'analisi notturna dal 03/10 non chiama più il modello) hanno corsie loro e non consumano le 25 domande;
 il lavoro notturno prende al più il 30% del tetto di piattaforma, così la notte non spende il giorno
 (scan S-113, S-007). Un pasto scritto senza foto è una domanda, non una foto (S-092). Al tetto
 l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza
@@ -594,6 +643,14 @@ meno la fatica degli ultimi tre giorni. Adesso un blocco solo le nomina tutte e 
 numero che appartiene a ciascuna: la settimana da lunedì (obiettivi, percentuale, totali), gli ultimi 7 giorni
 (l'elenco degli allenamenti e il carico), gli ultimi 3 giorni (la fatica dell'anello), le settimane passate (il
 grafico del volume) (`DashboardCommentService.appendTheFourReadings`, `EatingPromptTest`).
+
+**Le finestre di giorni si leggono per data (03/10).** «Gli ultimi 7 giorni» e «oggi e ieri» dei riquadri della
+home, «gli ultimi 14 giorni» e «lo schema delle ultime 4 settimane» della proposta della settimana leggevano la prima
+pagina dello storico, dieci righe, e la filtravano per data: per chi si allena sei volte a settimana «quattro
+settimane» erano dieci giorni, e la settimana proposta saliva di carico senza saperlo. Ora ogni finestra è una query
+per data (`TrainingHistoryService.since`), con un tetto che è una difesa e non una finestra (80 righe per lo schema,
+20 per i sette giorni, 10 per oggi e ieri). `TheWindowIsByDateNotByPageTest` tiene fuori dai servizi la forma vecchia;
+`AWindowOfDaysIsReadByDateIT` legge la query su PostgreSQL. È il lotto A di `docs/lavoro/CONTESTO-E-ABITUDINI.md`.
 
 ## 9. Dove sta nel codice, e cosa lo tiene
 

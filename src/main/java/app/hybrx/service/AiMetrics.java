@@ -34,6 +34,16 @@ public class AiMetrics {
         this.registry = registry;
     }
 
+    /**
+     * What the night did to the habits: rows written or changed, rows taken down. Two counters,
+     * because a night that writes nothing and a night that drops everything look the same from a
+     * log line that only says "complete" (03/10, lotto B2).
+     */
+    public void recordHabits(int written, int dropped) {
+        Counter.builder("ai.habits").tag("outcome", "written").register(registry).increment(written);
+        Counter.builder("ai.habits").tag("outcome", "dropped").register(registry).increment(dropped);
+    }
+
     /** Records a completed exchange with the model. */
     public void recordChat(long durationMillis, boolean success, Integer promptTokens, Integer completionTokens) {
         Timer.builder("ai.chat.duration")

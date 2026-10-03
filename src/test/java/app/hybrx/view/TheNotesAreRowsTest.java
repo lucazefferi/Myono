@@ -27,6 +27,7 @@ import app.hybrx.model.MemorySource;
 class TheNotesAreRowsTest {
 
     private static final UUID MINE = UUID.randomUUID();
+    private static final UUID HABIT = UUID.randomUUID();
     private static final String LONG = "Il giovedì non può allenarsi perché lavora fino a tardi, e il sabato mattina "
             + "preferisce il lungo prima delle nove, quando fa ancora fresco e la pista è vuota.";
 
@@ -35,60 +36,34 @@ class TheNotesAreRowsTest {
     void aRowPerNote() {
         String list = TemplatePages.element(page(Map.of()), "id=\"memory-list\"");
 
-        assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "class=\"record-tile memory-row\"")).isEqualTo(3);
+        // Dal 03/10 la pagina ha due sezioni: le abitudini contate dal server («Cosa il coach ha capito
+        // di te», con «Non è così» e senza «Modifica») e le note dell'atleta, le righe di sempre.
+        assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "class=\"record-tile memory-row\"")).isEqualTo(2);
+        assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "class=\"record-tile memory-row is-habit\"")).isEqualTo(1);
+        assertThat(list).contains("Cosa il coach ha capito di te").contains("Corre al mattino").contains("Non è così")
+                .contains("Cosa gli hai detto");
         String row = TemplatePages.element(list, "id=\"nota-" + MINE + "\"");
         assertThat(row).contains("class=\"record-ico\"").contains(LONG)
                 .contains("Hai scritto").contains("20/09").contains("Modifica")
                 .contains("href=\"/memory?nota=" + MINE + "#nota-modifica\"");
         assertThat(row).contains("data-confirm=\"Sei sicuro di voler eliminare questa nota?");
         assertThat(list).as("la più recente è l'ultima, e la pagina ci arriva").contains("id=\"nota-ultima\"")
-                .contains("Osservato");
+                .as("un'abitudine non porta l'etichetta della fonte: la sezione lo dice").doesNotContain("Osservato");
         assertThat(list).as("nessuna nota chiusa, nessuna sezione").doesNotContain("Non più vere");
     }
 
     @Test
-    @DisplayName("i fogli stanno fuori dall'elenco che la X scambia; «Aggiungi» c'è sempre, «Modifica» solo se chiesto")
+    @DisplayName("il foglio sta fuori dall'elenco che la X scambia; «Modifica» solo se chiesto, e niente «Aggiungi»")
     void theSheetsAreOutsideTheList() {
         String main = page(Map.of());
         String list = TemplatePages.element(main, "id=\"memory-list\"");
 
         assertThat(list).doesNotContain("<dialog");
-        String add = TemplatePages.element(main, "id=\"nota-nuova\"");
-        assertThat(add).startsWith("<dialog");
-        assertThat(add.substring(0, add.indexOf('>'))).doesNotContain("open=");
+        // Dal 03/10 nessuna nota si scrive a mano: niente «+», niente foglio «Aggiungi una nota», niente foto.
+        assertThat(main).doesNotContain("id=\"nota-nuova\"").doesNotContain("aggiungi")
+                .doesNotContain("name=\"photo\"");
         assertThat(main).doesNotContain("id=\"nota-modifica\"");
-        assertThat(TemplatePages.element(main, "class=\"page-top")).contains("href=\"/memory?aggiungi=true#nota-nuova\"")
-                .contains("data-sheet-open=\"nota-nuova\"");
-    }
-
-    @Test
-    @DisplayName("?aggiungi e ?nota mandano il foglio aperto, con la X che chiude anche senza script")
-    void theSheetsArriveOpen() {
-        String add = TemplatePages.element(page(Map.of(), "aggiungi", "true"), "id=\"nota-nuova\"");
-        assertThat(add.substring(0, add.indexOf('>'))).contains("open=\"open\"").contains("data-sheet-autoopen")
-                .contains("data-sheet-autoopen-drop=\"aggiungi\"");
-        assertThat(TemplatePages.element(add, "class=\"orb-x\"")).startsWith("<a").contains("href=\"/memory\"");
-
-        String edit = TemplatePages.element(page(Map.of(), "nota", MINE.toString()), "id=\"nota-modifica\"");
-        assertThat(edit.substring(0, edit.indexOf('>'))).contains("open=\"open\"")
-                .contains("data-sheet-autoopen-drop=\"nota\"");
-        assertThat(edit).contains("action=\"/memory/" + MINE + "\"").contains(LONG);
-    }
-
-    /**
-     * «Ricorda questo», «Leggi la foto» e «Salva» partono una volta: senza htmx un secondo tocco mentre la
-     * pagina carica è una seconda nota, o una seconda lettura pagata (critica del server, E5). Il segno è
-     * sui due moduli; che il secondo tocco si fermi lo prova il dito, sul banco col fornitore finto.
-     */
-    @Test
-    @DisplayName("i due fogli partono una volta sola")
-    void theSheetsGoOnce() {
-        String add = TemplatePages.element(page(Map.of(), "aggiungi", "true"), "id=\"nota-nuova\"");
-        String edit = TemplatePages.element(page(Map.of(), "nota", MINE.toString()), "id=\"nota-modifica\"");
-        for (String sheet : new String[] {add, edit}) {
-            String form = TemplatePages.element(sheet, "<form");
-            assertThat(form.substring(0, form.indexOf('>'))).contains("data-send-once");
-        }
+        assertThat(TemplatePages.element(main, "class=\"page-top")).doesNotContain("page-top-signs");
     }
 
     @Test
@@ -98,12 +73,23 @@ class TheNotesAreRowsTest {
         assertThat(page(Map.of(), "nota", "abc")).doesNotContain("id=\"nota-modifica\"");
     }
 
+    /**
+     * Un'abitudine si toglie e non si riscrive (Luca, 03/10): la riga non ha «Modifica», e l'indirizzo
+     * scritto a mano non apre il foglio - la notte rimetterebbe comunque la sua frase (analisi del 03/10).
+     */
+    @Test
+    @DisplayName("?nota= di un'abitudine: nessun foglio, perche' un'abitudine si toglie e non si riscrive")
+    void aHabitOpensNoEditSheet() {
+        assertThat(page(Map.of(), "nota", HABIT.toString())).doesNotContain("id=\"nota-modifica\"");
+        assertThat(page(Map.of(), "nota", MINE.toString())).as("una nota si'").contains("id=\"nota-modifica\"");
+    }
+
     static String page(Map<String, Object> flash, String... params) {
         CoachPages.Memory page = new CoachPages.Memory();
         Instant at = Instant.parse("2026-09-20T08:00:00Z");
         when(page.memory.listOldestFirst(CoachPages.ATHLETE)).thenReturn(List.of(
                 new MemoryEntry(MINE, LONG, MemorySource.SELF_REPORT, at, at, null),
-                new MemoryEntry(UUID.randomUUID(), "Corre al mattino", MemorySource.INSIGHT, at, at, null),
+                new MemoryEntry(HABIT, "Corre al mattino", MemorySource.INSIGHT, at, at, null),
                 new MemoryEntry(UUID.randomUUID(), "Prima Hyrox a Milano", MemorySource.CHAT_NOTE, at, at, null)));
         BodyPages.Answer answer = page.get(flash, params);
         assertThat(answer.status()).isEqualTo(200);

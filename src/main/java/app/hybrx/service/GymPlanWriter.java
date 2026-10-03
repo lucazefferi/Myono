@@ -1,7 +1,5 @@
 package app.hybrx.service;
 
-import java.time.LocalDate;
-import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -18,7 +16,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.AthleteDiscipline;
-import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.ScannedSchedule.ScannedExercise;
 import app.hybrx.dto.ScannedSchedule.ScannedSet;
 import app.hybrx.model.AthleteGoal;
@@ -88,11 +85,9 @@ public class GymPlanWriter {
     private final UserService users;
     private final TrainingPlanService plans;
     private final ObjectMapper json;
-    /** Gli infortuni aperti della pagina Infortuni: vedi {@link OpenInjuries}. */
-    private final OpenInjuries injuries;
     private final AthleteClock clock;
-    /** Le note aperte dell'atleta: una scheda non si scrive senza leggere «ho mal di gamba». */
-    private final AthleteNotes notes;
+    /** Il ritratto completo dell'atleta, lo stesso di chi scrive la settimana (03/10). */
+    private final AthletePortrait portrait;
 
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
@@ -100,12 +95,11 @@ public class GymPlanWriter {
 
     public GymPlanWriter(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
             AthleteLanguage language, UserService users, TrainingPlanService plans,
-            ObjectMapper json, OpenInjuries injuries, AthleteClock clock, AthleteNotes notes, CoachTopicPolicy topicPolicy,
-            SecondCheck secondCheck) {
+            ObjectMapper json, AthleteClock clock, CoachTopicPolicy topicPolicy,
+            SecondCheck secondCheck, AthletePortrait portrait) {
         this.topicPolicy = topicPolicy;
         this.secondCheck = secondCheck;
-        this.notes = notes;
-        this.injuries = injuries;
+        this.portrait = portrait;
         this.clock = clock;
         this.coach = coach;
         this.budget = budget;
@@ -337,33 +331,17 @@ public class GymPlanWriter {
     /** What the coach needs to know about this athlete to write them a schedule. */
     private String contextFor(UUID userId, int days, GymSplit split, GymFocus focus) {
         StringBuilder text = new StringBuilder();
-        AthleteProfile profile = users.getProfile(userId);
 
         // First, because it is the part that rules exercises out. Everything below is what the
         // athlete can do; this is what they cannot.
         IntakePrompt.appendTo(text, users.getIntake(userId));
-        // E quello che l'atleta ha segnato come infortunato, che esclude esercizi quanto i limiti
-        // dichiarati qui sopra. Vedi OpenInjuries (scan di produzione S-059).
-        injuries.appendTo(text, userId, clock.today(userId));
-        // E le note aperte, che la scheda scritta da Hybrx non leggeva: "tutti devono leggere tutte
-        // le note". Una scheda di gambe scritta il giorno di «ho mal di gamba». Vedi AthleteNotes.
-        notes.appendTo(text, userId, clock.today(userId), clock.zoneOf(userId));
-        text.append("THE ATHLETE\n");
-        if (profile.birthDate() != null) {
-            text.append("- Age: ")
-                    .append(Period.between(profile.birthDate(), LocalDate.now()).getYears())
-                    .append('\n');
-        }
-        if (profile.sex() != null) {
-            text.append("- Sex: ").append(profile.sex().name().toLowerCase(Locale.ROOT)).append('\n');
-        }
-        if (profile.weightKg() != null) {
-            text.append("- Weight: ").append(profile.weightKg()).append(" kg\n");
-        }
-        if (profile.lifestyle() != null) {
-            text.append("- Weekly activity: ")
-                    .append(profile.lifestyle().name().toLowerCase(Locale.ROOT)).append('\n');
-        }
+        // Il ritratto completo (03/10, lotto F): chi e' - eta', sesso, peso, stile di vita, quello che
+        // allena -, le abitudini e le note, gli infortuni aperti e guariti da poco, le date segnate (una
+        // scheda di dodici settimane deve sapere della gara a sei), le ultime due settimane di sedute,
+        // il volume, il peso, il recupero, il check-up, i record, e i carichi per esercizio delle schede
+        // in corso. Prima qui c'erano l'eta' e il peso, le note e gli infortuni: la scheda si scriveva
+        // senza sapere quanto l'atleta solleva.
+        portrait.appendTo(text, userId, clock.today(userId), clock.zoneOf(userId), AthletePortrait.For.GYM_CARD);
 
         text.append("\nDAYS IN THE GYM PER WEEK: ").append(days).append('\n');
 

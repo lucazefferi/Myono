@@ -21,11 +21,14 @@ import app.hybrx.model.MemorySource;
  * coach all month; it went into that evening's prompt as context and became nothing. The next
  * morning the coach did not know it, and there was no code anywhere that could have made it know.
  *
- * <p><b>In chat it depended on the model volunteering.</b> {@code saveAthleteNote} is a tool the
- * coach may call, and the system prompt tells it when — rules 2, 2b and 2d. But the model is in the
- * middle of composing an answer, the tool call is optional, and an optional step taken by a model
- * mid-answer is a hope rather than a mechanism. It works often enough to look implemented and fails
- * often enough to be the complaint.
+ * <p><b>In chat it depended on the model volunteering.</b> {@code saveAthleteNote} was a tool the
+ * coach could call, and the system prompt told it when. But the model is in the middle of composing
+ * an answer, the tool call is optional, and an optional step taken by a model mid-answer is a hope
+ * rather than a mechanism. It worked often enough to look implemented and failed often enough to be
+ * the complaint. Since 03/10 the tool is gone, and so is every other way of writing a note by hand
+ * («Ricorda questo», the setup's lines): this reader is the one road from the athlete's words to a
+ * note (Luca: <i>«le abitudini derivate da AI non devono poter essere aggiunte dallo user, ma può
+ * solo toglierle»</i>).
  *
  * <p>So this runs on its own, after the fact, on one job: read one thing the athlete wrote and
  * decide whether it contains a fact about <em>them</em> that is still true in a month. It is not the
@@ -109,8 +112,26 @@ public class SelfReportNotes {
      */
     @Async
     public void readAndRemember(UUID userId, String wrote, String where) {
+        read(userId, wrote, where, SHORTEST_WORTH_READING);
+    }
+
+    /**
+     * Reads one line the athlete wrote on purpose, however short.
+     *
+     * <p>The setup's «Altro che dovrei sapere?» asks for one thing per line and suggests «Celiaco»:
+     * seven characters, and a fact for life. The floor of {@link #readAndRemember} is for the chat,
+     * where a short message is «ok» or «grazie»; a line typed into that box is an answer, and until
+     * 03/10 one shorter than twenty characters was thrown away without a word (analisi del 03/10). The
+     * note-reading lane keeps its daily ceiling, and the screen its ten lines.
+     */
+    @Async
+    public void readEveryLine(UUID userId, String wrote, String where) {
+        read(userId, wrote, where, 0);
+    }
+
+    private void read(UUID userId, String wrote, String where, int shortest) {
         String text = wrote == null ? "" : wrote.strip();
-        if (text.length() < SHORTEST_WORTH_READING) {
+        if (text.isEmpty() || text.length() < shortest) {
             return;
         }
         if (text.length() > MOST_READ) {
@@ -211,7 +232,6 @@ public class SelfReportNotes {
             - pain, an injury, a symptom, a physical limitation
             - an allergy, an intolerance, a dietary rule they follow
             - a preference or a constraint on how they train, and when they can
-            - a decision or a plan they announced: a race, a target, a change of routine
             - a lasting circumstance: shift work, an illness, a move, a birth
 
             Write NOTHING for anything that is only about right now:
@@ -219,6 +239,9 @@ public class SelfReportNotes {
             - one day's mood, tiredness, sleep or soreness after a session
             - what they ate or did today
             - anything they are asking you to do
+            Write NOTHING for what the app already keeps in a place of its own, where the coach
+            reads it: a race or any dated event, a goal, a target weight, a weekly target, a
+            planned or skipped session. A note that copies one of those goes stale beside it.
 
             RULES
             1. Only what they actually wrote. Do not add, complete, explain or infer. If it is not

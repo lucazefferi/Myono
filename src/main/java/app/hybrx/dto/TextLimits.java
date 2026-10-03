@@ -226,6 +226,17 @@ public final class TextLimits {
     }
 
     /**
+     * The athlete's words on one line, for a prompt the model reads line by line.
+     *
+     * <p>A note, or the reason for a skipped session, is one line of a block the server writes: a
+     * newline inside it would end the server's line and start one the model takes for ours (analisi di
+     * sicurezza del 03/10). Runs of whitespace become one space; null stays null.
+     */
+    public static String oneLine(String typed) {
+        return typed == null ? null : typed.strip().replaceAll("\\s+", " ");
+    }
+
+    /**
      * Vero quando un numero scritto come testo sta nel suo limite, e quindi si puo' leggere.
      *
      * <p>Si chiede <b>prima</b> di costruire il numero. Sui campi corti chiude anche la forma

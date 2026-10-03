@@ -7,13 +7,11 @@
   is never asked assumes there is nowhere to say it - so it never gets said, and the coach plans
   overhead presses for somebody with a torn rotator cuff.
 
-  One line, one note. The screen says so, and it is not a technicality: a note is what gets recalled
-  against a question later, so "is there anything about this athlete's shoulder" should find a note about
-  the shoulder rather than a paragraph that also mentions gluten and shift work. The split is the line
-  break - mechanical, visible while typing, never a surprise.
-
-  What they write here goes into the same notes the coach keeps and the athlete can read, edit and delete
-  on /notes. Nothing is written about them that they cannot see.
+  One line, one thing. Each line is read by the server for what will still be true in a month - the
+  shoulder, the shift, the gluten - and kept as a note of the athlete's (SelfReportNotes, 03/10); a line about
+  today becomes nothing. Nothing is stored as typed: since 03/10 no note is written by hand anywhere, the
+  athlete can only correct, set aside and delete what the coach keeps. The split is the line break -
+  mechanical, visible while typing, never a surprise.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -34,16 +32,15 @@
                 Not right now.
             </div>
 
-            <!--/* Parte una volta (taglio 10, D9): «addNote» non toglie i doppioni, e un doppio tocco salvava - e
-                 pagava - ogni nota due volte. Le righe che non diventano note tornano qui, nella casella, con la
-                 frase (D10, dal flash di un redirect). */-->
+            <!--/* Parte una volta (taglio 10, D9): un doppio tocco leggeva - e pagava - ogni riga due volte. Oltre
+                 la decima le righe tornano qui, nella casella, con la frase (D10, dal flash di un redirect). */-->
             <form th:action="@{/welcome/notes}" method="post" data-send-once>
                 <label for="notes" th:text="#{onboarding.notes.label}">One thing per line</label>
                 <textarea th:maxlength="${T(app.hybrx.dto.TextLimits).ONBOARDING_NOTES}" id="notes" name="notes" rows="5"
                           th:attr="placeholder=#{onboarding.notes.placeholder}"
                           th:text="${notesText}"></textarea>
                 <p class="muted" th:text="#{onboarding.notes.hint}">
-                    Each line is kept as its own note. You can read, change and delete them later.
+                    I read each line and keep what stays true over time, among your notes.
                 </p>
 
                 <button class="btn btn-primary btn-block onboarding-go" type="submit"

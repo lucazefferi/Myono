@@ -3,6 +3,7 @@ package app.hybrx.service;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 
@@ -59,10 +60,14 @@ public class CoachLongView {
     private final MacroCycleService cycles;
     private final ProgrammeFeedbackRepository feedback;
     private final AthleteClock clock;
+    private final TrainingPlanService plans;
+    /** Per nome, come i check-up: il servizio delle sedute porta il coach della palestra, che porta il modello. */
+    private final ObjectProvider<WorkoutSessionService> workouts;
 
     public CoachLongView(HistoryAndRecordsService history, AthleteEventService events,
             AthleteResultService results, ObjectProvider<DailyCheckInService> checkIns, WeightLogService weights,
-            MacroCycleService cycles, ProgrammeFeedbackRepository feedback, AthleteClock clock) {
+            MacroCycleService cycles, ProgrammeFeedbackRepository feedback, AthleteClock clock,
+            TrainingPlanService plans, ObjectProvider<WorkoutSessionService> workouts) {
         this.history = history;
         this.events = events;
         this.results = results;
@@ -71,6 +76,67 @@ public class CoachLongView {
         this.cycles = cycles;
         this.feedback = feedback;
         this.clock = clock;
+        this.plans = plans;
+        this.workouts = workouts;
+    }
+
+    /** Quante esecuzioni si scrivono: le ultime due, come il piano chiede (lotto C3). */
+    static final int LAST_SESSIONS = 2;
+
+    /**
+     * La storia di un esercizio di palestra, per nome: le ultime due esecuzioni e il carico piu' pesante
+     * delle ultime sedute, con la differenza fatta da Java.
+     *
+     * <p>Uno strumento e non un blocco fisso: «come va la panca?» lo paga chi lo chiede, e il blocco
+     * della chat non cresce per tutti (03/10, lotto C3). L'esercizio si cerca fra le schede
+     * dell'atleta per nome, senza badare alle maiuscole; con piu' schede che lo portano vince la piu'
+     * recente.
+     */
+    public Map<String, Object> getExerciseHistory(String exerciseName, ToolContext context) {
+        UUID userId = CoachTools.userIdFrom(context);
+        String wanted = exerciseName == null ? "" : exerciseName.strip().toLowerCase(java.util.Locale.ROOT);
+        if (wanted.isEmpty()) {
+            return Map.of("status", "rejected", "reason", "exercise_name_required");
+        }
+        for (app.hybrx.dto.TrainingPlanView card : plans.all(userId)) {
+            for (app.hybrx.dto.PlanExerciseView exercise : card.exercises()) {
+                String name = exercise.name() == null ? "" : exercise.name().toLowerCase(java.util.Locale.ROOT);
+                if (!name.equals(wanted) && !name.contains(wanted)) {
+                    continue;
+                }
+                var trend = workouts.getObject().loadTrendOfPlanExercise(userId, card.id(), exercise.id());
+                List<app.hybrx.dto.LoadTrendView.Session> sessions = trend
+                        .map(app.hybrx.dto.LoadTrendView::sessions).orElse(List.of());
+                Map<String, Object> answer = new LinkedHashMap<>();
+                answer.put("exercise", exercise.name());
+                answer.put("schedule", card.name());
+                if (sessions.isEmpty()) {
+                    answer.put("status", "never_logged_with_a_load");
+                    return answer;
+                }
+                java.math.BigDecimal heaviest = sessions.stream().map(app.hybrx.dto.LoadTrendView.Session::kg)
+                        .filter(kg -> kg != null).max(java.math.BigDecimal::compareTo).orElse(null);
+                List<Map<String, Object>> last = new ArrayList<>();
+                for (int i = sessions.size() - 1; i >= 0 && last.size() < LAST_SESSIONS; i--) {
+                    var session = sessions.get(i);
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("day", session.when().toLocalDate().toString());
+                    row.put("kg", session.kg() == null ? null : session.kg().stripTrailingZeros().toPlainString());
+                    row.put("reps", session.reps());
+                    last.add(row);
+                }
+                answer.put("lastSessions", last);
+                answer.put("heaviestKgInTheLastSessions",
+                        heaviest == null ? null : heaviest.stripTrailingZeros().toPlainString());
+                if (last.size() == 2 && sessions.get(sessions.size() - 1).kg() != null
+                        && sessions.get(sessions.size() - 2).kg() != null) {
+                    answer.put("changeKgBetweenTheLastTwo", sessions.get(sessions.size() - 1).kg()
+                            .subtract(sessions.get(sessions.size() - 2).kg()).stripTrailingZeros().toPlainString());
+                }
+                return answer;
+            }
+        }
+        return Map.of("status", "not_on_any_schedule", "exercise", exerciseName.strip());
     }
 
     /** I record per area, come li mostra la pagina, e le ultime gare concluse con il loro risultato. */

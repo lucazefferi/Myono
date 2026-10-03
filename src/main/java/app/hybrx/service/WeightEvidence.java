@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import app.hybrx.model.WeightEntry;
 
@@ -64,7 +63,7 @@ final class WeightEvidence {
      * @param today     the athlete's own today, so "last week" means their week
      * @param targetKg  the weight they said they were aiming for, or null if they never said
      */
-    static List<String> of(List<WeightEntry> readings, LocalDate today, BigDecimal targetKg) {
+    static List<HabitFact> of(List<WeightEntry> readings, LocalDate today, BigDecimal targetKg) {
         if (readings == null || readings.isEmpty() || today == null) {
             return List.of();
         }
@@ -101,14 +100,14 @@ final class WeightEvidence {
                     RoundingMode.HALF_UP));
         }
 
-        List<String> facts = new ArrayList<>();
+        List<HabitFact> facts = new ArrayList<>();
         Boolean falling = directionOf(weekly);
         if (falling != null) {
-            BigDecimal moved = weekly.get(0).subtract(weekly.get(weekly.size() - 1)).abs();
-            facts.add("Body weight has %s in each of the last %d weeks, by %s kg in all."
-                    .formatted(falling ? "fallen" : "risen", MIN_WEEKS, kg(moved)));
+            facts.add(falling
+                    ? HabitFact.of("weight.falling", "habit.weight.falling")
+                    : HabitFact.of("weight.rising", "habit.weight.rising"));
         }
-        String target = targetFact(latest.getWeightKg(), targetKg, falling);
+        HabitFact target = targetFact(latest.getWeightKg(), targetKg, falling);
         if (target != null) {
             facts.add(target);
         }
@@ -145,30 +144,20 @@ final class WeightEvidence {
      * memory is quoted as current for months — but whether the last few weeks have been going the
      * way they said they wanted. That still reads properly in May.
      */
-    private static String targetFact(BigDecimal now, BigDecimal targetKg, Boolean falling) {
+    private static HabitFact targetFact(BigDecimal now, BigDecimal targetKg, Boolean falling) {
         if (targetKg == null) {
             return null;
         }
         BigDecimal gap = now.subtract(targetKg);
         if (gap.abs().compareTo(AT_TARGET_KG) <= 0) {
-            return "The athlete is within half a kilogram of the target weight they set for"
-                    + " themselves.";
+            return HabitFact.of("weight.at-target", "habit.weight.atTarget");
         }
         if (falling == null) {
             return null;
         }
         boolean wantsToLose = gap.signum() > 0;
         return wantsToLose == falling
-                ? "The target weight the athlete set is %s their current weight, and their weight has"
-                        .formatted(wantsToLose ? "below" : "above")
-                        + " been moving towards it for the last weeks."
-                : "The target weight the athlete set is %s their current weight, and their weight has"
-                        .formatted(wantsToLose ? "below" : "above")
-                        + " been moving away from it for the last weeks.";
-    }
-
-    /** One decimal, dot separator: the prompt is English and the model rewrites it anyway. */
-    private static String kg(BigDecimal value) {
-        return String.format(Locale.ROOT, "%.1f", value);
+                ? HabitFact.of("weight.towards-target", "habit.weight.towards")
+                : HabitFact.of("weight.away-from-target", "habit.weight.away");
     }
 }

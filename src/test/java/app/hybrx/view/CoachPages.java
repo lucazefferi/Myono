@@ -27,7 +27,6 @@ import app.hybrx.controller.MemoryController;
 import app.hybrx.controller.PhotoIntake;
 import app.hybrx.controller.PhotoUploadLimit;
 import app.hybrx.dto.ChatReply;
-import app.hybrx.dto.PhotoReading;
 import app.hybrx.service.ChatHistoryService;
 import app.hybrx.service.ChatService;
 import app.hybrx.service.CoachActionTurns;
@@ -145,18 +144,11 @@ public final class CoachPages {
     /** {@code /memory}: il controller vero, le note e la lettura delle foto finte. */
     public static final class Memory {
         public final MemoryService memory = mock(MemoryService.class);
-        public final PhotoReadingService photos = mock(PhotoReadingService.class);
-        public final PhotoIntake intake = mock(PhotoIntake.class);
-        public final PhotoUploadLimit photoLimit = mock(PhotoUploadLimit.class);
         public final MockMvc mvc;
 
         public Memory() {
-            when(photos.isAvailable()).thenReturn(true);
             when(memory.listOldestFirst(ATHLETE)).thenReturn(List.of());
-            when(intake.from(any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
-            when(photos.read(any(), any(), any())).thenReturn(PhotoReading.unavailable("photo.read.error.unreadable"));
-            mvc = MockMvcBuilders.standaloneSetup(new MemoryController(memory, BodyPages.signedIn(), photos,
-                    photoLimit, intake)).build();
+            mvc = MockMvcBuilders.standaloneSetup(new MemoryController(memory, BodyPages.signedIn())).build();
         }
 
         public BodyPages.Answer post(String path, boolean htmx, String... fields) {
@@ -166,19 +158,6 @@ public final class CoachPages {
             }
             if (htmx) {
                 post = post.header("HX-Request", "true");
-            }
-            return BodyPages.perform(mvc, post);
-        }
-
-        /** «Leggi la foto», con un file e quello che era scritto nella casella. */
-        public BodyPages.Answer photo(boolean htmx, String content) {
-            MockMultipartHttpServletRequestBuilder post = MockMvcRequestBuilders.multipart("/memory/photo");
-            post.file(new MockMultipartFile("photo", "nota.txt", "text/plain", "non una foto".getBytes()));
-            if (content != null) {
-                post.param("content", content);
-            }
-            if (htmx) {
-                post.header("HX-Request", "true");
             }
             return BodyPages.perform(mvc, post);
         }

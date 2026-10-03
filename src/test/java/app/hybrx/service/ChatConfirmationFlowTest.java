@@ -79,7 +79,7 @@ class ChatConfirmationFlowTest {
                 mock(SelfReportNotes.class),
                 mock(AthleteEventService.class),
                 mock(PlannedSessionService.class),
-                new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5), new OpenInjuries(mock(HistoryAndRecordsService.class)), SecondChecks.off(), SecondChecks.noRewrite());
+                new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5), new OpenInjuries(mock(HistoryAndRecordsService.class)), SecondChecks.off(), SecondChecks.noRewrite(), mock(LifestyleHours.class));
 
         ChatReply reply = service.ask(athlete, conversationId, "Sì", List.of(), null);
 

@@ -96,6 +96,17 @@ public class DashboardController {
      */
     private static final Duration NEW_NOTES_WINDOW = Duration.ofDays(7);
 
+    /**
+     * What the card «Nuove note» may show: written in the window, still open, and not set aside. A
+     * habit hidden with «Non è così» leaves every prompt, and the home is a prompt's reader too: until
+     * 03/10 it kept showing the hidden sentence for a week (analisi del 03/10).
+     */
+    static List<MemoryEntry> newNotesSince(List<MemoryEntry> memories, Instant since) {
+        return memories.stream()
+                .filter(entry -> entry.createdAt().isAfter(since) && entry.isOpen() && !entry.isHidden())
+                .toList();
+    }
+
     public DashboardController(
             DashboardService dashboard,
             MemoryService memory,
@@ -529,10 +540,7 @@ public class DashboardController {
         // lately", and one answer plus "2 more" is the whole of it.
         //
         // Reuses the list already read above for the last-session insight, so this costs no query.
-        Instant newSince = Instant.now().minus(NEW_NOTES_WINDOW);
-        List<MemoryEntry> newNotes = memories.stream()
-                .filter(entry -> entry.createdAt().isAfter(newSince))
-                .toList();
+        List<MemoryEntry> newNotes = newNotesSince(memories, Instant.now().minus(NEW_NOTES_WINDOW));
         model.addAttribute("newestNote", newNotes.isEmpty() ? null : newNotes.get(0));
         model.addAttribute("otherNewNotes", Math.max(0, newNotes.size() - 1));
 

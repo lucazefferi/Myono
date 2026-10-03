@@ -103,6 +103,16 @@ public class DashboardCommentService {
      */
     private static final int MAX_EXERCISES_IN_PROMPT = 12;
     private static final int MAX_GYM_SESSIONS_READ = 3;
+    /**
+     * Tetti sulle righe dei «7 giorni» e di «oggi e ieri». Non sono finestre - la finestra e' la
+     * data, nella query - ma difese contro un importatore impazzito: prima i due blocchi leggevano
+     * la prima pagina dello storico, dieci righe, e la filtravano, quindi «gli ultimi 7 giorni» di
+     * chi fa doppie sedute perdevano le piu' vecchie (03/10).
+     */
+    private static final int MOST_ROWS_LAST_WEEK = 20;
+    private static final int MOST_ROWS_TWO_DAYS = 10;
+    /** Quando puo' allenarsi e quando lavora, dalla pagina degli orari (03/10). */
+    private final LifestyleHours hours;
 
     /**
      * Quante schede diverse si aprono per dire cosa c'e' dentro a quelle programmate.
@@ -395,8 +405,10 @@ public class DashboardCommentService {
             TrainingHistoryService history, NextWorkoutService nextWorkout,
             PlannedSessionService planned, WeightLogService weights, HealthSleepService sleepReadings, HealthStepsService stepReadings,
             AthleteEventService athleteEvents, OpenInjuries injuries, CoachTopicPolicy topicPolicy,
-            ActivityQueryService activityQueries) {
+            ActivityQueryService activityQueries,
+            LifestyleHours hours) {
         this.comments = comments;
+        this.hours = hours;
         this.activityQueries = activityQueries;
         this.injuries = injuries;
         this.topicPolicy = topicPolicy;
@@ -678,8 +690,14 @@ public class DashboardCommentService {
         //
         // GLI INFORTUNI. Stessa ragione delle note: un infortunio segnato o chiuso cambia cosa si
         // puo' consigliare, e un consiglio scritto prima del ginocchio dolorante lo contraddice.
+        //
+        // GLI ORARI (03/10). Una fascia cambiata nella pagina «Stile di vita e orari» e' un fatto
+        // cambiato: il consiglio che proponeva la corsa alle sette va riscritto quando alle sette
+        // c'e' il turno. L'impronta sono le fasce, senza le date del blocco: a settimana tipo immutata
+        // un lunedi' nuovo non riscrive niente (analisi del 03/10).
         return PROMPT_FINGERPRINT + "-" + summaryFacts + "-" + plannedFacts
                 + "-" + shortDigest(notesFingerprint(userId))
+                + "-" + shortDigest(hours.fingerprint(userId, now.today()))
                 + "-" + shortDigest(injuries.fingerprint(userId))
                 + "-" + AthleteMoment.stretchOfDay(now.time());
     }
@@ -887,6 +905,9 @@ public class DashboardCommentService {
         // aveva nulla a cui appoggiarsi. Riportato cosi': "alcuni parlano di ieri come fosse oggi".
         AthleteMoment.appendNow(text, now);
         appendAthlete(text, userId, now);
+        // Quando puo' allenarsi e quando lavora, come il profilo (Luca, 03/10): un consiglio per
+        // domani mattina a chi domani mattina e' in turno e' un consiglio sbagliato con i dati giusti.
+        hours.appendTo(text, userId, now.today());
         appendHowFarTheyHaveCome(text, userId, now);
         appendTheDatesTheyMarked(text, userId, now);
         appendGoals(text, userId);
@@ -1736,9 +1757,7 @@ public class DashboardCommentService {
         LocalDate monday = today.with(java.time.DayOfWeek.MONDAY);
         ZoneId zone = now.zone();
 
-        List<HistoryRow> recent = history.page(userId, 0).stream()
-                .filter(row -> !row.when().atZone(zone).toLocalDate().isBefore(from))
-                .toList();
+        List<HistoryRow> recent = history.since(userId, from, zone, MOST_ROWS_LAST_WEEK);
 
         TrainingWeekPosition.appendTo(text, now);
 
@@ -2868,9 +2887,7 @@ public class DashboardCommentService {
     private void appendTrainingBehind(StringBuilder text, UUID userId, AthleteNow now) {
         LocalDate today = now.today();
         ZoneId zone = now.zone();
-        List<HistoryRow> lately = history.page(userId, 0).stream()
-                .filter(row -> !row.when().atZone(zone).toLocalDate().isBefore(today.minusDays(1)))
-                .toList();
+        List<HistoryRow> lately = history.since(userId, today.minusDays(1), zone, MOST_ROWS_TWO_DAYS);
 
         if (lately.isEmpty()) {
             text.append("- Trained today or yesterday: nothing recorded.\n");

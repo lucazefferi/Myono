@@ -70,7 +70,7 @@ final class CheckInEvidence {
      *
      * @param days every check-in in the window, in any order
      */
-    static List<String> of(List<DailyCheckIn> days) {
+    static List<HabitFact> of(List<DailyCheckIn> days) {
         if (days == null || days.size() < MIN_CHECK_INS) {
             return List.of();
         }
@@ -91,7 +91,7 @@ final class CheckInEvidence {
             highFatigue += day.getFatigueLevel() >= HIGH ? 1 : 0;
         }
 
-        List<String> facts = new ArrayList<>();
+        List<HabitFact> facts = new ArrayList<>();
         // The body part first: it is the one thing here the athlete cannot see for themselves by
         // scrolling their own check-ins, and the one an insight changes what the coach prescribes.
         Map.Entry<SorenessArea, Integer> worst = sore.entrySet().stream()
@@ -99,24 +99,22 @@ final class CheckInEvidence {
                 .orElse(null);
         if (worst != null && worst.getValue() >= RECURRING_AT_LEAST
                 && worst.getValue() * 3 >= total) {
-            facts.add(("The athlete reported soreness in the %s on %d of the %d days they checked in"
-                    + " over the last weeks.")
-                    .formatted(worst.getKey().name().toLowerCase(Locale.ROOT), worst.getValue(),
-                            total));
+            SorenessArea area = worst.getKey();
+            facts.add(HabitFact.about("checkin.sore." + area.name().toLowerCase(Locale.ROOT),
+                    "habit.checkin.sore", area));
         }
-        add(facts, poorSleep, total, "rated their sleep quality at two out of five or worse");
-        add(facts, lowMotivation, total, "rated their motivation at two out of five or worse");
-        add(facts, highStress, total, "rated their stress at four out of five or more");
-        add(facts, highFatigue, total, "rated their fatigue at four out of five or more");
+        add(facts, poorSleep, total, "checkin.sleep.poor", "habit.checkin.sleep");
+        add(facts, lowMotivation, total, "checkin.motivation.low", "habit.checkin.motivation");
+        add(facts, highStress, total, "checkin.stress.high", "habit.checkin.stress");
+        add(facts, highFatigue, total, "checkin.fatigue.high", "habit.checkin.fatigue");
         return List.copyOf(facts.size() > MAX_FACTS ? facts.subList(0, MAX_FACTS) : facts);
     }
 
-    /** One rating's sentence, when it held on two thirds of the check-ins and there is room. */
-    private static void add(List<String> facts, int count, int total, String what) {
+    /** One rating's fact, when it held on two thirds of the check-ins and there is room. */
+    private static void add(List<HabitFact> facts, int count, int total, String key, String sentence) {
         if (facts.size() >= MAX_FACTS || count * 3 < total * 2) {
             return;
         }
-        facts.add("On %d of the %d days the athlete checked in over the last weeks, they %s."
-                .formatted(count, total, what));
+        facts.add(HabitFact.of(key, sentence));
     }
 }

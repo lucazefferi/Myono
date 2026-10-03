@@ -2472,6 +2472,37 @@ guardato nel browser.
 **Se non si fa.** L'onboarding chiede ancora «Cosa alleni?», una sola risposta a «Che atleta sei», e il passo in una
 casella sola; e chi si iscrive non incontra la strada per un piano di allenamento.
 
+## 30. ~~**IL CONTESTO DEL COACH: FINESTRE VERE, ABITUDINI DERIVATE DAI DATI, MENO TOKEN**~~ — *fatta il 03/10, lo stesso giorno*
+
+**Fatta** (Luca: *«procedi»*, *«devi solo implementare il tutto»*): tutti i lotti del piano, con il perché in
+`DECISIONI.md` 2026-10-03 (25)-(28) e lo stato per lotto in fondo a [`CONTESTO-E-ABITUDINI.md`](CONTESTO-E-ABITUDINI.md).
+**Restano**, dette lì: le soglie della correlazione per Davide (default 3, 60%, 30%); i quattro default da confermare
+(seduta saltata in colonna, riassunto e «Ricorda questo» restano, abitudine caduta in silenzio, frase da Java); la
+misura dei token dopo una settimana in produzione; la pagina della memoria da guardare con `controllo-ui`.
+
+**Cos'è.** Il 03/10 Luca ha incollato una nota su come un'app di palestra deve dare contesto al modello (quattro strati: profilo,
+stato, dettaglio recente, storico aggregato calcolato in codice; niente database vettoriale) e ha chiesto uno scan del repo. Lo scan
+ha detto che la logica è già quella di Hybrx, con quattro difetti: quattro «finestre» di 7, 14 giorni e 4 settimane che leggono una
+pagina da 10 righe; il coach della palestra che non vede la volta prima; chi scrive le schede senza carichi né storico; e note che
+copiano tabelle («ha una gara il 3 maggio»). Poi quattro regole, di Luca: **una nota è un fatto derivato dai dati, mai la copia di una
+riga**; **le abitudini entrano sempre nel contesto e il coach ne tiene conto anche quando agisce**; **si rimettono in discussione**;
+**chi scrive un piano o una scheda tiene conto di tutto, abitudini e dati strutturati**. E lo scopo: *«consumare meno token»*.
+
+**Il piano, lotto per lotto, con file, righe, costanti, prove e documenti, e un flusso completo di una settimana con i token prima e
+dopo, è in [`CONTESTO-E-ABITUDINI.md`](CONTESTO-E-ABITUDINI.md).** In breve: le finestre per data (A); le abitudini a chiave scritte da
+Java ogni notte, che sostituiscono le 60 note e cadono da sole quando i dati non le reggono (B1-B4), con la pagina in due sezioni (B5),
+lo strumento che chiude una nota dell'atleta (B6), la prima correlazione «due corse di fila, poi dolore» (B7), le abitudini come costi
+in `WeekRearranger` e come fatti per la piramide della §25 (B8); la palestra con misura (C1-C3); le date segnate da 30 giorni indietro
+(D); la misura prima e dopo (E); il ritratto completo a chi scrive un piano o una scheda (F).
+
+**Cosa serve prima.** La conferma di Luca sui default marcati nel piano (le parole della seduta saltata in una colonna; il riassunto
+della chat che resta; l'abitudine caduta che sparisce in silenzio; la frase scritta da Java, che è quello che tiene ferma la cache dei
+riquadri); le soglie di Davide per la correlazione (3 ricorrenze, 60 %, 30 %).
+
+**Se non si fa.** Il coach continua a leggere fino a 60 note di cui molte copiano tabelle, una abitudine nuova per notte pagata al
+modello, «4 settimane» di schema costruite su dieci righe, e le schede scritte senza sapere quanto l'atleta solleva.
+
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -2508,6 +2539,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§25** | **⚠ LA SEDUTA DI DOMANI, ADATTATA** | **la piramide di priorità nel codice, con le soglie di Davide e i dati che ci sono; il modello scrive solo il messaggio; una proposta da accettare, mai una modifica da sola. Dal prompt proposto da Luca il 30/09** | **le soglie di Davide** | **in lista (30/09), in evidenza** |
 | **§26** | **⚠ IL MASTER PLAN** | **priorità degli obiettivi scelta dall'atleta; griglia degli orari a fasce di due ore (allenamento e lavoro, giorno e notte); settimana tipo ripetuta o turni settimana per settimana; ogni modifica valutata dal coach; il calendario lo scrive il server, il modello spiega e propone. Assorbe §21 e §25. La pagina degli orari è fatta (30/09)** | **le regole di Davide** | **in corso (30/09), in evidenza** |
 | **§27** | L'impronta del contenuto per le immagini | `/img/**` fra i percorsi versionati, da verificare con l'applicazione avviata; oggi un'immagine che cambia, cambia nome | — | in lista (30/09) |
+| ~~**§30**~~ | ~~Il contesto del coach: finestre vere, abitudini derivate, meno token~~ | fatta il 03/10 (DECISIONI 2026-10-03 (25)-(28)); restano le soglie della correlazione (Davide), i quattro default da confermare (Luca), la misura dopo una settimana, il `controllo-ui` della pagina della memoria | — | **fatta (03/10)** |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

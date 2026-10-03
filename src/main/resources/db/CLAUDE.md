@@ -27,6 +27,14 @@ due risposte buone e nessuna terza.
 Una risposta a una di queste due si scrive **nella migrazione**, dove chi legge la tabella la
 trova. «Ci pensiamo poi» vuol dire che ci pensa chi paga la fattura del disco.
 
+**`ai_memory` ha due vite nella stessa tabella** (V129, 03/10). Le **abitudini** (`habit_key` non
+nullo, nessun vettore) vivono finché i dati le reggono: la notte le sostituisce per chiave e toglie
+quelle cadute, quindi una riga non invecchia mai - è ricontata. Le **note** (`habit_key` nullo, con il
+vettore) vivono finché l'atleta non le chiude, le dimentica o cancella l'account (`CASCADE`); le
+generate oltre trecento si potano dalla più vecchia, come prima. Chi scrive in `ai_memory` un fatto
+che un'altra tabella già tiene - una gara, una seduta saltata, un obiettivo - sta copiando, e la copia
+invecchia mentendo: le parole di una seduta saltata stanno in `planned_sessions.skip_note`, non qui.
+
 **«Non lo legge nessuno» non è il criterio: il criterio è «non ci si appoggia nessuno».**
 `import_jobs` sembra un registro operativo — una riga per file caricato, e nessuna schermata guarda
 quelle vecchie — ma porta `UNIQUE (user_id, file_sha256)`, che è ciò che impedisce allo stesso file

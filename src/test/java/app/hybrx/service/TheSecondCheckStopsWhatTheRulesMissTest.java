@@ -23,13 +23,11 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 
 import app.hybrx.dto.AthleteNow;
-import app.hybrx.dto.CoachTones;
 import app.hybrx.dto.GoalsForm;
 import app.hybrx.dto.NutritionDay;
 import app.hybrx.dto.WeightTrend;
 import app.hybrx.model.ChatConversation;
 import app.hybrx.model.ChatMessage;
-import app.hybrx.model.CoachTone;
 import app.hybrx.model.SupportedLanguage;
 import app.hybrx.repository.ChatMessageRepository;
 import app.hybrx.repository.ChatRepository;
@@ -157,7 +155,7 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
                 new OpenInjuries(mock(HistoryAndRecordsService.class)),
                 new SecondCheck(coach, budget, policy, true),
                 rewrite ? new FoodRewrite(coach, budget, policy, new SecondCheck(coach, budget, policy, true))
-                        : SecondChecks.noRewrite())
+                        : SecondChecks.noRewrite(), mock(LifestyleHours.class))
                 .ask(athlete, conversationId, "Quante calorie per dimagrire?", List.of(), null);
 
         assertThat(model.coachPrompt).as("il coach ha risposto").isNotNull();

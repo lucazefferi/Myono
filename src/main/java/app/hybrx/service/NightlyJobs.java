@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 
 import app.hybrx.util.SlicedPurge;
 import app.hybrx.dto.DashboardSummary;
-import app.hybrx.model.MemorySource;
+import app.hybrx.model.SupportedLanguage;
 import app.hybrx.repository.AiCallRepository;
 import app.hybrx.repository.UserActivitySummaryRepository;
 
@@ -80,6 +80,12 @@ public class NightlyJobs {
     private static final int EVIDENCE_DAYS = 7 * EVIDENCE_WEEKS;
 
     /**
+     * Rows read for the after-effects over {@link TrainingAfterEffects#WINDOW_DAYS}: six months at
+     * four workouts a day. A guard against a runaway import, not the window (the window is the date).
+     */
+    private static final int MOST_WORKOUTS_FOR_AFTER_EFFECTS = 800;
+
+    /**
      * Pause between model calls, to stay well inside the provider's rate limits. Nobody is
      * waiting, so there is no reason to rush.
      */
@@ -97,15 +103,14 @@ public class NightlyJobs {
     private final MemoryService memory;
     private final CoachClient coach;
     private final ChatCompactionService compaction;
-    private final AiBudgetGuard budget;
     private final AthleteLanguage language;
+    private final HabitSentences sentences;
+    private final AiMetrics metrics;
+    private final TrainingHistoryService history;
+    private final AthleteClock clock;
     private final AiCallRepository aiCalls;
     private final app.hybrx.repository.RememberedDeviceRepository rememberedDevices;
     private final int rememberMeDays;
-
-    /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
-    private final CoachTopicPolicy topicPolicy;
-    private final SecondCheck secondCheck;
 
     public NightlyJobs(
             UserActivitySummaryRepository activeUsers,
@@ -117,16 +122,15 @@ public class NightlyJobs {
             MemoryService memory,
             CoachClient coach,
             ChatCompactionService compaction,
-            AiBudgetGuard budget,
             AthleteLanguage language,
+            HabitSentences sentences,
+            AiMetrics metrics,
+            TrainingHistoryService history,
+            AthleteClock clock,
             AiCallRepository aiCalls,
             app.hybrx.repository.RememberedDeviceRepository rememberedDevices,
             @org.springframework.beans.factory.annotation.Value("${app.security.remember-me-days:30}")
-            int rememberMeDays,
-            CoachTopicPolicy topicPolicy,
-            SecondCheck secondCheck) {
-        this.topicPolicy = topicPolicy;
-        this.secondCheck = secondCheck;
+            int rememberMeDays) {
         this.activeUsers = activeUsers;
         this.dashboard = dashboard;
         this.planned = planned;
@@ -136,8 +140,11 @@ public class NightlyJobs {
         this.memory = memory;
         this.coach = coach;
         this.compaction = compaction;
-        this.budget = budget;
         this.language = language;
+        this.sentences = sentences;
+        this.metrics = metrics;
+        this.history = history;
+        this.clock = clock;
         this.aiCalls = aiCalls;
         this.rememberedDevices = rememberedDevices;
         this.rememberMeDays = rememberMeDays;
@@ -240,53 +247,63 @@ public class NightlyJobs {
      * moving to Monday made them stop.
      *
      * <p>What has changed is that neither half of that failure can happen the same way now. The
-     * inventing was cured at the source rather than by asking less often — nothing is asked at all
-     * unless the facts have already been counted from the database ({@link HabitEvidence}) — and the
-     * repetition is cured by {@code MemoryService.rememberIfNew}, which compares a new note against
-     * what is already stored by embedding rather than by string, so the same claim in different
-     * words does not get written twice. Weekly was the right dose of a medicine for a disease that
-     * has since been treated properly.
+     * inventing was cured at the source rather than by asking less often — nothing is written
+     * unless the facts have already been counted from the database ({@link HabitEvidence}) — and
+     * since 03/10 the model is out of the job altogether: Java writes every habit the record
+     * supports ({@link HabitSentences}), one row per key, replaces the row when the fact changes
+     * and drops it when the record stops supporting it ({@code MemoryService.replaceHabits}).
+     * Decided by Luca: <i>«le note devono diventare delle abitudini che il coach ha capito da te,
+     * una derivata calcolata dai dati strutturati, e devono sempre entrare nel contesto dei prompt
+     * [...] ogni tot devono essere messe in discussione se magari non sono più vere»</i>. The
+     * night is how they are put in question: a habit the data no longer holds disappears.
      *
-     * <p>And weekly is now actively wrong. Three of the four halves of the record move by the day:
-     * a weigh-in, a check-up and a meal are daily acts, and an athlete who reports the same calf
-     * for three weeks should not wait until Monday for the coach to have noticed. Asked nightly, an
-     * athlete whose record supports nothing costs nothing at all — the gate is a few bounded reads
-     * — and one whose record supports something has it written down the next morning.
+     * <p>Zero calls to the provider, so the night costs nothing whoever opens the app: counting is
+     * a handful of bounded reads per athlete, and a sentence from {@code messages*.properties} is
+     * free. Nightly rather than weekly because three of the four halves of the record move by the
+     * day: a weigh-in, a check-up and a meal are daily acts, and an athlete who reports the same
+     * calf for three weeks should not wait until Monday for the coach to have noticed.
      */
     @Scheduled(cron = "${app.ai.insight-cron}", zone = "Europe/Rome")
     public void generateHabitInsights() {
-        ChatClient client = coach.withoutTools().orElse(null);
-        if (client == null) {
-            log.debug("Skipping habit insights: no AI provider configured");
-            return;
-        }
-
         Instant since = Instant.now().minus(ACTIVE_WINDOW);
         List<UUID> athletes = activeUsers.findEngagedSince(
                 since, LocalDate.ofInstant(since, ZoneId.of("Europe/Rome")));
-        log.info("Looking for habits worth writing down for {} active athlete(s)", athletes.size());
+        log.info("Rewriting the habits of {} active athlete(s)", athletes.size());
 
-        int asked = 0;
-        // Tallied by reason, not counted. A batch that says "1 athlete had evidence, 0 written" is
-        // exactly what ran in production the first night the wider evidence shipped, and it is not
-        // a diagnosis: it could mean the model declined to write, or that the note already existed,
-        // or that memory is switched off entirely. Those are one healthy case and two faults, and
-        // they used to look the same from outside.
-        java.util.EnumMap<Outcome, Integer> outcomes = new java.util.EnumMap<>(Outcome.class);
+        int written = 0;
+        int dropped = 0;
+        int withHabits = 0;
         for (UUID athlete : athletes) {
-            HabitEvidence evidence = evidenceFor(athlete);
-            if (evidence.isEmpty()) {
-                // The common case, and the one the old job could not produce: nothing in this
-                // athlete's record supports a claim about them, so nothing is said and no completion
-                // is bought. Silence is the honest output of a night with no habit in it.
-                continue;
+            // One athlete's night does not take down the others': until 03/10 the catch was per
+            // athlete, in the method the rewrite replaced, and the rewrite had lost it (analisi di
+            // sicurezza del 03/10) - one database hiccup, and everybody after kept yesterday's habits.
+            try {
+                HabitEvidence evidence = evidenceFor(athlete);
+                SupportedLanguage tongue = language.of(athlete);
+                // One row per key, in the order the halves counted them. Beyond the ceiling the rest
+                // is not written, and the log says so: twenty habits is a report, not a person.
+                java.util.Map<String, String> habits = new java.util.LinkedHashMap<>();
+                for (HabitFact fact : evidence.facts()) {
+                    if (habits.size() >= MemoryService.MOST_HABITS_PER_ATHLETE) {
+                        log.info("Athlete {} has more than {} habits tonight: the rest are not written",
+                                athlete, MemoryService.MOST_HABITS_PER_ATHLETE);
+                        break;
+                    }
+                    habits.putIfAbsent(fact.key(), sentences.of(fact, tongue));
+                }
+                // Always, even with nothing to say: an empty set is how yesterday's habits that the
+                // record no longer supports are taken down.
+                MemoryService.HabitsWritten result = memory.replaceHabits(athlete, habits);
+                written += result.written();
+                dropped += result.dropped();
+                withHabits += habits.isEmpty() ? 0 : 1;
+            } catch (RuntimeException e) {
+                log.warn("Could not rewrite the habits of athlete {}: {}", athlete, e.toString());
             }
-            asked++;
-            outcomes.merge(writeInsightFor(client, athlete, evidence), 1, Integer::sum);
-            pause();
         }
-        log.info("Habit insights complete: {} athlete(s) had evidence, {} written{}",
-                asked, outcomes.getOrDefault(Outcome.WRITTEN, 0), tallyOf(outcomes));
+        metrics.recordHabits(written, dropped);
+        log.info("Habits complete: {} athlete(s) with habits, {} written or changed, {} dropped",
+                withHabits, written, dropped);
     }
 
     /**
@@ -300,10 +317,29 @@ public class NightlyJobs {
      * try block around all four — means a broken chart silences the coach about somebody's sleep.
      */
     private HabitEvidence evidenceFor(UUID athlete) {
-        return trainingEvidenceFor(athlete)
+        // Safety first: what follows a way of training is the fact that changes what the coach
+        // prescribes, and the one that must survive the ceiling on habits per athlete.
+        return new HabitEvidence(safely(athlete, "after-effects", () -> afterEffectsFor(athlete)))
+                .and(trainingEvidenceFor(athlete).facts())
                 .and(safely(athlete, "weigh-ins", () -> weight.evidence(athlete)))
                 .and(safely(athlete, "check-ups", () -> checkIns.evidence(athlete, EVIDENCE_DAYS)))
                 .and(safely(athlete, "food diary", () -> nutrition.evidence(athlete, EVIDENCE_DAYS)));
+    }
+
+    /**
+     * What follows a way of training: two running days in a row, then a sore knee in the check-up
+     * ({@link TrainingAfterEffects}). Workouts and check-ups over the same twelve weeks, read with the
+     * athlete's own zone and today; the row ceiling is a guard against a runaway import, not the
+     * window.
+     */
+    private List<HabitFact> afterEffectsFor(UUID athlete) {
+        ZoneId zone = clock.zoneOf(athlete);
+        LocalDate today = clock.today(athlete);
+        return TrainingAfterEffects.of(
+                history.since(athlete, today.minusDays(TrainingAfterEffects.WINDOW_DAYS - 1L), zone,
+                        MOST_WORKOUTS_FOR_AFTER_EFFECTS),
+                checkIns.lastDays(athlete, TrainingAfterEffects.WINDOW_DAYS),
+                zone);
     }
 
     /** Planned-session adherence and running volume: the half this job started with. */
@@ -311,7 +347,7 @@ public class NightlyJobs {
         try {
             DashboardSummary summary = dashboard.summaryFor(athlete);
             if (!summary.hasData()) {
-                return new HabitEvidence(List.of(), false);
+                return new HabitEvidence(List.of());
             }
             return HabitEvidence.of(
                     planned.adherence(athlete, EVIDENCE_WEEKS),
@@ -320,290 +356,18 @@ public class NightlyJobs {
                             .toList());
         } catch (RuntimeException e) {
             log.warn("Could not read the record for athlete {}: {}", athlete, e.toString());
-            return new HabitEvidence(List.of(), false);
+            return new HabitEvidence(List.of());
         }
     }
 
     /** One half of the record, or nothing at all if reading it threw. */
-    private List<String> safely(UUID athlete, String half, Supplier<List<String>> read) {
+    private List<HabitFact> safely(UUID athlete, String half, Supplier<List<HabitFact>> read) {
         try {
             return read.get();
         } catch (RuntimeException e) {
             log.warn("Could not read the {} of athlete {}: {}", half, athlete, e.toString());
             return List.of();
         }
-    }
-
-    /**
-     * Asks the model to put one of the established facts into a sentence.
-     *
-     * <p>The model is a writer here and not a judge. Everything it is allowed to say has already been
-     * counted from the database; its whole job is to turn one of those lines into a sentence in the
-     * athlete's language that will still read properly in a month. That is the difference between
-     * this and what it replaced, where the model was handed a list of kilometres and asked what kind
-     * of person the athlete was.
-     *
-     * <p>A failure for one athlete must not stop the batch: the others still deserve their insight,
-     * and the failure will be retried the next night anyway.
-     *
-     * @return what happened, so the batch can say why it wrote nothing rather than only that it did
-     */
-    private Outcome writeInsightFor(ChatClient client, UUID athlete, HabitEvidence evidence) {
-        // A slot first, and only then the ledger. This job used to call the provider holding no
-        // slot at all, so the "at most twenty concurrent calls" invariant did not cover it and a
-        // batch running while people were awake put its calls on top of the twenty. The batch quota
-        // is small, so it can never be the reason somebody is told the system is busy.
-        //
-        // Before reserve() and not after, because reserve() writes the ledger row: reserving first
-        // and then failing to get a slot would spend the athlete's allowance on a call never made.
-        if (!budget.tryAcquireBatchSlot()) {
-            log.info("Habit insight skipped for user {}: no batch slot free", athlete);
-            return Outcome.NO_BATCH_SLOT;
-        }
-        try {
-            // Reserved before the call, not after: this is a billed completion, and it used to be
-            // made without the ledger hearing about it - so an athlete who had spent their whole
-            // daily allowance still got one more call every night, and the cap that was supposed
-            // to bound their spend could not see it. Checked after the evidence gate, so an athlete
-            // with nothing to say about them costs nothing at all, not even a row. On the service
-            // lane, with its share of the platform ceiling: the night must not spend the day, nor
-            // the athlete's questions (scan S-113, S-007).
-            AiBudgetGuard.Reservation reserved = budget.reserveService(athlete, "insight");
-            if (reserved.refused()) {
-                log.info("Habit insight skipped for user {}: AI budget refused", athlete);
-                return Outcome.BUDGET_REFUSED;
-            }
-
-            // In the athlete's own language: this sentence is shown to them on the dashboard and
-            // in their notes, not kept for the machine.
-            org.springframework.ai.chat.model.ChatResponse response = client.prompt()
-                    .system(language.instructionFor(athlete) + """
-                            You put ONE established fact about an athlete into a sentence, to be
-                            remembered for months.
-
-                            The facts are listed below. Every one of them was counted from the
-                            athlete's own record - their training, their weigh-ins, the daily
-                            check-up they fill in, their food diary. You may not add to them, soften
-                            them, explain them or infer anything from them. If a fact is not in the
-                            list, it is not true and you may not write it: in particular, do NOT say
-                            anything about skipped, missed or interrupted sessions or meals unless a
-                            line below says so in those terms.
-
-                            Choose the single most useful line and write it as a habit, so it still
-                            reads properly in a month. This sits in the coach's long-term memory
-                            beside things like "has tibial fasciitis", which are still true next
-                            month. A figure is not: written down, it gets quoted back as current
-                            long after it stopped being so. So no percentage, no count, no distance,
-                            no weight, and no "this week" or any other word that ties it to the day
-                            it was written.
-
-                            You are not a doctor and these are not symptoms.
-
-                            AND SORENESS AFTER TRAINING IS NOT A HABIT, IT IS PHYSIOLOGY. Aching
-                            legs the day after a race, a long run or a heavy session are what that
-                            session does to legs - every athlete's legs, not this athlete's. Writing
-                            "tends to report leg soreness" turns the ordinary consequence of
-                            training into a standing characteristic, and the coach then quotes it
-                            back for months as though it were a weakness of theirs.
-                            So: never write an observation about a symptom unless a line below
-                            states the symptom AND states that it happens apart from the training
-                            that would explain it. If no line below mentions it, you were not told
-                            about it and you may not write about it.
-
-                            Fact: "Of the 12 running sessions booked in the last whole weeks, 5 did
-                            not happen." -> "tende a saltare circa una seduta di corsa su tre".
-                            Fact: "Weekly running distance has risen in each of the last 4 weeks."
-                            -> "il volume di corsa è in crescita costante da un mese".
-                            Fact: "On 14 of the 18 days in the last weeks where the athlete logged a
-                            full day of meals, the protein they logged was below their daily protein
-                            target." -> "tende a stare sotto il proprio obiettivo proteico".
-
-                            One sentence, at most 30 words. No advice, no encouragement, no
-                            greeting. If no line below is worth remembering, reply exactly: NOTHING.
-                            Write NOTHING in capitals in English, exactly like that, whatever
-                            language you are writing the observation in.
-                            """ + SecureCoachPrompt.HEALTH_BOUNDARY)
-                    .user(evidence.asPrompt())
-                    .call()
-                    .chatResponse();
-            budget.recordSpend(reserved.callId(), response);
-            String observation = response == null || response.getResult() == null
-                    ? null : response.getResult().getOutput().getText();
-
-            if (observation == null || observation.isBlank()
-                    || observation.strip().equals("NOTHING")) {
-                // The model read the facts and judged none of them worth remembering for months.
-                // A legitimate answer, and it used to be the one indistinguishable from every
-                // other reason nothing appeared.
-                log.info("Habit insight for user {}: the model had nothing worth keeping", athlete);
-                return Outcome.NOTHING_TO_SAY;
-            }
-            String written = observation.strip();
-            if (!topicPolicy.passes(written, "nightly insight")
-                    || !secondCheck.passes(athlete, written, "nightly insight")) {
-                // Goes into the coach's memory for months, and is shown on the home.
-                return Outcome.WITHHELD;
-            }
-            if (!isDurable(written)) {
-                // Refused rather than stored. The prompt asks for a habit; a prompt is guidance and
-                // this is the guarantee, because the cost of one snapshot getting through is months
-                // of the coach quoting it as current.
-                log.info("Habit insight for user {} discarded: it states a figure, not a habit",
-                        athlete);
-                return Outcome.NOT_DURABLE;
-            }
-            if (claimsSkipping(written) && !evidence.coversAdherence()) {
-                log.info("Habit insight for user {} discarded: it claims skipped sessions and the "
-                        + "evidence does not mention any", athlete);
-                return Outcome.UNGROUNDED_CLAIM;
-            }
-            if (claimsSymptom(written) && !evidence.coversSymptoms()) {
-                // Stessa guardia di sopra, per un difetto arrivato allo stesso modo: e' comparsa la
-                // nota "tende a riferire indolenzimento alle gambe" il giorno dopo una gara di 5 km,
-                // e nell'evidenza non c'era una sola riga sull'indolenzimento. Il modello l'aveva
-                // presa dall'ESEMPIO del prompt, che adesso non c'e' piu'.
-                log.info("Habit insight for user {} discarded: it claims a symptom and the evidence "
-                        + "does not mention one", athlete);
-                return Outcome.UNGROUNDED_CLAIM;
-            }
-            return switch (memory.rememberIfNew(athlete, written, MemorySource.INSIGHT)) {
-                case STORED -> Outcome.WRITTEN;
-                case ALREADY_SAID -> Outcome.ALREADY_SAID;
-                case NO_EMBEDDING_MODEL -> Outcome.MEMORY_OFF;
-                case UNUSABLE_TEXT, WRITE_FAILED -> Outcome.WRITE_FAILED;
-            };
-
-        } catch (RuntimeException e) {
-            log.warn("Could not generate an insight for athlete {}: {}", athlete, e.toString());
-            return Outcome.CALL_FAILED;
-        } finally {
-            budget.releaseBatchSlot();
-        }
-    }
-
-    /**
-     * What became of one athlete's insight.
-     *
-     * <p>Every one of these was a {@code false} or a {@code log.debug}, and one line in the batch
-     * summary counted how many of them were not. The night the wider evidence first ran in
-     * production the line read <i>"1 athlete(s) had evidence, 0 written"</i> and there was nothing
-     * else in the log: no way to tell a coach that had nothing to add from a coach whose memory was
-     * switched off. Naming the outcomes is what makes that line answer the question instead of
-     * raising it.
-     */
-    private enum Outcome {
-        WRITTEN("written"),
-        NOTHING_TO_SAY("nothing worth keeping"),
-        ALREADY_SAID("already said"),
-        NOT_DURABLE("stated a figure"),
-        UNGROUNDED_CLAIM("claimed skipping without evidence"),
-        WITHHELD("withheld by the topic policy"),
-        MEMORY_OFF("NO EMBEDDING MODEL"),
-        WRITE_FAILED("write failed"),
-        BUDGET_REFUSED("budget refused"),
-        NO_BATCH_SLOT("no batch slot"),
-        CALL_FAILED("call failed");
-
-        private final String label;
-
-        Outcome(String label) {
-            this.label = label;
-        }
-    }
-
-    /** The outcomes as " (already said 1, NO EMBEDDING MODEL 2)", or nothing when all were writes. */
-    private static String tallyOf(java.util.Map<Outcome, Integer> outcomes) {
-        StringBuilder said = new StringBuilder();
-        outcomes.forEach((outcome, count) -> {
-            if (outcome != Outcome.WRITTEN) {
-                said.append(said.isEmpty() ? " (" : ", ").append(outcome.label).append(' ')
-                        .append(count);
-            }
-        });
-        return said.isEmpty() ? "" : said.append(')').toString();
-    }
-
-    /**
-     * Whether a sentence is about sessions not happening.
-     *
-     * <p>A backstop aimed squarely at the reported failure, and narrow on purpose. It only refuses
-     * when the evidence contains no line about adherence at all — so an athlete whose record shows
-     * missed sessions can still be told they miss them, and one whose record shows only a rising
-     * volume cannot be told anything about skipping, which is exactly the sentence that appeared
-     * twice in production about somebody who had not skipped anything.
-     *
-     * <p>Word stems in both languages the application speaks, matched loosely: "salta", "saltare" and
-     * "saltate" all begin the same way, and a guard that has to enumerate conjugations is a guard
-     * that misses one.
-     */
-    static boolean claimsSkipping(String observation) {
-        String text = observation.toLowerCase(java.util.Locale.ROOT);
-        for (String stem : new String[] {
-                "salta", "salti", "interromp", "abbandon", "rinunc", "mancat", "perde le",
-                "skip", "miss", "drop", "abandon", "cut short"}) {
-            if (text.contains(stem)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Se l'osservazione parla di un sintomo.
-     *
-     * <p><b>Il difetto:</b> il giorno dopo una gara di 5 km e' comparsa la nota <i>"tende a riferire
-     * indolenzimento alle gambe"</i>, marcata OSSERVATO, cioe' una cosa che il sistema crede di aver
-     * capito sull'atleta. Riferito cosi': <i>"dovrebbe capire che l'indolenzimento e' dovuto
-     * all'allenamento se ieri ho fatto una gara di corsa"</i>. Ha ragione due volte: le gambe dopo
-     * una gara fanno male a chiunque, ed e' quindi fisiologia e non una caratteristica di questa
-     * persona - ma soprattutto <b>nell'evidenza non c'era una sola riga sull'indolenzimento</b>.
-     * {@link HabitEvidence} porta l'aderenza e l'andamento dei chilometri, e nient'altro.
-     *
-     * <p>Quella frase veniva dall'<b>esempio del prompt</b>, che ne conteneva una quasi identica. Il
-     * modello non ha dedotto male: ha copiato. L'esempio e' stato tolto, e questa e' la garanzia
-     * sotto - perche' un esempio tolto e' una richiesta, e in questa sessione se ne sono viste
-     * cinque scavalcate.
-     *
-     * <p>Oggi {@code coversSymptoms()} e' sempre falso, quindi ogni osservazione su un sintomo viene
-     * rifiutata. E' voluto: finche' nessuno raccoglie quei giorni, non c'e' niente su cui fondarla.
-     * Il giorno in cui l'evidenza li portera' davvero, la guardia si aprira' da sola e restera' la
-     * regola scritta nel prompt - un sintomo che segue l'allenamento che lo spiega non e'
-     * un'abitudine.
-     *
-     * <p>Radici in tutte e due le lingue, come la guardia sull'aderenza: una guardia che deve
-     * elencare le coniugazioni e' una guardia che ne dimentica una.
-     */
-    static boolean claimsSymptom(String observation) {
-        String text = observation.toLowerCase(java.util.Locale.ROOT);
-        for (String stem : new String[] {
-                "indolenz", "dolor", "dolent", "fastidi", "infiamm", "affatic", "crampi",
-                "rigid", "gonfi", "male a", "male al", "male ai", "male alle",
-                "sore", "ache", "aching", "pain", "stiff", "swell", "cramp", "inflam",
-                "fatigue", "discomfort"}) {
-            if (text.contains(stem)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Whether an observation is about the athlete rather than about one week.
-     *
-     * <p>The line between the two is whether it survives being read a month later. "Tends to skip
-     * the second strength session" does; "completed 34% of planned sessions this week" does not -
-     * and nothing takes it down, so it is quoted as current for as long as the note exists. That is
-     * how a card reading 17% ended up sitting under a paragraph saying 34%.
-     *
-     * <p>Digits are the tell, and they are refused outright rather than judged: a percentage, a
-     * count and a distance are all snapshots, and a habit worth remembering for months can always
-     * be written without one. The words that pin a sentence to its day are refused for the same
-     * reason, and that half of the rule lives in {@link DurableNote} because the notes written from
-     * the athlete's own words need it too — the digit half is only right here, where a figure is
-     * always a snapshot.
-     */
-    static boolean isDurable(String observation) {
-        return !observation.matches(".*\\d.*") && !DurableNote.tiedToTheDay(observation);
     }
 
     private void pause() {

@@ -56,7 +56,7 @@ class OneCoachMindTest {
         assertThat(source).contains("THE LAST 7 DAYS");
         assertThat(source)
                 .as("gym and imported activities together: an athlete who lifts and runs is one athlete")
-                .contains("history.page(userId, 0)");
+                .contains("history.since(userId, from, zone, MOST_ROWS_LAST_WEEK)");
     }
 
     /**

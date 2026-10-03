@@ -643,19 +643,37 @@ informativo senza vendor lock-in.
 
 ### RF-11 — Memoria semantica
 
-- Il sistema mantiene per ogni utente una memoria di lungo periodo in `ai_memory`
-  (pgvector): insight generati dal batch notturno (es. "tende a calare dopo 60' nei
-  lunghi"), note dichiarate in chat (es. infortuni, preferenze) salvate tramite tool
-  dedicato, e note di profilo.
-- Ogni risposta della chat riceve **tutte le note aperte** dell'atleta (al più
-  `AthleteNotes.MOST`), non le più simili alla domanda: «come imposto la settimana?» non
-  trovava «ho mal di gamba», che era proprio la nota che doveva cambiare la risposta.
+- Il sistema mantiene per ogni utente una memoria di lungo periodo in `ai_memory`, in due parti:
+  **le abitudini** che il server conta ogni notte dal registro dell'atleta (una riga per chiave,
+  scritta da Java, es. «tende a fare tutte le corse che mette in agenda», «tende a riportare
+  indolenzimento alle gambe dopo due giorni di corsa consecutivi»), e **le note** che l'atleta ha
+  detto o scritto (in chat con lo strumento dedicato, nella pagina, nel check-up), più la frase dei
+  suoi obiettivi e il riassunto notturno della chat.
+- Una nota non copia mai una riga che un'altra tabella tiene: le date segnate, le sedute saltate, gli
+  obiettivi, i pesi obiettivo stanno dove stanno, e il coach li legge da lì.
+  > **[v4.86] (2026-10-03)** Fino al 03/10 segnare una gara e saltare una seduta scrivevano una nota,
+  > e il batch notturno chiedeva al modello **una** frase per notte, che restava quando il fatto non
+  > reggeva più. Ora le abitudini le conta e le scrive Java (`HabitFact`, `HabitSentences`,
+  > `MemoryService.replaceHabits`), tutte, e la notte toglie quelle che i dati non reggono; le
+  > parole di una seduta saltata stanno in `planned_sessions.skip_note`. `docs/DECISIONI.md`
+  > 2026-10-03 (26).
+- Ogni risposta di ogni coach riceve le abitudini (al più `AthleteNotes.MOST_HABITS`, senza data) e
+  **tutte le note aperte** dell'atleta (al più `AthleteNotes.MOST_TOLD`, con la data e i giorni), non le
+  più simili alla domanda: «come imposto la settimana?» non trovava «ho mal di gamba», che era
+  proprio la nota che doveva cambiare la risposta.
+- Il coach può **proporre di chiudere** una nota che l'atleta dice non valere più (`proposeNoteClosed`,
+  con la conferma dell'atleta); un'abitudine la chiudono i dati. L'atleta può mettere da parte
+  un'abitudine («Non è così»): resta e si aggiorna, ma nessun prompt la legge.
   > **[v4.35] (2026-09-26)** Diceva «recupera i ricordi semanticamente rilevanti (top-5)»: è
   > superato dal 23/09 (§9.5, [v3.21]), e questo passaggio non era stato corretto.
-- L'utente può visualizzare, scrivere, correggere e cancellare i propri ricordi da una pagina
-  "Note automatiche AI" (`/memory`, trasparenza GDPR), e proporne uno da una foto. Una nota
-  rifiutata torna con quello che era stato scritto, e la frase accanto al modulo; la foto è un
-  bottone del modulo della nota, così la didascalia parte anche senza JavaScript.
+- L'utente può visualizzare, correggere, mettere da parte, chiudere e cancellare i propri ricordi
+  da una pagina (`/memory`, trasparenza GDPR). **Non può aggiungerne**: dal 03/10 nessuna nota si
+  scrive a mano, né dalla pagina, né dal coach in chat, né dalla configurazione; quello che
+  l'atleta dice lo legge il server e lo tiene se resterà vero (`SelfReportNotes`), e le abitudini le
+  conta la notte. Una correzione rifiutata torna con quello che era stato scritto e la frase accanto
+  al modulo.
+  > **[v4.86] (2026-10-03)** Diceva «scrivere» e «proporne uno da una foto»: «Ricorda questo», la foto
+  > sulla pagina e lo strumento `saveAthleteNote` sono tolti (`docs/DECISIONI.md` 2026-10-03 (31)).
 - **[v4.36]** La pagina (mock 24) è un elenco di righe, una per nota: il segno di dove viene,
   la nota intera, chi e quando, «Modifica»; la X la dimentica, dopo una domanda. Aggiungere e
   correggere stanno in due fogli dal basso, che il server manda aperti con `?aggiungi=true` e
@@ -2043,7 +2061,7 @@ Sintesi delle entità:
 | `activity_laps` | I lap di un'attività, come li segna l'orologio | **[v4.18]** PK `(activity_id, lap_index)`; FK `(user_id, activity_id)` in `CASCADE`; tempo coi decimi; vince la prima fonte. **[v4.19]** `source` (V121): la fonte che li ha portati, e toglierla li toglie |
 | `import_jobs` | Coda di lavoro degli upload | UNIQUE `(user_id, file_sha256)`; indice parziale sui `PENDING` |
 | `telemetry_samples` | Hypertable TimescaleDB | Chunk da 7 giorni, compressione dopo 30 |
-| `ai_memory` | Memoria semantica (pgvector) | Metrica coseno, ricerca esatta per atleta (l'HNSW è tolto in V108, §6.4) |
+| `ai_memory` | Le abitudini contate dal server (a chiave, senza vettore) e le note dell'atleta (pgvector) | **[v4.86]** `habit_key` unico per atleta, `hidden_at`, `embedding` facoltativo (V129); metrica coseno, ricerca esatta per atleta sulle sole righe con un vettore (l'HNSW è tolto in V108, §6.4) |
 | `chat_conversations` / `chat_messages` | Cronologia chat e token consumati | I token per messaggio rendono il costo una misura, non una stima |
 | `daily_activity_stats` | Aggregato continuo giornaliero | Rende le query di confronto O(giorni) invece di O(sample) |
 
@@ -2104,6 +2122,15 @@ dimensioni.
 > prima di niente. La ricerca parte dall'indice per atleta (`idx_ai_memory_user`) e calcola la
 > distanza esatta sulle sue note, al massimo 500: circa un millisecondo, e nessuna nota persa.
 > Scan S-040.
+
+> **[v4.86] (2026-10-03)** Due vite nella stessa tabella (V129): le **abitudini** hanno
+> `habit_key` (unico per atleta, indice parziale), nessun `embedding` (la colonna è facoltativa) e
+> `hidden_at` quando l'atleta le mette da parte; la notte le sostituisce per chiave e toglie quelle
+> che i dati non reggono - non quelle messe da parte, che restano nascoste perché «Non è così»
+> sopravviva a una chiave che va e viene (2026-10-03 (31), analisi). Le **note** hanno il vettore e si
+> cercano per somiglianza solo loro
+> (`findSimilar` salta le righe senza vettore). `planned_sessions.skip_note` prende le parole di una
+> seduta saltata, che prima erano una nota. `docs/DECISIONI.md` 2026-10-03 (26).
 
 ## 6.5 Migrazioni Flyway
 
@@ -2664,10 +2691,16 @@ tool, riceve risultati calcolati dal backend e sintetizza la risposta.
 
 Ogni turno assembla, nell'ordine: (1) system prompt fisso (App. E); (2) profilo
 sintetico dell'atleta (età, obiettivi, FC max — mai nome, email o ID; il nome è uscito dal prompt
-il 20/09, **[v4.6]**); (3) sezione
-"Memoria dell'atleta": tutte le note aperte, con la data e i giorni contati in Java (`AthleteNotes`,
-fino a 60 e il conto di quelle oltre); (4) cronologia recente (ultime 10
-coppie); (5) messaggio utente corrente. Budget: input troncato a ~8.000 token.
+il 20/09, **[v4.6]**) e **quando può allenarsi e quando lavora** (la pagina «Stile di vita e orari»,
+questa settimana e la prossima a fasce di due ore, `LifestyleHours`, **[v4.86]**); (3) sezione
+"Memoria dell'atleta": le abitudini contate dal server (fino a 20, senza data) e tutte le note aperte,
+con la data e i giorni contati in Java (`AthleteNotes`, fino a 30 e il conto di quelle oltre); (4)
+cronologia recente (ultime 10 coppie); (5) messaggio utente corrente. Budget: input troncato a
+~8.000 token.
+
+> **[v4.86] (2026-10-03)** Diceva «fino a 60 note» in un blocco solo, e la chat aveva un suo blocco
+> con la data ma senza il segno di età: ora i due blocchi di `AthleteNotes` sono gli stessi per ogni
+> coach. `docs/DECISIONI.md` 2026-10-03 (26).
 
 > **[v4.37] (2026-09-27)** Diceva «i top-5 ricordi RAG con data»: superato dal 23/09 (§9.5, [v3.21]).
 
@@ -2688,8 +2721,13 @@ con quei nomi — e cinque sono nate dopo.
 | `getWeeklyPlanContext()` | — | Carico recente, recupero, obiettivi | analytics + user |
 | `getGymTrainingContext()` | — | Sedute di palestra registrate in app, con carichi e note | workout_sessions |
 | `searchTrainingMemory(query)` | testo | Ricordi rilevanti con date | ai_memory (RAG) |
-| `saveAthleteNote(note)` | testo ≤ 500 char | Conferma | ai_memory (CHAT_NOTE) |
+| `proposeNoteClosed(noteId, because)` **[v4.86]** | l'id di una nota aperta dell'atleta, le sue parole | Una proposta, con la conferma dell'atleta: al sì la nota è chiusa | ai_memory (resolved_at) |
+| `getExerciseHistory(exerciseName)` **[v4.86]** | il nome di un esercizio | Le ultime due esecuzioni, il carico più pesante, la differenza fatta da Java | workout_sessions |
 | `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |
+
+> **[v4.86] (2026-10-03)** `saveAthleteNote(note)` non c'è più: il coach non scrive note, il server legge le
+> parole dell'atleta (`SelfReportNotes`); può proporre di chiuderne una e leggere la storia di un esercizio
+> (`docs/DECISIONI.md` 2026-10-03 (26), (27), (31)).
 
 > **[v4.20] (2026-09-25)** Il coach legge i lap: con i due strumenti di sopra in chat, e sotto alle
 > sedute di oggi nella carta dell'ultima seduta della home. Il testo lo scrive `LapsForTheCoach`, con i
@@ -2744,12 +2782,20 @@ dichiarata. Calcolato all'import e persistito su `activities.training_load`.
 > palestra, scheda scritta da Hybrx e voto della seduta ricevono lo stesso blocco
 > (`AthleteNotes`), con data e giorni contati in Java, fino a 60 note e con il conto di quelle
 > oltre. Le chiuse restano fuori dal prompt e cercabili con `searchTrainingMemory`, che è l'unico
-> uso rimasto della ricerca per somiglianza. `saveAthleteNote` accetta il testo del modello a meno
+> uso rimasto della ricerca per somiglianza.
+> **[v4.86] (2026-10-03)** Le chiuse **non** si cercano: `findSimilar` legge solo le note aperte, e
+> fino al 03/10 nessun codice ne chiudeva una. Ora le chiude il coach con `proposeNoteClosed` e il sì
+> dell'atleta, e stanno sulla pagina fra le «non più vere». Le abitudini (`INSIGHT`, a chiave) non
+> hanno un vettore e non si cercano: entrano tutte nel prompt. «Fino a 60 note» sono 20 abitudini e
+> 30 note. `docs/DECISIONI.md` 2026-10-03 (26). `saveAthleteNote` accetta il testo del modello a meno
 > della punteggiatura, e quando il modello ha riscritto la frase salva il messaggio dell'atleta
 > stesso (se almeno tre parole su cinque coincidono): parole sue, sempre.
-- **Scrittura**: insight notturni del batch; note esplicite via `saveAthleteNote`; note
-  di profilo alla modifica degli obiettivi; **note ricavate da quello che l'atleta scrive
-  di suo pugno** (`SELF_REPORT`).
+- **Scrittura**: le abitudini del batch notturno (contate e scritte da Java, una per chiave, **[v4.86]**);
+  note di profilo alla modifica degli obiettivi; **note ricavate da quello che l'atleta scrive di suo
+  pugno** (`SELF_REPORT`, in chat, nel check-up, nelle note dell'allenamento e nella configurazione) -
+  dolori, allergie, vincoli, circostanze durature; mai una gara, un obiettivo, una data o una seduta,
+  che hanno la loro tabella (**[v4.86]**). Niente scritto a mano: `saveAthleteNote` e «Ricorda questo»
+  non ci sono più (**[v4.86]**, 2026-10-03 (31)).
 
 > **[v1.2] (2026-09-03)** L'elenco copriva tre modi su quattro, e mancava quello più
 > comune. Il testo libero del check-up non generava **niente**: la frase entrava nel prompt

@@ -21,9 +21,8 @@ import app.hybrx.model.NutritionEntry;
  * here is ever about a meal that is missing. Only days with a real day of eating logged are counted
  * at all, and what is said about them is about the food that <em>is</em> there.
  *
- * <p>That restraint is also what keeps the guard in {@link NightlyJobs#claimsSkipping} honest: it
- * refuses any observation about skipping when no line of evidence mentions something not happening,
- * and it would have to be loosened if this class started producing lines about missing meals.
+ * <p>Since 03/10 the sentence is Java's own ({@link HabitSentences}), so the restraint is the whole
+ * guarantee: no key here is about a meal that is missing, and none can be written without one.
  */
 final class NutritionEvidence {
 
@@ -61,7 +60,7 @@ final class NutritionEvidence {
      * @param kcalTarget     the athlete's daily energy target, or null when the profile supports none
      * @param proteinTarget  the athlete's daily protein target, or null for the same reason
      */
-    static List<String> of(List<NutritionEntry> entries, Integer kcalTarget, Integer proteinTarget) {
+    static List<HabitFact> of(List<NutritionEntry> entries, Integer kcalTarget, Integer proteinTarget) {
         if (entries == null || entries.isEmpty()) {
             return List.of();
         }
@@ -112,20 +111,14 @@ final class NutritionEvidence {
             return List.of();
         }
 
-        List<String> facts = new ArrayList<>();
+        List<HabitFact> facts = new ArrayList<>();
         if (proteinDays >= MIN_LOGGED_DAYS && underProtein * 3 >= proteinDays * 2) {
-            facts.add(("On %d of the %d days in the last weeks where the athlete logged a full day of"
-                    + " meals, the protein they logged was below their daily protein target.")
-                    .formatted(underProtein, proteinDays));
+            facts.add(HabitFact.of("nutrition.protein.under", "habit.nutrition.protein.under"));
         }
         if (underEnergy * 3 >= loggedDays * 2) {
-            facts.add(("On %d of the %d days in the last weeks where the athlete logged a full day of"
-                    + " meals, the energy they logged was below their daily energy target.")
-                    .formatted(underEnergy, loggedDays));
+            facts.add(HabitFact.of("nutrition.energy.under", "habit.nutrition.energy.under"));
         } else if (overEnergy * 3 >= loggedDays * 2) {
-            facts.add(("On %d of the %d days in the last weeks where the athlete logged a full day of"
-                    + " meals, the energy they logged was above their daily energy target.")
-                    .formatted(overEnergy, loggedDays));
+            facts.add(HabitFact.of("nutrition.energy.over", "habit.nutrition.energy.over"));
         }
         return List.copyOf(facts);
     }

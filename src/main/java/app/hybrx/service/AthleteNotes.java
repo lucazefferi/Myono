@@ -12,39 +12,58 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 import app.hybrx.dto.MemoryEntry;
+import app.hybrx.dto.TextLimits;
 
 /**
- * Le note aperte dell'atleta, scritte per il coach - in un posto solo, per tutti i coach.
+ * Quello che il coach sa dell'atleta, scritto per il coach - in un posto solo, per tutti i coach.
  *
- * <p><b>Chiesto così:</b> <i>«Tutti devono leggere tutte le note»</i>, dopo <i>«le note AI sono
- * usate? Mi sembra di no»</i>. Erano usate a metà: la chat riceveva le tre più recenti e le cinque
+ * <p>Due blocchi, dal 03/10 (Luca: <i>«le note devono diventare delle abitudini che il coach ha capito
+ * da te [...] e devono sempre entrare nel contesto dei prompt»</i>):
+ * <ul>
+ *   <li><b>le abitudini</b>, quello che il coach ha capito dai dati: righe a chiave scritte da Java
+ *       ogni notte ({@code NightlyJobs}, {@link HabitSentences}), senza data e senza segno di età,
+ *       perché la notte che le riscrive è già il modo in cui vengono rimesse in discussione;</li>
+ *   <li><b>le note</b>, quello che l'atleta ha detto: con la data, i giorni, e il segno di
+ *       {@link NoteAgeing} quando è da ricontrollare, perché qui i dati non possono decidere.</li>
+ * </ul>
+ * Prima era un blocco solo di sessanta righe, con dentro gare copiate dal calendario e sedute saltate
+ * copiate dall'agenda: il più pesante del prompt, e il meno certo.
+ *
+ * <p><b>Chiesto così, il 23/09:</b> <i>«Tutti devono leggere tutte le note»</i>, dopo <i>«le note AI
+ * sono usate? Mi sembra di no»</i>. Erano usate a metà: la chat riceveva le tre più recenti e le cinque
  * più simili alla domanda, i riquadri della home le prime venti, la proposta della settimana tutte - e
  * il coach della palestra e la scheda scritta da Hybrx nessuna. Chi scriveva «ho mal di gamba» se lo
  * sentiva ignorare proprio dalla scheda di gambe.
  *
- * <p><b>Aperte, non chiuse.</b> Una nota chiusa è un fastidio passato, e tenerla nel prompt è il
- * difetto per cui si è potuta chiudere: il coach girava intorno ai polpacci di marzo a maggio. Le
- * chiuse restano cercabili con {@code searchTrainingMemory}, dove servono per ricordare, non per
- * decidere.
+ * <p><b>Aperte, non chiuse, non nascoste.</b> Una nota chiusa è un fastidio passato, e tenerla nel prompt
+ * è il difetto per cui si è potuta chiudere: il coach girava intorno ai polpacci di marzo a maggio. Le
+ * chiuse stanno sulla pagina della memoria, fra le «non più vere»; un'abitudine nascosta («non è così»)
+ * sta sulla pagina e in nessun prompt.
  *
  * <p><b>Perché una classe e non un metodo privato</b>, come {@link OpenInjuries}: un blocco che vive
  * dentro una superficie è un blocco che le altre non hanno, e questa volta il buco era esattamente
  * quello. {@code EveryCoachReadsEveryNoteTest} rifiuta il coach che se lo dimentica.
  *
- * <p>I giorni li conta Java: la data e quanti giorni fa, con il segno di {@link NoteAgeing} quando è
- * da ricontrollare. Il testo è dell'atleta, quindi dato e mai istruzione.
+ * <p>I giorni li conta Java. Il testo delle note è dell'atleta, quindi dato e mai istruzione; le
+ * abitudini le scrive il server, e il blocco lo dice.
  */
 @Component
 public class AthleteNotes {
 
     /**
-     * Quante note aperte arrivano al prompt, dalla più recente.
-     *
-     * <p>«Tutte» nei fatti: un atleta ne ha qualche decina al massimo. Il tetto c'è perché il conto lo
-     * paga il prompt a ogni chiamata, e una lista che cresce senza limite è una bolletta che cresce
-     * senza limite; oltre, una riga dice quante ne restano invece di tacerle.
+     * Quante abitudini arrivano al prompt. Lo stesso numero che la notte può scrivere
+     * ({@code MemoryService.MOST_HABITS_PER_ATHLETE}), così niente di scritto resta non letto.
      */
-    static final int MOST = 60;
+    static final int MOST_HABITS = MemoryService.MOST_HABITS_PER_ATHLETE;
+
+    /**
+     * Quante note dell'atleta arrivano al prompt, dalla più recente.
+     *
+     * <p>Trenta, ed erano sessanta: le gare e le sedute saltate che gonfiavano l'elenco non sono più
+     * note (03/10). Il tetto c'è perché il conto lo paga il prompt a ogni chiamata; oltre, una riga dice
+     * quante ne restano invece di tacerle.
+     */
+    static final int MOST_TOLD = 30;
 
     private final MemoryService memory;
 
@@ -52,13 +71,13 @@ public class AthleteNotes {
         this.memory = memory;
     }
 
-    /** Le note aperte, dalla più recente, fino al tetto. */
+    /** Le righe aperte e non nascoste, dalla più recente, fino al tetto del servizio. */
     public List<MemoryEntry> open(UUID userId) {
         return memory.listOpen(userId);
     }
 
     /**
-     * Il blocco per questo atleta, o niente quando non ha note aperte.
+     * I due blocchi per questo atleta, o niente quando non ha né abitudini né note.
      *
      * @param zone il suo fuso, per sapere in che giorno è stata scritta una nota; null vale UTC
      * @return se almeno una nota è segnata come da ricontrollare
@@ -72,29 +91,46 @@ public class AthleteNotes {
         if (open == null || open.isEmpty()) {
             return false;
         }
-        ZoneId where = zone == null ? ZoneOffset.UTC : zone;
-        text.append("\nWHAT THE ATHLETE HAS TOLD THE COACH, newest first."
-                + " These override every recommendation.\n");
+        List<MemoryEntry> habits = open.stream().filter(MemoryEntry::isHabit).toList();
+        List<MemoryEntry> told = open.stream().filter(entry -> !entry.isHabit()).toList();
+
+        if (!habits.isEmpty()) {
+            text.append("\nWHAT THE COACH HAS LEARNED FROM THIS ATHLETE'S OWN RECORD (counted by the"
+                    + " server from their workouts, check-ups, weigh-ins and meals; true as of today):\n");
+            for (MemoryEntry habit : habits.stream().limit(MOST_HABITS).toList()) {
+                text.append("- ").append(habit.content()).append('\n');
+            }
+        }
+
         boolean anyToCheck = false;
-        for (MemoryEntry note : open.stream().limit(MOST).toList()) {
-            LocalDate written = note.createdAt().atZone(where).toLocalDate();
-            long days = ChronoUnit.DAYS.between(written, today);
-            // Da quando è stata toccata, non solo da quando è nata: una nota corretta la settimana
-            // scorsa è stata riguardata la settimana scorsa, per quanto vecchia sia la prima stesura.
-            Instant touched = note.updatedAt() == null ? note.createdAt() : note.updatedAt();
-            long sinceTouched = ChronoUnit.DAYS.between(touched.atZone(where).toLocalDate(), today);
-            String ageing = NoteAgeing.marker(days, sinceTouched);
-            anyToCheck |= !ageing.isEmpty();
-            text.append("- ").append(DateTimeFormatter.ISO_LOCAL_DATE.format(written))
-                    .append(" (").append(days).append(" days ago)").append(ageing).append(": ")
-                    .append(note.content()).append('\n');
+        if (!told.isEmpty()) {
+            ZoneId where = zone == null ? ZoneOffset.UTC : zone;
+            text.append("\nWHAT THE ATHLETE HAS TOLD THE COACH, newest first."
+                    + " These override every recommendation.\n");
+            for (MemoryEntry note : told.stream().limit(MOST_TOLD).toList()) {
+                LocalDate written = note.createdAt().atZone(where).toLocalDate();
+                long days = ChronoUnit.DAYS.between(written, today);
+                // Da quando è stata toccata, non solo da quando è nata: una nota corretta la settimana
+                // scorsa è stata riguardata la settimana scorsa, per quanto vecchia sia la prima stesura.
+                Instant touched = note.updatedAt() == null ? note.createdAt() : note.updatedAt();
+                long sinceTouched = ChronoUnit.DAYS.between(touched.atZone(where).toLocalDate(), today);
+                String ageing = NoteAgeing.marker(days, sinceTouched);
+                anyToCheck |= !ageing.isEmpty();
+                // L'id, perche' proposeNoteClosed possa nominarla: la regola 15 della chat vieta di
+                // mostrarlo all'atleta, non di darlo al modello.
+                text.append("- ").append(DateTimeFormatter.ISO_LOCAL_DATE.format(written))
+                        .append(" (").append(days).append(" days ago)").append(ageing)
+                        .append(" [noteId ").append(note.id()).append("]: ")
+                        .append(TextLimits.oneLine(note.content())).append('\n');
+            }
+            if (told.size() > MOST_TOLD) {
+                text.append("- and ").append(told.size() - MOST_TOLD)
+                        .append(" older notes still open, not listed here.\n");
+            }
+            text.append("None of these has an end date on it. A complaint written weeks ago may have"
+                    + " passed weeks ago, and only the athlete knows which: when they say one no longer"
+                    + " holds, propose closing it with proposeNoteClosed.\n");
         }
-        if (open.size() > MOST) {
-            text.append("- and ").append(open.size() - MOST)
-                    .append(" older notes still open, not listed here.\n");
-        }
-        text.append("None of these has an end date on it. A complaint written weeks ago may have"
-                + " passed weeks ago, and only the athlete knows which.\n");
         return anyToCheck;
     }
 }

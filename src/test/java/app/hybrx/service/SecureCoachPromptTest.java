@@ -22,8 +22,8 @@ class SecureCoachPromptTest {
                 .contains("AGE TRIGGERS A QUESTION, NEVER AN ACTION")
                 .contains("Age is never a diagnosis, clearance to train, or permission to alter or delete data")
                 .contains("explicitly and unambiguously says in the CURRENT message")
-                .contains("call suggestSections with NOTES")
-                .contains("you cannot change or delete an existing note")
+                .contains("call proposeNoteClosed with that note's id")
+                .contains("You cannot close, change or delete a note yourself")
                 .doesNotContain("delete_user_note")
                 .doesNotContain("closeAthleteNote")
                 .doesNotContain("updateAthleteNote");

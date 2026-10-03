@@ -46,14 +46,16 @@ public class WeekRearrangementService {
     private final AthleteClock clock;
     private final PlannedSessionService planned;
     private final HeavyLegs heavyLegs;
+    private final MemoryService memory;
 
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
-            AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs) {
+            AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory) {
         this.sessions = sessions;
         this.users = users;
         this.clock = clock;
         this.planned = planned;
         this.heavyLegs = heavyLegs;
+        this.memory = memory;
     }
 
     /**
@@ -115,8 +117,10 @@ public class WeekRearrangementService {
                 today.minusWeeks(WeekHabits.WEEKS_FOR_THE_SPLIT), week.sunday().plusDays(7));
         WeekHabits.Learned learned = WeekHabits.learn(rows, today);
         UserService.WeekPreferences stated = users.getWeekPreferences(userId);
+        // E quello che la notte ha imparato dai dati: «dopo due corse di fila gli fa male il ginocchio»
+        // e' un costo qui, non solo una riga nel prompt (03/10, lotto B8).
         WeekRearranger.Habits habits = WeekHabits.habits(stated.separateRunAndGym(),
-                stated.neverTrainDays(), learned);
+                stated.neverTrainDays(), learned, memory.habitKeys(userId));
 
         List<PlannedSession> thisWeek = rows.stream()
                 .filter(s -> !s.getPlannedOn().isBefore(week.monday())

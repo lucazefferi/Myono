@@ -66,7 +66,7 @@ class ThePaceIsGivenNotDerivedTest {
         // Lo storico della settimana con dentro la gara: 5,0 km, 26 minuti trascorsi, 4:49 al km.
         // I due numeri divisibili ci sono davvero, perche' e' la loro presenza il difetto.
         TrainingHistoryService history = mock(TrainingHistoryService.class);
-        when(history.page(any(java.util.UUID.class), org.mockito.ArgumentMatchers.anyInt()))
+        when(history.since(any(java.util.UUID.class), any(java.time.LocalDate.class), any(java.time.ZoneId.class), org.mockito.ArgumentMatchers.anyInt()))
                 .thenReturn(java.util.List.of(new app.hybrx.dto.HistoryRow(
                         app.hybrx.dto.HistoryRow.Kind.ACTIVITY, java.util.UUID.randomUUID(),
                         TODAY.atTime(18, 5).atZone(ROME).toInstant(),
@@ -86,7 +86,7 @@ class ThePaceIsGivenNotDerivedTest {
                 mock(HealthSleepService.class),
                 mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class)), new CoachTopicPolicy(),
-                mock(ActivityQueryService.class));
+                mock(ActivityQueryService.class), new LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)));
     }
 
     private String sessionBlock() {

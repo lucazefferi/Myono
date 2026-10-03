@@ -289,6 +289,15 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V129__a_habit_has_a_key.sql`** (le abitudini, 03/10, `docs/DECISIONI.md` 2026-10-03 (26)): adds
+`ai_memory.habit_key` with a partial unique index per athlete, `ai_memory.hidden_at`, makes
+`ai_memory.embedding` nullable, and adds `planned_sessions.skip_note` - catalogue-only changes, no
+rewrite. **The first night after the deploy** (`app.ai.insight-cron`, 03:00 Europe/Rome) rewrites
+every active athlete's habits from their record and deletes the model-written `INSIGHT` rows that
+have no key: expect `Habits complete: N athlete(s) with habits, W written or changed, D dropped` in
+the log, with D counting the old rows. The job no longer calls the provider, so `ai_calls` stops
+showing `service:insight` rows from that night on.
+
 **`V117__what_the_provider_had_cached.sql`** (contesto del coach, passo 1, 25/09): adds
 `ai_calls.cached_input_tokens`, nullable, no default - a catalogue-only change, no rewrite of the
 table. Filled from the next call on; older rows stay empty, which means "not recorded", not zero.
@@ -1098,6 +1107,20 @@ writing, and they can. Embeddings and note extraction are outside all three.
 `input_tokens`, `output_tokens`, `model`; since `V117`, `cached_input_tokens`: how many of the input
 tokens the provider already had cached and billed at half (the start of a request identical to a
 recent one).
+
+**What a call weighs**, per surface, averaged over the last week. Read before and after every change
+to a prompt block (the plan in `docs/lavoro/CONTESTO-E-ABITUDINI.md` promises a saving in tokens,
+and this is where it is either true or not):
+
+```sql
+SELECT feature, count(*) AS calls,
+       round(avg(input_tokens))        AS avg_in,
+       round(avg(cached_input_tokens)) AS avg_cached,
+       round(avg(output_tokens))       AS avg_out
+FROM ai_calls
+WHERE created_at > now() - interval '7 days' AND input_tokens IS NOT NULL
+GROUP BY feature ORDER BY calls DESC;
+```
 
 **How much the cache already saves**, per surface, over the last week:
 

@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -299,62 +298,7 @@ public class CoachTools {
                 .toList());
     }
 
-    public Map<String, Object> saveAthleteNote(
-            String note,
-            ToolContext context) {
-
-        UUID userId = userIdFrom(context);
-        String toStore = isCurrentUserEvidence(note, context) ? note.strip() : rephrasedFrom(note, context);
-        if (toStore == null) {
-            // Mai il testo: e' una nota dell'atleta, e nei log non ci va. Il motivo si', perche' una
-            // nota che non si salva senza lasciare traccia e' il difetto da cui viene questo metodo.
-            log.info("Athlete note not stored for user {}: not taken from the current message", userId);
-            return Map.of("stored", false, "reason", "not present in the current athlete message");
-        }
-
-        boolean stored = memory.keepChatNote(userId, toStore);
-        if (!stored) {
-            log.warn("Athlete note not stored for user {}: the memory store refused it", userId);
-        }
-        return Map.of("stored", stored);
-    }
-
-    /**
-     * Il messaggio dell'atleta, quando il modello lo ha riscritto invece di copiarlo.
-     *
-     * <p>Riportato con uno screenshot: <i>«Ricorda che oggi ho mal di gamba»</i>, e il coach ha
-     * risposto <i>«Non sono riuscito a salvare la nota»</i>. Il modello passa «Ho mal di gamba oggi»
-     * o «L'atleta ha mal di gamba oggi»: parole dell'atleta in un altro ordine, che il controllo
-     * letterale rifiutava. Il controllo esiste perché il modello non possa scrivere una nota che
-     * l'atleta non ha detto - un'istruzione nascosta in una vecchia risposta, un'invenzione - e quello
-     * resta vero: qui non si salva il testo del modello, si salva <b>il messaggio dell'atleta</b>, e
-     * solo quando almeno tre parole su cinque di quello che il modello voleva salvare stanno nel
-     * messaggio. Contano le parole di tre lettere o più: «di», «ho», «ha» ci sono in ogni frase.
-     *
-     * @return il messaggio corrente da salvare, o null quando il testo del modello non gli somiglia
-     */
-    private String rephrasedFrom(String note, ToolContext context) {
-        Object current = context == null ? null : context.getContext().get(USER_MESSAGE_KEY);
-        if (!(current instanceof String message) || message.isBlank()
-                || message.strip().length() > MemoryService.MAX_CONTENT_LENGTH) {
-            return null;
-        }
-        List<String> wanted = words(note);
-        if (wanted.isEmpty()) {
-            return null;
-        }
-        Set<String> said = Set.copyOf(words(message));
-        long found = wanted.stream().filter(said::contains).count();
-        return found * 5 >= wanted.size() * 3L ? message.strip() : null;
-    }
-
     /** Le parole di tre lettere o più, senza punteggiatura e senza maiuscole. */
-    private static List<String> words(String text) {
-        return java.util.Arrays.stream(normalizeEvidence(text).split(" "))
-                .filter(word -> word.length() >= 3)
-                .toList();
-    }
-
     public Map<String, Object> getWeeklyPlanContext(ToolContext context) {
         UUID userId = userIdFrom(context);
         DashboardSummary summary = dashboard.summaryFor(userId);
@@ -496,38 +440,6 @@ public class CoachTools {
     private List<String> collectorFrom(ToolContext context) {
         Object collector = context == null ? null : context.getContext().get(SECTIONS_KEY);
         return collector instanceof List<?> list ? (List<String>) list : null;
-    }
-
-    /**
-     * Verifies that a write-capable tool is grounded in what the athlete just said.
-     *
-     * <p>This is deliberately a literal check, not another model call. Whitespace and case are
-     * normalised; meaning is not guessed. Short facts such as "vegan" and "5 km" remain valid because
-     * the security boundary is their verbatim presence in the current message, not their length.
-     * Blank text is rejected so an empty substring can never count as evidence.
-     */
-    private boolean isCurrentUserEvidence(String evidence, ToolContext context) {
-        Object current = context == null ? null : context.getContext().get(USER_MESSAGE_KEY);
-        if (!(current instanceof String message)) {
-            return false;
-        }
-        String candidate = normalizeEvidence(evidence);
-        if (candidate.isBlank()) {
-            return false;
-        }
-        return normalizeEvidence(message).contains(candidate);
-    }
-
-    /**
-     * Il testo ridotto a parole: senza punteggiatura, senza virgolette, senza maiuscole.
-     *
-     * <p>La punteggiatura è quello che il modello aggiunge di suo - il punto finale, le virgolette
-     * intorno a una citazione - e bastava un punto per rifiutare una nota dell'atleta. Le parole
-     * restano quelle del messaggio, quindi il controllo dice ancora la stessa cosa.
-     */
-    private static String normalizeEvidence(String value) {
-        return value == null ? "" : value.toLowerCase(java.util.Locale.ROOT)
-                .replaceAll("[^\\p{L}\\p{N}]+", " ").strip();
     }
 
     /**

@@ -83,6 +83,16 @@ public final class WeekRearranger {
      * giorno dopo le ripetute e nessuna ripetuta, un allenatore sceglie il primo e lo dice.
      */
     static final double HARD_BACK_TO_BACK = 20.0;
+    /**
+     * Due corse in due giorni consecutivi, quando il registro dell'atleta dice che dopo gli fa male
+     * qualcosa ({@code TrainingAfterEffects}, abitudine {@code after.run.consecutive.sore.*}).
+     *
+     * <p>Un costo e non un divieto, e piu' basso di {@link #HARD_BACK_TO_BACK}: se la settimana non
+     * ha altra forma si fa, e il coach lo dice; ma fra due disposizioni che costano uguale per il
+     * resto vince quella che tiene le corse separate. E' il modo in cui «tenerne conto quando agisce»
+     * (Luca, 03/10) vale anche per l'azione che il modello non vede: la settimana la ricompone Java.
+     */
+    static final double RUN_BACK_TO_BACK_WHEN_IT_HURTS = 8.0;
 
     private WeekRearranger() {
     }
@@ -222,13 +232,21 @@ public final class WeekRearranger {
     /**
      * Come l'atleta organizza la settimana.
      *
-     * @param runAndGymApart corsa e palestra mai nello stesso giorno: detto, o imparato dallo storico
-     * @param preferApart    non detto e non imparato: stesso giorno sconsigliato, non vietato
-     * @param never          i giorni in cui non si allena mai
-     * @param oftenSkipped   i giorni che salta spesso (vedi {@code WeekHabits})
+     * @param runAndGymApart     corsa e palestra mai nello stesso giorno: detto, o imparato dallo storico
+     * @param preferApart        non detto e non imparato: stesso giorno sconsigliato, non vietato
+     * @param never              i giorni in cui non si allena mai
+     * @param oftenSkipped       i giorni che salta spesso (vedi {@code WeekHabits})
+     * @param runsNotBackToBack  il registro dice che dopo due corse di fila gli fa male qualcosa: le
+     *                           corse in giorni consecutivi costano ({@link #RUN_BACK_TO_BACK_WHEN_IT_HURTS})
      */
     public record Habits(boolean runAndGymApart, boolean preferApart, Set<DayOfWeek> never,
-            Set<DayOfWeek> oftenSkipped) {
+            Set<DayOfWeek> oftenSkipped, boolean runsNotBackToBack) {
+
+        /** Le abitudini di prima del 03/10, senza quelle imparate dai dati. */
+        public Habits(boolean runAndGymApart, boolean preferApart, Set<DayOfWeek> never,
+                Set<DayOfWeek> oftenSkipped) {
+            this(runAndGymApart, preferApart, never, oftenSkipped, false);
+        }
 
         public static Habits none() {
             return new Habits(false, true, EnumSet.noneOf(DayOfWeek.class),
@@ -481,6 +499,11 @@ public final class WeekRearranger {
                     if (today.stream().anyMatch(Session::isHard)
                             && next.stream().anyMatch(Session::isHard)) {
                         cost += HARD_BACK_TO_BACK;
+                    }
+                    if (habits.runsNotBackToBack()
+                            && today.stream().anyMatch(Session::isRun)
+                            && next.stream().anyMatch(Session::isRun)) {
+                        cost += RUN_BACK_TO_BACK_WHEN_IT_HURTS;
                     }
                     if (today.stream().anyMatch(Session::tiresTheLegs)
                             && next.stream().anyMatch(s -> s.weight() == Weight.HARD)) {

@@ -32,10 +32,7 @@ import app.hybrx.dto.AthleteEventView;
 import app.hybrx.dto.WeekAtAGlance;
 import app.hybrx.model.AthleteEvent;
 import app.hybrx.model.EventKind;
-import app.hybrx.repository.AthleteEventRepository;
-import app.hybrx.service.AthleteClock;
 import app.hybrx.service.AthleteEventService;
-import app.hybrx.service.DashboardService;
 import app.hybrx.service.MemoryService;
 import app.hybrx.service.PlannedSessionService;
 
@@ -739,46 +736,25 @@ class TheDatesTheyMarkedTest {
     }
 
     /**
-     * Segnare una data scrive anche una nota, con il giorno dentro.
+     * Segnare una gara non lascia piu' una nota (03/10).
      *
-     * <p><b>Riferito guardando le note:</b> <i>"la programmazione di una gara non ha creato una nota
-     * a riguardo, quindi il coach non ne tiene conto probabilmente. Qualsiasi evento programmato deve
-     * creare una nota."</i>
-     *
-     * <p>La prima metà dell'osservazione era sbagliata e la seconda giusta: il coach le date le
-     * riceve già, nel prompt di ogni scheda. Ma non si vedevano da nessuna parte, e una cosa che
-     * l'applicazione sa e non mostra è indistinguibile da una che non sa.
-     *
-     * <p><b>La data va scritta dentro, per esteso.</b> Una nota che dicesse "ha una gara fra quattro
-     * giorni" sarebbe vera un giorno solo e poi resterebbe lì a mentire — che è il difetto esatto da
-     * cui nasce tutta questa funzione.
+     * <p>Lo faceva dal 13/09, perche' l'atleta aveva cercato la gara fra le note e non l'aveva trovata.
+     * Ma la nota copiava una riga di {@code athlete_events} - «Ha in programma una gara il 03/05/2026»
+     * - e la regola di Luca la vieta: <i>«le note aperte non devono salvare dati che sono presenti
+     * nelle tabelle»</i>. Il coach le date le legge da {@code MarkedDates}, la pagina «Gare, eventi e
+     * obiettivi» le mostra, e il servizio non conosce piu' la memoria.
      */
     @Test
-    @DisplayName("segnare una gara lascia una nota, datata")
-    void markingARaceLeavesANote() {
-        AthleteEventRepository rows = org.mockito.Mockito.mock(AthleteEventRepository.class);
-        MemoryService memory = org.mockito.Mockito.mock(MemoryService.class);
-        AthleteClock clock = org.mockito.Mockito.mock(AthleteClock.class);
-        DashboardService dashboard = org.mockito.Mockito.mock(DashboardService.class);
-        UUID athlete = UUID.randomUUID();
-
-        new AthleteEventService(rows, clock, dashboard, memory)
-                .add(athlete, LocalDate.of(2026, 9, 17), EventKind.RACE,
-                        "gara da 10km di corsa", null, app.hybrx.model.SportType.RUNNING);
-
-        org.mockito.ArgumentCaptor<String> written =
-                org.mockito.ArgumentCaptor.forClass(String.class);
-        org.mockito.Mockito.verify(memory).rememberAfterCommit(
-                org.mockito.ArgumentMatchers.eq(athlete), written.capture(),
-                org.mockito.ArgumentMatchers.eq(app.hybrx.model.MemorySource.SELF_REPORT));
-
-        assertThat(written.getValue())
-                .as("con il giorno scritto per esteso, così invecchia dicendo la verità invece di"
-                        + " restare lì a mentire il giorno dopo")
-                .contains("17/09/2026")
-                .contains("gara da 10km di corsa")
-                .as("e detta come una cosa dell'atleta, non come una riga di database")
-                .contains("gara");
+    @DisplayName("segnare una gara non lascia una nota: la data e' gia' nella sua tabella")
+    void markingARaceLeavesNoNote() throws IOException {
+        String service = Files.readString(
+                Path.of("src/main/java/app/hybrx/service/AthleteEventService.java"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "")
+                .replaceAll("(?m)//.*$", "");
+        assertThat(service)
+                .doesNotContain("MemoryService")
+                .doesNotContain("rememberAfterCommit")
+                .doesNotContain("Ha in programma");
     }
 
     /**

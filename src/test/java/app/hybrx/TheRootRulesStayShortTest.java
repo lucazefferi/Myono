@@ -92,6 +92,8 @@ class TheRootRulesStayShortTest {
                 continue;
             }
             String text = read(skill);
+            // Fine riga normalizzati: su un checkout Windows con autocrlf il file e' CRLF (03/10).
+            text = text.replace("\r\n", "\n");
             if (!text.startsWith("---\n") || !text.contains("\nname: " + name + "\n")
                     || !Pattern.compile("\\ndescription: \\S.{40,}\\n").matcher(text).find()) {
                 wrong.add(name + ": in cima servono name (uguale alla cartella) e una description");

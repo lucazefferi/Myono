@@ -64,7 +64,28 @@ public class TrainingHistoryRepository {
      * while this javadoc said "one small index scan a row over a page of twenty" (scan, giro 3,
      * S-166). Measured the same rows, in 1.5 ms. Package-private so an IT can read its plan.
      */
-    static final String PAGE_SQL = """
+    static final String PAGE_SQL = historySql(false);
+
+    /**
+     * The same rows from an instant on, newest first, with a ceiling instead of a page.
+     *
+     * <p>Four prompt blocks used to read "the last 7 days", "the last 14 days" and "the last 4
+     * weeks" by taking the first page - ten rows - and filtering it by date. For an athlete who trains
+     * six times a week, "four weeks of habits" came out of ten days, and the proposed week stepped the
+     * load up without knowing it (03/10). A window of days is a predicate on the date, in the
+     * database; the limit here is a guard against a runaway importer, not the window.
+     */
+    static final String SINCE_SQL = historySql(true);
+
+    /**
+     * One text for both statements, so the two branches of the union cannot drift apart: the
+     * {@code since} variant adds the date predicate to each branch and drops the offset.
+     */
+    private static String historySql(boolean since) {
+        String gymSince = since ? "\n                       AND s.started_at >= ?" : "";
+        String activitySince = since ? "\n                       AND a.start_time >= ?" : "";
+        String paging = since ? "LIMIT ?" : "LIMIT ? OFFSET ?";
+        return """
             WITH page AS (
                 SELECT kind, id, started_at, label, sport, distance_km, duration_min, pace_s_km,
                        in_progress
@@ -84,7 +105,7 @@ public class TrainingHistoryRepository {
                            NULL::numeric AS pace_s_km,
                            (s.finished_at IS NULL) AS in_progress
                       FROM workout_sessions s
-                     WHERE s.user_id = ?
+                     WHERE s.user_id = ?%3$s
 
                     UNION ALL
 
@@ -99,10 +120,10 @@ public class TrainingHistoryRepository {
                            false AS in_progress
                       FROM activities a
                      WHERE a.user_id = ?
-                       AND NOT EXISTS (%2$s)
+                       AND NOT EXISTS (%2$s)%4$s
                 ) history
                 ORDER BY started_at DESC, id DESC
-                LIMIT ? OFFSET ?
+                %5$s
             )
             SELECT p.kind, p.id, p.started_at, p.label, p.sport, p.distance_km, p.duration_min,
                    p.pace_s_km,
@@ -117,7 +138,9 @@ public class TrainingHistoryRepository {
                      WHERE p.kind = 'GYM' AND n.session_id = p.id
               ) sets ON true
              ORDER BY p.started_at DESC, p.id DESC
-            """.formatted(app.hybrx.model.ActivityTime.sql("a"), HAS_A_SESSION_BEHIND_IT);
+            """.formatted(app.hybrx.model.ActivityTime.sql("a"), HAS_A_SESSION_BEHIND_IT,
+                gymSince, activitySince, paging);
+    }
 
     private static final String COUNT = """
             SELECT (SELECT count(*) FROM workout_sessions WHERE user_id = ?)
@@ -133,6 +156,12 @@ public class TrainingHistoryRepository {
 
     public List<HistoryRow> findPage(UUID userId, int limit, int offset) {
         return jdbc.query(PAGE_SQL, TrainingHistoryRepository::toRow, userId, userId, limit, offset);
+    }
+
+    /** Every workout from {@code from} on, newest first, at most {@code limit}: see {@link #SINCE_SQL}. */
+    public List<HistoryRow> findSince(UUID userId, java.time.Instant from, int limit) {
+        java.sql.Timestamp since = java.sql.Timestamp.from(from);
+        return jdbc.query(SINCE_SQL, TrainingHistoryRepository::toRow, userId, since, userId, since, limit);
     }
 
     public long count(UUID userId) {

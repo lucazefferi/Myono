@@ -36,7 +36,16 @@ import app.hybrx.model.SportType;
 public record PlannedSessionView(
         UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
         BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
-        String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind) {
+        String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind,
+        String skipNote) {
+
+    /** Una seduta senza le parole del salto: la forma di prima di V129, che ogni prova gia' costruisce. */
+    public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+            BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
+            String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind) {
+        this(id, sport, plannedOn, plannedAt, distanceKm, durationMin, planId, planName, note, status, actualKm,
+                actualMin, kind, null);
+    }
 
     /** Una seduta di cui non si sa il tipo: scritta a mano, o proposta e non ancora sul calendario. */
     public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
@@ -59,7 +68,8 @@ public record PlannedSessionView(
         return new PlannedSessionView(
                 session.getId(), session.getSport(), session.getPlannedOn(), session.getPlannedAt(),
                 session.getDistanceKm(), session.getDurationMin(), session.getPlanId(), planName,
-                session.getNote(), session.getStatus(), actualKm, actualMin, session.getSessionKind());
+                session.getNote(), session.getStatus(), actualKm, actualMin, session.getSessionKind(),
+                session.getSkipNote());
     }
 
     /** The message-key suffix for the discipline, so no template spells a sport of its own. */

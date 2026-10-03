@@ -91,7 +91,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(WED);
         WeekRearrangementService rearrangements = new WeekRearrangementService(repository, users,
-                clock, mock(PlannedSessionService.class), mock(HeavyLegs.class));
+                clock, mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class));
 
         ChatRepository conversations = mock(ChatRepository.class);
         conversation = new ChatConversation(CONVERSATION, ATHLETE, "oggi non riesco");
@@ -109,7 +109,8 @@ class TheWeekIsRearrangedAsAWholeTest {
                 mock(ObjectProvider.class), mock(DietPlanStore.class), mock(PlannedSessionService.class),
                 mock(TrainingPlanService.class), mock(ObjectProvider.class), mock(ObjectProvider.class),
                 new ObjectMapper(), language, messages, clock, mock(AthleteEventService.class),
-                rearrangements, new CoachTopicPolicy(), mock(HistoryAndRecordsService.class));
+                rearrangements, new CoachTopicPolicy(), mock(HistoryAndRecordsService.class),
+                mock(MemoryService.class));
     }
 
     private static ToolContext context(String message) {

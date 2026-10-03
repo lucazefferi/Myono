@@ -93,7 +93,7 @@ class EveryCoachKnowsTheInjuriesTest {
         when(clock.today(athlete)).thenReturn(TODAY);
 
         GymCoachService coach = new GymCoachService(oneShot, new GymCoachPrompt(), users,
-                new OpenInjuries(history), clock, new AthleteNotes(mock(MemoryService.class)));
+                new OpenInjuries(history), clock, new AthleteNotes(mock(MemoryService.class)), mock(app.hybrx.repository.WorkoutSessionRepository.class));
         coach.exerciseFeedback(athlete, "EXERCISE: Affondi in camminata, 3x12");
 
         ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);
@@ -112,6 +112,7 @@ class EveryCoachKnowsTheInjuriesTest {
                 Path.of("src/main/java/app/hybrx/service/" + coach + ".java"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "")
                 .replaceAll("(?m)//.*$", "");
-        assertThat(source).as(coach).containsPattern("injuries\\.appendTo\\(\\w+, userId, ");
+        // Chi scrive un piano o una scheda legge gli infortuni dentro al ritratto completo (03/10).
+        assertThat(source).as(coach).containsPattern("injuries\\.appendTo\\(\\w+, userId, |portrait\\.appendTo\\(");
     }
 }

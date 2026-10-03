@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 import app.hybrx.dto.AthleteEventView;
 import app.hybrx.model.AthleteEvent;
 import app.hybrx.model.EventKind;
-import app.hybrx.model.MemorySource;
 import app.hybrx.model.SportType;
 import app.hybrx.repository.AthleteEventRepository;
 
@@ -35,8 +34,14 @@ import app.hybrx.repository.AthleteEventRepository;
 @Service
 public class AthleteEventService {
 
-    /** Quanto indietro guardare: un evento di due mesi fa non decide più l'allenamento di oggi. */
-    private static final int DAYS_BEHIND = 60;
+    /**
+     * Quanto indietro guardare: sei mesi, come tutto il riassunto lungo ({@link LongMemory}).
+     *
+     * <p>Erano 60 giorni, poi 30 per qualche ora il 03/10 (lotto D del piano), poi Luca ha deciso
+     * «riassunto a più o meno 180 giorni»: le gare fatte sono poche righe, già contate in giorni, e
+     * sono quello che il coach deve avere davanti quando parla della prossima.
+     */
+    private static final int DAYS_BEHIND = LongMemory.DAYS;
 
     /**
      * Quanto avanti: oltre, una gara è un progetto, non qualcosa che cambia questa settimana.
@@ -45,19 +50,17 @@ public class AthleteEventService {
      * data in chat: due numeri per la stessa finestra sono due numeri che un giorno divergono, e il
      * giorno in cui divergono il coach propone una gara che la home non mostrerebbe.
      */
-    static final int DAYS_AHEAD = 180;
+    static final int DAYS_AHEAD = LongMemory.DAYS;
 
     private final AthleteEventRepository events;
     private final AthleteClock clock;
     private final DashboardService dashboard;
-    private final MemoryService memory;
 
     public AthleteEventService(AthleteEventRepository events, AthleteClock clock,
-            DashboardService dashboard, MemoryService memory) {
+            DashboardService dashboard) {
         this.events = events;
         this.clock = clock;
         this.dashboard = dashboard;
-        this.memory = memory;
     }
 
     /**
@@ -174,7 +177,6 @@ public class AthleteEventService {
         AthleteEvent event = new AthleteEvent(userId, when, kind, name, extra, sport);
         event.planTiming(startsAt, minutesWithin(expectedMinutes));
         events.save(event);
-        remember(userId, when, kind, name, extra);
         // La stessa invalidazione delle sedute: la lettura del coach cambia, quindi va rifatta.
         dashboard.invalidate(userId);
         return java.util.Optional.of(event.getId());
@@ -248,51 +250,11 @@ public class AthleteEventService {
                 : add(userId, when, kind, wanted, note, sport, startsAt, expectedMinutes);
     }
 
-    /**
-     * La data segnata diventa anche una nota dell'atleta.
-     *
-     * <p><b>Riferito guardando le note:</b> <i>"la programmazione di una gara non ha creato una nota
-     * a riguardo, quindi il coach non ne tiene conto probabilmente. Qualsiasi evento programmato deve
-     * creare una nota."</i>
-     *
-     * <p>La prima meta' dell'osservazione era sbagliata e la seconda giusta. Il coach <em>ne tiene
-     * conto</em>: {@code appendTheDatesTheyMarked} mette le date nel prompt di ogni scheda, gia'
-     * contate in giorni. Ma non si vedeva da nessuna parte, e una cosa che l'applicazione sa e non
-     * mostra e' indistinguibile da una che non sa - l'atleta ha guardato dove si guarda, l'elenco
-     * delle note, e non c'era. Questo e' un difetto anche quando il dato c'e'.
-     *
-     * <p>E la nota non e' solo una ricevuta: entra nella memoria semantica, quindi il coach la ritrova
-     * anche cercando - <i>"cosa mi ha detto sulle gare"</i> - dove il blocco del prompt arriva solo
-     * finche' la data sta nella finestra dei sei mesi.
-     *
-     * <p><b>Con la data scritta dentro, per esteso.</b> E' la stessa regola da cui nasce tutta questa
-     * funzione: una nota che dicesse <i>"ha una gara fra quattro giorni"</i> sarebbe vera un giorno
-     * solo e poi resterebbe li' a mentire, che e' esattamente il difetto di partenza. Scritta con il
-     * giorno, invecchia dicendo la verita'.
-     *
-     * <p>Con il controllo dei doppioni, lo stesso di {@code rememberIfNew}, dietro
-     * {@code rememberAfterCommit}: chi segna la stessa gara due volte - o la toglie e la rimette -
-     * non si ritrova due note identiche. E con il tetto delle note da un modulo, che sta dietro la
-     * stessa porta: una data corretta in un ciclo si ferma lì (scan S-097).
-     */
-    private void remember(UUID userId, LocalDate when, EventKind kind, String title, String note) {
-        String what = switch (kind) {
-            case RACE -> "Ha in programma una gara";
-            case TEST -> "Ha in programma un test";
-            case RETURN -> "Ha in programma il rientro all'attivita'";
-            case SURGERY -> "Ha in programma un intervento";
-            case OTHER -> "Ha segnato una data";
-        };
-        String line = what + " il " + when.format(DAY) + ": " + title
-                + (note == null ? "" : " (" + note + ")");
-        // Dopo il commit e su un altro thread: dentro questa transazione la chiamata di embedding
-        // teneva una connessione del pool, e un errore dell'inserimento faceva saltare la gara (S-038).
-        memory.rememberAfterCommit(userId, line, MemorySource.SELF_REPORT);
-    }
-
-    /** "17/09/2026", come la pagina scrive le date segnate. */
-    private static final java.time.format.DateTimeFormatter DAY =
-            java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    // Fino al 03/10 segnare una data scriveva anche una nota, «Ha in programma una gara il
+    // 03/05/2026: Milano», per farla vedere fra le note (DECISIONI 2026-09-13 (12)). Era la copia di
+    // una riga di questa tabella, e la regola nuova le vieta: la data sta qui, il coach la legge da
+    // qui (MarkedDates), la pagina «Gare, eventi e obiettivi» la mostra (lotto B3 di
+    // docs/lavoro/CONTESTO-E-ABITUDINI.md).
 
     /**
      * Com'è finita una correzione. Tre esiti e non un {@code boolean}: una gara tolta in un'altra scheda
@@ -320,8 +282,7 @@ public class AthleteEventService {
             String extra = note == null || note.isBlank() ? null : trimmed(note, TextLimits.EVENT_NOTE);
             event.correct(when, kind, name, extra, sport);
             event.planTiming(startsAt, minutesWithin(expectedMinutes));
-            remember(userId, when, kind, name, extra);
-            dashboard.invalidate(userId);
+                dashboard.invalidate(userId);
             return Change.CHANGED;
         }).orElse(Change.NOT_FOUND);
     }
