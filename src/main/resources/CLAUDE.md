@@ -28,8 +28,8 @@ dell'applicazione non ha.
 rotazione): **toccata un'icona si stringe lei sola, del 20%** (`is-tapped-icon`, `tap-beat`; anche un comando tutto icona); **una
 scritta - il comando - del 10%** (`is-tapped`, `tap-beat-soft`), sulla proprieta' `scale`, mai `transform`: il chevron delle pieghe ha
 gia' il suo. La carta o la tessera che contiene il comando sta ferma. Le voci del menu laterale e il suo pannello non si muovono mai
-(`NEVER_MOVES`). Le classi le mette `app.js` al `pointerdown`. Dove il telefono lo sa fare c'e' una vibrazione (Capacitor solo se `isPluginAvailable`,
-`navigator.vibrate` su Android, su iOS il tick di un `<input switch>`, non verificato senza un telefono). Un ascolto solo sul
+(`NEVER_MOVES`). Le classi le mette `app.js` al `pointerdown`. Dove il telefono lo sa fare c'e' una vibrazione (`navigator.vibrate` su Android,
+su iOS il tick di un `<input switch>`, non verificato senza un telefono; non il plugin di Capacitor, che l'app nativa non porta). Un ascolto solo sul
 documento, mai un gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno gia'. Con «riduci movimento»
 niente. Un comando nuovo e' coperto se e' un `button`, un `.btn`, un `summary`, uno dei segni o una riga che apre
 (`a.record-open`). `EveryTapIsFeltTest`.

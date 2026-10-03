@@ -267,7 +267,6 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("training counts from the start of the day of eating, the same boundary as the meals")
     void trainingCountsFromTheDayOfEating() {
-        when(clock.startOfToday(any(AthleteProfile.class))).thenReturn(Instant.parse("2026-08-01T22:00:00Z"));
         given();
 
         service.today(ATHLETE, PROFILE, false);

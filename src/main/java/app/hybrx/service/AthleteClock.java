@@ -274,22 +274,11 @@ public class AthleteClock {
     }
 
     /**
-     * The instant their day began: local midnight, as a point on the timeline.
+     * The instant the athlete's day began: local midnight, as a point on the timeline.
      *
-     * <p>What a query comparing against {@code start_time} needs. Computed through the zone rather
-     * than by subtracting a fixed offset, so it stays right across a daylight-saving change — the
-     * one night a year when a hand-rolled "midnight minus two hours" is silently an hour out.
-     */
-    public Instant startOfToday(AthleteProfile profile) {
-        ZoneId zone = zoneOf(profile);
-        return LocalDate.now(zone).atStartOfDay(zone).toInstant();
-    }
-
-    /**
-     * The same instant for an athlete whose profile the caller does not already hold.
-     *
-     * <p>For {@link AiBudgetGuard}, which needs the athlete's midnight to know when their daily
-     * allowance resets and has no reason to read a whole profile for it.
+     * <p>Computed through the zone rather than by subtracting a fixed offset, so it stays right across a
+     * daylight-saving change — the one night a year when a hand-rolled "midnight minus two hours" is
+     * silently an hour out. What {@link #allowanceWindowStart} answers for an athlete it cannot find.
      */
     public Instant startOfToday(UUID userId) {
         ZoneId zone = zoneOf(userId);

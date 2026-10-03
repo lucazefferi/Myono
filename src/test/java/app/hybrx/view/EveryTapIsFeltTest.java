@@ -19,8 +19,8 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Non si puo' provare qui che il telefono vibri, ne' che il battito «si veda»: si provano le cose che, tolte, spengono
  * la regola senza rompere niente - la classe che nessuno mette, il battito scritto su {@code transform} (raddrizzerebbe il
- * chevron delle pieghe), l'animazione con «riduci movimento», la barra in basso o il menu che battono, il plugin di
- * Capacitor che si prende il tocco senza farlo vibrare, la rotazione che ricompare.
+ * chevron delle pieghe), l'animazione con «riduci movimento», la barra in basso o il menu che battono, la rotazione che
+ * ricompare.
  */
 class EveryTapIsFeltTest {
 
@@ -86,9 +86,8 @@ class EveryTapIsFeltTest {
         assertThat(js).as("mai un riquadro: ne' la carta ne' la tessera che contiene il comando")
                 .doesNotContain("boxAround").doesNotContain("is-tapped-box").doesNotContain("MAX_BOX_HEIGHT")
                 .doesNotContain("NOT_A_BOX");
-        assertThat(js).as("in ordine: Capacitor (solo se c'e' davvero), Android, iPhone")
-                .contains("cap.isPluginAvailable('Haptics')").contains("navigator.vibrate(8)").contains("iosTick()")
-                .contains("done.catch(iosTick)");
+        assertThat(js).as("in ordine: Android, iPhone (il plugin di Capacitor l'app nativa non lo porta)")
+                .contains("navigator.vibrate(8)").contains("iosTick()");
         assertThat(js).as("l'interruttore del tick: un'etichetta nascosta con dentro `switch`, nella testata")
                 .contains("input.setAttribute('switch', '')").contains("tickLabel.hidden = true")
                 .contains("document.head.appendChild(tickLabel)").contains("tickLabel.click()");

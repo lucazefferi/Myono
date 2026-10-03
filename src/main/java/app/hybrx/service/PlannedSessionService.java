@@ -1109,11 +1109,6 @@ public class PlannedSessionService {
             this(day, sessions, List.of(), List.of(), List.of());
         }
 
-        public AgendaDay(LocalDate day, List<PlannedSessionView> sessions,
-                List<WeekAtAGlance.Sport> recorded) {
-            this(day, sessions, List.of(), recorded, List.of());
-        }
-
         /** Se su questo giorno c'è un allenamento registrato da poter aprire o cancellare. */
         public boolean hasActivities() {
             return !activities.isEmpty();

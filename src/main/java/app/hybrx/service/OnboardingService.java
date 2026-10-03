@@ -404,11 +404,6 @@ public class OnboardingService {
     public record StepState(OnboardingStep step, boolean satisfied, boolean current, boolean essentialsDone,
             boolean skipped) {
 
-        /** A step whose essentials are its answer, and that nobody walked past: what a test can say in a line. */
-        public StepState(OnboardingStep step, boolean satisfied, boolean current) {
-            this(step, satisfied, current, satisfied, false);
-        }
-
         /**
          * A step as the walk to {@code current} sees it: «skipped» is before this screen and without an answer,
          * derived like every step - nothing in the database (taglio 10, the four-state bars of mocks 42 and 43).

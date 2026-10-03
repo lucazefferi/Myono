@@ -40,6 +40,10 @@ import org.junit.jupiter.api.Test;
  * {@code plan.*} keys lived behind one {@code 'plan.'} that is the middle of another key - {@code
  * (againstPlan ? 'plan.' : '')} in the readiness card. It is the absence check that fails open, in
  * its usual form (scan S-139).
+ *
+ * <p><b>And a prefix joined to a choice of written words is only those words.</b> {@code 'field.' + ${... ?
+ * 'waist' : (... ? 'neck' : 'hip')}} on the profile kept every {@code field.*} alive, and two of them,
+ * {@code field.bmi} and {@code field.measurements}, had been on no screen for a long time (giro 10, S-265).
  */
 class UnusedMessageKeyTest {
 
@@ -54,6 +58,7 @@ class UnusedMessageKeyTest {
         String sources = readAll();
         Set<String> heads = joined(sources, JOINED_AFTER);
         Set<String> tails = joined(sources, JOINED_BEFORE);
+        Set<String> chosen = chosen(sources, heads);
         List<String> orphans = new ArrayList<>();
 
         for (String line : Files.readAllLines(BUNDLE, StandardCharsets.UTF_8)) {
@@ -62,7 +67,7 @@ class UnusedMessageKeyTest {
                 continue;
             }
             String key = line.substring(0, equals);
-            if (!named(key, sources, heads, tails)) {
+            if (!chosen.contains(key) && !named(key, sources, heads, tails)) {
                 orphans.add(key);
             }
         }
@@ -128,6 +133,38 @@ class UnusedMessageKeyTest {
 
     /** A literal with a {@code +} before it: the end of a key whose head is decided at runtime. */
     private static final Pattern JOINED_BEFORE = Pattern.compile("\\+\\s*['\"]([\\w.]+)['\"]");
+
+    /** A literal joined to a Thymeleaf choice between written words: {@code 'field.' + ${c ? 'waist' : 'hip'}}. */
+    private static final Pattern JOINED_TO_A_CHOICE =
+            Pattern.compile("['\"]([\\w.]+)['\"]\\s*\\+\\s*\\$\\{([^}]*\\?[^}]*)\\}");
+
+    /**
+     * The keys a prefix joined to a choice can make, and nothing else under it: the prefix leaves {@code heads}
+     * when every join of it is a choice.
+     */
+    private static Set<String> chosen(String sources, Set<String> heads) {
+        Set<String> keys = new HashSet<>();
+        java.util.Map<String, Integer> choices = new java.util.HashMap<>();
+        Matcher choice = JOINED_TO_A_CHOICE.matcher(sources);
+        while (choice.find()) {
+            choices.merge(choice.group(1), 1, Integer::sum);
+            Matcher word = Pattern.compile("[?:]\\s*\\(?\\s*'(\\w+)'").matcher(choice.group(2));
+            while (word.find()) {
+                keys.add(choice.group(1) + word.group(1));
+            }
+        }
+        choices.forEach((prefix, count) -> {
+            Matcher any = Pattern.compile("['\"]" + Pattern.quote(prefix) + "['\"]\\s*\\+").matcher(sources);
+            int joins = 0;
+            while (any.find()) {
+                joins++;
+            }
+            if (joins == count) {
+                heads.remove(prefix);
+            }
+        });
+        return keys;
+    }
 
     /** Every literal the sources join to something, collected once rather than searched per key. */
     private static Set<String> joined(String sources, Pattern shape) {

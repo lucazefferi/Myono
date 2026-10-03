@@ -5985,10 +5985,10 @@ window.hybrxPagina = (function () {
  *    (Luca, 29/09: «togliere dai box, lasciale solo su icone singole e scritte»): ne' la carta ne' la tessera che li
  *    contiene. Non battono la barra in basso come riquadro, e niente di quello che sta nel menu laterale (`NEVER_MOVES`).
  *    La vibrazione c'e' anche li'.
- *  - LA VIBRAZIONE, in ordine: il plugin Haptics di Capacitor, SOLO se l'app nativa lo porta davvero
- *    (`isPluginAvailable`); `navigator.vibrate` (Android); e su iPhone, dove quella API non esiste, il tick di un
- *    `<input type="checkbox" switch>` (iOS 17.4+) come fa la libreria ios-haptics. Se il plugin fallisce si passa al
- *    tick. Va sul `click` e non sul `pointerdown`: uno script puo' far scattare l'interruttore solo dentro a un gesto
+ *  - LA VIBRAZIONE, in ordine: `navigator.vibrate` (Android); e su iPhone, dove quella API non esiste, il tick di un
+ *    `<input type="checkbox" switch>` (iOS 17.4+) come fa la libreria ios-haptics. Il plugin Haptics di Capacitor non
+ *    c'e': l'app nativa non lo include (`mobile/scripts/configure.mjs`), e il suo ramo e' uscito il 03/10. Va sul
+ *    `click` e non sul `pointerdown`: uno script puo' far scattare l'interruttore solo dentro a un gesto
  *    dell'utente.
  *  - COSA E' UN COMANDO: i bottoni, i comandi a forma di bottone, i segni (+, x, condividi), le frecce, le pieghe
  *    (`summary`) e i fogli, le righe che aprono qualcosa; non i campi.
@@ -6090,13 +6090,7 @@ window.hybrxPagina = (function () {
   }
 
   function tick() {
-    var cap = window.Capacitor;
-    if (cap && cap.isPluginAvailable && cap.isPluginAvailable('Haptics') && cap.Plugins && cap.Plugins.Haptics) {
-      var done = cap.Plugins.Haptics.impact({ style: 'LIGHT' });
-      if (done && done.catch) {
-        done.catch(iosTick);
-      }
-    } else if (navigator.vibrate) {
+    if (navigator.vibrate) {
       navigator.vibrate(8);
     } else if (window.matchMedia('(pointer: coarse)').matches && /AppleWebKit/.test(navigator.userAgent)) {
       iosTick();

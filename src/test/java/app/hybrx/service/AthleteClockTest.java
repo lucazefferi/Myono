@@ -95,12 +95,13 @@ class AthleteClockTest {
     /**
      * Local midnight as a point on the timeline, which is what the expenditure query compares
      * against. Rome is two hours ahead of UTC in July, so the day begins at 22:00 UTC the evening
-     * before — the two hours in which the old UTC boundary still showed yesterday's numbers.
+     * before — the two hours in which the old UTC boundary still showed yesterday's numbers. (On the
+     * overload that takes the athlete's id since 03/10: the one that took a profile had no caller.)
      */
     @Test
     @DisplayName("the day begins at local midnight, not at UTC's")
     void startsTheDayAtLocalMidnight() {
-        Instant startsAt = clock.startOfToday(profileIn("Europe/Rome"));
+        Instant startsAt = clock.startOfToday(athlete);
 
         ZonedDateTime inRome = startsAt.atZone(ZoneId.of("Europe/Rome"));
         assertThat(inRome.getHour()).isZero();
@@ -122,7 +123,7 @@ class AthleteClockTest {
     void handlesDaylightSaving() {
         for (String zoneId : new String[] {"Europe/Rome", "Australia/Sydney", "America/Santiago"}) {
             ZoneId zone = ZoneId.of(zoneId);
-            ZonedDateTime start = clock.startOfToday(profileIn(zoneId)).atZone(zone);
+            ZonedDateTime start = new AthleteClock(users, zoneId).startOfToday(athlete).atZone(zone);
 
             // The first moment of the athlete's day, stated as what that means rather than as
             // "the hour is zero". On the day a zone springs forward there is no midnight at all -

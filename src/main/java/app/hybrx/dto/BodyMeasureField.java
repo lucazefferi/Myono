@@ -45,16 +45,6 @@ public final class BodyMeasureField {
         return parse(typed, CIRCUMFERENCE_SHAPE);
     }
 
-    /** Qualcosa è stato scritto, e non è un'altezza che questo server legge. Il vuoto non lo è. */
-    public static boolean unreadableHeight(String typed) {
-        return written(typed) && height(typed) == null;
-    }
-
-    /** Qualcosa è stato scritto, e non è una circonferenza che questo server legge. */
-    public static boolean unreadableCircumference(String typed) {
-        return written(typed) && circumference(typed) == null;
-    }
-
     /** Il numero come lo si legge, per il {@code value} del campo: «168,5» e non «168.50». */
     public static String forInput(BigDecimal value, Locale locale) {
         return value == null ? null : SetDescription.kg(value, locale == null ? Locale.ITALIAN : locale);

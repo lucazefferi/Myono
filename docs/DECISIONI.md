@@ -26371,3 +26371,26 @@ aveva come sola regola il suo `[hidden]`, è fra i nomi senza regola per scelta 
 con il perché: lo script lo trova da `data-manual-for`.
 
 *Non fatto, e perché*: `.lp-legal__todo` resta (S-139: è tenuta apposta, `PrivacyNoticeTest` la chiede).
+
+**Il Java senza chiamanti (S-263, S-264, S-265).** Tolti `BodyMeasureField.unreadableHeight` e
+`unreadableCircumference`, il costruttore a tre argomenti di `OnboardingService.StepState` (il suo javadoc diceva
+«quello che una prova può dire in una riga», e nessuna prova lo chiamava), `AgendaDay(day, sessions, recorded)`,
+`AthleteClock.startOfToday(AthleteProfile)` e l'attributo `plannedLastPage` dell'agenda, che nessun template ha mai
+letto. **Due garanzie erano appoggiate al morto, e sono spostate**: le due prove dell'ora legale di
+`AthleteClockTest` (la mezzanotte dell'atleta, anche a Santiago la domenica in cui la mezzanotte non c'è) ora
+chiedono `startOfToday(UUID)`, quello vivo, e il suo javadoc ha preso il perché del calcolo attraverso il fuso;
+«il pager sa quante sono le pagine» di `TheAgendaListIsPagedTest` chiedeva `plannedLastPage`, e ora chiede che
+l'ultima pagina non abbia la freccia avanti. Gli stub di `startOfToday(AthleteProfile)` in `TestClocks` e in
+`DailyEnergyServiceTest` sono usciti: nessuna prova cambia esito, e quella dell'inizio della giornata alimentare
+resta rossa se il servizio tornasse alla mezzanotte (il finto risponde null).
+
+Il ramo del plugin Haptics di `app.js` non poteva scattare: l'app nativa porta `@capacitor/app`, `@capacitor/browser`
+e `@hybrx/health` e nient'altro (`mobile/scripts/configure.mjs`). La vibrazione resta `navigator.vibrate` su Android e
+il tick dell'interruttore su iPhone; se un giorno il plugin entra nell'app, il ramo torna con lui. La pagina di prova
+della vibrazione (`haptic-test.html`, S-266) non è toccata: è una decisione di Luca.
+
+**La prova delle chiavi era generosa sui prefissi, ed è più stretta.** `UnusedMessageKeyTest` tiene viva ogni chiave
+sotto un prefisso unito con `+`, e il profilo scrive `'field.' + ${... ? 'waist' : (... ? 'neck' : 'hip')}`: così
+`field.bmi` e `field.measurements`, su nessuna pagina da tempo, restavano. Ora un prefisso unito a una scelta fra
+parole scritte vale solo per quelle parole; vista rossa con le due chiavi ancora nei pacchetti, verde dopo averle tolte
+da tutti e due.
