@@ -239,6 +239,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-01 (4) — «Questa settimana» conta il calendario, da qualunque sezione arrivi
 - 2026-10-02 (4) — Le letture della settimana: il cerchio della seduta fatta, la frase dalla causa vera, quello fuori calendario in più
 - 2026-10-03 (24) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
+- 2026-10-03 (32) — «Nuovo piano»: uno scopo da un menu, quattro scopi, il calendario, e il nome del piano che non è quello della gara
 
 ### Nutrizione, peso, check-up e salute
 
@@ -27621,3 +27622,36 @@ sono a posto):
 - una riga della configurazione letta mentre non c'è uno slot libero per il modello (otto per atleta,
   il tetto globale) si perde con una riga di log, e la schermata la conta fra quelle lette: la lettura è
   su un altro thread e non torna indietro. Da vedere con un carico vero.
+
+## 2026-10-03 (32) — «Nuovo piano»: uno scopo da un menu, quattro scopi, il calendario, e il nome del piano che non è quello della gara
+
+**Cosa non andava.** Luca, guardando il modulo del giorno stesso (24): *«per cosa è, anche più di uno, deve aprire un
+menu a tendina dove poter selezionare una sola opzione [...] migliorare in una disciplina e migliorare in uno sport sono
+la stessa cosa, lasciare solo migliorare in uno sport. Dopodiché deve rimanere gara, rientro da un infortunio, rientro a
+un'attività e basta»*; *«quando seleziono il giorno della gara [...] devo aprire il calendario»*; la spiegazione della
+settimana più alta *«mettila sopra al box di inserimento»*; e *«sotto la richiesta del nome della gara metti la
+richiesta del nome del piano, [...] il nome che prenderà il piano di allenamento e sarà indipendente dal nome della
+gara»*.
+
+**Cosa fa adesso.**
+- **Uno scopo, da un menu a tendina, fra quattro**: Gara, Rientro da un infortunio, Rientro a un'attività, Migliorare in
+  uno sport. «Allenamento generico» e «Migliorare in una disciplina» non ci sono più. Il server ne vuole uno e uno solo
+  (`PlanBookService.create`): due valori arrivano solo da una richiesta scritta a mano.
+- **«Migliorare in uno sport» è una domanda sola**: una disciplina di Hybrx dal menu, o «Un altro sport» con il nome
+  scritto. La disciplina sta nella sua colonna, il nome scritto solo quando la disciplina non c'è (`MacroCycle.describe`).
+- **V130 riscrive le righe delle poche ore fra V128 e questa**: `IMPROVE_DISCIPLINE` diventa `IMPROVE_SPORT`;
+  `GENERAL` si toglie, e un piano che aveva solo quello diventa `ACTIVITY_RETURN`, il più vicino dei quattro. Il
+  `CHECK` accetta i quattro nomi. La colonna resta un elenco: un piano fuso in un altro porta gli scopi di tutti e due.
+- **Il giorno della gara e «Fino al» sono il calendario del telefono** (`type="date"`), come «Fissa una gara o un
+  evento». Erano di testo per una regola della casa: una data scritta a metà in una parte che lo script nasconde ferma
+  l'invio senza una parola. Adesso lo script **spegne** (`disabled`) i campi delle parti nascoste, e un campo spento non
+  ferma l'invio e non parte; senza script si vede tutto e non c'è niente di nascosto.
+- **Il nome del piano sta sotto il nome della gara**, con la frase che dice che è indipendente; per gli altri scopi la
+  frase dice solo che è il nome del piano. E **lo è davvero**: prima una gara nuova senza nome prendeva il nome del piano
+  (`raceNameFor`), e un piano «Primavera» metteva una gara «Primavera» sul calendario. Adesso la gara senza nome prende
+  quello del tipo di gara, o «Gara».
+- **La spiegazione della settimana più alta sta fra il titolo e la casella**: è lei che dice quale numero scrivere.
+
+**Cosa non si fa.** Il passo al chilometro tiene la spiegazione sotto la casella: Luca ha chiesto la settimana più alta, e
+le due cambiano insieme se lo dice lui. Le parole «allenamento generico» restano nella citazione di Luca in (24).
+

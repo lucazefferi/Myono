@@ -134,7 +134,7 @@ public class PlanBookController {
      */
     @PostMapping("/piani")
     public String save(
-            @RequestParam(required = false) List<String> scopo,
+            @RequestParam(required = false) String scopo,
             @RequestParam(required = false) String titolo,
             @RequestParam(required = false) String disciplina,
             @RequestParam(required = false) String sport,
@@ -156,8 +156,7 @@ public class PlanBookController {
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         // Tutto quello che torna nel modulo viaggia nella sessione: ogni campo tagliato alla sua misura.
-        PlanDraft draft = new PlanDraft(scopo == null ? List.of()
-                        : scopo.stream().limit(PlanPurpose.values().length).map(PlanBookController::shortField).toList(),
+        PlanDraft draft = new PlanDraft(shortField(scopo),
                 TextLimits.clip(titolo, TextLimits.TRAINING_PLAN_TITLE), shortField(disciplina),
                 TextLimits.clip(sport, TextLimits.TRAINING_PLAN_SPORT), shortField(durata),
                 shortField(settimane), shortField(fine), shortField(evento), shortField(gara),
@@ -170,7 +169,9 @@ public class PlanBookController {
             return refused("event.error.tooFast", draft, redirect);
         }
         UUID fromEvent = uuid(evento);
-        Set<PlanPurpose> purposes = PlanPurpose.parse(scopo);
+        // Un menu a tendina, quindi un valore: due ripetuti Spring li unisce con la virgola, e «RACE,X» non e'
+        // uno scopo - il servizio rifiuta con la frase.
+        Set<PlanPurpose> purposes = PlanPurpose.parse(scopo == null ? List.of() : List.of(scopo));
         boolean forARace = purposes.contains(PlanPurpose.RACE);
         // «Quale gara» vale solo con lo scopo «Gara»: senza script la domanda si vede sempre, e una
         // scelta rimasta li' da prima non deve legare un piano di rientro a una gara.
@@ -338,9 +339,9 @@ public class PlanBookController {
     }
 
     /**
-     * Un giorno scritto in un campo di testo, «16/11/2026» o {@code 2026-11-16}: le date del modulo
-     * stanno in parti che lo script nasconde, e un campo data scritto a meta' fermerebbe l'invio senza
-     * una parola (src/main/resources/templates/CLAUDE.md). La lettura e' quella del profilo.
+     * Un giorno del modulo: dal 03/10 il calendario del telefono manda {@code 2026-11-16}, e una richiesta
+     * scritta a mano o una pagina aperta prima del rilascio puo' mandare «16/11/2026». La lettura e' quella
+     * del profilo, che li legge tutti e due; illeggibile vale come non detto.
      */
     private static LocalDate date(String raw) {
         if (raw == null || raw.isBlank()) {
@@ -382,30 +383,30 @@ public class PlanBookController {
      * Il modulo com'era scritto, per rimetterlo nei campi dopo un rifiuto o la domanda «collegali o
      * sostituisci?». Testi gia' tagliati alla loro misura: sta nella sessione fino alla pagina dopo.
      */
-    public record PlanDraft(List<String> purposes, String title, String discipline, String sport,
+    public record PlanDraft(String purpose, String title, String discipline, String sport,
             String mode, String weeks, String until, String event, String race, String raceName,
             String raceOn, String goal, Short daysPerWeek, List<String> off, String baselineKm, String paceMin,
             String paceSec, String start) implements Serializable {
 
         /**
          * Il modulo vuoto, con lo scopo che la data da cui si arriva suggerisce: una gara o un test
-         * sono «Gara», un rientro un rientro, un intervento il rientro da un infortunio. Si cambia in un
-         * tocco; vuoto, chi arriva da «Crea un piano per questo rientro» dovrebbe dire due volte la
+         * sono «Gara», un rientro un rientro, un intervento il rientro da un infortunio; un'altra data
+         * nessuno, e il menu dice «Scegli». Si cambia in un tocco; vuoto, chi arriva da «Crea un piano per questo rientro» dovrebbe dire due volte la
          * stessa cosa.
          */
         static PlanDraft fresh(EventKind from) {
-            List<String> purposes = from == null ? List.of() : switch (from) {
-                case RACE, TEST -> List.of(PlanPurpose.RACE.name());
-                case RETURN -> List.of(PlanPurpose.ACTIVITY_RETURN.name());
-                case SURGERY -> List.of(PlanPurpose.INJURY_RETURN.name());
-                case OTHER -> List.of(PlanPurpose.GENERAL.name());
+            String purpose = from == null ? null : switch (from) {
+                case RACE, TEST -> PlanPurpose.RACE.name();
+                case RETURN -> PlanPurpose.ACTIVITY_RETURN.name();
+                case SURGERY -> PlanPurpose.INJURY_RETURN.name();
+                case OTHER -> null;
             };
-            return new PlanDraft(purposes, null, null, null, "settimane", "8", null, null, null, null,
+            return new PlanDraft(purpose, null, null, null, "settimane", "8", null, null, null, null,
                     null, null, (short) 5, List.of(), null, null, null, null);
         }
 
-        public boolean has(String purpose) {
-            return purposes.contains(purpose);
+        public boolean is(String wanted) {
+            return wanted.equals(purpose);
         }
 
         public boolean isOff(String day) {

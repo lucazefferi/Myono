@@ -6830,27 +6830,34 @@ document.addEventListener('toggle', function (event) {
 
 
 /* ---------------------------------------------------------------------------
- * «Nuovo piano»: le parti che gli scopi spuntati non chiedono si nascondono.
+ * «Nuovo piano»: le parti che lo scopo scelto non chiede si nascondono, e i loro campi si spengono.
  *
  * Il modulo (training/plan-new.html) arriva intero, e senza script si vede tutto: il server sceglie
  * da se' cosa leggere (la gara solo con lo scopo «Gara», la durata solo senza). Qui si nasconde quello
- * che non c'entra: [data-plan-for="RACE"] si vede con «Gara» spuntata, [data-plan-unless="RACE"]
- * senza. Nessun campo nascosto ha un vincolo del browser - le date sono di testo - quindi nascondere
- * non puo' fermare l'invio senza una parola (src/main/resources/templates/CLAUDE.md).
+ * che non c'entra: [data-plan-for="RACE"] si vede con «Gara» scelta nel menu, [data-plan-unless="RACE"]
+ * senza, e [data-plan-other-sport] solo con «Un altro sport». Un campo dentro una parte nascosta si
+ * spegne (disabled): non ferma l'invio e non parte, cosi' il giorno della gara puo' essere il calendario
+ * del telefono senza che una data scritta a meta' in una parte nascosta fermi «Crea il piano» senza una
+ * parola (src/main/resources/templates/CLAUDE.md).
  * ------------------------------------------------------------------------ */
 (function () {
   'use strict';
 
   function aggiorna(form) {
-    var scelti = {};
-    form.querySelectorAll('input[data-plan-purpose]:checked').forEach(function (casella) {
-      scelti[casella.value] = true;
-    });
+    var scopo = form.querySelector('[data-plan-purpose]');
+    var scelto = scopo ? scopo.value : '';
     form.querySelectorAll('[data-plan-for]').forEach(function (parte) {
-      parte.hidden = !scelti[parte.getAttribute('data-plan-for')];
+      parte.hidden = parte.getAttribute('data-plan-for') !== scelto;
     });
     form.querySelectorAll('[data-plan-unless]').forEach(function (parte) {
-      parte.hidden = !!scelti[parte.getAttribute('data-plan-unless')];
+      parte.hidden = parte.getAttribute('data-plan-unless') === scelto;
+    });
+    var sport = form.querySelector('[data-plan-sport]');
+    form.querySelectorAll('[data-plan-other-sport]').forEach(function (parte) {
+      parte.hidden = !sport || sport.value !== 'ALTRO';
+    });
+    form.querySelectorAll('.plan-part input, .plan-part select').forEach(function (campo) {
+      campo.disabled = campo.closest('[hidden]') !== null;
     });
   }
 
@@ -6859,7 +6866,7 @@ document.addEventListener('toggle', function (event) {
       if (form.dataset.planReady) return;
       form.dataset.planReady = '1';
       form.addEventListener('change', function (event) {
-        if (event.target.matches && event.target.matches('[data-plan-purpose]')) aggiorna(form);
+        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport]')) aggiorna(form);
       });
       aggiorna(form);
     });

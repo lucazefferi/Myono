@@ -399,8 +399,8 @@ periodi, la palestra, il cibo dei sette giorni, le sedute in agenda, la memoria.
   scritti, e quanti ne restano fuori.
 
 **La settimana proposta legge i piani aperti (03/10).** «Proponi la settimana» (`PlanProposalService`) riceve, dopo
-gli obiettivi, i piani di allenamento aperti: il nome, gli scopi (gara, rientro, allenamento generico, migliorare in una
-disciplina o in uno sport), la disciplina o lo sport da migliorare, la settimana di oggi su quante, la fine, e le date
+gli obiettivi, i piani di allenamento aperti: il nome, gli scopi (gara, rientro da un infortunio, rientro a
+un'attività, migliorare in uno sport; fino a V129 anche allenamento generico e migliorare in una disciplina), la disciplina o lo sport da migliorare, la settimana di oggi su quante, la fine, e le date
 davanti che ogni piano prepara, con i giorni che mancano contati in Java (`appendOpenPlans`). Un piano che è il blocco
 del generatore è segnato `RACE BLOCK`, con la regola di non scriverne una seconda copia: quelle sedute le scrive Java.
 Serve perché un piano senza una gara del generatore - rientrare, migliorare, allenarsi - non ha settimane scritte in

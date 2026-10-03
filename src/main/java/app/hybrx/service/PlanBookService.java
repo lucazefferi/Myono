@@ -182,7 +182,9 @@ public class PlanBookService {
             return Outcome.refused("trainingPlan.error.incomplete");
         }
         Set<PlanPurpose> purposes = request.purposes() == null ? Set.of() : request.purposes();
-        if (purposes.isEmpty()) {
+        // Uno, e uno solo: il modulo e' un menu a tendina (Luca, 03/10). Due valori arrivano solo da una
+        // richiesta scritta a mano, e un piano non nasce con una scelta che la pagina non sa fare.
+        if (purposes.size() != 1) {
             return Outcome.refused("trainingPlan.error.purpose");
         }
         LocalDate today = clock.now(userId).today();
@@ -273,7 +275,7 @@ public class PlanBookService {
         UUID raceId = null;
         if (forARace && !raceAlreadyMarked) {
             raceId = events.markOnce(userId, end, EventKind.RACE,
-                    raceNameFor(request.raceName(), title, goal), null,
+                    raceNameFor(request.raceName(), goal), null,
                     goal != null ? SportType.RUNNING : request.discipline(), null, null)
                     .orElse(null);
         }
@@ -601,7 +603,7 @@ public class PlanBookService {
         if (plan.getGoal() != null) {
             return say("programme.goal." + plan.getGoal().messageSuffix(), locale);
         }
-        PlanPurpose first = purposes.isEmpty() ? PlanPurpose.GENERAL
+        PlanPurpose first = purposes.isEmpty() ? PlanPurpose.RACE
                 : EnumSet.copyOf(purposes).iterator().next();
         String name = say("trainingPlan.purpose." + first.messageSuffix(), locale);
         if (plan.getSportName() != null) {
@@ -614,14 +616,15 @@ public class PlanBookService {
         return name;
     }
 
-    /** Il nome della gara che il piano segna: quello scritto, quello del piano, o il tipo di gara. */
-    private String raceNameFor(String raceName, String title, RaceGoal goal) {
+    /**
+     * Il nome della gara che il piano segna: quello scritto, o il tipo di gara. Mai il nome del piano:
+     * <i>«quello e' il nome che prendera' il piano di allenamento e sara' indipendente dal nome della
+     * gara»</i> (Luca, 03/10), e un piano «Primavera» non deve mettere una gara «Primavera» sul calendario.
+     */
+    private String raceNameFor(String raceName, RaceGoal goal) {
         String written = TextLimits.clip(raceName, TextLimits.EVENT_TITLE);
         if (written != null) {
             return written;
-        }
-        if (title != null) {
-            return TextLimits.clip(title, TextLimits.EVENT_TITLE);
         }
         Locale locale = LocaleHolder.current();
         return goal != null ? say("programme.goal." + goal.messageSuffix(), locale)

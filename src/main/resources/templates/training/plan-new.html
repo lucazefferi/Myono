@@ -6,14 +6,21 @@
   cosa e' quel piano, selezione multipla [...] dopodiche' fissa la data della gara o sceglie la durata del piano», e
   poi: «deve poter creare un piano di allenamento generico senza per forza collegarlo a un evento o a un altro piano».
 
-  UNA PAGINA E NON UN FOGLIO: le domande cambiano con gli scopi scelti, e la parte della gara porta con se' le domande
+  E POI, VISTO IL MODULO (Luca, 03/10): «per cosa e' [...] deve aprire un menu a tendina dove poter selezionare una sola
+  opzione», quattro scopi («gara, rientro da un infortunio, rientro a un'attivita'», «migliorare in uno sport»), il
+  giorno della gara con il calendario, il nome del piano sotto quello della gara e indipendente da lui, e la spiegazione
+  della settimana piu' alta sopra la sua casella.
+
+  UNA PAGINA E NON UN FOGLIO: le domande cambiano con lo scopo scelto, e la parte della gara porta con se' le domande
   del programma (i giorni, il passo, la settimana piu' alta) che erano i passi 2 e 3 del foglio della gara. Sono le
   stesse, con gli stessi nomi dei campi: le legge ProgrammeController.number e .pace, come prima.
 
   SENZA SCRIPT SI VEDE TUTTO, e il server sceglie: la parte della gara vale solo con lo scopo «Gara», la durata solo
-  senza (PlanBookController.save). Con lo script app.js nasconde le parti che gli scopi spuntati non chiedono
-  ([data-plan-for], [data-plan-unless]). Per questo nessun campo nascosto ha un vincolo del browser: le date sono di
-  testo, i numeri di testo con inputmode, e il server rifiuta con la frase (src/main/resources/templates/CLAUDE.md).
+  senza (PlanBookController.save). Con lo script app.js nasconde le parti che lo scopo scelto non chiede
+  ([data-plan-for], [data-plan-unless]) e SPEGNE i loro campi (disabled): un campo spento non ferma l'invio e non parte.
+  Per questo le date possono essere type="date", il calendario del telefono - scritta a meta' in una parte nascosta
+  una data fermerebbe «Crea il piano» senza una parola (src/main/resources/templates/CLAUDE.md). I numeri restano di
+  testo con inputmode, e il server rifiuta con la frase.
 
   UN RIFIUTO TORNA COM'ERA SCRITTO: i valori arrivano in `draft`, dal flash.
 -->
@@ -39,30 +46,36 @@
           th:with="raceFixed=${fromEvent != null and fromEvent.kind().deservesAPlan()}">
         <input type="hidden" name="evento" th:if="${fromEvent}" th:value="${fromEvent.id()}">
 
-        <fieldset class="programme-goals">
-            <legend th:text="#{trainingPlan.form.purpose}">What is it for · one or more</legend>
-            <label class="programme-pill" th:each="purpose : ${purposes}">
-                <input type="checkbox" name="scopo" th:value="${purpose.name()}" data-plan-purpose
-                       th:checked="${draft.has(purpose.name())}">
-                <span th:with="key=${'trainingPlan.purpose.' + purpose.messageSuffix()}" th:text="${#messages.msg(key)}">Race</span>
-            </label>
-        </fieldset>
+        <label for="plan-purpose" th:text="#{trainingPlan.form.purpose}">What is it for</label>
+        <select id="plan-purpose" name="scopo" data-plan-purpose>
+            <option value="" th:text="#{trainingPlan.form.choose}">Choose</option>
+            <option th:each="purpose : ${purposes}" th:value="${purpose.name()}"
+                    th:selected="${draft.is(purpose.name())}"
+                    th:with="key=${'trainingPlan.purpose.' + purpose.messageSuffix()}"
+                    th:text="${#messages.msg(key)}">Race</option>
+        </select>
 
-        <div class="plan-part" data-plan-for="IMPROVE_DISCIPLINE">
-            <label for="plan-discipline" th:text="#{trainingPlan.form.discipline}">Which discipline</label>
-            <select id="plan-discipline" name="disciplina">
-                <option value="" th:text="#{trainingPlan.form.discipline.none}">Choose</option>
+        <!--/*
+          «Migliorare in uno sport»: una disciplina di Hybrx, o un altro sport scritto. Una domanda sola - erano due
+          scopi, «in una disciplina» e «in uno sport», e Luca: «sono la stessa cosa». Il nome scritto conta solo con
+          «Un altro sport» (MacroCycle.describe), e lo script mostra la casella solo allora.
+        */-->
+        <div class="plan-part" data-plan-for="IMPROVE_SPORT">
+            <label for="plan-discipline" th:text="#{trainingPlan.form.sport}">Which sport</label>
+            <select id="plan-discipline" name="disciplina" data-plan-sport>
+                <option value="" th:text="#{trainingPlan.form.choose}">Choose</option>
                 <option th:each="sport : ${disciplines}" th:value="${sport.name()}"
                         th:selected="${sport.name() == draft.discipline()}"
                         th:with="key=${'sport.' + sport.name().toLowerCase()}" th:text="${#messages.msg(key)}">Running</option>
+                <option value="ALTRO" th:selected="${draft.discipline() == 'ALTRO'}"
+                        th:text="#{trainingPlan.form.sport.other}">Another sport</option>
             </select>
-        </div>
-
-        <div class="plan-part" data-plan-for="IMPROVE_SPORT">
-            <label for="plan-sport" th:text="#{trainingPlan.form.sport}">Which sport</label>
-            <input type="text" id="plan-sport" name="sport" th:value="${draft.sport()}"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).TRAINING_PLAN_SPORT}"
-                   th:placeholder="#{trainingPlan.form.sport.hint}">
+            <div class="plan-part" data-plan-other-sport>
+                <label for="plan-sport" th:text="#{trainingPlan.form.sport.name}">Which other sport</label>
+                <input type="text" id="plan-sport" name="sport" th:value="${draft.sport()}"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).TRAINING_PLAN_SPORT}"
+                       th:placeholder="#{trainingPlan.form.sport.hint}">
+            </div>
         </div>
 
         <!--/*
@@ -90,10 +103,33 @@
                 <input type="text" id="plan-race-name" name="nomeGara" th:value="${draft.raceName()}"
                        th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}"
                        th:placeholder="#{trainingPlan.form.raceName.hint}">
+            </th:block>
+        </div>
+
+        <!--/*
+          ---------- il nome del piano ----------
+
+          Sotto il nome della gara, e indipendente da lui (Luca, 03/10): il piano si chiama come lo chiama l'atleta, la
+          gara sul calendario come la gara (PlanBookService.raceNameFor non guarda il nome del piano). Fuori dalle parti
+          perche' vale per ogni scopo; la frase sulla gara si vede solo con «Gara».
+        */-->
+        <label for="plan-title" th:text="#{trainingPlan.form.title}">Plan name (optional)</label>
+        <input type="text" id="plan-title" name="titolo" th:value="${draft.title()}"
+               th:maxlength="${T(app.hybrx.dto.TextLimits).TRAINING_PLAN_TITLE}"
+               th:placeholder="#{trainingPlan.form.title.hint}">
+        <p class="programme-help" data-plan-for="RACE" th:text="#{trainingPlan.form.title.help.race}">
+            The name the plan takes, independent of the race name.
+        </p>
+        <p class="programme-help" data-plan-unless="RACE" th:text="#{trainingPlan.form.title.help}">
+            The name the plan takes.
+        </p>
+
+        <div class="plan-part" data-plan-for="RACE">
+            <!--/* Il calendario del telefono, come «Fissa una gara o un evento»: manda sempre una data ISO, che
+                 ProfileController.readDate legge. Senza vincoli: la parte si spegne quando non c'entra. */-->
+            <th:block th:unless="${raceFixed}">
                 <label for="plan-race-day" th:text="#{trainingPlan.form.raceOn}">Race day</label>
-                <input type="text" id="plan-race-day" name="giornoGara" th:value="${draft.raceOn()}"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).TYPED_DATE}"
-                       th:placeholder="#{trainingPlan.form.date.hint}">
+                <input type="date" id="plan-race-day" name="giornoGara" th:value="${draft.raceOn()}">
                 <p class="programme-help" th:text="#{trainingPlan.form.raceOn.help}">Only if the race is new.</p>
             </th:block>
 
@@ -151,12 +187,13 @@
                         <span th:text="#{programme.setup.start.next}">Start on Monday</span>
                     </label>
                 </fieldset>
+                <!--/* La spiegazione sopra la casella, non sotto (Luca, 03/10): e' quella che dice quale numero scrivere. */-->
                 <label for="plan-baseline" th:text="#{programme.setup.baseline}">Highest week lately</label>
+                <p class="programme-help" th:text="#{programme.setup.baseline.help}">So week one is not a jump.</p>
                 <input type="text" id="plan-baseline" name="baselineKm" inputmode="decimal"
                        th:value="${draft.baselineKm()}"
                        th:maxlength="${T(app.hybrx.dto.TextLimits).BASELINE_KM}"
                        th:placeholder="#{programme.setup.baseline.hint}">
-                <p class="programme-help" th:text="#{programme.setup.baseline.help}">So week one is not a jump.</p>
             </th:block>
         </div>
 
@@ -183,15 +220,8 @@
                    th:maxlength="${T(app.hybrx.dto.TextLimits).WHOLE_COUNT}"
                    th:value="${draft.weeks()}">
             <label for="plan-until" th:text="#{trainingPlan.form.until}">Until</label>
-            <input type="text" id="plan-until" name="fine" th:value="${draft.until()}"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).TYPED_DATE}"
-                   th:placeholder="#{trainingPlan.form.date.hint}">
+            <input type="date" id="plan-until" name="fine" th:value="${draft.until()}">
         </div>
-
-        <label for="plan-title" th:text="#{trainingPlan.form.title}">Plan name (optional)</label>
-        <input type="text" id="plan-title" name="titolo" th:value="${draft.title()}"
-               th:maxlength="${T(app.hybrx.dto.TextLimits).TRAINING_PLAN_TITLE}"
-               th:placeholder="#{trainingPlan.form.title.hint}">
 
         <p class="programme-help" th:text="#{trainingPlan.form.alone}">A plan does not need a race.</p>
 

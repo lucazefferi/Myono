@@ -3047,6 +3047,12 @@ modifica di dipendenza+config, non di codice.
 > delle date segnate, qui sopra, l'ora e la durata c'erano dalla migrazione `V98`: la riga diceva
 > ancora «solo il giorno».
 
+> **[v4.87] (2026-10-03)** **«Nuovo piano»: uno scopo, da un menu a tendina, fra quattro** (sostituisce, in [v4.85]
+> qui sotto, «gli scopi a scelta multipla» e i sei scopi): Gara, Rientro da un infortunio, Rientro a un'attività,
+> Migliorare in uno sport (una disciplina di Hybrx, o un altro sport scritto). Il giorno della gara e «Fino al» si
+> scelgono dal calendario del telefono; il nome del piano sta sotto il nome della gara ed è indipendente da lui (una gara
+> nuova senza nome prende quello del tipo di gara, mai quello del piano). `docs/DECISIONI.md` 2026-10-03 (32).
+
 > **[v4.85] (2026-10-03)** **Un piano sta in piedi da solo, un evento anche** (sostituisce, in [v4.21] e [v4.22], i
 > passi 2 e 3 del foglio, «Salva la data», «Costruisci il programma», `POST /programma/apri`, `?evento=` e l'offerta
 > «Preparala»). Il foglio «Fissa una gara o un evento» è un passo solo verso `POST /events`. Dopo il salvataggio di una

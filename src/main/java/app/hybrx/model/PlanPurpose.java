@@ -7,21 +7,23 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Per cosa e' un piano di allenamento. Se ne sceglie piu' d'uno.
+ * Per cosa e' un piano di allenamento. Il modulo ne fa scegliere uno.
  *
- * <p><b>Chiesto cosi'</b> (Luca, 03/10): <i>«gli viene chiesto immediatamente per cosa e' quel piano
- * di allenamento, quindi selezione multipla: gara, rientro da un infortunio, rientro a un'attivita',
- * rientro in una disciplina, allenamento generico, voglio migliorare in una disciplina, voglio
- * migliorare in uno sport»</i>. Il rientro a un'attivita' e quello in una disciplina sono un valore
- * solo: e' la stessa domanda - riprendere una cosa lasciata - e due caselle quasi uguali sono una
- * scelta che nessuno sa fare.
+ * <p><b>Chiesto cosi'</b> (Luca, 03/10): prima <i>«selezione multipla: gara, rientro da un
+ * infortunio, rientro a un'attivita' [...] allenamento generico, voglio migliorare in una disciplina,
+ * voglio migliorare in uno sport»</i>, e lo stesso giorno, visto il modulo: <i>«deve aprire un menu a
+ * tendina dove poter selezionare una sola opzione [...] migliorare in una disciplina e migliorare in
+ * uno sport sono la stessa cosa, lasciare solo migliorare in uno sport. Dopodiche' deve rimanere gara,
+ * rientro da un infortunio, rientro a un'attivita' e basta»</i>. V130 ha riscritto le righe dei due
+ * scopi tolti.
  *
  * <p>Separato da {@link RaceGoal}: quello dice quale gara il generatore sa contare in Java, questo
  * dice cosa vuole l'atleta. Un piano «Gara» verso un 10 km ha questo scopo e nessun RaceGoal, perche'
  * Periodisation conta maratona, mezza e Hyrox e basta.
  *
- * <p>Si salva come elenco separato da virgole ({@code macro_cycles.purposes}), e il {@code CHECK} di
- * V128 accetta questi sei nomi e nessun altro: un settimo valore va anche li', nella stessa migrazione.
+ * <p>Si salva come elenco separato da virgole ({@code macro_cycles.purposes}): il modulo ne manda uno,
+ * ma un piano fuso in un altro porta gli scopi di tutti e due. Il {@code CHECK} di V130 accetta questi
+ * quattro nomi e nessun altro: un quinto valore va anche li', in una migrazione nuova.
  */
 public enum PlanPurpose {
 
@@ -34,13 +36,10 @@ public enum PlanPurpose {
     /** Riprendere un'attivita' o una disciplina lasciata, senza un infortunio di mezzo. */
     ACTIVITY_RETURN,
 
-    /** Allenarsi bene, senza una data e senza una disciplina da spingere. */
-    GENERAL,
-
-    /** Migliorare in una disciplina che si allena gia': la corsa, il nuoto, la palestra. */
-    IMPROVE_DISCIPLINE,
-
-    /** Migliorare in uno sport che non e' una disciplina di Hybrx: il tennis, il calcio, il padel. */
+    /**
+     * Migliorare in uno sport: una disciplina di Hybrx (la corsa, il nuoto, la palestra) o uno sport che
+     * non lo e' (il tennis, il padel), scritto dall'atleta.
+     */
     IMPROVE_SPORT;
 
     /** Il suffisso della chiave nei messaggi: {@code trainingPlan.purpose.race} e i suoi fratelli. */
@@ -71,7 +70,7 @@ public enum PlanPurpose {
         return found;
     }
 
-    /** Dalla colonna: {@code "RACE,GENERAL"}. */
+    /** Dalla colonna: {@code "RACE,IMPROVE_SPORT"}. */
     public static Set<PlanPurpose> fromColumn(String column) {
         return column == null ? EnumSet.noneOf(PlanPurpose.class)
                 : parse(Arrays.asList(column.split(",")));

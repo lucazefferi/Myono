@@ -110,6 +110,20 @@ class APlanMarksItsRaceTest {
     }
 
     @Test
+    @DisplayName("il nome del piano non diventa il nome della gara: sono indipendenti")
+    void thePlanNameIsNotTheRaceName() {
+        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(Optional.of(UUID.randomUUID()));
+
+        book.create(ATHLETE, new PlanBookService.Request(EnumSet.of(PlanPurpose.RACE), "Primavera", null, null,
+                null, null, null, null, TODAY.plusWeeks(16), RaceGoal.MARATHON, (short) 5, null, null, false,
+                Set.of(), PlanBookService.Choice.ASK));
+
+        verify(events).markOnce(eq(ATHLETE), any(), eq(EventKind.RACE), eq("Maratona"), any(), any(), any(),
+                any());
+    }
+
+    @Test
     @DisplayName("una gara gia' segnata si collega, e non se ne segna una seconda")
     void aMarkedRaceIsLinkedNotMarkedAgain() {
         UUID race = UUID.randomUUID();
@@ -143,7 +157,7 @@ class APlanMarksItsRaceTest {
     @DisplayName("un piano senza «Gara» non segna niente, e otto settimane finiscono di domenica")
     void aPlanWithoutARaceMarksNothing() {
         var outcome = book.create(ATHLETE, new PlanBookService.Request(
-                EnumSet.of(PlanPurpose.GENERAL), null, null, null, 8, null, null, null, null, null, null, null,
+                EnumSet.of(PlanPurpose.ACTIVITY_RETURN), null, null, null, 8, null, null, null, null, null, null, null,
                 null, false, Set.of(), PlanBookService.Choice.ASK));
 
         assertThat(outcome.created()).isTrue();
@@ -158,11 +172,16 @@ class APlanMarksItsRaceTest {
     }
 
     @Test
-    @DisplayName("nessuno scopo, o una «Gara» senza giorno, si rifiuta con la frase")
+    @DisplayName("nessuno scopo, due scopi, o una «Gara» senza giorno, si rifiutano con la frase")
     void whatIsMissingIsRefused() {
         assertThat(book.create(ATHLETE, new PlanBookService.Request(EnumSet.noneOf(PlanPurpose.class), null,
                 null, null, 8, null, null, null, null, null, null, null, null, false, Set.of(),
                 PlanBookService.Choice.ASK)).error()).isEqualTo("trainingPlan.error.purpose");
+        assertThat(book.create(ATHLETE, new PlanBookService.Request(
+                EnumSet.of(PlanPurpose.RACE, PlanPurpose.IMPROVE_SPORT), null, null, null, 8, null, null, null,
+                TODAY.plusWeeks(8), null, null, null, null, false, Set.of(), PlanBookService.Choice.ASK)).error())
+                .as("uno scopo solo: il modulo e' un menu a tendina, e due arrivano solo scritti a mano")
+                .isEqualTo("trainingPlan.error.purpose");
         assertThat(book.create(ATHLETE, race(null, "Gara", null, RaceGoal.MARATHON)).error())
                 .isEqualTo("trainingPlan.error.raceDate");
         assertThat(book.create(ATHLETE, race(null, "Gara", TODAY.minusDays(1), RaceGoal.MARATHON)).error())

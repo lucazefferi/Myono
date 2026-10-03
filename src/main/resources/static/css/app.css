@@ -17522,7 +17522,7 @@ h2.home-heading {
 .plan-form .programme-pill,
 .plan-form .programme-goal { margin-top: 0; }
 .plan-part { display: flex; flex-direction: column; gap: 6px; }
-.plan-part[hidden] { display: none; }
+.plan-form [hidden] { display: none; }
 .plan-part > fieldset + label,
 .plan-part > fieldset + fieldset { margin-top: 12px; }
 .plan-form-foot { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }

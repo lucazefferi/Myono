@@ -1574,6 +1574,14 @@ All of it is metadata or a small table: seconds. The old container keeps working
 null goal, and the new index is narrower than the old one). Nothing to do on Railway, and nothing new costs model
 calls: plans without a race fill their weeks through «Proponi la settimana», with its usual limits.
 
+**Four purposes, one at a time (2026-10-03, V130).** The plan purposes go from six to four: rows written between V128
+and V130 are rewritten (`IMPROVE_DISCIPLINE` becomes `IMPROVE_SPORT`; `GENERAL` is dropped, and a plan that had only
+that becomes `ACTIVITY_RETURN`), and the `CHECK` on `macro_cycles.purposes` accepts the four names. A few rows at most:
+seconds. During the deploy the old container could still try to save «Allenamento generico» or «Migliorare in una
+disciplina» and get an error for that one request: nobody but the testers has seen those choices, and only for hours.
+Nothing to do on Railway. To check it ran: `SELECT count(*) FROM macro_cycles WHERE purposes ~ 'GENERAL|IMPROVE_DISCIPLINE';`
+must return 0.
+
 **The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
 the plugin manifest, and Health Connect never grants a permission an app does not declare, so every
 sleep read on Android failed silently — the page swallows a sleep failure on purpose, so that steps

@@ -63,7 +63,7 @@ class ThePlansPagesRenderTest {
     }
 
     private static PlanCard swim() {
-        return new PlanCard(SWIM, "Allenamento generico · Nuoto", List.of("general", "improve_discipline"),
+        return new PlanCard(SWIM, "Migliorare in uno sport · Nuoto", List.of("improve_sport"),
                 "swimming", null, "28 set 2026", "22 nov 2026", true, false, 1, 8, List.of());
     }
 
@@ -88,17 +88,17 @@ class ThePlansPagesRenderTest {
                 .contains("href=\"/piani/" + MARATHON + "\"")
                 .contains("Settimana 1 di 25")
                 .contains(">21 mar 2027<")
-                .contains("Allenamento generico · Nuoto")
+                .contains("Migliorare in uno sport · Nuoto")
                 .contains("10 km di Milano").contains(">chiuso<")
                 .as("il pager di casa, con le parole risolte")
                 .contains("11 piani chiusi").contains("href=\"/piani?pagina=1\"");
     }
 
     @Test
-    @DisplayName("il modulo «Nuovo piano»: gli scopi, la gara, la durata, e le domande del programma")
+    @DisplayName("il modulo «Nuovo piano»: lo scopo in un menu, la gara, il nome del piano, la durata, le domande del programma")
     void theNewPlanFormRenders() {
         String html = render("training/plan-new", model -> {
-            model.setVariable("draft", new PlanBookController.PlanDraft(List.of("RACE"), null, null, null,
+            model.setVariable("draft", new PlanBookController.PlanDraft("RACE", null, null, null,
                     "settimane", "8", null, null, null, null, null, null, (short) 5, List.of(), null, null,
                     null, null));
             model.setVariable("purposes", PlanPurpose.values());
@@ -114,8 +114,19 @@ class ThePlansPagesRenderTest {
         assertThat(html).doesNotContain("??").endsWith("</main>");
         assertThat(html)
                 .contains("action=\"/piani\"")
-                .contains("Rientro da un infortunio").contains("Migliorare in uno sport")
-                .contains("name=\"scopo\" value=\"RACE\" data-plan-purpose checked")
+                .as("lo scopo e' un menu a tendina con quattro voci, una sola scelta (Luca, 03/10)")
+                .contains("<select id=\"plan-purpose\" name=\"scopo\" data-plan-purpose>")
+                .containsPattern("<option value=\"RACE\"\\s+selected=\"selected\">Gara</option>")
+                .contains(">Rientro da un infortunio<").contains(">Rientro a un")
+                .contains(">Migliorare in uno sport<")
+                .doesNotContain("type=\"checkbox\" name=\"scopo\"")
+                .doesNotContain("Allenamento generico").doesNotContain("Migliorare in una disciplina")
+                .as("lo sport da migliorare: le discipline, o un altro scritto")
+                .containsPattern("<option value=\"ALTRO\"\\s*>Un altro sport</option>")
+                .as("il giorno della gara e la fine sono il calendario del telefono")
+                .contains("<input type=\"date\" id=\"plan-race-day\" name=\"giornoGara\"")
+                .contains("<input type=\"date\" id=\"plan-until\" name=\"fine\"")
+                .contains("indipendente dal nome della gara")
                 .contains("name=\"gara\" value=\"" + RACE + "\"")
                 .contains("name=\"giornoGara\"")
                 .contains("name=\"goal\" value=\"MARATHON\"")
@@ -124,13 +135,21 @@ class ThePlansPagesRenderTest {
                 .contains("Settimane, da 1 a 52")
                 .as("nessuna domanda «collegali o sostituisci?» se nessuno l'ha posta")
                 .doesNotContain("id=\"conflitto\"");
+        assertThat(html.indexOf("id=\"plan-title\""))
+                .as("il nome del piano sotto il nome della gara, prima del giorno")
+                .isGreaterThan(html.indexOf("id=\"plan-race-name\""))
+                .isLessThan(html.indexOf("id=\"plan-race-day\""));
+        assertThat(html.indexOf("I chilometri della tua settimana più carica"))
+                .as("la spiegazione della settimana piu' alta sopra la sua casella, sotto il titolo")
+                .isGreaterThan(html.indexOf("La tua settimana più alta"))
+                .isLessThan(html.indexOf("id=\"plan-baseline\""));
     }
 
     @Test
     @DisplayName("un secondo blocco verso una gara: il modulo torna con la domanda aperta")
     void theConflictAsks() {
         String html = render("training/plan-new", model -> {
-            model.setVariable("draft", new PlanBookController.PlanDraft(List.of("RACE"), null, null, null,
+            model.setVariable("draft", new PlanBookController.PlanDraft("RACE", null, null, null,
                     "settimane", "8", null, null, "nuova", "Mezza di Firenze", "16/11/2026", "HALF_MARATHON",
                     (short) 5, List.of(), null, null, null, null));
             model.setVariable("conflict", marathon());
@@ -168,7 +187,7 @@ class ThePlansPagesRenderTest {
 
         assertThat(html).doesNotContain("??").endsWith("</main>");
         assertThat(html)
-                .contains("Allenamento generico").contains("Migliorare in una disciplina").contains("Nuoto")
+                .contains("Migliorare in uno sport").contains("Nuoto")
                 .as("senza una gara del generatore le settimane si chiedono una alla volta")
                 .as("dove la proposta della settimana c'e' davvero, non su «Attivita' programmate»")
                 .contains("href=\"/programmazione#propose\"")

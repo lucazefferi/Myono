@@ -83,7 +83,7 @@ class MarkingDatesHasAPaceTest {
         RedirectAttributesModelMap last = new RedirectAttributesModelMap();
         for (int i = 0; i <= PER_HOUR; i++) {
             last = new RedirectAttributesModelMap();
-            plans.save(List.of("RACE"), "Gara " + i, null, null, null, null, null, null, "nuova",
+            plans.save("RACE", "Gara " + i, null, null, null, null, null, null, "nuova",
                     "Gara " + i, "04/10/2026", null, null, null, null, null, null, null, null,
                     Locale.ITALIAN, last);
         }

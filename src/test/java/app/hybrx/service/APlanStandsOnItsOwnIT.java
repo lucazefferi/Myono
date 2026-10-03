@@ -46,8 +46,8 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
 
     private static final LocalDate TODAY = LocalDate.now(ZoneId.of("Europe/Rome"));
 
-    private static PlanBookService.Request general(int weeks) {
-        return new PlanBookService.Request(EnumSet.of(PlanPurpose.GENERAL, PlanPurpose.IMPROVE_DISCIPLINE),
+    private static PlanBookService.Request swimming(int weeks) {
+        return new PlanBookService.Request(EnumSet.of(PlanPurpose.IMPROVE_SPORT),
                 null, SportType.SWIMMING, null, weeks, null, null, null, null, null, null, null, null,
                 false, Set.of(), PlanBookService.Choice.ASK);
     }
@@ -59,11 +59,11 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("un piano generico si crea senza una gara, e accanto a un blocco verso una gara")
-    void aGeneralPlanLivesBesideARaceBlock() {
+    @DisplayName("un piano per migliorare si crea senza una gara, e accanto a un blocco verso una gara")
+    void anImprovingPlanLivesBesideARaceBlock() {
         UUID athlete = ItUsers.insert(jdbc, "plan-alone");
 
-        var swim = book.create(athlete, general(8));
+        var swim = book.create(athlete, swimming(8));
         var marathon = book.create(athlete, race(RaceGoal.MARATHON, TODAY.plusWeeks(16), "Roma",
                 PlanBookService.Choice.ASK));
 
@@ -72,7 +72,10 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM macro_cycles WHERE user_id = ? AND status = 'ACTIVE'",
                 Integer.class, athlete)).isEqualTo(2);
         assertThat(jdbc.queryForObject("SELECT purposes FROM macro_cycles WHERE id = ?", String.class, swim.planId()))
-                .isEqualTo("GENERAL,IMPROVE_DISCIPLINE");
+                .isEqualTo("IMPROVE_SPORT");
+        assertThat(jdbc.queryForObject("SELECT discipline FROM macro_cycles WHERE id = ?", String.class, swim.planId()))
+                .as("migliorare in uno sport che e' una disciplina di Hybrx: la disciplina, non un nome scritto")
+                .isEqualTo("SWIMMING");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM plan_events WHERE cycle_id = ?", Integer.class, swim.planId()))
                 .as("nessuna data: un piano non ha bisogno di una gara").isZero();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM plan_events WHERE cycle_id = ?", Integer.class,
@@ -125,7 +128,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
         UUID athlete = ItUsers.insert(jdbc, "plan-merge-plans");
         UUID rientro = events.add(athlete, TODAY.plusWeeks(2), EventKind.RETURN, "Rientro", null,
                 SportType.RUNNING, null, null).orElseThrow();
-        var swim = book.create(athlete, general(8));
+        var swim = book.create(athlete, swimming(8));
         book.link(athlete, swim.planId(), List.of(rientro), List.of());
         var marathon = book.create(athlete, race(RaceGoal.MARATHON, TODAY.plusWeeks(16), "Roma",
                 PlanBookService.Choice.ASK));
@@ -136,7 +139,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT status FROM macro_cycles WHERE id = ?", String.class, swim.planId()))
                 .isEqualTo("MERGED");
         assertThat(jdbc.queryForObject("SELECT purposes FROM macro_cycles WHERE id = ?", String.class,
-                marathon.planId())).isEqualTo("RACE,GENERAL,IMPROVE_DISCIPLINE");
+                marathon.planId())).isEqualTo("RACE,IMPROVE_SPORT");
         assertThat(jdbc.queryForList("SELECT event_id FROM plan_events WHERE cycle_id = ?", UUID.class,
                 marathon.planId())).contains(rientro);
         assertThat(book.book(athlete, 0, Locale.ITALIAN).open()).hasSize(1);
@@ -149,8 +152,8 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
         UUID theirs = ItUsers.insert(jdbc, "plan-other");
         UUID theirRace = events.add(theirs, TODAY.plusWeeks(3), EventKind.RACE, "Loro", null,
                 SportType.RUNNING, null, null).orElseThrow();
-        var theirPlan = book.create(theirs, general(4));
-        var myPlan = book.create(mine, general(4));
+        var theirPlan = book.create(theirs, swimming(4));
+        var myPlan = book.create(mine, swimming(4));
 
         book.link(mine, myPlan.planId(), List.of(theirRace), List.of(theirPlan.planId()));
 
@@ -168,7 +171,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
         UUID athlete = ItUsers.insert(jdbc, "plan-cascade");
         UUID test = events.add(athlete, TODAY.plusWeeks(3), EventKind.TEST, "Test 5 km", null,
                 SportType.RUNNING, null, null).orElseThrow();
-        var plan = book.create(athlete, general(6));
+        var plan = book.create(athlete, swimming(6));
         book.link(athlete, plan.planId(), List.of(test), List.of());
 
         assertThat(events.remove(athlete, test)).isTrue();
@@ -183,9 +186,9 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
     void theOpenPlansHaveACap() {
         UUID athlete = ItUsers.insert(jdbc, "plan-cap");
         for (int i = 0; i < PlanBookService.MOST_OPEN; i++) {
-            assertThat(book.create(athlete, general(4)).created()).isTrue();
+            assertThat(book.create(athlete, swimming(4)).created()).isTrue();
         }
 
-        assertThat(book.create(athlete, general(4)).error()).isEqualTo("trainingPlan.error.tooMany");
+        assertThat(book.create(athlete, swimming(4)).error()).isEqualTo("trainingPlan.error.tooMany");
     }
 }

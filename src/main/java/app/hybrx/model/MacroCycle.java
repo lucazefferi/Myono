@@ -64,12 +64,12 @@ public class MacroCycle {
     @Column(name = "purposes", nullable = false, length = 160)
     private String purposes = PlanPurpose.RACE.name();
 
-    /** La disciplina da migliorare, dove lo scopo e' {@link PlanPurpose#IMPROVE_DISCIPLINE}. */
+    /** Lo sport da migliorare quando e' una disciplina di Hybrx, dove lo scopo e' {@link PlanPurpose#IMPROVE_SPORT}. */
     @Enumerated(EnumType.STRING)
     @Column(name = "discipline", length = 20)
     private SportType discipline;
 
-    /** Lo sport da migliorare, scritto dall'atleta, dove lo scopo e' {@link PlanPurpose#IMPROVE_SPORT}. */
+    /** Lo sport da migliorare quando non e' una disciplina di Hybrx: scritto dall'atleta, e solo senza {@link #discipline}. */
     @Column(name = "sport_name", length = 60)
     private String sportName;
 
@@ -130,9 +130,10 @@ public class MacroCycle {
      * Per cosa e' il piano, come si chiama, e cosa migliora.
      *
      * <p>Un metodo solo, come {@link #startFrom}: sono le risposte di un modulo solo. Gli scopi vuoti
-     * non si scrivono - il {@code CHECK} di V128 li rifiuterebbe con un 500 - e restano quelli di
-     * prima; la disciplina e lo sport valgono solo con il loro scopo, come la disciplina di una data
-     * vale solo sui tipi che ne hanno una.
+     * non si scrivono - il {@code CHECK} di V130 li rifiuterebbe con un 500 - e restano quelli di
+     * prima; la disciplina e lo sport valgono solo con «Migliorare in uno sport», come la disciplina di
+     * una data vale solo sui tipi che ne hanno una, e lo sport scritto solo se la disciplina non c'e':
+     * sono due risposte alla stessa domanda, e il modulo ne chiede una.
      */
     public void describe(java.util.Set<PlanPurpose> wanted, String name, SportType improving,
             String sport) {
@@ -141,8 +142,9 @@ public class MacroCycle {
         }
         java.util.Set<PlanPurpose> now = getPurposes();
         this.title = name == null || name.isBlank() ? null : name.strip();
-        this.discipline = now.contains(PlanPurpose.IMPROVE_DISCIPLINE) ? improving : null;
-        this.sportName = now.contains(PlanPurpose.IMPROVE_SPORT) && sport != null && !sport.isBlank()
+        boolean improves = now.contains(PlanPurpose.IMPROVE_SPORT);
+        this.discipline = improves ? improving : null;
+        this.sportName = improves && improving == null && sport != null && !sport.isBlank()
                 ? sport.strip() : null;
         touch();
     }

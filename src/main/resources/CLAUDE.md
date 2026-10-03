@@ -400,9 +400,11 @@ perche' cambiano con gli scopi scelti.
 - **In fondo, due comandi per riga**: «Indietro» stretto quanto la sua parola, l'altro prende il
   resto (`.event-sheet-foot`). E' l'eccezione al salva a tutta larghezza: una parola lunga a
   360 punti non sta in mezza riga.
-- **Una pagina che nasconde parti secondo una scelta** («Nuovo piano», `[data-plan-for]`) non mette vincoli
-  del browser nelle parti nascoste: le date sono di testo (`ProfileController.readDate`), i numeri di testo
-  con `inputmode` e un limite di `TextLimits`, e il server rifiuta con la frase.
+- **Una pagina che nasconde parti secondo una scelta** («Nuovo piano», `[data-plan-for]`) **spegne** i campi
+  delle parti che nasconde (`disabled`): un campo spento non ferma l'invio e non parte. Cosi' le date possono
+  essere il calendario del telefono (`type="date"`, chiesto da Luca il 03/10), che scritto a meta' in una parte
+  nascosta fermerebbe l'invio senza una parola. I numeri restano di testo con `inputmode` e un limite di
+  `TextLimits`, e il server rifiuta con la frase.
 
 **Il salva dice che sta salvando, e poi la spunta.** `Salvataggio…` al posto della parola e
 `.checkin-save-mark` che si scopre: `is-saving` sul bottone, in **cattura** e **senza fermare
