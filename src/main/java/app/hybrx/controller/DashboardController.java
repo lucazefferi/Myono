@@ -475,6 +475,8 @@ public class DashboardController {
         // Said on the page (gatherBanners): it is the one answer the coach cannot work around, so the
         // home asks for it rather than leaving the coach to guess.
         model.addAttribute("nothingChosenYet", nothingChosenYet);
+        // La foto delle carte, a caso fra quelle della disciplina e diversa da una carta all'altra (Luca, 03/10).
+        model.addAttribute("photoDeck", new app.hybrx.dto.PhotoDeck(java.util.concurrent.ThreadLocalRandom.current()));
 
         // Everything the schedules card reads, and only on the day it is drawn. These four are read
         // by that card and by nothing else on this page, so on the five days a week it is not a gym

@@ -393,6 +393,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (4) — Le feste restano in CSS: niente Lottie
 - 2026-10-03 (5) — «Due carote» non si registrava: una stima senza descrizione spezzava il controllo
 - 2026-10-03 (6) — La foto della corsa nuova, con il corridore più a destra
+- 2026-10-03 (7) — Tre foto della corsa, una a caso per pagina
 
 ### Mobile e integrazioni
 
@@ -26264,4 +26265,24 @@ e in quella della gara.
 **Un nome nuovo**, `corsa-oggi-pista.webp`, e il vecchio tolto. Le immagini si tengono in cache un anno senza
 l'impronta nel nome (`src/main/resources/static/CLAUDE.md`): con lo stesso nome i telefoni avrebbero tenuto la foto
 di prima.
+
+## 2026-10-03 (7) — Tre foto della corsa, una a caso per pagina
+
+Luca, con due foto nuove (al porto, e controsole): *«Aggiungi queste foto alla categoria "corsa" col filtro uguale
+alle altre e rendi randomica la foto nella card, così che non appaia sempre la stessa»*.
+
+**Le foto.** `corsa-oggi-porto.webp` e `corsa-oggi-sole.webp`, con il trattamento di quella della pista (2026-10-03
+(6)): bianco e nero, scurite, il lato sinistro nel nero, il corridore intero al 70% della larghezza, 480×282, 5 KB.
+Quella controsole ha il soggetto al centro dello scatto: al 70% la foto non arrivava al bordo destro e restava una
+striscia nera, quindi lì la foto è allineata al bordo e il corridore sta un po' più a destra.
+
+**A caso, sul server** (`PhotoDeck`, `data-variant`, una regola del foglio di stile per foto). Ogni apertura della
+Home parte da una foto a caso. Le carte della corsa che si vedono subito, la gara e le sedute del giorno aperto,
+prendono le foto successive, quindi due carte una sotto l'altra non hanno la stessa foto. Lato server e non nello
+script, così la foto è giusta dal primo istante, senza un cambio sotto gli occhi.
+
+**Il primo tentativo dava la stessa foto alla gara e alla corsa**, visto sulla Home: la pagina disegna le carte di
+tutti i ventuno giorni della finestra, anche quelle nascoste, e il mazzo avanzava anche su quelle. Ora le carte dei
+giorni nascosti prendono una foto a caso senza toccare il mazzo (`PhotoDeck.any`). `TheRunPhotoChangesTest`;
+provato sulla Home ricaricando cinque volte.
 
